@@ -116,7 +116,7 @@ public class Level {
 	 */
 	public Point placePlayer(int x, int y) {
 		final char[][] drawnMap = grid.getMap();
-		final GridIterator it = new GridIterators.Circling(drawnMap, x, y);
+		final GridIterator it = new GridIterators.Square(drawnMap, x, y);
 		final GridConfiguration configuration = grid.getConfiguration();
 
 		while (it.hasNext()) {

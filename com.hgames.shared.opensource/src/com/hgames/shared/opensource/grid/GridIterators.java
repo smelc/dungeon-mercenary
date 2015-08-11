@@ -134,11 +134,12 @@ public class GridIterators {
 	/* **************************************************************************************************** */
 
 	/**
-	 * An iterator that circles around a location, counter-clockwise, starting at the east.
+	 * An iterator that circles around a location, in a square-shape,
+	 * counter-clockwise, starting at the east.
 	 * 
 	 * @author Clément Hurlin
 	 */
-	public static class Circling extends AbstractGridIterator {
+	public static class Square extends AbstractGridIterator {
 
 		protected final int xstart;
 		protected final int ystart;
@@ -152,11 +153,11 @@ public class GridIterators {
 		 * 
 		 * @param grid
 		 * @param x
-		 * 			The starting x coordinate.
+		 *            The starting x coordinate.
 		 * @param y
-		 * 			The starting y coordinate.
+		 *            The starting y coordinate.
 		 */
-		public Circling(char[][] grid, int x, int y) {
+		public Square(char[][] grid, int x, int y) {
 			super(grid);
 			this.xstart = x;
 			this.ystart = y;
@@ -165,10 +166,9 @@ public class GridIterators {
 		@Override
 		public boolean hasNext() {
 			if (previous == null) {
-				
-			}
-			else {
-				
+
+			} else {
+
 			}
 		}
 
@@ -179,7 +179,7 @@ public class GridIterators {
 			final Direction d_restore = direction;
 
 			if (previous == null) {
-				previous = Points.get(xstart +1, ystart - 1);
+				previous = Points.get(xstart + 1, ystart - 1);
 				direction = Direction.RIGHT;
 				streakBound = 0;
 				indexInStreak = 0;
@@ -217,7 +217,7 @@ public class GridIterators {
 			// TODO Auto-generated method stub
 			return null;
 		}
-		
+
 	}
 
 }
