@@ -6,6 +6,12 @@ import java.util.ResourceBundle;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import squidpony.SColor;
+import squidpony.squidai.DijkstraMap;
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.mapping.DungeonGenerator;
+import squidpony.squidmath.RNG;
+
 import com.hgames.shared.opensource.MessagesConstants;
 import com.hgames.shared.opensource.Points;
 import com.hgames.shared.opensource.grid.Constants;
@@ -20,12 +26,6 @@ import com.hgames.shared.opensource.gridelement.IStackedGridElements;
 import com.hgames.shared.opensource.move.BumpInanimateMoveResolution;
 import com.hgames.shared.opensource.move.CanGoMoveResolution;
 import com.hgames.shared.opensource.move.IMoveResolution;
-
-import squidpony.SColor;
-import squidpony.squidai.DijkstraMap;
-import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.mapping.DungeonGenerator;
-import squidpony.squidmath.RNG;
 
 /**
  * A level, at some depth.
@@ -166,7 +166,7 @@ public class Level {
 		final IStackedGridElements sgedest = grid.getMap()[xdest][ydest];
 		switch (sgedest.getKind()) {
 		case STACKABLE:
-			final IGridElement walking = sgedest.getWalker();
+			final IGridElement walking = ((IStackedGridElements.Stackable) sgedest).getWalker();
 			if (walking == null)
 				return new CanGoMoveResolution(null);
 			else

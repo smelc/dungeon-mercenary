@@ -1,13 +1,10 @@
 package com.hgames.shared.opensource.grid;
 
-import org.eclipse.jdt.annotation.Nullable;
+import squidpony.squidgrid.Direction;
+import squidpony.squidmath.RNG;
 
 import com.hgames.shared.opensource.gridelement.IGridElement;
 import com.hgames.shared.opensource.gridelement.IStackedGridElements;
-import com.hgames.shared.opensource.gridelement.IStackedGridElements.Kind;
-
-import squidpony.squidgrid.Direction;
-import squidpony.squidmath.RNG;
 
 /**
  * A map, and all information to draw it.
@@ -124,25 +121,31 @@ public interface Grid {
 			final int x = ge.getX();
 			final int y = ge.getY();
 
-			final IStackedGridElements there = map[x][y];
+			final IStackedGridElements.Stackable there;
+			{
+				final IStackedGridElements there_ = map[x][y];
+				if (there_ == null)
+					there = null;
+				else {
+					if (there_.getKind() == IStackedGridElements.Kind.WALL)
+						throw new IllegalStateException(String.format(
+								"Cannot walking element (%s) on a wall (%s)", ge, there_));
+					there = (IStackedGridElements.Stackable) there_;
+				}
+			}
 
 			final IStackedGridElements novel;
-			final char toDraw;
 
 			if (there == null) {
 				novel = new IStackedGridElements.Stackable(null, null, ge, null, null);
-				toDraw = ge.getSymbol();
-			} else if (there.getKind() == Kind.WALL)
-				throw new IllegalStateException("Cannot set player/monster on a wall");
-			else if (there.getWalker() == null) {
+			} else if (there.getWalker() == null) {
 				novel = there.addWalkerOrRider(ge);
-				toDraw = ge.getSymbol();
 			} else {
 				throw new IllegalStateException(String.format("Cannot set %s walking on %s", ge, there));
 			}
 
 			map[x][y] = novel;
-			charMap[x][y] = toDraw;
+			charMap[x][y] = novel.toDraw(config);
 		}
 
 		@Override
@@ -152,38 +155,64 @@ public interface Grid {
 			final int xdest = xsrc + d.deltaX;
 			final int ydest = ysrc + d.deltaY;
 
-			final IStackedGridElements src = map[xsrc][ysrc];
-			assert src != null;
-			assert src.getKind() != IStackedGridElements.Kind.WALL;
+			final IStackedGridElements.Stackable src;
+			{
+				final IStackedGridElements src_ = map[xsrc][ysrc];
+				assert src_ != null;
+				assert src_.getKind() != IStackedGridElements.Kind.WALL;
+				src = (IStackedGridElements.Stackable) src_;
+			}
 
-			final IStackedGridElements dest = map[xdest][ydest];
-			assert dest != null;
-			assert dest.getKind() != IStackedGridElements.Kind.WALL;
+			final IStackedGridElements.Stackable dest;
+			{
+				final IStackedGridElements dest_ = map[xdest][ydest];
+				assert dest_ != null;
+				assert dest_.getKind() != IStackedGridElements.Kind.WALL;
+				dest = (IStackedGridElements.Stackable) dest_;
+			}
+			final IGridElement destWalker = dest.getWalker();
 
 			final IGridElement srcWalker = src.getWalker();
 			final IGridElement srcRider = src.getRider();
 
 			assert srcWalker != null;
+
+			final IStackedGridElements newSrc;
+			final IStackedGridElements newDest;
+
 			if (srcRider == null) {
 				assert srcWalker == ge;
 				/* Remove walker */
-				map[xsrc][ysrc] = src.remove(false, false, true, false, false);
+				newSrc = src.remove(false, false, true, false, false);
 				/* Add walker */
-				map[xdest][ydest] = dest.add();
-			}
-			else {
+				newDest = dest.add(null, null, srcRider, null, null);
+			} else {
 				if (ge == srcRider) {
 					/* 'ge' is dismounting */
-					map[xsrc][ysrc] = src.removeRider();
-					map[xdest][ydest] = dest.addWalkerOrRider(ge);
-				}
-				else {
+					newSrc = src.remove(false, true, false, false, false);
+					if (dest.getRider() != null)
+						throw new IllegalStateException(
+								"Cannot move a player/monster to a location with a rider");
+					final IGridElement destRider = destWalker == null ? null : ge;
+					final IGridElement newDestWalker = destWalker == null ? ge : null;
+					newDest = dest.add(null, newDestWalker, destRider, null, null);
+				} else {
 					assert ge == srcWalker;
-					/* 'ge' is the walker, if there's something riding it, it moves too */
-					map[xsrc][ysrc] = src.removeWalkerAndRider();
-					map[xdest][ydest] = dest.addWalkerAndRider(ge, srcRider);
+					/*
+					 * 'ge' is the walker, if there's something riding it, it
+					 * moves too
+					 */
+					newSrc = src.remove(false, srcRider != null, true, false, false);
+					newDest = dest.add(null, srcRider, ge, null, null);
 				}
 			}
+
+			/* Do the changes */
+			map[xsrc][ysrc] = newSrc;
+			charMap[xsrc][ysrc] = newSrc.toDraw(config);
+
+			map[xdest][ydest] = newDest;
+			charMap[xdest][ydest] = newDest.toDraw(config);
 		}
 
 		@Override

@@ -3,13 +3,18 @@ package com.hgames.shared.opensource;
 import java.awt.BorderLayout;
 import java.awt.Container;
 import java.awt.Point;
-import java.awt.event.KeyListener;
 import java.util.List;
 import java.util.Locale;
+import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
+
+import squidpony.SColor;
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.SquidPanel;
+import squidpony.squidmath.RNG;
 
 import com.google.common.collect.Lists;
 import com.hgames.shared.opensource.grid.Constants;
@@ -19,11 +24,6 @@ import com.hgames.shared.opensource.level.Level;
 import com.hgames.shared.opensource.level.LevelGenerator;
 import com.hgames.shared.opensource.move.BumpInanimateMoveResolution;
 import com.hgames.shared.opensource.move.IMoveResolution;
-
-import squidpony.SColor;
-import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.SquidPanel;
-import squidpony.squidmath.RNG;
 
 /**
  * @author Clément Hurlin
@@ -71,7 +71,17 @@ public class Game {
 
 		this.title = title;
 
-		messages = ResourceBundle.getBundle("hgames_messages", Locale.getDefault());
+		this.messages = null;
+//		{
+//			ResourceBundle rb = null;
+//			try {
+//				rb = ResourceBundle.getBundle("hgames_messages.properties", Locale.getDefault());
+//			} catch (MissingResourceException mrr) {
+//				rb = ResourceBundle.getBundle("hgames_messages.properties");
+//			}
+//
+//			messages = rb;
+//		}
 
 		this.frame = new JFrame(title);
 
@@ -110,7 +120,7 @@ public class Game {
 		this.rng = new RNG();
 		this.detail = new RNG();
 		this.lg = lg;
-		
+
 		this.keyListener = buildListener();
 
 		this.players = Lists.newArrayList();
