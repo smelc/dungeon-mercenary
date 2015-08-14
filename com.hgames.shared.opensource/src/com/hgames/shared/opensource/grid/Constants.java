@@ -7,8 +7,16 @@ package com.hgames.shared.opensource.grid;
  */
 public class Constants {
 
+	/** Hey, no choice there! */
+	public static final char AT = '@';
+
+	public static final char DOT = '.';
+
 	/** Brogue-style */
 	public static final char STARTING_ARCH = 'Ω';
+
+	/** As in squidlib */
+	public static final char TRAP = '^';
 
 	/** As in squidlib. */
 	public static final char WALL = '#';
@@ -16,4 +24,9 @@ public class Constants {
 	/** As in squidlib. */
 	public static final char WATER = '~';
 
+	/**
+	 * The placeholder for the health of things that do not have a healt (walls,
+	 * doors, etc.)
+	 */
+	public static final int INANIMATE_HEALTH = -1;
 }

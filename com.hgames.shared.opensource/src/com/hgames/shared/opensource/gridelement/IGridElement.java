@@ -1,5 +1,7 @@
 package com.hgames.shared.opensource.gridelement;
 
+import squidpony.SColor;
+
 /**
  * Something that is on the grid.
  * 
@@ -17,6 +19,11 @@ public interface IGridElement {
 	 */
 	public int getY();
 
+	/**
+	 * @return Whether this element is controlled by a player.
+	 */
+	public boolean isPlayer();
+
 	public boolean canMove();
 
 	public boolean hasHealth();
@@ -27,6 +34,16 @@ public interface IGridElement {
 	 *             If {@link #hasHealth()} does not hold.
 	 */
 	public int getHealth();
+
+	/**
+	 * @return The symbol with which this element is drawn.
+	 */
+	public char getSymbol();
+
+	/**
+	 * @return The color of this element.
+	 */
+	public SColor getForegroundColor();
 
 	/**
 	 * @return The name of this element. It is the player's name if it is a

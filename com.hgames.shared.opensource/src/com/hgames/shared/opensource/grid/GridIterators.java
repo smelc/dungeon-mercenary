@@ -112,12 +112,22 @@ public class GridIterators {
 			}
 		}
 
-		@Override
+		/**
+		 * @return Whether {@link #above()} would return an element (i.e. not
+		 *         throw an exception).
+		 */
 		public boolean hasAbove() {
 			return previous != null && 0 < previous.y;
 		}
 
-		@Override
+		/**
+		 * @return The point above the last point returned by {@link #next()}.
+		 * @throws IllegalStateException
+		 *             If {@link #next()} wasn't called before.
+		 * @throws NoSuchElementException
+		 *             If there's no point above the last point returned by
+		 *             {@link #next()}.
+		 */
 		public Point above() {
 			if (previous == null)
 				throw new IllegalStateException("next() should be called before above()");
@@ -135,7 +145,8 @@ public class GridIterators {
 
 	/**
 	 * An iterator that circles around a location, in a square-shape,
-	 * counter-clockwise, starting at the east.
+	 * counter-clockwise, starting at the east. This iterator can return
+	 * locations that are outside the map.
 	 * 
 	 * @author Clément Hurlin
 	 */
@@ -144,9 +155,15 @@ public class GridIterators {
 		protected final int xstart;
 		protected final int ystart;
 
+		/** Invariant: less or equal to {@link #maxDistanceFromStart} */
+		protected int distanceFromStart;
+
 		protected int streakBound; // inclusive
 		protected int indexInStreak;
 		protected Direction direction;
+
+		/** The maximum distance from the starting point */
+		protected final int maxDistanceFromStart;
 
 		/**
 		 * A circling iterator around (x, y).
@@ -161,61 +178,74 @@ public class GridIterators {
 			super(grid);
 			this.xstart = x;
 			this.ystart = y;
+
+			final int width = grid.length;
+			if (width == 0)
+				throw new IllegalStateException("Cannot build a square iterator over an empty grid");
+			final int height = grid[0].length;
+			if (height == 0)
+				throw new IllegalStateException("Cannot build a square iterator over an empty grid");
+			this.maxDistanceFromStart = Math.max(Math.abs(x - width), Math.abs(x - height));
 		}
 
 		@Override
 		public boolean hasNext() {
-			if (previous == null) {
-
-			} else {
-
-			}
+			return findNext(true) != null;
 		}
 
-		protected @Nullable Point findNext() {
-			final Point prestore = previous;
-			final Direction drestore = direction;
-			final int iis_restore = indexInStreak;
-			final Direction d_restore = direction;
-
+		protected @Nullable Point findNext(boolean mute) {
 			if (previous == null) {
-				previous = Points.get(xstart + 1, ystart - 1);
-				direction = Direction.RIGHT;
-				streakBound = 0;
-				indexInStreak = 0;
+				if (maxDistanceFromStart == 0)
+					/* This is an empty iterator */
+					return null;
+
+				/* Iterator is pristine */
+				return Points.get(xstart + 1, ystart);
 			}
 
-			while (true) {
-				if (previousd == Direction.RIGHT)
-					/* Enlarge the circle */
-					previous = Points.get(previous.x + 1, previous.y);
+			final Point pprevious = previous;
+			final int dfs = distanceFromStart;
+			final int iis = indexInStreak;
+			final Direction pdirection = direction;
 
-				previousd = previousd.counterClockwise();
-				Point next = Points.get(previous.x + previous.x, previous.y + previous.y);
-				if (next.x < grid.length && next.y < grid[0].length) {
-					previous = prestore;
-					previousd = drestore;
-					return next;
+			final Point result;
+			if (direction == Direction.RIGHT && indexInStreak == streakBound) {
+				/* Enlarge the square */
+				if (distanceFromStart == maxDistanceFromStart)
+					result = null;
+				else {
+					distanceFromStart++;
+					result = Points.get(xstart + distanceFromStart, ystart);
 				}
+			} else {
+				if (indexInStreak == streakBound) {
+					/* Need to change the direction */
+					indexInStreak = 0;
+					direction = direction.counterClockwise().counterClockwise();
+				} else {
+					/* Continue in streak */
+					indexInStreak++;
+				}
+
+				result = Points.get(previous.x + direction.deltaX, previous.y + direction.deltaY);
 			}
+
+			if (!mute) {
+				previous = pprevious;
+				distanceFromStart = dfs;
+				indexInStreak = iis;
+				direction = pdirection;
+			}
+
+			return result;
 		}
 
 		@Override
 		public Point next() {
-			// TODO Auto-generated method stub
-			return null;
-		}
-
-		@Override
-		public boolean hasAbove() {
-			// TODO Auto-generated method stub
-			return false;
-		}
-
-		@Override
-		public Point above() {
-			// TODO Auto-generated method stub
-			return null;
+			final Point next = findNext(true);
+			if (next == null)
+				throw new NoSuchElementException();
+			return next;
 		}
 
 	}

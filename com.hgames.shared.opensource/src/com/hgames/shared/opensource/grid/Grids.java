@@ -1,5 +1,6 @@
 package com.hgames.shared.opensource.grid;
 
+import java.awt.Point;
 import java.util.function.Predicate;
 
 import com.hgames.shared.opensource.Strings;
@@ -10,6 +11,23 @@ import com.hgames.shared.opensource.Strings;
  * @author Clément Hurlin
  */
 public class Grids {
+
+	/**
+	 * @param grid
+	 * @param x
+	 * @return Whether {@code p} is in {@code grid}.
+	 */
+	public static <E> boolean isInGrid(char[][] grid, Point p) {
+		if (p.x < 0 || p.y < 0)
+			return false;
+		final int width = grid.length;
+		if (width == 0)
+			return false;
+		if (width <= p.x)
+			return false;
+		final int height = grid[0].length;
+		return p.y < height;
+	}
 
 	/**
 	 * @param cc

@@ -3,16 +3,19 @@ package com.hgames.shared.opensource;
 import java.awt.BorderLayout;
 import java.awt.Container;
 import java.awt.Point;
+import java.awt.event.KeyListener;
 import java.util.List;
 
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
 
 import squidpony.SColor;
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidmath.RNG;
 
 import com.google.common.collect.Lists;
+import com.hgames.shared.opensource.grid.Constants;
 import com.hgames.shared.opensource.gridelement.GridElements;
 import com.hgames.shared.opensource.gridelement.IGridElement;
 import com.hgames.shared.opensource.level.Level;
@@ -30,21 +33,36 @@ public class Game {
 	protected final SquidPanel mapBackPanel;
 	protected final SquidPanel mapPanel;
 
+	/**
+	 * The important RNG, the one that matters for stability of generation,
+	 * seed-wise.
+	 */
 	protected final RNG rng;
+
+	/** The RNG that doesn't matter for stability. */
+	protected final RNG detail;
 
 	protected final LevelGenerator lg;
 
 	protected int width = 60;
 	protected int height = 30;
 
+	protected final com.hgames.shared.opensource.keylistener.KeyListener keyListener;
+
 	protected final List<Level> levels;
 
 	protected final List<IGridElement> players;
+
+	/** The player whose turn it is. -1 if its the turn of enemies. */
+	protected int whoseTurnIsIt;
 
 	/** The member of {@link #levels} currently being displayed */
 	protected Level current;
 
 	public Game(String title, LevelGenerator lg, List<String> players) {
+		if (players.isEmpty())
+			throw new IllegalStateException("There must be at least one player");
+
 		this.title = title;
 		this.frame = new JFrame(title);
 
@@ -81,20 +99,25 @@ public class Game {
 
 		this.levels = Lists.newArrayList();
 		this.rng = new RNG();
+		this.detail = new RNG();
 		this.lg = lg;
 
 		this.players = Lists.newArrayList();
 
 		this.current = generateDeeperLevel();
 		{
-			final Point start = this.current.getStartingArch();
+			final Point arch = this.current.getStartingArch();
 
 			for (String playerName : players) {
-				final Point p = this.current.placePlayer(start.x, start.y);
-				final IGridElement player = GridElements.createNewPlayer(playerName, p.x, p.y, 30);
-				this.current.setElement(p, player);
+				final Point p = this.current.placePlayer(arch.x, arch.y - 1);
+				final IGridElement player = GridElements.createPlayer(playerName, Constants.AT, p.x, p.y, 30,
+						SColor.WHITE);
+				this.players.add(player);
+				this.current.setElement(player);
 			}
 		}
+
+		this.whoseTurnIsIt = 0;
 
 		setBackgroundColors();
 
@@ -109,14 +132,23 @@ public class Game {
 		frame.setLocationRelativeTo(null);
 		frame.setVisible(true);
 
-		// player = new Monster(Monster.PLAYER);
-		//
-		// createMap();
-		// updateMap();
-		// updateStats();
-		// printOut("Welcome to Final Lab");
-		//
-		// runTurn();
+		/* Now {@code this} will only react to events */
+		keyListener.turnON();
+	}
+
+	/**
+	 * Method called when a request to go {@code d} has been received.
+	 * 
+	 * @param d
+	 */
+	protected void direction(Direction d) {
+		if (whoseTurnIsIt < 0)
+			/* Not the turn of a player, ignore */
+			return;
+		final IGridElement player = players.get(whoseTurnIsIt);
+		if (current.canGo(player, d)) {
+			
+		}
 	}
 
 	protected void refresh() {
@@ -131,7 +163,7 @@ public class Game {
 			maxDepth = Math.max(l.getDepth(), maxDepth);
 
 		final int depth = maxDepth + 1;
-		final Level novel = new Level(rng, depth, width, height, lg.getGridConfig(depth),
+		final Level novel = new Level(rng, detail, depth, width, height, lg.getGridConfig(depth),
 				lg.getGridColors(depth));
 		levels.add(novel);
 		return novel;
@@ -146,5 +178,14 @@ public class Game {
 		}
 
 		mapBackPanel.refresh();
+	}
+
+	protected KeyListener buildListener() {
+		return new com.hgames.shared.opensource.keylistener.KeyListener() {
+			@Override
+			protected void direction(Direction d) {
+				Game.this.direction(d);
+			}
+		};
 	}
 }
