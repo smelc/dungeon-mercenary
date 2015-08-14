@@ -1,8 +1,13 @@
 package com.hgames.shared.opensource.grid;
 
-import squidpony.squidmath.RNG;
+import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.opensource.gridelement.IGridElement;
+import com.hgames.shared.opensource.gridelement.IStackedGridElements;
+import com.hgames.shared.opensource.gridelement.IStackedGridElements.Kind;
+
+import squidpony.squidgrid.Direction;
+import squidpony.squidmath.RNG;
 
 /**
  * A map, and all information to draw it.
@@ -21,18 +26,15 @@ public interface Grid {
 	 * @return The map to draw. Correct w.r.t. to {@link #getMap()}. It
 	 *         disambiguates w.r.t {@link #getMap()} when there are multiple
 	 *         elements on a location. For example, a player (@) on a trap (^)
-	 *         is drawn
-	 * @.
+	 *         is drawn @.
 	 */
 	public char[][] getCharMap();
 
 	/**
-	 * @return The map of elements. The first two dimensions are the width and
-	 *         the height, as in {@link #getCharMap()}, the third is the list of
-	 *         {@link IGridElement} at the coordinate considered. For example,
-	 *         if a player is on a trap, there are two elements on a cell.
+	 * @return The map of elements. The dimensions are the width and the height,
+	 *         as in {@link #getCharMap()}.
 	 */
-	public IGridElement[][][] getMap();
+	public IStackedGridElements[][] getMap();
 
 	/**
 	 * @return The configuration.
@@ -45,16 +47,22 @@ public interface Grid {
 	public GridColors getColors();
 
 	/**
-	 * Sets {@code ge} in this grid. It must be compatible with the stuff at
-	 * this location.
+	 * Sets {@code ge} as walking in this grid. It must be compatible with the
+	 * stuff at its location.
 	 * 
 	 * @param ge
 	 * @throws IllegalStateException
 	 *             If {@code ge} isn't compatible with the grid.
 	 */
-	public void setElement(IGridElement ge);
+	public void setWalking(IGridElement ge);
 
-	/* **************************************************************************************************** */
+	/**
+	 * Moves {@code ge} by {@code d}. The move must be valid already.
+	 * 
+	 * @param ge
+	 * @param d
+	 */
+	public void move(IGridElement ge, Direction d);
 
 	/**
 	 * A default implementation of {@link Grid}
@@ -64,13 +72,14 @@ public interface Grid {
 	public static class Impl implements Grid {
 
 		protected final char[][] charMap;
-		protected final IGridElement[][][] map;
+		protected final IStackedGridElements[][] map;
 
 		protected final GridConfiguration config;
 
 		protected final GridColors colors;
 
-		private Impl(char[][] charMap, IGridElement[][][] map, GridConfiguration gridConfig, GridColors colors) {
+		private Impl(char[][] charMap, IStackedGridElements[][] map, GridConfiguration gridConfig,
+				GridColors colors) {
 			this.charMap = charMap;
 			this.map = map;
 			this.config = gridConfig;
@@ -96,7 +105,7 @@ public interface Grid {
 		}
 
 		@Override
-		public IGridElement[][][] getMap() {
+		public IStackedGridElements[][] getMap() {
 			return map;
 		}
 
@@ -111,60 +120,68 @@ public interface Grid {
 		}
 
 		@Override
-		/*
-		 * If there are two stacked elements (there cannot be more), if there's
-		 * an inanimate one, the other's symbol is used. If thery are both
-		 * creatures (i.e. animate), they must both be players, in which case
-		 * '@' is drawn.
-		 */
-		public void setElement(IGridElement ge) {
+		public void setWalking(IGridElement ge) {
 			final int x = ge.getX();
 			final int y = ge.getY();
-			final IGridElement[] there = map[x][y];
-			final IGridElement[] novel;
+
+			final IStackedGridElements there = map[x][y];
+
+			final IStackedGridElements novel;
 			final char toDraw;
-			if (there == null || there.length == 0) {
-				novel = new IGridElement[1];
-				novel[0] = ge;
+
+			if (there == null) {
+				novel = new IStackedGridElements.Stackable(null, null, ge, null, null);
 				toDraw = ge.getSymbol();
-			} else if (there.length == 1) {
-				if (there[0] == null) {
-					there[0] = ge;
-					novel = there;
-					toDraw = ge.getSymbol();
-				} else {
-					novel = new IGridElement[2];
-					novel[0] = there[0];
-					novel[1] = ge;
-					toDraw = toDraw(novel[0], novel[1]);
-				}
+			} else if (there.getKind() == Kind.WALL)
+				throw new IllegalStateException("Cannot set player/monster on a wall");
+			else if (there.getWalker() == null) {
+				novel = there.addWalkerOrRider(ge);
+				toDraw = ge.getSymbol();
 			} else {
-				throw new IllegalStateException(String.format(
-						"Cannot stack more than 2 objects (trying: %d)", there.length + 1));
+				throw new IllegalStateException(String.format("Cannot set %s walking on %s", ge, there));
 			}
 
+			map[x][y] = novel;
 			charMap[x][y] = toDraw;
 		}
 
-		/**
-		 * @param e1
-		 * @param e2
-		 * @return The character to draw when {@code e1} and {@code e2} are in
-		 *         the same location.
-		 */
-		protected char toDraw(IGridElement e1, IGridElement e2) {
-			final char e1sym = e1.getSymbol();
-			final char e2sym = e2.getSymbol();
-			if (config.isInanimate(e1sym)) {
-				return e2sym;
-			} else {
-				if (config.isInanimate(e2sym))
-					throw new IllegalStateException("Two inanimate objects cannot be stacked");
+		@Override
+		public void move(IGridElement ge, Direction d) {
+			final int xsrc = ge.getX();
+			final int ysrc = ge.getY();
+			final int xdest = xsrc + d.deltaX;
+			final int ydest = ysrc + d.deltaY;
+
+			final IStackedGridElements src = map[xsrc][ysrc];
+			assert src != null;
+			assert src.getKind() != IStackedGridElements.Kind.WALL;
+
+			final IStackedGridElements dest = map[xdest][ydest];
+			assert dest != null;
+			assert dest.getKind() != IStackedGridElements.Kind.WALL;
+
+			final IGridElement srcWalker = src.getWalker();
+			final IGridElement srcRider = src.getRider();
+
+			assert srcWalker != null;
+			if (srcRider == null) {
+				assert srcWalker == ge;
+				/* Remove walker */
+				map[xsrc][ysrc] = src.remove(false, false, true, false, false);
+				/* Add walker */
+				map[xdest][ydest] = dest.add();
+			}
+			else {
+				if (ge == srcRider) {
+					/* 'ge' is dismounting */
+					map[xsrc][ysrc] = src.removeRider();
+					map[xdest][ydest] = dest.addWalkerOrRider(ge);
+				}
 				else {
-					if (e1.isPlayer() && e2.isPlayer())
-						return e1sym;
-					else
-						throw new IllegalStateException("Two stacked aninmate objects should be players");
+					assert ge == srcWalker;
+					/* 'ge' is the walker, if there's something riding it, it moves too */
+					map[xsrc][ysrc] = src.removeWalkerAndRider();
+					map[xdest][ydest] = dest.addWalkerAndRider(ge, srcRider);
 				}
 			}
 		}

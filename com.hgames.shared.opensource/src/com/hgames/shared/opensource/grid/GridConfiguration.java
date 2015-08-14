@@ -6,11 +6,12 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.SColor;
-import squidpony.squidmath.RNG;
-
 import com.hgames.shared.opensource.gridelement.GridElements;
 import com.hgames.shared.opensource.gridelement.IGridElement;
+import com.hgames.shared.opensource.gridelement.IStackedGridElements;
+
+import squidpony.SColor;
+import squidpony.squidmath.RNG;
 
 /**
  * The configuration of a grid. It describes what the symbols mean in grids,
@@ -91,9 +92,7 @@ public interface GridConfiguration {
 	 *         riding a monster). There can be nulls in the third dimension,
 	 *         denoting {@link #isEmpty(char)} cells.
 	 */
-	public IGridElement[][][] build(RNG detail, GridColors gcs, char[][] charMap);
-
-	/* **************************************************************************************************** */
+	public IStackedGridElements[][] build(RNG detail, GridColors gcs, char[][] charMap);
 
 	/**
 	 * squidlib's conventions.
@@ -126,14 +125,14 @@ public interface GridConfiguration {
 		}
 
 		@Override
-		public IGridElement[][][] build(RNG detail, GridColors gcs, char[][] charMap) {
+		public IStackedGridElements[][] build(RNG detail, GridColors gcs, char[][] charMap) {
 			final int width = charMap.length;
 			/*
 			 * Case 'width==0' is likely useless, but let's not crash if we can
 			 * avoid it.
 			 */
 			final int height = width == 0 ? 0 : charMap[0].length;
-			final IGridElement[][][] result = new IGridElement[width][height][];
+			final IStackedGridElements[][] result = new IStackedGridElements[width][height];
 			final List<SColor> wallsColors = gcs.getWallsBG();
 			final List<SColor> waterColors = gcs.getWallsBG();
 			for (int x = 0; x < width; x++) {
@@ -149,10 +148,9 @@ public interface GridConfiguration {
 					else if (isEmpty(c))
 						e = null;
 					else
-						throw new IllegalStateException(format(
-								"Unrecognized character in (should be monsterless) map: %c", c));
-					final IGridElement[] ea = { e };
-					result[x][y] = ea;
+						throw new IllegalStateException(
+								format("Unrecognized character in (should be monsterless) map: %c", c));
+					result[x][y] = new IStackedGridElements.Wall(e);
 				}
 			}
 			return result;

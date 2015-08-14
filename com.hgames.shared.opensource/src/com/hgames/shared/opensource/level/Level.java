@@ -2,15 +2,11 @@ package com.hgames.shared.opensource.level;
 
 import java.awt.Point;
 import java.util.List;
+import java.util.ResourceBundle;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.SColor;
-import squidpony.squidai.DijkstraMap;
-import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.mapping.DungeonGenerator;
-import squidpony.squidmath.RNG;
-
+import com.hgames.shared.opensource.MessagesConstants;
 import com.hgames.shared.opensource.Points;
 import com.hgames.shared.opensource.grid.Constants;
 import com.hgames.shared.opensource.grid.Grid;
@@ -20,6 +16,16 @@ import com.hgames.shared.opensource.grid.GridIterator;
 import com.hgames.shared.opensource.grid.GridIterators;
 import com.hgames.shared.opensource.grid.Grids;
 import com.hgames.shared.opensource.gridelement.IGridElement;
+import com.hgames.shared.opensource.gridelement.IStackedGridElements;
+import com.hgames.shared.opensource.move.BumpInanimateMoveResolution;
+import com.hgames.shared.opensource.move.CanGoMoveResolution;
+import com.hgames.shared.opensource.move.IMoveResolution;
+
+import squidpony.SColor;
+import squidpony.squidai.DijkstraMap;
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.mapping.DungeonGenerator;
+import squidpony.squidmath.RNG;
 
 /**
  * A level, at some depth.
@@ -147,19 +153,50 @@ public class Level {
 	/**
 	 * @param e
 	 * @param d
-	 * @return Whether {@code e} (that must be able to move) can go to {@code d}
-	 *         .
+	 * @return What happens for {@code e} to go {@code d}.
 	 */
-	public boolean canGo(IGridElement e, Direction d) {
+	public IMoveResolution canGo(ResourceBundle messages, IGridElement e, Direction d) {
 		if (!e.canMove())
 			throw new IllegalStateException("Trying to move an element that cannot: " + e);
 		final int xdest = e.getX() + d.deltaX;
 		final int ydest = e.getY() + d.deltaY;
 		final Point dest = Points.get(xdest, ydest);
 		if (!Grids.isInGrid(rawMap, dest))
-			return false;
-		final IGridElement gedest = grid.getMap()[xdest][ydest];
-		if (grid.getConfiguration().)
+			return new BumpInanimateMoveResolution(messages.getString(MessagesConstants.CANNOT_GO_GENERIC));
+		final IStackedGridElements sgedest = grid.getMap()[xdest][ydest];
+		switch (sgedest.getKind()) {
+		case STACKABLE:
+			final IGridElement walking = sgedest.getWalker();
+			if (walking == null)
+				return new CanGoMoveResolution(null);
+			else
+				throw new IllegalStateException("FIXME CH Implement ME");
+		case WALL:
+			return new BumpInanimateMoveResolution(messages.getString(MessagesConstants.CANNOT_GO_GENERIC));
+		}
+		throw new IllegalStateException("Unmatched kind: " + sgedest.getKind());
+	}
+
+	/**
+	 * Sets {@code ge} as walking. It must be compatible with the stuff at its
+	 * location.
+	 * 
+	 * @param ge
+	 * @throws IllegalStateException
+	 *             If {@code ge} isn't compatible with the grid.
+	 */
+	public void setWalking(IGridElement ge) {
+		grid.setWalking(ge);
+	}
+
+	/**
+	 * Moves {@code ge} by {@code d}. The move must be valid already.
+	 * 
+	 * @param ge
+	 * @param d
+	 */
+	public void move(IGridElement ge, Direction d) {
+		grid.move(ge, d);
 	}
 
 	/**
@@ -201,18 +238,6 @@ public class Level {
 			throw new IllegalStateException();
 		else
 			return startingArch;
-	}
-
-	/**
-	 * Sets {@code ge} in this level. It must be compatible with the stuff at
-	 * this location.
-	 * 
-	 * @param ge
-	 * @throws IllegalStateException
-	 *             If {@code ge} isn't compatible with the grid.
-	 */
-	public void setElement(IGridElement ge) {
-		grid.setElement(ge);
 	}
 
 	@Override

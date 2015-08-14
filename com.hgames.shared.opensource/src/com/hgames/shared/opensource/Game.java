@@ -5,14 +5,11 @@ import java.awt.Container;
 import java.awt.Point;
 import java.awt.event.KeyListener;
 import java.util.List;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
-
-import squidpony.SColor;
-import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.SquidPanel;
-import squidpony.squidmath.RNG;
 
 import com.google.common.collect.Lists;
 import com.hgames.shared.opensource.grid.Constants;
@@ -20,6 +17,13 @@ import com.hgames.shared.opensource.gridelement.GridElements;
 import com.hgames.shared.opensource.gridelement.IGridElement;
 import com.hgames.shared.opensource.level.Level;
 import com.hgames.shared.opensource.level.LevelGenerator;
+import com.hgames.shared.opensource.move.BumpInanimateMoveResolution;
+import com.hgames.shared.opensource.move.IMoveResolution;
+
+import squidpony.SColor;
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.SquidPanel;
+import squidpony.squidmath.RNG;
 
 /**
  * @author Clément Hurlin
@@ -59,11 +63,16 @@ public class Game {
 	/** The member of {@link #levels} currently being displayed */
 	protected Level current;
 
+	protected final ResourceBundle messages;
+
 	public Game(String title, LevelGenerator lg, List<String> players) {
 		if (players.isEmpty())
 			throw new IllegalStateException("There must be at least one player");
 
 		this.title = title;
+
+		messages = ResourceBundle.getBundle("hgames_messages", Locale.getDefault());
+
 		this.frame = new JFrame(title);
 
 		this.frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -101,6 +110,8 @@ public class Game {
 		this.rng = new RNG();
 		this.detail = new RNG();
 		this.lg = lg;
+		
+		this.keyListener = buildListener();
 
 		this.players = Lists.newArrayList();
 
@@ -113,7 +124,7 @@ public class Game {
 				final IGridElement player = GridElements.createPlayer(playerName, Constants.AT, p.x, p.y, 30,
 						SColor.WHITE);
 				this.players.add(player);
-				this.current.setElement(player);
+				this.current.setWalking(player);
 			}
 		}
 
@@ -145,10 +156,22 @@ public class Game {
 		if (whoseTurnIsIt < 0)
 			/* Not the turn of a player, ignore */
 			return;
+
 		final IGridElement player = players.get(whoseTurnIsIt);
-		if (current.canGo(player, d)) {
-			
+
+		final IMoveResolution imv = current.canGo(messages, player, d);
+		switch (imv.getKind()) {
+		case BUMP_ANIMATE:
+			// FIXME CH Implement me
+			break;
+		case BUMP_INANIMATE:
+			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imv;
+			return;
+		case CAN_GO:
+			current.move(player, d);
+			return;
 		}
+		throw new IllegalStateException("Unmatched kind: " + imv.getKind());
 	}
 
 	protected void refresh() {
@@ -180,7 +203,7 @@ public class Game {
 		mapBackPanel.refresh();
 	}
 
-	protected KeyListener buildListener() {
+	protected com.hgames.shared.opensource.keylistener.KeyListener buildListener() {
 		return new com.hgames.shared.opensource.keylistener.KeyListener() {
 			@Override
 			protected void direction(Direction d) {
