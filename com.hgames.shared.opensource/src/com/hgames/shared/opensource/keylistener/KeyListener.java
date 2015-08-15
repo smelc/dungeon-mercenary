@@ -60,6 +60,16 @@ public abstract class KeyListener implements java.awt.event.KeyListener {
 
 	@Override
 	public void keyTyped(KeyEvent e) {
+		/* Nothing done */
+	}
+
+	@Override
+	public void keyPressed(KeyEvent e) {
+		/* Nothing done */
+	}
+
+	@Override
+	public void keyReleased(KeyEvent e) {
 		if (!on)
 			return;
 
@@ -84,16 +94,6 @@ public abstract class KeyListener implements java.awt.event.KeyListener {
 			unrecognized(e);
 	}
 
-	@Override
-	public void keyPressed(KeyEvent e) {
-		/* Nothing done */
-	}
-
-	@Override
-	public void keyReleased(KeyEvent e) {
-		/* Nothing done */
-	}
-
 	/**
 	 * Makes {@code this} active.
 	 */
@@ -116,6 +116,6 @@ public abstract class KeyListener implements java.awt.event.KeyListener {
 	protected abstract void direction(Direction d);
 
 	protected void unrecognized(KeyEvent ke) {
-		/* By default, nothing done */
+		System.err.println("Unrecognized KeyEvent: " + ke);
 	}
 }

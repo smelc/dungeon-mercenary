@@ -29,7 +29,8 @@ public interface Grid {
 
 	/**
 	 * @return The map of elements. The dimensions are the width and the height,
-	 *         as in {@link #getCharMap()}.
+	 *         as in {@link #getCharMap()}. This map cannot contain a
+	 *         {@code null} element.
 	 */
 	public IStackedGridElements[][] getMap();
 
@@ -129,7 +130,7 @@ public interface Grid {
 				else {
 					if (there_.getKind() == IStackedGridElements.Kind.WALL)
 						throw new IllegalStateException(String.format(
-								"Cannot walking element (%s) on a wall (%s)", ge, there_));
+								"Cannot set walking element (%s) on a wall (%s)", ge, there_));
 					there = (IStackedGridElements.Stackable) there_;
 				}
 			}
@@ -178,14 +179,14 @@ public interface Grid {
 			assert srcWalker != null;
 
 			final IStackedGridElements newSrc;
-			final IStackedGridElements newDest;
+			final IStackedGridElements.Stackable newDest;
 
 			if (srcRider == null) {
 				assert srcWalker == ge;
 				/* Remove walker */
 				newSrc = src.remove(false, false, true, false, false);
 				/* Add walker */
-				newDest = dest.add(null, null, srcRider, null, null);
+				newDest = dest.add(null, null, srcWalker, null, null);
 			} else {
 				if (ge == srcRider) {
 					/* 'ge' is dismounting */
@@ -210,6 +211,10 @@ public interface Grid {
 			/* Do the changes */
 			map[xsrc][ysrc] = newSrc;
 			charMap[xsrc][ysrc] = newSrc.toDraw(config);
+
+			ge.setXY(xdest, ydest);
+
+			assert newDest.getWalker() == ge || newDest.getRider() == ge;
 
 			map[xdest][ydest] = newDest;
 			charMap[xdest][ydest] = newDest.toDraw(config);

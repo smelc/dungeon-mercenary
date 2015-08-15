@@ -40,6 +40,11 @@ public interface IStackedGridElements {
 		protected final @Nullable IGridElement onFloor;
 		protected final @Nullable IGridElement below;
 
+		/**
+		 * An empty instance.
+		 */
+		public static final Stackable EMPTY = new Stackable(null, null, null, null, null);
+
 		public Stackable(@Nullable IGridElement above, @Nullable IGridElement onWalker,
 				@Nullable IGridElement walking, @Nullable IGridElement onFloor, @Nullable IGridElement below) {
 			this.above = above;

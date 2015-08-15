@@ -47,12 +47,18 @@ public class Grids {
 
 	/**
 	 * @param map
+	 *            A squidlib map.
 	 * @return {@code map} pretty printed.
 	 */
 	public static String print(char[][] map) {
+		final int width = map.length;
+		if (width == 0)
+			return "";
 		final StringBuilder result = new StringBuilder();
-		for (char[] line : map) {
-			result.append(line);
+		final int height = map[0].length;
+		for (int y = 0; y < height; y++) {
+			for (int x = 0; x < width; x++)
+				result.append(map[x][y]);
 			result.append(Strings.EOL);
 		}
 		return result.toString();

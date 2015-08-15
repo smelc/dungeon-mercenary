@@ -2,17 +2,16 @@ package com.hgames.shared.opensource.level;
 
 import java.awt.Point;
 import java.util.List;
-import java.util.ResourceBundle;
 
 import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.SColor;
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidgrid.mapping.DungeonGenerator;
 import squidpony.squidmath.RNG;
 
-import com.hgames.shared.opensource.MessagesConstants;
 import com.hgames.shared.opensource.Points;
 import com.hgames.shared.opensource.grid.Constants;
 import com.hgames.shared.opensource.grid.Grid;
@@ -23,6 +22,7 @@ import com.hgames.shared.opensource.grid.GridIterators;
 import com.hgames.shared.opensource.grid.Grids;
 import com.hgames.shared.opensource.gridelement.IGridElement;
 import com.hgames.shared.opensource.gridelement.IStackedGridElements;
+import com.hgames.shared.opensource.messages.IMessages;
 import com.hgames.shared.opensource.move.BumpInanimateMoveResolution;
 import com.hgames.shared.opensource.move.CanGoMoveResolution;
 import com.hgames.shared.opensource.move.IMoveResolution;
@@ -155,26 +155,32 @@ public class Level {
 	 * @param d
 	 * @return What happens for {@code e} to go {@code d}.
 	 */
-	public IMoveResolution canGo(ResourceBundle messages, IGridElement e, Direction d) {
+	public IMoveResolution canGo(IMessages messages, IGridElement e, Direction d) {
 		if (!e.canMove())
 			throw new IllegalStateException("Trying to move an element that cannot: " + e);
 		final int xdest = e.getX() + d.deltaX;
 		final int ydest = e.getY() + d.deltaY;
 		final Point dest = Points.get(xdest, ydest);
 		if (!Grids.isInGrid(rawMap, dest))
-			return new BumpInanimateMoveResolution(messages.getString(MessagesConstants.CANNOT_GO_GENERIC));
+			return new BumpInanimateMoveResolution(messages.cannotGoGeneric());
+
 		final IStackedGridElements sgedest = grid.getMap()[xdest][ydest];
-		switch (sgedest.getKind()) {
-		case STACKABLE:
-			final IGridElement walking = ((IStackedGridElements.Stackable) sgedest).getWalker();
-			if (walking == null)
-				return new CanGoMoveResolution(null);
-			else
-				throw new IllegalStateException("FIXME CH Implement ME");
-		case WALL:
-			return new BumpInanimateMoveResolution(messages.getString(MessagesConstants.CANNOT_GO_GENERIC));
+
+		if (sgedest == null) {
+			return new CanGoMoveResolution(null);
+		} else {
+			switch (sgedest.getKind()) {
+			case STACKABLE:
+				final IGridElement walking = ((IStackedGridElements.Stackable) sgedest).getWalker();
+				if (walking == null)
+					return new CanGoMoveResolution(null);
+				else
+					throw new IllegalStateException("FIXME CH Implement ME");
+			case WALL:
+				return new BumpInanimateMoveResolution(messages.cannotGoGeneric());
+			}
+			throw new IllegalStateException("Unmatched kind: " + sgedest.getKind());
 		}
-		throw new IllegalStateException("Unmatched kind: " + sgedest.getKind());
 	}
 
 	/**
@@ -194,9 +200,18 @@ public class Level {
 	 * 
 	 * @param ge
 	 * @param d
+	 * @param mapPanel
+	 *            The map to change.
 	 */
-	public void move(IGridElement ge, Direction d) {
+	public void move(IGridElement ge, Direction d, SquidPanel mapPanel) {
+		final int oldx = ge.getX();
+		final int oldy = ge.getY();
 		grid.move(ge, d);
+		final int newx = ge.getX();
+		final int newy = ge.getY();
+		final char[][] charMap = grid.getCharMap();
+		mapPanel.put(oldx, oldy, charMap[oldx][oldy]);
+		mapPanel.put(newx, newy, charMap[newx][newy]);
 	}
 
 	/**

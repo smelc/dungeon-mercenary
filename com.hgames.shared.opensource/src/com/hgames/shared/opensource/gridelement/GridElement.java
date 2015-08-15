@@ -68,6 +68,14 @@ class GridElement implements IGridElement {
 	}
 
 	@Override
+	public void setXY(int x, int y) {
+		if (!canMove())
+			throw new IllegalStateException("This element cannot move");
+		this.x = x;
+		this.y = y;
+	}
+
+	@Override
 	public boolean isPlayer() {
 		return isPlayer;
 	}
@@ -98,6 +106,12 @@ class GridElement implements IGridElement {
 	@Override
 	public SColor getForegroundColor() {
 		return fgColor;
+	}
+
+	@Override
+	public String toString() {
+		return String.format("%s (%c) at (%d,%d)%s", name, symbol, x, y,
+				hasHealth ? format(" (%d health)", health) : "");
 	}
 
 }

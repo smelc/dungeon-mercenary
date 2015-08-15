@@ -148,9 +148,11 @@ public interface GridConfiguration {
 					else if (isEmpty(c))
 						e = null;
 					else
-						throw new IllegalStateException(
-								format("Unrecognized character in (should be monsterless) map: %c", c));
-					result[x][y] = new IStackedGridElements.Wall(e);
+						throw new IllegalStateException(format(
+								"Unrecognized character in (should be monsterless) map: %c", c));
+					/* FIXME CH HANDLE WATER */
+					result[x][y] = e == null ? IStackedGridElements.Stackable.EMPTY
+							: new IStackedGridElements.Wall(e);
 				}
 			}
 			return result;

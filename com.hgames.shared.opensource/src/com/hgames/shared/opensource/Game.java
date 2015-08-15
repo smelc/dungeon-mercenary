@@ -4,9 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.Container;
 import java.awt.Point;
 import java.util.List;
-import java.util.Locale;
-import java.util.MissingResourceException;
-import java.util.ResourceBundle;
 
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
@@ -22,6 +19,8 @@ import com.hgames.shared.opensource.gridelement.GridElements;
 import com.hgames.shared.opensource.gridelement.IGridElement;
 import com.hgames.shared.opensource.level.Level;
 import com.hgames.shared.opensource.level.LevelGenerator;
+import com.hgames.shared.opensource.messages.EnglishMessages;
+import com.hgames.shared.opensource.messages.IMessages;
 import com.hgames.shared.opensource.move.BumpInanimateMoveResolution;
 import com.hgames.shared.opensource.move.IMoveResolution;
 
@@ -63,7 +62,7 @@ public class Game {
 	/** The member of {@link #levels} currently being displayed */
 	protected Level current;
 
-	protected final ResourceBundle messages;
+	protected final IMessages messages;
 
 	public Game(String title, LevelGenerator lg, List<String> players) {
 		if (players.isEmpty())
@@ -71,17 +70,7 @@ public class Game {
 
 		this.title = title;
 
-		this.messages = null;
-//		{
-//			ResourceBundle rb = null;
-//			try {
-//				rb = ResourceBundle.getBundle("hgames_messages.properties", Locale.getDefault());
-//			} catch (MissingResourceException mrr) {
-//				rb = ResourceBundle.getBundle("hgames_messages.properties");
-//			}
-//
-//			messages = rb;
-//		}
+		this.messages = new EnglishMessages();
 
 		this.frame = new JFrame(title);
 
@@ -122,6 +111,7 @@ public class Game {
 		this.lg = lg;
 
 		this.keyListener = buildListener();
+		frame.addKeyListener(keyListener);
 
 		this.players = Lists.newArrayList();
 
@@ -144,7 +134,7 @@ public class Game {
 
 		this.mapPanel.put(current.getDrawnMap());
 
-		refresh();
+		refreshAll();
 
 		this.frame.pack();
 	}
@@ -153,7 +143,7 @@ public class Game {
 		frame.setLocationRelativeTo(null);
 		frame.setVisible(true);
 
-		/* Now {@code this} will only react to events */
+		/* Now {@code this} will react to events */
 		keyListener.turnON();
 	}
 
@@ -178,13 +168,14 @@ public class Game {
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imv;
 			return;
 		case CAN_GO:
-			current.move(player, d);
+			current.move(player, d, mapPanel);
+			refreshAll();
 			return;
 		}
 		throw new IllegalStateException("Unmatched kind: " + imv.getKind());
 	}
 
-	protected void refresh() {
+	protected void refreshAll() {
 		this.mapBackPanel.refresh();
 		this.mapPanel.refresh();
 	}

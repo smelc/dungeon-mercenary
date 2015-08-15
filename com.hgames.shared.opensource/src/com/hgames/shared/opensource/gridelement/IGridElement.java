@@ -20,6 +20,14 @@ public interface IGridElement {
 	public int getY();
 
 	/**
+	 * Sets {@code this}' coordinates.
+	 * 
+	 * @param x
+	 * @param y
+	 */
+	public void setXY(int x, int y);
+
+	/**
 	 * @return Whether this element is controlled by a player.
 	 */
 	public boolean isPlayer();
