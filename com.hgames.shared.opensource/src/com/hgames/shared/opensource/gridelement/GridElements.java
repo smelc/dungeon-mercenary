@@ -1,8 +1,8 @@
 package com.hgames.shared.opensource.gridelement;
 
-import squidpony.SColor;
+import com.hgames.shared.opensource.team.ITeam;
 
-import com.hgames.shared.opensource.grid.Constants;
+import squidpony.SColor;
 
 /**
  * Constructors for instances of {@link IGridElement}.
@@ -13,14 +13,18 @@ public class GridElements {
 
 	/**
 	 * @param name
+	 *            This element's name.
 	 * @param c
+	 *            This element symbol.
 	 * @param x
+	 *            This element's location, will never change.
 	 * @param y
+	 *            This element's location, will never change.
 	 * @param fgColor
-	 * @return
+	 * @return An inanimate element at (x, y).
 	 */
 	public static IGridElement createInanimate(String name, char c, int x, int y, SColor fgColor) {
-		return new GridElement(name, c, false, x, y, false, false, Constants.INANIMATE_HEALTH, fgColor);
+		return new IInanimateElement.Impl(name, c, x, y, fgColor);
 	}
 
 	/**
@@ -35,7 +39,8 @@ public class GridElements {
 	 *            The player's color.
 	 * @return A player at (x,y) whose starting health is {@code health}.
 	 */
-	public static IGridElement createPlayer(String name, char sym, int x, int y, int health, SColor fgColor) {
-		return new GridElement(name, sym, true, x, y, true, true, health, fgColor);
+	public static IGridElement createPlayer(String name, char sym, int x, int y, int health, SColor fgColor,
+			ITeam team) {
+		return new IAnimateElement.Impl(name, sym, x, y, health, fgColor, true, team);
 	}
 }

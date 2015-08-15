@@ -8,11 +8,6 @@ import java.util.List;
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
 
-import squidpony.SColor;
-import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.SquidPanel;
-import squidpony.squidmath.RNG;
-
 import com.google.common.collect.Lists;
 import com.hgames.shared.opensource.grid.Constants;
 import com.hgames.shared.opensource.gridelement.GridElements;
@@ -23,6 +18,12 @@ import com.hgames.shared.opensource.messages.EnglishMessages;
 import com.hgames.shared.opensource.messages.IMessages;
 import com.hgames.shared.opensource.move.BumpInanimateMoveResolution;
 import com.hgames.shared.opensource.move.IMoveResolution;
+import com.hgames.shared.opensource.team.ITeam;
+
+import squidpony.SColor;
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.SquidPanel;
+import squidpony.squidmath.RNG;
 
 /**
  * @author Clément Hurlin
@@ -56,13 +57,19 @@ public class Game {
 
 	protected final List<IGridElement> players;
 
-	/** The player whose turn it is. -1 if its the turn of enemies. */
+	/**
+	 * The player whose turn it is (an index in {@link #players}). -1 if its the
+	 * turn of enemies.
+	 */
 	protected int whoseTurnIsIt;
 
 	/** The member of {@link #levels} currently being displayed */
 	protected Level current;
 
 	protected final IMessages messages;
+
+	protected static final ITeam PLAYERS_TEAM = new ITeam.Impl("players' team");
+	protected static final ITeam MONSTERS_TEAm = new ITeam.Impl("monsters' team");
 
 	public Game(String title, LevelGenerator lg, List<String> players) {
 		if (players.isEmpty())
@@ -75,11 +82,6 @@ public class Game {
 		this.frame = new JFrame(title);
 
 		this.frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		//
-		// Font font = new Font("Lucidia", Font.PLAIN, fontSize);
-		//
-		// keyListener = new SquidKey(true, SquidKey.CaptureType.DOWN);
-		// frame.addKeyListener(keyListener);
 
 		{
 			Container panel = frame.getContentPane();
@@ -87,10 +89,7 @@ public class Game {
 			panel.setLayout(new BorderLayout());
 
 			JLayeredPane layers = new JLayeredPane();
-			// TextCellFactory textFactory = new TextCellFactory().font(font)
-			// .width(cellWidth).height(cellHeight).fit(CHARS_USED);
-			this.mapPanel = new SquidPanel(width, height); // , textFactory, //
-															// // null);
+			this.mapPanel = new SquidPanel(width, height);
 			this.mapPanel.put(width / 2 - 4, height / 2, "Loading");
 			layers.setLayer(mapPanel, JLayeredPane.PALETTE_LAYER);
 			layers.add(mapPanel);
@@ -122,7 +121,7 @@ public class Game {
 			for (String playerName : players) {
 				final Point p = this.current.placePlayer(arch.x, arch.y - 1);
 				final IGridElement player = GridElements.createPlayer(playerName, Constants.AT, p.x, p.y, 30,
-						SColor.WHITE);
+						SColor.WHITE, PLAYERS_TEAM);
 				this.players.add(player);
 				this.current.setWalking(player);
 			}

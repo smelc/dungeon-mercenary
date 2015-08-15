@@ -53,10 +53,18 @@ public interface IGridElement {
 	 */
 	public SColor getForegroundColor();
 
+	public Kind getKind();
+
 	/**
 	 * @return The name of this element. It is the player's name if it is a
 	 *         player, the monster's name otherwise.
 	 */
 	public String getName();
 
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static enum Kind {
+		ANIMATE, INANIMATE;
+	}
 }
