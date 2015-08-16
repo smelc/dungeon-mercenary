@@ -1,6 +1,7 @@
 package com.hgames.shared.opensource.level;
 
 import java.awt.Point;
+import java.util.Collection;
 import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
@@ -228,11 +229,55 @@ public class Level {
 		return rawMap;
 	}
 
+	private char[][] buf;
+
 	/**
-	 * @return The map to print for this level.
+	 * @param players
+	 *            The players of a team. Should not be empty.
+	 * @return The map to print for this level, for the team of {@code players}.
 	 */
-	public char[][] getDrawnMap() {
-		return grid.getCharMap();
+	public char[][] getForegroundMapToDrawFor(Collection<? extends IGridElement> players) {
+		if (players.isEmpty())
+			throw new IllegalStateException();
+
+		final char[][] charMap = grid.getCharMap();
+
+		final int width = rawMap.length;
+		final int height = width == 0 ? 0 : rawMap[0].length;
+
+		if (buf == null)
+			buf = new char[width][height];
+
+		double[][] fovMap = null;
+
+		/*
+		 * Because all members of a team see the same thing, we add the FOVs of
+		 * all members of 'player's.
+		 */
+
+		for (IGridElement player : players) {
+			final int px = player.getX();
+			final int py = player.getY();
+			if (fovMap == null)
+				/* First player */
+				fovMap = grid.calculateFOV(px, py);
+			else {
+				final double[][] nextFOV = grid.calculateFOV(px, py);
+				for (int x = 0; x < width; x++) {
+					for (int y = 0; y < height; y++)
+						fovMap[x][y] = Math.min(1.0, fovMap[x][y] + nextFOV[x][y]);
+				}
+			}
+		}
+
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+				/* FIXME CH Use a method to get the empty char */
+				buf[x][y] = 0 < fovMap[x][y] ? charMap[x][y] : Constants.DOT;
+			}
+		}
+
+		return buf;
 	}
 
 	/**

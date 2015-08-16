@@ -1,9 +1,15 @@
 package com.hgames.shared.opensource.gridelement;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import org.eclipse.jdt.annotation.Nullable;
+
+import squidpony.squidgrid.FOV;
 
 import com.hgames.shared.opensource.grid.Constants;
 import com.hgames.shared.opensource.grid.GridConfiguration;
+import com.hgames.shared.opensource.team.ITeam;
 
 /**
  * Class describing the content of a cell. There can be multiple elements in the
@@ -20,6 +26,31 @@ public interface IStackedGridElements {
 	 */
 	public char toDraw(GridConfiguration gc);
 
+	/**
+	 * @return The resistance to light, in terms of {@link FOV}. {@code 1.0} for
+	 *         a wall, 0.0 for a transparent cell.
+	 */
+	public double getResistance();
+
+	/**
+	 * @return The teams that have seen this cell.
+	 */
+	public Set<ITeam> seensBy();
+
+	/**
+	 * Adds {@code t} to {@link #seensBy()}.
+	 * 
+	 * @param t
+	 */
+	public void addSeenBy(ITeam t);
+
+	/**
+	 * Removes {@code t} from {@link #seensBy()}.
+	 * 
+	 * @param t
+	 */
+	public void rmSeenBy(ITeam t);
+
 	public Kind getKind();
 
 	/**
@@ -30,9 +61,39 @@ public interface IStackedGridElements {
 	}
 
 	/**
+	 * A skeletal implementation of {@link IStackedGridElements}.
+	 * 
 	 * @author Clément Hurlin
 	 */
-	public class Stackable implements IStackedGridElements {
+	public abstract class Skeleton implements IStackedGridElements {
+
+		protected final HashSet<ITeam> seensBy;
+
+		protected Skeleton() {
+			this.seensBy = new HashSet<>(2);
+		}
+
+		@Override
+		public Set<ITeam> seensBy() {
+			return seensBy;
+		}
+
+		@Override
+		public void addSeenBy(ITeam t) {
+			seensBy.add(t);
+		}
+
+		@Override
+		public void rmSeenBy(ITeam t) {
+			seensBy.remove(t);
+		}
+
+	}
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	public class Stackable extends Skeleton implements IStackedGridElements {
 
 		protected final @Nullable IGridElement above;
 		protected final @Nullable IGridElement rider;
@@ -45,6 +106,15 @@ public interface IStackedGridElements {
 		 */
 		public static final Stackable EMPTY = new Stackable(null, null, null, null, null);
 
+		/**
+		 * An instance containing nothing, that hasn't been seen by any team.
+		 * 
+		 * @param above
+		 * @param onWalker
+		 * @param walking
+		 * @param onFloor
+		 * @param below
+		 */
 		public Stackable(@Nullable IGridElement above, @Nullable IGridElement onWalker,
 				@Nullable IGridElement walking, @Nullable IGridElement onFloor, @Nullable IGridElement below) {
 			this.above = above;
@@ -93,6 +163,25 @@ public interface IStackedGridElements {
 		 */
 		public @Nullable IGridElement getBelowFloor() {
 			return below;
+		}
+
+		@Override
+		public double getResistance() {
+			int presents = 0;
+			if (rider != null)
+				presents++;
+			if (walker != null)
+				presents++;
+			switch (presents) {
+			case 0:
+				return 0.0;
+			case 1:
+				return 0.3;
+			case 2:
+				return 0.6;
+			default:
+				throw new IllegalStateException("There's a bug in the computation of light resistance");
+			}
 		}
 
 		/**
@@ -229,7 +318,7 @@ public interface IStackedGridElements {
 	 * @author Clément Hurlin
 	 */
 	/* TODO CH a wall can contain a torch! */
-	public static class Wall implements IStackedGridElements {
+	public static class Wall extends Skeleton implements IStackedGridElements {
 
 		protected final IGridElement ge;
 
@@ -240,6 +329,11 @@ public interface IStackedGridElements {
 		@Override
 		public char toDraw(GridConfiguration gc) {
 			return ge.getSymbol();
+		}
+
+		@Override
+		public double getResistance() {
+			return 1.0;
 		}
 
 		@Override

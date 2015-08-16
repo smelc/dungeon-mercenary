@@ -8,6 +8,11 @@ import java.util.List;
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
 
+import squidpony.SColor;
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.SquidPanel;
+import squidpony.squidmath.RNG;
+
 import com.google.common.collect.Lists;
 import com.hgames.shared.opensource.grid.Constants;
 import com.hgames.shared.opensource.gridelement.GridElements;
@@ -19,11 +24,6 @@ import com.hgames.shared.opensource.messages.IMessages;
 import com.hgames.shared.opensource.move.BumpInanimateMoveResolution;
 import com.hgames.shared.opensource.move.IMoveResolution;
 import com.hgames.shared.opensource.team.ITeam;
-
-import squidpony.SColor;
-import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.SquidPanel;
-import squidpony.squidmath.RNG;
 
 /**
  * @author Clément Hurlin
@@ -55,6 +55,10 @@ public class Game {
 
 	protected final List<Level> levels;
 
+	/**
+	 * The players. For the moment, they all belong to {@link #thisTeam}, but
+	 * this may change in the future (players VS players).
+	 */
 	protected final List<IGridElement> players;
 
 	/**
@@ -68,8 +72,13 @@ public class Game {
 
 	protected final IMessages messages;
 
-	protected static final ITeam PLAYERS_TEAM = new ITeam.Impl("players' team");
-	protected static final ITeam MONSTERS_TEAm = new ITeam.Impl("monsters' team");
+	/**
+	 * The team of the players of this instance. In players VS players, there
+	 * can be multiple teams of players.
+	 */
+	protected final ITeam thisTeam;
+
+	protected static final ITeam MONSTERS_TEAM = new ITeam.Impl("monsters' team");
 
 	public Game(String title, LevelGenerator lg, List<String> players) {
 		if (players.isEmpty())
@@ -113,6 +122,7 @@ public class Game {
 		frame.addKeyListener(keyListener);
 
 		this.players = Lists.newArrayList();
+		this.thisTeam = new ITeam.Impl("player's team");
 
 		this.current = generateDeeperLevel();
 		{
@@ -121,7 +131,7 @@ public class Game {
 			for (String playerName : players) {
 				final Point p = this.current.placePlayer(arch.x, arch.y - 1);
 				final IGridElement player = GridElements.createPlayer(playerName, Constants.AT, p.x, p.y, 30,
-						SColor.WHITE, PLAYERS_TEAM);
+						SColor.WHITE, thisTeam);
 				this.players.add(player);
 				this.current.setWalking(player);
 			}
@@ -129,11 +139,7 @@ public class Game {
 
 		this.whoseTurnIsIt = 0;
 
-		setBackgroundColors();
-
-		this.mapPanel.put(current.getDrawnMap());
-
-		refreshAll();
+		updateMaps();
 
 		this.frame.pack();
 	}
@@ -144,6 +150,23 @@ public class Game {
 
 		/* Now {@code this} will react to events */
 		keyListener.turnON();
+	}
+
+	protected void updateMaps() {
+		/* Foreground map */
+		final char[][] fgMap = current.getForegroundMapToDrawFor(this.players);
+		mapPanel.put(fgMap);
+
+		final SColor[][] colors = current.getBackgroundColor();
+
+		for (int i = 0; i < width; i++) {
+			for (int j = 0; j < height; j++)
+				mapBackPanel.put(i, j, colors[i][j]);
+		}
+
+		mapBackPanel.refresh();
+
+		refreshAll();
 	}
 
 	/**
@@ -175,8 +198,8 @@ public class Game {
 	}
 
 	protected void refreshAll() {
-		this.mapBackPanel.refresh();
-		this.mapPanel.refresh();
+		mapBackPanel.refresh();
+		mapPanel.refresh();
 	}
 
 	protected Level generateDeeperLevel() {
@@ -190,17 +213,6 @@ public class Game {
 				lg.getGridColors(depth));
 		levels.add(novel);
 		return novel;
-	}
-
-	protected void setBackgroundColors() {
-		final SColor[][] colors = current.getBackgroundColor();
-
-		for (int i = 0; i < width; i++) {
-			for (int j = 0; j < height; j++)
-				mapBackPanel.put(i, j, colors[i][j]);
-		}
-
-		mapBackPanel.refresh();
 	}
 
 	protected com.hgames.shared.opensource.keylistener.KeyListener buildListener() {

@@ -1,6 +1,7 @@
 package com.hgames.shared.opensource.grid;
 
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.FOV;
 import squidpony.squidmath.RNG;
 
 import com.hgames.shared.opensource.gridelement.IGridElement;
@@ -20,10 +21,10 @@ import com.hgames.shared.opensource.gridelement.IStackedGridElements;
 public interface Grid {
 
 	/**
-	 * @return The map to draw. Correct w.r.t. to {@link #getMap()}. It
-	 *         disambiguates w.r.t {@link #getMap()} when there are multiple
-	 *         elements on a location. For example, a player (@) on a trap (^)
-	 *         is drawn @.
+	 * @return The map of characters, but the FOV must be applied before drawing
+	 *         it. Correct w.r.t. to {@link #getMap()}. It disambiguates w.r.t
+	 *         {@link #getMap()} when there are multiple elements on a location.
+	 *         For example, a player (@) on a trap (^) is drawn @.
 	 */
 	public char[][] getCharMap();
 
@@ -63,6 +64,13 @@ public interface Grid {
 	public void move(IGridElement ge, Direction d);
 
 	/**
+	 * @param x
+	 * @param y
+	 * @return The FOV from position {@code (x,y)}.
+	 */
+	public double[][] calculateFOV(int x, int y);
+
+	/**
 	 * A default implementation of {@link Grid}
 	 * 
 	 * @author Clément Hurlin
@@ -71,6 +79,12 @@ public interface Grid {
 
 		protected final char[][] charMap;
 		protected final IStackedGridElements[][] map;
+
+		/**
+		 * The map to compute the FOV. This map is given to methods in
+		 * {@link FOV}.
+		 */
+		protected final double[][] fovMap;
 
 		protected final GridConfiguration config;
 
@@ -82,6 +96,13 @@ public interface Grid {
 			this.map = map;
 			this.config = gridConfig;
 			this.colors = colors;
+			final int width = charMap.length;
+			final int height = width == 0 ? 0 : charMap[0].length;
+			this.fovMap = new double[width][height];
+			for (int x = 0; x < width; x++) {
+				for (int y = 0; y < height; y++)
+					fovMap[x][y] = map[x][y].getResistance();
+			}
 		}
 
 		/**
@@ -218,6 +239,11 @@ public interface Grid {
 
 			map[xdest][ydest] = newDest;
 			charMap[xdest][ydest] = newDest.toDraw(config);
+		}
+
+		@Override
+		public double[][] calculateFOV(int x, int y) {
+			return new FOV().calculateFOV(fovMap, x, y);
 		}
 
 		@Override
