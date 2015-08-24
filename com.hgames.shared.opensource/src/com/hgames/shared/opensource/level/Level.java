@@ -16,11 +16,12 @@ import squidpony.squidmath.RNG;
 import com.hgames.shared.opensource.Points;
 import com.hgames.shared.opensource.grid.Constants;
 import com.hgames.shared.opensource.grid.Grid;
-import com.hgames.shared.opensource.grid.GridColors;
 import com.hgames.shared.opensource.grid.GridConfiguration;
 import com.hgames.shared.opensource.grid.GridIterator;
 import com.hgames.shared.opensource.grid.GridIterators;
 import com.hgames.shared.opensource.grid.Grids;
+import com.hgames.shared.opensource.grid.IGridColors;
+import com.hgames.shared.opensource.grid.IGridColors.Layer;
 import com.hgames.shared.opensource.gridelement.IAnimateElement;
 import com.hgames.shared.opensource.gridelement.IGridElement;
 import com.hgames.shared.opensource.gridelement.IStackedGridElements;
@@ -74,11 +75,11 @@ public class Level {
 	 * @param height
 	 */
 	public Level(RNG rng, RNG detail, int depth, int width, int height, GridConfiguration config,
-			GridColors colors) {
+			IGridColors colors) {
 		this.depth = depth;
 
 		this.rawMap = new DungeonGenerator(width, height).generate();
-		this.rawConfiguration = GridConfiguration.SquidLibConfiguration;
+		this.rawConfiguration = GridConfiguration.DEFAULT_CONFIG;
 
 		this.grid = Grid.Impl.createNewMonsterLessGrid(detail, Grids.clone(rawMap), this.rawConfiguration,
 				colors);
@@ -103,10 +104,12 @@ public class Level {
 			final int ybound = rawMap[0].length;
 			backgroundColors = new SColor[xbound][ybound];
 
-			final List<SColor> wallsColors = grid.getColors().getWallsBG();
-			final int nbColors = wallsColors.size();
+			final IGridColors gridColors = grid.getColors();
+			final List<SColor> wallsBGColors = gridColors.getWalls(Layer.BG);
+			final List<SColor> emptyBGColors = gridColors.getEmpty(Layer.BG);
+			final int nbColors = wallsBGColors.size();
 
-			SColor currentColor = wallsColors.get(rng.nextInt(nbColors));
+			SColor currentColor = wallsBGColors.get(rng.nextInt(nbColors));
 			/* The index in the current streak */
 			int x = 0;
 			/* The length of the current color streak (<= 5) */
@@ -114,16 +117,20 @@ public class Level {
 
 			for (int i = 0; i < xbound; ++i) {
 				for (int j = 0; j < ybound; j++) {
-					if (rawConfiguration.isWall(rawMap[i][j])) {
+					final char c = rawMap[i][j];
+					if (rawConfiguration.isWall(c)) {
 						if (x == nextBound) {
 							x = 0;
-							currentColor = wallsColors.get(rng.nextInt(nbColors));
+							currentColor = wallsBGColors.get(rng.nextInt(nbColors));
 							assert currentColor != null;
 							nextBound = rng.nextInt(6);
 						} else
 							x++;
 						backgroundColors[i][j] = currentColor;
+					} else if (rawConfiguration.isEmpty(c)) {
+						backgroundColors[i][j] = rng.getRandomElement(emptyBGColors);
 					} else
+						/* Default */
 						backgroundColors[i][j] = SColor.BLACK;
 				}
 			}

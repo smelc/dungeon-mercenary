@@ -9,6 +9,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.SColor;
 import squidpony.squidmath.RNG;
 
+import com.hgames.shared.opensource.grid.IGridColors.Layer;
 import com.hgames.shared.opensource.gridelement.GridElements;
 import com.hgames.shared.opensource.gridelement.IGridElement;
 import com.hgames.shared.opensource.gridelement.IInanimateElement;
@@ -93,30 +94,31 @@ public interface GridConfiguration {
 	 *         riding a monster). There can be nulls in the third dimension,
 	 *         denoting {@link #isEmpty(char)} cells.
 	 */
-	public IStackedGridElements[][] build(RNG detail, GridColors gcs, char[][] charMap);
+	public IStackedGridElements[][] build(RNG detail, IGridColors gcs, char[][] charMap);
 
-	/**
-	 * squidlib's conventions.
-	 */
-	public static final GridConfiguration SquidLibConfiguration = new GridConfiguration() {
+	public static final GridConfiguration DEFAULT_CONFIG = new GridConfiguration() {
 
 		@Override
 		public boolean isEmpty(char c) {
+			/* Squidlib's convention */
 			return Constants.DOT == c;
 		}
 
 		@Override
 		public boolean isWall(char c) {
+			/* Squidlib's convention */
 			return Constants.WALL == c;
 		}
 
 		@Override
 		public boolean isWater(char c) {
+			/* Squidlib's convention */
 			return Constants.WATER == c;
 		}
 
 		@Override
 		public boolean isTrap(char c) {
+			/* Squidlib's convention */
 			return Constants.TRAP == c;
 		}
 
@@ -126,7 +128,7 @@ public interface GridConfiguration {
 		}
 
 		@Override
-		public IStackedGridElements[][] build(RNG detail, GridColors gcs, char[][] charMap) {
+		public IStackedGridElements[][] build(RNG detail, IGridColors gcs, char[][] charMap) {
 			final int width = charMap.length;
 			/*
 			 * Case 'width==0' is likely useless, but let's not crash if we can
@@ -134,8 +136,8 @@ public interface GridConfiguration {
 			 */
 			final int height = width == 0 ? 0 : charMap[0].length;
 			final IStackedGridElements[][] result = new IStackedGridElements[width][height];
-			final List<SColor> wallsColors = gcs.getWallsBG();
-			final List<SColor> waterColors = gcs.getWallsBG();
+			final List<SColor> wallsColors = gcs.getWalls(Layer.FG);
+			final List<SColor> waterColors = gcs.getWalls(Layer.FG);
 			for (int x = 0; x < width; x++) {
 				for (int y = 0; y < height; y++) {
 					final char c = charMap[x][y];

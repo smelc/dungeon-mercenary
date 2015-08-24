@@ -43,7 +43,7 @@ public interface Grid {
 	/**
 	 * @return This grid's colors.
 	 */
-	public GridColors getColors();
+	public IGridColors getColors();
 
 	/**
 	 * Sets {@code sge} at (x,y) in the reference returned by {@link #getMap()}.
@@ -86,21 +86,27 @@ public interface Grid {
 	 */
 	public static class Impl implements Grid {
 
+		/**
+		 * The projection of {@link #map}'s
+		 * {@link IStackedGridElements#toDraw(GridConfiguration)}. It MUST be
+		 * updated when {@link #map} changes.
+		 */
 		protected final char[][] charMap;
+
 		protected final IStackedGridElements[][] map;
 
 		/**
 		 * The map to compute the FOV. This map is given to methods in
-		 * {@link FOV}.
+		 * {@link FOV}. This map MUST be updated when {@link #map} is.
 		 */
 		protected final double[][] fovMap;
 
 		protected final GridConfiguration config;
 
-		protected final GridColors colors;
+		protected final IGridColors colors;
 
 		private Impl(char[][] charMap, IStackedGridElements[][] map, GridConfiguration gridConfig,
-				GridColors colors) {
+				IGridColors colors) {
 			this.charMap = charMap;
 			this.map = map;
 			this.config = gridConfig;
@@ -123,7 +129,7 @@ public interface Grid {
 		 * @return A {@link Grid} corresponding to {@link charMap}.
 		 */
 		public static Grid createNewMonsterLessGrid(RNG detail, char[][] charMap, GridConfiguration gc,
-				GridColors gridColors) {
+				IGridColors gridColors) {
 			return new Impl(charMap, gc.build(detail, gridColors, charMap), gc, gridColors);
 		}
 
@@ -143,7 +149,7 @@ public interface Grid {
 		}
 
 		@Override
-		public GridColors getColors() {
+		public IGridColors getColors() {
 			return colors;
 		}
 
@@ -151,6 +157,7 @@ public interface Grid {
 		public void set(int x, int y, IStackedGridElements sge) {
 			map[x][y] = sge;
 			charMap[x][y] = sge.toDraw(config);
+			fovMap[x][y] = sge.getResistance();
 		}
 
 		@Override
@@ -182,6 +189,7 @@ public interface Grid {
 
 			map[x][y] = novel;
 			charMap[x][y] = novel.toDraw(config);
+			fovMap[x][y] = novel.getResistance();
 		}
 
 		@Override
@@ -246,6 +254,7 @@ public interface Grid {
 			/* Do the changes */
 			map[xsrc][ysrc] = newSrc;
 			charMap[xsrc][ysrc] = newSrc.toDraw(config);
+			fovMap[xsrc][ysrc] = newSrc.getResistance();
 
 			ge.setXY(xdest, ydest);
 
@@ -253,6 +262,7 @@ public interface Grid {
 
 			map[xdest][ydest] = newDest;
 			charMap[xdest][ydest] = newDest.toDraw(config);
+			fovMap[xdest][ydest] = newDest.getResistance();
 		}
 
 		@Override

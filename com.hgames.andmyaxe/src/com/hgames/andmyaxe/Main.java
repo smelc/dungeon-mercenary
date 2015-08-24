@@ -2,8 +2,8 @@ package com.hgames.andmyaxe;
 
 import com.google.common.collect.ImmutableList;
 import com.hgames.shared.opensource.Game;
-import com.hgames.shared.opensource.grid.GridColors;
 import com.hgames.shared.opensource.grid.GridConfiguration;
+import com.hgames.shared.opensource.grid.IGridColors;
 import com.hgames.shared.opensource.level.LevelGenerator;
 
 /**
@@ -21,12 +21,12 @@ public class Main {
 
 			@Override
 			public GridConfiguration getGridConfig(int depth) {
-				return GridConfiguration.SquidLibConfiguration;
+				return GridConfiguration.DEFAULT_CONFIG;
 			}
 
 			@Override
-			public GridColors getGridColors(int depth) {
-				return AMAColors.GridColors;
+			public IGridColors getGridColors(int depth) {
+				return AMAColors.COPPER_THEME;
 			}
 		};
 
