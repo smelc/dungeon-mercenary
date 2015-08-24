@@ -6,12 +6,13 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import com.hgames.shared.opensource.gridelement.GridElements;
-import com.hgames.shared.opensource.gridelement.IGridElement;
-import com.hgames.shared.opensource.gridelement.IStackedGridElements;
-
 import squidpony.SColor;
 import squidpony.squidmath.RNG;
+
+import com.hgames.shared.opensource.gridelement.GridElements;
+import com.hgames.shared.opensource.gridelement.IGridElement;
+import com.hgames.shared.opensource.gridelement.IInanimateElement;
+import com.hgames.shared.opensource.gridelement.IStackedGridElements;
 
 /**
  * The configuration of a grid. It describes what the symbols mean in grids,
@@ -138,7 +139,7 @@ public interface GridConfiguration {
 			for (int x = 0; x < width; x++) {
 				for (int y = 0; y < height; y++) {
 					final char c = charMap[x][y];
-					final IGridElement e;
+					final IInanimateElement e;
 					if (isWall(c))
 						e = GridElements.createInanimate("wall", c, x, y,
 								detail.getRandomElement(wallsColors));
@@ -151,8 +152,8 @@ public interface GridConfiguration {
 						throw new IllegalStateException(format(
 								"Unrecognized character in (should be monsterless) map: %c", c));
 					/* FIXME CH HANDLE WATER */
-					result[x][y] = e == null ? IStackedGridElements.Stackable.EMPTY
-							: new IStackedGridElements.Wall(e);
+					result[x][y] = e == null ? new IStackedGridElements.Stackable(null, null, null, null,
+							null) : new IStackedGridElements.Wall(e);
 				}
 			}
 			return result;

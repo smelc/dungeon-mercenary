@@ -10,6 +10,11 @@ public interface ITeam {
 	 */
 	public String getName();
 
+	/**
+	 * The default implementation of {@link ITeam}.
+	 * 
+	 * @author Clément Hurlin
+	 */
 	public static class Impl implements ITeam {
 
 		protected final String name;

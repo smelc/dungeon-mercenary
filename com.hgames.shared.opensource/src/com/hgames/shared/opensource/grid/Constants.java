@@ -13,7 +13,7 @@ public class Constants {
 	public static final char DOT = '.';
 
 	/** Brogue-style */
-	public static final char STARTING_ARCH = 'Ω';
+	public static final char ARCH = 'Ω';
 
 	/** As in squidlib */
 	public static final char TRAP = '^';

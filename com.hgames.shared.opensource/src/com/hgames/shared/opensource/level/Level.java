@@ -21,12 +21,14 @@ import com.hgames.shared.opensource.grid.GridConfiguration;
 import com.hgames.shared.opensource.grid.GridIterator;
 import com.hgames.shared.opensource.grid.GridIterators;
 import com.hgames.shared.opensource.grid.Grids;
+import com.hgames.shared.opensource.gridelement.IAnimateElement;
 import com.hgames.shared.opensource.gridelement.IGridElement;
 import com.hgames.shared.opensource.gridelement.IStackedGridElements;
 import com.hgames.shared.opensource.messages.IMessages;
 import com.hgames.shared.opensource.move.BumpInanimateMoveResolution;
 import com.hgames.shared.opensource.move.CanGoMoveResolution;
 import com.hgames.shared.opensource.move.IMoveResolution;
+import com.hgames.shared.opensource.team.ITeam;
 
 /**
  * A level, at some depth.
@@ -87,6 +89,11 @@ public class Level {
 			 * it is the bottom left (instead of being centered), to KISS.
 			 */
 			this.startingArch = generateStartingArch();
+			final int sax = startingArch.x;
+			final int say = startingArch.y;
+			this.grid.set(sax, say,
+					(((IStackedGridElements.Wall) this.grid.getMap()[startingArch.x][startingArch.y]))
+							.setArch());
 		} else
 			this.startingArch = null;
 
@@ -222,21 +229,15 @@ public class Level {
 		return depth;
 	}
 
-	/**
-	 * @return The raw map corresponding to {@link #getDrawnMap()}.
-	 */
-	public char[][] getRawMap() {
-		return rawMap;
-	}
-
-	private char[][] buf;
+	private ThreeLayers buf;
 
 	/**
 	 * @param players
 	 *            The players of a team. Should not be empty.
-	 * @return The map to print for this level, for the team of {@code players}.
+	 * @return The maps (background and foreground) to print for this level, for
+	 *         the team of {@code players}.
 	 */
-	public char[][] getForegroundMapToDrawFor(Collection<? extends IGridElement> players) {
+	public ThreeLayers getMapsToDrawFor(Collection<? extends IAnimateElement> players) {
 		if (players.isEmpty())
 			throw new IllegalStateException();
 
@@ -245,8 +246,12 @@ public class Level {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 
-		if (buf == null)
-			buf = new char[width][height];
+		if (buf == null) {
+			final SColor[][] bgBuf = new SColor[width][height];
+			final SColor[][] fowBuf = new SColor[width][height];
+			final char[][] fgBuf = new char[width][height];
+			buf = new ThreeLayers(bgBuf, fowBuf, fgBuf);
+		}
 
 		double[][] fovMap = null;
 
@@ -254,7 +259,6 @@ public class Level {
 		 * Because all members of a team see the same thing, we add the FOVs of
 		 * all members of 'player's.
 		 */
-
 		for (IGridElement player : players) {
 			final int px = player.getX();
 			final int py = player.getY();
@@ -270,10 +274,36 @@ public class Level {
 			}
 		}
 
+		final ITeam team = players.iterator().next().getTeam();
+		final IStackedGridElements[][] stackedElements = grid.getMap();
+
+		final SColor fows = new SColor(0, 0, 0, 150);
+
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
-				/* FIXME CH Use a method to get the empty char */
-				buf[x][y] = 0 < fovMap[x][y] ? charMap[x][y] : Constants.DOT;
+				final boolean visible = 0 < fovMap[x][y];
+				if (visible) {
+					/* No fog of war */
+					buf.bgMap[x][y] = backgroundColors[x][y];
+					buf.fowMap[x][y] = SColor.TRANSPARENT;
+					buf.fgMap[x][y] = charMap[x][y];
+					stackedElements[x][y].addSeenBy(team);
+				} else {
+					if (stackedElements[x][y].seensBy().contains(team)) {
+						/*
+						 * Element is known but not seen, let's put some fog of
+						 * war.
+						 */
+						buf.bgMap[x][y] = backgroundColors[x][y];
+						buf.fowMap[x][y] = fows;
+						buf.fgMap[x][y] = charMap[x][y];
+					} else {
+						/* Element is invisible */
+						buf.bgMap[x][y] = SColor.BLACK;
+						buf.fowMap[x][y] = SColor.TRANSPARENT;
+						buf.fgMap[x][y] = ' ';
+					}
+				}
 			}
 		}
 
@@ -319,7 +349,7 @@ public class Level {
 				final char above_ = rawMap[above.x][above.y];
 				if (!rawConfiguration.isWall(above_) && !rawConfiguration.isWater(above_)
 						&& !rawConfiguration.isTrap(above_)) {
-					grid.getCharMap()[p.x][p.y] = Constants.STARTING_ARCH;
+					grid.getCharMap()[p.x][p.y] = Constants.ARCH;
 					return p;
 				}
 			}
@@ -327,5 +357,23 @@ public class Level {
 
 		throw new IllegalStateException(
 				"Can't place starting arch. Either the dunjeon generator is weird or the map is too small.");
+	}
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static final class ThreeLayers {
+
+		public final SColor[][] bgMap;
+		/** Fog of war */
+		public final SColor[][] fowMap;
+		public final char[][] fgMap;
+
+		ThreeLayers(SColor[][] bgMap, SColor[][] fowMap, char[][] fgMap) {
+			this.bgMap = bgMap;
+			this.fowMap = fowMap;
+			this.fgMap = fgMap;
+		}
+
 	}
 }

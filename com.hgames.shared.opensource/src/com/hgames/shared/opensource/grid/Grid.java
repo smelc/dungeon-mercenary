@@ -46,6 +46,15 @@ public interface Grid {
 	public GridColors getColors();
 
 	/**
+	 * Sets {@code sge} at (x,y) in the reference returned by {@link #getMap()}.
+	 * 
+	 * @param x
+	 * @param y
+	 * @param sge
+	 */
+	public void set(int x, int y, IStackedGridElements sge);
+
+	/**
 	 * Sets {@code ge} as walking in this grid. It must be compatible with the
 	 * stuff at its location.
 	 * 
@@ -139,6 +148,12 @@ public interface Grid {
 		}
 
 		@Override
+		public void set(int x, int y, IStackedGridElements sge) {
+			map[x][y] = sge;
+			charMap[x][y] = sge.toDraw(config);
+		}
+
+		@Override
 		public void setWalking(IGridElement ge) {
 			final int x = ge.getX();
 			final int y = ge.getY();
@@ -162,9 +177,8 @@ public interface Grid {
 				novel = new IStackedGridElements.Stackable(null, null, ge, null, null);
 			} else if (there.getWalker() == null) {
 				novel = there.addWalkerOrRider(ge);
-			} else {
+			} else
 				throw new IllegalStateException(String.format("Cannot set %s walking on %s", ge, there));
-			}
 
 			map[x][y] = novel;
 			charMap[x][y] = novel.toDraw(config);

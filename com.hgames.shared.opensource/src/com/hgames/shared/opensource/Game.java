@@ -16,8 +16,10 @@ import squidpony.squidmath.RNG;
 import com.google.common.collect.Lists;
 import com.hgames.shared.opensource.grid.Constants;
 import com.hgames.shared.opensource.gridelement.GridElements;
+import com.hgames.shared.opensource.gridelement.IAnimateElement;
 import com.hgames.shared.opensource.gridelement.IGridElement;
 import com.hgames.shared.opensource.level.Level;
+import com.hgames.shared.opensource.level.Level.ThreeLayers;
 import com.hgames.shared.opensource.level.LevelGenerator;
 import com.hgames.shared.opensource.messages.EnglishMessages;
 import com.hgames.shared.opensource.messages.IMessages;
@@ -35,6 +37,8 @@ public class Game {
 	protected final JFrame frame;
 
 	protected final SquidPanel mapBackPanel;
+	/** Fog of war panel */
+	protected final SquidPanel fowPanel;
 	protected final SquidPanel mapPanel;
 
 	/**
@@ -59,7 +63,7 @@ public class Game {
 	 * The players. For the moment, they all belong to {@link #thisTeam}, but
 	 * this may change in the future (players VS players).
 	 */
-	protected final List<IGridElement> players;
+	protected final List<IAnimateElement> players;
 
 	/**
 	 * The player whose turn it is (an index in {@link #players}). -1 if its the
@@ -99,11 +103,16 @@ public class Game {
 
 			JLayeredPane layers = new JLayeredPane();
 			this.mapPanel = new SquidPanel(width, height);
-			this.mapPanel.put(width / 2 - 4, height / 2, "Loading");
+			mapPanel.put(width / 2 - 4, height / 2, "Loading");
 			layers.setLayer(mapPanel, JLayeredPane.PALETTE_LAYER);
 			layers.add(mapPanel);
 
+			this.fowPanel = new SquidPanel(width, height);
+			layers.setLayer(fowPanel, 50);
+			layers.add(fowPanel);
+
 			this.mapBackPanel = new SquidPanel(width, height);
+			mapBackPanel.setOpaque(true);
 			layers.setLayer(mapBackPanel, JLayeredPane.DEFAULT_LAYER);
 			layers.add(mapBackPanel);
 
@@ -130,8 +139,8 @@ public class Game {
 
 			for (String playerName : players) {
 				final Point p = this.current.placePlayer(arch.x, arch.y - 1);
-				final IGridElement player = GridElements.createPlayer(playerName, Constants.AT, p.x, p.y, 30,
-						SColor.WHITE, thisTeam);
+				final IAnimateElement player = GridElements.createPlayer(playerName, Constants.AT, p.x, p.y,
+						30, SColor.WHITE, thisTeam);
 				this.players.add(player);
 				this.current.setWalking(player);
 			}
@@ -153,18 +162,22 @@ public class Game {
 	}
 
 	protected void updateMaps() {
+		final ThreeLayers threeLayers = current.getMapsToDrawFor(this.players);
+		/*
+		 * XXX Could be optimized, by putting only the diff with the previous
+		 * turn.
+		 */
 		/* Foreground map */
-		final char[][] fgMap = current.getForegroundMapToDrawFor(this.players);
-		mapPanel.put(fgMap);
-
-		final SColor[][] colors = current.getBackgroundColor();
+		mapPanel.put(threeLayers.fgMap);
 
 		for (int i = 0; i < width; i++) {
-			for (int j = 0; j < height; j++)
-				mapBackPanel.put(i, j, colors[i][j]);
+			for (int j = 0; j < height; j++) {
+				/* fog of war */
+				fowPanel.put(i, j, threeLayers.fowMap[i][j]);
+				/* background */
+				mapBackPanel.put(i, j, threeLayers.bgMap[i][j]);
+			}
 		}
-
-		mapBackPanel.refresh();
 
 		refreshAll();
 	}
@@ -191,7 +204,7 @@ public class Game {
 			return;
 		case CAN_GO:
 			current.move(player, d, mapPanel);
-			refreshAll();
+			updateMaps();
 			return;
 		}
 		throw new IllegalStateException("Unmatched kind: " + imv.getKind());
@@ -199,6 +212,7 @@ public class Game {
 
 	protected void refreshAll() {
 		mapBackPanel.refresh();
+		fowPanel.refresh();
 		mapPanel.refresh();
 	}
 

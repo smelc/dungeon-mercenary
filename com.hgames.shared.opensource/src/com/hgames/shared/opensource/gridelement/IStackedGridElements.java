@@ -102,11 +102,6 @@ public interface IStackedGridElements {
 		protected final @Nullable IGridElement below;
 
 		/**
-		 * An empty instance.
-		 */
-		public static final Stackable EMPTY = new Stackable(null, null, null, null, null);
-
-		/**
 		 * An instance containing nothing, that hasn't been seen by any team.
 		 * 
 		 * @param above
@@ -190,15 +185,19 @@ public interface IStackedGridElements {
 		 *         rider if there's a walker, else as a walker.
 		 */
 		public IStackedGridElements addWalkerOrRider(IGridElement e) {
+			final IStackedGridElements.Stackable result;
 			if (walker == null)
 				/* Add 'e' as walker */
-				return new Stackable(above, rider, e, onFloor, below);
+				result = new Stackable(above, rider, e, onFloor, below);
 			else {
 				if (rider != null)
 					throw new IllegalStateException("Trying to set two riders on the same location");
 				/* Add 'e' as rider */
-				return new Stackable(above, e, walker, onFloor, below);
+				result = new Stackable(above, e, walker, onFloor, below);
 			}
+			/* Copy the content of #seensBy */
+			result.seensBy.addAll(seensBy);
+			return result;
 		}
 
 		/**
@@ -270,7 +269,10 @@ public interface IStackedGridElements {
 				b = below;
 			}
 
-			return new Stackable(a, r, w, o, b);
+			final IStackedGridElements.Stackable result = new Stackable(a, r, w, o, b);
+			/* Copy the content of #seensBy */
+			result.seensBy.addAll(seensBy);
+			return result;
 		}
 
 		/**
@@ -320,10 +322,18 @@ public interface IStackedGridElements {
 	/* TODO CH a wall can contain a torch! */
 	public static class Wall extends Skeleton implements IStackedGridElements {
 
-		protected final IGridElement ge;
+		protected final IInanimateElement ge;
 
-		public Wall(IGridElement ge) {
+		public Wall(IInanimateElement ge) {
 			this.ge = ge;
+		}
+
+		/**
+		 * @return A clone of {@code this} whose symbol is
+		 *         {@link Constants#ARCH}.
+		 */
+		public IStackedGridElements.Wall setArch() {
+			return new Wall(ge.setArch());
 		}
 
 		@Override
