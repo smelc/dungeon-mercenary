@@ -1,6 +1,6 @@
 package com.hgames.shared.opensource.gridelement;
 
-import squidpony.SColor;
+import java.awt.Color;
 
 /**
  * Something that is on the grid.
@@ -32,6 +32,11 @@ public interface IGridElement {
 	 */
 	public boolean isPlayer();
 
+	/**
+	 * @return Whether this is a wall.
+	 */
+	public boolean isWall();
+
 	public boolean canMove();
 
 	public boolean hasHealth();
@@ -51,7 +56,7 @@ public interface IGridElement {
 	/**
 	 * @return The color of this element.
 	 */
-	public SColor getForegroundColor();
+	public Color getForegroundColor();
 
 	public Kind getKind();
 

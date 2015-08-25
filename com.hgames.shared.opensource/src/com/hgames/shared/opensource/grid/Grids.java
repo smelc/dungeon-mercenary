@@ -66,6 +66,25 @@ public class Grids {
 
 	/**
 	 * @param map
+	 *            A map.
+	 * @return {@code map} pretty printed.
+	 */
+	public static <E> String printAny(E[][] map) {
+		final int width = map.length;
+		if (width == 0)
+			return "";
+		final StringBuilder result = new StringBuilder();
+		final int height = map[0].length;
+		for (int y = 0; y < height; y++) {
+			for (int x = 0; x < width; x++)
+				result.append(map[x][y]);
+			result.append(Strings.EOL);
+		}
+		return result.toString();
+	}
+
+	/**
+	 * @param map
 	 * @param pred
 	 * @return {@code true} if all members of {@code map} satisfy {@code pred}.
 	 */

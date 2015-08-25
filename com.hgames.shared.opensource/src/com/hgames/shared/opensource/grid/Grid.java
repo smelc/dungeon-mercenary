@@ -2,7 +2,6 @@ package com.hgames.shared.opensource.grid;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
-import squidpony.squidmath.RNG;
 
 import com.hgames.shared.opensource.gridelement.IGridElement;
 import com.hgames.shared.opensource.gridelement.IStackedGridElements;
@@ -38,7 +37,7 @@ public interface Grid {
 	/**
 	 * @return The configuration.
 	 */
-	public GridConfiguration getConfiguration();
+	public IGridConfiguration getConfiguration();
 
 	/**
 	 * @return This grid's colors.
@@ -86,14 +85,15 @@ public interface Grid {
 	 */
 	public static class Impl implements Grid {
 
+		/** The main data structure */
+		protected final IStackedGridElements[][] map;
+
 		/**
 		 * The projection of {@link #map}'s
-		 * {@link IStackedGridElements#toDraw(GridConfiguration)}. It MUST be
+		 * {@link IStackedGridElements#toDraw(IGridConfiguration)}. It MUST be
 		 * updated when {@link #map} changes.
 		 */
 		protected final char[][] charMap;
-
-		protected final IStackedGridElements[][] map;
 
 		/**
 		 * The map to compute the FOV. This map is given to methods in
@@ -101,36 +101,27 @@ public interface Grid {
 		 */
 		protected final double[][] fovMap;
 
-		protected final GridConfiguration config;
+		protected final IGridConfiguration config;
 
 		protected final IGridColors colors;
 
-		private Impl(char[][] charMap, IStackedGridElements[][] map, GridConfiguration gridConfig,
-				IGridColors colors) {
-			this.charMap = charMap;
+		public Impl(IStackedGridElements[][] map, IGridConfiguration config, IGridColors colors) {
 			this.map = map;
-			this.config = gridConfig;
+			this.config = config;
 			this.colors = colors;
-			final int width = charMap.length;
-			final int height = width == 0 ? 0 : charMap[0].length;
-			this.fovMap = new double[width][height];
-			for (int x = 0; x < width; x++) {
-				for (int y = 0; y < height; y++)
-					fovMap[x][y] = map[x][y].getResistance();
-			}
-		}
 
-		/**
-		 * @param detail
-		 *            A rng that doesn't matter for stability, seed-wise.
-		 * @param charMap
-		 * @param gc
-		 * @param gridColors
-		 * @return A {@link Grid} corresponding to {@link charMap}.
-		 */
-		public static Grid createNewMonsterLessGrid(RNG detail, char[][] charMap, GridConfiguration gc,
-				IGridColors gridColors) {
-			return new Impl(charMap, gc.build(detail, gridColors, charMap), gc, gridColors);
+			final int width = map.length;
+			final int height = width == 0 ? 0 : map[0].length;
+
+			this.charMap = new char[width][height];
+			this.fovMap = new double[width][height];
+
+			for (int x = 0; x < width; x++) {
+				for (int y = 0; y < height; y++) {
+					charMap[x][y] = map[x][y].toDraw(config);
+					fovMap[x][y] = map[x][y].getResistance();
+				}
+			}
 		}
 
 		@Override
@@ -144,7 +135,7 @@ public interface Grid {
 		}
 
 		@Override
-		public GridConfiguration getConfiguration() {
+		public IGridConfiguration getConfiguration() {
 			return config;
 		}
 
@@ -181,7 +172,8 @@ public interface Grid {
 			final IStackedGridElements novel;
 
 			if (there == null) {
-				novel = new IStackedGridElements.Stackable(null, null, ge, null, null);
+				novel = new IStackedGridElements.Stackable(config, null, null, ge, null, null,
+						IStackedGridElements.Stackable.Liquid.NONE);
 			} else if (there.getWalker() == null) {
 				novel = there.addWalkerOrRider(ge);
 			} else
@@ -267,7 +259,11 @@ public interface Grid {
 
 		@Override
 		public double[][] calculateFOV(int x, int y) {
-			return new FOV().calculateFOV(fovMap, x, y);
+			/*
+			 * Specifying FOV.RIPPLE, to circumvent
+			 * https://github.com/SquidPony/SquidLib/issues/65
+			 */
+			return new FOV(FOV.RIPPLE).calculateFOV(fovMap, x, y);
 		}
 
 		@Override

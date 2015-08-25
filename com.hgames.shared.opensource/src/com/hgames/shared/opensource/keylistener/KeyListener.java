@@ -60,12 +60,19 @@ public abstract class KeyListener implements java.awt.event.KeyListener {
 
 	@Override
 	public void keyTyped(KeyEvent e) {
+		if (!on)
+			return;
+
 		/* Nothing done */
+		// System.out.println("Receiving key typed event: " + e);
 	}
 
 	@Override
 	public void keyPressed(KeyEvent e) {
-		/* Nothing done */
+		if (!on)
+			return;
+
+		// System.out.println("Receiving key pressed event: " + e);
 	}
 
 	@Override

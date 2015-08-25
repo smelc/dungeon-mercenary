@@ -2,8 +2,8 @@ package com.hgames.andmyaxe;
 
 import com.google.common.collect.ImmutableList;
 import com.hgames.shared.opensource.Game;
-import com.hgames.shared.opensource.grid.GridConfiguration;
 import com.hgames.shared.opensource.grid.IGridColors;
+import com.hgames.shared.opensource.grid.IGridConfiguration;
 import com.hgames.shared.opensource.level.LevelGenerator;
 
 /**
@@ -20,17 +20,33 @@ public class Main {
 		final LevelGenerator lg = new LevelGenerator() {
 
 			@Override
-			public GridConfiguration getGridConfig(int depth) {
-				return GridConfiguration.DEFAULT_CONFIG;
+			public IGridConfiguration getGridConfig(int depth) {
+				return IGridConfiguration.DEFAULT_CONFIG;
 			}
 
 			@Override
 			public IGridColors getGridColors(int depth) {
 				return AMAColors.COPPER_THEME;
 			}
+
+			@Override
+			public double getTorchDistribution() {
+				return 0.05;
+			}
+
+			@Override
+			public double getTorchesRadius() {
+				return 6;
+			}
+
+			@Override
+			public long getDecorationWaitingTime(int depth) {
+				return 3000L;
+			}
+
 		};
 
-		new Game("And My Axe!", lg, ImmutableList.of("petit poisson")).go();
+		new Game("And My Axe!", lg, ImmutableList.of("tchoubitchou")).go();
 	}
 
 }

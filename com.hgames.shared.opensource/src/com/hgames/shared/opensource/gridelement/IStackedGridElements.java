@@ -1,5 +1,6 @@
 package com.hgames.shared.opensource.gridelement;
 
+import java.awt.Color;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -8,7 +9,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.squidgrid.FOV;
 
 import com.hgames.shared.opensource.grid.Constants;
-import com.hgames.shared.opensource.grid.GridConfiguration;
+import com.hgames.shared.opensource.grid.IGridConfiguration;
 import com.hgames.shared.opensource.team.ITeam;
 
 /**
@@ -24,7 +25,13 @@ public interface IStackedGridElements {
 	/**
 	 * @return The character to draw for this stack.
 	 */
-	public char toDraw(GridConfiguration gc);
+	public char toDraw(IGridConfiguration config);
+
+	/**
+	 * @return The color to draw for {@link #toDraw(IGridConfiguration)}. Or
+	 *         {@code null} if this is an empty walkable cell.
+	 */
+	public @Nullable Color getSymColor();
 
 	/**
 	 * @return The resistance to light, in terms of {@link FOV}. {@code 1.0} for
@@ -50,6 +57,10 @@ public interface IStackedGridElements {
 	 * @param t
 	 */
 	public void rmSeenBy(ITeam t);
+
+	public default boolean isWall() {
+		return getKind() == Kind.WALL;
+	}
 
 	public Kind getKind();
 
@@ -95,28 +106,59 @@ public interface IStackedGridElements {
 	 */
 	public class Stackable extends Skeleton implements IStackedGridElements {
 
+		protected final IGridConfiguration gridConfig;
+
 		protected final @Nullable IGridElement above;
 		protected final @Nullable IGridElement rider;
 		protected final @Nullable IGridElement walker;
 		protected final @Nullable IGridElement onFloor;
 		protected final @Nullable IGridElement below;
 
+		protected final Liquid liquid;
+
 		/**
 		 * An instance containing nothing, that hasn't been seen by any team.
 		 * 
+		 * @param gridConfig
+		 */
+		public Stackable(IGridConfiguration gridConfig) {
+			this(gridConfig, null, null, null, null, null, Liquid.NONE);
+		}
+
+		/**
+		 * An instance containing some liquid, that hasn't been seen by any
+		 * team.
+		 * 
+		 * @param gridConfig
+		 */
+		public Stackable(IGridConfiguration gridConfig, Liquid l) {
+			this(gridConfig, null, null, null, null, null, l);
+		}
+
+		/**
+		 * A fresh instance that hasn't been seen by any team.
+		 * 
+		 * @param gridConfig
 		 * @param above
 		 * @param onWalker
 		 * @param walking
 		 * @param onFloor
 		 * @param below
+		 * @param liquid
+		 *            The liquid filling this cell.
 		 */
-		public Stackable(@Nullable IGridElement above, @Nullable IGridElement onWalker,
-				@Nullable IGridElement walking, @Nullable IGridElement onFloor, @Nullable IGridElement below) {
+		public Stackable(IGridConfiguration gridConfig, @Nullable IGridElement above,
+				@Nullable IGridElement onWalker, @Nullable IGridElement walking,
+				@Nullable IGridElement onFloor, @Nullable IGridElement below, Liquid liquid) {
+			this.gridConfig = gridConfig;
+
 			this.above = above;
 			this.rider = onWalker;
 			this.walker = walking;
 			this.onFloor = onFloor;
 			this.below = below;
+
+			this.liquid = liquid;
 		}
 
 		/**
@@ -188,12 +230,12 @@ public interface IStackedGridElements {
 			final IStackedGridElements.Stackable result;
 			if (walker == null)
 				/* Add 'e' as walker */
-				result = new Stackable(above, rider, e, onFloor, below);
+				result = new Stackable(gridConfig, above, rider, e, onFloor, below, liquid);
 			else {
 				if (rider != null)
 					throw new IllegalStateException("Trying to set two riders on the same location");
 				/* Add 'e' as rider */
-				result = new Stackable(above, e, walker, onFloor, below);
+				result = new Stackable(gridConfig, above, e, walker, onFloor, below, liquid);
 			}
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
@@ -269,7 +311,7 @@ public interface IStackedGridElements {
 				b = below;
 			}
 
-			final IStackedGridElements.Stackable result = new Stackable(a, r, w, o, b);
+			final IStackedGridElements.Stackable result = new Stackable(gridConfig, a, r, w, o, b, liquid);
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
 			return result;
@@ -290,23 +332,34 @@ public interface IStackedGridElements {
 		 */
 		public IStackedGridElements remove(boolean above, boolean rider, boolean walker, boolean onFloor,
 				boolean belowFloor) {
-			return new Stackable(above ? null : this.above, rider ? null : this.rider, walker ? null
-					: this.walker, onFloor ? null : this.onFloor, belowFloor ? null : this.below);
+			return new Stackable(gridConfig, above ? null : this.above, rider ? null : this.rider,
+					walker ? null : this.walker, onFloor ? null : this.onFloor, belowFloor ? null
+							: this.below, liquid);
 		}
 
 		@Override
-		public char toDraw(GridConfiguration gc) {
+		public char toDraw(IGridConfiguration gc) {
+			final IGridElement ge = toDraw();
+			return ge == null ? gc.getEmpty() : ge.getSymbol();
+		}
+
+		@Override
+		public Color getSymColor() {
+			final IGridElement ge = toDraw();
+			return ge == null ? null : ge.getForegroundColor();
+		}
+
+		protected @Nullable IGridElement toDraw() {
 			if (above != null)
-				throw new IllegalStateException("Implement me");
+				return above;
 			if (rider != null)
-				return rider.getSymbol();
+				return above;
 			else if (walker != null)
-				return walker.getSymbol();
+				return walker;
 			else if (onFloor != null)
-				return onFloor.getSymbol();
+				return onFloor;
 			else
-				/* FIXME CH Use 'gc' */
-				return Constants.DOT;
+				return null;
 		}
 
 		@Override
@@ -314,18 +367,29 @@ public interface IStackedGridElements {
 			return Kind.STACKABLE;
 		}
 
+		/**
+		 * @author Clément Hurlin
+		 */
+		public static enum Liquid {
+			MUD, NONE, LAVA, WATER;
+		}
 	}
 
 	/**
 	 * @author Clément Hurlin
 	 */
-	/* TODO CH a wall can contain a torch! */
 	public static class Wall extends Skeleton implements IStackedGridElements {
 
 		protected final IInanimateElement ge;
+		protected final ITorch torch;
 
-		public Wall(IInanimateElement ge) {
+		public Wall(IInanimateElement ge, @Nullable ITorch torch) {
 			this.ge = ge;
+			this.torch = torch;
+		}
+
+		public boolean isArch() {
+			return ge.getSymbol() == Constants.ARCH;
 		}
 
 		/**
@@ -333,12 +397,48 @@ public interface IStackedGridElements {
 		 *         {@link Constants#ARCH}.
 		 */
 		public IStackedGridElements.Wall setArch() {
-			return new Wall(ge.setArch());
+			return new Wall(ge.setArch(), torch);
+		}
+
+		/**
+		 * @return A clone of {@code this} whose torch is {@code t}.
+		 */
+		public IStackedGridElements.Wall setTorch(@Nullable ITorch t) {
+			return new Wall(ge, t);
+		}
+
+		public IStackedGridElements.Wall setFGColor(Color c) {
+			final IInanimateElement novel = ge.setForegroundColor(c);
+			if (novel == ge)
+				/* No change */
+				return this;
+			else
+				return new Wall(novel, torch);
+		}
+
+		public int getX() {
+			return ge.getX();
+		}
+
+		public int getY() {
+			return ge.getY();
+		}
+
+		public boolean hasLitTorch() {
+			return torch != null && torch.isLit();
 		}
 
 		@Override
-		public char toDraw(GridConfiguration gc) {
+		public char toDraw(IGridConfiguration gc) {
 			return ge.getSymbol();
+		}
+
+		@Override
+		public Color getSymColor() {
+			if (hasLitTorch())
+				return Color.red;
+			else
+				return ge.getForegroundColor();
 		}
 
 		@Override

@@ -1,12 +1,12 @@
 package com.hgames.shared.opensource.gridelement;
 
-import squidpony.SColor;
+import java.awt.Color;
 
 import com.hgames.shared.opensource.grid.Constants;
 
 /**
  * An inanimate element i.e. an element that cannot move (for example a wall).
- * It may have health, even if it is a wall (walls can be destructed!).
+ * It may have health, even if it is a wall (walls can be destroyed!).
  * 
  * @author Clément Hurlin
  */
@@ -18,6 +18,13 @@ public interface IInanimateElement extends IGridElement {
 	public IInanimateElement setArch();
 
 	/**
+	 * @param c
+	 * @return A clone of {@code this} (or {@code this} itself if unaffected)
+	 *         whose foreground color has been changed.
+	 */
+	public IInanimateElement setForegroundColor(Color c);
+
+	/**
 	 * @author Clément Hurlin
 	 */
 	public static class Impl implements IInanimateElement {
@@ -26,19 +33,30 @@ public interface IInanimateElement extends IGridElement {
 		protected char sym;
 		protected final int x;
 		protected final int y;
-		protected SColor fgColor;
+		protected Color fgColor;
 
-		Impl(String name, char sym, int x, int y, SColor fgColor) {
+		protected final boolean isWall;
+
+		Impl(String name, char sym, int x, int y, Color fgColor, boolean isWall) {
 			this.name = name;
 			this.sym = sym;
 			this.x = x;
 			this.y = y;
 			this.fgColor = fgColor;
+			this.isWall = isWall;
 		}
 
 		@Override
 		public IInanimateElement setArch() {
-			return new Impl(name, Constants.ARCH, x, y, fgColor);
+			return new Impl(name, Constants.ARCH, x, y, fgColor, isWall);
+		}
+
+		@Override
+		public IInanimateElement setForegroundColor(Color c) {
+			if (c == fgColor)
+				return this;
+			else
+				return new Impl(name, sym, x, y, c, isWall);
 		}
 
 		@Override
@@ -62,6 +80,11 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
+		public boolean isWall() {
+			return isWall;
+		}
+
+		@Override
 		public boolean canMove() {
 			return true;
 		}
@@ -82,7 +105,7 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
-		public SColor getForegroundColor() {
+		public Color getForegroundColor() {
 			return fgColor;
 		}
 

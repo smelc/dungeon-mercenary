@@ -1,8 +1,8 @@
 package com.hgames.shared.opensource.gridelement;
 
-import com.hgames.shared.opensource.team.ITeam;
-
 import squidpony.SColor;
+
+import com.hgames.shared.opensource.team.ITeam;
 
 /**
  * An animate element, i.e. an element that can move.
@@ -37,12 +37,12 @@ public interface IAnimateElement extends IGridElement {
 		Impl(String name, char sym, int x, int y, int health, SColor fgColor, boolean isPlayer, ITeam team) {
 			this.name = name;
 			if (x < 0)
-				throw new IllegalStateException(
-						String.format("Creating an element with a negative coordinate (x:%d)", x));
+				throw new IllegalStateException(String.format(
+						"Creating an element with a negative coordinate (x:%d)", x));
 			this.x = x;
 			if (y < 0)
-				throw new IllegalStateException(
-						String.format("Creating an element with a negative coordinate (y:%d)", y));
+				throw new IllegalStateException(String.format(
+						"Creating an element with a negative coordinate (y:%d)", y));
 			this.y = y;
 			this.health = health;
 			this.sym = sym;
@@ -70,6 +70,11 @@ public interface IAnimateElement extends IGridElement {
 		@Override
 		public boolean isPlayer() {
 			return isPlayer;
+		}
+
+		@Override
+		public final boolean isWall() {
+			return false;
 		}
 
 		@Override

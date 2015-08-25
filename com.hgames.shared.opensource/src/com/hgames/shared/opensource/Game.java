@@ -1,12 +1,16 @@
 package com.hgames.shared.opensource;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Container;
 import java.awt.Point;
 import java.util.List;
+import java.util.Set;
 
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
+import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 
 import squidpony.SColor;
 import squidpony.squidgrid.Direction;
@@ -19,7 +23,6 @@ import com.hgames.shared.opensource.gridelement.GridElements;
 import com.hgames.shared.opensource.gridelement.IAnimateElement;
 import com.hgames.shared.opensource.gridelement.IGridElement;
 import com.hgames.shared.opensource.level.Level;
-import com.hgames.shared.opensource.level.Level.ThreeLayers;
 import com.hgames.shared.opensource.level.LevelGenerator;
 import com.hgames.shared.opensource.messages.EnglishMessages;
 import com.hgames.shared.opensource.messages.IMessages;
@@ -93,6 +96,7 @@ public class Game {
 		this.messages = new EnglishMessages();
 
 		this.frame = new JFrame(title);
+		this.frame.createBufferStrategy(1);
 
 		this.frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -159,23 +163,112 @@ public class Game {
 
 		/* Now {@code this} will react to events */
 		keyListener.turnON();
+
+		new Thread() {
+			@Override
+			public void run() {
+				while (true) {
+					synchronized (this) {
+						try {
+							final Level l = current;
+							wait(l == null ? 5000 : lg.getDecorationWaitingTime(l.getDepth()));
+						} catch (InterruptedException e) {
+							/* Did somthing bad happened ? */
+							break;
+						}
+					}
+
+					update();
+				}
+			}
+
+			private void update() {
+				final Level l = current;
+				if (l == null)
+					return;
+
+				final Set<Point> wallsVisibleByTorches = l.getWallsVisibleByTorches();
+				if (wallsVisibleByTorches == null)
+					return;
+
+				final Level.Layers layers = l.getMapsToDrawFor(players);
+
+				final List<Color> litWallsColors = l.getGridColors().getLitWallsFG();
+
+				for (Point wallVisibleByTorch : wallsVisibleByTorches) {
+					final int x = wallVisibleByTorch.x;
+					final int y = wallVisibleByTorch.y;
+					final char sym = layers.symbols[x][y];
+					if (sym != ' ' && layers.fow[x][y] == SColor.TRANSPARENT) {
+						/* Element is visible */
+						if (detail.between(0, 10) < 3)
+							continue;
+						final Color color = layers.symColors[x][y];
+						final Color alt = detail.getRandomElement(litWallsColors);
+						// final Color alt = getCloserTo(color, Color.red, 64);
+						if (color != alt) {
+							/* A change */
+							layers.symColors[x][y] = alt;
+							l.setWallFGColor(x, y, alt);
+						}
+					}
+				}
+
+				mapPanel.put(layers.symbols, layers.symColors);
+
+				SwingUtilities.invokeLater(() -> mapPanel.refresh());
+			}
+
+			@SuppressWarnings("unused")
+			private Color getCloserTo(Color c, Color objective, int bound) {
+				final int cred = c.getRed();
+				final int cgreen = c.getBlue();
+				final int cblue = c.getGreen();
+
+				final int ored = objective.getRed();
+				final int ogreen = objective.getBlue();
+				final int oblue = objective.getGreen();
+
+				final int rvariance = variance(cred, ored, bound);
+				final int gvariance = variance(cgreen, ogreen, bound);
+				final int bvariance = variance(cblue, oblue, bound);
+
+				if (rvariance == 0 && gvariance == 0 && bvariance == 0)
+					return objective;
+				else
+					return new Color(cred + rvariance, cgreen + gvariance, cblue + bvariance);
+			}
+
+			private int variance(int c, int objective, int bound) {
+				final boolean negative = objective < c;
+				final int diff = Math.abs(c - objective);
+				if (diff == 0)
+					return 0;
+				else {
+					final int variance = detail.between(1, Math.min(diff, bound));
+					return negative ? -variance : variance;
+				}
+			}
+
+		}.start();
 	}
 
 	protected void updateMaps() {
-		final ThreeLayers threeLayers = current.getMapsToDrawFor(this.players);
+		final Level.Layers layers = current.getMapsToDrawFor(this.players);
 		/*
 		 * XXX Could be optimized, by putting only the diff with the previous
 		 * turn.
 		 */
 		/* Foreground map */
-		mapPanel.put(threeLayers.fgMap);
+		mapPanel.put(layers.symbols, layers.symColors);
 
-		for (int i = 0; i < width; i++) {
-			for (int j = 0; j < height; j++) {
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+
 				/* fog of war */
-				fowPanel.put(i, j, threeLayers.fowMap[i][j]);
+				fowPanel.put(x, y, layers.fow[x][y]);
 				/* background */
-				mapBackPanel.put(i, j, threeLayers.bgMap[i][j]);
+				mapBackPanel.put(x, y, layers.bgColors[x][y]);
 			}
 		}
 
@@ -211,9 +304,15 @@ public class Game {
 	}
 
 	protected void refreshAll() {
-		mapBackPanel.refresh();
-		fowPanel.refresh();
-		mapPanel.refresh();
+		final Runnable r = () -> {
+			mapBackPanel.refresh();
+			fowPanel.refresh();
+			mapPanel.refresh();
+		};
+		if (SwingUtilities.isEventDispatchThread())
+			r.run();
+		else
+			SwingUtilities.invokeLater(r);
 	}
 
 	protected Level generateDeeperLevel() {
@@ -223,8 +322,7 @@ public class Game {
 			maxDepth = Math.max(l.getDepth(), maxDepth);
 
 		final int depth = maxDepth + 1;
-		final Level novel = new Level(rng, detail, depth, width, height, lg.getGridConfig(depth),
-				lg.getGridColors(depth));
+		final Level novel = new Level(lg, rng, detail, depth, width, height);
 		levels.add(novel);
 		return novel;
 	}
@@ -233,7 +331,13 @@ public class Game {
 		return new com.hgames.shared.opensource.keylistener.KeyListener() {
 			@Override
 			protected void direction(Direction d) {
-				Game.this.direction(d);
+				new SwingWorker<Object, Object>() {
+					@Override
+					protected Object doInBackground() throws Exception {
+						Game.this.direction(d);
+						return null;
+					}
+				}.execute();
 			}
 		};
 	}

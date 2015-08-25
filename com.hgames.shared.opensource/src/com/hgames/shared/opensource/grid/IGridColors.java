@@ -1,10 +1,9 @@
 package com.hgames.shared.opensource.grid;
 
+import java.awt.Color;
 import java.util.List;
 
 import com.google.common.collect.ImmutableList;
-
-import squidpony.SColor;
 
 /**
  * The colors within a grid.
@@ -30,14 +29,19 @@ public interface IGridColors {
 	 *            Whether foreground or background colors are requested.
 	 * @return The possible colors of the walls.
 	 */
-	public List<SColor> getWalls(Layer l);
+	public List<Color> getWalls(Layer l);
 
 	/**
 	 * @param l
 	 *            Whether foreground or background colors are requested.
 	 * @return The possible colors of empty (walkable) cells.
 	 */
-	public List<SColor> getEmpty(Layer l);
+	public List<Color> getEmpty(Layer l);
+
+	/**
+	 * @return The colors of walls lit by torches.
+	 */
+	public List<Color> getLitWallsFG();
 
 	/**
 	 * A basic implementation of {@link IGridColors}.
@@ -46,10 +50,11 @@ public interface IGridColors {
 	 */
 	public static class Impl implements IGridColors {
 
-		protected final ImmutableList<SColor> wallsFG;
-		protected final ImmutableList<SColor> wallsBG;
-		protected final ImmutableList<SColor> emptyFG;
-		protected final ImmutableList<SColor> emptyBG;
+		protected final ImmutableList<Color> wallsFG;
+		protected final ImmutableList<Color> wallsBG;
+		protected final ImmutableList<Color> emptyFG;
+		protected final ImmutableList<Color> emptyBG;
+		protected final ImmutableList<Color> litWallsFG;
 
 		/**
 		 * @param wallsFG
@@ -60,17 +65,20 @@ public interface IGridColors {
 		 *            The foreground colors of empty, walkable cells.
 		 * @param emptyBG
 		 *            The background colors of empty, walkable cells.
+		 * @param litWallsFG
 		 */
-		public Impl(Iterable<? extends SColor> wallsFG, Iterable<? extends SColor> wallsBG,
-				Iterable<SColor> emptyFG, Iterable<? extends SColor> emptyBG) {
+		public Impl(Iterable<? extends Color> wallsFG, Iterable<? extends Color> wallsBG,
+				Iterable<Color> emptyFG, Iterable<? extends Color> emptyBG,
+				Iterable<? extends Color> litWallsFG) {
 			this.wallsFG = ImmutableList.copyOf(wallsFG);
 			this.wallsBG = ImmutableList.copyOf(wallsBG);
 			this.emptyFG = ImmutableList.copyOf(emptyFG);
 			this.emptyBG = ImmutableList.copyOf(emptyBG);
+			this.litWallsFG = ImmutableList.copyOf(litWallsFG);
 		}
 
 		@Override
-		public List<SColor> getWalls(Layer l) {
+		public List<Color> getWalls(Layer l) {
 			switch (l) {
 			case BG:
 				return wallsBG;
@@ -81,7 +89,7 @@ public interface IGridColors {
 		}
 
 		@Override
-		public List<SColor> getEmpty(Layer l) {
+		public List<Color> getEmpty(Layer l) {
 			switch (l) {
 			case BG:
 				return emptyBG;
@@ -89,6 +97,11 @@ public interface IGridColors {
 				return emptyFG;
 			}
 			throw new IllegalStateException("Unexhaustive match on " + l);
+		}
+
+		@Override
+		public List<Color> getLitWallsFG() {
+			return litWallsFG;
 		}
 
 	}

@@ -1,5 +1,7 @@
 package com.hgames.shared.opensource.gridelement;
 
+import java.awt.Color;
+
 import squidpony.SColor;
 
 import com.hgames.shared.opensource.team.ITeam;
@@ -10,22 +12,6 @@ import com.hgames.shared.opensource.team.ITeam;
  * @author Clément Hurlin
  */
 public class GridElements {
-
-	/**
-	 * @param name
-	 *            This element's name.
-	 * @param c
-	 *            This element symbol.
-	 * @param x
-	 *            This element's location, will never change.
-	 * @param y
-	 *            This element's location, will never change.
-	 * @param fgColor
-	 * @return An inanimate element at (x, y).
-	 */
-	public static IInanimateElement createInanimate(String name, char c, int x, int y, SColor fgColor) {
-		return new IInanimateElement.Impl(name, c, x, y, fgColor);
-	}
 
 	/**
 	 * @param name
@@ -42,5 +28,21 @@ public class GridElements {
 	public static IAnimateElement createPlayer(String name, char sym, int x, int y, int health,
 			SColor fgColor, ITeam team) {
 		return new IAnimateElement.Impl(name, sym, x, y, health, fgColor, true, team);
+	}
+
+	/**
+	 * @param name
+	 *            This element's name.
+	 * @param c
+	 *            This element symbol.
+	 * @param x
+	 *            This element's location, will never change.
+	 * @param y
+	 *            This element's location, will never change.
+	 * @param fgColor
+	 * @return A wall at (x, y).
+	 */
+	public static IInanimateElement createWall(String name, char c, int x, int y, Color fgColor) {
+		return new IInanimateElement.Impl(name, c, x, y, fgColor, true);
 	}
 }
