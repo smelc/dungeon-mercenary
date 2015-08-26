@@ -17,6 +17,11 @@ public interface IAnimateElement extends IGridElement {
 	public ITeam getTeam();
 
 	/**
+	 * @return The distance to which this element sees.
+	 */
+	public double getSightDistance();
+
+	/**
 	 * @author Clément Hurlin
 	 */
 	public static class Impl implements IAnimateElement {
@@ -34,7 +39,10 @@ public interface IAnimateElement extends IGridElement {
 
 		protected final boolean isPlayer;
 
-		Impl(String name, char sym, int x, int y, int health, SColor fgColor, boolean isPlayer, ITeam team) {
+		protected final double sightDistance;
+
+		Impl(String name, char sym, int x, int y, int health, SColor fgColor, boolean isPlayer, ITeam team,
+				double sightDistance) {
 			this.name = name;
 			if (x < 0)
 				throw new IllegalStateException(String.format(
@@ -49,6 +57,7 @@ public interface IAnimateElement extends IGridElement {
 			this.fgColor = fgColor;
 			this.team = team;
 			this.isPlayer = isPlayer;
+			this.sightDistance = sightDistance;
 		}
 
 		@Override
@@ -105,6 +114,11 @@ public interface IAnimateElement extends IGridElement {
 		@Override
 		public ITeam getTeam() {
 			return team;
+		}
+
+		@Override
+		public double getSightDistance() {
+			return sightDistance;
 		}
 
 		@Override

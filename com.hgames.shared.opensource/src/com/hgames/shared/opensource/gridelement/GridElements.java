@@ -4,6 +4,7 @@ import java.awt.Color;
 
 import squidpony.SColor;
 
+import com.hgames.shared.opensource.player.IPlayerInput;
 import com.hgames.shared.opensource.team.ITeam;
 
 /**
@@ -14,8 +15,6 @@ import com.hgames.shared.opensource.team.ITeam;
 public class GridElements {
 
 	/**
-	 * @param name
-	 *            The player's name.
 	 * @param x
 	 *            The player's initial location.
 	 * @param y
@@ -25,9 +24,10 @@ public class GridElements {
 	 *            The player's color.
 	 * @return A player at (x,y) whose starting health is {@code health}.
 	 */
-	public static IAnimateElement createPlayer(String name, char sym, int x, int y, int health,
+	public static IAnimateElement createPlayer(IPlayerInput playerInput, char sym, int x, int y, int health,
 			SColor fgColor, ITeam team) {
-		return new IAnimateElement.Impl(name, sym, x, y, health, fgColor, true, team);
+		return new IAnimateElement.Impl(playerInput.getName(), sym, x, y, health, fgColor, true, team,
+				playerInput.getSightDistance());
 	}
 
 	/**

@@ -5,6 +5,7 @@ import com.hgames.shared.opensource.Game;
 import com.hgames.shared.opensource.grid.IGridColors;
 import com.hgames.shared.opensource.grid.IGridConfiguration;
 import com.hgames.shared.opensource.level.LevelGenerator;
+import com.hgames.shared.opensource.player.IPlayerInput;
 
 /**
  * The entry point.
@@ -46,7 +47,7 @@ public class Main {
 
 		};
 
-		new Game("And My Axe!", lg, ImmutableList.of("tchoubitchou")).go();
+		new Game("And My Axe!", lg, ImmutableList.of(new IPlayerInput.Impl("tchoubitchou", 24))).go();
 	}
 
 }

@@ -277,14 +277,15 @@ public class Level {
 		 * Because all members of a team see the same thing, we add the FOVs of
 		 * all members of 'player's.
 		 */
-		for (IGridElement player : players) {
+		for (IAnimateElement player : players) {
 			final int px = player.getX();
 			final int py = player.getY();
+			final double sightDistance = player.getSightDistance();
 			if (fovMap == null)
 				/* First player */
-				fovMap = grid.calculateFOV(px, py);
+				fovMap = grid.calculateFOV(px, py, sightDistance);
 			else {
-				final double[][] nextFOV = grid.calculateFOV(px, py);
+				final double[][] nextFOV = grid.calculateFOV(px, py, sightDistance);
 				for (int x = 0; x < width; x++) {
 					for (int y = 0; y < height; y++) {
 						final double sum = fovMap[x][y] + nextFOV[x][y];

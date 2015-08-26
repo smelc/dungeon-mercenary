@@ -28,6 +28,7 @@ import com.hgames.shared.opensource.messages.EnglishMessages;
 import com.hgames.shared.opensource.messages.IMessages;
 import com.hgames.shared.opensource.move.BumpInanimateMoveResolution;
 import com.hgames.shared.opensource.move.IMoveResolution;
+import com.hgames.shared.opensource.player.IPlayerInput;
 import com.hgames.shared.opensource.team.ITeam;
 
 /**
@@ -87,7 +88,7 @@ public class Game {
 
 	protected static final ITeam MONSTERS_TEAM = new ITeam.Impl("monsters' team");
 
-	public Game(String title, LevelGenerator lg, List<String> players) {
+	public Game(String title, LevelGenerator lg, List<IPlayerInput> players) {
 		if (players.isEmpty())
 			throw new IllegalStateException("There must be at least one player");
 
@@ -141,9 +142,9 @@ public class Game {
 		{
 			final Point arch = this.current.getStartingArch();
 
-			for (String playerName : players) {
+			for (IPlayerInput playerInput : players) {
 				final Point p = this.current.placePlayer(arch.x, arch.y - 1);
-				final IAnimateElement player = GridElements.createPlayer(playerName, Constants.AT, p.x, p.y,
+				final IAnimateElement player = GridElements.createPlayer(playerInput, Constants.AT, p.x, p.y,
 						30, SColor.WHITE, thisTeam);
 				this.players.add(player);
 				this.current.setWalking(player);

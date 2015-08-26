@@ -74,9 +74,11 @@ public interface Grid {
 	/**
 	 * @param x
 	 * @param y
+	 * @param sightDistance
+	 *            The distance to which to see.
 	 * @return The FOV from position {@code (x,y)}.
 	 */
-	public double[][] calculateFOV(int x, int y);
+	public double[][] calculateFOV(int x, int y, double sightDistance);
 
 	/**
 	 * A default implementation of {@link Grid}
@@ -258,12 +260,8 @@ public interface Grid {
 		}
 
 		@Override
-		public double[][] calculateFOV(int x, int y) {
-			/*
-			 * Specifying FOV.RIPPLE, to circumvent
-			 * https://github.com/SquidPony/SquidLib/issues/65
-			 */
-			return new FOV(FOV.RIPPLE).calculateFOV(fovMap, x, y);
+		public double[][] calculateFOV(int x, int y, double sightDistance) {
+			return new FOV().calculateFOV(fovMap, x, y, sightDistance);
 		}
 
 		@Override
