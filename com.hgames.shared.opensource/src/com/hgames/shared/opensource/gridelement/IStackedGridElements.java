@@ -209,13 +209,16 @@ public interface IStackedGridElements {
 				presents++;
 			if (walker != null)
 				presents++;
+
 			switch (presents) {
 			case 0:
-				return 0.0;
+				/* This value affects the sight distance of players dramatically! */
+				/* TODO CH move this value to IGridConfiguration */
+				return 0.7;
 			case 1:
-				return 0.3;
+				return 0.8;
 			case 2:
-				return 0.6;
+				return 1.0;
 			default:
 				throw new IllegalStateException("There's a bug in the computation of light resistance");
 			}

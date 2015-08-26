@@ -32,22 +32,22 @@ public class Main {
 
 			@Override
 			public double getTorchDistribution() {
-				return 0.05;
+				return 0.025;
 			}
 
 			@Override
 			public double getTorchesRadius() {
-				return 6;
+				return 12;
 			}
 
 			@Override
 			public long getDecorationWaitingTime(int depth) {
-				return 3000L;
+				return 1000L;
 			}
 
 		};
 
-		new Game("And My Axe!", lg, ImmutableList.of(new IPlayerInput.Impl("tchoubitchou", 24))).go();
+		new Game("And My Axe!", lg, ImmutableList.of(new IPlayerInput.Impl("tchoubitchou", 8))).go();
 	}
 
 }

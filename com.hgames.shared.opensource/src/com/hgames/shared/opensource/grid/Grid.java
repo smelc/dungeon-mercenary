@@ -81,6 +81,12 @@ public interface Grid {
 	public double[][] calculateFOV(int x, int y, double sightDistance);
 
 	/**
+	 * @return For every cell, by how many static torches (i.e. in walls) this
+	 *         cell is lit.
+	 */
+	public int[][] getStaticLightning();
+
+	/**
 	 * A default implementation of {@link Grid}
 	 * 
 	 * @author Clément Hurlin
@@ -98,30 +104,50 @@ public interface Grid {
 		protected final char[][] charMap;
 
 		/**
-		 * The map to compute the FOV. This map is given to methods in
-		 * {@link FOV}. This map MUST be updated when {@link #map} is.
+		 * For every cell, by how many static torches (i.e. in walls), it is
+		 * lit.
 		 */
-		protected final double[][] fovMap;
+		protected final int[][] staticLightning;
+
+		/**
+		 * The resistance to light map, to compute the FOV. This map MUST be
+		 * updated when {@link #map} is. It is very likely that you should
+		 * update this map using
+		 * {@link #computeResistance(int, int, IStackedGridElements)}.
+		 */
+		protected final double[][] resistanceMap;
 
 		protected final IGridConfiguration config;
 
 		protected final IGridColors colors;
 
-		public Impl(IStackedGridElements[][] map, IGridConfiguration config, IGridColors colors) {
+		/**
+		 * @param map
+		 * @param config
+		 * @param colors
+		 * @param torchesRadius
+		 *            The distance to which torches light in the corresponding
+		 *            level.
+		 */
+		public Impl(IStackedGridElements[][] map, IGridConfiguration config, IGridColors colors,
+				double torchesRadius) {
 			this.map = map;
 			this.config = config;
 			this.colors = colors;
+
+			this.staticLightning = Grids.computeStaticLightning(map, torchesRadius);
 
 			final int width = map.length;
 			final int height = width == 0 ? 0 : map[0].length;
 
 			this.charMap = new char[width][height];
-			this.fovMap = new double[width][height];
+			this.resistanceMap = new double[width][height];
 
 			for (int x = 0; x < width; x++) {
 				for (int y = 0; y < height; y++) {
-					charMap[x][y] = map[x][y].toDraw(config);
-					fovMap[x][y] = map[x][y].getResistance();
+					final IStackedGridElements sge = map[x][y];
+					charMap[x][y] = sge.toDraw(config);
+					resistanceMap[x][y] = computeResistance(x, y, sge);
 				}
 			}
 		}
@@ -150,7 +176,7 @@ public interface Grid {
 		public void set(int x, int y, IStackedGridElements sge) {
 			map[x][y] = sge;
 			charMap[x][y] = sge.toDraw(config);
-			fovMap[x][y] = sge.getResistance();
+			resistanceMap[x][y] = computeResistance(x, y, sge);
 		}
 
 		@Override
@@ -183,7 +209,7 @@ public interface Grid {
 
 			map[x][y] = novel;
 			charMap[x][y] = novel.toDraw(config);
-			fovMap[x][y] = novel.getResistance();
+			resistanceMap[x][y] = computeResistance(x, y, novel);
 		}
 
 		@Override
@@ -248,7 +274,7 @@ public interface Grid {
 			/* Do the changes */
 			map[xsrc][ysrc] = newSrc;
 			charMap[xsrc][ysrc] = newSrc.toDraw(config);
-			fovMap[xsrc][ysrc] = newSrc.getResistance();
+			resistanceMap[xsrc][ysrc] = computeResistance(xsrc, ysrc, newSrc);
 
 			ge.setXY(xdest, ydest);
 
@@ -256,17 +282,34 @@ public interface Grid {
 
 			map[xdest][ydest] = newDest;
 			charMap[xdest][ydest] = newDest.toDraw(config);
-			fovMap[xdest][ydest] = newDest.getResistance();
+			resistanceMap[xdest][ydest] = computeResistance(xdest, ydest, newDest);
 		}
 
 		@Override
 		public double[][] calculateFOV(int x, int y, double sightDistance) {
-			return new FOV().calculateFOV(fovMap, x, y, sightDistance);
+			return new FOV().calculateFOV(resistanceMap, x, y, sightDistance);
+		}
+
+		@Override
+		public int[][] getStaticLightning() {
+			return staticLightning;
 		}
 
 		@Override
 		public String toString() {
-			return Grids.print(charMap);
+			return Grids.printc(charMap);
+		}
+
+		protected double computeResistance(int x, int y, IStackedGridElements sge) {
+			double result = sge.getResistance();
+
+			if (!sge.isWall()) {
+				/* This calculation is a key part of the vision of players! */
+				final double bonus = staticLightning[x][y] * 0.3;
+				result = Math.max(0, result - bonus);
+			}
+
+			return result;
 		}
 	}
 }

@@ -74,6 +74,20 @@ public class Level {
 
 	protected final double torchesRadius;
 
+	/** Fogs of war, by increasing darkness */
+	protected static final SColor[] fows;
+
+	/** Fog of war for known but unseen elements */
+	public static final SColor knownUnseenFow = new SColor(0, 0, 0, 225);
+
+	static {
+		fows = new SColor[10];
+		final int decrease = 20;
+		fows[0] = new SColor(0, 0, 0, 200);
+		for (int i = 1; i < 10; i++)
+			fows[i] = new SColor(0, 0, 0, fows[i - 1].getAlpha() - decrease);
+	}
+
 	public static final int STARTING_DEPTH = 1;
 
 	/**
@@ -266,8 +280,6 @@ public class Level {
 		if (players.isEmpty())
 			throw new IllegalStateException();
 
-		final char[][] charMap = grid.getCharMap();
-
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 
@@ -299,37 +311,26 @@ public class Level {
 		final ITeam team = players.iterator().next().getTeam();
 		final IStackedGridElements[][] stackedElements = grid.getMap();
 
-		final SColor fows = new SColor(0, 0, 0, 150);
+		final char[][] charMap = grid.getCharMap();
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final boolean visible = 0 < fovMap[x][y];
-				if (visible) {
-					/* No fog of war */
+				final boolean known = stackedElements[x][y].seensBy().contains(team);
+				if (visible || known) {
+					/* visible or known element */
 					layers.bgColors[x][y] = backgroundColors[x][y];
-					layers.fow[x][y] = SColor.TRANSPARENT;
+					layers.fow[x][y] = visible ? chooseFOW(fovMap[x][y]) : knownUnseenFow;
 					final Color symColor = stackedElements[x][y].getSymColor();
 					layers.symColors[x][y] = symColor == null ? Color.white : symColor;
 					layers.symbols[x][y] = charMap[x][y];
 					stackedElements[x][y].addSeenBy(team);
 				} else {
-					if (stackedElements[x][y].seensBy().contains(team)) {
-						/*
-						 * Element is known but not seen, let's put some fog of
-						 * war.
-						 */
-						layers.bgColors[x][y] = backgroundColors[x][y];
-						final Color symColor = stackedElements[x][y].getSymColor();
-						layers.symColors[x][y] = symColor == null ? Color.white : symColor;
-						layers.symbols[x][y] = charMap[x][y];
-						layers.fow[x][y] = fows;
-					} else {
-						/* Element is invisible */
-						layers.bgColors[x][y] = Color.BLACK;
-						layers.fow[x][y] = SColor.TRANSPARENT;
-						layers.symColors[x][y] = Color.BLACK;
-						layers.symbols[x][y] = ' ';
-					}
+					/* neither know nor seen element */
+					layers.bgColors[x][y] = Color.BLACK;
+					layers.fow[x][y] = SColor.TRANSPARENT;
+					layers.symColors[x][y] = Color.BLACK;
+					layers.symbols[x][y] = ' ';
 				}
 			}
 		}
@@ -376,7 +377,7 @@ public class Level {
 	@Override
 	public String toString() {
 		if (grid == null)
-			return Grids.print(rawMap);
+			return Grids.printc(rawMap);
 		else
 			return grid.toString();
 	}
@@ -431,7 +432,16 @@ public class Level {
 				result[w.getX()][w.getY()] = w.setTorch(new ITorch.Impl(true));
 		}
 
-		return new Grid.Impl(result, config, colors);
+		return new Grid.Impl(result, config, colors, torchesRadius);
+	}
+
+	protected Color chooseFOW(double d) {
+		assert 0 <= d && d <= 1.0;
+		if (d == 0.0)
+			/* No fog of war */
+			return SColor.TRANSPARENT;
+		else
+			return fows[(int) Math.ceil(d * 10) - 1];
 	}
 
 	private ImmutableSet<Point> computeWallsVisibleByLitTorches() {

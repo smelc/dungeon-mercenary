@@ -200,7 +200,7 @@ public class Game {
 					final int x = wallVisibleByTorch.x;
 					final int y = wallVisibleByTorch.y;
 					final char sym = layers.symbols[x][y];
-					if (sym != ' ' && layers.fow[x][y] == SColor.TRANSPARENT) {
+					if (sym != ' ' && layers.fow[x][y] != Level.knownUnseenFow) {
 						/* Element is visible */
 						if (detail.between(0, 10) < 3)
 							continue;
