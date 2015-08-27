@@ -1,11 +1,11 @@
 package com.hgames.andmyaxe;
 
 import com.google.common.collect.ImmutableList;
-import com.hgames.shared.opensource.Game;
-import com.hgames.shared.opensource.grid.IGridColors;
-import com.hgames.shared.opensource.grid.IGridConfiguration;
-import com.hgames.shared.opensource.level.LevelGenerator;
-import com.hgames.shared.opensource.player.IPlayerInput;
+import com.hgames.shared.Game;
+import com.hgames.shared.grid.IGridColors;
+import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.level.LevelGenerator;
+import com.hgames.shared.player.IPlayerInput;
 
 /**
  * The entry point.

@@ -1,0 +1,75 @@
+package com.hgames.shared.gridelement;
+
+import java.awt.Color;
+
+/**
+ * Something that is on the grid.
+ * 
+ * @author churlin
+ */
+public interface IGridElement {
+
+	/**
+	 * @return The x-coordinate.
+	 */
+	public int getX();
+
+	/**
+	 * @return The ordinate.
+	 */
+	public int getY();
+
+	/**
+	 * Sets {@code this}' coordinates.
+	 * 
+	 * @param x
+	 * @param y
+	 */
+	public void setXY(int x, int y);
+
+	/**
+	 * @return Whether this element is controlled by a player.
+	 */
+	public boolean isPlayer();
+
+	/**
+	 * @return Whether this is a wall.
+	 */
+	public boolean isWall();
+
+	public boolean canMove();
+
+	public boolean hasHealth();
+
+	/**
+	 * @return
+	 * @throws IllegalStateException
+	 *             If {@link #hasHealth()} does not hold.
+	 */
+	public int getHealth();
+
+	/**
+	 * @return The symbol with which this element is drawn.
+	 */
+	public char getSymbol();
+
+	/**
+	 * @return The color of this element.
+	 */
+	public Color getForegroundColor();
+
+	public Kind getKind();
+
+	/**
+	 * @return The name of this element. It is the player's name if it is a
+	 *         player, the monster's name otherwise.
+	 */
+	public String getName();
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static enum Kind {
+		ANIMATE, INANIMATE;
+	}
+}

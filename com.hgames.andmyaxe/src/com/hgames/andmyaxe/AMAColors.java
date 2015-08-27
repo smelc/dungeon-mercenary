@@ -3,7 +3,7 @@ package com.hgames.andmyaxe;
 import java.awt.Color;
 
 import com.google.common.collect.ImmutableList;
-import com.hgames.shared.opensource.grid.IGridColors;
+import com.hgames.shared.grid.IGridColors;
 
 /**
  * @author Clément Hurlin
