@@ -146,7 +146,7 @@ public class Grids {
 	 * @return For every cell, by how many static torches (i.e. in walls) this
 	 *         cell is lit.
 	 */
-	public static int[][] computeStaticLightning(IStackedGridElements[][] map, double torchesRadius) {
+	public static int[][] computeStaticLighting(IStackedGridElements[][] map, double torchesRadius) {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 

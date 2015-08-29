@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Point;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
@@ -17,6 +18,7 @@ import squidpony.squidmath.RNG;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import com.hgames.shared.Points;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
@@ -63,11 +65,12 @@ public class Level {
 	protected final Grid grid;
 
 	protected ImmutableSet<Point> wallsVisibleByLitTorches;
+	protected ImmutableSet<Point> cellsVisibleByLitTorches;
 
 	protected final @Nullable Point startingArch;
 
 	/**
-	 * The value returned by {@link #getMapsToDrawFor(Collection)}. Highly
+	 * The value returned by {@link #getLayersToDrawFor(Collection)}. Highly
 	 * mutable.
 	 */
 	protected final Layers layers;
@@ -115,6 +118,7 @@ public class Level {
 		this.grid = createNewMonsterLessGrid(rng, detail, config, colors, lg.getTorchDistribution());
 
 		this.wallsVisibleByLitTorches = computeWallsVisibleByLitTorches();
+		this.cellsVisibleByLitTorches = computeWallsVisibleByLitTorches();
 
 		if (depth == STARTING_DEPTH) {
 			/*
@@ -276,37 +280,14 @@ public class Level {
 	 * @return The maps (background and foreground) to print for this level, for
 	 *         the team of {@code players}.
 	 */
-	public Layers getMapsToDrawFor(Collection<? extends IAnimateElement> players) {
+	public Layers getLayersToDrawFor(Collection<? extends IAnimateElement> players) {
 		if (players.isEmpty())
-			throw new IllegalStateException();
+			throw new IllegalStateException("Cannot draw layers for an empty list of players");
 
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 
-		double[][] fovMap = null;
-
-		/*
-		 * Because all members of a team see the same thing, we add the FOVs of
-		 * all members of 'player's.
-		 */
-		for (IAnimateElement player : players) {
-			final int px = player.getX();
-			final int py = player.getY();
-			final double sightDistance = player.getSightDistance();
-			if (fovMap == null)
-				/* First player */
-				fovMap = grid.calculateFOV(px, py, sightDistance);
-			else {
-				final double[][] nextFOV = grid.calculateFOV(px, py, sightDistance);
-				for (int x = 0; x < width; x++) {
-					for (int y = 0; y < height; y++) {
-						final double sum = fovMap[x][y] + nextFOV[x][y];
-						if (0.0 < sum)
-							fovMap[x][y] = Math.min(1.0, sum);
-					}
-				}
-			}
-		}
+		final double[][] fovMap = fovOf(players);
 
 		final ITeam team = players.iterator().next().getTeam();
 		final IStackedGridElements[][] stackedElements = grid.getMap();
@@ -326,7 +307,7 @@ public class Level {
 					layers.symbols[x][y] = charMap[x][y];
 					stackedElements[x][y].addSeenBy(team);
 				} else {
-					/* neither know nor seen element */
+					/* neither known nor seen element */
 					layers.bgColors[x][y] = Color.BLACK;
 					layers.fow[x][y] = SColor.TRANSPARENT;
 					layers.symColors[x][y] = Color.BLACK;
@@ -336,6 +317,40 @@ public class Level {
 		}
 
 		return layers;
+	}
+
+	/**
+	 * @param elements
+	 * @return The cells seen by the union of members of {@code elements}.
+	 */
+	/*
+	 * XXX CH. Could we do that as part of #getLayersToDrawFor ? Yes if the team
+	 * ('elements') is common.
+	 */
+	public Set<Point> getSeensBy(Collection<? extends IAnimateElement> elements) {
+		if (elements.isEmpty())
+			return ImmutableSet.of();
+
+		final double[][] fov = fovOf(elements);
+
+		final Set<Point> result = Sets.newHashSetWithExpectedSize(elements.size() * 32);
+
+		final int width = rawMap.length;
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < rawMap[x].length; y++) {
+				if (0.0 < fov[x][y])
+					result.add(Points.get(x, y));
+			}
+		}
+
+		return result;
+	}
+
+	/**
+	 * @return For each cell, by how many static sources (torches) it is lit.
+	 */
+	public int[][] getStaticLighting() {
+		return grid.getStaticLighting();
 	}
 
 	/**
@@ -355,6 +370,8 @@ public class Level {
 	 * @return Walls visible by torches, or {@code null} if unavailable.
 	 */
 	public @Nullable ImmutableSet<Point> getWallsVisibleByTorches() {
+		if (wallsVisibleByLitTorches == null)
+			wallsVisibleByLitTorches = computeWallsVisibleByLitTorches();
 		return wallsVisibleByLitTorches;
 	}
 
@@ -433,6 +450,41 @@ public class Level {
 		}
 
 		return new Grid.Impl(result, config, colors, torchesRadius);
+	}
+
+	/**
+	 * @param elements
+	 * @return The FOV of the union of members of @code elements}.
+	 */
+	protected double[][] fovOf(Collection<? extends IAnimateElement> elements) {
+		final int width = rawMap.length;
+		final int height = width == 0 ? 0 : rawMap[0].length;
+		double[][] result = null;
+
+		/*
+		 * Because all members of a team see the same thing, we add the FOVs of
+		 * all members of 'player's.
+		 */
+		for (IAnimateElement player : elements) {
+			final int px = player.getX();
+			final int py = player.getY();
+			final double sightDistance = player.getSightDistance();
+			if (result == null)
+				/* First player */
+				result = grid.calculateFOV(px, py, sightDistance);
+			else {
+				final double[][] nextFOV = grid.calculateFOV(px, py, sightDistance);
+				for (int x = 0; x < width; x++) {
+					for (int y = 0; y < height; y++) {
+						final double sum = result[x][y] + nextFOV[x][y];
+						if (0.0 < sum)
+							result[x][y] = Math.min(1.0, sum);
+					}
+				}
+			}
+		}
+
+		return result;
 	}
 
 	protected Color chooseFOW(double d) {

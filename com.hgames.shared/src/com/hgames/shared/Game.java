@@ -1,24 +1,28 @@
 package com.hgames.shared;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Container;
 import java.awt.Point;
+import java.util.Collection;
 import java.util.List;
-import java.util.Set;
 
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 
+import org.eclipse.jdt.annotation.Nullable;
+
 import squidpony.SColor;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidmath.RNG;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.hgames.shared.decorations.CellsPerpetualDecorator;
 import com.hgames.shared.grid.Constants;
+import com.hgames.shared.grid.IGridColors.Layer;
 import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
@@ -40,10 +44,17 @@ public class Game {
 
 	protected final JFrame frame;
 
-	protected final SquidPanel mapBackPanel;
+	/** The panel for the background (colors) */
+	protected final SquidPanel mapBGPanel;
+
+	/** The panel for the foreground (symbols and their colors) */
+	protected final SquidPanel mapFGPanel;
+
+	/** Lighting (dynamic) panel */
+	protected final SquidPanel lightsPanel;
+
 	/** Fog of war panel */
 	protected final SquidPanel fowPanel;
-	protected final SquidPanel mapPanel;
 
 	/**
 	 * The important RNG, the one that matters for stability of generation,
@@ -107,22 +118,26 @@ public class Game {
 			panel.setLayout(new BorderLayout());
 
 			JLayeredPane layers = new JLayeredPane();
-			this.mapPanel = new SquidPanel(width, height);
-			mapPanel.put(width / 2 - 4, height / 2, "Loading");
-			layers.setLayer(mapPanel, JLayeredPane.PALETTE_LAYER);
-			layers.add(mapPanel);
+			this.mapFGPanel = new SquidPanel(width, height);
+			mapFGPanel.put(width / 2 - 4, height / 2, "Loading");
+			layers.setLayer(mapFGPanel, JLayeredPane.PALETTE_LAYER);
+			layers.add(mapFGPanel);
+
+			this.lightsPanel = new SquidPanel(width, height);
+			layers.setLayer(lightsPanel, 75);
+			layers.add(lightsPanel);
 
 			this.fowPanel = new SquidPanel(width, height);
 			layers.setLayer(fowPanel, 50);
 			layers.add(fowPanel);
 
-			this.mapBackPanel = new SquidPanel(width, height);
-			mapBackPanel.setOpaque(true);
-			layers.setLayer(mapBackPanel, JLayeredPane.DEFAULT_LAYER);
-			layers.add(mapBackPanel);
+			this.mapBGPanel = new SquidPanel(width, height);
+			mapBGPanel.setOpaque(true);
+			layers.setLayer(mapBGPanel, JLayeredPane.DEFAULT_LAYER);
+			layers.add(mapBGPanel);
 
-			layers.setSize(mapPanel.getPreferredSize());
-			layers.setPreferredSize(mapPanel.getPreferredSize());
+			layers.setSize(mapFGPanel.getPreferredSize());
+			layers.setPreferredSize(mapFGPanel.getPreferredSize());
 
 			panel.add(layers, BorderLayout.WEST);
 		}
@@ -158,6 +173,9 @@ public class Game {
 		this.frame.pack();
 	}
 
+	/**
+	 * Launches the game.
+	 */
 	public void go() {
 		frame.setLocationRelativeTo(null);
 		frame.setVisible(true);
@@ -165,103 +183,66 @@ public class Game {
 		/* Now {@code this} will react to events */
 		keyListener.turnON();
 
-		new Thread() {
-			@Override
-			public void run() {
-				while (true) {
-					synchronized (this) {
-						try {
-							final Level l = current;
-							wait(l == null ? 5000 : lg.getDecorationWaitingTime(l.getDepth()));
-						} catch (InterruptedException e) {
-							/* Did somthing bad happened ? */
-							break;
-						}
-					}
+		new CellsPerpetualDecorator(this).start();
+	}
 
-					update();
-				}
-			}
+	/**
+	 * @return The generator to generate levels.
+	 */
+	public LevelGenerator getLevelGenerator() {
+		return lg;
+	}
 
-			private void update() {
-				final Level l = current;
-				if (l == null)
-					return;
+	/**
+	 * @return The current level, or {@code null} if none.
+	 */
+	public @Nullable Level getCurrentLevel() {
+		return current;
+	}
 
-				final Set<Point> wallsVisibleByTorches = l.getWallsVisibleByTorches();
-				if (wallsVisibleByTorches == null)
-					return;
+	/**
+	 * @param l
+	 * @return The panel corresponding to {@code l}.
+	 */
+	public SquidPanel getPanel(Layer l) {
+		switch (l) {
+		case BG:
+			return mapBGPanel;
+		case FG:
+			return mapFGPanel;
+		}
+		throw new IllegalStateException("Unmatched value: " + l);
+	}
 
-				final Level.Layers layers = l.getMapsToDrawFor(players);
+	/**
+	 * @return The panel for lighting.
+	 */
+	public SquidPanel getLightsPanel() {
+		return lightsPanel;
+	}
 
-				final List<Color> litWallsColors = l.getGridColors().getLitWallsFG();
+	/**
+	 * @return A copy of the current players.
+	 */
+	public Collection<IAnimateElement> getPlayers() {
+		return ImmutableList.copyOf(players);
+	}
 
-				for (Point wallVisibleByTorch : wallsVisibleByTorches) {
-					final int x = wallVisibleByTorch.x;
-					final int y = wallVisibleByTorch.y;
-					final char sym = layers.symbols[x][y];
-					if (sym != ' ' && layers.fow[x][y] != Level.knownUnseenFow) {
-						/* Element is visible */
-						if (detail.between(0, 10) < 3)
-							continue;
-						final Color color = layers.symColors[x][y];
-						final Color alt = detail.getRandomElement(litWallsColors);
-						// final Color alt = getCloserTo(color, Color.red, 64);
-						if (color != alt) {
-							/* A change */
-							layers.symColors[x][y] = alt;
-							l.setWallFGColor(x, y, alt);
-						}
-					}
-				}
-
-				mapPanel.put(layers.symbols, layers.symColors);
-
-				SwingUtilities.invokeLater(() -> mapPanel.refresh());
-			}
-
-			@SuppressWarnings("unused")
-			private Color getCloserTo(Color c, Color objective, int bound) {
-				final int cred = c.getRed();
-				final int cgreen = c.getBlue();
-				final int cblue = c.getGreen();
-
-				final int ored = objective.getRed();
-				final int ogreen = objective.getBlue();
-				final int oblue = objective.getGreen();
-
-				final int rvariance = variance(cred, ored, bound);
-				final int gvariance = variance(cgreen, ogreen, bound);
-				final int bvariance = variance(cblue, oblue, bound);
-
-				if (rvariance == 0 && gvariance == 0 && bvariance == 0)
-					return objective;
-				else
-					return new Color(cred + rvariance, cgreen + gvariance, cblue + bvariance);
-			}
-
-			private int variance(int c, int objective, int bound) {
-				final boolean negative = objective < c;
-				final int diff = Math.abs(c - objective);
-				if (diff == 0)
-					return 0;
-				else {
-					final int variance = detail.between(1, Math.min(diff, bound));
-					return negative ? -variance : variance;
-				}
-			}
-
-		}.start();
+	/**
+	 * @return The RNG for things whose stability doesn't matter.
+	 */
+	public RNG getDetailRNG() {
+		return detail;
 	}
 
 	protected void updateMaps() {
-		final Level.Layers layers = current.getMapsToDrawFor(this.players);
+		final Level.Layers layers = current.getLayersToDrawFor(this.players);
 		/*
 		 * XXX Could be optimized, by putting only the diff with the previous
 		 * turn.
 		 */
 		/* Foreground map */
-		mapPanel.put(layers.symbols, layers.symColors);
+		mapFGPanel.put(layers.symbols, layers.symColors);
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
@@ -269,7 +250,7 @@ public class Game {
 				/* fog of war */
 				fowPanel.put(x, y, layers.fow[x][y]);
 				/* background */
-				mapBackPanel.put(x, y, layers.bgColors[x][y]);
+				mapBGPanel.put(x, y, layers.bgColors[x][y]);
 			}
 		}
 
@@ -297,7 +278,7 @@ public class Game {
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imv;
 			return;
 		case CAN_GO:
-			current.move(player, d, mapPanel);
+			current.move(player, d, mapFGPanel);
 			updateMaps();
 			return;
 		}
@@ -306,9 +287,9 @@ public class Game {
 
 	protected void refreshAll() {
 		final Runnable r = () -> {
-			mapBackPanel.refresh();
+			mapBGPanel.refresh();
 			fowPanel.refresh();
-			mapPanel.refresh();
+			mapFGPanel.refresh();
 		};
 		if (SwingUtilities.isEventDispatchThread())
 			r.run();

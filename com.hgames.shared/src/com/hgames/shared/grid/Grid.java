@@ -84,7 +84,7 @@ public interface Grid {
 	 * @return For every cell, by how many static torches (i.e. in walls) this
 	 *         cell is lit.
 	 */
-	public int[][] getStaticLightning();
+	public int[][] getStaticLighting();
 
 	/**
 	 * A default implementation of {@link Grid}
@@ -107,7 +107,7 @@ public interface Grid {
 		 * For every cell, by how many static torches (i.e. in walls), it is
 		 * lit.
 		 */
-		protected final int[][] staticLightning;
+		protected final int[][] staticLighting;
 
 		/**
 		 * The resistance to light map, to compute the FOV. This map MUST be
@@ -135,7 +135,7 @@ public interface Grid {
 			this.config = config;
 			this.colors = colors;
 
-			this.staticLightning = Grids.computeStaticLightning(map, torchesRadius);
+			this.staticLighting = Grids.computeStaticLighting(map, torchesRadius);
 
 			final int width = map.length;
 			final int height = width == 0 ? 0 : map[0].length;
@@ -291,8 +291,8 @@ public interface Grid {
 		}
 
 		@Override
-		public int[][] getStaticLightning() {
-			return staticLightning;
+		public int[][] getStaticLighting() {
+			return staticLighting;
 		}
 
 		@Override
@@ -305,7 +305,7 @@ public interface Grid {
 
 			if (!sge.isWall()) {
 				/* This calculation is a key part of the vision of players! */
-				final double bonus = staticLightning[x][y] * 0.3;
+				final double bonus = staticLighting[x][y] * 0.3;
 				result = Math.max(0, result - bonus);
 			}
 

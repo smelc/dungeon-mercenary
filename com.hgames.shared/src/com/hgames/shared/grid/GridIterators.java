@@ -46,6 +46,7 @@ public class GridIterators {
 			return grid[previous.x][previous.y];
 		}
 
+		@Override
 		public String toString() {
 			return previous == null ? "pristine iterator" : String.format("iterator after %d,%d", previous.x,
 					previous.y);
