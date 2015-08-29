@@ -27,7 +27,7 @@ public class Main {
 
 			@Override
 			public IGridColors getGridColors(int depth) {
-				return AMAColors.COPPER_THEME;
+				return AMAColors.GRAY_CASTLE_THEME;
 			}
 
 			@Override

@@ -19,8 +19,7 @@ public interface IGridColors {
 	 */
 	public enum Layer {
 		/** The background color */
-		BG,
-		/** The foreground color */
+		BG, /** The foreground color */
 		FG,
 	}
 
@@ -43,6 +42,8 @@ public interface IGridColors {
 	 */
 	public List<Color> getLitWallsFG();
 
+	public Color[] getLighting(int i);
+
 	/**
 	 * A basic implementation of {@link IGridColors}.
 	 * 
@@ -55,6 +56,8 @@ public interface IGridColors {
 		protected final ImmutableList<Color> emptyFG;
 		protected final ImmutableList<Color> emptyBG;
 		protected final ImmutableList<Color> litWallsFG;
+
+		protected final ImmutableList<Color[]> lighting;
 
 		/**
 		 * @param wallsFG
@@ -69,12 +72,13 @@ public interface IGridColors {
 		 */
 		public Impl(Iterable<? extends Color> wallsFG, Iterable<? extends Color> wallsBG,
 				Iterable<Color> emptyFG, Iterable<? extends Color> emptyBG,
-				Iterable<? extends Color> litWallsFG) {
+				Iterable<? extends Color> litWallsFG, Iterable<Color[]> lighting) {
 			this.wallsFG = ImmutableList.copyOf(wallsFG);
 			this.wallsBG = ImmutableList.copyOf(wallsBG);
 			this.emptyFG = ImmutableList.copyOf(emptyFG);
 			this.emptyBG = ImmutableList.copyOf(emptyBG);
 			this.litWallsFG = ImmutableList.copyOf(litWallsFG);
+			this.lighting = ImmutableList.copyOf(lighting);
 		}
 
 		@Override
@@ -104,5 +108,10 @@ public interface IGridColors {
 			return litWallsFG;
 		}
 
+		@Override
+		public Color[] getLighting(int i) {
+			final int sz = lighting.size();
+			return lighting.get(i % sz);
+		}
 	}
 }
