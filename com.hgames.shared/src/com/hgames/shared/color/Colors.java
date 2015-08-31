@@ -11,11 +11,14 @@ public class Colors {
 
 	/**
 	 * @param c
-	 * @param a
-	 * @return A variant of {@code c} whose alpha has changed to {@code a}.
+	 * @param i
+	 * @return Add {@code i} to all components of {@code c}. The resulting color
+	 *         MUST be valid.
+	 * @throws IllegalArgumentException
+	 *             If a component of the result would exceed 255.
 	 */
-	public static Color setAlpha(Color c, int a) {
-		return new Color(c.getRed(), c.getGreen(), c.getBlue(), a);
+	public static Color addAll(Color c, int i) {
+		return new Color(c.getRed() + i, c.getGreen() + i, c.getBlue() + i);
 	}
 
 	/**
@@ -28,7 +31,30 @@ public class Colors {
 		return new Color(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha() + a);
 	}
 
-	// final int red = c.getRed();
-	// final int green = c.getGreen();
-	// final int blue = c.getBlue();
+	/**
+	 * @param c
+	 * @param a
+	 * @return A variant of {@code c} whose alpha has changed to {@code a}.
+	 */
+	public static Color setAlpha(Color c, int a) {
+		return new Color(c.getRed(), c.getGreen(), c.getBlue(), a);
+	}
+
+	/**
+	 * @param color
+	 * @param i
+	 * @return {@code color} made closer to black by at most {@code i}.
+	 */
+	public static Color blackify(Color color, int i) {
+		if (color == null)
+			return null;
+		else {
+			int decrease = i;
+			decrease = Math.min(i, color.getRed());
+			decrease = Math.min(i, color.getBlue());
+			decrease = Math.min(i, color.getGreen());
+			return addAll(color, -decrease);
+		}
+	}
+
 }

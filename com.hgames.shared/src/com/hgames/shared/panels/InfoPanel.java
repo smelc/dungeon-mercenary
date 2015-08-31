@@ -6,12 +6,15 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.ListIterator;
+import java.util.NoSuchElementException;
 
 import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.squidgrid.gui.SquidPanel;
 
 import com.hgames.shared.Strings;
+import com.hgames.shared.color.Colors;
 
 /**
  * A panel that provides facilities to write Strings to it. This panel is
@@ -109,12 +112,15 @@ public class InfoPanel {
 		/* Erase existing content */
 		clearAll();
 
-		final Color default_ = backer.getForeground();
-
 		int y = 0;
-		for (Line line : shown) {
-			final Color c = line.color == null ? default_ : line.color;
-			backer.put(0, y, line.content, c);
+		final Iterator<List<Line>> it = batchIterator();
+		while (it.hasNext()) {
+			final List<Line> batch = it.next();
+			assert !batch.isEmpty();
+			final Line fst = batch.get(0);
+			final Color c = it.hasNext() ? fst.faded : fst.color;
+			for (Line l : batch)
+				backer.put(0, y, l.content, c);
 			y++;
 		}
 
@@ -134,8 +140,9 @@ public class InfoPanel {
 		needsRefresh |= true;
 
 		final int id = getFreshID();
+		final Color c = color == null ? getDefaultColor() : color;
 		for (String line : lines)
-			shown.add(new Line(line, id, color));
+			shown.add(new Line(line, id, c, getFading()));
 	}
 
 	/**
@@ -174,6 +181,18 @@ public class InfoPanel {
 
 	protected int getHeight() {
 		return backer.gridHeight();
+	}
+
+	protected int getFading() {
+		return 164;
+	}
+
+	protected Color getDefaultColor() {
+		/*
+		 * FIXME CH. Ideally, I should get the color from SquidPanel, but ther's
+		 * no accessor :-(
+		 */
+		return Color.WHITE;
 	}
 
 	protected List<String> wrap(String s) {
@@ -215,6 +234,44 @@ public class InfoPanel {
 			for (int y = 0; y < height; y++)
 				backer.clear(x, y);
 		}
+	}
+
+	/**
+	 * @return An {@link Iterator} that returns lines with the same {@line
+	 *         Line#id} together;
+	 */
+	protected Iterator<List<Line>> batchIterator() {
+		final ListIterator<Line> backingIt = shown.listIterator();
+		return new Iterator<List<Line>>() {
+
+			@Override
+			public boolean hasNext() {
+				return backingIt.hasNext();
+			}
+
+			@Override
+			public List<Line> next() {
+				if (!backingIt.hasNext())
+					throw new NoSuchElementException();
+
+				final List<Line> result = new ArrayList<>(2);
+				final Line fst = backingIt.next();
+				result.add(fst);
+				final int id = fst.id;
+
+				while (backingIt.hasNext()) {
+					final Line next = backingIt.next();
+					if (next.id == id)
+						result.add(next);
+					else {
+						/* Revert call to 'next()' */
+						backingIt.previous();
+						break;
+					}
+				}
+				return result;
+			}
+		};
 	}
 
 	private String firstWord(String s) {
@@ -269,13 +326,23 @@ public class InfoPanel {
 		 */
 		final int id;
 
-		/** The color with which to write {@link #content}. */
+		/**
+		 * The color with which to write {@link #content} when it is the current
+		 * message
+		 */
 		final Color color;
 
-		Line(String content, int id, @Nullable Color color) {
+		/**
+		 * The color with which to write {@link #content} when it has been
+		 * superseded by a newer message
+		 */
+		final Color faded;
+
+		Line(String content, int id, Color color, int fading) {
 			this.content = content;
 			this.id = id;
 			this.color = color;
+			this.faded = Colors.blackify(color, fading);
 		}
 
 		@Override
