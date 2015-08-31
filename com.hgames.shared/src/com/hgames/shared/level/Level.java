@@ -77,7 +77,7 @@ public class Level {
 
 	protected final double torchesRadius;
 
-	/** Fogs of war, by increasing darkness */
+	/** Fogs of war, by decreasing darkness */
 	protected static final SColor[] fows;
 
 	/** Fog of war for known but unseen elements */
@@ -297,7 +297,7 @@ public class Level {
 				if (visible || known) {
 					/* visible or known element */
 					layers.bgColors[x][y] = backgroundColors[x][y];
-					layers.fow[x][y] = visible ? chooseFOW(fovMap[x][y]) : knownUnseenFow;
+					layers.fow[x][y] = visible ? chooseFOW(x, y, fovMap[x][y]) : knownUnseenFow;
 					final Color symColor = stackedElements[x][y].getSymColor();
 					layers.symColors[x][y] = symColor == null ? Color.white : symColor;
 					layers.symbols[x][y] = charMap[x][y];
@@ -483,14 +483,22 @@ public class Level {
 		return result;
 	}
 
-	protected Color chooseFOW(double d) {
+	protected Color chooseFOW(int x, int y, double d) {
 		assert 0 <= d && d <= 1.0;
 		if (d == 0.0)
 			/* No fog of war */
 			return SColor.TRANSPARENT;
-		else
-			return fows[(int) Math.ceil(d * 10) - 1];
+		else {
+			final int base = (int) Math.ceil(d * 10) - 1;
+			final int[][] staticLights = grid.getStaticLighting();
+			/* This computation is a key part of the vision */
+			final int staticLight = staticLights[x][y] * 3;
+			final double correction = staticLight;
+			final int corrected = (int) Math.ceil(Math.min(9, base + correction));
+			return fows[corrected];
+		}
 	}
+
 
 	private ImmutableSet<Point> computeWallsVisibleByLitTorches() {
 		final IStackedGridElements[][] map = grid.getMap();
