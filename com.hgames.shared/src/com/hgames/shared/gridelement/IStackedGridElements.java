@@ -214,9 +214,9 @@ public interface IStackedGridElements {
 			case 0:
 				/* This value affects the sight distance of players dramatically! */
 				/* TODO CH move this value to IGridConfiguration */
-				return 0.7;
-			case 1:
 				return 0.8;
+			case 1:
+				return 0.9;
 			case 2:
 				return 1.0;
 			default:

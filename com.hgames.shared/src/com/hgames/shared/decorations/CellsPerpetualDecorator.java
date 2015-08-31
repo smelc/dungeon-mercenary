@@ -3,16 +3,22 @@ package com.hgames.shared.decorations;
 import java.awt.Color;
 import java.awt.Point;
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
+
+import javax.swing.SwingUtilities;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import com.hgames.shared.Game;
-import com.hgames.shared.grid.IGridColors;
-import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.level.Level;
-
 import squidpony.squidgrid.gui.SquidPanel;
+
+import com.hgames.shared.Game;
+import com.hgames.shared.grid.Grid;
+import com.hgames.shared.grid.IGridColors;
+import com.hgames.shared.grid.IGridColors.Layer;
+import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.level.Level;
 
 /**
  * A decorator that decorates cells lit by torches, be it walls or walkable
@@ -44,6 +50,8 @@ public class CellsPerpetualDecorator extends DecoratingThread {
 			return;
 
 		final SquidPanel lightsPanel = game.getLightsPanel();
+		final SquidPanel fgPanel = game.getPanel(Layer.FG);
+
 		if (lightsPanel == null)
 			return;
 		/* At this point, #visibles contains the previous state */
@@ -53,10 +61,18 @@ public class CellsPerpetualDecorator extends DecoratingThread {
 		if (visibles == null || visibles.isEmpty())
 			return;
 
-		final IGridColors gridColors = l.getGridColors();
+		final Grid grid = l.getGrid();
 
-		final int[][] staticLighting = l.getStaticLighting();
-		boolean refresh = false;
+		final IGridColors gridColors = grid.getColors();
+		final List<Color> litWallsFG = gridColors.getLitWallsFG();
+
+		final IStackedGridElements[][] map = grid.getMap();
+		final char[][] charMap = grid.getCharMap();
+		final int[][] staticLighting = grid.getStaticLighting();
+
+		boolean lightsRefresh = false;
+		boolean fgRefresh = false;
+
 		for (Point visible : visibles) {
 			final int x = visible.x;
 			final int y = visible.y;
@@ -64,16 +80,39 @@ public class CellsPerpetualDecorator extends DecoratingThread {
 			if (i == 0)
 				/* No static lighting */
 				continue;
-			refresh |= true;
 			final int strength = Math.min(9, i);
-			final Color[] colors = gridColors.getLighting(detail.nextInt(3));
-			lightsPanel.put(x, y, colors[strength]);
+			if (map[x][y].isWall() && doWalls()) {
+				final IStackedGridElements.Wall w = ((IStackedGridElements.Wall) map[x][y]);
+				if (w.hasLitTorch())
+					continue;
+				fgRefresh |= true;
+				final Color c = detail.getRandomElement(litWallsFG);
+				/* Record color change */
+				grid.set(x, y, w.setFGColor(c));
+				fgPanel.put(x, y, charMap[x][y], c);
+			} else {
+				lightsRefresh |= true;
+				final Color c = gridColors.getLighting(detail.nextInt(3))[strength];
+				lightsPanel.put(x, y, c);
+			}
 		}
 
-		if (!refresh)
+		if (!lightsRefresh && !fgRefresh)
 			return;
 
-		lightsPanel.refresh();
+		final boolean lr = lightsRefresh;
+		final boolean fgr = fgRefresh;
+
+		SwingUtilities.invokeLater(() -> {
+			if (lr)
+				lightsPanel.refresh();
+			if (fgr)
+				fgPanel.refresh();
+		});
+	}
+
+	protected boolean doWalls() {
+		return true;
 	}
 
 	private void clearLightsPanel(SquidPanel lightsPanel) {

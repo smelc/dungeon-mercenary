@@ -37,7 +37,7 @@ public class WallsPerpetualDecorator extends DecoratingThread {
 		final Collection<? extends IAnimateElement> players = game.getPlayers();
 		final Level.Layers layers = l.getLayersToDrawFor(players);
 
-		final List<Color> litWallsColors = l.getGridColors().getLitWallsFG();
+		final List<Color> litWallsColors = l.getGrid().getColors().getLitWallsFG();
 
 		for (Point wallVisibleByTorch : wallsVisibleByTorches) {
 			final int x = wallVisibleByTorch.x;

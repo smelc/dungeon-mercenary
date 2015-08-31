@@ -270,10 +270,6 @@ public class Level {
 		return depth;
 	}
 
-	public IGridColors getGridColors() {
-		return grid.getColors();
-	}
-
 	/**
 	 * @param players
 	 *            The players of a team. Should not be empty.
@@ -347,10 +343,10 @@ public class Level {
 	}
 
 	/**
-	 * @return For each cell, by how many static sources (torches) it is lit.
+	 * @return This level's grid.
 	 */
-	public int[][] getStaticLighting() {
-		return grid.getStaticLighting();
+	public Grid getGrid() {
+		return grid;
 	}
 
 	/**
