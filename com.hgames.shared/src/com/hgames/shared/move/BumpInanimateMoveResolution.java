@@ -20,6 +20,13 @@ public class BumpInanimateMoveResolution implements IMoveResolution {
 		this.toShow = toShow;
 	}
 
+	/**
+	 * @return The message to show, if any.
+	 */
+	public @Nullable String getMessage() {
+		return toShow;
+	}
+
 	@Override
 	public final Kind getKind() {
 		return Kind.BUMP_INANIMATE;

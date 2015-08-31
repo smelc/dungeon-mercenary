@@ -202,11 +202,14 @@ public class Level {
 	/**
 	 * @param e
 	 * @param d
+	 * @param detail
+	 *            The RNG that doesn't matter for stability.
 	 * @return What happens for {@code e} to go {@code d}.
 	 */
-	public IMoveResolution canGo(IMessages messages, IGridElement e, Direction d) {
+	public IMoveResolution canGo(IMessages messages, IGridElement e, Direction d, RNG detail) {
 		if (!e.canMove())
 			throw new IllegalStateException("Trying to move an element that cannot: " + e);
+
 		final int xdest = e.getX() + d.deltaX;
 		final int ydest = e.getY() + d.deltaY;
 		final Point dest = Points.get(xdest, ydest);
@@ -226,7 +229,7 @@ public class Level {
 				else
 					throw new IllegalStateException("FIXME CH Implement ME");
 			case WALL:
-				return new BumpInanimateMoveResolution(messages.cannotGoGeneric());
+				return new BumpInanimateMoveResolution(detail.getRandomElement(messages.bumpIntoWall()));
 			}
 			throw new IllegalStateException("Unmatched kind: " + sgedest.getKind());
 		}
@@ -498,7 +501,6 @@ public class Level {
 			return fows[corrected];
 		}
 	}
-
 
 	private ImmutableSet<Point> computeWallsVisibleByLitTorches() {
 		final IStackedGridElements[][] map = grid.getMap();

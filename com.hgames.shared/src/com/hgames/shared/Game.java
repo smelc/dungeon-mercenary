@@ -32,6 +32,7 @@ import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
+import com.hgames.shared.panels.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.team.ITeam;
 
@@ -56,6 +57,8 @@ public class Game {
 	/** Fog of war panel */
 	protected final SquidPanel fowPanel;
 
+	protected final InfoPanel infoPanel;
+
 	/**
 	 * The important RNG, the one that matters for stability of generation,
 	 * seed-wise.
@@ -67,8 +70,20 @@ public class Game {
 
 	protected final LevelGenerator lg;
 
+	/**
+	 * The width of the whole frame (i.e. both the map and the monsters panel
+	 * and the info panel)
+	 */
 	protected int width = 60;
+
+	/**
+	 * The height of the whole frame (i.e. both the map and the monsters panel
+	 * and the info panel)
+	 */
 	protected int height = 30;
+
+	/** The height of the map */
+	protected int mapHeight;
 
 	protected final com.hgames.shared.KeyListener keyListener;
 
@@ -112,26 +127,40 @@ public class Game {
 
 		this.frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-		{
-			Container panel = frame.getContentPane();
-			panel.setBackground(SColor.BLACK);
-			panel.setLayout(new BorderLayout());
+		Container panel = frame.getContentPane();
+		panel.setBackground(SColor.BLACK);
+		// panel.setLayout(new BorderLayout());
 
+		final int infoPanelHeight = getInfoPanelHeight();
+		this.mapHeight = height - infoPanelHeight;
+
+		/* Info panel */
+		{
+			final SquidPanel infoBacker = new SquidPanel(width, infoPanelHeight);
+			infoBacker.setSize(width, infoPanelHeight);
+			infoBacker.setOpaque(true);
+			this.infoPanel = new InfoPanel(infoBacker);
+
+			panel.add(infoBacker, BorderLayout.NORTH);
+		}
+
+		/* Map panel */
+		{
 			JLayeredPane layers = new JLayeredPane();
-			this.mapFGPanel = new SquidPanel(width, height);
-			mapFGPanel.put(width / 2 - 4, height / 2, "Loading");
+			this.mapFGPanel = new SquidPanel(width, mapHeight);
+			mapFGPanel.put(width / 2 - 4, mapHeight / 2, "Loading");
 			layers.setLayer(mapFGPanel, JLayeredPane.PALETTE_LAYER);
 			layers.add(mapFGPanel);
 
-			this.lightsPanel = new SquidPanel(width, height);
+			this.lightsPanel = new SquidPanel(width, mapHeight);
 			layers.setLayer(lightsPanel, 75);
 			layers.add(lightsPanel);
 
-			this.fowPanel = new SquidPanel(width, height);
+			this.fowPanel = new SquidPanel(width, mapHeight);
 			layers.setLayer(fowPanel, 50);
 			layers.add(fowPanel);
 
-			this.mapBGPanel = new SquidPanel(width, height);
+			this.mapBGPanel = new SquidPanel(width, mapHeight);
 			mapBGPanel.setOpaque(true);
 			layers.setLayer(mapBGPanel, JLayeredPane.DEFAULT_LAYER);
 			layers.add(mapBGPanel);
@@ -139,7 +168,7 @@ public class Game {
 			layers.setSize(mapFGPanel.getPreferredSize());
 			layers.setPreferredSize(mapFGPanel.getPreferredSize());
 
-			panel.add(layers, BorderLayout.WEST);
+			panel.add(layers, BorderLayout.SOUTH);
 		}
 
 		this.levels = Lists.newArrayList();
@@ -245,7 +274,7 @@ public class Game {
 		mapFGPanel.put(layers.symbols, layers.symColors);
 
 		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < height; y++) {
+			for (int y = 0; y < mapHeight; y++) {
 
 				/* fog of war */
 				fowPanel.put(x, y, layers.fow[x][y]);
@@ -269,13 +298,18 @@ public class Game {
 
 		final IGridElement player = players.get(whoseTurnIsIt);
 
-		final IMoveResolution imv = current.canGo(messages, player, d);
+		final IMoveResolution imv = current.canGo(messages, player, d, detail);
 		switch (imv.getKind()) {
 		case BUMP_ANIMATE:
 			// FIXME CH Implement me
 			break;
 		case BUMP_INANIMATE:
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imv;
+			final String msg = bimr.getMessage();
+			if (msg != null) {
+				infoPanel.write(msg, null);
+				refreshInfoPanel();
+			}
 			return;
 		case CAN_GO:
 			current.move(player, d, mapFGPanel);
@@ -285,16 +319,19 @@ public class Game {
 		throw new IllegalStateException("Unmatched kind: " + imv.getKind());
 	}
 
+	protected void refreshInfoPanel() {
+		runInEDT(() -> infoPanel.refresh());
+	}
+
 	protected void refreshAll() {
-		final Runnable r = () -> {
+		runInEDT(() -> {
+			infoPanel.refresh();
+
 			mapBGPanel.refresh();
+			lightsPanel.refresh();
 			fowPanel.refresh();
 			mapFGPanel.refresh();
-		};
-		if (SwingUtilities.isEventDispatchThread())
-			r.run();
-		else
-			SwingUtilities.invokeLater(r);
+		});
 	}
 
 	protected Level generateDeeperLevel() {
@@ -304,9 +341,13 @@ public class Game {
 			maxDepth = Math.max(l.getDepth(), maxDepth);
 
 		final int depth = maxDepth + 1;
-		final Level novel = new Level(lg, rng, detail, depth, width, height);
+		final Level novel = new Level(lg, rng, detail, depth, width, mapHeight);
 		levels.add(novel);
 		return novel;
+	}
+
+	protected int getInfoPanelHeight() {
+		return 3;
 	}
 
 	protected com.hgames.shared.KeyListener buildListener() {
@@ -322,5 +363,12 @@ public class Game {
 				}.execute();
 			}
 		};
+	}
+
+	private void runInEDT(Runnable r) {
+		if (SwingUtilities.isEventDispatchThread())
+			r.run();
+		else
+			SwingUtilities.invokeLater(r);
 	}
 }
