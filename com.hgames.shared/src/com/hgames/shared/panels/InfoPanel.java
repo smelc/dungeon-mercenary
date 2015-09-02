@@ -140,7 +140,7 @@ public class InfoPanel {
 		needsRefresh |= true;
 
 		final int id = getFreshID();
-		final Color c = color == null ? getDefaultColor() : color;
+		final Color c = color == null ? backer.getDefaultForegroundColor() : color;
 		for (String line : lines)
 			shown.add(new Line(line, id, c, getFading()));
 	}
@@ -185,14 +185,6 @@ public class InfoPanel {
 
 	protected int getFading() {
 		return 164;
-	}
-
-	protected Color getDefaultColor() {
-		/*
-		 * FIXME CH. Ideally, I should get the color from SquidPanel, but ther's
-		 * no accessor :-(
-		 */
-		return Color.WHITE;
 	}
 
 	protected List<String> wrap(String s) {
