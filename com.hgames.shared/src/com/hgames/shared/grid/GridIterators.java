@@ -16,14 +16,16 @@ import com.hgames.shared.Points;
  */
 public class GridIterators {
 
-	/* **************************************************************************************************** */
-
 	/**
+	 * Iterator that starts from the bottom left element of the grid, to the top
+	 * right.GridIterator
+	 * 
 	 * @author Clément Hurlin
 	 */
-	public static abstract class AbstractGridIterator implements GridIterator {
+	public static class BottomLeftToTopRight implements GridIterator {
 
-		protected final char[][] grid;
+		protected final int width;
+		protected final int height;
 
 		/**
 		 * The point whose character was returned by the previous call to
@@ -31,46 +33,17 @@ public class GridIterators {
 		 */
 		protected @Nullable Point previous;
 
-		AbstractGridIterator(char[][] grid) {
-			if (grid == null)
-				throw new NullPointerException("Grid should not be null when constructing iterator over it");
-			this.grid = grid;
-			this.previous = null;
-		}
-
-		protected boolean gridIsEmpty() {
-			return grid.length == 0 || grid[0].length == 0;
-		}
-
-		protected Character getPreviousCharacter() {
-			return grid[previous.x][previous.y];
-		}
-
-		@Override
-		public String toString() {
-			return previous == null ? "pristine iterator" : String.format("iterator after %d,%d", previous.x,
-					previous.y);
-		}
-	}
-
-	/* **************************************************************************************************** */
-
-	/**
-	 * Iterator that starts from the bottom left element of the grid, to the top
-	 * right.
-	 * 
-	 * @author Clément Hurlin
-	 */
-	public static class BottomLeftToTopRight extends AbstractGridIterator {
-
 		/**
 		 * A fresh iterator.
 		 * 
-		 * @param grid
-		 *            A grid build by squid lib's {@code DungeonGenerator}.
+		 * @param width
+		 *            The grid's width.
+		 * @param height
+		 *            The grid's height.
 		 */
-		public BottomLeftToTopRight(char[][] grid) {
-			super(grid);
+		public BottomLeftToTopRight(int width, int height) {
+			this.width = width;
+			this.height = height;
 		}
 
 		@Override
@@ -82,7 +55,7 @@ public class GridIterators {
 				 * Previous element is not on leftmost column or not on the
 				 * leftmost colum's highest cell.
 				 */
-				return previous.x < grid.length - 1 || 0 < previous.y;
+				return previous.x < width - 1 || 0 < previous.y;
 			}
 		}
 
@@ -92,11 +65,11 @@ public class GridIterators {
 				if (gridIsEmpty())
 					throw new NoSuchElementException("Iterator on an empty grid has no next element");
 				else {
-					previous = Points.get(0, grid[0].length - 1);
+					previous = Points.get(0, height - 1);
 					return previous;
 				}
 			} else {
-				if (previous.x == grid.length - 1) {
+				if (previous.x == width - 1) {
 					/* On the leftmost column */
 					if (previous.y == 0)
 						throw new NoSuchElementException(
@@ -140,6 +113,10 @@ public class GridIterators {
 			}
 		}
 
+		protected boolean gridIsEmpty() {
+			return width == 0 || height == 0;
+		}
+
 	}
 
 	/* **************************************************************************************************** */
@@ -151,7 +128,12 @@ public class GridIterators {
 	 * 
 	 * @author Clément Hurlin
 	 */
-	public static class Square extends AbstractGridIterator {
+	public static class Square implements GridIterator {
+
+		protected final int width;
+		protected final int height;
+
+		protected @Nullable Point previous;
 
 		protected final int xstart;
 		protected final int ystart;
@@ -169,23 +151,22 @@ public class GridIterators {
 		/**
 		 * A circling iterator around (x, y).
 		 * 
-		 * @param grid
 		 * @param x
 		 *            The starting x coordinate.
 		 * @param y
 		 *            The starting y coordinate.
 		 */
-		public Square(char[][] grid, int x, int y) {
-			super(grid);
+		public Square(int width, int height, int x, int y) {
+			this.width = width;
+			if (width == 0)
+				throw new IllegalStateException("Cannot build a square iterator over an empty grid");
+			this.height = height;
+			if (height == 0)
+				throw new IllegalStateException("Cannot build a square iterator over an empty grid");
+
 			this.xstart = x;
 			this.ystart = y;
 
-			final int width = grid.length;
-			if (width == 0)
-				throw new IllegalStateException("Cannot build a square iterator over an empty grid");
-			final int height = grid[0].length;
-			if (height == 0)
-				throw new IllegalStateException("Cannot build a square iterator over an empty grid");
 			this.maxDistanceFromStart = Math.max(Math.abs(x - width), Math.abs(x - height));
 		}
 

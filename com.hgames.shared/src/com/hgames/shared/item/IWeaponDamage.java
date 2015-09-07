@@ -1,0 +1,44 @@
+package com.hgames.shared.item;
+
+import squidpony.squidmath.RNG;
+
+/**
+ * @author Clément Hurlin
+ */
+public interface IWeaponDamage {
+
+	/**
+	 * @param r
+	 * @return The damages that this weapon dealt.
+	 */
+	public int deal(RNG r);
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static class Dices implements IWeaponDamage {
+
+		protected final int base;
+
+		/** Le nombre de faces des dés */
+		protected final int faces;
+
+		/** The number of dices */
+		protected final int numbers;
+
+		public Dices(int base, int faces, int numbers) {
+			this.base = base;
+			this.faces = faces;
+			this.numbers = numbers;
+		}
+
+		@Override
+		public int deal(RNG r) {
+			int result = base;
+			for (int i = 0; i < numbers; i++)
+				result += r.nextInt(faces + 1);
+			return result;
+		}
+
+	}
+}

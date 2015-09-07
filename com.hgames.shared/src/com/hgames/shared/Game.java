@@ -3,7 +3,9 @@ package com.hgames.shared;
 import java.awt.BorderLayout;
 import java.awt.Container;
 import java.awt.Point;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 import javax.swing.JFrame;
@@ -18,9 +20,6 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidmath.RNG;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
-import com.hgames.shared.decorations.CellsPerpetualDecorator;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridColors.Layer;
 import com.hgames.shared.gridelement.GridElements;
@@ -112,7 +111,7 @@ public class Game {
 	 */
 	protected final ITeam thisTeam;
 
-	protected static final ITeam MONSTERS_TEAM = new ITeam.Impl("monsters' team");
+	public static final ITeam MONSTERS_TEAM = new ITeam.Impl("monsters' team");
 
 	public Game(String title, LevelGenerator lg, List<IPlayerInput> players) {
 		if (players.isEmpty())
@@ -171,7 +170,7 @@ public class Game {
 			panel.add(layers, BorderLayout.SOUTH);
 		}
 
-		this.levels = Lists.newArrayList();
+		this.levels = new ArrayList<>();
 		this.rng = new RNG();
 		this.detail = new RNG();
 		this.lg = lg;
@@ -179,7 +178,7 @@ public class Game {
 		this.keyListener = buildListener();
 		frame.addKeyListener(keyListener);
 
-		this.players = Lists.newArrayList();
+		this.players = new ArrayList<>();
 		this.thisTeam = new ITeam.Impl("player's team");
 
 		this.current = generateDeeperLevel();
@@ -212,7 +211,7 @@ public class Game {
 		/* Now {@code this} will react to events */
 		keyListener.turnON();
 
-		new CellsPerpetualDecorator(this).start();
+		// new CellsPerpetualDecorator(this).start();
 	}
 
 	/**
@@ -254,7 +253,7 @@ public class Game {
 	 * @return A copy of the current players.
 	 */
 	public Collection<IAnimateElement> getPlayers() {
-		return ImmutableList.copyOf(players);
+		return Collections.unmodifiableList(new ArrayList<>(players));
 	}
 
 	/**

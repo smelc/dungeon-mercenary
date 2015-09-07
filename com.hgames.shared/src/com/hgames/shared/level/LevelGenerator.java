@@ -2,9 +2,11 @@ package com.hgames.shared.level;
 
 import com.hgames.shared.grid.IGridColors;
 import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.monster.IMonsterGenerator;
 
 /**
- * How to build a {@link Level} according to its depth.
+ * How to build a {@link Level} according to its depth. Starting depth is
+ * {@link Level#STARTING_DEPTH}.
  * 
  * @author Clément Hurlin
  */
@@ -21,6 +23,12 @@ public interface LevelGenerator {
 	 * @return The colors for a level at {@code depth}.
 	 */
 	public IGridColors getGridColors(int depth);
+
+	/**
+	 * @param depth
+	 * @return How to generate monsters in a level at {@code depth}.
+	 */
+	public IMonsterGenerator getMonsterGenerator(int depth);
 
 	/**
 	 * @return A number between {@code 0} (inclusive) and {@code 1} (inclusive),
@@ -40,4 +48,10 @@ public interface LevelGenerator {
 	 *         decorations.
 	 */
 	public long getDecorationWaitingTime(int depth);
+
+	/**
+	 * @return The approximate desired number of monsters at {@code depth}.
+	 */
+	public int getNumberOfMonsters(int depth);
+
 }

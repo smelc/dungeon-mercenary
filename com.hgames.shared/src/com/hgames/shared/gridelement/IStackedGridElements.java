@@ -40,6 +40,12 @@ public interface IStackedGridElements {
 	public double getResistance();
 
 	/**
+	 * @return Whether this cell can receive a walker when creating the level.
+	 *         If {@code true}, guarantees this isn't a wall.
+	 */
+	public boolean canInitiallyPutWalker();
+
+	/**
 	 * @return The teams that have seen this cell.
 	 */
 	public Set<ITeam> seensBy();
@@ -212,7 +218,10 @@ public interface IStackedGridElements {
 
 			switch (presents) {
 			case 0:
-				/* This value affects the sight distance of players dramatically! */
+				/*
+				 * This value affects the sight distance of players
+				 * dramatically!
+				 */
 				/* TODO CH move this value to IGridConfiguration */
 				return 0.8;
 			case 1:
@@ -222,6 +231,11 @@ public interface IStackedGridElements {
 			default:
 				throw new IllegalStateException("There's a bug in the computation of light resistance");
 			}
+		}
+
+		@Override
+		public boolean canInitiallyPutWalker() {
+			return getWalker() == null && /* should be true */getRider() == null && getOnFloor() == null;
 		}
 
 		/**
@@ -447,6 +461,11 @@ public interface IStackedGridElements {
 		@Override
 		public double getResistance() {
 			return 1.0;
+		}
+
+		@Override
+		public final boolean canInitiallyPutWalker() {
+			return false;
 		}
 
 		@Override

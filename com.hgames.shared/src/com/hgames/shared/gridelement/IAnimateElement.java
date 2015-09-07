@@ -1,7 +1,14 @@
 package com.hgames.shared.gridelement;
 
-import squidpony.SColor;
+import java.awt.Color;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
+import org.eclipse.jdt.annotation.Nullable;
+
+import com.hgames.shared.Inventory;
+import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.team.ITeam;
 
 /**
@@ -22,6 +29,36 @@ public interface IAnimateElement extends IGridElement {
 	public double getSightDistance();
 
 	/**
+	 * @return The group to which {@code this} belongs. This set is mutable and
+	 *         shared among the group's members. Or {@code null} if none.
+	 */
+	public @Nullable Set<IAnimateElement> getGroup();
+
+	/**
+	 * @param group
+	 */
+	public void setGroup(Set<IAnimateElement> group);
+
+	/**
+	 * @return The inventory of this creature or {@code null} if none.
+	 */
+	public @Nullable Inventory getInventory();
+
+	public @Nullable IWeapon getWielded();
+
+	/**
+	 * Make {@code elements} a group.
+	 * 
+	 * @param elements
+	 */
+	public static void group(Collection<? extends IAnimateElement> elements) {
+		final Set<IAnimateElement> group = new HashSet<>(elements.size());
+		group.addAll(elements);
+		for (IAnimateElement element : elements)
+			element.setGroup(group);
+	}
+
+	/**
 	 * @author Clément Hurlin
 	 */
 	public static class Impl implements IAnimateElement {
@@ -33,7 +70,7 @@ public interface IAnimateElement extends IGridElement {
 		protected int y;
 
 		protected int health;
-		protected SColor fgColor;
+		protected Color fgColor;
 
 		protected ITeam team;
 
@@ -41,8 +78,12 @@ public interface IAnimateElement extends IGridElement {
 
 		protected final double sightDistance;
 
-		Impl(String name, char sym, int x, int y, int health, SColor fgColor, boolean isPlayer, ITeam team,
-				double sightDistance) {
+		protected @Nullable Set<IAnimateElement> group;
+
+		protected @Nullable Inventory inventory;
+
+		public Impl(String name, char sym, int x, int y, int health, Color fgColor, boolean isPlayer,
+				ITeam team, double sightDistance) {
 			this.name = name;
 			if (x < 0)
 				throw new IllegalStateException(String.format(
@@ -107,7 +148,7 @@ public interface IAnimateElement extends IGridElement {
 		}
 
 		@Override
-		public SColor getForegroundColor() {
+		public Color getForegroundColor() {
 			return fgColor;
 		}
 
@@ -119,6 +160,27 @@ public interface IAnimateElement extends IGridElement {
 		@Override
 		public double getSightDistance() {
 			return sightDistance;
+		}
+
+		@Override
+		public @Nullable Set<IAnimateElement> getGroup() {
+			return group;
+		}
+
+		@Override
+		public void setGroup(Set<IAnimateElement> group) {
+			this.group = group;
+		}
+
+		@Override
+		public @Nullable Inventory getInventory() {
+			return inventory;
+		}
+
+		@Override
+		public @Nullable IWeapon getWielded() {
+			final Inventory inventory = getInventory();
+			return inventory == null ? null : inventory.getWielded();
 		}
 
 		@Override

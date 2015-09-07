@@ -2,7 +2,11 @@ package com.hgames.shared.level;
 
 import java.awt.Color;
 import java.awt.Point;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
@@ -16,9 +20,6 @@ import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidgrid.mapping.DungeonGenerator;
 import squidpony.squidmath.RNG;
 
-import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 import com.hgames.shared.Points;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
@@ -32,9 +33,11 @@ import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IStackedGridElements.Kind;
 import com.hgames.shared.gridelement.IStackedGridElements.Stackable.Liquid;
 import com.hgames.shared.gridelement.ITorch;
 import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
@@ -64,8 +67,8 @@ public class Level {
 	 */
 	protected final Grid grid;
 
-	protected ImmutableSet<Point> wallsVisibleByLitTorches;
-	protected ImmutableSet<Point> cellsVisibleByLitTorches;
+	protected Set<Point> wallsVisibleByLitTorches;
+	protected Set<Point> cellsVisibleByLitTorches;
 
 	protected final @Nullable Point startingArch;
 
@@ -134,6 +137,7 @@ public class Level {
 		} else
 			this.startingArch = null;
 
+		final List<Point> walkables = new ArrayList<>();
 		{
 			/* Let's fill the background */
 			backgroundColors = new Color[width][height];
@@ -162,6 +166,7 @@ public class Level {
 							x++;
 						backgroundColors[i][j] = currentColor;
 					} else if (config.isEmpty(c)) {
+						walkables.add(Points.get(i, j));
 						backgroundColors[i][j] = rng.getRandomElement(emptyBGColors);
 					} else
 						/* Default */
@@ -170,6 +175,61 @@ public class Level {
 			}
 
 			assert Grids.all(backgroundColors, w -> w != null);
+		}
+
+		/* Now, place monsters */
+		final IMonsterGenerator monsterGenerator = lg.getMonsterGenerator(depth);
+		final Set<IAnimateElement> monsters = new HashSet<>(monsterGenerator.getMonsters(detail,
+				lg.getNumberOfMonsters(depth)));
+		final Set<IAnimateElement> dones = new HashSet<>(monsters.size());
+		final Iterator<IAnimateElement> it = monsters.iterator();
+		/*
+		 * I don't cache the grid's map, because it is muted within the loop.
+		 * Even if it should work it would be brittle.
+		 */
+		nextMonster: while (it.hasNext()) {
+			final IAnimateElement monster = it.next();
+			if (dones.contains(monster))
+				continue;
+			final Set<IAnimateElement> group_ = monster.getGroup();
+			for (int i = 0; i < 256; i++) {
+				final Point p = detail.getRandomElement(walkables);
+				final IStackedGridElements sge = grid.getMap()[p.x][p.y];
+				if (!sge.canInitiallyPutWalker())
+					continue;
+				addWalker(grid, p, monster);
+				dones.add(monster);
+
+				if (group_ != null) {
+					/* Place the rest of the group */
+					final Set<IAnimateElement> group = new HashSet<>(group_);
+					final boolean rmed = group.remove(monster);
+					assert rmed;
+					final Iterator<IAnimateElement> rest = group.iterator();
+					final GridIterator gi = new GridIterators.Square(width, height, p.x, p.y);
+					nextGroupMember: while (rest.hasNext() && gi.hasNext()) {
+						final IAnimateElement nextMonster = rest.next();
+						if (dones.contains(nextMonster))
+							continue;
+						while (gi.hasNext()) {
+							final Point next = gi.next();
+							final IStackedGridElements sgeb = grid.getMap()[next.x][next.y];
+							if (sgeb.canInitiallyPutWalker()) {
+								addWalker(grid, next, nextMonster);
+								dones.add(monster);
+								rest.remove();
+								continue nextGroupMember;
+							}
+						}
+					}
+					if (!group.isEmpty())
+						System.err.println(String.format(
+								"Could not place %d monsters (that belong to a group): ", group.size()));
+				}
+
+				continue nextMonster;
+			}
+			System.err.println("Cannot place monster: " + monster);
 		}
 	}
 
@@ -186,7 +246,9 @@ public class Level {
 			return Points.get(x, y);
 		} else {
 			/* Otherwise, circle around the desired location */
-			final GridIterator it = new GridIterators.Square(drawnMap, x, y);
+			final int width = drawnMap.length;
+			final int height = width == 0 ? 0 : drawnMap[0].length;
+			final GridIterator it = new GridIterators.Square(width, height, x, y);
 			final IGridConfiguration configuration = grid.getConfiguration();
 
 			while (it.hasNext()) {
@@ -328,11 +390,11 @@ public class Level {
 	 */
 	public Set<Point> getSeensBy(Collection<? extends IAnimateElement> elements) {
 		if (elements.isEmpty())
-			return ImmutableSet.of();
+			return Collections.emptySet();
 
 		final double[][] fov = fovOf(elements);
 
-		final Set<Point> result = Sets.newHashSetWithExpectedSize(elements.size() * 32);
+		final Set<Point> result = new HashSet<>(elements.size() * 32);
 
 		final int width = rawMap.length;
 		for (int x = 0; x < width; x++) {
@@ -368,7 +430,7 @@ public class Level {
 	/**
 	 * @return Walls visible by torches, or {@code null} if unavailable.
 	 */
-	public @Nullable ImmutableSet<Point> getWallsVisibleByTorches() {
+	public @Nullable Set<Point> getWallsVisibleByTorches() {
 		if (wallsVisibleByLitTorches == null)
 			wallsVisibleByLitTorches = computeWallsVisibleByLitTorches();
 		return wallsVisibleByLitTorches;
@@ -416,7 +478,7 @@ public class Level {
 		final IStackedGridElements[][] result = new IStackedGridElements[width][height];
 		final List<Color> wallsColors = colors.getWalls(Layer.FG);
 
-		final List<IStackedGridElements.Wall> walls = Lists.newArrayListWithCapacity(width * 4);
+		final List<IStackedGridElements.Wall> walls = new ArrayList<>(width * 4);
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
@@ -502,12 +564,15 @@ public class Level {
 		}
 	}
 
-	private ImmutableSet<Point> computeWallsVisibleByLitTorches() {
+	/**
+	 * @return An unmodifiable set.
+	 */
+	private Set<Point> computeWallsVisibleByLitTorches() {
 		final IStackedGridElements[][] map = grid.getMap();
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
-		final List<IStackedGridElements.Wall> wallsWithTorches = Lists.newArrayList();
+		final List<IStackedGridElements.Wall> wallsWithTorches = new ArrayList<>();
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				if (map[x][y].isWall()) {
@@ -518,7 +583,7 @@ public class Level {
 			}
 		}
 
-		final ImmutableSet.Builder<Point> result = ImmutableSet.builder();
+		final Set<Point> result = new HashSet<>();
 
 		double[][] fovMap = null;
 
@@ -560,12 +625,13 @@ public class Level {
 			}
 		}
 
-		final ImmutableSet<Point> built = result.build();
-		return built;
+		return result;
 	}
 
 	private Point generateStartingArch() {
-		final GridIterators.BottomLeftToTopRight it = new GridIterators.BottomLeftToTopRight(rawMap);
+		final int width = rawMap.length;
+		final int height = width == 0 ? 0 : rawMap[0].length;
+		final GridIterators.BottomLeftToTopRight it = new GridIterators.BottomLeftToTopRight(width, height);
 		final IGridConfiguration config = grid.getConfiguration();
 
 		while (it.hasNext()) {
@@ -583,6 +649,13 @@ public class Level {
 
 		throw new IllegalStateException(
 				"Can't place starting arch. Either the dunjeon generator is weird or the map is too small.");
+	}
+
+	private static void addWalker(Grid g, Point p, IAnimateElement e) {
+		final IStackedGridElements sge = g.getMap()[p.x][p.y];
+		assert sge.getKind() == Kind.STACKABLE;
+		final IStackedGridElements novel = ((IStackedGridElements.Stackable) sge).addWalkerOrRider(e);
+		g.set(p.x, p.y, novel);
 	}
 
 	/**

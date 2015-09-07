@@ -1,6 +1,7 @@
 package com.hgames.shared;
 
 import java.awt.event.KeyEvent;
+import java.util.Set;
 
 import squidpony.squidgrid.Direction;
 
@@ -17,28 +18,28 @@ public abstract class KeyListener implements java.awt.event.KeyListener {
 	protected volatile boolean on;
 
 	/** Characters to go right */
-	protected final ImmutableSet<Integer> right;
+	protected final Set<Integer> right;
 
 	/** Characters to go up and right */
-	protected final ImmutableSet<Integer> upright;
+	protected final Set<Integer> upright;
 
 	/** Characters to go up */
-	protected final ImmutableSet<Integer> up;
+	protected final Set<Integer> up;
 
 	/** Characters to go up and left */
-	protected final ImmutableSet<Integer> upleft;
+	protected final Set<Integer> upleft;
 
 	/** Characters to go left */
-	protected final ImmutableSet<Integer> left;
+	protected final Set<Integer> left;
 
 	/** Characters to go down left */
-	protected final ImmutableSet<Integer> downleft;
+	protected final Set<Integer> downleft;
 
 	/** Characters to go down */
-	protected final ImmutableSet<Integer> down;
+	protected final Set<Integer> down;
 
 	/** Characters to go down left */
-	protected final ImmutableSet<Integer> downright;
+	protected final Set<Integer> downright;
 
 	/**
 	 * A fresh listener. It is OFF now, call {@link #turnON} to activate it.

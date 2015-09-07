@@ -51,13 +51,13 @@ public interface IGridColors {
 	 */
 	public static class Impl implements IGridColors {
 
-		protected final ImmutableList<Color> wallsFG;
-		protected final ImmutableList<Color> wallsBG;
-		protected final ImmutableList<Color> emptyFG;
-		protected final ImmutableList<Color> emptyBG;
-		protected final ImmutableList<Color> litWallsFG;
+		protected final List<Color> wallsFG;
+		protected final List<Color> wallsBG;
+		protected final List<Color> emptyFG;
+		protected final List<Color> emptyBG;
+		protected final List<Color> litWallsFG;
 
-		protected final ImmutableList<Color[]> lighting;
+		protected final List<Color[]> lighting;
 
 		/**
 		 * @param wallsFG

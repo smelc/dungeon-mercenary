@@ -49,6 +49,13 @@ public interface IGridElement {
 	public int getHealth();
 
 	/**
+	 * @return Whether {@code this} is dead.
+	 */
+	public default boolean isDead() {
+		return getHealth() <= 0;
+	}
+
+	/**
 	 * @return The symbol with which this element is drawn.
 	 */
 	public char getSymbol();

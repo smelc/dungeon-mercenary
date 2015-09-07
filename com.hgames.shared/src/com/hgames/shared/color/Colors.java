@@ -57,4 +57,11 @@ public class Colors {
 		}
 	}
 
+	/**
+	 * @param i
+	 * @return {@code new Color(i, i, i)}.
+	 */
+	public static Color newUniform(int i) {
+		return new Color(i, i, i);
+	}
 }
