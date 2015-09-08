@@ -11,7 +11,6 @@ import java.util.List;
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
 import javax.swing.SwingUtilities;
-import javax.swing.SwingWorker;
 
 import org.eclipse.jdt.annotation.Nullable;
 
@@ -24,7 +23,6 @@ import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridColors.Layer;
 import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.messages.EnglishMessages;
@@ -33,10 +31,17 @@ import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.panels.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
+import com.hgames.shared.scheduling.PlayPlayerEvent;
+import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.ITeam;
 
 /**
+ * The top-level class, managing the GUI and levels.
+ * 
  * @author Clément Hurlin
+ * 
+ * @see Level
+ * @see Scheduler
  */
 public class Game {
 
@@ -67,6 +72,8 @@ public class Game {
 	/** The RNG that doesn't matter for stability. */
 	protected final RNG detail;
 
+	protected final Scheduler scheduler = new Scheduler();
+
 	protected final LevelGenerator lg;
 
 	/**
@@ -84,21 +91,17 @@ public class Game {
 	/** The height of the map */
 	protected int mapHeight;
 
-	protected final com.hgames.shared.KeyListener keyListener;
+	protected final HGamesKeyListener keyListener;
 
 	protected final List<Level> levels;
 
 	/**
 	 * The players. For the moment, they all belong to {@link #thisTeam}, but
-	 * this may change in the future (players VS players).
+	 * this may change in the future (players VS players). Members of this list
+	 * are mutable. Members of this list can be {@link IAnimateElement#isDead()
+	 * dead}.
 	 */
 	protected final List<IAnimateElement> players;
-
-	/**
-	 * The player whose turn it is (an index in {@link #players}). -1 if its the
-	 * turn of enemies.
-	 */
-	protected int whoseTurnIsIt;
 
 	/** The member of {@link #levels} currently being displayed */
 	protected Level current;
@@ -175,7 +178,7 @@ public class Game {
 		this.detail = new RNG();
 		this.lg = lg;
 
-		this.keyListener = buildListener();
+		this.keyListener = new HGamesKeyListener(false);
 		frame.addKeyListener(keyListener);
 
 		this.players = new ArrayList<>();
@@ -194,8 +197,6 @@ public class Game {
 			}
 		}
 
-		this.whoseTurnIsIt = 0;
-
 		updateMaps();
 
 		this.frame.pack();
@@ -208,8 +209,11 @@ public class Game {
 		frame.setLocationRelativeTo(null);
 		frame.setVisible(true);
 
-		/* Now {@code this} will react to events */
-		keyListener.turnON();
+		for (IAnimateElement player : players)
+			scheduler.schedule(new PlayPlayerEvent(this, keyListener, player));
+
+		/* Roulez jeunesse! */
+		scheduler.run();
 
 		// new CellsPerpetualDecorator(this).start();
 	}
@@ -263,6 +267,41 @@ public class Game {
 		return detail;
 	}
 
+	/**
+	 * Try to move {@code player} to {@code d}.
+	 * 
+	 * <p>
+	 * This method should NOT be called from the EDT.
+	 * </p>
+	 * 
+	 * @param player
+	 *            The player that wanna move.
+	 * @param d
+	 * @return Whether the move could be resolved. If {@code false} it means
+	 *         {@code player} did not consume its turn.
+	 */
+	public boolean tryMove(IAnimateElement player, Direction d) {
+		final IMoveResolution imv = current.canGo(messages, player, d, detail);
+		switch (imv.getKind()) {
+		case BUMP_ANIMATE:
+			// FIXME CH Implement me
+			return true;
+		case BUMP_INANIMATE:
+			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imv;
+			final String msg = bimr.getMessage();
+			if (msg != null) {
+				infoPanel.write(msg, null);
+				refreshInfoPanel();
+			}
+			return false;
+		case CAN_GO:
+			current.move(player, d, mapFGPanel);
+			updateMaps();
+			return true;
+		}
+		throw new IllegalStateException("Unmatched kind: " + imv.getKind());
+	}
+
 	protected void updateMaps() {
 		final Level.Layers layers = current.getLayersToDrawFor(this.players);
 		/*
@@ -283,39 +322,6 @@ public class Game {
 		}
 
 		refreshAll();
-	}
-
-	/**
-	 * Method called when a request to go {@code d} has been received.
-	 * 
-	 * @param d
-	 */
-	protected void direction(Direction d) {
-		if (whoseTurnIsIt < 0)
-			/* Not the turn of a player, ignore */
-			return;
-
-		final IGridElement player = players.get(whoseTurnIsIt);
-
-		final IMoveResolution imv = current.canGo(messages, player, d, detail);
-		switch (imv.getKind()) {
-		case BUMP_ANIMATE:
-			// FIXME CH Implement me
-			break;
-		case BUMP_INANIMATE:
-			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imv;
-			final String msg = bimr.getMessage();
-			if (msg != null) {
-				infoPanel.write(msg, null);
-				refreshInfoPanel();
-			}
-			return;
-		case CAN_GO:
-			current.move(player, d, mapFGPanel);
-			updateMaps();
-			return;
-		}
-		throw new IllegalStateException("Unmatched kind: " + imv.getKind());
 	}
 
 	protected void refreshInfoPanel() {
@@ -347,21 +353,6 @@ public class Game {
 
 	protected int getInfoPanelHeight() {
 		return 3;
-	}
-
-	protected com.hgames.shared.KeyListener buildListener() {
-		return new com.hgames.shared.KeyListener() {
-			@Override
-			protected void direction(Direction d) {
-				new SwingWorker<Object, Object>() {
-					@Override
-					protected Object doInBackground() throws Exception {
-						Game.this.direction(d);
-						return null;
-					}
-				}.execute();
-			}
-		};
 	}
 
 	private void runInEDT(Runnable r) {

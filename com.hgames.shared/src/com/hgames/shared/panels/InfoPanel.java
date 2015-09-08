@@ -55,7 +55,7 @@ public class InfoPanel {
 
 	/**
 	 * Writes {@code s} in {@code this}, possibly erasing previous content,
-	 * making the eldest entry (in terms of {@link #pop()}.
+	 * making the eldest entry.
 	 * 
 	 * @param s
 	 * @return Whether something was written.

@@ -17,7 +17,6 @@ public class Grids {
 
 	/**
 	 * @param grid
-	 * @param x
 	 * @return Whether {@code p} is in {@code grid}.
 	 */
 	public static <E> boolean isInGrid(char[][] grid, Point p) {

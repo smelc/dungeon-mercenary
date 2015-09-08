@@ -2,6 +2,7 @@ package com.hgames.shared.monster;
 
 import java.awt.Color;
 
+import com.hgames.shared.IRace;
 import com.hgames.shared.color.Colors;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.team.ITeam;
@@ -29,29 +30,27 @@ public class Monsters {
 	private static final Color RAT_COLOR = Colors.newUniform(115);
 	private static final Color RAT_LEADER_COLOR = Colors.newUniform(76);
 
-	private static final double SHORT_SIGHT_DISTANCE = 8;
-
 	/**
 	 * @return A goblin at (0, 0).
 	 */
 	public static IAnimateElement newGoblin(ITeam team, boolean leader) {
-		return new IAnimateElement.Impl("goblin" + (leader ? " leader" : ""), 'g', 0, 0, GOBLIN_HEALTH,
-				leader ? LEADER_COLOR : GOBLIN_COLOR, false, team, SHORT_SIGHT_DISTANCE);
+		return new IAnimateElement.Impl(IRace.VANILLA_MONSTER, "goblin" + (leader ? " leader" : ""), 'g', 0,
+				0, GOBLIN_HEALTH, leader ? LEADER_COLOR : GOBLIN_COLOR, false, team);
 	}
 
 	/**
 	 * @return A kobold at (0, 0).
 	 */
 	public static IAnimateElement newKobold(ITeam team) {
-		return new IAnimateElement.Impl("kobold", 'k', 0, 0, KOBOLD_HEALTH, KOBOLD_COLOR, false, team,
-				SHORT_SIGHT_DISTANCE);
+		return new IAnimateElement.Impl(IRace.VANILLA_MONSTER, "kobold", 'k', 0, 0, KOBOLD_HEALTH,
+				KOBOLD_COLOR, false, team);
 	}
 
 	/**
 	 * @return A rat at (0, 0).
 	 */
 	public static IAnimateElement newRat(ITeam team, boolean leader) {
-		return new IAnimateElement.Impl(leader ? "giant rat" : "rat", 'r', 0, 0, leader ? RAT_LEADER_HEALTH
-				: RAT_HEALTH, leader ? RAT_LEADER_COLOR : RAT_COLOR, false, team, SHORT_SIGHT_DISTANCE);
+		return new IAnimateElement.Impl(IRace.VANILLA_MONSTER, leader ? "giant rat" : "rat", 'r', 0, 0,
+				leader ? RAT_LEADER_HEALTH : RAT_HEALTH, leader ? RAT_LEADER_COLOR : RAT_COLOR, false, team);
 	}
 }

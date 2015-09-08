@@ -16,16 +16,16 @@ import com.hgames.shared.gridelement.IAnimateElement;
 public interface IMonsterGenerator {
 
 	/**
+	 * @param detail
+	 *            The RNG whose stability does not matter.
 	 * @param nb
 	 *            The desired number of monsters
-	 * @param rng
-	 *            The RNG whose stability does not matter.
 	 * @return A collection of monsters, whose size is approximately {@code nb}.
 	 */
 	public Collection<IAnimateElement> getMonsters(RNG detail, int nb);
 
 	/**
-	 * The standard implementation of {@link IMonsterAtLevelGenerator}.
+	 * The standard implementation of {@link IMonsterGenerator}.
 	 * 
 	 * @author Clément Hurlin
 	 */
@@ -35,8 +35,8 @@ public interface IMonsterGenerator {
 		 * An immutable list. Its size gives the bound to use on the RNG. It
 		 * contains increasing successive naturals, i.e. it is of the form [0,
 		 * 0, 1, 2, 2, 2]. When generating a monster, an index of this list is
-		 * randomly chosen, and the natural at this index is given to
-		 * {@link #generate(Integer, nb)}.
+		 * randomly chosen, and the natural at this index is given as
+		 * {@link #generate(RNG, int, int)}'s second parameter.
 		 */
 
 		protected final int[] distribution;
@@ -44,7 +44,7 @@ public interface IMonsterGenerator {
 		/**
 		 * @param distribution
 		 *            The distribution to generate monsters. Calls to
-		 *            {@link #generate(int, int)} guarantee that the first
+		 *            {@link #generate(RNG, int, int)} guarantee that the first
 		 *            parameter will be less that the size of this array.
 		 * @throws IllegalStateException
 		 *             If {@code distribution} is empty.

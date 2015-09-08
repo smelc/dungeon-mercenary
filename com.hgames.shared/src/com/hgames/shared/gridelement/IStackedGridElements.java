@@ -14,9 +14,9 @@ import com.hgames.shared.team.ITeam;
 
 /**
  * Class describing the content of a cell. There can be multiple elements in the
- * same cell! When a player is riding something (rider is {@link #getRider()},
- * rided is {@link #getWalker()}), the rider's symbol is chosen (this is not in
- * this class though).
+ * same cell! When a player is riding something (rider is
+ * {@link Stackable#getRider()}, rided is {@link Stackable#getWalker()}), the
+ * rider's symbol is chosen (this is not in this class though).
  * 
  * @author Clément Hurlin
  */

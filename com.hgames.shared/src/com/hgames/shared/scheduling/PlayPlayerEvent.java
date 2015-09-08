@@ -1,0 +1,86 @@
+package com.hgames.shared.scheduling;
+
+import java.awt.event.KeyEvent;
+
+import org.eclipse.jdt.annotation.Nullable;
+
+import squidpony.squidgrid.Direction;
+
+import com.hgames.shared.Game;
+import com.hgames.shared.HGamesKeyListener;
+import com.hgames.shared.KeyEventInterpretation;
+import com.hgames.shared.gridelement.IAnimateElement;
+
+/**
+ * The event corresponding to a player's turn.
+ * 
+ * @author Clément Hurlin
+ */
+public class PlayPlayerEvent implements IEvent {
+
+	protected final Game game;
+	protected final KeyEventInterpretation interpretation;
+	protected final HGamesKeyListener hgkl;
+	protected final IAnimateElement player;
+
+	/**
+	 * @param hgkl
+	 *            The game's key listener.
+	 * @param player
+	 */
+	public PlayPlayerEvent(Game game, HGamesKeyListener hgkl, IAnimateElement player) {
+		this.game = game;
+		this.interpretation = new KeyEventInterpretation();
+		this.hgkl = hgkl;
+		this.player = player;
+	}
+
+	@Override
+	public boolean permanent() {
+		return true;
+	}
+
+	@Override
+	public @Nullable IEvent next() {
+		throw new IllegalStateException("I'm a permenant event, next() should not be called");
+	}
+
+	@Override
+	public int getDelay() {
+		return player.getDelay();
+	}
+
+	@Override
+	public void run() {
+		if (player.isDead())
+			/* Nothing to do... */
+			return;
+
+		hgkl.clear();
+		hgkl.setListening(true);
+		try {
+			while (true) {
+				final KeyEvent ke = hgkl.take();
+				final Direction d = interpretation.getDirection(ke);
+				if (d != null) {
+					final boolean done = game.tryMove(player, d);
+					if (done)
+						break;
+				}
+			}
+		} finally {
+			hgkl.setListening(false);
+		}
+	}
+
+	@Override
+	public final boolean isPlayPlayerTurn() {
+		return true;
+	}
+
+	@Override
+	public IEvent clone() {
+		return new PlayPlayerEvent(game, hgkl, player);
+	}
+
+}

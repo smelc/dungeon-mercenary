@@ -2,6 +2,7 @@ package com.hgames.andmyaxe;
 
 import com.google.common.collect.ImmutableList;
 import com.hgames.shared.Game;
+import com.hgames.shared.IRace;
 import com.hgames.shared.grid.IGridColors;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.level.Level;
@@ -67,7 +68,7 @@ public class Main {
 
 		};
 
-		new Game("And My Axe!", lg, ImmutableList.of(new IPlayerInput.Impl("tchoubitchou", 8))).go();
+		new Game("And My Axe!", lg, ImmutableList.of(new IPlayerInput.Impl(IRace.DWARF, "tchoubitchou"))).go();
 	}
 
 }

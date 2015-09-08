@@ -26,8 +26,7 @@ public class GridElements {
 	 */
 	public static IAnimateElement createPlayer(IPlayerInput playerInput, char sym, int x, int y, int health,
 			SColor fgColor, ITeam team) {
-		return new IAnimateElement.Impl(playerInput.getName(), sym, x, y, health, fgColor, true, team,
-				playerInput.getSightDistance());
+		return new IAnimateElement.Impl(playerInput.getRace(), playerInput.getName(), sym, x, y, health, fgColor, true, team);
 	}
 
 	/**

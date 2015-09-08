@@ -1,6 +1,7 @@
 package com.hgames.shared.player;
 
 import com.hgames.shared.Game;
+import com.hgames.shared.IRace;
 
 /**
  * Data to create a player, at the {@link Game} level.
@@ -10,26 +11,31 @@ import com.hgames.shared.Game;
 public interface IPlayerInput {
 
 	/**
+	 * @return The player's race.
+	 */
+	public IRace getRace();
+
+	/**
 	 * @return The player's name.
 	 */
 	public String getName();
-
-	/**
-	 * @return The player's sight distance.
-	 */
-	public double getSightDistance();
 
 	/**
 	 * @author Clément Hurlin
 	 */
 	public static class Impl implements IPlayerInput {
 
+		protected final IRace race;
 		protected final String name;
-		protected final double sightDistance;
 
-		public Impl(String name, double sightDistance) {
+		public Impl(IRace race, String name) {
+			this.race = race;
 			this.name = name;
-			this.sightDistance = sightDistance;
+		}
+
+		@Override
+		public IRace getRace() {
+			return race;
 		}
 
 		@Override
@@ -38,13 +44,8 @@ public interface IPlayerInput {
 		}
 
 		@Override
-		public double getSightDistance() {
-			return sightDistance;
-		}
-
-		@Override
 		public String toString() {
-			return "[name=" + name + ", sightDistance=" + sightDistance + "]";
+			return String.format("%s (%s)", name, race);
 		}
 
 	}

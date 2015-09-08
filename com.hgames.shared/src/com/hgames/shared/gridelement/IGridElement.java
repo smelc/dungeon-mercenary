@@ -42,7 +42,7 @@ public interface IGridElement {
 	public boolean hasHealth();
 
 	/**
-	 * @return
+	 * @return This element's health.
 	 * @throws IllegalStateException
 	 *             If {@link #hasHealth()} does not hold.
 	 */

@@ -13,7 +13,7 @@ import com.hgames.shared.grid.Constants;
 public interface IInanimateElement extends IGridElement {
 
 	/**
-	 * @return A clone of {@code this} whose symbol is {@link Constants.ARCH}.
+	 * @return A clone of {@code this} whose symbol is {@link Constants#ARCH}.
 	 */
 	public IInanimateElement setArch();
 

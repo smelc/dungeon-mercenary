@@ -80,6 +80,12 @@ public class Level {
 
 	protected final double torchesRadius;
 
+	/**
+	 * Monsters living in this level. Members of this set may be
+	 * {@link IAnimateElement#isDead() dead}.
+	 */
+	protected final Set<IAnimateElement> monsters;
+
 	/** Fogs of war, by decreasing darkness */
 	protected static final SColor[] fows;
 
@@ -105,8 +111,6 @@ public class Level {
 	 *            A depth greater than {@link #STARTING_DEPTH}.
 	 * @param width
 	 * @param height
-	 * @param torchDistribution
-	 *            The value of {@link LevelGenerator#getTorchDistribution()}.
 	 */
 	public Level(LevelGenerator lg, RNG rng, RNG detail, int depth, int width, int height) {
 		this.depth = depth;
@@ -179,17 +183,17 @@ public class Level {
 
 		/* Now, place monsters */
 		final IMonsterGenerator monsterGenerator = lg.getMonsterGenerator(depth);
-		final Set<IAnimateElement> monsters = new HashSet<>(monsterGenerator.getMonsters(detail,
+		final Set<IAnimateElement> monstersToPut = new HashSet<>(monsterGenerator.getMonsters(detail,
 				lg.getNumberOfMonsters(depth)));
-		final Set<IAnimateElement> dones = new HashSet<>(monsters.size());
-		final Iterator<IAnimateElement> it = monsters.iterator();
+		this.monsters = new HashSet<>(monstersToPut.size());
+		final Iterator<IAnimateElement> it = monstersToPut.iterator();
 		/*
 		 * I don't cache the grid's map, because it is muted within the loop.
 		 * Even if it should work it would be brittle.
 		 */
 		nextMonster: while (it.hasNext()) {
 			final IAnimateElement monster = it.next();
-			if (dones.contains(monster))
+			if (this.monsters.contains(monster))
 				continue;
 			final Set<IAnimateElement> group_ = monster.getGroup();
 			for (int i = 0; i < 256; i++) {
@@ -198,7 +202,7 @@ public class Level {
 				if (!sge.canInitiallyPutWalker())
 					continue;
 				addWalker(grid, p, monster);
-				dones.add(monster);
+				this.monsters.add(monster);
 
 				if (group_ != null) {
 					/* Place the rest of the group */
@@ -209,14 +213,16 @@ public class Level {
 					final GridIterator gi = new GridIterators.Square(width, height, p.x, p.y);
 					nextGroupMember: while (rest.hasNext() && gi.hasNext()) {
 						final IAnimateElement nextMonster = rest.next();
-						if (dones.contains(nextMonster))
+						if (this.monsters.contains(nextMonster))
 							continue;
-						while (gi.hasNext()) {
+						int roll = 0;
+						while (gi.hasNext() && roll < 64) {
+							roll++;
 							final Point next = gi.next();
 							final IStackedGridElements sgeb = grid.getMap()[next.x][next.y];
 							if (sgeb.canInitiallyPutWalker()) {
 								addWalker(grid, next, nextMonster);
-								dones.add(monster);
+								this.monsters.add(monster);
 								rest.remove();
 								continue nextGroupMember;
 							}
@@ -437,8 +443,8 @@ public class Level {
 	}
 
 	/**
-	 * Precondition: (x, y) contains a {@link IStackedGridElements.Wall}
-	 * element.
+	 * Precondition: (x, y) contains a
+	 * {@link com.hgames.shared.gridelement.IStackedGridElements.Wall} element.
 	 * 
 	 * @param x
 	 * @param y
@@ -461,14 +467,13 @@ public class Level {
 	}
 
 	/**
-	 * Creates a monster less grid from {@link rawMap}.
+	 * Creates a monster less grid from {@link #rawMap}.
 	 * 
 	 * @param rng
 	 * @param detail
 	 *            A rng that doesn't matter for stability, seed-wise.
-	 * @param gc
-	 * @param gridColors
-	 * @return A {@link Grid} corresponding to {@link rawMap}.
+	 * @param config
+	 * @return A {@link Grid} corresponding to {@link #rawMap}.
 	 */
 	protected Grid createNewMonsterLessGrid(RNG rng, RNG detail, IGridConfiguration config,
 			IGridColors colors, double torchDistribution) {
@@ -529,7 +534,7 @@ public class Level {
 		for (IAnimateElement player : elements) {
 			final int px = player.getX();
 			final int py = player.getY();
-			final double sightDistance = player.getSightDistance();
+			final double sightDistance = player.getRace().getSightDistance();
 			if (result == null)
 				/* First player */
 				result = grid.calculateFOV(px, py, sightDistance);

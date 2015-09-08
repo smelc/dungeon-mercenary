@@ -7,14 +7,19 @@ import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.IRace;
 import com.hgames.shared.Inventory;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.team.ITeam;
 
 /**
- * An animate element, i.e. an element that can move.
+ * An animate element, i.e. an element that can move. Animate elements are
+ * mutable: their positions, health, etc. can vary. But elements within them are
+ * mostly immutable (inventory).
  * 
  * @author Clément Hurlin
+ * 
+ * @see Inventory
  */
 public interface IAnimateElement extends IGridElement {
 
@@ -24,9 +29,15 @@ public interface IAnimateElement extends IGridElement {
 	public ITeam getTeam();
 
 	/**
-	 * @return The distance to which this element sees.
+	 * @return This' elements race.
 	 */
-	public double getSightDistance();
+	public IRace getRace();
+
+	/**
+	 * @return The delay with which to schedule this element. A small delay
+	 *         means a faster player.
+	 */
+	public int getDelay();
 
 	/**
 	 * @return The group to which {@code this} belongs. This set is mutable and
@@ -63,6 +74,7 @@ public interface IAnimateElement extends IGridElement {
 	 */
 	public static class Impl implements IAnimateElement {
 
+		protected final IRace race;
 		protected String name;
 		protected char sym;
 
@@ -70,20 +82,22 @@ public interface IAnimateElement extends IGridElement {
 		protected int y;
 
 		protected int health;
+
+		protected int delayModifier = 0;
+
 		protected Color fgColor;
 
 		protected ITeam team;
 
 		protected final boolean isPlayer;
 
-		protected final double sightDistance;
-
 		protected @Nullable Set<IAnimateElement> group;
 
 		protected @Nullable Inventory inventory;
 
-		public Impl(String name, char sym, int x, int y, int health, Color fgColor, boolean isPlayer,
-				ITeam team, double sightDistance) {
+		public Impl(IRace race, String name, char sym, int x, int y, int health, Color fgColor,
+				boolean isPlayer, ITeam team) {
+			this.race = race;
 			this.name = name;
 			if (x < 0)
 				throw new IllegalStateException(String.format(
@@ -98,7 +112,16 @@ public interface IAnimateElement extends IGridElement {
 			this.fgColor = fgColor;
 			this.team = team;
 			this.isPlayer = isPlayer;
-			this.sightDistance = sightDistance;
+		}
+
+		@Override
+		public IRace getRace() {
+			return race;
+		}
+
+		@Override
+		public int getDelay() {
+			return race.getDelay() + delayModifier;
 		}
 
 		@Override
@@ -155,11 +178,6 @@ public interface IAnimateElement extends IGridElement {
 		@Override
 		public ITeam getTeam() {
 			return team;
-		}
-
-		@Override
-		public double getSightDistance() {
-			return sightDistance;
 		}
 
 		@Override
