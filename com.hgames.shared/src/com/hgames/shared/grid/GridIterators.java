@@ -18,7 +18,7 @@ public class GridIterators {
 
 	/**
 	 * Iterator that starts from the bottom left element of the grid, to the top
-	 * right.GridIterator
+	 * right.
 	 * 
 	 * @author Clément Hurlin
 	 */
@@ -151,6 +151,8 @@ public class GridIterators {
 		/**
 		 * A circling iterator around (x, y).
 		 * 
+		 * @param width
+		 * @param height
 		 * @param x
 		 *            The starting x coordinate.
 		 * @param y
@@ -230,6 +232,91 @@ public class GridIterators {
 			return next;
 		}
 
+	}
+
+	/* **************************************************************************************************** */
+
+	/**
+	 * An iterator that iterates over a starting position (counter clockwise).
+	 * 
+	 * @author Clément Hurlin
+	 */
+	public static class AroundCounterClockWise implements GridIterator {
+
+		protected final int width;
+		protected final int height;
+
+		protected final int xstart;
+		protected final int ystart;
+		protected Direction prev;
+
+		/**
+		 * A fresh iterator, to iterate counter clock wise around {@code start}
+		 * starting on {@code start}'s right.
+		 * 
+		 * @param width
+		 *            The grid's width.
+		 * @param height
+		 *            The grid's height.
+		 * @param start
+		 */
+		public AroundCounterClockWise(int width, int height, Point start) {
+			this(width, height, start.x, start.y);
+		}
+
+		public AroundCounterClockWise(int width, int height, int xstart, int ystart) {
+			this.width = width;
+			this.height = height;
+
+			if (xstart < 0 || width <= xstart)
+				throw new IllegalArgumentException(String.format("x-coordinate: %d in grid with width %d",
+						xstart, width));
+			if (ystart < 0 || height <= ystart)
+				throw new IllegalArgumentException(String.format("y-coordinate: %d in grid with height %d",
+						xstart, width));
+
+			this.xstart = xstart;
+			this.ystart = ystart;
+		}
+
+		@Override
+		public boolean hasNext() {
+			return findNext(false) != null;
+		}
+
+		@Override
+		public Point next() {
+			final Point result = findNext(true);
+			if (result == null)
+				throw new NoSuchElementException();
+			return result;
+		}
+
+		/*
+		 * Method does not allocate anything if it returns null or if it hits
+		 * the Points cache, which is nice.
+		 */
+		protected @Nullable Point findNext(boolean mute) {
+			Direction d = prev;
+			while (d != Direction.DOWN_RIGHT) {
+				if (d == null)
+					/* Initialization */
+					d = Direction.DOWN_RIGHT;
+				d = d.counterClockwise();
+				final int x = xstart + d.deltaX;
+				final int y = ystart + d.deltaY;
+				if (isInGrid(x, y)) {
+					if (mute)
+						prev = d;
+					return Points.get(x, y);
+				}
+			}
+			return null;
+		}
+
+		protected boolean isInGrid(int x, int y) {
+			return 0 <= x && x < width && 0 <= y && y < height;
+		}
 	}
 
 }

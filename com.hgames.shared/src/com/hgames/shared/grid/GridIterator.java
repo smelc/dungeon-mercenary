@@ -4,7 +4,8 @@ import java.awt.Point;
 import java.util.Iterator;
 
 /**
- * Iterators over instances of {@code char[][]}.
+ * Iterators that return instances of {@link Point} and that are useful in
+ * roguelikes.
  * 
  * @author Clément Hurlin
  */

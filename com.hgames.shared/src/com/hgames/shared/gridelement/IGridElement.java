@@ -1,6 +1,9 @@
 package com.hgames.shared.gridelement;
 
 import java.awt.Color;
+import java.awt.Point;
+
+import com.hgames.shared.Points;
 
 /**
  * Something that is on the grid.
@@ -26,6 +29,13 @@ public interface IGridElement {
 	 * @param y
 	 */
 	public void setXY(int x, int y);
+
+	/**
+	 * @return {@code this}' coordinates.
+	 */
+	public default Point toPoint() {
+		return Points.get(getX(), getY());
+	}
 
 	/**
 	 * @return Whether this element is controlled by a player.

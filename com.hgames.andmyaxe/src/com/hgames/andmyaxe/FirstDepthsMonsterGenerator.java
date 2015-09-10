@@ -1,6 +1,7 @@
 package com.hgames.andmyaxe;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import squidpony.squidmath.RNG;
@@ -84,6 +85,14 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 	@Override
 	protected List<IAnimateElement> generate(RNG detail, int idx, int nb) {
+		if (nb <= 0) {
+			if (nb == 0)
+				System.out.println("Unexpected but harmless state in generate(RNG, int, int)");
+			else
+				System.err.println("Unexpected state in generate(RNG, int, int)");
+			return Collections.emptyList();
+		}
+
 		switch (idx) {
 		case 0: {
 			/* Kobold */

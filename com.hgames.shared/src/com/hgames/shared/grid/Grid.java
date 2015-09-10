@@ -1,8 +1,11 @@
 package com.hgames.shared.grid;
 
+import java.util.Collection;
+
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
 
+import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 
@@ -61,7 +64,7 @@ public interface Grid {
 	 * @throws IllegalStateException
 	 *             If {@code ge} isn't compatible with the grid.
 	 */
-	public void setWalking(IGridElement ge);
+	public void setWalking(IAnimateElement ge);
 
 	/**
 	 * Moves {@code ge} by {@code d}. The move must be valid already.
@@ -69,7 +72,7 @@ public interface Grid {
 	 * @param ge
 	 * @param d
 	 */
-	public void move(IGridElement ge, Direction d);
+	public void move(IAnimateElement ge, Direction d);
 
 	/**
 	 * @param x
@@ -174,13 +177,16 @@ public interface Grid {
 
 		@Override
 		public void set(int x, int y, IStackedGridElements sge) {
+			assert allAtXY(x, y, sge.getAllElements()) : String
+					.format("Placing an element (within %s) at (%d,%d), but the element itself isn't at this position",
+							sge.getAllElements(), x, y);
 			map[x][y] = sge;
 			charMap[x][y] = sge.toDraw(config);
 			resistanceMap[x][y] = computeResistance(x, y, sge);
 		}
 
 		@Override
-		public void setWalking(IGridElement ge) {
+		public void setWalking(IAnimateElement ge) {
 			final int x = ge.getX();
 			final int y = ge.getY();
 
@@ -213,7 +219,7 @@ public interface Grid {
 		}
 
 		@Override
-		public void move(IGridElement ge, Direction d) {
+		public void move(IAnimateElement ge, Direction d) {
 			final int xsrc = ge.getX();
 			final int ysrc = ge.getY();
 			final int xdest = xsrc + d.deltaX;
@@ -234,10 +240,10 @@ public interface Grid {
 				assert dest_.getKind() != IStackedGridElements.Kind.WALL;
 				dest = (IStackedGridElements.Stackable) dest_;
 			}
-			final IGridElement destWalker = dest.getWalker();
+			final IAnimateElement destWalker = dest.getWalker();
 
-			final IGridElement srcWalker = src.getWalker();
-			final IGridElement srcRider = src.getRider();
+			final IAnimateElement srcWalker = src.getWalker();
+			final IAnimateElement srcRider = src.getRider();
 
 			assert srcWalker != null;
 
@@ -257,8 +263,8 @@ public interface Grid {
 					if (dest.getRider() != null)
 						throw new IllegalStateException(
 								"Cannot move a player/monster to a location with a rider");
-					final IGridElement destRider = destWalker == null ? null : ge;
-					final IGridElement newDestWalker = destWalker == null ? ge : null;
+					final IAnimateElement destRider = destWalker == null ? null : ge;
+					final IAnimateElement newDestWalker = destWalker == null ? ge : null;
 					newDest = dest.add(null, newDestWalker, destRider, null, null);
 				} else {
 					assert ge == srcWalker;
@@ -311,5 +317,14 @@ public interface Grid {
 
 			return result;
 		}
+
+		private boolean allAtXY(int x, int y, Collection<IGridElement> allElements) {
+			for (IGridElement ge : map[x][y].getAllElements()) {
+				if (ge.getX() != x || ge.getY() != y)
+					return false;
+			}
+			return true;
+		}
+
 	}
 }

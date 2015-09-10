@@ -70,15 +70,12 @@ public interface IMonsterGenerator {
 			final List<IAnimateElement> result = new ArrayList<>(nb);
 			int size = 0;
 			while (size < nb) {
-				int sz = detail.nextInt(5);
-				int i = detail.nextInt(10);
-				if (i == 0) {
-					sz--;
-					if (detail.nextInt(10) == 0)
-						sz--;
-				} else if (i == 9) {
+				int sz = detail.between(1, 5);
+				if (sz == 4 && detail.nextInt(10) == 0) {
+					/* 1/10 chance to get a larger number */
 					sz++;
-					if (detail.nextInt(10) == 9)
+					if (detail.nextInt(10) == 0)
+						/* 1/100 chance to get an even larger number */
 						sz++;
 				}
 				result.addAll(generate(detail, distribution[detail.nextInt(distribution.length)], sz));
@@ -87,6 +84,13 @@ public interface IMonsterGenerator {
 			return result;
 		}
 
+		/**
+		 * @param detail
+		 * @param idx
+		 * @param nb
+		 *            The number of monsters to create. It should not be > 9,
+		 *            because it doesn't fit well for groups.
+		 */
 		protected abstract List<IAnimateElement> generate(RNG detail, int idx, int nb);
 	}
 

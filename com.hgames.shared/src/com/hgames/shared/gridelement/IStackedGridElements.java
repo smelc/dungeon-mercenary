@@ -1,7 +1,11 @@
 package com.hgames.shared.gridelement;
 
 import java.awt.Color;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
@@ -44,6 +48,14 @@ public interface IStackedGridElements {
 	 *         If {@code true}, guarantees this isn't a wall.
 	 */
 	public boolean canInitiallyPutWalker();
+
+	/**
+	 * This method's result is not cached. You should try to avoid calling it
+	 * except for debugging purposes.
+	 * 
+	 * @return All elements at this cell.
+	 */
+	public Collection<IGridElement> getAllElements();
 
 	/**
 	 * @return The teams that have seen this cell.
@@ -115,8 +127,8 @@ public interface IStackedGridElements {
 		protected final IGridConfiguration gridConfig;
 
 		protected final @Nullable IGridElement above;
-		protected final @Nullable IGridElement rider;
-		protected final @Nullable IGridElement walker;
+		protected final @Nullable IAnimateElement rider;
+		protected final @Nullable IAnimateElement walker;
 		protected final @Nullable IGridElement onFloor;
 		protected final @Nullable IGridElement below;
 
@@ -154,7 +166,7 @@ public interface IStackedGridElements {
 		 *            The liquid filling this cell.
 		 */
 		public Stackable(IGridConfiguration gridConfig, @Nullable IGridElement above,
-				@Nullable IGridElement onWalker, @Nullable IGridElement walking,
+				@Nullable IAnimateElement onWalker, @Nullable IAnimateElement walking,
 				@Nullable IGridElement onFloor, @Nullable IGridElement below, Liquid liquid) {
 			this.gridConfig = gridConfig;
 
@@ -179,7 +191,7 @@ public interface IStackedGridElements {
 		 * @return The element on top of {@link #getWalker()}. If a player is
 		 *         mounting a horse/dragon; the player is here.
 		 */
-		public @Nullable IGridElement getRider() {
+		public @Nullable IAnimateElement getRider() {
 			return rider;
 		}
 
@@ -187,7 +199,7 @@ public interface IStackedGridElements {
 		 * @return The element walking on this cell, for example a monster or a
 		 *         player on foot, or a horse.
 		 */
-		public @Nullable IGridElement getWalker() {
+		public @Nullable IAnimateElement getWalker() {
 			return walker;
 		}
 
@@ -206,6 +218,22 @@ public interface IStackedGridElements {
 		 */
 		public @Nullable IGridElement getBelowFloor() {
 			return below;
+		}
+
+		@Override
+		public Collection<IGridElement> getAllElements() {
+			final List<IGridElement> result = new ArrayList<>(getNbElements());
+			if (above != null)
+				result.add(above);
+			if (rider != null)
+				result.add(rider);
+			if (walker != null)
+				result.add(walker);
+			if (onFloor != null)
+				result.add(onFloor);
+			if (below != null)
+				result.add(below);
+			return result;
 		}
 
 		@Override
@@ -243,7 +271,7 @@ public interface IStackedGridElements {
 		 * @return A variant of {@code this} where {@code e} has been added as a
 		 *         rider if there's a walker, else as a walker.
 		 */
-		public IStackedGridElements addWalkerOrRider(IGridElement e) {
+		public IStackedGridElements addWalkerOrRider(IAnimateElement e) {
 			final IStackedGridElements.Stackable result;
 			if (walker == null)
 				/* Add 'e' as walker */
@@ -267,11 +295,11 @@ public interface IStackedGridElements {
 		 * @param below
 		 * @return A variant of {@code this} where stuff has been added.
 		 */
-		public IStackedGridElements.Stackable add(IGridElement above, IGridElement rider,
-				IGridElement walker, IGridElement onFloor, IGridElement below) {
+		public IStackedGridElements.Stackable add(IGridElement above, IAnimateElement rider,
+				IAnimateElement walker, IGridElement onFloor, IGridElement below) {
 			final IGridElement a;
-			final IGridElement r;
-			final IGridElement w;
+			final IAnimateElement r;
+			final IAnimateElement w;
 			final IGridElement o;
 			final IGridElement b;
 
@@ -379,6 +407,21 @@ public interface IStackedGridElements {
 				return null;
 		}
 
+		protected int getNbElements() {
+			int result = 0;
+			if (above != null)
+				result++;
+			if (rider != null)
+				result++;
+			if (walker != null)
+				result++;
+			if (onFloor != null)
+				result++;
+			if (below != null)
+				result++;
+			return result;
+		}
+
 		@Override
 		public Kind getKind() {
 			return Kind.STACKABLE;
@@ -456,6 +499,17 @@ public interface IStackedGridElements {
 				return Color.red;
 			else
 				return ge.getForegroundColor();
+		}
+
+		@Override
+		public Collection<IGridElement> getAllElements() {
+			if (ge == null)
+				return Collections.emptyList();
+			else {
+				final List<IGridElement> result = new ArrayList<>(1);
+				result.add(ge);
+				return result;
+			}
 		}
 
 		@Override

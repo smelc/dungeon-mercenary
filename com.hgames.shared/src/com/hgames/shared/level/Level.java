@@ -36,6 +36,7 @@ import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.Kind;
 import com.hgames.shared.gridelement.IStackedGridElements.Stackable.Liquid;
 import com.hgames.shared.gridelement.ITorch;
+import com.hgames.shared.group.IGroup;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
@@ -181,62 +182,7 @@ public class Level {
 			assert Grids.all(backgroundColors, w -> w != null);
 		}
 
-		/* Now, place monsters */
-		final IMonsterGenerator monsterGenerator = lg.getMonsterGenerator(depth);
-		final Set<IAnimateElement> monstersToPut = new HashSet<>(monsterGenerator.getMonsters(detail,
-				lg.getNumberOfMonsters(depth)));
-		this.monsters = new HashSet<>(monstersToPut.size());
-		final Iterator<IAnimateElement> it = monstersToPut.iterator();
-		/*
-		 * I don't cache the grid's map, because it is muted within the loop.
-		 * Even if it should work it would be brittle.
-		 */
-		nextMonster: while (it.hasNext()) {
-			final IAnimateElement monster = it.next();
-			if (this.monsters.contains(monster))
-				continue;
-			final Set<IAnimateElement> group_ = monster.getGroup();
-			for (int i = 0; i < 256; i++) {
-				final Point p = detail.getRandomElement(walkables);
-				final IStackedGridElements sge = grid.getMap()[p.x][p.y];
-				if (!sge.canInitiallyPutWalker())
-					continue;
-				addWalker(grid, p, monster);
-				this.monsters.add(monster);
-
-				if (group_ != null) {
-					/* Place the rest of the group */
-					final Set<IAnimateElement> group = new HashSet<>(group_);
-					final boolean rmed = group.remove(monster);
-					assert rmed;
-					final Iterator<IAnimateElement> rest = group.iterator();
-					final GridIterator gi = new GridIterators.Square(width, height, p.x, p.y);
-					nextGroupMember: while (rest.hasNext() && gi.hasNext()) {
-						final IAnimateElement nextMonster = rest.next();
-						if (this.monsters.contains(nextMonster))
-							continue;
-						int roll = 0;
-						while (gi.hasNext() && roll < 64) {
-							roll++;
-							final Point next = gi.next();
-							final IStackedGridElements sgeb = grid.getMap()[next.x][next.y];
-							if (sgeb.canInitiallyPutWalker()) {
-								addWalker(grid, next, nextMonster);
-								this.monsters.add(monster);
-								rest.remove();
-								continue nextGroupMember;
-							}
-						}
-					}
-					if (!group.isEmpty())
-						System.err.println(String.format(
-								"Could not place %d monsters (that belong to a group): ", group.size()));
-				}
-
-				continue nextMonster;
-			}
-			System.err.println("Cannot place monster: " + monster);
-		}
+		this.monsters = placeMonsters(lg, walkables, detail);
 	}
 
 	/**
@@ -311,7 +257,7 @@ public class Level {
 	 * @throws IllegalStateException
 	 *             If {@code ge} isn't compatible with the grid.
 	 */
-	public void setWalking(IGridElement ge) {
+	public void setWalking(IAnimateElement ge) {
 		grid.setWalking(ge);
 	}
 
@@ -323,7 +269,7 @@ public class Level {
 	 * @param mapPanel
 	 *            The map to change.
 	 */
-	public void move(IGridElement ge, Direction d, SquidPanel mapPanel) {
+	public void move(IAnimateElement ge, Direction d, SquidPanel mapPanel) {
 		final int oldx = ge.getX();
 		final int oldy = ge.getY();
 		grid.move(ge, d);
@@ -656,7 +602,86 @@ public class Level {
 				"Can't place starting arch. Either the dunjeon generator is weird or the map is too small.");
 	}
 
-	private static void addWalker(Grid g, Point p, IAnimateElement e) {
+	/**
+	 * @param lg
+	 * @param walkables
+	 * @param detail
+	 * @return Monsters that have been placed.
+	 */
+	private Set<IAnimateElement> placeMonsters(LevelGenerator lg, List<Point> walkables, RNG detail) {
+		final int width = rawMap.length;
+		final int height = width == 0 ? 0 : rawMap[0].length;
+
+		final IMonsterGenerator monsterGenerator = lg.getMonsterGenerator(depth);
+		final Set<IAnimateElement> monstersToPut = new HashSet<>(monsterGenerator.getMonsters(detail,
+				lg.getNumberOfMonsters(depth)));
+		final Set<IAnimateElement> result = new HashSet<>(monstersToPut.size());
+		/*
+		 * I don't cache the grid's map, because it is muted within the loop.
+		 * Even if it should work it would be brittle.
+		 */
+		nextMonster: for (IAnimateElement monster : monstersToPut) {
+			if (result.contains(monster))
+				/* Done already, happens if 'monster' is part of a group */
+				continue;
+
+			final IGroup group_ = monster.getGroup();
+			for (Point p : detail.getRandomStartIterable(walkables)) {
+				final IStackedGridElements sge = grid.getMap()[p.x][p.y];
+				if (!sge.canInitiallyPutWalker())
+					continue;
+
+				if (group_ == null) {
+					setWalker(grid, p, monster);
+					result.add(monster);
+					continue nextMonster;
+				}
+
+				final Set<IAnimateElement> members = group_.getMembers();
+
+				if (canPlaceGroupAround(p, members.size())) {
+					setWalker(grid, p, monster);
+					result.add(monster);
+					final GridIterator gi = new GridIterators.AroundCounterClockWise(width, height, p);
+					final Iterator<IAnimateElement> mit = members.iterator();
+					while (gi.hasNext() && mit.hasNext()) {
+						final Point q = gi.next();
+						if (grid.getMap()[q.x][q.y].canInitiallyPutWalker()) {
+							final IAnimateElement member = mit.next();
+							setWalker(grid, q, member);
+							result.add(member);
+						}
+					}
+					continue nextMonster;
+				}
+			}
+		}
+
+		return result;
+	}
+
+	/**
+	 * @param p
+	 * @param nb
+	 *            The group's size.
+	 * @return Whether a group can be placed around {@code p}.
+	 */
+	private boolean canPlaceGroupAround(Point p, int nb) {
+		final int width = rawMap.length;
+		final int height = width == 0 ? 0 : rawMap[0].length;
+		final GridIterator gi = new GridIterators.AroundCounterClockWise(width, height, p);
+		int remains = nb;
+		final IStackedGridElements[][] map = grid.getMap();
+		while (gi.hasNext() && 0 < remains) {
+			final Point q = gi.next();
+			if (map[q.x][q.y].canInitiallyPutWalker())
+				remains--;
+		}
+		return remains == 0;
+	}
+
+	private static void setWalker(Grid g, Point p, IAnimateElement e) {
+		e.setXY(p.x, p.y);
 		final IStackedGridElements sge = g.getMap()[p.x][p.y];
 		assert sge.getKind() == Kind.STACKABLE;
 		final IStackedGridElements novel = ((IStackedGridElements.Stackable) sge).addWalkerOrRider(e);

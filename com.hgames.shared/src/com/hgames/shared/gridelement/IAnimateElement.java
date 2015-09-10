@@ -2,13 +2,12 @@ package com.hgames.shared.gridelement;
 
 import java.awt.Color;
 import java.util.Collection;
-import java.util.HashSet;
-import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.IRace;
 import com.hgames.shared.Inventory;
+import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.team.ITeam;
 
@@ -40,15 +39,14 @@ public interface IAnimateElement extends IGridElement {
 	public int getDelay();
 
 	/**
-	 * @return The group to which {@code this} belongs. This set is mutable and
-	 *         shared among the group's members. Or {@code null} if none.
+	 * @return The group to which {@code this} belongs. Or {@code null} if none.
 	 */
-	public @Nullable Set<IAnimateElement> getGroup();
+	public @Nullable IGroup getGroup();
 
 	/**
 	 * @param group
 	 */
-	public void setGroup(Set<IAnimateElement> group);
+	public void setGroup(IGroup group);
 
 	/**
 	 * @return The inventory of this creature or {@code null} if none.
@@ -63,8 +61,7 @@ public interface IAnimateElement extends IGridElement {
 	 * @param elements
 	 */
 	public static void group(Collection<? extends IAnimateElement> elements) {
-		final Set<IAnimateElement> group = new HashSet<>(elements.size());
-		group.addAll(elements);
+		final IGroup group = new IGroup.Impl(elements);
 		for (IAnimateElement element : elements)
 			element.setGroup(group);
 	}
@@ -91,7 +88,7 @@ public interface IAnimateElement extends IGridElement {
 
 		protected final boolean isPlayer;
 
-		protected @Nullable Set<IAnimateElement> group;
+		protected @Nullable IGroup group;
 
 		protected @Nullable Inventory inventory;
 
@@ -181,12 +178,12 @@ public interface IAnimateElement extends IGridElement {
 		}
 
 		@Override
-		public @Nullable Set<IAnimateElement> getGroup() {
+		public @Nullable IGroup getGroup() {
 			return group;
 		}
 
 		@Override
-		public void setGroup(Set<IAnimateElement> group) {
+		public void setGroup(IGroup group) {
 			this.group = group;
 		}
 
