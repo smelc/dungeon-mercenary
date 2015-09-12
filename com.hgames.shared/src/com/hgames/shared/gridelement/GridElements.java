@@ -2,7 +2,7 @@ package com.hgames.shared.gridelement;
 
 import java.awt.Color;
 
-import squidpony.SColor;
+import squidpony.squidgrid.gui.SColor;
 
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.team.ITeam;

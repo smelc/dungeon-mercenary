@@ -12,10 +12,10 @@ import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.SColor;
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
+import squidpony.squidgrid.gui.SColor;
 import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidgrid.mapping.DungeonGenerator;
 import squidpony.squidmath.RNG;
@@ -88,17 +88,17 @@ public class Level {
 	protected final Set<IAnimateElement> monsters;
 
 	/** Fogs of war, by decreasing darkness */
-	protected static final SColor[] fows;
+	protected static final Color[] fows;
 
 	/** Fog of war for known but unseen elements */
-	public static final SColor knownUnseenFow = new SColor(0, 0, 0, 225);
+	public static final Color knownUnseenFow = new Color(0, 0, 0, 225);
 
 	static {
-		fows = new SColor[10];
+		fows = new Color[10];
 		final int decrease = 20;
-		fows[0] = new SColor(0, 0, 0, 200);
+		fows[0] = new Color(0, 0, 0, 200);
 		for (int i = 1; i < 10; i++)
-			fows[i] = new SColor(0, 0, 0, fows[i - 1].getAlpha() - decrease);
+			fows[i] = new Color(0, 0, 0, fows[i - 1].getAlpha() - decrease);
 	}
 
 	public static final int STARTING_DEPTH = 1;
@@ -175,7 +175,7 @@ public class Level {
 						backgroundColors[i][j] = rng.getRandomElement(emptyBGColors);
 					} else
 						/* Default */
-						backgroundColors[i][j] = SColor.BLACK;
+						backgroundColors[i][j] = Color.BLACK;
 				}
 			}
 

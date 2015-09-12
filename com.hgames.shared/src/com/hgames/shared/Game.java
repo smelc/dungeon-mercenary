@@ -14,8 +14,8 @@ import javax.swing.SwingUtilities;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.SColor;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.SColor;
 import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidmath.RNG;
 
