@@ -367,6 +367,13 @@ public class Level {
 	}
 
 	/**
+	 * @return A (unmodifiable) view of this level's monsters.
+	 */
+	public Set<IAnimateElement> getMonsters() {
+		return Collections.unmodifiableSet(monsters);
+	}
+
+	/**
 	 * @return The location of the starting arch, if there's one.
 	 * @throws IllegalStateException
 	 *             If this level has no starting arch, i.e. if it's not the

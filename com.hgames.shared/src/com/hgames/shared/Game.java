@@ -31,7 +31,8 @@ import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.panels.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
-import com.hgames.shared.scheduling.PlayPlayerEvent;
+import com.hgames.shared.scheduling.MonsterTurnEvent;
+import com.hgames.shared.scheduling.PlayerTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.ITeam;
 
@@ -210,7 +211,10 @@ public class Game {
 		frame.setVisible(true);
 
 		for (IAnimateElement player : players)
-			scheduler.schedule(new PlayPlayerEvent(this, keyListener, player));
+			scheduler.schedule(new PlayerTurnEvent(this, keyListener, player));
+
+		for (IAnimateElement monster : current.getMonsters())
+			scheduler.schedule(new MonsterTurnEvent(this, monster));
 
 		/* Roulez jeunesse! */
 		scheduler.run();

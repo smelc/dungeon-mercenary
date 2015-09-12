@@ -16,7 +16,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
  * 
  * @author Clément Hurlin
  */
-public class PlayPlayerEvent implements IEvent {
+public class PlayerTurnEvent implements IEvent {
 
 	protected final Game game;
 	protected final KeyEventInterpretation interpretation;
@@ -28,7 +28,7 @@ public class PlayPlayerEvent implements IEvent {
 	 *            The game's key listener.
 	 * @param player
 	 */
-	public PlayPlayerEvent(Game game, HGamesKeyListener hgkl, IAnimateElement player) {
+	public PlayerTurnEvent(Game game, HGamesKeyListener hgkl, IAnimateElement player) {
 		this.game = game;
 		this.interpretation = new KeyEventInterpretation();
 		this.hgkl = hgkl;
@@ -37,6 +37,7 @@ public class PlayPlayerEvent implements IEvent {
 
 	@Override
 	public boolean permanent() {
+		/* In case a player could resuscitate another player, this would be useful */
 		return true;
 	}
 
@@ -80,7 +81,7 @@ public class PlayPlayerEvent implements IEvent {
 
 	@Override
 	public IEvent clone() {
-		return new PlayPlayerEvent(game, hgkl, player);
+		return new PlayerTurnEvent(game, hgkl, player);
 	}
 
 }

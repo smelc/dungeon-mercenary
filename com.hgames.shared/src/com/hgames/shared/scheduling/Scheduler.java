@@ -50,9 +50,8 @@ public class Scheduler {
 				}
 				final long end = System.nanoTime();
 				final long duration = TimeUnit.MILLISECONDS.convert(end - start, TimeUnit.NANOSECONDS);
-				// System.out.println("Duration: " + duration);
 				final int okVariation = PLAYER_TURN_TIME / 10;
-				if (duration < PLAYER_TURN_TIME - okVariation) {
+				if (e.isPlayPlayerTurn() && duration < PLAYER_TURN_TIME - okVariation) {
 					/*
 					 * Make it take the expected duration, to smooth experience
 					 * when key is pressed for a long time.
@@ -71,14 +70,9 @@ public class Scheduler {
 			assert oldTime < time;
 
 			for (IEvent e : b.events) {
-				if (e.permanent()) {
-					final IEvent next = e.clone();
+				final IEvent next = e.permanent() ? e.clone() : e.next();
+				if (next != null)
 					schedule(next);
-				} else {
-					final IEvent next = e.next();
-					if (next != null)
-						schedule(next);
-				}
 			}
 		}
 	}
