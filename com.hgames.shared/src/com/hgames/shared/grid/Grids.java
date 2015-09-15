@@ -1,9 +1,9 @@
 package com.hgames.shared.grid;
 
-import java.awt.Point;
 import java.util.function.Predicate;
 
 import squidpony.squidgrid.FOV;
+import squidpony.squidmath.Coord;
 
 import com.hgames.shared.Strings;
 import com.hgames.shared.gridelement.IStackedGridElements;
@@ -19,7 +19,7 @@ public class Grids {
 	 * @param grid
 	 * @return Whether {@code p} is in {@code grid}.
 	 */
-	public static <E> boolean isInGrid(char[][] grid, Point p) {
+	public static <E> boolean isInGrid(char[][] grid, Coord p) {
 		if (p.x < 0 || p.y < 0)
 			return false;
 		final int width = grid.length;

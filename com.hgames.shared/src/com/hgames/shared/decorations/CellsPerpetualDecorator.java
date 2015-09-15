@@ -1,7 +1,6 @@
 package com.hgames.shared.decorations;
 
 import java.awt.Color;
-import java.awt.Point;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -11,6 +10,7 @@ import javax.swing.SwingUtilities;
 import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.squidgrid.gui.SquidPanel;
+import squidpony.squidmath.Coord;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.grid.Grid;
@@ -32,7 +32,7 @@ public class CellsPerpetualDecorator extends DecoratingThread {
 	 * This set is kept in-between calls to {@link #update(Level)}, as the
 	 * previous' call state is used to clear the panel the next time.
 	 */
-	private @Nullable Set<Point> visibles;
+	private @Nullable Set<Coord> visibles;
 
 	/**
 	 * A fresh instance.
@@ -45,7 +45,7 @@ public class CellsPerpetualDecorator extends DecoratingThread {
 
 	@Override
 	protected void update(Level l) {
-		final Collection<IAnimateElement> players = game.getPlayers();
+		final Collection<IAnimateElement> players = game.getPlayers(true);
 		if (players.isEmpty())
 			return;
 
@@ -73,7 +73,7 @@ public class CellsPerpetualDecorator extends DecoratingThread {
 		boolean lightsRefresh = false;
 		boolean fgRefresh = false;
 
-		for (Point visible : visibles) {
+		for (Coord visible : visibles) {
 			final int x = visible.x;
 			final int y = visible.y;
 			final int i = staticLighting[x][y];
@@ -118,7 +118,7 @@ public class CellsPerpetualDecorator extends DecoratingThread {
 	private void clearLightsPanel(SquidPanel lightsPanel) {
 		if (visibles == null)
 			return;
-		for (Point p : visibles)
+		for (Coord p : visibles)
 			lightsPanel.clear(p.x, p.y);
 	}
 }

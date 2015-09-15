@@ -26,16 +26,28 @@ public interface IRace {
 	 */
 	public double getSightDistance();
 
+	/**
+	 * @return The smartness of members of this race.
+	 */
+	public Intelligence getIntelligence();
+
 	public static final int BASE_DELAY = 100;
 
 	public static final double BASE_SIGHT_DISTANCE = 8;
 
-	public static final IRace DWARF = new IRace.Impl("dwarf", BASE_DELAY, BASE_SIGHT_DISTANCE);
-	public static final IRace ELF = new IRace.Impl("elf", BASE_DELAY - 10, BASE_SIGHT_DISTANCE + 2);
-	public static final IRace HUMAN = new IRace.Impl("human", BASE_DELAY, BASE_SIGHT_DISTANCE);
+	public static final IRace DWARF = new IRace.Impl("dwarf", BASE_DELAY, BASE_SIGHT_DISTANCE,
+			Intelligence.NORMAL);
+	public static final IRace ELF = new IRace.Impl("elf", BASE_DELAY - 10, BASE_SIGHT_DISTANCE + 2,
+			Intelligence.SMART);
+	public static final IRace GOBLIN = new IRace.Impl("goblin", BASE_DELAY, BASE_SIGHT_DISTANCE,
+			Intelligence.SMART);
+	public static final IRace HUMAN = new IRace.Impl("human", BASE_DELAY, BASE_SIGHT_DISTANCE,
+			Intelligence.NORMAL);
+	public static final IRace RAT = new IRace.Impl("goblin", BASE_DELAY, BASE_SIGHT_DISTANCE,
+			Intelligence.DUMB);
 	/** The race for most monsters */
 	public static final IRace VANILLA_MONSTER = new IRace.Impl("vanilla monster", BASE_DELAY,
-			BASE_SIGHT_DISTANCE);
+			BASE_SIGHT_DISTANCE, Intelligence.NORMAL);
 
 	/**
 	 * @author Clément Hurlin
@@ -48,10 +60,13 @@ public interface IRace {
 
 		protected final double sightDistance;
 
-		public Impl(String name, int delay, double sightDistance) {
+		protected final Intelligence intelligence;
+
+		public Impl(String name, int delay, double sightDistance, Intelligence intelligence) {
 			this.delay = delay;
 			this.name = name;
 			this.sightDistance = sightDistance;
+			this.intelligence = intelligence;
 		}
 
 		@Override
@@ -70,10 +85,24 @@ public interface IRace {
 		}
 
 		@Override
+		public Intelligence getIntelligence() {
+			return intelligence;
+		}
+
+		@Override
 		public String toString() {
 			return String.format("Race:%s, delay:%d, sightDistance:%d", getName(), getDelay(),
 					getSightDistance());
 		}
 
+	}
+
+	/**
+	 * Whether a monster is smart or not.
+	 * 
+	 * @author Clément Hurlin
+	 */
+	public static enum Intelligence {
+		DUMB, NORMAL, SMART
 	}
 }

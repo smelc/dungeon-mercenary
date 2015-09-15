@@ -37,7 +37,10 @@ public class PlayerTurnEvent implements IEvent {
 
 	@Override
 	public boolean permanent() {
-		/* In case a player could resuscitate another player, this would be useful */
+		/*
+		 * In case a player could resuscitate another player, this would be
+		 * useful
+		 */
 		return true;
 	}
 
@@ -62,6 +65,14 @@ public class PlayerTurnEvent implements IEvent {
 		try {
 			while (true) {
 				final KeyEvent ke = hgkl.take();
+				final boolean toggleOmniscience = interpretation.isOmniscienceToggle(ke);
+				if (toggleOmniscience) {
+					Game.GLOBAL.omniscient = !Game.GLOBAL.omniscient;
+					game.updateMaps(true);
+					/* Because it doesn't consume a turn: */
+					continue;
+				}
+
 				final Direction d = interpretation.getDirection(ke);
 				if (d != null) {
 					final boolean done = game.tryMove(player, d);

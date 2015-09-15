@@ -1,14 +1,15 @@
 package com.hgames.shared.grid;
 
-import java.awt.Point;
 import java.util.Iterator;
 
+import squidpony.squidmath.Coord;
+
 /**
- * Iterators that return instances of {@link Point} and that are useful in
+ * Iterators that return instances of {@link Coord} and that are useful in
  * roguelikes.
  * 
  * @author Clément Hurlin
  */
-public interface GridIterator extends Iterator<Point> {
+public interface GridIterator extends Iterator<Coord> {
 
 }

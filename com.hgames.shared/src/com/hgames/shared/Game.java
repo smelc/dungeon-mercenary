@@ -2,9 +2,7 @@ package com.hgames.shared;
 
 import java.awt.BorderLayout;
 import java.awt.Container;
-import java.awt.Point;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -17,6 +15,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.SColor;
 import squidpony.squidgrid.gui.SquidPanel;
+import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 import com.hgames.shared.grid.Constants;
@@ -27,6 +26,7 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.panels.InfoPanel;
@@ -115,7 +115,9 @@ public class Game {
 	 */
 	protected final ITeam thisTeam;
 
-	public static final ITeam MONSTERS_TEAM = new ITeam.Impl("monsters' team");
+	public static final ITeam MONSTERS_TEAM = new ITeam.Impl("monsters' team", true);
+
+	public static final Global GLOBAL = new Global();
 
 	public Game(String title, LevelGenerator lg, List<IPlayerInput> players) {
 		if (players.isEmpty())
@@ -183,14 +185,14 @@ public class Game {
 		frame.addKeyListener(keyListener);
 
 		this.players = new ArrayList<>();
-		this.thisTeam = new ITeam.Impl("player's team");
+		this.thisTeam = new ITeam.Impl("player's team", false);
 
 		this.current = generateDeeperLevel();
 		{
-			final Point arch = this.current.getStartingArch();
+			final Coord arch = this.current.getStartingArch();
 
 			for (IPlayerInput playerInput : players) {
-				final Point p = this.current.placePlayer(arch.x, arch.y - 1);
+				final Coord p = this.current.placePlayer(arch.x, arch.y - 1);
 				final IAnimateElement player = GridElements.createPlayer(playerInput, Constants.AT, p.x, p.y,
 						30, SColor.WHITE, thisTeam);
 				this.players.add(player);
@@ -198,7 +200,7 @@ public class Game {
 			}
 		}
 
-		updateMaps();
+		updateMaps(true);
 
 		this.frame.pack();
 	}
@@ -258,10 +260,22 @@ public class Game {
 	}
 
 	/**
-	 * @return A copy of the current players.
+	 * @param liveOnly
+	 *            Whether to filter away dead players.
+	 * @return The current players.
 	 */
-	public Collection<IAnimateElement> getPlayers() {
-		return Collections.unmodifiableList(new ArrayList<>(players));
+	/* We don't care if it's a view or a copy. Not documenting it. */
+	public List<IAnimateElement> getPlayers(boolean liveOnly) {
+		if (liveOnly) {
+			final List<IAnimateElement> result = new ArrayList<>();
+			for (IAnimateElement player : players) {
+				if (!player.isDead())
+					result.add(player);
+			}
+			return result;
+		} else {
+			return Collections.unmodifiableList(players);
+		}
 	}
 
 	/**
@@ -272,41 +286,61 @@ public class Game {
 	}
 
 	/**
-	 * Try to move {@code player} to {@code d}.
+	 * Try to move {@code element} to {@code d}.
 	 * 
 	 * <p>
 	 * This method should NOT be called from the EDT.
 	 * </p>
 	 * 
-	 * @param player
-	 *            The player that wanna move.
+	 * @param element
+	 *            The player/monster that wanna move.
 	 * @param d
 	 * @return Whether the move could be resolved. If {@code false} it means
-	 *         {@code player} did not consume its turn.
+	 *         {@code element} did not consume its turn.
 	 */
-	public boolean tryMove(IAnimateElement player, Direction d) {
-		final IMoveResolution imv = current.canGo(messages, player, d, detail);
+	public boolean tryMove(IAnimateElement element, Direction d) {
+		final IMoveResolution imv = current.canGo(messages, element, d, detail);
+		final boolean player = element.isPlayer();
 		switch (imv.getKind()) {
 		case BUMP_ANIMATE:
-			// FIXME CH Implement me
-			return true;
+			if (element.isPlayer()) {
+				/* FIXME CH Implement ME */
+				return true;
+			} else {
+				final BumpAnimateMoveResolution bamv = (BumpAnimateMoveResolution) imv;
+				final IAnimateElement other = bamv.getBumpedInto();
+				if (element.getTeam().equals(other.getTeam()))
+					/*
+					 * Because monsters should not bump into team members, tell
+					 * caller it did nothing.
+					 */
+					return false;
+				else {
+					/* FIXME CH Implement me */
+					return true;
+				}
+			}
 		case BUMP_INANIMATE:
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imv;
 			final String msg = bimr.getMessage();
-			if (msg != null) {
+			if (msg != null && player) {
 				infoPanel.write(msg, null);
 				refreshInfoPanel();
 			}
 			return false;
 		case CAN_GO:
-			current.move(player, d, mapFGPanel);
-			updateMaps();
+			current.move(element, d, mapFGPanel);
+			updateMaps(player);
 			return true;
 		}
 		throw new IllegalStateException("Unmatched kind: " + imv.getKind());
 	}
 
-	protected void updateMaps() {
+	/**
+	 * @param fow
+	 *            Whether to update the fog of war map.
+	 */
+	public void updateMaps(boolean fow) {
 		final Level.Layers layers = current.getLayersToDrawFor(this.players);
 		/*
 		 * XXX Could be optimized, by putting only the diff with the previous
@@ -319,26 +353,32 @@ public class Game {
 			for (int y = 0; y < mapHeight; y++) {
 
 				/* fog of war */
-				fowPanel.put(x, y, layers.fow[x][y]);
+				if (fow)
+					fowPanel.put(x, y, layers.fow[x][y]);
 				/* background */
 				mapBGPanel.put(x, y, layers.bgColors[x][y]);
 			}
 		}
 
-		refreshAll();
+		refresh(fow);
 	}
 
 	protected void refreshInfoPanel() {
 		runInEDT(() -> infoPanel.refresh());
 	}
 
-	protected void refreshAll() {
+	/**
+	 * @param fow
+	 *            Whether to refresh the fog of war panel.
+	 */
+	protected void refresh(boolean fow) {
 		runInEDT(() -> {
 			infoPanel.refresh();
 
 			mapBGPanel.refresh();
 			lightsPanel.refresh();
-			fowPanel.refresh();
+			if (fow)
+				fowPanel.refresh();
 			mapFGPanel.refresh();
 		});
 	}

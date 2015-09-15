@@ -1,9 +1,24 @@
 package com.hgames.shared.scheduling;
 
+import java.util.Comparator;
+import java.util.List;
+import java.util.PriorityQueue;
+import java.util.Queue;
+
 import org.eclipse.jdt.annotation.Nullable;
 
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.Radius;
+import squidpony.squidmath.AStarSearch;
+import squidpony.squidmath.Coord;
+
 import com.hgames.shared.Game;
+import com.hgames.shared.IRace.Intelligence;
+import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.level.Level;
+import com.hgames.shared.monster.MonsterAIState;
 
 /**
  * The event that makes a monster take its turn.
@@ -37,7 +52,44 @@ public class MonsterTurnEvent implements IEvent {
 
 	@Override
 	public void run() {
-		/* FIXME CH IMPLEMENT ME */
+		final Level level = game.getCurrentLevel();
+		if (level == null)
+			return;
+
+		final MonsterAIState mas = monster.getAIState();
+
+		switch (mas.getState()) {
+		case SLEEPING:
+			/* Nothing to do */
+			return;
+		case HUNTING: {
+			final IAnimateElement hunted = mas.getHunted();
+			/* TODO Call DijkstraMap */
+			return;
+		}
+		case WANDERING: {
+			Coord target = mas.getWanderingTarget();
+			final boolean novel = target == null || target.equals(monster.toCoord());
+			if (novel)
+				/*
+				 * Monster has no target, or reached its existing target. Choose
+				 * a new one.
+				 */
+				target = chooseWanderingTarget();
+			final IAnimateElement hunted = chooseFreshHuntingTarget(level);
+			if (hunted == null) {
+				/* Wander */
+				if (novel)
+					startWander(level, mas, target);
+				else
+					tryWander(level, mas, false);
+			} else {
+				/* Try hunting */
+			}
+			return;
+		}
+		}
+		throw new IllegalStateException("Unmatched value: " + mas.getState());
 	}
 
 	@Override
@@ -50,4 +102,136 @@ public class MonsterTurnEvent implements IEvent {
 		return new MonsterTurnEvent(game, monster);
 	}
 
+	protected void startWander(Level level, MonsterAIState mas, @Nullable Coord target) {
+		if (target == null)
+			return;
+		final double[][] aStarSearch = level.getGrid().getAStarSearchMap();
+		final Queue<Coord> path = new AStarSearch(aStarSearch, AStarSearch.SearchType.CHEBYSHEV).path(
+				monster.getX(), monster.getY(), target.getX(), target.getY());
+		// assert pathAvoidWalls(level, path.toArray());
+		if (path.isEmpty())
+			/* Beuh, stuck */
+			return;
+		mas.setWandering(target, path);
+		tryWander(level, mas, true);
+		/* tryWanderHarder? */
+	}
+
+	/**
+	 * @param level
+	 * @param mas
+	 * @param start
+	 *            Whether the monster started wandering now.
+	 */
+	private boolean tryWander(Level level, MonsterAIState mas, boolean start) {
+		final Coord next = mas.peekWander();
+		if (next == null)
+			return false;
+		final Direction[] ds = getDirection(monster, next);
+		int roll = 0;
+		/*
+		 * We do not need to check whether diagonal movements are possible,
+		 * because if a diagonal move isn't possible, 'ds' contains the
+		 * alternatives.
+		 */
+		for (Direction d : ds) {
+			final boolean success = game.tryMove(monster, d);
+			if (success) {
+				if (roll == 0)
+					mas.pollWander();
+				/* else: 'next' wasn't reached, hence it should not be popped */
+				return true;
+			}
+			roll++;
+		}
+		return false;
+	}
+
+	protected @Nullable Coord chooseWanderingTarget() {
+		final Level current = game.getCurrentLevel();
+		if (current == null)
+			/* Weird */
+			return null;
+		return game.getDetailRNG().getRandomElement(current.getWalkables());
+	}
+
+	private @Nullable IAnimateElement chooseFreshHuntingTarget(Level level) {
+		final IAnimateElement chosen = chooseFreshHuntingTarget0(level);
+		if (chosen == null)
+			return null;
+		final double sightDistance = monster.getRace().getSightDistance();
+		if (!monster.getAttributes().clairvoyant
+				&& sightDistance + 3 < distance(monster.toCoord(), chosen.toCoord()))
+			/* Too far */
+			return null;
+		else
+			return chosen;
+	}
+
+	protected @Nullable IAnimateElement chooseFreshHuntingTarget0(Level level) {
+		final Coord start = monster.toCoord();
+		final Intelligence intel = monster.getRace().getIntelligence();
+		switch (intel) {
+		case DUMB: {
+			final List<IAnimateElement> players = game.getPlayers(true);
+			return players.isEmpty() ? null : game.getDetailRNG().getRandomElement(players);
+		}
+		case NORMAL:
+		case SMART: {
+			final PriorityQueue<TargetAndDistance> queue = new PriorityQueue<TargetAndDistance>(
+					TargetAndDistance.COMP);
+			for (IAnimateElement player : game.getPlayers(true))
+				queue.add(new TargetAndDistance(player, distance(start, player.toCoord())));
+			final TargetAndDistance td = queue.poll();
+			return td == null ? null : td.target;
+		}
+		}
+		throw new IllegalStateException("Unmatched value: " + intel);
+	}
+
+	/**
+	 * @return The directions (by order of bestness) for {@code e} to go to
+	 *         {@code next}.
+	 */
+	private Direction[] getDirection(IAnimateElement e, Coord next) {
+		final int startx = e.getX();
+		final int starty = e.getY();
+		Direction[] result = Direction.toGoTo(startx, starty, next.getX(), next.getY());
+		if (result == null)
+			result = new Direction[0];
+		return result;
+	}
+
+	static class TargetAndDistance {
+		final IAnimateElement target;
+		final double distance;
+
+		static final Comparator<TargetAndDistance> COMP = new Comparator<TargetAndDistance>() {
+			@Override
+			public int compare(TargetAndDistance o1, TargetAndDistance o2) {
+				return Double.compare(o1.distance, o2.distance);
+			}
+		};
+
+		TargetAndDistance(IAnimateElement target, double distance) {
+			this.target = target;
+			this.distance = distance;
+		}
+	}
+
+	@SuppressWarnings("unused")
+	private boolean pathAvoidWalls(Level current, Object[] path) {
+		final Grid g = current.getGrid();
+		final IStackedGridElements[][] map = g.getMap();
+		for (Object o : path) {
+			final Coord c = (Coord) o;
+			if (map[c.x][c.y].isWall())
+				return false;
+		}
+		return true;
+	}
+
+	private static double distance(Coord c1, Coord c2) {
+		return Radius.SPHERE.radius(c1.getX(), c1.getY(), c2.getX(), c2.getY());
+	}
 }

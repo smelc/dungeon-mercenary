@@ -24,6 +24,8 @@ public class KeyEventInterpretation {
 	protected final Set<Integer> down;
 	protected final Set<Integer> downright;
 
+	protected final Integer omniscienceToggle;
+
 	public KeyEventInterpretation() {
 		this.right = setOf(KeyEvent.VK_L, KeyEvent.VK_KP_RIGHT, KeyEvent.VK_RIGHT, KeyEvent.VK_NUMPAD6);
 		this.upright = setOf(KeyEvent.VK_U, KeyEvent.VK_NUMPAD9);
@@ -33,6 +35,7 @@ public class KeyEventInterpretation {
 		this.downleft = setOf(KeyEvent.VK_B, KeyEvent.VK_NUMPAD1);
 		this.down = setOf(KeyEvent.VK_J, KeyEvent.VK_KP_DOWN, KeyEvent.VK_DOWN);
 		this.downright = setOf(KeyEvent.VK_N, KeyEvent.VK_NUMPAD3);
+		this.omniscienceToggle = KeyEvent.getExtendedKeyCodeForChar('~');
 	}
 
 	/**
@@ -60,6 +63,10 @@ public class KeyEventInterpretation {
 			return Direction.DOWN_RIGHT;
 		else
 			return null;
+	}
+
+	public boolean isOmniscienceToggle(KeyEvent ke) {
+		return omniscienceToggle.equals(ke.getExtendedKeyCode());
 	}
 
 	private static Set<Integer> setOf(Integer... is) {

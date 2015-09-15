@@ -10,6 +10,7 @@ import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
 
 import com.hgames.shared.grid.Constants;
@@ -519,6 +520,27 @@ public interface IStackedGridElements {
 
 		@Override
 		public final boolean canInitiallyPutWalker() {
+			return false;
+		}
+
+		/**
+		 * @param map
+		 * @param config
+		 *            How to interpret {@code map}'s symbols.
+		 * @return Whether {@code this} is adjacent to a non-wall cell.
+		 */
+		public final boolean isAdjacentToStackable(char[][] map, IGridConfiguration config) {
+			final int x = getX();
+			final int y = getY();
+			final int width = map.length;
+			final int height = width == 0 ? 0 : map[0].length;
+			for (Direction d : Direction.values()) {
+				final int adjacentx = x + d.deltaX;
+				final int adjacenty = y + d.deltaY;
+				if (0 <= adjacentx && adjacentx < width && 0 <= adjacenty && adjacenty < height
+						&& !config.isWall(map[adjacentx][adjacenty]))
+					return true;
+			}
 			return false;
 		}
 

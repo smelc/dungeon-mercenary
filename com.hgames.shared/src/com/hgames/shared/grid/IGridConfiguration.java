@@ -1,12 +1,11 @@
 package com.hgames.shared.grid;
 
-import org.eclipse.jdt.annotation.Nullable;
-
-import com.hgames.shared.gridelement.IGridElement;
+import com.hgames.shared.gridelement.IStackedGridElements;
 
 /**
  * The configuration of a grid. It describes what the symbols mean in grids,
- * i.e. {@code char[][]} arrays.
+ * i.e. {@code char[][]} arrays. This type is used when initializing grids, afterwards
+ * {@link IStackedGridElements} takes control.
  * 
  * @author Clément Hurlin
  */
@@ -29,14 +28,6 @@ public interface IGridConfiguration {
 
 	/**
 	 * @param c
-	 * @return {code true} if {@code c} is neither a monster nor a player.
-	 */
-	public default boolean isInanimate(char c) {
-		return isWall(c) || isWater(c) || isTrap(c);
-	}
-
-	/**
-	 * @param c
 	 * @return Whether a player or monster can be on {@code c}.
 	 */
 	public boolean isTraversable(char c);
@@ -45,36 +36,6 @@ public interface IGridConfiguration {
 	 * @return Characters that depict an empty walkable cell.
 	 */
 	public char getEmpty();
-
-	/**
-	 * @param ges
-	 * @return What to draw when there are all {@code ges} elements on a
-	 *         location. Or {@code null} to draw nothing.
-	 */
-	public @Nullable default Character draw(IGridElement[] ges) {
-		switch (ges.length) {
-		case 0:
-			return '.';
-		case 1:
-			return ges[0].getSymbol();
-		default:
-			Character c = null;
-			int nbInanimate = 0;
-			for (IGridElement ge : ges) {
-				final char sym = ge.getSymbol();
-				if (isInanimate(sym)) {
-					nbInanimate++;
-					if (nbInanimate == 2)
-						throw new IllegalStateException(
-								"Two inanimate objects should not be at the same location");
-					if (c == null)
-						c = sym;
-				} else
-					c = sym;
-			}
-			return c;
-		}
-	}
 
 	public static final IGridConfiguration DEFAULT_CONFIG = new IGridConfiguration() {
 

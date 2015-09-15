@@ -36,7 +36,7 @@ public interface IMonsterGenerator {
 		 * contains increasing successive naturals, i.e. it is of the form [0,
 		 * 0, 1, 2, 2, 2]. When generating a monster, an index of this list is
 		 * randomly chosen, and the natural at this index is given as
-		 * {@link #generate(RNG, int, int)}'s second parameter.
+		 * {@link #generate(RNG, int, int, boolean)}'s second parameter.
 		 */
 
 		protected final int[] distribution;
@@ -44,8 +44,9 @@ public interface IMonsterGenerator {
 		/**
 		 * @param distribution
 		 *            The distribution to generate monsters. Calls to
-		 *            {@link #generate(RNG, int, int)} guarantee that the first
-		 *            parameter will be less that the size of this array.
+		 *            {@link #generate(RNG, int, int, boolean)} guarantee that
+		 *            the first parameter will be less that the size of this
+		 *            array.
 		 * @throws IllegalStateException
 		 *             If {@code distribution} is empty.
 		 */
@@ -78,7 +79,8 @@ public interface IMonsterGenerator {
 						/* 1/100 chance to get an even larger number */
 						sz++;
 				}
-				result.addAll(generate(detail, distribution[detail.nextInt(distribution.length)], sz));
+				result.addAll(generate(detail, distribution[detail.nextInt(distribution.length)], sz,
+						getInitialSleepingState(detail)));
 				size += sz;
 			}
 			return result;
@@ -90,8 +92,12 @@ public interface IMonsterGenerator {
 		 * @param nb
 		 *            The number of monsters to create. It should not be > 9,
 		 *            because it doesn't fit well for groups.
+		 * @param sleeping
+		 *            Whether the monster is initially sleeping.
 		 */
-		protected abstract List<IAnimateElement> generate(RNG detail, int idx, int nb);
+		protected abstract List<IAnimateElement> generate(RNG detail, int idx, int nb, boolean sleeping);
+
+		protected abstract boolean getInitialSleepingState(RNG detail);
 	}
 
 }

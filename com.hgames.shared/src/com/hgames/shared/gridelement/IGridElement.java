@@ -1,9 +1,10 @@
 package com.hgames.shared.gridelement;
 
 import java.awt.Color;
-import java.awt.Point;
 
-import com.hgames.shared.Points;
+import squidpony.squidmath.Coord;
+
+import com.hgames.shared.Coords;
 
 /**
  * Something that is on the grid.
@@ -33,8 +34,8 @@ public interface IGridElement {
 	/**
 	 * @return {@code this}' coordinates.
 	 */
-	public default Point toPoint() {
-		return Points.get(getX(), getY());
+	public default Coord toCoord() {
+		return Coords.get(getX(), getY());
 	}
 
 	/**

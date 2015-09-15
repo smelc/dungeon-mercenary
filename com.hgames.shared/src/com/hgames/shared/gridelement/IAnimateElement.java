@@ -9,6 +9,7 @@ import com.hgames.shared.IRace;
 import com.hgames.shared.Inventory;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IWeapon;
+import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.team.ITeam;
 
 /**
@@ -44,6 +45,13 @@ public interface IAnimateElement extends IGridElement {
 	public @Nullable IGroup getGroup();
 
 	/**
+	 * @return The AI state of this monster.
+	 * @throws IllegalStateException
+	 *             If {@link #isPlayer()} holds.
+	 */
+	public MonsterAIState getAIState();
+
+	/**
 	 * @param group
 	 */
 	public void setGroup(IGroup group);
@@ -54,6 +62,11 @@ public interface IAnimateElement extends IGridElement {
 	public @Nullable Inventory getInventory();
 
 	public @Nullable IWeapon getWielded();
+
+	/**
+	 * @return {@code this}' attributes.
+	 */
+	public Attributes getAttributes();
 
 	/**
 	 * Make {@code elements} a group.
@@ -88,12 +101,20 @@ public interface IAnimateElement extends IGridElement {
 
 		protected final boolean isPlayer;
 
+		protected final @Nullable MonsterAIState mas;
+		protected final @Nullable Attributes attrs;
+
 		protected @Nullable IGroup group;
 
 		protected @Nullable Inventory inventory;
 
+		/**
+		 * @param mas
+		 *            Can be {@code null} iff {@code isPlayer} is {@code false}.
+		 */
 		public Impl(IRace race, String name, char sym, int x, int y, int health, Color fgColor,
-				boolean isPlayer, ITeam team) {
+				boolean isPlayer, ITeam team, @Nullable MonsterAIState mas, @Nullable Attributes attrs) {
+			assert isPlayer == (mas == null) : "Only monsters should have a MonsterAIState";
 			this.race = race;
 			this.name = name;
 			if (x < 0)
@@ -109,6 +130,8 @@ public interface IAnimateElement extends IGridElement {
 			this.fgColor = fgColor;
 			this.team = team;
 			this.isPlayer = isPlayer;
+			this.mas = mas;
+			this.attrs = attrs == null ? Attributes.NONE : attrs;
 		}
 
 		@Override
@@ -188,6 +211,18 @@ public interface IAnimateElement extends IGridElement {
 		}
 
 		@Override
+		public MonsterAIState getAIState() {
+			if (isPlayer())
+				throw new IllegalStateException();
+			return mas;
+		}
+
+		@Override
+		public Attributes getAttributes() {
+			return attrs;
+		}
+
+		@Override
 		public @Nullable Inventory getInventory() {
 			return inventory;
 		}
@@ -215,4 +250,20 @@ public interface IAnimateElement extends IGridElement {
 
 	}
 
+	/**
+	 * Boolean specificities of monsters.
+	 * 
+	 * @author Clément Hurlin
+	 */
+	public static final class Attributes {
+
+		public final boolean clairvoyant;
+
+		public static final Attributes NONE = new Attributes(false);
+
+		public Attributes(boolean clairvoyant) {
+			this.clairvoyant = clairvoyant;
+		}
+
+	}
 }

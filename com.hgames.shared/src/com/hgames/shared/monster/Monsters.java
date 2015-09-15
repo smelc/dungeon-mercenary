@@ -2,9 +2,12 @@ package com.hgames.shared.monster;
 
 import java.awt.Color;
 
+import org.eclipse.jdt.annotation.Nullable;
+
 import com.hgames.shared.IRace;
 import com.hgames.shared.color.Colors;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.team.ITeam;
 
 /**
@@ -25,6 +28,7 @@ public class Monsters {
 
 	private static final Color KOBOLD_COLOR = new Color(126, 85, 39);
 
+	private static final Color CLAIRVOYANT_COLOR = new Color(0, 240, 255);
 	private static final Color LEADER_COLOR = new Color(163, 0, 0);
 
 	private static final Color RAT_COLOR = Colors.newUniform(115);
@@ -33,24 +37,27 @@ public class Monsters {
 	/**
 	 * @return A goblin at (0, 0).
 	 */
-	public static IAnimateElement newGoblin(ITeam team, boolean leader) {
-		return new IAnimateElement.Impl(IRace.VANILLA_MONSTER, "goblin" + (leader ? " leader" : ""), 'g', 0,
-				0, GOBLIN_HEALTH, leader ? LEADER_COLOR : GOBLIN_COLOR, false, team);
+	public static IAnimateElement newGoblin(ITeam team, boolean leader, MonsterAIState mas, Attributes attrs) {
+		return new IAnimateElement.Impl(IRace.GOBLIN, "goblin" + (leader ? " leader" : ""), 'g', 0, 0,
+				GOBLIN_HEALTH,
+				leader ? LEADER_COLOR : (attrs.clairvoyant ? CLAIRVOYANT_COLOR : GOBLIN_COLOR), false, team,
+				mas, attrs);
 	}
 
 	/**
 	 * @return A kobold at (0, 0).
 	 */
-	public static IAnimateElement newKobold(ITeam team) {
+	public static IAnimateElement newKobold(ITeam team, MonsterAIState mas) {
 		return new IAnimateElement.Impl(IRace.VANILLA_MONSTER, "kobold", 'k', 0, 0, KOBOLD_HEALTH,
-				KOBOLD_COLOR, false, team);
+				KOBOLD_COLOR, false, team, mas, null);
 	}
 
 	/**
 	 * @return A rat at (0, 0).
 	 */
-	public static IAnimateElement newRat(ITeam team, boolean leader) {
-		return new IAnimateElement.Impl(IRace.VANILLA_MONSTER, leader ? "giant rat" : "rat", 'r', 0, 0,
-				leader ? RAT_LEADER_HEALTH : RAT_HEALTH, leader ? RAT_LEADER_COLOR : RAT_COLOR, false, team);
+	public static IAnimateElement newRat(ITeam team, boolean leader, MonsterAIState mas) {
+		return new IAnimateElement.Impl(IRace.RAT, leader ? "giant rat" : "rat", 'r', 0, 0,
+				leader ? RAT_LEADER_HEALTH : RAT_HEALTH, leader ? RAT_LEADER_COLOR : RAT_COLOR, false, team,
+				mas, null);
 	}
 }

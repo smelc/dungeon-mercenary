@@ -1,13 +1,13 @@
 package com.hgames.shared.grid;
 
-import java.awt.Point;
 import java.util.NoSuchElementException;
 
 import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
 
-import com.hgames.shared.Points;
+import com.hgames.shared.Coords;
 
 /**
  * Useful instances of {@link GridIterator}.
@@ -31,7 +31,7 @@ public class GridIterators {
 		 * The point whose character was returned by the previous call to
 		 * {@link #next()}, or {@code null} if none.
 		 */
-		protected @Nullable Point previous;
+		protected @Nullable Coord previous;
 
 		/**
 		 * A fresh iterator.
@@ -60,12 +60,12 @@ public class GridIterators {
 		}
 
 		@Override
-		public Point next() {
+		public Coord next() {
 			if (previous == null) {
 				if (gridIsEmpty())
 					throw new NoSuchElementException("Iterator on an empty grid has no next element");
 				else {
-					previous = Points.get(0, height - 1);
+					previous = Coords.get(0, height - 1);
 					return previous;
 				}
 			} else {
@@ -75,12 +75,12 @@ public class GridIterators {
 						throw new NoSuchElementException(
 								"Bottom left to top right iterator has no more element");
 					else {
-						previous = Points.get(0, previous.y - 1);
+						previous = Coords.get(0, previous.y - 1);
 						return previous;
 					}
 
 				} else {
-					previous = Points.get(previous.x + 1, previous.y);
+					previous = Coords.get(previous.x + 1, previous.y);
 					return previous;
 				}
 			}
@@ -102,14 +102,14 @@ public class GridIterators {
 		 *             If there's no point above the last point returned by
 		 *             {@link #next()}.
 		 */
-		public Point above() {
+		public Coord above() {
 			if (previous == null)
 				throw new IllegalStateException("next() should be called before above()");
 			else {
 				if (previous.y == 0)
 					throw new NoSuchElementException("There's no element above the first row");
 				else
-					return Points.get(previous.x, previous.y - 1);
+					return Coords.get(previous.x, previous.y - 1);
 			}
 		}
 
@@ -133,7 +133,7 @@ public class GridIterators {
 		protected final int width;
 		protected final int height;
 
-		protected @Nullable Point previous;
+		protected @Nullable Coord previous;
 
 		protected final int xstart;
 		protected final int ystart;
@@ -177,29 +177,29 @@ public class GridIterators {
 			return findNext(true) != null;
 		}
 
-		protected @Nullable Point findNext(boolean mute) {
+		protected @Nullable Coord findNext(boolean mute) {
 			if (previous == null) {
 				if (maxDistanceFromStart == 0)
 					/* This is an empty iterator */
 					return null;
 
 				/* Iterator is pristine */
-				return Points.get(xstart + 1, ystart);
+				return Coords.get(xstart + 1, ystart);
 			}
 
-			final Point pprevious = previous;
+			final Coord pprevious = previous;
 			final int dfs = distanceFromStart;
 			final int iis = indexInStreak;
 			final Direction pdirection = direction;
 
-			final Point result;
+			final Coord result;
 			if (direction == Direction.RIGHT && indexInStreak == streakBound) {
 				/* Enlarge the square */
 				if (distanceFromStart == maxDistanceFromStart)
 					result = null;
 				else {
 					distanceFromStart++;
-					result = Points.get(xstart + distanceFromStart, ystart);
+					result = Coords.get(xstart + distanceFromStart, ystart);
 				}
 			} else {
 				if (indexInStreak == streakBound) {
@@ -211,7 +211,7 @@ public class GridIterators {
 					indexInStreak++;
 				}
 
-				result = Points.get(previous.x + direction.deltaX, previous.y + direction.deltaY);
+				result = Coords.get(previous.x + direction.deltaX, previous.y + direction.deltaY);
 			}
 
 			if (!mute) {
@@ -225,8 +225,8 @@ public class GridIterators {
 		}
 
 		@Override
-		public Point next() {
-			final Point next = findNext(true);
+		public Coord next() {
+			final Coord next = findNext(true);
 			if (next == null)
 				throw new NoSuchElementException();
 			return next;
@@ -260,7 +260,7 @@ public class GridIterators {
 		 *            The grid's height.
 		 * @param start
 		 */
-		public AroundCounterClockWise(int width, int height, Point start) {
+		public AroundCounterClockWise(int width, int height, Coord start) {
 			this(width, height, start.x, start.y);
 		}
 
@@ -285,8 +285,8 @@ public class GridIterators {
 		}
 
 		@Override
-		public Point next() {
-			final Point result = findNext(true);
+		public Coord next() {
+			final Coord result = findNext(true);
 			if (result == null)
 				throw new NoSuchElementException();
 			return result;
@@ -294,9 +294,9 @@ public class GridIterators {
 
 		/*
 		 * Method does not allocate anything if it returns null or if it hits
-		 * the Points cache, which is nice.
+		 * the Coords cache, which is nice.
 		 */
-		protected @Nullable Point findNext(boolean mute) {
+		protected @Nullable Coord findNext(boolean mute) {
 			Direction d = prev;
 			while (d != Direction.DOWN_RIGHT) {
 				if (d == null)
@@ -308,7 +308,7 @@ public class GridIterators {
 				if (isInGrid(x, y)) {
 					if (mute)
 						prev = d;
-					return Points.get(x, y);
+					return Coords.get(x, y);
 				}
 			}
 			return null;

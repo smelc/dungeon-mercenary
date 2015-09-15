@@ -1,7 +1,6 @@
 package com.hgames.shared.decorations;
 
 import java.awt.Color;
-import java.awt.Point;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -9,6 +8,7 @@ import java.util.Set;
 import javax.swing.SwingUtilities;
 
 import squidpony.squidgrid.gui.SquidPanel;
+import squidpony.squidmath.Coord;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.grid.IGridColors;
@@ -30,16 +30,16 @@ public class WallsPerpetualDecorator extends DecoratingThread {
 
 	@Override
 	protected void update(Level l) {
-		final Set<Point> wallsVisibleByTorches = l.getWallsVisibleByTorches();
+		final Set<Coord> wallsVisibleByTorches = l.getWallsVisibleByTorches();
 		if (wallsVisibleByTorches == null)
 			return;
 
-		final Collection<? extends IAnimateElement> players = game.getPlayers();
+		final Collection<? extends IAnimateElement> players = game.getPlayers(true);
 		final Level.Layers layers = l.getLayersToDrawFor(players);
 
 		final List<Color> litWallsColors = l.getGrid().getColors().getLitWallsFG();
 
-		for (Point wallVisibleByTorch : wallsVisibleByTorches) {
+		for (Coord wallVisibleByTorch : wallsVisibleByTorches) {
 			final int x = wallVisibleByTorch.x;
 			final int y = wallVisibleByTorch.y;
 			final char sym = layers.symbols[x][y];

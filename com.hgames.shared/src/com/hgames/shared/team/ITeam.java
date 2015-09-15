@@ -11,6 +11,11 @@ public interface ITeam {
 	public String getName();
 
 	/**
+	 * @return Whether this is a team of monsters.
+	 */
+	public boolean isMonsterTeam();
+
+	/**
 	 * The default implementation of {@link ITeam}.
 	 * 
 	 * @author Clément Hurlin
@@ -18,16 +23,23 @@ public interface ITeam {
 	public static class Impl implements ITeam {
 
 		protected final String name;
+		protected final boolean monsterTeam;
 
-		public Impl(String name) {
+		public Impl(String name, boolean monsterTeam) {
 			if (name == null)
 				throw new NullPointerException("A team's name cannot be null");
 			this.name = name;
+			this.monsterTeam = monsterTeam;
 		}
 
 		@Override
 		public String getName() {
 			return name;
+		}
+
+		@Override
+		public boolean isMonsterTeam() {
+			return monsterTeam;
 		}
 
 		@Override

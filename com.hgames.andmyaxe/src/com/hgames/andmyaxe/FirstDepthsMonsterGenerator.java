@@ -8,8 +8,10 @@ import squidpony.squidmath.RNG;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.IMonsterGenerator;
+import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.monster.Monsters;
 
 /**
@@ -84,7 +86,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 	}
 
 	@Override
-	protected List<IAnimateElement> generate(RNG detail, int idx, int nb) {
+	protected List<IAnimateElement> generate(RNG detail, int idx, int nb, boolean sleeping) {
 		if (nb <= 0) {
 			if (nb == 0)
 				System.out.println("Unexpected but harmless state in generate(RNG, int, int)");
@@ -98,7 +100,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 			/* Kobold */
 			final List<IAnimateElement> result = new ArrayList<>(nb);
 			for (int i = 0; i < nb; i++)
-				result.add(Monsters.newKobold(Game.MONSTERS_TEAM));
+				result.add(Monsters.newKobold(Game.MONSTERS_TEAM, createMAS(sleeping)));
 			return result;
 		}
 		case 1:
@@ -106,9 +108,12 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 		case 2: {
 			/* Goblin group */
 
+			/* Groups never sleep */
+			final boolean sleep = idx == 1 ? sleeping : false;
+
 			final List<IAnimateElement> result = new ArrayList<>(nb);
 			for (int i = 0; i < nb; i++)
-				result.add(Monsters.newGoblin(Game.MONSTERS_TEAM, false));
+				result.add(Monsters.newGoblin(Game.MONSTERS_TEAM, false, createMAS(sleep), Attributes.NONE));
 			if (idx == 1)
 				/* Goblin */
 				return result;
@@ -117,7 +122,9 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 				/* Add a leader ? */
 				if (detail.nextInt(3) < goblinLeaderProba)
-					result.add(Monsters.newGoblin(Game.MONSTERS_TEAM, true));
+					/* FIXME CH Clairvoyance ? */
+					result.add(Monsters
+							.newGoblin(Game.MONSTERS_TEAM, true, createMAS(sleep), Attributes.NONE));
 
 				IAnimateElement.group(result);
 				return result;
@@ -128,9 +135,11 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 		case 4: {
 			/* Rat group */
 
+			final boolean sleep = idx == 3 ? sleeping : false;
+
 			final List<IAnimateElement> result = new ArrayList<>(nb);
 			for (int i = 0; i < nb; i++)
-				result.add(Monsters.newRat(Game.MONSTERS_TEAM, false));
+				result.add(Monsters.newRat(Game.MONSTERS_TEAM, false, createMAS(sleep)));
 
 			if (idx == 3)
 				/* Rat */
@@ -140,7 +149,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 				/* Add a leader ? */
 				if (detail.nextInt(3) < ratLeaderProba)
-					result.add(Monsters.newRat(Game.MONSTERS_TEAM, true));
+					result.add(Monsters.newRat(Game.MONSTERS_TEAM, true, createMAS(sleep)));
 
 				IAnimateElement.group(result);
 
@@ -150,8 +159,18 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 		default:
 			/* Weird */
 			System.out.println("Unexpected but harmless state");
-			return generate(detail, detail.nextInt(5), nb);
+			return generate(detail, detail.nextInt(5), nb, sleeping);
 		}
+	}
+
+	protected MonsterAIState createMAS(boolean sleeping) {
+		return new MonsterAIState(sleeping ? MonsterAIState.State.SLEEPING : MonsterAIState.State.WANDERING);
+	}
+
+	@Override
+	protected boolean getInitialSleepingState(RNG detail) {
+		/* 1/3 */
+		return detail.nextInt(3) == 0;
 	}
 
 }
