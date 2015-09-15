@@ -1,6 +1,7 @@
 package com.hgames.shared;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Container;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,11 +10,13 @@ import java.util.List;
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
 import javax.swing.SwingUtilities;
+import javax.swing.event.MouseInputListener;
 
 import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.SColor;
+import squidpony.squidgrid.gui.SquidMouse;
 import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
@@ -26,6 +29,7 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.mouse.HGamesMouseInputListener;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
@@ -93,6 +97,7 @@ public class Game {
 	protected int mapHeight;
 
 	protected final HGamesKeyListener keyListener;
+	protected HGamesMouseInputListener mouseListener;
 
 	protected final List<Level> levels;
 
@@ -181,8 +186,18 @@ public class Game {
 		this.detail = new RNG();
 		this.lg = lg;
 
-		this.keyListener = new HGamesKeyListener(false);
-		frame.addKeyListener(keyListener);
+		{
+			/* Key listener */
+			this.keyListener = new HGamesKeyListener(false);
+			frame.addKeyListener(keyListener);
+
+			/* Mouse listener */
+			final MouseInputListener mil = buildMouseInputListener_();
+			/* listens for clicks and releases */
+			this.mapFGPanel.addMouseListener(mil);
+			/* listens for movement based events */
+			this.mapFGPanel.addMouseMotionListener(mil);
+		}
 
 		this.players = new ArrayList<>();
 		this.thisTeam = new ITeam.Impl("player's team", false);
@@ -203,6 +218,7 @@ public class Game {
 		updateMaps(true);
 
 		this.frame.pack();
+
 	}
 
 	/**
@@ -363,6 +379,42 @@ public class Game {
 		refresh(fow);
 	}
 
+	/**
+	 * @param path
+	 * @param color
+	 *            The color with which to highlight.
+	 */
+	public void highlight(final Coord[] path, Color color) {
+		if (path.length == 0)
+			return;
+
+		runInEDT(new Runnable() {
+			@Override
+			public void run() {
+				for (Coord c : path)
+					Game.this.fowPanel.put(c.x, c.y, color);
+				refresh(true);
+			}
+		});
+	}
+
+	/**
+	 * @param s
+	 * @param color
+	 *            The color to use, or {@code null} to use the default.
+	 */
+	public void writeInInfoPanel(final String s, final @Nullable Color color) {
+		if (s == null || s.isEmpty())
+			return;
+
+		runInEDT(new Runnable() {
+			@Override
+			public void run() {
+				infoPanel.write(s, color);
+			}
+		});
+	}
+
 	protected void refreshInfoPanel() {
 		runInEDT(new Runnable() {
 			@Override
@@ -403,8 +455,18 @@ public class Game {
 		return novel;
 	}
 
+	protected MouseInputListener buildMouseInputListener() {
+		mouseListener = new HGamesMouseInputListener(this);
+		mouseListener.setListening(true);
+		return mouseListener;
+	}
+
 	protected int getInfoPanelHeight() {
 		return 3;
+	}
+
+	private MouseInputListener buildMouseInputListener_() {
+		return new SquidMouse(mapFGPanel.cellWidth(), mapFGPanel.cellHeight(), buildMouseInputListener());
 	}
 
 	private void runInEDT(Runnable r) {

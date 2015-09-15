@@ -9,6 +9,18 @@ public class Global {
 
 	public volatile boolean omniscient;
 
+	public static final boolean DEBUG;
+
+	static {
+		boolean val;
+		try {
+			val = Boolean.valueOf(System.getProperty("com.hgames.shared.Global.debug"));
+		} catch (NumberFormatException e) {
+			val = false;
+		}
+		DEBUG = val;
+	}
+
 	public Global() {
 		this.omniscient = false;
 	}

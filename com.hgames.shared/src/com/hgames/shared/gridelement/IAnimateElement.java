@@ -85,7 +85,7 @@ public interface IAnimateElement extends IGridElement {
 			for (IAnimateElement element : elements)
 				element.setGroup(group);
 		}
-		
+
 	}
 
 	/**
@@ -254,7 +254,8 @@ public interface IAnimateElement extends IGridElement {
 
 		@Override
 		public String toString() {
-			return String.format("%s (%c) at (%d,%d) with %d health (%s)", name, sym, x, y, health, team);
+			return String.format("%s (%c) at (%d,%d) with %d health", name, sym, x, y, health,
+					(team.isMonsterTeam() ? "" : " " + team.toString()));
 		}
 
 	}

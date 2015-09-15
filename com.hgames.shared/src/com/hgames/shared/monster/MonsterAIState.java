@@ -101,6 +101,19 @@ public class MonsterAIState {
 	}
 
 	/**
+	 * This is a <b>debug</b> method.
+	 * 
+	 * @return A copy of the current path, or {@code null} if none.
+	 */
+	public @Nullable Coord[] getPathCopy() {
+		if (wanderingPath == null)
+			return null;
+		final Coord[] result = new Coord[wanderingPath.size()];
+		wanderingPath.toArray(result);
+		return result;
+	}
+
+	/**
 	 * The state of a monster.
 	 * 
 	 * @author Clément Hurlin

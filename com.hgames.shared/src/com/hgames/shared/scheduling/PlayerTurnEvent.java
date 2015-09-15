@@ -65,12 +65,14 @@ public class PlayerTurnEvent implements IEvent {
 		try {
 			while (true) {
 				final KeyEvent ke = hgkl.take();
-				final boolean toggleOmniscience = interpretation.isOmniscienceToggle(ke);
-				if (toggleOmniscience) {
+				if (interpretation.isOmniscienceToggle(ke)) {
 					Game.GLOBAL.omniscient = !Game.GLOBAL.omniscient;
 					game.updateMaps(true);
 					/* Because it doesn't consume a turn: */
 					continue;
+				} else if (interpretation.isWaiting(ke)) {
+					/* This is easy */
+					break;
 				}
 
 				final Direction d = interpretation.getDirection(ke);

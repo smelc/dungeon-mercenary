@@ -58,6 +58,8 @@ public class InfoPanel {
 	 * making the eldest entry.
 	 * 
 	 * @param s
+	 * @param c
+	 *            The color to use, or {@code null} to use the default.
 	 * @return Whether something was written.
 	 */
 	public boolean write(String s, @Nullable Color c) {
@@ -132,6 +134,8 @@ public class InfoPanel {
 	 * Write {@code lines}, assigning a new identifier to them.
 	 * 
 	 * @param lines
+	 * @param color
+	 *            The color to use, or {@code null} to use the default.
 	 */
 	protected void write(Collection<String> lines, @Nullable Color color) {
 		if (lines.isEmpty())

@@ -24,19 +24,19 @@ public class Directions {
 			if (starty == targety)
 				return null;
 			else if (starty < targety) {
-				/* start is below target, but they are on the same vertical axis */
-				final Direction[] result = new Direction[3];
-				result[0] = Direction.UP;
-				result[1] = Direction.UP_LEFT;
-				result[2] = Direction.UP_RIGHT;
-				return result;
-			} else {
-				assert targety < starty;
 				/* start is above target, but they are on the same vertical axis */
 				final Direction[] result = new Direction[3];
 				result[0] = Direction.DOWN;
 				result[1] = Direction.DOWN_LEFT;
 				result[2] = Direction.DOWN_RIGHT;
+				return result;
+			} else {
+				assert targety < starty;
+				/* start is below target, but they are on the same vertical axis */
+				final Direction[] result = new Direction[3];
+				result[0] = Direction.UP;
+				result[1] = Direction.UP_LEFT;
+				result[2] = Direction.UP_RIGHT;
 				return result;
 			}
 		} else {
@@ -78,10 +78,10 @@ public class Directions {
 						 * one
 						 */
 						result[1] = Direction.RIGHT;
-						result[2] = Direction.UP;
+						result[2] = Direction.DOWN;
 					} else {
 						/* Y difference (i.e up/down) is the most important one */
-						result[1] = Direction.UP;
+						result[1] = Direction.DOWN;
 						result[2] = Direction.RIGHT;
 						return result;
 					}

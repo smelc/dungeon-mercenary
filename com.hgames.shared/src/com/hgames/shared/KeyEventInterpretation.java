@@ -25,6 +25,7 @@ public class KeyEventInterpretation {
 	protected final Set<Integer> downright;
 
 	protected final Integer omniscienceToggle;
+	protected final Integer waiting;
 
 	public KeyEventInterpretation() {
 		this.right = setOf(KeyEvent.VK_L, KeyEvent.VK_KP_RIGHT, KeyEvent.VK_RIGHT, KeyEvent.VK_NUMPAD6);
@@ -36,6 +37,7 @@ public class KeyEventInterpretation {
 		this.down = setOf(KeyEvent.VK_J, KeyEvent.VK_KP_DOWN, KeyEvent.VK_DOWN);
 		this.downright = setOf(KeyEvent.VK_N, KeyEvent.VK_NUMPAD3);
 		this.omniscienceToggle = KeyEvent.getExtendedKeyCodeForChar('~');
+		this.waiting = KeyEvent.getExtendedKeyCodeForChar('z');
 	}
 
 	/**
@@ -69,10 +71,15 @@ public class KeyEventInterpretation {
 		return omniscienceToggle.equals(ke.getExtendedKeyCode());
 	}
 
+	public boolean isWaiting(KeyEvent ke) {
+		return waiting.equals(ke.getExtendedKeyCode());
+	}
+
 	private static Set<Integer> setOf(Integer... is) {
 		final Set<Integer> result = new HashSet<>(is.length);
 		for (Integer i : is)
 			result.add(i);
 		return result;
 	}
+
 }

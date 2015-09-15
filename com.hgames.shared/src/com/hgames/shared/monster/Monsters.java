@@ -2,8 +2,6 @@ package com.hgames.shared.monster;
 
 import java.awt.Color;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.hgames.shared.IRace;
 import com.hgames.shared.color.Colors;
 import com.hgames.shared.gridelement.IAnimateElement;
