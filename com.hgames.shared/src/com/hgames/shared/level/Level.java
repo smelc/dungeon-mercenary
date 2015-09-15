@@ -190,8 +190,6 @@ public class Level {
 						backgroundColors[i][j] = Color.BLACK;
 				}
 			}
-
-			assert Grids.all(backgroundColors, w -> w != null);
 		}
 
 		this.monsters = placeMonsters(lg, detail);

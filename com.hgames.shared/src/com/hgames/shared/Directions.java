@@ -1,0 +1,160 @@
+package com.hgames.shared;
+
+import squidpony.squidgrid.Direction;
+
+/**
+ * Utility methods regarding {@link Direction}.
+ * 
+ * @author Clément Hurlin
+ */
+public class Directions {
+
+	/**
+	 * @param startx
+	 * @param starty
+	 * @param targetx
+	 * @param targety
+	 * @return The directions to go from {@code (startx, starty)} to
+	 *         {@code (targetx, targety)}. If non-{@code null}, it is of length
+	 *         3; the first element denoting the best direction, the two
+	 *         elements following denoting alternatives.
+	 */
+	public static Direction[] toGoTo(int startx, int starty, int targetx, int targety) {
+		if (startx == targetx) {
+			if (starty == targety)
+				return null;
+			else if (starty < targety) {
+				/* start is below target, but they are on the same vertical axis */
+				final Direction[] result = new Direction[3];
+				result[0] = Direction.UP;
+				result[1] = Direction.UP_LEFT;
+				result[2] = Direction.UP_RIGHT;
+				return result;
+			} else {
+				assert targety < starty;
+				/* start is above target, but they are on the same vertical axis */
+				final Direction[] result = new Direction[3];
+				result[0] = Direction.DOWN;
+				result[1] = Direction.DOWN_LEFT;
+				result[2] = Direction.DOWN_RIGHT;
+				return result;
+			}
+		} else {
+			if (starty == targety) {
+				/* start and target are on the same horizontal axis */
+				if (startx < targetx) {
+					/*
+					 * start and target are on the same horizontal axis, start
+					 * is on the left
+					 */
+					final Direction[] result = new Direction[3];
+					result[0] = Direction.RIGHT;
+					result[1] = Direction.UP_RIGHT;
+					result[2] = Direction.DOWN_RIGHT;
+					return result;
+				} else {
+					assert targetx < startx;
+					/*
+					 * start and target are on the same horizontal axis, start
+					 * is on the right
+					 */
+					final Direction[] result = new Direction[3];
+					result[0] = Direction.LEFT;
+					result[1] = Direction.UP_LEFT;
+					result[2] = Direction.DOWN_LEFT;
+					return result;
+				}
+			} else if (starty < targety) {
+				if (startx < targetx) {
+					/* start is on the top left of the target */
+					final int xdiff = targetx - startx;
+					final int ydiff = targety - starty;
+					assert 0 < xdiff && 0 < ydiff;
+					final Direction[] result = new Direction[3];
+					result[0] = Direction.DOWN_RIGHT;
+					if (ydiff < xdiff) {
+						/*
+						 * X difference (i.e left/right) is the most important
+						 * one
+						 */
+						result[1] = Direction.RIGHT;
+						result[2] = Direction.UP;
+					} else {
+						/* Y difference (i.e up/down) is the most important one */
+						result[1] = Direction.UP;
+						result[2] = Direction.RIGHT;
+						return result;
+					}
+					return result;
+				} else {
+					assert targetx < startx;
+					/* start is on the top right of the target */
+					final int xdiff = startx - targetx;
+					final int ydiff = targety - starty;
+					assert 0 < xdiff && 0 < ydiff;
+					final Direction[] result = new Direction[3];
+					result[0] = Direction.DOWN_LEFT;
+					if (ydiff < xdiff) {
+						/*
+						 * X difference (i.e left/right) is the most important
+						 * one
+						 */
+						result[1] = Direction.LEFT;
+						result[2] = Direction.DOWN;
+					} else {
+						/* Y difference (i.e up/down) is the most important one */
+						result[1] = Direction.DOWN;
+						result[2] = Direction.LEFT;
+					}
+					return result;
+				}
+			} else {
+				assert targety < starty;
+				/* start is above target */
+				if (startx < targetx) {
+					/* start is below and on the left of the target */
+					final int xdiff = targetx - startx;
+					final int ydiff = starty - targety;
+					assert 0 < xdiff && 0 < ydiff;
+					final Direction[] result = new Direction[3];
+					result[0] = Direction.UP_RIGHT;
+					if (ydiff < xdiff) {
+						/*
+						 * X difference (i.e left/right) is the most important
+						 * one
+						 */
+						result[1] = Direction.RIGHT;
+						result[2] = Direction.UP;
+					} else {
+						/* Y difference (i.e up/down) is the most important one */
+						result[1] = Direction.UP;
+						result[2] = Direction.RIGHT;
+					}
+					return result;
+				} else {
+					assert targetx < startx;
+					/* start is below and on the right of the target */
+					final int xdiff = startx - targetx;
+					final int ydiff = starty - targety;
+					assert 0 < xdiff && 0 < ydiff;
+					final Direction[] result = new Direction[3];
+					result[0] = Direction.UP_LEFT;
+					if (ydiff < xdiff) {
+						/*
+						 * X difference (i.e left/right) is the most important
+						 * one
+						 */
+						result[1] = Direction.LEFT;
+						result[2] = Direction.UP;
+					} else {
+						/* Y difference (i.e up/down) is the most important one */
+						result[1] = Direction.UP;
+						result[2] = Direction.LEFT;
+					}
+					return result;
+				}
+			}
+		}
+	}
+
+}

@@ -340,7 +340,7 @@ public class Grid {
 	}
 
 	private boolean allAtXY(int x, int y, Collection<IGridElement> allElements) {
-		for (IGridElement ge : map[x][y].getAllElements()) {
+		for (IGridElement ge : allElements) {
 			if (ge.getX() != x || ge.getY() != y)
 				return false;
 		}

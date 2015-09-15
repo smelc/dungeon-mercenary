@@ -12,6 +12,7 @@ import squidpony.squidgrid.Radius;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
 
+import com.hgames.shared.Directions;
 import com.hgames.shared.Game;
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.grid.Grid;
@@ -196,7 +197,7 @@ public class MonsterTurnEvent implements IEvent {
 	private Direction[] getDirection(IAnimateElement e, Coord next) {
 		final int startx = e.getX();
 		final int starty = e.getY();
-		Direction[] result = Direction.toGoTo(startx, starty, next.getX(), next.getY());
+		Direction[] result = Directions.toGoTo(startx, starty, next.getX(), next.getY());
 		if (result == null)
 			result = new Direction[0];
 		return result;

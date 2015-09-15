@@ -364,22 +364,30 @@ public class Game {
 	}
 
 	protected void refreshInfoPanel() {
-		runInEDT(() -> infoPanel.refresh());
+		runInEDT(new Runnable() {
+			@Override
+			public void run() {
+				infoPanel.refresh();
+			}
+		});
 	}
 
 	/**
 	 * @param fow
 	 *            Whether to refresh the fog of war panel.
 	 */
-	protected void refresh(boolean fow) {
-		runInEDT(() -> {
-			infoPanel.refresh();
+	protected void refresh(final boolean fow) {
+		runInEDT(new Runnable() {
+			@Override
+			public void run() {
+				infoPanel.refresh();
 
-			mapBGPanel.refresh();
-			lightsPanel.refresh();
-			if (fow)
-				fowPanel.refresh();
-			mapFGPanel.refresh();
+				mapBGPanel.refresh();
+				lightsPanel.refresh();
+				if (fow)
+					fowPanel.refresh();
+				mapFGPanel.refresh();
+			}
 		});
 	}
 

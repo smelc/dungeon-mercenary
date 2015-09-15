@@ -34,9 +34,7 @@ public interface IGridElement {
 	/**
 	 * @return {@code this}' coordinates.
 	 */
-	public default Coord toCoord() {
-		return Coords.get(getX(), getY());
-	}
+	public Coord toCoord();
 
 	/**
 	 * @return Whether this element is controlled by a player.
@@ -62,9 +60,7 @@ public interface IGridElement {
 	/**
 	 * @return Whether {@code this} is dead.
 	 */
-	public default boolean isDead() {
-		return getHealth() <= 0;
-	}
+	public boolean isDead();
 
 	/**
 	 * @return The symbol with which this element is drawn.
@@ -89,5 +85,22 @@ public interface IGridElement {
 	 */
 	public static enum Kind {
 		ANIMATE, INANIMATE;
+	}
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static abstract class Skeleton implements IGridElement {
+
+		@Override
+		public Coord toCoord() {
+			return Coords.get(getX(), getY());
+		}
+
+		@Override
+		public boolean isDead() {
+			return getHealth() <= 0;
+		}
+
 	}
 }

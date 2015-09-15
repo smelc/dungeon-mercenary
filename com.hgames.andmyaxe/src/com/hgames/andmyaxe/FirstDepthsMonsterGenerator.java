@@ -126,7 +126,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 					result.add(Monsters
 							.newGoblin(Game.MONSTERS_TEAM, true, createMAS(sleep), Attributes.NONE));
 
-				IAnimateElement.group(result);
+				IAnimateElement.Util.group(result);
 				return result;
 			}
 		}
@@ -151,7 +151,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 				if (detail.nextInt(3) < ratLeaderProba)
 					result.add(Monsters.newRat(Game.MONSTERS_TEAM, true, createMAS(sleep)));
 
-				IAnimateElement.group(result);
+				IAnimateElement.Util.group(result);
 
 				return result;
 			}

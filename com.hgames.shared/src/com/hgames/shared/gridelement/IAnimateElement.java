@@ -69,20 +69,29 @@ public interface IAnimateElement extends IGridElement {
 	public Attributes getAttributes();
 
 	/**
-	 * Make {@code elements} a group.
+	 * Utilities about {@link IAnimateElement}.
 	 * 
-	 * @param elements
+	 * @author Clément Hurlin
 	 */
-	public static void group(Collection<? extends IAnimateElement> elements) {
-		final IGroup group = new IGroup.Impl(elements);
-		for (IAnimateElement element : elements)
-			element.setGroup(group);
+	public static class Util {
+
+		/**
+		 * Make {@code elements} a group.
+		 * 
+		 * @param elements
+		 */
+		public static void group(Collection<? extends IAnimateElement> elements) {
+			final IGroup group = new IGroup.Impl(elements);
+			for (IAnimateElement element : elements)
+				element.setGroup(group);
+		}
+		
 	}
 
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static class Impl implements IAnimateElement {
+	public static class Impl extends IGridElement.Skeleton implements IAnimateElement {
 
 		protected final IRace race;
 		protected String name;

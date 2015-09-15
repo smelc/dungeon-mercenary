@@ -16,9 +16,7 @@ public interface IGridConfiguration {
 	 * @return If 'c' is an empty location, i.e. a plain one where players and
 	 *         monsters can go.
 	 */
-	public default boolean isEmpty(char c) {
-		return c == getEmpty();
-	}
+	public boolean isEmpty(char c);
 
 	public boolean isWall(char c);
 
@@ -41,8 +39,7 @@ public interface IGridConfiguration {
 
 		@Override
 		public boolean isEmpty(char c) {
-			/* Squidlib's convention */
-			return Constants.DOT == c;
+			return c == getEmpty();
 		}
 
 		@Override

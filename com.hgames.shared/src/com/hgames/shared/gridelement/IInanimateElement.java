@@ -27,7 +27,7 @@ public interface IInanimateElement extends IGridElement {
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static class Impl implements IInanimateElement {
+	public static class Impl extends IGridElement.Skeleton implements IInanimateElement {
 
 		protected final String name;
 		protected char sym;

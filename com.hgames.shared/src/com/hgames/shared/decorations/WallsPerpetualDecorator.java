@@ -62,7 +62,11 @@ public class WallsPerpetualDecorator extends DecoratingThread {
 
 		mapPanel.put(layers.symbols, layers.symColors);
 
-		SwingUtilities.invokeLater(() -> mapPanel.refresh());
+		SwingUtilities.invokeLater(new Runnable() {
+			@Override
+			public void run() {
+				mapPanel.refresh();
+			}
+		});
 	}
-
 }

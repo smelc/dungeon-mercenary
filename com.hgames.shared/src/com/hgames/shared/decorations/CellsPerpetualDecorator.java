@@ -103,11 +103,14 @@ public class CellsPerpetualDecorator extends DecoratingThread {
 		final boolean lr = lightsRefresh;
 		final boolean fgr = fgRefresh;
 
-		SwingUtilities.invokeLater(() -> {
-			if (lr)
-				lightsPanel.refresh();
-			if (fgr)
-				fgPanel.refresh();
+		SwingUtilities.invokeLater(new Runnable() {
+			@Override
+			public void run() {
+				if (lr)
+					lightsPanel.refresh();
+				if (fgr)
+					fgPanel.refresh();
+			};
 		});
 	}
 

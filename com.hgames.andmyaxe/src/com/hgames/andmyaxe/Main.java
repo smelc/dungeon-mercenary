@@ -68,7 +68,8 @@ public class Main {
 
 		};
 
-		new Game("And My Axe!", lg, ImmutableList.of(new IPlayerInput.Impl(IRace.DWARF, "tchoubitchou"))).go();
+		new Game("And My Axe!", lg, ImmutableList.<IPlayerInput> of(new IPlayerInput.Impl(IRace.DWARF,
+				"tchoubitchou"))).go();
 	}
 
 }

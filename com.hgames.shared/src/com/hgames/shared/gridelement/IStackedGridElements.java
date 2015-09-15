@@ -77,9 +77,7 @@ public interface IStackedGridElements {
 	 */
 	public void rmSeenBy(ITeam t);
 
-	public default boolean isWall() {
-		return getKind() == Kind.WALL;
-	}
+	public boolean isWall();
 
 	public Kind getKind();
 
@@ -116,6 +114,11 @@ public interface IStackedGridElements {
 		@Override
 		public void rmSeenBy(ITeam t) {
 			seensBy.remove(t);
+		}
+
+		@Override
+		public final boolean isWall() {
+			return getKind() == Kind.WALL;
 		}
 
 	}
