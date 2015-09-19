@@ -7,8 +7,6 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
-import com.hgames.shared.Coords;
-
 /**
  * Useful instances of {@link GridIterator}.
  * 
@@ -65,7 +63,7 @@ public class GridIterators {
 				if (gridIsEmpty())
 					throw new NoSuchElementException("Iterator on an empty grid has no next element");
 				else {
-					previous = Coords.get(0, height - 1);
+					previous = Coord.get(0, height - 1);
 					return previous;
 				}
 			} else {
@@ -75,12 +73,12 @@ public class GridIterators {
 						throw new NoSuchElementException(
 								"Bottom left to top right iterator has no more element");
 					else {
-						previous = Coords.get(0, previous.y - 1);
+						previous = Coord.get(0, previous.y - 1);
 						return previous;
 					}
 
 				} else {
-					previous = Coords.get(previous.x + 1, previous.y);
+					previous = Coord.get(previous.x + 1, previous.y);
 					return previous;
 				}
 			}
@@ -109,7 +107,7 @@ public class GridIterators {
 				if (previous.y == 0)
 					throw new NoSuchElementException("There's no element above the first row");
 				else
-					return Coords.get(previous.x, previous.y - 1);
+					return Coord.get(previous.x, previous.y - 1);
 			}
 		}
 
@@ -184,7 +182,7 @@ public class GridIterators {
 					return null;
 
 				/* Iterator is pristine */
-				return Coords.get(xstart + 1, ystart);
+				return Coord.get(xstart + 1, ystart);
 			}
 
 			final Coord pprevious = previous;
@@ -199,7 +197,7 @@ public class GridIterators {
 					result = null;
 				else {
 					distanceFromStart++;
-					result = Coords.get(xstart + distanceFromStart, ystart);
+					result = Coord.get(xstart + distanceFromStart, ystart);
 				}
 			} else {
 				if (indexInStreak == streakBound) {
@@ -211,7 +209,7 @@ public class GridIterators {
 					indexInStreak++;
 				}
 
-				result = Coords.get(previous.x + direction.deltaX, previous.y + direction.deltaY);
+				result = Coord.get(previous.x + direction.deltaX, previous.y + direction.deltaY);
 			}
 
 			if (!mute) {
@@ -308,7 +306,7 @@ public class GridIterators {
 				if (isInGrid(x, y)) {
 					if (mute)
 						prev = d;
-					return Coords.get(x, y);
+					return Coord.get(x, y);
 				}
 			}
 			return null;

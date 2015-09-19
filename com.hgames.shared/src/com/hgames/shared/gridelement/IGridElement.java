@@ -4,8 +4,6 @@ import java.awt.Color;
 
 import squidpony.squidmath.Coord;
 
-import com.hgames.shared.Coords;
-
 /**
  * Something that is on the grid.
  * 
@@ -94,7 +92,7 @@ public interface IGridElement {
 
 		@Override
 		public Coord toCoord() {
-			return Coords.get(getX(), getY());
+			return Coord.get(getX(), getY());
 		}
 
 		@Override

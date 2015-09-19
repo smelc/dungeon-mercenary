@@ -7,11 +7,13 @@ import java.util.Queue;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.Radius;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
 
+import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
 import com.hgames.shared.Game;
 import com.hgames.shared.IRace.Intelligence;
@@ -20,6 +22,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.MonsterAIState;
+import com.hgames.shared.team.ITeam;
 
 /**
  * The event that makes a monster take its turn.
@@ -69,7 +72,8 @@ public class MonsterTurnEvent implements IEvent {
 			return;
 		}
 		case WANDERING: {
-			Coord target = mas.getWanderingTarget();
+			@Nullable
+			Coord target = mas.getPathEnd();
 			final boolean novel = target == null || target.equals(monster.toCoord());
 			if (novel)
 				/*
@@ -83,7 +87,7 @@ public class MonsterTurnEvent implements IEvent {
 				if (novel)
 					startWander(level, mas, target);
 				else
-					tryWander(level, mas, false);
+					tryWander(level, mas, false, false);
 			} else {
 				/* Try hunting */
 			}
@@ -106,28 +110,39 @@ public class MonsterTurnEvent implements IEvent {
 	protected void startWander(Level level, MonsterAIState mas, @Nullable Coord target) {
 		if (target == null)
 			return;
-		final double[][] aStarSearch = level.getGrid().getAStarSearchMap();
-		final Queue<Coord> path = new AStarSearch(aStarSearch, AStarSearch.SearchType.CHEBYSHEV).path(
-				monster.getX(), monster.getY(), target.getX(), target.getY());
+		final Queue<Coord> path = getAStarSearch(level).path(monster.getX(), monster.getY(), target.x,
+				target.y);
 		// assert pathAvoidWalls(level, path.toArray());
 		if (path.isEmpty())
 			/* Beuh, stuck */
 			return;
-		mas.setWandering(target, path);
-		tryWander(level, mas, true);
-		/* tryWanderHarder? */
+		mas.setWandering(path);
+		tryWander(level, mas, true, false);
 	}
 
 	/**
 	 * @param level
 	 * @param mas
-	 * @param start
+	 * @param initial
 	 *            Whether the monster started wandering now.
 	 */
-	private boolean tryWander(Level level, MonsterAIState mas, boolean start) {
-		final Coord next = mas.peekWander();
+	protected boolean tryWander(Level level, MonsterAIState mas, boolean initial, boolean rec) {
+		Coord next = mas.peekWander();
 		if (next == null)
 			return false;
+
+		final Coord start = monster.toCoord();
+		if (!Coords.isAdjacent(start, next)) {
+			/* The path has a hole */
+			final List<Coord> path = findPathLarge(level, next, null);
+			if (path == null || path.isEmpty())
+				return false;
+			mas.addPathPrefix(path);
+			next = path.get(0);
+		}
+
+		assert Coords.isAdjacent(start, next);
+
 		final Direction[] ds = getDirection(monster, next);
 		int roll = 0;
 		/*
@@ -145,7 +160,18 @@ public class MonsterTurnEvent implements IEvent {
 			}
 			roll++;
 		}
-		return false;
+
+		if (rec)
+			/* Do not loop forever */
+			return false;
+
+		final int d = Math.min(getRecoveryDistance(), mas.getPath().size() - 1);
+		final List<Coord> path = findPathLarge(level, mas.getPath().get(d), d + 1);
+		if (path == null || path.isEmpty())
+			/* This sucks */
+			return false;
+		mas.replacePathStart(path);
+		return tryWander(level, mas, initial, true);
 	}
 
 	protected @Nullable Coord chooseWanderingTarget() {
@@ -154,19 +180,6 @@ public class MonsterTurnEvent implements IEvent {
 			/* Weird */
 			return null;
 		return game.getDetailRNG().getRandomElement(current.getWalkables());
-	}
-
-	private @Nullable IAnimateElement chooseFreshHuntingTarget(Level level) {
-		final IAnimateElement chosen = chooseFreshHuntingTarget0(level);
-		if (chosen == null)
-			return null;
-		final double sightDistance = monster.getRace().getSightDistance();
-		if (!monster.getAttributes().clairvoyant
-				&& sightDistance + 3 < distance(monster.toCoord(), chosen.toCoord()))
-			/* Too far */
-			return null;
-		else
-			return chosen;
 	}
 
 	protected @Nullable IAnimateElement chooseFreshHuntingTarget0(Level level) {
@@ -188,6 +201,41 @@ public class MonsterTurnEvent implements IEvent {
 		}
 		}
 		throw new IllegalStateException("Unmatched value: " + intel);
+	}
+
+	protected List<Coord> findPathLarge(Level level, Coord target, @Nullable Integer length) {
+		final DijkstraMap dMap = getDijkstraMap(level);
+		final ITeam team = monster.getTeam();
+		final List<Coord> path = dMap.findPathLarge(1, length == null ? 16 : length,
+				level.getEnemiesOf(team), level.getTeamCoords(team), monster.toCoord(), target);
+		return path;
+	}
+
+	protected AStarSearch getAStarSearch(Level level) {
+		return new AStarSearch(level.getGrid().getAStarSearchMap(), AStarSearch.SearchType.CHEBYSHEV);
+	}
+
+	protected DijkstraMap getDijkstraMap(Level level) {
+		final char[][] rawMap = level.getRawMap();
+		final DijkstraMap result = new DijkstraMap(rawMap, DijkstraMap.Measurement.EUCLIDEAN);
+		return result;
+	}
+
+	protected int getRecoveryDistance() {
+		return 8;
+	}
+
+	private @Nullable IAnimateElement chooseFreshHuntingTarget(Level level) {
+		final IAnimateElement chosen = chooseFreshHuntingTarget0(level);
+		if (chosen == null)
+			return null;
+		final double sightDistance = monster.getRace().getSightDistance();
+		if (!monster.getAttributes().clairvoyant
+				&& sightDistance + 3 < distance(monster.toCoord(), chosen.toCoord()))
+			/* Too far */
+			return null;
+		else
+			return chosen;
 	}
 
 	/**

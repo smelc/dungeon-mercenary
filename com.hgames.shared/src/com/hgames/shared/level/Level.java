@@ -23,7 +23,6 @@ import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 import com.google.common.collect.Maps;
-import com.hgames.shared.Coords;
 import com.hgames.shared.Game;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
@@ -97,6 +96,10 @@ public class Level {
 
 	protected final List<Coord> walkables;
 
+	/**
+	 * This map is complete, it neither misses a team, nor a monster; and is
+	 * always up-to-date.
+	 */
 	protected final Map<ITeam, Set<Coord>> teamToCoords = Maps.newHashMapWithExpectedSize(2);
 
 	/** Fogs of war, by decreasing darkness */
@@ -183,7 +186,7 @@ public class Level {
 							x++;
 						backgroundColors[i][j] = currentColor;
 					} else if (config.isEmpty(c)) {
-						walkables.add(Coords.get(i, j));
+						walkables.add(Coord.get(i, j));
 						backgroundColors[i][j] = rng.getRandomElement(emptyBGColors);
 					} else
 						/* Default */
@@ -205,7 +208,7 @@ public class Level {
 		final char c = drawnMap[x][y];
 		if (grid.getConfiguration().isEmpty(c)) {
 			/* Place player here */
-			return Coords.get(x, y);
+			return Coord.get(x, y);
 		} else {
 			/* Otherwise, circle around the desired location */
 			final int width = drawnMap.length;
@@ -239,7 +242,7 @@ public class Level {
 
 		final int xdest = startx + d.deltaX;
 		final int ydest = starty + d.deltaY;
-		final Coord dest = Coords.get(xdest, ydest);
+		final Coord dest = Coord.get(xdest, ydest);
 		if (!Grids.isInGrid(rawMap, dest))
 			return new BumpInanimateMoveResolution(messages.cannotGoGeneric());
 
@@ -308,8 +311,8 @@ public class Level {
 			coords = new HashSet<>(team.isMonsterTeam() ? 32 : 2);
 			teamToCoords.put(team, coords);
 		}
-		coords.remove(Coords.get(oldx, oldy));
-		coords.add(Coords.get(newx, newy));
+		coords.remove(Coord.get(oldx, oldy));
+		coords.add(Coord.get(newx, newy));
 	}
 
 	/**
@@ -388,11 +391,15 @@ public class Level {
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < rawMap[x].length; y++) {
 				if (0.0 < fov[x][y])
-					result.add(Coords.get(x, y));
+					result.add(Coord.get(x, y));
 			}
 		}
 
 		return result;
+	}
+
+	public char[][] getRawMap() {
+		return rawMap;
 	}
 
 	/**
@@ -427,6 +434,31 @@ public class Level {
 		if (!teamToCoords.containsKey(team))
 			throw new IllegalStateException("Unknown team: " + team);
 		return Collections.unmodifiableSet(teamToCoords.get(team));
+	}
+
+	/**
+	 * @param team
+	 * @return An unmodifiable set contains coordinates of all enemies of
+	 *         {@code team}.
+	 */
+	public Set<Coord> getEnemiesOf(ITeam team) {
+		assert teamToCoords.containsKey(team);
+		if (teamToCoords.size() == 2) {
+			/* Yummy, there'll be little allocations */
+			for (Map.Entry<ITeam, Set<Coord>> entry : teamToCoords.entrySet()) {
+				if (!entry.getKey().equals(team))
+					return Collections.unmodifiableSet(entry.getValue());
+			}
+			throw new IllegalStateException("There's a bug in Level#getEnemiesOf(ITeam)");
+		} else {
+			/* :-( */
+			final Set<Coord> result = new HashSet<>(32);
+			for (Map.Entry<ITeam, Set<Coord>> entry : teamToCoords.entrySet()) {
+				if (!entry.getKey().equals(team))
+					result.addAll(entry.getValue());
+			}
+			return result;
+		}
 	}
 
 	/**
@@ -635,7 +667,7 @@ public class Level {
 						final IStackedGridElements.Wall w = (IStackedGridElements.Wall) map[x][y];
 						/* Cell is visible from at least a torch */
 						if (!w.hasLitTorch())
-							result.add(Coords.get(x, y));
+							result.add(Coord.get(x, y));
 					}
 			}
 		}
@@ -760,7 +792,7 @@ public class Level {
 			coords = new HashSet<>(team.isMonsterTeam() ? 32 : 2);
 			teamToCoords.put(team, coords);
 		}
-		coords.add(Coords.get(e.getX(), e.getY()));
+		coords.add(Coord.get(e.getX(), e.getY()));
 	}
 
 	/**

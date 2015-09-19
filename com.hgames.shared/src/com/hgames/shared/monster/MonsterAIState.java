@@ -1,5 +1,8 @@
 package com.hgames.shared.monster;
 
+import java.util.Collection;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Queue;
 
 import org.eclipse.jdt.annotation.Nullable;
@@ -19,13 +22,17 @@ public class MonsterAIState {
 
 	protected int numberOfTurnsSinceSeenTarget = 0;
 	protected @Nullable IAnimateElement target;
-	protected @Nullable Coord wanderingTarget;
-	protected @Nullable Queue<Coord> wanderingPath;
+
+	/**
+	 * The path to follow, it can be holy, meaning that two {@link Coord}s may
+	 * not be adjacent, because an alternative path was needed at some point,
+	 * and it was impossible to close the gap.
+	 */
+	protected @Nullable LinkedList<Coord> path;
 
 	public MonsterAIState(State state) {
 		this.state = state;
 		this.target = null;
-		this.wanderingTarget = null;
 	}
 
 	/**
@@ -43,8 +50,7 @@ public class MonsterAIState {
 		this.numberOfTurnsSinceSeenTarget = 0;
 		this.target = hunted;
 
-		this.wanderingTarget = null;
-		this.wanderingPath = null;
+		this.path = null;
 	}
 
 	/**
@@ -62,55 +68,118 @@ public class MonsterAIState {
 		numberOfTurnsSinceSeenTarget++;
 	}
 
-	public @Nullable Coord getWanderingTarget() {
-		return wanderingTarget;
-	}
-
-	public void setWandering(Coord target, Queue<Coord> path) {
-		this.numberOfTurnsSinceSeenTarget = 0;
-		this.target = null;
-
-		this.state = State.WANDERING;
-		this.wanderingTarget = target;
-		this.wanderingPath = path;
-	}
-
-	/**
-	 * @return The next cell to wander to.
-	 */
-	public @Nullable Coord peekWander() {
-		return wanderingPath == null ? null : wanderingPath.peek();
-	}
-
-	/**
-	 * Consumes the coordinate previously returned by {@link #peekWander()}.
-	 */
-	public void pollWander() {
-		if (wanderingPath == null || wanderingPath.isEmpty()) {
-			System.err.println("Unexpected state in MonsterAIState#pollWander()");
-			return;
-		}
-		wanderingPath.poll();
-	}
-
-	/**
-	 * @return {@code true} if {@link #peekWander()} would return something.
-	 */
-	public boolean hasNextWander() {
-		return wanderingPath != null && !wanderingPath.isEmpty();
-	}
-
 	/**
 	 * This is a <b>debug</b> method.
 	 * 
 	 * @return A copy of the current path, or {@code null} if none.
 	 */
 	public @Nullable Coord[] getPathCopy() {
-		if (wanderingPath == null)
+		if (path == null)
 			return null;
-		final Coord[] result = new Coord[wanderingPath.size()];
-		wanderingPath.toArray(result);
+		final Coord[] result = new Coord[path.size()];
+		path.toArray(result);
 		return result;
+	}
+
+	public @Nullable LinkedList<Coord> getPath() {
+		return path == null ? null : path;
+	}
+
+	/**
+	 * @param d
+	 *            An index, starting at 0.
+	 * @throws IllegalStateException
+	 *             If {@code this} has no path set now.
+	 * @throws IllegalStateException
+	 *             If {@code d < 0}
+	 */
+	public Coord getPathCoordAtMostAt(int d) {
+		if (d < 0)
+			throw new IllegalStateException("Retrieving a coordinate at a negative path-index");
+		if (path == null)
+			throw new IllegalStateException();
+		final int i = Math.max(0, Math.min(path.size() - 1, d));
+		assert 0 <= i && i < path.size();
+		return path.get(i);
+	}
+
+	public @Nullable Coord getPathEnd() {
+		return path == null || path.isEmpty() ? null : path.getLast();
+	}
+
+	public void addPathPrefix(Collection<? extends Coord> prefix) {
+		if (path == null) {
+			/* Should not happen */
+			System.err.println("Unexpected state in MAS#replacePathStart. Recovering...");
+		}
+
+		final List<Coord> save = path;
+		path = new LinkedList<>();
+		path.addAll(prefix);
+		path.addAll(save);
+	}
+
+	/**
+	 * @param prefix
+	 *            A prefix of the current path, meant to replace {@code this}'s
+	 *            path.
+	 */
+	public void replacePathStart(List<Coord> prefix) {
+		if (path == null) {
+			/* Should not happen */
+			System.err.println("Unexpected state in MAS#replacePathStart. Recovering...");
+		}
+
+		final int sz = prefix.size();
+		for (int i = 0; i < sz; i++)
+			path.removeFirst();
+
+		final List<Coord> save = path;
+		path = new LinkedList<>();
+		path.addAll(prefix);
+		path.addAll(save);
+	}
+
+	/**
+	 * This method takes ownership of {@code path}.
+	 * 
+	 * @param path
+	 */
+	public void setWandering(Queue<Coord> path) {
+		this.numberOfTurnsSinceSeenTarget = 0;
+		this.target = null;
+
+		this.state = State.WANDERING;
+		if (path instanceof LinkedList)
+			/* Take ownership */
+			this.path = (LinkedList<Coord>) path;
+		else
+			this.path = new LinkedList<Coord>(path);
+	}
+
+	/**
+	 * @return The next cell to wander to.
+	 */
+	public @Nullable Coord peekWander() {
+		return path == null ? null : path.peek();
+	}
+
+	/**
+	 * Consumes the coordinate previously returned by {@link #peekWander()}.
+	 */
+	public void pollWander() {
+		if (path == null || path.isEmpty()) {
+			System.err.println("Unexpected state in MonsterAIState#pollWander()");
+			return;
+		}
+		path.poll();
+	}
+
+	/**
+	 * @return {@code true} if {@link #peekWander()} would return something.
+	 */
+	public boolean hasNextWander() {
+		return path != null && !path.isEmpty();
 	}
 
 	/**

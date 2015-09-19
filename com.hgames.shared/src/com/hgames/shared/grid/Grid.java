@@ -8,7 +8,6 @@ import squidpony.squidgrid.LOS;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
 
-import com.hgames.shared.Coords;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
@@ -145,10 +144,10 @@ public class Grid {
 	public boolean isDiagonalMoveStaticallyPossible(int x, int y, Direction d) {
 		assert d.isDiagonal();
 		final Direction must1 = d.hasDown() ? Direction.DOWN : Direction.UP;
-		final Coord check1 = Coords.get(x + must1.deltaX, y + must1.deltaY);
+		final Coord check1 = Coord.get(x + must1.deltaX, y + must1.deltaY);
 		if (Grids.isInGrid(charMap, check1) && !map[check1.x][check1.y].isWall()) {
 			final Direction must2 = d.hasLeft() ? Direction.LEFT : Direction.RIGHT;
-			final Coord check2 = Coords.get(x + must2.deltaX, y + must2.deltaY);
+			final Coord check2 = Coord.get(x + must2.deltaX, y + must2.deltaY);
 			return Grids.isInGrid(charMap, check2) && !map[check2.x][check2.y].isWall();
 		} else
 			return false;

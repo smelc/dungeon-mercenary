@@ -382,9 +382,12 @@ public class Game {
 	/**
 	 * @param path
 	 * @param color
-	 *            The color with which to highlight.
+	 *            The color with which to highlight or {@code null} to generate
+	 *            a random transparent color.
 	 */
 	public void highlight(final Coord[] path, Color color) {
+		final Color cl = color == null ? new Color(rng.nextInt(256), rng.nextInt(256), rng.nextInt(256), 150)
+				: color;
 		if (path.length == 0)
 			return;
 
@@ -392,7 +395,7 @@ public class Game {
 			@Override
 			public void run() {
 				for (Coord c : path)
-					Game.this.fowPanel.put(c.x, c.y, color);
+					Game.this.fowPanel.put(c.x, c.y, cl);
 				refresh(true);
 			}
 		});
