@@ -6,7 +6,9 @@ import java.util.List;
 
 import squidpony.squidmath.RNG;
 
+import com.hgames.shared.Game;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 
 /**
  * How to generate monsters.
@@ -25,11 +27,35 @@ public interface IMonsterGenerator {
 	public Collection<IAnimateElement> getMonsters(RNG detail, int nb);
 
 	/**
+	 * @author Clément Hurlin
+	 */
+	public static abstract class Skeleton implements IMonsterGenerator {
+
+		protected MonsterAIState createMAS(boolean sleeping) {
+			return new MonsterAIState(sleeping ? MonsterAIState.State.SLEEPING
+					: MonsterAIState.State.WANDERING);
+		}
+
+		protected IAnimateElement newGoblin(boolean leader, boolean sleeping, boolean clairvoyant) {
+			final Attributes attrs = new Attributes(clairvoyant);
+			return Monsters.newGoblin(Game.MONSTERS_TEAM, false, createMAS(sleeping), attrs);
+		}
+
+		protected IAnimateElement newKobold(boolean sleeping) {
+			return Monsters.newKobold(Game.MONSTERS_TEAM, createMAS(sleeping));
+		}
+
+		protected IAnimateElement newRat(boolean leader, boolean sleeping) {
+			return Monsters.newRat(Game.MONSTERS_TEAM, false, createMAS(sleeping));
+		}
+	}
+
+	/**
 	 * The standard implementation of {@link IMonsterGenerator}.
 	 * 
 	 * @author Clément Hurlin
 	 */
-	public static abstract class Impl implements IMonsterGenerator {
+	public static abstract class Impl extends IMonsterGenerator.Skeleton {
 
 		/**
 		 * An immutable list. Its size gives the bound to use on the RNG. It

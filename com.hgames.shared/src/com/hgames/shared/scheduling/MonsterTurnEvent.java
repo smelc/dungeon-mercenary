@@ -234,8 +234,10 @@ public class MonsterTurnEvent implements IEvent {
 				&& sightDistance + 3 < distance(monster.toCoord(), chosen.toCoord()))
 			/* Too far */
 			return null;
-		else
-			return chosen;
+
+		/* Check 'monster' has a LOS on the target */
+		/* FIXME CH Use LOS */
+		return chosen;
 	}
 
 	/**

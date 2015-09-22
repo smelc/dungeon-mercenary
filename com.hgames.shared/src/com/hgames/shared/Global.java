@@ -1,5 +1,8 @@
 package com.hgames.shared;
 
+import com.hgames.shared.messages.EnglishMessages;
+import com.hgames.shared.messages.IMessages;
+
 /**
  * Stuff that is global to a game.
  * 
@@ -8,6 +11,8 @@ package com.hgames.shared;
 public class Global {
 
 	public volatile boolean omniscient;
+
+	public volatile IMessages messages;
 
 	public static final boolean DEBUG;
 
@@ -23,6 +28,8 @@ public class Global {
 
 	public Global() {
 		this.omniscient = false;
+		/* The default */
+		this.messages = new EnglishMessages();
 	}
 
 }

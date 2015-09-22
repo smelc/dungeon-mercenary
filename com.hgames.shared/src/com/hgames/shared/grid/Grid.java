@@ -210,6 +210,20 @@ public class Grid {
 	}
 
 	/**
+	 * Updates the map to draw at {@code (x,y)}.
+	 * 
+	 * <p>
+	 * Avoid calling this method if possible (i.e. prefer {@code set*} methods).
+	 * </p>
+	 * 
+	 * @param x
+	 * @param y
+	 */
+	public void updateCharMap(int x, int y) {
+		charMap[x][y] = map[x][y].toDraw(config);
+	}
+
+	/**
 	 * Moves {@code ge} by {@code d}. The move must be valid already.
 	 * 
 	 * @param ge

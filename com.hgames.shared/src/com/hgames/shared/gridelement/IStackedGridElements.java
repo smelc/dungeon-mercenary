@@ -15,6 +15,7 @@ import squidpony.squidgrid.FOV;
 
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.item.Item;
 import com.hgames.shared.team.ITeam;
 
 /**
@@ -445,11 +446,14 @@ public interface IStackedGridElements {
 	public static class Wall extends Skeleton implements IStackedGridElements {
 
 		protected final IInanimateElement ge;
-		protected final ITorch torch;
+		protected @Nullable ITorch torch;
+
+		protected @Nullable Item onRack;
 
 		public Wall(IInanimateElement ge, @Nullable ITorch torch) {
 			this.ge = ge;
 			this.torch = torch;
+			this.onRack = null;
 		}
 
 		public boolean isArch() {
@@ -457,27 +461,20 @@ public interface IStackedGridElements {
 		}
 
 		/**
-		 * @return A clone of {@code this} whose symbol is
-		 *         {@link Constants#ARCH}.
+		 * Changes {@code this}'s symbol to be an arch.
 		 */
-		public IStackedGridElements.Wall setArch() {
-			return new Wall(ge.setArch(), torch);
+		public void setArch() {
+			if (hasItemOnRack())
+				throw new IllegalStateException("Rack and arches are incompatible");
+			ge.setArch();
 		}
 
-		/**
-		 * @return A clone of {@code this} whose torch is {@code t}.
-		 */
-		public IStackedGridElements.Wall setTorch(@Nullable ITorch t) {
-			return new Wall(ge, t);
+		public void setTorch(@Nullable ITorch t) {
+			torch = t;
 		}
 
-		public IStackedGridElements.Wall setFGColor(Color c) {
-			final IInanimateElement novel = ge.setForegroundColor(c);
-			if (novel == ge)
-				/* No change */
-				return this;
-			else
-				return new Wall(novel, torch);
+		public void setFGColor(Color c) {
+			ge.setForegroundColor(c);
 		}
 
 		public int getX() {
@@ -492,17 +489,28 @@ public interface IStackedGridElements {
 			return torch != null && torch.isLit();
 		}
 
+		public boolean hasItemOnRack() {
+			return onRack != null;
+		}
+
+		public void replaceItemOnRack(Item i) {
+			onRack = i;
+		}
+
 		@Override
 		public char toDraw(IGridConfiguration gc) {
-			return ge.getSymbol();
+			return onRack == null ? ge.getSymbol() : onRack.toDraw();
 		}
 
 		@Override
 		public Color getSymColor() {
-			if (hasLitTorch())
-				return Color.red;
-			else
-				return ge.getForegroundColor();
+			if (onRack == null) {
+				if (hasLitTorch())
+					return Color.red;
+				else
+					return ge.getForegroundColor();
+			} else
+				return onRack.getColor();
 		}
 
 		@Override

@@ -45,14 +45,14 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 	 */
 	public static IMonsterGenerator create(int depth) {
 		switch (depth) {
-		case Level.STARTING_DEPTH:
-			return new FirstDepthsMonsterGenerator(3, 3, 0, 6, 1, 0, 1);
 		case Level.STARTING_DEPTH + 1:
-			return new FirstDepthsMonsterGenerator(3, 3, 1, 4, 2, 1, 2);
+			return new FirstDepthsMonsterGenerator(3, 3, 0, 6, 1, 0, 1);
 		case Level.STARTING_DEPTH + 2:
+			return new FirstDepthsMonsterGenerator(3, 3, 1, 4, 2, 1, 2);
+		case Level.STARTING_DEPTH + 3:
 			return new FirstDepthsMonsterGenerator(3, 3, 2, 3, 3, 2, 2);
 		default:
-			return create(Level.STARTING_DEPTH + 2);
+			return create(Level.STARTING_DEPTH + 3);
 		}
 	}
 
@@ -161,10 +161,6 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 			System.out.println("Unexpected but harmless state");
 			return generate(detail, detail.nextInt(5), nb, sleeping);
 		}
-	}
-
-	protected MonsterAIState createMAS(boolean sleeping) {
-		return new MonsterAIState(sleeping ? MonsterAIState.State.SLEEPING : MonsterAIState.State.WANDERING);
 	}
 
 	@Override

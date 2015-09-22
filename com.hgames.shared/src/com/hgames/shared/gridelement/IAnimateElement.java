@@ -61,6 +61,8 @@ public interface IAnimateElement extends IGridElement {
 	 */
 	public @Nullable Inventory getInventory();
 
+	public void setInventory(Inventory i);
+
 	public @Nullable IWeapon getWielded();
 
 	/**
@@ -234,6 +236,11 @@ public interface IAnimateElement extends IGridElement {
 		@Override
 		public @Nullable Inventory getInventory() {
 			return inventory;
+		}
+
+		@Override
+		public void setInventory(Inventory i) {
+			this.inventory = i;
 		}
 
 		@Override

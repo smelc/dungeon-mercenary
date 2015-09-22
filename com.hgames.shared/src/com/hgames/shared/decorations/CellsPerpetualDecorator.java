@@ -88,7 +88,7 @@ public class CellsPerpetualDecorator extends DecoratingThread {
 				fgRefresh |= true;
 				final Color c = detail.getRandomElement(litWallsFG);
 				/* Record color change */
-				grid.set(x, y, w.setFGColor(c));
+				w.setFGColor(c);
 				fgPanel.put(x, y, charMap[x][y], c);
 			} else {
 				lightsRefresh |= true;

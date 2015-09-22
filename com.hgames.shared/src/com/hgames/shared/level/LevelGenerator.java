@@ -2,6 +2,7 @@ package com.hgames.shared.level;
 
 import com.hgames.shared.grid.IGridColors;
 import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.monster.IMonsterGenerator;
 
 /**
@@ -31,6 +32,12 @@ public interface LevelGenerator {
 	public IMonsterGenerator getMonsterGenerator(int depth);
 
 	/**
+	 * @param depth
+	 * @return How to generate items in a level at {@code depth}.
+	 */
+	public IItemGenerator getItemGenerator(int depth);
+
+	/**
 	 * @return A number between {@code 0} (inclusive) and {@code 1} (inclusive),
 	 *         indicating the ratio of torches to put. The number of torches
 	 *         will be the number of walls adjacent to a walkable cell, times
@@ -53,5 +60,11 @@ public interface LevelGenerator {
 	 * @return The approximate desired number of monsters at {@code depth}.
 	 */
 	public int getNumberOfMonsters(int depth);
+
+	/**
+	 * @param depth
+	 * @return Whether to place a rack of items at the start.
+	 */
+	public boolean placeStartingRack(int depth);
 
 }

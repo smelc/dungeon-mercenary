@@ -24,6 +24,8 @@ import squidpony.squidmath.RNG;
 
 import com.google.common.collect.Maps;
 import com.hgames.shared.Game;
+import com.hgames.shared.IRace;
+import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.grid.GridIterator;
@@ -39,7 +41,8 @@ import com.hgames.shared.gridelement.IStackedGridElements.Kind;
 import com.hgames.shared.gridelement.IStackedGridElements.Stackable.Liquid;
 import com.hgames.shared.gridelement.ITorch;
 import com.hgames.shared.group.IGroup;
-import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.item.IItemGenerator;
+import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
@@ -119,7 +122,9 @@ public class Level {
 	public static final int STARTING_DEPTH = 1;
 
 	/**
-	 * @param rng
+	 * The players are placed after this method is called.
+	 * 
+	 * @param stable
 	 *            The rng that matters for stability, seed-wise.
 	 * @param detail
 	 *            The rng that doesn't matter for stability, seed-wise.
@@ -128,7 +133,7 @@ public class Level {
 	 * @param width
 	 * @param height
 	 */
-	public Level(LevelGenerator lg, RNG rng, RNG detail, int depth, int width, int height) {
+	public Level(LevelGenerator lg, RNG stable, RNG detail, int depth, int width, int height) {
 		this.depth = depth;
 		this.layers = new Level.Layers(width, height);
 		this.torchesRadius = lg.getTorchesRadius();
@@ -138,10 +143,7 @@ public class Level {
 
 		this.rawMap = new DungeonGenerator(width, height).generate();
 
-		this.grid = createNewMonsterLessGrid(rng, detail, config, colors, lg.getTorchDistribution());
-
-		this.wallsVisibleByLitTorches = computeWallsVisibleByLitTorches();
-		this.cellsVisibleByLitTorches = computeWallsVisibleByLitTorches();
+		this.grid = createNewMonsterLessGrid(stable, detail, config, colors, lg.getTorchDistribution());
 
 		if (depth == STARTING_DEPTH) {
 			/*
@@ -149,11 +151,7 @@ public class Level {
 			 * it is the bottom left (instead of being centered), to KISS.
 			 */
 			this.startingArch = generateStartingArch();
-			final int sax = startingArch.x;
-			final int say = startingArch.y;
-			this.grid.set(sax, say,
-					(((IStackedGridElements.Wall) this.grid.getMap()[startingArch.x][startingArch.y]))
-							.setArch());
+			(((IStackedGridElements.Wall) this.grid.getMap()[startingArch.x][startingArch.y])).setArch();
 		} else
 			this.startingArch = null;
 
@@ -167,11 +165,11 @@ public class Level {
 			final List<Color> emptyBGColors = gridColors.getEmpty(Layer.BG);
 			final int nbColors = wallsBGColors.size();
 
-			Color currentColor = wallsBGColors.get(rng.nextInt(nbColors));
+			Color currentColor = wallsBGColors.get(stable.nextInt(nbColors));
 			/* The index in the current streak */
 			int x = 0;
 			/* The length of the current color streak (<= 5) */
-			int nextBound = rng.nextInt(6);
+			int nextBound = stable.nextInt(6);
 
 			for (int i = 0; i < width; ++i) {
 				for (int j = 0; j < height; j++) {
@@ -179,15 +177,15 @@ public class Level {
 					if (config.isWall(c)) {
 						if (x == nextBound) {
 							x = 0;
-							currentColor = wallsBGColors.get(rng.nextInt(nbColors));
+							currentColor = wallsBGColors.get(stable.nextInt(nbColors));
 							assert currentColor != null;
-							nextBound = rng.nextInt(6);
+							nextBound = stable.nextInt(6);
 						} else
 							x++;
 						backgroundColors[i][j] = currentColor;
 					} else if (config.isEmpty(c)) {
 						walkables.add(Coord.get(i, j));
-						backgroundColors[i][j] = rng.getRandomElement(emptyBGColors);
+						backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
 					} else
 						/* Default */
 						backgroundColors[i][j] = Color.BLACK;
@@ -196,6 +194,14 @@ public class Level {
 		}
 
 		this.monsters = placeMonsters(lg, detail);
+
+		final IItemGenerator iig = lg.getItemGenerator(depth);
+
+		if (lg.placeStartingRack(depth))
+			placeStartingRack(lg, stable, iig);
+
+		this.wallsVisibleByLitTorches = computeWallsVisibleByLitTorches();
+		this.cellsVisibleByLitTorches = computeWallsVisibleByLitTorches();
 	}
 
 	/**
@@ -233,7 +239,7 @@ public class Level {
 	 *            The RNG that doesn't matter for stability.
 	 * @return What happens for {@code e} to go {@code d}.
 	 */
-	public IMoveResolution canGo(IMessages messages, IAnimateElement e, Direction d, RNG detail) {
+	public IMoveResolution canGo(IAnimateElement e, Direction d, RNG detail) {
 		if (!e.canMove())
 			throw new IllegalStateException("Trying to move an element that cannot: " + e);
 
@@ -244,10 +250,10 @@ public class Level {
 		final int ydest = starty + d.deltaY;
 		final Coord dest = Coord.get(xdest, ydest);
 		if (!Grids.isInGrid(rawMap, dest))
-			return new BumpInanimateMoveResolution(messages.cannotGoGeneric());
+			return new BumpInanimateMoveResolution(Game.GLOBAL.messages.cannotGoGeneric());
 
 		if (d.isDiagonal() && !grid.isDiagonalMoveStaticallyPossible(startx, starty, d))
-			return new BumpInanimateMoveResolution(messages.cannotGoGeneric());
+			return new BumpInanimateMoveResolution(Game.GLOBAL.messages.cannotGoGeneric());
 
 		final IStackedGridElements sgedest = grid.getMap()[xdest][ydest];
 
@@ -262,7 +268,8 @@ public class Level {
 				else
 					return new BumpAnimateMoveResolution(walking);
 			case WALL:
-				return new BumpInanimateMoveResolution(detail.getRandomElement(messages.bumpIntoWall()));
+				return new BumpInanimateMoveResolution(detail.getRandomElement(Game.GLOBAL.messages
+						.bumpIntoWall()));
 			}
 			throw new IllegalStateException("Unmatched kind: " + sgedest.getKind());
 		}
@@ -496,7 +503,7 @@ public class Level {
 		if (sge == null)
 			return;
 		if (sge.isWall())
-			grid.set(x, y, ((IStackedGridElements.Wall) sge).setFGColor(c));
+			((IStackedGridElements.Wall) sge).setFGColor(c);
 	}
 
 	@Override
@@ -554,7 +561,7 @@ public class Level {
 
 			final IStackedGridElements.Wall w = rng.getRandomElement(wallsEligibleForTorches);
 			if (!w.isArch())
-				result[w.getX()][w.getY()] = w.setTorch(new ITorch.Impl(true));
+				w.setTorch(new ITorch.Impl(true));
 		}
 
 		return new Grid(result, config, colors, torchesRadius);
@@ -608,6 +615,49 @@ public class Level {
 			final double correction = staticLight;
 			final int corrected = (int) Math.ceil(Math.min(9, base + correction));
 			return fows[corrected];
+		}
+	}
+
+	/**
+	 * This method can remove torches.
+	 */
+	protected void placeStartingRack(LevelGenerator lg, RNG stable, IItemGenerator iig) {
+		if (startingArch == null)
+			/* Cannot place rack */
+			return;
+
+		final int width = rawMap.length;
+		final int height = width == 0 ? 0 : rawMap[0].length;
+
+		final IStackedGridElements[][] map = grid.getMap();
+
+		final GridIterator gi = new GridIterators.VerticalUp(startingArch, width, height);
+		outer: while (gi.hasNext()) {
+			final Coord next = gi.next();
+			if (map[next.x][next.y].isWall()) {
+				/* We found the center of the rack */
+				final Coord[] candidates = new Coord[3];
+				candidates[0] = next;
+				candidates[1] = next.translate(Direction.RIGHT);
+				candidates[2] = next.translate(Direction.LEFT);
+				for (Coord c : candidates) {
+					if (0 <= c.x && c.x < width && 0 <= c.y && c.y < height && map[c.x][c.y].isWall()) {
+						final IStackedGridElements.Wall w = (IStackedGridElements.Wall) map[c.x][c.y];
+						if (!w.isAdjacentToStackable(rawMap, grid.getConfiguration()))
+							continue;
+						if (w.hasLitTorch())
+							/* Remove the torch */
+							w.setTorch(null);
+						final Collection<IWeapon> weapons = iig.getWeapons(stable, 1);
+						if (weapons.isEmpty())
+							continue;
+						assert !w.hasItemOnRack();
+						w.replaceItemOnRack(Utils.getFirst(weapons));
+						grid.updateCharMap(c.x, c.y);
+					}
+				}
+				break outer;
+			}
 		}
 	}
 
@@ -699,6 +749,9 @@ public class Level {
 	}
 
 	/**
+	 * When this method is called, players haven't been placed yet, but the
+	 * starting arch/incoming stairs have been.
+	 * 
 	 * @param lg
 	 * @param detail
 	 * @return Monsters that have been placed.
@@ -707,13 +760,31 @@ public class Level {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 
+		final List<Coord> acceptablesForMonstersPlacement;
+		{
+			acceptablesForMonstersPlacement = new ArrayList<>(walkables.size());
+			if (startingArch != null) {
+				/*
+				 * Let's remove cells that are visible from the player's initial
+				 * location. We don't compute the FOV, just use a distance.
+				 */
+				final Iterator<Coord> it = acceptablesForMonstersPlacement.iterator();
+				/* The longest sight distance, to be safe for all players */
+				final double sightDistance = IRace.ELF.getSightDistance();
+				while (it.hasNext()) {
+					if (startingArch.distance(it.next()) <= sightDistance)
+						it.remove();
+				}
+			}
+		}
+
 		final IMonsterGenerator monsterGenerator = lg.getMonsterGenerator(depth);
 		final Set<IAnimateElement> monstersToPut = new HashSet<>(monsterGenerator.getMonsters(detail,
 				lg.getNumberOfMonsters(depth)));
 		final Set<IAnimateElement> result = new HashSet<>(monstersToPut.size());
 		/*
 		 * I don't cache the grid's map, because it is muted within the loop.
-		 * Even if it should work it would be brittle.
+		 * Even if it should work, it would be brittle.
 		 */
 		nextMonster: for (IAnimateElement monster : monstersToPut) {
 			if (result.contains(monster))

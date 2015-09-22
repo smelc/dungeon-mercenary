@@ -235,7 +235,8 @@ public class GridIterators {
 	/* **************************************************************************************************** */
 
 	/**
-	 * An iterator that iterates over a starting position (counter clockwise).
+	 * An iterator that iterates around a starting position (counter clockwise).
+	 * It can return at most 9 elements.
 	 * 
 	 * @author Clément Hurlin
 	 */
@@ -317,4 +318,123 @@ public class GridIterators {
 		}
 	}
 
+	/**
+	 * An iterator to iterate from a starting position (exclusive) and going up.
+	 * This iterator cycles when reaching the map's bound, but it iterates at
+	 * most once on a cell, i.e. it does at most one roll over a column of the
+	 * map.
+	 * 
+	 * @author Clément Hurlin
+	 */
+	public static class VerticalUp implements GridIterator {
+
+		/** The starting X-coordinate */
+		protected final int startx;
+
+		/** The starting Y-coordinate */
+		protected final int starty;
+
+		/* Initially null */
+		protected Coord prev;
+
+		/** The grid's width */
+		protected final int width;
+		/** The grid's height */
+		protected final int height;
+
+		/**
+		 * An iterator to iterate vertically, starting AFTER
+		 * {@code (startx, starty)}. This iterates cycles when it reaches the
+		 * map's bound, but it iterates at most once on a cell, i.e. it does at
+		 * most one roll over a column of the map.
+		 * 
+		 * @param startx
+		 *            The starting X-coordinate.
+		 * @param starty
+		 *            The starting vertical-coordinate.
+		 * @param width
+		 *            The map's width.
+		 * @param height
+		 *            The map's height.
+		 */
+		public VerticalUp(int startx, int starty, int width, int height) {
+			if (startx < 0 || width <= startx)
+				throw new IllegalStateException(String.format("Illegal x-coordinate: %d (map's width: %d)",
+						startx, width));
+			this.startx = startx;
+			if (starty < 0 || height <= starty)
+				throw new IllegalStateException(String.format("Illegal y-coordinate: %d (map's height: %d)",
+						starty, height));
+			this.starty = starty;
+
+			this.width = width;
+			this.height = height;
+		}
+
+		/**
+		 * An iterator to iterate vertically, starting AFTER {@code start}. This
+		 * iterates cycles when it reaches the map's bound, but it iterates at
+		 * most once on a cell, i.e. it does at most one roll over a column of
+		 * the map.
+		 * 
+		 * @param start
+		 *            The starting coordinate.
+		 * @param width
+		 *            The map's width.
+		 * @param height
+		 *            The map's height.
+		 */
+		public VerticalUp(Coord start, int width, int height) {
+			this(start.x, start.y, width, height);
+		}
+
+		@Override
+		public boolean hasNext() {
+			final Coord n = findNext();
+			if (prev == null)
+				return n != null;
+			else {
+				/* Not done && has next */
+				return (prev.x != startx || prev.y != starty) && n != null;
+			}
+		}
+
+		@Override
+		public Coord next() {
+			prev = findNext();
+			if (prev == null)
+				throw new NoSuchElementException();
+			return prev;
+		}
+
+		protected Coord findNext() {
+			if (prev == null) {
+				/* First iteration */
+				if (starty == 0)
+					/* Start from the bottom */
+					return Coord.get(startx, height - 1);
+				else
+					/* Start from the cell above (startx, starty) */
+					return Coord.get(startx, starty - 1);
+			} else {
+				if (prev.x == startx && prev.y == starty)
+					/* Done iterating */
+					return null;
+				else if (prev.y == 0) {
+					/* Continue from the bottom */
+					return Coord.get(startx, height - 1);
+				} else {
+					/* Go up */
+					assert 0 < prev.y && prev.y < height;
+					final Coord r = Coord.get(startx, prev.y - 1);
+					if (r.y == starty)
+						/* We would return the starting position */
+						return null;
+					else
+						return r;
+				}
+			}
+		}
+
+	}
 }

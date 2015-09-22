@@ -2,10 +2,13 @@ package com.hgames.shared.monster;
 
 import java.awt.Color;
 
+import com.hgames.shared.Game;
 import com.hgames.shared.IRace;
+import com.hgames.shared.Inventories;
 import com.hgames.shared.color.Colors;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
+import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.team.ITeam;
 
 /**
@@ -36,17 +39,18 @@ public class Monsters {
 	 * @return A goblin at (0, 0).
 	 */
 	public static IAnimateElement newGoblin(ITeam team, boolean leader, MonsterAIState mas, Attributes attrs) {
-		return new IAnimateElement.Impl(IRace.GOBLIN, "goblin" + (leader ? " leader" : ""), 'g', 0, 0,
-				GOBLIN_HEALTH,
-				leader ? LEADER_COLOR : (attrs.clairvoyant ? CLAIRVOYANT_COLOR : GOBLIN_COLOR), false, team,
-				mas, attrs);
+		final IMessages msg = Game.GLOBAL.messages;
+		return new IAnimateElement.Impl(IRace.GOBLIN, leader ? msg.getGoblinLeader() : msg.getGoblin(), 'g',
+				0, 0, GOBLIN_HEALTH, leader ? LEADER_COLOR : (attrs.clairvoyant ? CLAIRVOYANT_COLOR
+						: GOBLIN_COLOR), false, team, mas, attrs);
 	}
 
 	/**
 	 * @return A kobold at (0, 0).
 	 */
 	public static IAnimateElement newKobold(ITeam team, MonsterAIState mas) {
-		return new IAnimateElement.Impl(IRace.VANILLA_MONSTER, "kobold", 'k', 0, 0, KOBOLD_HEALTH,
+		final IMessages msg = Game.GLOBAL.messages;
+		return new IAnimateElement.Impl(IRace.VANILLA_MONSTER, msg.getKobold(), 'k', 0, 0, KOBOLD_HEALTH,
 				KOBOLD_COLOR, false, team, mas, null);
 	}
 
@@ -54,8 +58,11 @@ public class Monsters {
 	 * @return A rat at (0, 0).
 	 */
 	public static IAnimateElement newRat(ITeam team, boolean leader, MonsterAIState mas) {
-		return new IAnimateElement.Impl(IRace.RAT, leader ? "giant rat" : "rat", 'r', 0, 0,
-				leader ? RAT_LEADER_HEALTH : RAT_HEALTH, leader ? RAT_LEADER_COLOR : RAT_COLOR, false, team,
-				mas, null);
+		final IMessages msg = Game.GLOBAL.messages;
+		final IAnimateElement rat = new IAnimateElement.Impl(IRace.RAT, leader ? msg.getGiantRat()
+				: msg.getRat(), 'r', 0, 0, leader ? RAT_LEADER_HEALTH : RAT_HEALTH, leader ? RAT_LEADER_COLOR
+				: RAT_COLOR, false, team, mas, null);
+		rat.setInventory(Inventories.RAT_INVENTORY);
+		return rat;
 	}
 }

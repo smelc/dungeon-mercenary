@@ -112,8 +112,6 @@ public class Game {
 	/** The member of {@link #levels} currently being displayed */
 	protected Level current;
 
-	protected final IMessages messages;
-
 	/**
 	 * The team of the players of this instance. In players VS players, there
 	 * can be multiple teams of players.
@@ -129,8 +127,6 @@ public class Game {
 			throw new IllegalStateException("There must be at least one player");
 
 		this.title = title;
-
-		this.messages = new EnglishMessages();
 
 		this.frame = new JFrame(title);
 		this.frame.createBufferStrategy(1);
@@ -315,7 +311,7 @@ public class Game {
 	 *         {@code element} did not consume its turn.
 	 */
 	public boolean tryMove(IAnimateElement element, Direction d) {
-		final IMoveResolution imv = current.canGo(messages, element, d, detail);
+		final IMoveResolution imv = current.canGo(element, d, detail);
 		final boolean player = element.isPlayer();
 		switch (imv.getKind()) {
 		case BUMP_ANIMATE:

@@ -5,11 +5,35 @@ package com.hgames.shared.messages;
  */
 public class EnglishMessages implements IMessages {
 
-	protected static final String[] bumpedIntoWall = { "Ouch this wall is thick",
-			"Let's not try breaking stone with my forehead" };
+	protected static final String[] bumpedIntoWall = { "The stone is cold", "This wall looks thick" };
 
 	public EnglishMessages() {
+		/* Nothing to do */
+	}
 
+	@Override
+	public String getGoblin() {
+		return "goblin";
+	}
+
+	@Override
+	public String getGoblinLeader() {
+		return "goblin leader";
+	}
+
+	@Override
+	public String getGiantRat() {
+		return "giant rat";
+	}
+
+	@Override
+	public String getRat() {
+		return "rat";
+	}
+
+	@Override
+	public String getKobold() {
+		return "kobold";
 	}
 
 	@Override

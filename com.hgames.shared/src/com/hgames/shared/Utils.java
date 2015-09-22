@@ -1,0 +1,28 @@
+package com.hgames.shared;
+
+import java.util.List;
+import java.util.NoSuchElementException;
+
+/**
+ * @author Clément Hurlin
+ */
+public class Utils {
+
+	/**
+	 * @param iterable
+	 * @return {@code iterable}'s first element.
+	 * @throws NoSuchElementException
+	 *             If {@code iterable} is empty.
+	 */
+	public static <T> T getFirst(Iterable<T> iterable) {
+		if (iterable instanceof List) {
+			/* Let's Avoid an allocation */
+			final List<T> l = (List<T>) iterable;
+			if (l.isEmpty())
+				throw new NoSuchElementException();
+			return l.get(0);
+		} else
+			return iterable.iterator().next();
+	}
+
+}

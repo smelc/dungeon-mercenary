@@ -13,16 +13,14 @@ import com.hgames.shared.grid.Constants;
 public interface IInanimateElement extends IGridElement {
 
 	/**
-	 * @return A clone of {@code this} whose symbol is {@link Constants#ARCH}.
+	 * Sets {@code this} as an arch.
 	 */
-	public IInanimateElement setArch();
+	public void setArch();
 
 	/**
-	 * @param c
-	 * @return A clone of {@code this} (or {@code this} itself if unaffected)
-	 *         whose foreground color has been changed.
+	 * Changes {@code this}'s foreground color.
 	 */
-	public IInanimateElement setForegroundColor(Color c);
+	public void setForegroundColor(Color c);
 
 	/**
 	 * @author Clément Hurlin
@@ -47,16 +45,13 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
-		public IInanimateElement setArch() {
-			return new Impl(name, Constants.ARCH, x, y, fgColor, isWall);
+		public void setArch() {
+			sym = Constants.ARCH;
 		}
 
 		@Override
-		public IInanimateElement setForegroundColor(Color c) {
-			if (c == fgColor)
-				return this;
-			else
-				return new Impl(name, sym, x, y, c, isWall);
+		public void setForegroundColor(Color c) {
+			fgColor = c;
 		}
 
 		@Override
