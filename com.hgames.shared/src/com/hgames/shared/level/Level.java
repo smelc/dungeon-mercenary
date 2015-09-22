@@ -45,6 +45,7 @@ import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
+import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
@@ -268,8 +269,12 @@ public class Level {
 				else
 					return new BumpAnimateMoveResolution(walking);
 			case WALL:
-				return new BumpInanimateMoveResolution(detail.getRandomElement(Game.GLOBAL.messages
-						.bumpIntoWall()));
+				final IStackedGridElements.Wall w = (IStackedGridElements.Wall) sgedest;
+				if (w.hasItemOnRack())
+					return new BumpInanimateFilledRackMoveResolution(w);
+				else
+					return new BumpInanimateMoveResolution(detail.getRandomElement(Game.GLOBAL.messages
+							.bumpIntoWall()));
 			}
 			throw new IllegalStateException("Unmatched kind: " + sgedest.getKind());
 		}

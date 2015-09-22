@@ -11,7 +11,6 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.IMonsterGenerator;
-import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.monster.Monsters;
 
 /**

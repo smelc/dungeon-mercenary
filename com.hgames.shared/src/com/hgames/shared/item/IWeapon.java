@@ -26,7 +26,18 @@ public interface IWeapon extends Item {
 
 	public IWeaponDamage getDamage();
 
+	public IWeapon.Kind getWeaponKind();
+
 	public IWeapon clone();
+
+	/**
+	 * The various kinds of weapons.
+	 * 
+	 * @author Clément Hurlin
+	 */
+	public static enum Kind {
+		AXE, FALCHION, GREAT_AXE, HAMMER, MONSTER_ONLY, LONG_SWORD, SWORD;
+	}
 
 	/**
 	 * The base class of implementations of {@link IWeapon}.
@@ -35,8 +46,16 @@ public interface IWeapon extends Item {
 	 */
 	public static abstract class Skeleton implements IWeapon {
 
+		protected final IWeapon.Kind wk;
+
 		/* As in brogue */
 		protected static final Color color = new Color(255, 255, 1);
+
+		protected Skeleton(IWeapon.Kind wk) {
+			if (wk == null)
+				throw new NullPointerException();
+			this.wk = wk;
+		}
 
 		@Override
 		public char toDraw() {
@@ -49,8 +68,13 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
-		public final Kind getKind() {
-			return Kind.WEAPON;
+		public final Item.Kind getKind() {
+			return Item.Kind.WEAPON;
+		}
+
+		@Override
+		public final IWeapon.Kind getWeaponKind() {
+			return wk;
 		}
 
 		@Override
@@ -73,20 +97,24 @@ public interface IWeapon extends Item {
 		/**
 		 * A runics less weapon.
 		 * 
+		 * @param wk
 		 * @param iwd
 		 * @param parry
 		 */
-		public Impl(IWeaponDamage iwd, int parry, boolean canReceiveRunics) {
-			this(iwd, parry, canReceiveRunics, null);
+		public Impl(IWeapon.Kind wk, IWeaponDamage iwd, int parry, boolean canReceiveRunics) {
+			this(wk, iwd, parry, canReceiveRunics, null);
 		}
 
 		/**
 		 * A runics less weapon.
 		 * 
+		 * @param wk
 		 * @param iwd
 		 * @param parry
 		 */
-		public Impl(IWeaponDamage iwd, int parry, boolean canReceiveRunics, @Nullable IRunics runics) {
+		public Impl(IWeapon.Kind wk, IWeaponDamage iwd, int parry, boolean canReceiveRunics,
+				@Nullable IRunics runics) {
+			super(wk);
 			this.iwd = iwd;
 			this.parry = parry;
 			this.canReceiveRunics = canReceiveRunics;
@@ -97,7 +125,7 @@ public interface IWeapon extends Item {
 		public IWeapon addRunics(IRunics runics) {
 			if (this.runics != null)
 				throw new IllegalStateException("This weapon has runics already");
-			return new Impl(iwd, parry, canReceiveRunics, runics);
+			return new Impl(wk, iwd, parry, canReceiveRunics, runics);
 		}
 
 		@Override
@@ -117,7 +145,7 @@ public interface IWeapon extends Item {
 
 		@Override
 		public IWeapon clone() {
-			return new Impl(iwd, parry, canReceiveRunics, runics);
+			return new Impl(wk, iwd, parry, canReceiveRunics, runics);
 		}
 
 		@Override

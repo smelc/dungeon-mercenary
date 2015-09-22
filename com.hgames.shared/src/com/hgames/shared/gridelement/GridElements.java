@@ -4,6 +4,7 @@ import java.awt.Color;
 
 import squidpony.squidgrid.gui.SColor;
 
+import com.hgames.shared.Inventory;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.team.ITeam;
 
@@ -26,8 +27,10 @@ public class GridElements {
 	 */
 	public static IAnimateElement createPlayer(IPlayerInput playerInput, char sym, int x, int y, int health,
 			SColor fgColor, ITeam team) {
-		return new IAnimateElement.Impl(playerInput.getRace(), playerInput.getName(), sym, x, y, health,
-				fgColor, true, team, null, null);
+		final IAnimateElement result = new IAnimateElement.Impl(playerInput.getRace(), playerInput.getName(),
+				sym, x, y, health, fgColor, true, team, null, null);
+		result.setInventory(createInitialPlayerInventory());
+		return result;
 	}
 
 	/**
@@ -44,5 +47,9 @@ public class GridElements {
 	 */
 	public static IInanimateElement createWall(String name, char c, int x, int y, Color fgColor) {
 		return new IInanimateElement.Impl(name, c, x, y, fgColor, true);
+	}
+
+	private static Inventory createInitialPlayerInventory() {
+		return new Inventory.Impl(2);
 	}
 }

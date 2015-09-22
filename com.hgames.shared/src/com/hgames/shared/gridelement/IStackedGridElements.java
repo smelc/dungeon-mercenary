@@ -493,6 +493,10 @@ public interface IStackedGridElements {
 			return onRack != null;
 		}
 
+		public @Nullable Item getItemOnRack() {
+			return onRack;
+		}
+
 		public void replaceItemOnRack(Item i) {
 			onRack = i;
 		}

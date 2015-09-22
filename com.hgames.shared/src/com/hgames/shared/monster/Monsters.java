@@ -59,7 +59,7 @@ public class Monsters {
 	 */
 	public static IAnimateElement newRat(ITeam team, boolean leader, MonsterAIState mas) {
 		final IMessages msg = Game.GLOBAL.messages;
-		final IAnimateElement rat = new IAnimateElement.Impl(IRace.RAT, leader ? msg.getGiantRat()
+		final IAnimateElement rat = new IAnimateElement.Impl(IRace.RAT, leader ? msg.getBigRat()
 				: msg.getRat(), 'r', 0, 0, leader ? RAT_LEADER_HEALTH : RAT_HEALTH, leader ? RAT_LEADER_COLOR
 				: RAT_COLOR, false, team, mas, null);
 		rat.setInventory(Inventories.RAT_INVENTORY);

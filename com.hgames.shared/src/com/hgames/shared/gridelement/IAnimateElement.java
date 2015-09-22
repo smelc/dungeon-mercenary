@@ -14,8 +14,7 @@ import com.hgames.shared.team.ITeam;
 
 /**
  * An animate element, i.e. an element that can move. Animate elements are
- * mutable: their positions, health, etc. can vary. But elements within them are
- * mostly immutable (inventory).
+ * mutable: their positions, health, inventories, etc. can vary.
  * 
  * @author Clément Hurlin
  * 

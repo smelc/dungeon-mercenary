@@ -25,4 +25,7 @@ public class Utils {
 			return iterable.iterator().next();
 	}
 
+	public static IllegalStateException newUnmatchedISE(Enum<?> e) {
+		return new IllegalStateException("Unmatched value: " + e);
+	}
 }

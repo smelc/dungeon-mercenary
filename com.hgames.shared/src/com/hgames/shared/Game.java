@@ -25,12 +25,12 @@ import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridColors.Layer;
 import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.Item;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
-import com.hgames.shared.messages.EnglishMessages;
-import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.mouse.HGamesMouseInputListener;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
+import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.panels.InfoPanel;
@@ -311,15 +311,15 @@ public class Game {
 	 *         {@code element} did not consume its turn.
 	 */
 	public boolean tryMove(IAnimateElement element, Direction d) {
-		final IMoveResolution imv = current.canGo(element, d, detail);
+		final IMoveResolution imr = current.canGo(element, d, detail);
 		final boolean player = element.isPlayer();
-		switch (imv.getKind()) {
+		switch (imr.getKind()) {
 		case BUMP_ANIMATE:
 			if (element.isPlayer()) {
 				/* FIXME CH Implement ME */
 				return true;
 			} else {
-				final BumpAnimateMoveResolution bamv = (BumpAnimateMoveResolution) imv;
+				final BumpAnimateMoveResolution bamv = (BumpAnimateMoveResolution) imr;
 				final IAnimateElement other = bamv.getBumpedInto();
 				if (element.getTeam().equals(other.getTeam()))
 					/*
@@ -333,19 +333,38 @@ public class Game {
 				}
 			}
 		case BUMP_INANIMATE:
-			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imv;
+			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imr;
 			final String msg = bimr.getMessage();
 			if (msg != null && player) {
 				infoPanel.write(msg, null);
 				refreshInfoPanel();
 			}
 			return false;
+		case BUMP_INANIMATE_FILLED_RACK:
+			final BumpInanimateFilledRackMoveResolution bifrmr = (BumpInanimateFilledRackMoveResolution) imr;
+			final Item item = bifrmr.wall.getItemOnRack();
+			final Inventory inventory = element.getInventory();
+			if (inventory != null) {
+				if (inventory.acceptAdditional(item.getKind())) {
+					inventory.add(item);
+					bifrmr.wall.replaceItemOnRack(null);
+					final Coord rack = element.toCoord().translate(d);
+					current.getGrid().updateCharMap(rack.x, rack.y);
+					if (element.isPlayer()) {
+						infoPanel.write(
+								GLOBAL.messages.pickUpOnRack(players.size() == 1, element.getName(), item),
+								null);
+						refreshInfoPanel();
+					}
+				}
+			}
+			return true;
 		case CAN_GO:
 			current.move(element, d, mapFGPanel);
 			updateMaps(player);
 			return true;
 		}
-		throw new IllegalStateException("Unmatched kind: " + imv.getKind());
+		throw Utils.newUnmatchedISE(imr.getKind());
 	}
 
 	/**
