@@ -23,7 +23,7 @@ import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 import com.google.common.collect.Maps;
-import com.hgames.shared.Game;
+import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Constants;
@@ -43,6 +43,7 @@ import com.hgames.shared.gridelement.ITorch;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.IWeapon;
+import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
@@ -85,8 +86,8 @@ public class Level {
 	protected final @Nullable Coord startingArch;
 
 	/**
-	 * The value returned by {@link #getLayersToDrawFor(Collection)}. Highly
-	 * mutable.
+	 * The value returned by {@link #getLayersToDrawFor(Global, Collection)}.
+	 * Highly mutable.
 	 */
 	protected final Layers layers;
 
@@ -240,7 +241,7 @@ public class Level {
 	 *            The RNG that doesn't matter for stability.
 	 * @return What happens for {@code e} to go {@code d}.
 	 */
-	public IMoveResolution canGo(IAnimateElement e, Direction d, RNG detail) {
+	public IMoveResolution canGo(IMessages messages, IAnimateElement e, Direction d, RNG detail) {
 		if (!e.canMove())
 			throw new IllegalStateException("Trying to move an element that cannot: " + e);
 
@@ -251,10 +252,10 @@ public class Level {
 		final int ydest = starty + d.deltaY;
 		final Coord dest = Coord.get(xdest, ydest);
 		if (!Grids.isInGrid(rawMap, dest))
-			return new BumpInanimateMoveResolution(Game.GLOBAL.messages.cannotGoGeneric());
+			return new BumpInanimateMoveResolution(messages.cannotGoGeneric());
 
 		if (d.isDiagonal() && !grid.isDiagonalMoveStaticallyPossible(startx, starty, d))
-			return new BumpInanimateMoveResolution(Game.GLOBAL.messages.cannotGoGeneric());
+			return new BumpInanimateMoveResolution(messages.cannotGoGeneric());
 
 		final IStackedGridElements sgedest = grid.getMap()[xdest][ydest];
 
@@ -273,8 +274,7 @@ public class Level {
 				if (w.hasItemOnRack())
 					return new BumpInanimateFilledRackMoveResolution(w);
 				else
-					return new BumpInanimateMoveResolution(detail.getRandomElement(Game.GLOBAL.messages
-							.bumpIntoWall()));
+					return new BumpInanimateMoveResolution(detail.getRandomElement(messages.bumpIntoWall()));
 			}
 			throw new IllegalStateException("Unmatched kind: " + sgedest.getKind());
 		}
@@ -340,7 +340,7 @@ public class Level {
 	 * @return The maps (background and foreground) to print for this level, for
 	 *         the team of {@code players}.
 	 */
-	public Layers getLayersToDrawFor(Collection<? extends IAnimateElement> players) {
+	public Layers getLayersToDrawFor(Global global, Collection<? extends IAnimateElement> players) {
 		if (players.isEmpty())
 			throw new IllegalStateException("Cannot draw layers for an empty list of players");
 
@@ -355,7 +355,7 @@ public class Level {
 		final char[][] charMap = grid.getCharMap();
 
 		/* Better read only once, because this is a volatile field */
-		final boolean omniscient = Game.GLOBAL.omniscient;
+		final boolean omniscient = global.omniscient;
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {

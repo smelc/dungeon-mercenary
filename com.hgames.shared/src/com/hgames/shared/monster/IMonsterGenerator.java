@@ -6,9 +6,9 @@ import java.util.List;
 
 import squidpony.squidmath.RNG;
 
-import com.hgames.shared.Game;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
+import com.hgames.shared.monster.Monsters.MonstersFactory;
 
 /**
  * How to generate monsters.
@@ -31,6 +31,12 @@ public interface IMonsterGenerator {
 	 */
 	public static abstract class Skeleton implements IMonsterGenerator {
 
+		protected final MonstersFactory mf;
+
+		protected Skeleton(MonstersFactory mf) {
+			this.mf = mf;
+		}
+
 		protected MonsterAIState createMAS(boolean sleeping) {
 			return new MonsterAIState(sleeping ? MonsterAIState.State.SLEEPING
 					: MonsterAIState.State.WANDERING);
@@ -38,15 +44,15 @@ public interface IMonsterGenerator {
 
 		protected IAnimateElement newGoblin(boolean leader, boolean sleeping, boolean clairvoyant) {
 			final Attributes attrs = new Attributes(clairvoyant);
-			return Monsters.newGoblin(Game.MONSTERS_TEAM, false, createMAS(sleeping), attrs);
+			return mf.newGoblin(Monsters.MONSTERS_TEAM, false, createMAS(sleeping), attrs);
 		}
 
 		protected IAnimateElement newKobold(boolean sleeping) {
-			return Monsters.newKobold(Game.MONSTERS_TEAM, createMAS(sleeping));
+			return mf.newKobold(Monsters.MONSTERS_TEAM, createMAS(sleeping));
 		}
 
 		protected IAnimateElement newRat(boolean leader, boolean sleeping) {
-			return Monsters.newRat(Game.MONSTERS_TEAM, false, createMAS(sleeping));
+			return mf.newRat(Monsters.MONSTERS_TEAM, false, createMAS(sleeping));
 		}
 	}
 
@@ -68,6 +74,7 @@ public interface IMonsterGenerator {
 		protected final int[] distribution;
 
 		/**
+		 * @param mf
 		 * @param distribution
 		 *            The distribution to generate monsters. Calls to
 		 *            {@link #generate(RNG, int, int, boolean)} guarantee that
@@ -76,7 +83,8 @@ public interface IMonsterGenerator {
 		 * @throws IllegalStateException
 		 *             If {@code distribution} is empty.
 		 */
-		public Impl(Integer... distribution) {
+		public Impl(MonstersFactory mf, Integer... distribution) {
+			super(mf);
 			if (distribution.length == 0)
 				throw new IllegalStateException("Distribution must not be empty");
 			int len = 0;

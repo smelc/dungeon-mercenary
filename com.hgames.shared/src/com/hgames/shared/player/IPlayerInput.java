@@ -1,10 +1,9 @@
 package com.hgames.shared.player;
 
-import com.hgames.shared.Game;
 import com.hgames.shared.IRace;
 
 /**
- * Data to create a player, at the {@link Game} level.
+ * Data to create a player, at the {@code Game} level.
  * 
  * @author Clément Hurlin
  */

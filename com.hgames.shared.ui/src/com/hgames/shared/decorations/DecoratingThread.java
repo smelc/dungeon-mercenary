@@ -4,9 +4,9 @@ import java.awt.Color;
 
 import squidpony.squidmath.RNG;
 
-import com.hgames.shared.Game;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
+import com.hgames.shared.ui.Game;
 
 /**
  * The super class of decorating threads, i.e. threads that run as long as the

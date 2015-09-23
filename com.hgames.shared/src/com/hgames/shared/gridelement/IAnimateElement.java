@@ -6,9 +6,9 @@ import java.util.Collection;
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.IRace;
-import com.hgames.shared.Inventory;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IWeapon;
+import com.hgames.shared.item.Inventory;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.team.ITeam;
 

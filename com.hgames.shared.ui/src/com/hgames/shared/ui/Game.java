@@ -1,4 +1,4 @@
-package com.hgames.shared;
+package com.hgames.shared.ui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -21,24 +21,29 @@ import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
+import com.hgames.shared.Global;
+import com.hgames.shared.HGamesKeyListener;
+import com.hgames.shared.IGame;
+import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridColors.Layer;
-import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
-import com.hgames.shared.mouse.HGamesMouseInputListener;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.panels.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
+import com.hgames.shared.player.Players;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.PlayerTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.ITeam;
+import com.hgames.shared.ui.mouse.HGamesMouseInputListener;
 
 /**
  * The top-level class, managing the GUI and levels.
@@ -48,7 +53,7 @@ import com.hgames.shared.team.ITeam;
  * @see Level
  * @see Scheduler
  */
-public class Game {
+public class Game implements IGame {
 
 	protected final String title;
 
@@ -118,15 +123,14 @@ public class Game {
 	 */
 	protected final ITeam thisTeam;
 
-	public static final ITeam MONSTERS_TEAM = new ITeam.Impl("monsters' team", true);
+	private final Global global;
 
-	public static final Global GLOBAL = new Global();
-
-	public Game(String title, LevelGenerator lg, List<IPlayerInput> players) {
+	public Game(String title, Global global, LevelGenerator lg, List<IPlayerInput> players) {
 		if (players.isEmpty())
 			throw new IllegalStateException("There must be at least one player");
 
 		this.title = title;
+		this.global = global;
 
 		this.frame = new JFrame(title);
 		this.frame.createBufferStrategy(1);
@@ -204,8 +208,8 @@ public class Game {
 
 			for (IPlayerInput playerInput : players) {
 				final Coord p = this.current.placePlayer(arch.x, arch.y - 1);
-				final IAnimateElement player = GridElements.createPlayer(playerInput, Constants.AT, p.x, p.y,
-						30, SColor.WHITE, thisTeam);
+				final IAnimateElement player = Players.createPlayer(playerInput, Constants.AT, p.x, p.y, 30,
+						SColor.WHITE, thisTeam);
 				this.players.add(player);
 				this.current.setWalking(player);
 			}
@@ -243,9 +247,7 @@ public class Game {
 		return lg;
 	}
 
-	/**
-	 * @return The current level, or {@code null} if none.
-	 */
+	@Override
 	public @Nullable Level getCurrentLevel() {
 		return current;
 	}
@@ -271,12 +273,8 @@ public class Game {
 		return lightsPanel;
 	}
 
-	/**
-	 * @param liveOnly
-	 *            Whether to filter away dead players.
-	 * @return The current players.
-	 */
-	/* We don't care if it's a view or a copy. Not documenting it. */
+	/* We don't care if it's a view or a copy. Documentation doesn't specify it. */
+	@Override
 	public List<IAnimateElement> getPlayers(boolean liveOnly) {
 		if (liveOnly) {
 			final List<IAnimateElement> result = new ArrayList<>();
@@ -290,28 +288,14 @@ public class Game {
 		}
 	}
 
-	/**
-	 * @return The RNG for things whose stability doesn't matter.
-	 */
+	@Override
 	public RNG getDetailRNG() {
 		return detail;
 	}
 
-	/**
-	 * Try to move {@code element} to {@code d}.
-	 * 
-	 * <p>
-	 * This method should NOT be called from the EDT.
-	 * </p>
-	 * 
-	 * @param element
-	 *            The player/monster that wanna move.
-	 * @param d
-	 * @return Whether the move could be resolved. If {@code false} it means
-	 *         {@code element} did not consume its turn.
-	 */
+	@Override
 	public boolean tryMove(IAnimateElement element, Direction d) {
-		final IMoveResolution imr = current.canGo(element, d, detail);
+		final IMoveResolution imr = current.canGo(global.messages, element, d, detail);
 		final boolean player = element.isPlayer();
 		switch (imr.getKind()) {
 		case BUMP_ANIMATE:
@@ -352,7 +336,7 @@ public class Game {
 					current.getGrid().updateCharMap(rack.x, rack.y);
 					if (element.isPlayer()) {
 						infoPanel.write(
-								GLOBAL.messages.pickUpOnRack(players.size() == 1, element.getName(), item),
+								global.messages.pickUpOnRack(players.size() == 1, element.getName(), item),
 								null);
 						refreshInfoPanel();
 					}
@@ -367,12 +351,22 @@ public class Game {
 		throw Utils.newUnmatchedISE(imr.getKind());
 	}
 
-	/**
-	 * @param fow
-	 *            Whether to update the fog of war map.
-	 */
+	@Override
+	public void openInventory(IAnimateElement player) {
+		final Inventory inventory = player.getInventory();
+		if (inventory == null)
+			throw new NullPointerException("Requested to open a null inventory");
+		final Coord size = getInventoryDisplaySize();
+	}
+
+	@Override
+	public Global getGlobal() {
+		return global;
+	}
+
+	@Override
 	public void updateMaps(boolean fow) {
-		final Level.Layers layers = current.getLayersToDrawFor(this.players);
+		final Level.Layers layers = current.getLayersToDrawFor(global, this.players);
 		/*
 		 * XXX Could be optimized, by putting only the diff with the previous
 		 * turn.
@@ -481,6 +475,11 @@ public class Game {
 
 	protected int getInfoPanelHeight() {
 		return 3;
+	}
+
+	private Coord getInventoryDisplaySize() {
+		/* A cell of margin on every corner */
+		return Coord.get(width - 2, mapHeight - 2);
 	}
 
 	private MouseInputListener buildMouseInputListener_() {

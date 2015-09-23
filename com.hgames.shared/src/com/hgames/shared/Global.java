@@ -26,6 +26,11 @@ public class Global {
 		DEBUG = val;
 	}
 
+	/**
+	 * A fresh instance, initialized with the defaults.
+	 * 
+	 * <b>There should be at most one living instance at all times.</b>
+	 */
 	public Global() {
 		this.omniscient = false;
 		/* The default */

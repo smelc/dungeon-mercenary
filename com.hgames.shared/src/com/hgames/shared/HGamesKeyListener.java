@@ -7,6 +7,9 @@ import java.util.concurrent.LinkedBlockingDeque;
 import org.eclipse.jdt.annotation.Nullable;
 
 /**
+ * The listener of key events. What key mean is in
+ * {@link KeyEventInterpretation}.
+ * 
  * @author Clément Hurlin
  */
 public class HGamesKeyListener implements java.awt.event.KeyListener {

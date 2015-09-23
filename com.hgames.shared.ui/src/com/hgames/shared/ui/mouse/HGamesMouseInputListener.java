@@ -1,4 +1,4 @@
-package com.hgames.shared.mouse;
+package com.hgames.shared.ui.mouse;
 
 import java.awt.Color;
 import java.awt.event.MouseEvent;
@@ -8,13 +8,13 @@ import javax.swing.event.MouseInputListener;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
-import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.MonsterAIState;
+import com.hgames.shared.ui.Game;
 
 /**
  * @author Clément Hurlin

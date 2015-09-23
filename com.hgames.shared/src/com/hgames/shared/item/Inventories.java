@@ -1,6 +1,5 @@
-package com.hgames.shared;
+package com.hgames.shared.item;
 
-import com.hgames.shared.item.Weapons;
 
 /**
  * Utilities and shared instances of {@link Inventory}.

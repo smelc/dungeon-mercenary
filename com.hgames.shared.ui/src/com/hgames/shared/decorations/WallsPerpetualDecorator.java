@@ -10,11 +10,11 @@ import javax.swing.SwingUtilities;
 import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidmath.Coord;
 
-import com.hgames.shared.Game;
 import com.hgames.shared.grid.IGridColors;
 import com.hgames.shared.grid.IGridColors.Layer;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.ui.Game;
 
 /**
  * A thread that decorates walls lit by torches. It relies on
@@ -35,7 +35,7 @@ public class WallsPerpetualDecorator extends DecoratingThread {
 			return;
 
 		final Collection<? extends IAnimateElement> players = game.getPlayers(true);
-		final Level.Layers layers = l.getLayersToDrawFor(players);
+		final Level.Layers layers = l.getLayersToDrawFor(game.getGlobal(), players);
 
 		final List<Color> litWallsColors = l.getGrid().getColors().getLitWallsFG();
 

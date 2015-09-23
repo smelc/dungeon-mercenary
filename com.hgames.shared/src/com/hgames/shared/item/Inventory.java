@@ -1,12 +1,12 @@
-package com.hgames.shared;
+package com.hgames.shared.item;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import com.hgames.shared.item.IWeapon;
-import com.hgames.shared.item.Item;
+import com.hgames.shared.Strings;
+import com.hgames.shared.Utils;
 
 /**
  * @author Clément Hurlin

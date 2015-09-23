@@ -15,7 +15,7 @@ import squidpony.squidmath.Coord;
 
 import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
-import com.hgames.shared.Game;
+import com.hgames.shared.IGame;
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -31,10 +31,10 @@ import com.hgames.shared.team.ITeam;
  */
 public class MonsterTurnEvent implements IEvent {
 
-	protected final Game game;
+	protected final IGame game;
 	protected final IAnimateElement monster;
 
-	public MonsterTurnEvent(Game game, IAnimateElement monster) {
+	public MonsterTurnEvent(IGame game, IAnimateElement monster) {
 		this.game = game;
 		this.monster = monster;
 	}

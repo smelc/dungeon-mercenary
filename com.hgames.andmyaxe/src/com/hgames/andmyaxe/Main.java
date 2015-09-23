@@ -7,7 +7,7 @@ import java.util.List;
 import squidpony.squidmath.RNG;
 
 import com.google.common.collect.ImmutableList;
-import com.hgames.shared.Game;
+import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.grid.IGridColors;
 import com.hgames.shared.grid.IGridConfiguration;
@@ -21,7 +21,9 @@ import com.hgames.shared.item.Weapons;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.monster.IMonsterGenerator;
+import com.hgames.shared.monster.Monsters.MonstersFactory;
 import com.hgames.shared.player.IPlayerInput;
+import com.hgames.shared.ui.Game;
 
 /**
  * The entry point.
@@ -34,6 +36,10 @@ public class Main {
 	 * @param args
 	 */
 	public static void main(String[] args) {
+		final Global global = new Global();
+
+		final MonstersFactory mf = new MonstersFactory(global);
+
 		final LevelGenerator lg = new LevelGenerator() {
 
 			@Override
@@ -64,7 +70,7 @@ public class Main {
 			@Override
 			public IMonsterGenerator getMonsterGenerator(int depth) {
 				if (Level.STARTING_DEPTH == depth)
-					return new IMonsterGenerator.Skeleton() {
+					return new IMonsterGenerator.Skeleton(mf) {
 						@Override
 						public Collection<IAnimateElement> getMonsters(RNG detail, int nb) {
 							final List<IAnimateElement> result = new ArrayList<>(8);
@@ -79,14 +85,14 @@ public class Main {
 							result.add(newKobold(false));
 							result.add(newKobold(true));
 
-							/* A non-leader sleeping non-clairvoyant gobling */
+							/* A non-leader sleeping non-clairvoyant goblin */
 							result.add(newGoblin(false, true, false));
 
 							return result;
 						}
 					};
 				else if (Level.STARTING_DEPTH < depth && depth <= Level.STARTING_DEPTH + 3)
-					return FirstDepthsMonsterGenerator.create(depth);
+					return FirstDepthsMonsterGenerator.create(mf, depth);
 				else
 					throw new IllegalStateException("No monster generator for depth " + depth);
 			}
@@ -139,8 +145,8 @@ public class Main {
 
 		};
 
-		new Game("And My Axe!", lg, ImmutableList.<IPlayerInput> of(new IPlayerInput.Impl(IRace.DWARF,
-				"tchoubitchou"))).go();
+		new Game("And My Axe!", global, lg, ImmutableList.<IPlayerInput> of(new IPlayerInput.Impl(
+				IRace.DWARF, "tchoubitchou"))).go();
 	}
 
 }

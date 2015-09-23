@@ -9,7 +9,8 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.squidgrid.Direction;
 
 /**
- * How to interpret key events.
+ * How to interpret key events. Key events are captured in
+ * {@link HGamesKeyListener}.
  * 
  * @author Clément Hurlin
  */
@@ -26,6 +27,7 @@ public class KeyEventInterpretation {
 
 	protected final Integer omniscienceToggle;
 	protected final Integer waiting;
+	protected final Integer openInventory;
 
 	public KeyEventInterpretation() {
 		this.right = setOf(KeyEvent.VK_L, KeyEvent.VK_KP_RIGHT, KeyEvent.VK_RIGHT, KeyEvent.VK_NUMPAD6);
@@ -38,6 +40,7 @@ public class KeyEventInterpretation {
 		this.downright = setOf(KeyEvent.VK_N, KeyEvent.VK_NUMPAD3);
 		this.omniscienceToggle = KeyEvent.getExtendedKeyCodeForChar('~');
 		this.waiting = KeyEvent.getExtendedKeyCodeForChar('z');
+		this.openInventory = KeyEvent.getExtendedKeyCodeForChar('i');
 	}
 
 	/**
@@ -69,6 +72,10 @@ public class KeyEventInterpretation {
 
 	public boolean isOmniscienceToggle(KeyEvent ke) {
 		return omniscienceToggle.equals(ke.getExtendedKeyCode());
+	}
+
+	public boolean isOpenInventory(KeyEvent ke) {
+		return openInventory.equals(ke.getExtendedKeyCode());
 	}
 
 	public boolean isWaiting(KeyEvent ke) {

@@ -6,8 +6,9 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.squidgrid.Direction;
 
-import com.hgames.shared.Game;
+import com.hgames.shared.Global;
 import com.hgames.shared.HGamesKeyListener;
+import com.hgames.shared.IGame;
 import com.hgames.shared.KeyEventInterpretation;
 import com.hgames.shared.gridelement.IAnimateElement;
 
@@ -18,7 +19,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
  */
 public class PlayerTurnEvent implements IEvent {
 
-	protected final Game game;
+	protected final IGame game;
 	protected final KeyEventInterpretation interpretation;
 	protected final HGamesKeyListener hgkl;
 	protected final IAnimateElement player;
@@ -28,7 +29,7 @@ public class PlayerTurnEvent implements IEvent {
 	 *            The game's key listener.
 	 * @param player
 	 */
-	public PlayerTurnEvent(Game game, HGamesKeyListener hgkl, IAnimateElement player) {
+	public PlayerTurnEvent(IGame game, HGamesKeyListener hgkl, IAnimateElement player) {
 		this.game = game;
 		this.interpretation = new KeyEventInterpretation();
 		this.hgkl = hgkl;
@@ -66,13 +67,17 @@ public class PlayerTurnEvent implements IEvent {
 			while (true) {
 				final KeyEvent ke = hgkl.take();
 				if (interpretation.isOmniscienceToggle(ke)) {
-					Game.GLOBAL.omniscient = !Game.GLOBAL.omniscient;
+					final Global global = game.getGlobal();
+					global.omniscient = !global.omniscient;
 					game.updateMaps(true);
 					/* Because it doesn't consume a turn: */
 					continue;
 				} else if (interpretation.isWaiting(ke)) {
 					/* This is easy */
 					break;
+				} else if (interpretation.isOpenInventory(ke)) {
+					if (player.getInventory() != null)
+						game.openInventory(player);
 				}
 
 				final Direction d = interpretation.getDirection(ke);

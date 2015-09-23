@@ -12,13 +12,13 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidmath.Coord;
 
-import com.hgames.shared.Game;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.grid.IGridColors;
 import com.hgames.shared.grid.IGridColors.Layer;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.ui.Game;
 
 /**
  * A decorator that decorates cells lit by torches, be it walls or walkable

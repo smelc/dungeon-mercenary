@@ -6,12 +6,12 @@ import java.util.List;
 
 import squidpony.squidmath.RNG;
 
-import com.hgames.shared.Game;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.Monsters;
+import com.hgames.shared.monster.Monsters.MonstersFactory;
 
 /**
  * The generator of monsters for the first three depths. It can generate five
@@ -42,22 +42,23 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 	/**
 	 * @param depth
 	 */
-	public static IMonsterGenerator create(int depth) {
+	public static IMonsterGenerator create(MonstersFactory mf, int depth) {
 		switch (depth) {
 		case Level.STARTING_DEPTH + 1:
-			return new FirstDepthsMonsterGenerator(3, 3, 0, 6, 1, 0, 1);
+			return new FirstDepthsMonsterGenerator(mf, 3, 3, 0, 6, 1, 0, 1);
 		case Level.STARTING_DEPTH + 2:
-			return new FirstDepthsMonsterGenerator(3, 3, 1, 4, 2, 1, 2);
+			return new FirstDepthsMonsterGenerator(mf, 3, 3, 1, 4, 2, 1, 2);
 		case Level.STARTING_DEPTH + 3:
-			return new FirstDepthsMonsterGenerator(3, 3, 2, 3, 3, 2, 2);
+			return new FirstDepthsMonsterGenerator(mf, 3, 3, 2, 3, 3, 2, 2);
 		default:
-			return create(Level.STARTING_DEPTH + 3);
+			return create(mf, Level.STARTING_DEPTH + 3);
 		}
 	}
 
 	/**
 	 * All probabilities are applied on the sum of all of them.
 	 * 
+	 * @param mf
 	 * @param kobold
 	 *            The probability of creating a kobold.
 	 * @param goblin
@@ -77,9 +78,9 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 	 *            does not count in the sum and is tested againt a bound of 3
 	 *            (i.e. giving 3 means 100%) chance.
 	 */
-	private FirstDepthsMonsterGenerator(int kobold, int goblin, int goblinGroup, int rat, int ratGroup,
-			int goblinLeaderInGroup, int ratLeaderInGroup) {
-		super(kobold, goblin, goblinGroup, rat, ratGroup);
+	private FirstDepthsMonsterGenerator(MonstersFactory mf, int kobold, int goblin, int goblinGroup, int rat,
+			int ratGroup, int goblinLeaderInGroup, int ratLeaderInGroup) {
+		super(mf, kobold, goblin, goblinGroup, rat, ratGroup);
 		this.goblinLeaderProba = goblinLeaderInGroup;
 		this.ratLeaderProba = ratLeaderInGroup;
 	}
@@ -99,7 +100,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 			/* Kobold */
 			final List<IAnimateElement> result = new ArrayList<>(nb);
 			for (int i = 0; i < nb; i++)
-				result.add(Monsters.newKobold(Game.MONSTERS_TEAM, createMAS(sleeping)));
+				result.add(mf.newKobold(Monsters.MONSTERS_TEAM, createMAS(sleeping)));
 			return result;
 		}
 		case 1:
@@ -112,7 +113,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 			final List<IAnimateElement> result = new ArrayList<>(nb);
 			for (int i = 0; i < nb; i++)
-				result.add(Monsters.newGoblin(Game.MONSTERS_TEAM, false, createMAS(sleep), Attributes.NONE));
+				result.add(mf.newGoblin(Monsters.MONSTERS_TEAM, false, createMAS(sleep), Attributes.NONE));
 			if (idx == 1)
 				/* Goblin */
 				return result;
@@ -122,8 +123,8 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 				/* Add a leader ? */
 				if (detail.nextInt(3) < goblinLeaderProba)
 					/* FIXME CH Clairvoyance ? */
-					result.add(Monsters
-							.newGoblin(Game.MONSTERS_TEAM, true, createMAS(sleep), Attributes.NONE));
+					result.add(mf
+							.newGoblin(Monsters.MONSTERS_TEAM, true, createMAS(sleep), Attributes.NONE));
 
 				IAnimateElement.Util.group(result);
 				return result;
@@ -138,7 +139,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 			final List<IAnimateElement> result = new ArrayList<>(nb);
 			for (int i = 0; i < nb; i++)
-				result.add(Monsters.newRat(Game.MONSTERS_TEAM, false, createMAS(sleep)));
+				result.add(mf.newRat(Monsters.MONSTERS_TEAM, false, createMAS(sleep)));
 
 			if (idx == 3)
 				/* Rat */
@@ -148,7 +149,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 				/* Add a leader ? */
 				if (detail.nextInt(3) < ratLeaderProba)
-					result.add(Monsters.newRat(Game.MONSTERS_TEAM, true, createMAS(sleep)));
+					result.add(mf.newRat(Monsters.MONSTERS_TEAM, true, createMAS(sleep)));
 
 				IAnimateElement.Util.group(result);
 
