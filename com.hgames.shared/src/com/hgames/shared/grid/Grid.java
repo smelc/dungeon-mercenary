@@ -55,21 +55,16 @@ public class Grid {
 
 	protected final IGridConfiguration config;
 
-	protected final IGridColors colors;
-
 	/**
 	 * @param map
 	 * @param config
-	 * @param colors
 	 * @param torchesRadius
 	 *            The distance to which torches light in the corresponding
 	 *            level.
 	 */
-	public Grid(IStackedGridElements[][] map, IGridConfiguration config, IGridColors colors,
-			double torchesRadius) {
+	public Grid(IStackedGridElements[][] map, IGridConfiguration config, double torchesRadius) {
 		this.map = map;
 		this.config = config;
-		this.colors = colors;
 
 		this.staticLighting = Grids.computeStaticLighting(map, torchesRadius);
 
@@ -122,13 +117,6 @@ public class Grid {
 	 */
 	public IGridConfiguration getConfiguration() {
 		return config;
-	}
-
-	/**
-	 * @return This grid's colors.
-	 */
-	public IGridColors getColors() {
-		return colors;
 	}
 
 	/**

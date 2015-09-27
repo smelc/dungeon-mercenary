@@ -1,7 +1,6 @@
-package com.hgames.shared.decorations;
+package com.hgames.shared.ui.decorations;
 
 import java.awt.Color;
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
@@ -18,7 +17,7 @@ import com.hgames.shared.grid.IGridColors.Layer;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.level.Level;
-import com.hgames.shared.ui.Game;
+import com.hgames.shared.ui.UIGame;
 
 /**
  * A decorator that decorates cells lit by torches, be it walls or walkable
@@ -26,6 +25,7 @@ import com.hgames.shared.ui.Game;
  * 
  * @author Clément Hurlin
  */
+@Deprecated
 public class CellsPerpetualDecorator extends DecoratingThread {
 
 	/**
@@ -39,13 +39,14 @@ public class CellsPerpetualDecorator extends DecoratingThread {
 	 * 
 	 * @param game
 	 */
-	public CellsPerpetualDecorator(Game game) {
+	public CellsPerpetualDecorator(UIGame game) {
 		super(game);
 	}
 
+	@SuppressWarnings("unused")
 	@Override
-	protected void update(Level l) {
-		final Collection<IAnimateElement> players = game.getPlayers(true);
+	protected void update(Level<?> l) {
+		final List<IAnimateElement> players = game.getPlayers(true);
 		if (players.isEmpty())
 			return;
 
@@ -63,8 +64,9 @@ public class CellsPerpetualDecorator extends DecoratingThread {
 
 		final Grid grid = l.getGrid();
 
-		final IGridColors gridColors = grid.getColors();
-		final List<Color> litWallsFG = gridColors.getLitWallsFG();
+		final IGridColors<?> gridColors = null; // @Deprecated grid.getColors();
+		final List<Color> litWallsFG = null; // @Deprecated
+												// gridColors.getLitWallsFG();
 
 		final IStackedGridElements[][] map = grid.getMap();
 		final char[][] charMap = grid.getCharMap();
@@ -88,11 +90,12 @@ public class CellsPerpetualDecorator extends DecoratingThread {
 				fgRefresh |= true;
 				final Color c = detail.getRandomElement(litWallsFG);
 				/* Record color change */
-				w.setFGColor(c);
+				// w.setFGColor(c); @Deprecated
 				fgPanel.put(x, y, charMap[x][y], c);
 			} else {
 				lightsRefresh |= true;
-				final Color c = gridColors.getLighting(detail.nextInt(3))[strength];
+				final Color c = null; // @Deprecated
+										// gridColors.getLighting(detail.nextInt(3))[strength];
 				lightsPanel.put(x, y, c);
 			}
 		}

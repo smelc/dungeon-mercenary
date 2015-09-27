@@ -1,4 +1,4 @@
-package com.hgames.shared.color;
+package com.hgames.shared.ui.color;
 
 import java.awt.Color;
 

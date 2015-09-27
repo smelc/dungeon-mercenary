@@ -1,9 +1,9 @@
 package com.hgames.shared.level;
 
-import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -12,24 +12,26 @@ import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import squidpony.ISquidPanel;
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
 import squidpony.squidgrid.LOS;
-import squidpony.squidgrid.gui.SColor;
-import squidpony.squidgrid.gui.SquidPanel;
+import squidpony.squidgrid.iterator.SquidIterator;
+import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonGenerator;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
-import com.google.common.collect.Maps;
 import com.hgames.shared.Global;
+import com.hgames.shared.IColorProvider;
 import com.hgames.shared.IRace;
+import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.IColor;
+import com.hgames.shared.color.IColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
-import com.hgames.shared.grid.GridIterator;
-import com.hgames.shared.grid.GridIterators;
 import com.hgames.shared.grid.Grids;
 import com.hgames.shared.grid.IGridColors;
 import com.hgames.shared.grid.IGridColors.Layer;
@@ -57,7 +59,9 @@ import com.hgames.shared.team.ITeam;
  * 
  * @author Clément Hurlin
  */
-public class Level {
+public class Level<T extends IColor> {
+
+	protected final IColorCenter<T> colorCenter;
 
 	protected final int depth;
 
@@ -72,7 +76,7 @@ public class Level {
 	 */
 	protected final char[][] rawMap;
 
-	protected final Color[][] backgroundColors;
+	protected final T[][] backgroundColors;
 
 	/**
 	 * This is the refined version of rawMap, where there are different types of
@@ -89,7 +93,7 @@ public class Level {
 	 * The value returned by {@link #getLayersToDrawFor(Global, Collection)}.
 	 * Highly mutable.
 	 */
-	protected final Layers layers;
+	protected final Layers<T> layers;
 
 	protected final double torchesRadius;
 
@@ -105,27 +109,22 @@ public class Level {
 	 * This map is complete, it neither misses a team, nor a monster; and is
 	 * always up-to-date.
 	 */
-	protected final Map<ITeam, Set<Coord>> teamToCoords = Maps.newHashMapWithExpectedSize(2);
+	protected final Map<ITeam, Set<Coord>> teamToCoords = new HashMap<ITeam, Set<Coord>>(2);
 
 	/** Fogs of war, by decreasing darkness */
-	protected static final Color[] fows;
+	protected final List<T> fows;
 
 	/** Fog of war for known but unseen elements */
-	public static final Color knownUnseenFow = new Color(0, 0, 0, 225);
-
-	static {
-		fows = new Color[10];
-		final int decrease = 20;
-		fows[0] = new Color(0, 0, 0, 200);
-		for (int i = 1; i < 10; i++)
-			fows[i] = new Color(0, 0, 0, fows[i - 1].getAlpha() - decrease);
-	}
+	public final T knownUnseenFow;
 
 	public static final int STARTING_DEPTH = 1;
 
 	/**
 	 * The players are placed after this method is called.
 	 * 
+	 * @param levelInput
+	 *            An instance forgotten by the caller, of size
+	 *            {@code (width, height)}.
 	 * @param stable
 	 *            The rng that matters for stability, seed-wise.
 	 * @param detail
@@ -135,17 +134,32 @@ public class Level {
 	 * @param width
 	 * @param height
 	 */
-	public Level(LevelGenerator lg, RNG stable, RNG detail, int depth, int width, int height) {
+	public Level(LevelInput<T> levelInput, LevelGenerator lg, RNG stable, RNG detail, int depth, int width,
+			int height) {
+		this.colorCenter = levelInput.icf;
 		this.depth = depth;
-		this.layers = new Level.Layers(width, height);
+		this.layers = levelInput.layers;
 		this.torchesRadius = lg.getTorchesRadius();
 
+		this.knownUnseenFow = colorCenter.get(0, 0, 0, 225);
+
+		this.fows = new ArrayList<T>(10);
+		{
+			final int decrease = 20;
+			T prev = colorCenter.get(0, 0, 0, 200);
+			fows.add(prev);
+			for (int i = 1; i < 10; i++) {
+				final T next = colorCenter.get(0, 0, 0, prev.getAlpha() - decrease);
+				fows.add(next);
+				prev = next;
+			}
+		}
+
 		final IGridConfiguration config = lg.getGridConfig(depth);
-		final IGridColors colors = lg.getGridColors(depth);
 
 		this.rawMap = new DungeonGenerator(width, height).generate();
 
-		this.grid = createNewMonsterLessGrid(stable, detail, config, colors, lg.getTorchDistribution());
+		this.grid = createNewMonsterLessGrid(stable, detail, config, lg.getTorchDistribution());
 
 		if (depth == STARTING_DEPTH) {
 			/*
@@ -160,14 +174,15 @@ public class Level {
 		walkables = new ArrayList<>(128);
 		{
 			/* Let's fill the background */
-			backgroundColors = new Color[width][height];
+			backgroundColors = levelInput.array;
 
-			final IGridColors gridColors = grid.getColors();
-			final List<Color> wallsBGColors = gridColors.getWalls(Layer.BG);
-			final List<Color> emptyBGColors = gridColors.getEmpty(Layer.BG);
+			final IGridColors<T> colors = colorCenter.getGridColors();
+
+			final List<T> wallsBGColors = colors.getWalls(Layer.BG);
+			final List<T> emptyBGColors = colors.getEmpty();
 			final int nbColors = wallsBGColors.size();
 
-			Color currentColor = wallsBGColors.get(stable.nextInt(nbColors));
+			T currentColor = wallsBGColors.get(stable.nextInt(nbColors));
 			/* The index in the current streak */
 			int x = 0;
 			/* The length of the current color streak (<= 5) */
@@ -190,7 +205,7 @@ public class Level {
 						backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
 					} else
 						/* Default */
-						backgroundColors[i][j] = Color.BLACK;
+						backgroundColors[i][j] = colorCenter.getBlack();
 				}
 			}
 		}
@@ -221,7 +236,7 @@ public class Level {
 			/* Otherwise, circle around the desired location */
 			final int width = drawnMap.length;
 			final int height = width == 0 ? 0 : drawnMap[0].length;
-			final GridIterator it = new GridIterators.Square(width, height, x, y);
+			final SquidIterator it = new SquidIterators.Square(width, height, x, y);
 			final IGridConfiguration configuration = grid.getConfiguration();
 
 			while (it.hasNext()) {
@@ -301,7 +316,7 @@ public class Level {
 	 * @param mapPanel
 	 *            The map to change.
 	 */
-	public void move(IAnimateElement ge, Direction d, SquidPanel mapPanel) {
+	public void move(IAnimateElement ge, Direction d, ISquidPanel<?> mapPanel) {
 		if (Direction.NONE == d)
 			/* Nothing to do */
 			return;
@@ -340,7 +355,7 @@ public class Level {
 	 * @return The maps (background and foreground) to print for this level, for
 	 *         the team of {@code players}.
 	 */
-	public Layers getLayersToDrawFor(Global global, Collection<? extends IAnimateElement> players) {
+	public Layers<T> getLayersToDrawFor(Global global, Collection<? extends IAnimateElement> players) {
 		if (players.isEmpty())
 			throw new IllegalStateException("Cannot draw layers for an empty list of players");
 
@@ -365,16 +380,16 @@ public class Level {
 					/* visible or known element */
 					layers.bgColors[x][y] = backgroundColors[x][y];
 					layers.fow[x][y] = visible ? chooseFOW(x, y, fovMap[x][y]) : knownUnseenFow;
-					final Color symColor = stackedElements[x][y].getSymColor();
-					layers.symColors[x][y] = symColor == null ? Color.white : symColor;
+					final IColorProvider icp = stackedElements[x][y].getFGColorProvider();
+					layers.symColors[x][y] = icp == null ? colorCenter.getWhite() : colorCenter.getColor(icp);
 					layers.symbols[x][y] = charMap[x][y];
 					if (!omniscient)
 						stackedElements[x][y].addSeenBy(team);
 				} else {
 					/* neither known nor seen element */
-					layers.bgColors[x][y] = Color.BLACK;
-					layers.fow[x][y] = SColor.TRANSPARENT;
-					layers.symColors[x][y] = Color.BLACK;
+					layers.bgColors[x][y] = colorCenter.getBlack();
+					layers.fow[x][y] = colorCenter.getTransparent();
+					layers.symColors[x][y] = colorCenter.getBlack();
 					layers.symbols[x][y] = ' ';
 				}
 			}
@@ -495,21 +510,22 @@ public class Level {
 		return wallsVisibleByLitTorches;
 	}
 
-	/**
-	 * Precondition: (x, y) contains a
-	 * {@link com.hgames.shared.gridelement.IStackedGridElements.Wall} element.
-	 * 
-	 * @param x
-	 * @param y
-	 * @param c
-	 */
-	public void setWallFGColor(int x, int y, Color c) {
-		final IStackedGridElements sge = grid.getMap()[x][y];
-		if (sge == null)
-			return;
-		if (sge.isWall())
-			((IStackedGridElements.Wall) sge).setFGColor(c);
-	}
+	// /**
+	// * Precondition: (x, y) contains a
+	// * {@link com.hgames.shared.gridelement.IStackedGridElements.Wall}
+	// element.
+	// *
+	// * @param x
+	// * @param y
+	// * @param c
+	// */
+	// public void setWallFGColor(int x, int y, Color c) {
+	// final IStackedGridElements sge = grid.getMap()[x][y];
+	// if (sge == null)
+	// return;
+	// if (sge.isWall())
+	// ((IStackedGridElements.Wall) sge).setFGColor(c);
+	// }
 
 	@Override
 	public String toString() {
@@ -529,12 +545,12 @@ public class Level {
 	 * @return A {@link Grid} corresponding to {@link #rawMap}.
 	 */
 	protected Grid createNewMonsterLessGrid(RNG rng, RNG detail, IGridConfiguration config,
-			IGridColors colors, double torchDistribution) {
+			double torchDistribution) {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 
 		final IStackedGridElements[][] result = new IStackedGridElements[width][height];
-		final List<Color> wallsColors = colors.getWalls(Layer.FG);
+		final int szwc = colorCenter.getGridColors().getWalls(Layer.FG).size();
 
 		final List<IStackedGridElements.Wall> wallsEligibleForTorches = new ArrayList<>(width * 4);
 
@@ -542,9 +558,9 @@ public class Level {
 			for (int y = 0; y < height; y++) {
 				final char c = rawMap[x][y];
 				if (config.isWall(c)) {
+					final int colorIdx = detail.nextInt(szwc);
 					final IStackedGridElements.Wall w = new IStackedGridElements.Wall(
-							GridElements.createWall("wall", c, x, y, detail.getRandomElement(wallsColors)),
-							null);
+							GridElements.createWall("wall", c, x, y, colorIdx), null);
 					result[x][y] = w;
 					if (w.isAdjacentToStackable(rawMap, config))
 						wallsEligibleForTorches.add(w);
@@ -569,7 +585,7 @@ public class Level {
 				w.setTorch(new ITorch.Impl(true));
 		}
 
-		return new Grid(result, config, colors, torchesRadius);
+		return new Grid(result, config, torchesRadius);
 	}
 
 	/**
@@ -607,11 +623,11 @@ public class Level {
 		return result;
 	}
 
-	protected Color chooseFOW(int x, int y, double d) {
+	protected T chooseFOW(int x, int y, double d) {
 		assert 0 <= d && d <= 1.0;
 		if (d == 0.0)
 			/* No fog of war */
-			return SColor.TRANSPARENT;
+			return colorCenter.getTransparent();
 		else {
 			final int base = (int) Math.ceil(d * 10) - 1;
 			final int[][] staticLights = grid.getStaticLighting();
@@ -619,7 +635,7 @@ public class Level {
 			final int staticLight = staticLights[x][y] * 3;
 			final double correction = staticLight;
 			final int corrected = (int) Math.ceil(Math.min(9, base + correction));
-			return fows[corrected];
+			return fows.get(corrected);
 		}
 	}
 
@@ -636,7 +652,7 @@ public class Level {
 
 		final IStackedGridElements[][] map = grid.getMap();
 
-		final GridIterator gi = new GridIterators.VerticalUp(startingArch, width, height);
+		final SquidIterator gi = new SquidIterators.VerticalUp(startingArch, width, height);
 		outer: while (gi.hasNext()) {
 			final Coord next = gi.next();
 			if (map[next.x][next.y].isWall()) {
@@ -733,7 +749,7 @@ public class Level {
 	private Coord generateStartingArch() {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
-		final GridIterators.BottomLeftToTopRight it = new GridIterators.BottomLeftToTopRight(width, height);
+		final SquidIterators.BottomLeftToTopRight it = new SquidIterators.BottomLeftToTopRight(width, height);
 		final IGridConfiguration config = grid.getConfiguration();
 
 		while (it.hasNext()) {
@@ -813,7 +829,7 @@ public class Level {
 				if (canPlaceGroupAround(p, members.size())) {
 					setWalker(grid, p, monster);
 					result.add(monster);
-					final GridIterator gi = new GridIterators.AroundCounterClockWise(width, height, p);
+					final SquidIterator gi = new SquidIterators.AroundCounterClockWise(width, height, p);
 					final Iterator<IAnimateElement> mit = members.iterator();
 					while (gi.hasNext() && mit.hasNext()) {
 						final Coord q = gi.next();
@@ -840,7 +856,7 @@ public class Level {
 	private boolean canPlaceGroupAround(Coord p, int nb) {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
-		final GridIterator gi = new GridIterators.AroundCounterClockWise(width, height, p);
+		final SquidIterator gi = new SquidIterators.AroundCounterClockWise(width, height, p);
 		int remains = nb;
 		final IStackedGridElements[][] map = grid.getMap();
 		while (gi.hasNext() && 0 < remains) {
@@ -872,15 +888,34 @@ public class Level {
 	}
 
 	/**
+	 * A dumb container.
+	 * 
 	 * @author Clément Hurlin
 	 */
-	public static final class Layers {
+	public static final class LevelInput<T extends IColor> {
 
-		public final Color[][] bgColors;
+		public final IColorCenter<T> icf;
+		public final Level.Layers<T> layers;
+		public final T[][] array;
+
+		public LevelInput(IColorCenter<T> icf, Layers<T> layers, T[][] array) {
+			this.icf = icf;
+			this.layers = layers;
+			this.array = array;
+		}
+
+	}
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static final class Layers<T extends IColor> {
+
+		public final T[][] bgColors;
 		/** Fog of war */
-		public final Color[][] fow;
+		public final T[][] fow;
 		/** Colors of symbols */
-		public final Color[][] symColors;
+		public final T[][] symColors;
 		public final char[][] symbols;
 
 		/**
@@ -888,13 +923,32 @@ public class Level {
 		 * 
 		 * @param width
 		 * @param height
+		 * @param c1
+		 *            An array forgotten by the caller.
+		 * @param c2
+		 *            An array forgotten by the caller.
+		 * @param c3
+		 *            An array forgotten by the caller.
 		 */
-		Layers(int width, int height) {
-			this.bgColors = new Color[width][height];
-			this.fow = new Color[width][height];
-			this.symColors = new Color[width][height];
+		public Layers(int width, int height, T[][] c1, T[][] c2, T[][] c3) {
+			this.bgColors = c1;
+			this.fow = c2;
+			this.symColors = c3;
 			this.symbols = new char[width][height];
 		}
 
+		@Override
+		public String toString() {
+			final StringBuilder builder = new StringBuilder(256 * 256 * 16);
+			builder.append("bgColors:" + Strings.EOL);
+			builder.append(Grids.printAny(bgColors));
+			builder.append(Strings.EOL + "fow:" + Strings.EOL);
+			builder.append(Grids.printAny(fow));
+			builder.append(Strings.EOL + "symColors:" + Strings.EOL);
+			builder.append(Grids.printAny(symColors));
+			builder.append(Strings.EOL + "symbolds:" + Strings.EOL);
+			builder.append(Grids.printc(symbols));
+			return builder.toString();
+		}
 	}
 }

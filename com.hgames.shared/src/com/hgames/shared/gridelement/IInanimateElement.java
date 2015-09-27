@@ -1,8 +1,7 @@
 package com.hgames.shared.gridelement;
 
-import java.awt.Color;
-
 import com.hgames.shared.grid.Constants;
+import com.hgames.shared.grid.IGridColors;
 
 /**
  * An inanimate element i.e. an element that cannot move (for example a wall).
@@ -18,9 +17,18 @@ public interface IInanimateElement extends IGridElement {
 	public void setArch();
 
 	/**
-	 * Changes {@code this}'s foreground color.
+	 * @return The index of the color of this element, in the list returned by
+	 *         {@link IGridColors#getWalls(IGridColors.Layer)} for the
+	 *         foreground layer.
 	 */
-	public void setForegroundColor(Color c);
+	public int getForegroundColor();
+
+	/**
+	 * Changes {@code this}'s foreground color. The given index refers is valid
+	 * in the list returned by {@link IGridColors#getWalls(IGridColors.Layer)}
+	 * for the foreground layer.
+	 */
+	public void setForegroundColor(int colorIdx);
 
 	/**
 	 * @author Clément Hurlin
@@ -31,15 +39,23 @@ public interface IInanimateElement extends IGridElement {
 		protected char sym;
 		protected final int x;
 		protected final int y;
-		protected Color fgColor;
+		protected int fgColor;
 
 		protected final boolean isWall;
 
-		Impl(String name, char sym, int x, int y, Color fgColor, boolean isWall) {
+		/**
+		 * @param fgColor
+		 *            The color of this element, in the list returned by
+		 *            {@link IGridColors#getWalls(IGridColors.Layer)} for the
+		 *            foreground layer.
+		 */
+		Impl(String name, char sym, int x, int y, boolean isWall, int fgColor) {
 			this.name = name;
 			this.sym = sym;
 			this.x = x;
 			this.y = y;
+			if (fgColor < 0)
+				throw new IllegalStateException("Index of color cannot be negative");
 			this.fgColor = fgColor;
 			this.isWall = isWall;
 		}
@@ -50,8 +66,8 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
-		public void setForegroundColor(Color c) {
-			fgColor = c;
+		public void setForegroundColor(int colorIdx) {
+			fgColor = colorIdx;
 		}
 
 		@Override
@@ -100,7 +116,7 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
-		public Color getForegroundColor() {
+		public int getForegroundColor() {
 			return fgColor;
 		}
 

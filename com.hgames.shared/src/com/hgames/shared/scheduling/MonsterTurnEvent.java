@@ -31,10 +31,10 @@ import com.hgames.shared.team.ITeam;
  */
 public class MonsterTurnEvent implements IEvent {
 
-	protected final IGame game;
+	protected final IGame<?> game;
 	protected final IAnimateElement monster;
 
-	public MonsterTurnEvent(IGame game, IAnimateElement monster) {
+	public MonsterTurnEvent(IGame<?> game, IAnimateElement monster) {
 		this.game = game;
 		this.monster = monster;
 	}
@@ -56,7 +56,7 @@ public class MonsterTurnEvent implements IEvent {
 
 	@Override
 	public void run() {
-		final Level level = game.getCurrentLevel();
+		final Level<?> level = game.getCurrentLevel();
 		if (level == null)
 			return;
 
@@ -107,7 +107,7 @@ public class MonsterTurnEvent implements IEvent {
 		return new MonsterTurnEvent(game, monster);
 	}
 
-	protected void startWander(Level level, MonsterAIState mas, @Nullable Coord target) {
+	protected void startWander(Level<?> level, MonsterAIState mas, @Nullable Coord target) {
 		if (target == null)
 			return;
 		final Queue<Coord> path = getAStarSearch(level).path(monster.getX(), monster.getY(), target.x,
@@ -126,7 +126,7 @@ public class MonsterTurnEvent implements IEvent {
 	 * @param initial
 	 *            Whether the monster started wandering now.
 	 */
-	protected boolean tryWander(Level level, MonsterAIState mas, boolean initial, boolean rec) {
+	protected boolean tryWander(Level<?> level, MonsterAIState mas, boolean initial, boolean rec) {
 		Coord next = mas.peekWander();
 		if (next == null)
 			return false;
@@ -175,14 +175,14 @@ public class MonsterTurnEvent implements IEvent {
 	}
 
 	protected @Nullable Coord chooseWanderingTarget() {
-		final Level current = game.getCurrentLevel();
+		final Level<?> current = game.getCurrentLevel();
 		if (current == null)
 			/* Weird */
 			return null;
 		return game.getDetailRNG().getRandomElement(current.getWalkables());
 	}
 
-	protected @Nullable IAnimateElement chooseFreshHuntingTarget0(Level level) {
+	protected @Nullable IAnimateElement chooseFreshHuntingTarget0(Level<?> level) {
 		final Coord start = monster.toCoord();
 		final Intelligence intel = monster.getRace().getIntelligence();
 		switch (intel) {
@@ -203,7 +203,7 @@ public class MonsterTurnEvent implements IEvent {
 		throw new IllegalStateException("Unmatched value: " + intel);
 	}
 
-	protected List<Coord> findPathLarge(Level level, Coord target, @Nullable Integer length) {
+	protected List<Coord> findPathLarge(Level<?> level, Coord target, @Nullable Integer length) {
 		final DijkstraMap dMap = getDijkstraMap(level);
 		final ITeam team = monster.getTeam();
 		final List<Coord> path = dMap.findPathLarge(1, length == null ? 16 : length,
@@ -211,11 +211,11 @@ public class MonsterTurnEvent implements IEvent {
 		return path;
 	}
 
-	protected AStarSearch getAStarSearch(Level level) {
+	protected AStarSearch getAStarSearch(Level<?> level) {
 		return new AStarSearch(level.getGrid().getAStarSearchMap(), AStarSearch.SearchType.CHEBYSHEV);
 	}
 
-	protected DijkstraMap getDijkstraMap(Level level) {
+	protected DijkstraMap getDijkstraMap(Level<?> level) {
 		final char[][] rawMap = level.getRawMap();
 		final DijkstraMap result = new DijkstraMap(rawMap, DijkstraMap.Measurement.EUCLIDEAN);
 		return result;
@@ -225,7 +225,7 @@ public class MonsterTurnEvent implements IEvent {
 		return 8;
 	}
 
-	private @Nullable IAnimateElement chooseFreshHuntingTarget(Level level) {
+	private @Nullable IAnimateElement chooseFreshHuntingTarget(Level<?> level) {
 		final IAnimateElement chosen = chooseFreshHuntingTarget0(level);
 		if (chosen == null)
 			return null;
@@ -271,7 +271,7 @@ public class MonsterTurnEvent implements IEvent {
 	}
 
 	@SuppressWarnings("unused")
-	private boolean pathAvoidWalls(Level current, Object[] path) {
+	private boolean pathAvoidWalls(Level<?> current, Object[] path) {
 		final Grid g = current.getGrid();
 		final IStackedGridElements[][] map = g.getMap();
 		for (Object o : path) {

@@ -1,6 +1,5 @@
 package com.hgames.shared.gridelement;
 
-import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -13,6 +12,8 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
 
+import com.hgames.shared.IColorProvider;
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.item.Item;
@@ -34,10 +35,9 @@ public interface IStackedGridElements {
 	public char toDraw(IGridConfiguration config);
 
 	/**
-	 * @return The color to draw for {@link #toDraw(IGridConfiguration)}. Or
-	 *         {@code null} if this is an empty walkable cell.
+	 * @return The element from which the foreground color must be
 	 */
-	public @Nullable Color getSymColor();
+	public @Nullable IColorProvider getFGColorProvider();
 
 	/**
 	 * @return The resistance to light, in terms of {@link FOV}. {@code 1.0} for
@@ -394,9 +394,8 @@ public interface IStackedGridElements {
 		}
 
 		@Override
-		public Color getSymColor() {
-			final IGridElement ge = toDraw();
-			return ge == null ? null : ge.getForegroundColor();
+		public @Nullable IColorProvider getFGColorProvider() {
+			return toDraw();
 		}
 
 		protected @Nullable IGridElement toDraw() {
@@ -473,9 +472,9 @@ public interface IStackedGridElements {
 			torch = t;
 		}
 
-		public void setFGColor(Color c) {
-			ge.setForegroundColor(c);
-		}
+//		public void setFGColor(Color c) {
+//			ge.setForegroundColor(c);
+//		}
 
 		public int getX() {
 			return ge.getX();
@@ -507,14 +506,14 @@ public interface IStackedGridElements {
 		}
 
 		@Override
-		public Color getSymColor() {
+		public @Nullable IColorProvider getFGColorProvider() {
 			if (onRack == null) {
 				if (hasLitTorch())
-					return Color.red;
+					return torch;
 				else
-					return ge.getForegroundColor();
+					return ge;
 			} else
-				return onRack.getColor();
+				return onRack;
 		}
 
 		@Override

@@ -1,6 +1,6 @@
 package com.hgames.shared.gridelement;
 
-import java.awt.Color;
+import com.hgames.shared.grid.IGridColors;
 
 /**
  * Constructors for instances of {@link IGridElement}.
@@ -19,10 +19,13 @@ public class GridElements {
 	 * @param y
 	 *            This element's location, will never change.
 	 * @param fgColor
+	 *            The color of this element, in the list returned by
+	 *            {@link IGridColors#getWalls(IGridColors.Layer)} for the
+	 *            foreground layer.
 	 * @return A wall at (x, y).
 	 */
-	public static IInanimateElement createWall(String name, char c, int x, int y, Color fgColor) {
-		return new IInanimateElement.Impl(name, c, x, y, fgColor, true);
+	public static IInanimateElement createWall(String name, char c, int x, int y, int fgColor) {
+		return new IInanimateElement.Impl(name, c, x, y, true, fgColor);
 	}
 
 }

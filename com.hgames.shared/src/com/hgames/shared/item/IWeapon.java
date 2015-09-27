@@ -1,7 +1,5 @@
 package com.hgames.shared.item;
 
-import java.awt.Color;
-
 import org.eclipse.jdt.annotation.Nullable;
 
 /**
@@ -44,12 +42,9 @@ public interface IWeapon extends Item {
 	 * 
 	 * @author Clément Hurlin
 	 */
-	public static abstract class Skeleton implements IWeapon {
+	public static abstract class Skeleton extends Item.Skeleton implements IWeapon {
 
 		protected final IWeapon.Kind wk;
-
-		/* As in brogue */
-		protected static final Color color = new Color(255, 255, 1);
 
 		protected Skeleton(IWeapon.Kind wk) {
 			if (wk == null)
@@ -63,12 +58,7 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
-		public Color getColor() {
-			return color;
-		}
-
-		@Override
-		public final Item.Kind getKind() {
+		public final Item.Kind getItemKind() {
 			return Item.Kind.WEAPON;
 		}
 

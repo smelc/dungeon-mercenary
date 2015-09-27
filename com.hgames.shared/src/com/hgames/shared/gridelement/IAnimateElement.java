@@ -1,6 +1,5 @@
 package com.hgames.shared.gridelement;
 
-import java.awt.Color;
 import java.util.Collection;
 
 import org.eclipse.jdt.annotation.Nullable;
@@ -9,6 +8,7 @@ import com.hgames.shared.IRace;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.team.ITeam;
 
@@ -49,6 +49,8 @@ public interface IAnimateElement extends IGridElement {
 	 *             If {@link #isPlayer()} holds.
 	 */
 	public MonsterAIState getAIState();
+
+	public MKind getMonsterKind();
 
 	/**
 	 * @param group
@@ -96,7 +98,8 @@ public interface IAnimateElement extends IGridElement {
 
 		protected final IRace race;
 		protected String name;
-		protected char sym;
+		/* Can be unfinalized for polymorphism */
+		protected final MKind mkind;
 
 		protected int x;
 		protected int y;
@@ -105,11 +108,7 @@ public interface IAnimateElement extends IGridElement {
 
 		protected int delayModifier = 0;
 
-		protected Color fgColor;
-
 		protected ITeam team;
-
-		protected final boolean isPlayer;
 
 		protected final @Nullable MonsterAIState mas;
 		protected final @Nullable Attributes attrs;
@@ -119,27 +118,20 @@ public interface IAnimateElement extends IGridElement {
 		protected @Nullable Inventory inventory;
 
 		/**
+		 * An element, at {@code (0,0)}.
+		 * 
 		 * @param mas
 		 *            Can be {@code null} iff {@code isPlayer} is {@code false}.
 		 */
-		public Impl(IRace race, String name, char sym, int x, int y, int health, Color fgColor,
-				boolean isPlayer, ITeam team, @Nullable MonsterAIState mas, @Nullable Attributes attrs) {
-			assert isPlayer == (mas == null) : "Only monsters should have a MonsterAIState";
+		public Impl(IRace race, String name, MKind mkind, int health, ITeam team,
+				@Nullable MonsterAIState mas, @Nullable Attributes attrs) {
 			this.race = race;
 			this.name = name;
-			if (x < 0)
-				throw new IllegalStateException(String.format(
-						"Creating an element with a negative coordinate (x:%d)", x));
-			this.x = x;
-			if (y < 0)
-				throw new IllegalStateException(String.format(
-						"Creating an element with a negative coordinate (y:%d)", y));
-			this.y = y;
+			this.mkind = mkind;
+			this.x = 0;
+			this.y = 0;
 			this.health = health;
-			this.sym = sym;
-			this.fgColor = fgColor;
 			this.team = team;
-			this.isPlayer = isPlayer;
 			this.mas = mas;
 			this.attrs = attrs == null ? Attributes.NONE : attrs;
 		}
@@ -147,6 +139,11 @@ public interface IAnimateElement extends IGridElement {
 		@Override
 		public IRace getRace() {
 			return race;
+		}
+
+		@Override
+		public MKind getMonsterKind() {
+			return mkind;
 		}
 
 		@Override
@@ -172,7 +169,7 @@ public interface IAnimateElement extends IGridElement {
 
 		@Override
 		public boolean isPlayer() {
-			return isPlayer;
+			return mkind == MKind.PLAYER;
 		}
 
 		@Override
@@ -197,12 +194,7 @@ public interface IAnimateElement extends IGridElement {
 
 		@Override
 		public char getSymbol() {
-			return sym;
-		}
-
-		@Override
-		public Color getForegroundColor() {
-			return fgColor;
+			return mkind.getSymbol();
 		}
 
 		@Override
@@ -260,7 +252,7 @@ public interface IAnimateElement extends IGridElement {
 
 		@Override
 		public String toString() {
-			return String.format("%s (%c) at (%d,%d) with %d health", name, sym, x, y, health,
+			return String.format("%s (%c) at (%d,%d) with %d health", name, getSymbol(), x, y, health,
 					(team.isMonsterTeam() ? "" : " " + team.toString()));
 		}
 

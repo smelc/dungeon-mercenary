@@ -1,4 +1,4 @@
-package com.hgames.shared;
+package com.hgames.shared.ui;
 
 import java.awt.event.KeyEvent;
 import java.util.concurrent.BlockingQueue;

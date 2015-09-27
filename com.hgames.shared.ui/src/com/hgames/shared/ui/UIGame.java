@@ -1,10 +1,7 @@
 package com.hgames.shared.ui;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Container;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import javax.swing.JFrame;
@@ -21,11 +18,9 @@ import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
+import com.hgames.shared.Game;
 import com.hgames.shared.Global;
-import com.hgames.shared.HGamesKeyListener;
-import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
-import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridColors.Layer;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
@@ -36,14 +31,14 @@ import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
-import com.hgames.shared.panels.InfoPanel;
+import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
-import com.hgames.shared.player.Players;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
-import com.hgames.shared.scheduling.PlayerTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
-import com.hgames.shared.team.ITeam;
+import com.hgames.shared.ui.color.AWTColor;
+import com.hgames.shared.ui.color.AWTColorCenter;
 import com.hgames.shared.ui.mouse.HGamesMouseInputListener;
+import com.hgames.shared.ui.scheduling.PlayerTurnEvent;
 
 /**
  * The top-level class, managing the GUI and levels.
@@ -53,9 +48,7 @@ import com.hgames.shared.ui.mouse.HGamesMouseInputListener;
  * @see Level
  * @see Scheduler
  */
-public class Game implements IGame {
-
-	protected final String title;
+public class UIGame extends Game<AWTColor> {
 
 	protected final JFrame frame;
 
@@ -71,66 +64,14 @@ public class Game implements IGame {
 	/** Fog of war panel */
 	protected final SquidPanel fowPanel;
 
-	protected final InfoPanel infoPanel;
-
-	/**
-	 * The important RNG, the one that matters for stability of generation,
-	 * seed-wise.
-	 */
-	protected final RNG rng;
-
-	/** The RNG that doesn't matter for stability. */
-	protected final RNG detail;
-
-	protected final Scheduler scheduler = new Scheduler();
-
-	protected final LevelGenerator lg;
-
-	/**
-	 * The width of the whole frame (i.e. both the map and the monsters panel
-	 * and the info panel)
-	 */
-	protected int width = 60;
-
-	/**
-	 * The height of the whole frame (i.e. both the map and the monsters panel
-	 * and the info panel)
-	 */
-	protected int height = 30;
-
-	/** The height of the map */
-	protected int mapHeight;
+	protected final InfoPanel<AWTColor> infoPanel;
 
 	protected final HGamesKeyListener keyListener;
 	protected HGamesMouseInputListener mouseListener;
 
-	protected final List<Level> levels;
-
-	/**
-	 * The players. For the moment, they all belong to {@link #thisTeam}, but
-	 * this may change in the future (players VS players). Members of this list
-	 * are mutable. Members of this list can be {@link IAnimateElement#isDead()
-	 * dead}.
-	 */
-	protected final List<IAnimateElement> players;
-
-	/** The member of {@link #levels} currently being displayed */
-	protected Level current;
-
-	/**
-	 * The team of the players of this instance. In players VS players, there
-	 * can be multiple teams of players.
-	 */
-	protected final ITeam thisTeam;
-
-	private final Global global;
-
-	public Game(String title, Global global, LevelGenerator lg, List<IPlayerInput> players) {
-		if (players.isEmpty())
-			throw new IllegalStateException("There must be at least one player");
-
-		this.title = title;
-		this.global = global;
+	public UIGame(String title, Global global, Coord widthAndHeight, LevelGenerator lg,
+			List<IPlayerInput> players) {
+		super(title, global, widthAndHeight, new AWTColorCenter(), lg, players);
 
 		this.frame = new JFrame(title);
 		this.frame.createBufferStrategy(1);
@@ -142,15 +83,14 @@ public class Game implements IGame {
 		// panel.setLayout(new BorderLayout());
 
 		final int infoPanelHeight = getInfoPanelHeight();
-		this.mapHeight = height - infoPanelHeight;
 
 		/* Info panel */
 		{
 			final SquidPanel infoBacker = new SquidPanel(width, infoPanelHeight);
 			infoBacker.setSize(width, infoPanelHeight);
 			infoBacker.setOpaque(true);
-			this.infoPanel = new InfoPanel(infoBacker);
-
+			this.infoPanel = new InfoPanel<AWTColor>(colorCenter, new ForwardingAWTPanel(infoBacker,
+					colorCenter));
 			panel.add(infoBacker, BorderLayout.NORTH);
 		}
 
@@ -181,11 +121,6 @@ public class Game implements IGame {
 			panel.add(layers, BorderLayout.SOUTH);
 		}
 
-		this.levels = new ArrayList<>();
-		this.rng = new RNG();
-		this.detail = new RNG();
-		this.lg = lg;
-
 		{
 			/* Key listener */
 			this.keyListener = new HGamesKeyListener(false);
@@ -199,26 +134,9 @@ public class Game implements IGame {
 			this.mapFGPanel.addMouseMotionListener(mil);
 		}
 
-		this.players = new ArrayList<>();
-		this.thisTeam = new ITeam.Impl("player's team", false);
-
-		this.current = generateDeeperLevel();
-		{
-			final Coord arch = this.current.getStartingArch();
-
-			for (IPlayerInput playerInput : players) {
-				final Coord p = this.current.placePlayer(arch.x, arch.y - 1);
-				final IAnimateElement player = Players.createPlayer(playerInput, Constants.AT, p.x, p.y, 30,
-						SColor.WHITE, thisTeam);
-				this.players.add(player);
-				this.current.setWalking(player);
-			}
-		}
-
 		updateMaps(true);
 
 		this.frame.pack();
-
 	}
 
 	/**
@@ -241,18 +159,6 @@ public class Game implements IGame {
 	}
 
 	/**
-	 * @return The generator to generate levels.
-	 */
-	public LevelGenerator getLevelGenerator() {
-		return lg;
-	}
-
-	@Override
-	public @Nullable Level getCurrentLevel() {
-		return current;
-	}
-
-	/**
 	 * @param l
 	 * @return The panel corresponding to {@code l}.
 	 */
@@ -263,7 +169,7 @@ public class Game implements IGame {
 		case FG:
 			return mapFGPanel;
 		}
-		throw new IllegalStateException("Unmatched value: " + l);
+		throw Utils.newUnmatchedISE(l);
 	}
 
 	/**
@@ -271,21 +177,6 @@ public class Game implements IGame {
 	 */
 	public SquidPanel getLightsPanel() {
 		return lightsPanel;
-	}
-
-	/* We don't care if it's a view or a copy. Documentation doesn't specify it. */
-	@Override
-	public List<IAnimateElement> getPlayers(boolean liveOnly) {
-		if (liveOnly) {
-			final List<IAnimateElement> result = new ArrayList<>();
-			for (IAnimateElement player : players) {
-				if (!player.isDead())
-					result.add(player);
-			}
-			return result;
-		} else {
-			return Collections.unmodifiableList(players);
-		}
 	}
 
 	@Override
@@ -329,7 +220,7 @@ public class Game implements IGame {
 			final Item item = bifrmr.wall.getItemOnRack();
 			final Inventory inventory = element.getInventory();
 			if (inventory != null) {
-				if (inventory.acceptAdditional(item.getKind())) {
+				if (inventory.acceptAdditional(item.getItemKind())) {
 					inventory.add(item);
 					bifrmr.wall.replaceItemOnRack(null);
 					final Coord rack = element.toCoord().translate(d);
@@ -366,7 +257,7 @@ public class Game implements IGame {
 
 	@Override
 	public void updateMaps(boolean fow) {
-		final Level.Layers layers = current.getLayersToDrawFor(global, this.players);
+		final Level.Layers<AWTColor> layers = current.getLayersToDrawFor(global, this.players);
 		/*
 		 * XXX Could be optimized, by putting only the diff with the previous
 		 * turn.
@@ -394,9 +285,10 @@ public class Game implements IGame {
 	 *            The color with which to highlight or {@code null} to generate
 	 *            a random transparent color.
 	 */
-	public void highlight(final Coord[] path, Color color) {
-		final Color cl = color == null ? new Color(rng.nextInt(256), rng.nextInt(256), rng.nextInt(256), 150)
-				: color;
+	@Override
+	public void highlight(final Coord[] path, AWTColor color) {
+		final AWTColor cl = color == null ? colorCenter.get(rng.nextInt(256), rng.nextInt(256),
+				rng.nextInt(256), 150) : color;
 		if (path.length == 0)
 			return;
 
@@ -404,7 +296,7 @@ public class Game implements IGame {
 			@Override
 			public void run() {
 				for (Coord c : path)
-					Game.this.fowPanel.put(c.x, c.y, cl);
+					UIGame.this.fowPanel.put(c.x, c.y, cl);
 				refresh(true);
 			}
 		});
@@ -415,7 +307,8 @@ public class Game implements IGame {
 	 * @param color
 	 *            The color to use, or {@code null} to use the default.
 	 */
-	public void writeInInfoPanel(final String s, final @Nullable Color color) {
+	@Override
+	public void writeInInfoPanel(final String s, final @Nullable AWTColor color) {
 		if (s == null || s.isEmpty())
 			return;
 
@@ -427,6 +320,12 @@ public class Game implements IGame {
 		});
 	}
 
+	@Override
+	protected AWTColor[][] buildFreshColorArray(int w, int h) {
+		return new AWTColor[w][h];
+	}
+
+	@Override
 	protected void refreshInfoPanel() {
 		runInEDT(new Runnable() {
 			@Override
@@ -440,6 +339,7 @@ public class Game implements IGame {
 	 * @param fow
 	 *            Whether to refresh the fog of war panel.
 	 */
+	@Override
 	protected void refresh(final boolean fow) {
 		runInEDT(new Runnable() {
 			@Override
@@ -455,31 +355,10 @@ public class Game implements IGame {
 		});
 	}
 
-	protected Level generateDeeperLevel() {
-		int maxDepth = Level.STARTING_DEPTH - 1;
-
-		for (Level l : levels)
-			maxDepth = Math.max(l.getDepth(), maxDepth);
-
-		final int depth = maxDepth + 1;
-		final Level novel = new Level(lg, rng, detail, depth, width, mapHeight);
-		levels.add(novel);
-		return novel;
-	}
-
 	protected MouseInputListener buildMouseInputListener() {
 		mouseListener = new HGamesMouseInputListener(this);
 		mouseListener.setListening(true);
 		return mouseListener;
-	}
-
-	protected int getInfoPanelHeight() {
-		return 3;
-	}
-
-	private Coord getInventoryDisplaySize() {
-		/* A cell of margin on every corner */
-		return Coord.get(width - 2, mapHeight - 2);
 	}
 
 	private MouseInputListener buildMouseInputListener_() {

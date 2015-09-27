@@ -3,11 +3,15 @@
 	<classpathentry kind="src" path="src"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-1.8">
 		<accessrules>
-			<accessrule kind="nonaccessible" pattern="java.awt.**"/>
+			<accessrule kind="nonaccessible" pattern="java/awt/**"/>
 		</accessrules>
 	</classpathentry>
 	<classpathentry exported="true" kind="lib" path="com.google.guava_15.0.0.v201403281430.jar" sourcepath="com.google.guava.source_15.0.0.v201403281430.jar"/>
 	<classpathentry exported="true" kind="lib" path="org.eclipse.jdt.annotation_2.0.0.v20140415-1436.jar"/>
-	<classpathentry combineaccessrules="false" exported="true" kind="src" path="/SquidLib"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/SquidLib">
+		<accessrules>
+			<accessrule kind="nonaccessible" pattern="squidpony/squidgrid/gui/**"/>
+		</accessrules>
+	</classpathentry>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

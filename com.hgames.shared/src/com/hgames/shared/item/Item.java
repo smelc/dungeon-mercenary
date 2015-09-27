@@ -1,13 +1,13 @@
 package com.hgames.shared.item;
 
-import java.awt.Color;
+import com.hgames.shared.IColorProvider;
 
 /**
  * The interface of items.
  * 
  * @author Clément Hurlin
  */
-public interface Item {
+public interface Item extends IColorProvider {
 
 	/**
 	 * @return The character representing this item.
@@ -15,14 +15,9 @@ public interface Item {
 	public char toDraw();
 
 	/**
-	 * @return The color with which to draw {@link #toDraw()}.
-	 */
-	public Color getColor();
-
-	/**
 	 * @return The kind of {@code this}. Allows to safely cast {@code this}.
 	 */
-	public Kind getKind();
+	public Kind getItemKind();
 
 	/**
 	 * The various kind of items.
@@ -31,5 +26,17 @@ public interface Item {
 	 */
 	public static enum Kind {
 		WEAPON;
+	}
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static abstract class Skeleton implements Item {
+
+		@Override
+		public IColorProvider.Kind getColorProviderKind() {
+			return IColorProvider.Kind.ITEM;
+		}
+
 	}
 }

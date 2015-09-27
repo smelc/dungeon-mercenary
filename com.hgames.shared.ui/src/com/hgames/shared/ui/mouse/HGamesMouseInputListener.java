@@ -1,12 +1,10 @@
 package com.hgames.shared.ui.mouse;
 
-import java.awt.Color;
 import java.awt.event.MouseEvent;
 
 import javax.swing.event.MouseInputListener;
 
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.grid.Grid;
@@ -14,7 +12,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.MonsterAIState;
-import com.hgames.shared.ui.Game;
+import com.hgames.shared.ui.UIGame;
 
 /**
  * @author Clément Hurlin
@@ -23,14 +21,14 @@ public class HGamesMouseInputListener implements MouseInputListener {
 
 	protected boolean on;
 
-	protected final Game game;
+	protected final UIGame game;
 
 	/**
 	 * A fresh listener, that does not listen yet.
 	 * 
 	 * @param game
 	 */
-	public HGamesMouseInputListener(Game game) {
+	public HGamesMouseInputListener(UIGame game) {
 		this.on = false;
 		this.game = game;
 	}
@@ -51,7 +49,7 @@ public class HGamesMouseInputListener implements MouseInputListener {
 
 		if (Global.DEBUG) {
 			/* If clicked on a monster, show its wandering/attacking path */
-			final Level current = game.getCurrentLevel();
+			final Level<?> current = game.getCurrentLevel();
 			if (current == null)
 				return;
 			final Grid grid = current.getGrid();
@@ -91,8 +89,7 @@ public class HGamesMouseInputListener implements MouseInputListener {
 			if (path == null)
 				/* Nothing to do */
 				return;
-			final RNG rng = game.getDetailRNG();
-			game.highlight(path, new Color(rng.nextInt(256), rng.nextInt(256), rng.nextInt(256), 150));
+			game.highlight(path, game.getColorCenter().getRandom(game.getDetailRNG(), 150));
 		}
 	}
 

@@ -1,6 +1,5 @@
-package com.hgames.shared.panels;
+package com.hgames.shared.panel;
 
-import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -11,10 +10,11 @@ import java.util.NoSuchElementException;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.squidgrid.gui.SquidPanel;
+import squidpony.ISquidPanel;
 
 import com.hgames.shared.Strings;
-import com.hgames.shared.color.Colors;
+import com.hgames.shared.color.IColor;
+import com.hgames.shared.color.IColorCenter;
 
 /**
  * A panel that provides facilities to write Strings to it. This panel is
@@ -23,11 +23,12 @@ import com.hgames.shared.color.Colors;
  * 
  * @author Clément Hurlin
  */
-public class InfoPanel {
+public class InfoPanel<T extends IColor> {
 
-	protected final SquidPanel backer;
+	protected final IColorCenter<T> icf;
+	protected final ISquidPanel<T> backer;
 
-	protected final LinkedList<Line> shown;
+	protected final LinkedList<Line<T>> shown;
 
 	protected int nextID = 0;
 
@@ -47,7 +48,8 @@ public class InfoPanel {
 	 *            {@code this}.
 	 *            </p>
 	 */
-	public InfoPanel(SquidPanel backer) {
+	public InfoPanel(IColorCenter<T> colorFactory, ISquidPanel<T> backer) {
+		this.icf = colorFactory;
 		this.backer = backer;
 		// this.nextFree = 0;
 		this.shown = new LinkedList<>();
@@ -62,7 +64,7 @@ public class InfoPanel {
 	 *            The color to use, or {@code null} to use the default.
 	 * @return Whether something was written.
 	 */
-	public boolean write(String s, @Nullable Color c) {
+	public boolean write(String s, @Nullable T c) {
 		final int height = getHeight();
 
 		final List<String> lines = wrap(s);
@@ -115,13 +117,13 @@ public class InfoPanel {
 		clearAll();
 
 		int y = 0;
-		final Iterator<List<Line>> it = batchIterator();
+		final Iterator<List<Line<T>>> it = batchIterator();
 		while (it.hasNext()) {
-			final List<Line> batch = it.next();
+			final List<Line<T>> batch = it.next();
 			assert !batch.isEmpty();
-			final Line fst = batch.get(0);
-			final Color c = it.hasNext() ? fst.faded : fst.color;
-			for (Line l : batch)
+			final Line<T> fst = batch.get(0);
+			final T c = it.hasNext() ? fst.faded : fst.color;
+			for (Line<T> l : batch)
 				backer.put(0, y, l.content, c);
 			y++;
 		}
@@ -137,16 +139,16 @@ public class InfoPanel {
 	 * @param color
 	 *            The color to use, or {@code null} to use the default.
 	 */
-	protected void write(Collection<String> lines, @Nullable Color color) {
+	protected void write(Collection<String> lines, @Nullable T color) {
 		if (lines.isEmpty())
 			return;
 
 		needsRefresh |= true;
 
 		final int id = getFreshID();
-		final Color c = color == null ? backer.getDefaultForegroundColor() : color;
+		final T c = color == null ? backer.getDefaultForegroundColor() : color;
 		for (String line : lines)
-			shown.add(new Line(line, id, c, getFading()));
+			shown.add(new Line<T>(icf, line, id, c, getFading()));
 	}
 
 	/**
@@ -160,13 +162,13 @@ public class InfoPanel {
 
 		needsRefresh |= true;
 
-		final Iterator<Line> it = shown.iterator();
-		final Line fst = it.next();
+		final Iterator<Line<T>> it = shown.iterator();
+		final Line<T> fst = it.next();
 		int rmed = 0;
 		it.remove();
 		rmed++;
 		while (it.hasNext()) {
-			final Line next = it.next();
+			final Line<T> next = it.next();
 			if (next.id == fst.id) {
 				it.remove();
 				rmed++;
@@ -236,9 +238,9 @@ public class InfoPanel {
 	 * @return An {@link Iterator} that returns lines with the same {@line
 	 *         Line#id} together;
 	 */
-	protected Iterator<List<Line>> batchIterator() {
-		final ListIterator<Line> backingIt = shown.listIterator();
-		return new Iterator<List<Line>>() {
+	protected Iterator<List<Line<T>>> batchIterator() {
+		final ListIterator<Line<T>> backingIt = shown.listIterator();
+		return new Iterator<List<Line<T>>>() {
 
 			@Override
 			public boolean hasNext() {
@@ -246,17 +248,17 @@ public class InfoPanel {
 			}
 
 			@Override
-			public List<Line> next() {
+			public List<Line<T>> next() {
 				if (!backingIt.hasNext())
 					throw new NoSuchElementException();
 
-				final List<Line> result = new ArrayList<>(2);
-				final Line fst = backingIt.next();
+				final List<Line<T>> result = new ArrayList<>(2);
+				final Line<T> fst = backingIt.next();
 				result.add(fst);
 				final int id = fst.id;
 
 				while (backingIt.hasNext()) {
-					final Line next = backingIt.next();
+					final Line<T> next = backingIt.next();
 					if (next.id == id)
 						result.add(next);
 					else {
@@ -298,7 +300,7 @@ public class InfoPanel {
 	@Override
 	public String toString() {
 		final StringBuilder result = new StringBuilder();
-		final Iterator<Line> it = shown.iterator();
+		final Iterator<? extends Line<?>> it = shown.iterator();
 		while (it.hasNext()) {
 			result.append(it.next());
 			if (it.hasNext())
@@ -312,7 +314,7 @@ public class InfoPanel {
 	/**
 	 * @author Clément Hurlin
 	 */
-	private static class Line {
+	private static class Line<T extends IColor> {
 
 		final String content;
 
@@ -326,19 +328,19 @@ public class InfoPanel {
 		 * The color with which to write {@link #content} when it is the current
 		 * message
 		 */
-		final Color color;
+		final T color;
 
 		/**
 		 * The color with which to write {@link #content} when it has been
 		 * superseded by a newer message
 		 */
-		final Color faded;
+		final T faded;
 
-		Line(String content, int id, Color color, int fading) {
+		Line(IColorCenter<T> icf, String content, int id, T color, int fading) {
 			this.content = content;
 			this.id = id;
 			this.color = color;
-			this.faded = Colors.blackify(color, fading);
+			this.faded = icf.blackify(color, fading);
 		}
 
 		@Override

@@ -1,9 +1,8 @@
 package com.hgames.shared.player;
 
-import squidpony.squidgrid.gui.SColor;
-
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.monster.MKind;
 import com.hgames.shared.team.ITeam;
 
 /**
@@ -17,14 +16,13 @@ public class Players {
 	 * @param y
 	 *            The player's initial location.
 	 * @param health
-	 * @param fgColor
-	 *            The player's color.
 	 * @return A player at (x,y) whose starting health is {@code health}.
 	 */
 	public static IAnimateElement createPlayer(IPlayerInput playerInput, char sym, int x, int y, int health,
-			SColor fgColor, ITeam team) {
+			ITeam team) {
 		final IAnimateElement result = new IAnimateElement.Impl(playerInput.getRace(), playerInput.getName(),
-				sym, x, y, health, fgColor, true, team, null, null);
+				MKind.PLAYER, health, team, null, null);
+		result.setXY(x, y);
 		result.setInventory(Players.createInitialPlayerInventory());
 		return result;
 	}

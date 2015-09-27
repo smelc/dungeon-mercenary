@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
 	<classpathentry kind="src" path="squidlib/src/main/resources"/>
-	<classpathentry kind="src" path="squidlib/src/test"/>
+	<classpathentry kind="src" path="squidlib-gdx/src/main/java"/>
+	<classpathentry kind="src" path="squidlib-gdx/src/main/resources"/>
+	<classpathentry kind="src" path="squidlib/src/test/java"/>
 	<classpathentry kind="src" path="squidlib/src/main/java"/>
 	<classpathentry kind="src" path="squidlib-util/src/main/java"/>
 	<classpathentry kind="src" path="squidlib-util/src/main/resources"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
 	<classpathentry kind="lib" path="gson-2.3.1.jar"/>
+	<classpathentry kind="lib" path="gdx.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

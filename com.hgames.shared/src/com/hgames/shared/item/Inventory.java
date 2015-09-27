@@ -111,7 +111,7 @@ public interface Inventory {
 
 		@Override
 		public void add(Item item) {
-			switch (item.getKind()) {
+			switch (item.getItemKind()) {
 			case WEAPON:
 				for (int i = 0; i < weapons.length; i++) {
 					if (weapons[i] == null) {
@@ -121,7 +121,7 @@ public interface Inventory {
 				}
 				throw new IllegalStateException("This inventory cannot receive a new weapon");
 			}
-			throw Utils.newUnmatchedISE(item.getKind());
+			throw Utils.newUnmatchedISE(item.getItemKind());
 		}
 
 		@Override

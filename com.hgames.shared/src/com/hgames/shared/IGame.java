@@ -5,22 +5,34 @@ import java.util.List;
 import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
+import com.hgames.shared.color.IColor;
+import com.hgames.shared.color.IColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 
 /**
- * The part of {@code Game} that is available in non-UI.
+ * The combination of {@link Game} and UIGame that UI-independent code can use.
+ * 
+ * <p>
+ * Some methods are provided by {@link Game}, other by UIGame.
+ * </p>
  * 
  * @author Clément Hurlin
+ * 
+ * @param <T>
+ *            The type of color.
  */
-public interface IGame {
+public interface IGame<T extends IColor> {
+
+	public IColorCenter<T> getColorCenter();
 
 	/**
 	 * @return The current level, or {@code null} if none.
 	 */
-	public @Nullable Level getCurrentLevel();
+	public @Nullable Level<?> getCurrentLevel();
 
 	/**
 	 * @return The RNG for things whose stability doesn't matter.
@@ -50,6 +62,15 @@ public interface IGame {
 	 *         {@code element} did not consume its turn.
 	 */
 	public boolean tryMove(IAnimateElement element, Direction d);
+
+	public void highlight(Coord[] path, T color);
+
+	/**
+	 * @param s
+	 * @param color
+	 *            The color to use, or {@code null} to use the default.
+	 */
+	public void writeInInfoPanel(final String s, final @Nullable T color);
 
 	/**
 	 * @param fow

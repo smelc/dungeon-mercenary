@@ -1,9 +1,11 @@
 package com.hgames.shared.gridelement;
 
+import com.hgames.shared.IColorProvider;
+
 /**
  * @author Clément Hurlin
  */
-public interface ITorch {
+public interface ITorch extends IColorProvider {
 
 	/**
 	 * @return Whether {@code this} is lit.
@@ -46,6 +48,12 @@ public interface ITorch {
 			else
 				return new Impl(b);
 		}
+
+		@Override
+		public final IColorProvider.Kind getColorProviderKind() {
+			return IColorProvider.Kind.TORCH;
+		}
+
 	}
 
 }

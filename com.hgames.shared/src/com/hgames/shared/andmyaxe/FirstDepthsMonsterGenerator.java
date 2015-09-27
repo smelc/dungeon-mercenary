@@ -1,4 +1,4 @@
-package com.hgames.andmyaxe;
+package com.hgames.shared.andmyaxe;
 
 import java.util.ArrayList;
 import java.util.Collections;

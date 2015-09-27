@@ -1,15 +1,15 @@
 package com.hgames.shared.gridelement;
 
-import java.awt.Color;
-
 import squidpony.squidmath.Coord;
+
+import com.hgames.shared.IColorProvider;
 
 /**
  * Something that is on the grid.
  * 
  * @author churlin
  */
-public interface IGridElement {
+public interface IGridElement extends IColorProvider {
 
 	/**
 	 * @return The x-coordinate.
@@ -65,11 +65,6 @@ public interface IGridElement {
 	 */
 	public char getSymbol();
 
-	/**
-	 * @return The color of this element.
-	 */
-	public Color getForegroundColor();
-
 	public Kind getKind();
 
 	/**
@@ -98,6 +93,11 @@ public interface IGridElement {
 		@Override
 		public boolean isDead() {
 			return getHealth() <= 0;
+		}
+
+		@Override
+		public final IColorProvider.Kind getColorProviderKind() {
+			return IColorProvider.Kind.GRID_ELEMENT;
 		}
 
 	}

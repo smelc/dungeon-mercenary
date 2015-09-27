@@ -1,4 +1,4 @@
-package com.hgames.shared.decorations;
+package com.hgames.shared.ui.decorations;
 
 import java.awt.Color;
 
@@ -6,7 +6,7 @@ import squidpony.squidmath.RNG;
 
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
-import com.hgames.shared.ui.Game;
+import com.hgames.shared.ui.UIGame;
 
 /**
  * The super class of decorating threads, i.e. threads that run as long as the
@@ -16,11 +16,11 @@ import com.hgames.shared.ui.Game;
  */
 public abstract class DecoratingThread extends Thread {
 
-	protected final Game game;
+	protected final UIGame game;
 
 	protected final RNG detail;
 
-	protected DecoratingThread(Game game) {
+	protected DecoratingThread(UIGame game) {
 		this.game = game;
 		this.detail = game.getDetailRNG();
 	}
@@ -31,7 +31,7 @@ public abstract class DecoratingThread extends Thread {
 		while (true) {
 			synchronized (this) {
 				try {
-					final Level l = game.getCurrentLevel();
+					final Level<?> l = game.getCurrentLevel();
 					wait(l == null ? 5000 : lg.getDecorationWaitingTime(l.getDepth()));
 				} catch (InterruptedException e) {
 					/* Did somthing bad happened ? */
@@ -39,7 +39,7 @@ public abstract class DecoratingThread extends Thread {
 				}
 			}
 
-			final Level l = game.getCurrentLevel();
+			final Level<?> l = game.getCurrentLevel();
 			if (l != null)
 				update(l);
 		}
@@ -51,7 +51,7 @@ public abstract class DecoratingThread extends Thread {
 	 * @param l
 	 *            {@link #game} current level.
 	 */
-	protected abstract void update(Level l);
+	protected abstract void update(Level<?> l);
 
 	protected Color getCloserTo(Color c, Color objective, int bound) {
 		final int cred = c.getRed();

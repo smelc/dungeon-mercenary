@@ -56,7 +56,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	private String getSimpleNoun(Item item) {
-		switch (item.getKind()) {
+		switch (item.getItemKind()) {
 		case WEAPON:
 			final IWeapon w = (IWeapon) item;
 			switch (w.getWeaponKind()) {
@@ -76,7 +76,7 @@ public class EnglishMessages implements IMessages {
 				return "sword";
 			}
 		}
-		throw Utils.newUnmatchedISE(item.getKind());
+		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
 }
