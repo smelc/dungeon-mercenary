@@ -39,9 +39,9 @@ public interface IGridColors<C> {
 	public List<C> getWalls(Layer l);
 
 	/**
-	 * @return The possible colors of empty (walkable) cells.
+	 * @return The possible background colors of empty (walkable) cells.
 	 */
-	public List<C> getEmpty();
+	public List<C> getEmptyBG();
 
 	public List<C> getLighting(int i);
 
@@ -85,7 +85,7 @@ public interface IGridColors<C> {
 		}
 
 		@Override
-		public List<C> getEmpty() {
+		public List<C> getEmptyBG() {
 			return empty;
 		}
 
@@ -150,7 +150,7 @@ public interface IGridColors<C> {
 		}
 
 		protected IColor build(int r, int g, int b) {
-			return new IColor.Impl(r, g, b);
+			return new IColor.Impl(r, g, b, 255);
 		}
 
 		private static final int start = 2;

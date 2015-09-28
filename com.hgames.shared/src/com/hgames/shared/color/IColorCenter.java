@@ -1,7 +1,6 @@
 package com.hgames.shared.color;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -44,10 +43,10 @@ public interface IColorCenter<T extends IColor> {
 	 * @param red
 	 * @param green
 	 * @param blue
-	 * @param transparent
+	 * @param opacity
 	 * @return A possibly transparent color.
 	 */
-	public T get(int red, int green, int blue, int transparent);
+	public T get(int red, int green, int blue, int opacity);
 
 	/**
 	 * @param red
@@ -149,12 +148,12 @@ public interface IColorCenter<T extends IColor> {
 		}
 
 		@Override
-		public T get(int red, int green, int blue, int transparent) {
-			final Integer value = getUniqueIdentifier(red, green, blue, transparent);
+		public T get(int red, int green, int blue, int opacity) {
+			final Integer value = getUniqueIdentifier(red, green, blue, opacity);
 			T t = cache.get(value);
 			if (t == null) {
 				/* Miss */
-				t = create(red, green, blue, transparent);
+				t = create(red, green, blue, opacity);
 				cache.put(value, t);
 			}
 			return t;
@@ -162,22 +161,22 @@ public interface IColorCenter<T extends IColor> {
 
 		@Override
 		public T get(int red, int green, int blue) {
-			return get(red, green, blue, 0);
+			return get(red, green, blue, 255);
 		}
 
 		@Override
 		public T getWhite() {
-			return get(255, 255, 255, 0);
+			return get(255, 255, 255, 255);
 		}
 
 		@Override
 		public T getBlack() {
-			return get(0, 0, 0, 0);
+			return get(0, 0, 0, 255);
 		}
 
 		@Override
 		public T getTransparent() {
-			return get(0, 0, 0, 255);
+			return get(0, 0, 0, 0);
 		}
 
 		@Override
@@ -237,7 +236,7 @@ public interface IColorCenter<T extends IColor> {
 		}
 
 		private List<T> copyOf(Iterable<? extends IColor> it) {
-			final List<T> l = new ArrayList<>(guess(it));
+			final List<T> l = new ArrayList<>(Utils.guessSize(it));
 			for (IColor c : it)
 				l.add(create(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha()));
 			return Collections.unmodifiableList(l);
@@ -248,13 +247,6 @@ public interface IColorCenter<T extends IColor> {
 			for (List<IColor> inl : l)
 				result.add(copyOf(inl));
 			return Collections.unmodifiableList(result);
-		}
-
-		private int guess(Iterable<?> it) {
-			if (it instanceof Collection)
-				return ((Collection<?>) it).size();
-			else
-				return 8;
 		}
 
 	}

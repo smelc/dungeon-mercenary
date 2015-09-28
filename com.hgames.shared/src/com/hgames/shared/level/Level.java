@@ -146,10 +146,13 @@ public class Level<T extends IColor> {
 		this.fows = new ArrayList<T>(10);
 		{
 			final int decrease = 20;
-			T prev = colorCenter.get(0, 0, 0, 200);
+			final int r = 0;
+			final int g = 0;
+			final int b = 0;
+			T prev = colorCenter.get(r, g, b, 200);
 			fows.add(prev);
 			for (int i = 1; i < 10; i++) {
-				final T next = colorCenter.get(0, 0, 0, prev.getAlpha() - decrease);
+				final T next = colorCenter.get(r, g, b, prev.getAlpha() - decrease);
 				fows.add(next);
 				prev = next;
 			}
@@ -179,7 +182,7 @@ public class Level<T extends IColor> {
 			final IGridColors<T> colors = colorCenter.getGridColors();
 
 			final List<T> wallsBGColors = colors.getWalls(Layer.BG);
-			final List<T> emptyBGColors = colors.getEmpty();
+			final List<T> emptyBGColors = colors.getEmptyBG();
 			final int nbColors = wallsBGColors.size();
 
 			T currentColor = wallsBGColors.get(stable.nextInt(nbColors));

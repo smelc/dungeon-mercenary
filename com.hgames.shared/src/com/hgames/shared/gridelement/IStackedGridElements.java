@@ -13,7 +13,6 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
 
 import com.hgames.shared.IColorProvider;
-import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.item.Item;

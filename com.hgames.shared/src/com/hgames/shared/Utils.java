@@ -1,5 +1,6 @@
 package com.hgames.shared;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -23,6 +24,17 @@ public class Utils {
 			return l.get(0);
 		} else
 			return iterable.iterator().next();
+	}
+
+	/**
+	 * @param it
+	 * @return An approximation of the size of {@code it}.
+	 */
+	public static int guessSize(Iterable<?> it) {
+		if (it instanceof Collection)
+			return ((Collection<?>) it).size();
+		else
+			return 8;
 	}
 
 	public static IllegalStateException newUnmatchedISE(Enum<?> e) {
