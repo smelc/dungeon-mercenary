@@ -90,6 +90,11 @@ public class ForwardingAWTPanel implements ISquidPanel<AWTColor> {
 		backer.setDefaultForeground(color);
 	}
 
+	@Override
+	public ISquidPanel<?> getBacker() {
+		return backer.getBacker();
+	}
+
 	protected AWTColor awtColorOf(Color c) {
 		return colorCenter.get(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha());
 	}

@@ -9,6 +9,21 @@ import java.util.NoSuchElementException;
  */
 public class Utils {
 
+	public static String capitalizeFirst(String s) {
+		if (s == null)
+			return null;
+		final int len = s.length();
+		if (len == 0)
+			return s;
+		else {
+			final char fst = s.charAt(0);
+			if (Character.isUpperCase(fst))
+				return s;
+			else
+				return Character.toUpperCase(fst) + s.substring(1, len);
+		}
+	}
+
 	/**
 	 * @param iterable
 	 * @return {@code iterable}'s first element.

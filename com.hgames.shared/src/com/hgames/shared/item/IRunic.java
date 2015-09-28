@@ -1,5 +1,7 @@
 package com.hgames.shared.item;
 
+import com.hgames.shared.messages.IMessages;
+
 /**
  * A single runic.
  * 
@@ -17,6 +19,8 @@ public interface IRunic {
 	 */
 	public int getLevel();
 
+	public String present(IMessages msg);
+
 	public Kind getKind();
 
 	@Override
@@ -29,7 +33,8 @@ public interface IRunic {
 	 * @author Clément Hurlin
 	 */
 	public static enum Kind {
-		DRAGON_SLAYING, FORCE, LIGHTNING, ORC_N_GOBS, SLAYING, PARALYSIS, POISON, TROLL_SLAYING, QUIETUS, SANCTUARY, UNDEAD_SLAYING, VAMPIRISM,
+		/** The kind that just increases the damages */
+		VANILLA, DRAGON_SLAYING, FORCE, LIGHTNING, ORC_N_GOBS_SLAYING, PARALYSIS, POISON, TROLL_SLAYING, QUIETUS, SANCTUARY, UNDEAD_SLAYING, VAMPIRISM,
 	}
 
 	/**
@@ -59,6 +64,22 @@ public interface IRunic {
 		@Override
 		public int getLevel() {
 			return level;
+		}
+
+		@Override
+		public String present(IMessages msg) {
+			if (level == 0)
+				return "";
+
+			final StringBuilder result = new StringBuilder();
+			if (level < 0)
+				result.append('-');
+			result.append(Math.abs(level));
+			if (kind != Kind.VANILLA) {
+				result.append(" ");
+				result.append(msg.of(kind));
+			}
+			return result.toString();
 		}
 
 		@Override

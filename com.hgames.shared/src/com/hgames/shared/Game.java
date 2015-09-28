@@ -2,6 +2,7 @@ package com.hgames.shared;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedList;
 import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
@@ -17,6 +18,7 @@ import com.hgames.shared.color.IColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
@@ -26,6 +28,7 @@ import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.panel.InfoPanel;
+import com.hgames.shared.panel.PanelAtOffset;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.player.Players;
 import com.hgames.shared.scheduling.IEvent;
@@ -74,6 +77,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected final MapPanels<T> map;
 
+	protected final LinkedList<ISquidPanel<T>> extraPanelStack;
+
 	protected final InfoPanel<T> infoPanel;
 
 	protected final List<Level<T>> levels;
@@ -107,6 +112,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		this.global = global;
 		this.colorCenter = icf;
 		this.lg = lg;
+
+		this.extraPanelStack = new LinkedList<ISquidPanel<T>>();
 
 		final int infoPanelHeight = getInfoPanelHeight();
 		this.mapHeight = height - infoPanelHeight;
@@ -159,6 +166,9 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	@Override
 	public boolean tryMove(IAnimateElement element, Direction d) {
+		// TODO CH remove me, do that when closing the inventory
+		clearExtraPanels();
+
 		final IMoveResolution imr = current.canGo(global.messages, element, d, detail);
 		final boolean player = element.isPlayer();
 		switch (imr.getKind()) {
@@ -219,8 +229,86 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	public void openInventory(IAnimateElement player) {
 		final Inventory inventory = player.getInventory();
 		if (inventory == null)
-			throw new NullPointerException("Requested to open a null inventory");
-		final Coord size = getInventoryDisplaySize();
+			/* Nothing to do */
+			return;
+
+		clearExtraPanels();
+
+		/* This is the offset for the extra panel */
+		final int xoffset = 1;
+		final int yoffset = 1;
+
+		/* Adding 1, for the margin inside the extra panel */
+		final Coord size = Coord.get(width - (xoffset + 1), mapHeight - (yoffset + 1));
+
+		int textHeight = 0;
+
+		final List<List<InventoryItemDisplay>> columns = inventory.present(global.messages, size);
+		final int nbColumns = columns.size();
+		if (nbColumns == 0)
+			/* Nothing to do */
+			return;
+		final int[] widths = new int[nbColumns];
+		{
+			int i = 0;
+			for (List<InventoryItemDisplay> column : columns) {
+				final int nbItems = column.size();
+				if (textHeight < nbItems)
+					textHeight = nbItems;
+				int w = -1;
+				for (InventoryItemDisplay itemDisplay : column) {
+					final int len = itemDisplay.display.length();
+					if (w < len)
+						w = len;
+				}
+				widths[i] = w < 0 ? 0 : w;
+				i++;
+			}
+		}
+
+		int textWidth = 0;
+
+		for (int i = 0; i < widths.length; i++) {
+			/*
+			 * For every column that has a column afterwards, extends its width.
+			 * That's the margin between columns.
+			 */
+			if (i < widths.length - 1)
+				widths[i]++;
+
+			textWidth += widths[i];
+		}
+
+		/* A margin of one on all sides */
+		final int panelWidth = textWidth + 2;
+		final int panelHeight = textHeight + 2;
+
+		final ISquidPanel<T> backer = buildExtraPanel(width, mapHeight, false);
+		/* FIXME CH Do a panel for the background, one for the foreground */
+		final PanelAtOffset<T> extra = new PanelAtOffset<T>(1, 1, backer, panelWidth, panelHeight);
+		extraPanelStack.addLast(backer);
+
+		final T marginBG = colorCenter.get(5, 5, 5, 225);
+		final T insideBG = colorCenter.get(50, 50, 50, 225);
+
+		extra.fillBG(marginBG, insideBG);
+
+		/* Now do the display */
+		final T color = colorCenter.getWhite();
+		/* To account for margin around 'extra' */
+		int xmargin = 1;
+		for (int j = 0; j < nbColumns; j++) {
+			/* To account for margin around 'extra' */
+			int y = 1;
+			for (InventoryItemDisplay iid : columns.get(j)) {
+				extra.put(xmargin, y, iid.display, color);
+				y++;
+			}
+			/* margin between columns */
+			xmargin++;
+		}
+
+		refresh(true);
 	}
 
 	/**
@@ -373,6 +461,9 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 				if (fow)
 					map.fow.refresh();
 				map.fg.refresh();
+
+				for (ISquidPanel<T> extra : extraPanelStack)
+					extra.refresh();
 			}
 		};
 
@@ -391,6 +482,40 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	}
 
 	/**
+	 * Clears from {@code topLeft} to {@code bottomRight} (included).
+	 * 
+	 * @param topLeft
+	 * @param bottomRight
+	 */
+	protected void clearAll(Coord topLeft, Coord bottomRight) {
+		if (bottomRight.x < topLeft.x)
+			throw new IllegalStateException();
+		if (bottomRight.y < topLeft.y)
+			throw new IllegalStateException();
+		for (int y = topLeft.y; y <= bottomRight.y; y++)
+			for (int x = topLeft.x; x <= bottomRight.x; x++)
+				clearAll(x, y);
+	}
+
+	protected void clearAll(int x, int y) {
+		map.bg.clear(x, y);
+		map.fg.clear(x, y);
+		map.fow.clear(x, y);
+		map.lights.clear(x, y);
+		for (ISquidPanel<T> extra : extraPanelStack)
+			extra.clear(x, y);
+	}
+
+	protected void clearExtraPanels() {
+		final int size = extraPanelStack.size();
+		for (int i = size - 1; 0 <= i; i--) {
+			final ISquidPanel<T> next = extraPanelStack.get(i);
+			clearLastExtraPanel(next);
+			extraPanelStack.removeLast();
+		}
+	}
+
+	/**
 	 * This method is called during construction
 	 */
 	protected abstract ISquidPanel<T> buildMapPanel(MapPanels.Kind kind, int width, int height);
@@ -399,6 +524,26 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	 * This method is called during construction
 	 */
 	protected abstract InfoPanel<T> buildInfoPanel(int width, int height);
+
+	/**
+	 * Removes the extra panel that was built last.
+	 * 
+	 * @param panel
+	 */
+	protected abstract void clearLastExtraPanel(ISquidPanel<T> panel);
+
+	/**
+	 * @param panelWidth
+	 *            The desired panel width.
+	 * @param panelHeight
+	 *            The desired panel height.
+	 * @param opaque
+	 *            Whether the returned panel must be opaque.
+	 * @return A panel that is on the map, but that simulates being at a certain
+	 *         offset; so that clients can send coordinates relative to this
+	 *         offset.
+	 */
+	protected abstract ISquidPanel<T> buildExtraPanel(int panelWidth, int panelHeight, boolean opaque);
 
 	protected abstract IEvent buildPlayerTurnEvent(IAnimateElement player);
 
@@ -414,11 +559,6 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected int getInfoPanelHeight() {
 		return 3;
-	}
-
-	protected Coord getInventoryDisplaySize() {
-		/* A cell of margin on every corner */
-		return Coord.get(width - 2, mapHeight - 2);
 	}
 
 	private Layers<T> buildFreshLayers(int width, int height) {

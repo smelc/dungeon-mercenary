@@ -1,6 +1,11 @@
 package com.hgames.shared.item;
 
+import java.util.Iterator;
+
 import org.eclipse.jdt.annotation.Nullable;
+
+import com.hgames.shared.Utils;
+import com.hgames.shared.messages.IMessages;
 
 /**
  * @author Clément Hurlin
@@ -131,6 +136,56 @@ public interface IWeapon extends Item {
 		@Override
 		public int getParry() {
 			return parry;
+		}
+
+		@Override
+		public String present(IMessages msg, boolean expandRunics) {
+			int vanilla = Integer.MIN_VALUE;
+
+			if (runics != null) {
+				for (IRunic r : runics.getRunics()) {
+					if (r.getKind() == IRunic.Kind.VANILLA) {
+						vanilla = r.getLevel();
+						break;
+					}
+				}
+			}
+
+			final String presentedKind = msg.present(wk);
+
+			final StringBuilder result = new StringBuilder(32);
+			if (vanilla == Integer.MIN_VALUE || vanilla == 0)
+				result.append(Utils.capitalizeFirst(presentedKind));
+			else {
+				if (0 < vanilla)
+					result.append('+');
+				result.append(vanilla);
+				result.append(" ");
+				result.append(presentedKind);
+			}
+
+			if (runics != null) {
+				final Iterator<IRunic> it = runics.getNonVanillaRunics().iterator();
+				while (it.hasNext()) {
+					result.append(" ");
+					final IRunic r = it.next();
+					if (expandRunics)
+						result.append(r.present(msg));
+					else {
+						final int level = r.getLevel();
+
+						if (level < 0)
+							result.append('-');
+						else if (0 < level)
+							result.append('+');
+
+						if (level != 0)
+							result.append(Math.abs(level));
+					}
+				}
+			}
+
+			return result.toString();
 		}
 
 		@Override

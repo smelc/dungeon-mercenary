@@ -1,5 +1,7 @@
 package com.hgames.shared.messages;
 
+import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Item;
 
 /**
@@ -59,5 +61,11 @@ public interface IMessages {
 	 *         on a rack.
 	 */
 	public String pickUpOnRack(boolean you, String name, Item item);
+
+	public String present(IWeapon.Kind wkind);
+
+	public String present(IRunic.Kind rkind);
+
+	public String of(IRunic.Kind kind);
 
 }

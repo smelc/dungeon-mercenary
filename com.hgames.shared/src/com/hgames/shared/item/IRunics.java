@@ -3,7 +3,10 @@ package com.hgames.shared.item;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Iterator;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 /**
  * @author Clément Hurlin
@@ -11,9 +14,12 @@ import java.util.List;
 public interface IRunics {
 
 	/**
-	 * @return The {@link IRunic runics} on this weapon.
+	 * @return The {@link IRunic runics} on this weapon. A runic kind appears at
+	 *         most once in this list.
 	 */
 	public List<IRunic> getRunics();
+
+	public Iterable<IRunic> getNonVanillaRunics();
 
 	/**
 	 * @author Clément Hurlin
@@ -26,11 +32,62 @@ public interface IRunics {
 			final List<IRunic> l = new ArrayList<>(runics.size());
 			l.addAll(runics);
 			this.runics = Collections.unmodifiableList(l);
+			assert valid(this.runics);
 		}
 
 		@Override
 		public List<IRunic> getRunics() {
-			return null;
+			return runics;
+		}
+
+		@Override
+		public Iterable<IRunic> getNonVanillaRunics() {
+			return new Iterable<IRunic>() {
+				@Override
+				public Iterator<IRunic> iterator() {
+					return new Iterator<IRunic>() {
+
+						final Iterator<IRunic> backer = runics.iterator();
+
+						IRunic next = null;
+
+						@Override
+						public boolean hasNext() {
+							if (next == null)
+								computeNext();
+							return next != null;
+						}
+
+						@Override
+						public IRunic next() {
+							if (next == null)
+								/* Not computed or unavailable. Anyway: */
+								computeNext();
+							if (next == null)
+								throw new NoSuchElementException();
+							final IRunic res = next;
+							next = null;
+							return res;
+						}
+
+						protected void computeNext() {
+							while (backer.hasNext()) {
+								final IRunic r = backer.next();
+								if (r.getKind() != IRunic.Kind.VANILLA) {
+									next = r;
+									return;
+								}
+							}
+						}
+
+						@Override
+						public void remove() {
+							throw new UnsupportedOperationException();
+						}
+
+					};
+				}
+			};
 		}
 
 		@Override
@@ -43,6 +100,20 @@ public interface IRunics {
 			default:
 				return runics.toString();
 			}
+		}
+
+		private static boolean valid(List<IRunic> rs) {
+			final EnumSet<IRunic.Kind> seens = EnumSet.noneOf(IRunic.Kind.class);
+
+			for (IRunic r : rs) {
+				final IRunic.Kind kind = r.getKind();
+				if (!seens.add(kind)) {
+					assert false;
+					return false;
+				}
+			}
+
+			return true;
 		}
 	}
 }

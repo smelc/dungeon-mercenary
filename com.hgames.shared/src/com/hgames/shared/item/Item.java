@@ -1,6 +1,7 @@
 package com.hgames.shared.item;
 
 import com.hgames.shared.IColorProvider;
+import com.hgames.shared.messages.IMessages;
 
 /**
  * The interface of items.
@@ -13,6 +14,14 @@ public interface Item extends IColorProvider {
 	 * @return The character representing this item.
 	 */
 	public char toDraw();
+
+	/**
+	 * @param msg
+	 * @param expandRunics
+	 * @return The text to display to the user for this item (for example in the
+	 *         inventory).
+	 */
+	public String present(IMessages msg, boolean expandRunics);
 
 	/**
 	 * @return The kind of {@code this}. Allows to safely cast {@code this}.

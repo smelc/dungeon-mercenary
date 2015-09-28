@@ -1,6 +1,7 @@
 package com.hgames.awt;
 
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Container;
 import java.util.List;
 
@@ -44,6 +45,10 @@ import com.hgames.shared.scheduling.Scheduler;
 public class UIGame extends Game<AWTColor> {
 
 	protected final JFrame frame;
+
+	protected final JLayeredPane layers;
+
+	protected int nextLayerIndex;
 
 	/**
 	 * The panel for the background (colors). Set by
@@ -98,7 +103,7 @@ public class UIGame extends Game<AWTColor> {
 
 		/* Map panel */
 		{
-			JLayeredPane layers = new JLayeredPane();
+			this.layers = new JLayeredPane();
 			layers.setLayer(mapFGPanel, JLayeredPane.PALETTE_LAYER);
 			layers.add(mapFGPanel);
 
@@ -107,6 +112,8 @@ public class UIGame extends Game<AWTColor> {
 
 			layers.setLayer(mapFowPanel, 50);
 			layers.add(mapFowPanel);
+
+			nextLayerIndex = 50 - 1;
 
 			mapBGPanel.setOpaque(true);
 			layers.setLayer(mapBGPanel, JLayeredPane.DEFAULT_LAYER);
@@ -195,6 +202,25 @@ public class UIGame extends Game<AWTColor> {
 			break;
 		}
 		return new ForwardingAWTPanel(backer, colorCenter);
+	}
+
+	@Override
+	protected void clearLastExtraPanel(ISquidPanel<AWTColor> panel) {
+		final Component c = (Component) panel.getBacker();
+		layers.getIndexOf(c);
+		layers.remove(c);
+		nextLayerIndex++;
+	}
+
+	@Override
+	protected ISquidPanel<AWTColor> buildExtraPanel(int panelWidth, int panelHeight, boolean opaque) {
+		final int index = nextLayerIndex;
+		nextLayerIndex--;
+		final SquidPanel result = new SquidPanel(panelWidth, panelHeight);
+		layers.setLayer(result, index);
+		layers.add(result);
+		result.setOpaque(opaque);
+		return new ForwardingAWTPanel(result, colorCenter);
 	}
 
 	@Override

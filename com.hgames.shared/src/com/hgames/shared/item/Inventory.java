@@ -1,12 +1,17 @@
 package com.hgames.shared.item;
 
 import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedList;
 import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import squidpony.squidmath.Coord;
+
 import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
+import com.hgames.shared.messages.IMessages;
 
 /**
  * @author Clément Hurlin
@@ -36,6 +41,18 @@ public interface Inventory {
 	 */
 	public void add(Item item);
 
+	/**
+	 * @param msg
+	 * @param size
+	 *            The size of the panel on which to display {@code this}.
+	 * @return {@code this} presented for a display of {@code size}. Each inner
+	 *         list denotes a column.
+	 */
+	public List<List<InventoryItemDisplay>> present(IMessages msg, Coord size);
+
+	/**
+	 * @return All items, in an order suitable to be displayed in the inventory.
+	 */
 	public List<Item> getAll();
 
 	/**
@@ -122,6 +139,61 @@ public interface Inventory {
 				throw new IllegalStateException("This inventory cannot receive a new weapon");
 			}
 			throw Utils.newUnmatchedISE(item.getItemKind());
+		}
+
+		private static final int INVENTORY_DISPLAY_WIDTH = 24;
+
+		@Override
+		public List<List<InventoryItemDisplay>> present(IMessages msg, Coord size) {
+			final List<Item> all = getAll();
+			final int bound = all.size();
+			final List<InventoryItemDisplay> sall = new ArrayList<InventoryItemDisplay>(all.size());
+			int maxLength = -1;
+			for (int i = 0; i < bound; i++) {
+				final Item item = all.get(i);
+				final String single = item.present(msg, false);
+				final String displayed;
+				final int len = single.length();
+				if (len <= INVENTORY_DISPLAY_WIDTH) {
+					displayed = single;
+					if (maxLength < len)
+						maxLength = len;
+				} else {
+					displayed = single.substring(0, 23) + "…";
+					maxLength = 24;
+				}
+				sall.add(new InventoryItemDisplay(item, displayed));
+			}
+			final int height = size.y;
+			final int width = size.x;
+			assert sall.size() == bound;
+			if (bound <= height) {
+				/* A single column */
+				final List<List<InventoryItemDisplay>> result = new LinkedList<List<InventoryItemDisplay>>();
+				result.add(sall);
+				return result;
+			} else {
+				/* Arrondi à l'inférieur, c'est ce qu'il nous faut */
+				final int nbColumns = width / (INVENTORY_DISPLAY_WIDTH + 1);
+				final List<List<InventoryItemDisplay>> result = new ArrayList<List<InventoryItemDisplay>>(
+						nbColumns);
+				final int itemsPerColumns = bound / nbColumns;
+				final Iterator<InventoryItemDisplay> it = sall.iterator();
+				List<InventoryItemDisplay> current = new ArrayList<InventoryItemDisplay>(itemsPerColumns);
+				while (it.hasNext()) {
+					final InventoryItemDisplay next = it.next();
+					if (current.size() < itemsPerColumns) {
+						current.add(next);
+					} else {
+						result.add(current);
+						current = new ArrayList<InventoryItemDisplay>(itemsPerColumns);
+						current.add(next);
+					}
+				}
+				/* Flush before leaving */
+				result.add(current);
+				return result;
+			}
 		}
 
 		@Override
