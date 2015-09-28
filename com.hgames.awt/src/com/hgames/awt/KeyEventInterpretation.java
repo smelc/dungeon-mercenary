@@ -51,6 +51,7 @@ public class KeyEventInterpretation extends KeysInterpretation implements IKeysI
 	 * @return The interpretation of {@code ke} as a direction, or {@code null}
 	 *         if not a direction.
 	 */
+	@Override
 	public @Nullable Direction getDirection(KeyEvent ke) {
 		final int ekc = ke.getExtendedKeyCode();
 		if (right.contains(ekc))

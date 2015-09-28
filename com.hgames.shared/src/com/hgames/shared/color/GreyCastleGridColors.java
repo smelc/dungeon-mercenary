@@ -15,7 +15,7 @@ public class GreyCastleGridColors extends IGridColors.LightBuilder {
 		/* Walls backgrounds */
 		addWallBG(build(43, 43, 43));
 		/* Empty cells background */
-		addEmpty(build(31, 31, 31));
+		addEmpty(build(51, 51, 51));
 		/* Lighting */
 		addLighting(computeLights(build(255, 247, 0)));
 		addLighting(computeLights(build(255, 217, 0)));

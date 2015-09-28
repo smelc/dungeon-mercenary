@@ -39,6 +39,7 @@ public class InfoPanel<T extends IColor> {
 	protected boolean needsRefresh = false;
 
 	/**
+	 * @param colorCenter
 	 * @param backer
 	 *            The panel to which {@code this} will rely on. Its height
 	 *            determines the number of lines that {@code this} provides.
@@ -48,10 +49,9 @@ public class InfoPanel<T extends IColor> {
 	 *            {@code this}.
 	 *            </p>
 	 */
-	public InfoPanel(IColorCenter<T> colorFactory, ISquidPanel<T> backer) {
-		this.icf = colorFactory;
+	public InfoPanel(IColorCenter<T> colorCenter, ISquidPanel<T> backer) {
+		this.icf = colorCenter;
 		this.backer = backer;
-		// this.nextFree = 0;
 		this.shown = new LinkedList<>();
 	}
 

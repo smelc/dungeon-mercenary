@@ -17,6 +17,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
 import com.hgames.shared.level.LevelGenerator;
+import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.player.Players;
 import com.hgames.shared.scheduling.IEvent;
@@ -63,6 +64,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	/** The height of the map */
 	protected int mapHeight;
 
+	protected final InfoPanel<T> infoPanel;
+
 	protected final List<Level<T>> levels;
 
 	/**
@@ -95,15 +98,17 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		this.colorCenter = icf;
 		this.lg = lg;
 
+		final int infoPanelHeight = getInfoPanelHeight();
+		this.mapHeight = height - infoPanelHeight;
+
+		this.infoPanel = buildInfoPanel(width, infoPanelHeight);
+
 		if (players.isEmpty())
 			throw new IllegalStateException("There must be at least one player");
 
 		this.levels = new ArrayList<>();
 		this.rng = new RNG();
 		this.detail = new RNG();
-
-		final int infoPanelHeight = getInfoPanelHeight();
-		this.mapHeight = height - infoPanelHeight;
 
 		this.players = new ArrayList<>();
 		this.thisTeam = new ITeam.Impl("player's team", false);
@@ -170,6 +175,24 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		return current;
 	}
 
+	/**
+	 * @param s
+	 * @param color
+	 *            The color to use, or {@code null} to use the default.
+	 */
+	@Override
+	public void writeInInfoPanel(final String s, final @Nullable T color) {
+		if (s == null || s.isEmpty())
+			return;
+
+		UIRun(new Runnable() {
+			@Override
+			public void run() {
+				infoPanel.write(s, color);
+			}
+		});
+	}
+
 	protected Level<T> generateDeeperLevel() {
 		int maxDepth = Level.STARTING_DEPTH - 1;
 
@@ -189,7 +212,14 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		return novel;
 	}
 
-	protected abstract void refreshInfoPanel();
+	protected void refreshInfoPanel() {
+		UIRun(new Runnable() {
+			@Override
+			public void run() {
+				infoPanel.refresh();
+			}
+		});
+	}
 
 	/**
 	 * @param fow
@@ -208,9 +238,22 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		colorCenter.setGridColors(new GreyCastleGridColors());
 	}
 
+	/**
+	 * This method is called during construction
+	 */
+	protected abstract InfoPanel<T> buildInfoPanel(int width, int height);
+
 	protected abstract IEvent buildPlayerTurnEvent(IAnimateElement player);
 
 	protected abstract T[][] buildFreshColorArray(int width, int height);
+
+	/**
+	 * A {@link Runnable} to run immediately, possibly delegating to the
+	 * appropriate thread.
+	 * 
+	 * @param r
+	 */
+	protected abstract void UIRun(Runnable r);
 
 	protected int getInfoPanelHeight() {
 		return 3;

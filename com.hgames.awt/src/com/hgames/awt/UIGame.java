@@ -59,12 +59,16 @@ public class UIGame extends Game<AWTColor> {
 	protected final SquidPanel mapFGPanel;
 
 	/** Lighting (dynamic) panel */
-	protected final SquidPanel lightsPanel;
+	protected final SquidPanel mapLightsPanel;
 
 	/** Fog of war panel */
-	protected final SquidPanel fowPanel;
+	protected final SquidPanel mapFowPanel;
 
-	protected final InfoPanel<AWTColor> infoPanel;
+	/**
+	 * Set by {@link #buildInfoPanel(int, int)}, which is called in {@link Game}
+	 * 's constructor.
+	 */
+	protected @Nullable SquidPanel infoBacker;
 
 	protected final HGamesKeyListener keyListener;
 	protected HGamesMouseInputListener mouseListener;
@@ -82,17 +86,8 @@ public class UIGame extends Game<AWTColor> {
 		panel.setBackground(SColor.BLACK);
 		// panel.setLayout(new BorderLayout());
 
-		final int infoPanelHeight = getInfoPanelHeight();
-
 		/* Info panel */
-		{
-			final SquidPanel infoBacker = new SquidPanel(width, infoPanelHeight);
-			infoBacker.setSize(width, infoPanelHeight);
-			infoBacker.setOpaque(true);
-			this.infoPanel = new InfoPanel<AWTColor>(colorCenter, new ForwardingAWTPanel(infoBacker,
-					colorCenter));
-			panel.add(infoBacker, BorderLayout.NORTH);
-		}
+		panel.add(infoBacker, BorderLayout.NORTH);
 
 		/* Map panel */
 		{
@@ -102,13 +97,13 @@ public class UIGame extends Game<AWTColor> {
 			layers.setLayer(mapFGPanel, JLayeredPane.PALETTE_LAYER);
 			layers.add(mapFGPanel);
 
-			this.lightsPanel = new SquidPanel(width, mapHeight);
-			layers.setLayer(lightsPanel, 75);
-			layers.add(lightsPanel);
+			this.mapLightsPanel = new SquidPanel(width, mapHeight);
+			layers.setLayer(mapLightsPanel, 75);
+			layers.add(mapLightsPanel);
 
-			this.fowPanel = new SquidPanel(width, mapHeight);
-			layers.setLayer(fowPanel, 50);
-			layers.add(fowPanel);
+			this.mapFowPanel = new SquidPanel(width, mapHeight);
+			layers.setLayer(mapFowPanel, 50);
+			layers.add(mapFowPanel);
 
 			this.mapBGPanel = new SquidPanel(width, mapHeight);
 			mapBGPanel.setOpaque(true);
@@ -169,7 +164,7 @@ public class UIGame extends Game<AWTColor> {
 	 * @return The panel for lighting.
 	 */
 	public SquidPanel getLightsPanel() {
-		return lightsPanel;
+		return mapLightsPanel;
 	}
 
 	@Override
@@ -263,7 +258,7 @@ public class UIGame extends Game<AWTColor> {
 
 				/* fog of war */
 				if (fow)
-					fowPanel.put(x, y, layers.fow[x][y]);
+					mapFowPanel.put(x, y, layers.fow[x][y]);
 				/* background */
 				mapBGPanel.put(x, y, layers.bgColors[x][y]);
 			}
@@ -289,28 +284,18 @@ public class UIGame extends Game<AWTColor> {
 			@Override
 			public void run() {
 				for (Coord c : path)
-					UIGame.this.fowPanel.put(c.x, c.y, cl);
+					UIGame.this.mapFowPanel.put(c.x, c.y, cl);
 				refresh(true);
 			}
 		});
 	}
 
-	/**
-	 * @param s
-	 * @param color
-	 *            The color to use, or {@code null} to use the default.
-	 */
 	@Override
-	public void writeInInfoPanel(final String s, final @Nullable AWTColor color) {
-		if (s == null || s.isEmpty())
-			return;
-
-		runInEDT(new Runnable() {
-			@Override
-			public void run() {
-				infoPanel.write(s, color);
-			}
-		});
+	protected InfoPanel<AWTColor> buildInfoPanel(int width, int height) {
+		infoBacker = new SquidPanel(width, height);
+		infoBacker.setSize(width, height);
+		infoBacker.setOpaque(true);
+		return new InfoPanel<AWTColor>(colorCenter, new ForwardingAWTPanel(infoBacker, colorCenter));
 	}
 
 	@Override
@@ -324,13 +309,8 @@ public class UIGame extends Game<AWTColor> {
 	}
 
 	@Override
-	protected void refreshInfoPanel() {
-		runInEDT(new Runnable() {
-			@Override
-			public void run() {
-				infoPanel.refresh();
-			}
-		});
+	protected void UIRun(Runnable r) {
+		runInEDT(r);
 	}
 
 	/**
@@ -345,9 +325,9 @@ public class UIGame extends Game<AWTColor> {
 				infoPanel.refresh();
 
 				mapBGPanel.refresh();
-				lightsPanel.refresh();
+				mapLightsPanel.refresh();
 				if (fow)
-					fowPanel.refresh();
+					mapFowPanel.refresh();
 				mapFGPanel.refresh();
 			}
 		});
