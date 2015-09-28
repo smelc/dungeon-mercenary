@@ -19,6 +19,8 @@ import com.hgames.shared.level.Level.Layers;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.player.Players;
+import com.hgames.shared.scheduling.IEvent;
+import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.ITeam;
 
@@ -120,6 +122,22 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		}
 	}
 
+	/**
+	 * Launches the game.
+	 */
+	public void go() {
+		for (IAnimateElement player : players)
+			scheduler.schedule(buildPlayerTurnEvent(player));
+
+		for (IAnimateElement monster : current.getMonsters())
+			scheduler.schedule(new MonsterTurnEvent(this, monster));
+
+		/* Roulez jeunesse! */
+		scheduler.run();
+
+		// new CellsPerpetualDecorator(this).start();
+	}
+
 	@Override
 	public IColorCenter<T> getColorCenter() {
 		return colorCenter;
@@ -189,6 +207,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	protected void preChangeLevel(int previous, int next) {
 		colorCenter.setGridColors(new GreyCastleGridColors());
 	}
+
+	protected abstract IEvent buildPlayerTurnEvent(IAnimateElement player);
 
 	protected abstract T[][] buildFreshColorArray(int width, int height);
 

@@ -21,7 +21,7 @@ import squidpony.squidmath.RNG;
 import com.hgames.awt.color.AWTColor;
 import com.hgames.awt.color.AWTColorCenter;
 import com.hgames.awt.mouse.HGamesMouseInputListener;
-import com.hgames.awt.scheduling.PlayerTurnEvent;
+import com.hgames.awt.scheduling.AWTPlayerTurnEvent;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
@@ -37,7 +37,7 @@ import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
-import com.hgames.shared.scheduling.MonsterTurnEvent;
+import com.hgames.shared.scheduling.IEvent;
 import com.hgames.shared.scheduling.Scheduler;
 
 /**
@@ -142,20 +142,13 @@ public class UIGame extends Game<AWTColor> {
 	/**
 	 * Launches the game.
 	 */
+	@Override
 	public void go() {
 		frame.setLocationRelativeTo(null);
 		frame.setVisible(true);
 
-		for (IAnimateElement player : players)
-			scheduler.schedule(new PlayerTurnEvent(this, keyListener, player));
-
-		for (IAnimateElement monster : current.getMonsters())
-			scheduler.schedule(new MonsterTurnEvent(this, monster));
-
-		/* Roulez jeunesse! */
-		scheduler.run();
-
-		// new CellsPerpetualDecorator(this).start();
+		super.go();
+		/* Control reaches here when the game stops */
 	}
 
 	/**
@@ -318,6 +311,11 @@ public class UIGame extends Game<AWTColor> {
 				infoPanel.write(s, color);
 			}
 		});
+	}
+
+	@Override
+	protected IEvent buildPlayerTurnEvent(IAnimateElement player) {
+		return new AWTPlayerTurnEvent(this, keyListener, player);
 	}
 
 	@Override

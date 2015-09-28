@@ -1,39 +1,31 @@
-package com.hgames.awt.scheduling;
-
-import java.awt.event.KeyEvent;
+package com.hgames.shared.scheduling;
 
 import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.squidgrid.Direction;
 
-import com.hgames.awt.HGamesKeyListener;
-import com.hgames.awt.KeyEventInterpretation;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
+import com.hgames.shared.IKeysInterpretation;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.scheduling.IEvent;
 
 /**
  * The event corresponding to a player's turn.
  * 
  * @author Clément Hurlin
  */
-public class PlayerTurnEvent implements IEvent {
+public abstract class PlayerTurnEvent<T> implements IEvent {
 
 	protected final IGame<?> game;
-	protected final KeyEventInterpretation interpretation;
-	protected final HGamesKeyListener hgkl;
+	protected final IKeysInterpretation<T> interpretation;
 	protected final IAnimateElement player;
 
 	/**
-	 * @param hgkl
-	 *            The game's key listener.
 	 * @param player
 	 */
-	public PlayerTurnEvent(IGame<?> game, HGamesKeyListener hgkl, IAnimateElement player) {
+	protected PlayerTurnEvent(IGame<?> game, IKeysInterpretation<T> iki, IAnimateElement player) {
 		this.game = game;
-		this.interpretation = new KeyEventInterpretation();
-		this.hgkl = hgkl;
+		this.interpretation = iki;
 		this.player = player;
 	}
 
@@ -62,26 +54,25 @@ public class PlayerTurnEvent implements IEvent {
 			/* Nothing to do... */
 			return;
 
-		hgkl.clear();
-		hgkl.setListening(true);
+		setListening(true);
 		try {
 			while (true) {
-				final KeyEvent ke = hgkl.take();
-				if (interpretation.isOmniscienceToggle(ke)) {
+				final T event = pollEvent();
+				if (interpretation.isOmniscienceToggle(event)) {
 					final Global global = game.getGlobal();
 					global.omniscient = !global.omniscient;
 					game.updateMaps(true);
 					/* Because it doesn't consume a turn: */
 					continue;
-				} else if (interpretation.isWaiting(ke)) {
+				} else if (interpretation.isWaiting(event)) {
 					/* This is easy */
 					break;
-				} else if (interpretation.isOpenInventory(ke)) {
+				} else if (interpretation.isOpenInventory(event)) {
 					if (player.getInventory() != null)
 						game.openInventory(player);
 				}
 
-				final Direction d = interpretation.getDirection(ke);
+				final Direction d = interpretation.getDirection(event);
 				if (d != null) {
 					final boolean done = game.tryMove(player, d);
 					if (done)
@@ -89,7 +80,7 @@ public class PlayerTurnEvent implements IEvent {
 				}
 			}
 		} finally {
-			hgkl.setListening(false);
+			setListening(false);
 		}
 	}
 
@@ -98,9 +89,13 @@ public class PlayerTurnEvent implements IEvent {
 		return true;
 	}
 
+	protected abstract void setListening(boolean ON);
+
+	protected abstract void clearEvents();
+
+	protected abstract T pollEvent();
+
 	@Override
-	public IEvent clone() {
-		return new PlayerTurnEvent(game, hgkl, player);
-	}
+	public abstract PlayerTurnEvent<T> clone();
 
 }
