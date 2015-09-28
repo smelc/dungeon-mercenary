@@ -9,7 +9,7 @@ import com.hgames.awt.color.AWTColor;
 import com.hgames.shared.color.IColorCenter;
 
 /**
- * A {@link ISquidPanel} that forwards to a {@link SquidPanel}.
+ * A {@link ISquidPanel} that forwards to an awt {@link SquidPanel}.
  * 
  * <p>
  * This class bridges the gap between {@link Color} and {@link AWTColor}.
@@ -45,6 +45,11 @@ public class ForwardingAWTPanel implements ISquidPanel<AWTColor> {
 	}
 
 	@Override
+	public void put(int x, int y, AWTColor color) {
+		backer.put(x, y, color);
+	}
+
+	@Override
 	public void put(int x, int y, String s, AWTColor color) {
 		backer.put(x, y, s, color);
 	}
@@ -52,6 +57,11 @@ public class ForwardingAWTPanel implements ISquidPanel<AWTColor> {
 	@Override
 	public void put(int x, int y, char c, AWTColor color) {
 		backer.put(x, y, c, color);
+	}
+
+	@Override
+	public void put(char[][] foregrounds, AWTColor[][] colors) {
+		backer.put(foregrounds, colors);
 	}
 
 	@Override

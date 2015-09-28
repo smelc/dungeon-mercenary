@@ -6,6 +6,8 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import squidpony.ISquidPanel;
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
@@ -14,9 +16,15 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.Item;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
 import com.hgames.shared.level.LevelGenerator;
+import com.hgames.shared.move.BumpAnimateMoveResolution;
+import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
+import com.hgames.shared.move.BumpInanimateMoveResolution;
+import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.player.Players;
@@ -64,6 +72,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	/** The height of the map */
 	protected int mapHeight;
 
+	protected final MapPanels<T> map;
+
 	protected final InfoPanel<T> infoPanel;
 
 	protected final List<Level<T>> levels;
@@ -100,6 +110,10 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 		final int infoPanelHeight = getInfoPanelHeight();
 		this.mapHeight = height - infoPanelHeight;
+
+		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG, width, mapHeight), buildMapPanel(
+				MapPanels.Kind.FG, width, mapHeight), buildMapPanel(MapPanels.Kind.LIGHTS, width, mapHeight),
+				buildMapPanel(MapPanels.Kind.FOW, width, mapHeight));
 
 		this.infoPanel = buildInfoPanel(width, infoPanelHeight);
 
@@ -144,6 +158,137 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	}
 
 	@Override
+	public boolean tryMove(IAnimateElement element, Direction d) {
+		final IMoveResolution imr = current.canGo(global.messages, element, d, detail);
+		final boolean player = element.isPlayer();
+		switch (imr.getKind()) {
+		case BUMP_ANIMATE:
+			if (element.isPlayer()) {
+				/* FIXME CH Implement ME */
+				return true;
+			} else {
+				final BumpAnimateMoveResolution bamv = (BumpAnimateMoveResolution) imr;
+				final IAnimateElement other = bamv.getBumpedInto();
+				if (element.getTeam().equals(other.getTeam()))
+					/*
+					 * Because monsters should not bump into team members, tell
+					 * caller it did nothing.
+					 */
+					return false;
+				else {
+					/* FIXME CH Implement me */
+					return true;
+				}
+			}
+		case BUMP_INANIMATE:
+			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imr;
+			final String msg = bimr.getMessage();
+			if (msg != null && player) {
+				infoPanel.write(msg, null);
+				refreshInfoPanel();
+			}
+			return false;
+		case BUMP_INANIMATE_FILLED_RACK:
+			final BumpInanimateFilledRackMoveResolution bifrmr = (BumpInanimateFilledRackMoveResolution) imr;
+			final Item item = bifrmr.wall.getItemOnRack();
+			final Inventory inventory = element.getInventory();
+			if (inventory != null) {
+				if (inventory.acceptAdditional(item.getItemKind())) {
+					inventory.add(item);
+					bifrmr.wall.replaceItemOnRack(null);
+					final Coord rack = element.toCoord().translate(d);
+					current.getGrid().updateCharMap(rack.x, rack.y);
+					if (element.isPlayer()) {
+						infoPanel.write(
+								global.messages.pickUpOnRack(players.size() == 1, element.getName(), item),
+								null);
+						refreshInfoPanel();
+					}
+				}
+			}
+			return true;
+		case CAN_GO:
+			current.move(element, d, map.fg);
+			updateMaps(player);
+			return true;
+		}
+		throw Utils.newUnmatchedISE(imr.getKind());
+	}
+
+	@Override
+	public void openInventory(IAnimateElement player) {
+		final Inventory inventory = player.getInventory();
+		if (inventory == null)
+			throw new NullPointerException("Requested to open a null inventory");
+		final Coord size = getInventoryDisplaySize();
+	}
+
+	/**
+	 * @param path
+	 * @param color
+	 *            The color with which to highlight or {@code null} to generate
+	 *            a random transparent color.
+	 */
+	@Override
+	public void highlight(final Coord[] path, T color) {
+		final T cl = color == null ? colorCenter.get(rng.nextInt(256), rng.nextInt(256), rng.nextInt(256),
+				150) : color;
+		if (path.length == 0)
+			return;
+
+		UIRun(new Runnable() {
+			@Override
+			public void run() {
+				for (Coord c : path)
+					Game.this.map.fow.put(c.x, c.y, cl);
+				refresh(true);
+			}
+		});
+	}
+
+	/**
+	 * @param s
+	 * @param color
+	 *            The color to use, or {@code null} to use the default.
+	 */
+	@Override
+	public void writeInInfoPanel(final String s, final @Nullable T color) {
+		if (s == null || s.isEmpty())
+			return;
+
+		UIRun(new Runnable() {
+			@Override
+			public void run() {
+				infoPanel.write(s, color);
+			}
+		});
+	}
+
+	@Override
+	public void updateMaps(boolean fow) {
+		final Level.Layers<T> layers = current.getLayersToDrawFor(global, this.players);
+		/*
+		 * XXX Could be optimized, by putting only the diff with the previous
+		 * turn.
+		 */
+		/* Foreground map */
+		map.fg.put(layers.symbols, layers.symColors);
+
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < mapHeight; y++) {
+
+				/* fog of war */
+				if (fow)
+					map.fow.put(x, y, layers.fow[x][y]);
+				/* background */
+				map.bg.put(x, y, layers.bgColors[x][y]);
+			}
+		}
+
+		refresh(fow);
+	}
+
+	@Override
 	public IColorCenter<T> getColorCenter() {
 		return colorCenter;
 	}
@@ -175,22 +320,14 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		return current;
 	}
 
-	/**
-	 * @param s
-	 * @param color
-	 *            The color to use, or {@code null} to use the default.
-	 */
 	@Override
-	public void writeInInfoPanel(final String s, final @Nullable T color) {
-		if (s == null || s.isEmpty())
-			return;
+	public RNG getDetailRNG() {
+		return detail;
+	}
 
-		UIRun(new Runnable() {
-			@Override
-			public void run() {
-				infoPanel.write(s, color);
-			}
-		});
+	@Override
+	public Global getGlobal() {
+		return global;
 	}
 
 	protected Level<T> generateDeeperLevel() {
@@ -225,7 +362,22 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	 * @param fow
 	 *            Whether to refresh the fog of war panel.
 	 */
-	protected abstract void refresh(final boolean fow);
+	protected void refresh(final boolean fow) {
+		final Runnable r = new Runnable() {
+			@Override
+			public void run() {
+				infoPanel.refresh();
+
+				map.bg.refresh();
+				map.lights.refresh();
+				if (fow)
+					map.fow.refresh();
+				map.fg.refresh();
+			}
+		};
+
+		UIRun(r);
+	}
 
 	/**
 	 * Callback done when the level changes from depth {@code previous} to
@@ -237,6 +389,11 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	protected void preChangeLevel(int previous, int next) {
 		colorCenter.setGridColors(new GreyCastleGridColors());
 	}
+
+	/**
+	 * This method is called during construction
+	 */
+	protected abstract ISquidPanel<T> buildMapPanel(MapPanels.Kind kind, int width, int height);
 
 	/**
 	 * This method is called during construction
@@ -267,5 +424,37 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	private Layers<T> buildFreshLayers(int width, int height) {
 		return new Layers<T>(width, height, buildFreshColorArray(width, height), buildFreshColorArray(width,
 				height), buildFreshColorArray(width, height));
+	}
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static class MapPanels<T extends IColor> {
+
+		/** The panel for the background (colors) */
+		protected final ISquidPanel<T> bg;
+
+		/** The panel for the foreground (symbols and their colors) */
+		protected final ISquidPanel<T> fg;
+
+		/** Lighting panel */
+		protected final ISquidPanel<T> lights;
+
+		/** Fog of war panel */
+		protected final ISquidPanel<T> fow;
+
+		public MapPanels(ISquidPanel<T> bg, ISquidPanel<T> fg, ISquidPanel<T> lights, ISquidPanel<T> fow) {
+			this.bg = bg;
+			this.fg = fg;
+			this.lights = lights;
+			this.fow = fow;
+		}
+
+		/**
+		 * @author Clément Hurlin
+		 */
+		public static enum Kind {
+			BG, FG, LIGHTS, FOW
+		}
 	}
 }

@@ -11,12 +11,11 @@ import javax.swing.event.MouseInputListener;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.squidgrid.Direction;
+import squidpony.ISquidPanel;
 import squidpony.squidgrid.gui.SColor;
 import squidpony.squidgrid.gui.SquidMouse;
 import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
 
 import com.hgames.awt.color.AWTColor;
 import com.hgames.awt.color.AWTColorCenter;
@@ -27,14 +26,8 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.IGridColors.Layer;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.item.Inventory;
-import com.hgames.shared.item.Item;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
-import com.hgames.shared.move.BumpAnimateMoveResolution;
-import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
-import com.hgames.shared.move.BumpInanimateMoveResolution;
-import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.scheduling.IEvent;
@@ -52,23 +45,37 @@ public class UIGame extends Game<AWTColor> {
 
 	protected final JFrame frame;
 
-	/** The panel for the background (colors) */
-	protected final SquidPanel mapBGPanel;
+	/**
+	 * The panel for the background (colors). Set by
+	 * {@link #buildInfoPanel(int, int)}, which is called in {@link Game} 's
+	 * constructor.
+	 */
+	protected @Nullable SquidPanel mapBGPanel;
 
-	/** The panel for the foreground (symbols and their colors) */
-	protected final SquidPanel mapFGPanel;
+	/**
+	 * The panel for the foreground (symbols and their colors). Set by
+	 * {@link #buildInfoPanel(int, int)}, which is called in {@link Game} 's
+	 * constructor.
+	 */
+	protected @Nullable SquidPanel mapFGPanel;
 
-	/** Lighting (dynamic) panel */
-	protected final SquidPanel mapLightsPanel;
+	/**
+	 * Lighting panel. Set by {@link #buildInfoPanel(int, int)}, which is called
+	 * in {@link Game} 's constructor.
+	 */
+	protected @Nullable SquidPanel mapLightsPanel;
 
-	/** Fog of war panel */
-	protected final SquidPanel mapFowPanel;
+	/**
+	 * Fog of war panel. Set by {@link #buildInfoPanel(int, int)}, which is
+	 * called in {@link Game} 's constructor.
+	 */
+	protected @Nullable SquidPanel mapFowPanel;
 
 	/**
 	 * Set by {@link #buildInfoPanel(int, int)}, which is called in {@link Game}
 	 * 's constructor.
 	 */
-	protected @Nullable SquidPanel infoBacker;
+	protected @Nullable SquidPanel infoPanel;
 
 	protected final HGamesKeyListener keyListener;
 	protected HGamesMouseInputListener mouseListener;
@@ -87,25 +94,20 @@ public class UIGame extends Game<AWTColor> {
 		// panel.setLayout(new BorderLayout());
 
 		/* Info panel */
-		panel.add(infoBacker, BorderLayout.NORTH);
+		panel.add(infoPanel, BorderLayout.NORTH);
 
 		/* Map panel */
 		{
 			JLayeredPane layers = new JLayeredPane();
-			this.mapFGPanel = new SquidPanel(width, mapHeight);
-			mapFGPanel.put(width / 2 - 4, mapHeight / 2, "Loading");
 			layers.setLayer(mapFGPanel, JLayeredPane.PALETTE_LAYER);
 			layers.add(mapFGPanel);
 
-			this.mapLightsPanel = new SquidPanel(width, mapHeight);
 			layers.setLayer(mapLightsPanel, 75);
 			layers.add(mapLightsPanel);
 
-			this.mapFowPanel = new SquidPanel(width, mapHeight);
 			layers.setLayer(mapFowPanel, 50);
 			layers.add(mapFowPanel);
 
-			this.mapBGPanel = new SquidPanel(width, mapHeight);
 			mapBGPanel.setOpaque(true);
 			layers.setLayer(mapBGPanel, JLayeredPane.DEFAULT_LAYER);
 			layers.add(mapBGPanel);
@@ -168,134 +170,31 @@ public class UIGame extends Game<AWTColor> {
 	}
 
 	@Override
-	public RNG getDetailRNG() {
-		return detail;
-	}
-
-	@Override
-	public boolean tryMove(IAnimateElement element, Direction d) {
-		final IMoveResolution imr = current.canGo(global.messages, element, d, detail);
-		final boolean player = element.isPlayer();
-		switch (imr.getKind()) {
-		case BUMP_ANIMATE:
-			if (element.isPlayer()) {
-				/* FIXME CH Implement ME */
-				return true;
-			} else {
-				final BumpAnimateMoveResolution bamv = (BumpAnimateMoveResolution) imr;
-				final IAnimateElement other = bamv.getBumpedInto();
-				if (element.getTeam().equals(other.getTeam()))
-					/*
-					 * Because monsters should not bump into team members, tell
-					 * caller it did nothing.
-					 */
-					return false;
-				else {
-					/* FIXME CH Implement me */
-					return true;
-				}
-			}
-		case BUMP_INANIMATE:
-			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imr;
-			final String msg = bimr.getMessage();
-			if (msg != null && player) {
-				infoPanel.write(msg, null);
-				refreshInfoPanel();
-			}
-			return false;
-		case BUMP_INANIMATE_FILLED_RACK:
-			final BumpInanimateFilledRackMoveResolution bifrmr = (BumpInanimateFilledRackMoveResolution) imr;
-			final Item item = bifrmr.wall.getItemOnRack();
-			final Inventory inventory = element.getInventory();
-			if (inventory != null) {
-				if (inventory.acceptAdditional(item.getItemKind())) {
-					inventory.add(item);
-					bifrmr.wall.replaceItemOnRack(null);
-					final Coord rack = element.toCoord().translate(d);
-					current.getGrid().updateCharMap(rack.x, rack.y);
-					if (element.isPlayer()) {
-						infoPanel.write(
-								global.messages.pickUpOnRack(players.size() == 1, element.getName(), item),
-								null);
-						refreshInfoPanel();
-					}
-				}
-			}
-			return true;
-		case CAN_GO:
-			current.move(element, d, mapFGPanel);
-			updateMaps(player);
-			return true;
-		}
-		throw Utils.newUnmatchedISE(imr.getKind());
-	}
-
-	@Override
-	public void openInventory(IAnimateElement player) {
-		final Inventory inventory = player.getInventory();
-		if (inventory == null)
-			throw new NullPointerException("Requested to open a null inventory");
-		final Coord size = getInventoryDisplaySize();
-	}
-
-	@Override
-	public Global getGlobal() {
-		return global;
-	}
-
-	@Override
-	public void updateMaps(boolean fow) {
-		final Level.Layers<AWTColor> layers = current.getLayersToDrawFor(global, this.players);
-		/*
-		 * XXX Could be optimized, by putting only the diff with the previous
-		 * turn.
-		 */
-		/* Foreground map */
-		mapFGPanel.put(layers.symbols, layers.symColors);
-
-		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < mapHeight; y++) {
-
-				/* fog of war */
-				if (fow)
-					mapFowPanel.put(x, y, layers.fow[x][y]);
-				/* background */
-				mapBGPanel.put(x, y, layers.bgColors[x][y]);
-			}
-		}
-
-		refresh(fow);
-	}
-
-	/**
-	 * @param path
-	 * @param color
-	 *            The color with which to highlight or {@code null} to generate
-	 *            a random transparent color.
-	 */
-	@Override
-	public void highlight(final Coord[] path, AWTColor color) {
-		final AWTColor cl = color == null ? colorCenter.get(rng.nextInt(256), rng.nextInt(256),
-				rng.nextInt(256), 150) : color;
-		if (path.length == 0)
-			return;
-
-		runInEDT(new Runnable() {
-			@Override
-			public void run() {
-				for (Coord c : path)
-					UIGame.this.mapFowPanel.put(c.x, c.y, cl);
-				refresh(true);
-			}
-		});
-	}
-
-	@Override
 	protected InfoPanel<AWTColor> buildInfoPanel(int width, int height) {
-		infoBacker = new SquidPanel(width, height);
-		infoBacker.setSize(width, height);
-		infoBacker.setOpaque(true);
-		return new InfoPanel<AWTColor>(colorCenter, new ForwardingAWTPanel(infoBacker, colorCenter));
+		infoPanel = new SquidPanel(width, height);
+		// infoPanel.setSize(width, height);
+		infoPanel.setOpaque(true);
+		return new InfoPanel<AWTColor>(colorCenter, new ForwardingAWTPanel(infoPanel, colorCenter));
+	}
+
+	@Override
+	protected ISquidPanel<AWTColor> buildMapPanel(Game.MapPanels.Kind kind, int width, int height) {
+		final SquidPanel backer = new SquidPanel(width, mapHeight);
+		switch (kind) {
+		case BG:
+			mapBGPanel = backer;
+			break;
+		case FG:
+			mapFGPanel = backer;
+			break;
+		case FOW:
+			mapFowPanel = backer;
+			break;
+		case LIGHTS:
+			mapLightsPanel = backer;
+			break;
+		}
+		return new ForwardingAWTPanel(backer, colorCenter);
 	}
 
 	@Override
@@ -311,26 +210,6 @@ public class UIGame extends Game<AWTColor> {
 	@Override
 	protected void UIRun(Runnable r) {
 		runInEDT(r);
-	}
-
-	/**
-	 * @param fow
-	 *            Whether to refresh the fog of war panel.
-	 */
-	@Override
-	protected void refresh(final boolean fow) {
-		runInEDT(new Runnable() {
-			@Override
-			public void run() {
-				infoPanel.refresh();
-
-				mapBGPanel.refresh();
-				mapLightsPanel.refresh();
-				if (fow)
-					mapFowPanel.refresh();
-				mapFGPanel.refresh();
-			}
-		});
 	}
 
 	protected MouseInputListener buildMouseInputListener() {
