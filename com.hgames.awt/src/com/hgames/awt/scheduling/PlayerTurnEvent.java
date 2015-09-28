@@ -1,4 +1,4 @@
-package com.hgames.shared.ui.scheduling;
+package com.hgames.awt.scheduling;
 
 import java.awt.event.KeyEvent;
 
@@ -6,12 +6,12 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.squidgrid.Direction;
 
+import com.hgames.awt.HGamesKeyListener;
+import com.hgames.awt.KeyEventInterpretation;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.scheduling.IEvent;
-import com.hgames.shared.ui.HGamesKeyListener;
-import com.hgames.shared.ui.KeyEventInterpretation;
 
 /**
  * The event corresponding to a player's turn.

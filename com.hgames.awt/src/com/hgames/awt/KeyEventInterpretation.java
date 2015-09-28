@@ -1,4 +1,4 @@
-package com.hgames.shared.ui;
+package com.hgames.awt;
 
 import java.awt.event.KeyEvent;
 import java.util.HashSet;

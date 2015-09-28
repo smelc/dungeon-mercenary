@@ -1,4 +1,4 @@
-package com.hgames.shared.ui.decorations;
+package com.hgames.awt.decorations;
 
 import java.awt.Color;
 import java.util.List;
@@ -9,10 +9,10 @@ import javax.swing.SwingUtilities;
 import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidmath.Coord;
 
+import com.hgames.awt.UIGame;
 import com.hgames.shared.grid.IGridColors.Layer;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
-import com.hgames.shared.ui.UIGame;
 
 /**
  * A thread that decorates walls lit by torches. It relies on

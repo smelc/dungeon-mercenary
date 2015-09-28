@@ -1,4 +1,4 @@
-package com.hgames.shared.ui;
+package com.hgames.awt;
 
 import java.awt.BorderLayout;
 import java.awt.Container;
@@ -18,6 +18,10 @@ import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
+import com.hgames.awt.color.AWTColor;
+import com.hgames.awt.color.AWTColorCenter;
+import com.hgames.awt.mouse.HGamesMouseInputListener;
+import com.hgames.awt.scheduling.PlayerTurnEvent;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
@@ -35,10 +39,6 @@ import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
-import com.hgames.shared.ui.color.AWTColor;
-import com.hgames.shared.ui.color.AWTColorCenter;
-import com.hgames.shared.ui.mouse.HGamesMouseInputListener;
-import com.hgames.shared.ui.scheduling.PlayerTurnEvent;
 
 /**
  * The top-level class, managing the GUI and levels.

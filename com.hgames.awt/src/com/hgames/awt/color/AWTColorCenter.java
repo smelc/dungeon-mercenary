@@ -1,4 +1,4 @@
-package com.hgames.shared.ui.color;
+package com.hgames.awt.color;
 
 import com.hgames.shared.color.IColorCenter;
 

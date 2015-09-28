@@ -1,13 +1,13 @@
-package com.hgames.andmyaxe;
+package com.hgames.awt.andmyaxe;
 
 import squidpony.squidmath.Coord;
 
 import com.google.common.collect.ImmutableList;
+import com.hgames.awt.UIGame;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.andmyaxe.AMALevelGenerator;
 import com.hgames.shared.player.IPlayerInput;
-import com.hgames.shared.ui.UIGame;
 
 /**
  * The entry point.

@@ -1,12 +1,12 @@
-package com.hgames.shared.ui.decorations;
+package com.hgames.awt.decorations;
 
 import java.awt.Color;
 
 import squidpony.squidmath.RNG;
 
+import com.hgames.awt.UIGame;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
-import com.hgames.shared.ui.UIGame;
 
 /**
  * The super class of decorating threads, i.e. threads that run as long as the

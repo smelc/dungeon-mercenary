@@ -1,12 +1,12 @@
-package com.hgames.shared.ui;
+package com.hgames.awt;
 
 import java.awt.Color;
 
 import squidpony.ISquidPanel;
 import squidpony.squidgrid.gui.SquidPanel;
 
+import com.hgames.awt.color.AWTColor;
 import com.hgames.shared.color.IColorCenter;
-import com.hgames.shared.ui.color.AWTColor;
 
 /**
  * A {@link ISquidPanel} that forwards to a {@link SquidPanel}.
