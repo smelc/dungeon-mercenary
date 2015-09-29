@@ -3,6 +3,8 @@ package com.hgames.awt;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.event.MouseListener;
+import java.awt.event.MouseMotionListener;
 import java.util.List;
 
 import javax.swing.JFrame;
@@ -21,6 +23,7 @@ import squidpony.squidmath.Coord;
 import com.hgames.awt.color.AWTColor;
 import com.hgames.awt.color.AWTColorCenter;
 import com.hgames.awt.mouse.HGamesMouseInputListener;
+import com.hgames.awt.mouse.MouseInputListenerToIMouseListener;
 import com.hgames.awt.scheduling.AWTPlayerTurnEvent;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
@@ -29,6 +32,7 @@ import com.hgames.shared.grid.IGridColors.Layer;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
+import com.hgames.shared.mouse.IMouseListener;
 import com.hgames.shared.panel.ICombinedPanel;
 import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
@@ -133,7 +137,9 @@ public class UIGame extends Game<AWTColor> {
 			frame.addKeyListener(keyListener);
 
 			/* Mouse listener */
-			final MouseInputListener mil = buildMouseInputListener_();
+			final HGamesMouseInputListener delegate = new HGamesMouseInputListener(this);
+			delegate.setListening(true);
+			final MouseInputListener mil = buildSquidMouseListenerForMap(delegate);
 			/* listens for clicks and releases */
 			this.mapFGPanel.addMouseListener(mil);
 			/* listens for movement based events */
@@ -207,17 +213,26 @@ public class UIGame extends Game<AWTColor> {
 	}
 
 	@Override
-	protected void clearLastExtraPanel(ICombinedPanel<AWTColor> panel) {
-		for (ISquidPanel<?> backer : panel.getBackers()) {
-			final Component c = (Component) backer;
-			layers.getIndexOf(c);
-			layers.remove(c);
-			nextLayerIndex--;
-		}
+	protected MouseInputListener pushMouseListener0(IMouseListener iml) {
+		final MouseInputListener concrete = new MouseInputListenerToIMouseListener(mapFGPanel, iml);
+		mapFGPanel.addMouseListener(concrete);
+		mapFGPanel.addMouseMotionListener(concrete);
+		return concrete;
 	}
 
 	@Override
-	protected ISquidPanel<AWTColor> buildPanel(int panelWidth, int panelHeight, boolean opaque) {
+	protected void popMouseListener0(Object concrete) {
+		/* Valid cast, by implementation of pushMouseListener */
+		mapFGPanel.removeMouseListener((MouseListener) concrete);
+		/* Valid cast, by implementation of pushMouseListener */
+		mapFGPanel.removeMouseMotionListener((MouseMotionListener) concrete);
+
+		if (mapFGPanel.getMouseListeners().length == 1)
+			mouseListener.setListening(true);
+	}
+
+	@Override
+	protected ISquidPanel<AWTColor> pushPanel(int panelWidth, int panelHeight, boolean opaque) {
 		final int index = nextLayerIndex;
 		nextLayerIndex++;
 		final SquidPanel result = new SquidPanel(panelWidth, panelHeight);
@@ -225,6 +240,16 @@ public class UIGame extends Game<AWTColor> {
 		layers.add(result);
 		result.setOpaque(opaque);
 		return new ForwardingAWTPanel(result, colorCenter);
+	}
+
+	@Override
+	protected void popPanel(ICombinedPanel<AWTColor> panel) {
+		for (ISquidPanel<?> backer : panel.getBackers()) {
+			final Component c = (Component) backer;
+			layers.getIndexOf(c);
+			layers.remove(c);
+			nextLayerIndex--;
+		}
 	}
 
 	@Override
@@ -242,14 +267,8 @@ public class UIGame extends Game<AWTColor> {
 		runInEDT(r);
 	}
 
-	protected MouseInputListener buildMouseInputListener() {
-		mouseListener = new HGamesMouseInputListener(this);
-		mouseListener.setListening(true);
-		return mouseListener;
-	}
-
-	private MouseInputListener buildMouseInputListener_() {
-		return new SquidMouse(mapFGPanel.cellWidth(), mapFGPanel.cellHeight(), buildMouseInputListener());
+	private SquidMouse buildSquidMouseListenerForMap(MouseInputListener delegate) {
+		return new SquidMouse(mapFGPanel.cellWidth(), mapFGPanel.cellHeight(), delegate);
 	}
 
 	private void runInEDT(Runnable r) {

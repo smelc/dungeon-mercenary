@@ -2,11 +2,14 @@ package com.hgames.shared;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import squidpony.IColoredString;
 import squidpony.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -23,6 +26,8 @@ import com.hgames.shared.item.Item;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
 import com.hgames.shared.level.LevelGenerator;
+import com.hgames.shared.mouse.FilteringMouseListener;
+import com.hgames.shared.mouse.IMouseListener;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
@@ -80,6 +85,10 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected final LinkedList<ICombinedPanel<T>> extraPanelStack;
 
+	protected final LinkedList<IMouseListener> mouseListenersStack;
+
+	protected final Map<IMouseListener, Object> mouseListenerToConcrete;
+
 	protected final InfoPanel<T> infoPanel;
 
 	protected final List<Level<T>> levels;
@@ -115,6 +124,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		this.lg = lg;
 
 		this.extraPanelStack = new LinkedList<ICombinedPanel<T>>();
+		this.mouseListenersStack = new LinkedList<IMouseListener>();
+		this.mouseListenerToConcrete = new IdentityHashMap<IMouseListener, Object>();
 
 		final int infoPanelHeight = getInfoPanelHeight();
 		this.mapHeight = height - infoPanelHeight;
@@ -235,7 +246,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 		clearExtraPanels();
 
-		/* This is the offset for the extra panel */
+		/* The offset from the map's top left corner */
 		final int xoffset = 1;
 		final int yoffset = 1;
 
@@ -281,15 +292,81 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 			textWidth += widths[i];
 		}
 
-		/* A margin of one on all sides */
+		/* A margin on both sides */
 		final int panelWidth = textWidth + 2;
 		final int panelHeight = textHeight + 2;
 
+		/* Push the new panels */
 		final ICombinedPanel<T> inventoryPanel;
 		{
-			final ICombinedPanel<T> backer = buildExtraPanel(width, mapHeight);
+			final ICombinedPanel<T> backer = pushCombinedPanel(width, mapHeight);
 			inventoryPanel = new CombinedPanelAtOffset<T>(1, 1, backer, panelWidth, panelHeight);
 			extraPanelStack.addLast(backer);
+		}
+
+		/* Push the mouse listener */
+		{
+			final IMouseListener core = new IMouseListener.Impl(textWidth, textHeight) {
+
+				protected int xrestore;
+				protected int yrestore;
+				protected InventoryItemDisplay<T> restore;
+
+				@Override
+				public void hovered(int x, int y) {
+					if (!listening)
+						return;
+					int column = 0;
+					int xoff = 0;
+					for (int w : widths) {
+						final int nextoff = xoff + w;
+						if (x < nextoff)
+							/* In this column */
+							break;
+						/* +1 to account for the margin between columns */
+						xoff = nextoff + 1;
+					}
+					assert column < nbColumns;
+					final List<InventoryItemDisplay<T>> theColumn = columns.get(column);
+					final int nbelems = theColumn.size();
+					if (nbelems <= y)
+						/* Too low */
+						return;
+
+					if (restore != null && xoff == xrestore && y == yrestore)
+						/* The same item as previously */
+						return;
+
+					{
+						/* Reset previous item if any */
+						if (restore != null)
+							inventoryPanel.putFG(xrestore, yrestore, restore.display);
+					}
+
+					final InventoryItemDisplay<T> item = theColumn.get(y);
+					final IColoredString<T> highlighted = new IColoredString.Impl<T>();
+					highlighted.append(item.display.present(), colorCenter.get(255, 0, 0));
+					/* Margin within the inventory */
+					xoff++;
+					/* Margin within the inventory */
+					y++;
+					inventoryPanel.putFG(xoff, y, highlighted);
+					inventoryPanel.refresh();
+
+					xrestore = xoff;
+					yrestore = y;
+					restore = item;
+				}
+
+				@Override
+				public void clicked(int x, int y) {
+					/* Nothing done for now */
+				}
+			};
+			/* +1: the margin within the inventory */
+			final FilteringMouseListener filter = new FilteringMouseListener(xoffset + 1, yoffset + 1, width,
+					mapHeight, core);
+			pushMouseListener(filter);
 		}
 
 		final T marginBG = colorCenter.get(25, 25, 25, 175);
@@ -489,9 +566,44 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		final int size = extraPanelStack.size();
 		for (int i = size - 1; 0 <= i; i--) {
 			final ICombinedPanel<T> next = extraPanelStack.get(i);
-			clearLastExtraPanel(next);
+			popPanel(next);
 			extraPanelStack.removeLast();
 		}
+	}
+
+	protected Object pushMouseListener(IMouseListener iml) {
+		for (IMouseListener already : mouseListenersStack)
+			already.setListening(false);
+		final Object res = pushMouseListener0(iml);
+		iml.setListening(true);
+		mouseListenersStack.addLast(iml);
+		/* Remember how to notify UI-dependent code */
+		final Object prev = mouseListenerToConcrete.put(iml, res);
+		assert prev == null;
+		return res;
+	}
+
+	protected void popMouseListener() {
+		if (mouseListenersStack.isEmpty()) {
+			System.err.println("Popping a mouse listener, but there are none");
+			return;
+		}
+
+		final IMouseListener last = mouseListenersStack.removeLast();
+		/* Defense */
+		last.setListening(false);
+		final Object delegator = mouseListenerToConcrete.remove(last);
+		if (!mouseListenersStack.isEmpty())
+			/* Activate previous one */
+			mouseListenersStack.getLast().setListening(true);
+
+		if (delegator == null) {
+			System.err.println("Popping a mouse listener, but it has no delegator");
+			return;
+		}
+
+		/* Notify UI-dependent code */
+		popMouseListener0(delegator);
 	}
 
 	/**
@@ -500,9 +612,9 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	 * @param panelHeight
 	 *            The desired panel height.
 	 */
-	protected ICombinedPanel<T> buildExtraPanel(int panelWidth, int panelHeight) {
-		final ISquidPanel<T> bg = buildPanel(panelWidth, panelHeight, false);
-		final ISquidPanel<T> fg = buildPanel(panelWidth, panelHeight, false);
+	protected ICombinedPanel<T> pushCombinedPanel(int panelWidth, int panelHeight) {
+		final ISquidPanel<T> bg = pushPanel(panelWidth, panelHeight, false);
+		final ISquidPanel<T> fg = pushPanel(panelWidth, panelHeight, false);
 		return new ICombinedPanel.Impl<T>(bg, fg, panelWidth, panelHeight);
 	}
 
@@ -517,13 +629,6 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	protected abstract InfoPanel<T> buildInfoPanel(int width, int height);
 
 	/**
-	 * Removes the extra panel that was built last.
-	 * 
-	 * @param panel
-	 */
-	protected abstract void clearLastExtraPanel(ICombinedPanel<T> panel);
-
-	/**
 	 * Implementors of this method stack the layers, the latest layer being
 	 * built being on top. So beware of the order of calls to this method.
 	 * 
@@ -535,7 +640,31 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	 *            Whether the returned panel must be opaque.
 	 * @return A panel that is on the map.
 	 */
-	protected abstract ISquidPanel<T> buildPanel(int panelWidth, int panelHeight, boolean opaque);
+	protected abstract ISquidPanel<T> pushPanel(int panelWidth, int panelHeight, boolean opaque);
+
+	/**
+	 * Removes the extra panel that was built last.
+	 * 
+	 * @param panel
+	 */
+	protected abstract void popPanel(ICombinedPanel<T> panel);
+
+	/**
+	 * This method should NOT be called directly. Use
+	 * {@link #pushMouseListener(IMouseListener)} instead.
+	 * 
+	 * @param iml
+	 * @return The concrete listeners that the UI-part builds to respond to
+	 *         {@code iml}. Given to {@link #popMouseListener0(Object)} when
+	 *         {@code iml} is popped.
+	 */
+	protected abstract Object pushMouseListener0(IMouseListener iml);
+
+	/**
+	 * This method should NOT be called directly. Use
+	 * {@link #popMouseListener()} instead.
+	 */
+	protected abstract void popMouseListener0(Object concrete);
 
 	protected abstract IEvent buildPlayerTurnEvent(IAnimateElement player);
 
