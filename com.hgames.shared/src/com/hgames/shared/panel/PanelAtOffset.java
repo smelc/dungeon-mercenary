@@ -8,9 +8,11 @@ import com.hgames.shared.SquidLibCandidate;
 
 /**
  * A panel that forwards to another panel, but offsetting all coordinates, to
- * simulate a panel at another location.
+ * simulate a panel at a greater location. Useful to display (for example), the
+ * inventory of the rogue, on top of the main map.
  * 
  * @author Clément Hurlin
+ * 
  * @param <T>
  */
 @WIP

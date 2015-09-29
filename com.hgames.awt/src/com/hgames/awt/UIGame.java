@@ -137,9 +137,9 @@ public class UIGame extends Game<AWTColor> {
 			frame.addKeyListener(keyListener);
 
 			/* Mouse listener */
-			final HGamesMouseInputListener delegate = new HGamesMouseInputListener(this);
-			delegate.setListening(true);
-			final MouseInputListener mil = buildSquidMouseListenerForMap(delegate);
+			mouseListener = new HGamesMouseInputListener(this);
+			mouseListener.setListening(true);
+			final MouseInputListener mil = buildSquidMouseListenerForMap(mouseListener);
 			/* listens for clicks and releases */
 			this.mapFGPanel.addMouseListener(mil);
 			/* listens for movement based events */

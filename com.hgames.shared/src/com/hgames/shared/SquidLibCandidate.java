@@ -7,7 +7,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Indicates that this type can be moved to the squidlib.
+ * Indicates that this type is considered for being moved in squidlib. Usually
+ * preceded by {@link InNextCommitToSquidLib}.
  */
 @Retention(RetentionPolicy.CLASS)
 @Target({

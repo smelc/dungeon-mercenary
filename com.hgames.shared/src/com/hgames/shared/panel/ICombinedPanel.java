@@ -7,6 +7,7 @@ import squidpony.IColoredString;
 import squidpony.ISquidPanel;
 import squidpony.annotation.WIP;
 
+import com.hgames.shared.InNextCommitToSquidLib;
 import com.hgames.shared.SquidLibCandidate;
 
 /**
@@ -19,7 +20,7 @@ import com.hgames.shared.SquidLibCandidate;
  *            The type of colors.
  */
 @WIP
-@SquidLibCandidate
+@InNextCommitToSquidLib
 public interface ICombinedPanel<T> {
 
 	/**
@@ -109,7 +110,7 @@ public interface ICombinedPanel<T> {
 	 *            The type of colors.
 	 */
 	@WIP
-	@SquidLibCandidate
+	@InNextCommitToSquidLib
 	public static class Impl<T> implements ICombinedPanel<T> {
 
 		protected final ISquidPanel<T> bg;
@@ -118,6 +119,20 @@ public interface ICombinedPanel<T> {
 		protected final int width;
 		protected final int height;
 
+		/**
+		 * @param bg
+		 *            The backing background panel.
+		 * @param fg
+		 *            The backing foreground panel.
+		 * @param width
+		 *            The width of this panel, used for
+		 *            {@link #fillBG(Object, Object)} (so that it fills within
+		 *            {@code [0, width)}).
+		 * @param height
+		 *            The height of this panel, used for
+		 *            {@link #fillBG(Object, Object)} (so that it fills within
+		 *            {@code [0, height)}).
+		 */
 		public Impl(ISquidPanel<T> bg, ISquidPanel<T> fg, int width, int height) {
 			this.bg = bg;
 			this.fg = fg;

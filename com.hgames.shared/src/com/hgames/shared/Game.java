@@ -245,6 +245,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 			return;
 
 		clearExtraPanels();
+		clearMouseListenersStack();
 
 		/* The offset from the map's top left corner */
 		final int xoffset = 1;
@@ -563,12 +564,18 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	}
 
 	protected void clearExtraPanels() {
+		/* Doing them in reverse order, important */
 		final int size = extraPanelStack.size();
 		for (int i = size - 1; 0 <= i; i--) {
 			final ICombinedPanel<T> next = extraPanelStack.get(i);
 			popPanel(next);
 			extraPanelStack.removeLast();
 		}
+	}
+
+	protected void clearMouseListenersStack() {
+		while (!mouseListenersStack.isEmpty())
+			popMouseListener();
 	}
 
 	protected Object pushMouseListener(IMouseListener iml) {
