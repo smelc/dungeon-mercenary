@@ -3,14 +3,22 @@ package com.hgames.shared.panel;
 import java.util.LinkedList;
 import java.util.List;
 
+import com.hgames.shared.SquidLibCandidate;
+
 import squidpony.ISquidPanel;
+import squidpony.annotation.WIP;
 
 /**
  * The combination of two panels, one to color the background, the other to
  * write characters on the foreground.
  * 
  * @author Clément Hurlin
+ * 
+ * @param <T>
+ *            The type of colors.
  */
+@WIP
+@SquidLibCandidate
 public interface ICombinedPanel<T> {
 
 	/**
@@ -62,23 +70,28 @@ public interface ICombinedPanel<T> {
 
 	/**
 	 * @param margin
-	 *            The color to put at this panel's borders
+	 *            The color to put at this panel's borders.
 	 * @param inside
-	 *            The color to put within this panel
+	 *            The color to put within this panel.
 	 */
 	public void fillBG(T margin, T inside);
 
 	public void refresh();
 
 	/**
-	 * @return The backers, with the panel at the top (the foreground) first.
+	 * @return The two backers, with the panel at the top (the foreground)
+	 *         first. They are instances of {@code SquidPanel}.
 	 */
 	public List<ISquidPanel<?>> getBackers();
 
 	/**
 	 * @author Clément Hurlin
+	 * 
 	 * @param <T>
+	 *            The type of colors.
 	 */
+	@WIP
+	@SquidLibCandidate
 	public static class Impl<T> implements ICombinedPanel<T> {
 
 		protected final ISquidPanel<T> bg;

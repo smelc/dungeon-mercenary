@@ -3,12 +3,17 @@ package com.hgames.shared.panel;
 import java.util.List;
 
 import squidpony.ISquidPanel;
+import squidpony.annotation.WIP;
+
+import com.hgames.shared.SquidLibCandidate;
 
 /**
  * A combined panel, at some offset.
  * 
  * @author Clément Hurlin
  */
+@WIP
+@SquidLibCandidate
 public class CombinedPanelAtOffset<T> implements ICombinedPanel<T> {
 
 	protected final int xoffset;
