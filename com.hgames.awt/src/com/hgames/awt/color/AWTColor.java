@@ -37,7 +37,6 @@ public class AWTColor extends java.awt.Color implements com.hgames.shared.color.
 	@Override
 	public String toString() {
 		final StringBuilder result = new StringBuilder(16);
-		result.append("(");
 		result.append(getRed());
 		result.append(",");
 		result.append(getGreen());
@@ -48,7 +47,6 @@ public class AWTColor extends java.awt.Color implements com.hgames.shared.color.
 			result.append(",");
 			result.append(alpha);
 		}
-		result.append(")");
 		return result.toString();
 	}
 

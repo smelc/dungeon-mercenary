@@ -1,5 +1,7 @@
 package com.hgames.shared.item;
 
+import com.hgames.shared.Utils;
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.messages.IMessages;
 
 /**
@@ -34,7 +36,35 @@ public interface IRunic {
 	 */
 	public static enum Kind {
 		/** The kind that just increases the damages */
-		VANILLA, DRAGON_SLAYING, FORCE, LIGHTNING, ORC_N_GOBS_SLAYING, PARALYSIS, POISON, TROLL_SLAYING, QUIETUS, SANCTUARY, UNDEAD_SLAYING, VAMPIRISM,
+		VANILLA, DRAGON_SLAYING, FORCE, LIGHTNING, ORC_N_GOBS_SLAYING, PARALYSIS, POISON, TROLL_SLAYING, QUIETUS, UNDEAD_SLAYING, VAMPIRISM;
+
+		public IColor getColor() {
+			switch (this) {
+			case DRAGON_SLAYING:
+				return new IColor.Impl(240, 214, 2);
+			case FORCE:
+				return new IColor.Impl(248, 144, 131);
+			case LIGHTNING:
+				return new IColor.Impl(0, 252, 252);
+			case ORC_N_GOBS_SLAYING:
+				return new IColor.Impl(160, 213, 0);
+			case PARALYSIS:
+				return new IColor.Impl(250, 7, 119);
+			case POISON:
+				return new IColor.Impl(26, 140, 0);
+			case QUIETUS:
+				return new IColor.Impl(140, 0, 63);
+			case TROLL_SLAYING:
+				return new IColor.Impl(0, 83, 11);
+			case UNDEAD_SLAYING:
+				return new IColor.Impl(181, 181, 181);
+			case VAMPIRISM:
+				return new IColor.Impl(255, 0, 0);
+			case VANILLA:
+				return new IColor.Impl(255, 255, 255);
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 
 	/**

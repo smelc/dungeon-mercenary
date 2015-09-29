@@ -1,6 +1,7 @@
 package com.hgames.shared;
 
 import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -54,5 +55,15 @@ public class Utils {
 
 	public static IllegalStateException newUnmatchedISE(Enum<?> e) {
 		return new IllegalStateException("Unmatched value: " + e);
+	}
+
+	public static int size(Iterable<?> it) {
+		int result = 0;
+		final Iterator<?> iterator = it.iterator();
+		while (iterator.hasNext()) {
+			iterator.next();
+			result++;
+		}
+		return result;
 	}
 }

@@ -4,7 +4,10 @@ import java.util.Iterator;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import squidpony.IColoredString;
+
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.messages.IMessages;
 
 /**
@@ -117,6 +120,11 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
+		public int nbRunics() {
+			return runics == null ? 0 : Utils.size(runics.getNonVanillaRunics());
+		}
+
+		@Override
 		public IWeapon addRunics(IRunics runics) {
 			if (this.runics != null)
 				throw new IllegalStateException("This weapon has runics already");
@@ -139,7 +147,7 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
-		public String present(IMessages msg, boolean expandRunics) {
+		public IColoredString<IColor> present(IMessages msg, boolean expandRunics) {
 			int vanilla = Integer.MIN_VALUE;
 
 			if (runics != null) {
@@ -151,41 +159,41 @@ public interface IWeapon extends Item {
 				}
 			}
 
-			final String presentedKind = msg.some(wk);
-
-			final StringBuilder result = new StringBuilder(32);
-			if (vanilla == Integer.MIN_VALUE || vanilla == 0)
-				result.append(Utils.capitalizeFirst(presentedKind));
-			else {
-				if (0 < vanilla)
-					result.append('+');
-				result.append(vanilla);
-				result.append(" ");
-				result.append(presentedKind);
-			}
+			final IColoredString<IColor> result = new IColoredString.Impl<IColor>();
+			result.append(vanilla == Integer.MIN_VALUE || vanilla == 0 ? Utils.capitalizeFirst(msg.some(wk))
+					: Utils.capitalizeFirst(msg.some(vanilla, wk)), null);
 
 			if (runics != null) {
 				final Iterator<IRunic> it = runics.getNonVanillaRunics().iterator();
+				boolean first = true;
 				while (it.hasNext()) {
-					result.append(" ");
+					if (first) {
+						result.append(" (", null);
+						first = false;
+					} else
+						result.append(" ", null);
 					final IRunic r = it.next();
 					if (expandRunics)
-						result.append(r.present(msg));
+						result.append(r.present(msg), null);
 					else {
 						final int level = r.getLevel();
 
+						final IColor runicColor = r.getKind().getColor();
+
 						if (level < 0)
-							result.append('-');
+							result.append('-', runicColor);
 						else if (0 < level)
-							result.append('+');
+							result.append('+', runicColor);
 
 						if (level != 0)
-							result.append(Math.abs(level));
+							result.appendInt(Math.abs(level), runicColor);
 					}
+					if (!it.hasNext())
+						result.append(")", null);
 				}
 			}
 
-			return result.toString();
+			return result;
 		}
 
 		@Override

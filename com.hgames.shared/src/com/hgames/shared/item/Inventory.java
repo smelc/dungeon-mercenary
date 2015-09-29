@@ -166,8 +166,7 @@ public interface Inventory {
 				final T c = icc.getColor(item);
 				ics.append(item.toDraw(), c);
 				ics.append(" ", /* doesn't matter */c);
-				final String single = item.present(msg, false);
-				ics.append(single, icc.getWhite());
+				ics.append(icc.translate(item.present(msg, false)));
 				if (isWielded(item))
 					ics.append(" (wielded)", icc.get(50, 50, 50));
 				final int len = ics.length();

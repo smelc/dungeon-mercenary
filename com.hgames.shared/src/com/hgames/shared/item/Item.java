@@ -1,6 +1,9 @@
 package com.hgames.shared.item;
 
+import squidpony.IColoredString;
+
 import com.hgames.shared.IColorProvider;
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.messages.IMessages;
 
 /**
@@ -21,7 +24,13 @@ public interface Item extends IColorProvider {
 	 * @return The text to display to the user for this item (for example in the
 	 *         inventory).
 	 */
-	public String present(IMessages msg, boolean expandRunics);
+	public IColoredString<IColor> present(IMessages msg, boolean expandRunics);
+
+	/**
+	 * @return The number of runics on this weapon. Does not count the vanilla
+	 *         runic.
+	 */
+	public int nbRunics();
 
 	/**
 	 * @return The kind of {@code this}. Allows to safely cast {@code this}.

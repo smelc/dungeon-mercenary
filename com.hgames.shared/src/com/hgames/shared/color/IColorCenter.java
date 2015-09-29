@@ -159,8 +159,10 @@ public interface IColorCenter<T extends IColor> {
 		@Override
 		public IColoredString<T> translate(IColoredString<? extends IColor> cs) {
 			final IColoredString<T> result = new IColoredString.Impl<T>();
-			for (IColoredString.Bucket<? extends IColor> fragment : cs)
-				result.append(fragment.getText(), get(fragment.getColor()));
+			for (IColoredString.Bucket<? extends IColor> fragment : cs) {
+				final IColor fcolor = fragment.getColor();
+				result.append(fragment.getText(), fcolor == null ? null : get(fcolor));
+			}
 			return result;
 		}
 

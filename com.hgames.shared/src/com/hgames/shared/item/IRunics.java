@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.ListIterator;
 import java.util.NoSuchElementException;
 
 /**
@@ -28,9 +29,33 @@ public interface IRunics {
 
 		protected final List<IRunic> runics;
 
+		/**
+		 * @param runics
+		 *            A list of runics, that can contain twice the same runic
+		 *            kind (in which case the runics are summed).
+		 */
 		public Impl(Collection<? extends IRunic> runics) {
 			final List<IRunic> l = new ArrayList<>(runics.size());
-			l.addAll(runics);
+			nextRunic: for (IRunic runic : runics) {
+				final IRunic.Kind newKind = runic.getKind();
+				final ListIterator<IRunic> it = l.listIterator();
+				while (it.hasNext()) {
+					final IRunic next = it.next();
+					if (newKind.equals(next.getKind())) {
+						/* Merge them */
+						it.remove();
+						final int add = runic.getLevel();
+						IRunic toAdd = next;
+						for (int i = 0; i < add; i++)
+							toAdd = toAdd.enchant();
+						assert toAdd.getLevel() == runic.getLevel() + next.getLevel();
+						l.add(toAdd);
+						continue nextRunic;
+					}
+				}
+				/* This runic hasn't been seen yet */
+				l.add(runic);
+			}
 			this.runics = Collections.unmodifiableList(l);
 			assert valid(this.runics);
 		}

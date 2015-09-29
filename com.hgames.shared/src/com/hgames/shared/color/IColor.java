@@ -39,14 +39,14 @@ public interface IColor {
 		protected final int alpha;
 
 		/**
-		 * An alpha less color.
+		 * An opaque color.
 		 * 
 		 * @param red
 		 * @param green
 		 * @param blue
 		 */
 		public Impl(int red, int green, int blue) {
-			this(red, green, blue, 0);
+			this(red, green, blue, 255);
 		}
 
 		/**

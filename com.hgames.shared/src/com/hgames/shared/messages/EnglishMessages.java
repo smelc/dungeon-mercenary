@@ -54,7 +54,14 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String pickUpOnRack(boolean you, String name, Item item) {
-		return String.format("%s pick up the %s on the rack", you ? "You" : name, getSimpleNoun(item));
+		final int nbRunics = item.nbRunics();
+		final String runics;
+		if (nbRunics == 0)
+			runics = "";
+		else
+			runics = String.format(" (%d runic%s)", nbRunics, nbRunics == 1 ? "" : "s");
+		return String.format("%s pick up the %s%s on the rack", you ? "You" : name, getSimpleNoun(item),
+				runics);
 	}
 
 	@Override
@@ -66,6 +73,12 @@ public class EnglishMessages implements IMessages {
 			return "An " + end;
 		else
 			return "A " + end;
+	}
+
+	@Override
+	public String some(int enchantLevel, Kind wkind) {
+		return String.format("A %c%d %s", enchantLevel < 0 ? '-' : '+', Math.abs(enchantLevel),
+				present(wkind));
 	}
 
 	@Override
@@ -106,8 +119,6 @@ public class EnglishMessages implements IMessages {
 			return "poison";
 		case QUIETUS:
 			return "quietus";
-		case SANCTUARY:
-			return "sanctuary";
 		case TROLL_SLAYING:
 			return "troll slaying";
 		case UNDEAD_SLAYING:

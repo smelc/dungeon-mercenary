@@ -66,6 +66,14 @@ public interface IMessages {
 
 	public String present(IWeapon.Kind wkind);
 
+	/**
+	 * @param enchantLevel
+	 *            A non-0 enchant level.
+	 * @param wkind
+	 * @return A string of the form "A +x axe"
+	 */
+	public String some(int enchantLevel, IWeapon.Kind wkind);
+
 	public String present(IRunic.Kind rkind);
 
 	public String of(IRunic.Kind kind);
