@@ -21,7 +21,7 @@ public class PanelAtOffset<T> implements ISquidPanel<T> {
 
 	public PanelAtOffset(int xoffset, int yoffset, ISquidPanel<T> backer, int width, int height) {
 		if (xoffset < 0 || yoffset < 0)
-			throw new IllegalStateException();
+			throw new IllegalStateException("Offset should not be negative");
 		this.xoffset = xoffset;
 		this.yoffset = yoffset;
 		this.backer = backer;
@@ -33,17 +33,6 @@ public class PanelAtOffset<T> implements ISquidPanel<T> {
 
 		this.width = width;
 		this.height = height;
-	}
-
-	public void fillBG(T margin, T inside) {
-		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < height; y++) {
-				if (x == 0 || y == 0 || x == width - 1 || y == height - 1)
-					put(x, y, margin);
-				else
-					put(x, y, inside);
-			}
-		}
 	}
 
 	@Override

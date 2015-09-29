@@ -29,6 +29,7 @@ import com.hgames.shared.grid.IGridColors.Layer;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
+import com.hgames.shared.panel.ICombinedPanel;
 import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.scheduling.IEvent;
@@ -104,16 +105,17 @@ public class UIGame extends Game<AWTColor> {
 		/* Map panel */
 		{
 			this.layers = new JLayeredPane();
-			layers.setLayer(mapFGPanel, JLayeredPane.PALETTE_LAYER);
-			layers.add(mapFGPanel);
 
-			layers.setLayer(mapLightsPanel, 75);
+			layers.setLayer(mapLightsPanel, 70);
 			layers.add(mapLightsPanel);
 
-			layers.setLayer(mapFowPanel, 50);
+			layers.setLayer(mapFowPanel, 60);
 			layers.add(mapFowPanel);
 
-			nextLayerIndex = 50 - 1;
+			layers.setLayer(mapFGPanel, 50);
+			layers.add(mapFGPanel);
+
+			nextLayerIndex = 70 + 1;
 
 			mapBGPanel.setOpaque(true);
 			layers.setLayer(mapBGPanel, JLayeredPane.DEFAULT_LAYER);
@@ -205,17 +207,19 @@ public class UIGame extends Game<AWTColor> {
 	}
 
 	@Override
-	protected void clearLastExtraPanel(ISquidPanel<AWTColor> panel) {
-		final Component c = (Component) panel.getBacker();
-		layers.getIndexOf(c);
-		layers.remove(c);
-		nextLayerIndex++;
+	protected void clearLastExtraPanel(ICombinedPanel<AWTColor> panel) {
+		for (ISquidPanel<?> backer : panel.getBackers()) {
+			final Component c = (Component) backer;
+			layers.getIndexOf(c);
+			layers.remove(c);
+			nextLayerIndex--;
+		}
 	}
 
 	@Override
-	protected ISquidPanel<AWTColor> buildExtraPanel(int panelWidth, int panelHeight, boolean opaque) {
+	protected ISquidPanel<AWTColor> buildPanel(int panelWidth, int panelHeight, boolean opaque) {
 		final int index = nextLayerIndex;
-		nextLayerIndex--;
+		nextLayerIndex++;
 		final SquidPanel result = new SquidPanel(panelWidth, panelHeight);
 		layers.setLayer(result, index);
 		layers.add(result);

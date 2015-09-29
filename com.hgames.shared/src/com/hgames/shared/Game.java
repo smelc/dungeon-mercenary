@@ -27,8 +27,9 @@ import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
+import com.hgames.shared.panel.CombinedPanelAtOffset;
+import com.hgames.shared.panel.ICombinedPanel;
 import com.hgames.shared.panel.InfoPanel;
-import com.hgames.shared.panel.PanelAtOffset;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.player.Players;
 import com.hgames.shared.scheduling.IEvent;
@@ -77,7 +78,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected final MapPanels<T> map;
 
-	protected final LinkedList<ISquidPanel<T>> extraPanelStack;
+	protected final LinkedList<ICombinedPanel<T>> extraPanelStack;
 
 	protected final InfoPanel<T> infoPanel;
 
@@ -113,7 +114,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		this.colorCenter = icf;
 		this.lg = lg;
 
-		this.extraPanelStack = new LinkedList<ISquidPanel<T>>();
+		this.extraPanelStack = new LinkedList<ICombinedPanel<T>>();
 
 		final int infoPanelHeight = getInfoPanelHeight();
 		this.mapHeight = height - infoPanelHeight;
@@ -283,25 +284,28 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		final int panelWidth = textWidth + 2;
 		final int panelHeight = textHeight + 2;
 
-		final ISquidPanel<T> backer = buildExtraPanel(width, mapHeight, false);
-		/* FIXME CH Do a panel for the background, one for the foreground */
-		final PanelAtOffset<T> extra = new PanelAtOffset<T>(1, 1, backer, panelWidth, panelHeight);
-		extraPanelStack.addLast(backer);
+		final ICombinedPanel<T> inventoryPanel;
+		{
+			final ICombinedPanel<T> backer = buildExtraPanel(width, mapHeight);
+			inventoryPanel = new CombinedPanelAtOffset<T>(1, 1, backer, panelWidth, panelHeight);
+			extraPanelStack.addLast(backer);
+		}
 
-		final T marginBG = colorCenter.get(5, 5, 5, 225);
-		final T insideBG = colorCenter.get(50, 50, 50, 225);
+		final T marginBG = colorCenter.get(25, 25, 25, 175);
+		final T insideBG = colorCenter.get(50, 50, 50, 175);
 
-		extra.fillBG(marginBG, insideBG);
+		/* Color the background */
+		inventoryPanel.fillBG(marginBG, insideBG);
 
-		/* Now do the display */
+		/* Now write text */
 		final T color = colorCenter.getWhite();
-		/* To account for margin around 'extra' */
+		/* To account for margin within 'extra' */
 		int xmargin = 1;
 		for (int j = 0; j < nbColumns; j++) {
-			/* To account for margin around 'extra' */
+			/* To account for margin within 'extra' */
 			int y = 1;
 			for (InventoryItemDisplay iid : columns.get(j)) {
-				extra.put(xmargin, y, iid.display, color);
+				inventoryPanel.putFG(xmargin, y, iid.display, color);
 				y++;
 			}
 			/* margin between columns */
@@ -462,7 +466,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 					map.fow.refresh();
 				map.fg.refresh();
 
-				for (ISquidPanel<T> extra : extraPanelStack)
+				for (ICombinedPanel<T> extra : extraPanelStack)
 					extra.refresh();
 			}
 		};
@@ -481,38 +485,25 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		colorCenter.setGridColors(new GreyCastleGridColors());
 	}
 
-	/**
-	 * Clears from {@code topLeft} to {@code bottomRight} (included).
-	 * 
-	 * @param topLeft
-	 * @param bottomRight
-	 */
-	protected void clearAll(Coord topLeft, Coord bottomRight) {
-		if (bottomRight.x < topLeft.x)
-			throw new IllegalStateException();
-		if (bottomRight.y < topLeft.y)
-			throw new IllegalStateException();
-		for (int y = topLeft.y; y <= bottomRight.y; y++)
-			for (int x = topLeft.x; x <= bottomRight.x; x++)
-				clearAll(x, y);
-	}
-
-	protected void clearAll(int x, int y) {
-		map.bg.clear(x, y);
-		map.fg.clear(x, y);
-		map.fow.clear(x, y);
-		map.lights.clear(x, y);
-		for (ISquidPanel<T> extra : extraPanelStack)
-			extra.clear(x, y);
-	}
-
 	protected void clearExtraPanels() {
 		final int size = extraPanelStack.size();
 		for (int i = size - 1; 0 <= i; i--) {
-			final ISquidPanel<T> next = extraPanelStack.get(i);
+			final ICombinedPanel<T> next = extraPanelStack.get(i);
 			clearLastExtraPanel(next);
 			extraPanelStack.removeLast();
 		}
+	}
+
+	/**
+	 * @param panelWidth
+	 *            The desired panel width.
+	 * @param panelHeight
+	 *            The desired panel height.
+	 */
+	protected ICombinedPanel<T> buildExtraPanel(int panelWidth, int panelHeight) {
+		final ISquidPanel<T> bg = buildPanel(panelWidth, panelHeight, false);
+		final ISquidPanel<T> fg = buildPanel(panelWidth, panelHeight, false);
+		return new ICombinedPanel.Impl<T>(bg, fg, panelWidth, panelHeight);
 	}
 
 	/**
@@ -530,20 +521,21 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	 * 
 	 * @param panel
 	 */
-	protected abstract void clearLastExtraPanel(ISquidPanel<T> panel);
+	protected abstract void clearLastExtraPanel(ICombinedPanel<T> panel);
 
 	/**
+	 * Implementors of this method stack the layers, the latest layer being
+	 * built being on top. So beware of the order of calls to this method.
+	 * 
 	 * @param panelWidth
 	 *            The desired panel width.
 	 * @param panelHeight
 	 *            The desired panel height.
 	 * @param opaque
 	 *            Whether the returned panel must be opaque.
-	 * @return A panel that is on the map, but that simulates being at a certain
-	 *         offset; so that clients can send coordinates relative to this
-	 *         offset.
+	 * @return A panel that is on the map.
 	 */
-	protected abstract ISquidPanel<T> buildExtraPanel(int panelWidth, int panelHeight, boolean opaque);
+	protected abstract ISquidPanel<T> buildPanel(int panelWidth, int panelHeight, boolean opaque);
 
 	protected abstract IEvent buildPlayerTurnEvent(IAnimateElement player);
 
