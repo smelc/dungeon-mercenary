@@ -23,7 +23,7 @@ public interface LevelGenerator {
 	 * @param depth
 	 * @return The colors for a level at {@code depth}.
 	 */
-	public IGridColors.LightBuilder getGridColors(int depth);
+	public IGridColors.Builder getGridColors(int depth);
 
 	/**
 	 * @param depth

@@ -2,11 +2,9 @@ package com.hgames.shared.grid;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.color.IColorCenter;
 
 /**
  * The colors within a grid.
@@ -99,8 +97,7 @@ public interface IGridColors<C> {
 	/**
 	 * @author Clément Hurlin
 	 */
-	/* TODO RENAME ME */
-	public static class LightBuilder {
+	public static class Builder {
 
 		public Collection<IColor> wallsFG;
 		public Collection<IColor> wallsBG;
@@ -110,7 +107,7 @@ public interface IGridColors<C> {
 		/**
 		 * A fresh empty builder.
 		 */
-		public LightBuilder() {
+		public Builder() {
 
 		}
 
@@ -169,113 +166,4 @@ public interface IGridColors<C> {
 		}
 	}
 
-	/**
-	 * @author Clément Hurlin
-	 */
-	@Deprecated
-	public static abstract class Builder<T> {
-
-		public Collection<IColor> wallsFG;
-		public Collection<IColor> wallsBG;
-		public Collection<IColor> empty;
-		public List<List<IColor>> lighting;
-
-		/**
-		 * A fresh empty builder.
-		 */
-		public Builder() {
-
-		}
-
-		public void addWallFG(IColor c) {
-			if (wallsFG == null)
-				wallsFG = new ArrayList<>();
-			wallsFG.add(c);
-		}
-
-		public void addWallBG(IColor c) {
-			if (wallsBG == null)
-				wallsBG = new ArrayList<>();
-			wallsBG.add(c);
-		}
-
-		public void addEmpty(IColor c) {
-			if (empty == null)
-				empty = new ArrayList<>();
-			empty.add(c);
-		}
-
-		public void addLighting(List<IColor> cs) {
-			if (lighting == null)
-				lighting = new ArrayList<>();
-			lighting.add(cs);
-		}
-
-		public void addLighting(IColor... cs) {
-			if (cs.length == 0)
-				return;
-			if (lighting == null)
-				lighting = new ArrayList<>();
-			final List<IColor> l = new ArrayList<>(cs.length);
-			for (IColor c : cs)
-				l.add(c);
-			lighting.add(l);
-		}
-
-		public IGridColors<T> build() {
-			if (wallsFG == null)
-				throw new IllegalStateException("Walls FG must be set");
-			if (wallsBG == null)
-				throw new IllegalStateException("Walls BG must be set");
-			if (empty == null)
-				throw new IllegalStateException("colors of empty cells must be set");
-			if (lighting == null)
-				throw new IllegalStateException("colors of lighting must be set");
-			return new IGridColors.Impl<T>(copyOf(wallsFG), copyOf(wallsBG), copyOf(empty), copyOf2(lighting));
-		}
-
-		protected abstract T toConcreteColor(IColor c);
-
-		protected int guess(Iterable<?> it) {
-			if (it instanceof Collection)
-				return ((Collection<?>) it).size();
-			else
-				return 8;
-		}
-
-		private List<T> copyOf(Iterable<? extends IColor> it) {
-			final List<T> l = new ArrayList<>(guess(it));
-			for (IColor c : it)
-				l.add(toConcreteColor(c));
-			return Collections.unmodifiableList(l);
-		}
-
-		private List<List<T>> copyOf2(List<List<IColor>> l) {
-			final List<List<T>> result = new ArrayList<List<T>>(l.size());
-			for (List<IColor> inl : l)
-				result.add(copyOf(inl));
-			return Collections.unmodifiableList(result);
-		}
-	}
-
-	/**
-	 * A concrete builder.
-	 * 
-	 * @author Clément Hurlin
-	 */
-	@Deprecated
-	public static class ConcreteBuilder<T extends IColor> extends Builder<T> {
-
-		protected final IColorCenter<T> icc;
-
-		public ConcreteBuilder(IColorCenter<T> icc) {
-			this.icc = icc;
-		}
-
-		@Override
-		protected T toConcreteColor(IColor c) {
-			return icc.create(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha());
-		}
-
-	}
 }

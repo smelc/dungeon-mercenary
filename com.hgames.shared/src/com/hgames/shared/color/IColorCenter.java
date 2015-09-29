@@ -38,7 +38,7 @@ public interface IColorCenter<T extends IColor> {
 	 * 
 	 * @param igcb
 	 */
-	public void setGridColors(IGridColors.LightBuilder igcb);
+	public void setGridColors(IGridColors.Builder igcb);
 
 	public IColoredString<T> translate(IColoredString<? extends IColor> cs);
 
@@ -151,7 +151,7 @@ public interface IColorCenter<T extends IColor> {
 		}
 
 		@Override
-		public void setGridColors(IGridColors.LightBuilder igc) {
+		public void setGridColors(IGridColors.Builder igc) {
 			this.gridColors = new IGridColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
 					copyOf(igc.empty), copyOf2(igc.lighting));
 		}

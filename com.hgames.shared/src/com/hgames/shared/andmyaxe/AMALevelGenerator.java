@@ -41,7 +41,7 @@ public class AMALevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public IGridColors.LightBuilder getGridColors(int depth) {
+	public IGridColors.Builder getGridColors(int depth) {
 		return new GreyCastleGridColors();
 	}
 

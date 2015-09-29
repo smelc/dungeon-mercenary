@@ -7,7 +7,7 @@ import com.hgames.shared.grid.IGridColors;
  * 
  * @author Clément Hurlin
  */
-public class GreyCastleGridColors extends IGridColors.LightBuilder {
+public class GreyCastleGridColors extends IGridColors.Builder {
 
 	public GreyCastleGridColors() {
 		/* Walls foreground */
