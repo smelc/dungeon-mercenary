@@ -244,7 +244,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 		int textHeight = 0;
 
-		final List<List<InventoryItemDisplay>> columns = inventory.present(global.messages, size);
+		final List<List<InventoryItemDisplay<T>>> columns = inventory.present(colorCenter, global.messages,
+				size);
 		final int nbColumns = columns.size();
 		if (nbColumns == 0)
 			/* Nothing to do */
@@ -252,12 +253,12 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		final int[] widths = new int[nbColumns];
 		{
 			int i = 0;
-			for (List<InventoryItemDisplay> column : columns) {
+			for (List<InventoryItemDisplay<T>> column : columns) {
 				final int nbItems = column.size();
 				if (textHeight < nbItems)
 					textHeight = nbItems;
 				int w = -1;
-				for (InventoryItemDisplay itemDisplay : column) {
+				for (InventoryItemDisplay<T> itemDisplay : column) {
 					final int len = itemDisplay.display.length();
 					if (w < len)
 						w = len;
@@ -298,14 +299,13 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		inventoryPanel.fillBG(marginBG, insideBG);
 
 		/* Now write text */
-		final T color = colorCenter.getWhite();
 		/* To account for margin within 'extra' */
 		int xmargin = 1;
 		for (int j = 0; j < nbColumns; j++) {
 			/* To account for margin within 'extra' */
 			int y = 1;
-			for (InventoryItemDisplay iid : columns.get(j)) {
-				inventoryPanel.putFG(xmargin, y, iid.display, color);
+			for (InventoryItemDisplay<T> iid : columns.get(j)) {
+				inventoryPanel.putFG(xmargin, y, iid.display);
 				y++;
 			}
 			/* margin between columns */

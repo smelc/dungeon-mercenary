@@ -3,10 +3,11 @@ package com.hgames.shared.panel;
 import java.util.LinkedList;
 import java.util.List;
 
-import com.hgames.shared.SquidLibCandidate;
-
+import squidpony.IColoredString;
 import squidpony.ISquidPanel;
 import squidpony.annotation.WIP;
+
+import com.hgames.shared.SquidLibCandidate;
 
 /**
  * The combination of two panels, one to color the background, the other to
@@ -58,6 +59,23 @@ public interface ICombinedPanel<T> {
 	 *            the color to draw the characters
 	 */
 	public void putFG(int x, int y, String string, T color);
+
+	/**
+	 * Puts the given string horizontally with the first character at the given
+	 * offset.
+	 *
+	 * Does not word wrap. Characters that are not renderable (due to being at
+	 * negative offsets or offsets greater than the grid size) will not be shown
+	 * but will not cause any malfunctions.
+	 *
+	 * @param x
+	 *            the x coordinate of the first character
+	 * @param y
+	 *            the y coordinate of the first character
+	 * @param cs
+	 *            the text to be displayed, with its color.
+	 */
+	public void putFG(int x, int y, IColoredString<? extends T> cs);
 
 	/**
 	 * Puts the color {@code c} at {@code (x, y)}.
@@ -124,6 +142,11 @@ public interface ICombinedPanel<T> {
 		@Override
 		public void putFG(int x, int y, String string, T foreground) {
 			fg.put(x, y, string, foreground);
+		}
+
+		@Override
+		public void putFG(int x, int y, IColoredString<? extends T> cs) {
+			fg.put(x, y, cs);
 		}
 
 		@Override

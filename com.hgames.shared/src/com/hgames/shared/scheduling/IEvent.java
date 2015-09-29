@@ -2,11 +2,14 @@ package com.hgames.shared.scheduling;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.SquidLibCandidate;
+
 /**
  * An event, scheduled by {@link Scheduler}.
  * 
  * @author Clément Hurlin
  */
+@SquidLibCandidate
 public interface IEvent extends Runnable {
 
 	/**

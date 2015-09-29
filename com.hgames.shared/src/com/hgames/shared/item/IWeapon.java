@@ -151,7 +151,7 @@ public interface IWeapon extends Item {
 				}
 			}
 
-			final String presentedKind = msg.present(wk);
+			final String presentedKind = msg.some(wk);
 
 			final StringBuilder result = new StringBuilder(32);
 			if (vanilla == Integer.MIN_VALUE || vanilla == 0)

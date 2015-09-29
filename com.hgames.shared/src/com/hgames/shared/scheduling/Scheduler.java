@@ -7,6 +7,7 @@ import java.util.ListIterator;
 import java.util.concurrent.TimeUnit;
 
 import com.hgames.shared.IRace;
+import com.hgames.shared.SquidLibCandidate;
 
 /**
  * The scheduler keeps track of events to perform and repeatedly execute the
@@ -14,6 +15,7 @@ import com.hgames.shared.IRace;
  * 
  * @author Clément Hurlin
  */
+@SquidLibCandidate
 public class Scheduler {
 
 	protected int time = 0;

@@ -3,6 +3,7 @@ package com.hgames.shared.messages;
 import com.hgames.shared.Utils;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
+import com.hgames.shared.item.IWeapon.Kind;
 import com.hgames.shared.item.Item;
 
 /**
@@ -54,6 +55,17 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String pickUpOnRack(boolean you, String name, Item item) {
 		return String.format("%s pick up the %s on the rack", you ? "You" : name, getSimpleNoun(item));
+	}
+
+	@Override
+	public String some(Kind wkind) {
+		final String end = present(wkind);
+		if (end.isEmpty())
+			return end;
+		if (isVowel(end.charAt(0)))
+			return "An " + end;
+		else
+			return "A " + end;
 	}
 
 	@Override
@@ -112,6 +124,10 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String of(IRunic.Kind kind) {
 		return "of " + present(kind);
+	}
+
+	private boolean isVowel(char c) {
+		return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y';
 	}
 
 	private String getSimpleNoun(Item item) {

@@ -2,6 +2,7 @@ package com.hgames.shared.panel;
 
 import java.util.List;
 
+import squidpony.IColoredString;
 import squidpony.ISquidPanel;
 import squidpony.annotation.WIP;
 
@@ -55,7 +56,15 @@ public class CombinedPanelAtOffset<T> implements ICombinedPanel<T> {
 	@Override
 	public void putFG(int x, int y, String string, T color) {
 		checkCoord(x, y);
+		checkCoord(x + string.length(), y);
 		backer.putFG(x + xoffset, y + yoffset, string, color);
+	}
+
+	@Override
+	public void putFG(int x, int y, IColoredString<? extends T> cs) {
+		checkCoord(x, y);
+		checkCoord(x + cs.length(), y);
+		backer.putFG(x + xoffset, y + yoffset, cs);
 	}
 
 	@Override

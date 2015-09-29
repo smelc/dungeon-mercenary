@@ -1,5 +1,6 @@
 package com.hgames.shared.panel;
 
+import squidpony.IColoredString;
 import squidpony.ISquidPanel;
 import squidpony.annotation.WIP;
 
@@ -73,6 +74,13 @@ public class PanelAtOffset<T> implements ISquidPanel<T> {
 		checkCoord(x, y);
 		checkCoord(x + string.length() - 1, y);
 		backer.put(x + xoffset, y + yoffset, string, foreground);
+	}
+
+	@Override
+	public void put(int x, int y, IColoredString<? extends T> cs) {
+		checkCoord(x, y);
+		checkCoord(x + cs.length() - 1, y);
+		backer.put(x + xoffset, y + yoffset, cs);
 	}
 
 	@Override

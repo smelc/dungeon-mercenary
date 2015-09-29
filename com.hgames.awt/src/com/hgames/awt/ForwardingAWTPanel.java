@@ -2,6 +2,7 @@ package com.hgames.awt;
 
 import java.awt.Color;
 
+import squidpony.IColoredString;
 import squidpony.ISquidPanel;
 import squidpony.squidgrid.gui.SquidPanel;
 
@@ -52,6 +53,11 @@ public class ForwardingAWTPanel implements ISquidPanel<AWTColor> {
 	@Override
 	public void put(int x, int y, String s, AWTColor color) {
 		backer.put(x, y, s, color);
+	}
+
+	@Override
+	public void put(int xOffset, int yOffset, IColoredString<? extends AWTColor> cs) {
+		backer.put(xOffset, yOffset, cs);
 	}
 
 	@Override

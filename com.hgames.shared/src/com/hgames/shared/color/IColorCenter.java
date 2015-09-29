@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import squidpony.IColoredString;
 import squidpony.squidmath.RNG;
 
 import com.hgames.shared.IColorProvider;
@@ -38,6 +39,14 @@ public interface IColorCenter<T extends IColor> {
 	 * @param igcb
 	 */
 	public void setGridColors(IGridColors.LightBuilder igcb);
+
+	public IColoredString<T> translate(IColoredString<? extends IColor> cs);
+
+	/**
+	 * @param c
+	 * @return The color corresponding to {@code c}.
+	 */
+	public T get(IColor c);
 
 	/**
 	 * @param red
@@ -145,6 +154,19 @@ public interface IColorCenter<T extends IColor> {
 		public void setGridColors(IGridColors.LightBuilder igc) {
 			this.gridColors = new IGridColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
 					copyOf(igc.empty), copyOf2(igc.lighting));
+		}
+
+		@Override
+		public IColoredString<T> translate(IColoredString<? extends IColor> cs) {
+			final IColoredString<T> result = new IColoredString.Impl<T>();
+			for (IColoredString.Bucket<? extends IColor> fragment : cs)
+				result.append(fragment.getText(), get(fragment.getColor()));
+			return result;
+		}
+
+		@Override
+		public T get(IColor c) {
+			return get(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha());
 		}
 
 		@Override
