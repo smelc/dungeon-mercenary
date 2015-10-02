@@ -7,7 +7,7 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.IColoredString;
+import squidpony.panel.IColoredString;
 import squidpony.squidmath.Coord;
 
 import com.hgames.shared.Strings;

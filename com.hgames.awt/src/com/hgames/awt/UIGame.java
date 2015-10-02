@@ -14,7 +14,8 @@ import javax.swing.event.MouseInputListener;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.ISquidPanel;
+import squidpony.panel.ICombinedPanel;
+import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.gui.SColor;
 import squidpony.squidgrid.gui.SquidMouse;
 import squidpony.squidgrid.gui.SquidPanel;
@@ -33,7 +34,6 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.mouse.IMouseListener;
-import com.hgames.shared.panel.ICombinedPanel;
 import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.scheduling.IEvent;
@@ -128,7 +128,7 @@ public class UIGame extends Game<AWTColor> {
 			layers.setSize(mapFGPanel.getPreferredSize());
 			layers.setPreferredSize(mapFGPanel.getPreferredSize());
 
-			panel.add(layers, BorderLayout.SOUTH);
+			panel.add(layers, BorderLayout.CENTER);
 		}
 
 		{

@@ -4,7 +4,7 @@ import java.util.Iterator;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.IColoredString;
+import squidpony.panel.IColoredString;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;

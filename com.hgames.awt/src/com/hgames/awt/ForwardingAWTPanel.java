@@ -2,8 +2,8 @@ package com.hgames.awt;
 
 import java.awt.Color;
 
-import squidpony.IColoredString;
-import squidpony.ISquidPanel;
+import squidpony.panel.IColoredString;
+import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.gui.SquidPanel;
 
 import com.hgames.awt.color.AWTColor;

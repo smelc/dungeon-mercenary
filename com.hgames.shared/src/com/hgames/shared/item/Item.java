@@ -1,6 +1,6 @@
 package com.hgames.shared.item;
 
-import squidpony.IColoredString;
+import squidpony.panel.IColoredString;
 
 import com.hgames.shared.IColorProvider;
 import com.hgames.shared.color.IColor;

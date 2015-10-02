@@ -2,9 +2,10 @@ package com.hgames.shared.panel;
 
 import java.util.List;
 
-import squidpony.IColoredString;
-import squidpony.ISquidPanel;
-import squidpony.annotation.WIP;
+import squidpony.annotation.Beta;
+import squidpony.panel.IColoredString;
+import squidpony.panel.ICombinedPanel;
+import squidpony.panel.ISquidPanel;
 
 import com.hgames.shared.SquidLibCandidate;
 
@@ -13,7 +14,7 @@ import com.hgames.shared.SquidLibCandidate;
  * 
  * @author Clément Hurlin
  */
-@WIP
+@Beta
 @SquidLibCandidate
 public class CombinedPanelAtOffset<T> implements ICombinedPanel<T> {
 

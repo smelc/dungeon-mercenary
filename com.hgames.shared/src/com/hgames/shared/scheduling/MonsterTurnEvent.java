@@ -113,7 +113,7 @@ public class MonsterTurnEvent implements IEvent {
 		final Queue<Coord> path = getAStarSearch(level).path(monster.getX(), monster.getY(), target.x,
 				target.y);
 		// assert pathAvoidWalls(level, path.toArray());
-		if (path.isEmpty())
+		if (path == null || path.isEmpty())
 			/* Beuh, stuck */
 			return;
 		mas.setWandering(path);

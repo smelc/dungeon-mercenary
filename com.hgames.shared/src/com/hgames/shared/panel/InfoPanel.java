@@ -10,9 +10,10 @@ import java.util.NoSuchElementException;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.ISquidPanel;
+import squidpony.panel.ISquidPanel;
 
 import com.hgames.shared.Strings;
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorCenter;
 
@@ -28,6 +29,10 @@ public class InfoPanel<T extends IColor> {
 	protected final IColorCenter<T> icf;
 	protected final ISquidPanel<T> backer;
 
+	/*
+	 * In this list, the first element is the oldest one; i.e. the one displayed
+	 * at the top of the panel.
+	 */
 	protected final LinkedList<Line<T>> shown;
 
 	protected int nextID = 0;
@@ -65,9 +70,16 @@ public class InfoPanel<T extends IColor> {
 	 * @return Whether something was written.
 	 */
 	public boolean write(String s, @Nullable T c) {
+		if (s.isEmpty())
+			/* Dumb but hey */
+			return false;
+
 		final int height = getHeight();
 
 		final List<String> lines = wrap(s);
+		/* Holds because we ruled out 's == ""' above */
+		assert !lines.isEmpty();
+
 		final int requested = lines.size();
 
 		if (height < requested) {
@@ -75,6 +87,32 @@ public class InfoPanel<T extends IColor> {
 					"Cannot write message needing %d lines in info panel with %d lines: %s", requested,
 					height, s));
 			return false;
+		}
+
+		if (!shown.isEmpty()) {
+			/* Check if last text shown is similar to the new text */
+			final List<Line<T>> last = Utils.getLast(batchIterator());
+			final int sz = lines.size();
+			if (sz == last.size()) {
+				boolean similar = true;
+				for (int i = 0; i < sz; i++) {
+					similar &= lines.get(i).equals(last.get(i).getRawContent());
+					if (!similar)
+						break;
+				}
+
+				if (similar) {
+					last.get(sz - 1).repeats++;
+
+					/*
+					 * Because we changed #repeats, the displayed content
+					 * changes.
+					 */
+					needsRefresh |= true;
+
+					return true;
+				}
+			}
 		}
 
 		if (shown.size() + requested <= height) {
@@ -124,7 +162,7 @@ public class InfoPanel<T extends IColor> {
 			final Line<T> fst = batch.get(0);
 			final T c = it.hasNext() ? fst.faded : fst.color;
 			for (Line<T> l : batch)
-				backer.put(0, y, l.content, c);
+				backer.put(0, y, l.getContent(), c);
 			y++;
 		}
 
@@ -316,7 +354,7 @@ public class InfoPanel<T extends IColor> {
 	 */
 	private static class Line<T extends IColor> {
 
-		final String content;
+		private final String content;
 
 		/**
 		 * The pid of this line. Multiple lines share the same pid if they come
@@ -336,16 +374,30 @@ public class InfoPanel<T extends IColor> {
 		 */
 		final T faded;
 
+		int repeats;
+
 		Line(IColorCenter<T> icf, String content, int id, T color, int fading) {
 			this.content = content;
 			this.id = id;
 			this.color = color;
 			this.faded = icf.blackify(color, fading);
+			repeats = 1;
+		}
+
+		String getRawContent() {
+			return content;
+		}
+
+		String getContent() {
+			if (repeats == 1)
+				return content;
+			else
+				return content + " (x" + repeats + ")";
 		}
 
 		@Override
 		public String toString() {
-			return content;
+			return getContent();
 		}
 
 	}

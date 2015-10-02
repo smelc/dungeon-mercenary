@@ -43,6 +43,40 @@ public class Utils {
 	}
 
 	/**
+	 * @param iterable
+	 * @return {@code iterable}'s last element.
+	 * @throws NoSuchElementException
+	 *             If {@code iterable} is empty.
+	 */
+	public static <T> T getLast(Iterable<T> iterable) {
+		if (iterable instanceof List) {
+			/* Let's Avoid an allocation */
+			final List<T> l = (List<T>) iterable;
+			if (l.isEmpty())
+				throw new NoSuchElementException();
+			return l.get(l.size() - 1);
+		} else {
+			T prev = null;
+			for (T t : iterable)
+				prev = t;
+			return prev;
+		}
+	}
+
+	/**
+	 * @param iterator
+	 * @return {@code iterable}'s last element.
+	 * @throws NoSuchElementException
+	 *             If {@code iterable} is empty.
+	 */
+	public static <T> T getLast(Iterator<T> iterator) {
+		T prev = null;
+		while (iterator.hasNext())
+			prev = iterator.next();
+		return prev;
+	}
+
+	/**
 	 * @param it
 	 * @return An approximation of the size of {@code it}.
 	 */

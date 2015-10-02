@@ -12,7 +12,7 @@ import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.ISquidPanel;
+import squidpony.panel.ISquidPanel;
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;

@@ -9,8 +9,9 @@ import java.util.Map;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.IColoredString;
-import squidpony.ISquidPanel;
+import squidpony.panel.IColoredString;
+import squidpony.panel.ICombinedPanel;
+import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
@@ -33,7 +34,6 @@ import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.panel.CombinedPanelAtOffset;
-import com.hgames.shared.panel.ICombinedPanel;
 import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.player.Players;

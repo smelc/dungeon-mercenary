@@ -1,8 +1,8 @@
 package com.hgames.shared.panel;
 
-import squidpony.IColoredString;
-import squidpony.ISquidPanel;
-import squidpony.annotation.WIP;
+import squidpony.annotation.Beta;
+import squidpony.panel.IColoredString;
+import squidpony.panel.ISquidPanel;
 
 import com.hgames.shared.SquidLibCandidate;
 
@@ -15,7 +15,7 @@ import com.hgames.shared.SquidLibCandidate;
  * 
  * @param <T>
  */
-@WIP
+@Beta
 @SquidLibCandidate
 public class PanelAtOffset<T> implements ISquidPanel<T> {
 
