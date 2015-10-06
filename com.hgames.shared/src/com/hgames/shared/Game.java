@@ -112,16 +112,15 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected final Global global;
 
-	protected Game(String title, Global global, Coord widthAndHeight, IColorCenter<T> icf, LevelGenerator lg,
-			List<IPlayerInput> players) {
-		this.title = title;
-		if (global == null || widthAndHeight == null || icf == null || lg == null)
+	protected Game(GameInput<T> gi) {
+		this.title = gi.title;
+		if (gi.global == null || gi.widthAndHeight == null || gi.icf == null || gi.lg == null)
 			throw new NullPointerException();
-		this.width = widthAndHeight.x;
-		this.height = widthAndHeight.y;
-		this.global = global;
-		this.colorCenter = icf;
-		this.lg = lg;
+		this.width = gi.widthAndHeight.x;
+		this.height = gi.widthAndHeight.y;
+		this.global = gi.global;
+		this.colorCenter = gi.icf;
+		this.lg = gi.lg;
 
 		this.extraPanelStack = new LinkedList<ICombinedPanel<T>>();
 		this.mouseListenersStack = new LinkedList<IMouseListener>();
@@ -136,21 +135,21 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 		this.infoPanel = buildInfoPanel(width, infoPanelHeight);
 
-		if (players.isEmpty())
+		if (gi.players.isEmpty())
 			throw new IllegalStateException("There must be at least one player");
 
-		this.levels = new ArrayList<>();
+		this.levels = new ArrayList<Level<T>>();
 		this.rng = new RNG();
 		this.detail = new RNG();
 
-		this.players = new ArrayList<>();
+		this.players = new ArrayList<IAnimateElement>();
 		this.thisTeam = new ITeam.Impl("player's team", false);
 
 		this.current = generateDeeperLevel();
 		{
 			final Coord arch = this.current.getStartingArch();
 
-			for (IPlayerInput playerInput : players) {
+			for (IPlayerInput playerInput : gi.players) {
 				final Coord p = this.current.placePlayer(arch.x, arch.y - 1);
 				final IAnimateElement player = Players.createPlayer(playerInput, Constants.AT, p.x, p.y, 30,
 						thisTeam);
@@ -158,22 +157,6 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 				this.current.setWalking(player);
 			}
 		}
-	}
-
-	/**
-	 * Launches the game.
-	 */
-	public void go() {
-		for (IAnimateElement player : players)
-			scheduler.schedule(buildPlayerTurnEvent(player));
-
-		for (IAnimateElement monster : current.getMonsters())
-			scheduler.schedule(new MonsterTurnEvent(this, monster));
-
-		/* Roulez jeunesse! */
-		scheduler.run();
-
-		// new CellsPerpetualDecorator(this).start();
 	}
 
 	@Override
@@ -226,9 +209,13 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 								null);
 						refreshInfoPanel();
 					}
+					return true;
+				} else {
+					infoPanel.write(global.messages.inventoryIsFull(), null);
+					return false;
 				}
-			}
-			return true;
+			} else
+				return false;
 		case CAN_GO:
 			current.move(element, d, map.fg);
 			updateMaps(player);
@@ -437,19 +424,19 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	@Override
 	public void updateMaps(boolean fow) {
 		final Level.Layers<T> layers = current.getLayersToDrawFor(global, this.players);
-		/*
-		 * XXX Could be optimized, by putting only the diff with the previous
-		 * turn.
-		 */
-		/* Foreground map */
+//		/*
+//		 * XXX Could be optimized, by putting only the diff with the previous
+//		 * turn.
+//		 */
+//		/* Foreground map */
 		map.fg.put(layers.symbols, layers.symColors);
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < mapHeight; y++) {
 
-				/* fog of war */
-				if (fow)
-					map.fow.put(x, y, layers.fow[x][y]);
+//				/* fog of war */
+//				if (fow)
+//					map.fow.put(x, y, layers.fow[x][y]);
 				/* background */
 				map.bg.put(x, y, layers.bgColors[x][y]);
 			}
@@ -467,7 +454,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	@Override
 	public List<IAnimateElement> getPlayers(boolean liveOnly) {
 		if (liveOnly) {
-			final List<IAnimateElement> result = new ArrayList<>();
+			final List<IAnimateElement> result = new ArrayList<IAnimateElement>();
 			for (IAnimateElement player : players) {
 				if (!player.isDead())
 					result.add(player);
@@ -517,6 +504,14 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		levels.add(novel);
 
 		return novel;
+	}
+
+	protected void initScheduler() {
+		for (IAnimateElement player : players)
+			scheduler.schedule(buildPlayerTurnEvent(player));
+
+		for (IAnimateElement monster : current.getMonsters())
+			scheduler.schedule(new MonsterTurnEvent(this, monster));
 	}
 
 	protected void refreshInfoPanel() {
@@ -692,6 +687,33 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	private Layers<T> buildFreshLayers(int width, int height) {
 		return new Layers<T>(width, height, buildFreshColorArray(width, height), buildFreshColorArray(width,
 				height), buildFreshColorArray(width, height));
+	}
+
+	/**
+	 * A dumb container
+	 * 
+	 * @author Clément Hurlin
+	 * @param <T>
+	 */
+	public static class GameInput<T extends IColor> {
+
+		public final String title;
+		public final Global global;
+		public final Coord widthAndHeight;
+		public final IColorCenter<T> icf;
+		public final LevelGenerator lg;
+		public final List<IPlayerInput> players;
+
+		public GameInput(String title, Global global, Coord widthAndHeight, IColorCenter<T> icf,
+				LevelGenerator lg, List<IPlayerInput> players) {
+			this.title = title;
+			this.global = global;
+			this.widthAndHeight = widthAndHeight;
+			this.icf = icf;
+			this.lg = lg;
+			this.players = players;
+		}
+
 	}
 
 	/**

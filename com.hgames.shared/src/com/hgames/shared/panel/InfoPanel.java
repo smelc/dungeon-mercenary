@@ -307,6 +307,11 @@ public class InfoPanel<T extends IColor> {
 				}
 				return result;
 			}
+
+			@Override
+			public void remove() {
+				throw new UnsupportedOperationException();
+			}
 		};
 	}
 

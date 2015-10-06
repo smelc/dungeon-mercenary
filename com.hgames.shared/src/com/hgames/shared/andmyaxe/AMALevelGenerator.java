@@ -66,7 +66,7 @@ public class AMALevelGenerator implements LevelGenerator {
 			return new IMonsterGenerator.Skeleton(mf) {
 				@Override
 				public Collection<IAnimateElement> getMonsters(RNG detail, int nb) {
-					final List<IAnimateElement> result = new ArrayList<>(8);
+					final List<IAnimateElement> result = new ArrayList<IAnimateElement>(8);
 
 					/* Three non sleeping rats and a sleeping rat */
 					for (int i = 0; i < 4; i++)
@@ -106,7 +106,7 @@ public class AMALevelGenerator implements LevelGenerator {
 
 			@Override
 			public Collection<IWeapon> getWeapons(RNG stable, int nb) {
-				final List<IWeapon> result = new ArrayList<>(nb);
+				final List<IWeapon> result = new ArrayList<IWeapon>(nb);
 				for (int i = 0; i < nb; i++) {
 					final IRunics runics = runicsGen.generate(stable);
 					IWeapon weapon = Weapons.getRandom(stable);

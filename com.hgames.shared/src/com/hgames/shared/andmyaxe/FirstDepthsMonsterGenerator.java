@@ -98,7 +98,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 		switch (idx) {
 		case 0: {
 			/* Kobold */
-			final List<IAnimateElement> result = new ArrayList<>(nb);
+			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(nb);
 			for (int i = 0; i < nb; i++)
 				result.add(mf.newKobold(Monsters.MONSTERS_TEAM, createMAS(sleeping)));
 			return result;
@@ -111,7 +111,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 			/* Groups never sleep */
 			final boolean sleep = idx == 1 ? sleeping : false;
 
-			final List<IAnimateElement> result = new ArrayList<>(nb);
+			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(nb);
 			for (int i = 0; i < nb; i++)
 				result.add(mf.newGoblin(Monsters.MONSTERS_TEAM, false, createMAS(sleep), Attributes.NONE));
 			if (idx == 1)
@@ -137,7 +137,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 			final boolean sleep = idx == 3 ? sleeping : false;
 
-			final List<IAnimateElement> result = new ArrayList<>(nb);
+			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(nb);
 			for (int i = 0; i < nb; i++)
 				result.add(mf.newRat(Monsters.MONSTERS_TEAM, false, createMAS(sleep)));
 

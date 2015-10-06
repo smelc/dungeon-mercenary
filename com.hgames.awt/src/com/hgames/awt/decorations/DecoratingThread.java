@@ -4,7 +4,7 @@ import java.awt.Color;
 
 import squidpony.squidmath.RNG;
 
-import com.hgames.awt.UIGame;
+import com.hgames.awt.AWTGame;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 
@@ -16,11 +16,11 @@ import com.hgames.shared.level.LevelGenerator;
  */
 public abstract class DecoratingThread extends Thread {
 
-	protected final UIGame game;
+	protected final AWTGame game;
 
 	protected final RNG detail;
 
-	protected DecoratingThread(UIGame game) {
+	protected DecoratingThread(AWTGame game) {
 		this.game = game;
 		this.detail = game.getDetailRNG();
 	}

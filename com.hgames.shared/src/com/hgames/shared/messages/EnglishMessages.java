@@ -65,6 +65,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String inventoryIsFull() {
+		return "Your inventory is full";
+	}
+
+	@Override
 	public String some(Kind wkind) {
 		final String end = present(wkind);
 		if (end.isEmpty())

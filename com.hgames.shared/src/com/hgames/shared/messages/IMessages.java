@@ -62,6 +62,8 @@ public interface IMessages {
 	 */
 	public String pickUpOnRack(boolean you, String name, Item item);
 
+	public String inventoryIsFull();
+
 	public String some(IWeapon.Kind wkind);
 
 	public String present(IWeapon.Kind wkind);

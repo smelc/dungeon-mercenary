@@ -16,6 +16,8 @@ public class Global {
 
 	public static final boolean DEBUG;
 
+	public static final String AMA_TITLE = "And My Axe!";
+
 	static {
 		boolean val;
 		try {

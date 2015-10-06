@@ -9,7 +9,7 @@ import javax.swing.SwingUtilities;
 import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidmath.Coord;
 
-import com.hgames.awt.UIGame;
+import com.hgames.awt.AWTGame;
 import com.hgames.shared.grid.IGridColors.Layer;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
@@ -23,7 +23,7 @@ import com.hgames.shared.level.Level;
 @Deprecated
 public class WallsPerpetualDecorator extends DecoratingThread {
 
-	public WallsPerpetualDecorator(UIGame g) {
+	public WallsPerpetualDecorator(AWTGame g) {
 		super(g);
 	}
 

@@ -11,7 +11,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.squidgrid.gui.SquidPanel;
 import squidpony.squidmath.Coord;
 
-import com.hgames.awt.UIGame;
+import com.hgames.awt.AWTGame;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.grid.IGridColors;
 import com.hgames.shared.grid.IGridColors.Layer;
@@ -39,7 +39,7 @@ public class CellsPerpetualDecorator extends DecoratingThread {
 	 * 
 	 * @param game
 	 */
-	public CellsPerpetualDecorator(UIGame game) {
+	public CellsPerpetualDecorator(AWTGame game) {
 		super(game);
 	}
 

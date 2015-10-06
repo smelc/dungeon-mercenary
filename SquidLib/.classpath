@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
 	<classpathentry kind="src" path="squidlib/src/main/resources"/>
+	<classpathentry kind="src" path="squidlib-gdx/src/test/java"/>
 	<classpathentry kind="src" path="squidlib-gdx/src/main/java"/>
 	<classpathentry kind="src" path="squidlib-gdx/src/main/resources"/>
 	<classpathentry kind="src" path="squidlib/src/test/java"/>
@@ -9,6 +10,9 @@
 	<classpathentry kind="src" path="squidlib-util/src/main/resources"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
 	<classpathentry kind="lib" path="gson-2.3.1.jar"/>
-	<classpathentry kind="lib" path="gdx.jar"/>
+	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/gdx.jar" sourcepath="/home/churlin/PERSONNEL/hgames/gdx-sources.jar"/>
+	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/com.hgames.gdx.desktop/gdx-backend-lwjgl.jar" sourcepath="/home/churlin/PERSONNEL/hgames/com.hgames.gdx.desktop/gdx-backend-lwjgl-sources.jar"/>
+	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/com.hgames.gdx.desktop/gdx-backend-lwjgl-natives.jar"/>
+	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/com.hgames.gdx.desktop/gdx-natives.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

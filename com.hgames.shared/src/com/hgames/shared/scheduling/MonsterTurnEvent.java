@@ -192,7 +192,7 @@ public class MonsterTurnEvent implements IEvent {
 		}
 		case NORMAL:
 		case SMART: {
-			final PriorityQueue<TargetAndDistance> queue = new PriorityQueue<TargetAndDistance>(
+			final PriorityQueue<TargetAndDistance> queue = new PriorityQueue<TargetAndDistance>(1,
 					TargetAndDistance.COMP);
 			for (IAnimateElement player : game.getPlayers(true))
 				queue.add(new TargetAndDistance(player, distance(start, player.toCoord())));

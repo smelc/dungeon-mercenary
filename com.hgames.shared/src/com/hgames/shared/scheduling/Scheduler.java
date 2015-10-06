@@ -3,11 +3,13 @@ package com.hgames.shared.scheduling;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.ListIterator;
 import java.util.concurrent.TimeUnit;
 
 import com.hgames.shared.IRace;
 import com.hgames.shared.SquidLibCandidate;
+import com.hgames.shared.gridelement.IAnimateElement;
 
 /**
  * The scheduler keeps track of events to perform and repeatedly execute the
@@ -36,9 +38,14 @@ public class Scheduler {
 	}
 
 	/**
-	 * Launches this scheduler.
+	 * This method is appropriate for an event-driven game.
+	 * 
+	 * <p>
+	 * Launches this scheduler, and do not return until all events have been
+	 * processed.
+	 * </p>
 	 */
-	public void run() {
+	public void runUntilDry() {
 		while (!terminated && !toSchedule.isEmpty()) {
 			final Bucket b = toSchedule.poll();
 
@@ -67,7 +74,7 @@ public class Scheduler {
 			}
 
 			final int oldTime = time;
-			/* Increase time */
+			/* Increase time to time of event just popped */
 			time = b.timestamp;
 			assert oldTime < time;
 
@@ -80,6 +87,109 @@ public class Scheduler {
 	}
 
 	/**
+	 * @return {@code true} if an event was executed.
+	 */
+	public boolean runNextThenStop() {
+		if (toSchedule.isEmpty())
+			return false;
+
+		final Bucket b = toSchedule.removeFirst();
+
+		final int bound = b.events.size();
+
+		for (int i = 0; i < bound; i++) {
+			final IEvent e = b.events.get(i);
+			try {
+				e.run();
+			} catch (Exception exc) {
+				exc.printStackTrace(System.err);
+				/* We don't want to let it escape, it'd make the game crash */
+			}
+		}
+
+		final int oldTime = time;
+		/* Increase time to time of event just popped */
+		time = b.timestamp;
+		assert oldTime < time;
+
+		for (int i = 0; i < bound; i++) {
+			final IEvent e = b.events.get(i);
+			final IEvent next = e.permanent() ? e.clone() : e.next();
+			if (next != null)
+				schedule(next);
+		}
+
+		return true;
+	}
+
+	/**
+	 * Play the first batch of events before the player's turn. This method only
+	 * plays the first batch, if you want to do more, you should recall it.
+	 */
+	public void playBeforePlayerTurn() {
+		if (toSchedule.isEmpty())
+			return;
+
+		final Bucket b = toSchedule.getFirst();
+
+		final int bound = b.events.size();
+
+		if (bound == 0) {
+			/* Consume useless data (should not happen but hey) */
+			toSchedule.removeFirst();
+			playBeforePlayerTurn();
+			return;
+		}
+
+		int i = 0;
+
+		boolean interrupted = false;
+
+		while (i < bound) {
+			final IEvent e = b.events.get(i);
+			if (e.isPlayPlayerTurn()) {
+				interrupted = true;
+				/* We stop executing */
+				break;
+			}
+			else
+				e.run();
+			i++;
+		}
+
+		final Bucket rmed = toSchedule.removeFirst();
+		assert rmed == b;
+
+		if (interrupted) {
+			int x = i;
+			/*
+			 * Put in new bucket the player's turn on which we stopped, and
+			 * events after it that were in the same bucket.
+			 */
+			/* The player's turn */
+			final Bucket newFirst = new Bucket(time, b.events.get(x));
+			assert b.events.get(0).isPlayPlayerTurn();
+			x++;
+			/*
+			 * Add events after the player's turn, that were in the same bucket,
+			 * and that got chainted too.
+			 */
+			while (x < bound) {
+				newFirst.add(b.events.get(x));
+				x++;
+			}
+			toSchedule.addFirst(newFirst);
+			/* And then, reschedule events that were executed */
+			reschedule(b.events.subList(0, i));
+		} else {
+			/* Increase time, because bucket was done entirely */
+			time = b.timestamp;
+			/* Then reschedule them all */
+			reschedule(b.events);
+		}
+	}
+
+	/**
 	 * Enqueues {@code e} for scheduling.
 	 * 
 	 * @param e
@@ -87,6 +197,58 @@ public class Scheduler {
 	public final void schedule(IEvent e) {
 		schedule0(e);
 		assert checkInvariant();
+	}
+
+	public boolean isPlayerTurnNext() {
+		if (toSchedule.isEmpty())
+			return false;
+
+		final Bucket first = toSchedule.getFirst();
+
+		if (first.events.isEmpty()) {
+			toSchedule.removeFirst();
+			return isPlayerTurnNext();
+		}
+
+		return first.events.get(0).isPlayPlayerTurn();
+	}
+
+	public IAnimateElement getPlayerWhoseTurnIsNext() {
+		if (toSchedule.isEmpty())
+			throw new IllegalStateException("It isn't the turn of a player");
+		final Bucket first = toSchedule.getFirst();
+		if (first.events.isEmpty() || !first.events.get(0).isPlayPlayerTurn())
+			throw new IllegalStateException("It isn't the turn of a player");
+		return ((PlayerTurnEvent) first.events.get(0)).getPlayer();
+	}
+
+	/**
+	 * Removes the first event, that must be a player turn event, and
+	 * reschedules it.
+	 */
+	public void popAndReschedulePlayerTurn() {
+		if (toSchedule.isEmpty())
+			throw new IllegalStateException("It isn't the turn of a player");
+
+		final Bucket first = toSchedule.getFirst();
+		final int sz = first.events.size();
+		if (sz == 0 || !first.events.get(0).isPlayPlayerTurn())
+			throw new IllegalStateException("It isn't the turn of a player");
+
+		if (sz == 1) {
+			/* Easy */
+			/* Remove the bucket from #toSchedule, because it becomes empty */
+			toSchedule.removeFirst();
+			/* Hence increase time */
+			time = first.timestamp;
+			reschedule(first.events.get(0));
+		} else {
+			/* Remove the player turn event */
+			final IEvent rmed = first.events.remove(0);
+			assert !first.events.isEmpty();
+			/* And reschedule it */
+			reschedule(rmed);
+		}
 	}
 
 	protected void schedule0(IEvent e) {
@@ -119,6 +281,25 @@ public class Scheduler {
 		}
 		/* Add last */
 		toSchedule.add(new Bucket(timestamp, e));
+	}
+
+	protected void reschedule(Iterable<? extends IEvent> es) {
+		if (es instanceof ArrayList) {
+			/* Avoid allocating the iterator */
+			final List<? extends IEvent> l = (List<? extends IEvent>) es;
+			final int bound = l.size();
+			for (int i = 0; i < bound; i++)
+				reschedule(l.get(i));
+		} else {
+			for (IEvent e : es)
+				reschedule(e);
+		}
+	}
+
+	protected void reschedule(IEvent e) {
+		final IEvent next = e.permanent() ? e.clone() : e.next();
+		if (next != null)
+			schedule(next);
 	}
 
 	public void terminate() {
@@ -156,6 +337,11 @@ public class Scheduler {
 			}
 		}
 		return true;
+	}
+
+	@Override
+	public String toString() {
+		return String.format("time:%d, events:%s", time, toSchedule);
 	}
 
 	/**

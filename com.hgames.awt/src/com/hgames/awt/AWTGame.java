@@ -47,7 +47,7 @@ import com.hgames.shared.scheduling.Scheduler;
  * @see Level
  * @see Scheduler
  */
-public class UIGame extends Game<AWTColor> {
+public class AWTGame extends Game<AWTColor> {
 
 	protected final JFrame frame;
 
@@ -90,9 +90,9 @@ public class UIGame extends Game<AWTColor> {
 	protected final HGamesKeyListener keyListener;
 	protected HGamesMouseInputListener mouseListener;
 
-	public UIGame(String title, Global global, Coord widthAndHeight, LevelGenerator lg,
+	public AWTGame(String title, Global global, Coord widthAndHeight, LevelGenerator lg,
 			List<IPlayerInput> players) {
-		super(title, global, widthAndHeight, new AWTColorCenter(), lg, players);
+		super(new GameInput<AWTColor>(title, global, widthAndHeight, new AWTColorCenter(), lg, players));
 
 		this.frame = new JFrame(title);
 		this.frame.createBufferStrategy(1);
@@ -154,12 +154,14 @@ public class UIGame extends Game<AWTColor> {
 	/**
 	 * Launches the game.
 	 */
-	@Override
 	public void go() {
 		frame.setLocationRelativeTo(null);
 		frame.setVisible(true);
 
-		super.go();
+		initScheduler();
+
+		/* Roulez jeunesse! */
+		scheduler.runUntilDry();
 		/* Control reaches here when the game stops */
 	}
 
@@ -194,7 +196,7 @@ public class UIGame extends Game<AWTColor> {
 
 	@Override
 	protected ISquidPanel<AWTColor> buildMapPanel(Game.MapPanels.Kind kind, int width, int height) {
-		final SquidPanel backer = new SquidPanel(width, mapHeight);
+		final SquidPanel backer = new SquidPanel(width, height);
 		switch (kind) {
 		case BG:
 			mapBGPanel = backer;

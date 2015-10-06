@@ -6,7 +6,7 @@ import javax.swing.event.MouseInputListener;
 
 import squidpony.squidmath.Coord;
 
-import com.hgames.awt.UIGame;
+import com.hgames.awt.AWTGame;
 import com.hgames.shared.Global;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -21,14 +21,14 @@ public class HGamesMouseInputListener implements MouseInputListener {
 
 	protected boolean on;
 
-	protected final UIGame game;
+	protected final AWTGame game;
 
 	/**
 	 * A fresh listener, that does not listen yet.
 	 * 
 	 * @param game
 	 */
-	public HGamesMouseInputListener(UIGame game) {
+	public HGamesMouseInputListener(AWTGame game) {
 		this.on = false;
 		this.game = game;
 	}

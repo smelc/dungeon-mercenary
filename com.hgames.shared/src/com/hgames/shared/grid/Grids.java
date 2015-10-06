@@ -1,12 +1,10 @@
 package com.hgames.shared.grid;
 
-import java.util.function.Predicate;
+import com.hgames.shared.Strings;
+import com.hgames.shared.gridelement.IStackedGridElements;
 
 import squidpony.squidgrid.FOV;
 import squidpony.squidmath.Coord;
-
-import com.hgames.shared.Strings;
-import com.hgames.shared.gridelement.IStackedGridElements;
 
 /**
  * Class containing utilities for instances of {@code char[][]}.
@@ -119,21 +117,6 @@ public class Grids {
 			result.append(Strings.EOL);
 		}
 		return result.toString();
-	}
-
-	/**
-	 * @param map
-	 * @param pred
-	 * @return {@code true} if all members of {@code map} satisfy {@code pred}.
-	 */
-	public static <E> boolean all(E[][] map, Predicate<E> pred) {
-		for (int i = 0; i < map.length; ++i) {
-			final E[] sub = map[i];
-			for (int j = 0; j < sub.length; j++)
-				if (!pred.test(sub[j]))
-					return false;
-		}
-		return true;
 	}
 
 	/**
