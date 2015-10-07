@@ -124,7 +124,6 @@ public class GDXGame extends Game<GDXColor> {
 		final IAnimateElement e = scheduler.getPlayerWhoseTurnIsNext();
 		final boolean consume = super.tryMove(e, d);
 		if (consume && !e.isDead()) {
-			System.out.println("Moved " + e + " to " + d);
 			scheduler.popAndReschedulePlayerTurn();
 		}
 	}

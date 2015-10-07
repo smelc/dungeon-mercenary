@@ -434,9 +434,9 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < mapHeight; y++) {
 
-//				/* fog of war */
-//				if (fow)
-//					map.fow.put(x, y, layers.fow[x][y]);
+				/* fog of war */
+				if (fow)
+					map.fow.put(x, y, layers.fow[x][y]);
 				/* background */
 				map.bg.put(x, y, layers.bgColors[x][y]);
 			}

@@ -14,7 +14,7 @@ public abstract class KeysInterpretation {
 	protected char openInventory;
 
 	public KeysInterpretation() {
-		this.omniscienceToggle = '~';
+		this.omniscienceToggle = 'o';
 		this.waiting = 'z';
 		this.openInventory = 'i';
 	}
