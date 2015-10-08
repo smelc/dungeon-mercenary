@@ -21,10 +21,13 @@ public class GdxApplicationAdapter extends ApplicationAdapter {
 
 	protected @Nullable GDXGame game;
 
+	protected Coord screenSize;
+
 	protected int cellWidth;
 	protected int cellHeight;
 
-	public GdxApplicationAdapter(int cellWidth, int cellHeight) {
+	public GdxApplicationAdapter(Coord screenSize, int cellWidth, int cellHeight) {
+		this.screenSize = screenSize;
 		this.cellWidth = cellWidth;
 		this.cellHeight = cellHeight;
 	}
@@ -36,7 +39,8 @@ public class GdxApplicationAdapter extends ApplicationAdapter {
 		final List<IPlayerInput> players = new ArrayList<IPlayerInput>(1);
 		players.add(new IPlayerInput.Impl(IRace.DWARF, "tchoubitchou"));
 
-		final GDXGameInput gi = new GDXGameInput(Global.AMA_TITLE, Coord.get(60, 30), players, batch);
+		final GDXGameInput gi = new GDXGameInput(Global.AMA_TITLE, screenSize, Coord.get(60, 30), Coord.get(
+				cellWidth, cellHeight), players, batch);
 
 		this.game = new GDXGame(gi);
 

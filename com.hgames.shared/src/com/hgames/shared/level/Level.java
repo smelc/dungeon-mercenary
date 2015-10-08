@@ -1,5 +1,8 @@
 package com.hgames.shared.level;
 
+import static com.hgames.shared.Game.MAP_HEIGHT;
+import static com.hgames.shared.Game.MAP_WIDTH;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -23,6 +26,7 @@ import squidpony.squidgrid.mapping.DungeonGenerator;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
+import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IColorProvider;
 import com.hgames.shared.IRace;
@@ -76,6 +80,7 @@ public class Level<T extends IColor> {
 	 */
 	protected final char[][] rawMap;
 
+	/** The background colors in the map */
 	protected final T[][] backgroundColors;
 
 	/**
@@ -132,7 +137,9 @@ public class Level<T extends IColor> {
 	 * @param depth
 	 *            A depth greater than {@link #STARTING_DEPTH}.
 	 * @param width
+	 *            The width of the level (in number of cells).
 	 * @param height
+	 *            The height of the level (in number of cells).
 	 */
 	public Level(LevelInput<T> levelInput, LevelGenerator lg, RNG stable, RNG detail, int depth, int width,
 			int height) {
@@ -362,12 +369,73 @@ public class Level<T extends IColor> {
 		if (players.isEmpty())
 			throw new IllegalStateException("Cannot draw layers for an empty list of players");
 
-		final int width = rawMap.length;
-		final int height = width == 0 ? 0 : rawMap[0].length;
+		final IAnimateElement fplayer = Utils.getFirst(players);
+
+		final int width = layers.getNumberOfHorizontalVisibleCells();
+		final int height = layers.getNumberOfVerticalVisibleCells();
+
+		/* The most topLeft cell that is drawn */
+		final int leftX;
+		final int topY;
+
+		{
+			{
+				final int playerX = fplayer.getX();
+				final int r;
+				if (Utils.isEven(width)) {
+					/* No rounding */
+					final int halfWidth = width / 2;
+					assert halfWidth * 2 == width;
+					r = (playerX - halfWidth) + 1;
+				} else {
+					/*
+					 * The player is exactly centered, i.e. it is in the middle
+					 * column
+					 */
+					r = playerX - ((int) Math.ceil(width / 2f));
+				}
+				if (r < 0)
+					leftX = 0;
+				else {
+					if (MAP_WIDTH <= r + width)
+						leftX = MAP_WIDTH - (width + 1);
+					else
+						/* We're good to go */
+						leftX = r;
+				}
+			}
+
+			{
+				final int playerY = fplayer.getY();
+				final int r;
+				if (Utils.isEven(height)) {
+					/* No rounding */
+					final int halfHeight = height / 2;
+					assert halfHeight * 2 == height;
+					r = (playerY - halfHeight) + 1;
+				} else {
+					/*
+					 * The player is exactly centered, i.e. it is in the middle
+					 * line
+					 */
+					r = playerY - ((int) Math.ceil(height / 2f));
+				}
+				if (r < 0)
+					topY = 0;
+				else {
+					if (MAP_HEIGHT <= r + height)
+						topY = (MAP_HEIGHT - 1) - height;
+					else
+						/* We're good to go */
+						topY = r;
+				}
+				assert 0 < topY && topY + height < MAP_HEIGHT;
+			}
+		}
 
 		final double[][] fovMap = fovOf(players);
 
-		final ITeam team = players.iterator().next().getTeam();
+		final ITeam team = fplayer.getTeam();
 		final IStackedGridElements[][] stackedElements = grid.getMap();
 
 		final char[][] charMap = grid.getCharMap();
@@ -377,17 +445,21 @@ public class Level<T extends IColor> {
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
-				final boolean visible = 0 < fovMap[x][y] || omniscient;
-				final boolean known = stackedElements[x][y].seensBy().contains(team);
+				final int mapx = x + leftX;
+				assert mapx < Game.MAP_WIDTH;
+				final int mapy = y + topY;
+				assert mapy < Game.MAP_HEIGHT;
+				final boolean visible = 0 < fovMap[mapx][mapy] || omniscient;
+				final boolean known = stackedElements[mapx][mapy].seensBy().contains(team);
 				if (visible || known) {
 					/* visible or known element */
-					layers.bgColors[x][y] = backgroundColors[x][y];
-					layers.fow[x][y] = visible ? chooseFOW(x, y, fovMap[x][y]) : knownUnseenFow;
-					final IColorProvider icp = stackedElements[x][y].getFGColorProvider();
+					layers.bgColors[x][y] = backgroundColors[mapx][mapy];
+					layers.fow[x][y] = visible ? chooseFOW(x, y, fovMap[mapx][mapy]) : knownUnseenFow;
+					final IColorProvider icp = stackedElements[mapx][mapy].getFGColorProvider();
 					layers.symColors[x][y] = icp == null ? colorCenter.getWhite() : colorCenter.getColor(icp);
-					layers.symbols[x][y] = charMap[x][y];
+					layers.symbols[x][y] = charMap[mapx][mapy];
 					if (!omniscient)
-						stackedElements[x][y].addSeenBy(team);
+						stackedElements[mapx][mapy].addSeenBy(team);
 				} else {
 					/* neither known nor seen element */
 					layers.bgColors[x][y] = colorCenter.getBlack();
@@ -898,7 +970,9 @@ public class Level<T extends IColor> {
 	public static final class LevelInput<T extends IColor> {
 
 		public final IColorCenter<T> icf;
+		/** Arrays in this object have the size of the number of visible cells */
 		public final Level.Layers<T> layers;
+		/** This array has the map's size */
 		public final T[][] array;
 
 		public LevelInput(IColorCenter<T> icf, Layers<T> layers, T[][] array) {
@@ -938,6 +1012,14 @@ public class Level<T extends IColor> {
 			this.fow = c2;
 			this.symColors = c3;
 			this.symbols = new char[width][height];
+		}
+
+		public int getNumberOfHorizontalVisibleCells() {
+			return bgColors.length;
+		}
+
+		public int getNumberOfVerticalVisibleCells() {
+			return bgColors[0].length;
 		}
 
 		@Override

@@ -27,6 +27,11 @@ public interface IRace {
 	public double getSightDistance();
 
 	/**
+	 * @return The accuracy to hit.
+	 */
+	public int getAccuracy();
+
+	/**
 	 * @return The smartness of members of this race.
 	 */
 	public Intelligence getIntelligence();
@@ -87,6 +92,11 @@ public interface IRace {
 		@Override
 		public Intelligence getIntelligence() {
 			return intelligence;
+		}
+
+		@Override
+		public int getAccuracy() {
+			return 100;
 		}
 
 		@Override

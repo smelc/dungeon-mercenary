@@ -61,6 +61,17 @@ public class InfoPanel<T extends IColor> {
 	}
 
 	/**
+	 * A convenience method that does {@code write(s, null)}, i.e. that writes
+	 * {@code s} to {@code this}, using the default color.
+	 * 
+	 * @param s
+	 * @return Whether something was written.
+	 */
+	public boolean write(String s) {
+		return write(s, null);
+	}
+
+	/**
 	 * Writes {@code s} in {@code this}, possibly erasing previous content,
 	 * making the eldest entry.
 	 * 

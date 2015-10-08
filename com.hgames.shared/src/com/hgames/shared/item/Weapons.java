@@ -31,9 +31,6 @@ public class Weapons {
 	public static final IWeapon SWORD = new IWeapon.Impl(IWeapon.Kind.SWORD,
 			new IWeaponDamage.Dices(0, 6, 1), 1, true);
 
-	public static final IWeapon SMALL_CLAWS = new IWeapon.Impl(IWeapon.Kind.MONSTER_ONLY,
-			new IWeaponDamage.Dices(0, 2, 1), 0, false);
-
 	/**
 	 * Weapons that characters can wield.
 	 */
@@ -57,5 +54,13 @@ public class Weapons {
 	 */
 	public static IWeapon getRandom(RNG rng) {
 		return rng.getRandomElement(ALL_WIELDABLE_WEAPONS).clone();
+	}
+
+	/**
+	 * @param iwd
+	 * @return A runics less, parry less weapon.
+	 */
+	public static IWeapon newRunicsLessMonsterNoParryWeapon(IWeaponDamage iwd) {
+		return new IWeapon.Impl(IWeapon.Kind.MONSTER_ONLY, iwd, 0, false, null);
 	}
 }

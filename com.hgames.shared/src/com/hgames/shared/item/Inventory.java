@@ -24,9 +24,21 @@ import com.hgames.shared.messages.IMessages;
 public interface Inventory {
 
 	/**
-	 * @return The weapon wielded in this inventory.
+	 * @return The worn armor, if any.
 	 */
-	public @Nullable IWeapon getWielded();
+	public @Nullable IArmor getWornArmor();
+
+	/**
+	 * @return The first weapon wielded in this inventory (right hand).
+	 */
+	public @Nullable IWeapon getFirstWieldedWeapon();
+
+	/**
+	 * @return The second weapon wielded in this inventory (left hand). Can only
+	 *         be non-{@code null} if {@link #getFirstWieldedWeapon()} is non-
+	 *         {@code null}.
+	 */
+	public @Nullable IWeapon getSecondWieldedWeapon();
 
 	public boolean isWielded(Item i);
 
@@ -90,18 +102,34 @@ public interface Inventory {
 	 */
 	public static class Impl extends Skeleton {
 
-		/** The weapons. The wielded one, if any is {@code #weapons[0]}. */
+		/** The weapons. The wielded ones are in there. */
 		protected IWeapon[] weapons;
 
+		/** The armors. The worn one is in there. */
+		protected IArmor[] armors;
+
 		/** If non-{@code null}, it belongs to {@link #weapons}. */
-		protected @Nullable IWeapon wielded;
+		protected @Nullable IWeapon firstHand;
+
+		/**
+		 * If non-{@code null}, and if a weapon, it belongs to {@link #weapons}.
+		 * If this a weapon, it is only non-{@code null} if {@link #firstHand}
+		 * is.
+		 */
+		protected @Nullable Item secondHand;
+
+		protected @Nullable IArmor wornArmor;
 
 		/**
 		 * @param nbWeapons
 		 *            The maximum number of weapons that this inventory accepts.
+		 *            This number includes the weapons being wielded.
+		 * @param nbArmors
+		 *            The maximum number of armors that this inventory accepts.
+		 *            This number includes the armor being worn.
 		 */
-		public Impl(int nbWeapons) {
-			this(null, nbWeapons);
+		public Impl(int nbWeapons, int nbArmors) {
+			this(null, nbWeapons, nbArmors);
 		}
 
 		/**
@@ -109,30 +137,46 @@ public interface Inventory {
 		 *            The wielded weapon.
 		 * @param nbWeapons
 		 *            The maximum number of weapons that this inventory accepts.
+		 *            If {@code wielded} is non-{@code null}, this must be >= 1.
+		 * @param nbArmors
+		 *            The maximum number of armors that this inventory accepts.
+		 *            This number includes the armor being worn.
 		 */
-		public Impl(@Nullable IWeapon wielded, int nbWeapons) {
-			this.wielded = wielded;
+		public Impl(@Nullable IWeapon wielded, int nbWeapons, int nbArmors) {
+			if (nbWeapons < 1 && wielded != null)
+				throw new IllegalStateException("Cannot build a 0-space inventory with a wielded weapon");
+			this.firstHand = wielded;
 			this.weapons = new IWeapon[nbWeapons];
+			this.armors = new IArmor[nbArmors];
 		}
 
 		@Override
-		public @Nullable IWeapon getWielded() {
-			return wielded;
+		public @Nullable IArmor getWornArmor() {
+			return wornArmor;
+		}
+
+		@Override
+		public @Nullable IWeapon getFirstWieldedWeapon() {
+			return firstHand;
+		}
+
+		@Override
+		public @Nullable IWeapon getSecondWieldedWeapon() {
+			return secondHand instanceof IWeapon ? (IWeapon) secondHand : null;
 		}
 
 		@Override
 		public boolean isWielded(Item i) {
-			return wielded == i;
+			return firstHand == i;
 		}
 
 		@Override
 		public boolean acceptAdditional(Item.Kind itemKind) {
 			switch (itemKind) {
 			case WEAPON:
-				for (int i = 0; i < weapons.length; i++)
-					if (weapons[i] == null)
-						return true;
-				return false;
+				return containsNull(weapons);
+			case ARMOR:
+				return containsNull(armors);
 			}
 			throw Utils.newUnmatchedISE(itemKind);
 		}
@@ -141,13 +185,15 @@ public interface Inventory {
 		public void add(Item item) {
 			switch (item.getItemKind()) {
 			case WEAPON:
-				for (int i = 0; i < weapons.length; i++) {
-					if (weapons[i] == null) {
-						weapons[i] = (IWeapon) item;
-						return;
-					}
-				}
-				throw new IllegalStateException("This inventory cannot receive a new weapon");
+				if (add(weapons, (IWeapon) item))
+					return;
+				else
+					throw new IllegalStateException("This inventory cannot receive an additional weapon");
+			case ARMOR:
+				if (add(armors, (IArmor) item))
+					return;
+				else
+					throw new IllegalStateException("This inventory cannot receive an additional armor");
 			}
 			throw Utils.newUnmatchedISE(item.getItemKind());
 		}
@@ -212,8 +258,8 @@ public interface Inventory {
 		@Override
 		public List<Item> getAll() {
 			final List<Item> result = new ArrayList<>();
-			if (wielded != null)
-				result.add(wielded);
+			if (firstHand != null)
+				result.add(firstHand);
 			for (int i = 0; i < weapons.length; i++) {
 				if (weapons[i] != null)
 					result.add(weapons[i]);
@@ -221,5 +267,23 @@ public interface Inventory {
 			return result;
 		}
 
+		protected <T> boolean add(T[] ts, T t) {
+			for (int i = 0; i < ts.length; i++) {
+				if (ts[i] == null) {
+					ts[i] = t;
+					return true;
+				}
+			}
+			return false;
+		}
+
+		protected boolean containsNull(Object[] objs) {
+			for (int i = 0; i < objs.length; i++) {
+				if (objs[i] == null)
+					return true;
+			}
+			return false;
+		}
 	}
+
 }

@@ -1,0 +1,174 @@
+package com.hgames.shared.attack;
+
+import org.eclipse.jdt.annotation.Nullable;
+
+import squidpony.squidmath.RNG;
+
+import com.hgames.shared.IGame;
+import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.IArmor;
+import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IWeapon;
+import com.hgames.shared.item.Inventory;
+
+/**
+ * What happens when a player/monster hits another player/monster.
+ * 
+ * @author Clément Hurlin
+ */
+public class ContactAttackSolver implements IAttackSolver {
+
+	protected final IGame<?> game;
+
+	protected final IAnimateElement attacker;
+	protected final IAnimateElement attacked;
+
+	/** The amount of blood spatter caused by this attack. */
+	protected int bloodSpatter = 0;
+
+	/**
+	 * A fresh solver.
+	 * 
+	 * @param game
+	 * @param attacker
+	 * @param attacked
+	 */
+	public ContactAttackSolver(IGame<?> game, IAnimateElement attacker, IAnimateElement attacked) {
+		this.game = game;
+		this.attacker = attacker;
+		this.attacked = attacked;
+	}
+
+	/**
+	 * Resolves the attack.
+	 */
+	@Override
+	public void solve() {
+		final RNG stable = game.getStableRNG();
+		final boolean hits = hits(stable, true);
+		if (hits)
+			dealDamage(stable, getFirstWeapon(attacker));
+
+		if (hits && !attacked.isDead()) {
+			final IWeapon secondWeapon = getSecondWeapon(attacker);
+			if (secondWeapon != null) {
+				final boolean sndHit = hits(stable, false);
+				if (sndHit)
+					dealDamage(stable, secondWeapon);
+			}
+		}
+		/* else the attacked was killed by the first attack */
+	}
+
+	@Override
+	public int getBloodSpatter() {
+		return bloodSpatter;
+	}
+
+	/**
+	 * @param stable
+	 * @param first
+	 *            Whether it's the right hand weapon
+	 *            {@link Inventory#getFirstWieldedWeapon()} or the left hand
+	 *            weapon {@link Inventory#getSecondWieldedWeapon()}.
+	 * @return Whether the attack hits.
+	 */
+	protected boolean hits(RNG stable, boolean first) {
+		final float accuracy = attacker.getRace().getAccuracy() * 0.987f;
+		final int defense = getDefense(attacked);
+		int dMod = 1;
+		for (int i = 0; i < defense; i++)
+			dMod *= 0.987;
+		final float hitProbability = accuracy * (defense * dMod);
+		if (100 <= hitProbability)
+			return true;
+		else {
+			final int i = stable.nextInt(101);
+			return i <= hitProbability;
+		}
+	}
+
+	protected void dealDamage(RNG stable, @Nullable IWeapon w) {
+		final int damage;
+		if (w == null)
+			/* Fists: 1-2 */
+			damage = 1 + (stable.nextBoolean() ? 0 : 1);
+		else
+			damage = w.getDamage().deal(stable);
+		if (0 < damage)
+			game.writeInInfoPanel(game.getGlobal().messages.dealtDamageWithTo(attacker, w, attacked), null);
+		bloodSpatter += damage / 5;
+		final int before = attacked.getHealth();
+		final int after = before - damage;
+		attacked.setHealth(after);
+	}
+
+	/**
+	 * @param first
+	 *            See {@link #hits(RNG, boolean)}.
+	 */
+	protected float getAccuracy(IAnimateElement e, @Nullable IWeapon weapon, boolean first) {
+		final int base = e.getRace().getAccuracy();
+
+		final float handModuloMultiplier;
+		{
+			float f = 1;
+			if (weapon != null) {
+				final int enchant;
+				{
+					IRunic vanillaRunic = weapon.getRunicOfKind(IRunic.Kind.VANILLA);
+					enchant = vanillaRunic == null ? 0 : vanillaRunic.getLevel();
+				}
+				if (0 < enchant) {
+					float m = 1.065f;
+					for (int i = 0; i < enchant; i++)
+						m *= 1.065;
+					f += m;
+				}
+			}
+			handModuloMultiplier = f;
+		}
+
+		final float multiplier;
+		if (first)
+			/* No malus */
+			multiplier = handModuloMultiplier;
+		else {
+			/* Malus equivalent to -3 enchant */
+			float i = 1.065f;
+			for (int j = 0; j < 3; j++)
+				i *= 1.065;
+			multiplier = handModuloMultiplier - i;
+		}
+		return base * multiplier;
+	}
+
+	protected @Nullable IWeapon getFirstWeapon(IAnimateElement e) {
+		final Inventory inventory = e.getInventory();
+		return inventory == null ? null : inventory.getFirstWieldedWeapon();
+	}
+
+	protected @Nullable IWeapon getSecondWeapon(IAnimateElement e) {
+		final Inventory inventory = e.getInventory();
+		if (inventory == null)
+			return null;
+		else {
+			final IWeapon first = inventory.getFirstWieldedWeapon();
+			final IWeapon snd = inventory.getSecondWieldedWeapon();
+			if (first == null && snd != null)
+				System.out
+						.println("Weird state: first weapon is null, but second weapon is not. Proceeding anyway.");
+			return snd;
+		}
+	}
+
+	protected int getDefense(IAnimateElement e) {
+		final Inventory inventory = e.getInventory();
+		if (inventory == null)
+			return 0;
+		else {
+			final IArmor a = inventory.getWornArmor();
+			return a == null ? 0 : a.getDefense();
+		}
+	}
+}

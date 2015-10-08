@@ -1,8 +1,13 @@
 package com.hgames.shared.messages;
 
+import org.eclipse.jdt.annotation.Nullable;
+
+import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.monster.MKind;
 
 /**
  * Text displayed to the user. Each implementation gives messages in a specific
@@ -13,31 +18,6 @@ import com.hgames.shared.item.Item;
  * @see EnglishMessages
  */
 public interface IMessages {
-
-	/**
-	 * @return The noun denoting a goblin
-	 */
-	public String getGoblin();
-
-	/**
-	 * @return The noun denoting a goblin leader
-	 */
-	public String getGoblinLeader();
-
-	/**
-	 * @return The noun denoting a kobold
-	 */
-	public String getKobold();
-
-	/**
-	 * @return The noun denoting a large rat
-	 */
-	public String getBigRat();
-
-	/**
-	 * @return The noun denoting a rat
-	 */
-	public String getRat();
 
 	/**
 	 * @return A message telling that the player can't go to this location.
@@ -62,11 +42,11 @@ public interface IMessages {
 	 */
 	public String pickUpOnRack(boolean you, String name, Item item);
 
+	public String yourTeammateLikesThisCaress();
+
+	public String dealtDamageWithTo(IAnimateElement attacker, @Nullable IWeapon w, IAnimateElement attacked);
+
 	public String inventoryIsFull();
-
-	public String some(IWeapon.Kind wkind);
-
-	public String present(IWeapon.Kind wkind);
 
 	/**
 	 * @param enchantLevel
@@ -76,7 +56,15 @@ public interface IMessages {
 	 */
 	public String some(int enchantLevel, IWeapon.Kind wkind);
 
+	public String some(IWeapon.Kind wkind);
+
+	public String present(IWeapon.Kind wkind);
+
+	public String present(MKind mkind);
+
 	public String present(IRunic.Kind rkind);
+
+	public String present(IArmor.Kind rkind);
 
 	public String of(IRunic.Kind kind);
 

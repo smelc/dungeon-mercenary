@@ -23,8 +23,9 @@ public class Main {
 		final Global global = new Global();
 
 		final Coord widthAndHeight = Coord.get(60, 30);
+		final Coord cellWidthAndHeight = Coord.get(24, 24);
 
-		new AWTGame("And My Axe!", global, widthAndHeight, new AMALevelGenerator(global),
+		new AWTGame("And My Axe!", global, widthAndHeight, cellWidthAndHeight, new AMALevelGenerator(global),
 				ImmutableList.<IPlayerInput> of(new IPlayerInput.Impl(IRace.DWARF, "tchoubitchou"))).go();
 	}
 

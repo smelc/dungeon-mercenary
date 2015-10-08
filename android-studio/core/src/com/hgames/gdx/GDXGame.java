@@ -8,12 +8,16 @@ import squidpony.panel.ICombinedPanel;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
+import squidpony.squidgrid.gui.gdx.TextCellFactory;
 import squidpony.squidmath.Coord;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture.TextureFilter;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -56,8 +60,8 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	private GDXGame(GDXGameInput gi, Global g) {
-		super(new GameInput<GDXColor>(gi.title, new Global(), gi.widthAndHeight, new GDXColorCenter(),
-				new AMALevelGenerator(g), gi.players));
+		super(new GameInput<GDXColor>(gi.title, g, gi.screenSize, gi.cellWidthAndHeight,
+				new GDXColorCenter(), new AMALevelGenerator(g), gi.players));
 
 		this.batch = gi.spriteBatch;
 		this.stage = new Stage(new ScreenViewport(), gi.spriteBatch);
@@ -70,20 +74,21 @@ public class GDXGame extends Game<GDXColor> {
 
 		updateMaps(true);
 
-		infoPanel.setPosition(width, mapHeight);
-
-		stage.addActor(infoPanel);
-
 		this.group = new Group();
+		/* FIXME CH Required ? */
+		group.setSize(screenWidth, screenHeight);
+
+		/* At the bottom left */
+		group.setPosition(0, 0);
 
 		group.addActorAt(0, mapBGPanel);
 		group.addActorAt(1, mapFGPanel);
 		group.addActorAt(2, mapLightsPanel);
 		group.addActorAt(3, mapFowPanel);
 
-		group.setPosition(0, 0);
-
 		stage.addActor(group);
+
+		stage.addActor(infoPanel);
 
 		needRendering = true;
 	}
@@ -92,8 +97,8 @@ public class GDXGame extends Game<GDXColor> {
 		if (needRendering) {
 			Gdx.gl.glClearColor(1, 0, 0, 1);
 			Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-			// not sure if this is always needed...
-			Gdx.gl.glEnable(GL20.GL_BLEND);
+			// // not sure if this is always needed...
+			// Gdx.gl.glEnable(GL20.GL_BLEND);
 			stage.draw();
 
 			batch.begin();
@@ -136,7 +141,7 @@ public class GDXGame extends Game<GDXColor> {
 
 	@Override
 	protected ISquidPanel<GDXColor> buildMapPanel(MapPanels.Kind kind, int width, int height) {
-		final SquidPanel sp = new SquidPanel(width, height);
+		final SquidPanel sp = buildSquidPanel(width, height);
 		switch (kind) {
 		case BG:
 			mapBGPanel = sp;
@@ -156,13 +161,15 @@ public class GDXGame extends Game<GDXColor> {
 
 	@Override
 	protected InfoPanel<GDXColor> buildInfoPanel(int width, int height) {
-		infoPanel = new SquidPanel(width, height);
+		infoPanel = buildSquidPanel(width, height);
+		final Coord infoPanelBottomLeft = getInfoPanelBottomLeftCorner();
+		infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
 		return new InfoPanel<GDXColor>(colorCenter, new ForwardingGDXPanel(infoPanel, colorCenter));
 	}
 
 	@Override
 	protected ISquidPanel<GDXColor> pushPanel(int panelWidth, int panelHeight, boolean opaque) {
-		final SquidPanel backer = new SquidPanel(panelWidth, panelHeight);
+		final SquidPanel backer = buildSquidPanel(panelWidth, panelHeight);
 		return new ForwardingGDXPanel(backer, colorCenter);
 	}
 
@@ -196,22 +203,70 @@ public class GDXGame extends Game<GDXColor> {
 		r.run();
 	}
 
+	private SquidPanel buildSquidPanel(int panelWidth, int panelHeight) {
+		TextCellFactory tcf = new TextCellFactory();
+
+		if (cellWidth == cellHeight) {
+			if (cellWidth == 12) {
+				tcf = tcf.defaultSquareFont();
+				tcf = tcf.initByFont();
+			} else if (cellWidth == 15) {
+				/* Uses the default font in libgdx */
+				tcf = tcf.font(new BitmapFont());
+				tcf = tcf.initByFont();
+			} else if (cellWidth == 26 || cellWidth == 34) {
+				// tcf = tcf.font("Zodiac-Square-24x24.fnt");
+				// tcf = tcf.font("dejavu-sans-mono-24.fnt");
+
+				final BitmapFont font = new BitmapFont(Gdx.files.internal(String.format(
+						"dejavu-sans-mono-%d.fnt", cellWidth - 2)));
+
+				// font.getData().setScale(24f / 240f);
+				tcf = tcf.font(font);
+				tcf = tcf.initBySize();
+				for (TextureRegion region : font.getRegions())
+					region.getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
+
+				// Texture texture = new
+				// Texture(Gdx.files.internal("dejavu-sans-mono-24.png"));
+				// texture.setFilter(TextureFilter.MipMapLinearLinear,
+				// TextureFilter.Linear);
+				// BitmapFont font = new
+				// BitmapFont(Gdx.files.internal("dejavu-sans-mono-24.fnt"),
+				// new TextureRegion(texture), false);
+				// tcf = tcf.font(font);
+
+			} else
+				throw new IllegalStateException("Only supported cell size: 12, 15, and 24. Received: "
+						+ cellWidth);
+		} else
+			throw new IllegalStateException("Non square cells aren't supported");
+		tcf = tcf.width(cellWidth).height(cellHeight);
+		final SquidPanel result = new SquidPanel(panelWidth, panelHeight, tcf);
+		return result;
+	}
+
 	/**
-	 * A dumb container.
+	 * A dumb container. See doc in {@link com.hgames.shared.Game.GameInput}
+	 * too.
 	 * 
 	 * @author Clément Hurlin
 	 */
 	public static class GDXGameInput {
 
 		public final String title;
+		public final Coord screenSize;
 		public final Coord widthAndHeight;
+		public final Coord cellWidthAndHeight;
 		public final List<IPlayerInput> players;
 		public final SpriteBatch spriteBatch;
 
-		public GDXGameInput(String title, Coord widthAndHeight, List<IPlayerInput> players,
-				SpriteBatch spriteBatch) {
+		public GDXGameInput(String title, Coord screenSize, Coord widthAndHeight, Coord cellWidthAndHeight,
+				List<IPlayerInput> players, SpriteBatch spriteBatch) {
+			this.screenSize = screenSize;
 			this.title = title;
 			this.widthAndHeight = widthAndHeight;
+			this.cellWidthAndHeight = cellWidthAndHeight;
 			this.players = players;
 			this.spriteBatch = spriteBatch;
 		}

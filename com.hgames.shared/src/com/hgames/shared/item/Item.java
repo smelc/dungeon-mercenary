@@ -3,6 +3,7 @@ package com.hgames.shared.item;
 import squidpony.panel.IColoredString;
 
 import com.hgames.shared.IColorProvider;
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.messages.IMessages;
 
@@ -27,12 +28,6 @@ public interface Item extends IColorProvider {
 	public IColoredString<IColor> present(IMessages msg, boolean expandRunics);
 
 	/**
-	 * @return The number of runics on this weapon. Does not count the vanilla
-	 *         runic.
-	 */
-	public int nbRunics();
-
-	/**
 	 * @return The kind of {@code this}. Allows to safely cast {@code this}.
 	 */
 	public Kind getItemKind();
@@ -43,7 +38,7 @@ public interface Item extends IColorProvider {
 	 * @author Clément Hurlin
 	 */
 	public static enum Kind {
-		WEAPON;
+		ARMOR, WEAPON;
 	}
 
 	/**
@@ -52,8 +47,28 @@ public interface Item extends IColorProvider {
 	public static abstract class Skeleton implements Item {
 
 		@Override
-		public IColorProvider.Kind getColorProviderKind() {
+		public final IColorProvider.Kind getColorProviderKind() {
 			return IColorProvider.Kind.ITEM;
+		}
+
+	}
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static class Util {
+
+		/**
+		 * @param i
+		 * @return The number of runics within {@code i} or {@code 0} if none or
+		 *         if it makes no sense for {@code i}.
+		 */
+		public static int nbRunics(Item i) {
+			switch (i.getItemKind()) {
+			case WEAPON:
+				return ((IWeapon) i).nbRunics();
+			}
+			throw Utils.newUnmatchedISE(i.getItemKind());
 		}
 
 	}

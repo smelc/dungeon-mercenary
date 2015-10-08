@@ -9,31 +9,30 @@ import java.util.Map;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.panel.IColoredString;
 import squidpony.panel.ICombinedPanel;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
+import com.hgames.shared.attack.ContactAttackSolver;
+import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.GreyCastleGridColors;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
-import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
+import com.hgames.shared.level.Level.LevelInput;
 import com.hgames.shared.level.LevelGenerator;
-import com.hgames.shared.mouse.FilteringMouseListener;
 import com.hgames.shared.mouse.IMouseListener;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
-import com.hgames.shared.panel.CombinedPanelAtOffset;
 import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.player.Players;
@@ -66,20 +65,26 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected final LevelGenerator lg;
 
-	/**
-	 * The width of the whole frame (i.e. both the map and the monsters panel
-	 * and the info panel)
-	 */
-	protected int width = 60;
+	/** In pixels */
+	protected int screenWidth;
+
+	/** In pixels */
+	protected int screenHeight;
+
+	protected int cellWidth;
+	protected int cellHeight;
 
 	/**
-	 * The height of the whole frame (i.e. both the map and the monsters panel
-	 * and the info panel)
+	 * The width of the map. It may not be entirely visible (see
+	 * {@link #getNumberOfHorizontalVisibleCells()}).
 	 */
-	protected int height = 30;
+	public static final int MAP_WIDTH = 60;
 
-	/** The height of the map */
-	protected int mapHeight;
+	/**
+	 * The height of the map. It may not be entirely visible (see
+	 * {@link #getNumberOfVerticalVisibleCells()}).
+	 */
+	public static final int MAP_HEIGHT = 30;
 
 	protected final MapPanels<T> map;
 
@@ -114,10 +119,23 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected Game(GameInput<T> gi) {
 		this.title = gi.title;
-		if (gi.global == null || gi.widthAndHeight == null || gi.icf == null || gi.lg == null)
+		if (gi.global == null || gi.icf == null || gi.lg == null)
 			throw new NullPointerException();
-		this.width = gi.widthAndHeight.x;
-		this.height = gi.widthAndHeight.y;
+
+		this.screenWidth = gi.screenSize.x;
+		if (this.screenWidth < 0)
+			throw new IllegalStateException("Screen width should not be negative");
+		this.screenHeight = gi.screenSize.y;
+		if (this.screenHeight < 0)
+			throw new IllegalStateException("Screen height should not be negative");
+
+		this.cellWidth = gi.cellWidthAndHeight.x;
+		if (this.cellWidth < 0)
+			throw new IllegalStateException("Cannot create a Game with a negative cell width");
+		this.cellHeight = gi.cellWidthAndHeight.y;
+		if (this.cellHeight < 0)
+			throw new IllegalStateException("Cannot create a Game with a negative cell height");
+
 		this.global = gi.global;
 		this.colorCenter = gi.icf;
 		this.lg = gi.lg;
@@ -127,13 +145,16 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		this.mouseListenerToConcrete = new IdentityHashMap<IMouseListener, Object>();
 
 		final int infoPanelHeight = getInfoPanelHeight();
-		this.mapHeight = height - infoPanelHeight;
 
-		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG, width, mapHeight), buildMapPanel(
-				MapPanels.Kind.FG, width, mapHeight), buildMapPanel(MapPanels.Kind.LIGHTS, width, mapHeight),
-				buildMapPanel(MapPanels.Kind.FOW, width, mapHeight));
+		final int visibleWidthOfMap = getVisibleWidthOfMap();
+		final int visibleHeightOfMap = getVisibleHeightOfMap();
 
-		this.infoPanel = buildInfoPanel(width, infoPanelHeight);
+		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG, visibleWidthOfMap,
+				visibleHeightOfMap), buildMapPanel(MapPanels.Kind.FG, visibleWidthOfMap, visibleHeightOfMap),
+				buildMapPanel(MapPanels.Kind.LIGHTS, visibleWidthOfMap, visibleHeightOfMap), buildMapPanel(
+						MapPanels.Kind.FOW, visibleWidthOfMap, visibleHeightOfMap));
+
+		this.infoPanel = buildInfoPanel(visibleWidthOfMap, infoPanelHeight);
 
 		if (gi.players.isEmpty())
 			throw new IllegalStateException("There must be at least one player");
@@ -169,8 +190,16 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		switch (imr.getKind()) {
 		case BUMP_ANIMATE:
 			if (element.isPlayer()) {
-				/* FIXME CH Implement ME */
-				return true;
+				final BumpAnimateMoveResolution bamr = (BumpAnimateMoveResolution) imr;
+				final IAnimateElement bumpedInto = bamr.getBumpedInto();
+				if (element.getTeam().equals(bumpedInto.getTeam())) {
+					infoPanel.write(global.messages.yourTeammateLikesThisCaress());
+					return false;
+				} else {
+					/* Else 'element' is attacking 'bumpedInto' */
+					buildContactAttackSolver(element, bumpedInto).solve();
+					return true;
+				}
 			} else {
 				final BumpAnimateMoveResolution bamv = (BumpAnimateMoveResolution) imr;
 				final IAnimateElement other = bamv.getBumpedInto();
@@ -181,7 +210,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 					 */
 					return false;
 				else {
-					/* FIXME CH Implement me */
+					buildContactAttackSolver(element, other).solve();
 					return true;
 				}
 			}
@@ -189,7 +218,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imr;
 			final String msg = bimr.getMessage();
 			if (msg != null && player) {
-				infoPanel.write(msg, null);
+				infoPanel.write(msg);
 				refreshInfoPanel();
 			}
 			return false;
@@ -204,9 +233,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 					final Coord rack = element.toCoord().translate(d);
 					current.getGrid().updateCharMap(rack.x, rack.y);
 					if (element.isPlayer()) {
-						infoPanel.write(
-								global.messages.pickUpOnRack(players.size() == 1, element.getName(), item),
-								null);
+						infoPanel.write(global.messages.pickUpOnRack(players.size() == 1, element.getName(),
+								item));
 						refreshInfoPanel();
 					}
 					return true;
@@ -226,158 +254,164 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	@Override
 	public void openInventory(IAnimateElement player) {
-		final Inventory inventory = player.getInventory();
-		if (inventory == null)
-			/* Nothing to do */
-			return;
-
-		clearExtraPanels();
-		clearMouseListenersStack();
-
-		/* The offset from the map's top left corner */
-		final int xoffset = 1;
-		final int yoffset = 1;
-
-		/* Adding 1, for the margin inside the extra panel */
-		final Coord size = Coord.get(width - (xoffset + 1), mapHeight - (yoffset + 1));
-
-		int textHeight = 0;
-
-		final List<List<InventoryItemDisplay<T>>> columns = inventory.present(colorCenter, global.messages,
-				size);
-		final int nbColumns = columns.size();
-		if (nbColumns == 0)
-			/* Nothing to do */
-			return;
-		final int[] widths = new int[nbColumns];
-		{
-			int i = 0;
-			for (List<InventoryItemDisplay<T>> column : columns) {
-				final int nbItems = column.size();
-				if (textHeight < nbItems)
-					textHeight = nbItems;
-				int w = -1;
-				for (InventoryItemDisplay<T> itemDisplay : column) {
-					final int len = itemDisplay.display.length();
-					if (w < len)
-						w = len;
-				}
-				widths[i] = w < 0 ? 0 : w;
-				i++;
-			}
-		}
-
-		int textWidth = 0;
-
-		for (int i = 0; i < widths.length; i++) {
-			/*
-			 * For every column that has a column afterwards, extends its width.
-			 * That's the margin between columns.
-			 */
-			if (i < widths.length - 1)
-				widths[i]++;
-
-			textWidth += widths[i];
-		}
-
-		/* A margin on both sides */
-		final int panelWidth = textWidth + 2;
-		final int panelHeight = textHeight + 2;
-
-		/* Push the new panels */
-		final ICombinedPanel<T> inventoryPanel;
-		{
-			final ICombinedPanel<T> backer = pushCombinedPanel(width, mapHeight);
-			inventoryPanel = new CombinedPanelAtOffset<T>(1, 1, backer, panelWidth, panelHeight);
-			extraPanelStack.addLast(backer);
-		}
-
-		/* Push the mouse listener */
-		{
-			final IMouseListener core = new IMouseListener.Impl(textWidth, textHeight) {
-
-				protected int xrestore;
-				protected int yrestore;
-				protected InventoryItemDisplay<T> restore;
-
-				@Override
-				public void hovered(int x, int y) {
-					if (!listening)
-						return;
-					int column = 0;
-					int xoff = 0;
-					for (int w : widths) {
-						final int nextoff = xoff + w;
-						if (x < nextoff)
-							/* In this column */
-							break;
-						/* +1 to account for the margin between columns */
-						xoff = nextoff + 1;
-					}
-					assert column < nbColumns;
-					final List<InventoryItemDisplay<T>> theColumn = columns.get(column);
-					final int nbelems = theColumn.size();
-					if (nbelems <= y)
-						/* Too low */
-						return;
-
-					if (restore != null && xoff == xrestore && y == yrestore)
-						/* The same item as previously */
-						return;
-
-					{
-						/* Reset previous item if any */
-						if (restore != null)
-							inventoryPanel.putFG(xrestore, yrestore, restore.display);
-					}
-
-					final InventoryItemDisplay<T> item = theColumn.get(y);
-					final IColoredString<T> highlighted = new IColoredString.Impl<T>();
-					highlighted.append(item.display.present(), colorCenter.get(255, 0, 0));
-					/* Margin within the inventory */
-					xoff++;
-					/* Margin within the inventory */
-					y++;
-					inventoryPanel.putFG(xoff, y, highlighted);
-					inventoryPanel.refresh();
-
-					xrestore = xoff;
-					yrestore = y;
-					restore = item;
-				}
-
-				@Override
-				public void clicked(int x, int y) {
-					/* Nothing done for now */
-				}
-			};
-			/* +1: the margin within the inventory */
-			final FilteringMouseListener filter = new FilteringMouseListener(xoffset + 1, yoffset + 1, width,
-					mapHeight, core);
-			pushMouseListener(filter);
-		}
-
-		final T marginBG = colorCenter.get(25, 25, 25, 175);
-		final T insideBG = colorCenter.get(50, 50, 50, 175);
-
-		/* Color the background */
-		inventoryPanel.fillBG(marginBG, insideBG);
-
-		/* Now write text */
-		/* To account for margin within 'extra' */
-		int xmargin = 1;
-		for (int j = 0; j < nbColumns; j++) {
-			/* To account for margin within 'extra' */
-			int y = 1;
-			for (InventoryItemDisplay<T> iid : columns.get(j)) {
-				inventoryPanel.putFG(xmargin, y, iid.display);
-				y++;
-			}
-			/* margin between columns */
-			xmargin++;
-		}
-
-		refresh(true);
+		// final Inventory inventory = player.getInventory();
+		// if (inventory == null)
+		// /* Nothing to do */
+		// return;
+		//
+		// clearExtraPanels();
+		// clearMouseListenersStack();
+		//
+		// /* The offset from the map's top left corner */
+		// final int xoffset = 1;
+		// final int yoffset = 1;
+		//
+		// /* Adding 1, for the margin inside the extra panel */
+		// final Coord size = Coord.get(width - (xoffset + 1), mapHeight -
+		// (yoffset + 1));
+		//
+		// int textHeight = 0;
+		//
+		// final List<List<InventoryItemDisplay<T>>> columns =
+		// inventory.present(colorCenter, global.messages,
+		// size);
+		// final int nbColumns = columns.size();
+		// if (nbColumns == 0)
+		// /* Nothing to do */
+		// return;
+		// final int[] widths = new int[nbColumns];
+		// {
+		// int i = 0;
+		// for (List<InventoryItemDisplay<T>> column : columns) {
+		// final int nbItems = column.size();
+		// if (textHeight < nbItems)
+		// textHeight = nbItems;
+		// int w = -1;
+		// for (InventoryItemDisplay<T> itemDisplay : column) {
+		// final int len = itemDisplay.display.length();
+		// if (w < len)
+		// w = len;
+		// }
+		// widths[i] = w < 0 ? 0 : w;
+		// i++;
+		// }
+		// }
+		//
+		// int textWidth = 0;
+		//
+		// for (int i = 0; i < widths.length; i++) {
+		// /*
+		// * For every column that has a column afterwards, extends its width.
+		// * That's the margin between columns.
+		// */
+		// if (i < widths.length - 1)
+		// widths[i]++;
+		//
+		// textWidth += widths[i];
+		// }
+		//
+		// /* A margin on both sides */
+		// final int panelWidth = textWidth + 2;
+		// final int panelHeight = textHeight + 2;
+		//
+		// /* Push the new panels */
+		// final ICombinedPanel<T> inventoryPanel;
+		// {
+		// final ICombinedPanel<T> backer = pushCombinedPanel(width, mapHeight);
+		// inventoryPanel = new CombinedPanelAtOffset<T>(1, 1, backer,
+		// panelWidth, panelHeight);
+		// extraPanelStack.addLast(backer);
+		// }
+		//
+		// /* Push the mouse listener */
+		// {
+		// final IMouseListener core = new IMouseListener.Impl(textWidth,
+		// textHeight) {
+		//
+		// protected int xrestore;
+		// protected int yrestore;
+		// protected InventoryItemDisplay<T> restore;
+		//
+		// @Override
+		// public void hovered(int x, int y) {
+		// if (!listening)
+		// return;
+		// int column = 0;
+		// int xoff = 0;
+		// for (int w : widths) {
+		// final int nextoff = xoff + w;
+		// if (x < nextoff)
+		// /* In this column */
+		// break;
+		// /* +1 to account for the margin between columns */
+		// xoff = nextoff + 1;
+		// }
+		// assert column < nbColumns;
+		// final List<InventoryItemDisplay<T>> theColumn = columns.get(column);
+		// final int nbelems = theColumn.size();
+		// if (nbelems <= y)
+		// /* Too low */
+		// return;
+		//
+		// if (restore != null && xoff == xrestore && y == yrestore)
+		// /* The same item as previously */
+		// return;
+		//
+		// {
+		// /* Reset previous item if any */
+		// if (restore != null)
+		// inventoryPanel.putFG(xrestore, yrestore, restore.display);
+		// }
+		//
+		// final InventoryItemDisplay<T> item = theColumn.get(y);
+		// final IColoredString<T> highlighted = new IColoredString.Impl<T>();
+		// highlighted.append(item.display.present(), colorCenter.get(255, 0,
+		// 0));
+		// /* Margin within the inventory */
+		// xoff++;
+		// /* Margin within the inventory */
+		// y++;
+		// inventoryPanel.putFG(xoff, y, highlighted);
+		// inventoryPanel.refresh();
+		//
+		// xrestore = xoff;
+		// yrestore = y;
+		// restore = item;
+		// }
+		//
+		// @Override
+		// public void clicked(int x, int y) {
+		// /* Nothing done for now */
+		// }
+		// };
+		// /* +1: the margin within the inventory */
+		// final FilteringMouseListener filter = new
+		// FilteringMouseListener(xoffset + 1, yoffset + 1, width,
+		// mapHeight, core);
+		// pushMouseListener(filter);
+		// }
+		//
+		// final T marginBG = colorCenter.get(25, 25, 25, 175);
+		// final T insideBG = colorCenter.get(50, 50, 50, 175);
+		//
+		// /* Color the background */
+		// inventoryPanel.fillBG(marginBG, insideBG);
+		//
+		// /* Now write text */
+		// /* To account for margin within 'extra' */
+		// int xmargin = 1;
+		// for (int j = 0; j < nbColumns; j++) {
+		// /* To account for margin within 'extra' */
+		// int y = 1;
+		// for (InventoryItemDisplay<T> iid : columns.get(j)) {
+		// inventoryPanel.putFG(xmargin, y, iid.display);
+		// y++;
+		// }
+		// /* margin between columns */
+		// xmargin++;
+		// }
+		//
+		// refresh(true);
 	}
 
 	/**
@@ -424,15 +458,19 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	@Override
 	public void updateMaps(boolean fow) {
 		final Level.Layers<T> layers = current.getLayersToDrawFor(global, this.players);
-//		/*
-//		 * XXX Could be optimized, by putting only the diff with the previous
-//		 * turn.
-//		 */
-//		/* Foreground map */
+
+		final int width = getVisibleWidthOfMap();
+		final int height = getVisibleHeightOfMap();
+
+		assert hasMapSize(layers.bgColors);
+		assert hasMapSize(layers.fow);
+		assert hasMapSize(layers.symColors);
+
+		/* Foreground map */
 		map.fg.put(layers.symbols, layers.symColors);
 
 		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < mapHeight; y++) {
+			for (int y = 0; y < height; y++) {
 
 				/* fog of war */
 				if (fow)
@@ -443,6 +481,15 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		}
 
 		refresh(fow);
+	}
+
+	private <U> boolean hasMapSize(U[][] objs) {
+		final int width = getVisibleWidthOfMap();
+		final int height = getVisibleHeightOfMap();
+
+		if (objs.length != width)
+			return false;
+		return objs[0].length == height;
 	}
 
 	@Override
@@ -478,6 +525,11 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	}
 
 	@Override
+	public RNG getStableRNG() {
+		return rng;
+	}
+
+	@Override
 	public RNG getDetailRNG() {
 		return detail;
 	}
@@ -493,17 +545,23 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		for (Level<T> l : levels)
 			maxDepth = Math.max(l.getDepth(), maxDepth);
 
-		final Level.LevelInput<T> levelInput = new Level.LevelInput<T>(colorCenter, buildFreshLayers(width,
-				height), buildFreshColorArray(width, height));
+		final Level.LevelInput<T> levelInput = buildLevelInput();
 
 		final int depth = maxDepth + 1;
 
 		preChangeLevel(maxDepth, depth);
 
-		final Level<T> novel = new Level<T>(levelInput, lg, rng, detail, depth, width, mapHeight);
+		final Level<T> novel = new Level<T>(levelInput, lg, rng, detail, depth, MAP_WIDTH, MAP_HEIGHT);
 		levels.add(novel);
 
 		return novel;
+	}
+
+	private LevelInput<T> buildLevelInput() {
+		final int width = getVisibleWidthOfMap();
+		final int height = getVisibleHeightOfMap();
+		return new Level.LevelInput<T>(colorCenter, buildFreshLayers(width, height), buildFreshColorArray(
+				MAP_WIDTH, MAP_HEIGHT));
 	}
 
 	protected void initScheduler() {
@@ -610,9 +668,9 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	/**
 	 * @param panelWidth
-	 *            The desired panel width.
+	 *            The desired panel width, in number of cells.
 	 * @param panelHeight
-	 *            The desired panel height.
+	 *            The desired panel height, in number of cells.
 	 */
 	protected ICombinedPanel<T> pushCombinedPanel(int panelWidth, int panelHeight) {
 		final ISquidPanel<T> bg = pushPanel(panelWidth, panelHeight, false);
@@ -680,8 +738,64 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	 */
 	protected abstract void UIRun(Runnable r);
 
+	protected IAttackSolver buildContactAttackSolver(IAnimateElement attacker, IAnimateElement attacked) {
+		return new ContactAttackSolver(this, attacker, attacked);
+	}
+
+	/**
+	 * @return The number of cells of the maps that are visible vertically, now.
+	 */
+	/* If this method is changed, then so should be #getInfoPanelHeight() */
+	protected int getVisibleHeightOfMap() {
+		final double d = screenHeight / cellHeight;
+		final int nbCells = (int) Math.floor(d);
+
+		if (nbCells <= 12)
+			return nbCells - 1;
+		else if (nbCells <= 24)
+			return nbCells - 2;
+		else
+			return nbCells - 3;
+	}
+
+	/**
+	 * @return The number of cells of the maps that are visible horizontally,
+	 *         now.
+	 */
+	protected int getVisibleWidthOfMap() {
+		final double d = screenWidth / cellWidth;
+		return (int) Math.floor(d);
+	}
+
+	/**
+	 * @return The number of cells (vertically) of the info panel.
+	 */
 	protected int getInfoPanelHeight() {
-		return 3;
+		final int visibleMapHeight = getVisibleHeightOfMap();
+		if (visibleMapHeight <= 11)
+			return 1;
+		else if (visibleMapHeight <= 23)
+			return 2;
+		else
+			return 3;
+	}
+
+	/**
+	 * @return The bottom left location, in pixels, of the info panel. (0,0) is
+	 *         the bottom left.
+	 */
+	protected Coord getInfoPanelBottomLeftCorner() {
+		return Coord.get(0, getVisibleWidthOfMap() * cellHeight);
+	}
+
+	protected int getNumberOfHorizontalVisibleCells() {
+		final double ratio = screenWidth / cellWidth;
+		return (int) Math.floor(ratio);
+	}
+
+	protected int getNumberOfVerticalVisibleCells() {
+		final double ratio = screenHeight / cellHeight;
+		return (int) Math.floor(ratio);
 	}
 
 	private Layers<T> buildFreshLayers(int width, int height) {
@@ -699,16 +813,20 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 		public final String title;
 		public final Global global;
-		public final Coord widthAndHeight;
+		/** The total size of the screen, in pixels */
+		public final Coord screenSize;
+		/** The size of cells */
+		public final Coord cellWidthAndHeight;
 		public final IColorCenter<T> icf;
 		public final LevelGenerator lg;
 		public final List<IPlayerInput> players;
 
-		public GameInput(String title, Global global, Coord widthAndHeight, IColorCenter<T> icf,
-				LevelGenerator lg, List<IPlayerInput> players) {
+		public GameInput(String title, Global global, Coord screenSize, Coord cellWidthAndHeight,
+				IColorCenter<T> icf, LevelGenerator lg, List<IPlayerInput> players) {
 			this.title = title;
 			this.global = global;
-			this.widthAndHeight = widthAndHeight;
+			this.screenSize = screenSize;
+			this.cellWidthAndHeight = cellWidthAndHeight;
 			this.icf = icf;
 			this.lg = lg;
 			this.players = players;

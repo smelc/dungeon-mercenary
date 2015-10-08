@@ -12,6 +12,8 @@ public class Constants {
 
 	public static final char DOT = '.';
 
+	public static final char CDOT = '·';
+
 	/** Brogue-style */
 	public static final char ARCH = 'Ω';
 

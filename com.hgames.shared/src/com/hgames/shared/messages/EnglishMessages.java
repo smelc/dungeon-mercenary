@@ -1,10 +1,15 @@
 package com.hgames.shared.messages;
 
+import org.eclipse.jdt.annotation.Nullable;
+
 import com.hgames.shared.Utils;
+import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.Kind;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.monster.MKind;
 
 /**
  * @author Clément Hurlin
@@ -18,28 +23,22 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String getGoblin() {
-		return "goblin";
-	}
-
-	@Override
-	public String getGoblinLeader() {
-		return "goblin leader";
-	}
-
-	@Override
-	public String getBigRat() {
-		return "giant rat";
-	}
-
-	@Override
-	public String getRat() {
-		return "rat";
-	}
-
-	@Override
-	public String getKobold() {
-		return "kobold";
+	public String present(MKind mkind) {
+		switch (mkind) {
+		case GOBLIN:
+			return "goblin";
+		case GOBLIN_LEADER:
+			return "goblin leader";
+		case KOBOLD:
+			return "kobold";
+		case PLAYER:
+			return "him";
+		case RAT:
+			return "rat";
+		case RAT_LEADER:
+			return "big rat";
+		}
+		throw Utils.newUnmatchedISE(mkind);
 	}
 
 	@Override
@@ -53,8 +52,13 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String yourTeammateLikesThisCaress() {
+		return "Humm, your teammate likes this caress";
+	}
+
+	@Override
 	public String pickUpOnRack(boolean you, String name, Item item) {
-		final int nbRunics = item.nbRunics();
+		final int nbRunics = Item.Util.nbRunics(item);
 		final String runics;
 		if (nbRunics == 0)
 			runics = "";
@@ -62,6 +66,15 @@ public class EnglishMessages implements IMessages {
 			runics = String.format(" (%d runic%s)", nbRunics, nbRunics == 1 ? "" : "s");
 		return String.format("%s pick up the %s%s on the rack", you ? "You" : name, getSimpleNoun(item),
 				runics);
+	}
+
+	@Override
+	public String dealtDamageWithTo(IAnimateElement attacker, @Nullable IWeapon w, IAnimateElement attacked) {
+		if (attacker.isPlayer())
+			return playerDealsDamageWithTo(w, attacked);
+		else
+			/* FIXME CH IMPLEMENT ME */
+			return null;
 	}
 
 	@Override
@@ -108,6 +121,19 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String present(IArmor.Kind akind) {
+		switch (akind) {
+		case LEATHER:
+			return "leather armor";
+		case PLATE:
+			return "plate armor";
+		case SCALE_MAIL:
+			return "scale mail";
+		}
+		throw Utils.newUnmatchedISE(akind);
+	}
+
+	@Override
 	public String present(IRunic.Kind rkind) {
 		switch (rkind) {
 		case DRAGON_SLAYING:
@@ -142,6 +168,36 @@ public class EnglishMessages implements IMessages {
 		return "of " + present(kind);
 	}
 
+	private String playerDealsDamageWithTo(@Nullable IWeapon w, IAnimateElement attacked) {
+		final StringBuilder result = new StringBuilder();
+		result.append("You ");
+		if (w == null)
+			result.append("punch");
+		else {
+			switch (w.getWeaponKind()) {
+			case AXE:
+			case GREAT_AXE:
+				result.append("slice");
+				break;
+			case FALCHION:
+			case SWORD:
+			case LONG_SWORD:
+				result.append("cut");
+				break;
+			case HAMMER:
+				result.append("smash");
+				break;
+			case MONSTER_ONLY:
+				result.append("bite");
+				break;
+			}
+		}
+		result.append(" the ");
+		result.append(present(attacked.getMonsterKind()));
+
+		return result.toString();
+	}
+
 	private boolean isVowel(char c) {
 		return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y';
 	}
@@ -150,6 +206,8 @@ public class EnglishMessages implements IMessages {
 		switch (item.getItemKind()) {
 		case WEAPON:
 			return present(((IWeapon) item).getWeaponKind());
+		case ARMOR:
+			return present(((IArmor) item).getArmorKind());
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}

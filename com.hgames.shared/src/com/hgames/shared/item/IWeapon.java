@@ -26,11 +26,19 @@ public interface IWeapon extends Item {
 	public IWeapon addRunics(IRunics runics);
 
 	/**
+	 * @return The number of runics on this weapon. Does not count the vanilla
+	 *         runic.
+	 */
+	public int nbRunics();
+
+	/**
 	 * @return The parry value of this weapon.
 	 */
 	public int getParry();
 
 	public IWeaponDamage getDamage();
+
+	public @Nullable IRunic getRunicOfKind(IRunic.Kind rk);
 
 	public IWeapon.Kind getWeaponKind();
 
@@ -139,6 +147,19 @@ public interface IWeapon extends Item {
 		@Override
 		public IWeaponDamage getDamage() {
 			return iwd;
+		}
+
+		@Override
+		public @Nullable IRunic getRunicOfKind(IRunic.Kind rk) {
+			if (runics == null)
+				return null;
+			else {
+				for (IRunic runic : runics.getRunics()) {
+					if (rk.equals(runic.getKind()))
+						return runic;
+				}
+				return null;
+			}
 		}
 
 		@Override

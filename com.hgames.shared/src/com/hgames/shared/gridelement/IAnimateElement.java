@@ -53,6 +53,11 @@ public interface IAnimateElement extends IGridElement {
 	public MKind getMonsterKind();
 
 	/**
+	 * @param h
+	 */
+	public void setHealth(int h);
+
+	/**
 	 * @param group
 	 */
 	public void setGroup(IGroup group);
@@ -208,6 +213,11 @@ public interface IAnimateElement extends IGridElement {
 		}
 
 		@Override
+		public void setHealth(int h) {
+			this.health = h;
+		}
+
+		@Override
 		public void setGroup(IGroup group) {
 			this.group = group;
 		}
@@ -237,7 +247,7 @@ public interface IAnimateElement extends IGridElement {
 		@Override
 		public @Nullable IWeapon getWielded() {
 			final Inventory inventory = getInventory();
-			return inventory == null ? null : inventory.getWielded();
+			return inventory == null ? null : inventory.getFirstWieldedWeapon();
 		}
 
 		@Override
@@ -274,4 +284,5 @@ public interface IAnimateElement extends IGridElement {
 		}
 
 	}
+
 }

@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.NoSuchElementException;
 
+import org.eclipse.jdt.annotation.Nullable;
+
 /**
  * @author Clément Hurlin
  */
@@ -19,6 +21,11 @@ public interface IRunics {
 	 *         most once in this list.
 	 */
 	public List<IRunic> getRunics();
+
+	/**
+	 * @return The vanilla runic, if any.
+	 */
+	public @Nullable IRunic getVanillaRunic();
 
 	public Iterable<IRunic> getNonVanillaRunics();
 
@@ -63,6 +70,17 @@ public interface IRunics {
 		@Override
 		public List<IRunic> getRunics() {
 			return runics;
+		}
+
+		@Override
+		public IRunic getVanillaRunic() {
+			final int bound = runics.size();
+			for (int i = 0; i < bound; i++) {
+				final IRunic r = runics.get(i);
+				if (IRunic.Kind.VANILLA.equals(r.getKind()))
+					return r;
+			}
+			return null;
 		}
 
 		@Override

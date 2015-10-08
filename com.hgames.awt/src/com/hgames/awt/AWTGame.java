@@ -90,9 +90,10 @@ public class AWTGame extends Game<AWTColor> {
 	protected final HGamesKeyListener keyListener;
 	protected HGamesMouseInputListener mouseListener;
 
-	public AWTGame(String title, Global global, Coord widthAndHeight, LevelGenerator lg,
-			List<IPlayerInput> players) {
-		super(new GameInput<AWTColor>(title, global, widthAndHeight, new AWTColorCenter(), lg, players));
+	public AWTGame(String title, Global global, Coord widthAndHeight, Coord cellWidthAndHeight,
+			LevelGenerator lg, List<IPlayerInput> players) {
+		super(new GameInput<AWTColor>(title, global, widthAndHeight, cellWidthAndHeight,
+				new AWTColorCenter(), lg, players));
 
 		this.frame = new JFrame(title);
 		this.frame.createBufferStrategy(1);

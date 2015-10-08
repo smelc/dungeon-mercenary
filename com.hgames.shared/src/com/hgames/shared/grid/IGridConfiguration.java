@@ -67,7 +67,7 @@ public interface IGridConfiguration {
 
 		@Override
 		public char getEmpty() {
-			/* squidlib-compliant */
+			/* SquidLib's convenition */
 			return Constants.DOT;
 		}
 

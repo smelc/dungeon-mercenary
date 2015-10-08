@@ -28,7 +28,7 @@ public class Players {
 	}
 
 	protected static Inventory createInitialPlayerInventory() {
-		return new Inventory.Impl(2);
+		return new Inventory.Impl(4, 3);
 	}
 
 }
