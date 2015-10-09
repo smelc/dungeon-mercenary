@@ -8,7 +8,7 @@ import squidpony.squidgrid.LOS;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
 
-import com.hgames.shared.Game;
+import com.hgames.shared.SizeManager;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
@@ -64,8 +64,8 @@ public class Grid {
 	 *            level.
 	 */
 	public Grid(IStackedGridElements[][] map, IGridConfiguration config, double torchesRadius) {
-		assert map.length == Game.MAP_WIDTH;
-		assert map[0].length == Game.MAP_HEIGHT;
+		assert map.length == SizeManager.MAP_WIDTH;
+		assert map[0].length == SizeManager.MAP_HEIGHT;
 
 		this.map = map;
 		this.config = config;

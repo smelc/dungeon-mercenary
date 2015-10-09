@@ -76,7 +76,7 @@ public class GDXGame extends Game<GDXColor> {
 
 		this.group = new Group();
 		/* FIXME CH Required ? */
-		group.setSize(screenWidth, screenHeight);
+		group.setSize(sizeManager.screenWidth, sizeManager.screenHeight);
 
 		/* At the bottom left */
 		group.setPosition(0, 0);
@@ -162,7 +162,7 @@ public class GDXGame extends Game<GDXColor> {
 	@Override
 	protected InfoPanel<GDXColor> buildInfoPanel(int width, int height) {
 		infoPanel = buildSquidPanel(width, height);
-		final Coord infoPanelBottomLeft = getInfoPanelBottomLeftCorner();
+		final Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeftCorner();
 		infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
 		return new InfoPanel<GDXColor>(colorCenter, new ForwardingGDXPanel(infoPanel, colorCenter));
 	}
@@ -205,6 +205,9 @@ public class GDXGame extends Game<GDXColor> {
 
 	private SquidPanel buildSquidPanel(int panelWidth, int panelHeight) {
 		TextCellFactory tcf = new TextCellFactory();
+
+		final int cellWidth = sizeManager.cellWidth;
+		final int cellHeight = sizeManager.cellHeight;
 
 		if (cellWidth == cellHeight) {
 			if (cellWidth == 12) {

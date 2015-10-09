@@ -1,7 +1,7 @@
 package com.hgames.shared.level;
 
-import static com.hgames.shared.Game.MAP_HEIGHT;
-import static com.hgames.shared.Game.MAP_WIDTH;
+import static com.hgames.shared.SizeManager.MAP_HEIGHT;
+import static com.hgames.shared.SizeManager.MAP_WIDTH;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -26,7 +26,6 @@ import squidpony.squidgrid.mapping.DungeonGenerator;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
-import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IColorProvider;
 import com.hgames.shared.IRace;
@@ -446,9 +445,9 @@ public class Level<T extends IColor> {
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final int mapx = x + leftX;
-				assert mapx < Game.MAP_WIDTH;
+				assert mapx < MAP_WIDTH;
 				final int mapy = y + topY;
-				assert mapy < Game.MAP_HEIGHT;
+				assert mapy < MAP_HEIGHT;
 				final boolean visible = 0 < fovMap[mapx][mapy] || omniscient;
 				final boolean known = stackedElements[mapx][mapy].seensBy().contains(team);
 				if (visible || known) {

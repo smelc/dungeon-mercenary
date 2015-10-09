@@ -50,6 +50,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected final String title;
 
+	protected final SizeManager sizeManager;
+
 	protected final IColorCenter<T> colorCenter;
 
 	/**
@@ -64,27 +66,6 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	protected final Scheduler scheduler = new Scheduler();
 
 	protected final LevelGenerator lg;
-
-	/** In pixels */
-	protected int screenWidth;
-
-	/** In pixels */
-	protected int screenHeight;
-
-	protected int cellWidth;
-	protected int cellHeight;
-
-	/**
-	 * The width of the map. It may not be entirely visible (see
-	 * {@link #getNumberOfHorizontalVisibleCells()}).
-	 */
-	public static final int MAP_WIDTH = 60;
-
-	/**
-	 * The height of the map. It may not be entirely visible (see
-	 * {@link #getNumberOfVerticalVisibleCells()}).
-	 */
-	public static final int MAP_HEIGHT = 30;
 
 	protected final MapPanels<T> map;
 
@@ -122,19 +103,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		if (gi.global == null || gi.icf == null || gi.lg == null)
 			throw new NullPointerException();
 
-		this.screenWidth = gi.screenSize.x;
-		if (this.screenWidth < 0)
-			throw new IllegalStateException("Screen width should not be negative");
-		this.screenHeight = gi.screenSize.y;
-		if (this.screenHeight < 0)
-			throw new IllegalStateException("Screen height should not be negative");
-
-		this.cellWidth = gi.cellWidthAndHeight.x;
-		if (this.cellWidth < 0)
-			throw new IllegalStateException("Cannot create a Game with a negative cell width");
-		this.cellHeight = gi.cellWidthAndHeight.y;
-		if (this.cellHeight < 0)
-			throw new IllegalStateException("Cannot create a Game with a negative cell height");
+		this.sizeManager = new SizeManager(gi.screenSize, gi.cellWidthAndHeight);
 
 		this.global = gi.global;
 		this.colorCenter = gi.icf;
@@ -144,10 +113,10 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		this.mouseListenersStack = new LinkedList<IMouseListener>();
 		this.mouseListenerToConcrete = new IdentityHashMap<IMouseListener, Object>();
 
-		final int infoPanelHeight = getInfoPanelHeight();
+		final int infoPanelHeight = sizeManager.getInfoPanelHeight();
 
-		final int visibleWidthOfMap = getVisibleWidthOfMap();
-		final int visibleHeightOfMap = getVisibleHeightOfMap();
+		final int visibleWidthOfMap = sizeManager.getVisibleWidthOfMap();
+		final int visibleHeightOfMap = sizeManager.getVisibleHeightOfMap();
 
 		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG, visibleWidthOfMap,
 				visibleHeightOfMap), buildMapPanel(MapPanels.Kind.FG, visibleWidthOfMap, visibleHeightOfMap),
@@ -459,8 +428,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	public void updateMaps(boolean fow) {
 		final Level.Layers<T> layers = current.getLayersToDrawFor(global, this.players);
 
-		final int width = getVisibleWidthOfMap();
-		final int height = getVisibleHeightOfMap();
+		final int width = sizeManager.getVisibleWidthOfMap();
+		final int height = sizeManager.getVisibleHeightOfMap();
 
 		assert hasMapSize(layers.bgColors);
 		assert hasMapSize(layers.fow);
@@ -484,8 +453,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	}
 
 	private <U> boolean hasMapSize(U[][] objs) {
-		final int width = getVisibleWidthOfMap();
-		final int height = getVisibleHeightOfMap();
+		final int width = sizeManager.getVisibleWidthOfMap();
+		final int height = sizeManager.getVisibleHeightOfMap();
 
 		if (objs.length != width)
 			return false;
@@ -551,17 +520,18 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 		preChangeLevel(maxDepth, depth);
 
-		final Level<T> novel = new Level<T>(levelInput, lg, rng, detail, depth, MAP_WIDTH, MAP_HEIGHT);
+		final Level<T> novel = new Level<T>(levelInput, lg, rng, detail, depth, SizeManager.MAP_WIDTH,
+				SizeManager.MAP_HEIGHT);
 		levels.add(novel);
 
 		return novel;
 	}
 
 	private LevelInput<T> buildLevelInput() {
-		final int width = getVisibleWidthOfMap();
-		final int height = getVisibleHeightOfMap();
+		final int width = sizeManager.getVisibleWidthOfMap();
+		final int height = sizeManager.getVisibleHeightOfMap();
 		return new Level.LevelInput<T>(colorCenter, buildFreshLayers(width, height), buildFreshColorArray(
-				MAP_WIDTH, MAP_HEIGHT));
+				SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT));
 	}
 
 	protected void initScheduler() {
@@ -740,62 +710,6 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected IAttackSolver buildContactAttackSolver(IAnimateElement attacker, IAnimateElement attacked) {
 		return new ContactAttackSolver(this, attacker, attacked);
-	}
-
-	/**
-	 * @return The number of cells of the maps that are visible vertically, now.
-	 */
-	/* If this method is changed, then so should be #getInfoPanelHeight() */
-	protected int getVisibleHeightOfMap() {
-		final double d = screenHeight / cellHeight;
-		final int nbCells = (int) Math.floor(d);
-
-		if (nbCells <= 12)
-			return nbCells - 1;
-		else if (nbCells <= 24)
-			return nbCells - 2;
-		else
-			return nbCells - 3;
-	}
-
-	/**
-	 * @return The number of cells of the maps that are visible horizontally,
-	 *         now.
-	 */
-	protected int getVisibleWidthOfMap() {
-		final double d = screenWidth / cellWidth;
-		return (int) Math.floor(d);
-	}
-
-	/**
-	 * @return The number of cells (vertically) of the info panel.
-	 */
-	protected int getInfoPanelHeight() {
-		final int visibleMapHeight = getVisibleHeightOfMap();
-		if (visibleMapHeight <= 11)
-			return 1;
-		else if (visibleMapHeight <= 23)
-			return 2;
-		else
-			return 3;
-	}
-
-	/**
-	 * @return The bottom left location, in pixels, of the info panel. (0,0) is
-	 *         the bottom left.
-	 */
-	protected Coord getInfoPanelBottomLeftCorner() {
-		return Coord.get(0, getVisibleWidthOfMap() * cellHeight);
-	}
-
-	protected int getNumberOfHorizontalVisibleCells() {
-		final double ratio = screenWidth / cellWidth;
-		return (int) Math.floor(ratio);
-	}
-
-	protected int getNumberOfVerticalVisibleCells() {
-		final double ratio = screenHeight / cellHeight;
-		return (int) Math.floor(ratio);
 	}
 
 	private Layers<T> buildFreshLayers(int width, int height) {
