@@ -108,8 +108,8 @@ public class SizeManager {
 			System.out.println("bottom margin: " + botMargin);
 		}
 
-		assert getTotalWidth() < screenWidth;
-		assert getTotalHeight() < screenHeight;
+		assert getTotalWidth() <= screenWidth;
+		assert getTotalHeight() <= screenHeight;
 
 		assert leftMargin + (getNumberOfHorizontalVisibleCells() * cellWidth) + rightMargin == screenWidth;
 		assert botMargin + (getNumberOfVerticalVisibleCells() * cellHeight) + topMargin == screenHeight;

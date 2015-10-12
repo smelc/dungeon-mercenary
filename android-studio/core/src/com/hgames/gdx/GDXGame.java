@@ -77,7 +77,7 @@ public class GDXGame extends Game<GDXColor> {
 	public void go() {
 		initScheduler();
 
-		updateMaps(true);
+		putMaps(true);
 
 		initLayout();
 	}
@@ -146,30 +146,20 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	@Override
-	public void updateMaps(boolean fow) {
-		super.updateMaps(fow);
+	public void putMaps(boolean fow) {
+		super.putMaps(fow);
 		needRendering = true;
 	}
 
 	@Override
 	public void writeInInfoPanel(String s, @Nullable GDXColor color) {
+		/* This call writes to our structure, but does not redraw the screen */
 		final boolean written = super.infoPanel.write(s, color);
 		if (written) {
-			{
-				/*
-				 * Without that, the info panel isn't cleared. But
-				 * InfoPanel#clearAll() (called from refresh) should do the job.
-				 */
-				final ShapeRenderer sRender = new ShapeRenderer();
-				sRender.begin(ShapeType.Filled);
-				sRender.setColor(colorCenter.get(0, 0, 0));
-				final Coord bottomLeft = sizeManager.getInfoPanelBottomLeftCorner();
-				sRender.rect(bottomLeft.x, bottomLeft.y, sizeManager.getVisibleHorizontalCellsOfMap()
-						* sizeManager.cellWidth, sizeManager.getInfoPanelHeight() * sizeManager.cellHeight);
-				sRender.end();
-				sRender.dispose();
-			}
-			super.infoPanel.refresh();
+			/* Clear the screen */
+			super.infoPanel.squidClear();
+			/* Now draw */
+			super.infoPanel.reput();
 			needRendering = true;
 		}
 	}
@@ -198,14 +188,16 @@ public class GDXGame extends Game<GDXColor> {
 		/* Change size */
 		sizeManager = sizeManager.clone(offset);
 
-		current.setLayers(buildFreshLayers(sizeManager.getNumberOfHorizontalVisibleCells(),
-				sizeManager.getNumberOfVerticalVisibleCells()));
-
 		/* Build new state */
 		stage = buildStage();
 
-		buildAllPanels();
+		super.handleSizeManagerChange();
+
 		initLayout();
+
+		putMaps(true);
+
+		render();
 	}
 
 	@Override
@@ -231,7 +223,23 @@ public class GDXGame extends Game<GDXColor> {
 	@Override
 	protected InfoPanel<GDXColor> buildInfoPanel(int width, int height) {
 		infoPanel = buildSquidPanel(width, height);
-		return new InfoPanel<GDXColor>(colorCenter, new ForwardingGDXPanel(infoPanel, colorCenter));
+		return new InfoPanel<GDXColor>(colorCenter, new ForwardingGDXPanel(infoPanel, colorCenter)) {
+			@Override
+			public void clearAll() {
+				/*
+				 * Without that, the info panel isn't cleared.
+				 * InfoPanel#squidClear() does not suffice.
+				 */
+				final ShapeRenderer sRender = new ShapeRenderer();
+				sRender.begin(ShapeType.Filled);
+				sRender.setColor(colorCenter.get(0, 0, 0));
+				final Coord bottomLeft = sizeManager.getInfoPanelBottomLeftCorner();
+				sRender.rect(bottomLeft.x, bottomLeft.y, sizeManager.getVisibleHorizontalCellsOfMap()
+						* sizeManager.cellWidth, sizeManager.getInfoPanelHeight() * sizeManager.cellHeight);
+				sRender.end();
+				sRender.dispose();
+			}
+		};
 	}
 
 	@Override
@@ -285,6 +293,11 @@ public class GDXGame extends Game<GDXColor> {
 		/* Doesn't make sense with libgdx */
 	}
 
+	@Override
+	protected void putInfoPanel() {
+		super.infoPanel.reput();
+	}
+
 	private void initLayout() {
 		{
 			final Group mapGroup = new Group();
@@ -333,7 +346,7 @@ public class GDXGame extends Game<GDXColor> {
 				/* Uses the default font in libgdx */
 				tcf = tcf.font(new BitmapFont());
 				tcf = tcf.initByFont();
-			} else if (24 <= cellWidth && cellWidth <= 34 && Utils.isEven(cellWidth)) {
+			} else if (24 <= cellWidth && cellWidth <= 36 && Utils.isEven(cellWidth)) {
 				// tcf = tcf.font("Zodiac-Square-24x24.fnt");
 				// tcf = tcf.font("dejavu-sans-mono-24.fnt");
 

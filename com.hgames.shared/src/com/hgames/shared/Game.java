@@ -211,7 +211,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 				return false;
 		case CAN_GO:
 			current.move(element, d, map.fg);
-			updateMaps(player);
+			putMaps(player);
 			return true;
 		}
 		throw Utils.newUnmatchedISE(imr.getKind());
@@ -398,7 +398,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	}
 
 	@Override
-	public void updateMaps(boolean fow) {
+	public void putMaps(boolean fow) {
 		final Level.Layers<T> layers = current.getLayersToDrawFor(global, this.players);
 
 		// if (Global.DEBUG) {
@@ -428,6 +428,14 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		}
 
 		refresh(fow);
+	}
+
+	/**
+	 * Reputs all graphics components (except margins).
+	 */
+	public void putAll() {
+		putMaps(true);
+		putInfoPanel();
 	}
 
 	@Override
@@ -518,6 +526,11 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	 *            Whether to refresh the fog of war panel.
 	 */
 	protected abstract void refresh(final boolean fow);
+
+	/**
+	 * Rewrites the info panel to screen.
+	 */
+	protected abstract void putInfoPanel();
 
 	/**
 	 * Callback done when the level changes from depth {@code previous} to
@@ -706,16 +719,16 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		}
 	}
 
-	protected void buildAllPanels() {
-		final int infoPanelHeight = sizeManager.getInfoPanelHeight();
+	protected final void handleSizeManagerChange() {
+		current.setLayers(buildFreshLayers(sizeManager.getVisibleHorizontalCellsOfMap(),
+				sizeManager.getVisibleVerticallCellsOfMap()));
 
-		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG), buildMapPanel(MapPanels.Kind.FG),
-				buildMapPanel(MapPanels.Kind.LIGHTS), buildMapPanel(MapPanels.Kind.FOW));
+		buildAllPanels();
 
-		this.infoPanel = buildInfoPanel(sizeManager.getVisibleHorizontalCellsOfMap(), infoPanelHeight);
+		putAll();
 	}
 
-	protected Layers<T> buildFreshLayers(int width, int height) {
+	private Layers<T> buildFreshLayers(int width, int height) {
 		return new Layers<T>(width, height, buildFreshColorArray(width, height), buildFreshColorArray(width,
 				height), buildFreshColorArray(width, height));
 	}
@@ -727,6 +740,21 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		if (objs.length != width)
 			return false;
 		return objs[0].length == height;
+	}
+
+	private void buildAllPanels() {
+		final int infoPanelHeight = sizeManager.getInfoPanelHeight();
+
+		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG), buildMapPanel(MapPanels.Kind.FG),
+				buildMapPanel(MapPanels.Kind.LIGHTS), buildMapPanel(MapPanels.Kind.FOW));
+
+		final InfoPanel<T> existing = this.infoPanel;
+
+		this.infoPanel = buildInfoPanel(sizeManager.getVisibleHorizontalCellsOfMap(), infoPanelHeight);
+		if (existing != null) {
+			/* Do not lose previous content */
+			this.infoPanel.copyFrom(existing);
+		}
 	}
 
 	/**

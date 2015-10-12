@@ -1,5 +1,6 @@
 package com.hgames.shared;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -85,6 +86,13 @@ public class Utils {
 			return ((Collection<?>) it).size();
 		else
 			return 8;
+	}
+
+	public static <T> ArrayList<T> newArrayList(Iterator<? extends T> it) {
+		final ArrayList<T> result = new ArrayList<T>();
+		while (it.hasNext())
+			result.add(it.next());
+		return result;
 	}
 
 	public static IllegalStateException newUnmatchedISE(Enum<?> e) {

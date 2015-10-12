@@ -28,6 +28,7 @@ import squidpony.squidmath.RNG;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
+import com.hgames.shared.SizeManager;
 import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
@@ -317,6 +318,12 @@ public class Level<T extends IColor> {
 		contributeToTeamToCoords(ge);
 	}
 
+	/**
+	 * @param layers
+	 *            Layers whose size is
+	 *            {@link SizeManager#getVisibleHorizontalCellsOfMap()} and
+	 *            {@link SizeManager#getVisibleVerticallCellsOfMap()}.
+	 */
 	public void setLayers(Level.Layers<T> layers) {
 		this.layers = layers;
 	}

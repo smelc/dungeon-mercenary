@@ -24,7 +24,7 @@ import com.hgames.shared.color.IColorCenter;
  * 
  * @author Clément Hurlin
  */
-public class InfoPanel<T extends IColor> {
+public abstract class InfoPanel<T extends IColor> {
 
 	protected final IColorCenter<T> icf;
 	protected final ISquidPanel<T> backer;
@@ -162,6 +162,15 @@ public class InfoPanel<T extends IColor> {
 		if (!needsRefresh)
 			return;
 
+		clearAll();
+
+		reput();
+	}
+
+	/**
+	 * Writes {@code this} to screen.
+	 */
+	public void reput() {
 		/* Erase existing content */
 		clearAll();
 
@@ -173,12 +182,74 @@ public class InfoPanel<T extends IColor> {
 			final Line<T> fst = batch.get(0);
 			final T c = it.hasNext() ? fst.faded : fst.color;
 			for (Line<T> l : batch)
-				backer.put(0, y, l.getContent(), c);
-			y++;
+				backer.put(0, y++, l.getContent(), c);
 		}
 
 		backer.refresh();
 		needsRefresh = false;
+	}
+
+	/**
+	 * @param other
+	 */
+	public void copyFrom(InfoPanel<T> other) {
+		if (other.shown.isEmpty())
+			return;
+
+		if (!shown.isEmpty())
+			throw new IllegalStateException(
+					"Copying into an info panel makes sense only for a pristine panel");
+
+		final List<List<Line<T>>> copy = Utils.newArrayList(other.batchIterator());
+		final int width = backer.gridWidth();
+		for (int j = copy.size() - 1; 0 <= j; j--) {
+			final List<Line<T>> previous = copy.get(j);
+			if (previous.isEmpty())
+				continue;
+			boolean putable = true;
+			for (Line<T> line : previous) {
+				if (line.getContent().length() <= width)
+					continue;
+				else {
+					putable = false;
+					break;
+				}
+			}
+			if (!putable)
+				break;
+
+			final int id = getFreshID();
+			final int bound = previous.size();
+			for (int i = bound - 1; 0 <= i; i--)
+				/*
+				 * We add first, because we iterate over 'other' from its
+				 * earliest entry to its oldest one
+				 */
+				shown.addFirst(previous.get(i).clone(id));
+		}
+
+		needsRefresh = !shown.isEmpty();
+	}
+
+	/**
+	 * Deletes any content written to the screen by {@code this}.
+	 */
+	public abstract void clearAll();
+
+	/**
+	 * Clear all characters written so far. This method is needed to avoid that
+	 * (in a two lines panel); write {@code blahfoo} followed by
+	 * {@code write true} yields:
+	 * 
+	 * <pre>
+	 * blahfoo
+	 * trucfoo <- because trailing content of first previous line wasn't deleted.
+	 * </pre>
+	 */
+	public void squidClear() {
+		for (int x = 0; x < getWidth(); x++)
+			for (int y = 0; y < getHeight(); y++)
+				backer.clear(x, y);
 	}
 
 	/**
@@ -272,15 +343,6 @@ public class InfoPanel<T extends IColor> {
 			/* Flush last line */
 			result.add(rest);
 		return result;
-	}
-
-	protected void clearAll() {
-		final int width = getWidth();
-		final int height = getHeight();
-		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < height; y++)
-				backer.clear(x, y);
-		}
 	}
 
 	/**
@@ -400,6 +462,14 @@ public class InfoPanel<T extends IColor> {
 			repeats = 1;
 		}
 
+		private Line(String content, int id, T color, T faded, int repeats) {
+			this.content = content;
+			this.id = id;
+			this.color = color;
+			this.faded = faded;
+			this.repeats = repeats;
+		}
+
 		String getRawContent() {
 			return content;
 		}
@@ -409,6 +479,10 @@ public class InfoPanel<T extends IColor> {
 				return content;
 			else
 				return content + " (x" + repeats + ")";
+		}
+
+		protected Line<T> clone(int newID) {
+			return new Line<T>(content, newID, color, faded, repeats);
 		}
 
 		@Override

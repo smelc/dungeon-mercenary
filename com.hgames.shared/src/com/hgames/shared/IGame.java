@@ -81,7 +81,7 @@ public interface IGame<T extends IColor> {
 	 * @param fow
 	 *            Whether to update the fog of war map.
 	 */
-	public void updateMaps(boolean fow);
+	public void putMaps(boolean fow);
 
 	/**
 	 * @param player
