@@ -181,8 +181,10 @@ public abstract class InfoPanel<T extends IColor> {
 			assert !batch.isEmpty();
 			final Line<T> fst = batch.get(0);
 			final T c = it.hasNext() ? fst.faded : fst.color;
-			for (Line<T> l : batch)
+			for (Line<T> l : batch) {
+				squidClearLine(y);
 				backer.put(0, y++, l.getContent(), c);
+			}
 		}
 
 		backer.refresh();
@@ -236,6 +238,12 @@ public abstract class InfoPanel<T extends IColor> {
 	 */
 	public abstract void clearAll();
 
+	public void squidClearLine(int y) {
+		final int width = getWidth();
+		for (int x = 0; x < width; x++)
+			backer.clear(x, y);
+	}
+
 	/**
 	 * Clear all characters written so far. This method is needed to avoid that
 	 * (in a two lines panel); write {@code blahfoo} followed by
@@ -285,11 +293,13 @@ public abstract class InfoPanel<T extends IColor> {
 		final Iterator<Line<T>> it = shown.iterator();
 		final Line<T> fst = it.next();
 		int rmed = 0;
+		squidClearLine(rmed);
 		it.remove();
 		rmed++;
 		while (it.hasNext()) {
 			final Line<T> next = it.next();
 			if (next.id == fst.id) {
+				squidClearLine(rmed);
 				it.remove();
 				rmed++;
 			}

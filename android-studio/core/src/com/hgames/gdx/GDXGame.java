@@ -156,8 +156,6 @@ public class GDXGame extends Game<GDXColor> {
 		/* This call writes to our structure, but does not redraw the screen */
 		final boolean written = super.infoPanel.write(s, color);
 		if (written) {
-			/* Clear the screen */
-			super.infoPanel.squidClear();
 			/* Now draw */
 			super.infoPanel.reput();
 			needRendering = true;
