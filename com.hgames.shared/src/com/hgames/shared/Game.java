@@ -698,6 +698,16 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected abstract IEvent buildPlayerTurnEvent(IAnimateElement player);
 
+	/**
+	 * @param bottomLeft
+	 *            The margin's bottom left location (in pixels).
+	 * @param width
+	 *            The margin's width (in pixels).
+	 * @param height
+	 *            The margin's height (in pixels).
+	 */
+	protected abstract void drawMargin(Coord bottomLeft, int width, int height);
+
 	protected abstract T[][] buildFreshColorArray(int width, int height);
 
 	/**

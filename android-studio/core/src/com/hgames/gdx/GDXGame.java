@@ -13,11 +13,12 @@ import squidpony.squidmath.Coord;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture.TextureFilter;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -37,7 +38,7 @@ import com.hgames.shared.scheduling.IEvent;
  */
 public class GDXGame extends Game<GDXColor> {
 
-	protected final SpriteBatch batch;
+	// protected final SpriteBatch batch;
 	protected final Stage stage;
 	protected/* Never null after initialization */@Nullable Group group;
 
@@ -64,8 +65,8 @@ public class GDXGame extends Game<GDXColor> {
 		super(new GameInput<GDXColor>(gi.title, g, gi.screenSize, gi.desiredMapCellSize,
 				new GDXColorCenter(), new AMALevelGenerator(g), gi.players));
 
-		this.batch = gi.spriteBatch;
-		this.stage = new Stage(new ScreenViewport(), gi.spriteBatch);
+		// this.batch = gi.spriteBatch;
+		this.stage = new Stage(new ScreenViewport()); // , gi.spriteBatch);
 
 		this.inputProcessor = new GDXInputProcessor(this, new GDXKeysInterpretation());
 	}
@@ -96,19 +97,26 @@ public class GDXGame extends Game<GDXColor> {
 
 	public void render() {
 		if (needRendering || needMarginRendering) {
-			Gdx.gl.glClearColor(1, 0, 0, 1);
-			Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+			// Gdx.gl.glClearColor(1, 0, 0, 1);
+			// Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 			// // not sure if this is always needed...
 			// Gdx.gl.glEnable(GL20.GL_BLEND);
-			stage.draw();
 
 			if (needMarginRendering) {
-				/* FIXME CH DO IT */
+				if (0 < sizeManager.botMargin)
+					drawMargin(Coord.get(0, 0), sizeManager.screenWidth, sizeManager.botMargin);
+				if (0 < sizeManager.topMargin)
+					drawMargin(Coord.get(0, sizeManager.getTotalHeight() + sizeManager.botMargin),
+							sizeManager.screenWidth, sizeManager.topMargin);
+				if (0 < sizeManager.leftMargin)
+					drawMargin(Coord.get(0, 0), sizeManager.leftMargin, sizeManager.screenHeight);
+				if (0 < sizeManager.rightMargin)
+					drawMargin(Coord.get(sizeManager.leftMargin + sizeManager.getTotalWidth(), 0),
+							sizeManager.rightMargin, sizeManager.screenHeight);
+				needMarginRendering = false;
 			}
 
-			batch.begin();
-
-			batch.end();
+			stage.draw();
 		}
 	}
 
@@ -196,6 +204,17 @@ public class GDXGame extends Game<GDXColor> {
 	@Override
 	protected IEvent buildPlayerTurnEvent(IAnimateElement player) {
 		return new GDXPlayerTurnEvent(this, player);
+	}
+
+	@Override
+	protected void drawMargin(Coord bottomLeft, int width, int height) {
+		final ShapeRenderer sRender = new ShapeRenderer();
+		// sRender.setProjectionMatrix(batch.getProjectionMatrix());
+		sRender.begin(ShapeType.Filled);
+		sRender.setColor(colorCenter.get(15, 15, 15));
+		// sRender.set(ShapeType.Filled);
+		sRender.rect(bottomLeft.x, bottomLeft.y, width, height);
+		sRender.end();
 	}
 
 	@Override

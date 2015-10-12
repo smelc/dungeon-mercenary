@@ -144,6 +144,22 @@ public class SizeManager {
 		return (int) Math.floor(ratio);
 	}
 
+	/**
+	 * @return The total height of all elements, in pixels. Smaller or equal to
+	 *         {@link #screenHeight}.
+	 */
+	public int getTotalHeight() {
+		return (getInfoPanelHeight() + getNumberOfVerticalVisibleCells()) * cellHeight;
+	}
+
+	/**
+	 * @return The total width of all elements, in pixels. Smaller or equal to
+	 *         {@link #screenWidth}.
+	 */
+	public int getTotalWidth() {
+		return getNumberOfHorizontalVisibleCells() * cellWidth;
+	}
+
 	/*
 	 * The most minimal wide layout is the following (high screen):
 	 * 

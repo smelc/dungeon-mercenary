@@ -130,7 +130,9 @@ public interface IColorCenter<T extends IColor> {
 					return getWhite();
 				else {
 					assert level < 10 : "blood spatter should be in [0,10]";
-					return get(level * 20, 0, 0);
+					/* Looks good too */
+					// return get(level * 20, 0, 0);
+					return get(255, 0, 0, level * 20);
 				}
 			case GRID_ELEMENT:
 				final IGridElement ge = (IGridElement) icp.toIColorProvider();
