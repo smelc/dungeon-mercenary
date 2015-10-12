@@ -52,6 +52,7 @@ public class GDXGame extends Game<GDXColor> {
 	protected @Nullable SquidPanel infoPanel;
 
 	protected boolean needRendering;
+	protected boolean needMarginRendering = true;
 
 	protected InputProcessor inputProcessor;
 
@@ -60,7 +61,7 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	private GDXGame(GDXGameInput gi, Global g) {
-		super(new GameInput<GDXColor>(gi.title, g, gi.screenSize, gi.cellWidthAndHeight,
+		super(new GameInput<GDXColor>(gi.title, g, gi.screenSize, gi.desiredMapCellSize,
 				new GDXColorCenter(), new AMALevelGenerator(g), gi.players));
 
 		this.batch = gi.spriteBatch;
@@ -79,7 +80,7 @@ public class GDXGame extends Game<GDXColor> {
 		group.setSize(sizeManager.screenWidth, sizeManager.screenHeight);
 
 		/* At the bottom left */
-		group.setPosition(0, 0);
+		group.setPosition(sizeManager.leftMargin, sizeManager.botMargin);
 
 		group.addActorAt(0, mapBGPanel);
 		group.addActorAt(1, mapFGPanel);
@@ -94,12 +95,16 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	public void render() {
-		if (needRendering) {
+		if (needRendering || needMarginRendering) {
 			Gdx.gl.glClearColor(1, 0, 0, 1);
 			Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 			// // not sure if this is always needed...
 			// Gdx.gl.glEnable(GL20.GL_BLEND);
 			stage.draw();
+
+			if (needMarginRendering) {
+				/* FIXME CH DO IT */
+			}
 
 			batch.begin();
 
@@ -260,16 +265,16 @@ public class GDXGame extends Game<GDXColor> {
 		public final String title;
 		public final Coord screenSize;
 		public final Coord widthAndHeight;
-		public final Coord cellWidthAndHeight;
+		public final int desiredMapCellSize;
 		public final List<IPlayerInput> players;
 		public final SpriteBatch spriteBatch;
 
-		public GDXGameInput(String title, Coord screenSize, Coord widthAndHeight, Coord cellWidthAndHeight,
+		public GDXGameInput(String title, Coord screenSize, Coord widthAndHeight, int desiredMapCellSize,
 				List<IPlayerInput> players, SpriteBatch spriteBatch) {
 			this.screenSize = screenSize;
 			this.title = title;
 			this.widthAndHeight = widthAndHeight;
-			this.cellWidthAndHeight = cellWidthAndHeight;
+			this.desiredMapCellSize = desiredMapCellSize;
 			this.players = players;
 			this.spriteBatch = spriteBatch;
 		}

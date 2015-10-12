@@ -15,8 +15,20 @@ public class SizeManager {
 	/** In pixels */
 	public final int screenHeight;
 
+	public final int desiredMapCellSize;
+
 	public final int cellWidth;
 	public final int cellHeight;
+
+	/** The margin that is all along painted black, on the left */
+	public final int leftMargin;
+	/** The margin that is all along painted black, on the right */
+	public final int rightMargin;
+
+	/** The margin that is all along painted black, at the top */
+	public final int topMargin;
+	/** The margin that is all along painted black, at the bottom */
+	public final int botMargin;
 
 	/**
 	 * The width of the map. It may not be entirely visible (see
@@ -30,7 +42,23 @@ public class SizeManager {
 	 */
 	public static final int MAP_HEIGHT = 30;
 
-	public SizeManager(Coord screenSize, Coord cellWidthAndHeight) {
+	/** Valid map cell size, by increasing sizes */
+	protected static final int[] VALID_MAP_CELL_SIZES;
+
+	private static final int MIN_MAP_CELL_SIZE = 12;
+	private static final int MAX_MAP_CELL_SIZE = 34;
+
+	static {
+		final int diff = MAX_MAP_CELL_SIZE - MIN_MAP_CELL_SIZE;
+		VALID_MAP_CELL_SIZES = new int[diff / 2];
+		int now = MIN_MAP_CELL_SIZE;
+		for (int i = 0; i < VALID_MAP_CELL_SIZES.length; i++) {
+			VALID_MAP_CELL_SIZES[i] = now;
+			now += 2;
+		}
+	}
+
+	public SizeManager(Coord screenSize, int desiredMapCellSize) {
 		this.screenWidth = screenSize.x;
 		if (this.screenWidth < 0)
 			throw new IllegalStateException("Screen width should not be negative");
@@ -38,12 +66,26 @@ public class SizeManager {
 		if (this.screenHeight < 0)
 			throw new IllegalStateException("Screen height should not be negative");
 
-		this.cellWidth = cellWidthAndHeight.x;
-		if (this.cellWidth < 0)
-			throw new IllegalStateException("Cell width should not be negative");
-		this.cellHeight = cellWidthAndHeight.y;
-		if (this.cellHeight < 0)
-			throw new IllegalStateException("Cell height should not be negative");
+		if (desiredMapCellSize < 0)
+			throw new IllegalStateException("Desired cell size should not be negative");
+		this.desiredMapCellSize = desiredMapCellSize;
+
+		this.cellWidth = determineCellWidth(screenSize, desiredMapCellSize);
+		/* Cells are always squares for now */
+		this.cellHeight = this.cellWidth;
+
+		final int totalVerticalMargin = screenSize.y
+				- ((getVisibleHeightOfMap() + getInfoPanelHeight()) * cellHeight);
+		if (totalVerticalMargin < 0)
+			throw new IllegalStateException("Computation of layout is wrong");
+		this.botMargin = totalVerticalMargin / 2;
+		this.topMargin = Utils.isEven(totalVerticalMargin) ? botMargin : botMargin + 1;
+
+		final int totalHorizontalMargin = screenSize.x - (getVisibleWidthOfMap() * cellWidth);
+		if (totalHorizontalMargin < 0)
+			throw new IllegalStateException("Computation of layout is wrong");
+		this.leftMargin = totalHorizontalMargin / 2;
+		this.rightMargin = Utils.isEven(totalHorizontalMargin) ? leftMargin : leftMargin + 1;
 	}
 
 	/**
@@ -102,4 +144,53 @@ public class SizeManager {
 		return (int) Math.floor(ratio);
 	}
 
+	/*
+	 * The most minimal wide layout is the following (high screen):
+	 * 
+	 * A column on the left for the health bar and 6 horizontal map cells.
+	 * 
+	 * The most minimal high layout is the following (wide screen):
+	 * 
+	 * A line on the top for the info panel, 6 map cells, and a line at the
+	 * bottom for the health bar.
+	 */
+
+	private static int determineCellWidth(Coord screenSize, int desiredMapCellSize) {
+		int cellSize = desiredMapCellSize;
+		if (fits(screenSize, cellSize))
+			return cellSize;
+		else {
+			/* Try to decrease cell size */
+			int current = Utils.isEven(desiredMapCellSize) ? desiredMapCellSize : desiredMapCellSize++;
+			while (MIN_MAP_CELL_SIZE <= current) {
+				current -= 2;
+				if (fits(screenSize, current))
+					break;
+			}
+			if (!fits(screenSize, current))
+				throw new IllegalStateException(String.format("Screen is too small: %d x %d", screenSize.x,
+						screenSize.y));
+			return current;
+		}
+	}
+
+	/**
+	 * @param screenSize
+	 * @param mapCellSize
+	 * @return Whether {@code mapCellSize} fits the smallest layout for
+	 *         {@code screenSize}.
+	 */
+	/* We need at least 7 cells wide and 8 cells height */
+	private static boolean fits(Coord screenSize, int mapCellSize) {
+		final int minPixels;
+		if (screenSize.x < screenSize.y) {
+			/* 'High' setup */
+			minPixels = mapCellSize * 7;
+			return minPixels <= screenSize.x;
+		} else {
+			/* 'Wide setup */
+			minPixels = mapCellSize * 7;
+			return minPixels <= screenSize.y * 8;
+		}
+	}
 }

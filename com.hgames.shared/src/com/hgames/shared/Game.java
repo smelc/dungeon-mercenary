@@ -103,7 +103,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		if (gi.global == null || gi.icf == null || gi.lg == null)
 			throw new NullPointerException();
 
-		this.sizeManager = new SizeManager(gi.screenSize, gi.cellWidthAndHeight);
+		this.sizeManager = new SizeManager(gi.screenSize, gi.desiredMapCellSize);
 
 		this.global = gi.global;
 		this.colorCenter = gi.icf;
@@ -730,17 +730,17 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		/** The total size of the screen, in pixels */
 		public final Coord screenSize;
 		/** The size of cells */
-		public final Coord cellWidthAndHeight;
+		public final int desiredMapCellSize;
 		public final IColorCenter<T> icf;
 		public final LevelGenerator lg;
 		public final List<IPlayerInput> players;
 
-		public GameInput(String title, Global global, Coord screenSize, Coord cellWidthAndHeight,
+		public GameInput(String title, Global global, Coord screenSize, int desiredMapCellSize,
 				IColorCenter<T> icf, LevelGenerator lg, List<IPlayerInput> players) {
 			this.title = title;
 			this.global = global;
 			this.screenSize = screenSize;
-			this.cellWidthAndHeight = cellWidthAndHeight;
+			this.desiredMapCellSize = desiredMapCellSize;
 			this.icf = icf;
 			this.lg = lg;
 			this.players = players;

@@ -23,13 +23,18 @@ public class GdxApplicationAdapter extends ApplicationAdapter {
 
 	protected Coord screenSize;
 
-	protected int cellWidth;
-	protected int cellHeight;
+	protected final int desiredCellSize;
 
-	public GdxApplicationAdapter(Coord screenSize, int cellWidth, int cellHeight) {
+	/**
+	 * @param screenSize
+	 *            The size of the screen.
+	 * @param desiredCellSize
+	 *            The desired size of (map) cells, or {@code -1} to let the game
+	 *            choose.
+	 */
+	public GdxApplicationAdapter(Coord screenSize, int desiredCellSize) {
 		this.screenSize = screenSize;
-		this.cellWidth = cellWidth;
-		this.cellHeight = cellHeight;
+		this.desiredCellSize = desiredCellSize;
 	}
 
 	@Override
@@ -39,8 +44,8 @@ public class GdxApplicationAdapter extends ApplicationAdapter {
 		final List<IPlayerInput> players = new ArrayList<IPlayerInput>(1);
 		players.add(new IPlayerInput.Impl(IRace.DWARF, "tchoubitchou"));
 
-		final GDXGameInput gi = new GDXGameInput(Global.AMA_TITLE, screenSize, Coord.get(60, 30), Coord.get(
-				cellWidth, cellHeight), players, batch);
+		final GDXGameInput gi = new GDXGameInput(Global.AMA_TITLE, screenSize, Coord.get(60, 30),
+				desiredCellSize, players, batch);
 
 		this.game = new GDXGame(gi);
 
