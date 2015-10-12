@@ -320,6 +320,17 @@ public class Grid {
 	}
 
 	/**
+	 * {@code (x,y)} might not be valid.
+	 * 
+	 * @param x
+	 * @param y
+	 */
+	public void increaseBloodSpatter(int x, int y) {
+		if (x < map.length && y < map[0].length)
+			map[x][y].increaseBloodSpatter();
+	}
+
+	/**
 	 * @return For every cell, by how many static torches (i.e. in walls) this
 	 *         cell is lit.
 	 */

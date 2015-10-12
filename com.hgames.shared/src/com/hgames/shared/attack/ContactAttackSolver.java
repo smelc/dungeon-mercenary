@@ -75,11 +75,13 @@ public class ContactAttackSolver implements IAttackSolver {
 	 */
 	protected boolean hits(RNG stable, boolean first) {
 		final float accuracy = attacker.getRace().getAccuracy() * 0.987f;
-		final int defense = getDefense(attacked);
 		int dMod = 1;
-		for (int i = 0; i < defense; i++)
-			dMod *= 0.987;
-		final float hitProbability = accuracy * (defense * dMod);
+		{
+			final int defense = getDefense(attacked);
+			for (int i = 0; i < defense; i++)
+				dMod *= 0.987;
+		}
+		final float hitProbability = accuracy * dMod;
 		if (100 <= hitProbability)
 			return true;
 		else {
@@ -97,7 +99,7 @@ public class ContactAttackSolver implements IAttackSolver {
 			damage = w.getDamage().deal(stable);
 		if (0 < damage)
 			game.writeInInfoPanel(game.getGlobal().messages.dealtDamageWithTo(attacker, w, attacked), null);
-		bloodSpatter += damage / 5;
+		bloodSpatter += damage < 7 ? 1 : (damage / 7);
 		final int before = attacked.getHealth();
 		final int after = before - damage;
 		attacked.setHealth(after);

@@ -10,7 +10,6 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.panel.IColoredString;
 import squidpony.squidmath.RNG;
 
-import com.hgames.shared.IColorProvider;
 import com.hgames.shared.SquidLibCandidate;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.IGridColors;
@@ -124,8 +123,17 @@ public interface IColorCenter<T extends IColor> {
 		@Override
 		public T getColor(IColorProvider icp) {
 			switch (icp.getColorProviderKind()) {
+			case BLOOD_SPATTER:
+				final IBloodSpatterColorProvider bscp = (IBloodSpatterColorProvider) icp.toIColorProvider();
+				final int level = bscp.getBloodSpatterLevel();
+				if (level == 0)
+					return getWhite();
+				else {
+					assert level < 10 : "blood spatter should be in [0,10]";
+					return get(level * 20, 0, 0);
+				}
 			case GRID_ELEMENT:
-				final IGridElement ge = (IGridElement) icp;
+				final IGridElement ge = (IGridElement) icp.toIColorProvider();
 				switch (ge.getKind()) {
 				case ANIMATE:
 					final IAnimateElement ae = (IAnimateElement) ge;

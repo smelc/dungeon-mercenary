@@ -5,6 +5,7 @@ import java.util.Collection;
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.IRace;
+import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
@@ -253,6 +254,16 @@ public interface IAnimateElement extends IGridElement {
 		@Override
 		public Kind getKind() {
 			return Kind.ANIMATE;
+		}
+
+		@Override
+		public final IColorProvider.Kind getColorProviderKind() {
+			return IColorProvider.Kind.GRID_ELEMENT;
+		}
+
+		@Override
+		public final Object toIColorProvider() {
+			return this;
 		}
 
 		@Override

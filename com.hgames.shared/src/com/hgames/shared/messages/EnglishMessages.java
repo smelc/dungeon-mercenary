@@ -58,7 +58,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String pickUpOnRack(boolean you, String name, Item item) {
-		final int nbRunics = Item.Util.nbRunics(item);
+		final int nbRunics = Item.Util.nbNonVanillaRunics(item);
 		final String runics;
 		if (nbRunics == 0)
 			runics = "";
@@ -110,8 +110,8 @@ public class EnglishMessages implements IMessages {
 			return "great axe";
 		case HAMMER:
 			return "hammer";
-		case LONG_SWORD:
-			return "long sword";
+		case WARHAMMER:
+			return "war hammer";
 		case MONSTER_ONLY:
 			return "weird monster weapon";
 		case SWORD:
@@ -181,7 +181,7 @@ public class EnglishMessages implements IMessages {
 				break;
 			case FALCHION:
 			case SWORD:
-			case LONG_SWORD:
+			case WARHAMMER:
 				result.append("cut");
 				break;
 			case HAMMER:

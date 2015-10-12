@@ -16,11 +16,11 @@ import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 import com.hgames.shared.attack.ContactAttackSolver;
-import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.GreyCastleGridColors;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorCenter;
 import com.hgames.shared.grid.Constants;
+import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
@@ -166,7 +166,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 					return false;
 				} else {
 					/* Else 'element' is attacking 'bumpedInto' */
-					buildContactAttackSolver(element, bumpedInto).solve();
+					solve(element, bumpedInto);
 					return true;
 				}
 			} else {
@@ -179,7 +179,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 					 */
 					return false;
 				else {
-					buildContactAttackSolver(element, other).solve();
+					solve(element, other);
 					return true;
 				}
 			}
@@ -708,8 +708,46 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	 */
 	protected abstract void UIRun(Runnable r);
 
-	protected IAttackSolver buildContactAttackSolver(IAnimateElement attacker, IAnimateElement attacked) {
-		return new ContactAttackSolver(this, attacker, attacked);
+	protected void solve(IAnimateElement attacker, IAnimateElement attacked) {
+		final ContactAttackSolver cas = new ContactAttackSolver(this, attacker, attacked);
+		cas.solve();
+		final int bloodSpatter = cas.getBloodSpatter();
+		if (bloodSpatter == 0)
+			return;
+		Direction direction = null;
+		final Coord attackerCoord = attacker.toCoord();
+		final Coord attackedCoord = attacked.toCoord();
+		for (Direction d : Direction.values()) {
+			if (attackedCoord.translate(d).equals(attackerCoord)) {
+				direction = d.opposite();
+				break;
+			}
+		}
+		if (direction == null)
+			/* Weird, but let's not crash */
+			return;
+		final Grid grid = current.getGrid();
+		for (int i = 0; i < bloodSpatter; i++) {
+			Direction d = null;
+			switch (detail.nextInt(3)) {
+			case 0:
+				d = direction;
+				break;
+			case 1:
+				d = direction.clockwise();
+				break;
+			case 2:
+				d = direction.counterClockwise();
+				break;
+			}
+			if (d == null) {
+				/* Should not happen */
+				assert false;
+				continue;
+			}
+			final Coord c = attackedCoord.translate(d);
+			grid.increaseBloodSpatter(c.x, c.y);
+		}
 	}
 
 	private Layers<T> buildFreshLayers(int width, int height) {

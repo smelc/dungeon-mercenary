@@ -27,12 +27,12 @@ import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 import com.hgames.shared.Global;
-import com.hgames.shared.IColorProvider;
 import com.hgames.shared.IRace;
 import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorCenter;
+import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.grid.Grids;

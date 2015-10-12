@@ -50,7 +50,7 @@ public interface IWeapon extends Item {
 	 * @author Clément Hurlin
 	 */
 	public static enum Kind {
-		AXE, FALCHION, GREAT_AXE, HAMMER, MONSTER_ONLY, LONG_SWORD, SWORD;
+		AXE, FALCHION, GREAT_AXE, HAMMER, MONSTER_ONLY, WARHAMMER, SWORD;
 	}
 
 	/**

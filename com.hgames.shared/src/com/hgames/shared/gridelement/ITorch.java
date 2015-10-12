@@ -1,6 +1,6 @@
 package com.hgames.shared.gridelement;
 
-import com.hgames.shared.IColorProvider;
+import com.hgames.shared.color.IColorProvider;
 
 /**
  * @author Clément Hurlin
@@ -52,6 +52,11 @@ public interface ITorch extends IColorProvider {
 		@Override
 		public final IColorProvider.Kind getColorProviderKind() {
 			return IColorProvider.Kind.TORCH;
+		}
+
+		@Override
+		public final Object toIColorProvider() {
+			return this;
 		}
 
 	}

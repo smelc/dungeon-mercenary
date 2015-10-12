@@ -2,7 +2,7 @@ package com.hgames.shared.gridelement;
 
 import squidpony.squidmath.Coord;
 
-import com.hgames.shared.IColorProvider;
+import com.hgames.shared.color.IColorProvider;
 
 /**
  * Something that is on the grid.
@@ -93,11 +93,6 @@ public interface IGridElement extends IColorProvider {
 		@Override
 		public boolean isDead() {
 			return getHealth() <= 0;
-		}
-
-		@Override
-		public final IColorProvider.Kind getColorProviderKind() {
-			return IColorProvider.Kind.GRID_ELEMENT;
 		}
 
 	}

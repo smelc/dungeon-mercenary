@@ -1,5 +1,7 @@
 package com.hgames.shared.gridelement;
 
+import com.hgames.shared.color.IBloodSpatterColorProvider;
+import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridColors;
 
@@ -30,6 +32,8 @@ public interface IInanimateElement extends IGridElement {
 	 */
 	public void setForegroundColor(int colorIdx);
 
+	public void increaseBloodSpatter();
+
 	/**
 	 * @author Clément Hurlin
 	 */
@@ -42,6 +46,8 @@ public interface IInanimateElement extends IGridElement {
 		protected int fgColor;
 
 		protected final boolean isWall;
+
+		protected int bloodSpatter = 0;
 
 		/**
 		 * @param fgColor
@@ -61,16 +67,6 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
-		public void setArch() {
-			sym = Constants.ARCH;
-		}
-
-		@Override
-		public void setForegroundColor(int colorIdx) {
-			fgColor = colorIdx;
-		}
-
-		@Override
 		public int getX() {
 			return x;
 		}
@@ -83,6 +79,22 @@ public interface IInanimateElement extends IGridElement {
 		@Override
 		public final void setXY(int x, int y) {
 			throw new IllegalStateException("Cannot change the location of an inanimate element");
+		}
+
+		@Override
+		public void setArch() {
+			sym = Constants.ARCH;
+		}
+
+		@Override
+		public void setForegroundColor(int colorIdx) {
+			fgColor = colorIdx;
+		}
+
+		@Override
+		public void increaseBloodSpatter() {
+			if (bloodSpatter < 10)
+				bloodSpatter++;
 		}
 
 		@Override
@@ -121,8 +133,23 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
-		public final Kind getKind() {
-			return Kind.INANIMATE;
+		public IColorProvider.Kind getColorProviderKind() {
+			return bloodSpatter == 0 ? IColorProvider.Kind.GRID_ELEMENT : IColorProvider.Kind.BLOOD_SPATTER;
+		}
+
+		@Override
+		public Object toIColorProvider() {
+			if (getColorProviderKind() == IColorProvider.Kind.GRID_ELEMENT)
+				return this;
+			else {
+				assert 0 <= bloodSpatter && bloodSpatter <= 10;
+				return IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
+			}
+		}
+
+		@Override
+		public final IGridElement.Kind getKind() {
+			return IGridElement.Kind.INANIMATE;
 		}
 
 		@Override

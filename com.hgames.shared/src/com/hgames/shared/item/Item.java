@@ -2,9 +2,9 @@ package com.hgames.shared.item;
 
 import squidpony.panel.IColoredString;
 
-import com.hgames.shared.IColorProvider;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.messages.IMessages;
 
 /**
@@ -51,6 +51,11 @@ public interface Item extends IColorProvider {
 			return IColorProvider.Kind.ITEM;
 		}
 
+		@Override
+		public final Object toIColorProvider() {
+			return this;
+		}
+
 	}
 
 	/**
@@ -63,10 +68,12 @@ public interface Item extends IColorProvider {
 		 * @return The number of runics within {@code i} or {@code 0} if none or
 		 *         if it makes no sense for {@code i}.
 		 */
-		public static int nbRunics(Item i) {
+		public static int nbNonVanillaRunics(Item i) {
 			switch (i.getItemKind()) {
 			case WEAPON:
 				return ((IWeapon) i).nbRunics();
+			case ARMOR:
+				return ((IArmor) i).nbRunics();
 			}
 			throw Utils.newUnmatchedISE(i.getItemKind());
 		}

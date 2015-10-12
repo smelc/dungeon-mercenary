@@ -12,7 +12,8 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
 
-import com.hgames.shared.IColorProvider;
+import com.hgames.shared.color.IBloodSpatterColorProvider;
+import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.item.Item;
@@ -77,6 +78,11 @@ public interface IStackedGridElements {
 	 */
 	public void rmSeenBy(ITeam t);
 
+	/**
+	 * A blood spatter is in-between 0 (inclusive) and 10 (inclusive).
+	 */
+	public void increaseBloodSpatter();
+
 	public boolean isWall();
 
 	public Kind getKind();
@@ -137,6 +143,8 @@ public interface IStackedGridElements {
 		protected final @Nullable IGridElement below;
 
 		protected final Liquid liquid;
+
+		protected int bloodSpatter = 0;
 
 		/**
 		 * An instance containing nothing, that hasn't been seen by any team.
@@ -288,6 +296,7 @@ public interface IStackedGridElements {
 			}
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
+			result.setBloodSpatterLevel(bloodSpatter);
 			return result;
 		}
 
@@ -363,6 +372,7 @@ public interface IStackedGridElements {
 			final IStackedGridElements.Stackable result = new Stackable(gridConfig, a, r, w, o, b, liquid);
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
+			result.setBloodSpatterLevel(bloodSpatter);
 			return result;
 		}
 
@@ -381,9 +391,11 @@ public interface IStackedGridElements {
 		 */
 		public IStackedGridElements remove(boolean above, boolean rider, boolean walker, boolean onFloor,
 				boolean belowFloor) {
-			return new Stackable(gridConfig, above ? null : this.above, rider ? null : this.rider,
-					walker ? null : this.walker, onFloor ? null : this.onFloor, belowFloor ? null
-							: this.below, liquid);
+			final IStackedGridElements.Stackable result = new Stackable(gridConfig,
+					above ? null : this.above, rider ? null : this.rider, walker ? null : this.walker,
+					onFloor ? null : this.onFloor, belowFloor ? null : this.below, liquid);
+			result.setBloodSpatterLevel(bloodSpatter);
+			return result;
 		}
 
 		@Override
@@ -394,7 +406,17 @@ public interface IStackedGridElements {
 
 		@Override
 		public @Nullable IColorProvider getFGColorProvider() {
-			return toDraw();
+			final IGridElement ge = toDraw();
+			if (ge == null)
+				return IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
+			else
+				return ge;
+		}
+
+		@Override
+		public void increaseBloodSpatter() {
+			if (bloodSpatter < 10)
+				bloodSpatter++;
 		}
 
 		protected @Nullable IGridElement toDraw() {
@@ -423,6 +445,10 @@ public interface IStackedGridElements {
 			if (below != null)
 				result++;
 			return result;
+		}
+
+		private void setBloodSpatterLevel(int i) {
+			bloodSpatter = i;
 		}
 
 		@Override
@@ -471,9 +497,9 @@ public interface IStackedGridElements {
 			torch = t;
 		}
 
-//		public void setFGColor(Color c) {
-//			ge.setForegroundColor(c);
-//		}
+		// public void setFGColor(Color c) {
+		// ge.setForegroundColor(c);
+		// }
 
 		public int getX() {
 			return ge.getX();
@@ -534,6 +560,11 @@ public interface IStackedGridElements {
 		@Override
 		public final boolean canInitiallyPutWalker() {
 			return false;
+		}
+
+		@Override
+		public void increaseBloodSpatter() {
+			ge.increaseBloodSpatter();
 		}
 
 		/**
