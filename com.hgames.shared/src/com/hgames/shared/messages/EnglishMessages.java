@@ -57,6 +57,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youWield(IWeapon item) {
+		return String.format("You wield the " + present(item.getWeaponKind()));
+	}
+
+	@Override
 	public String pickUpOnRack(boolean you, String name, Item item) {
 		final int nbRunics = Item.Util.nbNonVanillaRunics(item);
 		final String runics;

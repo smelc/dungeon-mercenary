@@ -21,7 +21,9 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
+import com.hgames.shared.grid.Grids;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.Level;
@@ -50,7 +52,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected final String title;
 
-	protected final SizeManager sizeManager;
+	protected SizeManager sizeManager;
 
 	protected final IColorCenter<T> colorCenter;
 
@@ -67,7 +69,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected final LevelGenerator lg;
 
-	protected final MapPanels<T> map;
+	protected MapPanels<T> map;
 
 	protected final LinkedList<ICombinedPanel<T>> extraPanelStack;
 
@@ -75,7 +77,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected final Map<IMouseListener, Object> mouseListenerToConcrete;
 
-	protected final InfoPanel<T> infoPanel;
+	protected InfoPanel<T> infoPanel;
 
 	protected final List<Level<T>> levels;
 
@@ -113,17 +115,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		this.mouseListenersStack = new LinkedList<IMouseListener>();
 		this.mouseListenerToConcrete = new IdentityHashMap<IMouseListener, Object>();
 
-		final int infoPanelHeight = sizeManager.getInfoPanelHeight();
-
-		final int visibleWidthOfMap = sizeManager.getVisibleWidthOfMap();
-		final int visibleHeightOfMap = sizeManager.getVisibleHeightOfMap();
-
-		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG, visibleWidthOfMap,
-				visibleHeightOfMap), buildMapPanel(MapPanels.Kind.FG, visibleWidthOfMap, visibleHeightOfMap),
-				buildMapPanel(MapPanels.Kind.LIGHTS, visibleWidthOfMap, visibleHeightOfMap), buildMapPanel(
-						MapPanels.Kind.FOW, visibleWidthOfMap, visibleHeightOfMap));
-
-		this.infoPanel = buildInfoPanel(visibleWidthOfMap, infoPanelHeight);
+		buildAllPanels();
 
 		if (gi.players.isEmpty())
 			throw new IllegalStateException("There must be at least one player");
@@ -197,6 +189,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 			final Inventory inventory = element.getInventory();
 			if (inventory != null) {
 				if (inventory.acceptAdditional(item.getItemKind())) {
+					final boolean weapon = item.getItemKind() == Item.Kind.WEAPON;
+					final boolean autoPickup = inventory.isFirstHandFree() || inventory.isSecondHandFree();
 					inventory.add(item);
 					bifrmr.wall.replaceItemOnRack(null);
 					final Coord rack = element.toCoord().translate(d);
@@ -204,6 +198,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 					if (element.isPlayer()) {
 						infoPanel.write(global.messages.pickUpOnRack(players.size() == 1, element.getName(),
 								item));
+						if (weapon && autoPickup)
+							infoPanel.write(global.messages.youWield((IWeapon) item));
 						refreshInfoPanel();
 					}
 					return true;
@@ -428,8 +424,13 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	public void updateMaps(boolean fow) {
 		final Level.Layers<T> layers = current.getLayersToDrawFor(global, this.players);
 
-		final int width = sizeManager.getVisibleWidthOfMap();
-		final int height = sizeManager.getVisibleHeightOfMap();
+		if (Global.DEBUG) {
+			System.out.println("Displaying:");
+			System.out.println(Grids.printc(layers.symbols));
+		}
+
+		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
+		final int height = sizeManager.getVisibleVerticallCellsOfMap();
 
 		assert hasMapSize(layers.bgColors);
 		assert hasMapSize(layers.fow);
@@ -450,15 +451,6 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		}
 
 		refresh(fow);
-	}
-
-	private <U> boolean hasMapSize(U[][] objs) {
-		final int width = sizeManager.getVisibleWidthOfMap();
-		final int height = sizeManager.getVisibleHeightOfMap();
-
-		if (objs.length != width)
-			return false;
-		return objs[0].length == height;
 	}
 
 	@Override
@@ -527,9 +519,9 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		return novel;
 	}
 
-	private LevelInput<T> buildLevelInput() {
-		final int width = sizeManager.getVisibleWidthOfMap();
-		final int height = sizeManager.getVisibleHeightOfMap();
+	protected LevelInput<T> buildLevelInput() {
+		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
+		final int height = sizeManager.getVisibleVerticallCellsOfMap();
 		return new Level.LevelInput<T>(colorCenter, buildFreshLayers(width, height), buildFreshColorArray(
 				SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT));
 	}
@@ -648,6 +640,11 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		return new ICombinedPanel.Impl<T>(bg, fg, panelWidth, panelHeight);
 	}
 
+	protected final ISquidPanel<T> buildMapPanel(MapPanels.Kind k) {
+		return buildMapPanel(k, sizeManager.getVisibleHorizontalCellsOfMap(),
+				sizeManager.getVisibleVerticallCellsOfMap());
+	}
+
 	/**
 	 * This method is called during construction
 	 */
@@ -760,9 +757,27 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		}
 	}
 
-	private Layers<T> buildFreshLayers(int width, int height) {
+	protected void buildAllPanels() {
+		final int infoPanelHeight = sizeManager.getInfoPanelHeight();
+
+		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG), buildMapPanel(MapPanels.Kind.FG),
+				buildMapPanel(MapPanels.Kind.LIGHTS), buildMapPanel(MapPanels.Kind.FOW));
+
+		this.infoPanel = buildInfoPanel(sizeManager.getVisibleHorizontalCellsOfMap(), infoPanelHeight);
+	}
+
+	protected Layers<T> buildFreshLayers(int width, int height) {
 		return new Layers<T>(width, height, buildFreshColorArray(width, height), buildFreshColorArray(width,
 				height), buildFreshColorArray(width, height));
+	}
+
+	private <U> boolean hasMapSize(U[][] objs) {
+		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
+		final int height = sizeManager.getVisibleVerticallCellsOfMap();
+
+		if (objs.length != width)
+			return false;
+		return objs[0].length == height;
 	}
 
 	/**

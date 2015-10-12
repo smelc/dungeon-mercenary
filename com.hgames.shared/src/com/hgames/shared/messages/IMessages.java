@@ -44,6 +44,8 @@ public interface IMessages {
 
 	public String yourTeammateLikesThisCaress();
 
+	public String youWield(IWeapon item);
+
 	public String dealtDamageWithTo(IAnimateElement attacker, @Nullable IWeapon w, IAnimateElement attacked);
 
 	public String inventoryIsFull();

@@ -30,6 +30,9 @@ public class SizeManager {
 	/** The margin that is all along painted black, at the bottom */
 	public final int botMargin;
 
+	/** The number of times the user pressed '-' or '+' */
+	protected final int userCellSizeOffset;
+
 	/**
 	 * The width of the map. It may not be entirely visible (see
 	 * {@link #getNumberOfHorizontalVisibleCells()}).
@@ -59,6 +62,10 @@ public class SizeManager {
 	}
 
 	public SizeManager(Coord screenSize, int desiredMapCellSize) {
+		this(screenSize, desiredMapCellSize, 0);
+	}
+
+	private SizeManager(Coord screenSize, int desiredMapCellSize, int userCellSizeOffset) {
 		this.screenWidth = screenSize.x;
 		if (this.screenWidth < 0)
 			throw new IllegalStateException("Screen width should not be negative");
@@ -70,31 +77,57 @@ public class SizeManager {
 			throw new IllegalStateException("Desired cell size should not be negative");
 		this.desiredMapCellSize = desiredMapCellSize;
 
-		this.cellWidth = determineCellWidth(screenSize, desiredMapCellSize);
+		this.userCellSizeOffset = userCellSizeOffset;
+
+		this.cellWidth = determineCellWidth(screenSize, desiredMapCellSize, userCellSizeOffset);
 		/* Cells are always squares for now */
 		this.cellHeight = this.cellWidth;
 
-		final int totalVerticalMargin = screenSize.y
-				- ((getVisibleHeightOfMap() + getInfoPanelHeight()) * cellHeight);
+		final int totalVerticalMargin = screenSize.y - (getNumberOfVerticalVisibleCells() * cellHeight);
 		if (totalVerticalMargin < 0)
 			throw new IllegalStateException("Computation of layout is wrong");
 		this.botMargin = totalVerticalMargin / 2;
 		this.topMargin = Utils.isEven(totalVerticalMargin) ? botMargin : botMargin + 1;
 
-		final int totalHorizontalMargin = screenSize.x - (getVisibleWidthOfMap() * cellWidth);
+		final int totalHorizontalMargin = screenSize.x - (getNumberOfHorizontalVisibleCells() * cellWidth);
 		if (totalHorizontalMargin < 0)
 			throw new IllegalStateException("Computation of layout is wrong");
 		this.leftMargin = totalHorizontalMargin / 2;
 		this.rightMargin = Utils.isEven(totalHorizontalMargin) ? leftMargin : leftMargin + 1;
+
+		System.out.println(String.format("Screen size: %d x %d", screenWidth, screenHeight));
+
+		System.out.println(String.format("Displaying %d map cells horizontally",
+				getNumberOfHorizontalVisibleCells()));
+		System.out.println(String.format("Displaying %d map cells vertically",
+				getNumberOfVerticalVisibleCells()));
+		System.out.println("left margin: " + leftMargin);
+		System.out.println("right margin: " + rightMargin);
+		System.out.println("top margin: " + topMargin);
+		System.out.println("bottom margin: " + botMargin);
+
+		assert getTotalWidth() < screenWidth;
+		assert getTotalHeight() < screenHeight;
+
+		assert leftMargin + (getNumberOfHorizontalVisibleCells() * cellWidth) + rightMargin == screenWidth;
+		assert botMargin + (getNumberOfVerticalVisibleCells() * cellHeight) + topMargin == screenHeight;
+
+		assert getNumberOfVerticalVisibleCells() == getVisibleVerticallCellsOfMap() + getInfoPanelHeight() : String
+				.format("Number of vertical cells: %d. It differs from %d + %d (number of vertical map cells + info panel height)",
+						getNumberOfVerticalVisibleCells(), getVisibleVerticallCellsOfMap(),
+						getInfoPanelHeight());
+
+		assert leftMargin + (getVisibleHorizontalCellsOfMap() * cellWidth) + rightMargin == screenWidth;
+		assert botMargin + ((getVisibleVerticallCellsOfMap() + getInfoPanelHeight()) * cellHeight)
+				+ topMargin == screenHeight;
 	}
 
 	/**
 	 * @return The number of cells of the maps that are visible vertically, now.
 	 */
 	/* If this method is changed, then so should be #getInfoPanelHeight() */
-	public int getVisibleHeightOfMap() {
-		final double d = screenHeight / cellHeight;
-		final int nbCells = (int) Math.floor(d);
+	public int getVisibleVerticallCellsOfMap() {
+		final int nbCells = getNumberOfVerticalVisibleCells();
 
 		if (nbCells <= 12)
 			return nbCells - 1;
@@ -108,19 +141,18 @@ public class SizeManager {
 	 * @return The number of cells of the maps that are visible horizontally,
 	 *         now.
 	 */
-	public int getVisibleWidthOfMap() {
-		final double d = screenWidth / cellWidth;
-		return (int) Math.floor(d);
+	public int getVisibleHorizontalCellsOfMap() {
+		return getNumberOfHorizontalVisibleCells();
 	}
 
 	/**
 	 * @return The number of cells (vertically) of the info panel.
 	 */
 	public int getInfoPanelHeight() {
-		final int visibleMapHeight = getVisibleHeightOfMap();
-		if (visibleMapHeight <= 11)
+		final int nbCells = getNumberOfVerticalVisibleCells();
+		if (nbCells <= 12)
 			return 1;
-		else if (visibleMapHeight <= 23)
+		else if (nbCells <= 24)
 			return 2;
 		else
 			return 3;
@@ -128,17 +160,25 @@ public class SizeManager {
 
 	/**
 	 * @return The bottom left location, in pixels, of the info panel. (0,0) is
-	 *         the bottom left.
+	 *         the bottom left. Margin-aware.
 	 */
 	public Coord getInfoPanelBottomLeftCorner() {
-		return Coord.get(0, getVisibleWidthOfMap() * cellHeight);
+		return Coord.get(leftMargin, botMargin + (getVisibleVerticallCellsOfMap() * cellHeight));
 	}
 
+	/**
+	 * @return The total number of cells, horizontally. Includes the map and
+	 *         every other elements.
+	 */
 	public int getNumberOfHorizontalVisibleCells() {
 		final double ratio = screenWidth / cellWidth;
 		return (int) Math.floor(ratio);
 	}
 
+	/**
+	 * @return The total number of cells, vertically. Includes the map and every
+	 *         other elements.
+	 */
 	public int getNumberOfVerticalVisibleCells() {
 		final double ratio = screenHeight / cellHeight;
 		return (int) Math.floor(ratio);
@@ -146,18 +186,32 @@ public class SizeManager {
 
 	/**
 	 * @return The total height of all elements, in pixels. Smaller or equal to
-	 *         {@link #screenHeight}.
+	 *         {@link #screenHeight}. Doesn't include margins.
 	 */
 	public int getTotalHeight() {
-		return (getInfoPanelHeight() + getNumberOfVerticalVisibleCells()) * cellHeight;
+		return getNumberOfVerticalVisibleCells() * cellHeight;
 	}
 
 	/**
 	 * @return The total width of all elements, in pixels. Smaller or equal to
-	 *         {@link #screenWidth}.
+	 *         {@link #screenWidth}. Doesn't include margins.
 	 */
 	public int getTotalWidth() {
 		return getNumberOfHorizontalVisibleCells() * cellWidth;
+	}
+
+	public boolean acceptsCellSizeOffset(IGame<?> game, boolean plus) {
+		try {
+			final SizeManager novel = clone(plus);
+			return game.hasFontForCellOfSize(novel.cellHeight);
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
+	public SizeManager clone(boolean userPlusOffset) {
+		return new SizeManager(Coord.get(screenWidth, screenHeight), desiredMapCellSize, userCellSizeOffset
+				+ (userPlusOffset ? 1 : -1));
 	}
 
 	/*
@@ -171,8 +225,9 @@ public class SizeManager {
 	 * bottom for the health bar.
 	 */
 
-	private static int determineCellWidth(Coord screenSize, int desiredMapCellSize) {
-		int cellSize = desiredMapCellSize;
+	private static int determineCellWidth(Coord screenSize, int desiredMapCellSize, int userCellSizeOffset) {
+		int cellSize = desiredMapCellSize + userCellSizeOffset * 2;
+
 		if (fits(screenSize, cellSize))
 			return cellSize;
 		else {

@@ -13,6 +13,7 @@ import squidpony.squidmath.Coord;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture.TextureFilter;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -24,6 +25,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
+import com.hgames.shared.Utils;
 import com.hgames.shared.andmyaxe.AMALevelGenerator;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.mouse.IMouseListener;
@@ -39,8 +41,7 @@ import com.hgames.shared.scheduling.IEvent;
 public class GDXGame extends Game<GDXColor> {
 
 	// protected final SpriteBatch batch;
-	protected final Stage stage;
-	protected/* Never null after initialization */@Nullable Group group;
+	protected Stage stage;
 
 	protected @Nullable SquidPanel mapBGPanel;
 
@@ -51,6 +52,8 @@ public class GDXGame extends Game<GDXColor> {
 	protected @Nullable SquidPanel mapFowPanel;
 
 	protected @Nullable SquidPanel infoPanel;
+
+	protected boolean pendingResize = false;
 
 	protected boolean needRendering;
 	protected boolean needMarginRendering = true;
@@ -66,7 +69,7 @@ public class GDXGame extends Game<GDXColor> {
 				new GDXColorCenter(), new AMALevelGenerator(g), gi.players));
 
 		// this.batch = gi.spriteBatch;
-		this.stage = new Stage(new ScreenViewport()); // , gi.spriteBatch);
+		this.stage = buildStage();
 
 		this.inputProcessor = new GDXInputProcessor(this, new GDXKeysInterpretation());
 	}
@@ -76,26 +79,20 @@ public class GDXGame extends Game<GDXColor> {
 
 		updateMaps(true);
 
-		this.group = new Group();
-		/* FIXME CH Required ? */
-		group.setSize(sizeManager.screenWidth, sizeManager.screenHeight);
-
-		/* At the bottom left */
-		group.setPosition(sizeManager.leftMargin, sizeManager.botMargin);
-
-		group.addActorAt(0, mapBGPanel);
-		group.addActorAt(1, mapFGPanel);
-		group.addActorAt(2, mapLightsPanel);
-		group.addActorAt(3, mapFowPanel);
-
-		stage.addActor(group);
-
-		stage.addActor(infoPanel);
-
-		needRendering = true;
+		initLayout();
 	}
 
 	public void render() {
+		if (pendingResize) {
+			/* Repaint everything in black */
+			Gdx.gl.glClearColor(0, 0, 0, 1);
+			Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+			pendingResize = false;
+
+			needRendering = true;
+			needMarginRendering = true;
+		}
+
 		if (needRendering || needMarginRendering) {
 			// Gdx.gl.glClearColor(1, 0, 0, 1);
 			// Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
@@ -153,6 +150,40 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	@Override
+	public boolean hasFontForCellOfSize(int sz) {
+		if (!Utils.isEven(sz))
+			return false;
+		else
+			return sz == 12 || (24 <= sz && sz <= 34);
+	}
+
+	public boolean acceptsCellSizeOffset(boolean plus) {
+		return sizeManager.acceptsCellSizeOffset(this, plus);
+	}
+
+	public void handleCellSizeOffset(Boolean offset) {
+		/* To repaint everything black */
+		pendingResize = true;
+		needRendering = true;
+		needMarginRendering = true;
+
+		/* Cleanup existing state */
+		stage.dispose();
+
+		/* Change size */
+		sizeManager = sizeManager.clone(offset);
+
+		current.setLayers(buildFreshLayers(sizeManager.getNumberOfHorizontalVisibleCells(),
+				sizeManager.getNumberOfVerticalVisibleCells()));
+
+		/* Build new state */
+		stage = buildStage();
+
+		buildAllPanels();
+		initLayout();
+	}
+
+	@Override
 	protected ISquidPanel<GDXColor> buildMapPanel(MapPanels.Kind kind, int width, int height) {
 		final SquidPanel sp = buildSquidPanel(width, height);
 		switch (kind) {
@@ -175,8 +206,6 @@ public class GDXGame extends Game<GDXColor> {
 	@Override
 	protected InfoPanel<GDXColor> buildInfoPanel(int width, int height) {
 		infoPanel = buildSquidPanel(width, height);
-		final Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeftCorner();
-		infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
 		return new InfoPanel<GDXColor>(colorCenter, new ForwardingGDXPanel(infoPanel, colorCenter));
 	}
 
@@ -209,10 +238,8 @@ public class GDXGame extends Game<GDXColor> {
 	@Override
 	protected void drawMargin(Coord bottomLeft, int width, int height) {
 		final ShapeRenderer sRender = new ShapeRenderer();
-		// sRender.setProjectionMatrix(batch.getProjectionMatrix());
 		sRender.begin(ShapeType.Filled);
-		sRender.setColor(colorCenter.get(15, 15, 15));
-		// sRender.set(ShapeType.Filled);
+		sRender.setColor(colorCenter.get(30, 30, 30));
 		sRender.rect(bottomLeft.x, bottomLeft.y, width, height);
 		sRender.end();
 	}
@@ -227,12 +254,48 @@ public class GDXGame extends Game<GDXColor> {
 		r.run();
 	}
 
+	private void initLayout() {
+		{
+			final Group mapGroup = new Group();
+			/* FIXME CH Required ? */
+			mapGroup.setSize(sizeManager.getTotalWidth(), sizeManager.getTotalHeight());
+
+			/* At the bottom left */
+			mapGroup.setPosition(sizeManager.leftMargin, sizeManager.botMargin);
+
+			mapGroup.addActorAt(0, mapBGPanel);
+			mapGroup.addActorAt(1, mapFGPanel);
+			mapGroup.addActorAt(2, mapLightsPanel);
+			mapGroup.addActorAt(3, mapFowPanel);
+
+			stage.addActor(mapGroup);
+		}
+
+		{
+			/* Yep a group, otherwise setPosition does not work */
+			final Group g = new Group();
+			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeftCorner();
+			g.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
+			g.addActorAt(4, infoPanel);
+
+			stage.addActor(g);
+		}
+
+		needMarginRendering = true;
+		needRendering = true;
+	}
+
+	private Stage buildStage() {
+		return new Stage(new ScreenViewport());
+	}
+
 	private SquidPanel buildSquidPanel(int panelWidth, int panelHeight) {
 		TextCellFactory tcf = new TextCellFactory();
 
 		final int cellWidth = sizeManager.cellWidth;
 		final int cellHeight = sizeManager.cellHeight;
 
+		/* Must be coherent with #hasFontOfSize() */
 		if (cellWidth == cellHeight) {
 			if (cellWidth == 12) {
 				tcf = tcf.defaultSquareFont();
@@ -241,7 +304,7 @@ public class GDXGame extends Game<GDXColor> {
 				/* Uses the default font in libgdx */
 				tcf = tcf.font(new BitmapFont());
 				tcf = tcf.initByFont();
-			} else if (cellWidth == 26 || cellWidth == 34) {
+			} else if (24 <= cellWidth && cellWidth <= 34 && Utils.isEven(cellWidth)) {
 				// tcf = tcf.font("Zodiac-Square-24x24.fnt");
 				// tcf = tcf.font("dejavu-sans-mono-24.fnt");
 
@@ -253,19 +316,8 @@ public class GDXGame extends Game<GDXColor> {
 				tcf = tcf.initBySize();
 				for (TextureRegion region : font.getRegions())
 					region.getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
-
-				// Texture texture = new
-				// Texture(Gdx.files.internal("dejavu-sans-mono-24.png"));
-				// texture.setFilter(TextureFilter.MipMapLinearLinear,
-				// TextureFilter.Linear);
-				// BitmapFont font = new
-				// BitmapFont(Gdx.files.internal("dejavu-sans-mono-24.fnt"),
-				// new TextureRegion(texture), false);
-				// tcf = tcf.font(font);
-
 			} else
-				throw new IllegalStateException("Only supported cell size: 12, 15, and 24. Received: "
-						+ cellWidth);
+				throw new IllegalArgumentException("No font for cell of size " + cellWidth);
 		} else
 			throw new IllegalStateException("Non square cells aren't supported");
 		tcf = tcf.width(cellWidth).height(cellHeight);
@@ -286,6 +338,7 @@ public class GDXGame extends Game<GDXColor> {
 		public final Coord widthAndHeight;
 		public final int desiredMapCellSize;
 		public final List<IPlayerInput> players;
+		/* FIXME CH DELETE ME ? */
 		public final SpriteBatch spriteBatch;
 
 		public GDXGameInput(String title, Coord screenSize, Coord widthAndHeight, int desiredMapCellSize,

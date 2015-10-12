@@ -40,6 +40,10 @@ public interface Inventory {
 	 */
 	public @Nullable IWeapon getSecondWieldedWeapon();
 
+	public boolean isFirstHandFree();
+
+	public boolean isSecondHandFree();
+
 	public boolean isWielded(Item i);
 
 	/**
@@ -166,6 +170,16 @@ public interface Inventory {
 		}
 
 		@Override
+		public boolean isFirstHandFree() {
+			return firstHand == null;
+		}
+
+		@Override
+		public boolean isSecondHandFree() {
+			return secondHand == null;
+		}
+
+		@Override
 		public boolean isWielded(Item i) {
 			return firstHand == i;
 		}
@@ -185,9 +199,15 @@ public interface Inventory {
 		public void add(Item item) {
 			switch (item.getItemKind()) {
 			case WEAPON:
-				if (add(weapons, (IWeapon) item))
+				final IWeapon w = (IWeapon) item;
+				if (add(weapons, w)) {
+					if (firstHand == null)
+						/* Automatically equip it */
+						firstHand = w;
+					else if (secondHand == null)
+						secondHand = w;
 					return;
-				else
+				} else
 					throw new IllegalStateException("This inventory cannot receive an additional weapon");
 			case ARMOR:
 				if (add(armors, (IArmor) item))

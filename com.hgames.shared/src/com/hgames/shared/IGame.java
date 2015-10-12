@@ -88,4 +88,11 @@ public interface IGame<T extends IColor> {
 	 *            A player with a non-{@code null} inventory.
 	 */
 	public void openInventory(IAnimateElement player);
+
+	/**
+	 * @param sz
+	 * @return {@code true} if this game has a font for cells of size {@code sz}.
+	 */
+	public boolean hasFontForCellOfSize(int sz);
+
 }

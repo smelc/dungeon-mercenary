@@ -48,12 +48,20 @@ public class GDXInputProcessor implements InputProcessor {
 		}
 
 		final Direction d = ki.getDirection(character);
-		if (d == null)
-			return false;
+		if (d != null) {
+			gdxGame.tryMove(d);
+			return true;
+		}
 
-		gdxGame.tryMove(d);
+		final Boolean offset = ki.isOffset(character);
+		if (offset != null) {
+			if (gdxGame.acceptsCellSizeOffset(offset))
+				gdxGame.handleCellSizeOffset(offset);
+			return true;
+		}
 
-		return true;
+		/* Unrecognized */
+		return false;
 	}
 
 	@Override

@@ -58,4 +58,11 @@ public class GdxApplicationAdapter extends ApplicationAdapter {
 	public void render() {
 		game.render();
 	}
+
+	@Override
+	public void resize(int width, int height) {
+//		game.resize(width, height);
+	}
+
+	
 }

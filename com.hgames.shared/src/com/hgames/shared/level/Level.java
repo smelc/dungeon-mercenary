@@ -97,7 +97,7 @@ public class Level<T extends IColor> {
 	 * The value returned by {@link #getLayersToDrawFor(Global, Collection)}.
 	 * Highly mutable.
 	 */
-	protected final Layers<T> layers;
+	protected Layers<T> layers;
 
 	protected final double torchesRadius;
 
@@ -317,6 +317,10 @@ public class Level<T extends IColor> {
 		contributeToTeamToCoords(ge);
 	}
 
+	public void setLayers(Level.Layers<T> layers) {
+		this.layers = layers;
+	}
+
 	/**
 	 * Moves {@code ge} by {@code d}. The move must be valid already.
 	 * 
@@ -423,12 +427,12 @@ public class Level<T extends IColor> {
 					topY = 0;
 				else {
 					if (MAP_HEIGHT <= r + height)
-						topY = (MAP_HEIGHT - 1) - height;
+						topY = (MAP_HEIGHT -1) - height;
 					else
 						/* We're good to go */
 						topY = r;
 				}
-				assert 0 < topY && topY + height < MAP_HEIGHT;
+				assert 0 <= topY && topY + height < MAP_HEIGHT;
 			}
 		}
 
@@ -969,8 +973,10 @@ public class Level<T extends IColor> {
 	public static final class LevelInput<T extends IColor> {
 
 		public final IColorCenter<T> icf;
+
 		/** Arrays in this object have the size of the number of visible cells */
 		public final Level.Layers<T> layers;
+
 		/** This array has the map's size */
 		public final T[][] array;
 
