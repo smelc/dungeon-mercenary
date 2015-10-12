@@ -46,6 +46,8 @@ public interface IMessages {
 
 	public String youWield(IWeapon item);
 
+	public String youKill(MKind monsterKind);
+
 	public String dealtDamageWithTo(IAnimateElement attacker, @Nullable IWeapon w, IAnimateElement attacked);
 
 	public String inventoryIsFull();

@@ -113,7 +113,7 @@ public class Level<T extends IColor> {
 	 * This map is complete, it neither misses a team, nor a monster; and is
 	 * always up-to-date.
 	 */
-	protected final Map<ITeam, Set<Coord>> teamToCoords = new HashMap<ITeam, Set<Coord>>(2);
+	protected final Map<ITeam, HashSet<Coord>> teamToCoords = new HashMap<ITeam, HashSet<Coord>>(2);
 
 	/** Fogs of war, by decreasing darkness */
 	protected final List<T> fows;
@@ -346,13 +346,26 @@ public class Level<T extends IColor> {
 		mapPanel.put(newx, newy, charMap[newx][newy]);
 
 		final ITeam team = ge.getTeam();
-		Set<Coord> coords = teamToCoords.get(team);
+		HashSet<Coord> coords = teamToCoords.get(team);
 		if (coords == null) {
 			coords = new HashSet<>(team.isMonsterTeam() ? 32 : 2);
 			teamToCoords.put(team, coords);
 		}
 		coords.remove(Coord.get(oldx, oldy));
 		coords.add(Coord.get(newx, newy));
+	}
+
+	/**
+	 * Do all things required to be done when a monster dies.
+	 * 
+	 * @param monster
+	 */
+	public void monsterKilledJustNow(IAnimateElement monster) {
+		assert !monster.isPlayer();
+		assert monster.getHealth() <= 0;
+		final boolean rmed = teamToCoords.get(monster.getTeam()).remove(monster.toCoord());
+		assert rmed : "Monster's position wasn't correctly in the cache";
+		grid.killedJustNow(monster);
 	}
 
 	/**
@@ -427,7 +440,7 @@ public class Level<T extends IColor> {
 					topY = 0;
 				else {
 					if (MAP_HEIGHT <= r + height)
-						topY = (MAP_HEIGHT -1) - height;
+						topY = (MAP_HEIGHT - 1) - height;
 					else
 						/* We're good to go */
 						topY = r;
@@ -550,7 +563,7 @@ public class Level<T extends IColor> {
 		assert teamToCoords.containsKey(team);
 		if (teamToCoords.size() == 2) {
 			/* Yummy, there'll be little allocations */
-			for (Map.Entry<ITeam, Set<Coord>> entry : teamToCoords.entrySet()) {
+			for (Map.Entry<ITeam, ? extends Set<Coord>> entry : teamToCoords.entrySet()) {
 				if (!entry.getKey().equals(team))
 					return Collections.unmodifiableSet(entry.getValue());
 			}
@@ -558,7 +571,7 @@ public class Level<T extends IColor> {
 		} else {
 			/* :-( */
 			final Set<Coord> result = new HashSet<>(32);
-			for (Map.Entry<ITeam, Set<Coord>> entry : teamToCoords.entrySet()) {
+			for (Map.Entry<ITeam, ? extends Set<Coord>> entry : teamToCoords.entrySet()) {
 				if (!entry.getKey().equals(team))
 					result.addAll(entry.getValue());
 			}
@@ -957,7 +970,7 @@ public class Level<T extends IColor> {
 
 	private void contributeToTeamToCoords(IAnimateElement e) {
 		final ITeam team = e.getTeam();
-		Set<Coord> coords = teamToCoords.get(team);
+		HashSet<Coord> coords = teamToCoords.get(team);
 		if (coords == null) {
 			coords = new HashSet<>(team.isMonsterTeam() ? 32 : 2);
 			teamToCoords.put(team, coords);

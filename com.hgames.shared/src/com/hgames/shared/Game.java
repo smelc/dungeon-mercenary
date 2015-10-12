@@ -662,6 +662,11 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	protected void solve(IAnimateElement attacker, IAnimateElement attacked) {
 		final ContactAttackSolver cas = new ContactAttackSolver(this, attacker, attacked);
 		cas.solve();
+		if (attacked.isDead() && !attacked.isPlayer()) {
+			current.monsterKilledJustNow(attacked);
+			if (attacker.isPlayer())
+				writeInInfoPanel(global.messages.youKill(attacked.getMonsterKind()), null);
+		}
 		final int bloodSpatter = cas.getBloodSpatter();
 		if (bloodSpatter == 0)
 			return;

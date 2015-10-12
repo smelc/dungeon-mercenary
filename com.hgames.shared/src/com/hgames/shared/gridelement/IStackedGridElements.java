@@ -389,13 +389,36 @@ public interface IStackedGridElements {
 		 *            Whether to remove {@link #getBelowFloor()}.
 		 * @return A variant of {@code this} where elements have been removed.
 		 */
-		public IStackedGridElements remove(boolean above, boolean rider, boolean walker, boolean onFloor,
+		public IStackedGridElements.Stackable remove(boolean above, boolean rider, boolean walker, boolean onFloor,
 				boolean belowFloor) {
 			final IStackedGridElements.Stackable result = new Stackable(gridConfig,
 					above ? null : this.above, rider ? null : this.rider, walker ? null : this.walker,
 					onFloor ? null : this.onFloor, belowFloor ? null : this.below, liquid);
 			result.setBloodSpatterLevel(bloodSpatter);
 			return result;
+		}
+
+		/**
+		 * @param ae
+		 *            An element on {@code this}, that got killed just now.
+		 * @return The variant of {@code this}.
+		 */
+		public IStackedGridElements.Stackable killedJustNow(IAnimateElement ae) {
+			final boolean w = ae == walker;
+			final boolean r = ae == rider;
+			final boolean canBeEntombed = below == null;
+
+			assert w || r;
+			assert !(w && r);
+
+			final IStackedGridElements.Stackable result;
+
+			if (w)
+				result = remove(false, false, true, false, false);
+			else
+				result = remove(false, true, false, false, false);
+
+			return canBeEntombed ? result.add(null, null, null, null, ae) : result;
 		}
 
 		@Override

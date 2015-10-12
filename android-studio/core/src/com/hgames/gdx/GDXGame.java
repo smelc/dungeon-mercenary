@@ -167,6 +167,7 @@ public class GDXGame extends Game<GDXColor> {
 				sRender.rect(bottomLeft.x, bottomLeft.y, sizeManager.getVisibleHorizontalCellsOfMap()
 						* sizeManager.cellWidth, sizeManager.getInfoPanelHeight() * sizeManager.cellHeight);
 				sRender.end();
+				sRender.dispose();
 			}
 			super.infoPanel.refresh();
 			needRendering = true;
@@ -266,6 +267,7 @@ public class GDXGame extends Game<GDXColor> {
 		sRender.setColor(colorCenter.get(30, 30, 30));
 		sRender.rect(bottomLeft.x, bottomLeft.y, width, height);
 		sRender.end();
+		sRender.dispose();
 	}
 
 	@Override

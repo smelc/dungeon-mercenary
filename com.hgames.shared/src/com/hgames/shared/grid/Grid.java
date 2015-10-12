@@ -296,6 +296,16 @@ public class Grid {
 		lightResistanceMap[xdest][ydest] = computeLightResistance(xdest, ydest, newDest);
 	}
 
+	public void killedJustNow(IAnimateElement ae) {
+		final int x = ae.getX();
+		final int y = ae.getY();
+
+		final IStackedGridElements sge = map[x][y];
+		assert !sge.isWall();
+		map[x][y] = ((IStackedGridElements.Stackable) sge).killedJustNow(ae);
+		charMap[x][y] = map[x][y].toDraw(config);
+	}
+
 	/**
 	 * @param x
 	 * @param y

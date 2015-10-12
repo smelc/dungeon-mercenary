@@ -62,6 +62,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youKill(MKind monsterKind) {
+		return String.format("You kill the " + present(monsterKind));
+	}
+
+	@Override
 	public String pickUpOnRack(boolean you, String name, Item item) {
 		final int nbRunics = Item.Util.nbNonVanillaRunics(item);
 		final String runics;
