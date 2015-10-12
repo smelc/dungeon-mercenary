@@ -125,11 +125,13 @@ public interface IColorCenter<T extends IColor> {
 			switch (icp.getColorProviderKind()) {
 			case BLOOD_SPATTER:
 				final IBloodSpatterColorProvider bscp = (IBloodSpatterColorProvider) icp.toIColorProvider();
-				final int level = bscp.getBloodSpatterLevel();
+				int level = bscp.getBloodSpatterLevel();
 				if (level == 0)
 					return getWhite();
 				else {
-					assert level < 10 : "blood spatter should be in [0,10]";
+					assert level <= 10 : "blood spatter should be in [0,10]";
+					if (10 < level)
+						level = 10;
 					/* Looks good too */
 					return get(level * 20, 0, 0);
 					// return get(255, 0, 0, level * 20);

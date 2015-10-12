@@ -95,16 +95,18 @@ public class SizeManager {
 		this.leftMargin = totalHorizontalMargin / 2;
 		this.rightMargin = Utils.isEven(totalHorizontalMargin) ? leftMargin : leftMargin + 1;
 
-		System.out.println(String.format("Screen size: %d x %d", screenWidth, screenHeight));
+		if (Global.DEBUG) {
+			System.out.println(String.format("Screen size: %d x %d", screenWidth, screenHeight));
 
-		System.out.println(String.format("Displaying %d map cells horizontally",
-				getNumberOfHorizontalVisibleCells()));
-		System.out.println(String.format("Displaying %d map cells vertically",
-				getNumberOfVerticalVisibleCells()));
-		System.out.println("left margin: " + leftMargin);
-		System.out.println("right margin: " + rightMargin);
-		System.out.println("top margin: " + topMargin);
-		System.out.println("bottom margin: " + botMargin);
+			System.out.println(String.format("Displaying %d map cells horizontally",
+					getNumberOfHorizontalVisibleCells()));
+			System.out.println(String.format("Displaying %d map cells vertically",
+					getNumberOfVerticalVisibleCells()));
+			System.out.println("left margin: " + leftMargin);
+			System.out.println("right margin: " + rightMargin);
+			System.out.println("top margin: " + topMargin);
+			System.out.println("bottom margin: " + botMargin);
+		}
 
 		assert getTotalWidth() < screenWidth;
 		assert getTotalHeight() < screenHeight;

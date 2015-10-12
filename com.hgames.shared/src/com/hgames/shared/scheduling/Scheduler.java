@@ -168,7 +168,7 @@ public class Scheduler {
 			 */
 			/* The player's turn */
 			final Bucket newFirst = new Bucket(time, b.events.get(x));
-			assert b.events.get(0).isPlayPlayerTurn();
+			assert b.events.get(x).isPlayPlayerTurn();
 			x++;
 			/*
 			 * Add events after the player's turn, that were in the same bucket,

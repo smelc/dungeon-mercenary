@@ -188,6 +188,50 @@ public class AWTGame extends Game<AWTColor> {
 	}
 
 	@Override
+	protected void refresh(boolean fow) {
+		final Runnable r = new Runnable() {
+			@Override
+			public void run() {
+				infoPanel.refresh();
+
+				map.bg.refresh();
+				map.lights.refresh();
+				if (fow)
+					map.fow.refresh();
+				map.fg.refresh();
+
+				for (ICombinedPanel<T> extra : extraPanelStack)
+					extra.refresh();
+			}
+		};
+
+		UIRun(r);
+	}
+
+	@Override
+	protected abstract void refreshInfoPanel() {
+		UIRun(new Runnable() {
+			@Override
+			public void run() {
+				infoPanel.refresh();
+			}
+		});
+	}
+
+	@Override
+	public void writeInInfoPanel(final String s, final @Nullable AWTColor color) {
+		if (s == null || s.isEmpty())
+			return;
+
+		UIRun(new Runnable() {
+			@Override
+			public void run() {
+				infoPanel.write(s, color);
+			}
+		});
+	}
+
+	@Override
 	protected InfoPanel<AWTColor> buildInfoPanel(int width, int height) {
 		infoPanel = new SquidPanel(width, height);
 		// infoPanel.setSize(width, height);

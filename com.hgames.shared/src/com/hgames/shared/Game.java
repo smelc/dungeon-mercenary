@@ -21,7 +21,6 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
-import com.hgames.shared.grid.Grids;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
@@ -154,7 +153,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 				final BumpAnimateMoveResolution bamr = (BumpAnimateMoveResolution) imr;
 				final IAnimateElement bumpedInto = bamr.getBumpedInto();
 				if (element.getTeam().equals(bumpedInto.getTeam())) {
-					infoPanel.write(global.messages.yourTeammateLikesThisCaress());
+					writeInInfoPanel(global.messages.yourTeammateLikesThisCaress(), null);
 					return false;
 				} else {
 					/* Else 'element' is attacking 'bumpedInto' */
@@ -179,7 +178,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imr;
 			final String msg = bimr.getMessage();
 			if (msg != null && player) {
-				infoPanel.write(msg);
+				writeInInfoPanel(msg, null);
 				refreshInfoPanel();
 			}
 			return false;
@@ -196,15 +195,16 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 					final Coord rack = element.toCoord().translate(d);
 					current.getGrid().updateCharMap(rack.x, rack.y);
 					if (element.isPlayer()) {
-						infoPanel.write(global.messages.pickUpOnRack(players.size() == 1, element.getName(),
-								item));
+						writeInInfoPanel(
+								global.messages.pickUpOnRack(players.size() == 1, element.getName(), item),
+								null);
 						if (weapon && autoPickup)
-							infoPanel.write(global.messages.youWield((IWeapon) item));
+							writeInInfoPanel(global.messages.youWield((IWeapon) item), null);
 						refreshInfoPanel();
 					}
 					return true;
 				} else {
-					infoPanel.write(global.messages.inventoryIsFull(), null);
+					writeInInfoPanel(global.messages.inventoryIsFull(), null);
 					return false;
 				}
 			} else
@@ -392,42 +392,19 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		if (path.length == 0)
 			return;
 
-		UIRun(new Runnable() {
-			@Override
-			public void run() {
-				for (Coord c : path)
-					Game.this.map.fow.put(c.x, c.y, cl);
-				refresh(true);
-			}
-		});
-	}
-
-	/**
-	 * @param s
-	 * @param color
-	 *            The color to use, or {@code null} to use the default.
-	 */
-	@Override
-	public void writeInInfoPanel(final String s, final @Nullable T color) {
-		if (s == null || s.isEmpty())
-			return;
-
-		UIRun(new Runnable() {
-			@Override
-			public void run() {
-				infoPanel.write(s, color);
-			}
-		});
+		for (Coord c : path)
+			Game.this.map.fow.put(c.x, c.y, cl);
+		refresh(true);
 	}
 
 	@Override
 	public void updateMaps(boolean fow) {
 		final Level.Layers<T> layers = current.getLayersToDrawFor(global, this.players);
 
-		if (Global.DEBUG) {
-			System.out.println("Displaying:");
-			System.out.println(Grids.printc(layers.symbols));
-		}
+		// if (Global.DEBUG) {
+		// System.out.println("Displaying:");
+		// System.out.println(Grids.printc(layers.symbols));
+		// }
 
 		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
 		final int height = sizeManager.getVisibleVerticallCellsOfMap();
@@ -534,38 +511,13 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 			scheduler.schedule(new MonsterTurnEvent(this, monster));
 	}
 
-	protected void refreshInfoPanel() {
-		UIRun(new Runnable() {
-			@Override
-			public void run() {
-				infoPanel.refresh();
-			}
-		});
-	}
+	protected abstract void refreshInfoPanel();
 
 	/**
 	 * @param fow
 	 *            Whether to refresh the fog of war panel.
 	 */
-	protected void refresh(final boolean fow) {
-		final Runnable r = new Runnable() {
-			@Override
-			public void run() {
-				infoPanel.refresh();
-
-				map.bg.refresh();
-				map.lights.refresh();
-				if (fow)
-					map.fow.refresh();
-				map.fg.refresh();
-
-				for (ICombinedPanel<T> extra : extraPanelStack)
-					extra.refresh();
-			}
-		};
-
-		UIRun(r);
-	}
+	protected abstract void refresh(final boolean fow);
 
 	/**
 	 * Callback done when the level changes from depth {@code previous} to
@@ -706,14 +658,6 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	protected abstract void drawMargin(Coord bottomLeft, int width, int height);
 
 	protected abstract T[][] buildFreshColorArray(int width, int height);
-
-	/**
-	 * A {@link Runnable} to run immediately, possibly delegating to the
-	 * appropriate thread.
-	 * 
-	 * @param r
-	 */
-	protected abstract void UIRun(Runnable r);
 
 	protected void solve(IAnimateElement attacker, IAnimateElement attacked) {
 		final ContactAttackSolver cas = new ContactAttackSolver(this, attacker, attacked);

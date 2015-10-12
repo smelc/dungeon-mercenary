@@ -114,6 +114,8 @@ public class GDXGame extends Game<GDXColor> {
 			}
 
 			stage.draw();
+
+			needRendering = false;
 		}
 	}
 
@@ -150,11 +152,33 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	@Override
+	public void writeInInfoPanel(String s, @Nullable GDXColor color) {
+		final boolean written = super.infoPanel.write(s, color);
+		if (written) {
+			{
+				/*
+				 * Without that, the info panel isn't cleared. But
+				 * InfoPanel#clearAll() (called from refresh) should do the job.
+				 */
+				final ShapeRenderer sRender = new ShapeRenderer();
+				sRender.begin(ShapeType.Filled);
+				sRender.setColor(colorCenter.get(0, 0, 0));
+				final Coord bottomLeft = sizeManager.getInfoPanelBottomLeftCorner();
+				sRender.rect(bottomLeft.x, bottomLeft.y, sizeManager.getVisibleHorizontalCellsOfMap()
+						* sizeManager.cellWidth, sizeManager.getInfoPanelHeight() * sizeManager.cellHeight);
+				sRender.end();
+			}
+			super.infoPanel.refresh();
+			needRendering = true;
+		}
+	}
+
+	@Override
 	public boolean hasFontForCellOfSize(int sz) {
 		if (!Utils.isEven(sz))
 			return false;
 		else
-			return sz == 12 || (24 <= sz && sz <= 34);
+			return sz == 12 || (24 <= sz && sz <= 36);
 	}
 
 	public boolean acceptsCellSizeOffset(boolean plus) {
@@ -250,15 +274,18 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	@Override
-	protected void UIRun(Runnable r) {
-		r.run();
+	protected void refresh(boolean fow) {
+		/* Doesn't make sense with libgdx */
+	}
+
+	@Override
+	protected void refreshInfoPanel() {
+		/* Doesn't make sense with libgdx */
 	}
 
 	private void initLayout() {
 		{
 			final Group mapGroup = new Group();
-			/* FIXME CH Required ? */
-			mapGroup.setSize(sizeManager.getTotalWidth(), sizeManager.getTotalHeight());
 
 			/* At the bottom left */
 			mapGroup.setPosition(sizeManager.leftMargin, sizeManager.botMargin);
@@ -308,8 +335,12 @@ public class GDXGame extends Game<GDXColor> {
 				// tcf = tcf.font("Zodiac-Square-24x24.fnt");
 				// tcf = tcf.font("dejavu-sans-mono-24.fnt");
 
-				final BitmapFont font = new BitmapFont(Gdx.files.internal(String.format(
-						"dejavu-sans-mono-%d.fnt", cellWidth - 2)));
+				final String fontFile = String.format("dejavu-sans-mono-%d.fnt", cellWidth - 2);
+
+				if (Global.DEBUG)
+					System.out.println("Using font file: " + fontFile);
+
+				final BitmapFont font = new BitmapFont(Gdx.files.internal(fontFile));
 
 				// font.getData().setScale(24f / 240f);
 				tcf = tcf.font(font);
