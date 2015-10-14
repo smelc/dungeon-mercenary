@@ -3,7 +3,7 @@ package com.hgames.shared.gridelement;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.grid.IGridColors;
+import com.hgames.shared.grid.ILevelColors;
 
 /**
  * An inanimate element i.e. an element that cannot move (for example a wall).
@@ -20,14 +20,14 @@ public interface IInanimateElement extends IGridElement {
 
 	/**
 	 * @return The index of the color of this element, in the list returned by
-	 *         {@link IGridColors#getWalls(IGridColors.Layer)} for the
+	 *         {@link ILevelColors#getWalls(ILevelColors.Layer)} for the
 	 *         foreground layer.
 	 */
 	public int getForegroundColor();
 
 	/**
 	 * Changes {@code this}'s foreground color. The given index refers is valid
-	 * in the list returned by {@link IGridColors#getWalls(IGridColors.Layer)}
+	 * in the list returned by {@link ILevelColors#getWalls(ILevelColors.Layer)}
 	 * for the foreground layer.
 	 */
 	public void setForegroundColor(int colorIdx);
@@ -52,7 +52,7 @@ public interface IInanimateElement extends IGridElement {
 		/**
 		 * @param fgColor
 		 *            The color of this element, in the list returned by
-		 *            {@link IGridColors#getWalls(IGridColors.Layer)} for the
+		 *            {@link ILevelColors#getWalls(ILevelColors.Layer)} for the
 		 *            foreground layer.
 		 */
 		Impl(String name, char sym, int x, int y, boolean isWall, int fgColor) {

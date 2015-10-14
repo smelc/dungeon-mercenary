@@ -16,8 +16,8 @@ import squidpony.squidmath.RNG;
 
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.color.GreyCastleGridColors;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.color.IColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -52,7 +52,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected SizeManager sizeManager;
 
-	protected final IColorCenter<T> colorCenter;
+	protected final HColorCenter<T> colorCenter;
 
 	/**
 	 * The important RNG, the one that matters for stability of generation,
@@ -265,7 +265,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	}
 
 	@Override
-	public IColorCenter<T> getColorCenter() {
+	public HColorCenter<T> getColorCenter() {
 		return colorCenter;
 	}
 
@@ -548,12 +548,12 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		public final Coord screenSize;
 		/** The size of cells */
 		public final int desiredMapCellSize;
-		public final IColorCenter<T> icf;
+		public final HColorCenter<T> icf;
 		public final LevelGenerator lg;
 		public final List<IPlayerInput> players;
 
 		public GameInput(String title, Global global, Coord screenSize, int desiredMapCellSize,
-				IColorCenter<T> icf, LevelGenerator lg, List<IPlayerInput> players) {
+				HColorCenter<T> icf, LevelGenerator lg, List<IPlayerInput> players) {
 			this.title = title;
 			this.global = global;
 			this.screenSize = screenSize;

@@ -7,7 +7,7 @@ import java.util.List;
 import com.hgames.shared.color.IColor;
 
 /**
- * The colors within a grid.
+ * The colors within a level.
  * 
  * @author Clément Hurlin
  * 
@@ -15,14 +15,13 @@ import com.hgames.shared.color.IColor;
  *            The type of colors. Should very likely be a subtype {@link IColor}
  *            , but this class does not need to know it.
  */
-public interface IGridColors<C> {
+public interface ILevelColors<C> {
 
 	/**
 	 * The layer of the color, either the background or the foreground.
 	 * 
 	 * @author Clément Hurlin
 	 */
-	/* TODO extract me */
 	public enum Layer {
 		/** The background color */
 		BG, /** The foreground color */
@@ -43,18 +42,25 @@ public interface IGridColors<C> {
 
 	public List<C> getLighting(int i);
 
+	public C getInventoryBG();
+
+	public C getInventoryMargin();
+
 	/**
-	 * A basic implementation of {@link IGridColors}.
+	 * A basic implementation of {@link ILevelColors}.
 	 * 
 	 * @author Clément Hurlin
 	 */
-	public static class Impl<C> implements IGridColors<C> {
+	public static class Impl<C> implements ILevelColors<C> {
 
 		protected final List<C> wallsFG;
 		protected final List<C> wallsBG;
 		protected final List<C> empty;
 
 		protected final List<List<C>> lighting;
+
+		protected final C inventoryBG;
+		protected final C inventoryMargin;
 
 		/**
 		 * @param wallsFG
@@ -63,12 +69,19 @@ public interface IGridColors<C> {
 		 *            The background colors of walls.
 		 * @param empty
 		 *            The foreground colors of empty, walkable cells.
+		 * @param inventoryBG
+		 *            The background of the inventory
+		 * @param inventoryMargin
+		 *            The margin of the inventory
 		 */
-		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<List<C>> lighting) {
+		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<List<C>> lighting, C inventoryBG,
+				C inventoryMargin) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
 			this.lighting = lighting;
+			this.inventoryBG = inventoryBG;
+			this.inventoryMargin = inventoryMargin;
 		}
 
 		@Override
@@ -92,6 +105,17 @@ public interface IGridColors<C> {
 			final int sz = lighting.size();
 			return lighting.get(i % sz);
 		}
+
+		@Override
+		public C getInventoryBG() {
+			return inventoryBG;
+		}
+
+		@Override
+		public C getInventoryMargin() {
+			return inventoryMargin;
+		}
+
 	}
 
 	/**
@@ -103,6 +127,12 @@ public interface IGridColors<C> {
 		public Collection<IColor> wallsBG;
 		public Collection<IColor> empty;
 		public List<List<IColor>> lighting;
+
+		/** The default: some pretty opaque grey */
+		public IColor inventoryBG = new IColor.Impl(50, 50, 50, 217);
+
+		/** The default: fully opaque strong grey */
+		public IColor inventoryMargin = new IColor.Impl(30, 30, 30);
 
 		/**
 		 * A fresh empty builder.

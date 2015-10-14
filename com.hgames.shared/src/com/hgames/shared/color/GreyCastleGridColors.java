@@ -1,13 +1,13 @@
 package com.hgames.shared.color;
 
-import com.hgames.shared.grid.IGridColors;
+import com.hgames.shared.grid.ILevelColors;
 
 /**
  * A theme of colors.
  * 
  * @author Clément Hurlin
  */
-public class GreyCastleGridColors extends IGridColors.Builder {
+public class GreyCastleGridColors extends ILevelColors.Builder {
 
 	public GreyCastleGridColors() {
 		/* Walls foreground */

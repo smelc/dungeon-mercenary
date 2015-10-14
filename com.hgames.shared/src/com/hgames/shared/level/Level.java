@@ -31,14 +31,14 @@ import com.hgames.shared.IRace;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.color.IColorCenter;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.grid.Grids;
-import com.hgames.shared.grid.IGridColors;
-import com.hgames.shared.grid.IGridColors.Layer;
+import com.hgames.shared.grid.ILevelColors;
+import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -65,7 +65,7 @@ import com.hgames.shared.team.ITeam;
  */
 public class Level<T extends IColor> {
 
-	protected final IColorCenter<T> colorCenter;
+	protected final HColorCenter<T> colorCenter;
 
 	protected final int depth;
 
@@ -186,7 +186,7 @@ public class Level<T extends IColor> {
 			/* Let's fill the background */
 			backgroundColors = levelInput.array;
 
-			final IGridColors<T> colors = colorCenter.getGridColors();
+			final ILevelColors<T> colors = colorCenter.getGridColors();
 
 			final List<T> wallsBGColors = colors.getWalls(Layer.BG);
 			final List<T> emptyBGColors = colors.getEmptyBG();
@@ -992,7 +992,7 @@ public class Level<T extends IColor> {
 	 */
 	public static final class LevelInput<T extends IColor> {
 
-		public final IColorCenter<T> icf;
+		public final HColorCenter<T> icf;
 
 		/** Arrays in this object have the size of the number of visible cells */
 		public final Level.Layers<T> layers;
@@ -1000,7 +1000,7 @@ public class Level<T extends IColor> {
 		/** This array has the map's size */
 		public final T[][] array;
 
-		public LevelInput(IColorCenter<T> icf, Layers<T> layers, T[][] array) {
+		public LevelInput(HColorCenter<T> icf, Layers<T> layers, T[][] array) {
 			this.icf = icf;
 			this.layers = layers;
 			this.array = array;

@@ -1,6 +1,6 @@
 package com.hgames.shared.level;
 
-import com.hgames.shared.grid.IGridColors;
+import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.monster.IMonsterGenerator;
@@ -23,7 +23,7 @@ public interface LevelGenerator {
 	 * @param depth
 	 * @return The colors for a level at {@code depth}.
 	 */
-	public IGridColors.Builder getGridColors(int depth);
+	public ILevelColors.Builder getGridColors(int depth);
 
 	/**
 	 * @param depth

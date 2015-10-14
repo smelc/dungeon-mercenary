@@ -1,6 +1,6 @@
 package com.hgames.shared.gridelement;
 
-import com.hgames.shared.grid.IGridColors;
+import com.hgames.shared.grid.ILevelColors;
 
 /**
  * Constructors for instances of {@link IGridElement}.
@@ -20,7 +20,7 @@ public class GridElements {
 	 *            This element's location, will never change.
 	 * @param fgColor
 	 *            The color of this element, in the list returned by
-	 *            {@link IGridColors#getWalls(IGridColors.Layer)} for the
+	 *            {@link ILevelColors#getWalls(ILevelColors.Layer)} for the
 	 *            foreground layer.
 	 * @return A wall at (x, y).
 	 */

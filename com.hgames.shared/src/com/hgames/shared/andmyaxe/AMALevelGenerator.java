@@ -8,7 +8,7 @@ import squidpony.squidmath.RNG;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.color.GreyCastleGridColors;
-import com.hgames.shared.grid.IGridColors;
+import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IItemGenerator;
@@ -41,7 +41,7 @@ public class AMALevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public IGridColors.Builder getGridColors(int depth) {
+	public ILevelColors.Builder getGridColors(int depth) {
 		return new GreyCastleGridColors();
 	}
 
