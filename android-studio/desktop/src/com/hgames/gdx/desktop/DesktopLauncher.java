@@ -19,8 +19,7 @@ public class DesktopLauncher {
 	public static void main(String[] arg) {
 		LwjglApplicationConfiguration config = new LwjglApplicationConfiguration();
 		config.title = "And My Axe!";
-		/* TODO CH Make that smaller (this is fine for phones, not on desktop) */
-		final int desiredCellSize = 34;
+		final int desiredCellSize = 28;
 		/* 16/9 */
 		config.width = 1600 / 2;
 		config.height = 900 / 2;

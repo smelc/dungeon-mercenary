@@ -3,25 +3,32 @@ package com.hgames.gdx;
 import squidpony.squidgrid.Direction;
 
 import com.badlogic.gdx.InputProcessor;
+import com.hgames.shared.Global;
 
 /**
  * @author Clément Hurlin
  */
 public class GDXInputProcessor implements InputProcessor {
 
-	protected final GDXGame gdxGame;
+	protected final GDXGame game;
 	protected final GDXKeysInterpretation ki;
 
-	public GDXInputProcessor(GDXGame gdxGame, GDXKeysInterpretation ki) {
-		this.gdxGame = gdxGame;
+	/**
+	 * @param game
+	 *            The master game
+	 * @param ki
+	 *            How to interpret key events.
+	 */
+	public GDXInputProcessor(GDXGame game, GDXKeysInterpretation ki) {
+		this.game = game;
 		this.ki = ki;
 	}
 
 	@Override
 	public boolean keyDown(int keycode) {
-		if (!gdxGame.isPlayerTurn()) {
+		if (!game.isPlayerTurn()) {
 			/* Ignore, but go on */
-			gdxGame.playUntilPlayerTurn();
+			game.playUntilPlayerTurn();
 			return false;
 		}
 
@@ -30,9 +37,9 @@ public class GDXInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyUp(int keycode) {
-		if (!gdxGame.isPlayerTurn()) {
+		if (!game.isPlayerTurn()) {
 			/* Ignore, but go on */
-			gdxGame.playUntilPlayerTurn();
+			game.playUntilPlayerTurn();
 			return false;
 		}
 
@@ -41,27 +48,37 @@ public class GDXInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyTyped(char character) {
-		if (!gdxGame.isPlayerTurn()) {
+		if (!game.isPlayerTurn()) {
 			/* Ignore, but go on */
-			gdxGame.playUntilPlayerTurn();
+			game.playUntilPlayerTurn();
 			return false;
 		}
 
 		final Direction d = ki.getDirection(character);
 		if (d != null) {
-			gdxGame.tryMove(d);
+			game.tryMove(d);
 			return true;
 		}
 
 		final Boolean offset = ki.isOffset(character);
 		if (offset != null) {
-			if (gdxGame.acceptsCellSizeOffset(offset))
-				gdxGame.handleCellSizeOffset(offset);
+			if (game.acceptsCellSizeOffset(offset))
+				game.handleCellSizeOffset(offset);
 			return true;
 		}
 
 		if (ki.isInventory(character)) {
-			gdxGame.openInventory();
+			game.openInventory();
+			return true;
+		}
+
+		if (ki.isOmniscienceToggle(character)) {
+			final Global global = game.getGlobal();
+			global.omniscient = !global.omniscient;
+			/* Redraw map */
+			game.putMaps(true);
+			/* Request rendering */
+			game.getRenderingNeeds().global = true;
 			return true;
 		}
 
@@ -71,9 +88,9 @@ public class GDXInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-		if (!gdxGame.isPlayerTurn()) {
+		if (!game.isPlayerTurn()) {
 			/* Ignore, but go on */
-			gdxGame.playUntilPlayerTurn();
+			game.playUntilPlayerTurn();
 			return false;
 		}
 
@@ -82,9 +99,9 @@ public class GDXInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-		if (!gdxGame.isPlayerTurn()) {
+		if (!game.isPlayerTurn()) {
 			/* Ignore, but go on */
-			gdxGame.playUntilPlayerTurn();
+			game.playUntilPlayerTurn();
 			return false;
 		}
 
@@ -93,9 +110,9 @@ public class GDXInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean touchDragged(int screenX, int screenY, int pointer) {
-		if (!gdxGame.isPlayerTurn()) {
+		if (!game.isPlayerTurn()) {
 			/* Ignore, but go on */
-			gdxGame.playUntilPlayerTurn();
+			game.playUntilPlayerTurn();
 			return false;
 		}
 
@@ -104,9 +121,9 @@ public class GDXInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean mouseMoved(int screenX, int screenY) {
-		if (!gdxGame.isPlayerTurn()) {
+		if (!game.isPlayerTurn()) {
 			/* Ignore, but go on */
-			gdxGame.playUntilPlayerTurn();
+			game.playUntilPlayerTurn();
 			return false;
 		}
 
@@ -115,9 +132,9 @@ public class GDXInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean scrolled(int amount) {
-		if (!gdxGame.isPlayerTurn()) {
+		if (!game.isPlayerTurn()) {
 			/* Ignore, but go on */
-			gdxGame.playUntilPlayerTurn();
+			game.playUntilPlayerTurn();
 			return false;
 		}
 

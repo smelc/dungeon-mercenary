@@ -63,4 +63,7 @@ public class GDXKeysInterpretation extends KeysInterpretation {
 		return c == 'i';
 	}
 
+	public boolean isOmniscient(char c) {
+		return c == 'o';
+	}
 }

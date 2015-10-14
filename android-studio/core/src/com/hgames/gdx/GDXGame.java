@@ -137,6 +137,10 @@ public class GDXGame extends Game<GDXColor> {
 		return inputProcessor;
 	}
 
+	public RenderingNeeds getRenderingNeeds() {
+		return rNeeds;
+	}
+
 	@Override
 	public void openInventory(IAnimateElement player) {
 		final Inventory inventory = player.getInventory();
@@ -461,7 +465,7 @@ public class GDXGame extends Game<GDXColor> {
 		return result;
 	}
 
-	private static final class RenderingNeeds {
+	static final class RenderingNeeds {
 
 		boolean pendingResize;
 		boolean global;
