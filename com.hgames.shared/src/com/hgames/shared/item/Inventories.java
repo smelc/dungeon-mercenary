@@ -22,6 +22,6 @@ public class Inventories {
 			.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 3, 1)));
 
 	public static Inventory newSingleWieldedWeaponInventory(@Nullable IWeapon weapon) {
-		return new Inventory.Impl(weapon, 1, 0);
+		return new Inventory(weapon, 1, 0);
 	}
 }

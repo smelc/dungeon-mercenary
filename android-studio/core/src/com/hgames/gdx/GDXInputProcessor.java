@@ -60,6 +60,11 @@ public class GDXInputProcessor implements InputProcessor {
 			return true;
 		}
 
+		if (ki.isInventory(character)) {
+			gdxGame.openInventory();
+			return true;
+		}
+
 		/* Unrecognized */
 		return false;
 	}

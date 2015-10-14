@@ -75,23 +75,16 @@ public class CombinedPanelAtOffset<T> implements ICombinedPanel<T> {
 	}
 
 	@Override
-	public void fillBG(T margin, T inside) {
+	public void fillBG(T color) {
 		final int xbound = xoffset + width;
 		final int ybound = yoffset + height;
 		for (int x = xoffset; x < xbound; x++) {
 			for (int y = yoffset; y < ybound; y++) {
-				if (x == xoffset || y == yoffset || x == xbound - 1 || y == ybound - 1)
-					/*
-					 * Calling putBG directly is invalid, because it checks
-					 * coordinates
-					 */
-					backer.putBG(x, y, margin);
-				else
-					/*
-					 * Calling putBG directly is invalid, because it checks
-					 * coordinates
-					 */
-					backer.putBG(x, y, inside);
+				/*
+				 * Calling putBG directly is invalid, because it checks
+				 * coordinates
+				 */
+				backer.putBG(x, y, color);
 			}
 		}
 	}

@@ -58,4 +58,9 @@ public class GDXKeysInterpretation extends KeysInterpretation {
 		else
 			return null;
 	}
+
+	public boolean isInventory(char c) {
+		return c == 'i';
+	}
+
 }

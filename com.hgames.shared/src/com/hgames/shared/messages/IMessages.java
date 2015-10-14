@@ -44,13 +44,15 @@ public interface IMessages {
 
 	public String yourTeammateLikesThisCaress();
 
-	public String youWield(IWeapon item);
+	public String youWield(IWeapon item, boolean rightHand);
 
 	public String youKill(MKind monsterKind);
 
 	public String dealtDamageWithTo(IAnimateElement attacker, @Nullable IWeapon w, IAnimateElement attacked);
 
 	public String inventoryIsFull();
+
+	public String cellSize(int cellSize);
 
 	/**
 	 * @param enchantLevel

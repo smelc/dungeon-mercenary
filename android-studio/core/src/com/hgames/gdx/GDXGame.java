@@ -1,10 +1,10 @@
 package com.hgames.gdx;
 
+import java.util.LinkedList;
 import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.panel.ICombinedPanel;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
@@ -15,11 +15,13 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture.TextureFilter;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -28,6 +30,8 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
 import com.hgames.shared.andmyaxe.AMALevelGenerator;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.mouse.IMouseListener;
 import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
@@ -40,7 +44,6 @@ import com.hgames.shared.scheduling.IEvent;
  */
 public class GDXGame extends Game<GDXColor> {
 
-	// protected final SpriteBatch batch;
 	protected Stage stage;
 
 	protected @Nullable SquidPanel mapBGPanel;
@@ -53,10 +56,11 @@ public class GDXGame extends Game<GDXColor> {
 
 	protected @Nullable SquidPanel infoPanel;
 
-	protected boolean pendingResize = false;
+	protected RenderingNeeds rNeeds = new RenderingNeeds();
 
-	protected boolean needRendering;
-	protected boolean needMarginRendering = true;
+	protected int nextLayerIndex;
+
+	protected final LinkedList<Actor> extraPanels = new LinkedList<Actor>();
 
 	protected InputProcessor inputProcessor;
 
@@ -68,7 +72,6 @@ public class GDXGame extends Game<GDXColor> {
 		super(new GameInput<GDXColor>(gi.title, g, gi.screenSize, gi.desiredMapCellSize,
 				new GDXColorCenter(), new AMALevelGenerator(g), gi.players));
 
-		// this.batch = gi.spriteBatch;
 		this.stage = buildStage();
 
 		this.inputProcessor = new GDXInputProcessor(this, new GDXKeysInterpretation());
@@ -83,44 +86,108 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	public void render() {
-		if (pendingResize) {
+		if (rNeeds.pendingResize) {
 			/* Repaint everything in black */
 			Gdx.gl.glClearColor(0, 0, 0, 1);
 			Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-			pendingResize = false;
+			rNeeds.pendingResize = false;
 
-			needRendering = true;
-			needMarginRendering = true;
+			rNeeds.global = true;
+			rNeeds.margin = true;
 		}
 
-		if (needRendering || needMarginRendering) {
-			// Gdx.gl.glClearColor(1, 0, 0, 1);
-			// Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-			// // not sure if this is always needed...
-			// Gdx.gl.glEnable(GL20.GL_BLEND);
+		// not sure if this is always needed...
+		// Gdx.gl.glEnable(GL20.GL_BLEND);
 
-			if (needMarginRendering) {
-				if (0 < sizeManager.botMargin)
-					drawMargin(Coord.get(0, 0), sizeManager.screenWidth, sizeManager.botMargin);
-				if (0 < sizeManager.topMargin)
-					drawMargin(Coord.get(0, sizeManager.getTotalHeight() + sizeManager.botMargin),
-							sizeManager.screenWidth, sizeManager.topMargin);
-				if (0 < sizeManager.leftMargin)
-					drawMargin(Coord.get(0, 0), sizeManager.leftMargin, sizeManager.screenHeight);
-				if (0 < sizeManager.rightMargin)
-					drawMargin(Coord.get(sizeManager.leftMargin + sizeManager.getTotalWidth(), 0),
-							sizeManager.rightMargin, sizeManager.screenHeight);
-				needMarginRendering = false;
-			}
+		boolean drawStage = false;
 
+		if (rNeeds.global) {
+			drawStage = true;
+			rNeeds.global = false;
+		}
+
+		if (rNeeds.margin) {
+			if (0 < sizeManager.botMargin)
+				drawMargin(Coord.get(0, 0), sizeManager.screenWidth, sizeManager.botMargin);
+			if (0 < sizeManager.topMargin)
+				drawMargin(Coord.get(0, sizeManager.getTotalHeight() + sizeManager.botMargin),
+						sizeManager.screenWidth, sizeManager.topMargin);
+			if (0 < sizeManager.leftMargin)
+				drawMargin(Coord.get(0, 0), sizeManager.leftMargin, sizeManager.screenHeight);
+			if (0 < sizeManager.rightMargin)
+				drawMargin(Coord.get(sizeManager.leftMargin + sizeManager.getTotalWidth(), 0),
+						sizeManager.rightMargin, sizeManager.screenHeight);
+			rNeeds.margin = false;
+		}
+
+		if (rNeeds.inventory) {
+			assert isInventoryOpen();
+			final Batch batch = stage.getBatch();
+			batch.begin();
+			getInventory().draw(batch, 0);
+			batch.end();
+			rNeeds.inventory = false;
+		}
+
+		if (drawStage)
 			stage.draw();
-
-			needRendering = false;
-		}
 	}
 
 	public InputProcessor getInputProcessor() {
 		return inputProcessor;
+	}
+
+	@Override
+	public void openInventory(IAnimateElement player) {
+		final Inventory inventory = player.getInventory();
+		if (inventory == null)
+			/* Nothing to do */
+			return;
+
+		final List<InventoryItemDisplay<GDXColor>> content = InventoryItemDisplay.transform(colorCenter,
+				inventory.present(global.messages));
+
+		/* -1 to always be able to put a margin */
+		final int maxWidth = sizeManager.getVisibleHorizontalCellsOfMap() - 1;
+		final int maxHeight = sizeManager.getVisibleVerticallCellsOfMap() - 1;
+
+		/* Push the new panels */
+		final ConcreteTextPanel<InventoryItemDisplay<GDXColor>> inventoryPanel = new ConcreteTextPanel<InventoryItemDisplay<GDXColor>>(
+				this, maxWidth, maxHeight, content, true);
+		final Coord mapBottomLeft = sizeManager.getMapBottomLeft();
+
+		final Coord marginLessCellSize = inventoryPanel.getMarginLessSizeInCells();
+		final int xpos;
+		final int ypos;
+		if (marginLessCellSize.x < maxWidth && marginLessCellSize.y < maxHeight) {
+			/*
+			 * We want the inventory to be aligned in the map's top left corner
+			 * (margins included)
+			 */
+			final int ydiff = maxHeight - marginLessCellSize.y;
+			final int margin = sizeManager.cellHeight / 2;
+			final int yup = ydiff * sizeManager.cellHeight;
+			inventoryPanel.setBorderSize(margin);
+			xpos = mapBottomLeft.x + sizeManager.cellWidth;
+			ypos = mapBottomLeft.y + yup;
+		} else {
+			/* Should not happen */
+			xpos = mapBottomLeft.x;
+			ypos = mapBottomLeft.y;
+		}
+
+		/* The position set does not account for margins */
+		inventoryPanel.setPosition(xpos, ypos);
+
+		inventoryPanel.draw(colorCenter, sizeManager);
+
+		final GDXColor insideBG = colorCenter.get(50, 50, 50, 217);
+
+		/* Color the background, must be done after draw() */
+		inventoryPanel.fillBG(insideBG);
+
+		stage.addActor(inventoryPanel);
+		extraPanels.addLast(inventoryPanel);
 	}
 
 	boolean isPlayerTurn() {
@@ -128,6 +195,8 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	void playUntilPlayerTurn() {
+		clearExtraPanels();
+
 		scheduler.playBeforePlayerTurn();
 	}
 
@@ -138,6 +207,8 @@ public class GDXGame extends Game<GDXColor> {
 	 * @param d
 	 */
 	void tryMove(Direction d) {
+		clearExtraPanels();
+
 		final IAnimateElement e = scheduler.getPlayerWhoseTurnIsNext();
 		final boolean consume = super.tryMove(e, d);
 		if (consume && !e.isDead()) {
@@ -145,10 +216,22 @@ public class GDXGame extends Game<GDXColor> {
 		}
 	}
 
+	/**
+	 * Method that should be called when the next event is a player turn.
+	 */
+	void openInventory() {
+		if (isInventoryOpen())
+			return;
+
+		final IAnimateElement e = scheduler.getPlayerWhoseTurnIsNext();
+		openInventory(e);
+		rNeeds.inventory = true;
+	}
+
 	@Override
 	public void putMaps(boolean fow) {
 		super.putMaps(fow);
-		needRendering = true;
+		rNeeds.global = true;
 	}
 
 	@Override
@@ -158,7 +241,8 @@ public class GDXGame extends Game<GDXColor> {
 		if (written) {
 			/* Now draw */
 			super.infoPanel.reput();
-			needRendering = true;
+			/* Imprecise but we don't care for now */
+			rNeeds.global = true;
 		}
 	}
 
@@ -176,12 +260,14 @@ public class GDXGame extends Game<GDXColor> {
 
 	public void handleCellSizeOffset(Boolean offset) {
 		/* To repaint everything black */
-		pendingResize = true;
-		needRendering = true;
-		needMarginRendering = true;
+		rNeeds.pendingResize = true;
+		rNeeds.global = true;
+		rNeeds.margin = true;
 
 		/* Cleanup existing state */
 		stage.dispose();
+
+		extraPanels.clear();
 
 		/* Change size */
 		sizeManager = sizeManager.clone(offset);
@@ -232,7 +318,7 @@ public class GDXGame extends Game<GDXColor> {
 				sRender.begin(ShapeType.Filled);
 				sRender.setColor(colorCenter.get(0, 0, 0));
 				final Coord bottomLeft = sizeManager.getInfoPanelBottomLeftCorner();
-				sRender.rect(bottomLeft.x, bottomLeft.y, sizeManager.getVisibleHorizontalCellsOfMap()
+				sRender.rect(bottomLeft.x, bottomLeft.y, sizeManager.getInfoPanelWidth()
 						* sizeManager.cellWidth, sizeManager.getInfoPanelHeight() * sizeManager.cellHeight);
 				sRender.end();
 				sRender.dispose();
@@ -240,15 +326,13 @@ public class GDXGame extends Game<GDXColor> {
 		};
 	}
 
-	@Override
-	protected ISquidPanel<GDXColor> pushPanel(int panelWidth, int panelHeight, boolean opaque) {
-		final SquidPanel backer = buildSquidPanel(panelWidth, panelHeight);
-		return new ForwardingGDXPanel(backer, colorCenter);
-	}
-
-	@Override
-	protected void popPanel(ICombinedPanel<GDXColor> panel) {
-
+	protected void clearExtraPanels() {
+		while (!extraPanels.isEmpty()) {
+			/* Remove them in the reverse order they were created */
+			final Actor last = extraPanels.removeLast();
+			final boolean rmed = stage.getActors().removeValue(last, true);
+			assert rmed;
+		}
 	}
 
 	@Override
@@ -282,18 +366,24 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	@Override
-	protected void refresh(boolean fow) {
-		/* Doesn't make sense with libgdx */
-	}
-
-	@Override
-	protected void refreshInfoPanel() {
-		/* Doesn't make sense with libgdx */
-	}
-
-	@Override
 	protected void putInfoPanel() {
 		super.infoPanel.reput();
+	}
+
+	private boolean isInventoryOpen() {
+		for (Actor a : extraPanels) {
+			if (a instanceof ConcreteTextPanel && ((ConcreteTextPanel<?>) a).isInventory())
+				return true;
+		}
+		return false;
+	}
+
+	private @Nullable Actor getInventory() {
+		for (Actor a : extraPanels) {
+			if (a instanceof ConcreteTextPanel && ((ConcreteTextPanel<?>) a).isInventory())
+				return a;
+		}
+		return null;
 	}
 
 	private void initLayout() {
@@ -321,15 +411,17 @@ public class GDXGame extends Game<GDXColor> {
 			stage.addActor(g);
 		}
 
-		needMarginRendering = true;
-		needRendering = true;
+		nextLayerIndex = 5;
+
+		rNeeds.margin = true;
+		rNeeds.global = true;
 	}
 
 	private Stage buildStage() {
 		return new Stage(new ScreenViewport());
 	}
 
-	private SquidPanel buildSquidPanel(int panelWidth, int panelHeight) {
+	SquidPanel buildSquidPanel(int panelWidth, int panelHeight) {
 		TextCellFactory tcf = new TextCellFactory();
 
 		final int cellWidth = sizeManager.cellWidth;
@@ -367,6 +459,15 @@ public class GDXGame extends Game<GDXColor> {
 		tcf = tcf.width(cellWidth).height(cellHeight);
 		final SquidPanel result = new SquidPanel(panelWidth, panelHeight, tcf);
 		return result;
+	}
+
+	private static final class RenderingNeeds {
+
+		boolean pendingResize;
+		boolean global;
+		boolean margin = true;
+		boolean inventory;
+
 	}
 
 	/**

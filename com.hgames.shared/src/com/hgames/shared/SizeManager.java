@@ -148,6 +148,13 @@ public class SizeManager {
 	}
 
 	/**
+	 * @return The map's bottom left location, in pixels. Margin aware.
+	 */
+	public Coord getMapBottomLeft() {
+		return Coord.get(leftMargin, botMargin);
+	}
+
+	/**
 	 * @return The number of cells (vertically) of the info panel.
 	 */
 	public int getInfoPanelHeight() {
@@ -158,6 +165,13 @@ public class SizeManager {
 			return 2;
 		else
 			return 3;
+	}
+
+	/**
+	 * @return The number of cells (horizontally) of the info panel.
+	 */
+	public int getInfoPanelWidth() {
+		return getNumberOfHorizontalVisibleCells();
 	}
 
 	/**

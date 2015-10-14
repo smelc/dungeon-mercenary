@@ -57,8 +57,12 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String youWield(IWeapon item) {
-		return String.format("You wield the " + present(item.getWeaponKind()));
+	public String youWield(IWeapon item, boolean rightHand) {
+		final String base = String.format("You wield the " + present(item.getWeaponKind()));
+		if (rightHand)
+			return base;
+		else
+			return base + " in your left hand";
 	}
 
 	@Override
@@ -90,6 +94,11 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String inventoryIsFull() {
 		return "Your inventory is full";
+	}
+
+	@Override
+	public String cellSize(int cellSize) {
+		return "Cell size: " + cellSize;
 	}
 
 	@Override
