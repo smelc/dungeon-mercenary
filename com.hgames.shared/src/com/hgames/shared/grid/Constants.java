@@ -7,6 +7,9 @@ package com.hgames.shared.grid;
  */
 public class Constants {
 
+	/** Brogue-style */
+	public static final char ARCH = 'Ω';
+
 	/** Hey, no choice there! */
 	public static final char AT = '@';
 
@@ -14,8 +17,7 @@ public class Constants {
 
 	public static final char CDOT = '·';
 
-	/** Brogue-style */
-	public static final char ARCH = 'Ω';
+	public static final char GRASS = '"';
 
 	/** As in squidlib */
 	public static final char TRAP = '^';

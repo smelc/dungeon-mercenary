@@ -4,8 +4,8 @@ import com.hgames.shared.gridelement.IStackedGridElements;
 
 /**
  * The configuration of a grid. It describes what the symbols mean in grids,
- * i.e. {@code char[][]} arrays. This type is used when initializing grids, afterwards
- * {@link IStackedGridElements} takes control.
+ * i.e. {@code char[][]} arrays. This type is used when initializing grids,
+ * afterwards {@link IStackedGridElements} takes control.
  * 
  * @author Clément Hurlin
  */
@@ -20,6 +20,8 @@ public interface IGridConfiguration {
 
 	public boolean isWall(char c);
 
+	public boolean isGrass(char c);
+
 	public boolean isWater(char c);
 
 	public boolean isTrap(char c);
@@ -28,12 +30,14 @@ public interface IGridConfiguration {
 	 * @param c
 	 * @return Whether a player or monster can be on {@code c}.
 	 */
-	public boolean isTraversable(char c);
+	public boolean isWalkable(char c);
 
 	/**
 	 * @return Characters that depict an empty walkable cell.
 	 */
 	public char getEmpty();
+
+	public char getGrass();
 
 	public static final IGridConfiguration DEFAULT_CONFIG = new IGridConfiguration() {
 
@@ -49,6 +53,11 @@ public interface IGridConfiguration {
 		}
 
 		@Override
+		public boolean isGrass(char c) {
+			return c == getGrass();
+		}
+
+		@Override
 		public boolean isWater(char c) {
 			/* Squidlib's convention */
 			return Constants.WATER == c;
@@ -61,7 +70,7 @@ public interface IGridConfiguration {
 		}
 
 		@Override
-		public boolean isTraversable(char c) {
+		public boolean isWalkable(char c) {
 			return !isWall(c);
 		}
 
@@ -69,6 +78,11 @@ public interface IGridConfiguration {
 		public char getEmpty() {
 			/* SquidLib's convenition */
 			return Constants.DOT;
+		}
+
+		@Override
+		public char getGrass() {
+			return Constants.GRASS;
 		}
 
 	};

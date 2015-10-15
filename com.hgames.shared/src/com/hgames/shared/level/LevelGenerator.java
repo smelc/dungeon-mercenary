@@ -50,6 +50,10 @@ public interface LevelGenerator {
 	 */
 	public double getTorchesRadius();
 
+	public int getWaterPercentage();
+
+	public int getGrassPercentage();
+
 	/**
 	 * @return The time (in milliseconds) between two refreshes of the moving
 	 *         decorations.

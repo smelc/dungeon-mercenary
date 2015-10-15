@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.gridelement.LiquidOrPlant;
 
 /**
  * The colors within a level.
@@ -46,6 +47,8 @@ public interface ILevelColors<C> {
 
 	public C getInventoryMargin();
 
+	public C getGrass(int i);
+
 	/**
 	 * A basic implementation of {@link ILevelColors}.
 	 * 
@@ -62,6 +65,8 @@ public interface ILevelColors<C> {
 		protected final C inventoryBG;
 		protected final C inventoryMargin;
 
+		protected final List<C> grasses;
+
 		/**
 		 * @param wallsFG
 		 *            The foreground colors of walls.
@@ -73,15 +78,18 @@ public interface ILevelColors<C> {
 		 *            The background of the inventory
 		 * @param inventoryMargin
 		 *            The margin of the inventory
+		 * @param grasses
+		 *            The colors of grasses (see {@link LiquidOrPlant}).
 		 */
 		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<List<C>> lighting, C inventoryBG,
-				C inventoryMargin) {
+				C inventoryMargin, List<C> grasses) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
 			this.lighting = lighting;
 			this.inventoryBG = inventoryBG;
 			this.inventoryMargin = inventoryMargin;
+			this.grasses = grasses;
 		}
 
 		@Override
@@ -116,6 +124,15 @@ public interface ILevelColors<C> {
 			return inventoryMargin;
 		}
 
+		@Override
+		public C getGrass(int i) {
+			final int sz = grasses.size();
+			if (i < sz)
+				return grasses.get(i);
+			else
+				return grasses.get(sz - 1);
+		}
+
 	}
 
 	/**
@@ -134,11 +151,20 @@ public interface ILevelColors<C> {
 		/** The default: fully opaque strong grey */
 		public IColor inventoryMargin = new IColor.Impl(30, 30, 30);
 
+		public final Collection<IColor> grasses;
+
 		/**
 		 * A fresh empty builder.
 		 */
 		public Builder() {
-
+			grasses = new ArrayList<IColor>(8);
+			grasses.add(new IColor.Impl(90, 227, 0));
+			grasses.add(new IColor.Impl(80, 201, 0));
+			grasses.add(new IColor.Impl(74, 185, 0));
+			grasses.add(new IColor.Impl(62, 156, 0));
+			grasses.add(new IColor.Impl(50, 125, 0));
+			grasses.add(new IColor.Impl(40, 99, 0));
+			grasses.add(new IColor.Impl(32, 79, 0));
 		}
 
 		public void addWallFG(IColor c) {

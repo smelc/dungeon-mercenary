@@ -12,6 +12,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
 
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
@@ -142,7 +143,7 @@ public interface IStackedGridElements {
 		protected final @Nullable IGridElement onFloor;
 		protected final @Nullable IGridElement below;
 
-		protected final Liquid liquid;
+		protected @Nullable LiquidOrPlant lop;
 
 		protected int bloodSpatter = 0;
 
@@ -152,17 +153,17 @@ public interface IStackedGridElements {
 		 * @param gridConfig
 		 */
 		public Stackable(IGridConfiguration gridConfig) {
-			this(gridConfig, null, null, null, null, null, Liquid.NONE);
+			this(gridConfig, null, null, null, null, null, null);
 		}
 
 		/**
-		 * An instance containing some liquid, that hasn't been seen by any
+		 * An instance with some floor element, that hasn't been seen by any
 		 * team.
 		 * 
 		 * @param gridConfig
 		 */
-		public Stackable(IGridConfiguration gridConfig, Liquid l) {
-			this(gridConfig, null, null, null, null, null, l);
+		public Stackable(IGridConfiguration gridConfig, @Nullable LiquidOrPlant lop) {
+			this(gridConfig, null, null, null, null, null, lop);
 		}
 
 		/**
@@ -174,12 +175,12 @@ public interface IStackedGridElements {
 		 * @param walking
 		 * @param onFloor
 		 * @param below
-		 * @param liquid
-		 *            The liquid filling this cell.
+		 * @param lop
+		 *            The liquid/plant filling this cell.
 		 */
 		public Stackable(IGridConfiguration gridConfig, @Nullable IGridElement above,
 				@Nullable IAnimateElement onWalker, @Nullable IAnimateElement walking,
-				@Nullable IGridElement onFloor, @Nullable IGridElement below, Liquid liquid) {
+				@Nullable IGridElement onFloor, @Nullable IGridElement below, @Nullable LiquidOrPlant lop) {
 			this.gridConfig = gridConfig;
 
 			this.above = above;
@@ -188,7 +189,7 @@ public interface IStackedGridElements {
 			this.onFloor = onFloor;
 			this.below = below;
 
-			this.liquid = liquid;
+			this.lop = lop;
 		}
 
 		/**
@@ -287,12 +288,12 @@ public interface IStackedGridElements {
 			final IStackedGridElements.Stackable result;
 			if (walker == null)
 				/* Add 'e' as walker */
-				result = new Stackable(gridConfig, above, rider, e, onFloor, below, liquid);
+				result = new Stackable(gridConfig, above, rider, e, onFloor, below, lop);
 			else {
 				if (rider != null)
 					throw new IllegalStateException("Trying to set two riders on the same location");
 				/* Add 'e' as rider */
-				result = new Stackable(gridConfig, above, e, walker, onFloor, below, liquid);
+				result = new Stackable(gridConfig, above, e, walker, onFloor, below, lop);
 			}
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
@@ -369,7 +370,7 @@ public interface IStackedGridElements {
 				b = below;
 			}
 
-			final IStackedGridElements.Stackable result = new Stackable(gridConfig, a, r, w, o, b, liquid);
+			final IStackedGridElements.Stackable result = new Stackable(gridConfig, a, r, w, o, b, lop);
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
 			result.setBloodSpatterLevel(bloodSpatter);
@@ -389,11 +390,11 @@ public interface IStackedGridElements {
 		 *            Whether to remove {@link #getBelowFloor()}.
 		 * @return A variant of {@code this} where elements have been removed.
 		 */
-		public IStackedGridElements.Stackable remove(boolean above, boolean rider, boolean walker, boolean onFloor,
-				boolean belowFloor) {
+		public IStackedGridElements.Stackable remove(boolean above, boolean rider, boolean walker,
+				boolean onFloor, boolean belowFloor) {
 			final IStackedGridElements.Stackable result = new Stackable(gridConfig,
 					above ? null : this.above, rider ? null : this.rider, walker ? null : this.walker,
-					onFloor ? null : this.onFloor, belowFloor ? null : this.below, liquid);
+					onFloor ? null : this.onFloor, belowFloor ? null : this.below, lop);
 			result.setBloodSpatterLevel(bloodSpatter);
 			return result;
 		}
@@ -421,17 +422,48 @@ public interface IStackedGridElements {
 			return canBeEntombed ? result.add(null, null, null, null, ae) : result;
 		}
 
+		/**
+		 * Callback done when an animate element stepped on this cell.
+		 */
+		public void stepedOn() {
+			if (lop != null && lop.kind == LiquidOrPlant.Kind.GRASS
+					&& lop != LiquidOrPlant.GRASSES[LiquidOrPlant.GRASSES.length - 1])
+				lop = LiquidOrPlant.GRASSES[lop.i + 1];
+		}
+
 		@Override
 		public char toDraw(IGridConfiguration gc) {
 			final IGridElement ge = toDraw();
-			return ge == null ? gc.getEmpty() : ge.getSymbol();
+			if (ge == null) {
+				if (lop == null)
+					return gc.getEmpty();
+				switch (lop.kind) {
+				case GRASS:
+					return gc.getGrass();
+				case LAVA:
+				case MUD:
+				case WATER:
+					throw Utils.newImplementMeISE();
+				}
+				throw Utils.newUnmatchedISE(lop.kind);
+			} else
+				return ge.getSymbol();
 		}
 
 		@Override
 		public @Nullable IColorProvider getFGColorProvider() {
 			final IGridElement ge = toDraw();
 			if (ge == null)
-				return IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
+				if (lop != null && 0 < bloodSpatter) {
+					/* Need to combine */
+					return new IColorProvider.Combination(lop,
+							IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter]);
+				} else if (lop != null) {
+					return lop;
+				} else if (0 < bloodSpatter)
+					return IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
+				else
+					return null;
 			else
 				return ge;
 		}
@@ -477,13 +509,6 @@ public interface IStackedGridElements {
 		@Override
 		public Kind getKind() {
 			return Kind.STACKABLE;
-		}
-
-		/**
-		 * @author Clément Hurlin
-		 */
-		public static enum Liquid {
-			MUD, NONE, LAVA, WATER;
 		}
 	}
 

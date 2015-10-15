@@ -1,109 +1,105 @@
 package com.hgames.shared.color;
 
-import java.util.IdentityHashMap;
+import java.util.HashMap;
+import java.util.Map;
 
-import org.eclipse.jdt.annotation.Nullable;
-
-import squidpony.panel.IColoredString;
 import squidpony.squidmath.RNG;
 
-import com.hgames.shared.SquidLibCandidate;
+import com.hgames.shared.InNextCommitToSquidLib;
 
 /**
- * How to manage the distinction between {@link IColor} (to which you can depend
- * freely on) and the concrete type of colors ({@code T}). In addition, this
- * class caches colors, to reduce memory consumption. Using {@link Skeleton},
- * you'll get an almost ready-to-use instance, where only one method is left to
- * implement.
+ * How to manage colors, when you don't want to use preallocated instances ( if
+ * you do, check out {@code squidpony.squidgrid.gui.Colors} does) and don't want
+ * to use named colors (if you do, check out
+ * {@code com.badlogic.gdx.graphics.Colors}). Instances of this class manage a
+ * cache to allocate each color at most once.
  * 
  * <p>
- * This interface will help limiting the dependency on gdx's color in your game
- * logic.
+ * This interface represents colors using the 0 (inclusive) -> 256 (exclusive)
+ * interval. This isn't optimal w.r.t. to libgdx's Color (that uses floats
+ * between 0 and 1), but the translation between representations is done only
+ * once per color (I'm talking about the {@link Skeleton} implementation), at
+ * the color's creation (i.e. when there's a miss in the cache); so the overhead
+ * for this representation (which I believe is handier than libgdx's one) is
+ * low.
  * </p>
  * 
- * @author smelc
+ * @author smelC
  * 
  * @param <T>
  *            The concrete type of colors
  */
-@SquidLibCandidate
-public interface IColorCenter<T extends IColor> {
-
-	public IColoredString<T> translate(IColoredString<? extends IColor> cs);
-
-	/**
-	 * @param c
-	 * @return The color corresponding to {@code c}.
-	 */
-	public T get(IColor c);
+@InNextCommitToSquidLib
+public interface IColorCenter<T> {
 
 	/**
 	 * @param red
+	 *            The red component. In-between 0 (inclusive) and 256
+	 *            (exclusive).
 	 * @param green
+	 *            The green component. In-between 0 (inclusive) and 256
+	 *            (exclusive).
 	 * @param blue
+	 *            The blue component. In-between 0 (inclusive) and 256
+	 *            (exclusive).
 	 * @param opacity
+	 *            The alpha component. In-between 0 (inclusive) and 256
+	 *            (exclusive). Larger values mean more opacity.
 	 * @return A possibly transparent color.
 	 */
 	public T get(int red, int green, int blue, int opacity);
 
 	/**
 	 * @param red
+	 *            The red component. In-between 0 (inclusive) and 256
+	 *            (exclusive).
 	 * @param green
+	 *            The green component. In-between 0 (inclusive) and 256
+	 *            (exclusive).
 	 * @param blue
+	 *            The blue component. In-between 0 (inclusive) and 256
+	 *            (exclusive).
 	 * @return An opaque color.
 	 */
 	public T get(int red, int green, int blue);
 
+	/**
+	 * @return Opaque white.
+	 */
 	public T getWhite();
 
+	/**
+	 * @return Opaque black.
+	 */
 	public T getBlack();
 
+	/**
+	 * @return The fully transparent color.
+	 */
 	public T getTransparent();
 
 	/**
 	 * @param rng
-	 * @param alpha
+	 * @param opacity
+	 *            The alpha component. In-between 0 (inclusive) and 256
+	 *            (exclusive). Larger values mean more opacity.
 	 * @return A random color, except for the alpha component.
 	 */
-	public T getRandom(RNG rng, int alpha);
+	public T getRandom(RNG rng, int opacity);
 
 	/**
-	 * @param color
-	 * @param fading
-	 * @return {@code null} if {@code color} is {@code null}.
-	 */
-	public @Nullable T blackify(@Nullable T color, int fading);
-
-	public abstract T create(int red, int green, int blue, int transparent);
-
-	/**
-	 * A skeletal implementation of {@link IColorCenter}. That's the type we
-	 * depend on.
+	 * A skeletal implementation of {@link IColorCenter}.
 	 * 
-	 * @author smelc
+	 * @author smelC
 	 * 
 	 * @param <T>
 	 */
-	public static abstract class Skeleton<T extends IColor> implements IColorCenter<T> {
+	public static abstract class Skeleton<T> implements IColorCenter<T> {
 
-		protected final IdentityHashMap<Integer, T> cache = new IdentityHashMap<Integer, T>(256);
+		private final Map<Integer, T> cache = new HashMap<Integer, T>(256);
 
 		protected Skeleton() {
-		}
-
-		@Override
-		public IColoredString<T> translate(IColoredString<? extends IColor> cs) {
-			final IColoredString<T> result = new IColoredString.Impl<T>();
-			for (IColoredString.Bucket<? extends IColor> fragment : cs) {
-				final IColor fcolor = fragment.getColor();
-				result.append(fragment.getText(), fcolor == null ? null : get(fcolor));
-			}
-			return result;
-		}
-
-		@Override
-		public T get(IColor c) {
-			return get(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha());
+			/* Nothing to do */
 		}
 
 		@Override
@@ -113,6 +109,7 @@ public interface IColorCenter<T extends IColor> {
 			if (t == null) {
 				/* Miss */
 				t = create(red, green, blue, opacity);
+				/* Put in cache */
 				cache.put(value, t);
 			}
 			return t;
@@ -139,38 +136,14 @@ public interface IColorCenter<T extends IColor> {
 		}
 
 		@Override
-		public T getRandom(RNG rng, int alpha) {
-			return get(rng.nextInt(256), rng.nextInt(256), rng.nextInt(256), alpha);
-		}
-
-		@Override
-		public @Nullable T blackify(@Nullable T color, int fading) {
-			if (color == null)
-				return null;
-			else {
-				int decrease = fading;
-				decrease = Math.min(fading, color.getRed());
-				decrease = Math.min(fading, color.getBlue());
-				decrease = Math.min(fading, color.getGreen());
-				return addAllExceptAlpha(color, -decrease);
-			}
+		public T getRandom(RNG rng, int opacity) {
+			return get(rng.nextInt(256), rng.nextInt(256), rng.nextInt(256), opacity);
 		}
 
 		/**
-		 * @param c
-		 * @param i
-		 * @return Add {@code i} to all components of {@code c}. The resulting
-		 *         color MUST be valid.
-		 * @throws IllegalArgumentException
-		 *             If a component of the result would exceed 255.
+		 * @return A fresh instance.
 		 */
-		protected T addAllExceptAlpha(T c, int i) {
-			return get(c.getRed() + i, c.getGreen() + i, c.getBlue() + i);
-		}
-
-		protected T getUniformNoAlpha(int i) {
-			return get(i, i, i);
-		}
+		protected abstract T create(int red, int green, int blue, int opacity);
 
 		private int getUniqueIdentifier(int r, int g, int b, int a) {
 			return ((a & 0xFF) << 24) | ((r & 0xFF) << 16) | ((g & 0xFF) << 8) | ((b & 0xFF) << 0);

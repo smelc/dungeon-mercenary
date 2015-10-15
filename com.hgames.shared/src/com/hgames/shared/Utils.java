@@ -95,6 +95,10 @@ public class Utils {
 		return result;
 	}
 
+	public static IllegalStateException newImplementMeISE() {
+		return new IllegalStateException("TODO Implement me");
+	}
+
 	public static IllegalStateException newUnmatchedISE(Enum<?> e) {
 		return new IllegalStateException("Unmatched value: " + e);
 	}

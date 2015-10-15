@@ -14,6 +14,7 @@ import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IInanimateElement;
+import com.hgames.shared.gridelement.LiquidOrPlant;
 
 /**
  * The color center to depend on.
@@ -23,6 +24,14 @@ import com.hgames.shared.gridelement.IInanimateElement;
  * @param <T>
  */
 public interface HColorCenter<T extends IColor> extends IColorCenter<T> {
+
+	/**
+	 * @param c
+	 * @return The color corresponding to {@code c}.
+	 */
+	public T get(IColor c);
+
+	public IColoredString<T> translate(IColoredString<? extends IColor> cs);
 
 	public T getColor(IColorProvider icp);
 
@@ -35,6 +44,14 @@ public interface HColorCenter<T extends IColor> extends IColorCenter<T> {
 	 * @param igcb
 	 */
 	public void setGridColors(ILevelColors.Builder igcb);
+
+	/**
+	 * @param color
+	 * @param amount
+	 * @return A variant of {@code color} that is closer to black, by
+	 *         {@code amount}.
+	 */
+	public T blackify(T color, int amount);
 
 	/**
 	 * A skeletal implementation of {@link IColorCenter}. That's the type we
@@ -83,6 +100,26 @@ public interface HColorCenter<T extends IColor> extends IColorCenter<T> {
 						level = 10;
 					return get(255, 0, 0, 100 + level * 15);
 				}
+			case COMBINED: {
+				final IColorProvider.Combination c = (IColorProvider.Combination) icp.toIColorProvider();
+				float rmean = 0;
+				float gmean = 0;
+				float bmean = 0;
+				float amean = 0;
+				final int nb = c.members.length;
+				for (int i = 0; i < nb; i++) {
+					final T sub = getColor(c.members[i]);
+					rmean += sub.getRed();
+					gmean += sub.getGreen();
+					bmean += sub.getBlue();
+					amean += sub.getAlpha();
+				}
+				rmean = rmean / nb;
+				gmean = gmean / nb;
+				bmean = bmean / nb;
+				amean = amean / nb;
+				return get(Math.round(rmean), Math.round(gmean), Math.round(bmean), Math.round(amean));
+			}
 			case GRID_ELEMENT:
 				final IGridElement ge = (IGridElement) icp.toIColorProvider();
 				switch (ge.getKind()) {
@@ -96,6 +133,18 @@ public interface HColorCenter<T extends IColor> extends IColorCenter<T> {
 					return gridColors.getWalls(Layer.FG).get(ie.getForegroundColor());
 				}
 				throw Utils.newUnmatchedISE(ge.getKind());
+			case LIQUID_OR_PLANT: {
+				final LiquidOrPlant lop = (LiquidOrPlant) icp.toIColorProvider();
+				switch (lop.kind) {
+				case GRASS:
+					return getGridColors().getGrass(lop.i);
+				case LAVA:
+				case MUD:
+				case WATER:
+					throw new IllegalStateException("TODO CH Implement me");
+				}
+				throw Utils.newUnmatchedISE(lop.kind);
+			}
 			case ITEM:
 				return item;
 			case TORCH:
@@ -112,7 +161,26 @@ public interface HColorCenter<T extends IColor> extends IColorCenter<T> {
 		@Override
 		public void setGridColors(ILevelColors.Builder igc) {
 			this.gridColors = new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
-					copyOf(igc.empty), copyOf2(igc.lighting), get(igc.inventoryBG), get(igc.inventoryMargin));
+					copyOf(igc.empty), copyOf2(igc.lighting), get(igc.inventoryBG), get(igc.inventoryMargin),
+					copyOf(igc.grasses));
+		}
+
+		@Override
+		public @Nullable T blackify(@Nullable T color, int fading) {
+			if (color == null)
+				return null;
+			else {
+				int decrease = fading;
+				decrease = Math.min(fading, getRed(color));
+				decrease = Math.min(fading, getBlue(color));
+				decrease = Math.min(fading, getGreen(color));
+				return addAllExceptAlpha(color, -decrease);
+			}
+		}
+
+		@Override
+		public T get(IColor c) {
+			return get(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha());
 		}
 
 		@Override
@@ -123,6 +191,50 @@ public interface HColorCenter<T extends IColor> extends IColorCenter<T> {
 				result.append(fragment.getText(), fcolor == null ? null : get(fcolor));
 			}
 			return result;
+		}
+
+		/**
+		 * @param c
+		 * @return The red component. In-between 0 (inclusive) and 256
+		 *         (exclusive).
+		 */
+		protected abstract int getRed(T c);
+
+		/**
+		 * @param c
+		 * @return The green component. In-between 0 (inclusive) and 256
+		 *         (exclusive).
+		 */
+		protected abstract int getGreen(T c);
+
+		/**
+		 * @param c
+		 * @return The blue component. In-between 0 (inclusive) and 256
+		 *         (exclusive).
+		 */
+		protected abstract int getBlue(T c);
+
+		/**
+		 * @param c
+		 * @return The alpha component. In-between 0 (inclusive) and 256
+		 *         (exclusive).
+		 */
+		protected abstract int getAlpha(T c);
+
+		/**
+		 * @param c
+		 * @param i
+		 * @return Add {@code i} to all components of {@code c}. The resulting
+		 *         color MUST be valid.
+		 * @throws IllegalArgumentException
+		 *             If a component of the result would exceed 255.
+		 */
+		protected T addAllExceptAlpha(T c, int i) {
+			return get(getRed(c) + i, getGreen(c) + i, getBlue(c) + i);
+		}
+
+		protected T getUniformNoAlpha(int i) {
+			return get(i, i, i);
 		}
 
 		private T getColorAE(IAnimateElement ae) {

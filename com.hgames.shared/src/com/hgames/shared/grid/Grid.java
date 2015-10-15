@@ -189,8 +189,7 @@ public class Grid {
 		final IStackedGridElements novel;
 
 		if (there == null) {
-			novel = new IStackedGridElements.Stackable(config, null, null, ge, null, null,
-					IStackedGridElements.Stackable.Liquid.NONE);
+			novel = new IStackedGridElements.Stackable(config, null, null, ge, null, null, null);
 		} else if (there.getWalker() == null) {
 			novel = there.addWalkerOrRider(ge);
 		} else

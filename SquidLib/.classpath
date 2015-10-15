@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
 	<classpathentry kind="src" path="squidlib-gdx/src/test/java"/>
+	<classpathentry kind="src" path="squidlib-util/src/test/java"/>
 	<classpathentry kind="src" path="squidlib/src/test/java"/>
 	<classpathentry kind="src" path="squidlib/src/main/java"/>
 	<classpathentry kind="src" path="squidlib/src/main/resources"/>
@@ -14,5 +15,7 @@
 	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/com.hgames.gdx.desktop/gdx-backend-lwjgl.jar" sourcepath="/home/churlin/PERSONNEL/hgames/com.hgames.gdx.desktop/gdx-backend-lwjgl-sources.jar"/>
 	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/com.hgames.gdx.desktop/gdx-backend-lwjgl-natives.jar"/>
 	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/com.hgames.gdx.desktop/gdx-natives.jar"/>
+	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/SquidLib/hamcrest-core-1.3.jar"/>
+	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/SquidLib/junit-4.12.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

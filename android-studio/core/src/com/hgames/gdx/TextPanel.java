@@ -7,6 +7,7 @@ import java.util.List;
 import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.panel.IColoredString;
+import squidpony.panel.ICombinedPanel;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidmath.Coord;
 
@@ -16,8 +17,8 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.hgames.shared.IColoredStringProvider;
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.color.IColorCenter;
 
 /**
  * A panel that displays text, in a complex manner; because it can generate
@@ -28,7 +29,7 @@ import com.hgames.shared.color.IColorCenter;
  * @param <T>
  *            The type of colors
  */
-public abstract class TextPanel<T, U extends IColoredStringProvider<T>> extends GDXCombinedPanel<T> {
+public abstract class TextPanel<T, U extends IColoredStringProvider<T>> extends ICombinedPanel.GroupImpl<T> {
 
 	/** The margin at the left and the right, in number of pixels */
 	protected int xmargin;
@@ -42,7 +43,7 @@ public abstract class TextPanel<T, U extends IColoredStringProvider<T>> extends 
 
 	/**
 	 * The content given by the client. Must be set before calling
-	 * {@link #draw(IColorCenter, SizeManager)}.
+	 * {@link #draw(HColorCenter, SizeManager)}.
 	 */
 	protected final List<U> content;
 
@@ -119,7 +120,7 @@ public abstract class TextPanel<T, U extends IColoredStringProvider<T>> extends 
 	 * @param cc
 	 * @param szm
 	 */
-	public void draw(IColorCenter<? extends Color> cc, SizeManager szm) {
+	public void draw(HColorCenter<? extends Color> cc, SizeManager szm) {
 		if (content == null)
 			throw new IllegalStateException("Content must be set before finishing a TextPanel");
 
@@ -239,7 +240,7 @@ public abstract class TextPanel<T, U extends IColoredStringProvider<T>> extends 
 
 	}
 
-	protected void displayMargins(IColorCenter<? extends Color> cc, SizeManager szm) {
+	protected void displayMargins(HColorCenter<? extends Color> cc, SizeManager szm) {
 		final float bottomLeftX = getX();
 		final float bottomLeftY = getY();
 		final int pixelWidth = actualWidthInCells * szm.cellWidth;
@@ -270,7 +271,7 @@ public abstract class TextPanel<T, U extends IColoredStringProvider<T>> extends 
 	 * @param h
 	 *            The rectangle height.
 	 */
-	protected void drawRectangle(IColorCenter<? extends Color> cc, float x, float y, float w, float h) {
+	protected void drawRectangle(HColorCenter<? extends Color> cc, float x, float y, float w, float h) {
 		if (w == 0 || h == 0)
 			return;
 		if (x < 0 || y < 0)

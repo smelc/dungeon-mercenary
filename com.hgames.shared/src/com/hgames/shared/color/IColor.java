@@ -1,6 +1,9 @@
 package com.hgames.shared.color;
 
 /**
+ * An interface for colors that know how to represent themselves in the 0
+ * (inclusive) 256 (exclusive) range.
+ * 
  * @author Clément Hurlin
  */
 public interface IColor {

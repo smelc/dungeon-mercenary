@@ -1,5 +1,7 @@
 package com.hgames.shared.color;
 
+import com.hgames.shared.gridelement.LiquidOrPlant;
+
 /**
  * How to determine the color of an object. Objects that implements this
  * interface guarantee that {@link IColorCenter} will handle them.
@@ -21,7 +23,42 @@ public interface IColorProvider {
 	 * @author Clément Hurlin
 	 */
 	public static enum Kind {
-		BLOOD_SPATTER, GRID_ELEMENT, ITEM, TORCH;
+		/** The kind identifying {@link IBloodSpatterColorProvider}. */
+		BLOOD_SPATTER,
+		/** The kind identifying {@link Combination}. */
+		COMBINED,
+		/** The kind identifying {@link LiquidOrPlant}. */
+		LIQUID_OR_PLANT,
+		/** The kind identifying {@code IGridElement}. */
+		GRID_ELEMENT,
+		/** The kind identifying {@code Item}. */
+		ITEM,
+		/** The kind identifying {@code ITorch}. */
+		TORCH;
 	}
 
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static class Combination implements IColorProvider {
+
+		public final IColorProvider[] members;
+
+		public Combination(IColorProvider icp1, IColorProvider icp2) {
+			this.members = new IColorProvider[2];
+			members[0] = icp1;
+			members[1] = icp2;
+		}
+
+		@Override
+		public IColorProvider.Kind getColorProviderKind() {
+			return IColorProvider.Kind.COMBINED;
+		}
+
+		@Override
+		public Object toIColorProvider() {
+			return this;
+		}
+
+	}
 }

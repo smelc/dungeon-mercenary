@@ -56,6 +56,16 @@ public class AMALevelGenerator implements LevelGenerator {
 	}
 
 	@Override
+	public int getWaterPercentage() {
+		return 0;
+	}
+
+	@Override
+	public int getGrassPercentage() {
+		return 15;
+	}
+
+	@Override
 	public long getDecorationWaitingTime(int depth) {
 		return 1000L;
 	}

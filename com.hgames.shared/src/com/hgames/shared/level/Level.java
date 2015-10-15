@@ -37,15 +37,16 @@ import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.grid.Grids;
+import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
-import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.Kind;
-import com.hgames.shared.gridelement.IStackedGridElements.Stackable.Liquid;
 import com.hgames.shared.gridelement.ITorch;
+import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.gridelement.StepEffect;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.IWeapon;
@@ -119,6 +120,8 @@ public class Level<T extends IColor> {
 	/** Fogs of war, by decreasing darkness */
 	protected final List<T> fows;
 
+	protected final StepEffect stepEffect;
+
 	/** Fog of war for known but unseen elements */
 	public final T knownUnseenFow;
 
@@ -167,9 +170,13 @@ public class Level<T extends IColor> {
 
 		final IGridConfiguration config = lg.getGridConfig(depth);
 
-		this.rawMap = new DungeonGenerator(width, height).generate();
+		final DungeonGenerator dg = new DungeonGenerator(width, height).addWater(lg.getWaterPercentage())
+				.addGrass(lg.getGrassPercentage());
+		this.rawMap = dg.generate();
 
 		this.grid = createNewMonsterLessGrid(stable, detail, config, lg.getTorchDistribution());
+
+		this.stepEffect = new StepEffect(grid);
 
 		if (depth == STARTING_DEPTH) {
 			/*
@@ -210,7 +217,7 @@ public class Level<T extends IColor> {
 						} else
 							x++;
 						backgroundColors[i][j] = currentColor;
-					} else if (config.isEmpty(c)) {
+					} else if (config.isWalkable(c)) {
 						walkables.add(Coord.get(i, j));
 						backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
 					} else
@@ -341,6 +348,8 @@ public class Level<T extends IColor> {
 			/* Nothing to do */
 			return;
 
+		stepEffect.preMove(ge, d);
+
 		final int oldx = ge.getX();
 		final int oldy = ge.getY();
 		grid.move(ge, d);
@@ -360,6 +369,8 @@ public class Level<T extends IColor> {
 		}
 		coords.remove(Coord.get(oldx, oldy));
 		coords.add(Coord.get(newx, newy));
+
+		stepEffect.postMove(ge);
 	}
 
 	/**
@@ -663,7 +674,9 @@ public class Level<T extends IColor> {
 					if (w.isAdjacentToStackable(rawMap, config))
 						wallsEligibleForTorches.add(w);
 				} else if (config.isWater(c))
-					result[x][y] = new IStackedGridElements.Stackable(config, Liquid.WATER);
+					result[x][y] = new IStackedGridElements.Stackable(config, LiquidOrPlant.WATER);
+				else if (config.isGrass(c))
+					result[x][y] = new IStackedGridElements.Stackable(config, LiquidOrPlant.GRASSES[0]);
 				else if (config.isEmpty(c)) {
 					result[x][y] = new IStackedGridElements.Stackable(config);
 				} else

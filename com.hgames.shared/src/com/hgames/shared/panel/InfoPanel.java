@@ -14,8 +14,8 @@ import squidpony.panel.ISquidPanel;
 
 import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.color.IColorCenter;
 
 /**
  * A panel that provides facilities to write Strings to it. This panel is
@@ -26,7 +26,7 @@ import com.hgames.shared.color.IColorCenter;
  */
 public abstract class InfoPanel<T extends IColor> {
 
-	protected final IColorCenter<T> icf;
+	protected final HColorCenter<T> icf;
 	protected final ISquidPanel<T> backer;
 
 	/*
@@ -54,7 +54,7 @@ public abstract class InfoPanel<T extends IColor> {
 	 *            {@code this}.
 	 *            </p>
 	 */
-	public InfoPanel(IColorCenter<T> colorCenter, ISquidPanel<T> backer) {
+	public InfoPanel(HColorCenter<T> colorCenter, ISquidPanel<T> backer) {
 		this.icf = colorCenter;
 		this.backer = backer;
 		this.shown = new LinkedList<>();
@@ -464,7 +464,7 @@ public abstract class InfoPanel<T extends IColor> {
 
 		int repeats;
 
-		Line(IColorCenter<T> icf, String content, int id, T color, int fading) {
+		Line(HColorCenter<T> icf, String content, int id, T color, int fading) {
 			this.content = content;
 			this.id = id;
 			this.color = color;
