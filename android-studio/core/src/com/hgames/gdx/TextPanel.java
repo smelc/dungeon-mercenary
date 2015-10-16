@@ -7,8 +7,8 @@ import java.util.List;
 import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.panel.IColoredString;
-import squidpony.panel.ICombinedPanel;
 import squidpony.panel.ISquidPanel;
+import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
 import squidpony.squidmath.Coord;
 
 import com.badlogic.gdx.graphics.Color;
@@ -29,7 +29,7 @@ import com.hgames.shared.color.IColor;
  * @param <T>
  *            The type of colors
  */
-public abstract class TextPanel<T, U extends IColoredStringProvider<T>> extends ICombinedPanel.GroupImpl<T> {
+public abstract class TextPanel<T extends Color, U extends IColoredStringProvider<T>> extends GroupCombinedPanel<T> {
 
 	/** The margin at the left and the right, in number of pixels */
 	protected int xmargin;
