@@ -29,7 +29,7 @@ public class Constants {
 	public static final char WATER = '~';
 
 	/**
-	 * The placeholder for the health of things that do not have a healt (walls,
+	 * The placeholder for the health of things that do not have a health (walls,
 	 * doors, etc.)
 	 */
 	public static final int INANIMATE_HEALTH = -1;

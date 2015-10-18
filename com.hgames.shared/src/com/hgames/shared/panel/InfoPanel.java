@@ -330,11 +330,9 @@ public abstract class InfoPanel<T extends IColor> {
 		String remaining = s;
 		while (!remaining.isEmpty()) {
 			final String w = firstWord(remaining);
-			final boolean needSpace;
 			if (buf.length() + w.length() < width) {
 				/* Can add to current line */
 				buf.append(w);
-				needSpace = true;
 			} else {
 				/* Need new line */
 				/* Flush line */
@@ -342,10 +340,9 @@ public abstract class InfoPanel<T extends IColor> {
 				/* Go to new line */
 				buf = new StringBuilder();
 				buf.append(w);
-				needSpace = false;
 			}
 			remaining = restAfterFirstWord(remaining);
-			if (needSpace && !remaining.isEmpty())
+			if (!remaining.isEmpty())
 				buf.append(" ");
 		}
 		final String rest = buf.toString();

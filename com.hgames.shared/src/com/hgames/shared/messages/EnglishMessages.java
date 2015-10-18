@@ -57,6 +57,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String health() {
+		return "health";
+	}
+
+	@Override
 	public String youWield(IWeapon item, boolean rightHand) {
 		final String base = String.format("You wield the " + present(item.getWeaponKind()));
 		if (rightHand)

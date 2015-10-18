@@ -44,6 +44,8 @@ public interface IMessages {
 
 	public String yourTeammateLikesThisCaress();
 
+	public String health();
+
 	public String youWield(IWeapon item, boolean rightHand);
 
 	public String youKill(MKind monsterKind);

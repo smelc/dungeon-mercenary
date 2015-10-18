@@ -123,6 +123,11 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
+		public int getFullHealth() {
+			return Constants.INANIMATE_HEALTH;
+		}
+
+		@Override
 		public char getSymbol() {
 			return sym;
 		}

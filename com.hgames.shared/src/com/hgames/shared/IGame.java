@@ -51,6 +51,8 @@ public interface IGame<T extends IColor> {
 	 */
 	public List<IAnimateElement> getPlayers(boolean liveOnly);
 
+	public SizeManager getSizeManager();
+
 	public Global getGlobal();
 
 	/**

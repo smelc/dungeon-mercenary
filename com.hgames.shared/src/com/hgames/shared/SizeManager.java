@@ -15,6 +15,9 @@ public class SizeManager {
 	/** In pixels */
 	public final int screenHeight;
 
+	/** Whether the layout is for a wide screen, or a tall screen */
+	public final boolean wide;
+
 	public final int desiredMapCellSize;
 
 	public final int cellWidth;
@@ -27,6 +30,13 @@ public class SizeManager {
 
 	/** The margin that is all along painted black, at the top */
 	public final int topMargin;
+
+	/**
+	 * The margin that is screen-wide, in between the status panel and the map
+	 * panel
+	 */
+	public final int statusPanelMapMarginHeight;
+
 	/** The margin that is all along painted black, at the bottom */
 	public final int botMargin;
 
@@ -35,13 +45,13 @@ public class SizeManager {
 
 	/**
 	 * The width of the map. It may not be entirely visible (see
-	 * {@link #getNumberOfHorizontalVisibleCells()}).
+	 * {@link #getHorizontalVisibleCells()}).
 	 */
 	public static final int MAP_WIDTH = 60;
 
 	/**
 	 * The height of the map. It may not be entirely visible (see
-	 * {@link #getNumberOfVerticalVisibleCells()}).
+	 * {@link #getVerticalVisibleCells()}).
 	 */
 	public static final int MAP_HEIGHT = 30;
 
@@ -77,19 +87,32 @@ public class SizeManager {
 			throw new IllegalStateException("Desired cell size should not be negative");
 		this.desiredMapCellSize = desiredMapCellSize;
 
+		this.wide = screenHeight <= screenWidth;
+
 		this.userCellSizeOffset = userCellSizeOffset;
 
 		this.cellWidth = determineCellWidth(screenSize, desiredMapCellSize, userCellSizeOffset);
 		/* Cells are always squares for now */
 		this.cellHeight = this.cellWidth;
 
-		final int totalVerticalMargin = screenSize.y - (getNumberOfVerticalVisibleCells() * cellHeight);
+		final int totalVerticalMargin = screenSize.y - (getVerticalVisibleCells() * cellHeight);
 		if (totalVerticalMargin < 0)
 			throw new IllegalStateException("Computation of layout is wrong");
-		this.botMargin = totalVerticalMargin / 2;
-		this.topMargin = Utils.isEven(totalVerticalMargin) ? botMargin : botMargin + 1;
+		{
+			int bm = totalVerticalMargin / 2;
+			int tm = Utils.isEven(totalVerticalMargin) ? bm : bm + 1;
+			if (bm == 0 && tm == 0) {
+				this.botMargin = 0;
+				this.statusPanelMapMarginHeight = 0;
+				this.topMargin = 0;
+			} else {
+				this.statusPanelMapMarginHeight = 1;
+				this.botMargin = bm - statusPanelMapMarginHeight;
+				this.topMargin = tm;
+			}
+		}
 
-		final int totalHorizontalMargin = screenSize.x - (getNumberOfHorizontalVisibleCells() * cellWidth);
+		final int totalHorizontalMargin = screenSize.x - (getHorizontalVisibleCells() * cellWidth);
 		if (totalHorizontalMargin < 0)
 			throw new IllegalStateException("Computation of layout is wrong");
 		this.leftMargin = totalHorizontalMargin / 2;
@@ -99,9 +122,9 @@ public class SizeManager {
 			System.out.println(String.format("Screen size: %d x %d", screenWidth, screenHeight));
 
 			System.out.println(String.format("Displaying %d map cells horizontally",
-					getNumberOfHorizontalVisibleCells()));
-			System.out.println(String.format("Displaying %d map cells vertically",
-					getNumberOfVerticalVisibleCells()));
+					getHorizontalVisibleCells()));
+			System.out
+					.println(String.format("Displaying %d map cells vertically", getVerticalVisibleCells()));
 			System.out.println("left margin: " + leftMargin);
 			System.out.println("right margin: " + rightMargin);
 			System.out.println("top margin: " + topMargin);
@@ -111,16 +134,19 @@ public class SizeManager {
 		assert getTotalWidth() <= screenWidth;
 		assert getTotalHeight() <= screenHeight;
 
-		assert leftMargin + (getNumberOfHorizontalVisibleCells() * cellWidth) + rightMargin == screenWidth;
-		assert botMargin + (getNumberOfVerticalVisibleCells() * cellHeight) + topMargin == screenHeight;
+		assert leftMargin + (getHorizontalVisibleCells() * cellWidth) + rightMargin == screenWidth;
+		assert botMargin + statusPanelMapMarginHeight + (getVerticalVisibleCells() * cellHeight) + topMargin == screenHeight;
 
-		assert getNumberOfVerticalVisibleCells() == getVisibleVerticallCellsOfMap() + getInfoPanelHeight() : String
-				.format("Number of vertical cells: %d. It differs from %d + %d (number of vertical map cells + info panel height)",
-						getNumberOfVerticalVisibleCells(), getVisibleVerticallCellsOfMap(),
-						getInfoPanelHeight());
+		assert getVerticalVisibleCells() == getVisibleVerticallCellsOfMap() + getInfoPanelCellsHeight()
+				+ getStatusPanelCellsHeight() : String
+				.format("Number of vertical cells: %d. It differs from %d + %d + %d (number of vertical map cells + info panel height + status panel height)",
+						getVerticalVisibleCells(), getVisibleVerticallCellsOfMap(),
+						getInfoPanelCellsHeight(), getStatusPanelCellsHeight());
 
 		assert leftMargin + (getVisibleHorizontalCellsOfMap() * cellWidth) + rightMargin == screenWidth;
-		assert botMargin + ((getVisibleVerticallCellsOfMap() + getInfoPanelHeight()) * cellHeight)
+		assert botMargin
+				+ statusPanelMapMarginHeight
+				+ ((getVisibleVerticallCellsOfMap() + getInfoPanelCellsHeight() + getStatusPanelCellsHeight()) * cellHeight)
 				+ topMargin == screenHeight;
 	}
 
@@ -129,14 +155,9 @@ public class SizeManager {
 	 */
 	/* If this method is changed, then so should be #getInfoPanelHeight() */
 	public int getVisibleVerticallCellsOfMap() {
-		final int nbCells = getNumberOfVerticalVisibleCells();
+		final int nbCells = getVerticalVisibleCells();
 
-		if (nbCells <= 12)
-			return nbCells - 1;
-		else if (nbCells <= 24)
-			return nbCells - 2;
-		else
-			return nbCells - 3;
+		return nbCells - (getInfoPanelCellsHeight() + getStatusPanelCellsHeight());
 	}
 
 	/**
@@ -144,49 +165,79 @@ public class SizeManager {
 	 *         now.
 	 */
 	public int getVisibleHorizontalCellsOfMap() {
-		return getNumberOfHorizontalVisibleCells();
+		return getHorizontalVisibleCells();
 	}
 
 	/**
 	 * @return The map's bottom left location, in pixels. Margin aware.
 	 */
 	public Coord getMapBottomLeft() {
-		return Coord.get(leftMargin, botMargin);
+		return Coord.get(leftMargin, botMargin).translate(0,
+				(getStatusPanelCellsHeight() * cellHeight) + statusPanelMapMarginHeight);
 	}
 
 	/**
 	 * @return The number of cells (vertically) of the info panel.
 	 */
-	public int getInfoPanelHeight() {
-		final int nbCells = getNumberOfVerticalVisibleCells();
+	public int getInfoPanelCellsHeight() {
+		final int nbCells = getVerticalVisibleCells();
 		if (nbCells <= 12)
-			return 1;
+			return wide ? 1 : 2;
 		else if (nbCells <= 24)
-			return 2;
+			return wide ? 2 : 3;
 		else
-			return 3;
+			return wide ? 3 : 4;
 	}
 
 	/**
 	 * @return The number of cells (horizontally) of the info panel.
 	 */
-	public int getInfoPanelWidth() {
-		return getNumberOfHorizontalVisibleCells();
+	public int getInfoPanelCellsWidth() {
+		return getHorizontalVisibleCells();
 	}
 
 	/**
 	 * @return The bottom left location, in pixels, of the info panel. (0,0) is
 	 *         the bottom left. Margin-aware.
 	 */
-	public Coord getInfoPanelBottomLeftCorner() {
-		return Coord.get(leftMargin, botMargin + (getVisibleVerticallCellsOfMap() * cellHeight));
+	public Coord getInfoPanelBottomLeft() {
+		final Coord mapLeft = getMapBottomLeft();
+		return mapLeft.translate(0, getVisibleVerticallCellsOfMap() * cellHeight);
+	}
+
+	/**
+	 * @return The number of cells (vertically) of the status panel.
+	 */
+	public int getStatusPanelCellsHeight() {
+		final int nbCells = getVerticalVisibleCells();
+		if (nbCells <= 12)
+			return wide ? 1 : 2;
+		else if (nbCells <= 24)
+			return wide ? 2 : 3;
+		else
+			return wide ? 3 : 4;
+	}
+
+	/**
+	 * @return The number of cells (horizontally) of the status panel.
+	 */
+	public int getStatusPanelCellsWidth() {
+		return getHorizontalVisibleCells();
+	}
+
+	/**
+	 * @return The bottom left location, in pixels, of the info panel. (0,0) is
+	 *         the bottom left. Margin-aware.
+	 */
+	public Coord getStatusPanelBottomLeft() {
+		return Coord.get(leftMargin, botMargin);
 	}
 
 	/**
 	 * @return The total number of cells, horizontally. Includes the map and
 	 *         every other elements.
 	 */
-	public int getNumberOfHorizontalVisibleCells() {
+	public int getHorizontalVisibleCells() {
 		final double ratio = screenWidth / cellWidth;
 		return (int) Math.floor(ratio);
 	}
@@ -195,7 +246,7 @@ public class SizeManager {
 	 * @return The total number of cells, vertically. Includes the map and every
 	 *         other elements.
 	 */
-	public int getNumberOfVerticalVisibleCells() {
+	public int getVerticalVisibleCells() {
 		final double ratio = screenHeight / cellHeight;
 		return (int) Math.floor(ratio);
 	}
@@ -205,7 +256,7 @@ public class SizeManager {
 	 *         {@link #screenHeight}. Doesn't include margins.
 	 */
 	public int getTotalHeight() {
-		return getNumberOfVerticalVisibleCells() * cellHeight;
+		return getVerticalVisibleCells() * cellHeight;
 	}
 
 	/**
@@ -213,7 +264,11 @@ public class SizeManager {
 	 *         {@link #screenWidth}. Doesn't include margins.
 	 */
 	public int getTotalWidth() {
-		return getNumberOfHorizontalVisibleCells() * cellWidth;
+		return getHorizontalVisibleCells() * cellWidth;
+	}
+
+	public int getStatusPanelMapMarginHeight() {
+		return statusPanelMapMarginHeight;
 	}
 
 	public boolean acceptsCellSizeOffset(IGame<?> game, boolean plus) {
@@ -229,17 +284,6 @@ public class SizeManager {
 		return new SizeManager(Coord.get(screenWidth, screenHeight), desiredMapCellSize, userCellSizeOffset
 				+ (userPlusOffset ? 1 : -1));
 	}
-
-	/*
-	 * The most minimal wide layout is the following (high screen):
-	 * 
-	 * A column on the left for the health bar and 6 horizontal map cells.
-	 * 
-	 * The most minimal high layout is the following (wide screen):
-	 * 
-	 * A line on the top for the info panel, 6 map cells, and a line at the
-	 * bottom for the health bar.
-	 */
 
 	private static int determineCellWidth(Coord screenSize, int desiredMapCellSize, int userCellSizeOffset) {
 		int cellSize = desiredMapCellSize + userCellSizeOffset * 2;
@@ -262,6 +306,21 @@ public class SizeManager {
 	}
 
 	/**
+	 * The most minimal wide layout is the following (high screen):
+	 * 
+	 * <p>
+	 * A column on the left for the health bar and 6 horizontal map cells.
+	 * </p>
+	 * 
+	 * <hr/>
+	 * 
+	 * The most minimal high layout is the following (wide screen):
+	 * 
+	 * <p>
+	 * A line on the top for the info panel, 6 map cells, and a line at the
+	 * bottom for the health bar.
+	 * </p>
+	 * 
 	 * @param screenSize
 	 * @param mapCellSize
 	 * @return Whether {@code mapCellSize} fits the smallest layout for

@@ -56,6 +56,11 @@ public interface IGridElement extends IColorProvider {
 	public int getHealth();
 
 	/**
+	 * @return The maximum health that {@code this} can have.
+	 */
+	public int getFullHealth();
+
+	/**
 	 * @return Whether {@code this} is dead.
 	 */
 	public boolean isDead();

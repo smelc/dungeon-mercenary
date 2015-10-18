@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Queue;
 
 /**
  * @author Clément Hurlin
@@ -101,6 +102,13 @@ public class Utils {
 
 	public static IllegalStateException newUnmatchedISE(Enum<?> e) {
 		return new IllegalStateException("Unmatched value: " + e);
+	}
+
+	public static <T> ArrayList<T> toArrayList(Queue<T> q) {
+		final ArrayList<T> result = new ArrayList<T>(q.size());
+		while (!q.isEmpty())
+			result.add(q.remove());
+		return result;
 	}
 
 	public static int size(Iterable<?> it) {

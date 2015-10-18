@@ -33,6 +33,7 @@ import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
+import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.player.Players;
@@ -75,6 +76,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected InfoPanel<T> infoPanel;
 
+	protected IStatusPanel statusPanel;
+
 	protected final List<Level<T>> levels;
 
 	/**
@@ -83,7 +86,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	 * are mutable. Members of this list can be {@link IAnimateElement#isDead()
 	 * dead}.
 	 */
-	protected final List<IAnimateElement> players;
+	protected final List<IAnimateElement> players = new ArrayList<IAnimateElement>();
 
 	/** The member of {@link #levels} currently being displayed */
 	protected Level<T> current;
@@ -110,6 +113,15 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		this.mouseListenersStack = new LinkedList<IMouseListener>();
 		this.mouseListenerToConcrete = new IdentityHashMap<IMouseListener, Object>();
 
+		this.thisTeam = new ITeam.Impl("player's team", false);
+
+		for (IPlayerInput playerInput : gi.players) {
+			final IAnimateElement player = Players
+					.createPlayer(playerInput, Constants.AT, 0, 0, 30, thisTeam);
+			this.players.add(player);
+		}
+
+		/* This call requires the players to be created */
 		buildAllPanels();
 
 		if (gi.players.isEmpty())
@@ -119,18 +131,13 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		this.rng = new RNG();
 		this.detail = new RNG();
 
-		this.players = new ArrayList<IAnimateElement>();
-		this.thisTeam = new ITeam.Impl("player's team", false);
-
 		this.current = generateDeeperLevel();
 		{
 			final Coord arch = this.current.getStartingArch();
 
-			for (IPlayerInput playerInput : gi.players) {
+			for (IAnimateElement player : players) {
 				final Coord p = this.current.placePlayer(arch.x, arch.y - 1);
-				final IAnimateElement player = Players.createPlayer(playerInput, Constants.AT, p.x, p.y, 30,
-						thisTeam);
-				this.players.add(player);
+				player.setXY(p.x, p.y);
 				this.current.setWalking(player);
 			}
 		}
@@ -307,6 +314,11 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	}
 
 	@Override
+	public SizeManager getSizeManager() {
+		return sizeManager;
+	}
+
+	@Override
 	public Global getGlobal() {
 		return global;
 	}
@@ -416,6 +428,8 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	 */
 	protected abstract InfoPanel<T> buildInfoPanel(int width, int height);
 
+	protected abstract IStatusPanel buildStatusPanel(int width, int height);
+
 	/**
 	 * This method should NOT be called directly. Use
 	 * {@link #pushMouseListener(IMouseListener)} instead.
@@ -520,7 +534,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	}
 
 	private void buildAllPanels() {
-		final int infoPanelHeight = sizeManager.getInfoPanelHeight();
+		final int infoPanelHeight = sizeManager.getInfoPanelCellsHeight();
 
 		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG), buildMapPanel(MapPanels.Kind.FG),
 				buildMapPanel(MapPanels.Kind.LIGHTS), buildMapPanel(MapPanels.Kind.FOW));
@@ -532,6 +546,9 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 			/* Do not lose previous content */
 			this.infoPanel.copyFrom(existing);
 		}
+
+		this.statusPanel = buildStatusPanel(sizeManager.getStatusPanelCellsWidth(),
+				sizeManager.getStatusPanelCellsHeight());
 	}
 
 	/**

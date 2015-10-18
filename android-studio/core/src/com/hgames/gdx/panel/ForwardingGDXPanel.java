@@ -1,6 +1,7 @@
-package com.hgames.gdx;
+package com.hgames.gdx.panel;
 
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.gdx.GDXColor;
 import com.hgames.shared.color.IColorCenter;
 
 import squidpony.panel.IColoredString;

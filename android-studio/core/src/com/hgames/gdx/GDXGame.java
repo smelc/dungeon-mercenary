@@ -25,6 +25,9 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.hgames.gdx.panel.ConcreteTextPanel;
+import com.hgames.gdx.panel.ForwardingGDXPanel;
+import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
@@ -33,6 +36,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.mouse.IMouseListener;
+import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.scheduling.IEvent;
@@ -55,6 +59,8 @@ public class GDXGame extends Game<GDXColor> {
 	protected @Nullable SquidPanel mapFowPanel;
 
 	protected @Nullable SquidPanel infoPanel;
+
+	protected @Nullable StatusPanel<GDXColor> statusPanel;
 
 	protected RenderingNeeds rNeeds = new RenderingNeeds();
 
@@ -109,6 +115,11 @@ public class GDXGame extends Game<GDXColor> {
 		if (rNeeds.margin) {
 			if (0 < sizeManager.botMargin)
 				drawMargin(Coord.get(0, 0), sizeManager.screenWidth, sizeManager.botMargin);
+			if (0 < sizeManager.botMargin)
+				drawMargin(
+						Coord.get(0, sizeManager.getMapBottomLeft().y
+								- sizeManager.statusPanelMapMarginHeight), sizeManager.screenWidth,
+						sizeManager.statusPanelMapMarginHeight);
 			if (0 < sizeManager.topMargin)
 				drawMargin(Coord.get(0, sizeManager.getTotalHeight() + sizeManager.botMargin),
 						sizeManager.screenWidth, sizeManager.topMargin);
@@ -321,13 +332,20 @@ public class GDXGame extends Game<GDXColor> {
 				final ShapeRenderer sRender = new ShapeRenderer();
 				sRender.begin(ShapeType.Filled);
 				sRender.setColor(colorCenter.get(0, 0, 0));
-				final Coord bottomLeft = sizeManager.getInfoPanelBottomLeftCorner();
-				sRender.rect(bottomLeft.x, bottomLeft.y, sizeManager.getInfoPanelWidth()
-						* sizeManager.cellWidth, sizeManager.getInfoPanelHeight() * sizeManager.cellHeight);
+				final Coord bottomLeft = sizeManager.getInfoPanelBottomLeft();
+				sRender.rect(bottomLeft.x, bottomLeft.y, sizeManager.getInfoPanelCellsWidth()
+						* sizeManager.cellWidth, sizeManager.getInfoPanelCellsHeight()
+						* sizeManager.cellHeight);
 				sRender.end();
 				sRender.dispose();
 			}
 		};
+	}
+
+	@Override
+	protected IStatusPanel buildStatusPanel(int width, int height) {
+		statusPanel = new StatusPanel.Concrete(this, getPlayers(false).get(0));
+		return statusPanel;
 	}
 
 	protected void clearExtraPanels() {
@@ -395,7 +413,8 @@ public class GDXGame extends Game<GDXColor> {
 			final Group mapGroup = new Group();
 
 			/* At the bottom left */
-			mapGroup.setPosition(sizeManager.leftMargin, sizeManager.botMargin);
+			final Coord mapBottomLeft = sizeManager.getMapBottomLeft();
+			mapGroup.setPosition(mapBottomLeft.x, mapBottomLeft.y);
 
 			mapGroup.addActorAt(0, mapBGPanel);
 			mapGroup.addActorAt(1, mapFGPanel);
@@ -408,9 +427,19 @@ public class GDXGame extends Game<GDXColor> {
 		{
 			/* Yep a group, otherwise setPosition does not work */
 			final Group g = new Group();
-			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeftCorner();
+			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
 			g.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
 			g.addActorAt(4, infoPanel);
+
+			stage.addActor(g);
+		}
+
+		{
+			/* Same remark as above ? */
+			final Group g = new Group();
+			final Coord statusPanelBottomLeft = sizeManager.getStatusPanelBottomLeft();
+			g.setPosition(statusPanelBottomLeft.x, statusPanelBottomLeft.y);
+			g.addActorAt(5, statusPanel);
 
 			stage.addActor(g);
 		}
@@ -425,7 +454,7 @@ public class GDXGame extends Game<GDXColor> {
 		return new Stage(new ScreenViewport());
 	}
 
-	SquidPanel buildSquidPanel(int panelWidth, int panelHeight) {
+	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight) {
 		TextCellFactory tcf = new TextCellFactory();
 
 		final int cellWidth = sizeManager.cellWidth;

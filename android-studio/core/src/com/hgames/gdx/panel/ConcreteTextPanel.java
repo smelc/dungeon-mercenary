@@ -1,10 +1,13 @@
-package com.hgames.gdx;
+package com.hgames.gdx.panel;
 
 import java.util.List;
 
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 
+import com.hgames.gdx.GDXColor;
+import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.TextPanel;
 import com.hgames.shared.IColoredStringProvider;
 
 /**

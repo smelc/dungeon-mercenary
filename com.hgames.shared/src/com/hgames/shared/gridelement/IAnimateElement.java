@@ -111,6 +111,7 @@ public interface IAnimateElement extends IGridElement {
 		protected int y;
 
 		protected int health;
+		protected int fullHealth;
 
 		protected int delayModifier = 0;
 
@@ -126,6 +127,8 @@ public interface IAnimateElement extends IGridElement {
 		/**
 		 * An element, at {@code (0,0)}.
 		 * 
+		 * @param health
+		 *            The element's starting (and maximum) health.
 		 * @param mas
 		 *            Can be {@code null} iff {@code isPlayer} is {@code false}.
 		 */
@@ -137,6 +140,7 @@ public interface IAnimateElement extends IGridElement {
 			this.x = 0;
 			this.y = 0;
 			this.health = health;
+			this.fullHealth = health;
 			this.team = team;
 			this.mas = mas;
 			this.attrs = attrs == null ? Attributes.NONE : attrs;
@@ -196,6 +200,11 @@ public interface IAnimateElement extends IGridElement {
 		@Override
 		public int getHealth() {
 			return health;
+		}
+
+		@Override
+		public int getFullHealth() {
+			return fullHealth;
 		}
 
 		@Override
