@@ -42,6 +42,7 @@ import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.Kind;
 import com.hgames.shared.gridelement.ITorch;
@@ -116,6 +117,12 @@ public class Level<T extends IColor> {
 	 * always up-to-date.
 	 */
 	protected final Map<ITeam, HashSet<Coord>> teamToCoords = new HashMap<ITeam, HashSet<Coord>>(2);
+
+	/** All {@link IGridElement}s in this level, excluding players. */
+	protected ArrayList<IGridElement> allElements = new ArrayList<IGridElement>(64);
+
+	/** The last result of the computation of the player's fov */
+	protected @Nullable double[][] playersFOV;
 
 	/** Fogs of war, by decreasing darkness */
 	protected final List<T> fows;
@@ -193,7 +200,7 @@ public class Level<T extends IColor> {
 			/* Let's fill the background */
 			backgroundColors = levelInput.array;
 
-			final ILevelColors<T> colors = colorCenter.getGridColors();
+			final ILevelColors<T> colors = colorCenter.getLevelColors();
 
 			final List<T> wallsBGColors = colors.getWalls(Layer.BG);
 			final List<T> emptyBGColors = colors.getEmptyBG();
@@ -228,6 +235,8 @@ public class Level<T extends IColor> {
 		}
 
 		this.monsters = placeMonsters(lg, detail);
+
+		allElements.addAll(monsters);
 
 		final IItemGenerator iig = lg.getItemGenerator(depth);
 
@@ -467,7 +476,7 @@ public class Level<T extends IColor> {
 			}
 		}
 
-		final double[][] fovMap = fovOf(players);
+		playersFOV = fovOf(players);
 
 		final ITeam team = fplayer.getTeam();
 		final IStackedGridElements[][] stackedElements = grid.getMap();
@@ -483,12 +492,12 @@ public class Level<T extends IColor> {
 				assert mapx < MAP_WIDTH;
 				final int mapy = y + topY;
 				assert mapy < MAP_HEIGHT;
-				final boolean visible = 0 < fovMap[mapx][mapy] || omniscient;
+				final boolean visible = 0 < playersFOV[mapx][mapy] || omniscient;
 				final boolean known = stackedElements[mapx][mapy].seensBy().contains(team);
 				if (visible || known) {
 					/* visible or known element */
 					layers.bgColors[x][y] = backgroundColors[mapx][mapy];
-					layers.fow[x][y] = visible ? chooseFOW(x, y, fovMap[mapx][mapy]) : knownUnseenFow;
+					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy]) : knownUnseenFow;
 					final IColorProvider icp = stackedElements[mapx][mapy].getFGColorProvider();
 					layers.symColors[x][y] = icp == null ? colorCenter.getWhite() : colorCenter.getColor(icp);
 					layers.symbols[x][y] = charMap[mapx][mapy];
@@ -508,27 +517,22 @@ public class Level<T extends IColor> {
 	}
 
 	/**
-	 * @param elements
-	 * @return The cells seen by the union of members of {@code elements}.
+	 * @return The elements seen by players, using their last FOV, excluding
+	 *         other players, and walls. The result is freshly backed for the
+	 *         caller, that can do whatever he wants with it.
 	 */
-	/*
-	 * XXX CH. Could we do that as part of #getLayersToDrawFor ? Yes if the team
-	 * ('elements') is common.
-	 */
-	public Set<Coord> getSeensBy(Collection<? extends IAnimateElement> elements) {
-		if (elements.isEmpty())
-			return Collections.emptySet();
+	public List<IGridElement> getSeensByPlayers() {
+		if (playersFOV == null)
+			/* We're initializing, we don't care */
+			return Collections.emptyList();
 
-		final double[][] fov = fovOf(elements);
+		final List<IGridElement> result = new ArrayList<IGridElement>(32);
 
-		final Set<Coord> result = new HashSet<>(elements.size() * 32);
-
-		final int width = rawMap.length;
-		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < rawMap[x].length; y++) {
-				if (0.0 < fov[x][y])
-					result.add(Coord.get(x, y));
-			}
+		final int bound = allElements.size();
+		for (int i = 0; i < bound; i++) {
+			final IGridElement ge = allElements.get(i);
+			if (0 < playersFOV[ge.getX()][ge.getY()])
+				result.add(ge);
 		}
 
 		return result;
@@ -659,7 +663,7 @@ public class Level<T extends IColor> {
 		final int height = width == 0 ? 0 : rawMap[0].length;
 
 		final IStackedGridElements[][] result = new IStackedGridElements[width][height];
-		final int szwc = colorCenter.getGridColors().getWalls(Layer.FG).size();
+		final int szwc = colorCenter.getLevelColors().getWalls(Layer.FG).size();
 
 		final List<IStackedGridElements.Wall> wallsEligibleForTorches = new ArrayList<>(width * 4);
 
@@ -701,7 +705,7 @@ public class Level<T extends IColor> {
 
 	/**
 	 * @param elements
-	 * @return The FOV of the union of members of @code elements}.
+	 * @return The FOV of the union of members of {@code elements}.
 	 */
 	protected double[][] fovOf(Collection<? extends IAnimateElement> elements) {
 		final int width = rawMap.length;

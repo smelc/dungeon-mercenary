@@ -115,7 +115,7 @@ public class GDXGame extends Game<GDXColor> {
 		if (rNeeds.margin) {
 			if (0 < sizeManager.botMargin)
 				drawMargin(Coord.get(0, 0), sizeManager.screenWidth, sizeManager.botMargin);
-			if (0 < sizeManager.botMargin)
+			if (0 < sizeManager.statusPanelMapMarginHeight)
 				drawMargin(
 						Coord.get(0, sizeManager.getMapBottomLeft().y
 								- sizeManager.statusPanelMapMarginHeight), sizeManager.screenWidth,
@@ -213,6 +213,9 @@ public class GDXGame extends Game<GDXColor> {
 		clearExtraPanels();
 
 		scheduler.playBeforePlayerTurn();
+
+		if (scheduler.isPlayerTurnNext())
+			prePlayerTurn(scheduler.getPlayerWhoseTurnIsNext());
 	}
 
 	/**
@@ -444,7 +447,7 @@ public class GDXGame extends Game<GDXColor> {
 			stage.addActor(g);
 		}
 
-		nextLayerIndex = 5;
+		nextLayerIndex = 6;
 
 		rNeeds.margin = true;
 		rNeeds.global = true;

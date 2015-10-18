@@ -21,6 +21,7 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
@@ -78,7 +79,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 
 	protected IStatusPanel statusPanel;
 
-	protected final List<Level<T>> levels;
+	protected final List<Level<T>> levels = new ArrayList<Level<T>>();
 
 	/**
 	 * The players. For the moment, they all belong to {@link #thisTeam}, but
@@ -110,6 +111,11 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		this.colorCenter = gi.icf;
 		this.lg = gi.lg;
 
+		this.rng = new RNG();
+		this.detail = new RNG();
+
+		this.current = generateDeeperLevel();
+
 		this.mouseListenersStack = new LinkedList<IMouseListener>();
 		this.mouseListenerToConcrete = new IdentityHashMap<IMouseListener, Object>();
 
@@ -127,11 +133,6 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		if (gi.players.isEmpty())
 			throw new IllegalStateException("There must be at least one player");
 
-		this.levels = new ArrayList<Level<T>>();
-		this.rng = new RNG();
-		this.detail = new RNG();
-
-		this.current = generateDeeperLevel();
 		{
 			final Coord arch = this.current.getStartingArch();
 
@@ -321,6 +322,33 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	@Override
 	public Global getGlobal() {
 		return global;
+	}
+
+	/**
+	 * Things to do before the turn of player {@code ae}
+	 * 
+	 * @param ae
+	 */
+	protected void prePlayerTurn(IAnimateElement ae) {
+		/*
+		 * We need to update's the status panel of 'ae' to display the health of
+		 * monsters that entered its FOV.
+		 */
+
+		if (current == null)
+			return;
+
+		final List<IGridElement> seens = current.getSeensByPlayers();
+		final List<IAnimateElement> toShowInStatusPanel = new ArrayList<IAnimateElement>(16);
+		final int bound = seens.size();
+		for (int i = 0; i < bound; i++) {
+			final IGridElement ge = seens.get(i);
+			if (ge.isDead() || !(ge instanceof IAnimateElement))
+				continue;
+			toShowInStatusPanel.add((IAnimateElement) ge);
+		}
+		statusPanel.clearMonsters();
+		statusPanel.putMonsters(toShowInStatusPanel);
 	}
 
 	protected Level<T> generateDeeperLevel() {

@@ -95,20 +95,21 @@ public class SizeManager {
 		/* Cells are always squares for now */
 		this.cellHeight = this.cellWidth;
 
-		final int totalVerticalMargin = screenSize.y - (getVerticalVisibleCells() * cellHeight);
+		int totalVerticalMargin = screenSize.y - (getVerticalVisibleCells() * cellHeight);
 		if (totalVerticalMargin < 0)
 			throw new IllegalStateException("Computation of layout is wrong");
 		{
-			int bm = totalVerticalMargin / 2;
-			int tm = Utils.isEven(totalVerticalMargin) ? bm : bm + 1;
-			if (bm == 0 && tm == 0) {
+			if (totalVerticalMargin == 0) {
 				this.botMargin = 0;
-				this.statusPanelMapMarginHeight = 0;
 				this.topMargin = 0;
+				/* I'm sad for this one */
+				this.statusPanelMapMarginHeight = 0;
 			} else {
+				totalVerticalMargin--;
 				this.statusPanelMapMarginHeight = 1;
-				this.botMargin = bm - statusPanelMapMarginHeight;
-				this.topMargin = tm;
+				this.botMargin = totalVerticalMargin / 2;
+				this.topMargin = Utils.isEven(totalVerticalMargin) ? totalVerticalMargin / 2
+						: totalVerticalMargin / 2 + 1;
 			}
 		}
 

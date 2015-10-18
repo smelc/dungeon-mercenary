@@ -24,7 +24,7 @@ public class ConcreteTextPanel<U extends IColoredStringProvider<GDXColor>> exten
 		this.game = game;
 		this.isInventory = isInventory;
 
-		setMarginColor(game.getColorCenter().getGridColors().getInventoryMargin());
+		setMarginColor(game.getColorCenter().getLevelColors().getInventoryMargin());
 	}
 
 	public boolean isInventory() {

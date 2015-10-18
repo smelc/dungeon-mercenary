@@ -35,7 +35,10 @@ public interface HColorCenter<T extends IColor> extends IColorCenter<T> {
 
 	public T getColor(IColorProvider icp);
 
-	public ILevelColors<T> getGridColors();
+	/**
+	 * @return The level colors, or {@code null} if not yet initialized.
+	 */
+	public @Nullable ILevelColors<T> getLevelColors();
 
 	/**
 	 * Method that should be called before the first usage, and to change the
@@ -137,7 +140,7 @@ public interface HColorCenter<T extends IColor> extends IColorCenter<T> {
 				final LiquidOrPlant lop = (LiquidOrPlant) icp.toIColorProvider();
 				switch (lop.kind) {
 				case GRASS:
-					return getGridColors().getGrass(lop.i);
+					return getLevelColors().getGrass(lop.i);
 				case LAVA:
 				case MUD:
 				case WATER:
@@ -154,7 +157,7 @@ public interface HColorCenter<T extends IColor> extends IColorCenter<T> {
 		}
 
 		@Override
-		public ILevelColors<T> getGridColors() {
+		public ILevelColors<T> getLevelColors() {
 			return gridColors;
 		}
 
@@ -162,7 +165,7 @@ public interface HColorCenter<T extends IColor> extends IColorCenter<T> {
 		public void setGridColors(ILevelColors.Builder igc) {
 			this.gridColors = new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
 					copyOf(igc.empty), copyOf2(igc.lighting), get(igc.inventoryBG), get(igc.inventoryMargin),
-					copyOf(igc.grasses));
+					copyOf(igc.grasses), copyOf(igc.healths));
 		}
 
 		@Override

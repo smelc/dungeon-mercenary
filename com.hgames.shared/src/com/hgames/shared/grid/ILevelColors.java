@@ -49,6 +49,8 @@ public interface ILevelColors<C> {
 
 	public C getGrass(int i);
 
+	public List<C> getHealths();
+
 	/**
 	 * A basic implementation of {@link ILevelColors}.
 	 * 
@@ -67,6 +69,8 @@ public interface ILevelColors<C> {
 
 		protected final List<C> grasses;
 
+		protected final List<C> healths;
+
 		/**
 		 * @param wallsFG
 		 *            The foreground colors of walls.
@@ -80,9 +84,11 @@ public interface ILevelColors<C> {
 		 *            The margin of the inventory
 		 * @param grasses
 		 *            The colors of grasses (see {@link LiquidOrPlant}).
+		 * @param healths
+		 *            The colors for health bars.
 		 */
 		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<List<C>> lighting, C inventoryBG,
-				C inventoryMargin, List<C> grasses) {
+				C inventoryMargin, List<C> grasses, List<C> healths) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
@@ -90,6 +96,7 @@ public interface ILevelColors<C> {
 			this.inventoryBG = inventoryBG;
 			this.inventoryMargin = inventoryMargin;
 			this.grasses = grasses;
+			this.healths = healths;
 		}
 
 		@Override
@@ -133,6 +140,11 @@ public interface ILevelColors<C> {
 				return grasses.get(sz - 1);
 		}
 
+		@Override
+		public List<C> getHealths() {
+			return healths;
+		}
+
 	}
 
 	/**
@@ -153,6 +165,8 @@ public interface ILevelColors<C> {
 
 		public final Collection<IColor> grasses;
 
+		public final List<IColor> healths;
+
 		/**
 		 * A fresh empty builder.
 		 */
@@ -165,6 +179,17 @@ public interface ILevelColors<C> {
 			grasses.add(new IColor.Impl(50, 125, 0));
 			grasses.add(new IColor.Impl(40, 99, 0));
 			grasses.add(new IColor.Impl(32, 79, 0));
+
+			healths = new ArrayList<IColor>(8);
+
+			healths.add(new IColor.Impl(200, 40, 40));
+			final int rdec = 22;
+			final int odec = 5;
+			for (int i = 1; i <= 7; i++) {
+				final IColor prev = healths.get(i - 1);
+				healths.add(new IColor.Impl(prev.getRed() - rdec, prev.getGreen() - odec, prev.getBlue()
+						- odec));
+			}
 		}
 
 		public void addWallFG(IColor c) {
