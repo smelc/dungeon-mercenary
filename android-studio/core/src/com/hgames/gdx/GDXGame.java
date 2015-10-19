@@ -14,8 +14,10 @@ import squidpony.squidmath.Coord;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture.TextureFilter;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -467,10 +469,8 @@ public class GDXGame extends Game<GDXColor> {
 		{
 			/* Same remark as above ? */
 			final Group g = new Group();
-			/* Why is that wrong ? O_o */
-			// final Coord statusPanelBottomLeft =
-			// sizeManager.getStatusPanelBottomLeft();
-			g.setPosition(0, 0);
+			final Coord statusPanelBottomLeft = sizeManager.getStatusPanelBottomLeft();
+			g.setPosition(statusPanelBottomLeft.x, statusPanelBottomLeft.y);
 			g.addActorAt(5, statusPanel);
 
 			stage.addActor(g);
@@ -504,6 +504,8 @@ public class GDXGame extends Game<GDXColor> {
 				System.out.println("Using font file: " + fontFile);
 
 			tcf = tcf.font(fontFile);
+			for (TextureRegion region : tcf.font().getRegions())
+				region.getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
 			tcf = tcf.initByFont();
 			tcf = tcf.width(cellWidth).height(cellHeight);
 			return new SquidPanel(panelWidth, panelHeight, tcf);

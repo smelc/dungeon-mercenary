@@ -7,7 +7,6 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
-import squidpony.squidmath.Coord;
 
 import com.hgames.gdx.GDXColor;
 import com.hgames.gdx.GDXGame;
@@ -260,8 +259,6 @@ public abstract class StatusPanel<T extends IColor> extends GroupCombinedPanel<T
 
 	private void initPanels() {
 		setPanels(buildPanel(gridWidth, gridHeight), buildPanel(gridWidth, gridHeight));
-		final Coord bl = sizeManager.getStatusPanelBottomLeft();
-		setPosition(bl.x, bl.y);
 	}
 
 	/**
