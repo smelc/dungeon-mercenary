@@ -14,11 +14,8 @@ import squidpony.squidmath.Coord;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Texture.TextureFilter;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -265,11 +262,11 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	@Override
-	public boolean hasFontForCellOfSize(int sz) {
-		if (!Utils.isEven(sz))
+	public boolean hasFontForCellOfSize(int cellSize) {
+		if (!Utils.isEven(cellSize))
 			return false;
 		else
-			return sz == 12 || (24 <= sz && sz <= 36);
+			return hasFontOfSize(fontSizeForCellSize(cellSize));
 	}
 
 	public boolean acceptsCellSizeOffset(boolean plus) {
@@ -395,6 +392,14 @@ public class GDXGame extends Game<GDXColor> {
 		super.infoPanel.reput();
 	}
 
+	protected int fontSizeForCellSize(int cellSize) {
+		return cellSize - 4;
+	}
+
+	protected boolean hasFontOfSize(int sz) {
+		return 6 <= sz && sz <= 50;
+	}
+
 	private boolean isInventoryOpen() {
 		for (Actor a : extraPanels) {
 			if (a instanceof ConcreteTextPanel && ((ConcreteTextPanel<?>) a).isInventory())
@@ -465,36 +470,21 @@ public class GDXGame extends Game<GDXColor> {
 
 		/* Must be coherent with #hasFontOfSize() */
 		if (cellWidth == cellHeight) {
-			if (cellWidth == 12) {
-				tcf = tcf.defaultSquareFont();
-				tcf = tcf.initByFont();
-			} else if (cellWidth == 15) {
-				/* Uses the default font in libgdx */
-				tcf = tcf.font(new BitmapFont());
-				tcf = tcf.initByFont();
-			} else if (24 <= cellWidth && cellWidth <= 36 && Utils.isEven(cellWidth)) {
-				// tcf = tcf.font("Zodiac-Square-24x24.fnt");
-				// tcf = tcf.font("dejavu-sans-mono-24.fnt");
+			final int fontSize = fontSizeForCellSize(cellWidth);
+			if (!hasFontOfSize(fontSize))
+				throw new IllegalStateException(String.format("Not font of size %d", fontSize));
 
-				final String fontFile = String.format("dejavu-sans-mono-%d.fnt", cellWidth - 2);
+			final String fontFile = String.format("font-%d.fnt", fontSize);
 
-				if (Global.DEBUG)
-					System.out.println("Using font file: " + fontFile);
+			if (Global.DEBUG)
+				System.out.println("Using font file: " + fontFile);
 
-				final BitmapFont font = new BitmapFont(Gdx.files.internal(fontFile));
-
-				// font.getData().setScale(24f / 240f);
-				tcf = tcf.font(font);
-				tcf = tcf.initBySize();
-				for (TextureRegion region : font.getRegions())
-					region.getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
-			} else
-				throw new IllegalArgumentException("No font for cell of size " + cellWidth);
+			tcf = tcf.font(fontFile);
+			tcf = tcf.initByFont();
+			tcf = tcf.width(cellWidth).height(cellHeight);
+			return new SquidPanel(panelWidth, panelHeight, tcf);
 		} else
 			throw new IllegalStateException("Non square cells aren't supported");
-		tcf = tcf.width(cellWidth).height(cellHeight);
-		final SquidPanel result = new SquidPanel(panelWidth, panelHeight, tcf);
-		return result;
 	}
 
 	static final class RenderingNeeds {
