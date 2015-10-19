@@ -1,6 +1,7 @@
 package com.hgames.shared.scheduling;
 
 import java.util.Comparator;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Queue;
@@ -68,29 +69,32 @@ public class MonsterTurnEvent implements IEvent {
 			return;
 		case HUNTING: {
 			final IAnimateElement hunted = mas.getHunted();
-			/* TODO Call DijkstraMap */
+			if (hunted != null)
+				tryHunting(level, mas);
+			else
+				/* FIXME CH doh ? */
+				;
 			return;
 		}
 		case WANDERING: {
-			@Nullable
-			Coord target = mas.getPathEnd();
-			final boolean novel = target == null || target.equals(monster.toCoord());
-			if (novel)
-				/*
-				 * Monster has no target, or reached its existing target. Choose
-				 * a new one.
-				 */
-				target = chooseWanderingTarget();
 			final IAnimateElement hunted = chooseFreshHuntingTarget(level);
 			if (hunted == null) {
+				@Nullable
+				Coord target = mas.getPathEnd();
+				final boolean novel = target == null || target.equals(monster.toCoord());
+				if (novel)
+					/*
+					 * Monster has no target, or reached its existing target.
+					 * Choose a new one.
+					 */
+					target = chooseWanderingTarget();
 				/* Wander */
 				if (novel)
 					startWander(level, mas, target);
 				else
 					tryWander(level, mas, false, false);
-			} else {
-				/* Try hunting */
-			}
+			} else
+				startHunting(level, mas, hunted);
 			return;
 		}
 		}
@@ -121,17 +125,16 @@ public class MonsterTurnEvent implements IEvent {
 	}
 
 	/**
-	 * @param level
-	 * @param mas
 	 * @param initial
 	 *            Whether the monster started wandering now.
+	 * @return Whether a move was done.
 	 */
 	protected boolean tryWander(Level<?> level, MonsterAIState mas, boolean initial, boolean rec) {
-		Coord next = mas.peekWander();
+		final Coord start = monster.toCoord();
+		Coord next = mas.peekPath();
 		if (next == null)
 			return false;
 
-		final Coord start = monster.toCoord();
 		if (!Coords.isAdjacent(start, next)) {
 			/* The path has a hole */
 			final List<Coord> path = findPathLarge(level, next, null);
@@ -154,7 +157,7 @@ public class MonsterTurnEvent implements IEvent {
 			final boolean success = game.tryMove(monster, d);
 			if (success) {
 				if (roll == 0)
-					mas.pollWander();
+					mas.pollPath();
 				/* else: 'next' wasn't reached, hence it should not be popped */
 				return true;
 			}
@@ -172,6 +175,82 @@ public class MonsterTurnEvent implements IEvent {
 			return false;
 		mas.replacePathStart(path);
 		return tryWander(level, mas, initial, true);
+	}
+
+	protected void startHunting(Level<?> level, MonsterAIState mas, IAnimateElement target) {
+		mas.setHunting(target);
+		tryHunting(level, mas);
+	}
+
+	/**
+	 * @return Whether a move or attack was done.
+	 */
+	protected boolean tryHunting(Level<?> level, MonsterAIState mas) {
+		final Coord mpos = monster.toCoord();
+		final IAnimateElement hunted = mas.getHunted();
+		if (hunted == null) {
+			/* Should not happen */
+			System.out.println(String.format("Unexpected but harmless state in %s.tryHunting", getClass()
+					.getSimpleName()));
+			return false;
+		}
+
+		final Coord target = hunted.toCoord();
+		if (mpos.isAdjacent(target)) {
+			/* Nothing to do, let's hit 'target' */
+			final Direction d = mpos.toGoTo(target);
+			game.tryMove(monster, d);
+			return true;
+		}
+
+		final LinkedList<Coord> path;
+
+		final boolean los = hasLOS(level, monster, hunted);
+		if (!los) {
+			mas.incNumberOfTurnsSinceSeenTarget();
+			final int memory = monster.getRace().getIntelligence().getMemory();
+			if (memory < mas.getNumberOfTurnsSinceSeenTarget()) {
+				/* For next turn */
+				mas.setWandering(null);
+				return false;
+			} else
+				/* Use cached path, makes sense since target is out of sight */
+				path = mas.getPath();
+			if (path == null || path.isEmpty()) {
+				/* Cached path doesn't give any info. Not hunting */
+				/* For next turn */
+				mas.setWandering(null);
+				return false;
+			}
+		} else
+			/*
+			 * else, compute a fresh attack path. We do not use a previous
+			 * result, since the target can move.
+			 */
+			path = toLL(findAttackPath(level, hunted.toCoord(), null));
+
+		if (path == null || path.isEmpty())
+			return false;
+		/* Give path's ownership to 'mas' */
+		mas.setHuntingPath(path);
+		final Coord next = path.get(0);
+
+		assert !Coords.isAdjacent(mpos, next);
+
+		final Direction[] ds = getDirection(monster, next);
+		/*
+		 * We do not need to check whether diagonal movements are possible,
+		 * because if a diagonal move isn't possible, 'ds' contains the
+		 * alternatives.
+		 */
+		for (Direction d : ds) {
+			if (game.tryMove(monster, d)) {
+				mas.pollPath();
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	protected @Nullable Coord chooseWanderingTarget() {
@@ -211,6 +290,16 @@ public class MonsterTurnEvent implements IEvent {
 		return path;
 	}
 
+	protected List<Coord> findAttackPath(Level<?> level, Coord target, @Nullable Integer length) {
+		final DijkstraMap dMap = getDijkstraMap(level);
+		final ITeam team = monster.getTeam();
+		assert target != null;
+		final int preferredRange = 1;
+		final List<Coord> path = dMap.findAttackPath(1, preferredRange, null, level.getEnemiesOf(team),
+				level.getTeamCoords(team), monster.toCoord(), target);
+		return path;
+	}
+
 	protected AStarSearch getAStarSearch(Level<?> level) {
 		return new AStarSearch(level.getGrid().getAStarSearchMap(), AStarSearch.SearchType.CHEBYSHEV);
 	}
@@ -229,28 +318,40 @@ public class MonsterTurnEvent implements IEvent {
 		final IAnimateElement chosen = chooseFreshHuntingTarget0(level);
 		if (chosen == null)
 			return null;
-		final double sightDistance = monster.getRace().getSightDistance();
-		if (!monster.getAttributes().clairvoyant
-				&& sightDistance + 3 < distance(monster.toCoord(), chosen.toCoord()))
-			/* Too far */
-			return null;
+		return hasLOS(level, monster, chosen) ? chosen : null;
+	}
 
-		/* Check 'monster' has a LOS on the target */
-		/* FIXME CH Use LOS */
-		return chosen;
+	private static boolean hasLOS(Level<?> level, IAnimateElement viewer, IAnimateElement target) {
+		final double sightDistance = viewer.getRace().getSightDistance();
+		if (!viewer.getAttributes().clairvoyant
+				&& sightDistance < distance(viewer.toCoord(), target.toCoord()))
+			/* Too far */
+			return false;
+
+		final Grid grid = level.getGrid();
+		return grid.calculateLOS(viewer.toCoord(), target.toCoord());
 	}
 
 	/**
 	 * @return The directions (by order of bestness) for {@code e} to go to
 	 *         {@code next}.
 	 */
-	private Direction[] getDirection(IAnimateElement e, Coord next) {
+	private static Direction[] getDirection(IAnimateElement e, Coord next) {
 		final int startx = e.getX();
 		final int starty = e.getY();
 		Direction[] result = Directions.toGoTo(startx, starty, next.getX(), next.getY());
 		if (result == null)
 			result = new Direction[0];
 		return result;
+	}
+
+	private static <T> LinkedList<T> toLL(List<T> l) {
+		if (l instanceof LinkedList)
+			return (LinkedList<T>) l;
+		else {
+			final LinkedList<T> result = new LinkedList<T>(l);
+			return result;
+		}
 	}
 
 	static class TargetAndDistance {

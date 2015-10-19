@@ -114,7 +114,7 @@ public class Level<T extends IColor> {
 
 	/**
 	 * This map is complete, it neither misses a team, nor a monster; and is
-	 * always up-to-date.
+	 * always up-to-date. It does not contain dead elements.
 	 */
 	protected final Map<ITeam, HashSet<Coord>> teamToCoords = new HashMap<ITeam, HashSet<Coord>>(2);
 
@@ -622,23 +622,6 @@ public class Level<T extends IColor> {
 			wallsVisibleByLitTorches = computeWallsVisibleByLitTorches();
 		return wallsVisibleByLitTorches;
 	}
-
-	// /**
-	// * Precondition: (x, y) contains a
-	// * {@link com.hgames.shared.gridelement.IStackedGridElements.Wall}
-	// element.
-	// *
-	// * @param x
-	// * @param y
-	// * @param c
-	// */
-	// public void setWallFGColor(int x, int y, Color c) {
-	// final IStackedGridElements sge = grid.getMap()[x][y];
-	// if (sge == null)
-	// return;
-	// if (sge.isWall())
-	// ((IStackedGridElements.Wall) sge).setFGColor(c);
-	// }
 
 	@Override
 	public String toString() {

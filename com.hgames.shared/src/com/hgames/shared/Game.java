@@ -172,6 +172,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 					return false;
 				else {
 					solve(element, other);
+					putStatusPanel(true, false);
 					return true;
 				}
 			}
@@ -270,6 +271,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	public void putAll() {
 		putMaps(true);
 		putInfoPanel();
+		putStatusPanel(true, true);
 	}
 
 	@Override
@@ -338,6 +340,10 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 		if (current == null)
 			return;
 
+		putMonstersPartInStatusPanel();
+	}
+
+	protected void putMonstersPartInStatusPanel() {
 		final List<IGridElement> seens = current.getSeensByPlayers();
 		final List<IAnimateElement> toShowInStatusPanel = new ArrayList<IAnimateElement>(16);
 		final int bound = seens.size();
@@ -389,6 +395,14 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	 * Rewrites the info panel to screen.
 	 */
 	protected abstract void putInfoPanel();
+
+	/**
+	 * Rewrites the requested parts of the status panel.
+	 * 
+	 * @param playerPart
+	 * @param monstersPart
+	 */
+	protected abstract void putStatusPanel(boolean playerPart, boolean monstersPart);
 
 	/**
 	 * Callback done when the level changes from depth {@code previous} to

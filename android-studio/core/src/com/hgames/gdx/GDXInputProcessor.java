@@ -67,7 +67,7 @@ public class GDXInputProcessor implements InputProcessor {
 			return true;
 		}
 
-		if (ki.isInventory(character)) {
+		if (ki.isOpenInventory(character)) {
 			game.openInventory();
 			return true;
 		}
@@ -79,6 +79,12 @@ public class GDXInputProcessor implements InputProcessor {
 			game.putMaps(true);
 			/* Request rendering */
 			game.getRenderingNeeds().global = true;
+			return true;
+		}
+
+		if (ki.isWaiting(character)) {
+			/* Easy */
+			game.popPlayerTurn();
 			return true;
 		}
 

@@ -97,8 +97,9 @@ public class ContactAttackSolver implements IAttackSolver {
 			damage = 1 + (stable.nextBoolean() ? 0 : 1);
 		else
 			damage = w.getDamage().deal(stable);
-		if (0 < damage)
-			game.writeInInfoPanel(game.getGlobal().messages.dealtDamageWithTo(attacker, w, attacked), null);
+		if (0 == damage)
+			return;
+		game.writeInInfoPanel(game.getGlobal().messages.dealtDamageWithTo(attacker, w, attacked), null);
 		bloodSpatter += damage < 7 ? 1 : (damage / 7);
 		final int before = attacked.getHealth();
 		final int after = before - damage;

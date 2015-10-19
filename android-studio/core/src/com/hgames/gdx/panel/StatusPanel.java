@@ -207,23 +207,28 @@ public abstract class StatusPanel<T extends IColor> extends GroupCombinedPanel<T
 				/* lifeless color */
 				color = colors.get(colors.size() - 1);
 			} else if (min <= health && health <= max) {
-				int h = min;
-				int rolls = 0;
-				while (h < max) {
-					h += healthPerCell;
-					rolls++;
+				if (health == max)
+					/* lifefull color */
+					color = colors.get(0);
+				else {
+					int h = min;
+					int rolls = 0;
+					while (h < max) {
+						h += healthPerCell;
+						rolls++;
+					}
+					{
+						/* Defense */
+						if (rolls < 0)
+							/* Should not happen */
+							rolls = 0;
+						else if (colors.size() <= rolls)
+							/* Should not happen */
+							rolls = colors.size() - 1;
+					}
+					assert 0 <= rolls && rolls < colors.size();
+					color = colors.get(rolls);
 				}
-				{
-					/* Defense */
-					if (rolls < 0)
-						/* Should not happen */
-						rolls = 0;
-					else if (colors.size() <= rolls)
-						/* Should not happen */
-						rolls = colors.size() - 1;
-				}
-				assert 0 <= rolls && rolls < colors.size();
-				color = colors.get(rolls);
 			} else {
 				assert max < health;
 				/* lifefull color */

@@ -317,10 +317,13 @@ public class Grid {
 	}
 
 	/**
-	 * @param startx
-	 * @param starty
-	 * @param targetx
-	 * @param targety
+	 * @return Whether {@code target} is visible from {@code start}.
+	 */
+	public boolean calculateLOS(Coord start, Coord target) {
+		return calculateLOS(start.x, start.y, target.x, target.y);
+	}
+
+	/**
 	 * @return Whether {@code (targetx, targety)} is visible from
 	 *         {@code (startx, starty)}.
 	 */

@@ -43,17 +43,6 @@ public class MonsterAIState {
 	}
 
 	/**
-	 * @param hunted
-	 */
-	public void setHunting(IAnimateElement hunted) {
-		this.state = State.HUNTING;
-		this.numberOfTurnsSinceSeenTarget = 0;
-		this.target = hunted;
-
-		this.path = null;
-	}
-
-	/**
 	 * @return The monster being targeted.
 	 */
 	public @Nullable IAnimateElement getHunted() {
@@ -144,41 +133,79 @@ public class MonsterAIState {
 	 * This method takes ownership of {@code path}.
 	 * 
 	 * @param path
+	 *            The path to use, or {@code null} if wandering should start in
+	 *            the next turn.
 	 */
-	public void setWandering(Queue<Coord> path) {
+	public void setWandering(@Nullable Queue<Coord> path) {
 		this.numberOfTurnsSinceSeenTarget = 0;
 		this.target = null;
 
 		this.state = State.WANDERING;
-		if (path instanceof LinkedList)
-			/* Take ownership */
-			this.path = (LinkedList<Coord>) path;
-		else
-			this.path = new LinkedList<Coord>(path);
+
+		if (path == null)
+			path = null;
+		else {
+			if (path instanceof LinkedList)
+				/* Take ownership */
+				this.path = (LinkedList<Coord>) path;
+			else
+				this.path = new LinkedList<Coord>(path);
+		}
 	}
 
 	/**
-	 * @return The next cell to wander to.
+	 * This method takes ownership of {@code path}.
+	 * 
+	 * @param path
+	 *            The path to use.
 	 */
-	public @Nullable Coord peekWander() {
+	public void setHuntingPath(Queue<Coord> path) {
+		assert state == State.HUNTING;
+
+		if (path == null)
+			path = null;
+		else {
+			if (path instanceof LinkedList)
+				/* Take ownership */
+				this.path = (LinkedList<Coord>) path;
+			else
+				this.path = new LinkedList<Coord>(path);
+		}
+	}
+
+	/**
+	 * @param hunted
+	 */
+	public void setHunting(IAnimateElement hunted) {
+		this.state = State.HUNTING;
+		this.numberOfTurnsSinceSeenTarget = 0;
+		this.target = hunted;
+
+		this.path = null;
+	}
+
+	/**
+	 * @return The next cell to wander/hunt to.
+	 */
+	public @Nullable Coord peekPath() {
 		return path == null ? null : path.peek();
 	}
 
 	/**
-	 * Consumes the coordinate previously returned by {@link #peekWander()}.
+	 * Consumes the coordinate previously returned by {@link #peekPath()}.
 	 */
-	public void pollWander() {
+	public void pollPath() {
 		if (path == null || path.isEmpty()) {
-			System.err.println("Unexpected state in MonsterAIState#pollWander()");
+			System.err.println("Unexpected state in MonsterAIState#pollPath()");
 			return;
 		}
 		path.poll();
 	}
 
 	/**
-	 * @return {@code true} if {@link #peekWander()} would return something.
+	 * @return {@code true} if {@link #peekPath()} would return something.
 	 */
-	public boolean hasNextWander() {
+	public boolean hasNext() {
 		return path != null && !path.isEmpty();
 	}
 

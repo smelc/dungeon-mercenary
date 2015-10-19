@@ -202,6 +202,13 @@ public class GDXGame extends Game<GDXColor> {
 		extraPanels.addLast(inventoryPanel);
 	}
 
+	/**
+	 * Pops the player's turn, that must be the next event.
+	 */
+	public void popPlayerTurn() {
+		scheduler.popAndReschedulePlayerTurn();
+	}
+
 	boolean isPlayerTurn() {
 		return scheduler.isPlayerTurnNext();
 	}
@@ -263,10 +270,7 @@ public class GDXGame extends Game<GDXColor> {
 
 	@Override
 	public boolean hasFontForCellOfSize(int cellSize) {
-		if (!Utils.isEven(cellSize))
-			return false;
-		else
-			return hasFontOfSize(fontSizeForCellSize(cellSize));
+		return hasFontOfSize(fontSizeForCellSize(cellSize));
 	}
 
 	public boolean acceptsCellSizeOffset(boolean plus) {
@@ -392,12 +396,23 @@ public class GDXGame extends Game<GDXColor> {
 		super.infoPanel.reput();
 	}
 
+	@Override
+	protected void putStatusPanel(boolean playerPart, boolean monstersPart) {
+		if (playerPart || monstersPart)
+			rNeeds.global = true;
+
+		if (playerPart)
+			statusPanel.putPlayerPart();
+		if (monstersPart)
+			putMonstersPartInStatusPanel();
+	}
+
 	protected int fontSizeForCellSize(int cellSize) {
 		return cellSize - 4;
 	}
 
 	protected boolean hasFontOfSize(int sz) {
-		return 6 <= sz && sz <= 50;
+		return Utils.isEven(sz) && 6 <= sz && sz <= 50;
 	}
 
 	private boolean isInventoryOpen() {
@@ -445,8 +460,10 @@ public class GDXGame extends Game<GDXColor> {
 		{
 			/* Same remark as above ? */
 			final Group g = new Group();
-			final Coord statusPanelBottomLeft = sizeManager.getStatusPanelBottomLeft();
-			g.setPosition(statusPanelBottomLeft.x, statusPanelBottomLeft.y);
+			/* Why is that wrong ? O_o */
+			// final Coord statusPanelBottomLeft =
+			// sizeManager.getStatusPanelBottomLeft();
+			g.setPosition(0, 0);
 			g.addActorAt(5, statusPanel);
 
 			stage.addActor(g);
@@ -454,8 +471,8 @@ public class GDXGame extends Game<GDXColor> {
 
 		nextLayerIndex = 6;
 
-		rNeeds.margin = true;
 		rNeeds.global = true;
+		rNeeds.margin = true;
 	}
 
 	private Stage buildStage() {
@@ -494,6 +511,11 @@ public class GDXGame extends Game<GDXColor> {
 		boolean margin = true;
 		boolean inventory;
 
+		void needEverything() {
+			this.global = true;
+			this.margin = true;
+			this.inventory = true;
+		}
 	}
 
 	/**

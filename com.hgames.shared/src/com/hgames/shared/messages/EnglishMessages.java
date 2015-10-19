@@ -91,9 +91,30 @@ public class EnglishMessages implements IMessages {
 	public String dealtDamageWithTo(IAnimateElement attacker, @Nullable IWeapon w, IAnimateElement attacked) {
 		if (attacker.isPlayer())
 			return playerDealsDamageWithTo(w, attacked);
-		else
-			/* FIXME CH IMPLEMENT ME */
-			return null;
+		else {
+			final StringBuilder result = new StringBuilder();
+			result.append("The ");
+			final MKind mkind = attacker.getMonsterKind();
+			result.append(present(attacker.getMonsterKind()));
+			result.append(" ");
+			switch (mkind) {
+			case GOBLIN:
+			case GOBLIN_LEADER:
+				result.append("cuts");
+				break;
+			case KOBOLD:
+			case PLAYER:
+				result.append("hits");
+				break;
+			case RAT:
+			case RAT_LEADER:
+				result.append("bites");
+				break;
+			}
+			result.append(" you");
+			return result.toString();
+		}
+
 	}
 
 	@Override

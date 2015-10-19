@@ -113,6 +113,22 @@ public interface IRace {
 	 * @author Clément Hurlin
 	 */
 	public static enum Intelligence {
-		DUMB, NORMAL, SMART
+		DUMB, NORMAL, SMART;
+
+		/**
+		 * @return The number of turns that a monster of this intelligence can
+		 *         keep hunting a target that it does not see.
+		 */
+		public int getMemory() {
+			switch (this) {
+			case DUMB:
+				return 3;
+			case NORMAL:
+				return 6;
+			case SMART:
+				return 12;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 }
