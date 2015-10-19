@@ -282,8 +282,13 @@ public interface IAnimateElement extends IGridElement {
 
 		@Override
 		public String toString() {
-			return String.format("%s (%c) at (%d,%d) with %d health", name, getSymbol(), x, y, health,
-					(team.isMonsterTeam() ? "" : " " + team.toString()));
+			final String mass;
+			if (mas == null)
+				mass = "";
+			else
+				mass = " (" + mas.getState() + ")";
+			return String.format("%s (%c) at %d,%d (%d health)%s", name, getSymbol(), x, y, health,
+					mass);
 		}
 
 	}

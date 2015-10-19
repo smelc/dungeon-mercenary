@@ -92,7 +92,7 @@ public class MonsterTurnEvent implements IEvent {
 				if (novel)
 					startWander(level, mas, target);
 				else
-					tryWander(level, mas, false, false);
+					tryWander(level, mas, false);
 			} else
 				startHunting(level, mas, hunted);
 			return;
@@ -121,25 +121,36 @@ public class MonsterTurnEvent implements IEvent {
 			/* Beuh, stuck */
 			return;
 		mas.setWandering(path);
-		tryWander(level, mas, true, false);
+
+		tryWander(level, mas, true);
+	}
+
+	protected void tryWander(Level<?> level, MonsterAIState mas, boolean initial) {
+		final boolean increaseFrustation = tryWander0(level, mas, true, false);
+		if (increaseFrustation) {
+			mas.incFrustation();
+			if (mas.tooMuchFrustrated())
+				mas.setWandering(null);
+		} else
+			mas.resetFrustration();
 	}
 
 	/**
 	 * @param initial
 	 *            Whether the monster started wandering now.
-	 * @return Whether a move was done.
+	 * @return Whether frustation must be increased.
 	 */
-	protected boolean tryWander(Level<?> level, MonsterAIState mas, boolean initial, boolean rec) {
+	private boolean tryWander0(Level<?> level, MonsterAIState mas, boolean initial, boolean rec) {
 		final Coord start = monster.toCoord();
 		Coord next = mas.peekPath();
 		if (next == null)
-			return false;
+			return true;
 
 		if (!Coords.isAdjacent(start, next)) {
 			/* The path has a hole */
 			final List<Coord> path = findPathLarge(level, next, null);
 			if (path == null || path.isEmpty())
-				return false;
+				return true;
 			mas.addPathPrefix(path);
 			next = path.get(0);
 		}
@@ -159,14 +170,14 @@ public class MonsterTurnEvent implements IEvent {
 				if (roll == 0)
 					mas.pollPath();
 				/* else: 'next' wasn't reached, hence it should not be popped */
-				return true;
+				return false;
 			}
 			roll++;
 		}
 
 		if (rec)
 			/* Do not loop forever */
-			return false;
+			return true;
 
 		final int d = Math.min(getRecoveryDistance(), mas.getPath().size() - 1);
 		final List<Coord> path = findPathLarge(level, mas.getPath().get(d), d + 1);
@@ -174,7 +185,7 @@ public class MonsterTurnEvent implements IEvent {
 			/* This sucks */
 			return false;
 		mas.replacePathStart(path);
-		return tryWander(level, mas, initial, true);
+		return tryWander0(level, mas, initial, true);
 	}
 
 	protected void startHunting(Level<?> level, MonsterAIState mas, IAnimateElement target) {
@@ -182,17 +193,27 @@ public class MonsterTurnEvent implements IEvent {
 		tryHunting(level, mas);
 	}
 
+	protected void tryHunting(Level<?> level, MonsterAIState mas) {
+		final boolean increaseFrustration = tryHunting0(level, mas);
+		if (increaseFrustration) {
+			mas.incFrustation();
+			if (mas.tooMuchFrustrated())
+				mas.setWandering(null);
+		} else
+			mas.resetFrustration();
+	}
+
 	/**
-	 * @return Whether a move or attack was done.
+	 * @return Whether frustration must be increased.
 	 */
-	protected boolean tryHunting(Level<?> level, MonsterAIState mas) {
+	private boolean tryHunting0(Level<?> level, MonsterAIState mas) {
 		final Coord mpos = monster.toCoord();
 		final IAnimateElement hunted = mas.getHunted();
 		if (hunted == null) {
 			/* Should not happen */
 			System.out.println(String.format("Unexpected but harmless state in %s.tryHunting", getClass()
 					.getSimpleName()));
-			return false;
+			return true;
 		}
 
 		final Coord target = hunted.toCoord();
@@ -200,7 +221,7 @@ public class MonsterTurnEvent implements IEvent {
 			/* Nothing to do, let's hit 'target' */
 			final Direction d = mpos.toGoTo(target);
 			game.tryMove(monster, d);
-			return true;
+			return false;
 		}
 
 		final LinkedList<Coord> path;
@@ -230,7 +251,7 @@ public class MonsterTurnEvent implements IEvent {
 			path = toLL(findAttackPath(level, hunted.toCoord(), null));
 
 		if (path == null || path.isEmpty())
-			return false;
+			return true;
 		/* Give path's ownership to 'mas' */
 		mas.setHuntingPath(path);
 		final Coord next = path.get(0);
@@ -246,11 +267,11 @@ public class MonsterTurnEvent implements IEvent {
 		for (Direction d : ds) {
 			if (game.tryMove(monster, d)) {
 				mas.pollPath();
-				return true;
+				return false;
 			}
 		}
 
-		return false;
+		return true;
 	}
 
 	protected @Nullable Coord chooseWanderingTarget() {

@@ -239,18 +239,18 @@ public abstract class StatusPanel<T extends IColor> extends GroupCombinedPanel<T
 
 		if (ae.isPlayer()) {
 			final String healthString = getHealthString();
-			final int l = healthString.length() + 2;
-			final int ldiv2 = l / 2;
+			final int hl = healthString.length();
+			final int l = hl + 2;
 			if (l <= nbCells)
-				putFG(x + ((nbCells / 2) - ldiv2), y, healthString, icc.getWhite());
+				putFG(x + ((nbCells - hl) / 2), y, healthString, icc.getWhite());
 		} else {
 			/* A monster */
 			final String name = getLabel(ae.getMonsterKind());
-			final int l = name.length() + 2;
-			final int ldiv2 = l / 2;
+			final int nl = name.length();
+			final int l = nl + 2;
 			if (l <= nbCells) {
 				/* Display name of monster */
-				putFG(x + ((nbCells / 2) - ldiv2), y, name, icc.getWhite());
+				putFG(x + ((nbCells - nl) / 2), y, name, icc.getWhite());
 			} else if (1 < nbCells) {
 				/* Display character */
 				putFG(x + 1, y, ae.getSymbol(), icc.getWhite());

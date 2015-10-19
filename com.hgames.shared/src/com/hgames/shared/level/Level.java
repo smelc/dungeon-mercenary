@@ -18,7 +18,6 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.FOV;
 import squidpony.squidgrid.LOS;
 import squidpony.squidgrid.iterator.SquidIterator;
 import squidpony.squidgrid.iterator.SquidIterators;
@@ -91,10 +90,13 @@ public class Level<T extends IColor> {
 	 */
 	protected final Grid grid;
 
-	protected Set<Coord> wallsVisibleByLitTorches;
-	protected Set<Coord> cellsVisibleByLitTorches;
-
 	protected final @Nullable Coord startingArch;
+
+	/**
+	 * The index of the last bottom left cell that got drawn, map-wise. Indexes
+	 * may not be valid w.r.t to the map (view port too décalé).
+	 */
+	protected @Nullable Coord lastBotLeftMapCellDrawn;
 
 	/**
 	 * The value returned by {@link #getLayersToDrawFor(Global, Collection)}.
@@ -242,9 +244,6 @@ public class Level<T extends IColor> {
 
 		if (lg.placeStartingRack(depth))
 			placeStartingRack(lg, stable, iig);
-
-		this.wallsVisibleByLitTorches = computeWallsVisibleByLitTorches();
-		this.cellsVisibleByLitTorches = computeWallsVisibleByLitTorches();
 	}
 
 	/**
@@ -476,6 +475,8 @@ public class Level<T extends IColor> {
 			}
 		}
 
+		lastBotLeftMapCellDrawn = Coord.get(leftX, topY + height);
+
 		playersFOV = fovOf(players);
 
 		final ITeam team = fplayer.getTeam();
@@ -536,6 +537,17 @@ public class Level<T extends IColor> {
 		}
 
 		return result;
+	}
+
+	/**
+	 * @return {@code true} if {@code c} is visible by players, {@code false} if
+	 *         no; {@code null} if unknown.
+	 */
+	public Boolean visibleByPlayers(Coord c) {
+		if (playersFOV == null)
+			return null;
+		else
+			return 0 < playersFOV[c.x][c.y];
 	}
 
 	public char[][] getRawMap() {
@@ -615,12 +627,11 @@ public class Level<T extends IColor> {
 	}
 
 	/**
-	 * @return Walls visible by torches, or {@code null} if unavailable.
+	 * The index of the last bottom left cell that got drawn, map-wise. Indexes
+	 * may not be valid w.r.t to the map (view port too décalé).
 	 */
-	public @Nullable Set<Coord> getWallsVisibleByTorches() {
-		if (wallsVisibleByLitTorches == null)
-			wallsVisibleByLitTorches = computeWallsVisibleByLitTorches();
-		return wallsVisibleByLitTorches;
+	public @Nullable Coord getLastBotCellMapDrawn() {
+		return lastBotLeftMapCellDrawn;
 	}
 
 	@Override
@@ -778,70 +789,6 @@ public class Level<T extends IColor> {
 				break outer;
 			}
 		}
-	}
-
-	/**
-	 * @return An unmodifiable set.
-	 */
-	private Set<Coord> computeWallsVisibleByLitTorches() {
-		final IStackedGridElements[][] map = grid.getMap();
-		final int width = map.length;
-		final int height = width == 0 ? 0 : map[0].length;
-
-		final List<IStackedGridElements.Wall> wallsWithTorches = new ArrayList<>();
-		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < height; y++) {
-				if (map[x][y].isWall()) {
-					final IStackedGridElements.Wall w = (IStackedGridElements.Wall) map[x][y];
-					if (w.hasLitTorch())
-						wallsWithTorches.add(w);
-				}
-			}
-		}
-
-		final Set<Coord> result = new HashSet<>();
-
-		double[][] fovMap = null;
-
-		final double[][] resistance = new double[width][height];
-
-		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < height; y++)
-				resistance[x][y] = map[x][y].getResistance();
-		}
-
-		for (IStackedGridElements.Wall litTorch : wallsWithTorches) {
-			final FOV fov = new FOV();
-			final int x = litTorch.getX();
-			final int y = litTorch.getY();
-			if (fovMap == null)
-				fovMap = fov.calculateFOV(resistance, x, y, torchesRadius);
-			else {
-				final double[][] nextMap = fov.calculateFOV(resistance, x, y, torchesRadius);
-				for (int i = 0; i < width; i++) {
-					for (int j = 0; j < height; j++) {
-						final double sum = fovMap[i][j] + nextMap[i][j];
-						if (0.0 < sum)
-							fovMap[i][j] = Math.min(1.0, sum);
-					}
-				}
-			}
-		}
-
-		if (fovMap != null) {
-			/* There's at least one torch */
-			for (int x = 0; x < width; x++) {
-				for (int y = 0; y < height; y++)
-					if (0.0 < fovMap[x][y] && map[x][y].isWall()) {
-						final IStackedGridElements.Wall w = (IStackedGridElements.Wall) map[x][y];
-						/* Cell is visible from at least a torch */
-						if (!w.hasLitTorch())
-							result.add(Coord.get(x, y));
-					}
-			}
-		}
-
-		return result;
 	}
 
 	private Coord generateStartingArch() {

@@ -22,6 +22,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.panel.ConcreteTextPanel;
 import com.hgames.gdx.panel.ForwardingGDXPanel;
 import com.hgames.gdx.panel.StatusPanel;
@@ -250,6 +251,10 @@ public class GDXGame extends Game<GDXColor> {
 		rNeeds.inventory = true;
 	}
 
+	Stage getStage() {
+		return stage;
+	}
+
 	@Override
 	public void putMaps(boolean fow) {
 		super.putMaps(fow);
@@ -443,6 +448,8 @@ public class GDXGame extends Game<GDXColor> {
 			mapGroup.addActorAt(1, mapFGPanel);
 			mapGroup.addActorAt(2, mapLightsPanel);
 			mapGroup.addActorAt(3, mapFowPanel);
+
+			mapGroup.addListener(MapInputListener.create(this));
 
 			stage.addActor(mapGroup);
 		}

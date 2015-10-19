@@ -30,6 +30,8 @@ public class MonsterAIState {
 	 */
 	protected @Nullable LinkedList<Coord> path;
 
+	protected int frustration = 0;
+
 	public MonsterAIState(State state) {
 		this.state = state;
 		this.target = null;
@@ -55,6 +57,18 @@ public class MonsterAIState {
 
 	public void incNumberOfTurnsSinceSeenTarget() {
 		numberOfTurnsSinceSeenTarget++;
+	}
+
+	public void resetFrustration() {
+		frustration = 0;
+	}
+
+	public void incFrustation() {
+		frustration++;
+	}
+
+	public boolean tooMuchFrustrated() {
+		return 3 < frustration;
 	}
 
 	/**
@@ -139,8 +153,8 @@ public class MonsterAIState {
 	public void setWandering(@Nullable Queue<Coord> path) {
 		this.numberOfTurnsSinceSeenTarget = 0;
 		this.target = null;
-
 		this.state = State.WANDERING;
+		this.frustration = 0;
 
 		if (path == null)
 			path = null;
@@ -180,8 +194,8 @@ public class MonsterAIState {
 		this.state = State.HUNTING;
 		this.numberOfTurnsSinceSeenTarget = 0;
 		this.target = hunted;
-
 		this.path = null;
+		this.frustration = 0;
 	}
 
 	/**

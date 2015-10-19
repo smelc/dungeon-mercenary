@@ -3,6 +3,7 @@ package com.hgames.gdx;
 import squidpony.squidgrid.Direction;
 
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.shared.Global;
 
 /**
@@ -94,24 +95,20 @@ public class GDXInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-		if (!game.isPlayerTurn()) {
-			/* Ignore, but go on */
-			game.playUntilPlayerTurn();
-			return false;
-		}
-
-		return false;
+		final Stage stage = game.getStage();
+		if (stage == null)
+			return warnNullStage();
+		else
+			return stage.touchDown(screenX, screenY, pointer, button);
 	}
 
 	@Override
 	public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-		if (!game.isPlayerTurn()) {
-			/* Ignore, but go on */
-			game.playUntilPlayerTurn();
-			return false;
-		}
-
-		return false;
+		final Stage stage = game.getStage();
+		if (stage == null)
+			return warnNullStage();
+		else
+			return stage.touchUp(screenX, screenY, pointer, button);
 	}
 
 	@Override
@@ -144,6 +141,11 @@ public class GDXInputProcessor implements InputProcessor {
 			return false;
 		}
 
+		return false;
+	}
+
+	private boolean warnNullStage() {
+		System.out.println("Unexpected state in " + getClass().getSimpleName());
 		return false;
 	}
 

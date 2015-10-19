@@ -210,8 +210,27 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 			} else
 				return false;
 		case CAN_GO:
+			// final Coord before = element.toCoord();
 			current.move(element, d, map.fg);
-			putMaps(player);
+			/*
+			 * The smart version is commented, because it is troublesome to
+			 * debug.
+			 */
+			// if (player)
+			putMaps(true);
+			// else {
+			// /* Reput maps iff, was or is, in FOV of a player */
+			// Boolean visible = current.visibleByPlayers(element.toCoord());
+			// if (visible == null || visible)
+			// /* Is visible now. false: do not update fov. */
+			// putMaps(false);
+			// else {
+			// visible = current.visibleByPlayers(before);
+			// if (visible == null || visible)
+			// /* Was visible before. false: do not update fov. */
+			// putMaps(false);
+			// }
+			// }
 			return true;
 		}
 		throw Utils.newUnmatchedISE(imr.getKind());
