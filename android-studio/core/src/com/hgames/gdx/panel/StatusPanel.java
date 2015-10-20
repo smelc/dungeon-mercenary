@@ -35,7 +35,8 @@ public abstract class StatusPanel<T extends IColor> extends GroupCombinedPanel<T
 	protected final T low;
 	protected final T high;
 
-	// protected final GradientCache<T> gradients;
+	protected int gridWidth;
+	protected int gridHeight;
 
 	public StatusPanel(HColorCenter<T> icc, SizeManager sizeManager, IAnimateElement player) {
 		this.icc = icc;

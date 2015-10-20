@@ -8,16 +8,12 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
-import squidpony.squidgrid.gui.gdx.TextCellFactory;
 import squidpony.squidmath.Coord;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Texture.TextureFilter;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -27,10 +23,10 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.panel.ConcreteTextPanel;
 import com.hgames.gdx.panel.ForwardingGDXPanel;
+import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
-import com.hgames.shared.Utils;
 import com.hgames.shared.andmyaxe.AMALevelGenerator;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
@@ -48,7 +44,7 @@ import com.hgames.shared.scheduling.IEvent;
  */
 public class GDXGame extends Game<GDXColor> {
 
-	protected Stage stage;
+	protected Stage stage = buildStage();
 
 	protected @Nullable SquidPanel mapBGPanel;
 
@@ -75,10 +71,8 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	private GDXGame(GDXGameInput gi, Global g) {
-		super(new GameInput<GDXColor>(gi.title, g, gi.screenSize, gi.desiredMapCellSize,
-				new GDXColorCenter(), new AMALevelGenerator(g), gi.players));
-
-		this.stage = buildStage();
+		super(new GameInput<GDXColor>(gi.title, g, gi.screenSize, gi.desiredMapCellSize, gi.colorCenter,
+				new AMALevelGenerator(g), gi.players));
 
 		this.inputProcessor = new GDXInputProcessor(this, new GDXKeysInterpretation());
 	}
@@ -276,8 +270,8 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	@Override
-	public boolean hasFontForCellOfSize(int cellSize) {
-		return hasFontOfSize(fontSizeForCellSize(cellSize));
+	public final boolean hasFontForCellOfSize(int cellSize) {
+		return SquidPanelBuilder.hasFontOfSize(cellSize);
 	}
 
 	public boolean acceptsCellSizeOffset(boolean plus) {
@@ -414,12 +408,12 @@ public class GDXGame extends Game<GDXColor> {
 			putMonstersPartInStatusPanel();
 	}
 
-	protected int fontSizeForCellSize(int cellSize) {
-		return cellSize - 4;
+	protected final int fontSizeForCellSize(int cellSize) {
+		return SquidPanelBuilder.fontSizeForCellSize(cellSize);
 	}
 
-	protected boolean hasFontOfSize(int sz) {
-		return Utils.isEven(sz) && 6 <= sz && sz <= 50;
+	protected final boolean hasFontOfSize(int sz) {
+		return SquidPanelBuilder.hasFontOfSize(sz);
 	}
 
 	private boolean isInventoryOpen() {
@@ -482,35 +476,13 @@ public class GDXGame extends Game<GDXColor> {
 		rNeeds.margin = true;
 	}
 
-	private Stage buildStage() {
+	private static Stage buildStage() {
 		return new Stage(new ScreenViewport());
 	}
 
 	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight) {
-		TextCellFactory tcf = new TextCellFactory();
-
-		final int cellWidth = sizeManager.cellWidth;
-		final int cellHeight = sizeManager.cellHeight;
-
-		/* Must be coherent with #hasFontOfSize() */
-		if (cellWidth == cellHeight) {
-			final int fontSize = fontSizeForCellSize(cellWidth);
-			if (!hasFontOfSize(fontSize))
-				throw new IllegalStateException(String.format("Not font of size %d", fontSize));
-
-			final String fontFile = String.format("font-%d.fnt", fontSize);
-
-			if (Global.DEBUG)
-				System.out.println("Using font file: " + fontFile);
-
-			tcf = tcf.font(fontFile);
-			for (TextureRegion region : tcf.font().getRegions())
-				region.getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
-			tcf = tcf.initByFont();
-			tcf = tcf.width(cellWidth).height(cellHeight);
-			return new SquidPanel(panelWidth, panelHeight, tcf);
-		} else
-			throw new IllegalStateException("Non square cells aren't supported");
+		return SquidPanelBuilder
+				.build(panelWidth, panelHeight, sizeManager.cellWidth, sizeManager.cellHeight);
 	}
 
 	static final class RenderingNeeds {
@@ -540,17 +512,17 @@ public class GDXGame extends Game<GDXColor> {
 		public final Coord widthAndHeight;
 		public final int desiredMapCellSize;
 		public final List<IPlayerInput> players;
-		/* FIXME CH DELETE ME ? */
-		public final SpriteBatch spriteBatch;
+
+		public final GDXColorCenter colorCenter;
 
 		public GDXGameInput(String title, Coord screenSize, Coord widthAndHeight, int desiredMapCellSize,
-				List<IPlayerInput> players, SpriteBatch spriteBatch) {
+				List<IPlayerInput> players, GDXColorCenter colorCenter) {
 			this.screenSize = screenSize;
 			this.title = title;
 			this.widthAndHeight = widthAndHeight;
 			this.desiredMapCellSize = desiredMapCellSize;
 			this.players = players;
-			this.spriteBatch = spriteBatch;
+			this.colorCenter = colorCenter;
 		}
 
 	}

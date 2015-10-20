@@ -1,10 +1,7 @@
 package com.hgames.shared.panel;
 
-import squidpony.annotation.Beta;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
-
-import com.hgames.shared.SquidLibCandidate;
 
 /**
  * A panel that forwards to another panel, but offsetting all coordinates, to
@@ -15,8 +12,7 @@ import com.hgames.shared.SquidLibCandidate;
  * 
  * @param <T>
  */
-@Beta
-@SquidLibCandidate
+@Deprecated
 public class PanelAtOffset<T> implements ISquidPanel<T> {
 
 	protected final int xoffset;
@@ -129,6 +125,16 @@ public class PanelAtOffset<T> implements ISquidPanel<T> {
 	public int gridHeight() {
 		/* Should likely not be called */
 		return backer.gridHeight();
+	}
+
+	@Override
+	public int cellWidth() {
+		return backer.cellWidth();
+	}
+
+	@Override
+	public int cellHeight() {
+		return backer.cellHeight();
 	}
 
 	@Override

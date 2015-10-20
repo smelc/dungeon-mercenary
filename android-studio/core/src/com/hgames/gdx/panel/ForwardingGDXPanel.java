@@ -72,6 +72,16 @@ public class ForwardingGDXPanel implements ISquidPanel<GDXColor> {
     }
 
     @Override
+	public int cellWidth() {
+		return backer.cellWidth();
+	}
+
+	@Override
+	public int cellHeight() {
+		return backer.cellHeight();
+	}
+
+	@Override
     public GDXColor getDefaultForegroundColor() {
         final Color c = backer.getDefaultForegroundColor();
         return c instanceof GDXColor ? (GDXColor) c : gdxColorOf(c);
