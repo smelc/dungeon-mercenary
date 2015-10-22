@@ -91,4 +91,7 @@ public class ScreenSizeManager {
 		assert botMargin + (hCells * cellSize) + topMargin == screenHeight;
 	}
 
+	public Coord toScreenSize() {
+		return Coord.get(screenWidth, screenHeight);
+	}
 }

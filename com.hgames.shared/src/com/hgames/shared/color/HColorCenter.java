@@ -23,7 +23,7 @@ import com.hgames.shared.gridelement.LiquidOrPlant;
  * 
  * @param <T>
  */
-public interface HColorCenter<T extends IColor> extends IColorCenter<T> {
+public interface HColorCenter<T> extends IColorCenter<T> {
 
 	/**
 	 * @param c
@@ -64,8 +64,7 @@ public interface HColorCenter<T extends IColor> extends IColorCenter<T> {
 	 * 
 	 * @param <T>
 	 */
-	public static abstract class Skeleton<T extends IColor> extends IColorCenter.Skeleton<T> implements
-			HColorCenter<T> {
+	public static abstract class Skeleton<T> extends IColorCenter.Skeleton<T> implements HColorCenter<T> {
 
 		protected @Nullable ILevelColors<T> gridColors;
 
@@ -112,10 +111,10 @@ public interface HColorCenter<T extends IColor> extends IColorCenter<T> {
 				final int nb = c.members.length;
 				for (int i = 0; i < nb; i++) {
 					final T sub = getColor(c.members[i]);
-					rmean += sub.getRed();
-					gmean += sub.getGreen();
-					bmean += sub.getBlue();
-					amean += sub.getAlpha();
+					rmean += getRed(sub);
+					gmean += getGreen(sub);
+					bmean += getBlue(sub);
+					amean += getAlpha(sub);
 				}
 				rmean = rmean / nb;
 				gmean = gmean / nb;

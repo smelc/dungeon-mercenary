@@ -1,5 +1,7 @@
 package com.hgames.gdx.screen;
 
+import org.eclipse.jdt.annotation.Nullable;
+
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidmath.Coord;
 
@@ -10,7 +12,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.panel.SquidPanelBuilder;
-import com.hgames.shared.color.IColorCenter;
+import com.hgames.shared.color.HColorCenter;
 
 /**
  * @author Clément Hurlin
@@ -21,12 +23,14 @@ import com.hgames.shared.color.IColorCenter;
 public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 
 	protected final ScreenSizeManager sizeManager;
-	protected final IColorCenter<T> colorCenter;
+	protected final HColorCenter<T> colorCenter;
 	protected final T marginColor;
 
 	protected final Stage stage;
 
-	public AbstractScreen(Coord screenSize, int desiredMapCellSize, IColorCenter<T> colorCenter) {
+	protected boolean disposed;
+
+	public AbstractScreen(Coord screenSize, int desiredMapCellSize, HColorCenter<T> colorCenter) {
 		this.sizeManager = new ScreenSizeManager(screenSize, desiredMapCellSize);
 		this.colorCenter = colorCenter;
 		this.marginColor = colorCenter.get(30, 30, 30);
@@ -36,9 +40,22 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 	@Override
 	public abstract void render(float delta);
 
+	/**
+	 * @return The next screen to show or {@code null} to quit. Called when this
+	 *         one is disposed.
+	 */
+	public abstract @Nullable AbstractScreen<T> getNext();
+
 	@Override
 	public void dispose() {
-		stage.dispose();
+		if (!disposed) {
+			disposed = true;
+			stage.dispose();
+		}
+	}
+
+	public boolean isDisposed() {
+		return disposed;
 	}
 
 	protected void drawMargin(Coord bottomLeft, int width, int height) {

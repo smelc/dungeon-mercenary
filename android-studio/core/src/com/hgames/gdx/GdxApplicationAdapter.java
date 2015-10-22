@@ -5,6 +5,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.squidmath.Coord;
 
 import com.badlogic.gdx.ApplicationAdapter;
+import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.gdx.screen.StartupScreen;
 
 public class GdxApplicationAdapter extends ApplicationAdapter {
@@ -12,7 +13,7 @@ public class GdxApplicationAdapter extends ApplicationAdapter {
 	protected final GDXColorCenter colorCenter = new GDXColorCenter();
 
 	protected @Nullable GDXGame game;
-	protected @Nullable StartupScreen startup;
+	protected @Nullable AbstractScreen<?> screen;
 
 	protected Coord screenSize;
 
@@ -45,15 +46,21 @@ public class GdxApplicationAdapter extends ApplicationAdapter {
 		//
 		// game.go();
 
-		startup = new StartupScreen(screenSize, desiredCellSize, colorCenter);
+		screen = new StartupScreen(screenSize, desiredCellSize, colorCenter);
 	}
 
 	@Override
 	public void render() {
-		if (startup == null)
-			game.render();
-		else
-			startup.render(0);
+		if (screen.isDisposed()) {
+			screen = screen.getNext();
+			if (screen == null)
+				/* FIXME CH Quit */
+				System.exit(0);
+
+			/* Render next screen */
+			screen.render(0);
+		} else
+			screen.render(0);
 	}
 
 	@Override

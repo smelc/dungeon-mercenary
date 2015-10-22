@@ -13,11 +13,14 @@ import squidpony.squidmath.Coord;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
 import com.hgames.gdx.GDXColor;
+import com.hgames.gdx.GDXColorCenter;
 import com.hgames.gdx.panel.ButtonsPanel;
 import com.hgames.gdx.panel.ForwardingGDXPanel;
-import com.hgames.shared.color.IColorCenter;
+import com.hgames.shared.color.HColorCenter;
 
 /**
+ * The startup screen, shown when the game is launched.
+ * 
  * @author Clément Hurlin
  */
 public class StartupScreen extends AbstractScreen<GDXColor> {
@@ -27,7 +30,7 @@ public class StartupScreen extends AbstractScreen<GDXColor> {
 	protected final GDXColor shortcutColor;
 	protected final GDXColor textColor;
 
-	public StartupScreen(Coord screenSize, int desiredMapCellSize, IColorCenter<GDXColor> colorCenter) {
+	public StartupScreen(Coord screenSize, int desiredMapCellSize, HColorCenter<GDXColor> colorCenter) {
 		super(screenSize, desiredMapCellSize, colorCenter);
 		this.shortcutColor = colorCenter.get(245, 151, 8);
 		this.textColor = colorCenter.getWhite();
@@ -36,7 +39,6 @@ public class StartupScreen extends AbstractScreen<GDXColor> {
 	@Override
 	public void render(float __) {
 		if (buttonsPanel != null) {
-			// buttonsPanel.putAll();
 			/* No need to render */
 			return;
 		}
@@ -50,7 +52,15 @@ public class StartupScreen extends AbstractScreen<GDXColor> {
 				colorCenter.get(200, 30, 30)) {
 			@Override
 			protected void selectedButton(int i) {
-				System.out.println(buttonsText.get(i).present() + " pressed");
+				if (i == 0) {
+					/* Let's launch a new game */
+					StartupScreen.this.dispose();
+				} else if (i == 1) {
+					/* FIXME CH Implement me */
+				} else if (i == 2) {
+					/* Quit */
+					System.exit(0);
+				}
 			}
 		};
 		buttonsPanel.setInterButtonMargin(1);
@@ -69,6 +79,11 @@ public class StartupScreen extends AbstractScreen<GDXColor> {
 			buttonsPanel.putBottomRight(legend);
 		}
 		stage.draw();
+	}
+
+	@Override
+	public @Nullable AbstractScreen<GDXColor> getNext() {
+		return new GameScreen(sizeManager.toScreenSize(), sizeManager.cellSize, (GDXColorCenter) colorCenter);
 	}
 
 	protected List<IColoredString<GDXColor>> buildButtonsText() {

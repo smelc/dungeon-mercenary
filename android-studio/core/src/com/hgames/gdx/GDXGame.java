@@ -28,6 +28,7 @@ import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.andmyaxe.AMALevelGenerator;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
@@ -513,10 +514,10 @@ public class GDXGame extends Game<GDXColor> {
 		public final int desiredMapCellSize;
 		public final List<IPlayerInput> players;
 
-		public final GDXColorCenter colorCenter;
+		public final HColorCenter<GDXColor> colorCenter;
 
 		public GDXGameInput(String title, Coord screenSize, Coord widthAndHeight, int desiredMapCellSize,
-				List<IPlayerInput> players, GDXColorCenter colorCenter) {
+				List<IPlayerInput> players, HColorCenter<GDXColor> colorCenter) {
 			this.screenSize = screenSize;
 			this.title = title;
 			this.widthAndHeight = widthAndHeight;
