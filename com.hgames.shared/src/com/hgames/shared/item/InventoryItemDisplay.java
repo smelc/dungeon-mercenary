@@ -39,7 +39,7 @@ public class InventoryItemDisplay<T> implements IColoredStringProvider<T> {
 	 * @param in
 	 * @return {@code in} transformed into {@code cc}'s color.
 	 */
-	public static <T extends IColor> List<InventoryItemDisplay<T>> transform(HColorCenter<T> cc,
+	public static <T> List<InventoryItemDisplay<T>> transform(HColorCenter<T> cc,
 			Collection<? extends InventoryItemDisplay<? extends IColor>> in) {
 		final List<InventoryItemDisplay<T>> result = new ArrayList<InventoryItemDisplay<T>>(in.size());
 		for (InventoryItemDisplay<? extends IColor> i : in)

@@ -12,6 +12,7 @@ import squidpony.squidmath.Coord;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -22,7 +23,6 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.panel.ConcreteTextPanel;
-import com.hgames.gdx.panel.ForwardingGDXPanel;
 import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.shared.Game;
@@ -43,7 +43,7 @@ import com.hgames.shared.scheduling.IEvent;
  *
  * @author Clément Hurlin
  */
-public class GDXGame extends Game<GDXColor> {
+public class GDXGame extends Game<Color> {
 
 	protected Stage stage = buildStage();
 
@@ -57,7 +57,7 @@ public class GDXGame extends Game<GDXColor> {
 
 	protected @Nullable SquidPanel infoPanel;
 
-	protected @Nullable StatusPanel<GDXColor> statusPanel;
+	protected @Nullable StatusPanel<Color> statusPanel;
 
 	protected RenderingNeeds rNeeds = new RenderingNeeds();
 
@@ -72,7 +72,7 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	private GDXGame(GDXGameInput gi, Global g) {
-		super(new GameInput<GDXColor>(gi.title, g, gi.screenSize, gi.desiredMapCellSize, gi.colorCenter,
+		super(new GameInput<Color>(gi.title, g, gi.screenSize, gi.desiredMapCellSize, gi.colorCenter,
 				new AMALevelGenerator(g), gi.players));
 
 		this.inputProcessor = new GDXInputProcessor(this, new GDXKeysInterpretation());
@@ -154,7 +154,7 @@ public class GDXGame extends Game<GDXColor> {
 			/* Nothing to do */
 			return;
 
-		final List<InventoryItemDisplay<GDXColor>> content = InventoryItemDisplay.transform(colorCenter,
+		final List<InventoryItemDisplay<Color>> content = InventoryItemDisplay.transform(colorCenter,
 				inventory.present(global.messages));
 
 		/* -1 to always be able to put a margin */
@@ -162,7 +162,7 @@ public class GDXGame extends Game<GDXColor> {
 		final int maxHeight = sizeManager.getVisibleVerticallCellsOfMap() - 1;
 
 		/* Push the new panels */
-		final ConcreteTextPanel<InventoryItemDisplay<GDXColor>> inventoryPanel = new ConcreteTextPanel<InventoryItemDisplay<GDXColor>>(
+		final ConcreteTextPanel<InventoryItemDisplay<Color>> inventoryPanel = new ConcreteTextPanel<InventoryItemDisplay<Color>>(
 				this, maxWidth, maxHeight, content, true);
 		final Coord mapBottomLeft = sizeManager.getMapBottomLeft();
 
@@ -191,7 +191,7 @@ public class GDXGame extends Game<GDXColor> {
 
 		inventoryPanel.draw(colorCenter, sizeManager);
 
-		final GDXColor insideBG = colorCenter.get(50, 50, 50, 217);
+		final Color insideBG = colorCenter.get(50, 50, 50, 217);
 
 		/* Color the background, must be done after draw() */
 		inventoryPanel.fillBG(insideBG);
@@ -259,7 +259,7 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	@Override
-	public void writeInInfoPanel(String s, @Nullable GDXColor color) {
+	public void writeInInfoPanel(String s, @Nullable Color color) {
 		/* This call writes to our structure, but does not redraw the screen */
 		final boolean written = super.infoPanel.write(s, color);
 		if (written) {
@@ -306,7 +306,7 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	@Override
-	protected ISquidPanel<GDXColor> buildMapPanel(MapPanels.Kind kind, int width, int height) {
+	protected ISquidPanel<Color> buildMapPanel(MapPanels.Kind kind, int width, int height) {
 		final SquidPanel sp = buildSquidPanel(width, height);
 		switch (kind) {
 		case BG:
@@ -322,13 +322,13 @@ public class GDXGame extends Game<GDXColor> {
 			mapFowPanel = sp;
 			break;
 		}
-		return new ForwardingGDXPanel(sp, colorCenter);
+		return sp;
 	}
 
 	@Override
-	protected InfoPanel<GDXColor> buildInfoPanel(int width, int height) {
+	protected InfoPanel<Color> buildInfoPanel(int width, int height) {
 		infoPanel = buildSquidPanel(width, height);
-		return new InfoPanel<GDXColor>(colorCenter, new ForwardingGDXPanel(infoPanel, colorCenter)) {
+		return new InfoPanel<Color>(colorCenter, infoPanel) {
 			@Override
 			public void clearAll() {
 				/*
@@ -389,8 +389,8 @@ public class GDXGame extends Game<GDXColor> {
 	}
 
 	@Override
-	protected GDXColor[][] buildFreshColorArray(int width, int height) {
-		return new GDXColor[width][height];
+	protected Color[][] buildFreshColorArray(int width, int height) {
+		return new Color[width][height];
 	}
 
 	@Override
@@ -514,10 +514,10 @@ public class GDXGame extends Game<GDXColor> {
 		public final int desiredMapCellSize;
 		public final List<IPlayerInput> players;
 
-		public final HColorCenter<GDXColor> colorCenter;
+		public final HColorCenter<Color> colorCenter;
 
 		public GDXGameInput(String title, Coord screenSize, Coord widthAndHeight, int desiredMapCellSize,
-				List<IPlayerInput> players, HColorCenter<GDXColor> colorCenter) {
+				List<IPlayerInput> players, HColorCenter<Color> colorCenter) {
 			this.screenSize = screenSize;
 			this.title = title;
 			this.widthAndHeight = widthAndHeight;

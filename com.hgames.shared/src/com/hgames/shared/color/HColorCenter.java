@@ -31,6 +31,12 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 */
 	public T get(IColor c);
 
+	/**
+	 * @param t
+	 * @return The color corresponding to {@code t}.
+	 */
+	public IColor toIColor(T t);
+
 	public IColoredString<T> translate(IColoredString<? extends IColor> cs);
 
 	public T getColor(IColorProvider icp);
@@ -86,6 +92,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			kobold = get(126, 85, 39);
 			rat = getUniformNoAlpha(115);
 			ratLeader = getUniformNoAlpha(76);
+		}
+
+		@Override
+		public IColor toIColor(T t) {
+			return new IColor.Impl(getRed(t), getGreen(t), getBlue(t), getAlpha(t));
 		}
 
 		@Override
@@ -194,34 +205,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			}
 			return result;
 		}
-
-		/**
-		 * @param c
-		 * @return The red component. In-between 0 (inclusive) and 256
-		 *         (exclusive).
-		 */
-		protected abstract int getRed(T c);
-
-		/**
-		 * @param c
-		 * @return The green component. In-between 0 (inclusive) and 256
-		 *         (exclusive).
-		 */
-		protected abstract int getGreen(T c);
-
-		/**
-		 * @param c
-		 * @return The blue component. In-between 0 (inclusive) and 256
-		 *         (exclusive).
-		 */
-		protected abstract int getBlue(T c);
-
-		/**
-		 * @param c
-		 * @return The alpha component. In-between 0 (inclusive) and 256
-		 *         (exclusive).
-		 */
-		protected abstract int getAlpha(T c);
 
 		/**
 		 * @param c

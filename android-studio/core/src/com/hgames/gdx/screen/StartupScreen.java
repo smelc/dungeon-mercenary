@@ -6,16 +6,13 @@ import java.util.List;
 import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.panel.IColoredString;
-import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidmath.Coord;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
-import com.hgames.gdx.GDXColor;
-import com.hgames.gdx.GDXColorCenter;
+import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.panel.ButtonsPanel;
-import com.hgames.gdx.panel.ForwardingGDXPanel;
 import com.hgames.shared.color.HColorCenter;
 
 /**
@@ -23,14 +20,14 @@ import com.hgames.shared.color.HColorCenter;
  * 
  * @author Clément Hurlin
  */
-public class StartupScreen extends AbstractScreen<GDXColor> {
+public class StartupScreen extends AbstractScreen<Color> {
 
-	protected @Nullable ButtonsPanel<GDXColor> buttonsPanel;
+	protected @Nullable ButtonsPanel<Color> buttonsPanel;
 
-	protected final GDXColor shortcutColor;
-	protected final GDXColor textColor;
+	protected final Color shortcutColor;
+	protected final Color textColor;
 
-	public StartupScreen(Coord screenSize, int desiredMapCellSize, HColorCenter<GDXColor> colorCenter) {
+	public StartupScreen(Coord screenSize, int desiredMapCellSize, HColorCenter<Color> colorCenter) {
 		super(screenSize, desiredMapCellSize, colorCenter);
 		this.shortcutColor = colorCenter.get(245, 151, 8);
 		this.textColor = colorCenter.getWhite();
@@ -45,10 +42,8 @@ public class StartupScreen extends AbstractScreen<GDXColor> {
 
 		final SquidPanel bg = buildScreenWideSquidPanel();
 		final SquidPanel fg = buildScreenWideSquidPanel();
-		final ISquidPanel<GDXColor> bgf = new ForwardingGDXPanel(bg, colorCenter);
-		final ISquidPanel<GDXColor> fgf = new ForwardingGDXPanel(fg, colorCenter);
-		final List<IColoredString<GDXColor>> buttonsText = buildButtonsText();
-		buttonsPanel = new ButtonsPanel<GDXColor>(bgf, fgf, buttonsText, colorCenter.get(30, 30, 30, 255),
+		final List<IColoredString<Color>> buttonsText = buildButtonsText();
+		buttonsPanel = new ButtonsPanel<Color>(bg, fg, buttonsText, colorCenter.get(30, 30, 30, 255),
 				colorCenter.get(200, 30, 30)) {
 			@Override
 			protected void selectedButton(int i) {
@@ -72,7 +67,7 @@ public class StartupScreen extends AbstractScreen<GDXColor> {
 		final InputProcessor pi = buttonsPanel.putAll();
 		Gdx.input.setInputProcessor(pi);
 		{
-			final IColoredString<GDXColor> legend = new IColoredString.Impl<GDXColor>();
+			final IColoredString<Color> legend = new IColoredString.Impl<Color>();
 			legend.append("Coded with ", textColor);
 			legend.append("♥", colorCenter.get(255, 0, 0));
 			legend.append(" by smelC", textColor);
@@ -82,15 +77,15 @@ public class StartupScreen extends AbstractScreen<GDXColor> {
 	}
 
 	@Override
-	public @Nullable AbstractScreen<GDXColor> getNext() {
-		return new GameScreen(sizeManager.toScreenSize(), sizeManager.cellSize, (GDXColorCenter) colorCenter);
+	public @Nullable AbstractScreen<Color> getNext() {
+		return new GameScreen(sizeManager.toScreenSize(), sizeManager.cellSize, colorCenter);
 	}
 
-	protected List<IColoredString<GDXColor>> buildButtonsText() {
-		final List<IColoredString<GDXColor>> result = new ArrayList<IColoredString<GDXColor>>(3);
-		result.add(new IColoredString.Impl<GDXColor>("New Game ", null));
-		result.add(new IColoredString.Impl<GDXColor>("Credits", null));
-		result.add(new IColoredString.Impl<GDXColor>("Quit", null));
+	protected List<IColoredString<Color>> buildButtonsText() {
+		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(3);
+		result.add(new IColoredString.Impl<Color>("New Game ", null));
+		result.add(new IColoredString.Impl<Color>("Credits", null));
+		result.add(new IColoredString.Impl<Color>("Quit", null));
 		return result;
 	}
 }

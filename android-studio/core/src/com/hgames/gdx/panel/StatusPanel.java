@@ -6,13 +6,11 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
-import squidpony.squidgrid.gui.gdx.SquidPanel;
 
-import com.hgames.gdx.GDXColor;
+import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.monster.MKind;
@@ -21,7 +19,7 @@ import com.hgames.shared.panel.IStatusPanel;
 /**
  * @author Clément Hurlin
  */
-public abstract class StatusPanel<T extends IColor> extends GroupCombinedPanel<T> implements IStatusPanel {
+public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IStatusPanel {
 
 	protected final IAnimateElement player;
 	protected final HColorCenter<T> icc;
@@ -276,7 +274,7 @@ public abstract class StatusPanel<T extends IColor> extends GroupCombinedPanel<T
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static class Concrete extends StatusPanel<GDXColor> {
+	public static class Concrete extends StatusPanel<Color> {
 
 		protected final GDXGame game;
 
@@ -288,9 +286,8 @@ public abstract class StatusPanel<T extends IColor> extends GroupCombinedPanel<T
 		}
 
 		@Override
-		protected ISquidPanel<GDXColor> buildPanel(int width, int height) {
-			final SquidPanel backer = game.buildSquidPanel(width, height);
-			return new ForwardingGDXPanel(backer, game.getColorCenter());
+		protected ISquidPanel<Color> buildPanel(int width, int height) {
+			return game.buildSquidPanel(width, height);
 		}
 
 		@Override

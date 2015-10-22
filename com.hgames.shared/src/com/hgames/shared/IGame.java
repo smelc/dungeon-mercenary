@@ -8,7 +8,6 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
-import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
@@ -25,7 +24,7 @@ import com.hgames.shared.level.Level;
  * @param <T>
  *            The type of color.
  */
-public interface IGame<T extends IColor> {
+public interface IGame<T> {
 
 	public IColorCenter<T> getColorCenter();
 

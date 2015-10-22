@@ -9,10 +9,13 @@ import com.hgames.shared.InNextCommitToSquidLib;
 
 /**
  * How to manage colors, when you don't want to use preallocated instances ( if
- * you do, check out {@code squidpony.squidgrid.gui.Colors} does) and don't want
- * to use named colors (if you do, check out
- * {@code com.badlogic.gdx.graphics.Colors}). Instances of this class manage a
- * cache to allocate each color at most once.
+ * you do, check out {@code squidpony.squidgrid.gui.Colors}) and don't want to
+ * use named colors (if you do, check out
+ * {@code com.badlogic.gdx.graphics.Colors}).
+ * 
+ * <p>
+ * Instances of this class manage a cache to allocate each color at most once.
+ * </p>
  * 
  * <p>
  * This interface represents colors using the 0 (inclusive) -> 256 (exclusive)
@@ -86,6 +89,32 @@ public interface IColorCenter<T> {
 	 * @return A random color, except for the alpha component.
 	 */
 	public T getRandom(RNG rng, int opacity);
+
+	/**
+	 * @param c
+	 * @return The red component. In-between 0 (inclusive) and 256 (exclusive).
+	 */
+	public int getRed(T c);
+
+	/**
+	 * @param c
+	 * @return The green component. In-between 0 (inclusive) and 256
+	 *         (exclusive).
+	 */
+	public int getGreen(T c);
+
+	/**
+	 * @param c
+	 * @return The blue component. In-between 0 (inclusive) and 256 (exclusive).
+	 */
+	public int getBlue(T c);
+
+	/**
+	 * @param c
+	 * @return The alpha component. In-between 0 (inclusive) and 256
+	 *         (exclusive).
+	 */
+	public int getAlpha(T c);
 
 	/**
 	 * A skeletal implementation of {@link IColorCenter}.

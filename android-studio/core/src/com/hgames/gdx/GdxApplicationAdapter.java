@@ -5,12 +5,15 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.squidmath.Coord;
 
 import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.graphics.Color;
+import com.hgames.gdx.color.ColorCenter;
 import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.gdx.screen.StartupScreen;
+import com.hgames.shared.color.HColorCenter;
 
 public class GdxApplicationAdapter extends ApplicationAdapter {
 
-	protected final GDXColorCenter colorCenter = new GDXColorCenter();
+	protected final HColorCenter<Color> colorCenter = new ColorCenter();
 
 	protected @Nullable GDXGame game;
 	protected @Nullable AbstractScreen<?> screen;

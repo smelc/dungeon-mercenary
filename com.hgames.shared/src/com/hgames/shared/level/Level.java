@@ -31,7 +31,6 @@ import com.hgames.shared.SizeManager;
 import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
@@ -64,7 +63,7 @@ import com.hgames.shared.team.ITeam;
  * 
  * @author Clément Hurlin
  */
-public class Level<T extends IColor> {
+public class Level<T> {
 
 	protected final HColorCenter<T> colorCenter;
 
@@ -171,7 +170,7 @@ public class Level<T extends IColor> {
 			T prev = colorCenter.get(r, g, b, 200);
 			fows.add(prev);
 			for (int i = 1; i < 10; i++) {
-				final T next = colorCenter.get(r, g, b, prev.getAlpha() - decrease);
+				final T next = colorCenter.get(r, g, b, colorCenter.getAlpha(prev) - decrease);
 				fows.add(next);
 				prev = next;
 			}
@@ -937,7 +936,7 @@ public class Level<T extends IColor> {
 	 * 
 	 * @author Clément Hurlin
 	 */
-	public static final class LevelInput<T extends IColor> {
+	public static final class LevelInput<T> {
 
 		public final HColorCenter<T> icf;
 
@@ -958,7 +957,7 @@ public class Level<T extends IColor> {
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static final class Layers<T extends IColor> {
+	public static final class Layers<T> {
 
 		public final T[][] bgColors;
 		/** Fog of war */

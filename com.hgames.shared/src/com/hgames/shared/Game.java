@@ -17,7 +17,6 @@ import squidpony.squidmath.RNG;
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.color.GreyCastleGridColors;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -48,7 +47,7 @@ import com.hgames.shared.team.ITeam;
  * 
  * @author Clément Hurlin
  */
-public abstract class Game<T extends IColor> implements IGame<T> {
+public abstract class Game<T> implements IGame<T> {
 
 	protected final String title;
 
@@ -618,7 +617,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	 * @author Clément Hurlin
 	 * @param <T>
 	 */
-	public static class GameInput<T extends IColor> {
+	public static class GameInput<T> {
 
 		public final String title;
 		public final Global global;
@@ -646,7 +645,7 @@ public abstract class Game<T extends IColor> implements IGame<T> {
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static class MapPanels<T extends IColor> {
+	public static class MapPanels<T> {
 
 		/** The panel for the background (colors) */
 		protected final ISquidPanel<T> bg;

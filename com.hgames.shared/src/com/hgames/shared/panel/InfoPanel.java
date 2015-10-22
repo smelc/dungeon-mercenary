@@ -15,7 +15,6 @@ import squidpony.panel.ISquidPanel;
 import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
 
 /**
  * A panel that provides facilities to write Strings to it. This panel is
@@ -24,7 +23,7 @@ import com.hgames.shared.color.IColor;
  * 
  * @author Clément Hurlin
  */
-public abstract class InfoPanel<T extends IColor> {
+public abstract class InfoPanel<T> {
 
 	protected final HColorCenter<T> icf;
 	protected final ISquidPanel<T> backer;
@@ -437,7 +436,7 @@ public abstract class InfoPanel<T extends IColor> {
 	/**
 	 * @author Clément Hurlin
 	 */
-	private static class Line<T extends IColor> {
+	private static class Line<T> {
 
 		private final String content;
 
