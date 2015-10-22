@@ -1,5 +1,7 @@
 package com.hgames.shared.color;
 
+import squidpony.IColorCenter;
+
 import com.hgames.shared.gridelement.LiquidOrPlant;
 
 /**

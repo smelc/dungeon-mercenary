@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import squidpony.IColorCenter;
 import squidpony.panel.IColoredString;
 
 import com.hgames.shared.Utils;

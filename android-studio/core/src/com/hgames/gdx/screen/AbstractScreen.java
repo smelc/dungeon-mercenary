@@ -50,6 +50,13 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 	public void dispose() {
 		if (!disposed) {
 			disposed = true;
+			/*
+			 * Either we're moving to a new screen, in which case this avoid
+			 * glitches if the new screen does not paint everything; or we're
+			 * leaving in which case we don't care.
+			 */
+			drawRectangle(0, 0, sizeManager.screenWidth, sizeManager.screenHeight, ShapeType.Filled,
+					colorCenter.getBlack());
 			stage.dispose();
 		}
 	}
@@ -59,12 +66,7 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 	}
 
 	protected void drawMargin(Coord bottomLeft, int width, int height) {
-		final ShapeRenderer sRender = new ShapeRenderer();
-		sRender.begin(ShapeType.Filled);
-		sRender.setColor(marginColor);
-		sRender.rect(bottomLeft.x, bottomLeft.y, width, height);
-		sRender.end();
-		sRender.dispose();
+		drawRectangle(bottomLeft.x, bottomLeft.y, width, height, ShapeType.Filled, marginColor);
 	}
 
 	protected final SquidPanel buildScreenWideSquidPanel() {
@@ -75,5 +77,15 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 
 	protected final SquidPanel buildSquidPanel(int width, int height) {
 		return SquidPanelBuilder.build(width, height, sizeManager.cellSize, sizeManager.cellSize);
+	}
+
+	protected void drawRectangle(float botLeftX, float botLeftY, float width, float height, ShapeType st,
+			T color) {
+		final ShapeRenderer sRender = new ShapeRenderer();
+		sRender.begin(st);
+		sRender.setColor(color);
+		sRender.rect(botLeftX, botLeftY, width, height);
+		sRender.end();
+		sRender.dispose();
 	}
 }

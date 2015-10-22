@@ -4,11 +4,11 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import squidpony.IColorCenter;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
-import com.hgames.shared.color.IColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 

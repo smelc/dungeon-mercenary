@@ -4,11 +4,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Queue;
 
+import squidpony.IColorCenter;
 import squidpony.squidmath.Bresenham;
 import squidpony.squidmath.Coord3D;
 
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.color.IColorCenter;
 
 /**
  * Do NOT put this type in squidlib, it's kinda dirty.

@@ -48,12 +48,14 @@ public class StartupScreen extends AbstractScreen<Color> {
 			@Override
 			protected void selectedButton(int i) {
 				if (i == 0) {
-					/* Let's launch a new game */
+					/* 'New game' */
+
+					/* This will load an instance of GameScreen */
 					StartupScreen.this.dispose();
 				} else if (i == 1) {
-					/* FIXME CH Implement me */
+					/* 'Credits' TODO CH Implement me */
 				} else if (i == 2) {
-					/* Quit */
+					/* 'Quit' */
 					System.exit(0);
 				}
 			}
