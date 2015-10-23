@@ -31,8 +31,8 @@ public class GameScreen extends AbstractScreen<Color> {
 		final List<IPlayerInput> players = new ArrayList<IPlayerInput>(1);
 		players.add(new IPlayerInput.Impl(IRace.DWARF, "tchoubitchou"));
 
-		final GDXGameInput gi = new GDXGameInput(Global.AMA_TITLE, screenSize, Coord.get(60, 30),
-				sizeManager.cellSize, players, colorCenter);
+		final GDXGameInput gi = new GDXGameInput(Global.AMA_TITLE, screenSize, sizeManager.cellSize, players,
+				colorCenter);
 
 		this.game = new GDXGame(gi);
 

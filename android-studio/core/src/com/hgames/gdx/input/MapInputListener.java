@@ -28,7 +28,7 @@ public class MapInputListener extends InputListener {
 	 * @return An input listener that appropriately forwards to an instance of
 	 *         {@link MapInputListener}.
 	 */
-	public static InputListener create(Game<?> g) {
+	public static InputListener create(final Game<?> g) {
 		final SizeManager szm = g.getSizeManager();
 
 		final int vcells = szm.getVerticalVisibleCells();

@@ -76,6 +76,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String firstKill() {
+		return "First kill!";
+	}
+
+	@Override
 	public String pickUpOnRack(boolean you, String name, Item item) {
 		final int nbRunics = Item.Util.nbNonVanillaRunics(item);
 		final String runics;

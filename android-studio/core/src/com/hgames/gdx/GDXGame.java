@@ -112,9 +112,9 @@ public class GDXGame extends Game<Color> {
 				drawMargin(Coord.get(0, 0), sizeManager.screenWidth, sizeManager.botMargin);
 			if (0 < sizeManager.statusPanelMapMarginHeight)
 				drawMargin(
-						Coord.get(0, sizeManager.getMapBottomLeft().y
-								- sizeManager.statusPanelMapMarginHeight), sizeManager.screenWidth,
-						sizeManager.statusPanelMapMarginHeight);
+						Coord.get(0,
+								sizeManager.getMapBottomLeft().y - sizeManager.statusPanelMapMarginHeight),
+						sizeManager.screenWidth, sizeManager.statusPanelMapMarginHeight);
 			if (0 < sizeManager.topMargin)
 				drawMargin(Coord.get(0, sizeManager.getTotalHeight() + sizeManager.botMargin),
 						sizeManager.screenWidth, sizeManager.topMargin);
@@ -339,9 +339,9 @@ public class GDXGame extends Game<Color> {
 				sRender.begin(ShapeType.Filled);
 				sRender.setColor(colorCenter.get(0, 0, 0));
 				final Coord bottomLeft = sizeManager.getInfoPanelBottomLeft();
-				sRender.rect(bottomLeft.x, bottomLeft.y, sizeManager.getInfoPanelCellsWidth()
-						* sizeManager.cellWidth, sizeManager.getInfoPanelCellsHeight()
-						* sizeManager.cellHeight);
+				sRender.rect(bottomLeft.x, bottomLeft.y,
+						sizeManager.getInfoPanelCellsWidth() * sizeManager.cellWidth,
+						sizeManager.getInfoPanelCellsHeight() * sizeManager.cellHeight);
 				sRender.end();
 				sRender.dispose();
 			}
@@ -482,8 +482,8 @@ public class GDXGame extends Game<Color> {
 	}
 
 	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight) {
-		return SquidPanelBuilder
-				.build(panelWidth, panelHeight, sizeManager.cellWidth, sizeManager.cellHeight);
+		return SquidPanelBuilder.build(panelWidth, panelHeight, sizeManager.cellWidth,
+				sizeManager.cellHeight);
 	}
 
 	static final class RenderingNeeds {
@@ -510,17 +510,15 @@ public class GDXGame extends Game<Color> {
 
 		public final String title;
 		public final Coord screenSize;
-		public final Coord widthAndHeight;
 		public final int desiredMapCellSize;
 		public final List<IPlayerInput> players;
 
 		public final HColorCenter<Color> colorCenter;
 
-		public GDXGameInput(String title, Coord screenSize, Coord widthAndHeight, int desiredMapCellSize,
+		public GDXGameInput(String title, Coord screenSize, int desiredMapCellSize,
 				List<IPlayerInput> players, HColorCenter<Color> colorCenter) {
 			this.screenSize = screenSize;
 			this.title = title;
-			this.widthAndHeight = widthAndHeight;
 			this.desiredMapCellSize = desiredMapCellSize;
 			this.players = players;
 			this.colorCenter = colorCenter;

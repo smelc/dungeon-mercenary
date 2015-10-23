@@ -2,6 +2,7 @@ package com.hgames.shared;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -36,6 +37,7 @@ import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
+import com.hgames.shared.player.KillList;
 import com.hgames.shared.player.Players;
 import com.hgames.shared.scheduling.IEvent;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
@@ -98,6 +100,11 @@ public abstract class Game<T> implements IGame<T> {
 	protected final ITeam thisTeam;
 
 	protected final Global global;
+
+	/**
+	 * For every player, its kill list.
+	 */
+	protected final Map<IAnimateElement, KillList> killLists = new HashMap<IAnimateElement, KillList>();
 
 	protected Game(GameInput<T> gi) {
 		this.title = gi.title;
@@ -524,10 +531,23 @@ public abstract class Game<T> implements IGame<T> {
 	protected void solve(IAnimateElement attacker, IAnimateElement attacked) {
 		final ContactAttackSolver cas = new ContactAttackSolver(this, attacker, attacked);
 		cas.solve();
-		if (attacked.isDead() && !attacked.isPlayer()) {
-			current.monsterKilledJustNow(attacked);
-			if (attacker.isPlayer())
-				writeInInfoPanel(global.messages.youKill(attacked.getMonsterKind()), null);
+		if (attacked.isDead()) {
+			if (!attacked.isPlayer()) {
+				current.monsterKilledJustNow(attacked);
+				if (attacker.isPlayer())
+					writeInInfoPanel(global.messages.youKill(attacked.getMonsterKind()), null);
+			}
+			if (attacker.isPlayer()) {
+				/* Contribute to kill list */
+				KillList kl = killLists.get(attacker);
+				if (kl == null) {
+					kl = new KillList();
+					killLists.put(attacker, kl);
+					/* The first kill */
+					writeInInfoPanel(global.messages.firstKill(), colorCenter.get(255, 0, 0));
+				}
+				kl.add(attacked.getMonsterKind());
+			}
 		}
 		final int bloodSpatter = cas.getBloodSpatter();
 		if (bloodSpatter == 0)

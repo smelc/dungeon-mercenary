@@ -50,6 +50,11 @@ public interface IMessages {
 
 	public String youKill(MKind monsterKind);
 
+	/**
+	 * @return The sentence shown when the player does its first kill.
+	 */
+	public String firstKill();
+
 	public String dealtDamageWithTo(IAnimateElement attacker, @Nullable IWeapon w, IAnimateElement attacked);
 
 	public String inventoryIsFull();

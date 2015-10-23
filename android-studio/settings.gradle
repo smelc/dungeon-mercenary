@@ -1,2 +1,2 @@
-include ':shared', ':squidlib-util', ':squidlib-gdx', ':awt', ':awt.andmyaxe', ':squidlib-awt'
+include ':shared', ':squidlib-util', ':squidlib-gdx'
 include 'desktop', 'android', 'ios', 'html', 'core'

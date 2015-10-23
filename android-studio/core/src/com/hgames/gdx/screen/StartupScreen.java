@@ -27,8 +27,8 @@ public class StartupScreen extends AbstractScreen<Color> {
 	protected final Color shortcutColor;
 	protected final Color textColor;
 
-	public StartupScreen(Coord screenSize, int desiredMapCellSize, HColorCenter<Color> colorCenter) {
-		super(screenSize, desiredMapCellSize, colorCenter);
+	public StartupScreen(Coord screenSize, int mapCellSize, HColorCenter<Color> colorCenter) {
+		super(screenSize, mapCellSize, colorCenter);
 		this.shortcutColor = colorCenter.get(245, 151, 8);
 		this.textColor = colorCenter.getWhite();
 	}

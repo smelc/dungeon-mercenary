@@ -2,14 +2,17 @@ package com.hgames.gdx;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.squidmath.Coord;
-
 import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.color.ColorCenter;
+import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.gdx.screen.StartupScreen;
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
+
+import squidpony.squidmath.Coord;
 
 public class GdxApplicationAdapter extends ApplicationAdapter {
 
@@ -21,35 +24,32 @@ public class GdxApplicationAdapter extends ApplicationAdapter {
 	protected Coord screenSize;
 
 	protected final int desiredCellSize;
+	protected int chosenCellSize;
 
 	/**
-	 * @param screenSize
-	 *            The size of the screen.
+	 * Constructor to let the game decide the cell size.
+	 */
+	public GdxApplicationAdapter() {
+		this(-1);
+	}
+
+	/**
 	 * @param desiredCellSize
 	 *            The desired size of (map) cells, or {@code -1} to let the game
 	 *            choose.
 	 */
-	public GdxApplicationAdapter(Coord screenSize, int desiredCellSize) {
-		this.screenSize = screenSize;
+	public GdxApplicationAdapter(int desiredCellSize) {
 		this.desiredCellSize = desiredCellSize;
 	}
 
 	@Override
 	public void create() {
-		// final List<IPlayerInput> players = new ArrayList<IPlayerInput>(1);
-		// players.add(new IPlayerInput.Impl(IRace.DWARF, "tchoubitchou"));
-		//
-		// final GDXGameInput gi = new GDXGameInput(Global.AMA_TITLE,
-		// screenSize, Coord.get(60, 30),
-		// desiredCellSize, players);
-		//
-		// this.game = new GDXGame(gi);
-		//
-		// Gdx.input.setInputProcessor(game.getInputProcessor());
-		//
-		// game.go();
+		final int screenWidth = Gdx.graphics.getWidth();
+		final int screenHeight = Gdx.graphics.getHeight();
 
-		screen = new StartupScreen(screenSize, desiredCellSize, colorCenter);
+		chosenCellSize = chooseCellSize(desiredCellSize, screenWidth, screenHeight);
+		screenSize = Coord.get(screenWidth, screenHeight);
+		screen = new StartupScreen(screenSize, chosenCellSize, colorCenter);
 	}
 
 	@Override
@@ -69,6 +69,56 @@ public class GdxApplicationAdapter extends ApplicationAdapter {
 	@Override
 	public void resize(int width, int height) {
 		// game.resize(width, height);
+	}
+
+	/**
+	 * @param desiredCellSize
+	 *            The cell size to use, or {@code -1} to let this algorithm
+	 *            choose.
+	 * @return The cell size to use, trying to honor {@code desiredCellSize}.
+	 */
+	private int chooseCellSize(int desiredCellSize, int screenWidth, int screenHeight) {
+		if (desiredCellSize < 0) {
+			/* Let's choose on our own */
+			final int min = Math.min(screenWidth, screenHeight);
+			int start;
+			if (min <= 320)
+				start = 10;
+			else if (min <= 640)
+				start = 16;
+			else if (min <= 1024)
+				start = 24;
+			else
+				start = 32;
+			if (!Utils.isEven(start))
+				start++;
+			/* Recurse */
+			return chooseCellSize(start, screenWidth, screenHeight);
+		} else {
+			final int sz = Utils.isEven(desiredCellSize) ? desiredCellSize : desiredCellSize - 1;
+			assert Utils.isEven(sz);
+			if (SquidPanelBuilder.hasFontForCellOfSize(sz))
+				/* 'sz' is OK */
+				return sz;
+			else if (SquidPanelBuilder.cellSizeTooBig(sz)) {
+				int trial = sz - 2;
+				while (0 < trial) {
+					if (SquidPanelBuilder.hasFontForCellOfSize(trial))
+						return trial;
+					trial -= 2;
+				}
+				throw new IllegalStateException("Bug in the computation of the cell size");
+			} else if (SquidPanelBuilder.cellSizeTooSmall(sz)) {
+				int trial = sz + 2;
+				while (0 < trial && /* It's better to stop one day */ trial <= 512) {
+					if (SquidPanelBuilder.hasFontForCellOfSize(trial))
+						return trial;
+					trial += 2;
+				}
+				throw new IllegalStateException("Bug in the computation of the cell size");
+			} else
+				throw new IllegalStateException("Bug in the computation of the cell size");
+		}
 	}
 
 }

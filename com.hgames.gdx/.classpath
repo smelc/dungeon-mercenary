@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="src" path="src"/>
+	<classpathentry kind="src" path="assets"/>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER">
+		<accessrules>
+			<accessrule kind="nonaccessible" pattern="java/awt/**"/>
+		</accessrules>
+	</classpathentry>
+	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.shared"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/SquidLib"/>
+	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/gdx.jar" sourcepath="/home/churlin/PERSONNEL/hgames/gdx-sources.jar"/>
+	<classpathentry kind="output" path="bin"/>
+</classpath>

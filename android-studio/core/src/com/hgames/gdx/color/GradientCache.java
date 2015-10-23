@@ -46,7 +46,7 @@ public class GradientCache<T extends IColor> {
 			return result;
 
 		final Queue<Coord3D> gradient = Bresenham.line3D(c3d(from), c3d(to));
-		result = new ArrayList<>();
+		result = new ArrayList<T>();
 		for (Coord3D coord : gradient)
 			result.add(icc.get(coord.x, coord.y, coord.z));
 

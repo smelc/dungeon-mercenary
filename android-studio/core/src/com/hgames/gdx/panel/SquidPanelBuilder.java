@@ -1,12 +1,12 @@
 package com.hgames.gdx.panel;
 
-import squidpony.squidgrid.gui.gdx.SquidPanel;
-import squidpony.squidgrid.gui.gdx.TextCellFactory;
-
 import com.badlogic.gdx.graphics.Texture.TextureFilter;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
+
+import squidpony.squidgrid.gui.gdx.SquidPanel;
+import squidpony.squidgrid.gui.gdx.TextCellFactory;
 
 /**
  * @author Clément Hurlin
@@ -47,16 +47,28 @@ public class SquidPanelBuilder {
 			throw new IllegalStateException("Non square cells aren't supported");
 	}
 
+	public static boolean cellSizeTooBig(int cellSize) {
+		return LARGEST_FONT < fontSizeForCellSize(cellSize);
+	}
+
+	public static boolean cellSizeTooSmall(int cellSize) {
+		return fontSizeForCellSize(cellSize) < SMALLEST_FONT;
+	}
+
 	public static boolean hasFontForCellOfSize(int cellSize) {
 		return hasFontOfSize(fontSizeForCellSize(cellSize));
 	}
 
 	public static int fontSizeForCellSize(int cellSize) {
-		return cellSize - 4;
+		return cellSize + FONT_OFFSET;
 	}
 
 	public static boolean hasFontOfSize(int sz) {
-		return Utils.isEven(sz) && 6 <= sz && sz <= 50;
+		return Utils.isEven(sz) && SMALLEST_FONT <= sz && sz <= LARGEST_FONT;
 	}
 
+	private static final int SMALLEST_FONT = 6;
+	private static final int LARGEST_FONT = 50;
+
+	private static final int FONT_OFFSET = -4;
 }

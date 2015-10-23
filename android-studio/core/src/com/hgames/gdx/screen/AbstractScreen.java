@@ -30,8 +30,8 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 
 	protected boolean disposed;
 
-	public AbstractScreen(Coord screenSize, int desiredMapCellSize, HColorCenter<T> colorCenter) {
-		this.sizeManager = new ScreenSizeManager(screenSize, desiredMapCellSize);
+	public AbstractScreen(Coord screenSize, int mapCellSize, HColorCenter<T> colorCenter) {
+		this.sizeManager = new ScreenSizeManager(screenSize, mapCellSize);
 		this.colorCenter = colorCenter;
 		this.marginColor = colorCenter.get(30, 30, 30);
 		this.stage = new Stage(new ScreenViewport());
