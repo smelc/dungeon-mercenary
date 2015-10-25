@@ -47,6 +47,36 @@ public class SquidPanelBuilder {
 			throw new IllegalStateException("Non square cells aren't supported");
 	}
 
+	/**
+	 * @param sz
+	 * @return A valid cell size, as close as possible to {@code sz}.
+	 */
+	public static int adjustCellSize(int sz) {
+		int result = Utils.isEven(sz) ? sz : sz - 1;
+		if (hasFontForCellOfSize(result))
+			return result;
+		if (cellSizeTooBig(sz)) {
+			final int offset = -2;
+			while (0 < result) {
+				result += offset;
+				if (hasFontForCellOfSize(result))
+					return result;
+			}
+			throw Utils.newBugComputationSize();
+		} else if (cellSizeTooSmall(result)) {
+			final int offset;
+			offset = 2;
+			while (/* It's better to stop one day */ result < 512) {
+				result += offset;
+				if (hasFontForCellOfSize(result))
+					return result;
+			}
+			throw Utils.newBugComputationSize();
+		} else
+			throw Utils.newBugComputationSize();
+
+	}
+
 	public static boolean cellSizeTooBig(int cellSize) {
 		return LARGEST_FONT < fontSizeForCellSize(cellSize);
 	}

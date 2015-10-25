@@ -77,7 +77,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String firstKill() {
-		return "First kill!";
+		return "You've spilled the first blood";
 	}
 
 	@Override

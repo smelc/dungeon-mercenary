@@ -544,7 +544,7 @@ public abstract class Game<T> implements IGame<T> {
 					kl = new KillList();
 					killLists.put(attacker, kl);
 					/* The first kill */
-					writeInInfoPanel(global.messages.firstKill(), colorCenter.get(255, 0, 0));
+					writeInInfoPanel(global.messages.firstKill(), colorCenter.get(207, 56, 56));
 				}
 				kl.add(attacked.getMonsterKind());
 			}

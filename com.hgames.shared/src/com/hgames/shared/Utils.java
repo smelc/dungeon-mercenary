@@ -104,6 +104,10 @@ public class Utils {
 		return new IllegalStateException("Unmatched value: " + e);
 	}
 
+	public static IllegalStateException newBugComputationSize() {
+		return new IllegalStateException("Bug in the computation of the cell size");
+	}
+
 	public static <T> ArrayList<T> toArrayList(Queue<T> q) {
 		final ArrayList<T> result = new ArrayList<T>(q.size());
 		while (!q.isEmpty())

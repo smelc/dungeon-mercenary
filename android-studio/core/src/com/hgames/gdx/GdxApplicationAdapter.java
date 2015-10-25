@@ -80,44 +80,38 @@ public class GdxApplicationAdapter extends ApplicationAdapter {
 	private int chooseCellSize(int desiredCellSize, int screenWidth, int screenHeight) {
 		if (desiredCellSize < 0) {
 			/* Let's choose on our own */
-			final int min = Math.min(screenWidth, screenHeight);
-			int start;
-			if (min <= 320)
-				start = 10;
-			else if (min <= 640)
-				start = 16;
-			else if (min <= 1024)
-				start = 24;
-			else
-				start = 32;
-			if (!Utils.isEven(start))
-				start++;
-			/* Recurse */
-			return chooseCellSize(start, screenWidth, screenHeight);
+			/* We would like 18 cells height, and 32 cells wide (16/9 ratio) */
+			final int hsize = screenWidth / 18;
+			final int vsize = screenHeight / 32;
+			int mean = (hsize + vsize) / 2;
+			if (!Utils.isEven(mean)) {
+				if (SquidPanelBuilder.cellSizeTooSmall(mean))
+					mean += 1;
+				else
+					mean -= 1;
+			}
+			assert Utils.isEven(mean);
+
+			return chooseCellSize(mean, screenWidth, screenHeight);
+
+			// final int min = Math.min(screenWidth, screenHeight);
+			// int start;
+			// if (min <= 320)
+			// start = 10;
+			// else if (min <= 640)
+			// start = 16;
+			// else if (min <= 1024)
+			// start = 24;
+			// else
+			// start = 32;
+			// if (!Utils.isEven(start))
+			// start++;
+			// /* Recurse */
+			// return chooseCellSize(start, screenWidth, screenHeight);
 		} else {
 			final int sz = Utils.isEven(desiredCellSize) ? desiredCellSize : desiredCellSize - 1;
 			assert Utils.isEven(sz);
-			if (SquidPanelBuilder.hasFontForCellOfSize(sz))
-				/* 'sz' is OK */
-				return sz;
-			else if (SquidPanelBuilder.cellSizeTooBig(sz)) {
-				int trial = sz - 2;
-				while (0 < trial) {
-					if (SquidPanelBuilder.hasFontForCellOfSize(trial))
-						return trial;
-					trial -= 2;
-				}
-				throw new IllegalStateException("Bug in the computation of the cell size");
-			} else if (SquidPanelBuilder.cellSizeTooSmall(sz)) {
-				int trial = sz + 2;
-				while (0 < trial && /* It's better to stop one day */ trial <= 512) {
-					if (SquidPanelBuilder.hasFontForCellOfSize(trial))
-						return trial;
-					trial += 2;
-				}
-				throw new IllegalStateException("Bug in the computation of the cell size");
-			} else
-				throw new IllegalStateException("Bug in the computation of the cell size");
+			return SquidPanelBuilder.adjustCellSize(sz);
 		}
 	}
 

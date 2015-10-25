@@ -5,15 +5,16 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.panel.IColoredString;
-import squidpony.squidgrid.gui.gdx.SquidPanel;
-import squidpony.squidmath.Coord;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.panel.ButtonsPanel;
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
+
+import squidpony.panel.IColoredString;
+import squidpony.squidgrid.gui.gdx.SquidPanel;
+import squidpony.squidmath.Coord;
 
 /**
  * The startup screen, shown when the game is launched.
@@ -40,8 +41,14 @@ public class StartupScreen extends AbstractScreen<Color> {
 			return;
 		}
 
-		final SquidPanel bg = buildScreenWideSquidPanel();
-		final SquidPanel fg = buildScreenWideSquidPanel();
+		final int screenHeight = sizeManager.screenHeight;
+		int nbVCells = screenHeight / 16;
+		if (!Utils.isEven(nbVCells))
+			/* Weird */
+			nbVCells++;
+
+		final SquidPanel bg = buildScreenWideSquidPanel(nbVCells);
+		final SquidPanel fg = buildScreenWideSquidPanel(nbVCells);
 		final List<IColoredString<Color>> buttonsText = buildButtonsText();
 		buttonsPanel = new ButtonsPanel<Color>(bg, fg, buttonsText, colorCenter.get(30, 30, 30, 255),
 				colorCenter.get(200, 30, 30)) {
