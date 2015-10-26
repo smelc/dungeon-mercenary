@@ -4,13 +4,13 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.level.Level;
+
 import squidpony.IColorCenter;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
-
-import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.level.Level;
 
 /**
  * The combination of {@link Game} and UIGame that UI-independent code can use.
@@ -55,6 +55,16 @@ public interface IGame<T> {
 	public Global getGlobal();
 
 	/**
+	 * @return {@code true} if it's the player's turn now.
+	 */
+	public boolean isPlayerTurn();
+
+	/**
+	 * @return {@code true} if the rogue's inventory is currently open.
+	 */
+	public boolean isInventoryOpen();
+
+	/**
 	 * Try to move {@code element} to {@code d}.
 	 * 
 	 * <p>
@@ -92,7 +102,8 @@ public interface IGame<T> {
 
 	/**
 	 * @param sz
-	 * @return {@code true} if this game has a font for cells of size {@code sz}.
+	 * @return {@code true} if this game has a font for cells of size {@code sz}
+	 *         .
 	 */
 	public boolean hasFontForCellOfSize(int sz);
 

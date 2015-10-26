@@ -10,11 +10,6 @@ import java.util.Map;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.panel.ISquidPanel;
-import squidpony.squidgrid.Direction;
-import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
-
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.color.GreyCastleGridColors;
 import com.hgames.shared.color.HColorCenter;
@@ -43,6 +38,11 @@ import com.hgames.shared.scheduling.IEvent;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.ITeam;
+
+import squidpony.panel.ISquidPanel;
+import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * The part of the game that doesn't depend on the UI.
@@ -128,8 +128,8 @@ public abstract class Game<T> implements IGame<T> {
 		this.thisTeam = new ITeam.Impl("player's team", false);
 
 		for (IPlayerInput playerInput : gi.players) {
-			final IAnimateElement player = Players
-					.createPlayer(playerInput, Constants.AT, 0, 0, 30, thisTeam);
+			final IAnimateElement player = Players.createPlayer(playerInput, Constants.AT, 0, 0, 30,
+					thisTeam);
 			this.players.add(player);
 		}
 
@@ -250,8 +250,8 @@ public abstract class Game<T> implements IGame<T> {
 	 */
 	@Override
 	public void highlight(final Coord[] path, T color) {
-		final T cl = color == null ? colorCenter.get(rng.nextInt(256), rng.nextInt(256), rng.nextInt(256),
-				150) : color;
+		final T cl = color == null
+				? colorCenter.get(rng.nextInt(256), rng.nextInt(256), rng.nextInt(256), 150) : color;
 		if (path.length == 0)
 			return;
 
@@ -304,7 +304,9 @@ public abstract class Game<T> implements IGame<T> {
 		return colorCenter;
 	}
 
-	/* We don't care if it's a view or a copy. Documentation doesn't specify it. */
+	/*
+	 * We don't care if it's a view or a copy. Documentation doesn't specify it.
+	 */
 	@Override
 	public List<IAnimateElement> getPlayers(boolean liveOnly) {
 		if (liveOnly) {
@@ -404,8 +406,8 @@ public abstract class Game<T> implements IGame<T> {
 	protected LevelInput<T> buildLevelInput() {
 		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
 		final int height = sizeManager.getVisibleVerticallCellsOfMap();
-		return new Level.LevelInput<T>(colorCenter, buildFreshLayers(width, height), buildFreshColorArray(
-				SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT));
+		return new Level.LevelInput<T>(colorCenter, buildFreshLayers(width, height),
+				buildFreshColorArray(SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT));
 	}
 
 	protected void initScheduler() {
@@ -440,46 +442,6 @@ public abstract class Game<T> implements IGame<T> {
 		colorCenter.setGridColors(new GreyCastleGridColors());
 	}
 
-	protected void clearMouseListenersStack() {
-		while (!mouseListenersStack.isEmpty())
-			popMouseListener();
-	}
-
-	protected Object pushMouseListener(IMouseListener iml) {
-		for (IMouseListener already : mouseListenersStack)
-			already.setListening(false);
-		final Object res = pushMouseListener0(iml);
-		iml.setListening(true);
-		mouseListenersStack.addLast(iml);
-		/* Remember how to notify UI-dependent code */
-		final Object prev = mouseListenerToConcrete.put(iml, res);
-		assert prev == null;
-		return res;
-	}
-
-	protected void popMouseListener() {
-		if (mouseListenersStack.isEmpty()) {
-			System.err.println("Popping a mouse listener, but there are none");
-			return;
-		}
-
-		final IMouseListener last = mouseListenersStack.removeLast();
-		/* Defense */
-		last.setListening(false);
-		final Object delegator = mouseListenerToConcrete.remove(last);
-		if (!mouseListenersStack.isEmpty())
-			/* Activate previous one */
-			mouseListenersStack.getLast().setListening(true);
-
-		if (delegator == null) {
-			System.err.println("Popping a mouse listener, but it has no delegator");
-			return;
-		}
-
-		/* Notify UI-dependent code */
-		popMouseListener0(delegator);
-	}
-
 	protected final ISquidPanel<T> buildMapPanel(MapPanels.Kind k) {
 		return buildMapPanel(k, sizeManager.getVisibleHorizontalCellsOfMap(),
 				sizeManager.getVisibleVerticallCellsOfMap());
@@ -496,23 +458,6 @@ public abstract class Game<T> implements IGame<T> {
 	protected abstract InfoPanel<T> buildInfoPanel(int width, int height);
 
 	protected abstract IStatusPanel buildStatusPanel(int width, int height);
-
-	/**
-	 * This method should NOT be called directly. Use
-	 * {@link #pushMouseListener(IMouseListener)} instead.
-	 * 
-	 * @param iml
-	 * @return The concrete listeners that the UI-part builds to respond to
-	 *         {@code iml}. Given to {@link #popMouseListener0(Object)} when
-	 *         {@code iml} is popped.
-	 */
-	protected abstract Object pushMouseListener0(IMouseListener iml);
-
-	/**
-	 * This method should NOT be called directly. Use
-	 * {@link #popMouseListener()} instead.
-	 */
-	protected abstract void popMouseListener0(Object concrete);
 
 	protected abstract IEvent buildPlayerTurnEvent(IAnimateElement player);
 
@@ -600,8 +545,8 @@ public abstract class Game<T> implements IGame<T> {
 	}
 
 	private Layers<T> buildFreshLayers(int width, int height) {
-		return new Layers<T>(width, height, buildFreshColorArray(width, height), buildFreshColorArray(width,
-				height), buildFreshColorArray(width, height));
+		return new Layers<T>(width, height, buildFreshColorArray(width, height),
+				buildFreshColorArray(width, height), buildFreshColorArray(width, height));
 	}
 
 	private <U> boolean hasMapSize(U[][] objs) {

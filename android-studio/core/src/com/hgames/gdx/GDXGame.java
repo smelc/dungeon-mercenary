@@ -5,11 +5,6 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.panel.ISquidPanel;
-import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.gdx.SquidPanel;
-import squidpony.squidmath.Coord;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
@@ -32,11 +27,15 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
-import com.hgames.shared.mouse.IMouseListener;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.panel.InfoPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.scheduling.IEvent;
+
+import squidpony.panel.ISquidPanel;
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.gdx.SquidPanel;
+import squidpony.squidmath.Coord;
 
 /**
  * The GDX implementation of {@link Game}.
@@ -207,8 +206,18 @@ public class GDXGame extends Game<Color> {
 		scheduler.popAndReschedulePlayerTurn();
 	}
 
-	boolean isPlayerTurn() {
+	@Override
+	public boolean isPlayerTurn() {
 		return scheduler.isPlayerTurnNext();
+	}
+
+	@Override
+	public boolean isInventoryOpen() {
+		for (Actor a : extraPanels) {
+			if (a instanceof ConcreteTextPanel && ((ConcreteTextPanel<?>) a).isInventory())
+				return true;
+		}
+		return false;
 	}
 
 	void playUntilPlayerTurn() {
@@ -237,7 +246,7 @@ public class GDXGame extends Game<Color> {
 	}
 
 	/**
-	 * Method that should be called when the next event is a player turn.
+	 * Method that should only be called when the next event is a player turn.
 	 */
 	void openInventory() {
 		if (isInventoryOpen())
@@ -364,16 +373,6 @@ public class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	protected Object pushMouseListener0(IMouseListener iml) {
-		return null;
-	}
-
-	@Override
-	protected void popMouseListener0(Object concrete) {
-
-	}
-
-	@Override
 	protected IEvent buildPlayerTurnEvent(IAnimateElement player) {
 		return new GDXPlayerTurnEvent(this, player);
 	}
@@ -415,14 +414,6 @@ public class GDXGame extends Game<Color> {
 
 	protected final boolean hasFontOfSize(int sz) {
 		return SquidPanelBuilder.hasFontOfSize(sz);
-	}
-
-	private boolean isInventoryOpen() {
-		for (Actor a : extraPanels) {
-			if (a instanceof ConcreteTextPanel && ((ConcreteTextPanel<?>) a).isInventory())
-				return true;
-		}
-		return false;
 	}
 
 	private @Nullable Actor getInventory() {

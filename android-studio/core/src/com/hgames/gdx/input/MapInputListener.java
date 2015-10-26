@@ -1,6 +1,6 @@
 package com.hgames.gdx.input;
 
-import squidpony.squidmath.Coord;
+import java.util.List;
 
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -11,6 +11,9 @@ import com.hgames.shared.SizeManager;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.level.Level;
+
+import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
 
 /**
  * @author Clément Hurlin
@@ -86,22 +89,22 @@ public class MapInputListener extends InputListener {
 			/* Cannot do anything */
 			return;
 
-		if (Global.DEBUG) {
-			/*
-			 * Correct, because 'this' is a delegate of a listener that send
-			 * only ints
-			 */
-			final int x = (int) fx;
-			if (x < 0) {
-				warnX(x);
-				return;
-			}
-			final int y = (int) fy;
-			if (y < 0) {
-				warnY(y);
-				return;
-			}
+		/*
+		 * Correct, because 'this' is a delegate of a listener that send only
+		 * ints
+		 */
+		final int x = (int) fx;
+		if (x < 0) {
+			warnX(x);
+			return;
+		}
+		final int y = (int) fy;
+		if (y < 0) {
+			warnY(y);
+			return;
+		}
 
+		if (Global.DEBUG) {
 			final IStackedGridElements[][] map = l.getGrid().getMap();
 			{
 				final int w = map.length;
@@ -128,17 +131,53 @@ public class MapInputListener extends InputListener {
 			if (ae == null)
 				return;
 			game.writeInInfoPanel(ae.toString(), null);
+			return;
 		}
+
+		/*
+		 * Normal handler: look where is the click w.r.t to the player, and do
+		 * the appropriate move
+		 */
+		if (!game.isPlayerTurn())
+			return;
+
+		final List<IAnimateElement> players = game.getPlayers(true);
+		if (players.isEmpty())
+			return;
+		final IAnimateElement player = players.get(0);
+		final int px = player.getX();
+		final int py = player.getY();
+
+		if (x == px && x == py || (player.toCoord().isAdjacent(Coord.get(x, y)))) {
+			/* A click on the player */
+			touchUpOnPlayer(player);
+			return;
+		}
+
+		/* Determine direction of (x, y) w.r.t (px, py) */
+		final Coord relative = Coord.get(x - px, py - y);
+
+		final Direction d = Direction.of(relative);
+		if (d == Direction.NONE)
+			/* Should not happen */
+			return;
+		else
+			game.tryMove(player, d);
+	}
+
+	private void touchUpOnPlayer(IAnimateElement player) {
+		if (!game.isInventoryOpen())
+			game.openInventory(player);
 	}
 
 	private void warnX(int x) {
-		System.out.println(String
-				.format("Erroneous grid X-location in %s: %d", getClass().getSimpleName(), x));
+		System.out
+				.println(String.format("Erroneous grid X-location in %s: %d", getClass().getSimpleName(), x));
 	}
 
 	private void warnY(int y) {
-		System.out.println(String
-				.format("Erroneous grid Y-location in %s: %d", getClass().getSimpleName(), y));
+		System.out
+				.println(String.format("Erroneous grid Y-location in %s: %d", getClass().getSimpleName(), y));
 	}
 
 }
