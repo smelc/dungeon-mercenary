@@ -23,6 +23,36 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String newGame() {
+		return "New Game";
+	}
+
+	@Override
+	public String credits() {
+		return "Credits";
+	}
+
+	@Override
+	public String quit() {
+		return "Quit";
+	}
+
+	@Override
+	public String resume() {
+		return "Resume";
+	}
+
+	@Override
+	public String saveAndQuit() {
+		return "Save and Quit";
+	}
+
+	@Override
+	public String quitWithoutSaving() {
+		return "Quit without Saving";
+	}
+
+	@Override
 	public String present(MKind mkind) {
 		switch (mkind) {
 		case GOBLIN:

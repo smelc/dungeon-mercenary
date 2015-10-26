@@ -1,10 +1,10 @@
 package com.hgames.gdx;
 
-import squidpony.squidgrid.Direction;
-
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.shared.Global;
+
+import squidpony.squidgrid.Direction;
 
 /**
  * @author Clément Hurlin
@@ -141,7 +141,9 @@ public class GDXInputProcessor implements InputProcessor {
 			return false;
 		}
 
-		return false;
+		game.openResumeSaveQuitMenu();
+
+		return true;
 	}
 
 	private boolean warnNullStage() {

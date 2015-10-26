@@ -10,9 +10,9 @@ import com.hgames.shared.messages.IMessages;
  */
 public class Global {
 
-	public volatile boolean omniscient;
+	public boolean omniscient;
 
-	public volatile IMessages messages;
+	public IMessages messages;
 
 	public static final boolean DEBUG;
 

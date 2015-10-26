@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.panel.SquidPanelBuilder;
+import com.hgames.shared.Global;
 import com.hgames.shared.color.HColorCenter;
 
 import squidpony.squidgrid.gui.gdx.SquidPanel;
@@ -23,10 +24,15 @@ import squidpony.squidmath.Coord;
 public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 
 	protected final ScreenSizeManager sizeManager;
+	protected final Global global = new Global();
 	protected final HColorCenter<T> colorCenter;
 	protected final T marginColor;
 
-	protected final Stage stage;
+	/**
+	 * It is up to subclassers to initialize this field. Beware that is disposed
+	 * if non-null in {@link #dispose()}.
+	 */
+	protected Stage stage;
 
 	protected boolean disposed;
 
@@ -34,7 +40,6 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 		this.sizeManager = new ScreenSizeManager(screenSize, mapCellSize);
 		this.colorCenter = colorCenter;
 		this.marginColor = colorCenter.get(30, 30, 30);
-		this.stage = new Stage(new ScreenViewport());
 	}
 
 	@Override
@@ -57,12 +62,17 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 			 */
 			drawRectangle(0, 0, sizeManager.screenWidth, sizeManager.screenHeight, ShapeType.Filled,
 					colorCenter.getBlack());
-			stage.dispose();
+			if (stage != null)
+				stage.dispose();
 		}
 	}
 
 	public boolean isDisposed() {
 		return disposed;
+	}
+
+	protected Stage buildStage() {
+		return new Stage(new ScreenViewport());
 	}
 
 	protected void drawMargin(Coord bottomLeft, int width, int height) {
@@ -75,15 +85,7 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 	 *         set.
 	 */
 	protected final SquidPanel buildScreenWideSquidPanel(int desiredCellSize) {
-		final int sz = SquidPanelBuilder.adjustCellSize(desiredCellSize);
-		final int hcells = sizeManager.screenWidth / sz;
-		final int vcells = sizeManager.screenHeight / sz;
-		final SquidPanel result = buildSquidPanel(hcells, vcells, sz);
-		final int vmargin = sizeManager.screenHeight - (vcells * sz);
-		final int hmargin = sizeManager.screenWidth - (hcells * sz);
-		result.setPosition(hmargin / 2, vmargin / 2);
-		/* TODO CH Draw margins ? */
-		return result;
+		return SquidPanelBuilder.build(sizeManager.screenWidth, sizeManager.screenHeight, desiredCellSize);
 	}
 
 	/**
@@ -115,7 +117,7 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 	 *         . Its position isn't set.
 	 */
 	protected final SquidPanel buildSquidPanel(int width, int height, int cellSize) {
-		return SquidPanelBuilder.build(width, height, cellSize, cellSize);
+		return SquidPanelBuilder.buildByCells(width, height, cellSize, cellSize);
 	}
 
 	protected void drawRectangle(float botLeftX, float botLeftY, float width, float height, ShapeType st,

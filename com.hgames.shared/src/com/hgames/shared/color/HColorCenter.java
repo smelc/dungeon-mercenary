@@ -6,9 +6,6 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.IColorCenter;
-import squidpony.panel.IColoredString;
-
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
@@ -16,6 +13,9 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IInanimateElement;
 import com.hgames.shared.gridelement.LiquidOrPlant;
+
+import squidpony.IColorCenter;
+import squidpony.panel.IColoredString;
 
 /**
  * The color center to depend on.
@@ -47,6 +47,27 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 */
 	public @Nullable ILevelColors<T> getLevelColors();
 
+	/**
+	 * @return The color to paint the inside of buttons in {@code ButtonsPanel}
+	 *         and friends.
+	 */
+	public T getButtonsInside();
+
+	/**
+	 * @return The color to paint the margin of buttons in {@code ButtonsPanel}
+	 *         and friends.
+	 */
+	public T getButtonsMargin();
+
+	public T getDefaultTextColor();
+
+	public T getDefaultBackgroundColor();
+
+	/**
+	 * @return The color for characters that are shortcuts.
+	 */
+	public T getShortcutColor();
+	
 	/**
 	 * Method that should be called before the first usage, and to change the
 	 * theme later on.
@@ -170,6 +191,31 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public ILevelColors<T> getLevelColors() {
 			return gridColors;
+		}
+
+		@Override
+		public T getButtonsInside() {
+			return get(30, 30, 30);
+		}
+
+		@Override
+		public T getButtonsMargin() {
+			return get(200, 30, 30);
+		}
+
+		@Override
+		public T getDefaultTextColor() {
+			return getWhite();
+		}
+
+		@Override
+		public T getDefaultBackgroundColor() {
+			return getBlack();
+		}
+
+		@Override
+		public T getShortcutColor() {
+			return get(245, 151, 8);
 		}
 
 		@Override

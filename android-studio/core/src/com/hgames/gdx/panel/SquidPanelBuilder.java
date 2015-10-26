@@ -14,6 +14,25 @@ import squidpony.squidgrid.gui.gdx.TextCellFactory;
 public class SquidPanelBuilder {
 
 	/**
+	 * @param screenWidth
+	 * @param screenHeight
+	 * @param desiredCellSize
+	 * @return A screen wide squid panel, margins-aware, and with its position
+	 *         set.
+	 */
+	public static SquidPanel build(int screenWidth, int screenHeight, int desiredCellSize) {
+		final int sz = SquidPanelBuilder.adjustCellSize(desiredCellSize);
+		final int hcells = screenWidth / sz;
+		final int vcells = screenHeight / sz;
+		final SquidPanel result = buildByCells(hcells, vcells, sz, sz);
+		final int vmargin = screenHeight - (vcells * sz);
+		final int hmargin = screenWidth - (hcells * sz);
+		result.setPosition(hmargin / 2, vmargin / 2);
+		/* TODO CH Draw margins ? */
+		return result;
+	}
+
+	/**
 	 * @param hCells
 	 *            The number of horizontal cells of the panel to build.
 	 * @param vCells
@@ -24,7 +43,7 @@ public class SquidPanelBuilder {
 	 *            The height of a cell (in pixels).
 	 * @return A freshly built panel.
 	 */
-	public static SquidPanel build(int hCells, int vCells, int cellWidth, int cellHeight) {
+	public static SquidPanel buildByCells(int hCells, int vCells, int cellWidth, int cellHeight) {
 		TextCellFactory tcf = new TextCellFactory();
 
 		if (cellWidth == cellHeight) {

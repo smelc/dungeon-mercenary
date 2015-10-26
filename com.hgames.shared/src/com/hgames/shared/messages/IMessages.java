@@ -10,14 +10,44 @@ import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.MKind;
 
 /**
- * Text displayed to the user. Each implementation gives messages in a specific
- * language.
+ * Text displayed to the user. Each implementation gives the messages in a
+ * specific language.
  * 
  * @author Clément Hurlin
  * 
  * @see EnglishMessages
  */
 public interface IMessages {
+
+	/**
+	 * @return The text for the "New Game" button
+	 */
+	public String newGame();
+
+	/**
+	 * @return The text for the "Credits" button
+	 */
+	public String credits();
+
+	/**
+	 * @return The text for the "Quit" button
+	 */
+	public String quit();
+
+	/**
+	 * @return The text for the "Resume" button.
+	 */
+	public String resume();
+
+	/**
+	 * @return The text for the "Save and Quit" button
+	 */
+	public String saveAndQuit();
+
+	/**
+	 * @return The text for the "Quit Without Saving " button
+	 */
+	public String quitWithoutSaving();
 
 	/**
 	 * @return A message telling that the player can't go to this location.

@@ -154,15 +154,22 @@ public class MapInputListener extends InputListener {
 			return;
 		}
 
-		/* Determine direction of (x, y) w.r.t (px, py) */
-		final Coord relative = Coord.get(x - px, py - y);
-
-		final Direction d = Direction.of(relative);
+		final Direction d = Direction.getDirection(x - px, y - py);
 		if (d == Direction.NONE)
 			/* Should not happen */
 			return;
 		else
 			game.tryMove(player, d);
+	}
+
+	@Override
+	public boolean scrolled(InputEvent event, float x, float y, int amount) {
+		if (amount < 0) {
+			/* Scroll down, let's open the save/quit menu */
+			game.openResumeSaveQuitMenu();
+			return true;
+		} else
+			return false;
 	}
 
 	private void touchUpOnPlayer(IAnimateElement player) {

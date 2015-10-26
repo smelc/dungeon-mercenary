@@ -89,6 +89,11 @@ public class Utils {
 			return 8;
 	}
 
+	public static <T> ArrayList<T> newArrayListWithCapacity(int c) {
+		final ArrayList<T> l = new ArrayList<T>(c);
+		return l;
+	}
+
 	public static <T> ArrayList<T> newArrayList(Iterator<? extends T> it) {
 		final ArrayList<T> result = new ArrayList<T>();
 		while (it.hasNext())

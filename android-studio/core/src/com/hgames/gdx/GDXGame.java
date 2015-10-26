@@ -20,6 +20,8 @@ import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.panel.ConcreteTextPanel;
 import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.panel.StatusPanel;
+import com.hgames.gdx.screen.AbstractScreen;
+import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.andmyaxe.AMALevelGenerator;
@@ -44,6 +46,9 @@ import squidpony.squidmath.Coord;
  */
 public class GDXGame extends Game<Color> {
 
+	/** The containing screen */
+	protected final AbstractScreen<?> gameScreen;
+
 	protected Stage stage = buildStage();
 
 	protected @Nullable SquidPanel mapBGPanel;
@@ -66,13 +71,14 @@ public class GDXGame extends Game<Color> {
 
 	protected InputProcessor inputProcessor;
 
-	public GDXGame(GDXGameInput gi) {
-		this(gi, new Global());
-	}
+	/** The resume/save/quit screen, if being shown */
+	protected ResumeSaveQuitScreen rsqs;
 
-	private GDXGame(GDXGameInput gi, Global g) {
-		super(new GameInput<Color>(gi.title, g, gi.screenSize, gi.desiredMapCellSize, gi.colorCenter,
-				new AMALevelGenerator(g), gi.players));
+	public GDXGame(AbstractScreen<?> gameScreen, GDXGameInput gi) {
+		super(new GameInput<Color>(gi.title, gi.global, gi.screenSize, gi.desiredMapCellSize, gi.colorCenter,
+				new AMALevelGenerator(gi.global), gi.players));
+
+		this.gameScreen = gameScreen;
 
 		this.inputProcessor = new GDXInputProcessor(this, new GDXKeysInterpretation());
 	}
@@ -85,7 +91,13 @@ public class GDXGame extends Game<Color> {
 		initLayout();
 	}
 
-	public void render() {
+	public void render(float delta) {
+		if (rsqs != null) {
+			if (rsqs.needActing())
+				rsqs.render(delta);
+			return;
+		}
+
 		if (rNeeds.pendingResize) {
 			/* Repaint everything in black */
 			Gdx.gl.glClearColor(0, 0, 0, 1);
@@ -96,9 +108,6 @@ public class GDXGame extends Game<Color> {
 			rNeeds.margin = true;
 		}
 
-		// not sure if this is always needed...
-		// Gdx.gl.glEnable(GL20.GL_BLEND);
-
 		boolean drawStage = false;
 
 		if (rNeeds.global) {
@@ -107,21 +116,7 @@ public class GDXGame extends Game<Color> {
 		}
 
 		if (rNeeds.margin) {
-			if (0 < sizeManager.botMargin)
-				drawMargin(Coord.get(0, 0), sizeManager.screenWidth, sizeManager.botMargin);
-			if (0 < sizeManager.statusPanelMapMarginHeight)
-				drawMargin(
-						Coord.get(0,
-								sizeManager.getMapBottomLeft().y - sizeManager.statusPanelMapMarginHeight),
-						sizeManager.screenWidth, sizeManager.statusPanelMapMarginHeight);
-			if (0 < sizeManager.topMargin)
-				drawMargin(Coord.get(0, sizeManager.getTotalHeight() + sizeManager.botMargin),
-						sizeManager.screenWidth, sizeManager.topMargin);
-			if (0 < sizeManager.leftMargin)
-				drawMargin(Coord.get(0, 0), sizeManager.leftMargin, sizeManager.screenHeight);
-			if (0 < sizeManager.rightMargin)
-				drawMargin(Coord.get(sizeManager.leftMargin + sizeManager.getTotalWidth(), 0),
-						sizeManager.rightMargin, sizeManager.screenHeight);
+			putMargins();
 			rNeeds.margin = false;
 		}
 
@@ -197,6 +192,28 @@ public class GDXGame extends Game<Color> {
 
 		stage.addActor(inventoryPanel);
 		extraPanels.addLast(inventoryPanel);
+	}
+
+	@Override
+	public void openResumeSaveQuitMenu() {
+		if (rsqs != null)
+			/* Nothing to do */
+			return;
+
+		final Coord screenSize = Coord.get(sizeManager.screenWidth, sizeManager.screenHeight);
+		rsqs = new ResumeSaveQuitScreen(screenSize, sizeManager.cellHeight, colorCenter, stage, this) {
+			@Override
+			protected void selectedButton(int i) {
+				if (i == 0) {
+					/* Resume */
+					rsqs.dispose();
+					GDXGame.this.rsqs = null;
+				} else if (i == 2) {
+					/* Quit without saving */
+					gameScreen.dispose();
+				}
+			}
+		};
 	}
 
 	/**
@@ -310,8 +327,6 @@ public class GDXGame extends Game<Color> {
 		initLayout();
 
 		putMaps(true);
-
-		render();
 	}
 
 	@Override
@@ -378,18 +393,30 @@ public class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	protected void drawMargin(Coord bottomLeft, int width, int height) {
-		final ShapeRenderer sRender = new ShapeRenderer();
-		sRender.begin(ShapeType.Filled);
-		sRender.setColor(colorCenter.get(30, 30, 30));
-		sRender.rect(bottomLeft.x, bottomLeft.y, width, height);
-		sRender.end();
-		sRender.dispose();
+	protected Color[][] buildFreshColorArray(int width, int height) {
+		return new Color[width][height];
 	}
 
 	@Override
-	protected Color[][] buildFreshColorArray(int width, int height) {
-		return new Color[width][height];
+	protected void putMargins() {
+		final ShapeRenderer renderer = new ShapeRenderer();
+		renderer.begin(ShapeType.Filled);
+		renderer.setColor(colorCenter.get(30, 30, 30));
+		if (0 < sizeManager.botMargin)
+			renderer.rect(0, 0, sizeManager.screenWidth, sizeManager.botMargin);
+		if (0 < sizeManager.statusPanelMapMarginHeight)
+			renderer.rect(0, sizeManager.getMapBottomLeft().y - sizeManager.statusPanelMapMarginHeight,
+					sizeManager.screenWidth, sizeManager.statusPanelMapMarginHeight);
+		if (0 < sizeManager.topMargin)
+			renderer.rect(0, sizeManager.getTotalHeight() + sizeManager.botMargin, sizeManager.screenWidth,
+					sizeManager.topMargin + 1);
+		if (0 < sizeManager.leftMargin)
+			renderer.rect(0, 0, sizeManager.leftMargin, sizeManager.screenHeight);
+		if (0 < sizeManager.rightMargin)
+			renderer.rect(sizeManager.leftMargin + sizeManager.getTotalWidth(), 0, sizeManager.rightMargin,
+					sizeManager.screenHeight);
+		renderer.end();
+		renderer.dispose();
 	}
 
 	@Override
@@ -472,8 +499,15 @@ public class GDXGame extends Game<Color> {
 		return new Stage(new ScreenViewport());
 	}
 
+	/**
+	 * @param panelWidth
+	 *            The panel width, in number of cells.
+	 * @param panelHeight
+	 *            The panel height, in number of cells.
+	 * @return A freshly brewed panel.
+	 */
 	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight) {
-		return SquidPanelBuilder.build(panelWidth, panelHeight, sizeManager.cellWidth,
+		return SquidPanelBuilder.buildByCells(panelWidth, panelHeight, sizeManager.cellWidth,
 				sizeManager.cellHeight);
 	}
 
@@ -500,15 +534,17 @@ public class GDXGame extends Game<Color> {
 	public static class GDXGameInput {
 
 		public final String title;
+		public final Global global;
 		public final Coord screenSize;
 		public final int desiredMapCellSize;
 		public final List<IPlayerInput> players;
 
 		public final HColorCenter<Color> colorCenter;
 
-		public GDXGameInput(String title, Coord screenSize, int desiredMapCellSize,
+		public GDXGameInput(String title, Global global, Coord screenSize, int desiredMapCellSize,
 				List<IPlayerInput> players, HColorCenter<Color> colorCenter) {
 			this.screenSize = screenSize;
+			this.global = global;
 			this.title = title;
 			this.desiredMapCellSize = desiredMapCellSize;
 			this.players = players;

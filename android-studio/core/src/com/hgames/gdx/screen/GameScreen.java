@@ -3,10 +3,6 @@ package com.hgames.gdx.screen;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
-
-import squidpony.squidmath.Coord;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
@@ -15,6 +11,8 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.player.IPlayerInput;
+
+import squidpony.squidmath.Coord;
 
 /**
  * The screen encompassing an instance of {@link GDXGame}.
@@ -31,10 +29,10 @@ public class GameScreen extends AbstractScreen<Color> {
 		final List<IPlayerInput> players = new ArrayList<IPlayerInput>(1);
 		players.add(new IPlayerInput.Impl(IRace.DWARF, "tchoubitchou"));
 
-		final GDXGameInput gi = new GDXGameInput(Global.AMA_TITLE, screenSize, sizeManager.cellSize, players,
-				colorCenter);
+		final GDXGameInput gi = new GDXGameInput(Global.AMA_TITLE, global, screenSize, sizeManager.cellSize,
+				players, colorCenter);
 
-		this.game = new GDXGame(gi);
+		this.game = new GDXGame(this, gi);
 
 		Gdx.input.setInputProcessor(game.getInputProcessor());
 
@@ -43,13 +41,12 @@ public class GameScreen extends AbstractScreen<Color> {
 
 	@Override
 	public void render(float delta) {
-		game.render();
+		game.render(delta);
 	}
 
 	@Override
-	public @Nullable AbstractScreen<Color> getNext() {
-		/* For the moment */
-		return null;
+	public AbstractScreen<Color> getNext() {
+		return new StartupScreen(sizeManager.toScreenSize(), sizeManager.cellSize, colorCenter);
 	}
 
 }

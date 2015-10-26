@@ -100,6 +100,8 @@ public interface IGame<T> {
 	 */
 	public void openInventory(IAnimateElement player);
 
+	public void openResumeSaveQuitMenu();
+
 	/**
 	 * @param sz
 	 * @return {@code true} if this game has a font for cells of size {@code sz}

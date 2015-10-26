@@ -291,9 +291,13 @@ public abstract class Game<T> implements IGame<T> {
 	}
 
 	/**
-	 * Reputs all graphics components (except margins).
+	 * Reputs all graphics components
+	 * 
+	 * @param margins
+	 *            Whether to reput margins too.
 	 */
-	public void putAll() {
+	public void putAll(boolean margins) {
+		putMargins();
 		putMaps(true);
 		putInfoPanel();
 		putStatusPanel(true, true);
@@ -419,6 +423,11 @@ public abstract class Game<T> implements IGame<T> {
 	}
 
 	/**
+	 * Rewrites outside margins to screen
+	 */
+	protected abstract void putMargins();
+
+	/**
 	 * Rewrites the info panel to screen.
 	 */
 	protected abstract void putInfoPanel();
@@ -460,16 +469,6 @@ public abstract class Game<T> implements IGame<T> {
 	protected abstract IStatusPanel buildStatusPanel(int width, int height);
 
 	protected abstract IEvent buildPlayerTurnEvent(IAnimateElement player);
-
-	/**
-	 * @param bottomLeft
-	 *            The margin's bottom left location (in pixels).
-	 * @param width
-	 *            The margin's width (in pixels).
-	 * @param height
-	 *            The margin's height (in pixels).
-	 */
-	protected abstract void drawMargin(Coord bottomLeft, int width, int height);
 
 	protected abstract T[][] buildFreshColorArray(int width, int height);
 
@@ -539,7 +538,8 @@ public abstract class Game<T> implements IGame<T> {
 
 		buildAllPanels();
 
-		putAll();
+		/* 'true': Needed when the screen resizes itself */
+		putAll(true);
 
 		writeInInfoPanel(global.messages.cellSize(sizeManager.cellHeight), null);
 	}
