@@ -46,12 +46,6 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 	}
 
 	@Override
-	protected void postPanelBuildHook() {
-		buttonsPanel.setXPadding(1);
-		super.postPanelBuildHook();
-	}
-
-	@Override
 	public @Nullable AbstractScreen<Color> getNext() {
 		Gdx.app.log("screen", String.format("%s.getNext() should not be called", getClass().getSimpleName()));
 		return null;

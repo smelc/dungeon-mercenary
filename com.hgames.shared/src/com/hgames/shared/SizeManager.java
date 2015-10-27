@@ -55,6 +55,9 @@ public class SizeManager {
 	 */
 	public static final int MAP_HEIGHT = 30;
 
+	/** The maximum size of the info panel */
+	private static final int INFO_PANEL_MAX_HEIGHT = 4;
+
 	/** Valid map cell size, by increasing sizes */
 	protected static final int[] VALID_MAP_CELL_SIZES;
 
@@ -122,8 +125,8 @@ public class SizeManager {
 		if (Global.DEBUG) {
 			System.out.println(String.format("Screen size: %d x %d", screenWidth, screenHeight));
 
-			System.out.println(String.format("Displaying %d map cells horizontally",
-					getHorizontalVisibleCells()));
+			System.out.println(
+					String.format("Displaying %d map cells horizontally", getHorizontalVisibleCells()));
 			System.out
 					.println(String.format("Displaying %d map cells vertically", getVerticalVisibleCells()));
 			System.out.println("left margin: " + leftMargin);
@@ -136,18 +139,19 @@ public class SizeManager {
 		assert getTotalHeight() <= screenHeight;
 
 		assert leftMargin + (getHorizontalVisibleCells() * cellWidth) + rightMargin == screenWidth;
-		assert botMargin + statusPanelMapMarginHeight + (getVerticalVisibleCells() * cellHeight) + topMargin == screenHeight;
+		assert botMargin + statusPanelMapMarginHeight + (getVerticalVisibleCells() * cellHeight)
+				+ topMargin == screenHeight;
 
 		assert getVerticalVisibleCells() == getVisibleVerticallCellsOfMap() + getInfoPanelCellsHeight()
-				+ getStatusPanelCellsHeight() : String
-				.format("Number of vertical cells: %d. It differs from %d + %d + %d (number of vertical map cells + info panel height + status panel height)",
-						getVerticalVisibleCells(), getVisibleVerticallCellsOfMap(),
-						getInfoPanelCellsHeight(), getStatusPanelCellsHeight());
+				+ getStatusPanelCellsHeight() : String.format(
+						"Number of vertical cells: %d. It differs from %d + %d + %d (number of vertical map cells + info panel height + status panel height)",
+						getVerticalVisibleCells(), getVisibleVerticallCellsOfMap(), getInfoPanelCellsHeight(),
+						getStatusPanelCellsHeight());
 
 		assert leftMargin + (getVisibleHorizontalCellsOfMap() * cellWidth) + rightMargin == screenWidth;
-		assert botMargin
-				+ statusPanelMapMarginHeight
-				+ ((getVisibleVerticallCellsOfMap() + getInfoPanelCellsHeight() + getStatusPanelCellsHeight()) * cellHeight)
+		assert botMargin + statusPanelMapMarginHeight
+				+ ((getVisibleVerticallCellsOfMap() + getInfoPanelCellsHeight() + getStatusPanelCellsHeight())
+						* cellHeight)
 				+ topMargin == screenHeight;
 	}
 
@@ -158,7 +162,7 @@ public class SizeManager {
 	public int getVisibleVerticallCellsOfMap() {
 		final int nbCells = getVerticalVisibleCells();
 
-		return nbCells - (getInfoPanelCellsHeight() + getStatusPanelCellsHeight());
+		return Math.min(nbCells - (getInfoPanelCellsHeight() + getStatusPanelCellsHeight()), MAP_HEIGHT);
 	}
 
 	/**
@@ -166,7 +170,7 @@ public class SizeManager {
 	 *         now.
 	 */
 	public int getVisibleHorizontalCellsOfMap() {
-		return getHorizontalVisibleCells();
+		return Math.min(getHorizontalVisibleCells(), MAP_WIDTH);
 	}
 
 	/**
@@ -187,7 +191,7 @@ public class SizeManager {
 		else if (nbCells <= 24)
 			return wide ? 2 : 3;
 		else
-			return wide ? 3 : 4;
+			return wide ? 3 : INFO_PANEL_MAX_HEIGHT;
 	}
 
 	/**
@@ -282,8 +286,8 @@ public class SizeManager {
 	}
 
 	public SizeManager clone(boolean userPlusOffset) {
-		return new SizeManager(Coord.get(screenWidth, screenHeight), desiredMapCellSize, userCellSizeOffset
-				+ (userPlusOffset ? 1 : -1));
+		return new SizeManager(Coord.get(screenWidth, screenHeight), desiredMapCellSize,
+				userCellSizeOffset + (userPlusOffset ? 1 : -1));
 	}
 
 	private static int determineCellWidth(Coord screenSize, int desiredMapCellSize, int userCellSizeOffset) {
@@ -300,8 +304,8 @@ public class SizeManager {
 					break;
 			}
 			if (!fits(screenSize, current))
-				throw new IllegalStateException(String.format("Screen is too small: %d x %d", screenSize.x,
-						screenSize.y));
+				throw new IllegalStateException(
+						String.format("Screen is too small: %d x %d", screenSize.x, screenSize.y));
 			return current;
 		}
 	}

@@ -89,6 +89,8 @@ public interface IMessages {
 
 	public String inventoryIsFull();
 
+	public String emptyInventory();
+
 	public String cellSize(int cellSize);
 
 	/**

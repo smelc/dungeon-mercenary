@@ -158,6 +158,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String emptyInventory() {
+		return "Empty inventory";
+	}
+
+	@Override
 	public String cellSize(int cellSize) {
 		return "Cell size: " + cellSize;
 	}

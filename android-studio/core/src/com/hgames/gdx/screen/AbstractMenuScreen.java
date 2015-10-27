@@ -1,5 +1,6 @@
 package com.hgames.gdx.screen;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
@@ -9,6 +10,7 @@ import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.hgames.gdx.panel.ButtonsPanel;
+import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.IMessages;
 
@@ -44,16 +46,48 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 			return;
 		}
 
+
 		final List<IColoredString<Color>> buttonsText = buildButtonsText(global.messages);
+		/*
+		 * If values are changed below, or if subclassers can set more
+		 * parameters of ButtonPanel, these two methods must be changed.
+		 */
+		final int minVCells = computeVCells(buttonsText);
+		final int minHCells = computeHCells(buttonsText);
+		final int idealVCells = minVCells + buttonsText.size();
+		final int idealHCells = (minHCells * 3) / 2;
+		int vCells = idealVCells;
+		int hCells = idealHCells;
 
+		if (!Utils.isEven(vCells))
+			vCells--;
+		if (!Utils.isEven(hCells))
+			hCells--;
+
+		final int screenWidth = sizeManager.screenWidth;
 		final int screenHeight = sizeManager.screenHeight;
-		int nbVCells = screenHeight / ((buttonsText.size() + 1) * 4);
-		if (!Utils.isEven(nbVCells))
-			/* Weird */
-			nbVCells++;
 
-		final SquidPanel bg = buildScreenWideSquidPanel(nbVCells);
-		final SquidPanel fg = buildScreenWideSquidPanel(nbVCells);
+		boolean acceptable = false;
+		int cellSize = -1;
+
+		while (!acceptable) {
+			int mean = (vCells + hCells) / 2;
+			cellSize = screenWidth < screenHeight ? screenWidth / mean : screenHeight / mean;
+			if (!Utils.isEven(cellSize))
+				cellSize--;
+			if (SquidPanelBuilder.hasFontForCellOfSize(cellSize)) {
+				acceptable = true;
+				break;
+			}
+			if (SquidPanelBuilder.cellSizeTooBig(cellSize)) {
+				vCells -= 2;
+				hCells -= 2;
+			} else
+				throw Utils.newBugComputationSize();
+		}
+
+		final SquidPanel bg = buildScreenWideSquidPanel(cellSize);
+		final SquidPanel fg = buildScreenWideSquidPanel(cellSize);
 		buttonsPanel = new ButtonsPanel<Color>(bg, fg, buttonsText, colorCenter.getButtonsInside(),
 				colorCenter.getButtonsMargin()) {
 			@Override
@@ -62,8 +96,8 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 			}
 		};
 		buttonsPanel.setInterButtonMargin(1);
-		buttonsPanel.setXPadding(2);
-		buttonsPanel.setMargin(10);
+		buttonsPanel.setXPadding(getXPadding());
+		buttonsPanel.setMargin(cellSize / 3);
 		buttonsPanel.setShortcutCharacterColor(colorCenter.getShortcutColor());
 		buttonsPanel.setBackgroundColor(colorCenter.getDefaultBackgroundColor());
 		postPanelBuildHook();
@@ -72,6 +106,23 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		final InputProcessor pi = buttonsPanel.putAll();
 		Gdx.input.setInputProcessor(pi);
 		stage.draw();
+//		buttonsPanel.putMargins();
+	}
+
+	private int computeVCells(Collection<? extends IColoredString<?>> buttonsText) {
+		final int nbButtons = buttonsText.size();
+		/* nbButtons + inter buttons padding + margins */
+		return nbButtons + (nbButtons - 1) + (nbButtons * 2);
+	}
+
+	private int computeHCells(Iterable<? extends IColoredString<?>> buttonsText) {
+		int max = 0;
+		for (IColoredString<?> cs : buttonsText) {
+			final int local = cs.length();
+			if (max < local)
+				max = local;
+		}
+		return max + (getXPadding() * 2);
 	}
 
 	@Override
@@ -130,6 +181,10 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 								}
 							})));
 		}
+	}
+
+	protected int getXPadding() {
+		return 1;
 	}
 
 	/**

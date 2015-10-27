@@ -162,7 +162,7 @@ public class GDXGame extends Game<Color> {
 			return;
 
 		final List<InventoryItemDisplay<Color>> content = InventoryItemDisplay.transform(colorCenter,
-				inventory.present(global.messages));
+				inventory.present(colorCenter, global.messages));
 
 		/* -1 to always be able to put a margin */
 		final int maxWidth = sizeManager.getVisibleHorizontalCellsOfMap() - 1;
@@ -176,22 +176,19 @@ public class GDXGame extends Game<Color> {
 		final Coord marginLessCellSize = inventoryPanel.getMarginLessSizeInCells();
 		final int xpos;
 		final int ypos;
-		if (marginLessCellSize.x < maxWidth && marginLessCellSize.y < maxHeight) {
-			/*
-			 * We want the inventory to be aligned in the map's top left corner
-			 * (margins included)
-			 */
-			final int ydiff = maxHeight - marginLessCellSize.y;
-			final int margin = sizeManager.cellHeight / 2;
-			final int yup = ydiff * sizeManager.cellHeight;
-			inventoryPanel.setBorderSize(margin);
-			xpos = mapBottomLeft.x + sizeManager.cellWidth;
-			ypos = mapBottomLeft.y + yup;
-		} else {
-			/* Should not happen */
-			xpos = mapBottomLeft.x;
-			ypos = mapBottomLeft.y;
-		}
+		/*
+		 * We want the inventory to be aligned in the map's top left corner
+		 * (margins included) We do not check the y coordinate, as we scroll if
+		 * the inventory is too high.
+		 */
+		int ydiff = maxHeight - marginLessCellSize.y;
+		if (ydiff < 0)
+			ydiff = 0;
+		final int margin = sizeManager.cellHeight / 2;
+		final int yup = ydiff * sizeManager.cellHeight;
+		inventoryPanel.setBorderSize(margin);
+		xpos = mapBottomLeft.x + sizeManager.cellWidth;
+		ypos = mapBottomLeft.y + yup;
 
 		/* The position set does not account for margins */
 		inventoryPanel.setPosition(xpos, ypos);

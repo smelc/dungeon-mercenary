@@ -6,11 +6,6 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.panel.IColoredString;
-import squidpony.panel.ISquidPanel;
-import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
-import squidpony.squidmath.Coord;
-
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
@@ -19,6 +14,11 @@ import com.hgames.shared.IColoredStringProvider;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
+
+import squidpony.panel.IColoredString;
+import squidpony.panel.ISquidPanel;
+import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
+import squidpony.squidmath.Coord;
 
 /**
  * A panel that displays text, in a complex manner; because it can generate
@@ -29,7 +29,8 @@ import com.hgames.shared.color.IColor;
  * @param <T>
  *            The type of colors
  */
-public abstract class TextPanel<T extends Color, U extends IColoredStringProvider<T>> extends GroupCombinedPanel<T> {
+public abstract class TextPanel<T extends Color, U extends IColoredStringProvider<T>>
+		extends GroupCombinedPanel<T> {
 
 	/** The margin at the left and the right, in number of pixels */
 	protected int xmargin;
@@ -130,8 +131,8 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 	}
 
 	/**
-	 * @return The size of this panel, in number of cells. Guaranteed to be
-	 *         smaller or equal to the size given at creation time.
+	 * @return The size of this panel, in number of cells. The X-coordinate is
+	 *         guaranteed to be smaller than {@link #maxWidth}.
 	 */
 	public Coord getMarginLessSizeInCells() {
 		computeActualSize();
@@ -181,7 +182,7 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 		}
 
 		if (maxWidth < totalWidth)
-			/* Too wide */
+			/* Text is too wide */
 			return null;
 
 		return needScrolling ? false : true;
@@ -229,8 +230,21 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 			int y = 0;
 			int xlocal = 0;
 			for (U u : column) {
-				final IColoredString<T> cs = u.toColoredString();
-				final int len = cs.length();
+				IColoredString<T> cs = u.toColoredString();
+				int len = cs.length();
+				if (maxWidth < xoff + len) {
+					/* Too much text */
+					if (xoff < maxWidth) {
+						/* Let's trim 'cs' */
+						final T color = cs.colorAt(maxWidth - xoff);
+						cs.setLength(Math.max(maxWidth - (xoff + 1), 0));
+						final IColoredString<T> buf = new IColoredString.Impl<T>();
+						buf.append(cs);
+						buf.append("…", color);
+						cs = buf;
+						len = cs.length();
+					}
+				}
 				if (xlocal < len)
 					xlocal = len;
 				putFG(xoff, y++, cs);
@@ -339,11 +353,17 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 			int xlocal = 0;
 			for (U u : column) {
 				final IColoredString<T> cs = u.toColoredString();
-				final int len = cs.length();
+				int len = cs.length();
+				if (maxWidth < actualWidthInCells + len) {
+					/* We'll trim the display */
+					len = maxWidth - actualWidthInCells;
+				}
 				if (xlocal < len)
 					xlocal = len;
 			}
+
 			actualWidthInCells += xlocal;
+			assert actualWidthInCells <= maxWidth;
 
 			{
 				final int ylocal = column.size();
@@ -354,6 +374,11 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 						actualHeightInCells = ylocal;
 				}
 			}
+
+			/* It should at most be == actually */
+			if (maxWidth <= actualWidthInCells)
+				/* No need to continue */
+				break;
 		}
 	}
 }

@@ -8,8 +8,11 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.messages.IMessages;
+
+import squidpony.panel.IColoredString;
 
 /**
  * @author Clément Hurlin
@@ -121,15 +124,23 @@ public class Inventory {
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
-	public List<InventoryItemDisplay<IColor>> present(IMessages msg) {
+	public <T> List<InventoryItemDisplay<IColor>> present(HColorCenter<T> cc, IMessages msg) {
 		final List<InventoryItemDisplay<IColor>> result = new ArrayList<InventoryItemDisplay<IColor>>(size());
 
 		/* Put worn items first */
 
-		if (firstHand != null)
-			result.add(toDisplay(msg, false, firstHand));
-		if (secondHand != null)
-			result.add(toDisplay(msg, false, secondHand));
+		final IColor wielded = new IColor.Impl(30, 30, 30);
+
+		if (firstHand != null) {
+			InventoryItemDisplay<IColor> d = toDisplay(msg, false, firstHand);
+			d = d.append(new IColoredString.Impl<IColor>(" (in right hand)", wielded));
+			result.add(d);
+		}
+		if (secondHand != null) {
+			InventoryItemDisplay<IColor> d = toDisplay(msg, false, secondHand);
+			d = d.append(new IColoredString.Impl<IColor>(" (in left hand)", wielded));
+			result.add(d);
+		}
 		if (wornArmor != null)
 			result.add(toDisplay(msg, false, wornArmor));
 
@@ -141,6 +152,12 @@ public class Inventory {
 		for (Item a : armors) {
 			if (a != null && a != wornArmor)
 				result.add(toDisplay(msg, false, a));
+		}
+
+		if (result.isEmpty()) {
+			/* Put a place holder */
+			result.add(new InventoryItemDisplay<IColor>(null, new IColoredString.Impl<IColor>(
+					msg.emptyInventory(), cc.toIColor(cc.getDefaultTextColor()))));
 		}
 
 		return result;

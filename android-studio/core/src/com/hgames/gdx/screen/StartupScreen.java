@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -29,10 +28,8 @@ public class StartupScreen extends AbstractMenuScreen {
 	@Override
 	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(3);
-		String newGame = msgs.newGame();
-		newGame += msgs instanceof EnglishMessages ? " " : "";
 		final Color color = colorCenter.getDefaultTextColor();
-		result.add(new IColoredString.Impl<Color>(newGame, color));
+		result.add(new IColoredString.Impl<Color>(msgs.newGame(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.credits(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.quit(), color));
 		return result;
@@ -45,7 +42,10 @@ public class StartupScreen extends AbstractMenuScreen {
 		legend.append("Coded with ", color);
 		legend.append("♥", colorCenter.get(255, 0, 0));
 		legend.append(" by smelC", color);
-		buttonsPanel.putBottomRight(legend);
+		if (legend.length() <= buttonsPanel.getGridWidth())
+			buttonsPanel.putBottomRight(legend);
+		/* else, sad panda :-( */
+		super.postPanelBuildHook();
 	}
 
 	@Override
