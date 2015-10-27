@@ -7,6 +7,15 @@ import java.util.Map;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.badlogic.gdx.InputAdapter;
+import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.hgames.shared.SquidLibCandidate;
+
 import squidpony.annotation.Beta;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
@@ -14,14 +23,6 @@ import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
 import squidpony.squidgrid.gui.gdx.SquidInput;
 import squidpony.squidgrid.gui.gdx.SquidMouse;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
-
-import com.badlogic.gdx.InputAdapter;
-import com.badlogic.gdx.InputMultiplexer;
-import com.badlogic.gdx.InputProcessor;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
-import com.hgames.shared.SquidLibCandidate;
 
 /**
  * A panel that layouts buttons vertically and centers them horizontally. It
@@ -34,8 +35,7 @@ import com.hgames.shared.SquidLibCandidate;
  * <li>If {@link #setShortcutCharacterColor(Color) configured}, the handler also
  * handles key shortcuts. In that case this panel highlights the shortcuts in
  * text automatically.</li>
- * <li>
- * To handle what happens when buttons are clicked, you should implement the
+ * <li>To handle what happens when buttons are clicked, you should implement the
  * unique abstract method {@link #selectedButton(int)}.</li>
  * </ul>
  * 
@@ -75,6 +75,8 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	protected int margin;
 
 	protected CornerStyle cornerStyle = CornerStyle.ROUNDED;
+
+	protected @Nullable T backgroundColor;
 
 	protected @Nullable T shortcutCharacterColor;
 
@@ -169,9 +171,9 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 		if (val < 0)
 			throw new IllegalStateException("Margin should not be negative");
 		if (0 < val && marginColor == null)
-			throw new IllegalStateException(String.format(
-					"Cannot set a margin on an instance of %s that has no margin color", getClass()
-							.getSimpleName()));
+			throw new IllegalStateException(
+					String.format("Cannot set a margin on an instance of %s that has no margin color",
+							getClass().getSimpleName()));
 		this.margin = val;
 		return this;
 	}
@@ -184,6 +186,17 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 		if (style == null)
 			throw new NullPointerException("Style of corners should not be null");
 		this.cornerStyle = style;
+		return this;
+	}
+
+	/**
+	 * @param color
+	 *            The color to use to paint the background (ouside buttons). Or
+	 *            {@code null} to disable background coloring.
+	 * @return {@code this}
+	 */
+	public ButtonsPanel<T> setBackgroundColor(T color) {
+		this.backgroundColor = color;
 		return this;
 	}
 
@@ -213,8 +226,8 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 			final int availableW = pixelsWidth();
 			if (availableW < width)
 				throw new IllegalStateException(String.format(
-						"Cannot layout %s. Required pixels width: %d. Pixels width available: %d", getClass()
-								.getSimpleName(), width, availableW));
+						"Cannot layout %s. Required pixels width: %d. Pixels width available: %d",
+						getClass().getSimpleName(), width, availableW));
 			final int height = computeRequiredPixelHeight();
 			final int availableH = pixelsHeight();
 			if (availableH < height)
@@ -234,6 +247,11 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 		final int nbButtons = buttonsTexts.size();
 
 		this.buttons = new ArrayList<Rectangle>(nbButtons);
+
+		if (backgroundColor != null) {
+			/* Paint whole background */
+			fillBG(backgroundColor);
+		}
 
 		int m = topMargin;
 		/* In number of cells */
@@ -255,9 +273,27 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 		 * Then the mouse handler. SquidInput is required here, since it does
 		 * the translation from libgdx's coordinates to SquidLib coordinates.
 		 */
-		result.addProcessor(new SquidInput(new SquidMouse(bg.cellWidth(), bg.cellHeight(), bg.gridWidth(), bg
-				.gridHeight(), 0, 0, buildMouseInputProcessor())));
+		result.addProcessor(new SquidInput(new SquidMouse(bg.cellWidth(), bg.cellHeight(), bg.gridWidth(),
+				bg.gridHeight(), 0, 0, buildMouseInputProcessor())));
 		return result;
+	}
+
+	/**
+	 * Draws the margin. Because this uses a {@link ShapeRenderer}, margins do
+	 * not move if {@code this} is moved (such as with
+	 * {@link Actions#moveTo(float, float, float)}). Use this method to redraw
+	 * margins.
+	 */
+	public void putMargins() {
+		if (buttons == null)
+			/* Not set yet */
+			return;
+		final int bound = buttons.size();
+		/* index-based loop, to avoid allocating the Iterator */
+		for (int i = 0; i < bound; i++) {
+			final Rectangle r = buttons.get(i);
+			displayMarginsAround(r.botLeftX, r.botLeftY, r.width, r.height);
+		}
 	}
 
 	protected InputProcessor buildMouseInputProcessor() {
@@ -507,8 +543,8 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 		displayMarginsAround(left, botLeftY, insideWidth, insideHeight);
 
 		if (this.buttons == null)
-			throw new NullPointerException(String.format(
-					"%s: this.buttons should not be null at this moment", getClass().getSimpleName()));
+			throw new NullPointerException(String.format("%s: this.buttons should not be null at this moment",
+					getClass().getSimpleName()));
 
 		this.buttons.add(new Rectangle(left, botLeftY, insideWidth, insideHeight));
 	}

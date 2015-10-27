@@ -93,7 +93,7 @@ public class GDXGame extends Game<Color> {
 
 	public void render(float delta) {
 		if (rsqs != null) {
-			if (rsqs.needActing())
+			if (rsqs.isActing())
 				rsqs.render(delta);
 			return;
 		}
@@ -195,7 +195,7 @@ public class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void openResumeSaveQuitMenu() {
+	public void openResumeSaveQuitMenu(final Direction d) {
 		if (rsqs != null)
 			/* Nothing to do */
 			return;
@@ -203,11 +203,19 @@ public class GDXGame extends Game<Color> {
 		final Coord screenSize = Coord.get(sizeManager.screenWidth, sizeManager.screenHeight);
 		rsqs = new ResumeSaveQuitScreen(screenSize, sizeManager.cellHeight, colorCenter, stage, this) {
 			@Override
+			protected Direction getSlidingDirection() {
+				return d;
+			}
+
+			@Override
 			protected void selectedButton(int i) {
 				if (i == 0) {
 					/* Resume */
+					/* Delete this panel */
 					rsqs.dispose();
 					GDXGame.this.rsqs = null;
+					/* Redraw screen */
+					GDXGame.this.putAll(true);
 				} else if (i == 2) {
 					/* Quit without saving */
 					gameScreen.dispose();

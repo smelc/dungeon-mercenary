@@ -100,7 +100,12 @@ public interface IGame<T> {
 	 */
 	public void openInventory(IAnimateElement player);
 
-	public void openResumeSaveQuitMenu();
+	/**
+	 * @param d
+	 *            The sliding direction in which the panel opens. Use
+	 *            {@link Direction#NONE} to disable it.
+	 */
+	public void openResumeSaveQuitMenu(Direction d);
 
 	/**
 	 * @param sz

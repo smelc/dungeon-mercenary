@@ -7,12 +7,14 @@ import org.eclipse.jdt.annotation.Nullable;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.hgames.gdx.panel.ButtonsPanel;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidmath.Coord;
 
@@ -25,6 +27,9 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 
 	protected @Nullable ButtonsPanel<Color> buttonsPanel;
 
+	/* Set to true if this panel slides */
+	protected boolean acting = false;
+
 	public AbstractMenuScreen(Coord screenSize, int mapCellSize, HColorCenter<Color> colorCenter) {
 		super(screenSize, mapCellSize, colorCenter);
 	}
@@ -32,10 +37,11 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	@Override
 	public void render(float delta) {
 		if (buttonsPanel != null && stage != null) {
-			if (needActing()) {
-				preAct();
+			if (isActing()) {
 				stage.act();
 				stage.draw();
+				/* Must be done after drawing */
+				buttonsPanel.putMargins();
 			}
 			return;
 		}
@@ -69,25 +75,54 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		stage.draw();
 	}
 
+	/**
+	 * @return Whether this menu is acting now.
+	 */
+	public boolean isActing() {
+		return acting;
+	}
+
 	protected abstract List<IColoredString<Color>> buildButtonsText(IMessages msgs);
+
+	/**
+	 * @return A cardinal direction, or {@link Direction#NONE} if no sliding.
+	 */
+	protected abstract Direction getSlidingDirection();
 
 	/**
 	 * Method called after the buttons panel has been built, but before
 	 * displaying it.
 	 */
 	protected void postPanelBuildHook(ButtonsPanel<Color> bPanel) {
-		/* Nothing done by default */
-	}
-
-	protected boolean needActing() {
-		return false;
-	}
-
-	/**
-	 * Stuff to do before making the stage act.
-	 */
-	protected void preAct() {
-		/* Nothing done */
+		final Direction d = getSlidingDirection();
+		if (d != null && d != Direction.NONE) {
+			switch (d) {
+			case RIGHT:
+				buttonsPanel.setPosition(-sizeManager.screenWidth, 0);
+				break;
+			case UP:
+				buttonsPanel.setPosition(0, -sizeManager.screenHeight);
+				break;
+			case LEFT:
+				buttonsPanel.setPosition(sizeManager.screenWidth, 0);
+				break;
+			case DOWN:
+				buttonsPanel.setPosition(0, sizeManager.screenHeight);
+				break;
+			case DOWN_LEFT:
+			case DOWN_RIGHT:
+			case NONE:
+			case UP_LEFT:
+			case UP_RIGHT:
+				throw Utils.newUnmatchedISE(d);
+			}
+			buttonsPanel.addAction(Actions.sequence(Actions.moveTo(0, 0, 0.5f), Actions.run(new Runnable() {
+				@Override
+				public void run() {
+					AbstractMenuScreen.this.acting = false;
+				}
+			})));
+		}
 	}
 
 	/**

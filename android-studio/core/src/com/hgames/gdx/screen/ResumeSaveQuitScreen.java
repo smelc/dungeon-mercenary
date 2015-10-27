@@ -7,7 +7,6 @@ import org.eclipse.jdt.annotation.Nullable;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.panel.ButtonsPanel;
 import com.hgames.shared.Utils;
@@ -26,13 +25,13 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 
 	protected final GDXGame game;
 
-	protected boolean acting = true;
-
 	public ResumeSaveQuitScreen(Coord screenSize, int mapCellSize, HColorCenter<Color> colorCenter,
 			Stage stage, GDXGame game) {
 		super(screenSize, mapCellSize, colorCenter);
 		this.game = game;
 		this.stage = stage;
+
+		this.acting = true;
 	}
 
 	@Override
@@ -52,25 +51,9 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 
 	@Override
 	protected void postPanelBuildHook(ButtonsPanel<Color> bPanel) {
-		bPanel.setPosition(0, sizeManager.screenHeight);
-		acting = true;
-		bPanel.addAction(Actions.sequence(Actions.moveTo(0, 0, 0.5f), Actions.run(new Runnable() {
-			@Override
-			public void run() {
-				ResumeSaveQuitScreen.this.acting = false;
-			}
-		})));
-	}
-
-	@Override
-	public boolean needActing() {
-		return acting;
-	}
-
-	@Override
-	protected void preAct() {
-		/* We need to redraw the game, to avoid glitches */
-		game.putAll(true);
+		bPanel.setXPadding(1);
+		bPanel.setBackgroundColor(colorCenter.getDefaultBackgroundColor());
+		super.postPanelBuildHook(bPanel);
 	}
 
 	@Override

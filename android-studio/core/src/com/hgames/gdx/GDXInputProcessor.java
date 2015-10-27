@@ -141,8 +141,7 @@ public class GDXInputProcessor implements InputProcessor {
 			return false;
 		}
 
-		game.openResumeSaveQuitMenu();
-
+		game.openResumeSaveQuitMenu(0 < amount ? Direction.DOWN : Direction.UP);
 		return true;
 	}
 

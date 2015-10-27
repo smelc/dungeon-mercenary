@@ -93,21 +93,6 @@ public class GdxApplicationAdapter extends ApplicationAdapter {
 			assert Utils.isEven(mean);
 
 			return chooseCellSize(mean, screenWidth, screenHeight);
-
-			// final int min = Math.min(screenWidth, screenHeight);
-			// int start;
-			// if (min <= 320)
-			// start = 10;
-			// else if (min <= 640)
-			// start = 16;
-			// else if (min <= 1024)
-			// start = 24;
-			// else
-			// start = 32;
-			// if (!Utils.isEven(start))
-			// start++;
-			// /* Recurse */
-			// return chooseCellSize(start, screenWidth, screenHeight);
 		} else {
 			final int sz = Utils.isEven(desiredCellSize) ? desiredCellSize : desiredCellSize - 1;
 			assert Utils.isEven(sz);

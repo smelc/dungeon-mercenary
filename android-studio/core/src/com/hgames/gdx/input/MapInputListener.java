@@ -164,12 +164,8 @@ public class MapInputListener extends InputListener {
 
 	@Override
 	public boolean scrolled(InputEvent event, float x, float y, int amount) {
-		if (amount < 0) {
-			/* Scroll down, let's open the save/quit menu */
-			game.openResumeSaveQuitMenu();
-			return true;
-		} else
-			return false;
+		game.openResumeSaveQuitMenu(amount < 0 ? Direction.DOWN : Direction.UP);
+		return true;
 	}
 
 	private void touchUpOnPlayer(IAnimateElement player) {

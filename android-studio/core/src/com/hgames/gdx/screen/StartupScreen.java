@@ -12,6 +12,7 @@ import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -50,6 +51,11 @@ public class StartupScreen extends AbstractMenuScreen {
 		legend.append("♥", colorCenter.get(255, 0, 0));
 		legend.append(" by smelC", color);
 		bPanel.putBottomRight(legend);
+	}
+
+	@Override
+	protected Direction getSlidingDirection() {
+		return Direction.NONE;
 	}
 
 	@Override
