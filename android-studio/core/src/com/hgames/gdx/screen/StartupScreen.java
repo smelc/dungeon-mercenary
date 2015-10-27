@@ -3,17 +3,13 @@ package com.hgames.gdx.screen;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.panel.ButtonsPanel;
-import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
-import squidpony.squidmath.Coord;
 
 /**
  * The startup screen, shown when the game is launched.
@@ -22,13 +18,13 @@ import squidpony.squidmath.Coord;
  */
 public class StartupScreen extends AbstractMenuScreen {
 
-	public StartupScreen(Coord screenSize, int mapCellSize, HColorCenter<Color> colorCenter) {
-		super(screenSize, mapCellSize, colorCenter);
+	public StartupScreen(ScreenInput<Color> si) {
+		super(si);
 	}
 
 	@Override
-	public @Nullable AbstractScreen<Color> getNext() {
-		return new GameScreen(sizeManager.toScreenSize(), sizeManager.cellSize, colorCenter);
+	public AbstractScreen<Color> getNext() {
+		return new GameScreen(toScreenInput());
 	}
 
 	@Override

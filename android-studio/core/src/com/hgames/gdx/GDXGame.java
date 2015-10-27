@@ -21,6 +21,7 @@ import com.hgames.gdx.panel.ConcreteTextPanel;
 import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.gdx.screen.AbstractScreen;
+import com.hgames.gdx.screen.AbstractScreen.ScreenInput;
 import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
@@ -201,7 +202,8 @@ public class GDXGame extends Game<Color> {
 			return;
 
 		final Coord screenSize = Coord.get(sizeManager.screenWidth, sizeManager.screenHeight);
-		rsqs = new ResumeSaveQuitScreen(screenSize, sizeManager.cellHeight, colorCenter, stage, this) {
+		rsqs = new ResumeSaveQuitScreen(
+				new ScreenInput<Color>(screenSize, sizeManager.cellHeight, colorCenter), stage, this) {
 			@Override
 			protected Direction getSlidingDirection() {
 				return d;

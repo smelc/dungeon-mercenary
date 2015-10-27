@@ -10,13 +10,11 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.hgames.gdx.panel.ButtonsPanel;
 import com.hgames.shared.Utils;
-import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
-import squidpony.squidmath.Coord;
 
 /**
  * A screen that displays a menu.
@@ -30,8 +28,8 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	/* Set to true if this panel slides */
 	protected boolean acting = false;
 
-	public AbstractMenuScreen(Coord screenSize, int mapCellSize, HColorCenter<Color> colorCenter) {
-		super(screenSize, mapCellSize, colorCenter);
+	public AbstractMenuScreen(ScreenInput<Color> si) {
+		super(si);
 	}
 
 	@Override
@@ -101,13 +99,13 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 				buttonsPanel.setPosition(-sizeManager.screenWidth, 0);
 				break;
 			case UP:
-				buttonsPanel.setPosition(0, -sizeManager.screenHeight);
+				buttonsPanel.setPosition(sizeManager.leftMargin, -sizeManager.screenHeight);
 				break;
 			case LEFT:
 				buttonsPanel.setPosition(sizeManager.screenWidth, 0);
 				break;
 			case DOWN:
-				buttonsPanel.setPosition(0, sizeManager.screenHeight);
+				buttonsPanel.setPosition(sizeManager.leftMargin, sizeManager.screenHeight);
 				break;
 			case DOWN_LEFT:
 			case DOWN_RIGHT:
@@ -116,12 +114,14 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 			case UP_RIGHT:
 				throw Utils.newUnmatchedISE(d);
 			}
-			buttonsPanel.addAction(Actions.sequence(Actions.moveTo(0, 0, 0.5f), Actions.run(new Runnable() {
-				@Override
-				public void run() {
-					AbstractMenuScreen.this.acting = false;
-				}
-			})));
+			buttonsPanel.addAction(
+					Actions.sequence(Actions.moveTo(sizeManager.leftMargin, sizeManager.botMargin, 0.5f),
+							Actions.run(new Runnable() {
+								@Override
+								public void run() {
+									AbstractMenuScreen.this.acting = false;
+								}
+							})));
 		}
 	}
 

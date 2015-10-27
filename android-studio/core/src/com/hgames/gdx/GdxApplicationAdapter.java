@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.color.ColorCenter;
 import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.screen.AbstractScreen;
+import com.hgames.gdx.screen.AbstractScreen.ScreenInput;
 import com.hgames.gdx.screen.StartupScreen;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -49,7 +50,7 @@ public class GdxApplicationAdapter extends ApplicationAdapter {
 
 		chosenCellSize = chooseCellSize(desiredCellSize, screenWidth, screenHeight);
 		screenSize = Coord.get(screenWidth, screenHeight);
-		screen = new StartupScreen(screenSize, chosenCellSize, colorCenter);
+		screen = new StartupScreen(new ScreenInput<Color>(screenSize, chosenCellSize, colorCenter));
 	}
 
 	@Override

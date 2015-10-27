@@ -10,11 +10,9 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.panel.ButtonsPanel;
 import com.hgames.shared.Utils;
-import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidmath.Coord;
 
 /**
  * A screen opened from {@link GDXGame}.
@@ -25,9 +23,8 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 
 	protected final GDXGame game;
 
-	public ResumeSaveQuitScreen(Coord screenSize, int mapCellSize, HColorCenter<Color> colorCenter,
-			Stage stage, GDXGame game) {
-		super(screenSize, mapCellSize, colorCenter);
+	public ResumeSaveQuitScreen(ScreenInput<Color> si, Stage stage, GDXGame game) {
+		super(si);
 		this.game = game;
 		this.stage = stage;
 

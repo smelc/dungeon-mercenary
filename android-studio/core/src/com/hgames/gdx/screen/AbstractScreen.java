@@ -36,9 +36,9 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 
 	protected boolean disposed;
 
-	public AbstractScreen(Coord screenSize, int mapCellSize, HColorCenter<T> colorCenter) {
-		this.sizeManager = new ScreenSizeManager(screenSize, mapCellSize);
-		this.colorCenter = colorCenter;
+	public AbstractScreen(ScreenInput<T> si) {
+		this.sizeManager = new ScreenSizeManager(si.screenSize, si.mapCellSize);
+		this.colorCenter = si.colorCenter;
 		this.marginColor = colorCenter.get(30, 30, 30);
 	}
 
@@ -128,5 +128,28 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 		sRender.rect(botLeftX, botLeftY, width, height);
 		sRender.end();
 		sRender.dispose();
+	}
+
+	protected ScreenInput<T> toScreenInput() {
+		return new ScreenInput<T>(sizeManager.toScreenSize(), sizeManager.cellSize, colorCenter);
+	}
+
+	/**
+	 * A dumb container holding the state to build an {@link AbstractScreen}.
+	 * 
+	 * @author Clément Hurlin
+	 */
+	public static class ScreenInput<T> {
+
+		public final Coord screenSize;
+		public final int mapCellSize;
+		public final HColorCenter<T> colorCenter;
+
+		public ScreenInput(Coord screenSize, int mapCellSize, HColorCenter<T> colorCenter) {
+			this.screenSize = screenSize;
+			this.mapCellSize = mapCellSize;
+			this.colorCenter = colorCenter;
+		}
+
 	}
 }
