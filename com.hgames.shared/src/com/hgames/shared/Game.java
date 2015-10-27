@@ -165,6 +165,7 @@ public abstract class Game<T> implements IGame<T> {
 				} else {
 					/* Else 'element' is attacking 'bumpedInto' */
 					solve(element, bumpedInto);
+					putMaps(false);
 					return true;
 				}
 			} else {
@@ -178,6 +179,7 @@ public abstract class Game<T> implements IGame<T> {
 					return false;
 				else {
 					solve(element, other);
+					putMaps(false);
 					putStatusPanel(true, false);
 					return true;
 				}
@@ -208,6 +210,7 @@ public abstract class Game<T> implements IGame<T> {
 						if (weapon && autoPickup)
 							writeInInfoPanel(global.messages.youWield((IWeapon) item, rightHand), null);
 					}
+					putMaps(false);
 					return true;
 				} else {
 					writeInInfoPanel(global.messages.inventoryIsFull(), null);
@@ -216,27 +219,9 @@ public abstract class Game<T> implements IGame<T> {
 			} else
 				return false;
 		case CAN_GO:
-			// final Coord before = element.toCoord();
 			current.move(element, d, map.fg);
-			/*
-			 * The smart version is commented, because it is troublesome to
-			 * debug.
-			 */
-			// if (player)
+			/* Do not try to be smart, it'll bite you back */
 			putMaps(true);
-			// else {
-			// /* Reput maps iff, was or is, in FOV of a player */
-			// Boolean visible = current.visibleByPlayers(element.toCoord());
-			// if (visible == null || visible)
-			// /* Is visible now. false: do not update fov. */
-			// putMaps(false);
-			// else {
-			// visible = current.visibleByPlayers(before);
-			// if (visible == null || visible)
-			// /* Was visible before. false: do not update fov. */
-			// putMaps(false);
-			// }
-			// }
 			return true;
 		}
 		throw Utils.newUnmatchedISE(imr.getKind());

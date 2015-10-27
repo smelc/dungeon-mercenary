@@ -65,12 +65,19 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		buttonsPanel.setXPadding(2);
 		buttonsPanel.setMargin(10);
 		buttonsPanel.setShortcutCharacterColor(colorCenter.getShortcutColor());
-		postPanelBuildHook(buttonsPanel);
+		buttonsPanel.setBackgroundColor(colorCenter.getDefaultBackgroundColor());
+		postPanelBuildHook();
 		stage = buildStage();
 		stage.addActor(buttonsPanel);
 		final InputProcessor pi = buttonsPanel.putAll();
 		Gdx.input.setInputProcessor(pi);
 		stage.draw();
+	}
+
+	@Override
+	public void resume() {
+		if (buttonsPanel != null)
+			buttonsPanel.putAll();
 	}
 
 	/**
@@ -91,7 +98,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	 * Method called after the buttons panel has been built, but before
 	 * displaying it.
 	 */
-	protected void postPanelBuildHook(ButtonsPanel<Color> bPanel) {
+	protected void postPanelBuildHook() {
 		final Direction d = getSlidingDirection();
 		if (d != null && d != Direction.NONE) {
 			switch (d) {

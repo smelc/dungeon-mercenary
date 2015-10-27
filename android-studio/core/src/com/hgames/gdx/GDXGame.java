@@ -134,6 +134,18 @@ public class GDXGame extends Game<Color> {
 			stage.draw();
 	}
 
+	public void pause() {
+		if (rsqs != null)
+			rsqs.dispose();
+
+		clearExtraPanels();
+	}
+
+	public void resume() {
+		rNeeds.pendingResize = true;
+		render(0L);
+	}
+
 	public InputProcessor getInputProcessor() {
 		return inputProcessor;
 	}

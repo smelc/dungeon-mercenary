@@ -8,7 +8,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.gdx.GDXGame;
-import com.hgames.gdx.panel.ButtonsPanel;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.IMessages;
 
@@ -47,10 +46,9 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 	}
 
 	@Override
-	protected void postPanelBuildHook(ButtonsPanel<Color> bPanel) {
-		bPanel.setXPadding(1);
-		bPanel.setBackgroundColor(colorCenter.getDefaultBackgroundColor());
-		super.postPanelBuildHook(bPanel);
+	protected void postPanelBuildHook() {
+		buttonsPanel.setXPadding(1);
+		super.postPanelBuildHook();
 	}
 
 	@Override

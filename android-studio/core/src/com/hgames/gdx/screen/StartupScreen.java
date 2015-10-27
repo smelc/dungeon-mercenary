@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.gdx.panel.ButtonsPanel;
 import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.messages.IMessages;
 
@@ -40,13 +39,13 @@ public class StartupScreen extends AbstractMenuScreen {
 	}
 
 	@Override
-	protected void postPanelBuildHook(ButtonsPanel<Color> bPanel) {
+	protected void postPanelBuildHook() {
 		final Color color = colorCenter.getDefaultTextColor();
 		final IColoredString<Color> legend = new IColoredString.Impl<Color>();
 		legend.append("Coded with ", color);
 		legend.append("♥", colorCenter.get(255, 0, 0));
 		legend.append(" by smelC", color);
-		bPanel.putBottomRight(legend);
+		buttonsPanel.putBottomRight(legend);
 	}
 
 	@Override

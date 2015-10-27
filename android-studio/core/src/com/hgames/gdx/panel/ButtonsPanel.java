@@ -281,8 +281,20 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	/**
 	 * Draws the margin. Because this uses a {@link ShapeRenderer}, margins do
 	 * not move if {@code this} is moved (such as with
-	 * {@link Actions#moveTo(float, float, float)}). Use this method to redraw
-	 * margins.
+	 * {@link Actions#moveTo(float, float, float)}). This method's purpose is to
+	 * draw margins in such a case.
+	 * 
+	 * <p>
+	 * Remember that, when using {@link SquidPanel}s; margins (more generally:
+	 * anything done with {@link ShapeRenderer}) should always be drawn after
+	 * everything else, so when sliding/moving, your code should be like:
+	 * 
+	 * <pre>
+	 * stage.act()   <- if the panel is moving
+	 * stage.draw(); <- of course, 'stage' is the Stage containing {@code this}
+	 * buttonsPanel.putMargins();
+	 * </pre>
+	 * </p>
 	 */
 	public void putMargins() {
 		if (buttons == null)

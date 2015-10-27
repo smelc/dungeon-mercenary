@@ -15,11 +15,13 @@ import com.hgames.shared.color.HColorCenter;
 
 import squidpony.squidmath.Coord;
 
-public class GdxApplicationAdapter extends ApplicationAdapter {
+/**
+ * @author Clément Hurlin
+ */
+public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	protected final HColorCenter<Color> colorCenter = new ColorCenter();
 
-	protected @Nullable GDXGame game;
 	protected @Nullable AbstractScreen<?> screen;
 
 	protected Coord screenSize;
@@ -70,6 +72,12 @@ public class GdxApplicationAdapter extends ApplicationAdapter {
 	@Override
 	public void resize(int width, int height) {
 		// game.resize(width, height);
+	}
+
+	@Override
+	public void resume() {
+		if(screen != null)
+			screen.resume();
 	}
 
 	/**
