@@ -119,8 +119,6 @@ public class MapInputListener extends InputListener {
 				}
 			}
 
-			System.out.println("Receiving: " + x + "," + y);
-
 			final IStackedGridElements sge = l.getGrid().getMap()[x][y];
 			if (sge.isWall())
 				return;

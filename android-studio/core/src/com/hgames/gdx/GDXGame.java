@@ -17,7 +17,7 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.input.MapInputListener;
-import com.hgames.gdx.panel.ConcreteTextPanel;
+import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.gdx.screen.AbstractScreen;
@@ -169,8 +169,7 @@ public class GDXGame extends Game<Color> {
 		final int maxHeight = sizeManager.getVisibleVerticallCellsOfMap() - 1;
 
 		/* Push the new panels */
-		final ConcreteTextPanel<InventoryItemDisplay<Color>> inventoryPanel = new ConcreteTextPanel<InventoryItemDisplay<Color>>(
-				this, maxWidth, maxHeight, content, true);
+		final InventoryPanel inventoryPanel = new InventoryPanel(this, maxWidth, maxHeight, content);
 		final Coord mapBottomLeft = sizeManager.getMapBottomLeft();
 
 		final Coord marginLessCellSize = inventoryPanel.getMarginLessSizeInCells();
@@ -250,7 +249,7 @@ public class GDXGame extends Game<Color> {
 	@Override
 	public boolean isInventoryOpen() {
 		for (Actor a : extraPanels) {
-			if (a instanceof ConcreteTextPanel && ((ConcreteTextPanel<?>) a).isInventory())
+			if (a instanceof InventoryPanel)
 				return true;
 		}
 		return false;
@@ -464,7 +463,7 @@ public class GDXGame extends Game<Color> {
 
 	private @Nullable Actor getInventory() {
 		for (Actor a : extraPanels) {
-			if (a instanceof ConcreteTextPanel && ((ConcreteTextPanel<?>) a).isInventory())
+			if (a instanceof InventoryPanel)
 				return a;
 		}
 		return null;

@@ -10,6 +10,9 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.hgames.gdx.input.HInputListener;
 import com.hgames.shared.IColoredStringProvider;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.color.HColorCenter;
@@ -49,6 +52,12 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 	protected final List<U> content;
 
 	protected @Nullable List<List<U>> display;
+
+	/**
+	 * The width of displayed columns. Used to compute the relation between
+	 * clicks/taps and items.
+	 */
+	protected @Nullable int[] columnsWidths;
 
 	protected final int maxWidth;
 	protected final int maxHeight;
@@ -125,9 +134,59 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 		if (content == null)
 			throw new IllegalStateException("Content must be set before finishing a TextPanel");
 
+		/* This call assigns {@link #columnWidths} */
 		displayText();
 
 		displayMargins(cc, szm);
+
+		addListener(new HInputListener.ForGroupCombinedPanel(this, new InputListener() {
+
+			@Override
+			public boolean touchDown(InputEvent ie, float screenX, float screenY, int pointer, int button) {
+				/* For touchUp to be called */
+				return true;
+			}
+
+			@Override
+			public void touchUp(InputEvent ie, float x, float y, int pointer, int button) {
+				/* Valid cast, because we're behind a HInputListener */
+				final int cellX = (int) x;
+				int i = 0;
+				int next = columnsWidths[i];
+				while (next < cellX && i < columnsWidths.length - 1) {
+					next += columnsWidths[i + 1];
+					i++;
+				}
+				if (i == columnsWidths.length)
+					/* Not found */
+					return;
+				/* Now determine the y */
+				final int cellY = ((int) y)
+						- 1; /* FIXME CH the -1 should not be needed */
+
+				/* The current index, in terms of #content */
+				int cur = 0;
+				int cidx = -1;
+				for (int j = 0; j < display.size(); j++) {
+					cidx++;
+					final List<U> column = display.get(j);
+					if (cidx == i) {
+						/* The column */
+						cur += cellY;
+					} else {
+						assert cidx < i;
+						/* That's not the desired column */
+						cur += column.size();
+					}
+				}
+
+				if (0 <= cur && cur < content.size()) {
+					selected(cur);
+					return;
+				} else
+					return;
+			}
+		}));
 	}
 
 	/**
@@ -141,6 +200,14 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 
 		return Coord.get(actualWidthInCells, actualHeightInCells);
 	}
+
+	/**
+	 * Callback done when the {@code i}-th item is selected/clicked on etc.
+	 * 
+	 * @param i
+	 *            An index in the list given at creation time.
+	 */
+	protected abstract void selected(int i);
 
 	/**
 	 * @param width
@@ -225,8 +292,14 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 		setPanels(buildPanel(actualWidthInCells, actualHeightInCells),
 				buildPanel(actualWidthInCells, actualHeightInCells));
 
+		columnsWidths = new int[display.size()];
+
+		/* The current index in 'columnWidths' */
+		int cidx = -1;
+
 		int xoff = 0;
 		for (List<U> column : display) {
+			cidx++;
 			int y = 0;
 			int xlocal = 0;
 			for (U u : column) {
@@ -249,6 +322,7 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 					xlocal = len;
 				putFG(xoff, y++, cs);
 			}
+			columnsWidths[cidx] = xlocal;
 			xoff += xlocal;
 		}
 
