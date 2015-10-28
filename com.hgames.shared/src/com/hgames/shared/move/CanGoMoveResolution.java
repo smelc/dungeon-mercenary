@@ -2,21 +2,21 @@ package com.hgames.shared.move;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.ItemOrTrap;
+
 /**
  * @author Clément Hurlin
  */
 public class CanGoMoveResolution implements IMoveResolution {
 
-	/**
-	 * The {@link String} to display to the user.
-	 */
-	protected final @Nullable String toShow;
+	/** The item at the destination (if any) */
+	public final @Nullable ItemOrTrap iot;
 
 	/**
-	 * @param toShow
+	 * @param iot
 	 */
-	public CanGoMoveResolution(@Nullable String toShow) {
-		this.toShow = toShow;
+	public CanGoMoveResolution(@Nullable ItemOrTrap iot) {
+		this.iot = iot;
 	}
 
 	@Override

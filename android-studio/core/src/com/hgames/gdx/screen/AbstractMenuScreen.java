@@ -46,7 +46,6 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 			return;
 		}
 
-
 		final List<IColoredString<Color>> buttonsText = buildButtonsText(global.messages);
 		/*
 		 * If values are changed below, or if subclassers can set more
@@ -80,14 +79,25 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 				break;
 			}
 			if (SquidPanelBuilder.cellSizeTooBig(cellSize)) {
-				vCells -= 2;
-				hCells -= 2;
+				if (vCells < hCells)
+					hCells -= 2;
+				else if (hCells < vCells)
+					vCells -= 2;
+				else {
+					assert hCells == vCells;
+					vCells -= 2;
+					hCells -= 2;
+				}
 			} else
 				throw Utils.newBugComputationSize();
 		}
 
 		final SquidPanel bg = buildScreenWideSquidPanel(cellSize);
 		final SquidPanel fg = buildScreenWideSquidPanel(cellSize);
+		/*
+		 * TODO CH: Here 'bg' and 'fg' have a position that indicates the screen
+		 * margins they require. Use that.
+		 */
 		buttonsPanel = new ButtonsPanel<Color>(bg, fg, buttonsText, colorCenter.getButtonsInside(),
 				colorCenter.getButtonsMargin()) {
 			@Override
@@ -106,7 +116,8 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		final InputProcessor pi = buttonsPanel.putAll();
 		Gdx.input.setInputProcessor(pi);
 		stage.draw();
-//		buttonsPanel.putMargins();
+		/* Required for the StartupScreen.. O_o ? */
+		buttonsPanel.putMargins();
 	}
 
 	private int computeVCells(Collection<? extends IColoredString<?>> buttonsText) {

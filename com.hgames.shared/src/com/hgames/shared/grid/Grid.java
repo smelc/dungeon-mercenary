@@ -153,9 +153,9 @@ public class Grid {
 	 * @param sge
 	 */
 	public void set(int x, int y, IStackedGridElements sge) {
-		assert allAtXY(x, y, sge.getAllElements()) : String.format(
+		assert allAtXY(x, y, sge.getAllGridElements()) : String.format(
 				"Placing an element (within %s) at (%d,%d), but the element itself isn't at this position",
-				sge.getAllElements(), x, y);
+				sge.getAllGridElements(), x, y);
 		map[x][y] = sge;
 		charMap[x][y] = sge.toDraw(config);
 		lightResistanceMap[x][y] = computeLightResistance(x, y, sge);

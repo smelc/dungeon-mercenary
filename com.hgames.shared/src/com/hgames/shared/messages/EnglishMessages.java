@@ -5,6 +5,8 @@ import org.eclipse.jdt.annotation.Nullable;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
+import com.hgames.shared.item.Potion;
+import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.Kind;
@@ -123,6 +125,12 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youPickup(Item item) {
+		final String result = pickUpOnRack(true, "", item);
+		return result.replace(" on the rack", "");
+	}
+
+	@Override
 	public String dealtDamageWithTo(IAnimateElement attacker, @Nullable IWeapon w, IAnimateElement attacked) {
 		if (attacker.isPlayer())
 			return playerDealsDamageWithTo(w, attacked);
@@ -158,8 +166,30 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String cannotPickup(Item.Kind ik) {
+		return String.format("You cannot pickup the %s", present(ik));
+	}
+
+	@Override
 	public String emptyInventory() {
 		return "Empty inventory";
+	}
+
+	@Override
+	public String xpotionsOf(int quantity, PotionKind pKind) {
+		if (quantity == 1)
+			return String.format("A %s potion", of(pKind));
+		else
+			return String.format("%d %s potions", quantity, of(pKind));
+	}
+
+	@Override
+	public String of(PotionKind pKind) {
+		switch (pKind) {
+		case HEALTH:
+			return "health";
+		}
+		throw Utils.newUnmatchedISE(pKind);
 	}
 
 	@Override
@@ -253,6 +283,18 @@ public class EnglishMessages implements IMessages {
 		return "of " + present(kind);
 	}
 
+	private String present(Item.Kind ik) {
+		switch (ik) {
+		case ARMOR:
+			return "armor";
+		case POTION:
+			return "potion";
+		case WEAPON:
+			return "weapon";
+		}
+		throw Utils.newUnmatchedISE(ik);
+	}
+
 	private String playerDealsDamageWithTo(@Nullable IWeapon w, IAnimateElement attacked) {
 		final StringBuilder result = new StringBuilder();
 		result.append("You ");
@@ -291,6 +333,9 @@ public class EnglishMessages implements IMessages {
 		switch (item.getItemKind()) {
 		case WEAPON:
 			return present(((IWeapon) item).getWeaponKind());
+		case POTION:
+			final Potion p = (Potion) item;
+			return of(((Potion) item).getPotionKind()) + " " + "potion" + (p.getQuantity() == 1 ? "" : "s");
 		case ARMOR:
 			return present(((IArmor) item).getArmorKind());
 		}

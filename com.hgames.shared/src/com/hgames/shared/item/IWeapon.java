@@ -7,6 +7,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.panel.IColoredString;
 
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.messages.IMessages;
 
@@ -168,7 +169,8 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
-		public IColoredString<IColor> present(IMessages msg, boolean expandRunics) {
+		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
+				boolean expandRunics) {
 			int vanilla = Integer.MIN_VALUE;
 
 			if (runics != null) {
@@ -181,6 +183,9 @@ public interface IWeapon extends Item {
 			}
 
 			final IColoredString<IColor> result = new IColoredString.Impl<IColor>();
+			result.append(toDraw(), cc.toIColor(cc.getColor(this)));
+			result.append(" ", null);
+
 			result.append(vanilla == Integer.MIN_VALUE || vanilla == 0 ? Utils.capitalizeFirst(msg.some(wk))
 					: Utils.capitalizeFirst(msg.some(vanilla, wk)), null);
 

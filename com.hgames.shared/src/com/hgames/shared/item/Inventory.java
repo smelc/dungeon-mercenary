@@ -2,7 +2,9 @@ package com.hgames.shared.item;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 import org.eclipse.jdt.annotation.Nullable;
 
@@ -10,6 +12,7 @@ import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -26,6 +29,11 @@ public class Inventory {
 
 	/** The armors. The worn one is in there. */
 	protected IArmor[] armors;
+
+	protected final int maxNbPotions;
+
+	/** This map should not contain value 0 */
+	protected @Nullable EnumMap<PotionKind, Integer> potions;
 
 	/** If non-{@code null}, it belongs to {@link #weapons}. */
 	protected @Nullable IWeapon firstHand;
@@ -46,8 +54,8 @@ public class Inventory {
 	 *            The maximum number of armors that this inventory accepts. This
 	 *            number includes the armor being worn.
 	 */
-	public Inventory(int nbWeapons, int nbArmors) {
-		this(null, nbWeapons, nbArmors);
+	public Inventory(int nbWeapons, int nbArmors, int nbPotions) {
+		this(null, nbWeapons, nbArmors, nbPotions);
 	}
 
 	/**
@@ -59,13 +67,17 @@ public class Inventory {
 	 * @param nbArmors
 	 *            The maximum number of armors that this inventory accepts. This
 	 *            number includes the armor being worn.
+	 * @param nbPotions
+	 *            The maximum number of potions that this inventory accepts.
+	 *            This
 	 */
-	public Inventory(@Nullable IWeapon wielded, int nbWeapons, int nbArmors) {
+	public Inventory(@Nullable IWeapon wielded, int nbWeapons, int nbArmors, int nbPotions) {
 		if (nbWeapons < 1 && wielded != null)
 			throw new IllegalStateException("Cannot build a 0-space inventory with a wielded weapon");
 		this.firstHand = wielded;
 		this.weapons = new IWeapon[nbWeapons];
 		this.armors = new IArmor[nbArmors];
+		this.maxNbPotions = nbPotions;
 	}
 
 	public @Nullable IArmor getWornArmor() {
@@ -96,6 +108,8 @@ public class Inventory {
 		switch (itemKind) {
 		case WEAPON:
 			return containsNull(weapons);
+		case POTION:
+			return getNbPotions() < maxNbPotions;
 		case ARMOR:
 			return containsNull(armors);
 		}
@@ -115,6 +129,16 @@ public class Inventory {
 				return;
 			} else
 				throw new IllegalStateException("This inventory cannot receive an additional weapon");
+		case POTION:
+			final PotionKind pKind = ((Potion) item).getPotionKind();
+			if (potions == null)
+				potions = new EnumMap<PotionKind, Integer>(PotionKind.class);
+			Integer i = potions.get(pKind);
+			if (i == null)
+				i = 0;
+			i++;
+			potions.put(pKind, i);
+			return;
 		case ARMOR:
 			if (add(armors, (IArmor) item))
 				return;
@@ -132,26 +156,36 @@ public class Inventory {
 		final IColor wielded = new IColor.Impl(30, 30, 30);
 
 		if (firstHand != null) {
-			InventoryItemDisplay<IColor> d = toDisplay(msg, false, firstHand);
+			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, false, firstHand);
 			d = d.append(new IColoredString.Impl<IColor>(" (in right hand)", wielded));
 			result.add(d);
 		}
 		if (secondHand != null) {
-			InventoryItemDisplay<IColor> d = toDisplay(msg, false, secondHand);
+			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, false, secondHand);
 			d = d.append(new IColoredString.Impl<IColor>(" (in left hand)", wielded));
 			result.add(d);
 		}
 		if (wornArmor != null)
-			result.add(toDisplay(msg, false, wornArmor));
+			result.add(toDisplay(cc, msg, false, wornArmor));
 
 		for (Item w : weapons) {
 			if (w != null && w != firstHand && w != secondHand)
-				result.add(toDisplay(msg, false, w));
+				result.add(toDisplay(cc, msg, false, w));
 		}
 
 		for (Item a : armors) {
 			if (a != null && a != wornArmor)
-				result.add(toDisplay(msg, false, a));
+				result.add(toDisplay(cc, msg, false, a));
+		}
+
+		if (potions != null) {
+			for (Map.Entry<PotionKind, Integer> entry : potions.entrySet()) {
+				final Integer q = entry.getValue();
+				if (q == 0)
+					/* Should not happen */
+					continue;
+				result.add(toDisplay(cc, msg, false, Potions.newPotion(entry.getKey(), q)));
+			}
 		}
 
 		if (result.isEmpty()) {
@@ -167,6 +201,15 @@ public class Inventory {
 		final List<Item> result = new ArrayList<>();
 		addAll(result, weapons);
 		addAll(result, armors);
+		if (potions != null) {
+			for (PotionKind pKind : potions.keySet()) {
+				final int quantity = potions.get(pKind);
+				if (quantity == 0)
+					/* Should not happen */
+					continue;
+				result.add(Potions.newPotion(pKind, quantity));
+			}
+		}
 		return result;
 	}
 
@@ -186,8 +229,18 @@ public class Inventory {
 		return result;
 	}
 
-	protected InventoryItemDisplay<IColor> toDisplay(IMessages msg, boolean expandRunics, Item i) {
-		return new InventoryItemDisplay<IColor>(i, i.present(msg, expandRunics));
+	protected int getNbPotions() {
+		int result = 0;
+		if (potions != null) {
+			for (Integer v : potions.values())
+				result += v;
+		}
+		return result;
+	}
+
+	protected InventoryItemDisplay<IColor> toDisplay(HColorCenter<?> cc, IMessages msg, boolean expandRunics,
+			Item i) {
+		return new InventoryItemDisplay<IColor>(i, i.presentInInventory(cc, msg, expandRunics));
 	}
 
 	protected void addAll(Collection<Item> acc, Item[] items) {

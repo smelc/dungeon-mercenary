@@ -1,18 +1,20 @@
 package com.hgames.shared.item;
 
-import squidpony.panel.IColoredString;
-
+import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.messages.IMessages;
+
+import squidpony.panel.IColoredString;
 
 /**
  * The interface of items.
  * 
  * @author Clément Hurlin
  */
-public interface Item extends IColorProvider {
+public interface Item extends IColorProvider, ItemOrTrap {
 
 	/**
 	 * @return The character representing this item.
@@ -22,10 +24,10 @@ public interface Item extends IColorProvider {
 	/**
 	 * @param msg
 	 * @param expandRunics
-	 * @return The text to display to the user for this item (for example in the
-	 *         inventory).
+	 * @return The text to display to the user for this item in the inventory.
 	 */
-	public IColoredString<IColor> present(IMessages msg, boolean expandRunics);
+	public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
+			boolean expandRunics);
 
 	/**
 	 * @return The kind of {@code this}. Allows to safely cast {@code this}.
@@ -38,7 +40,7 @@ public interface Item extends IColorProvider {
 	 * @author Clément Hurlin
 	 */
 	public static enum Kind {
-		ARMOR, WEAPON;
+		ARMOR, POTION, WEAPON;
 	}
 
 	/**
@@ -47,8 +49,18 @@ public interface Item extends IColorProvider {
 	public static abstract class Skeleton implements Item {
 
 		@Override
-		public final IColorProvider.Kind getColorProviderKind() {
+		public IColorProvider.Kind getColorProviderKind() {
 			return IColorProvider.Kind.ITEM;
+		}
+
+		@Override
+		public final boolean isItem() {
+			return true;
+		}
+
+		@Override
+		public final boolean isTrap() {
+			return false;
 		}
 
 		@Override
@@ -72,6 +84,8 @@ public interface Item extends IColorProvider {
 			switch (i.getItemKind()) {
 			case WEAPON:
 				return ((IWeapon) i).nbRunics();
+			case POTION:
+				return 0;
 			case ARMOR:
 				return ((IArmor) i).nbRunics();
 			}

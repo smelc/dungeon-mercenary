@@ -49,7 +49,8 @@ public class Monsters {
 		 * @return A kobold at (0, 0).
 		 */
 		public IAnimateElement newKobold(ITeam team, MonsterAIState mas) {
-			return build(IRace.VANILLA_MONSTER, team, MKind.KOBOLD, KOBOLD_HEALTH, mas, null, null);
+			return build(IRace.VANILLA_MONSTER, team, MKind.KOBOLD, KOBOLD_HEALTH, mas, null,
+					Inventories.KOBOLD_INVENTORY);
 		}
 
 		/**
@@ -62,11 +63,11 @@ public class Monsters {
 		}
 
 		protected IAnimateElement build(IRace race, ITeam team, MKind mkind, int health, MonsterAIState mas,
-				@Nullable Attributes attrs, @Nullable Inventory inventory) {
+				@Nullable Attributes attrs, Inventory inventory) {
 			final IAnimateElement ae = new IAnimateElement.Impl(race, global.messages.present(mkind), mkind,
 					health, team, mas, attrs);
-			if (inventory != null)
-				ae.setInventory(inventory);
+			assert inventory != null;
+			ae.setInventory(inventory);
 			return ae;
 		}
 	}

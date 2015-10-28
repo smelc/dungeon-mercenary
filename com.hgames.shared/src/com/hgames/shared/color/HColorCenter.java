@@ -13,6 +13,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IInanimateElement;
 import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.item.Potion;
 
 import squidpony.IColorCenter;
 import squidpony.panel.IColoredString;
@@ -67,7 +68,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 * @return The color for characters that are shortcuts.
 	 */
 	public T getShortcutColor();
-	
+
 	/**
 	 * Method that should be called before the first usage, and to change the
 	 * theme later on.
@@ -182,6 +183,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			}
 			case ITEM:
 				return item;
+			case POTION:
+				final Potion p = (Potion) icp.toIColorProvider();
+				return p.getPotionKind().toColor(this);
 			case TORCH:
 				return get(255, 0, 0);
 			}

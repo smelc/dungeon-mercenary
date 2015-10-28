@@ -1,0 +1,86 @@
+package com.hgames.shared.item;
+
+import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.color.IColor;
+import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.messages.IMessages;
+
+import squidpony.IColorCenter;
+import squidpony.panel.IColoredString;
+
+/**
+ * @author Clément Hurlin
+ */
+public interface Potion extends Item {
+
+	public PotionKind getPotionKind();
+
+	/**
+	 * @return The number of potions, in this... potion. Because potions can be
+	 *         stacked.
+	 */
+	public int getQuantity();
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static enum PotionKind {
+		HEALTH;
+
+		public <T> T toColor(IColorCenter<T> cc) {
+			switch (this) {
+			case HEALTH:
+				return cc.get(255, 0, 0);
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+	}
+
+	/**
+	 * The skeletal implementation of potions.
+	 * 
+	 * @author Clément Hurlin
+	 */
+	static abstract class Skeleton extends Item.Skeleton implements Potion {
+
+		protected final PotionKind pKind;
+		protected int quantity;
+
+		protected Skeleton(PotionKind pKind, int quantity) {
+			this.pKind = pKind;
+			this.quantity = quantity;
+		}
+
+		@Override
+		public final Item.Kind getItemKind() {
+			return Item.Kind.POTION;
+		}
+
+		@Override
+		public IColorProvider.Kind getColorProviderKind() {
+			return IColorProvider.Kind.POTION;
+		}
+
+		@Override
+		public final PotionKind getPotionKind() {
+			return pKind;
+		}
+
+		@Override
+		public int getQuantity() {
+			return quantity;
+		}
+
+		@Override
+		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
+				boolean expandRunics) {
+			final IColoredString<IColor> buf = new IColoredString.Impl<IColor>();
+			buf.append(toDraw(), cc.toIColor(cc.getColor(this)));
+			buf.append(" ", null);
+			buf.append(msg.xpotionsOf(getQuantity(), getPotionKind()), null);
+			return buf;
+		}
+
+	}
+}

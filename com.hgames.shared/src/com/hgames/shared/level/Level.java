@@ -15,16 +15,6 @@ import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.panel.ISquidPanel;
-import squidpony.squidai.DijkstraMap;
-import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.LOS;
-import squidpony.squidgrid.iterator.SquidIterator;
-import squidpony.squidgrid.iterator.SquidIterators;
-import squidpony.squidgrid.mapping.DungeonGenerator;
-import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
-
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.SizeManager;
@@ -49,6 +39,7 @@ import com.hgames.shared.gridelement.StepEffect;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.IWeapon;
+import com.hgames.shared.item.Potion;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
@@ -57,6 +48,16 @@ import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.team.ITeam;
+
+import squidpony.panel.ISquidPanel;
+import squidpony.squidai.DijkstraMap;
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.LOS;
+import squidpony.squidgrid.iterator.SquidIterator;
+import squidpony.squidgrid.iterator.SquidIterators;
+import squidpony.squidgrid.mapping.DungeonGenerator;
+import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * A level, at some depth.
@@ -243,6 +244,8 @@ public class Level<T> {
 
 		if (lg.placeStartingRack(depth))
 			placeStartingRack(lg, stable, iig);
+
+		placePotions(iig, stable);
 	}
 
 	/**
@@ -299,24 +302,26 @@ public class Level<T> {
 		final IStackedGridElements sgedest = grid.getMap()[xdest][ydest];
 
 		if (sgedest == null) {
+			/* Should not happen */
 			return new CanGoMoveResolution(null);
-		} else {
-			switch (sgedest.getKind()) {
-			case STACKABLE:
-				final IAnimateElement walking = ((IStackedGridElements.Stackable) sgedest).getWalker();
-				if (walking == null)
-					return new CanGoMoveResolution(null);
-				else
-					return new BumpAnimateMoveResolution(walking);
-			case WALL:
-				final IStackedGridElements.Wall w = (IStackedGridElements.Wall) sgedest;
-				if (w.hasItemOnRack())
-					return new BumpInanimateFilledRackMoveResolution(w);
-				else
-					return new BumpInanimateMoveResolution(detail.getRandomElement(messages.bumpIntoWall()));
-			}
-			throw new IllegalStateException("Unmatched kind: " + sgedest.getKind());
 		}
+
+		switch (sgedest.getKind()) {
+		case STACKABLE:
+			final IStackedGridElements.Stackable stackdest = (IStackedGridElements.Stackable) sgedest;
+			final IAnimateElement walking = stackdest.getWalker();
+			if (walking == null)
+				return new CanGoMoveResolution(stackdest.getOnFloor());
+			else
+				return new BumpAnimateMoveResolution(walking);
+		case WALL:
+			final IStackedGridElements.Wall w = (IStackedGridElements.Wall) sgedest;
+			if (w.hasItemOnRack())
+				return new BumpInanimateFilledRackMoveResolution(w);
+			else
+				return new BumpInanimateMoveResolution(detail.getRandomElement(messages.bumpIntoWall()));
+		}
+		throw new IllegalStateException("Unmatched kind: " + sgedest.getKind());
 	}
 
 	/**
@@ -677,8 +682,8 @@ public class Level<T> {
 				else if (config.isEmpty(c)) {
 					result[x][y] = new IStackedGridElements.Stackable(config);
 				} else
-					throw new IllegalStateException(String.format(
-							"Unrecognized character in (should be monsterless) map: %c", c));
+					throw new IllegalStateException(
+							String.format("Unrecognized character in (should be monsterless) map: %c", c));
 			}
 		}
 
@@ -790,6 +795,30 @@ public class Level<T> {
 		}
 	}
 
+	protected void placePotions(IItemGenerator iig, RNG stable) {
+		final Iterator<Potion> potions = iig.getPotions(stable, 1).iterator();
+		final IStackedGridElements[][] map = grid.getMap();
+		nextPotion: while (potions.hasNext()) {
+			final Potion next = potions.next();
+			int frustration = 0;
+			while (frustration < 32) {
+				final Coord c = stable.getRandomElement(walkables);
+				final IStackedGridElements sge = map[c.x][c.y];
+				if (!sge.isWall()) {
+					final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+					if (stack.getOnFloor() == null) {
+						final IStackedGridElements.Stackable novel = stack.add(null, null, null, next, null);
+						grid.set(c.x, c.y, novel);
+						continue nextPotion;
+					}
+				}
+				/* else should not happen */
+
+				frustration++;
+			}
+		}
+	}
+
 	private Coord generateStartingArch() {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
@@ -844,8 +873,8 @@ public class Level<T> {
 		}
 
 		final IMonsterGenerator monsterGenerator = lg.getMonsterGenerator(depth);
-		final Set<IAnimateElement> monstersToPut = new HashSet<>(monsterGenerator.getMonsters(detail,
-				lg.getNumberOfMonsters(depth)));
+		final Set<IAnimateElement> monstersToPut = new HashSet<>(
+				monsterGenerator.getMonsters(detail, lg.getNumberOfMonsters(depth)));
 		final Set<IAnimateElement> result = new HashSet<>(monstersToPut.size());
 		/*
 		 * I don't cache the grid's map, because it is muted within the loop.
@@ -940,7 +969,9 @@ public class Level<T> {
 
 		public final HColorCenter<T> icf;
 
-		/** Arrays in this object have the size of the number of visible cells */
+		/**
+		 * Arrays in this object have the size of the number of visible cells
+		 */
 		public final Level.Layers<T> layers;
 
 		/** This array has the map's size */

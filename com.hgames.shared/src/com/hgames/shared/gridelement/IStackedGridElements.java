@@ -12,6 +12,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
 
+import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
@@ -58,7 +59,7 @@ public interface IStackedGridElements {
 	 * 
 	 * @return All elements at this cell.
 	 */
-	public Collection<IGridElement> getAllElements();
+	public Collection<IGridElement> getAllGridElements();
 
 	/**
 	 * @return The teams that have seen this cell.
@@ -140,7 +141,7 @@ public interface IStackedGridElements {
 		protected final @Nullable IGridElement above;
 		protected final @Nullable IAnimateElement rider;
 		protected final @Nullable IAnimateElement walker;
-		protected final @Nullable IGridElement onFloor;
+		protected final @Nullable ItemOrTrap onFloor;
 		protected final @Nullable IGridElement below;
 
 		protected @Nullable LiquidOrPlant lop;
@@ -180,7 +181,7 @@ public interface IStackedGridElements {
 		 */
 		public Stackable(IGridConfiguration gridConfig, @Nullable IGridElement above,
 				@Nullable IAnimateElement onWalker, @Nullable IAnimateElement walking,
-				@Nullable IGridElement onFloor, @Nullable IGridElement below, @Nullable LiquidOrPlant lop) {
+				@Nullable ItemOrTrap onFloor, @Nullable IGridElement below, @Nullable LiquidOrPlant lop) {
 			this.gridConfig = gridConfig;
 
 			this.above = above;
@@ -220,7 +221,7 @@ public interface IStackedGridElements {
 		 * @return The element on the floor, if any. For example traps and walls
 		 *         are there.
 		 */
-		public @Nullable IGridElement getOnFloor() {
+		public @Nullable ItemOrTrap getOnFloor() {
 			return onFloor;
 		}
 
@@ -234,7 +235,7 @@ public interface IStackedGridElements {
 		}
 
 		@Override
-		public Collection<IGridElement> getAllElements() {
+		public Collection<IGridElement> getAllGridElements() {
 			final List<IGridElement> result = new ArrayList<>(getNbElements());
 			if (above != null)
 				result.add(above);
@@ -242,8 +243,6 @@ public interface IStackedGridElements {
 				result.add(rider);
 			if (walker != null)
 				result.add(walker);
-			if (onFloor != null)
-				result.add(onFloor);
 			if (below != null)
 				result.add(below);
 			return result;
@@ -310,11 +309,11 @@ public interface IStackedGridElements {
 		 * @return A variant of {@code this} where stuff has been added.
 		 */
 		public IStackedGridElements.Stackable add(IGridElement above, IAnimateElement rider,
-				IAnimateElement walker, IGridElement onFloor, IGridElement below) {
+				IAnimateElement walker, ItemOrTrap onFloor, IGridElement below) {
 			final IGridElement a;
 			final IAnimateElement r;
 			final IAnimateElement w;
-			final IGridElement o;
+			final ItemOrTrap o;
 			final IGridElement b;
 
 			if (above == null)
@@ -392,9 +391,9 @@ public interface IStackedGridElements {
 		 */
 		public IStackedGridElements.Stackable remove(boolean above, boolean rider, boolean walker,
 				boolean onFloor, boolean belowFloor) {
-			final IStackedGridElements.Stackable result = new Stackable(gridConfig,
-					above ? null : this.above, rider ? null : this.rider, walker ? null : this.walker,
-					onFloor ? null : this.onFloor, belowFloor ? null : this.below, lop);
+			final IStackedGridElements.Stackable result = new Stackable(gridConfig, above ? null : this.above,
+					rider ? null : this.rider, walker ? null : this.walker, onFloor ? null : this.onFloor,
+					belowFloor ? null : this.below, lop);
 			result.setBloodSpatterLevel(bloodSpatter);
 			return result;
 		}
@@ -433,8 +432,8 @@ public interface IStackedGridElements {
 
 		@Override
 		public char toDraw(IGridConfiguration gc) {
-			final IGridElement ge = toDraw();
-			if (ge == null) {
+			final Object o = toDraw();
+			if (o == null) {
 				if (lop == null)
 					return gc.getEmpty();
 				switch (lop.kind) {
@@ -446,14 +445,26 @@ public interface IStackedGridElements {
 					throw Utils.newImplementMeISE();
 				}
 				throw Utils.newUnmatchedISE(lop.kind);
-			} else
-				return ge.getSymbol();
+			} else if (o instanceof IGridElement) {
+				return ((IGridElement) o).getSymbol();
+			} else if (o instanceof ItemOrTrap) {
+				final ItemOrTrap iot = (ItemOrTrap) o;
+				if (iot.isItem()) {
+					final Item i = (Item) iot;
+					return i.toDraw();
+				} else
+					throw Utils.newImplementMeISE();
+			} else {
+				System.err.println(String.format("Unexpected case in %s.getFGColorProvider",
+						getClass().getSimpleName()));
+				return gc.getEmpty();
+			}
 		}
 
 		@Override
 		public @Nullable IColorProvider getFGColorProvider() {
-			final IGridElement ge = toDraw();
-			if (ge == null)
+			final Object o = toDraw();
+			if (o == null) {
 				if (lop != null && 0 < bloodSpatter) {
 					/* Need to combine */
 					return new IColorProvider.Combination(lop,
@@ -464,8 +475,19 @@ public interface IStackedGridElements {
 					return IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
 				else
 					return null;
-			else
+			} else if (o instanceof IGridElement) {
+				final IGridElement ge = (IGridElement) o;
 				return ge;
+			} else if (o instanceof ItemOrTrap) {
+				final ItemOrTrap iot = (ItemOrTrap) o;
+				return iot;
+			} else if (o instanceof IColorProvider) {
+				return (@Nullable IColorProvider) o;
+			} else {
+				System.err.println(String.format("Unexpected case in %s.getFGColorProvider",
+						getClass().getSimpleName()));
+				return null;
+			}
 		}
 
 		@Override
@@ -474,17 +496,9 @@ public interface IStackedGridElements {
 				bloodSpatter++;
 		}
 
-		protected @Nullable IGridElement toDraw() {
-			if (above != null)
-				return above;
-			if (rider != null)
-				return above;
-			else if (walker != null)
-				return walker;
-			else if (onFloor != null)
-				return onFloor;
-			else
-				return null;
+		@Override
+		public final Kind getKind() {
+			return Kind.STACKABLE;
 		}
 
 		protected int getNbElements() {
@@ -506,9 +520,18 @@ public interface IStackedGridElements {
 			bloodSpatter = i;
 		}
 
-		@Override
-		public Kind getKind() {
-			return Kind.STACKABLE;
+		/** Either an IGridElement or an ItemOrTrap */
+		private @Nullable Object toDraw() {
+			if (above != null)
+				return above;
+			if (rider != null)
+				return above;
+			else if (walker != null)
+				return walker;
+			else if (onFloor != null)
+				return onFloor;
+			else
+				return null;
 		}
 	}
 
@@ -590,7 +613,7 @@ public interface IStackedGridElements {
 		}
 
 		@Override
-		public Collection<IGridElement> getAllElements() {
+		public Collection<IGridElement> getAllGridElements() {
 			if (ge == null)
 				return Collections.emptyList();
 			else {

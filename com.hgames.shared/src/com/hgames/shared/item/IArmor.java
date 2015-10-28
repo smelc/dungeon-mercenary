@@ -2,11 +2,12 @@ package com.hgames.shared.item;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.panel.IColoredString;
-
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.messages.IMessages;
+
+import squidpony.panel.IColoredString;
 
 /**
  * @author Clément Hurlin
@@ -31,7 +32,7 @@ public interface IArmor extends Item {
 	 * @author Clément Hurlin
 	 */
 	public static enum Kind {
-		LEATHER, PLATE, SCALE_MAIL, ;
+		LEATHER, PLATE, SCALE_MAIL,;
 
 		/**
 		 * @return The defense that this kind of armor provides.
@@ -99,7 +100,8 @@ public interface IArmor extends Item {
 		}
 
 		@Override
-		public IColoredString<IColor> present(IMessages msg, boolean expandRunics) {
+		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
+				boolean expandRunics) {
 			final IColoredString<IColor> result = new IColoredString.Impl<IColor>();
 			result.append("armor", null);
 			return result;

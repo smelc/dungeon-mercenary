@@ -66,7 +66,7 @@ public interface IAnimateElement extends IGridElement {
 	/**
 	 * @return The inventory of this creature or {@code null} if none.
 	 */
-	public @Nullable Inventory getInventory();
+	public Inventory getInventory();
 
 	public void setInventory(Inventory i);
 
@@ -122,7 +122,7 @@ public interface IAnimateElement extends IGridElement {
 
 		protected @Nullable IGroup group;
 
-		protected @Nullable Inventory inventory;
+		protected Inventory inventory;
 
 		/**
 		 * An element, at {@code (0,0)}.
@@ -245,12 +245,13 @@ public interface IAnimateElement extends IGridElement {
 		}
 
 		@Override
-		public @Nullable Inventory getInventory() {
+		public Inventory getInventory() {
 			return inventory;
 		}
 
 		@Override
 		public void setInventory(Inventory i) {
+			assert i != null;
 			this.inventory = i;
 		}
 
@@ -287,8 +288,7 @@ public interface IAnimateElement extends IGridElement {
 				mass = "";
 			else
 				mass = " (" + mas.getState() + ")";
-			return String.format("%s (%c) at %d,%d (%d health)%s", name, getSymbol(), x, y, health,
-					mass);
+			return String.format("%s (%c) at %d,%d (%d health)%s", name, getSymbol(), x, y, health, mass);
 		}
 
 	}

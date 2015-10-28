@@ -4,23 +4,25 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import squidpony.squidmath.RNG;
-
 import com.hgames.shared.Global;
 import com.hgames.shared.color.GreyCastleGridColors;
-import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.IRunicsGenerator;
 import com.hgames.shared.item.IWeapon;
-import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Potion;
+import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.item.Potions;
 import com.hgames.shared.item.Weapons;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
+
+import squidpony.squidmath.RNG;
 
 /**
  * The level generator for {@code and my axe}.
@@ -107,14 +109,6 @@ public class AMALevelGenerator implements LevelGenerator {
 			protected final IRunicsGenerator runicsGen = new IRunicsGenerator.Impl();
 
 			@Override
-			public Collection<Item> getItems(RNG stable, int nb) {
-				/*
-				 * FIXME CH. Change that when adding other items than weapons.
-				 */
-				return new ArrayList<Item>(getWeapons(stable, nb));
-			}
-
-			@Override
 			public Collection<IWeapon> getWeapons(RNG stable, int nb) {
 				final List<IWeapon> result = new ArrayList<IWeapon>(nb);
 				for (int i = 0; i < nb; i++) {
@@ -127,6 +121,14 @@ public class AMALevelGenerator implements LevelGenerator {
 				return result;
 			}
 
+			@Override
+			public Collection<Potion> getPotions(RNG stable, int nb) {
+				final List<Potion> result = new ArrayList<Potion>(nb);
+				/* There's a potion of health per level */
+				result.add(Potions.newPotion(PotionKind.HEALTH, 1));
+				/* That's it for now */
+				return result;
+			}
 		};
 	}
 

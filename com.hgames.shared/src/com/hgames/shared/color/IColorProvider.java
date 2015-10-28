@@ -1,8 +1,8 @@
 package com.hgames.shared.color;
 
-import squidpony.IColorCenter;
-
 import com.hgames.shared.gridelement.LiquidOrPlant;
+
+import squidpony.IColorCenter;
 
 /**
  * How to determine the color of an object. Objects that implements this
@@ -33,8 +33,10 @@ public interface IColorProvider {
 		LIQUID_OR_PLANT,
 		/** The kind identifying {@code IGridElement}. */
 		GRID_ELEMENT,
-		/** The kind identifying {@code Item}. */
+		/** The kind identifying {@code Item} (except for potions). */
 		ITEM,
+		/** The kind identifying {@code IPotion}. */
+		POTION,
 		/** The kind identifying {@code ITorch}. */
 		TORCH;
 	}

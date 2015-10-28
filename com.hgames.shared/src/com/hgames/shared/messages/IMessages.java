@@ -4,6 +4,7 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
+import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Item;
@@ -72,6 +73,8 @@ public interface IMessages {
 	 */
 	public String pickUpOnRack(boolean you, String name, Item item);
 
+	public String youPickup(Item item);
+
 	public String yourTeammateLikesThisCaress();
 
 	public String health();
@@ -89,7 +92,11 @@ public interface IMessages {
 
 	public String inventoryIsFull();
 
+	public String cannotPickup(Item.Kind ik);
+
 	public String emptyInventory();
+
+	public String xpotionsOf(int quantity, PotionKind pKind);
 
 	public String cellSize(int cellSize);
 
@@ -112,5 +119,7 @@ public interface IMessages {
 	public String present(IArmor.Kind rkind);
 
 	public String of(IRunic.Kind kind);
+
+	public String of(PotionKind pKind);
 
 }

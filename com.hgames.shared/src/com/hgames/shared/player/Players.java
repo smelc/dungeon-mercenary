@@ -28,7 +28,7 @@ public class Players {
 	}
 
 	protected static Inventory createInitialPlayerInventory() {
-		return new Inventory(4, 3);
+		return new Inventory(4, 3, 8);
 	}
 
 }

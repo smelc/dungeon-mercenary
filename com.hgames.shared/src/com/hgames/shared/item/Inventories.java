@@ -10,18 +10,18 @@ import org.eclipse.jdt.annotation.Nullable;
 public class Inventories {
 
 	/* 2 -> 5 damage */
-	public static final Inventory GOBLIN_INVENTORY = newSingleWieldedWeaponInventory(Weapons
-			.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(1, 4, 1)));
+	public static final Inventory GOBLIN_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(1, 4, 1)));
 
 	/* 1 -> 4 damage */
-	public static final Inventory KOBOLD_INVENTORY = newSingleWieldedWeaponInventory(Weapons
-			.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 4, 1)));
+	public static final Inventory KOBOLD_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 4, 1)));
 
 	/* 1 -> 3 damage */
-	public static final Inventory RAT_INVENTORY = newSingleWieldedWeaponInventory(Weapons
-			.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 3, 1)));
+	public static final Inventory RAT_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 3, 1)));
 
 	public static Inventory newSingleWieldedWeaponInventory(@Nullable IWeapon weapon) {
-		return new Inventory(weapon, 1, 0);
+		return new Inventory(weapon, 1, 0, 0);
 	}
 }

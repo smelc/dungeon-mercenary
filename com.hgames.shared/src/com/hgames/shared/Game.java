@@ -17,6 +17,7 @@ import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
+import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
@@ -28,6 +29,7 @@ import com.hgames.shared.mouse.IMouseListener;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
+import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.panel.InfoPanel;
@@ -190,35 +192,60 @@ public abstract class Game<T> implements IGame<T> {
 			if (msg != null && player)
 				writeInInfoPanel(msg, null);
 			return false;
-		case BUMP_INANIMATE_FILLED_RACK:
+		case BUMP_INANIMATE_FILLED_RACK: {
 			final BumpInanimateFilledRackMoveResolution bifrmr = (BumpInanimateFilledRackMoveResolution) imr;
 			final Item item = bifrmr.wall.getItemOnRack();
 			final Inventory inventory = element.getInventory();
-			if (inventory != null) {
-				if (inventory.acceptAdditional(item.getItemKind())) {
-					final boolean weapon = item.getItemKind() == Item.Kind.WEAPON;
-					final boolean autoPickup = inventory.isFirstHandFree() || inventory.isSecondHandFree();
-					final boolean rightHand = inventory.isFirstHandFree();
-					inventory.add(item);
-					bifrmr.wall.replaceItemOnRack(null);
-					final Coord rack = element.toCoord().translate(d);
-					current.getGrid().updateCharMap(rack.x, rack.y);
-					if (element.isPlayer()) {
-						writeInInfoPanel(
-								global.messages.pickUpOnRack(players.size() == 1, element.getName(), item),
-								null);
-						if (weapon && autoPickup)
-							writeInInfoPanel(global.messages.youWield((IWeapon) item, rightHand), null);
-					}
-					putMaps(false);
-					return true;
-				} else {
-					writeInInfoPanel(global.messages.inventoryIsFull(), null);
-					return false;
+			assert inventory != null;
+			if (inventory.acceptAdditional(item.getItemKind())) {
+				final boolean weapon = item.getItemKind() == Item.Kind.WEAPON;
+				final boolean autoPickup = inventory.isFirstHandFree() || inventory.isSecondHandFree();
+				final boolean rightHand = inventory.isFirstHandFree();
+				inventory.add(item);
+				bifrmr.wall.replaceItemOnRack(null);
+				final Coord rack = element.toCoord().translate(d);
+				current.getGrid().updateCharMap(rack.x, rack.y);
+				if (element.isPlayer()) {
+					writeInInfoPanel(
+							global.messages.pickUpOnRack(players.size() == 1, element.getName(), item), null);
+					if (weapon && autoPickup)
+						writeInInfoPanel(global.messages.youWield((IWeapon) item, rightHand), null);
 				}
-			} else
+				putMaps(false);
+				return true;
+			} else {
+				writeInInfoPanel(global.messages.inventoryIsFull(), null);
 				return false;
+			}
+		}
 		case CAN_GO:
+			final CanGoMoveResolution cgmr = (CanGoMoveResolution) imr;
+			if (cgmr.iot != null) {
+				if (cgmr.iot.isItem()) {
+					/* Try to pick up */
+					final Inventory inventory = element.getInventory();
+					final Item item = (Item) cgmr.iot;
+					final Item.Kind ik = item.getItemKind();
+					if (inventory.acceptAdditional(ik)) {
+						/* Effectively pick up */
+						inventory.add(item);
+						final Grid grid = current.getGrid();
+						final Coord dest = element.toCoord().translate(d);
+						final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) grid
+								.getMap()[dest.x][dest.y];
+						assert stack.getOnFloor() == item;
+						grid.set(dest.x, dest.y, stack.remove(false, false, false, true, false));
+						writeInInfoPanel(global.messages.youPickup(item), null);
+					} else {
+						/* Cannot pick up */
+						if (player)
+							writeInInfoPanel(global.messages.cannotPickup(ik), null);
+					}
+				} else {
+					assert cgmr.iot.isTrap();
+					throw Utils.newImplementMeISE();
+				}
+			}
 			current.move(element, d, map.fg);
 			/* Do not try to be smart, it'll bite you back */
 			putMaps(true);
