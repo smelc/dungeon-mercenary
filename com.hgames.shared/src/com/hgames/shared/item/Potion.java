@@ -38,6 +38,16 @@ public interface Potion extends Item {
 	}
 
 	/**
+	 * Actions that are possible from the inventory.
+	 * 
+	 * @author Clément Hurlin
+	 */
+	public static enum PotionActionKind {
+		/* This order is the one of the corresponding buttons */
+		DRINK, THROW, DROP
+	}
+
+	/**
 	 * The skeletal implementation of potions.
 	 * 
 	 * @author Clément Hurlin

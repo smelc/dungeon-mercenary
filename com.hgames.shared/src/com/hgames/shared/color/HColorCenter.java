@@ -64,6 +64,14 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 	public T getDefaultBackgroundColor();
 
+	public T getInventoryBorderColor();
+
+	public T getInventoryBackgroundColor();
+
+	public T getActionPanelBorderColor();
+
+	public T getActionPanelBackgroundColor();
+
 	/**
 	 * @return The color for characters that are shortcuts.
 	 */
@@ -97,7 +105,14 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		protected @Nullable ILevelColors<T> gridColors;
 
+		protected final T inventoryBorderColor;
+		protected final T inventoryBackgroundColor;
+
+		protected final T actionPanelBorderColor;
+		protected final T actionPanelBackgroundColor;
+
 		protected final T item;
+
 		protected final T leader;
 
 		protected final T goblin;
@@ -107,14 +122,21 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T ratLeader;
 
 		protected Skeleton() {
-			item = get(255, 246, 0);
-			leader = get(163, 0, 0);
+			this.item = get(255, 246, 0);
 
-			goblin = get(64, 202, 0);
-			goblinLeader = leader;
-			kobold = get(126, 85, 39);
-			rat = getUniformNoAlpha(115);
-			ratLeader = getUniformNoAlpha(76);
+			this.inventoryBorderColor = get(30, 30, 30);
+			this.inventoryBackgroundColor = get(50, 50, 50, 217);
+
+			this.actionPanelBorderColor = get(197, 128, 25);
+			this.actionPanelBackgroundColor = get(35, 35, 35, 230);
+
+			this.leader = get(163, 0, 0);
+
+			this.goblin = get(64, 202, 0);
+			this.goblinLeader = leader;
+			this.kobold = get(126, 85, 39);
+			this.rat = getUniformNoAlpha(115);
+			this.ratLeader = getUniformNoAlpha(76);
 		}
 
 		@Override
@@ -218,6 +240,26 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		@Override
+		public T getInventoryBackgroundColor() {
+			return inventoryBackgroundColor;
+		}
+
+		@Override
+		public T getInventoryBorderColor() {
+			return inventoryBorderColor;
+		}
+
+		@Override
+		public T getActionPanelBorderColor() {
+			return actionPanelBorderColor;
+		}
+
+		@Override
+		public T getActionPanelBackgroundColor() {
+			return actionPanelBackgroundColor;
+		}
+
+		@Override
 		public T getShortcutColor() {
 			return get(245, 151, 8);
 		}
@@ -225,8 +267,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public void setGridColors(ILevelColors.Builder igc) {
 			this.gridColors = new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
-					copyOf(igc.empty), copyOf2(igc.lighting), get(igc.inventoryBG), get(igc.inventoryMargin),
-					copyOf(igc.grasses), copyOf(igc.healths));
+					copyOf(igc.empty), copyOf2(igc.lighting), copyOf(igc.grasses), copyOf(igc.healths));
 		}
 
 		@Override

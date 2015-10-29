@@ -7,16 +7,14 @@ import java.util.List;
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.hgames.gdx.UIUtil.CornerStyle;
 import com.hgames.gdx.input.HInputListener;
 import com.hgames.shared.IColoredStringProvider;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
@@ -36,10 +34,10 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 		extends GroupCombinedPanel<T> {
 
 	/** The margin at the left and the right, in number of pixels */
-	protected int xmargin;
+	protected int xborder;
 
 	/** The margin at the top and the bottom, in number of pixels */
-	protected int ymargin;
+	protected int yborder;
 
 	/** The margin between columns, in number of cells */
 	/* Ignore for now, because it is 0 */
@@ -68,7 +66,9 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 	/** The height, in number of cells. Do not forget margins too. */
 	protected int actualHeightInCells = -1;
 
-	protected IColor marginColor = new IColor.Impl(30, 30, 30);
+	protected @Nullable T borderColor = null;
+
+	protected CornerStyle borderStyle = CornerStyle.ROUNDED;
 
 	/**
 	 * @param maxWidth
@@ -95,6 +95,9 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 	}
 
 	/**
+	 * Recall that, if using the {@link CornerStyle#ROUNDED} borders (the
+	 * default), both margins (the x and the y ones) must be of the same sizes.
+	 * 
 	 * @param val
 	 *            The margin to put, in pixels. This value will be used both at
 	 *            the left and right, or bottom and top.
@@ -106,20 +109,34 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 		if (val < 0)
 			throw new IllegalStateException("Cannot set a negative border size");
 		if (x)
-			xmargin = val;
+			xborder = val;
 		else
-			ymargin = val;
+			yborder = val;
 		return this;
 	}
 
 	/**
-	 * Changes the color to use to draw margins.
+	 * Changes the color to use to draw the panel's border.
 	 * 
 	 * @param c
 	 * @return {@code this}
 	 */
-	public TextPanel<T, U> setMarginColor(IColor c) {
-		this.marginColor = c;
+	public TextPanel<T, U> setBorderColor(T c) {
+		this.borderColor = c;
+		return this;
+	}
+
+	/**
+	 * @param style
+	 *            The style to use for the panel's border. Recall that if the
+	 *            style is {@link CornerStyle#ROUNDED}, the x and y sizes of
+	 *            borders should be the same.
+	 * @return {@code this}
+	 */
+	public TextPanel<T, U> setBorderStyle(CornerStyle style) {
+		if (style == null)
+			throw new NullPointerException("Style of corners should not be null");
+		this.borderStyle = style;
 		return this;
 	}
 
@@ -137,7 +154,7 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 		/* This call assigns {@link #columnWidths} */
 		displayText();
 
-		displayMargins(cc, szm);
+		displayBorders(szm);
 
 		addListener(new HInputListener.ForGroupCombinedPanel(this, new InputListener() {
 
@@ -211,7 +228,9 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 
 	/**
 	 * @param width
+	 *            A width, in number of cells.
 	 * @param height
+	 *            A height, in number of cells.
 	 * @return A panel of the given size.
 	 */
 	protected abstract ISquidPanel<T> buildPanel(int width, int height);
@@ -328,49 +347,15 @@ public abstract class TextPanel<T extends Color, U extends IColoredStringProvide
 
 	}
 
-	protected void displayMargins(HColorCenter<? extends Color> cc, SizeManager szm) {
-		final float bottomLeftX = getX();
-		final float bottomLeftY = getY();
-		final int pixelWidth = actualWidthInCells * szm.cellWidth;
-		final int pixelHeight = actualHeightInCells * szm.cellHeight;
-		// final int totalPixelWidth = pixelWidth + xmargin * 2;
-		final int totalPixelHeight = pixelHeight + ymargin * 2;
-		if (0 < xmargin) {
-			/* The left rectangle */
-			drawRectangle(cc, bottomLeftX - xmargin, bottomLeftY - ymargin, xmargin, totalPixelHeight);
-			/* The right rectangle */
-			drawRectangle(cc, bottomLeftX + pixelWidth, bottomLeftY - ymargin, xmargin, totalPixelHeight);
-		}
-		if (0 < ymargin) {
-			/* The bottom rectangle */
-			drawRectangle(cc, bottomLeftX, bottomLeftY - ymargin, pixelWidth, ymargin);
-			/* The top rectangle */
-			drawRectangle(cc, bottomLeftX, bottomLeftY + pixelHeight, pixelWidth, ymargin);
-		}
-	}
-
-	/**
-	 * @param x
-	 *            The rectangle's bottom left x.
-	 * @param y
-	 *            The rectangle's bottom left y.
-	 * @param w
-	 *            The rectangle width.
-	 * @param h
-	 *            The rectangle height.
-	 */
-	protected void drawRectangle(HColorCenter<? extends Color> cc, float x, float y, float w, float h) {
-		if (w == 0 || h == 0)
+	protected void displayBorders(SizeManager szm) {
+		if (borderColor == null || (xborder == 0 && yborder == 0))
+			/*
+			 * Nothing to do * return; /* FIXME CH Use yborder if cornerStyle
+			 * isn't Rounded
+			 */
 			return;
-		if (x < 0 || y < 0)
-			return;
-
-		final ShapeRenderer sRender = new ShapeRenderer();
-		sRender.begin(ShapeType.Filled);
-		sRender.setColor(cc.get(marginColor));
-		sRender.rect(x, y, w, h);
-		sRender.end();
-		sRender.dispose();
+		UIUtil.drawMarginsAround(getX(), getY(), actualWidthInCells * szm.cellWidth,
+				actualHeightInCells * szm.cellHeight, xborder, borderColor, borderStyle);
 	}
 
 	/* This method should NOT depend on #actualWidth and #actualHeight */

@@ -4,12 +4,12 @@ import java.util.Iterator;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.panel.IColoredString;
-
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.messages.IMessages;
+
+import squidpony.panel.IColoredString;
 
 /**
  * @author Clément Hurlin
@@ -52,6 +52,14 @@ public interface IWeapon extends Item {
 	 */
 	public static enum Kind {
 		AXE, FALCHION, GREAT_AXE, HAMMER, MONSTER_ONLY, WARHAMMER, SWORD;
+	}
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static enum WeaponActionKind {
+		/* This order is the one of the corresponding buttons */
+		WIELD, THROW, DROP;
 	}
 
 	/**

@@ -25,7 +25,8 @@ public interface ILevelColors<C> {
 	 */
 	public enum Layer {
 		/** The background color */
-		BG, /** The foreground color */
+		BG,
+		/** The foreground color */
 		FG,
 	}
 
@@ -42,10 +43,6 @@ public interface ILevelColors<C> {
 	public List<C> getEmptyBG();
 
 	public List<C> getLighting(int i);
-
-	public C getInventoryBG();
-
-	public C getInventoryMargin();
 
 	public C getGrass(int i);
 
@@ -64,9 +61,6 @@ public interface ILevelColors<C> {
 
 		protected final List<List<C>> lighting;
 
-		protected final C inventoryBG;
-		protected final C inventoryMargin;
-
 		protected final List<C> grasses;
 
 		protected final List<C> healths;
@@ -78,23 +72,17 @@ public interface ILevelColors<C> {
 		 *            The background colors of walls.
 		 * @param empty
 		 *            The foreground colors of empty, walkable cells.
-		 * @param inventoryBG
-		 *            The background of the inventory
-		 * @param inventoryMargin
-		 *            The margin of the inventory
 		 * @param grasses
 		 *            The colors of grasses (see {@link LiquidOrPlant}).
 		 * @param healths
 		 *            The colors for health bars.
 		 */
-		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<List<C>> lighting, C inventoryBG,
-				C inventoryMargin, List<C> grasses, List<C> healths) {
+		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<List<C>> lighting, List<C> grasses,
+				List<C> healths) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
 			this.lighting = lighting;
-			this.inventoryBG = inventoryBG;
-			this.inventoryMargin = inventoryMargin;
 			this.grasses = grasses;
 			this.healths = healths;
 		}
@@ -119,16 +107,6 @@ public interface ILevelColors<C> {
 		public List<C> getLighting(int i) {
 			final int sz = lighting.size();
 			return lighting.get(i % sz);
-		}
-
-		@Override
-		public C getInventoryBG() {
-			return inventoryBG;
-		}
-
-		@Override
-		public C getInventoryMargin() {
-			return inventoryMargin;
 		}
 
 		@Override
@@ -187,8 +165,8 @@ public interface ILevelColors<C> {
 			final int odec = 5;
 			for (int i = 1; i <= 7; i++) {
 				final IColor prev = healths.get(i - 1);
-				healths.add(new IColor.Impl(prev.getRed() - rdec, prev.getGreen() - odec, prev.getBlue()
-						- odec));
+				healths.add(
+						new IColor.Impl(prev.getRed() - rdec, prev.getGreen() - odec, prev.getBlue() - odec));
 			}
 		}
 

@@ -2,7 +2,6 @@ package com.hgames.gdx.panel;
 
 import com.badlogic.gdx.graphics.Texture.TextureFilter;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
 
 import squidpony.squidgrid.gui.gdx.SquidPanel;
@@ -53,8 +52,8 @@ public class SquidPanelBuilder {
 
 			final String fontFile = String.format("font-%d.fnt", fontSize);
 
-			if (Global.DEBUG)
-				System.out.println("Using font file: " + fontFile);
+			// if (Global.DEBUG)
+			// System.out.println("Using font file: " + fontFile);
 
 			tcf = tcf.font(fontFile);
 			for (TextureRegion region : tcf.font().getRegions())

@@ -7,13 +7,19 @@ import java.util.Map;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.hgames.gdx.UIUtil;
+import com.hgames.gdx.UIUtil.CornerStyle;
 import com.hgames.shared.SquidLibCandidate;
 
 import squidpony.annotation.Beta;
@@ -31,7 +37,9 @@ import squidpony.squidgrid.gui.gdx.SquidPanel;
  * <ul>
  * <li>It can display margins around buttons, with various {@link CornerStyle
  * styles}.</li>
- * <li>It returns a handler to detect mouse clicks on button.</li>
+ * <li>It returns a handler to detect mouse clicks on button or add it to
+ * {@code this} (if you want the handler to be called from the enclosing
+ * {@link Stage}).</li>
  * <li>If {@link #setShortcutCharacterColor(Color) configured}, the handler also
  * handles key shortcuts. In that case this panel highlights the shortcuts in
  * text automatically.</li>
@@ -50,14 +58,13 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 
 	protected final List<IColoredString<T>> buttonsTexts;
 
-	/** The positions of buttons, set by {@link #putAll()} */
-	protected/* @Nullable */List<Rectangle> buttons;
-
-	protected final T marginColor;
-	protected final T insideButtonColor;
+	/** The positions of buttons, set by {@link #putAll(boolean, boolean)} */
+	protected @Nullable List<Rectangle> buttons;
 
 	/** The margin, in number of cells, in-between buttons */
 	protected int interButtonMargin;
+
+	protected int borderMargin;
 
 	/**
 	 * The x-padding in-between a button's text and its margin, in number of
@@ -72,13 +79,21 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	protected int ypadding;
 
 	/** The margin to show around each button, in number of pixels */
-	protected int margin;
+	protected int buttonMargin;
 
 	protected CornerStyle cornerStyle = CornerStyle.ROUNDED;
 
-	protected @Nullable T backgroundColor;
+	protected @Nullable T bgColor;
+
+	protected @Nullable T insideButtonBGColor;
+
+	protected @Nullable T buttonsMarginColor;
+
+	protected @Nullable T borderColor;
 
 	protected @Nullable T shortcutCharacterColor;
+
+	protected CornerStyle borderStyle = CornerStyle.ROUNDED;
 
 	/**
 	 * The shortcuts to select the buttons. Keys are the shortcuts (always in
@@ -91,7 +106,13 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	 */
 	protected @Nullable Map<Character, Integer> shortcuts;
 
+	protected int hcells = -1;
+	protected int vcells = -1;
+
 	/**
+	 * If you use this constructor, you can use {@link PreAllocatedPanels} to
+	 * avoid having to define {@link #buildPanel(int, int)}.
+	 * 
 	 * @param bg
 	 *            The backing background panel. Typically a {@link SquidPanel}.
 	 * @param fg
@@ -99,21 +120,29 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	 * @param buttonTexts
 	 *            The text of buttons. It should not contain end of lines
 	 *            (beware that this isn't checked).
-	 * @param insideButtonColor
-	 *            The color to use inside the buttons. Cannot be {@code null}!
-	 * @param marginColor
-	 *            The margin's color (can be {@code null} iff {@link #margin} is
-	 *            left to 0).
 	 * @throws IllegalStateException
 	 *             In various cases of errors regarding sizes of panels.
 	 */
-	public ButtonsPanel(ISquidPanel<T> bg, ISquidPanel<T> fg, List<IColoredString<T>> buttonTexts,
-			T insideButtonColor, @Nullable T marginColor) {
+	public ButtonsPanel(ISquidPanel<T> bg, ISquidPanel<T> fg, List<IColoredString<T>> buttonTexts) {
 		super(bg, fg);
 		this.buttonsTexts = new ArrayList<IColoredString<T>>(buttonTexts.size());
 		this.buttonsTexts.addAll(buttonTexts);
-		this.marginColor = marginColor;
-		this.insideButtonColor = insideButtonColor;
+	}
+
+	/**
+	 * Constructor to use when you want the panels to be build using
+	 * {@link #buildPanel(int, int)}.
+	 * 
+	 * @param buttonTexts
+	 *            The text of buttons. It should not contain end of lines
+	 *            (beware that this isn't checked).
+	 * @throws IllegalStateException
+	 *             In various cases of errors regarding sizes of panels.
+	 */
+	public ButtonsPanel(List<IColoredString<T>> buttonTexts) {
+		super();
+		this.buttonsTexts = new ArrayList<IColoredString<T>>(buttonTexts.size());
+		this.buttonsTexts.addAll(buttonTexts);
 	}
 
 	/**
@@ -163,23 +192,58 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	/**
 	 * @param val
 	 *            The margin to use around buttons, in number of pixels.
+	 * 
+	 *            <p>
+	 *            This class does not take into account this size when layouting
+	 *            the buttons. It is up to you to use an inter button margin
+	 *            that is large enough for margins not to overlap. If your use a
+	 *            inter button margin that is twice the buttons' margin's size,
+	 *            it'll look good. If the inter button margin is smaller,
+	 *            there'll be some overlap.
+	 *            </p>
 	 * @return {@code this}
 	 * @throws IllegalStateException
 	 *             If {@code val} is negative.
 	 */
-	public ButtonsPanel<T> setMargin(int val) {
+	public ButtonsPanel<T> setButtonMargin(int val) {
 		if (val < 0)
 			throw new IllegalStateException("Margin should not be negative");
-		if (0 < val && marginColor == null)
-			throw new IllegalStateException(
-					String.format("Cannot set a margin on an instance of %s that has no margin color",
-							getClass().getSimpleName()));
-		this.margin = val;
+		this.buttonMargin = val;
+		return this;
+	}
+
+	/**
+	 * If you set a border margin, you should set {@link #setBorderColor(Color)}
+	 * too.
+	 * 
+	 * @param val
+	 *            The margin to use around the whole panel, in number of pixels.
+	 * @return {@code this}
+	 * @throws IllegalStateException
+	 *             If {@code val} is negative.
+	 */
+	public ButtonsPanel<T> setBorderMargin(int val) {
+		if (val < 0)
+			throw new IllegalStateException("Margin should not be negative");
+		this.borderMargin = val;
 		return this;
 	}
 
 	/**
 	 * @param style
+	 *            The style to use for the panel's border.
+	 * @return {@code this}
+	 */
+	public ButtonsPanel<T> setBorderStyle(CornerStyle style) {
+		if (style == null)
+			throw new NullPointerException("Style of corners should not be null");
+		this.borderStyle = style;
+		return this;
+	}
+
+	/**
+	 * @param style
+	 *            The style to use for the buttons' corners.
 	 * @return {@code this}
 	 */
 	public ButtonsPanel<T> setCornerStyle(CornerStyle style) {
@@ -191,12 +255,42 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 
 	/**
 	 * @param color
-	 *            The color to use to paint the background (ouside buttons). Or
+	 *            The color to use to paint the background (outside buttons). Or
 	 *            {@code null} to disable background coloring.
 	 * @return {@code this}
 	 */
 	public ButtonsPanel<T> setBackgroundColor(T color) {
-		this.backgroundColor = color;
+		this.bgColor = color;
+		return this;
+	}
+
+	/**
+	 * @param color
+	 * @return The color to use to paint the background of the inside of
+	 *         buttons, or {@code null} to disable painting.
+	 */
+	public ButtonsPanel<T> setButtonsInsideColor(@Nullable T color) {
+		this.insideButtonBGColor = color;
+		return this;
+	}
+
+	/**
+	 * @param color
+	 * @return The color for the margin around buttons, or {@code null} to
+	 *         disable painting.
+	 */
+	public ButtonsPanel<T> setButtonsMarginColor(@Nullable T color) {
+		this.buttonsMarginColor = color;
+		return this;
+	}
+
+	/**
+	 * @param color
+	 * @return The color for the border around the whole panel, or {@code null}
+	 *         to disable painting.
+	 */
+	public ButtonsPanel<T> setBorderColor(@Nullable T color) {
+		this.borderColor = color;
 		return this;
 	}
 
@@ -212,55 +306,80 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	}
 
 	/**
-	 * Displays this panel.
+	 * Displays this panel. You should very likely call this method exactly
+	 * once.
 	 * 
+	 * @param putBordersAndMargins
+	 *            Whether to draw margins and the border. This should be
+	 *            {@code true} if {@code this}'s position (I mean, in terms of
+	 *            {@link #setPosition(float, float)}) is set already. If that's
+	 *            not the case (for example, because you need this method to be
+	 *            called to compute the position from {@link #getHCells()} and
+	 *            {@link #getVCells()}), give {@code false}.
 	 * @return The {@link InputProcessor} to plug if you want
 	 *         {@link #selectedButton(int)} to be called.
-	 * @throws IllegalStateException
-	 *             If {@code this} cannot be displayed, because it exceeds its
-	 *             backer's size.
 	 */
-	public InputProcessor putAll() {
+	public InputProcessor putAll(boolean addListener, boolean putBordersAndMargins) {
 		{
-			final int width = computeRequiredPixelWidth();
+			hcells = computeRequiredCellsWidth();
+			vcells = computeRequiredCellsHeight();
+
+			if (bg == null) {
+				/* Panels weren't given at creation time */
+				assert fg == null;
+				setPanels(buildPanel(hcells, vcells), buildPanel(hcells, vcells));
+			}
+
+			/*
+			 * We don't include buttons margins, because they are rendered using
+			 * ShapeRenderer, whereas the "important" space is the one for the
+			 * SquidPanel, i.e. the text of buttons, the paddings, and the inter
+			 * button margins.
+			 */
+			/* The call to #cellWidth() requires #bg to be set */
+			final int width = hcells * cellWidth();
 			final int availableW = pixelsWidth();
 			if (availableW < width)
-				throw new IllegalStateException(String.format(
-						"Cannot layout %s. Required pixels width: %d. Pixels width available: %d",
-						getClass().getSimpleName(), width, availableW));
-			final int height = computeRequiredPixelHeight();
+				Gdx.app.log("layout",
+						String.format(
+								"Cannot layout %s correctly. Required pixels width: %d. Pixels width available: %d",
+								getClass().getSimpleName(), width, availableW));
+
+			/* The call to #cellHeight() requires #bg to be set */
+			final int height = vcells * cellHeight();
 			final int availableH = pixelsHeight();
 			if (availableH < height)
-				throw new IllegalStateException(String.format(
-						"Cannot layout %s. Required pixels height: %d. Pixels height available: %d",
-						getClass().getSimpleName(), height, availableH));
+				Gdx.app.log("layout",
+						String.format(
+								"Cannot layout %s. Required pixels height: %d. Pixels height available: %d",
+								getClass().getSimpleName(), height, availableH));
 		}
 
-		final int verticallCells = computeRequiredCellsHeight();
 		final int gridHeight = bg.gridHeight();
 
-		final int totalVerticalMargin = gridHeight - verticallCells;
+		final int totalVerticalMargin = gridHeight - vcells;
 		int topMargin = totalVerticalMargin / 2;
-		if (topMargin * 2 != totalVerticalMargin)
-			topMargin++;
 
 		final int nbButtons = buttonsTexts.size();
 
 		this.buttons = new ArrayList<Rectangle>(nbButtons);
 
-		if (backgroundColor != null) {
+		if (bgColor != null) {
 			/* Paint whole background */
-			fillBG(backgroundColor);
+			fillBG(bgColor);
 		}
 
 		int m = topMargin;
 		/* In number of cells */
 		final int buttonHeight = buttonCellsHeight();
 		for (int i = 0; i < nbButtons; i++) {
-			putButton(i, m);
+			putButton(i, m, putBordersAndMargins);
 			m += buttonHeight;
 			m += interButtonMargin;
 		}
+
+		if (putBordersAndMargins)
+			putBorder();
 
 		final InputMultiplexer result = new InputMultiplexer();
 		/*
@@ -275,12 +394,35 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 		 */
 		result.addProcessor(new SquidInput(new SquidMouse(bg.cellWidth(), bg.cellHeight(), bg.gridWidth(),
 				bg.gridHeight(), 0, 0, buildMouseInputProcessor())));
+
+		if (addListener) {
+			addListener(new InputListener() {
+				@Override
+				public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+					/* Because we want to receive touchUp */
+					return true;
+				}
+
+				@Override
+				public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+					result.touchUp(MathUtils.round(x), MathUtils.round(y), pointer, buttonHeight);
+				}
+
+				@Override
+				public boolean keyTyped(InputEvent event, char character) {
+					return result.keyTyped(character);
+				}
+
+			});
+		}
+
 		return result;
 	}
 
 	/**
-	 * Draws the margin. Because this uses a {@link ShapeRenderer}, margins do
-	 * not move if {@code this} is moved (such as with
+	 * Draws the margins around the buttons and the border around the panel.
+	 * Because this uses a {@link ShapeRenderer}, margins do not move if
+	 * {@code this} is moved (such as with
 	 * {@link Actions#moveTo(float, float, float)}). This method's purpose is to
 	 * draw margins in such a case.
 	 * 
@@ -292,27 +434,65 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	 * <pre>
 	 * stage.act()   <- if the panel is moving
 	 * stage.draw(); <- of course, 'stage' is the Stage containing {@code this}
-	 * buttonsPanel.putMargins();
+	 * buttonsPanel.putMarginsAndBorder();
 	 * </pre>
 	 * </p>
 	 */
-	public void putMargins() {
+	public void putButtonsMarginsAndBorder() {
 		if (buttons == null)
 			/* Not set yet */
 			return;
+
+		/* Margins around buttons */
 		final int bound = buttons.size();
 		/* index-based loop, to avoid allocating the Iterator */
 		for (int i = 0; i < bound; i++) {
 			final Rectangle r = buttons.get(i);
 			displayMarginsAround(r.botLeftX, r.botLeftY, r.width, r.height);
 		}
+
+		/* The border */
+		putBorder();
+	}
+
+	/**
+	 * This method MUST be called after {@link #putAll(boolean, boolean)}.
+	 * 
+	 * @return The number of cells that the buttons of {@code this} spans,
+	 *         horizontally. Ignores margins, but not padding.
+	 * @throws IllegalStateException
+	 *             If {@link #putAll(boolean, boolean)} wasn't called yet.
+	 */
+	public int getHCells() {
+		if (hcells == -1)
+			throw new IllegalStateException("This method should be called after #putAll");
+		return hcells;
+	}
+
+	/**
+	 * This method MUST be called after {@link #putAll(boolean, boolean)}.
+	 * 
+	 * @return The number of cells that the buttons of {@code this} spans,
+	 *         vertically. Ignores margins, but not padding.
+	 * @throws IllegalStateException
+	 *             If {@link #putAll(boolean, boolean)} wasn't called yet.
+	 */
+	public int getVCells() {
+		if (vcells == -1)
+			throw new IllegalStateException("This method should be called after #putAll");
+		return vcells;
 	}
 
 	protected InputProcessor buildMouseInputProcessor() {
 		return new InputAdapter() {
 
 			@Override
-			public boolean touchDown(int x, int y, int pointer, int button) {
+			public boolean touchUp(int x, int gdxy, int pointer, int button) {
+				final int y;
+				if (y_gdxToSquid())
+					y = getGridHeight() - (gdxy + 1);
+				else
+					y = gdxy;
 				final int bound = buttons.size();
 				for (int i = 0; i < bound; i++) {
 					final Rectangle r = buttons.get(i);
@@ -373,12 +553,40 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	}
 
 	/**
+	 * This method can be left unimplemented if you give the panels at
+	 * construction time (constructor
+	 * {@link #ButtonsPanel(ISquidPanel, ISquidPanel, List)}.
+	 * 
+	 * @param width
+	 *            The width that the panel must have.
+	 * @param height
+	 *            The height that the panel must have.
+	 * @return A freshly allocated {@link ISquidPanel}.
+	 */
+	protected abstract ISquidPanel<T> buildPanel(int width, int height);
+
+	/**
 	 * This method is called when the button at index {@code i} is hit.
 	 * 
 	 * @param i
 	 *            The index of a button (starts at 0).
 	 */
 	protected abstract void selectedButton(int i);
+
+	/**
+	 * smelC: when I plug {@link #putAll(boolean, boolean)} result directly into
+	 * {@link Gdx#input} (i.e. when I give {@code false} as the first argument
+	 * to {@code putAll}), I leave this definition. When I give {@code putAll}
+	 * {@code true}, and the listener is plugged behind a {@link Stage}, I
+	 * redefine this method to return {@code true}.
+	 * 
+	 * @return {@code true} if the y-coordinate must be translated from libgdx
+	 *         coordinates (0,0) at bottom left to squid coordinates (0,0) at
+	 *         top left.
+	 */
+	protected boolean y_gdxToSquid() {
+		return false;
+	}
 
 	/**
 	 * @param botLeftX
@@ -393,7 +601,7 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	 *            The width of the button considered.
 	 */
 	protected void displayMarginsAround(int botLeftX, int botLeftY, int width, int height) {
-		if (margin == 0)
+		if (buttonMargin == 0 || buttonsMarginColor == null)
 			/* Nothing to do */
 			return;
 
@@ -408,44 +616,12 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 		final float gdxx = x + botLeftX * cw;
 		final float gdxy = y + ((bg.gridHeight() - botLeftY) * ch);
 
-		final ShapeRenderer renderer = new ShapeRenderer();
-		renderer.begin(ShapeType.Filled);
-		renderer.setColor(marginColor);
-
 		/* Width of the button's inside */
 		final int w = width * cw;
 		/* Height of the button's inside */
 		final int h = height * ch;
 
-		if (cornerStyle == CornerStyle.ROUNDED || cornerStyle == CornerStyle.MISSING) {
-			/* Left margin */
-			renderer.rect(gdxx - margin, gdxy, margin, h);
-			/* Right margin */
-			renderer.rect(gdxx + w, gdxy, margin, h);
-		} else {
-			/* Left margin */
-			renderer.rect(gdxx - margin, gdxy - margin, margin, h + (margin * 2));
-			/* Right margin */
-			renderer.rect(gdxx + w, gdxy - margin, margin, h + (margin * 2));
-		}
-		/* Bottom margin */
-		renderer.rect(gdxx, gdxy - margin, w, margin);
-		/* Top margin */
-		renderer.rect(gdxx, gdxy + h, width * cw, margin);
-
-		if (cornerStyle == CornerStyle.ROUNDED) {
-			/* Bottom left */
-			renderer.arc(gdxx, gdxy, margin, 180, 90);
-			/* Top left */
-			renderer.arc(gdxx, gdxy + h, margin, 90, 90);
-			/* Top right */
-			renderer.arc(gdxx + w, gdxy + h, margin, 0, 90);
-			/* Bottom Right */
-			renderer.arc(gdxx + w, gdxy, margin, 270, 90);
-		}
-
-		renderer.end();
-		renderer.dispose();
+		UIUtil.drawMarginsAround(gdxx, gdxy, w, h, buttonMargin, buttonsMarginColor, cornerStyle);
 	}
 
 	protected int pixelsWidth() {
@@ -469,10 +645,22 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	 *            The inside's height
 	 */
 	protected void putButtonInside(int xoff, int yoff, int width, int height) {
+		if (insideButtonBGColor == null)
+			return;
+
 		for (int x = 0; x < width; x++) {
 			for (int w = 0; w < height; w++)
-				putBG(x + xoff, w + yoff, insideButtonColor);
+				putBG(x + xoff, w + yoff, insideButtonBGColor);
 		}
+	}
+
+	/**
+	 * Paints the border
+	 */
+	protected void putBorder() {
+		if (0 < borderMargin && borderColor != null)
+			UIUtil.drawMarginsAround(getX(), getY(), getHCells() * cellWidth(), getVCells() * cellHeight(),
+					borderMargin, borderColor, borderStyle);
 	}
 
 	/**
@@ -527,7 +715,7 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	 * @param y
 	 *            The y offset from the panel's top.
 	 */
-	private void putButton(int i, int y) {
+	private void putButton(int i, int y, boolean putMargins) {
 		final IColoredString<T> text = buttonsTexts.get(i);
 		final int textLength = text.length();
 
@@ -541,9 +729,11 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 		// final int cellsForMargin = cellsForMargin();
 
 		/* Paint the button's inside's background */
-		for (int x = 0; x < insideWidth; x++) {
-			for (int w = 0; w < insideHeight; w++)
-				putBG(x + left, w + y, insideButtonColor);
+		if (insideButtonBGColor != null) {
+			for (int x = 0; x < insideWidth; x++) {
+				for (int w = 0; w < insideHeight; w++)
+					putBG(x + left, w + y, insideButtonBGColor);
+			}
 		}
 
 		/* Now place text */
@@ -551,8 +741,9 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 
 		final int botLeftY = y + insideHeight;
 
-		/* Finally, paint margins */
-		displayMarginsAround(left, botLeftY, insideWidth, insideHeight);
+		if (putMargins)
+			/* Finally, paint margins */
+			displayMarginsAround(left, botLeftY, insideWidth, insideHeight);
 
 		if (this.buttons == null)
 			throw new NullPointerException(String.format("%s: this.buttons should not be null at this moment",
@@ -561,7 +752,10 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 		this.buttons.add(new Rectangle(left, botLeftY, insideWidth, insideHeight));
 	}
 
-	private int computeRequiredPixelWidth() {
+	/*
+	 * We should not inspect #fg or #bg, because they may not have been set yet
+	 */
+	private int computeRequiredCellsWidth() {
 		int maxButtonWidth = 0;
 		for (IColoredString<?> cs : buttonsTexts) {
 			final int local = cs.length();
@@ -569,26 +763,11 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 				maxButtonWidth = local;
 		}
 		final int nbCells = maxButtonWidth + (xpadding * 2);
-		if (bg == null)
-			throw new IllegalStateException("Backing panel must be set before computing required width");
-		return (nbCells * bg.cellWidth()) + margin * 2;
+		return nbCells;
 	}
 
-	private int computeRequiredPixelHeight() {
-		final int nbButtons = buttonsTexts.size();
-		if (nbButtons == 0)
-			/* Avoid returning something negative (nbButtons - 1) below */
-			return 0;
-		final int nbCells = nbButtons + (nbButtons * 2 * ypadding) + ((nbButtons - 1) * interButtonMargin);
-		if (bg == null)
-			throw new IllegalStateException("Backing panel must be set before computing required width");
-		return (nbCells * bg.cellHeight()) + (nbButtons * 2 * margin);
-	}
-
-	/**
-	 * The difference with {@link #computeRequiredPixelHeight()} is that this
-	 * method abstracts {@link #margin} in number of cells; and that it returns
-	 * a number of cells, instead of a number of pixels.
+	/*
+	 * We should not inspect #fg or #bg, because they may not have been set yet
 	 */
 	private int computeRequiredCellsHeight() {
 		final int nbButtons = buttonsTexts.size();
@@ -596,34 +775,34 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 			/* Avoid returning something negative (nbButtons - 1) below */
 			return 0;
 		final int nbCells = nbButtons + (nbButtons * 2 * ypadding) + ((nbButtons - 1) * interButtonMargin);
-		if (bg == null)
-			throw new IllegalStateException("Backing panel must be set before computing required width");
-		return nbCells + (cellsForMargin() * nbButtons * 2);
-	}
-
-	private int cellsForMargin() {
-		if (margin == 0)
-			return 0;
-		else {
-			final int cellHeight = bg.cellHeight();
-			final int q = (margin / cellHeight);
-			if (q * cellHeight == margin)
-				/* margin size is proportional to cell size */
-				return q;
-			else
-				return q + 1;
-		}
+		return nbCells;
 	}
 
 	/**
-	 * This method does not consider {@link #interButtonMargin}.
+	 * @return The height of one button, in number of cells.
 	 */
 	private int buttonCellsHeight() {
-		/* The button's text */
-		int result = 1;
-		result += cellsForMargin() * 2;
-		result += ypadding * 2;
-		return result;
+		/* The button's text + the padding at the bottom and the top */
+		return 1 + ypadding * 2;
+	}
+
+	/**
+	 * A convenience subclass for people that give preallocated
+	 * {@link ISquidPanel}.
+	 * 
+	 * @author smelC
+	 */
+	public static abstract class PreAllocatedPanels<T extends Color> extends ButtonsPanel<T> {
+
+		public PreAllocatedPanels(ISquidPanel<T> bg, ISquidPanel<T> fg, List<IColoredString<T>> buttonTexts) {
+			super(bg, fg, buttonTexts);
+		}
+
+		@Override
+		protected ISquidPanel<T> buildPanel(int width, int height) {
+			throw new IllegalStateException("This method should not be called");
+		}
+
 	}
 
 	/**
@@ -657,7 +836,7 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 
 		private int check(int i, String s) {
 			if (i < 0)
-				throw new IllegalStateException(String.format("Invalid rectangle component (%s): %d", s, i));
+				Gdx.app.log("layout", String.format("Invalid rectangle component (%s): %d", s, i));
 			return i;
 		}
 
@@ -666,17 +845,5 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 			return String.format("Rectangle at (%d,%d): width %d, height %d", botLeftX, botLeftY, width,
 					height);
 		}
-	}
-
-	/**
-	 * @author smelC
-	 */
-	public static enum CornerStyle {
-		SQUARE, ROUNDED,
-		/**
-		 * A NES-like style (to my taste..). Try it, I can't explain it with
-		 * sentences.
-		 */
-		MISSING,
 	}
 }

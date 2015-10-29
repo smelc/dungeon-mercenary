@@ -5,12 +5,14 @@ import org.eclipse.jdt.annotation.Nullable;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
-import com.hgames.shared.item.Potion;
-import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.Kind;
+import com.hgames.shared.item.IWeapon.WeaponActionKind;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Potion;
+import com.hgames.shared.item.Potion.PotionActionKind;
+import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.monster.MKind;
 
 /**
@@ -184,6 +186,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String yourWoundsInstantlyHeal() {
+		return "Your wounds instantly heal";
+	}
+
+	@Override
 	public String of(PotionKind pKind) {
 		switch (pKind) {
 		case HEALTH:
@@ -276,6 +283,32 @@ public class EnglishMessages implements IMessages {
 			return "strength";
 		}
 		throw Utils.newUnmatchedISE(rkind);
+	}
+
+	@Override
+	public String present(PotionActionKind pak) {
+		switch (pak) {
+		case DRINK:
+			return "Drink";
+		case DROP:
+			return "Drop";
+		case THROW:
+			return "Throw";
+		}
+		throw Utils.newUnmatchedISE(pak);
+	}
+
+	@Override
+	public String present(WeaponActionKind wak) {
+		switch (wak) {
+		case DROP:
+			return "Drop";
+		case THROW:
+			return "Throw";
+		case WIELD:
+			return "Wield";
+		}
+		throw Utils.newUnmatchedISE(wak);
 	}
 
 	@Override

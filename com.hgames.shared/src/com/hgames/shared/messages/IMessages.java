@@ -4,10 +4,12 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
-import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
+import com.hgames.shared.item.IWeapon.WeaponActionKind;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Potion.PotionActionKind;
+import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.monster.MKind;
 
 /**
@@ -98,6 +100,8 @@ public interface IMessages {
 
 	public String xpotionsOf(int quantity, PotionKind pKind);
 
+	public String yourWoundsInstantlyHeal();
+
 	public String cellSize(int cellSize);
 
 	/**
@@ -118,8 +122,12 @@ public interface IMessages {
 
 	public String present(IArmor.Kind rkind);
 
-	public String of(IRunic.Kind kind);
+	public String present(PotionActionKind pak);
+
+	public String present(WeaponActionKind pak);
 
 	public String of(PotionKind pKind);
+
+	public String of(IRunic.Kind kind);
 
 }

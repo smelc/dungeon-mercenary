@@ -41,7 +41,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 				stage.act();
 				stage.draw();
 				/* Must be done after drawing */
-				buttonsPanel.putMargins();
+				buttonsPanel.putButtonsMarginsAndBorder();
 			}
 			return;
 		}
@@ -98,26 +98,27 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		 * TODO CH: Here 'bg' and 'fg' have a position that indicates the screen
 		 * margins they require. Use that.
 		 */
-		buttonsPanel = new ButtonsPanel<Color>(bg, fg, buttonsText, colorCenter.getButtonsInside(),
-				colorCenter.getButtonsMargin()) {
+		buttonsPanel = new ButtonsPanel.PreAllocatedPanels<Color>(bg, fg, buttonsText) {
 			@Override
 			protected void selectedButton(int i) {
 				AbstractMenuScreen.this.selectedButton(i);
 			}
 		};
-		buttonsPanel.setInterButtonMargin(1);
+		buttonsPanel.setButtonsInsideColor(colorCenter.getButtonsInside());
+		buttonsPanel.setButtonsMarginColor(colorCenter.getButtonsMargin());
+		buttonsPanel.setInterButtonMargin(2);
 		buttonsPanel.setXPadding(getXPadding());
-		buttonsPanel.setMargin(cellSize / 3);
+		buttonsPanel.setButtonMargin(cellSize / 3);
 		buttonsPanel.setShortcutCharacterColor(colorCenter.getShortcutColor());
 		buttonsPanel.setBackgroundColor(colorCenter.getDefaultBackgroundColor());
 		postPanelBuildHook();
 		stage = buildStage();
 		stage.addActor(buttonsPanel);
-		final InputProcessor pi = buttonsPanel.putAll();
+		final InputProcessor pi = buttonsPanel.putAll(false, /* see below */ false);
 		Gdx.input.setInputProcessor(pi);
 		stage.draw();
-		/* Required for the StartupScreen.. O_o ? */
-		buttonsPanel.putMargins();
+		/* Must be done after 'draw()' */
+		buttonsPanel.putButtonsMarginsAndBorder();
 	}
 
 	private int computeVCells(Collection<? extends IColoredString<?>> buttonsText) {
@@ -139,7 +140,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	@Override
 	public void resume() {
 		if (buttonsPanel != null)
-			buttonsPanel.putAll();
+			buttonsPanel.putAll(false, true);
 	}
 
 	/**

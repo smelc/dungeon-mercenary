@@ -6,7 +6,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.TextPanel;
 import com.hgames.shared.IColoredStringProvider;
-import com.hgames.shared.color.HColorCenter;
 
 import squidpony.panel.ISquidPanel;
 
@@ -21,10 +20,6 @@ public abstract class LessAbstractTextPanel<U extends IColoredStringProvider<Col
 	public LessAbstractTextPanel(GDXGame game, int maxWidth, int maxHeight, List<U> content) {
 		super(maxWidth, maxHeight, content);
 		this.game = game;
-
-		final HColorCenter<Color> cc = game.getColorCenter();
-		final Color inventoryMargin = cc.getLevelColors().getInventoryMargin();
-		setMarginColor(cc.toIColor(inventoryMargin));
 	}
 
 	@Override

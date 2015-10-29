@@ -1,6 +1,5 @@
 package com.hgames.gdx;
 
-import java.util.LinkedList;
 import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
@@ -15,6 +14,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.panel.InventoryPanel;
@@ -25,6 +25,8 @@ import com.hgames.gdx.screen.AbstractScreen.ScreenInput;
 import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
+import com.hgames.shared.RedrawNeeds;
+import com.hgames.shared.Utils;
 import com.hgames.shared.andmyaxe.AMALevelGenerator;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -68,7 +70,8 @@ public class GDXGame extends Game<Color> {
 
 	protected int nextLayerIndex;
 
-	protected final LinkedList<Actor> extraPanels = new LinkedList<Actor>();
+	/** The extra being displayed now, if any */
+	protected Actor extraPanel = null;
 
 	protected InputProcessor inputProcessor;
 
@@ -107,6 +110,7 @@ public class GDXGame extends Game<Color> {
 
 			rNeeds.global = true;
 			rNeeds.margin = true;
+			rNeeds.statusPanel = true;
 		}
 
 		boolean drawStage = false;
@@ -121,13 +125,23 @@ public class GDXGame extends Game<Color> {
 			rNeeds.margin = false;
 		}
 
-		if (rNeeds.inventory) {
-			assert isInventoryOpen();
+		if (rNeeds.inventory && isInventoryOpen()) {
+			assert extraPanel instanceof InventoryPanel;
 			final Batch batch = stage.getBatch();
 			batch.begin();
-			getInventory().draw(batch, 0);
+			Actor sub = ((InventoryPanel) extraPanel).getSubPanel();
+			if (sub == null)
+				extraPanel.draw(batch, 0);
+			else
+				/* Draw only sub one */
+				sub.draw(batch, 0);
 			batch.end();
 			rNeeds.inventory = false;
+		}
+
+		if (rNeeds.statusPanel) {
+			statusPanel.putPlayerPart();
+			rNeeds.statusPanel = false;
 		}
 
 		if (drawStage)
@@ -138,7 +152,7 @@ public class GDXGame extends Game<Color> {
 		if (rsqs != null)
 			rsqs.dispose();
 
-		clearExtraPanels();
+		clearExtraPanel();
 	}
 
 	public void resume() {
@@ -152,6 +166,10 @@ public class GDXGame extends Game<Color> {
 
 	public RenderingNeeds getRenderingNeeds() {
 		return rNeeds;
+	}
+
+	public Stage getStage() {
+		return stage;
 	}
 
 	@Override
@@ -194,13 +212,11 @@ public class GDXGame extends Game<Color> {
 
 		inventoryPanel.draw(colorCenter, sizeManager);
 
-		final Color insideBG = colorCenter.get(50, 50, 50, 217);
-
 		/* Color the background, must be done after draw() */
-		inventoryPanel.fillBG(insideBG);
+		inventoryPanel.fillBG(colorCenter.getInventoryBackgroundColor());
 
 		stage.addActor(inventoryPanel);
-		extraPanels.addLast(inventoryPanel);
+		extraPanel = inventoryPanel;
 	}
 
 	@Override
@@ -248,15 +264,28 @@ public class GDXGame extends Game<Color> {
 
 	@Override
 	public boolean isInventoryOpen() {
-		for (Actor a : extraPanels) {
-			if (a instanceof InventoryPanel)
-				return true;
-		}
-		return false;
+		return extraPanel instanceof InventoryPanel;
+	}
+
+	public void closeInventory() {
+		clearExtraPanel();
+	}
+
+	/**
+	 * Take {@code rn} into account for the next call to {@link #render(float)}.
+	 * 
+	 * @param rn
+	 */
+	public void apply(RedrawNeeds rn) {
+		rNeeds.inventory |= rn.infoPanel;
+		rNeeds.global |= rn.map;
+		if (rn.infoPanel)
+			putInfoPanel();
+		rNeeds.statusPanel |= rn.statusPanel;
 	}
 
 	void playUntilPlayerTurn() {
-		clearExtraPanels();
+		clearExtraPanel();
 
 		scheduler.playBeforePlayerTurn();
 
@@ -271,7 +300,7 @@ public class GDXGame extends Game<Color> {
 	 * @param d
 	 */
 	void tryMove(Direction d) {
-		clearExtraPanels();
+		clearExtraPanel();
 
 		final IAnimateElement e = scheduler.getPlayerWhoseTurnIsNext();
 		final boolean consume = super.tryMove(e, d);
@@ -290,10 +319,6 @@ public class GDXGame extends Game<Color> {
 		final IAnimateElement e = scheduler.getPlayerWhoseTurnIsNext();
 		openInventory(e);
 		rNeeds.inventory = true;
-	}
-
-	Stage getStage() {
-		return stage;
 	}
 
 	@Override
@@ -332,7 +357,8 @@ public class GDXGame extends Game<Color> {
 		/* Cleanup existing state */
 		stage.dispose();
 
-		extraPanels.clear();
+		/* It got disposed by 'stage.dispose()' */
+		extraPanel = null;
 
 		/* Change size */
 		sizeManager = sizeManager.clone(offset);
@@ -396,13 +422,23 @@ public class GDXGame extends Game<Color> {
 		return statusPanel;
 	}
 
-	protected void clearExtraPanels() {
-		while (!extraPanels.isEmpty()) {
-			/* Remove them in the reverse order they were created */
-			final Actor last = extraPanels.removeLast();
-			final boolean rmed = stage.getActors().removeValue(last, true);
-			assert rmed;
-		}
+	protected void clearExtraPanel() {
+		if (extraPanel == null)
+			/* Nothing to do */
+			return;
+
+		final Array<Actor> actors = stage.getActors();
+
+		if (extraPanel instanceof InventoryPanel) {
+			final Actor subPanel = ((InventoryPanel) extraPanel).getSubPanel();
+			if (subPanel != null)
+				actors.removeValue(subPanel, true);
+		} else
+			throw Utils.newImplementMeISE();
+
+		/* Generic stuff */
+		actors.removeValue(extraPanel, true);
+		extraPanel = null;
 	}
 
 	@Override
@@ -459,14 +495,6 @@ public class GDXGame extends Game<Color> {
 
 	protected final boolean hasFontOfSize(int sz) {
 		return SquidPanelBuilder.hasFontOfSize(sz);
-	}
-
-	private @Nullable Actor getInventory() {
-		for (Actor a : extraPanels) {
-			if (a instanceof InventoryPanel)
-				return a;
-		}
-		return null;
 	}
 
 	private void initLayout() {
@@ -529,17 +557,22 @@ public class GDXGame extends Game<Color> {
 				sizeManager.cellHeight);
 	}
 
-	static final class RenderingNeeds {
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static final class RenderingNeeds {
 
-		boolean pendingResize;
-		boolean global;
-		boolean margin = true;
-		boolean inventory;
+		public boolean pendingResize;
+		public boolean global;
+		public boolean margin = true;
+		public boolean inventory;
+		public boolean statusPanel;
 
 		void needEverything() {
 			this.global = true;
 			this.margin = true;
 			this.inventory = true;
+			this.statusPanel = true;
 		}
 	}
 

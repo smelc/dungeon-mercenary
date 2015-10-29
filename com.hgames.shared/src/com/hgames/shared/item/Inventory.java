@@ -148,6 +148,28 @@ public class Inventory {
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
+	/**
+	 * Removes an occurrence of {@code pk} from {@code this}, that must contain
+	 * it.
+	 * 
+	 * @param pk
+	 */
+	public void removeOne(PotionKind pk) {
+		Integer i = potions.get(pk);
+		if (i == null || i <= 0) {
+			System.out.println("Unexpected state in Inventory::removeOne(PotionKind)");
+			if (i <= 0)
+				/* Cleanup */
+				potions.remove(pk);
+			return;
+		}
+
+		if (i == 1)
+			potions.remove(pk);
+		else
+			potions.put(pk, i - 1);
+	}
+
 	public <T> List<InventoryItemDisplay<IColor>> present(HColorCenter<T> cc, IMessages msg) {
 		final List<InventoryItemDisplay<IColor>> result = new ArrayList<InventoryItemDisplay<IColor>>(size());
 
