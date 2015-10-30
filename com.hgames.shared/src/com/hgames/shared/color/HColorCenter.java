@@ -73,6 +73,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	public T getActionPanelBackgroundColor();
 
 	/**
+	 * @return A red-like color, used in the info panel.
+	 */
+	public T getMessagesRedish();
+
+	/**
 	 * @return The color for characters that are shortcuts.
 	 */
 	public T getShortcutColor();
@@ -111,6 +116,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T actionPanelBorderColor;
 		protected final T actionPanelBackgroundColor;
 
+		protected final T messagesRedish;
+
 		protected final T item;
 
 		protected final T leader;
@@ -127,8 +134,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.inventoryBorderColor = get(30, 30, 30);
 			this.inventoryBackgroundColor = get(50, 50, 50, 217);
 
-			this.actionPanelBorderColor = get(197, 128, 25);
+			this.actionPanelBorderColor = get(129, 3, 0);
 			this.actionPanelBackgroundColor = get(35, 35, 35, 230);
+
+			this.messagesRedish = get(207, 56, 56);
 
 			this.leader = get(163, 0, 0);
 
@@ -257,6 +266,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public T getActionPanelBackgroundColor() {
 			return actionPanelBackgroundColor;
+		}
+
+		@Override
+		public T getMessagesRedish() {
+			return messagesRedish;
 		}
 
 		@Override

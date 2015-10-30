@@ -55,25 +55,36 @@ public class GDXInputProcessor implements InputProcessor {
 			return false;
 		}
 
+		final boolean isFadingOut = game.looseHandler != null;
+		if (isFadingOut)
+			/* Do nothing */
+			return true;
+
+		final boolean lost = game.getPlayers(true).isEmpty();
+
 		final Direction d = ki.getDirection(character);
-		if (d != null) {
+		if (!lost && d != null) {
+			/* Move, disallowed when 'lost' */
 			game.tryMove(d);
 			return true;
 		}
 
 		final Boolean offset = ki.isOffset(character);
 		if (offset != null) {
+			/* Resize, allowed when 'lost' */
 			if (game.acceptsCellSizeOffset(offset))
 				game.handleCellSizeOffset(offset);
 			return true;
 		}
 
 		if (ki.isOpenInventory(character)) {
+			/* Allowed when 'lost' */
 			game.openInventory();
 			return true;
 		}
 
 		if (ki.isOmniscienceToggle(character)) {
+			/* Allowed when 'lost' */
 			final Global global = game.getGlobal();
 			global.omniscient = !global.omniscient;
 			/* Redraw map */
@@ -83,9 +94,18 @@ public class GDXInputProcessor implements InputProcessor {
 			return true;
 		}
 
-		if (ki.isWaiting(character)) {
-			/* Easy */
+		if (!lost && ki.isWaiting(character)) {
+			/* Disallowed when 'lost' */
 			game.popPlayerTurn();
+			return true;
+		}
+
+		if (lost) {
+			/*
+			 * The user typed something unrecognized after loosing, going to the
+			 * loose screen
+			 */
+			handleLoosing();
 			return true;
 		}
 
@@ -98,8 +118,19 @@ public class GDXInputProcessor implements InputProcessor {
 		final Stage stage = game.getStage();
 		if (stage == null)
 			return warnNullStage();
-		else
+		else {
+			final boolean isFadingOut = game.looseHandler != null;
+			if (isFadingOut)
+				/* Do nothing */
+				return true;
+
+			final boolean lost = game.getPlayers(true).isEmpty();
+			if (lost) {
+				handleLoosing();
+				return true;
+			}
 			return stage.touchDown(screenX, screenY, pointer, button);
+		}
 	}
 
 	@Override
@@ -107,8 +138,10 @@ public class GDXInputProcessor implements InputProcessor {
 		final Stage stage = game.getStage();
 		if (stage == null)
 			return warnNullStage();
-		else
+		else {
+			/* No need to handle loosing, done in #touchDown */
 			return stage.touchUp(screenX, screenY, pointer, button);
+		}
 	}
 
 	@Override
@@ -141,7 +174,24 @@ public class GDXInputProcessor implements InputProcessor {
 			return false;
 		}
 
-		game.openResumeSaveQuitMenu(0 < amount ? Direction.DOWN : Direction.UP);
+		final boolean isFadingOut = game.looseHandler != null;
+		if (isFadingOut)
+			/* Do nothing */
+			return true;
+
+		final boolean lost = game.getPlayers(true).isEmpty();
+		if (lost)
+			return handleLoosing();
+		else
+			game.openResumeSaveQuitMenu(0 < amount ? Direction.DOWN : Direction.UP);
+		return true;
+	}
+
+	/**
+	 * @return Whether the command was handled
+	 */
+	private boolean handleLoosing() {
+		game.handleLoosing();
 		return true;
 	}
 

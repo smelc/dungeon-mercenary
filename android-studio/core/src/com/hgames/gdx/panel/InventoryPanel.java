@@ -113,7 +113,9 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 		bp.setInterButtonMargin(1).setButtonMargin(0);
 
 		bp.setBackgroundColor(cc.getActionPanelBackgroundColor());
-		bp.setBorderMargin(cellWidth() / 4).setBorderColor(cc.getButtonsMargin());
+		bp.setBorderMargin(cellWidth() / 4).setBorderColor(cc.getActionPanelBorderColor());
+
+		bp.setShortcutCharacterColor(cc.getShortcutColor());
 
 		stage.addActor(bp);
 

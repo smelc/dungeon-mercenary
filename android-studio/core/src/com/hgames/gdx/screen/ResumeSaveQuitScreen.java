@@ -8,6 +8,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.IMessages;
 
@@ -47,7 +48,8 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 
 	@Override
 	public @Nullable AbstractScreen<Color> getNext() {
-		Gdx.app.log("screen", String.format("%s.getNext() should not be called", getClass().getSimpleName()));
+		Gdx.app.log(Tags.SCREEN,
+				String.format("%s.getNext() should not be called", getClass().getSimpleName()));
 		return null;
 	}
 

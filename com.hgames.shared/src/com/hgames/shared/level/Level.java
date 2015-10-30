@@ -94,7 +94,8 @@ public class Level<T> {
 
 	/**
 	 * The index of the last bottom left cell that got drawn, map-wise. Indexes
-	 * may not be valid w.r.t to the map (view port too décalé).
+	 * may not be valid w.r.t to the map (view port too décalé). Indexes are in
+	 * SquidLib coordinates ((0,0) is the top right).
 	 */
 	protected @Nullable Coord lastBotLeftMapCellDrawn;
 
@@ -552,6 +553,23 @@ public class Level<T> {
 			return null;
 		else
 			return 0 < playersFOV[c.x][c.y];
+	}
+
+	/**
+	 * @param players
+	 * @param c
+	 * @return {@code true} if {@code c} is known by a member of {@code players}
+	 *         . So either it is visible, or it was visible at some point.
+	 */
+	public boolean knownByPlayers(Collection<? extends IAnimateElement> players, Coord c) {
+		final IStackedGridElements sge = grid.getMap()[c.x][c.y];
+		for (ITeam team : sge.seensBy()) {
+			for (IAnimateElement player : players) {
+				if (team.equals(player.getTeam()))
+					return true;
+			}
+		}
+		return false;
 	}
 
 	public char[][] getRawMap() {

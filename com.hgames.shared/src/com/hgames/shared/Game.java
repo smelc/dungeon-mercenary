@@ -166,7 +166,7 @@ public abstract class Game<T> implements IGame<T> {
 					return false;
 				} else {
 					/* Else 'element' is attacking 'bumpedInto' */
-					solve(element, bumpedInto);
+					solveAttack(element, bumpedInto);
 					putMaps(false);
 					return true;
 				}
@@ -180,7 +180,7 @@ public abstract class Game<T> implements IGame<T> {
 					 */
 					return false;
 				else {
-					solve(element, other);
+					solveAttack(element, other);
 					putMaps(false);
 					putStatusPanel(true, false);
 					return true;
@@ -315,13 +315,20 @@ public abstract class Game<T> implements IGame<T> {
 		putStatusPanel(true, true);
 	}
 
+	/**
+	 * Callback done when players lost.
+	 */
+	public abstract void handleLoosing();
+
 	@Override
 	public HColorCenter<T> getColorCenter() {
 		return colorCenter;
 	}
 
-	/*
-	 * We don't care if it's a view or a copy. Documentation doesn't specify it.
+	/**
+	 * @param liveOnly
+	 *            Whether to filter away dead players.
+	 * @return The current players.
 	 */
 	@Override
 	public List<IAnimateElement> getPlayers(boolean liveOnly) {
@@ -484,11 +491,15 @@ public abstract class Game<T> implements IGame<T> {
 
 	protected abstract T[][] buildFreshColorArray(int width, int height);
 
-	protected void solve(IAnimateElement attacker, IAnimateElement attacked) {
+	protected void solveAttack(IAnimateElement attacker, IAnimateElement attacked) {
 		final ContactAttackSolver cas = new ContactAttackSolver(this, attacker, attacked);
 		cas.solve();
+
+		/* Stuff not specific to a contact attack (almost) */
 		if (attacked.isDead()) {
-			if (!attacked.isPlayer()) {
+			if (attacked.isPlayer())
+				writeInInfoPanel(global.messages.youDie(), colorCenter.getMessagesRedish());
+			else {
 				current.monsterKilledJustNow(attacked);
 				if (attacker.isPlayer())
 					writeInInfoPanel(global.messages.youKill(attacked.getMonsterKind()), null);
@@ -500,7 +511,7 @@ public abstract class Game<T> implements IGame<T> {
 					kl = new KillList();
 					killLists.put(attacker, kl);
 					/* The first kill */
-					writeInInfoPanel(global.messages.firstKill(), colorCenter.get(207, 56, 56));
+					writeInInfoPanel(global.messages.firstKill(), colorCenter.getMessagesRedish());
 				}
 				kl.add(attacked.getMonsterKind());
 			}

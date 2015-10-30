@@ -110,6 +110,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youDie() {
+		return "You draw your parting groan, then die…";
+	}
+
+	@Override
 	public String firstKill() {
 		return "You've spilled the first blood";
 	}

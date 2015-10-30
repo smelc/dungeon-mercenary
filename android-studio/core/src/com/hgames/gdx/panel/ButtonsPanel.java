@@ -18,6 +18,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.hgames.gdx.Tags;
 import com.hgames.gdx.UIUtil;
 import com.hgames.gdx.UIUtil.CornerStyle;
 import com.hgames.shared.SquidLibCandidate;
@@ -340,7 +341,7 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 			final int width = hcells * cellWidth();
 			final int availableW = pixelsWidth();
 			if (availableW < width)
-				Gdx.app.log("layout",
+				Gdx.app.log(Tags.LAYOUT,
 						String.format(
 								"Cannot layout %s correctly. Required pixels width: %d. Pixels width available: %d",
 								getClass().getSimpleName(), width, availableW));
@@ -349,7 +350,7 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 			final int height = vcells * cellHeight();
 			final int availableH = pixelsHeight();
 			if (availableH < height)
-				Gdx.app.log("layout",
+				Gdx.app.log(Tags.LAYOUT,
 						String.format(
 								"Cannot layout %s. Required pixels height: %d. Pixels height available: %d",
 								getClass().getSimpleName(), height, availableH));
@@ -836,7 +837,7 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 
 		private int check(int i, String s) {
 			if (i < 0)
-				Gdx.app.log("layout", String.format("Invalid rectangle component (%s): %d", s, i));
+				Gdx.app.log(Tags.LAYOUT, String.format("Invalid rectangle component (%s): %d", s, i));
 			return i;
 		}
 

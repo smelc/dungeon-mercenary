@@ -1,0 +1,18 @@
+package com.hgames.gdx;
+
+import com.badlogic.gdx.Gdx;
+
+/**
+ * Tags given to {@link Gdx#app}'s logging methods.
+ * 
+ * @author Clément Hurlin
+ */
+public class Tags {
+
+	public static final String GAME = "game";
+
+	public static final String LAYOUT = "layout";
+
+	public static final String SCREEN = "screen";
+
+}

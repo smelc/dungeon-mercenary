@@ -85,6 +85,8 @@ public interface IMessages {
 
 	public String youKill(MKind monsterKind);
 
+	public String youDie();
+
 	/**
 	 * @return The sentence shown when the player does its first kill.
 	 */

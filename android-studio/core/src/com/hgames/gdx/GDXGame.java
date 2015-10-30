@@ -47,7 +47,7 @@ import squidpony.squidmath.Coord;
  *
  * @author Clément Hurlin
  */
-public class GDXGame extends Game<Color> {
+public final class GDXGame extends Game<Color> {
 
 	/** The containing screen */
 	protected final AbstractScreen<?> gameScreen;
@@ -60,13 +60,14 @@ public class GDXGame extends Game<Color> {
 
 	protected @Nullable SquidPanel mapLightsPanel;
 
-	protected @Nullable SquidPanel mapFowPanel;
+	@Nullable
+	SquidPanel mapFowPanel;
 
 	protected @Nullable SquidPanel infoPanel;
 
 	protected @Nullable StatusPanel<Color> statusPanel;
 
-	protected RenderingNeeds rNeeds = new RenderingNeeds();
+	final RenderingNeeds rNeeds = new RenderingNeeds();
 
 	protected int nextLayerIndex;
 
@@ -77,6 +78,9 @@ public class GDXGame extends Game<Color> {
 
 	/** The resume/save/quit screen, if being shown */
 	protected ResumeSaveQuitScreen rsqs;
+
+	@Nullable
+	LooseHandler looseHandler;
 
 	public GDXGame(AbstractScreen<?> gameScreen, GDXGameInput gi) {
 		super(new GameInput<Color>(gi.title, gi.global, gi.screenSize, gi.desiredMapCellSize, gi.colorCenter,
@@ -95,12 +99,32 @@ public class GDXGame extends Game<Color> {
 		initLayout();
 	}
 
+	/**
+	 * @param delta
+	 *            The time in seconds since the last render.
+	 */
 	public void render(float delta) {
+		/* Special cases */
 		if (rsqs != null) {
 			if (rsqs.isActing())
 				rsqs.render(delta);
 			return;
 		}
+
+		if (looseHandler != null && !rNeeds.hasSomething()) {
+			/*
+			 * If rNeeds.hasSomething, that's because the LooseHandler faded out
+			 * a cell; we'll draw it and this call and reach this point at the
+			 * next rendering.
+			 */
+			if (looseHandler.done)
+				quit();
+			else
+				looseHandler.render(delta);
+			return;
+		}
+
+		/* Now the usual cases */
 
 		if (rNeeds.pendingResize) {
 			/* Repaint everything in black */
@@ -158,6 +182,22 @@ public class GDXGame extends Game<Color> {
 	public void resume() {
 		rNeeds.pendingResize = true;
 		render(0L);
+	}
+
+	@Override
+	public void handleLoosing() {
+		if (rNeeds.hasSomething()) {
+			/* Flush */
+			render(0L);
+		}
+		looseHandler = new LooseHandler(this);
+	}
+
+	/**
+	 * Method to call to quit this game, without saving or anything.
+	 */
+	public void quit() {
+		gameScreen.dispose();
 	}
 
 	public InputProcessor getInputProcessor() {
@@ -244,7 +284,7 @@ public class GDXGame extends Game<Color> {
 					GDXGame.this.putAll(true);
 				} else if (i == 2) {
 					/* Quit without saving */
-					gameScreen.dispose();
+					GDXGame.this.quit();
 				}
 			}
 		};
@@ -573,6 +613,10 @@ public class GDXGame extends Game<Color> {
 			this.margin = true;
 			this.inventory = true;
 			this.statusPanel = true;
+		}
+
+		boolean hasSomething() {
+			return pendingResize || global || margin || inventory || statusPanel;
 		}
 	}
 
