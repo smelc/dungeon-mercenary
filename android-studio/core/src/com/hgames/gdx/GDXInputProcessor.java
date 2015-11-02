@@ -65,7 +65,7 @@ public class GDXInputProcessor implements InputProcessor {
 		final Direction d = ki.getDirection(character);
 		if (!lost && d != null) {
 			/* Move, disallowed when 'lost' */
-			game.tryMove(d);
+			game.tryMove(game.getPlayerWhoseTurnIsNext(), d);
 			return true;
 		}
 

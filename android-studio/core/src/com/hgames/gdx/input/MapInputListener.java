@@ -5,7 +5,7 @@ import java.util.List;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
-import com.hgames.shared.Game;
+import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -20,9 +20,9 @@ import squidpony.squidmath.Coord;
  */
 public class MapInputListener extends InputListener {
 
-	protected final Game<?> game;
+	protected final GDXGame game;
 
-	private MapInputListener(Game<?> game) {
+	private MapInputListener(GDXGame game) {
 		this.game = game;
 	}
 
@@ -31,9 +31,13 @@ public class MapInputListener extends InputListener {
 	 * @return An input listener that appropriately forwards to an instance of
 	 *         {@link MapInputListener}.
 	 */
-	public static InputListener create(final Game<?> g) {
+	public static HInputListener create(final GDXGame g) {
 		final SizeManager szm = g.getSizeManager();
 
+		/*
+		 * FIXME CH Correct ? I believe the number of *MAPS* vcells is required
+		 * here
+		 */
 		final int vcells = szm.getVerticalVisibleCells();
 
 		return new HInputListener.Default(szm, new MapInputListener(g)) {

@@ -4,17 +4,23 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.panel.ISquidPanel;
-import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
-
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.input.MapInputListener;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.panel.IStatusPanel;
+
+import squidpony.panel.ISquidPanel;
+import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
+import squidpony.squidmath.Coord;
 
 /**
  * @author Clément Hurlin
@@ -33,15 +39,16 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	protected final T low;
 	protected final T high;
 
+	/** The width of this panel. */
 	protected int gridWidth;
+
+	/** The height of this panel. */
 	protected int gridHeight;
 
-	public StatusPanel(HColorCenter<T> icc, SizeManager sizeManager, IAnimateElement player) {
+	protected StatusPanel(HColorCenter<T> icc, SizeManager sizeManager, IAnimateElement player) {
 		this.icc = icc;
 		this.sizeManager = sizeManager;
 		this.player = player;
-
-		// this.gradients = new GradientCache<T>(icc);
 
 		this.low = icc.get(255, 0, 0);
 		this.high = icc.get(85, 0, 255);
@@ -111,7 +118,8 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 								 * for the last one)
 								 */
 								final int margin = c == nbColumns - 1 ? 0 : 1;
-								putMonsterHealthBar(c * columnWidth, y, columnWidth - margin, monsters.get(j));
+								putMonsterHealthBar(c * columnWidth, y, columnWidth - margin,
+										monsters.get(j));
 								j++;
 							}
 							c++;
@@ -134,6 +142,45 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 			}
 		}
 	}
+
+	/**
+	 * Use this method to forward events from this panel to the map.
+	 * 
+	 * @param mil
+	 *            The {@link MapInputListener} in use.
+	 */
+	public void setMapListener(final InputListener mil) {
+		addListener(new InputListener() {
+
+			@Override
+			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				/* Because we want to receive 'touchUp' */
+				return true;
+			}
+
+			@Override
+			public void touchUp(InputEvent event, float gdxx, float gdxy, int pointer, int button) {
+				/*
+				 * We wanna forward to the map input listener, exactly as if it
+				 * was larger and the player clicked in its low area.
+				 */
+				final Coord last = getLastBotLeftMapCellDrawn();
+				if (last == null)
+					/* Cannot do */
+					return;
+				/* (gdxx,gdxy) is in libgdx coordinates, let's convert it */
+				final int x = MathUtils.round(gdxx / sizeManager.cellWidth);
+				final int y = MathUtils.round(gdxy / sizeManager.cellHeight);
+				/* last.y + y: in Squid coordinates, a lower y is larger */
+				mil.touchUp(event, last.x + x, last.y + y, pointer, button);
+			}
+		});
+	}
+
+	/**
+	 * @return The last cell (most bottomleft) that got drawn on the map.
+	 */
+	protected abstract @Nullable Coord getLastBotLeftMapCellDrawn();
 
 	/**
 	 * @param x
@@ -298,6 +345,12 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		@Override
 		protected String getLabel(MKind m) {
 			return game.getGlobal().messages.present(m);
+		}
+
+		@Override
+		protected @Nullable Coord getLastBotLeftMapCellDrawn() {
+			final Level<?> l = game.getCurrentLevel();
+			return l == null ? null : l.getLastBotCellMapDrawn();
 		}
 
 	}

@@ -50,6 +50,11 @@ public interface IGame<T> {
 	 */
 	public List<IAnimateElement> getPlayers(boolean liveOnly);
 
+	/**
+	 * @return The player whose turn it is.
+	 */
+	public IAnimateElement getPlayerWhoseTurnIsNext();
+
 	public SizeManager getSizeManager();
 
 	public Global getGlobal();

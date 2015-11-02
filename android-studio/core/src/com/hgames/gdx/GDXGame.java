@@ -16,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.hgames.gdx.input.HInputListener;
 import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.SquidPanelBuilder;
@@ -290,6 +291,21 @@ public final class GDXGame extends Game<Color> {
 		};
 	}
 
+	@Override
+	public boolean tryMove(IAnimateElement e, Direction d) {
+		final boolean player = e.isPlayer();
+
+		if (player)
+			clearExtraPanel();
+
+		final boolean consume = super.tryMove(e, d);
+		if (player && consume && !e.isDead()) {
+			scheduler.popAndReschedulePlayerTurn();
+		}
+
+		return consume;
+	}
+
 	/**
 	 * Pops the player's turn, that must be the next event.
 	 */
@@ -300,6 +316,11 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public boolean isPlayerTurn() {
 		return scheduler.isPlayerTurnNext();
+	}
+
+	@Override
+	public IAnimateElement getPlayerWhoseTurnIsNext() {
+		return scheduler.getPlayerWhoseTurnIsNext();
 	}
 
 	@Override
@@ -331,22 +352,6 @@ public final class GDXGame extends Game<Color> {
 
 		if (scheduler.isPlayerTurnNext())
 			prePlayerTurn(scheduler.getPlayerWhoseTurnIsNext());
-	}
-
-	/**
-	 * Method that should be called when the next event is a player turn. This
-	 * method pops the scheduler if required.
-	 * 
-	 * @param d
-	 */
-	void tryMove(Direction d) {
-		clearExtraPanel();
-
-		final IAnimateElement e = scheduler.getPlayerWhoseTurnIsNext();
-		final boolean consume = super.tryMove(e, d);
-		if (consume && !e.isDead()) {
-			scheduler.popAndReschedulePlayerTurn();
-		}
 	}
 
 	/**
@@ -538,6 +543,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	private void initLayout() {
+		final HInputListener hip;
 		{
 			final Group mapGroup = new Group();
 
@@ -550,6 +556,7 @@ public final class GDXGame extends Game<Color> {
 			mapGroup.addActorAt(2, mapLightsPanel);
 			mapGroup.addActorAt(3, mapFowPanel);
 
+			hip = MapInputListener.create(this);
 			mapGroup.addListener(MapInputListener.create(this));
 
 			stage.addActor(mapGroup);
@@ -571,6 +578,8 @@ public final class GDXGame extends Game<Color> {
 			final Coord statusPanelBottomLeft = sizeManager.getStatusPanelBottomLeft();
 			g.setPosition(statusPanelBottomLeft.x, statusPanelBottomLeft.y);
 			g.addActorAt(5, statusPanel);
+
+			statusPanel.setMapListener(hip.getDelegate());
 
 			stage.addActor(g);
 		}

@@ -115,6 +115,13 @@ public abstract class HInputListener extends InputListener {
 	}
 
 	/**
+	 * @return The {@link InputListener} being delegated to.
+	 */
+	public InputListener getDelegate() {
+		return delegate;
+	}
+
+	/**
 	 * Subclassers can return a negative value to indicate an event that should
 	 * not be dispatched.
 	 */

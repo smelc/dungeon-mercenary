@@ -213,6 +213,11 @@ public class Scheduler {
 		return first.events.get(0).isPlayPlayerTurn();
 	}
 
+	/**
+	 * This method must be called only when it is the turn of a player.
+	 * 
+	 * @return The player whose turn it is.
+	 */
 	public IAnimateElement getPlayerWhoseTurnIsNext() {
 		if (toSchedule.isEmpty())
 			throw new IllegalStateException("It isn't the turn of a player");

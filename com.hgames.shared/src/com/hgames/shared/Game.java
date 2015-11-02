@@ -152,6 +152,10 @@ public abstract class Game<T> implements IGame<T> {
 		}
 	}
 
+	/**
+	 * This method should not be called directly for a player, call
+	 * GDXGame.tryMove(d, element) instead
+	 */
 	@Override
 	public boolean tryMove(IAnimateElement element, Direction d) {
 		final IMoveResolution imr = current.canGo(global.messages, element, d, detail);
