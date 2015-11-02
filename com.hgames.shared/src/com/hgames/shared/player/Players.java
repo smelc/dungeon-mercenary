@@ -21,7 +21,7 @@ public class Players {
 	public static IAnimateElement createPlayer(IPlayerInput playerInput, char sym, int x, int y, int health,
 			ITeam team) {
 		final IAnimateElement result = new IAnimateElement.Impl(playerInput.getRace(), playerInput.getName(),
-				MKind.PLAYER, health, team, null, null);
+				MKind.PLAYER, health, team, new PlayerAIState(), null);
 		result.setXY(x, y);
 		result.setInventory(Players.createInitialPlayerInventory());
 		return result;

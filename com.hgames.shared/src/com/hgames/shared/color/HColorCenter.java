@@ -273,7 +273,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public void setGridColors(ILevelColors.Builder igc) {
 			this.gridColors = new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
-					copyOf(igc.empty), copyOf2(igc.lighting), copyOf(igc.grasses), copyOf(igc.healths));
+					copyOf(igc.empty), copyOf2(igc.lighting), copyOf(igc.grasses), copyOf(igc.healths),
+					copyOf(igc.charge));
 		}
 
 		@Override

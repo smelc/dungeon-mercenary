@@ -11,15 +11,15 @@ public class GreyCastleGridColors extends ILevelColors.Builder {
 
 	public GreyCastleGridColors() {
 		/* Walls foreground */
-		addWallFG(build(255, 255, 255));
+		addWallFG(buildOpaque(255, 255, 255));
 		/* Walls backgrounds */
-		addWallBG(build(43, 43, 43));
+		addWallBG(buildOpaque(43, 43, 43));
 		/* Empty cells background */
-		addEmpty(build(51, 51, 51));
+		addEmpty(buildOpaque(51, 51, 51));
 		/* Lighting */
-		addLighting(computeLights(build(255, 247, 0)));
-		addLighting(computeLights(build(255, 217, 0)));
-		addLighting(computeLights(build(255, 133, 0)));
+		addLighting(computeLights(buildOpaque(255, 247, 0)));
+		addLighting(computeLights(buildOpaque(255, 217, 0)));
+		addLighting(computeLights(buildOpaque(255, 133, 0)));
 	}
 
 	// public static final IGridColors COPPER_THEME = new IGridColors.Impl(

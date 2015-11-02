@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.player.PlayerAIState;
 
 /**
  * The colors within a level.
@@ -49,6 +50,11 @@ public interface ILevelColors<C> {
 	public List<C> getHealths();
 
 	/**
+	 * @return The colors to display a charge, by increasing strength.
+	 */
+	public List<C> getChargeColors();
+
+	/**
 	 * A basic implementation of {@link ILevelColors}.
 	 * 
 	 * @author Clément Hurlin
@@ -65,6 +71,8 @@ public interface ILevelColors<C> {
 
 		protected final List<C> healths;
 
+		protected final List<C> charge;
+
 		/**
 		 * @param wallsFG
 		 *            The foreground colors of walls.
@@ -76,15 +84,19 @@ public interface ILevelColors<C> {
 		 *            The colors of grasses (see {@link LiquidOrPlant}).
 		 * @param healths
 		 *            The colors for health bars.
+		 * @param charge
+		 *            The colors to display a charge.
 		 */
 		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<List<C>> lighting, List<C> grasses,
-				List<C> healths) {
+				List<C> healths, List<C> charge) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
 			this.lighting = lighting;
 			this.grasses = grasses;
 			this.healths = healths;
+			assert charge.size() == PlayerAIState.CHARGE_LENGTH;
+			this.charge = charge;
 		}
 
 		@Override
@@ -123,6 +135,11 @@ public interface ILevelColors<C> {
 			return healths;
 		}
 
+		@Override
+		public List<C> getChargeColors() {
+			return charge;
+		}
+
 	}
 
 	/**
@@ -144,6 +161,8 @@ public interface ILevelColors<C> {
 		public final Collection<IColor> grasses;
 
 		public final List<IColor> healths;
+
+		public final List<IColor> charge;
 
 		/**
 		 * A fresh empty builder.
@@ -167,6 +186,22 @@ public interface ILevelColors<C> {
 				final IColor prev = healths.get(i - 1);
 				healths.add(
 						new IColor.Impl(prev.getRed() - rdec, prev.getGreen() - odec, prev.getBlue() - odec));
+			}
+
+			this.charge = new ArrayList<IColor>(PlayerAIState.CHARGE_LENGTH);
+			{
+				final IColor first = new IColor.Impl(200, 40, 40, 50);
+				charge.add(first);
+				final int opacityIncrease = 30;
+				for (int i = 1; i < PlayerAIState.CHARGE_LENGTH; i++) {
+					final IColor prev = charge.get(i - 1);
+					int increase = opacityIncrease;
+					if (i == PlayerAIState.CHARGE_LENGTH - 1)
+						increase *= 2;
+					final IColor next = new IColor.Impl(prev.getRed(), prev.getGreen(), prev.getBlue(),
+							prev.getAlpha() + increase);
+					this.charge.add(next);
+				}
 			}
 		}
 
@@ -205,7 +240,7 @@ public interface ILevelColors<C> {
 			lighting.add(l);
 		}
 
-		protected IColor build(int r, int g, int b) {
+		protected IColor buildOpaque(int r, int g, int b) {
 			return new IColor.Impl(r, g, b, 255);
 		}
 

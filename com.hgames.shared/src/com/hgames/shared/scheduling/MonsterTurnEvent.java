@@ -61,7 +61,7 @@ public class MonsterTurnEvent implements IEvent {
 		if (level == null)
 			return;
 
-		final MonsterAIState mas = monster.getAIState();
+		final MonsterAIState mas = (MonsterAIState) monster.getAIState();
 
 		switch (mas.getState()) {
 		case SLEEPING:

@@ -278,6 +278,16 @@ public interface IStackedGridElements {
 			return getWalker() == null && /* should be true */getRider() == null && getOnFloor() == null;
 		}
 
+		public boolean containsVisibleEnemyOf(ITeam t) {
+			if (walker == null)
+				return false;
+			if (!walker.getTeam().equals(t))
+				return true;
+			if (rider == null)
+				return false;
+			return !rider.getTeam().equals(t);
+		}
+
 		/**
 		 * @param e
 		 * @return A variant of {@code this} where {@code e} has been added as a

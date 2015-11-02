@@ -47,6 +47,7 @@ import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
+import com.hgames.shared.player.PlayerAIState;
 import com.hgames.shared.team.ITeam;
 
 import squidpony.panel.ISquidPanel;
@@ -383,7 +384,7 @@ public class Level<T> {
 		coords.remove(Coord.get(oldx, oldy));
 		coords.add(Coord.get(newx, newy));
 
-		stepEffect.postMove(ge);
+		stepEffect.postMove(ge, d);
 	}
 
 	/**
@@ -407,6 +408,8 @@ public class Level<T> {
 	}
 
 	/**
+	 * This method updates the FOV of {@code players}.
+	 * 
 	 * @param players
 	 *            The players of a team. Should not be empty.
 	 * @return The maps (background and foreground) to print for this level, for
@@ -519,6 +522,77 @@ public class Level<T> {
 			}
 		}
 
+		{
+			/* Now do lights */
+
+			/* Show charge if any */
+			final PlayerAIState pas = (PlayerAIState) fplayer.getAIState();
+
+			final Direction d = pas.getLastChargeMove();
+
+			/*
+			 * FOV is up to date, it's time to check if the charge recorded in
+			 * indeed valid (i.e. if is started, if a monster isibile). It's not
+			 * the ideal place, but really it's the only location where to do
+			 * it; without computing fresh stuff.
+			 */
+			if (d != null) {
+				if (pas.chargeJustStarted() && !seesEnemyOn(fplayer, d))
+					/*
+					 * Cancel charge that just started, because no enemy is
+					 * visible in this direction
+					 */
+					pas.stopCharge();
+			}
+
+			/* Cells where a fresh light was put */
+			Set<Coord> dones = null;
+
+			if (d != null && pas.isChargeInProgress()) {
+				/* The charge direction must be 'd' */
+				int howMany = pas.getRemainingSteps();
+				final int colorOff = pas.getStepsDone();
+				assert howMany + colorOff == PlayerAIState.CHARGE_LENGTH;
+				/* Because the charge is ready, display next cell */
+				final boolean ready = howMany == 0;
+				final ILevelColors<T> levelColors = colorCenter.getLevelColors();
+				if (levelColors != null) {
+					final List<T> chargeColors = levelColors.getChargeColors();
+					final int nbColors = chargeColors.size();
+					assert howMany < chargeColors.size();
+					Coord absolute = fplayer.toCoord();
+					Coord now = absoluteToSquidMapViewPort(absolute);
+					dones = new HashSet<Coord>(howMany);
+					for (int i = 0; ready || i < howMany; i++) {
+						now = now.translate(d);
+						absolute = absolute.translate(d);
+						if (stackedElements[absolute.x][absolute.y].isWall())
+							/* Stop */
+							break;
+						if (now.x < 0 || now.y < 0)
+							continue;
+						/* If beyond the charge loading, use last color */
+						int colorIdx = ready ? nbColors - 1 : colorOff + i;
+						layers.lights[now.x][now.y] = chargeColors.get(colorIdx);
+						dones.add(now);
+						if (ready)
+							/* Display only a single cell */
+							break;
+					}
+				}
+			}
+
+			final T transparent = colorCenter.getTransparent();
+
+			/* Reset cells where there's no light now */
+			for (int x = 0; x < width; x++) {
+				for (int y = 0; y < height; y++) {
+					if (dones == null || !dones.contains(Coord.get(x, y)))
+						layers.lights[x][y] = transparent;
+				}
+			}
+		}
+
 		return layers;
 	}
 
@@ -545,14 +619,50 @@ public class Level<T> {
 	}
 
 	/**
-	 * @return {@code true} if {@code c} is visible by players, {@code false} if
-	 *         no; {@code null} if unknown.
+	 * @return {@code true} if {@code c} is visible by players (using the latest
+	 *         FOV), {@code false} if no; {@code null} if unknown.
 	 */
 	public Boolean visibleByPlayers(Coord c) {
 		if (playersFOV == null)
 			return null;
 		else
 			return 0 < playersFOV[c.x][c.y];
+	}
+
+	/**
+	 * @param player
+	 * @param d
+	 *            The direction to follow.
+	 * @return {@code true} if {@code player} is seeing on enemy on its
+	 *         {@code d}.
+	 */
+	public boolean seesEnemyOn(IAnimateElement player, Direction d) {
+		if (!player.isPlayer()) {
+			System.out.println("Unexpected state");
+			return false;
+		}
+
+		if (playersFOV == null)
+			return false;
+
+		final IStackedGridElements[][] map = grid.getMap();
+
+		Coord now = player.toCoord();
+		now = now.translate(d);
+		final ITeam t = player.getTeam();
+		while (0.0 < playersFOV[now.x][now.y]) {
+			final IStackedGridElements sge = map[now.x][now.y];
+			if (sge.isWall())
+				break;
+			else {
+				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+				if (stack.containsVisibleEnemyOf(t))
+					return true;
+				now = now.translate(d);
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -654,6 +764,40 @@ public class Level<T> {
 	 */
 	public @Nullable Coord getLastBotCellMapDrawn() {
 		return lastBotLeftMapCellDrawn;
+	}
+
+	/**
+	 * The index of the last top left cell that got drawn, map-wise. Indexes may
+	 * not be valid w.r.t to the map (view port too décalé).
+	 */
+	public @Nullable Coord getLastTopCellMapDrawn() {
+		if (lastBotLeftMapCellDrawn == null)
+			return null;
+		else
+			return Coord.get(lastBotLeftMapCellDrawn.x,
+					lastBotLeftMapCellDrawn.y - layers.getNumberOfVerticalVisibleCells());
+	}
+
+	/**
+	 * @param c
+	 * @return The coordinate corresponding to {@code c}, according to the
+	 *         portion of the map being shown now; in SquidLib's coordinates
+	 *         ((0,0) is top left). It may be negative if it is not being shown
+	 *         now.
+	 * 
+	 *         <p>
+	 *         Or {@code null} if unavailable.
+	 *         <p>
+	 */
+	public @Nullable Coord absoluteToSquidMapViewPort(Coord c) {
+		final Coord tl = getLastTopCellMapDrawn();
+		if (tl == null)
+			return null;
+		else {
+			final int x = c.x - tl.x;
+			final int y = c.y - tl.y;
+			return Coord.get(x, y);
+		}
 	}
 
 	@Override
@@ -1011,6 +1155,8 @@ public class Level<T> {
 		public final T[][] bgColors;
 		/** Fog of war */
 		public final T[][] fow;
+		/** Fog of war */
+		public final T[][] lights;
 		/** Colors of symbols */
 		public final T[][] symColors;
 		public final char[][] symbols;
@@ -1027,17 +1173,26 @@ public class Level<T> {
 		 * @param c3
 		 *            An array forgotten by the caller.
 		 */
-		public Layers(int width, int height, T[][] c1, T[][] c2, T[][] c3) {
+		public Layers(int width, int height, T[][] c1, T[][] c2, T[][] c3, T[][] c4) {
 			this.bgColors = c1;
 			this.fow = c2;
-			this.symColors = c3;
+			this.lights = c3;
+			this.symColors = c4;
 			this.symbols = new char[width][height];
 		}
 
+		/**
+		 * @return The number of cells, horizontally. This is the whole map's
+		 *         width; not the viewport one.
+		 */
 		public int getNumberOfHorizontalVisibleCells() {
 			return bgColors.length;
 		}
 
+		/**
+		 * @return The number of cells, vertically. This is the whole map's
+		 *         height; not the viewport one.
+		 */
 		public int getNumberOfVerticalVisibleCells() {
 			return bgColors[0].length;
 		}

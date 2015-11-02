@@ -1,5 +1,7 @@
 package com.hgames.shared.move;
 
+import com.hgames.shared.Utils;
+
 /**
  * Interface describing what happens when a move is tried.
  * 
@@ -34,7 +36,19 @@ public interface IMoveResolution {
 		 * If a move is impossible, because the player is bumping into an
 		 * ally/enemy.
 		 */
-		BUMP_ANIMATE
+		BUMP_ANIMATE;
+
+		public boolean isBump() {
+			switch (this) {
+			case BUMP_ANIMATE:
+			case BUMP_INANIMATE:
+			case BUMP_INANIMATE_FILLED_RACK:
+				return true;
+			case CAN_GO:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 
 }

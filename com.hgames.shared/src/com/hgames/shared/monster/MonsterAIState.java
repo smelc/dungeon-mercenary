@@ -9,6 +9,7 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.squidmath.Coord;
 
+import com.hgames.shared.AIState;
 import com.hgames.shared.gridelement.IAnimateElement;
 
 /**
@@ -16,7 +17,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
  * 
  * @author Clément Hurlin
  */
-public class MonsterAIState {
+public class MonsterAIState implements AIState {
 
 	protected State state;
 

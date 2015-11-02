@@ -31,10 +31,11 @@ import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
-import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.panel.AbstractInfoPanel;
+import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.player.KillList;
+import com.hgames.shared.player.PlayerAIState;
 import com.hgames.shared.player.Players;
 import com.hgames.shared.scheduling.IEvent;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
@@ -154,12 +155,17 @@ public abstract class Game<T> implements IGame<T> {
 
 	/**
 	 * This method should not be called directly for a player, call
-	 * GDXGame.tryMove(d, element) instead
+	 * {@code GDXGame.tryMove(element, d)} instead
 	 */
 	@Override
 	public boolean tryMove(IAnimateElement element, Direction d) {
 		final IMoveResolution imr = current.canGo(global.messages, element, d, detail);
 		final boolean player = element.isPlayer();
+
+		if (imr.getKind().isBump())
+			/* To avoid doing it in many cases below */
+			IAnimateElement.Util.stopCharge(element);
+
 		switch (imr.getKind()) {
 		case BUMP_ANIMATE:
 			if (element.isPlayer()) {
@@ -252,6 +258,7 @@ public abstract class Game<T> implements IGame<T> {
 			}
 			current.move(element, d, map.fg);
 			/* Do not try to be smart, it'll bite you back */
+			/* This call updates the FOV of players */
 			putMaps(true);
 			return true;
 		}
@@ -287,15 +294,17 @@ public abstract class Game<T> implements IGame<T> {
 		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
 		final int height = sizeManager.getVisibleVerticallCellsOfMap();
 
-		assert hasMapSize(layers.bgColors);
-		assert hasMapSize(layers.fow);
-		assert hasMapSize(layers.symColors);
+		assert hasVisibleMapSize(layers.bgColors);
+		assert hasVisibleMapSize(layers.fow);
+		assert hasVisibleMapSize(layers.symColors);
 
 		/* Foreground map */
 		map.fg.put(layers.symbols, layers.symColors);
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
+
+				map.lights.put(x, y, layers.lights[x][y]);
 
 				/* fog of war */
 				if (fow)
@@ -346,6 +355,20 @@ public abstract class Game<T> implements IGame<T> {
 		} else {
 			return Collections.unmodifiableList(players);
 		}
+	}
+
+	/**
+	 * @param c
+	 * @return The coordinate corresponding to {@code c}, according to the
+	 *         portion of the map being shown now. The returned coordinate is
+	 *         valid w.r.t {@link #map}.
+	 * 
+	 *         <p>
+	 *         Or {@code null} if unavailable.
+	 *         <p>
+	 */
+	public @Nullable Coord absoluteToSquidMapViewPort(Coord c) {
+		return current == null ? null : current.absoluteToSquidMapViewPort(c);
 	}
 
 	/**
@@ -573,10 +596,11 @@ public abstract class Game<T> implements IGame<T> {
 
 	private Layers<T> buildFreshLayers(int width, int height) {
 		return new Layers<T>(width, height, buildFreshColorArray(width, height),
-				buildFreshColorArray(width, height), buildFreshColorArray(width, height));
+				buildFreshColorArray(width, height), buildFreshColorArray(width, height),
+				buildFreshColorArray(width, height));
 	}
 
-	private <U> boolean hasMapSize(U[][] objs) {
+	private <U> boolean hasVisibleMapSize(U[][] objs) {
 		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
 		final int height = sizeManager.getVisibleVerticallCellsOfMap();
 
@@ -651,11 +675,15 @@ public abstract class Game<T> implements IGame<T> {
 		/** Fog of war panel */
 		protected final ISquidPanel<T> fow;
 
+		protected final List<Coord> lastChargeLights;
+
 		public MapPanels(ISquidPanel<T> bg, ISquidPanel<T> fg, ISquidPanel<T> lights, ISquidPanel<T> fow) {
 			this.bg = bg;
 			this.fg = fg;
 			this.lights = lights;
 			this.fow = fow;
+
+			this.lastChargeLights = Utils.newArrayListWithCapacity(PlayerAIState.CHARGE_LENGTH);
 		}
 
 		/**

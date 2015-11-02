@@ -3,6 +3,7 @@ package com.hgames.shared.gridelement;
 import squidpony.squidgrid.Direction;
 
 import com.hgames.shared.grid.Grid;
+import com.hgames.shared.player.PlayerAIState;
 
 /**
  * What happens when someone steps on a cell.
@@ -32,8 +33,10 @@ public class StepEffect {
 	 * Callback done right after {@code ae} move. The move has been resolved.
 	 * 
 	 * @param ae
+	 * @param d
+	 * 			The move's direction.
 	 */
-	public void postMove(IAnimateElement ae) {
+	public void postMove(IAnimateElement ae, Direction d) {
 		/* Count stepping on grass, if any */
 
 		final int x = ae.getX();
@@ -45,6 +48,11 @@ public class StepEffect {
 		final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
 
 		stack.stepedOn();
+
+		if (ae.isPlayer()) {
+			final PlayerAIState pas = (PlayerAIState) ae.getAIState();
+			pas.recordMove(d);
+		}
 	}
 
 }

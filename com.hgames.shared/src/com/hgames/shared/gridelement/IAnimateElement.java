@@ -4,6 +4,7 @@ import java.util.Collection;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.AIState;
 import com.hgames.shared.IRace;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.group.IGroup;
@@ -11,6 +12,7 @@ import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
+import com.hgames.shared.player.PlayerAIState;
 import com.hgames.shared.team.ITeam;
 
 /**
@@ -45,11 +47,9 @@ public interface IAnimateElement extends IGridElement {
 	public @Nullable IGroup getGroup();
 
 	/**
-	 * @return The AI state of this monster.
-	 * @throws IllegalStateException
-	 *             If {@link #isPlayer()} holds.
+	 * @return The AI state of {@code this}.
 	 */
-	public MonsterAIState getAIState();
+	public AIState getAIState();
 
 	public MKind getMonsterKind();
 
@@ -95,6 +95,17 @@ public interface IAnimateElement extends IGridElement {
 				element.setGroup(group);
 		}
 
+		/**
+		 * Stops {@code ae}'s charge, if relevant.
+		 * 
+		 * @param ae
+		 */
+		public static void stopCharge(IAnimateElement ae) {
+			if (ae.isPlayer() && !ae.isDead()) {
+				final PlayerAIState pas = (PlayerAIState) ae.getAIState();
+				pas.stopCharge();
+			}
+		}
 	}
 
 	/**
@@ -117,7 +128,7 @@ public interface IAnimateElement extends IGridElement {
 
 		protected ITeam team;
 
-		protected final @Nullable MonsterAIState mas;
+		protected final AIState ais;
 		protected final @Nullable Attributes attrs;
 
 		protected @Nullable IGroup group;
@@ -129,11 +140,9 @@ public interface IAnimateElement extends IGridElement {
 		 * 
 		 * @param health
 		 *            The element's starting (and maximum) health.
-		 * @param mas
-		 *            Can be {@code null} iff {@code isPlayer} is {@code false}.
 		 */
 		public Impl(IRace race, String name, MKind mkind, int health, ITeam team,
-				@Nullable MonsterAIState mas, @Nullable Attributes attrs) {
+				AIState ais, @Nullable Attributes attrs) {
 			this.race = race;
 			this.name = name;
 			this.mkind = mkind;
@@ -142,7 +151,8 @@ public interface IAnimateElement extends IGridElement {
 			this.health = health;
 			this.fullHealth = health;
 			this.team = team;
-			this.mas = mas;
+			assert ais != null;
+			this.ais = ais;
 			this.attrs = attrs == null ? Attributes.NONE : attrs;
 		}
 
@@ -233,10 +243,8 @@ public interface IAnimateElement extends IGridElement {
 		}
 
 		@Override
-		public MonsterAIState getAIState() {
-			if (isPlayer())
-				throw new IllegalStateException();
-			return mas;
+		public AIState getAIState() {
+			return ais;
 		}
 
 		@Override
@@ -284,10 +292,10 @@ public interface IAnimateElement extends IGridElement {
 		@Override
 		public String toString() {
 			final String mass;
-			if (mas == null)
-				mass = "";
+			if (ais != null && isPlayer())
+				mass = " (" + ((MonsterAIState) ais).getState() + ")";
 			else
-				mass = " (" + mas.getState() + ")";
+				mass = "";
 			return String.format("%s (%c) at %d,%d (%d health)%s", name, getSymbol(), x, y, health, mass);
 		}
 
