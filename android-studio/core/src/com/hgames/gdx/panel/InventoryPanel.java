@@ -12,12 +12,14 @@ import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.WeaponActionKind;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.PotionSolver;
+import com.hgames.shared.item.WeaponSolver;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -92,6 +94,10 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 					rNeeds = ps.solve();
 					break;
 				case WEAPON:
+					final WeaponSolver ws = new WeaponSolver(game, (IWeapon) item,
+							WeaponActionKind.values()[i]);
+					rNeeds = ws.solve();
+					break;
 				case ARMOR:
 					throw Utils.newImplementMeISE();
 				}

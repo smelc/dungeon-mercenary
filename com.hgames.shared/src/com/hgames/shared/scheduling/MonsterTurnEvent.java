@@ -8,12 +8,6 @@ import java.util.Queue;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.squidai.DijkstraMap;
-import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.Radius;
-import squidpony.squidmath.AStarSearch;
-import squidpony.squidmath.Coord;
-
 import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
 import com.hgames.shared.IGame;
@@ -24,6 +18,12 @@ import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.team.ITeam;
+
+import squidpony.squidai.DijkstraMap;
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.Radius;
+import squidpony.squidmath.AStarSearch;
+import squidpony.squidmath.Coord;
 
 /**
  * The event that makes a monster take its turn.
@@ -211,8 +211,8 @@ public class MonsterTurnEvent implements IEvent {
 		final IAnimateElement hunted = mas.getHunted();
 		if (hunted == null) {
 			/* Should not happen */
-			System.out.println(String.format("Unexpected but harmless state in %s.tryHunting", getClass()
-					.getSimpleName()));
+			System.out.println(String.format("Unexpected but harmless state in %s.tryHunting",
+					getClass().getSimpleName()));
 			return true;
 		}
 
@@ -255,8 +255,6 @@ public class MonsterTurnEvent implements IEvent {
 		/* Give path's ownership to 'mas' */
 		mas.setHuntingPath(path);
 		final Coord next = path.get(0);
-
-		assert !Coords.isAdjacent(mpos, next);
 
 		final Direction[] ds = getDirection(monster, next);
 		/*
@@ -306,8 +304,8 @@ public class MonsterTurnEvent implements IEvent {
 	protected List<Coord> findPathLarge(Level<?> level, Coord target, @Nullable Integer length) {
 		final DijkstraMap dMap = getDijkstraMap(level);
 		final ITeam team = monster.getTeam();
-		final List<Coord> path = dMap.findPathLarge(1, length == null ? 16 : length,
-				level.getEnemiesOf(team), level.getTeamCoords(team), monster.toCoord(), target);
+		final List<Coord> path = dMap.findPathLarge(1, length == null ? 16 : length, level.getEnemiesOf(team),
+				level.getTeamCoords(team), monster.toCoord(), target);
 		return path;
 	}
 
@@ -316,8 +314,9 @@ public class MonsterTurnEvent implements IEvent {
 		final ITeam team = monster.getTeam();
 		assert target != null;
 		final int preferredRange = 1;
-		final List<Coord> path = dMap.findAttackPath(1, preferredRange, null, level.getEnemiesOf(team),
-				level.getTeamCoords(team), monster.toCoord(), target);
+		final List<Coord> path = dMap.findAttackPath((int) Math.round(monster.getRace().getSightDistance()),
+				preferredRange, null, level.getEnemiesOf(team), level.getTeamCoords(team), monster.toCoord(),
+				target);
 		return path;
 	}
 
@@ -350,7 +349,7 @@ public class MonsterTurnEvent implements IEvent {
 			return false;
 
 		final Grid grid = level.getGrid();
-		return grid.calculateLOS(viewer.toCoord(), target.toCoord());
+		return grid.calculateLOS(viewer, target.toCoord());
 	}
 
 	/**

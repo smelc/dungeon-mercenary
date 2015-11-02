@@ -39,6 +39,8 @@ public interface IGridConfiguration {
 
 	public char getGrass();
 
+	public double getDefaultLightResistance();
+
 	public static final IGridConfiguration DEFAULT_CONFIG = new IGridConfiguration() {
 
 		@Override
@@ -83,6 +85,11 @@ public interface IGridConfiguration {
 		@Override
 		public char getGrass() {
 			return Constants.GRASS;
+		}
+
+		@Override
+		public double getDefaultLightResistance() {
+			return 0.25;
 		}
 
 	};

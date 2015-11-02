@@ -170,6 +170,51 @@ public class Inventory {
 			potions.put(pk, i - 1);
 	}
 
+	/**
+	 * Removes {@code item} from {@code this}.
+	 * 
+	 * @param item
+	 */
+	public void removeNonPotion(Item item) {
+		Object[] target = null;
+		switch (item.getItemKind()) {
+		case ARMOR:
+			target = armors;
+			break;
+		case WEAPON:
+			target = weapons;
+			break;
+		case POTION:
+			throw new IllegalStateException(
+					"Inventory::removeNonPotion(Item) should not be called on a potion");
+		}
+
+		if (target == null) {
+			System.out.println("Bug in Inventory::removeNonPotion(Item)");
+			return;
+		}
+
+		for (int i = 0; i < target.length; i++) {
+			if (target[i] == item) {
+				target[i] = null;
+				break;
+			}
+		}
+
+		if (firstHand == item) {
+			/* unwield */
+			firstHand = null;
+			if (secondHand != null && secondHand.getItemKind() == Item.Kind.WEAPON) {
+				/* Switch left-hand weapon to right hand */
+				firstHand = (@Nullable IWeapon) secondHand;
+				secondHand = null;
+			}
+		} else if (secondHand == item) {
+			/* Unwield */
+			secondHand = null;
+		}
+	}
+
 	public <T> List<InventoryItemDisplay<IColor>> present(HColorCenter<T> cc, IMessages msg) {
 		final List<InventoryItemDisplay<IColor>> result = new ArrayList<InventoryItemDisplay<IColor>>(size());
 

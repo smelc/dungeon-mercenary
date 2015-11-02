@@ -2,16 +2,16 @@ package com.hgames.shared.grid;
 
 import java.util.Collection;
 
+import com.hgames.shared.SizeManager;
+import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IGridElement;
+import com.hgames.shared.gridelement.IStackedGridElements;
+
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
 import squidpony.squidgrid.LOS;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
-
-import com.hgames.shared.SizeManager;
-import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IGridElement;
-import com.hgames.shared.gridelement.IStackedGridElements;
 
 /**
  * A map, and all information to draw it.
@@ -48,6 +48,13 @@ public class Grid {
 	protected final double[][] aStarSearchMap;
 
 	/**
+	 * A resistance map where walls have 1.0 and every other cell has 1.0. Use
+	 * for LOS of monsters, because monsters aren't affected by the dungeon's
+	 * dimming light.
+	 */
+	protected final double[][] binaryResistanceMap;
+
+	/**
 	 * The resistance to light map, to compute the FOV. This map MUST be updated
 	 * when {@link #map} is. It is very likely that you should update this map
 	 * using {@link #computeLightResistance(int, int, IStackedGridElements)}.
@@ -76,6 +83,7 @@ public class Grid {
 		final int height = width == 0 ? 0 : map[0].length;
 
 		this.charMap = new char[width][height];
+		this.binaryResistanceMap = new double[width][height];
 		this.lightResistanceMap = new double[width][height];
 		this.aStarSearchMap = new double[width][height];
 
@@ -83,6 +91,7 @@ public class Grid {
 			for (int y = 0; y < height; y++) {
 				final IStackedGridElements sge = map[x][y];
 				charMap[x][y] = sge.toDraw(config);
+				binaryResistanceMap[x][y] = sge.isWall() ? 1.0 : 0.0;
 				lightResistanceMap[x][y] = computeLightResistance(x, y, sge);
 				if (sge.isWall())
 					aStarSearchMap[x][y] = -1.0;
@@ -180,8 +189,8 @@ public class Grid {
 				there = null;
 			else {
 				if (there_.getKind() == IStackedGridElements.Kind.WALL)
-					throw new IllegalStateException(String.format(
-							"Cannot set walking element (%s) on a wall (%s)", ge, there_));
+					throw new IllegalStateException(
+							String.format("Cannot set walking element (%s) on a wall (%s)", ge, there_));
 				there = (IStackedGridElements.Stackable) there_;
 			}
 		}
@@ -266,7 +275,8 @@ public class Grid {
 				/* 'ge' is dismounting */
 				newSrc = src.remove(false, true, false, false, false);
 				if (dest.getRider() != null)
-					throw new IllegalStateException("Cannot move a player/monster to a location with a rider");
+					throw new IllegalStateException(
+							"Cannot move a player/monster to a location with a rider");
 				final IAnimateElement destRider = destWalker == null ? null : ge;
 				final IAnimateElement newDestWalker = destWalker == null ? ge : null;
 				newDest = dest.add(null, newDestWalker, destRider, null, null);
@@ -319,16 +329,20 @@ public class Grid {
 	/**
 	 * @return Whether {@code target} is visible from {@code start}.
 	 */
-	public boolean calculateLOS(Coord start, Coord target) {
-		return calculateLOS(start.x, start.y, target.x, target.y);
+	public boolean calculateLOS(IAnimateElement start, Coord target) {
+		final Coord c = start.toCoord();
+		return calculateLOS(!start.isPlayer(), c.x, c.y, target.x, target.y);
 	}
 
 	/**
+	 * @param monster
+	 *            Whether {@code (startx, starty)} is a monster.
 	 * @return Whether {@code (targetx, targety)} is visible from
 	 *         {@code (startx, starty)}.
 	 */
-	public boolean calculateLOS(int startx, int starty, int targetx, int targety) {
-		return new LOS().isReachable(lightResistanceMap, startx, starty, targetx, targety);
+	public boolean calculateLOS(boolean monster, int startx, int starty, int targetx, int targety) {
+		return new LOS().isReachable(monster ? binaryResistanceMap : lightResistanceMap, startx, starty,
+				targetx, targety);
 	}
 
 	/**

@@ -9,9 +9,6 @@ import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.FOV;
-
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
@@ -20,6 +17,9 @@ import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.team.ITeam;
+
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.FOV;
 
 /**
  * Class describing the content of a cell. There can be multiple elements in the
@@ -43,7 +43,7 @@ public interface IStackedGridElements {
 
 	/**
 	 * @return The resistance to light, in terms of {@link FOV}. {@code 1.0} for
-	 *         a wall, 0.0 for a transparent cell.
+	 *         a wall, 0.0 for a fully transparent cell.
 	 */
 	public double getResistance();
 
@@ -250,27 +250,7 @@ public interface IStackedGridElements {
 
 		@Override
 		public double getResistance() {
-			int presents = 0;
-			if (rider != null)
-				presents++;
-			if (walker != null)
-				presents++;
-
-			switch (presents) {
-			case 0:
-				/*
-				 * This value affects the sight distance of players
-				 * dramatically!
-				 */
-				/* TODO CH move this value to IGridConfiguration */
-				return 0.8;
-			case 1:
-				return 0.9;
-			case 2:
-				return 1.0;
-			default:
-				throw new IllegalStateException("There's a bug in the computation of light resistance");
-			}
+			return gridConfig.getDefaultLightResistance();
 		}
 
 		@Override

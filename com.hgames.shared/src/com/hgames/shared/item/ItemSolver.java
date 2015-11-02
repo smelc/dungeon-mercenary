@@ -84,6 +84,8 @@ public abstract class ItemSolver<T extends Item> {
 	/**
 	 * Removes {@code item} from {@code ae}'s inventory.
 	 */
-	protected abstract void removeFromInventory();
+	protected void removeFromInventory() {
+		ae.getInventory().removeNonPotion(item);
+	}
 
 }
