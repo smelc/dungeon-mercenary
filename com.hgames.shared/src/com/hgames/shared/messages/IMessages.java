@@ -77,6 +77,8 @@ public interface IMessages {
 
 	public String youPickup(Item item);
 
+	public String youDrop(Item i);
+
 	public String yourTeammateLikesThisCaress();
 
 	public String health();
@@ -97,6 +99,8 @@ public interface IMessages {
 	public String inventoryIsFull();
 
 	public String cannotPickup(Item.Kind ik);
+
+	public String cannotDrop(Item.Kind ik);
 
 	public String emptyInventory();
 

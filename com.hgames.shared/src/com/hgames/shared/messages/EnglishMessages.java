@@ -138,6 +138,18 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youDrop(Item item) {
+		switch (item.getItemKind()) {
+		case POTION:
+			return String.format("You drop the potion of %s", of(((Potion) item).getPotionKind()));
+		case ARMOR:
+		case WEAPON:
+			return String.format("You drop the %s", present(item.getItemKind()));
+		}
+		throw Utils.newUnmatchedISE(item.getItemKind());
+	}
+
+	@Override
 	public String dealtDamageWithTo(IAnimateElement attacker, @Nullable IWeapon w, IAnimateElement attacked) {
 		if (attacker.isPlayer())
 			return playerDealsDamageWithTo(w, attacked);
@@ -175,6 +187,11 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String cannotPickup(Item.Kind ik) {
 		return String.format("You cannot pickup the %s", present(ik));
+	}
+
+	@Override
+	public String cannotDrop(Item.Kind ik) {
+		return String.format("You cannot drop the %s", present(ik));
 	}
 
 	@Override

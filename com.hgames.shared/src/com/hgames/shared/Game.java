@@ -209,7 +209,7 @@ public abstract class Game<T> implements IGame<T> {
 			assert inventory != null;
 			if (inventory.acceptAdditional(item.getItemKind())) {
 				final boolean weapon = item.getItemKind() == Item.Kind.WEAPON;
-				final boolean autoPickup = inventory.isFirstHandFree() || inventory.isSecondHandFree();
+				final boolean wieldNow = inventory.isFirstHandFree() || inventory.isSecondHandFree();
 				final boolean rightHand = inventory.isFirstHandFree();
 				inventory.add(item);
 				bifrmr.wall.replaceItemOnRack(null);
@@ -218,7 +218,7 @@ public abstract class Game<T> implements IGame<T> {
 				if (element.isPlayer()) {
 					writeInInfoPanel(
 							global.messages.pickUpOnRack(players.size() == 1, element.getName(), item), null);
-					if (weapon && autoPickup)
+					if (weapon && wieldNow)
 						writeInInfoPanel(global.messages.youWield((IWeapon) item, rightHand), null);
 				}
 				putMaps(false);
