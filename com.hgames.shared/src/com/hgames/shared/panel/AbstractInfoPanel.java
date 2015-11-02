@@ -10,11 +10,11 @@ import java.util.NoSuchElementException;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.panel.ISquidPanel;
-
 import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
+
+import squidpony.panel.ISquidPanel;
 
 /**
  * A panel that provides facilities to write Strings to it. This panel is
@@ -23,7 +23,7 @@ import com.hgames.shared.color.HColorCenter;
  * 
  * @author Clément Hurlin
  */
-public abstract class InfoPanel<T> {
+public abstract class AbstractInfoPanel<T> {
 
 	protected final HColorCenter<T> icf;
 	protected final ISquidPanel<T> backer;
@@ -34,7 +34,7 @@ public abstract class InfoPanel<T> {
 	 */
 	protected final LinkedList<Line<T>> shown;
 
-	protected int nextID = 0;
+	private int nextID = 0;
 
 	/**
 	 * {@code true} if a modification was done since the last call to
@@ -53,7 +53,7 @@ public abstract class InfoPanel<T> {
 	 *            {@code this}.
 	 *            </p>
 	 */
-	public InfoPanel(HColorCenter<T> colorCenter, ISquidPanel<T> backer) {
+	protected AbstractInfoPanel(HColorCenter<T> colorCenter, ISquidPanel<T> backer) {
 		this.icf = colorCenter;
 		this.backer = backer;
 		this.shown = new LinkedList<>();
@@ -93,9 +93,9 @@ public abstract class InfoPanel<T> {
 		final int requested = lines.size();
 
 		if (height < requested) {
-			System.err.println(String.format(
-					"Cannot write message needing %d lines in info panel with %d lines: %s", requested,
-					height, s));
+			System.err.println(
+					String.format("Cannot write message needing %d lines in info panel with %d lines: %s",
+							requested, height, s));
 			return false;
 		}
 
@@ -193,7 +193,7 @@ public abstract class InfoPanel<T> {
 	/**
 	 * @param other
 	 */
-	public void copyFrom(InfoPanel<T> other) {
+	public void copyFrom(AbstractInfoPanel<T> other) {
 		if (other.shown.isEmpty())
 			return;
 
@@ -275,7 +275,7 @@ public abstract class InfoPanel<T> {
 		final int id = getFreshID();
 		final T c = color == null ? backer.getDefaultForegroundColor() : color;
 		for (String line : lines)
-			shown.add(new Line<T>(icf, line, id, c, getFading()));
+			shown.add(new Line<T>(this, line, id, c, getFading()));
 	}
 
 	/**
@@ -352,8 +352,8 @@ public abstract class InfoPanel<T> {
 	}
 
 	/**
-	 * @return An {@link Iterator} that returns lines with the same {@line
-	 *         Line#id} together;
+	 * @return An {@link Iterator} that returns lines with the same
+	 *         {@line Line#id} together;
 	 */
 	protected Iterator<List<Line<T>>> batchIterator() {
 		final ListIterator<Line<T>> backingIt = shown.listIterator();
@@ -394,6 +394,21 @@ public abstract class InfoPanel<T> {
 		};
 	}
 
+	protected @Nullable T blackify(@Nullable T color, int fading) {
+		if (color == null)
+			return null;
+		else {
+			int decrease = fading;
+			final int r = icf.getRed(color);
+			final int b = icf.getBlue(color);
+			final int g = icf.getGreen(color);
+			decrease = Math.min(fading, r);
+			decrease = Math.min(fading, g);
+			decrease = Math.min(fading, b);
+			return icf.get(r - decrease, b - decrease, g - decrease, icf.getAlpha(color));
+		}
+	}
+
 	private String firstWord(String s) {
 		int i = firstWSChar(s);
 		return i == -1 ? s : s.substring(0, i);
@@ -431,8 +446,6 @@ public abstract class InfoPanel<T> {
 		return result.toString();
 	}
 
-	/* **************************************************************************************************** */
-
 	/**
 	 * @author Clément Hurlin
 	 */
@@ -460,11 +473,11 @@ public abstract class InfoPanel<T> {
 
 		int repeats;
 
-		Line(HColorCenter<T> icf, String content, int id, T color, int fading) {
+		Line(AbstractInfoPanel<T> aip, String content, int id, T color, int fading) {
 			this.content = content;
 			this.id = id;
 			this.color = color;
-			this.faded = icf.blackify(color, fading);
+			this.faded = aip.blackify(color, fading);
 			repeats = 1;
 		}
 

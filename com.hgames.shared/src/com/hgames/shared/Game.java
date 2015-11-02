@@ -32,7 +32,7 @@ import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.panel.IStatusPanel;
-import com.hgames.shared.panel.InfoPanel;
+import com.hgames.shared.panel.AbstractInfoPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.player.KillList;
 import com.hgames.shared.player.Players;
@@ -78,7 +78,7 @@ public abstract class Game<T> implements IGame<T> {
 
 	protected final Map<IMouseListener, Object> mouseListenerToConcrete;
 
-	protected InfoPanel<T> infoPanel;
+	protected AbstractInfoPanel<T> infoPanel;
 
 	protected IStatusPanel statusPanel;
 
@@ -487,7 +487,7 @@ public abstract class Game<T> implements IGame<T> {
 	/**
 	 * This method is called during construction
 	 */
-	protected abstract InfoPanel<T> buildInfoPanel(int width, int height);
+	protected abstract AbstractInfoPanel<T> buildInfoPanel(int width, int height);
 
 	protected abstract IStatusPanel buildStatusPanel(int width, int height);
 
@@ -591,7 +591,7 @@ public abstract class Game<T> implements IGame<T> {
 		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG), buildMapPanel(MapPanels.Kind.FG),
 				buildMapPanel(MapPanels.Kind.LIGHTS), buildMapPanel(MapPanels.Kind.FOW));
 
-		final InfoPanel<T> existing = this.infoPanel;
+		final AbstractInfoPanel<T> existing = this.infoPanel;
 
 		this.infoPanel = buildInfoPanel(sizeManager.getVisibleHorizontalCellsOfMap(), infoPanelHeight);
 		if (existing != null) {

@@ -103,12 +103,9 @@ public class MapInputListener extends InputListener {
 			return;
 		}
 		final int y = (int) fy;
-		if (y < 0) {
-			warnY(y);
-			return;
-		}
+		/* y can be negative when this is called from the info panel */
 
-		if (Global.DEBUG) {
+		if (Global.DEBUG && 0 <= y) {
 			final IStackedGridElements[][] map = l.getGrid().getMap();
 			{
 				final int w = map.length;

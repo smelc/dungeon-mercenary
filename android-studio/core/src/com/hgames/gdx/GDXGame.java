@@ -34,7 +34,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.panel.IStatusPanel;
-import com.hgames.shared.panel.InfoPanel;
+import com.hgames.shared.panel.AbstractInfoPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.scheduling.IEvent;
 
@@ -64,7 +64,8 @@ public final class GDXGame extends Game<Color> {
 	@Nullable
 	SquidPanel mapFowPanel;
 
-	protected @Nullable SquidPanel infoPanel;
+	/** The panel backing {@link #infoPanel}. */
+	protected @Nullable SquidPanel infoPanelBacker;
 
 	protected @Nullable StatusPanel<Color> statusPanel;
 
@@ -299,9 +300,13 @@ public final class GDXGame extends Game<Color> {
 			clearExtraPanel();
 
 		final boolean consume = super.tryMove(e, d);
-		if (player && consume && !e.isDead()) {
+
+		if (player && consume && !e.isDead())
 			scheduler.popAndReschedulePlayerTurn();
-		}
+		/*
+		 * else if it's not a monster, the scheduler is affected differently by
+		 * the caller
+		 */
 
 		return consume;
 	}
@@ -439,26 +444,9 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	protected InfoPanel<Color> buildInfoPanel(int width, int height) {
-		infoPanel = buildSquidPanel(width, height);
-		return new InfoPanel<Color>(colorCenter, infoPanel) {
-			@Override
-			public void clearAll() {
-				/*
-				 * Without that, the info panel isn't cleared.
-				 * InfoPanel#squidClear() does not suffice.
-				 */
-				final ShapeRenderer sRender = new ShapeRenderer();
-				sRender.begin(ShapeType.Filled);
-				sRender.setColor(colorCenter.get(0, 0, 0));
-				final Coord bottomLeft = sizeManager.getInfoPanelBottomLeft();
-				sRender.rect(bottomLeft.x, bottomLeft.y,
-						sizeManager.getInfoPanelCellsWidth() * sizeManager.cellWidth,
-						sizeManager.getInfoPanelCellsHeight() * sizeManager.cellHeight);
-				sRender.end();
-				sRender.dispose();
-			}
-		};
+	protected AbstractInfoPanel<Color> buildInfoPanel(int width, int height) {
+		infoPanelBacker = buildSquidPanel(width, height);
+		return new InfoPanel(this, infoPanelBacker);
 	}
 
 	@Override
@@ -567,7 +555,9 @@ public final class GDXGame extends Game<Color> {
 			final Group g = new Group();
 			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
 			g.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
-			g.addActorAt(4, infoPanel);
+			g.addActorAt(4, infoPanelBacker);
+
+			((InfoPanel) infoPanel).setMapListener(hip.getDelegate());
 
 			stage.addActor(g);
 		}

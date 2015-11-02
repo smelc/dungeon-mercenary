@@ -91,14 +91,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	public void setGridColors(ILevelColors.Builder igcb);
 
 	/**
-	 * @param color
-	 * @param amount
-	 * @return A variant of {@code color} that is closer to black, by
-	 *         {@code amount}.
-	 */
-	public T blackify(T color, int amount);
-
-	/**
 	 * A skeletal implementation of {@link IColorCenter}. That's the type we
 	 * depend on.
 	 * 
@@ -282,19 +274,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		public void setGridColors(ILevelColors.Builder igc) {
 			this.gridColors = new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
 					copyOf(igc.empty), copyOf2(igc.lighting), copyOf(igc.grasses), copyOf(igc.healths));
-		}
-
-		@Override
-		public @Nullable T blackify(@Nullable T color, int fading) {
-			if (color == null)
-				return null;
-			else {
-				int decrease = fading;
-				decrease = Math.min(fading, getRed(color));
-				decrease = Math.min(fading, getBlue(color));
-				decrease = Math.min(fading, getGreen(color));
-				return addAllExceptAlpha(color, -decrease);
-			}
 		}
 
 		@Override
