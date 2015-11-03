@@ -39,6 +39,11 @@ public interface IWeapon extends Item {
 
 	public IWeaponDamage getDamage();
 
+	/**
+	 * @param rk
+	 * @return The runic of kind {@code rk} in {@code this} or {@code null} if
+	 *         none.
+	 */
 	public @Nullable IRunic getRunicOfKind(IRunic.Kind rk);
 
 	public IWeapon.Kind getWeaponKind();

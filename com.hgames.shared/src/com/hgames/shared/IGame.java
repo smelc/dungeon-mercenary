@@ -4,10 +4,11 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 
-import squidpony.IColorCenter;
+import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
@@ -26,7 +27,7 @@ import squidpony.squidmath.RNG;
  */
 public interface IGame<T> {
 
-	public IColorCenter<T> getColorCenter();
+	public HColorCenter<T> getColorCenter();
 
 	/**
 	 * @return The current level, or {@code null} if none.
@@ -92,6 +93,8 @@ public interface IGame<T> {
 	 *            The color to use, or {@code null} to use the default.
 	 */
 	public void writeInInfoPanel(final String s, final @Nullable T color);
+
+	public void writeInInfoPanel(IColoredString<T> cs);
 
 	/**
 	 * @param fow

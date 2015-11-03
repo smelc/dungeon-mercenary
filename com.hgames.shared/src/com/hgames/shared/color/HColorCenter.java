@@ -121,6 +121,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T ratLeader;
 
 		protected Skeleton() {
+			super(null);
+
 			this.item = get(255, 246, 0);
 
 			this.inventoryBorderColor = get(30, 30, 30);

@@ -64,7 +64,7 @@ public class StartupScreen extends AbstractMenuScreen {
 			/* 'Credits' TODO CH Implement me */
 		} else if (i == 2) {
 			/* 'Quit' */
-			System.exit(0);
+			ipd.quit();
 		}
 	}
 }

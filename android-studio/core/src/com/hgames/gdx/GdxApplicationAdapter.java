@@ -10,6 +10,7 @@ import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.gdx.screen.AbstractScreen.ScreenInput;
 import com.hgames.gdx.screen.StartupScreen;
+import com.hgames.shared.IPlatformDependent;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 
@@ -19,6 +20,8 @@ import squidpony.squidmath.Coord;
  * @author Clément Hurlin
  */
 public final class GdxApplicationAdapter extends ApplicationAdapter {
+
+	protected final IPlatformDependent ipd;
 
 	protected final HColorCenter<Color> colorCenter = new ColorCenter();
 
@@ -32,8 +35,8 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	/**
 	 * Constructor to let the game decide the cell size.
 	 */
-	public GdxApplicationAdapter() {
-		this(-1);
+	public GdxApplicationAdapter(IPlatformDependent ipd) {
+		this(ipd, -1);
 	}
 
 	/**
@@ -41,7 +44,8 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	 *            The desired size of (map) cells, or {@code -1} to let the game
 	 *            choose.
 	 */
-	public GdxApplicationAdapter(int desiredCellSize) {
+	public GdxApplicationAdapter(IPlatformDependent ipd, int desiredCellSize) {
+		this.ipd = ipd;
 		this.desiredCellSize = desiredCellSize;
 	}
 
@@ -52,16 +56,17 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 		chosenCellSize = chooseCellSize(desiredCellSize, screenWidth, screenHeight);
 		screenSize = Coord.get(screenWidth, screenHeight);
-		screen = new StartupScreen(new ScreenInput<Color>(screenSize, chosenCellSize, colorCenter));
+		screen = new StartupScreen(new ScreenInput<Color>(ipd, screenSize, chosenCellSize, colorCenter));
 	}
 
 	@Override
 	public void render() {
 		if (screen.isDisposed()) {
 			screen = screen.getNext();
-			if (screen == null)
-				/* FIXME CH Quit */
-				System.exit(0);
+			if (screen == null) {
+				ipd.quit();
+				/* Unreachable */
+			}
 
 			/* Render next screen */
 			screen.render(0);
@@ -76,7 +81,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	@Override
 	public void resume() {
-		if(screen != null)
+		if (screen != null)
 			screen.resume();
 	}
 

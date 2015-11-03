@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.shared.Global;
+import com.hgames.shared.IPlatformDependent;
 import com.hgames.shared.color.HColorCenter;
 
 import squidpony.squidgrid.gui.gdx.SquidPanel;
@@ -19,14 +20,16 @@ import squidpony.squidmath.Coord;
  * @author Clément Hurlin
  * 
  * @param <T>
- *            The type of colors.
+ *            The type of colors
  */
 public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
+
+	protected final IPlatformDependent ipd;
 
 	protected final ScreenSizeManager sizeManager;
 	protected final Global global = new Global();
 	protected final HColorCenter<T> colorCenter;
-	protected final T marginColor;
+	protected final Color marginColor;
 
 	/**
 	 * It is up to subclassers to initialize this field. Beware that is disposed
@@ -37,9 +40,14 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 	protected boolean disposed;
 
 	public AbstractScreen(ScreenInput<T> si) {
+		this.ipd = si.ipd;
 		this.sizeManager = new ScreenSizeManager(si.screenSize, si.mapCellSize);
 		this.colorCenter = si.colorCenter;
 		this.marginColor = colorCenter.get(30, 30, 30);
+	}
+
+	public ScreenInput<T> toScreenInput() {
+		return new ScreenInput<T>(ipd, sizeManager.toScreenSize(), sizeManager.cellSize, colorCenter);
 	}
 
 	@Override
@@ -121,17 +129,13 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 	}
 
 	protected void drawRectangle(float botLeftX, float botLeftY, float width, float height, ShapeType st,
-			T color) {
+			Color color) {
 		final ShapeRenderer sRender = new ShapeRenderer();
 		sRender.begin(st);
 		sRender.setColor(color);
 		sRender.rect(botLeftX, botLeftY, width, height);
 		sRender.end();
 		sRender.dispose();
-	}
-
-	protected ScreenInput<T> toScreenInput() {
-		return new ScreenInput<T>(sizeManager.toScreenSize(), sizeManager.cellSize, colorCenter);
 	}
 
 	/**
@@ -141,11 +145,14 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 	 */
 	public static class ScreenInput<T> {
 
+		public final IPlatformDependent ipd;
 		public final Coord screenSize;
 		public final int mapCellSize;
 		public final HColorCenter<T> colorCenter;
 
-		public ScreenInput(Coord screenSize, int mapCellSize, HColorCenter<T> colorCenter) {
+		public ScreenInput(IPlatformDependent ipd, Coord screenSize, int mapCellSize,
+				HColorCenter<T> colorCenter) {
+			this.ipd = ipd;
 			this.screenSize = screenSize;
 			this.mapCellSize = mapCellSize;
 			this.colorCenter = colorCenter;

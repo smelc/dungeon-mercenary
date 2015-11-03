@@ -70,6 +70,30 @@ public interface IRunic {
 	/**
 	 * @author Clément Hurlin
 	 */
+	public static class Util {
+
+		/**
+		 * @param level
+		 * @return The probability that quietus triggers, given an enchantment
+		 *         {@code level}. In [0,100].
+		 */
+		public static int quietusProbality(int level) {
+			int result = 0;
+			int add = 10;
+			/* 10+9+8+7+.. */
+			for (int i = 1; i <= level && 0 < add; i++) {
+				result += add;
+				add--;
+			}
+			assert result <= 100;
+			return result;
+		}
+
+	}
+
+	/**
+	 * @author Clément Hurlin
+	 */
 	public static class Impl implements IRunic {
 
 		protected final int level;

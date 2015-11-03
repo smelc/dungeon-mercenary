@@ -2,29 +2,35 @@ package com.hgames.shared.attack;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.squidmath.RNG;
-
+import com.hgames.shared.IAnimation;
+import com.hgames.shared.IAnimation.AnimationKind;
 import com.hgames.shared.IGame;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.messages.IMessages;
+
+import squidpony.panel.IColoredString;
+import squidpony.squidmath.RNG;
 
 /**
  * What happens when a player/monster hits another player/monster.
  * 
  * @author Clément Hurlin
  */
-public class ContactAttackSolver implements IAttackSolver {
+public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
-	protected final IGame<?> game;
+	protected final IGame<T> game;
 
 	protected final IAnimateElement attacker;
 	protected final IAnimateElement attacked;
 
 	/** The amount of blood spatter caused by this attack. */
 	protected int bloodSpatter = 0;
+
+	protected boolean tellKill = true;
 
 	/**
 	 * A fresh solver.
@@ -33,7 +39,7 @@ public class ContactAttackSolver implements IAttackSolver {
 	 * @param attacker
 	 * @param attacked
 	 */
-	public ContactAttackSolver(IGame<?> game, IAnimateElement attacker, IAnimateElement attacked) {
+	public ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked) {
 		this.game = game;
 		this.attacker = attacker;
 		this.attacked = attacked;
@@ -58,6 +64,17 @@ public class ContactAttackSolver implements IAttackSolver {
 			}
 		}
 		/* else the attacked was killed by the first attack */
+
+		final IMessages msgs = game.getGlobal().messages;
+
+		if (attacked.isDead()) {
+			if (attacked.isPlayer())
+				addInfo(IColoredString.Impl.create(msgs.youDie(), game.getColorCenter().getMessagesRedish()));
+			else {
+				if (tellKill && attacker.isPlayer())
+					addInfo(IColoredString.Impl.create(msgs.youKill(attacked.getMonsterKind()), null));
+			}
+		}
 	}
 
 	@Override
@@ -97,9 +114,37 @@ public class ContactAttackSolver implements IAttackSolver {
 			damage = 1 + (stable.nextBoolean() ? 0 : 1);
 		else
 			damage = w.getDamage().deal(stable);
+
+		final IMessages msgs = game.getGlobal().messages;
+
+		{
+			/* Handling of quietus */
+			final IRunic quietus = w == null ? null : w.getRunicOfKind(IRunic.Kind.QUIETUS);
+			if (quietus != null) {
+				final int level = quietus.getLevel();
+				final int probability = IRunic.Util.quietusProbality(level);
+				if (stable.nextInt(101) <= probability) {
+					/* Quietus triggers! */
+					addAnimation(new IAnimation.OnAnimateElementAnimation(AnimationKind.QUIETUS, attacked));
+
+					/* The qietus message will suffice */
+					tellKill = false;
+
+					addInfo(IColoredString.Impl.create(msgs.disappearsIntoTheVoid(attacked),
+							game.getColorCenter().get(IRunic.Kind.QUIETUS.getColor())));
+
+					/*
+					 * Kill the attacker directly (do not use damage, we don't
+					 * want some blood spatter.
+					 */
+					attacked.setHealth(0);
+					return;
+				}
+			}
+		}
 		if (0 == damage)
 			return;
-		game.writeInInfoPanel(game.getGlobal().messages.dealtDamageWithTo(attacker, w, attacked), null);
+		addInfo(IColoredString.Impl.create(msgs.dealtDamageWithTo(attacker, w, attacked), null));
 		bloodSpatter += damage < 7 ? 1 : (damage / 7);
 		final int before = attacked.getHealth();
 		final int after = before - damage;
@@ -159,8 +204,8 @@ public class ContactAttackSolver implements IAttackSolver {
 			final IWeapon first = inventory.getFirstWieldedWeapon();
 			final IWeapon snd = inventory.getSecondWieldedWeapon();
 			if (first == null && snd != null)
-				System.out
-						.println("Weird state: first weapon is null, but second weapon is not. Proceeding anyway.");
+				System.out.println(
+						"Weird state: first weapon is null, but second weapon is not. Proceeding anyway.");
 			return snd;
 		}
 	}

@@ -24,22 +24,29 @@ public interface IRunicsGenerator {
 
 		@Override
 		public IRunics generate(RNG stable) {
-			/* 1/5 chance to get a runics */
-			if (stable.nextInt(5) != 0)
-				return null;
-
+			// temporary, to implement quietus
 			final List<IRunic> runics = new ArrayList<>();
-
-			runics.add(getRunic(stable));
-			if (stable.nextInt(100) == 0) {
-				/* Two runics */
-				runics.add(getRunic(stable));
-				if (stable.nextInt(1000) == 0)
-					/* Three runics */
-					runics.add(getRunic(stable));
-			}
-
+			runics.add(new IRunic.Impl(10, IRunic.Kind.QUIETUS));
 			return new IRunics.Impl(runics);
+
+			// Normal code
+
+//			/* 1/5 chance to get a runics */
+//			if (stable.nextInt(5) != 0)
+//				return null;
+//
+//			final List<IRunic> runics = new ArrayList<>();
+//
+//			runics.add(getRunic(stable));
+//			if (stable.nextInt(100) == 0) {
+//				/* Two runics */
+//				runics.add(getRunic(stable));
+//				if (stable.nextInt(1000) == 0)
+//					/* Three runics */
+//					runics.add(getRunic(stable));
+//			}
+//
+//			return new IRunics.Impl(runics);
 		}
 
 		protected IRunic getRunic(RNG stable) {

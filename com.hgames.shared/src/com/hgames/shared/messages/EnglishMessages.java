@@ -176,7 +176,11 @@ public class EnglishMessages implements IMessages {
 			result.append(" you");
 			return result.toString();
 		}
+	}
 
+	@Override
+	public String disappearsIntoTheVoid(IAnimateElement ae) {
+		return "The " + present(ae.getMonsterKind()) + " disappears into the void!";
 	}
 
 	@Override

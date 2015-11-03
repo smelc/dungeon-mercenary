@@ -24,7 +24,7 @@ public class DesktopLauncher {
 		/* Nexus 4/2 */
 		// config.width = 768 / 2;
 		// config.height = 1280 / 2;
-		new LwjglApplication(new GdxApplicationAdapter(), config);
+		new LwjglApplication(new GdxApplicationAdapter(new DesktopPlatform()), config);
 	}
 
 }

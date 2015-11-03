@@ -3,8 +3,6 @@ package com.hgames.shared;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -25,7 +23,6 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
 import com.hgames.shared.level.Level.LevelInput;
 import com.hgames.shared.level.LevelGenerator;
-import com.hgames.shared.mouse.IMouseListener;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
@@ -42,6 +39,7 @@ import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.ITeam;
 
+import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -74,10 +72,6 @@ public abstract class Game<T> implements IGame<T> {
 	protected final LevelGenerator lg;
 
 	protected MapPanels<T> map;
-
-	protected final LinkedList<IMouseListener> mouseListenersStack;
-
-	protected final Map<IMouseListener, Object> mouseListenerToConcrete;
 
 	protected AbstractInfoPanel<T> infoPanel;
 
@@ -124,9 +118,6 @@ public abstract class Game<T> implements IGame<T> {
 		this.detail = new RNG();
 
 		this.current = generateDeeperLevel();
-
-		this.mouseListenersStack = new LinkedList<IMouseListener>();
-		this.mouseListenerToConcrete = new IdentityHashMap<IMouseListener, Object>();
 
 		this.thisTeam = new ITeam.Impl("player's team", false);
 
@@ -519,18 +510,16 @@ public abstract class Game<T> implements IGame<T> {
 	protected abstract T[][] buildFreshColorArray(int width, int height);
 
 	protected void solveAttack(IAnimateElement attacker, IAnimateElement attacked) {
-		final ContactAttackSolver cas = new ContactAttackSolver(this, attacker, attacked);
+		final ContactAttackSolver<T> cas = new ContactAttackSolver<T>(this, attacker, attacked);
 		cas.solve();
 
-		/* Stuff not specific to a contact attack (almost) */
-		if (attacked.isDead()) {
-			if (attacked.isPlayer())
-				writeInInfoPanel(global.messages.youDie(), colorCenter.getMessagesRedish());
-			else {
-				current.monsterKilledJustNow(attacked);
-				if (attacker.isPlayer())
-					writeInInfoPanel(global.messages.youKill(attacked.getMonsterKind()), null);
-			}
+		for (IColoredString<T> info : cas.getInfos())
+			writeInInfoPanel(info);
+
+		/* Stuff not specific to a contact attack, not done by the solver */
+		if (attacked.isDead()) { 
+			current.monsterKilledJustNow(attacked);
+			
 			if (attacker.isPlayer()) {
 				/* Contribute to kill list */
 				KillList kl = killLists.get(attacker);
@@ -543,6 +532,7 @@ public abstract class Game<T> implements IGame<T> {
 				kl.add(attacked.getMonsterKind());
 			}
 		}
+
 		final int bloodSpatter = cas.getBloodSpatter();
 		if (bloodSpatter == 0)
 			return;

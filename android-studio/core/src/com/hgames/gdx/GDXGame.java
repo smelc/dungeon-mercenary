@@ -22,7 +22,6 @@ import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.gdx.screen.AbstractScreen;
-import com.hgames.gdx.screen.AbstractScreen.ScreenInput;
 import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
@@ -33,11 +32,12 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
-import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.panel.AbstractInfoPanel;
+import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.player.IPlayerInput;
 import com.hgames.shared.scheduling.IEvent;
 
+import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
@@ -51,7 +51,7 @@ import squidpony.squidmath.Coord;
 public final class GDXGame extends Game<Color> {
 
 	/** The containing screen */
-	protected final AbstractScreen<?> gameScreen;
+	protected final AbstractScreen<Color> gameScreen;
 
 	protected Stage stage = buildStage();
 
@@ -84,7 +84,7 @@ public final class GDXGame extends Game<Color> {
 	@Nullable
 	LooseHandler looseHandler;
 
-	public GDXGame(AbstractScreen<?> gameScreen, GDXGameInput gi) {
+	public GDXGame(AbstractScreen<Color> gameScreen, GDXGameInput gi) {
 		super(new GameInput<Color>(gi.title, gi.global, gi.screenSize, gi.desiredMapCellSize, gi.colorCenter,
 				new AMALevelGenerator(gi.global), gi.players));
 
@@ -267,9 +267,7 @@ public final class GDXGame extends Game<Color> {
 			/* Nothing to do */
 			return;
 
-		final Coord screenSize = Coord.get(sizeManager.screenWidth, sizeManager.screenHeight);
-		rsqs = new ResumeSaveQuitScreen(
-				new ScreenInput<Color>(screenSize, sizeManager.cellHeight, colorCenter), stage, this) {
+		rsqs = new ResumeSaveQuitScreen(gameScreen.toScreenInput(), stage, this) {
 			@Override
 			protected Direction getSlidingDirection() {
 				return d;
@@ -387,6 +385,15 @@ public final class GDXGame extends Game<Color> {
 			/* Imprecise but we don't care for now */
 			rNeeds.global = true;
 		}
+	}
+
+	@Override
+	public void writeInInfoPanel(IColoredString<Color> cs) {
+		if (cs.length() == 0)
+			return;
+		/* FIXME CH Yeah imprecise... */
+		final Color c = cs.colorAt(0);
+		writeInInfoPanel(cs.toString(), c);
 	}
 
 	@Override

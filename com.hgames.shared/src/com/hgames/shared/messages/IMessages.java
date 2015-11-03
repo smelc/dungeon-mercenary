@@ -42,6 +42,8 @@ public interface IMessages {
 	 */
 	public String resume();
 
+	public String health();
+
 	/**
 	 * @return The text for the "Save and Quit" button
 	 */
@@ -81,8 +83,6 @@ public interface IMessages {
 
 	public String yourTeammateLikesThisCaress();
 
-	public String health();
-
 	public String youWield(IWeapon item, boolean rightHand);
 
 	public String youKill(MKind monsterKind);
@@ -95,6 +95,8 @@ public interface IMessages {
 	public String firstKill();
 
 	public String dealtDamageWithTo(IAnimateElement attacker, @Nullable IWeapon w, IAnimateElement attacked);
+
+	public String disappearsIntoTheVoid(IAnimateElement ae);
 
 	public String inventoryIsFull();
 
