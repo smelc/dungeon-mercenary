@@ -599,7 +599,7 @@ public final class GDXGame extends Game<Color> {
 	 * @return A freshly brewed panel.
 	 */
 	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight) {
-		return SquidPanelBuilder.buildByCells(panelWidth, panelHeight, sizeManager.cellWidth,
+		return new SquidPanelBuilder(colorCenter).buildByCells(panelWidth, panelHeight, sizeManager.cellWidth,
 				sizeManager.cellHeight);
 	}
 

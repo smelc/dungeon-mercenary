@@ -1,9 +1,11 @@
 package com.hgames.gdx.panel;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture.TextureFilter;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.hgames.shared.Utils;
 
+import squidpony.IColorCenter;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
 
@@ -12,6 +14,12 @@ import squidpony.squidgrid.gui.gdx.TextCellFactory;
  */
 public class SquidPanelBuilder {
 
+	protected final IColorCenter<Color> icc;
+
+	public SquidPanelBuilder(IColorCenter<Color> icc) {
+		this.icc = icc;
+	}
+
 	/**
 	 * @param screenWidth
 	 * @param screenHeight
@@ -19,7 +27,7 @@ public class SquidPanelBuilder {
 	 * @return A screen wide squid panel, margins-aware, and with its position
 	 *         set.
 	 */
-	public static SquidPanel build(int screenWidth, int screenHeight, int desiredCellSize) {
+	public SquidPanel build(int screenWidth, int screenHeight, int desiredCellSize) {
 		final int sz = SquidPanelBuilder.adjustCellSize(desiredCellSize);
 		final int hcells = screenWidth / sz;
 		final int vcells = screenHeight / sz;
@@ -42,7 +50,7 @@ public class SquidPanelBuilder {
 	 *            The height of a cell (in pixels).
 	 * @return A freshly built panel.
 	 */
-	public static SquidPanel buildByCells(int hCells, int vCells, int cellWidth, int cellHeight) {
+	public SquidPanel buildByCells(int hCells, int vCells, int cellWidth, int cellHeight) {
 		TextCellFactory tcf = new TextCellFactory();
 
 		if (cellWidth == cellHeight) {
@@ -60,7 +68,9 @@ public class SquidPanelBuilder {
 				region.getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
 			tcf = tcf.initByFont();
 			tcf = tcf.width(cellWidth).height(cellHeight);
-			return new SquidPanel(hCells, vCells, tcf);
+			final SquidPanel result = new SquidPanel(hCells, vCells, tcf);
+			result.setColorCenter(icc);
+			return result;
 		} else
 			throw new IllegalStateException("Non square cells aren't supported");
 	}

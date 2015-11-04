@@ -13,6 +13,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IPlatformDependent;
 import com.hgames.shared.color.HColorCenter;
 
+import squidpony.IColorCenter;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidmath.Coord;
 
@@ -39,11 +40,16 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 
 	protected boolean disposed;
 
+	protected final SquidPanelBuilder spb;
+
+	@SuppressWarnings("unchecked")
 	public AbstractScreen(ScreenInput<T> si) {
 		this.ipd = si.ipd;
 		this.sizeManager = new ScreenSizeManager(si.screenSize, si.mapCellSize);
 		this.colorCenter = si.colorCenter;
 		this.marginColor = colorCenter.get(30, 30, 30);
+		/* TODO CH Remove this cast, by removing the type parameter of AbstractScreen */
+		this.spb = new SquidPanelBuilder((IColorCenter<Color>) colorCenter);
 	}
 
 	public ScreenInput<T> toScreenInput() {
@@ -93,7 +99,7 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 	 *         set.
 	 */
 	protected final SquidPanel buildScreenWideSquidPanel(int desiredCellSize) {
-		return SquidPanelBuilder.build(sizeManager.screenWidth, sizeManager.screenHeight, desiredCellSize);
+		return spb.build(sizeManager.screenWidth, sizeManager.screenHeight, desiredCellSize);
 	}
 
 	/**
@@ -125,7 +131,7 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 	 *         . Its position isn't set.
 	 */
 	protected final SquidPanel buildSquidPanel(int width, int height, int cellSize) {
-		return SquidPanelBuilder.buildByCells(width, height, cellSize, cellSize);
+		return spb.buildByCells(width, height, cellSize, cellSize);
 	}
 
 	protected void drawRectangle(float botLeftX, float botLeftY, float width, float height, ShapeType st,
