@@ -19,14 +19,14 @@ public interface IAnimation {
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static class Impl implements IAnimation {
+	public static class Skeleton implements IAnimation {
 
 		protected final AnimationKind kind;
 
 		/**
 		 * @param kind
 		 */
-		public Impl(AnimationKind kind) {
+		public Skeleton(AnimationKind kind) {
 			this.kind = kind;
 		}
 
@@ -40,17 +40,17 @@ public interface IAnimation {
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static class OnAnimateElementAnimation extends Impl {
+	public static class Standard extends Skeleton {
 
-		protected final IAnimateElement target;
+		public final IAnimateElement source;
+		public final IAnimateElement target;
+		public final int strength;
 
-		public OnAnimateElementAnimation(AnimationKind kind, IAnimateElement target) {
+		public Standard(AnimationKind kind, IAnimateElement source, IAnimateElement target, int strength) {
 			super(kind);
+			this.source = source;
 			this.target = target;
-		}
-
-		public IAnimateElement getTarget() {
-			return target;
+			this.strength = strength;
 		}
 	}
 }

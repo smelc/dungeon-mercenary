@@ -9,6 +9,8 @@ import com.badlogic.gdx.Gdx;
  */
 public class Tags {
 
+	public static final String ANIMATIONS = "animations";
+
 	public static final String GAME = "game";
 
 	public static final String LAYOUT = "layout";

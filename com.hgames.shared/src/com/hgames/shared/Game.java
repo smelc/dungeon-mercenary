@@ -87,6 +87,8 @@ public abstract class Game<T> implements IGame<T> {
 	 */
 	protected final List<IAnimateElement> players = new ArrayList<IAnimateElement>();
 
+	protected final List<IAnimation> pendingAnimations = new ArrayList<IAnimation>();
+
 	/** The member of {@link #levels} currently being displayed */
 	protected Level<T> current;
 
@@ -512,6 +514,8 @@ public abstract class Game<T> implements IGame<T> {
 	protected void solveAttack(IAnimateElement attacker, IAnimateElement attacked) {
 		final ContactAttackSolver<T> cas = new ContactAttackSolver<T>(this, attacker, attacked);
 		cas.solve();
+		/* Pour 'cas' animations into {@code this} */
+		pendingAnimations.addAll(cas.getAnimations());
 
 		for (IColoredString<T> info : cas.getInfos())
 			writeInInfoPanel(info);

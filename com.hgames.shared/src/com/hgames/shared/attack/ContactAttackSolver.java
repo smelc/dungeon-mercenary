@@ -125,7 +125,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				final int probability = IRunic.Util.quietusProbality(level);
 				if (stable.nextInt(101) <= probability) {
 					/* Quietus triggers! */
-					addAnimation(new IAnimation.OnAnimateElementAnimation(AnimationKind.QUIETUS, attacked));
+					addAnimation(new IAnimation.Standard(AnimationKind.QUIETUS, attacker, attacked, level));
 
 					/* The qietus message will suffice */
 					tellKill = false;

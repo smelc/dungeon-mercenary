@@ -55,7 +55,7 @@ public final class GDXGame extends Game<Color> {
 
 	protected Stage stage = buildStage();
 
-	protected @Nullable SquidPanel mapBGPanel;
+	@Nullable SquidPanel mapBGPanel;
 
 	protected @Nullable SquidPanel mapFGPanel;
 
@@ -69,7 +69,7 @@ public final class GDXGame extends Game<Color> {
 
 	protected @Nullable StatusPanel<Color> statusPanel;
 
-	final RenderingNeeds rNeeds = new RenderingNeeds();
+	protected final RenderingNeeds rNeeds = new RenderingNeeds();
 
 	protected int nextLayerIndex;
 
@@ -107,6 +107,18 @@ public final class GDXGame extends Game<Color> {
 	 */
 	public void render(float delta) {
 		/* Special cases */
+		if (!pendingAnimations.isEmpty()) {
+			/* Do animations */
+			new AnimationsPerformer(this, pendingAnimations).doIt();
+			pendingAnimations.clear();
+			return;
+		}
+
+		if (hasActiveAnimations()) {
+			stage.act();
+			rNeeds.global = true;
+		}
+
 		if (rsqs != null) {
 			if (rsqs.isActing())
 				rsqs.render(delta);
@@ -535,6 +547,11 @@ public final class GDXGame extends Game<Color> {
 
 	protected final boolean hasFontOfSize(int sz) {
 		return SquidPanelBuilder.hasFontOfSize(sz);
+	}
+
+	private boolean hasActiveAnimations() {
+		return mapBGPanel.hasActiveAnimations() || mapFGPanel.hasActiveAnimations()
+				|| mapFowPanel.hasActiveAnimations() || mapLightsPanel.hasActiveAnimations();
 	}
 
 	private void initLayout() {
