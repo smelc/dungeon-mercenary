@@ -37,12 +37,6 @@ public abstract class AbstractInfoPanel<T> {
 	private int nextID = 0;
 
 	/**
-	 * {@code true} if a modification was done since the last call to
-	 * {@link #refresh()}.
-	 */
-	protected boolean needsRefresh = false;
-
-	/**
 	 * @param colorCenter
 	 * @param backer
 	 *            The panel to which {@code this} will rely on. Its height
@@ -114,12 +108,6 @@ public abstract class AbstractInfoPanel<T> {
 				if (similar) {
 					last.get(sz - 1).repeats++;
 
-					/*
-					 * Because we changed #repeats, the displayed content
-					 * changes.
-					 */
-					needsRefresh |= true;
-
 					return true;
 				}
 			}
@@ -155,18 +143,6 @@ public abstract class AbstractInfoPanel<T> {
 	}
 
 	/**
-	 * Redraws this panel, if required.
-	 */
-	public void refresh() {
-		if (!needsRefresh)
-			return;
-
-		clearAll();
-
-		reput();
-	}
-
-	/**
 	 * Writes {@code this} to screen.
 	 */
 	public void reput() {
@@ -187,7 +163,6 @@ public abstract class AbstractInfoPanel<T> {
 		}
 
 		backer.refresh();
-		needsRefresh = false;
 	}
 
 	/**
@@ -228,8 +203,6 @@ public abstract class AbstractInfoPanel<T> {
 				 */
 				shown.addFirst(previous.get(i).clone(id));
 		}
-
-		needsRefresh = !shown.isEmpty();
 	}
 
 	/**
@@ -270,8 +243,6 @@ public abstract class AbstractInfoPanel<T> {
 		if (lines.isEmpty())
 			return;
 
-		needsRefresh |= true;
-
 		final int id = getFreshID();
 		final T c = color == null ? backer.getDefaultForegroundColor() : color;
 		for (String line : lines)
@@ -286,8 +257,6 @@ public abstract class AbstractInfoPanel<T> {
 	protected int removeFirstShown() {
 		if (shown.isEmpty())
 			return 0;
-
-		needsRefresh |= true;
 
 		final Iterator<Line<T>> it = shown.iterator();
 		final Line<T> fst = it.next();

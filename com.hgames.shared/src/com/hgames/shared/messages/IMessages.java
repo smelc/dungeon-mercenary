@@ -98,6 +98,12 @@ public interface IMessages {
 
 	public String disappearsIntoTheVoid(IAnimateElement ae);
 
+	public String blownAwayByWeaponOfForce(IAnimateElement pushed, IWeapon w);
+
+	public String crashesAgainstTheWall(IAnimateElement blownAway);
+
+	public String crashesAgainstThe(IAnimateElement blownAway, IAnimateElement crashedInto);
+
 	public String inventoryIsFull();
 
 	public String cannotPickup(Item.Kind ik);

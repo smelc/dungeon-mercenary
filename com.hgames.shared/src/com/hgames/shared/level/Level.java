@@ -50,7 +50,6 @@ import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.player.PlayerAIState;
 import com.hgames.shared.team.ITeam;
 
-import squidpony.panel.ISquidPanel;
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.LOS;
@@ -350,30 +349,25 @@ public class Level<T> {
 	}
 
 	/**
-	 * Moves {@code ge} by {@code d}. The move must be valid already.
+	 * Moves {@code ge} to {@code cdest} (that may not be adjacent). The move
+	 * must be valid already.
 	 * 
 	 * @param ge
-	 * @param d
-	 * @param mapPanel
-	 *            The map to change.
+	 * @param cdest
+	 *            The destination
 	 */
-	public void move(IAnimateElement ge, Direction d, ISquidPanel<?> mapPanel) {
-		if (Direction.NONE == d)
-			/* Nothing to do */
-			return;
+	public void move(IAnimateElement ge, Coord cdest) {
+		final Coord gec = ge.toCoord();
 
-		stepEffect.preMove(ge, d);
+		stepEffect.preMove(ge, cdest);
 
-		final int oldx = ge.getX();
-		final int oldy = ge.getY();
-		grid.move(ge, d);
+		final int oldx = gec.x;
+		final int oldy = gec.y;
+		grid.move(ge, cdest);
 		final int newx = ge.getX();
-		assert newx == oldx + d.deltaX;
+		assert newx == cdest.x;
 		final int newy = ge.getY();
-		assert newy == oldy + d.deltaY;
-		final char[][] charMap = grid.getCharMap();
-		mapPanel.put(oldx, oldy, charMap[oldx][oldy]);
-		mapPanel.put(newx, newy, charMap[newx][newy]);
+		assert newy == cdest.y;
 
 		final ITeam team = ge.getTeam();
 		HashSet<Coord> coords = teamToCoords.get(team);
@@ -384,19 +378,20 @@ public class Level<T> {
 		coords.remove(Coord.get(oldx, oldy));
 		coords.add(Coord.get(newx, newy));
 
-		stepEffect.postMove(ge, d);
+		stepEffect.postMove(ge, cdest);
 	}
 
 	/**
-	 * Do all things required to be done when a monster dies.
+	 * Do things required to be done when a monster/player dies.
 	 * 
 	 * @param monster
 	 */
-	public void monsterKilledJustNow(IAnimateElement monster) {
-		assert !monster.isPlayer();
+	public void killedJustNow(IAnimateElement monster) {
 		assert monster.getHealth() <= 0;
-		final boolean rmed = teamToCoords.get(monster.getTeam()).remove(monster.toCoord());
-		assert rmed : "Monster's position wasn't correctly in the cache";
+		if (!monster.isPlayer()) {
+			final boolean rmed = teamToCoords.get(monster.getTeam()).remove(monster.toCoord());
+			assert rmed : "Monster's position wasn't correctly in the cache";
+		}
 		grid.killedJustNow(monster);
 	}
 

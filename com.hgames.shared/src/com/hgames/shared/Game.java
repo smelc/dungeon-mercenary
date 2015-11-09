@@ -9,6 +9,7 @@ import java.util.Map;
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.attack.ContactAttackSolver;
+import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.GreyCastleGridColors;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
@@ -169,7 +170,11 @@ public abstract class Game<T> implements IGame<T> {
 					return false;
 				} else {
 					/* Else 'element' is attacking 'bumpedInto' */
-					solveAttack(element, bumpedInto);
+					/*
+					 * This call may move 'bumpedInto' (if 'element' has a
+					 * weapon of force for example).
+					 */
+					solveContactAttack(element, bumpedInto);
 					putMaps(false);
 					return true;
 				}
@@ -183,7 +188,7 @@ public abstract class Game<T> implements IGame<T> {
 					 */
 					return false;
 				else {
-					solveAttack(element, other);
+					solveContactAttack(element, other);
 					putMaps(false);
 					putStatusPanel(true, false);
 					return true;
@@ -249,7 +254,7 @@ public abstract class Game<T> implements IGame<T> {
 					throw Utils.newImplementMeISE();
 				}
 			}
-			current.move(element, d, map.fg);
+			current.move(element, element.toCoord().translate(d));
 			/* Do not try to be smart, it'll bite you back */
 			/* This call updates the FOV of players */
 			putMaps(true);
@@ -325,6 +330,73 @@ public abstract class Game<T> implements IGame<T> {
 	 * Callback done when players lost.
 	 */
 	public abstract void handleLoosing();
+
+	/**
+	 * Calls {@link IAttackSolver#solve()} on {@code ias} and do stuff that
+	 * should be done afterwards (info panel + blood spatter + kill list). This
+	 * method is stand alone, it is always valid to call it.
+	 * 
+	 * @param attacker
+	 * @param ias
+	 * @param attacked
+	 * @param direction
+	 *            The attack's direction.
+	 */
+	public void solveAttack(IAnimateElement attacker, IAttackSolver<T> ias, IAnimateElement attacked,
+			@Nullable Direction direction) {
+		ias.solve();
+		/* Pour 'ias' animations into {@code this} */
+		pendingAnimations.addAll(ias.getAnimations());
+
+		for (IColoredString<T> info : ias.getInfos())
+			writeInInfoPanel(info);
+
+		/* Stuff not done by solvers */
+		if (attacked.isDead()) {
+			current.killedJustNow(attacked);
+
+			if (attacker.isPlayer()) {
+				/* Contribute to kill list */
+				KillList kl = killLists.get(attacker);
+				if (kl == null) {
+					kl = new KillList();
+					killLists.put(attacker, kl);
+					/* The first kill */
+					writeInInfoPanel(global.messages.firstKill(), colorCenter.getMessagesRedish());
+				}
+				kl.add(attacked.getMonsterKind());
+			}
+		}
+
+		final int bloodSpatter = ias.getBloodSpatter();
+		if (bloodSpatter == 0)
+			return;
+		if (direction == null)
+			return;
+		final Coord attackedCoord = attacked.toCoord();
+		final Grid grid = current.getGrid();
+		for (int i = 0; i < bloodSpatter; i++) {
+			Direction d = null;
+			switch (detail.nextInt(3)) {
+			case 0:
+				d = direction;
+				break;
+			case 1:
+				d = direction.clockwise();
+				break;
+			case 2:
+				d = direction.counterClockwise();
+				break;
+			}
+			if (d == null) {
+				/* Should not happen */
+				assert false;
+				continue;
+			}
+			final Coord c = attackedCoord.translate(d);
+			grid.increaseBloodSpatter(c.x, c.y);
+		}
+	}
 
 	@Override
 	public HColorCenter<T> getColorCenter() {
@@ -511,35 +583,7 @@ public abstract class Game<T> implements IGame<T> {
 
 	protected abstract T[][] buildFreshColorArray(int width, int height);
 
-	protected void solveAttack(IAnimateElement attacker, IAnimateElement attacked) {
-		final ContactAttackSolver<T> cas = new ContactAttackSolver<T>(this, attacker, attacked);
-		cas.solve();
-		/* Pour 'cas' animations into {@code this} */
-		pendingAnimations.addAll(cas.getAnimations());
-
-		for (IColoredString<T> info : cas.getInfos())
-			writeInInfoPanel(info);
-
-		/* Stuff not specific to a contact attack, not done by the solver */
-		if (attacked.isDead()) { 
-			current.monsterKilledJustNow(attacked);
-			
-			if (attacker.isPlayer()) {
-				/* Contribute to kill list */
-				KillList kl = killLists.get(attacker);
-				if (kl == null) {
-					kl = new KillList();
-					killLists.put(attacker, kl);
-					/* The first kill */
-					writeInInfoPanel(global.messages.firstKill(), colorCenter.getMessagesRedish());
-				}
-				kl.add(attacked.getMonsterKind());
-			}
-		}
-
-		final int bloodSpatter = cas.getBloodSpatter();
-		if (bloodSpatter == 0)
-			return;
+	protected void solveContactAttack(IAnimateElement attacker, IAnimateElement attacked) {
 		Direction direction = null;
 		final Coord attackerCoord = attacker.toCoord();
 		final Coord attackedCoord = attacked.toCoord();
@@ -549,31 +593,7 @@ public abstract class Game<T> implements IGame<T> {
 				break;
 			}
 		}
-		if (direction == null)
-			/* Weird, but let's not crash */
-			return;
-		final Grid grid = current.getGrid();
-		for (int i = 0; i < bloodSpatter; i++) {
-			Direction d = null;
-			switch (detail.nextInt(3)) {
-			case 0:
-				d = direction;
-				break;
-			case 1:
-				d = direction.clockwise();
-				break;
-			case 2:
-				d = direction.counterClockwise();
-				break;
-			}
-			if (d == null) {
-				/* Should not happen */
-				assert false;
-				continue;
-			}
-			final Coord c = attackedCoord.translate(d);
-			grid.increaseBloodSpatter(c.x, c.y);
-		}
+		solveAttack(attacker, new ContactAttackSolver<T>(this, attacker, attacked), attacked, direction);
 	}
 
 	protected final void handleSizeManagerChange() {

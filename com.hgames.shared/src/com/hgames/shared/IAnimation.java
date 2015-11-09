@@ -2,6 +2,8 @@ package com.hgames.shared;
 
 import com.hgames.shared.gridelement.IAnimateElement;
 
+import squidpony.squidmath.Coord;
+
 /**
  * @author Clément Hurlin
  */
@@ -13,7 +15,7 @@ public interface IAnimation {
 	 * @author Clément Hurlin
 	 */
 	public static enum AnimationKind {
-		QUIETUS;
+		FORCE, QUIETUS;
 	}
 
 	/**
@@ -52,5 +54,27 @@ public interface IAnimation {
 			this.target = target;
 			this.strength = strength;
 		}
+	}
+
+	/**
+	 * The animation of the runic of force. Only created if the monster wasn't
+	 * killed by the initial blow.
+	 * 
+	 * @author Clément Hurlin
+	 */
+	public static class Force extends Skeleton {
+
+		/** The starting position of the attacked monster */
+		public final Coord start;
+
+		/** The end-position that the attacked monster reaches. */
+		public final Coord end;
+
+		public Force(IAnimateElement attacked, Coord end) {
+			super(AnimationKind.FORCE);
+			this.start = attacked.toCoord();
+			this.end = end;
+		}
+
 	}
 }

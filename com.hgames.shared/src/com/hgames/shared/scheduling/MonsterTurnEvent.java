@@ -57,6 +57,10 @@ public class MonsterTurnEvent implements IEvent {
 
 	@Override
 	public void run() {
+		if (monster.isDead())
+			/* Monster was killed since its last turn */
+			return;
+
 		final Level<?> level = game.getCurrentLevel();
 		if (level == null)
 			return;

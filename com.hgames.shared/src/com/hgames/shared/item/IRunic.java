@@ -74,10 +74,8 @@ public interface IRunic {
 
 		/**
 		 * @param level
-		 * @return The probability that quietus triggers, given an enchantment
-		 *         {@code level}. In [0,100].
 		 */
-		public static int quietusProbality(int level) {
+		public static int geometricProbability(int level) {
 			int result = 0;
 			int add = 10;
 			/* 10+9+8+7+.. */
@@ -89,6 +87,14 @@ public interface IRunic {
 			return result;
 		}
 
+		/**
+		 * @param flyingDistance
+		 * @return The damages done when a monster was sent flying because of
+		 *         force, and got stopped by a wall or another monster.
+		 */
+		public static int forceFlyingDamages(int flyingDistance) {
+			return flyingDistance * 3;
+		}
 	}
 
 	/**

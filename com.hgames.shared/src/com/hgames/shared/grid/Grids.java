@@ -30,6 +30,34 @@ public class Grids {
 	}
 
 	/**
+	 * @return Whether {@code c} is in a grid of {@code width} and
+	 *         {@code height}.
+	 */
+	public static <E> boolean isInGrid(Coord c, int width, int height) {
+		if (c.x < 0 || c.y < 0)
+			return false;
+		if (width == 0)
+			return false;
+		if (width <= c.x)
+			return false;
+		return c.y < height;
+	}
+
+	/**
+	 * @return The closest variant of {@code c} that is within a map with the
+	 *         given sizes.
+	 */
+	public static Coord clamp(Coord c, int width, int height) {
+		final int x = c.x < 0 ? 0 : (width <= c.x ? width - 1 : c.x);
+		final int y = c.y < 0 ? 0 : (height <= c.y ? height - 1 : c.y);
+		if (x == c.x && y == c.y)
+			/* Do not ask the cache */
+			return c;
+		else
+			return Coord.get(x, y);
+	}
+
+	/**
 	 * @param cc
 	 * @return A fresh clone of {@code cc}.
 	 */
@@ -148,7 +176,7 @@ public class Grids {
 
 				final double[][] fovMap = new FOV().calculateFOV(resistanceMap, w.getX(), w.getY(),
 						torchesRadius);
-				/* 'fovMap' indicates how much 'w' lits the level */
+						/* 'fovMap' indicates how much 'w' lits the level */
 
 				/* Make 'fovMap' contribute to the result */
 

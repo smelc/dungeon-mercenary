@@ -24,9 +24,10 @@ public interface IRunicsGenerator {
 
 		@Override
 		public IRunics generate(RNG stable) {
-			// temporary, to implement quietus
+			//// temporary, to implement force
 			// final List<IRunic> runics = new ArrayList<>();
-			// runics.add(new IRunic.Impl(1, IRunic.Kind.QUIETUS));
+			// runics.add(new IRunic.Impl(2, IRunic.Kind.FORCE));
+			// runics.add(new IRunic.Impl(2, IRunic.Kind.QUIETUS));
 			// return new IRunics.Impl(runics);
 
 			// Normal code

@@ -515,7 +515,7 @@ public interface IStackedGridElements {
 			if (above != null)
 				return above;
 			if (rider != null)
-				return above;
+				return rider;
 			else if (walker != null)
 				return walker;
 			else if (onFloor != null)

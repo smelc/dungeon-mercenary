@@ -7,6 +7,7 @@ import java.util.List;
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.IAnimation;
+import com.hgames.shared.gridelement.IAnimateElement;
 
 import squidpony.panel.IColoredString;
 
@@ -57,6 +58,9 @@ public interface IAttackSolver<T> {
 		/** Lazily allocated */
 		private @Nullable List<IColoredString<T>> infos;
 
+		/** The amount of blood spatter that this attack causes */
+		protected int bloodSpatter;
+
 		protected Skeleton() {
 			/* Nothing to do */
 		}
@@ -77,6 +81,18 @@ public interface IAttackSolver<T> {
 				return Collections.unmodifiableList(infos);
 		}
 
+		public void doDamages(IAnimateElement wounded, int damage) {
+			final int before = wounded.getHealth();
+			final int after = before - damage;
+			wounded.setHealth(after);
+			contributeBloodSpatter(damage);
+		}
+
+		@Override
+		public int getBloodSpatter() {
+			return bloodSpatter;
+		}
+
 		protected void addAnimation(IAnimation a) {
 			if (animations == null)
 				animations = new ArrayList<IAnimation>();
@@ -87,6 +103,45 @@ public interface IAttackSolver<T> {
 			if (infos == null)
 				infos = new ArrayList<IColoredString<T>>();
 			infos.add(info);
+		}
+
+		protected void addInfo(String info) {
+			if (infos == null)
+				infos = new ArrayList<IColoredString<T>>();
+			infos.add(IColoredString.Impl.create(info, null));
+		}
+
+		/**
+		 * Contribute to blood spatter.
+		 * 
+		 * @param damages
+		 *            The damages done.
+		 */
+		private void contributeBloodSpatter(int damages) {
+			bloodSpatter += damages < 7 ? 1 : (damages / 7);
+		}
+
+	}
+
+	/**
+	 * An attack solver that just deals some damages.
+	 * 
+	 * @author Clément Hurlin
+	 * @param <T>
+	 */
+	public class DamageDealer<T> extends Skeleton<T> {
+
+		protected final IAnimateElement wounded;
+		protected final int damages;
+
+		public DamageDealer(IAnimateElement wounded, int damages) {
+			this.wounded = wounded;
+			this.damages = damages;
+		}
+
+		@Override
+		public void solve() {
+			doDamages(wounded, damages);
 		}
 
 	}

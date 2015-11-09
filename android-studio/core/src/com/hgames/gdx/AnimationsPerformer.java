@@ -28,6 +28,8 @@ public class AnimationsPerformer {
 
 	protected final List<IAnimation> todos;
 
+	protected static final float DEFAULT_DURATION = 0.5f;
+
 	public AnimationsPerformer(GDXGame game, Collection<? extends IAnimation> as) {
 		this.game = game;
 		this.todos = new ArrayList<IAnimation>(as);
@@ -47,18 +49,7 @@ public class AnimationsPerformer {
 		else if (current != now)
 			current = now;
 
-		/* Reset the lights panel */
-		{
-			final int w = game.mapLightsPanel.gridWidth();
-			final int h = game.mapLightsPanel.gridHeight();
-
-			final IColorCenter<Color> cc = game.getColorCenter();
-
-			for (int x = 0; x < w; x++) {
-				for (int y = 0; y < h; y++)
-					game.mapLightsPanel.put(x, y, cc.getTransparent());
-			}
-		}
+		// resetLightsPanel();
 
 		for (IAnimation todo : todos)
 			perform(todo);
@@ -80,6 +71,9 @@ public class AnimationsPerformer {
 
 		List<CoordNDouble> application = null;
 
+		final int viewPortWidth = game.mapLightsPanel.gridWidth();
+		final int viewPortHeight = game.mapLightsPanel.gridHeight();
+
 		switch (todo.getAnimationKind()) {
 		case QUIETUS:
 			final IAnimation.Standard a = (IAnimation.Standard) todo;
@@ -89,16 +83,21 @@ public class AnimationsPerformer {
 				return;
 			final int strength = a.strength;
 			final Direction d = source.toGoTo(target);
-			// for (int i = 0; i < strength; i++)
-			// target = target.translate(d);
-			// // final double radius = Radius.CIRCLE.radius(origin, target);
-			// quietusAOE = new ConeAOE(source, target, strength,
-			// Radius.CIRCLE);
-			// quietusAOE = new BurstAOE(source, 6, Radius.CIRCLE, 1, 6);
-			// technique = new Technique("qietus", quietusAOE);
-			// technique.setMap(current.getRawMap());
 			application = new IAOE.ExplosionAOE(target, d, strength < 2 ? strength : 2).effect();
 			tinter = cc.get(IRunic.Kind.QUIETUS.getColor());
+			break;
+		case FORCE:
+			final IAnimation.Force f = (IAnimation.Force) todo;
+			tinter = cc.get(IRunic.Kind.FORCE.getColor());
+			application = new IAOE.BeamAOE(f.start, f.end).effect();
+			/*
+			 * I made a tentative to move the monster's symbol when force
+			 * triggers. This is not satisfying, because if the symbol is slided
+			 * to a FOW-covered area, the FOW isn't shown. Plus there's an
+			 * offset in the destination (is SquidPanel missing borders here ?)
+			 * plus the monster at the destination receives the grass' color (if
+			 * any).
+			 */
 			break;
 		}
 
@@ -114,16 +113,13 @@ public class AnimationsPerformer {
 			/* Outside the viewport */
 			return;
 
-		final int w = game.mapLightsPanel.gridWidth();
-		final int h = game.mapLightsPanel.gridHeight();
-
 		for (CoordNDouble cnd : relative) {
 			final int x = cnd.c.x;
-			if (w <= x)
+			if (viewPortWidth <= x)
 				/* Outside the viewport */
 				continue;
 			final int y = cnd.c.y;
-			if (h <= y)
+			if (viewPortHeight <= y)
 				/* Outside the viewport */
 				continue;
 			put(x, y, tinter, cnd.d);
@@ -131,7 +127,20 @@ public class AnimationsPerformer {
 	}
 
 	private void put(int x, int y, Color tinter, double d) {
-		game.mapBGPanel.tint(x, y, tinter, 0.5f);
+		game.mapBGPanel.tint(x, y, tinter, DEFAULT_DURATION);
+	}
+
+	@SuppressWarnings("unused")
+	private void resetLightsPanel() {
+		final int w = game.mapLightsPanel.gridWidth();
+		final int h = game.mapLightsPanel.gridHeight();
+
+		final IColorCenter<Color> cc = game.getColorCenter();
+
+		for (int x = 0; x < w; x++) {
+			for (int y = 0; y < h; y++)
+				game.mapLightsPanel.put(x, y, cc.getTransparent());
+		}
 	}
 
 	/**

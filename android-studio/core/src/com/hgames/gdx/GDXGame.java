@@ -55,9 +55,11 @@ public final class GDXGame extends Game<Color> {
 
 	protected Stage stage = buildStage();
 
-	@Nullable SquidPanel mapBGPanel;
+	@Nullable
+	SquidPanel mapBGPanel;
 
-	protected @Nullable SquidPanel mapFGPanel;
+	@Nullable
+	SquidPanel mapFGPanel;
 
 	protected @Nullable SquidPanel mapLightsPanel;
 

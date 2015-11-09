@@ -6,6 +6,7 @@ import com.hgames.shared.IAnimation;
 import com.hgames.shared.IAnimation.AnimationKind;
 import com.hgames.shared.IGame;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
@@ -13,6 +14,8 @@ import com.hgames.shared.item.Inventory;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 /**
@@ -27,10 +30,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	protected final IAnimateElement attacker;
 	protected final IAnimateElement attacked;
 
-	/** The amount of blood spatter caused by this attack. */
-	protected int bloodSpatter = 0;
-
 	protected boolean tellKill = true;
+
+	protected boolean forceTriggered = false;
 
 	/**
 	 * A fresh solver.
@@ -55,7 +57,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		if (hits)
 			dealDamage(stable, getFirstWeapon(attacker));
 
-		if (hits && !attacked.isDead()) {
+		if (!forceTriggered && !attacked.isDead()) {
 			final IWeapon secondWeapon = getSecondWeapon(attacker);
 			if (secondWeapon != null) {
 				final boolean sndHit = hits(stable, false);
@@ -64,6 +66,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			}
 		}
 		/* else the attacked was killed by the first attack */
+		/* else if force triggered then the monster is not at contact anymore */
 
 		final IMessages msgs = game.getGlobal().messages;
 
@@ -75,11 +78,6 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 					addInfo(IColoredString.Impl.create(msgs.youKill(attacked.getMonsterKind()), null));
 			}
 		}
-	}
-
-	@Override
-	public int getBloodSpatter() {
-		return bloodSpatter;
 	}
 
 	/**
@@ -113,7 +111,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			/* Fists: 1-2 */
 			damage = 1 + (stable.nextBoolean() ? 0 : 1);
 		else
-			damage = w.getDamage().deal(stable);
+			damage = 1; // FIXME CH Temporary to test force
+						// w.getDamage().deal(stable);
 
 		final IMessages msgs = game.getGlobal().messages;
 
@@ -122,7 +121,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			final IRunic quietus = w == null ? null : w.getRunicOfKind(IRunic.Kind.QUIETUS);
 			if (quietus != null) {
 				final int level = quietus.getLevel();
-				final int probability = IRunic.Util.quietusProbality(level);
+				final int probability = IRunic.Util.geometricProbability(level);
 				if (stable.nextInt(101) <= probability) {
 					/* Quietus triggers! */
 					addAnimation(new IAnimation.Standard(AnimationKind.QUIETUS, attacker, attacked, level));
@@ -142,13 +141,79 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				}
 			}
 		}
-		if (0 == damage)
-			return;
-		addInfo(IColoredString.Impl.create(msgs.dealtDamageWithTo(attacker, w, attacked), null));
-		bloodSpatter += damage < 7 ? 1 : (damage / 7);
-		final int before = attacked.getHealth();
-		final int after = before - damage;
-		attacked.setHealth(after);
+		if (0 < damage) {
+			addInfo(IColoredString.Impl.create(msgs.dealtDamageWithTo(attacker, w, attacked), null));
+			doDamages(attacked, damage);
+		}
+
+		final boolean adjacent = attacker.toCoord().isAdjacent(attacked.toCoord());
+
+		if (!attacked.isDead() && adjacent) {
+			/* Handling of force */
+			final IRunic force = w == null ? null : w.getRunicOfKind(IRunic.Kind.FORCE);
+			if (force != null) {
+				final int level = force.getLevel();
+				final int probability = IRunic.Util.geometricProbability(level);
+				final Direction hitDirection = attacker.toCoord().toGoTo(attacked.toCoord());
+				final IStackedGridElements[][] map = game.getCurrentLevel().getGrid().getMap();
+				if (stable.nextInt(101) <= probability) {
+					final int flyingDistance = level * 3;
+
+					int effectiveFlyingDistance = 0;
+					Coord cur = attacked.toCoord();
+					final int mapWidth = map.length;
+					final int mapHeight = mapWidth == 0 ? 0 : map[0].length;
+					IAnimateElement crashedInto = null;
+					for (int i = 0; i < flyingDistance; i++) {
+						final Coord next = cur.translate(hitDirection);
+						if (next.x < 0 || next.y < 0 || mapWidth <= next.x || mapHeight <= next.y)
+							/* Off grid */
+							break;
+						final IStackedGridElements sge = map[next.x][next.y];
+						if (sge.isWall()) {
+							break;
+						}
+						final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+						if (stack.getWalker() != null) {
+							crashedInto = stack.getWalker();
+							break;
+						}
+						if (stack.getRider() != null) {
+							/*
+							 * Should not happen, because walker should not be
+							 * null
+							 */
+							crashedInto = stack.getRider();
+							break;
+						}
+						cur = next;
+						effectiveFlyingDistance++;
+					}
+
+					if (0 < effectiveFlyingDistance) {
+						/* Force triggers! */
+						forceTriggered = true;
+
+						addAnimation(new IAnimation.Force(attacked, cur));
+
+						final int flightDamages = IRunic.Util.forceFlyingDamages(effectiveFlyingDistance);
+						if (0 < flightDamages) {
+							doDamages(attacked, flightDamages);
+							addInfo(crashedInto == null ? msgs.crashesAgainstTheWall(attacked)
+									: msgs.crashesAgainstThe(attacked, crashedInto));
+							if (crashedInto != null)
+								doDamages(crashedInto, flightDamages);
+						}
+
+						addInfo(IColoredString.Impl.create(msgs.blownAwayByWeaponOfForce(attacked, w),
+								game.getColorCenter().get(IRunic.Kind.QUIETUS.getColor())));
+
+						if (!attacked.isDead())
+							game.getCurrentLevel().move(attacked, cur);
+					}
+				}
+			}
+		}
 	}
 
 	/**

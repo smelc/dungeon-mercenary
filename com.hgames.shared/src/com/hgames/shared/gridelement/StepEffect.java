@@ -1,9 +1,9 @@
 package com.hgames.shared.gridelement;
 
-import squidpony.squidgrid.Direction;
-
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.player.PlayerAIState;
+
+import squidpony.squidmath.Coord;
 
 /**
  * What happens when someone steps on a cell.
@@ -19,30 +19,27 @@ public class StepEffect {
 	}
 
 	/**
-	 * Callback done right before {@code ae} moves to {@code d}.
+	 * Callback done right before {@code ae} moves to {@code cdest}.
 	 * 
 	 * @param ae
-	 * @param d
+	 * @param cdest
 	 *            A valid move for {@code ae}.
 	 */
-	public void preMove(IAnimateElement ae, Direction d) {
+	public void preMove(IAnimateElement ae, Coord cdest) {
 		/* Nothing done */
 	}
 
 	/**
-	 * Callback done right after {@code ae} move. The move has been resolved.
+	 * Callback done right after {@code ae} move.
 	 * 
 	 * @param ae
-	 * @param d
-	 * 			The move's direction.
+	 * @param cdest
+	 *            The move's destination.
 	 */
-	public void postMove(IAnimateElement ae, Direction d) {
+	public void postMove(IAnimateElement ae, Coord cdest) {
 		/* Count stepping on grass, if any */
 
-		final int x = ae.getX();
-		final int y = ae.getY();
-
-		final IStackedGridElements sge = grid.getMap()[x][y];
+		final IStackedGridElements sge = grid.getMap()[cdest.x][cdest.y];
 		/* Holds, because an element cannot step on a wall */
 		assert !sge.isWall();
 		final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
@@ -51,7 +48,11 @@ public class StepEffect {
 
 		if (ae.isPlayer()) {
 			final PlayerAIState pas = (PlayerAIState) ae.getAIState();
-			pas.recordMove(d);
+			final Coord aec = ae.toCoord();
+			if (aec.isAdjacent(cdest)) {
+				pas.recordMove(aec.toGoTo(cdest));
+			} else
+				pas.stopCharge();
 		}
 	}
 

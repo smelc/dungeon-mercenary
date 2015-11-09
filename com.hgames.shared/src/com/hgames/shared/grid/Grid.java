@@ -224,20 +224,16 @@ public class Grid {
 	}
 
 	/**
-	 * Moves {@code ge} by {@code d}. The move must be valid already.
+	 * Moves {@code ge} to {@code cdest}. The move must be valid already.
 	 * 
 	 * @param ge
-	 * @param d
+	 * @param cdest
 	 */
-	public void move(IAnimateElement ge, Direction d) {
-		if (d == Direction.NONE)
-			/* Nothing to do */
-			return;
-
+	public void move(IAnimateElement ge, Coord cdest) {
 		final int xsrc = ge.getX();
 		final int ysrc = ge.getY();
-		final int xdest = xsrc + d.deltaX;
-		final int ydest = ysrc + d.deltaY;
+		final int xdest = cdest.x;
+		final int ydest = cdest.y;
 
 		final IStackedGridElements.Stackable src;
 		{
@@ -259,7 +255,7 @@ public class Grid {
 		final IAnimateElement srcWalker = src.getWalker();
 		final IAnimateElement srcRider = src.getRider();
 
-		assert srcWalker != null;
+		assert srcWalker != null : String.format("Invalid move: %s isn't at %s", ge, ge.toCoord());
 
 		final IStackedGridElements newSrc;
 		final IStackedGridElements.Stackable newDest;

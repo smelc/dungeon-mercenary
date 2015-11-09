@@ -141,8 +141,8 @@ public interface IAnimateElement extends IGridElement {
 		 * @param health
 		 *            The element's starting (and maximum) health.
 		 */
-		public Impl(IRace race, String name, MKind mkind, int health, ITeam team,
-				AIState ais, @Nullable Attributes attrs) {
+		public Impl(IRace race, String name, MKind mkind, int health, ITeam team, AIState ais,
+				@Nullable Attributes attrs) {
 			this.race = race;
 			this.name = name;
 			this.mkind = mkind;
@@ -302,7 +302,7 @@ public interface IAnimateElement extends IGridElement {
 	}
 
 	/**
-	 * Boolean specificities of monsters.
+	 * Specificities of monsters and players.
 	 * 
 	 * @author Clément Hurlin
 	 */

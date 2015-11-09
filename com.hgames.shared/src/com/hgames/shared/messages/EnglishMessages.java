@@ -184,6 +184,27 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String blownAwayByWeaponOfForce(IAnimateElement pushed, IWeapon w) {
+		return "The " + present(pushed.getMonsterKind()) + " is blown away by the hit of your "
+				+ present(w.getWeaponKind()) + " of force";
+	}
+
+	@Override
+	public String crashesAgainstTheWall(IAnimateElement blownAway) {
+		return "The " + present(blownAway.getMonsterKind()) + " crashes against the wall!";
+	}
+
+	@Override
+	public String crashesAgainstThe(IAnimateElement blownAway, IAnimateElement crashedInto) {
+		final MKind bk = blownAway.getMonsterKind();
+		final MKind ck = crashedInto.getMonsterKind();
+		if (bk == ck)
+			return "The " + present(bk) + " crashes against the other " + present(ck);
+		else
+			return "The " + present(bk) + " crashes against the " + present(ck);
+	}
+
+	@Override
 	public String inventoryIsFull() {
 		return "Your inventory is full";
 	}
