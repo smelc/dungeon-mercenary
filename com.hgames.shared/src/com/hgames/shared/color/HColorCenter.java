@@ -13,6 +13,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IInanimateElement;
 import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Potion;
 
 import squidpony.IColorCenter;
@@ -211,6 +212,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case POTION:
 				final Potion p = (Potion) icp.toIColorProvider();
 				return p.getPotionKind().toColor(this);
+			case RUNIC:
+				final IRunic r = (IRunic) icp.toIColorProvider();
+				return get(r.getRunicKind().getColor());
 			case TORCH:
 				return get(255, 0, 0);
 			}

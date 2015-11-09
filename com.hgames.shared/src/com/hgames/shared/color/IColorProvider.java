@@ -37,6 +37,8 @@ public interface IColorProvider {
 		ITEM,
 		/** The kind identifying {@code IPotion}. */
 		POTION,
+		/** The kind identifying {@code IRunic}. */
+		RUNIC,
 		/** The kind identifying {@code ITorch}. */
 		TORCH;
 	}

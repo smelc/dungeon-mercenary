@@ -88,6 +88,12 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 				System.out.println("Selected button: " + text.get(i) + " (" + i + ")");
 				RedrawNeeds rNeeds = null;
 				switch (item.getItemKind()) {
+				case RUNIC:
+					/*
+					 * Should not happen, since runics should not make it to the
+					 * inventory
+					 */
+					rNeeds = RedrawNeeds.NONE;
 				case POTION:
 					final PotionSolver ps = new PotionSolver(game, (Potion) item,
 							PotionActionKind.values()[i]);
@@ -161,11 +167,21 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 		game.getRenderingNeeds().inventory = true;
 	}
 
+	/**
+	 * @param item
+	 * @return The buttons for {@code item}.
+	 */
 	private List<IColoredString<Color>> getButtonsTextFor(Item item) {
 		final IMessages msgs = game.getGlobal().messages;
 		final Color c = game.getColorCenter().getDefaultTextColor();
 		final List<IColoredString<Color>> result = Utils.newArrayListWithCapacity(4);
 		switch (item.getItemKind()) {
+		case RUNIC:
+			/*
+			 * Should not happen, because runics should not make it to the
+			 * inventory
+			 */
+			break;
 		case POTION:
 			for (PotionActionKind action : PotionActionKind.values())
 				result.add(IColoredString.Impl.create(msgs.present(action), c));

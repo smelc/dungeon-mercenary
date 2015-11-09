@@ -39,7 +39,7 @@ import com.hgames.shared.gridelement.StepEffect;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.IWeapon;
-import com.hgames.shared.item.Potion;
+import com.hgames.shared.item.Item;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
@@ -246,7 +246,9 @@ public class Level<T> {
 		if (lg.placeStartingRack(depth))
 			placeStartingRack(lg, stable, iig);
 
-		placePotions(iig, stable);
+		placeItems(iig.getPotions(stable, 1), stable);
+
+		placeItems(iig.getRunics(stable, 12), stable);
 	}
 
 	/**
@@ -952,11 +954,11 @@ public class Level<T> {
 		}
 	}
 
-	protected void placePotions(IItemGenerator iig, RNG stable) {
-		final Iterator<Potion> potions = iig.getPotions(stable, 1).iterator();
+	protected void placeItems(Collection<? extends Item> items, RNG stable) {
 		final IStackedGridElements[][] map = grid.getMap();
-		nextPotion: while (potions.hasNext()) {
-			final Potion next = potions.next();
+		final Iterator<? extends Item> it = items.iterator();
+		nextItem: while (it.hasNext()) {
+			final Item next = it.next();
 			int frustration = 0;
 			while (frustration < 32) {
 				final Coord c = stable.getRandomElement(walkables);
@@ -966,7 +968,7 @@ public class Level<T> {
 					if (stack.getOnFloor() == null) {
 						final IStackedGridElements.Stackable novel = stack.add(null, null, null, next, null);
 						grid.set(c.x, c.y, novel);
-						continue nextPotion;
+						continue nextItem;
 					}
 				}
 				/* else should not happen */

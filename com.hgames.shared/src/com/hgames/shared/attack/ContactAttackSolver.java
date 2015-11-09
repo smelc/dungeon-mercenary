@@ -118,7 +118,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 		{
 			/* Handling of quietus */
-			final IRunic quietus = w == null ? null : w.getRunicOfKind(IRunic.Kind.QUIETUS);
+			final IRunic quietus = w == null ? null : w.getRunicOfKind(IRunic.RunicKind.QUIETUS);
 			if (quietus != null) {
 				final int level = quietus.getLevel();
 				final int probability = IRunic.Util.geometricProbability(level);
@@ -130,7 +130,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 					tellKill = false;
 
 					addInfo(IColoredString.Impl.create(msgs.disappearsIntoTheVoid(attacked),
-							game.getColorCenter().get(IRunic.Kind.QUIETUS.getColor())));
+							game.getColorCenter().get(IRunic.RunicKind.QUIETUS.getColor())));
 
 					/*
 					 * Kill the attacker directly (do not use damage, we don't
@@ -150,7 +150,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 		if (!attacked.isDead() && adjacent) {
 			/* Handling of force */
-			final IRunic force = w == null ? null : w.getRunicOfKind(IRunic.Kind.FORCE);
+			final IRunic force = w == null ? null : w.getRunicOfKind(IRunic.RunicKind.FORCE);
 			if (force != null) {
 				final int level = force.getLevel();
 				final int probability = IRunic.Util.geometricProbability(level);
@@ -194,19 +194,27 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 						/* Force triggers! */
 						forceTriggered = true;
 
-						addAnimation(new IAnimation.Force(attacked, cur));
+						final T forceColor = game.getColorCenter().get(IRunic.RunicKind.FORCE.getColor());
+
+						addAnimation(new IAnimation.Force(attacker, attacked, cur));
 
 						final int flightDamages = IRunic.Util.forceFlyingDamages(effectiveFlyingDistance);
+
 						if (0 < flightDamages) {
 							doDamages(attacked, flightDamages);
-							addInfo(crashedInto == null ? msgs.crashesAgainstTheWall(attacked)
-									: msgs.crashesAgainstThe(attacked, crashedInto));
+							final boolean dies = attacked.isDead();
+
 							if (crashedInto != null)
 								doDamages(crashedInto, flightDamages);
-						}
 
-						addInfo(IColoredString.Impl.create(msgs.blownAwayByWeaponOfForce(attacked, w),
-								game.getColorCenter().get(IRunic.Kind.QUIETUS.getColor())));
+							final boolean crashedIntoDies = crashedInto != null && crashedInto.isDead();
+
+							/* Killed by the impact */
+							addInfo(crashedInto == null ? msgs.crashesAgainstTheWall(attacked, dies)
+									: msgs.crashesAgainstThe(attacked, crashedInto, dies, crashedIntoDies),
+									forceColor);
+						} else
+							addInfo(msgs.blownAwayByWeapon(attacked, w), forceColor);
 
 						if (!attacked.isDead())
 							game.getCurrentLevel().move(attacked, cur);
@@ -229,7 +237,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			if (weapon != null) {
 				final int enchant;
 				{
-					IRunic vanillaRunic = weapon.getRunicOfKind(IRunic.Kind.VANILLA);
+					IRunic vanillaRunic = weapon.getRunicOfKind(IRunic.RunicKind.VANILLA);
 					enchant = vanillaRunic == null ? 0 : vanillaRunic.getLevel();
 				}
 				if (0 < enchant) {

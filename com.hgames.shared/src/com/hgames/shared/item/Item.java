@@ -40,7 +40,7 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	 * @author Clément Hurlin
 	 */
 	public static enum Kind {
-		ARMOR, POTION, WEAPON;
+		ARMOR, POTION, RUNIC, WEAPON;
 	}
 
 	/**
@@ -86,6 +86,8 @@ public interface Item extends IColorProvider, ItemOrTrap {
 				return ((IWeapon) i).nbRunics();
 			case POTION:
 				return 0;
+			case RUNIC:
+				return ((IRunic) i).getLevel();
 			case ARMOR:
 				return ((IArmor) i).nbRunics();
 			}

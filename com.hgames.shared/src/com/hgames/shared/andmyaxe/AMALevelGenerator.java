@@ -10,6 +10,8 @@ import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IItemGenerator;
+import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.IRunicsGenerator;
 import com.hgames.shared.item.IWeapon;
@@ -127,6 +129,15 @@ public class AMALevelGenerator implements LevelGenerator {
 				/* There's a potion of health per level */
 				result.add(Potions.newPotion(PotionKind.HEALTH, 1));
 				/* That's it for now */
+				return result;
+			}
+
+			@Override
+			public Collection<IRunic> getRunics(RNG stable, int nb) {
+				final List<IRunic> result = new ArrayList<IRunic>(nb);
+				final RunicKind[] values = IRunic.RunicKind.values();
+				for (int i = 0; i < nb; i++)
+					result.add(new IRunic.Impl(1, stable.getRandomElement(values)));
 				return result;
 			}
 		};

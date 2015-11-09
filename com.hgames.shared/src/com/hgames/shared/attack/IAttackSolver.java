@@ -105,10 +105,10 @@ public interface IAttackSolver<T> {
 			infos.add(info);
 		}
 
-		protected void addInfo(String info) {
+		protected void addInfo(String info, T c) {
 			if (infos == null)
 				infos = new ArrayList<IColoredString<T>>();
-			infos.add(IColoredString.Impl.create(info, null));
+			infos.add(IColoredString.Impl.create(info, c));
 		}
 
 		/**

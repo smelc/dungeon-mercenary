@@ -18,7 +18,7 @@ public class DesktopLauncher {
 		LwjglApplicationConfiguration config = new LwjglApplicationConfiguration();
 		config.title = "And My Axe!";
 		/* 16/9 */
-		config.width = 1600 / 2;
+		config.width = 1024;
 		config.height = 900 / 2;
 
 		/* Nexus 4/2 */

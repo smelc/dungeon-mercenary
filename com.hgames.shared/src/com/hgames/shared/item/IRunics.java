@@ -44,11 +44,11 @@ public interface IRunics {
 		public Impl(Collection<? extends IRunic> runics) {
 			final List<IRunic> l = new ArrayList<>(runics.size());
 			nextRunic: for (IRunic runic : runics) {
-				final IRunic.Kind newKind = runic.getKind();
+				final IRunic.RunicKind newKind = runic.getRunicKind();
 				final ListIterator<IRunic> it = l.listIterator();
 				while (it.hasNext()) {
 					final IRunic next = it.next();
-					if (newKind.equals(next.getKind())) {
+					if (newKind.equals(next.getRunicKind())) {
 						/* Merge them */
 						it.remove();
 						final int add = runic.getLevel();
@@ -77,7 +77,7 @@ public interface IRunics {
 			final int bound = runics.size();
 			for (int i = 0; i < bound; i++) {
 				final IRunic r = runics.get(i);
-				if (IRunic.Kind.VANILLA.equals(r.getKind()))
+				if (IRunic.RunicKind.VANILLA.equals(r.getRunicKind()))
 					return r;
 			}
 			return null;
@@ -116,7 +116,7 @@ public interface IRunics {
 						protected void computeNext() {
 							while (backer.hasNext()) {
 								final IRunic r = backer.next();
-								if (r.getKind() != IRunic.Kind.VANILLA) {
+								if (r.getRunicKind() != IRunic.RunicKind.VANILLA) {
 									next = r;
 									return;
 								}
@@ -146,10 +146,10 @@ public interface IRunics {
 		}
 
 		private static boolean valid(List<IRunic> rs) {
-			final EnumSet<IRunic.Kind> seens = EnumSet.noneOf(IRunic.Kind.class);
+			final EnumSet<IRunic.RunicKind> seens = EnumSet.noneOf(IRunic.RunicKind.class);
 
 			for (IRunic r : rs) {
-				final IRunic.Kind kind = r.getKind();
+				final IRunic.RunicKind kind = r.getRunicKind();
 				if (!seens.add(kind)) {
 					assert false;
 					return false;

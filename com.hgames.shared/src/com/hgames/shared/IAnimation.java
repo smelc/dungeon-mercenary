@@ -64,14 +64,18 @@ public interface IAnimation {
 	 */
 	public static class Force extends Skeleton {
 
+		/** The element dealing the blow */
+		public final IAnimateElement source;
+
 		/** The starting position of the attacked monster */
 		public final Coord start;
 
 		/** The end-position that the attacked monster reaches. */
 		public final Coord end;
 
-		public Force(IAnimateElement attacked, Coord end) {
+		public Force(IAnimateElement source, IAnimateElement attacked, Coord end) {
 			super(AnimationKind.FORCE);
+			this.source = source;
 			this.start = attacked.toCoord();
 			this.end = end;
 		}

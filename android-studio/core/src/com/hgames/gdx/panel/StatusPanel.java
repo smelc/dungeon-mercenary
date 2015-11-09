@@ -286,8 +286,9 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 			final String healthString = getHealthString();
 			final int hl = healthString.length();
 			final int l = hl + 2;
-			if (l <= nbCells)
-				putFG(x + ((nbCells - hl) / 2), y, healthString, icc.getWhite());
+			if (l <= nbCells || 3 <= nbCells)
+				putFG(x + (l <= nbCells ? ((nbCells - hl) / 2) : 1), y,
+						l <= nbCells ? healthString : String.valueOf(ae.getSymbol()), icc.getWhite());
 		} else {
 			/* A monster */
 			final String name = getLabel(ae.getMonsterKind());

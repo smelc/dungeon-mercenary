@@ -44,7 +44,7 @@ public interface IWeapon extends Item {
 	 * @return The runic of kind {@code rk} in {@code this} or {@code null} if
 	 *         none.
 	 */
-	public @Nullable IRunic getRunicOfKind(IRunic.Kind rk);
+	public @Nullable IRunic getRunicOfKind(IRunic.RunicKind rk);
 
 	public IWeapon.Kind getWeaponKind();
 
@@ -164,12 +164,12 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
-		public @Nullable IRunic getRunicOfKind(IRunic.Kind rk) {
+		public @Nullable IRunic getRunicOfKind(IRunic.RunicKind rk) {
 			if (runics == null)
 				return null;
 			else {
 				for (IRunic runic : runics.getRunics()) {
-					if (rk.equals(runic.getKind()))
+					if (rk.equals(runic.getRunicKind()))
 						return runic;
 				}
 				return null;
@@ -188,7 +188,7 @@ public interface IWeapon extends Item {
 
 			if (runics != null) {
 				for (IRunic r : runics.getRunics()) {
-					if (r.getKind() == IRunic.Kind.VANILLA) {
+					if (r.getRunicKind() == IRunic.RunicKind.VANILLA) {
 						vanilla = r.getLevel();
 						break;
 					}
@@ -217,7 +217,7 @@ public interface IWeapon extends Item {
 					else {
 						final int level = r.getLevel();
 
-						final IColor runicColor = r.getKind().getColor();
+						final IColor runicColor = r.getRunicKind().getColor();
 
 						if (level < 0)
 							result.append('-', runicColor);

@@ -98,11 +98,22 @@ public interface IMessages {
 
 	public String disappearsIntoTheVoid(IAnimateElement ae);
 
-	public String blownAwayByWeaponOfForce(IAnimateElement pushed, IWeapon w);
+	public String blownAwayByWeapon(IAnimateElement pushed, IWeapon w);
 
-	public String crashesAgainstTheWall(IAnimateElement blownAway);
+	/**
+	 * @param dies
+	 *            Whether {@code blownAway} dies.
+	 */
+	public String crashesAgainstTheWall(IAnimateElement blownAway, boolean dies);
 
-	public String crashesAgainstThe(IAnimateElement blownAway, IAnimateElement crashedInto);
+	/**
+	 * @param dies
+	 *            Whether {@code blownAway} dies.
+	 * @param crashedIntoDies
+	 *            Whether {@code crashedInto} dies.
+	 */
+	public String crashesAgainstThe(IAnimateElement blownAway, IAnimateElement crashedInto, boolean dies,
+			boolean crashedIntoDies);
 
 	public String inventoryIsFull();
 
@@ -132,7 +143,7 @@ public interface IMessages {
 
 	public String present(MKind mkind);
 
-	public String present(IRunic.Kind rkind);
+	public String present(IRunic.RunicKind rkind);
 
 	public String present(IArmor.Kind rkind);
 
@@ -142,6 +153,6 @@ public interface IMessages {
 
 	public String of(PotionKind pKind);
 
-	public String of(IRunic.Kind kind);
+	public String of(IRunic.RunicKind kind);
 
 }

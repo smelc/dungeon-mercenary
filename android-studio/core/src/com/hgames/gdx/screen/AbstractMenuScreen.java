@@ -79,14 +79,15 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 				break;
 			}
 			if (SquidPanelBuilder.cellSizeTooBig(cellSize)) {
+				/* Increase number of cells, to make the font smaller */
 				if (vCells < hCells)
-					hCells -= 2;
+					hCells += 2;
 				else if (hCells < vCells)
-					vCells -= 2;
+					vCells += 2;
 				else {
 					assert hCells == vCells;
-					vCells -= 2;
-					hCells -= 2;
+					vCells += 2;
+					hCells += 2;
 				}
 			} else
 				throw Utils.newBugComputationSize();

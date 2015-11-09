@@ -412,7 +412,7 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	public final boolean hasFontForCellOfSize(int cellSize) {
-		return SquidPanelBuilder.hasFontOfSize(cellSize);
+		return SquidPanelBuilder.hasFontForCellOfSize(cellSize);
 	}
 
 	public boolean acceptsCellSizeOffset(boolean plus) {

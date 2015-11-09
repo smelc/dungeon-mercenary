@@ -276,6 +276,10 @@ public class SizeManager {
 		return statusPanelMapMarginHeight;
 	}
 
+	/**
+	 * @param plus
+	 *            Whether the user pressed {@code +}.
+	 */
 	public boolean acceptsCellSizeOffset(IGame<?> game, boolean plus) {
 		try {
 			final SizeManager novel = clone(plus);
@@ -285,13 +289,21 @@ public class SizeManager {
 		}
 	}
 
-	public SizeManager clone(boolean userPlusOffset) {
+	/**
+	 * @param plus
+	 *            Whether the user pressed {@code +} or {@code -}.
+	 */
+	public SizeManager clone(boolean plus) {
+		/*
+		 * Pressing 'plus' means the user wants to see less cells, i.e. to
+		 * increase the cell size
+		 */
 		return new SizeManager(Coord.get(screenWidth, screenHeight), desiredMapCellSize,
-				userCellSizeOffset + (userPlusOffset ? 1 : -1));
+				userCellSizeOffset + (plus ? 1 : -1));
 	}
 
 	private static int determineCellWidth(Coord screenSize, int desiredMapCellSize, int userCellSizeOffset) {
-		int cellSize = desiredMapCellSize + userCellSizeOffset * 2;
+		int cellSize = desiredMapCellSize + (userCellSizeOffset * 2);
 
 		if (fits(screenSize, cellSize))
 			return cellSize;

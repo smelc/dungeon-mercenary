@@ -106,6 +106,8 @@ public class Inventory {
 
 	public boolean acceptAdditional(Item.Kind itemKind) {
 		switch (itemKind) {
+		case RUNIC:
+			return false;
 		case WEAPON:
 			return containsNull(weapons);
 		case POTION:
@@ -118,6 +120,8 @@ public class Inventory {
 
 	public void add(Item item) {
 		switch (item.getItemKind()) {
+		case RUNIC:
+			throw new IllegalStateException("Runics should not be added to the inventory");
 		case WEAPON:
 			final IWeapon w = (IWeapon) item;
 			if (add(weapons, w)) {
@@ -178,6 +182,8 @@ public class Inventory {
 	public void removeNonPotion(Item item) {
 		Object[] target = null;
 		switch (item.getItemKind()) {
+		case RUNIC:
+			throw new IllegalStateException("Runics should not make it to the inventory");
 		case ARMOR:
 			target = armors;
 			break;

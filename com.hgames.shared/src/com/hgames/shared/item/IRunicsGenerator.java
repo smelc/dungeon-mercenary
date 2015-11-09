@@ -24,10 +24,10 @@ public interface IRunicsGenerator {
 
 		@Override
 		public IRunics generate(RNG stable) {
-			//// temporary, to implement force
+			// temporary, to implement force
 			// final List<IRunic> runics = new ArrayList<>();
-			// runics.add(new IRunic.Impl(2, IRunic.Kind.FORCE));
-			// runics.add(new IRunic.Impl(2, IRunic.Kind.QUIETUS));
+			// runics.add(new IRunic.Impl(12, stable.nextBoolean() ?
+			// IRunic.RunicKind.QUIETUS : IRunic.RunicKind.FORCE));
 			// return new IRunics.Impl(runics);
 
 			// Normal code
@@ -53,8 +53,8 @@ public interface IRunicsGenerator {
 			return new IRunic.Impl(getRunicLevel(stable), getRunicKind(stable));
 		}
 
-		protected IRunic.Kind getRunicKind(RNG stable) {
-			return stable.getRandomElement(IRunic.Kind.values());
+		protected IRunic.RunicKind getRunicKind(RNG stable) {
+			return stable.getRandomElement(IRunic.RunicKind.values());
 		}
 
 		protected int getRunicLevel(RNG stable) {

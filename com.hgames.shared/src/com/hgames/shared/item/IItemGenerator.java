@@ -27,4 +27,13 @@ public interface IItemGenerator {
 	 */
 	public Collection<Potion> getPotions(RNG stable, int nb);
 
+	/**
+	 * @param stable
+	 * @param nb
+	 *            The desired size of the returned collection. May not be
+	 *            honored.
+	 * @return Freshly generated runics.
+	 */
+	public Collection<IRunic> getRunics(RNG stable, int nb);
+
 }

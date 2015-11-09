@@ -19,6 +19,8 @@ public class Constants {
 
 	public static final char GRASS = '"';
 
+	public static final char RUNIC = 'ρ';
+
 	/** As in squidlib */
 	public static final char TRAP = '^';
 

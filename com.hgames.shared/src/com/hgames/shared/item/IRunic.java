@@ -1,15 +1,20 @@
 package com.hgames.shared.item;
 
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.grid.Constants;
 import com.hgames.shared.messages.IMessages;
+
+import squidpony.panel.IColoredString;
 
 /**
  * A single runic.
  * 
  * @author Clément Hurlin
  */
-public interface IRunic {
+public interface IRunic extends Item {
 
 	/**
 	 * @return A variant of this runic whose strength has been increased by 1.
@@ -23,7 +28,7 @@ public interface IRunic {
 
 	public String present(IMessages msg);
 
-	public Kind getKind();
+	public RunicKind getRunicKind();
 
 	@Override
 	public boolean equals(Object o);
@@ -34,7 +39,7 @@ public interface IRunic {
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static enum Kind {
+	public static enum RunicKind {
 		/** The kind that just increases the damages */
 		VANILLA, DRAGON_SLAYING, FORCE, LIGHTNING, ORC_N_GOBS_SLAYING, PARALYSIS, POISON, TROLL_SLAYING, QUIETUS, UNDEAD_SLAYING, VAMPIRISM;
 
@@ -100,10 +105,10 @@ public interface IRunic {
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static class Impl implements IRunic {
+	public static class Impl extends Item.Skeleton implements IRunic {
 
 		protected final int level;
-		protected final IRunic.Kind kind;
+		protected final IRunic.RunicKind kind;
 
 		/**
 		 * @param level
@@ -111,9 +116,31 @@ public interface IRunic {
 		 * @param kind
 		 *            The runic's kind.
 		 */
-		public Impl(int level, Kind kind) {
+		public Impl(int level, RunicKind kind) {
 			this.level = level;
 			this.kind = kind;
+		}
+
+		@Override
+		public final char toDraw() {
+			return Constants.RUNIC;
+		}
+
+		@Override
+		public final IColorProvider.Kind getColorProviderKind() {
+			return IColorProvider.Kind.RUNIC;
+		}
+
+		@Override
+		public final <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
+				boolean expandRunics) {
+			return IColoredString.Impl.create("Runics should not make it to the inventory, this is a bug",
+					null);
+		}
+
+		@Override
+		public final Kind getItemKind() {
+			return Item.Kind.RUNIC;
 		}
 
 		@Override
@@ -135,7 +162,7 @@ public interface IRunic {
 			if (level < 0)
 				result.append('-');
 			result.append(Math.abs(level));
-			if (kind != Kind.VANILLA) {
+			if (kind != RunicKind.VANILLA) {
 				result.append(" ");
 				result.append(msg.of(kind));
 			}
@@ -143,7 +170,7 @@ public interface IRunic {
 		}
 
 		@Override
-		public IRunic.Kind getKind() {
+		public IRunic.RunicKind getRunicKind() {
 			return kind;
 		}
 

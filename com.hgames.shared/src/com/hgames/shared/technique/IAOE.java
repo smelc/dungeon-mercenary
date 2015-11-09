@@ -16,6 +16,9 @@ import squidpony.squidmath.Coord;
  */
 public interface IAOE {
 
+	/**
+	 * @return A freshly brewed mutable (if non-empty) list.
+	 */
 	public List<CoordNDouble> effect();
 
 	/**
@@ -41,7 +44,7 @@ public interface IAOE {
 				final List<CoordNDouble> result = new ArrayList<CoordNDouble>(1);
 				result.add(new CoordNDouble(source, 1.0));
 				return result;
-			} else { // if (2 <= strength && strength <= 4) {
+			} else {
 				final List<CoordNDouble> result = new ArrayList<CoordNDouble>(4);
 				result.add(new CoordNDouble(source, 1.0));
 				if (direction != Direction.NONE) {

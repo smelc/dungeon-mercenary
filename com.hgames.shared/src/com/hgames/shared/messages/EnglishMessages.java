@@ -140,6 +140,12 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String youDrop(Item item) {
 		switch (item.getItemKind()) {
+		case RUNIC:
+			/*
+			 * Should not happen, as runics should not make it to the inventory.
+			 * Not crashing though, this is for display only
+			 */
+			return "";
 		case POTION:
 			return String.format("You drop the potion of %s", of(((Potion) item).getPotionKind()));
 		case ARMOR:
@@ -184,24 +190,38 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String blownAwayByWeaponOfForce(IAnimateElement pushed, IWeapon w) {
+	public String blownAwayByWeapon(IAnimateElement pushed, IWeapon w) {
 		return "The " + present(pushed.getMonsterKind()) + " is blown away by the hit of your "
-				+ present(w.getWeaponKind()) + " of force";
+				+ present(w.getWeaponKind());
 	}
 
 	@Override
-	public String crashesAgainstTheWall(IAnimateElement blownAway) {
-		return "The " + present(blownAway.getMonsterKind()) + " crashes against the wall!";
+	public String crashesAgainstTheWall(IAnimateElement blownAway, boolean dies) {
+		String start = "Blown away by your hit, the " + present(blownAway.getMonsterKind())
+				+ " crashes against the wall";
+		if (dies)
+			start += " and dies";
+		return start + "!";
 	}
 
 	@Override
-	public String crashesAgainstThe(IAnimateElement blownAway, IAnimateElement crashedInto) {
+	public String crashesAgainstThe(IAnimateElement blownAway, IAnimateElement crashedInto, boolean dies,
+			boolean crashedIntoDies) {
 		final MKind bk = blownAway.getMonsterKind();
 		final MKind ck = crashedInto.getMonsterKind();
+		String result;
 		if (bk == ck)
-			return "The " + present(bk) + " crashes against the other " + present(ck);
+			result = "Blown away by your hit, the " + present(bk) + " crashes against the other "
+					+ present(ck);
 		else
-			return "The " + present(bk) + " crashes against the " + present(ck);
+			result = "The " + present(bk) + " crashes against the " + present(ck);
+		if (dies && crashedIntoDies)
+			result += ", killing them both";
+		else if (dies)
+			result += ", and dies";
+		else if (crashedIntoDies)
+			result += ", killing the latter";
+		return result;
 	}
 
 	@Override
@@ -303,7 +323,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String present(IRunic.Kind rkind) {
+	public String present(IRunic.RunicKind rkind) {
 		switch (rkind) {
 		case DRAGON_SLAYING:
 			return "dragon slaying";
@@ -359,12 +379,14 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String of(IRunic.Kind kind) {
+	public String of(IRunic.RunicKind kind) {
 		return "of " + present(kind);
 	}
 
 	private String present(Item.Kind ik) {
 		switch (ik) {
+		case RUNIC:
+			return "runic";
 		case ARMOR:
 			return "armor";
 		case POTION:
@@ -411,6 +433,8 @@ public class EnglishMessages implements IMessages {
 
 	private String getSimpleNoun(Item item) {
 		switch (item.getItemKind()) {
+		case RUNIC:
+			return present(((IRunic) item).getRunicKind());
 		case WEAPON:
 			return present(((IWeapon) item).getWeaponKind());
 		case POTION:

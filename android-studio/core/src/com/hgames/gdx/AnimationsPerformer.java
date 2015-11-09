@@ -2,6 +2,7 @@ package com.hgames.gdx;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
@@ -9,6 +10,8 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.technique.IAOE;
@@ -83,13 +86,17 @@ public class AnimationsPerformer {
 				return;
 			final int strength = a.strength;
 			final Direction d = source.toGoTo(target);
+			/* A copy, to be mutable for #filterWalls */
 			application = new IAOE.ExplosionAOE(target, d, strength < 2 ? strength : 2).effect();
-			tinter = cc.get(IRunic.Kind.QUIETUS.getColor());
+			filterWalls(application);
+			tinter = cc.get(IRunic.RunicKind.QUIETUS.getColor());
 			break;
 		case FORCE:
 			final IAnimation.Force f = (IAnimation.Force) todo;
-			tinter = cc.get(IRunic.Kind.FORCE.getColor());
+			tinter = cc.get(IRunic.RunicKind.FORCE.getColor());
+			/* A copy, to be mutable for #filterWalls */
 			application = new IAOE.BeamAOE(f.start, f.end).effect();
+			filterFOV(application, f.source);
 			/*
 			 * I made a tentative to move the monster's symbol when force
 			 * triggers. This is not satisfying, because if the symbol is slided
@@ -130,16 +137,39 @@ public class AnimationsPerformer {
 		game.mapBGPanel.tint(x, y, tinter, DEFAULT_DURATION);
 	}
 
-	@SuppressWarnings("unused")
-	private void resetLightsPanel() {
-		final int w = game.mapLightsPanel.gridWidth();
-		final int h = game.mapLightsPanel.gridHeight();
+	/**
+	 * @param application
+	 *            A mutable collection.
+	 */
+	private void filterWalls(List<CoordNDouble> application) {
+		final Level<?> l = game.getCurrentLevel();
+		if (l != null) {
+			final IStackedGridElements[][] map = l.getGrid().getMap();
+			final Iterator<CoordNDouble> it = application.iterator();
+			while (it.hasNext()) {
+				final CoordNDouble cnd = it.next();
+				if (map[cnd.c.x][cnd.c.y].isWall())
+					it.remove();
+			}
+		}
+	}
 
-		final IColorCenter<Color> cc = game.getColorCenter();
-
-		for (int x = 0; x < w; x++) {
-			for (int y = 0; y < h; y++)
-				game.mapLightsPanel.put(x, y, cc.getTransparent());
+	/**
+	 * @param application
+	 *            A mutable collection.
+	 */
+	private void filterFOV(List<CoordNDouble> application, IAnimateElement viewer) {
+		if (!viewer.isPlayer())
+			return;
+		final Level<?> l = game.getCurrentLevel();
+		if (l != null) {
+			final Iterator<CoordNDouble> it = application.iterator();
+			while (it.hasNext()) {
+				final CoordNDouble cnd = it.next();
+				final Boolean b = l.visibleByPlayers(cnd.c);
+				if (b != null && !b)
+					it.remove();
+			}
 		}
 	}
 
@@ -159,6 +189,19 @@ public class AnimationsPerformer {
 		}
 
 		return result;
+	}
+
+	@SuppressWarnings("unused")
+	private void resetLightsPanel() {
+		final int w = game.mapLightsPanel.gridWidth();
+		final int h = game.mapLightsPanel.gridHeight();
+
+		final IColorCenter<Color> cc = game.getColorCenter();
+
+		for (int x = 0; x < w; x++) {
+			for (int y = 0; y < h; y++)
+				game.mapLightsPanel.put(x, y, cc.getTransparent());
+		}
 	}
 
 }
