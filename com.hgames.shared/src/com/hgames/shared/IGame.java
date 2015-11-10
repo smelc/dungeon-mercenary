@@ -6,6 +6,7 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.IRunic;
 import com.hgames.shared.level.Level;
 
 import squidpony.panel.IColoredString;
@@ -70,6 +71,8 @@ public interface IGame<T> {
 	 */
 	public boolean isInventoryOpen();
 
+	public boolean isRunicsMenuOpen();
+
 	/**
 	 * Try to move {@code element} to {@code d}.
 	 * 
@@ -102,11 +105,15 @@ public interface IGame<T> {
 	 */
 	public void putMaps(boolean fow);
 
+	public void openInventory(IAnimateElement player);
+
 	/**
 	 * @param player
-	 *            A player with a non-{@code null} inventory.
+	 *            The playing that took {@code toPut}.
+	 * @param toPut
+	 *            The runic to put.
 	 */
-	public void openInventory(IAnimateElement player);
+	public void openRunicsMenu(IAnimateElement player, IRunic toPut);
 
 	/**
 	 * @param d

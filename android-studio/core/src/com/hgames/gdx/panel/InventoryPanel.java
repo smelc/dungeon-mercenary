@@ -120,14 +120,8 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 			}
 		};
 
-		final HColorCenter<Color> cc = game.getColorCenter();
-
-		bp.setInterButtonMargin(1).setButtonMargin(0);
-
-		bp.setBackgroundColor(cc.getActionPanelBackgroundColor());
-		bp.setBorderMargin(cellWidth() / 4).setBorderColor(cc.getActionPanelBorderColor());
-
-		bp.setShortcutCharacterColor(cc.getShortcutColor());
+		bp.interButtonMargin = 1;
+		bp.buttonMargin = 0;
 
 		stage.addActor(bp);
 
@@ -164,7 +158,7 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 		sub = bp;
 		subIndex = i;
 
-		game.getRenderingNeeds().inventory = true;
+		game.getRenderingNeeds().extraPanel = true;
 	}
 
 	/**

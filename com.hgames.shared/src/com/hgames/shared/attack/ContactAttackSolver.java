@@ -111,8 +111,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			/* Fists: 1-2 */
 			damage = 1 + (stable.nextBoolean() ? 0 : 1);
 		else
-			damage = 1; // FIXME CH Temporary to test force
-						// w.getDamage().deal(stable);
+			damage = w.getDamage().deal(stable);
 
 		final IMessages msgs = game.getGlobal().messages;
 

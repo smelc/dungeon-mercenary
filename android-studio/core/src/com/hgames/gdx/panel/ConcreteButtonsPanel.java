@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
+import com.hgames.shared.color.HColorCenter;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
@@ -20,6 +21,13 @@ public abstract class ConcreteButtonsPanel extends ButtonsPanel<Color> {
 	protected ConcreteButtonsPanel(GDXGame game, List<IColoredString<Color>> buttonTexts) {
 		super(buttonTexts);
 		this.game = game;
+
+		final HColorCenter<Color> cc = game.getColorCenter();
+
+		this.bgColor = cc.getActionPanelBackgroundColor();
+		this.borderMargin = game.getSizeManager().cellWidth / 4;
+		this.shortcutCharacterColor = (cc.getShortcutColor());
+		this.borderColor = cc.getActionPanelBorderColor();
 	}
 
 	@Override

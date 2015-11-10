@@ -2,6 +2,7 @@ package com.hgames.shared.messages;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
@@ -11,6 +12,8 @@ import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.monster.MKind;
+
+import squidpony.panel.IColoredString;
 
 /**
  * Text displayed to the user. Each implementation gives the messages in a
@@ -76,6 +79,8 @@ public interface IMessages {
 	 *         on a rack.
 	 */
 	public String pickUpOnRack(boolean you, String name, Item item);
+
+	public IColoredString<IColor> putRunicOfOn(IRunic.RunicKind runic);
 
 	public String youPickup(Item item);
 

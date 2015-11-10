@@ -3,6 +3,7 @@ package com.hgames.shared.messages;
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
@@ -14,6 +15,8 @@ import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.monster.MKind;
+
+import squidpony.panel.IColoredString;
 
 /**
  * @author Clément Hurlin
@@ -129,6 +132,26 @@ public class EnglishMessages implements IMessages {
 			runics = String.format(" (%d runic%s)", nbRunics, nbRunics == 1 ? "" : "s");
 		return String.format("%s pick up the %s%s on the rack", you ? "You" : name, getSimpleNoun(item),
 				runics);
+	}
+
+	@Override
+	public IColoredString<IColor> putRunicOfOn(IRunic.RunicKind runic) {
+		final IColoredString<IColor> result = IColoredString.Impl.create();
+		/*
+		 * This, for example, generates: "Put force runic on:" with "force"
+		 * being colored
+		 */
+		result.append("Put ", null); /* Use default color */
+		result.append(present(runic),
+				runic.getColor()); /* Use the runic's own color */
+		if (!result.toString().endsWith("slaying"))
+			/*
+			 * To have a shorter sentence for 'dragon slaying'/'orc 'n gobs
+			 * slaying', etc.
+			 */
+			result.append(" runic", null);
+		result.append(" on:", null); /* Use default color */
+		return result;
 	}
 
 	@Override

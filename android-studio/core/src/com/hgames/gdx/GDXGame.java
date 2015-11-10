@@ -1,5 +1,6 @@
 package com.hgames.gdx;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
@@ -18,6 +19,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.input.HInputListener;
 import com.hgames.gdx.input.MapInputListener;
+import com.hgames.gdx.panel.AddRunicPanel;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.panel.StatusPanel;
@@ -26,12 +28,13 @@ import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.RedrawNeeds;
-import com.hgames.shared.Utils;
 import com.hgames.shared.andmyaxe.AMALevelGenerator;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
+import com.hgames.shared.item.Item;
 import com.hgames.shared.panel.AbstractInfoPanel;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.player.IPlayerInput;
@@ -71,7 +74,7 @@ public final class GDXGame extends Game<Color> {
 
 	protected @Nullable StatusPanel<Color> statusPanel;
 
-	protected final RenderingNeeds rNeeds = new RenderingNeeds();
+	public final RenderingNeeds rNeeds = new RenderingNeeds();
 
 	protected int nextLayerIndex;
 
@@ -101,6 +104,12 @@ public final class GDXGame extends Game<Color> {
 		putMaps(true);
 
 		initLayout();
+	}
+
+	@Override
+	public void putMaps(boolean fow) {
+		super.putMaps(fow);
+		rNeeds.global = true;
 	}
 
 	/**
@@ -165,18 +174,23 @@ public final class GDXGame extends Game<Color> {
 			rNeeds.margin = false;
 		}
 
-		if (rNeeds.inventory && isInventoryOpen()) {
-			assert extraPanel instanceof InventoryPanel;
+		if (rNeeds.extraPanel && extraPanel != null) {
+			final Actor sub;
+
+			if (extraPanel instanceof InventoryPanel)
+				sub = ((InventoryPanel) extraPanel).getSubPanel();
+			else
+				sub = null;
+
 			final Batch batch = stage.getBatch();
 			batch.begin();
-			Actor sub = ((InventoryPanel) extraPanel).getSubPanel();
 			if (sub == null)
 				extraPanel.draw(batch, 0);
 			else
 				/* Draw only sub one */
 				sub.draw(batch, 0);
 			batch.end();
-			rNeeds.inventory = false;
+			rNeeds.extraPanel = false;
 		}
 
 		if (rNeeds.statusPanel) {
@@ -184,8 +198,13 @@ public final class GDXGame extends Game<Color> {
 			rNeeds.statusPanel = false;
 		}
 
-		if (drawStage)
+		if (drawStage) {
 			stage.draw();
+
+			if (isRunicsMenuOpen())
+				/* Because they just got erased */
+				((AddRunicPanel) extraPanel).putButtonsMarginsAndBorder();
+		}
 	}
 
 	public void pause() {
@@ -235,6 +254,8 @@ public final class GDXGame extends Game<Color> {
 			/* Nothing to do */
 			return;
 
+		clearExtraPanel();
+
 		final List<InventoryItemDisplay<Color>> content = InventoryItemDisplay.transform(colorCenter,
 				inventory.present(colorCenter, global.messages));
 
@@ -257,9 +278,8 @@ public final class GDXGame extends Game<Color> {
 		int ydiff = maxHeight - marginLessCellSize.y;
 		if (ydiff < 0)
 			ydiff = 0;
-		final int margin = sizeManager.cellHeight / 2;
 		final int yup = ydiff * sizeManager.cellHeight;
-		inventoryPanel.setBorderSize(margin);
+		inventoryPanel.setBorderSize(sizeManager.cellWidth / 2);
 		xpos = mapBottomLeft.x + sizeManager.cellWidth;
 		ypos = mapBottomLeft.y + yup;
 
@@ -273,6 +293,45 @@ public final class GDXGame extends Game<Color> {
 
 		stage.addActor(inventoryPanel);
 		extraPanel = inventoryPanel;
+	}
+
+	@Override
+	public void openRunicsMenu(IAnimateElement player, IRunic toPut) {
+		if (extraPanel != null)
+			/* Weird */
+			return;
+
+		final List<Item> eligible = new ArrayList<Item>();
+		for (Item i : player.getInventory().getAll()) {
+			if (i.eligibleToReceiveRunics())
+				eligible.add(i);
+		}
+
+		final AddRunicPanel arp = new AddRunicPanel(this, toPut, eligible);
+		extraPanel = arp;
+		arp.borderMargin = sizeManager.cellWidth / 4;
+
+		/*
+		 * Do not put margins yet, because 'bp' position isn't set (see call to
+		 * setPosition below)
+		 */
+		arp.putAll(true, false);
+		rNeeds.extraPanel = true;
+
+		final Coord mapBottomLeft = sizeManager.getMapBottomLeft();
+
+		/*
+		 * Align to top-left of map (with a 1-cell offset), like the inventory
+		 */
+		final int xpos = mapBottomLeft.x + sizeManager.cellWidth;
+		final int yup = (sizeManager.getVisibleVerticallCellsOfMap() - 1 - arp.getVCells())
+				* sizeManager.cellHeight;
+		final int ypos = mapBottomLeft.y + yup;
+		extraPanel.setPosition(xpos, ypos);
+
+		arp.putButtonsMarginsAndBorder();
+
+		stage.addActor(extraPanel);
 	}
 
 	@Override
@@ -310,6 +369,11 @@ public final class GDXGame extends Game<Color> {
 
 		if (player)
 			clearExtraPanel();
+		/*
+		 * else, it is the monster turns; but the player's last move triggered
+		 * opening a menu that he'll have to dispatch in its next turn (for
+		 * example the 'add runics' menu).
+		 */
 
 		final boolean consume = super.tryMove(e, d);
 
@@ -345,7 +409,16 @@ public final class GDXGame extends Game<Color> {
 		return extraPanel instanceof InventoryPanel;
 	}
 
+	@Override
+	public boolean isRunicsMenuOpen() {
+		return extraPanel instanceof AddRunicPanel;
+	}
+
 	public void closeInventory() {
+		clearExtraPanel();
+	}
+
+	public void closeRunicsMenu() {
 		clearExtraPanel();
 	}
 
@@ -355,15 +428,25 @@ public final class GDXGame extends Game<Color> {
 	 * @param rn
 	 */
 	public void apply(RedrawNeeds rn) {
-		rNeeds.inventory |= rn.infoPanel;
+		rNeeds.extraPanel |= rn.infoPanel;
 		rNeeds.global |= rn.map;
 		if (rn.infoPanel)
 			putInfoPanel();
 		rNeeds.statusPanel |= rn.statusPanel;
 	}
 
+	/**
+	 * Method that plays until the turn of a player.
+	 */
 	void playUntilPlayerTurn() {
-		clearExtraPanel();
+		if (!isRunicsMenuOpen())
+			clearExtraPanel();
+		/*
+		 * else the runics menu is opened, because the player stepped on a runic
+		 * during its last run. This triggered opening of the menu, but it is
+		 * the monster's turn now, and the player will dispatch the menu at its
+		 * turn. Hence not dispatching now.
+		 */
 
 		scheduler.playBeforePlayerTurn();
 
@@ -380,13 +463,7 @@ public final class GDXGame extends Game<Color> {
 
 		final IAnimateElement e = scheduler.getPlayerWhoseTurnIsNext();
 		openInventory(e);
-		rNeeds.inventory = true;
-	}
-
-	@Override
-	public void putMaps(boolean fow) {
-		super.putMaps(fow);
-		rNeeds.global = true;
+		rNeeds.extraPanel = true;
 	}
 
 	@Override
@@ -484,11 +561,12 @@ public final class GDXGame extends Game<Color> {
 		final Array<Actor> actors = stage.getActors();
 
 		if (extraPanel instanceof InventoryPanel) {
+			/* Specific stuff */
 			final Actor subPanel = ((InventoryPanel) extraPanel).getSubPanel();
 			if (subPanel != null)
+				/* Yes, MUST be done like this. Don't change it you fool */
 				actors.removeValue(subPanel, true);
-		} else
-			throw Utils.newImplementMeISE();
+		}
 
 		/* Generic stuff */
 		actors.removeValue(extraPanel, true);
@@ -630,18 +708,18 @@ public final class GDXGame extends Game<Color> {
 		public boolean pendingResize;
 		public boolean global;
 		public boolean margin = true;
-		public boolean inventory;
+		public boolean extraPanel;
 		public boolean statusPanel;
 
 		void needEverything() {
 			this.global = true;
 			this.margin = true;
-			this.inventory = true;
+			this.extraPanel = true;
 			this.statusPanel = true;
 		}
 
 		boolean hasSomething() {
-			return pendingResize || global || margin || inventory || statusPanel;
+			return pendingResize || global || margin || extraPanel || statusPanel;
 		}
 	}
 

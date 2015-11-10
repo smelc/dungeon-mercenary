@@ -158,7 +158,7 @@ public abstract class AbstractInfoPanel<T> {
 			final T c = it.hasNext() ? fst.faded : fst.color;
 			for (Line<T> l : batch) {
 				squidClearLine(y);
-				System.out.println("Putting " + l.getContent());
+				// System.out.println("Putting " + l.getContent());
 				backer.put(0, y++, l.getContent(), c);
 			}
 		}

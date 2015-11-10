@@ -21,6 +21,8 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	 */
 	public char toDraw();
 
+	public boolean eligibleToReceiveRunics();
+
 	/**
 	 * @param msg
 	 * @param expandRunics
@@ -66,6 +68,19 @@ public interface Item extends IColorProvider, ItemOrTrap {
 		@Override
 		public final Object toIColorProvider() {
 			return this;
+		}
+
+		@Override
+		public final boolean eligibleToReceiveRunics() {
+			switch (getItemKind()) {
+			case ARMOR:
+			case WEAPON:
+				return true;
+			case POTION:
+			case RUNIC:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(getItemKind());
 		}
 
 	}

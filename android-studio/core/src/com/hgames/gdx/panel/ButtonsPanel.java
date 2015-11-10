@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
@@ -22,6 +23,7 @@ import com.hgames.gdx.Tags;
 import com.hgames.gdx.UIUtil;
 import com.hgames.gdx.UIUtil.CornerStyle;
 import com.hgames.shared.SquidLibCandidate;
+import com.hgames.shared.Utils;
 
 import squidpony.annotation.Beta;
 import squidpony.panel.IColoredString;
@@ -32,8 +34,7 @@ import squidpony.squidgrid.gui.gdx.SquidMouse;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 
 /**
- * A panel that layouts buttons vertically and centers them horizontally. It
- * offers various features:
+ * A panel that layouts buttons vertically. It offers various features:
  * 
  * <ul>
  * <li>It can display margins around buttons, with various {@link CornerStyle
@@ -41,12 +42,17 @@ import squidpony.squidgrid.gui.gdx.SquidPanel;
  * <li>It returns a handler to detect mouse clicks on button or add it to
  * {@code this} (if you want the handler to be called from the enclosing
  * {@link Stage}).</li>
- * <li>If {@link #setShortcutCharacterColor(Color) configured}, the handler also
- * handles key shortcuts. In that case this panel highlights the shortcuts in
- * text automatically.</li>
+ * <li>If {@link #shortcutCharacterColor configured}, the handler also handles
+ * key shortcuts. In that case this panel highlights the shortcuts in text
+ * automatically.</li>
  * <li>To handle what happens when buttons are clicked, you should implement the
- * unique abstract method {@link #selectedButton(int)}.</li>
+ * abstract method {@link #selectedButton(int)}.</li>
  * </ul>
+ * 
+ * <p>
+ * The panel is configured via its {@code public} fields. Configuration must
+ * happen in-between creation and the call to {@link #putAll(boolean, boolean)}.
+ * </p>
  * 
  * @author smelC
  * 
@@ -57,44 +63,102 @@ import squidpony.squidgrid.gui.gdx.SquidPanel;
 @Beta
 public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T> {
 
-	protected final List<IColoredString<T>> buttonsTexts;
+	/**
+	 * Really, if you're muting this beyond {@link #init(List)}, you're doing
+	 * bad.
+	 */
+	protected List<IColoredString<T>> buttonsTexts;
 
 	/** The positions of buttons, set by {@link #putAll(boolean, boolean)} */
 	protected @Nullable List<Rectangle> buttons;
 
-	/** The margin, in number of cells, in-between buttons */
-	protected int interButtonMargin;
+	/**
+	 * The margin, in number of cells, in-between buttons. Do not set a negative
+	 * value.
+	 */
+	public int interButtonMargin;
 
-	protected int borderMargin;
+	/**
+	 * The margin to use around the whole panel, in number of pixels. Do not set
+	 * a negative value.
+	 */
+	public int borderMargin;
 
 	/**
 	 * The x-padding in-between a button's text and its margin, in number of
-	 * cells. This padding is used at the left and the right.
+	 * cells. This padding is used at the left and the right. Do not set a
+	 * negative value.
 	 */
-	protected int xpadding;
+	public int xpadding;
 
 	/**
 	 * The y-padding in-between a button's text and its margin, in number of
-	 * cells. This padding is used at the top and the bottom.
+	 * cells. This padding is used at the top and the bottom. Do not set a
+	 * negative value.
 	 */
-	protected int ypadding;
+	public int ypadding;
 
-	/** The margin to show around each button, in number of pixels */
-	protected int buttonMargin;
+	/**
+	 * The margin to show around each button, in number of pixels. Do not set a
+	 * negative value.
+	 */
+	public int buttonMargin;
 
-	protected CornerStyle cornerStyle = CornerStyle.ROUNDED;
+	/**
+	 * The style to use for the buttons' corners. Do not set to {@code null}.
+	 */
+	public CornerStyle cornerStyle = CornerStyle.ROUNDED;
 
-	protected @Nullable T bgColor;
+	/**
+	 * The color to use to paint the background (outside buttons). Or
+	 * {@code null} to disable background coloring.
+	 */
+	public @Nullable T bgColor;
 
-	protected @Nullable T insideButtonBGColor;
+	/**
+	 * The color to use to paint the background of the inside of buttons, or
+	 * {@code null} to disable painting.
+	 */
+	public @Nullable T insideButtonBGColor;
 
-	protected @Nullable T buttonsMarginColor;
+	/**
+	 * The color for the margin around buttons, or {@code null} to disable
+	 * painting.
+	 */
+	public @Nullable T buttonsMarginColor;
 
-	protected @Nullable T borderColor;
+	/**
+	 * The color for the border around the whole panel, or {@code null} to
+	 * disable painting.
+	 */
+	public @Nullable T borderColor;
 
-	protected @Nullable T shortcutCharacterColor;
+	/**
+	 * The color to use to highlight shortcuts of buttons. Or {@code null} to
+	 * disable shortcuts.
+	 */
+	public @Nullable T shortcutCharacterColor;
 
-	protected CornerStyle borderStyle = CornerStyle.ROUNDED;
+	/**
+	 * The style of borders, around the panel. Do not set it to {@code null}.
+	 */
+	public CornerStyle borderStyle = CornerStyle.ROUNDED;
+
+	/**
+	 * The alignment of buttons, -1 for left, 0 for center, 1 for right. If non-
+	 * {@code null}, this array's must be the number of buttons.
+	 * 
+	 * <p>
+	 * The default is center.
+	 * </p>
+	 */
+	public @Nullable int[] buttonsAlignment;
+
+	/**
+	 * Indexes of buttons that should not receive a shortcut. Ignored if
+	 * {@link #shortcutCharacterColor} is {@code null}
+	 */
+	public @Nullable Set<Integer> doNotBind;
 
 	/**
 	 * The shortcuts to select the buttons. Keys are the shortcuts (always in
@@ -120,14 +184,17 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	 *            The backing foreground panel. Typically a {@link SquidPanel}.
 	 * @param buttonTexts
 	 *            The text of buttons. It should not contain end of lines
-	 *            (beware that this isn't checked).
+	 *            (beware that this isn't checked). If {@code null}, it MUST be
+	 *            set later on with {@link #init(List)}.
 	 * @throws IllegalStateException
 	 *             In various cases of errors regarding sizes of panels.
 	 */
 	public ButtonsPanel(ISquidPanel<T> bg, ISquidPanel<T> fg, List<IColoredString<T>> buttonTexts) {
 		super(bg, fg);
-		this.buttonsTexts = new ArrayList<IColoredString<T>>(buttonTexts.size());
-		this.buttonsTexts.addAll(buttonTexts);
+		if (buttonTexts != null) {
+			this.buttonsTexts = new ArrayList<IColoredString<T>>(buttonTexts.size());
+			this.buttonsTexts.addAll(buttonTexts);
+		}
 	}
 
 	/**
@@ -136,173 +203,28 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	 * 
 	 * @param buttonTexts
 	 *            The text of buttons. It should not contain end of lines
-	 *            (beware that this isn't checked).
+	 *            (beware that this isn't checked). If {@code null}, it MUST be
+	 *            set later on with {@link #init(List)}.
 	 * @throws IllegalStateException
 	 *             In various cases of errors regarding sizes of panels.
 	 */
 	public ButtonsPanel(List<IColoredString<T>> buttonTexts) {
-		super();
-		this.buttonsTexts = new ArrayList<IColoredString<T>>(buttonTexts.size());
+		if (buttonTexts != null) {
+			this.buttonsTexts = new ArrayList<IColoredString<T>>(buttonTexts.size());
+			this.buttonsTexts.addAll(buttonTexts);
+		}
+	}
+
+	/**
+	 * Sets the buttons' text. Use this method if you gave {@code null} at
+	 * creation time.
+	 * 
+	 * @param buttonTexts
+	 * @return {@code this}
+	 */
+	public ButtonsPanel<T> init(List<IColoredString<T>> buttonTexts) {
+		this.buttonsTexts = Utils.newArrayListWithCapacity(buttonTexts.size());
 		this.buttonsTexts.addAll(buttonTexts);
-	}
-
-	/**
-	 * @param val
-	 *            The x-padding to use around a button's text (used at the left
-	 *            and right), in number of cells.
-	 * @return {@code this}
-	 * @throws IllegalStateException
-	 *             If {@code val} is negative.
-	 */
-	public ButtonsPanel<T> setXPadding(int val) {
-		if (val < 0)
-			throw new IllegalStateException("Padding should not be negative");
-		this.xpadding = val;
-		return this;
-	}
-
-	/**
-	 * @param val
-	 *            The y-padding to use around a button's text (used at the top
-	 *            and bottom), in number of cells.
-	 * @return {@code this}
-	 * @throws IllegalStateException
-	 *             If {@code val} is negative.
-	 */
-	public ButtonsPanel<T> setYPadding(int val) {
-		if (val < 0)
-			throw new IllegalStateException("Padding should not be negative");
-		this.ypadding = val;
-		return this;
-	}
-
-	/**
-	 * @param val
-	 *            The margin to use in-between buttons, in number of cells.
-	 * @return {@code this}
-	 * @throws IllegalStateException
-	 *             If {@code val} is negative.
-	 */
-	public ButtonsPanel<T> setInterButtonMargin(int val) {
-		if (val < 0)
-			throw new IllegalStateException("Inter buttons margin should not be negative");
-		this.interButtonMargin = val;
-		return this;
-	}
-
-	/**
-	 * @param val
-	 *            The margin to use around buttons, in number of pixels.
-	 * 
-	 *            <p>
-	 *            This class does not take into account this size when layouting
-	 *            the buttons. It is up to you to use an inter button margin
-	 *            that is large enough for margins not to overlap. If your use a
-	 *            inter button margin that is twice the buttons' margin's size,
-	 *            it'll look good. If the inter button margin is smaller,
-	 *            there'll be some overlap.
-	 *            </p>
-	 * @return {@code this}
-	 * @throws IllegalStateException
-	 *             If {@code val} is negative.
-	 */
-	public ButtonsPanel<T> setButtonMargin(int val) {
-		if (val < 0)
-			throw new IllegalStateException("Margin should not be negative");
-		this.buttonMargin = val;
-		return this;
-	}
-
-	/**
-	 * If you set a border margin, you should set {@link #setBorderColor(Color)}
-	 * too.
-	 * 
-	 * @param val
-	 *            The margin to use around the whole panel, in number of pixels.
-	 * @return {@code this}
-	 * @throws IllegalStateException
-	 *             If {@code val} is negative.
-	 */
-	public ButtonsPanel<T> setBorderMargin(int val) {
-		if (val < 0)
-			throw new IllegalStateException("Margin should not be negative");
-		this.borderMargin = val;
-		return this;
-	}
-
-	/**
-	 * @param style
-	 *            The style to use for the panel's border.
-	 * @return {@code this}
-	 */
-	public ButtonsPanel<T> setBorderStyle(CornerStyle style) {
-		if (style == null)
-			throw new NullPointerException("Style of corners should not be null");
-		this.borderStyle = style;
-		return this;
-	}
-
-	/**
-	 * @param style
-	 *            The style to use for the buttons' corners.
-	 * @return {@code this}
-	 */
-	public ButtonsPanel<T> setCornerStyle(CornerStyle style) {
-		if (style == null)
-			throw new NullPointerException("Style of corners should not be null");
-		this.cornerStyle = style;
-		return this;
-	}
-
-	/**
-	 * @param color
-	 *            The color to use to paint the background (outside buttons). Or
-	 *            {@code null} to disable background coloring.
-	 * @return {@code this}
-	 */
-	public ButtonsPanel<T> setBackgroundColor(T color) {
-		this.bgColor = color;
-		return this;
-	}
-
-	/**
-	 * @param color
-	 * @return The color to use to paint the background of the inside of
-	 *         buttons, or {@code null} to disable painting.
-	 */
-	public ButtonsPanel<T> setButtonsInsideColor(@Nullable T color) {
-		this.insideButtonBGColor = color;
-		return this;
-	}
-
-	/**
-	 * @param color
-	 * @return The color for the margin around buttons, or {@code null} to
-	 *         disable painting.
-	 */
-	public ButtonsPanel<T> setButtonsMarginColor(@Nullable T color) {
-		this.buttonsMarginColor = color;
-		return this;
-	}
-
-	/**
-	 * @param color
-	 * @return The color for the border around the whole panel, or {@code null}
-	 *         to disable painting.
-	 */
-	public ButtonsPanel<T> setBorderColor(@Nullable T color) {
-		this.borderColor = color;
-		return this;
-	}
-
-	/**
-	 * @param color
-	 *            The color to use to highlight shortcuts of buttons. Or
-	 *            {@code null} to disable shortcuts.
-	 * @return {@code this}
-	 */
-	public ButtonsPanel<T> setShortcutCharacterColor(T color) {
-		this.shortcutCharacterColor = color;
 		return this;
 	}
 
@@ -359,7 +281,14 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 		final int gridHeight = bg.gridHeight();
 
 		final int totalVerticalMargin = gridHeight - vcells;
+		/*
+		 * Inexact division is floored (3/2 = 1), hence this aligns to the top.
+		 */
 		int topMargin = totalVerticalMargin / 2;
+
+		if (buttonsTexts == null)
+			throw new NullPointerException(
+					"The text of buttons must be set before displaying a " + getClass().getSimpleName());
 
 		final int nbButtons = buttonsTexts.size();
 
@@ -374,7 +303,13 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 		/* In number of cells */
 		final int buttonHeight = buttonCellsHeight();
 		for (int i = 0; i < nbButtons; i++) {
-			putButton(i, m, putBordersAndMargins);
+			final int alignment;
+			if (buttonsAlignment != null && i < buttonsAlignment.length)
+				alignment = buttonsAlignment[i];
+			else
+				/* The default: centering */
+				alignment = 0;
+			putButton(i, m, alignment, putBordersAndMargins);
 			m += buttonHeight;
 			m += interButtonMargin;
 		}
@@ -457,7 +392,8 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	}
 
 	/**
-	 * This method MUST be called after {@link #putAll(boolean, boolean)}.
+	 * This method should only be called after {@link #putAll(boolean, boolean)}
+	 * .
 	 * 
 	 * @return The number of cells that the buttons of {@code this} spans,
 	 *         horizontally. Ignores margins, but not padding.
@@ -471,7 +407,8 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	}
 
 	/**
-	 * This method MUST be called after {@link #putAll(boolean, boolean)}.
+	 * This method should only be called after {@link #putAll(boolean, boolean)}
+	 * .
 	 * 
 	 * @return The number of cells that the buttons of {@code this} spans,
 	 *         vertically. Ignores margins, but not padding.
@@ -672,8 +609,11 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	 */
 	protected IColoredString<? extends T> putShortcut(int buttonIndex, IColoredString<T> text) {
 		assert 0 <= buttonIndex && buttonIndex < buttonsTexts.size();
-		if (shortcutCharacterColor == null)
-			/* Shortcuts are disabled */
+		if (shortcutCharacterColor == null || (doNotBind != null && doNotBind.contains(buttonIndex)))
+			/*
+			 * Shortcuts are disabled or no shortcut should be put on this
+			 * button
+			 */
 			return text;
 
 		if (shortcuts == null)
@@ -692,10 +632,11 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 				/* Iterate over the bucket's text */
 				for (int i = 0; i < bound; i++) {
 					final char c = bucketText.charAt(i);
-					if (set || shortcuts.containsKey(Character.toLowerCase(c))) {
+					if (set || shortcuts.containsKey(Character.toLowerCase(c))
+							|| !Character.isAlphabetic(c)) {
 						/*
 						 * Shortcut already used or we went into the 'else'
-						 * already.
+						 * already, or character is inadequate.
 						 */
 						result.append(c, bucketColor);
 					} else {
@@ -715,8 +656,10 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 	 *            The button index with {@link #buttonsTexts}.
 	 * @param y
 	 *            The y offset from the panel's top.
+	 * @param alignment
+	 *            The alignment, in the format of {@link #buttonsAlignment}.
 	 */
-	private void putButton(int i, int y, boolean putMargins) {
+	private void putButton(int i, int y, int alignment, boolean putMargins) {
 		final IColoredString<T> text = buttonsTexts.get(i);
 		final int textLength = text.length();
 
@@ -725,9 +668,23 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 
 		final int gridWidth = getGridWidth();
 		final int center = gridWidth / 2;
-		final int left = center - (insideWidth / 2);
-
-		// final int cellsForMargin = cellsForMargin();
+		/* The leftmost cell of the button's inside */
+		final int left;
+		/* The left most cell of the button's text */
+		final int textLeft;
+		if (alignment == -1) {
+			/* Align to left */
+			left = 0;
+			textLeft = 0;
+		} else if (alignment == 1) {
+			/* Align to right */
+			left = gridWidth - insideWidth;
+			textLeft = gridWidth - textLength;
+		} else {
+			/* Align to center */
+			left = center - (insideWidth / 2);
+			textLeft = center - textLength / 2;
+		}
 
 		/* Paint the button's inside's background */
 		if (insideButtonBGColor != null) {
@@ -738,7 +695,7 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 		}
 
 		/* Now place text */
-		putFG(center - textLength / 2, y + (insideHeight / 2), putShortcut(i, text));
+		putFG(textLeft, y + (insideHeight / 2), putShortcut(i, text));
 
 		final int botLeftY = y + insideHeight;
 
@@ -753,8 +710,9 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 		this.buttons.add(new Rectangle(left, botLeftY, insideWidth, insideHeight));
 	}
 
-	/*
-	 * We should not inspect #fg or #bg, because they may not have been set yet
+	/**
+	 * This method's implementation should not inspect {@link #fg} or
+	 * {@link #bg}, because they may not have been set yet
 	 */
 	private int computeRequiredCellsWidth() {
 		int maxButtonWidth = 0;
@@ -767,16 +725,18 @@ public abstract class ButtonsPanel<T extends Color> extends GroupCombinedPanel<T
 		return nbCells;
 	}
 
-	/*
-	 * We should not inspect #fg or #bg, because they may not have been set yet
+	/**
+	 * This method's implementation should not inspect {@link #fg} or
+	 * {@link #bg}, because they may not have been set yet
 	 */
 	private int computeRequiredCellsHeight() {
 		final int nbButtons = buttonsTexts.size();
-		if (nbButtons == 0)
-			/* Avoid returning something negative (nbButtons - 1) below */
-			return 0;
 		final int nbCells = nbButtons + (nbButtons * 2 * ypadding) + ((nbButtons - 1) * interButtonMargin);
-		return nbCells;
+		/*
+		 * Call to max to avoid returning something negative (can happen if
+		 * nbButtons == 0)
+		 */
+		return Math.max(nbCells, 0);
 	}
 
 	/**

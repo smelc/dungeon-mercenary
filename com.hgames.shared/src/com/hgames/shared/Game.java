@@ -17,6 +17,7 @@ import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
@@ -244,8 +245,12 @@ public abstract class Game<T> implements IGame<T> {
 						assert stack.getOnFloor() == item;
 						grid.set(dest.x, dest.y, stack.remove(false, false, false, true, false));
 						writeInInfoPanel(global.messages.youPickup(item), null);
+					} else if (item.getItemKind() == Item.Kind.RUNIC) {
+						if (player) {
+							/* Open a menu to propose to apply the runic */
+							openRunicsMenu(element, (IRunic) item);
+						}
 					} else {
-						/* Cannot pick up */
 						if (player)
 							writeInInfoPanel(global.messages.cannotPickup(ik), null);
 					}

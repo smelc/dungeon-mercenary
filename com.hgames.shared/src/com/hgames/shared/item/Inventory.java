@@ -1,7 +1,6 @@
 package com.hgames.shared.item;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -153,6 +152,23 @@ public class Inventory {
 	}
 
 	/**
+	 * Substitutes an item by another. They must be of the same kind.
+	 * 
+	 * @param inThere
+	 * @param novel
+	 */
+	public void replace(Item inThere, Item novel) {
+		substAll(weapons, inThere, novel);
+		substAll(armors, inThere, novel);
+		if (firstHand == inThere)
+			firstHand = (IWeapon) novel;
+		if (secondHand == inThere)
+			secondHand = novel;
+		if (wornArmor == inThere)
+			wornArmor = (IArmor) novel;
+	}
+
+	/**
 	 * Removes an occurrence of {@code pk} from {@code this}, that must contain
 	 * it.
 	 * 
@@ -272,8 +288,18 @@ public class Inventory {
 
 	public List<Item> getAll() {
 		final List<Item> result = new ArrayList<>();
-		addAll(result, weapons);
-		addAll(result, armors);
+		if (firstHand != null)
+			result.add(firstHand);
+		if (secondHand != null)
+			result.add(secondHand);
+		for (int i = 0; i < weapons.length; i++) {
+			if (weapons[i] != null && weapons[i] != firstHand && weapons[i] != secondHand)
+				result.add(weapons[i]);
+		}
+		for (int i = 0; i < armors.length; i++) {
+			if (armors[i] != null && armors[i] != wornArmor)
+				result.add(armors[i]);
+		}
 		if (potions != null) {
 			for (PotionKind pKind : potions.keySet()) {
 				final int quantity = potions.get(pKind);
@@ -316,13 +342,6 @@ public class Inventory {
 		return new InventoryItemDisplay<IColor>(i, i.presentInInventory(cc, msg, expandRunics));
 	}
 
-	protected void addAll(Collection<Item> acc, Item[] items) {
-		for (Item i : items) {
-			if (i != null)
-				acc.add(i);
-		}
-	}
-
 	protected <T> boolean add(T[] ts, T t) {
 		for (int i = 0; i < ts.length; i++) {
 			if (ts[i] == null) {
@@ -339,6 +358,13 @@ public class Inventory {
 				return true;
 		}
 		return false;
+	}
+
+	private void substAll(Object[] os, Item inThere, Item novel) {
+		for (int i = 0; i < os.length; i++) {
+			if (os[i] == inThere)
+				os[i] = novel;
+		}
 	}
 
 	@Override

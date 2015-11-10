@@ -105,13 +105,13 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 				AbstractMenuScreen.this.selectedButton(i);
 			}
 		};
-		buttonsPanel.setButtonsInsideColor(colorCenter.getButtonsInside());
-		buttonsPanel.setButtonsMarginColor(colorCenter.getButtonsMargin());
-		buttonsPanel.setInterButtonMargin(2);
-		buttonsPanel.setXPadding(getXPadding());
-		buttonsPanel.setButtonMargin(cellSize / 3);
-		buttonsPanel.setShortcutCharacterColor(colorCenter.getShortcutColor());
-		buttonsPanel.setBackgroundColor(colorCenter.getDefaultBackgroundColor());
+		buttonsPanel.insideButtonBGColor = colorCenter.getButtonsInside();
+		buttonsPanel.buttonsMarginColor = colorCenter.getButtonsMargin();
+		buttonsPanel.interButtonMargin = 2;
+		buttonsPanel.xpadding = getXPadding();
+		buttonsPanel.buttonMargin = cellSize / 3;
+		buttonsPanel.shortcutCharacterColor = colorCenter.getShortcutColor();
+		buttonsPanel.bgColor = colorCenter.getDefaultBackgroundColor();
 		postPanelBuildHook();
 		stage = buildStage();
 		stage.addActor(buttonsPanel);
