@@ -122,6 +122,17 @@ public interface IRunic extends Item {
 		}
 
 		@Override
+		public final boolean eligibleToReceiveRunics() {
+			return false;
+		}
+
+		@Override
+		public final Item addRunics(IRunics runics) {
+			/* Should not happen */
+			return this;
+		}
+
+		@Override
 		public final char toDraw() {
 			return Constants.RUNIC;
 		}
@@ -164,7 +175,7 @@ public interface IRunic extends Item {
 			result.append(Math.abs(level));
 			if (kind != RunicKind.VANILLA) {
 				result.append(" ");
-				result.append(msg.of(kind));
+				result.append(msg.ofRunicKind(kind));
 			}
 			return result.toString();
 		}

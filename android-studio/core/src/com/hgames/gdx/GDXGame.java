@@ -1,6 +1,5 @@
 package com.hgames.gdx;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
@@ -34,7 +33,6 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
-import com.hgames.shared.item.Item;
 import com.hgames.shared.panel.AbstractInfoPanel;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.player.IPlayerInput;
@@ -301,13 +299,7 @@ public final class GDXGame extends Game<Color> {
 			/* Weird */
 			return;
 
-		final List<Item> eligible = new ArrayList<Item>();
-		for (Item i : player.getInventory().getAll()) {
-			if (i.eligibleToReceiveRunics())
-				eligible.add(i);
-		}
-
-		final AddRunicPanel arp = new AddRunicPanel(this, toPut, eligible);
+		final AddRunicPanel arp = new AddRunicPanel(this, player, toPut);
 		extraPanel = arp;
 		arp.borderMargin = sizeManager.cellWidth / 4;
 

@@ -74,6 +74,19 @@ public interface IArmor extends Item {
 		}
 
 		@Override
+		public boolean eligibleToReceiveRunics() {
+			return true;
+		}
+
+		@Override
+		public IArmor addRunics(IRunics others) {
+			if (this.runics == null)
+				return new Impl(ak, others);
+			else
+				return new Impl(ak, runics.addRunics(others));
+		}
+
+		@Override
 		public int nbRunics() {
 			return runics == null ? 0 : Utils.size(runics.getNonVanillaRunics());
 		}

@@ -2,6 +2,7 @@ package com.hgames.shared.messages;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
@@ -9,6 +10,7 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.WeaponActionKind;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.monster.MKind;
@@ -82,6 +84,15 @@ public interface IMessages {
 
 	public IColoredString<IColor> putRunicOfOn(IRunic.RunicKind runic);
 
+	/**
+	 * @param item
+	 *            The item being enveloped in a haze.
+	 * @param runic
+	 *            The runic causing the haze, from which the color should be
+	 *            extracted.
+	 */
+	public String aHazeCoalescesAround(Item item, IRunic.RunicKind runic);
+
 	public String youPickup(Item item);
 
 	public String youDrop(Item i);
@@ -140,24 +151,48 @@ public interface IMessages {
 	 * @param wkind
 	 * @return A string of the form "A +x axe"
 	 */
-	public String some(int enchantLevel, IWeapon.Kind wkind);
+	public String someWeaponKind(int enchantLevel, IWeapon.Kind wkind);
 
-	public String some(IWeapon.Kind wkind);
+	public String someWeaponKind(IWeapon.Kind wkind);
 
-	public String present(IWeapon.Kind wkind);
+	public String presentItemUsingType(Item ik);
 
-	public String present(MKind mkind);
+	public String presentWeaponKind(IWeapon.Kind wkind);
 
-	public String present(IRunic.RunicKind rkind);
+	public String presentMonsterKind(MKind mkind);
 
-	public String present(IArmor.Kind rkind);
+	public String presentRunicKind(IRunic.RunicKind rkind);
 
-	public String present(PotionActionKind pak);
+	public String presentArmorKind(IArmor.Kind rkind);
 
-	public String present(WeaponActionKind pak);
+	public String presentPotionActionKind(PotionActionKind pak);
 
-	public String of(PotionKind pKind);
+	public String presentWeaponActionKind(WeaponActionKind pak);
 
-	public String of(IRunic.RunicKind kind);
+	public String ofPotionKind(PotionKind pKind);
 
+	public String ofRunicKind(IRunic.RunicKind kind);
+
+	/**
+	 * A skeletal implementation.
+	 * 
+	 * @author Clément Hurlin
+	 */
+	public static abstract class Skeleton implements IMessages {
+
+		@Override
+		public final String presentItemUsingType(Item ik) {
+			switch (ik.getItemKind()) {
+			case RUNIC:
+				return presentRunicKind(((IRunic) ik).getRunicKind());
+			case ARMOR:
+				return presentArmorKind(((IArmor) ik).getArmorKind());
+			case POTION:
+				return ofPotionKind(((Potion) ik).getPotionKind());
+			case WEAPON:
+				return presentWeaponKind(((IWeapon) ik).getWeaponKind());
+			}
+			throw Utils.newUnmatchedISE(ik.getItemKind());
+		}
+	}
 }

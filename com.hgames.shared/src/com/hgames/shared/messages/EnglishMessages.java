@@ -7,8 +7,8 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
-import com.hgames.shared.item.IWeapon.Kind;
 import com.hgames.shared.item.IWeapon.WeaponActionKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
@@ -21,7 +21,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author Clément Hurlin
  */
-public class EnglishMessages implements IMessages {
+public class EnglishMessages extends IMessages.Skeleton {
 
 	protected static final String[] bumpedIntoWall = { "The stone is cold", "This wall looks thick" };
 
@@ -60,7 +60,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String present(MKind mkind) {
+	public String presentMonsterKind(MKind mkind) {
 		switch (mkind) {
 		case GOBLIN:
 			return "goblin";
@@ -100,7 +100,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youWield(IWeapon item, boolean rightHand) {
-		final String base = String.format("You wield the " + present(item.getWeaponKind()));
+		final String base = String.format("You wield the " + presentWeaponKind(item.getWeaponKind()));
 		if (rightHand)
 			return base;
 		else
@@ -109,7 +109,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youKill(MKind monsterKind) {
-		return String.format("You kill the " + present(monsterKind));
+		return String.format("You kill the " + presentMonsterKind(monsterKind));
 	}
 
 	@Override
@@ -142,7 +142,7 @@ public class EnglishMessages implements IMessages {
 		 * being colored
 		 */
 		result.append("Put ", null); /* Use default color */
-		result.append(present(runic),
+		result.append(presentRunicKind(runic),
 				runic.getColor()); /* Use the runic's own color */
 		if (!result.toString().endsWith("slaying"))
 			/*
@@ -152,6 +152,12 @@ public class EnglishMessages implements IMessages {
 			result.append(" runic", null);
 		result.append(" on:", null); /* Use default color */
 		return result;
+	}
+
+	@Override
+	public String aHazeCoalescesAround(Item item, RunicKind runic) {
+		return String.format("A %s haze coalesces around your %s", colorOf(runic),
+				presentItemUsingType(item));
 	}
 
 	@Override
@@ -170,7 +176,7 @@ public class EnglishMessages implements IMessages {
 			 */
 			return "";
 		case POTION:
-			return String.format("You drop the potion of %s", of(((Potion) item).getPotionKind()));
+			return String.format("You drop the potion of %s", ofPotionKind(((Potion) item).getPotionKind()));
 		case ARMOR:
 		case WEAPON:
 			return String.format("You drop the %s", present(item.getItemKind()));
@@ -186,7 +192,7 @@ public class EnglishMessages implements IMessages {
 			final StringBuilder result = new StringBuilder();
 			result.append("The ");
 			final MKind mkind = attacker.getMonsterKind();
-			result.append(present(attacker.getMonsterKind()));
+			result.append(presentMonsterKind(attacker.getMonsterKind()));
 			result.append(" ");
 			switch (mkind) {
 			case GOBLIN:
@@ -209,18 +215,18 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String disappearsIntoTheVoid(IAnimateElement ae) {
-		return "The " + present(ae.getMonsterKind()) + " disappears into the void!";
+		return "The " + presentMonsterKind(ae.getMonsterKind()) + " disappears into the void!";
 	}
 
 	@Override
 	public String blownAwayByWeapon(IAnimateElement pushed, IWeapon w) {
-		return "The " + present(pushed.getMonsterKind()) + " is blown away by the hit of your "
-				+ present(w.getWeaponKind());
+		return "The " + presentMonsterKind(pushed.getMonsterKind()) + " is blown away by the hit of your "
+				+ presentWeaponKind(w.getWeaponKind());
 	}
 
 	@Override
 	public String crashesAgainstTheWall(IAnimateElement blownAway, boolean dies) {
-		String start = "Blown away by your hit, the " + present(blownAway.getMonsterKind())
+		String start = "Blown away by your hit, the " + presentMonsterKind(blownAway.getMonsterKind())
 				+ " crashes against the wall";
 		if (dies)
 			start += " and dies";
@@ -234,10 +240,10 @@ public class EnglishMessages implements IMessages {
 		final MKind ck = crashedInto.getMonsterKind();
 		String result;
 		if (bk == ck)
-			result = "Blown away by your hit, the " + present(bk) + " crashes against the other "
-					+ present(ck);
+			result = "Blown away by your hit, the " + presentMonsterKind(bk) + " crashes against the other "
+					+ presentMonsterKind(ck);
 		else
-			result = "The " + present(bk) + " crashes against the " + present(ck);
+			result = "The " + presentMonsterKind(bk) + " crashes against the " + presentMonsterKind(ck);
 		if (dies && crashedIntoDies)
 			result += ", killing them both";
 		else if (dies)
@@ -270,9 +276,9 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String xpotionsOf(int quantity, PotionKind pKind) {
 		if (quantity == 1)
-			return String.format("A %s potion", of(pKind));
+			return String.format("A %s potion", ofPotionKind(pKind));
 		else
-			return String.format("%d %s potions", quantity, of(pKind));
+			return String.format("%d %s potions", quantity, ofPotionKind(pKind));
 	}
 
 	@Override
@@ -281,7 +287,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String of(PotionKind pKind) {
+	public String ofPotionKind(PotionKind pKind) {
 		switch (pKind) {
 		case HEALTH:
 			return "health";
@@ -295,8 +301,8 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String some(Kind wkind) {
-		final String end = present(wkind);
+	public String someWeaponKind(IWeapon.Kind wkind) {
+		final String end = presentWeaponKind(wkind);
 		if (end.isEmpty())
 			return end;
 		if (isVowel(end.charAt(0)))
@@ -306,13 +312,13 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String some(int enchantLevel, Kind wkind) {
+	public String someWeaponKind(int enchantLevel, IWeapon.Kind wkind) {
 		return String.format("A %c%d %s", enchantLevel < 0 ? '-' : '+', Math.abs(enchantLevel),
-				present(wkind));
+				presentWeaponKind(wkind));
 	}
 
 	@Override
-	public String present(IWeapon.Kind wkind) {
+	public String presentWeaponKind(IWeapon.Kind wkind) {
 		switch (wkind) {
 		case AXE:
 			return "axe";
@@ -333,7 +339,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String present(IArmor.Kind akind) {
+	public String presentArmorKind(IArmor.Kind akind) {
 		switch (akind) {
 		case LEATHER:
 			return "leather armor";
@@ -346,7 +352,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String present(IRunic.RunicKind rkind) {
+	public String presentRunicKind(IRunic.RunicKind rkind) {
 		switch (rkind) {
 		case DRAGON_SLAYING:
 			return "dragon slaying";
@@ -376,7 +382,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String present(PotionActionKind pak) {
+	public String presentPotionActionKind(PotionActionKind pak) {
 		switch (pak) {
 		case DRINK:
 			return "Drink";
@@ -389,7 +395,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String present(WeaponActionKind wak) {
+	public String presentWeaponActionKind(WeaponActionKind wak) {
 		switch (wak) {
 		case DROP:
 			return "Drop";
@@ -402,8 +408,8 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String of(IRunic.RunicKind kind) {
-		return "of " + present(kind);
+	public String ofRunicKind(IRunic.RunicKind kind) {
+		return "of " + presentRunicKind(kind);
 	}
 
 	private String present(Item.Kind ik) {
@@ -418,6 +424,32 @@ public class EnglishMessages implements IMessages {
 			return "weapon";
 		}
 		throw Utils.newUnmatchedISE(ik);
+	}
+
+	private String colorOf(IRunic.RunicKind rKind) {
+		switch (rKind) {
+		case DRAGON_SLAYING:
+			return "golden";
+		case FORCE:
+			return "pink";
+		case LIGHTNING:
+			return "blue";
+		case POISON:
+			return "green";
+		case QUIETUS:
+			return "purple";
+		case VAMPIRISM:
+			return "red";
+		case VANILLA:
+			return "white";
+		case UNDEAD_SLAYING:
+			return "grey";
+		case ORC_N_GOBS_SLAYING:
+		case PARALYSIS:
+		case TROLL_SLAYING:
+			return "implement me";
+		}
+		throw Utils.newUnmatchedISE(rKind);
 	}
 
 	private String playerDealsDamageWithTo(@Nullable IWeapon w, IAnimateElement attacked) {
@@ -445,7 +477,7 @@ public class EnglishMessages implements IMessages {
 			}
 		}
 		result.append(" the ");
-		result.append(present(attacked.getMonsterKind()));
+		result.append(presentMonsterKind(attacked.getMonsterKind()));
 
 		return result.toString();
 	}
@@ -457,14 +489,15 @@ public class EnglishMessages implements IMessages {
 	private String getSimpleNoun(Item item) {
 		switch (item.getItemKind()) {
 		case RUNIC:
-			return present(((IRunic) item).getRunicKind());
+			return presentRunicKind(((IRunic) item).getRunicKind());
 		case WEAPON:
-			return present(((IWeapon) item).getWeaponKind());
+			return presentWeaponKind(((IWeapon) item).getWeaponKind());
 		case POTION:
 			final Potion p = (Potion) item;
-			return of(((Potion) item).getPotionKind()) + " " + "potion" + (p.getQuantity() == 1 ? "" : "s");
+			return ofPotionKind(((Potion) item).getPotionKind()) + " " + "potion"
+					+ (p.getQuantity() == 1 ? "" : "s");
 		case ARMOR:
-			return present(((IArmor) item).getArmorKind());
+			return presentArmorKind(((IArmor) item).getArmorKind());
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}

@@ -63,6 +63,17 @@ public interface Potion extends Item {
 		}
 
 		@Override
+		public final boolean eligibleToReceiveRunics() {
+			return false;
+		}
+
+		@Override
+		public final Item addRunics(IRunics runics) {
+			/* Should not happen */
+			return this;
+		}
+
+		@Override
 		public final Item.Kind getItemKind() {
 			return Item.Kind.POTION;
 		}

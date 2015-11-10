@@ -40,5 +40,15 @@ public interface IWeaponDamage {
 			return result;
 		}
 
+		@Override
+		public String toString() {
+			String result = String.format("%dD%d", numbers, faces);
+			if (0 < base)
+				result = result + "+" + base;
+			else if (base < 0)
+				result = result + "-" + base;
+			return result;
+		}
+
 	}
 }

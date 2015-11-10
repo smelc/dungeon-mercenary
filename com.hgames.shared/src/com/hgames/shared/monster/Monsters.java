@@ -64,7 +64,7 @@ public class Monsters {
 
 		protected IAnimateElement build(IRace race, ITeam team, MKind mkind, int health, MonsterAIState mas,
 				@Nullable Attributes attrs, Inventory inventory) {
-			final IAnimateElement ae = new IAnimateElement.Impl(race, global.messages.present(mkind), mkind,
+			final IAnimateElement ae = new IAnimateElement.Impl(race, global.messages.presentMonsterKind(mkind), mkind,
 					health, team, mas, attrs);
 			assert inventory != null;
 			ae.setInventory(inventory);

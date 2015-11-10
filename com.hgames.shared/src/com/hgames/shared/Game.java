@@ -246,7 +246,7 @@ public abstract class Game<T> implements IGame<T> {
 						grid.set(dest.x, dest.y, stack.remove(false, false, false, true, false));
 						writeInInfoPanel(global.messages.youPickup(item), null);
 					} else if (item.getItemKind() == Item.Kind.RUNIC) {
-						if (player) {
+						if (player && !element.getInventory().getEligibleToRunicsItems().isEmpty()) {
 							/* Open a menu to propose to apply the runic */
 							openRunicsMenu(element, (IRunic) item);
 						}

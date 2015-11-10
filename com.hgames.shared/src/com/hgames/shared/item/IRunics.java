@@ -22,6 +22,8 @@ public interface IRunics {
 	 */
 	public List<IRunic> getRunics();
 
+	public IRunics addRunics(IRunics others);
+
 	/**
 	 * @return The vanilla runic, if any.
 	 */
@@ -67,9 +69,30 @@ public interface IRunics {
 			assert valid(this.runics);
 		}
 
+		/**
+		 * A singleton list of runics.
+		 * 
+		 * @param r
+		 */
+		public Impl(IRunic r) {
+			this.runics = new ArrayList<IRunic>();
+			this.runics.add(r);
+		}
+
 		@Override
 		public List<IRunic> getRunics() {
 			return runics;
+		}
+
+		@Override
+		public IRunics addRunics(IRunics other) {
+			final List<IRunic> others_ = other.getRunics();
+
+			final List<IRunic> new_ = new ArrayList<IRunic>(runics.size() + others_.size());
+			new_.addAll(runics);
+			new_.addAll(others_);
+
+			return new Impl(new_);
 		}
 
 		@Override

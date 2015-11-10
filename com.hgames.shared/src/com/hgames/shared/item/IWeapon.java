@@ -16,16 +16,6 @@ import squidpony.panel.IColoredString;
  */
 public interface IWeapon extends Item {
 
-	public boolean canReceiveRunics();
-
-	/**
-	 * @return How this weapon deals damages.
-	 * @throws IllegalStateException
-	 *             If this weapon cannot receive runics (i.e. if
-	 *             {@link #canReceiveRunics()} doesn't hold.
-	 */
-	public IWeapon addRunics(IRunics runics);
-
 	/**
 	 * @return The number of runics on this weapon. Does not count the vanilla
 	 *         runic.
@@ -148,13 +138,14 @@ public interface IWeapon extends Item {
 
 		@Override
 		public IWeapon addRunics(IRunics runics) {
-			if (this.runics != null)
-				throw new IllegalStateException("This weapon has runics already");
-			return new Impl(wk, iwd, parry, canReceiveRunics, runics);
+			if (this.runics == null)
+				return new Impl(wk, iwd, parry, canReceiveRunics, runics);
+			else
+				return new Impl(wk, iwd, parry, canReceiveRunics, this.runics.addRunics(runics));
 		}
 
 		@Override
-		public boolean canReceiveRunics() {
+		public boolean eligibleToReceiveRunics() {
 			return canReceiveRunics;
 		}
 
@@ -199,8 +190,8 @@ public interface IWeapon extends Item {
 			result.append(toDraw(), cc.toIColor(cc.getColor(this)));
 			result.append(" ", null);
 
-			result.append(vanilla == Integer.MIN_VALUE || vanilla == 0 ? Utils.capitalizeFirst(msg.some(wk))
-					: Utils.capitalizeFirst(msg.some(vanilla, wk)), null);
+			result.append(vanilla == Integer.MIN_VALUE || vanilla == 0 ? Utils.capitalizeFirst(msg.someWeaponKind(wk))
+					: Utils.capitalizeFirst(msg.someWeaponKind(vanilla, wk)), null);
 
 			if (runics != null) {
 				final Iterator<IRunic> it = runics.getNonVanillaRunics().iterator();

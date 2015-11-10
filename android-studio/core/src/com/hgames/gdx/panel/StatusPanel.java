@@ -345,7 +345,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 
 		@Override
 		protected String getLabel(MKind m) {
-			return game.getGlobal().messages.present(m);
+			return game.getGlobal().messages.presentMonsterKind(m);
 		}
 
 		@Override

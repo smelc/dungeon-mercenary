@@ -178,11 +178,11 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 			break;
 		case POTION:
 			for (PotionActionKind action : PotionActionKind.values())
-				result.add(IColoredString.Impl.create(msgs.present(action), c));
+				result.add(IColoredString.Impl.create(msgs.presentPotionActionKind(action), c));
 			break;
 		case WEAPON:
 			for (WeaponActionKind action : WeaponActionKind.values())
-				result.add(IColoredString.Impl.create(msgs.present(action), c));
+				result.add(IColoredString.Impl.create(msgs.presentWeaponActionKind(action), c));
 			break;
 		case ARMOR:
 			throw Utils.newImplementMeISE();

@@ -103,6 +103,20 @@ public class Inventory {
 		return firstHand == i;
 	}
 
+	/**
+	 * @return A freshly brewed list.
+	 */
+	public List<Item> getEligibleToRunicsItems() {
+		final List<Item> result = Utils.newArrayListWithCapacity(4);
+
+		for (Item item : getAll()) {
+			if (item.eligibleToReceiveRunics())
+				result.add(item);
+		}
+
+		return result;
+	}
+
 	public boolean acceptAdditional(Item.Kind itemKind) {
 		switch (itemKind) {
 		case RUNIC:

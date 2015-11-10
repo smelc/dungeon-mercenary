@@ -117,7 +117,7 @@ public class AMALevelGenerator implements LevelGenerator {
 					final IRunics runics = runicsGen.generate(stable);
 					IWeapon weapon = Weapons.getRandom(stable);
 					if (runics != null)
-						weapon = weapon.addRunics(runics);
+						weapon = (IWeapon) weapon.addRunics(runics);
 					result.add(weapon);
 				}
 				return result;
