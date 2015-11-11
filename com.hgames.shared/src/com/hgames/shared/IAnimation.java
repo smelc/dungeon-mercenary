@@ -1,7 +1,13 @@
 package com.hgames.shared;
 
-import com.hgames.shared.gridelement.IAnimateElement;
+import java.util.ArrayList;
+import java.util.List;
 
+import com.hgames.shared.color.IColor;
+import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.technique.IAOE;
+
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -15,7 +21,12 @@ public interface IAnimation {
 	 * @author Clément Hurlin
 	 */
 	public static enum AnimationKind {
-		FORCE, QUIETUS;
+		/** Kind corresponding to {@link IAnimation.Force}. */
+		FORCE,
+		/** Kind corresponding to {@link IAnimation.Standard}. */
+		QUIETUS,
+		/** Kind corresponding to {@link IAnimation.Nine}. */
+		NINE;
 	}
 
 	/**
@@ -78,6 +89,36 @@ public interface IAnimation {
 			this.source = source;
 			this.start = attacked.toCoord();
 			this.end = end;
+		}
+
+	}
+
+	/**
+	 * An animation that tints all nine cells around a center.
+	 * 
+	 * @author Clément Hurlin
+	 */
+	public static class Nine extends Skeleton implements IAOE {
+
+		public final Coord center;
+
+		public final IColor tinter;
+
+		public Nine(Coord center, IColor tinter) {
+			super(AnimationKind.NINE);
+			this.center = center;
+			this.tinter = tinter;
+		}
+
+		@Override
+		public List<CoordNDouble> effect() {
+			final List<CoordNDouble> result = new ArrayList<CoordNDouble>(9);
+			final float f = 1.0f;
+			for (Direction d : Direction.values()) {
+				if (d != Direction.NONE)
+					result.add(new CoordNDouble(center.translate(d), f));
+			}
+			return result;
 		}
 
 	}

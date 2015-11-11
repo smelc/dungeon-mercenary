@@ -106,6 +106,12 @@ public class AnimationsPerformer {
 			 * any).
 			 */
 			break;
+		case NINE:
+			final IAnimation.Nine nine = (IAnimation.Nine) todo;
+			tinter = cc.get(nine.tinter);
+			application = nine.effect();
+			filterWalls(application);
+			break;
 		}
 
 		if (application == null)

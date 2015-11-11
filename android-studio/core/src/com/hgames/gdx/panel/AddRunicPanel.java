@@ -7,6 +7,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.Tags;
+import com.hgames.shared.IAnimation;
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -115,6 +116,7 @@ public class AddRunicPanel extends ConcreteButtonsPanel {
 					grid.set(c.x, c.y, new_);
 					game.writeInInfoPanel(
 							game.getGlobal().messages.aHazeCoalescesAround(item, toPut.getRunicKind()), null);
+					game.addAnimation(new IAnimation.Nine(c, toPut.getRunicKind().getColor()));
 					rmed = true;
 				} else
 					rmed = false;

@@ -403,6 +403,16 @@ public abstract class Game<T> implements IGame<T> {
 		}
 	}
 
+	/**
+	 * Enqueues an animation for processing.
+	 * 
+	 * @param animation
+	 */
+	public void addAnimation(@Nullable IAnimation animation) {
+		if (animation != null)
+			this.pendingAnimations.add(animation);
+	}
+
 	@Override
 	public HColorCenter<T> getColorCenter() {
 		return colorCenter;
