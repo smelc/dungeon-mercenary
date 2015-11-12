@@ -19,6 +19,17 @@ public interface IInanimateElement extends IGridElement {
 	public void setArch();
 
 	/**
+	 * Sets {@code this} as a stair.
+	 * 
+	 * @param upwards
+	 */
+	public void setStair(boolean upwards);
+
+	public boolean isArch();
+
+	public boolean isStair();
+
+	/**
 	 * @return The index of the color of this element, in the list returned by
 	 *         {@link ILevelColors#getWalls(ILevelColors.Layer)} for the
 	 *         foreground layer.
@@ -83,7 +94,22 @@ public interface IInanimateElement extends IGridElement {
 
 		@Override
 		public void setArch() {
-			sym = Constants.ARCH;
+			this.sym = Constants.ARCH;
+		}
+
+		@Override
+		public void setStair(boolean upwards) {
+			this.sym = upwards ? Constants.STAIR_UP : Constants.STAIR_DOWN;
+		}
+
+		@Override
+		public boolean isArch() {
+			return sym == Constants.ARCH;
+		}
+
+		@Override
+		public boolean isStair() {
+			return sym == Constants.STAIR_DOWN || sym == Constants.STAIR_UP;
 		}
 
 		@Override

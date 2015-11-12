@@ -21,6 +21,10 @@ public class Constants {
 
 	public static final char RUNIC = 'ρ';
 
+	public static final char STAIR_UP = '<';
+
+	public static final char STAIR_DOWN = '>';
+
 	/** As in squidlib */
 	public static final char TRAP = '^';
 

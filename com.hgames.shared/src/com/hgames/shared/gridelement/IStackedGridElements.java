@@ -554,6 +554,15 @@ public interface IStackedGridElements {
 			ge.setArch();
 		}
 
+		/**
+		 * Changes {@code this}'s symbol to be a stair.
+		 */
+		public void setStair(boolean upward) {
+			if (hasItemOnRack())
+				throw new IllegalStateException("Rack and arches are incompatible");
+			ge.setStair(upward);
+		}
+
 		public void setTorch(@Nullable ITorch t) {
 			torch = t;
 		}

@@ -33,6 +33,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.Kind;
+import com.hgames.shared.gridelement.IStackedGridElements.Wall;
 import com.hgames.shared.gridelement.ITorch;
 import com.hgames.shared.gridelement.LiquidOrPlant;
 import com.hgames.shared.gridelement.StepEffect;
@@ -90,7 +91,11 @@ public class Level<T> {
 	 */
 	protected final Grid grid;
 
-	protected final @Nullable Coord startingArch;
+	/** The arch if the first level, otherwise the upward stair */
+	public final Coord start;
+
+	/** The downward stair. Can be null if this is the last level */
+	public final @Nullable Coord exit;
 
 	/**
 	 * The index of the last bottom left cell that got drawn, map-wise. Indexes
@@ -136,6 +141,8 @@ public class Level<T> {
 	public final T knownUnseenFow;
 
 	public static final int STARTING_DEPTH = 1;
+
+	public static final int MAX_DEPTH = 6;
 
 	/**
 	 * The players are placed after this method is called.
@@ -188,15 +195,10 @@ public class Level<T> {
 
 		this.stepEffect = new StepEffect(grid);
 
-		if (depth == STARTING_DEPTH) {
-			/*
-			 * We generate the starting point. Brogue-style, it's an arch; but
-			 * it is the bottom left (instead of being centered), to KISS.
-			 */
-			this.startingArch = generateStartingArch();
-			(((IStackedGridElements.Wall) this.grid.getMap()[startingArch.x][startingArch.y])).setArch();
-		} else
-			this.startingArch = null;
+		final List<IStackedGridElements.Wall> wallsNextToWalkable = new ArrayList<IStackedGridElements.Wall>(
+				(SizeManager.MAP_HEIGHT * SizeManager.MAP_WIDTH) / 8);
+
+		final IStackedGridElements[][] map = grid.getMap();
 
 		walkables = new ArrayList<>(128);
 		{
@@ -227,6 +229,23 @@ public class Level<T> {
 						} else
 							x++;
 						backgroundColors[i][j] = currentColor;
+						{
+							/*
+							 * Fill 'wallsNextToWalkable'. Using the cardinal
+							 * directions so that it's sure to be reachable.
+							 */
+							for (Direction d : Direction.CARDINALS) {
+								if (d != Direction.NONE) {
+									final int closex = i + d.deltaX;
+									final int closey = j + d.deltaY;
+									if (0 <= closex && 0 <= closey && closex < width && closey < height
+											&& config.isWalkable(rawMap[closex][closey])) {
+										wallsNextToWalkable.add((IStackedGridElements.Wall) map[i][j]);
+										break;
+									}
+								}
+							}
+						}
 					} else if (config.isWalkable(c)) {
 						walkables.add(Coord.get(i, j));
 						backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
@@ -235,6 +254,23 @@ public class Level<T> {
 						backgroundColors[i][j] = colorCenter.getBlack();
 				}
 			}
+		}
+
+		{
+			/*
+			 * We generate the starting point. Brogue-style, it's an arch at
+			 * level 1; but it is the bottom left (instead of being centered),
+			 * to KISS.
+			 */
+			this.start = depth == STARTING_DEPTH ? generateStartingArch()
+					: generateStair(stable, wallsNextToWalkable);
+			/* Arch or upward stair */
+			grid.set(start.x, start.y, depth == STARTING_DEPTH ? 0 : -1);
+
+			this.exit = depth < MAX_DEPTH ? generateStair(stable, wallsNextToWalkable) : null;
+			if (this.exit != null)
+				/* Downward stair */
+				grid.set(exit.x, exit.y, 1);
 		}
 
 		this.monsters = placeMonsters(lg, detail);
@@ -743,19 +779,6 @@ public class Level<T> {
 	}
 
 	/**
-	 * @return The location of the starting arch, if there's one.
-	 * @throws IllegalStateException
-	 *             If this level has no starting arch, i.e. if it's not the
-	 *             first level.
-	 */
-	public Coord getStartingArch() {
-		if (startingArch == null)
-			throw new IllegalStateException();
-		else
-			return startingArch;
-	}
-
-	/**
 	 * The index of the last bottom left cell that got drawn, map-wise. Indexes
 	 * may not be valid w.r.t to the map (view port too décalé).
 	 */
@@ -915,7 +938,7 @@ public class Level<T> {
 	 * This method can remove torches.
 	 */
 	protected void placeStartingRack(LevelGenerator lg, RNG stable, IItemGenerator iig) {
-		if (startingArch == null)
+		if (start == null)
 			/* Cannot place rack */
 			return;
 
@@ -924,7 +947,7 @@ public class Level<T> {
 
 		final IStackedGridElements[][] map = grid.getMap();
 
-		final SquidIterator gi = new SquidIterators.VerticalUp(startingArch, width, height);
+		final SquidIterator gi = new SquidIterators.VerticalUp(start, width, height);
 		outer: while (gi.hasNext()) {
 			final Coord next = gi.next();
 			if (map[next.x][next.y].isWall()) {
@@ -1001,6 +1024,15 @@ public class Level<T> {
 				"Can't place starting arch. Either the dunjeon generator is weird or the map is too small.");
 	}
 
+	private Coord generateStair(RNG stable, List<Wall> wallsNextToWalkable) {
+		for (IStackedGridElements.Wall wall : stable.getRandomStartIterable(wallsNextToWalkable)) {
+			return Coord.get(wall.getX(), wall.getY());
+		}
+
+		// TODO CH throw InvalidLevelException
+		return null;
+	}
+
 	/**
 	 * When this method is called, players haven't been placed yet, but the
 	 * starting arch/incoming stairs have been.
@@ -1016,7 +1048,7 @@ public class Level<T> {
 		final List<Coord> acceptablesForMonstersPlacement;
 		{
 			acceptablesForMonstersPlacement = new ArrayList<>(walkables.size());
-			if (startingArch != null) {
+			if (start != null) {
 				/*
 				 * Let's remove cells that are visible from the player's initial
 				 * location. We don't compute the FOV, just use a distance.
@@ -1025,7 +1057,7 @@ public class Level<T> {
 				/* The longest sight distance, to be safe for all players */
 				final double sightDistance = IRace.ELF.getSightDistance();
 				while (it.hasNext()) {
-					if (startingArch.distance(it.next()) <= sightDistance)
+					if (start.distance(it.next()) <= sightDistance)
 						it.remove();
 				}
 			}

@@ -192,7 +192,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					final IInanimateElement ie = (IInanimateElement) ge;
 					if (gridColors == null)
 						throw new IllegalStateException("The color center doesn't know the current level!");
-					return gridColors.getWalls(Layer.FG).get(ie.getForegroundColor());
+					if (ie.isArch() || ie.isStair())
+						return item;
+					else
+						return gridColors.getWalls(Layer.FG).get(ie.getForegroundColor());
 				}
 				throw Utils.newUnmatchedISE(ge.getKind());
 			case LIQUID_OR_PLANT: {

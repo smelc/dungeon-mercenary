@@ -155,6 +155,32 @@ public class Grid {
 	}
 
 	/**
+	 * @param x
+	 * @param y
+	 * @param what
+	 *            -1 for an upward stair, 0 for an arch, 1 for a downward stair
+	 */
+	public void set(int x, int y, int what) {
+		final IStackedGridElements.Wall w = ((IStackedGridElements.Wall) map[x][y]);
+		switch (what) {
+		case -1:
+			w.setStair(true);
+			break;
+		case 0:
+			w.setArch();
+			break;
+		case 1:
+			w.setStair(false);
+			break;
+		default:
+			System.err.println("Unexpected state in Grid::set(int, int, int)");
+			break;
+		}
+		/* Update the cache */
+		charMap[x][y] = w.toDraw(config);
+	}
+
+	/**
 	 * Sets {@code sge} at (x,y) in the reference returned by {@link #getMap()}.
 	 * 
 	 * @param x

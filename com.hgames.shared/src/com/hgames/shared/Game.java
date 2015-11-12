@@ -137,11 +137,13 @@ public abstract class Game<T> implements IGame<T> {
 		if (gi.players.isEmpty())
 			throw new IllegalStateException("There must be at least one player");
 
+		/*
+		 * Place the players next to the arch (first level)/upward stair (next
+		 * levels).
+		 */
 		{
-			final Coord arch = this.current.getStartingArch();
-
 			for (IAnimateElement player : players) {
-				final Coord p = this.current.placePlayer(arch.x, arch.y - 1);
+				final Coord p = current.placePlayer(current.start.x, current.start.y - 1);
 				player.setXY(p.x, p.y);
 				this.current.setWalking(player);
 			}
