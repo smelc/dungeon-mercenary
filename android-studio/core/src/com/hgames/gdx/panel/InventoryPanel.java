@@ -23,6 +23,7 @@ import com.hgames.shared.item.WeaponSolver;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidmath.Coord;
 
 /**

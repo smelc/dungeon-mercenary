@@ -12,7 +12,6 @@ import com.hgames.shared.level.Level;
 
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
 
 /**
  * Class that fadeouts the current game and make the application move to the
@@ -74,8 +73,7 @@ public class LooseHandler {
 			return;
 		}
 
-		final RNG rng = game.getDetailRNG();
-		final int randomIdx = rng.between(0, toFade.size());
+		final int randomIdx = game.getGlobal().detailRNG.between(0, toFade.size());
 		final Coord c = toFade.get(randomIdx);
 		final int x = c.x;
 		final int y = c.y;

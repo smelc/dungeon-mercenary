@@ -100,7 +100,7 @@ public class Level<T> {
 	/**
 	 * The index of the last bottom left cell that got drawn, map-wise. Indexes
 	 * may not be valid w.r.t to the map (view port too décalé). Indexes are in
-	 * SquidLib coordinates ((0,0) is the top right).
+	 * SquidLib coordinates ((0,0) is the top left).
 	 */
 	protected @Nullable Coord lastBotLeftMapCellDrawn;
 
@@ -149,7 +149,9 @@ public class Level<T> {
 	 * 
 	 * @param levelInput
 	 *            An instance forgotten by the caller, of size
-	 *            {@code (width, height)}.
+	 *            {@code (width, height)}. Its {@link HColorCenter}'s
+	 *            {@link HColorCenter#getLevelColors()} method must be working
+	 *            already.
 	 * @param stable
 	 *            The rng that matters for stability, seed-wise.
 	 * @param detail
@@ -202,7 +204,11 @@ public class Level<T> {
 
 		walkables = new ArrayList<>(128);
 		{
-			/* Let's fill the background */
+			/*
+			 * Let's fill the background. This code handles background colors
+			 * that do not change. Colors that change are done in
+			 * Game::putMaps(boolean).
+			 */
 			backgroundColors = levelInput.array;
 
 			final ILevelColors<T> colors = colorCenter.getLevelColors();
@@ -249,6 +255,8 @@ public class Level<T> {
 					} else if (config.isWalkable(c)) {
 						walkables.add(Coord.get(i, j));
 						backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
+					} else if (config.isWater(c)) {
+						/* Choose a color */
 					} else
 						/* Default */
 						backgroundColors[i][j] = colorCenter.getBlack();
@@ -287,32 +295,57 @@ public class Level<T> {
 		placeItems(iig.getRunics(stable, 12), stable);
 	}
 
+	public boolean addAnimateElementAtOrFallback(IAnimateElement ae, Coord c, RNG detail) {
+		final Boolean put = addAnimateElementAt(ae, c);
+		if (put != null && put)
+			return put;
+		else
+			return addAnimateElementAtRandomLocation(ae, detail);
+	}
+
 	/**
-	 * Place the player close to (x, y).
+	 * This method places {@code ae} at {@code c}, or a cell adjacent to
+	 * {@code c}. {@code ae} can be a player or a monster. This method mutes
+	 * {@code ae}'s location if it returns {@code true}.
 	 * 
-	 * @return The location found or {@code null} if none.
+	 * @param ae
+	 * @param c
+	 * @return Whether {@code ae} could be added. {@code null} to denote an
+	 *         error.
 	 */
-	public Coord placePlayer(int x, int y) {
-		final char[][] drawnMap = grid.getCharMap();
-		final char c = drawnMap[x][y];
-		if (grid.getConfiguration().isEmpty(c)) {
-			/* Place player here */
-			return Coord.get(x, y);
-		} else {
-			/* Otherwise, circle around the desired location */
-			final int width = drawnMap.length;
-			final int height = width == 0 ? 0 : drawnMap[0].length;
-			final SquidIterator it = new SquidIterators.Square(width, height, x, y);
-			final IGridConfiguration configuration = grid.getConfiguration();
+	public Boolean addAnimateElementAt(IAnimateElement ae, Coord c) {
+		if (addWalkerAt(ae, c))
+			/* Try 'c' exactly */
+			return true;
 
-			while (it.hasNext()) {
-				final Coord p = it.next();
-				if (Grids.isInGrid(drawnMap, p) && configuration.isEmpty(drawnMap[p.x][p.y]))
-					return p;
-			}
+		final IStackedGridElements[][] map = grid.getMap();
+		final int width = map.length;
+		final int height = width == 0 ? 0 : map[0].length;
 
-			return null;
+		/* Try a cell close to 'c' */
+		final Iterator<Coord> it = new SquidIterators.AroundCounterClockWise(width, height, c);
+		while (it.hasNext()) {
+			final Coord d = it.next();
+			if (addWalkerAt(ae, d))
+				return true;
 		}
+
+		return false;
+	}
+
+	/**
+	 * This method places {@code ae} at a random cell in {@code this}. This
+	 * method mutes {@code ae}'s location if it returns {@code true}.
+	 * 
+	 * @param ae
+	 * @return Whether {@code ae} could be added.
+	 */
+	public boolean addAnimateElementAtRandomLocation(IAnimateElement ae, RNG detail) {
+		for (Coord c : detail.getRandomStartIterable(walkables)) {
+			if (addAnimateElementAt(ae, c))
+				return true;
+		}
+		return false;
 	}
 
 	/**
@@ -333,10 +366,10 @@ public class Level<T> {
 		final int ydest = starty + d.deltaY;
 		final Coord dest = Coord.get(xdest, ydest);
 		if (!Grids.isInGrid(rawMap, dest))
-			return new BumpInanimateMoveResolution(messages.cannotGoGeneric());
+			return new BumpInanimateMoveResolution(null, messages.cannotGoGeneric());
 
 		if (d.isDiagonal() && !grid.isDiagonalMoveStaticallyPossible(startx, starty, d))
-			return new BumpInanimateMoveResolution(messages.cannotGoGeneric());
+			return new BumpInanimateMoveResolution(null, messages.cannotGoGeneric());
 
 		final IStackedGridElements sgedest = grid.getMap()[xdest][ydest];
 
@@ -358,22 +391,9 @@ public class Level<T> {
 			if (w.hasItemOnRack())
 				return new BumpInanimateFilledRackMoveResolution(w);
 			else
-				return new BumpInanimateMoveResolution(detail.getRandomElement(messages.bumpIntoWall()));
+				return new BumpInanimateMoveResolution(w, detail.getRandomElement(messages.bumpIntoWall()));
 		}
 		throw new IllegalStateException("Unmatched kind: " + sgedest.getKind());
-	}
-
-	/**
-	 * Sets {@code ge} as walking. It must be compatible with the stuff at its
-	 * location.
-	 * 
-	 * @param ge
-	 * @throws IllegalStateException
-	 *             If {@code ge} isn't compatible with the grid.
-	 */
-	public void setWalking(IAnimateElement ge) {
-		grid.setWalking(ge);
-		contributeToTeamToCoords(ge);
 	}
 
 	/**
@@ -428,7 +448,8 @@ public class Level<T> {
 		assert monster.getHealth() <= 0;
 		if (!monster.isPlayer()) {
 			final boolean rmed = teamToCoords.get(monster.getTeam()).remove(monster.toCoord());
-			assert rmed : "Monster's position wasn't correctly in the cache";
+			if (!rmed)
+				System.err.println("Monster's position wasn't correctly in the cache");
 		}
 		grid.killedJustNow(monster);
 	}
@@ -480,8 +501,8 @@ public class Level<T> {
 				if (r < 0)
 					leftX = 0;
 				else {
-					if (MAP_WIDTH <= r + width)
-						leftX = MAP_WIDTH - (width + 1);
+					if (MAP_WIDTH < r + width)
+						leftX = MAP_WIDTH - width;
 					else
 						/* We're good to go */
 						leftX = r;
@@ -506,13 +527,13 @@ public class Level<T> {
 				if (r < 0)
 					topY = 0;
 				else {
-					if (MAP_HEIGHT <= r + height)
-						topY = (MAP_HEIGHT - 1) - height;
+					if (MAP_HEIGHT < r + height)
+						topY = MAP_HEIGHT - height;
 					else
 						/* We're good to go */
 						topY = r;
 				}
-				assert 0 <= topY && topY + height < MAP_HEIGHT;
+				assert 0 <= topY && topY + height <= MAP_HEIGHT;
 			}
 		}
 
@@ -525,8 +546,12 @@ public class Level<T> {
 
 		final char[][] charMap = grid.getCharMap();
 
-		/* Better read only once, because this is a volatile field */
 		final boolean omniscient = global.omniscient;
+
+		final IGridConfiguration gridConfig = grid.getConfiguration();
+
+		final ILevelColors<T> levelColors = colorCenter.getLevelColors();
+		final List<T> watersBG = levelColors.getWaters(Layer.BG);
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
@@ -538,11 +563,20 @@ public class Level<T> {
 				final boolean known = stackedElements[mapx][mapy].seensBy().contains(team);
 				if (visible || known) {
 					/* visible or known element */
-					layers.bgColors[x][y] = backgroundColors[mapx][mapy];
 					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy]) : knownUnseenFow;
 					final IColorProvider icp = stackedElements[mapx][mapy].getFGColorProvider();
 					layers.symColors[x][y] = icp == null ? colorCenter.getWhite() : colorCenter.getColor(icp);
 					layers.symbols[x][y] = charMap[mapx][mapy];
+					/* The background color */
+					{
+						if (visible && gridConfig.isWater(layers.symbols[x][y])
+								&& global.detailRNG.nextInt(4) == 0) {
+							/* Change background color */
+							backgroundColors[mapx][mapy] = global.detailRNG.getRandomElement(watersBG);
+						}
+
+						layers.bgColors[x][y] = backgroundColors[mapx][mapy];
+					}
 					if (!omniscient)
 						stackedElements[mapx][mapy].addSeenBy(team);
 				} else {
@@ -555,7 +589,7 @@ public class Level<T> {
 			}
 		}
 
-		{
+		if (Boolean.FALSE) {
 			/* Now do lights */
 
 			/* Show charge if any */
@@ -588,9 +622,8 @@ public class Level<T> {
 				assert howMany + colorOff == PlayerAIState.CHARGE_LENGTH;
 				/* Because the charge is ready, display next cell */
 				final boolean ready = howMany == 0;
-				final ILevelColors<T> levelColors = colorCenter.getLevelColors();
 				if (levelColors != null) {
-					final List<T> chargeColors = levelColors.getChargeColors();
+					final List<T> chargeColors = levelColors.getCharge();
 					final int nbColors = chargeColors.size();
 					assert howMany < chargeColors.size();
 					Coord absolute = fplayer.toCoord();
@@ -748,8 +781,10 @@ public class Level<T> {
 	 *             If {@code team} is unknown to this level.
 	 */
 	public Set<Coord> getTeamCoords(ITeam team) {
-		if (!teamToCoords.containsKey(team))
-			throw new IllegalStateException("Unknown team: " + team);
+		if (!teamToCoords.containsKey(team)) {
+			System.err.println("Unknown team: " + team);
+			return Collections.emptySet();
+		}
 		return Collections.unmodifiableSet(teamToCoords.get(team));
 	}
 
@@ -766,7 +801,8 @@ public class Level<T> {
 				if (!entry.getKey().equals(team))
 					return Collections.unmodifiableSet(entry.getValue());
 			}
-			throw new IllegalStateException("There's a bug in Level#getEnemiesOf(ITeam)");
+			System.err.println("There's a bug in Level#getEnemiesOf(ITeam)");
+			return Collections.emptySet();
 		} else {
 			/* :-( */
 			final Set<Coord> result = new HashSet<>(32);
@@ -861,11 +897,14 @@ public class Level<T> {
 					result[x][y] = new IStackedGridElements.Stackable(config, LiquidOrPlant.WATER);
 				else if (config.isGrass(c))
 					result[x][y] = new IStackedGridElements.Stackable(config, LiquidOrPlant.GRASSES[0]);
-				else if (config.isEmpty(c)) {
+				else {
+					if (!config.isEmpty(c) && !config.isShallowWater(c))
+						/* Don't be too harsh: do not crash */
+						System.err.println(String.format(
+								"Unrecognized character in (should be monsterless) map: %c. Treating it as an empty cell.",
+								c));
 					result[x][y] = new IStackedGridElements.Stackable(config);
-				} else
-					throw new IllegalStateException(
-							String.format("Unrecognized character in (should be monsterless) map: %c", c));
+				}
 			}
 		}
 
@@ -876,8 +915,16 @@ public class Level<T> {
 			nbTorchs--;
 
 			final IStackedGridElements.Wall w = rng.getRandomElement(wallsEligibleForTorches);
-			if (!w.isArch())
+			switch (w.getInaninmateKind()) {
+			case ARCH:
+			case STAIR_DOWN:
+			case STAIR_UP:
+				continue;
+			case VANILLA:
 				w.setTorch(new ITorch.Impl(true));
+				continue;
+			}
+			throw Utils.newUnmatchedISE(w.getInaninmateKind());
 		}
 
 		return new Grid(result, config, torchesRadius);
@@ -999,6 +1046,24 @@ public class Level<T> {
 				frustration++;
 			}
 		}
+	}
+
+	protected boolean addWalkerAt(IAnimateElement ae, Coord c) {
+		if (c.x < 0 || c.y < 0)
+			return false;
+
+		final IStackedGridElements[][] map = grid.getMap();
+		final int width = map.length;
+		final int height = width == 0 ? 0 : map[0].length;
+
+		if (width <= c.x || height <= c.y)
+			return false;
+
+		if (map[c.x][c.y].canInitiallyPutWalker()) {
+			setWalker(grid, c, ae);
+			return true;
+		} else
+			return false;
 	}
 
 	private Coord generateStartingArch() {
@@ -1131,6 +1196,10 @@ public class Level<T> {
 		return remains == 0;
 	}
 
+	/**
+	 * Prefer calling {@link #addWalkerAt(IAnimateElement, Coord)} if
+	 * {@code this} isn't initializing.
+	 */
 	private void setWalker(Grid g, Coord p, IAnimateElement e) {
 		e.setXY(p.x, p.y);
 		final IStackedGridElements sge = g.getMap()[p.x][p.y];
@@ -1138,7 +1207,6 @@ public class Level<T> {
 		final IStackedGridElements novel = ((IStackedGridElements.Stackable) sge).addWalkerOrRider(e);
 		g.set(p.x, p.y, novel);
 		contributeToTeamToCoords(e);
-
 	}
 
 	private void contributeToTeamToCoords(IAnimateElement e) {

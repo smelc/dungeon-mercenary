@@ -7,8 +7,9 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.concurrent.TimeUnit;
 
+import org.eclipse.jdt.annotation.Nullable;
+
 import com.hgames.shared.IRace;
-import com.hgames.shared.SquidLibCandidate;
 import com.hgames.shared.gridelement.IAnimateElement;
 
 /**
@@ -17,8 +18,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
  * 
  * @author Clément Hurlin
  */
-@SquidLibCandidate
-public class Scheduler {
+public class Scheduler implements Iterable<Scheduler.Bucket> {
 
 	protected int time = 0;
 
@@ -55,7 +55,9 @@ public class Scheduler {
 					e.run();
 				} catch (Exception exc) {
 					exc.printStackTrace(System.err);
-					/* We don't want to let it escape, it'd make the game crash */
+					/*
+					 * We don't want to let it escape, it'd make the game crash
+					 */
 				}
 				final long end = System.nanoTime();
 				final long duration = TimeUnit.MILLISECONDS.convert(end - start, TimeUnit.NANOSECONDS);
@@ -79,7 +81,7 @@ public class Scheduler {
 			assert oldTime < time;
 
 			for (IEvent e : b.events) {
-				final IEvent next = e.permanent() ? e.clone() : e.next();
+				final IEvent next = e.permanent() ? e.duplicate() : e.next();
 				if (next != null)
 					schedule(next);
 			}
@@ -114,7 +116,7 @@ public class Scheduler {
 
 		for (int i = 0; i < bound; i++) {
 			final IEvent e = b.events.get(i);
-			final IEvent next = e.permanent() ? e.clone() : e.next();
+			final IEvent next = e.permanent() ? e.duplicate() : e.next();
 			if (next != null)
 				schedule(next);
 		}
@@ -151,14 +153,21 @@ public class Scheduler {
 				interrupted = true;
 				/* We stop executing */
 				break;
-			}
-			else
+			} else
 				e.run();
 			i++;
 		}
 
 		final Bucket rmed = toSchedule.removeFirst();
 		assert rmed == b;
+
+		if (0 < i) {
+			/*
+			 * Increase time to timestamp of bucket, because one member of that
+			 * bucket was executed (else nothing was done).
+			 */
+			time = b.timestamp;
+		}
 
 		if (interrupted) {
 			int x = i;
@@ -182,8 +191,6 @@ public class Scheduler {
 			/* And then, reschedule events that were executed */
 			reschedule(b.events.subList(0, i));
 		} else {
-			/* Increase time, because bucket was done entirely */
-			time = b.timestamp;
 			/* Then reschedule them all */
 			reschedule(b.events);
 		}
@@ -197,6 +204,21 @@ public class Scheduler {
 	public final void schedule(IEvent e) {
 		schedule0(e);
 		assert checkInvariant();
+	}
+
+	/**
+	 * Schedules all members of {@code es}.
+	 * 
+	 * @param es
+	 */
+	public final void scheduleAll(@Nullable Iterable<IEvent> es) {
+		if (es == null)
+			return;
+
+		for (IEvent e : es) {
+			if (e != null)
+				schedule(e);
+		}
 	}
 
 	public boolean isPlayerTurnNext() {
@@ -232,13 +254,17 @@ public class Scheduler {
 	 * reschedules it.
 	 */
 	public void popAndReschedulePlayerTurn() {
-		if (toSchedule.isEmpty())
-			throw new IllegalStateException("It isn't the turn of a player");
+		if (toSchedule.isEmpty()) {
+			System.err.println("It isn't the turn of a player");
+			return;
+		}
 
 		final Bucket first = toSchedule.getFirst();
 		final int sz = first.events.size();
-		if (sz == 0 || !first.events.get(0).isPlayPlayerTurn())
-			throw new IllegalStateException("It isn't the turn of a player");
+		if (sz == 0 || !first.events.get(0).isPlayPlayerTurn()) {
+			System.err.println("It isn't the turn of a player");
+			return;
+		}
 
 		if (sz == 1) {
 			/* Easy */
@@ -256,6 +282,25 @@ public class Scheduler {
 		}
 	}
 
+	@Override
+	public Iterator<Bucket> iterator() {
+		return toSchedule.listIterator();
+	}
+
+	/**
+	 * Removes all events that does not go through a level change.
+	 */
+	public void changeLevel() {
+		final ListIterator<Bucket> it = toSchedule.listIterator();
+		while (it.hasNext()) {
+			final Bucket next = it.next();
+			final Bucket novel = next.changeLevel();
+			it.remove();
+			if (novel != null)
+				it.add(novel);
+		}
+	}
+
 	protected void schedule0(IEvent e) {
 		final ListIterator<Bucket> it = toSchedule.listIterator();
 		final int delay;
@@ -263,10 +308,9 @@ public class Scheduler {
 			final int d = e.getDelay();
 			delay = d <= 0 ? IRace.BASE_DELAY : d;
 			if (d == 0)
-				System.err
-						.println(String
-								.format("Delay with which to schedule an event should be strictly positive (received: %d). Ignoring fault, but this is a bug.",
-										delay));
+				System.err.println(String.format(
+						"Delay with which to schedule an event should be strictly positive (received: %d). Ignoring fault, but this is a bug.",
+						delay));
 		}
 		final int timestamp = time + delay;
 		while (it.hasNext()) {
@@ -302,7 +346,7 @@ public class Scheduler {
 	}
 
 	protected void reschedule(IEvent e) {
-		final IEvent next = e.permanent() ? e.clone() : e.next();
+		final IEvent next = e.permanent() ? e.duplicate() : e.next();
 		if (next != null)
 			schedule(next);
 	}
@@ -354,12 +398,12 @@ public class Scheduler {
 	 * 
 	 * @author Clément Hurlin
 	 */
-	protected static class Bucket {
+	public static class Bucket {
 
-		protected final int timestamp;
+		public final int timestamp;
 
 		/** The events to do */
-		protected final ArrayList<IEvent> events;
+		public final ArrayList<IEvent> events;
 
 		Bucket(int timestamp, IEvent event) {
 			this.timestamp = timestamp;
@@ -372,8 +416,28 @@ public class Scheduler {
 			this.events.add(event);
 		}
 
+		/**
+		 * @param events
+		 *            A reference forgotten by the caller.
+		 */
+		private Bucket(int timestamp, ArrayList<IEvent> events) {
+			this.timestamp = timestamp;
+			this.events = events;
+		}
+
 		void add(IEvent e) {
 			events.add(e);
+		}
+
+		@Nullable
+		Bucket changeLevel() {
+			final ArrayList<IEvent> copy = new ArrayList<IEvent>();
+			for (IEvent e : events) {
+				if (e.livesAcrossLevelChange())
+					copy.add(e);
+			}
+
+			return copy.isEmpty() ? null : new Bucket(timestamp, copy);
 		}
 
 		@Override

@@ -3,6 +3,8 @@ package com.hgames.shared;
 import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.messages.IMessages;
 
+import squidpony.squidmath.RNG;
+
 /**
  * Stuff that is global to a game.
  * 
@@ -13,6 +15,9 @@ public class Global {
 	public boolean omniscient;
 
 	public IMessages messages;
+
+	/** The RNG that doesn't matter for stability. */
+	public final RNG detailRNG;
 
 	public static final boolean DEBUG;
 
@@ -37,6 +42,7 @@ public class Global {
 		this.omniscient = false;
 		/* The default */
 		this.messages = new EnglishMessages();
+		this.detailRNG = new RNG();
 	}
 
 }

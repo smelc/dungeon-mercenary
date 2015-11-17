@@ -97,7 +97,8 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	public void go() {
-		initScheduler();
+		for (IAnimateElement player : players)
+			scheduler.schedule(buildPlayerTurnEvent(player));
 
 		putMaps(true);
 

@@ -41,11 +41,6 @@ public interface IGame<T> {
 	public RNG getStableRNG();
 
 	/**
-	 * @return The RNG for things whose stability doesn't matter.
-	 */
-	public RNG getDetailRNG();
-
-	/**
 	 * @param liveOnly
 	 *            Whether to filter away dead players.
 	 * @return The current players.

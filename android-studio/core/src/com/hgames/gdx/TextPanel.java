@@ -10,7 +10,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
-import com.hgames.gdx.UIUtil.CornerStyle;
 import com.hgames.gdx.input.HInputListener;
 import com.hgames.shared.IColoredStringProvider;
 import com.hgames.shared.SizeManager;
@@ -19,6 +18,8 @@ import com.hgames.shared.color.HColorCenter;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
+import squidpony.squidgrid.gui.gdx.UIUtil;
+import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
 import squidpony.squidmath.Coord;
 
 /**

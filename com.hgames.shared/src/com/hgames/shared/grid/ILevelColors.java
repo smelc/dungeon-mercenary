@@ -52,7 +52,9 @@ public interface ILevelColors<C> {
 	/**
 	 * @return The colors to display a charge, by increasing strength.
 	 */
-	public List<C> getChargeColors();
+	public List<C> getCharge();
+
+	public List<C> getWaters(Layer layer);
 
 	/**
 	 * A basic implementation of {@link ILevelColors}.
@@ -73,6 +75,8 @@ public interface ILevelColors<C> {
 
 		protected final List<C> charge;
 
+		protected final List<C> waters;
+
 		/**
 		 * @param wallsFG
 		 *            The foreground colors of walls.
@@ -86,9 +90,10 @@ public interface ILevelColors<C> {
 		 *            The colors for health bars.
 		 * @param charge
 		 *            The colors to display a charge.
+		 * @param waters
 		 */
 		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<List<C>> lighting, List<C> grasses,
-				List<C> healths, List<C> charge) {
+				List<C> healths, List<C> charge, List<C> waters) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
@@ -97,6 +102,7 @@ public interface ILevelColors<C> {
 			this.healths = healths;
 			assert charge.size() == PlayerAIState.CHARGE_LENGTH;
 			this.charge = charge;
+			this.waters = waters;
 		}
 
 		@Override
@@ -136,8 +142,13 @@ public interface ILevelColors<C> {
 		}
 
 		@Override
-		public List<C> getChargeColors() {
+		public List<C> getCharge() {
 			return charge;
+		}
+
+		@Override
+		public List<C> getWaters(Layer __) {
+			return waters;
 		}
 
 	}
@@ -163,6 +174,8 @@ public interface ILevelColors<C> {
 		public final List<IColor> healths;
 
 		public final List<IColor> charge;
+
+		public final List<IColor> waters;
 
 		/**
 		 * A fresh empty builder.
@@ -203,6 +216,13 @@ public interface ILevelColors<C> {
 					this.charge.add(next);
 				}
 			}
+
+			this.waters = new ArrayList<IColor>(4);
+			waters.add(new IColor.Impl(28, 43, 137));
+			waters.add(new IColor.Impl(45, 66, 153));
+			waters.add(new IColor.Impl(48, 58, 147));
+			waters.add(new IColor.Impl(17, 38, 112));
+			waters.add(new IColor.Impl(30, 35, 135));
 		}
 
 		public void addWallFG(IColor c) {

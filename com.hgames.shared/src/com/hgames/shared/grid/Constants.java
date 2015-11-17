@@ -21,6 +21,9 @@ public class Constants {
 
 	public static final char RUNIC = 'ρ';
 
+	/** As in SquidLib. */
+	public static final char SHALLOW_WATER = ',';
+
 	public static final char STAIR_UP = '<';
 
 	public static final char STAIR_DOWN = '>';
@@ -35,8 +38,8 @@ public class Constants {
 	public static final char WATER = '~';
 
 	/**
-	 * The placeholder for the health of things that do not have a health (walls,
-	 * doors, etc.)
+	 * The placeholder for the health of things that do not have a health
+	 * (walls, doors, etc.)
 	 */
 	public static final int INANIMATE_HEALTH = -1;
 }

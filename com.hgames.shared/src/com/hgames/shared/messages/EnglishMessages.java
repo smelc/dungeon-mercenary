@@ -89,6 +89,34 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String bumpIntoArch() {
+		return "You have a bad feeling as you realize that the dungeon's door is firmly shut…";
+	}
+
+	@Override
+	public String youLooseYourWayAlongTheStairs() {
+		return "You loose your way along the stairs";
+	}
+
+	@Override
+	public String depth(int depth) {
+		return "Depth " + depth;
+	}
+
+	@Override
+	public String comesFromTheStair(IAnimateElement ae, boolean down) {
+		if (ae.isPlayer()) {
+			return String.format("%s comes %s the stairs", ae.getName(), down ? "down" : "up from");
+		} else {
+			final String monster = presentMonsterKind(ae.getMonsterKind());
+			String prefix = "A";
+			if (!monster.isEmpty() && isVowel(monster.charAt(0)))
+				prefix += "n";
+			return String.format("%s %s comes %s the stairs", prefix, monster, down ? "down" : "up from");
+		}
+	}
+
+	@Override
 	public String yourTeammateLikesThisCaress() {
 		return "Humm, your teammate likes this caress";
 	}
@@ -361,7 +389,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 		case LIGHTNING:
 			return "lighting";
 		case ORC_N_GOBS_SLAYING:
-			return "orc 'n gobs slaying";
+			return "orc'n gobs slaying";
 		case PARALYSIS:
 			return "paralysis";
 		case POISON:
@@ -375,7 +403,6 @@ public class EnglishMessages extends IMessages.Skeleton {
 		case VAMPIRISM:
 			return "vampirism";
 		case VANILLA:
-			/* Should not be displayed */
 			return "strength";
 		}
 		throw Utils.newUnmatchedISE(rkind);
@@ -445,7 +472,9 @@ public class EnglishMessages extends IMessages.Skeleton {
 		case UNDEAD_SLAYING:
 			return "grey";
 		case ORC_N_GOBS_SLAYING:
+			return "green";
 		case PARALYSIS:
+			return "pink";
 		case TROLL_SLAYING:
 			return "implement me";
 		}

@@ -3,19 +3,21 @@ package com.hgames.shared;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
-import com.hgames.shared.color.GreyCastleGridColors;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
+import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
@@ -25,6 +27,7 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
 import com.hgames.shared.level.Level.LevelInput;
 import com.hgames.shared.level.LevelGenerator;
+import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
@@ -37,6 +40,7 @@ import com.hgames.shared.player.KillList;
 import com.hgames.shared.player.PlayerAIState;
 import com.hgames.shared.player.Players;
 import com.hgames.shared.scheduling.IEvent;
+import com.hgames.shared.scheduling.MonsterArrivalEvent;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.ITeam;
@@ -66,10 +70,7 @@ public abstract class Game<T> implements IGame<T> {
 	 */
 	protected final RNG rng;
 
-	/** The RNG that doesn't matter for stability. */
-	protected final RNG detail;
-
-	protected final Scheduler scheduler = new Scheduler();
+	public final Scheduler scheduler = new Scheduler();
 
 	protected final LevelGenerator lg;
 
@@ -107,6 +108,8 @@ public abstract class Game<T> implements IGame<T> {
 	 */
 	protected final Map<IAnimateElement, KillList> killLists = new HashMap<IAnimateElement, KillList>();
 
+	protected final Set<Integer> depthsSeen = new HashSet<Integer>();
+
 	protected Game(GameInput<T> gi) {
 		this.title = gi.title;
 		if (gi.global == null || gi.icf == null || gi.lg == null)
@@ -119,11 +122,11 @@ public abstract class Game<T> implements IGame<T> {
 		this.lg = gi.lg;
 
 		this.rng = new RNG();
-		this.detail = new RNG();
-
-		this.current = generateDeeperLevel();
 
 		this.thisTeam = new ITeam.Impl("player's team", false);
+
+		/* Initialize this level */
+		changeLevel(true, false, null);
 
 		for (IPlayerInput playerInput : gi.players) {
 			final IAnimateElement player = Players.createPlayer(playerInput, Constants.AT, 0, 0, 30,
@@ -141,12 +144,11 @@ public abstract class Game<T> implements IGame<T> {
 		 * Place the players next to the arch (first level)/upward stair (next
 		 * levels).
 		 */
-		{
-			for (IAnimateElement player : players) {
-				final Coord p = current.placePlayer(current.start.x, current.start.y - 1);
-				player.setXY(p.x, p.y);
-				this.current.setWalking(player);
-			}
+		for (IAnimateElement player : players) {
+			/* This call updates 'player''s position */
+			final boolean put = current.addAnimateElementAtOrFallback(player, current.start, rng);
+			if (!put)
+				throw new IllegalStateException("Cannot place player: " + player);
 		}
 	}
 
@@ -156,7 +158,7 @@ public abstract class Game<T> implements IGame<T> {
 	 */
 	@Override
 	public boolean tryMove(IAnimateElement element, Direction d) {
-		final IMoveResolution imr = current.canGo(global.messages, element, d, detail);
+		final IMoveResolution imr = current.canGo(global.messages, element, d, global.detailRNG);
 		final boolean player = element.isPlayer();
 
 		if (imr.getKind().isBump())
@@ -199,10 +201,35 @@ public abstract class Game<T> implements IGame<T> {
 			}
 		case BUMP_INANIMATE:
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imr;
-			final String msg = bimr.getMessage();
-			if (msg != null && player)
-				writeInInfoPanel(msg, null);
-			return false;
+			if (bimr.w == null || bimr.w.getInaninmateKind() == InanimateKind.VANILLA) {
+				if (player && bimr.message != null)
+					writeInInfoPanel(bimr.message, null);
+				return false;
+			} else {
+				switch (bimr.w.getInaninmateKind()) {
+				case ARCH:
+					/* Haha you won't escape you fool */
+					writeInInfoPanel(global.messages.bumpIntoArch(), null);
+					return false;
+				case STAIR_DOWN:
+				case STAIR_UP:
+					if (player) {
+						final boolean down = bimr.w.getInaninmateKind() == InanimateKind.STAIR_DOWN;
+						changeLevel(down, false, element);
+						/* This call updates element's position */
+						final boolean put = current.addAnimateElementAtOrFallback(element,
+								down ? current.start : current.exit, global.detailRNG);
+						if (!put)
+							throw new IllegalStateException("Cannot place player: " + element);
+						putMaps(true);
+						return true;
+					} else
+						return false;
+				case VANILLA:
+					/* Should not happen, 'if' above should have been entered */
+					return false;
+				}
+			}
 		case BUMP_INANIMATE_FILLED_RACK: {
 			final BumpInanimateFilledRackMoveResolution bifrmr = (BumpInanimateFilledRackMoveResolution) imr;
 			final Item item = bifrmr.wall.getItemOnRack();
@@ -309,11 +336,13 @@ public abstract class Game<T> implements IGame<T> {
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 
-				map.lights.put(x, y, layers.lights[x][y]);
+				final T lt = layers.lights[x][y];
+				map.lights.put(x, y, lt == null ? colorCenter.getTransparent() : lt);
 
 				/* fog of war */
 				if (fow)
 					map.fow.put(x, y, layers.fow[x][y]);
+
 				/* background */
 				map.bg.put(x, y, layers.bgColors[x][y]);
 			}
@@ -384,7 +413,7 @@ public abstract class Game<T> implements IGame<T> {
 		final Grid grid = current.getGrid();
 		for (int i = 0; i < bloodSpatter; i++) {
 			Direction d = null;
-			switch (detail.nextInt(3)) {
+			switch (global.detailRNG.nextInt(3)) {
 			case 0:
 				d = direction;
 				break;
@@ -471,11 +500,6 @@ public abstract class Game<T> implements IGame<T> {
 	}
 
 	@Override
-	public RNG getDetailRNG() {
-		return detail;
-	}
-
-	@Override
 	public SizeManager getSizeManager() {
 		return sizeManager;
 	}
@@ -516,38 +540,11 @@ public abstract class Game<T> implements IGame<T> {
 		statusPanel.putMonsters(toShowInStatusPanel);
 	}
 
-	protected Level<T> generateDeeperLevel() {
-		int maxDepth = Level.STARTING_DEPTH - 1;
-
-		for (Level<T> l : levels)
-			maxDepth = Math.max(l.getDepth(), maxDepth);
-
-		final Level.LevelInput<T> levelInput = buildLevelInput();
-
-		final int depth = maxDepth + 1;
-
-		preChangeLevel(maxDepth, depth);
-
-		final Level<T> novel = new Level<T>(levelInput, lg, rng, detail, depth, SizeManager.MAP_WIDTH,
-				SizeManager.MAP_HEIGHT);
-		levels.add(novel);
-
-		return novel;
-	}
-
 	protected LevelInput<T> buildLevelInput() {
 		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
 		final int height = sizeManager.getVisibleVerticallCellsOfMap();
 		return new Level.LevelInput<T>(colorCenter, buildFreshLayers(width, height),
 				buildFreshColorArray(SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT));
-	}
-
-	protected void initScheduler() {
-		for (IAnimateElement player : players)
-			scheduler.schedule(buildPlayerTurnEvent(player));
-
-		for (IAnimateElement monster : current.getMonsters())
-			scheduler.schedule(new MonsterTurnEvent(this, monster));
 	}
 
 	/**
@@ -567,17 +564,6 @@ public abstract class Game<T> implements IGame<T> {
 	 * @param monstersPart
 	 */
 	protected abstract void putStatusPanel(boolean playerPart, boolean monstersPart);
-
-	/**
-	 * Callback done when the level changes from depth {@code previous} to
-	 * {@code next}.
-	 * 
-	 * @param previous
-	 * @param next
-	 */
-	protected void preChangeLevel(int previous, int next) {
-		colorCenter.setGridColors(new GreyCastleGridColors());
-	}
 
 	protected final ISquidPanel<T> buildMapPanel(MapPanels.Kind k) {
 		return buildMapPanel(k, sizeManager.getVisibleHorizontalCellsOfMap(),
@@ -623,6 +609,76 @@ public abstract class Game<T> implements IGame<T> {
 		putAll(true);
 
 		writeInInfoPanel(global.messages.cellSize(sizeManager.cellHeight), null);
+	}
+
+	/**
+	 * The {@link #colorCenter} {@link HColorCenter#getLevelColors()} method
+	 * must be working already.
+	 * 
+	 * @param down
+	 * @param initial
+	 *            Whether the game is being created.
+	 * @param trigger
+	 *            The player triggering the level change, or {@code null} if
+	 *            none.
+	 */
+	private void changeLevel(boolean down, boolean initial, @Nullable IAnimateElement trigger) {
+		final int depth;
+		if (current == null)
+			depth = Level.STARTING_DEPTH;
+		else
+			depth = current.getDepth() + (down ? 1 : -1);
+		assert Level.STARTING_DEPTH <= depth && depth <= Level.MAX_DEPTH;
+
+		/* Must be computed before 'scheduler.changeLevel()' below */
+		final List<IEvent> monstersArrivals;
+		if (initial || trigger == null)
+			monstersArrivals = Collections.emptyList();
+		else {
+			monstersArrivals = Utils.newArrayListWithCapacity(8);
+			for (Scheduler.Bucket b : scheduler) {
+				for (IEvent e : b.events) {
+					if (e.isMonsterTurn()) {
+						final MonsterTurnEvent mte = (MonsterTurnEvent) e;
+						final MonsterAIState mas = (MonsterAIState) mte.monster.getAIState();
+						/* Where is the player going ? */
+						final Coord toReach = down ? current.exit : current.start;
+						if (mas != null && mas.getHunted() != null && trigger.equals(mas.getHunted())
+								&& toReach != null) {
+							final int delay = mte.monster.getRace().getDelay()
+									* (int) Math.ceil(mte.monster.toCoord().distance(toReach));
+							/* Make the monster follow */
+							monstersArrivals.add(new MonsterArrivalEvent(this, delay, mte.monster, down));
+						}
+					}
+				}
+			}
+		}
+
+		colorCenter.setLevelColors(lg.getGridColors(depth));
+
+		final boolean novel = depthsSeen.add(depth);
+
+		if (depth != Level.STARTING_DEPTH && !novel)
+			writeInInfoPanel(global.messages.youLooseYourWayAlongTheStairs(), null);
+
+		if (1 < depth)
+			writeInInfoPanel(global.messages.depth(depth), null);
+
+		final LevelInput<T> levelInput = buildLevelInput();
+
+		this.current = new Level<T>(levelInput, lg, rng, global.detailRNG, depth, SizeManager.MAP_WIDTH,
+				SizeManager.MAP_HEIGHT);
+
+		/* Strip the scheduler */
+		scheduler.changeLevel();
+
+		/* Fill it with the new monsters */
+		for (IAnimateElement monster : current.getMonsters())
+			scheduler.schedule(new MonsterTurnEvent(this, monster));
+
+		/* And don't forget the ones chasing the player */
+		scheduler.scheduleAll(monstersArrivals);
 	}
 
 	private Layers<T> buildFreshLayers(int width, int height) {

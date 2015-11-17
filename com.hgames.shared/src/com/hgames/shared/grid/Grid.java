@@ -197,45 +197,6 @@ public class Grid {
 	}
 
 	/**
-	 * Sets {@code ge} as walking in this grid. It must be compatible with the
-	 * stuff at its location.
-	 * 
-	 * @param ge
-	 * @throws IllegalStateException
-	 *             If {@code ge} isn't compatible with the grid.
-	 */
-	public void setWalking(IAnimateElement ge) {
-		final int x = ge.getX();
-		final int y = ge.getY();
-
-		final IStackedGridElements.Stackable there;
-		{
-			final IStackedGridElements there_ = map[x][y];
-			if (there_ == null)
-				there = null;
-			else {
-				if (there_.getKind() == IStackedGridElements.Kind.WALL)
-					throw new IllegalStateException(
-							String.format("Cannot set walking element (%s) on a wall (%s)", ge, there_));
-				there = (IStackedGridElements.Stackable) there_;
-			}
-		}
-
-		final IStackedGridElements novel;
-
-		if (there == null) {
-			novel = new IStackedGridElements.Stackable(config, null, null, ge, null, null, null);
-		} else if (there.getWalker() == null) {
-			novel = there.addWalkerOrRider(ge);
-		} else
-			throw new IllegalStateException(String.format("Cannot set %s walking on %s", ge, there));
-
-		map[x][y] = novel;
-		charMap[x][y] = novel.toDraw(config);
-		lightResistanceMap[x][y] = computeLightResistance(x, y, novel);
-	}
-
-	/**
 	 * Updates the map to draw at {@code (x,y)}.
 	 * 
 	 * <p>

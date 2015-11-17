@@ -13,8 +13,8 @@ import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
-import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.team.ITeam;
 
@@ -48,8 +48,9 @@ public interface IStackedGridElements {
 	public double getResistance();
 
 	/**
-	 * @return Whether this cell can receive a walker when creating the level.
-	 *         If {@code true}, guarantees this isn't a wall.
+	 * @return Whether this cell is eligible to receive a walker when creating
+	 *         the level. If {@code true}, guarantees this isn't a wall (among
+	 *         other things, see implem).
 	 */
 	public boolean canInitiallyPutWalker();
 
@@ -429,9 +430,10 @@ public interface IStackedGridElements {
 				switch (lop.kind) {
 				case GRASS:
 					return gc.getGrass();
+				case WATER:
+					return gc.getWater();
 				case LAVA:
 				case MUD:
-				case WATER:
 					throw Utils.newImplementMeISE();
 				}
 				throw Utils.newUnmatchedISE(lop.kind);
@@ -541,8 +543,8 @@ public interface IStackedGridElements {
 			this.onRack = null;
 		}
 
-		public boolean isArch() {
-			return ge.getSymbol() == Constants.ARCH;
+		public InanimateKind getInaninmateKind() {
+			return ge.getInanimateKind();
 		}
 
 		/**
@@ -662,7 +664,6 @@ public interface IStackedGridElements {
 		public final Kind getKind() {
 			return Kind.WALL;
 		}
-
 	}
 
 }

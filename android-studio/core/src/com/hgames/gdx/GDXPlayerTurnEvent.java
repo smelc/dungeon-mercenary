@@ -15,13 +15,18 @@ public class GDXPlayerTurnEvent extends PlayerTurnEvent {
 
 	@Override
 	public void run() {
-		throw new IllegalStateException(String.format("%s.run() should not be called", getClass()
-				.getSimpleName()));
+		throw new IllegalStateException(
+				String.format("%s.run() should not be called", getClass().getSimpleName()));
 	}
 
 	@Override
-	public PlayerTurnEvent clone() {
+	public PlayerTurnEvent duplicate() {
 		return new GDXPlayerTurnEvent(game, player);
+	}
+
+	@Override
+	public final boolean livesAcrossLevelChange() {
+		return true;
 	}
 
 }

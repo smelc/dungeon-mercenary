@@ -55,6 +55,8 @@ public abstract class PlayerTurnEvent implements IEvent {
 	}
 
 	@Override
-	public abstract PlayerTurnEvent clone();
+	public final boolean isMonsterTurn() {
+		return false;
+	}
 
 }

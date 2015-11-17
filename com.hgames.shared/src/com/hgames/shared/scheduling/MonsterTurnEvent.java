@@ -21,6 +21,7 @@ import com.hgames.shared.team.ITeam;
 
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.LOS;
 import squidpony.squidgrid.Radius;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
@@ -33,7 +34,7 @@ import squidpony.squidmath.Coord;
 public class MonsterTurnEvent implements IEvent {
 
 	protected final IGame<?> game;
-	protected final IAnimateElement monster;
+	public final IAnimateElement monster;
 
 	public MonsterTurnEvent(IGame<?> game, IAnimateElement monster) {
 		this.game = game;
@@ -47,7 +48,7 @@ public class MonsterTurnEvent implements IEvent {
 
 	@Override
 	public @Nullable IEvent next() {
-		return monster.isDead() ? null : clone();
+		return monster.isDead() ? null : duplicate();
 	}
 
 	@Override
@@ -111,7 +112,17 @@ public class MonsterTurnEvent implements IEvent {
 	}
 
 	@Override
-	public MonsterTurnEvent clone() {
+	public final boolean isMonsterTurn() {
+		return true;
+	}
+
+	@Override
+	public final boolean livesAcrossLevelChange() {
+		return false;
+	}
+
+	@Override
+	public MonsterTurnEvent duplicate() {
 		return new MonsterTurnEvent(game, monster);
 	}
 
@@ -281,7 +292,7 @@ public class MonsterTurnEvent implements IEvent {
 		if (current == null)
 			/* Weird */
 			return null;
-		return game.getDetailRNG().getRandomElement(current.getWalkables());
+		return game.getGlobal().detailRNG.getRandomElement(current.getWalkables());
 	}
 
 	protected @Nullable IAnimateElement chooseFreshHuntingTarget0(Level<?> level) {
@@ -290,7 +301,7 @@ public class MonsterTurnEvent implements IEvent {
 		switch (intel) {
 		case DUMB: {
 			final List<IAnimateElement> players = game.getPlayers(true);
-			return players.isEmpty() ? null : game.getDetailRNG().getRandomElement(players);
+			return players.isEmpty() ? null : game.getGlobal().detailRNG.getRandomElement(players);
 		}
 		case NORMAL:
 		case SMART: {
@@ -319,8 +330,8 @@ public class MonsterTurnEvent implements IEvent {
 		assert target != null;
 		final int preferredRange = 1;
 		final List<Coord> path = dMap.findAttackPath((int) Math.round(monster.getRace().getSightDistance()),
-				preferredRange, null, level.getEnemiesOf(team), level.getTeamCoords(team), monster.toCoord(),
-				target);
+				preferredRange, (LOS) null, level.getEnemiesOf(team), level.getTeamCoords(team),
+				monster.toCoord(), target);
 		return path;
 	}
 
@@ -343,6 +354,11 @@ public class MonsterTurnEvent implements IEvent {
 		if (chosen == null)
 			return null;
 		return hasLOS(level, monster, chosen) ? chosen : null;
+	}
+
+	@Override
+	public String toString() {
+		return "Turn of " + monster;
 	}
 
 	private static boolean hasLOS(Level<?> level, IAnimateElement viewer, IAnimateElement target) {

@@ -8,6 +8,7 @@ import com.hgames.shared.color.HColorCenter;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
+import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 
 /**
  * The subtype of {@link ButtonsPanel} that I should always use.

@@ -46,7 +46,7 @@ public class MonsterAIState implements AIState {
 	}
 
 	/**
-	 * @return The monster being targeted.
+	 * @return The monster being targeted or {@code null} if none.
 	 */
 	public @Nullable IAnimateElement getHunted() {
 		return target;

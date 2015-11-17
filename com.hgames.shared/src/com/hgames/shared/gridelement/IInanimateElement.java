@@ -1,5 +1,6 @@
 package com.hgames.shared.gridelement;
 
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
@@ -25,10 +26,6 @@ public interface IInanimateElement extends IGridElement {
 	 */
 	public void setStair(boolean upwards);
 
-	public boolean isArch();
-
-	public boolean isStair();
-
 	/**
 	 * @return The index of the color of this element, in the list returned by
 	 *         {@link ILevelColors#getWalls(ILevelColors.Layer)} for the
@@ -44,6 +41,27 @@ public interface IInanimateElement extends IGridElement {
 	public void setForegroundColor(int colorIdx);
 
 	public void increaseBloodSpatter();
+
+	public InanimateKind getInanimateKind();
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static enum InanimateKind {
+		ARCH, STAIR_UP, STAIR_DOWN, VANILLA;
+
+		public boolean isArchOrStair() {
+			switch(this) {
+			case ARCH:
+			case STAIR_DOWN:
+			case STAIR_UP:
+				return true;
+			case VANILLA:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+	}
 
 	/**
 	 * @author Clément Hurlin
@@ -103,13 +121,17 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
-		public boolean isArch() {
-			return sym == Constants.ARCH;
-		}
-
-		@Override
-		public boolean isStair() {
-			return sym == Constants.STAIR_DOWN || sym == Constants.STAIR_UP;
+		public InanimateKind getInanimateKind() {
+			switch (sym) {
+			case Constants.ARCH:
+				return InanimateKind.ARCH;
+			case Constants.STAIR_DOWN:
+				return InanimateKind.STAIR_DOWN;
+			case Constants.STAIR_UP:
+				return InanimateKind.STAIR_UP;
+			default:
+				return InanimateKind.VANILLA;
+			}
 		}
 
 		@Override

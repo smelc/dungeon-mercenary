@@ -2,14 +2,11 @@ package com.hgames.shared.scheduling;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import com.hgames.shared.SquidLibCandidate;
-
 /**
  * An event, scheduled by {@link Scheduler}.
  * 
  * @author Clément Hurlin
  */
-@SquidLibCandidate
 public interface IEvent extends Runnable {
 
 	/**
@@ -19,8 +16,12 @@ public interface IEvent extends Runnable {
 	public boolean permanent();
 
 	/**
+	 * Except for player events, this method is guaranteed to be called after
+	 * {@link #run()}.
+	 * 
 	 * @return The event to run after this event, or {@code null} if none. Only
-	 *         checked if {@link #permanent()} doesn't hold.
+	 *         checked if {@link #permanent()} doesn't hold (if it does,
+	 *         {@link #duplicate()} is called instead}).
 	 */
 	public @Nullable IEvent next();
 
@@ -36,6 +37,8 @@ public interface IEvent extends Runnable {
 	 */
 	public int getDelay();
 
+	public boolean livesAcrossLevelChange();
+
 	/**
 	 * Execution of this event.
 	 */
@@ -48,10 +51,12 @@ public interface IEvent extends Runnable {
 	 */
 	public boolean isPlayPlayerTurn();
 
+	public boolean isMonsterTurn();
+
 	/**
 	 * @return A clone of this event, ready to be scheduled. Used to schedule
 	 *         the successor of a {@link #permanent()} event.
 	 */
-	public IEvent clone();
+	public @Nullable IEvent duplicate();
 
 }

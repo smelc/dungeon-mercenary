@@ -9,13 +9,13 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
-import com.hgames.gdx.panel.ButtonsPanel;
 import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 
 /**
@@ -54,7 +54,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		final int minVCells = computeVCells(buttonsText);
 		final int minHCells = computeHCells(buttonsText);
 		final int idealVCells = minVCells + buttonsText.size();
-		final int idealHCells = (minHCells * 3) / 2;
+		final int idealHCells = minHCells + 2;
 		int vCells = idealVCells;
 		int hCells = idealHCells;
 

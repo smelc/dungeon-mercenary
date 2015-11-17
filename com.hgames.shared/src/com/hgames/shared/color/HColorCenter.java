@@ -18,6 +18,7 @@ import com.hgames.shared.item.Potion;
 
 import squidpony.IColorCenter;
 import squidpony.panel.IColoredString;
+import squidpony.squidmath.RNG;
 
 /**
  * The color center to depend on.
@@ -89,7 +90,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 * 
 	 * @param igcb
 	 */
-	public void setGridColors(ILevelColors.Builder igcb);
+	public void setLevelColors(ILevelColors.Builder igcb);
 
 	/**
 	 * A skeletal implementation of {@link IColorCenter}. That's the type we
@@ -101,7 +102,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 */
 	public static abstract class Skeleton<T> extends IColorCenter.Skeleton<T> implements HColorCenter<T> {
 
-		protected @Nullable ILevelColors<T> gridColors;
+		protected @Nullable ILevelColors<T> levelColors;
+
+		protected final RNG detail = new RNG();
 
 		protected final T inventoryBorderColor;
 		protected final T inventoryBackgroundColor;
@@ -190,12 +193,12 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					return getColorAE(ae);
 				case INANIMATE:
 					final IInanimateElement ie = (IInanimateElement) ge;
-					if (gridColors == null)
+					if (levelColors == null)
 						throw new IllegalStateException("The color center doesn't know the current level!");
-					if (ie.isArch() || ie.isStair())
+					if (ie.getInanimateKind().isArchOrStair())
 						return item;
 					else
-						return gridColors.getWalls(Layer.FG).get(ie.getForegroundColor());
+						return levelColors.getWalls(Layer.FG).get(ie.getForegroundColor());
 				}
 				throw Utils.newUnmatchedISE(ge.getKind());
 			case LIQUID_OR_PLANT: {
@@ -203,9 +206,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				switch (lop.kind) {
 				case GRASS:
 					return getLevelColors().getGrass(lop.i);
+				case WATER:
+					return detail.getRandomElement(levelColors.getWaters(Layer.FG));
 				case LAVA:
 				case MUD:
-				case WATER:
 					throw new IllegalStateException("TODO CH Implement me");
 				}
 				throw Utils.newUnmatchedISE(lop.kind);
@@ -226,7 +230,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		@Override
 		public ILevelColors<T> getLevelColors() {
-			return gridColors;
+			return levelColors;
 		}
 
 		@Override
@@ -280,10 +284,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		@Override
-		public void setGridColors(ILevelColors.Builder igc) {
-			this.gridColors = new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
+		public void setLevelColors(ILevelColors.Builder igc) {
+			this.levelColors = new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
 					copyOf(igc.empty), copyOf2(igc.lighting), copyOf(igc.grasses), copyOf(igc.healths),
-					copyOf(igc.charge));
+					copyOf(igc.charge), copyOf(igc.waters));
 		}
 
 		@Override

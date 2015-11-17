@@ -22,7 +22,7 @@ public interface IGridConfiguration {
 
 	public boolean isGrass(char c);
 
-	public boolean isWater(char c);
+	public boolean isShallowWater(char c);
 
 	public boolean isTrap(char c);
 
@@ -32,12 +32,16 @@ public interface IGridConfiguration {
 	 */
 	public boolean isWalkable(char c);
 
+	public boolean isWater(char c);
+
 	/**
 	 * @return Characters that depict an empty walkable cell.
 	 */
 	public char getEmpty();
 
 	public char getGrass();
+
+	public char getWater();
 
 	public double getDefaultLightResistance();
 
@@ -60,9 +64,15 @@ public interface IGridConfiguration {
 		}
 
 		@Override
+		public boolean isShallowWater(char c) {
+			/* SquidLib's convention */
+			return c == Constants.SHALLOW_WATER;
+		}
+
+		@Override
 		public boolean isWater(char c) {
 			/* Squidlib's convention */
-			return Constants.WATER == c;
+			return c == getWater();
 		}
 
 		@Override
@@ -78,13 +88,19 @@ public interface IGridConfiguration {
 
 		@Override
 		public char getEmpty() {
-			/* SquidLib's convenition */
+			/* SquidLib's convention */
 			return Constants.DOT;
 		}
 
 		@Override
 		public char getGrass() {
 			return Constants.GRASS;
+		}
+
+		@Override
+		public char getWater() {
+			/* SquidLib's convention */
+			return Constants.WATER;
 		}
 
 		@Override

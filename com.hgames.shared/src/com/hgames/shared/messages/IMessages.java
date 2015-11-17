@@ -69,6 +69,19 @@ public interface IMessages {
 	 */
 	public String[] bumpIntoWall();
 
+	public String bumpIntoArch();
+
+	public String youLooseYourWayAlongTheStairs();
+
+	public String depth(int depth);
+
+	/**
+	 * @param ae
+	 * @param down
+	 * @return Whether {@code ae} is going down the stairs, or up the stairs.
+	 */
+	public String comesFromTheStair(IAnimateElement ae, boolean down);
+
 	/**
 	 * @param you
 	 *            Whether to say {@code You pick up blah...} or
