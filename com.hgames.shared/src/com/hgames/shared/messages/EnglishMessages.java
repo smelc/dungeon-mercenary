@@ -288,6 +288,14 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String wakesUp(IAnimateElement ae) {
+		if (ae.isPlayer())
+			return ae.getName() + " wakes up";
+		else
+			return "The " + presentMonsterKind(ae.getMonsterKind()) + " wakes up";
+	}
+
+	@Override
 	public String inventoryIsFull() {
 		return "Your inventory is full";
 	}
@@ -482,7 +490,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 		case PARALYSIS:
 			return "pink";
 		case TROLL_SLAYING:
-			return "implement me";
+			return "dark green";
 		}
 		throw Utils.newUnmatchedISE(rKind);
 	}

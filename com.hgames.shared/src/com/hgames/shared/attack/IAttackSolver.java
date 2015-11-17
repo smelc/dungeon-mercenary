@@ -8,8 +8,11 @@ import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.AIState;
+import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.monster.MonsterAIState;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -67,6 +70,8 @@ public interface IAttackSolver<T> {
 	 */
 	public static abstract class Skeleton<T> implements IAttackSolver<T> {
 
+		protected final Global global;
+
 		protected final IAnimateElement attacker;
 
 		/**
@@ -85,7 +90,8 @@ public interface IAttackSolver<T> {
 
 		protected final Set<IAnimateElement> doNotTellKill = new HashSet<IAnimateElement>();
 
-		protected Skeleton(IAnimateElement attacker) {
+		protected Skeleton(Global global, IAnimateElement attacker) {
+			this.global = global;
 			this.attacker = attacker;
 		}
 
@@ -131,6 +137,17 @@ public interface IAttackSolver<T> {
 				contributeBloodSpatter(c, damage, Direction.toGoTo(attacker.toCoord(), c));
 			if (wounded.isDead())
 				addKill(wounded);
+			else {
+				final AIState aiState = wounded.getAIState();
+				if (aiState instanceof MonsterAIState) {
+					/* Wake up monster */
+					final MonsterAIState mas = (MonsterAIState) aiState;
+					if (mas.getState() == MonsterAIState.State.SLEEPING) {
+						addInfo(global.messages.wakesUp(wounded), null);
+						mas.setHunting(attacker);
+					}
+				}
+			}
 		}
 
 		@Override

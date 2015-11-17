@@ -146,6 +146,8 @@ public interface IMessages {
 	public String crashesAgainstThe(IAnimateElement blownAway, IAnimateElement crashedInto, boolean dies,
 			boolean crashedIntoDies);
 
+	public String wakesUp(IAnimateElement ae);
+
 	public String inventoryIsFull();
 
 	public String cannotPickup(Item.Kind ik);

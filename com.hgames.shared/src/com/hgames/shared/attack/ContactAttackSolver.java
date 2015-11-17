@@ -50,7 +50,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 * @param attacked
 	 */
 	public ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked) {
-		super(attacker);
+		super(game.getGlobal(), attacker);
 		this.game = game;
 		this.attacked = attacked;
 	}
