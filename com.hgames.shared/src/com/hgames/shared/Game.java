@@ -179,7 +179,7 @@ public abstract class Game<T> implements IGame<T> {
 					 * This call may move 'bumpedInto' (if 'element' has a
 					 * weapon of force for example).
 					 */
-					solveContactAttack(element, bumpedInto);
+					solveAttack(new ContactAttackSolver<T>(this, element, bumpedInto));
 					putMaps(false);
 					return true;
 				}
@@ -193,7 +193,7 @@ public abstract class Game<T> implements IGame<T> {
 					 */
 					return false;
 				else {
-					solveContactAttack(element, other);
+					solveAttack(new ContactAttackSolver<T>(this, element, other));
 					putMaps(false);
 					putStatusPanel(true, false);
 					return true;
@@ -372,15 +372,13 @@ public abstract class Game<T> implements IGame<T> {
 	 * should be done afterwards (info panel + blood spatter + kill list). This
 	 * method is stand alone, it is always valid to call it.
 	 * 
-	 * @param attacker
 	 * @param ias
-	 * @param attacked
-	 * @param direction
-	 *            The attack's direction.
 	 */
-	public void solveAttack(IAnimateElement attacker, IAttackSolver<T> ias, IAnimateElement attacked,
-			@Nullable Direction direction) {
+	private void solveAttack(IAttackSolver<T> ias) {
+		final IAnimateElement attacker = ias.getAttacker();
+
 		ias.solve();
+
 		/* Pour 'ias' animations into {@code this} */
 		pendingAnimations.addAll(ias.getAnimations());
 
@@ -388,8 +386,10 @@ public abstract class Game<T> implements IGame<T> {
 			writeInInfoPanel(info);
 
 		/* Stuff not done by solvers */
-		if (attacked.isDead()) {
-			current.killedJustNow(attacked);
+		for (IAnimateElement killed : ias.getKills()) {
+			current.killedJustNow(killed);
+
+			boolean firstKill = false;
 
 			if (attacker.isPlayer()) {
 				/* Contribute to kill list */
@@ -399,38 +399,46 @@ public abstract class Game<T> implements IGame<T> {
 					killLists.put(attacker, kl);
 					/* The first kill */
 					writeInInfoPanel(global.messages.firstKill(), colorCenter.getMessagesRedish());
+					firstKill = true;
 				}
-				kl.add(attacked.getMonsterKind());
+				kl.add(killed.getMonsterKind());
 			}
+
+			if (!firstKill && ias.tellKill(killed))
+				writeInInfoPanel(global.messages.youKill(killed.getMonsterKind()), null);
 		}
 
-		final int bloodSpatter = ias.getBloodSpatter();
-		if (bloodSpatter == 0)
-			return;
-		if (direction == null)
-			return;
-		final Coord attackedCoord = attacked.toCoord();
 		final Grid grid = current.getGrid();
-		for (int i = 0; i < bloodSpatter; i++) {
-			Direction d = null;
-			switch (global.detailRNG.nextInt(3)) {
-			case 0:
-				d = direction;
-				break;
-			case 1:
-				d = direction.clockwise();
-				break;
-			case 2:
-				d = direction.counterClockwise();
-				break;
-			}
-			if (d == null) {
-				/* Should not happen */
-				assert false;
+
+		for (IAttackSolver.Spatter spatter : ias.getBloodSpatter()) {
+			final int q = spatter.quantity;
+			if (q == 0)
 				continue;
+			Direction d = spatter.d;
+			if (d == null)
+				d = global.detailRNG.getRandomElement(Direction.values());
+			final Coord base = spatter.where;
+			for (int i = 0; i < q; i++) {
+				Direction fly = null;
+				switch (global.detailRNG.nextInt(3)) {
+				case 0:
+					fly = d;
+					break;
+				case 1:
+					fly = d.clockwise();
+					break;
+				case 2:
+					fly = d.counterClockwise();
+					break;
+				}
+				if (fly == null) {
+					/* Should not happen */
+					assert false;
+					continue;
+				}
+				final Coord c = base.translate(fly);
+				grid.increaseBloodSpatter(c.x, c.y);
 			}
-			final Coord c = attackedCoord.translate(d);
-			grid.increaseBloodSpatter(c.x, c.y);
 		}
 	}
 
@@ -585,19 +593,6 @@ public abstract class Game<T> implements IGame<T> {
 	protected abstract IEvent buildPlayerTurnEvent(IAnimateElement player);
 
 	protected abstract T[][] buildFreshColorArray(int width, int height);
-
-	protected void solveContactAttack(IAnimateElement attacker, IAnimateElement attacked) {
-		Direction direction = null;
-		final Coord attackerCoord = attacker.toCoord();
-		final Coord attackedCoord = attacked.toCoord();
-		for (Direction d : Direction.values()) {
-			if (attackedCoord.translate(d).equals(attackerCoord)) {
-				direction = d.opposite();
-				break;
-			}
-		}
-		solveAttack(attacker, new ContactAttackSolver<T>(this, attacker, attacked), attacked, direction);
-	}
 
 	protected final void handleSizeManagerChange() {
 		current.setLayers(buildFreshLayers(sizeManager.getVisibleHorizontalCellsOfMap(),

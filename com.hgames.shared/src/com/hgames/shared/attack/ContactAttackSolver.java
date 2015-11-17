@@ -1,20 +1,31 @@
 package com.hgames.shared.attack;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
+
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IAnimation.AnimationKind;
 import com.hgames.shared.IGame;
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
+import com.hgames.shared.item.IWeaponDamage;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
@@ -27,10 +38,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 	protected final IGame<T> game;
 
-	protected final IAnimateElement attacker;
 	protected final IAnimateElement attacked;
-
-	protected boolean tellKill = true;
 
 	protected boolean forceTriggered = false;
 
@@ -42,8 +50,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 * @param attacked
 	 */
 	public ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked) {
+		super(attacker);
 		this.game = game;
-		this.attacker = attacker;
 		this.attacked = attacked;
 	}
 
@@ -73,10 +81,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		if (attacked.isDead()) {
 			if (attacked.isPlayer())
 				addInfo(IColoredString.Impl.create(msgs.youDie(), game.getColorCenter().getMessagesRedish()));
-			else {
-				if (tellKill && attacker.isPlayer())
-					addInfo(IColoredString.Impl.create(msgs.youKill(attacked.getMonsterKind()), null));
-			}
+			/* else do nothing, it is done by the caller */
 		}
 	}
 
@@ -105,7 +110,18 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		}
 	}
 
+	protected void doDamages(IAnimateElement wounded, int damage, boolean spatter) {
+		super.doDamages(attacker, wounded, damage, spatter);
+	}
+
 	protected void dealDamage(RNG stable, @Nullable IWeapon w) {
+		handleQuietus(w, stable);
+		if (attacked.isDead())
+			/* No need to tell the kill message, quietus did it */
+			return;
+
+		final IMessages msgs = game.getGlobal().messages;
+
 		final int damage;
 		if (w == null)
 			/* Fists: 1-2 */
@@ -113,114 +129,14 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		else
 			damage = w.getDamage().deal(stable);
 
-		final IMessages msgs = game.getGlobal().messages;
-
-		{
-			/* Handling of quietus */
-			final IRunic quietus = w == null ? null : w.getRunicOfKind(IRunic.RunicKind.QUIETUS);
-			if (quietus != null) {
-				final int level = quietus.getLevel();
-				final int probability = IRunic.Util.geometricProbability(level);
-				if (stable.nextInt(101) <= probability) {
-					/* Quietus triggers! */
-					addAnimation(new IAnimation.Standard(AnimationKind.QUIETUS, attacker, attacked, level));
-
-					/* The qietus message will suffice */
-					tellKill = false;
-
-					addInfo(IColoredString.Impl.create(msgs.disappearsIntoTheVoid(attacked),
-							game.getColorCenter().get(IRunic.RunicKind.QUIETUS.getColor())));
-
-					/*
-					 * Kill the attacker directly (do not use damage, we don't
-					 * want some blood spatter.
-					 */
-					attacked.setHealth(0);
-					return;
-				}
-			}
-		}
 		if (0 < damage) {
 			addInfo(IColoredString.Impl.create(msgs.dealtDamageWithTo(attacker, w, attacked), null));
-			doDamages(attacked, damage);
+			doDamages(attacked, damage, true);
 		}
 
-		final boolean adjacent = attacker.toCoord().isAdjacent(attacked.toCoord());
+		handleLightning(w, stable);
 
-		if (!attacked.isDead() && adjacent) {
-			/* Handling of force */
-			final IRunic force = w == null ? null : w.getRunicOfKind(IRunic.RunicKind.FORCE);
-			if (force != null) {
-				final int level = force.getLevel();
-				final int probability = IRunic.Util.geometricProbability(level);
-				final Direction hitDirection = attacker.toCoord().toGoTo(attacked.toCoord());
-				final IStackedGridElements[][] map = game.getCurrentLevel().getGrid().getMap();
-				if (stable.nextInt(101) <= probability) {
-					final int flyingDistance = level * 3;
-
-					int effectiveFlyingDistance = 0;
-					Coord cur = attacked.toCoord();
-					final int mapWidth = map.length;
-					final int mapHeight = mapWidth == 0 ? 0 : map[0].length;
-					IAnimateElement crashedInto = null;
-					for (int i = 0; i < flyingDistance; i++) {
-						final Coord next = cur.translate(hitDirection);
-						if (next.x < 0 || next.y < 0 || mapWidth <= next.x || mapHeight <= next.y)
-							/* Off grid */
-							break;
-						final IStackedGridElements sge = map[next.x][next.y];
-						if (sge.isWall()) {
-							break;
-						}
-						final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
-						if (stack.getWalker() != null) {
-							crashedInto = stack.getWalker();
-							break;
-						}
-						if (stack.getRider() != null) {
-							/*
-							 * Should not happen, because walker should not be
-							 * null
-							 */
-							crashedInto = stack.getRider();
-							break;
-						}
-						cur = next;
-						effectiveFlyingDistance++;
-					}
-
-					if (0 < effectiveFlyingDistance) {
-						/* Force triggers! */
-						forceTriggered = true;
-
-						final T forceColor = game.getColorCenter().get(IRunic.RunicKind.FORCE.getColor());
-
-						addAnimation(new IAnimation.Force(attacker, attacked, cur));
-
-						final int flightDamages = IRunic.Util.forceFlyingDamages(effectiveFlyingDistance);
-
-						if (0 < flightDamages) {
-							doDamages(attacked, flightDamages);
-							final boolean dies = attacked.isDead();
-
-							if (crashedInto != null)
-								doDamages(crashedInto, flightDamages);
-
-							final boolean crashedIntoDies = crashedInto != null && crashedInto.isDead();
-
-							/* Killed by the impact */
-							addInfo(crashedInto == null ? msgs.crashesAgainstTheWall(attacked, dies)
-									: msgs.crashesAgainstThe(attacked, crashedInto, dies, crashedIntoDies),
-									forceColor);
-						} else
-							addInfo(msgs.blownAwayByWeapon(attacked, w), forceColor);
-
-						if (!attacked.isDead())
-							game.getCurrentLevel().move(attacked, cur);
-					}
-				}
-			}
-		}
+		handleForce(w, stable);
 	}
 
 	/**
@@ -289,6 +205,182 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		else {
 			final IArmor a = inventory.getWornArmor();
 			return a == null ? 0 : a.getDefense();
+		}
+	}
+
+	private void handleQuietus(@Nullable IWeapon w, RNG stable) {
+		final IRunic quietus = w == null ? null : w.getRunicOfKind(IRunic.RunicKind.QUIETUS);
+		if (quietus == null || attacked.isDead())
+			return;
+
+		final int level = quietus.getLevel();
+		final int probability = IRunic.Util.geometricProbability(level);
+		if (stable.nextInt(101) <= probability) {
+			/* Quietus triggers! */
+			addAnimation(new IAnimation.Standard(AnimationKind.QUIETUS, attacker, attacked, level));
+
+			/* The qietus message will suffice */
+			doNotTellKill.add(attacked);
+
+			final Global global = game.getGlobal();
+
+			addInfo(IColoredString.Impl.create(global.messages.disappearsIntoTheVoid(attacked),
+					game.getColorCenter().get(IRunic.RunicKind.QUIETUS.getColor())));
+
+			/* 'false': no blood spatter */
+			doDamages(attacked, attacked.getHealth(), false);
+		}
+	}
+
+	private void handleLightning(@Nullable IWeapon w, RNG stable) {
+		if (w == null || attacked.isDead())
+			return;
+
+		final IRunic lightning = w.getRunicOfKind(IRunic.RunicKind.LIGHTNING);
+		if (lightning == null)
+			return;
+
+		final int level = lightning.getLevel();
+		final Set<IAnimateElement> hit = new HashSet<IAnimateElement>();
+		final Level<?> curLevel = game.getCurrentLevel();
+		final IMessages messages = game.getGlobal().messages;
+
+		final IColor c = IRunic.RunicKind.LIGHTNING.getColor();
+		final T tc = game.getColorCenter().get(c);
+
+		final IStackedGridElements[][] map = curLevel.getGrid().getMap();
+		final int width = map.length;
+		final int height = width == 0 ? 0 : map[0].length;
+
+		final List<IAnimation> animations = new ArrayList<IAnimation>(2);
+
+		int max = level;
+		int roll = -1;
+
+		while (roll < max && stable.nextInt(101) <= IRunic.Util.geometricProbability(level)) {
+			roll++;
+			/* Lightning triggers! */
+			IAnimateElement additional = null;
+			if (hit.isEmpty()) {
+				/* First roll */
+				additional = attacked;
+			} else {
+				/*
+				 * Search for an element adjacent to an element already hit
+				 */
+				for (IAnimateElement hitAlready : hit) {
+					final Iterator<Coord> it = new SquidIterators.AroundCounterClockWise(width, height,
+							hitAlready.toCoord());
+					while (it.hasNext()) {
+						final Coord next = it.next();
+						final IStackedGridElements sge = map[next.x][next.y];
+						if (sge.isWall())
+							continue;
+						final IAnimateElement walker = ((IStackedGridElements.Stackable) sge).getWalker();
+						if (walker != null && !hit.contains(walker) && walker != attacker) {
+							additional = walker;
+							break;
+						}
+					}
+				}
+			}
+
+			if (additional == null || additional.isDead())
+				/* Found no additional target */
+				break;
+			final boolean added = hit.add(additional);
+			assert added;
+
+			/* The damages: 1 + level D10 */
+			final int damages = new IWeaponDamage.Dices(1, 10, level).deal(stable);
+			assert 0 < damages;
+			doDamages(additional, damages, true);
+			animations.add(new IAnimation.Tint(additional.toCoord(), c));
+			addInfo(IColoredString.Impl.create(messages.isHitByALightning(additional, additional.isDead()),
+					tc));
+		}
+
+		addAnimation(IAnimation.Sequence.create(animations));
+	}
+
+	private void handleForce(@Nullable IWeapon w, RNG stable) {
+		final boolean adjacent = attacker.toCoord().isAdjacent(attacked.toCoord());
+
+		if (attacked.isDead() || !adjacent)
+			return;
+
+		final IRunic force = w == null ? null : w.getRunicOfKind(IRunic.RunicKind.FORCE);
+		if (force == null)
+			return;
+
+		final IMessages msgs = game.getGlobal().messages;
+
+		final int level = force.getLevel();
+		final int probability = IRunic.Util.geometricProbability(level);
+		final Direction hitDirection = attacker.toCoord().toGoTo(attacked.toCoord());
+		final IStackedGridElements[][] map = game.getCurrentLevel().getGrid().getMap();
+		if (stable.nextInt(101) <= probability) {
+			final int flyingDistance = level * 3;
+
+			int effectiveFlyingDistance = 0;
+			Coord cur = attacked.toCoord();
+			final int mapWidth = map.length;
+			final int mapHeight = mapWidth == 0 ? 0 : map[0].length;
+			IAnimateElement crashedInto = null;
+			for (int i = 0; i < flyingDistance; i++) {
+				final Coord next = cur.translate(hitDirection);
+				if (next.x < 0 || next.y < 0 || mapWidth <= next.x || mapHeight <= next.y)
+					/* Off grid */
+					break;
+				final IStackedGridElements sge = map[next.x][next.y];
+				if (sge.isWall()) {
+					break;
+				}
+				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+				if (stack.getWalker() != null) {
+					crashedInto = stack.getWalker();
+					break;
+				}
+				if (stack.getRider() != null) {
+					/*
+					 * Should not happen, because walker should not be null
+					 */
+					crashedInto = stack.getRider();
+					break;
+				}
+				cur = next;
+				effectiveFlyingDistance++;
+			}
+
+			if (0 < effectiveFlyingDistance) {
+				/* Force triggers! */
+				forceTriggered = true;
+
+				final T forceColor = game.getColorCenter().get(IRunic.RunicKind.FORCE.getColor());
+
+				addAnimation(new IAnimation.Force(attacker, attacked, cur));
+
+				final int flightDamages = IRunic.Util.forceFlyingDamages(effectiveFlyingDistance);
+
+				if (0 < flightDamages) {
+					doDamages(attacked, flightDamages, true);
+					final boolean dies = attacked.isDead();
+
+					if (crashedInto != null)
+						doDamages(crashedInto, flightDamages, true);
+
+					final boolean crashedIntoDies = crashedInto != null && crashedInto.isDead();
+
+					/* Killed by the impact */
+					addInfo(crashedInto == null ? msgs.crashesAgainstTheWall(attacked, dies)
+							: msgs.crashesAgainstThe(attacked, crashedInto, dies, crashedIntoDies),
+							forceColor);
+				} else
+					addInfo(msgs.blownAwayByWeapon(attacked, w), forceColor);
+
+				if (!attacked.isDead())
+					game.getCurrentLevel().move(attacked, cur);
+			}
 		}
 	}
 }

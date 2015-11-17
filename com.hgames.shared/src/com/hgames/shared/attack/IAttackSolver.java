@@ -2,7 +2,9 @@ package com.hgames.shared.attack;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
@@ -10,6 +12,8 @@ import com.hgames.shared.IAnimation;
 import com.hgames.shared.gridelement.IAnimateElement;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
 
 /**
  * How to resolve an attack.
@@ -21,6 +25,8 @@ import squidpony.panel.IColoredString;
  */
 public interface IAttackSolver<T> {
 
+	public IAnimateElement getAttacker();
+
 	/**
 	 * Resolves the attack.
 	 */
@@ -31,7 +37,7 @@ public interface IAttackSolver<T> {
 	 * 
 	 * @return The amount of blood spattered by this attack.
 	 */
-	public int getBloodSpatter();
+	public List<Spatter> getBloodSpatter();
 
 	/**
 	 * This method MUST be called after {@link #solve()}.
@@ -48,9 +54,25 @@ public interface IAttackSolver<T> {
 	public List<IColoredString<T>> getInfos();
 
 	/**
+	 * This method MUST be called after {@link #solve()}.
+	 * 
+	 * @return Elements killed during {@link #solve()}.
+	 */
+	public List<IAnimateElement> getKills();
+
+	public boolean tellKill(IAnimateElement ae);
+
+	/**
 	 * @author Clément Hurlin
 	 */
 	public static abstract class Skeleton<T> implements IAttackSolver<T> {
+
+		protected final IAnimateElement attacker;
+
+		/**
+		 * Elements killed by the call to {@link #solve()}. Lazily allocated.
+		 */
+		private @Nullable List<IAnimateElement> killeds;
 
 		/** Lazily allocated */
 		private @Nullable List<IAnimation> animations;
@@ -59,10 +81,17 @@ public interface IAttackSolver<T> {
 		private @Nullable List<IColoredString<T>> infos;
 
 		/** The amount of blood spatter that this attack causes */
-		protected int bloodSpatter;
+		private @Nullable List<Spatter> bloodSpatter;
 
-		protected Skeleton() {
-			/* Nothing to do */
+		protected final Set<IAnimateElement> doNotTellKill = new HashSet<IAnimateElement>();
+
+		protected Skeleton(IAnimateElement attacker) {
+			this.attacker = attacker;
+		}
+
+		@Override
+		public IAnimateElement getAttacker() {
+			return attacker;
 		}
 
 		@Override
@@ -81,16 +110,40 @@ public interface IAttackSolver<T> {
 				return Collections.unmodifiableList(infos);
 		}
 
-		public void doDamages(IAnimateElement wounded, int damage) {
+		@Override
+		public List<IAnimateElement> getKills() {
+			if (killeds == null)
+				return Collections.emptyList();
+			else
+				return Collections.unmodifiableList(killeds);
+		}
+
+		public void doDamages(IAnimateElement attacker, IAnimateElement wounded, int damage,
+				boolean spatter) {
+			if (wounded.isDead())
+				/* Nothing to do */
+				return;
 			final int before = wounded.getHealth();
 			final int after = before - damage;
 			wounded.setHealth(after);
-			contributeBloodSpatter(damage);
+			final Coord c = wounded.toCoord();
+			if (spatter)
+				contributeBloodSpatter(c, damage, Direction.toGoTo(attacker.toCoord(), c));
+			if (wounded.isDead())
+				addKill(wounded);
 		}
 
 		@Override
-		public int getBloodSpatter() {
-			return bloodSpatter;
+		public List<IAttackSolver.Spatter> getBloodSpatter() {
+			if (bloodSpatter == null)
+				return Collections.emptyList();
+			else
+				return Collections.unmodifiableList(bloodSpatter);
+		}
+
+		@Override
+		public boolean tellKill(IAnimateElement ae) {
+			return !doNotTellKill.contains(ae);
 		}
 
 		protected void addAnimation(IAnimation a) {
@@ -111,37 +164,44 @@ public interface IAttackSolver<T> {
 			infos.add(IColoredString.Impl.create(info, c));
 		}
 
+		protected void addKill(IAnimateElement ae) {
+			if (killeds == null)
+				killeds = new ArrayList<IAnimateElement>(1);
+			killeds.add(ae);
+		}
+
 		/**
-		 * Contribute to blood spatter.
+		 * Contributes to blood spatter.
 		 * 
 		 * @param damages
 		 *            The damages done.
 		 */
-		private void contributeBloodSpatter(int damages) {
-			bloodSpatter += damages < 7 ? 1 : (damages / 7);
+		protected void contributeBloodSpatter(Coord where, int damages, @Nullable Direction d) {
+			addSpatter(new Spatter(where, damages < 7 ? 1 : (damages / 7), d));
+		}
+
+		private void addSpatter(Spatter spatter) {
+			if (bloodSpatter == null)
+				bloodSpatter = new ArrayList<Spatter>();
+			bloodSpatter.add(spatter);
 		}
 
 	}
 
 	/**
-	 * An attack solver that just deals some damages.
-	 * 
 	 * @author Clément Hurlin
-	 * @param <T>
 	 */
-	public class DamageDealer<T> extends Skeleton<T> {
+	public static class Spatter {
 
-		protected final IAnimateElement wounded;
-		protected final int damages;
+		public final Coord where;
+		/** {@code null} means the direction must be chosen randomly */
+		public final Direction d;
+		public final int quantity;
 
-		public DamageDealer(IAnimateElement wounded, int damages) {
-			this.wounded = wounded;
-			this.damages = damages;
-		}
-
-		@Override
-		public void solve() {
-			doDamages(wounded, damages);
+		public Spatter(Coord where, int quantity, @Nullable Direction d) {
+			this.where = where;
+			this.quantity = quantity;
+			this.d = d;
 		}
 
 	}

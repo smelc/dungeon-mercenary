@@ -125,6 +125,7 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 		bp.buttonMargin = 0;
 
 		stage.addActor(bp);
+		stage.setKeyboardFocus(bp);
 
 		/*
 		 * Do not put margins yet, because 'bp' position isn't set (see call to

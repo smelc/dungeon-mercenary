@@ -129,6 +129,8 @@ public interface IMessages {
 
 	public String blownAwayByWeapon(IAnimateElement pushed, IWeapon w);
 
+	public String isHitByALightning(IAnimateElement hit, boolean dies);
+
 	/**
 	 * @param dies
 	 *            Whether {@code blownAway} dies.

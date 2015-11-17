@@ -77,7 +77,11 @@ public final class GDXGame extends Game<Color> {
 
 	protected int nextLayerIndex;
 
-	/** The extra being displayed now, if any */
+	/**
+	 * The extra being displayed now, if any. For the moment, it can be an
+	 * {@link InventoryPanel} or a {@link AddRunicPanel}. If a new type is
+	 * added, then every place marked "(ExtraPanelExtend)" should be checked.
+	 */
 	protected Actor extraPanel = null;
 
 	protected InputProcessor inputProcessor;
@@ -296,6 +300,7 @@ public final class GDXGame extends Game<Color> {
 
 		stage.addActor(inventoryPanel);
 		extraPanel = inventoryPanel;
+		stage.setKeyboardFocus(extraPanel);
 	}
 
 	@Override
@@ -306,6 +311,7 @@ public final class GDXGame extends Game<Color> {
 
 		final AddRunicPanel arp = new AddRunicPanel(this, player, toPut);
 		extraPanel = arp;
+		stage.setKeyboardFocus(extraPanel);
 		arp.borderMargin = sizeManager.cellWidth / 4;
 
 		/*
@@ -504,6 +510,7 @@ public final class GDXGame extends Game<Color> {
 
 		/* It got disposed by 'stage.dispose()' */
 		extraPanel = null;
+		stage.setKeyboardFocus(null);
 
 		/* Change size */
 		sizeManager = sizeManager.clone(offset);
@@ -568,6 +575,7 @@ public final class GDXGame extends Game<Color> {
 		/* Generic stuff */
 		actors.removeValue(extraPanel, true);
 		extraPanel = null;
+		stage.setKeyboardFocus(null);
 	}
 
 	@Override

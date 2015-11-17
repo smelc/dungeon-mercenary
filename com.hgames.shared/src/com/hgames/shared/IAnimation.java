@@ -1,6 +1,8 @@
 package com.hgames.shared;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 import com.hgames.shared.color.IColor;
@@ -23,10 +25,14 @@ public interface IAnimation {
 	public static enum AnimationKind {
 		/** Kind corresponding to {@link IAnimation.Force}. */
 		FORCE,
+		/** Kind corresponding to {@link IAnimation.Nine}. */
+		NINE,
+		/** Kind corresponding to {@link IAnimation.Sequence}. */
+		SEQUENCE,
+		/** Kind corresponding to {@link IAnimation.Tint}. */
+		TINT,
 		/** Kind corresponding to {@link IAnimation.Standard}. */
 		QUIETUS,
-		/** Kind corresponding to {@link IAnimation.Nine}. */
-		NINE;
 	}
 
 	/**
@@ -48,6 +54,55 @@ public interface IAnimation {
 			return kind;
 		}
 
+	}
+
+	/**
+	 * An animation that does multiple animations in sequence.
+	 * 
+	 * @author Clément Hurlin
+	 */
+	public static class Sequence extends Skeleton {
+
+		protected final List<IAnimation> subs;
+
+		protected Sequence(Collection<? extends IAnimation> subs) {
+			super(AnimationKind.SEQUENCE);
+			this.subs = new ArrayList<IAnimation>(subs);
+		}
+
+		public int isEmpty() {
+			return subs.size();
+		}
+
+		public List<IAnimation> getSubs() {
+			return Collections.unmodifiableList(subs);
+		}
+
+		public static IAnimation create(Collection<? extends IAnimation> animations) {
+			switch (animations.size()) {
+			case 0:
+				return new Sequence(Collections.emptyList());
+			case 1:
+				return animations.iterator().next();
+			default:
+				return new IAnimation.Sequence(animations);
+			}
+		}
+	}
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static class Tint extends Skeleton {
+
+		public final Coord target;
+		public final IColor tint;
+
+		public Tint(Coord target, IColor tint) {
+			super(AnimationKind.TINT);
+			this.target = target;
+			this.tint = tint;
+		}
 	}
 
 	/**

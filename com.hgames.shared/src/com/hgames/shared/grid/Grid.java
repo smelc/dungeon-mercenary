@@ -335,7 +335,7 @@ public class Grid {
 	 * @param y
 	 */
 	public void increaseBloodSpatter(int x, int y) {
-		if (x < map.length && y < map[0].length)
+		if (0 <= x && x < map.length && 0 <= y && y < map[0].length)
 			map[x][y].increaseBloodSpatter();
 	}
 

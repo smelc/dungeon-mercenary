@@ -59,6 +59,13 @@ public class GDXInputProcessor implements InputProcessor {
 			/* Do nothing */
 			return true;
 
+		final Stage stage = game.getStage();
+		if (stage != null) {
+			final boolean handled = stage.keyTyped(character);
+			if (handled)
+				return true;
+		}
+
 		final boolean lost = game.getPlayers(true).isEmpty();
 
 		final Direction d = ki.getDirection(character);

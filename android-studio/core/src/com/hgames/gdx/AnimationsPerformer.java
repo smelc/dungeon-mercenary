@@ -8,6 +8,7 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.shared.IAnimation;
+import com.hgames.shared.IAnimation.AnimationKind;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -54,11 +55,20 @@ public class AnimationsPerformer {
 
 		// resetLightsPanel();
 
-		for (IAnimation todo : todos)
-			perform(todo);
+		for (IAnimation todo : todos) {
+			if (todo.getAnimationKind() == AnimationKind.SEQUENCE) {
+				float delay = 0f;
+				for (IAnimation sub : ((IAnimation.Sequence) todo).getSubs()) {
+					perform(sub, delay);
+					delay += DEFAULT_DURATION;
+				}
+
+			} else
+				perform(todo, 0f);
+		}
 	}
 
-	private void perform(IAnimation todo) {
+	private void perform(IAnimation todo, float delay) {
 		if (todo == null) {
 			Gdx.app.log(Tags.ANIMATIONS,
 					"received a null " + IAnimation.class.getSimpleName() + " animation. Skipping it.");
@@ -78,19 +88,6 @@ public class AnimationsPerformer {
 		final int viewPortHeight = game.mapLightsPanel.gridHeight();
 
 		switch (todo.getAnimationKind()) {
-		case QUIETUS:
-			final IAnimation.Standard a = (IAnimation.Standard) todo;
-			source = a.source.toCoord();
-			target = a.target.toCoord();
-			if (!source.isAdjacent(target))
-				return;
-			final int strength = a.strength;
-			final Direction d = source.toGoTo(target);
-			/* A copy, to be mutable for #filterWalls */
-			application = new IAOE.ExplosionAOE(target, d, strength < 2 ? strength : 2).effect();
-			filterWalls(application);
-			tinter = cc.get(IRunic.RunicKind.QUIETUS.getColor());
-			break;
 		case FORCE:
 			final IAnimation.Force f = (IAnimation.Force) todo;
 			tinter = cc.get(IRunic.RunicKind.FORCE.getColor());
@@ -112,6 +109,29 @@ public class AnimationsPerformer {
 			application = nine.effect();
 			filterWalls(application);
 			break;
+		case QUIETUS:
+			final IAnimation.Standard a = (IAnimation.Standard) todo;
+			source = a.source.toCoord();
+			target = a.target.toCoord();
+			if (!source.isAdjacent(target))
+				return;
+			final int strength = a.strength;
+			final Direction d = source.toGoTo(target);
+			/* A copy, to be mutable for #filterWalls */
+			application = new IAOE.ExplosionAOE(target, d, strength < 2 ? strength : 2).effect();
+			filterWalls(application);
+			tinter = cc.get(IRunic.RunicKind.QUIETUS.getColor());
+			break;
+		case SEQUENCE:
+			System.err.println("AnimationsPerformer: This case should have been handled in the caller");
+			return;
+		case TINT: {
+			final IAnimation.Tint t = (IAnimation.Tint) todo;
+			application = new IAOE.ExplosionAOE(t.target, Direction.NONE, 1).effect();
+			filterWalls(application);
+			tinter = cc.get(t.tint);
+			break;
+		}
 		}
 
 		if (application == null)
@@ -135,12 +155,16 @@ public class AnimationsPerformer {
 			if (viewPortHeight <= y)
 				/* Outside the viewport */
 				continue;
-			put(x, y, tinter, cnd.d);
+			put(x, y, tinter, cnd.d, delay);
 		}
 	}
 
-	private void put(int x, int y, Color tinter, double d) {
-		game.mapBGPanel.tint(x, y, tinter, DEFAULT_DURATION);
+	private void put(int x, int y, Color tinter, double d, float delay) {
+		/*
+		 * If the last argument is changed, the handling of Sequence should be
+		 * too
+		 */
+		game.mapBGPanel.tint(delay, x, y, tinter, DEFAULT_DURATION);
 	}
 
 	/**

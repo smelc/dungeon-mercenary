@@ -253,6 +253,12 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String isHitByALightning(IAnimateElement hit, boolean dies) {
+		return "The " + presentMonsterKind(hit.getMonsterKind()) + " is struck by a lightning"
+				+ (dies ? " and dies" : "");
+	}
+
+	@Override
 	public String crashesAgainstTheWall(IAnimateElement blownAway, boolean dies) {
 		String start = "Blown away by your hit, the " + presentMonsterKind(blownAway.getMonsterKind())
 				+ " crashes against the wall";
