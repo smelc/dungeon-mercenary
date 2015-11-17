@@ -55,8 +55,7 @@ public class GDXInputProcessor implements InputProcessor {
 			return false;
 		}
 
-		final boolean isFadingOut = game.looseHandler != null;
-		if (isFadingOut)
+		if (game.lost)
 			/* Do nothing */
 			return true;
 
@@ -119,8 +118,7 @@ public class GDXInputProcessor implements InputProcessor {
 		if (stage == null)
 			return warnNullStage();
 		else {
-			final boolean isFadingOut = game.looseHandler != null;
-			if (isFadingOut)
+			if (game.lost)
 				/* Do nothing */
 				return true;
 
@@ -174,8 +172,7 @@ public class GDXInputProcessor implements InputProcessor {
 			return false;
 		}
 
-		final boolean isFadingOut = game.looseHandler != null;
-		if (isFadingOut)
+		if (game.lost)
 			/* Do nothing */
 			return true;
 

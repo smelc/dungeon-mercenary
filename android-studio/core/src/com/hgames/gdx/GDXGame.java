@@ -14,6 +14,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.input.HInputListener;
@@ -84,8 +85,7 @@ public final class GDXGame extends Game<Color> {
 	/** The resume/save/quit screen, if being shown */
 	protected ResumeSaveQuitScreen rsqs;
 
-	@Nullable
-	LooseHandler looseHandler;
+	boolean lost = false;
 
 	public GDXGame(AbstractScreen<Color> gameScreen, GDXGameInput gi) {
 		super(new GameInput<Color>(gi.title, gi.global, gi.screenSize, gi.desiredMapCellSize, gi.colorCenter,
@@ -132,19 +132,6 @@ public final class GDXGame extends Game<Color> {
 		if (rsqs != null) {
 			if (rsqs.isActing())
 				rsqs.render(delta);
-			return;
-		}
-
-		if (looseHandler != null && !rNeeds.hasSomething()) {
-			/*
-			 * If rNeeds.hasSomething, that's because the LooseHandler faded out
-			 * a cell; we'll draw it and this call and reach this point at the
-			 * next rendering.
-			 */
-			if (looseHandler.done)
-				quit();
-			else
-				looseHandler.render(delta);
 			return;
 		}
 
@@ -224,7 +211,24 @@ public final class GDXGame extends Game<Color> {
 			/* Flush */
 			render(0L);
 		}
-		looseHandler = new LooseHandler(this);
+
+		final float duration = 1.5f;
+
+		final int hcells = sizeManager.getVisibleHorizontalCellsOfMap();
+		final int vcells = sizeManager.getVisibleVerticallCellsOfMap();
+		for (int x = 0; x < hcells; x++) {
+			for (int y = 0; y < vcells; y++)
+				mapLightsPanel.fade(x, y, colorCenter.getBlack(), duration);
+		}
+
+		mapBGPanel.addAction(Actions.delay(duration, Actions.run(new Runnable() {
+			@Override
+			public void run() {
+				GDXGame.this.quit();
+			}
+		})));
+
+		lost = true;
 	}
 
 	/**
