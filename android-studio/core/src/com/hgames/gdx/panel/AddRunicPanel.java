@@ -107,7 +107,7 @@ public class AddRunicPanel extends ConcreteButtonsPanel {
 			/* Do the change */
 			player.getInventory().replace(item, updated);
 			/* Then remove runic from grid */
-			final Grid grid = game.getCurrentLevel().getGrid();
+			final Grid grid = game.getCurrentLevel().grid;
 			final IStackedGridElements[][] map = grid.getMap();
 			final IStackedGridElements sge = map[where.x][where.y];
 			final boolean rmed;

@@ -12,6 +12,7 @@ import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.team.ITeam;
 
 /**
@@ -253,6 +254,11 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
+		public IGuardable toIGuardable() {
+			return chestState == null || chestState.item == null ? null : chestState;
+		}
+
+		@Override
 		public final IGridElement.Kind getKind() {
 			return IGridElement.Kind.INANIMATE;
 		}
@@ -272,7 +278,7 @@ public interface IInanimateElement extends IGridElement {
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static class ChestState {
+	public static class ChestState implements IGuardable {
 
 		protected final char empty;
 		protected final char filled;
@@ -308,6 +314,12 @@ public interface IInanimateElement extends IGridElement {
 		public char getSymbol() {
 			return openedByPlayer() ? (item == null ? empty : filled) : filled;
 		}
+
+		@Override
+		public GuardableKind getGuardableKind() {
+			return GuardableKind.CHEST;
+		}
+
 	}
 
 }

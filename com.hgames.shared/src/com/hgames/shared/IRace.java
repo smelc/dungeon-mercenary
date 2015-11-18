@@ -113,6 +113,7 @@ public interface IRace {
 	 * @author Clément Hurlin
 	 */
 	public static enum Intelligence {
+		/** Dumb monsters cannot guard stuff */
 		DUMB, NORMAL, SMART;
 
 		/**

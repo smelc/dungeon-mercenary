@@ -248,7 +248,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final IColor c = IRunic.RunicKind.LIGHTNING.getColor();
 		final T tc = game.getColorCenter().get(c);
 
-		final IStackedGridElements[][] map = curLevel.getGrid().getMap();
+		final IStackedGridElements[][] map = curLevel.grid.getMap();
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
@@ -318,7 +318,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final int level = force.getLevel();
 		final int probability = IRunic.Util.geometricProbability(level);
 		final Direction hitDirection = attacker.toCoord().toGoTo(attacked.toCoord());
-		final IStackedGridElements[][] map = game.getCurrentLevel().getGrid().getMap();
+		final IStackedGridElements[][] map = game.getCurrentLevel().grid.getMap();
 		if (stable.nextInt(101) <= probability) {
 			final int flyingDistance = level * 3;
 

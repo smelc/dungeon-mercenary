@@ -1,15 +1,16 @@
 package com.hgames.shared.gridelement;
 
-import squidpony.squidmath.Coord;
-
 import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.monster.IGuardableProvider;
+
+import squidpony.squidmath.Coord;
 
 /**
  * Something that is on the grid.
  * 
  * @author churlin
  */
-public interface IGridElement extends IColorProvider {
+public interface IGridElement extends IColorProvider, IGuardableProvider {
 
 	/**
 	 * @return The x-coordinate.

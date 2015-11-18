@@ -44,9 +44,7 @@ public abstract class ItemSolver<T extends Item> {
 			/* Weird */
 			return RedrawNeeds.NONE;
 
-		/* We need to find a position where to drop the item */
-		final Grid grid = level.getGrid();
-		IStackedGridElements[][] map = grid.getMap();
+		IStackedGridElements[][] map = level.grid.getMap();
 
 		final Coord aec = ae.toCoord();
 		boolean first = true;
@@ -70,7 +68,7 @@ public abstract class ItemSolver<T extends Item> {
 				continue;
 			/* Can do */
 			final IStackedGridElements novel = stack.add(null, null, null, item, null);
-			grid.set(x, y, novel);
+			level.grid.set(x, y, novel);
 			removeFromInventory();
 			game.writeInInfoPanel(game.getGlobal().messages.youDrop(item), null);
 			return new RedrawNeeds(true, !first, false);

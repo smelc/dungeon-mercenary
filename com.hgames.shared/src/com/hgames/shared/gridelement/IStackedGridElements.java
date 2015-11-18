@@ -14,8 +14,8 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.IGridConfiguration;
-import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.team.ITeam;
 
 import squidpony.squidgrid.Direction;
@@ -53,6 +53,8 @@ public interface IStackedGridElements {
 	 *         other things, see implem).
 	 */
 	public boolean canInitiallyPutWalker();
+
+	public @Nullable IGuardable getGuardable();
 
 	/**
 	 * This method's result is not cached. You should try to avoid calling it
@@ -233,6 +235,11 @@ public interface IStackedGridElements {
 		 */
 		public @Nullable IGridElement getBelowFloor() {
 			return below;
+		}
+
+		@Override
+		public @Nullable IGuardable getGuardable() {
+			return below == null ? null : below.toIGuardable();
 		}
 
 		@Override
@@ -607,6 +614,11 @@ public interface IStackedGridElements {
 					return ge;
 			} else
 				return onRack;
+		}
+
+		@Override
+		public @Nullable IGuardable getGuardable() {
+			return ge.toIGuardable();
 		}
 
 		@Override

@@ -14,7 +14,6 @@ import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
@@ -213,6 +212,9 @@ public abstract class Game<T> implements IGame<T> {
 					writeInInfoPanel(global.messages.bumpIntoArch(), null);
 					return false;
 				case CHEST: {
+					if (!element.isPlayer())
+						/* Consume turn, yeah whatever; it is a monster */
+						return true;
 					final ChestState chestState = bimr.w.ge.getChestState();
 					assert chestState != null;
 					final @Nullable Item item = chestState.getItem();
@@ -229,7 +231,7 @@ public abstract class Game<T> implements IGame<T> {
 					}
 					chestState.addOpenedBy(element.getTeam());
 					/* Update cache */
-					current.getGrid().set(bimr.w.getX(), bimr.w.getY(), bimr.w);
+					current.grid.set(bimr.w.getX(), bimr.w.getY(), bimr.w);
 					putMaps(false);
 					/* Turn is consumed if the chest got opened */
 					return !wasOpened;
@@ -265,7 +267,7 @@ public abstract class Game<T> implements IGame<T> {
 				inventory.add(item);
 				bifrmr.wall.replaceItemOnRack(null);
 				final Coord rack = element.toCoord().translate(d);
-				current.getGrid().updateCharMap(rack.x, rack.y);
+				current.grid.updateCharMap(rack.x, rack.y);
 				if (element.isPlayer()) {
 					writeInInfoPanel(
 							global.messages.pickUpOnRack(players.size() == 1, element.getName(), item), null);
@@ -287,11 +289,10 @@ public abstract class Game<T> implements IGame<T> {
 					final Item item = (Item) cgmr.iot;
 					final boolean done = pickup(element, item, dest, true);
 					if (done) {
-						final Grid grid = current.getGrid();
-						final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) grid
+						final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) current.grid
 								.getMap()[dest.x][dest.y];
 						assert stack.getOnFloor() == item;
-						grid.set(dest.x, dest.y, stack.remove(false, false, false, true, false));
+						current.grid.set(dest.x, dest.y, stack.remove(false, false, false, true, false));
 					}
 				} else {
 					assert cgmr.iot.isTrap();
@@ -418,8 +419,6 @@ public abstract class Game<T> implements IGame<T> {
 				writeInInfoPanel(global.messages.youKill(killed.getMonsterKind()), null);
 		}
 
-		final Grid grid = current.getGrid();
-
 		for (IAttackSolver.Spatter spatter : ias.getBloodSpatter()) {
 			final int q = spatter.quantity;
 			if (q == 0)
@@ -447,7 +446,7 @@ public abstract class Game<T> implements IGame<T> {
 					continue;
 				}
 				final Coord c = base.translate(fly);
-				grid.increaseBloodSpatter(c.x, c.y);
+				current.grid.increaseBloodSpatter(c.x, c.y);
 			}
 		}
 	}

@@ -43,6 +43,7 @@ import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.IMonsterGenerator;
+import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
@@ -89,7 +90,7 @@ public class Level<T> {
 	 * This is the refined version of rawMap, where there are different types of
 	 * walls. This is the map to draw in the panel.
 	 */
-	protected final Grid grid;
+	public final Grid grid;
 
 	/** The arch if the first level, otherwise the upward stair */
 	public final Coord start;
@@ -126,7 +127,10 @@ public class Level<T> {
 	 */
 	protected final Map<ITeam, HashSet<Coord>> teamToCoords = new HashMap<ITeam, HashSet<Coord>>(2);
 
-	/** All {@link IGridElement}s in this level, excluding players. */
+	/**
+	 * All {@link IGridElement}s in this level, excluding players and
+	 * uninteresting walls. It includes dead monsters.
+	 */
 	protected ArrayList<IGridElement> allElements = new ArrayList<IGridElement>(64);
 
 	/** The last result of the computation of the player's fov */
@@ -134,6 +138,8 @@ public class Level<T> {
 
 	/** Fogs of war, by decreasing darkness */
 	protected final List<T> fows;
+
+	protected final List<Coord> chests = new ArrayList<Coord>();
 
 	protected final StepEffect stepEffect;
 
@@ -738,6 +744,19 @@ public class Level<T> {
 	}
 
 	/**
+	 * @param c
+	 * @return The monster guarding {@code c}, if any.
+	 */
+	public @Nullable IAnimateElement getGuardian(Coord c) {
+		for (IAnimateElement ae : monsters) {
+			final MonsterAIState aiState = (MonsterAIState) ae.getAIState();
+			if (c.equals(aiState.getGuarded()))
+				return ae;
+		}
+		return null;
+	}
+
+	/**
 	 * @param players
 	 * @param c
 	 * @return {@code true} if {@code c} is known by a member of {@code players}
@@ -756,13 +775,6 @@ public class Level<T> {
 
 	public char[][] getRawMap() {
 		return rawMap;
-	}
-
-	/**
-	 * @return This level's grid.
-	 */
-	public Grid getGrid() {
-		return grid;
 	}
 
 	/**
@@ -1052,7 +1064,10 @@ public class Level<T> {
 						final IStackedGridElements.Wall novel = new IStackedGridElements.Wall(GridElements
 								.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item), null);
 						grid.set(x, y, novel);
-						System.out.println("Placed a chest at " + x + "," + y + " containing " + item);
+						chests.add(walkable);
+						allElements.add(novel.ge);
+						// System.out.println("Placed a chest at " + x + "," + y
+						// + " containing " + item);
 						continue nextChest;
 					}
 				}

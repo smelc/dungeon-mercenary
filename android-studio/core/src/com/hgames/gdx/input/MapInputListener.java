@@ -106,7 +106,7 @@ public class MapInputListener extends InputListener {
 		/* y can be negative when this is called from the info panel */
 
 		if (Global.DEBUG && 0 <= y) {
-			final IStackedGridElements[][] map = l.getGrid().getMap();
+			final IStackedGridElements[][] map = l.grid.getMap();
 			{
 				final int w = map.length;
 				if (w <= x) {
@@ -120,7 +120,7 @@ public class MapInputListener extends InputListener {
 				}
 			}
 
-			final IStackedGridElements sge = l.getGrid().getMap()[x][y];
+			final IStackedGridElements sge = map[x][y];
 			if (sge.isWall())
 				return;
 			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;

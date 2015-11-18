@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Queue;
 
+import org.eclipse.jdt.annotation.Nullable;
+
 /**
  * @author Clément Hurlin
  */
@@ -92,6 +94,12 @@ public class Utils {
 	public static <T> ArrayList<T> newArrayListWithCapacity(int c) {
 		final ArrayList<T> l = new ArrayList<T>(c);
 		return l;
+	}
+
+	public static <T> ArrayList<T> newSingletonArrayList(@Nullable T t) {
+		final ArrayList<T> result = new ArrayList<T>(1);
+		result.add(t);
+		return result;
 	}
 
 	public static <T> ArrayList<T> newArrayList(Iterator<? extends T> it) {

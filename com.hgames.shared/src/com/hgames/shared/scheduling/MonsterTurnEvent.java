@@ -1,5 +1,6 @@
 package com.hgames.shared.scheduling;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
@@ -16,6 +17,8 @@ import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.monster.IGuardable;
+import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.team.ITeam;
 
@@ -25,6 +28,7 @@ import squidpony.squidgrid.LOS;
 import squidpony.squidgrid.Radius;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * The event that makes a monster take its turn.
@@ -35,6 +39,8 @@ public class MonsterTurnEvent implements IEvent {
 
 	protected final IGame<?> game;
 	public final IAnimateElement monster;
+
+	protected final int GUARDING_DISTANCE = 4;
 
 	public MonsterTurnEvent(IGame<?> game, IAnimateElement monster) {
 		this.game = game;
@@ -69,35 +75,65 @@ public class MonsterTurnEvent implements IEvent {
 		final MonsterAIState mas = (MonsterAIState) monster.getAIState();
 
 		switch (mas.getState()) {
+		case GUARDING: {
+			final Coord guarded = mas.getGuarded();
+			final IGuardable ig = guarded == null ? null
+					: level.grid.getMap()[guarded.x][guarded.y].getGuardable();
+			if (ig == null) {
+				/* Happens if guarding becomes uninteresting */
+				startWander(level, mas, chooseWanderingTarget());
+			} else {
+				final IAnimateElement hunted = mas.getHunted();
+				if (hunted == null)
+					/* Continue guarding */
+					tryGuarding(mas);
+				else {
+					if (!tryHuntingWhenGuarding(hunted))
+						/* Looks like I should guard after all */
+						tryGuarding(mas);
+					/* else I hunted */
+				}
+			}
+			return;
+		}
+		case HUNTING: {
+			tryHunting(mas);
+			return;
+		}
 		case SLEEPING:
 			/* Nothing to do */
 			return;
-		case HUNTING: {
-			final IAnimateElement hunted = mas.getHunted();
-			if (hunted != null)
-				tryHunting(level, mas);
-			else
-				/* FIXME CH doh ? */
-				;
-			return;
-		}
 		case WANDERING: {
 			final IAnimateElement hunted = chooseFreshHuntingTarget(level);
 			if (hunted == null) {
-				@Nullable
-				Coord target = mas.getPathEnd();
-				final boolean novel = target == null || target.equals(monster.toCoord());
-				if (novel)
-					/*
-					 * Monster has no target, or reached its existing target.
-					 * Choose a new one.
-					 */
-					target = chooseWanderingTarget();
-				/* Wander */
-				if (novel)
-					startWander(level, mas, target);
-				else
-					tryWander(level, mas, false);
+				/* Let's see if this monster could guard something */
+				final Coord g = chooseFreshGuardingTarget(level);
+				if (g == null) {
+					/* Cannot hunt, cannot guard; let's keep wandering */
+					@Nullable
+					Coord target = mas.getPathEnd();
+					final boolean novel = target == null || target.equals(monster.toCoord());
+					if (novel)
+						/*
+						 * Monster has no target, or reached its existing
+						 * target. Choose a new one.
+						 */
+						target = chooseWanderingTarget();
+					/* Wander */
+					if (novel)
+						startWander(level, mas, target);
+					else
+						tryWander(level, mas, false);
+				} else {
+					/* Monster starts guarding g */
+					/* Let's reach 'g' first */
+					mas.setGuarding(g);
+					final List<Coord> path = findPathLarge(level, g, GUARDING_DISTANCE);
+					if (path == null || path.isEmpty())
+						return;
+					mas.setPath(path);
+					followPath(level, mas, false);
+				}
 			} else
 				startHunting(level, mas, hunted);
 			return;
@@ -140,8 +176,19 @@ public class MonsterTurnEvent implements IEvent {
 		tryWander(level, mas, true);
 	}
 
+	protected void tryGuarding(MonsterAIState mas) {
+		final boolean increaseFrustration = tryGuarding0(mas);
+		if (increaseFrustration) {
+			mas.incFrustation();
+			if (mas.tooMuchFrustrated())
+				/* Stop guarding */
+				mas.setWandering(null);
+		} else
+			mas.resetFrustration();
+	}
+
 	protected void tryWander(Level<?> level, MonsterAIState mas, boolean initial) {
-		final boolean increaseFrustation = tryWander0(level, mas, true, false);
+		final boolean increaseFrustation = followPath(level, mas, false);
 		if (increaseFrustation) {
 			mas.incFrustation();
 			if (mas.tooMuchFrustrated())
@@ -151,15 +198,57 @@ public class MonsterTurnEvent implements IEvent {
 	}
 
 	/**
-	 * @param initial
-	 *            Whether the monster started wandering now.
-	 * @return Whether frustation must be increased.
+	 * @return Whether frustration should be increased
 	 */
-	private boolean tryWander0(Level<?> level, MonsterAIState mas, boolean initial, boolean rec) {
+	private boolean tryGuarding0(MonsterAIState mas) {
+		assert mas.getGuarded() != null;
+		Coord peek = mas.peekPath();
+		if (peek == null || peek.isAdjacent(mas.getGuarded()))
+			/* No path, or path reached 'guarded' */
+			mas.setPath(findGuardingPath(mas));
+		peek = mas.peekPath();
+		if (peek == null) {
+			doRandomMove();
+			return true;
+		}
+		return followPath(game.getCurrentLevel(), mas, false);
+	}
+
+	/**
+	 * @return Whether hunting was chosen
+	 */
+	private boolean tryHuntingWhenGuarding(IAnimateElement hunted) {
+		final MonsterAIState mas = (MonsterAIState) monster.getAIState();
+		/* Should I hunt or should I guard ? */
+		final Coord guarded = mas.getGuarded();
+		final Coord me = monster.toCoord();
+		final Coord target = hunted.toCoord();
+		final double distanceToGuarded = guarded.distance(me);
+		final double distanceToHunted = me.distance(target);
+		if (distanceToHunted < distanceToGuarded) {
+			/* 'hunted' is trying to lurk me away */
+			tryGuarding0(mas);
+			return false;
+		} else {
+			final boolean frustrated = tryHunting0(mas, false);
+			return !frustrated;
+		}
+	}
+
+	/**
+	 * @return Whether frustration must be increased.
+	 */
+	protected boolean followPath(Level<?> level, MonsterAIState mas, boolean rec) {
 		final Coord start = monster.toCoord();
 		Coord next = mas.peekPath();
-		if (next == null)
+		if (next == null) // ||
+							// wallOrOccupied(level.grid.getMap()[next.x][next.y]))
 			return true;
+
+		if (next.equals(start)) {
+			mas.pollPath();
+			return false;
+		}
 
 		if (!Coords.isAdjacent(start, next)) {
 			/* The path has a hole */
@@ -173,7 +262,6 @@ public class MonsterTurnEvent implements IEvent {
 		assert Coords.isAdjacent(start, next);
 
 		final Direction[] ds = getDirection(monster, next);
-		int roll = 0;
 		/*
 		 * We do not need to check whether diagonal movements are possible,
 		 * because if a diagonal move isn't possible, 'ds' contains the
@@ -182,12 +270,14 @@ public class MonsterTurnEvent implements IEvent {
 		for (Direction d : ds) {
 			final boolean success = game.tryMove(monster, d);
 			if (success) {
-				if (roll == 0)
-					mas.pollPath();
-				/* else: 'next' wasn't reached, hence it should not be popped */
+				/*
+				 * Maybe we did not reach 'next' (0 < roll), but we progressed
+				 * anyway; so let's record it to avoid a loop. Anyway, if
+				 * there's a hole in the path, we'll fill it in the next turn.
+				 */
+				mas.pollPath();
 				return false;
 			}
-			roll++;
 		}
 
 		if (rec)
@@ -200,16 +290,16 @@ public class MonsterTurnEvent implements IEvent {
 			/* This sucks */
 			return false;
 		mas.replacePathStart(path);
-		return tryWander0(level, mas, initial, true);
+		return followPath(level, mas, true);
 	}
 
 	protected void startHunting(Level<?> level, MonsterAIState mas, IAnimateElement target) {
 		mas.setHunting(target);
-		tryHunting(level, mas);
+		tryHunting(mas);
 	}
 
-	protected void tryHunting(Level<?> level, MonsterAIState mas) {
-		final boolean increaseFrustration = tryHunting0(level, mas);
+	protected void tryHunting(MonsterAIState mas) {
+		final boolean increaseFrustration = tryHunting0(mas, false);
 		if (increaseFrustration) {
 			mas.incFrustation();
 			if (mas.tooMuchFrustrated())
@@ -221,7 +311,11 @@ public class MonsterTurnEvent implements IEvent {
 	/**
 	 * @return Whether frustration must be increased.
 	 */
-	private boolean tryHunting0(Level<?> level, MonsterAIState mas) {
+	private boolean tryHunting0(MonsterAIState mas, boolean changeStateIfFailing) {
+		final Level<?> level = game.getCurrentLevel();
+		if (level == null)
+			return false;
+
 		final Coord mpos = monster.toCoord();
 		final IAnimateElement hunted = mas.getHunted();
 		if (hunted == null) {
@@ -241,22 +335,28 @@ public class MonsterTurnEvent implements IEvent {
 
 		final LinkedList<Coord> path;
 
-		final boolean los = hasLOS(level, monster, hunted);
+		final boolean los = hasLOS(level, monster, target);
 		if (!los) {
 			mas.incNumberOfTurnsSinceSeenTarget();
 			final int memory = monster.getRace().getIntelligence().getMemory();
 			if (memory < mas.getNumberOfTurnsSinceSeenTarget()) {
-				/* For next turn */
-				mas.setWandering(null);
-				return false;
+				if (changeStateIfFailing) {
+					/* For next turn */
+					mas.setWandering(null);
+					return false;
+				} else
+					return true;
 			} else
 				/* Use cached path, makes sense since target is out of sight */
 				path = mas.getPath();
 			if (path == null || path.isEmpty()) {
 				/* Cached path doesn't give any info. Not hunting */
-				/* For next turn */
-				mas.setWandering(null);
-				return false;
+				if (changeStateIfFailing) {
+					/* For next turn */
+					mas.setWandering(null);
+					return false;
+				} else
+					return true;
 			}
 		} else
 			/*
@@ -268,7 +368,7 @@ public class MonsterTurnEvent implements IEvent {
 		if (path == null || path.isEmpty())
 			return true;
 		/* Give path's ownership to 'mas' */
-		mas.setHuntingPath(path);
+		mas.setPath(path);
 		final Coord next = path.get(0);
 
 		final Direction[] ds = getDirection(monster, next);
@@ -316,7 +416,10 @@ public class MonsterTurnEvent implements IEvent {
 		throw new IllegalStateException("Unmatched value: " + intel);
 	}
 
-	protected List<Coord> findPathLarge(Level<?> level, Coord target, @Nullable Integer length) {
+	protected @Nullable List<Coord> findPathLarge(@Nullable Level<?> level, Coord target,
+			@Nullable Integer length) {
+		if (level == null)
+			return null;
 		final DijkstraMap dMap = getDijkstraMap(level);
 		final ITeam team = monster.getTeam();
 		final List<Coord> path = dMap.findPathLarge(1, length == null ? 16 : length, level.getEnemiesOf(team),
@@ -335,8 +438,40 @@ public class MonsterTurnEvent implements IEvent {
 		return path;
 	}
 
+	protected @Nullable Collection<Coord> findGuardingPath(MonsterAIState mas) {
+		final Level<?> l = game.getCurrentLevel();
+		if (l == null)
+			return null;
+
+		final RNG stable = game.getStableRNG();
+
+		final Coord guarded = mas.getGuarded();
+		assert guarded != null;
+
+		int frustration = 0;
+
+		while (frustration < 16) {
+			frustration++;
+
+			final int xdiff = stable.between(-GUARDING_DISTANCE, GUARDING_DISTANCE + 1);
+			final int ydiff = stable.between(-GUARDING_DISTANCE, GUARDING_DISTANCE + 1);
+
+			final int x = guarded.x + xdiff;
+			final int y = guarded.y + ydiff;
+
+			if (!l.grid.isInGrid(x, y))
+				continue;
+
+			List<Coord> result = findPathLarge(l, Coord.get(x, y), GUARDING_DISTANCE * 2);
+			if (result != null && !result.isEmpty())
+				return result;
+		}
+
+		return null;
+	}
+
 	protected AStarSearch getAStarSearch(Level<?> level) {
-		return new AStarSearch(level.getGrid().getAStarSearchMap(), AStarSearch.SearchType.CHEBYSHEV);
+		return new AStarSearch(level.grid.getAStarSearchMap(), AStarSearch.SearchType.CHEBYSHEV);
 	}
 
 	protected DijkstraMap getDijkstraMap(Level<?> level) {
@@ -353,7 +488,85 @@ public class MonsterTurnEvent implements IEvent {
 		final IAnimateElement chosen = chooseFreshHuntingTarget0(level);
 		if (chosen == null)
 			return null;
-		return hasLOS(level, monster, chosen) ? chosen : null;
+		return hasLOS(level, monster, chosen.toCoord()) ? chosen : null;
+	}
+
+	private @Nullable Coord chooseFreshGuardingTarget(Level<?> level) {
+		final Level<?> current = game.getCurrentLevel();
+		if (current == null)
+			return null;
+
+		if (monster.getRace().getIntelligence() == Intelligence.DUMB)
+			/* Dumb monsters never guard anything */
+			return null;
+
+		final Grid grid = current.grid;
+		final IStackedGridElements[][] map = grid.getMap();
+		final int width = map.length;
+		final int height = width == 0 ? 0 : map[0].length;
+
+		final MKind mKind = monster.getMonsterKind();
+
+		final Coord cm = monster.toCoord();
+		/* Let's look around */
+		for (int xdiff = -GUARDING_DISTANCE; xdiff <= GUARDING_DISTANCE; xdiff++) {
+			for (int ydiff = -GUARDING_DISTANCE; ydiff <= GUARDING_DISTANCE; ydiff++) {
+				final int x = cm.x + xdiff;
+				final int y = cm.y + ydiff;
+				if (x < 0 || width <= x || y < 0 || height <= y)
+					/* off grid */
+					continue;
+				final IGuardable guardable = map[x][y].getGuardable();
+				if (guardable == null || !mKind.interestedInGuarding(guardable))
+					continue;
+				final Coord xy = Coord.get(x, y);
+				if (current.getGuardian(xy) != null)
+					/* Some other monster is guarding it */
+					continue;
+				if (!hasLOS(current, monster, xy))
+					/* I don't see it :-( */
+					continue;
+				/* Hey I can guard it! */
+				return xy;
+			}
+		}
+
+		return null;
+	}
+
+	private void doRandomMove() {
+		final Level<?> l = game.getCurrentLevel();
+		if (l == null)
+			return;
+
+		final IStackedGridElements[][] map = l.grid.getMap();
+		final Coord base = monster.toCoord();
+
+		int frustration = 0;
+		while (frustration < 3) {
+			frustration++;
+
+			final Direction d = game.getStableRNG().getRandomElement(Direction.values());
+			final Coord dest = base.translate(d);
+			final int x = dest.x;
+			final int y = dest.y;
+			if (l.grid.isInGrid(x, y) && !map[x][y].isWall()) {
+				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[x][y];
+				if (stack.getWalker() == null) {
+					/* Do the move */
+					game.tryMove(monster, d);
+					return;
+				}
+			}
+		}
+	}
+
+	@SuppressWarnings("unused")
+	private boolean wallOrOccupied(IStackedGridElements sge) {
+		if (sge.isWall())
+			return true;
+		else
+			return ((IStackedGridElements.Stackable) sge).getWalker() != null;
 	}
 
 	@Override
@@ -361,15 +574,13 @@ public class MonsterTurnEvent implements IEvent {
 		return "Turn of " + monster;
 	}
 
-	private static boolean hasLOS(Level<?> level, IAnimateElement viewer, IAnimateElement target) {
+	private static boolean hasLOS(Level<?> level, IAnimateElement viewer, Coord target) {
 		final double sightDistance = viewer.getRace().getSightDistance();
-		if (!viewer.getAttributes().clairvoyant
-				&& sightDistance < distance(viewer.toCoord(), target.toCoord()))
+		if (!viewer.getAttributes().clairvoyant && sightDistance < distance(viewer.toCoord(), target))
 			/* Too far */
 			return false;
 
-		final Grid grid = level.getGrid();
-		return grid.calculateLOS(viewer, target.toCoord());
+		return level.grid.calculateLOS(viewer, target);
 	}
 
 	/**
@@ -413,8 +624,7 @@ public class MonsterTurnEvent implements IEvent {
 
 	@SuppressWarnings("unused")
 	private boolean pathAvoidWalls(Level<?> current, Object[] path) {
-		final Grid g = current.getGrid();
-		final IStackedGridElements[][] map = g.getMap();
+		final IStackedGridElements[][] map = current.grid.getMap();
 		for (Object o : path) {
 			final Coord c = (Coord) o;
 			if (map[c.x][c.y].isWall())

@@ -140,12 +140,12 @@ public interface IAttackSolver<T> {
 			else {
 				final AIState aiState = wounded.getAIState();
 				if (aiState instanceof MonsterAIState) {
-					/* Wake up monster */
 					final MonsterAIState mas = (MonsterAIState) aiState;
 					if (mas.getState() == MonsterAIState.State.SLEEPING) {
+						/* Monster wakes up */
 						addInfo(global.messages.wakesUp(wounded), null);
-						mas.setHunting(attacker);
 					}
+					mas.setHunting(attacker);
 				}
 			}
 		}

@@ -174,7 +174,7 @@ public class AnimationsPerformer {
 	private void filterWalls(List<CoordNDouble> application) {
 		final Level<?> l = game.getCurrentLevel();
 		if (l != null) {
-			final IStackedGridElements[][] map = l.getGrid().getMap();
+			final IStackedGridElements[][] map = l.grid.getMap();
 			final Iterator<CoordNDouble> it = application.iterator();
 			while (it.hasNext()) {
 				final CoordNDouble cnd = it.next();

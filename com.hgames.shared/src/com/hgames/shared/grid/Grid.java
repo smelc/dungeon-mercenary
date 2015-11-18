@@ -349,6 +349,16 @@ public class Grid {
 		return staticLighting;
 	}
 
+	public boolean isInGrid(int x, int y) {
+		final int width = map.length;
+		final int height = width == 0 ? 0 : map[0].length;
+		return 0 <= x && x < width && 0 <= y && y < height;
+	}
+
+	public boolean isInGrid(Coord c) {
+		return isInGrid(c.x, c.y);
+	}
+
 	@Override
 	public String toString() {
 		return Grids.printc(charMap);

@@ -3,14 +3,13 @@ package com.hgames.shared.monster;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Queue;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.squidmath.Coord;
-
 import com.hgames.shared.AIState;
 import com.hgames.shared.gridelement.IAnimateElement;
+
+import squidpony.squidmath.Coord;
 
 /**
  * The AI state of a monster.
@@ -33,6 +32,9 @@ public class MonsterAIState implements AIState {
 
 	protected int frustration = 0;
 
+	/** Can be non-{@code null} when hunting */
+	protected @Nullable Coord guarding;
+
 	public MonsterAIState(State state) {
 		this.state = state;
 		this.target = null;
@@ -50,6 +52,10 @@ public class MonsterAIState implements AIState {
 	 */
 	public @Nullable IAnimateElement getHunted() {
 		return target;
+	}
+
+	public @Nullable Coord getGuarded() {
+		return guarding;
 	}
 
 	public int getNumberOfTurnsSinceSeenTarget() {
@@ -145,18 +151,12 @@ public class MonsterAIState implements AIState {
 	}
 
 	/**
-	 * This method takes ownership of {@code path}.
+	 * Sets a path, without changing the state. This method takes ownership of
+	 * {@code path}.
 	 * 
 	 * @param path
-	 *            The path to use, or {@code null} if wandering should start in
-	 *            the next turn.
 	 */
-	public void setWandering(@Nullable Queue<Coord> path) {
-		this.numberOfTurnsSinceSeenTarget = 0;
-		this.target = null;
-		this.state = State.WANDERING;
-		this.frustration = 0;
-
+	public void setPath(@Nullable Collection<Coord> path) {
 		if (path == null)
 			path = null;
 		else {
@@ -171,11 +171,21 @@ public class MonsterAIState implements AIState {
 	/**
 	 * This method takes ownership of {@code path}.
 	 * 
+	 * <p>
+	 * This method can be called to change the monster's state to
+	 * {@link State#WANDERING}.
+	 * </p>
+	 * 
 	 * @param path
-	 *            The path to use.
+	 *            The path to use, or {@code null} if wandering should start in
+	 *            the next turn.
 	 */
-	public void setHuntingPath(Queue<Coord> path) {
-		assert state == State.HUNTING;
+	public void setWandering(@Nullable Collection<Coord> path) {
+		this.numberOfTurnsSinceSeenTarget = 0;
+		this.target = null;
+		this.state = State.WANDERING;
+		this.guarding = null;
+		this.frustration = 0;
 
 		if (path == null)
 			path = null;
@@ -199,8 +209,17 @@ public class MonsterAIState implements AIState {
 		this.frustration = 0;
 	}
 
+	public void setGuarding(Coord c) {
+		this.state = State.GUARDING;
+		this.numberOfTurnsSinceSeenTarget = 0;
+		this.guarding = c;
+		this.target = null;
+		this.path = null;
+		this.frustration = 0;
+	}
+
 	/**
-	 * @return The next cell to wander/hunt to.
+	 * @return The next cell to go to, or {@code null} if none.
 	 */
 	public @Nullable Coord peekPath() {
 		return path == null ? null : path.peek();
@@ -230,6 +249,10 @@ public class MonsterAIState implements AIState {
 	 * @author Clément Hurlin
 	 */
 	public static enum State {
-		SLEEPING, HUNTING, WANDERING;
+		/**
+		 * When in this state, {@link MonsterAIState#guarding} should not be
+		 * null. There can be a path to wander, as well a target.
+		 */
+		GUARDING, HUNTING, SLEEPING, WANDERING;
 	}
 }

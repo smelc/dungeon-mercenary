@@ -10,6 +10,7 @@ import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.player.PlayerAIState;
 import com.hgames.shared.team.ITeam;
@@ -281,6 +282,11 @@ public interface IAnimateElement extends IGridElement {
 		@Override
 		public final Object toIColorProvider() {
 			return this;
+		}
+
+		@Override
+		public @Nullable IGuardable toIGuardable() {
+			return null;
 		}
 
 		@Override
