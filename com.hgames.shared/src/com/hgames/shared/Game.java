@@ -415,7 +415,7 @@ public abstract class Game<T> implements IGame<T> {
 				kl.add(killed.getMonsterKind());
 			}
 
-			if (!firstKill && ias.tellKill(killed))
+			if (!firstKill && ias.tellKill(killed) && !killed.isPlayer())
 				writeInInfoPanel(global.messages.youKill(killed.getMonsterKind()), null);
 		}
 
@@ -560,6 +560,14 @@ public abstract class Game<T> implements IGame<T> {
 		return global;
 	}
 
+	public boolean isLost() {
+		for (IAnimateElement player : players) {
+			if (!player.isDead())
+				return false;
+		}
+		return true;
+	}
+
 	/**
 	 * Things to do before the turn of player {@code ae}
 	 * 
@@ -700,7 +708,7 @@ public abstract class Game<T> implements IGame<T> {
 		if (depth != Level.STARTING_DEPTH && !novel)
 			writeInInfoPanel(global.messages.youLooseYourWayAlongTheStairs(), null);
 
-		if (1 < depth)
+		if (depth != Level.STARTING_DEPTH)
 			writeInInfoPanel(global.messages.depth(depth), null);
 
 		final LevelInput<T> levelInput = buildLevelInput();

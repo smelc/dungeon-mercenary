@@ -118,6 +118,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		protected final T leader;
 
+		protected final T chaos;
 		protected final T goblin;
 		protected final T goblinLeader;
 		protected final T kobold;
@@ -139,6 +140,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 			this.leader = get(163, 0, 0);
 
+			this.chaos = get(50, 28, 28);
 			this.goblin = get(64, 202, 0);
 			this.goblinLeader = leader;
 			this.kobold = get(126, 85, 39);
@@ -327,6 +329,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		private T getColorAE(IAnimateElement ae) {
 			switch (ae.getMonsterKind()) {
+			case CHAOS_DOG:
+				return chaos;
 			case GOBLIN:
 				return goblin;
 			case GOBLIN_LEADER:

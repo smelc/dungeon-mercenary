@@ -40,6 +40,8 @@ public interface IRace {
 
 	public static final double BASE_SIGHT_DISTANCE = 8;
 
+	public static final IRace DOG = new IRace.Impl("dog", BASE_DELAY / 2, BASE_SIGHT_DISTANCE,
+			Intelligence.DUMB);
 	public static final IRace DWARF = new IRace.Impl("dwarf", BASE_DELAY, BASE_SIGHT_DISTANCE,
 			Intelligence.NORMAL);
 	public static final IRace ELF = new IRace.Impl("elf", BASE_DELAY - 10, BASE_SIGHT_DISTANCE + 2,

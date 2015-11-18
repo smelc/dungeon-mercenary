@@ -62,6 +62,8 @@ public class EnglishMessages extends IMessages.Skeleton {
 	@Override
 	public String presentMonsterKind(MKind mkind) {
 		switch (mkind) {
+		case CHAOS_DOG:
+			return "chaos dog";
 		case GOBLIN:
 			return "goblin";
 		case GOBLIN_LEADER:
@@ -249,6 +251,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 			case PLAYER:
 				result.append("hits");
 				break;
+			case CHAOS_DOG:
 			case RAT:
 			case RAT_LEADER:
 				result.append("bites");

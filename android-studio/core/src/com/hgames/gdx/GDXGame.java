@@ -90,8 +90,6 @@ public final class GDXGame extends Game<Color> {
 	/** The resume/save/quit screen, if being shown */
 	protected ResumeSaveQuitScreen rsqs;
 
-	boolean lost = false;
-
 	public GDXGame(AbstractScreen<Color> gameScreen, GDXGameInput gi) {
 		super(new GameInput<Color>(gi.title, gi.stable, gi.global, gi.screenSize, gi.desiredMapCellSize,
 				gi.colorCenter, new AMALevelGenerator(gi.stable, gi.global), gi.players));
@@ -232,8 +230,6 @@ public final class GDXGame extends Game<Color> {
 				GDXGame.this.quit();
 			}
 		})));
-
-		lost = true;
 	}
 
 	/**
@@ -452,10 +448,14 @@ public final class GDXGame extends Game<Color> {
 		 * turn. Hence not dispatching now.
 		 */
 
-		scheduler.playBeforePlayerTurn();
-
-		if (scheduler.isPlayerTurnNext())
-			prePlayerTurn(scheduler.getPlayerWhoseTurnIsNext());
+		while (!isLost()) {
+			scheduler.playBeforePlayerTurn();
+			if (scheduler.isPlayerTurnNext()) {
+				prePlayerTurn(scheduler.getPlayerWhoseTurnIsNext());
+				return;
+			} else
+				putMaps(true);
+		}
 	}
 
 	/**

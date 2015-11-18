@@ -27,7 +27,7 @@ public class GDXInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyDown(int keycode) {
-		if (!game.isPlayerTurn()) {
+		if (!game.isPlayerTurn() && !game.isLost()) {
 			/* Ignore, but go on */
 			game.playUntilPlayerTurn();
 			return false;
@@ -38,7 +38,7 @@ public class GDXInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyUp(int keycode) {
-		if (!game.isPlayerTurn()) {
+		if (!game.isPlayerTurn() && !game.isLost()) {
 			/* Ignore, but go on */
 			game.playUntilPlayerTurn();
 			return false;
@@ -49,15 +49,13 @@ public class GDXInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyTyped(char character) {
-		if (!game.isPlayerTurn()) {
+		final boolean lost = game.isLost();
+
+		if (!game.isPlayerTurn() && !lost) {
 			/* Ignore, but go on */
 			game.playUntilPlayerTurn();
 			return false;
 		}
-
-		if (game.lost)
-			/* Do nothing */
-			return true;
 
 		final Stage stage = game.getStage();
 		if (stage != null) {
@@ -65,8 +63,6 @@ public class GDXInputProcessor implements InputProcessor {
 			if (handled)
 				return true;
 		}
-
-		final boolean lost = game.getPlayers(true).isEmpty();
 
 		final Direction d = ki.getDirection(character);
 		if (!lost && d != null) {
@@ -125,11 +121,7 @@ public class GDXInputProcessor implements InputProcessor {
 		if (stage == null)
 			return warnNullStage();
 		else {
-			if (game.lost)
-				/* Do nothing */
-				return true;
-
-			final boolean lost = game.getPlayers(true).isEmpty();
+			final boolean lost = game.isLost();
 			if (lost) {
 				handleLoosing();
 				return true;
@@ -151,7 +143,7 @@ public class GDXInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean touchDragged(int screenX, int screenY, int pointer) {
-		if (!game.isPlayerTurn()) {
+		if (!game.isPlayerTurn() && !game.isLost()) {
 			/* Ignore, but go on */
 			game.playUntilPlayerTurn();
 			return false;
@@ -162,7 +154,7 @@ public class GDXInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean mouseMoved(int screenX, int screenY) {
-		if (!game.isPlayerTurn()) {
+		if (!game.isPlayerTurn() && !game.isLost()) {
 			/* Ignore, but go on */
 			game.playUntilPlayerTurn();
 			return false;
@@ -179,7 +171,7 @@ public class GDXInputProcessor implements InputProcessor {
 			return false;
 		}
 
-		if (game.lost)
+		if (game.isLost())
 			/* Do nothing */
 			return true;
 

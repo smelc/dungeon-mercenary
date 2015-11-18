@@ -5,7 +5,6 @@ import java.util.Iterator;
 import com.hgames.shared.Game;
 import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.SizeManager;
-import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.level.Level;

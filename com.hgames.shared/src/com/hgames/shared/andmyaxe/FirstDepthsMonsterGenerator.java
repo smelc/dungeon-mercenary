@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import squidpony.squidmath.RNG;
-
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.level.Level;
@@ -13,21 +11,12 @@ import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.Monsters;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 
+import squidpony.squidmath.RNG;
+
 /**
- * The generator of monsters for the first three depths. It can generate five
- * monsters:
- * 
- * <ul>
- * <ol>
- * Rats (possibly groups with a leader)
- * </ol>
- * <ol>
- * Kobolds
- * </ol>
- * <ol>
- * Goblins (possibly groups with a leader)
- * </ol>
- * </ul>
+ * The generator of monsters for the first three depths. It can generate rats
+ * (possibly groups with a leader), kobolds, goblins (possibly groups with a
+ * leader), and chaotic dogs.
  * 
  * @author Clément Hurlin
  */
@@ -45,11 +34,11 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 	public static IMonsterGenerator create(MonstersFactory mf, int depth) {
 		switch (depth) {
 		case Level.STARTING_DEPTH + 1:
-			return new FirstDepthsMonsterGenerator(mf, 3, 3, 0, 6, 1, 0, 1);
+			return new FirstDepthsMonsterGenerator(mf, 3, 3, 0, 6, 1, 1, 0, 1);
 		case Level.STARTING_DEPTH + 2:
-			return new FirstDepthsMonsterGenerator(mf, 3, 3, 1, 4, 2, 1, 2);
+			return new FirstDepthsMonsterGenerator(mf, 3, 3, 1, 4, 2, 1, 1, 2);
 		case Level.STARTING_DEPTH + 3:
-			return new FirstDepthsMonsterGenerator(mf, 3, 3, 2, 3, 3, 2, 2);
+			return new FirstDepthsMonsterGenerator(mf, 3, 3, 2, 3, 3, 2, 2, 2);
 		default:
 			return create(mf, Level.STARTING_DEPTH + 3);
 		}
@@ -69,6 +58,8 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 	 *            The probability of creating a rat.
 	 * @param ratGroup
 	 *            The probability of creating a rat group.
+	 * @param chaosDog
+	 *            THe probability of creating a chaos dog.
 	 * @param goblinLeaderInGroup
 	 *            The probability of having a leader in a goblin group. Is does
 	 *            not count in the sum and is tested againt a bound of 3 (i.e.
@@ -79,8 +70,8 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 	 *            (i.e. giving 3 means 100%) chance.
 	 */
 	private FirstDepthsMonsterGenerator(MonstersFactory mf, int kobold, int goblin, int goblinGroup, int rat,
-			int ratGroup, int goblinLeaderInGroup, int ratLeaderInGroup) {
-		super(mf, kobold, goblin, goblinGroup, rat, ratGroup);
+			int ratGroup, int chaosDog, int goblinLeaderInGroup, int ratLeaderInGroup) {
+		super(mf, kobold, goblin, goblinGroup, rat, ratGroup, chaosDog);
 		this.goblinLeaderProba = goblinLeaderInGroup;
 		this.ratLeaderProba = ratLeaderInGroup;
 	}
@@ -123,8 +114,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 				/* Add a leader ? */
 				if (detail.nextInt(3) < goblinLeaderProba)
 					/* FIXME CH Clairvoyance ? */
-					result.add(mf
-							.newGoblin(Monsters.MONSTERS_TEAM, true, createMAS(sleep), Attributes.NONE));
+					result.add(mf.newGoblin(Monsters.MONSTERS_TEAM, true, createMAS(sleep), Attributes.NONE));
 
 				IAnimateElement.Util.group(result);
 				return result;
@@ -155,6 +145,13 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 				return result;
 			}
+		}
+		case 5: {
+			/* Chaos dog */
+			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(nb);
+			for (int i = 0; i < nb; i++)
+				result.add(mf.newChaosDog(Monsters.MONSTERS_TEAM, createMAS(false)));
+			return result;
 		}
 		default:
 			/* Weird */

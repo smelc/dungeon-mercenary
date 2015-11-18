@@ -17,12 +17,13 @@ import com.hgames.shared.team.ITeam;
  */
 public class Monsters {
 
+	private static final int CHAOS_DOG_HEALTH = 7;
 	private static final int GOBLIN_HEALTH = 15;
 	private static final int KOBOLD_HEALTH = 7;
-	private static final int ORC_HEALTH = 30;
+	// private static final int ORC_HEALTH = 30;
 	private static final int RAT_HEALTH = 5;
 	private static final int RAT_LEADER_HEALTH = 7;
-	private static final int TROLL_HEALTH = 65;
+	// private static final int TROLL_HEALTH = 65;
 
 	public static final ITeam MONSTERS_TEAM = new ITeam.Impl("monsters' team", true);
 
@@ -35,6 +36,14 @@ public class Monsters {
 
 		public MonstersFactory(Global global) {
 			this.global = global;
+		}
+
+		/**
+		 * @return A chaos dog at (0, 0).
+		 */
+		public IAnimateElement newChaosDog(ITeam team, MonsterAIState mas) {
+			return build(IRace.DOG, team, MKind.CHAOS_DOG, CHAOS_DOG_HEALTH, mas, Attributes.NONE,
+					Inventories.KOBOLD_INVENTORY);
 		}
 
 		/**
@@ -64,8 +73,8 @@ public class Monsters {
 
 		protected IAnimateElement build(IRace race, ITeam team, MKind mkind, int health, MonsterAIState mas,
 				@Nullable Attributes attrs, Inventory inventory) {
-			final IAnimateElement ae = new IAnimateElement.Impl(race, global.messages.presentMonsterKind(mkind), mkind,
-					health, team, mas, attrs);
+			final IAnimateElement ae = new IAnimateElement.Impl(race,
+					global.messages.presentMonsterKind(mkind), mkind, health, team, mas, attrs);
 			assert inventory != null;
 			ae.setInventory(inventory);
 			return ae;

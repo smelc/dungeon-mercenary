@@ -13,13 +13,15 @@ import com.hgames.shared.monster.IGuardable.GuardableKind;
  * @author Clément Hurlin
  */
 public enum MKind {
-	GOBLIN, GOBLIN_LEADER, KOBOLD, PLAYER, RAT, RAT_LEADER;
+	CHAOS_DOG, GOBLIN, GOBLIN_LEADER, KOBOLD, PLAYER, RAT, RAT_LEADER;
 
 	/**
 	 * @return The symbol to display for this kind.
 	 */
 	public char getSymbol() {
 		switch (this) {
+		case CHAOS_DOG:
+			return 'd';
 		case GOBLIN:
 		case GOBLIN_LEADER:
 			return 'g';
@@ -51,6 +53,22 @@ public enum MKind {
 				return false;
 			}
 			throw Utils.newUnmatchedISE(gk);
+		case PLAYER:
+		case CHAOS_DOG:
+		case RAT:
+		case RAT_LEADER:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public boolean isChaotic() {
+		switch (this) {
+		case CHAOS_DOG:
+			return true;
+		case GOBLIN:
+		case GOBLIN_LEADER:
+		case KOBOLD:
 		case PLAYER:
 		case RAT:
 		case RAT_LEADER:
