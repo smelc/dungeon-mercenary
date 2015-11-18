@@ -65,6 +65,8 @@ public interface LevelGenerator {
 	 */
 	public int getNumberOfMonsters(int depth);
 
+	public int getNumberOfChests(int depth);
+
 	/**
 	 * @param depth
 	 * @return Whether to place a rack of items at the start.

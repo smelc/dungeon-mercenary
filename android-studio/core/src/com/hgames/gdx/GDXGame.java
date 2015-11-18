@@ -44,6 +44,7 @@ import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * The GDX implementation of {@link Game}.
@@ -92,8 +93,8 @@ public final class GDXGame extends Game<Color> {
 	boolean lost = false;
 
 	public GDXGame(AbstractScreen<Color> gameScreen, GDXGameInput gi) {
-		super(new GameInput<Color>(gi.title, gi.global, gi.screenSize, gi.desiredMapCellSize, gi.colorCenter,
-				new AMALevelGenerator(gi.global), gi.players));
+		super(new GameInput<Color>(gi.title, gi.stable, gi.global, gi.screenSize, gi.desiredMapCellSize,
+				gi.colorCenter, new AMALevelGenerator(gi.stable, gi.global), gi.players));
 
 		this.gameScreen = gameScreen;
 
@@ -304,12 +305,12 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void openRunicsMenu(IAnimateElement player, IRunic toPut) {
+	public void openRunicsMenu(IAnimateElement player, IRunic toPut, Coord where) {
 		if (extraPanel != null)
 			/* Weird */
 			return;
 
-		final AddRunicPanel arp = new AddRunicPanel(this, player, toPut);
+		final AddRunicPanel arp = new AddRunicPanel(this, player, toPut, where);
 		extraPanel = arp;
 		stage.setKeyboardFocus(extraPanel);
 		arp.borderMargin = sizeManager.cellWidth / 4;
@@ -737,6 +738,7 @@ public final class GDXGame extends Game<Color> {
 	public static class GDXGameInput {
 
 		public final String title;
+		public final RNG stable;
 		public final Global global;
 		public final Coord screenSize;
 		public final int desiredMapCellSize;
@@ -744,9 +746,10 @@ public final class GDXGame extends Game<Color> {
 
 		public final HColorCenter<Color> colorCenter;
 
-		public GDXGameInput(String title, Global global, Coord screenSize, int desiredMapCellSize,
+		public GDXGameInput(String title, RNG stable, Global global, Coord screenSize, int desiredMapCellSize,
 				List<IPlayerInput> players, HColorCenter<Color> colorCenter) {
 			this.screenSize = screenSize;
+			this.stable = stable;
 			this.global = global;
 			this.title = title;
 			this.desiredMapCellSize = desiredMapCellSize;

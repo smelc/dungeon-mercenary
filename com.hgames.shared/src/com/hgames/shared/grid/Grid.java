@@ -193,7 +193,9 @@ public class Grid {
 				sge.getAllGridElements(), x, y);
 		map[x][y] = sge;
 		charMap[x][y] = sge.toDraw(config);
+		binaryResistanceMap[x][y] = sge.isWall() ? 1.0 : 0.0;
 		lightResistanceMap[x][y] = computeLightResistance(x, y, sge);
+		aStarSearchMap[x][y] = sge.isWall() ? -1.0 : 0.0;
 	}
 
 	/**

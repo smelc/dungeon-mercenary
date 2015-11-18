@@ -81,7 +81,7 @@ public interface IAnimation {
 		public static IAnimation create(Collection<? extends IAnimation> animations) {
 			switch (animations.size()) {
 			case 0:
-				return new Sequence(Collections.emptyList());
+				return new Sequence(Collections.<IAnimation> emptyList());
 			case 1:
 				return animations.iterator().next();
 			default:

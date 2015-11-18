@@ -13,9 +13,15 @@ public class Constants {
 	/** Hey, no choice there! */
 	public static final char AT = '@';
 
-	public static final char DOT = '.';
-
 	public static final char CDOT = '·';
+
+	/** Filled or unknown chest */
+	public static final char CHEST_BLACK = '©';// '♕';
+
+	/** Empty and known chest */
+	public static final char CHEST_WHITE = 'o'; // '♛';
+
+	public static final char DOT = '.';
 
 	public static final char GRASS = '"';
 

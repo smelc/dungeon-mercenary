@@ -11,7 +11,6 @@ import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.monster.MKind;
-import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.player.PlayerAIState;
 import com.hgames.shared.team.ITeam;
 

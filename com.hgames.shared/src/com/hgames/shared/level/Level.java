@@ -281,18 +281,24 @@ public class Level<T> {
 				grid.set(exit.x, exit.y, 1);
 		}
 
-		this.monsters = placeMonsters(lg, detail);
+		final IItemGenerator iig = lg.getItemGenerator(depth);
+
+		/*
+		 * This method must be called before 'placeMonsters' because it makes
+		 * #walkables shrink
+		 */
+		placeChests(stable, lg.getNumberOfChests(depth), iig);
+
+		this.monsters = placeMonsters(stable, lg);
 
 		allElements.addAll(monsters);
-
-		final IItemGenerator iig = lg.getItemGenerator(depth);
 
 		if (lg.placeStartingRack(depth))
 			placeStartingRack(lg, stable, iig);
 
-		placeItems(iig.getPotions(stable, 1), stable);
+		placeItems(stable, iig.getPotions(stable, 1));
 
-		placeItems(iig.getRunics(stable, 12), stable);
+		placeItems(stable, iig.getRunics(stable, 12));
 	}
 
 	public boolean addAnimateElementAtOrFallback(IAnimateElement ae, Coord c, RNG detail) {
@@ -868,6 +874,7 @@ public class Level<T> {
 	 * Creates a monster less grid from {@link #rawMap}.
 	 * 
 	 * @param rng
+	 *            The rng that matters for stability.
 	 * @param detail
 	 *            A rng that doesn't matter for stability, seed-wise.
 	 * @param config
@@ -889,7 +896,7 @@ public class Level<T> {
 				if (config.isWall(c)) {
 					final int colorIdx = detail.nextInt(szwc);
 					final IStackedGridElements.Wall w = new IStackedGridElements.Wall(
-							GridElements.createWall("wall", c, x, y, colorIdx), null);
+							GridElements.createWall(c, x, y, colorIdx), null);
 					result[x][y] = w;
 					if (w.isAdjacentToStackable(rawMap, config))
 						wallsEligibleForTorches.add(w);
@@ -915,8 +922,9 @@ public class Level<T> {
 			nbTorchs--;
 
 			final IStackedGridElements.Wall w = rng.getRandomElement(wallsEligibleForTorches);
-			switch (w.getInaninmateKind()) {
+			switch (w.ge.getInanimateKind()) {
 			case ARCH:
+			case CHEST:
 			case STAIR_DOWN:
 			case STAIR_UP:
 				continue;
@@ -924,7 +932,7 @@ public class Level<T> {
 				w.setTorch(new ITorch.Impl(true));
 				continue;
 			}
-			throw Utils.newUnmatchedISE(w.getInaninmateKind());
+			throw Utils.newUnmatchedISE(w.ge.getInanimateKind());
 		}
 
 		return new Grid(result, config, torchesRadius);
@@ -984,7 +992,7 @@ public class Level<T> {
 	/**
 	 * This method can remove torches.
 	 */
-	protected void placeStartingRack(LevelGenerator lg, RNG stable, IItemGenerator iig) {
+	private void placeStartingRack(LevelGenerator lg, RNG stable, IItemGenerator iig) {
 		if (start == null)
 			/* Cannot place rack */
 			return;
@@ -1024,7 +1032,35 @@ public class Level<T> {
 		}
 	}
 
-	protected void placeItems(Collection<? extends Item> items, RNG stable) {
+	private void placeChests(RNG stable, int nbChests, IItemGenerator iig) {
+		final IStackedGridElements[][] sges = grid.getMap();
+		final int width = sges.length;
+		final int height = width == 0 ? 0 : sges[0].length;
+		nextChest: for (int i = 0; i < nbChests; i++) {
+			for (Coord walkable : stable.getRandomStartIterable(walkables)) {
+				/* Chests are placed closed to walls */
+				for (Direction d : Direction.CARDINALS) {
+					final Coord c = walkable.translate(d);
+					if (0 <= c.x && c.x < width && 0 <= c.y && c.y < height && sges[c.x][c.y].isWall()) {
+						/* Found a spot */
+						final int x = walkable.x;
+						final int y = walkable.y;
+						walkables.remove(walkable);
+						final IStackedGridElements sge = sges[x][y];
+						assert !sge.isWall();
+						final @Nullable Item item = iig.getItemForChest(stable);
+						final IStackedGridElements.Wall novel = new IStackedGridElements.Wall(GridElements
+								.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item), null);
+						grid.set(x, y, novel);
+						System.out.println("Placed a chest at " + x + "," + y + " containing " + item);
+						continue nextChest;
+					}
+				}
+			}
+		}
+	}
+
+	private void placeItems(RNG stable, Collection<? extends Item> items) {
 		final IStackedGridElements[][] map = grid.getMap();
 		final Iterator<? extends Item> it = items.iterator();
 		nextItem: while (it.hasNext()) {
@@ -1048,7 +1084,7 @@ public class Level<T> {
 		}
 	}
 
-	protected boolean addWalkerAt(IAnimateElement ae, Coord c) {
+	private boolean addWalkerAt(IAnimateElement ae, Coord c) {
 		if (c.x < 0 || c.y < 0)
 			return false;
 
@@ -1103,10 +1139,9 @@ public class Level<T> {
 	 * starting arch/incoming stairs have been.
 	 * 
 	 * @param lg
-	 * @param detail
 	 * @return Monsters that have been placed.
 	 */
-	private Set<IAnimateElement> placeMonsters(LevelGenerator lg, RNG detail) {
+	private Set<IAnimateElement> placeMonsters(RNG stable, LevelGenerator lg) {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 
@@ -1130,7 +1165,7 @@ public class Level<T> {
 
 		final IMonsterGenerator monsterGenerator = lg.getMonsterGenerator(depth);
 		final Set<IAnimateElement> monstersToPut = new HashSet<>(
-				monsterGenerator.getMonsters(detail, lg.getNumberOfMonsters(depth)));
+				monsterGenerator.getMonsters(stable, lg.getNumberOfMonsters(depth)));
 		final Set<IAnimateElement> result = new HashSet<>(monstersToPut.size());
 		/*
 		 * I don't cache the grid's map, because it is muted within the loop.
@@ -1142,7 +1177,7 @@ public class Level<T> {
 				continue;
 
 			final IGroup group_ = monster.getGroup();
-			for (Coord p : detail.getRandomStartIterable(walkables)) {
+			for (Coord p : stable.getRandomStartIterable(walkables)) {
 				final IStackedGridElements sge = grid.getMap()[p.x][p.y];
 				if (!sge.canInitiallyPutWalker())
 					continue;

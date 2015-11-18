@@ -1,10 +1,18 @@
 package com.hgames.shared.gridelement;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import org.eclipse.jdt.annotation.Nullable;
+
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.ChestColorProvider;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.ILevelColors;
+import com.hgames.shared.item.Item;
+import com.hgames.shared.team.ITeam;
 
 /**
  * An inanimate element i.e. an element that cannot move (for example a wall).
@@ -13,6 +21,20 @@ import com.hgames.shared.grid.ILevelColors;
  * @author Clément Hurlin
  */
 public interface IInanimateElement extends IGridElement {
+
+	/**
+	 * @return The index of the color of this element, in the list returned by
+	 *         {@link ILevelColors#getWalls(ILevelColors.Layer)} for the
+	 *         foreground layer.
+	 */
+	public int getForegroundColor();
+
+	/**
+	 * @return The chest state if this is a chest.
+	 */
+	public @Nullable ChestState getChestState();
+
+	public InanimateKind getInanimateKind();
 
 	/**
 	 * Sets {@code this} as an arch.
@@ -27,32 +49,26 @@ public interface IInanimateElement extends IGridElement {
 	public void setStair(boolean upwards);
 
 	/**
-	 * @return The index of the color of this element, in the list returned by
-	 *         {@link ILevelColors#getWalls(ILevelColors.Layer)} for the
-	 *         foreground layer.
-	 */
-	public int getForegroundColor();
-
-	/**
 	 * Changes {@code this}'s foreground color. The given index refers is valid
 	 * in the list returned by {@link ILevelColors#getWalls(ILevelColors.Layer)}
 	 * for the foreground layer.
 	 */
 	public void setForegroundColor(int colorIdx);
 
-	public void increaseBloodSpatter();
+	public void removeItemFromChest();
 
-	public InanimateKind getInanimateKind();
+	public void increaseBloodSpatter();
 
 	/**
 	 * @author Clément Hurlin
 	 */
 	public static enum InanimateKind {
-		ARCH, STAIR_UP, STAIR_DOWN, VANILLA;
+		ARCH, CHEST, STAIR_UP, STAIR_DOWN, VANILLA;
 
 		public boolean isArchOrStair() {
-			switch(this) {
+			switch (this) {
 			case ARCH:
+			case CHEST:
 			case STAIR_DOWN:
 			case STAIR_UP:
 				return true;
@@ -74,25 +90,30 @@ public interface IInanimateElement extends IGridElement {
 		protected final int y;
 		protected int fgColor;
 
-		protected final boolean isWall;
-
 		protected int bloodSpatter = 0;
+
+		/** The state if this is a chest */
+		protected final @Nullable ChestState chestState;
 
 		/**
 		 * @param fgColor
 		 *            The color of this element, in the list returned by
 		 *            {@link ILevelColors#getWalls(ILevelColors.Layer)} for the
-		 *            foreground layer.
+		 *            foreground layer, if this is a wall.
+		 * @param chestState
+		 *            The chest's state if this is a chest.
 		 */
-		Impl(String name, char sym, int x, int y, boolean isWall, int fgColor) {
+		Impl(String name, char sym, int x, int y, boolean wallOrChest, int fgColor,
+				@Nullable ChestState chestState) {
 			this.name = name;
 			this.sym = sym;
 			this.x = x;
 			this.y = y;
-			if (fgColor < 0)
-				throw new IllegalStateException("Index of color cannot be negative");
+			if (fgColor < 0 && chestState == null)
+				throw new IllegalStateException(
+						"Index of color of InanimateElement cannot be negative if not a chest");
 			this.fgColor = fgColor;
-			this.isWall = isWall;
+			this.chestState = chestState;
 		}
 
 		@Override
@@ -103,6 +124,11 @@ public interface IInanimateElement extends IGridElement {
 		@Override
 		public int getY() {
 			return y;
+		}
+
+		@Override
+		public @Nullable ChestState getChestState() {
+			return chestState;
 		}
 
 		@Override
@@ -130,13 +156,27 @@ public interface IInanimateElement extends IGridElement {
 			case Constants.STAIR_UP:
 				return InanimateKind.STAIR_UP;
 			default:
-				return InanimateKind.VANILLA;
+				/* Not looking at the symbol allows to change it */
+				if (chestState == null)
+					return InanimateKind.VANILLA;
+				else
+					return InanimateKind.CHEST;
 			}
 		}
 
 		@Override
 		public void setForegroundColor(int colorIdx) {
 			fgColor = colorIdx;
+		}
+
+		@Override
+		public void removeItemFromChest() {
+			if (chestState == null) {
+				System.err.println(
+						"Unexpected but harmless state in IInanimateElement.Impl#removeItemFromChest()");
+			} else {
+				chestState.item = null;
+			}
 		}
 
 		@Override
@@ -152,7 +192,7 @@ public interface IInanimateElement extends IGridElement {
 
 		@Override
 		public boolean isWall() {
-			return isWall;
+			return chestState == null;
 		}
 
 		@Override
@@ -177,7 +217,7 @@ public interface IInanimateElement extends IGridElement {
 
 		@Override
 		public char getSymbol() {
-			return sym;
+			return chestState == null ? sym : chestState.getSymbol();
 		}
 
 		@Override
@@ -187,14 +227,26 @@ public interface IInanimateElement extends IGridElement {
 
 		@Override
 		public IColorProvider.Kind getColorProviderKind() {
-			return bloodSpatter == 0 ? IColorProvider.Kind.GRID_ELEMENT : IColorProvider.Kind.BLOOD_SPATTER;
+			if (chestState == null) {
+				if (bloodSpatter == 0) {
+					return IColorProvider.Kind.GRID_ELEMENT;
+				} else
+					return IColorProvider.Kind.BLOOD_SPATTER;
+			} else
+				return IColorProvider.Kind.CHEST;
 		}
 
 		@Override
 		public Object toIColorProvider() {
-			if (getColorProviderKind() == IColorProvider.Kind.GRID_ELEMENT)
+			final IColorProvider.Kind cpk = getColorProviderKind();
+			if (cpk == IColorProvider.Kind.GRID_ELEMENT)
 				return this;
-			else {
+			else if (cpk == IColorProvider.Kind.CHEST) {
+				if (chestState.openedByPlayer())
+					return ChestColorProvider.OPENED;
+				else
+					return ChestColorProvider.CLOSED;
+			} else {
 				assert 0 <= bloodSpatter && bloodSpatter <= 10;
 				return IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
 			}
@@ -215,6 +267,47 @@ public interface IInanimateElement extends IGridElement {
 			return String.format("%s (%c) at (%d,%d)", name, sym, x, y);
 		}
 
+	}
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	public static class ChestState {
+
+		protected final char empty;
+		protected final char filled;
+
+		/** Initially the chest is closed */
+		protected final Set<ITeam> openedBy = new HashSet<ITeam>();
+
+		/** The item in the chest, if any */
+		protected @Nullable Item item;
+
+		public ChestState(char empty, char filled, @Nullable Item item) {
+			this.item = item;
+			this.empty = empty;
+			this.filled = filled;
+		}
+
+		public boolean openedByPlayer() {
+			for (ITeam t : openedBy) {
+				if (!t.isMonsterTeam())
+					return true;
+			}
+			return false;
+		}
+
+		public void addOpenedBy(ITeam team) {
+			this.openedBy.add(team);
+		}
+
+		public @Nullable Item getItem() {
+			return item;
+		}
+
+		public char getSymbol() {
+			return openedByPlayer() ? (item == null ? empty : filled) : filled;
+		}
 	}
 
 }

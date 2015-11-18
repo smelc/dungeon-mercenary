@@ -130,7 +130,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			damage = w.getDamage().deal(stable);
 
 		if (0 < damage) {
-			addInfo(IColoredString.Impl.create(msgs.dealtDamageWithTo(attacker, w, attacked), null));
+			addInfo(IColoredString.Impl.<T> create(msgs.dealtDamageWithTo(attacker, w, attacked), null));
 			doDamages(attacked, damage, true);
 		}
 

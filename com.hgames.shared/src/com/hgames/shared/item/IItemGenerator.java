@@ -2,6 +2,8 @@ package com.hgames.shared.item;
 
 import java.util.Collection;
 
+import org.eclipse.jdt.annotation.Nullable;
+
 import squidpony.squidmath.RNG;
 
 /**
@@ -35,5 +37,7 @@ public interface IItemGenerator {
 	 * @return Freshly generated runics.
 	 */
 	public Collection<IRunic> getRunics(RNG stable, int nb);
+
+	public @Nullable Item getItemForChest(RNG stable);
 
 }

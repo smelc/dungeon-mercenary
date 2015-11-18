@@ -11,6 +11,8 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.player.IPlayerInput;
 
+import squidpony.squidmath.RNG;
+
 /**
  * The screen encompassing an instance of {@link GDXGame}.
  * 
@@ -26,7 +28,7 @@ public class GameScreen extends AbstractScreen<Color> {
 		final List<IPlayerInput> players = new ArrayList<IPlayerInput>(1);
 		players.add(new IPlayerInput.Impl(IRace.DWARF, "tchoubitchou"));
 
-		final GDXGameInput gi = new GDXGameInput(Global.AMA_TITLE, global, si.screenSize,
+		final GDXGameInput gi = new GDXGameInput(Global.AMA_TITLE, new RNG(), global, si.screenSize,
 				sizeManager.cellSize, players, colorCenter);
 
 		this.game = new GDXGame(this, gi);

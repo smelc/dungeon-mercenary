@@ -107,8 +107,10 @@ public interface IGame<T> {
 	 *            The playing that took {@code toPut}.
 	 * @param toPut
 	 *            The runic to put.
+	 * @param where
+	 *            Where {@code toPut} is
 	 */
-	public void openRunicsMenu(IAnimateElement player, IRunic toPut);
+	public void openRunicsMenu(IAnimateElement player, IRunic toPut, Coord where);
 
 	/**
 	 * @param d

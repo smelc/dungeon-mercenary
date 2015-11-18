@@ -165,6 +165,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 						level = 10;
 					return get(255, 0, 0, 100 + level * 15);
 				}
+			case CHEST: {
+				final ChestColorProvider ccp = (ChestColorProvider) icp.toIColorProvider();
+				return ccp.opened ? inventoryBorderColor : item;
+			}
 			case COMBINED: {
 				final IColorProvider.Combination c = (IColorProvider.Combination) icp.toIColorProvider();
 				float rmean = 0;

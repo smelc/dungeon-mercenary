@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import org.eclipse.jdt.annotation.Nullable;
+
 import com.hgames.shared.Global;
 import com.hgames.shared.color.GreyCastleGridColors;
 import com.hgames.shared.grid.IGridConfiguration;
@@ -15,6 +17,7 @@ import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.IRunicsGenerator;
 import com.hgames.shared.item.IWeapon;
+import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Potions;
@@ -33,9 +36,12 @@ import squidpony.squidmath.RNG;
  */
 public class AMALevelGenerator implements LevelGenerator {
 
+	protected final RNG stable;
+
 	protected final MonstersFactory mf;
 
-	public AMALevelGenerator(Global g) {
+	public AMALevelGenerator(RNG stable, Global g) {
+		this.stable = stable;
 		this.mf = new MonstersFactory(g);
 	}
 
@@ -140,6 +146,26 @@ public class AMALevelGenerator implements LevelGenerator {
 					result.add(new IRunic.Impl(1, stable.getRandomElement(values)));
 				return result;
 			}
+
+			@Override
+			public @Nullable Item getItemForChest(RNG stable) {
+				final Collection<? extends Item> c;
+				final int p = stable.nextInt(10);
+				switch (p) {
+				case 0:
+					c = getRunics(stable, 1);
+					break;
+				case 1:
+				case 2:
+					c = getWeapons(stable, 1);
+					break;
+				default:
+					c = getPotions(stable, 1);
+					break;
+				}
+				return c.isEmpty() ? null : c.iterator().next();
+			}
+
 		};
 	}
 
@@ -151,6 +177,11 @@ public class AMALevelGenerator implements LevelGenerator {
 			return 12;
 		else
 			return 16;
+	}
+
+	@Override
+	public int getNumberOfChests(int depth) {
+		return stable.nextInt(4);
 	}
 
 	@Override

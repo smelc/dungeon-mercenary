@@ -17,6 +17,7 @@ import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
+import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.IRunic;
@@ -68,7 +69,7 @@ public abstract class Game<T> implements IGame<T> {
 	 * The important RNG, the one that matters for stability of generation,
 	 * seed-wise.
 	 */
-	protected final RNG rng;
+	protected final RNG stable;
 
 	public final Scheduler scheduler = new Scheduler();
 
@@ -121,7 +122,7 @@ public abstract class Game<T> implements IGame<T> {
 		this.colorCenter = gi.icf;
 		this.lg = gi.lg;
 
-		this.rng = new RNG();
+		this.stable = gi.stable;
 
 		this.thisTeam = new ITeam.Impl("player's team", false);
 
@@ -146,7 +147,7 @@ public abstract class Game<T> implements IGame<T> {
 		 */
 		for (IAnimateElement player : players) {
 			/* This call updates 'player''s position */
-			final boolean put = current.addAnimateElementAtOrFallback(player, current.start, rng);
+			final boolean put = current.addAnimateElementAtOrFallback(player, current.start, stable);
 			if (!put)
 				throw new IllegalStateException("Cannot place player: " + player);
 		}
@@ -201,20 +202,42 @@ public abstract class Game<T> implements IGame<T> {
 			}
 		case BUMP_INANIMATE:
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imr;
-			if (bimr.w == null || bimr.w.getInaninmateKind() == InanimateKind.VANILLA) {
+			if (bimr.w == null || bimr.w.ge.getInanimateKind() == InanimateKind.VANILLA) {
 				if (player && bimr.message != null)
 					writeInInfoPanel(bimr.message, null);
 				return false;
 			} else {
-				switch (bimr.w.getInaninmateKind()) {
+				switch (bimr.w.ge.getInanimateKind()) {
 				case ARCH:
 					/* Haha you won't escape you fool */
 					writeInInfoPanel(global.messages.bumpIntoArch(), null);
 					return false;
+				case CHEST: {
+					final ChestState chestState = bimr.w.ge.getChestState();
+					assert chestState != null;
+					final @Nullable Item item = chestState.getItem();
+					final boolean wasOpened = chestState.openedByPlayer();
+					if (wasOpened)
+						writeInInfoPanel(global.messages.theChestIsOpenedAlready(), null);
+					else
+						writeInInfoPanel(global.messages.slowlyOpenTheChestAndFind(item), null);
+
+					if (item != null) {
+						final boolean pickedUp = pickup(element, item, bimr.w.ge.toCoord(), false);
+						if (pickedUp)
+							bimr.w.ge.removeItemFromChest();
+					}
+					chestState.addOpenedBy(element.getTeam());
+					/* Update cache */
+					current.getGrid().set(bimr.w.getX(), bimr.w.getY(), bimr.w);
+					putMaps(false);
+					/* Turn is consumed if the chest got opened */
+					return !wasOpened;
+				}
 				case STAIR_DOWN:
 				case STAIR_UP:
 					if (player) {
-						final boolean down = bimr.w.getInaninmateKind() == InanimateKind.STAIR_DOWN;
+						final boolean down = bimr.w.ge.getInanimateKind() == InanimateKind.STAIR_DOWN;
 						changeLevel(down, false, element);
 						/* This call updates element's position */
 						final boolean put = current.addAnimateElementAtOrFallback(element,
@@ -258,37 +281,24 @@ public abstract class Game<T> implements IGame<T> {
 		}
 		case CAN_GO:
 			final CanGoMoveResolution cgmr = (CanGoMoveResolution) imr;
+			final Coord dest = element.toCoord().translate(d);
 			if (cgmr.iot != null) {
 				if (cgmr.iot.isItem()) {
-					/* Try to pick up */
-					final Inventory inventory = element.getInventory();
 					final Item item = (Item) cgmr.iot;
-					final Item.Kind ik = item.getItemKind();
-					if (inventory.acceptAdditional(ik)) {
-						/* Effectively pick up */
-						inventory.add(item);
+					final boolean done = pickup(element, item, dest, true);
+					if (done) {
 						final Grid grid = current.getGrid();
-						final Coord dest = element.toCoord().translate(d);
 						final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) grid
 								.getMap()[dest.x][dest.y];
 						assert stack.getOnFloor() == item;
 						grid.set(dest.x, dest.y, stack.remove(false, false, false, true, false));
-						writeInInfoPanel(global.messages.youPickup(item), null);
-					} else if (item.getItemKind() == Item.Kind.RUNIC) {
-						if (player && !element.getInventory().getEligibleToRunicsItems().isEmpty()) {
-							/* Open a menu to propose to apply the runic */
-							openRunicsMenu(element, (IRunic) item);
-						}
-					} else {
-						if (player)
-							writeInInfoPanel(global.messages.cannotPickup(ik), null);
 					}
 				} else {
 					assert cgmr.iot.isTrap();
 					throw Utils.newImplementMeISE();
 				}
 			}
-			current.move(element, element.toCoord().translate(d));
+			current.move(element, dest);
 			/* Do not try to be smart, it'll bite you back */
 			/* This call updates the FOV of players */
 			putMaps(true);
@@ -306,7 +316,7 @@ public abstract class Game<T> implements IGame<T> {
 	@Override
 	public void highlight(final Coord[] path, T color) {
 		final T cl = color == null
-				? colorCenter.get(rng.nextInt(256), rng.nextInt(256), rng.nextInt(256), 150) : color;
+				? colorCenter.get(stable.nextInt(256), stable.nextInt(256), stable.nextInt(256), 150) : color;
 		if (path.length == 0)
 			return;
 
@@ -443,6 +453,40 @@ public abstract class Game<T> implements IGame<T> {
 	}
 
 	/**
+	 * @param element
+	 *            The picker
+	 * @param item
+	 *            The item being picked
+	 * @param where
+	 *            Where {@code item} is
+	 * @return Whether the item was picked
+	 */
+	private boolean pickup(IAnimateElement element, Item item, Coord where, boolean writePickup) {
+		/* Try to pick up */
+		final Inventory inventory = element.getInventory();
+		final Item.Kind ik = item.getItemKind();
+		final boolean player = element.isPlayer();
+		if (inventory.acceptAdditional(ik)) {
+			/* Effectively pick up */
+			inventory.add(item);
+			if (writePickup)
+				writeInInfoPanel(global.messages.youPickup(item), null);
+			return true;
+		} else if (item.getItemKind() == Item.Kind.RUNIC) {
+			if (player && !element.getInventory().getEligibleToRunicsItems().isEmpty()) {
+				/* Open a menu to propose to apply the runic */
+				openRunicsMenu(element, (IRunic) item, where);
+			}
+			/* Pickup will be done later */
+			return false;
+		} else {
+			if (player)
+				writeInInfoPanel(global.messages.cannotPickup(ik), null);
+			return false;
+		}
+	}
+
+	/**
 	 * Enqueues an animation for processing.
 	 * 
 	 * @param animation
@@ -504,7 +548,7 @@ public abstract class Game<T> implements IGame<T> {
 
 	@Override
 	public RNG getStableRNG() {
-		return rng;
+		return stable;
 	}
 
 	@Override
@@ -662,7 +706,7 @@ public abstract class Game<T> implements IGame<T> {
 
 		final LevelInput<T> levelInput = buildLevelInput();
 
-		this.current = new Level<T>(levelInput, lg, rng, global.detailRNG, depth, SizeManager.MAP_WIDTH,
+		this.current = new Level<T>(levelInput, lg, stable, global.detailRNG, depth, SizeManager.MAP_WIDTH,
 				SizeManager.MAP_HEIGHT);
 
 		/* Strip the scheduler */
@@ -718,6 +762,7 @@ public abstract class Game<T> implements IGame<T> {
 	public static class GameInput<T> {
 
 		public final String title;
+		public final RNG stable;
 		public final Global global;
 		/** The total size of the screen, in pixels */
 		public final Coord screenSize;
@@ -727,9 +772,10 @@ public abstract class Game<T> implements IGame<T> {
 		public final LevelGenerator lg;
 		public final List<IPlayerInput> players;
 
-		public GameInput(String title, Global global, Coord screenSize, int desiredMapCellSize,
+		public GameInput(String title, RNG stable, Global global, Coord screenSize, int desiredMapCellSize,
 				HColorCenter<T> icf, LevelGenerator lg, List<IPlayerInput> players) {
 			this.title = title;
+			this.stable = stable;
 			this.global = global;
 			this.screenSize = screenSize;
 			this.desiredMapCellSize = desiredMapCellSize;

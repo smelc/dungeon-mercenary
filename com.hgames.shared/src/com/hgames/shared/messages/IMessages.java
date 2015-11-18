@@ -95,6 +95,16 @@ public interface IMessages {
 	 */
 	public String pickUpOnRack(boolean you, String name, Item item);
 
+	public String theChestIsEmpty();
+
+	public String theChestIsOpenedAlready();
+
+	/**
+	 * @param item
+	 *            The item found, or {@code null} if none.
+	 */
+	public String slowlyOpenTheChestAndFind(@Nullable Item item);
+
 	public IColoredString<IColor> putRunicOfOn(IRunic.RunicKind runic);
 
 	/**

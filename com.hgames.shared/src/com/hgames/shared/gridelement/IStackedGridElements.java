@@ -474,7 +474,7 @@ public interface IStackedGridElements {
 				final ItemOrTrap iot = (ItemOrTrap) o;
 				return iot;
 			} else if (o instanceof IColorProvider) {
-				return (@Nullable IColorProvider) o;
+				return (IColorProvider) o;
 			} else {
 				System.err.println(String.format("Unexpected case in %s.getFGColorProvider",
 						getClass().getSimpleName()));
@@ -532,7 +532,7 @@ public interface IStackedGridElements {
 	 */
 	public static class Wall extends Skeleton implements IStackedGridElements {
 
-		protected final IInanimateElement ge;
+		public final IInanimateElement ge;
 		protected @Nullable ITorch torch;
 
 		protected @Nullable Item onRack;
@@ -541,10 +541,6 @@ public interface IStackedGridElements {
 			this.ge = ge;
 			this.torch = torch;
 			this.onRack = null;
-		}
-
-		public InanimateKind getInaninmateKind() {
-			return ge.getInanimateKind();
 		}
 
 		/**

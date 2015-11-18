@@ -163,6 +163,24 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String theChestIsEmpty() {
+		return "The chest is empty";
+	}
+
+	@Override
+	public String theChestIsOpenedAlready() {
+		return "The chest is opened already";
+	}
+
+	@Override
+	public String slowlyOpenTheChestAndFind(@Nullable Item item) {
+		if (item == null)
+			return "You slowly open the chest and discover it is empty";
+		else
+			return "You slowly open the chest and find a " + getSimpleNoun(item);
+	}
+
+	@Override
 	public IColoredString<IColor> putRunicOfOn(IRunic.RunicKind runic) {
 		final IColoredString<IColor> result = IColoredString.Impl.create();
 		/*
@@ -532,7 +550,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 	private String getSimpleNoun(Item item) {
 		switch (item.getItemKind()) {
 		case RUNIC:
-			return presentRunicKind(((IRunic) item).getRunicKind());
+			return presentRunicKind(((IRunic) item).getRunicKind()) + " runic";
 		case WEAPON:
 			return presentWeaponKind(((IWeapon) item).getWeaponKind());
 		case POTION:

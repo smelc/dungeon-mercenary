@@ -29,6 +29,8 @@ public class AddRunicPanel extends ConcreteButtonsPanel {
 
 	protected final IAnimateElement player;
 	protected final IRunic toPut;
+	/** Where {@link #toPut} is */
+	protected final Coord where;
 
 	protected final List<Item> applicable;
 
@@ -37,12 +39,15 @@ public class AddRunicPanel extends ConcreteButtonsPanel {
 	 * @param player
 	 *            The player picking up {@code toPut}.
 	 * @param toPut
+	 * @param c
+	 *            Where the runic is.
 	 */
-	public AddRunicPanel(GDXGame game, IAnimateElement player, IRunic toPut) {
+	public AddRunicPanel(GDXGame game, IAnimateElement player, IRunic toPut, Coord c) {
 		super(game, null);
 
 		this.player = player;
 		this.toPut = toPut;
+		this.where = c;
 
 		this.applicable = player.getInventory().getEligibleToRunicsItems();
 
@@ -104,37 +109,42 @@ public class AddRunicPanel extends ConcreteButtonsPanel {
 			/* Then remove runic from grid */
 			final Grid grid = game.getCurrentLevel().getGrid();
 			final IStackedGridElements[][] map = grid.getMap();
-			final Coord c = player.toCoord();
-			final IStackedGridElements sge = map[c.x][c.y];
+			final IStackedGridElements sge = map[where.x][where.y];
 			final boolean rmed;
-			if (!sge.isWall()) {
+			final IStackedGridElements new_;
+			if (sge.isWall()) {
+				/* In a chest */
+				final IStackedGridElements.Wall w = (IStackedGridElements.Wall) sge;
+				w.ge.removeItemFromChest();
+				rmed = true;
+				new_ = w;
+			} else {
+				/* On the floor */
 				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
 				final ItemOrTrap onFloor = stack.getOnFloor();
 				if (onFloor.isItem() && onFloor == toPut) {
-					final IStackedGridElements.Stackable new_ = stack.remove(false, false, false, true,
-							false);
-					grid.set(c.x, c.y, new_);
-					game.writeInInfoPanel(
-							game.getGlobal().messages.aHazeCoalescesAround(item, toPut.getRunicKind()), null);
-					game.addAnimation(new IAnimation.Nine(c, toPut.getRunicKind().getColor()));
+					new_ = stack.remove(false, false, false, true, false);
 					rmed = true;
-				} else
+				} else {
 					rmed = false;
-			} else
-				rmed = false;
+					new_ = null;
+				}
+			}
 
-			if (!rmed)
+			if (rmed) {
+				grid.set(where.x, where.y, new_);
+				game.writeInInfoPanel(
+						game.getGlobal().messages.aHazeCoalescesAround(item, toPut.getRunicKind()), null);
+				game.addAnimation(new IAnimation.Nine(player.toCoord(), toPut.getRunicKind().getColor()));
+			} else
 				System.err.println(
 						"Cannot remove runic being consumed. This a bug that is nice for the player.");
 		}
 		/* else weird */
 
 		game.closeRunicsMenu();
-		/*
-		 * No need to reput the map, as the display did not change (because
-		 * player is sitting on runic). To make the panel disappear though (and
-		 * redraw the info one):
-		 */
+		/* Required when runics is in chest, as the chest's icon changes. */
+		game.putMaps(false);
 		game.rNeeds.global |= true;
 	}
 

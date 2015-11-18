@@ -242,7 +242,7 @@ public class Inventory {
 			firstHand = null;
 			if (secondHand != null && secondHand.getItemKind() == Item.Kind.WEAPON) {
 				/* Switch left-hand weapon to right hand */
-				firstHand = (@Nullable IWeapon) secondHand;
+				firstHand = (IWeapon) secondHand;
 				secondHand = null;
 			}
 		} else if (secondHand == item) {

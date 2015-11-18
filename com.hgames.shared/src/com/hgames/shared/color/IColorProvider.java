@@ -27,6 +27,11 @@ public interface IColorProvider {
 	public static enum Kind {
 		/** The kind identifying {@link IBloodSpatterColorProvider}. */
 		BLOOD_SPATTER,
+		/**
+		 * The kind identifying
+		 * {@link com.hgames.shared.gridelement.IInanimateElement.ChestState}.
+		 */
+		CHEST,
 		/** The kind identifying {@link Combination}. */
 		COMBINED,
 		/** The kind identifying {@link LiquidOrPlant}. */
