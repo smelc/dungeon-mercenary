@@ -1,12 +1,12 @@
 package com.hgames.gdx;
 
 import java.util.List;
+import java.util.Properties;
 
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
-import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -519,10 +519,15 @@ public final class GDXGame extends Game<Color> {
 		gameScreen.setCellSize(sizeManager.cellHeight);
 
 		{
-			final Preferences preferences = gameScreen.ipd.getPreferences();
-			preferences.putInteger(IPlatformDependent.Impl.DESIRED_CELL_SIZE, sizeManager.cellHeight);
+			@Nullable
+			Properties preferences = gameScreen.ipd.getPreferences();
+			if (preferences == null)
+				/* No preferences yet */
+				preferences = new Properties();
+			preferences.setProperty(IPlatformDependent.Impl.DESIRED_CELL_SIZE,
+					String.valueOf(sizeManager.cellHeight));
 			/* Write them */
-			preferences.flush();
+			gameScreen.ipd.writePreferences(preferences);
 		}
 
 		/* Build new state */

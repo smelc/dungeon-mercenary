@@ -1,10 +1,11 @@
 package com.hgames.gdx;
 
+import java.util.Properties;
+
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.color.ColorCenter;
 import com.hgames.gdx.panel.SquidPanelBuilder;
@@ -32,8 +33,8 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	protected int desiredCellSize = -1;
 	protected int chosenCellSize;
 
-	public GdxApplicationAdapter(IPlatformDependent ipd) {
-		this.ipd = ipd;
+	public GdxApplicationAdapter(String gameAcronym) {
+		this.ipd = new IPlatformDependent.Impl(gameAcronym);
 		this.desiredCellSize = -1;
 	}
 
@@ -42,8 +43,8 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		final int screenWidth = Gdx.graphics.getWidth();
 		final int screenHeight = Gdx.graphics.getHeight();
 
-		final Preferences properties = ipd.getPreferences();
-		desiredCellSize = properties.getInteger(IPlatformDependent.Impl.DESIRED_CELL_SIZE, -1);
+		final @Nullable Properties properties = ipd.getPreferences();
+		desiredCellSize = IPlatformDependent.Impl.getDesiredCellSize(properties);
 		if (-1 != desiredCellSize) {
 			Gdx.app.log(Tags.LAYOUT, "Loaded stored desired cell size: " + desiredCellSize);
 		}
