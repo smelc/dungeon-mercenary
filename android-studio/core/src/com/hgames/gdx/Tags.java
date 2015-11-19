@@ -21,4 +21,6 @@ public class Tags {
 
 	public static final String SCREEN = "screen";
 
+	public static final String STORAGE = "storage";
+
 }

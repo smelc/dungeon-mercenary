@@ -6,6 +6,7 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -514,6 +515,15 @@ public final class GDXGame extends Game<Color> {
 
 		/* Change size */
 		sizeManager = sizeManager.clone(offset);
+
+		gameScreen.setCellSize(sizeManager.cellHeight);
+
+		{
+			final Preferences preferences = gameScreen.ipd.getPreferences();
+			preferences.putInteger(IPlatformDependent.Impl.DESIRED_CELL_SIZE, sizeManager.cellHeight);
+			/* Write them */
+			preferences.flush();
+		}
 
 		/* Build new state */
 		stage = buildStage();

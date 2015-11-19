@@ -29,6 +29,5 @@
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="module" module-name="squidlib-util" exported="" />
     <orderEntry type="library" exported="" name="org.eclipse.jdt.annotation_1.1.0.v20140129-1625" level="project" />
-    <orderEntry type="library" exported="" name="shared.shared-1.0" level="project" />
   </component>
 </module>

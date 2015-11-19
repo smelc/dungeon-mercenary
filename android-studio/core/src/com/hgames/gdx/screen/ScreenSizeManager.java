@@ -1,9 +1,10 @@
 package com.hgames.gdx.screen;
 
-import squidpony.squidmath.Coord;
-
-import com.hgames.shared.Global;
+import com.badlogic.gdx.Gdx;
+import com.hgames.gdx.Tags;
 import com.hgames.shared.Utils;
+
+import squidpony.squidmath.Coord;
 
 /**
  * @author Clément Hurlin
@@ -76,19 +77,16 @@ public class ScreenSizeManager {
 			assert topMargin + botMargin == ymargin;
 		}
 
-		if (Global.DEBUG) {
-			System.out.println(String.format("Screen size: %d x %d", screenWidth, screenHeight));
-
-			System.out.println(String.format("Displaying %d cells horizontally", wCells));
-			System.out.println(String.format("Displaying %d cells vertically", hCells));
-			System.out.println("left margin: " + leftMargin);
-			System.out.println("right margin: " + rightMargin);
-			System.out.println("top margin: " + topMargin);
-			System.out.println("bottom margin: " + botMargin);
-		}
-
 		assert leftMargin + (wCells * cellSize) + rightMargin == screenWidth;
 		assert botMargin + (hCells * cellSize) + topMargin == screenHeight;
+	}
+
+	public void log() {
+		Gdx.app.log(Tags.LAYOUT, String.format("Screen size: %dx%d", screenWidth, screenHeight));
+		Gdx.app.log(Tags.LAYOUT,
+				String.format("Displaying %d cells horizontally and %d cells vertically", wCells, hCells));
+		Gdx.app.log(Tags.LAYOUT, String.format("Margins (in pixels): left:%d, right:%d, top:%d, bottom:%d",
+				leftMargin, rightMargin, topMargin, botMargin));
 	}
 
 	public Coord toScreenSize() {

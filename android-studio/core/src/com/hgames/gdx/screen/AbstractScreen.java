@@ -8,9 +8,9 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.hgames.gdx.IPlatformDependent;
 import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.shared.Global;
-import com.hgames.shared.IPlatformDependent;
 import com.hgames.shared.color.HColorCenter;
 
 import squidpony.IColorCenter;
@@ -25,9 +25,9 @@ import squidpony.squidmath.Coord;
  */
 public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 
-	protected final IPlatformDependent ipd;
+	public final IPlatformDependent ipd;
 
-	protected final ScreenSizeManager sizeManager;
+	protected ScreenSizeManager sizeManager;
 	protected final Global global = new Global();
 	protected final HColorCenter<T> colorCenter;
 	protected final Color marginColor;
@@ -48,12 +48,20 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 		this.sizeManager = new ScreenSizeManager(si.screenSize, si.mapCellSize);
 		this.colorCenter = si.colorCenter;
 		this.marginColor = colorCenter.get(30, 30, 30);
-		/* TODO CH Remove this cast, by removing the type parameter of AbstractScreen */
+		/*
+		 * XXX CH Remove this cast, by removing the type parameter of
+		 * AbstractScreen
+		 */
 		this.spb = new SquidPanelBuilder((IColorCenter<Color>) colorCenter);
 	}
 
 	public ScreenInput<T> toScreenInput() {
 		return new ScreenInput<T>(ipd, sizeManager.toScreenSize(), sizeManager.cellSize, colorCenter);
+	}
+
+	public void setCellSize(int cellSize) {
+		this.sizeManager = new ScreenSizeManager(sizeManager.toScreenSize(), cellSize);
+		sizeManager.log();
 	}
 
 	@Override

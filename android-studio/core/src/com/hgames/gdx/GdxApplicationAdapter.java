@@ -4,13 +4,13 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.color.ColorCenter;
 import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.gdx.screen.AbstractScreen.ScreenInput;
 import com.hgames.gdx.screen.StartupScreen;
-import com.hgames.shared.IPlatformDependent;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 
@@ -29,30 +29,24 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	protected Coord screenSize;
 
-	protected final int desiredCellSize;
+	protected int desiredCellSize = -1;
 	protected int chosenCellSize;
 
-	/**
-	 * Constructor to let the game decide the cell size.
-	 */
 	public GdxApplicationAdapter(IPlatformDependent ipd) {
-		this(ipd, -1);
-	}
-
-	/**
-	 * @param desiredCellSize
-	 *            The desired size of (map) cells, or {@code -1} to let the game
-	 *            choose.
-	 */
-	public GdxApplicationAdapter(IPlatformDependent ipd, int desiredCellSize) {
 		this.ipd = ipd;
-		this.desiredCellSize = desiredCellSize;
+		this.desiredCellSize = -1;
 	}
 
 	@Override
 	public void create() {
 		final int screenWidth = Gdx.graphics.getWidth();
 		final int screenHeight = Gdx.graphics.getHeight();
+
+		final Preferences properties = ipd.getPreferences();
+		desiredCellSize = properties.getInteger(IPlatformDependent.Impl.DESIRED_CELL_SIZE, -1);
+		if (-1 != desiredCellSize) {
+			Gdx.app.log(Tags.LAYOUT, "Loaded stored desired cell size: " + desiredCellSize);
+		}
 
 		chosenCellSize = chooseCellSize(desiredCellSize, screenWidth, screenHeight);
 		screenSize = Coord.get(screenWidth, screenHeight);
