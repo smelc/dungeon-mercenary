@@ -453,8 +453,7 @@ public final class GDXGame extends Game<Color> {
 			if (scheduler.isPlayerTurnNext()) {
 				prePlayerTurn(scheduler.getPlayerWhoseTurnIsNext());
 				return;
-			} else
-				putMaps(true);
+			}
 		}
 	}
 
