@@ -1,11 +1,13 @@
 package com.hgames.shared.item;
 
+import java.io.Serializable;
+
 import squidpony.squidmath.RNG;
 
 /**
  * @author Clément Hurlin
  */
-public interface IWeaponDamage {
+public interface IWeaponDamage extends Serializable {
 
 	/**
 	 * @param r
@@ -25,6 +27,8 @@ public interface IWeaponDamage {
 
 		/** The number of dices */
 		protected final int numbers;
+
+		private static final long serialVersionUID = 1262775530174531519L;
 
 		public Dices(int base, int faces, int numbers) {
 			this.base = base;

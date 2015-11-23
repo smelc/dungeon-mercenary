@@ -1,5 +1,6 @@
 package com.hgames.shared.scheduling;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -9,6 +10,7 @@ import java.util.concurrent.TimeUnit;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.Game;
 import com.hgames.shared.IRace;
 import com.hgames.shared.gridelement.IAnimateElement;
 
@@ -18,7 +20,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
  * 
  * @author Clément Hurlin
  */
-public class Scheduler implements Iterable<Scheduler.Bucket> {
+public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
 	protected int time = 0;
 
@@ -29,6 +31,8 @@ public class Scheduler implements Iterable<Scheduler.Bucket> {
 
 	/** In milliseconds. */
 	private static final int PLAYER_TURN_TIME = 100;
+
+	private static final long serialVersionUID = -7887601594370026769L;
 
 	/**
 	 * An empty instance.
@@ -301,6 +305,16 @@ public class Scheduler implements Iterable<Scheduler.Bucket> {
 		}
 	}
 
+	/**
+	 * Sets the {@link Game} after deserializing.
+	 * 
+	 * @param game
+	 */
+	public void reinit(Game<?> game) {
+		for (Bucket b : toSchedule)
+			b.setGame(game);
+	}
+
 	protected void schedule0(IEvent e) {
 		final ListIterator<Bucket> it = toSchedule.listIterator();
 		final int delay;
@@ -398,12 +412,14 @@ public class Scheduler implements Iterable<Scheduler.Bucket> {
 	 * 
 	 * @author Clément Hurlin
 	 */
-	public static class Bucket {
+	public static class Bucket implements Serializable {
 
 		public final int timestamp;
 
 		/** The events to do */
 		public final ArrayList<IEvent> events;
+
+		private static final long serialVersionUID = -6490054557963874884L;
 
 		Bucket(int timestamp, IEvent event) {
 			this.timestamp = timestamp;
@@ -438,6 +454,11 @@ public class Scheduler implements Iterable<Scheduler.Bucket> {
 			}
 
 			return copy.isEmpty() ? null : new Bucket(timestamp, copy);
+		}
+
+		protected void setGame(Game<?> game) {
+			for (IEvent event : events)
+				event.setGame(game);
 		}
 
 		@Override

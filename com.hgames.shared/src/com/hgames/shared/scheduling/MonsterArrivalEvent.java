@@ -12,12 +12,15 @@ import com.hgames.shared.level.Level;
  */
 public class MonsterArrivalEvent implements IEvent {
 
-	protected final Game<?> game;
+	protected transient Game<?> game;
+
 	protected final int delay;
 	protected final IAnimateElement ae;
 	protected final boolean down;
 
 	protected boolean next = false;
+
+	private static final long serialVersionUID = -534026536451253369L;
 
 	/**
 	 * @param game
@@ -90,6 +93,11 @@ public class MonsterArrivalEvent implements IEvent {
 	public IEvent duplicate() {
 		/* Should not be called */
 		return null;
+	}
+
+	@Override
+	public void setGame(Game<?> game) {
+		this.game = game;
 	}
 
 }

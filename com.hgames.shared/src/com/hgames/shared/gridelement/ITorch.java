@@ -1,11 +1,13 @@
 package com.hgames.shared.gridelement;
 
+import java.io.Serializable;
+
 import com.hgames.shared.color.IColorProvider;
 
 /**
  * @author Clément Hurlin
  */
-public interface ITorch extends IColorProvider {
+public interface ITorch extends IColorProvider, Serializable {
 
 	/**
 	 * @return Whether {@code this} is lit.
@@ -27,6 +29,8 @@ public interface ITorch extends IColorProvider {
 	public class Impl implements ITorch {
 
 		protected final boolean lit;
+
+		private static final long serialVersionUID = -3706103885404103886L;
 
 		/**
 		 * @param lit

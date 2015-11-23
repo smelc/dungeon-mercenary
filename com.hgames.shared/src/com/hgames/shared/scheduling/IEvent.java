@@ -1,13 +1,17 @@
 package com.hgames.shared.scheduling;
 
+import java.io.Serializable;
+
 import org.eclipse.jdt.annotation.Nullable;
+
+import com.hgames.shared.Game;
 
 /**
  * An event, scheduled by {@link Scheduler}.
  * 
  * @author Clément Hurlin
  */
-public interface IEvent extends Runnable {
+public interface IEvent extends Runnable, Serializable {
 
 	/**
 	 * @return {@code true} if this event must be rescheduled after being
@@ -58,5 +62,12 @@ public interface IEvent extends Runnable {
 	 *         the successor of a {@link #permanent()} event.
 	 */
 	public @Nullable IEvent duplicate();
+
+	/**
+	 * Sets the game after deserializing {@code this}.
+	 * 
+	 * @param game
+	 */
+	public void setGame(Game<?> game);
 
 }

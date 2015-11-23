@@ -13,7 +13,6 @@ import org.eclipse.jdt.annotation.Nullable;
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
@@ -35,7 +34,7 @@ import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.panel.AbstractInfoPanel;
 import com.hgames.shared.panel.IStatusPanel;
-import com.hgames.shared.player.IPlayerInput;
+import com.hgames.shared.persistent.Save;
 import com.hgames.shared.player.KillList;
 import com.hgames.shared.player.PlayerAIState;
 import com.hgames.shared.player.Players;
@@ -58,11 +57,11 @@ import squidpony.squidmath.RNG;
  */
 public abstract class Game<T> implements IGame<T> {
 
-	protected final String title;
-
 	protected SizeManager sizeManager;
 
 	protected final HColorCenter<T> colorCenter;
+
+	protected final Global global;
 
 	/**
 	 * The important RNG, the one that matters for stability of generation,
@@ -70,7 +69,7 @@ public abstract class Game<T> implements IGame<T> {
 	 */
 	protected final RNG stable;
 
-	public final Scheduler scheduler = new Scheduler();
+	public final Scheduler scheduler;
 
 	protected final LevelGenerator lg;
 
@@ -80,28 +79,14 @@ public abstract class Game<T> implements IGame<T> {
 
 	protected IStatusPanel statusPanel;
 
-	protected final List<Level<T>> levels = new ArrayList<Level<T>>();
-
 	/**
-	 * The players. For the moment, they all belong to {@link #thisTeam}, but
-	 * this may change in the future (players VS players). Members of this list
-	 * are mutable. Members of this list can be {@link IAnimateElement#isDead()
-	 * dead}.
+	 * Members of this list can be {@link IAnimateElement#isDead() dead}.
 	 */
 	protected final List<IAnimateElement> players = new ArrayList<IAnimateElement>();
 
 	protected final List<IAnimation> pendingAnimations = new ArrayList<IAnimation>();
 
-	/** The member of {@link #levels} currently being displayed */
 	protected Level<T> current;
-
-	/**
-	 * The team of the players of this instance. In players VS players, there
-	 * can be multiple teams of players.
-	 */
-	protected final ITeam thisTeam;
-
-	protected final Global global;
 
 	/**
 	 * For every player, its kill list.
@@ -110,8 +95,12 @@ public abstract class Game<T> implements IGame<T> {
 
 	protected final Set<Integer> depthsSeen = new HashSet<Integer>();
 
-	protected Game(GameInput<T> gi) {
-		this.title = gi.title;
+	/**
+	 * @param gi
+	 * @param save
+	 *            Non-{@code null} if the game is loading a save.
+	 */
+	protected Game(GameInput<T> gi, @Nullable Save save) {
 		if (gi.global == null || gi.icf == null || gi.lg == null)
 			throw new NullPointerException();
 
@@ -119,37 +108,56 @@ public abstract class Game<T> implements IGame<T> {
 
 		this.global = gi.global;
 		this.colorCenter = gi.icf;
-		this.lg = gi.lg;
-
 		this.stable = gi.stable;
 
-		this.thisTeam = new ITeam.Impl("player's team", false);
+		{
+			if (save == null)
+				this.players.add(Players.createPlayer(IRace.DWARF, "tchoubitchou", 0, 0,
+						new ITeam.Impl("player's team", false)));
+			else
+				this.players.addAll(save.players);
+
+			if (this.players.isEmpty())
+				throw new IllegalStateException("There must be at least one player");
+		}
+
+		if (save == null) {
+			this.scheduler = new Scheduler();
+			for (IAnimateElement player : players)
+				scheduler.schedule(buildPlayerTurnEvent(player));
+		} else {
+			this.scheduler = save.scheduler;
+			scheduler.reinit(this);
+		}
+
+		this.lg = gi.lg;
+
+		if (save != null)
+			killLists.putAll(save.killLists);
+
+		if (save != null)
+			depthsSeen.addAll(depthsSeen);
 
 		/* Initialize this level */
-		changeLevel(true, false, null);
-
-		for (IPlayerInput playerInput : gi.players) {
-			final IAnimateElement player = Players.createPlayer(playerInput, Constants.AT, 0, 0, 30,
-					thisTeam);
-			this.players.add(player);
-		}
+		changeLevel(true, null, save);
 
 		/* This call requires the players to be created */
 		buildAllPanels();
 
-		if (gi.players.isEmpty())
-			throw new IllegalStateException("There must be at least one player");
-
-		/*
-		 * Place the players next to the arch (first level)/upward stair (next
-		 * levels).
-		 */
-		for (IAnimateElement player : players) {
-			/* This call updates 'player''s position */
-			final boolean put = current.addAnimateElementAtOrFallback(player, current.start, stable);
-			if (!put)
-				throw new IllegalStateException("Cannot place player: " + player);
-		}
+		if (save == null) {
+			/* Creating a fresh game */
+			/*
+			 * Place the players next to the arch (first level)/upward stair
+			 * (next levels).
+			 */
+			for (IAnimateElement player : players) {
+				/* This call updates 'player''s position */
+				final boolean put = current.addAnimateElementAtOrFallback(player, current.start, stable);
+				if (!put)
+					throw new IllegalStateException("Cannot place player: " + player);
+			}
+		} else
+			current.reinit(colorCenter, players, buildFreshLayers());
 	}
 
 	/**
@@ -240,7 +248,7 @@ public abstract class Game<T> implements IGame<T> {
 				case STAIR_UP:
 					if (player) {
 						final boolean down = bimr.w.ge.getInanimateKind() == InanimateKind.STAIR_DOWN;
-						changeLevel(down, false, element);
+						changeLevel(down, element, null);
 						/* This call updates element's position */
 						final boolean put = current.addAnimateElementAtOrFallback(element,
 								down ? current.start : current.exit, global.detailRNG);
@@ -568,6 +576,10 @@ public abstract class Game<T> implements IGame<T> {
 		return true;
 	}
 
+	public Save toSave() {
+		return new Save(Global.VERSION, stable, scheduler, players, current, killLists, depthsSeen);
+	}
+
 	/**
 	 * Things to do before the turn of player {@code ae}
 	 * 
@@ -600,9 +612,7 @@ public abstract class Game<T> implements IGame<T> {
 	}
 
 	protected LevelInput<T> buildLevelInput() {
-		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
-		final int height = sizeManager.getVisibleVerticallCellsOfMap();
-		return new Level.LevelInput<T>(colorCenter, buildFreshLayers(width, height),
+		return new Level.LevelInput<T>(colorCenter, buildFreshLayers(),
 				buildFreshColorArray(SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT));
 	}
 
@@ -646,8 +656,7 @@ public abstract class Game<T> implements IGame<T> {
 	protected abstract T[][] buildFreshColorArray(int width, int height);
 
 	protected final void handleSizeManagerChange() {
-		current.setLayers(buildFreshLayers(sizeManager.getVisibleHorizontalCellsOfMap(),
-				sizeManager.getVisibleVerticallCellsOfMap()));
+		current.setLayers(buildFreshLayers());
 
 		buildAllPanels();
 
@@ -662,23 +671,24 @@ public abstract class Game<T> implements IGame<T> {
 	 * must be working already.
 	 * 
 	 * @param down
-	 * @param initial
-	 *            Whether the game is being created.
 	 * @param trigger
 	 *            The player triggering the level change, or {@code null} if
 	 *            none.
+	 * @param save
+	 *            Non-{@code null} if the game is loading a save.
 	 */
-	private void changeLevel(boolean down, boolean initial, @Nullable IAnimateElement trigger) {
+	@SuppressWarnings("unchecked")
+	private void changeLevel(boolean down, @Nullable IAnimateElement trigger, @Nullable Save save) {
 		final int depth;
 		if (current == null)
-			depth = Level.STARTING_DEPTH;
+			depth = save == null ? Level.STARTING_DEPTH : save.current.getDepth();
 		else
 			depth = current.getDepth() + (down ? 1 : -1);
 		assert Level.STARTING_DEPTH <= depth && depth <= Level.MAX_DEPTH;
 
 		/* Must be computed before 'scheduler.changeLevel()' below */
 		final List<IEvent> monstersArrivals;
-		if (initial || trigger == null)
+		if (trigger == null || save != null)
 			monstersArrivals = Collections.emptyList();
 		else {
 			monstersArrivals = Utils.newArrayListWithCapacity(8);
@@ -705,29 +715,38 @@ public abstract class Game<T> implements IGame<T> {
 
 		final boolean novel = depthsSeen.add(depth);
 
-		if (depth != Level.STARTING_DEPTH && !novel)
+		/*
+		 * If 'save' is there, we should not write to the info panel, that
+		 * wasn't created yet
+		 */
+
+		if (depth != Level.STARTING_DEPTH && !novel && save == null)
 			writeInInfoPanel(global.messages.youLooseYourWayAlongTheStairs(), null);
 
-		if (depth != Level.STARTING_DEPTH)
+		if (depth != Level.STARTING_DEPTH && save == null)
 			writeInInfoPanel(global.messages.depth(depth), null);
 
 		final LevelInput<T> levelInput = buildLevelInput();
 
-		this.current = new Level<T>(levelInput, lg, stable, global.detailRNG, depth, SizeManager.MAP_WIDTH,
-				SizeManager.MAP_HEIGHT);
+		this.current = save == null ? new Level<T>(levelInput, lg, stable, global.detailRNG, depth,
+				SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT) : (Level<T>) save.current;
 
-		/* Strip the scheduler */
-		scheduler.changeLevel();
+		if (save == null) {
+			/* Strip the scheduler */
+			scheduler.changeLevel();
 
-		/* Fill it with the new monsters */
-		for (IAnimateElement monster : current.getMonsters())
-			scheduler.schedule(new MonsterTurnEvent(this, monster));
+			/* Fill it with the new monsters */
+			for (IAnimateElement monster : current.getMonsters())
+				scheduler.schedule(new MonsterTurnEvent(this, monster));
 
-		/* And don't forget the ones chasing the player */
-		scheduler.scheduleAll(monstersArrivals);
+			/* And don't forget the ones chasing the player */
+			scheduler.scheduleAll(monstersArrivals);
+		}
 	}
 
-	private Layers<T> buildFreshLayers(int width, int height) {
+	private Layers<T> buildFreshLayers() {
+		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
+		final int height = sizeManager.getVisibleVerticallCellsOfMap();
 		return new Layers<T>(width, height, buildFreshColorArray(width, height),
 				buildFreshColorArray(width, height), buildFreshColorArray(width, height),
 				buildFreshColorArray(width, height));
@@ -768,7 +787,6 @@ public abstract class Game<T> implements IGame<T> {
 	 */
 	public static class GameInput<T> {
 
-		public final String title;
 		public final RNG stable;
 		public final Global global;
 		/** The total size of the screen, in pixels */
@@ -777,18 +795,15 @@ public abstract class Game<T> implements IGame<T> {
 		public final int desiredMapCellSize;
 		public final HColorCenter<T> icf;
 		public final LevelGenerator lg;
-		public final List<IPlayerInput> players;
 
-		public GameInput(String title, RNG stable, Global global, Coord screenSize, int desiredMapCellSize,
-				HColorCenter<T> icf, LevelGenerator lg, List<IPlayerInput> players) {
-			this.title = title;
+		public GameInput(RNG stable, Global global, Coord screenSize, int desiredMapCellSize,
+				HColorCenter<T> icf, LevelGenerator lg) {
 			this.stable = stable;
 			this.global = global;
 			this.screenSize = screenSize;
 			this.desiredMapCellSize = desiredMapCellSize;
 			this.icf = icf;
 			this.lg = lg;
-			this.players = players;
 		}
 
 	}

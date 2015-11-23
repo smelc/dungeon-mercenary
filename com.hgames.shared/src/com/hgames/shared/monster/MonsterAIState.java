@@ -35,6 +35,8 @@ public class MonsterAIState implements AIState {
 	/** Can be non-{@code null} when hunting */
 	protected @Nullable Coord guarding;
 
+	private static final long serialVersionUID = -6167162815894064460L;
+
 	public MonsterAIState(State state) {
 		this.state = state;
 		this.target = null;

@@ -59,6 +59,8 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	 */
 	public static abstract class Skeleton implements Item {
 
+		private static final long serialVersionUID = 236909863554283759L;
+
 		@Override
 		public IColorProvider.Kind getColorProviderKind() {
 			return IColorProvider.Kind.ITEM;

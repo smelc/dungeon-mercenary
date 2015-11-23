@@ -1,5 +1,7 @@
 package com.hgames.shared;
 
+import java.io.Serializable;
+
 import squidpony.squidmath.Coord;
 
 /**
@@ -7,7 +9,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author Clément Hurlin
  */
-public class SizeManager {
+public class SizeManager implements Serializable {
 
 	/** In pixels */
 	public final int screenWidth;
@@ -63,6 +65,8 @@ public class SizeManager {
 
 	private static final int MIN_MAP_CELL_SIZE = 12;
 	private static final int MAX_MAP_CELL_SIZE = 34;
+
+	private static final long serialVersionUID = -8873481519865783445L;
 
 	static {
 		final int diff = MAX_MAP_CELL_SIZE - MIN_MAP_CELL_SIZE;

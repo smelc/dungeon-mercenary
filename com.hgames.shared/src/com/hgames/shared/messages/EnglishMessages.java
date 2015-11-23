@@ -31,7 +31,12 @@ public class EnglishMessages extends IMessages.Skeleton {
 
 	@Override
 	public String newGame() {
-		return "New Game";
+		return "New  Game";
+	}
+
+	@Override
+	public String continue_() {
+		return "Continue";
 	}
 
 	@Override

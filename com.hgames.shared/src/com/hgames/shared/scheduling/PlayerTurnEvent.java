@@ -2,6 +2,7 @@ package com.hgames.shared.scheduling;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.Game;
 import com.hgames.shared.IGame;
 import com.hgames.shared.gridelement.IAnimateElement;
 
@@ -12,8 +13,10 @@ import com.hgames.shared.gridelement.IAnimateElement;
  */
 public abstract class PlayerTurnEvent implements IEvent {
 
-	protected final IGame<?> game;
+	protected transient IGame<?> game;
 	protected final IAnimateElement player;
+
+	private static final long serialVersionUID = -842583274253642366L;
 
 	/**
 	 * @param player
@@ -57,6 +60,11 @@ public abstract class PlayerTurnEvent implements IEvent {
 	@Override
 	public final boolean isMonsterTurn() {
 		return false;
+	}
+
+	@Override
+	public void setGame(Game<?> game) {
+		this.game = game;
 	}
 
 }

@@ -1,5 +1,6 @@
 package com.hgames.shared.item;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -21,7 +22,7 @@ import squidpony.panel.IColoredString;
  * 
  * @see Inventories
  */
-public class Inventory {
+public class Inventory implements Serializable {
 
 	/** The weapons. The wielded ones are in there. */
 	protected IWeapon[] weapons;
@@ -44,6 +45,8 @@ public class Inventory {
 	protected @Nullable Item secondHand;
 
 	protected @Nullable IArmor wornArmor;
+
+	private static final long serialVersionUID = 8481599471328715125L;
 
 	/**
 	 * @param nbWeapons

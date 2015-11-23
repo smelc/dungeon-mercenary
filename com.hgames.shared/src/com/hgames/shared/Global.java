@@ -1,5 +1,7 @@
 package com.hgames.shared;
 
+import java.io.Serializable;
+
 import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.messages.IMessages;
 
@@ -7,6 +9,11 @@ import squidpony.squidmath.RNG;
 
 /**
  * Stuff that is global to a game.
+ * 
+ * <p>
+ * This class isn't {@link Serializable}. C'est fait exprès :-) Faut pas le
+ * changer..
+ * </p>
  * 
  * @author Clément Hurlin
  */
@@ -22,6 +29,7 @@ public class Global {
 	public static final boolean DEBUG;
 
 	public static final String AMA_TITLE = "And My Axe!";
+	public static final String VERSION = "0.5";
 
 	static {
 		boolean val;

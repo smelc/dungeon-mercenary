@@ -3,8 +3,13 @@ package com.hgames.gdx.screen;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.jdt.annotation.Nullable;
+
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.gdx.Tags;
 import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.persistent.Save;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -16,20 +21,26 @@ import squidpony.squidgrid.Direction;
  */
 public class StartupScreen extends AbstractMenuScreen {
 
+	protected boolean loadSave;
+	protected @Nullable Save save = null;
+
+	protected boolean error = false;
+
 	public StartupScreen(ScreenInput<Color> si) {
 		super(si);
+		this.loadSave = ipd.hasSave();
 	}
 
 	@Override
 	public AbstractScreen<Color> getNext() {
-		return new GameScreen(toScreenInput());
+		return error ? new StartupScreen(toScreenInput()) : new GameScreen(toScreenInput(), save);
 	}
 
 	@Override
 	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(3);
 		final Color color = colorCenter.getDefaultTextColor();
-		result.add(new IColoredString.Impl<Color>(msgs.newGame(), color));
+		result.add(new IColoredString.Impl<Color>(loadSave ? msgs.continue_() : msgs.newGame(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.credits(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.quit(), color));
 		return result;
@@ -56,15 +67,39 @@ public class StartupScreen extends AbstractMenuScreen {
 	@Override
 	protected void selectedButton(int i) {
 		if (i == 0) {
-			/* 'New game' */
+			if (loadSave)
+				loadGame();
+			/* This'll trigger the creation of a GameScreen */
+			dispose();
+		} else if (i == 1)
+			credits();
+		else if (i == 2)
+			quit();
+		else
+			Gdx.app.log(Tags.SCREEN,
+					String.format("Unknown button index: %d in %s", i, getClass().getSimpleName()));
+	}
 
-			/* This will load an instance of GameScreen */
-			StartupScreen.this.dispose();
-		} else if (i == 1) {
-			/* 'Credits' TODO CH Implement me */
-		} else if (i == 2) {
-			/* 'Quit' */
-			ipd.quit();
+	protected void loadGame() {
+		save = ipd.load();
+		assert loadSave;
+		if (save == null) {
+			buttonsPanel
+					.putBottomRight(IColoredString.Impl.create("Ooops I could not load the save file", null));
+			/*
+			 * Not very nice, but hey you need to be able to create a new game
+			 * again
+			 */
+			ipd.destroyCurrentSave();
+			error = true;
 		}
+	}
+
+	protected void credits() {
+		/* 'Credits' CH Implement me */
+	}
+
+	protected void quit() {
+		ipd.quit();
 	}
 }

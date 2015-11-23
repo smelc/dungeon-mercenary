@@ -1,5 +1,6 @@
 package com.hgames.shared.gridelement;
 
+import java.io.Serializable;
 import java.util.Collection;
 
 import org.eclipse.jdt.annotation.Nullable;
@@ -135,6 +136,8 @@ public interface IAnimateElement extends IGridElement {
 
 		protected Inventory inventory;
 
+		private static final long serialVersionUID = -8298592408501369825L;
+
 		/**
 		 * An element, at {@code (0,0)}.
 		 * 
@@ -153,7 +156,7 @@ public interface IAnimateElement extends IGridElement {
 			this.team = team;
 			assert ais != null;
 			this.ais = ais;
-			this.attrs = attrs == null ? Attributes.NONE : attrs;
+			this.attrs = attrs == null ? Attributes.newEmpty() : attrs;
 		}
 
 		@Override
@@ -306,16 +309,19 @@ public interface IAnimateElement extends IGridElement {
 	 * 
 	 * @author Clément Hurlin
 	 */
-	public static final class Attributes {
+	public static final class Attributes implements Serializable {
 
 		public final boolean clairvoyant;
 
-		public static final Attributes NONE = new Attributes(false);
+		private static final long serialVersionUID = 8695496608895037935L;
 
 		public Attributes(boolean clairvoyant) {
 			this.clairvoyant = clairvoyant;
 		}
 
+		public static Attributes newEmpty() {
+			return new Attributes(false);
+		}
 	}
 
 }

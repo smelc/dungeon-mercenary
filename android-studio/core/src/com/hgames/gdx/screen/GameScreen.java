@@ -1,15 +1,13 @@
 package com.hgames.gdx.screen;
 
-import java.util.ArrayList;
-import java.util.List;
+import org.eclipse.jdt.annotation.Nullable;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
-import com.hgames.gdx.GDXGame.GDXGameInput;
-import com.hgames.shared.Global;
-import com.hgames.shared.IRace;
-import com.hgames.shared.player.IPlayerInput;
+import com.hgames.shared.Game.GameInput;
+import com.hgames.shared.andmyaxe.AMALevelGenerator;
+import com.hgames.shared.persistent.Save;
 
 import squidpony.squidmath.RNG;
 
@@ -22,16 +20,18 @@ public class GameScreen extends AbstractScreen<Color> {
 
 	protected final GDXGame game;
 
-	public GameScreen(ScreenInput<Color> si) {
+	/**
+	 * @param si
+	 * @param save
+	 *            The save to use if any.
+	 */
+	public GameScreen(ScreenInput<Color> si, @Nullable Save save) {
 		super(si);
 
-		final List<IPlayerInput> players = new ArrayList<IPlayerInput>(1);
-		players.add(new IPlayerInput.Impl(IRace.DWARF, "tchoubitchou"));
-
-		final GDXGameInput gi = new GDXGameInput(Global.AMA_TITLE, new RNG(), global, si.screenSize,
-				sizeManager.cellSize, players, colorCenter);
-
-		this.game = new GDXGame(this, gi);
+		final RNG rng = save == null ? new RNG() : save.stable;
+		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellSize,
+				colorCenter, new AMALevelGenerator(rng, global));
+		this.game = new GDXGame(this, gi, save);
 
 		Gdx.input.setInputProcessor(game.getInputProcessor());
 

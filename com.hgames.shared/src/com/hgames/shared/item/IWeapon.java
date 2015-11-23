@@ -66,6 +66,8 @@ public interface IWeapon extends Item {
 
 		protected final IWeapon.Kind wk;
 
+		private static final long serialVersionUID = 6757923914514849832L;
+
 		protected Skeleton(IWeapon.Kind wk) {
 			if (wk == null)
 				throw new NullPointerException();
@@ -103,6 +105,8 @@ public interface IWeapon extends Item {
 
 		protected final boolean canReceiveRunics;
 		protected final @Nullable IRunics runics;
+
+		private static final long serialVersionUID = 6257000317314851659L;
 
 		/**
 		 * A runics less weapon.
@@ -190,7 +194,8 @@ public interface IWeapon extends Item {
 			result.append(toDraw(), cc.toIColor(cc.getColor(this)));
 			result.append(" ", null);
 
-			result.append(vanilla == Integer.MIN_VALUE || vanilla == 0 ? Utils.capitalizeFirst(msg.someWeaponKind(wk))
+			result.append(vanilla == Integer.MIN_VALUE || vanilla == 0
+					? Utils.capitalizeFirst(msg.someWeaponKind(wk))
 					: Utils.capitalizeFirst(msg.someWeaponKind(vanilla, wk)), null);
 
 			if (runics != null) {

@@ -1,5 +1,7 @@
 package com.hgames.shared.gridelement;
 
+import java.io.Serializable;
+
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.monster.IGuardableProvider;
 
@@ -10,7 +12,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author churlin
  */
-public interface IGridElement extends IColorProvider, IGuardableProvider {
+public interface IGridElement extends IColorProvider, IGuardableProvider, Serializable {
 
 	/**
 	 * @return The x-coordinate.
@@ -91,13 +93,15 @@ public interface IGridElement extends IColorProvider, IGuardableProvider {
 	 */
 	public static abstract class Skeleton implements IGridElement {
 
+		private static final long serialVersionUID = 6096454429454670682L;
+
 		@Override
-		public Coord toCoord() {
+		public final Coord toCoord() {
 			return Coord.get(getX(), getY());
 		}
 
 		@Override
-		public boolean isDead() {
+		public final boolean isDead() {
 			return getHealth() <= 0;
 		}
 

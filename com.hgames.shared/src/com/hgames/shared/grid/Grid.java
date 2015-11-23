@@ -1,5 +1,6 @@
 package com.hgames.shared.grid;
 
+import java.io.Serializable;
 import java.util.Collection;
 
 import com.hgames.shared.SizeManager;
@@ -24,7 +25,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author Clément Hurlin
  */
-public class Grid {
+public class Grid implements Serializable {
 
 	/** The main data structure */
 	protected final IStackedGridElements[][] map;
@@ -34,34 +35,41 @@ public class Grid {
 	 * {@link IStackedGridElements#toDraw(IGridConfiguration)}. It MUST be
 	 * updated when {@link #map} changes.
 	 */
-	protected final char[][] charMap;
+	protected transient char[][] charMap;
 
 	/**
 	 * For every cell, by how many static torches (i.e. in walls), it is lit.
 	 */
-	protected final int[][] staticLighting;
+	protected transient int[][] staticLighting;
 
 	/**
 	 * The map to give to {@link AStarSearch}. It only keeps track of walls,
 	 * liquids, and traps.
 	 */
-	protected final double[][] aStarSearchMap;
+	protected transient double[][] aStarSearchMap;
 
 	/**
 	 * A resistance map where walls have 1.0 and every other cell has 1.0. Use
 	 * for LOS of monsters, because monsters aren't affected by the dungeon's
 	 * dimming light.
 	 */
-	protected final double[][] binaryResistanceMap;
+	protected transient double[][] binaryResistanceMap;
 
 	/**
 	 * The resistance to light map, to compute the FOV. This map MUST be updated
 	 * when {@link #map} is. It is very likely that you should update this map
 	 * using {@link #computeLightResistance(int, int, IStackedGridElements)}.
 	 */
-	protected final double[][] lightResistanceMap;
+	protected transient double[][] lightResistanceMap;
 
 	protected final IGridConfiguration config;
+
+	/**
+	 * The distance to which torches light in the corresponding level.
+	 */
+	protected final double torchesRadius;
+
+	private static final long serialVersionUID = -843833004208714234L;
 
 	/**
 	 * @param map
@@ -77,6 +85,16 @@ public class Grid {
 		this.map = map;
 		this.config = config;
 
+		this.torchesRadius = torchesRadius;
+
+		init();
+	}
+
+	/**
+	 * Method to call after creation, be it a normal creation or a
+	 * deserialization.
+	 */
+	public void init() {
 		this.staticLighting = Grids.computeStaticLighting(map, torchesRadius);
 
 		final int width = map.length;

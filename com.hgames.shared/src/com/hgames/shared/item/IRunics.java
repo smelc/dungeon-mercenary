@@ -1,5 +1,6 @@
 package com.hgames.shared.item;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -14,7 +15,7 @@ import org.eclipse.jdt.annotation.Nullable;
 /**
  * @author Clément Hurlin
  */
-public interface IRunics {
+public interface IRunics extends Serializable {
 
 	/**
 	 * @return The {@link IRunic runics} on this weapon. A runic kind appears at
@@ -37,6 +38,8 @@ public interface IRunics {
 	public static class Impl implements IRunics {
 
 		protected final List<IRunic> runics;
+
+		private static final long serialVersionUID = 8820543100343564200L;
 
 		/**
 		 * @param runics

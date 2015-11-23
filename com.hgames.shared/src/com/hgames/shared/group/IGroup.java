@@ -1,5 +1,6 @@
 package com.hgames.shared.group;
 
+import java.io.Serializable;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -13,7 +14,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
  * 
  * @author Clément Hurlin
  */
-public interface IGroup {
+public interface IGroup extends Serializable {
 
 	/**
 	 * @return The group's members. They can be {@link IAnimateElement#isDead()
@@ -28,6 +29,8 @@ public interface IGroup {
 
 		/** An immutable set */
 		protected final Set<IAnimateElement> members;
+
+		private static final long serialVersionUID = 8715329029870372196L;
 
 		public Impl(Collection<? extends IAnimateElement> members) {
 			final Set<IAnimateElement> builder = new HashSet<>(members.size());

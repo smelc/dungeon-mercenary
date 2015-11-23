@@ -3,6 +3,7 @@ package com.hgames.shared.level;
 import static com.hgames.shared.SizeManager.MAP_HEIGHT;
 import static com.hgames.shared.SizeManager.MAP_WIDTH;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -66,9 +67,9 @@ import squidpony.squidmath.RNG;
  * 
  * @author Clément Hurlin
  */
-public class Level<T> {
+public class Level<T> implements Serializable {
 
-	protected final HColorCenter<T> colorCenter;
+	protected transient HColorCenter<T> colorCenter;
 
 	protected final int depth;
 
@@ -84,6 +85,7 @@ public class Level<T> {
 	protected final char[][] rawMap;
 
 	/** The background colors in the map */
+	/* FIXME CH SERIAL */
 	protected final T[][] backgroundColors;
 
 	/**
@@ -109,7 +111,7 @@ public class Level<T> {
 	 * The value returned by {@link #getLayersToDrawFor(Global, Collection)}.
 	 * Highly mutable.
 	 */
-	protected Layers<T> layers;
+	protected transient Layers<T> layers;
 
 	protected final double torchesRadius;
 
@@ -134,7 +136,7 @@ public class Level<T> {
 	protected ArrayList<IGridElement> allElements = new ArrayList<IGridElement>(64);
 
 	/** The last result of the computation of the player's fov */
-	protected @Nullable double[][] playersFOV;
+	protected transient @Nullable double[][] playersFOV;
 
 	/** Fogs of war, by decreasing darkness */
 	protected final List<T> fows;
@@ -149,6 +151,8 @@ public class Level<T> {
 	public static final int STARTING_DEPTH = 1;
 
 	public static final int MAX_DEPTH = 6;
+
+	private static final long serialVersionUID = 4149629882783524883L;
 
 	/**
 	 * The players are placed after this method is called.
@@ -305,6 +309,21 @@ public class Level<T> {
 		placeItems(stable, iig.getPotions(stable, 1));
 
 		placeItems(stable, iig.getRunics(stable, 12));
+	}
+
+	/**
+	 * Method to refill {@code this} after its deserialization.
+	 * 
+	 * @param hcc
+	 * @param layers
+	 */
+	public void reinit(HColorCenter<T> hcc, Collection<? extends IAnimateElement> players, Layers<T> layers) {
+		this.colorCenter = hcc;
+		this.layers = layers;
+
+		grid.init();
+
+		playersFOV = fovOf(players);
 	}
 
 	public boolean addAnimateElementAtOrFallback(IAnimateElement ae, Coord c, RNG detail) {
@@ -947,7 +966,9 @@ public class Level<T> {
 			throw Utils.newUnmatchedISE(w.ge.getInanimateKind());
 		}
 
-		return new Grid(result, config, torchesRadius);
+		final Grid res = new Grid(result, config, torchesRadius);
+		res.init();
+		return res;
 	}
 
 	/**

@@ -1,12 +1,14 @@
 package com.hgames.shared.color;
 
+import java.io.Serializable;
+
 /**
  * An interface for colors that know how to represent themselves in the 0
  * (inclusive) 256 (exclusive) range.
  * 
  * @author Clément Hurlin
  */
-public interface IColor {
+public interface IColor extends Serializable {
 
 	/**
 	 * @return The red component.
@@ -40,6 +42,8 @@ public interface IColor {
 		protected final int green;
 		protected final int blue;
 		protected final int alpha;
+
+		private static final long serialVersionUID = 6831015499731312699L;
 
 		/**
 		 * An opaque color.

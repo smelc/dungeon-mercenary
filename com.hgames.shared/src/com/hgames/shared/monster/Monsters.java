@@ -42,7 +42,7 @@ public class Monsters {
 		 * @return A chaos dog at (0, 0).
 		 */
 		public IAnimateElement newChaosDog(ITeam team, MonsterAIState mas) {
-			return build(IRace.DOG, team, MKind.CHAOS_DOG, CHAOS_DOG_HEALTH, mas, Attributes.NONE,
+			return build(IRace.DOG, team, MKind.CHAOS_DOG, CHAOS_DOG_HEALTH, mas, Attributes.newEmpty(),
 					Inventories.KOBOLD_INVENTORY);
 		}
 

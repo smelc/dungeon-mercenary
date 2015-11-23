@@ -19,12 +19,7 @@ public class Potions {
 	}
 
 	private static Potion newHealthPotion(int quantity) {
-		return new Potion.Skeleton(PotionKind.HEALTH, quantity) {
-			@Override
-			public char toDraw() {
-				return '♥';
-			}
-		};
+		return new Potion.Impl(PotionKind.HEALTH, quantity);
 	}
 
 }

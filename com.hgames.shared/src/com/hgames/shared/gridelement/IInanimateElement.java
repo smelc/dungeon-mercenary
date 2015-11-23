@@ -1,5 +1,6 @@
 package com.hgames.shared.gridelement;
 
+import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -95,6 +96,8 @@ public interface IInanimateElement extends IGridElement {
 
 		/** The state if this is a chest */
 		protected final @Nullable ChestState chestState;
+
+		private static final long serialVersionUID = 6287521126343646541L;
 
 		/**
 		 * @param fgColor
@@ -278,7 +281,7 @@ public interface IInanimateElement extends IGridElement {
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static class ChestState implements IGuardable {
+	public static class ChestState implements IGuardable, Serializable {
 
 		protected final char empty;
 		protected final char filled;
@@ -288,6 +291,8 @@ public interface IInanimateElement extends IGridElement {
 
 		/** The item in the chest, if any */
 		protected @Nullable Item item;
+
+		private static final long serialVersionUID = -9038915855256838938L;
 
 		public ChestState(char empty, char filled, @Nullable Item item) {
 			this.item = item;

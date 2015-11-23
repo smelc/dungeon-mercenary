@@ -11,6 +11,7 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
+import com.hgames.shared.Game;
 import com.hgames.shared.IGame;
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.grid.Grid;
@@ -37,10 +38,12 @@ import squidpony.squidmath.RNG;
  */
 public class MonsterTurnEvent implements IEvent {
 
-	protected final IGame<?> game;
+	protected transient IGame<?> game;
 	public final IAnimateElement monster;
 
 	protected final int GUARDING_DISTANCE = 4;
+
+	private static final long serialVersionUID = -6172926692433671861L;
 
 	public MonsterTurnEvent(IGame<?> game, IAnimateElement monster) {
 		this.game = game;
@@ -160,6 +163,11 @@ public class MonsterTurnEvent implements IEvent {
 	@Override
 	public MonsterTurnEvent duplicate() {
 		return new MonsterTurnEvent(game, monster);
+	}
+
+	@Override
+	public void setGame(Game<?> game) {
+		this.game = game;
 	}
 
 	protected void startWander(Level<?> level, MonsterAIState mas, @Nullable Coord target) {

@@ -28,6 +28,14 @@ public interface Potion extends Item {
 	public static enum PotionKind {
 		HEALTH;
 
+		public char toDraw() {
+			switch (this) {
+			case HEALTH:
+				return '♥';
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
 		public <T> T toColor(IColorCenter<T> cc) {
 			switch (this) {
 			case HEALTH:
@@ -48,16 +56,18 @@ public interface Potion extends Item {
 	}
 
 	/**
-	 * The skeletal implementation of potions.
+	 * The default implementation of potions.
 	 * 
 	 * @author Clément Hurlin
 	 */
-	static abstract class Skeleton extends Item.Skeleton implements Potion {
+	static class Impl extends Item.Skeleton implements Potion {
 
 		protected final PotionKind pKind;
 		protected int quantity;
 
-		protected Skeleton(PotionKind pKind, int quantity) {
+		private static final long serialVersionUID = -6498261302491843405L;
+
+		protected Impl(PotionKind pKind, int quantity) {
 			this.pKind = pKind;
 			this.quantity = quantity;
 		}
@@ -86,6 +96,11 @@ public interface Potion extends Item {
 		@Override
 		public final PotionKind getPotionKind() {
 			return pKind;
+		}
+
+		@Override
+		public char toDraw() {
+			return pKind.toDraw();
 		}
 
 		@Override

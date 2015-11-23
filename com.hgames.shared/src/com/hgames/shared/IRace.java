@@ -1,5 +1,7 @@
 package com.hgames.shared;
 
+import java.io.Serializable;
+
 import com.hgames.shared.gridelement.IAnimateElement;
 
 /**
@@ -7,7 +9,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
  * 
  * @author Clément Hurlin
  */
-public interface IRace {
+public interface IRace extends Serializable {
 
 	/**
 	 * @return This race's name. Starts with a lower case, but may have upper
@@ -62,12 +64,11 @@ public interface IRace {
 	public static class Impl implements IRace {
 
 		protected final int delay;
-
 		protected final String name;
-
 		protected final double sightDistance;
-
 		protected final Intelligence intelligence;
+
+		private static final long serialVersionUID = 1946018543836478089L;
 
 		public Impl(String name, int delay, double sightDistance, Intelligence intelligence) {
 			this.delay = delay;

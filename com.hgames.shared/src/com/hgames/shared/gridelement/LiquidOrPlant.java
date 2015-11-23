@@ -1,5 +1,7 @@
 package com.hgames.shared.gridelement;
 
+import java.io.Serializable;
+
 import com.hgames.shared.color.IColorProvider;
 
 /**
@@ -7,7 +9,7 @@ import com.hgames.shared.color.IColorProvider;
  * 
  * @author Clément Hurlin
  */
-public class LiquidOrPlant implements IColorProvider {
+public class LiquidOrPlant implements IColorProvider, Serializable {
 
 	public final Kind kind;
 
@@ -20,6 +22,8 @@ public class LiquidOrPlant implements IColorProvider {
 	public static final LiquidOrPlant[] GRASSES;
 
 	public static final LiquidOrPlant WATER = new LiquidOrPlant(Kind.WATER, 0);
+
+	private static final long serialVersionUID = -3727801529660622831L;
 
 	static {
 		GRASSES = new LiquidOrPlant[10];

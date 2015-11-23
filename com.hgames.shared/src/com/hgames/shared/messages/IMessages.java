@@ -33,6 +33,11 @@ public interface IMessages {
 	public String newGame();
 
 	/**
+	 * @return The text for the "Continue" button
+	 */
+	public String continue_();
+
+	/**
 	 * @return The text for the "Credits" button
 	 */
 	public String credits();

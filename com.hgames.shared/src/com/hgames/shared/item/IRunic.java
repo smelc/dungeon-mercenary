@@ -110,6 +110,8 @@ public interface IRunic extends Item {
 		protected final int level;
 		protected final IRunic.RunicKind kind;
 
+		private static final long serialVersionUID = -5548225535248259118L;
+
 		/**
 		 * @param level
 		 *            The level of enchantment.

@@ -1,5 +1,6 @@
 package com.hgames.shared.gridelement;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -29,7 +30,7 @@ import squidpony.squidgrid.FOV;
  * 
  * @author Clément Hurlin
  */
-public interface IStackedGridElements {
+public interface IStackedGridElements extends Serializable {
 
 	/**
 	 * @return The character to draw for this stack.
@@ -108,6 +109,8 @@ public interface IStackedGridElements {
 
 		protected final HashSet<ITeam> seensBy;
 
+		private static final long serialVersionUID = -3061236867027064290L;
+
 		protected Skeleton() {
 			this.seensBy = new HashSet<>(2);
 		}
@@ -150,6 +153,8 @@ public interface IStackedGridElements {
 		protected @Nullable LiquidOrPlant lop;
 
 		protected int bloodSpatter = 0;
+
+		private static final long serialVersionUID = 1000071855593756546L;
 
 		/**
 		 * An instance containing nothing, that hasn't been seen by any team.
@@ -543,6 +548,8 @@ public interface IStackedGridElements {
 		protected @Nullable ITorch torch;
 
 		protected @Nullable Item onRack;
+
+		private static final long serialVersionUID = 2734028008770593149L;
 
 		public Wall(IInanimateElement ge, @Nullable ITorch torch) {
 			this.ge = ge;

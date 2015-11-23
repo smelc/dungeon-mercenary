@@ -27,17 +27,14 @@ import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Game;
-import com.hgames.shared.Global;
 import com.hgames.shared.RedrawNeeds;
-import com.hgames.shared.andmyaxe.AMALevelGenerator;
-import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.panel.AbstractInfoPanel;
 import com.hgames.shared.panel.IStatusPanel;
-import com.hgames.shared.player.IPlayerInput;
+import com.hgames.shared.persistent.Save;
 import com.hgames.shared.scheduling.IEvent;
 
 import squidpony.panel.IColoredString;
@@ -45,7 +42,6 @@ import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.RNG;
 
 /**
  * The GDX implementation of {@link Game}.
@@ -91,9 +87,8 @@ public final class GDXGame extends Game<Color> {
 	/** The resume/save/quit screen, if being shown */
 	protected ResumeSaveQuitScreen rsqs;
 
-	public GDXGame(AbstractScreen<Color> gameScreen, GDXGameInput gi) {
-		super(new GameInput<Color>(gi.title, gi.stable, gi.global, gi.screenSize, gi.desiredMapCellSize,
-				gi.colorCenter, new AMALevelGenerator(gi.stable, gi.global), gi.players));
+	public GDXGame(AbstractScreen<Color> gameScreen, GameInput<Color> gi, @Nullable Save save) {
+		super(gi, save);
 
 		this.gameScreen = gameScreen;
 
@@ -101,9 +96,6 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	public void go() {
-		for (IAnimateElement player : players)
-			scheduler.schedule(buildPlayerTurnEvent(player));
-
 		putMaps(true);
 
 		initLayout();
@@ -356,10 +348,24 @@ public final class GDXGame extends Game<Color> {
 					GDXGame.this.rsqs = null;
 					/* Redraw screen */
 					GDXGame.this.putAll(true);
-				} else if (i == 2) {
-					/* Quit without saving */
+				} else if (i == 1 && ipd.canSave()) {
+					/* Save, then quit */
+					ipd.save(toSave());
+					/* Then quit game (but not application) */
 					GDXGame.this.quit();
-				}
+				} else if (i == 1 || i == 2) {
+					/*
+					 * If 'i == 1', then 'ipd.canSave()' does not hold, and
+					 * panels had only two buttons.
+					 */
+
+					/* Quit without saving */
+					/* Destroy current save, if any */
+					ipd.destroyCurrentSave();
+					/* Then quit game (but not application) */
+					GDXGame.this.quit();
+				} else
+					Gdx.app.log(Tags.SCREEN, "Unexpected button index in Resume/Save/Quit screen: " + i);
 			}
 		};
 	}
@@ -741,35 +747,5 @@ public final class GDXGame extends Game<Color> {
 		boolean hasSomething() {
 			return pendingResize || global || margin || extraPanel || statusPanel;
 		}
-	}
-
-	/**
-	 * A dumb container. See doc in {@link com.hgames.shared.Game.GameInput}
-	 * too.
-	 * 
-	 * @author Clément Hurlin
-	 */
-	public static class GDXGameInput {
-
-		public final String title;
-		public final RNG stable;
-		public final Global global;
-		public final Coord screenSize;
-		public final int desiredMapCellSize;
-		public final List<IPlayerInput> players;
-
-		public final HColorCenter<Color> colorCenter;
-
-		public GDXGameInput(String title, RNG stable, Global global, Coord screenSize, int desiredMapCellSize,
-				List<IPlayerInput> players, HColorCenter<Color> colorCenter) {
-			this.screenSize = screenSize;
-			this.stable = stable;
-			this.global = global;
-			this.title = title;
-			this.desiredMapCellSize = desiredMapCellSize;
-			this.players = players;
-			this.colorCenter = colorCenter;
-		}
-
 	}
 }

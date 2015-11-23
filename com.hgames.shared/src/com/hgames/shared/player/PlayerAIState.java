@@ -7,6 +7,8 @@ import com.hgames.shared.AIState;
 import squidpony.squidgrid.Direction;
 
 /**
+ * XXX CH Delete ME ?
+ * 
  * @author Clément Hurlin
  */
 public class PlayerAIState implements AIState {
@@ -23,6 +25,8 @@ public class PlayerAIState implements AIState {
 	 * emptied.
 	 */
 	protected final Direction[] charge = new Direction[CHARGE_LENGTH];
+
+	private static final long serialVersionUID = 4805273040078912088L;
 
 	/**
 	 * A fresh empty instance.

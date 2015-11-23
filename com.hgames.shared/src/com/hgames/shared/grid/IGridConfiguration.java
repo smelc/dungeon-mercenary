@@ -1,5 +1,7 @@
 package com.hgames.shared.grid;
 
+import java.io.Serializable;
+
 import com.hgames.shared.gridelement.IStackedGridElements;
 
 /**
@@ -9,7 +11,7 @@ import com.hgames.shared.gridelement.IStackedGridElements;
  * 
  * @author Clément Hurlin
  */
-public interface IGridConfiguration {
+public interface IGridConfiguration extends Serializable {
 
 	/**
 	 * @param c
@@ -45,7 +47,14 @@ public interface IGridConfiguration {
 
 	public double getDefaultLightResistance();
 
-	public static final IGridConfiguration DEFAULT_CONFIG = new IGridConfiguration() {
+	public static final IGridConfiguration DEFAULT_CONFIG = new DefaultGridConfiguration();
+
+	/**
+	 * @author Clément Hurlin
+	 */
+	static class DefaultGridConfiguration implements IGridConfiguration {
+
+		private static final long serialVersionUID = 5013969701111367160L;
 
 		@Override
 		public boolean isEmpty(char c) {
@@ -107,7 +116,5 @@ public interface IGridConfiguration {
 		public double getDefaultLightResistance() {
 			return 0.25;
 		}
-
-	};
-
+	}
 }

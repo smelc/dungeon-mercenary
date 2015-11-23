@@ -9,6 +9,8 @@ import com.hgames.shared.scheduling.PlayerTurnEvent;
  */
 public class GDXPlayerTurnEvent extends PlayerTurnEvent {
 
+	private static final long serialVersionUID = 6780604861202749961L;
+
 	public GDXPlayerTurnEvent(IGame<?> game, IAnimateElement player) {
 		super(game, player);
 	}

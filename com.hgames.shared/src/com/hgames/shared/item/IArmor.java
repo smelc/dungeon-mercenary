@@ -32,7 +32,7 @@ public interface IArmor extends Item {
 	 * @author Clément Hurlin
 	 */
 	public static enum Kind {
-		LEATHER, PLATE, SCALE_MAIL,;
+		LEATHER, PLATE, SCALE_MAIL;
 
 		/**
 		 * @return The defense that this kind of armor provides.
@@ -60,6 +60,8 @@ public interface IArmor extends Item {
 
 		protected final IArmor.Kind ak;
 		protected final @Nullable IRunics runics;
+
+		private static final long serialVersionUID = 8889054894741181685L;
 
 		/**
 		 * @param ak

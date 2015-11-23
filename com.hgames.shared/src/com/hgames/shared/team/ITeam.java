@@ -1,9 +1,15 @@
 package com.hgames.shared.team;
 
+import java.io.Serializable;
+
+import com.hgames.shared.gridelement.IAnimateElement;
+
 /**
+ * Each {@link IAnimateElement} (be it a player or a monster) has a team.
+ * 
  * @author Clément Hurlin
  */
-public interface ITeam {
+public interface ITeam extends Serializable {
 
 	/**
 	 * @return This team's name.
@@ -24,6 +30,8 @@ public interface ITeam {
 
 		protected final String name;
 		protected final boolean monsterTeam;
+
+		private static final long serialVersionUID = -8194550504892594727L;
 
 		public Impl(String name, boolean monsterTeam) {
 			if (name == null)

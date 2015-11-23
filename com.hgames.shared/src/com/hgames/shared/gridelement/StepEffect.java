@@ -1,5 +1,7 @@
 package com.hgames.shared.gridelement;
 
+import java.io.Serializable;
+
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.player.PlayerAIState;
 
@@ -10,9 +12,11 @@ import squidpony.squidmath.Coord;
  * 
  * @author Clément Hurlin
  */
-public class StepEffect {
+public class StepEffect implements Serializable {
 
 	protected final Grid grid;
+
+	private static final long serialVersionUID = 2004741343557672601L;
 
 	public StepEffect(Grid grid) {
 		this.grid = grid;

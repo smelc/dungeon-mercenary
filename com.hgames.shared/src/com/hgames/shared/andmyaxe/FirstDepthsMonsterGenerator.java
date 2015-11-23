@@ -104,7 +104,8 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(nb);
 			for (int i = 0; i < nb; i++)
-				result.add(mf.newGoblin(Monsters.MONSTERS_TEAM, false, createMAS(sleep), Attributes.NONE));
+				result.add(
+						mf.newGoblin(Monsters.MONSTERS_TEAM, false, createMAS(sleep), Attributes.newEmpty()));
 			if (idx == 1)
 				/* Goblin */
 				return result;
@@ -114,7 +115,8 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 				/* Add a leader ? */
 				if (detail.nextInt(3) < goblinLeaderProba)
 					/* FIXME CH Clairvoyance ? */
-					result.add(mf.newGoblin(Monsters.MONSTERS_TEAM, true, createMAS(sleep), Attributes.NONE));
+					result.add(mf.newGoblin(Monsters.MONSTERS_TEAM, true, createMAS(sleep),
+							Attributes.newEmpty()));
 
 				IAnimateElement.Util.group(result);
 				return result;
