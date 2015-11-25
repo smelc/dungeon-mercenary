@@ -13,6 +13,8 @@ import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.gdx.screen.AbstractScreen.ScreenInput;
 import com.hgames.gdx.screen.StartupScreen;
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 
@@ -37,6 +39,18 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	public GdxApplicationAdapter() {
 		this.ipd = new IPlatformDependent.Impl("ama");
 		this.desiredCellSize = -1;
+
+		Global.logger = new Global.ILogger() {
+			@Override
+			public void log(String tag, String message) {
+				Gdx.app.log(tag, message);
+			}
+
+			@Override
+			public String toString() {
+				return "Forwarder to libgdx's logger";
+			}
+		};
 	}
 
 	@Override

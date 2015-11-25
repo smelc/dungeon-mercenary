@@ -183,13 +183,13 @@ public interface IMessages {
 	 * @param wkind
 	 * @return A string of the form "A +x axe"
 	 */
-	public String someWeaponKind(int enchantLevel, IWeapon.Kind wkind);
+	public String someWeaponKind(int enchantLevel, IWeapon.WeaponKind wkind);
 
-	public String someWeaponKind(IWeapon.Kind wkind);
+	public String someWeaponKind(IWeapon.WeaponKind wkind);
 
 	public String presentItemUsingType(Item ik);
 
-	public String presentWeaponKind(IWeapon.Kind wkind);
+	public String presentWeaponKind(IWeapon.WeaponKind wkind);
 
 	public String presentMonsterKind(MKind mkind);
 

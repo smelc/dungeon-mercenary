@@ -7,7 +7,7 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.gdx.Tags;
+import com.hgames.shared.Tags;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.persistent.Save;
 

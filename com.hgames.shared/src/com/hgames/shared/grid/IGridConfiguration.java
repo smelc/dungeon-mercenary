@@ -13,6 +13,8 @@ import com.hgames.shared.gridelement.IStackedGridElements;
  */
 public interface IGridConfiguration extends Serializable {
 
+	public boolean isDoor(char c);
+
 	/**
 	 * @param c
 	 * @return If 'c' is an empty location, i.e. a plain one where players and
@@ -36,6 +38,8 @@ public interface IGridConfiguration extends Serializable {
 
 	public boolean isWater(char c);
 
+	public char getDoor();
+
 	/**
 	 * @return Characters that depict an empty walkable cell.
 	 */
@@ -55,6 +59,11 @@ public interface IGridConfiguration extends Serializable {
 	static class DefaultGridConfiguration implements IGridConfiguration {
 
 		private static final long serialVersionUID = 5013969701111367160L;
+
+		@Override
+		public boolean isDoor(char c) {
+			return c == getDoor();
+		}
 
 		@Override
 		public boolean isEmpty(char c) {
@@ -93,6 +102,11 @@ public interface IGridConfiguration extends Serializable {
 		@Override
 		public boolean isWalkable(char c) {
 			return !isWall(c);
+		}
+
+		@Override
+		public char getDoor() {
+			return Constants.DOOR;
 		}
 
 		@Override

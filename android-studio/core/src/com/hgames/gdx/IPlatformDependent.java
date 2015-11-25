@@ -14,6 +14,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.GdxRuntimeException;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.persistent.Save;
 

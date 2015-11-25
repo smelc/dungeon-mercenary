@@ -14,6 +14,7 @@ import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
@@ -91,6 +92,8 @@ public interface IStackedGridElements extends Serializable {
 
 	public boolean isWall();
 
+	public boolean isDoor();
+
 	public Kind getKind();
 
 	/**
@@ -140,9 +143,12 @@ public interface IStackedGridElements extends Serializable {
 	/**
 	 * @author Clément Hurlin
 	 */
-	public class Stackable extends Skeleton implements IStackedGridElements {
+	public final class Stackable extends Skeleton implements IStackedGridElements {
 
 		protected final IGridConfiguration gridConfig;
+
+		/** Whether this is a door. */
+		protected final boolean door;
 
 		protected final @Nullable IGridElement above;
 		protected final @Nullable IAnimateElement rider;
@@ -161,8 +167,8 @@ public interface IStackedGridElements extends Serializable {
 		 * 
 		 * @param gridConfig
 		 */
-		public Stackable(IGridConfiguration gridConfig) {
-			this(gridConfig, null, null, null, null, null, null);
+		public Stackable(IGridConfiguration gridConfig, boolean door) {
+			this(gridConfig, null, null, null, null, null, null, door);
 		}
 
 		/**
@@ -171,8 +177,8 @@ public interface IStackedGridElements extends Serializable {
 		 * 
 		 * @param gridConfig
 		 */
-		public Stackable(IGridConfiguration gridConfig, @Nullable LiquidOrPlant lop) {
-			this(gridConfig, null, null, null, null, null, lop);
+		public Stackable(IGridConfiguration gridConfig, LiquidOrPlant lop) {
+			this(gridConfig, null, null, null, null, null, lop, false);
 		}
 
 		/**
@@ -187,10 +193,13 @@ public interface IStackedGridElements extends Serializable {
 		 * @param lop
 		 *            The liquid/plant filling this cell.
 		 */
-		public Stackable(IGridConfiguration gridConfig, @Nullable IGridElement above,
+		private Stackable(IGridConfiguration gridConfig, @Nullable IGridElement above,
 				@Nullable IAnimateElement onWalker, @Nullable IAnimateElement walking,
-				@Nullable ItemOrTrap onFloor, @Nullable IGridElement below, @Nullable LiquidOrPlant lop) {
+				@Nullable ItemOrTrap onFloor, @Nullable IGridElement below, @Nullable LiquidOrPlant lop,
+				boolean door) {
 			this.gridConfig = gridConfig;
+
+			this.door = door;
 
 			this.above = above;
 			this.rider = onWalker;
@@ -199,6 +208,11 @@ public interface IStackedGridElements extends Serializable {
 			this.below = below;
 
 			this.lop = lop;
+		}
+
+		@Override
+		public final boolean isDoor() {
+			return door;
 		}
 
 		/**
@@ -263,7 +277,7 @@ public interface IStackedGridElements extends Serializable {
 
 		@Override
 		public double getResistance() {
-			return gridConfig.getDefaultLightResistance();
+			return isDoor() ? 1.0 : gridConfig.getDefaultLightResistance();
 		}
 
 		@Override
@@ -290,12 +304,12 @@ public interface IStackedGridElements extends Serializable {
 			final IStackedGridElements.Stackable result;
 			if (walker == null)
 				/* Add 'e' as walker */
-				result = new Stackable(gridConfig, above, rider, e, onFloor, below, lop);
+				result = new Stackable(gridConfig, above, rider, e, onFloor, below, lop, door);
 			else {
 				if (rider != null)
 					throw new IllegalStateException("Trying to set two riders on the same location");
 				/* Add 'e' as rider */
-				result = new Stackable(gridConfig, above, e, walker, onFloor, below, lop);
+				result = new Stackable(gridConfig, above, e, walker, onFloor, below, lop, door);
 			}
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
@@ -372,7 +386,7 @@ public interface IStackedGridElements extends Serializable {
 				b = below;
 			}
 
-			final IStackedGridElements.Stackable result = new Stackable(gridConfig, a, r, w, o, b, lop);
+			final IStackedGridElements.Stackable result = new Stackable(gridConfig, a, r, w, o, b, lop, door);
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
 			result.setBloodSpatterLevel(bloodSpatter);
@@ -396,7 +410,7 @@ public interface IStackedGridElements extends Serializable {
 				boolean onFloor, boolean belowFloor) {
 			final IStackedGridElements.Stackable result = new Stackable(gridConfig, above ? null : this.above,
 					rider ? null : this.rider, walker ? null : this.walker, onFloor ? null : this.onFloor,
-					belowFloor ? null : this.below, lop);
+					belowFloor ? null : this.below, lop, door);
 			result.setBloodSpatterLevel(bloodSpatter);
 			return result;
 		}
@@ -438,7 +452,7 @@ public interface IStackedGridElements extends Serializable {
 			final Object o = toDraw();
 			if (o == null) {
 				if (lop == null)
-					return gc.getEmpty();
+					return door ? Constants.DOOR : gc.getEmpty();
 				switch (lop.kind) {
 				case GRASS:
 					return gc.getGrass();
@@ -542,7 +556,7 @@ public interface IStackedGridElements extends Serializable {
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static class Wall extends Skeleton implements IStackedGridElements {
+	public final static class Wall extends Skeleton implements IStackedGridElements {
 
 		public final IInanimateElement ge;
 		protected @Nullable ITorch torch;
@@ -579,16 +593,17 @@ public interface IStackedGridElements extends Serializable {
 			torch = t;
 		}
 
-		// public void setFGColor(Color c) {
-		// ge.setForegroundColor(c);
-		// }
-
 		public int getX() {
 			return ge.getX();
 		}
 
 		public int getY() {
 			return ge.getY();
+		}
+
+		@Override
+		public final boolean isDoor() {
+			return false;
 		}
 
 		public boolean hasLitTorch() {

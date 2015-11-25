@@ -1,7 +1,7 @@
 package com.hgames.gdx.screen;
 
 import com.badlogic.gdx.Gdx;
-import com.hgames.gdx.Tags;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 
 import squidpony.squidmath.Coord;

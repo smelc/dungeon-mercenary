@@ -383,7 +383,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
-	public String someWeaponKind(IWeapon.Kind wkind) {
+	public String someWeaponKind(IWeapon.WeaponKind wkind) {
 		final String end = presentWeaponKind(wkind);
 		if (end.isEmpty())
 			return end;
@@ -394,13 +394,13 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
-	public String someWeaponKind(int enchantLevel, IWeapon.Kind wkind) {
+	public String someWeaponKind(int enchantLevel, IWeapon.WeaponKind wkind) {
 		return String.format("A %c%d %s", enchantLevel < 0 ? '-' : '+', Math.abs(enchantLevel),
 				presentWeaponKind(wkind));
 	}
 
 	@Override
-	public String presentWeaponKind(IWeapon.Kind wkind) {
+	public String presentWeaponKind(IWeapon.WeaponKind wkind) {
 		switch (wkind) {
 		case AXE:
 			return "axe";

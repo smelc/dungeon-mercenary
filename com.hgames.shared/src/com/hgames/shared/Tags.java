@@ -1,9 +1,7 @@
-package com.hgames.gdx;
-
-import com.badlogic.gdx.Gdx;
+package com.hgames.shared;
 
 /**
- * Tags given to {@link Gdx#app}'s logging methods.
+ * Tags given to {@code Gdx#app}'s logging methods.
  * 
  * @author Clément Hurlin
  */

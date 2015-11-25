@@ -5,9 +5,9 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.input.GestureDetector.GestureAdapter;
 import com.hgames.gdx.GDXGame;
-import com.hgames.gdx.Tags;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.Tags;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 

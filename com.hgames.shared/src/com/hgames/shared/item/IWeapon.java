@@ -36,7 +36,7 @@ public interface IWeapon extends Item {
 	 */
 	public @Nullable IRunic getRunicOfKind(IRunic.RunicKind rk);
 
-	public IWeapon.Kind getWeaponKind();
+	public IWeapon.WeaponKind getWeaponKind();
 
 	public IWeapon clone();
 
@@ -45,7 +45,7 @@ public interface IWeapon extends Item {
 	 * 
 	 * @author Clément Hurlin
 	 */
-	public static enum Kind {
+	public static enum WeaponKind {
 		AXE, DAGGER, FALCHION, GREAT_AXE, HAMMER, MONSTER_ONLY, WARHAMMER, SWORD;
 
 		public WeaponCategory getCategory() {
@@ -61,6 +61,25 @@ public interface IWeapon extends Item {
 			case GREAT_AXE:
 			case WARHAMMER:
 				return WeaponCategory.HEAVY;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getRunicsLikeliness() {
+			switch (this) {
+			case AXE:
+			case HAMMER:
+				return 30;
+			case DAGGER:
+				return 80;
+			case GREAT_AXE:
+			case WARHAMMER:
+				return 5;
+			case MONSTER_ONLY:
+				return 0;
+			case SWORD:
+			case FALCHION:
+				return 50;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
@@ -85,11 +104,11 @@ public interface IWeapon extends Item {
 	 */
 	public static abstract class Skeleton extends Item.Skeleton implements IWeapon {
 
-		protected final IWeapon.Kind wk;
+		protected final IWeapon.WeaponKind wk;
 
 		private static final long serialVersionUID = 6757923914514849832L;
 
-		protected Skeleton(IWeapon.Kind wk) {
+		protected Skeleton(IWeapon.WeaponKind wk) {
 			if (wk == null)
 				throw new NullPointerException();
 			this.wk = wk;
@@ -106,7 +125,7 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
-		public final IWeapon.Kind getWeaponKind() {
+		public final IWeapon.WeaponKind getWeaponKind() {
 			return wk;
 		}
 
@@ -136,7 +155,7 @@ public interface IWeapon extends Item {
 		 * @param iwd
 		 * @param parry
 		 */
-		public Impl(IWeapon.Kind wk, IWeaponDamage iwd, int parry, boolean canReceiveRunics) {
+		public Impl(IWeapon.WeaponKind wk, IWeaponDamage iwd, int parry, boolean canReceiveRunics) {
 			this(wk, iwd, parry, canReceiveRunics, null);
 		}
 
@@ -147,7 +166,7 @@ public interface IWeapon extends Item {
 		 * @param iwd
 		 * @param parry
 		 */
-		public Impl(IWeapon.Kind wk, IWeaponDamage iwd, int parry, boolean canReceiveRunics,
+		public Impl(IWeapon.WeaponKind wk, IWeaponDamage iwd, int parry, boolean canReceiveRunics,
 				@Nullable IRunics runics) {
 			super(wk);
 			this.iwd = iwd;

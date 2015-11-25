@@ -1,7 +1,5 @@
 package com.hgames.shared;
 
-import java.io.Serializable;
-
 import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.messages.IMessages;
 
@@ -17,6 +15,9 @@ import squidpony.squidmath.RNG;
  * 
  * @author Clément Hurlin
  */
+/**
+ * @author smelC
+ */
 public class Global {
 
 	public boolean omniscient;
@@ -30,6 +31,12 @@ public class Global {
 
 	public static final String AMA_TITLE = "And My Axe!";
 	public static final String VERSION = "0.5";
+
+	/**
+	 * This is usually a design faux pas to have a public non-final static
+	 * field, but this is the worst method.
+	 */
+	public static ILogger logger;
 
 	static {
 		boolean val;
@@ -53,4 +60,25 @@ public class Global {
 		this.detailRNG = new RNG();
 	}
 
+	/**
+	 * Method calling {@code Gdx.app.log(String, String)} if possible.
+	 * 
+	 * @param tag
+	 * @param message
+	 */
+	public static void log(String tag, String message) {
+		if (logger == null)
+			System.out.println(tag + ":" + message);
+		else
+			logger.log(tag, message);
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public interface ILogger {
+
+		public void log(String tag, String message);
+
+	}
 }

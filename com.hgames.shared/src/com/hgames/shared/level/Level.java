@@ -20,6 +20,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Strings;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColorProvider;
@@ -186,7 +187,7 @@ public class Level<T> implements Serializable {
 		final IGridConfiguration config = lg.getGridConfig(depth);
 
 		final DungeonGenerator dg = new DungeonGenerator(width, height).addWater(lg.getWaterPercentage())
-				.addGrass(lg.getGrassPercentage());
+				.addGrass(lg.getGrassPercentage(depth)).addDoors(lg.getDoorsPercentage(depth), true);
 		this.rawMap = dg.generate();
 
 		this.grid = createNewMonsterLessGrid(stable, detail, config, lg.getTorchDistribution());
@@ -868,12 +869,14 @@ public class Level<T> implements Serializable {
 				else if (config.isGrass(c))
 					result[x][y] = new IStackedGridElements.Stackable(config, LiquidOrPlant.GRASSES[0]);
 				else {
-					if (!config.isEmpty(c) && !config.isShallowWater(c))
+					final boolean door = config.isDoor(c) || c == Constants.SQUIDLIB_ADDITIONAL_DOOR;
+					if (!config.isEmpty(c) && !config.isShallowWater(c) && !door) {
 						/* Don't be too harsh: do not crash */
 						System.err.println(String.format(
 								"Unrecognized character in (should be monsterless) map: %c. Treating it as an empty cell.",
 								c));
-					result[x][y] = new IStackedGridElements.Stackable(config);
+					}
+					result[x][y] = new IStackedGridElements.Stackable(config, door);
 				}
 			}
 		}
@@ -881,7 +884,9 @@ public class Level<T> implements Serializable {
 		/* Place torches now */
 		double nbTorchs = wallsEligibleForTorches.size() * torchDistribution;
 
-		while (0 < nbTorchs) {
+		while (0 < nbTorchs)
+
+		{
 			nbTorchs--;
 
 			final IStackedGridElements.Wall w = rng.getRandomElement(wallsEligibleForTorches);
@@ -901,6 +906,7 @@ public class Level<T> implements Serializable {
 		final Grid res = new Grid(result, config, torchesRadius);
 		res.init();
 		return res;
+
 	}
 
 	/**
@@ -1019,7 +1025,8 @@ public class Level<T> implements Serializable {
 						grid.set(x, y, novel);
 						chests.add(walkable);
 						allElements.add(novel.ge);
-						System.out.println("Placed a chest at " + x + "," + y + " containing " + item);
+						Global.log(Tags.GENERATION,
+								"Placed a chest at " + x + "," + y + " containing " + item);
 						continue nextChest;
 					}
 				}
@@ -1036,7 +1043,7 @@ public class Level<T> implements Serializable {
 			while (frustration < 32) {
 				final Coord c = stable.getRandomElement(walkables);
 				final IStackedGridElements sge = map[c.x][c.y];
-				if (!sge.isWall()) {
+				if (!sge.isWall() && !sge.isDoor()) {
 					final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
 					if (stack.getOnFloor() == null) {
 						final IStackedGridElements.Stackable novel = stack.add(null, null, null, next, null);

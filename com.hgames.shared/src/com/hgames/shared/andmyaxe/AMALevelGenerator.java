@@ -15,7 +15,6 @@ import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
-import com.hgames.shared.item.IRunicsGenerator;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
@@ -71,8 +70,19 @@ public class AMALevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public int getGrassPercentage() {
-		return 15;
+	public int getGrassPercentage(int depth) {
+		int result = 15;
+		if (2 <= depth && depth <= 4)
+			result += (depth - 1) * 5;
+		return result;
+	}
+
+	@Override
+	public int getDoorsPercentage(int depth) {
+		int result = 50;
+		if (2 <= depth && depth <= 4)
+			result -= (depth - 1) * 10;
+		return result;
 	}
 
 	@Override
@@ -114,17 +124,14 @@ public class AMALevelGenerator implements LevelGenerator {
 	public IItemGenerator getItemGenerator(int depth) {
 		return new IItemGenerator() {
 
-			protected final IRunicsGenerator runicsGen = new IRunicsGenerator.Impl();
+			// protected final IRunicsGenerator runicsGen = new
+			// IRunicsGenerator.Impl();
 
 			@Override
 			public Collection<IWeapon> getWeapons(RNG stable, int nb) {
 				final List<IWeapon> result = new ArrayList<IWeapon>(nb);
 				for (int i = 0; i < nb; i++) {
-					final IRunics runics = runicsGen.generate(stable);
-					IWeapon weapon = Weapons.getRandom(stable);
-					if (runics != null)
-						weapon = (IWeapon) weapon.addRunics(runics);
-					result.add(weapon);
+					result.add(generateWeapon(stable));
 				}
 				return result;
 			}
@@ -166,6 +173,46 @@ public class AMALevelGenerator implements LevelGenerator {
 				return c.isEmpty() ? null : c.iterator().next();
 			}
 
+			protected IWeapon generateWeapon(RNG stable) {
+				final IWeapon.WeaponCategory low;
+				final IWeapon.WeaponCategory high;
+				/*
+				 * At a given, weapons can only be generated within two
+				 * categories
+				 */
+				final int span = Level.MAX_DEPTH / 2;
+				if (depth <= span) {
+					low = IWeapon.WeaponCategory.LIGHT;
+					high = IWeapon.WeaponCategory.MIDDLE;
+				} else {
+					low = IWeapon.WeaponCategory.MIDDLE;
+					high = IWeapon.WeaponCategory.HEAVY;
+				}
+				/* The chance per level, since 'low's start */
+				final int lowBucket = (100 / span);
+				final int nbBuckets = (span - (depth / (low == IWeapon.WeaponCategory.LIGHT ? 1 : 2))) + 1;
+				final int lowChance = lowBucket * nbBuckets;
+
+				final IWeapon.WeaponCategory got;
+				final int roll = stable.nextInt(101);
+				if (roll <= lowChance)
+					got = low;
+				else if (roll == 100)
+					got = IWeapon.WeaponCategory.HEAVY;
+				else
+					got = high;
+
+				final IWeapon result = Weapons.getRandom(stable, got);
+
+				int i = 0;
+				final int runicLikeliness = result.getWeaponKind().getRunicsLikeliness();
+				while (i < 3 && stable.nextInt(101) <= runicLikeliness)
+					i++;
+				if (i == 0)
+					return result;
+				else
+					return (IWeapon) result.addRunics(new IRunics.Impl(getRunics(stable, i)));
+			}
 		};
 	}
 

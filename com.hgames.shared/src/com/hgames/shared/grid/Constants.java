@@ -21,6 +21,12 @@ public class Constants {
 	/** Empty and known chest */
 	public static final char CHEST_WHITE = 'o'; // '♛';
 
+	/**
+	 * Not as in SquidLib. In SquidLib a different symbol is used for east/west
+	 * doors and north/south doors.
+	 */
+	public static final char DOOR = '+';
+
 	public static final char DOT = '.';
 
 	public static final char GRASS = '"';
@@ -29,6 +35,8 @@ public class Constants {
 
 	/** As in SquidLib. */
 	public static final char SHALLOW_WATER = ',';
+
+	public static final char SQUIDLIB_ADDITIONAL_DOOR = '/';
 
 	public static final char STAIR_UP = '<';
 

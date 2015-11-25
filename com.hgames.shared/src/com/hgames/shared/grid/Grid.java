@@ -49,9 +49,9 @@ public class Grid implements Serializable {
 	protected transient double[][] aStarSearchMap;
 
 	/**
-	 * A resistance map where walls have 1.0 and every other cell has 1.0. Use
-	 * for LOS of monsters, because monsters aren't affected by the dungeon's
-	 * dimming light.
+	 * A resistance map where walls and doors have 1.0 and every other cell has
+	 * 1.0. Use for LOS of monsters, because monsters aren't affected by the
+	 * dungeon's dimming light.
 	 */
 	protected transient double[][] binaryResistanceMap;
 
@@ -109,7 +109,7 @@ public class Grid implements Serializable {
 			for (int y = 0; y < height; y++) {
 				final IStackedGridElements sge = map[x][y];
 				charMap[x][y] = sge.toDraw(config);
-				binaryResistanceMap[x][y] = sge.isWall() ? 1.0 : 0.0;
+				binaryResistanceMap[x][y] = sge.isWall() || sge.isDoor() ? 1.0 : 0.0;
 				lightResistanceMap[x][y] = computeLightResistance(x, y, sge);
 				if (sge.isWall())
 					aStarSearchMap[x][y] = -1.0;
@@ -385,7 +385,7 @@ public class Grid implements Serializable {
 	protected double computeLightResistance(int x, int y, IStackedGridElements sge) {
 		double result = sge.getResistance();
 
-		if (!sge.isWall()) {
+		if (!sge.isWall() && !sge.isDoor()) {
 			/* This calculation is a key part of the vision of players! */
 			final double bonus = staticLighting[x][y] * 0.3;
 			result = Math.max(0, result - bonus);

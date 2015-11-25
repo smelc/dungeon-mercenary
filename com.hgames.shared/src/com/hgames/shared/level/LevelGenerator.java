@@ -1,7 +1,7 @@
 package com.hgames.shared.level;
 
-import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.monster.IMonsterGenerator;
 
@@ -52,7 +52,9 @@ public interface LevelGenerator {
 
 	public int getWaterPercentage();
 
-	public int getGrassPercentage();
+	public int getGrassPercentage(int depth);
+
+	public int getDoorsPercentage(int depth);
 
 	/**
 	 * @return The time (in milliseconds) between two refreshes of the moving

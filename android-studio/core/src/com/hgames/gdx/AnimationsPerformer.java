@@ -8,6 +8,7 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.shared.IAnimation;
+import com.hgames.shared.Tags;
 import com.hgames.shared.IAnimation.AnimationKind;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
