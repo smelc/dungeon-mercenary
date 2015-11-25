@@ -27,7 +27,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 
 	protected @Nullable ButtonsPanel<Color> buttonsPanel;
 
-	/* Set to true if this panel slides */
+	/* Initially set to true if this panel slides */
 	protected boolean acting = false;
 
 	public AbstractMenuScreen(ScreenInput<Color> si) {

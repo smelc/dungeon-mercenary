@@ -203,8 +203,9 @@ public class MonsterAIState implements AIState {
 	/**
 	 * @param hunted
 	 */
-	public void setHunting(IAnimateElement hunted) {
-		this.state = State.HUNTING;
+	public void setHunting(IAnimateElement hunted, boolean changeState) {
+		if (changeState)
+			this.state = State.HUNTING;
 		this.numberOfTurnsSinceSeenTarget = 0;
 		this.target = hunted;
 		this.path = null;

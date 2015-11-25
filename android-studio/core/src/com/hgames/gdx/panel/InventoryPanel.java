@@ -112,7 +112,7 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 				if (rNeeds != null)
 					game.apply(rNeeds);
 				/* Bye bye */
-				game.closeInventory();
+				game.getMenusManager().closeInventory();
 			}
 
 			@Override

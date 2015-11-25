@@ -20,8 +20,6 @@ public class SizeManager implements Serializable {
 	/** Whether the layout is for a wide screen, or a tall screen */
 	public final boolean wide;
 
-	public final int desiredMapCellSize;
-
 	public final int cellWidth;
 	public final int cellHeight;
 
@@ -41,9 +39,6 @@ public class SizeManager implements Serializable {
 
 	/** The margin that is all along painted black, at the bottom */
 	public final int botMargin;
-
-	/** The number of times the user pressed '-' or '+' */
-	protected final int userCellSizeOffset;
 
 	/**
 	 * The width of the map. It may not be entirely visible (see
@@ -92,13 +87,10 @@ public class SizeManager implements Serializable {
 
 		if (desiredMapCellSize < 0)
 			throw new IllegalStateException("Desired cell size should not be negative");
-		this.desiredMapCellSize = desiredMapCellSize;
 
 		this.wide = screenHeight <= screenWidth;
 
-		this.userCellSizeOffset = userCellSizeOffset;
-
-		this.cellWidth = determineCellWidth(screenSize, desiredMapCellSize, userCellSizeOffset);
+		this.cellWidth = determineCellWidth(screenSize, desiredMapCellSize);
 		/* Cells are always squares for now */
 		this.cellHeight = this.cellWidth;
 
@@ -280,6 +272,25 @@ public class SizeManager implements Serializable {
 		}
 	}
 
+	public boolean acceptsCellSize(IGame<?> game, int cellSize) {
+		if (!Utils.isEven(cellSize))
+			return false;
+		try {
+			final SizeManager novel = new SizeManager(Coord.get(screenWidth, screenHeight), cellSize);
+			return game.hasFontForCellOfSize(novel.cellHeight);
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
+	public SizeManager changeScreenSize(int width, int height) {
+		return new SizeManager(Coord.get(width, height), cellWidth);
+	}
+
+	public SizeManager changeCellSize(int cellSize) {
+		return new SizeManager(Coord.get(screenWidth, screenHeight), cellSize);
+	}
+
 	public void log() {
 		System.out.println(String.format("Screen size: %dx%d", screenWidth, screenHeight));
 		System.out.println(String.format("Displaying %d map cells horizontally and %d map cells vertically",
@@ -297,12 +308,12 @@ public class SizeManager implements Serializable {
 		 * Pressing 'plus' means the user wants to see less cells, i.e. to
 		 * increase the cell size
 		 */
-		return new SizeManager(Coord.get(screenWidth, screenHeight), desiredMapCellSize,
-				userCellSizeOffset + (plus ? 1 : -1));
+		final int off = Utils.isEven(cellWidth) ? 2 : 1;
+		return new SizeManager(Coord.get(screenWidth, screenHeight), cellWidth + (plus ? off : -off));
 	}
 
-	private static int determineCellWidth(Coord screenSize, int desiredMapCellSize, int userCellSizeOffset) {
-		int cellSize = desiredMapCellSize + (userCellSizeOffset * 2);
+	private static int determineCellWidth(Coord screenSize, int desiredMapCellSize) {
+		int cellSize = desiredMapCellSize;
 
 		if (fits(screenSize, cellSize))
 			return cellSize;

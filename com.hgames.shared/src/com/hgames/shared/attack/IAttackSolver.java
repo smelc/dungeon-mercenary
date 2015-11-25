@@ -11,6 +11,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import com.hgames.shared.AIState;
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
+import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.monster.MonsterAIState;
 
@@ -141,11 +142,17 @@ public interface IAttackSolver<T> {
 				final AIState aiState = wounded.getAIState();
 				if (aiState instanceof MonsterAIState) {
 					final MonsterAIState mas = (MonsterAIState) aiState;
-					if (mas.getState() == MonsterAIState.State.SLEEPING) {
+					final boolean sleeping = mas.getState() == MonsterAIState.State.SLEEPING;
+					if (sleeping) {
 						/* Monster wakes up */
 						addInfo(global.messages.wakesUp(wounded), null);
 					}
-					mas.setHunting(attacker);
+					/*
+					 * Hitting a guarding monster can make him non-guarding (if
+					 * non SMART). In any case, it'll hunt the attacker.
+					 */
+					mas.setHunting(attacker,
+							sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
 				}
 			}
 		}

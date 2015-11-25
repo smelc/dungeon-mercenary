@@ -6,8 +6,8 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.item.IRunic;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.team.ITeam;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -61,12 +61,7 @@ public interface IGame<T> {
 	 */
 	public boolean isPlayerTurn();
 
-	/**
-	 * @return {@code true} if the rogue's inventory is currently open.
-	 */
-	public boolean isInventoryOpen();
-
-	public boolean isRunicsMenuOpen();
+	public IGameMenusManager getMenusManager();
 
 	/**
 	 * Try to move {@code element} to {@code d}.
@@ -97,27 +92,12 @@ public interface IGame<T> {
 	/**
 	 * @param fow
 	 *            Whether to update the fog of war map.
+	 * @param pov
+	 *            The point of view
+	 * @param team
+	 *            The team of {@code pov}.
 	 */
-	public void putMaps(boolean fow);
-
-	public void openInventory(IAnimateElement player);
-
-	/**
-	 * @param player
-	 *            The playing that took {@code toPut}.
-	 * @param toPut
-	 *            The runic to put.
-	 * @param where
-	 *            Where {@code toPut} is
-	 */
-	public void openRunicsMenu(IAnimateElement player, IRunic toPut, Coord where);
-
-	/**
-	 * @param d
-	 *            The sliding direction in which the panel opens. Use
-	 *            {@link Direction#NONE} to disable it.
-	 */
-	public void openResumeSaveQuitMenu(Direction d);
+	public void putMaps(boolean fow, Coord pov, ITeam team);
 
 	/**
 	 * @param sz
@@ -126,4 +106,23 @@ public interface IGame<T> {
 	 */
 	public boolean hasFontForCellOfSize(int sz);
 
+	/**
+	 * @author smelC
+	 * 
+	 * @param <T>
+	 */
+	public static abstract class SkeletalGame<T> implements IGame<T> {
+
+		/**
+		 * A convenience method that puts the maps from the players' POV.
+		 * 
+		 * @param fow
+		 */
+		public void putMapsForPlayers(boolean fow) {
+			final List<IAnimateElement> players = getPlayers(false);
+			final IAnimateElement fst = players.get(0);
+			putMaps(fow, fst.toCoord(), fst.getTeam());
+		}
+
+	}
 }

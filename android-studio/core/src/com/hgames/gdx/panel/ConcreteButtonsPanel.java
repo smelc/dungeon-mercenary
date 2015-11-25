@@ -33,7 +33,7 @@ public abstract class ConcreteButtonsPanel extends ButtonsPanel<Color> {
 
 	@Override
 	protected ISquidPanel<Color> buildPanel(int width, int height) {
-		return game.buildSquidPanel(width, height);
+		return game.buildSquidPanel(width, height, null);
 	}
 
 }

@@ -7,6 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Global;
+import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
@@ -16,6 +17,8 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
+ * The keyboard/mouse listener for the part of the screen where the map is.
+ * 
  * @author Clément Hurlin
  */
 public class MapInputListener extends InputListener {
@@ -163,13 +166,32 @@ public class MapInputListener extends InputListener {
 
 	@Override
 	public boolean scrolled(InputEvent event, float x, float y, int amount) {
-		game.openResumeSaveQuitMenu(amount < 0 ? Direction.DOWN : Direction.UP);
+		game.getMenusManager().openResumeSaveQuitMenu(amount < 0 ? Direction.DOWN : Direction.UP);
+		return true;
+	}
+
+	@Override
+	public boolean mouseMoved(InputEvent event, float x, float y) {
+		System.out.println("Mouse moved at " + x + "," + y);
+
+		/* Valid casts, because we're behind a forwarder that sends only ints */
+		final int ix = (int) x;
+		final int iy = (int) y;
+
+		final Level<?> l = game.getCurrentLevel();
+		if (l == null || !l.grid.isInGrid(ix, iy))
+			/* Should not happen, but hey */
+			return false;
+
+		game.putMaps(true, Coord.get(ix, iy), game.getPlayers(false).get(0).getTeam());
+
 		return true;
 	}
 
 	private void touchUpOnPlayer(IAnimateElement player) {
-		if (!game.isInventoryOpen())
-			game.openInventory(player);
+		final IGameMenusManager igmm = game.getMenusManager();
+		if (!igmm.isInventoryOpen())
+			igmm.openInventory(player);
 	}
 
 	private void warnX(int x) {

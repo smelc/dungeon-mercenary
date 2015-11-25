@@ -29,5 +29,6 @@
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="module" module-name="squidlib-util" exported="" />
     <orderEntry type="library" exported="" name="gdx-1.7.0" level="project" />
+    <orderEntry type="library" exported="" name="squidlib-gdx.squidlib-gdx-1.0" level="project" />
   </component>
 </module>

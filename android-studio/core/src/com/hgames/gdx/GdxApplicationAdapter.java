@@ -1,6 +1,7 @@
 package com.hgames.gdx;
 
 import java.util.Properties;
+import java.util.concurrent.TimeUnit;
 
 import org.eclipse.jdt.annotation.Nullable;
 
@@ -71,7 +72,12 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	@Override
 	public void resize(int width, int height) {
-		// game.resize(width, height);
+		if (screen != null) {
+			final long start = System.nanoTime();
+			screen.resize(width, height);
+			final long end = System.nanoTime();
+			System.out.println("Handled resize in " + TimeUnit.NANOSECONDS.toMillis(end - start) + "ms");
+		}
 	}
 
 	@Override

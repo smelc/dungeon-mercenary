@@ -86,7 +86,9 @@ public class MonsterTurnEvent implements IEvent {
 				/* Happens if guarding becomes uninteresting */
 				startWander(level, mas, chooseWanderingTarget());
 			} else {
-				final IAnimateElement hunted = mas.getHunted();
+				IAnimateElement hunted = mas.getHunted();
+				if (hunted == null)
+					hunted = chooseFreshHuntingTarget(level);
 				if (hunted == null)
 					/* Continue guarding */
 					tryGuarding(mas);
@@ -238,6 +240,8 @@ public class MonsterTurnEvent implements IEvent {
 			tryGuarding0(mas);
 			return false;
 		} else {
+			/* Set 'hunted' */
+			mas.setHunting(hunted, false);
 			final boolean frustrated = tryHunting0(mas, false);
 			return !frustrated;
 		}
@@ -302,7 +306,7 @@ public class MonsterTurnEvent implements IEvent {
 	}
 
 	protected void startHunting(Level<?> level, MonsterAIState mas, IAnimateElement target) {
-		mas.setHunting(target);
+		mas.setHunting(target, true);
 		tryHunting(mas);
 	}
 

@@ -204,13 +204,17 @@ public interface IPlatformDependent {
 				try {
 					obj = ois.readObject();
 					if (obj instanceof Save)
-						return (@Nullable Save) obj;
+						return (Save) obj;
 					else {
 						Gdx.app.log(Tags.STORAGE,
 								"Expected a save file, but found something else: " + obj.getClass());
 						return null;
 					}
-				} catch (IOException | ClassNotFoundException e) {
+				} catch (IOException e) {
+					Gdx.app.log(Tags.STORAGE, "Cannot load save file at " + fh.path(), e);
+					return null;
+				}
+				catch (ClassNotFoundException e) {
 					Gdx.app.log(Tags.STORAGE, "Cannot load save file at " + fh.path(), e);
 					return null;
 				}

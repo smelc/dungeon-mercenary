@@ -74,14 +74,14 @@ public class GDXInputProcessor implements InputProcessor {
 		final Boolean offset = ki.isOffset(character);
 		if (offset != null) {
 			/* Resize, allowed when 'lost' */
-			if (game.acceptsCellSizeOffset(offset))
+			if (game.getSizeManager().acceptsCellSizeOffset(game, offset))
 				game.handleCellSizeOffset(offset);
 			return true;
 		}
 
 		if (ki.isOpenInventory(character)) {
 			/* Allowed when 'lost' */
-			game.openInventory();
+			game.getMenusManager().openInventory(game.getPlayers(false).get(0));
 			return true;
 		}
 
@@ -90,7 +90,7 @@ public class GDXInputProcessor implements InputProcessor {
 			final Global global = game.getGlobal();
 			global.omniscient = !global.omniscient;
 			/* Redraw map */
-			game.putMaps(true);
+			game.putMapsForPlayers(true);
 			/* Request rendering */
 			game.getRenderingNeeds().global = true;
 			return true;
@@ -154,13 +154,13 @@ public class GDXInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean mouseMoved(int screenX, int screenY) {
-		if (!game.isPlayerTurn() && !game.isLost()) {
-			/* Ignore, but go on */
-			game.playUntilPlayerTurn();
-			return false;
+		final Stage stage = game.getStage();
+		if (stage == null)
+			return warnNullStage();
+		else {
+			/* Allowed when game was lost */
+			return stage.mouseMoved(screenX, screenY);
 		}
-
-		return false;
 	}
 
 	@Override
@@ -179,7 +179,7 @@ public class GDXInputProcessor implements InputProcessor {
 		if (lost)
 			return handleLoosing();
 		else
-			game.openResumeSaveQuitMenu(0 < amount ? Direction.DOWN : Direction.UP);
+			game.getMenusManager().openResumeSaveQuitMenu(0 < amount ? Direction.DOWN : Direction.UP);
 		return true;
 	}
 

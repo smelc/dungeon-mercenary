@@ -50,7 +50,6 @@ import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
-import com.hgames.shared.player.PlayerAIState;
 import com.hgames.shared.team.ITeam;
 
 import squidpony.squidai.DijkstraMap;
@@ -108,7 +107,7 @@ public class Level<T> implements Serializable {
 	protected @Nullable Coord lastBotLeftMapCellDrawn;
 
 	/**
-	 * The value returned by {@link #getLayersToDrawFor(Global, Collection)}.
+	 * The value returned by {@link #getLayersToDrawFor(Global, Coord, ITeam)}.
 	 * Highly mutable.
 	 */
 	protected transient Layers<T> layers;
@@ -492,19 +491,12 @@ public class Level<T> implements Serializable {
 		return depth;
 	}
 
-	/**
-	 * This method updates the FOV of {@code players}.
-	 * 
-	 * @param players
-	 *            The players of a team. Should not be empty.
-	 * @return The maps (background and foreground) to print for this level, for
-	 *         the team of {@code players}.
-	 */
-	public Layers<T> getLayersToDrawFor(Global global, Collection<? extends IAnimateElement> players) {
-		if (players.isEmpty())
-			throw new IllegalStateException("Cannot draw layers for an empty list of players");
-
-		final IAnimateElement fplayer = Utils.getFirst(players);
+	public @Nullable Layers<T> getLayersToDrawFor(Global global, Coord pov, ITeam team) {
+		if (playersFOV == null) {
+			System.out.println("Cannot put layers when FOV hasn't been computed yet");
+			/* Sorry cannot do */
+			return null;
+		}
 
 		final int width = layers.getNumberOfHorizontalVisibleCells();
 		final int height = layers.getNumberOfVerticalVisibleCells();
@@ -513,9 +505,11 @@ public class Level<T> implements Serializable {
 		final int leftX;
 		final int topY;
 
+		final int playerX = pov.x;
+		final int playerY = pov.y;
+
 		{
 			{
-				final int playerX = fplayer.getX();
 				final int r;
 				if (Utils.isEven(width)) {
 					/* No rounding */
@@ -541,7 +535,6 @@ public class Level<T> implements Serializable {
 			}
 
 			{
-				final int playerY = fplayer.getY();
 				final int r;
 				if (Utils.isEven(height)) {
 					/* No rounding */
@@ -570,9 +563,6 @@ public class Level<T> implements Serializable {
 
 		lastBotLeftMapCellDrawn = Coord.get(leftX, topY + height);
 
-		playersFOV = fovOf(players);
-
-		final ITeam team = fplayer.getTeam();
 		final IStackedGridElements[][] stackedElements = grid.getMap();
 
 		final char[][] charMap = grid.getCharMap();
@@ -616,76 +606,6 @@ public class Level<T> implements Serializable {
 					layers.fow[x][y] = colorCenter.getTransparent();
 					layers.symColors[x][y] = colorCenter.getBlack();
 					layers.symbols[x][y] = ' ';
-				}
-			}
-		}
-
-		if (Boolean.FALSE) {
-			/* Now do lights */
-
-			/* Show charge if any */
-			final PlayerAIState pas = (PlayerAIState) fplayer.getAIState();
-
-			final Direction d = pas.getLastChargeMove();
-
-			/*
-			 * FOV is up to date, it's time to check if the charge recorded in
-			 * indeed valid (i.e. if is started, if a monster isibile). It's not
-			 * the ideal place, but really it's the only location where to do
-			 * it; without computing fresh stuff.
-			 */
-			if (d != null) {
-				if (pas.chargeJustStarted() && !seesEnemyOn(fplayer, d))
-					/*
-					 * Cancel charge that just started, because no enemy is
-					 * visible in this direction
-					 */
-					pas.stopCharge();
-			}
-
-			/* Cells where a fresh light was put */
-			Set<Coord> dones = null;
-
-			if (d != null && pas.isChargeInProgress()) {
-				/* The charge direction must be 'd' */
-				int howMany = pas.getRemainingSteps();
-				final int colorOff = pas.getStepsDone();
-				assert howMany + colorOff == PlayerAIState.CHARGE_LENGTH;
-				/* Because the charge is ready, display next cell */
-				final boolean ready = howMany == 0;
-				if (levelColors != null) {
-					final List<T> chargeColors = levelColors.getCharge();
-					final int nbColors = chargeColors.size();
-					assert howMany < chargeColors.size();
-					Coord absolute = fplayer.toCoord();
-					Coord now = absoluteToSquidMapViewPort(absolute);
-					dones = new HashSet<Coord>(howMany);
-					for (int i = 0; ready || i < howMany; i++) {
-						now = now.translate(d);
-						absolute = absolute.translate(d);
-						if (stackedElements[absolute.x][absolute.y].isWall())
-							/* Stop */
-							break;
-						if (now.x < 0 || now.y < 0)
-							continue;
-						/* If beyond the charge loading, use last color */
-						int colorIdx = ready ? nbColors - 1 : colorOff + i;
-						layers.lights[now.x][now.y] = chargeColors.get(colorIdx);
-						dones.add(now);
-						if (ready)
-							/* Display only a single cell */
-							break;
-					}
-				}
-			}
-
-			final T transparent = colorCenter.getTransparent();
-
-			/* Reset cells where there's no light now */
-			for (int x = 0; x < width; x++) {
-				for (int y = 0; y < height; y++) {
-					if (dones == null || !dones.contains(Coord.get(x, y)))
-						layers.lights[x][y] = transparent;
 				}
 			}
 		}
@@ -790,6 +710,10 @@ public class Level<T> implements Serializable {
 			}
 		}
 		return false;
+	}
+
+	public void computePlayersFOV(Collection<? extends IAnimateElement> players) {
+		playersFOV = fovOf(players);
 	}
 
 	public char[][] getRawMap() {
@@ -1087,8 +1011,7 @@ public class Level<T> implements Serializable {
 						grid.set(x, y, novel);
 						chests.add(walkable);
 						allElements.add(novel.ge);
-						// System.out.println("Placed a chest at " + x + "," + y
-						// + " containing " + item);
+						System.out.println("Placed a chest at " + x + "," + y + " containing " + item);
 						continue nextChest;
 					}
 				}

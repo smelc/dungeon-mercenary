@@ -21,14 +21,14 @@ import squidpony.squidmath.Coord;
  */
 public class InfoPanel extends AbstractInfoPanel<Color> {
 
-	protected final Game<?> game;
+	protected final /* Game<?> */ GDXGame game;
 
 	/**
 	 * @param backer
 	 */
 	public InfoPanel(Game<Color> game, ISquidPanel<Color> backer) {
 		super(game.getColorCenter(), backer);
-		this.game = game;
+		this.game = (GDXGame) game;
 	}
 
 	@Override
@@ -79,9 +79,12 @@ public class InfoPanel extends AbstractInfoPanel<Color> {
 				 * was higher and the player clicked in its top area.
 				 */
 				/* (gdxx,gdxy) is in libgdx coordinates, let's convert it */
+				/* TODO CH margins ? */
 				final int x = MathUtils.round(gdxx / szm.cellWidth);
 				final int y = MathUtils.round(gdxy / szm.cellHeight);
-				/* last.y - ...: in Squid coordinates, a higher y is smaller */
+				/*
+				 * last.y - ...: in Squid coordinates, a higher y is smaller
+				 */
 				mil.touchUp(event, last.x + x, last.y - (szm.getVisibleVerticallCellsOfMap() + y), pointer,
 						button);
 			}

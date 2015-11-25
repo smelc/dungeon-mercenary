@@ -335,7 +335,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 
 		@Override
 		protected ISquidPanel<Color> buildPanel(int width, int height) {
-			return game.buildSquidPanel(width, height);
+			return game.buildSquidPanel(width, height, game.getAlreadyAllocatedTCF());
 		}
 
 		@Override

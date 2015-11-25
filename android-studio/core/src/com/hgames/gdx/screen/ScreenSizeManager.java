@@ -92,4 +92,8 @@ public class ScreenSizeManager {
 	public Coord toScreenSize() {
 		return Coord.get(screenWidth, screenHeight);
 	}
+
+	public ScreenSizeManager changeScreenSize(int x, int y) {
+		return new ScreenSizeManager(Coord.get(x, y), cellSize);
+	}
 }

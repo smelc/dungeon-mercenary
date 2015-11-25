@@ -42,6 +42,8 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 
 	protected final SquidPanelBuilder spb;
 
+	protected boolean resized = false;
+
 	@SuppressWarnings("unchecked")
 	public AbstractScreen(ScreenInput<T> si) {
 		this.ipd = si.ipd;
@@ -67,11 +69,17 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 	@Override
 	public abstract void render(float delta);
 
-	/**
-	 * @return The next screen to show or {@code null} to quit. Called when this
-	 *         one is disposed.
-	 */
-	public abstract @Nullable AbstractScreen<T> getNext();
+	@Override
+	/* Default implementation, subclassers may override */
+	public void resize(int width, int height) {
+		resized |= true;
+		resize0(width, height);
+		dispose();
+	}
+
+	public final @Nullable AbstractScreen<T> getNext() {
+		return resized ? getNextAfterResize() : getNext0();
+	}
 
 	@Override
 	public void dispose() {
@@ -93,6 +101,10 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 		return disposed;
 	}
 
+	protected abstract @Nullable AbstractScreen<T> getNext0();
+
+	protected abstract AbstractScreen<T> getNextAfterResize();
+
 	protected Stage buildStage() {
 		return new Stage(new ScreenViewport());
 	}
@@ -107,7 +119,7 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 	 *         set.
 	 */
 	protected final SquidPanel buildScreenWideSquidPanel(int desiredCellSize) {
-		return spb.build(sizeManager.screenWidth, sizeManager.screenHeight, desiredCellSize);
+		return spb.build(sizeManager.screenWidth, sizeManager.screenHeight, desiredCellSize, null);
 	}
 
 	/**
@@ -139,7 +151,7 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 	 *         . Its position isn't set.
 	 */
 	protected final SquidPanel buildSquidPanel(int width, int height, int cellSize) {
-		return spb.buildByCells(width, height, cellSize, cellSize);
+		return spb.buildByCells(width, height, cellSize, cellSize, null);
 	}
 
 	protected void drawRectangle(float botLeftX, float botLeftY, float width, float height, ShapeType st,
@@ -150,6 +162,17 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 		sRender.rect(botLeftX, botLeftY, width, height);
 		sRender.end();
 		sRender.dispose();
+	}
+
+	/**
+	 * Stuff to do that is common to all subclasses in {@link #resize(int, int)}
+	 * .
+	 * 
+	 * @param width
+	 * @param height
+	 */
+	protected void resize0(int width, int height) {
+		sizeManager = sizeManager.changeScreenSize(width, height);
 	}
 
 	/**

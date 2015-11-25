@@ -55,7 +55,7 @@ import squidpony.squidmath.RNG;
  * 
  * @author Clément Hurlin
  */
-public abstract class Game<T> implements IGame<T> {
+public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected SizeManager sizeManager;
 
@@ -188,7 +188,7 @@ public abstract class Game<T> implements IGame<T> {
 					 * weapon of force for example).
 					 */
 					solveAttack(new ContactAttackSolver<T>(this, element, bumpedInto));
-					putMaps(false);
+					putMapsForPlayers(false);
 					return true;
 				}
 			} else {
@@ -202,7 +202,7 @@ public abstract class Game<T> implements IGame<T> {
 					return false;
 				else {
 					solveAttack(new ContactAttackSolver<T>(this, element, other));
-					putMaps(false);
+					putMapsForPlayers(false);
 					putStatusPanel(true, false);
 					return true;
 				}
@@ -240,7 +240,7 @@ public abstract class Game<T> implements IGame<T> {
 					chestState.addOpenedBy(element.getTeam());
 					/* Update cache */
 					current.grid.set(bimr.w.getX(), bimr.w.getY(), bimr.w);
-					putMaps(false);
+					putMapsForPlayers(false);
 					/* Turn is consumed if the chest got opened */
 					return !wasOpened;
 				}
@@ -254,7 +254,7 @@ public abstract class Game<T> implements IGame<T> {
 								down ? current.start : current.exit, global.detailRNG);
 						if (!put)
 							throw new IllegalStateException("Cannot place player: " + element);
-						putMaps(true);
+						putMapsForPlayers(true);
 						return true;
 					} else
 						return false;
@@ -282,7 +282,7 @@ public abstract class Game<T> implements IGame<T> {
 					if (weapon && wieldNow)
 						writeInInfoPanel(global.messages.youWield((IWeapon) item, rightHand), null);
 				}
-				putMaps(false);
+				putMapsForPlayers(false);
 				return true;
 			} else {
 				writeInInfoPanel(global.messages.inventoryIsFull(), null);
@@ -310,7 +310,7 @@ public abstract class Game<T> implements IGame<T> {
 			current.move(element, dest);
 			/* Do not try to be smart, it'll bite you back */
 			/* This call updates the FOV of players */
-			putMaps(true);
+			putMapsForPlayers(true);
 			return true;
 		}
 		throw Utils.newUnmatchedISE(imr.getKind());
@@ -334,8 +334,8 @@ public abstract class Game<T> implements IGame<T> {
 	}
 
 	@Override
-	public void putMaps(boolean fow) {
-		final Level.Layers<T> layers = current.getLayersToDrawFor(global, this.players);
+	public void putMaps(boolean fow, Coord pov, ITeam team) {
+		final Level.Layers<T> layers = current.getLayersToDrawFor(global, pov, team);
 
 		// if (Global.DEBUG) {
 		// System.out.println("Displaying:");
@@ -376,7 +376,7 @@ public abstract class Game<T> implements IGame<T> {
 	 */
 	public void putAll(boolean margins) {
 		putMargins();
-		putMaps(true);
+		putMapsForPlayers(true);
 		putInfoPanel();
 		putStatusPanel(true, true);
 	}
@@ -482,7 +482,7 @@ public abstract class Game<T> implements IGame<T> {
 		} else if (item.getItemKind() == Item.Kind.RUNIC) {
 			if (player && !element.getInventory().getEligibleToRunicsItems().isEmpty()) {
 				/* Open a menu to propose to apply the runic */
-				openRunicsMenu(element, (IRunic) item, where);
+				getMenusManager().openRunicsMenu(element, (IRunic) item, where);
 			}
 			/* Pickup will be done later */
 			return false;

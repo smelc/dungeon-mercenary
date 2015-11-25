@@ -44,6 +44,17 @@ public class GameScreen extends AbstractScreen<Color> {
 	}
 
 	@Override
+	public void resize(int width, int height) {
+		/*
+		 * Do not call super.resize. We don't dispose this screen when a resize
+		 * occurs
+		 */
+		resize0(width, height);
+
+		game.handleResize(width, height);
+	}
+
+	@Override
 	public void pause() {
 		game.pause();
 	}
@@ -54,8 +65,13 @@ public class GameScreen extends AbstractScreen<Color> {
 	}
 
 	@Override
-	public AbstractScreen<Color> getNext() {
+	protected AbstractScreen<Color> getNext0() {
 		return new StartupScreen(toScreenInput());
+	}
+
+	@Override
+	protected AbstractScreen<Color> getNextAfterResize() {
+		return this;
 	}
 
 }

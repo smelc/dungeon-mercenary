@@ -13,6 +13,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.Direction;
 
 /**
  * A screen opened from {@link GDXGame}.
@@ -23,12 +24,12 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 
 	protected final GDXGame game;
 
-	public ResumeSaveQuitScreen(ScreenInput<Color> si, Stage stage, GDXGame game) {
+	public ResumeSaveQuitScreen(ScreenInput<Color> si, Stage stage, GDXGame game, Direction d) {
 		super(si);
 		this.game = game;
 		this.stage = stage;
 
-		this.acting = true;
+		this.acting = d != null && d != Direction.NONE;
 	}
 
 	@Override
@@ -48,13 +49,6 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 	}
 
 	@Override
-	public @Nullable AbstractScreen<Color> getNext() {
-		Gdx.app.log(Tags.SCREEN,
-				String.format("%s.getNext() should not be called", getClass().getSimpleName()));
-		return null;
-	}
-
-	@Override
 	public void dispose() {
 		if (disposed)
 			return;
@@ -65,6 +59,20 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 			stage.getActors().removeValue(buttonsPanel, true);
 			Gdx.input.setInputProcessor(game.getInputProcessor());
 		}
+	}
+
+	@Override
+	protected @Nullable AbstractScreen<Color> getNext0() {
+		Gdx.app.log(Tags.SCREEN,
+				String.format("%s.getNext() should not be called", getClass().getSimpleName()));
+		return null;
+	}
+
+	@Override
+	protected AbstractScreen<Color> getNextAfterResize() {
+		Gdx.app.log(Tags.SCREEN,
+				String.format("%s.getNextAfterResize() should not be called", getClass().getSimpleName()));
+		return null;
 	}
 
 }

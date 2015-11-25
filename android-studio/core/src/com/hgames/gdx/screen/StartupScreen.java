@@ -32,8 +32,13 @@ public class StartupScreen extends AbstractMenuScreen {
 	}
 
 	@Override
-	public AbstractScreen<Color> getNext() {
+	public AbstractScreen<Color> getNext0() {
 		return error ? new StartupScreen(toScreenInput()) : new GameScreen(toScreenInput(), save);
+	}
+
+	@Override
+	protected AbstractMenuScreen getNextAfterResize() {
+		return new StartupScreen(toScreenInput());
 	}
 
 	@Override
@@ -84,8 +89,8 @@ public class StartupScreen extends AbstractMenuScreen {
 		save = ipd.load();
 		assert loadSave;
 		if (save == null) {
-			buttonsPanel
-					.putBottomRight(IColoredString.Impl.create("Ooops I could not load the save file", null));
+			buttonsPanel.putBottomRight(
+					IColoredString.Impl.<Color> create("Ooops I could not load the save file", null));
 			/*
 			 * Not very nice, but hey you need to be able to create a new game
 			 * again

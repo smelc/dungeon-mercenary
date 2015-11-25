@@ -142,9 +142,9 @@ public class AddRunicPanel extends ConcreteButtonsPanel {
 		}
 		/* else weird */
 
-		game.closeRunicsMenu();
+		game.getMenusManager().closeRunicsMenu();
 		/* Required when runics is in chest, as the chest's icon changes. */
-		game.putMaps(false);
+		game.putMapsForPlayers(false);
 		game.rNeeds.global |= true;
 	}
 

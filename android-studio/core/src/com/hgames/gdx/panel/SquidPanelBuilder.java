@@ -1,5 +1,7 @@
 package com.hgames.gdx.panel;
 
+import org.eclipse.jdt.annotation.Nullable;
+
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture.TextureFilter;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -27,11 +29,12 @@ public class SquidPanelBuilder {
 	 * @return A screen wide squid panel, margins-aware, and with its position
 	 *         set.
 	 */
-	public SquidPanel build(int screenWidth, int screenHeight, int desiredCellSize) {
+	public SquidPanel build(int screenWidth, int screenHeight, int desiredCellSize,
+			@Nullable TextCellFactory tcf) {
 		final int sz = SquidPanelBuilder.adjustCellSize(desiredCellSize);
 		final int hcells = screenWidth / sz;
 		final int vcells = screenHeight / sz;
-		final SquidPanel result = buildByCells(hcells, vcells, sz, sz);
+		final SquidPanel result = buildByCells(hcells, vcells, sz, sz, tcf);
 		final int vmargin = screenHeight - (vcells * sz);
 		final int hmargin = screenWidth - (hcells * sz);
 		result.setPosition(hmargin / 2, vmargin / 2);
@@ -48,10 +51,13 @@ public class SquidPanelBuilder {
 	 *            The width of a cell (in pixels).
 	 * @param cellHeight
 	 *            The height of a cell (in pixels).
+	 * @param tcf_
+	 *            The text cell factory to use, if any.
 	 * @return A freshly built panel.
 	 */
-	public SquidPanel buildByCells(int hCells, int vCells, int cellWidth, int cellHeight) {
-		TextCellFactory tcf = new TextCellFactory();
+	public SquidPanel buildByCells(int hCells, int vCells, int cellWidth, int cellHeight,
+			@Nullable TextCellFactory tcf_) {
+		final TextCellFactory tcf = tcf_ == null ? new TextCellFactory() : tcf_;
 
 		if (cellWidth == cellHeight) {
 			final int fontSize = fontSizeForCellSize(cellWidth);
@@ -63,11 +69,14 @@ public class SquidPanelBuilder {
 			// if (Global.DEBUG)
 			// System.out.println("Using font file: " + fontFile);
 
-			tcf = tcf.font(fontFile);
-			for (TextureRegion region : tcf.font().getRegions())
-				region.getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
-			tcf = tcf.initByFont();
-			tcf = tcf.width(cellWidth).height(cellHeight);
+			if (tcf_ == null) {
+				/* Initialize it */
+				tcf.font(fontFile);
+				for (TextureRegion region : tcf.font().getRegions())
+					region.getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
+				tcf.initByFont();
+				tcf.width(cellWidth).height(cellHeight);
+			}
 			final SquidPanel result = new SquidPanel(hCells, vCells, tcf);
 			result.setColorCenter(icc);
 			return result;

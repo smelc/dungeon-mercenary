@@ -183,8 +183,10 @@ public class EnglishMessages extends IMessages.Skeleton {
 	public String slowlyOpenTheChestAndFind(@Nullable Item item) {
 		if (item == null)
 			return "You slowly open the chest and discover it is empty";
-		else
-			return "You slowly open the chest and find a " + getSimpleNoun(item);
+		else {
+			final String s = getSimpleNoun(item);
+			return "You slowly open the chest and find a" + (startsWithVowel(s) ? "n " : " ") + s;
+		}
 	}
 
 	@Override
@@ -269,13 +271,20 @@ public class EnglishMessages extends IMessages.Skeleton {
 
 	@Override
 	public String disappearsIntoTheVoid(IAnimateElement ae) {
-		return "The " + presentMonsterKind(ae.getMonsterKind()) + " disappears into the void!";
+		if (ae.isPlayer())
+			return "You disappear into the void!";
+		else
+			return "The " + presentMonsterKind(ae.getMonsterKind()) + " disappears into the void!";
 	}
 
 	@Override
 	public String blownAwayByWeapon(IAnimateElement pushed, IWeapon w) {
-		return "The " + presentMonsterKind(pushed.getMonsterKind()) + " is blown away by the hit of your "
-				+ presentWeaponKind(w.getWeaponKind());
+		final String mp = presentMonsterKind(pushed.getMonsterKind());
+		if (pushed.isPlayer())
+			return "You are blown away by the " + mp + "'s hit";
+		else
+			return "The " + presentMonsterKind(pushed.getMonsterKind()) + " is blown away by the hit of your "
+					+ presentWeaponKind(w.getWeaponKind());
 	}
 
 	@Override
@@ -286,10 +295,15 @@ public class EnglishMessages extends IMessages.Skeleton {
 
 	@Override
 	public String crashesAgainstTheWall(IAnimateElement blownAway, boolean dies) {
-		String start = "Blown away by your hit, the " + presentMonsterKind(blownAway.getMonsterKind())
-				+ " crashes against the wall";
-		if (dies)
-			start += " and dies";
+		String start;
+		final String mp = presentMonsterKind(blownAway.getMonsterKind());
+		if (blownAway.isPlayer())
+			start = "Blown away by the " + mp + "'s hit, you crash against the wall";
+		else {
+			start = "Blown away by your hit, the " + mp + " crashes against the wall";
+			if (dies)
+				start += " and dies";
+		}
 		return start + "!";
 	}
 
@@ -549,6 +563,10 @@ public class EnglishMessages extends IMessages.Skeleton {
 		result.append(presentMonsterKind(attacked.getMonsterKind()));
 
 		return result.toString();
+	}
+
+	private boolean startsWithVowel(String s) {
+		return !s.isEmpty() && isVowel(s.charAt(0));
 	}
 
 	private boolean isVowel(char c) {
