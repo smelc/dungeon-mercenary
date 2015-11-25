@@ -34,8 +34,8 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	protected int desiredCellSize = -1;
 	protected int chosenCellSize;
 
-	public GdxApplicationAdapter(String gameAcronym) {
-		this.ipd = new IPlatformDependent.Impl(gameAcronym);
+	public GdxApplicationAdapter() {
+		this.ipd = new IPlatformDependent.Impl("ama");
 		this.desiredCellSize = -1;
 	}
 

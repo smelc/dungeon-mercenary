@@ -3,6 +3,7 @@ package com.hgames.shared.player;
 import com.hgames.shared.IRace;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.Weapons;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.team.ITeam;
 
@@ -29,7 +30,9 @@ public class Players {
 	}
 
 	protected static Inventory createInitialPlayerInventory() {
-		return new Inventory(4, 3, 8);
+		final Inventory inventory = new Inventory(4, 3, 8);
+		inventory.add(Weapons.DAGGER.clone());
+		return inventory;
 	}
 
 }

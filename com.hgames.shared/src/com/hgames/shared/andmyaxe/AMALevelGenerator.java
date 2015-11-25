@@ -174,9 +174,9 @@ public class AMALevelGenerator implements LevelGenerator {
 		if (depth == Level.STARTING_DEPTH)
 			return 8;
 		else if (depth == Level.STARTING_DEPTH + 1)
-			return 12;
+			return 10;
 		else
-			return 16;
+			return 12;
 	}
 
 	@Override

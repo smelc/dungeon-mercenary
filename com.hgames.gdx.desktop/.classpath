@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="src" path="src"/>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER">
+		<accessrules>
+			<accessrule kind="nonaccessible" pattern="java/awt/**"/>
+		</accessrules>
+	</classpathentry>
+	<classpathentry kind="lib" path="gdx-backend-lwjgl-natives.jar"/>
+	<classpathentry kind="lib" path="gdx-backend-lwjgl.jar" sourcepath="gdx-backend-lwjgl-sources.jar"/>
+	<classpathentry kind="lib" path="gdx-natives.jar"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.gdx"/>
+	<classpathentry kind="lib" path="/com.hgames.gdx/gdx.jar" sourcepath="/com.hgames.gdx/gdx-sources.jar"/>
+	<classpathentry kind="output" path="bin"/>
+</classpath>

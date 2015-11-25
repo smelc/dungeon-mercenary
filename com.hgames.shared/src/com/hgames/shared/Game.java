@@ -157,7 +157,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					throw new IllegalStateException("Cannot place player: " + player);
 			}
 		} else
-			current.reinit(colorCenter, players, buildFreshLayers());
+			current.reinit(buildLevelInput(), players, save.stable);
 	}
 
 	/**

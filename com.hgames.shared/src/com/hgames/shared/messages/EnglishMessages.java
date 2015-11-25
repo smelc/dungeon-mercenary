@@ -404,6 +404,8 @@ public class EnglishMessages extends IMessages.Skeleton {
 		switch (wkind) {
 		case AXE:
 			return "axe";
+		case DAGGER:
+			return "dagger";
 		case FALCHION:
 			return "falchion";
 		case GREAT_AXE:
@@ -546,12 +548,13 @@ public class EnglishMessages extends IMessages.Skeleton {
 			case GREAT_AXE:
 				result.append("slice");
 				break;
+			case DAGGER:
 			case FALCHION:
 			case SWORD:
-			case WARHAMMER:
 				result.append("cut");
 				break;
 			case HAMMER:
+			case WARHAMMER:
 				result.append("smash");
 				break;
 			case MONSTER_ONLY:

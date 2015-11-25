@@ -263,12 +263,12 @@ public class Inventory implements Serializable {
 
 		if (firstHand != null) {
 			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, false, firstHand);
-			d = d.append(new IColoredString.Impl<IColor>(" (in right hand)", wielded));
+			d = d.append(new IColoredString.Impl<IColor>(" (right hand)", wielded));
 			result.add(d);
 		}
 		if (secondHand != null) {
 			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, false, secondHand);
-			d = d.append(new IColoredString.Impl<IColor>(" (in left hand)", wielded));
+			d = d.append(new IColoredString.Impl<IColor>(" (left hand)", wielded));
 			result.add(d);
 		}
 		if (wornArmor != null)

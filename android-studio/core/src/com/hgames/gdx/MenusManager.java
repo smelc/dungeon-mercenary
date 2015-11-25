@@ -86,6 +86,7 @@ public class MenusManager implements IGameMenusManager {
 		inventoryPanel.setPosition(xpos, ypos);
 
 		inventoryPanel.draw(colorCenter, sizeManager);
+		game.rNeeds.extraPanel = true;
 
 		/* Color the background, must be done after draw() */
 		inventoryPanel.fillBG(colorCenter.getInventoryBackgroundColor());

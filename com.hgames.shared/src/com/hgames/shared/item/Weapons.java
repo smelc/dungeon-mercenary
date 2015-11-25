@@ -10,7 +10,7 @@ import squidpony.squidmath.RNG;
  * Class containing instances of weapons. You should {@link IWeapon#clone()}
  * them when getting an instance.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class Weapons {
 
@@ -19,23 +19,26 @@ public class Weapons {
 	 * #ALL_WIELDABLE_WEAPONS
 	 */
 	/** Damages: 6 + 1D3 = 7-9, parry: -1 */
-	public static final IWeapon AXE = new IWeapon.Impl(IWeapon.Kind.AXE, new IWeaponDamage.Dices(6, 3, 1),
-			-1, true);
+	public static final IWeapon AXE = new IWeapon.Impl(IWeapon.Kind.AXE, new IWeaponDamage.Dices(6, 3, 1), -1,
+			true);
+	/** Damages: 2 + 1D2 = 3-4, parry: 0 */
+	public static final IWeapon DAGGER = new IWeapon.Impl(IWeapon.Kind.DAGGER,
+			new IWeaponDamage.Dices(2, 2, 1), 1, true);
 	/** Damages: 6 + 1D3 = 7-9, parry: -1 */
-	public static final IWeapon FALCHION = new IWeapon.Impl(IWeapon.Kind.FALCHION, new IWeaponDamage.Dices(1,
-			6, 1), 0, true);
+	public static final IWeapon FALCHION = new IWeapon.Impl(IWeapon.Kind.FALCHION,
+			new IWeaponDamage.Dices(1, 6, 1), 0, true);
 	/** Damages: 11 + 1D5 = 12-17, parry: -2 */
-	public static final IWeapon GREAT_AXE = new IWeapon.Impl(IWeapon.Kind.GREAT_AXE, new IWeaponDamage.Dices(
-			11, 5, 1), 0, true);
+	public static final IWeapon GREAT_AXE = new IWeapon.Impl(IWeapon.Kind.GREAT_AXE,
+			new IWeaponDamage.Dices(11, 5, 1), 0, true);
 	/** Damages: 12 + 1D8 = 13-20, parry: 0 */
-	public static final IWeapon HAMMER = new IWeapon.Impl(IWeapon.Kind.HAMMER, new IWeaponDamage.Dices(12, 8,
-			1), 0, true);
+	public static final IWeapon HAMMER = new IWeapon.Impl(IWeapon.Kind.HAMMER,
+			new IWeaponDamage.Dices(12, 8, 1), 0, true);
 	/** Damages: 14 + 1D10 = 15-24, parry: 0 */
-	public static final IWeapon WARHAMMER = new IWeapon.Impl(IWeapon.Kind.WARHAMMER, new IWeaponDamage.Dices(
-			14, 10, 1), 0, true);
+	public static final IWeapon WARHAMMER = new IWeapon.Impl(IWeapon.Kind.WARHAMMER,
+			new IWeaponDamage.Dices(14, 10, 1), 0, true);
 	/** Damages: 5 + 1D3 = 6-8, parry: 1 */
-	public static final IWeapon SWORD = new IWeapon.Impl(IWeapon.Kind.SWORD,
-			new IWeaponDamage.Dices(6, 3, 1), 1, true);
+	public static final IWeapon SWORD = new IWeapon.Impl(IWeapon.Kind.SWORD, new IWeaponDamage.Dices(6, 3, 1),
+			1, true);
 
 	/**
 	 * Weapons that characters can wield.
@@ -45,6 +48,7 @@ public class Weapons {
 	static {
 		final List<IWeapon> b = new ArrayList<>(16);
 		b.add(AXE);
+		b.add(DAGGER);
 		b.add(FALCHION);
 		b.add(HAMMER);
 		b.add(GREAT_AXE);

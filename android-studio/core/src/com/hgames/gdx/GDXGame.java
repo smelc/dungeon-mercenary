@@ -425,6 +425,9 @@ public final class GDXGame extends Game<Color> {
 		putMapsForPlayers(true);
 	}
 
+	/**
+	 * @return A {@link TextCellFactory} with a font used by the map, if any.
+	 */
 	public TextCellFactory getAlreadyAllocatedTCF() {
 		if (mapBGPanel != null)
 			return mapBGPanel.getTextCellFactory();

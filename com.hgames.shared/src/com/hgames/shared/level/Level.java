@@ -84,8 +84,7 @@ public class Level<T> implements Serializable {
 	protected final char[][] rawMap;
 
 	/** The background colors in the map */
-	/* FIXME CH SERIAL */
-	protected final T[][] backgroundColors;
+	protected transient T[][] backgroundColors;
 
 	/**
 	 * This is the refined version of rawMap, where there are different types of
@@ -120,17 +119,18 @@ public class Level<T> implements Serializable {
 	 */
 	protected final Set<IAnimateElement> monsters;
 
-	protected final List<Coord> walkables;
+	protected transient List<Coord> walkables;
 
 	/**
 	 * This map is complete, it neither misses a team, nor a monster; and is
-	 * always up-to-date. It does not contain dead elements.
+	 * always up-to-date. It does not contain dead elements. XXX could be
+	 * transient.
 	 */
 	protected final Map<ITeam, HashSet<Coord>> teamToCoords = new HashMap<ITeam, HashSet<Coord>>(2);
 
 	/**
 	 * All {@link IGridElement}s in this level, excluding players and
-	 * uninteresting walls. It includes dead monsters.
+	 * uninteresting walls. It includes dead monsters. XXX could be transient.
 	 */
 	protected ArrayList<IGridElement> allElements = new ArrayList<IGridElement>(64);
 
@@ -138,18 +138,18 @@ public class Level<T> implements Serializable {
 	protected transient @Nullable double[][] playersFOV;
 
 	/** Fogs of war, by decreasing darkness */
-	protected final List<T> fows;
+	protected transient List<T> fows;
 
 	protected final List<Coord> chests = new ArrayList<Coord>();
 
 	protected final StepEffect stepEffect;
 
 	/** Fog of war for known but unseen elements */
-	public final T knownUnseenFow;
+	public transient T knownUnseenFow;
 
 	public static final int STARTING_DEPTH = 1;
 
-	public static final int MAX_DEPTH = 6;
+	public static final int MAX_DEPTH = 18;
 
 	private static final long serialVersionUID = 4149629882783524883L;
 
@@ -179,22 +179,9 @@ public class Level<T> implements Serializable {
 		this.layers = levelInput.layers;
 		this.torchesRadius = lg.getTorchesRadius();
 
-		this.knownUnseenFow = colorCenter.get(0, 0, 0, 225);
+		this.knownUnseenFow = chooseKnownUnseenFow();
 
-		this.fows = new ArrayList<T>(10);
-		{
-			final int decrease = 20;
-			final int r = 0;
-			final int g = 0;
-			final int b = 0;
-			T prev = colorCenter.get(r, g, b, 200);
-			fows.add(prev);
-			for (int i = 1; i < 10; i++) {
-				final T next = colorCenter.get(r, g, b, colorCenter.getAlpha(prev) - decrease);
-				fows.add(next);
-				prev = next;
-			}
-		}
+		this.fows = computeFows(colorCenter);
 
 		final IGridConfiguration config = lg.getGridConfig(depth);
 
@@ -206,69 +193,34 @@ public class Level<T> implements Serializable {
 
 		this.stepEffect = new StepEffect(grid);
 
-		final List<IStackedGridElements.Wall> wallsNextToWalkable = new ArrayList<IStackedGridElements.Wall>(
-				(SizeManager.MAP_HEIGHT * SizeManager.MAP_WIDTH) / 8);
-
 		final IStackedGridElements[][] map = grid.getMap();
 
-		walkables = new ArrayList<>(128);
 		{
-			/*
-			 * Let's fill the background. This code handles background colors
-			 * that do not change. Colors that change are done in
-			 * Game::putMaps(boolean).
-			 */
-			backgroundColors = levelInput.array;
+			this.backgroundColors = levelInput.array;
+			this.walkables = new ArrayList<>(128);
 
-			final ILevelColors<T> colors = colorCenter.getLevelColors();
+			fillBackgroundColorsAndWalkables(stable);
+		}
 
-			final List<T> wallsBGColors = colors.getWalls(Layer.BG);
-			final List<T> emptyBGColors = colors.getEmptyBG();
-			final int nbColors = wallsBGColors.size();
-
-			T currentColor = wallsBGColors.get(stable.nextInt(nbColors));
-			/* The index in the current streak */
-			int x = 0;
-			/* The length of the current color streak (<= 5) */
-			int nextBound = stable.nextInt(6);
-
+		final List<IStackedGridElements.Wall> wallsNextToWalkable = new ArrayList<IStackedGridElements.Wall>(
+				(SizeManager.MAP_HEIGHT * SizeManager.MAP_WIDTH) / 8);
+		{
 			for (int i = 0; i < width; ++i) {
 				for (int j = 0; j < height; j++) {
 					final char c = rawMap[i][j];
-					if (config.isWall(c)) {
-						if (x == nextBound) {
-							x = 0;
-							currentColor = wallsBGColors.get(stable.nextInt(nbColors));
-							assert currentColor != null;
-							nextBound = stable.nextInt(6);
-						} else
-							x++;
-						backgroundColors[i][j] = currentColor;
-						{
-							/*
-							 * Fill 'wallsNextToWalkable'. Using the cardinal
-							 * directions so that it's sure to be reachable.
-							 */
-							for (Direction d : Direction.CARDINALS) {
-								if (d != Direction.NONE) {
-									final int closex = i + d.deltaX;
-									final int closey = j + d.deltaY;
-									if (0 <= closex && 0 <= closey && closex < width && closey < height
-											&& config.isWalkable(rawMap[closex][closey])) {
-										wallsNextToWalkable.add((IStackedGridElements.Wall) map[i][j]);
-										break;
-									}
-								}
+					if (!config.isWall(c))
+						continue;
+					for (Direction d : Direction.CARDINALS) {
+						if (d != Direction.NONE) {
+							final int closex = i + d.deltaX;
+							final int closey = j + d.deltaY;
+							if (0 <= closex && 0 <= closey && closex < width && closey < height
+									&& config.isWalkable(rawMap[closex][closey])) {
+								wallsNextToWalkable.add((IStackedGridElements.Wall) map[i][j]);
+								break;
 							}
 						}
-					} else if (config.isWalkable(c)) {
-						walkables.add(Coord.get(i, j));
-						backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
-					} else if (config.isWater(c)) {
-						/* Choose a color */
-					} else
-						/* Default */
-						backgroundColors[i][j] = colorCenter.getBlack();
+					}
 				}
 			}
 		}
@@ -310,17 +262,73 @@ public class Level<T> implements Serializable {
 		placeItems(stable, iig.getRunics(stable, 12));
 	}
 
+	private T chooseKnownUnseenFow() {
+		return colorCenter.get(0, 0, 0, 225);
+	}
+
+	private void fillBackgroundColorsAndWalkables(RNG stable) {
+		/*
+		 * Let's fill the background. This code handles background colors that
+		 * do not change. Colors that change are done in Game::putMaps(boolean).
+		 */
+		final ILevelColors<T> colors = colorCenter.getLevelColors();
+
+		final IStackedGridElements[][] map = grid.getMap();
+		final int width = map.length;
+		final int height = width == 0 ? 0 : map[0].length;
+
+		final IGridConfiguration config = grid.getConfiguration();
+
+		final List<T> wallsBGColors = colors.getWalls(Layer.BG);
+		final List<T> emptyBGColors = colors.getEmptyBG();
+		final int nbColors = wallsBGColors.size();
+
+		T currentColor = wallsBGColors.get(stable.nextInt(nbColors));
+		/* The index in the current streak */
+		int x = 0;
+		/* The length of the current color streak (<= 5) */
+		int nextBound = stable.nextInt(6);
+
+		for (int i = 0; i < width; ++i) {
+			for (int j = 0; j < height; j++) {
+				final char c = rawMap[i][j];
+				if (config.isWall(c)) {
+					if (x == nextBound) {
+						x = 0;
+						currentColor = wallsBGColors.get(stable.nextInt(nbColors));
+						assert currentColor != null;
+						nextBound = stable.nextInt(6);
+					} else
+						x++;
+					backgroundColors[i][j] = currentColor;
+				} else if (config.isWalkable(c)) {
+					walkables.add(Coord.get(i, j));
+					backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
+				} else if (config.isWater(c)) {
+					/* Choose a color */
+				} else
+					/* Default */
+					backgroundColors[i][j] = colorCenter.getBlack();
+			}
+		}
+	}
+
 	/**
-	 * Method to refill {@code this} after its deserialization.
-	 * 
-	 * @param hcc
-	 * @param layers
+	 * Method to refill {@code this} after deserialization.
 	 */
-	public void reinit(HColorCenter<T> hcc, Collection<? extends IAnimateElement> players, Layers<T> layers) {
-		this.colorCenter = hcc;
-		this.layers = layers;
+	public void reinit(LevelInput<T> levelInput, Collection<? extends IAnimateElement> players, RNG stable) {
+		this.colorCenter = levelInput.icf;
+		this.layers = levelInput.layers;
+		this.knownUnseenFow = chooseKnownUnseenFow();
+		this.fows = computeFows(colorCenter);
 
 		grid.init();
+
+		{
+			this.backgroundColors = levelInput.array;
+			this.walkables = new ArrayList<>(128);
+			fillBackgroundColorsAndWalkables(stable);
+		}
 
 		playersFOV = fovOf(players);
 	}
@@ -1211,6 +1219,24 @@ public class Level<T> implements Serializable {
 			teamToCoords.put(team, coords);
 		}
 		coords.add(Coord.get(e.getX(), e.getY()));
+	}
+
+	private static <T> List<T> computeFows(HColorCenter<T> hcc) {
+		final List<T> result = new ArrayList<T>(10);
+		{
+			final int decrease = 20;
+			final int r = 0;
+			final int g = 0;
+			final int b = 0;
+			T prev = hcc.get(r, g, b, 200);
+			result.add(prev);
+			for (int i = 1; i < 10; i++) {
+				final T next = hcc.get(r, g, b, hcc.getAlpha(prev) - decrease);
+				result.add(next);
+				prev = next;
+			}
+		}
+		return result;
 	}
 
 	/**

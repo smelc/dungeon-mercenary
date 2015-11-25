@@ -46,7 +46,28 @@ public interface IWeapon extends Item {
 	 * @author Clément Hurlin
 	 */
 	public static enum Kind {
-		AXE, FALCHION, GREAT_AXE, HAMMER, MONSTER_ONLY, WARHAMMER, SWORD;
+		AXE, DAGGER, FALCHION, GREAT_AXE, HAMMER, MONSTER_ONLY, WARHAMMER, SWORD;
+
+		public WeaponCategory getCategory() {
+			switch (this) {
+			case DAGGER:
+			case SWORD:
+			case FALCHION:
+				return WeaponCategory.LIGHT;
+			case AXE:
+			case HAMMER:
+			case MONSTER_ONLY:
+				return WeaponCategory.MIDDLE;
+			case GREAT_AXE:
+			case WARHAMMER:
+				return WeaponCategory.HEAVY;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+	}
+
+	public static enum WeaponCategory {
+		LIGHT, MIDDLE, HEAVY
 	}
 
 	/**
