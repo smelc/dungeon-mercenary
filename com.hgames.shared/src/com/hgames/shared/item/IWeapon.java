@@ -93,8 +93,7 @@ public interface IWeapon extends Item {
 	 * @author Clément Hurlin
 	 */
 	public static enum WeaponActionKind {
-		/* This order is the one of the corresponding buttons */
-		WIELD, THROW, DROP;
+		WIELD, UNEQUIP, /* THROW, */ DROP;
 	}
 
 	/**

@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.Array;
 import com.hgames.gdx.panel.AddRunicPanel;
 import com.hgames.gdx.panel.InventoryPanel;
+import com.hgames.gdx.panel.UnequipPanel;
 import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
@@ -18,8 +19,10 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
+import com.hgames.shared.item.Item;
 
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidmath.Coord;
 
 /**
@@ -64,27 +67,16 @@ public class MenusManager implements IGameMenusManager {
 		final int maxHeight = sizeManager.getVisibleVerticallCellsOfMap() - 1;
 
 		/* Push the new panels */
-		final InventoryPanel inventoryPanel = new InventoryPanel(game, maxWidth, maxHeight, content);
-		final Coord mapBottomLeft = sizeManager.getMapBottomLeft();
+		final InventoryPanel inventoryPanel = new InventoryPanel(game, player, maxWidth, maxHeight, content);
 
-		final Coord marginLessCellSize = inventoryPanel.getMarginLessSizeInCells();
-		final int xpos;
-		final int ypos;
 		/*
 		 * We want the inventory to be aligned in the map's top left corner
 		 * (margins included) We do not check the y coordinate, as we scroll if
 		 * the inventory is too high.
 		 */
-		int ydiff = maxHeight - marginLessCellSize.y;
-		if (ydiff < 0)
-			ydiff = 0;
-		final int yup = ydiff * sizeManager.cellHeight;
-		inventoryPanel.setBorderSize(sizeManager.cellWidth / 2);
-		xpos = mapBottomLeft.x + sizeManager.cellWidth;
-		ypos = mapBottomLeft.y + yup;
+		layoutAtMapTopLeft(inventoryPanel, inventoryPanel.getMarginLessSizeInCells());
 
-		/* The position set does not account for margins */
-		inventoryPanel.setPosition(xpos, ypos);
+		inventoryPanel.setBorderSize(sizeManager.cellWidth / 2);
 
 		inventoryPanel.draw(colorCenter, sizeManager);
 		game.rNeeds.extraPanel = true;
@@ -103,34 +95,7 @@ public class MenusManager implements IGameMenusManager {
 			/* Weird */
 			return;
 
-		final SizeManager sizeManager = game.getSizeManager();
-
-		final AddRunicPanel arp = new AddRunicPanel(game, player, toPut, where);
-		extraPanel = arp;
-		game.stage.setKeyboardFocus(extraPanel);
-		arp.borderMargin = sizeManager.cellWidth / 4;
-
-		/*
-		 * Do not put margins yet, because 'bp' position isn't set (see call to
-		 * setPosition below)
-		 */
-		arp.putAll(true, false);
-		game.rNeeds.extraPanel = true;
-
-		final Coord mapBottomLeft = sizeManager.getMapBottomLeft();
-
-		/*
-		 * Align to top-left of map (with a 1-cell offset), like the inventory
-		 */
-		final int xpos = mapBottomLeft.x + sizeManager.cellWidth;
-		final int yup = (sizeManager.getVisibleVerticallCellsOfMap() - 1 - arp.getVCells())
-				* sizeManager.cellHeight;
-		final int ypos = mapBottomLeft.y + yup;
-		extraPanel.setPosition(xpos, ypos);
-
-		arp.putButtonsMarginsAndBorder();
-
-		game.stage.addActor(extraPanel);
+		layoutExtraButtonsPanelAtMapTopLeft(new AddRunicPanel(game, player, toPut, where), true);
 	}
 
 	@Override
@@ -183,6 +148,15 @@ public class MenusManager implements IGameMenusManager {
 	}
 
 	@Override
+	public void openUnequipMenu(IAnimateElement ae, Item i) {
+		if (extraPanel != null)
+			/* Weird */
+			return;
+
+		layoutExtraButtonsPanelAtMapTopLeft(new UnequipPanel(game, ae, i), true);
+	}
+
+	@Override
 	public boolean isInventoryOpen() {
 		return extraPanel instanceof InventoryPanel;
 	}
@@ -225,6 +199,11 @@ public class MenusManager implements IGameMenusManager {
 			rsqs.dispose();
 	}
 
+	@Override
+	public void closeUnequipMenu() {
+		clearExtraPanel();
+	}
+
 	void clearExtraPanel() {
 		if (extraPanel == null)
 			/* Nothing to do */
@@ -244,6 +223,57 @@ public class MenusManager implements IGameMenusManager {
 		actors.removeValue(extraPanel, true);
 		extraPanel = null;
 		game.stage.setKeyboardFocus(null);
+	}
+
+	/**
+	 * @param bp
+	 *            A {@link ButtonsPanel} on which
+	 *            {@link ButtonsPanel#putAll(boolean, boolean)} wasn't called
+	 *            yet.
+	 */
+	protected void layoutExtraButtonsPanelAtMapTopLeft(ButtonsPanel<?> bp, boolean takeFocus) {
+		extraPanel = bp;
+		if (takeFocus)
+			game.stage.setKeyboardFocus(bp);
+		bp.borderMargin = game.getSizeManager().cellWidth / 4;
+
+		/*
+		 * Do not put margins yet, because 'bp' position isn't set (see call to
+		 * setPosition in 'layoutButtonsPanelAtMapTopLeft');
+		 */
+		bp.putAll(true, false);
+		game.rNeeds.extraPanel = true;
+
+		layoutAtMapTopLeft(bp, Coord.get(bp.getHCells(), bp.getVCells()));
+
+		bp.putButtonsMarginsAndBorder();
+
+		game.stage.addActor(extraPanel);
+	}
+
+	protected void layoutAtMapTopLeft(Actor a, Coord size) {
+		final int xpos;
+		final int ypos;
+
+		final SizeManager sizeManager = game.getSizeManager();
+		final Coord mapBottomLeft = sizeManager.getMapBottomLeft();
+
+		final int maxHeight = sizeManager.getVisibleVerticallCellsOfMap() - 1;
+
+		/*
+		 * We want the inventory to be aligned in the map's top left corner
+		 * (margins included) We do not check the y coordinate, as we scroll if
+		 * the inventory is too high.
+		 */
+		int ydiff = maxHeight - size.y;
+		if (ydiff < 0)
+			ydiff = 0;
+		final int yup = ydiff * sizeManager.cellHeight;
+		xpos = mapBottomLeft.x + sizeManager.cellWidth;
+		ypos = mapBottomLeft.y + yup;
+
+		/* The position set does not account for margins */
+		a.setPosition(xpos, ypos);
 	}
 
 }

@@ -26,8 +26,8 @@ public class PotionSolver extends ItemSolver<Potion> {
 			return drink();
 		case DROP:
 			return drop();
-		case THROW:
-			throw Utils.newImplementMeISE();
+		// case THROW:
+		// throw Utils.newImplementMeISE();
 		}
 		throw Utils.newUnmatchedISE(pak);
 	}
@@ -40,7 +40,7 @@ public class PotionSolver extends ItemSolver<Potion> {
 			ae.setHealth(ae.getFullHealth());
 			game.writeInInfoPanel(game.getGlobal().messages.yourWoundsInstantlyHeal(), null);
 			/* No need to redraw the info panel, it has been done already */
-			return new RedrawNeeds(true, false, true);
+			return new RedrawNeeds(true, false, true, false);
 		}
 		throw Utils.newUnmatchedISE(item.getPotionKind());
 	}

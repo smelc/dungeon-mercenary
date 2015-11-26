@@ -10,6 +10,7 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.WeaponActionKind;
+import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
@@ -143,6 +144,108 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String youPut(IArmor item) {
+		return "You put the " + presentArmorKind(item.getArmorKind());
+	}
+
+	@Override
+	public String youEquip(Item item, boolean rightHand) {
+		switch (item.getItemKind()) {
+		case ARMOR:
+			return youPut((IArmor) item);
+		case POTION:
+		case RUNIC:
+			/*
+			 * Should not happen, because runics cannot make it to the inventory
+			 * and potions cannot be equipped
+			 */
+			return "";
+		case WEAPON:
+			return youWield((IWeapon) item, rightHand);
+		}
+		throw Utils.newUnmatchedISE(item.getItemKind());
+	}
+
+	@Override
+	public String youUnequip(Item item) {
+		switch (item.getItemKind()) {
+		case ARMOR:
+			return "You remove the " + presentItemUsingType(item);
+		case POTION:
+			return "You're not supposed to unequip a potion. This is a bug.";
+		case RUNIC:
+			return "You're not supposed to unequip a runic. This is a bug.";
+		case WEAPON:
+			final IWeapon w = (IWeapon) item;
+			final WeaponKind wk = w.getWeaponKind();
+			switch (wk) {
+			case DAGGER:
+				return "You put your dagger in its sheath";
+			case SWORD:
+				return "You put your sword in its scabbard";
+			case FALCHION:
+				return "You put your falchion in its sheath";
+			case AXE:
+			case GREAT_AXE:
+				return "You put your " + (wk == WeaponKind.GREAT_AXE ? "great " : "") + "axe on you back";
+			case HAMMER:
+			case WARHAMMER:
+				return "You strap your " + (wk == WeaponKind.WARHAMMER ? "war" : "") + "hammer to your side";
+			case MONSTER_ONLY:
+				/* Should not happen */
+				return "You cut your claws";
+			}
+			throw Utils.newUnmatchedISE(wk);
+		}
+		throw Utils.newUnmatchedISE(item.getItemKind());
+	}
+
+	@Override
+	public String youCannotEquip(Item i) {
+		return "You cannot equip the " + presentItemUsingType(i);
+	}
+
+	@Override
+	public String youCannotUnequip(Item i) {
+		return "You cannot unequip the " + presentItemUsingType(i);
+	}
+
+	@Override
+	public String youCannotWield(IWeapon item) {
+		return "You cannot wield the " + presentWeaponKind(item.getWeaponKind());
+	}
+
+	@Override
+	public String youPickup(Item item) {
+		final String result = pickUpOnRack(true, "", item);
+		return result.replace(" on the rack", "");
+	}
+
+	@Override
+	public String youDrop(Item item) {
+		return String.format("You drop the %s", presentItemUsingType(item));
+	}
+
+	@Override
+	public String youCannotUnequipNorDrop(Item item) {
+		switch (item.getItemKind()) {
+		case RUNIC:
+			/*
+			 * Should not happen, as runics should not make it to the inventory.
+			 * Not crashing though, this is for display only
+			 */
+			return "";
+		case POTION:
+			return String.format("You can neither unequip nor drop the potion of %s",
+					ofPotionKind(((Potion) item).getPotionKind()));
+		case ARMOR:
+		case WEAPON:
+			return String.format("You can neither unequip nor drop the %s", present(item.getItemKind()));
+		}
+		throw Utils.newUnmatchedISE(item.getItemKind());
+	}
+
+	@Override
 	public String youKill(MKind monsterKind) {
 		return String.format("You kill the " + presentMonsterKind(monsterKind));
 	}
@@ -210,33 +313,14 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String unequip() {
+		return "Unequip:";
+	}
+
+	@Override
 	public String aHazeCoalescesAround(Item item, RunicKind runic) {
 		return String.format("A %s haze coalesces around your %s", colorOf(runic),
 				presentItemUsingType(item));
-	}
-
-	@Override
-	public String youPickup(Item item) {
-		final String result = pickUpOnRack(true, "", item);
-		return result.replace(" on the rack", "");
-	}
-
-	@Override
-	public String youDrop(Item item) {
-		switch (item.getItemKind()) {
-		case RUNIC:
-			/*
-			 * Should not happen, as runics should not make it to the inventory.
-			 * Not crashing though, this is for display only
-			 */
-			return "";
-		case POTION:
-			return String.format("You drop the potion of %s", ofPotionKind(((Potion) item).getPotionKind()));
-		case ARMOR:
-		case WEAPON:
-			return String.format("You drop the %s", present(item.getItemKind()));
-		}
-		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
 	@Override
@@ -328,6 +412,36 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String parry(IAnimateElement parrier, IAnimateElement attacker, @Nullable IWeapon w) {
+		if (parrier.isPlayer()) {
+			final StringBuilder builder = new StringBuilder("You parry ");
+			if (attacker.isPlayer())
+				builder.append(attacker.getName());
+			else {
+				builder.append("the ");
+				builder.append(presentMonsterKind(attacker.getMonsterKind()));
+			}
+			builder.append("'s blow");
+			if (w != null)
+				builder.append("with your " + presentWeaponKind(w.getWeaponKind()));
+			return builder.toString();
+		} else {
+			final StringBuilder builder = new StringBuilder("The ");
+			builder.append(presentMonsterKind(parrier.getMonsterKind()));
+			builder.append(" parries ");
+			if (attacker.isPlayer())
+				builder.append("your");
+			else {
+				builder.append("the ");
+				builder.append(presentMonsterKind(attacker.getMonsterKind()));
+				builder.append("'s");
+			}
+			builder.append(" blow");
+			return builder.toString();
+		}
+	}
+
+	@Override
 	public String wakesUp(IAnimateElement ae) {
 		if (ae.isPlayer())
 			return ae.getName() + " wakes up";
@@ -413,7 +527,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 		case HAMMER:
 			return "hammer";
 		case WARHAMMER:
-			return "war hammer";
+			return "warhammer";
 		case MONSTER_ONLY:
 			return "weird monster weapon";
 		case SWORD:
@@ -471,8 +585,8 @@ public class EnglishMessages extends IMessages.Skeleton {
 			return "Drink";
 		case DROP:
 			return "Drop";
-		case THROW:
-			return "Throw";
+		// case THROW:
+		// return "Throw";
 		}
 		throw Utils.newUnmatchedISE(pak);
 	}
@@ -482,8 +596,10 @@ public class EnglishMessages extends IMessages.Skeleton {
 		switch (wak) {
 		case DROP:
 			return "Drop";
-		case THROW:
-			return "Throw";
+		case UNEQUIP:
+			return "Unequip";
+		// case THROW:
+		// return "Throw";
 		case WIELD:
 			return "Wield";
 		}

@@ -7,6 +7,7 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.color.ColorCenter;
 import com.hgames.gdx.panel.SquidPanelBuilder;
@@ -66,7 +67,8 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 		chosenCellSize = chooseCellSize(desiredCellSize, screenWidth, screenHeight);
 		screenSize = Coord.get(screenWidth, screenHeight);
-		screen = new StartupScreen(new ScreenInput<Color>(ipd, screenSize, chosenCellSize, colorCenter));
+		screen = new StartupScreen(
+				new ScreenInput<Color>(ipd, screenSize, chosenCellSize, colorCenter, new AssetManager()));
 	}
 
 	@Override

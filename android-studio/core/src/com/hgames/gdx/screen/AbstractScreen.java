@@ -3,6 +3,7 @@ package com.hgames.gdx.screen;
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
@@ -40,7 +41,7 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 
 	protected boolean disposed;
 
-	protected final SquidPanelBuilder spb;
+	public final SquidPanelBuilder spb;
 
 	protected boolean resized = false;
 
@@ -54,11 +55,12 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 		 * XXX CH Remove this cast, by removing the type parameter of
 		 * AbstractScreen
 		 */
-		this.spb = new SquidPanelBuilder((IColorCenter<Color>) colorCenter);
+		this.spb = new SquidPanelBuilder((IColorCenter<Color>) colorCenter, si.assetManager);
 	}
 
 	public ScreenInput<T> toScreenInput() {
-		return new ScreenInput<T>(ipd, sizeManager.toScreenSize(), sizeManager.cellSize, colorCenter);
+		return new ScreenInput<T>(ipd, sizeManager.toScreenSize(), sizeManager.cellSize, colorCenter,
+				spb.assetManager);
 	}
 
 	public void setCellSize(int cellSize) {
@@ -185,14 +187,17 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 		public final IPlatformDependent ipd;
 		public final Coord screenSize;
 		public final int mapCellSize;
+
 		public final HColorCenter<T> colorCenter;
+		public final AssetManager assetManager;
 
 		public ScreenInput(IPlatformDependent ipd, Coord screenSize, int mapCellSize,
-				HColorCenter<T> colorCenter) {
+				HColorCenter<T> colorCenter, AssetManager assetManager) {
 			this.ipd = ipd;
 			this.screenSize = screenSize;
 			this.mapCellSize = mapCellSize;
 			this.colorCenter = colorCenter;
+			this.assetManager = assetManager;
 		}
 
 	}

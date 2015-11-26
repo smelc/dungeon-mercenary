@@ -172,20 +172,26 @@ public class MapInputListener extends InputListener {
 
 	@Override
 	public boolean mouseMoved(InputEvent event, float x, float y) {
-		System.out.println("Mouse moved at " + x + "," + y);
+		return false;
 
-		/* Valid casts, because we're behind a forwarder that sends only ints */
-		final int ix = (int) x;
-		final int iy = (int) y;
+		/* To have a pan-like answer: */
 
-		final Level<?> l = game.getCurrentLevel();
-		if (l == null || !l.grid.isInGrid(ix, iy))
-			/* Should not happen, but hey */
-			return false;
-
-		game.putMaps(true, Coord.get(ix, iy), game.getPlayers(false).get(0).getTeam());
-
-		return true;
+		// System.out.println("Mouse moved at " + x + "," + y);
+		//
+		// /* Valid casts, because we're behind a forwarder that sends only ints
+		// */
+		// final int ix = (int) x;
+		// final int iy = (int) y;
+		//
+		// final Level<?> l = game.getCurrentLevel();
+		// if (l == null || !l.grid.isInGrid(ix, iy))
+		// /* Should not happen, but hey */
+		// return false;
+		//
+		// game.putMaps(true, Coord.get(ix, iy),
+		// game.getPlayers(false).get(0).getTeam());
+		//
+		// return true;
 	}
 
 	private void touchUpOnPlayer(IAnimateElement player) {

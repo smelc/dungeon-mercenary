@@ -8,7 +8,9 @@ import java.util.Map;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.Global;
 import com.hgames.shared.Strings;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
@@ -86,6 +88,20 @@ public class Inventory implements Serializable {
 		return wornArmor;
 	}
 
+	/**
+	 * @return The stuff in the right hand.
+	 */
+	public @Nullable Item getFirstHand() {
+		return firstHand;
+	}
+
+	/**
+	 * @return The stuff in the left hand.
+	 */
+	public @Nullable Item getSecondHand() {
+		return secondHand;
+	}
+
 	public @Nullable IWeapon getFirstWieldedWeapon() {
 		return firstHand;
 	}
@@ -103,7 +119,7 @@ public class Inventory implements Serializable {
 	}
 
 	public boolean isWielded(Item i) {
-		return firstHand == i;
+		return firstHand == i || secondHand == i;
 	}
 
 	/**
@@ -183,6 +199,117 @@ public class Inventory implements Serializable {
 			secondHand = novel;
 		if (wornArmor == inThere)
 			wornArmor = (IArmor) novel;
+	}
+
+	/**
+	 * Put an item already in {@code this} in hand (if a weapon) or wear it (if
+	 * an armor).
+	 * 
+	 * @param i
+	 *            An item that {@code this} contains. Should not be a potion or
+	 *            a runic.
+	 * @return Whether {@code i} could be equipped. This should always be
+	 *         {@code true}, otherwise you're screwing up.
+	 */
+	public boolean equip(Item i) {
+		switch (i.getItemKind()) {
+		case ARMOR: {
+			boolean possible = false;
+			for (IArmor a : armors) {
+				if (a == i) {
+					possible = true;
+					break;
+				}
+			}
+
+			if (!possible) {
+				Global.log(Tags.GAME, "Cannot equip an armor you don't have!");
+				return false;
+			}
+
+			if (wornArmor == null) {
+				wornArmor = (IArmor) i;
+				return true;
+			}
+
+			Global.log(Tags.GAME, "Cannot equip an armor while wearing one");
+			return false;
+		}
+		case POTION:
+			Global.log(Tags.GAME, "Cannot equip a potion");
+			return false;
+		case RUNIC:
+			Global.log(Tags.GAME, "Cannot equip a runic");
+			return false;
+		case WEAPON:
+			boolean possible = false;
+			for (IWeapon w : weapons) {
+				if (w == i) {
+					possible = true;
+					break;
+				}
+			}
+
+			if (!possible) {
+				Global.log(Tags.GAME, "Cannot equip a weapon you don't have!");
+				return false;
+			}
+
+			if (firstHand == null) {
+				firstHand = (IWeapon) i;
+				return true;
+			}
+			if (secondHand == null) {
+				secondHand = i;
+				return true;
+			}
+			Global.log(Tags.GAME, "Cannot equip a weapon with the hands full");
+			return false;
+		}
+		throw Utils.newUnmatchedISE(i.getItemKind());
+	}
+
+	/**
+	 * Removes an item in hand (if a weapon) or worn (if an armor), from the
+	 * hand
+	 * 
+	 * @param equiped
+	 *            An item that {@code this} contains and that is wielded or
+	 *            worn. Should not be a potion or a runic.
+	 * @return Whether {@code i} could be unequipped. This should always be
+	 *         {@code true}, otherwise you're screwing up.
+	 */
+	public boolean unequip(Item equiped) {
+		switch (equiped.getItemKind()) {
+		case ARMOR:
+			if (wornArmor == equiped) {
+				wornArmor = null;
+				return true;
+			}
+			return false;
+		case POTION:
+			Global.log(Tags.GAME, "Cannot unequip a potion");
+			return false;
+		case RUNIC:
+			Global.log(Tags.GAME, "Cannot unequip a runic");
+			return false;
+		case WEAPON:
+			if (firstHand == equiped) {
+				firstHand = null;
+				if (secondHand != null && secondHand.getItemKind() == Item.Kind.WEAPON) {
+					/* Take second hand weapon in first hand */
+					firstHand = (IWeapon) secondHand;
+					secondHand = null;
+				}
+				return true;
+			}
+			if (secondHand == equiped) {
+				secondHand = null;
+				return true;
+			}
+			return false;
+		}
+		throw Utils.newUnmatchedISE(equiped.getItemKind());
 	}
 
 	/**

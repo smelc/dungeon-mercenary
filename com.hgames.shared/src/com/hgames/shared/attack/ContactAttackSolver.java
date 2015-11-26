@@ -15,7 +15,6 @@ import com.hgames.shared.IGame;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
-import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeaponDamage;
@@ -95,19 +94,47 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 */
 	protected boolean hits(RNG stable, boolean first) {
 		final float accuracy = attacker.getRace().getAccuracy() * 0.987f;
-		int dMod = 1;
+		float oneParrydMod = 1;
+		float twoParrydMod = 1;
+		float totaldMod = 1;
 		{
-			final int defense = getDefense(attacked);
+			/*
+			 * We want parries to be first, so that putting a big shield does
+			 * not increase parry's likeliness (this isn't true for the second
+			 * parry).
+			 */
+			final int fstParry = getParryBonus(attacked, true);
+			for (int i = 0; i < fstParry; i++)
+				oneParrydMod *= 0.987;
+			twoParrydMod = oneParrydMod;
+			final int sndParry = getParryBonus(attacked, false);
+			for (int i = 0; i < sndParry; i++)
+				twoParrydMod *= 0.987;
+			final int defense = getShieldDefense(attacked);
+			totaldMod = twoParrydMod;
 			for (int i = 0; i < defense; i++)
-				dMod *= 0.987;
+				totaldMod *= 0.987;
 		}
-		final float hitProbability = accuracy * dMod;
-		if (100 <= hitProbability)
-			return true;
-		else {
-			final int i = stable.nextInt(101);
-			return i <= hitProbability;
+		assert totaldMod <= twoParrydMod;
+		assert twoParrydMod <= oneParrydMod;
+		final float oneParryHitP = accuracy * oneParrydMod;
+		final float twoParryHitP = accuracy * twoParrydMod;
+		final float finalHitProbability = accuracy * totaldMod;
+		assert finalHitProbability <= twoParryHitP;
+		assert twoParryHitP <= oneParryHitP;
+		final int roll = stable.nextInt(101);
+		final boolean result = roll <= finalHitProbability;
+		if (!result) {
+			/* Attack doesn't hit, did parry helped ? */
+			if (oneParryHitP <= roll) {
+				addInfo(game.getGlobal().messages.parry(attacked, attacker,
+						attacked.getInventory().getFirstWieldedWeapon()), null);
+			} else if (twoParryHitP <= roll) {
+				addInfo(game.getGlobal().messages.parry(attacked, attacker,
+						attacked.getInventory().getSecondWieldedWeapon()), null);
+			}
 		}
+		return result;
 	}
 
 	protected void doDamages(IAnimateElement wounded, int damage, boolean spatter) {
@@ -198,13 +225,22 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		}
 	}
 
-	protected int getDefense(IAnimateElement e) {
+	protected int getShieldDefense(IAnimateElement e) {
+		return 0;
+	}
+
+	protected int getParryBonus(IAnimateElement e, boolean first) {
 		final Inventory inventory = e.getInventory();
 		if (inventory == null)
 			return 0;
 		else {
-			final IArmor a = inventory.getWornArmor();
-			return a == null ? 0 : a.getDefense();
+			final IWeapon w = first ? inventory.getFirstWieldedWeapon() : inventory.getSecondWieldedWeapon();
+			if (w == null)
+				return 0;
+			else {
+				final int parry = w.getParry();
+				return parry < 0 ? 0 : (parry * /* important */ 10);
+			}
 		}
 	}
 

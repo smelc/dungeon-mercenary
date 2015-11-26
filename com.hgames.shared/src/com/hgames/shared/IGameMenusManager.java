@@ -2,6 +2,7 @@ package com.hgames.shared;
 
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.Item;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -34,6 +35,15 @@ public interface IGameMenusManager {
 	public void openResumeSaveQuitMenu(Direction d);
 
 	/**
+	 * @param ae
+	 *            The player whose inventory is being displayed.
+	 * @param i
+	 *            The item that the player wanna wield, which requires him to
+	 *            unequipd something.
+	 */
+	public void openUnequipMenu(IAnimateElement ae, Item i);
+
+	/**
 	 * @return {@code true} if the rogue's inventory is currently open.
 	 */
 	public boolean isInventoryOpen();
@@ -48,4 +58,5 @@ public interface IGameMenusManager {
 
 	public void closeResumeSaveQuitMenu();
 
+	public void closeUnequipMenu();
 }

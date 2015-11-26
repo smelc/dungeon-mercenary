@@ -15,6 +15,8 @@ public class Tags {
 
 	public static final String INFOS = "info";
 
+	public static final String MENUS = "menus";
+
 	public static final String LAYOUT = "layout";
 
 	public static final String SCREEN = "screen";

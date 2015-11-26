@@ -18,12 +18,15 @@ import squidpony.squidmath.Coord;
  * 
  * @author Clément Hurlin
  */
-public abstract class ItemSolver<T extends Item> {
+public class ItemSolver<T extends Item> {
 
 	protected final Game<?> game;
 	protected final IAnimateElement ae;
 
 	protected final T item;
+
+	/** Whether something was dropped */
+	protected boolean dropped = false;
 
 	/**
 	 * @param game
@@ -31,13 +34,13 @@ public abstract class ItemSolver<T extends Item> {
 	 *            The element manipulating {@code item}.
 	 * @param item
 	 */
-	protected ItemSolver(Game<?> game, IAnimateElement ae, T item) {
+	public ItemSolver(Game<?> game, IAnimateElement ae, T item) {
 		this.game = game;
 		this.ae = ae;
 		this.item = item;
 	}
 
-	protected RedrawNeeds drop() {
+	public RedrawNeeds drop() {
 		final Level<?> level = game.getCurrentLevel();
 		if (level == null)
 			/* Weird */
@@ -70,16 +73,25 @@ public abstract class ItemSolver<T extends Item> {
 			level.grid.set(x, y, novel);
 			removeFromInventory();
 			game.writeInInfoPanel(game.getGlobal().messages.youDrop(item), null);
-			return new RedrawNeeds(true, !first, false);
+			dropped |= true;
+			return new RedrawNeeds(true, !first, false, false);
 		}
 
 		/* Cannot drop */
 		game.writeInInfoPanel(game.getGlobal().messages.cannotDrop(item.getItemKind()), null);
-		return new RedrawNeeds(true, false, false);
+		return new RedrawNeeds(true, false, false, false);
 	}
 
 	/**
-	 * Removes {@code item} from {@code ae}'s inventory.
+	 * @return {@code true} if this solver dropped an item so far.
+	 */
+	/* Yeah this ad hoc */
+	public boolean didDrop() {
+		return dropped;
+	}
+
+	/**
+	 * Removes {@link #item} from {@code ae}'s inventory.
 	 */
 	protected void removeFromInventory() {
 		ae.getInventory().removeNonPotion(item);

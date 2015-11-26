@@ -52,7 +52,7 @@ public interface Potion extends Item {
 	 */
 	public static enum PotionActionKind {
 		/* This order is the one of the corresponding buttons */
-		DRINK, THROW, DROP
+		DRINK, /* THROW, */ DROP
 	}
 
 	/**

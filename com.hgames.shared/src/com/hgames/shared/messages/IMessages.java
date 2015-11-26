@@ -112,6 +112,8 @@ public interface IMessages {
 
 	public IColoredString<IColor> putRunicOfOn(IRunic.RunicKind runic);
 
+	public String unequip();
+
 	/**
 	 * @param item
 	 *            The item being enveloped in a haze.
@@ -121,13 +123,27 @@ public interface IMessages {
 	 */
 	public String aHazeCoalescesAround(Item item, IRunic.RunicKind runic);
 
+	public String yourTeammateLikesThisCaress();
+
 	public String youPickup(Item item);
 
 	public String youDrop(Item i);
 
-	public String yourTeammateLikesThisCaress();
+	public String youUnequip(Item i);
+
+	public String youCannotEquip(Item i);
+
+	public String youCannotUnequip(Item i);
+
+	public String youCannotUnequipNorDrop(Item i);
 
 	public String youWield(IWeapon item, boolean rightHand);
+
+	public String youPut(IArmor item);
+
+	public String youEquip(Item item, boolean rightHand);
+
+	public String youCannotWield(IWeapon item);
 
 	public String youKill(MKind monsterKind);
 
@@ -160,6 +176,15 @@ public interface IMessages {
 	 */
 	public String crashesAgainstThe(IAnimateElement blownAway, IAnimateElement crashedInto, boolean dies,
 			boolean crashedIntoDies);
+
+	/**
+	 * @param parrier
+	 * @param attacker
+	 * @param w
+	 * @return The message telling that {@code parrier} paried {@code attacker}
+	 *         's blow using its weapon {@code w}.
+	 */
+	public String parry(IAnimateElement parrier, IAnimateElement attacker, @Nullable IWeapon w);
 
 	public String wakesUp(IAnimateElement ae);
 

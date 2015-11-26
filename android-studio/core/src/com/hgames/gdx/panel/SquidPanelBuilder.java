@@ -2,6 +2,7 @@ package com.hgames.gdx.panel;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture.TextureFilter;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -17,9 +18,11 @@ import squidpony.squidgrid.gui.gdx.TextCellFactory;
 public class SquidPanelBuilder {
 
 	protected final IColorCenter<Color> icc;
+	public final @Nullable AssetManager assetManager;
 
-	public SquidPanelBuilder(IColorCenter<Color> icc) {
+	public SquidPanelBuilder(IColorCenter<Color> icc, @Nullable AssetManager assetManager) {
 		this.icc = icc;
+		this.assetManager = assetManager;
 	}
 
 	/**
@@ -57,7 +60,7 @@ public class SquidPanelBuilder {
 	 */
 	public SquidPanel buildByCells(int hCells, int vCells, int cellWidth, int cellHeight,
 			@Nullable TextCellFactory tcf_) {
-		final TextCellFactory tcf = tcf_ == null ? new TextCellFactory() : tcf_;
+		final TextCellFactory tcf = tcf_ == null ? new TextCellFactory(assetManager) : tcf_;
 
 		if (cellWidth == cellHeight) {
 			final int fontSize = fontSizeForCellSize(cellWidth);

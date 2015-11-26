@@ -28,9 +28,11 @@ import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.shared.Game;
+import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.Tags;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.panel.AbstractInfoPanel;
 import com.hgames.shared.panel.IStatusPanel;
@@ -95,6 +97,9 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	public void go() {
+		/* This call requires the players to be created */
+		buildAllPanels();
+
 		putMapsForPlayers(true);
 
 		initLayout();
@@ -102,9 +107,12 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	public void putMapsForPlayers(boolean fow) {
-		if (current != null) {
-			current.computePlayersFOV(getPlayers(true));
-		}
+		if (current != null)
+			/*
+			 * Incude dead players, useful when player just got killed, and map
+			 * is updated after monster turn.
+			 */
+			current.computePlayersFOV(getPlayers(false));
 		/* else weird */
 
 		super.putMapsForPlayers(fow);
@@ -299,7 +307,10 @@ public final class GDXGame extends Game<Color> {
 	 * 
 	 * @param rn
 	 */
-	public void apply(RedrawNeeds rn) {
+	public void apply(@Nullable RedrawNeeds rn) {
+		if (rn == null)
+			return;
+
 		rNeeds.extraPanel |= rn.infoPanel;
 		rNeeds.global |= rn.map;
 		if (rn.infoPanel)
@@ -331,6 +342,12 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	public void writeInInfoPanel(String s, @Nullable Color color) {
+		if (super.infoPanel == null) {
+			Global.logger.log(Tags.GAME,
+					"Cannot write message: '" + s + "', because I'm initializing. This is not a bug.");
+			return;
+		}
+
 		/* This call writes to our structure, but does not redraw the screen */
 		final boolean written = super.infoPanel.write(s, color);
 		if (written) {
@@ -598,8 +615,17 @@ public final class GDXGame extends Game<Color> {
 	 * @return A freshly brewed panel.
 	 */
 	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight, @Nullable TextCellFactory tcf) {
-		return new SquidPanelBuilder(colorCenter).buildByCells(panelWidth, panelHeight, sizeManager.cellWidth,
-				sizeManager.cellHeight, tcf);
+		final SquidPanelBuilder spb;
+		if (gameScreen == null) {
+			/*
+			 * Should not happen, but harmless (it'st just that we aren't using
+			 * the AssetManager).
+			 */
+			Global.logger.log(Tags.LAYOUT, "Unexpected state in GDXGame#buildSquidPanel, recovering...");
+			spb = new SquidPanelBuilder(colorCenter, null);
+		} else
+			spb = gameScreen.spb;
+		return spb.buildByCells(panelWidth, panelHeight, sizeManager.cellWidth, sizeManager.cellHeight, tcf);
 	}
 
 	/**

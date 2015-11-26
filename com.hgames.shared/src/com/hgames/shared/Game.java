@@ -141,9 +141,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		/* Initialize this level */
 		changeLevel(true, null, save);
 
-		/* This call requires the players to be created */
-		buildAllPanels();
-
 		if (save == null) {
 			/* Creating a fresh game */
 			/*
@@ -666,6 +663,24 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		writeInInfoPanel(global.messages.cellSize(sizeManager.cellHeight), null);
 	}
 
+	protected void buildAllPanels() {
+		final int infoPanelHeight = sizeManager.getInfoPanelCellsHeight();
+
+		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG), buildMapPanel(MapPanels.Kind.FG),
+				buildMapPanel(MapPanels.Kind.LIGHTS), buildMapPanel(MapPanels.Kind.FOW));
+
+		final AbstractInfoPanel<T> existing = this.infoPanel;
+
+		this.infoPanel = buildInfoPanel(sizeManager.getVisibleHorizontalCellsOfMap(), infoPanelHeight);
+		if (existing != null) {
+			/* Do not lose previous content */
+			this.infoPanel.copyFrom(existing);
+		}
+
+		this.statusPanel = buildStatusPanel(sizeManager.getStatusPanelCellsWidth(),
+				sizeManager.getStatusPanelCellsHeight());
+	}
+
 	/**
 	 * The {@link #colorCenter} {@link HColorCenter#getLevelColors()} method
 	 * must be working already.
@@ -759,24 +774,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		if (objs.length != width)
 			return false;
 		return objs[0].length == height;
-	}
-
-	private void buildAllPanels() {
-		final int infoPanelHeight = sizeManager.getInfoPanelCellsHeight();
-
-		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG), buildMapPanel(MapPanels.Kind.FG),
-				buildMapPanel(MapPanels.Kind.LIGHTS), buildMapPanel(MapPanels.Kind.FOW));
-
-		final AbstractInfoPanel<T> existing = this.infoPanel;
-
-		this.infoPanel = buildInfoPanel(sizeManager.getVisibleHorizontalCellsOfMap(), infoPanelHeight);
-		if (existing != null) {
-			/* Do not lose previous content */
-			this.infoPanel.copyFrom(existing);
-		}
-
-		this.statusPanel = buildStatusPanel(sizeManager.getStatusPanelCellsWidth(),
-				sizeManager.getStatusPanelCellsHeight());
 	}
 
 	/**
