@@ -423,7 +423,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 			}
 			builder.append("'s blow");
 			if (w != null)
-				builder.append("with your " + presentWeaponKind(w.getWeaponKind()));
+				builder.append(" with your " + presentWeaponKind(w.getWeaponKind()));
 			return builder.toString();
 		} else {
 			final StringBuilder builder = new StringBuilder("The ");

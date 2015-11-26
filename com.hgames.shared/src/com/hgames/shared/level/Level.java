@@ -1005,14 +1005,19 @@ public class Level<T> implements Serializable {
 
 	private void placeChests(RNG stable, int nbChests, IItemGenerator iig) {
 		final IStackedGridElements[][] sges = grid.getMap();
-		final int width = sges.length;
-		final int height = width == 0 ? 0 : sges[0].length;
 		nextChest: for (int i = 0; i < nbChests; i++) {
-			for (Coord walkable : stable.getRandomStartIterable(walkables)) {
+			nextWalkable: for (Coord walkable : stable.getRandomStartIterable(walkables)) {
 				/* Chests are placed closed to walls */
 				for (Direction d : Direction.CARDINALS) {
 					final Coord c = walkable.translate(d);
-					if (0 <= c.x && c.x < width && 0 <= c.y && c.y < height && sges[c.x][c.y].isWall()) {
+					if (grid.isInGrid(c) && sges[c.x][c.y].isWall()) {
+						for (Direction dir : Direction.values()) {
+							final Coord aroundChest = c.translate(dir);
+							if (grid.isInGrid(aroundChest) && sges[aroundChest.x][aroundChest.y].isStair()
+									|| sges[aroundChest.x][aroundChest.y].isArch())
+								/* Do not place chest next to stair or arch */
+								continue nextWalkable;
+						}
 						/* Found a spot */
 						final int x = walkable.x;
 						final int y = walkable.y;
@@ -1031,6 +1036,7 @@ public class Level<T> implements Serializable {
 					}
 				}
 			}
+			Global.log(Tags.GENERATION, "Could not place a chest");
 		}
 	}
 

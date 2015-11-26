@@ -83,6 +83,22 @@ public interface IWeapon extends Item {
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
+
+		public boolean isAxe() {
+			switch (this) {
+			case AXE:
+			case GREAT_AXE:
+				return true;
+			case DAGGER:
+			case FALCHION:
+			case HAMMER:
+			case MONSTER_ONLY:
+			case SWORD:
+			case WARHAMMER:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 
 	public static enum WeaponCategory {

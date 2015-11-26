@@ -424,7 +424,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				writeInInfoPanel(global.messages.youKill(killed.getMonsterKind()), null);
 		}
 
-		for (IAttackSolver.Spatter spatter : ias.getBloodSpatter()) {
+		for (IAttackSolver.Spatter spatter : ias.getSpatter()) {
 			final int q = spatter.quantity;
 			if (q == 0)
 				continue;

@@ -246,6 +246,11 @@ public class MonsterAIState implements AIState {
 		return path != null && !path.isEmpty();
 	}
 
+	@Override
+	public String toString() {
+		return "AI: " + state;
+	}
+
 	/**
 	 * The state of a monster.
 	 * 

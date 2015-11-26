@@ -79,6 +79,20 @@ public interface IInanimateElement extends IGridElement {
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
+
+		public boolean isStair() {
+			switch (this) {
+			case ARCH:
+			case CHEST:
+				return false;
+			case STAIR_DOWN:
+			case STAIR_UP:
+				return true;
+			case VANILLA:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 
 	/**

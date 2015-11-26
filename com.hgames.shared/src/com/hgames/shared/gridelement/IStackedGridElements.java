@@ -16,6 +16,7 @@ import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.team.ITeam;
@@ -90,9 +91,13 @@ public interface IStackedGridElements extends Serializable {
 	 */
 	public void increaseBloodSpatter();
 
-	public boolean isWall();
+	public boolean isArch();
 
 	public boolean isDoor();
+
+	public boolean isStair();
+
+	public boolean isWall();
 
 	public Kind getKind();
 
@@ -519,6 +524,16 @@ public interface IStackedGridElements extends Serializable {
 			return Kind.STACKABLE;
 		}
 
+		@Override
+		public boolean isArch() {
+			return false;
+		}
+
+		@Override
+		public final boolean isStair() {
+			return false;
+		}
+
 		protected int getNbElements() {
 			int result = 0;
 			if (above != null)
@@ -688,6 +703,16 @@ public interface IStackedGridElements extends Serializable {
 					return true;
 			}
 			return false;
+		}
+
+		@Override
+		public boolean isArch() {
+			return ge.getInanimateKind() == InanimateKind.ARCH;
+		}
+
+		@Override
+		public boolean isStair() {
+			return ge.getInanimateKind().isStair();
 		}
 
 		@Override

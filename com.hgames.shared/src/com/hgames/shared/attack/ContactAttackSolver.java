@@ -12,6 +12,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IAnimation.AnimationKind;
 import com.hgames.shared.IGame;
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
@@ -42,6 +43,12 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	protected boolean forceTriggered = false;
 
 	/**
+	 * Whether this is the root solver of not. The root solver is responsible
+	 * for handling attacks that have a 1 to n correspondances (axes).
+	 */
+	protected final boolean root;
+
+	/**
 	 * A fresh solver.
 	 * 
 	 * @param game
@@ -49,16 +56,22 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 * @param attacked
 	 */
 	public ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked) {
+		this(game, attacker, attacked, true);
+	}
+
+	private ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked,
+			boolean root) {
 		super(game.getGlobal(), attacker);
 		this.game = game;
 		this.attacked = attacked;
+		this.root = root;
 	}
 
 	/**
 	 * Resolves the attack.
 	 */
 	@Override
-	public void solve() {
+	public ContactAttackSolver<T> solve() {
 		final RNG stable = game.getStableRNG();
 		final boolean hits = hits(stable, true);
 		if (hits)
@@ -82,6 +95,11 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				addInfo(IColoredString.Impl.create(msgs.youDie(), game.getColorCenter().getMessagesRedish()));
 			/* else do nothing, it is done by the caller */
 		}
+
+		solveAxeSwing(true);
+		solveAxeSwing(false);
+
+		return this;
 	}
 
 	/**
@@ -417,6 +435,54 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				if (!attacked.isDead())
 					game.getCurrentLevel().move(attacked, cur);
 			}
+		}
+	}
+
+	private void solveAxeSwing(boolean firstHand) {
+		if (!root)
+			/* Avoids infinite recursion */
+			return;
+
+		final IWeapon w = firstHand ? getFirstWeapon(attacker) : getSecondWeapon(attacker);
+		if (w == null || !w.getWeaponKind().isAxe())
+			return;
+
+		final Level<?> level = game.getCurrentLevel();
+		if (level == null)
+			/* Weird */
+			return;
+
+		final IStackedGridElements[][] map = level.grid.getMap();
+		final Coord c = attacker.toCoord();
+
+		for (Direction d : Direction.values()) {
+			if (d == Direction.NONE)
+				continue;
+			final Coord adjacent = c.translate(d);
+			if (!level.grid.isInGrid(adjacent))
+				continue;
+			final IStackedGridElements sge = map[adjacent.x][adjacent.y];
+			switch (sge.getKind()) {
+			case STACKABLE:
+				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+				final IAnimateElement walker = stack.getWalker();
+				if (walker == null || walker == attacked)
+					/* Nothing, or the target of the initial blow */
+					continue;
+				final IAnimateElement rider = stack.getRider();
+				if (rider == attacked)
+					continue;
+				/* Attack rider if there's a choice */
+				final IAnimateElement toAttack = rider == null ? walker : rider;
+				/* Holds because we ruled out 'walker == null' above */
+				assert toAttack != null;
+				assert toAttack != attacked;
+				/* Giving 'false' avoids infinite recursion */
+				new ContactAttackSolver<T>(game, attacker, toAttack, false).solve().pourInto(this);
+			case WALL:
+				continue;
+			}
+			throw Utils.newUnmatchedISE(sge.getKind());
 		}
 	}
 }

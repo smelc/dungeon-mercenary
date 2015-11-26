@@ -12,6 +12,7 @@ import com.hgames.shared.AIState;
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IRace.Intelligence;
+import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.monster.MonsterAIState;
 
@@ -33,15 +34,17 @@ public interface IAttackSolver<T> {
 
 	/**
 	 * Resolves the attack.
+	 * 
+	 * @return {@code this}.
 	 */
-	public void solve();
+	public IAttackSolver<T> solve();
 
 	/**
 	 * This method MUST be called after {@link #solve()}.
 	 * 
 	 * @return The amount of blood spattered by this attack.
 	 */
-	public List<Spatter> getBloodSpatter();
+	public List<Spatter> getSpatter();
 
 	/**
 	 * This method MUST be called after {@link #solve()}.
@@ -62,9 +65,26 @@ public interface IAttackSolver<T> {
 	 * 
 	 * @return Elements killed during {@link #solve()}.
 	 */
-	public List<IAnimateElement> getKills();
+	public Set<IAnimateElement> getKills();
 
 	public boolean tellKill(IAnimateElement ae);
+
+	public void addSpatter(Spatter spatter);
+
+	public void addAnimation(IAnimation a);
+
+	public void addInfo(IColoredString<T> info);
+
+	public void addKill(IAnimateElement kill);
+
+	public void addDoNotTellKill(IAnimateElement kill);
+
+	/**
+	 * Pours {@code this} into {@code receptacle}.
+	 * 
+	 * @param receptacle
+	 */
+	public void pourInto(IAttackSolver<T> receptacle);
 
 	/**
 	 * @author Clément Hurlin
@@ -78,7 +98,7 @@ public interface IAttackSolver<T> {
 		/**
 		 * Elements killed by the call to {@link #solve()}. Lazily allocated.
 		 */
-		private @Nullable List<IAnimateElement> killeds;
+		private @Nullable Set<IAnimateElement> killeds;
 
 		/** Lazily allocated */
 		private @Nullable List<IAnimation> animations;
@@ -118,11 +138,11 @@ public interface IAttackSolver<T> {
 		}
 
 		@Override
-		public List<IAnimateElement> getKills() {
+		public Set<IAnimateElement> getKills() {
 			if (killeds == null)
-				return Collections.emptyList();
+				return Collections.emptySet();
 			else
-				return Collections.unmodifiableList(killeds);
+				return Collections.unmodifiableSet(killeds);
 		}
 
 		public void doDamages(IAnimateElement attacker, IAnimateElement wounded, int damage,
@@ -135,7 +155,7 @@ public interface IAttackSolver<T> {
 			wounded.setHealth(after);
 			final Coord c = wounded.toCoord();
 			if (spatter)
-				contributeBloodSpatter(c, damage, Direction.toGoTo(attacker.toCoord(), c));
+				contributeSpatter(c, damage, Direction.toGoTo(attacker.toCoord(), c));
 			if (wounded.isDead())
 				addKill(wounded);
 			else {
@@ -158,7 +178,7 @@ public interface IAttackSolver<T> {
 		}
 
 		@Override
-		public List<IAttackSolver.Spatter> getBloodSpatter() {
+		public List<IAttackSolver.Spatter> getSpatter() {
 			if (bloodSpatter == null)
 				return Collections.emptyList();
 			else
@@ -170,16 +190,53 @@ public interface IAttackSolver<T> {
 			return !doNotTellKill.contains(ae);
 		}
 
-		protected void addAnimation(IAnimation a) {
+		@Override
+		public void pourInto(IAttackSolver<T> receptacle) {
+			for (IAnimation animation : getAnimations())
+				receptacle.addAnimation(animation);
+			for (IColoredString<T> info : getInfos())
+				receptacle.addInfo(info);
+			for (Spatter sp : getSpatter())
+				receptacle.addSpatter(sp);
+			for (IAnimateElement kill : getKills())
+				receptacle.addKill(kill);
+			if (doNotTellKill != null) {
+				for (IAnimateElement doNotTell : doNotTellKill)
+					receptacle.addDoNotTellKill(doNotTell);
+			}
+		}
+
+		@Override
+		public void addSpatter(Spatter spatter) {
+			if (bloodSpatter == null)
+				bloodSpatter = Utils.newArrayListWithCapacity(1);
+			bloodSpatter.add(spatter);
+		}
+
+		@Override
+		public void addAnimation(IAnimation a) {
 			if (animations == null)
 				animations = new ArrayList<IAnimation>();
 			animations.add(a);
 		}
 
-		protected void addInfo(IColoredString<T> info) {
+		@Override
+		public void addInfo(IColoredString<T> info) {
 			if (infos == null)
 				infos = new ArrayList<IColoredString<T>>();
 			infos.add(info);
+		}
+
+		@Override
+		public void addKill(IAnimateElement ae) {
+			if (killeds == null)
+				killeds = new HashSet<IAnimateElement>(1);
+			killeds.add(ae);
+		}
+
+		@Override
+		public void addDoNotTellKill(IAnimateElement kill) {
+			doNotTellKill.add(kill);
 		}
 
 		protected void addInfo(String info, T c) {
@@ -188,26 +245,14 @@ public interface IAttackSolver<T> {
 			infos.add(IColoredString.Impl.create(info, c));
 		}
 
-		protected void addKill(IAnimateElement ae) {
-			if (killeds == null)
-				killeds = new ArrayList<IAnimateElement>(1);
-			killeds.add(ae);
-		}
-
 		/**
-		 * Contributes to blood spatter.
+		 * Contributes to spatter.
 		 * 
 		 * @param damages
 		 *            The damages done.
 		 */
-		protected void contributeBloodSpatter(Coord where, int damages, @Nullable Direction d) {
+		protected void contributeSpatter(Coord where, int damages, @Nullable Direction d) {
 			addSpatter(new Spatter(where, damages < 7 ? 1 : (damages / 7), d));
-		}
-
-		private void addSpatter(Spatter spatter) {
-			if (bloodSpatter == null)
-				bloodSpatter = new ArrayList<Spatter>();
-			bloodSpatter.add(spatter);
 		}
 
 	}
