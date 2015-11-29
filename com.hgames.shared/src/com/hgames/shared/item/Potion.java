@@ -84,8 +84,8 @@ public interface Potion extends Item {
 		}
 
 		@Override
-		public final Item.Kind getItemKind() {
-			return Item.Kind.POTION;
+		public final Item.ItemKind getItemKind() {
+			return Item.ItemKind.POTION;
 		}
 
 		@Override

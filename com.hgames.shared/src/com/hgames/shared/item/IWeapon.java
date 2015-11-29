@@ -1,7 +1,5 @@
 package com.hgames.shared.item;
 
-import java.util.Iterator;
-
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.Utils;
@@ -108,7 +106,7 @@ public interface IWeapon extends Item {
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static enum WeaponActionKind {
+	public static enum WeaponOrShieldActionKind {
 		WIELD, UNEQUIP, /* THROW, */ DROP;
 	}
 
@@ -135,8 +133,8 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
-		public final Item.Kind getItemKind() {
-			return Item.Kind.WEAPON;
+		public final Item.ItemKind getItemKind() {
+			return Item.ItemKind.WEAPON;
 		}
 
 		@Override
@@ -234,7 +232,7 @@ public interface IWeapon extends Item {
 		@Override
 		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
 				boolean expandRunics) {
-			int vanilla = Integer.MIN_VALUE;
+			int vanilla = 0;
 
 			if (runics != null) {
 				for (IRunic r : runics.getRunics()) {
@@ -249,39 +247,9 @@ public interface IWeapon extends Item {
 			result.append(toDraw(), cc.toIColor(cc.getColor(this)));
 			result.append(" ", null);
 
-			result.append(vanilla == Integer.MIN_VALUE || vanilla == 0
-					? Utils.capitalizeFirst(msg.someWeaponKind(wk))
-					: Utils.capitalizeFirst(msg.someWeaponKind(vanilla, wk)), null);
+			result.append(Utils.capitalizeFirst(msg.someWeaponKind(vanilla, wk)), null);
 
-			if (runics != null) {
-				final Iterator<IRunic> it = runics.getNonVanillaRunics().iterator();
-				boolean first = true;
-				while (it.hasNext()) {
-					if (first) {
-						result.append(" (", null);
-						first = false;
-					} else
-						result.append(" ", null);
-					final IRunic r = it.next();
-					if (expandRunics)
-						result.append(r.present(msg), null);
-					else {
-						final int level = r.getLevel();
-
-						final IColor runicColor = r.getRunicKind().getColor();
-
-						if (level < 0)
-							result.append('-', runicColor);
-						else if (0 < level)
-							result.append('+', runicColor);
-
-						if (level != 0)
-							result.appendInt(Math.abs(level), runicColor);
-					}
-					if (!it.hasNext())
-						result.append(")", null);
-				}
-			}
+			presentNonVanillaRunics(msg, result, runics, expandRunics);
 
 			return result;
 		}

@@ -266,7 +266,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final Inventory inventory = element.getInventory();
 			assert inventory != null;
 			if (inventory.acceptAdditional(item.getItemKind())) {
-				final boolean weapon = item.getItemKind() == Item.Kind.WEAPON;
+				final boolean weapon = item.getItemKind() == Item.ItemKind.WEAPON;
 				final boolean wieldNow = inventory.isFirstHandFree() || inventory.isSecondHandFree();
 				final boolean rightHand = inventory.isFirstHandFree();
 				inventory.add(item);
@@ -468,7 +468,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	private boolean pickup(IAnimateElement element, Item item, Coord where, boolean writePickup) {
 		/* Try to pick up */
 		final Inventory inventory = element.getInventory();
-		final Item.Kind ik = item.getItemKind();
+		final Item.ItemKind ik = item.getItemKind();
 		final boolean player = element.isPlayer();
 		if (inventory.acceptAdditional(ik)) {
 			/* Effectively pick up */
@@ -476,7 +476,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			if (writePickup)
 				writeInInfoPanel(global.messages.youPickup(item), null);
 			return true;
-		} else if (item.getItemKind() == Item.Kind.RUNIC) {
+		} else if (item.getItemKind() == Item.ItemKind.RUNIC) {
 			if (player && !element.getInventory().getEligibleToRunicsItems().isEmpty()) {
 				/* Open a menu to propose to apply the runic */
 				getMenusManager().openRunicsMenu(element, (IRunic) item, where);

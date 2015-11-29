@@ -152,8 +152,8 @@ public interface IRunic extends Item {
 		}
 
 		@Override
-		public final Kind getItemKind() {
-			return Item.Kind.RUNIC;
+		public final ItemKind getItemKind() {
+			return Item.ItemKind.RUNIC;
 		}
 
 		@Override

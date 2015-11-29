@@ -123,8 +123,8 @@ public interface IArmor extends Item {
 		}
 
 		@Override
-		public final Item.Kind getItemKind() {
-			return Item.Kind.ARMOR;
+		public final Item.ItemKind getItemKind() {
+			return Item.ItemKind.ARMOR;
 		}
 
 	}

@@ -147,8 +147,8 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 		}
 
 		if (canEquip) {
-			final Item.Kind ik = toEquip.getItemKind();
-			final boolean secondHand = ik == Item.Kind.WEAPON && firstHand != null;
+			final Item.ItemKind ik = toEquip.getItemKind();
+			final boolean secondHand = ik == Item.ItemKind.WEAPON && firstHand != null;
 			final boolean equiped = inventory.equip(toEquip);
 			if (equiped)
 				game.writeInInfoPanel(msgs.youEquip(toEquip, !secondHand), null);

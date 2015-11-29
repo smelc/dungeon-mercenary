@@ -26,23 +26,34 @@ import squidpony.panel.IColoredString;
  */
 public class Inventory implements Serializable {
 
-	/** The weapons. The wielded ones are in there. */
+	/** The weapons. The wielded ones (if any) are in there. */
 	protected IWeapon[] weapons;
 
-	/** The armors. The worn one is in there. */
+	/** The armors. The worn one (if any) is in there. */
 	protected IArmor[] armors;
+
+	/** The shields. The equiped one (if any) is in there. */
+	protected Shield[] shields;
 
 	protected final int maxNbPotions;
 
 	/** This map should not contain value 0 */
 	protected @Nullable EnumMap<PotionKind, Integer> potions;
 
-	/** If non-{@code null}, it belongs to {@link #weapons}. */
+	/**
+	 * If non-{@code null}, it belongs to {@link #weapons}. This hand is
+	 * sometimes referred as the 'right' hand.
+	 */
 	protected @Nullable IWeapon firstHand;
 
 	/**
 	 * If non-{@code null}, and if a weapon, it belongs to {@link #weapons}. If
-	 * this a weapon, it is only non-{@code null} if {@link #firstHand} is.
+	 * this a weapon, it is only non-{@code null} if {@link #firstHand} is. This
+	 * is the only hand that can contain a {@link Shield}.
+	 * 
+	 * <p>
+	 * This hand is sometimes referred as the 'left' hand.
+	 * </p>
 	 */
 	protected @Nullable Item secondHand;
 
@@ -57,9 +68,15 @@ public class Inventory implements Serializable {
 	 * @param nbArmors
 	 *            The maximum number of armors that this inventory accepts. This
 	 *            number includes the armor being worn.
+	 * @param nbShields
+	 *            The maximum number of shield that this inventory accepts. This
+	 *            number includes the shield being worn.
+	 * @param nbPotions
+	 *            The maximum number of potions that this inventory accepts.
+	 *            This
 	 */
-	public Inventory(int nbWeapons, int nbArmors, int nbPotions) {
-		this(null, nbWeapons, nbArmors, nbPotions);
+	public Inventory(int nbWeapons, int nbArmors, int nbShields, int nbPotions) {
+		this(null, nbWeapons, nbArmors, nbShields, nbPotions);
 	}
 
 	/**
@@ -71,16 +88,20 @@ public class Inventory implements Serializable {
 	 * @param nbArmors
 	 *            The maximum number of armors that this inventory accepts. This
 	 *            number includes the armor being worn.
+	 * @param nbShields
+	 *            The maximum number of shield that this inventory accepts. This
+	 *            number includes the shield being worn.
 	 * @param nbPotions
 	 *            The maximum number of potions that this inventory accepts.
 	 *            This
 	 */
-	public Inventory(@Nullable IWeapon wielded, int nbWeapons, int nbArmors, int nbPotions) {
+	public Inventory(@Nullable IWeapon wielded, int nbWeapons, int nbArmors, int nbShields, int nbPotions) {
 		if (nbWeapons < 1 && wielded != null)
 			throw new IllegalStateException("Cannot build a 0-space inventory with a wielded weapon");
 		this.firstHand = wielded;
 		this.weapons = new IWeapon[nbWeapons];
 		this.armors = new IArmor[nbArmors];
+		this.shields = new Shield[nbShields];
 		this.maxNbPotions = nbPotions;
 	}
 
@@ -111,14 +132,14 @@ public class Inventory implements Serializable {
 	}
 
 	public boolean isFirstHandFree() {
-		return firstHand == null;
+		return getFirstHand() == null;
 	}
 
 	public boolean isSecondHandFree() {
-		return secondHand == null;
+		return getSecondHand() == null;
 	}
 
-	public boolean isWielded(Item i) {
+	public boolean isInHand(Item i) {
 		return firstHand == i || secondHand == i;
 	}
 
@@ -136,16 +157,18 @@ public class Inventory implements Serializable {
 		return result;
 	}
 
-	public boolean acceptAdditional(Item.Kind itemKind) {
+	public boolean acceptAdditional(Item.ItemKind itemKind) {
 		switch (itemKind) {
 		case RUNIC:
 			return false;
 		case WEAPON:
-			return containsNull(weapons);
+			return contains(weapons, null);
 		case POTION:
 			return getNbPotions() < maxNbPotions;
 		case ARMOR:
-			return containsNull(armors);
+			return contains(armors, null);
+		case SHIELD:
+			return contains(shields, null);
 		}
 		throw Utils.newUnmatchedISE(itemKind);
 	}
@@ -178,8 +201,20 @@ public class Inventory implements Serializable {
 		case ARMOR:
 			if (add(armors, (IArmor) item))
 				return;
-			else
-				throw new IllegalStateException("This inventory cannot receive an additional armor");
+			else {
+				Global.log(Tags.GAME, "This inventory cannot receive an additional armor");
+				return;
+			}
+		case SHIELD:
+			if (add(shields, (Shield) item)) {
+				if (secondHand == null)
+					/* Equip automatically */
+					secondHand = item;
+				return;
+			} else {
+				Global.log(Tags.GAME, "This inventory cannot receive an additional shield");
+				return;
+			}
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
@@ -214,15 +249,7 @@ public class Inventory implements Serializable {
 	public boolean equip(Item i) {
 		switch (i.getItemKind()) {
 		case ARMOR: {
-			boolean possible = false;
-			for (IArmor a : armors) {
-				if (a == i) {
-					possible = true;
-					break;
-				}
-			}
-
-			if (!possible) {
+			if (!contains(armors, i)) {
 				Global.log(Tags.GAME, "Cannot equip an armor you don't have!");
 				return false;
 			}
@@ -241,16 +268,28 @@ public class Inventory implements Serializable {
 		case RUNIC:
 			Global.log(Tags.GAME, "Cannot equip a runic");
 			return false;
-		case WEAPON:
-			boolean possible = false;
-			for (IWeapon w : weapons) {
-				if (w == i) {
-					possible = true;
-					break;
-				}
+		case SHIELD: {
+			if (!contains(shields, i)) {
+				Global.log(Tags.GAME, "Cannot equip a shield you don't have!");
+				return false;
 			}
 
-			if (!possible) {
+			if (firstHand == null && secondHand instanceof IWeapon) {
+				/* Switch weapon from left hand to right hand if possible */
+				firstHand = (@Nullable IWeapon) secondHand;
+				secondHand = null;
+			}
+
+			if (secondHand == null) {
+				secondHand = i;
+				return true;
+			} else {
+				Global.log(Tags.GAME, "Cannot equip a shield while left hand holds something");
+				return false;
+			}
+		}
+		case WEAPON: {
+			if (!contains(weapons, i)) {
 				Global.log(Tags.GAME, "Cannot equip a weapon you don't have!");
 				return false;
 			}
@@ -259,12 +298,15 @@ public class Inventory implements Serializable {
 				firstHand = (IWeapon) i;
 				return true;
 			}
+
 			if (secondHand == null) {
 				secondHand = i;
 				return true;
 			}
+
 			Global.log(Tags.GAME, "Cannot equip a weapon with the hands full");
 			return false;
+		}
 		}
 		throw Utils.newUnmatchedISE(i.getItemKind());
 	}
@@ -285,18 +327,25 @@ public class Inventory implements Serializable {
 			if (wornArmor == equiped) {
 				wornArmor = null;
 				return true;
-			}
-			return false;
+			} else
+				return false;
 		case POTION:
 			Global.log(Tags.GAME, "Cannot unequip a potion");
 			return false;
 		case RUNIC:
 			Global.log(Tags.GAME, "Cannot unequip a runic");
 			return false;
+		case SHIELD: {
+			if (secondHand == equiped) {
+				secondHand = null;
+				return true;
+			} else
+				return false;
+		}
 		case WEAPON:
 			if (firstHand == equiped) {
 				firstHand = null;
-				if (secondHand != null && secondHand.getItemKind() == Item.Kind.WEAPON) {
+				if (secondHand != null && secondHand.getItemKind() == Item.ItemKind.WEAPON) {
 					/* Take second hand weapon in first hand */
 					firstHand = (IWeapon) secondHand;
 					secondHand = null;
@@ -344,6 +393,8 @@ public class Inventory implements Serializable {
 		switch (item.getItemKind()) {
 		case RUNIC:
 			throw new IllegalStateException("Runics should not make it to the inventory");
+		case SHIELD:
+			target = shields;
 		case ARMOR:
 			target = armors;
 			break;
@@ -370,7 +421,7 @@ public class Inventory implements Serializable {
 		if (firstHand == item) {
 			/* unwield */
 			firstHand = null;
-			if (secondHand != null && secondHand.getItemKind() == Item.Kind.WEAPON) {
+			if (secondHand != null && secondHand.getItemKind() == Item.ItemKind.WEAPON) {
 				/* Switch left-hand weapon to right hand */
 				firstHand = (IWeapon) secondHand;
 				secondHand = null;
@@ -411,6 +462,11 @@ public class Inventory implements Serializable {
 				result.add(toDisplay(cc, msg, false, a));
 		}
 
+		for (Item a : shields) {
+			if (a != null && a != secondHand)
+				result.add(toDisplay(cc, msg, false, a));
+		}
+
 		if (potions != null) {
 			for (Map.Entry<PotionKind, Integer> entry : potions.entrySet()) {
 				final Integer q = entry.getValue();
@@ -432,17 +488,22 @@ public class Inventory implements Serializable {
 
 	public List<Item> getAll() {
 		final List<Item> result = new ArrayList<>();
+		/* This implementation, because we want 'hands' to be first */
 		if (firstHand != null)
 			result.add(firstHand);
 		if (secondHand != null)
 			result.add(secondHand);
 		for (int i = 0; i < weapons.length; i++) {
-			if (weapons[i] != null && weapons[i] != firstHand && weapons[i] != secondHand)
+			if (weapons[i] != null && !isInHand(weapons[i]))
 				result.add(weapons[i]);
 		}
 		for (int i = 0; i < armors.length; i++) {
 			if (armors[i] != null && armors[i] != wornArmor)
 				result.add(armors[i]);
+		}
+		for (int i = 0; i < shields.length; i++) {
+			if (shields[i] != null && !isInHand(shields[i]))
+				result.add(shields[i]);
 		}
 		if (potions != null) {
 			for (PotionKind pKind : potions.keySet()) {
@@ -496,19 +557,19 @@ public class Inventory implements Serializable {
 		return false;
 	}
 
-	protected boolean containsNull(Object[] objs) {
-		for (int i = 0; i < objs.length; i++) {
-			if (objs[i] == null)
-				return true;
-		}
-		return false;
-	}
-
 	private void substAll(Object[] os, Item inThere, Item novel) {
 		for (int i = 0; i < os.length; i++) {
 			if (os[i] == inThere)
 				os[i] = novel;
 		}
+	}
+
+	protected static <E> boolean contains(E[] objs, E e) {
+		for (int i = 0; i < objs.length; i++) {
+			if (objs[i] == e)
+				return true;
+		}
+		return false;
 	}
 
 	@Override

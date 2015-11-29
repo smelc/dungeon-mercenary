@@ -12,5 +12,7 @@
 	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/SquidLib/junit-4.12.jar"/>
 	<classpathentry kind="lib" path="/com.hgames.gdx/gdx.jar" sourcepath="/com.hgames.gdx/gdx-sources.jar"/>
 	<classpathentry kind="lib" path="/com.hgames.gdx.desktop/gdx-backend-lwjgl.jar" sourcepath="/com.hgames.gdx.desktop/gdx-backend-lwjgl-sources.jar"/>
+	<classpathentry kind="lib" path="/com.hgames.gdx.desktop/gdx-backend-lwjgl-natives.jar"/>
+	<classpathentry kind="lib" path="/com.hgames.gdx.desktop/gdx-natives.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

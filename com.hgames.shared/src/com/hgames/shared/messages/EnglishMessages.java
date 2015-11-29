@@ -9,12 +9,14 @@ import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
-import com.hgames.shared.item.IWeapon.WeaponActionKind;
 import com.hgames.shared.item.IWeapon.WeaponKind;
+import com.hgames.shared.item.IWeapon.WeaponOrShieldActionKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.item.Shield;
+import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.monster.MKind;
 
 import squidpony.panel.IColoredString;
@@ -149,10 +151,20 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String youStrapOnYourArm(Shield s, boolean rightHand) {
+		final StringBuilder result = new StringBuilder("You strap the ");
+		result.append(presentShieldKind(s.getShieldKind()));
+		result.append(" on your forearm");
+		return result.toString();
+	}
+
+	@Override
 	public String youEquip(Item item, boolean rightHand) {
 		switch (item.getItemKind()) {
 		case ARMOR:
 			return youPut((IArmor) item);
+		case SHIELD:
+			return youStrapOnYourArm((Shield) item, rightHand);
 		case POTION:
 		case RUNIC:
 			/*
@@ -170,6 +182,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 	public String youUnequip(Item item) {
 		switch (item.getItemKind()) {
 		case ARMOR:
+		case SHIELD:
 			return "You remove the " + presentItemUsingType(item);
 		case POTION:
 			return "You're not supposed to unequip a potion. This is a bug.";
@@ -237,8 +250,9 @@ public class EnglishMessages extends IMessages.Skeleton {
 			return "";
 		case POTION:
 			return String.format("You can neither unequip nor drop the potion of %s",
-					ofPotionKind(((Potion) item).getPotionKind()));
+					presentPotionKind(((Potion) item).getPotionKind()));
 		case ARMOR:
+		case SHIELD:
 		case WEAPON:
 			return String.format("You can neither unequip nor drop the %s", present(item.getItemKind()));
 		}
@@ -268,7 +282,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 			runics = "";
 		else
 			runics = String.format(" (%d runic%s)", nbRunics, nbRunics == 1 ? "" : "s");
-		return String.format("%s pick up the %s%s on the rack", you ? "You" : name, getSimpleNoun(item),
+		return String.format("%s pick up the %s%s on the rack", you ? "You" : name, getSimpleNounPhrase(item),
 				runics);
 	}
 
@@ -287,7 +301,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 		if (item == null)
 			return "You slowly open the chest and discover it is empty";
 		else {
-			final String s = getSimpleNoun(item);
+			final String s = getSimpleNounPhrase(item);
 			return "You slowly open the chest and find a" + (startsWithVowel(s) ? "n " : " ") + s;
 		}
 	}
@@ -455,12 +469,12 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
-	public String cannotPickup(Item.Kind ik) {
+	public String cannotPickup(Item.ItemKind ik) {
 		return String.format("You cannot pickup the %s", present(ik));
 	}
 
 	@Override
-	public String cannotDrop(Item.Kind ik) {
+	public String cannotDrop(Item.ItemKind ik) {
 		return String.format("You cannot drop the %s", present(ik));
 	}
 
@@ -472,9 +486,9 @@ public class EnglishMessages extends IMessages.Skeleton {
 	@Override
 	public String xpotionsOf(int quantity, PotionKind pKind) {
 		if (quantity == 1)
-			return String.format("A %s potion", ofPotionKind(pKind));
+			return String.format("A %s potion", presentPotionKind(pKind));
 		else
-			return String.format("%d %s potions", quantity, ofPotionKind(pKind));
+			return String.format("%d %s potions", quantity, presentPotionKind(pKind));
 	}
 
 	@Override
@@ -483,7 +497,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
-	public String ofPotionKind(PotionKind pKind) {
+	public String presentPotionKind(PotionKind pKind) {
 		switch (pKind) {
 		case HEALTH:
 			return "health";
@@ -497,20 +511,41 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
-	public String someWeaponKind(IWeapon.WeaponKind wkind) {
+	public String someWeaponKind(int enchantLevel, IWeapon.WeaponKind wkind) {
+		final StringBuilder result = new StringBuilder();
+		result.append("A");
 		final String end = presentWeaponKind(wkind);
-		if (end.isEmpty())
-			return end;
-		if (isVowel(end.charAt(0)))
-			return "An " + end;
-		else
-			return "A " + end;
+		if (enchantLevel == 0) {
+			if (startsWithVowel(end))
+				result.append('n');
+			result.append(' ');
+		} else {
+			result.append(" ");
+			result.append(enchantLevel < 0 ? '-' : '+');
+			result.append(Math.abs(enchantLevel));
+			result.append(' ');
+		}
+		result.append(end);
+		return result.toString();
 	}
 
 	@Override
-	public String someWeaponKind(int enchantLevel, IWeapon.WeaponKind wkind) {
-		return String.format("A %c%d %s", enchantLevel < 0 ? '-' : '+', Math.abs(enchantLevel),
-				presentWeaponKind(wkind));
+	public String someShieldKind(int level, ShieldKind sKind) {
+		final StringBuilder result = new StringBuilder();
+		result.append("A");
+		final String end = presentShieldKind(sKind);
+		if (level == 0) {
+			if (startsWithVowel(end))
+				result.append('n');
+			result.append(' ');
+		} else {
+			result.append(" ");
+			result.append(level < 0 ? '-' : '+');
+			result.append(Math.abs(level));
+			result.append(' ');
+		}
+		result.append(end);
+		return result.toString();
 	}
 
 	@Override
@@ -579,6 +614,19 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String presentShieldKind(Shield.ShieldKind sk) {
+		switch (sk) {
+		case LIGHT_SHIELD:
+			return "buckler";
+		case MIDDLE_SHIELD:
+			return "heater shield";
+		case HEAVY_SHIELD:
+			return "kite shield";
+		}
+		throw Utils.newUnmatchedISE(sk);
+	}
+
+	@Override
 	public String presentPotionActionKind(PotionActionKind pak) {
 		switch (pak) {
 		case DRINK:
@@ -592,7 +640,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
-	public String presentWeaponActionKind(WeaponActionKind wak) {
+	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak) {
 		switch (wak) {
 		case DROP:
 			return "Drop";
@@ -611,10 +659,12 @@ public class EnglishMessages extends IMessages.Skeleton {
 		return "of " + presentRunicKind(kind);
 	}
 
-	private String present(Item.Kind ik) {
+	private String present(Item.ItemKind ik) {
 		switch (ik) {
 		case RUNIC:
 			return "runic";
+		case SHIELD:
+			return "shield";
 		case ARMOR:
 			return "armor";
 		case POTION:
@@ -692,15 +742,17 @@ public class EnglishMessages extends IMessages.Skeleton {
 		return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y';
 	}
 
-	private String getSimpleNoun(Item item) {
+	private String getSimpleNounPhrase(Item item) {
 		switch (item.getItemKind()) {
 		case RUNIC:
 			return presentRunicKind(((IRunic) item).getRunicKind()) + " runic";
+		case SHIELD:
+			return presentShieldKind(((Shield) item).getShieldKind());
 		case WEAPON:
 			return presentWeaponKind(((IWeapon) item).getWeaponKind());
 		case POTION:
 			final Potion p = (Potion) item;
-			return ofPotionKind(((Potion) item).getPotionKind()) + " " + "potion"
+			return presentPotionKind(((Potion) item).getPotionKind()) + " " + "potion"
 					+ (p.getQuantity() == 1 ? "" : "s");
 		case ARMOR:
 			return presentArmorKind(((IArmor) item).getArmorKind());

@@ -20,6 +20,8 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeaponDamage;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Shield;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 
@@ -244,7 +246,24 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	}
 
 	protected int getShieldDefense(IAnimateElement e) {
-		return 0;
+		final Inventory inventory = e.getInventory();
+		if (inventory == null)
+			return 0;
+		else {
+			final Item secondHand = inventory.getSecondHand();
+			if (secondHand == null)
+				return 0;
+			switch (secondHand.getItemKind()) {
+			case SHIELD:
+				return ((Shield) secondHand).getDefense();
+			case ARMOR:
+			case POTION:
+			case RUNIC:
+			case WEAPON:
+				return 0;
+			}
+			throw Utils.newUnmatchedISE(secondHand.getItemKind());
+		}
 	}
 
 	protected int getParryBonus(IAnimateElement e, boolean first) {

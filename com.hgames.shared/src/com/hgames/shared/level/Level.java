@@ -1013,8 +1013,8 @@ public class Level<T> implements Serializable {
 					if (grid.isInGrid(c) && sges[c.x][c.y].isWall()) {
 						for (Direction dir : Direction.values()) {
 							final Coord aroundChest = c.translate(dir);
-							if (grid.isInGrid(aroundChest) && sges[aroundChest.x][aroundChest.y].isStair()
-									|| sges[aroundChest.x][aroundChest.y].isArch())
+							if (grid.isInGrid(aroundChest) && (sges[aroundChest.x][aroundChest.y].isStair()
+									|| sges[aroundChest.x][aroundChest.y].isArch()))
 								/* Do not place chest next to stair or arch */
 								continue nextWalkable;
 						}

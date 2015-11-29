@@ -8,11 +8,13 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
-import com.hgames.shared.item.IWeapon.WeaponActionKind;
+import com.hgames.shared.item.IWeapon.WeaponOrShieldActionKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.item.Shield;
+import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.monster.MKind;
 
 import squidpony.panel.IColoredString;
@@ -141,6 +143,8 @@ public interface IMessages {
 
 	public String youPut(IArmor item);
 
+	public String youStrapOnYourArm(Shield s, boolean rightHand);
+
 	public String youEquip(Item item, boolean rightHand);
 
 	public String youCannotWield(IWeapon item);
@@ -190,9 +194,9 @@ public interface IMessages {
 
 	public String inventoryIsFull();
 
-	public String cannotPickup(Item.Kind ik);
+	public String cannotPickup(Item.ItemKind ik);
 
-	public String cannotDrop(Item.Kind ik);
+	public String cannotDrop(Item.ItemKind ik);
 
 	public String emptyInventory();
 
@@ -203,14 +207,22 @@ public interface IMessages {
 	public String cellSize(int cellSize);
 
 	/**
-	 * @param enchantLevel
-	 *            A non-0 enchant level.
+	 * @param level
+	 *            A boost level (can be 0).
 	 * @param wkind
-	 * @return A string of the form "A +x axe"
+	 * @return A string of the form "A +x axe" or "An axe" if {@code level} is
+	 *         {@code 0}.
 	 */
-	public String someWeaponKind(int enchantLevel, IWeapon.WeaponKind wkind);
+	public String someWeaponKind(int level, IWeapon.WeaponKind wkind);
 
-	public String someWeaponKind(IWeapon.WeaponKind wkind);
+	/**
+	 * @param level
+	 *            A boost level (can be 0).
+	 * @param sKind
+	 * @return A string of the form "A +x buckler" or "A buckler" if
+	 *         {@code level} is {@code 0}.
+	 */
+	public String someShieldKind(int level, ShieldKind sKind);
 
 	public String presentItemUsingType(Item ik);
 
@@ -220,13 +232,15 @@ public interface IMessages {
 
 	public String presentRunicKind(IRunic.RunicKind rkind);
 
+	public String presentShieldKind(ShieldKind sk);
+
 	public String presentArmorKind(IArmor.Kind rkind);
 
 	public String presentPotionActionKind(PotionActionKind pak);
 
-	public String presentWeaponActionKind(WeaponActionKind pak);
+	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind pak);
 
-	public String ofPotionKind(PotionKind pKind);
+	public String presentPotionKind(PotionKind pKind);
 
 	public String ofRunicKind(IRunic.RunicKind kind);
 
@@ -245,9 +259,11 @@ public interface IMessages {
 			case ARMOR:
 				return presentArmorKind(((IArmor) ik).getArmorKind());
 			case POTION:
-				return ofPotionKind(((Potion) ik).getPotionKind());
+				return presentPotionKind(((Potion) ik).getPotionKind());
 			case WEAPON:
 				return presentWeaponKind(((IWeapon) ik).getWeaponKind());
+			case SHIELD:
+				return presentShieldKind(((Shield) ik).getShieldKind());
 			}
 			throw Utils.newUnmatchedISE(ik.getItemKind());
 		}

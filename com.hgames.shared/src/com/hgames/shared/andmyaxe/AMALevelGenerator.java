@@ -7,6 +7,7 @@ import java.util.List;
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.Global;
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.GreyCastleGridColors;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
@@ -20,6 +21,8 @@ import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Potions;
+import com.hgames.shared.item.Shield;
+import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.Weapons;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
@@ -130,9 +133,16 @@ public class AMALevelGenerator implements LevelGenerator {
 			@Override
 			public Collection<IWeapon> getWeapons(RNG stable, int nb) {
 				final List<IWeapon> result = new ArrayList<IWeapon>(nb);
-				for (int i = 0; i < nb; i++) {
+				for (int i = 0; i < nb; i++)
 					result.add(generateWeapon(stable));
-				}
+				return result;
+			}
+
+			@Override
+			public Collection<Shield> getShields(RNG stable, int nb) {
+				final List<Shield> result = Utils.<Shield> newArrayListWithCapacity(nb);
+				for (int i = 0; i < nb; i++)
+					result.add(generateShield(stable));
 				return result;
 			}
 
@@ -158,16 +168,19 @@ public class AMALevelGenerator implements LevelGenerator {
 			public @Nullable Item getItemForChest(RNG stable) {
 				final Collection<? extends Item> c;
 				final int p = stable.nextInt(10);
+				/* FIXME Temporary to test shields */
 				switch (p) {
-				case 0:
-					c = getRunics(stable, 1);
-					break;
-				case 1:
-				case 2:
-					c = getWeapons(stable, 1);
-					break;
+				// case 0:
+				// c = getRunics(stable, 1);
+				// break;
+				// case 1:
+				// c = getWeapons(stable, 1);
+				// break;
+				// case 2:
+				// break;
 				default:
-					c = getPotions(stable, 1);
+					c = getShields(stable, 1);
+					// c = getPotions(stable, 1);
 					break;
 				}
 				return c.isEmpty() ? null : c.iterator().next();
@@ -212,6 +225,25 @@ public class AMALevelGenerator implements LevelGenerator {
 					return result;
 				else
 					return (IWeapon) result.addRunics(new IRunics.Impl(getRunics(stable, i)));
+			}
+
+			protected Shield generateShield(RNG stable) {
+				final int roll = stable.nextInt(101);
+				final ShieldKind sk;
+				if (roll <= 33)
+					sk = ShieldKind.MIDDLE_SHIELD;
+				else {
+					final float bucket = 66 / Level.MAX_DEPTH;
+					final float lowSize = Level.MAX_DEPTH - depth;
+					final float lowChance = bucket * lowSize;
+					sk = (roll <= 33 + lowChance) ? ShieldKind.LIGHT_SHIELD : ShieldKind.HEAVY_SHIELD;
+				}
+				final IRunics runics;
+				if (stable.nextInt(101) <= sk.getRunicsLikeliness())
+					runics = new IRunics.Impl(getRunics(stable, 1));
+				else
+					runics = null;
+				return new Shield.Impl(sk, runics);
 			}
 		};
 	}

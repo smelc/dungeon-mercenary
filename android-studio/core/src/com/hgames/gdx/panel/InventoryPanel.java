@@ -4,28 +4,24 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
-import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.item.IWeapon;
-import com.hgames.shared.item.IWeapon.WeaponActionKind;
-import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.AbstractWeaponOrShieldSolver;
+import com.hgames.shared.item.IWeapon.WeaponOrShieldActionKind;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.PotionSolver;
-import com.hgames.shared.item.WeaponSolver;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -56,7 +52,7 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 	 * the menu proposes to wield a weapon, {@code false} if it proposes to
 	 * unequip it.
 	 */
-	protected Boolean weaponWieldProposal;
+	protected Boolean weaponOrShieldWieldProposal;
 
 	public InventoryPanel(GDXGame game, IAnimateElement player, int maxWidth, int maxHeight,
 			List<InventoryItemDisplay<Color>> content) {
@@ -116,56 +112,26 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 					 */
 					mm.closeInventory();
 					return;
-				case POTION:
+				case POTION: {
 					final PotionSolver ps = new PotionSolver(game, (Potion) item,
 							PotionActionKind.values()[i]);
 					game.apply(ps.solve());
 					mm.closeInventory();
 					return;
+				}
+				case SHIELD:
 				case WEAPON:
-					final WeaponActionKind wak;
-					assert weaponWieldProposal != null;
+					final WeaponOrShieldActionKind wak;
+					assert weaponOrShieldWieldProposal != null;
 					if (i == 0) {
-						wak = weaponWieldProposal ? WeaponActionKind.WIELD : WeaponActionKind.UNEQUIP;
+						wak = weaponOrShieldWieldProposal ? WeaponOrShieldActionKind.WIELD
+								: WeaponOrShieldActionKind.UNEQUIP;
 					} else {
 						assert i == 1;
-						wak = WeaponActionKind.DROP;
+						wak = WeaponOrShieldActionKind.DROP;
 					}
-					final WeaponSolver ws = new WeaponSolver(game, (IWeapon) item, wak) {
-						@Override
-						protected RedrawNeeds wield() {
-							/* What happens when 'wield' is chosen */
-							/*
-							 * If the rogue has no hand free, we open a menu to
-							 * propose to unequip something.
-							 */
-							final Inventory inventory = player.getInventory();
-							if (inventory == null) {
-								Gdx.app.log(Tags.GAME,
-										"Unexpected state: player has no inventory, yet inventory is being shown");
-								/* In doubt */
-								return RedrawNeeds.NONE;
-							}
-							final boolean rightHand = inventory.getFirstHand() == null;
-							final boolean leftHand = inventory.getSecondHand() == null;
-							if (rightHand || leftHand) {
-								/* No need to unequip anything */
-								game.writeInInfoPanel(
-										game.getGlobal().messages.youWield((IWeapon) item, rightHand), null);
-								inventory.equip(item);
-								return new RedrawNeeds(true, false, false, false);
-							}
-
-							/* Need to unequip something */
-							final IGameMenusManager mm = game.getMenusManager();
-							mm.closeInventory();
-							InventoryPanel.this.game.rNeeds.global |= true;
-							/* Effectively clear the InventoryPanel */
-							InventoryPanel.this.game.render(Gdx.app.getGraphics().getDeltaTime());
-							mm.openUnequipMenu(player, item);
-							return new RedrawNeeds(false, false, false, true);
-						}
-					};
+					final AbstractWeaponOrShieldSolver ws = new WeaponOrShieldSolver(InventoryPanel.this,
+							game, item, wak);
 					game.apply(ws.solve());
 					if (mm.isInventoryOpen())
 						mm.closeInventory();
@@ -237,7 +203,7 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 	 */
 	private List<IColoredString<Color>> getButtonsTextFor(Item item) {
 		/* Reset */
-		weaponWieldProposal = null;
+		weaponOrShieldWieldProposal = null;
 
 		final IMessages msgs = game.getGlobal().messages;
 		final Color c = game.getColorCenter().getDefaultTextColor();
@@ -253,17 +219,19 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 			for (PotionActionKind action : PotionActionKind.values())
 				result.add(IColoredString.Impl.create(msgs.presentPotionActionKind(action), c));
 			break;
+		case SHIELD:
 		case WEAPON:
-			if (player.getInventory().isWielded(item)) {
-				result.add(IColoredString.Impl.create(msgs.presentWeaponActionKind(WeaponActionKind.UNEQUIP),
-						c));
-				weaponWieldProposal = false;
+			if (player.getInventory().isInHand(item)) {
+				result.add(IColoredString.Impl
+						.create(msgs.presentWeaponOrShieldActionKind(WeaponOrShieldActionKind.UNEQUIP), c));
+				weaponOrShieldWieldProposal = false;
 			} else {
-				result.add(
-						IColoredString.Impl.create(msgs.presentWeaponActionKind(WeaponActionKind.WIELD), c));
-				weaponWieldProposal = true;
+				result.add(IColoredString.Impl
+						.create(msgs.presentWeaponOrShieldActionKind(WeaponOrShieldActionKind.WIELD), c));
+				weaponOrShieldWieldProposal = true;
 			}
-			result.add(IColoredString.Impl.create(msgs.presentWeaponActionKind(WeaponActionKind.DROP), c));
+			result.add(IColoredString.Impl
+					.create(msgs.presentWeaponOrShieldActionKind(WeaponOrShieldActionKind.DROP), c));
 			break;
 		case ARMOR:
 			throw Utils.newImplementMeISE();

@@ -16,6 +16,15 @@ public interface IItemGenerator {
 	 * @param nb
 	 *            The desired size of the returned collection. May not be
 	 *            honored.
+	 * @return Freshly generated shields.
+	 */
+	public Collection<Shield> getShields(RNG stable, int nb);
+
+	/**
+	 * @param stable
+	 * @param nb
+	 *            The desired size of the returned collection. May not be
+	 *            honored.
 	 * @return Freshly generated weapons.
 	 */
 	public Collection<IWeapon> getWeapons(RNG stable, int nb);

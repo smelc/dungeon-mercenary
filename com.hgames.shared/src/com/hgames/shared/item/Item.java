@@ -1,5 +1,7 @@
 package com.hgames.shared.item;
 
+import java.util.Iterator;
+
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -43,15 +45,15 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	/**
 	 * @return The kind of {@code this}. Allows to safely cast {@code this}.
 	 */
-	public Kind getItemKind();
+	public ItemKind getItemKind();
 
 	/**
 	 * The various kind of items.
 	 * 
 	 * @author Clément Hurlin
 	 */
-	public static enum Kind {
-		ARMOR, POTION, RUNIC, WEAPON;
+	public static enum ItemKind {
+		ARMOR, POTION, RUNIC, SHIELD, WEAPON;
 	}
 
 	/**
@@ -81,6 +83,38 @@ public interface Item extends IColorProvider, ItemOrTrap {
 			return this;
 		}
 
+		protected static void presentNonVanillaRunics(IMessages msgs, IColoredString<IColor> buf,
+				IRunics runics, boolean expandRunics) {
+			if (runics == null)
+				return;
+			final Iterator<IRunic> it = runics.getNonVanillaRunics().iterator();
+			boolean first = true;
+			while (it.hasNext()) {
+				if (first) {
+					buf.append(" (", null);
+					first = false;
+				} else
+					buf.append(" ", null);
+				final IRunic r = it.next();
+				if (expandRunics)
+					buf.append(r.present(msgs), null);
+				else {
+					final int level = r.getLevel();
+
+					final IColor runicColor = r.getRunicKind().getColor();
+
+					if (level < 0)
+						buf.append('-', runicColor);
+					else if (0 < level)
+						buf.append('+', runicColor);
+
+					if (level != 0)
+						buf.appendInt(Math.abs(level), runicColor);
+				}
+				if (!it.hasNext())
+					buf.append(")", null);
+			}
+		}
 	}
 
 	/**
@@ -97,6 +131,8 @@ public interface Item extends IColorProvider, ItemOrTrap {
 			switch (i.getItemKind()) {
 			case WEAPON:
 				return ((IWeapon) i).nbRunics();
+			case SHIELD:
+				return ((Shield) i).nbRunics();
 			case POTION:
 				return 0;
 			case RUNIC:
