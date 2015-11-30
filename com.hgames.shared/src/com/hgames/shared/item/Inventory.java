@@ -396,6 +396,7 @@ public class Inventory implements Serializable {
 			throw new IllegalStateException("Runics should not make it to the inventory");
 		case SHIELD:
 			target = shields;
+			break;
 		case ARMOR:
 			target = armors;
 			break;

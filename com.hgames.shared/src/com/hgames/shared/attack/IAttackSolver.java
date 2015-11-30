@@ -171,8 +171,13 @@ public interface IAttackSolver<T> {
 					 * Hitting a guarding monster can make him non-guarding (if
 					 * non SMART). In any case, it'll hunt the attacker.
 					 */
-					mas.setHunting(attacker,
-							sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
+					/*
+					 * We need this conditional, because sometimes monsters of
+					 * the same team hit each other (bounce of Force runic).
+					 */
+					if (!attacker.getTeam().equals(wounded.getRace()))
+						mas.setHunting(attacker,
+								sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
 				}
 			}
 		}

@@ -178,6 +178,8 @@ public interface IMessages {
 
 	public String blownAwayByWeapon(IAnimateElement pushed, IWeapon w);
 
+	public String blownAwayByShieldForce(IAnimateElement pushed, IAnimateElement defender, Shield s);
+
 	public String isHitByALightning(IAnimateElement hit, boolean dies);
 
 	/**

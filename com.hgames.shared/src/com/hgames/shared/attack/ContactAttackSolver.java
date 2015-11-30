@@ -147,10 +147,6 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		return result;
 	}
 
-	protected void doDamages(IAnimateElement wounded, int damage, boolean spatter) {
-		super.doDamages(attacker, wounded, damage, spatter);
-	}
-
 	protected void dealDamage(RNG stable, @Nullable IWeapon w) {
 		handleQuietus(Item.Util.getLevel(w, RunicKind.QUIETUS), stable, true);
 		if (attacked.isDead())
@@ -168,12 +164,12 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 		if (0 < damage) {
 			addInfo(IColoredString.Impl.<T> create(msgs.dealtDamageWithTo(attacker, w, attacked), null));
-			doDamages(attacked, damage, true);
+			doDamages(attacker, attacked, damage, true);
 		}
 
 		handleLightning(w, stable);
 
-		handleForce(w, stable);
+		handleForce(Item.Util.getLevel(w, RunicKind.FORCE), stable, true, w);
 	}
 
 	protected void handleShieldRunics(RNG stable) {
@@ -193,8 +189,10 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			case QUIETUS:
 				handleQuietus(Item.Util.getLevel(shield, RunicKind.QUIETUS), stable, false);
 				continue;
-			case LIGHTNING:
 			case FORCE:
+				handleForce(Item.Util.getLevel(shield, RunicKind.FORCE), stable, false, shield);
+				continue;
+			case LIGHTNING:
 			case DRAGON_SLAYING:
 			case ORC_N_GOBS_SLAYING:
 			case PARALYSIS:
@@ -252,9 +250,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	}
 
 	protected float getHitModifier(int defense) {
-		float diff= 1;
+		float diff = 1;
 		for (int i = 0; i < defense; i++)
-			diff*= 0.987;
+			diff *= 0.987;
 		return Math.max(0, 1 - diff);
 	}
 
@@ -288,8 +286,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			switch (secondHand.getItemKind()) {
 			case SHIELD: {
 				final Shield s = (Shield) secondHand;
-				final IRunic vanilla = s.getRunics().getVanillaRunic();
-				return s.getDefense() + (vanilla == null ? 0 : vanilla.getLevel());
+				final int vanillaLevel = Item.Util.getLevel(s, RunicKind.VANILLA);
+				return (s.getDefense() + vanillaLevel) * /* important */ 10;
 			}
 			case ARMOR:
 			case POTION:
@@ -334,6 +332,10 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			return;
 
 		final IAnimateElement hit = attack ? attacked : attacker;
+		if (hit.isDead())
+			/* Nothing to do */
+			return;
+
 		final IAnimateElement dealer = attack ? attacker : attacked;
 
 		final int probability = IRunic.Util.geometricProbability(level);
@@ -356,7 +358,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 						global.messages.landsABlowOnShieldAndDisappearsIntoTheVoid(hit, dealer), color));
 
 			/* 'false': no blood spatter */
-			doDamages(hit, hit.getHealth(), false);
+			doDamages(dealer, hit, hit.getHealth(), false);
 		}
 	}
 
@@ -422,7 +424,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			/* The damages: 1 + level D10 */
 			final int damages = new IWeaponDamage.Dices(1, 10, level).deal(stable);
 			assert 0 < damages;
-			doDamages(additional, damages, true);
+			/* FIXME CH CHANGE ME WHEN HANDLING LIGHTNING SHIELD */
+			doDamages(attacker, additional, damages, true);
 			animations.add(new IAnimation.Tint(additional.toCoord(), c));
 			addInfo(IColoredString.Impl.create(messages.isHitByALightning(additional, additional.isDead()),
 					tc));
@@ -431,27 +434,36 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		addAnimation(IAnimation.Sequence.create(animations));
 	}
 
-	private void handleForce(@Nullable IWeapon w, RNG stable) {
-		final boolean adjacent = attacker.toCoord().isAdjacent(attacked.toCoord());
-
-		if (attacked.isDead() || !adjacent)
+	/**
+	 * @param attack
+	 *            Whether this is an attack or a shield with force.
+	 * @param item
+	 *            The item causing force
+	 */
+	private void handleForce(int level, RNG stable, boolean attack, Item item) {
+		if (level == 0)
 			return;
 
-		final IRunic force = w == null ? null : w.getRunicOfKind(IRunic.RunicKind.FORCE);
-		if (force == null)
+		final boolean adjacent = attacker.toCoord().isAdjacent(attacked.toCoord());
+		if (!adjacent)
+			return;
+
+		final IAnimateElement hit = attack ? attacked : attacker;
+		final IAnimateElement dealer = attack ? attacker : attacked;
+
+		if (hit.isDead())
 			return;
 
 		final IMessages msgs = game.getGlobal().messages;
 
-		final int level = force.getLevel();
 		final int probability = IRunic.Util.geometricProbability(level);
-		final Direction hitDirection = attacker.toCoord().toGoTo(attacked.toCoord());
+		final Direction hitDirection = dealer.toCoord().toGoTo(hit.toCoord());
 		final IStackedGridElements[][] map = game.getCurrentLevel().grid.getMap();
 		if (stable.nextInt(101) <= probability) {
 			final int flyingDistance = level * 3;
 
 			int effectiveFlyingDistance = 0;
-			Coord cur = attacked.toCoord();
+			Coord cur = hit.toCoord();
 			final int mapWidth = map.length;
 			final int mapHeight = mapWidth == 0 ? 0 : map[0].length;
 			IAnimateElement crashedInto = null;
@@ -486,28 +498,33 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 				final T forceColor = game.getColorCenter().get(IRunic.RunicKind.FORCE.getColor());
 
-				addAnimation(new IAnimation.Force(attacker, attacked, cur));
+				addAnimation(new IAnimation.Force(dealer, hit, cur));
 
 				final int flightDamages = IRunic.Util.forceFlyingDamages(effectiveFlyingDistance);
 
 				if (0 < flightDamages) {
-					doDamages(attacked, flightDamages, true);
-					final boolean dies = attacked.isDead();
+					doDamages(dealer, hit, flightDamages, true);
+					final boolean dies = hit.isDead();
 
 					if (crashedInto != null)
-						doDamages(crashedInto, flightDamages, true);
+						doDamages(hit, crashedInto, flightDamages, true);
 
 					final boolean crashedIntoDies = crashedInto != null && crashedInto.isDead();
 
 					/* Killed by the impact */
-					addInfo(crashedInto == null ? msgs.crashesAgainstTheWall(attacked, dies)
-							: msgs.crashesAgainstThe(attacked, crashedInto, dies, crashedIntoDies),
-							forceColor);
-				} else
-					addInfo(msgs.blownAwayByWeapon(attacked, w), forceColor);
+					addInfo(crashedInto == null ? msgs.crashesAgainstTheWall(hit, dies)
+							: msgs.crashesAgainstThe(hit, crashedInto, dies, crashedIntoDies), forceColor);
+				} else {
+					if (item instanceof IWeapon)
+						addInfo(msgs.blownAwayByWeapon(hit, (IWeapon) item), forceColor);
+					else if (item instanceof Shield)
+						addInfo(msgs.blownAwayByShieldForce(hit, dealer, (Shield) item), forceColor);
+					else
+						Global.log(Tags.GAME, "Unexpected item causing force: " + item);
+				}
 
-				if (!attacked.isDead())
-					game.getCurrentLevel().move(attacked, cur);
+				if (!hit.isDead())
+					game.getCurrentLevel().move(hit, cur);
 			}
 		}
 	}

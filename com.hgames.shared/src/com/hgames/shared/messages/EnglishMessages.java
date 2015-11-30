@@ -431,6 +431,39 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String blownAwayByShieldForce(IAnimateElement pushed, IAnimateElement defender, Shield shield) {
+		final StringBuilder result = new StringBuilder();
+		final boolean s;
+		if (pushed.isPlayer()) {
+			result.append("You ");
+			s = false;
+		} else {
+			result.append("The ");
+			result.append(presentMonsterKind(pushed.getMonsterKind()));
+			result.append(' ');
+			s = true;
+		}
+		result.append("land");
+		if (s)
+			result.append('s');
+		result.append(" a blow on ");
+		if (defender.isPlayer())
+			result.append("your");
+		else {
+			result.append("the ");
+			result.append(presentMonsterKind(defender.getMonsterKind()));
+			result.append("'s");
+		}
+		result.append(" shield and ");
+		if (pushed.isPlayer())
+			result.append("are");
+		else
+			result.append("is");
+		result.append(" pushed back away!");
+		return result.toString();
+	}
+
+	@Override
 	public String isHitByALightning(IAnimateElement hit, boolean dies) {
 		return "The " + presentMonsterKind(hit.getMonsterKind()) + " is struck by a lightning"
 				+ (dies ? " and dies" : "");
