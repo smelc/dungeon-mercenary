@@ -391,6 +391,36 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String landsABlowOnShieldAndDisappearsIntoTheVoid(IAnimateElement hit, IAnimateElement dealer) {
+		final StringBuilder result = new StringBuilder();
+		final boolean s;
+		if (hit.isPlayer()) {
+			result.append("You");
+			s = false;
+		} else {
+			result.append("The ");
+			result.append(presentMonsterKind(hit.getMonsterKind()));
+			s = true;
+		}
+		result.append(" land");
+		if (s)
+			result.append('s');
+		result.append(" a blow on ");
+		if (dealer.isPlayer())
+			result.append("your shield");
+		else {
+			result.append("the ");
+			result.append(presentMonsterKind(dealer.getMonsterKind()));
+			result.append("'s shield");
+		}
+		result.append(" and disappear");
+		if (s)
+			result.append('s');
+		result.append(" into the void!");
+		return result.toString();
+	}
+
+	@Override
 	public String blownAwayByWeapon(IAnimateElement pushed, IWeapon w) {
 		final String mp = presentMonsterKind(pushed.getMonsterKind());
 		if (pushed.isPlayer())

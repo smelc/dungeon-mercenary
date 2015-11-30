@@ -16,10 +16,10 @@ public class Constants {
 	public static final char CDOT = '·';
 
 	/** Filled or unknown chest */
-	public static final char CHEST_BLACK = '©';// '♕';
+	public static final char CHEST_BLACK = '©' ;// © ♛
 
 	/** Empty and known chest */
-	public static final char CHEST_WHITE = 'o'; // '♛';
+	public static final char CHEST_WHITE = 'o'; // o ♕
 
 	/**
 	 * Not as in SquidLib. In SquidLib a different symbol is used for east/west

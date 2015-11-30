@@ -82,6 +82,9 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 		if (runic != null) {
 			/* Using this order for stability */
 			for (IRunic.RunicKind rk : IRunic.RunicKind.values()) {
+				if (rk == RunicKind.VANILLA)
+					/* Proposed first */
+					continue;
 				if (runics.hasKind(rk)) {
 					text.add(IColoredString.Impl.create(msgs.presentRunicKind(rk), hcc.get(rk.getColor())));
 					indexToBoost.put(i, rk);

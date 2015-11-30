@@ -168,6 +168,14 @@ public interface IMessages {
 
 	public String disappearsIntoTheVoid(IAnimateElement ae);
 
+	/**
+	 * @param hit
+	 *            The element dealing the blow.
+	 * @param dealer
+	 *            The defender with a shield of quietus.
+	 */
+	public String landsABlowOnShieldAndDisappearsIntoTheVoid(IAnimateElement hit, IAnimateElement dealer);
+
 	public String blownAwayByWeapon(IAnimateElement pushed, IWeapon w);
 
 	public String isHitByALightning(IAnimateElement hit, boolean dies);

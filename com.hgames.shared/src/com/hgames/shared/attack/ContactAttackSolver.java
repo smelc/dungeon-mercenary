@@ -12,15 +12,19 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IAnimation.AnimationKind;
 import com.hgames.shared.IGame;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeaponDamage;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
@@ -114,27 +118,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 */
 	protected boolean hits(RNG stable, boolean first) {
 		final float accuracy = attacker.getRace().getAccuracy() * 0.987f;
-		float oneParrydMod = 1;
-		float twoParrydMod = 1;
-		float totaldMod = 1;
-		{
-			/*
-			 * We want parries to be first, so that putting a big shield does
-			 * not increase parry's likeliness (this isn't true for the second
-			 * parry).
-			 */
-			final int fstParry = getParryBonus(attacked, true);
-			for (int i = 0; i < fstParry; i++)
-				oneParrydMod *= 0.987;
-			twoParrydMod = oneParrydMod;
-			final int sndParry = getParryBonus(attacked, false);
-			for (int i = 0; i < sndParry; i++)
-				twoParrydMod *= 0.987;
-			final int defense = getShieldDefense(attacked);
-			totaldMod = twoParrydMod;
-			for (int i = 0; i < defense; i++)
-				totaldMod *= 0.987;
-		}
+		final float oneParrydMod = Math.max(0, 1 - getHitModifier(getParryBonus(attacked, true)));
+		final float twoParrydMod = Math.max(0, oneParrydMod - getHitModifier(getParryBonus(attacked, false)));
+		final float totaldMod = Math.max(0, twoParrydMod - getHitModifier(getShieldDefense(attacked)));
 		assert totaldMod <= twoParrydMod;
 		assert twoParrydMod <= oneParrydMod;
 		final float oneParryHitP = accuracy * oneParrydMod;
@@ -145,13 +131,17 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final int roll = stable.nextInt(101);
 		final boolean result = roll <= finalHitProbability;
 		if (!result) {
-			/* Attack doesn't hit, did parry helped ? */
+			/* Attack doesn't hit, did parry or shield helped ? */
 			if (oneParryHitP <= roll) {
 				addInfo(game.getGlobal().messages.parry(attacked, attacker,
 						attacked.getInventory().getFirstWieldedWeapon()), null);
 			} else if (twoParryHitP <= roll) {
 				addInfo(game.getGlobal().messages.parry(attacked, attacker,
 						attacked.getInventory().getSecondWieldedWeapon()), null);
+			} else {
+				assert roll < twoParryHitP;
+				/* Shield helped */
+				handleShieldRunics(stable);
 			}
 		}
 		return result;
@@ -162,7 +152,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	}
 
 	protected void dealDamage(RNG stable, @Nullable IWeapon w) {
-		handleQuietus(w, stable);
+		handleQuietus(Item.Util.getLevel(w, RunicKind.QUIETUS), stable, true);
 		if (attacked.isDead())
 			/* No need to tell the kill message, quietus did it */
 			return;
@@ -184,6 +174,41 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		handleLightning(w, stable);
 
 		handleForce(w, stable);
+	}
+
+	protected void handleShieldRunics(RNG stable) {
+		final Inventory inventory = attacked.getInventory();
+		final Item secondHand = inventory == null ? null : inventory.getSecondHand();
+		if (inventory == null || secondHand == null || secondHand.getItemKind() != ItemKind.SHIELD) {
+			Global.log(Tags.GAME, "Unexpected state in " + ContactAttackSolver.class.getSimpleName()
+					+ "handleShieldRunics");
+			return;
+		}
+		final Shield shield = (Shield) secondHand;
+		final IRunics runics = shield.getRunics();
+		if (runics == null)
+			return;
+		for (IRunic runic : runics.getNonVanillaRunics()) {
+			switch (runic.getRunicKind()) {
+			case QUIETUS:
+				handleQuietus(Item.Util.getLevel(shield, RunicKind.QUIETUS), stable, false);
+				continue;
+			case LIGHTNING:
+			case FORCE:
+			case DRAGON_SLAYING:
+			case ORC_N_GOBS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case TROLL_SLAYING:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				Global.log(Tags.GAME, "TODO: Implement me: runic " + runic.getRunicKind() + " for shields");
+				continue;
+			case VANILLA:
+				Global.log(Tags.GAME, "Vanilla runic should have been filtered out");
+				continue;
+			}
+		}
 	}
 
 	/**
@@ -226,6 +251,13 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		return base * multiplier;
 	}
 
+	protected float getHitModifier(int defense) {
+		float diff= 1;
+		for (int i = 0; i < defense; i++)
+			diff*= 0.987;
+		return Math.max(0, 1 - diff);
+	}
+
 	protected @Nullable IWeapon getFirstWeapon(IAnimateElement e) {
 		final Inventory inventory = e.getInventory();
 		return inventory == null ? null : inventory.getFirstWieldedWeapon();
@@ -254,8 +286,11 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			if (secondHand == null)
 				return 0;
 			switch (secondHand.getItemKind()) {
-			case SHIELD:
-				return ((Shield) secondHand).getDefense();
+			case SHIELD: {
+				final Shield s = (Shield) secondHand;
+				final IRunic vanilla = s.getRunics().getVanillaRunic();
+				return s.getDefense() + (vanilla == null ? 0 : vanilla.getLevel());
+			}
 			case ARMOR:
 			case POTION:
 			case RUNIC:
@@ -276,32 +311,52 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				return 0;
 			else {
 				final int parry = w.getParry();
-				return parry < 0 ? 0 : (parry * /* important */ 10);
+				/*
+				 * The weapon must have some parry to trigger the vanilla bonus
+				 */
+				final int vanillaLevel = 0 == parry ? 0 : Item.Util.getLevel(w, RunicKind.VANILLA);
+				final int sum = parry + vanillaLevel;
+				return sum <= 0 ? 0 : (sum * /* important */ 10);
 			}
 		}
 	}
 
-	private void handleQuietus(@Nullable IWeapon w, RNG stable) {
-		final IRunic quietus = w == null ? null : w.getRunicOfKind(IRunic.RunicKind.QUIETUS);
-		if (quietus == null || attacked.isDead())
+	/**
+	 * @param attack
+	 *            {@code true} if {@link #attacker} is attacking
+	 *            {@link #attacked} with a quietus weapon. {@code false} if
+	 *            {@link #attacked} is parrying {@link #attacker}'s hit with a
+	 *            quietus shield.
+	 */
+	private void handleQuietus(int level, RNG stable, boolean attack) {
+		if (level == 0)
+			/* No quietus */
 			return;
 
-		final int level = quietus.getLevel();
+		final IAnimateElement hit = attack ? attacked : attacker;
+		final IAnimateElement dealer = attack ? attacker : attacked;
+
 		final int probability = IRunic.Util.geometricProbability(level);
 		if (stable.nextInt(101) <= probability) {
 			/* Quietus triggers! */
 			addAnimation(new IAnimation.Standard(AnimationKind.QUIETUS, attacker, attacked, level));
 
 			/* The qietus message will suffice */
-			doNotTellKill.add(attacked);
+			doNotTellKill.add(hit);
 
 			final Global global = game.getGlobal();
+			final T color = game.getColorCenter().get(IRunic.RunicKind.QUIETUS.getColor());
 
-			addInfo(IColoredString.Impl.create(global.messages.disappearsIntoTheVoid(attacked),
-					game.getColorCenter().get(IRunic.RunicKind.QUIETUS.getColor())));
+			if (attack)
+				/* weapon */
+				addInfo(IColoredString.Impl.create(global.messages.disappearsIntoTheVoid(attacked), color));
+			else
+				/* shield */
+				addInfo(IColoredString.Impl.create(
+						global.messages.landsABlowOnShieldAndDisappearsIntoTheVoid(hit, dealer), color));
 
 			/* 'false': no blood spatter */
-			doDamages(attacked, attacked.getHealth(), false);
+			doDamages(hit, hit.getHealth(), false);
 		}
 	}
 

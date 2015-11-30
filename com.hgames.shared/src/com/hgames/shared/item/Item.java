@@ -9,6 +9,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -145,6 +146,24 @@ public interface Item extends IColorProvider, ItemOrTrap {
 				return ((IArmor) i).nbRunics();
 			}
 			throw Utils.newUnmatchedISE(i.getItemKind());
+		}
+
+		/**
+		 * @param i
+		 * @param rk
+		 * @return The level of runic {@code rk} in {@code i}.
+		 */
+		public static int getLevel(@Nullable Item i, RunicKind rk) {
+			if (i == null)
+				return 0;
+			final IRunics runics = i.getRunics();
+			if (runics == null)
+				return 0;
+			for (IRunic r : runics.getRunics()) {
+				if (r.getRunicKind() == rk)
+					return r.getLevel();
+			}
+			return 0;
 		}
 
 	}
