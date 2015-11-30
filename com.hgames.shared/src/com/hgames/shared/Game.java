@@ -479,13 +479,18 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		} else if (item.getItemKind() == Item.ItemKind.RUNIC) {
 			if (player && !element.getInventory().getEligibleToRunicsItems().isEmpty()) {
 				/* Open a menu to propose to apply the runic */
-				getMenusManager().openRunicsMenu(element, (IRunic) item, where);
+				getMenusManager().openFirstRunicsMenu(element, (IRunic) item, where);
 			}
 			/* Pickup will be done later */
 			return false;
 		} else {
+			final boolean atMax = inventory.atMax(ik);
 			if (player)
-				writeInInfoPanel(global.messages.cannotPickup(ik), null);
+				/*
+				 * Imprecise w.r.t. 'atMax', but will work with our current
+				 * Inventory player settings.
+				 */
+				writeInInfoPanel(global.messages.cannotPickup(ik, atMax ? 2 : 0), null);
 			return false;
 		}
 	}

@@ -1,5 +1,7 @@
 package com.hgames.shared.item;
 
+import org.eclipse.jdt.annotation.Nullable;
+
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
@@ -75,6 +77,11 @@ public interface Potion extends Item {
 		@Override
 		public final boolean eligibleToReceiveRunics() {
 			return false;
+		}
+
+		@Override
+		public final @Nullable IRunics getRunics() {
+			return null;
 		}
 
 		@Override

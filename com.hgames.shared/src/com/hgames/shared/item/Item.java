@@ -2,6 +2,8 @@ package com.hgames.shared.item;
 
 import java.util.Iterator;
 
+import org.eclipse.jdt.annotation.Nullable;
+
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -46,6 +48,8 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	 * @return The kind of {@code this}. Allows to safely cast {@code this}.
 	 */
 	public ItemKind getItemKind();
+
+	public @Nullable IRunics getRunics();
 
 	/**
 	 * The various kind of items.

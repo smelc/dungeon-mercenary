@@ -14,6 +14,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.messages.IMessages;
 
@@ -430,6 +431,23 @@ public class Inventory implements Serializable {
 			/* Unwield */
 			secondHand = null;
 		}
+	}
+
+	public boolean atMax(ItemKind ik) {
+		switch (ik) {
+		case ARMOR:
+			return !contains(armors, null);
+		case POTION:
+			return maxNbPotions <= getNbPotions();
+		case RUNIC:
+			/* Should not happen */
+			return false;
+		case SHIELD:
+			return !contains(shields, null);
+		case WEAPON:
+			return !contains(weapons, null);
+		}
+		throw Utils.newUnmatchedISE(ik);
 	}
 
 	public <T> List<InventoryItemDisplay<IColor>> present(HColorCenter<T> cc, IMessages msg) {

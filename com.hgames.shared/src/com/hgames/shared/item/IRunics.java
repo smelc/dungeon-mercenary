@@ -12,6 +12,10 @@ import java.util.NoSuchElementException;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
+import com.hgames.shared.item.IRunic.RunicKind;
+
 /**
  * @author Clément Hurlin
  */
@@ -33,6 +37,13 @@ public interface IRunics extends Serializable {
 	public Iterable<IRunic> getNonVanillaRunics();
 
 	/**
+	 * @param rk
+	 * @return Whether {@code this} contains a runic of kind {@code rk} with a
+	 *         non-zero level.
+	 */
+	public boolean hasKind(IRunic.RunicKind rk);
+
+	/**
 	 * @author Clément Hurlin
 	 */
 	public static class Impl implements IRunics {
@@ -49,6 +60,11 @@ public interface IRunics extends Serializable {
 		public Impl(Collection<? extends IRunic> runics) {
 			final List<IRunic> l = new ArrayList<>(runics.size());
 			nextRunic: for (IRunic runic : runics) {
+				if (runic == null) {
+					Global.log(Tags.GAME, "Ooops seen a null runic. Skipping it.");
+					continue;
+				}
+
 				final IRunic.RunicKind newKind = runic.getRunicKind();
 				final ListIterator<IRunic> it = l.listIterator();
 				while (it.hasNext()) {
@@ -157,6 +173,16 @@ public interface IRunics extends Serializable {
 					};
 				}
 			};
+		}
+
+		@Override
+		public boolean hasKind(RunicKind rk) {
+			for (IRunic runic : runics) {
+				if (runic.getRunicKind() == rk && runic.getLevel() != 0)
+					return true;
+			}
+
+			return false;
 		}
 
 		@Override

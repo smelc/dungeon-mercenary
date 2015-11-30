@@ -25,7 +25,19 @@ public interface IGameMenusManager {
 	 * @param where
 	 *            Where {@code toPut} is
 	 */
-	public void openRunicsMenu(IAnimateElement player, IRunic toPut, Coord where);
+	public void openFirstRunicsMenu(IAnimateElement player, IRunic toPut, Coord where);
+
+	/**
+	 * @param player
+	 *            The playing that took {@code toPut}.
+	 * @param item
+	 *            On what to put {@code toPut}.
+	 * @param toPut
+	 *            The runic to put.
+	 * @param where
+	 *            Where {@code toPut} is
+	 */
+	public void openSecondRunicsMenu(IAnimateElement player, Item item, IRunic toPut, Coord where);
 
 	/**
 	 * @param d
@@ -54,7 +66,9 @@ public interface IGameMenusManager {
 
 	public void closeInventory();
 
-	public void closeRunicsMenu();
+	public void closeFirstRunicsMenu();
+
+	public void closeSecondRunicsMenu();
 
 	public void closeResumeSaveQuitMenu();
 

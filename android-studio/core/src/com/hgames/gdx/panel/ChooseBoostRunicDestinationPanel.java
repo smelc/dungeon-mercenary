@@ -1,0 +1,130 @@
+package com.hgames.gdx.panel;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+
+import com.badlogic.gdx.graphics.Color;
+import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.MenusManager;
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.item.IRunics;
+import com.hgames.shared.item.Item;
+import com.hgames.shared.messages.IMessages;
+
+import squidpony.panel.IColoredString;
+import squidpony.squidmath.Coord;
+
+/**
+ * The panel opened by {@link AddRunicPanel} when a vanilla runic is added on an
+ * item where there's a non-vanilla runic already, i.e. where the user has to
+ * choose what to boost.
+ * 
+ * @author smelC
+ * 
+ * @see AddRunicPanel
+ * @see MenusManager
+ */
+public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
+
+	/** The item on which to add */
+	protected final Item item;
+
+	protected final Map<Integer, IRunic.RunicKind> indexToBoost = new HashMap<Integer, IRunic.RunicKind>();
+
+	public ChooseBoostRunicDestinationPanel(GDXGame game, IAnimateElement player, Item item, IRunic runic,
+			Coord c) {
+		super(game, player, runic, c);
+
+		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(4);
+
+		final IMessages msgs = game.getGlobal().messages;
+
+		int i = 0;
+
+		text.add(IColoredString.Impl.create(msgs.boostHeader(), null));
+		i++;
+
+		String vanillaBoostText = null;
+
+		switch (item.getItemKind()) {
+		case POTION:
+		case RUNIC:
+			/* Should not happen */
+			vanillaBoostText = "potion or runic should not be there";
+			break;
+		case ARMOR:
+		case SHIELD:
+			vanillaBoostText = msgs.defense();
+			break;
+		case WEAPON:
+			vanillaBoostText = msgs.attack();
+			break;
+		}
+
+		if (vanillaBoostText != null) {
+			text.add(IColoredString.Impl.create(vanillaBoostText, null));
+			indexToBoost.put(i, IRunic.RunicKind.VANILLA);
+			i++;
+		} else
+			Global.log(Tags.GAME, "Unexpected state in " + getClass().getSimpleName());
+
+		final HColorCenter<Color> hcc = game.getColorCenter();
+
+		final IRunics runics = item.getRunics();
+		if (runic != null) {
+			/* Using this order for stability */
+			for (IRunic.RunicKind rk : IRunic.RunicKind.values()) {
+				if (runics.hasKind(rk)) {
+					text.add(IColoredString.Impl.create(msgs.presentRunicKind(rk), hcc.get(rk.getColor())));
+					indexToBoost.put(i, rk);
+					i++;
+				}
+			}
+		} else
+			Global.log(Tags.GAME, "Unexpected state in " + getClass().getSimpleName());
+
+		final int nbb = text.size();
+
+		buttonsAlignment = new int[nbb];
+		for (int j = 0; j < nbb; j++)
+			/* Align header at left, the rest at right */
+			buttonsAlignment[j] = j == 0 ? -1 : 1;
+		doNotBind = new HashSet<Integer>();
+		/* Do not bind header */
+		doNotBind.add(0);
+
+		init(text);
+
+		this.item = item;
+	}
+
+	@Override
+	protected void selectedButton(int i) {
+		if (i == 0)
+			/* The header has been selected */
+			return;
+
+		final RunicKind rk = indexToBoost.get(i);
+		if (rk == null)
+			Global.log(Tags.GAME, "Unexpected state when button " + i + " has been selected in "
+					+ getClass().getSimpleName());
+		else {
+			final Item pimped = item.addRunics(new IRunics.Impl(new IRunic.Impl(1, rk)));
+			addRunics(item, pimped, rk);
+		}
+
+		game.getMenusManager().closeSecondRunicsMenu();
+		/* Required when runics is in chest, as the chest's icon changes. */
+		game.putMapsForPlayers(false);
+		game.rNeeds.global |= true;
+	}
+
+}

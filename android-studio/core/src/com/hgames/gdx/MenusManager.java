@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.Array;
 import com.hgames.gdx.panel.AddRunicPanel;
+import com.hgames.gdx.panel.ChooseBoostRunicDestinationPanel;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.UnequipPanel;
 import com.hgames.gdx.screen.ResumeSaveQuitScreen;
@@ -90,12 +91,22 @@ public class MenusManager implements IGameMenusManager {
 	}
 
 	@Override
-	public void openRunicsMenu(IAnimateElement player, IRunic toPut, Coord where) {
+	public void openFirstRunicsMenu(IAnimateElement player, IRunic toPut, Coord where) {
 		if (extraPanel != null)
 			/* Weird */
 			return;
 
 		layoutExtraButtonsPanelAtMapTopLeft(new AddRunicPanel(game, player, toPut, where), true);
+	}
+
+	@Override
+	public void openSecondRunicsMenu(IAnimateElement player, Item item, IRunic toPut, Coord where) {
+		if (extraPanel != null)
+			/* Weird */
+			return;
+
+		layoutExtraButtonsPanelAtMapTopLeft(
+				new ChooseBoostRunicDestinationPanel(game, player, item, toPut, where), true);
 	}
 
 	@Override
@@ -189,7 +200,12 @@ public class MenusManager implements IGameMenusManager {
 	}
 
 	@Override
-	public void closeRunicsMenu() {
+	public void closeFirstRunicsMenu() {
+		clearExtraPanel();
+	}
+
+	@Override
+	public void closeSecondRunicsMenu() {
 		clearExtraPanel();
 	}
 

@@ -84,6 +84,11 @@ public interface Shield extends Item {
 		}
 
 		@Override
+		public @Nullable IRunics getRunics() {
+			return runics;
+		}
+
+		@Override
 		public Shield addRunics(IRunics runics) {
 			if (runics == null)
 				return new Impl(shieldKind, runics);

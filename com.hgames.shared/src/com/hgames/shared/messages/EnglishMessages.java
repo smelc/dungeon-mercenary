@@ -68,6 +68,21 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String boostHeader() {
+		return "Boost:";
+	}
+
+	@Override
+	public String attack() {
+		return "attack";
+	}
+
+	@Override
+	public String defense() {
+		return "defense";
+	}
+
+	@Override
 	public String presentMonsterKind(MKind mkind) {
 		switch (mkind) {
 		case CHAOS_DOG:
@@ -469,8 +484,20 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
-	public String cannotPickup(Item.ItemKind ik) {
-		return String.format("You cannot pickup the %s", present(ik));
+	public String cannotPickup(Item.ItemKind ik, int q) {
+		final StringBuilder result = new StringBuilder();
+		final String end = present(ik);
+		if (q == -1) {
+			result.append("You cannot pickup a");
+			if (startsWithVowel(end))
+				result.append('n');
+		} else if (q == 0 || q == 1)
+			result.append("You cannot pickup any");
+		else
+			result.append("You cannot pickup an additional ");
+		result.append(' ');
+		result.append(end);
+		return result.toString();
 	}
 
 	@Override
@@ -592,7 +619,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 		case FORCE:
 			return "force";
 		case LIGHTNING:
-			return "lighting";
+			return "lightning";
 		case ORC_N_GOBS_SLAYING:
 			return "orc'n gobs slaying";
 		case PARALYSIS:
@@ -608,7 +635,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 		case VAMPIRISM:
 			return "vampirism";
 		case VANILLA:
-			return "strength";
+			return "boost";
 		}
 		throw Utils.newUnmatchedISE(rkind);
 	}

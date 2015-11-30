@@ -77,6 +77,20 @@ public interface IRunic extends Item {
 	 */
 	public static class Util {
 
+		public static final RunicKind[] NON_VANILLAS;
+
+		static {
+			final RunicKind[] rks = RunicKind.values();
+			NON_VANILLAS = new RunicKind[rks.length - 1];
+			int i = 0;
+			for (int j = 0; j < rks.length; j++) {
+				final RunicKind rk = rks[j];
+				if (rk == RunicKind.VANILLA)
+					continue;
+				NON_VANILLAS[i++] = rk;
+			}
+		}
+
 		/**
 		 * @param level
 		 */
@@ -126,6 +140,11 @@ public interface IRunic extends Item {
 		@Override
 		public final boolean eligibleToReceiveRunics() {
 			return false;
+		}
+
+		@Override
+		public IRunics getRunics() {
+			return new IRunics.Impl(this);
 		}
 
 		@Override

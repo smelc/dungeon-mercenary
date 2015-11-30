@@ -189,6 +189,11 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
+		public @Nullable IRunics getRunics() {
+			return runics;
+		}
+
+		@Override
 		public int nbRunics() {
 			return runics == null ? 0 : Utils.size(runics.getNonVanillaRunics());
 		}

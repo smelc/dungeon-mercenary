@@ -94,6 +94,11 @@ public interface IArmor extends Item {
 		}
 
 		@Override
+		public @Nullable IRunics getRunics() {
+			return runics;
+		}
+
+		@Override
 		public int getDefense() {
 			int base = ak.getDefense();
 			if (runics != null) {

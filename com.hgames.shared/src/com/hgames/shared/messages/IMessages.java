@@ -56,6 +56,12 @@ public interface IMessages {
 
 	public String health();
 
+	public String boostHeader();
+
+	public String attack();
+
+	public String defense();
+
 	/**
 	 * @return The text for the "Save and Quit" button
 	 */
@@ -194,7 +200,12 @@ public interface IMessages {
 
 	public String inventoryIsFull();
 
-	public String cannotPickup(Item.ItemKind ik);
+	/**
+	 * @return If {@code q} is -1: "You cannot pickup blah". If {@code q} is 0
+	 *         or 1: "You cannot pickup any blah". If {@code q} is 2 or more:
+	 *         "You cannot pickup an additional blah".
+	 */
+	public String cannotPickup(Item.ItemKind ik, int q);
 
 	public String cannotDrop(Item.ItemKind ik);
 
