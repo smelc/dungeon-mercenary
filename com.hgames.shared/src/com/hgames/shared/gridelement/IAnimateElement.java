@@ -6,8 +6,14 @@ import java.util.Collection;
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.AIState;
+import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
+import com.hgames.shared.Tags;
+import com.hgames.shared.attack.ISpell;
+import com.hgames.shared.attack.SpellBook;
+import com.hgames.shared.attack.SpellBook.WizardLevel;
 import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.grid.Constants;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
@@ -54,6 +60,8 @@ public interface IAnimateElement extends IGridElement {
 
 	public MKind getMonsterKind();
 
+	public int getPreferredAttackDistance();
+
 	/**
 	 * @param h
 	 */
@@ -63,6 +71,11 @@ public interface IAnimateElement extends IGridElement {
 	 * @param group
 	 */
 	public void setGroup(IGroup group);
+
+	/**
+	 * Sets this element's health to {@code 0}.
+	 */
+	public void kill();
 
 	/**
 	 * @return The inventory of this creature or {@code null} if none.
@@ -170,6 +183,30 @@ public interface IAnimateElement extends IGridElement {
 		}
 
 		@Override
+		public int getPreferredAttackDistance() {
+			if (isPlayer()) {
+				Global.log(Tags.GAME, "getPreferredAttackDistance should not be called on a player");
+				return 1;
+			}
+
+			if (attrs == null || attrs.spellBook == null)
+				/* Not a spellcaster */
+				return 1;
+
+			int sum = 0;
+			int nb = 0;
+
+			final WizardLevel wl = attrs.spellBook.getLevel();
+
+			for (ISpell spell : attrs.spellBook.getSpells()) {
+				sum += spell.getCastDistance(wl);
+				nb++;
+			}
+
+			return nb == 0 ? 3 : sum / nb;
+		}
+
+		@Override
 		public int getDelay() {
 			return race.getDelay() + delayModifier;
 		}
@@ -222,7 +259,11 @@ public interface IAnimateElement extends IGridElement {
 
 		@Override
 		public char getSymbol() {
-			return mkind.getSymbol();
+			/*
+			 * The isDead() conditional is only useful if Global.DEBUG is on,
+			 * when corpses are shown.
+			 */
+			return isDead() ? Constants.CORPSE : mkind.getSymbol();
 		}
 
 		@Override
@@ -243,6 +284,11 @@ public interface IAnimateElement extends IGridElement {
 		@Override
 		public void setGroup(IGroup group) {
 			this.group = group;
+		}
+
+		@Override
+		public final void kill() {
+			this.health = 0;
 		}
 
 		@Override
@@ -289,7 +335,7 @@ public interface IAnimateElement extends IGridElement {
 
 		@Override
 		public @Nullable IGuardable toIGuardable() {
-			return null;
+			return isDead() ? new IGuardable.GuardableCorpse() : null;
 		}
 
 		@Override
@@ -299,7 +345,7 @@ public interface IAnimateElement extends IGridElement {
 
 		@Override
 		public String toString() {
-			return String.format("%s (%c) at %d,%d (%d health)%s", name, getSymbol(), x, y, health, ais);
+			return String.format("%s (%c) at %d,%d (%d health) %s", name, getSymbol(), x, y, health, ais);
 		}
 
 	}
@@ -311,16 +357,26 @@ public interface IAnimateElement extends IGridElement {
 	 */
 	public static final class Attributes implements Serializable {
 
+		public final @Nullable SpellBook spellBook;
 		public final boolean clairvoyant;
 
 		private static final long serialVersionUID = 8695496608895037935L;
 
-		public Attributes(boolean clairvoyant) {
+		public Attributes(@Nullable SpellBook sb, boolean clairvoyant) {
+			this.spellBook = sb;
 			this.clairvoyant = clairvoyant;
 		}
 
 		public static Attributes newEmpty() {
-			return new Attributes(false);
+			return new Attributes(null, false);
+		}
+
+		/**
+		 * Records that a turn is being done.
+		 */
+		public void tickTurn() {
+			if (spellBook != null)
+				spellBook.tickTurn();
 		}
 	}
 

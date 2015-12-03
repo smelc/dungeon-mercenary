@@ -34,10 +34,8 @@ public interface IAttackSolver<T> {
 
 	/**
 	 * Resolves the attack.
-	 * 
-	 * @return {@code this}.
 	 */
-	public IAttackSolver<T> solve();
+	public void solve();
 
 	/**
 	 * This method MUST be called after {@link #solve()}.

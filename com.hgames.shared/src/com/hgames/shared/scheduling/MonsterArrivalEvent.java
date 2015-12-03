@@ -9,10 +9,13 @@ import com.hgames.shared.level.Level;
 
 /**
  * @author Clément Hurlin
+ * 
+ * @param <T>
+ *            The type of colors
  */
-public class MonsterArrivalEvent implements IEvent {
+public class MonsterArrivalEvent<T> implements IEvent {
 
-	protected transient Game<?> game;
+	protected transient Game<T> game;
 
 	protected final int delay;
 	protected final IAnimateElement ae;
@@ -31,7 +34,7 @@ public class MonsterArrivalEvent implements IEvent {
 	 * @param down
 	 *            Whether the player is going down (hence the monster too).
 	 */
-	public MonsterArrivalEvent(Game<?> game, int delay, IAnimateElement ae, boolean down) {
+	public MonsterArrivalEvent(Game<T> game, int delay, IAnimateElement ae, boolean down) {
 		this.game = game;
 		this.delay = delay;
 		this.ae = ae;
@@ -45,7 +48,7 @@ public class MonsterArrivalEvent implements IEvent {
 
 	@Override
 	public @Nullable IEvent next() {
-		return next ? new MonsterTurnEvent(game, ae) : null;
+		return next ? new MonsterTurnEvent<T>(game, ae) : null;
 	}
 
 	@Override
@@ -95,9 +98,10 @@ public class MonsterArrivalEvent implements IEvent {
 		return null;
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public void setGame(Game<?> game) {
-		this.game = game;
+		this.game = (Game<T>) game;
 	}
 
 }

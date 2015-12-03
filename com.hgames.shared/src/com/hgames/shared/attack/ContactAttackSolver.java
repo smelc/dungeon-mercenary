@@ -77,7 +77,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 * Resolves the attack.
 	 */
 	@Override
-	public ContactAttackSolver<T> solve() {
+	public void solve() {
 		final RNG stable = game.getStableRNG();
 		final boolean hits = hits(stable, true);
 		if (hits)
@@ -104,8 +104,6 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 		solveAxeSwing(true);
 		solveAxeSwing(false);
-
-		return this;
 	}
 
 	/**
@@ -341,7 +339,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final int probability = IRunic.Util.geometricProbability(level);
 		if (stable.nextInt(101) <= probability) {
 			/* Quietus triggers! */
-			addAnimation(new IAnimation.Standard(AnimationKind.QUIETUS, attacker, attacked, level));
+			addAnimation(new IAnimation.Oriented(0f, AnimationKind.ORIENTED, attacker, attacked, level));
 
 			/* The qietus message will suffice */
 			doNotTellKill.add(hit);
@@ -426,7 +424,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			assert 0 < damages;
 			/* FIXME CH CHANGE ME WHEN HANDLING LIGHTNING SHIELD */
 			doDamages(attacker, additional, damages, true);
-			animations.add(new IAnimation.Tint(additional.toCoord(), c));
+			animations.add(new IAnimation.Tint(0f, additional.toCoord(), c));
 			addInfo(IColoredString.Impl.create(messages.isHitByALightning(additional, additional.isDead()),
 					tc));
 		}
@@ -498,7 +496,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 				final T forceColor = game.getColorCenter().get(IRunic.RunicKind.FORCE.getColor());
 
-				addAnimation(new IAnimation.Force(dealer, hit, cur));
+				addAnimation(new IAnimation.Force(0f, dealer, hit, cur));
 
 				final int flightDamages = IRunic.Util.forceFlyingDamages(effectiveFlyingDistance);
 
@@ -569,7 +567,10 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				assert toAttack != null;
 				assert toAttack != attacked;
 				/* Giving 'false' avoids infinite recursion */
-				new ContactAttackSolver<T>(game, attacker, toAttack, false).solve().pourInto(this);
+				final IAttackSolver<T> ias = new ContactAttackSolver<T>(game, attacker, toAttack, false);
+				ias.solve();
+				ias.pourInto(this);
+				continue;
 			case WALL:
 				continue;
 			}

@@ -84,7 +84,8 @@ public class AMALevelGenerator implements LevelGenerator {
 		if (Level.STARTING_DEPTH == depth)
 			return new IMonsterGenerator.Skeleton(mf) {
 				@Override
-				public Collection<IAnimateElement> getMonsters(RNG detail, int nb) {
+				public Collection<IAnimateElement> getMonsters(RNG stable, int nb) {
+					/* We don't want any surprise */
 					final List<IAnimateElement> result = new ArrayList<IAnimateElement>(8);
 
 					/* Three non sleeping rats and a sleeping rat */
@@ -103,8 +104,10 @@ public class AMALevelGenerator implements LevelGenerator {
 					return result;
 				}
 			};
-		else if (Level.STARTING_DEPTH < depth && depth <= Level.STARTING_DEPTH + 3)
+		else if (depth <= Level.STARTING_DEPTH + 2 /* 3 */)
 			return FirstDepthsMonsterGenerator.create(mf, depth);
+		else if (depth <= Level.STARTING_DEPTH + 5 /* 6 */)
+			return SecondMonsterGenerator.create(mf, depth);
 		else
 			throw new IllegalStateException("No monster generator for depth " + depth);
 	}
@@ -122,6 +125,13 @@ public class AMALevelGenerator implements LevelGenerator {
 			return 10;
 		else
 			return 12;
+	}
+
+	@Override
+	public int getNumberOfCorpses(int depth) {
+		// TEMPORARY TO TEST
+		return 128;
+		// return Math.min(32, depth * 4);
 	}
 
 	@Override

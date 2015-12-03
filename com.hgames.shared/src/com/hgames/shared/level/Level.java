@@ -66,6 +66,8 @@ import squidpony.squidmath.RNG;
  * A level, at some depth.
  * 
  * @author Clément Hurlin
+ * 
+ * @see Grid
  */
 public class Level<T> implements Serializable {
 
@@ -131,9 +133,10 @@ public class Level<T> implements Serializable {
 
 	/**
 	 * All {@link IGridElement}s in this level, excluding players and
-	 * uninteresting walls. It includes dead monsters. XXX could be transient.
+	 * uninteresting walls. Does not include dead monsters. XXX could be
+	 * transient.
 	 */
-	protected ArrayList<IGridElement> allElements = new ArrayList<IGridElement>(64);
+	private ArrayList<IGridElement> allElements = new ArrayList<IGridElement>(64);
 
 	/** The last result of the computation of the player's fov */
 	protected transient @Nullable double[][] playersFOV;
@@ -244,6 +247,8 @@ public class Level<T> implements Serializable {
 		}
 
 		final IItemGenerator iig = lg.getItemGenerator(depth);
+
+		placeCorpses(lg, stable);
 
 		/*
 		 * This method must be called before 'placeMonsters' because it makes
@@ -485,6 +490,8 @@ public class Level<T> implements Serializable {
 	 */
 	public void killedJustNow(IAnimateElement monster) {
 		assert monster.getHealth() <= 0;
+		/* Remove from interesting elements */
+		allElements.remove(monster);
 		if (!monster.isPlayer()) {
 			final boolean rmed = teamToCoords.get(monster.getTeam()).remove(monster.toCoord());
 			if (!rmed)
@@ -697,6 +704,9 @@ public class Level<T> implements Serializable {
 	 */
 	public @Nullable IAnimateElement getGuardian(Coord c) {
 		for (IAnimateElement ae : monsters) {
+			if (ae.isDead())
+				/* Dead monsters do not guard anything */
+				continue;
 			final MonsterAIState aiState = (MonsterAIState) ae.getAIState();
 			if (c.equals(aiState.getGuarded()))
 				return ae;
@@ -869,6 +879,10 @@ public class Level<T> implements Serializable {
 				else if (config.isGrass(c))
 					result[x][y] = new IStackedGridElements.Stackable(config, LiquidOrPlant.GRASSES[0]);
 				else {
+					/*
+					 * I prefer this over calling DungeonUtility.closeDoors,
+					 * because it copies its input array.
+					 */
 					final boolean door = config.isDoor(c) || c == Constants.SQUIDLIB_ADDITIONAL_DOOR;
 					if (!config.isEmpty(c) && !config.isShallowWater(c) && !door) {
 						/* Don't be too harsh: do not crash */
@@ -1003,6 +1017,51 @@ public class Level<T> implements Serializable {
 		}
 	}
 
+	private void placeCorpses(LevelGenerator lg, RNG stable) {
+		final int nbCorpses = lg.getNumberOfCorpses(depth);
+
+		final IMonsterGenerator img = lg.getMonsterGenerator(depth);
+
+		int i = 0;
+		int placeds = 0;
+
+		IStackedGridElements[][] map = grid.getMap();
+
+		nextCorpse: while (i < nbCorpses) {
+			int frustration = 0;
+			final Iterator<Coord> it = stable.getRandomStartIterable(walkables).iterator();
+			while (frustration < 32 && it.hasNext()) {
+				frustration++;
+				final Coord c = it.next();
+				assert grid.isInGrid(c);
+				if (!(map[c.x][c.y] instanceof IStackedGridElements.Stackable)) {
+					Global.log(Tags.GENERATION, "Unexpected state when generating corpses");
+					continue;
+				}
+				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[c.x][c.y];
+				if (stack.getBelowFloor() != null)
+					continue;
+				final Collection<IAnimateElement> ms = img.getMonsters(stable, 1);
+				if (ms.isEmpty())
+					continue;
+				final IAnimateElement m = ms.iterator().next();
+				m.kill();
+				/*
+				 * Required because the monster factory return monsters at (0,0)
+				 */
+				m.setXY(c.x, c.y);
+				grid.set(c.x, c.y, stack.add(null, null, null, null, m));
+				placeds++;
+				i++;
+				continue nextCorpse;
+			}
+			i++;
+		}
+
+		if (0 < placeds)
+			Global.log(Tags.GENERATION, "Placed " + placeds + " corpses");
+	}
+
 	private void placeChests(RNG stable, int nbChests, IItemGenerator iig) {
 		final IStackedGridElements[][] sges = grid.getMap();
 		nextChest: for (int i = 0; i < nbChests; i++) {
@@ -1064,6 +1123,11 @@ public class Level<T> implements Serializable {
 		}
 	}
 
+	/**
+	 * This method contributes to {@link #allElements}.
+	 * 
+	 * @return Whether {@code ae} could be added.
+	 */
 	private boolean addWalkerAt(IAnimateElement ae, Coord c) {
 		if (c.x < 0 || c.y < 0)
 			return false;
@@ -1075,7 +1139,7 @@ public class Level<T> implements Serializable {
 		if (width <= c.x || height <= c.y)
 			return false;
 
-		if (map[c.x][c.y].canInitiallyPutWalker()) {
+		if (map[c.x][c.y].canPutWalker()) {
 			setWalker(grid, c, ae);
 			return true;
 		} else
@@ -1159,7 +1223,7 @@ public class Level<T> implements Serializable {
 			final IGroup group_ = monster.getGroup();
 			for (Coord p : stable.getRandomStartIterable(walkables)) {
 				final IStackedGridElements sge = grid.getMap()[p.x][p.y];
-				if (!sge.canInitiallyPutWalker())
+				if (!sge.canPutWalker())
 					continue;
 
 				if (group_ == null) {
@@ -1177,7 +1241,7 @@ public class Level<T> implements Serializable {
 					final Iterator<IAnimateElement> mit = members.iterator();
 					while (gi.hasNext() && mit.hasNext()) {
 						final Coord q = gi.next();
-						if (grid.getMap()[q.x][q.y].canInitiallyPutWalker()) {
+						if (grid.getMap()[q.x][q.y].canPutWalker()) {
 							final IAnimateElement member = mit.next();
 							setWalker(grid, q, member);
 							result.add(member);
@@ -1205,7 +1269,7 @@ public class Level<T> implements Serializable {
 		final IStackedGridElements[][] map = grid.getMap();
 		while (gi.hasNext() && 0 < remains) {
 			final Coord q = gi.next();
-			if (map[q.x][q.y].canInitiallyPutWalker())
+			if (map[q.x][q.y].canPutWalker())
 				remains--;
 		}
 		return remains == 0;
@@ -1214,6 +1278,10 @@ public class Level<T> implements Serializable {
 	/**
 	 * Prefer calling {@link #addWalkerAt(IAnimateElement, Coord)} if
 	 * {@code this} isn't initializing.
+	 * 
+	 * <p>
+	 * This method contributes to {@link #allElements}.
+	 * </p>
 	 */
 	private void setWalker(Grid g, Coord p, IAnimateElement e) {
 		e.setXY(p.x, p.y);
@@ -1222,6 +1290,7 @@ public class Level<T> implements Serializable {
 		final IStackedGridElements novel = ((IStackedGridElements.Stackable) sge).addWalkerOrRider(e);
 		g.set(p.x, p.y, novel);
 		contributeToTeamToCoords(e);
+		allElements.add(e);
 	}
 
 	private void contributeToTeamToCoords(IAnimateElement e) {

@@ -1,12 +1,15 @@
 package com.hgames.shared;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.ITeam;
 
 import squidpony.panel.IColoredString;
@@ -52,6 +55,8 @@ public interface IGame<T> {
 	 */
 	public IAnimateElement getPlayerWhoseTurnIsNext();
 
+	public Scheduler getScheduler();
+
 	public SizeManager getSizeManager();
 
 	public Global getGlobal();
@@ -77,6 +82,24 @@ public interface IGame<T> {
 	 *         {@code element} did not consume its turn.
 	 */
 	public boolean tryMove(IAnimateElement element, Direction d);
+
+	/**
+	 * Calls {@link IAttackSolver#solve()} (if asked) on {@code ias} and do
+	 * stuff that should be done afterwards (info panel + blood spatter + kill
+	 * list). This method is stand alone, it is always valid to call it.
+	 * 
+	 * @param ias
+	 * @param solve
+	 *            Whether {@link IAttackSolver#solve()} must be called.
+	 */
+	public void resolve(IAttackSolver<T> ias, boolean solve);
+
+	/**
+	 * Enqueues an animation for processing.
+	 * 
+	 * @param animation
+	 */
+	public void addAnimation(@Nullable IAnimation animation);
 
 	public void highlight(Coord[] path, T color);
 
@@ -110,8 +133,17 @@ public interface IGame<T> {
 	 * @author smelC
 	 * 
 	 * @param <T>
+	 *            The type of colors.
 	 */
 	public static abstract class SkeletalGame<T> implements IGame<T> {
+
+		protected final Scheduler scheduler;
+
+		protected final List<IAnimation> pendingAnimations = new ArrayList<IAnimation>();
+
+		public SkeletalGame(Scheduler scheduler) {
+			this.scheduler = scheduler;
+		}
 
 		/**
 		 * A convenience method that puts the maps from the players' POV.
@@ -124,5 +156,15 @@ public interface IGame<T> {
 			putMaps(fow, fst.toCoord(), fst.getTeam());
 		}
 
+		@Override
+		public void addAnimation(@Nullable IAnimation animation) {
+			if (animation != null)
+				this.pendingAnimations.add(animation);
+		}
+
+		@Override
+		public final Scheduler getScheduler() {
+			return scheduler;
+		}
 	}
 }

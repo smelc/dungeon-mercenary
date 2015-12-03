@@ -77,6 +77,24 @@ public interface IColor extends Serializable {
 			return new Impl(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha() + alpha);
 		}
 
+		public static IColor whiteify(IColor color, int amount) {
+			if (color == null)
+				return null;
+			else {
+				int increase = amount;
+				final int r = color.getRed();
+				final int g = color.getGreen();
+				final int b = color.getBlue();
+				increase = Math.min(255 - r, amount);
+				increase = Math.min(255 - g, amount);
+				increase = Math.min(255 - b, amount);
+				assert r + increase < 256;
+				assert g + increase < 256;
+				assert b + increase < 256;
+				return new IColor.Impl(r + increase, g + increase, b + increase);
+			}
+		}
+
 		@Override
 		public int getRed() {
 			return red;

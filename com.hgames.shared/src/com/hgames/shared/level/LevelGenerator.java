@@ -71,6 +71,14 @@ public interface LevelGenerator {
 
 	/**
 	 * @param depth
+	 * @return The number of corpses initially buried in
+	 *         {@link com.hgames.shared.gridelement.IStackedGridElements.Stackable}
+	 *         's "below" location.
+	 */
+	public int getNumberOfCorpses(int depth);
+
+	/**
+	 * @param depth
 	 * @return Whether to place a rack of items at the start.
 	 */
 	public boolean placeStartingRack(int depth);

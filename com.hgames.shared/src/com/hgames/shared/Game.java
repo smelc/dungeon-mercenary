@@ -69,8 +69,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 */
 	protected final RNG stable;
 
-	public final Scheduler scheduler;
-
 	protected final LevelGenerator lg;
 
 	protected MapPanels<T> map;
@@ -83,8 +81,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * Members of this list can be {@link IAnimateElement#isDead() dead}.
 	 */
 	protected final List<IAnimateElement> players = new ArrayList<IAnimateElement>();
-
-	protected final List<IAnimation> pendingAnimations = new ArrayList<IAnimation>();
 
 	protected Level<T> current;
 
@@ -101,6 +97,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 *            Non-{@code null} if the game is loading a save.
 	 */
 	protected Game(GameInput<T> gi, @Nullable Save save) {
+		super(save == null ? new Scheduler() : save.scheduler);
+
 		if (gi.global == null || gi.icf == null || gi.lg == null)
 			throw new NullPointerException();
 
@@ -122,11 +120,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 
 		if (save == null) {
-			this.scheduler = new Scheduler();
 			for (IAnimateElement player : players)
 				scheduler.schedule(buildPlayerTurnEvent(player));
 		} else {
-			this.scheduler = save.scheduler;
 			scheduler.reinit(this);
 		}
 
@@ -184,7 +180,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					 * This call may move 'bumpedInto' (if 'element' has a
 					 * weapon of force for example).
 					 */
-					solveAttack(new ContactAttackSolver<T>(this, element, bumpedInto));
+					resolve(new ContactAttackSolver<T>(this, element, bumpedInto), true);
 					putMapsForPlayers(false);
 					return true;
 				}
@@ -198,13 +194,13 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					 */
 					return false;
 				else {
-					solveAttack(new ContactAttackSolver<T>(this, element, other));
+					resolve(new ContactAttackSolver<T>(this, element, other), true);
 					putMapsForPlayers(false);
 					putStatusPanel(true, false);
 					return true;
 				}
 			}
-		case BUMP_INANIMATE:
+		case BUMP_INANIMATE: {
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imr;
 			if (bimr.w == null || bimr.w.ge.getInanimateKind() == InanimateKind.VANILLA) {
 				if (player && bimr.message != null)
@@ -259,7 +255,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					/* Should not happen, 'if' above should have been entered */
 					return false;
 				}
+				throw Utils.newUnmatchedISE(bimr.w.ge.getInanimateKind());
 			}
+		}
 		case BUMP_INANIMATE_FILLED_RACK: {
 			final BumpInanimateFilledRackMoveResolution bifrmr = (BumpInanimateFilledRackMoveResolution) imr;
 			final Item item = bifrmr.wall.getItemOnRack();
@@ -311,6 +309,74 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			return true;
 		}
 		throw Utils.newUnmatchedISE(imr.getKind());
+	}
+
+	@Override
+	public void resolve(IAttackSolver<T> ias, boolean solve) {
+		final IAnimateElement attacker = ias.getAttacker();
+
+		if (solve)
+			ias.solve();
+
+		/* Pour 'ias' animations into {@code this} */
+		pendingAnimations.addAll(ias.getAnimations());
+
+		for (IColoredString<T> info : ias.getInfos())
+			writeInInfoPanel(info);
+
+		/* Stuff not done by solvers */
+		for (IAnimateElement killed : ias.getKills()) {
+			current.killedJustNow(killed);
+
+			boolean firstKill = false;
+
+			if (attacker.isPlayer()) {
+				/* Contribute to kill list */
+				KillList kl = killLists.get(attacker);
+				if (kl == null) {
+					kl = new KillList();
+					killLists.put(attacker, kl);
+					/* The first kill */
+					writeInInfoPanel(global.messages.firstKill(), colorCenter.getMessagesRedish());
+					firstKill = true;
+				}
+				kl.add(killed.getMonsterKind());
+			}
+
+			if (!firstKill && ias.tellKill(killed) && !killed.isPlayer())
+				writeInInfoPanel(global.messages.youKill(killed.getMonsterKind()), null);
+		}
+
+		for (IAttackSolver.Spatter spatter : ias.getSpatter()) {
+			final int q = spatter.quantity;
+			if (q == 0)
+				continue;
+			Direction d = spatter.d;
+			if (d == null)
+				d = global.detailRNG.getRandomElement(Direction.values());
+			final Coord base = spatter.where;
+			for (int i = 0; i < q; i++) {
+				Direction fly = null;
+				switch (global.detailRNG.nextInt(3)) {
+				case 0:
+					fly = d;
+					break;
+				case 1:
+					fly = d.clockwise();
+					break;
+				case 2:
+					fly = d.counterClockwise();
+					break;
+				}
+				if (fly == null) {
+					/* Should not happen */
+					assert false;
+					continue;
+				}
+				final Coord c = base.translate(fly);
+				current.grid.increaseBloodSpatter(c.x, c.y);
+			}
+		}
 	}
 
 	/**
@@ -384,79 +450,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	public abstract void handleLoosing();
 
 	/**
-	 * Calls {@link IAttackSolver#solve()} on {@code ias} and do stuff that
-	 * should be done afterwards (info panel + blood spatter + kill list). This
-	 * method is stand alone, it is always valid to call it.
-	 * 
-	 * @param ias
-	 */
-	private void solveAttack(IAttackSolver<T> ias) {
-		final IAnimateElement attacker = ias.getAttacker();
-
-		ias.solve();
-
-		/* Pour 'ias' animations into {@code this} */
-		pendingAnimations.addAll(ias.getAnimations());
-
-		for (IColoredString<T> info : ias.getInfos())
-			writeInInfoPanel(info);
-
-		/* Stuff not done by solvers */
-		for (IAnimateElement killed : ias.getKills()) {
-			current.killedJustNow(killed);
-
-			boolean firstKill = false;
-
-			if (attacker.isPlayer()) {
-				/* Contribute to kill list */
-				KillList kl = killLists.get(attacker);
-				if (kl == null) {
-					kl = new KillList();
-					killLists.put(attacker, kl);
-					/* The first kill */
-					writeInInfoPanel(global.messages.firstKill(), colorCenter.getMessagesRedish());
-					firstKill = true;
-				}
-				kl.add(killed.getMonsterKind());
-			}
-
-			if (!firstKill && ias.tellKill(killed) && !killed.isPlayer())
-				writeInInfoPanel(global.messages.youKill(killed.getMonsterKind()), null);
-		}
-
-		for (IAttackSolver.Spatter spatter : ias.getSpatter()) {
-			final int q = spatter.quantity;
-			if (q == 0)
-				continue;
-			Direction d = spatter.d;
-			if (d == null)
-				d = global.detailRNG.getRandomElement(Direction.values());
-			final Coord base = spatter.where;
-			for (int i = 0; i < q; i++) {
-				Direction fly = null;
-				switch (global.detailRNG.nextInt(3)) {
-				case 0:
-					fly = d;
-					break;
-				case 1:
-					fly = d.clockwise();
-					break;
-				case 2:
-					fly = d.counterClockwise();
-					break;
-				}
-				if (fly == null) {
-					/* Should not happen */
-					assert false;
-					continue;
-				}
-				final Coord c = base.translate(fly);
-				current.grid.increaseBloodSpatter(c.x, c.y);
-			}
-		}
-	}
-
-	/**
 	 * @param element
 	 *            The picker
 	 * @param item
@@ -493,16 +486,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				writeInInfoPanel(global.messages.cannotPickup(ik, atMax ? 2 : 0), null);
 			return false;
 		}
-	}
-
-	/**
-	 * Enqueues an animation for processing.
-	 * 
-	 * @param animation
-	 */
-	public void addAnimation(@Nullable IAnimation animation) {
-		if (animation != null)
-			this.pendingAnimations.add(animation);
 	}
 
 	@Override
@@ -715,7 +698,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			for (Scheduler.Bucket b : scheduler) {
 				for (IEvent e : b.events) {
 					if (e.isMonsterTurn()) {
-						final MonsterTurnEvent mte = (MonsterTurnEvent) e;
+						final MonsterTurnEvent<T> mte = (MonsterTurnEvent<T>) e;
 						final MonsterAIState mas = (MonsterAIState) mte.monster.getAIState();
 						/* Where is the player going ? */
 						final Coord toReach = down ? current.exit : current.start;
@@ -724,7 +707,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 							final int delay = mte.monster.getRace().getDelay()
 									* (int) Math.ceil(mte.monster.toCoord().distance(toReach));
 							/* Make the monster follow */
-							monstersArrivals.add(new MonsterArrivalEvent(this, delay, mte.monster, down));
+							monstersArrivals.add(new MonsterArrivalEvent<T>(this, delay, mte.monster, down));
 						}
 					}
 				}
@@ -756,8 +739,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			scheduler.changeLevel();
 
 			/* Fill it with the new monsters */
-			for (IAnimateElement monster : current.getMonsters())
-				scheduler.schedule(new MonsterTurnEvent(this, monster));
+			for (IAnimateElement monster : current.getMonsters()) {
+				assert !monster.isDead();
+				scheduler.schedule(new MonsterTurnEvent<T>(this, monster));
+			}
 
 			/* And don't forget the ones chasing the player */
 			scheduler.scheduleAll(monstersArrivals);

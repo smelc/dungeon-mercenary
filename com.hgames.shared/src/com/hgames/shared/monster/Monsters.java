@@ -4,6 +4,7 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
+import com.hgames.shared.attack.SpellBook;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.item.Inventories;
@@ -21,6 +22,7 @@ public class Monsters {
 	private static final int GOBLIN_HEALTH = 15;
 	private static final int KOBOLD_HEALTH = 7;
 	// private static final int ORC_HEALTH = 30;
+	private static final int SKELETON_HEALTH = GOBLIN_HEALTH;
 	private static final int RAT_HEALTH = 5;
 	private static final int RAT_LEADER_HEALTH = 7;
 	// private static final int TROLL_HEALTH = 65;
@@ -49,9 +51,21 @@ public class Monsters {
 		/**
 		 * @return A goblin at (0, 0).
 		 */
-		public IAnimateElement newGoblin(ITeam team, boolean leader, MonsterAIState mas, Attributes attrs) {
+		public IAnimateElement newGoblin(ITeam team, boolean leader, MonsterAIState mas,
+				@Nullable Attributes attrs) {
 			final MKind mk = leader ? MKind.GOBLIN_LEADER : MKind.GOBLIN;
-			return build(IRace.GOBLIN, team, mk, GOBLIN_HEALTH, mas, attrs, Inventories.GOBLIN_INVENTORY);
+			return build(IRace.GOBLIN, team, mk, GOBLIN_HEALTH, mas,
+					attrs == null ? Attributes.newEmpty() : attrs, Inventories.GOBLIN_INVENTORY);
+		}
+
+		/**
+		 * @return A goblin at (0, 0).
+		 */
+		public IAnimateElement newGoblinNecromancer(ITeam team, MonsterAIState mas) {
+			final Attributes attrs = new Attributes(SpellBook.createGoblinNecromancerSpellBook(),
+					/* clairvoyant */ true);
+			return build(IRace.GOBLIN, team, MKind.GOBLIN_NECROMANCER, GOBLIN_HEALTH, mas, attrs,
+					Inventories.GOBLIN_INVENTORY);
 		}
 
 		/**
@@ -69,6 +83,14 @@ public class Monsters {
 			final MKind mk = leader ? MKind.RAT_LEADER : MKind.RAT;
 			return build(IRace.RAT, team, mk, leader ? RAT_LEADER_HEALTH : RAT_HEALTH, mas, null,
 					Inventories.RAT_INVENTORY);
+		}
+
+		/**
+		 * @return A skeleton at (0, 0).
+		 */
+		public IAnimateElement newSkeleton(ITeam team, MonsterAIState mas) {
+			return build(IRace.DUMB_UNDEAD, team, MKind.SKELETON, SKELETON_HEALTH, mas, null,
+					Inventories.SKELETON_INVENTORY);
 		}
 
 		protected IAnimateElement build(IRace race, ITeam team, MKind mkind, int health, MonsterAIState mas,

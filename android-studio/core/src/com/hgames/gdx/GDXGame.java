@@ -73,6 +73,7 @@ public final class GDXGame extends Game<Color> {
 	/** The panel backing {@link #infoPanel}. */
 	protected @Nullable SquidPanel infoPanelBacker;
 
+	@SuppressWarnings("hiding")
 	protected @Nullable StatusPanel<Color> statusPanel;
 
 	public final RenderingNeeds rNeeds = new RenderingNeeds();

@@ -14,11 +14,14 @@ import com.hgames.shared.monster.Monsters.MonstersFactory;
 import squidpony.squidmath.RNG;
 
 /**
- * The generator of monsters for the first three depths. It can generate rats
- * (possibly groups with a leader), kobolds, goblins (possibly groups with a
- * leader), and chaotic dogs.
+ * The generator of monsters for depths 2 to 3. It can generate rats (possibly
+ * groups with a leader), kobolds, goblins (possibly groups with a leader), and
+ * chaotic dogs.
  * 
  * @author Clément Hurlin
+ * 
+ * @see AMALevelGenerator
+ * @see SecondMonsterGenerator The generator that follows.
  */
 public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 

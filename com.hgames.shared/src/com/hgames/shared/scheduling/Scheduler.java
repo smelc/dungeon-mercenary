@@ -6,12 +6,13 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
-import java.util.concurrent.TimeUnit;
 
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.Game;
+import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
+import com.hgames.shared.Tags;
 import com.hgames.shared.gridelement.IAnimateElement;
 
 /**
@@ -29,8 +30,13 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
 	protected boolean terminated = false;
 
-	/** In milliseconds. */
-	private static final int PLAYER_TURN_TIME = 100;
+	/**
+	 * Whether the {@link IEvent#run()} method of an event is being executed.
+	 */
+	protected transient boolean executing = false;
+
+	/* FIXME CH DECLARE ME FINAL */
+	protected LinkedList<IEvent> reentrantSchedules = new LinkedList<IEvent>();
 
 	private static final long serialVersionUID = -7887601594370026769L;
 
@@ -39,93 +45,6 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 */
 	public Scheduler() {
 		this.toSchedule = new LinkedList<>();
-	}
-
-	/**
-	 * This method is appropriate for an event-driven game.
-	 * 
-	 * <p>
-	 * Launches this scheduler, and do not return until all events have been
-	 * processed.
-	 * </p>
-	 */
-	public void runUntilDry() {
-		while (!terminated && !toSchedule.isEmpty()) {
-			final Bucket b = toSchedule.poll();
-
-			for (IEvent e : b.events) {
-				final long start = System.nanoTime();
-				try {
-					e.run();
-				} catch (Exception exc) {
-					exc.printStackTrace(System.err);
-					/*
-					 * We don't want to let it escape, it'd make the game crash
-					 */
-				}
-				final long end = System.nanoTime();
-				final long duration = TimeUnit.MILLISECONDS.convert(end - start, TimeUnit.NANOSECONDS);
-				final int okVariation = PLAYER_TURN_TIME / 10;
-				if (e.isPlayPlayerTurn() && duration < PLAYER_TURN_TIME - okVariation) {
-					/*
-					 * Make it take the expected duration, to smooth experience
-					 * when key is pressed for a long time.
-					 */
-					try {
-						Thread.sleep(PLAYER_TURN_TIME - duration);
-					} catch (InterruptedException __) {
-						/* We really don't care */
-					}
-				}
-			}
-
-			final int oldTime = time;
-			/* Increase time to time of event just popped */
-			time = b.timestamp;
-			assert oldTime < time;
-
-			for (IEvent e : b.events) {
-				final IEvent next = e.permanent() ? e.duplicate() : e.next();
-				if (next != null)
-					schedule(next);
-			}
-		}
-	}
-
-	/**
-	 * @return {@code true} if an event was executed.
-	 */
-	public boolean runNextThenStop() {
-		if (toSchedule.isEmpty())
-			return false;
-
-		final Bucket b = toSchedule.removeFirst();
-
-		final int bound = b.events.size();
-
-		for (int i = 0; i < bound; i++) {
-			final IEvent e = b.events.get(i);
-			try {
-				e.run();
-			} catch (Exception exc) {
-				exc.printStackTrace(System.err);
-				/* We don't want to let it escape, it'd make the game crash */
-			}
-		}
-
-		final int oldTime = time;
-		/* Increase time to time of event just popped */
-		time = b.timestamp;
-		assert oldTime < time;
-
-		for (int i = 0; i < bound; i++) {
-			final IEvent e = b.events.get(i);
-			final IEvent next = e.permanent() ? e.duplicate() : e.next();
-			if (next != null)
-				schedule(next);
-		}
-
-		return true;
 	}
 
 	/**
@@ -158,7 +77,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				/* We stop executing */
 				break;
 			} else
-				e.run();
+				run(e);
 			i++;
 		}
 
@@ -172,6 +91,8 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			 */
 			time = b.timestamp;
 		}
+
+		final List<IEvent> toReschedule;
 
 		if (interrupted) {
 			int x = i;
@@ -193,11 +114,18 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			}
 			toSchedule.addFirst(newFirst);
 			/* And then, reschedule events that were executed */
-			reschedule(b.events.subList(0, i));
+			toReschedule = b.events.subList(0, i);
 		} else {
 			/* Then reschedule them all */
-			reschedule(b.events);
+			toReschedule = b.events;
 		}
+		/* Schedule events enqueued by the one we just executed */
+		if (reentrantSchedules == null)
+			reentrantSchedules = new LinkedList<IEvent>();
+		scheduleAll(reentrantSchedules);
+		reentrantSchedules.clear();
+		/* Reschedule events just executed */
+		reschedule(toReschedule);
 	}
 
 	/**
@@ -206,8 +134,14 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 * @param e
 	 */
 	public final void schedule(IEvent e) {
-		schedule0(e);
-		assert checkInvariant();
+		if (executing) {
+			if (reentrantSchedules == null)
+				reentrantSchedules = new LinkedList<IEvent>();
+			reentrantSchedules.add(e);
+		} else {
+			schedule0(e);
+			assert checkInvariant();
+		}
 	}
 
 	/**
@@ -270,20 +204,30 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			return;
 		}
 
+		final IEvent toReschedule;
+
 		if (sz == 1) {
 			/* Easy */
 			/* Remove the bucket from #toSchedule, because it becomes empty */
 			toSchedule.removeFirst();
 			/* Hence increase time */
 			time = first.timestamp;
-			reschedule(first.events.get(0));
+			toReschedule = first.events.get(0);
 		} else {
 			/* Remove the player turn event */
 			final IEvent rmed = first.events.remove(0);
 			assert !first.events.isEmpty();
 			/* And reschedule it */
-			reschedule(rmed);
+			toReschedule = rmed;
 		}
+
+		/* Schedule events created by the player */
+		if (reentrantSchedules == null)
+			reentrantSchedules = new LinkedList<IEvent>();
+		scheduleAll(reentrantSchedules);
+		reentrantSchedules.clear();
+		/* Reschedule */
+		schedule(toReschedule);
 	}
 
 	@Override
@@ -320,11 +264,12 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		final int delay;
 		{
 			final int d = e.getDelay();
-			delay = d <= 0 ? IRace.BASE_DELAY : d;
 			if (d == 0)
-				System.err.println(String.format(
-						"Delay with which to schedule an event should be strictly positive (received: %d). Ignoring fault, but this is a bug.",
-						delay));
+				Global.log(Tags.GAME,
+						String.format(
+								"Delay with which to schedule an event should be strictly positive (received: %d). Ignoring fault, but this is a bug.",
+								d));
+			delay = d == 0 ? /* Ignoring wrong data */ IRace.BASE_DELAY : d;
 		}
 		final int timestamp = time + delay;
 		while (it.hasNext()) {
@@ -400,6 +345,15 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			}
 		}
 		return true;
+	}
+
+	private void run(IEvent e) {
+		executing |= true;
+		try {
+			e.run();
+		} finally {
+			executing &= false;
+		}
 	}
 
 	@Override

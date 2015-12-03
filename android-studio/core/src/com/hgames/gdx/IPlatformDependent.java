@@ -60,6 +60,7 @@ public interface IPlatformDependent {
 			this.gameAcronym = gameAcronym;
 		}
 
+		@SuppressWarnings("resource")
 		@Override
 		public final @Nullable Properties getPreferences() {
 			final FileHandle fh = getPropertiesHandle();
@@ -94,6 +95,7 @@ public interface IPlatformDependent {
 			}
 		}
 
+		@SuppressWarnings("resource")
 		@Override
 		public final void writePreferences(Properties property) {
 			final FileHandle fh = getPropertiesHandle();
@@ -135,6 +137,7 @@ public interface IPlatformDependent {
 			}
 		}
 
+		@SuppressWarnings("resource")
 		@Override
 		public void save(Save save) {
 			final FileHandle fh = getSaveHandle();
@@ -178,6 +181,7 @@ public interface IPlatformDependent {
 			}
 		}
 
+		@SuppressWarnings("resource")
 		@Override
 		public @Nullable Save load() {
 			final FileHandle fh = getSaveHandle();
@@ -214,8 +218,7 @@ public interface IPlatformDependent {
 				} catch (IOException e) {
 					Gdx.app.log(Tags.STORAGE, "Cannot load save file at " + fh.path(), e);
 					return null;
-				}
-				catch (ClassNotFoundException e) {
+				} catch (ClassNotFoundException e) {
 					Gdx.app.log(Tags.STORAGE, "Cannot load save file at " + fh.path(), e);
 					return null;
 				}

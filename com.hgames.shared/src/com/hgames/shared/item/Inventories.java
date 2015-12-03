@@ -21,6 +21,8 @@ public class Inventories {
 	public static final Inventory RAT_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 3, 1)));
 
+	public static final Inventory SKELETON_INVENTORY = GOBLIN_INVENTORY;
+
 	public static Inventory newSingleWieldedWeaponInventory(@Nullable IWeapon weapon) {
 		return new Inventory(weapon, 1, 0, 0, 0);
 	}

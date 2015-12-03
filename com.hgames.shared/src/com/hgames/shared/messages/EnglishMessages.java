@@ -91,14 +91,20 @@ public class EnglishMessages extends IMessages.Skeleton {
 			return "goblin";
 		case GOBLIN_LEADER:
 			return "goblin leader";
+		case GOBLIN_NECROMANCER:
+			return "goblin necromancer";
 		case KOBOLD:
 			return "kobold";
+		case ORC:
+			return "orc";
 		case PLAYER:
 			return "him";
 		case RAT:
 			return "rat";
 		case RAT_LEADER:
 			return "big rat";
+		case SKELETON:
+			return "skeleton";
 		}
 		throw Utils.newUnmatchedISE(mkind);
 	}
@@ -365,9 +371,12 @@ public class EnglishMessages extends IMessages.Skeleton {
 			switch (mkind) {
 			case GOBLIN:
 			case GOBLIN_LEADER:
+			case GOBLIN_NECROMANCER:
+			case SKELETON:
 				result.append("cuts");
 				break;
 			case KOBOLD:
+			case ORC:
 			case PLAYER:
 				result.append("hits");
 				break;
@@ -539,6 +548,22 @@ public class EnglishMessages extends IMessages.Skeleton {
 			return ae.getName() + " wakes up";
 		else
 			return "The " + presentMonsterKind(ae.getMonsterKind()) + " wakes up";
+	}
+
+	@Override
+	public String wavesHisHandAndAFooAppear(IAnimateElement caster, MKind appear) {
+		final StringBuilder result = new StringBuilder();
+		if (caster.isPlayer())
+			result.append("You wave your hands");
+		else {
+			result.append("The ");
+			result.append(presentMonsterKind(caster.getMonsterKind()));
+			result.append(" waves his hands");
+		}
+		result.append(" and a ");
+		result.append(presentMonsterKind(appear));
+		result.append(" appears!");
+		return result.toString();
 	}
 
 	@Override

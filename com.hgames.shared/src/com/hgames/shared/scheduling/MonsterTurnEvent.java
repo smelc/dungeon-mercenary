@@ -1,8 +1,8 @@
 package com.hgames.shared.scheduling;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Queue;
@@ -12,10 +12,15 @@ import org.eclipse.jdt.annotation.Nullable;
 import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
 import com.hgames.shared.Game;
+import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
 import com.hgames.shared.IRace.Intelligence;
+import com.hgames.shared.Tags;
+import com.hgames.shared.attack.ISpell;
+import com.hgames.shared.attack.ISpellSolver;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.IGuardable;
@@ -35,17 +40,23 @@ import squidpony.squidmath.RNG;
  * The event that makes a monster take its turn.
  * 
  * @author Clément Hurlin
+ * 
+ * @param <T>
+ *            The type of colors
  */
-public class MonsterTurnEvent implements IEvent {
+public class MonsterTurnEvent<T> implements IEvent {
 
-	protected transient IGame<?> game;
+	protected transient IGame<T> game;
 	public final IAnimateElement monster;
+
+	/** Level-specific */
+	private @Nullable DijkstraMap dMap;
 
 	protected final int GUARDING_DISTANCE = 4;
 
 	private static final long serialVersionUID = -6172926692433671861L;
 
-	public MonsterTurnEvent(IGame<?> game, IAnimateElement monster) {
+	public MonsterTurnEvent(IGame<T> game, IAnimateElement monster) {
 		this.game = game;
 		this.monster = monster;
 	}
@@ -67,9 +78,16 @@ public class MonsterTurnEvent implements IEvent {
 
 	@Override
 	public void run() {
+		if (Global.DEBUG)
+			Global.log(Tags.GAME, "Turn of " + monster);
+
 		if (monster.isDead())
 			/* Monster was killed since its last turn */
 			return;
+
+		final Attributes attrs = monster.getAttributes();
+		if (attrs != null)
+			attrs.tickTurn();
 
 		final Level<?> level = game.getCurrentLevel();
 		if (level == null)
@@ -163,13 +181,14 @@ public class MonsterTurnEvent implements IEvent {
 	}
 
 	@Override
-	public MonsterTurnEvent duplicate() {
-		return new MonsterTurnEvent(game, monster);
+	public MonsterTurnEvent<T> duplicate() {
+		return new MonsterTurnEvent<T>(game, monster);
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public void setGame(Game<?> game) {
-		this.game = game;
+		this.game = (Game<T>) game;
 	}
 
 	protected void startWander(Level<?> level, MonsterAIState mas, @Nullable Coord target) {
@@ -237,8 +256,13 @@ public class MonsterTurnEvent implements IEvent {
 		final double distanceToHunted = me.distance(target);
 		if (distanceToHunted < distanceToGuarded) {
 			/* 'hunted' is trying to lurk me away */
-			tryGuarding0(mas);
-			return false;
+			if (attackAtDistance(game.getStableRNG(), hunted))
+				/* I'm a spell caster, or range attacker; and I could attack */
+				return true;
+			else {
+				tryGuarding0(mas);
+				return false;
+			}
 		} else {
 			/* Set 'hunted' */
 			mas.setHunting(hunted, false);
@@ -337,45 +361,69 @@ public class MonsterTurnEvent implements IEvent {
 			return true;
 		}
 
+		final int preferredDistance = monster.getPreferredAttackDistance();
+
+		final List<Coord> path;
+
 		final Coord target = hunted.toCoord();
 		if (mpos.isAdjacent(target)) {
-			/* Nothing to do, let's hit 'target' */
-			final Direction d = mpos.toGoTo(target);
-			game.tryMove(monster, d);
-			return false;
-		}
-
-		final LinkedList<Coord> path;
-
-		final boolean los = hasLOS(level, monster, target);
-		if (!los) {
-			mas.incNumberOfTurnsSinceSeenTarget();
-			final int memory = monster.getRace().getIntelligence().getMemory();
-			if (memory < mas.getNumberOfTurnsSinceSeenTarget()) {
-				if (changeStateIfFailing) {
-					/* For next turn */
-					mas.setWandering(null);
-					return false;
-				} else
-					return true;
-			} else
-				/* Use cached path, makes sense since target is out of sight */
-				path = mas.getPath();
-			if (path == null || path.isEmpty()) {
-				/* Cached path doesn't give any info. Not hunting */
-				if (changeStateIfFailing) {
-					/* For next turn */
-					mas.setWandering(null);
-					return false;
-				} else
-					return true;
+			if (preferredDistance <= 1) {
+				/* Nothing to do, let's hit 'target' */
+				final Direction d = mpos.toGoTo(target);
+				game.tryMove(monster, d);
+				return false;
+			} else {
+				/* try to flee */
+				path = findFleePath(level, target);
 			}
-		} else
-			/*
-			 * else, compute a fresh attack path. We do not use a previous
-			 * result, since the target can move.
-			 */
-			path = toLL(findAttackPath(level, hunted.toCoord(), null));
+		} else {
+			final double distance = mpos.distance(target);
+			if (preferredDistance == (int) Math.ceil(distance)
+					&& attackAtDistance(game.getStableRNG(), hunted)) {
+				/* At the right distance and could attack */
+				return false;
+			} else if (distance < preferredDistance) {
+				/* Too close, try to flee */
+				path = findFleePath(level, target);
+			} else {
+				/*
+				 * Too far or at distance but could not attack, let's find an
+				 * attack path
+				 */
+				final boolean los = hasLOS(level, monster, target);
+				if (!los) {
+					mas.incNumberOfTurnsSinceSeenTarget();
+					final int memory = monster.getRace().getIntelligence().getMemory();
+					if (memory < mas.getNumberOfTurnsSinceSeenTarget()) {
+						if (changeStateIfFailing) {
+							/* For next turn */
+							mas.setWandering(null);
+							return false;
+						} else
+							return true;
+					} else
+						/*
+						 * Use cached path, makes sense since target is out of
+						 * sight
+						 */
+						path = mas.getPath();
+					if (path == null || path.isEmpty()) {
+						/* Cached path doesn't give any info. Not hunting */
+						if (changeStateIfFailing) {
+							/* For next turn */
+							mas.setWandering(null);
+							return false;
+						} else
+							return true;
+					}
+				} else
+					/*
+					 * else, compute a fresh attack path. We do not use a
+					 * previous result, since the target can move.
+					 */
+					path = findAttackPath(level, hunted.toCoord(), preferredDistance, null);
+			}
+		}
 
 		if (path == null || path.isEmpty())
 			return true;
@@ -397,6 +445,25 @@ public class MonsterTurnEvent implements IEvent {
 		}
 
 		return true;
+	}
+
+	/**
+	 * @return Whether an attack could be done.
+	 */
+	private boolean attackAtDistance(RNG stable, IAnimateElement target) {
+		final Attributes attrs = monster.getAttributes();
+		if (attrs == null || attrs.spellBook == null)
+			return false;
+		for (ISpell spell : stable
+				.getRandomStartIterable(new ArrayList<ISpell>(attrs.spellBook.getSpells()))) {
+			final ISpellSolver<T> isa = new ISpellSolver.Impl<T>(game, monster, target, spell);
+			isa.solve();
+			if (isa.wasCast()) {
+				game.resolve(isa, false);
+				return true;
+			}
+		}
+		return false;
 	}
 
 	protected @Nullable Coord chooseWanderingTarget() {
@@ -428,22 +495,28 @@ public class MonsterTurnEvent implements IEvent {
 		throw new IllegalStateException("Unmatched value: " + intel);
 	}
 
-	protected @Nullable List<Coord> findPathLarge(@Nullable Level<?> level, Coord target,
-			@Nullable Integer length) {
-		if (level == null)
-			return null;
-		final DijkstraMap dMap = getDijkstraMap(level);
+	protected List<Coord> findPathLarge(Level<?> level, Coord target, @Nullable Integer length) {
+		assert level != null;
+		final DijkstraMap dijkstraMap = getDijkstraMap(level);
 		final ITeam team = monster.getTeam();
-		final List<Coord> path = dMap.findPathLarge(1, length == null ? 16 : length, level.getEnemiesOf(team),
-				level.getTeamCoords(team), monster.toCoord(), target);
+		final List<Coord> path = dijkstraMap.findPathLarge(1, length == null ? 16 : length,
+				level.getEnemiesOf(team), level.getTeamCoords(team), monster.toCoord(), target);
 		return path;
 	}
 
-	protected List<Coord> findAttackPath(Level<?> level, Coord target, @Nullable Integer length) {
+	protected List<Coord> findFleePath(Level<?> level, Coord fearSource) {
+		final DijkstraMap dijkstraMap = getDijkstraMap(level);
+		final ITeam team = monster.getTeam();
+		final List<Coord> path = dijkstraMap.findFleePathLarge(1, 6, 1.2, level.getEnemiesOf(team),
+				level.getTeamCoords(team), monster.toCoord(), fearSource);
+		return path;
+	}
+
+	protected List<Coord> findAttackPath(Level<?> level, Coord target, int preferredRange,
+			@Nullable Integer length) {
 		final DijkstraMap dMap = getDijkstraMap(level);
 		final ITeam team = monster.getTeam();
 		assert target != null;
-		final int preferredRange = 1;
 		final List<Coord> path = dMap.findAttackPath((int) Math.round(monster.getRace().getSightDistance()),
 				preferredRange, (LOS) null, level.getEnemiesOf(team), level.getTeamCoords(team),
 				monster.toCoord(), target);
@@ -484,12 +557,6 @@ public class MonsterTurnEvent implements IEvent {
 
 	protected AStarSearch getAStarSearch(Level<?> level) {
 		return new AStarSearch(level.grid.getAStarSearchMap(), AStarSearch.SearchType.CHEBYSHEV);
-	}
-
-	protected DijkstraMap getDijkstraMap(Level<?> level) {
-		final char[][] rawMap = level.getRawMap();
-		final DijkstraMap result = new DijkstraMap(rawMap, DijkstraMap.Measurement.EUCLIDEAN);
-		return result;
 	}
 
 	protected int getRecoveryDistance() {
@@ -573,12 +640,10 @@ public class MonsterTurnEvent implements IEvent {
 		}
 	}
 
-	@SuppressWarnings("unused")
-	private boolean wallOrOccupied(IStackedGridElements sge) {
-		if (sge.isWall())
-			return true;
-		else
-			return ((IStackedGridElements.Stackable) sge).getWalker() != null;
+	protected static DijkstraMap getDijkstraMap(Level<?> level) {
+		final char[][] rawMap = level.getRawMap();
+		final DijkstraMap result = new DijkstraMap(rawMap, DijkstraMap.Measurement.EUCLIDEAN);
+		return result;
 	}
 
 	@Override
@@ -606,15 +671,6 @@ public class MonsterTurnEvent implements IEvent {
 		if (result == null)
 			result = new Direction[0];
 		return result;
-	}
-
-	private static <T> LinkedList<T> toLL(List<T> l) {
-		if (l instanceof LinkedList)
-			return (LinkedList<T>) l;
-		else {
-			final LinkedList<T> result = new LinkedList<T>(l);
-			return result;
-		}
 	}
 
 	static class TargetAndDistance {

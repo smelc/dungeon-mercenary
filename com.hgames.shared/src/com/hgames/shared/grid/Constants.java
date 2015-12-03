@@ -21,6 +21,8 @@ public class Constants {
 	/** Empty and known chest */
 	public static final char CHEST_WHITE = 'o'; // o ♕
 
+	public static final char CORPSE = '%';
+
 	/**
 	 * Not as in SquidLib. In SquidLib a different symbol is used for east/west
 	 * doors and north/south doors.

@@ -90,7 +90,7 @@ public interface Shield extends Item {
 
 		@Override
 		public Shield addRunics(IRunics runics) {
-			if (runics == null)
+			if (this.runics == null)
 				return new Impl(shieldKind, runics);
 			else
 				return new Impl(shieldKind, this.runics.addRunics(runics));

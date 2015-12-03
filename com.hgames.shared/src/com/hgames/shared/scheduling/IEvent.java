@@ -11,7 +11,7 @@ import com.hgames.shared.Game;
  * 
  * @author Clément Hurlin
  */
-public interface IEvent extends Runnable, Serializable {
+public interface IEvent extends Serializable {
 
 	/**
 	 * @return {@code true} if this event must be rescheduled after being
@@ -46,7 +46,6 @@ public interface IEvent extends Runnable, Serializable {
 	/**
 	 * Execution of this event.
 	 */
-	@Override
 	public void run();
 
 	/**

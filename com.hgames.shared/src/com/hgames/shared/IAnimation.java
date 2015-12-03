@@ -11,6 +11,7 @@ import com.hgames.shared.technique.IAOE;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * @author Clément Hurlin
@@ -18,6 +19,12 @@ import squidpony.squidmath.Coord;
 public interface IAnimation {
 
 	public AnimationKind getAnimationKind();
+
+	/**
+	 * @return The duration of this animation. Use 0 or a negative value to
+	 *         request the default duration.
+	 */
+	public float getDuration();
 
 	/**
 	 * @author Clément Hurlin
@@ -31,8 +38,8 @@ public interface IAnimation {
 		SEQUENCE,
 		/** Kind corresponding to {@link IAnimation.Tint}. */
 		TINT,
-		/** Kind corresponding to {@link IAnimation.Standard}. */
-		QUIETUS,
+		/** Kind corresponding to {@link IAnimation.Oriented}. */
+		ORIENTED,
 	}
 
 	/**
@@ -41,17 +48,27 @@ public interface IAnimation {
 	public static class Skeleton implements IAnimation {
 
 		protected final AnimationKind kind;
+		protected final float duration;
 
 		/**
 		 * @param kind
+		 * @param duration
+		 *            Can be negative to indicate that a default value must be
+		 *            used.
 		 */
-		public Skeleton(AnimationKind kind) {
+		public Skeleton(AnimationKind kind, float duration) {
 			this.kind = kind;
+			this.duration = duration;
 		}
 
 		@Override
 		public final AnimationKind getAnimationKind() {
 			return kind;
+		}
+
+		@Override
+		public float getDuration() {
+			return duration;
 		}
 
 	}
@@ -66,16 +83,8 @@ public interface IAnimation {
 		protected final List<IAnimation> subs;
 
 		protected Sequence(Collection<? extends IAnimation> subs) {
-			super(AnimationKind.SEQUENCE);
+			super(AnimationKind.SEQUENCE, 0f);
 			this.subs = new ArrayList<IAnimation>(subs);
-		}
-
-		public int isEmpty() {
-			return subs.size();
-		}
-
-		public List<IAnimation> getSubs() {
-			return Collections.unmodifiableList(subs);
 		}
 
 		public static IAnimation create(Collection<? extends IAnimation> animations) {
@@ -88,6 +97,40 @@ public interface IAnimation {
 				return new IAnimation.Sequence(animations);
 			}
 		}
+
+		/**
+		 * @param duration
+		 * @return An animation that tints the center of nine cells, and
+		 *         randomly tint members of the nine cells around this center.
+		 */
+		public static IAnimation createNineSparks(float duration, Coord center, IColor tinter, RNG detail,
+				int chance) {
+			final List<Tint> subs = Utils.newArrayListWithCapacity(10);
+
+			/* No delay for the first one */
+			subs.add(new Tint(0f, center, tinter));
+			for (Direction d : Direction.values()) {
+				if (d == Direction.NONE)
+					continue;
+				if (detail.nextInt(chance) == 0) {
+					final boolean neg = detail.nextBoolean();
+					final int off = detail.nextInt(26);
+					final int noise = (neg ? -1 : 1) * off;
+					subs.add(new Tint(duration, center.translate(d),
+							IColor.Impl.whiteify(tinter, 50 + noise)));
+				}
+			}
+			assert subs.size() <= 10;
+			return create(subs);
+		}
+
+		public int isEmpty() {
+			return subs.size();
+		}
+
+		public List<IAnimation> getSubs() {
+			return Collections.unmodifiableList(subs);
+		}
 	}
 
 	/**
@@ -98,8 +141,8 @@ public interface IAnimation {
 		public final Coord target;
 		public final IColor tint;
 
-		public Tint(Coord target, IColor tint) {
-			super(AnimationKind.TINT);
+		public Tint(float duration, Coord target, IColor tint) {
+			super(AnimationKind.TINT, duration);
 			this.target = target;
 			this.tint = tint;
 		}
@@ -108,14 +151,15 @@ public interface IAnimation {
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static class Standard extends Skeleton {
+	public static class Oriented extends Skeleton {
 
 		public final IAnimateElement source;
 		public final IAnimateElement target;
 		public final int strength;
 
-		public Standard(AnimationKind kind, IAnimateElement source, IAnimateElement target, int strength) {
-			super(kind);
+		public Oriented(float duration, AnimationKind kind, IAnimateElement source, IAnimateElement target,
+				int strength) {
+			super(kind, duration);
 			this.source = source;
 			this.target = target;
 			this.strength = strength;
@@ -139,8 +183,8 @@ public interface IAnimation {
 		/** The end-position that the attacked monster reaches. */
 		public final Coord end;
 
-		public Force(IAnimateElement source, IAnimateElement attacked, Coord end) {
-			super(AnimationKind.FORCE);
+		public Force(float duration, IAnimateElement source, IAnimateElement attacked, Coord end) {
+			super(AnimationKind.FORCE, duration);
 			this.source = source;
 			this.start = attacked.toCoord();
 			this.end = end;
@@ -159,8 +203,8 @@ public interface IAnimation {
 
 		public final IColor tinter;
 
-		public Nine(Coord center, IColor tinter) {
-			super(AnimationKind.NINE);
+		public Nine(float duration, Coord center, IColor tinter) {
+			super(AnimationKind.NINE, duration);
 			this.center = center;
 			this.tinter = tinter;
 		}
@@ -177,4 +221,5 @@ public interface IAnimation {
 		}
 
 	}
+
 }

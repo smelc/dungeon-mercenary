@@ -50,7 +50,8 @@ public class LiquidOrPlant implements IColorProvider, Serializable {
 	 * @author Clément Hurlin
 	 */
 	public static enum Kind {
-		GRASS, LAVA, MUD, WATER;
+		GRASS, LAVA, MUD, @SuppressWarnings("hiding")
+		WATER;
 	}
 
 }

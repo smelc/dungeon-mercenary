@@ -10,6 +10,7 @@ import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.Global;
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
@@ -51,11 +52,11 @@ public interface IStackedGridElements extends Serializable {
 	public double getResistance();
 
 	/**
-	 * @return Whether this cell is eligible to receive a walker when creating
-	 *         the level. If {@code true}, guarantees this isn't a wall (among
-	 *         other things, see implem).
+	 * @return Whether this cell is eligible to receive a walker. If
+	 *         {@code true}, guarantees this isn't a wall (among other things,
+	 *         see implem).
 	 */
-	public boolean canInitiallyPutWalker();
+	public boolean canPutWalker();
 
 	public @Nullable IGuardable getGuardable();
 
@@ -159,7 +160,7 @@ public interface IStackedGridElements extends Serializable {
 		protected final @Nullable IAnimateElement rider;
 		protected final @Nullable IAnimateElement walker;
 		protected final @Nullable ItemOrTrap onFloor;
-		protected final @Nullable IGridElement below;
+		protected final @Nullable IAnimateElement below;
 
 		protected @Nullable LiquidOrPlant lop;
 
@@ -200,7 +201,7 @@ public interface IStackedGridElements extends Serializable {
 		 */
 		private Stackable(IGridConfiguration gridConfig, @Nullable IGridElement above,
 				@Nullable IAnimateElement onWalker, @Nullable IAnimateElement walking,
-				@Nullable ItemOrTrap onFloor, @Nullable IGridElement below, @Nullable LiquidOrPlant lop,
+				@Nullable ItemOrTrap onFloor, @Nullable IAnimateElement below, @Nullable LiquidOrPlant lop,
 				boolean door) {
 			this.gridConfig = gridConfig;
 
@@ -257,13 +258,13 @@ public interface IStackedGridElements extends Serializable {
 		 *         creature is buried on this cell, this method returns
 		 *         something.
 		 */
-		public @Nullable IGridElement getBelowFloor() {
+		public @Nullable IAnimateElement getBelowFloor() {
 			return below;
 		}
 
 		@Override
 		public @Nullable IGuardable getGuardable() {
-			return below == null ? null : below.toIGuardable();
+			return below == null ? null : /* a corpse */ below.toIGuardable();
 		}
 
 		@Override
@@ -286,7 +287,7 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public boolean canInitiallyPutWalker() {
+		public boolean canPutWalker() {
 			return getWalker() == null && /* should be true */getRider() == null && getOnFloor() == null;
 		}
 
@@ -331,12 +332,12 @@ public interface IStackedGridElements extends Serializable {
 		 * @return A variant of {@code this} where stuff has been added.
 		 */
 		public IStackedGridElements.Stackable add(IGridElement above, IAnimateElement rider,
-				IAnimateElement walker, ItemOrTrap onFloor, IGridElement below) {
+				IAnimateElement walker, ItemOrTrap onFloor, IAnimateElement below) {
 			final IGridElement a;
 			final IAnimateElement r;
 			final IAnimateElement w;
 			final ItemOrTrap o;
-			final IGridElement b;
+			final IAnimateElement b;
 
 			if (above == null)
 				/* No change */
@@ -448,7 +449,7 @@ public interface IStackedGridElements extends Serializable {
 		 */
 		public void stepedOn() {
 			if (lop != null && lop.kind == LiquidOrPlant.Kind.GRASS
-					&& lop != LiquidOrPlant.GRASSES[LiquidOrPlant.GRASSES.length - 1])
+					&& lop.i != LiquidOrPlant.GRASSES.length - 1)
 				lop = LiquidOrPlant.GRASSES[lop.i + 1];
 		}
 
@@ -564,7 +565,7 @@ public interface IStackedGridElements extends Serializable {
 			else if (onFloor != null)
 				return onFloor;
 			else
-				return null;
+				return Global.DEBUG ? (below != null ? below : null) : null;
 		}
 	}
 
@@ -675,7 +676,7 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public final boolean canInitiallyPutWalker() {
+		public final boolean canPutWalker() {
 			return false;
 		}
 

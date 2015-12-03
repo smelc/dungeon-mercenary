@@ -38,25 +38,24 @@ public interface IRace extends Serializable {
 	 */
 	public Intelligence getIntelligence();
 
+	public boolean isUndead();
+
 	public static final int BASE_DELAY = 100;
 
 	public static final double BASE_SIGHT_DISTANCE = 8;
 
-	public static final IRace DOG = new IRace.Impl("dog", BASE_DELAY / 2, BASE_SIGHT_DISTANCE,
-			Intelligence.DUMB);
-	public static final IRace DWARF = new IRace.Impl("dwarf", BASE_DELAY, BASE_SIGHT_DISTANCE,
-			Intelligence.NORMAL);
-	public static final IRace ELF = new IRace.Impl("elf", BASE_DELAY - 10, BASE_SIGHT_DISTANCE + 2,
-			Intelligence.SMART);
-	public static final IRace GOBLIN = new IRace.Impl("goblin", BASE_DELAY, BASE_SIGHT_DISTANCE,
-			Intelligence.SMART);
-	public static final IRace HUMAN = new IRace.Impl("human", BASE_DELAY, BASE_SIGHT_DISTANCE,
-			Intelligence.NORMAL);
-	public static final IRace RAT = new IRace.Impl("goblin", BASE_DELAY, BASE_SIGHT_DISTANCE,
-			Intelligence.DUMB);
+	public static final IRace DOG = new RaceBuilder("dog").setDelay(BASE_DELAY / 2)
+			.setIntelligence(Intelligence.DUMB).build();
+	public static final IRace DUMB_UNDEAD = new RaceBuilder("dumb undead").setIntelligence(Intelligence.DUMB)
+			.setUndead().build();
+	public static final IRace DWARF = new RaceBuilder("dwarf").build();
+	public static final IRace ELF = new RaceBuilder("elf").setDelay(BASE_DELAY - 10)
+			.setSightDistance(BASE_SIGHT_DISTANCE + 2).setIntelligence(Intelligence.SMART).build();
+	public static final IRace GOBLIN = new RaceBuilder("goblin").setIntelligence(Intelligence.SMART).build();
+	public static final IRace HUMAN = new RaceBuilder("human").build();
+	public static final IRace RAT = new RaceBuilder("rat").setIntelligence(Intelligence.DUMB).build();
 	/** The race for most monsters */
-	public static final IRace VANILLA_MONSTER = new IRace.Impl("vanilla monster", BASE_DELAY,
-			BASE_SIGHT_DISTANCE, Intelligence.NORMAL);
+	public static final IRace VANILLA_MONSTER = new RaceBuilder("vanilla monster").build();
 
 	/**
 	 * @author Clément Hurlin
@@ -67,14 +66,16 @@ public interface IRace extends Serializable {
 		protected final String name;
 		protected final double sightDistance;
 		protected final Intelligence intelligence;
+		protected final boolean undead;
 
 		private static final long serialVersionUID = 1946018543836478089L;
 
-		public Impl(String name, int delay, double sightDistance, Intelligence intelligence) {
+		Impl(String name, int delay, double sightDistance, Intelligence intelligence, boolean undead) {
 			this.delay = delay;
 			this.name = name;
 			this.sightDistance = sightDistance;
 			this.intelligence = intelligence;
+			this.undead = undead;
 		}
 
 		@Override
@@ -103,9 +104,57 @@ public interface IRace extends Serializable {
 		}
 
 		@Override
+		public final boolean isUndead() {
+			return undead;
+		}
+
+		@Override
 		public String toString() {
 			return String.format("Race:%s, delay:%d, sightDistance:%d", getName(), getDelay(),
 					getSightDistance());
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	static class RaceBuilder {
+
+		protected final String name;
+
+		protected int delay = BASE_DELAY;
+		protected double sightDistance = BASE_SIGHT_DISTANCE;
+		protected Intelligence intelligence = Intelligence.NORMAL;
+
+		protected boolean undead = false;
+
+		RaceBuilder(String name) {
+			this.name = name;
+		}
+
+		RaceBuilder setDelay(int delay) {
+			this.delay = delay;
+			return this;
+		}
+
+		RaceBuilder setSightDistance(double f) {
+			this.sightDistance = f;
+			return this;
+		}
+
+		RaceBuilder setIntelligence(Intelligence i) {
+			this.intelligence = i;
+			return this;
+		}
+
+		RaceBuilder setUndead() {
+			this.undead = true;
+			return this;
+		}
+
+		IRace build() {
+			return new IRace.Impl(name, delay, sightDistance, intelligence, undead);
 		}
 
 	}

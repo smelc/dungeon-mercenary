@@ -1,0 +1,90 @@
+package com.hgames.shared.attack;
+
+import java.io.Serializable;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.EnumMap;
+
+import org.eclipse.jdt.annotation.Nullable;
+
+import com.hgames.shared.Utils;
+import com.hgames.shared.attack.ISpell.SpellKind;
+
+/**
+ * A collection of spells, for some {@link WizardLevel}.
+ * 
+ * @author smelC
+ */
+public class SpellBook implements Serializable {
+
+	protected final WizardLevel level;
+	protected final EnumMap<SpellKind, ISpell> spells;
+
+	private static final long serialVersionUID = 5490659963990944428L;
+
+	public SpellBook(WizardLevel wl) {
+		this.level = wl;
+		this.spells = new EnumMap<SpellKind, ISpell>(SpellKind.class);
+	}
+
+	public static SpellBook createGoblinNecromancerSpellBook() {
+		final SpellBook result = new SpellBook(WizardLevel.NOOB);
+		result.addSpell(new ISpell.Impl(SpellKind.RAISE_SKELETON));
+		return result;
+	}
+
+	public @Nullable ISpell getSpell(SpellKind sk) {
+		return spells.get(sk);
+	}
+
+	public WizardLevel getLevel() {
+		return level;
+	}
+
+	public Collection<ISpell> getSpells() {
+		return Collections.unmodifiableCollection(spells.values());
+	}
+
+	/**
+	 * @param s
+	 * @return {@code this}.
+	 */
+	public SpellBook addSpell(ISpell s) {
+		spells.put(s.getSpellKind(), s);
+		return this;
+	}
+
+	public void tickTurn() {
+		for (ISpell s : spells.values())
+			s.tickTurn();
+	}
+
+	@Override
+	public String toString() {
+		return spells.toString() + " level:" + level.toString();
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum WizardLevel {
+		NOOB, NORMAL, MASTER;
+
+		public int getCooldownModifier() {
+			switch (this) {
+			case NOOB:
+				return 2;
+			case NORMAL:
+				return 0;
+			case MASTER:
+				return -2;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getCastDistanceModifier() {
+			return getCooldownModifier();
+		}
+	}
+
+}

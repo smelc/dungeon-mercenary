@@ -14,6 +14,7 @@ public class DesktopLauncher {
 	 * 
 	 * @param arg
 	 */
+	@SuppressWarnings("unused")
 	public static void main(String[] arg) {
 		LwjglApplicationConfiguration config = new LwjglApplicationConfiguration();
 		config.title = "And My Axe!";

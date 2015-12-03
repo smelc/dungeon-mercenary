@@ -4,11 +4,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import squidpony.squidmath.RNG;
-
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
+
+import squidpony.squidmath.RNG;
 
 /**
  * How to generate monsters.
@@ -18,13 +18,13 @@ import com.hgames.shared.monster.Monsters.MonstersFactory;
 public interface IMonsterGenerator {
 
 	/**
-	 * @param detail
-	 *            The RNG whose stability does not matter.
+	 * @param stable
+	 *            The RNG whose stability matters.
 	 * @param nb
 	 *            The desired number of monsters
 	 * @return A collection of monsters, whose size is approximately {@code nb}.
 	 */
-	public Collection<IAnimateElement> getMonsters(RNG detail, int nb);
+	public Collection<IAnimateElement> getMonsters(RNG stable, int nb);
 
 	/**
 	 * @author Clément Hurlin
@@ -38,13 +38,17 @@ public interface IMonsterGenerator {
 		}
 
 		protected MonsterAIState createMAS(boolean sleeping) {
-			return new MonsterAIState(sleeping ? MonsterAIState.State.SLEEPING
-					: MonsterAIState.State.WANDERING);
+			return new MonsterAIState(
+					sleeping ? MonsterAIState.State.SLEEPING : MonsterAIState.State.WANDERING);
 		}
 
 		protected IAnimateElement newGoblin(boolean leader, boolean sleeping, boolean clairvoyant) {
-			final Attributes attrs = new Attributes(clairvoyant);
-			return mf.newGoblin(Monsters.MONSTERS_TEAM, false, createMAS(sleeping), attrs);
+			return mf.newGoblin(Monsters.MONSTERS_TEAM, false, createMAS(sleeping),
+					new Attributes(null, clairvoyant));
+		}
+
+		protected IAnimateElement newGoblinNecromancer(boolean sleeping) {
+			return mf.newGoblinNecromancer(Monsters.MONSTERS_TEAM, createMAS(sleeping));
 		}
 
 		protected IAnimateElement newKobold(boolean sleeping) {
@@ -83,7 +87,7 @@ public interface IMonsterGenerator {
 		 * @throws IllegalStateException
 		 *             If {@code distribution} is empty.
 		 */
-		public Impl(MonstersFactory mf, Integer... distribution) {
+		public Impl(MonstersFactory mf, int... distribution) {
 			super(mf);
 			if (distribution.length == 0)
 				throw new IllegalStateException("Distribution must not be empty");
@@ -93,7 +97,7 @@ public interface IMonsterGenerator {
 			this.distribution = new int[len];
 			int toStore = 0;
 			int nextIndex = 0;
-			for (Integer i : distribution) {
+			for (int i : distribution) {
 				for (int j = 0; j < i; j++)
 					this.distribution[nextIndex++] = toStore;
 				toStore++;
@@ -101,20 +105,20 @@ public interface IMonsterGenerator {
 		}
 
 		@Override
-		public Collection<IAnimateElement> getMonsters(RNG detail, int nb) {
+		public Collection<IAnimateElement> getMonsters(RNG stable, int nb) {
 			final List<IAnimateElement> result = new ArrayList<>(nb);
 			int size = 0;
 			while (size < nb) {
-				int sz = detail.between(1, 5);
-				if (sz == 4 && detail.nextInt(10) == 0) {
+				int sz = stable.between(1, 5);
+				if (sz == 4 && stable.nextInt(10) == 0) {
 					/* 1/10 chance to get a larger number */
 					sz++;
-					if (detail.nextInt(10) == 0)
+					if (stable.nextInt(10) == 0)
 						/* 1/100 chance to get an even larger number */
 						sz++;
 				}
-				result.addAll(generate(detail, distribution[detail.nextInt(distribution.length)], sz,
-						getInitialSleepingState(detail)));
+				result.addAll(generate(stable, distribution[stable.nextInt(distribution.length)], sz,
+						getInitialSleepingState(stable)));
 				size += sz;
 			}
 			return result;
@@ -131,6 +135,10 @@ public interface IMonsterGenerator {
 		 */
 		protected abstract List<IAnimateElement> generate(RNG detail, int idx, int nb, boolean sleeping);
 
+		/**
+		 * @param detail
+		 * @return {@code true} if the monster must initially be sleeping.
+		 */
 		protected abstract boolean getInitialSleepingState(RNG detail);
 	}
 

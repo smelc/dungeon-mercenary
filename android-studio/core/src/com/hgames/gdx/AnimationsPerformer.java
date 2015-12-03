@@ -8,8 +8,8 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.shared.IAnimation;
-import com.hgames.shared.Tags;
 import com.hgames.shared.IAnimation.AnimationKind;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -57,19 +57,22 @@ public class AnimationsPerformer {
 		// resetLightsPanel();
 
 		for (IAnimation todo : todos) {
+			float delay = 0f;
 			if (todo.getAnimationKind() == AnimationKind.SEQUENCE) {
-				float delay = 0f;
 				for (IAnimation sub : ((IAnimation.Sequence) todo).getSubs()) {
-					perform(sub, delay);
-					delay += DEFAULT_DURATION;
+					final float duration = clampDuration(sub.getDuration());
+					perform(sub, delay, duration);
+					delay += duration;
 				}
 
-			} else
-				perform(todo, 0f);
+			} else {
+				final float duration = clampDuration(todo.getDuration());
+				perform(todo, delay, duration);
+			}
 		}
 	}
 
-	private void perform(IAnimation todo, float delay) {
+	private void perform(IAnimation todo, float delay, float duration) {
 		if (todo == null) {
 			Gdx.app.log(Tags.ANIMATIONS,
 					"received a null " + IAnimation.class.getSimpleName() + " animation. Skipping it.");
@@ -110,8 +113,8 @@ public class AnimationsPerformer {
 			application = nine.effect();
 			filterWalls(application);
 			break;
-		case QUIETUS:
-			final IAnimation.Standard a = (IAnimation.Standard) todo;
+		case ORIENTED:
+			final IAnimation.Oriented a = (IAnimation.Oriented) todo;
 			source = a.source.toCoord();
 			target = a.target.toCoord();
 			if (!source.isAdjacent(target))
@@ -156,16 +159,12 @@ public class AnimationsPerformer {
 			if (viewPortHeight <= y)
 				/* Outside the viewport */
 				continue;
-			put(x, y, tinter, cnd.d, delay);
+			put(x, y, tinter, cnd.d, delay, duration);
 		}
 	}
 
-	private void put(int x, int y, Color tinter, double d, float delay) {
-		/*
-		 * If the last argument is changed, the handling of Sequence should be
-		 * too
-		 */
-		game.mapBGPanel.tint(delay, x, y, tinter, DEFAULT_DURATION);
+	private void put(int x, int y, Color tinter, double d, float delay, float duration) {
+		game.mapBGPanel.tint(delay, x, y, tinter, duration);
 	}
 
 	/**
@@ -233,6 +232,10 @@ public class AnimationsPerformer {
 			for (int y = 0; y < h; y++)
 				game.mapLightsPanel.put(x, y, cc.getTransparent());
 		}
+	}
+
+	private float clampDuration(float duration) {
+		return duration <= 0f ? DEFAULT_DURATION : duration;
 	}
 
 }

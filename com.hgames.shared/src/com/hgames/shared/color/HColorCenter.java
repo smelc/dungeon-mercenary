@@ -122,8 +122,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T goblin;
 		protected final T goblinLeader;
 		protected final T kobold;
+		protected final T necromancer;
+		protected final T orc;
 		protected final T rat;
 		protected final T ratLeader;
+		protected final T skeleton;
 
 		protected Skeleton() {
 			super(null);
@@ -144,7 +147,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.goblin = get(64, 202, 0);
 			this.goblinLeader = leader;
 			this.kobold = get(126, 85, 39);
+			this.necromancer = get(61, 0, 39);
+			this.orc = get(160, 213, 0);
 			this.rat = getUniformNoAlpha(115);
+			this.skeleton = getUniformNoAlpha(148);
 			this.ratLeader = getUniformNoAlpha(76);
 		}
 
@@ -196,7 +202,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				switch (ge.getKind()) {
 				case ANIMATE:
 					final IAnimateElement ae = (IAnimateElement) ge;
-					return getColorAE(ae);
+					return getAEColor(ae);
 				case INANIMATE:
 					final IInanimateElement ie = (IInanimateElement) ge;
 					if (levelColors == null)
@@ -327,7 +333,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			return get(i, i, i);
 		}
 
-		private T getColorAE(IAnimateElement ae) {
+		private T getAEColor(IAnimateElement ae) {
 			switch (ae.getMonsterKind()) {
 			case CHAOS_DOG:
 				return chaos;
@@ -335,14 +341,20 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return goblin;
 			case GOBLIN_LEADER:
 				return goblinLeader;
+			case GOBLIN_NECROMANCER:
+				return necromancer;
 			case KOBOLD:
 				return kobold;
+			case ORC:
+				return orc;
 			case PLAYER:
 				return getWhite();
 			case RAT:
 				return rat;
 			case RAT_LEADER:
 				return ratLeader;
+			case SKELETON:
+				return skeleton;
 			}
 			throw Utils.newUnmatchedISE(ae.getMonsterKind());
 		}

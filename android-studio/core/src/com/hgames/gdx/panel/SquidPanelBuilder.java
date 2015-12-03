@@ -13,7 +13,7 @@ import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public class SquidPanelBuilder {
 
@@ -140,5 +140,5 @@ public class SquidPanelBuilder {
 	private static final int SMALLEST_FONT = 6;
 	private static final int LARGEST_FONT = 50;
 
-	private static final int FONT_OFFSET = -4;
+	private static final int FONT_OFFSET = -0;
 }

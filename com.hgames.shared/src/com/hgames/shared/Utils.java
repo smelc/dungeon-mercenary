@@ -2,12 +2,15 @@ package com.hgames.shared;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Queue;
 
 import org.eclipse.jdt.annotation.Nullable;
+
+import squidpony.squidmath.Coord;
 
 /**
  * @author Clément Hurlin
@@ -140,5 +143,31 @@ public class Utils {
 
 	public static boolean isEven(int i) {
 		return i % 2 == 0;
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static class CoordAndDistance {
+
+		public final Coord c;
+		public final double distance;
+
+		public static final Comparator<CoordAndDistance> COMP = new Comparator<CoordAndDistance>() {
+			@Override
+			public int compare(CoordAndDistance o1, CoordAndDistance o2) {
+				return Double.compare(o1.distance, o2.distance);
+			}
+		};
+
+		/**
+		 * @param c
+		 * @param distance
+		 */
+		public CoordAndDistance(Coord c, double distance) {
+			this.c = c;
+			this.distance = distance;
+		}
+
 	}
 }

@@ -201,12 +201,14 @@ public interface IMessages {
 	 * @param parrier
 	 * @param attacker
 	 * @param w
-	 * @return The message telling that {@code parrier} paried {@code attacker}
+	 * @return The message telling that {@code parrier} parried {@code attacker}
 	 *         's blow using its weapon {@code w}.
 	 */
 	public String parry(IAnimateElement parrier, IAnimateElement attacker, @Nullable IWeapon w);
 
 	public String wakesUp(IAnimateElement ae);
+
+	public String wavesHisHandAndAFooAppear(IAnimateElement caster, MKind appear);
 
 	public String inventoryIsFull();
 

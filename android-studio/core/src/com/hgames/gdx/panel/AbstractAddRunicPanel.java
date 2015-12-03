@@ -65,7 +65,7 @@ public abstract class AbstractAddRunicPanel extends ConcreteButtonsPanel {
 		if (rmed) {
 			grid.set(where.x, where.y, new_);
 			game.writeInInfoPanel(game.getGlobal().messages.aHazeCoalescesAround(item, anim), null);
-			game.addAnimation(new IAnimation.Nine(player.toCoord(), anim.getColor()));
+			game.addAnimation(new IAnimation.Nine(0f, player.toCoord(), anim.getColor()));
 		} else
 			System.err.println("Cannot remove runic being consumed. This a bug that is nice for the player.");
 	}
