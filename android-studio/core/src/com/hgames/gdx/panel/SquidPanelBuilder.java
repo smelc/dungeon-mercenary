@@ -41,7 +41,7 @@ public class SquidPanelBuilder {
 		final int vmargin = screenHeight - (vcells * sz);
 		final int hmargin = screenWidth - (hcells * sz);
 		result.setPosition(hmargin / 2, vmargin / 2);
-		/* TODO CH Draw margins ? */
+		/* TODO smelC Draw margins ? */
 		return result;
 	}
 
