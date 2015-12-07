@@ -75,7 +75,7 @@ public class MonsterArrivalEvent<T> implements IEvent {
 		/* 'ae' should not be a player, but let's be safe */
 		final boolean added = current.addAnimateElementAtOrFallback(ae, down ? current.start : current.exit,
 				ae.isPlayer() ? game.getStableRNG() : global.detailRNG);
-		if (added) {
+		if (added && current.visibleByPlayers(ae.toCoord())) {
 			game.writeInInfoPanel(global.messages.comesFromTheStair(ae, down), null);
 			/* Recall that this monster must play afterwards (see 'next()') */
 			next = true;

@@ -2,6 +2,7 @@ package com.hgames.shared.gridelement;
 
 import java.io.Serializable;
 import java.util.Collection;
+import java.util.EnumMap;
 
 import org.eclipse.jdt.annotation.Nullable;
 
@@ -17,6 +18,8 @@ import com.hgames.shared.grid.Constants;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.TemporaryEffect;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.player.PlayerAIState;
@@ -72,6 +75,8 @@ public interface IAnimateElement extends IGridElement {
 	 */
 	public void setGroup(IGroup group);
 
+	public void setAttributes(Attributes attrs);
+
 	/**
 	 * Sets this element's health to {@code 0}.
 	 */
@@ -120,6 +125,20 @@ public interface IAnimateElement extends IGridElement {
 				pas.stopCharge();
 			}
 		}
+
+		public static int getFuryLevel(IAnimateElement ae) {
+			final Attributes attrs = ae.getAttributes();
+			if (attrs == null || attrs.effects == null)
+				return 0;
+			else
+				return attrs.getFuryLevel();
+		}
+
+		public static void tickTurn(IAnimateElement ae) {
+			final Attributes attrs = ae.getAttributes();
+			if (attrs != null)
+				attrs.tickTurn();
+		}
 	}
 
 	/**
@@ -143,7 +162,7 @@ public interface IAnimateElement extends IGridElement {
 		protected ITeam team;
 
 		protected final AIState ais;
-		protected final @Nullable Attributes attrs;
+		protected @Nullable Attributes attrs;
 
 		protected @Nullable IGroup group;
 
@@ -287,6 +306,11 @@ public interface IAnimateElement extends IGridElement {
 		}
 
 		@Override
+		public void setAttributes(Attributes attrs) {
+			this.attrs = attrs;
+		}
+
+		@Override
 		public final void kill() {
 			this.health = 0;
 		}
@@ -360,11 +384,14 @@ public interface IAnimateElement extends IGridElement {
 		public final @Nullable SpellBook spellBook;
 		public final boolean clairvoyant;
 
+		public @Nullable EnumMap<TemporaryEffectKind, TemporaryEffect> effects;
+
 		private static final long serialVersionUID = 8695496608895037935L;
 
 		public Attributes(@Nullable SpellBook sb, boolean clairvoyant) {
 			this.spellBook = sb;
 			this.clairvoyant = clairvoyant;
+			this.effects = null;
 		}
 
 		public static Attributes newEmpty() {
@@ -377,6 +404,28 @@ public interface IAnimateElement extends IGridElement {
 		public void tickTurn() {
 			if (spellBook != null)
 				spellBook.tickTurn();
+			if (effects != null) {
+				for (TemporaryEffect te : effects.values())
+					te.tickTurn();
+			}
+		}
+
+		public void addTemporaryEffect(TemporaryEffectKind tek) {
+			if (effects == null)
+				effects = new EnumMap<TemporaryEffectKind, TemporaryEffect>(TemporaryEffectKind.class);
+			TemporaryEffect te = effects.get(tek);
+			if (te == null) {
+				te = new TemporaryEffect(tek);
+				effects.put(tek, te);
+			} else
+				te.addNewEffect();
+		}
+
+		public int getFuryLevel() {
+			if (effects == null)
+				return 0;
+			final TemporaryEffect te = effects.get(TemporaryEffectKind.FURY);
+			return te == null ? 0 : te.nbActive();
 		}
 	}
 

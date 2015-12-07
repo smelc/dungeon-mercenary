@@ -85,9 +85,11 @@ public class MonsterTurnEvent<T> implements IEvent {
 			/* Monster was killed since its last turn */
 			return;
 
-		final Attributes attrs = monster.getAttributes();
-		if (attrs != null)
-			attrs.tickTurn();
+		/*
+		 * We tick the monster's turn before its turn, like players (see
+		 * Game#prePlayerTurn)
+		 */
+		IAnimateElement.Util.tickTurn(monster);
 
 		final Level<?> level = game.getCurrentLevel();
 		if (level == null)

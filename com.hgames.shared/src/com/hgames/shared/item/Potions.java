@@ -14,12 +14,18 @@ public class Potions {
 		switch (kind) {
 		case HEALTH:
 			return newHealthPotion(quantity);
+		case FURY:
+			return newFuryPotion(quantity);
 		}
 		throw Utils.newUnmatchedISE(kind);
 	}
 
 	private static Potion newHealthPotion(int quantity) {
 		return new Potion.Impl(PotionKind.HEALTH, quantity);
+	}
+
+	private static Potion newFuryPotion(int quantity) {
+		return new Potion.Impl(PotionKind.FURY, quantity);
 	}
 
 }

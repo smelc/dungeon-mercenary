@@ -28,12 +28,14 @@ public interface Potion extends Item {
 	 * @author Clément Hurlin
 	 */
 	public static enum PotionKind {
-		HEALTH;
+		HEALTH, FURY;
 
 		public char toDraw() {
 			switch (this) {
 			case HEALTH:
 				return '♥';
+			case FURY:
+				return '♠';
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
@@ -42,6 +44,8 @@ public interface Potion extends Item {
 			switch (this) {
 			case HEALTH:
 				return cc.get(255, 0, 0);
+			case FURY:
+				return cc.get(94, 0, 73);
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

@@ -9,13 +9,14 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.hgames.shared.Utils;
 
 import squidpony.IColorCenter;
+import squidpony.panel.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
 
 /**
  * @author smelC
  */
-public class SquidPanelBuilder {
+public class SquidPanelBuilder implements IPanelBuilder {
 
 	protected final IColorCenter<Color> icc;
 	public final @Nullable AssetManager assetManager;
@@ -25,14 +26,8 @@ public class SquidPanelBuilder {
 		this.assetManager = assetManager;
 	}
 
-	/**
-	 * @param screenWidth
-	 * @param screenHeight
-	 * @param desiredCellSize
-	 * @return A screen wide squid panel, margins-aware, and with its position
-	 *         set.
-	 */
-	public SquidPanel build(int screenWidth, int screenHeight, int desiredCellSize,
+	@Override
+	public SquidPanel buildScreenWide(int screenWidth, int screenHeight, int desiredCellSize,
 			@Nullable TextCellFactory tcf) {
 		final int sz = SquidPanelBuilder.adjustCellSize(desiredCellSize);
 		final int hcells = screenWidth / sz;

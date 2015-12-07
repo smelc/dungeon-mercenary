@@ -123,15 +123,15 @@ public class AMALevelGenerator implements LevelGenerator {
 			return 8;
 		else if (depth == Level.STARTING_DEPTH + 1)
 			return 10;
-		else
+		else if (depth == Level.STARTING_DEPTH + 2)
 			return 12;
+		else
+			return 16;
 	}
 
 	@Override
 	public int getNumberOfCorpses(int depth) {
-		// TEMPORARY TO TEST
-		return 128;
-		// return Math.min(32, depth * 4);
+		return Math.min(32, depth * 4);
 	}
 
 	@Override

@@ -616,6 +616,8 @@ public class EnglishMessages extends IMessages.Skeleton {
 		switch (pKind) {
 		case HEALTH:
 			return "health";
+		case FURY:
+			return "fury";
 		}
 		throw Utils.newUnmatchedISE(pKind);
 	}

@@ -8,6 +8,7 @@ import com.hgames.gdx.GDXGame;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
+import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 
@@ -164,7 +165,7 @@ public class GameGestureListener extends GestureAdapter {
 		// Gdx.app.log(Tags.ANIMATIONS, "destx,desty: " + destx + "," + desty);
 
 		if (l.grid.isInGrid(destx, desty)) {
-			game.putMaps(true, Coord.get(destx, desty), ae.getTeam());
+			game.putMaps(true, DrawOptions.create(Coord.get(destx, desty), ae));
 			return true;
 		} else
 			return false;
@@ -181,7 +182,7 @@ public class GameGestureListener extends GestureAdapter {
 			final Level<?> l = game.getCurrentLevel();
 			if (!living.isEmpty() && l != null) {
 				final IAnimateElement ae = living.get(0);
-				game.putMaps(true, Coord.get(panSession.initx, panSession.inity), ae.getTeam());
+				game.putMaps(true, DrawOptions.create(Coord.get(panSession.initx, panSession.inity), ae));
 			}
 		}
 

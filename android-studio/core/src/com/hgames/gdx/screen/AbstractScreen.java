@@ -121,7 +121,7 @@ public abstract class AbstractScreen<T extends Color> extends ScreenAdapter {
 	 *         set.
 	 */
 	protected final SquidPanel buildScreenWideSquidPanel(int desiredCellSize) {
-		return spb.build(sizeManager.screenWidth, sizeManager.screenHeight, desiredCellSize, null);
+		return spb.buildScreenWide(sizeManager.screenWidth, sizeManager.screenHeight, desiredCellSize, null);
 	}
 
 	/**

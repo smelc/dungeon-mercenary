@@ -22,8 +22,9 @@ import squidpony.squidmath.RNG;
  */
 public class SecondMonsterGenerator extends IMonsterGenerator.Impl {
 
-	private SecondMonsterGenerator(MonstersFactory mf, int chaosDog, int goblin, int goblinNecromancer) {
-		super(mf, chaosDog, goblin, goblinNecromancer);
+	private SecondMonsterGenerator(MonstersFactory mf, int kobold, int chaosDog, int goblin,
+			int goblinNecromancer, int orc) {
+		super(mf, kobold, chaosDog, goblin, goblinNecromancer, orc);
 	}
 
 	public static IMonsterGenerator create(MonstersFactory mf, int depth) {
@@ -32,24 +33,32 @@ public class SecondMonsterGenerator extends IMonsterGenerator.Impl {
 					+ SecondMonsterGenerator.class.getSimpleName() + ": " + depth);
 			return create(mf, depth < 3 ? 3 : 6);
 		} else {
+			final int kobold;
 			final int chaosDog;
 			final int goblin;
 			final int goblinNecromancer;
+			final int orc;
 			if (depth == 4) {
-				chaosDog = 3;
-				goblin = 4;
-				goblinNecromancer = 16 /* temporary to test 4 */;
-			} else if (depth == 5) {
+				kobold = 2;
 				chaosDog = 3;
 				goblin = 4;
 				goblinNecromancer = 4;
+				orc = 2;
+			} else if (depth == 5) {
+				kobold = 1;
+				chaosDog = 2;
+				goblin = 3;
+				goblinNecromancer = 3;
+				orc = 4;
 			} else {
 				assert depth == 6;
-				chaosDog = 3;
-				goblin = 4;
-				goblinNecromancer = 4;
+				kobold = 0;
+				chaosDog = 1;
+				goblin = 1;
+				goblinNecromancer = 2;
+				orc = 4;
 			}
-			return new SecondMonsterGenerator(mf, chaosDog, goblin, goblinNecromancer);
+			return new SecondMonsterGenerator(mf, kobold, chaosDog, goblin, goblinNecromancer, orc);
 		}
 	}
 
@@ -59,15 +68,24 @@ public class SecondMonsterGenerator extends IMonsterGenerator.Impl {
 		for (int i = 0; i < nb; i++) {
 			switch (idx) {
 			case 0:
+				/* kobold */
+				result.add(mf.newKobold(Monsters.MONSTERS_TEAM, createMAS(sleeping)));
+				continue;
+			case 1:
 				/* chaos dog */
 				result.add(mf.newChaosDog(Monsters.MONSTERS_TEAM, createMAS(sleeping)));
 				continue;
-			case 1:
+			case 2:
 				/* goblin */
 				result.add(mf.newGoblin(Monsters.MONSTERS_TEAM, false, createMAS(sleeping), null));
 				continue;
-			case 2:
+			case 3:
+				/* goblin necromancer */
 				result.add(mf.newGoblinNecromancer(Monsters.MONSTERS_TEAM, createMAS(sleeping)));
+				continue;
+			case 4:
+				/* orc */
+				result.add(mf.newOrc(Monsters.MONSTERS_TEAM, createMAS(sleeping)));
 				continue;
 			default:
 				Global.log(Tags.GENERATION,

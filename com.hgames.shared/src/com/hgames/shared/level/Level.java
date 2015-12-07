@@ -23,8 +23,10 @@ import com.hgames.shared.Strings;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
+import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.grid.Grids;
 import com.hgames.shared.grid.IGridConfiguration;
@@ -109,7 +111,7 @@ public class Level<T> implements Serializable {
 	protected @Nullable Coord lastBotLeftMapCellDrawn;
 
 	/**
-	 * The value returned by {@link #getLayersToDrawFor(Global, Coord, ITeam)}.
+	 * The value returned by {@link #getLayersToDrawFor(Global, DrawOptions)}.
 	 * Highly mutable.
 	 */
 	protected transient Layers<T> layers;
@@ -269,7 +271,7 @@ public class Level<T> implements Serializable {
 	}
 
 	private T chooseKnownUnseenFow() {
-		return colorCenter.get(0, 0, 0, 225);
+		return colorCenter.get(0, 0, 0, 220);
 	}
 
 	private void fillBackgroundColorsAndWalkables(RNG stable) {
@@ -507,7 +509,7 @@ public class Level<T> implements Serializable {
 		return depth;
 	}
 
-	public @Nullable Layers<T> getLayersToDrawFor(Global global, Coord pov, ITeam team) {
+	public @Nullable Layers<T> getLayersToDrawFor(Global global, DrawOptions opts) {
 		if (playersFOV == null) {
 			System.out.println("Cannot put layers when FOV hasn't been computed yet");
 			/* Sorry cannot do */
@@ -521,8 +523,8 @@ public class Level<T> implements Serializable {
 		final int leftX;
 		final int topY;
 
-		final int playerX = pov.x;
-		final int playerY = pov.y;
+		final int playerX = opts.pov.x;
+		final int playerY = opts.pov.y;
 
 		{
 			{
@@ -590,6 +592,12 @@ public class Level<T> implements Serializable {
 		final ILevelColors<T> levelColors = colorCenter.getLevelColors();
 		final List<T> watersBG = levelColors.getWaters(Layer.BG);
 
+		T light;
+		{
+			@Nullable IColor c = opts.getLighting();
+			light = c == null ? null : colorCenter.get(c);
+		}
+
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final int mapx = x + leftX;
@@ -597,7 +605,7 @@ public class Level<T> implements Serializable {
 				final int mapy = y + topY;
 				assert mapy < MAP_HEIGHT;
 				final boolean visible = 0 < playersFOV[mapx][mapy] || omniscient;
-				final boolean known = stackedElements[mapx][mapy].seensBy().contains(team);
+				final boolean known = stackedElements[mapx][mapy].seensBy().contains(opts.team);
 				if (visible || known) {
 					/* visible or known element */
 					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy]) : knownUnseenFow;
@@ -615,14 +623,15 @@ public class Level<T> implements Serializable {
 						layers.bgColors[x][y] = backgroundColors[mapx][mapy];
 					}
 					if (!omniscient)
-						stackedElements[mapx][mapy].addSeenBy(team);
+						stackedElements[mapx][mapy].addSeenBy(opts.team);
 				} else {
 					/* neither known nor seen element */
 					layers.bgColors[x][y] = colorCenter.getBlack();
-					layers.fow[x][y] = colorCenter.getTransparent();
 					layers.symColors[x][y] = colorCenter.getBlack();
 					layers.symbols[x][y] = ' ';
+					layers.fow[x][y] = colorCenter.getTransparent();
 				}
+				layers.lights[x][y] = light;
 			}
 		}
 
@@ -1290,7 +1299,8 @@ public class Level<T> implements Serializable {
 		final IStackedGridElements novel = ((IStackedGridElements.Stackable) sge).addWalkerOrRider(e);
 		g.set(p.x, p.y, novel);
 		contributeToTeamToCoords(e);
-		allElements.add(e);
+		if (!e.isPlayer())
+			allElements.add(e);
 	}
 
 	private void contributeToTeamToCoords(IAnimateElement e) {

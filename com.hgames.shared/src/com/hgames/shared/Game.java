@@ -13,6 +13,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
@@ -397,8 +398,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	@Override
-	public void putMaps(boolean fow, Coord pov, ITeam team) {
-		final Level.Layers<T> layers = current.getLayersToDrawFor(global, pov, team);
+	public void putMaps(boolean fow, DrawOptions opts) {
+		final Level.Layers<T> layers = current.getLayersToDrawFor(global, opts);
 
 		// if (Global.DEBUG) {
 		// System.out.println("Displaying:");
@@ -580,6 +581,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			return;
 
 		putMonstersPartInStatusPanel();
+
+		/*
+		 * We tick the player's turn before its turn, like monsters (see
+		 * MonsterTurnEvent)
+		 */
+		IAnimateElement.Util.tickTurn(ae);
 	}
 
 	protected void putMonstersPartInStatusPanel() {

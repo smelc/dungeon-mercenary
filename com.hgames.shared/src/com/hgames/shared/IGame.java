@@ -7,10 +7,10 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.scheduling.Scheduler;
-import com.hgames.shared.team.ITeam;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -115,12 +115,9 @@ public interface IGame<T> {
 	/**
 	 * @param fow
 	 *            Whether to update the fog of war map.
-	 * @param pov
-	 *            The point of view
-	 * @param team
-	 *            The team of {@code pov}.
+	 * @param opts
 	 */
-	public void putMaps(boolean fow, Coord pov, ITeam team);
+	public void putMaps(boolean fow, DrawOptions opts);
 
 	/**
 	 * @param sz
@@ -153,7 +150,7 @@ public interface IGame<T> {
 		public void putMapsForPlayers(boolean fow) {
 			final List<IAnimateElement> players = getPlayers(false);
 			final IAnimateElement fst = players.get(0);
-			putMaps(fow, fst.toCoord(), fst.getTeam());
+			putMaps(fow, DrawOptions.create(fst));
 		}
 
 		@Override

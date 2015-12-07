@@ -33,12 +33,12 @@ import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
+import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.panel.AbstractInfoPanel;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.scheduling.IEvent;
-import com.hgames.shared.team.ITeam;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
@@ -120,8 +120,8 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void putMaps(boolean fow, Coord pov, ITeam team) {
-		super.putMaps(fow, pov, team);
+	public void putMaps(boolean fow, DrawOptions opts) {
+		super.putMaps(fow, opts);
 		rNeeds.global = true;
 	}
 
@@ -335,7 +335,8 @@ public final class GDXGame extends Game<Color> {
 		while (!isLost()) {
 			scheduler.playBeforePlayerTurn();
 			if (scheduler.isPlayerTurnNext()) {
-				prePlayerTurn(scheduler.getPlayerWhoseTurnIsNext());
+				final IAnimateElement ae = scheduler.getPlayerWhoseTurnIsNext();
+				prePlayerTurn(ae);
 				return;
 			}
 		}
@@ -563,8 +564,8 @@ public final class GDXGame extends Game<Color> {
 
 			mapGroup.addActorAt(0, mapBGPanel);
 			mapGroup.addActorAt(1, mapFGPanel);
-			mapGroup.addActorAt(2, mapLightsPanel);
-			mapGroup.addActorAt(3, mapFowPanel);
+			mapGroup.addActorAt(2, mapFowPanel);
+			mapGroup.addActorAt(3, mapLightsPanel);
 
 			hip = MapInputListener.create(this);
 			mapGroup.addListener(MapInputListener.create(this));

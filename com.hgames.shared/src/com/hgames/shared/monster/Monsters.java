@@ -21,7 +21,7 @@ public class Monsters {
 	private static final int CHAOS_DOG_HEALTH = 7;
 	private static final int GOBLIN_HEALTH = 15;
 	private static final int KOBOLD_HEALTH = 7;
-	// private static final int ORC_HEALTH = 30;
+	private static final int ORC_HEALTH = 30;
 	private static final int SKELETON_HEALTH = GOBLIN_HEALTH;
 	private static final int RAT_HEALTH = 5;
 	private static final int RAT_LEADER_HEALTH = 7;
@@ -54,7 +54,7 @@ public class Monsters {
 		public IAnimateElement newGoblin(ITeam team, boolean leader, MonsterAIState mas,
 				@Nullable Attributes attrs) {
 			final MKind mk = leader ? MKind.GOBLIN_LEADER : MKind.GOBLIN;
-			return build(IRace.GOBLIN, team, mk, GOBLIN_HEALTH, mas,
+			return build(IRace.GOBLIN_OR_ORC, team, mk, GOBLIN_HEALTH, mas,
 					attrs == null ? Attributes.newEmpty() : attrs, Inventories.GOBLIN_INVENTORY);
 		}
 
@@ -64,7 +64,7 @@ public class Monsters {
 		public IAnimateElement newGoblinNecromancer(ITeam team, MonsterAIState mas) {
 			final Attributes attrs = new Attributes(SpellBook.createGoblinNecromancerSpellBook(),
 					/* clairvoyant */ true);
-			return build(IRace.GOBLIN, team, MKind.GOBLIN_NECROMANCER, GOBLIN_HEALTH, mas, attrs,
+			return build(IRace.GOBLIN_OR_ORC, team, MKind.GOBLIN_NECROMANCER, GOBLIN_HEALTH, mas, attrs,
 					Inventories.GOBLIN_INVENTORY);
 		}
 
@@ -74,6 +74,14 @@ public class Monsters {
 		public IAnimateElement newKobold(ITeam team, MonsterAIState mas) {
 			return build(IRace.VANILLA_MONSTER, team, MKind.KOBOLD, KOBOLD_HEALTH, mas, null,
 					Inventories.KOBOLD_INVENTORY);
+		}
+
+		/**
+		 * @return An orc at (0, 0).
+		 */
+		public IAnimateElement newOrc(ITeam team, MonsterAIState mas) {
+			return build(IRace.GOBLIN_OR_ORC, team, MKind.ORC, ORC_HEALTH, mas, null,
+					Inventories.GOBLIN_INVENTORY);
 		}
 
 		/**

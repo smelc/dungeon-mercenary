@@ -35,8 +35,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 */
 	protected transient boolean executing = false;
 
-	/* FIXME CH DECLARE ME FINAL */
-	protected LinkedList<IEvent> reentrantSchedules = new LinkedList<IEvent>();
+	protected final LinkedList<IEvent> reentrantSchedules = new LinkedList<IEvent>();
 
 	private static final long serialVersionUID = -7887601594370026769L;
 
@@ -120,8 +119,6 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			toReschedule = b.events;
 		}
 		/* Schedule events enqueued by the one we just executed */
-		if (reentrantSchedules == null)
-			reentrantSchedules = new LinkedList<IEvent>();
 		scheduleAll(reentrantSchedules);
 		reentrantSchedules.clear();
 		/* Reschedule events just executed */
@@ -135,8 +132,6 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 */
 	public final void schedule(IEvent e) {
 		if (executing) {
-			if (reentrantSchedules == null)
-				reentrantSchedules = new LinkedList<IEvent>();
 			reentrantSchedules.add(e);
 		} else {
 			schedule0(e);
@@ -222,8 +217,6 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		}
 
 		/* Schedule events created by the player */
-		if (reentrantSchedules == null)
-			reentrantSchedules = new LinkedList<IEvent>();
 		scheduleAll(reentrantSchedules);
 		reentrantSchedules.clear();
 		/* Reschedule */

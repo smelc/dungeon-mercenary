@@ -57,7 +57,10 @@ final class AMAItemGenerator implements IItemGenerator {
 		final List<Potion> result = new ArrayList<Potion>(nb);
 		/* There's a potion of health per level */
 		result.add(Potions.newPotion(PotionKind.HEALTH, 1));
-		/* That's it for now */
+		/* To test */
+		result.add(Potions.newPotion(PotionKind.FURY, 1));
+		result.add(Potions.newPotion(PotionKind.FURY, 1));
+		result.add(Potions.newPotion(PotionKind.FURY, 1));
 		return result;
 	}
 

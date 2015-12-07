@@ -41,6 +41,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 */
 	public IColor toIColor(T t);
 
+	public T mean(T t1, T t2);
+
 	public IColoredString<T> translate(IColoredString<? extends IColor> cs);
 
 	public T getColor(IColorProvider icp);
@@ -157,6 +159,12 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public IColor toIColor(T t) {
 			return new IColor.Impl(getRed(t), getGreen(t), getBlue(t), getAlpha(t));
+		}
+
+		@Override
+		public T mean(T t1, T t2) {
+			return get((getRed(t1) + getRed(t2) / 2), (getGreen(t1) + getGreen(t2) / 2),
+					(getBlue(t1) + getBlue(t2) / 2), (getAlpha(t1) + getAlpha(t2) / 2));
 		}
 
 		@Override

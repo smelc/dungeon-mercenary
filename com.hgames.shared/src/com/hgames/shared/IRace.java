@@ -51,7 +51,7 @@ public interface IRace extends Serializable {
 	public static final IRace DWARF = new RaceBuilder("dwarf").build();
 	public static final IRace ELF = new RaceBuilder("elf").setDelay(BASE_DELAY - 10)
 			.setSightDistance(BASE_SIGHT_DISTANCE + 2).setIntelligence(Intelligence.SMART).build();
-	public static final IRace GOBLIN = new RaceBuilder("goblin").setIntelligence(Intelligence.SMART).build();
+	public static final IRace GOBLIN_OR_ORC = new RaceBuilder("goblin").setIntelligence(Intelligence.SMART).build();
 	public static final IRace HUMAN = new RaceBuilder("human").build();
 	public static final IRace RAT = new RaceBuilder("rat").setIntelligence(Intelligence.DUMB).build();
 	/** The race for most monsters */

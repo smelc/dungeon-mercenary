@@ -17,6 +17,10 @@ public class Inventories {
 	public static final Inventory KOBOLD_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 4, 1)));
 
+	/* 7 -> 10 damage */
+	public static final Inventory ORC_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(6, 4, 1)));
+
 	/* 1 -> 3 damage */
 	public static final Inventory RAT_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 3, 1)));

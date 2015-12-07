@@ -3,8 +3,10 @@ package com.hgames.shared.item;
 import com.hgames.shared.Game;
 import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.Utils;
+import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 
 /**
  * What happens when something is done with a potion.
@@ -41,6 +43,17 @@ public class PotionSolver extends ItemSolver<Potion> {
 			game.writeInInfoPanel(game.getGlobal().messages.yourWoundsInstantlyHeal(), null);
 			/* No need to redraw the info panel, it has been done already */
 			return new RedrawNeeds(true, false, true, false);
+		case FURY: {
+			Attributes attrs = ae.getAttributes();
+			if (attrs == null) {
+				attrs = Attributes.newEmpty();
+				ae.setAttributes(attrs);
+			}
+			attrs.addTemporaryEffect(TemporaryEffectKind.FURY);
+			/* Require to put lights */
+			game.putMapsForPlayers(true);
+			return new RedrawNeeds(true, true, false, false);
+		}
 		}
 		throw Utils.newUnmatchedISE(item.getPotionKind());
 	}

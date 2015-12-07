@@ -148,12 +148,15 @@ public interface IAttackSolver<T> {
 			if (wounded.isDead())
 				/* Nothing to do */
 				return;
+			final int attackerFury = IAnimateElement.Util.getFuryLevel(attacker);
+			final int woundedFury = IAnimateElement.Util.getFuryLevel(wounded);
+			final int correctedDamage = (damage * (1 + attackerFury)) / (1 + woundedFury);
 			final int before = wounded.getHealth();
-			final int after = before - damage;
+			final int after = before - correctedDamage;
 			wounded.setHealth(after);
 			final Coord c = wounded.toCoord();
 			if (spatter)
-				contributeSpatter(c, damage, Direction.toGoTo(attacker.toCoord(), c));
+				contributeSpatter(c, correctedDamage, Direction.toGoTo(attacker.toCoord(), c));
 			if (wounded.isDead())
 				addKill(wounded);
 			else {
@@ -257,7 +260,6 @@ public interface IAttackSolver<T> {
 		protected void contributeSpatter(Coord where, int damages, @Nullable Direction d) {
 			addSpatter(new Spatter(where, damages < 7 ? 1 : (damages / 7), d));
 		}
-
 	}
 
 	/**
