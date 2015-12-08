@@ -74,6 +74,11 @@ public class ItemSolver<T extends Item> {
 			removeFromInventory();
 			game.writeInInfoPanel(game.getGlobal().messages.youDrop(item), null);
 			dropped |= true;
+			/*
+			 * It is required to redraw the symbol when item isn't dropped below
+			 * the player
+			 */
+			game.putMapsForPlayers(!first);
 			return new RedrawNeeds(true, !first, false, false);
 		}
 

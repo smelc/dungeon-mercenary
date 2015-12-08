@@ -249,6 +249,11 @@ public interface IMessages {
 
 	public String yourWoundsInstantlyHeal();
 
+	/**
+	 * @return The text displayed when a potion of fury is drunk.
+	 */
+	public String forgettingAllYourWoundsYouEnterARagingFury();
+
 	public String cellSize(int cellSize);
 
 	/**

@@ -1,6 +1,6 @@
 package com.hgames.shared.panel;
 
-import java.util.List;
+import java.util.Collection;
 
 import com.hgames.shared.gridelement.IAnimateElement;
 
@@ -16,7 +16,7 @@ public interface IStatusPanel {
 	 * 
 	 * @param monsters
 	 */
-	public void putMonsters(List<IAnimateElement> monsters);
+	public void putMonsters(Collection<? extends IAnimateElement> monsters);
 
 	/**
 	 * Erases the monsters-part of the panel.

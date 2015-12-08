@@ -49,6 +49,7 @@ public class PotionSolver extends ItemSolver<Potion> {
 				attrs = Attributes.newEmpty();
 				ae.setAttributes(attrs);
 			}
+			game.writeInInfoPanel(game.getGlobal().messages.forgettingAllYourWoundsYouEnterARagingFury(), null);
 			attrs.addTemporaryEffect(TemporaryEffectKind.FURY);
 			/* Require to put lights */
 			game.putMapsForPlayers(true);

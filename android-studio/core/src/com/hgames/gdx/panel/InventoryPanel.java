@@ -94,7 +94,7 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 			/* A placeholder */
 			return;
 
-		System.out.println("Selected " + content.get(i).display.toString());
+		Global.log(Tags.MENUS, "Selected " + content.get(i).display.toString());
 
 		final List<IColoredString<Color>> text = getButtonsTextFor(item);
 

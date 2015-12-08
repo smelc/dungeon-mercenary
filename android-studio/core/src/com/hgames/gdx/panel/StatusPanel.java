@@ -1,5 +1,8 @@
 package com.hgames.gdx.panel;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
@@ -91,7 +94,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	}
 
 	@Override
-	public void putMonsters(List<IAnimateElement> monsters) {
+	public void putMonsters(Collection<? extends IAnimateElement> monsters) {
 		final int nb = monsters.size();
 		if (nb <= gridHeight) {
 			/* Display them vertically */
@@ -104,6 +107,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 				putMonstersVertically(0, monstersWidth, monsters);
 			} else {
 				int nbColumns = 2;
+				final List<IAnimateElement> monstersList = new ArrayList<IAnimateElement>(monsters);
 				while (nbColumns < monstersWidth) {
 					final int columnWidth = monstersWidth / nbColumns;
 					if (nb <= nbColumns * gridHeight) {
@@ -119,7 +123,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 								 */
 								final int margin = c == nbColumns - 1 ? 0 : 1;
 								putMonsterHealthBar(c * columnWidth, y, columnWidth - margin,
-										monsters.get(j));
+										monstersList.get(j));
 								j++;
 							}
 							c++;
@@ -190,12 +194,13 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	 *            The width for the display
 	 * @param monsters
 	 */
-	private void putMonstersVertically(int x, int width, List<IAnimateElement> monsters) {
-		final int bound = monsters.size();
-		for (int y = 0; y < gridHeight && y < bound; y++) {
-			final IAnimateElement monster = monsters.get(y);
+	private void putMonstersVertically(int x, int width, Collection<? extends IAnimateElement> monsters) {
+		final Iterator<? extends IAnimateElement> it = monsters.iterator();
+		int y = 0;
+		while (it.hasNext() && y < gridHeight) {
 			/* +1 for the player/monster margin */
-			putHealthBar(monster, playerWidth + x + 1, y, width);
+			putHealthBar(it.next(), playerWidth + x + 1, y, width);
+			y++;
 		}
 	}
 

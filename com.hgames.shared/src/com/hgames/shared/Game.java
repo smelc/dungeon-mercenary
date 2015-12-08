@@ -15,7 +15,6 @@ import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.gridelement.IStackedGridElements;
@@ -590,17 +589,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	protected void putMonstersPartInStatusPanel() {
-		final List<IGridElement> seens = current.getSeensByPlayers();
-		final List<IAnimateElement> toShowInStatusPanel = new ArrayList<IAnimateElement>(16);
-		final int bound = seens.size();
-		for (int i = 0; i < bound; i++) {
-			final IGridElement ge = seens.get(i);
-			if (ge.isDead() || !(ge instanceof IAnimateElement))
-				continue;
-			toShowInStatusPanel.add((IAnimateElement) ge);
-		}
 		statusPanel.clearMonsters();
-		statusPanel.putMonsters(toShowInStatusPanel);
+		statusPanel.putMonsters(current.getMonstersSeensByPlayers());
 	}
 
 	protected LevelInput<T> buildLevelInput() {

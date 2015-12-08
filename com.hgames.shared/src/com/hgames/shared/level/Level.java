@@ -34,7 +34,6 @@ import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.Kind;
 import com.hgames.shared.gridelement.IStackedGridElements.Wall;
@@ -132,13 +131,6 @@ public class Level<T> implements Serializable {
 	 * transient.
 	 */
 	protected final Map<ITeam, HashSet<Coord>> teamToCoords = new HashMap<ITeam, HashSet<Coord>>(2);
-
-	/**
-	 * All {@link IGridElement}s in this level, excluding players and
-	 * uninteresting walls. Does not include dead monsters. XXX could be
-	 * transient.
-	 */
-	private ArrayList<IGridElement> allElements = new ArrayList<IGridElement>(64);
 
 	/** The last result of the computation of the player's fov */
 	protected transient @Nullable double[][] playersFOV;
@@ -259,8 +251,6 @@ public class Level<T> implements Serializable {
 		placeChests(stable, lg.getNumberOfChests(depth), iig);
 
 		this.monsters = placeMonsters(stable, lg);
-
-		allElements.addAll(monsters);
 
 		if (lg.placeStartingRack(depth))
 			placeStartingRack(lg, stable, iig);
@@ -492,8 +482,6 @@ public class Level<T> implements Serializable {
 	 */
 	public void killedJustNow(IAnimateElement monster) {
 		assert monster.getHealth() <= 0;
-		/* Remove from interesting elements */
-		allElements.remove(monster);
 		if (!monster.isPlayer()) {
 			final boolean rmed = teamToCoords.get(monster.getTeam()).remove(monster.toCoord());
 			if (!rmed)
@@ -594,7 +582,8 @@ public class Level<T> implements Serializable {
 
 		T light;
 		{
-			@Nullable IColor c = opts.getLighting();
+			@Nullable
+			IColor c = opts.getLighting();
 			light = c == null ? null : colorCenter.get(c);
 		}
 
@@ -643,18 +632,16 @@ public class Level<T> implements Serializable {
 	 *         other players, and walls. The result is freshly backed for the
 	 *         caller, that can do whatever he wants with it.
 	 */
-	public List<IGridElement> getSeensByPlayers() {
+	public Set<IAnimateElement> getMonstersSeensByPlayers() {
 		if (playersFOV == null)
 			/* We're initializing, we don't care */
-			return Collections.emptyList();
+			return Collections.emptySet();
 
-		final List<IGridElement> result = new ArrayList<IGridElement>(32);
+		final Set<IAnimateElement> result = new HashSet<IAnimateElement>(16);
 
-		final int bound = allElements.size();
-		for (int i = 0; i < bound; i++) {
-			final IGridElement ge = allElements.get(i);
-			if (0 < playersFOV[ge.getX()][ge.getY()])
-				result.add(ge);
+		for (IAnimateElement monster : monsters) {
+			if (!monster.isDead() && 0 < playersFOV[monster.getX()][monster.getY()])
+				result.add(monster);
 		}
 
 		return result;
@@ -1097,7 +1084,6 @@ public class Level<T> implements Serializable {
 								.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item), null);
 						grid.set(x, y, novel);
 						chests.add(walkable);
-						allElements.add(novel.ge);
 						Global.log(Tags.GENERATION,
 								"Placed a chest at " + x + "," + y + " containing " + item);
 						continue nextChest;
@@ -1133,8 +1119,6 @@ public class Level<T> implements Serializable {
 	}
 
 	/**
-	 * This method contributes to {@link #allElements}.
-	 * 
 	 * @return Whether {@code ae} could be added.
 	 */
 	private boolean addWalkerAt(IAnimateElement ae, Coord c) {
@@ -1287,10 +1271,6 @@ public class Level<T> implements Serializable {
 	/**
 	 * Prefer calling {@link #addWalkerAt(IAnimateElement, Coord)} if
 	 * {@code this} isn't initializing.
-	 * 
-	 * <p>
-	 * This method contributes to {@link #allElements}.
-	 * </p>
 	 */
 	private void setWalker(Grid g, Coord p, IAnimateElement e) {
 		e.setXY(p.x, p.y);
@@ -1299,8 +1279,6 @@ public class Level<T> implements Serializable {
 		final IStackedGridElements novel = ((IStackedGridElements.Stackable) sge).addWalkerOrRider(e);
 		g.set(p.x, p.y, novel);
 		contributeToTeamToCoords(e);
-		if (!e.isPlayer())
-			allElements.add(e);
 	}
 
 	private void contributeToTeamToCoords(IAnimateElement e) {

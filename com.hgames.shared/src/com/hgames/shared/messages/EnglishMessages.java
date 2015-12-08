@@ -662,6 +662,11 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String forgettingAllYourWoundsYouEnterARagingFury() {
+		return "Forgetting all your wounds, you enter a raging fury";
+	}
+
+	@Override
 	public String presentPotionKind(PotionKind pKind) {
 		switch (pKind) {
 		case HEALTH:
