@@ -13,9 +13,11 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.SpellBook;
 import com.hgames.shared.attack.SpellBook.WizardLevel;
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.group.IGroup;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.TemporaryEffect;
@@ -134,11 +136,34 @@ public interface IAnimateElement extends IGridElement {
 				return attrs.getFuryLevel();
 		}
 
+		public static boolean isParalyzed(IAnimateElement ae) {
+			final Attributes attrs = ae.getAttributes();
+			if (attrs == null || attrs.effects == null)
+				return false;
+			else
+				return attrs.isParalyzed();
+		}
+
+		public static @Nullable IColor getLightUnderFow(IAnimateElement ae) {
+			final Attributes attrs = ae.getAttributes();
+			if (attrs == null || attrs.effects == null)
+				return null;
+			final int level = attrs.getParalysisLevel();
+			if (level == 0)
+				return null;
+			else {
+				final IColor base = RunicKind.PARALYSIS.getColor();
+				final int opacity = Math.min(255, 50 + (level * 25));
+				return IColor.Impl.setAlpha(base, opacity);
+			}
+		}
+
 		public static void tickTurn(IAnimateElement ae) {
 			final Attributes attrs = ae.getAttributes();
 			if (attrs != null)
 				attrs.tickTurn();
 		}
+
 	}
 
 	/**
@@ -410,22 +435,47 @@ public interface IAnimateElement extends IGridElement {
 			}
 		}
 
-		public void addTemporaryEffect(TemporaryEffectKind tek) {
+		/**
+		 * @param tek
+		 * @param duration
+		 *            The duration to use, or something negative if
+		 *            {@link TemporaryEffectKind#getDuration()} must be used.
+		 */
+		public void addTemporaryEffect(TemporaryEffectKind tek, int duration) {
 			if (effects == null)
 				effects = new EnumMap<TemporaryEffectKind, TemporaryEffect>(TemporaryEffectKind.class);
 			TemporaryEffect te = effects.get(tek);
 			if (te == null) {
-				te = new TemporaryEffect(tek);
+				te = new TemporaryEffect(tek, duration);
 				effects.put(tek, te);
 			} else
-				te.addNewEffect();
+				te.addNewEffect(duration);
 		}
 
 		public int getFuryLevel() {
 			if (effects == null)
 				return 0;
-			final TemporaryEffect te = effects.get(TemporaryEffectKind.FURY);
-			return te == null ? 0 : te.nbActive();
+			else {
+				final TemporaryEffect te = effects.get(TemporaryEffectKind.FURY);
+				return te == null ? 0 : te.nbActive();
+			}
+		}
+
+		public boolean isParalyzed() {
+			return 0 < getParalysisLevel();
+		}
+
+		public int getParalysisLevel() {
+			if (effects == null)
+				return 0;
+			else {
+				final TemporaryEffect te = effects.get(TemporaryEffectKind.PARALYSIS);
+				return te == null ? 0 : te.nbActive();
+			}
+		}
+
+		public void wipeOutTemporaryEffects() {
+			this.effects = null;
 		}
 	}
 

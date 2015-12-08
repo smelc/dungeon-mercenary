@@ -114,6 +114,11 @@ public interface IRunic extends Item {
 		public static int forceFlyingDamages(int flyingDistance) {
 			return flyingDistance * 3;
 		}
+
+		public static int getParalysisDuration(int level) {
+			/* +1 required, because we tick turns before resolving them */
+			return level == 0 ? 0 : level + 1;
+		}
 	}
 
 	/**

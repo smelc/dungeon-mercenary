@@ -44,13 +44,11 @@ public class PotionSolver extends ItemSolver<Potion> {
 			/* No need to redraw the info panel, it has been done already */
 			return new RedrawNeeds(true, false, true, false);
 		case FURY: {
-			Attributes attrs = ae.getAttributes();
-			if (attrs == null) {
-				attrs = Attributes.newEmpty();
-				ae.setAttributes(attrs);
-			}
-			game.writeInInfoPanel(game.getGlobal().messages.forgettingAllYourWoundsYouEnterARagingFury(), null);
-			attrs.addTemporaryEffect(TemporaryEffectKind.FURY);
+			final Attributes attrs = ae.getAttributes();
+			game.writeInInfoPanel(game.getGlobal().messages.forgettingAllYourWoundsYouEnterARagingFury(),
+					null);
+			attrs.addTemporaryEffect(TemporaryEffectKind.FURY,
+					/* Use Fury.getDuration() */-1);
 			/* Require to put lights */
 			game.putMapsForPlayers(true);
 			return new RedrawNeeds(true, true, false, false);

@@ -91,6 +91,10 @@ public class MonsterTurnEvent<T> implements IEvent {
 		 */
 		IAnimateElement.Util.tickTurn(monster);
 
+		if (IAnimateElement.Util.isParalyzed(monster))
+			/* Easy */
+			return;
+
 		final Level<?> level = game.getCurrentLevel();
 		if (level == null)
 			return;

@@ -205,6 +205,21 @@ public interface IMessages {
 	public String theFooGrimacesAsHeHitsTheShieldOfBlah(IAnimateElement attacker, IAnimateElement attacked);
 
 	/**
+	 * @param ae
+	 * @return A string telling that {@code ae} is paralyzed
+	 */
+	public String theFooIsParalysed(IAnimateElement ae);
+
+	/**
+	 * @param ae
+	 * @param defender
+	 * @return The string telling that {@code ae} gets paralyzed because he
+	 *         lands a blow on {@code defender}'s shield, that has a runic of
+	 *         paralysis.
+	 */
+	public String theFooHitsTheShieldOfAndGetsParalysed(IAnimateElement ae, IAnimateElement defender);
+
+	/**
 	 * @param dies
 	 *            Whether {@code blownAway} dies.
 	 */

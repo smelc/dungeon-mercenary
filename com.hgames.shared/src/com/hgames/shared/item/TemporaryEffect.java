@@ -23,10 +23,16 @@ public class TemporaryEffect implements Serializable {
 
 	private static final long serialVersionUID = 2530324338275279071L;
 
-	public TemporaryEffect(TemporaryEffectKind kind) {
+	/**
+	 * @param kind
+	 * @param duration
+	 *            The duration to use, or something negative if
+	 *            {@link TemporaryEffectKind#getDuration()} must be used.
+	 */
+	public TemporaryEffect(TemporaryEffectKind kind, int duration) {
 		this.kind = kind;
 		this.inProgress = new LinkedList<Integer>();
-		final int nbTurns = kind.getDuration();
+		final int nbTurns = duration < 0 ? kind.getDuration() : duration;
 		if (0 < nbTurns)
 			this.inProgress.add(nbTurns);
 	}
@@ -41,8 +47,13 @@ public class TemporaryEffect implements Serializable {
 		}
 	}
 
-	public void addNewEffect() {
-		this.inProgress.add(kind.getDuration());
+	/**
+	 * @param duration
+	 *            The duration to use, or something negative if
+	 *            {@link TemporaryEffectKind#getDuration()} must be used.
+	 */
+	public void addNewEffect(int duration) {
+		this.inProgress.add(duration < 0 ? kind.getDuration() : duration);
 	}
 
 	/**
@@ -67,12 +78,14 @@ public class TemporaryEffect implements Serializable {
 	 * @author smelC
 	 */
 	public static enum TemporaryEffectKind {
-		FURY;
+		FURY, PARALYSIS;
 
 		public int getDuration() {
 			switch (this) {
 			case FURY:
 				return 10;
+			case PARALYSIS:
+				throw new IllegalStateException("getDuration() should not be called on " + this);
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

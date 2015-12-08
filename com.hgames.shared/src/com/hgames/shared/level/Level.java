@@ -484,6 +484,12 @@ public class Level<T> implements Serializable {
 			if (!rmed)
 				System.err.println("Monster's position wasn't correctly in the cache");
 		}
+		/*
+		 * So that dead monsters aren't paralyzed, poisoned, etc. It would
+		 * affect the display of corpses otherwise (when debug is ON). And it is
+		 * anyway a good practice, in case the corpse is reused.
+		 */
+		monster.getAttributes().wipeOutTemporaryEffects();
 		grid.killedJustNow(monster);
 	}
 
@@ -596,6 +602,13 @@ public class Level<T> implements Serializable {
 					/* visible or known element */
 					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy]) : knownUnseenFow;
 					final IColorProvider icp = stackedElements[mapx][mapy].getFGColorProvider();
+					/* Lights under fow */
+					if (icp instanceof IAnimateElement) {
+						final IColor luf = IAnimateElement.Util.getLightUnderFow((IAnimateElement) icp);
+						layers.lightsUnderFow[x][y] = luf == null ? null : colorCenter.get(luf);
+					} else
+						layers.lightsUnderFow[x][y] = null;
+					/* Foreground */
 					layers.symColors[x][y] = icp == null ? colorCenter.getWhite() : colorCenter.getColor(icp);
 					layers.symbols[x][y] = charMap[mapx][mapy];
 					/* The background color */
@@ -615,6 +628,7 @@ public class Level<T> implements Serializable {
 					layers.bgColors[x][y] = colorCenter.getBlack();
 					layers.symColors[x][y] = colorCenter.getBlack();
 					layers.symbols[x][y] = ' ';
+					layers.lightsUnderFow[x][y] = null;
 					layers.fow[x][y] = colorCenter.getTransparent();
 				}
 				layers.lights[x][y] = light;
@@ -1336,14 +1350,18 @@ public class Level<T> implements Serializable {
 	 */
 	public static final class Layers<T> {
 
+		/** Background */
 		public final T[][] bgColors;
-		/** Fog of war */
-		public final T[][] fow;
-		/** Fog of war */
-		public final T[][] lights;
+		/** Foreground */
+		public final char[][] symbols;
 		/** Colors of symbols */
 		public final T[][] symColors;
-		public final char[][] symbols;
+		/** Lights under the fog of war */
+		public final T[][] lightsUnderFow;
+		/** Fog of war */
+		public final T[][] fow;
+		/** Global lights */
+		public final T[][] lights;
 
 		/**
 		 * An empty instance.
@@ -1356,13 +1374,18 @@ public class Level<T> implements Serializable {
 		 *            An array forgotten by the caller.
 		 * @param c3
 		 *            An array forgotten by the caller.
+		 * @param c4
+		 *            An array forgotten by the caller.
+		 * @param c5
+		 *            An array forgotten by the caller.
 		 */
-		public Layers(int width, int height, T[][] c1, T[][] c2, T[][] c3, T[][] c4) {
+		public Layers(int width, int height, T[][] c1, T[][] c2, T[][] c3, T[][] c4, T[][] c5) {
 			this.bgColors = c1;
-			this.fow = c2;
-			this.lights = c3;
-			this.symColors = c4;
+			this.symColors = c2;
 			this.symbols = new char[width][height];
+			this.lightsUnderFow = c3;
+			this.fow = c4;
+			this.lights = c5;
 		}
 
 		/**

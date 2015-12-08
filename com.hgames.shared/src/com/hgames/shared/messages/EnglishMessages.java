@@ -529,6 +529,41 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String theFooIsParalysed(IAnimateElement ae) {
+		if (ae.isPlayer())
+			return "You're paralyzed!";
+		else {
+			final StringBuilder result = new StringBuilder();
+			result.append("The ");
+			result.append(presentMonsterKind(ae.getMonsterKind()));
+			result.append(" is paralyzed!");
+			return result.toString();
+		}
+	}
+
+	@Override
+	public String theFooHitsTheShieldOfAndGetsParalysed(IAnimateElement ae, IAnimateElement defender) {
+		final StringBuilder result = new StringBuilder();
+		if (ae.isPlayer()) {
+			result.append("You hit ");
+		} else {
+			result.append("The ");
+			result.append(presentMonsterKind(ae.getMonsterKind()));
+			result.append(" hits ");
+		}
+		if (defender.isPlayer())
+			result.append(" your shield and gets paralyzed!");
+		else {
+			result.append("the ");
+			final String mkind = presentMonsterKind(defender.getMonsterKind());
+			result.append(mkind);
+			result.append(endsWithS(mkind) ? "'" : "'s");
+			result.append(" shield and gets paralyzed!");
+		}
+		return result.toString();
+	}
+
+	@Override
 	public String crashesAgainstTheWall(IAnimateElement blownAway, boolean dies) {
 		String start;
 		final String mp = presentMonsterKind(blownAway.getMonsterKind());

@@ -29,8 +29,10 @@ public class DrawOptions {
 	public @Nullable IColor getLighting() {
 		if (infuriation == 0)
 			return null;
-		final int opacity = Math.min(255, 50 + (infuriation * 25));
-		return new IColor.Impl(255, 0, 0, opacity);
+		else {
+			final int opacity = Math.min(255, 50 + (infuriation * 25));
+			return new IColor.Impl(255, 0, 0, opacity);
+		}
 	}
 
 	public static DrawOptions create(IAnimateElement ae) {

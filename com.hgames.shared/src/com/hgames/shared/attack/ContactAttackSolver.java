@@ -26,6 +26,7 @@ import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.Shield;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 
@@ -155,11 +156,14 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final IMessages msgs = game.getGlobal().messages;
 
 		final int base = getBaseDamage(stable, w);
-		final float multiplier = w == null ? 1 : getSlayingDamageMultiplier(attacker, w, attacked);
-		final int damage = Math.round(multiplier * base);
+		/* slaying multiplier */
+		final float smultiplier = w == null ? 0 : getSlayingDamageMultiplier(attacker, w, attacked);
+		/* paralysis multiplier: paralyzed enemies takes triple damages */
+		final int pmultiplier = IAnimateElement.Util.isParalyzed(attacked) ? 3 : 0;
+		final int damage = Math.round(((1 + pmultiplier) + smultiplier) * base);
 
 		if (0 < damage) {
-			if (multiplier <= 1)
+			if (smultiplier == 0)
 				addInfo(IColoredString.Impl.<T> create(msgs.dealtDamageWithTo(attacker, w, attacked), null));
 			/* else 'getSlayingDamageMultiplier' showed a message */
 			doDamages(attacker, attacked, damage, true);
@@ -167,6 +171,16 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 		handleLightning(Item.Util.getLevel(w, RunicKind.LIGHTNING), stable, true);
 
+		/*
+		 * Paralysis gets resolved after its multiplying modifier. Yep,
+		 * otherwise it would be overkill.
+		 */
+		handleParalysis(Item.Util.getLevel(w, RunicKind.PARALYSIS), stable, true);
+
+		/*
+		 * Because force is resolved after paralysis, it can send flying a
+		 * paralyzed monster. Kickass!
+		 */
 		handleForce(Item.Util.getLevel(w, RunicKind.FORCE), stable, true, w);
 	}
 
@@ -221,6 +235,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				}
 				continue;
 			case PARALYSIS:
+				handleParalysis(Item.Util.getLevel(shield, RunicKind.PARALYSIS), stable, false);
+				continue;
 			case POISON:
 			case VAMPIRISM:
 				Global.log(Tags.GAME, "TODO: Implement me: runic " + runic.getRunicKind() + " for shields");
@@ -362,8 +378,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final IRunic r = w.getRunicOfKind(weakness);
 		final int level = r == null ? 0 : r.getLevel();
 		if (0 < level) {
-			addInfo(game.getGlobal().messages.yourFooGlowsAsYouHitTheBlah(dealer, w, weakness, hit),
-					null);
+			addInfo(game.getGlobal().messages.yourFooGlowsAsYouHitTheBlah(dealer, w, weakness, hit), null);
 			return getSlayingDamageMultiplier(level);
 		} else
 			return 1f;
@@ -582,6 +597,28 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				if (!hit.isDead())
 					game.getCurrentLevel().move(hit, cur);
 			}
+		}
+	}
+
+	private void handleParalysis(int level, RNG stable, boolean attack) {
+		if (level <= 0)
+			return;
+		final IAnimateElement hit = attack ? attacked : attacker;
+		if (hit.isDead())
+			/* Nothing to do */
+			return;
+		final IAnimateElement dealer = attack ? attacker : attacked;
+
+		final int roll = stable.nextInt(101);
+		if (roll <= IRunic.Util.geometricProbability(level)) {
+			/* Paralysis triggers! */
+			hit.getAttributes().addTemporaryEffect(TemporaryEffectKind.PARALYSIS,
+					IRunic.Util.getParalysisDuration(level));
+			final IMessages msgs = game.getGlobal().messages;
+			if (attack)
+				addInfo(msgs.theFooIsParalysed(hit), null);
+			else
+				addInfo(msgs.theFooHitsTheShieldOfAndGetsParalysed(hit, dealer), null);
 		}
 	}
 

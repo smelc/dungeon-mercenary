@@ -36,7 +36,6 @@ import com.hgames.shared.panel.AbstractInfoPanel;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.player.KillList;
-import com.hgames.shared.player.PlayerAIState;
 import com.hgames.shared.player.Players;
 import com.hgames.shared.scheduling.IEvent;
 import com.hgames.shared.scheduling.MonsterArrivalEvent;
@@ -415,15 +414,20 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		/* Foreground map */
 		map.fg.put(layers.symbols, layers.symColors);
 
+		final T transparent = colorCenter.getTransparent();
+
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 
 				final T lt = layers.lights[x][y];
-				map.lights.put(x, y, lt == null ? colorCenter.getTransparent() : lt);
+				map.lights.put(x, y, lt == null ? transparent : lt);
 
 				/* fog of war */
 				if (fow)
 					map.fow.put(x, y, layers.fow[x][y]);
+
+				final T ltuf = layers.lightsUnderFow[x][y];
+				map.lightsUnderFow.put(x, y, ltuf == null ? transparent : ltuf);
 
 				/* background */
 				map.bg.put(x, y, layers.bgColors[x][y]);
@@ -652,7 +656,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final int infoPanelHeight = sizeManager.getInfoPanelCellsHeight();
 
 		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG), buildMapPanel(MapPanels.Kind.FG),
-				buildMapPanel(MapPanels.Kind.LIGHTS), buildMapPanel(MapPanels.Kind.FOW));
+				buildMapPanel(MapPanels.Kind.LIGHTS_UNDER_FOW), buildMapPanel(MapPanels.Kind.FOW),
+				buildMapPanel(MapPanels.Kind.LIGHTS));
 
 		final AbstractInfoPanel<T> existing = this.infoPanel;
 
@@ -751,7 +756,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final int height = sizeManager.getVisibleVerticallCellsOfMap();
 		return new Layers<T>(width, height, buildFreshColorArray(width, height),
 				buildFreshColorArray(width, height), buildFreshColorArray(width, height),
-				buildFreshColorArray(width, height));
+				buildFreshColorArray(width, height), buildFreshColorArray(width, height));
 	}
 
 	private <U> boolean hasVisibleMapSize(U[][] objs) {
@@ -803,28 +808,41 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		/** The panel for the foreground (symbols and their colors) */
 		protected final ISquidPanel<T> fg;
 
-		/** Lighting panel */
-		protected final ISquidPanel<T> lights;
+		/** Lighting panel under the fog of war */
+		protected final ISquidPanel<T> lightsUnderFow;
 
 		/** Fog of war panel */
 		protected final ISquidPanel<T> fow;
 
-		protected final List<Coord> lastChargeLights;
+		/** Lighting panel */
+		protected final ISquidPanel<T> lights;
 
-		public MapPanels(ISquidPanel<T> bg, ISquidPanel<T> fg, ISquidPanel<T> lights, ISquidPanel<T> fow) {
+		public MapPanels(ISquidPanel<T> bg, ISquidPanel<T> fg, ISquidPanel<T> lightsUnderFow,
+				ISquidPanel<T> fow, ISquidPanel<T> lights) {
 			this.bg = bg;
 			this.fg = fg;
-			this.lights = lights;
+			this.lightsUnderFow = lightsUnderFow;
 			this.fow = fow;
-
-			this.lastChargeLights = Utils.newArrayListWithCapacity(PlayerAIState.CHARGE_LENGTH);
+			this.lights = lights;
 		}
 
 		/**
 		 * @author Clément Hurlin
 		 */
 		public static enum Kind {
-			BG, FG, LIGHTS, FOW
+			/** The background, it is opaque */
+			BG,
+			/** The foreground */
+			FG,
+			/** The lighting, under the fog of war */
+			LIGHTS_UNDER_FOW,
+			/** The fog of war */
+			FOW,
+			/**
+			 * The global lighting, typically affects the whole map (such as
+			 * fury)
+			 */
+			LIGHTS
 		}
 	}
 }

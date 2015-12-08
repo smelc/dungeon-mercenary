@@ -65,6 +65,8 @@ public final class GDXGame extends Game<Color> {
 	@Nullable
 	SquidPanel mapFGPanel;
 
+	protected @Nullable SquidPanel mapLightsPanelUnderFow;
+
 	protected @Nullable SquidPanel mapLightsPanel;
 
 	@Nullable
@@ -422,8 +424,9 @@ public final class GDXGame extends Game<Color> {
 
 		mapBGPanel = null;
 		mapFGPanel = null;
-		mapLightsPanel = null;
+		mapLightsPanelUnderFow = null;
 		mapFowPanel = null;
+		mapLightsPanel = null;
 
 		/* It got disposed by 'stage.dispose()' */
 		menus.extraPanel = null;
@@ -452,10 +455,12 @@ public final class GDXGame extends Game<Color> {
 			return mapBGPanel.getTextCellFactory();
 		else if (mapFGPanel != null)
 			return mapFGPanel.getTextCellFactory();
-		else if (mapLightsPanel != null)
-			return mapLightsPanel.getTextCellFactory();
+		else if (mapLightsPanelUnderFow != null)
+			return mapLightsPanelUnderFow.getTextCellFactory();
 		else if (mapFowPanel != null)
 			return mapFowPanel.getTextCellFactory();
+		else if (mapLightsPanel != null)
+			return mapLightsPanel.getTextCellFactory();
 		else
 			return null;
 	}
@@ -470,11 +475,14 @@ public final class GDXGame extends Game<Color> {
 		case FG:
 			mapFGPanel = sp;
 			break;
-		case LIGHTS:
-			mapLightsPanel = sp;
+		case LIGHTS_UNDER_FOW:
+			mapLightsPanelUnderFow = sp;
 			break;
 		case FOW:
 			mapFowPanel = sp;
+			break;
+		case LIGHTS:
+			mapLightsPanel = sp;
 			break;
 		}
 		return sp;
@@ -550,7 +558,8 @@ public final class GDXGame extends Game<Color> {
 
 	private boolean hasActiveAnimations() {
 		return mapBGPanel.hasActiveAnimations() || mapFGPanel.hasActiveAnimations()
-				|| mapFowPanel.hasActiveAnimations() || mapLightsPanel.hasActiveAnimations();
+				|| mapLightsPanelUnderFow.hasActiveAnimations() || mapFowPanel.hasActiveAnimations()
+				|| mapLightsPanel.hasActiveAnimations();
 	}
 
 	private void initLayout() {
@@ -564,8 +573,9 @@ public final class GDXGame extends Game<Color> {
 
 			mapGroup.addActorAt(0, mapBGPanel);
 			mapGroup.addActorAt(1, mapFGPanel);
-			mapGroup.addActorAt(2, mapFowPanel);
-			mapGroup.addActorAt(3, mapLightsPanel);
+			mapGroup.addActorAt(2, mapLightsPanelUnderFow);
+			mapGroup.addActorAt(3, mapFowPanel);
+			mapGroup.addActorAt(4, mapLightsPanel);
 
 			hip = MapInputListener.create(this);
 			mapGroup.addListener(MapInputListener.create(this));
