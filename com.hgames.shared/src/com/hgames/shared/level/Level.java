@@ -59,7 +59,6 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.LOS;
 import squidpony.squidgrid.iterator.SquidIterator;
 import squidpony.squidgrid.iterator.SquidIterators;
-import squidpony.squidgrid.mapping.DungeonGenerator;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
@@ -183,9 +182,7 @@ public class Level<T> implements Serializable {
 
 		final IGridConfiguration config = lg.getGridConfig(depth);
 
-		final DungeonGenerator dg = new DungeonGenerator(width, height).addWater(lg.getWaterPercentage())
-				.addGrass(lg.getGrassPercentage(depth)).addDoors(lg.getDoorsPercentage(depth), true);
-		this.rawMap = dg.generate();
+		this.rawMap = lg.getRawMap(stable, depth);
 
 		this.grid = createNewMonsterLessGrid(stable, detail, config, lg.getTorchDistribution());
 

@@ -34,6 +34,11 @@ public class AMALevelGenerator implements LevelGenerator {
 	}
 
 	@Override
+	public char[][] getRawMap(RNG stable, int depth) {
+		return new AMAMapGenerator().getRawMap(stable, depth);
+	}
+
+	@Override
 	public IGridConfiguration getGridConfig(int depth) {
 		return IGridConfiguration.DEFAULT_CONFIG;
 	}
@@ -51,32 +56,6 @@ public class AMALevelGenerator implements LevelGenerator {
 	@Override
 	public double getTorchesRadius() {
 		return 12;
-	}
-
-	@Override
-	public int getWaterPercentage() {
-		return 0;
-	}
-
-	@Override
-	public int getGrassPercentage(int depth) {
-		int result = 15;
-		if (2 <= depth && depth <= 4)
-			result += (depth - 1) * 5;
-		return result;
-	}
-
-	@Override
-	public int getDoorsPercentage(int depth) {
-		int result = 50;
-		if (2 <= depth && depth <= 4)
-			result -= (depth - 1) * 10;
-		return result;
-	}
-
-	@Override
-	public long getDecorationWaitingTime(int depth) {
-		return 1000L;
 	}
 
 	@Override
@@ -104,9 +83,9 @@ public class AMALevelGenerator implements LevelGenerator {
 					return result;
 				}
 			};
-		else if (depth <= Level.STARTING_DEPTH + 2 /* 3 */)
+		else if (depth <= Level.STARTING_DEPTH + 2 /* 2->3 */)
 			return FirstDepthsMonsterGenerator.create(mf, depth);
-		else if (depth <= Level.STARTING_DEPTH + 5 /* 6 */)
+		else if (depth <= Level.STARTING_DEPTH + 5 /* 4->6 */)
 			return SecondMonsterGenerator.create(mf, depth);
 		else
 			throw new IllegalStateException("No monster generator for depth " + depth);

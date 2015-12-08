@@ -5,6 +5,8 @@ import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.monster.IMonsterGenerator;
 
+import squidpony.squidmath.RNG;
+
 /**
  * How to build a {@link Level} according to its depth. Starting depth is
  * {@link Level#STARTING_DEPTH}.
@@ -12,6 +14,8 @@ import com.hgames.shared.monster.IMonsterGenerator;
  * @author Clément Hurlin
  */
 public interface LevelGenerator {
+
+	public char[][] getRawMap(RNG stable, int depth);
 
 	/**
 	 * @param depth
@@ -49,18 +53,6 @@ public interface LevelGenerator {
 	 * @return The distance to which the torches' light go.
 	 */
 	public double getTorchesRadius();
-
-	public int getWaterPercentage();
-
-	public int getGrassPercentage(int depth);
-
-	public int getDoorsPercentage(int depth);
-
-	/**
-	 * @return The time (in milliseconds) between two refreshes of the moving
-	 *         decorations.
-	 */
-	public long getDecorationWaitingTime(int depth);
 
 	/**
 	 * @return The approximate desired number of monsters at {@code depth}.
