@@ -76,21 +76,24 @@ final class AMAItemGenerator implements IItemGenerator {
 	@Override
 	public @Nullable Item getItemForChest(RNG stable) {
 		final Collection<? extends Item> c;
-		final int p = stable.nextInt(10);
-		switch (p) {
-		case 0:
-			c = getRunics(stable, 1);
-			break;
-		case 1:
-			c = getWeapons(stable, 1);
-			break;
-		case 2:
+//		final int p = stable.nextInt(10);
+//		switch (p) {
+//		case 0:
+//			c = getRunics(stable, 1);
+//			break;
+//		case 2:
+//		case 3:
+//			c = getWeapons(stable, 1);
+//			break;
+//		case 4:
+//		case 5:
+		/* Temporary to test slaying */
 			c = getShields(stable, 1);
-			break;
-		default:
-			c = getPotions(stable, 1);
-			break;
-		}
+//			break;
+//		default:
+//			c = getPotions(stable, 1);
+//			break;
+//		}
 		return c.isEmpty() ? null : c.iterator().next();
 	}
 

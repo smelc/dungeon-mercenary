@@ -115,7 +115,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 * @return Whether the attack hits.
 	 */
 	protected boolean hits(RNG stable, boolean first) {
-		final float accuracy = attacker.getRace().getAccuracy() * 0.987f;
+		final IWeapon dealer = first ? getFirstWeapon(attacker) : getSecondWeapon(attacker);
+		final float accuracy = getAccuracy(attacker, dealer, first, attacked);
 		final float oneParrydMod = Math.max(0, 1 - getHitModifier(getParryBonus(attacked, true)));
 		final float twoParrydMod = Math.max(0, oneParrydMod - getHitModifier(getParryBonus(attacked, false)));
 		final float totaldMod = Math.max(0, twoParrydMod - getHitModifier(getShieldDefense(attacked)));
@@ -139,7 +140,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			} else {
 				assert roll < twoParryHitP;
 				/* Shield helped */
-				handleShieldRunics(stable);
+				handleShieldRunics(stable, dealer);
 			}
 		}
 		return result;
@@ -153,24 +154,29 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 		final IMessages msgs = game.getGlobal().messages;
 
-		final int damage;
-		if (w == null)
-			/* Fists: 1-2 */
-			damage = 1 + (stable.nextBoolean() ? 0 : 1);
-		else
-			damage = w.getDamage().deal(stable);
+		final int base = getBaseDamage(stable, w);
+		final float multiplier = w == null ? 1 : getSlayingDamageMultiplier(attacker, w, attacked);
+		final int damage = Math.round(multiplier * base);
 
 		if (0 < damage) {
-			addInfo(IColoredString.Impl.<T> create(msgs.dealtDamageWithTo(attacker, w, attacked), null));
+			if (multiplier <= 1)
+				addInfo(IColoredString.Impl.<T> create(msgs.dealtDamageWithTo(attacker, w, attacked), null));
+			/* else 'getSlayingDamageMultiplier' showed a message */
 			doDamages(attacker, attacked, damage, true);
 		}
 
-		handleLightning(w, stable);
+		handleLightning(Item.Util.getLevel(w, RunicKind.LIGHTNING), stable, true);
 
 		handleForce(Item.Util.getLevel(w, RunicKind.FORCE), stable, true, w);
 	}
 
-	protected void handleShieldRunics(RNG stable) {
+	/**
+	 * @param stable
+	 * @param w
+	 *            The weapon whose blow is being blocked by {@link #attacked}'s
+	 *            shield.
+	 */
+	protected void handleShieldRunics(RNG stable, @Nullable IWeapon w) {
 		final Inventory inventory = attacked.getInventory();
 		final Item secondHand = inventory == null ? null : inventory.getSecondHand();
 		if (inventory == null || secondHand == null || secondHand.getItemKind() != ItemKind.SHIELD) {
@@ -191,12 +197,31 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				handleForce(Item.Util.getLevel(shield, RunicKind.FORCE), stable, false, shield);
 				continue;
 			case LIGHTNING:
+				handleLightning(Item.Util.getLevel(shield, RunicKind.LIGHTNING), stable, false);
+				continue;
 			case DRAGON_SLAYING:
 			case ORC_N_GOBS_SLAYING:
-			case PARALYSIS:
-			case POISON:
 			case TROLL_SLAYING:
 			case UNDEAD_SLAYING:
+				final RunicKind weakness = attacker.getRace().getWeakness();
+				if (weakness != null) {
+					/*
+					 * A monster with a weakness hit a shield with the
+					 * corresponding runics, he takes damages.
+					 */
+					final float multiplier = getSlayingDamageMultiplier(
+							Item.Util.getLevel(shield, runic.getRunicKind()));
+					final int base = getBaseDamage(stable, w);
+					final int damages = Math.round(multiplier * base);
+					if (0 < damages) {
+						doDamages(attacked, attacker, damages, true);
+						addInfo(game.getGlobal().messages.theFooGrimacesAsHeHitsTheShieldOfBlah(attacker,
+								attacked), null);
+					}
+				}
+				continue;
+			case PARALYSIS:
+			case POISON:
 			case VAMPIRISM:
 				Global.log(Tags.GAME, "TODO: Implement me: runic " + runic.getRunicKind() + " for shields");
 				continue;
@@ -211,40 +236,30 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 * @param first
 	 *            See {@link #hits(RNG, boolean)}.
 	 */
-	protected float getAccuracy(IAnimateElement e, @Nullable IWeapon weapon, boolean first) {
-		final int base = e.getRace().getAccuracy();
+	protected float getAccuracy(IAnimateElement hitter, @Nullable IWeapon weapon, boolean first,
+			IAnimateElement hit) {
+		final int base = hitter.getRace().getAccuracy();
 
-		final float handModuloMultiplier;
-		{
-			float f = 1;
-			if (weapon != null) {
-				final int enchant;
-				{
-					IRunic vanillaRunic = weapon.getRunicOfKind(IRunic.RunicKind.VANILLA);
-					enchant = vanillaRunic == null ? 0 : vanillaRunic.getLevel();
-				}
-				if (0 < enchant) {
-					float m = 1.065f;
-					for (int i = 0; i < enchant; i++)
-						m *= 1.065;
-					f += m;
-				}
-			}
-			handModuloMultiplier = f;
-		}
-
-		final float multiplier;
-		if (first)
-			/* No malus */
-			multiplier = handModuloMultiplier;
+		final int enchant;
+		if (weapon == null)
+			/* Fists do not get enchants */
+			enchant = 0;
 		else {
-			/* Malus equivalent to -3 enchant */
-			float i = 1.065f;
-			for (int j = 0; j < 3; j++)
-				i *= 1.065;
-			multiplier = handModuloMultiplier - i;
+			/* Handle vanilla runic and slaying runics */
+			final IRunic vanillaRunic = weapon.getRunicOfKind(IRunic.RunicKind.VANILLA);
+			final int positiveEnchant = getSlayingHitBonus(attacker, weapon, attacked)
+					+ (vanillaRunic == null ? 0 : vanillaRunic.getLevel());
+			/* Malus equivalent to -3 enchant for left hand with a weapon */
+			final int negativeEnchant = first ? 0 : 3;
+			enchant = positiveEnchant - negativeEnchant;
 		}
-		return base * multiplier;
+
+		float modifier = 1;
+		final int bound = Math.abs(enchant);
+		/* Loop isn't entered if 'enchant' == 0 */
+		for (int i = 0; i < bound; i++)
+			modifier *= (enchant < 0) ? 0.987f : 1.065f;
+		return base * modifier;
 	}
 
 	protected float getHitModifier(int defense) {
@@ -252,6 +267,14 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		for (int i = 0; i < defense; i++)
 			diff *= 0.987;
 		return Math.max(0, 1 - diff);
+	}
+
+	protected int getBaseDamage(RNG stable, @Nullable IWeapon w) {
+		if (w == null)
+			/* Fists: 1-2 */
+			return 1 + (stable.nextBoolean() ? 0 : 1);
+		else
+			return w.getDamage().deal(stable);
 	}
 
 	protected @Nullable IWeapon getFirstWeapon(IAnimateElement e) {
@@ -317,6 +340,43 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		}
 	}
 
+	private int getSlayingHitBonus(IAnimateElement hitter, @Nullable IWeapon w, IAnimateElement hit) {
+		if (w == null)
+			return 0;
+		final RunicKind weakness = hit.getRace().getWeakness();
+		if (weakness == null)
+			return 0;
+		final IRunic r = w.getRunicOfKind(weakness);
+		return r == null ? 0
+				: /* Each slaying level counts as 3 vanilla levels */ (r.getLevel() * 3);
+	}
+
+	private float getSlayingDamageMultiplier(IAnimateElement dealer, @Nullable IWeapon w,
+			IAnimateElement hit) {
+		if (w == null)
+			return 1f;
+		final RunicKind weakness = hit.getRace().getWeakness();
+		if (weakness == null)
+			return 1f;
+
+		final IRunic r = w.getRunicOfKind(weakness);
+		final int level = r == null ? 0 : r.getLevel();
+		if (0 < level) {
+			addInfo(game.getGlobal().messages.yourFooGlowsAsYouHitTheBlah(dealer, w, weakness, hit),
+					null);
+			return getSlayingDamageMultiplier(level);
+		} else
+			return 1f;
+	}
+
+	private float getSlayingDamageMultiplier(int level) {
+		float result = 1;
+		for (int i = 0; i < level; i++)
+			/* +33% per level of enchantment */
+			result += 0.3;
+		return result;
+	}
+
 	/**
 	 * @param attack
 	 *            {@code true} if {@link #attacker} is attacking
@@ -360,15 +420,14 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		}
 	}
 
-	private void handleLightning(@Nullable IWeapon w, RNG stable) {
-		if (w == null || attacked.isDead())
+	private void handleLightning(final int level, RNG stable, boolean attack) {
+		final IAnimateElement aeHit = attack ? attacked : attacker;
+
+		if (aeHit.isDead())
 			return;
 
-		final IRunic lightning = w.getRunicOfKind(IRunic.RunicKind.LIGHTNING);
-		if (lightning == null)
-			return;
+		final IAnimateElement dealer = attack ? attacker : attacked;
 
-		final int level = lightning.getLevel();
 		final Set<IAnimateElement> hit = new HashSet<IAnimateElement>();
 		final Level<?> curLevel = game.getCurrentLevel();
 		final IMessages messages = game.getGlobal().messages;
@@ -391,7 +450,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			IAnimateElement additional = null;
 			if (hit.isEmpty()) {
 				/* First roll */
-				additional = attacked;
+				additional = aeHit;
 			} else {
 				/*
 				 * Search for an element adjacent to an element already hit
@@ -405,7 +464,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 						if (sge.isWall())
 							continue;
 						final IAnimateElement walker = ((IStackedGridElements.Stackable) sge).getWalker();
-						if (walker != null && !hit.contains(walker) && walker != attacker) {
+						if (walker != null && !hit.contains(walker) && walker != dealer) {
 							additional = walker;
 							break;
 						}
@@ -422,8 +481,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			/* The damages: 1 + level D10 */
 			final int damages = new IWeaponDamage.Dices(1, 10, level).deal(stable);
 			assert 0 < damages;
-			/* FIXME CH CHANGE ME WHEN HANDLING LIGHTNING SHIELD */
-			doDamages(attacker, additional, damages, true);
+			doDamages(dealer, aeHit, damages, true);
 			animations.add(new IAnimation.Tint(0f, additional.toCoord(), c));
 			addInfo(IColoredString.Impl.create(messages.isHitByALightning(additional, additional.isDead()),
 					tc));

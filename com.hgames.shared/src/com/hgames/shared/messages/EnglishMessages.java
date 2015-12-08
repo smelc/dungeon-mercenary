@@ -479,6 +479,56 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String yourFooGlowsAsYouHitTheBlah(IAnimateElement dealer, IWeapon w, RunicKind weakness,
+			IAnimateElement hit) {
+		final StringBuilder result = new StringBuilder();
+		if (dealer.isPlayer())
+			result.append("Your ");
+		else {
+			result.append("The ");
+			final String mkind = presentMonsterKind(dealer.getMonsterKind());
+			result.append(mkind);
+			result.append("'");
+			if (!endsWithS(mkind))
+				result.append('s');
+			result.append(' ');
+		}
+		result.append(presentWeaponKind(w.getWeaponKind()));
+		result.append(" glows as ");
+		if (hit.isPlayer()) {
+			result.append("he hits you");
+		} else {
+			result.append("you hit the ");
+			result.append(presentMonsterKind(hit.getMonsterKind()));
+		}
+		return result.toString();
+	}
+
+	@Override
+	public String theFooGrimacesAsHeHitsTheShieldOfBlah(IAnimateElement attacker, IAnimateElement attacked) {
+		final StringBuilder result = new StringBuilder();
+		if (attacker.isPlayer()) {
+			result.append("You wince in pain as you hit ");
+		} else {
+			result.append("The ");
+			result.append(presentMonsterKind(attacker.getMonsterKind()));
+			result.append(" winces in pain as he hits ");
+		}
+		if (attacked.isPlayer()) {
+			result.append("your shield");
+		} else {
+			result.append("the ");
+			final String mkind = presentMonsterKind(attacked.getMonsterKind());
+			result.append(mkind);
+			result.append("'");
+			if (!endsWithS(mkind))
+				result.append('s');
+			result.append(" shield");
+		}
+		return result.toString();
+	}
+
+	@Override
 	public String crashesAgainstTheWall(IAnimateElement blownAway, boolean dies) {
 		String start;
 		final String mp = presentMonsterKind(blownAway.getMonsterKind());
@@ -857,6 +907,13 @@ public class EnglishMessages extends IMessages.Skeleton {
 
 	private boolean isVowel(char c) {
 		return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y';
+	}
+
+	private boolean endsWithS(String s) {
+		if (s.isEmpty())
+			return false;
+		final char last = s.charAt(s.length() - 1);
+		return last == 's' || last == 'S';
 	}
 
 	private String getSimpleNounPhrase(Item item) {

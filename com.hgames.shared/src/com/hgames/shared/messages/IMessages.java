@@ -7,6 +7,7 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.WeaponOrShieldActionKind;
 import com.hgames.shared.item.Item;
@@ -181,6 +182,27 @@ public interface IMessages {
 	public String blownAwayByShieldForce(IAnimateElement pushed, IAnimateElement defender, Shield s);
 
 	public String isHitByALightning(IAnimateElement hit, boolean dies);
+
+	/**
+	 * @param dealer
+	 * @param w
+	 * @param weakness
+	 * @param hit
+	 * @return The message displayed when the weapon {@code w} (wielded by
+	 *         {@code dealer}), equipped with a slaying runic, hit a monster
+	 *         affected by the runic.
+	 */
+	public String yourFooGlowsAsYouHitTheBlah(IAnimateElement dealer, IWeapon w, RunicKind weakness,
+			IAnimateElement hit);
+
+	/**
+	 * @param attacker
+	 * @param attacked
+	 * @return The message displayed when {@code attacker} (that has a runic
+	 *         weakness) hits {@code attacked}'s shield, that is equipped with
+	 *         this runic.
+	 */
+	public String theFooGrimacesAsHeHitsTheShieldOfBlah(IAnimateElement attacker, IAnimateElement attacked);
 
 	/**
 	 * @param dies

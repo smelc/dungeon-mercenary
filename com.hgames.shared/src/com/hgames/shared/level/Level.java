@@ -265,7 +265,7 @@ public class Level<T> implements Serializable {
 		if (lg.placeStartingRack(depth))
 			placeStartingRack(lg, stable, iig);
 
-		placeItems(stable, iig.getPotions(stable, 1));
+		placeItems(stable, iig.getPotions(stable, 1 + stable.nextInt(4)));
 
 		placeItems(stable, iig.getRunics(stable, 12));
 	}

@@ -260,6 +260,7 @@ public interface IAttackSolver<T> {
 		protected void contributeSpatter(Coord where, int damages, @Nullable Direction d) {
 			addSpatter(new Spatter(where, damages < 7 ? 1 : (damages / 7), d));
 		}
+
 	}
 
 	/**

@@ -370,12 +370,13 @@ public class MonsterTurnEvent<T> implements IEvent {
 		final Coord target = hunted.toCoord();
 		if (mpos.isAdjacent(target)) {
 			if (preferredDistance <= 1) {
-				/* Nothing to do, let's hit 'target' */
-				final Direction d = mpos.toGoTo(target);
-				game.tryMove(monster, d);
-				return false;
+				/*
+				 * Let's hit 'target' or do the last move if blocked by a
+				 * diagonal obstacle
+				 */
+				return goToOrHit(target, false);
 			} else {
-				/* try to flee */
+				/* a ranged attacker close to its target: try to flee */
 				path = findFleePath(level, target);
 			}
 		} else {
@@ -429,19 +430,28 @@ public class MonsterTurnEvent<T> implements IEvent {
 
 		if (path == null || path.isEmpty())
 			return true;
+
 		/* Give path's ownership to 'mas' */
 		mas.setPath(path);
-		final Coord next = path.get(0);
+		return goToOrHit(path.get(0), true);
+	}
 
-		final Direction[] ds = getDirection(monster, next);
+	/**
+	 * @param next
+	 * @param pollPath
+	 * @return Whether frustration must be increased.
+	 */
+	private boolean goToOrHit(Coord next, boolean pollPath) {
+		final MonsterAIState mas = (MonsterAIState) monster.getAIState();
 		/*
 		 * We do not need to check whether diagonal movements are possible,
-		 * because if a diagonal move isn't possible, 'ds' contains the
+		 * because if a diagonal move isn't possible, 'getDirection' returns the
 		 * alternatives.
 		 */
-		for (Direction d : ds) {
+		for (Direction d : getDirection(monster, next)) {
 			if (game.tryMove(monster, d)) {
-				mas.pollPath();
+				if (pollPath)
+					mas.pollPath();
 				return false;
 			}
 		}
