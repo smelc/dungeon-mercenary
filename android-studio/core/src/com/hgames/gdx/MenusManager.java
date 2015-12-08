@@ -75,19 +75,7 @@ public class MenusManager implements IGameMenusManager {
 		 * (margins included) We do not check the y coordinate, as we scroll if
 		 * the inventory is too high.
 		 */
-		layoutAtMapTopLeft(inventoryPanel, inventoryPanel.getMarginLessSizeInCells());
-
-		inventoryPanel.setBorderSize(sizeManager.cellWidth / 2);
-
-		inventoryPanel.draw(colorCenter, sizeManager);
-		game.rNeeds.extraPanel = true;
-
-		/* Color the background, must be done after draw() */
-		inventoryPanel.fillBG(colorCenter.getInventoryBackgroundColor());
-
-		game.stage.addActor(inventoryPanel);
-		extraPanel = inventoryPanel;
-		game.stage.setKeyboardFocus(extraPanel);
+		layoutExtraButtonsPanelAtMapTopLeft(inventoryPanel, true);
 	}
 
 	@Override
@@ -251,7 +239,6 @@ public class MenusManager implements IGameMenusManager {
 		extraPanel = bp;
 		if (takeFocus)
 			game.stage.setKeyboardFocus(bp);
-		bp.borderMargin = game.getSizeManager().cellWidth / 4;
 
 		/*
 		 * Do not put margins yet, because 'bp' position isn't set (see call to

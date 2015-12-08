@@ -1,5 +1,6 @@
 package com.hgames.gdx.panel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
@@ -31,10 +32,12 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<Color>> {
+public class InventoryPanel extends ConcreteButtonsPanel {
 
 	/** The player whose inventory is being open */
 	protected final IAnimateElement player;
+
+	protected final List<InventoryItemDisplay<Color>> content;
 
 	/**
 	 * The sub panel actually opened from {@code this}, or {@code null} if none.
@@ -56,11 +59,27 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 
 	public InventoryPanel(GDXGame game, IAnimateElement player, int maxWidth, int maxHeight,
 			List<InventoryItemDisplay<Color>> content) {
-		super(game, maxWidth, maxHeight, content);
+		super(game, null);
+
+		this.content = new ArrayList<InventoryItemDisplay<Color>>(content);
 		this.player = player;
+
+		final List<IColoredString<Color>> buttonTexts = Utils.newArrayListWithCapacity(content.size());
+		for (InventoryItemDisplay<Color> c : this.content)
+			buttonTexts.add(c.toColoredString());
+		final int nbb = buttonTexts.size();
+
+		init(buttonTexts);
+
 		final HColorCenter<Color> cc = game.getColorCenter();
-		setBorderSize(game.getSizeManager().cellHeight / 2);
-		setBorderColor(cc.getInventoryBorderColor());
+		this.bgColor = cc.getInventoryBackgroundColor();
+		this.borderMargin = game.getSizeManager().cellWidth / 2;
+		this.borderColor = cc.getInventoryBorderColor();
+
+		this.buttonsAlignment = new int[nbb];
+		for (int i = 0; i < nbb; i++)
+			/* Align to the left */
+			this.buttonsAlignment[i] = -1;
 	}
 
 	/**
@@ -71,7 +90,7 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 	}
 
 	@Override
-	protected void selected(int i) {
+	protected void selectedButton(int i) {
 		final Stage stage = game.getStage();
 
 		if (sub != null) {
@@ -85,7 +104,7 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 				sub = null;
 				subIndex = -1;
 				/* Otherwise old subpanel is not erased */
-				// game.rNeeds.global |= true;
+				game.rNeeds.global |= true;
 			}
 		}
 
@@ -195,6 +214,11 @@ public class InventoryPanel extends LessAbstractTextPanel<InventoryItemDisplay<C
 		subIndex = i;
 
 		game.rNeeds.extraPanel |= true;
+	}
+
+	@Override
+	protected boolean y_gdxToSquid() {
+		return true;
 	}
 
 	/**
