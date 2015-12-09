@@ -3,6 +3,8 @@ package com.hgames.gdx;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.shared.Global;
+import com.hgames.shared.IGameMenusManager;
+import com.hgames.shared.RedrawNeeds;
 
 import squidpony.squidgrid.Direction;
 
@@ -62,6 +64,16 @@ public class GDXInputProcessor implements InputProcessor {
 			final boolean handled = stage.keyTyped(character);
 			if (handled)
 				return true;
+		}
+
+		if (ki.isEscape(character)) {
+			final IGameMenusManager mm = game.getMenusManager();
+			if (mm.isSomeMenuOpen()) {
+				mm.closeAnyMenu();
+				game.apply(new RedrawNeeds(false, true, false, false));
+				return true;
+			}
+			return false;
 		}
 
 		final Direction d = ki.getDirection(character);

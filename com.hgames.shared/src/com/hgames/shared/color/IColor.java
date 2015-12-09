@@ -2,6 +2,8 @@ package com.hgames.shared.color;
 
 import java.io.Serializable;
 
+import org.eclipse.jdt.annotation.Nullable;
+
 /**
  * An interface for colors that know how to represent themselves in the 0
  * (inclusive) 256 (exclusive) range.
@@ -93,6 +95,30 @@ public interface IColor extends Serializable {
 				assert b + increase < 256;
 				return new IColor.Impl(r + increase, g + increase, b + increase);
 			}
+		}
+
+		public static @Nullable IColor mean(Iterable<? extends IColor> it) {
+			if (it == null)
+				return null;
+
+			int nb = 0;
+
+			int rs = 0;
+			int gs = 0;
+			int bs = 0;
+			int as = 0;
+
+			for (IColor c : it) {
+				if (c != null) {
+					rs += c.getRed();
+					gs += c.getGreen();
+					bs += c.getBlue();
+					as += c.getAlpha();
+					nb++;
+				}
+			}
+
+			return nb == 0 ? null : new IColor.Impl(rs / nb, gs / nb, bs / nb, as / nb);
 		}
 
 		@Override

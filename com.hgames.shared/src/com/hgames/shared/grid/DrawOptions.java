@@ -1,9 +1,13 @@
 package com.hgames.shared.grid;
 
+import java.util.List;
+
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.team.ITeam;
 
 import squidpony.squidmath.Coord;
@@ -19,28 +23,42 @@ public class DrawOptions {
 	public final ITeam team;
 	/** The level of fury of {@link #pov}. {@code 0} if none. */
 	public final int infuriation;
+	/** The level of paralysis of {@link #pov}. {@code 0} if none. */
+	public final int paralysis;
 
-	private DrawOptions(Coord pov, ITeam team, int infuriation) {
+	private DrawOptions(Coord pov, ITeam team, int infuriation, int paralysis) {
 		this.pov = pov;
 		this.team = team;
 		this.infuriation = infuriation;
+		this.paralysis = paralysis;
 	}
 
 	public @Nullable IColor getLighting() {
-		if (infuriation == 0)
-			return null;
-		else {
+		final List<IColor> colors = Utils.newArrayListWithCapacity(1);
+		if (infuriation != 0) {
 			final int opacity = Math.min(255, 50 + (infuriation * 25));
-			return new IColor.Impl(255, 0, 0, opacity);
+			colors.add(new IColor.Impl(255, 0, 0, opacity));
+		}
+		if (paralysis != 0)
+			colors.add(IAnimateElement.Util.getParalysisLight(paralysis));
+		switch (colors.size()) {
+		case 0:
+			return null;
+		case 1:
+			return colors.get(0);
+		default:
+			return IColor.Impl.mean(colors);
 		}
 	}
 
 	public static DrawOptions create(IAnimateElement ae) {
-		return new DrawOptions(Coord.get(ae.getX(), ae.getY()), ae.getTeam(),
-				IAnimateElement.Util.getFuryLevel(ae));
+		final Attributes attrs = ae.getAttributes();
+		return new DrawOptions(Coord.get(ae.getX(), ae.getY()), ae.getTeam(), attrs.getFuryLevel(),
+				attrs.getParalysisLevel());
 	}
 
 	public static DrawOptions create(Coord c, IAnimateElement ae) {
-		return new DrawOptions(c, ae.getTeam(), IAnimateElement.Util.getFuryLevel(ae));
+		final Attributes attrs = ae.getAttributes();
+		return new DrawOptions(c, ae.getTeam(), attrs.getFuryLevel(), attrs.getParalysisLevel());
 	}
 }

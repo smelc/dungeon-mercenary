@@ -68,11 +68,8 @@ final class AMAItemGenerator implements IItemGenerator {
 	public Collection<IRunic> getRunics(RNG stable, int nb) {
 		final List<IRunic> result = new ArrayList<IRunic>(nb);
 		for (int i = 0; i < nb; i++)
-			result.add(new IRunic.Impl(1,
-					stable.nextBoolean() ? RunicKind.VANILLA
-							// TEMPORARY TO TEST PARALYSIS
-							: RunicKind.PARALYSIS));
-		// : stable.getRandomElement(IRunic.Util.NON_VANILLAS)));
+			result.add(new IRunic.Impl(1, stable.nextBoolean() ? RunicKind.VANILLA
+					: stable.getRandomElement(IRunic.Util.NON_VANILLAS)));
 		return result;
 	}
 

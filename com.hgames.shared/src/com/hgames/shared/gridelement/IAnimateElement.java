@@ -1,5 +1,8 @@
 package com.hgames.shared.gridelement;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.EnumMap;
@@ -145,10 +148,19 @@ public interface IAnimateElement extends IGridElement {
 		}
 
 		public static @Nullable IColor getLightUnderFow(IAnimateElement ae) {
-			final Attributes attrs = ae.getAttributes();
-			if (attrs == null || attrs.effects == null)
+			if (ae.isPlayer())
+				/* For the player, such lights are displayed above the fow */
 				return null;
-			final int level = attrs.getParalysisLevel();
+			else {
+				final Attributes attrs = ae.getAttributes();
+				if (attrs == null || attrs.effects == null)
+					return null;
+				else
+					return getParalysisLight(attrs.getParalysisLevel());
+			}
+		}
+
+		public static @Nullable IColor getParalysisLight(int level) {
 			if (level == 0)
 				return null;
 			else {
@@ -187,7 +199,7 @@ public interface IAnimateElement extends IGridElement {
 		protected ITeam team;
 
 		protected final AIState ais;
-		protected @Nullable Attributes attrs;
+		protected transient @Nullable Attributes attrs;
 
 		protected @Nullable IGroup group;
 
@@ -392,6 +404,21 @@ public interface IAnimateElement extends IGridElement {
 			return name;
 		}
 
+		private void writeObject(ObjectOutputStream out) throws IOException {
+			out.defaultWriteObject();
+			/* Avoid writing an unshared useless object */
+			out.writeObject(attrs.isEmpty() ? null : attrs);
+		}
+
+		private void readObject(ObjectInputStream in) throws ClassNotFoundException, IOException {
+			in.defaultReadObject();
+			/* Avoid writing an unshared useless object */
+			attrs = (Attributes) in.readObject();
+			if (attrs == null)
+				/* We don't want to expose a null Attributes. Hence: */
+				attrs = Attributes.newEmpty();
+		}
+
 		@Override
 		public String toString() {
 			return String.format("%s (%c) at %d,%d (%d health) %s", name, getSymbol(), x, y, health, ais);
@@ -476,6 +503,20 @@ public interface IAnimateElement extends IGridElement {
 
 		public void wipeOutTemporaryEffects() {
 			this.effects = null;
+		}
+
+		private boolean isEmpty() {
+			if (spellBook == null && !clairvoyant) {
+				if (effects == null)
+					return true;
+				else {
+					for (TemporaryEffect te : effects.values())
+						if (0 < te.nbActive())
+							return false;
+					return true;
+				}
+			} else
+				return false;
 		}
 	}
 

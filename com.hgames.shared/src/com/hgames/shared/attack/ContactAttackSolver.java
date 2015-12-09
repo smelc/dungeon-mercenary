@@ -116,35 +116,42 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 * @return Whether the attack hits.
 	 */
 	protected boolean hits(RNG stable, boolean first) {
-		final IWeapon dealer = first ? getFirstWeapon(attacker) : getSecondWeapon(attacker);
-		final float accuracy = getAccuracy(attacker, dealer, first, attacked);
-		final float oneParrydMod = Math.max(0, 1 - getHitModifier(getParryBonus(attacked, true)));
-		final float twoParrydMod = Math.max(0, oneParrydMod - getHitModifier(getParryBonus(attacked, false)));
-		final float totaldMod = Math.max(0, twoParrydMod - getHitModifier(getShieldDefense(attacked)));
-		assert totaldMod <= twoParrydMod;
-		assert twoParrydMod <= oneParrydMod;
-		final float oneParryHitP = accuracy * oneParrydMod;
-		final float twoParryHitP = accuracy * twoParrydMod;
-		final float finalHitProbability = accuracy * totaldMod;
-		assert finalHitProbability <= twoParryHitP;
-		assert twoParryHitP <= oneParryHitP;
-		final int roll = stable.nextInt(101);
-		final boolean result = roll <= finalHitProbability;
-		if (!result) {
-			/* Attack doesn't hit, did parry or shield helped ? */
-			if (oneParryHitP <= roll) {
-				addInfo(game.getGlobal().messages.parry(attacked, attacker,
-						attacked.getInventory().getFirstWieldedWeapon()), null);
-			} else if (twoParryHitP <= roll) {
-				addInfo(game.getGlobal().messages.parry(attacked, attacker,
-						attacked.getInventory().getSecondWieldedWeapon()), null);
-			} else {
-				assert roll < twoParryHitP;
-				/* Shield helped */
-				handleShieldRunics(stable, dealer);
+		final boolean hits;
+		if (attacked.getAttributes().isParalyzed())
+			/* Death is on the way */
+			hits = true;
+		else {
+			final IWeapon dealer = first ? getFirstWeapon(attacker) : getSecondWeapon(attacker);
+			final float accuracy = getAccuracy(attacker, dealer, first, attacked);
+			final float oneParrydMod = Math.max(0, 1 - getHitModifier(getParryBonus(attacked, true)));
+			final float twoParrydMod = Math.max(0,
+					oneParrydMod - getHitModifier(getParryBonus(attacked, false)));
+			final float totaldMod = Math.max(0, twoParrydMod - getHitModifier(getShieldDefense(attacked)));
+			assert totaldMod <= twoParrydMod;
+			assert twoParrydMod <= oneParrydMod;
+			final float oneParryHitP = accuracy * oneParrydMod;
+			final float twoParryHitP = accuracy * twoParrydMod;
+			final float finalHitProbability = accuracy * totaldMod;
+			assert finalHitProbability <= twoParryHitP;
+			assert twoParryHitP <= oneParryHitP;
+			final int roll = stable.nextInt(101);
+			hits = roll <= finalHitProbability;
+			if (!hits) {
+				/* Attack doesn't hit, did parry or shield helped ? */
+				if (oneParryHitP <= roll) {
+					addInfo(game.getGlobal().messages.parry(attacked, attacker,
+							attacked.getInventory().getFirstWieldedWeapon()), null);
+				} else if (twoParryHitP <= roll) {
+					addInfo(game.getGlobal().messages.parry(attacked, attacker,
+							attacked.getInventory().getSecondWieldedWeapon()), null);
+				} else {
+					assert roll < twoParryHitP;
+					/* Shield helped */
+					handleShieldRunics(stable, dealer);
+				}
 			}
 		}
-		return result;
+		return hits;
 	}
 
 	protected void dealDamage(RNG stable, @Nullable IWeapon w) {
@@ -411,7 +418,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 		final IAnimateElement dealer = attack ? attacker : attacked;
 
-		final int probability = IRunic.Util.geometricProbability(level);
+		final int probability = IRunic.Util.arithmeticProbability(level);
 		if (stable.nextInt(101) <= probability) {
 			/* Quietus triggers! */
 			addAnimation(new IAnimation.Oriented(0f, AnimationKind.ORIENTED, attacker, attacked, level));
@@ -459,7 +466,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		int max = level;
 		int roll = -1;
 
-		while (roll < max && stable.nextInt(101) <= IRunic.Util.geometricProbability(level)) {
+		while (roll < max && stable.nextInt(101) <= IRunic.Util.arithmeticProbability(level)) {
 			roll++;
 			/* Lightning triggers! */
 			IAnimateElement additional = null;
@@ -527,7 +534,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 		final IMessages msgs = game.getGlobal().messages;
 
-		final int probability = IRunic.Util.geometricProbability(level);
+		final int probability = IRunic.Util.arithmeticProbability(level);
 		final Direction hitDirection = dealer.toCoord().toGoTo(hit.toCoord());
 		final IStackedGridElements[][] map = game.getCurrentLevel().grid.getMap();
 		if (stable.nextInt(101) <= probability) {
@@ -610,7 +617,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final IAnimateElement dealer = attack ? attacker : attacked;
 
 		final int roll = stable.nextInt(101);
-		if (roll <= IRunic.Util.geometricProbability(level)) {
+		if (roll <= IRunic.Util.arithmeticProbability(level)) {
 			/* Paralysis triggers! */
 			hit.getAttributes().addTemporaryEffect(TemporaryEffectKind.PARALYSIS,
 					IRunic.Util.getParalysisDuration(level));

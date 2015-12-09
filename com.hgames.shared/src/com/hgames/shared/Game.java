@@ -590,6 +590,16 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		 * MonsterTurnEvent)
 		 */
 		IAnimateElement.Util.tickTurn(ae);
+
+		if (ae.getAttributes().isParalyzed()) {
+			scheduler.popAndReschedulePlayerTurn();
+			try {
+				/* So that the player can see the monsters' turns */
+				Thread.sleep(250);
+			} catch (InterruptedException e) {
+				/* Ignore */
+			}
+		}
 	}
 
 	protected void putMonstersPartInStatusPanel() {

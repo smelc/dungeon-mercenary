@@ -94,7 +94,7 @@ public interface IRunic extends Item {
 		/**
 		 * @param level
 		 */
-		public static int geometricProbability(int level) {
+		public static int arithmeticProbability(int level) {
 			int result = 0;
 			int add = 10;
 			/* 10+9+8+7+.. */

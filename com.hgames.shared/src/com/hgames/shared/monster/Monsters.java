@@ -81,7 +81,7 @@ public class Monsters {
 		 */
 		public IAnimateElement newOrc(ITeam team, MonsterAIState mas) {
 			return build(IRace.GOBLIN_OR_ORC, team, MKind.ORC, ORC_HEALTH, mas, null,
-					Inventories.GOBLIN_INVENTORY);
+					Inventories.ORC_INVENTORY);
 		}
 
 		/**

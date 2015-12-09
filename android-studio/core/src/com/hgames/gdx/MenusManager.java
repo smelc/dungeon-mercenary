@@ -170,6 +170,11 @@ public class MenusManager implements IGameMenusManager {
 		return rsqs != null;
 	}
 
+	@Override
+	public boolean isSomeMenuOpen() {
+		return rsqs != null || extraPanel != null;
+	}
+
 	/**
 	 * Method that should only be called when the next event is a player turn.
 	 */
@@ -206,6 +211,14 @@ public class MenusManager implements IGameMenusManager {
 	@Override
 	public void closeUnequipMenu() {
 		clearExtraPanel();
+	}
+
+	@Override
+	public void closeAnyMenu() {
+		if (isResumeSaveQuitMenuOpen())
+			closeResumeSaveQuitMenu();
+		else
+			clearExtraPanel();
 	}
 
 	void clearExtraPanel() {

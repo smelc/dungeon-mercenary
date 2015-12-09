@@ -11,7 +11,13 @@ import squidpony.squidmath.Coord;
  * Method that apply to an {@link IGame}, but that are deported to this
  * interface for clarity.
  * 
- * @author Clément Hurlin
+ * <p>
+ * If you add a new panel and so a new pair of {@code isFooPanelOpen()} and
+ * {@code closeFooPanel()}, do not forget to update the implementation of
+ * {@link #isSomeMenuOpen()} and {@link #closeAnyMenu()}.
+ * </p>
+ * 
+ * @author smelC
  */
 public interface IGameMenusManager {
 
@@ -64,6 +70,8 @@ public interface IGameMenusManager {
 
 	public boolean isResumeSaveQuitMenuOpen();
 
+	public boolean isSomeMenuOpen();
+
 	public void closeInventory();
 
 	public void closeFirstRunicsMenu();
@@ -73,4 +81,6 @@ public interface IGameMenusManager {
 	public void closeResumeSaveQuitMenu();
 
 	public void closeUnequipMenu();
+
+	public void closeAnyMenu();
 }

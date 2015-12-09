@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 import com.hgames.shared.Utils;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon.WeaponCategory;
 
 import squidpony.squidmath.RNG;
@@ -123,4 +124,18 @@ public class Weapons {
 	public static IWeapon newRunicsLessMonsterNoParryWeapon(IWeaponDamage iwd) {
 		return new IWeapon.Impl(IWeapon.WeaponKind.MONSTER_ONLY, iwd, 0, false, null);
 	}
+
+	/**
+	 * @param iwd
+	 * @param kind
+	 *            The runic
+	 * @param level
+	 *            The runic's level
+	 * @return A parry less weapon with one runic
+	 */
+	public static IWeapon newSingleRunicMonsterNoParryWeapon(IWeaponDamage iwd, RunicKind kind, int level) {
+		final IWeapon w = new IWeapon.Impl(IWeapon.WeaponKind.MONSTER_ONLY, iwd, 0, false, null);
+		return (IWeapon) w.addRunics(new IRunics.Impl(new IRunic.Impl(level, kind)));
+	}
+
 }

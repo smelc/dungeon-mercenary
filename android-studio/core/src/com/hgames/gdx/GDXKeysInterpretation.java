@@ -58,4 +58,8 @@ public class GDXKeysInterpretation extends KeysInterpretation {
 		else
 			return null;
 	}
+
+	public boolean isEscape(char c) {
+		return c == '';
+	}
 }
