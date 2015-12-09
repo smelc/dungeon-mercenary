@@ -37,11 +37,11 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 	public static IMonsterGenerator create(MonstersFactory mf, int depth) {
 		switch (depth) {
 		case Level.STARTING_DEPTH + 1:
-			return new FirstDepthsMonsterGenerator(mf, 3, 3, 0, 6, 1, 1, 0, 1);
+			return new FirstDepthsMonsterGenerator(mf, 3, 3, 0, 6, 1, 1, 0, 0, 1);
 		case Level.STARTING_DEPTH + 2:
-			return new FirstDepthsMonsterGenerator(mf, 3, 3, 1, 4, 2, 1, 1, 2);
+			return new FirstDepthsMonsterGenerator(mf, 3, 3, 1, 4, 2, 1, 0, 1, 2);
 		case Level.STARTING_DEPTH + 3:
-			return new FirstDepthsMonsterGenerator(mf, 3, 3, 2, 3, 3, 2, 2, 2);
+			return new FirstDepthsMonsterGenerator(mf, 3, 3, 2, 3, 3, 2, 1, 2, 2);
 		default:
 			return create(mf, Level.STARTING_DEPTH + 3);
 		}
@@ -63,6 +63,8 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 	 *            The probability of creating a rat group.
 	 * @param chaosDog
 	 *            THe probability of creating a chaos dog.
+	 * @param goblinNecro
+	 *            THe probability of creating a goblin necromancer
 	 * @param goblinLeaderInGroup
 	 *            The probability of having a leader in a goblin group. Is does
 	 *            not count in the sum and is tested againt a bound of 3 (i.e.
@@ -73,8 +75,8 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 	 *            (i.e. giving 3 means 100%) chance.
 	 */
 	private FirstDepthsMonsterGenerator(MonstersFactory mf, int kobold, int goblin, int goblinGroup, int rat,
-			int ratGroup, int chaosDog, int goblinLeaderInGroup, int ratLeaderInGroup) {
-		super(mf, kobold, goblin, goblinGroup, rat, ratGroup, chaosDog);
+			int ratGroup, int chaosDog, int goblinNecro, int goblinLeaderInGroup, int ratLeaderInGroup) {
+		super(mf, kobold, goblin, goblinGroup, rat, ratGroup, chaosDog, goblinNecro);
 		this.goblinLeaderProba = goblinLeaderInGroup;
 		this.ratLeaderProba = ratLeaderInGroup;
 	}
@@ -155,7 +157,15 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 			/* Chaos dog */
 			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(nb);
 			for (int i = 0; i < nb; i++)
-				result.add(mf.newChaosDog(Monsters.MONSTERS_TEAM, createMAS(false)));
+				result.add(mf.newChaosDog(Monsters.MONSTERS_TEAM,
+						createMAS(/* chaos dogs never sleep */ false)));
+			return result;
+		}
+		case 6: {
+			/* Goblin necromancer */
+			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(nb);
+			for (int i = 0; i < nb; i++)
+				result.add(mf.newGoblinNecromancer(Monsters.MONSTERS_TEAM, createMAS(sleeping)));
 			return result;
 		}
 		default:

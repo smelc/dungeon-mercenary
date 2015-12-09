@@ -1,6 +1,7 @@
 package com.hgames.shared;
 
 import java.io.Serializable;
+import java.util.EnumSet;
 
 import org.eclipse.jdt.annotation.Nullable;
 
@@ -43,6 +44,8 @@ public interface IRace extends Serializable {
 
 	public @Nullable RunicKind getWeakness();
 
+	public boolean isImmuneTo(RunicKind kind);
+
 	public boolean isUndead();
 
 	public static final int BASE_DELAY = 100;
@@ -79,17 +82,19 @@ public interface IRace extends Serializable {
 		protected final double sightDistance;
 		protected final Intelligence intelligence;
 		protected final @Nullable RunicKind weakness;
+		protected final @Nullable EnumSet<RunicKind> immunities;
 		protected final boolean undead;
 
 		private static final long serialVersionUID = 1946018543836478089L;
 
 		Impl(String name, int delay, double sightDistance, Intelligence intelligence,
-				@Nullable RunicKind weakness, boolean undead) {
+				@Nullable RunicKind weakness, @Nullable EnumSet<RunicKind> immunities, boolean undead) {
 			this.delay = delay;
 			this.name = name;
 			this.sightDistance = sightDistance;
 			this.intelligence = intelligence;
 			this.weakness = weakness;
+			this.immunities = immunities;
 			this.undead = undead;
 		}
 
@@ -124,6 +129,11 @@ public interface IRace extends Serializable {
 		}
 
 		@Override
+		public boolean isImmuneTo(RunicKind kind) {
+			return immunities != null && immunities.contains(kind);
+		}
+
+		@Override
 		public final boolean isUndead() {
 			return undead;
 		}
@@ -147,6 +157,7 @@ public interface IRace extends Serializable {
 		protected double sightDistance = BASE_SIGHT_DISTANCE;
 		protected @Nullable RunicKind weakness = null;
 		protected Intelligence intelligence = Intelligence.NORMAL;
+		protected @Nullable EnumSet<RunicKind> immunities = null;
 
 		protected boolean undead = false;
 
@@ -176,11 +187,19 @@ public interface IRace extends Serializable {
 
 		RaceBuilder setUndead() {
 			this.undead = true;
+			addImmunity(RunicKind.POISON);
+			return this;
+		}
+
+		RaceBuilder addImmunity(RunicKind kind) {
+			if (immunities == null)
+				immunities = EnumSet.noneOf(RunicKind.class);
+			immunities.add(kind);
 			return this;
 		}
 
 		IRace build() {
-			return new IRace.Impl(name, delay, sightDistance, intelligence, weakness, undead);
+			return new IRace.Impl(name, delay, sightDistance, intelligence, weakness, immunities, undead);
 		}
 
 	}

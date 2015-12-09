@@ -184,6 +184,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		 */
 		handleParalysis(Item.Util.getLevel(w, RunicKind.PARALYSIS), stable, true);
 
+		handlePoison(Item.Util.getLevel(w, RunicKind.POISON), stable, true);
+
 		/*
 		 * Because force is resolved after paralysis, it can send flying a
 		 * paralyzed monster. Kickass!
@@ -210,7 +212,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		if (runics == null)
 			return;
 		for (IRunic runic : runics.getNonVanillaRunics()) {
-			switch (runic.getRunicKind()) {
+			final RunicKind now = runic.getRunicKind();
+			switch (now) {
 			case QUIETUS:
 				handleQuietus(Item.Util.getLevel(shield, RunicKind.QUIETUS), stable, false);
 				continue;
@@ -225,13 +228,12 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			case TROLL_SLAYING:
 			case UNDEAD_SLAYING:
 				final RunicKind weakness = attacker.getRace().getWeakness();
-				if (weakness != null) {
+				if (weakness == now) {
 					/*
 					 * A monster with a weakness hit a shield with the
 					 * corresponding runics, he takes damages.
 					 */
-					final float multiplier = getSlayingDamageMultiplier(
-							Item.Util.getLevel(shield, runic.getRunicKind()));
+					final float multiplier = getSlayingDamageMultiplier(Item.Util.getLevel(shield, now));
 					final int base = getBaseDamage(stable, w);
 					final int damages = Math.round(multiplier * base);
 					if (0 < damages) {
@@ -245,6 +247,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				handleParalysis(Item.Util.getLevel(shield, RunicKind.PARALYSIS), stable, false);
 				continue;
 			case POISON:
+				handlePoison(Item.Util.getLevel(shield, RunicKind.POISON), stable, false);
+				continue;
 			case VAMPIRISM:
 				Global.log(Tags.GAME, "TODO: Implement me: runic " + runic.getRunicKind() + " for shields");
 				continue;
@@ -412,7 +416,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			return;
 
 		final IAnimateElement hit = attack ? attacked : attacker;
-		if (hit.isDead())
+		if (hit.isDead() || hit.getRace().isImmuneTo(RunicKind.QUIETUS))
 			/* Nothing to do */
 			return;
 
@@ -445,7 +449,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	private void handleLightning(final int level, RNG stable, boolean attack) {
 		final IAnimateElement aeHit = attack ? attacked : attacker;
 
-		if (aeHit.isDead())
+		if (aeHit.isDead() || aeHit.getRace().isImmuneTo(RunicKind.LIGHTNING))
 			return;
 
 		final IAnimateElement dealer = attack ? attacker : attacked;
@@ -529,7 +533,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final IAnimateElement hit = attack ? attacked : attacker;
 		final IAnimateElement dealer = attack ? attacker : attacked;
 
-		if (hit.isDead())
+		if (hit.isDead() || hit.getRace().isImmuneTo(RunicKind.FORCE))
 			return;
 
 		final IMessages msgs = game.getGlobal().messages;
@@ -611,7 +615,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		if (level <= 0)
 			return;
 		final IAnimateElement hit = attack ? attacked : attacker;
-		if (hit.isDead())
+		if (hit.isDead() || hit.getRace().isImmuneTo(RunicKind.PARALYSIS))
 			/* Nothing to do */
 			return;
 		final IAnimateElement dealer = attack ? attacker : attacked;
@@ -626,6 +630,22 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				addInfo(msgs.theFooIsParalysed(hit), null);
 			else
 				addInfo(msgs.theFooHitsTheShieldOfAndGetsParalysed(hit, dealer), null);
+		}
+	}
+
+	private void handlePoison(int level, RNG stable, boolean attack) {
+		if (level <= 0)
+			return;
+
+		final IAnimateElement hit = attack ? attacked : attacker;
+		if (hit.isDead() || hit.getRace().isImmuneTo(RunicKind.PARALYSIS))
+			/* Nothing to do */
+			return;
+
+		final int roll = stable.nextInt(101);
+		if (roll <= IRunic.Util.arithmeticProbability(level)) {
+			hit.getAttributes().addTemporaryEffect(TemporaryEffectKind.POISON, level);
+			addInfo(game.getGlobal().messages.theFooLooksSick(hit), null);
 		}
 	}
 

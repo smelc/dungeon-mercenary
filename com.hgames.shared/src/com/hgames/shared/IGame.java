@@ -101,6 +101,14 @@ public interface IGame<T> {
 	 */
 	public void addAnimation(@Nullable IAnimation animation);
 
+	/**
+	 * Take {@code rn} into account for the next call to libgdx's
+	 * {@code #render(float)}.
+	 * 
+	 * @param rn
+	 */
+	public void apply(@Nullable RedrawNeeds rn);
+
 	public void highlight(Coord[] path, T color);
 
 	/**
@@ -118,6 +126,13 @@ public interface IGame<T> {
 	 * @param opts
 	 */
 	public void putMaps(boolean fow, DrawOptions opts);
+
+	/**
+	 * A convenience method that puts the maps from the players' POV.
+	 * 
+	 * @param fow
+	 */
+	public void putMapsForPlayers(boolean fow);
 
 	/**
 	 * @param sz
@@ -142,11 +157,7 @@ public interface IGame<T> {
 			this.scheduler = scheduler;
 		}
 
-		/**
-		 * A convenience method that puts the maps from the players' POV.
-		 * 
-		 * @param fow
-		 */
+		@Override
 		public void putMapsForPlayers(boolean fow) {
 			final List<IAnimateElement> players = getPlayers(false);
 			final IAnimateElement fst = players.get(0);

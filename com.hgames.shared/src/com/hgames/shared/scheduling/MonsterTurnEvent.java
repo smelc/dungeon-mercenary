@@ -15,6 +15,7 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
 import com.hgames.shared.IRace.Intelligence;
+import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.Tags;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpellSolver;
@@ -85,18 +86,26 @@ public class MonsterTurnEvent<T> implements IEvent {
 			/* Monster was killed since its last turn */
 			return;
 
+		final Level<?> level = game.getCurrentLevel();
+		if (level == null)
+			return;
+
 		/*
 		 * We tick the monster's turn before its turn, like players (see
 		 * Game#prePlayerTurn)
 		 */
-		IAnimateElement.Util.tickTurn(monster);
+		final boolean affectedByPoison = IAnimateElement.Util.tickTurn(monster);
+		if (affectedByPoison && monster.isDead()) {
+			game.apply(new RedrawNeeds(false, true, true, false));
+			/* Required to make the monster disappear */
+			game.putMapsForPlayers(true);
+			game.writeInInfoPanel(game.getGlobal().messages.theFooDiesOfPoisoning(monster), null);
+			level.killedJustNow(monster);
+			return;
+		}
 
 		if (IAnimateElement.Util.isParalyzed(monster))
 			/* Easy */
-			return;
-
-		final Level<?> level = game.getCurrentLevel();
-		if (level == null)
 			return;
 
 		final MonsterAIState mas = (MonsterAIState) monster.getAIState();

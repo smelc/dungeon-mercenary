@@ -160,27 +160,41 @@ public interface IAnimateElement extends IGridElement {
 				return null;
 			else {
 				final Attributes attrs = ae.getAttributes();
-				if (attrs == null || attrs.effects == null)
-					return null;
-				else
-					return getParalysisLight(attrs.getParalysisLevel());
+				final IColor paralysisLight = getSomeLight(attrs.getParalysisLevel(), true);
+				final IColor poisonLight = getSomeLight(attrs.getPoisoningLevel(), false);
+				return IColor.Impl.mean(paralysisLight, poisonLight);
 			}
 		}
 
-		public static @Nullable IColor getParalysisLight(int level) {
+		public static @Nullable IColor getSomeLight(int level, boolean paralysisOrPoisong) {
 			if (level == 0)
 				return null;
 			else {
-				final IColor base = RunicKind.PARALYSIS.getColor();
+				final IColor base = (paralysisOrPoisong ? RunicKind.PARALYSIS : RunicKind.POISON).getColor();
 				final int opacity = Math.min(255, 50 + (level * 25));
 				return IColor.Impl.setAlpha(base, opacity);
 			}
 		}
 
-		public static void tickTurn(IAnimateElement ae) {
+		/**
+		 * @param ae
+		 * @return {@code true} if {@code ae}'s life decreased, because of poisoning.
+		 */
+		public static boolean tickTurn(IAnimateElement ae) {
 			final Attributes attrs = ae.getAttributes();
-			if (attrs != null)
+			if (attrs != null) {
+				final int nbPoisoning = attrs.getPoisoningLevel();
+				final boolean wounded;
+				if (0 < nbPoisoning) {
+					/* Each poisoning level deals 1 point of damage per turn */
+					ae.setHealth(ae.getHealth() - nbPoisoning);
+					wounded = true;
+				} else
+					wounded = false;
 				attrs.tickTurn();
+				return wounded;
+			} else
+				return false;
 		}
 
 	}
@@ -465,12 +479,13 @@ public interface IAnimateElement extends IGridElement {
 		/**
 		 * Records that a turn is being done.
 		 */
-		public void tickTurn() {
+		private void tickTurn() {
 			if (spellBook != null)
 				spellBook.tickTurn();
 			if (effects != null) {
-				for (TemporaryEffect te : effects.values())
+				for (TemporaryEffect te : effects.values()) {
 					te.tickTurn();
+				}
 			}
 		}
 
@@ -501,16 +516,20 @@ public interface IAnimateElement extends IGridElement {
 		}
 
 		public boolean isParalyzed() {
-			return 0 < getParalysisLevel();
+			return 0 < getLevel(TemporaryEffectKind.PARALYSIS);
+		}
+
+		public int getLevel(TemporaryEffectKind tek) {
+			final TemporaryEffect te = effects == null ? null : effects.get(tek);
+			return te == null ? 0 : te.nbActive();
 		}
 
 		public int getParalysisLevel() {
-			if (effects == null)
-				return 0;
-			else {
-				final TemporaryEffect te = effects.get(TemporaryEffectKind.PARALYSIS);
-				return te == null ? 0 : te.nbActive();
-			}
+			return getLevel(TemporaryEffectKind.PARALYSIS);
+		}
+
+		public int getPoisoningLevel() {
+			return getLevel(TemporaryEffectKind.POISON);
 		}
 
 		public void wipeOutTemporaryEffects() {

@@ -305,11 +305,7 @@ public final class GDXGame extends Game<Color> {
 		return scheduler.getPlayerWhoseTurnIsNext();
 	}
 
-	/**
-	 * Take {@code rn} into account for the next call to {@link #render(float)}.
-	 * 
-	 * @param rn
-	 */
+	@Override
 	public void apply(@Nullable RedrawNeeds rn) {
 		if (rn == null)
 			return;

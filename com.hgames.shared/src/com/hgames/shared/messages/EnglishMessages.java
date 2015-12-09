@@ -564,6 +564,32 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String theFooLooksSick(IAnimateElement ae) {
+		if (ae.isPlayer())
+			return "You feel sick";
+		else {
+			final StringBuilder result = new StringBuilder();
+			result.append("The ");
+			result.append(presentMonsterKind(ae.getMonsterKind()));
+			result.append(" looks sick");
+			return result.toString();
+		}
+	}
+
+	@Override
+	public String theFooDiesOfPoisoning(IAnimateElement ae) {
+		if (ae.isPlayer())
+			return "You die of poisoning…";
+		else {
+			final StringBuilder result = new StringBuilder();
+			result.append("The ");
+			result.append(presentMonsterKind(ae.getMonsterKind()));
+			result.append(" dies of poisoning");
+			return result.toString();
+		}
+	}
+
+	@Override
 	public String crashesAgainstTheWall(IAnimateElement blownAway, boolean dies) {
 		String start;
 		final String mp = presentMonsterKind(blownAway.getMonsterKind());

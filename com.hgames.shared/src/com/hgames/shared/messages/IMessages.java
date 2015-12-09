@@ -219,6 +219,10 @@ public interface IMessages {
 	 */
 	public String theFooHitsTheShieldOfAndGetsParalysed(IAnimateElement ae, IAnimateElement defender);
 
+	public String theFooLooksSick(IAnimateElement ae);
+
+	public String theFooDiesOfPoisoning(IAnimateElement ae);
+
 	/**
 	 * @param dies
 	 *            Whether {@code blownAway} dies.

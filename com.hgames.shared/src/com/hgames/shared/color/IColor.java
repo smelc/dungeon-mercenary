@@ -97,7 +97,31 @@ public interface IColor extends Serializable {
 			}
 		}
 
-		public static @Nullable IColor mean(Iterable<? extends IColor> it) {
+		public static @Nullable IColor mean(@Nullable IColor... cs) {
+			if (cs == null)
+				return null;
+
+			int nb = 0;
+
+			int rs = 0;
+			int gs = 0;
+			int bs = 0;
+			int as = 0;
+
+			for (IColor c : cs) {
+				if (c != null) {
+					rs += c.getRed();
+					gs += c.getGreen();
+					bs += c.getBlue();
+					as += c.getAlpha();
+					nb++;
+				}
+			}
+
+			return nb == 0 ? null : new IColor.Impl(rs / nb, gs / nb, bs / nb, as / nb);
+		}
+
+		public static @Nullable IColor mean(@Nullable Iterable<? extends IColor> it) {
 			if (it == null)
 				return null;
 

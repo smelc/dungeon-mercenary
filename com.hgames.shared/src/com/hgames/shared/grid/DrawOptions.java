@@ -25,12 +25,15 @@ public class DrawOptions {
 	public final int infuriation;
 	/** The level of paralysis of {@link #pov}. {@code 0} if none. */
 	public final int paralysis;
+	/** The level of poisoning of {@link #pov}. {@code 0} if none. */
+	public final int poisoning;
 
-	private DrawOptions(Coord pov, ITeam team, int infuriation, int paralysis) {
+	private DrawOptions(Coord pov, ITeam team, int infuriation, int paralysis, int poisoning) {
 		this.pov = pov;
 		this.team = team;
 		this.infuriation = infuriation;
 		this.paralysis = paralysis;
+		this.poisoning = poisoning;
 	}
 
 	public @Nullable IColor getLighting() {
@@ -40,7 +43,9 @@ public class DrawOptions {
 			colors.add(new IColor.Impl(255, 0, 0, opacity));
 		}
 		if (paralysis != 0)
-			colors.add(IAnimateElement.Util.getParalysisLight(paralysis));
+			colors.add(IAnimateElement.Util.getSomeLight(paralysis, true));
+		if (poisoning != 0)
+			colors.add(IAnimateElement.Util.getSomeLight(poisoning, false));
 		switch (colors.size()) {
 		case 0:
 			return null;
@@ -52,13 +57,12 @@ public class DrawOptions {
 	}
 
 	public static DrawOptions create(IAnimateElement ae) {
-		final Attributes attrs = ae.getAttributes();
-		return new DrawOptions(Coord.get(ae.getX(), ae.getY()), ae.getTeam(), attrs.getFuryLevel(),
-				attrs.getParalysisLevel());
+		return create(ae.toCoord(), ae);
 	}
 
 	public static DrawOptions create(Coord c, IAnimateElement ae) {
 		final Attributes attrs = ae.getAttributes();
-		return new DrawOptions(c, ae.getTeam(), attrs.getFuryLevel(), attrs.getParalysisLevel());
+		return new DrawOptions(c, ae.getTeam(), attrs.getFuryLevel(), attrs.getParalysisLevel(),
+				attrs.getPoisoningLevel());
 	}
 }

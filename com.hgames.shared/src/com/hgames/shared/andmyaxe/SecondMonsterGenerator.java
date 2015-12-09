@@ -42,20 +42,20 @@ public class SecondMonsterGenerator extends IMonsterGenerator.Impl {
 				kobold = 2;
 				chaosDog = 3;
 				goblin = 4;
-				goblinNecromancer = 4;
+				goblinNecromancer = 1;
 				orc = 2;
 			} else if (depth == 5) {
 				kobold = 1;
 				chaosDog = 2;
 				goblin = 3;
-				goblinNecromancer = 3;
+				goblinNecromancer = 2;
 				orc = 4;
 			} else {
 				assert depth == 6;
 				kobold = 0;
 				chaosDog = 1;
 				goblin = 1;
-				goblinNecromancer = 2;
+				goblinNecromancer = 1;
 				orc = 4;
 			}
 			return new SecondMonsterGenerator(mf, kobold, chaosDog, goblin, goblinNecromancer, orc);

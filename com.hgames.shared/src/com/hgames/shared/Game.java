@@ -216,16 +216,20 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					assert chestState != null;
 					final @Nullable Item item = chestState.getItem();
 					final boolean wasOpened = chestState.openedByPlayer();
-					if (wasOpened)
-						writeInInfoPanel(global.messages.theChestIsOpenedAlready(), null);
-					else
-						writeInInfoPanel(global.messages.slowlyOpenTheChestAndFind(item), null);
+					final boolean pickedUp;
 
 					if (item != null) {
-						final boolean pickedUp = pickup(element, item, bimr.w.ge.toCoord(), false);
+						pickedUp = pickup(element, item, bimr.w.ge.toCoord(), false);
 						if (pickedUp)
 							bimr.w.ge.removeItemFromChest();
-					}
+					} else
+						pickedUp = false;
+
+					if (pickedUp)
+						writeInInfoPanel(wasOpened ? global.messages.youPickup(item)
+								: global.messages.slowlyOpenTheChestAndFind(item), null);
+					/* else the call to pickup above wrote something */
+
 					chestState.addOpenedBy(element.getTeam());
 					/* Update cache */
 					current.grid.set(bimr.w.getX(), bimr.w.getY(), bimr.w);
@@ -457,6 +461,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 *            The item being picked
 	 * @param where
 	 *            Where {@code item} is
+	 * @param writePickup
+	 *            Whether to write something if there's some pickup. If there's
+	 *            no pickup, something is written anyway.
 	 * @return Whether the item was picked
 	 */
 	private boolean pickup(IAnimateElement element, Item item, Coord where, boolean writePickup) {
@@ -586,7 +593,15 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		 * We tick the player's turn before its turn, like monsters (see
 		 * MonsterTurnEvent)
 		 */
-		IAnimateElement.Util.tickTurn(ae);
+		final boolean affectedByPoison = IAnimateElement.Util.tickTurn(ae);
+		if (affectedByPoison) {
+			apply(new RedrawNeeds(false, false, true, false));
+			if (ae.isDead()) {
+				writeInInfoPanel(global.messages.theFooDiesOfPoisoning(ae), colorCenter.getMessagesRedish());
+				if (current != null)
+					current.killedJustNow(ae);
+			}
+		}
 
 		if (ae.getAttributes().isParalyzed()) {
 			scheduler.popAndReschedulePlayerTurn();
