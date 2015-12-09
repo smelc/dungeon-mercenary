@@ -237,6 +237,11 @@ public class Level<T> implements Serializable {
 				grid.set(exit.x, exit.y, 1);
 		}
 
+		/*
+		 * It's important to use the same generator all along below, because it
+		 * keeps track of items already generated, for those that aren't
+		 * entirely random (health/life).
+		 */
 		final IItemGenerator iig = lg.getItemGenerator(depth);
 
 		placeCorpses(lg, stable);
@@ -1119,6 +1124,7 @@ public class Level<T> implements Serializable {
 					if (stack.getOnFloor() == null) {
 						final IStackedGridElements.Stackable novel = stack.add(null, null, null, next, null);
 						grid.set(c.x, c.y, novel);
+						Global.log(Tags.GENERATION, "Placed a " + next + " at " + c);
 						continue nextItem;
 					}
 				}

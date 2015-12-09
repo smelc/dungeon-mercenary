@@ -10,6 +10,7 @@ import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IItemGenerator;
+import com.hgames.shared.level.DepthsSeenRecorder;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.monster.IMonsterGenerator;
@@ -18,18 +19,29 @@ import com.hgames.shared.monster.Monsters.MonstersFactory;
 import squidpony.squidmath.RNG;
 
 /**
- * The level generator for {@code and my axe}.
+ * The level generator for {@code And my Axe!}.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class AMALevelGenerator implements LevelGenerator {
 
 	protected final RNG stable;
 
-	protected final MonstersFactory mf;
+	protected transient MonstersFactory mf;
 
-	public AMALevelGenerator(RNG stable, Global g) {
+	protected final DepthsSeenRecorder depthsSeen;
+
+	private static final long serialVersionUID = -1882657189172058379L;
+
+	public AMALevelGenerator(RNG stable, Global g, DepthsSeenRecorder depthsSeen) {
 		this.stable = stable;
+		this.mf = new MonstersFactory(g);
+		this.depthsSeen = depthsSeen;
+	}
+
+	@Override
+	/* Unused for now */
+	public void reinit(Global g) {
 		this.mf = new MonstersFactory(g);
 	}
 
@@ -93,7 +105,7 @@ public class AMALevelGenerator implements LevelGenerator {
 
 	@Override
 	public IItemGenerator getItemGenerator(int depth) {
-		return new AMAItemGenerator(depth);
+		return new AMAItemGenerator(depth, depthsSeen.get(depth));
 	}
 
 	@Override

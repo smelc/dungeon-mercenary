@@ -71,7 +71,14 @@ public interface IAnimateElement extends IGridElement {
 	public int getPreferredAttackDistance();
 
 	/**
+	 * @param fh
+	 *            The new full health
+	 */
+	public void setFullHealth(int fh);
+
+	/**
 	 * @param h
+	 *            The new health
 	 */
 	public void setHealth(int h);
 
@@ -330,6 +337,11 @@ public interface IAnimateElement extends IGridElement {
 		@Override
 		public @Nullable IGroup getGroup() {
 			return group;
+		}
+
+		@Override
+		public void setFullHealth(int fh) {
+			this.fullHealth = fh;
 		}
 
 		@Override

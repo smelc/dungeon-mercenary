@@ -264,6 +264,8 @@ public interface IMessages {
 
 	public String yourWoundsInstantlyHeal();
 
+	public String yourLifeIncreasesByFooPourcent(int pourcent);
+
 	/**
 	 * @return The text displayed when a potion of fury is drunk.
 	 */

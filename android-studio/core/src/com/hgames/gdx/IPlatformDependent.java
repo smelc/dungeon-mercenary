@@ -215,10 +215,12 @@ public interface IPlatformDependent {
 								"Expected a save file, but found something else: " + obj.getClass());
 						return null;
 					}
-				} catch (IOException e) {
-					Gdx.app.log(Tags.STORAGE, "Cannot load save file at " + fh.path(), e);
-					return null;
-				} catch (ClassNotFoundException e) {
+				} catch (Throwable e) {
+					/* Exception got thrown at readObject */
+					/*
+					 * It is important to use Throwable here, as deserialization
+					 * can fail in any manner, when the format changes.
+					 */
 					Gdx.app.log(Tags.STORAGE, "Cannot load save file at " + fh.path(), e);
 					return null;
 				}

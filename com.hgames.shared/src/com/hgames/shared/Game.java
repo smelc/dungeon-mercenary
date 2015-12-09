@@ -3,10 +3,8 @@ package com.hgames.shared;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
@@ -22,6 +20,7 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.level.DepthsSeenRecorder;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
 import com.hgames.shared.level.Level.LevelInput;
@@ -88,7 +87,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 */
 	protected final Map<IAnimateElement, KillList> killLists = new HashMap<IAnimateElement, KillList>();
 
-	protected final Set<Integer> depthsSeen = new HashSet<Integer>();
+	protected final DepthsSeenRecorder depthsSeen;
 
 	/**
 	 * @param gi
@@ -106,6 +105,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		this.global = gi.global;
 		this.colorCenter = gi.icf;
 		this.stable = gi.stable;
+		this.depthsSeen = gi.depthsSeen;
 
 		{
 			if (save == null)
@@ -129,9 +129,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		if (save != null)
 			killLists.putAll(save.killLists);
-
-		if (save != null)
-			depthsSeen.addAll(depthsSeen);
 
 		/* Initialize this level */
 		changeLevel(true, null, save);
@@ -728,7 +725,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		colorCenter.setLevelColors(lg.getGridColors(depth));
 
-		final boolean novel = depthsSeen.add(depth);
+		final boolean novel = depthsSeen.wouldBeNovel(depth);
 
 		/*
 		 * If 'save' is there, we should not write to the info panel, that
@@ -745,6 +742,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		this.current = save == null ? new Level<T>(levelInput, lg, stable, global.detailRNG, depth,
 				SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT) : (Level<T>) save.current;
+
+		/*
+		 * Do it after constructing the Level so that 'depthsSeen' is in a
+		 * correct state from Level's constructor.
+		 */
+		depthsSeen.add(depth);
 
 		if (save == null) {
 			/* Strip the scheduler */
@@ -794,15 +797,17 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		public final int desiredMapCellSize;
 		public final HColorCenter<T> icf;
 		public final LevelGenerator lg;
+		public final DepthsSeenRecorder depthsSeen;
 
 		public GameInput(RNG stable, Global global, Coord screenSize, int desiredMapCellSize,
-				HColorCenter<T> icf, LevelGenerator lg) {
+				HColorCenter<T> icf, LevelGenerator lg, DepthsSeenRecorder depthsSeen) {
 			this.stable = stable;
 			this.global = global;
 			this.screenSize = screenSize;
 			this.desiredMapCellSize = desiredMapCellSize;
 			this.icf = icf;
 			this.lg = lg;
+			this.depthsSeen = depthsSeen;
 		}
 
 	}

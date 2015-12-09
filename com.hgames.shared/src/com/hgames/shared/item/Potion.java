@@ -28,11 +28,12 @@ public interface Potion extends Item {
 	 * @author Clément Hurlin
 	 */
 	public static enum PotionKind {
-		HEALTH, FURY;
+		HEALTH, FURY, LIFE;
 
 		public char toDraw() {
 			switch (this) {
 			case HEALTH:
+			case LIFE:
 				return '♥';
 			case FURY:
 				return '♠';
@@ -46,8 +47,19 @@ public interface Potion extends Item {
 				return cc.get(255, 0, 0);
 			case FURY:
 				return cc.get(94, 0, 73);
+			case LIFE:
+				return cc.get(22, 205, 0);
 			}
 			throw Utils.newUnmatchedISE(this);
+		}
+
+		/**
+		 * @return The kind of potions that are generated really randomly.
+		 */
+		public static PotionKind[] getRandomOnes() {
+			final PotionKind[] result = new PotionKind[1];
+			result[0] = FURY;
+			return result;
 		}
 	}
 
@@ -129,5 +141,14 @@ public interface Potion extends Item {
 			return buf;
 		}
 
+		@Override
+		public String toString() {
+			final StringBuilder result = new StringBuilder();
+			result.append(pKind);
+			result.append(" (");
+			result.append(quantity);
+			result.append(")");
+			return result.toString();
+		}
 	}
 }

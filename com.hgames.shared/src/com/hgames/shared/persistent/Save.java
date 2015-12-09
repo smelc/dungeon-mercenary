@@ -3,9 +3,9 @@ package com.hgames.shared.persistent;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.level.DepthsSeenRecorder;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.player.KillList;
 import com.hgames.shared.scheduling.Scheduler;
@@ -32,12 +32,12 @@ public final class Save implements Serializable {
 
 	public final Map<IAnimateElement, KillList> killLists;
 
-	public final Set<Integer> depthsSeen;
+	public final DepthsSeenRecorder depthsSeen;
 
 	private static final long serialVersionUID = 65829460290901130L;
 
 	public Save(String version, RNG stable, Scheduler scheduler, List<IAnimateElement> players,
-			Level<?> current, Map<IAnimateElement, KillList> killLists, Set<Integer> depthsSeen) {
+			Level<?> current, Map<IAnimateElement, KillList> killLists, DepthsSeenRecorder depthsSeen) {
 		this.version = version;
 		this.stable = stable;
 		this.scheduler = scheduler;

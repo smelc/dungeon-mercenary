@@ -29,11 +29,18 @@ import squidpony.squidmath.RNG;
 final class AMAItemGenerator implements IItemGenerator {
 
 	protected final int depth;
+	/**
+	 * How many times {@code depth} has been visited already. {@code 0} if it is
+	 * being visited for the first time.
+	 */
+	protected final int seenTheseTimes;
 
-	protected boolean runicInChest = false;
+	protected boolean health = false;
+	protected boolean life = false;
 
-	AMAItemGenerator(int depth) {
+	AMAItemGenerator(int depth, int seenTheseTimes) {
 		this.depth = depth;
+		this.seenTheseTimes = seenTheseTimes;
 	}
 
 	@Override
@@ -55,12 +62,31 @@ final class AMAItemGenerator implements IItemGenerator {
 	@Override
 	public Collection<Potion> getPotions(RNG stable, int nb) {
 		final List<Potion> result = new ArrayList<Potion>(nb);
-		/* There's a potion of health per level */
-		result.add(Potions.newPotion(PotionKind.HEALTH, 1));
-		/* To test */
-		result.add(Potions.newPotion(PotionKind.FURY, 1));
-		result.add(Potions.newPotion(PotionKind.FURY, 1));
-		result.add(Potions.newPotion(PotionKind.FURY, 1));
+		int dones = 0;
+		if (seenTheseTimes == 0 && !life && dones < nb) {
+			/* There's always a potion of life at level 1 */
+			/* Otherwise 1/3 chance to have a potion of life */
+			if (depth == Level.STARTING_DEPTH || stable.nextInt(3) == 0) {
+				result.add(Potions.newPotion(PotionKind.LIFE, 1));
+				dones++;
+				life |= true;
+			}
+		}
+
+		if (!health && dones < nb) {
+			/* There's always potion of health per level */
+			result.add(Potions.newPotion(PotionKind.HEALTH, 1));
+			dones++;
+			health |= true;
+		}
+
+		final PotionKind[] values = PotionKind.getRandomOnes();
+
+		while (dones < nb) {
+			result.add(Potions.newPotion(stable.getRandomElement(values), 1));
+			dones++;
+		}
+
 		return result;
 	}
 

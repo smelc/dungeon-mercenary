@@ -697,6 +697,15 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String yourLifeIncreasesByFooPourcent(int pourcent) {
+		final StringBuilder result = new StringBuilder();
+		result.append("Your life increases by ");
+		result.append(pourcent);
+		result.append('%');
+		return result.toString();
+	}
+
+	@Override
 	public String forgettingAllYourWoundsYouEnterARagingFury() {
 		return "Forgetting all your wounds, you enter a raging fury";
 	}
@@ -708,6 +717,8 @@ public class EnglishMessages extends IMessages.Skeleton {
 			return "health";
 		case FURY:
 			return "fury";
+		case LIFE:
+			return "life";
 		}
 		throw Utils.newUnmatchedISE(pKind);
 	}

@@ -1,5 +1,8 @@
 package com.hgames.shared.level;
 
+import java.io.Serializable;
+
+import com.hgames.shared.Global;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.item.IItemGenerator;
@@ -13,7 +16,14 @@ import squidpony.squidmath.RNG;
  * 
  * @author Clément Hurlin
  */
-public interface LevelGenerator {
+public interface LevelGenerator extends Serializable {
+
+	/**
+	 * Method to call after deserialization.
+	 * 
+	 * @param g
+	 */
+	public void reinit(Global g);
 
 	public char[][] getRawMap(RNG stable, int depth);
 

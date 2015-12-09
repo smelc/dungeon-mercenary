@@ -42,7 +42,7 @@ public class PotionSolver extends ItemSolver<Potion> {
 			ae.setHealth(ae.getFullHealth());
 			game.writeInInfoPanel(game.getGlobal().messages.yourWoundsInstantlyHeal(), null);
 			/* No need to redraw the info panel, it has been done already */
-			return new RedrawNeeds(true, false, true, false);
+			return new RedrawNeeds(false, false, true, false);
 		case FURY: {
 			final Attributes attrs = ae.getAttributes();
 			game.writeInInfoPanel(game.getGlobal().messages.forgettingAllYourWoundsYouEnterARagingFury(),
@@ -52,6 +52,20 @@ public class PotionSolver extends ItemSolver<Potion> {
 			/* Require to put lights */
 			game.putMapsForPlayers(true);
 			return new RedrawNeeds(true, true, false, false);
+		}
+		case LIFE: {
+			final int nowFH = ae.getFullHealth();
+			final int increase = 10;
+			final int nextFH = nowFH + increase;
+			/* Increase full health */
+			ae.setFullHealth(nextFH);
+			/* Restore full health */
+			ae.setHealth(nextFH);
+			final float ratio = 100 / nowFH;
+			final int pourcent = Math.round(ratio * increase);
+			game.writeInInfoPanel(game.getGlobal().messages.yourLifeIncreasesByFooPourcent(pourcent), null);
+			/* No need to redraw the info panel, it has been done already */
+			return new RedrawNeeds(false, false, true, false);
 		}
 		}
 		throw Utils.newUnmatchedISE(item.getPotionKind());
