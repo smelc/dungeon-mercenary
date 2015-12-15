@@ -33,8 +33,8 @@ public class GameScreen extends AbstractScreen<Color> {
 		final RNG rng = save == null ? new RNG() : save.stable;
 		final DepthsSeenRecorder depthsSeen = save == null ? new DepthsSeenRecorder() : save.depthsSeen;
 		final LevelGenerator lg = new AMALevelGenerator(rng, global, depthsSeen);
-		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellSize,
-				colorCenter, lg, depthsSeen);
+		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellWidth,
+				hcc, lg, depthsSeen);
 		this.game = new GDXGame(this, gi, save);
 
 		Gdx.input.setInputProcessor(game.getInputProcessor());

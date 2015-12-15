@@ -44,7 +44,7 @@ public class StartupScreen extends AbstractMenuScreen {
 	@Override
 	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(3);
-		final Color color = colorCenter.getDefaultTextColor();
+		final Color color = hcc.getDefaultTextColor();
 		result.add(new IColoredString.Impl<Color>(loadSave ? msgs.continue_() : msgs.newGame(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.credits(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.quit(), color));
@@ -53,7 +53,7 @@ public class StartupScreen extends AbstractMenuScreen {
 
 	@Override
 	protected void postPanelBuildHook() {
-		final Color color = colorCenter.getDefaultTextColor();
+		final Color color = hcc.getDefaultTextColor();
 		final IColoredString<Color> legend = new IColoredString.Impl<Color>();
 		legend.append("Coded with ", color);
 		legend.append("♥", colorCenter.get(255, 0, 0));

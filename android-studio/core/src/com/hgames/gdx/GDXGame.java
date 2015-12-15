@@ -24,7 +24,6 @@ import com.hgames.gdx.input.HInputListener;
 import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.panel.AddRunicPanel;
 import com.hgames.gdx.panel.InventoryPanel;
-import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.shared.Game;
@@ -41,6 +40,7 @@ import com.hgames.shared.persistent.Save;
 import com.hgames.shared.scheduling.IEvent;
 
 import squidpony.panel.IColoredString;
+import squidpony.panel.IPanelBuilder;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
@@ -373,7 +373,7 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	public final boolean hasFontForCellOfSize(int cellSize) {
-		return SquidPanelBuilder.hasFontForCellOfSize(cellSize);
+		return getPanelBuilder().hasFontForCellOfSize(cellSize);
 	}
 
 	@Override
@@ -548,14 +548,6 @@ public final class GDXGame extends Game<Color> {
 			putRightPartInStatusPanel();
 	}
 
-	protected final int fontSizeForCellSize(int cellSize) {
-		return SquidPanelBuilder.fontSizeForCellSize(cellSize);
-	}
-
-	protected final boolean hasFontOfSize(int sz) {
-		return SquidPanelBuilder.hasFontOfSize(sz);
-	}
-
 	private boolean hasActiveAnimations() {
 		return mapBGPanel.hasActiveAnimations() || mapFGPanel.hasActiveAnimations()
 				|| mapLightsPanelUnderFow.hasActiveAnimations() || mapFowPanel.hasActiveAnimations()
@@ -613,6 +605,18 @@ public final class GDXGame extends Game<Color> {
 		rNeeds.margin = true;
 	}
 
+	private IPanelBuilder getPanelBuilder() {
+		if (gameScreen == null) {
+			/*
+			 * Should not happen, but harmless (it'st just that we aren't using
+			 * the AssetManager).
+			 */
+			Global.logger.log(Tags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
+			return new HPanelBuilder(colorCenter, null);
+		} else
+			return gameScreen.getPanelbuilder();
+	}
+
 	private static Stage buildStage() {
 		return new Stage(new ScreenViewport());
 	}
@@ -627,17 +631,8 @@ public final class GDXGame extends Game<Color> {
 	 * @return A freshly brewed panel.
 	 */
 	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight, @Nullable TextCellFactory tcf) {
-		final SquidPanelBuilder spb;
-		if (gameScreen == null) {
-			/*
-			 * Should not happen, but harmless (it'st just that we aren't using
-			 * the AssetManager).
-			 */
-			Global.logger.log(Tags.LAYOUT, "Unexpected state in GDXGame#buildSquidPanel, recovering...");
-			spb = new SquidPanelBuilder(colorCenter, null);
-		} else
-			spb = gameScreen.spb;
-		return spb.buildByCells(panelWidth, panelHeight, sizeManager.cellWidth, sizeManager.cellHeight, tcf);
+		return getPanelBuilder().buildByCells(panelWidth, panelHeight, sizeManager.cellWidth,
+				sizeManager.cellHeight, tcf);
 	}
 
 	/**

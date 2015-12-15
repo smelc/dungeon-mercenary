@@ -10,7 +10,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.color.ColorCenter;
-import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.gdx.screen.AbstractScreen.ScreenInput;
 import com.hgames.gdx.screen.StartupScreen;
@@ -19,6 +18,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 
+import squidpony.panel.IPanelBuilder;
 import squidpony.squidmath.Coord;
 
 /**
@@ -29,6 +29,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	protected final IPlatformDependent ipd;
 
 	protected final HColorCenter<Color> colorCenter = new ColorCenter();
+	protected final IPanelBuilder ipb;
 
 	protected @Nullable AbstractScreen<?> screen;
 
@@ -52,6 +53,8 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 				return "Forwarder to libgdx's logger";
 			}
 		};
+
+		this.ipb = new HPanelBuilder(colorCenter, new AssetManager());
 	}
 
 	@Override
@@ -67,13 +70,13 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 		chosenCellSize = chooseCellSize(desiredCellSize, screenWidth, screenHeight);
 		screenSize = Coord.get(screenWidth, screenHeight);
-		screen = new StartupScreen(
-				new ScreenInput<Color>(ipd, screenSize, chosenCellSize, colorCenter, new AssetManager()));
+		screen = new StartupScreen(new ScreenInput<Color>(ipd, screenSize, chosenCellSize, colorCenter, ipb));
 	}
 
 	@Override
 	public void render() {
-		if (screen.isDisposed()) {
+		final float delta = Gdx.graphics.getDeltaTime();
+		if (screen.isDisposed() || screen.hasPendingResize()) {
 			screen = screen.getNext();
 			if (screen == null) {
 				ipd.quit();
@@ -81,9 +84,9 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			}
 
 			/* Render next screen */
-			screen.render(0);
+			screen.render(delta);
 		} else
-			screen.render(0);
+			screen.render(delta);
 	}
 
 	@Override
@@ -116,7 +119,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			final int vsize = screenHeight / 32;
 			int mean = (hsize + vsize) / 2;
 			if (!Utils.isEven(mean)) {
-				if (SquidPanelBuilder.cellSizeTooSmall(mean))
+				if (ipb.cellSizeTooSmall(mean))
 					mean += 1;
 				else
 					mean -= 1;
@@ -127,7 +130,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		} else {
 			final int sz = Utils.isEven(desiredCellSize) ? desiredCellSize : desiredCellSize - 1;
 			assert Utils.isEven(sz);
-			return SquidPanelBuilder.adjustCellSize(sz);
+			return ipb.adjustCellSize(sz);
 		}
 	}
 

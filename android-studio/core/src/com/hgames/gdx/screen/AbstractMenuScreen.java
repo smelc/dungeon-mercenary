@@ -9,7 +9,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
-import com.hgames.gdx.panel.SquidPanelBuilder;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.IMessages;
 
@@ -74,11 +73,11 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 			cellSize = screenWidth < screenHeight ? screenWidth / mean : screenHeight / mean;
 			if (!Utils.isEven(cellSize))
 				cellSize--;
-			if (SquidPanelBuilder.hasFontForCellOfSize(cellSize)) {
+			if (ipb.hasFontForCellOfSize(cellSize)) {
 				acceptable = true;
 				break;
 			}
-			if (SquidPanelBuilder.cellSizeTooBig(cellSize)) {
+			if (ipb.cellSizeTooBig(cellSize)) {
 				/* Increase number of cells, to make the font smaller */
 				if (vCells < hCells)
 					hCells += 2;
@@ -105,13 +104,13 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 				AbstractMenuScreen.this.selectedButton(i);
 			}
 		};
-		buttonsPanel.insideButtonBGColor = colorCenter.getButtonsInside();
-		buttonsPanel.buttonsMarginColor = colorCenter.getButtonsMargin();
+		buttonsPanel.insideButtonBGColor = hcc.getButtonsInside();
+		buttonsPanel.buttonsMarginColor = hcc.getButtonsMargin();
 		buttonsPanel.interButtonMargin = 2;
 		buttonsPanel.xpadding = getXPadding();
 		buttonsPanel.buttonMargin = cellSize / 3;
-		buttonsPanel.shortcutCharacterColor = colorCenter.getShortcutColor();
-		buttonsPanel.bgColor = colorCenter.getDefaultBackgroundColor();
+		buttonsPanel.shortcutCharacterColor = hcc.getShortcutColor();
+		buttonsPanel.bgColor = hcc.getDefaultBackgroundColor();
 		postPanelBuildHook();
 		stage = buildStage();
 		stage.addActor(buttonsPanel);
