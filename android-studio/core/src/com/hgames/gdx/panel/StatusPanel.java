@@ -14,13 +14,17 @@ import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.input.MapInputListener;
 import com.hgames.shared.Game;
 import com.hgames.shared.InRightPartElement;
+import com.hgames.shared.InRightPartElement.DoorRPE;
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.gridelement.IInanimateElement.ChestStateWithCoord;
+import com.hgames.shared.gridelement.IInanimateElement.StairWithCoord;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithCoord;
@@ -139,17 +143,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 								final int pwidth = columnWidth - margin;
 								/* +1 for the player/monster margin */
 								final int px = playerWidth + c * columnWidth + 1;
-								switch (e.getRightPartKind()) {
-								case ANIMATE_ELEMENT:
-									putHealthBar((IAnimateElement) e, px, y, pwidth);
-									break;
-								case CHEST_WITH_COORD:
-									putChest(((ChestStateWithCoord) e).chest, px, y, pwidth);
-									break;
-								case ITEM_WITH_COORD:
-									putItem(((ItemWithCoord) e).item, px, y, pwidth);
-									break;
-								}
+								putElement(e, px, y, pwidth);
 								j++;
 							}
 							c++;
@@ -230,29 +224,50 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		final int px = playerWidth + x + 1;
 		int y = 0;
 		while (it.hasNext() && y < gridHeight) {
-			final InRightPartElement next = it.next();
-			switch (next.getRightPartKind()) {
-			case ANIMATE_ELEMENT:
-				putHealthBar((IAnimateElement) next, px, y, width);
-				y++;
-				continue;
-			case CHEST_WITH_COORD:
-				putChest(((ChestStateWithCoord) next).chest, px, y, width);
-				y++;
-				continue;
-			case ITEM_WITH_COORD:
-				putItem(((ItemWithCoord) next).item, px, y, width);
-				y++;
-				continue;
-			}
+			putElement(it.next(), px, y, width);
+			y++;
 		}
 	}
 
-	private void putItem(Item item, int x, int y, int nbCells) {
-		if (nbCells <= 0)
-			/* SHould not happen */
+	private void putElement(InRightPartElement e, int x, int y, int width) {
+		if (width == 0)
+			/* Should not happen */
 			return;
 
+		switch (e.getRightPartKind()) {
+		case ANIMATE_ELEMENT:
+			putHealthBar((IAnimateElement) e, x, y, width);
+			return;
+		case DOOR: {
+			final IColoredString<T> buf = IColoredString.Impl.create();
+			final DoorRPE drpe = (DoorRPE) e;
+			buf.append(Constants.DOOR, game.getColorCenter().getColor(drpe.stack.getFGColorProvider()));
+			buf.append(' ', null);
+			buf.append(game.getGlobal().messages.aDoor(), null);
+			genericPut(null, x, y, width, buf);
+			return;
+		}
+		case CHEST_WITH_COORD:
+			putChest(((ChestStateWithCoord) e).chest, x, y, width);
+			return;
+		case ITEM_WITH_COORD:
+			putItem(((ItemWithCoord) e).item, x, y, width);
+			return;
+		case STAIR_WITH_COORD: {
+			final IColoredString<T> buf = IColoredString.Impl.create();
+			final HColorCenter<T> hcc = game.getColorCenter();
+			buf.append(((StairWithCoord) e).down ? Constants.STAIR_DOWN : Constants.STAIR_UP,
+					hcc.getArchOrStairColor());
+			buf.append(' ', null);
+			buf.append(game.getGlobal().messages.aStair(((StairWithCoord) e).down), hcc.getWhite());
+			genericPut(null, x, y, width, buf);
+			return;
+		}
+		}
+		throw Utils.newUnmatchedISE(e.getRightPartKind());
+	}
+
+	private void putItem(Item item, int x, int y, int nbCells) {
 		final HColorCenter<T> hcc = game.getColorCenter();
 
 		{
@@ -271,7 +286,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 
 		final IMessages messages = game.getGlobal().messages;
 
-		IColoredString<IColor> display = item.presentInInventory(hcc, messages, false);
+		IColoredString<IColor> display = item.presentInInventory(hcc, messages);
 		final int dlen = display.length();
 		if (dlen + 2 <= nbCells) {
 			/* Can display the longest form */
@@ -302,47 +317,97 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	}
 
 	private void putChest(ChestState chest, int x, int y, int nbCells) {
-		if (nbCells <= 0)
-			/* Should not happen */
-			return;
-
 		final HColorCenter<T> hcc = game.getColorCenter();
-
-		{
-			/* Paint the background */
-			final T bg = hcc.getBlack();
-			for (int i = 0; i < nbCells; i++)
-				putBG(x + i, y, bg);
-		}
 
 		final T white = hcc.getWhite();
 		IMessages messages = game.getGlobal().messages;
 
+		final List<IColoredString<T>> displays = Utils.newArrayListWithCapacity(2);
+
 		/* The chest's symbol */
 		final IColoredString<T> short_ = IColoredString.Impl.create();
 		short_.append(chest.getSymbol(), hcc.getColor(chest));
+		displays.add(short_);
 
-		final IColoredString<T> long_ = IColoredString.Impl.create();
-		/* The chest's symbol */
-		long_.append(short_);
-		long_.append(' ', null);
-		/* Some text */
-		long_.append(messages.aChest(chest.openedByPlayer()), white);
-
-		final int slen = long_.length() + 2;
-		if (slen <= nbCells) {
-			/* Long form */
-			putFG(x + ((nbCells - slen) / 2), y, long_);
-			return;
+		{
+			final IColoredString<T> long_ = IColoredString.Impl.create();
+			/* The chest's symbol */
+			long_.append(short_);
+			long_.append(' ', null);
+			/* Some text */
+			long_.append(messages.aChest(chest.openedByPlayer()), white);
+			displays.add(long_);
 		}
 
-		if (short_.length() + 2 <= nbCells) {
-			/* Compact form */
-			final IColoredString<T> buf = IColoredString.Impl.create();
-			buf.append(' ', null);
-			buf.append(short_);
-			buf.append(' ', null);
+		genericPutList(hcc.getBlack(), x, y, nbCells, displays);
+	}
+
+	/**
+	 * @param bg
+	 *            The background color to use, or {@code null} for black.
+	 */
+	private void genericPut(@Nullable T bg, int x, int y, int nbCells, IColoredString<T> display) {
+		if (nbCells == 0)
+			/* Should not happen */
 			return;
+
+		{
+			final T bg_ = bg == null ? game.getColorCenter().getBlack() : bg;
+
+			/* Paint the background */
+			for (int i = 0; i < nbCells; i++)
+				putBG(x + i, y, bg_);
+		}
+
+		final int len = display.length();
+		if (len + 2 <= nbCells) {
+			/*
+			 * x+1, to have a whitespace first (hence the +2 when checking the
+			 * length, to have a space on every side)
+			 */
+			putFG(x + ((nbCells - len) / 2) + 1, y, display);
+		}
+	}
+
+	/**
+	 * Puts the first member of {@code displays} that fits in {@code nbCells}.
+	 * As a consequence it should be ordered by decreasing length (i.e. longest
+	 * display first).
+	 * 
+	 * @param bg
+	 *            The background color to use, or {@code null} for black.
+	 * @param x
+	 *            Where to put.
+	 * @param y
+	 *            Where to put.
+	 * @param nbCells
+	 *            The maximum width of the display
+	 * @param displays
+	 *            The possible displays.
+	 */
+	private void genericPutList(@Nullable T bg, int x, int y, int nbCells,
+			Iterable<? extends IColoredString<T>> displays) {
+		if (nbCells == 0)
+			/* Should not happen */
+			return;
+
+		{
+			final T bg_ = bg == null ? game.getColorCenter().getBlack() : bg;
+
+			/* Paint the background */
+			for (int i = 0; i < nbCells; i++)
+				putBG(x + i, y, bg_);
+		}
+
+		for (IColoredString<T> display : displays) {
+			final int len = display.length();
+			if (len + 2 <= nbCells) {
+				/*
+				 * x+1, to have a whitespace first (hence the +2 when checking
+				 * the length, to have a space on every side)
+				 */
+				putFG(x + ((nbCells - len) / 2) + 1, y, display);
+			}
 		}
 	}
 

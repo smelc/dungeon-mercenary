@@ -132,8 +132,7 @@ public interface Potion extends Item {
 		}
 
 		@Override
-		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
-				boolean expandRunics) {
+		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
 			final IColoredString<IColor> buf = new IColoredString.Impl<IColor>();
 			buf.append(toDraw(), cc.toIColor(cc.getColor(this)));
 			buf.append(" ", null);

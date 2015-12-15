@@ -96,14 +96,13 @@ public interface Shield extends Item {
 		}
 
 		@Override
-		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
-				boolean expandRunics) {
+		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
 			final IColoredString<IColor> result = IColoredString.Impl.create();
 			result.append(toDraw(), cc.toIColor(cc.getColor(this)));
 			result.append(" ", null);
 			final IRunic vanilla = runics == null ? null : runics.getVanillaRunic();
 			result.append(msg.someShieldKind(vanilla == null ? 0 : vanilla.getLevel(), shieldKind), null);
-			presentNonVanillaRunics(msg, result, runics, expandRunics);
+			presentNonVanillaRunics(msg, result, runics);
 			return result;
 		}
 

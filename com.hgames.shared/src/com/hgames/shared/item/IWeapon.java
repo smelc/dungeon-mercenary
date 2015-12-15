@@ -225,8 +225,7 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
-		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
-				boolean expandRunics) {
+		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
 			final IColoredString<IColor> result = new IColoredString.Impl<IColor>();
 			result.append(toDraw(), cc.toIColor(cc.getColor(this)));
 			result.append(" ", null);
@@ -234,7 +233,7 @@ public interface IWeapon extends Item {
 			result.append(Utils.capitalizeFirst(
 					msg.someWeaponKind(Item.Util.getLevel(this, RunicKind.VANILLA), wk)), null);
 
-			presentNonVanillaRunics(msg, result, runics, expandRunics);
+			presentNonVanillaRunics(msg, result, runics);
 
 			return result;
 		}

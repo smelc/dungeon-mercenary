@@ -44,11 +44,9 @@ public interface Item extends IColorProvider, ItemOrTrap {
 
 	/**
 	 * @param msg
-	 * @param expandRunics
 	 * @return The text to display to the user for this item in the inventory.
 	 */
-	public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
-			boolean expandRunics);
+	public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg);
 
 	/**
 	 * @return The kind of {@code this}. Allows to safely cast {@code this}.
@@ -120,7 +118,7 @@ public interface Item extends IColorProvider, ItemOrTrap {
 		}
 
 		protected static void presentNonVanillaRunics(IMessages msgs, IColoredString<IColor> buf,
-				IRunics runics, boolean expandRunics) {
+				IRunics runics) {
 			if (runics == null)
 				return;
 			final Iterator<IRunic> it = runics.getNonVanillaRunics().iterator();
@@ -132,21 +130,17 @@ public interface Item extends IColorProvider, ItemOrTrap {
 				} else
 					buf.append(" ", null);
 				final IRunic r = it.next();
-				if (expandRunics)
-					buf.append(r.present(msgs), null);
-				else {
-					final int level = r.getLevel();
+				final int level = r.getLevel();
 
-					final IColor runicColor = r.getRunicKind().getColor();
+				final IColor runicColor = r.getRunicKind().getColor();
 
-					if (level < 0)
-						buf.append('-', runicColor);
-					else if (0 < level)
-						buf.append('+', runicColor);
+				if (level < 0)
+					buf.append('-', runicColor);
+				else if (0 < level)
+					buf.append('+', runicColor);
 
-					if (level != 0)
-						buf.appendInt(Math.abs(level), runicColor);
-				}
+				if (level != 0)
+					buf.appendInt(Math.abs(level), runicColor);
 				if (!it.hasNext())
 					buf.append(")", null);
 			}

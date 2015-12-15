@@ -2,6 +2,8 @@ package com.hgames.shared;
 
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IInanimateElement.ChestStateWithCoord;
+import com.hgames.shared.gridelement.IInanimateElement.StairWithCoord;
+import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.ItemWithCoord;
 
 /**
@@ -21,8 +23,30 @@ public interface InRightPartElement {
 		ANIMATE_ELEMENT,
 		/** The kind identifying {@link ChestStateWithCoord} */
 		CHEST_WITH_COORD,
+		/** The kind identifying {@link DoorRPE} */
+		DOOR,
 		/** The kind identifying {@link ItemWithCoord} */
-		ITEM_WITH_COORD;
+		ITEM_WITH_COORD,
+		/** The kind identifying {@link StairWithCoord} */
+		STAIR_WITH_COORD;
 	}
 
+	/**
+	 * @author smelC
+	 */
+	public static class DoorRPE implements InRightPartElement {
+
+		/* Unused for now I know, because I don't use the door's color */
+		public final IStackedGridElements.Stackable stack;
+
+		public DoorRPE(IStackedGridElements.Stackable stack) {
+			this.stack = stack;
+		}
+
+		@Override
+		public RightPartKind getRightPartKind() {
+			return RightPartKind.DOOR;
+		}
+
+	}
 }

@@ -115,6 +115,15 @@ public interface IMessages {
 	public String comesFromTheStair(IAnimateElement ae, boolean down);
 
 	/**
+	 * @param down
+	 *            Whether the stair goes down or up.
+	 * @return "A downward stair" or "An upward stair"
+	 */
+	public String aStair(boolean down);
+
+	public String aDoor();
+
+	/**
 	 * @param you
 	 *            Whether to say {@code You pick up blah...} or
 	 *            {@code name pick up blah..}.
@@ -336,6 +345,13 @@ public interface IMessages {
 	 */
 	public String someShieldKind(int level, ShieldKind sKind);
 
+	/**
+	 * @param kind
+	 * @return A string of the form "A foo runic" where "foo" corresponds to
+	 *         {@code kind}.
+	 */
+	public String someRunic(IRunic.RunicKind kind);
+
 	public String presentItemUsingType(Item ik);
 
 	public String presentWeaponKind(IWeapon.WeaponKind wkind);
@@ -355,8 +371,6 @@ public interface IMessages {
 	public String presentArmorActionKind(ArmorActionKind aak);
 
 	public String presentPotionKind(PotionKind pKind);
-
-	public String ofRunicKind(IRunic.RunicKind kind);
 
 	/**
 	 * A skeletal implementation.

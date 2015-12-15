@@ -55,7 +55,7 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 
 			for (Item i : applicable)
 				/* Add eligible item */
-				text.add(cc.translate(i.presentInInventory(cc, msgs, false)));
+				text.add(cc.translate(i.presentInInventory(cc, msgs)));
 
 			assert text.size() == nbb;
 		}

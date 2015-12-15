@@ -177,8 +177,7 @@ public interface IArmor extends Item {
 		}
 
 		@Override
-		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
-				boolean expandRunics) {
+		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
 			final IColoredString<IColor> result = new IColoredString.Impl<IColor>();
 			result.append(toDraw(), cc.toIColor(cc.getColor(this)));
 			result.append(" ", null);
@@ -187,7 +186,7 @@ public interface IArmor extends Item {
 					Utils.capitalizeFirst(msg.someArmorKind(Item.Util.getLevel(this, RunicKind.VANILLA), ak)),
 					null);
 
-			presentNonVanillaRunics(msg, result, runics, expandRunics);
+			presentNonVanillaRunics(msg, result, runics);
 
 			return result;
 		}

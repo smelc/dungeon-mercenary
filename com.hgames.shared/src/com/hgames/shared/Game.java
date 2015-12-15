@@ -623,6 +623,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	protected void putRightPartInStatusPanel() {
 		statusPanel.clearRightPart();
 
+		final int depth = current.getDepth();
+
 		final Set<IAnimateElement> monsters = current.getMonstersSeensByPlayers();
 		final List<InRightPartElement> list = new ArrayList<InRightPartElement>(monsters);
 		final IStackedGridElements[][] map = current.grid.getMap();
@@ -635,6 +637,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				getPlayers(false).get(0).toCoord(), 2);
 		while (it.hasNext()) {
 			final Coord c = it.next();
+			if (current.visibleByPlayers(c) != Boolean.TRUE)
+				/* Not in the FOV, or fov unavailable */
+				continue;
 			assert current.grid.isInGrid(c);
 			if (!current.grid.isInGrid(c))
 				continue;
@@ -647,11 +652,21 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					list.add(new ItemWithCoord(itemOnRack, c));
 					continue;
 				}
-				final ChestState cs = w.ge.getChestState();
-				if (cs != null) {
-					list.add(new IInanimateElement.Impl.ChestStateWithCoord(cs, c));
+				switch (w.ge.getInanimateKind()) {
+				case CHEST:
+					list.add(new IInanimateElement.Impl.ChestStateWithCoord(w.ge.getChestState(), c));
+					continue;
+				case STAIR_DOWN:
+					list.add(new IInanimateElement.Impl.StairWithCoord(true, c));
+					continue;
+				case STAIR_UP:
+					list.add(new IInanimateElement.Impl.StairWithCoord(false, c));
+					continue;
+				case ARCH:
+				case VANILLA:
 					continue;
 				}
+				throw Utils.newUnmatchedISE(w.ge.getInanimateKind());
 			} else {
 				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
 				if (stack.getWalker() != null || stack.getRider() != null)
@@ -661,12 +676,22 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					 */
 					continue;
 				final ItemOrTrap onFloor = stack.getOnFloor();
-				if (onFloor != null && onFloor.isItem())
+				if (onFloor != null && onFloor.isItem()) {
 					list.add(new ItemWithCoord((Item) onFloor, c));
+					continue;
+				}
+				/*
+				 * Switching on the depth, because it is kinda annoying to
+				 * display doors. So it's really only to explain to newcomers,
+				 * hence restricted to depth 1.
+				 */
+				if (stack.isDoor() && depth == 1) {
+					list.add(new InRightPartElement.DoorRPE(stack));
+					continue;
+				}
 			}
 		}
 		statusPanel.putRightPart(list);
-		System.out.println("Displaying " + list.size());
 	}
 
 	protected LevelInput<T> buildLevelInput() {

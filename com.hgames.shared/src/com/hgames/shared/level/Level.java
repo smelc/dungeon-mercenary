@@ -603,7 +603,7 @@ public class Level<T> implements Serializable {
 				if (visible || known) {
 					/* visible or known element */
 					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy]) : knownUnseenFow;
-					final IColorProvider icp = stackedElements[mapx][mapy].getFGColorProvider();
+					final @Nullable IColorProvider icp = stackedElements[mapx][mapy].getFGColorProvider();
 					/* Lights under fow */
 					if (icp instanceof IAnimateElement) {
 						final IColor luf = IAnimateElement.Util.getLightUnderFow((IAnimateElement) icp);
@@ -611,7 +611,7 @@ public class Level<T> implements Serializable {
 					} else
 						layers.lightsUnderFow[x][y] = null;
 					/* Foreground */
-					layers.symColors[x][y] = icp == null ? colorCenter.getWhite() : colorCenter.getColor(icp);
+					layers.symColors[x][y] = colorCenter.getColor(icp);
 					layers.symbols[x][y] = charMap[mapx][mapy];
 					/* The background color */
 					{

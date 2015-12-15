@@ -165,6 +165,16 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String aStair(boolean down) {
+		return down ? "A downward stair" : "An upward stair";
+	}
+
+	@Override
+	public String aDoor() {
+		return "A door";
+	}
+
+	@Override
 	public String yourTeammateLikesThisCaress() {
 		return "Humm, your teammate likes this caress";
 	}
@@ -842,6 +852,19 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String someRunic(IRunic.RunicKind kind) {
+		final StringBuilder buf = new StringBuilder();
+		buf.append('A');
+		final String s = presentRunicKind(kind);
+		if (startsWithVowel(s))
+			buf.append('n');
+		buf.append(' ');
+		buf.append(s);
+		buf.append(" runic");
+		return buf.toString();
+	}
+
+	@Override
 	public String presentWeaponKind(IWeapon.WeaponKind wkind) {
 		switch (wkind) {
 		case AXE:
@@ -964,11 +987,6 @@ public class EnglishMessages extends IMessages.Skeleton {
 			return "Unequip";
 		}
 		throw Utils.newUnmatchedISE(aak);
-	}
-
-	@Override
-	public String ofRunicKind(IRunic.RunicKind kind) {
-		return "of " + presentRunicKind(kind);
 	}
 
 	private String present(Item.ItemKind ik) {

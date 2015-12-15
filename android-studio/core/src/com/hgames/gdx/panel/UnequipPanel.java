@@ -59,11 +59,11 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 			text.add(IColoredString.Impl.create(msgs.unequip(), null));
 			firstHand = inventory.getFirstHand();
 			if (firstHand != null)
-				text.add(hcc.translate(firstHand.presentInInventory(hcc, msgs, false)));
+				text.add(hcc.translate(firstHand.presentInInventory(hcc, msgs)));
 			/* else weird */
 			secondHand = inventory.getSecondHand();
 			if (secondHand != null)
-				text.add(hcc.translate(secondHand.presentInInventory(hcc, msgs, false)));
+				text.add(hcc.translate(secondHand.presentInInventory(hcc, msgs)));
 		}
 
 		final int nbb = text.size();

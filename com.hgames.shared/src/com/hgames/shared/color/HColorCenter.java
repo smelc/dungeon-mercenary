@@ -45,7 +45,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 	public IColoredString<T> translate(IColoredString<? extends IColor> cs);
 
-	public T getColor(IColorProvider icp);
+	public T getColor(@Nullable IColorProvider icp);
 
 	/**
 	 * @return The level colors, or {@code null} if not yet initialized.
@@ -85,6 +85,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 * @return A yellowish color.
 	 */
 	public T getMostItemColor();
+
+	public T getArchOrStairColor();
 
 	/**
 	 * @return The color for characters that are shortcuts.
@@ -173,7 +175,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		@Override
-		public T getColor(IColorProvider icp) {
+		public T getColor(@Nullable IColorProvider icp) {
+			if (icp == null)
+				return getWhite();
+
 			switch (icp.getColorProviderKind()) {
 			case BLOOD_SPATTER:
 				final IBloodSpatterColorProvider bscp = (IBloodSpatterColorProvider) icp.toIColorProvider();
@@ -220,10 +225,16 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					final IInanimateElement ie = (IInanimateElement) ge;
 					if (levelColors == null)
 						throw new IllegalStateException("The color center doesn't know the current level!");
-					if (ie.getInanimateKind().isArchOrStair())
-						return item;
-					else
+					switch (ie.getInanimateKind()) {
+					case ARCH:
+					case STAIR_DOWN:
+					case STAIR_UP:
+						return getArchOrStairColor();
+					case CHEST:
+					case VANILLA:
 						return levelColors.getWalls(Layer.FG).get(ie.getForegroundColor());
+					}
+					throw Utils.newUnmatchedISE(ie.getInanimateKind());
 				}
 				throw Utils.newUnmatchedISE(ge.getKind());
 			case LIQUID_OR_PLANT: {
@@ -305,6 +316,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		@Override
 		public T getMostItemColor() {
+			return item;
+		}
+
+		@Override
+		public T getArchOrStairColor() {
 			return item;
 		}
 

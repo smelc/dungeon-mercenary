@@ -370,4 +370,24 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 	}
+
+	/**
+	 * @author smelC
+	 */
+	public static class StairWithCoord implements InRightPartElement {
+
+		public final boolean down;
+		public final Coord c;
+
+		public StairWithCoord(boolean down, Coord c) {
+			this.down = down;
+			this.c = c;
+		}
+
+		@Override
+		public RightPartKind getRightPartKind() {
+			return RightPartKind.STAIR_WITH_COORD;
+		}
+
+	}
 }

@@ -463,19 +463,19 @@ public class Inventory implements Serializable {
 		final IColor wielded = new IColor.Impl(30, 30, 30);
 
 		if (firstHand != null) {
-			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, false, firstHand);
+			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, firstHand);
 			final String extra = " (" + msg.rightHand() + ")";
 			d = d.append(new IColoredString.Impl<IColor>(extra, wielded));
 			result.add(d);
 		}
 		if (secondHand != null) {
-			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, false, secondHand);
+			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, secondHand);
 			final String extra = " (" + msg.leftHand() + ")";
 			d = d.append(new IColoredString.Impl<IColor>(extra, wielded));
 			result.add(d);
 		}
 		if (wornArmor != null) {
-			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, false, wornArmor);
+			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, wornArmor);
 			final String extra = " (" + msg.worn() + ")";
 			d = d.append(new IColoredString.Impl<IColor>(extra, wielded));
 			result.add(d);
@@ -483,17 +483,17 @@ public class Inventory implements Serializable {
 
 		for (Item w : weapons) {
 			if (w != null && w != firstHand && w != secondHand)
-				result.add(toDisplay(cc, msg, false, w));
+				result.add(toDisplay(cc, msg, w));
 		}
 
 		for (Item a : armors) {
 			if (a != null && a != wornArmor)
-				result.add(toDisplay(cc, msg, false, a));
+				result.add(toDisplay(cc, msg, a));
 		}
 
 		for (Item a : shields) {
 			if (a != null && a != secondHand)
-				result.add(toDisplay(cc, msg, false, a));
+				result.add(toDisplay(cc, msg, a));
 		}
 
 		if (potions != null) {
@@ -502,7 +502,7 @@ public class Inventory implements Serializable {
 				if (q == 0)
 					/* Should not happen */
 					continue;
-				result.add(toDisplay(cc, msg, false, Potions.newPotion(entry.getKey(), q)));
+				result.add(toDisplay(cc, msg, Potions.newPotion(entry.getKey(), q)));
 			}
 		}
 
@@ -571,9 +571,8 @@ public class Inventory implements Serializable {
 		return result;
 	}
 
-	protected InventoryItemDisplay<IColor> toDisplay(HColorCenter<?> cc, IMessages msg, boolean expandRunics,
-			Item i) {
-		return new InventoryItemDisplay<IColor>(i, i.presentInInventory(cc, msg, expandRunics));
+	protected InventoryItemDisplay<IColor> toDisplay(HColorCenter<?> cc, IMessages msg, Item i) {
+		return new InventoryItemDisplay<IColor>(i, i.presentInInventory(cc, msg));
 	}
 
 	protected <T> boolean add(T[] ts, T t) {

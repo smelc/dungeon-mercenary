@@ -26,8 +26,6 @@ public interface IRunic extends Item {
 	 */
 	public int getLevel();
 
-	public String present(IMessages msg);
-
 	public RunicKind getRunicKind();
 
 	@Override
@@ -169,10 +167,17 @@ public interface IRunic extends Item {
 		}
 
 		@Override
-		public final <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
-				boolean expandRunics) {
-			return IColoredString.Impl.create("Runics should not make it to the inventory, this is a bug",
-					null);
+		public final <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
+			/*
+			 * Runics do not make it to the inventory, but this method is used
+			 * to fill the status panel too.
+			 */
+			final IColoredString<IColor> buf = IColoredString.Impl.create();
+			final IColor c = kind.getColor();
+			buf.append(toDraw(), c);
+			buf.append(' ', null);
+			buf.append(msg.someRunic(kind), c);
+			return buf;
 		}
 
 		@Override
@@ -188,22 +193,6 @@ public interface IRunic extends Item {
 		@Override
 		public int getLevel() {
 			return level;
-		}
-
-		@Override
-		public String present(IMessages msg) {
-			if (level == 0)
-				return "";
-
-			final StringBuilder result = new StringBuilder();
-			if (level < 0)
-				result.append('-');
-			result.append(Math.abs(level));
-			if (kind != RunicKind.VANILLA) {
-				result.append(" ");
-				result.append(msg.ofRunicKind(kind));
-			}
-			return result.toString();
 		}
 
 		@Override
