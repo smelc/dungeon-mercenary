@@ -6,11 +6,12 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
+import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
-import com.hgames.shared.item.IWeapon.WeaponOrShieldActionKind;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
@@ -62,6 +63,23 @@ public interface IMessages {
 	public String attack();
 
 	public String defense();
+
+	/**
+	 * @return The string put on the right of an item (a weapon or shield) when
+	 *         it is held by a hand.
+	 */
+	public String rightHand();
+
+	/**
+	 * @return The string put on the right of an item (a weapon or shield) when
+	 *         it is held by a hand.
+	 */
+	public String leftHand();
+
+	/**
+	 * @return The string put on the right of an armor when it is being worn.
+	 */
+	public String worn();
 
 	/**
 	 * @return The text for the "Save and Quit" button
@@ -172,14 +190,22 @@ public interface IMessages {
 	/**
 	 * @param hit
 	 *            The element dealing the blow.
+	 * @param armorOrShield
+	 *            Whether {@code hit} is hitting {@code dealer}'s armor or
+	 *            shield.
 	 * @param dealer
-	 *            The defender with a shield of quietus.
+	 *            The defender with an armor or shield of quietus.
 	 */
-	public String landsABlowOnShieldAndDisappearsIntoTheVoid(IAnimateElement hit, IAnimateElement dealer);
+	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimateElement hit, boolean armorOrShield,
+			IAnimateElement dealer);
 
 	public String blownAwayByWeapon(IAnimateElement pushed, IWeapon w);
 
-	public String blownAwayByShieldForce(IAnimateElement pushed, IAnimateElement defender, Shield s);
+	/**
+	 * @param i
+	 *            An armor or shield, equipped with a runic of force.
+	 */
+	public String blownAwayByArmorOrShieldForce(IAnimateElement pushed, IAnimateElement defender, Item i);
 
 	public String isHitByALightning(IAnimateElement hit, boolean dies);
 
@@ -289,6 +315,15 @@ public interface IMessages {
 	/**
 	 * @param level
 	 *            A boost level (can be 0).
+	 * @param akind
+	 * @return A string of the form "A +x chain mail" or "A chain mail" if
+	 *         {@code level} is {@code 0}.
+	 */
+	public String someArmorKind(int level, IArmor.ArmorKind akind);
+
+	/**
+	 * @param level
+	 *            A boost level (can be 0).
 	 * @param sKind
 	 * @return A string of the form "A +x buckler" or "A buckler" if
 	 *         {@code level} is {@code 0}.
@@ -305,11 +340,13 @@ public interface IMessages {
 
 	public String presentShieldKind(ShieldKind sk);
 
-	public String presentArmorKind(IArmor.Kind rkind);
+	public String presentArmorKind(IArmor.ArmorKind rkind);
 
 	public String presentPotionActionKind(PotionActionKind pak);
 
 	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind pak);
+
+	public String presentArmorActionKind(ArmorActionKind aak);
 
 	public String presentPotionKind(PotionKind pKind);
 

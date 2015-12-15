@@ -14,6 +14,8 @@ import com.hgames.shared.IAnimation;
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.IArmor;
+import com.hgames.shared.item.Inventory;
 import com.hgames.shared.monster.MonsterAIState;
 
 import squidpony.panel.IColoredString;
@@ -109,6 +111,9 @@ public interface IAttackSolver<T> {
 
 		protected final Set<IAnimateElement> doNotTellKill = new HashSet<IAnimateElement>();
 
+		/* brogue-style, but I'd like to implement a Sil-style */
+		protected final static Boolean ARMOR_DECREASES_HIT_PROBABILITY = Boolean.TRUE;
+
 		protected Skeleton(Global global, IAnimateElement attacker) {
 			this.global = global;
 			this.attacker = attacker;
@@ -144,19 +149,29 @@ public interface IAttackSolver<T> {
 		}
 
 		public void doDamages(IAnimateElement attacker, IAnimateElement wounded, int damage,
-				boolean spatter) {
+				boolean quietus) {
 			if (wounded.isDead())
 				/* Nothing to do */
 				return;
-			final int attackerFury = IAnimateElement.Util.getFuryLevel(attacker);
-			final int woundedFury = IAnimateElement.Util.getFuryLevel(wounded);
-			final int correctedDamage = (damage * (1 + attackerFury)) / (1 + woundedFury);
+			final int damageAfterArmor;
+			{
+				final int attackerFury = IAnimateElement.Util.getFuryLevel(attacker);
+				final int woundedFury = IAnimateElement.Util.getFuryLevel(wounded);
+				final int correctedDamage = (damage * (1 + attackerFury)) / (1 + woundedFury);
+				final Inventory inventory = wounded.getInventory();
+				final IArmor armor = inventory == null ? null : inventory.getWornArmor();
+				if (armor == null || quietus)
+					damageAfterArmor = correctedDamage;
+				else {
+					damageAfterArmor = Math.round(correctedDamage * armor.getArmorKind().getDamageMultiplier());
+				}
+			}
 			final int before = wounded.getHealth();
-			final int after = before - correctedDamage;
+			final int after = before - damageAfterArmor;
 			wounded.setHealth(after);
 			final Coord c = wounded.toCoord();
-			if (spatter)
-				contributeSpatter(c, correctedDamage, Direction.toGoTo(attacker.toCoord(), c));
+			if (!quietus)
+				contributeSpatter(c, damageAfterArmor, Direction.toGoTo(attacker.toCoord(), c));
 			if (wounded.isDead())
 				addKill(wounded);
 			else {

@@ -5,6 +5,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -46,19 +47,19 @@ public interface IWeapon extends Item {
 	public static enum WeaponKind {
 		AXE, DAGGER, FALCHION, GREAT_AXE, HAMMER, MONSTER_ONLY, WARHAMMER, SWORD;
 
-		public WeaponCategory getCategory() {
+		public ItemCategory getCategory() {
 			switch (this) {
 			case DAGGER:
 			case SWORD:
 			case FALCHION:
-				return WeaponCategory.LIGHT;
+				return ItemCategory.LIGHT;
 			case AXE:
 			case HAMMER:
 			case MONSTER_ONLY:
-				return WeaponCategory.MIDDLE;
+				return ItemCategory.MIDDLE;
 			case GREAT_AXE:
 			case WARHAMMER:
-				return WeaponCategory.HEAVY;
+				return ItemCategory.HEAVY;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
@@ -97,17 +98,6 @@ public interface IWeapon extends Item {
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
-	}
-
-	public static enum WeaponCategory {
-		LIGHT, MIDDLE, HEAVY
-	}
-
-	/**
-	 * @author Clément Hurlin
-	 */
-	public static enum WeaponOrShieldActionKind {
-		WIELD, UNEQUIP, /* THROW, */ DROP;
 	}
 
 	/**
@@ -237,22 +227,12 @@ public interface IWeapon extends Item {
 		@Override
 		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
 				boolean expandRunics) {
-			int vanilla = 0;
-
-			if (runics != null) {
-				for (IRunic r : runics.getRunics()) {
-					if (r.getRunicKind() == IRunic.RunicKind.VANILLA) {
-						vanilla = r.getLevel();
-						break;
-					}
-				}
-			}
-
 			final IColoredString<IColor> result = new IColoredString.Impl<IColor>();
 			result.append(toDraw(), cc.toIColor(cc.getColor(this)));
 			result.append(" ", null);
 
-			result.append(Utils.capitalizeFirst(msg.someWeaponKind(vanilla, wk)), null);
+			result.append(Utils.capitalizeFirst(
+					msg.someWeaponKind(Item.Util.getLevel(this, RunicKind.VANILLA), wk)), null);
 
 			presentNonVanillaRunics(msg, result, runics, expandRunics);
 

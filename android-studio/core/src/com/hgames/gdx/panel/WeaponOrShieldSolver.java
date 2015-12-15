@@ -8,9 +8,9 @@ import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.Tags;
 import com.hgames.shared.item.AbstractWeaponOrShieldSolver;
 import com.hgames.shared.item.IWeapon;
-import com.hgames.shared.item.IWeapon.WeaponOrShieldActionKind;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
 import com.hgames.shared.item.Shield;
 
 /**
@@ -20,8 +20,7 @@ final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver {
 
 	protected final InventoryPanel inventoryPanel;
 
-	WeaponOrShieldSolver(InventoryPanel inventoryPanel, Game<?> game, Item item,
-			WeaponOrShieldActionKind wak) {
+	WeaponOrShieldSolver(InventoryPanel inventoryPanel, Game<?> game, Item item, WeaponOrShieldActionKind wak) {
 		super(game, item, wak);
 		this.inventoryPanel = inventoryPanel;
 	}

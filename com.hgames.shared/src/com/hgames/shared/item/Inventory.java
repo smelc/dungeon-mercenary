@@ -144,6 +144,10 @@ public class Inventory implements Serializable {
 		return firstHand == i || secondHand == i;
 	}
 
+	public boolean wears(IArmor armor) {
+		return wornArmor == armor;
+	}
+
 	/**
 	 * @return A freshly brewed list.
 	 */
@@ -460,16 +464,22 @@ public class Inventory implements Serializable {
 
 		if (firstHand != null) {
 			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, false, firstHand);
-			d = d.append(new IColoredString.Impl<IColor>(" (right hand)", wielded));
+			final String extra = " (" + msg.rightHand() + ")";
+			d = d.append(new IColoredString.Impl<IColor>(extra, wielded));
 			result.add(d);
 		}
 		if (secondHand != null) {
 			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, false, secondHand);
-			d = d.append(new IColoredString.Impl<IColor>(" (left hand)", wielded));
+			final String extra = " (" + msg.leftHand() + ")";
+			d = d.append(new IColoredString.Impl<IColor>(extra, wielded));
 			result.add(d);
 		}
-		if (wornArmor != null)
-			result.add(toDisplay(cc, msg, false, wornArmor));
+		if (wornArmor != null) {
+			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, false, wornArmor);
+			final String extra = " (" + msg.worn() + ")";
+			d = d.append(new IColoredString.Impl<IColor>(extra, wielded));
+			result.add(d);
+		}
 
 		for (Item w : weapons) {
 			if (w != null && w != firstHand && w != secondHand)

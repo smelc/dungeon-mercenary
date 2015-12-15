@@ -1,24 +1,19 @@
 package com.hgames.shared.andmyaxe;
 
-import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.item.IItemGenerator;
-import com.hgames.shared.item.IRunic;
-import com.hgames.shared.item.IRunic.RunicKind;
-import com.hgames.shared.item.IRunics;
-import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Item;
-import com.hgames.shared.item.Potion;
+import com.hgames.shared.item.Item.ItemCategory;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Potions;
-import com.hgames.shared.item.Shield;
-import com.hgames.shared.item.Shield.ShieldKind;
-import com.hgames.shared.item.Weapons;
 import com.hgames.shared.level.Level;
 
 import squidpony.squidmath.RNG;
@@ -26,42 +21,16 @@ import squidpony.squidmath.RNG;
 /**
  * @author smelC
  */
-final class AMAItemGenerator implements IItemGenerator {
+final class AMAItemGenerator extends IItemGenerator.Skeleton {
 
-	protected final int depth;
-	/**
-	 * How many times {@code depth} has been visited already. {@code 0} if it is
-	 * being visited for the first time.
-	 */
-	protected final int seenTheseTimes;
-
-	protected boolean health = false;
-	protected boolean life = false;
-
-	AMAItemGenerator(int depth, int seenTheseTimes) {
-		this.depth = depth;
-		this.seenTheseTimes = seenTheseTimes;
+	public AMAItemGenerator(int depth, int seenTheseTimes) {
+		super(depth, seenTheseTimes);
 	}
 
 	@Override
-	public Collection<IWeapon> getWeapons(RNG stable, int nb) {
-		final List<IWeapon> result = new ArrayList<IWeapon>(nb);
-		for (int i = 0; i < nb; i++)
-			result.add(generateWeapon(stable));
-		return result;
-	}
+	public Collection<Item> getItems(RNG stable, int nb) {
+		final List<Item> result = Utils.newArrayListWithCapacity(16);
 
-	@Override
-	public Collection<Shield> getShields(RNG stable, int nb) {
-		final List<Shield> result = Utils.<Shield> newArrayListWithCapacity(nb);
-		for (int i = 0; i < nb; i++)
-			result.add(generateShield(stable));
-		return result;
-	}
-
-	@Override
-	public Collection<Potion> getPotions(RNG stable, int nb) {
-		final List<Potion> result = new ArrayList<Potion>(nb);
 		int dones = 0;
 		if (seenTheseTimes == 0 && !life && dones < nb) {
 			/* There's always a potion of life at level 1 */
@@ -80,10 +49,31 @@ final class AMAItemGenerator implements IItemGenerator {
 			health |= true;
 		}
 
-		final PotionKind[] values = PotionKind.getRandomOnes();
+		final EnumSet<ItemCategory> all = EnumSet.allOf(ItemCategory.class);
 
 		while (dones < nb) {
-			result.add(Potions.newPotion(stable.getRandomElement(values), 1));
+			final Item next;
+			switch (stable.nextInt(11)) {
+			case 0:
+			case 1:
+				next = getWeapon(stable, all);
+				break;
+			case 2:
+				next = getArmor(stable);
+				break;
+			case 3:
+				next = getShield(stable);
+				break;
+			case 4:
+			case 5:
+				next = getPotion(stable);
+				break;
+			default:
+				next = getRunic(stable);
+				break;
+			}
+			if (next != null)
+				result.add(next);
 			dones++;
 		}
 
@@ -91,94 +81,61 @@ final class AMAItemGenerator implements IItemGenerator {
 	}
 
 	@Override
-	public Collection<IRunic> getRunics(RNG stable, int nb) {
-		final List<IRunic> result = new ArrayList<IRunic>(nb);
-		for (int i = 0; i < nb; i++)
-			result.add(new IRunic.Impl(1, stable.nextBoolean() ? RunicKind.VANILLA
-					: stable.getRandomElement(IRunic.Util.NON_VANILLAS)));
-		return result;
+	public @Nullable Item getItemForChest(RNG stable) {
+		switch (stable.nextInt(11)) {
+		case 0:
+			return getRunic(stable);
+		case 1:
+		case 2:
+			return getWeapon(stable, null);
+		case 3:
+		case 4:
+			return getShield(stable);
+		case 5:
+		case 6:
+			return getArmor(stable);
+		case 7:
+			/* Because it cannot be returned by getPotion */
+			return Potions.newPotion(PotionKind.HEALTH, 1);
+		default:
+			return getPotion(stable);
+		}
 	}
 
 	@Override
-	public @Nullable Item getItemForChest(RNG stable) {
-		final Collection<? extends Item> c;
-		final int p = stable.nextInt(10);
-		switch (p) {
-		case 0:
-			c = getRunics(stable, 1);
-			break;
-		case 2:
-		case 3:
-			c = getWeapons(stable, 1);
-			break;
-		case 4:
-		case 5:
-			c = getShields(stable, 1);
-			break;
-		default:
-			c = getPotions(stable, 1);
-			break;
-		}
-		return c.isEmpty() ? null : c.iterator().next();
-	}
-
-	protected IWeapon generateWeapon(RNG stable) {
-		final IWeapon.WeaponCategory low;
-		final IWeapon.WeaponCategory high;
-		/*
-		 * At a given, weapons can only be generated within two categories
-		 */
-		final int span = Level.MAX_DEPTH / 2;
-		if (depth <= span) {
-			low = IWeapon.WeaponCategory.LIGHT;
-			high = IWeapon.WeaponCategory.MIDDLE;
-		} else {
-			low = IWeapon.WeaponCategory.MIDDLE;
-			high = IWeapon.WeaponCategory.HEAVY;
-		}
-		/* The chance per level, since 'low's start */
-		final int lowBucket = (100 / span);
-		final int nbBuckets = (span - (depth / (low == IWeapon.WeaponCategory.LIGHT ? 1 : 2))) + 1;
-		final int lowChance = lowBucket * nbBuckets;
-
-		final IWeapon.WeaponCategory got;
-		final int roll = stable.nextInt(101);
-		if (roll <= lowChance)
-			got = low;
-		else if (roll == 100)
-			got = IWeapon.WeaponCategory.HEAVY;
+	public Collection<Item> getItemsForRack(RNG stable, int nb) {
+		final List<Item> result = Utils.newArrayListWithCapacity(nb);
+		final ItemCategory category;
+		final int batch = Level.MAX_DEPTH / 3;
+		if (depth <= batch)
+			category = ItemCategory.LIGHT;
+		else if (depth <= 2 * batch)
+			category = ItemCategory.MIDDLE;
 		else
-			got = high;
-
-		final IWeapon result = Weapons.getRandom(stable, got);
-
-		int i = 0;
-		final int runicLikeliness = result.getWeaponKind().getRunicsLikeliness();
-		while (i < 3 && stable.nextInt(101) <= runicLikeliness)
-			i++;
-		if (i == 0)
-			return result;
-		else
-			return (IWeapon) result.addRunics(new IRunics.Impl(getRunics(stable, i)));
-	}
-
-	protected Shield generateShield(RNG stable) {
-		final int roll = stable.nextInt(101);
-		final ShieldKind sk;
-		if (roll <= 33)
-			sk = ShieldKind.MIDDLE_SHIELD;
-		else {
-			final float bucket = 66 / Level.MAX_DEPTH;
-			final float lowSize = Level.MAX_DEPTH - depth;
-			final float lowChance = bucket * lowSize;
-			sk = (roll <= 33 + lowChance) ? ShieldKind.LIGHT_SHIELD : ShieldKind.HEAVY_SHIELD;
+			category = ItemCategory.HEAVY;
+		for (int i = 0; i < nb; i++) {
+			final Item additional;
+			switch (stable.nextInt(4)) {
+			case 0:
+			case 1:
+				additional = getWeapon(stable, EnumSet.of(category));
+				break;
+			case 2:
+				/* armor */
+				additional = getArmor(stable);
+				break;
+			case 3:
+				/* shield */
+				additional = getShield(stable);
+				break;
+			default:
+				Global.log(Tags.GENERATION,
+						"Unexpected state in " + getClass().getSimpleName() + "#getItemForRack");
+				continue;
+			}
+			if (additional != null)
+				result.add(additional);
 		}
-		final IRunics runics;
-		if (stable.nextInt(101) <= sk.getRunicsLikeliness()) {
-			final Collection<IRunic> cr = getRunics(stable, 1);
-			runics = cr.isEmpty() ? null : new IRunics.Impl(cr.iterator().next());
-		} else
-			runics = null;
-		return new Shield.Impl(sk, runics);
+		return result;
 	}
 }

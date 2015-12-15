@@ -6,12 +6,14 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
+import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.WeaponKind;
-import com.hgames.shared.item.IWeapon.WeaponOrShieldActionKind;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Item.ItemKind;
+import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
@@ -80,6 +82,21 @@ public class EnglishMessages extends IMessages.Skeleton {
 	@Override
 	public String defense() {
 		return "defense";
+	}
+
+	@Override
+	public String rightHand() {
+		return "right hand";
+	}
+
+	@Override
+	public String leftHand() {
+		return "left hand";
+	}
+
+	@Override
+	public String worn() {
+		return "worn";
 	}
 
 	@Override
@@ -400,7 +417,8 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
-	public String landsABlowOnShieldAndDisappearsIntoTheVoid(IAnimateElement hit, IAnimateElement dealer) {
+	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimateElement hit, boolean armorOrShield,
+			IAnimateElement dealer) {
 		final StringBuilder result = new StringBuilder();
 		final boolean s;
 		if (hit.isPlayer()) {
@@ -416,12 +434,13 @@ public class EnglishMessages extends IMessages.Skeleton {
 			result.append('s');
 		result.append(" a blow on ");
 		if (dealer.isPlayer())
-			result.append("your shield");
+			result.append("your ");
 		else {
 			result.append("the ");
 			result.append(presentMonsterKind(dealer.getMonsterKind()));
-			result.append("'s shield");
+			result.append("'s ");
 		}
+		result.append(armorOrShield ? "armor" : "shield");
 		result.append(" and disappear");
 		if (s)
 			result.append('s');
@@ -440,7 +459,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
-	public String blownAwayByShieldForce(IAnimateElement pushed, IAnimateElement defender, Shield shield) {
+	public String blownAwayByArmorOrShieldForce(IAnimateElement pushed, IAnimateElement defender, Item i) {
 		final StringBuilder result = new StringBuilder();
 		final boolean s;
 		if (pushed.isPlayer()) {
@@ -457,13 +476,19 @@ public class EnglishMessages extends IMessages.Skeleton {
 			result.append('s');
 		result.append(" a blow on ");
 		if (defender.isPlayer())
-			result.append("your");
+			result.append("your ");
 		else {
 			result.append("the ");
 			result.append(presentMonsterKind(defender.getMonsterKind()));
-			result.append("'s");
+			result.append("'s ");
 		}
-		result.append(" shield and ");
+		if (i.getItemKind() == ItemKind.ARMOR)
+			result.append("armor");
+		else {
+			assert i.getItemKind() == ItemKind.SHIELD;
+			result.append("shield");
+		}
+		result.append(" and ");
 		if (pushed.isPlayer())
 			result.append("are");
 		else
@@ -774,6 +799,25 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String someArmorKind(int level, IArmor.ArmorKind akind) {
+		final StringBuilder result = new StringBuilder();
+		result.append("A");
+		final String end = presentArmorKind(akind);
+		if (level == 0) {
+			if (startsWithVowel(end))
+				result.append('n');
+			result.append(' ');
+		} else {
+			result.append(" ");
+			result.append(level < 0 ? '-' : '+');
+			result.append(Math.abs(level));
+			result.append(' ');
+		}
+		result.append(end);
+		return result.toString();
+	}
+
+	@Override
 	public String someShieldKind(int level, ShieldKind sKind) {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
@@ -816,14 +860,20 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
-	public String presentArmorKind(IArmor.Kind akind) {
+	public String presentArmorKind(IArmor.ArmorKind akind) {
 		switch (akind) {
+		case BANDED_MAIL:
+			return "banded mail";
+		case CHAIN_MAIL:
+			return "chain mail";
 		case LEATHER:
 			return "leather armor";
 		case PLATE:
 			return "plate armor";
 		case SCALE_MAIL:
 			return "scale mail";
+		case SPLINT_MAIL:
+			return "splint mail";
 		}
 		throw Utils.newUnmatchedISE(akind);
 	}
@@ -896,6 +946,19 @@ public class EnglishMessages extends IMessages.Skeleton {
 			return "Wield";
 		}
 		throw Utils.newUnmatchedISE(wak);
+	}
+
+	@Override
+	public String presentArmorActionKind(ArmorActionKind aak) {
+		switch (aak) {
+		case DROP:
+			return "Drop";
+		case EQUIP:
+			return "Equip";
+		case UNEQUIP:
+			return "Unequip";
+		}
+		throw Utils.newUnmatchedISE(aak);
 	}
 
 	@Override

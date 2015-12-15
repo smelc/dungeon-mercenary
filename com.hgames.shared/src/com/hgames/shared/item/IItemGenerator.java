@@ -1,8 +1,17 @@
 package com.hgames.shared.item;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
+import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
+
+import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.item.Item.ItemCategory;
+import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.item.Shield.ShieldKind;
+import com.hgames.shared.level.Level;
 
 import squidpony.squidmath.RNG;
 
@@ -14,39 +23,123 @@ public interface IItemGenerator {
 	/**
 	 * @param stable
 	 * @param nb
-	 *            The desired size of the returned collection. May not be
-	 *            honored.
-	 * @return Freshly generated shields.
+	 * @return The requested number of items. May not be honored.
 	 */
-	public Collection<Shield> getShields(RNG stable, int nb);
-
-	/**
-	 * @param stable
-	 * @param nb
-	 *            The desired size of the returned collection. May not be
-	 *            honored.
-	 * @return Freshly generated weapons.
-	 */
-	public Collection<IWeapon> getWeapons(RNG stable, int nb);
-
-	/**
-	 * @param stable
-	 * @param nb
-	 *            The desired size of the returned collection. May not be
-	 *            honored.
-	 * @return Freshly generated potions.
-	 */
-	public Collection<Potion> getPotions(RNG stable, int nb);
-
-	/**
-	 * @param stable
-	 * @param nb
-	 *            The desired size of the returned collection. May not be
-	 *            honored.
-	 * @return Freshly generated runics.
-	 */
-	public Collection<IRunic> getRunics(RNG stable, int nb);
+	public Collection<Item> getItems(RNG stable, int nb);
 
 	public @Nullable Item getItemForChest(RNG stable);
+
+	public Collection<Item> getItemsForRack(RNG stable, int nb);
+
+	/**
+	 * A not-so-skeletal implemntation of {@link IItemGenerator}.
+	 * 
+	 * @author smelC
+	 */
+	public static abstract class Skeleton implements IItemGenerator {
+
+		protected final int depth;
+		/**
+		 * How many times {@code depth} has been visited already. {@code 0} if
+		 * it is being visited for the first time.
+		 */
+		protected final int seenTheseTimes;
+
+		protected boolean health = false;
+		protected boolean life = false;
+
+		protected Skeleton(int depth, int seenTheseTimes) {
+			this.depth = depth;
+			this.seenTheseTimes = seenTheseTimes;
+		}
+
+		protected IWeapon getWeapon(RNG stable, @Nullable EnumSet<ItemCategory> categories) {
+			final IWeapon.ItemCategory got = stable.getRandomElement(categories == null
+					? ItemCategory.values() : categories.toArray(new ItemCategory[categories.size()]));
+			final IWeapon result = Weapons.getRandom(stable, got);
+			final IRunics runics = getRunics0(stable, result.getWeaponKind().getRunicsLikeliness());
+			return runics == null ? result : (IWeapon) result.addRunics(runics);
+		}
+
+		protected IArmor getArmor(RNG stable) {
+			final ItemCategory low;
+			final ItemCategory high;
+			/*
+			 * At a given depth, armors can only be generated within two
+			 * categories
+			 */
+			final int span = Level.MAX_DEPTH / 2;
+			if (depth <= span) {
+				low = ItemCategory.LIGHT;
+				high = ItemCategory.MIDDLE;
+			} else {
+				low = ItemCategory.MIDDLE;
+				high = ItemCategory.HEAVY;
+			}
+			/* The chance per level, since 'low's start */
+			final int lowBucket = (100 / span);
+			final int nbBuckets = (span - (depth / (low == ItemCategory.LIGHT ? 1 : 2))) + 1;
+			final int lowChance = lowBucket * nbBuckets;
+
+			final ItemCategory got;
+			final int roll = stable.nextInt(101);
+			if (roll <= lowChance)
+				got = low;
+			else if (roll == 100)
+				got = ItemCategory.HEAVY;
+			else
+				got = high;
+
+			final IArmor.ArmorKind ak = stable.getRandomElement(IArmor.ArmorKind.getAll(got));
+			final IRunics runics = getRunics0(stable, ak.getRunicsLikeliness());
+			final IArmor result = new IArmor.Impl(ak, runics);
+			return runics == null ? result : (IArmor) result.addRunics(runics);
+		}
+
+		protected Shield getShield(RNG stable) {
+			final int roll = stable.nextInt(101);
+			final ShieldKind sk;
+			if (roll <= 33)
+				sk = ShieldKind.MIDDLE_SHIELD;
+			else {
+				final float bucket = 66 / Level.MAX_DEPTH;
+				final float lowSize = Level.MAX_DEPTH - depth;
+				final float lowChance = bucket * lowSize;
+				sk = (roll <= 33 + lowChance) ? ShieldKind.LIGHT_SHIELD : ShieldKind.HEAVY_SHIELD;
+			}
+			return new Shield.Impl(sk, getRunics0(stable, sk.getRunicsLikeliness()));
+		}
+
+		/**
+		 * @param stable
+		 * @return A potion whose kind belongs to
+		 *         {@link PotionKind#getRandomOnes()}.
+		 */
+		protected Potion getPotion(RNG stable) {
+			final PotionKind[] values = PotionKind.getRandomOnes();
+			return Potions.newPotion(stable.getRandomElement(values), 1);
+		}
+
+		protected Collection<IRunic> getRunics(RNG stable, int nb) {
+			final List<IRunic> result = new ArrayList<IRunic>(nb);
+			for (int i = 0; i < nb; i++)
+				result.add(new IRunic.Impl(1, stable.nextBoolean() ? RunicKind.VANILLA
+						: stable.getRandomElement(IRunic.Util.NON_VANILLAS)));
+			return result;
+		}
+
+		protected IRunic getRunic(RNG stable) {
+			return new IRunic.Impl(1, stable.nextBoolean() ? RunicKind.VANILLA
+					: stable.getRandomElement(IRunic.Util.NON_VANILLAS));
+		}
+
+		private @Nullable IRunics getRunics0(RNG stable, int likeliness) {
+			int i = 0;
+			while (i < 3 && stable.nextInt(101) <= likeliness)
+				i++;
+			return i == 0 ? null : new IRunics.Impl(getRunics(stable, i));
+		}
+
+	}
 
 }

@@ -17,9 +17,12 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.AbstractWeaponOrShieldSolver;
-import com.hgames.shared.item.IWeapon.WeaponOrShieldActionKind;
+import com.hgames.shared.item.ArmorSolver;
+import com.hgames.shared.item.IArmor;
+import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.PotionSolver;
@@ -51,11 +54,20 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 	protected int subIndex = -1;
 
 	/**
-	 * Non-{@code null} if a submenu for a weapon is opend. Then {@code true} if
-	 * the menu proposes to wield a weapon, {@code false} if it proposes to
-	 * unequip it.
+	 * Non-{@code null} if a submenu for a weapon or shield is opened (i.e. it
+	 * only makes sense when an item has been selected already). Then
+	 * {@code true} if the menu proposes to wield a weapon or shield,
+	 * {@code false} if it proposes to unequip it.
 	 */
 	protected Boolean weaponOrShieldWieldProposal;
+
+	/**
+	 * Non-{@code null} if a submenu for an armor is opened (i.e. it only makes
+	 * sense when an item has been selected already). Then {@code true} if the
+	 * menu proposes to equip an armor, {@code false} if it proposes to unequip
+	 * it.
+	 */
+	protected Boolean armorEquipProposal;
 
 	public InventoryPanel(GDXGame game, IAnimateElement player, int maxWidth, int maxHeight,
 			List<InventoryItemDisplay<Color>> content) {
@@ -139,7 +151,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 					return;
 				}
 				case SHIELD:
-				case WEAPON:
+				case WEAPON: {
 					final WeaponOrShieldActionKind wak;
 					assert weaponOrShieldWieldProposal != null;
 					if (i == 0) {
@@ -156,8 +168,22 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 						mm.closeInventory();
 					/* else maybe the inventory was closed by the solver */
 					return;
+				}
 				case ARMOR:
-					throw Utils.newImplementMeISE();
+					final ArmorActionKind aak;
+					assert armorEquipProposal != null;
+					if (i == 0)
+						aak = armorEquipProposal ? ArmorActionKind.EQUIP : ArmorActionKind.UNEQUIP;
+					else {
+						assert i == 1;
+						aak = ArmorActionKind.DROP;
+					}
+					final ArmorSolver solver = new ArmorSolver(game, player, (IArmor) item, aak);
+					game.apply(solver.solve());
+					if (mm.isInventoryOpen())
+						mm.closeInventory();
+					/* else maybe the inventory was closed by the solver */
+					return;
 				}
 				throw Utils.newUnmatchedISE(item.getItemKind());
 			}
@@ -238,27 +264,46 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 			 * Should not happen, because runics should not make it to the
 			 * inventory
 			 */
+			weaponOrShieldWieldProposal = null;
+			armorEquipProposal = null;
 			break;
 		case POTION:
+			weaponOrShieldWieldProposal = null;
+			armorEquipProposal = null;
 			for (PotionActionKind action : PotionActionKind.values())
 				result.add(IColoredString.Impl.create(msgs.presentPotionActionKind(action), c));
 			break;
 		case SHIELD:
-		case WEAPON:
+		case WEAPON: {
+			armorEquipProposal = null;
+			final WeaponOrShieldActionKind first;
 			if (player.getInventory().isInHand(item)) {
-				result.add(IColoredString.Impl
-						.create(msgs.presentWeaponOrShieldActionKind(WeaponOrShieldActionKind.UNEQUIP), c));
+				first = WeaponOrShieldActionKind.UNEQUIP;
 				weaponOrShieldWieldProposal = false;
 			} else {
-				result.add(IColoredString.Impl
-						.create(msgs.presentWeaponOrShieldActionKind(WeaponOrShieldActionKind.WIELD), c));
+				first = WeaponOrShieldActionKind.WIELD;
 				weaponOrShieldWieldProposal = true;
 			}
+			result.add(IColoredString.Impl.create(msgs.presentWeaponOrShieldActionKind(first), c));
 			result.add(IColoredString.Impl
 					.create(msgs.presentWeaponOrShieldActionKind(WeaponOrShieldActionKind.DROP), c));
 			break;
-		case ARMOR:
-			throw Utils.newImplementMeISE();
+		}
+		case ARMOR: {
+			weaponOrShieldWieldProposal = null;
+			final IArmor a = (IArmor) item;
+			final ArmorActionKind first;
+			if (player.getInventory().wears(a)) {
+				first = ArmorActionKind.UNEQUIP;
+				armorEquipProposal = false;
+			} else {
+				first = ArmorActionKind.EQUIP;
+				armorEquipProposal = true;
+			}
+			result.add(IColoredString.Impl.create(msgs.presentArmorActionKind(first), c));
+			result.add(IColoredString.Impl.create(msgs.presentArmorActionKind(ArmorActionKind.DROP), c));
+			break;
+		}
 		}
 		return result;
 	}

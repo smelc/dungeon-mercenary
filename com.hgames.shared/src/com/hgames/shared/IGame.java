@@ -39,7 +39,8 @@ public interface IGame<T> {
 	public @Nullable Level<?> getCurrentLevel();
 
 	/**
-	 * @return The RNG for things whose stability matter.
+	 * @return The RNG for things whose stability matter. It includes level and
+	 *         item generation, but not resolving of attacks and spells.
 	 */
 	public RNG getStableRNG();
 

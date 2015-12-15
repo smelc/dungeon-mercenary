@@ -24,7 +24,10 @@ public class Global {
 
 	public IMessages messages;
 
-	/** The RNG that doesn't matter for stability. */
+	/**
+	 * The RNG that doesn't matter for stability. It is nevertheless used to
+	 * resolve attacks.
+	 */
 	public final RNG detailRNG;
 
 	public static final boolean DEBUG;

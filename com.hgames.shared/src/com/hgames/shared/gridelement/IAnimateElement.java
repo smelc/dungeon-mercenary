@@ -95,7 +95,7 @@ public interface IAnimateElement extends IGridElement {
 	public void kill();
 
 	/**
-	 * @return The inventory of this creature or {@code null} if none.
+	 * @return The inventory of this creature if none.
 	 */
 	public Inventory getInventory();
 
@@ -178,7 +178,8 @@ public interface IAnimateElement extends IGridElement {
 
 		/**
 		 * @param ae
-		 * @return {@code true} if {@code ae}'s life decreased, because of poisoning.
+		 * @return {@code true} if {@code ae}'s life decreased, because of
+		 *         poisoning.
 		 */
 		public static boolean tickTurn(IAnimateElement ae) {
 			final Attributes attrs = ae.getAttributes();

@@ -42,7 +42,6 @@ import com.hgames.shared.gridelement.LiquidOrPlant;
 import com.hgames.shared.gridelement.StepEffect;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IItemGenerator;
-import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.IMonsterGenerator;
@@ -257,9 +256,7 @@ public class Level<T> implements Serializable {
 		if (lg.placeStartingRack(depth))
 			placeStartingRack(lg, stable, iig);
 
-		placeItems(stable, iig.getPotions(stable, 1 + stable.nextInt(4)));
-
-		placeItems(stable, iig.getRunics(stable, 12));
+		placeItems(stable, iig.getItems(stable, 12));
 	}
 
 	private T chooseKnownUnseenFow() {
@@ -1016,7 +1013,7 @@ public class Level<T> implements Serializable {
 						if (w.hasLitTorch())
 							/* Remove the torch */
 							w.setTorch(null);
-						final Collection<IWeapon> weapons = iig.getWeapons(stable, 1);
+						final Collection<Item> weapons = iig.getItemsForRack(stable, 1);
 						if (weapons.isEmpty())
 							continue;
 						assert !w.hasItemOnRack();

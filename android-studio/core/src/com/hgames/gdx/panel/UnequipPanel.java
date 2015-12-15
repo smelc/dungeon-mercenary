@@ -8,6 +8,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
+import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -135,7 +136,12 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 			canEquip = true;
 		else {
 			/* Weird, let's try to drop the item instead */
-			final ItemSolver<Item> is = new ItemSolver<Item>(game, ae, toEquip);
+			final ItemSolver<Item> is = new ItemSolver<Item>(game, ae, toEquip) {
+				@Override
+				public RedrawNeeds solve() {
+					throw new IllegalStateException("I should not be called");
+				}
+			};
 			is.drop();
 			final boolean dropped = is.didDrop();
 			canEquip = dropped;

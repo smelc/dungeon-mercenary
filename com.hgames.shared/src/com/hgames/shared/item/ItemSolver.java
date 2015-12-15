@@ -8,6 +8,7 @@ import com.hgames.shared.SizeManager;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.messages.IMessages;
 
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidmath.Coord;
@@ -18,7 +19,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author Clément Hurlin
  */
-public class ItemSolver<T extends Item> {
+public abstract class ItemSolver<T extends Item> {
 
 	protected final Game<?> game;
 	protected final IAnimateElement ae;
@@ -40,6 +41,9 @@ public class ItemSolver<T extends Item> {
 		this.item = item;
 	}
 
+	public abstract RedrawNeeds solve();
+
+	/* Ideally, this method should not be public. But hey. */
 	public RedrawNeeds drop() {
 		final Level<?> level = game.getCurrentLevel();
 		if (level == null)
@@ -90,9 +94,24 @@ public class ItemSolver<T extends Item> {
 	/**
 	 * @return {@code true} if this solver dropped an item so far.
 	 */
-	/* Yeah this ad hoc */
+	/* Yeah this is kinda ad hoc */
 	public boolean didDrop() {
 		return dropped;
+	}
+
+	protected RedrawNeeds unequip() {
+		final IMessages msgs = game.getGlobal().messages;
+		final Inventory inventory = ae.getInventory();
+		if (inventory == null) {
+			game.writeInInfoPanel(msgs.youCannotUnequip(item), null);
+			return new RedrawNeeds(true, false, false, true);
+		}
+		final boolean unequipped = inventory.unequip(item);
+		if (unequipped)
+			game.writeInInfoPanel(msgs.youUnequip(item), null);
+		else
+			game.writeInInfoPanel(msgs.youCannotUnequip(item), null);
+		return new RedrawNeeds(true, false, false, true);
 	}
 
 	/**

@@ -22,6 +22,7 @@ public class PotionSolver extends ItemSolver<Potion> {
 		this.pak = pak;
 	}
 
+	@Override
 	public final RedrawNeeds solve() {
 		switch (pak) {
 		case DRINK:

@@ -55,10 +55,28 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	/**
 	 * The various kind of items.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum ItemKind {
 		ARMOR, POTION, RUNIC, SHIELD, WEAPON;
+	}
+
+	/**
+	 * An enum that helps classifying items.
+	 * 
+	 * @author smelC
+	 */
+	public static enum ItemCategory {
+		LIGHT, MIDDLE, HEAVY
+	}
+
+	/**
+	 * Actions for shields and weapons.
+	 * 
+	 * @author Clément Hurlin
+	 */
+	public static enum WeaponOrShieldActionKind {
+		WIELD, UNEQUIP, DROP;
 	}
 
 	/**

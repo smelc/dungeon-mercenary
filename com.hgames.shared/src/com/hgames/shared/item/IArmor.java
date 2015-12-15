@@ -1,13 +1,17 @@
 package com.hgames.shared.item;
 
+import java.util.List;
+
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidmath.RNG;
 
 /**
  * @author Clément Hurlin
@@ -26,39 +30,92 @@ public interface IArmor extends Item {
 	 */
 	public int getDefense();
 
-	public Kind getArmorKind();
+	public ArmorKind getArmorKind();
 
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static enum Kind {
-		LEATHER, PLATE, SCALE_MAIL;
+	public static enum ArmorKind {
+		BANDED_MAIL, CHAIN_MAIL, LEATHER, PLATE, SCALE_MAIL, SPLINT_MAIL;
 
 		/**
 		 * @return The defense that this kind of armor provides.
 		 */
+		/*
+		 * If this method is changed, beware that other methods in this class
+		 * depend on it.
+		 */
 		public int getDefense() {
 			switch (this) {
-			/* FIXME CH */
-			case LEATHER:
-				return 2;
-			case PLATE:
-				return 9;
-			case SCALE_MAIL:
+			case BANDED_MAIL:
 				return 7;
+			case CHAIN_MAIL:
+				return 5;
+			case LEATHER:
+				return 3;
+			case PLATE:
+				return 11;
+			case SCALE_MAIL:
+				return 4;
+			case SPLINT_MAIL:
+				return 9;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
+
+		public float getDamageMultiplier() {
+			/* So that plate reduces damages by 75% */
+			return getDefense() * 0.069f;
+		}
+
+		public ItemCategory getItemCategory() {
+			final int defense = getDefense();
+			if (defense <= 5)
+				return ItemCategory.LIGHT;
+			else if (defense <= 9)
+				return ItemCategory.MIDDLE;
+			else
+				return ItemCategory.HEAVY;
+		}
+
+		public int getRunicsLikeliness() {
+			/* Plate has the smallest chance to be runic: 12% chance */
+			final int result = 100 - (getDefense() * 8);
+			assert result <= 100;
+			assert 0 <= result;
+			/* defense */
+			return Math.max(0, result);
+		}
+
+		public IArmor.ArmorKind getRandom(RNG rng, ItemCategory category) {
+			return rng.getRandomElement(getAll(category));
+		}
+
+		public static List<IArmor.ArmorKind> getAll(ItemCategory category) {
+			final List<IArmor.ArmorKind> result = Utils.newArrayListWithCapacity(3);
+			for (IArmor.ArmorKind ak : values()) {
+				if (ak.getItemCategory() == category)
+					result.add(ak);
+			}
+			return result;
+		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum ArmorActionKind {
+		EQUIP, UNEQUIP, DROP;
 	}
 
 	/**
 	 * The default implementation of {@link IArmor}.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Impl extends Item.Skeleton implements IArmor {
 
-		protected final IArmor.Kind ak;
+		protected final IArmor.ArmorKind ak;
 		protected final @Nullable IRunics runics;
 
 		private static final long serialVersionUID = 8889054894741181685L;
@@ -68,7 +125,7 @@ public interface IArmor extends Item {
 		 *            The kind of this armor.
 		 * @param runics
 		 */
-		public Impl(IArmor.Kind ak, @Nullable IRunics runics) {
+		public Impl(IArmor.ArmorKind ak, @Nullable IRunics runics) {
 			if (ak == null)
 				throw new NullPointerException("Armor kind should not be null");
 			this.ak = ak;
@@ -110,7 +167,7 @@ public interface IArmor extends Item {
 		}
 
 		@Override
-		public final IArmor.Kind getArmorKind() {
+		public final IArmor.ArmorKind getArmorKind() {
 			return ak;
 		}
 
@@ -123,7 +180,15 @@ public interface IArmor extends Item {
 		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
 				boolean expandRunics) {
 			final IColoredString<IColor> result = new IColoredString.Impl<IColor>();
-			result.append("armor", null);
+			result.append(toDraw(), cc.toIColor(cc.getColor(this)));
+			result.append(" ", null);
+
+			result.append(
+					Utils.capitalizeFirst(msg.someArmorKind(Item.Util.getLevel(this, RunicKind.VANILLA), ak)),
+					null);
+
+			presentNonVanillaRunics(msg, result, runics, expandRunics);
+
 			return result;
 		}
 

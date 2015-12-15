@@ -6,7 +6,7 @@ import java.util.List;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.item.IRunic.RunicKind;
-import com.hgames.shared.item.IWeapon.WeaponCategory;
+import com.hgames.shared.item.Item.ItemCategory;
 
 import squidpony.squidmath.RNG;
 
@@ -27,13 +27,13 @@ public class Weapons {
 			new IWeaponDamage.Dices(6, 3, 1), -1, true);
 	/** Damages: 2 + 1D2 = 3-4, parry: 0 */
 	public static final IWeapon DAGGER = new IWeapon.Impl(IWeapon.WeaponKind.DAGGER,
-			new IWeaponDamage.Dices(2, 2, 1), 1, true);
+			new IWeaponDamage.Dices(2, 2, 1), 0, true);
 	/** Damages: 6 + 1D3 = 7-9, parry: -1 */
 	public static final IWeapon FALCHION = new IWeapon.Impl(IWeapon.WeaponKind.FALCHION,
 			new IWeaponDamage.Dices(1, 6, 1), 0, true);
 	/** Damages: 11 + 1D5 = 12-17, parry: -2 */
 	public static final IWeapon GREAT_AXE = new IWeapon.Impl(IWeapon.WeaponKind.GREAT_AXE,
-			new IWeaponDamage.Dices(11, 5, 1), 0, true);
+			new IWeaponDamage.Dices(11, 5, 1), -2, true);
 	/** Damages: 12 + 1D8 = 13-20, parry: 0 */
 	public static final IWeapon HAMMER = new IWeapon.Impl(IWeapon.WeaponKind.HAMMER,
 			new IWeaponDamage.Dices(12, 8, 1), 0, true);
@@ -105,7 +105,7 @@ public class Weapons {
 	 * @return A random member whose category is {@code c}, correctly
 	 *         initialized.
 	 */
-	public static IWeapon getRandom(RNG rng, WeaponCategory c) {
+	public static IWeapon getRandom(RNG rng, ItemCategory c) {
 		switch (c) {
 		case HEAVY:
 			return rng.getRandomElement(ALL_HEAVY_WEAPONS).clone();
