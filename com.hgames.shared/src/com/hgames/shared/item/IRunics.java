@@ -44,6 +44,11 @@ public interface IRunics extends Serializable {
 	public boolean hasKind(IRunic.RunicKind rk);
 
 	/**
+	 * @return {@code true} if {@code this} only contains level zero runics.
+	 */
+	public boolean isEmpty();
+
+	/**
 	 * @author Clément Hurlin
 	 */
 	public static class Impl implements IRunics {
@@ -183,6 +188,15 @@ public interface IRunics extends Serializable {
 			}
 
 			return false;
+		}
+
+		@Override
+		public boolean isEmpty() {
+			for (IRunic r : runics) {
+				if (r.getLevel() != 0)
+					return false;
+			}
+			return true;
 		}
 
 		@Override

@@ -12,6 +12,7 @@ import org.eclipse.jdt.annotation.Nullable;
 import com.hgames.shared.AIState;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
+import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.Tags;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.SpellBook;
@@ -38,7 +39,7 @@ import com.hgames.shared.team.ITeam;
  * 
  * @see Inventory
  */
-public interface IAnimateElement extends IGridElement {
+public interface IAnimateElement extends IGridElement, InRightPartElement {
 
 	/**
 	 * @return This element's team.
@@ -424,6 +425,11 @@ public interface IAnimateElement extends IGridElement {
 		@Override
 		public @Nullable IGuardable toIGuardable() {
 			return isDead() ? new IGuardable.GuardableCorpse() : null;
+		}
+
+		@Override
+		public final RightPartKind getRightPartKind() {
+			return RightPartKind.ANIMATE_ELEMENT;
 		}
 
 		@Override

@@ -3,8 +3,10 @@ package com.hgames.shared;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
@@ -13,6 +15,7 @@ import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IInanimateElement;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.gridelement.IStackedGridElements;
@@ -20,6 +23,7 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemWithCoord;
 import com.hgames.shared.level.DepthsSeenRecorder;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
@@ -45,6 +49,7 @@ import com.hgames.shared.team.ITeam;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
@@ -587,7 +592,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		if (current == null)
 			return;
 
-		putMonstersPartInStatusPanel();
+		putRightPartInStatusPanel();
+		apply(new RedrawNeeds(false, false, true, false));
 
 		/*
 		 * We tick the player's turn before its turn, like monsters (see
@@ -614,9 +620,53 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 	}
 
-	protected void putMonstersPartInStatusPanel() {
-		statusPanel.clearMonsters();
-		statusPanel.putMonsters(current.getMonstersSeensByPlayers());
+	protected void putRightPartInStatusPanel() {
+		statusPanel.clearRightPart();
+
+		final Set<IAnimateElement> monsters = current.getMonstersSeensByPlayers();
+		final List<InRightPartElement> list = new ArrayList<InRightPartElement>(monsters);
+		final IStackedGridElements[][] map = current.grid.getMap();
+
+		/*
+		 * Now collect non-monsters stuff in the player's vicinity.
+		 * getPlayers(false) <- to be safe.
+		 */
+		final Iterator<Coord> it = new SquidIterators.Square(SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT,
+				getPlayers(false).get(0).toCoord(), 2);
+		while (it.hasNext()) {
+			final Coord c = it.next();
+			assert current.grid.isInGrid(c);
+			if (!current.grid.isInGrid(c))
+				continue;
+			final IStackedGridElements sge = map[c.x][c.y];
+			if (sge.isWall()) {
+				/* An item on a rack maybe ? */
+				final IStackedGridElements.Wall w = (IStackedGridElements.Wall) sge;
+				final Item itemOnRack = w.getItemOnRack();
+				if (itemOnRack != null) {
+					list.add(new ItemWithCoord(itemOnRack, c));
+					continue;
+				}
+				final ChestState cs = w.ge.getChestState();
+				if (cs != null) {
+					list.add(new IInanimateElement.Impl.ChestStateWithCoord(cs, c));
+					continue;
+				}
+			} else {
+				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+				if (stack.getWalker() != null || stack.getRider() != null)
+					/*
+					 * If there's any item, there's a monster sitting on it, so
+					 * not showing it
+					 */
+					continue;
+				final ItemOrTrap onFloor = stack.getOnFloor();
+				if (onFloor != null && onFloor.isItem())
+					list.add(new ItemWithCoord((Item) onFloor, c));
+			}
+		}
+		statusPanel.putRightPart(list);
+		System.out.println("Displaying " + list.size());
 	}
 
 	protected LevelInput<T> buildLevelInput() {
@@ -691,6 +741,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		this.statusPanel = buildStatusPanel(sizeManager.getStatusPanelCellsWidth(),
 				sizeManager.getStatusPanelCellsHeight());
+		statusPanel.putPlayerPart();
+		putRightPartInStatusPanel();
 	}
 
 	/**

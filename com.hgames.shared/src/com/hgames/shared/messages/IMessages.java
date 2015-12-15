@@ -137,6 +137,12 @@ public interface IMessages {
 	 */
 	public String slowlyOpenTheChestAndFind(@Nullable Item item);
 
+	/**
+	 * @param open
+	 * @return {@code An opened chest} or {@code A closed chest}.
+	 */
+	public String aChest(boolean open);
+
 	public IColoredString<IColor> putRunicOfOn(IRunic.RunicKind runic);
 
 	public String unequip();

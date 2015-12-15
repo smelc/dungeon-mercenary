@@ -28,8 +28,7 @@ public interface IColorProvider {
 		/** The kind identifying {@link IBloodSpatterColorProvider}. */
 		BLOOD_SPATTER,
 		/**
-		 * The kind identifying
-		 * {@link com.hgames.shared.gridelement.IInanimateElement.ChestState}.
+		 * The kind identifying {@link ChestColorProvider}.
 		 */
 		CHEST,
 		/** The kind identifying {@link Combination}. */

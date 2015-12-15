@@ -370,11 +370,11 @@ public abstract class AbstractInfoPanel<T> {
 		else {
 			int decrease = fading;
 			final int r = icf.getRed(color);
-			final int b = icf.getBlue(color);
 			final int g = icf.getGreen(color);
+			final int b = icf.getBlue(color);
 			decrease = Math.min(fading, r);
-			decrease = Math.min(fading, g);
-			decrease = Math.min(fading, b);
+			decrease = Math.min(decrease, Math.min(fading, g));
+			decrease = Math.min(decrease, Math.min(fading, b));
 			return icf.get(r - decrease, b - decrease, g - decrease, icf.getAlpha(color));
 		}
 	}

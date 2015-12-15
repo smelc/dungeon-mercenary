@@ -1,10 +1,13 @@
 package com.hgames.shared.panel;
 
-import java.util.Collection;
+import java.util.List;
 
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.InRightPartElement;
 
 /**
+ * The panel that is below the map, whose left contains the player's status; and
+ * whose right contains the nearby monsters and items.
+ * 
  * @author Clément Hurlin
  */
 public interface IStatusPanel {
@@ -12,15 +15,14 @@ public interface IStatusPanel {
 	public void putPlayerPart();
 
 	/**
-	 * Monsters visible by players.
-	 * 
-	 * @param monsters
+	 * @param elements
+	 *            The element to display.
 	 */
-	public void putMonsters(Collection<? extends IAnimateElement> monsters);
+	public void putRightPart(List<? extends InRightPartElement> elements);
 
 	/**
-	 * Erases the monsters-part of the panel.
+	 * Erases the right-part of the panel.
 	 */
-	public void clearMonsters();
+	public void clearRightPart();
 
 }

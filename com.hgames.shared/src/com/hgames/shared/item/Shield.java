@@ -77,7 +77,6 @@ public interface Shield extends Item {
 		public char toDraw() {
 			return '●';
 		}
-
 		@Override
 		public boolean eligibleToReceiveRunics() {
 			return true;

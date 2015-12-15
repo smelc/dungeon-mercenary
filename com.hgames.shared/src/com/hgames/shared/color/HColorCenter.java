@@ -82,6 +82,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	public T getMessagesRedish();
 
 	/**
+	 * @return A yellowish color.
+	 */
+	public T getMostItemColor();
+
+	/**
 	 * @return The color for characters that are shortcuts.
 	 */
 	public T getShortcutColor();
@@ -296,6 +301,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public T getMessagesRedish() {
 			return messagesRedish;
+		}
+
+		@Override
+		public T getMostItemColor() {
+			return item;
 		}
 
 		@Override

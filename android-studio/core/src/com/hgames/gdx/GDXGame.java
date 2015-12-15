@@ -195,9 +195,13 @@ public final class GDXGame extends Game<Color> {
 			rNeeds.extraPanel = false;
 		}
 
-		if (rNeeds.statusPanel) {
-			statusPanel.putPlayerPart();
+		if (rNeeds.statusPanel && !drawStage) {
+			final Batch batch = stage.getBatch();
+			batch.begin();
+			statusPanel.draw(batch, 0);
+			batch.end();
 			rNeeds.statusPanel = false;
+			// statusPanel.putPlayerPart();
 		}
 
 		if (drawStage) {
@@ -541,7 +545,7 @@ public final class GDXGame extends Game<Color> {
 		if (playerPart)
 			statusPanel.putPlayerPart();
 		if (monstersPart)
-			putMonstersPartInStatusPanel();
+			putRightPartInStatusPanel();
 	}
 
 	protected final int fontSizeForCellSize(int cellSize) {

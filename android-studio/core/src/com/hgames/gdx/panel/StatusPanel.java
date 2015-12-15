@@ -1,6 +1,5 @@
 package com.hgames.gdx.panel;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -13,26 +12,39 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.input.MapInputListener;
+import com.hgames.shared.Game;
+import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IInanimateElement.ChestState;
+import com.hgames.shared.gridelement.IInanimateElement.ChestStateWithCoord;
+import com.hgames.shared.item.IRunics;
+import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemWithCoord;
 import com.hgames.shared.level.Level;
-import com.hgames.shared.monster.MKind;
+import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.panel.IStatusPanel;
 
+import squidpony.IColorCenter;
+import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
 import squidpony.squidmath.Coord;
 
 /**
- * @author Clément Hurlin
+ * The panel that is below the map, that displays the player's information on
+ * the left, and the monsters/items on the right.
+ * 
+ * @author smelC
  */
 public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IStatusPanel {
 
+	protected final Game<T> game;
+
 	protected final IAnimateElement player;
-	protected final HColorCenter<T> icc;
-	protected final SizeManager sizeManager;
 
 	/** The width of the panel for the player */
 	protected final int playerWidth;
@@ -48,10 +60,12 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	/** The height of this panel. */
 	protected int gridHeight;
 
-	protected StatusPanel(HColorCenter<T> icc, SizeManager sizeManager, IAnimateElement player) {
-		this.icc = icc;
-		this.sizeManager = sizeManager;
+	protected StatusPanel(Game<T> game, IAnimateElement player) {
+		this.game = game;
 		this.player = player;
+
+		final IColorCenter<T> icc = game.getColorCenter();
+		final SizeManager sizeManager = game.getSizeManager();
 
 		this.low = icc.get(255, 0, 0);
 		this.high = icc.get(85, 0, 255);
@@ -94,20 +108,19 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	}
 
 	@Override
-	public void putMonsters(Collection<? extends IAnimateElement> monsters) {
-		final int nb = monsters.size();
+	public void putRightPart(List<? extends InRightPartElement> elements) {
+		final int nb = elements.size();
 		if (nb <= gridHeight) {
 			/* Display them vertically */
-			putMonstersVertically(0, monstersWidth, monsters);
+			putRightPartVertically(0, monstersWidth, elements);
 		} else {
 			/* Display in multiple columns */
 			final int minColumnWidth = 6;
 			if (monstersWidth <= minColumnWidth) {
 				/* We're doomed, display them vertically */
-				putMonstersVertically(0, monstersWidth, monsters);
+				putRightPartVertically(0, monstersWidth, elements);
 			} else {
 				int nbColumns = 2;
-				final List<IAnimateElement> monstersList = new ArrayList<IAnimateElement>(monsters);
 				while (nbColumns < monstersWidth) {
 					final int columnWidth = monstersWidth / nbColumns;
 					if (nb <= nbColumns * gridHeight) {
@@ -122,8 +135,21 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 								 * for the last one)
 								 */
 								final int margin = c == nbColumns - 1 ? 0 : 1;
-								putMonsterHealthBar(c * columnWidth, y, columnWidth - margin,
-										monstersList.get(j));
+								final InRightPartElement e = elements.get(j);
+								final int pwidth = columnWidth - margin;
+								/* +1 for the player/monster margin */
+								final int px = playerWidth + c * columnWidth + 1;
+								switch (e.getRightPartKind()) {
+								case ANIMATE_ELEMENT:
+									putHealthBar((IAnimateElement) e, px, y, pwidth);
+									break;
+								case CHEST_WITH_COORD:
+									putChest(((ChestStateWithCoord) e).chest, px, y, pwidth);
+									break;
+								case ITEM_WITH_COORD:
+									putItem(((ItemWithCoord) e).item, px, y, pwidth);
+									break;
+								}
 								j++;
 							}
 							c++;
@@ -137,8 +163,8 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	}
 
 	@Override
-	public void clearMonsters() {
-		final T black = icc.getBlack();
+	public void clearRightPart() {
+		final T black = game.getColorCenter().getBlack();
 		for (int x = playerWidth + 1; x < gridWidth; x++) {
 			for (int y = 0; y < gridHeight; y++) {
 				putBG(x, y, black);
@@ -172,6 +198,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 				if (last == null)
 					/* Cannot do */
 					return;
+				final SizeManager sizeManager = game.getSizeManager();
 				/* (gdxx,gdxy) is in libgdx coordinates, let's convert it */
 				final int x = MathUtils.round(gdxx / sizeManager.cellWidth);
 				final int y = MathUtils.round(gdxy / sizeManager.cellHeight);
@@ -184,7 +211,10 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	/**
 	 * @return The last cell (most bottomleft) that got drawn on the map.
 	 */
-	protected abstract @Nullable Coord getLastBotLeftMapCellDrawn();
+	protected @Nullable Coord getLastBotLeftMapCellDrawn() {
+		final Level<?> l = game.getCurrentLevel();
+		return l == null ? null : l.getLastBotCellMapDrawn();
+	}
 
 	/**
 	 * @param x
@@ -194,27 +224,126 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	 *            The width for the display
 	 * @param monsters
 	 */
-	private void putMonstersVertically(int x, int width, Collection<? extends IAnimateElement> monsters) {
-		final Iterator<? extends IAnimateElement> it = monsters.iterator();
+	private void putRightPartVertically(int x, int width, Collection<? extends InRightPartElement> monsters) {
+		final Iterator<? extends InRightPartElement> it = monsters.iterator();
+		/* +1 for the player/monster margin */
+		final int px = playerWidth + x + 1;
 		int y = 0;
 		while (it.hasNext() && y < gridHeight) {
-			/* +1 for the player/monster margin */
-			putHealthBar(it.next(), playerWidth + x + 1, y, width);
-			y++;
+			final InRightPartElement next = it.next();
+			switch (next.getRightPartKind()) {
+			case ANIMATE_ELEMENT:
+				putHealthBar((IAnimateElement) next, px, y, width);
+				y++;
+				continue;
+			case CHEST_WITH_COORD:
+				putChest(((ChestStateWithCoord) next).chest, px, y, width);
+				y++;
+				continue;
+			case ITEM_WITH_COORD:
+				putItem(((ItemWithCoord) next).item, px, y, width);
+				y++;
+				continue;
+			}
 		}
 	}
 
-	/**
-	 * @param x
-	 *            The offset at which to put {@code monster}, relative to the
-	 *            monsters-part.
-	 * @param width
-	 *            The width for the display
-	 * @param monster
-	 */
-	private void putMonsterHealthBar(int x, int y, int width, IAnimateElement monster) {
-		/* +1 for the player/monster margin */
-		putHealthBar(monster, playerWidth + x + 1, y, width);
+	private void putItem(Item item, int x, int y, int nbCells) {
+		if (nbCells <= 0)
+			/* SHould not happen */
+			return;
+
+		final HColorCenter<T> hcc = game.getColorCenter();
+
+		{
+			/* Paint the background */
+			final T bg = hcc.getBlack();
+			for (int i = 0; i < nbCells; i++)
+				putBG(x + i, y, bg);
+		}
+
+		/*
+		 * We have three lengths of display. The shortest one only shows the
+		 * item's icon. The second one shows the item's kind, but not its
+		 * runics, and MUST end with "..." to disambiguate from the third kind,
+		 * that is similar to the inventory's display.
+		 */
+
+		final IMessages messages = game.getGlobal().messages;
+
+		IColoredString<IColor> display = item.presentInInventory(hcc, messages, false);
+		final int dlen = display.length();
+		if (dlen + 2 <= nbCells) {
+			/* Can display the longest form */
+			putFG(x + ((nbCells - dlen) / 2), y, hcc.translate(display));
+			return;
+		}
+
+		/* Try medium-length form */
+		final IRunics runics = item.getRunics();
+		String s = messages.presentItemUsingType(item) + (runics == null || runics.isEmpty() ? "" : "…");
+		final int slen = s.length();
+		if (slen + 2 <= nbCells) {
+			/* Can display the medium-length form */
+			putFG(x + ((nbCells - slen) / 2), y, s, hcc.getWhite());
+			return;
+		}
+
+		/* Only possibility: display the shortest form */
+		if (3 <= nbCells) {
+			final IColoredString<T> buf = new IColoredString.Impl<T>();
+			buf.append(' ', null);
+			buf.append(item.prettyDraw(hcc));
+			buf.append(' ', null);
+			putFG(x + ((nbCells - 3) / 2), y, buf);
+			return;
+		}
+		/* else cannot display anything :-( */
+	}
+
+	private void putChest(ChestState chest, int x, int y, int nbCells) {
+		if (nbCells <= 0)
+			/* Should not happen */
+			return;
+
+		final HColorCenter<T> hcc = game.getColorCenter();
+
+		{
+			/* Paint the background */
+			final T bg = hcc.getBlack();
+			for (int i = 0; i < nbCells; i++)
+				putBG(x + i, y, bg);
+		}
+
+		final T white = hcc.getWhite();
+		IMessages messages = game.getGlobal().messages;
+
+		/* The chest's symbol */
+		final IColoredString<T> short_ = IColoredString.Impl.create();
+		short_.append(chest.getSymbol(), hcc.getColor(chest));
+
+		final IColoredString<T> long_ = IColoredString.Impl.create();
+		/* The chest's symbol */
+		long_.append(short_);
+		long_.append(' ', null);
+		/* Some text */
+		long_.append(messages.aChest(chest.openedByPlayer()), white);
+
+		final int slen = long_.length() + 2;
+		if (slen <= nbCells) {
+			/* Long form */
+			putFG(x + ((nbCells - slen) / 2), y, long_);
+			return;
+		}
+
+		if (short_.length() + 2 <= nbCells) {
+			/* Compact form */
+			final IColoredString<T> buf = IColoredString.Impl.create();
+			buf.append(' ', null);
+			buf.append(short_);
+			buf.append(' ', null);
+			return;
+		}
 	}
 
 	private void putHealthBar(IAnimateElement ae, int x, int y, int nbCells) {
@@ -222,7 +351,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 			/* Should not happen */
 			return;
 
-		final @Nullable ILevelColors<T> levelColors = icc.getLevelColors();
+		final @Nullable ILevelColors<T> levelColors = game.getColorCenter().getLevelColors();
 		if (levelColors == null)
 			/* We're initializing */
 			return;
@@ -287,8 +416,10 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 			putBG(x + i, y, color);
 		}
 
+		final IColorCenter<T> icc = game.getColorCenter();
+
 		if (ae.isPlayer()) {
-			final String healthString = getHealthString();
+			final String healthString = game.getGlobal().messages.health();
 			final int hl = healthString.length();
 			final int l = hl + 2;
 			if (l <= nbCells || 3 <= nbCells)
@@ -296,7 +427,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 						l <= nbCells ? healthString : String.valueOf(ae.getSymbol()), icc.getWhite());
 		} else {
 			/* A monster */
-			final String name = getLabel(ae.getMonsterKind());
+			final String name = game.getGlobal().messages.presentMonsterKind(ae.getMonsterKind());
 			final int nl = name.length();
 			final int l = nl + 2;
 			if (l <= nbCells) {
@@ -320,43 +451,21 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	 */
 	protected abstract ISquidPanel<T> buildPanel(int width, int height);
 
-	protected abstract String getHealthString();
-
-	protected abstract String getLabel(MKind m);
-
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Concrete extends StatusPanel<Color> {
 
-		protected final GDXGame game;
+		protected final GDXGame gdxGame;
 
 		public Concrete(GDXGame game, IAnimateElement player) {
-			super(game.getColorCenter(), game.getSizeManager(), player);
-			this.game = game;
-
-			putPlayerPart();
+			super(game, player);
+			this.gdxGame = game;
 		}
 
 		@Override
 		protected ISquidPanel<Color> buildPanel(int width, int height) {
-			return game.buildSquidPanel(width, height, game.getAlreadyAllocatedTCF());
-		}
-
-		@Override
-		protected String getHealthString() {
-			return game.getGlobal().messages.health();
-		}
-
-		@Override
-		protected String getLabel(MKind m) {
-			return game.getGlobal().messages.presentMonsterKind(m);
-		}
-
-		@Override
-		protected @Nullable Coord getLastBotLeftMapCellDrawn() {
-			final Level<?> l = game.getCurrentLevel();
-			return l == null ? null : l.getLastBotCellMapDrawn();
+			return gdxGame.buildSquidPanel(width, height, gdxGame.getAlreadyAllocatedTCF());
 		}
 
 	}

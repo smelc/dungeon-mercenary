@@ -345,6 +345,11 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
+	public String aChest(boolean open) {
+		return open ? "An opened chest" : "A closed chest";
+	}
+
+	@Override
 	public IColoredString<IColor> putRunicOfOn(IRunic.RunicKind runic) {
 		final IColoredString<IColor> result = IColoredString.Impl.create();
 		/*

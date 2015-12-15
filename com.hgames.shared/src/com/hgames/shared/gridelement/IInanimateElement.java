@@ -6,6 +6,7 @@ import java.util.Set;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.ChestColorProvider;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
@@ -15,6 +16,8 @@ import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.team.ITeam;
+
+import squidpony.squidmath.Coord;
 
 /**
  * An inanimate element i.e. an element that cannot move (for example a wall).
@@ -260,10 +263,7 @@ public interface IInanimateElement extends IGridElement {
 			if (cpk == IColorProvider.Kind.GRID_ELEMENT)
 				return this;
 			else if (cpk == IColorProvider.Kind.CHEST) {
-				if (chestState.openedByPlayer())
-					return ChestColorProvider.OPENED;
-				else
-					return ChestColorProvider.CLOSED;
+				return chestState.toIColorProvider();
 			} else {
 				assert 0 <= bloodSpatter && bloodSpatter <= 10;
 				return IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
@@ -295,7 +295,7 @@ public interface IInanimateElement extends IGridElement {
 	/**
 	 * @author Clément Hurlin
 	 */
-	public static class ChestState implements IGuardable, Serializable {
+	public static class ChestState implements IGuardable, Serializable, IColorProvider {
 
 		protected final char empty;
 		protected final char filled;
@@ -339,6 +339,35 @@ public interface IInanimateElement extends IGridElement {
 			return GuardableKind.CHEST;
 		}
 
+		@Override
+		public IColorProvider.Kind getColorProviderKind() {
+			return IColorProvider.Kind.CHEST;
+		}
+
+		@Override
+		public Object toIColorProvider() {
+			return openedByPlayer() ? ChestColorProvider.OPENED : ChestColorProvider.CLOSED;
+		}
+
 	}
 
+	/**
+	 * @author smelC
+	 */
+	public static class ChestStateWithCoord implements InRightPartElement {
+
+		public final ChestState chest;
+		public final Coord c;
+
+		public ChestStateWithCoord(ChestState chest, Coord c) {
+			this.chest = chest;
+			this.c = c;
+		}
+
+		@Override
+		public final RightPartKind getRightPartKind() {
+			return RightPartKind.CHEST_WITH_COORD;
+		}
+
+	}
 }

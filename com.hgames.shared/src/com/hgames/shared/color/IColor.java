@@ -79,6 +79,21 @@ public interface IColor extends Serializable {
 			return new Impl(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha() + alpha);
 		}
 
+		public static @Nullable IColor blackify(@Nullable IColor color, int amount) {
+			if (color == null)
+				return null;
+			else {
+				int decrease = amount;
+				final int r = color.getRed();
+				final int g = color.getGreen();
+				final int b = color.getBlue();
+				decrease = Math.min(amount, r);
+				decrease = Math.min(amount, Math.min(amount, g));
+				decrease = Math.min(amount, Math.min(amount, b));
+				return new Impl(r - decrease, g - decrease, b - decrease, color.getAlpha());
+			}
+		}
+
 		public static IColor whiteify(IColor color, int amount) {
 			if (color == null)
 				return null;
@@ -88,8 +103,8 @@ public interface IColor extends Serializable {
 				final int g = color.getGreen();
 				final int b = color.getBlue();
 				increase = Math.min(255 - r, amount);
-				increase = Math.min(255 - g, amount);
-				increase = Math.min(255 - b, amount);
+				increase = Math.min(increase, Math.min(255 - g, amount));
+				increase = Math.min(increase, Math.min(255 - b, amount));
 				assert r + increase < 256;
 				assert g + increase < 256;
 				assert b + increase < 256;

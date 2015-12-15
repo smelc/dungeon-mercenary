@@ -26,6 +26,11 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	 */
 	public char toDraw();
 
+	/**
+	 * @return {@link #toDraw()} with its color.
+	 */
+	public <T> IColoredString<T> prettyDraw(HColorCenter<T> hcc);
+
 	public boolean eligibleToReceiveRunics();
 
 	/**
@@ -104,6 +109,14 @@ public interface Item extends IColorProvider, ItemOrTrap {
 		@Override
 		public final Object toIColorProvider() {
 			return this;
+		}
+
+		@Override
+		public <T> IColoredString<T> prettyDraw(HColorCenter<T> hcc) {
+			final T c = hcc.getColor(this);
+			final IColoredString<T> result = new IColoredString.Impl<T>();
+			result.append(toDraw(), c);
+			return result;
 		}
 
 		protected static void presentNonVanillaRunics(IMessages msgs, IColoredString<IColor> buf,
