@@ -10,9 +10,9 @@ import com.hgames.gdx.IPlatformDependent;
 import com.hgames.shared.Global;
 import com.hgames.shared.color.HColorCenter;
 
-import squidpony.ScreenSizeManager;
-import squidpony.panel.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.AbstractSquidScreen;
+import squidpony.squidgrid.gui.gdx.IPanelBuilder;
+import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 import squidpony.squidgrid.gui.gdx.UIUtil;
 import squidpony.squidmath.Coord;
 

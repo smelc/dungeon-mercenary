@@ -274,8 +274,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				final boolean rightHand = inventory.isFirstHandFree();
 				inventory.add(item);
 				bifrmr.wall.replaceItemOnRack(null);
-				final Coord rack = element.toCoord().translate(d);
-				current.grid.updateCharMap(rack.x, rack.y);
 				if (element.isPlayer()) {
 					writeInInfoPanel(
 							global.messages.pickUpOnRack(players.size() == 1, element.getName(), item), null);

@@ -31,13 +31,6 @@ public class Grid implements Serializable {
 	protected final IStackedGridElements[][] map;
 
 	/**
-	 * The projection of {@link #map}'s
-	 * {@link IStackedGridElements#toDraw(IGridConfiguration)}. It MUST be
-	 * updated when {@link #map} changes.
-	 */
-	protected transient char[][] charMap;
-
-	/**
 	 * For every cell, by how many static torches (i.e. in walls), it is lit.
 	 */
 	protected transient int[][] staticLighting;
@@ -100,7 +93,6 @@ public class Grid implements Serializable {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
-		this.charMap = new char[width][height];
 		this.binaryResistanceMap = new double[width][height];
 		this.lightResistanceMap = new double[width][height];
 		this.aStarSearchMap = new double[width][height];
@@ -108,7 +100,6 @@ public class Grid implements Serializable {
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final IStackedGridElements sge = map[x][y];
-				charMap[x][y] = sge.toDraw(config);
 				binaryResistanceMap[x][y] = sge.isWall() || sge.isDoor() ? 1.0 : 0.0;
 				lightResistanceMap[x][y] = computeLightResistance(x, y, sge);
 				if (sge.isWall())
@@ -118,19 +109,8 @@ public class Grid implements Serializable {
 	}
 
 	/**
-	 * @return The map of characters, but the FOV must be applied before drawing
-	 *         it. Correct w.r.t. to {@link #getMap()}. It disambiguates w.r.t
-	 *         {@link #getMap()} when there are multiple elements on a location.
-	 *         For example, a player (@) on a trap (^) is drawn @.
-	 */
-	public char[][] getCharMap() {
-		return charMap;
-	}
-
-	/**
-	 * @return The map of elements. The dimensions are the width and the height,
-	 *         as in {@link #getCharMap()}. This map cannot contain a
-	 *         {@code null} element.
+	 * @return The map of elements. This map cannot contain a {@code null}
+	 *         element.
 	 */
 	public IStackedGridElements[][] getMap() {
 		return map;
@@ -164,10 +144,10 @@ public class Grid implements Serializable {
 		assert d.isDiagonal();
 		final Direction must1 = d.hasDown() ? Direction.DOWN : Direction.UP;
 		final Coord check1 = Coord.get(x + must1.deltaX, y + must1.deltaY);
-		if (Grids.isInGrid(charMap, check1) && !map[check1.x][check1.y].isWall()) {
+		if (Grids.isInGrid(map, check1) && !map[check1.x][check1.y].isWall()) {
 			final Direction must2 = d.hasLeft() ? Direction.LEFT : Direction.RIGHT;
 			final Coord check2 = Coord.get(x + must2.deltaX, y + must2.deltaY);
-			return Grids.isInGrid(charMap, check2) && !map[check2.x][check2.y].isWall();
+			return Grids.isInGrid(map, check2) && !map[check2.x][check2.y].isWall();
 		} else
 			return false;
 	}
@@ -194,8 +174,6 @@ public class Grid implements Serializable {
 			System.err.println("Unexpected state in Grid::set(int, int, int)");
 			break;
 		}
-		/* Update the cache */
-		charMap[x][y] = w.toDraw(config);
 	}
 
 	/**
@@ -210,24 +188,9 @@ public class Grid implements Serializable {
 				"Placing an element (within %s) at (%d,%d), but the element itself isn't at this position",
 				sge.getAllGridElements(), x, y);
 		map[x][y] = sge;
-		charMap[x][y] = sge.toDraw(config);
 		binaryResistanceMap[x][y] = sge.isWall() ? 1.0 : 0.0;
 		lightResistanceMap[x][y] = computeLightResistance(x, y, sge);
 		aStarSearchMap[x][y] = sge.isWall() ? -1.0 : 0.0;
-	}
-
-	/**
-	 * Updates the map to draw at {@code (x,y)}.
-	 * 
-	 * <p>
-	 * Avoid calling this method if possible (i.e. prefer {@code set*} methods).
-	 * </p>
-	 * 
-	 * @param x
-	 * @param y
-	 */
-	public void updateCharMap(int x, int y) {
-		charMap[x][y] = map[x][y].toDraw(config);
 	}
 
 	/**
@@ -296,7 +259,6 @@ public class Grid implements Serializable {
 
 		/* Do the changes */
 		map[xsrc][ysrc] = newSrc;
-		charMap[xsrc][ysrc] = newSrc.toDraw(config);
 		lightResistanceMap[xsrc][ysrc] = computeLightResistance(xsrc, ysrc, newSrc);
 
 		ge.setXY(xdest, ydest);
@@ -304,7 +266,6 @@ public class Grid implements Serializable {
 		assert newDest.getWalker() == ge || newDest.getRider() == ge;
 
 		map[xdest][ydest] = newDest;
-		charMap[xdest][ydest] = newDest.toDraw(config);
 		lightResistanceMap[xdest][ydest] = computeLightResistance(xdest, ydest, newDest);
 	}
 
@@ -315,7 +276,6 @@ public class Grid implements Serializable {
 		final IStackedGridElements sge = map[x][y];
 		assert !sge.isWall();
 		map[x][y] = ((IStackedGridElements.Stackable) sge).killedJustNow(ae);
-		charMap[x][y] = map[x][y].toDraw(config);
 	}
 
 	/**
@@ -377,11 +337,6 @@ public class Grid implements Serializable {
 		return isInGrid(c.x, c.y);
 	}
 
-	@Override
-	public String toString() {
-		return Grids.printc(charMap);
-	}
-
 	protected double computeLightResistance(int x, int y, IStackedGridElements sge) {
 		double result = sge.getResistance();
 
@@ -394,12 +349,28 @@ public class Grid implements Serializable {
 		return result;
 	}
 
+	private char[][] project() {
+		final int width = map.length;
+		final int height = width == 0 ? 0 : map[0].length;
+		final char[][] result = new char[width][height];
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++)
+				result[x][y] = map[x][y].toDraw(config);
+		}
+		return result;
+	}
+
 	private boolean allAtXY(int x, int y, Collection<IGridElement> allElements) {
 		for (IGridElement ge : allElements) {
 			if (ge.getX() != x || ge.getY() != y)
 				return false;
 		}
 		return true;
+	}
+
+	@Override
+	public String toString() {
+		return Grids.printc(project());
 	}
 
 }

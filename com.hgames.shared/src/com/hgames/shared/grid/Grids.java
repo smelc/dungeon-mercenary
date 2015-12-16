@@ -17,7 +17,23 @@ public class Grids {
 	 * @param grid
 	 * @return Whether {@code p} is in {@code grid}.
 	 */
-	public static <E> boolean isInGrid(char[][] grid, Coord p) {
+	public static boolean isInGrid(char[][] grid, Coord p) {
+		if (p.x < 0 || p.y < 0)
+			return false;
+		final int width = grid.length;
+		if (width == 0)
+			return false;
+		if (width <= p.x)
+			return false;
+		final int height = grid[0].length;
+		return p.y < height;
+	}
+
+	/**
+	 * @param grid
+	 * @return Whether {@code p} is in {@code grid}.
+	 */
+	public static <E> boolean isInGrid(E[][] grid, Coord p) {
 		if (p.x < 0 || p.y < 0)
 			return false;
 		final int width = grid.length;

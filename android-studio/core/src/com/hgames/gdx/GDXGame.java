@@ -40,9 +40,9 @@ import com.hgames.shared.persistent.Save;
 import com.hgames.shared.scheduling.IEvent;
 
 import squidpony.panel.IColoredString;
-import squidpony.panel.IPanelBuilder;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
 import squidpony.squidmath.Coord;

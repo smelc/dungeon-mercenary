@@ -18,6 +18,7 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
+import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Strings;
 import com.hgames.shared.Tags;
@@ -34,6 +35,7 @@ import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.Kind;
 import com.hgames.shared.gridelement.IStackedGridElements.Wall;
@@ -576,8 +578,6 @@ public class Level<T> implements Serializable {
 
 		final IStackedGridElements[][] stackedElements = grid.getMap();
 
-		final char[][] charMap = grid.getCharMap();
-
 		final boolean omniscient = global.omniscient;
 
 		final IGridConfiguration gridConfig = grid.getConfiguration();
@@ -599,11 +599,12 @@ public class Level<T> implements Serializable {
 				final int mapy = y + topY;
 				assert mapy < MAP_HEIGHT;
 				final boolean visible = 0 < playersFOV[mapx][mapy] || omniscient;
-				final boolean known = stackedElements[mapx][mapy].seensBy().contains(opts.team);
+				final IStackedGridElements sge = stackedElements[mapx][mapy];
+				final boolean known = sge.seensBy().contains(opts.team);
 				if (visible || known) {
 					/* visible or known element */
 					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy]) : knownUnseenFow;
-					final @Nullable IColorProvider icp = stackedElements[mapx][mapy].getFGColorProvider();
+					final @Nullable IColorProvider icp = sge.getFGColorProvider();
 					/* Lights under fow */
 					if (icp instanceof IAnimateElement) {
 						final IColor luf = IAnimateElement.Util.getLightUnderFow((IAnimateElement) icp);
@@ -611,8 +612,43 @@ public class Level<T> implements Serializable {
 					} else
 						layers.lightsUnderFow[x][y] = null;
 					/* Foreground */
-					layers.symColors[x][y] = colorCenter.getColor(icp);
-					layers.symbols[x][y] = charMap[mapx][mapy];
+					{
+						layers.symColors[x][y] = colorCenter.getColor(icp);
+						/*
+						 * That's the element to draw if the player is seeing
+						 * it. If he doesn't, we display if it is NOT a monster,
+						 * as in brogue. Hence the rogue does not remember the
+						 * position of monsters under the fow, but he does for
+						 * items.
+						 * 
+						 * We don't need to change the color accordingly,
+						 * because if the element isn't visible, we use ' ' as
+						 * the character hence the color won't show up.
+						 */
+						final char fgSym;
+						if (visible || sge.isWall()) {
+							/* visible or wall under fow */
+							fgSym = sge.toDraw(gridConfig);
+						} else {
+							final Object provider = ((IStackedGridElements.Stackable) sge).toDraw();
+							if (provider instanceof IGridElement && provider instanceof IAnimateElement)
+								/* An animate element, not showing it */
+								fgSym = ' ';
+							else if (provider instanceof ItemOrTrap) {
+								final ItemOrTrap iot = (ItemOrTrap) provider;
+								if (iot.isItem())
+									/* Item under fow: visible */
+									fgSym = sge.toDraw(gridConfig);
+								else
+									throw Utils.newImplementMeISE();
+							} else {
+								if (provider != null)
+									Global.log(Tags.GAME, "Unexpected state in Level.getLayersToDrawFor");
+								fgSym = ' ';
+							}
+						}
+						layers.symbols[x][y] = fgSym;
+					}
 					/* The background color */
 					{
 						if (visible && gridConfig.isWater(layers.symbols[x][y])
@@ -1018,7 +1054,6 @@ public class Level<T> implements Serializable {
 							continue;
 						assert !w.hasItemOnRack();
 						w.replaceItemOnRack(Utils.getFirst(weapons));
-						grid.updateCharMap(c.x, c.y);
 					}
 				}
 				break outer;
@@ -1166,7 +1201,7 @@ public class Level<T> implements Serializable {
 				final Coord above = it.above();
 				final char above_ = rawMap[above.x][above.y];
 				if (!config.isWall(above_) && !config.isWater(above_) && !config.isTrap(above_)) {
-					grid.getCharMap()[p.x][p.y] = Constants.ARCH;
+					((IStackedGridElements.Wall) grid.getMap()[p.x][p.y]).setArch();
 					return p;
 				}
 			}

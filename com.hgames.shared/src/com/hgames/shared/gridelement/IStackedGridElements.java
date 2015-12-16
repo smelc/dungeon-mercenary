@@ -485,6 +485,20 @@ public interface IStackedGridElements extends Serializable {
 			}
 		}
 
+		/** @return Either an IGridElement or an ItemOrTrap */
+		public @Nullable Object toDraw() {
+			if (above != null)
+				return above;
+			if (rider != null)
+				return rider;
+			else if (walker != null)
+				return walker;
+			else if (onFloor != null)
+				return onFloor;
+			else
+				return Global.DEBUG ? (below != null ? below : null) : null;
+		}
+
 		@Override
 		public @Nullable IColorProvider getFGColorProvider() {
 			final Object o = toDraw();
@@ -552,20 +566,6 @@ public interface IStackedGridElements extends Serializable {
 
 		private void setBloodSpatterLevel(int i) {
 			bloodSpatter = i;
-		}
-
-		/** Either an IGridElement or an ItemOrTrap */
-		private @Nullable Object toDraw() {
-			if (above != null)
-				return above;
-			if (rider != null)
-				return rider;
-			else if (walker != null)
-				return walker;
-			else if (onFloor != null)
-				return onFloor;
-			else
-				return Global.DEBUG ? (below != null ? below : null) : null;
 		}
 	}
 
