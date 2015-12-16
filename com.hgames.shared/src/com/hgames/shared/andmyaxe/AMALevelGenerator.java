@@ -5,7 +5,10 @@ import java.util.Collection;
 import java.util.List;
 
 import com.hgames.shared.Global;
+import com.hgames.shared.Utils;
+import com.hgames.shared.color.DarkEternalNightColors;
 import com.hgames.shared.color.GreyCastleGridColors;
+import com.hgames.shared.color.UndeadDesolationGridColors;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -57,7 +60,21 @@ public class AMALevelGenerator implements LevelGenerator {
 
 	@Override
 	public ILevelColors.Builder getGridColors(int depth) {
-		return new GreyCastleGridColors();
+		if (depth <= 5)
+			return new GreyCastleGridColors();
+		else if (depth == 6)
+			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 1, new GreyCastleGridColors(),
+					3);
+		else if (depth == 7)
+			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 3, new GreyCastleGridColors(),
+					1);
+		else if (depth == 8)
+			return new UndeadDesolationGridColors();
+		else if (depth == 9)
+			return new DarkEternalNightColors();
+		else
+			throw Utils.newImplementMeISE();
+
 	}
 
 	@Override
@@ -97,10 +114,12 @@ public class AMALevelGenerator implements LevelGenerator {
 			};
 		else if (depth <= Level.STARTING_DEPTH + 2 /* 2->3 */)
 			return FirstDepthsMonsterGenerator.create(mf, depth);
-		else if (depth <= Level.STARTING_DEPTH + 5 /* 4->6 */)
+		else // if (depth <= Level.STARTING_DEPTH + 5 /* 4->6 */)
+				// TEMPORARY TO TEST COLORS
 			return SecondMonsterGenerator.create(mf, depth);
-		else
-			throw new IllegalStateException("No monster generator for depth " + depth);
+		// else
+		// throw new IllegalStateException("No monster generator for depth " +
+		// depth);
 	}
 
 	@Override

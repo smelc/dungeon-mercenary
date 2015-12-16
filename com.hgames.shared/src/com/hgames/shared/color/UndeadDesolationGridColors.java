@@ -1,0 +1,24 @@
+package com.hgames.shared.color;
+
+import com.hgames.shared.grid.ILevelColors;
+
+/**
+ * A theme of colors. It is "ice"-like i.e. walls backgrounds and floors are
+ * mostly white; and walls foregrounds are light blue.
+ * 
+ * @author smelC
+ * 
+ * @see GreyCastleGridColors
+ */
+public class UndeadDesolationGridColors extends ILevelColors.Builder {
+
+	public UndeadDesolationGridColors() {
+		/* Walls foreground */
+		addWallFG(buildOpaque(192, 255, 250));
+		/* Walls backgrounds */
+		addWallBG(buildOpaque(143, 143, 143));
+		/* Empty cells background */
+		addEmpty(buildOpaque(151, 151, 151));
+	}
+
+}

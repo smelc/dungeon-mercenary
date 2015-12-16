@@ -332,8 +332,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public void setLevelColors(ILevelColors.Builder igc) {
 			this.levelColors = new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
-					copyOf(igc.empty), copyOf2(igc.lighting), copyOf(igc.grasses), copyOf(igc.healths),
-					copyOf(igc.charge), copyOf(igc.waters));
+					copyOf(igc.empty), copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.waters));
 		}
 
 		@Override
@@ -400,6 +399,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			return Collections.unmodifiableList(l);
 		}
 
+		@SuppressWarnings("unused")
 		private List<List<T>> copyOf2(List<List<IColor>> l) {
 			final List<List<T>> result = new ArrayList<List<T>>(l.size());
 			for (List<IColor> inl : l)

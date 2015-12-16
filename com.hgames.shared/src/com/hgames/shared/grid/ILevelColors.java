@@ -2,11 +2,12 @@ package com.hgames.shared.grid;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
 
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.LiquidOrPlant;
-import com.hgames.shared.player.PlayerAIState;
 
 /**
  * The colors within a level.
@@ -43,16 +44,9 @@ public interface ILevelColors<C> {
 	 */
 	public List<C> getEmptyBG();
 
-	public List<C> getLighting(int i);
-
 	public C getGrass(int i);
 
 	public List<C> getHealths();
-
-	/**
-	 * @return The colors to display a charge, by increasing strength.
-	 */
-	public List<C> getCharge();
 
 	public List<C> getWaters(Layer layer);
 
@@ -67,13 +61,9 @@ public interface ILevelColors<C> {
 		protected final List<C> wallsBG;
 		protected final List<C> empty;
 
-		protected final List<List<C>> lighting;
-
 		protected final List<C> grasses;
 
 		protected final List<C> healths;
-
-		protected final List<C> charge;
 
 		protected final List<C> waters;
 
@@ -88,20 +78,15 @@ public interface ILevelColors<C> {
 		 *            The colors of grasses (see {@link LiquidOrPlant}).
 		 * @param healths
 		 *            The colors for health bars.
-		 * @param charge
-		 *            The colors to display a charge.
 		 * @param waters
 		 */
-		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<List<C>> lighting, List<C> grasses,
-				List<C> healths, List<C> charge, List<C> waters) {
+		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<C> grasses, List<C> healths,
+				List<C> waters) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
-			this.lighting = lighting;
 			this.grasses = grasses;
 			this.healths = healths;
-			assert charge.size() == PlayerAIState.CHARGE_LENGTH;
-			this.charge = charge;
 			this.waters = waters;
 		}
 
@@ -122,12 +107,6 @@ public interface ILevelColors<C> {
 		}
 
 		@Override
-		public List<C> getLighting(int i) {
-			final int sz = lighting.size();
-			return lighting.get(i % sz);
-		}
-
-		@Override
 		public C getGrass(int i) {
 			final int sz = grasses.size();
 			if (i < sz)
@@ -139,11 +118,6 @@ public interface ILevelColors<C> {
 		@Override
 		public List<C> getHealths() {
 			return healths;
-		}
-
-		@Override
-		public List<C> getCharge() {
-			return charge;
 		}
 
 		@Override
@@ -161,7 +135,6 @@ public interface ILevelColors<C> {
 		public Collection<IColor> wallsFG;
 		public Collection<IColor> wallsBG;
 		public Collection<IColor> empty;
-		public List<List<IColor>> lighting;
 
 		/** The default: some pretty opaque grey */
 		public IColor inventoryBG = new IColor.Impl(50, 50, 50, 217);
@@ -172,8 +145,6 @@ public interface ILevelColors<C> {
 		public final Collection<IColor> grasses;
 
 		public final List<IColor> healths;
-
-		public final List<IColor> charge;
 
 		public final List<IColor> waters;
 
@@ -201,28 +172,20 @@ public interface ILevelColors<C> {
 						new IColor.Impl(prev.getRed() - rdec, prev.getGreen() - odec, prev.getBlue() - odec));
 			}
 
-			this.charge = new ArrayList<IColor>(PlayerAIState.CHARGE_LENGTH);
-			{
-				final IColor first = new IColor.Impl(200, 40, 40, 50);
-				charge.add(first);
-				final int opacityIncrease = 30;
-				for (int i = 1; i < PlayerAIState.CHARGE_LENGTH; i++) {
-					final IColor prev = charge.get(i - 1);
-					int increase = opacityIncrease;
-					if (i == PlayerAIState.CHARGE_LENGTH - 1)
-						increase *= 2;
-					final IColor next = new IColor.Impl(prev.getRed(), prev.getGreen(), prev.getBlue(),
-							prev.getAlpha() + increase);
-					this.charge.add(next);
-				}
-			}
-
 			this.waters = new ArrayList<IColor>(4);
 			waters.add(new IColor.Impl(28, 43, 137));
 			waters.add(new IColor.Impl(45, 66, 153));
 			waters.add(new IColor.Impl(48, 58, 147));
 			waters.add(new IColor.Impl(17, 38, 112));
 			waters.add(new IColor.Impl(30, 35, 135));
+		}
+
+		public static Builder mean(Builder l, int lweight, Builder r, int rweight) {
+			final Builder result = new Builder();
+			result.wallsFG = mean(l.wallsFG, lweight, r.wallsFG, rweight);
+			result.wallsBG = mean(l.wallsBG, lweight, r.wallsBG, rweight);
+			result.empty = mean(l.empty, lweight, r.empty, rweight);
+			return result;
 		}
 
 		public void addWallFG(IColor c) {
@@ -243,29 +206,30 @@ public interface ILevelColors<C> {
 			empty.add(c);
 		}
 
-		public void addLighting(List<IColor> cs) {
-			if (lighting == null)
-				lighting = new ArrayList<>();
-			lighting.add(cs);
-		}
-
-		public void addLighting(IColor... cs) {
-			if (cs.length == 0)
-				return;
-			if (lighting == null)
-				lighting = new ArrayList<>();
-			final List<IColor> l = new ArrayList<>(cs.length);
-			for (IColor c : cs)
-				l.add(c);
-			lighting.add(l);
-		}
-
 		protected IColor buildOpaque(int r, int g, int b) {
 			return new IColor.Impl(r, g, b, 255);
 		}
 
 		private static final int start = 2;
 		private static final int increase = 5;
+
+		private static Collection<IColor> mean(Collection<IColor> l, int lweight, Collection<IColor> r,
+				int rweight) {
+			final int lsz = l.size();
+			final int rsz = r.size();
+			final int bound = Math.min(lsz, rsz);
+			final List<IColor> result = Utils.newArrayListWithCapacity(bound);
+			final Iterator<IColor> lit = l.iterator();
+			final Iterator<IColor> rit = r.iterator();
+			for (int i = 0; i < bound; i++) {
+				assert lit.hasNext();
+				assert rit.hasNext();
+				final IColor lc = lit.next();
+				final IColor rc = rit.next();
+				result.add(IColor.Impl.weightedMean(lc, lweight, rc, rweight));
+			}
+			return result;
+		}
 
 		public static List<IColor> computeLights(IColor stem) {
 			final List<IColor> result = new ArrayList<>(10);

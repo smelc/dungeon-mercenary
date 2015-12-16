@@ -160,6 +160,15 @@ public interface IColor extends Serializable {
 			return nb == 0 ? null : new IColor.Impl(rs / nb, gs / nb, bs / nb, as / nb);
 		}
 
+		public static IColor weightedMean(IColor l, int lweight, IColor r, int rweight) {
+			final int sum = lweight + rweight;
+			final int red = ((l.getRed() * lweight) + (r.getRed() * rweight)) / sum;
+			final int green = ((l.getGreen() * lweight) + (r.getGreen() * rweight)) / sum;
+			final int blue = ((l.getBlue() * lweight) + (r.getBlue() * rweight)) / sum;
+			final int alpha = ((l.getAlpha() * lweight) + (r.getAlpha() * rweight)) / sum;
+			return new Impl(red, green, blue, alpha);
+		}
+
 		@Override
 		public int getRed() {
 			return red;
