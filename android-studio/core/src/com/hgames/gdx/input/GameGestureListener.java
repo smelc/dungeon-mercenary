@@ -12,6 +12,7 @@ import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 
+import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
@@ -64,7 +65,7 @@ public class GameGestureListener extends GestureAdapter {
 
 	@Override
 	public boolean zoom(float initialDistance, float distance) {
-		Gdx.app.log(Tags.LAYOUT, "Receiving ZOOM request: " + initialDistance + "," + distance);
+		Gdx.app.log(SquidTags.LAYOUT, "Receiving ZOOM request: " + initialDistance + "," + distance);
 
 		zoomSession.init(initialDistance);
 
@@ -73,23 +74,23 @@ public class GameGestureListener extends GestureAdapter {
 
 		final int cellSizeInitially = zoomSession.cellSizeInitially;
 
-		Gdx.app.log(Tags.LAYOUT, "Cell size before zoom: " + cellSizeInitially);
+		Gdx.app.log(SquidTags.LAYOUT, "Cell size before zoom: " + cellSizeInitially);
 
 		final int cellSizeNow = game.getSizeManager().cellHeight;
 
-		Gdx.app.log(Tags.LAYOUT, "Cell size now: " + cellSizeNow);
+		Gdx.app.log(SquidTags.LAYOUT, "Cell size now: " + cellSizeNow);
 
 		final int cellSizeAccordingToCurrentZoom = cellSizeInitially
 				+ (chunks) * (distance < initialDistance ? -1 : 1);
 
-		Gdx.app.log(Tags.LAYOUT, "Cell size according to current zoom: " + cellSizeAccordingToCurrentZoom);
+		Gdx.app.log(SquidTags.LAYOUT, "Cell size according to current zoom: " + cellSizeAccordingToCurrentZoom);
 
 		if (cellSizeNow != cellSizeAccordingToCurrentZoom) {
 			if (game.getSizeManager().acceptsCellSize(game, cellSizeAccordingToCurrentZoom)) {
-				Gdx.app.log(Tags.LAYOUT, "Changing cell size to " + cellSizeAccordingToCurrentZoom);
+				Gdx.app.log(SquidTags.LAYOUT, "Changing cell size to " + cellSizeAccordingToCurrentZoom);
 				game.handleCellSize(cellSizeAccordingToCurrentZoom);
 			} else
-				Gdx.app.log(Tags.LAYOUT, "Cannot change cell size to " + cellSizeAccordingToCurrentZoom);
+				Gdx.app.log(SquidTags.LAYOUT, "Cannot change cell size to " + cellSizeAccordingToCurrentZoom);
 		}
 
 		return true;

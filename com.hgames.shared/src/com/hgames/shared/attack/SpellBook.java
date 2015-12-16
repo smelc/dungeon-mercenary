@@ -33,6 +33,15 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
+	public static SpellBook createOrcSpellBook(boolean shamanOrWitch) {
+		final SpellBook result = new SpellBook(WizardLevel.NORMAL);
+		result.addSpell(new ISpell.Impl(SpellKind.BLOOD_LUST));
+		if (!shamanOrWitch)
+			/* Witches have an additonal spell */
+			result.addSpell(new ISpell.Impl(SpellKind.PROTECTION));
+		return result;
+	}
+
 	public @Nullable ISpell getSpell(SpellKind sk) {
 		return spells.get(sk);
 	}
@@ -83,6 +92,10 @@ public class SpellBook implements Serializable {
 		}
 
 		public int getCastDistanceModifier() {
+			return getCooldownModifier();
+		}
+
+		public int getDurationModifier() {
 			return getCooldownModifier();
 		}
 	}

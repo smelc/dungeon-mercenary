@@ -78,12 +78,14 @@ public class TemporaryEffect implements Serializable {
 	 * @author smelC
 	 */
 	public static enum TemporaryEffectKind {
-		FURY, PARALYSIS, POISON;
+		BLOOD_LUST, FURY, PARALYSIS, PROTECTION, POISON;
 
 		public int getDuration() {
 			switch (this) {
 			case FURY:
 				return 10;
+			case BLOOD_LUST:
+			case PROTECTION:
 			case PARALYSIS:
 			case POISON:
 				throw new IllegalStateException("getDuration() should not be called on " + this);

@@ -18,10 +18,12 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
+import com.hgames.shared.team.ITeam;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
@@ -90,10 +92,60 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 
 		protected boolean solve0() {
 			switch (spell.getSpellKind()) {
+			case BLOOD_LUST:
+				return solveBloodLust();
+			case PROTECTION:
+				return solveProtection();
 			case RAISE_SKELETON:
 				return solveRaiseSkeleton();
 			}
 			throw Utils.newUnmatchedISE(spell.getSpellKind());
+		}
+
+		/**
+		 * @return Whether the spell was cast.
+		 */
+		protected boolean solveBloodLust() {
+			final IAnimateElement chosen = genericSolveDefensiveSpell(new IColor.Impl(255, 0, 0),
+					TemporaryEffectKind.BLOOD_LUST);
+			if (chosen == null)
+				return false;
+
+			addInfo(global.messages.wavesHisHandAndAFooBloodLustGetsDecupled(attacker, chosen), null);
+			return true;
+		}
+
+		/**
+		 * @return Whether the spell was cast.
+		 */
+		protected boolean solveProtection() {
+			final IAnimateElement chosen = genericSolveDefensiveSpell(new IColor.Impl(249, 176, 0),
+					TemporaryEffectKind.PROTECTION);
+			if (chosen == null)
+				return false;
+
+			addInfo(global.messages.wavesHisHandAndAShieldCoalesesAround(attacker, chosen), null);
+			return true;
+		}
+
+		/**
+		 * @param tek
+		 *            The effect to put on the target, if non-{@code null}.
+		 * @return The friend on which the spell was cast, if any.
+		 */
+		protected @Nullable IAnimateElement genericSolveDefensiveSpell(IColor ic,
+				@Nullable TemporaryEffectKind tek) {
+			final IAnimateElement target = chooseTargetForDefensiveSpell(tek);
+			if (target == null)
+				return null;
+			else {
+				/* Record an animation */
+				addAnimation(IAnimation.Sequence.createNineSparks(0.15f, target.toCoord(), ic,
+						global.detailRNG, 3));
+				if (tek != null)
+					target.getAttributes().addTemporaryEffect(tek, spell.getDuration(wizardLevel));
+				return target;
+			}
 		}
 
 		/**
@@ -204,6 +256,70 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			addAnimation(IAnimation.Sequence.createNineSparks(0.15f, skeleton.toCoord(),
 					/* white */new IColor.Impl(255, 255, 255), global.detailRNG, 3));
 			return true;
+		}
+
+		/**
+		 * @param tek
+		 *            The effect to put on the target, if non-{@code null}.
+		 * @return The friend that is closest to {@link #attacked} and within
+		 *         cast distance.
+		 */
+		private @Nullable IAnimateElement chooseTargetForDefensiveSpell(@Nullable TemporaryEffectKind tek) {
+			final Level<?> l = game.getCurrentLevel();
+			if (l == null)
+				/* Should not happen */
+				return null;
+			final IStackedGridElements[][] map = l.grid.getMap();
+			final int width = map.length;
+			final int height = width == 0 ? 0 : map[0].length;
+			final Coord caster = attacker.toCoord();
+			final Coord target_c = attacked.toCoord();
+			final Iterator<Coord> it = new SquidIterators.Square(width, height, caster,
+					spell.getCastDistance(wizardLevel));
+			final boolean needLos = spell.getSpellKind().needLOS();
+			final Queue<CoordAndDistance> candidates = new PriorityQueue<CoordAndDistance>(1,
+					CoordAndDistance.COMP);
+			final ITeam mine = attacker.getTeam();
+			while (it.hasNext()) {
+				final Coord next = it.next();
+				final IStackedGridElements sge = map[next.x][next.y];
+				if (sge.isWall())
+					continue;
+				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+				final IAnimateElement walker = stack.getWalker();
+				if (walker == null)
+					continue;
+				if (!walker.getTeam().equals(mine))
+					continue;
+				if (needLos && !l.grid.calculateLOS(!attacker.isPlayer(), caster.x, caster.y, target_c.x,
+						target_c.y))
+					continue;
+				if (tek != null && 0 < walker.getAttributes().getLevel(tek))
+					/* Target has this effect already. Not doing it twice. */
+					continue;
+				candidates.add(new CoordAndDistance(next, next.distance(target_c)));
+			}
+			if (candidates.isEmpty())
+				return null;
+			if (Global.DEBUG)
+				Global.log(Tags.GAME, candidates.size() + " candidate" + (candidates.size() == 1 ? "" : "s")
+						+ " on which to cast " + spell.getSpellKind());
+			final CoordAndDistance fst = candidates.remove();
+			final IStackedGridElements sge = map[fst.c.x][fst.c.y];
+			if (sge.isWall()) {
+				Global.log(Tags.GAME,
+						"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (1)");
+				return null;
+			}
+			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+			final IAnimateElement walker = stack.getWalker();
+			if (walker == null) {
+				Global.log(Tags.GAME,
+						"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (2)");
+				return null;
+			}
+			final IAnimateElement rider = stack.getRider();
+			return rider == null ? walker : rider;
 		}
 	}
 

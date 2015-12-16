@@ -272,6 +272,10 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 				/* Not a spellcaster */
 				return 1;
 
+			if (attrs.hasBloodLust())
+				/* Blood lusted spell casters go to contact! */
+				return 1;
+
 			int sum = 0;
 			int nb = 0;
 
@@ -537,6 +541,10 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 
 		public int getPoisoningLevel() {
 			return getLevel(TemporaryEffectKind.POISON);
+		}
+
+		public boolean hasBloodLust() {
+			return 0 < getLevel(TemporaryEffectKind.BLOOD_LUST);
 		}
 
 		public void wipeOutTemporaryEffects() {

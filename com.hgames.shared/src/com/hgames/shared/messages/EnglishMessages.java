@@ -114,6 +114,10 @@ public class EnglishMessages extends IMessages.Skeleton {
 			return "kobold";
 		case ORC:
 			return "orc";
+		case ORC_SHAMAN:
+			return "orc shaman";
+		case ORC_WITCH:
+			return "orc witch";
 		case PLAYER:
 			return "him";
 		case RAT:
@@ -409,6 +413,8 @@ public class EnglishMessages extends IMessages.Skeleton {
 				break;
 			case KOBOLD:
 			case ORC:
+			case ORC_SHAMAN:
+			case ORC_WITCH:
 			case PLAYER:
 				result.append("hits");
 				break;
@@ -536,6 +542,8 @@ public class EnglishMessages extends IMessages.Skeleton {
 		result.append(presentWeaponKind(w.getWeaponKind()));
 		result.append(" glows as ");
 		if (hit.isPlayer()) {
+			if (!dealer.isPlayer() && !dealer.getMonsterKind().isMale())
+				result.append('s');
 			result.append("he hits you");
 		} else {
 			result.append("you hit the ");
@@ -551,8 +559,12 @@ public class EnglishMessages extends IMessages.Skeleton {
 			result.append("You wince in pain as you hit ");
 		} else {
 			result.append("The ");
-			result.append(presentMonsterKind(attacker.getMonsterKind()));
-			result.append(" winces in pain as he hits ");
+			final MKind mk = attacker.getMonsterKind();
+			result.append(presentMonsterKind(mk));
+			result.append(" winces in pain as ");
+			if (!mk.isMale())
+				result.append('s');
+			result.append("he hits ");
 		}
 		if (attacked.isPlayer()) {
 			result.append("your shield");
@@ -703,18 +715,58 @@ public class EnglishMessages extends IMessages.Skeleton {
 
 	@Override
 	public String wavesHisHandAndAFooAppear(IAnimateElement caster, MKind appear) {
+		final StringBuilder result = wavesHisHands(caster);
+		result.append(" and a ");
+		result.append(presentMonsterKind(appear));
+		result.append(" appears!");
+		return result.toString();
+	}
+
+	@Override
+	public String wavesHisHandAndAFooBloodLustGetsDecupled(IAnimateElement caster, IAnimateElement target) {
+		final StringBuilder result = wavesHisHands(caster);
+		result.append(" and ");
+		if (target.isPlayer())
+			result.append("your ");
+		else if (caster == target)
+			result.append(target.getMonsterKind().isMale() ? "his " : "her ");
+		else {
+			result.append("the ");
+			result.append(presentMonsterKind(target.getMonsterKind()));
+			result.append("'s ");
+		}
+		result.append(" blood lust looks decupled");
+		return result.toString();
+	}
+
+	@Override
+	public String wavesHisHandAndAShieldCoalesesAround(IAnimateElement caster, IAnimateElement target) {
+		final StringBuilder result = wavesHisHands(caster);
+		result.append(" and a shield coalesces around ");
+		if (target.isPlayer())
+			result.append("you");
+		else if (caster == target)
+			result.append(target.getMonsterKind().isMale() ? "him " : "her");
+		else {
+			result.append("the");
+			result.append(presentMonsterKind(target.getMonsterKind()));
+		}
+		return result.toString();
+	}
+
+	private StringBuilder wavesHisHands(IAnimateElement caster) {
 		final StringBuilder result = new StringBuilder();
 		if (caster.isPlayer())
 			result.append("You wave your hands");
 		else {
 			result.append("The ");
-			result.append(presentMonsterKind(caster.getMonsterKind()));
-			result.append(" waves his hands");
+			final MKind mkind = caster.getMonsterKind();
+			result.append(presentMonsterKind(mkind));
+			result.append(" waves ");
+			result.append(mkind.isMale() ? "his" : "her");
+			result.append(" hands");
 		}
-		result.append(" and a ");
-		result.append(presentMonsterKind(appear));
-		result.append(" appears!");
-		return result.toString();
+		return result;
 	}
 
 	@Override
@@ -955,8 +1007,6 @@ public class EnglishMessages extends IMessages.Skeleton {
 			return "Drink";
 		case DROP:
 			return "Drop";
-		// case THROW:
-		// return "Throw";
 		}
 		throw Utils.newUnmatchedISE(pak);
 	}
@@ -968,8 +1018,6 @@ public class EnglishMessages extends IMessages.Skeleton {
 			return "Drop";
 		case UNEQUIP:
 			return "Unequip";
-		// case THROW:
-		// return "Throw";
 		case WIELD:
 			return "Wield";
 		}

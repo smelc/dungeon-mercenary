@@ -39,6 +39,7 @@ import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.scheduling.IEvent;
 
+import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
@@ -611,7 +612,7 @@ public final class GDXGame extends Game<Color> {
 			 * Should not happen, but harmless (it'st just that we aren't using
 			 * the AssetManager).
 			 */
-			Global.logger.log(Tags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
+			Global.logger.log(SquidTags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
 			return new HPanelBuilder(colorCenter, null);
 		} else
 			return gameScreen.getPanelbuilder();

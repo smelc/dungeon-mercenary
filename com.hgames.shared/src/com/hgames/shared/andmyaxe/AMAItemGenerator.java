@@ -7,7 +7,6 @@ import java.util.List;
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.Global;
-import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.Item;
@@ -16,6 +15,7 @@ import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Potions;
 import com.hgames.shared.level.Level;
 
+import squidpony.SquidTags;
 import squidpony.squidmath.RNG;
 
 /**
@@ -129,7 +129,7 @@ final class AMAItemGenerator extends IItemGenerator.Skeleton {
 				additional = getShield(stable);
 				break;
 			default:
-				Global.log(Tags.GENERATION,
+				Global.log(SquidTags.GENERATION,
 						"Unexpected state in " + getClass().getSimpleName() + "#getItemForRack");
 				continue;
 			}

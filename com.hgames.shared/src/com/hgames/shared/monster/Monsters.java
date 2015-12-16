@@ -85,6 +85,24 @@ public class Monsters {
 		}
 
 		/**
+		 * @return An orc shaman at (0, 0).
+		 */
+		public IAnimateElement newOrcShaman(ITeam team, MonsterAIState mas) {
+			final Attributes attrs = new Attributes(SpellBook.createOrcSpellBook(true), false);
+			return build(IRace.GOBLIN_OR_ORC, team, MKind.ORC_SHAMAN, ORC_HEALTH, mas, attrs,
+					Inventories.ORC_INVENTORY);
+		}
+
+		/**
+		 * @return An orc witch at (0, 0).
+		 */
+		public IAnimateElement newOrcWitch(ITeam team, MonsterAIState mas) {
+			final Attributes attrs = new Attributes(SpellBook.createOrcSpellBook(false), false);
+			return build(IRace.GOBLIN_OR_ORC, team, MKind.ORC_WITCH, ORC_HEALTH, mas, attrs,
+					Inventories.ORC_INVENTORY);
+		}
+
+		/**
 		 * @return A rat at (0, 0).
 		 */
 		public IAnimateElement newRat(ITeam team, boolean leader, MonsterAIState mas) {

@@ -13,7 +13,7 @@ import com.hgames.shared.monster.IGuardable.GuardableKind;
  * @author Clément Hurlin
  */
 public enum MKind {
-	CHAOS_DOG, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, KOBOLD, ORC, PLAYER, RAT, RAT_LEADER, SKELETON;
+	CHAOS_DOG, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, KOBOLD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON;
 
 	/**
 	 * @return The symbol to display for this kind.
@@ -29,6 +29,8 @@ public enum MKind {
 		case KOBOLD:
 			return 'k';
 		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
 			return 'o';
 		case PLAYER:
 			return Constants.AT;
@@ -61,6 +63,8 @@ public enum MKind {
 		case GOBLIN_NECROMANCER:
 			return gk == GuardableKind.CORPSE;
 		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
 		case PLAYER:
 		case CHAOS_DOG:
 		case RAT:
@@ -80,10 +84,32 @@ public enum MKind {
 		case GOBLIN_NECROMANCER:
 		case KOBOLD:
 		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
 		case PLAYER:
 		case RAT:
 		case RAT_LEADER:
 		case SKELETON:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public boolean isMale() {
+		switch (this) {
+		case CHAOS_DOG:
+		case GOBLIN:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case KOBOLD:
+		case ORC:
+		case ORC_SHAMAN:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case SKELETON:
+			return true;
+		case ORC_WITCH:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(this);

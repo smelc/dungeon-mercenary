@@ -4,9 +4,9 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
-import com.hgames.shared.Tags;
 import com.hgames.shared.level.MapGenerator;
 
+import squidpony.SquidTags;
 import squidpony.squidgrid.mapping.DungeonGenerator;
 import squidpony.squidgrid.mapping.MixedGenerator;
 import squidpony.squidgrid.mapping.styled.TilesetType;
@@ -44,7 +44,7 @@ public class AMAMapGenerator implements MapGenerator {
 		if (depth <= 4)
 			return TilesetType.DEFAULT_DUNGEON;
 		else if (depth <= 6) {
-			Global.log(Tags.GENERATION,
+			Global.log(SquidTags.GENERATION,
 					"Unexpected state in " + getClass().getSimpleName() + "#getTilesetType");
 			return TilesetType.DEFAULT_DUNGEON;
 		} else
@@ -82,7 +82,7 @@ public class AMAMapGenerator implements MapGenerator {
 		case 6:
 			return 1;
 		default:
-			Global.log(Tags.GENERATION, "Unexpected state in AMAMapGenerator#getBoxRoomCarvers");
+			Global.log(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getBoxRoomCarvers");
 			return 0;
 		}
 	}
@@ -96,7 +96,7 @@ public class AMAMapGenerator implements MapGenerator {
 		case 6:
 			return 4;
 		default:
-			Global.log(Tags.GENERATION, "Unexpected state in AMAMapGenerator#getCaveCarvers");
+			Global.log(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getCaveCarvers");
 			return 0;
 		}
 	}
@@ -114,7 +114,7 @@ public class AMAMapGenerator implements MapGenerator {
 		case 6:
 			return 1;
 		default:
-			Global.log(Tags.GENERATION, "Unexpected state in AMAMapGenerator#getWalledBoxRoomCarvers");
+			Global.log(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getWalledBoxRoomCarvers");
 			return 0;
 		}
 	}
@@ -128,7 +128,7 @@ public class AMAMapGenerator implements MapGenerator {
 		case 6:
 			return 4;
 		default:
-			Global.log(Tags.GENERATION, "Unexpected state in AMAMapGenerator#getWalledRoundRoomCarvers");
+			Global.log(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getWalledRoundRoomCarvers");
 			return 0;
 		}
 	}

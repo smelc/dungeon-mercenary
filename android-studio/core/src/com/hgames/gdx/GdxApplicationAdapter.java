@@ -14,10 +14,10 @@ import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.gdx.screen.AbstractScreen.ScreenInput;
 import com.hgames.gdx.screen.StartupScreen;
 import com.hgames.shared.Global;
-import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 
+import squidpony.SquidTags;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidmath.Coord;
 
@@ -65,7 +65,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		final @Nullable Properties properties = ipd.getPreferences();
 		desiredCellSize = IPlatformDependent.Impl.getDesiredCellSize(properties);
 		if (-1 != desiredCellSize) {
-			Gdx.app.log(Tags.LAYOUT, "Loaded stored desired cell size: " + desiredCellSize);
+			Gdx.app.log(SquidTags.LAYOUT, "Loaded stored desired cell size: " + desiredCellSize);
 		}
 
 		chosenCellSize = chooseCellSize(desiredCellSize, screenWidth, screenHeight);

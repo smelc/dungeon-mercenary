@@ -14,7 +14,6 @@ import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
-import com.hgames.shared.Tags;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IRunic;
@@ -22,6 +21,7 @@ import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
 
+import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidmath.Coord;
@@ -139,7 +139,7 @@ public class MenusManager implements IGameMenusManager {
 					/* Then quit game (but not application) */
 					MenusManager.this.game.quit();
 				} else
-					Gdx.app.log(Tags.SCREEN, "Unexpected button index in Resume/Save/Quit screen: " + i);
+					Gdx.app.log(SquidTags.SCREEN, "Unexpected button index in Resume/Save/Quit screen: " + i);
 			}
 		};
 

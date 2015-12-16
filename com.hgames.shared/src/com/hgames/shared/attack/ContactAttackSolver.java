@@ -137,15 +137,20 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			assert finalHitProbability <= twoParryNShieldHitP;
 			assert twoParryNShieldHitP <= twoParryHitP;
 			assert twoParryHitP <= oneParryHitP;
+			final IMessages messages = game.getGlobal().messages;
+			if (Global.DEBUG && attacked.isPlayer() && !attacker.isPlayer())
+				Global.log(Tags.GAME,
+						"Probability of the " + messages.presentMonsterKind(attacker.getMonsterKind())
+								+ " to hit you: " + finalHitProbability);
 			final int roll = detail.nextInt(101);
 			hits = roll <= finalHitProbability;
 			if (!hits) {
 				/* Attack doesn't hit, did parry or shield or armor helped ? */
 				if (oneParryHitP <= roll) {
-					addInfo(game.getGlobal().messages.parry(attacked, attacker,
+					addInfo(messages.parry(attacked, attacker,
 							attacked.getInventory().getFirstWieldedWeapon()), null);
 				} else if (twoParryHitP <= roll) {
-					addInfo(game.getGlobal().messages.parry(attacked, attacker,
+					addInfo(messages.parry(attacked, attacker,
 							attacked.getInventory().getSecondWieldedWeapon()), null);
 				} else if (twoParryNShieldHitP <= roll) {
 					/* Shield helped */
@@ -160,6 +165,18 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		return hits;
 	}
 
+	/**
+	 * This method handles the bonuses of {@code w} (slaying) and the attacker
+	 * (fury) and the paralysis of the attacked, i.e. stuff that are valid for a
+	 * direct contact attack.
+	 * 
+	 * <p>
+	 * Hence, effects of runics should very likely not go through this method.
+	 * </p>
+	 * 
+	 * @param detail
+	 * @param w
+	 */
 	protected void dealDamage(RNG detail, @Nullable IWeapon w) {
 		final Trigger trigger = Trigger.WEAPON;
 
@@ -171,17 +188,21 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final IMessages msgs = game.getGlobal().messages;
 
 		final int base = getBaseDamage(detail, w);
+		/* fury bonus */
+		final float fbonus = attacker.getAttributes().getFuryLevel();
 		/* slaying multiplier */
-		final float smultiplier = w == null ? 0 : getSlayingDamageMultiplier(attacker, w, attacked);
+		final float sbonus = w == null ? 0 : getSlayingDamageBonus(attacker, w, attacked);
+		/* blood lust multiplier */
+		final float blbonus = 0 < attacked.getAttributes().getLevel(TemporaryEffectKind.BLOOD_LUST) ? 1 : 0;
 		/* paralysis multiplier: paralyzed enemies takes triple damages */
-		final int pmultiplier = IAnimateElement.Util.isParalyzed(attacked) ? 3 : 0;
-		final int damage = Math.round(((1 + pmultiplier) + smultiplier) * base);
+		final int pbonus = IAnimateElement.Util.isParalyzed(attacked) ? 3 : 0;
+		final int damage = Math.round((1 + fbonus + pbonus + blbonus + sbonus) * base);
 
 		if (0 < damage) {
-			if (smultiplier == 0)
+			if (sbonus == 0)
 				addInfo(IColoredString.Impl.<T> create(msgs.dealtDamageWithTo(attacker, w, attacked), null));
 			/* else 'getSlayingDamageMultiplier' showed a message */
-			doDamages(attacker, attacked, damage, true);
+			doDamages(attacker, attacked, damage, false);
 		}
 
 		handleLightning(Item.Util.getLevel(w, RunicKind.LIGHTNING), detail, trigger);
@@ -348,7 +369,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			case SHIELD: {
 				final Shield s = (Shield) secondHand;
 				final int vanillaLevel = Item.Util.getLevel(s, RunicKind.VANILLA);
-				return (s.getDefense() + vanillaLevel) * /* important */ 10;
+				return (s.getDefense() + vanillaLevel) * /* important */ SHIELD_ARMOR_PARRY_MULTIPLIER;
 			}
 			case ARMOR:
 			case POTION:
@@ -367,7 +388,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			return 0;
 		else {
 			final int vanillaLevel = Item.Util.getLevel(armor, RunicKind.VANILLA);
-			return (armor.getDefense() + vanillaLevel) * /* important */ 10;
+			return (armor.getDefense() + vanillaLevel) * /* important */ SHIELD_ARMOR_PARRY_MULTIPLIER;
 		}
 	}
 
@@ -386,7 +407,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				 */
 				final int vanillaLevel = 0 == parry ? 0 : Item.Util.getLevel(w, RunicKind.VANILLA);
 				final int sum = parry + vanillaLevel;
-				return sum <= 0 ? 0 : (sum * /* important */ 10);
+				return sum <= 0 ? 0 : (sum * /* important */ SHIELD_ARMOR_PARRY_MULTIPLIER);
 			}
 		}
 	}
@@ -402,13 +423,12 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				: /* Each slaying level counts as 3 vanilla levels */ (r.getLevel() * 3);
 	}
 
-	private float getSlayingDamageMultiplier(IAnimateElement dealer, @Nullable IWeapon w,
-			IAnimateElement hit) {
+	private float getSlayingDamageBonus(IAnimateElement dealer, @Nullable IWeapon w, IAnimateElement hit) {
 		if (w == null)
-			return 1f;
+			return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();
 		if (weakness == null)
-			return 1f;
+			return 0;
 
 		final IRunic r = w.getRunicOfKind(weakness);
 		final int level = r == null ? 0 : r.getLevel();
@@ -416,11 +436,11 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			addInfo(game.getGlobal().messages.yourFooGlowsAsYouHitTheBlah(dealer, w, weakness, hit), null);
 			return getSlayingDamageMultiplier(level);
 		} else
-			return 1f;
+			return 0;
 	}
 
 	private float getSlayingDamageMultiplier(int level) {
-		float result = 1;
+		float result = 0;
 		for (int i = 0; i < level; i++)
 			/* +33% per level of enchantment */
 			result += 0.3;

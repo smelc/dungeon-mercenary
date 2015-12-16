@@ -7,10 +7,10 @@ import org.eclipse.jdt.annotation.Nullable;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.shared.Tags;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.persistent.Save;
 
+import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 
@@ -81,7 +81,7 @@ public class StartupScreen extends AbstractMenuScreen {
 		else if (i == 2)
 			quit();
 		else
-			Gdx.app.log(Tags.SCREEN,
+			Gdx.app.log(SquidTags.SCREEN,
 					String.format("Unknown button index: %d in %s", i, getClass().getSimpleName()));
 	}
 

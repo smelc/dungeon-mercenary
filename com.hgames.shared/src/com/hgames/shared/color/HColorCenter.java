@@ -132,6 +132,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T goblinLeader;
 		protected final T kobold;
 		protected final T necromancer;
+		protected final T shaman;
 		protected final T orc;
 		protected final T rat;
 		protected final T ratLeader;
@@ -157,6 +158,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.goblinLeader = leader;
 			this.kobold = get(126, 85, 39);
 			this.necromancer = get(61, 0, 39);
+			this.shaman = get(230, 166, 0);
 			this.orc = get(160, 213, 0);
 			this.rat = getUniformNoAlpha(115);
 			this.skeleton = getUniformNoAlpha(148);
@@ -380,6 +382,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return kobold;
 			case ORC:
 				return orc;
+			case ORC_SHAMAN:
+				return shaman;
+			case ORC_WITCH:
+				return necromancer;
 			case PLAYER:
 				return getWhite();
 			case RAT:

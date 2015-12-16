@@ -292,6 +292,22 @@ public interface IMessages {
 
 	public String wavesHisHandAndAFooAppear(IAnimateElement caster, MKind appear);
 
+	/**
+	 * @param caster
+	 * @param target
+	 * @return A message telling "the {@code caster} waves his hands and
+	 *         {@code target}'s energy is decupled".
+	 */
+	public String wavesHisHandAndAFooBloodLustGetsDecupled(IAnimateElement caster, IAnimateElement target);
+
+	/**
+	 * @param caster
+	 * @param target
+	 * @return A message telling "the {@code caster} waves his hands and a
+	 *         shield coalesces around {@code target}".
+	 */
+	public String wavesHisHandAndAShieldCoalesesAround(IAnimateElement caster, IAnimateElement target);
+
 	public String inventoryIsFull();
 
 	/**

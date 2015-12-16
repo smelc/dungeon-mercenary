@@ -12,10 +12,12 @@ import com.hgames.shared.AIState;
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IRace.Intelligence;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.monster.MonsterAIState;
 
 import squidpony.panel.IColoredString;
@@ -114,6 +116,8 @@ public interface IAttackSolver<T> {
 		/* brogue-style, but I'd like to implement a Sil-style */
 		protected final static Boolean ARMOR_DECREASES_HIT_PROBABILITY = Boolean.TRUE;
 
+		protected static final int SHIELD_ARMOR_PARRY_MULTIPLIER = 5;
+
 		protected Skeleton(Global global, IAnimateElement attacker) {
 			this.global = global;
 			this.attacker = attacker;
@@ -148,30 +152,39 @@ public interface IAttackSolver<T> {
 				return Collections.unmodifiableSet(killeds);
 		}
 
+		/**
+		 * This method handles the effects of {@code wounded} that diminishes
+		 * the damages. Such effects are always valid. It does not handle the
+		 * effects of {@code attacker} that increases the damages. The caller
+		 * must do it.
+		 */
 		public void doDamages(IAnimateElement attacker, IAnimateElement wounded, int damage,
 				boolean quietus) {
 			if (wounded.isDead())
 				/* Nothing to do */
 				return;
-			final int damageAfterArmor;
+			final int finalDamage;
 			{
-				final int attackerFury = IAnimateElement.Util.getFuryLevel(attacker);
 				final int woundedFury = IAnimateElement.Util.getFuryLevel(wounded);
-				final int correctedDamage = (damage * (1 + attackerFury)) / (1 + woundedFury);
+				final int correctedDamage = damage / (1 + woundedFury
+						+ (0 < wounded.getAttributes().getLevel(TemporaryEffectKind.PROTECTION) ? 1 : 0));
 				final Inventory inventory = wounded.getInventory();
 				final IArmor armor = inventory == null ? null : inventory.getWornArmor();
 				if (armor == null || quietus)
-					damageAfterArmor = correctedDamage;
+					finalDamage = correctedDamage;
 				else {
-					damageAfterArmor = Math.round(correctedDamage * armor.getArmorKind().getDamageMultiplier());
+					finalDamage = Math.round(correctedDamage * armor.getArmorKind().getDamageMultiplier());
 				}
 			}
+			if (Global.DEBUG && wounded.isPlayer())
+				Global.log(Tags.GAME, "The " + attacker.getMonsterKind() + " attacks you, dealing " + damage
+						+ " damage " + (finalDamage == damage ? "" : "(reduced to " + finalDamage + ")"));
 			final int before = wounded.getHealth();
-			final int after = before - damageAfterArmor;
+			final int after = before - finalDamage;
 			wounded.setHealth(after);
 			final Coord c = wounded.toCoord();
 			if (!quietus)
-				contributeSpatter(c, damageAfterArmor, Direction.toGoTo(attacker.toCoord(), c));
+				contributeSpatter(c, finalDamage, Direction.toGoTo(attacker.toCoord(), c));
 			if (wounded.isDead())
 				addKill(wounded);
 			else {

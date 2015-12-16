@@ -22,6 +22,14 @@ public interface ISpell extends Serializable {
 
 	public int getCastDistance(WizardLevel wl);
 
+	/**
+	 * @param wl
+	 * @return The duration of this spell
+	 * @throws IllegalStateException
+	 *             If {@link SpellKind#getDuration()} throws this exception
+	 */
+	public int getDuration(WizardLevel wl);
+
 	public boolean ready();
 
 	public void tickTurn();
@@ -30,10 +38,13 @@ public interface ISpell extends Serializable {
 	 * @author smelC
 	 */
 	public enum SpellKind {
-		RAISE_SKELETON;
+		/** Fury without the decrease of damages taken */
+		BLOOD_LUST, PROTECTION, RAISE_SKELETON;
 
 		public int getCooldown() {
 			switch (this) {
+			case BLOOD_LUST:
+			case PROTECTION:
 			case RAISE_SKELETON:
 				return 5;
 			}
@@ -42,8 +53,22 @@ public interface ISpell extends Serializable {
 
 		public int getCastDistance() {
 			switch (this) {
+			case BLOOD_LUST:
 			case RAISE_SKELETON:
 				return 5;
+			case PROTECTION:
+				return 8;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getDuration() {
+			switch (this) {
+			case BLOOD_LUST:
+			case PROTECTION:
+				return 5;
+			case RAISE_SKELETON:
+				throw new IllegalStateException("getDuration() should not be called on " + this);
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
@@ -53,6 +78,9 @@ public interface ISpell extends Serializable {
 		 */
 		public boolean needLOS() {
 			switch (this) {
+			case BLOOD_LUST:
+				return true;
+			case PROTECTION:
 			case RAISE_SKELETON:
 				return false;
 			}
@@ -98,6 +126,11 @@ public interface ISpell extends Serializable {
 		@Override
 		public int getCastDistance(WizardLevel wl) {
 			return spellKind.getCastDistance() + wl.getCastDistanceModifier();
+		}
+
+		@Override
+		public int getDuration(WizardLevel wl) {
+			return spellKind.getDuration() + wl.getDurationModifier();
 		}
 
 		@Override

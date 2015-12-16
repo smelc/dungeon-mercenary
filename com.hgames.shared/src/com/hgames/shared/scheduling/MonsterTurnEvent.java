@@ -12,11 +12,9 @@ import org.eclipse.jdt.annotation.Nullable;
 import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
 import com.hgames.shared.Game;
-import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.RedrawNeeds;
-import com.hgames.shared.Tags;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpellSolver;
 import com.hgames.shared.grid.Grid;
@@ -53,6 +51,9 @@ public class MonsterTurnEvent<T> implements IEvent {
 	/** Level-specific */
 	private @Nullable DijkstraMap dMap;
 
+	/** Level-specific */
+	private @Nullable AStarSearch aStarSearchMap;
+
 	protected final int GUARDING_DISTANCE = 4;
 
 	private static final long serialVersionUID = -6172926692433671861L;
@@ -79,8 +80,8 @@ public class MonsterTurnEvent<T> implements IEvent {
 
 	@Override
 	public void run() {
-		if (Global.DEBUG)
-			Global.log(Tags.GAME, "Turn of " + monster);
+		// if (Global.DEBUG)
+		// Global.log(Tags.GAME, "Turn of " + monster);
 
 		if (monster.isDead())
 			/* Monster was killed since its last turn */
@@ -580,10 +581,6 @@ public class MonsterTurnEvent<T> implements IEvent {
 		return null;
 	}
 
-	protected AStarSearch getAStarSearch(Level<?> level) {
-		return new AStarSearch(level.grid.getAStarSearchMap(), AStarSearch.SearchType.CHEBYSHEV);
-	}
-
 	protected int getRecoveryDistance() {
 		return 8;
 	}
@@ -665,10 +662,17 @@ public class MonsterTurnEvent<T> implements IEvent {
 		}
 	}
 
-	protected static DijkstraMap getDijkstraMap(Level<?> level) {
-		final char[][] rawMap = level.getRawMap();
-		final DijkstraMap result = new DijkstraMap(rawMap, DijkstraMap.Measurement.EUCLIDEAN);
-		return result;
+	protected AStarSearch getAStarSearch(Level<?> level) {
+		if (aStarSearchMap == null)
+			aStarSearchMap = new AStarSearch(level.grid.getAStarSearchMap(),
+					AStarSearch.SearchType.CHEBYSHEV);
+		return aStarSearchMap;
+	}
+
+	protected DijkstraMap getDijkstraMap(Level<?> level) {
+		if (dMap == null)
+			dMap = new DijkstraMap(level.getRawMap(), DijkstraMap.Measurement.EUCLIDEAN);
+		return dMap;
 	}
 
 	@Override

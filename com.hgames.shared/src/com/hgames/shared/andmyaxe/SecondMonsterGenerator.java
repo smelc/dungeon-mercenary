@@ -3,13 +3,13 @@ package com.hgames.shared.andmyaxe;
 import java.util.List;
 
 import com.hgames.shared.Global;
-import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.Monsters;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 
+import squidpony.SquidTags;
 import squidpony.squidmath.RNG;
 
 /**
@@ -23,13 +23,13 @@ import squidpony.squidmath.RNG;
 public class SecondMonsterGenerator extends IMonsterGenerator.Impl {
 
 	private SecondMonsterGenerator(MonstersFactory mf, int kobold, int chaosDog, int goblin,
-			int goblinNecromancer, int orc) {
-		super(mf, kobold, chaosDog, goblin, goblinNecromancer, orc);
+			int goblinNecromancer, int orc, int orcShaman, int orcWitch) {
+		super(mf, kobold, chaosDog, goblin, goblinNecromancer, orc, orcShaman, orcWitch);
 	}
 
 	public static IMonsterGenerator create(MonstersFactory mf, int depth) {
 		if (depth < 3 || 6 < depth) {
-			Global.log(Tags.GENERATION, "Unexpected depth for instance of "
+			Global.log(SquidTags.GENERATION, "Unexpected depth for instance of "
 					+ SecondMonsterGenerator.class.getSimpleName() + ": " + depth);
 			return create(mf, depth < 3 ? 3 : 6);
 		} else {
@@ -38,18 +38,24 @@ public class SecondMonsterGenerator extends IMonsterGenerator.Impl {
 			final int goblin;
 			final int goblinNecromancer;
 			final int orc;
+			final int orcShaman;
+			final int orcWitch;
 			if (depth == 4) {
 				kobold = 2;
 				chaosDog = 3;
 				goblin = 4;
 				goblinNecromancer = 1;
 				orc = 2;
+				orcShaman = 0;
+				orcWitch = 0;
 			} else if (depth == 5) {
 				kobold = 1;
 				chaosDog = 2;
 				goblin = 3;
 				goblinNecromancer = 2;
 				orc = 4;
+				orcShaman = 1;
+				orcWitch = 0;
 			} else {
 				assert depth == 6;
 				kobold = 0;
@@ -57,8 +63,11 @@ public class SecondMonsterGenerator extends IMonsterGenerator.Impl {
 				goblin = 1;
 				goblinNecromancer = 1;
 				orc = 4;
+				orcShaman = 12;
+				orcWitch = 11;
 			}
-			return new SecondMonsterGenerator(mf, kobold, chaosDog, goblin, goblinNecromancer, orc);
+			return new SecondMonsterGenerator(mf, kobold, chaosDog, goblin, goblinNecromancer, orc, orcShaman,
+					orcWitch);
 		}
 	}
 
@@ -87,8 +96,16 @@ public class SecondMonsterGenerator extends IMonsterGenerator.Impl {
 				/* orc */
 				result.add(mf.newOrc(Monsters.MONSTERS_TEAM, createMAS(sleeping)));
 				continue;
+			case 5:
+				/* orc shaman */
+				result.add(mf.newOrcShaman(Monsters.MONSTERS_TEAM, createMAS(sleeping)));
+				continue;
+			case 6:
+				/* orc witch */
+				result.add(mf.newOrcWitch(Monsters.MONSTERS_TEAM, createMAS(sleeping)));
+				continue;
 			default:
-				Global.log(Tags.GENERATION,
+				Global.log(SquidTags.GENERATION,
 						"Unexpected monster index: " + idx + " in " + getClass().getSimpleName());
 				continue;
 			}

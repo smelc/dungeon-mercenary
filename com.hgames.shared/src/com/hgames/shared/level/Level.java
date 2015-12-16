@@ -55,6 +55,7 @@ import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.team.ITeam;
 
+import squidpony.SquidTags;
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.LOS;
@@ -1079,7 +1080,7 @@ public class Level<T> implements Serializable {
 				final Coord c = it.next();
 				assert grid.isInGrid(c);
 				if (!(map[c.x][c.y] instanceof IStackedGridElements.Stackable)) {
-					Global.log(Tags.GENERATION, "Unexpected state when generating corpses");
+					Global.log(SquidTags.GENERATION, "Unexpected state when generating corpses");
 					continue;
 				}
 				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[c.x][c.y];
@@ -1103,7 +1104,7 @@ public class Level<T> implements Serializable {
 		}
 
 		if (0 < placeds)
-			Global.log(Tags.GENERATION, "Placed " + placeds + " corpses");
+			Global.log(SquidTags.GENERATION, "Placed " + placeds + " corpses");
 	}
 
 	private void placeChests(RNG stable, int nbChests, IItemGenerator iig) {
@@ -1132,13 +1133,13 @@ public class Level<T> implements Serializable {
 								.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item), null);
 						grid.set(x, y, novel);
 						chests.add(walkable);
-						Global.log(Tags.GENERATION,
+						Global.log(SquidTags.GENERATION,
 								"Placed a chest at " + x + "," + y + " containing " + item);
 						continue nextChest;
 					}
 				}
 			}
-			Global.log(Tags.GENERATION, "Could not place a chest");
+			Global.log(SquidTags.GENERATION, "Could not place a chest");
 		}
 	}
 
@@ -1156,7 +1157,7 @@ public class Level<T> implements Serializable {
 					if (stack.getOnFloor() == null) {
 						final IStackedGridElements.Stackable novel = stack.add(null, null, null, next, null);
 						grid.set(c.x, c.y, novel);
-						Global.log(Tags.GENERATION, "Placed a " + next + " at " + c);
+						Global.log(SquidTags.GENERATION, "Placed a " + next + " at " + c);
 						continue nextItem;
 					}
 				}

@@ -8,10 +8,10 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.gdx.GDXGame;
-import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.IMessages;
 
+import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 
@@ -63,14 +63,14 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 
 	@Override
 	protected @Nullable AbstractScreen<Color> getNext0() {
-		Gdx.app.log(Tags.SCREEN,
+		Gdx.app.log(SquidTags.SCREEN,
 				String.format("%s.getNext() should not be called", getClass().getSimpleName()));
 		return null;
 	}
 
 	@Override
 	protected AbstractScreen<Color> getNextAfterResize() {
-		Gdx.app.log(Tags.SCREEN,
+		Gdx.app.log(SquidTags.SCREEN,
 				String.format("%s.getNextAfterResize() should not be called", getClass().getSimpleName()));
 		return null;
 	}
