@@ -156,7 +156,8 @@ public class Grid implements Serializable {
 	 * @param x
 	 * @param y
 	 * @param what
-	 *            -1 for an upward stair, 0 for an arch, 1 for a downward stair
+	 *            -1 for an upward stair, 0 for an arch, 1 for a downward stair,
+	 *            2 for the escape (win).
 	 */
 	public void set(int x, int y, int what) {
 		final IStackedGridElements.Wall w = ((IStackedGridElements.Wall) map[x][y]);
@@ -165,10 +166,13 @@ public class Grid implements Serializable {
 			w.setStair(true);
 			break;
 		case 0:
-			w.setArch();
+			w.setSpecialStair(false);
 			break;
 		case 1:
 			w.setStair(false);
+			break;
+		case 2:
+			w.setSpecialStair(true);
 			break;
 		default:
 			System.err.println("Unexpected state in Grid::set(int, int, int)");

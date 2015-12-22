@@ -86,7 +86,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 */
 	public T getMostItemColor();
 
-	public T getArchOrStairColor();
+	public T getArchOrEscapeOrStairColor();
 
 	/**
 	 * @return The color for characters that are shortcuts.
@@ -229,9 +229,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 						throw new IllegalStateException("The color center doesn't know the current level!");
 					switch (ie.getInanimateKind()) {
 					case ARCH:
+					case ESCAPE:
 					case STAIR_DOWN:
 					case STAIR_UP:
-						return getArchOrStairColor();
+						return getArchOrEscapeOrStairColor();
 					case CHEST:
 					case VANILLA:
 						return levelColors.getWalls(Layer.FG).get(ie.getForegroundColor());
@@ -322,7 +323,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		@Override
-		public T getArchOrStairColor() {
+		public T getArchOrEscapeOrStairColor() {
 			return item;
 		}
 

@@ -2,6 +2,8 @@ package com.hgames.shared.messages;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -67,6 +69,30 @@ public class EnglishMessages extends IMessages.Skeleton {
 	@Override
 	public String quitWithoutSaving() {
 		return "Quit without Saving";
+	}
+
+	@Override
+	public String getLooseText(int howItWent) {
+		switch (howItWent) {
+		case -1:
+			return "It seems you need some training… Anyhow, here's your kill list:";
+		case 0:
+			return "You went kinda far, monsters will remember your name. Here's your kill list:";
+		case 1:
+			return "That was some game! Monsters will fear your kind for years to come, but you still need something more to beat the dungeon. Here's your kill list:";
+		}
+		Global.log(Tags.GAME, "Unexpected value in EnglishMessages.getLooseText: " + howItWent);
+		return "";
+	}
+
+	@Override
+	public String getWinText() {
+		return "You return to your village, with enough treasures to live a long peaceful life, surrounded by your admirers… Here's your kill list:";
+	}
+
+	@Override
+	public String plural(MKind monsterKind) {
+		return presentMonsterKind(monsterKind) + "s";
 	}
 
 	@Override
@@ -171,6 +197,11 @@ public class EnglishMessages extends IMessages.Skeleton {
 	@Override
 	public String aStair(boolean down) {
 		return down ? "A downward stair" : "An upward stair";
+	}
+
+	@Override
+	public String aSpecialStair(boolean arch) {
+		return arch ? "The starting arch" : "The dungeon's exit";
 	}
 
 	@Override

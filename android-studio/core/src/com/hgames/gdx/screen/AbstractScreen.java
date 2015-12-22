@@ -3,9 +3,6 @@ package com.hgames.gdx.screen;
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.IPlatformDependent;
 import com.hgames.shared.Global;
 import com.hgames.shared.color.HColorCenter;
@@ -13,7 +10,6 @@ import com.hgames.shared.color.HColorCenter;
 import squidpony.squidgrid.gui.gdx.AbstractSquidScreen;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
-import squidpony.squidgrid.gui.gdx.UIUtil;
 import squidpony.squidmath.Coord;
 
 /**
@@ -28,12 +24,6 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 
 	protected final Global global = new Global();
 	protected final Color marginColor;
-
-	/**
-	 * It is up to subclassers to initialize this field. Beware that is disposed
-	 * if non-null in {@link #dispose()}.
-	 */
-	protected Stage stage;
 
 	protected final HColorCenter<T> hcc;
 
@@ -68,36 +58,15 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 
 	@Override
 	public final @Nullable AbstractScreen<T> getNext() {
+		if (!disposed)
+			clearScreen();
+		/* else done in super.dispose() */
 		return resized ? getNextAfterResize() : getNext0();
-	}
-
-	@Override
-	public void dispose() {
-		if (!disposed) {
-			disposed = true;
-			/*
-			 * Either we're moving to a new screen, in which case this avoids
-			 * glitches if the new screen does not paint everything; or we're
-			 * leaving in which case we don't care.
-			 */
-			UIUtil.drawRectangle(0, 0, sizeManager.screenWidth, sizeManager.screenHeight, ShapeType.Filled,
-					colorCenter.getBlack());
-			if (stage != null)
-				stage.dispose();
-		}
 	}
 
 	protected abstract @Nullable AbstractScreen<T> getNext0();
 
 	protected abstract AbstractScreen<T> getNextAfterResize();
-
-	protected Stage buildStage() {
-		return new Stage(new ScreenViewport());
-	}
-
-	protected void drawMargin(Coord bottomLeft, int width, int height) {
-		UIUtil.drawRectangle(bottomLeft.x, bottomLeft.y, width, height, ShapeType.Filled, marginColor);
-	}
 
 	/**
 	 * Stuff to do that is common to all subclasses in {@link #resize(int, int)}
@@ -106,6 +75,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 	 * @param width
 	 * @param height
 	 */
+	/* FIXME CH DELETE ME */
 	protected void resize0(int width, int height) {
 		sizeManager = sizeManager.changeScreenSize(width, height);
 	}

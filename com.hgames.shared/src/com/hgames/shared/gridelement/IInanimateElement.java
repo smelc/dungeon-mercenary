@@ -42,9 +42,10 @@ public interface IInanimateElement extends IGridElement {
 	public InanimateKind getInanimateKind();
 
 	/**
-	 * Sets {@code this} as an arch.
+	 * Sets {@code this} as an arch (if {@code escape} is {@code false}) or a
+	 * capital pi.
 	 */
-	public void setArch();
+	public void setSpecialStair(boolean escape);
 
 	/**
 	 * Sets {@code this} as a stair.
@@ -68,12 +69,13 @@ public interface IInanimateElement extends IGridElement {
 	 * @author Clément Hurlin
 	 */
 	public static enum InanimateKind {
-		ARCH, CHEST, STAIR_UP, STAIR_DOWN, VANILLA;
+		ARCH, CHEST, ESCAPE, STAIR_UP, STAIR_DOWN, VANILLA;
 
 		public boolean isArchOrStair() {
 			switch (this) {
 			case ARCH:
 			case CHEST:
+			case ESCAPE:
 			case STAIR_DOWN:
 			case STAIR_UP:
 				return true;
@@ -87,6 +89,7 @@ public interface IInanimateElement extends IGridElement {
 			switch (this) {
 			case ARCH:
 			case CHEST:
+			case ESCAPE:
 				return false;
 			case STAIR_DOWN:
 			case STAIR_UP:
@@ -158,8 +161,8 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
-		public void setArch() {
-			this.sym = Constants.ARCH;
+		public void setSpecialStair(boolean escape) {
+			this.sym = escape ? Constants.ESCAPE : Constants.ARCH;
 		}
 
 		@Override
@@ -172,6 +175,8 @@ public interface IInanimateElement extends IGridElement {
 			switch (sym) {
 			case Constants.ARCH:
 				return InanimateKind.ARCH;
+			case Constants.ESCAPE:
+				return InanimateKind.ESCAPE;
 			case Constants.STAIR_DOWN:
 				return InanimateKind.STAIR_DOWN;
 			case Constants.STAIR_UP:
@@ -374,19 +379,40 @@ public interface IInanimateElement extends IGridElement {
 	/**
 	 * @author smelC
 	 */
-	public static class StairWithCoord implements InRightPartElement {
+	public static class StairOrSpecialWithCoord implements InRightPartElement {
 
-		public final boolean down;
+		public final Kind kind;
 		public final Coord c;
 
-		public StairWithCoord(boolean down, Coord c) {
-			this.down = down;
+		/**
+		 * @author smelC
+		 */
+		public static enum Kind {
+			ARCH, ESCAPE, STAIR_UP, STAIR_DOWN;
+
+			public char toChar() {
+				switch (this) {
+				case ARCH:
+					return Constants.ARCH;
+				case ESCAPE:
+					return Constants.ESCAPE;
+				case STAIR_DOWN:
+					return Constants.STAIR_DOWN;
+				case STAIR_UP:
+					return Constants.STAIR_UP;
+				}
+				throw Utils.newUnmatchedISE(this);
+			}
+		}
+
+		public StairOrSpecialWithCoord(Kind kind, Coord c) {
+			this.kind = kind;
 			this.c = c;
 		}
 
 		@Override
 		public RightPartKind getRightPartKind() {
-			return RightPartKind.STAIR_WITH_COORD;
+			return RightPartKind.STAIR_OR_SPECIAL_WITH_COORD;
 		}
 
 	}

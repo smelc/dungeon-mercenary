@@ -25,7 +25,8 @@ import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.panel.AddRunicPanel;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.StatusPanel;
-import com.hgames.gdx.screen.AbstractScreen;
+import com.hgames.gdx.screen.GameScreen;
+import com.hgames.gdx.screen.GameScreen.ScreenKind;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
@@ -56,7 +57,7 @@ import squidpony.squidmath.Coord;
 public final class GDXGame extends Game<Color> {
 
 	/** The containing screen */
-	final AbstractScreen<Color> gameScreen;
+	final GameScreen gameScreen;
 
 	protected Stage stage = buildStage();
 
@@ -87,7 +88,7 @@ public final class GDXGame extends Game<Color> {
 
 	protected final MenusManager menus;
 
-	public GDXGame(AbstractScreen<Color> gameScreen, GameInput<Color> gi, @Nullable Save save) {
+	public GDXGame(GameScreen gameScreen, GameInput<Color> gi, @Nullable Save save) {
 		super(gi, save);
 
 		this.gameScreen = gameScreen;
@@ -228,6 +229,15 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	public void handleLoosing() {
+		handle(GameScreen.ScreenKind.LOSS);
+	}
+
+	@Override
+	public void handleWinning() {
+		handle(GameScreen.ScreenKind.WIN);
+	}
+
+	private void handle(final GameScreen.ScreenKind next) {
 		if (rNeeds.hasSomething()) {
 			/* Flush */
 			render(0L);
@@ -235,25 +245,31 @@ public final class GDXGame extends Game<Color> {
 
 		final float duration = 1.5f;
 
+		final Color color = next == ScreenKind.LOSS ? colorCenter.getBlack() : colorCenter.getWhite();
+
 		final int hcells = sizeManager.getVisibleHorizontalCellsOfMap();
 		final int vcells = sizeManager.getVisibleVerticallCellsOfMap();
 		for (int x = 0; x < hcells; x++) {
 			for (int y = 0; y < vcells; y++)
-				mapLightsPanel.fade(x, y, colorCenter.getBlack(), duration);
+				mapLightsPanel.fade(x, y, color, duration);
 		}
 
 		mapBGPanel.addAction(Actions.delay(duration, Actions.run(new Runnable() {
 			@Override
 			public void run() {
-				GDXGame.this.quit();
+				GDXGame.this.quit(next);
 			}
 		})));
 	}
 
 	/**
 	 * Method to call to quit this game, without saving or anything.
+	 * 
+	 * @param next
+	 *            The screen to show afterwards.
 	 */
-	public void quit() {
+	public void quit(GameScreen.ScreenKind next) {
+		gameScreen.next = next;
 		gameScreen.dispose();
 	}
 
@@ -539,9 +555,9 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	protected void putStatusPanel(boolean playerPart, boolean monstersPart) {
-		if (playerPart || monstersPart)
-			rNeeds.global = true;
+	public void putStatusPanel(boolean playerPart, boolean monstersPart) {
+		// if (playerPart || monstersPart)
+		// rNeeds.global = true;
 
 		if (playerPart)
 			statusPanel.putPlayerPart();

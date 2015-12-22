@@ -131,6 +131,14 @@ public class Utils {
 		return result;
 	}
 
+	public static int[] toArray(List<Integer> l) {
+		final int[] result = new int[l.size()];
+		int j = 0;
+		for (int i : l)
+			result[j++] = i;
+		return result;
+	}
+
 	public static int size(Iterable<?> it) {
 		int result = 0;
 		final Iterator<?> iterator = it.iterator();

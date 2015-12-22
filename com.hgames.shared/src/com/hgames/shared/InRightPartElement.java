@@ -2,7 +2,7 @@ package com.hgames.shared;
 
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IInanimateElement.ChestStateWithCoord;
-import com.hgames.shared.gridelement.IInanimateElement.StairWithCoord;
+import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.ItemWithCoord;
 
@@ -27,8 +27,8 @@ public interface InRightPartElement {
 		DOOR,
 		/** The kind identifying {@link ItemWithCoord} */
 		ITEM_WITH_COORD,
-		/** The kind identifying {@link StairWithCoord} */
-		STAIR_WITH_COORD;
+		/** The kind identifying {@link StairOrSpecialWithCoord} */
+		STAIR_OR_SPECIAL_WITH_COORD;
 	}
 
 	/**

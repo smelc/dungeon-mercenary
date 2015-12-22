@@ -78,8 +78,9 @@ public class AMALevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public double getTorchDistribution() {
-		return 0.025;
+	public double getTorchDistribution(int depth) {
+		/* No torches in the last level */
+		return depth == Level.MAX_DEPTH ? 0 : 0.025;
 	}
 
 	@Override

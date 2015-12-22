@@ -57,7 +57,7 @@ public interface LevelGenerator extends Serializable {
 	 *         will be the number of walls adjacent to a walkable cell, times
 	 *         this number.
 	 */
-	public double getTorchDistribution();
+	public double getTorchDistribution(int depth);
 
 	/**
 	 * @return The distance to which the torches' light go.

@@ -588,12 +588,13 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		/**
-		 * Changes {@code this}'s symbol to be an arch.
+		 * Changes {@code this}'s symbol to be an arch (if {@code escape} is
+		 * {@code false}) or a capital pi.
 		 */
-		public void setArch() {
+		public void setSpecialStair(boolean escape) {
 			if (hasItemOnRack())
-				throw new IllegalStateException("Rack and arches are incompatible");
-			ge.setArch();
+				throw new IllegalStateException("Rack and arches/escape are incompatible");
+			ge.setSpecialStair(escape);
 		}
 
 		/**
@@ -601,7 +602,7 @@ public interface IStackedGridElements extends Serializable {
 		 */
 		public void setStair(boolean upward) {
 			if (hasItemOnRack())
-				throw new IllegalStateException("Rack and arches are incompatible");
+				throw new IllegalStateException("Rack and stairs are incompatible");
 			ge.setStair(upward);
 		}
 

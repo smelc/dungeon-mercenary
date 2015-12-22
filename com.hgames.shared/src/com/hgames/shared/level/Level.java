@@ -148,7 +148,7 @@ public class Level<T> implements Serializable {
 
 	public static final int STARTING_DEPTH = 1;
 
-	public static final int MAX_DEPTH = 18;
+	public static final int MAX_DEPTH = 9;
 
 	private static final long serialVersionUID = 4149629882783524883L;
 
@@ -186,7 +186,7 @@ public class Level<T> implements Serializable {
 
 		this.rawMap = lg.getRawMap(stable, depth);
 
-		this.grid = createNewMonsterLessGrid(stable, detail, config, lg.getTorchDistribution());
+		this.grid = createNewMonsterLessGrid(stable, detail, config, lg.getTorchDistribution(depth));
 
 		this.stepEffect = new StepEffect(grid);
 
@@ -230,13 +230,23 @@ public class Level<T> implements Serializable {
 			 */
 			this.start = depth == STARTING_DEPTH ? generateStartingArch()
 					: generateStair(stable, wallsNextToWalkable);
+			final boolean arch = depth == STARTING_DEPTH;
 			/* Arch or upward stair */
-			grid.set(start.x, start.y, depth == STARTING_DEPTH ? 0 : -1);
+			grid.set(start.x, start.y, arch ? 0 : -1);
+			if (Global.DEBUG)
+				Global.log(SquidTags.GENERATION,
+						"Generated " + (arch ? "arch" : "upward stair") + " at " + start);
+		}
 
-			this.exit = depth < MAX_DEPTH ? generateStair(stable, wallsNextToWalkable) : null;
-			if (this.exit != null)
-				/* Downward stair */
-				grid.set(exit.x, exit.y, 1);
+		{
+			/* The exit */
+			this.exit = generateStair(stable, wallsNextToWalkable);
+			final boolean escape = depth == MAX_DEPTH;
+			/* escape or downard stair */
+			grid.set(exit.x, exit.y, escape ? 2 : 1);
+			if (Global.DEBUG)
+				Global.log(SquidTags.GENERATION,
+						"Generated " + (escape ? "escape" : "downard stair") + " at " + exit);
 		}
 
 		/*
@@ -953,6 +963,7 @@ public class Level<T> implements Serializable {
 			switch (w.ge.getInanimateKind()) {
 			case ARCH:
 			case CHEST:
+			case ESCAPE:
 			case STAIR_DOWN:
 			case STAIR_UP:
 				continue;
@@ -1202,7 +1213,7 @@ public class Level<T> implements Serializable {
 				final Coord above = it.above();
 				final char above_ = rawMap[above.x][above.y];
 				if (!config.isWall(above_) && !config.isWater(above_) && !config.isTrap(above_)) {
-					((IStackedGridElements.Wall) grid.getMap()[p.x][p.y]).setArch();
+					((IStackedGridElements.Wall) grid.getMap()[p.x][p.y]).setSpecialStair(false);
 					return p;
 				}
 			}

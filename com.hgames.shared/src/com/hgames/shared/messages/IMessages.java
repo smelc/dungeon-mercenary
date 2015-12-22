@@ -92,6 +92,25 @@ public interface IMessages {
 	public String quitWithoutSaving();
 
 	/**
+	 * @param howItWent
+	 *            {@code -1} if the player did not get far, {@code 0} if he went
+	 *            to the middle depths, {@code 1} if he went really far.
+	 * @return The text displayed before the kill list after loosing.
+	 */
+	public String getLooseText(int howItWent);
+
+	/**
+	 * @return The text displayed before the kill list after a win.
+	 */
+	public String getWinText();
+
+	/**
+	 * @param monsterKind
+	 * @return The plural of {@code monsterKind}.
+	 */
+	public String plural(MKind monsterKind);
+
+	/**
 	 * @return A message telling that the player can't go to this location.
 	 */
 	public String cannotGoGeneric();
@@ -113,6 +132,13 @@ public interface IMessages {
 	 * @return Whether {@code ae} is going down the stairs, or up the stairs.
 	 */
 	public String comesFromTheStair(IAnimateElement ae, boolean down);
+
+	/**
+	 * @param arch
+	 *            Whether it's the starting arch or the dungeon's exit.
+	 * @return "The starting arch" or "The dungeon's exit"
+	 */
+	public String aSpecialStair(boolean arch);
 
 	/**
 	 * @param down

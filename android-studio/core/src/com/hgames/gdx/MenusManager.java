@@ -10,6 +10,7 @@ import com.hgames.gdx.panel.AddRunicPanel;
 import com.hgames.gdx.panel.ChooseBoostRunicDestinationPanel;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.UnequipPanel;
+import com.hgames.gdx.screen.GameScreen.ScreenKind;
 import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
@@ -126,7 +127,7 @@ public class MenusManager implements IGameMenusManager {
 					/* Save, then quit */
 					ipd.save(game.toSave());
 					/* Then quit game (but not application) */
-					MenusManager.this.game.quit();
+					MenusManager.this.game.quit(ScreenKind.STARTUP);
 				} else if (i == 1 || i == 2) {
 					/*
 					 * If 'i == 1', then 'ipd.canSave()' does not hold, and
@@ -137,7 +138,7 @@ public class MenusManager implements IGameMenusManager {
 					/* Destroy current save, if any */
 					ipd.destroyCurrentSave();
 					/* Then quit game (but not application) */
-					MenusManager.this.game.quit();
+					MenusManager.this.game.quit(ScreenKind.LOSS);
 				} else
 					Gdx.app.log(SquidTags.SCREEN, "Unexpected button index in Resume/Save/Quit screen: " + i);
 			}

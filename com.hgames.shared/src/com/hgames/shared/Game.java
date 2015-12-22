@@ -18,6 +18,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IInanimateElement;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
+import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
@@ -242,6 +243,11 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					/* Turn is consumed if the chest got opened */
 					return !wasOpened;
 				}
+				case ESCAPE: {
+					/* We've got a winner */
+					handleWinning();
+					return true;
+				}
 				case STAIR_DOWN:
 				case STAIR_UP:
 					if (player) {
@@ -458,6 +464,11 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	public abstract void handleLoosing();
 
 	/**
+	 * Callback done when players win.
+	 */
+	public abstract void handleWinning();
+
+	/**
 	 * @param element
 	 *            The picker
 	 * @param item
@@ -564,6 +575,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		return global;
 	}
 
+	public @Nullable KillList getKillList() {
+		return killLists.isEmpty() ? null : killLists.values().iterator().next();
+	}
+
 	public boolean isLost() {
 		for (IAnimateElement player : players) {
 			if (!player.isDead())
@@ -651,16 +666,21 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					continue;
 				}
 				switch (w.ge.getInanimateKind()) {
+				case ARCH:
+					list.add(new StairOrSpecialWithCoord(StairOrSpecialWithCoord.Kind.ARCH, c));
+					continue;
 				case CHEST:
 					list.add(new IInanimateElement.Impl.ChestStateWithCoord(w.ge.getChestState(), c));
 					continue;
+				case ESCAPE:
+					list.add(new StairOrSpecialWithCoord(StairOrSpecialWithCoord.Kind.ESCAPE, c));
+					continue;
 				case STAIR_DOWN:
-					list.add(new IInanimateElement.Impl.StairWithCoord(true, c));
+					list.add(new StairOrSpecialWithCoord(StairOrSpecialWithCoord.Kind.STAIR_DOWN, c));
 					continue;
 				case STAIR_UP:
-					list.add(new IInanimateElement.Impl.StairWithCoord(false, c));
+					list.add(new StairOrSpecialWithCoord(StairOrSpecialWithCoord.Kind.STAIR_UP, c));
 					continue;
-				case ARCH:
 				case VANILLA:
 					continue;
 				}
@@ -713,7 +733,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * @param playerPart
 	 * @param monstersPart
 	 */
-	protected abstract void putStatusPanel(boolean playerPart, boolean monstersPart);
+	public abstract void putStatusPanel(boolean playerPart, boolean monstersPart);
 
 	protected final ISquidPanel<T> buildMapPanel(MapPanels.Kind k) {
 		return buildMapPanel(k, sizeManager.getVisibleHorizontalCellsOfMap(),

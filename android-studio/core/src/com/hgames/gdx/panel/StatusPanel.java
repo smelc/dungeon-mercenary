@@ -24,7 +24,7 @@ import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.gridelement.IInanimateElement.ChestStateWithCoord;
-import com.hgames.shared.gridelement.IInanimateElement.StairWithCoord;
+import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithCoord;
@@ -253,13 +253,31 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		case ITEM_WITH_COORD:
 			putItem(((ItemWithCoord) e).item, x, y, width);
 			return;
-		case STAIR_WITH_COORD: {
+		case STAIR_OR_SPECIAL_WITH_COORD: {
 			final IColoredString<T> buf = IColoredString.Impl.create();
 			final HColorCenter<T> hcc = game.getColorCenter();
-			buf.append(((StairWithCoord) e).down ? Constants.STAIR_DOWN : Constants.STAIR_UP,
-					hcc.getArchOrStairColor());
+			final StairOrSpecialWithCoord stairOrSpecial = ((StairOrSpecialWithCoord) e);
+			buf.append(stairOrSpecial.kind.toChar(), hcc.getArchOrEscapeOrStairColor());
 			buf.append(' ', null);
-			buf.append(game.getGlobal().messages.aStair(((StairWithCoord) e).down), hcc.getWhite());
+			String str = null;
+			final IMessages msgs = game.getGlobal().messages;
+			switch (stairOrSpecial.kind) {
+			case ARCH:
+				str = msgs.aSpecialStair(true);
+				break;
+			case ESCAPE:
+				str = msgs.aSpecialStair(false);
+				break;
+			case STAIR_DOWN:
+				str = msgs.aStair(true);
+				break;
+			case STAIR_UP:
+				str = msgs.aStair(false);
+				break;
+			}
+			if (str == null)
+				throw Utils.newUnmatchedISE(stairOrSpecial.kind);
+			buf.append(str, hcc.getWhite());
 			genericPut(null, x, y, width, buf);
 			return;
 		}

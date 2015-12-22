@@ -16,7 +16,7 @@ public class Constants {
 	public static final char CDOT = '·';
 
 	/** Filled or unknown chest */
-	public static final char CHEST_BLACK = '©' ;// © ♛
+	public static final char CHEST_BLACK = '©';// © ♛
 
 	/** Empty and known chest */
 	public static final char CHEST_WHITE = 'o'; // o ♕
@@ -30,6 +30,8 @@ public class Constants {
 	public static final char DOOR = '+';
 
 	public static final char DOT = '.';
+
+	public static final char ESCAPE = 'Π';
 
 	public static final char GRASS = '"';
 

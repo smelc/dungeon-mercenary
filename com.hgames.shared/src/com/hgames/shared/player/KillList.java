@@ -1,7 +1,9 @@
 package com.hgames.shared.player;
 
 import java.io.Serializable;
+import java.util.Collections;
 import java.util.EnumMap;
+import java.util.Map;
 
 import com.hgames.shared.monster.MKind;
 
@@ -35,5 +37,9 @@ public class KillList implements Serializable {
 		else
 			count = count + 1;
 		monsterToCount.put(m, count);
+	}
+
+	public Map<MKind, Integer> getAll() {
+		return Collections.unmodifiableMap(monsterToCount);
 	}
 }

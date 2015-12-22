@@ -1,16 +1,29 @@
 package com.hgames.gdx.screen;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.input.ClosingInputProcessor;
 import com.hgames.shared.Game.GameInput;
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
 import com.hgames.shared.andmyaxe.AMALevelGenerator;
 import com.hgames.shared.level.DepthsSeenRecorder;
+import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
+import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.monster.MKind;
 import com.hgames.shared.persistent.Save;
+import com.hgames.shared.player.KillList;
 
+import squidpony.panel.IColoredString;
 import squidpony.squidmath.RNG;
 
 /**
@@ -21,6 +34,19 @@ import squidpony.squidmath.RNG;
 public class GameScreen extends AbstractScreen<Color> {
 
 	protected final GDXGame game;
+
+	/**
+	 * The state to show after this screen, if any. Must be set before
+	 * disposing.
+	 */
+	public @Nullable ScreenKind next;
+
+	/**
+	 * @author smelC
+	 */
+	public static enum ScreenKind {
+		LOSS, STARTUP, WIN
+	}
 
 	/**
 	 * @param si
@@ -70,7 +96,19 @@ public class GameScreen extends AbstractScreen<Color> {
 
 	@Override
 	protected AbstractScreen<Color> getNext0() {
-		return new StartupScreen(toScreenInput());
+		if (next == null) {
+			Global.log(Tags.GAME,
+					"Unexpected but harmless state in " + getClass().getSimpleName() + ".getNext0()");
+			next = ScreenKind.STARTUP;
+		}
+		switch (next) {
+		case LOSS:
+		case WIN:
+			return newTextScreen(next == ScreenKind.LOSS, game.getCurrentLevel());
+		case STARTUP:
+			return new StartupScreen(toScreenInput());
+		}
+		throw Utils.newUnmatchedISE(next);
 	}
 
 	@Override
@@ -78,4 +116,105 @@ public class GameScreen extends AbstractScreen<Color> {
 		return this;
 	}
 
+	/*
+	 * Ideally I'd like to use a white background when winning, and writing in
+	 * black on it. But it looks bad.
+	 */
+	protected TextScreen newTextScreen(boolean lossOrWin, @Nullable Level<?> current) {
+		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(16);
+		final IMessages messages = game.getGlobal().messages;
+		final List<Integer> alignment = new ArrayList<Integer>();
+
+		{
+			final String first;
+			if (lossOrWin) {
+				final int level;
+				if (current == null)
+					/* Should not happen */
+					level = -1;
+				else {
+					final int depth = current.getDepth();
+					final int third = Level.MAX_DEPTH / 2;
+					if (depth <= third)
+						level = -1;
+					else if (depth <= 2 * third)
+						level = 0;
+					else
+						/* Baby you got it going on */
+						level = 1;
+				}
+				first = messages.getLooseText(level);
+			} else
+				first = messages.getWinText();
+
+			text.add(IColoredString.Impl.create(first, null));
+			/* Align left */
+			alignment.add(-1);
+		}
+
+		final KillList killList = game.getKillList();
+		final Color numberColor = hcc.getMostItemColor();
+		if (killList != null) {
+			/* Empty line between header and kill list */
+			text.add(null);
+			alignment.add(0);
+
+			final Map<MKind, Integer> all = killList.getAll();
+			for (Map.Entry<MKind, Integer> entry : all.entrySet()) {
+				final Integer value = entry.getValue();
+				if (value <= 0)
+					continue;
+				final IColoredString<Color> buf = IColoredString.Impl.create();
+				/* Cannot indent, as IColoredString's wrapping eats spaces */
+				final String number = String.valueOf(value);
+				buf.append(number, numberColor);
+				if (number.length() < 2) {
+					for (int i = number.length(); i <= 2; i++)
+						/*
+						 * Cheap way to align the names of monsters. It'll look
+						 * bad for > 999 kills.
+						 */
+						buf.append(' ', null);
+				}
+				/* Space between number and monster kind */
+				buf.append(' ', null);
+				final MKind mkind = entry.getKey();
+				buf.append(1 == value ? messages.presentMonsterKind(mkind) : messages.plural(mkind), null);
+				text.add(buf);
+				/* Align left */
+				alignment.add(-1);
+			}
+		}
+
+		final TextScreen ts = new TextScreen(toScreenInput(), text, Utils.toArray(alignment)) {
+			@Override
+			public void render(float delta) {
+				if (gcp == null)
+					/* Required for it work */
+					clearScreen();
+				super.render(delta);
+			}
+
+			@Override
+			protected @Nullable AbstractScreen<Color> getNext0() {
+				return new StartupScreen(toScreenInput());
+			}
+
+			@Override
+			protected AbstractScreen<Color> getNextAfterResize() {
+				return this;
+			}
+		};
+		ts.wrap(sizeManager.wCells);
+
+		Gdx.input.setInputProcessor(new ClosingInputProcessor() {
+			@Override
+			protected void doIt() {
+				/* Go back to main screen */
+				ts.dispose();
+			}
+		});
+
+		return ts;
+	}
 }

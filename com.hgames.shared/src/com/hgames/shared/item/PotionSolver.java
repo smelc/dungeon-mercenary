@@ -42,6 +42,7 @@ public class PotionSolver extends ItemSolver<Potion> {
 		case HEALTH:
 			ae.setHealth(ae.getFullHealth());
 			game.writeInInfoPanel(game.getGlobal().messages.yourWoundsInstantlyHeal(), null);
+			game.putStatusPanel(true, false);
 			/* No need to redraw the info panel, it has been done already */
 			return new RedrawNeeds(false, false, true, false);
 		case FURY: {
@@ -65,6 +66,7 @@ public class PotionSolver extends ItemSolver<Potion> {
 			final float ratio = 100 / nowFH;
 			final int pourcent = Math.round(ratio * increase);
 			game.writeInInfoPanel(game.getGlobal().messages.yourLifeIncreasesByFooPourcent(pourcent), null);
+			game.putStatusPanel(true, false);
 			/* No need to redraw the info panel, it has been done already */
 			return new RedrawNeeds(false, false, true, false);
 		}
