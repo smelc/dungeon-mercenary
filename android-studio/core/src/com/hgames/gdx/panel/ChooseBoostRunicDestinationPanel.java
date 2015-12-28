@@ -49,7 +49,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 
 		int i = 0;
 
-		text.add(IColoredString.Impl.create(msgs.boostHeader(), null));
+		text.add(IColoredString.Impl.<Color> create(msgs.boostHeader(), null));
 		i++;
 
 		String vanillaBoostText = null;
@@ -70,7 +70,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 		}
 
 		if (vanillaBoostText != null) {
-			text.add(IColoredString.Impl.create(vanillaBoostText, null));
+			text.add(IColoredString.Impl.<Color> create(vanillaBoostText, null));
 			indexToBoost.put(i, IRunic.RunicKind.VANILLA);
 			i++;
 		} else
@@ -127,7 +127,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 		game.getMenusManager().closeSecondRunicsMenu();
 		/* Required when runics is in chest, as the chest's icon changes. */
 		game.putMapsForPlayers(false);
-		game.rNeeds.global |= true;
+		game.rNeeds.map |= true;
 	}
 
 }

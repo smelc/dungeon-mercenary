@@ -56,7 +56,7 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 			firstHand = null;
 			secondHand = null;
 		} else {
-			text.add(IColoredString.Impl.create(msgs.unequip(), null));
+			text.add(IColoredString.Impl.<Color> create(msgs.unequip(), null));
 			firstHand = inventory.getFirstHand();
 			if (firstHand != null)
 				text.add(hcc.translate(firstHand.presentInInventory(hcc, msgs)));
@@ -114,7 +114,7 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 			game.getMenusManager().closeUnequipMenu();
 			/* Required when item gets dropped (should not happen but hey) */
 			game.putMapsForPlayers(false);
-			game.rNeeds.global |= true;
+			game.rNeeds.map |= true;
 		}
 	}
 

@@ -75,12 +75,7 @@ public class GameScreen extends AbstractScreen<Color> {
 
 	@Override
 	public void resize(int width, int height) {
-		/*
-		 * Do not call super.resize. We don't dispose this screen when a resize
-		 * occurs
-		 */
-		resize0(width, height);
-
+		super.resize(width, height);
 		game.handleResize(width, height);
 	}
 
@@ -147,7 +142,7 @@ public class GameScreen extends AbstractScreen<Color> {
 			} else
 				first = messages.getWinText();
 
-			text.add(IColoredString.Impl.create(first, null));
+			text.add(IColoredString.Impl.<Color> create(first, null));
 			/* Align left */
 			alignment.add(-1);
 		}
@@ -168,8 +163,9 @@ public class GameScreen extends AbstractScreen<Color> {
 				/* Cannot indent, as IColoredString's wrapping eats spaces */
 				final String number = String.valueOf(value);
 				buf.append(number, numberColor);
-				if (number.length() < 2) {
-					for (int i = number.length(); i <= 2; i++)
+				final int len = number.length();
+				if (len < 3) {
+					for (int i = len; i <= 3; i++)
 						/*
 						 * Cheap way to align the names of monsters. It'll look
 						 * bad for > 999 kills.

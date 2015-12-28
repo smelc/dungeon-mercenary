@@ -281,7 +281,7 @@ public class Inventory implements Serializable {
 
 			if (firstHand == null && secondHand instanceof IWeapon) {
 				/* Switch weapon from left hand to right hand if possible */
-				firstHand = (@Nullable IWeapon) secondHand;
+				firstHand = (IWeapon) secondHand;
 				secondHand = null;
 			}
 

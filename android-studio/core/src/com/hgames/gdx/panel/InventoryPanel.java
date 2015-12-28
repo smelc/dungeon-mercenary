@@ -116,7 +116,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 				sub = null;
 				subIndex = -1;
 				/* Otherwise old subpanel is not erased */
-				game.rNeeds.global |= true;
+				game.rNeeds.map |= true;
 			}
 		}
 

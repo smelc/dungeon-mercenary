@@ -446,15 +446,16 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	/**
-	 * Reputs all graphics components
+	 * Reputs all graphics components, but does not redraw them.
 	 * 
 	 * @param margins
 	 *            Whether to reput margins too.
 	 */
 	public void putAll(boolean margins) {
-		putMargins();
+		if (margins)
+			putMargins();
 		putMapsForPlayers(true);
-		putInfoPanel();
+		infoPanel.put();
 		putStatusPanel(true, true);
 	}
 
@@ -721,11 +722,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * Rewrites outside margins to screen
 	 */
 	protected abstract void putMargins();
-
-	/**
-	 * Rewrites the info panel to screen.
-	 */
-	protected abstract void putInfoPanel();
 
 	/**
 	 * Rewrites the requested parts of the status panel.

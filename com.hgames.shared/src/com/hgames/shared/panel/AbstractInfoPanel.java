@@ -14,7 +14,8 @@ import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 
-import squidpony.panel.ISquidPanel;
+import squidpony.panel.IColoredString;
+import squidpony.panel.ICombinedPanel;
 
 /**
  * A panel that provides facilities to write Strings to it. This panel is
@@ -25,8 +26,8 @@ import squidpony.panel.ISquidPanel;
  */
 public abstract class AbstractInfoPanel<T> {
 
-	protected final HColorCenter<T> icf;
-	protected final ISquidPanel<T> backer;
+	protected final HColorCenter<T> hcc;
+	protected final ICombinedPanel<T> backer;
 
 	/*
 	 * In this list, the first element is the oldest one; i.e. the one displayed
@@ -47,49 +48,32 @@ public abstract class AbstractInfoPanel<T> {
 	 *            {@code this}.
 	 *            </p>
 	 */
-	protected AbstractInfoPanel(HColorCenter<T> colorCenter, ISquidPanel<T> backer) {
-		this.icf = colorCenter;
+	protected AbstractInfoPanel(HColorCenter<T> colorCenter, ICombinedPanel<T> backer) {
+		this.hcc = colorCenter;
 		this.backer = backer;
 		this.shown = new LinkedList<>();
 	}
 
 	/**
-	 * A convenience method that does {@code write(s, null)}, i.e. that writes
-	 * {@code s} to {@code this}, using the default color.
-	 * 
 	 * @param s
-	 * @return Whether something was written.
+	 * @return Whether something changed.
 	 */
-	public boolean write(String s) {
-		return write(s, null);
-	}
-
-	/**
-	 * Writes {@code s} in {@code this}, possibly erasing previous content,
-	 * making the eldest entry.
-	 * 
-	 * @param s
-	 * @param c
-	 *            The color to use, or {@code null} to use the default.
-	 * @return Whether something was written.
-	 */
-	public boolean write(String s, @Nullable T c) {
+	public boolean write(IColoredString<T> s) {
 		if (s.isEmpty())
 			/* Dumb but hey */
 			return false;
 
 		final int height = getHeight();
 
-		final List<String> lines = wrap(s);
+		final List<IColoredString<T>> lines = s.wrap(getWidth());
 		/* Holds because we ruled out 's == ""' above */
 		assert !lines.isEmpty();
 
 		final int requested = lines.size();
 
 		if (height < requested) {
-			System.err.println(
-					String.format("Cannot write message needing %d lines in info panel with %d lines: %s",
-							requested, height, s));
+			System.err.println("Cannot write message needing " + requested + " lines in info panel with "
+					+ height + " lines: " + s);
 			return false;
 		}
 
@@ -100,7 +84,7 @@ public abstract class AbstractInfoPanel<T> {
 			if (sz == last.size()) {
 				boolean similar = true;
 				for (int i = 0; i < sz; i++) {
-					similar &= lines.get(i).equals(last.get(i).getRawContent());
+					similar &= lines.get(i).present().equals(last.get(i).getRawContent());
 					if (!similar)
 						break;
 				}
@@ -115,7 +99,7 @@ public abstract class AbstractInfoPanel<T> {
 
 		if (shown.size() + requested <= height) {
 			/* Concatenate to current content */
-			write(lines, c);
+			write0(lines);
 			return true;
 		}
 
@@ -134,7 +118,7 @@ public abstract class AbstractInfoPanel<T> {
 			rmed += r;
 			if (requested <= rmed) {
 				/* There's space now */
-				write(lines, c);
+				write0(lines);
 				return true;
 			}
 		}
@@ -143,27 +127,34 @@ public abstract class AbstractInfoPanel<T> {
 	}
 
 	/**
-	 * Writes {@code this} to screen.
+	 * Puts {@code this} in display structures.
 	 */
-	public void reput() {
+	public void put() {
 		/* Erase existing content */
-		clearAll();
+		// clearAll();
+
+		final int width = getWidth();
+		final T black = hcc.getBlack();
 
 		int y = 0;
 		final Iterator<List<Line<T>>> it = batchIterator();
 		while (it.hasNext()) {
 			final List<Line<T>> batch = it.next();
 			assert !batch.isEmpty();
-			final Line<T> fst = batch.get(0);
-			final T c = it.hasNext() ? fst.faded : fst.color;
+			final boolean blackify = it.hasNext();
 			for (Line<T> l : batch) {
-				squidClearLine(y);
-				// System.out.println("Putting " + l.getContent());
-				backer.put(0, y++, l.getContent(), c);
+				// squidClearLine(y);
+				final IColoredString<T> display = blackify ? blackify(l.getContent()) : l.getContent();
+				final int start = display.length();
+				backer.put(0, y, black, display);
+				/* And then clear the rest, to erase any previous message */
+				for (int x = start; x < width; x++) {
+					backer.putBG(x, y, black);
+					backer.putFG(x, y, ' ', black);
+				}
+				y++;
 			}
 		}
-
-		backer.refresh();
 	}
 
 	/**
@@ -178,7 +169,7 @@ public abstract class AbstractInfoPanel<T> {
 					"Copying into an info panel makes sense only for a pristine panel");
 
 		final List<List<Line<T>>> copy = Utils.newArrayList(other.batchIterator());
-		final int width = backer.gridWidth();
+		final int width = getWidth();
 		for (int j = copy.size() - 1; 0 <= j; j--) {
 			final List<Line<T>> previous = copy.get(j);
 			if (previous.isEmpty())
@@ -206,48 +197,25 @@ public abstract class AbstractInfoPanel<T> {
 		}
 	}
 
-	/**
-	 * Deletes any content written to the screen by {@code this}.
-	 */
-	public abstract void clearAll();
-
 	public void squidClearLine(int y) {
 		final int width = getWidth();
+		final T black = hcc.getBlack();
 		for (int x = 0; x < width; x++)
-			backer.clear(x, y);
-	}
-
-	/**
-	 * Clear all characters written so far. This method is needed to avoid that
-	 * (in a two lines panel); write {@code blahfoo} followed by
-	 * {@code write true} yields:
-	 * 
-	 * <pre>
-	 * blahfoo
-	 * trucfoo <- because trailing content of first previous line wasn't deleted.
-	 * </pre>
-	 */
-	public void squidClear() {
-		for (int x = 0; x < getWidth(); x++)
-			for (int y = 0; y < getHeight(); y++)
-				backer.clear(x, y);
+			backer.put(x, y, ' ', black, black);
 	}
 
 	/**
 	 * Write {@code lines}, assigning a new identifier to them.
 	 * 
 	 * @param lines
-	 * @param color
-	 *            The color to use, or {@code null} to use the default.
 	 */
-	protected void write(Collection<String> lines, @Nullable T color) {
+	protected void write0(Collection<IColoredString<T>> lines) {
 		if (lines.isEmpty())
 			return;
 
 		final int id = getFreshID();
-		final T c = color == null ? backer.getDefaultForegroundColor() : color;
-		for (String line : lines)
-			shown.add(new Line<T>(this, line, id, c, getFading()));
+		for (IColoredString<T> line : lines)
+			shown.add(new Line<T>(line, id));
 	}
 
 	/**
@@ -280,45 +248,12 @@ public abstract class AbstractInfoPanel<T> {
 		return nextID++;
 	}
 
-	protected int getWidth() {
-		return backer.gridWidth();
-	}
+	protected abstract int getWidth();
 
-	protected int getHeight() {
-		return backer.gridHeight();
-	}
+	protected abstract int getHeight();
 
 	protected int getFading() {
 		return 164;
-	}
-
-	protected List<String> wrap(String s) {
-		final int width = getWidth();
-		final List<String> result = new ArrayList<>();
-		StringBuilder buf = new StringBuilder();
-		String remaining = s;
-		while (!remaining.isEmpty()) {
-			final String w = firstWord(remaining);
-			if (buf.length() + w.length() < width) {
-				/* Can add to current line */
-				buf.append(w);
-			} else {
-				/* Need new line */
-				/* Flush line */
-				result.add(buf.toString());
-				/* Go to new line */
-				buf = new StringBuilder();
-				buf.append(w);
-			}
-			remaining = restAfterFirstWord(remaining);
-			if (!remaining.isEmpty())
-				buf.append(" ");
-		}
-		final String rest = buf.toString();
-		if (!rest.isEmpty())
-			/* Flush last line */
-			result.add(rest);
-		return result;
 	}
 
 	/**
@@ -364,44 +299,29 @@ public abstract class AbstractInfoPanel<T> {
 		};
 	}
 
+	protected IColoredString<T> blackify(IColoredString<T> ics) {
+		final IColoredString<T> result = IColoredString.Impl.create();
+		for (IColoredString.Impl.Bucket<T> bucket : ics) {
+			final T t = bucket.getColor();
+			final String text = bucket.getText();
+			result.append(text, t == null ? null : blackify(t, 50));
+		}
+		return result;
+	}
+
 	protected @Nullable T blackify(@Nullable T color, int fading) {
 		if (color == null)
 			return null;
 		else {
 			int decrease = fading;
-			final int r = icf.getRed(color);
-			final int g = icf.getGreen(color);
-			final int b = icf.getBlue(color);
+			final int r = hcc.getRed(color);
+			final int g = hcc.getGreen(color);
+			final int b = hcc.getBlue(color);
 			decrease = Math.min(fading, r);
 			decrease = Math.min(decrease, Math.min(fading, g));
 			decrease = Math.min(decrease, Math.min(fading, b));
-			return icf.get(r - decrease, b - decrease, g - decrease, icf.getAlpha(color));
+			return hcc.get(r - decrease, b - decrease, g - decrease, hcc.getAlpha(color));
 		}
-	}
-
-	private String firstWord(String s) {
-		int i = firstWSChar(s);
-		return i == -1 ? s : s.substring(0, i);
-	}
-
-	private String restAfterFirstWord(String s) {
-		int i = firstWSChar(s);
-		final int len = s.length();
-		return (i == -1 || i == s.length() - 1) ? "" : s.substring(i + 1, len);
-	}
-
-	/**
-	 * @param s
-	 * @return The index of {@code s}' first
-	 *         {@link Character#isWhitespace(char)} character.
-	 */
-	private int firstWSChar(String s) {
-		final int len = s.length();
-		for (int i = 0; i < len; i++) {
-			if (Character.isWhitespace(s.charAt(i)))
-				return i;
-		}
-		return -1;
 	}
 
 	@Override
@@ -421,7 +341,10 @@ public abstract class AbstractInfoPanel<T> {
 	 */
 	private static class Line<T> {
 
-		private final String content;
+		/**
+		 * Do not access me directly from outside, you'd miss {@link #repeats}.
+		 */
+		private final IColoredString<T> content;
 
 		/**
 		 * The pid of this line. Multiple lines share the same pid if they come
@@ -429,54 +352,40 @@ public abstract class AbstractInfoPanel<T> {
 		 */
 		final int id;
 
-		/**
-		 * The color with which to write {@link #content} when it is the current
-		 * message
-		 */
-		final T color;
-
-		/**
-		 * The color with which to write {@link #content} when it has been
-		 * superseded by a newer message
-		 */
-		final T faded;
-
 		int repeats;
 
-		Line(AbstractInfoPanel<T> aip, String content, int id, T color, int fading) {
-			this.content = content;
-			this.id = id;
-			this.color = color;
-			this.faded = aip.blackify(color, fading);
-			repeats = 1;
+		Line(IColoredString<T> content, int id) {
+			this(content, id, 1);
 		}
 
-		private Line(String content, int id, T color, T faded, int repeats) {
+		private Line(IColoredString<T> content, int id, int repeats) {
 			this.content = content;
 			this.id = id;
-			this.color = color;
-			this.faded = faded;
 			this.repeats = repeats;
 		}
 
 		String getRawContent() {
-			return content;
+			return content.present();
 		}
 
-		String getContent() {
+		IColoredString<T> getContent() {
 			if (repeats == 1)
 				return content;
-			else
-				return content + " (x" + repeats + ")";
+			else {
+				final IColoredString<T> result = IColoredString.Impl.create();
+				result.append(content);
+				result.append(" (x" + repeats + ")", null);
+				return result;
+			}
 		}
 
 		protected Line<T> clone(int newID) {
-			return new Line<T>(content, newID, color, faded, repeats);
+			return new Line<T>(content, newID, repeats);
 		}
 
 		@Override
 		public String toString() {
-			return getContent();
+			return getRawContent();
 		}
 
 	}

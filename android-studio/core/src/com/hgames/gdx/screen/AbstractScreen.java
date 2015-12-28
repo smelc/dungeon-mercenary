@@ -28,8 +28,9 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 	protected final HColorCenter<T> hcc;
 
 	public AbstractScreen(ScreenInput<T> si) {
-		super(new ScreenSizeManager(si.screenSize.x, si.screenSize.y, si.mapCellSize, si.mapCellSize),
-				si.colorCenter, si.hpb);
+		super(new SquidScreenInput<T>(
+				new ScreenSizeManager(si.screenSize.x, si.screenSize.y, si.mapCellSize, si.mapCellSize),
+				si.colorCenter, si.hpb));
 		this.ipd = si.ipd;
 		this.marginColor = colorCenter.get(30, 30, 30);
 		this.hcc = si.colorCenter;
@@ -49,14 +50,6 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 	public abstract void render(float delta);
 
 	@Override
-	/* Default implementation, subclassers may override */
-	public void resize(int width, int height) {
-		resized |= true;
-		resize0(width, height);
-		dispose();
-	}
-
-	@Override
 	public final @Nullable AbstractScreen<T> getNext() {
 		if (!disposed)
 			clearScreen();
@@ -69,21 +62,9 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 	protected abstract AbstractScreen<T> getNextAfterResize();
 
 	/**
-	 * Stuff to do that is common to all subclasses in {@link #resize(int, int)}
-	 * .
-	 * 
-	 * @param width
-	 * @param height
-	 */
-	/* FIXME CH DELETE ME */
-	protected void resize0(int width, int height) {
-		sizeManager = sizeManager.changeScreenSize(width, height);
-	}
-
-	/**
 	 * A dumb container holding the state to build an {@link AbstractScreen}.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class ScreenInput<T> {
 

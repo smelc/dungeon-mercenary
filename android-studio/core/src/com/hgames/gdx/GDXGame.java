@@ -44,6 +44,7 @@ import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
@@ -74,15 +75,15 @@ public final class GDXGame extends Game<Color> {
 	@Nullable
 	SquidPanel mapFowPanel;
 
-	/** The panel backing {@link #infoPanel}. */
-	protected @Nullable SquidPanel infoPanelBacker;
+	protected Group mapGroup;
+
+	/** The panel backing the info area */
+	protected @Nullable GroupCombinedPanel<Color> infoGCP;
 
 	@SuppressWarnings("hiding")
 	protected @Nullable StatusPanel<Color> statusPanel;
 
 	public final RenderingNeeds rNeeds = new RenderingNeeds();
-
-	protected int nextLayerIndex;
 
 	protected InputProcessor inputProcessor;
 
@@ -126,7 +127,7 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public void putMaps(boolean fow, DrawOptions opts) {
 		super.putMaps(fow, opts);
-		rNeeds.global = true;
+		rNeeds.map = true;
 	}
 
 	/**
@@ -144,7 +145,7 @@ public final class GDXGame extends Game<Color> {
 
 		if (hasActiveAnimations()) {
 			stage.act();
-			rNeeds.global = true;
+			rNeeds.map = true;
 		}
 
 		if (menus.rsqs != null) {
@@ -161,16 +162,9 @@ public final class GDXGame extends Game<Color> {
 			Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 			rNeeds.pendingResize = false;
 
-			rNeeds.global = true;
+			rNeeds.map = true;
 			rNeeds.margin = true;
 			rNeeds.statusPanel = true;
-		}
-
-		boolean drawStage = false;
-
-		if (rNeeds.global) {
-			drawStage = true;
-			rNeeds.global = false;
 		}
 
 		if (rNeeds.margin) {
@@ -197,7 +191,7 @@ public final class GDXGame extends Game<Color> {
 			rNeeds.extraPanel = false;
 		}
 
-		if (rNeeds.statusPanel && !drawStage) {
+		if (rNeeds.statusPanel || rNeeds.map) {
 			final Batch batch = stage.getBatch();
 			batch.begin();
 			statusPanel.draw(batch, 0);
@@ -206,12 +200,26 @@ public final class GDXGame extends Game<Color> {
 			// statusPanel.putPlayerPart();
 		}
 
-		if (drawStage) {
-			stage.draw();
+		if (rNeeds.infoPanel || rNeeds.map) {
+			infoPanel.put();
+			final Batch batch = stage.getBatch();
+			batch.begin();
+			infoGCP.draw(batch, 0);
+			batch.end();
+			rNeeds.infoPanel = false;
+		}
+
+		if (rNeeds.map) {
+			final Batch batch = stage.getBatch();
+			batch.begin();
+			mapGroup.draw(batch, 0);
+			batch.end();
 
 			if (menus.isRunicsMenuOpen())
 				/* Because they just got erased */
 				((AddRunicPanel) menus.extraPanel).putButtonsMarginsAndBorder();
+
+			rNeeds.map = false;
 		}
 	}
 
@@ -332,9 +340,8 @@ public final class GDXGame extends Game<Color> {
 			return;
 
 		rNeeds.extraPanel |= rn.infoPanel;
-		rNeeds.global |= rn.map;
-		if (rn.infoPanel)
-			putInfoPanel();
+		rNeeds.map |= rn.map;
+		rNeeds.infoPanel |= rn.infoPanel;
 		rNeeds.statusPanel |= rn.statusPanel;
 	}
 
@@ -363,29 +370,19 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	public void writeInInfoPanel(String s, @Nullable Color color) {
-		if (super.infoPanel == null) {
-			Global.logger.log(Tags.GAME,
-					"Cannot write message: '" + s + "', because I'm initializing. This is not a bug.");
-			return;
-		}
-
-		/* This call writes to our structure, but does not redraw the screen */
-		final boolean written = super.infoPanel.write(s, color);
-		if (written) {
-			/* Now draw */
-			super.infoPanel.reput();
-			/* Imprecise but we don't care for now */
-			rNeeds.global = true;
-		}
+		writeInInfoPanel(IColoredString.Impl.create(s, color));
 	}
 
 	@Override
 	public void writeInInfoPanel(IColoredString<Color> cs) {
-		if (cs.length() == 0)
+		if (super.infoPanel == null) {
+			Global.logger.log(Tags.GAME, "Cannot write message: '" + cs.present()
+					+ "', because I'm initializing. This is not a bug.");
 			return;
-		/* FIXME CH Yeah imprecise... */
-		final Color c = cs.colorAt(0);
-		writeInInfoPanel(cs.toString(), c);
+		}
+
+		final boolean written = super.infoPanel.write(cs);
+		rNeeds.infoPanel |= written;
 	}
 
 	@Override
@@ -433,7 +430,7 @@ public final class GDXGame extends Game<Color> {
 	private void handleDisplayChange(SizeManager novel) {
 		/* To repaint everything black */
 		rNeeds.pendingResize = true;
-		rNeeds.global = true;
+		rNeeds.map = true;
 		rNeeds.margin = true;
 
 		/* Cleanup existing state */
@@ -507,8 +504,10 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	protected AbstractInfoPanel<Color> buildInfoPanel(int width, int height) {
-		infoPanelBacker = buildSquidPanel(width, height, getAlreadyAllocatedTCF());
-		return new InfoPanel(this, infoPanelBacker);
+		final SquidPanel bg = buildSquidPanel(width, height, getAlreadyAllocatedTCF());
+		final SquidPanel fg = buildSquidPanel(width, height, getAlreadyAllocatedTCF());
+		infoGCP = new GroupCombinedPanel<Color>(bg, fg);
+		return new InfoPanel(this, infoGCP);
 	}
 
 	@Override
@@ -550,11 +549,6 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	protected void putInfoPanel() {
-		super.infoPanel.reput();
-	}
-
-	@Override
 	public void putStatusPanel(boolean playerPart, boolean monstersPart) {
 		// if (playerPart || monstersPart)
 		// rNeeds.global = true;
@@ -574,7 +568,7 @@ public final class GDXGame extends Game<Color> {
 	private void initLayout() {
 		final HInputListener hip;
 		{
-			final Group mapGroup = new Group();
+			mapGroup = new Group();
 
 			/* At the bottom left */
 			final Coord mapBottomLeft = sizeManager.getMapBottomLeft();
@@ -593,15 +587,12 @@ public final class GDXGame extends Game<Color> {
 		}
 
 		{
-			/* Yep a group, otherwise setPosition does not work */
-			final Group g = new Group();
 			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
-			g.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
-			g.addActorAt(4, infoPanelBacker);
+			infoGCP.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
 
 			((InfoPanel) infoPanel).setMapListener(hip.getDelegate());
 
-			stage.addActor(g);
+			stage.addActor(infoGCP);
 		}
 
 		{
@@ -609,16 +600,14 @@ public final class GDXGame extends Game<Color> {
 			final Group g = new Group();
 			final Coord statusPanelBottomLeft = sizeManager.getStatusPanelBottomLeft();
 			g.setPosition(statusPanelBottomLeft.x, statusPanelBottomLeft.y);
-			g.addActorAt(5, statusPanel);
+			g.addActor(statusPanel);
 
 			statusPanel.setMapListener(hip.getDelegate());
 
 			stage.addActor(g);
 		}
 
-		nextLayerIndex = 6;
-
-		rNeeds.global = true;
+		rNeeds.map = true;
 		rNeeds.margin = true;
 	}
 
@@ -658,20 +647,22 @@ public final class GDXGame extends Game<Color> {
 	public static final class RenderingNeeds {
 
 		public boolean pendingResize;
-		public boolean global;
+		public boolean map;
 		public boolean margin = true;
+		public boolean infoPanel;
 		public boolean extraPanel;
 		public boolean statusPanel;
 
 		void needEverything() {
-			this.global = true;
+			this.map = true;
 			this.margin = true;
+			this.infoPanel = true;
 			this.extraPanel = true;
 			this.statusPanel = true;
 		}
 
 		boolean hasSomething() {
-			return pendingResize || global || margin || extraPanel || statusPanel;
+			return pendingResize || map || margin || infoPanel || extraPanel || statusPanel;
 		}
 	}
 }

@@ -28,7 +28,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author Clément Hurlin
  */
-public class EnglishMessages extends IMessages.Skeleton {
+public class EnglishMessages implements IMessages {
 
 	protected static final String[] bumpedIntoWall = { "The stone is cold", "This wall looks thick" };
 
@@ -200,8 +200,14 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
-	public String aSpecialStair(boolean arch) {
-		return arch ? "The starting arch" : "The dungeon's exit";
+	public String aSpecialStair(int width, boolean arch) {
+		if (arch) {
+			final String trial = "The starting arch";
+			return trial.length() <= width ? trial : "The entry";
+		} else {
+			final String trial = "The dungeon's exit";
+			return trial.length() <= width ? trial : "The exit";
+		}
 	}
 
 	@Override
@@ -860,19 +866,6 @@ public class EnglishMessages extends IMessages.Skeleton {
 	}
 
 	@Override
-	public String presentPotionKind(PotionKind pKind) {
-		switch (pKind) {
-		case HEALTH:
-			return "health";
-		case FURY:
-			return "fury";
-		case LIFE:
-			return "life";
-		}
-		throw Utils.newUnmatchedISE(pKind);
-	}
-
-	@Override
 	public String cellSize(int cellSize) {
 		return "Cell size: " + cellSize;
 	}
@@ -947,8 +940,23 @@ public class EnglishMessages extends IMessages.Skeleton {
 		return buf.toString();
 	}
 
-	@Override
-	public String presentWeaponKind(IWeapon.WeaponKind wkind) {
+	protected final String presentItemUsingType(Item ik) {
+		switch (ik.getItemKind()) {
+		case RUNIC:
+			return presentRunicKind(((IRunic) ik).getRunicKind());
+		case ARMOR:
+			return presentArmorKind(((IArmor) ik).getArmorKind());
+		case POTION:
+			return presentPotionKind(((Potion) ik).getPotionKind());
+		case WEAPON:
+			return presentWeaponKind(((IWeapon) ik).getWeaponKind());
+		case SHIELD:
+			return presentShieldKind(((Shield) ik).getShieldKind());
+		}
+		throw Utils.newUnmatchedISE(ik.getItemKind());
+	}
+
+	protected String presentWeaponKind(IWeapon.WeaponKind wkind) {
 		switch (wkind) {
 		case AXE:
 			return "axe";
@@ -970,8 +978,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 		throw Utils.newUnmatchedISE(wkind);
 	}
 
-	@Override
-	public String presentArmorKind(IArmor.ArmorKind akind) {
+	protected String presentArmorKind(IArmor.ArmorKind akind) {
 		switch (akind) {
 		case BANDED_MAIL:
 			return "banded mail";
@@ -987,6 +994,18 @@ public class EnglishMessages extends IMessages.Skeleton {
 			return "splint mail";
 		}
 		throw Utils.newUnmatchedISE(akind);
+	}
+
+	protected String presentPotionKind(PotionKind pKind) {
+		switch (pKind) {
+		case HEALTH:
+			return "health";
+		case FURY:
+			return "fury";
+		case LIFE:
+			return "life";
+		}
+		throw Utils.newUnmatchedISE(pKind);
 	}
 
 	@Override
@@ -1018,8 +1037,7 @@ public class EnglishMessages extends IMessages.Skeleton {
 		throw Utils.newUnmatchedISE(rkind);
 	}
 
-	@Override
-	public String presentShieldKind(Shield.ShieldKind sk) {
+	protected String presentShieldKind(Shield.ShieldKind sk) {
 		switch (sk) {
 		case LIGHT_SHIELD:
 			return "buckler";

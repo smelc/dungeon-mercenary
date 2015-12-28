@@ -51,7 +51,7 @@ final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver {
 				 */
 				final IGameMenusManager mm = game.getMenusManager();
 				mm.closeInventory();
-				this.inventoryPanel.game.rNeeds.global |= true;
+				this.inventoryPanel.game.rNeeds.map |= true;
 				/* Effectively clear the InventoryPanel */
 				this.inventoryPanel.game.render(Gdx.app.getGraphics().getDeltaTime());
 				mm.openUnequipMenu(this.inventoryPanel.player, item);

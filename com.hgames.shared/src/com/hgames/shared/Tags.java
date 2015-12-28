@@ -15,6 +15,8 @@ public class Tags {
 
 	public static final String MENUS = "menus";
 
+	public static final String STATUS = "bottom panel";
+
 	public static final String STORAGE = "storage";
 
 }

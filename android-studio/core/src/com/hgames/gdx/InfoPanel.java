@@ -1,8 +1,6 @@
 package com.hgames.gdx;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -12,8 +10,8 @@ import com.hgames.shared.SizeManager;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.panel.AbstractInfoPanel;
 
-import squidpony.panel.ISquidPanel;
-import squidpony.squidgrid.gui.gdx.SquidPanel;
+import squidpony.panel.ICombinedPanel;
+import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
 import squidpony.squidmath.Coord;
 
 /**
@@ -26,26 +24,9 @@ public class InfoPanel extends AbstractInfoPanel<Color> {
 	/**
 	 * @param backer
 	 */
-	public InfoPanel(Game<Color> game, ISquidPanel<Color> backer) {
+	public InfoPanel(Game<Color> game, ICombinedPanel<Color> backer) {
 		super(game.getColorCenter(), backer);
 		this.game = (GDXGame) game;
-	}
-
-	@Override
-	public void clearAll() {
-		/*
-		 * Without that, the info panel isn't cleared. InfoPanel#squidClear()
-		 * does not suffice.
-		 */
-		final ShapeRenderer sRender = new ShapeRenderer();
-		sRender.begin(ShapeType.Filled);
-		sRender.setColor(icf.get(0, 0, 0));
-		final SizeManager szm = game.getSizeManager();
-		final Coord bottomLeft = szm.getInfoPanelBottomLeft();
-		sRender.rect(bottomLeft.x, bottomLeft.y, szm.getInfoPanelCellsWidth() * szm.cellWidth,
-				szm.getInfoPanelCellsHeight() * szm.cellHeight);
-		sRender.end();
-		sRender.dispose();
 	}
 
 	/**
@@ -54,8 +35,9 @@ public class InfoPanel extends AbstractInfoPanel<Color> {
 	 * @param mil
 	 *            The {@link MapInputListener} in use.
 	 */
+	@SuppressWarnings("rawtypes")
 	public void setMapListener(final InputListener mil) {
-		((SquidPanel) backer).addListener(new InputListener() {
+		((GroupCombinedPanel) backer).addListener(new InputListener() {
 
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
@@ -89,6 +71,18 @@ public class InfoPanel extends AbstractInfoPanel<Color> {
 						button);
 			}
 		});
+	}
+
+	@SuppressWarnings("rawtypes")
+	@Override
+	protected int getWidth() {
+		return ((GroupCombinedPanel) backer).getGridWidth();
+	}
+
+	@SuppressWarnings("rawtypes")
+	@Override
+	protected int getHeight() {
+		return ((GroupCombinedPanel) backer).getGridHeight();
 	}
 
 }

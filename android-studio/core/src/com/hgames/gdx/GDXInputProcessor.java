@@ -104,7 +104,7 @@ public class GDXInputProcessor implements InputProcessor {
 			/* Redraw map */
 			game.putMapsForPlayers(true);
 			/* Request rendering */
-			game.getRenderingNeeds().global = true;
+			game.getRenderingNeeds().map = true;
 			return true;
 		}
 

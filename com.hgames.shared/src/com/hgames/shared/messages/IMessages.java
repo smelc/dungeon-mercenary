@@ -2,7 +2,6 @@ package com.hgames.shared.messages;
 
 import org.eclipse.jdt.annotation.Nullable;
 
-import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
@@ -12,7 +11,6 @@ import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
-import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
@@ -134,11 +132,14 @@ public interface IMessages {
 	public String comesFromTheStair(IAnimateElement ae, boolean down);
 
 	/**
+	 * @param width
+	 *            The number of characters available for display. The returned
+	 *            text should try to be shorter.
 	 * @param arch
 	 *            Whether it's the starting arch or the dungeon's exit.
 	 * @return "The starting arch" or "The dungeon's exit"
 	 */
-	public String aSpecialStair(boolean arch);
+	public String aSpecialStair(int width, boolean arch);
 
 	/**
 	 * @param down
@@ -394,48 +395,23 @@ public interface IMessages {
 	 */
 	public String someRunic(IRunic.RunicKind kind);
 
-	public String presentItemUsingType(Item ik);
+	/**
+	 * @param rkind
+	 * @return The noun phrase representing {@code rkind}.
+	 */
+	public String presentRunicKind(RunicKind rkind);
 
-	public String presentWeaponKind(IWeapon.WeaponKind wkind);
-
+	/**
+	 * @param mkind
+	 * @return The name of a monster, as a noun phrase. Examples include:
+	 *         "goblin", "kobold", and "goblin necromancer".
+	 */
 	public String presentMonsterKind(MKind mkind);
-
-	public String presentRunicKind(IRunic.RunicKind rkind);
-
-	public String presentShieldKind(ShieldKind sk);
-
-	public String presentArmorKind(IArmor.ArmorKind rkind);
 
 	public String presentPotionActionKind(PotionActionKind pak);
 
-	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind pak);
+	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak);
 
 	public String presentArmorActionKind(ArmorActionKind aak);
 
-	public String presentPotionKind(PotionKind pKind);
-
-	/**
-	 * A skeletal implementation.
-	 * 
-	 * @author Clément Hurlin
-	 */
-	public static abstract class Skeleton implements IMessages {
-
-		@Override
-		public final String presentItemUsingType(Item ik) {
-			switch (ik.getItemKind()) {
-			case RUNIC:
-				return presentRunicKind(((IRunic) ik).getRunicKind());
-			case ARMOR:
-				return presentArmorKind(((IArmor) ik).getArmorKind());
-			case POTION:
-				return presentPotionKind(((Potion) ik).getPotionKind());
-			case WEAPON:
-				return presentWeaponKind(((IWeapon) ik).getWeaponKind());
-			case SHIELD:
-				return presentShieldKind(((Shield) ik).getShieldKind());
-			}
-			throw Utils.newUnmatchedISE(ik.getItemKind());
-		}
-	}
 }
