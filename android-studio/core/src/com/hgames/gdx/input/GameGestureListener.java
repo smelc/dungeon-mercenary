@@ -5,9 +5,7 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.input.GestureDetector.GestureAdapter;
 import com.hgames.gdx.GDXGame;
-import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
-import com.hgames.shared.Tags;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
@@ -41,26 +39,12 @@ public class GameGestureListener extends GestureAdapter {
 
 	@Override
 	public boolean fling(float velocityX, float velocityY, int button) {
-		final long now = System.currentTimeMillis();
-		if (zoomSession.initialMsTime != 0 && Math.abs(now - zoomSession.initialMsTime) < 1000) {
-			Gdx.app.log(Tags.ANIMATIONS, "Dismiss fling right after zoom");
-			return false;
-		}
-		if (panSession.lastPanStop != 0 && Math.abs(now - panSession.lastPanStop) < 1000) {
-			Gdx.app.log(Tags.ANIMATIONS, "Dismiss fling right after pan");
-			return false;
-		}
-
-		final IGameMenusManager menusManager = game.getMenusManager();
-		if (menusManager.isResumeSaveQuitMenuOpen())
-			/* Close it */
-			menusManager.closeResumeSaveQuitMenu();
-		else
-			/* Open it */
-			menusManager.openResumeSaveQuitMenu(ofFling(velocityX, velocityY));
-
-		/* It got handled */
-		return true;
+		/*
+		 * At some point in the past, we were opening the Resume/Save/Quit menu.
+		 * But it was messing up with pan detection, hence the ON/OFF button was
+		 * added.
+		 */
+		return false;
 	}
 
 	@Override
@@ -83,7 +67,8 @@ public class GameGestureListener extends GestureAdapter {
 		final int cellSizeAccordingToCurrentZoom = cellSizeInitially
 				+ (chunks) * (distance < initialDistance ? -1 : 1);
 
-		Gdx.app.log(SquidTags.LAYOUT, "Cell size according to current zoom: " + cellSizeAccordingToCurrentZoom);
+		Gdx.app.log(SquidTags.LAYOUT,
+				"Cell size according to current zoom: " + cellSizeAccordingToCurrentZoom);
 
 		if (cellSizeNow != cellSizeAccordingToCurrentZoom) {
 			if (game.getSizeManager().acceptsCellSize(game, cellSizeAccordingToCurrentZoom)) {
@@ -190,6 +175,7 @@ public class GameGestureListener extends GestureAdapter {
 		return true;
 	}
 
+	@SuppressWarnings("unused")
 	private static Direction ofFling(float x, float y) {
 		if (Math.abs(y) < Math.abs(x))
 			return 0 < x ? Direction.RIGHT : Direction.LEFT;
@@ -205,6 +191,7 @@ public class GameGestureListener extends GestureAdapter {
 		float initialDistance;
 		int cellSizeInitially;
 		/** The time when {@link #cellSizeInitially} was set */
+		@SuppressWarnings("unused")
 		long initialMsTime;
 
 		ZoomSession(GDXGame g) {
@@ -228,6 +215,7 @@ public class GameGestureListener extends GestureAdapter {
 
 		private long lastPanMsTime;
 
+		@SuppressWarnings("unused")
 		private long lastPanStop;
 
 		private int initx;

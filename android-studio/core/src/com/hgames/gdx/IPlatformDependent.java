@@ -162,6 +162,7 @@ public interface IPlatformDependent {
 					out = new ObjectOutputStream(new BufferedOutputStream(os));
 					try {
 						out.writeObject(save);
+						Gdx.app.log(Tags.STORAGE, "Saved to " + fh.path());
 					} catch (IOException e) {
 						Gdx.app.log(Tags.STORAGE, "An error happened while saving to " + fh.path(), e);
 					}

@@ -13,6 +13,8 @@ public class Tags {
 
 	public static final String INFOS = "info";
 
+	public static final String LIFE_CYCLE = "lifecycle";
+
 	public static final String MENUS = "menus";
 
 	public static final String STATUS = "bottom panel";

@@ -26,6 +26,8 @@ public class StartupScreen extends AbstractMenuScreen {
 
 	protected boolean error = false;
 
+	protected boolean NEW_AND_CONTINUE = false;
+
 	public StartupScreen(ScreenInput<Color> si) {
 		super(si);
 		this.loadSave = ipd.hasSave();
@@ -45,7 +47,18 @@ public class StartupScreen extends AbstractMenuScreen {
 	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(3);
 		final Color color = hcc.getDefaultTextColor();
-		result.add(new IColoredString.Impl<Color>(loadSave ? msgs.continue_() : msgs.newGame(), color));
+		if (NEW_AND_CONTINUE) {
+			/*
+			 * We always propose to start a new game, even if there's a save.
+			 * This makes sure players can always play, even if loading the save
+			 * crashes.
+			 */
+			result.add(new IColoredString.Impl<Color>(msgs.newGame(), color));
+			if (loadSave)
+				result.add(new IColoredString.Impl<Color>(msgs.continue_(), color));
+		} else {
+			result.add(new IColoredString.Impl<Color>(loadSave ? msgs.continue_() : msgs.newGame(), color));
+		}
 		result.add(new IColoredString.Impl<Color>(msgs.credits(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.quit(), color));
 		return result;
@@ -71,18 +84,39 @@ public class StartupScreen extends AbstractMenuScreen {
 
 	@Override
 	protected void selectedButton(int i) {
-		if (i == 0) {
-			if (loadSave)
+		if (NEW_AND_CONTINUE) {
+			/*
+			 * I know that some of these tests on 'loadSave' are redundant, but
+			 * they make the code clearer
+			 */
+			if (i == 0) {
+				if (loadSave)
+					ipd.destroyCurrentSave();
+				/* This'll trigger the creation of a GameScreen */
+				dispose();
+			} else if (i == 1 && loadSave)
 				loadGame();
-			/* This'll trigger the creation of a GameScreen */
-			dispose();
-		} else if (i == 1)
-			credits();
-		else if (i == 2)
-			quit();
-		else
-			Gdx.app.log(SquidTags.SCREEN,
-					String.format("Unknown button index: %d in %s", i, getClass().getSimpleName()));
+			else if ((i == 1 && !loadSave) || (i == 2 && !loadSave))
+				credits();
+			else if ((i == 2 && !loadSave) || (i == 3 && !loadSave))
+				quit();
+			else
+				Gdx.app.log(SquidTags.SCREEN,
+						String.format("Unknown button index: %d in %s", i, getClass().getSimpleName()));
+		} else {
+			if (i == 0) {
+				if (loadSave)
+					loadGame();
+				/* This'll trigger the creation of a GameScreen */
+				dispose();
+			} else if (i == 1)
+				credits();
+			else if (i == 2)
+				quit();
+			else
+				Gdx.app.log(SquidTags.SCREEN,
+						String.format("Unknown button index: %d in %s", i, getClass().getSimpleName()));
+		}
 	}
 
 	protected void loadGame() {

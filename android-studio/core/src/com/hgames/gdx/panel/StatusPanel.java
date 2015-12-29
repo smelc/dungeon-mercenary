@@ -6,14 +6,21 @@ import java.util.List;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.badlogic.gdx.assets.AssetDescriptor;
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.input.MapInputListener;
+import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
+import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.InRightPartElement.DoorRPE;
 import com.hgames.shared.SizeManager;
@@ -35,12 +42,14 @@ import com.hgames.shared.panel.IStatusPanel;
 import squidpony.IColorCenter;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
 import squidpony.squidmath.Coord;
 
 /**
  * The panel that is below the map, that displays the player's information on
- * the left, and the monsters/items on the right.
+ * the left, and the monsters/items on the right. At the very left, it has the
+ * ON/OFF button that brings the {@link ResumeSaveQuitScreen}.
  * 
  * @author smelC
  */
@@ -64,6 +73,8 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	/** The height of this panel. */
 	protected int gridHeight;
 
+	protected boolean putOnOff = false;
+
 	protected StatusPanel(Game<T> game, IAnimateElement player) {
 		this.game = game;
 		this.player = player;
@@ -82,20 +93,38 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 
 		final int wdiv2 = w / 2;
 		if (wdiv2 * 2 == w) {
-			this.playerWidth = wdiv2;
+			/* -2 for the ON/OFF area */
+			this.playerWidth = wdiv2 - 2;
 			/* -1 for the center margin */
 			this.monstersWidth = wdiv2 - 1;
 		} else {
-			this.playerWidth = wdiv2;
+			/* -2 for the ON/OFF area */
+			this.playerWidth = wdiv2 - 2;
 			this.monstersWidth = wdiv2;
 		}
 
-		assert this.gridWidth == this.playerWidth + this.monstersWidth + 1;
+		assert this.gridWidth == 2 + this.playerWidth + 1 + this.monstersWidth;
 
 		/*
 		 * Cannot call put() yet, because panels aren't built. Panels cannot be
 		 * built, because the #game field hasn't been set in the subclass yet.
 		 */
+	}
+
+	public void drawPowerButton(Batch batch) {
+		if (putOnOff)
+			/* Done already */
+			return;
+
+		if (fg == null)
+			/* Cannot do */
+			return;
+
+		/* Do not use SquidPanel facility for images. This is simpler. */
+
+		batch.begin();
+		batch.draw(getPowerTextureRegion(), getX(), getY(), fg.cellWidth(), fg.cellWidth());
+		batch.end();
 	}
 
 	/**
@@ -108,11 +137,16 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 			initPanels();
 		}
 
-		putHealthBar(player, 0, 0, playerWidth);
+		putHealthBar(player, /* ON/OFF area */ 2, 0, playerWidth);
 	}
 
 	@Override
 	public void putRightPart(List<? extends InRightPartElement> elements) {
+		if (bg == null) {
+			assert fg == null;
+			initPanels();
+		}
+
 		final int nb = elements.size();
 		if (nb <= gridHeight) {
 			/* Display them vertically */
@@ -141,8 +175,11 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 								final int margin = c == nbColumns - 1 ? 0 : 1;
 								final InRightPartElement e = elements.get(j);
 								final int pwidth = columnWidth - margin;
-								/* +1 for the player/monster margin */
-								final int px = playerWidth + c * columnWidth + 1;
+								/*
+								 * +2 for the ON/OFF area (+1 for the
+								 * player/monster margin)<-unneeded
+								 */
+								final int px = 2 + playerWidth + (c * columnWidth);
 								putElement(e, px, y, pwidth);
 								j++;
 							}
@@ -186,7 +223,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 			public void touchUp(InputEvent event, float gdxx, float gdxy, int pointer, int button) {
 				/*
 				 * We wanna forward to the map input listener, exactly as if it
-				 * was larger and the player clicked in its low area.
+				 * was larger and the player clicked in its low area. Except for the ON/OFF button.
 				 */
 				final Coord last = getLastBotLeftMapCellDrawn();
 				if (last == null)
@@ -194,10 +231,20 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 					return;
 				final SizeManager sizeManager = game.getSizeManager();
 				/* (gdxx,gdxy) is in libgdx coordinates, let's convert it */
-				final int x = MathUtils.round(gdxx / sizeManager.cellWidth);
-				final int y = MathUtils.round(gdxy / sizeManager.cellHeight);
-				/* last.y + y: in Squid coordinates, a lower y is larger */
-				mil.touchUp(event, last.x + x, last.y + y, pointer, button);
+				final int x = MathUtils.floor(gdxx / sizeManager.cellWidth);
+				final int y = MathUtils.floor(gdxy / sizeManager.cellHeight);
+				if (x == 0 && y == 0) {
+					Global.log(Tags.MENUS, "Receiving touch up on Power button");
+					/* The ON/OFF button */
+					final IGameMenusManager mm = game.getMenusManager();
+					if (!mm.isResumeSaveQuitMenuOpen()) {
+						mm.closeAnyMenu();
+						mm.openResumeSaveQuitMenu(Direction.NONE);
+					}
+				} else {
+					/* last.y + y: in Squid coordinates, a lower y is larger */
+					mil.touchUp(event, last.x + x, last.y + y, pointer, button);
+				}
 			}
 		});
 	}
@@ -220,8 +267,8 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	 */
 	private void putRightPartVertically(int x, int width, Collection<? extends InRightPartElement> monsters) {
 		final Iterator<? extends InRightPartElement> it = monsters.iterator();
-		/* +1 for the player/monster margin */
-		final int px = playerWidth + x + 1;
+		/* +2 for the ON/OFF area +1 for the player/monster margin */
+		final int px = 2 + playerWidth + x + 1;
 		int y = 0;
 		while (it.hasNext() && y < gridHeight) {
 			final InRightPartElement next = it.next();
@@ -428,6 +475,8 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		if (nbCells <= 0)
 			/* Should not happen */
 			return;
+		if (nbCells <= 1)
+			return;
 
 		final @Nullable ILevelColors<T> levelColors = game.getColorCenter().getLevelColors();
 		if (levelColors == null)
@@ -505,16 +554,12 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 						l <= nbCells ? healthString : String.valueOf(ae.getSymbol()), icc.getWhite());
 		} else {
 			/* A monster */
-			final String name = game.getGlobal().messages.presentMonsterKind(ae.getMonsterKind());
-			final int nl = name.length();
-			final int l = nl + 2;
-			if (l <= nbCells) {
-				/* Display name of monster */
-				putFG(x + ((nbCells - nl) / 2), y, name, icc.getWhite());
-			} else if (1 < nbCells) {
-				/* Display character */
-				putFG(x + 1, y, ae.getSymbol(), icc.getWhite());
+			String name = game.getGlobal().messages.presentMonsterKind(ae.getMonsterKind());
+			if (nbCells < name.length()) {
+				name = name.substring(0, nbCells - 1);
+				name += '…';
 			}
+			putFG(x + ((nbCells - name.length()) / 2), y, name, icc.getWhite());
 		}
 	}
 
@@ -528,6 +573,8 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	 * @return A panel of the given size.
 	 */
 	protected abstract ISquidPanel<T> buildPanel(int width, int height);
+
+	protected abstract TextureRegion getPowerTextureRegion();
 
 	/**
 	 * @author smelC
@@ -544,6 +591,15 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		@Override
 		protected ISquidPanel<Color> buildPanel(int width, int height) {
 			return gdxGame.buildSquidPanel(width, height, gdxGame.getAlreadyAllocatedTCF());
+		}
+
+		@Override
+		protected TextureRegion getPowerTextureRegion() {
+			final AssetManager assetManager = gdxGame.gameScreen.getPanelbuilder().assetManager;
+			final AssetDescriptor<Texture> ad = new AssetDescriptor<Texture>("power.png", Texture.class);
+			assetManager.load(ad);
+			assetManager.finishLoading();
+			return new TextureRegion(assetManager.get(ad));
 		}
 
 	}

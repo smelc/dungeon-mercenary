@@ -24,6 +24,7 @@ import com.hgames.shared.persistent.Save;
 import com.hgames.shared.player.KillList;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.gui.gdx.SquidPanelBuilder;
 import squidpony.squidmath.RNG;
 
 /**
@@ -81,12 +82,19 @@ public class GameScreen extends AbstractScreen<Color> {
 
 	@Override
 	public void pause() {
+		/* Let's make a defensive save */
+		ipd.save(game.toSave());
 		game.pause();
 	}
 
 	@Override
 	public void resume() {
 		game.resume();
+	}
+
+	@Override
+	public SquidPanelBuilder getPanelbuilder() {
+		return (SquidPanelBuilder) ipb;
 	}
 
 	@Override

@@ -58,7 +58,7 @@ import squidpony.squidmath.Coord;
 public final class GDXGame extends Game<Color> {
 
 	/** The containing screen */
-	final GameScreen gameScreen;
+	public final GameScreen gameScreen;
 
 	protected Stage stage = buildStage();
 
@@ -172,6 +172,8 @@ public final class GDXGame extends Game<Color> {
 			rNeeds.margin = false;
 		}
 
+		final Batch batch = stage.getBatch();
+
 		if (rNeeds.extraPanel && menus.extraPanel != null) {
 			final Actor sub;
 
@@ -180,7 +182,6 @@ public final class GDXGame extends Game<Color> {
 			else
 				sub = null;
 
-			final Batch batch = stage.getBatch();
 			batch.begin();
 			if (sub == null)
 				menus.extraPanel.draw(batch, 0);
@@ -192,7 +193,6 @@ public final class GDXGame extends Game<Color> {
 		}
 
 		if (rNeeds.statusPanel || rNeeds.map) {
-			final Batch batch = stage.getBatch();
 			batch.begin();
 			statusPanel.draw(batch, 0);
 			batch.end();
@@ -202,15 +202,15 @@ public final class GDXGame extends Game<Color> {
 
 		if (rNeeds.infoPanel || rNeeds.map) {
 			infoPanel.put();
-			final Batch batch = stage.getBatch();
 			batch.begin();
 			infoGCP.draw(batch, 0);
 			batch.end();
 			rNeeds.infoPanel = false;
 		}
 
+		statusPanel.drawPowerButton(batch);
+
 		if (rNeeds.map) {
-			final Batch batch = stage.getBatch();
 			batch.begin();
 			mapGroup.draw(batch, 0);
 			batch.end();
@@ -596,15 +596,12 @@ public final class GDXGame extends Game<Color> {
 		}
 
 		{
-			/* Same remark as above ? */
-			final Group g = new Group();
 			final Coord statusPanelBottomLeft = sizeManager.getStatusPanelBottomLeft();
-			g.setPosition(statusPanelBottomLeft.x, statusPanelBottomLeft.y);
-			g.addActor(statusPanel);
+			statusPanel.setPosition(statusPanelBottomLeft.x, statusPanelBottomLeft.y);
 
 			statusPanel.setMapListener(hip.getDelegate());
 
-			stage.addActor(g);
+			stage.addActor(statusPanel);
 		}
 
 		rNeeds.map = true;

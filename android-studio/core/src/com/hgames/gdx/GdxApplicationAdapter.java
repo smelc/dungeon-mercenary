@@ -14,6 +14,7 @@ import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.gdx.screen.AbstractScreen.ScreenInput;
 import com.hgames.gdx.screen.StartupScreen;
 import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 
@@ -87,6 +88,13 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			screen.render(delta);
 		} else
 			screen.render(delta);
+	}
+
+	@Override
+	public void pause() {
+		Global.log(Tags.LIFE_CYCLE, "Receiving a PAUSE event");
+		if (screen != null)
+			screen.pause();
 	}
 
 	@Override
