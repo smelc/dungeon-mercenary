@@ -503,9 +503,9 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	protected AbstractInfoPanel<Color> buildInfoPanel(int width, int height) {
-		final SquidPanel bg = buildSquidPanel(width, height, getAlreadyAllocatedTCF());
-		final SquidPanel fg = buildSquidPanel(width, height, getAlreadyAllocatedTCF());
+	protected AbstractInfoPanel<Color> buildInfoPanel(int width, int height, int cellWidth, int cellHeight) {
+		final SquidPanel bg = buildSquidPanel(width, height, cellWidth, cellHeight, getAlreadyAllocatedTCF());
+		final SquidPanel fg = buildSquidPanel(width, height, cellWidth, cellHeight, getAlreadyAllocatedTCF());
 		infoGCP = new GroupCombinedPanel<Color>(bg, fg);
 		return new InfoPanel(this, infoGCP);
 	}
@@ -629,13 +629,25 @@ public final class GDXGame extends Game<Color> {
 	 *            The panel width, in number of cells.
 	 * @param panelHeight
 	 *            The panel height, in number of cells.
+	 * @param cellWidth
+	 *            The cell width to use, or something negative to let this
+	 *            method choose.
+	 * @param cellHeight
+	 *            The cell height to use, or something negative to let this
+	 *            method choose.
 	 * @param tcf
 	 *            The {@link TextCellFactory} to use, or {@code null} if none.
 	 * @return A freshly brewed panel.
 	 */
+	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight, int cellWidth, int cellHeight,
+			@Nullable TextCellFactory tcf) {
+		final int cw = cellWidth < 0 ? sizeManager.cellWidth : cellWidth;
+		final int ch = cellHeight < 0 ? sizeManager.cellHeight : cellHeight;
+		return getPanelBuilder().buildByCells(panelWidth, panelHeight, cw, ch, tcf);
+	}
+
 	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight, @Nullable TextCellFactory tcf) {
-		return getPanelBuilder().buildByCells(panelWidth, panelHeight, sizeManager.cellWidth,
-				sizeManager.cellHeight, tcf);
+		return buildSquidPanel(panelWidth, panelHeight, -1, -1, tcf);
 	}
 
 	/**

@@ -20,7 +20,9 @@ public class SizeManager implements Serializable {
 	/** Whether the layout is for a wide screen, or a tall screen */
 	public final boolean wide;
 
+	/** The width of cells in the map and the status panel */
 	public final int cellWidth;
+	/** The height of cells in the map and the status panel */
 	public final int cellHeight;
 
 	/** The margin that is all along painted black, on the left */
@@ -125,16 +127,16 @@ public class SizeManager implements Serializable {
 		assert botMargin + statusPanelMapMarginHeight + (getVerticalVisibleCells() * cellHeight)
 				+ topMargin == screenHeight;
 
-		assert getVerticalVisibleCells() == getVisibleVerticallCellsOfMap() + getInfoPanelCellsHeight()
+		assert getVerticalVisibleCells() == getVisibleVerticallCellsOfMap() + getInfoPanelVerticallCells(true)
 				+ getStatusPanelCellsHeight() : String.format(
 						"Number of vertical cells: %d. It differs from %d + %d + %d (number of vertical map cells + info panel height + status panel height)",
-						getVerticalVisibleCells(), getVisibleVerticallCellsOfMap(), getInfoPanelCellsHeight(),
-						getStatusPanelCellsHeight());
+						getVerticalVisibleCells(), getVisibleVerticallCellsOfMap(),
+						getInfoPanelVerticallCells(true), getStatusPanelCellsHeight());
 
 		assert leftMargin + (getVisibleHorizontalCellsOfMap() * cellWidth) + rightMargin == screenWidth;
-		assert botMargin + statusPanelMapMarginHeight
-				+ ((getVisibleVerticallCellsOfMap() + getInfoPanelCellsHeight() + getStatusPanelCellsHeight())
-						* cellHeight)
+		assert botMargin
+				+ statusPanelMapMarginHeight + ((getVisibleVerticallCellsOfMap()
+						+ getInfoPanelVerticallCells(true) + getStatusPanelCellsHeight()) * cellHeight)
 				+ topMargin == screenHeight;
 	}
 
@@ -145,7 +147,8 @@ public class SizeManager implements Serializable {
 	public int getVisibleVerticallCellsOfMap() {
 		final int nbCells = getVerticalVisibleCells();
 
-		return Math.min(nbCells - (getInfoPanelCellsHeight() + getStatusPanelCellsHeight()), MAP_HEIGHT);
+		return Math.min(nbCells - (getInfoPanelVerticallCells(true) + getStatusPanelCellsHeight()),
+				MAP_HEIGHT);
 	}
 
 	/**
@@ -165,23 +168,64 @@ public class SizeManager implements Serializable {
 	}
 
 	/**
+	 * @param inMapSize
+	 *            Whether the returned number is in terms of the cell size of
+	 *            the map, or in terms of the info panel.
 	 * @return The number of cells (vertically) of the info panel.
 	 */
-	public int getInfoPanelCellsHeight() {
-		final int nbCells = getVerticalVisibleCells();
-		if (nbCells <= 12)
-			return wide ? 1 : 2;
-		else if (nbCells <= 24)
-			return wide ? 2 : 3;
-		else
-			return wide ? 3 : INFO_PANEL_MAX_HEIGHT;
+	public int getInfoPanelVerticallCells(boolean inMapSize) {
+		if (inMapSize) {
+			final int nbCells = getVerticalVisibleCells();
+			if (nbCells <= 12)
+				return wide ? 1 : 2;
+			else if (nbCells <= 24)
+				return wide ? 2 : 3;
+			else
+				return wide ? 3 : INFO_PANEL_MAX_HEIGHT;
+		} else {
+			return getMultiplier() * getInfoPanelVerticallCells(true);
+		}
 	}
 
 	/**
+	 * @param inMapSize
+	 *            Whether the returned number is in terms of the cell size of
+	 *            the map, or in terms of the info panel.
 	 * @return The number of cells (horizontally) of the info panel.
 	 */
-	public int getInfoPanelCellsWidth() {
-		return getHorizontalVisibleCells();
+	public int getInfoPanelHorizontalCells(boolean inMapSize) {
+		final int base = getHorizontalVisibleCells();
+		return (inMapSize ? 1 : getMultiplier()) * base;
+	}
+
+	/**
+	 * @return The width of a cell of the info panel.
+	 */
+	public int getInfoPanelCellWidth() {
+		final int res = cellWidth / getMultiplier();
+		// TODO CH Do margins when returning - 1
+		return Utils.isEven(res) ? res : res - 1;
+	}
+
+	/**
+	 * @return The height of a cell of the info panel.
+	 */
+	public int getInfoPanelCellHeight() {
+		final int res = cellHeight / getMultiplier();
+		// TODO CH Do margins when returning - 1
+		return Utils.isEven(res) ? res : res - 1;
+	}
+
+	/*
+	 * This method must be so that a font is available. Because we have fonts
+	 * from sizes 6 to 50 (6 <= 18/2 and 6 <= 34/3), this holds.
+	 */
+	private int getMultiplier() {
+		if (cellHeight <= 28)
+			/* Small already, do not change it */
+			return 1;
+		else
+			return 2;
 	}
 
 	/**
@@ -312,14 +356,14 @@ public class SizeManager implements Serializable {
 		return new SizeManager(Coord.get(screenWidth, screenHeight), cellWidth + (plus ? off : -off));
 	}
 
-	private static int determineCellWidth(Coord screenSize, int desiredMapCellSize) {
-		int cellSize = desiredMapCellSize;
+	private static int determineCellWidth(Coord screenSize, int desiredCellSize) {
+		int cellSize = desiredCellSize;
 
 		if (fits(screenSize, cellSize))
 			return cellSize;
 		else {
 			/* Try to decrease cell size */
-			int current = Utils.isEven(desiredMapCellSize) ? desiredMapCellSize : desiredMapCellSize++;
+			int current = Utils.isEven(desiredCellSize) ? desiredCellSize : desiredCellSize++;
 			while (MIN_MAP_CELL_SIZE <= current) {
 				current -= 2;
 				if (fits(screenSize, current))
@@ -333,14 +377,6 @@ public class SizeManager implements Serializable {
 	}
 
 	/**
-	 * The most minimal wide layout is the following (high screen):
-	 * 
-	 * <p>
-	 * A column on the left for the health bar and 6 horizontal map cells.
-	 * </p>
-	 * 
-	 * <hr/>
-	 * 
 	 * The most minimal high layout is the following (wide screen):
 	 * 
 	 * <p>
@@ -353,17 +389,8 @@ public class SizeManager implements Serializable {
 	 * @return Whether {@code mapCellSize} fits the smallest layout for
 	 *         {@code screenSize}.
 	 */
-	/* We need at least 7 cells wide and 8 cells height */
+	/* We need at least 8 cells height */
 	private static boolean fits(Coord screenSize, int mapCellSize) {
-		final int minPixels;
-		if (screenSize.x < screenSize.y) {
-			/* 'High' setup */
-			minPixels = mapCellSize * 7;
-			return minPixels <= screenSize.x;
-		} else {
-			/* 'Wide setup */
-			minPixels = mapCellSize * 7;
-			return minPixels <= screenSize.y * 8;
-		}
+		return mapCellSize * 8 <= screenSize.y;
 	}
 }
