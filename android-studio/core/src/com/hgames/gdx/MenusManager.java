@@ -66,7 +66,7 @@ public class MenusManager implements IGameMenusManager {
 
 		/* -1 to always be able to put a margin */
 		final int maxWidth = sizeManager.getVisibleHorizontalCellsOfMap() - 1;
-		final int maxHeight = sizeManager.getVisibleVerticallCellsOfMap() - 1;
+		final int maxHeight = sizeManager.getVisibleVerticalCellsOfMap() - 1;
 
 		/* Push the new panels */
 		final InventoryPanel inventoryPanel = new InventoryPanel(game, player, maxWidth, maxHeight, content);
@@ -275,7 +275,7 @@ public class MenusManager implements IGameMenusManager {
 		final SizeManager sizeManager = game.getSizeManager();
 		final Coord mapBottomLeft = sizeManager.getMapBottomLeft();
 
-		final int maxHeight = sizeManager.getVisibleVerticallCellsOfMap() - 1;
+		final int maxHeight = sizeManager.getVisibleVerticalCellsOfMap() - 1;
 
 		/*
 		 * We want the inventory to be aligned in the map's top left corner

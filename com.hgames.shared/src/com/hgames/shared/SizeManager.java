@@ -33,24 +33,24 @@ public class SizeManager implements Serializable {
 	/** The margin that is all along painted black, at the top */
 	public final int topMargin;
 
-	/**
-	 * The margin that is screen-wide, in between the status panel and the map
-	 * panel
-	 */
+	/** A map-wide margin, in between the status panel and the map panel */
 	public final int statusPanelMapMarginHeight;
+
+	/** A map-wide margin, in between the map and the info panel. */
+	public final int mapInfoPanelMarginHeight;
 
 	/** The margin that is all along painted black, at the bottom */
 	public final int botMargin;
 
 	/**
 	 * The width of the map. It may not be entirely visible (see
-	 * {@link #getHorizontalVisibleCells()}).
+	 * {@link #getFullScreenHorizontalCells()}).
 	 */
 	public static final int MAP_WIDTH = 60;
 
 	/**
 	 * The height of the map. It may not be entirely visible (see
-	 * {@link #getVerticalVisibleCells()}).
+	 * {@link #getFullScreenVerticalCells()}).
 	 */
 	public static final int MAP_HEIGHT = 30;
 
@@ -96,58 +96,68 @@ public class SizeManager implements Serializable {
 		/* Cells are always squares for now */
 		this.cellHeight = this.cellWidth;
 
-		int totalVerticalMargin = screenSize.y - (getVerticalVisibleCells() * cellHeight);
+		int totalVerticalMargin = screenSize.y - (getAllElementsVerticallCells() * cellHeight);
 		if (totalVerticalMargin < 0)
 			throw new IllegalStateException("Computation of layout is wrong");
 		{
 			if (totalVerticalMargin == 0) {
 				this.botMargin = 0;
 				this.topMargin = 0;
-				/* I'm sad for this one */
 				this.statusPanelMapMarginHeight = 0;
-			} else {
-				totalVerticalMargin--;
+				this.mapInfoPanelMarginHeight = 0;
+			} else if (totalVerticalMargin == 1) {
+				totalVerticalMargin = 0;
 				this.statusPanelMapMarginHeight = 1;
+				this.mapInfoPanelMarginHeight = 0;
 				this.botMargin = totalVerticalMargin / 2;
 				this.topMargin = Utils.isEven(totalVerticalMargin) ? totalVerticalMargin / 2
-						: totalVerticalMargin / 2 + 1;
+						: (totalVerticalMargin / 2) + 1;
+			} else {
+				totalVerticalMargin -= 2;
+				this.statusPanelMapMarginHeight = 1;
+				this.mapInfoPanelMarginHeight = 1;
+				this.botMargin = totalVerticalMargin / 2;
+				this.topMargin = Utils.isEven(totalVerticalMargin) ? totalVerticalMargin / 2
+						: (totalVerticalMargin / 2) + 1;
 			}
 		}
 
-		final int totalHorizontalMargin = screenSize.x - (getHorizontalVisibleCells() * cellWidth);
+		final int totalHorizontalMargin = screenSize.x - (getAllElementsHorizontalCells() * cellWidth);
 		if (totalHorizontalMargin < 0)
 			throw new IllegalStateException("Computation of layout is wrong");
 		this.leftMargin = totalHorizontalMargin / 2;
 		this.rightMargin = Utils.isEven(totalHorizontalMargin) ? leftMargin : leftMargin + 1;
 
-		assert getTotalWidth() <= screenWidth;
-		assert getTotalHeight() <= screenHeight;
+		assert getFullScreenHorizontalCells() * cellWidth <= screenWidth;
+		assert getFullScreenVerticalCells() * cellHeight <= screenHeight;
 
-		assert leftMargin + (getHorizontalVisibleCells() * cellWidth) + rightMargin == screenWidth;
-		assert botMargin + statusPanelMapMarginHeight + (getVerticalVisibleCells() * cellHeight)
-				+ topMargin == screenHeight;
+		assert leftMargin + (getAllElementsHorizontalCells() * cellWidth) + rightMargin == screenWidth;
+		assert botMargin + statusPanelMapMarginHeight + (getAllElementsVerticallCells() * cellHeight)
+				+ mapInfoPanelMarginHeight + topMargin == screenHeight;
 
-		assert getVerticalVisibleCells() == getVisibleVerticallCellsOfMap() + getInfoPanelVerticallCells(true)
-				+ getStatusPanelCellsHeight() : String.format(
+		assert getAllElementsVerticallCells() == getVisibleVerticalCellsOfMap()
+				+ getInfoPanelVerticallCells(true) + getStatusPanelVerticalCells() : String.format(
 						"Number of vertical cells: %d. It differs from %d + %d + %d (number of vertical map cells + info panel height + status panel height)",
-						getVerticalVisibleCells(), getVisibleVerticallCellsOfMap(),
-						getInfoPanelVerticallCells(true), getStatusPanelCellsHeight());
+						getFullScreenVerticalCells(), getVisibleVerticalCellsOfMap(),
+						getInfoPanelVerticallCells(true), getStatusPanelVerticalCells());
 
 		assert leftMargin + (getVisibleHorizontalCellsOfMap() * cellWidth) + rightMargin == screenWidth;
-		assert botMargin
-				+ statusPanelMapMarginHeight + ((getVisibleVerticallCellsOfMap()
-						+ getInfoPanelVerticallCells(true) + getStatusPanelCellsHeight()) * cellHeight)
-				+ topMargin == screenHeight;
+		assert botMargin + statusPanelMapMarginHeight
+				+ ((getVisibleVerticalCellsOfMap() + getInfoPanelVerticallCells(true)
+						+ getStatusPanelVerticalCells()) * cellHeight)
+				+ mapInfoPanelMarginHeight + topMargin == screenHeight;
+
+		// log();
 	}
 
 	/**
 	 * @return The number of cells of the maps that are visible vertically, now.
 	 */
 	/* If this method is changed, then so should be #getInfoPanelHeight() */
-	public int getVisibleVerticallCellsOfMap() {
-		final int nbCells = getVerticalVisibleCells();
+	public int getVisibleVerticalCellsOfMap() {
+		final int nbCells = getFullScreenVerticalCells();
 
-		return Math.min(nbCells - (getInfoPanelVerticallCells(true) + getStatusPanelCellsHeight()),
+		return Math.min(nbCells - (getInfoPanelVerticallCells(true) + getStatusPanelVerticalCells()),
 				MAP_HEIGHT);
 	}
 
@@ -156,7 +166,7 @@ public class SizeManager implements Serializable {
 	 *         now.
 	 */
 	public int getVisibleHorizontalCellsOfMap() {
-		return Math.min(getHorizontalVisibleCells(), MAP_WIDTH);
+		return Math.min(getFullScreenHorizontalCells(), MAP_WIDTH);
 	}
 
 	/**
@@ -164,7 +174,7 @@ public class SizeManager implements Serializable {
 	 */
 	public Coord getMapBottomLeft() {
 		return Coord.get(leftMargin, botMargin).translate(0,
-				(getStatusPanelCellsHeight() * cellHeight) + statusPanelMapMarginHeight);
+				(getStatusPanelVerticalCells() * cellHeight) + statusPanelMapMarginHeight);
 	}
 
 	/**
@@ -175,7 +185,7 @@ public class SizeManager implements Serializable {
 	 */
 	public int getInfoPanelVerticallCells(boolean inMapSize) {
 		if (inMapSize) {
-			final int nbCells = getVerticalVisibleCells();
+			final int nbCells = getFullScreenVerticalCells();
 			if (nbCells <= 12)
 				return wide ? 1 : 2;
 			else if (nbCells <= 24)
@@ -194,7 +204,7 @@ public class SizeManager implements Serializable {
 	 * @return The number of cells (horizontally) of the info panel.
 	 */
 	public int getInfoPanelHorizontalCells(boolean inMapSize) {
-		final int base = getHorizontalVisibleCells();
+		final int base = Math.min(MAP_WIDTH, getFullScreenHorizontalCells());
 		return (inMapSize ? 1 : getMultiplier()) * base;
 	}
 
@@ -234,14 +244,14 @@ public class SizeManager implements Serializable {
 	 */
 	public Coord getInfoPanelBottomLeft() {
 		final Coord mapLeft = getMapBottomLeft();
-		return mapLeft.translate(0, getVisibleVerticallCellsOfMap() * cellHeight);
+		return mapLeft.translate(0, (getVisibleVerticalCellsOfMap() * cellHeight) + mapInfoPanelMarginHeight);
 	}
 
 	/**
 	 * @return The number of cells (vertically) of the status panel.
 	 */
-	public int getStatusPanelCellsHeight() {
-		final int nbCells = getVerticalVisibleCells();
+	public int getStatusPanelVerticalCells() {
+		final int nbCells = getFullScreenVerticalCells();
 		if (nbCells <= 12)
 			return wide ? 1 : 2;
 		else if (nbCells <= 24)
@@ -253,8 +263,8 @@ public class SizeManager implements Serializable {
 	/**
 	 * @return The number of cells (horizontally) of the status panel.
 	 */
-	public int getStatusPanelCellsWidth() {
-		return getHorizontalVisibleCells();
+	public int getStatusPanelHorizontalCells() {
+		return getVisibleHorizontalCellsOfMap();
 	}
 
 	/**
@@ -269,34 +279,34 @@ public class SizeManager implements Serializable {
 	 * @return The total number of cells, horizontally. Includes the map and
 	 *         every other elements.
 	 */
-	public int getHorizontalVisibleCells() {
+	public int getFullScreenHorizontalCells() {
 		final double ratio = screenWidth / cellWidth;
 		return (int) Math.floor(ratio);
 	}
 
 	/**
-	 * @return The total number of cells, vertically. Includes the map and every
-	 *         other elements.
+	 * @return The total number of cells, vertically. It is very dumb, it is
+	 *         just the screen's height divided by the cells height.
 	 */
-	public int getVerticalVisibleCells() {
+	public int getFullScreenVerticalCells() {
 		final double ratio = screenHeight / cellHeight;
 		return (int) Math.floor(ratio);
 	}
 
 	/**
-	 * @return The total height of all elements, in pixels. Smaller or equal to
-	 *         {@link #screenHeight}. Doesn't include margins.
+	 * @return The number of cells that UI elements span, vertically; given
+	 *         cells of size {@link #cellHeight}.
 	 */
-	public int getTotalHeight() {
-		return getVerticalVisibleCells() * cellHeight;
+	public int getAllElementsVerticallCells() {
+		return getStatusPanelVerticalCells() + getVisibleVerticalCellsOfMap()
+				+ getInfoPanelVerticallCells(true);
 	}
 
 	/**
-	 * @return The total width of all elements, in pixels. Smaller or equal to
-	 *         {@link #screenWidth}. Doesn't include margins.
+	 * @return The number of cells that UI elements span.
 	 */
-	public int getTotalWidth() {
-		return getHorizontalVisibleCells() * cellWidth;
+	public int getAllElementsHorizontalCells() {
+		return getStatusPanelHorizontalCells();
 	}
 
 	public int getStatusPanelMapMarginHeight() {
@@ -338,7 +348,7 @@ public class SizeManager implements Serializable {
 	public void log() {
 		System.out.println(String.format("Screen size: %dx%d", screenWidth, screenHeight));
 		System.out.println(String.format("Displaying %d map cells horizontally and %d map cells vertically",
-				getHorizontalVisibleCells(), getVerticalVisibleCells()));
+				getFullScreenHorizontalCells(), getFullScreenVerticalCells()));
 		System.out.println(String.format("Margins (in pixels): left:%d, right:%d, top:%d, bottom:%d",
 				leftMargin, rightMargin, topMargin, botMargin));
 	}

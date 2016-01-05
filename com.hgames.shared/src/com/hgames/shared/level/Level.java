@@ -448,7 +448,7 @@ public class Level<T> implements Serializable {
 	 * @param layers
 	 *            Layers whose size is
 	 *            {@link SizeManager#getVisibleHorizontalCellsOfMap()} and
-	 *            {@link SizeManager#getVisibleVerticallCellsOfMap()}.
+	 *            {@link SizeManager#getVisibleVerticalCellsOfMap()}.
 	 */
 	public void setLayers(Level.Layers<T> layers) {
 		this.layers = layers;

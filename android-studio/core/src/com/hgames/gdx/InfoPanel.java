@@ -15,7 +15,7 @@ import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
 import squidpony.squidmath.Coord;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public class InfoPanel extends AbstractInfoPanel<Color> {
 
@@ -67,7 +67,7 @@ public class InfoPanel extends AbstractInfoPanel<Color> {
 				/*
 				 * last.y - ...: in Squid coordinates, a higher y is smaller
 				 */
-				mil.touchUp(event, last.x + x, last.y - (szm.getVisibleVerticallCellsOfMap() + y), pointer,
+				mil.touchUp(event, last.x + x, last.y - (szm.getVisibleVerticalCellsOfMap() + y), pointer,
 						button);
 			}
 		});

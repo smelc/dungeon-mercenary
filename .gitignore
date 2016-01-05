@@ -6,3 +6,10 @@ android-studio/html/
 android-studio/ios/
 com.hgames.awt.andmyaxe/bin/
 com.hgames.shared/bin/
+com.hgames.gdx.desktop/gdx-backend-gwt-sources.jar
+com.hgames.gdx.desktop/gdx-backend-lwjgl-natives.jar
+com.hgames.gdx.desktop/gdx-backend-lwjgl-sources.jar
+com.hgames.gdx.desktop/gdx-backend-lwjgl.jar
+com.hgames.gdx.desktop/gdx-natives.jar
+com.hgames.gdx/gdx.jar
+com.hgames.gdx/gdx-sources.jar

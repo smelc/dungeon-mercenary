@@ -5,8 +5,10 @@ import java.util.concurrent.TimeUnit;
 
 import org.eclipse.jdt.annotation.Nullable;
 
+import com.badlogic.gdx.Application.ApplicationType;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.color.ColorCenter;
@@ -27,7 +29,7 @@ import squidpony.squidmath.Coord;
  */
 public final class GdxApplicationAdapter extends ApplicationAdapter {
 
-	protected final IPlatformDependent ipd;
+	public final IPlatformDependent ipd;
 
 	protected final HColorCenter<Color> colorCenter = new ColorCenter();
 	protected final IPanelBuilder ipb;
@@ -38,6 +40,8 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	protected int desiredCellSize = -1;
 	protected int chosenCellSize;
+
+	protected boolean initialRender = true;
 
 	public GdxApplicationAdapter() {
 		this.ipd = new IPlatformDependent.Impl("ama");
@@ -60,24 +64,27 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	@Override
 	public void create() {
-		final int screenWidth = Gdx.graphics.getWidth();
-		final int screenHeight = Gdx.graphics.getHeight();
-
-		final @Nullable Properties properties = ipd.getPreferences();
-		desiredCellSize = IPlatformDependent.Impl.getDesiredCellSize(properties);
-		if (-1 != desiredCellSize) {
-			Gdx.app.log(SquidTags.LAYOUT, "Loaded stored desired cell size: " + desiredCellSize);
-		}
-
-		chosenCellSize = chooseCellSize(desiredCellSize, screenWidth, screenHeight);
-		screenSize = Coord.get(screenWidth, screenHeight);
-		screen = new StartupScreen(new ScreenInput<Color>(ipd, screenSize, chosenCellSize, colorCenter, ipb));
+		/*
+		 * Done in resize(), as a call to create() is always followed by a call
+		 * to resize(). This avoids creating a StartupScreen that gets disposed
+		 * right away.
+		 */
 	}
 
 	@Override
 	public void render() {
+		if (screen == null) {
+			Global.log(SquidTags.SCREEN, "Unexpected state in " + getClass().getSimpleName()
+					+ ": no screen. Recovering by creating the startup screen.");
+			/* This will allocate #screen */
+			resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+			return;
+		}
+
 		final float delta = Gdx.graphics.getDeltaTime();
 		if (screen.isDisposed() || screen.hasPendingResize()) {
+			initialRender = false;
+
 			screen = screen.getNext();
 			if (screen == null) {
 				ipd.quit();
@@ -99,11 +106,91 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	@Override
 	public void resize(int width, int height) {
-		if (screen != null) {
+		if (screen == null) {
+			/* The initial call to resize(), right after create() */
+			final @Nullable Properties properties = ipd.getPreferences();
+			if (properties != null && Gdx.app.getType() == ApplicationType.Desktop) {
+				/* Honor preferred size and fullscreen */
+
+				if (properties.containsKey(IPlatformDependent.Impl.PREFER_FULLSCREEN)
+						&& IPlatformDependent.Impl.getPreferFullscreen(properties)) {
+					/* Player wants fullscreen */
+					if (!Gdx.graphics.isFullscreen()) {
+						/* It's not fullscreen now, let's change that */
+						final DisplayMode dm = Gdx.graphics.getDesktopDisplayMode();
+						final boolean set = Gdx.graphics.setDisplayMode(dm.width, dm.height, true);
+						Global.log(SquidTags.SCREEN,
+								set ? ("Changed display mode to fullscreen: " + dm.width + "x" + dm.height
+										+ " to honor preferences")
+										: ("Could not switch to fullscreen (" + dm.width + "x" + dm.height
+												+ ")"));
+					}
+				} else {
+					/*
+					 * User does not want full screen. Is the current size the
+					 * one he prefers ?
+					 */
+					if (properties.containsKey(IPlatformDependent.Impl.PREFERRED_WINDOW_WIDTH)
+							&& properties.containsKey(IPlatformDependent.Impl.PREFERRED_WINDOW_HEIGHT)) {
+						try {
+							final int preferredWidth = Integer.valueOf(
+									properties.getProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_WIDTH));
+							final int preferredHeight = Integer.valueOf(
+									properties.getProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_HEIGHT));
+							if (width != preferredWidth || height != preferredHeight) {
+								final DisplayMode dm = Gdx.graphics.getDesktopDisplayMode();
+								if (preferredWidth <= dm.width && preferredHeight <= dm.height) {
+									/* Can do it */
+									final boolean set = Gdx.graphics.setDisplayMode(preferredWidth,
+											preferredHeight, false);
+									Global.log(SquidTags.SCREEN,
+											(set ? ("Could not honor preferred window size (" + preferredWidth
+													+ "x" + preferredHeight + ")")
+													: ("Changed window size to honor preferences") + " "
+															+ width + "x" + height));
+								}
+							}
+						} catch (NumberFormatException __) {
+							/* Remove erroneous data */
+							properties.remove(IPlatformDependent.Impl.PREFERRED_WINDOW_WIDTH);
+							properties.remove(IPlatformDependent.Impl.PREFERRED_WINDOW_HEIGHT);
+							Global.log(Tags.STORAGE, "Cannot parse stored width and height. Erasing them.");
+							ipd.writePreferences(properties);
+						}
+					}
+				}
+			}
+
+			desiredCellSize = IPlatformDependent.Impl.getDesiredCellSize(properties);
+			if (-1 != desiredCellSize)
+				Gdx.app.log(SquidTags.LAYOUT, "Loaded stored desired cell size: " + desiredCellSize);
+
+			/* Reload, in case it changed */
+			final int w = Gdx.graphics.getWidth();
+			final int h = Gdx.graphics.getHeight();
+			chosenCellSize = chooseCellSize(desiredCellSize, w, h);
+			screenSize = Coord.get(w, h);
+			screen = new StartupScreen(
+					new ScreenInput<Color>(ipd, screenSize, chosenCellSize, colorCenter, ipb));
+		} else {
+			/* A resize during the game's life */
 			final long start = System.nanoTime();
 			screen.resize(width, height);
 			final long end = System.nanoTime();
-			System.out.println("Handled resize in " + TimeUnit.NANOSECONDS.toMillis(end - start) + "ms");
+			Global.log(SquidTags.SCREEN,
+					"Handled resize in " + TimeUnit.NANOSECONDS.toMillis(end - start) + "ms");
+			if (!Gdx.graphics.isFullscreen()) {
+				/* Save preferred windowed size */
+				Properties prefs = ipd.getPreferences();
+				if (prefs == null)
+					prefs = new Properties();
+				Global.log(SquidTags.SCREEN,
+						"About to store preferred windowed size: " + width + "x" + height);
+				prefs.setProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_WIDTH, String.valueOf(width));
+				prefs.setProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_HEIGHT, String.valueOf(height));
+				prefs.setProperty(IPlatformDependent.Impl.PREFER_FULLSCREEN, String.valueOf(false));
+				ipd.writePreferences(prefs);
+			}
 		}
 	}
 

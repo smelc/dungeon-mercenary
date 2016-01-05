@@ -415,7 +415,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		// }
 
 		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
-		final int height = sizeManager.getVisibleVerticallCellsOfMap();
+		final int height = sizeManager.getVisibleVerticalCellsOfMap();
 
 		assert hasVisibleMapSize(layers.bgColors);
 		assert hasVisibleMapSize(layers.fow);
@@ -733,7 +733,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected final ISquidPanel<T> buildMapPanel(MapPanels.Kind k) {
 		return buildMapPanel(k, sizeManager.getVisibleHorizontalCellsOfMap(),
-				sizeManager.getVisibleVerticallCellsOfMap());
+				sizeManager.getVisibleVerticalCellsOfMap());
 	}
 
 	/**
@@ -784,8 +784,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			this.infoPanel.copyFrom(existing);
 		}
 
-		this.statusPanel = buildStatusPanel(sizeManager.getStatusPanelCellsWidth(),
-				sizeManager.getStatusPanelCellsHeight());
+		this.statusPanel = buildStatusPanel(sizeManager.getStatusPanelHorizontalCells(),
+				sizeManager.getStatusPanelVerticalCells());
 		statusPanel.putPlayerPart();
 		putRightPartInStatusPanel();
 	}
@@ -878,7 +878,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	private Layers<T> buildFreshLayers() {
 		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
-		final int height = sizeManager.getVisibleVerticallCellsOfMap();
+		final int height = sizeManager.getVisibleVerticalCellsOfMap();
 		return new Layers<T>(width, height, buildFreshColorArray(width, height),
 				buildFreshColorArray(width, height), buildFreshColorArray(width, height),
 				buildFreshColorArray(width, height), buildFreshColorArray(width, height));
@@ -886,7 +886,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	private <U> boolean hasVisibleMapSize(U[][] objs) {
 		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
-		final int height = sizeManager.getVisibleVerticallCellsOfMap();
+		final int height = sizeManager.getVisibleVerticalCellsOfMap();
 
 		if (objs.length != width)
 			return false;

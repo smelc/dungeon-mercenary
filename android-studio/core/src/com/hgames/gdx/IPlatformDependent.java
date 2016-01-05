@@ -19,9 +19,10 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.persistent.Save;
 
 /**
- * Interface gathering platform dependent stuff.
+ * Interface gathering stuff that is often platform dependent. It appears that
+ * it's not that much here.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IPlatformDependent {
 
@@ -45,7 +46,7 @@ public interface IPlatformDependent {
 	public void quit();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Impl implements IPlatformDependent {
 
@@ -55,6 +56,24 @@ public interface IPlatformDependent {
 		protected final static String SAVE_FILE = "save0";
 
 		public static final String DESIRED_CELL_SIZE = "DESIRED_CELL_SIZE";
+
+		/**
+		 * The preferred width when in windowed mode. Makes sense only on
+		 * desktop.
+		 */
+		public static final String PREFERRED_WINDOW_WIDTH = "PREFERRED_WINDOW_WIDTH";
+
+		/**
+		 * The preferred height when in windowed mode. Makes sense only on
+		 * desktop.
+		 */
+		public static final String PREFERRED_WINDOW_HEIGHT = "PREFERRED_WINDOW_HEIGHT";
+
+		/**
+		 * Whether the user prefers fullscreen. Makes sense only on desktop. It
+		 * is a boolean property.
+		 */
+		public static final String PREFER_FULLSCREEN = "PREFER_FULLSCREEN";
 
 		public Impl(String gameAcronym) {
 			this.gameAcronym = gameAcronym;
@@ -313,9 +332,32 @@ public interface IPlatformDependent {
 		}
 
 		public static int getDesiredCellSize(@Nullable Properties p) {
+			return getIntProperty(p, DESIRED_CELL_SIZE);
+		}
+
+		/**
+		 * @param p
+		 * @param width
+		 *            Whether the width is requested.
+		 * @return -1 if no width is preferred.
+		 */
+		public static int getPreferredSize(@Nullable Properties p, boolean width) {
+			return getIntProperty(p, width ? PREFERRED_WINDOW_WIDTH : PREFERRED_WINDOW_HEIGHT);
+		}
+
+		/**
+		 * @param p
+		 * @return {@code true} if the user prefers to be in fullscreen,
+		 *         {@code false} otherwise or if unknown.
+		 */
+		public static boolean getPreferFullscreen(@Nullable Properties p) {
+			return getBooleanProperty(p, PREFER_FULLSCREEN);
+		}
+
+		private static int getIntProperty(@Nullable Properties p, String prop) {
 			if (p == null)
 				return -1;
-			final String property = p.getProperty(DESIRED_CELL_SIZE);
+			final String property = p.getProperty(prop);
 			if (property == null)
 				return -1;
 			else {
@@ -325,6 +367,16 @@ public interface IPlatformDependent {
 					return -1;
 				}
 			}
+		}
+
+		private static boolean getBooleanProperty(@Nullable Properties p, String prop) {
+			if (p == null)
+				return false;
+			final String property = p.getProperty(prop);
+			if (property == null)
+				return false;
+			else
+				return Boolean.valueOf(property);
 		}
 	}
 

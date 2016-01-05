@@ -22,7 +22,7 @@ import squidpony.panel.ICombinedPanel;
  * designed in the spirit of brogue's top-level info area i.e. eldest messages
  * erase oldest messages.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public abstract class AbstractInfoPanel<T> {
 

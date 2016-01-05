@@ -222,7 +222,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 		final Coord mapBotLeft = szm.getMapBottomLeft();
 
 		int x = mapBotLeft.x + ((szm.getVisibleHorizontalCellsOfMap() - 1) * szm.cellWidth);
-		int y = mapBotLeft.y + ((szm.getVisibleVerticallCellsOfMap() - 1) * szm.cellHeight);
+		int y = mapBotLeft.y + ((szm.getVisibleVerticalCellsOfMap() - 1) * szm.cellHeight);
 
 		/* (x,y) is the top right, let's shift it to the left */
 

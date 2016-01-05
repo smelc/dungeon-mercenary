@@ -85,8 +85,8 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		this.low = icc.get(255, 0, 0);
 		this.high = icc.get(85, 0, 255);
 
-		final int w = sizeManager.getStatusPanelCellsWidth();
-		final int h = sizeManager.getStatusPanelCellsHeight();
+		final int w = sizeManager.getStatusPanelHorizontalCells();
+		final int h = sizeManager.getStatusPanelVerticalCells();
 
 		this.gridWidth = w;
 		this.gridHeight = h;

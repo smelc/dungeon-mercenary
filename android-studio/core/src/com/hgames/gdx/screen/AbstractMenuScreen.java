@@ -6,9 +6,11 @@ import java.util.List;
 import org.eclipse.jdt.annotation.Nullable;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.hgames.gdx.AnywhereInputProcessor;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.IMessages;
 
@@ -115,7 +117,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		stage = buildStage();
 		stage.addActor(buttonsPanel);
 		final InputProcessor pi = buttonsPanel.putAll(false, /* see below */ false);
-		Gdx.input.setInputProcessor(pi);
+		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), pi));
 		stage.draw();
 		/* Must be done after 'draw()' */
 		buttonsPanel.putButtonsMarginsAndBorder();

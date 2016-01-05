@@ -94,10 +94,11 @@ public final class GDXGame extends Game<Color> {
 
 		this.gameScreen = gameScreen;
 
-		final GDXInputProcessor ip = new GDXInputProcessor(this, new GDXKeysInterpretation());
+		final GameInputProcessor ip = new GameInputProcessor(this, new GDXKeysInterpretation());
 		final GestureListener gl = new GameGestureListener(this);
 
-		this.inputProcessor = new InputMultiplexer(new GestureDetector(gl), ip);
+		this.inputProcessor = new InputMultiplexer(new AnywhereInputProcessor(gameScreen),
+				new GestureDetector(gl), ip);
 
 		this.menus = new MenusManager(this);
 	}
@@ -256,7 +257,7 @@ public final class GDXGame extends Game<Color> {
 		final Color color = next == ScreenKind.LOSS ? colorCenter.getBlack() : colorCenter.getWhite();
 
 		final int hcells = sizeManager.getVisibleHorizontalCellsOfMap();
-		final int vcells = sizeManager.getVisibleVerticallCellsOfMap();
+		final int vcells = sizeManager.getVisibleVerticalCellsOfMap();
 		for (int x = 0; x < hcells; x++) {
 			for (int y = 0; y < vcells; y++)
 				mapLightsPanel.fade(x, y, color, duration);
@@ -530,20 +531,29 @@ public final class GDXGame extends Game<Color> {
 	protected void putMargins() {
 		final ShapeRenderer renderer = new ShapeRenderer();
 		renderer.begin(ShapeType.Filled);
-		renderer.setColor(colorCenter.get(30, 30, 30));
+		renderer.setColor(Global.DEBUG ? colorCenter.get(30, 30, 30) : colorCenter.getBlack());
 		if (0 < sizeManager.botMargin)
 			renderer.rect(0, 0, sizeManager.screenWidth, sizeManager.botMargin);
 		if (0 < sizeManager.statusPanelMapMarginHeight)
 			renderer.rect(0, sizeManager.getMapBottomLeft().y - sizeManager.statusPanelMapMarginHeight,
 					sizeManager.screenWidth, sizeManager.statusPanelMapMarginHeight);
+		if (0 < sizeManager.mapInfoPanelMarginHeight) {
+			final Coord bl = sizeManager.getInfoPanelBottomLeft();
+			renderer.rect(0, bl.y - sizeManager.mapInfoPanelMarginHeight, sizeManager.screenWidth,
+					sizeManager.mapInfoPanelMarginHeight);
+		}
 		if (0 < sizeManager.topMargin)
-			renderer.rect(0, sizeManager.getTotalHeight() + sizeManager.botMargin, sizeManager.screenWidth,
-					sizeManager.topMargin + 1);
+			renderer.rect(0,
+					sizeManager.getInfoPanelBottomLeft().y
+							+ (sizeManager.getInfoPanelVerticallCells(true) * sizeManager.cellHeight),
+					sizeManager.screenWidth, sizeManager.topMargin);
 		if (0 < sizeManager.leftMargin)
 			renderer.rect(0, 0, sizeManager.leftMargin, sizeManager.screenHeight);
 		if (0 < sizeManager.rightMargin)
-			renderer.rect(sizeManager.leftMargin + sizeManager.getTotalWidth(), 0, sizeManager.rightMargin,
-					sizeManager.screenHeight);
+			renderer.rect(
+					sizeManager.leftMargin
+							+ (sizeManager.getVisibleHorizontalCellsOfMap() * sizeManager.cellWidth),
+					0, sizeManager.rightMargin, sizeManager.screenHeight);
 		renderer.end();
 		renderer.dispose();
 	}

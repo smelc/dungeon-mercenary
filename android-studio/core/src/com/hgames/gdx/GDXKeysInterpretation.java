@@ -3,6 +3,7 @@ package com.hgames.gdx;
 import org.eclipse.jdt.annotation.Nullable;
 
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.gdx.SquidInput;
 
 import com.hgames.shared.KeysInterpretation;
 
@@ -62,4 +63,5 @@ public class GDXKeysInterpretation extends KeysInterpretation {
 	public boolean isEscape(char c) {
 		return c == '';
 	}
+
 }

@@ -9,9 +9,11 @@ import com.hgames.shared.RedrawNeeds;
 import squidpony.squidgrid.Direction;
 
 /**
- * @author Clément Hurlin
+ * The main input processor: the one used when the game is running.
+ * 
+ * @author smelC
  */
-public class GDXInputProcessor implements InputProcessor {
+public class GameInputProcessor implements InputProcessor {
 
 	protected final GDXGame game;
 	protected final GDXKeysInterpretation ki;
@@ -22,7 +24,7 @@ public class GDXInputProcessor implements InputProcessor {
 	 * @param ki
 	 *            How to interpret key events.
 	 */
-	public GDXInputProcessor(GDXGame game, GDXKeysInterpretation ki) {
+	public GameInputProcessor(GDXGame game, GDXKeysInterpretation ki) {
 		this.game = game;
 		this.ki = ki;
 	}
