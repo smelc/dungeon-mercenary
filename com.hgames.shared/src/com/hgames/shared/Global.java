@@ -76,6 +76,11 @@ public class Global {
 			logger.log(tag, message);
 	}
 
+	public static void logIfDebug(String tag, String message) {
+		if (DEBUG)
+			log(tag, message);
+	}
+
 	/**
 	 * @author smelC
 	 */

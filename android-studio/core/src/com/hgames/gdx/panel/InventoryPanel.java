@@ -33,6 +33,8 @@ import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidmath.Coord;
 
 /**
+ * The panel displaying the inventory.
+ * 
  * @author smelC
  */
 public class InventoryPanel extends ConcreteButtonsPanel {

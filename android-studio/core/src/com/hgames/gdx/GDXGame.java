@@ -169,31 +169,15 @@ public final class GDXGame extends Game<Color> {
 		}
 
 		if (rNeeds.margin) {
+			Global.logIfDebug(Tags.RENDER, "Rendering margins");
 			putMargins();
 			rNeeds.margin = false;
 		}
 
 		final Batch batch = stage.getBatch();
 
-		if (rNeeds.extraPanel && menus.extraPanel != null) {
-			final Actor sub;
-
-			if (menus.extraPanel instanceof InventoryPanel)
-				sub = ((InventoryPanel) menus.extraPanel).getSubPanel();
-			else
-				sub = null;
-
-			batch.begin();
-			if (sub == null)
-				menus.extraPanel.draw(batch, 0);
-			else
-				/* Draw only sub one */
-				sub.draw(batch, 0);
-			batch.end();
-			rNeeds.extraPanel = false;
-		}
-
 		if (rNeeds.statusPanel || rNeeds.map) {
+			Global.logIfDebug(Tags.RENDER, "Rendering status panel");
 			batch.begin();
 			statusPanel.draw(batch, 0);
 			batch.end();
@@ -203,6 +187,7 @@ public final class GDXGame extends Game<Color> {
 
 		if (rNeeds.infoPanel || rNeeds.map) {
 			infoPanel.put();
+			Global.logIfDebug(Tags.RENDER, "Rendering info panel");
 			batch.begin();
 			infoGCP.draw(batch, 0);
 			batch.end();
@@ -212,15 +197,43 @@ public final class GDXGame extends Game<Color> {
 		statusPanel.drawPowerButton(batch);
 
 		if (rNeeds.map) {
+			Global.logIfDebug(Tags.RENDER, "Rendering map");
 			batch.begin();
 			mapGroup.draw(batch, 0);
 			batch.end();
 
-			if (menus.isRunicsMenuOpen())
+			if (menus.isRunicsMenuOpen()) {
+				Global.logIfDebug(Tags.RENDER, "Rendering runics menu borders");
 				/* Because they just got erased */
 				((AddRunicPanel) menus.extraPanel).putButtonsMarginsAndBorder();
+			}
 
 			rNeeds.map = false;
+		}
+
+		if (rNeeds.extraPanel && menus.extraPanel != null) {
+			/*
+			 * This MUST be after the map, in case we're rendering both the map
+			 * and an extra panel, so that the extra panel is on top.
+			 */
+			final Actor sub;
+
+			if (menus.extraPanel instanceof InventoryPanel)
+				sub = ((InventoryPanel) menus.extraPanel).getSubPanel();
+			else
+				sub = null;
+
+			batch.begin();
+			if (sub == null) {
+				Global.logIfDebug(Tags.RENDER, "Rendering subpanel");
+				menus.extraPanel.draw(batch, 0);
+			} else {
+				Global.logIfDebug(Tags.RENDER, "Rendering subpanel of extra panel");
+				/* Draw only sub one */
+				sub.draw(batch, 0);
+			}
+			batch.end();
+			rNeeds.extraPanel = false;
 		}
 	}
 

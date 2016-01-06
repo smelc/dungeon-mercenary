@@ -13,6 +13,8 @@ import com.hgames.shared.item.Item;
 import squidpony.squidmath.Coord;
 
 /**
+ * Code that is shared among the two "add runics" panel (see subtypes).
+ * 
  * @author smelC
  */
 public abstract class AbstractAddRunicPanel extends ConcreteButtonsPanel {

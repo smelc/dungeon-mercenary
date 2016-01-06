@@ -476,7 +476,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			switch (trigger) {
 			case ARMOR:
 				msg = IColoredString.Impl.create(
-						global.messages.landsABlowOnAndDisappearsIntoTheVoid(hit, false, dealer), color);
+						global.messages.landsABlowOnAndDisappearsIntoTheVoid(hit, true, dealer), color);
 				break;
 			case SHIELD:
 				msg = IColoredString.Impl.create(

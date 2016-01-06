@@ -94,9 +94,15 @@ public class GameInputProcessor implements InputProcessor {
 		}
 
 		if (ki.isOpenInventory(character)) {
-			/* Allowed when 'lost' */
-			game.getMenusManager().openInventory(game.getPlayers(false).get(0));
-			return true;
+			final IGameMenusManager mm = game.getMenusManager();
+			if (mm.isInventoryOpen())
+				/* No need to do anything */
+				return false;
+			else {
+				/* Allowed when 'lost' */
+				mm.openInventory(game.getPlayers(false).get(0));
+				return true;
+			}
 		}
 
 		if (ki.isOmniscienceToggle(character)) {

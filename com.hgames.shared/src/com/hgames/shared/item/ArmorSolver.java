@@ -57,6 +57,10 @@ public class ArmorSolver extends ItemSolver<IArmor> {
 		if (equipped)
 			game.writeInInfoPanel(msgs.youPut(item), null);
 
-		return new RedrawNeeds(true, false, false, false);
+		/*
+		 * We need to redraw the map, because it is behind the inventory that is
+		 * getting closed
+		 */
+		return new RedrawNeeds(true, true, false, false);
 	}
 }

@@ -22,4 +22,11 @@ public class RedrawNeeds {
 		this.statusPanel = statusPanel;
 		this.extraPanel = extraPanel;
 	}
+
+	public RedrawNeeds setMap(boolean b) {
+		if (map == b)
+			return this;
+		else
+			return new RedrawNeeds(infoPanel, b, statusPanel, extraPanel);
+	}
 }

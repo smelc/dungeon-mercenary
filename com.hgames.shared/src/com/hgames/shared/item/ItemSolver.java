@@ -102,16 +102,20 @@ public abstract class ItemSolver<T extends Item> {
 	protected RedrawNeeds unequip() {
 		final IMessages msgs = game.getGlobal().messages;
 		final Inventory inventory = ae.getInventory();
+		/*
+		 * In both cases, we need to redraw the map, because it is behind the
+		 * inventory that is getting closed
+		 */
 		if (inventory == null) {
 			game.writeInInfoPanel(msgs.youCannotUnequip(item), null);
-			return new RedrawNeeds(true, false, false, true);
+			return new RedrawNeeds(true, true, false, true);
 		}
 		final boolean unequipped = inventory.unequip(item);
 		if (unequipped)
 			game.writeInInfoPanel(msgs.youUnequip(item), null);
 		else
 			game.writeInInfoPanel(msgs.youCannotUnequip(item), null);
-		return new RedrawNeeds(true, false, false, true);
+		return new RedrawNeeds(true, true, false, true);
 	}
 
 	/**

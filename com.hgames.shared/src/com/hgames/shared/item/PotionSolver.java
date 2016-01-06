@@ -26,7 +26,12 @@ public class PotionSolver extends ItemSolver<Potion> {
 	public final RedrawNeeds solve() {
 		switch (pak) {
 		case DRINK:
-			return drink();
+			final RedrawNeeds result = drink();
+			/*
+			 * We always need to redraw the map, to repaint over the closed
+			 * panel.
+			 */
+			return result.setMap(true);
 		case DROP:
 			return drop();
 		// case THROW:

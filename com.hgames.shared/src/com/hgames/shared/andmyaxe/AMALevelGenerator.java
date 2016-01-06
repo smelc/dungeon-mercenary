@@ -142,7 +142,7 @@ public class AMALevelGenerator implements LevelGenerator {
 
 	@Override
 	public int getNumberOfCorpses(int depth) {
-		return Math.min(32, depth * 4);
+		return Math.min(32, depth * 3);
 	}
 
 	@Override

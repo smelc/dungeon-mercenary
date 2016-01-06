@@ -13,7 +13,7 @@ import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 /**
  * The subtype of {@link ButtonsPanel} that I should always use.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public abstract class ConcreteButtonsPanel extends ButtonsPanel<Color> {
 

@@ -21,7 +21,9 @@ import squidpony.panel.IColoredString;
 import squidpony.squidmath.Coord;
 
 /**
- * @author Clément Hurlin
+ * The concrete implementation of the panel to add a runic to an item.
+ * 
+ * @author smelC
  */
 public class AddRunicPanel extends AbstractAddRunicPanel {
 
