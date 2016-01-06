@@ -185,7 +185,7 @@ public class MenusManager implements IGameMenusManager {
 
 		final IAnimateElement e = game.getPlayerWhoseTurnIsNext();
 		openInventory(e);
-		game.rNeeds.extraPanel = true;
+		game.rNeeds.stage = true;
 	}
 
 	@Override
@@ -259,7 +259,7 @@ public class MenusManager implements IGameMenusManager {
 		 * setPosition in 'layoutButtonsPanelAtMapTopLeft');
 		 */
 		bp.putAll(true, false);
-		game.rNeeds.extraPanel = true;
+		game.rNeeds.stage |= true;
 
 		layoutAtMapTopLeft(bp, Coord.get(bp.getHCells(), bp.getVCells()));
 

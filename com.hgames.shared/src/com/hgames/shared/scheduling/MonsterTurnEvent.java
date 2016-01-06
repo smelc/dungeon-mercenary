@@ -13,8 +13,8 @@ import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
 import com.hgames.shared.Game;
 import com.hgames.shared.IGame;
+import com.hgames.shared.IGame.RenderingNeeds;
 import com.hgames.shared.IRace.Intelligence;
-import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpellSolver;
 import com.hgames.shared.grid.Grid;
@@ -97,7 +97,7 @@ public class MonsterTurnEvent<T> implements IEvent {
 		 */
 		final boolean affectedByPoison = IAnimateElement.Util.tickTurn(monster);
 		if (affectedByPoison && monster.isDead()) {
-			game.apply(new RedrawNeeds(false, true, true, false));
+			game.apply(new RenderingNeeds(false, false, true, false));
 			/* Required to make the monster disappear */
 			game.putMapsForPlayers(true);
 			game.writeInInfoPanel(game.getGlobal().messages.theFooDiesOfPoisoning(monster), null);

@@ -325,7 +325,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youDrop(Item item) {
-		return String.format("You drop the %s", presentItemUsingType(item));
+		return String.format("You drop the %s", getSimpleNounPhrase(item));
 	}
 
 	@Override

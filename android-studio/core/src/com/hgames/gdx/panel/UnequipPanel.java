@@ -8,7 +8,6 @@ import org.eclipse.jdt.annotation.Nullable;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
-import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -114,7 +113,7 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 			game.getMenusManager().closeUnequipMenu();
 			/* Required when item gets dropped (should not happen but hey) */
 			game.putMapsForPlayers(false);
-			game.rNeeds.map |= true;
+			game.getRenderingNeeds().stage |= true;
 		}
 	}
 
@@ -138,7 +137,7 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 			/* Weird, let's try to drop the item instead */
 			final ItemSolver<Item> is = new ItemSolver<Item>(game, ae, toEquip) {
 				@Override
-				public RedrawNeeds solve() {
+				public void solve() {
 					throw new IllegalStateException("I should not be called");
 				}
 			};

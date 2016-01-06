@@ -1,7 +1,6 @@
 package com.hgames.shared.item;
 
 import com.hgames.shared.Game;
-import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.item.Potion.PotionActionKind;
@@ -23,24 +22,23 @@ public class PotionSolver extends ItemSolver<Potion> {
 	}
 
 	@Override
-	public final RedrawNeeds solve() {
+	public final void solve() {
 		switch (pak) {
-		case DRINK:
-			final RedrawNeeds result = drink();
-			/*
-			 * We always need to redraw the map, to repaint over the closed
-			 * panel.
-			 */
-			return result.setMap(true);
-		case DROP:
-			return drop();
-		// case THROW:
-		// throw Utils.newImplementMeISE();
+		case DRINK: {
+			drink();
+			return;
+		}
+		case DROP: {
+			drop();
+			return;
+		}
+			// case THROW:
+			// throw Utils.newImplementMeISE();
 		}
 		throw Utils.newUnmatchedISE(pak);
 	}
 
-	protected RedrawNeeds drink() {
+	protected void drink() {
 		final PotionKind pk = item.getPotionKind();
 		ae.getInventory().removeOne(pk);
 		switch (pk) {
@@ -48,8 +46,7 @@ public class PotionSolver extends ItemSolver<Potion> {
 			ae.setHealth(ae.getFullHealth());
 			game.writeInInfoPanel(game.getGlobal().messages.yourWoundsInstantlyHeal(), null);
 			game.putStatusPanel(true, false);
-			/* No need to redraw the info panel, it has been done already */
-			return new RedrawNeeds(false, false, true, false);
+			return;
 		case FURY: {
 			final Attributes attrs = ae.getAttributes();
 			game.writeInInfoPanel(game.getGlobal().messages.forgettingAllYourWoundsYouEnterARagingFury(),
@@ -58,7 +55,7 @@ public class PotionSolver extends ItemSolver<Potion> {
 					/* Use Fury.getDuration() */-1);
 			/* Require to put lights */
 			game.putMapsForPlayers(true);
-			return new RedrawNeeds(true, true, false, false);
+			return;
 		}
 		case LIFE: {
 			final int nowFH = ae.getFullHealth();
@@ -72,8 +69,7 @@ public class PotionSolver extends ItemSolver<Potion> {
 			final int pourcent = Math.round(ratio * increase);
 			game.writeInInfoPanel(game.getGlobal().messages.yourLifeIncreasesByFooPourcent(pourcent), null);
 			game.putStatusPanel(true, false);
-			/* No need to redraw the info panel, it has been done already */
-			return new RedrawNeeds(false, false, true, false);
+			return;
 		}
 		}
 		throw Utils.newUnmatchedISE(item.getPotionKind());

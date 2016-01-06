@@ -28,7 +28,6 @@ import com.hgames.gdx.screen.GameScreen.ScreenKind;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
-import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.grid.DrawOptions;
@@ -127,7 +126,7 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public void putMaps(boolean fow, DrawOptions opts) {
 		super.putMaps(fow, opts);
-		rNeeds.map = true;
+		rNeeds.stage |= true;
 	}
 
 	/**
@@ -145,7 +144,7 @@ public final class GDXGame extends Game<Color> {
 
 		if (hasActiveAnimations()) {
 			stage.act();
-			rNeeds.map = true;
+			rNeeds.stage = true;
 		}
 
 		if (menus.rsqs != null) {
@@ -162,9 +161,7 @@ public final class GDXGame extends Game<Color> {
 			Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 			rNeeds.pendingResize = false;
 
-			rNeeds.map = true;
-			rNeeds.margin = true;
-			rNeeds.statusPanel = true;
+			rNeeds.setAllExceptResize(true);
 		}
 
 		if (rNeeds.margin) {
@@ -181,7 +178,9 @@ public final class GDXGame extends Game<Color> {
 		if (rNeeds.hasSomething()) {
 			Global.logIfDebug(Tags.RENDER, "Drawing the Stage");
 			stage.draw();
-			rNeeds.setAlmostAll(false);
+			rNeeds.setAllExceptResize(false);
+
+			statusPanel.drawPowerButton(stage.getBatch());
 		}
 
 		if (menus.extraPanel != null) {
@@ -329,14 +328,9 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void apply(@Nullable RedrawNeeds rn) {
-		if (rn == null)
-			return;
-
-		rNeeds.extraPanel |= rn.infoPanel;
-		rNeeds.map |= rn.map;
-		rNeeds.infoPanel |= rn.infoPanel;
-		rNeeds.statusPanel |= rn.statusPanel;
+	public void apply(@Nullable RenderingNeeds rn) {
+		if (rn != null)
+			rNeeds.or(rn);
 	}
 
 	/**
@@ -423,9 +417,7 @@ public final class GDXGame extends Game<Color> {
 
 	private void handleDisplayChange(SizeManager novel) {
 		/* To repaint everything black */
-		rNeeds.pendingResize = true;
-		rNeeds.map = true;
-		rNeeds.margin = true;
+		rNeeds.setAll(true);
 
 		/* Cleanup existing state */
 		stage.dispose();
@@ -607,7 +599,7 @@ public final class GDXGame extends Game<Color> {
 			stage.addActor(statusPanel);
 		}
 
-		rNeeds.map = true;
+		rNeeds.stage = true;
 		rNeeds.margin = true;
 	}
 
@@ -653,36 +645,4 @@ public final class GDXGame extends Game<Color> {
 		return buildSquidPanel(panelWidth, panelHeight, -1, -1, tcf);
 	}
 
-	/**
-	 * @author Clément Hurlin
-	 */
-	public static final class RenderingNeeds {
-
-		public boolean pendingResize;
-		public boolean map;
-		public boolean margin = true;
-		public boolean infoPanel;
-		public boolean extraPanel;
-		public boolean statusPanel;
-
-		void needEverything() {
-			this.map = true;
-			this.margin = true;
-			this.infoPanel = true;
-			this.extraPanel = true;
-			this.statusPanel = true;
-		}
-
-		boolean hasSomething() {
-			return pendingResize || map || margin || infoPanel || extraPanel || statusPanel;
-		}
-
-		public void setAlmostAll(boolean b) {
-			map = b;
-			margin = b;
-			infoPanel = b;
-			extraPanel = b;
-			statusPanel = b;
-		}
-	}
 }

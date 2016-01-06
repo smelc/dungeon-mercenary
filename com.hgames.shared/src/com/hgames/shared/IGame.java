@@ -108,7 +108,7 @@ public interface IGame<T> {
 	 * 
 	 * @param rn
 	 */
-	public void apply(@Nullable RedrawNeeds rn);
+	public void apply(@Nullable RenderingNeeds rn);
 
 	public void highlight(Coord[] path, T color);
 
@@ -174,6 +174,54 @@ public interface IGame<T> {
 		@Override
 		public final Scheduler getScheduler() {
 			return scheduler;
+		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static final class RenderingNeeds {
+
+		public boolean pendingResize;
+		public boolean margin;
+		public boolean stage;
+		public boolean infoPanel;
+
+		public RenderingNeeds() {
+			this(true, true, true, true);
+		}
+
+		public RenderingNeeds(boolean resize, boolean margin, boolean stage, boolean infoPanel) {
+			this.pendingResize = resize;
+			this.margin = margin;
+			this.stage = stage;
+			this.infoPanel = infoPanel;
+		}
+
+		public void setAll(boolean b) {
+			pendingResize = b;
+			margin = b;
+			stage = b;
+			infoPanel = b;
+		}
+
+		public void setAllExceptResize(boolean b) {
+			margin = b;
+			stage = b;
+			infoPanel = b;
+		}
+
+		public boolean hasSomething() {
+			return pendingResize || margin || stage || infoPanel;
+		}
+
+		public void or(@Nullable RenderingNeeds other) {
+			if (other == null)
+				return;
+			this.pendingResize |= other.pendingResize;
+			this.margin |= other.margin;
+			this.stage |= other.stage;
+			this.infoPanel |= other.infoPanel;
 		}
 	}
 }

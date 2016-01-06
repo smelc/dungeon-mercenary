@@ -1,7 +1,6 @@
 package com.hgames.shared.item;
 
 import com.hgames.shared.Game;
-import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.Utils;
 import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
 
@@ -27,18 +26,24 @@ public abstract class AbstractWeaponOrShieldSolver extends ItemSolver<Item> {
 	}
 
 	@Override
-	public final RedrawNeeds solve() {
+	public final void solve() {
 		switch (wak) {
-		case WIELD:
-			return wield();
-		case UNEQUIP:
-			return unequip();
-		case DROP:
-			return drop();
+		case WIELD: {
+			wield();
+			return;
+		}
+		case UNEQUIP: {
+			unequip();
+			return;
+		}
+		case DROP: {
+			drop();
+			return;
+		}
 		}
 		throw Utils.newUnmatchedISE(wak);
 	}
 
-	protected abstract RedrawNeeds wield();
+	protected abstract void wield();
 
 }

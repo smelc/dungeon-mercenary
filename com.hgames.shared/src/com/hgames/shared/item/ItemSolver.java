@@ -3,7 +3,6 @@ package com.hgames.shared.item;
 import java.util.Iterator;
 
 import com.hgames.shared.Game;
-import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
@@ -41,14 +40,14 @@ public abstract class ItemSolver<T extends Item> {
 		this.item = item;
 	}
 
-	public abstract RedrawNeeds solve();
+	public abstract void solve();
 
 	/* Ideally, this method should not be public. But hey. */
-	public RedrawNeeds drop() {
+	public void drop() {
 		final Level<?> level = game.getCurrentLevel();
 		if (level == null)
 			/* Weird */
-			return RedrawNeeds.NONE;
+			return;
 
 		IStackedGridElements[][] map = level.grid.getMap();
 
@@ -83,12 +82,11 @@ public abstract class ItemSolver<T extends Item> {
 			 * the player
 			 */
 			game.putMapsForPlayers(!first);
-			return new RedrawNeeds(true, !first, false, false);
+			return;
 		}
 
 		/* Cannot drop */
 		game.writeInInfoPanel(game.getGlobal().messages.cannotDrop(item.getItemKind()), null);
-		return new RedrawNeeds(true, false, false, false);
 	}
 
 	/**
@@ -99,7 +97,7 @@ public abstract class ItemSolver<T extends Item> {
 		return dropped;
 	}
 
-	protected RedrawNeeds unequip() {
+	protected void unequip() {
 		final IMessages msgs = game.getGlobal().messages;
 		final Inventory inventory = ae.getInventory();
 		/*
@@ -108,14 +106,13 @@ public abstract class ItemSolver<T extends Item> {
 		 */
 		if (inventory == null) {
 			game.writeInInfoPanel(msgs.youCannotUnequip(item), null);
-			return new RedrawNeeds(true, true, false, true);
+			return;
 		}
 		final boolean unequipped = inventory.unequip(item);
 		if (unequipped)
 			game.writeInInfoPanel(msgs.youUnequip(item), null);
 		else
 			game.writeInInfoPanel(msgs.youCannotUnequip(item), null);
-		return new RedrawNeeds(true, true, false, true);
 	}
 
 	/**

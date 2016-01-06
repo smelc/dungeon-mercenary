@@ -108,14 +108,14 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 		mm.closeFirstRunicsMenu();
 
 		if (openSnd) {
-			game.rNeeds.map = true;
+			game.rNeeds.stage = true;
 			/* Effectively close this panel */
 			game.render(Gdx.app.getGraphics().getDeltaTime());
 			mm.openSecondRunicsMenu(player, item, toPut, where);
 		} else {
 			/* Required when runics is in chest, as the chest's icon changes. */
 			game.putMapsForPlayers(false);
-			game.rNeeds.map |= true;
+			game.rNeeds.stage |= true;
 		}
 	}
 

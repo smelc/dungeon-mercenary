@@ -2,7 +2,6 @@ package com.hgames.shared.item;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
-import com.hgames.shared.RedrawNeeds;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -22,19 +21,25 @@ public class ArmorSolver extends ItemSolver<IArmor> {
 	}
 
 	@Override
-	public RedrawNeeds solve() {
+	public void solve() {
 		switch (aak) {
-		case DROP:
-			return super.drop();
-		case EQUIP:
-			return equip();
-		case UNEQUIP:
-			return unequip();
+		case DROP: {
+			drop();
+			return;
+		}
+		case EQUIP: {
+			equip();
+			return;
+		}
+		case UNEQUIP: {
+			unequip();
+			return;
+		}
 		}
 		throw Utils.newUnmatchedISE(aak);
 	}
 
-	protected RedrawNeeds equip() {
+	protected void equip() {
 		/* What happens when 'equip' is chosen on an armor */
 		final IMessages msgs = game.getGlobal().messages;
 
@@ -42,7 +47,7 @@ public class ArmorSolver extends ItemSolver<IArmor> {
 		if (inventory == null) {
 			/* Should not happen */
 			game.writeInInfoPanel(msgs.youCannotEquip(item), null);
-			return new RedrawNeeds(true, false, false, true);
+			return;
 		}
 
 		final IArmor worn = inventory.getWornArmor();
@@ -56,11 +61,5 @@ public class ArmorSolver extends ItemSolver<IArmor> {
 		final boolean equipped = inventory.equip(item);
 		if (equipped)
 			game.writeInInfoPanel(msgs.youPut(item), null);
-
-		/*
-		 * We need to redraw the map, because it is behind the inventory that is
-		 * getting closed
-		 */
-		return new RedrawNeeds(true, true, false, false);
 	}
 }

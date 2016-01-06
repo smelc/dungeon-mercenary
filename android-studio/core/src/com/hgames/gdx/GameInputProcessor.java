@@ -4,7 +4,6 @@ import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
-import com.hgames.shared.RedrawNeeds;
 
 import squidpony.squidgrid.Direction;
 
@@ -72,7 +71,7 @@ public class GameInputProcessor implements InputProcessor {
 			final IGameMenusManager mm = game.getMenusManager();
 			if (mm.isSomeMenuOpen()) {
 				mm.closeAnyMenu();
-				game.apply(new RedrawNeeds(false, true, false, false));
+				game.getRenderingNeeds().stage |= true;
 				return true;
 			}
 			return false;
@@ -112,7 +111,7 @@ public class GameInputProcessor implements InputProcessor {
 			/* Redraw map */
 			game.putMapsForPlayers(true);
 			/* Request rendering */
-			game.getRenderingNeeds().map = true;
+			game.getRenderingNeeds().stage |= true;
 			return true;
 		}
 

@@ -10,13 +10,13 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Global;
+import com.hgames.shared.IGame.RenderingNeeds;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.item.AbstractWeaponOrShieldSolver;
 import com.hgames.shared.item.ArmorSolver;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
@@ -118,7 +118,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 				sub = null;
 				subIndex = -1;
 				/* Otherwise old subpanel is not erased */
-				game.rNeeds.map |= true;
+				game.rNeeds.stage |= true;
 			}
 		}
 
@@ -134,6 +134,16 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 		final ButtonsPanel<Color> bp = new ConcreteButtonsPanel(game, text) {
 			@Override
 			protected void selectedButton(int i) {
+				try {
+					selectedButton0(i);
+				} finally {
+					final RenderingNeeds rn = game.getRenderingNeeds();
+					rn.stage |= true;
+					rn.infoPanel |= true;
+				}
+			}
+
+			private void selectedButton0(int i) {
 				Global.log(Tags.MENUS, "Selected button: " + text.get(i) + " (" + i + ")");
 				final IGameMenusManager mm = game.getMenusManager();
 
@@ -146,9 +156,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 					mm.closeInventory();
 					return;
 				case POTION: {
-					final PotionSolver ps = new PotionSolver(game, (Potion) item,
-							PotionActionKind.values()[i]);
-					game.apply(ps.solve());
+					new PotionSolver(game, (Potion) item, PotionActionKind.values()[i]).solve();
 					mm.closeInventory();
 					return;
 				}
@@ -163,9 +171,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 						assert i == 1;
 						wak = WeaponOrShieldActionKind.DROP;
 					}
-					final AbstractWeaponOrShieldSolver ws = new WeaponOrShieldSolver(InventoryPanel.this,
-							game, item, wak);
-					game.apply(ws.solve());
+					new WeaponOrShieldSolver(InventoryPanel.this, game, item, wak).solve();
 					if (mm.isInventoryOpen())
 						mm.closeInventory();
 					/* else maybe the inventory was closed by the solver */
@@ -180,8 +186,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 						assert i == 1;
 						aak = ArmorActionKind.DROP;
 					}
-					final ArmorSolver solver = new ArmorSolver(game, player, (IArmor) item, aak);
-					game.apply(solver.solve());
+					new ArmorSolver(game, player, (IArmor) item, aak).solve();
 					if (mm.isInventoryOpen())
 						mm.closeInventory();
 					/* else maybe the inventory was closed by the solver */
@@ -241,7 +246,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 		sub = bp;
 		subIndex = i;
 
-		game.rNeeds.extraPanel |= true;
+		game.rNeeds.stage |= true;
 	}
 
 	@Override

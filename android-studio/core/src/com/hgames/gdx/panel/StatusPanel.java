@@ -112,14 +112,6 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	}
 
 	public void drawPowerButton(Batch batch) {
-		if (putOnOff)
-			/* Done already */
-			return;
-
-		if (fg == null)
-			/* Cannot do */
-			return;
-
 		/* Do not use SquidPanel facility for images. This is simpler. */
 
 		batch.begin();
