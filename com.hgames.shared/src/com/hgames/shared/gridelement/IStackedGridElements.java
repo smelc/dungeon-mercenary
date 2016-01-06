@@ -116,7 +116,7 @@ public interface IStackedGridElements extends Serializable {
 	 */
 	public abstract class Skeleton implements IStackedGridElements {
 
-		protected final HashSet<ITeam> seensBy;
+		protected HashSet<ITeam> seensBy;
 
 		private static final long serialVersionUID = -3061236867027064290L;
 
@@ -418,6 +418,8 @@ public interface IStackedGridElements extends Serializable {
 					rider ? null : this.rider, walker ? null : this.walker, onFloor ? null : this.onFloor,
 					belowFloor ? null : this.below, lop, door);
 			result.setBloodSpatterLevel(bloodSpatter);
+			/* Copy the content of #seensBy */
+			result.seensBy.addAll(seensBy);
 			return result;
 		}
 

@@ -9,7 +9,6 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.input.GestureDetector;
@@ -22,7 +21,6 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.input.GameGestureListener;
 import com.hgames.gdx.input.HInputListener;
 import com.hgames.gdx.input.MapInputListener;
-import com.hgames.gdx.panel.AddRunicPanel;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.gdx.screen.GameScreen;
@@ -44,6 +42,7 @@ import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
@@ -174,66 +173,47 @@ public final class GDXGame extends Game<Color> {
 			rNeeds.margin = false;
 		}
 
-		final Batch batch = stage.getBatch();
-
-		if (rNeeds.statusPanel || rNeeds.map) {
-			Global.logIfDebug(Tags.RENDER, "Rendering status panel");
-			batch.begin();
-			statusPanel.draw(batch, 0);
-			batch.end();
-			rNeeds.statusPanel = false;
-			// statusPanel.putPlayerPart();
-		}
-
-		if (rNeeds.infoPanel || rNeeds.map) {
+		if (rNeeds.infoPanel) {
+			Global.logIfDebug(Tags.RENDER, "Putting info panel");
 			infoPanel.put();
-			Global.logIfDebug(Tags.RENDER, "Rendering info panel");
-			batch.begin();
-			infoGCP.draw(batch, 0);
-			batch.end();
-			rNeeds.infoPanel = false;
 		}
 
-		statusPanel.drawPowerButton(batch);
-
-		if (rNeeds.map) {
-			Global.logIfDebug(Tags.RENDER, "Rendering map");
-			batch.begin();
-			mapGroup.draw(batch, 0);
-			batch.end();
-
-			if (menus.isRunicsMenuOpen()) {
-				Global.logIfDebug(Tags.RENDER, "Rendering runics menu borders");
-				/* Because they just got erased */
-				((AddRunicPanel) menus.extraPanel).putButtonsMarginsAndBorder();
-			}
-
-			rNeeds.map = false;
+		if (rNeeds.hasSomething()) {
+			Global.logIfDebug(Tags.RENDER, "Drawing the Stage");
+			stage.draw();
+			rNeeds.setAlmostAll(false);
 		}
 
-		if (rNeeds.extraPanel && menus.extraPanel != null) {
-			/*
-			 * This MUST be after the map, in case we're rendering both the map
-			 * and an extra panel, so that the extra panel is on top.
-			 */
-			final Actor sub;
-
-			if (menus.extraPanel instanceof InventoryPanel)
-				sub = ((InventoryPanel) menus.extraPanel).getSubPanel();
-			else
-				sub = null;
-
-			batch.begin();
-			if (sub == null) {
-				Global.logIfDebug(Tags.RENDER, "Rendering subpanel");
-				menus.extraPanel.draw(batch, 0);
-			} else {
-				Global.logIfDebug(Tags.RENDER, "Rendering subpanel of extra panel");
-				/* Draw only sub one */
-				sub.draw(batch, 0);
-			}
-			batch.end();
-			rNeeds.extraPanel = false;
+		if (menus.extraPanel != null) {
+			if (menus.extraPanel instanceof ButtonsPanel) {
+				final ButtonsPanel<?> bp = (ButtonsPanel<?>) menus.extraPanel;
+				final boolean sub;
+				if (menus.extraPanel instanceof InventoryPanel) {
+					final InventoryPanel ip = (InventoryPanel) menus.extraPanel;
+					final Actor subPanel = ip.getSubPanel();
+					if (subPanel != null) {
+						if (subPanel instanceof ButtonsPanel) {
+							((ButtonsPanel<?>) subPanel).putButtonsMarginsAndBorder();
+							sub = true;
+						} else {
+							Global.log(Tags.MENUS,
+									"Unexpected sub panel class: " + subPanel.getClass().getSimpleName());
+							sub = false;
+						}
+					} else
+						sub = false;
+				} else
+					sub = false;
+				if (!sub)
+					/*
+					 * Required when sub panel is on top of extra panel, to
+					 * avoid drawing the extra panel's margin on top of the sub
+					 * panel.
+					 */
+					bp.putButtonsMarginsAndBorder();
+			} else
+				Global.log(Tags.MENUS,
+						"Unexpected extra panel class: " + menus.extraPanel.getClass().getSimpleName());
 		}
 	}
 
@@ -695,6 +675,14 @@ public final class GDXGame extends Game<Color> {
 
 		boolean hasSomething() {
 			return pendingResize || map || margin || infoPanel || extraPanel || statusPanel;
+		}
+
+		public void setAlmostAll(boolean b) {
+			map = b;
+			margin = b;
+			infoPanel = b;
+			extraPanel = b;
+			statusPanel = b;
 		}
 	}
 }

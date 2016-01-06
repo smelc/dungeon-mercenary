@@ -29,4 +29,8 @@ public class RedrawNeeds {
 		else
 			return new RedrawNeeds(infoPanel, b, statusPanel, extraPanel);
 	}
+
+	public boolean hasAny() {
+		return infoPanel || map || statusPanel || extraPanel;
+	}
 }
