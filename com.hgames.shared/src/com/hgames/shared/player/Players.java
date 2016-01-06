@@ -8,7 +8,7 @@ import com.hgames.shared.monster.MKind;
 import com.hgames.shared.team.ITeam;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public class Players {
 

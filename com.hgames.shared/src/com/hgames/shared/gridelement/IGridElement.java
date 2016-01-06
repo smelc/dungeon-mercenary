@@ -82,14 +82,14 @@ public interface IGridElement extends IColorProvider, IGuardableProvider, Serial
 	public String getName();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum Kind {
 		ANIMATE, INANIMATE;
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static abstract class Skeleton implements IGridElement {
 

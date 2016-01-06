@@ -3,7 +3,7 @@ package com.hgames.gdx.panel;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -47,7 +47,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 	/**
 	 * The sub panel actually opened from {@code this}, or {@code null} if none.
 	 */
-	protected @Nullable Actor sub;
+	protected/*@Nullable*/Actor sub;
 
 	/**
 	 * The index of the buttons to which {@link #sub} corresponds. Or {@code -1}
@@ -99,7 +99,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 	/**
 	 * @return The subpanel being displayed (the one listing actions) if any.
 	 */
-	public @Nullable Actor getSubPanel() {
+	public/*@Nullable*/Actor getSubPanel() {
 		return sub;
 	}
 

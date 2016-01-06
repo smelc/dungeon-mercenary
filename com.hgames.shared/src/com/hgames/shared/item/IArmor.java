@@ -2,7 +2,7 @@ package com.hgames.shared.item;
 
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -14,7 +14,7 @@ import squidpony.panel.IColoredString;
 import squidpony.squidmath.RNG;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IArmor extends Item {
 
@@ -33,7 +33,7 @@ public interface IArmor extends Item {
 	public ArmorKind getArmorKind();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum ArmorKind {
 		BANDED_MAIL, CHAIN_MAIL, LEATHER, PLATE, SCALE_MAIL, SPLINT_MAIL;
@@ -116,7 +116,7 @@ public interface IArmor extends Item {
 	public static class Impl extends Item.Skeleton implements IArmor {
 
 		protected final IArmor.ArmorKind ak;
-		protected final @Nullable IRunics runics;
+		protected final/*@Nullable*/IRunics runics;
 
 		private static final long serialVersionUID = 8889054894741181685L;
 
@@ -125,7 +125,7 @@ public interface IArmor extends Item {
 		 *            The kind of this armor.
 		 * @param runics
 		 */
-		public Impl(IArmor.ArmorKind ak, @Nullable IRunics runics) {
+		public Impl(IArmor.ArmorKind ak,/*@Nullable*/IRunics runics) {
 			if (ak == null)
 				throw new NullPointerException("Armor kind should not be null");
 			this.ak = ak;
@@ -151,7 +151,7 @@ public interface IArmor extends Item {
 		}
 
 		@Override
-		public @Nullable IRunics getRunics() {
+		public/*@Nullable*/IRunics getRunics() {
 			return runics;
 		}
 

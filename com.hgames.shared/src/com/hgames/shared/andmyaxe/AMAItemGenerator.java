@@ -4,7 +4,7 @@ import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
@@ -81,7 +81,7 @@ final class AMAItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	@Override
-	public @Nullable Item getItemForChest(RNG stable) {
+	public/*@Nullable*/Item getItemForChest(RNG stable) {
 		switch (stable.nextInt(11)) {
 		case 0:
 			return getRunic(stable);

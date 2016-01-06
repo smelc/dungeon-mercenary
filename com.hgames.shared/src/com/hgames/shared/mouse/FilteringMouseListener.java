@@ -4,7 +4,7 @@ package com.hgames.shared.mouse;
  * A mouse listener that delegates to an {@link IMouseListener} if the clicks
  * are within the delegate's region.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class FilteringMouseListener implements IMouseListener {
 

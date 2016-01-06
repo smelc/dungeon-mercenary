@@ -2,7 +2,7 @@ package com.hgames.shared.item;
 
 import java.util.Iterator;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
@@ -17,7 +17,7 @@ import squidpony.panel.IColoredString;
 /**
  * The interface of items.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface Item extends IColorProvider, ItemOrTrap {
 
@@ -53,7 +53,7 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	 */
 	public ItemKind getItemKind();
 
-	public @Nullable IRunics getRunics();
+	public/*@Nullable*/IRunics getRunics();
 
 	/**
 	 * The various kind of items.
@@ -76,14 +76,14 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	/**
 	 * Actions for shields and weapons.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum WeaponOrShieldActionKind {
 		WIELD, UNEQUIP, DROP;
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static abstract class Skeleton implements Item {
 
@@ -148,7 +148,7 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Util {
 
@@ -178,7 +178,7 @@ public interface Item extends IColorProvider, ItemOrTrap {
 		 * @param rk
 		 * @return The level of runic {@code rk} in {@code i}.
 		 */
-		public static int getLevel(@Nullable Item i, RunicKind rk) {
+		public static int getLevel(/*@Nullable*/Item i, RunicKind rk) {
 			if (i == null)
 				return 0;
 			final IRunics runics = i.getRunics();

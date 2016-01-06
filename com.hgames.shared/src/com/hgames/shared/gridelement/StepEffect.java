@@ -10,7 +10,7 @@ import squidpony.squidmath.Coord;
 /**
  * What happens when someone steps on a cell.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class StepEffect implements Serializable {
 

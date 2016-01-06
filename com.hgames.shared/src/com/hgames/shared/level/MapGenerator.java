@@ -1,7 +1,5 @@
 package com.hgames.shared.level;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import squidpony.squidgrid.mapping.styled.TilesetType;
 import squidpony.squidmath.RNG;
 
@@ -12,7 +10,7 @@ public interface MapGenerator {
 
 	public char[][] getRawMap(RNG stable, int depth);
 
-	public @Nullable TilesetType getTilesetType(int depth);
+	public /*@Nullable*/ TilesetType getTilesetType(int depth);
 
 	public int getWaterPercentage();
 

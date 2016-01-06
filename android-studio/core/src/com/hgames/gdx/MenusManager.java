@@ -28,7 +28,7 @@ import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidmath.Coord;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public class MenusManager implements IGameMenusManager {
 

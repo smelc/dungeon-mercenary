@@ -1,6 +1,6 @@
 package com.hgames.shared.item;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -11,7 +11,7 @@ import com.hgames.shared.messages.IMessages;
 import squidpony.panel.IColoredString;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IWeapon extends Item {
 
@@ -33,7 +33,7 @@ public interface IWeapon extends Item {
 	 * @return The runic of kind {@code rk} in {@code this} or {@code null} if
 	 *         none.
 	 */
-	public @Nullable IRunic getRunicOfKind(IRunic.RunicKind rk);
+	public/*@Nullable*/IRunic getRunicOfKind(IRunic.RunicKind rk);
 
 	public IWeapon.WeaponKind getWeaponKind();
 
@@ -42,7 +42,7 @@ public interface IWeapon extends Item {
 	/**
 	 * The various kinds of weapons.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum WeaponKind {
 		AXE, DAGGER, FALCHION, GREAT_AXE, HAMMER, MONSTER_ONLY, WARHAMMER, SWORD;
@@ -103,7 +103,7 @@ public interface IWeapon extends Item {
 	/**
 	 * The base class of implementations of {@link IWeapon}.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static abstract class Skeleton extends Item.Skeleton implements IWeapon {
 
@@ -139,7 +139,7 @@ public interface IWeapon extends Item {
 	/**
 	 * The basic implementation of {@link IWeapon}.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Impl extends IWeapon.Skeleton {
 
@@ -147,7 +147,7 @@ public interface IWeapon extends Item {
 		protected final IWeaponDamage iwd;
 
 		protected final boolean canReceiveRunics;
-		protected final @Nullable IRunics runics;
+		protected final/*@Nullable*/IRunics runics;
 
 		private static final long serialVersionUID = 6257000317314851659L;
 
@@ -170,7 +170,7 @@ public interface IWeapon extends Item {
 		 * @param parry
 		 */
 		public Impl(IWeapon.WeaponKind wk, IWeaponDamage iwd, int parry, boolean canReceiveRunics,
-				@Nullable IRunics runics) {
+				/*@Nullable*/ IRunics runics) {
 			super(wk);
 			this.iwd = iwd;
 			this.parry = parry;
@@ -179,7 +179,7 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
-		public @Nullable IRunics getRunics() {
+		public/*@Nullable*/IRunics getRunics() {
 			return runics;
 		}
 
@@ -207,7 +207,7 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
-		public @Nullable IRunic getRunicOfKind(IRunic.RunicKind rk) {
+		public/*@Nullable*/IRunic getRunicOfKind(IRunic.RunicKind rk) {
 			if (runics == null)
 				return null;
 			else {

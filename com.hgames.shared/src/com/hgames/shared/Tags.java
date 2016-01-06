@@ -3,7 +3,7 @@ package com.hgames.shared;
 /**
  * Tags given to {@code Gdx#app}'s logging methods.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class Tags {
 

@@ -5,7 +5,7 @@ import com.hgames.shared.Utils;
 /**
  * Interface describing what happens when a move is tried.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IMoveResolution {
 
@@ -16,7 +16,7 @@ public interface IMoveResolution {
 	public Kind getKind();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum Kind {
 		/**

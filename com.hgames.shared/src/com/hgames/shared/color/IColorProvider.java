@@ -8,7 +8,7 @@ import squidpony.IColorCenter;
  * How to determine the color of an object. Objects that implements this
  * interface guarantee that {@link IColorCenter} will handle them.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IColorProvider {
 
@@ -22,7 +22,7 @@ public interface IColorProvider {
 	public Object toIColorProvider();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum Kind {
 		/** The kind identifying {@link IBloodSpatterColorProvider}. */
@@ -48,7 +48,7 @@ public interface IColorProvider {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Combination implements IColorProvider {
 

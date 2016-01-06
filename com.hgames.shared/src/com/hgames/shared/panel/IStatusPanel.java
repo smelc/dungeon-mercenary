@@ -8,7 +8,7 @@ import com.hgames.shared.InRightPartElement;
  * The panel that is below the map, whose left contains the player's status; and
  * whose right contains the nearby monsters and items.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IStatusPanel {
 

@@ -1,6 +1,6 @@
 package com.hgames.shared.scheduling;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
@@ -8,7 +8,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  * 
  * @param <T>
  *            The type of colors
@@ -47,7 +47,7 @@ public class MonsterArrivalEvent<T> implements IEvent {
 	}
 
 	@Override
-	public @Nullable IEvent next() {
+	public/*@Nullable*/IEvent next() {
 		return next ? new MonsterTurnEvent<T>(game, ae) : null;
 	}
 

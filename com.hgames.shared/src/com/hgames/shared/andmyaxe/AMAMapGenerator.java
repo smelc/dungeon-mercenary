@@ -1,7 +1,5 @@
 package com.hgames.shared.andmyaxe;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.level.MapGenerator;
@@ -40,7 +38,7 @@ public class AMAMapGenerator implements MapGenerator {
 	}
 
 	@Override
-	public @Nullable TilesetType getTilesetType(int depth) {
+	public /*@Nullable*/ TilesetType getTilesetType(int depth) {
 		if (depth <= 4)
 			return TilesetType.DEFAULT_DUNGEON;
 		else if (depth <= 6) {

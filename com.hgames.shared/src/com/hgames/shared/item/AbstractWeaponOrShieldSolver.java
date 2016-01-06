@@ -8,7 +8,7 @@ import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
  * What happens when an action is done with a {@link IWeapon} or {@link Shield}
  * from the inventory.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public abstract class AbstractWeaponOrShieldSolver extends ItemSolver<Item> {
 

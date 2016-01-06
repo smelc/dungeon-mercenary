@@ -1,7 +1,5 @@
 package com.hgames.shared.messages;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -26,7 +24,7 @@ import com.hgames.shared.monster.MKind;
 import squidpony.panel.IColoredString;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public class EnglishMessages implements IMessages {
 
@@ -386,7 +384,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String slowlyOpenTheChestAndFind(@Nullable Item item) {
+	public String slowlyOpenTheChestAndFind(/*@Nullable*/Item item) {
 		if (item == null)
 			return "You slowly open the chest and discover it is empty";
 		else {
@@ -432,7 +430,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String dealtDamageWithTo(IAnimateElement attacker, @Nullable IWeapon w, IAnimateElement attacked) {
+	public String dealtDamageWithTo(IAnimateElement attacker,/*@Nullable*/IWeapon w, IAnimateElement attacked) {
 		if (attacker.isPlayer())
 			return playerDealsDamageWithTo(w, attacked);
 		else {
@@ -713,7 +711,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String parry(IAnimateElement parrier, IAnimateElement attacker, @Nullable IWeapon w) {
+	public String parry(IAnimateElement parrier, IAnimateElement attacker,/*@Nullable*/IWeapon w) {
 		if (parrier.isPlayer()) {
 			final StringBuilder builder = new StringBuilder("You parry ");
 			if (attacker.isPlayer())
@@ -1130,7 +1128,7 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(rKind);
 	}
 
-	private String playerDealsDamageWithTo(@Nullable IWeapon w, IAnimateElement attacked) {
+	private String playerDealsDamageWithTo(/*@Nullable*/IWeapon w, IAnimateElement attacked) {
 		final StringBuilder result = new StringBuilder();
 		result.append("You ");
 		if (w == null)

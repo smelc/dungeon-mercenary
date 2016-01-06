@@ -5,7 +5,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.scheduling.PlayerTurnEvent;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public class GDXPlayerTurnEvent extends PlayerTurnEvent {
 

@@ -1,6 +1,6 @@
 package com.hgames.shared;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import squidpony.squidgrid.Direction;
 
@@ -9,7 +9,7 @@ import squidpony.squidgrid.Direction;
  * UI-dependent classes. Implementors should use {@link KeysInterpretation} to
  * build their implementations.
  * 
- * @author Clément Hurlin
+ * @author smelC
  * 
  * @param <T>
  *            The type of events to interpret.
@@ -21,7 +21,7 @@ public interface IKeysInterpretation<T> {
 	 * @return The direction to which {@code t} corresponds, or {@code null} if
 	 *         none.
 	 */
-	public @Nullable Direction getDirection(T t);
+	public/*@Nullable*/Direction getDirection(T t);
 
 	/**
 	 * @param t

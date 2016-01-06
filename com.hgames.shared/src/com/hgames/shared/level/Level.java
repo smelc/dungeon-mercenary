@@ -14,8 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.ItemOrTrap;
@@ -67,7 +65,7 @@ import squidpony.squidmath.RNG;
 /**
  * A level, at some depth.
  * 
- * @author Clément Hurlin
+ * @author smelC
  * 
  * @see Grid
  */
@@ -101,14 +99,14 @@ public class Level<T> implements Serializable {
 	public final Coord start;
 
 	/** The downward stair. Can be null if this is the last level */
-	public final @Nullable Coord exit;
+	public final/* @Nullable */Coord exit;
 
 	/**
 	 * The index of the last bottom left cell that got drawn, map-wise. Indexes
 	 * may not be valid w.r.t to the map (view port too décalé). Indexes are in
 	 * SquidLib coordinates ((0,0) is the top left).
 	 */
-	protected @Nullable Coord lastBotLeftMapCellDrawn;
+	protected/* @Nullable */Coord lastBotLeftMapCellDrawn;
 
 	/**
 	 * The value returned by {@link #getLayersToDrawFor(Global, DrawOptions)}.
@@ -134,7 +132,7 @@ public class Level<T> implements Serializable {
 	protected final Map<ITeam, HashSet<Coord>> teamToCoords = new HashMap<ITeam, HashSet<Coord>>(2);
 
 	/** The last result of the computation of the player's fov */
-	protected transient @Nullable double[][] playersFOV;
+	protected transient/* @Nullable */double[][] playersFOV;
 
 	/** Fogs of war, by decreasing darkness */
 	protected transient List<T> fows;
@@ -515,7 +513,7 @@ public class Level<T> implements Serializable {
 		return depth;
 	}
 
-	public @Nullable Layers<T> getLayersToDrawFor(Global global, DrawOptions opts) {
+	public/* @Nullable */Layers<T> getLayersToDrawFor(Global global, DrawOptions opts) {
 		if (playersFOV == null) {
 			System.out.println("Cannot put layers when FOV hasn't been computed yet");
 			/* Sorry cannot do */
@@ -598,7 +596,7 @@ public class Level<T> implements Serializable {
 
 		T light;
 		{
-			@Nullable
+			/* @Nullable */
 			IColor c = opts.getLighting();
 			light = c == null ? null : colorCenter.get(c);
 		}
@@ -615,7 +613,7 @@ public class Level<T> implements Serializable {
 				if (visible || known) {
 					/* visible or known element */
 					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy]) : knownUnseenFow;
-					final @Nullable IColorProvider icp = sge.getFGColorProvider();
+					final/* @Nullable */IColorProvider icp = sge.getFGColorProvider();
 					/* Lights under fow */
 					if (icp instanceof IAnimateElement) {
 						final IColor luf = IAnimateElement.Util.getLightUnderFow((IAnimateElement) icp);
@@ -758,7 +756,7 @@ public class Level<T> implements Serializable {
 	 * @param c
 	 * @return The monster guarding {@code c}, if any.
 	 */
-	public @Nullable IAnimateElement getGuardian(Coord c) {
+	public/* @Nullable */IAnimateElement getGuardian(Coord c) {
 		for (IAnimateElement ae : monsters) {
 			if (ae.isDead())
 				/* Dead monsters do not guard anything */
@@ -854,7 +852,7 @@ public class Level<T> implements Serializable {
 	 * The index of the last bottom left cell that got drawn, map-wise. Indexes
 	 * may not be valid w.r.t to the map (view port too décalé).
 	 */
-	public @Nullable Coord getLastBotCellMapDrawn() {
+	public/* @Nullable */Coord getLastBotCellMapDrawn() {
 		return lastBotLeftMapCellDrawn;
 	}
 
@@ -862,7 +860,7 @@ public class Level<T> implements Serializable {
 	 * The index of the last top left cell that got drawn, map-wise. Indexes may
 	 * not be valid w.r.t to the map (view port too décalé).
 	 */
-	public @Nullable Coord getLastTopCellMapDrawn() {
+	public/* @Nullable */Coord getLastTopCellMapDrawn() {
 		if (lastBotLeftMapCellDrawn == null)
 			return null;
 		else
@@ -881,7 +879,7 @@ public class Level<T> implements Serializable {
 	 *         Or {@code null} if unavailable.
 	 *         <p>
 	 */
-	public @Nullable Coord absoluteToSquidMapViewPort(Coord c) {
+	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c) {
 		final Coord tl = getLastTopCellMapDrawn();
 		if (tl == null)
 			return null;
@@ -1139,7 +1137,7 @@ public class Level<T> implements Serializable {
 						walkables.remove(walkable);
 						final IStackedGridElements sge = sges[x][y];
 						assert !sge.isWall();
-						final @Nullable Item item = iig.getItemForChest(stable);
+						final/* @Nullable */Item item = iig.getItemForChest(stable);
 						final IStackedGridElements.Wall novel = new IStackedGridElements.Wall(GridElements
 								.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item), null);
 						grid.set(x, y, novel);
@@ -1373,7 +1371,7 @@ public class Level<T> implements Serializable {
 	/**
 	 * A dumb container.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static final class LevelInput<T> {
 
@@ -1396,7 +1394,7 @@ public class Level<T> implements Serializable {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static final class Layers<T> {
 

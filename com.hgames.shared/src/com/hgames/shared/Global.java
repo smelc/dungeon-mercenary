@@ -13,7 +13,7 @@ import squidpony.squidmath.RNG;
  * changer..
  * </p>
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 /**
  * @author smelC

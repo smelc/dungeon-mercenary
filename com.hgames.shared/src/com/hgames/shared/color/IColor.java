@@ -2,13 +2,11 @@ package com.hgames.shared.color;
 
 import java.io.Serializable;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 /**
  * An interface for colors that know how to represent themselves in the 0
  * (inclusive) 256 (exclusive) range.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IColor extends Serializable {
 
@@ -36,7 +34,7 @@ public interface IColor extends Serializable {
 	 * An implementation of {@link IColor}. Should not be used when an
 	 * implementation from the UI toolkit is available.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Impl implements IColor {
 
@@ -79,7 +77,7 @@ public interface IColor extends Serializable {
 			return new Impl(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha() + alpha);
 		}
 
-		public static @Nullable IColor blackify(@Nullable IColor color, int amount) {
+		public static/* @Nullable */IColor blackify(/* @Nullable */ IColor color, int amount) {
 			if (color == null)
 				return null;
 			else {
@@ -112,7 +110,7 @@ public interface IColor extends Serializable {
 			}
 		}
 
-		public static @Nullable IColor mean(@Nullable IColor... cs) {
+		public static/* @Nullable */IColor mean(/* @Nullable */ IColor... cs) {
 			if (cs == null)
 				return null;
 
@@ -136,7 +134,7 @@ public interface IColor extends Serializable {
 			return nb == 0 ? null : new IColor.Impl(rs / nb, gs / nb, bs / nb, as / nb);
 		}
 
-		public static @Nullable IColor mean(@Nullable Iterable<? extends IColor> it) {
+		public static/* @Nullable */IColor mean(/* @Nullable */ Iterable<? extends IColor> it) {
 			if (it == null)
 				return null;
 

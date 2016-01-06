@@ -7,7 +7,7 @@ import squidpony.squidmath.Coord;
 /**
  * The class that keeps tracks of all sizes (screen, maps, panels, etc.).
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class SizeManager implements Serializable {
 

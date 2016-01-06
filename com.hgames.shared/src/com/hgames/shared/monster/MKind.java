@@ -1,6 +1,6 @@
 package com.hgames.shared.monster;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Constants;
@@ -10,7 +10,7 @@ import com.hgames.shared.monster.IGuardable.GuardableKind;
 /**
  * The kind of monsters/players.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public enum MKind {
 	CHAOS_DOG, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, KOBOLD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON;
@@ -43,7 +43,7 @@ public enum MKind {
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	public boolean interestedInGuarding(@Nullable IGuardable guardable) {
+	public boolean interestedInGuarding(/*@Nullable*/IGuardable guardable) {
 		if (guardable == null)
 			return false;
 

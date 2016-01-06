@@ -2,8 +2,6 @@ package com.hgames.gdx.screen;
 
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 
@@ -21,10 +19,10 @@ import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
  */
 public abstract class TextScreen extends AbstractTextScreen<Color> {
 
-	protected @Nullable GroupCombinedPanel<Color> gcp;
+	protected/*@Nullable*/GroupCombinedPanel<Color> gcp;
 
 	public TextScreen(AbstractScreen.ScreenInput<Color> si, List<IColoredString<Color>> text,
-			@Nullable int[] alignment) {
+			/*@Nullable*/ int[] alignment) {
 		super(si, text, alignment);
 	}
 

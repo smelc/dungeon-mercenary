@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell.SpellKind;
@@ -42,7 +42,7 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
-	public @Nullable ISpell getSpell(SpellKind sk) {
+	public/*@Nullable*/ISpell getSpell(SpellKind sk) {
 		return spells.get(sk);
 	}
 

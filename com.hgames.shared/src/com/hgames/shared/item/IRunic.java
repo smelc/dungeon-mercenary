@@ -12,7 +12,7 @@ import squidpony.panel.IColoredString;
 /**
  * A single runic.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IRunic extends Item {
 
@@ -35,7 +35,7 @@ public interface IRunic extends Item {
 	public int hashCode();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum RunicKind {
 		/** The kind that just increases the damages */
@@ -71,7 +71,7 @@ public interface IRunic extends Item {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Util {
 
@@ -120,7 +120,7 @@ public interface IRunic extends Item {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Impl extends Item.Skeleton implements IRunic {
 

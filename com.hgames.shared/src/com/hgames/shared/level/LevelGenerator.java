@@ -14,7 +14,7 @@ import squidpony.squidmath.RNG;
  * How to build a {@link Level} according to its depth. Starting depth is
  * {@link Level#STARTING_DEPTH}.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface LevelGenerator extends Serializable {
 

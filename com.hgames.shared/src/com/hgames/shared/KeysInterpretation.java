@@ -5,7 +5,7 @@ package com.hgames.shared;
  * How to interpret key. This class is partial, it is completed in UI-dependent
  * projects.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public abstract class KeysInterpretation {
 

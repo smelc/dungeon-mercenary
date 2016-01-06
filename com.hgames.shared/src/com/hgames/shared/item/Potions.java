@@ -5,7 +5,7 @@ import com.hgames.shared.item.Potion.PotionKind;
 /**
  * Potions factory.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class Potions {
 

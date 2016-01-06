@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.ILevelColors;
@@ -23,7 +23,7 @@ import squidpony.squidmath.RNG;
 /**
  * The color center to depend on.
  * 
- * @author Clément Hurlin
+ * @author smelC
  * 
  * @param <T>
  */
@@ -45,12 +45,12 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 	public IColoredString<T> translate(IColoredString<? extends IColor> cs);
 
-	public T getColor(@Nullable IColorProvider icp);
+	public T getColor(/*@Nullable*/IColorProvider icp);
 
 	/**
 	 * @return The level colors, or {@code null} if not yet initialized.
 	 */
-	public @Nullable ILevelColors<T> getLevelColors();
+	public/*@Nullable*/ILevelColors<T> getLevelColors();
 
 	/**
 	 * @return The color to paint the inside of buttons in {@code ButtonsPanel}
@@ -105,13 +105,13 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 * A skeletal implementation of {@link IColorCenter}. That's the type we
 	 * depend on.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 * 
 	 * @param <T>
 	 */
 	public static abstract class Skeleton<T> extends IColorCenter.Skeleton<T> implements HColorCenter<T> {
 
-		protected @Nullable ILevelColors<T> levelColors;
+		protected/*@Nullable*/ILevelColors<T> levelColors;
 
 		protected final RNG detail = new RNG();
 
@@ -177,7 +177,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		@Override
-		public T getColor(@Nullable IColorProvider icp) {
+		public T getColor(/*@Nullable*/IColorProvider icp) {
 			if (icp == null)
 				return getWhite();
 

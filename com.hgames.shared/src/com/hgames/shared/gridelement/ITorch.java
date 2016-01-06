@@ -5,7 +5,7 @@ import java.io.Serializable;
 import com.hgames.shared.color.IColorProvider;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface ITorch extends IColorProvider, Serializable {
 
@@ -24,7 +24,7 @@ public interface ITorch extends IColorProvider, Serializable {
 	/**
 	 * A default, immutable, implementation of {@link ITorch}.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public class Impl implements ITorch {
 

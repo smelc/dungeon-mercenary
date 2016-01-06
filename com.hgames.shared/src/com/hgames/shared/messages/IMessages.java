@@ -1,6 +1,6 @@
 package com.hgames.shared.messages;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -23,7 +23,7 @@ import squidpony.panel.IColoredString;
  * Text displayed to the user. Each implementation gives the messages in a
  * specific language.
  * 
- * @author Clément Hurlin
+ * @author smelC
  * 
  * @see EnglishMessages
  */
@@ -171,7 +171,7 @@ public interface IMessages {
 	 * @param item
 	 *            The item found, or {@code null} if none.
 	 */
-	public String slowlyOpenTheChestAndFind(@Nullable Item item);
+	public String slowlyOpenTheChestAndFind(/*@Nullable*/Item item);
 
 	/**
 	 * @param open
@@ -225,7 +225,7 @@ public interface IMessages {
 	 */
 	public String firstKill();
 
-	public String dealtDamageWithTo(IAnimateElement attacker, @Nullable IWeapon w, IAnimateElement attacked);
+	public String dealtDamageWithTo(IAnimateElement attacker,/*@Nullable*/IWeapon w, IAnimateElement attacked);
 
 	public String disappearsIntoTheVoid(IAnimateElement ae);
 
@@ -313,7 +313,7 @@ public interface IMessages {
 	 * @return The message telling that {@code parrier} parried {@code attacker}
 	 *         's blow using its weapon {@code w}.
 	 */
-	public String parry(IAnimateElement parrier, IAnimateElement attacker, @Nullable IWeapon w);
+	public String parry(IAnimateElement parrier, IAnimateElement attacker,/*@Nullable*/IWeapon w);
 
 	public String wakesUp(IAnimateElement ae);
 

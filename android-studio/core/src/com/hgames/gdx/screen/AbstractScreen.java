@@ -2,8 +2,6 @@ package com.hgames.gdx.screen;
 
 import java.util.Properties;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.graphics.Color;
@@ -56,7 +54,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 	public abstract void render(float delta);
 
 	@Override
-	public final @Nullable AbstractScreen<T> getNext() {
+	public final/* @Nullable */AbstractScreen<T> getNext() {
 		if (!disposed)
 			clearScreen();
 		/* else done in super.dispose() */
@@ -88,7 +86,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 		throw Utils.newUnmatchedISE(Gdx.app.getType());
 	}
 
-	protected abstract @Nullable AbstractScreen<T> getNext0();
+	protected abstract/* @Nullable */AbstractScreen<T> getNext0();
 
 	protected abstract AbstractScreen<T> getNextAfterResize();
 
@@ -102,7 +100,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 			Global.log(SquidTags.SCREEN, "Cannot switch to fullscreen mode");
 			return;
 		}
-		@Nullable
+		/* @Nullable */
 		Properties prefs = ipd.getPreferences();
 		if (prefs == null)
 			prefs = new Properties();

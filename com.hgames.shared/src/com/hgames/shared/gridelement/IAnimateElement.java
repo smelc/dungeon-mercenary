@@ -7,8 +7,6 @@ import java.io.Serializable;
 import java.util.Collection;
 import java.util.EnumMap;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.hgames.shared.AIState;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
@@ -35,7 +33,7 @@ import com.hgames.shared.team.ITeam;
  * An animate element, i.e. an element that can move. Animate elements are
  * mutable: their positions, health, inventories, etc. can vary.
  * 
- * @author Clément Hurlin
+ * @author smelC
  * 
  * @see Inventory
  */
@@ -60,7 +58,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 	/**
 	 * @return The group to which {@code this} belongs. Or {@code null} if none.
 	 */
-	public @Nullable IGroup getGroup();
+	public/* @Nullable */IGroup getGroup();
 
 	/**
 	 * @return The AI state of {@code this}.
@@ -102,7 +100,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 
 	public void setInventory(Inventory i);
 
-	public @Nullable IWeapon getWielded();
+	public/* @Nullable */IWeapon getWielded();
 
 	/**
 	 * @return {@code this}' attributes.
@@ -112,7 +110,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 	/**
 	 * Utilities about {@link IAnimateElement}.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Util {
 
@@ -155,7 +153,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 				return attrs.isParalyzed();
 		}
 
-		public static @Nullable IColor getLightUnderFow(IAnimateElement ae) {
+		public static/* @Nullable */IColor getLightUnderFow(IAnimateElement ae) {
 			if (ae.isPlayer())
 				/* For the player, such lights are displayed above the fow */
 				return null;
@@ -167,7 +165,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 			}
 		}
 
-		public static @Nullable IColor getSomeLight(int level, boolean paralysisOrPoisong) {
+		public static/* @Nullable */IColor getSomeLight(int level, boolean paralysisOrPoisong) {
 			if (level == 0)
 				return null;
 			else {
@@ -202,7 +200,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Impl extends IGridElement.Skeleton implements IAnimateElement {
 
@@ -222,9 +220,9 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 		protected ITeam team;
 
 		protected final AIState ais;
-		protected transient @Nullable Attributes attrs;
+		protected transient/* @Nullable */Attributes attrs;
 
-		protected @Nullable IGroup group;
+		protected/* @Nullable */IGroup group;
 
 		protected Inventory inventory;
 
@@ -237,7 +235,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 		 *            The element's starting (and maximum) health.
 		 */
 		public Impl(IRace race, String name, MKind mkind, int health, ITeam team, AIState ais,
-				@Nullable Attributes attrs) {
+				/* @Nullable */ Attributes attrs) {
 			this.race = race;
 			this.name = name;
 			this.mkind = mkind;
@@ -355,7 +353,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 		}
 
 		@Override
-		public @Nullable IGroup getGroup() {
+		public/* @Nullable */IGroup getGroup() {
 			return group;
 		}
 
@@ -406,7 +404,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 		}
 
 		@Override
-		public @Nullable IWeapon getWielded() {
+		public/* @Nullable */IWeapon getWielded() {
 			final Inventory inventory = getInventory();
 			return inventory == null ? null : inventory.getFirstWieldedWeapon();
 		}
@@ -427,7 +425,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 		}
 
 		@Override
-		public @Nullable IGuardable toIGuardable() {
+		public/* @Nullable */IGuardable toIGuardable() {
 			return isDead() ? new IGuardable.GuardableCorpse() : null;
 		}
 
@@ -466,18 +464,18 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 	/**
 	 * Specificities of monsters and players.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static final class Attributes implements Serializable {
 
-		public final @Nullable SpellBook spellBook;
+		public final/* @Nullable */SpellBook spellBook;
 		public final boolean clairvoyant;
 
-		public @Nullable EnumMap<TemporaryEffectKind, TemporaryEffect> effects;
+		public/* @Nullable */EnumMap<TemporaryEffectKind, TemporaryEffect> effects;
 
 		private static final long serialVersionUID = 8695496608895037935L;
 
-		public Attributes(@Nullable SpellBook sb, boolean clairvoyant) {
+		public Attributes(/* @Nullable */SpellBook sb, boolean clairvoyant) {
 			this.spellBook = sb;
 			this.clairvoyant = clairvoyant;
 			this.effects = null;

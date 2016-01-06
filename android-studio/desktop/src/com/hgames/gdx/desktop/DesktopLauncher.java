@@ -6,7 +6,7 @@ import com.badlogic.gdx.backends.lwjgl.LwjglApplicationConfiguration;
 import com.hgames.gdx.GdxApplicationAdapter;
 
 /**
- * @author Clément Hurlin & GDX template
+ * @author smelC & GDX template
  */
 public class DesktopLauncher {
 

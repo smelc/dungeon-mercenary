@@ -24,7 +24,7 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public class AnimationsPerformer {
 

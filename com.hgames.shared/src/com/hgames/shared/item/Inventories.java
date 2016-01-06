@@ -1,11 +1,11 @@
 package com.hgames.shared.item;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 /**
  * Utilities and shared instances of {@link Inventory}.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class Inventories {
 
@@ -27,7 +27,7 @@ public class Inventories {
 
 	public static final Inventory SKELETON_INVENTORY = GOBLIN_INVENTORY;
 
-	public static Inventory newSingleWieldedWeaponInventory(@Nullable IWeapon weapon) {
+	public static Inventory newSingleWieldedWeaponInventory(/*@Nullable*/IWeapon weapon) {
 		return new Inventory(weapon, 1, 0, 0, 0);
 	}
 }

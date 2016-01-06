@@ -1,6 +1,6 @@
 package com.hgames.shared.player;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.AIState;
 
@@ -9,7 +9,7 @@ import squidpony.squidgrid.Direction;
 /**
  * XXX CH Delete ME ?
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class PlayerAIState implements AIState {
 
@@ -52,7 +52,7 @@ public class PlayerAIState implements AIState {
 		}
 	}
 
-	public @Nullable Direction getLastChargeMove() {
+	public/*@Nullable*/Direction getLastChargeMove() {
 		return charge[0];
 	}
 

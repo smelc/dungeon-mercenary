@@ -12,7 +12,7 @@ import squidpony.squidmath.Bresenham;
 import squidpony.squidmath.Coord;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IAOE {
 
@@ -22,7 +22,7 @@ public interface IAOE {
 	public List<CoordNDouble> effect();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class ExplosionAOE implements IAOE {
 
@@ -63,7 +63,7 @@ public interface IAOE {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class BeamAOE implements IAOE {
 
@@ -93,7 +93,7 @@ public interface IAOE {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class CoordNDouble {
 

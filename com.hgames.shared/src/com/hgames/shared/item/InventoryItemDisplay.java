@@ -3,7 +3,7 @@ package com.hgames.shared.item;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.IColoredStringProvider;
 import com.hgames.shared.color.HColorCenter;
@@ -12,7 +12,7 @@ import com.hgames.shared.color.IColor;
 import squidpony.panel.IColoredString;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  * 
  * @param <T>
  *            The type of colors.
@@ -25,7 +25,7 @@ public class InventoryItemDisplay<T> implements IColoredStringProvider<T> {
 	/** The text to display */
 	public final IColoredString<T> display;
 
-	public InventoryItemDisplay(@Nullable Item item, IColoredString<T> display) {
+	public InventoryItemDisplay(/*@Nullable*/Item item, IColoredString<T> display) {
 		this.display = display;
 		this.item = item;
 	}

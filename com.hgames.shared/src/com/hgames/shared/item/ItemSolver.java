@@ -16,7 +16,7 @@ import squidpony.squidmath.Coord;
  * The super class of solvers for items, i.e. of classes that handles actions
  * concerning items.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public abstract class ItemSolver<T extends Item> {
 

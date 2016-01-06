@@ -3,7 +3,7 @@ package com.hgames.shared;
 import squidpony.squidmath.Coord;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public class Coords {
 

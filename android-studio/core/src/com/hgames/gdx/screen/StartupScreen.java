@@ -3,7 +3,7 @@ package com.hgames.gdx.screen;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -17,12 +17,12 @@ import squidpony.squidgrid.Direction;
 /**
  * The startup screen, shown when the game is launched.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class StartupScreen extends AbstractMenuScreen {
 
 	protected boolean loadSave;
-	protected @Nullable Save save = null;
+	protected/*@Nullable*/Save save = null;
 
 	protected boolean error = false;
 

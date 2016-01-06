@@ -2,14 +2,14 @@ package com.hgames.shared.scheduling;
 
 import java.io.Serializable;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Game;
 
 /**
  * An event, scheduled by {@link Scheduler}.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IEvent extends Serializable {
 
@@ -27,7 +27,7 @@ public interface IEvent extends Serializable {
 	 *         checked if {@link #permanent()} doesn't hold (if it does,
 	 *         {@link #duplicate()} is called instead}).
 	 */
-	public @Nullable IEvent next();
+	public/*@Nullable*/IEvent next();
 
 	/**
 	 * @return The delay with which this event should be executed, w.r.t to the
@@ -60,7 +60,7 @@ public interface IEvent extends Serializable {
 	 * @return A clone of this event, ready to be scheduled. Used to schedule
 	 *         the successor of a {@link #permanent()} event.
 	 */
-	public @Nullable IEvent duplicate();
+	public/*@Nullable*/IEvent duplicate();
 
 	/**
 	 * Sets the game after deserializing {@code this}.

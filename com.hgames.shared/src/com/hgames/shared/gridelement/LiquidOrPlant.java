@@ -7,7 +7,7 @@ import com.hgames.shared.color.IColorProvider;
 /**
  * Instances of this class are immutable.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class LiquidOrPlant implements IColorProvider, Serializable {
 
@@ -47,7 +47,7 @@ public class LiquidOrPlant implements IColorProvider, Serializable {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum Kind {
 		GRASS, LAVA, MUD, @SuppressWarnings("hiding")

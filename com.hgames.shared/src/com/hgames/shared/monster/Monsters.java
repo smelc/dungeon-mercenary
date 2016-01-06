@@ -1,7 +1,5 @@
 package com.hgames.shared.monster;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.attack.SpellBook;
@@ -14,7 +12,7 @@ import com.hgames.shared.team.ITeam;
 /**
  * Constants and helpers about monsters.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class Monsters {
 
@@ -30,7 +28,7 @@ public class Monsters {
 	public static final ITeam MONSTERS_TEAM = new ITeam.Impl("monsters' team", true);
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class MonstersFactory {
 
@@ -52,7 +50,7 @@ public class Monsters {
 		 * @return A goblin at (0, 0).
 		 */
 		public IAnimateElement newGoblin(ITeam team, boolean leader, MonsterAIState mas,
-				@Nullable Attributes attrs) {
+				/*@Nullable*/ Attributes attrs) {
 			final MKind mk = leader ? MKind.GOBLIN_LEADER : MKind.GOBLIN;
 			return build(IRace.GOBLIN_OR_ORC, team, mk, GOBLIN_HEALTH, mas,
 					attrs == null ? Attributes.newEmpty() : attrs, Inventories.GOBLIN_INVENTORY);
@@ -120,7 +118,7 @@ public class Monsters {
 		}
 
 		protected IAnimateElement build(IRace race, ITeam team, MKind mkind, int health, MonsterAIState mas,
-				@Nullable Attributes attrs, Inventory inventory) {
+				/*@Nullable*/ Attributes attrs, Inventory inventory) {
 			final IAnimateElement ae = new IAnimateElement.Impl(race,
 					global.messages.presentMonsterKind(mkind), mkind, health, team, mas, attrs);
 			assert inventory != null;

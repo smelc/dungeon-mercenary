@@ -19,7 +19,7 @@ import squidpony.squidmath.Coord;
 /**
  * The keyboard/mouse listener for the part of the screen where the map is.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class MapInputListener extends InputListener {
 

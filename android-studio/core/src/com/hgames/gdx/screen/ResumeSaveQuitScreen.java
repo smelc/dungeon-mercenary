@@ -2,7 +2,7 @@ package com.hgames.gdx.screen;
 
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -18,7 +18,7 @@ import squidpony.squidgrid.Direction;
 /**
  * A screen opened from {@link GDXGame}.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 
@@ -62,7 +62,7 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 	}
 
 	@Override
-	protected @Nullable AbstractScreen<Color> getNext0() {
+	protected/*@Nullable*/AbstractScreen<Color> getNext0() {
 		Gdx.app.log(SquidTags.SCREEN,
 				String.format("%s.getNext() should not be called", getClass().getSimpleName()));
 		return null;

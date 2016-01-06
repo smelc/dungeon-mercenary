@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -30,7 +30,7 @@ import squidpony.squidmath.RNG;
 /**
  * The screen encompassing an instance of {@link GDXGame}.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class GameScreen extends AbstractScreen<Color> {
 
@@ -40,7 +40,7 @@ public class GameScreen extends AbstractScreen<Color> {
 	 * The state to show after this screen, if any. Must be set before
 	 * disposing.
 	 */
-	public @Nullable ScreenKind next;
+	public/*@Nullable*/ScreenKind next;
 
 	/**
 	 * @author smelC
@@ -54,7 +54,7 @@ public class GameScreen extends AbstractScreen<Color> {
 	 * @param save
 	 *            The save to use if any.
 	 */
-	public GameScreen(ScreenInput<Color> si, @Nullable Save save) {
+	public GameScreen(ScreenInput<Color> si,/*@Nullable*/Save save) {
 		super(si);
 
 		final RNG rng = save == null ? new RNG() : save.stable;
@@ -123,7 +123,7 @@ public class GameScreen extends AbstractScreen<Color> {
 	 * Ideally I'd like to use a white background when winning, and writing in
 	 * black on it. But it looks bad.
 	 */
-	protected TextScreen newTextScreen(boolean lossOrWin, @Nullable Level<?> current) {
+	protected TextScreen newTextScreen(boolean lossOrWin,/*@Nullable*/Level<?> current) {
 		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(16);
 		final IMessages messages = game.getGlobal().messages;
 		final List<Integer> alignment = new ArrayList<Integer>();
@@ -200,7 +200,7 @@ public class GameScreen extends AbstractScreen<Color> {
 			}
 
 			@Override
-			protected @Nullable AbstractScreen<Color> getNext0() {
+			protected/*@Nullable*/AbstractScreen<Color> getNext0() {
 				return new StartupScreen(toScreenInput());
 			}
 

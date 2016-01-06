@@ -3,7 +3,7 @@ package com.hgames.shared.move;
 import com.hgames.shared.gridelement.IAnimateElement;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public class BumpAnimateMoveResolution implements IMoveResolution {
 

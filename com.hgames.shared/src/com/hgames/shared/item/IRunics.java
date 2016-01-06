@@ -10,14 +10,14 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.NoSuchElementException;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.item.IRunic.RunicKind;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IRunics extends Serializable {
 
@@ -32,7 +32,7 @@ public interface IRunics extends Serializable {
 	/**
 	 * @return The vanilla runic, if any.
 	 */
-	public @Nullable IRunic getVanillaRunic();
+	public/*@Nullable*/IRunic getVanillaRunic();
 
 	public Iterable<IRunic> getNonVanillaRunics();
 
@@ -49,7 +49,7 @@ public interface IRunics extends Serializable {
 	public boolean isEmpty();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Impl implements IRunics {
 

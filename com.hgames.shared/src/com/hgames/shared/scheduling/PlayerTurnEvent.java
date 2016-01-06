@@ -1,6 +1,6 @@
 package com.hgames.shared.scheduling;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Game;
 import com.hgames.shared.IGame;
@@ -9,7 +9,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 /**
  * The event corresponding to a player's turn.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public abstract class PlayerTurnEvent implements IEvent {
 
@@ -43,7 +43,7 @@ public abstract class PlayerTurnEvent implements IEvent {
 	}
 
 	@Override
-	public @Nullable IEvent next() {
+	public/*@Nullable*/IEvent next() {
 		throw new IllegalStateException("I'm a permenant event, next() should not be called");
 	}
 

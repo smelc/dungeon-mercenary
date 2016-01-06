@@ -14,7 +14,7 @@ import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IAnimation {
 
@@ -27,7 +27,7 @@ public interface IAnimation {
 	public float getDuration();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum AnimationKind {
 		/** Kind corresponding to {@link IAnimation.Force}. */
@@ -43,7 +43,7 @@ public interface IAnimation {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Skeleton implements IAnimation {
 
@@ -76,7 +76,7 @@ public interface IAnimation {
 	/**
 	 * An animation that does multiple animations in sequence.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Sequence extends Skeleton {
 
@@ -134,7 +134,7 @@ public interface IAnimation {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Tint extends Skeleton {
 
@@ -149,7 +149,7 @@ public interface IAnimation {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Oriented extends Skeleton {
 
@@ -170,7 +170,7 @@ public interface IAnimation {
 	 * The animation of the runic of force. Only created if the monster wasn't
 	 * killed by the initial blow.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Force extends Skeleton {
 
@@ -195,7 +195,7 @@ public interface IAnimation {
 	/**
 	 * An animation that tints all nine cells around a center.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Nine extends Skeleton implements IAOE {
 

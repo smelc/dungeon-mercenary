@@ -3,7 +3,7 @@ package com.hgames.shared.grid;
 /**
  * Class gathering constants.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class Constants {
 

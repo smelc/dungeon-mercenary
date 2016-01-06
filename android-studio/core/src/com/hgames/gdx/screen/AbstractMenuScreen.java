@@ -3,7 +3,7 @@ package com.hgames.gdx.screen;
 import java.util.Collection;
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
@@ -22,11 +22,11 @@ import squidpony.squidgrid.gui.gdx.SquidPanel;
 /**
  * A screen that displays a menu.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 
-	protected @Nullable ButtonsPanel<Color> buttonsPanel;
+	protected/*@Nullable*/ButtonsPanel<Color> buttonsPanel;
 
 	/* Initially set to true if this panel slides */
 	protected boolean acting = false;

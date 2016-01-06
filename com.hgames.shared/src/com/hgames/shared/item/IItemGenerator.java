@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Item.ItemCategory;
@@ -16,7 +16,7 @@ import com.hgames.shared.level.Level;
 import squidpony.squidmath.RNG;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IItemGenerator {
 
@@ -27,7 +27,7 @@ public interface IItemGenerator {
 	 */
 	public Collection<Item> getItems(RNG stable, int nb);
 
-	public @Nullable Item getItemForChest(RNG stable);
+	public/*@Nullable*/Item getItemForChest(RNG stable);
 
 	public Collection<Item> getItemsForRack(RNG stable, int nb);
 
@@ -53,7 +53,7 @@ public interface IItemGenerator {
 			this.seenTheseTimes = seenTheseTimes;
 		}
 
-		protected IWeapon getWeapon(RNG stable, @Nullable EnumSet<ItemCategory> categories) {
+		protected IWeapon getWeapon(RNG stable,/*@Nullable*/EnumSet<ItemCategory> categories) {
 			final IWeapon.ItemCategory got = stable.getRandomElement(categories == null
 					? ItemCategory.values() : categories.toArray(new ItemCategory[categories.size()]));
 			final IWeapon result = Weapons.getRandom(stable, got);
@@ -133,7 +133,7 @@ public interface IItemGenerator {
 					: stable.getRandomElement(IRunic.Util.NON_VANILLAS));
 		}
 
-		private @Nullable IRunics getRunics0(RNG stable, int likeliness) {
+		private/*@Nullable*/IRunics getRunics0(RNG stable, int likeliness) {
 			int i = 0;
 			while (i < 3 && stable.nextInt(101) <= likeliness)
 				i++;

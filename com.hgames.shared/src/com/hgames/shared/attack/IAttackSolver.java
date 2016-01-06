@@ -6,7 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.AIState;
 import com.hgames.shared.Global;
@@ -27,7 +27,7 @@ import squidpony.squidmath.Coord;
 /**
  * How to resolve an attack.
  * 
- * @author Clément Hurlin
+ * @author smelC
  * 
  * @param <T>
  *            The type of colors
@@ -89,7 +89,7 @@ public interface IAttackSolver<T> {
 	public void pourInto(IAttackSolver<T> receptacle);
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static abstract class Skeleton<T> implements IAttackSolver<T> {
 
@@ -100,16 +100,16 @@ public interface IAttackSolver<T> {
 		/**
 		 * Elements killed by the call to {@link #solve()}. Lazily allocated.
 		 */
-		private @Nullable Set<IAnimateElement> killeds;
+		private/*@Nullable*/Set<IAnimateElement> killeds;
 
 		/** Lazily allocated */
-		private @Nullable List<IAnimation> animations;
+		private/*@Nullable*/List<IAnimation> animations;
 
 		/** Lazily allocated */
-		private @Nullable List<IColoredString<T>> infos;
+		private/*@Nullable*/List<IColoredString<T>> infos;
 
 		/** The amount of blood spatter that this attack causes */
-		private @Nullable List<Spatter> bloodSpatter;
+		private/*@Nullable*/List<Spatter> bloodSpatter;
 
 		protected final Set<IAnimateElement> doNotTellKill = new HashSet<IAnimateElement>();
 
@@ -285,14 +285,14 @@ public interface IAttackSolver<T> {
 		 * @param damages
 		 *            The damages done.
 		 */
-		protected void contributeSpatter(Coord where, int damages, @Nullable Direction d) {
+		protected void contributeSpatter(Coord where, int damages,/*@Nullable*/Direction d) {
 			addSpatter(new Spatter(where, damages < 7 ? 1 : (damages / 7), d));
 		}
 
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Spatter {
 
@@ -301,7 +301,7 @@ public interface IAttackSolver<T> {
 		public final Direction d;
 		public final int quantity;
 
-		public Spatter(Coord where, int quantity, @Nullable Direction d) {
+		public Spatter(Coord where, int quantity,/*@Nullable*/Direction d) {
 			this.where = where;
 			this.quantity = quantity;
 			this.d = d;

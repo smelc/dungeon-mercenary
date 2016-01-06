@@ -1,7 +1,7 @@
 package com.hgames.shared.mouse;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IMouseListener {
 
@@ -39,7 +39,7 @@ public interface IMouseListener {
 	public void setListening(boolean b);
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static abstract class Impl implements IMouseListener {
 

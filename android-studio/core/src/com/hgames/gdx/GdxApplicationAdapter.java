@@ -1,9 +1,6 @@
 package com.hgames.gdx;
 
 import java.util.Properties;
-import java.util.concurrent.TimeUnit;
-
-import org.eclipse.jdt.annotation.Nullable;
 
 import com.badlogic.gdx.Application.ApplicationType;
 import com.badlogic.gdx.ApplicationAdapter;
@@ -25,7 +22,7 @@ import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidmath.Coord;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public final class GdxApplicationAdapter extends ApplicationAdapter {
 
@@ -34,7 +31,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	protected final HColorCenter<Color> colorCenter = new ColorCenter();
 	protected final IPanelBuilder ipb;
 
-	protected @Nullable AbstractScreen<?> screen;
+	protected/*@Nullable*/AbstractScreen<?> screen;
 
 	protected Coord screenSize;
 
@@ -108,7 +105,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	public void resize(int width, int height) {
 		if (screen == null) {
 			/* The initial call to resize(), right after create() */
-			final @Nullable Properties properties = ipd.getPreferences();
+			final/*@Nullable*/Properties properties = ipd.getPreferences();
 			if (properties != null && Gdx.app.getType() == ApplicationType.Desktop) {
 				/* Honor preferred size and fullscreen */
 
@@ -174,11 +171,11 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 					new ScreenInput<Color>(ipd, screenSize, chosenCellSize, colorCenter, ipb));
 		} else {
 			/* A resize during the game's life */
-			final long start = System.nanoTime();
+			final long start = System.currentTimeMillis();
 			screen.resize(width, height);
-			final long end = System.nanoTime();
+			final long end = System.currentTimeMillis();
 			Global.log(SquidTags.SCREEN,
-					"Handled resize in " + TimeUnit.NANOSECONDS.toMillis(end - start) + "ms");
+					"Handled resize in " + (end - start) + "ms");
 			if (!Gdx.graphics.isFullscreen()) {
 				/* Save preferred windowed size */
 				Properties prefs = ipd.getPreferences();

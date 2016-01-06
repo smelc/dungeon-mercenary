@@ -13,7 +13,7 @@ import squidpony.squidmath.RNG;
 /**
  * How to generate monsters.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IMonsterGenerator {
 
@@ -27,7 +27,7 @@ public interface IMonsterGenerator {
 	public Collection<IAnimateElement> getMonsters(RNG stable, int nb);
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static abstract class Skeleton implements IMonsterGenerator {
 
@@ -63,7 +63,7 @@ public interface IMonsterGenerator {
 	/**
 	 * The standard implementation of {@link IMonsterGenerator}.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static abstract class Impl extends IMonsterGenerator.Skeleton {
 

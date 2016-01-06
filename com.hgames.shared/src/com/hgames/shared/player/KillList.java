@@ -10,7 +10,7 @@ import com.hgames.shared.monster.MKind;
 /**
  * Structure that counts kills of monsters.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class KillList implements Serializable {
 

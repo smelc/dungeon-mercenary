@@ -1,6 +1,6 @@
 package com.hgames.shared.item;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -12,7 +12,7 @@ import squidpony.IColorCenter;
 import squidpony.panel.IColoredString;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface Potion extends Item {
 
@@ -25,7 +25,7 @@ public interface Potion extends Item {
 	public int getQuantity();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum PotionKind {
 		HEALTH, FURY, LIFE;
@@ -66,7 +66,7 @@ public interface Potion extends Item {
 	/**
 	 * Actions that are possible from the inventory.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum PotionActionKind {
 		/* This order is the one of the corresponding buttons */
@@ -76,7 +76,7 @@ public interface Potion extends Item {
 	/**
 	 * The default implementation of potions.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	static class Impl extends Item.Skeleton implements Potion {
 
@@ -96,7 +96,7 @@ public interface Potion extends Item {
 		}
 
 		@Override
-		public final @Nullable IRunics getRunics() {
+		public final/*@Nullable*/IRunics getRunics() {
 			return null;
 		}
 

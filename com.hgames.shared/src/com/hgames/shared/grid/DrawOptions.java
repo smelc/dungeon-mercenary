@@ -2,7 +2,7 @@ package com.hgames.shared.grid;
 
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
@@ -36,7 +36,7 @@ public class DrawOptions {
 		this.poisoning = poisoning;
 	}
 
-	public @Nullable IColor getLighting() {
+	public/*@Nullable*/IColor getLighting() {
 		final List<IColor> colors = Utils.newArrayListWithCapacity(1);
 		if (infuriation != 0) {
 			final int opacity = Math.min(255, 50 + (infuriation * 25));

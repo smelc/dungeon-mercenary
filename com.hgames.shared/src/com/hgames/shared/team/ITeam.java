@@ -7,7 +7,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 /**
  * Each {@link IAnimateElement} (be it a player or a monster) has a team.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface ITeam extends Serializable {
 
@@ -24,7 +24,7 @@ public interface ITeam extends Serializable {
 	/**
 	 * The default implementation of {@link ITeam}.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Impl implements ITeam {
 

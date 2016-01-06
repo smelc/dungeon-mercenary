@@ -6,7 +6,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Strings;
@@ -21,7 +21,7 @@ import com.hgames.shared.messages.IMessages;
 import squidpony.panel.IColoredString;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  * 
  * @see Inventories
  */
@@ -39,13 +39,13 @@ public class Inventory implements Serializable {
 	protected final int maxNbPotions;
 
 	/** This map should not contain value 0 */
-	protected @Nullable EnumMap<PotionKind, Integer> potions;
+	protected/*@Nullable*/EnumMap<PotionKind, Integer> potions;
 
 	/**
 	 * If non-{@code null}, it belongs to {@link #weapons}. This hand is
 	 * sometimes referred as the 'right' hand.
 	 */
-	protected @Nullable IWeapon firstHand;
+	protected/*@Nullable*/IWeapon firstHand;
 
 	/**
 	 * If non-{@code null}, and if a weapon, it belongs to {@link #weapons}. If
@@ -56,9 +56,9 @@ public class Inventory implements Serializable {
 	 * This hand is sometimes referred as the 'left' hand.
 	 * </p>
 	 */
-	protected @Nullable Item secondHand;
+	protected/*@Nullable*/Item secondHand;
 
-	protected @Nullable IArmor wornArmor;
+	protected/*@Nullable*/IArmor wornArmor;
 
 	private static final long serialVersionUID = 8481599471328715125L;
 
@@ -96,7 +96,7 @@ public class Inventory implements Serializable {
 	 *            The maximum number of potions that this inventory accepts.
 	 *            This
 	 */
-	public Inventory(@Nullable IWeapon wielded, int nbWeapons, int nbArmors, int nbShields, int nbPotions) {
+	public Inventory(/*@Nullable*/IWeapon wielded, int nbWeapons, int nbArmors, int nbShields, int nbPotions) {
 		if (nbWeapons < 1 && wielded != null)
 			throw new IllegalStateException("Cannot build a 0-space inventory with a wielded weapon");
 		this.firstHand = wielded;
@@ -106,29 +106,29 @@ public class Inventory implements Serializable {
 		this.maxNbPotions = nbPotions;
 	}
 
-	public @Nullable IArmor getWornArmor() {
+	public/*@Nullable*/IArmor getWornArmor() {
 		return wornArmor;
 	}
 
 	/**
 	 * @return The stuff in the right hand.
 	 */
-	public @Nullable Item getFirstHand() {
+	public/*@Nullable*/Item getFirstHand() {
 		return firstHand;
 	}
 
 	/**
 	 * @return The stuff in the left hand.
 	 */
-	public @Nullable Item getSecondHand() {
+	public/*@Nullable*/Item getSecondHand() {
 		return secondHand;
 	}
 
-	public @Nullable IWeapon getFirstWieldedWeapon() {
+	public/*@Nullable*/IWeapon getFirstWieldedWeapon() {
 		return firstHand;
 	}
 
-	public @Nullable IWeapon getSecondWieldedWeapon() {
+	public/*@Nullable*/IWeapon getSecondWieldedWeapon() {
 		return secondHand instanceof IWeapon ? (IWeapon) secondHand : null;
 	}
 

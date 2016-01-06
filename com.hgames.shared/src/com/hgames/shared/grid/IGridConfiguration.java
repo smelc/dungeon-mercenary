@@ -9,7 +9,7 @@ import com.hgames.shared.gridelement.IStackedGridElements;
  * i.e. {@code char[][]} arrays. This type is used when initializing grids,
  * afterwards {@link IStackedGridElements} takes control.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IGridConfiguration extends Serializable {
 
@@ -54,7 +54,7 @@ public interface IGridConfiguration extends Serializable {
 	public static final IGridConfiguration DEFAULT_CONFIG = new DefaultGridConfiguration();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	static class DefaultGridConfiguration implements IGridConfiguration {
 

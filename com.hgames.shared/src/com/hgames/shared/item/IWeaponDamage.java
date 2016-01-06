@@ -5,7 +5,7 @@ import java.io.Serializable;
 import squidpony.squidmath.RNG;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IWeaponDamage extends Serializable {
 
@@ -16,7 +16,7 @@ public interface IWeaponDamage extends Serializable {
 	public int deal(RNG r);
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Dices implements IWeaponDamage {
 

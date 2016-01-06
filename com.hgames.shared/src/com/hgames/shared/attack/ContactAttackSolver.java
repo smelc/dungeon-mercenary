@@ -6,7 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
@@ -39,7 +39,7 @@ import squidpony.squidmath.RNG;
 /**
  * What happens when a player/monster hits another player/monster.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
@@ -177,7 +177,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 * @param detail
 	 * @param w
 	 */
-	protected void dealDamage(RNG detail, @Nullable IWeapon w) {
+	protected void dealDamage(RNG detail,/*@Nullable*/IWeapon w) {
 		final Trigger trigger = Trigger.WEAPON;
 
 		handleQuietus(Item.Util.getLevel(w, RunicKind.QUIETUS), detail, trigger);
@@ -228,7 +228,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 *            The weapon whose blow is being blocked by {@link #attacked}'s
 	 *            shield or armor.
 	 */
-	protected void handleArmorOrShieldRunics(RNG detail, @Nullable IWeapon w, boolean armorOrShield) {
+	protected void handleArmorOrShieldRunics(RNG detail,/*@Nullable*/IWeapon w, boolean armorOrShield) {
 		final Inventory inventory = attacked.getInventory();
 		final Item blocker = inventory == null ? null
 				: (armorOrShield ? inventory.getWornArmor() : inventory.getSecondHand());
@@ -293,7 +293,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 * @param first
 	 *            See {@link #hits(RNG, boolean)}.
 	 */
-	protected float getAccuracy(IAnimateElement hitter, @Nullable IWeapon weapon, boolean first,
+	protected float getAccuracy(IAnimateElement hitter,/*@Nullable*/IWeapon weapon, boolean first,
 			IAnimateElement hit) {
 		final int base = hitter.getRace().getAccuracy();
 
@@ -330,7 +330,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		return diff - 1;
 	}
 
-	protected int getBaseDamage(RNG detail, @Nullable IWeapon w) {
+	protected int getBaseDamage(RNG detail,/*@Nullable*/IWeapon w) {
 		if (w == null)
 			/* Fists: 1-2 */
 			return 1 + (detail.nextBoolean() ? 0 : 1);
@@ -338,12 +338,12 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			return w.getDamage().deal(detail);
 	}
 
-	protected @Nullable IWeapon getFirstWeapon(IAnimateElement e) {
+	protected/*@Nullable*/IWeapon getFirstWeapon(IAnimateElement e) {
 		final Inventory inventory = e.getInventory();
 		return inventory == null ? null : inventory.getFirstWieldedWeapon();
 	}
 
-	protected @Nullable IWeapon getSecondWeapon(IAnimateElement e) {
+	protected/*@Nullable*/IWeapon getSecondWeapon(IAnimateElement e) {
 		final Inventory inventory = e.getInventory();
 		if (inventory == null)
 			return null;
@@ -412,7 +412,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		}
 	}
 
-	private int getSlayingHitBonus(IAnimateElement hitter, @Nullable IWeapon w, IAnimateElement hit) {
+	private int getSlayingHitBonus(IAnimateElement hitter,/*@Nullable*/IWeapon w, IAnimateElement hit) {
 		if (w == null)
 			return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();
@@ -423,7 +423,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				: /* Each slaying level counts as 3 vanilla levels */ (r.getLevel() * 3);
 	}
 
-	private float getSlayingDamageBonus(IAnimateElement dealer, @Nullable IWeapon w, IAnimateElement hit) {
+	private float getSlayingDamageBonus(IAnimateElement dealer,/*@Nullable*/IWeapon w, IAnimateElement hit) {
 		if (w == null)
 			return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();

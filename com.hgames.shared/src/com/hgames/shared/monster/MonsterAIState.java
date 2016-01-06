@@ -4,8 +4,6 @@ import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.hgames.shared.AIState;
 import com.hgames.shared.gridelement.IAnimateElement;
 
@@ -14,26 +12,26 @@ import squidpony.squidmath.Coord;
 /**
  * The AI state of a monster.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class MonsterAIState implements AIState {
 
 	protected State state;
 
 	protected int numberOfTurnsSinceSeenTarget = 0;
-	protected @Nullable IAnimateElement target;
+	protected/*@Nullable*/IAnimateElement target;
 
 	/**
 	 * The path to follow, it can be holy, meaning that two {@link Coord}s may
 	 * not be adjacent, because an alternative path was needed at some point,
 	 * and it was impossible to close the gap.
 	 */
-	protected @Nullable LinkedList<Coord> path;
+	protected/*@Nullable*/LinkedList<Coord> path;
 
 	protected int frustration = 0;
 
 	/** Can be non-{@code null} when hunting */
-	protected @Nullable Coord guarding;
+	protected/*@Nullable*/Coord guarding;
 
 	private static final long serialVersionUID = -6167162815894064460L;
 
@@ -52,11 +50,11 @@ public class MonsterAIState implements AIState {
 	/**
 	 * @return The monster being targeted or {@code null} if none.
 	 */
-	public @Nullable IAnimateElement getHunted() {
+	public/*@Nullable*/IAnimateElement getHunted() {
 		return target;
 	}
 
-	public @Nullable Coord getGuarded() {
+	public/*@Nullable*/Coord getGuarded() {
 		return guarding;
 	}
 
@@ -85,7 +83,7 @@ public class MonsterAIState implements AIState {
 	 * 
 	 * @return A copy of the current path, or {@code null} if none.
 	 */
-	public @Nullable Coord[] getPathCopy() {
+	public/*@Nullable*/Coord[] getPathCopy() {
 		if (path == null)
 			return null;
 		final Coord[] result = new Coord[path.size()];
@@ -93,7 +91,7 @@ public class MonsterAIState implements AIState {
 		return result;
 	}
 
-	public @Nullable LinkedList<Coord> getPath() {
+	public/*@Nullable*/LinkedList<Coord> getPath() {
 		return path == null ? null : path;
 	}
 
@@ -115,7 +113,7 @@ public class MonsterAIState implements AIState {
 		return path.get(i);
 	}
 
-	public @Nullable Coord getPathEnd() {
+	public/*@Nullable*/Coord getPathEnd() {
 		return path == null || path.isEmpty() ? null : path.getLast();
 	}
 
@@ -126,7 +124,7 @@ public class MonsterAIState implements AIState {
 		}
 
 		final List<Coord> save = path;
-		path = new LinkedList<>();
+		path = new LinkedList<Coord>();
 		path.addAll(prefix);
 		path.addAll(save);
 	}
@@ -147,7 +145,7 @@ public class MonsterAIState implements AIState {
 			path.removeFirst();
 
 		final List<Coord> save = path;
-		path = new LinkedList<>();
+		path = new LinkedList<Coord>();
 		path.addAll(prefix);
 		path.addAll(save);
 	}
@@ -158,7 +156,7 @@ public class MonsterAIState implements AIState {
 	 * 
 	 * @param path
 	 */
-	public void setPath(@Nullable Collection<Coord> path) {
+	public void setPath(Collection<Coord> path) {
 		if (path == null)
 			path = null;
 		else {
@@ -182,7 +180,7 @@ public class MonsterAIState implements AIState {
 	 *            The path to use, or {@code null} if wandering should start in
 	 *            the next turn.
 	 */
-	public void setWandering(@Nullable Collection<Coord> path) {
+	public void setWandering(Collection<Coord> path) {
 		this.numberOfTurnsSinceSeenTarget = 0;
 		this.target = null;
 		this.state = State.WANDERING;
@@ -224,7 +222,7 @@ public class MonsterAIState implements AIState {
 	/**
 	 * @return The next cell to go to, or {@code null} if none.
 	 */
-	public @Nullable Coord peekPath() {
+	public/*@Nullable*/Coord peekPath() {
 		return path == null ? null : path.peek();
 	}
 
@@ -254,7 +252,7 @@ public class MonsterAIState implements AIState {
 	/**
 	 * The state of a monster.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum State {
 		/**

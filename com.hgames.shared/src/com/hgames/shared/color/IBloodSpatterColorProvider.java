@@ -1,7 +1,7 @@
 package com.hgames.shared.color;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IBloodSpatterColorProvider extends IColorProvider {
 
@@ -12,12 +12,12 @@ public interface IBloodSpatterColorProvider extends IColorProvider {
 	public int getBloodSpatterLevel();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Members {
 
 		/**
-		 * @author Clément Hurlin
+		 * @author smelC
 		 */
 		private static final class Immutable implements IBloodSpatterColorProvider {
 

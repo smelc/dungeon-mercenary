@@ -3,15 +3,13 @@ package com.hgames.shared;
 import java.io.Serializable;
 import java.util.EnumSet;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IRunic.RunicKind;
 
 /**
  * The race of an {@link IAnimateElement}.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IRace extends Serializable {
 
@@ -42,7 +40,7 @@ public interface IRace extends Serializable {
 	 */
 	public Intelligence getIntelligence();
 
-	public @Nullable RunicKind getWeakness();
+	public/*@Nullable*/RunicKind getWeakness();
 
 	public boolean isImmuneTo(RunicKind kind);
 
@@ -73,7 +71,7 @@ public interface IRace extends Serializable {
 	public static final IRace VANILLA_MONSTER = new RaceBuilder("vanilla monster").build();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static final class Impl implements IRace {
 
@@ -81,14 +79,14 @@ public interface IRace extends Serializable {
 		protected final String name;
 		protected final double sightDistance;
 		protected final Intelligence intelligence;
-		protected final @Nullable RunicKind weakness;
-		protected final @Nullable EnumSet<RunicKind> immunities;
+		protected final/*@Nullable*/RunicKind weakness;
+		protected final/*@Nullable*/EnumSet<RunicKind> immunities;
 		protected final boolean undead;
 
 		private static final long serialVersionUID = 1946018543836478089L;
 
 		Impl(String name, int delay, double sightDistance, Intelligence intelligence,
-				@Nullable RunicKind weakness, @Nullable EnumSet<RunicKind> immunities, boolean undead) {
+				/*@Nullable*/ RunicKind weakness,/*@Nullable*/EnumSet<RunicKind> immunities, boolean undead) {
 			this.delay = delay;
 			this.name = name;
 			this.sightDistance = sightDistance;
@@ -124,7 +122,7 @@ public interface IRace extends Serializable {
 		}
 
 		@Override
-		public final @Nullable RunicKind getWeakness() {
+		public final/*@Nullable*/RunicKind getWeakness() {
 			return weakness;
 		}
 
@@ -155,9 +153,9 @@ public interface IRace extends Serializable {
 
 		protected int delay = BASE_DELAY;
 		protected double sightDistance = BASE_SIGHT_DISTANCE;
-		protected @Nullable RunicKind weakness = null;
+		protected/*@Nullable*/RunicKind weakness = null;
 		protected Intelligence intelligence = Intelligence.NORMAL;
-		protected @Nullable EnumSet<RunicKind> immunities = null;
+		protected/*@Nullable*/EnumSet<RunicKind> immunities = null;
 
 		protected boolean undead = false;
 
@@ -180,7 +178,7 @@ public interface IRace extends Serializable {
 			return this;
 		}
 
-		RaceBuilder setWeakness(@Nullable RunicKind rk) {
+		RaceBuilder setWeakness(/*@Nullable*/RunicKind rk) {
 			this.weakness = rk;
 			return this;
 		}
@@ -207,7 +205,7 @@ public interface IRace extends Serializable {
 	/**
 	 * Whether a monster is smart or not.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum Intelligence {
 		/** Dumb monsters cannot guard stuff */

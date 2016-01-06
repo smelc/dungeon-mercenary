@@ -1,7 +1,7 @@
 package com.hgames.shared.color;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public class ChestColorProvider implements IColorProvider {
 

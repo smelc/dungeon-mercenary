@@ -13,7 +13,7 @@ import com.hgames.shared.scheduling.Scheduler;
 import squidpony.squidmath.RNG;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public final class Save implements Serializable {
 

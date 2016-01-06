@@ -5,7 +5,7 @@ import squidpony.squidgrid.Direction;
 /**
  * Utility methods regarding {@link Direction}.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class Directions {
 

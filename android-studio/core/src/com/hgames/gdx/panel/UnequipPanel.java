@@ -3,7 +3,7 @@ package com.hgames.gdx.panel;
 import java.util.HashSet;
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -29,8 +29,8 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 	protected final IAnimateElement ae;
 	protected final Item toEquip;
 
-	protected final @Nullable Item firstHand;
-	protected final @Nullable Item secondHand;
+	protected final/*@Nullable*/Item firstHand;
+	protected final/*@Nullable*/Item secondHand;
 
 	/**
 	 * @param game

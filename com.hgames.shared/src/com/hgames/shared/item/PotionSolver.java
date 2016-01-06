@@ -10,7 +10,7 @@ import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 /**
  * What happens when something is done with a potion.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class PotionSolver extends ItemSolver<Potion> {
 

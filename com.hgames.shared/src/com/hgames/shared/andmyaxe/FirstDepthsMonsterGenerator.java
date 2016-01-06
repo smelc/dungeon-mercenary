@@ -18,7 +18,7 @@ import squidpony.squidmath.RNG;
  * groups with a leader), kobolds, goblins (possibly groups with a leader), and
  * chaotic dogs.
  * 
- * @author Clément Hurlin
+ * @author smelC
  * 
  * @see AMALevelGenerator
  * @see SecondMonsterGenerator The generator that follows.

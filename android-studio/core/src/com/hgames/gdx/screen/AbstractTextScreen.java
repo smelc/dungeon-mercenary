@@ -5,8 +5,6 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.badlogic.gdx.graphics.Color;
 
 import squidpony.panel.IColoredString;
@@ -26,7 +24,7 @@ public abstract class AbstractTextScreen<T extends Color> extends AbstractScreen
 
 	/** Can contain null members (denoting empty lines) */
 	protected List<IColoredString<T>> text;
-	protected @Nullable int[] alignment;
+	protected/*@Nullable*/int[] alignment;
 
 	/**
 	 * @param si
@@ -48,8 +46,8 @@ public abstract class AbstractTextScreen<T extends Color> extends AbstractScreen
 	 *            {@link #init(List, int[])}).
 	 *            </p>
 	 */
-	public AbstractTextScreen(ScreenInput<T> si, @Nullable List<IColoredString<T>> text,
-			@Nullable int[] alignment) {
+	public AbstractTextScreen(ScreenInput<T> si,/*@Nullable*/List<IColoredString<T>> text,
+			/*@Nullable*/ int[] alignment) {
 		super(si);
 		this.text = text;
 		this.alignment = alignment;
@@ -66,7 +64,7 @@ public abstract class AbstractTextScreen<T extends Color> extends AbstractScreen
 	 *            How to alignment members of {@code text}. -1 for left, 0 for
 	 *            center, 1 for right. The default is to align left
 	 */
-	public void init(List<IColoredString<T>> text, /* @Nullable */ int[] alignment) {
+	public void init(List<IColoredString<T>> text, /*@Nullable*/ int[] alignment) {
 		this.text = text;
 		this.alignment = alignment;
 	}
@@ -88,7 +86,7 @@ public abstract class AbstractTextScreen<T extends Color> extends AbstractScreen
 		final List<IColoredString<T>> tsave = text;
 		text = new ArrayList<IColoredString<T>>(tsave.size() * 2);
 		final int[] asave = alignment;
-		final /* @Nullable */ List<Integer> newAlignments = asave == null ? null
+		final /*@Nullable*/ List<Integer> newAlignments = asave == null ? null
 				: new ArrayList<Integer>(asave.length * 2);
 		int i = 0;
 		for (IColoredString<T> t : tsave) {
@@ -100,7 +98,7 @@ public abstract class AbstractTextScreen<T extends Color> extends AbstractScreen
 					newAlignments.add(/* doesn't matter */ 0);
 			} else {
 				final List<IColoredString<T>> wrapped = t.wrap(width);
-				final /* @Nullable */Integer alignment = asave == null || asave.length <= i ? null : asave[i];
+				final /*@Nullable*/Integer alignment = asave == null || asave.length <= i ? null : asave[i];
 				for (IColoredString<T> line : wrapped) {
 					/* Add wrapped */
 					text.add(line);

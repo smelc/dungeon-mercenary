@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.NoSuchElementException;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
@@ -309,7 +309,7 @@ public abstract class AbstractInfoPanel<T> {
 		return result;
 	}
 
-	protected @Nullable T blackify(@Nullable T color, int fading) {
+	protected/*@Nullable*/T blackify(/*@Nullable*/T color, int fading) {
 		if (color == null)
 			return null;
 		else {
@@ -337,7 +337,7 @@ public abstract class AbstractInfoPanel<T> {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	private static class Line<T> {
 

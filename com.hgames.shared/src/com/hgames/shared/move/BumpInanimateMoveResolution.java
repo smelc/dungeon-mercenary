@@ -1,11 +1,9 @@
 package com.hgames.shared.move;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.hgames.shared.gridelement.IStackedGridElements;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public class BumpInanimateMoveResolution implements IMoveResolution {
 
@@ -13,7 +11,7 @@ public class BumpInanimateMoveResolution implements IMoveResolution {
 	public final IStackedGridElements.Wall w;
 
 	/** The {@link String} to display to the user. */
-	public final @Nullable String message;
+	public final/*@Nullable*/String message;
 
 	/**
 	 * @param w
@@ -21,7 +19,7 @@ public class BumpInanimateMoveResolution implements IMoveResolution {
 	 * @param toShow
 	 *            The {@link String} to display to the user.
 	 */
-	public BumpInanimateMoveResolution(IStackedGridElements.Wall w, @Nullable String toShow) {
+	public BumpInanimateMoveResolution(IStackedGridElements.Wall w,/*@Nullable*/String toShow) {
 		this.w = w;
 		this.message = toShow;
 	}

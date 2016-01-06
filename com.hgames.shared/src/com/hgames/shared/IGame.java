@@ -3,7 +3,7 @@ package com.hgames.shared;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
@@ -24,7 +24,7 @@ import squidpony.squidmath.RNG;
  * Some methods are provided by {@link Game}, other by UIGame.
  * </p>
  * 
- * @author Clément Hurlin
+ * @author smelC
  * 
  * @param <T>
  *            The type of color.
@@ -36,7 +36,7 @@ public interface IGame<T> {
 	/**
 	 * @return The current level, or {@code null} if none.
 	 */
-	public @Nullable Level<?> getCurrentLevel();
+	public/*@Nullable*/Level<?> getCurrentLevel();
 
 	/**
 	 * @return The RNG for things whose stability matter. It includes level and
@@ -100,7 +100,7 @@ public interface IGame<T> {
 	 * 
 	 * @param animation
 	 */
-	public void addAnimation(@Nullable IAnimation animation);
+	public void addAnimation(/*@Nullable*/ IAnimation animation);
 
 	/**
 	 * Take {@code rn} into account for the next call to libgdx's
@@ -108,7 +108,7 @@ public interface IGame<T> {
 	 * 
 	 * @param rn
 	 */
-	public void apply(@Nullable RenderingNeeds rn);
+	public void apply(/*@Nullable*/ RenderingNeeds rn);
 
 	public void highlight(Coord[] path, T color);
 
@@ -117,7 +117,7 @@ public interface IGame<T> {
 	 * @param color
 	 *            The color to use, or {@code null} to use the default.
 	 */
-	public void writeInInfoPanel(final String s, final @Nullable T color);
+	public void writeInInfoPanel(final String s, final/*@Nullable*/T color);
 
 	public void writeInInfoPanel(IColoredString<T> cs);
 
@@ -166,7 +166,7 @@ public interface IGame<T> {
 		}
 
 		@Override
-		public void addAnimation(@Nullable IAnimation animation) {
+		public void addAnimation(/*@Nullable*/ IAnimation animation) {
 			if (animation != null)
 				this.pendingAnimations.add(animation);
 		}
@@ -215,7 +215,7 @@ public interface IGame<T> {
 			return pendingResize || margin || stage || infoPanel;
 		}
 
-		public void or(@Nullable RenderingNeeds other) {
+		public void or(/*@Nullable*/RenderingNeeds other) {
 			if (other == null)
 				return;
 			this.pendingResize |= other.pendingResize;

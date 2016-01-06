@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
@@ -57,7 +57,7 @@ import squidpony.squidmath.RNG;
 /**
  * The part of the game that doesn't depend on the UI.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
@@ -100,7 +100,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * @param save
 	 *            Non-{@code null} if the game is loading a save.
 	 */
-	protected Game(GameInput<T> gi, @Nullable Save save) {
+	protected Game(GameInput<T> gi,/*@Nullable*/Save save) {
 		super(save == null ? new Scheduler() : save.scheduler);
 
 		if (gi.global == null || gi.icf == null || gi.lg == null)
@@ -220,7 +220,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 						return true;
 					final ChestState chestState = bimr.w.ge.getChestState();
 					assert chestState != null;
-					final @Nullable Item item = chestState.getItem();
+					final/*@Nullable*/Item item = chestState.getItem();
 					final boolean wasOpened = chestState.openedByPlayer();
 					final boolean pickedUp;
 
@@ -545,7 +545,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 *         Or {@code null} if unavailable.
 	 *         <p>
 	 */
-	public @Nullable Coord absoluteToSquidMapViewPort(Coord c) {
+	public/*@Nullable*/Coord absoluteToSquidMapViewPort(Coord c) {
 		return current == null ? null : current.absoluteToSquidMapViewPort(c);
 	}
 
@@ -557,7 +557,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	@Override
-	public final @Nullable Level<?> getCurrentLevel() {
+	public final/*@Nullable*/Level<?> getCurrentLevel() {
 		return current;
 	}
 
@@ -576,7 +576,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		return global;
 	}
 
-	public @Nullable KillList getKillList() {
+	public/*@Nullable*/KillList getKillList() {
 		return killLists.isEmpty() ? null : killLists.values().iterator().next();
 	}
 
@@ -802,7 +802,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 *            Non-{@code null} if the game is loading a save.
 	 */
 	@SuppressWarnings("unchecked")
-	private void changeLevel(boolean down, @Nullable IAnimateElement trigger, @Nullable Save save) {
+	private void changeLevel(boolean down,/*@Nullable*/IAnimateElement trigger,/*@Nullable*/Save save) {
 		final int depth;
 		if (current == null)
 			depth = save == null ? Level.STARTING_DEPTH : save.current.getDepth();
@@ -896,7 +896,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	/**
 	 * A dumb container
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 * @param <T>
 	 */
 	public static class GameInput<T> {
@@ -925,7 +925,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class MapPanels<T> {
 
@@ -954,7 +954,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 
 		/**
-		 * @author Clément Hurlin
+		 * @author smelC
 		 */
 		public static enum Kind {
 			/** The background, it is opaque */

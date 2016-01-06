@@ -8,12 +8,12 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Queue;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import squidpony.squidmath.Coord;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public class Utils {
 
@@ -99,7 +99,7 @@ public class Utils {
 		return l;
 	}
 
-	public static <T> ArrayList<T> newSingletonArrayList(@Nullable T t) {
+	public static <T> ArrayList<T> newSingletonArrayList(/*@Nullable*/T t) {
 		final ArrayList<T> result = new ArrayList<T>(1);
 		result.add(t);
 		return result;

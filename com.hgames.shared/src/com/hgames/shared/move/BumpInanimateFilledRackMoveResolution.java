@@ -3,7 +3,7 @@ package com.hgames.shared.move;
 import com.hgames.shared.gridelement.IStackedGridElements;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public class BumpInanimateFilledRackMoveResolution implements IMoveResolution {
 

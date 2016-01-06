@@ -7,7 +7,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
@@ -19,7 +19,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
  * The scheduler keeps track of events to perform and repeatedly execute the
  * next event.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
@@ -144,7 +144,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 * 
 	 * @param es
 	 */
-	public final void scheduleAll(@Nullable Iterable<IEvent> es) {
+	public final void scheduleAll(/*@Nullable*/Iterable<IEvent> es) {
 		if (es == null)
 			return;
 
@@ -357,7 +357,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	/**
 	 * An element in the scheduler's list.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Bucket implements Serializable {
 
@@ -392,7 +392,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			events.add(e);
 		}
 
-		@Nullable
+		/*@Nullable*/
 		Bucket changeLevel() {
 			final ArrayList<IEvent> copy = new ArrayList<IEvent>();
 			for (IEvent e : events) {

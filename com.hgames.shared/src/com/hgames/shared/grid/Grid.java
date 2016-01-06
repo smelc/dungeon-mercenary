@@ -23,7 +23,7 @@ import squidpony.squidmath.Coord;
  * trap), or two animate ones (that must be players)(dwarf on dragon).
  * </p>
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class Grid implements Serializable {
 

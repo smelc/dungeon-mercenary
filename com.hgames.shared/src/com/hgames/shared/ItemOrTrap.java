@@ -5,7 +5,7 @@ import java.io.Serializable;
 import com.hgames.shared.color.IColorProvider;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface ItemOrTrap extends IColorProvider, Serializable {
 

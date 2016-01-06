@@ -13,7 +13,7 @@ import com.hgames.shared.color.IColor;
 /**
  * Do NOT put this type in squidlib, it's kinda dirty.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class GradientCache<T extends IColor> {
 
@@ -61,7 +61,7 @@ public class GradientCache<T extends IColor> {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	private final static class GradientInput {
 

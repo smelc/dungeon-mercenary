@@ -12,7 +12,7 @@ import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
  * An input listener that forwards to another listener, after translating
  * libgdx's input into squidlib coordinates.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public abstract class HInputListener extends InputListener {
 
@@ -152,7 +152,7 @@ public abstract class HInputListener extends InputListener {
 	protected abstract int getVerticalNumberOfCells();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static abstract class Default extends HInputListener {
 
@@ -182,7 +182,7 @@ public abstract class HInputListener extends InputListener {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class ForGroupCombinedPanel extends HInputListener {
 

@@ -12,7 +12,7 @@ import com.hgames.shared.gridelement.LiquidOrPlant;
 /**
  * The colors within a level.
  * 
- * @author Clément Hurlin
+ * @author smelC
  * 
  * @param <C>
  *            The type of colors. Should very likely be a subtype {@link IColor}
@@ -23,7 +23,7 @@ public interface ILevelColors<C> {
 	/**
 	 * The layer of the color, either the background or the foreground.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public enum Layer {
 		/** The background color */
@@ -53,7 +53,7 @@ public interface ILevelColors<C> {
 	/**
 	 * A basic implementation of {@link ILevelColors}.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Impl<C> implements ILevelColors<C> {
 
@@ -128,7 +128,7 @@ public interface ILevelColors<C> {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Builder {
 

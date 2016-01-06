@@ -1,16 +1,14 @@
 package com.hgames.gdx;
 
-import org.eclipse.jdt.annotation.Nullable;
 
-import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.gdx.SquidInput;
 
 import com.hgames.shared.KeysInterpretation;
 
+import squidpony.squidgrid.Direction;
+
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
-/* FIXME CH Implement IKeysInterpretation ? */
 public class GDXKeysInterpretation extends KeysInterpretation {
 
 	public GDXKeysInterpretation() {
@@ -51,7 +49,7 @@ public class GDXKeysInterpretation extends KeysInterpretation {
 	 *         {@code false} if it is a request to decrease the font's size, and
 	 *         {@code null} otherwise.
 	 */
-	public @Nullable Boolean isOffset(char c) {
+	public/*@Nullable*/Boolean isOffset(char c) {
 		if (c == '-')
 			return false;
 		else if (c == '+')

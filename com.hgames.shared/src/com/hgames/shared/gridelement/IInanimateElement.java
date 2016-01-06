@@ -4,8 +4,6 @@ import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.ChestColorProvider;
@@ -23,7 +21,7 @@ import squidpony.squidmath.Coord;
  * An inanimate element i.e. an element that cannot move (for example a wall).
  * It may have health, even if it is a wall (walls can be destroyed!).
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IInanimateElement extends IGridElement {
 
@@ -37,7 +35,7 @@ public interface IInanimateElement extends IGridElement {
 	/**
 	 * @return The chest state if this is a chest.
 	 */
-	public @Nullable ChestState getChestState();
+	public/* @Nullable */ChestState getChestState();
 
 	public InanimateKind getInanimateKind();
 
@@ -66,7 +64,7 @@ public interface IInanimateElement extends IGridElement {
 	public void increaseBloodSpatter();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum InanimateKind {
 		ARCH, CHEST, ESCAPE, STAIR_UP, STAIR_DOWN, VANILLA;
@@ -102,7 +100,7 @@ public interface IInanimateElement extends IGridElement {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Impl extends IGridElement.Skeleton implements IInanimateElement {
 
@@ -115,7 +113,7 @@ public interface IInanimateElement extends IGridElement {
 		protected int bloodSpatter = 0;
 
 		/** The state if this is a chest */
-		protected final @Nullable ChestState chestState;
+		protected final/* @Nullable */ChestState chestState;
 
 		private static final long serialVersionUID = 6287521126343646541L;
 
@@ -128,7 +126,7 @@ public interface IInanimateElement extends IGridElement {
 		 *            The chest's state if this is a chest.
 		 */
 		Impl(String name, char sym, int x, int y, boolean wallOrChest, int fgColor,
-				@Nullable ChestState chestState) {
+				/* @Nullable */ ChestState chestState) {
 			this.name = name;
 			this.sym = sym;
 			this.x = x;
@@ -151,7 +149,7 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
-		public @Nullable ChestState getChestState() {
+		public/* @Nullable */ChestState getChestState() {
 			return chestState;
 		}
 
@@ -298,7 +296,7 @@ public interface IInanimateElement extends IGridElement {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class ChestState implements IGuardable, Serializable, IColorProvider {
 
@@ -309,11 +307,11 @@ public interface IInanimateElement extends IGridElement {
 		protected final Set<ITeam> openedBy = new HashSet<ITeam>();
 
 		/** The item in the chest, if any */
-		protected @Nullable Item item;
+		protected/* @Nullable */Item item;
 
 		private static final long serialVersionUID = -9038915855256838938L;
 
-		public ChestState(char empty, char filled, @Nullable Item item) {
+		public ChestState(char empty, char filled, /* @Nullable */Item item) {
 			this.item = item;
 			this.empty = empty;
 			this.filled = filled;
@@ -331,7 +329,7 @@ public interface IInanimateElement extends IGridElement {
 			this.openedBy.add(team);
 		}
 
-		public @Nullable Item getItem() {
+		public/* @Nullable */Item getItem() {
 			return item;
 		}
 

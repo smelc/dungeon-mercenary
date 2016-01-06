@@ -2,7 +2,7 @@ package com.hgames.gdx;
 
 import java.util.Properties;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
@@ -51,7 +51,7 @@ import squidpony.squidmath.Coord;
 /**
  * The GDX implementation of {@link Game}.
  *
- * @author Clément Hurlin
+ * @author smelC
  */
 public final class GDXGame extends Game<Color> {
 
@@ -60,26 +60,26 @@ public final class GDXGame extends Game<Color> {
 
 	protected Stage stage = buildStage();
 
-	@Nullable
+	/*@Nullable*/
 	SquidPanel mapBGPanel;
 
-	@Nullable
+	/*@Nullable*/
 	SquidPanel mapFGPanel;
 
-	protected @Nullable SquidPanel mapLightsPanelUnderFow;
+	protected/*@Nullable*/SquidPanel mapLightsPanelUnderFow;
 
-	protected @Nullable SquidPanel mapLightsPanel;
+	protected/*@Nullable*/SquidPanel mapLightsPanel;
 
-	@Nullable
+	/*@Nullable*/
 	SquidPanel mapFowPanel;
 
 	protected Group mapGroup;
 
 	/** The panel backing the info area */
-	protected @Nullable GroupCombinedPanel<Color> infoGCP;
+	protected/*@Nullable*/GroupCombinedPanel<Color> infoGCP;
 
 	@SuppressWarnings("hiding")
-	protected @Nullable StatusPanel<Color> statusPanel;
+	protected/*@Nullable*/StatusPanel<Color> statusPanel;
 
 	public final RenderingNeeds rNeeds = new RenderingNeeds();
 
@@ -87,7 +87,7 @@ public final class GDXGame extends Game<Color> {
 
 	protected final MenusManager menus;
 
-	public GDXGame(GameScreen gameScreen, GameInput<Color> gi, @Nullable Save save) {
+	public GDXGame(GameScreen gameScreen, GameInput<Color> gi,/*@Nullable*/Save save) {
 		super(gi, save);
 
 		this.gameScreen = gameScreen;
@@ -328,7 +328,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void apply(@Nullable RenderingNeeds rn) {
+	public void apply(/*@Nullable*/RenderingNeeds rn) {
 		if (rn != null)
 			rNeeds.or(rn);
 	}
@@ -357,7 +357,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void writeInInfoPanel(String s, @Nullable Color color) {
+	public void writeInInfoPanel(String s,/*@Nullable*/Color color) {
 		writeInInfoPanel(IColoredString.Impl.create(s, color));
 	}
 
@@ -391,7 +391,7 @@ public final class GDXGame extends Game<Color> {
 
 		/* Rewrite preferences */
 		{
-			@Nullable
+			/*@Nullable*/
 			Properties preferences = gameScreen.ipd.getPreferences();
 			if (preferences == null)
 				/* No preferences yet */
@@ -635,13 +635,13 @@ public final class GDXGame extends Game<Color> {
 	 * @return A freshly brewed panel.
 	 */
 	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight, int cellWidth, int cellHeight,
-			@Nullable TextCellFactory tcf) {
+			/*@Nullable*/ TextCellFactory tcf) {
 		final int cw = cellWidth < 0 ? sizeManager.cellWidth : cellWidth;
 		final int ch = cellHeight < 0 ? sizeManager.cellHeight : cellHeight;
 		return getPanelBuilder().buildByCells(panelWidth, panelHeight, cw, ch, tcf);
 	}
 
-	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight, @Nullable TextCellFactory tcf) {
+	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight,/*@Nullable*/TextCellFactory tcf) {
 		return buildSquidPanel(panelWidth, panelHeight, -1, -1, tcf);
 	}
 

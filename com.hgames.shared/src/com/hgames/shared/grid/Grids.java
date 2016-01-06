@@ -9,7 +9,7 @@ import squidpony.squidmath.Coord;
 /**
  * Class containing utilities for instances of {@code char[][]}.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public class Grids {
 

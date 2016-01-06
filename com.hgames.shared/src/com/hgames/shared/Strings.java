@@ -1,7 +1,7 @@
 package com.hgames.shared;
 
 /**
- * @author Clément Hurlin
+ * @author smelC
  */
 public class Strings {
 

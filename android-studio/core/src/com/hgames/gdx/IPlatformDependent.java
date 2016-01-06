@@ -9,7 +9,7 @@ import java.io.ObjectOutputStream;
 import java.io.OutputStream;
 import java.util.Properties;
 
-import org.eclipse.jdt.annotation.Nullable;
+
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
@@ -26,7 +26,7 @@ import com.hgames.shared.persistent.Save;
  */
 public interface IPlatformDependent {
 
-	public @Nullable Properties getPreferences();
+	public/*@Nullable*/Properties getPreferences();
 
 	public void writePreferences(Properties property);
 
@@ -34,7 +34,7 @@ public interface IPlatformDependent {
 
 	public void save(Save save);
 
-	public @Nullable Save load();
+	public/*@Nullable*/Save load();
 
 	public boolean canSave();
 
@@ -81,7 +81,7 @@ public interface IPlatformDependent {
 
 		@SuppressWarnings("resource")
 		@Override
-		public final @Nullable Properties getPreferences() {
+		public final/*@Nullable*/Properties getPreferences() {
 			final FileHandle fh = getPropertiesHandle();
 			if (fh == null || !fh.exists())
 				/* No properties yet */
@@ -203,7 +203,7 @@ public interface IPlatformDependent {
 
 		@SuppressWarnings("resource")
 		@Override
-		public @Nullable Save load() {
+		public/*@Nullable*/Save load() {
 			final FileHandle fh = getSaveHandle();
 			if (fh == null || !fh.exists()) {
 				Gdx.app.log(Tags.STORAGE, "Requested loading of save, but there's no save");
@@ -295,7 +295,7 @@ public interface IPlatformDependent {
 			Gdx.app.exit();
 		}
 
-		private @Nullable FileHandle getPropertiesHandle() {
+		private/*@Nullable*/FileHandle getPropertiesHandle() {
 			switch (Gdx.app.getType()) {
 			case Android:
 				/* Application-private storage */
@@ -313,7 +313,7 @@ public interface IPlatformDependent {
 			throw Utils.newUnmatchedISE(Gdx.app.getType());
 		}
 
-		private @Nullable FileHandle getSaveHandle() {
+		private/*@Nullable*/FileHandle getSaveHandle() {
 			switch (Gdx.app.getType()) {
 			case Android:
 				/* Application-private storage */
@@ -331,7 +331,7 @@ public interface IPlatformDependent {
 			throw Utils.newUnmatchedISE(Gdx.app.getType());
 		}
 
-		public static int getDesiredCellSize(@Nullable Properties p) {
+		public static int getDesiredCellSize(/*@Nullable*/Properties p) {
 			return getIntProperty(p, DESIRED_CELL_SIZE);
 		}
 
@@ -341,7 +341,7 @@ public interface IPlatformDependent {
 		 *            Whether the width is requested.
 		 * @return -1 if no width is preferred.
 		 */
-		public static int getPreferredSize(@Nullable Properties p, boolean width) {
+		public static int getPreferredSize(/*@Nullable*/Properties p, boolean width) {
 			return getIntProperty(p, width ? PREFERRED_WINDOW_WIDTH : PREFERRED_WINDOW_HEIGHT);
 		}
 
@@ -350,11 +350,11 @@ public interface IPlatformDependent {
 		 * @return {@code true} if the user prefers to be in fullscreen,
 		 *         {@code false} otherwise or if unknown.
 		 */
-		public static boolean getPreferFullscreen(@Nullable Properties p) {
+		public static boolean getPreferFullscreen(/*@Nullable*/Properties p) {
 			return getBooleanProperty(p, PREFER_FULLSCREEN);
 		}
 
-		private static int getIntProperty(@Nullable Properties p, String prop) {
+		private static int getIntProperty(/*@Nullable*/Properties p, String prop) {
 			if (p == null)
 				return -1;
 			final String property = p.getProperty(prop);
@@ -369,7 +369,7 @@ public interface IPlatformDependent {
 			}
 		}
 
-		private static boolean getBooleanProperty(@Nullable Properties p, String prop) {
+		private static boolean getBooleanProperty(/*@Nullable*/Properties p, String prop) {
 			if (p == null)
 				return false;
 			final String property = p.getProperty(prop);

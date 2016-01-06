@@ -8,8 +8,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.eclipse.jdt.annotation.Nullable;
-
 import com.hgames.shared.Global;
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
@@ -31,7 +29,7 @@ import squidpony.squidgrid.FOV;
  * {@link Stackable#getRider()}, rided is {@link Stackable#getWalker()}), the
  * rider's symbol is chosen (this is not in this class though).
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IStackedGridElements extends Serializable {
 
@@ -43,7 +41,7 @@ public interface IStackedGridElements extends Serializable {
 	/**
 	 * @return The element from which the foreground color must be
 	 */
-	public @Nullable IColorProvider getFGColorProvider();
+	public/* @Nullable */IColorProvider getFGColorProvider();
 
 	/**
 	 * @return The resistance to light, in terms of {@link FOV}. {@code 1.0} for
@@ -58,7 +56,7 @@ public interface IStackedGridElements extends Serializable {
 	 */
 	public boolean canPutWalker();
 
-	public @Nullable IGuardable getGuardable();
+	public/* @Nullable */IGuardable getGuardable();
 
 	/**
 	 * This method's result is not cached. You should try to avoid calling it
@@ -103,7 +101,7 @@ public interface IStackedGridElements extends Serializable {
 	public Kind getKind();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static enum Kind {
 		WALL, STACKABLE;
@@ -112,7 +110,7 @@ public interface IStackedGridElements extends Serializable {
 	/**
 	 * A skeletal implementation of {@link IStackedGridElements}.
 	 * 
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public abstract class Skeleton implements IStackedGridElements {
 
@@ -121,7 +119,7 @@ public interface IStackedGridElements extends Serializable {
 		private static final long serialVersionUID = -3061236867027064290L;
 
 		protected Skeleton() {
-			this.seensBy = new HashSet<>(2);
+			this.seensBy = new HashSet<ITeam>(2);
 		}
 
 		@Override
@@ -147,7 +145,7 @@ public interface IStackedGridElements extends Serializable {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public final class Stackable extends Skeleton implements IStackedGridElements {
 
@@ -156,13 +154,13 @@ public interface IStackedGridElements extends Serializable {
 		/** Whether this is a door. */
 		protected final boolean door;
 
-		protected final @Nullable IGridElement above;
-		protected final @Nullable IAnimateElement rider;
-		protected final @Nullable IAnimateElement walker;
-		protected final @Nullable ItemOrTrap onFloor;
-		protected final @Nullable IAnimateElement below;
+		protected final/* @Nullable */IGridElement above;
+		protected final/* @Nullable */IAnimateElement rider;
+		protected final/* @Nullable */IAnimateElement walker;
+		protected final/* @Nullable */ItemOrTrap onFloor;
+		protected final/* @Nullable */IAnimateElement below;
 
-		protected @Nullable LiquidOrPlant lop;
+		protected/* @Nullable */LiquidOrPlant lop;
 
 		protected int bloodSpatter = 0;
 
@@ -199,10 +197,10 @@ public interface IStackedGridElements extends Serializable {
 		 * @param lop
 		 *            The liquid/plant filling this cell.
 		 */
-		private Stackable(IGridConfiguration gridConfig, @Nullable IGridElement above,
-				@Nullable IAnimateElement onWalker, @Nullable IAnimateElement walking,
-				@Nullable ItemOrTrap onFloor, @Nullable IAnimateElement below, @Nullable LiquidOrPlant lop,
-				boolean door) {
+		private Stackable(IGridConfiguration gridConfig, /* @Nullable */IGridElement above,
+				/* @Nullable */ IAnimateElement onWalker, /* @Nullable */IAnimateElement walking,
+				/* @Nullable */ ItemOrTrap onFloor, /* @Nullable */IAnimateElement below,
+				/* @Nullable */LiquidOrPlant lop, boolean door) {
 			this.gridConfig = gridConfig;
 
 			this.door = door;
@@ -225,7 +223,7 @@ public interface IStackedGridElements extends Serializable {
 		 * @return The element above {@link #getWalker()}, for example a hidden
 		 *         spider lurking on the roof.
 		 */
-		public @Nullable IGridElement getAbove() {
+		public/* @Nullable */IGridElement getAbove() {
 			return above;
 		}
 
@@ -233,7 +231,7 @@ public interface IStackedGridElements extends Serializable {
 		 * @return The element on top of {@link #getWalker()}. If a player is
 		 *         mounting a horse/dragon; the player is here.
 		 */
-		public @Nullable IAnimateElement getRider() {
+		public/* @Nullable */IAnimateElement getRider() {
 			return rider;
 		}
 
@@ -241,7 +239,7 @@ public interface IStackedGridElements extends Serializable {
 		 * @return The element walking on this cell, for example a monster or a
 		 *         player on foot, or a horse.
 		 */
-		public @Nullable IAnimateElement getWalker() {
+		public/* @Nullable */IAnimateElement getWalker() {
 			return walker;
 		}
 
@@ -249,7 +247,7 @@ public interface IStackedGridElements extends Serializable {
 		 * @return The element on the floor, if any. For example traps and walls
 		 *         are there.
 		 */
-		public @Nullable ItemOrTrap getOnFloor() {
+		public/* @Nullable */ItemOrTrap getOnFloor() {
 			return onFloor;
 		}
 
@@ -258,18 +256,18 @@ public interface IStackedGridElements extends Serializable {
 		 *         creature is buried on this cell, this method returns
 		 *         something.
 		 */
-		public @Nullable IAnimateElement getBelowFloor() {
+		public/* @Nullable */IAnimateElement getBelowFloor() {
 			return below;
 		}
 
 		@Override
-		public @Nullable IGuardable getGuardable() {
+		public/* @Nullable */IGuardable getGuardable() {
 			return below == null ? null : /* a corpse */ below.toIGuardable();
 		}
 
 		@Override
 		public Collection<IGridElement> getAllGridElements() {
-			final List<IGridElement> result = new ArrayList<>(getNbElements());
+			final List<IGridElement> result = new ArrayList<IGridElement>(getNbElements());
 			if (above != null)
 				result.add(above);
 			if (rider != null)
@@ -488,7 +486,7 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		/** @return Either an IGridElement or an ItemOrTrap */
-		public @Nullable Object toDraw() {
+		public/* @Nullable */Object toDraw() {
 			if (above != null)
 				return above;
 			if (rider != null)
@@ -502,7 +500,7 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public @Nullable IColorProvider getFGColorProvider() {
+		public/* @Nullable */IColorProvider getFGColorProvider() {
 			final Object o = toDraw();
 			if (o == null) {
 				if (lop != null && 0 < bloodSpatter) {
@@ -572,18 +570,18 @@ public interface IStackedGridElements extends Serializable {
 	}
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public final static class Wall extends Skeleton implements IStackedGridElements {
 
 		public final IInanimateElement ge;
-		protected @Nullable ITorch torch;
+		protected/* @Nullable */ITorch torch;
 
-		protected @Nullable Item onRack;
+		protected/* @Nullable */Item onRack;
 
 		private static final long serialVersionUID = 2734028008770593149L;
 
-		public Wall(IInanimateElement ge, @Nullable ITorch torch) {
+		public Wall(IInanimateElement ge, /* @Nullable */ITorch torch) {
 			this.ge = ge;
 			this.torch = torch;
 			this.onRack = null;
@@ -608,7 +606,7 @@ public interface IStackedGridElements extends Serializable {
 			ge.setStair(upward);
 		}
 
-		public void setTorch(@Nullable ITorch t) {
+		public void setTorch(/* @Nullable */ITorch t) {
 			torch = t;
 		}
 
@@ -633,7 +631,7 @@ public interface IStackedGridElements extends Serializable {
 			return onRack != null;
 		}
 
-		public @Nullable Item getItemOnRack() {
+		public/* @Nullable */Item getItemOnRack() {
 			return onRack;
 		}
 
@@ -647,7 +645,7 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public @Nullable IColorProvider getFGColorProvider() {
+		public/* @Nullable */IColorProvider getFGColorProvider() {
 			if (onRack == null) {
 				if (hasLitTorch())
 					return torch;
@@ -658,7 +656,7 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public @Nullable IGuardable getGuardable() {
+		public/* @Nullable */IGuardable getGuardable() {
 			return ge.toIGuardable();
 		}
 
@@ -667,7 +665,7 @@ public interface IStackedGridElements extends Serializable {
 			if (ge == null)
 				return Collections.emptyList();
 			else {
-				final List<IGridElement> result = new ArrayList<>(1);
+				final List<IGridElement> result = new ArrayList<IGridElement>(1);
 				result.add(ge);
 				return result;
 			}

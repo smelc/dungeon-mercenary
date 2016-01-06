@@ -12,7 +12,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
  * A group of monsters. Groups should not be of size > 9, because it is
  * tartelette aux concombres to place them initially.
  * 
- * @author Clément Hurlin
+ * @author smelC
  */
 public interface IGroup extends Serializable {
 
@@ -23,7 +23,7 @@ public interface IGroup extends Serializable {
 	public Set<IAnimateElement> getMembers();
 
 	/**
-	 * @author Clément Hurlin
+	 * @author smelC
 	 */
 	public static class Impl implements IGroup {
 
