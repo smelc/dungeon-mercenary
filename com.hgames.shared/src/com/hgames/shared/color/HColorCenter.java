@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-
-
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
@@ -45,12 +43,12 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 	public IColoredString<T> translate(IColoredString<? extends IColor> cs);
 
-	public T getColor(/*@Nullable*/IColorProvider icp);
+	public T getColor(/* @Nullable */IColorProvider icp);
 
 	/**
 	 * @return The level colors, or {@code null} if not yet initialized.
 	 */
-	public/*@Nullable*/ILevelColors<T> getLevelColors();
+	public/* @Nullable */ILevelColors<T> getLevelColors();
 
 	/**
 	 * @return The color to paint the inside of buttons in {@code ButtonsPanel}
@@ -111,9 +109,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 */
 	public static abstract class Skeleton<T> extends IColorCenter.Skeleton<T> implements HColorCenter<T> {
 
-		protected/*@Nullable*/ILevelColors<T> levelColors;
+		protected/* @Nullable */ILevelColors<T> levelColors;
 
-		protected final RNG detail = new RNG();
+		protected final RNG detail;
 
 		protected final T inventoryBorderColor;
 		protected final T inventoryBackgroundColor;
@@ -138,8 +136,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T ratLeader;
 		protected final T skeleton;
 
-		protected Skeleton() {
+		protected Skeleton(RNG detail) {
 			super(null);
+
+			this.detail = detail;
 
 			this.item = get(255, 246, 0);
 
@@ -177,7 +177,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		@Override
-		public T getColor(/*@Nullable*/IColorProvider icp) {
+		public T getColor(/* @Nullable */IColorProvider icp) {
 			if (icp == null)
 				return getWhite();
 

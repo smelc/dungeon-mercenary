@@ -1,0 +1,7 @@
+#!/bin/sh
+
+cd war
+jar cvf and-my-axe-0.1.war .
+cd ..
+
+java -jar jetty-runner-8.1.0.RC5.jar war/and-my-axe-0.1.war

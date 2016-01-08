@@ -34,18 +34,10 @@ public class AMALevelGenerator implements LevelGenerator {
 
 	protected final DepthsSeenRecorder depthsSeen;
 
-	private static final long serialVersionUID = -1882657189172058379L;
-
 	public AMALevelGenerator(RNG stable, Global g, DepthsSeenRecorder depthsSeen) {
 		this.stable = stable;
 		this.mf = new MonstersFactory(g);
 		this.depthsSeen = depthsSeen;
-	}
-
-	@Override
-	/* Unused for now */
-	public void reinit(Global g) {
-		this.mf = new MonstersFactory(g);
 	}
 
 	@Override

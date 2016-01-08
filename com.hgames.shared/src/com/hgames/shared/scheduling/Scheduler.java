@@ -7,8 +7,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
 
-
-
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
@@ -144,7 +142,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 * 
 	 * @param es
 	 */
-	public final void scheduleAll(/*@Nullable*/Iterable<IEvent> es) {
+	public final void scheduleAll(/* @Nullable */Iterable<IEvent> es) {
 		if (es == null)
 			return;
 
@@ -259,9 +257,8 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			final int d = e.getDelay();
 			if (d == 0)
 				Global.log(Tags.GAME,
-						String.format(
-								"Delay with which to schedule an event should be strictly positive (received: %d). Ignoring fault, but this is a bug.",
-								d));
+						"Delay with which to schedule an event should be strictly positive (received: " + d
+								+ "). Ignoring fault, but this is a bug.");
 			delay = d == 0 ? /* Ignoring wrong data */ IRace.BASE_DELAY : d;
 		}
 		final int timestamp = time + delay;
@@ -351,7 +348,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
 	@Override
 	public String toString() {
-		return String.format("time:%d, events:%s", time, toSchedule);
+		return "time:" + time + ", events:%s" + toSchedule.toString();
 	}
 
 	/**
@@ -392,7 +389,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			events.add(e);
 		}
 
-		/*@Nullable*/
+		/* @Nullable */
 		Bucket changeLevel() {
 			final ArrayList<IEvent> copy = new ArrayList<IEvent>();
 			for (IEvent e : events) {
@@ -411,7 +408,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		@Override
 		public String toString() {
 			final int sz = events.size();
-			return String.format("%d event%s at %d", sz, sz == 1 ? "" : "s", timestamp);
+			return sz + " event" + (sz == 1 ? "" : "s") + " at " + timestamp;
 		}
 
 	}

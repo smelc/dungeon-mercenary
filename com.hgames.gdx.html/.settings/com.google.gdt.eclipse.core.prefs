@@ -1,4 +1,5 @@
 eclipse.preferences.version=1
+jarsExcludedFromWebInfLib=
 lastWarOutDir=/home/churlin/PERSONNEL/hgames/war
-warSrcDir=webapp/
-warSrcDirIsOutput=false
+warSrcDir=war/
+warSrcDirIsOutput=true

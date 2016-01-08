@@ -479,8 +479,7 @@ public interface IStackedGridElements extends Serializable {
 				} else
 					throw Utils.newImplementMeISE();
 			} else {
-				System.err.println(String.format("Unexpected case in %s.getFGColorProvider",
-						getClass().getSimpleName()));
+				Global.log("bug", "Unexpected case in " + getClass().getSimpleName() + ".toDraw");
 				return gc.getEmpty();
 			}
 		}
@@ -522,8 +521,7 @@ public interface IStackedGridElements extends Serializable {
 			} else if (o instanceof IColorProvider) {
 				return (IColorProvider) o;
 			} else {
-				System.err.println(String.format("Unexpected case in %s.getFGColorProvider",
-						getClass().getSimpleName()));
+				Global.log("bug", "Unexpected case in " + getClass().getSimpleName() + ".getFGColorProvider");
 				return null;
 			}
 		}

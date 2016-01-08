@@ -37,7 +37,7 @@ public class Global {
 
 	/**
 	 * This is usually a design faux pas to have a public non-final static
-	 * field, but this is the worst method.
+	 * field, but this is the less-worst method.
 	 */
 	public static ILogger logger;
 
@@ -56,11 +56,11 @@ public class Global {
 	 * 
 	 * <b>There should be at most one living instance at all times.</b>
 	 */
-	public Global() {
+	public Global(RNG detailRng) {
 		this.omniscient = false;
 		/* The default */
 		this.messages = new EnglishMessages();
-		this.detailRNG = new RNG();
+		this.detailRNG = detailRng;
 	}
 
 	/**
@@ -73,7 +73,7 @@ public class Global {
 		if (logger == null)
 			System.out.println(tag + ":" + message);
 		else
-			logger.log(tag, message);
+			logger.log("ama " + tag, message);
 	}
 
 	public static void logIfDebug(String tag, String message) {

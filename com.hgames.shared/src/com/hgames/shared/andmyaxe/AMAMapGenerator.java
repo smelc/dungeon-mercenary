@@ -38,7 +38,7 @@ public class AMAMapGenerator implements MapGenerator {
 	}
 
 	@Override
-	public /*@Nullable*/ TilesetType getTilesetType(int depth) {
+	public /* @Nullable */ TilesetType getTilesetType(int depth) {
 		if (depth <= 4)
 			return TilesetType.DEFAULT_DUNGEON;
 		else if (depth <= 6) {

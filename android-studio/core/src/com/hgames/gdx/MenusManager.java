@@ -125,6 +125,7 @@ public class MenusManager implements IGameMenusManager {
 					MenusManager.this.game.putAll(true);
 				} else if (i == 1 && ipd.canSave()) {
 					/* Save, then quit */
+					assert ipd.canSave();
 					ipd.save(game.toSave());
 					/* Then quit game (but not application) */
 					MenusManager.this.game.quit(ScreenKind.STARTUP);

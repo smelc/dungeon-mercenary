@@ -3,7 +3,9 @@ package com.hgames.gdx.desktop;
 import com.badlogic.gdx.Files.FileType;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplication;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplicationConfiguration;
+import com.hgames.gdx.AndroidOrDesktopPlatformDependent;
 import com.hgames.gdx.GdxApplicationAdapter;
+import com.hgames.gdx.IPlatformDependent;
 
 /**
  * @author smelC & GDX template
@@ -31,7 +33,8 @@ public class DesktopLauncher {
 		/* Nexus 4/2 */
 		// config.width = 768 / 2;
 		// config.height = 1280 / 2;
-		new LwjglApplication(new GdxApplicationAdapter(), config);
+		final IPlatformDependent ipd = new AndroidOrDesktopPlatformDependent("ama");
+		new LwjglApplication(new GdxApplicationAdapter(ipd), config);
 	}
 
 }

@@ -188,9 +188,9 @@ public class Grid implements Serializable {
 	 * @param sge
 	 */
 	public void set(int x, int y, IStackedGridElements sge) {
-		assert allAtXY(x, y, sge.getAllGridElements()) : String.format(
-				"Placing an element (within %s) at (%d,%d), but the element itself isn't at this position",
-				sge.getAllGridElements(), x, y);
+		assert allAtXY(x, y, sge.getAllGridElements()) : "Placing an element (within "
+				+ sge.getAllGridElements() + ") at (" + x + "," + y
+				+ "), but the element itself isn't at this position";
 		map[x][y] = sge;
 		binaryResistanceMap[x][y] = sge.isWall() ? 1.0 : 0.0;
 		lightResistanceMap[x][y] = computeLightResistance(x, y, sge);
@@ -229,7 +229,7 @@ public class Grid implements Serializable {
 		final IAnimateElement srcWalker = src.getWalker();
 		final IAnimateElement srcRider = src.getRider();
 
-		assert srcWalker != null : String.format("Invalid move: %s isn't at %s", ge, ge.toCoord());
+		assert srcWalker != null : "Invalid move: " + ge + " isn't at " + ge.toCoord();
 
 		final IStackedGridElements newSrc;
 		final IStackedGridElements.Stackable newDest;

@@ -3,12 +3,18 @@ package com.hgames.gdx.color;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.shared.color.HColorCenter;
 
+import squidpony.squidmath.RNG;
+
 /**
  * A concrete implementation of {@link HColorCenter} for libgdx's {@link Color}.
  * 
  * @author smelC
  */
 public class ColorCenter extends HColorCenter.Skeleton<Color> {
+
+	public ColorCenter(RNG detail) {
+		super(detail);
+	}
 
 	@Override
 	protected Color create(int red, int green, int blue, int opacity) {

@@ -46,11 +46,11 @@ public interface IWeaponDamage extends Serializable {
 
 		@Override
 		public String toString() {
-			String result = String.format("%dD%d", numbers, faces);
+			String result = numbers + "D" + faces;
 			if (0 < base)
-				result = result + "+" + base;
+				result += "+" + base;
 			else if (base < 0)
-				result = result + "-" + base;
+				result += "-" + base;
 			return result;
 		}
 

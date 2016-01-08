@@ -9,6 +9,7 @@ import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.Tags;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.level.Level;
@@ -201,13 +202,11 @@ public class MapInputListener extends InputListener {
 	}
 
 	private void warnX(int x) {
-		System.out
-				.println(String.format("Erroneous grid X-location in %s: %d", getClass().getSimpleName(), x));
+		Global.log(Tags.INPUT, "Erroneous grid X-location in " + getClass().getSimpleName() + ": " + x);
 	}
 
 	private void warnY(int y) {
-		System.out
-				.println(String.format("Erroneous grid Y-location in %s: %d", getClass().getSimpleName(), y));
+		Global.log(Tags.INPUT, "Erroneous grid Y-location in " + getClass().getSimpleName() + ": " + y);
 	}
 
 }

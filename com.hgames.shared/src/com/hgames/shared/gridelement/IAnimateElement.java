@@ -29,6 +29,8 @@ import com.hgames.shared.monster.MKind;
 import com.hgames.shared.player.PlayerAIState;
 import com.hgames.shared.team.ITeam;
 
+import squidpony.annotation.GwtIncompatible;
+
 /**
  * An animate element, i.e. an element that can move. Animate elements are
  * mutable: their positions, health, inventories, etc. can vary.
@@ -439,12 +441,14 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 			return name;
 		}
 
+		@GwtIncompatible
 		private void writeObject(ObjectOutputStream out) throws IOException {
 			out.defaultWriteObject();
 			/* Avoid writing an unshared useless object */
 			out.writeObject(attrs.isEmpty() ? null : attrs);
 		}
 
+		@GwtIncompatible
 		private void readObject(ObjectInputStream in) throws ClassNotFoundException, IOException {
 			in.defaultReadObject();
 			/* Avoid writing an unshared useless object */
@@ -456,7 +460,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 
 		@Override
 		public String toString() {
-			return String.format("%s (%c) at %d,%d (%d health) %s", name, getSymbol(), x, y, health, ais);
+			return name + "(" + getSymbol() + ") at " + x + "," + y + "(" + health + ") " + ais;
 		}
 
 	}

@@ -17,8 +17,7 @@ public class GDXPlayerTurnEvent extends PlayerTurnEvent {
 
 	@Override
 	public void run() {
-		throw new IllegalStateException(
-				String.format("%s.run() should not be called", getClass().getSimpleName()));
+		throw new IllegalStateException(getClass().getSimpleName() + ".run() should not be called");
 	}
 
 	@Override

@@ -1,0 +1,277 @@
+package com.hgames.gdx;
+
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.OutputStream;
+import java.util.InvalidPropertiesFormatException;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.utils.GdxRuntimeException;
+import com.hgames.shared.Tags;
+import com.hgames.shared.persistent.HProperties;
+import com.hgames.shared.persistent.Save;
+
+import squidpony.squidmath.RNG;
+
+/**
+ * @author smelC
+ */
+public class AndroidOrDesktopPlatformDependent extends IPlatformDependent.Impl {
+
+	public AndroidOrDesktopPlatformDependent(String gameAcronym) {
+		super(gameAcronym);
+	}
+
+	@Override
+	public RNG newRNG() {
+		return new RNG();
+	}
+
+	@SuppressWarnings("resource")
+	@Override
+	public final/* @Nullable */HProperties getPreferences() {
+		final FileHandle fh = getPropertiesHandle();
+		if (fh == null || !fh.exists())
+			/* No properties yet */
+			return null;
+
+		final HProperties result = getEmptyProperties();
+
+		final InputStream is;
+		try {
+			is = fh.read();
+		} catch (GdxRuntimeException e) {
+			Gdx.app.log(Tags.STORAGE, "Cannot read preferences", e);
+			return null;
+		}
+
+		try {
+			/* Use XML as it uses UTF-8 instead of crappy latin */
+			result.loadFromXML(is);
+			Gdx.app.log(Tags.STORAGE, "Loaded preferences from " + fh.path());
+			return result;
+		} catch (IOException e) {
+			Gdx.app.log(Tags.STORAGE, "Cannot load preferences", e);
+			return null;
+		} finally {
+			try {
+				is.close();
+			} catch (IOException e) {
+				Gdx.app.log(Tags.STORAGE, "Exception while closing stream to read preferences", e);
+			}
+		}
+	}
+
+	@SuppressWarnings("resource")
+	@Override
+	public final void writePreferences(HProperties property) {
+		final FileHandle fh = getPropertiesHandle();
+
+		final OutputStream os;
+		try {
+			os = fh.write(false);
+		} catch (GdxRuntimeException e) {
+			Gdx.app.log(Tags.STORAGE, "Could not write preferences", e);
+			return;
+		}
+
+		try {
+			/* Use XML as it uses UTF-8 instead of crappy latin */
+			property.storeToXML(os, "");
+			os.flush();
+			Gdx.app.log(Tags.STORAGE, "Written preferences to " + fh.path());
+		} catch (IOException e) {
+			Gdx.app.log(Tags.STORAGE, "Could not write preferences", e);
+		} finally {
+			try {
+				os.close();
+			} catch (IOException e) {
+				Gdx.app.log(Tags.STORAGE, "Exception while closing stream to write preferences", e);
+			}
+		}
+	}
+
+	@Override
+	public HProperties getEmptyProperties() {
+		return new AndroidOrDesktopProperties();
+	}
+
+	@Override
+	public void destroyCurrentSave() {
+		final FileHandle fh = getSaveHandle();
+		if (fh == null || !fh.exists())
+			/* Nothing to do */
+			return;
+		try {
+			fh.delete();
+		} catch (GdxRuntimeException e) {
+			Gdx.app.log(Tags.STORAGE, "Cannot destroy save at " + fh.path(), e);
+		}
+	}
+
+	@SuppressWarnings("resource")
+	@Override
+	public void save(Save save) {
+		final FileHandle fh = getSaveHandle();
+		if (fh == null) {
+			Gdx.app.log(Tags.STORAGE, "Cannot obtain handle to save file. Not saving.");
+			return;
+		}
+
+		OutputStream os = null;
+		ObjectOutputStream out = null;
+		try {
+			try {
+				os = fh.write(false);
+			} catch (GdxRuntimeException e) {
+				Gdx.app.log(Tags.STORAGE,
+						String.format("Cannot convert file handle (at %s) to OutputStream", fh.path()), e);
+				return;
+			}
+
+			try {
+				out = new ObjectOutputStream(new BufferedOutputStream(os));
+				try {
+					out.writeObject(save);
+					Gdx.app.log(Tags.STORAGE, "Saved to " + fh.path());
+				} catch (IOException e) {
+					Gdx.app.log(Tags.STORAGE, "An error happened while saving to " + fh.path(), e);
+				}
+			} catch (IOException e) {
+				Gdx.app.log(Tags.STORAGE, String.format(
+						"Cannot build ObjectOutputStream to save file at %s. Not saving.", fh.path()));
+			}
+		} finally {
+			if (os != null && out != null) {
+				try {
+					out.flush();
+					out.close();
+				} catch (IOException e) {
+					Gdx.app.log(Tags.STORAGE, "Discarded exception when saving to " + fh.path(), e);
+				}
+			}
+		}
+	}
+
+	@SuppressWarnings("resource")
+	@Override
+	public/* @Nullable */Save load() {
+		final FileHandle fh = getSaveHandle();
+		if (fh == null || !fh.exists()) {
+			Gdx.app.log(Tags.STORAGE, "Requested loading of save, but there's no save");
+			return null;
+		}
+
+		final InputStream is;
+		try {
+			is = fh.read();
+		} catch (GdxRuntimeException e) {
+			Gdx.app.log(Tags.STORAGE, "Cannot obtain InputStream to save handle at " + fh.path());
+			return null;
+		}
+
+		BufferedInputStream bis = null;
+		ObjectInputStream ois = null;
+
+		try {
+			bis = new BufferedInputStream(is);
+			ois = new ObjectInputStream(bis);
+
+			Object obj = null;
+			try {
+				obj = ois.readObject();
+				if (obj instanceof Save)
+					return (Save) obj;
+				else {
+					Gdx.app.log(Tags.STORAGE,
+							"Expected a save file, but found something else: " + obj.getClass());
+					return null;
+				}
+			} catch (Throwable e) {
+				/* Exception got thrown at readObject */
+				/*
+				 * It is important to use Throwable here, as deserialization can
+				 * fail in any manner, when the format changes.
+				 */
+				Gdx.app.log(Tags.STORAGE, "Cannot load save file at " + fh.path(), e);
+				return null;
+			}
+		} catch (IOException e) {
+			/* Exception got thrown at new ObjectInputStream(...) */
+			Gdx.app.log(Tags.STORAGE, "Cannot load save file at " + fh.path(), e);
+
+			if (bis != null) {
+				try {
+					bis.close();
+				} catch (IOException e1) {
+					Gdx.app.log(Tags.STORAGE, "While closing stream from " + fh.path(), e);
+				}
+			}
+
+			return null;
+		} finally {
+			try {
+				if (ois != null)
+					ois.close();
+				else if (bis != null)
+					bis.close();
+			} catch (IOException e) {
+				Gdx.app.log(Tags.STORAGE, "While closing stream from " + fh.path(), e);
+			}
+		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static class AndroidOrDesktopProperties implements HProperties {
+
+		protected final java.util.Properties backer;
+
+		public AndroidOrDesktopProperties() {
+			this.backer = new java.util.Properties();
+		}
+
+		@Override
+		public boolean canBeSaved() {
+			return true;
+		}
+
+		@Override
+		public void setProperty(String key, String value) {
+			backer.setProperty(key, value);
+		}
+
+		@Override
+		public String getProperty(String key) {
+			return backer.getProperty(key);
+		}
+
+		@Override
+		public boolean containsKey(String key) {
+			return backer.containsKey(key);
+		}
+
+		@Override
+		public void remove(String key) {
+			backer.remove(key);
+		}
+
+		@Override
+		public void loadFromXML(InputStream is) throws InvalidPropertiesFormatException, IOException {
+			backer.loadFromXML(is);
+		}
+
+		@Override
+		public void storeToXML(OutputStream os, String comment) throws IOException {
+			backer.storeToXML(os, comment);
+		}
+
+	}
+
+}

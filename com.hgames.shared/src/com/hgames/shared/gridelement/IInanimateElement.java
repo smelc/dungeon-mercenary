@@ -290,7 +290,7 @@ public interface IInanimateElement extends IGridElement {
 
 		@Override
 		public String toString() {
-			return String.format("%s (%c) at (%d,%d)", name, sym, x, y);
+			return name + "(" + sym + ") at (" + x + "," + y + ")";
 		}
 
 	}

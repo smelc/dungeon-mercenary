@@ -1,9 +1,5 @@
 package com.hgames.gdx;
 
-import java.util.Properties;
-
-
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
@@ -34,6 +30,7 @@ import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.panel.AbstractInfoPanel;
 import com.hgames.shared.panel.IStatusPanel;
+import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.scheduling.IEvent;
 
@@ -244,6 +241,8 @@ public final class GDXGame extends Game<Color> {
 			render(0L);
 		}
 
+		gameScreen.ipd.destroyCurrentSave();
+
 		final float duration = 1.5f;
 
 		final Color color = next == ScreenKind.LOSS ? colorCenter.getBlack() : colorCenter.getWhite();
@@ -392,10 +391,10 @@ public final class GDXGame extends Game<Color> {
 		/* Rewrite preferences */
 		{
 			/*@Nullable*/
-			Properties preferences = gameScreen.ipd.getPreferences();
+			HProperties preferences = gameScreen.ipd.getPreferences();
 			if (preferences == null)
 				/* No preferences yet */
-				preferences = new Properties();
+				preferences = gameScreen.ipd.getEmptyProperties();
 			preferences.setProperty(IPlatformDependent.Impl.DESIRED_CELL_SIZE,
 					String.valueOf(sizeManager.cellHeight));
 			/* Write them */

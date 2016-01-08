@@ -246,7 +246,7 @@ public interface IWeapon extends Item {
 		@Override
 		public String toString() {
 			final String parrys = parry == 0 ? "" : ("[" + parry + "]");
-			return String.format("(%s)%s%s", iwd, parrys, runics == null ? "" : (" " + runics));
+			return "(" + iwd + ")" + parrys + runics == null ? "" : (" " + runics);
 		}
 	}
 }

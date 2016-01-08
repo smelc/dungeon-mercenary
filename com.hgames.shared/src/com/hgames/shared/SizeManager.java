@@ -136,10 +136,11 @@ public class SizeManager implements Serializable {
 				+ mapInfoPanelMarginHeight + topMargin == screenHeight;
 
 		assert getAllElementsVerticallCells() == getVisibleVerticalCellsOfMap()
-				+ getInfoPanelVerticallCells(true) + getStatusPanelVerticalCells() : String.format(
-						"Number of vertical cells: %d. It differs from %d + %d + %d (number of vertical map cells + info panel height + status panel height)",
-						getFullScreenVerticalCells(), getVisibleVerticalCellsOfMap(),
-						getInfoPanelVerticallCells(true), getStatusPanelVerticalCells());
+				+ getInfoPanelVerticallCells(true)
+				+ getStatusPanelVerticalCells() : "Number of vertical cells: " + getFullScreenVerticalCells()
+						+ ". It differs from " + getVisibleVerticalCellsOfMap() + "+"
+						+ getInfoPanelVerticallCells(true) + "+" + getStatusPanelVerticalCells()
+						+ " (number of vertical map cells + info panel height + status panel height)";
 
 		assert leftMargin + (getVisibleHorizontalCellsOfMap() * cellWidth) + rightMargin == screenWidth;
 		assert botMargin + statusPanelMapMarginHeight
@@ -346,11 +347,11 @@ public class SizeManager implements Serializable {
 	}
 
 	public void log() {
-		System.out.println(String.format("Screen size: %dx%d", screenWidth, screenHeight));
-		System.out.println(String.format("Displaying %d map cells horizontally and %d map cells vertically",
-				getFullScreenHorizontalCells(), getFullScreenVerticalCells()));
-		System.out.println(String.format("Margins (in pixels): left:%d, right:%d, top:%d, bottom:%d",
-				leftMargin, rightMargin, topMargin, botMargin));
+		System.out.println("Screen size: " + screenWidth + 'x' + screenHeight);
+		System.out.println("Displaying " + getFullScreenHorizontalCells() + " map cells horizontally and "
+				+ getFullScreenVerticalCells() + " map cells vertically");
+		System.out.println("Margins (in pixels): left:" + leftMargin + ", right:" + rightMargin + ", top:"
+				+ topMargin + ", bottom:" + botMargin);
 	}
 
 	/**
@@ -380,8 +381,7 @@ public class SizeManager implements Serializable {
 					break;
 			}
 			if (!fits(screenSize, current))
-				throw new IllegalStateException(
-						String.format("Screen is too small: %d x %d", screenSize.x, screenSize.y));
+				throw new IllegalStateException("Screen is too small: " + screenSize.x + "x" + screenSize.y);
 			return current;
 		}
 	}

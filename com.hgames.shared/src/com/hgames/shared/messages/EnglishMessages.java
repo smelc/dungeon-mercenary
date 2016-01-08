@@ -182,13 +182,13 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String comesFromTheStair(IAnimateElement ae, boolean down) {
 		if (ae.isPlayer()) {
-			return String.format("%s comes %s the stairs", ae.getName(), down ? "down" : "up from");
+			return ae.getName() + " comes " + (down ? "down" : "up from") + " the stairs";
 		} else {
 			final String monster = presentMonsterKind(ae.getMonsterKind());
 			String prefix = "A";
 			if (!monster.isEmpty() && isVowel(monster.charAt(0)))
 				prefix += "n";
-			return String.format("%s %s comes %s the stairs", prefix, monster, down ? "down" : "up from");
+			return prefix + monster + " comes " + (down ? "down" : "up from") + " the stairs";
 		}
 	}
 
@@ -225,7 +225,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youWield(IWeapon item, boolean rightHand) {
-		final String base = String.format("You wield the " + presentWeaponKind(item.getWeaponKind()));
+		final String base = "You wield the " + presentWeaponKind(item.getWeaponKind());
 		if (rightHand)
 			return base;
 		else
@@ -323,7 +323,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youDrop(Item item) {
-		return String.format("You drop the %s", getSimpleNounPhrase(item));
+		return "You drop the " + getSimpleNounPhrase(item);
 	}
 
 	@Override
@@ -336,19 +336,19 @@ public class EnglishMessages implements IMessages {
 			 */
 			return "";
 		case POTION:
-			return String.format("You can neither unequip nor drop the potion of %s",
-					presentPotionKind(((Potion) item).getPotionKind()));
+			return "You can neither unequip nor drop the potion of "
+					+ presentPotionKind(((Potion) item).getPotionKind());
 		case ARMOR:
 		case SHIELD:
 		case WEAPON:
-			return String.format("You can neither unequip nor drop the %s", present(item.getItemKind()));
+			return "You can neither unequip nor drop the " + present(item.getItemKind());
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
 	@Override
 	public String youKill(MKind monsterKind) {
-		return String.format("You kill the " + presentMonsterKind(monsterKind));
+		return "You kill the " + presentMonsterKind(monsterKind);
 	}
 
 	@Override
@@ -368,9 +368,8 @@ public class EnglishMessages implements IMessages {
 		if (nbRunics == 0)
 			runics = "";
 		else
-			runics = String.format(" (%d runic%s)", nbRunics, nbRunics == 1 ? "" : "s");
-		return String.format("%s pick up the %s%s on the rack", you ? "You" : name, getSimpleNounPhrase(item),
-				runics);
+			runics = " (" + nbRunics + (nbRunics == 1 ? "" : "s") + ")";
+		return you ? "You" : name + " pick up the " + getSimpleNounPhrase(item) + runics + " on the rack";
 	}
 
 	@Override
@@ -384,7 +383,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String slowlyOpenTheChestAndFind(/*@Nullable*/Item item) {
+	public String slowlyOpenTheChestAndFind(/* @Nullable */Item item) {
 		if (item == null)
 			return "You slowly open the chest and discover it is empty";
 		else {
@@ -425,12 +424,12 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String aHazeCoalescesAround(Item item, RunicKind runic) {
-		return String.format("A %s haze coalesces around your %s", colorOf(runic),
-				presentItemUsingType(item));
+		return "A " + colorOf(runic) + " haze coalesces around your " + presentItemUsingType(item);
 	}
 
 	@Override
-	public String dealtDamageWithTo(IAnimateElement attacker,/*@Nullable*/IWeapon w, IAnimateElement attacked) {
+	public String dealtDamageWithTo(IAnimateElement attacker, /* @Nullable */IWeapon w,
+			IAnimateElement attacked) {
 		if (attacker.isPlayer())
 			return playerDealsDamageWithTo(w, attacked);
 		else {
@@ -711,7 +710,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String parry(IAnimateElement parrier, IAnimateElement attacker,/*@Nullable*/IWeapon w) {
+	public String parry(IAnimateElement parrier, IAnimateElement attacker, /* @Nullable */IWeapon w) {
 		if (parrier.isPlayer()) {
 			final StringBuilder builder = new StringBuilder("You parry ");
 			if (attacker.isPlayer())
@@ -828,7 +827,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String cannotDrop(Item.ItemKind ik) {
-		return String.format("You cannot drop the %s", present(ik));
+		return "You cannot drop the " + present(ik);
 	}
 
 	@Override
@@ -839,9 +838,9 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String xpotionsOf(int quantity, PotionKind pKind) {
 		if (quantity == 1)
-			return String.format("A %s potion", presentPotionKind(pKind));
+			return "A " + presentPotionKind(pKind) + "potion";
 		else
-			return String.format("%d %s potions", quantity, presentPotionKind(pKind));
+			return quantity + " " + presentPotionKind(pKind) + " potions";
 	}
 
 	@Override
@@ -1128,7 +1127,7 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(rKind);
 	}
 
-	private String playerDealsDamageWithTo(/*@Nullable*/IWeapon w, IAnimateElement attacked) {
+	private String playerDealsDamageWithTo(/* @Nullable */IWeapon w, IAnimateElement attacked) {
 		final StringBuilder result = new StringBuilder();
 		result.append("You ");
 		if (w == null)

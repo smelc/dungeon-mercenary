@@ -940,9 +940,10 @@ public class Level<T> implements Serializable {
 					final boolean door = config.isDoor(c) || c == Constants.SQUIDLIB_ADDITIONAL_DOOR;
 					if (!config.isEmpty(c) && !config.isShallowWater(c) && !door) {
 						/* Don't be too harsh: do not crash */
-						System.err.println(String.format(
-								"Unrecognized character in (should be monsterless) map: %c. Treating it as an empty cell.",
-								c));
+						Global.log(SquidTags.GENERATION,
+								"Unrecognized character in (should be monsterless) map: " + c
+										+ ". Treating it as an empty cell.");
+
 					}
 					result[x][y] = new IStackedGridElements.Stackable(config, door);
 				}

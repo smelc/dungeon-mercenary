@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
@@ -40,7 +38,7 @@ public class GameScreen extends AbstractScreen<Color> {
 	 * The state to show after this screen, if any. Must be set before
 	 * disposing.
 	 */
-	public/*@Nullable*/ScreenKind next;
+	public/* @Nullable */ScreenKind next;
 
 	/**
 	 * @author smelC
@@ -54,10 +52,10 @@ public class GameScreen extends AbstractScreen<Color> {
 	 * @param save
 	 *            The save to use if any.
 	 */
-	public GameScreen(ScreenInput<Color> si,/*@Nullable*/Save save) {
+	public GameScreen(ScreenInput<Color> si, /* @Nullable */Save save) {
 		super(si);
 
-		final RNG rng = save == null ? new RNG() : save.stable;
+		final RNG rng = save == null ? ipd.newRNG() : save.stable;
 		final DepthsSeenRecorder depthsSeen = save == null ? new DepthsSeenRecorder() : save.depthsSeen;
 		final LevelGenerator lg = new AMALevelGenerator(rng, global, depthsSeen);
 		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellWidth,
@@ -82,8 +80,10 @@ public class GameScreen extends AbstractScreen<Color> {
 
 	@Override
 	public void pause() {
-		/* Let's make a defensive save */
-		ipd.save(game.toSave());
+		if (ipd.canSave()) {
+			/* Let's make a defensive save */
+			ipd.save(game.toSave());
+		}
 		game.pause();
 	}
 
@@ -123,7 +123,7 @@ public class GameScreen extends AbstractScreen<Color> {
 	 * Ideally I'd like to use a white background when winning, and writing in
 	 * black on it. But it looks bad.
 	 */
-	protected TextScreen newTextScreen(boolean lossOrWin,/*@Nullable*/Level<?> current) {
+	protected TextScreen newTextScreen(boolean lossOrWin, /* @Nullable */Level<?> current) {
 		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(16);
 		final IMessages messages = game.getGlobal().messages;
 		final List<Integer> alignment = new ArrayList<Integer>();
@@ -200,7 +200,7 @@ public class GameScreen extends AbstractScreen<Color> {
 			}
 
 			@Override
-			protected/*@Nullable*/AbstractScreen<Color> getNext0() {
+			protected/* @Nullable */AbstractScreen<Color> getNext0() {
 				return new StartupScreen(toScreenInput());
 			}
 

@@ -10,7 +10,9 @@ import java.util.Queue;
 import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
 import com.hgames.shared.Game;
+import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
+import com.hgames.shared.Tags;
 import com.hgames.shared.IGame.RenderingNeeds;
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.attack.ISpell;
@@ -370,8 +372,8 @@ public class MonsterTurnEvent<T> implements IEvent {
 		final IAnimateElement hunted = mas.getHunted();
 		if (hunted == null) {
 			/* Should not happen */
-			System.out.println(String.format("Unexpected but harmless state in %s.tryHunting",
-					getClass().getSimpleName()));
+			Global.log(Tags.GAME,
+					"Unexpected but harmless state in " + getClass().getSimpleName() + ".tryHunting");
 			return true;
 		}
 

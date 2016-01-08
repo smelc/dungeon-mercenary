@@ -202,7 +202,7 @@ public interface IRunic extends Item {
 
 		@Override
 		public String toString() {
-			return String.format("%s +%d", kind, level);
+			return kind + "+" + level;
 		}
 
 		@Override

@@ -1,7 +1,5 @@
 package com.hgames.gdx;
 
-import java.util.Properties;
-
 import com.badlogic.gdx.Application.ApplicationType;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
@@ -16,6 +14,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.persistent.HProperties;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
@@ -28,10 +27,10 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	public final IPlatformDependent ipd;
 
-	protected final HColorCenter<Color> colorCenter = new ColorCenter();
+	protected final HColorCenter<Color> colorCenter;
 	protected final IPanelBuilder ipb;
 
-	protected/*@Nullable*/AbstractScreen<?> screen;
+	protected/* @Nullable */AbstractScreen<?> screen;
 
 	protected Coord screenSize;
 
@@ -40,8 +39,9 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	protected boolean initialRender = true;
 
-	public GdxApplicationAdapter() {
-		this.ipd = new IPlatformDependent.Impl("ama");
+	public GdxApplicationAdapter(IPlatformDependent ipd) {
+		this.ipd = ipd;
+		this.colorCenter = new ColorCenter(ipd.newRNG());
 		this.desiredCellSize = -1;
 
 		Global.logger = new Global.ILogger() {
@@ -105,7 +105,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	public void resize(int width, int height) {
 		if (screen == null) {
 			/* The initial call to resize(), right after create() */
-			final/*@Nullable*/Properties properties = ipd.getPreferences();
+			final/* @Nullable */HProperties properties = ipd.getPreferences();
 			if (properties != null && Gdx.app.getType() == ApplicationType.Desktop) {
 				/* Honor preferred size and fullscreen */
 
@@ -174,13 +174,12 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			final long start = System.currentTimeMillis();
 			screen.resize(width, height);
 			final long end = System.currentTimeMillis();
-			Global.log(SquidTags.SCREEN,
-					"Handled resize in " + (end - start) + "ms");
+			Global.log(SquidTags.SCREEN, "Handled resize in " + (end - start) + "ms");
 			if (!Gdx.graphics.isFullscreen()) {
 				/* Save preferred windowed size */
-				Properties prefs = ipd.getPreferences();
+				HProperties prefs = ipd.getPreferences();
 				if (prefs == null)
-					prefs = new Properties();
+					prefs = ipd.getEmptyProperties();
 				Global.log(SquidTags.SCREEN,
 						"About to store preferred windowed size: " + width + "x" + height);
 				prefs.setProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_WIDTH, String.valueOf(width));

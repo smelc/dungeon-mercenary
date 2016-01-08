@@ -138,8 +138,7 @@ public interface IRace extends Serializable {
 
 		@Override
 		public String toString() {
-			return String.format("Race:%s, delay:%d, sightDistance:%d", getName(), getDelay(),
-					getSightDistance());
+			return "Race:" + getName() + ", delay:" + getDelay() + ", sightDistance" + getSightDistance();
 		}
 
 	}

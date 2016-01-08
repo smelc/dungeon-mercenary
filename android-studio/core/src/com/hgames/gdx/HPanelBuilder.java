@@ -17,7 +17,7 @@ public class HPanelBuilder extends SquidPanelBuilder {
 
 	@Override
 	protected String fontfile(int sz) {
-		return String.format("font-%d.fnt", sz);
+		return "font-" + sz + ".fnt";
 	}
 
 }

@@ -3,8 +3,6 @@ package com.hgames.gdx.screen;
 import java.util.ArrayList;
 import java.util.List;
 
-
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.shared.messages.IMessages;
@@ -22,7 +20,7 @@ import squidpony.squidgrid.Direction;
 public class StartupScreen extends AbstractMenuScreen {
 
 	protected boolean loadSave;
-	protected/*@Nullable*/Save save = null;
+	protected/* @Nullable */Save save = null;
 
 	protected boolean error = false;
 
@@ -102,7 +100,7 @@ public class StartupScreen extends AbstractMenuScreen {
 				quit();
 			else
 				Gdx.app.log(SquidTags.SCREEN,
-						String.format("Unknown button index: %d in %s", i, getClass().getSimpleName()));
+						"Unknown button index: " + i + " in " + getClass().getSimpleName());
 		} else {
 			if (i == 0) {
 				if (loadSave)
@@ -115,12 +113,13 @@ public class StartupScreen extends AbstractMenuScreen {
 				quit();
 			else
 				Gdx.app.log(SquidTags.SCREEN,
-						String.format("Unknown button index: %d in %s", i, getClass().getSimpleName()));
+						"Unknown button index: " + i + " in %s" + getClass().getSimpleName());
 		}
 	}
 
 	protected void loadGame() {
-		save = ipd.load();
+		if (ipd.canSave())
+			save = ipd.load();
 		assert loadSave;
 		if (save == null) {
 			buttonsPanel.putBottomRight(

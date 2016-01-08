@@ -89,7 +89,7 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 			/* Weird */
 			return;
 
-		Gdx.app.log(Tags.GAME, String.format("Selected (%d/%d): %s", i, j, applicable.get(j)));
+		Gdx.app.log(Tags.GAME, "Selected (" + i + "/" + j + "): " + applicable.get(j));
 
 		boolean openSnd = false;
 

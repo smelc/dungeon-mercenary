@@ -1,7 +1,5 @@
 package com.hgames.gdx.screen;
 
-import java.util.Properties;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.graphics.Color;
@@ -9,6 +7,7 @@ import com.hgames.gdx.IPlatformDependent;
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.persistent.HProperties;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.gui.gdx.AbstractSquidScreen;
@@ -26,7 +25,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 
 	public final IPlatformDependent ipd;
 
-	protected final Global global = new Global();
+	protected final Global global;
 	protected final Color marginColor;
 
 	protected final HColorCenter<T> hcc;
@@ -38,6 +37,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 		this.ipd = si.ipd;
 		this.marginColor = colorCenter.get(30, 30, 30);
 		this.hcc = si.colorCenter;
+		this.global = new Global(ipd.newRNG());
 	}
 
 	public ScreenInput<T> toScreenInput() {
@@ -101,9 +101,9 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 			return;
 		}
 		/* @Nullable */
-		Properties prefs = ipd.getPreferences();
+		HProperties prefs = ipd.getPreferences();
 		if (prefs == null)
-			prefs = new Properties();
+			prefs = ipd.getEmptyProperties();
 		/* Save size of windowed mode */
 		prefs.setProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_WIDTH, String.valueOf(dm.width));
 		prefs.setProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_HEIGHT, String.valueOf(dm.height));
@@ -121,7 +121,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 	 *            The mode now.
 	 */
 	private void switchToWindowedMode(DisplayMode dm) {
-		Properties prefs = ipd.getPreferences();
+		/* @Nullable */ HProperties prefs = ipd.getPreferences();
 		final int width = IPlatformDependent.Impl.getPreferredSize(prefs, true);
 		final int height = IPlatformDependent.Impl.getPreferredSize(prefs, false);
 		final int finalw = width != -1 && width <= dm.width ? width : width / 2;
@@ -135,7 +135,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 					+ finalw + "x" + finalh);
 		if (set) {
 			if (prefs == null)
-				prefs = new Properties();
+				prefs = ipd.getEmptyProperties();
 			/* Record that fullscreen is not preferred */
 			prefs.setProperty(IPlatformDependent.Impl.PREFER_FULLSCREEN, String.valueOf(false));
 			ipd.writePreferences(prefs);
