@@ -4,8 +4,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 
-
-
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetDescriptor;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
@@ -73,7 +72,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	/** The height of this panel. */
 	protected int gridHeight;
 
-	protected boolean putOnOff = false;
+	protected final boolean upb;
 
 	protected StatusPanel(Game<T> game, IAnimateElement player) {
 		this.game = game;
@@ -91,19 +90,21 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		this.gridWidth = w;
 		this.gridHeight = h;
 
+		this.upb = usePowerButton();
+
 		final int wdiv2 = w / 2;
 		if (wdiv2 * 2 == w) {
 			/* -2 for the ON/OFF area */
-			this.playerWidth = wdiv2 - 2;
+			this.playerWidth = wdiv2 - (upb ? 2 : 0);
 			/* -1 for the center margin */
 			this.monstersWidth = wdiv2 - 1;
 		} else {
 			/* -2 for the ON/OFF area */
-			this.playerWidth = wdiv2 - 2;
+			this.playerWidth = wdiv2 - (upb ? 2 : 0);
 			this.monstersWidth = wdiv2;
 		}
 
-		assert this.gridWidth == 2 + this.playerWidth + 1 + this.monstersWidth;
+		assert this.gridWidth == (upb ? 2 : 0) + this.playerWidth + 1 + this.monstersWidth;
 
 		/*
 		 * Cannot call put() yet, because panels aren't built. Panels cannot be
@@ -113,10 +114,12 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 
 	public void drawPowerButton(Batch batch) {
 		/* Do not use SquidPanel facility for images. This is simpler. */
-
-		batch.begin();
-		batch.draw(getPowerTextureRegion(), getX(), getY(), fg.cellWidth(), fg.cellWidth());
-		batch.end();
+		if (upb) {
+			batch.begin();
+			batch.draw(getPowerTextureRegion(), getX(), getY(), fg.cellWidth(), fg.cellWidth());
+			batch.end();
+			return;
+		}
 	}
 
 	/**
@@ -129,7 +132,8 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 			initPanels();
 		}
 
-		putHealthBar(player, /* ON/OFF area */ 2, 0, playerWidth);
+		final int offset = usePowerButton() ? 2 : 0;
+		putHealthBar(player, offset, 0, playerWidth);
 	}
 
 	@Override
@@ -138,6 +142,8 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 			assert fg == null;
 			initPanels();
 		}
+
+		final boolean pb = usePowerButton();
 
 		final int nb = elements.size();
 		if (nb <= gridHeight) {
@@ -171,7 +177,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 								 * +2 for the ON/OFF area (+1 for the
 								 * player/monster margin)<-unneeded
 								 */
-								final int px = 2 + playerWidth + (c * columnWidth);
+								final int px = (pb ? 2 : 0) + playerWidth + (c * columnWidth);
 								putElement(e, px, y, pwidth);
 								j++;
 							}
@@ -215,7 +221,8 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 			public void touchUp(InputEvent event, float gdxx, float gdxy, int pointer, int button) {
 				/*
 				 * We wanna forward to the map input listener, exactly as if it
-				 * was larger and the player clicked in its low area. Except for the ON/OFF button.
+				 * was larger and the player clicked in its low area. Except for
+				 * the ON/OFF button.
 				 */
 				final Coord last = getLastBotLeftMapCellDrawn();
 				if (last == null)
@@ -225,7 +232,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 				/* (gdxx,gdxy) is in libgdx coordinates, let's convert it */
 				final int x = MathUtils.floor(gdxx / sizeManager.cellWidth);
 				final int y = MathUtils.floor(gdxy / sizeManager.cellHeight);
-				if (x == 0 && y == 0) {
+				if (x == 0 && y == 0 && upb) {
 					Global.log(Tags.MENUS, "Receiving touch up on Power button");
 					/* The ON/OFF button */
 					final IGameMenusManager mm = game.getMenusManager();
@@ -244,9 +251,25 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	/**
 	 * @return The last cell (most bottomleft) that got drawn on the map.
 	 */
-	protected/*@Nullable*/Coord getLastBotLeftMapCellDrawn() {
+	protected/* @Nullable */Coord getLastBotLeftMapCellDrawn() {
 		final Level<?> l = game.getCurrentLevel();
 		return l == null ? null : l.getLastBotCellMapDrawn();
+	}
+
+	/* Don't call this method, use this.upb instead */
+	protected static boolean usePowerButton() {
+		switch (Gdx.app.getType()) {
+		case Applet:
+		case Desktop:
+		case HeadlessDesktop:
+		case WebGL:
+			return false;
+		case Android:
+		case iOS:
+			/* Do that on phones, where the screen is small */
+			return true;
+		}
+		throw Utils.newUnmatchedISE(Gdx.app.getType());
 	}
 
 	/**
@@ -260,7 +283,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	private void putRightPartVertically(int x, int width, Collection<? extends InRightPartElement> monsters) {
 		final Iterator<? extends InRightPartElement> it = monsters.iterator();
 		/* +2 for the ON/OFF area +1 for the player/monster margin */
-		final int px = 2 + playerWidth + x + 1;
+		final int px = (upb ? 2 : 0) + playerWidth + x + 1;
 		int y = 0;
 		while (it.hasNext() && y < gridHeight) {
 			final InRightPartElement next = it.next();
@@ -389,7 +412,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	 *            The background color to use, or {@code null} for black.
 	 * @return Whether something was put
 	 */
-	private boolean genericPut(/*@Nullable*/T bg, int x, int y, int nbCells, IColoredString<T> display) {
+	private boolean genericPut(/* @Nullable */T bg, int x, int y, int nbCells, IColoredString<T> display) {
 		if (nbCells == 0)
 			/* Should not happen */
 			return false;
@@ -438,7 +461,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	 * @return Whether something was written.
 	 */
 	@SuppressWarnings("unused")
-	private boolean genericPutList(/*@Nullable*/T bg, int x, int y, int nbCells,
+	private boolean genericPutList(/* @Nullable */T bg, int x, int y, int nbCells,
 			Iterable<? extends IColoredString<T>> displays) {
 		if (nbCells == 0)
 			/* Should not happen */
@@ -470,7 +493,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		if (nbCells <= 1)
 			return;
 
-		final/*@Nullable*/ILevelColors<T> levelColors = game.getColorCenter().getLevelColors();
+		final/* @Nullable */ILevelColors<T> levelColors = game.getColorCenter().getLevelColors();
 		if (levelColors == null)
 			/* We're initializing */
 			return;

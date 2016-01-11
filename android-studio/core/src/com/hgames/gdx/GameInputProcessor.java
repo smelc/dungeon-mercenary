@@ -89,7 +89,8 @@ public class GameInputProcessor implements InputProcessor {
 				mm.closeAnyMenu();
 				game.getRenderingNeeds().stage |= true;
 				return true;
-			}
+			} else
+				mm.openResumeSaveQuitMenu(Direction.NONE);
 			return false;
 		}
 

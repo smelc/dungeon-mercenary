@@ -3,8 +3,6 @@ package com.hgames.gdx.screen;
 import java.util.Collection;
 import java.util.List;
 
-
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
@@ -26,10 +24,12 @@ import squidpony.squidgrid.gui.gdx.SquidPanel;
  */
 public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 
-	protected/*@Nullable*/ButtonsPanel<Color> buttonsPanel;
+	protected/* @Nullable */ButtonsPanel<Color> buttonsPanel;
 
 	/* Initially set to true if this panel slides */
 	protected boolean acting = false;
+
+	protected boolean drawnNonActing = false;
 
 	public AbstractMenuScreen(ScreenInput<Color> si) {
 		super(si);
@@ -44,8 +44,11 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 				/* Must be done after drawing */
 				buttonsPanel.putButtonsMarginsAndBorder();
 			}
-			return;
+			if (drawnNonActing)
+				return;
 		}
+
+		drawnNonActing = true;
 
 		final List<IColoredString<Color>> buttonsText = buildButtonsText(global.messages);
 		/*

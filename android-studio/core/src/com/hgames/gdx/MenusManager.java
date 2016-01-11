@@ -10,6 +10,7 @@ import com.hgames.gdx.panel.AddRunicPanel;
 import com.hgames.gdx.panel.ChooseBoostRunicDestinationPanel;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.UnequipPanel;
+import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.gdx.screen.GameScreen.ScreenKind;
 import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Global;
@@ -103,9 +104,7 @@ public class MenusManager implements IGameMenusManager {
 			/* Nothing to do */
 			return;
 
-		/* Only slide on desktop, where it is smooth */
-		final Direction dir = d; // null; // Gdx.app.getType() ==
-									// ApplicationType.Desktop ? d : null;
+		final Direction dir = d;
 
 		rsqs = new ResumeSaveQuitScreen(game.gameScreen.toScreenInput(), game.stage, game, dir) {
 			@Override
@@ -142,9 +141,23 @@ public class MenusManager implements IGameMenusManager {
 				} else
 					Gdx.app.log(SquidTags.SCREEN, "Unexpected button index in Resume/Save/Quit screen: " + i);
 			}
+
+			@Override
+			protected AbstractScreen<Color> getNext0() {
+				return game.gameScreen;
+			}
+
+			@Override
+			protected AbstractScreen<Color> getNextAfterResize() {
+				return getNext0();
+			}
 		};
 
-		// rsqs.render(0L);
+		/* Required when Direction is NONE and it won't get drawn when acting */
+		/* In essence, this does a put */
+		rsqs.render(Gdx.graphics.getDeltaTime());
+		/* Not needed, as AbstractMenuScreen draw in its render method */
+		// game.rNeeds.stage |= true;
 	}
 
 	@Override

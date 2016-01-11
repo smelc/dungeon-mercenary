@@ -186,9 +186,6 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	public void pause() {
-		if (menus.rsqs != null)
-			menus.rsqs.dispose();
-
 		menus.clearExtraPanel();
 	}
 

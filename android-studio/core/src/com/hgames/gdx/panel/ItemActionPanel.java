@@ -90,7 +90,7 @@ final class ItemActionPanel extends ConcreteButtonsPanel {
 				assert i == 1;
 				wak = WeaponOrShieldActionKind.DROP;
 			}
-			new WeaponOrShieldSolver(game, player, item, wak).solve();
+			new WeaponOrShieldSolver(game, item, wak).solve();
 			break;
 		}
 		case ARMOR:

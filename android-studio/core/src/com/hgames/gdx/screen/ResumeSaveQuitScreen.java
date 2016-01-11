@@ -9,7 +9,6 @@ import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.IMessages;
 
-import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 
@@ -59,19 +58,6 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 			stage.getActors().removeValue(buttonsPanel, true);
 			Gdx.input.setInputProcessor(game.getInputProcessor());
 		}
-	}
-
-	@Override
-	protected/* @Nullable */AbstractScreen<Color> getNext0() {
-		Gdx.app.log(SquidTags.SCREEN, getClass().getSimpleName() + ".getNext() should not be called");
-		return null;
-	}
-
-	@Override
-	protected AbstractScreen<Color> getNextAfterResize() {
-		Gdx.app.log(SquidTags.SCREEN,
-				getClass().getSimpleName() + ".getNextAfterResize() should not be called");
-		return null;
 	}
 
 }

@@ -5,7 +5,6 @@ import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Tags;
-import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.AbstractWeaponOrShieldSolver;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
@@ -20,13 +19,9 @@ final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver {
 
 	protected final GDXGame gdxGame;
 
-	/** The element whose inventory is being open */
-	protected final IAnimateElement ae;
-
-	WeaponOrShieldSolver(GDXGame gdxGame, IAnimateElement ae, Item item, WeaponOrShieldActionKind wak) {
+	WeaponOrShieldSolver(GDXGame gdxGame, Item item, WeaponOrShieldActionKind wak) {
 		super(gdxGame, item, wak);
 		this.gdxGame = gdxGame;
-		this.ae = ae;
 	}
 
 	@Override
