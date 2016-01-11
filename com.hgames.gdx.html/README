@@ -1,0 +1,24 @@
+To run:
+
+Run As > Web Application (Super Dev Mode)
+
+./build-war-and-serve.sh
+
+puis jetty business, puis ouvrir la page correspondante, puis attendre
+la fin de la compil..
+
+=====
+
+Pour faire une release:
+
+GWT Compile
+
+Run as Super Dev
+
+./build-war-and-serve
+
+visit the webpage, compiling html.
+
+Puis pack.sh
+
+ouf..

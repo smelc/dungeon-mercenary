@@ -1,5 +1,6 @@
 package com.hgames.gdx;
 
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.shared.Global;
@@ -41,10 +42,25 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyUp(int keycode) {
-		if (!game.isPlayerTurn() && !game.isLost()) {
-			/* Ignore, but go on */
-			game.playUntilPlayerTurn();
-			return false;
+		final boolean lost = game.isLost();
+		if (game.isPlayerTurn()) {
+			if (lost)
+				return false;
+			else {
+				final Direction d = getArrowDirection(keycode);
+				if (d == null)
+					return false;
+				else {
+					handleDirection(d);
+					return true;
+				}
+			}
+		} else {
+			if (!lost) {
+				/* Ignore, but go on */
+				game.playUntilPlayerTurn();
+				return false;
+			}
 		}
 
 		return false;
@@ -80,7 +96,7 @@ public class GameInputProcessor implements InputProcessor {
 		final Direction d = ki.getDirection(character);
 		if (!lost && d != null) {
 			/* Move, disallowed when 'lost' */
-			game.tryMove(game.getPlayerWhoseTurnIsNext(), d);
+			handleDirection(d);
 			return true;
 		}
 
@@ -200,6 +216,37 @@ public class GameInputProcessor implements InputProcessor {
 		else
 			game.getMenusManager().openResumeSaveQuitMenu(0 < amount ? Direction.DOWN : Direction.UP);
 		return true;
+	}
+
+	private Direction getArrowDirection(int keycode) {
+		switch (keycode) {
+		case Input.Keys.NUM_3:
+			return Direction.DOWN_RIGHT;
+		case Input.Keys.NUM_0:
+		case Input.Keys.DOWN:
+			return Direction.DOWN;
+		case Input.Keys.NUM_1:
+			return Direction.DOWN_LEFT;
+		case Input.Keys.NUM_4:
+		case Input.Keys.LEFT:
+			return Direction.LEFT;
+		case Input.Keys.NUM_7:
+			return Direction.UP_LEFT;
+		case Input.Keys.UP:
+		case Input.Keys.NUM_8:
+			return Direction.UP;
+		case Input.Keys.NUM_9:
+			return Direction.UP_RIGHT;
+		case Input.Keys.NUM_6:
+		case Input.Keys.RIGHT:
+			return Direction.RIGHT;
+		default:
+			return null;
+		}
+	}
+
+	private void handleDirection(Direction d) {
+		game.tryMove(game.getPlayerWhoseTurnIsNext(), d);
 	}
 
 	/**

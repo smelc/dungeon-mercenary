@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
+	<classpathentry kind="output" path="war/WEB-INF/classes"/>
 	<classpathentry kind="src" path="src"/>
 	<classpathentry kind="src" path="src-shared"/>
 	<classpathentry kind="src" path="src-squidlib-util"/>
@@ -17,7 +18,6 @@
 	<classpathentry exported="true" kind="lib" path="/home/churlin/.gradle/caches/modules-2/files-2.1/com.google.gwt/gwt-user/2.6.1/c078b1b8cc0281214b0eb458d2c283d039374fad/gwt-user-2.6.1.jar" sourcepath="/home/churlin/.gradle/caches/modules-2/files-2.1/com.google.gwt/gwt-user/2.6.1/c32cc6470243fe2703e807e1025ec3354fba0ef8/gwt-user-2.6.1-sources.jar"/>
 	<classpathentry exported="true" kind="lib" path="/home/churlin/.gradle/caches/modules-2/files-2.1/com.google.gwt/gwt-codeserver/2.6.0/c88f4d9a43a8161317a77c721a75aa3a78952e37/gwt-codeserver-2.6.0.jar" sourcepath="/home/churlin/.gradle/caches/modules-2/files-2.1/com.google.gwt/gwt-codeserver/2.6.0/9be1bd733a55fd4c2cc42b7d377dc9a4296e2d64/gwt-codeserver-2.6.0-sources.jar"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.gdx"/>
-	<classpathentry kind="lib" path="/SquidLib/gson-2.3.1.jar"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/jdk1.7.0_79"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.shared"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/SquidLib"/>

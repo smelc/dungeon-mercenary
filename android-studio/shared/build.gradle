@@ -3,5 +3,4 @@ apply plugin: 'java'
 dependencies {
     compile fileTree(include: ['*.jar'], dir: 'libs')
     compile project(':squidlib-util')
-    compile files('libs/org.eclipse.jdt.annotation_1.1.0.v20140129-1625.jar')
 }
