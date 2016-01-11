@@ -44,6 +44,8 @@ public interface IMessages {
 	 */
 	public String credits();
 
+	public String cancel();
+
 	/**
 	 * @return The text for the "Quit" button
 	 */

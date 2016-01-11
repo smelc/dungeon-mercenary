@@ -40,9 +40,11 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 		final List<IColoredString<Color>> result = Utils.newArrayListWithCapacity(3);
 		final Color c = hcc.getDefaultTextColor();
 		result.add(new IColoredString.Impl<Color>(msgs.resume(), c));
-		if (ipd.canSave())
+		if (ipd.canSave()) {
 			result.add(new IColoredString.Impl<Color>(msgs.saveAndQuit(), c));
-		result.add(new IColoredString.Impl<Color>(msgs.quitWithoutSaving(), c));
+			result.add(new IColoredString.Impl<Color>(msgs.quitWithoutSaving(), c));
+		} else
+			result.add(new IColoredString.Impl<Color>(msgs.quit(), c));
 		return result;
 	}
 

@@ -75,7 +75,7 @@ public class MenusManager implements IGameMenusManager {
 		 * (margins included) We do not check the y coordinate, as we scroll if
 		 * the inventory is too high.
 		 */
-		layoutExtraButtonsPanelAtMapTopLeft(inventoryPanel, true);
+		layoutExtraButtonsPanelAtMapTopWhat(inventoryPanel, true, true);
 	}
 
 	@Override
@@ -84,7 +84,7 @@ public class MenusManager implements IGameMenusManager {
 			/* Weird */
 			return;
 
-		layoutExtraButtonsPanelAtMapTopLeft(new AddRunicPanel(game, player, toPut, where), true);
+		layoutExtraButtonsPanelAtMapTopWhat(new AddRunicPanel(game, player, toPut, where), true, true);
 	}
 
 	@Override
@@ -93,8 +93,8 @@ public class MenusManager implements IGameMenusManager {
 			/* Weird */
 			return;
 
-		layoutExtraButtonsPanelAtMapTopLeft(
-				new ChooseBoostRunicDestinationPanel(game, player, item, toPut, where), true);
+		layoutExtraButtonsPanelAtMapTopWhat(
+				new ChooseBoostRunicDestinationPanel(game, player, item, toPut, where), true, true);
 	}
 
 	@Override
@@ -153,7 +153,17 @@ public class MenusManager implements IGameMenusManager {
 			/* Weird */
 			return;
 
-		layoutExtraButtonsPanelAtMapTopLeft(new UnequipPanel(game, ae, i), true);
+		layoutExtraButtonsPanelAtMapTopWhat(new UnequipPanel(game, ae, i), true, true);
+	}
+
+	public void openMenuAtMapTopWhat(ButtonsPanel<?> bp, boolean takeFocus, boolean left) {
+		if (extraPanel != null) {
+			Global.log(SquidTags.LAYOUT,
+					"Unexpected state: adding a menu while there is only already. Recovering by removing the menu already there");
+			closeAnyMenu();
+		}
+
+		layoutExtraButtonsPanelAtMapTopWhat(bp, takeFocus, left);
 	}
 
 	@Override
@@ -229,14 +239,6 @@ public class MenusManager implements IGameMenusManager {
 
 		final Array<Actor> actors = game.stage.getActors();
 
-		if (extraPanel instanceof InventoryPanel) {
-			/* Specific stuff */
-			final Actor subPanel = ((InventoryPanel) extraPanel).getSubPanel();
-			if (subPanel != null)
-				/* Yes, MUST be done like this. Don't change it you fool */
-				actors.removeValue(subPanel, true);
-		}
-
 		/* Generic stuff */
 		actors.removeValue(extraPanel, true);
 		extraPanel = null;
@@ -249,7 +251,7 @@ public class MenusManager implements IGameMenusManager {
 	 *            {@link ButtonsPanel#putAll(boolean, boolean)} wasn't called
 	 *            yet.
 	 */
-	protected void layoutExtraButtonsPanelAtMapTopLeft(ButtonsPanel<?> bp, boolean takeFocus) {
+	protected void layoutExtraButtonsPanelAtMapTopWhat(ButtonsPanel<?> bp, boolean takeFocus, boolean left) {
 		extraPanel = bp;
 		game.stage.addActor(extraPanel);
 
@@ -262,33 +264,48 @@ public class MenusManager implements IGameMenusManager {
 		 */
 		bp.putAll(true, false);
 
-		layoutAtMapTopLeft(bp, Coord.get(bp.getHCells(), bp.getVCells()));
+		layoutAtMapTopWhat(bp, Coord.get(bp.getHCells(), bp.getVCells()), left);
 
 		bp.putButtonsMarginsAndBorder();
 
 		game.rNeeds.stage |= true;
 	}
 
-	protected void layoutAtMapTopLeft(Actor a, Coord size) {
+	protected void layoutAtMapTopWhat(ButtonsPanel<?> a, Coord size, boolean left) {
 		final int xpos;
 		final int ypos;
 
-		final SizeManager sizeManager = game.getSizeManager();
-		final Coord mapBottomLeft = sizeManager.getMapBottomLeft();
+		final SizeManager szm = game.getSizeManager();
+		final Coord mapBottomLeft = szm.getMapBottomLeft();
 
-		final int maxHeight = sizeManager.getVisibleVerticalCellsOfMap() - 1;
+		if (left) {
+			final int maxHeight = szm.getVisibleVerticalCellsOfMap() - 1;
 
-		/*
-		 * We want the inventory to be aligned in the map's top left corner
-		 * (margins included) We do not check the y coordinate, as we scroll if
-		 * the inventory is too high.
-		 */
-		int ydiff = maxHeight - size.y;
-		if (ydiff < 0)
-			ydiff = 0;
-		final int yup = ydiff * sizeManager.cellHeight;
-		xpos = mapBottomLeft.x + sizeManager.cellWidth;
-		ypos = mapBottomLeft.y + yup;
+			/*
+			 * We want the inventory to be aligned in the map's top left corner
+			 * (margins included) We do not check the y coordinate, as we scroll
+			 * if the inventory is too high.
+			 */
+			int ydiff = maxHeight - size.y;
+			if (ydiff < 0)
+				ydiff = 0;
+			final int yup = ydiff * szm.cellHeight;
+			xpos = mapBottomLeft.x + szm.cellWidth;
+			ypos = mapBottomLeft.y + yup;
+		} else {
+			/* These calls MUST be done after #putAll */
+			final int width = a.getHCells();
+			final int height = a.getVCells();
+
+			final int x = mapBottomLeft.x + ((szm.getVisibleHorizontalCellsOfMap() - 1) * szm.cellWidth);
+			final int y = mapBottomLeft.y + ((szm.getVisibleVerticalCellsOfMap() - 1) * szm.cellHeight);
+			// /* +1 for the margin w.r.t. to the screen's edge */
+			xpos = x - (width * szm.cellWidth);
+			/* the same */
+			ypos = y - (height * szm.cellHeight);
+		}
+
+		/* (x,y) is the top right, let's shift it to the left */
 
 		/* The position set does not account for margins */
 		a.setPosition(xpos, ypos);

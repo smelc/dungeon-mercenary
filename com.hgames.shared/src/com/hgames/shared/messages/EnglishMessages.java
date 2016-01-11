@@ -50,6 +50,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String cancel() {
+		return "Cancel";
+	}
+
+	@Override
 	public String quit() {
 		return "Quit";
 	}

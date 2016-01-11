@@ -1,10 +1,11 @@
 package com.hgames.gdx.panel;
 
 import com.badlogic.gdx.Gdx;
-import com.hgames.shared.Game;
+import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Tags;
+import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.AbstractWeaponOrShieldSolver;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
@@ -17,12 +18,15 @@ import com.hgames.shared.item.Shield;
  */
 final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver {
 
-	protected final InventoryPanel inventoryPanel;
+	protected final GDXGame gdxGame;
 
-	WeaponOrShieldSolver(InventoryPanel inventoryPanel, Game<?> game, Item item,
-			WeaponOrShieldActionKind wak) {
-		super(game, item, wak);
-		this.inventoryPanel = inventoryPanel;
+	/** The element whose inventory is being open */
+	protected final IAnimateElement ae;
+
+	WeaponOrShieldSolver(GDXGame gdxGame, IAnimateElement ae, Item item, WeaponOrShieldActionKind wak) {
+		super(gdxGame, item, wak);
+		this.gdxGame = gdxGame;
+		this.ae = ae;
 	}
 
 	@Override
@@ -32,7 +36,7 @@ final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver {
 		 * If the rogue has no hand free, we open a menu to propose to unequip
 		 * something.
 		 */
-		final Inventory inventory = this.inventoryPanel.player.getInventory();
+		final Inventory inventory = ae.getInventory();
 		if (inventory == null) {
 			Gdx.app.log(Tags.GAME, "Unexpected state: player has no inventory, yet inventory is being shown");
 			/* In doubt */
@@ -51,10 +55,10 @@ final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver {
 				 */
 				final IGameMenusManager mm = game.getMenusManager();
 				mm.closeInventory();
-				this.inventoryPanel.game.getRenderingNeeds().stage |= true;
+				gdxGame.getRenderingNeeds().stage |= true;
 				/* Effectively clear the InventoryPanel */
-				this.inventoryPanel.game.render(Gdx.app.getGraphics().getDeltaTime());
-				mm.openUnequipMenu(this.inventoryPanel.player, item);
+				gdxGame.render(Gdx.app.getGraphics().getDeltaTime());
+				mm.openUnequipMenu(ae, item);
 			}
 		} else {
 			/* for shield */
@@ -70,7 +74,7 @@ final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver {
 				if (secondHand == null) {
 					Global.log(Tags.GAME, "Unexpected state in WeaponOrShieldSolver for a shield");
 					/* In doubt */
-					inventoryPanel.game.getRenderingNeeds().setAllExceptResize(true);
+					gdxGame.getRenderingNeeds().setAllExceptResize(true);
 					return;
 				}
 				final boolean unequipped = inventory.unequip(secondHand);
@@ -81,7 +85,7 @@ final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver {
 					Global.log(Tags.GAME,
 							"Unexpected state in WeaponOrShieldSolver. Cannot unequip second hand.");
 					/* In doubt */
-					inventoryPanel.game.getRenderingNeeds().setAllExceptResize(true);
+					gdxGame.getRenderingNeeds().setAllExceptResize(true);
 				}
 			}
 		}

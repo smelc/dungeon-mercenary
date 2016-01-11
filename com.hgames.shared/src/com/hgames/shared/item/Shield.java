@@ -1,7 +1,5 @@
 package com.hgames.shared.item;
 
-
-
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
@@ -64,11 +62,11 @@ public interface Shield extends Item {
 
 		protected final ShieldKind shieldKind;
 
-		protected final/*@Nullable*/IRunics runics;
+		protected final/* @Nullable */IRunics runics;
 
 		private static final long serialVersionUID = -5604242722171043515L;
 
-		public Impl(ShieldKind shieldKind,/*@Nullable*/IRunics runics) {
+		public Impl(ShieldKind shieldKind, /* @Nullable */IRunics runics) {
 			this.shieldKind = shieldKind;
 			this.runics = runics;
 		}
@@ -77,13 +75,14 @@ public interface Shield extends Item {
 		public char toDraw() {
 			return '●';
 		}
+
 		@Override
 		public boolean eligibleToReceiveRunics() {
 			return true;
 		}
 
 		@Override
-		public/*@Nullable*/IRunics getRunics() {
+		public/* @Nullable */IRunics getRunics() {
 			return runics;
 		}
 

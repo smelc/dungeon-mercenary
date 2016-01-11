@@ -2,8 +2,6 @@ package com.hgames.shared.item;
 
 import java.util.Iterator;
 
-
-
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -53,7 +51,7 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	 */
 	public ItemKind getItemKind();
 
-	public/*@Nullable*/IRunics getRunics();
+	public/* @Nullable */IRunics getRunics();
 
 	/**
 	 * The various kind of items.
@@ -178,7 +176,7 @@ public interface Item extends IColorProvider, ItemOrTrap {
 		 * @param rk
 		 * @return The level of runic {@code rk} in {@code i}.
 		 */
-		public static int getLevel(/*@Nullable*/Item i, RunicKind rk) {
+		public static int getLevel(/* @Nullable */Item i, RunicKind rk) {
 			if (i == null)
 				return 0;
 			final IRunics runics = i.getRunics();
