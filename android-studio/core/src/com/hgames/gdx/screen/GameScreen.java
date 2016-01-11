@@ -128,8 +128,10 @@ public class GameScreen extends AbstractScreen<Color> {
 		final IMessages messages = game.getGlobal().messages;
 		final List<Integer> alignment = new ArrayList<Integer>();
 
+		final KillList killList = game.getKillList();
+
 		{
-			final String first;
+			final String start;
 			if (lossOrWin) {
 				final int level;
 				if (current == null)
@@ -146,18 +148,23 @@ public class GameScreen extends AbstractScreen<Color> {
 						/* Baby you got it going on */
 						level = 1;
 				}
-				first = messages.getLooseText(level);
+				start = messages.getLooseText(level);
 			} else
-				first = messages.getWinText();
+				start = messages.getWinText();
+
+			final String first;
+			if (killList != null && !killList.isEmpty())
+				first = start + " " + messages.heresYourKillList() + ":";
+			else
+				first = start;
 
 			text.add(IColoredString.Impl.<Color> create(first, null));
 			/* Align left */
 			alignment.add(-1);
 		}
 
-		final KillList killList = game.getKillList();
 		final Color numberColor = hcc.getMostItemColor();
-		if (killList != null) {
+		if (killList != null && !killList.isEmpty()) {
 			/* Empty line between header and kill list */
 			text.add(null);
 			alignment.add(0);

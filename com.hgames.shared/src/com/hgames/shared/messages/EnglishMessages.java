@@ -73,11 +73,11 @@ public class EnglishMessages implements IMessages {
 	public String getLooseText(int howItWent) {
 		switch (howItWent) {
 		case -1:
-			return "It seems you need some training… Anyhow, here's your kill list:";
+			return "It seems you need some training…";
 		case 0:
-			return "You went kinda far, monsters will remember your name. Here's your kill list:";
+			return "Monsters will remember your name…";
 		case 1:
-			return "That was some game! Monsters will fear your kind for years to come, but you still need something more to beat the dungeon. Here's your kill list:";
+			return "Monsters will fear your kind for years to come, but the dungeon still beats you…";
 		}
 		Global.log(Tags.GAME, "Unexpected value in EnglishMessages.getLooseText: " + howItWent);
 		return "";
@@ -85,7 +85,12 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String getWinText() {
-		return "You return to your village, with enough treasures to live a long peaceful life, surrounded by your admirers… Here's your kill list:";
+		return "You return to your village, with enough treasures to live a long peaceful life, surrounded by your admirers…";
+	}
+
+	@Override
+	public String heresYourKillList() {
+		return "Here's your kill list";
 	}
 
 	@Override
@@ -369,7 +374,7 @@ public class EnglishMessages implements IMessages {
 			runics = "";
 		else
 			runics = " (" + nbRunics + (nbRunics == 1 ? "" : "s") + ")";
-		return you ? "You" : name + " pick up the " + getSimpleNounPhrase(item) + runics + " on the rack";
+		return (you ? "You" : name) + " pick up the " + getSimpleNounPhrase(item) + runics + " on the rack";
 	}
 
 	@Override
@@ -838,7 +843,7 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String xpotionsOf(int quantity, PotionKind pKind) {
 		if (quantity == 1)
-			return "A " + presentPotionKind(pKind) + "potion";
+			return "A " + presentPotionKind(pKind) + " potion";
 		else
 			return quantity + " " + presentPotionKind(pKind) + " potions";
 	}

@@ -68,7 +68,6 @@ public class MenusManager implements IGameMenusManager {
 		final int maxWidth = sizeManager.getVisibleHorizontalCellsOfMap() - 1;
 		final int maxHeight = sizeManager.getVisibleVerticalCellsOfMap() - 1;
 
-		/* Push the new panels */
 		final InventoryPanel inventoryPanel = new InventoryPanel(game, player, maxWidth, maxHeight, content);
 
 		/*
@@ -145,7 +144,7 @@ public class MenusManager implements IGameMenusManager {
 			}
 		};
 
-		rsqs.render(0L);
+		// rsqs.render(0L);
 	}
 
 	@Override
@@ -252,6 +251,8 @@ public class MenusManager implements IGameMenusManager {
 	 */
 	protected void layoutExtraButtonsPanelAtMapTopLeft(ButtonsPanel<?> bp, boolean takeFocus) {
 		extraPanel = bp;
+		game.stage.addActor(extraPanel);
+
 		if (takeFocus)
 			game.stage.setKeyboardFocus(bp);
 
@@ -260,13 +261,12 @@ public class MenusManager implements IGameMenusManager {
 		 * setPosition in 'layoutButtonsPanelAtMapTopLeft');
 		 */
 		bp.putAll(true, false);
-		game.rNeeds.stage |= true;
 
 		layoutAtMapTopLeft(bp, Coord.get(bp.getHCells(), bp.getVCells()));
 
 		bp.putButtonsMarginsAndBorder();
 
-		game.stage.addActor(extraPanel);
+		game.rNeeds.stage |= true;
 	}
 
 	protected void layoutAtMapTopLeft(Actor a, Coord size) {

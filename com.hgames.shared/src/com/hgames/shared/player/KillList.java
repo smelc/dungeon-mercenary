@@ -39,6 +39,17 @@ public class KillList implements Serializable {
 		monsterToCount.put(m, count);
 	}
 
+	/**
+	 * @return {@code true} if this kill list contains nothing.
+	 */
+	public boolean isEmpty() {
+		for (Integer count : monsterToCount.values()) {
+			if (0 < count)
+				return false;
+		}
+		return true;
+	}
+
 	public Map<MKind, Integer> getAll() {
 		return Collections.unmodifiableMap(monsterToCount);
 	}

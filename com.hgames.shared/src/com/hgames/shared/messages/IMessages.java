@@ -102,6 +102,8 @@ public interface IMessages {
 	 */
 	public String getWinText();
 
+	public String heresYourKillList();
+
 	/**
 	 * @param monsterKind
 	 * @return The plural of {@code monsterKind}.

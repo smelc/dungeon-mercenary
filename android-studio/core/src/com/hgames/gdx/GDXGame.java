@@ -9,7 +9,6 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.input.GestureDetector.GestureListener;
-import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
@@ -17,7 +16,6 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.input.GameGestureListener;
 import com.hgames.gdx.input.HInputListener;
 import com.hgames.gdx.input.MapInputListener;
-import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.gdx.screen.GameScreen;
 import com.hgames.gdx.screen.GameScreen.ScreenKind;
@@ -57,34 +55,34 @@ public final class GDXGame extends Game<Color> {
 
 	protected Stage stage = buildStage();
 
-	/*@Nullable*/
+	/* @Nullable */
 	SquidPanel mapBGPanel;
 
-	/*@Nullable*/
+	/* @Nullable */
 	SquidPanel mapFGPanel;
 
-	protected/*@Nullable*/SquidPanel mapLightsPanelUnderFow;
+	protected/* @Nullable */SquidPanel mapLightsPanelUnderFow;
 
-	protected/*@Nullable*/SquidPanel mapLightsPanel;
+	protected/* @Nullable */SquidPanel mapLightsPanel;
 
-	/*@Nullable*/
+	/* @Nullable */
 	SquidPanel mapFowPanel;
 
 	protected Group mapGroup;
 
 	/** The panel backing the info area */
-	protected/*@Nullable*/GroupCombinedPanel<Color> infoGCP;
+	protected/* @Nullable */GroupCombinedPanel<Color> infoGCP;
 
 	@SuppressWarnings("hiding")
-	protected/*@Nullable*/StatusPanel<Color> statusPanel;
+	protected/* @Nullable */StatusPanel<Color> statusPanel;
 
-	public final RenderingNeeds rNeeds = new RenderingNeeds();
+	public final RenderingNeeds rNeeds = new RenderingNeeds(false, true, true, true);
 
 	protected InputProcessor inputProcessor;
 
 	protected final MenusManager menus;
 
-	public GDXGame(GameScreen gameScreen, GameInput<Color> gi,/*@Nullable*/Save save) {
+	public GDXGame(GameScreen gameScreen, GameInput<Color> gi, /* @Nullable */Save save) {
 		super(gi, save);
 
 		this.gameScreen = gameScreen;
@@ -154,6 +152,7 @@ public final class GDXGame extends Game<Color> {
 
 		if (rNeeds.pendingResize) {
 			/* Repaint everything in black */
+			Global.log(Tags.RENDER, "A pending resize is being processed, repainting the screen black");
 			Gdx.gl.glClearColor(0, 0, 0, 1);
 			Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 			rNeeds.pendingResize = false;
@@ -177,39 +176,12 @@ public final class GDXGame extends Game<Color> {
 			stage.draw();
 			rNeeds.setAllExceptResize(false);
 
-			statusPanel.drawPowerButton(stage.getBatch());
-		}
-
-		if (menus.extraPanel != null) {
-			if (menus.extraPanel instanceof ButtonsPanel) {
+			if (menus.extraPanel != null) {
 				final ButtonsPanel<?> bp = (ButtonsPanel<?>) menus.extraPanel;
-				final boolean sub;
-				if (menus.extraPanel instanceof InventoryPanel) {
-					final InventoryPanel ip = (InventoryPanel) menus.extraPanel;
-					final Actor subPanel = ip.getSubPanel();
-					if (subPanel != null) {
-						if (subPanel instanceof ButtonsPanel) {
-							((ButtonsPanel<?>) subPanel).putButtonsMarginsAndBorder();
-							sub = true;
-						} else {
-							Global.log(Tags.MENUS,
-									"Unexpected sub panel class: " + subPanel.getClass().getSimpleName());
-							sub = false;
-						}
-					} else
-						sub = false;
-				} else
-					sub = false;
-				if (!sub)
-					/*
-					 * Required when sub panel is on top of extra panel, to
-					 * avoid drawing the extra panel's margin on top of the sub
-					 * panel.
-					 */
-					bp.putButtonsMarginsAndBorder();
-			} else
-				Global.log(Tags.MENUS,
-						"Unexpected extra panel class: " + menus.extraPanel.getClass().getSimpleName());
+				bp.putButtonsMarginsAndBorder();
+			}
+
+			statusPanel.drawPowerButton(stage.getBatch());
 		}
 	}
 
@@ -221,7 +193,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	public void resume() {
-		rNeeds.pendingResize = true;
+		// rNeeds.pendingResize = true;
 		render(0L);
 	}
 
@@ -327,7 +299,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void apply(/*@Nullable*/RenderingNeeds rn) {
+	public void apply(/* @Nullable */RenderingNeeds rn) {
 		if (rn != null)
 			rNeeds.or(rn);
 	}
@@ -356,7 +328,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void writeInInfoPanel(String s,/*@Nullable*/Color color) {
+	public void writeInInfoPanel(String s, /* @Nullable */Color color) {
 		writeInInfoPanel(IColoredString.Impl.create(s, color));
 	}
 
@@ -390,7 +362,7 @@ public final class GDXGame extends Game<Color> {
 
 		/* Rewrite preferences */
 		{
-			/*@Nullable*/
+			/* @Nullable */
 			HProperties preferences = gameScreen.ipd.getPreferences();
 			if (preferences == null)
 				/* No preferences yet */
@@ -634,13 +606,13 @@ public final class GDXGame extends Game<Color> {
 	 * @return A freshly brewed panel.
 	 */
 	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight, int cellWidth, int cellHeight,
-			/*@Nullable*/ TextCellFactory tcf) {
+			/* @Nullable */ TextCellFactory tcf) {
 		final int cw = cellWidth < 0 ? sizeManager.cellWidth : cellWidth;
 		final int ch = cellHeight < 0 ? sizeManager.cellHeight : cellHeight;
 		return getPanelBuilder().buildByCells(panelWidth, panelHeight, cw, ch, tcf);
 	}
 
-	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight,/*@Nullable*/TextCellFactory tcf) {
+	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight, /* @Nullable */TextCellFactory tcf) {
 		return buildSquidPanel(panelWidth, panelHeight, -1, -1, tcf);
 	}
 
