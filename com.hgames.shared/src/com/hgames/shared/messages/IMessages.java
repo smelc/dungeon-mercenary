@@ -1,7 +1,5 @@
 package com.hgames.shared.messages;
 
-
-
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
@@ -175,13 +173,24 @@ public interface IMessages {
 	 * @param item
 	 *            The item found, or {@code null} if none.
 	 */
-	public String slowlyOpenTheChestAndFind(/*@Nullable*/Item item);
+	public String slowlyOpenTheChestAndFind(/* @Nullable */Item item);
 
 	/**
 	 * @param open
 	 * @return {@code An opened chest} or {@code A closed chest}.
 	 */
 	public String aChest(boolean open);
+
+	public String youStepOnGrass();
+
+	/**
+	 * @param level
+	 *            A level in-between {@code 0} (inclusive) and {@code 2}
+	 *            (inclusive). The greater the level the more the grass has been
+	 *            stepped on.
+	 * @return A message telling that the grass has been stepped on.
+	 */
+	public String someoneSteppedOnGrass(int level);
 
 	public IColoredString<IColor> putRunicOfOn(IRunic.RunicKind runic);
 
@@ -229,7 +238,8 @@ public interface IMessages {
 	 */
 	public String firstKill();
 
-	public String dealtDamageWithTo(IAnimateElement attacker,/*@Nullable*/IWeapon w, IAnimateElement attacked);
+	public String dealtDamageWithTo(IAnimateElement attacker, /* @Nullable */IWeapon w,
+			IAnimateElement attacked);
 
 	public String disappearsIntoTheVoid(IAnimateElement ae);
 
@@ -317,7 +327,7 @@ public interface IMessages {
 	 * @return The message telling that {@code parrier} parried {@code attacker}
 	 *         's blow using its weapon {@code w}.
 	 */
-	public String parry(IAnimateElement parrier, IAnimateElement attacker,/*@Nullable*/IWeapon w);
+	public String parry(IAnimateElement parrier, IAnimateElement attacker, /* @Nullable */IWeapon w);
 
 	public String wakesUp(IAnimateElement ae);
 

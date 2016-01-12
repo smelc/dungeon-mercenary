@@ -408,6 +408,27 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youStepOnGrass() {
+		return "You step on short grass";
+	}
+
+	@Override
+	public String someoneSteppedOnGrass(int level) {
+		if (level == 0)
+			return "Did someone stepped on this patch of grass already ?";
+		else if (level == 1)
+			return "Someone stepped on this patch of grass already";
+		else if (level == 2)
+			return "You step on trampled grass";
+		else {
+			/* Should not happen */
+			Global.log(Tags.INFOS,
+					"Unexpected state in " + getClass().getSimpleName() + ".someoneSteppedOnGrass");
+			return null;
+		}
+	}
+
+	@Override
 	public IColoredString<IColor> putRunicOfOn(IRunic.RunicKind runic) {
 		final IColoredString<IColor> result = IColoredString.Impl.create();
 		/*

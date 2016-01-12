@@ -160,7 +160,7 @@ public interface IStackedGridElements extends Serializable {
 		protected final/* @Nullable */ItemOrTrap onFloor;
 		protected final/* @Nullable */IAnimateElement below;
 
-		protected/* @Nullable */LiquidOrPlant lop;
+		private /* @Nullable */LiquidOrPlant lop;
 
 		protected int bloodSpatter = 0;
 
@@ -451,6 +451,10 @@ public interface IStackedGridElements extends Serializable {
 			if (lop != null && lop.kind == LiquidOrPlant.Kind.GRASS
 					&& lop.i != LiquidOrPlant.GRASSES.length - 1)
 				lop = LiquidOrPlant.GRASSES[lop.i + 1];
+		}
+
+		public /* @Nullable */LiquidOrPlant getLiquidOrPlant() {
+			return lop;
 		}
 
 		@Override

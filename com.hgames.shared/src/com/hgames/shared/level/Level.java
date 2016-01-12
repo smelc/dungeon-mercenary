@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.hgames.shared.Global;
+import com.hgames.shared.IGame;
 import com.hgames.shared.IRace;
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.SizeManager;
@@ -456,14 +457,15 @@ public class Level<T> implements Serializable {
 	 * Moves {@code ge} to {@code cdest} (that may not be adjacent). The move
 	 * must be valid already.
 	 * 
+	 * @param game
 	 * @param ge
 	 * @param cdest
 	 *            The destination
 	 */
-	public void move(IAnimateElement ge, Coord cdest) {
+	public void move(IGame<?> game, IAnimateElement ge, Coord cdest) {
 		final Coord gec = ge.toCoord();
 
-		stepEffect.preMove(ge, cdest);
+		stepEffect.preMove(game, ge, cdest);
 
 		final int oldx = gec.x;
 		final int oldy = gec.y;

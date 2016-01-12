@@ -14,8 +14,9 @@ public class LiquidOrPlant implements IColorProvider, Serializable {
 	public final Kind kind;
 
 	/**
-	 * Some value, that makes sense w.r.t. {@link #kind}. For the grass, the
-	 * larger the it, the more trampled under foot the grass is.
+	 * Some value, that makes sense w.r.t. {@link #kind}. For the grass, it goes
+	 * from 0 (inclusive) to 9 (inclusive); the larger the it, the more trampled
+	 * under foot the grass is.
 	 */
 	public final int i;
 
@@ -50,8 +51,7 @@ public class LiquidOrPlant implements IColorProvider, Serializable {
 	 * @author smelC
 	 */
 	public static enum Kind {
-		GRASS, LAVA, MUD, @SuppressWarnings("hiding")
-		WATER;
+		GRASS, LAVA, MUD, @SuppressWarnings("hiding") WATER;
 	}
 
 }

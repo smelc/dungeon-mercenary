@@ -671,7 +671,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				}
 
 				if (!hit.isDead())
-					game.getCurrentLevel().move(hit, cur);
+					game.getCurrentLevel().move(game, hit, cur);
 			}
 		}
 	}
@@ -703,7 +703,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			return;
 
 		final IAnimateElement hit = trigger.isAttack() ? attacked : attacker;
-		if (hit.isDead() || hit.getRace().isImmuneTo(RunicKind.PARALYSIS))
+		if (hit.isDead() || hit.getRace().isImmuneTo(RunicKind.POISON))
 			/* Nothing to do */
 			return;
 

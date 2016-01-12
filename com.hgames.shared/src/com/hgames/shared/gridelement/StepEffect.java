@@ -2,7 +2,10 @@ package com.hgames.shared.gridelement;
 
 import java.io.Serializable;
 
+import com.hgames.shared.IGame;
+import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Grid;
+import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.player.PlayerAIState;
 
 import squidpony.squidmath.Coord;
@@ -25,12 +28,53 @@ public class StepEffect implements Serializable {
 	/**
 	 * Callback done right before {@code ae} moves to {@code cdest}.
 	 * 
+	 * @param game
 	 * @param ae
 	 * @param cdest
 	 *            A valid move for {@code ae}.
 	 */
-	public void preMove(IAnimateElement ae, Coord cdest) {
-		/* Nothing done */
+	public void preMove(IGame<?> game, IAnimateElement ae, Coord cdest) {
+		if (!ae.isPlayer())
+			return;
+
+		final IStackedGridElements sge = grid.getMap()[cdest.x][cdest.y];
+		/* Holds, because an element cannot be on a wall */
+		assert !sge.isWall();
+
+		final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+		final LiquidOrPlant lop = stack.getLiquidOrPlant();
+		if (lop == null)
+			return;
+		switch (lop.kind) {
+		case GRASS:
+			if (1 < game.getCurrentLevel().getDepth())
+				/* Not a noob: don't spam */
+				return;
+			final int i = lop.i;
+			final IMessages msgs = game.getGlobal().messages;
+
+			final int level;
+			if (i == 0)
+				level = 0;
+			else if (1 <= i && i <= 3)
+				level = 1;
+			else if (4 <= i && i <= 6)
+				level = 2;
+			else if (7 <= i && i <= 9)
+				level = 3;
+			else
+				level = -1;
+			if (0 == level)
+				game.writeInInfoPanel(msgs.youStepOnGrass(), null);
+			else if (0 < level)
+				game.writeInInfoPanel(msgs.someoneSteppedOnGrass(level - 1), null);
+			return;
+		case LAVA:
+		case MUD:
+		case WATER:
+			return;
+		}
+		throw Utils.newUnmatchedISE(lop.kind);
 	}
 
 	/**

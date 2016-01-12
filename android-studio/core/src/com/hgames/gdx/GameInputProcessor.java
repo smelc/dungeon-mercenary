@@ -121,7 +121,7 @@ public class GameInputProcessor implements InputProcessor {
 			}
 		}
 
-		if (ki.isOmniscienceToggle(character)) {
+		if (Global.DEBUG && ki.isOmniscienceToggle(character)) {
 			/* Allowed when 'lost' */
 			final Global global = game.getGlobal();
 			global.omniscient = !global.omniscient;

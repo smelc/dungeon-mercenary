@@ -9,7 +9,7 @@ DEST=pack
 
 if [ -e $DEST ]
 then
-	echo rm -Rf $DEST
+	echo rm -rf $DEST
 fi
 
 run mkdir $DEST
