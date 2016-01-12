@@ -3,9 +3,12 @@ package com.hgames.shared.item;
 import java.util.Iterator;
 
 import com.hgames.shared.Game;
+import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.Tags;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 
@@ -72,16 +75,19 @@ public abstract class ItemSolver<T extends Item> {
 			if (stack.getOnFloor() != null)
 				continue;
 			/* Can do */
-			final IStackedGridElements novel = stack.add(null, null, null, item, null);
+			final Item removed = removeFromInventory();
+			final IStackedGridElements novel = stack.add(null, null, null, removed, null);
 			level.grid.set(x, y, novel);
-			removeFromInventory();
-			game.writeInInfoPanel(game.getGlobal().messages.youDrop(item), null);
+			game.writeInInfoPanel(game.getGlobal().messages.youDrop(removed), null);
 			dropped |= true;
 			/*
 			 * It is required to redraw the symbol when item isn't dropped below
 			 * the player
 			 */
 			game.putMapsForPlayers(!first);
+			if (!first)
+				/* Because a new item is visible */
+				game.putStatusPanel(false, true);
 			return;
 		}
 
@@ -117,9 +123,14 @@ public abstract class ItemSolver<T extends Item> {
 
 	/**
 	 * Removes {@link #item} from {@code ae}'s inventory.
+	 * 
+	 * @return The item that should be put on the floor.
 	 */
-	protected void removeFromInventory() {
+	protected Item removeFromInventory() {
+		if (item.getItemKind() == ItemKind.POTION)
+			Global.log(Tags.GAME, "Unexpected state " + getClass().getSimpleName() + ".removeFromInventory");
 		ae.getInventory().removeNonPotion(item);
+		return item;
 	}
 
 }

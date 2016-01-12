@@ -6,8 +6,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-
-
 import com.hgames.shared.AIState;
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
@@ -69,6 +67,8 @@ public interface IAttackSolver<T> {
 	 */
 	public Set<IAnimateElement> getKills();
 
+	@Deprecated
+	/* When this one is removed, so should addKill */
 	public boolean tellKill(IAnimateElement ae);
 
 	public void addSpatter(Spatter spatter);
@@ -100,16 +100,16 @@ public interface IAttackSolver<T> {
 		/**
 		 * Elements killed by the call to {@link #solve()}. Lazily allocated.
 		 */
-		private/*@Nullable*/Set<IAnimateElement> killeds;
+		private/* @Nullable */Set<IAnimateElement> killeds;
 
 		/** Lazily allocated */
-		private/*@Nullable*/List<IAnimation> animations;
+		private/* @Nullable */List<IAnimation> animations;
 
 		/** Lazily allocated */
-		private/*@Nullable*/List<IColoredString<T>> infos;
+		private/* @Nullable */List<IColoredString<T>> infos;
 
 		/** The amount of blood spatter that this attack causes */
-		private/*@Nullable*/List<Spatter> bloodSpatter;
+		private/* @Nullable */List<Spatter> bloodSpatter;
 
 		protected final Set<IAnimateElement> doNotTellKill = new HashSet<IAnimateElement>();
 
@@ -157,12 +157,13 @@ public interface IAttackSolver<T> {
 		 * the damages. Such effects are always valid. It does not handle the
 		 * effects of {@code attacker} that increases the damages. The caller
 		 * must do it.
+		 * 
+		 * @return The damage dealt.
 		 */
-		public void doDamages(IAnimateElement attacker, IAnimateElement wounded, int damage,
-				boolean quietus) {
+		public int doDamages(IAnimateElement attacker, IAnimateElement wounded, int damage, boolean quietus) {
 			if (wounded.isDead())
 				/* Nothing to do */
-				return;
+				return 0;
 			final int finalDamage;
 			{
 				final int woundedFury = IAnimateElement.Util.getFuryLevel(wounded);
@@ -209,6 +210,7 @@ public interface IAttackSolver<T> {
 								sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
 				}
 			}
+			return finalDamage;
 		}
 
 		@Override
@@ -219,6 +221,7 @@ public interface IAttackSolver<T> {
 				return Collections.unmodifiableList(bloodSpatter);
 		}
 
+		@SuppressWarnings("deprecation")
 		@Override
 		public boolean tellKill(IAnimateElement ae) {
 			return !doNotTellKill.contains(ae);
@@ -279,13 +282,17 @@ public interface IAttackSolver<T> {
 			infos.add(IColoredString.Impl.create(info, c));
 		}
 
+		protected void addInfo(String info) {
+			addInfo(info, null);
+		}
+
 		/**
 		 * Contributes to spatter.
 		 * 
 		 * @param damages
 		 *            The damages done.
 		 */
-		protected void contributeSpatter(Coord where, int damages,/*@Nullable*/Direction d) {
+		protected void contributeSpatter(Coord where, int damages, /* @Nullable */Direction d) {
 			addSpatter(new Spatter(where, damages < 7 ? 1 : (damages / 7), d));
 		}
 
@@ -301,7 +308,7 @@ public interface IAttackSolver<T> {
 		public final Direction d;
 		public final int quantity;
 
-		public Spatter(Coord where, int quantity,/*@Nullable*/Direction d) {
+		public Spatter(Coord where, int quantity, /* @Nullable */Direction d) {
 			this.where = where;
 			this.quantity = quantity;
 			this.d = d;

@@ -175,9 +175,9 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 								final int pwidth = columnWidth - margin;
 								/*
 								 * +2 for the ON/OFF area (+1 for the
-								 * player/monster margin)<-unneeded
+								 * player/monster margin<-unneeded with ON/OFF O_o)
 								 */
-								final int px = (pb ? 2 : 0) + playerWidth + (c * columnWidth);
+								final int px = (pb ? 2 : 1) + playerWidth + (c * columnWidth);
 								putElement(e, px, y, pwidth);
 								j++;
 							}

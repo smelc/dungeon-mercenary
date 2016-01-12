@@ -186,14 +186,14 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 */
 	public void popAndReschedulePlayerTurn() {
 		if (toSchedule.isEmpty()) {
-			System.err.println("It isn't the turn of a player");
+			Global.log(Tags.GAME, "It isn't the turn of a player");
 			return;
 		}
 
 		final Bucket first = toSchedule.getFirst();
 		final int sz = first.events.size();
 		if (sz == 0 || !first.events.get(0).isPlayPlayerTurn()) {
-			System.err.println("It isn't the turn of a player");
+			Global.log(Tags.GAME, "It isn't the turn of a player");
 			return;
 		}
 

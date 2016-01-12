@@ -11,13 +11,16 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
+import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
+import com.hgames.shared.item.Potions;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -89,23 +92,42 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 
 		Global.log(Tags.MENUS, "Selected " + iid.display.toString());
 
-		final List<IColoredString<Color>> text = getButtonsTextFor(item);
+		Item used = null;
+		switch (item.getItemKind()) {
+		case ARMOR:
+		case RUNIC:
+		case SHIELD:
+		case WEAPON:
+			used = item;
+			break;
+		case POTION:
+			/* Because potions are used one at a time */
+			/* Works because we don't identify potions with == */
+			used = Potions.newPotion(((Potion) item).getPotionKind(), 1);
+			break;
+		}
+		if (used == null) {
+			/* Fallback.. */
+			Global.log(Tags.GAME, "Unmatched value: " + item.getItemKind() + ". Recovering...");
+			used = item;
+		}
 
-		final ItemActionPanel bp = new ItemActionPanel(game, player, text, item, text);
+		final List<IColoredString<Color>> text = getButtonsTextFor(used);
+
+		final ItemActionPanel bp = new ItemActionPanel(game, player, text, used, text);
 		bp.weaponOrShieldWieldProposal = weaponOrShieldWieldProposal;
 		bp.armorEquipProposal = armorEquipProposal;
 
 		bp.doNotBind = new HashSet<Integer>();
 		bp.doNotBind.add(0);
 
-		bp.interButtonMargin = 1;
 		bp.buttonMargin = 0;
 
 		final int nbb = text.size();
 		bp.buttonsAlignment = new int[nbb];
 		for (int k = 0; k < nbb; k++)
-			/* Align to the right */
-			bp.buttonsAlignment[k] = 1;
+			/* Align to the right, except the header to the left */
+			bp.buttonsAlignment[k] = k == 0 ? -1 : 1;
 
 		mm.openMenuAtMapTopWhat(bp, true, false);
 	}

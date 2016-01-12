@@ -460,9 +460,9 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String dealtDamageWithTo(IAnimateElement attacker, /* @Nullable */IWeapon w,
-			IAnimateElement attacked) {
+			IAnimateElement attacked, boolean kill) {
 		if (attacker.isPlayer())
-			return playerDealsDamageWithTo(w, attacked);
+			return playerDealsDamageWithTo(w, attacked, kill);
 		else {
 			final StringBuilder result = new StringBuilder();
 			result.append("The ");
@@ -1158,7 +1158,7 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(rKind);
 	}
 
-	private String playerDealsDamageWithTo(/* @Nullable */IWeapon w, IAnimateElement attacked) {
+	private String playerDealsDamageWithTo(/* @Nullable */IWeapon w, IAnimateElement attacked, boolean kill) {
 		final StringBuilder result = new StringBuilder();
 		result.append("You ");
 		if (w == null)
@@ -1184,7 +1184,13 @@ public class EnglishMessages implements IMessages {
 			}
 		}
 		result.append(" the ");
-		result.append(presentMonsterKind(attacked.getMonsterKind()));
+		final MKind mkind = attacked.getMonsterKind();
+		result.append(presentMonsterKind(mkind));
+
+		if (kill) {
+			result.append(" and kill ");
+			result.append(mkind.isMale() ? "him" : "her");
+		}
 
 		return result.toString();
 	}

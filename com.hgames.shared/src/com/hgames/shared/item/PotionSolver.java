@@ -76,8 +76,11 @@ public class PotionSolver extends ItemSolver<Potion> {
 	}
 
 	@Override
-	protected void removeFromInventory() {
-		ae.getInventory().removeOne(item.getPotionKind());
+	protected Potion removeFromInventory() {
+		final PotionKind pk = item.getPotionKind();
+		ae.getInventory().removeOne(pk);
+		/* Drop only one on the floor */
+		return Potions.newPotion(item.getPotionKind(), 1);
 	}
 
 }

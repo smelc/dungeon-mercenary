@@ -238,8 +238,16 @@ public interface IMessages {
 	 */
 	public String firstKill();
 
+	/**
+	 * @param attacker
+	 * @param w
+	 * @param attacked
+	 * @param kill
+	 * @return A message of the form {@code attacker slices/cuts/hits attacked}
+	 *         and optionally {@code and kills him}.
+	 */
 	public String dealtDamageWithTo(IAnimateElement attacker, /* @Nullable */IWeapon w,
-			IAnimateElement attacked);
+			IAnimateElement attacked, boolean kill);
 
 	public String disappearsIntoTheVoid(IAnimateElement ae);
 

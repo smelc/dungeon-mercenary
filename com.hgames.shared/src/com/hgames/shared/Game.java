@@ -168,6 +168,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		switch (imr.getKind()) {
 		case BUMP_ANIMATE:
+            /* FIXME CH Factoriser les 2 branches */
 			if (element.isPlayer()) {
 				final BumpAnimateMoveResolution bamr = (BumpAnimateMoveResolution) imr;
 				final IAnimateElement bumpedInto = bamr.getBumpedInto();
@@ -182,6 +183,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					 */
 					resolve(new ContactAttackSolver<T>(this, element, bumpedInto), true);
 					putMapsForPlayers(false);
+					putStatusPanel(true, true);
 					return true;
 				}
 			} else {
@@ -196,7 +198,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				else {
 					resolve(new ContactAttackSolver<T>(this, element, other), true);
 					putMapsForPlayers(false);
-					putStatusPanel(true, false);
+					putStatusPanel(true, true);
 					return true;
 				}
 			}
@@ -313,6 +315,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			/* Do not try to be smart, it'll bite you back */
 			/* This call updates the FOV of players */
 			putMapsForPlayers(true);
+			putStatusPanel(true, true);
 			return true;
 		}
 		throw Utils.newUnmatchedISE(imr.getKind());
@@ -335,6 +338,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		for (IAnimateElement killed : ias.getKills()) {
 			current.killedJustNow(killed);
 
+			@SuppressWarnings("unused")
 			boolean firstKill = false;
 
 			if (attacker.isPlayer()) {
@@ -350,8 +354,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				kl.add(killed.getMonsterKind());
 			}
 
-			if (!firstKill && ias.tellKill(killed) && !killed.isPlayer())
-				writeInInfoPanel(global.messages.youKill(killed.getMonsterKind()), null);
+			// if (!firstKill && ias.tellKill(killed) && !killed.isPlayer())
+			// writeInInfoPanel(global.messages.youKill(killed.getMonsterKind()),
+			// null);
 		}
 
 		for (IAttackSolver.Spatter spatter : ias.getSpatter()) {

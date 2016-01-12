@@ -6,8 +6,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
-
-
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IAnimation.AnimationKind;
@@ -177,7 +175,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 * @param detail
 	 * @param w
 	 */
-	protected void dealDamage(RNG detail,/*@Nullable*/IWeapon w) {
+	protected void dealDamage(RNG detail, /* @Nullable */IWeapon w) {
 		final Trigger trigger = Trigger.WEAPON;
 
 		handleQuietus(Item.Util.getLevel(w, RunicKind.QUIETUS), detail, trigger);
@@ -196,14 +194,27 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final float blbonus = 0 < attacked.getAttributes().getLevel(TemporaryEffectKind.BLOOD_LUST) ? 1 : 0;
 		/* paralysis multiplier: paralyzed enemies takes triple damages */
 		final int pbonus = IAnimateElement.Util.isParalyzed(attacked) ? 3 : 0;
-		final int damage = Math.round((1 + fbonus + pbonus + blbonus + sbonus) * base);
+		final int damageToDeal = Math.round((1 + fbonus + pbonus + blbonus + sbonus) * base);
 
-		if (0 < damage) {
+		final int damageDealt;
+
+		if (0 < damageToDeal) {
+			/* else 'getSlayingDamageBonus' showed a message */
+			damageDealt = doDamages(attacker, attacked, damageToDeal, false);
+			final boolean kill = attacked.isDead();
 			if (sbonus == 0)
-				addInfo(IColoredString.Impl.<T> create(msgs.dealtDamageWithTo(attacker, w, attacked), null));
-			/* else 'getSlayingDamageMultiplier' showed a message */
-			doDamages(attacker, attacked, damage, false);
-		}
+				addInfo(IColoredString.Impl.<T> create(msgs.dealtDamageWithTo(attacker, w, attacked, kill),
+						null));
+			else {
+				/*
+				 * Not showing the "You slice the foo" message, because
+				 * 'getSlayingDamageBonus' showed a message already
+				 */
+				if (attacked.isDead())
+					addInfo(msgs.youKill(attacked.getMonsterKind()));
+			}
+		} else
+			damageDealt = 0;
 
 		handleLightning(Item.Util.getLevel(w, RunicKind.LIGHTNING), detail, trigger);
 
@@ -228,7 +239,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 *            The weapon whose blow is being blocked by {@link #attacked}'s
 	 *            shield or armor.
 	 */
-	protected void handleArmorOrShieldRunics(RNG detail,/*@Nullable*/IWeapon w, boolean armorOrShield) {
+	protected void handleArmorOrShieldRunics(RNG detail, /* @Nullable */IWeapon w, boolean armorOrShield) {
 		final Inventory inventory = attacked.getInventory();
 		final Item blocker = inventory == null ? null
 				: (armorOrShield ? inventory.getWornArmor() : inventory.getSecondHand());
@@ -293,7 +304,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 * @param first
 	 *            See {@link #hits(RNG, boolean)}.
 	 */
-	protected float getAccuracy(IAnimateElement hitter,/*@Nullable*/IWeapon weapon, boolean first,
+	protected float getAccuracy(IAnimateElement hitter, /* @Nullable */IWeapon weapon, boolean first,
 			IAnimateElement hit) {
 		final int base = hitter.getRace().getAccuracy();
 
@@ -330,7 +341,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		return diff - 1;
 	}
 
-	protected int getBaseDamage(RNG detail,/*@Nullable*/IWeapon w) {
+	protected int getBaseDamage(RNG detail, /* @Nullable */IWeapon w) {
 		if (w == null)
 			/* Fists: 1-2 */
 			return 1 + (detail.nextBoolean() ? 0 : 1);
@@ -338,12 +349,12 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			return w.getDamage().deal(detail);
 	}
 
-	protected/*@Nullable*/IWeapon getFirstWeapon(IAnimateElement e) {
+	protected/* @Nullable */IWeapon getFirstWeapon(IAnimateElement e) {
 		final Inventory inventory = e.getInventory();
 		return inventory == null ? null : inventory.getFirstWieldedWeapon();
 	}
 
-	protected/*@Nullable*/IWeapon getSecondWeapon(IAnimateElement e) {
+	protected/* @Nullable */IWeapon getSecondWeapon(IAnimateElement e) {
 		final Inventory inventory = e.getInventory();
 		if (inventory == null)
 			return null;
@@ -412,7 +423,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		}
 	}
 
-	private int getSlayingHitBonus(IAnimateElement hitter,/*@Nullable*/IWeapon w, IAnimateElement hit) {
+	private int getSlayingHitBonus(IAnimateElement hitter, /* @Nullable */IWeapon w, IAnimateElement hit) {
 		if (w == null)
 			return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();
@@ -423,7 +434,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				: /* Each slaying level counts as 3 vanilla levels */ (r.getLevel() * 3);
 	}
 
-	private float getSlayingDamageBonus(IAnimateElement dealer,/*@Nullable*/IWeapon w, IAnimateElement hit) {
+	private float getSlayingDamageBonus(IAnimateElement dealer, /* @Nullable */IWeapon w,
+			IAnimateElement hit) {
 		if (w == null)
 			return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();
