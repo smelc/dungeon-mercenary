@@ -182,6 +182,8 @@ public final class GDXGame extends Game<Color> {
 			}
 
 			statusPanel.drawPowerButton(stage.getBatch());
+
+			putMarginsWithinStage(null);
 		}
 	}
 
@@ -482,19 +484,10 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	protected void putMargins() {
-		final ShapeRenderer renderer = new ShapeRenderer();
-		renderer.begin(ShapeType.Filled);
-		renderer.setColor(Global.DEBUG ? colorCenter.get(30, 30, 30) : colorCenter.getBlack());
+		final ShapeRenderer renderer = createMarginsRenderer();
 		if (0 < sizeManager.botMargin)
 			renderer.rect(0, 0, sizeManager.screenWidth, sizeManager.botMargin);
-		if (0 < sizeManager.statusPanelMapMarginHeight)
-			renderer.rect(0, sizeManager.getMapBottomLeft().y - sizeManager.statusPanelMapMarginHeight,
-					sizeManager.screenWidth, sizeManager.statusPanelMapMarginHeight);
-		if (0 < sizeManager.mapInfoPanelMarginHeight) {
-			final Coord bl = sizeManager.getInfoPanelBottomLeft();
-			renderer.rect(0, bl.y - sizeManager.mapInfoPanelMarginHeight, sizeManager.screenWidth,
-					sizeManager.mapInfoPanelMarginHeight);
-		}
+		putMarginsWithinStage(renderer);
 		if (0 < sizeManager.topMargin)
 			renderer.rect(0,
 					sizeManager.getInfoPanelBottomLeft().y
@@ -509,6 +502,30 @@ public final class GDXGame extends Game<Color> {
 					0, sizeManager.rightMargin, sizeManager.screenHeight);
 		renderer.end();
 		renderer.dispose();
+	}
+
+	private ShapeRenderer createMarginsRenderer() {
+		final ShapeRenderer renderer = new ShapeRenderer();
+		renderer.begin(ShapeType.Filled);
+		renderer.setColor(Global.DEBUG ? colorCenter.get(30, 30, 30) : colorCenter.getBlack());
+		return renderer;
+	}
+
+	private void putMarginsWithinStage(/* @Nullable */ ShapeRenderer sr) {
+		final ShapeRenderer renderer = sr == null ? createMarginsRenderer() : sr;
+		if (0 < sizeManager.statusPanelMapMarginHeight)
+			renderer.rect(0, (sizeManager.getMapBottomLeft().y - sizeManager.statusPanelMapMarginHeight) + 1,
+					sizeManager.screenWidth, sizeManager.statusPanelMapMarginHeight);
+		if (0 < sizeManager.mapInfoPanelMarginHeight) {
+			final Coord bl = sizeManager.getInfoPanelBottomLeft();
+			renderer.rect(0, bl.y - sizeManager.mapInfoPanelMarginHeight, sizeManager.screenWidth,
+					sizeManager.mapInfoPanelMarginHeight);
+		}
+		if (sr == null) {
+			/* The renderer was created by this method */
+			renderer.end();
+			renderer.dispose();
+		}
 	}
 
 	@Override

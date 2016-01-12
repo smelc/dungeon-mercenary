@@ -1,8 +1,8 @@
+BMFont
 SquidLib/
 android-studio/awt/
 android-studio/squidlib-awt/
 android-studio/awt.andmyaxe/
-android-studio/html/
 android-studio/ios/
 com.hgames.awt.andmyaxe/bin/
 com.hgames.shared/bin/
@@ -13,3 +13,12 @@ com.hgames.gdx.desktop/gdx-backend-lwjgl.jar
 com.hgames.gdx.desktop/gdx-natives.jar
 com.hgames.gdx/gdx.jar
 com.hgames.gdx/gdx-sources.jar
+com.hgames.gdx.html/build/
+com.hgames.gdx.html/gwt-unitCache/
+com.hgames.gdx.html/src-gdx
+com.hgames.gdx.html/src-shared
+com.hgames.gdx.html/src-squidlib
+com.hgames.gdx.html/src-squidlib-util
+screenshots/
+workspace/
+android-persistency.pdf

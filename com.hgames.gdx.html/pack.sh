@@ -9,7 +9,7 @@ DEST=pack
 
 if [ -e $DEST ]
 then
-	echo rm -rf $DEST
+	run rm -Rf $DEST
 fi
 
 run mkdir $DEST
@@ -19,3 +19,10 @@ do
 done
 run cp war/assets -R $DEST/.
 run cp war/html -R $DEST/.
+
+if [ "$1" == "--serve" ]
+then
+	cd pack
+	python3 -m http.server &
+	cd ..
+fi

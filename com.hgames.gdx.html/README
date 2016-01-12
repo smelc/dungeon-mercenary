@@ -1,4 +1,4 @@
-To run:
+War way to deploy:
 
 Run As > Web Application (Super Dev Mode)
 
@@ -9,16 +9,8 @@ la fin de la compil..
 
 =====
 
-Pour faire une release:
+Simple way to deploy:
 
 GWT Compile
 
-Run as Super Dev
-
-./build-war-and-serve
-
-visit the webpage, compiling html.
-
-Puis pack.sh
-
-ouf..
+./pack.sh <- --server pour lancer le serveur web aussitôt
