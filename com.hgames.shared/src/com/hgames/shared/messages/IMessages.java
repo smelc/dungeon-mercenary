@@ -289,10 +289,11 @@ public interface IMessages {
 	 * @param attacker
 	 * @param attacked
 	 * @return The message displayed when {@code attacker} (that has a runic
-	 *         weakness) hits {@code attacked}'s shield, that is equipped with
-	 *         this runic.
+	 *         weakness) hits {@code attacked}'s shield/armor, that is equipped
+	 *         with this runic.
 	 */
-	public String theFooGrimacesAsHeHitsTheShieldOfBlah(IAnimateElement attacker, IAnimateElement attacked);
+	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimateElement attacker, boolean shieldOrArmor,
+			IAnimateElement attacked);
 
 	/**
 	 * @param ae
@@ -309,7 +310,28 @@ public interface IMessages {
 	 */
 	public String theFooHitsTheShieldOfAndGetsParalysed(IAnimateElement ae, IAnimateElement defender);
 
+	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimateElement sucker, IWeapon w,
+			IAnimateElement sucked);
+
+	/**
+	 * @param item
+	 *            A defensive item
+	 */
+	public String feelHealthierAsFooDefenseBlocksABlow(IAnimateElement sucker, Item item,
+			IAnimateElement sucked);
+
 	public String theFooLooksSick(IAnimateElement ae);
+
+	/**
+	 * @param ae
+	 *            The element being unaffected
+	 * @param rk
+	 *            An offensive item.
+	 * @param dealer
+	 *            The element dealing the blow on {@code ae}
+	 * @return {@code ae} is unaffected by {@code rk} (that is on {@code item}).
+	 */
+	public String fooIsUnaffectedByBlah(IAnimateElement ae, RunicKind rk, Item item, IAnimateElement dealer);
 
 	public String theFooDiesOfPoisoning(IAnimateElement ae);
 

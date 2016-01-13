@@ -378,7 +378,7 @@ public class EnglishMessages implements IMessages {
 		if (nbRunics == 0)
 			runics = "";
 		else
-			runics = " (" + nbRunics + (nbRunics == 1 ? "" : "s") + ")";
+			runics = " (" + nbRunics + " runic" + (nbRunics == 1 ? "" : "s") + ")";
 		return (you ? "You" : name) + " pick up the " + getSimpleNounPhrase(item) + runics + " on the rack";
 	}
 
@@ -618,10 +618,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theFooGrimacesAsHeHitsTheShieldOfBlah(IAnimateElement attacker, IAnimateElement attacked) {
+	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimateElement attacker, boolean armorOrShield,
+			IAnimateElement attacked) {
 		final StringBuilder result = new StringBuilder();
 		if (attacker.isPlayer()) {
-			result.append("You wince in pain as you hit ");
+			result.append("You wince in pain as you land a blow on ");
 		} else {
 			result.append("The ");
 			final MKind mk = attacker.getMonsterKind();
@@ -629,10 +630,11 @@ public class EnglishMessages implements IMessages {
 			result.append(" winces in pain as ");
 			if (!mk.isMale())
 				result.append('s');
-			result.append("he hits ");
+			result.append("he lands a blow on ");
 		}
+		final String blocker = armorOrShield ? "armor" : "shield";
 		if (attacked.isPlayer()) {
-			result.append("your shield");
+			result.append("your " + blocker);
 		} else {
 			result.append("the ");
 			final String mkind = presentMonsterKind(attacked.getMonsterKind());
@@ -640,7 +642,7 @@ public class EnglishMessages implements IMessages {
 			result.append("'");
 			if (!endsWithS(mkind))
 				result.append('s');
-			result.append(" shield");
+			result.append(" " + blocker);
 		}
 		return result.toString();
 	}
@@ -681,6 +683,74 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimateElement sucker, IWeapon w,
+			IAnimateElement sucked) {
+		final StringBuilder result = new StringBuilder();
+		if (sucker.isPlayer()) {
+			result.append("You feel healthier as your ");
+			result.append(presentWeaponKind(w.getWeaponKind()));
+			result.append(" sucks up ");
+			if (sucked.isPlayer())
+				result.append(sucked.getName());
+			else {
+				result.append("the ");
+				result.append(presentMonsterKind(sucked.getMonsterKind()));
+			}
+			result.append("'s life");
+		} else {
+			result.append("The ");
+			final MKind mkind = sucker.getMonsterKind();
+			result.append(presentMonsterKind(mkind));
+			result.append(" looks healthier as ");
+			result.append(mkind.isMale() ? "his" : "her");
+			result.append(" ");
+			result.append(presentWeaponKind(w.getWeaponKind()));
+			result.append(" sucks up ");
+			if (sucked.isPlayer())
+				result.append("your life");
+			else {
+				result.append("the ");
+				result.append(presentMonsterKind(sucked.getMonsterKind()));
+				result.append("'s life");
+			}
+		}
+		return result.toString();
+	}
+
+	@Override
+	public String feelHealthierAsFooDefenseBlocksABlow(IAnimateElement sucker, Item item,
+			IAnimateElement sucked) {
+		final StringBuilder result = new StringBuilder();
+		if (sucker.isPlayer()) {
+			result.append("You feel healthier as ");
+			if (sucked.isPlayer())
+				result.append(sucked.getName());
+			else {
+				result.append("the ");
+				result.append(presentMonsterKind(sucked.getMonsterKind()));
+			}
+			result.append(" lands a blow on your ");
+			result.append(presentItemUsingType(item));
+		} else {
+			result.append("The ");
+			final MKind mkind = sucker.getMonsterKind();
+			result.append(presentMonsterKind(mkind));
+			result.append(" looks healthier as ");
+			if (sucked.isPlayer())
+				result.append("you land a blow on ");
+			else {
+				result.append("the ");
+				result.append(presentMonsterKind(sucked.getMonsterKind()));
+				result.append("lands a blow on ");
+			}
+			result.append(mkind.isMale() ? "his" : "her");
+			result.append(" ");
+			result.append(presentItemUsingType(item));
+		}
+		return result.toString();
+	}
+
+	@Override
 	public String theFooLooksSick(IAnimateElement ae) {
 		if (ae.isPlayer())
 			return "You feel sick";
@@ -691,6 +761,56 @@ public class EnglishMessages implements IMessages {
 			result.append(" looks sick");
 			return result.toString();
 		}
+	}
+
+	@Override
+	public String fooIsUnaffectedByBlah(IAnimateElement ae, RunicKind rk, Item item, IAnimateElement dealer) {
+		final StringBuilder result = new StringBuilder();
+		if (ae.isPlayer()) {
+			result.append("You are unaffected by the ");
+			final MKind monster = dealer.getMonsterKind();
+			result.append(presentMonsterKind(monster));
+			result.append("'s ");
+		} else {
+			final MKind monster = ae.getMonsterKind();
+			result.append("The ");
+			result.append(presentMonsterKind(monster));
+			result.append(" isn't affected by your ");
+		}
+		switch (item.getItemKind()) {
+		case ARMOR:
+		case POTION:
+		case RUNIC:
+		case SHIELD:
+			Global.log(Tags.INFOS, getClass().getSimpleName()
+					+ ".fooIsUnaffectedByBlah: Not expecting this item kind: " + item.getItemKind());
+			//$FALL-THROUGH$
+		case WEAPON:
+			result.append(presentItemUsingType(item));
+			break;
+		}
+		result.append(" of ");
+		switch (rk) {
+		case VANILLA:
+			Global.log(Tags.INFOS,
+					getClass().getSimpleName() + ".fooIsUnaffectedByBlah: Not expecting a boost runic");
+			//$FALL-THROUGH$
+		case FORCE:
+		case LIGHTNING:
+		case PARALYSIS:
+		case POISON:
+		case QUIETUS:
+		case VAMPIRISM:
+			presentRunicKind(rk);
+			break;
+		case TROLL_SLAYING:
+		case UNDEAD_SLAYING:
+		case ORC_N_GOBS_SLAYING:
+		case DRAGON_SLAYING:
+			result.append("slaying");
+			break;
+		}
+		return result.toString();
 	}
 
 	@Override
@@ -999,7 +1119,7 @@ public class EnglishMessages implements IMessages {
 		case WARHAMMER:
 			return "warhammer";
 		case MONSTER_ONLY:
-			return "weird monster weapon";
+			return "weird weapon";
 		case SWORD:
 			return "sword";
 		}

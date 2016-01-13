@@ -216,6 +216,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		} else
 			damageDealt = 0;
 
+		handleVampirism(Item.Util.getLevel(w, RunicKind.VAMPIRISM), detail, trigger, damageDealt, w);
+
 		handleLightning(Item.Util.getLevel(w, RunicKind.LIGHTNING), detail, trigger);
 
 		/*
@@ -279,8 +281,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 					final int damages = Math.round(multiplier * base);
 					if (0 < damages) {
 						doDamages(attacked, attacker, damages, true);
-						addInfo(game.getGlobal().messages.theFooGrimacesAsHeHitsTheShieldOfBlah(attacker,
-								attacked), null);
+						addInfo(game.getGlobal().messages.theFooGrimacesAsHeHitsTheDefenseOfBlah(attacker,
+								armorOrShield, attacked), null);
 					}
 				}
 				continue;
@@ -291,10 +293,11 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				handlePoison(Item.Util.getLevel(blocker, RunicKind.POISON), detail, trigger);
 				continue;
 			case VAMPIRISM:
-				Global.log(Tags.GAME, "TODO: Implement me: runic " + runic.getRunicKind() + " for shields");
+				handleVampirism(Item.Util.getLevel(blocker, RunicKind.VAMPIRISM), detail, trigger, -1, w);
 				continue;
 			case VANILLA:
-				Global.log(Tags.GAME, "Vanilla runic should have been filtered out");
+				Global.log(Tags.GAME,
+						getClass().getSimpleName() + ": Vanilla runic should have been filtered out");
 				continue;
 			}
 		}
@@ -472,7 +475,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 		final IAnimateElement dealer = attack ? attacker : attacked;
 
-		final int probability = IRunic.Util.arithmeticProbability(level);
+		/* Dividing by 2, because hey quietus is kickass */
+		final int probability = IRunic.Util.arithmeticProbability(level) / 2;
 		if (detail.nextInt(101) <= probability) {
 			/* Quietus triggers! */
 			addAnimation(new IAnimation.Oriented(0f, AnimationKind.ORIENTED, attacker, attacked, level));
@@ -508,6 +512,68 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			/* 'false': no blood spatter */
 			doDamages(dealer, hit, hit.getHealth(), false);
 		}
+	}
+
+	/**
+	 * @param damageDealt
+	 *            The damages dealt if this is an attack or -1 if {@code item}
+	 *            is a defense one.
+	 * @param item
+	 *            The item causing vampirism.
+	 */
+	private void handleVampirism(final int level, RNG detail, Trigger trigger, int damageDealt, Item item) {
+		if (damageDealt == 0)
+			return;
+
+		final boolean attack = trigger.isAttack();
+		/* The one holding the vampirism blade or the vampirism shield/armor */
+		final IAnimateElement suckingAE = attack ? attacker : attacked;
+		final IAnimateElement suckedAE = attack ? attacked : attacker;
+
+		if (suckedAE.isDead())
+			return;
+		final int sucked = Math.min(level, damageDealt == -1 ? level : damageDealt);
+		if (sucked == 0)
+			return;
+
+		final int fh = suckingAE.getFullHealth();
+		final int h = suckingAE.getHealth();
+		final int missing = fh - h;
+
+		if (missing == 0)
+			/* Sucker is full life, no need to suck anything */
+			return;
+		else if (missing < 0) {
+			Global.log(Tags.COMBAT,
+					"Unexpected state in " + getClass().getSimpleName() + " when applying vampirism");
+			return;
+		}
+
+		final int probability = IRunic.Util.arithmeticProbability(level);
+		if (probability < detail.nextInt(101))
+			/* Doesn't trigger */
+			return;
+
+		final IMessages msgs = game.getGlobal().messages;
+		if (suckedAE.getRace().isImmuneTo(RunicKind.VAMPIRISM)) {
+			if (attack)
+				addInfo(msgs.fooIsUnaffectedByBlah(suckedAE, RunicKind.VAMPIRISM, item, suckingAE));
+			return;
+		}
+
+		final int effectivelySucked = Math.min(missing, sucked);
+		/* Math.min here is just a precaution */
+		suckingAE.setHealth(Math.min(fh, h + effectivelySucked));
+
+		final IColor root = RunicKind.VAMPIRISM.getColor();
+		final T color = game.getColorCenter().get(root);
+		if (attack)
+			addInfo(msgs.feelHealthierAsFooWeaponSucksUpTheBlahLife(suckingAE, (IWeapon) item, suckedAE),
+					color);
+		else
+			addInfo(msgs.feelHealthierAsFooDefenseBlocksABlow(suckingAE, item, suckedAE), color);
+		addAnimation(IAnimation.Sequence.createNineSparks(suckingAE.toCoord(), root, detail,
+				Math.max(0, 9 - level)));
 	}
 
 	private void handleLightning(final int level, RNG detail, Trigger trigger) {

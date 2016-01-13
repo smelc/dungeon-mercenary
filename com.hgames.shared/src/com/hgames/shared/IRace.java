@@ -185,6 +185,7 @@ public interface IRace extends Serializable {
 		RaceBuilder setUndead() {
 			this.undead = true;
 			addImmunity(RunicKind.POISON);
+			addImmunity(RunicKind.VAMPIRISM);
 			return this;
 		}
 

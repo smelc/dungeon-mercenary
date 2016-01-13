@@ -87,6 +87,8 @@ public interface IAnimation {
 			this.subs = new ArrayList<IAnimation>(subs);
 		}
 
+		public static final float DEFAULT_NINE_SPARKS_DURATION = 0.15f;
+
 		public static IAnimation create(Collection<? extends IAnimation> animations) {
 			switch (animations.size()) {
 			case 0:
@@ -122,6 +124,10 @@ public interface IAnimation {
 			}
 			assert subs.size() <= 10;
 			return create(subs);
+		}
+
+		public static IAnimation createNineSparks(Coord center, IColor tinter, RNG detail, int chance) {
+			return createNineSparks(DEFAULT_NINE_SPARKS_DURATION, center, tinter, detail, chance);
 		}
 
 		public int isEmpty() {

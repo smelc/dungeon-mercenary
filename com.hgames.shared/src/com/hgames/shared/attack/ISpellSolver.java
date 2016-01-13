@@ -4,8 +4,6 @@ import java.util.Iterator;
 import java.util.PriorityQueue;
 import java.util.Queue;
 
-
-
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IGame;
@@ -59,7 +57,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		/** The spell to cast */
 		protected final ISpell spell;
 
-		protected final/*@Nullable*/WizardLevel wizardLevel;
+		protected final/* @Nullable */WizardLevel wizardLevel;
 
 		protected boolean wasCast = false;
 
@@ -133,15 +131,14 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 *            The effect to put on the target, if non-{@code null}.
 		 * @return The friend on which the spell was cast, if any.
 		 */
-		protected/*@Nullable*/IAnimateElement genericSolveDefensiveSpell(IColor ic,
-				/*@Nullable*/ TemporaryEffectKind tek) {
+		protected/* @Nullable */IAnimateElement genericSolveDefensiveSpell(IColor ic,
+				/* @Nullable */ TemporaryEffectKind tek) {
 			final IAnimateElement target = chooseTargetForDefensiveSpell(tek);
 			if (target == null)
 				return null;
 			else {
 				/* Record an animation */
-				addAnimation(IAnimation.Sequence.createNineSparks(0.15f, target.toCoord(), ic,
-						global.detailRNG, 3));
+				addAnimation(IAnimation.Sequence.createNineSparks(target.toCoord(), ic, global.detailRNG, 3));
 				if (tek != null)
 					target.getAttributes().addTemporaryEffect(tek, spell.getDuration(wizardLevel));
 				return target;
@@ -253,7 +250,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			/* Then, tell something */
 			addInfo(global.messages.wavesHisHandAndAFooAppear(attacker, skeleton.getMonsterKind()), null);
 			/* And record an animation */
-			addAnimation(IAnimation.Sequence.createNineSparks(0.15f, skeleton.toCoord(),
+			addAnimation(IAnimation.Sequence.createNineSparks(skeleton.toCoord(),
 					/* white */new IColor.Impl(255, 255, 255), global.detailRNG, 3));
 			return true;
 		}
@@ -264,7 +261,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 * @return The friend that is closest to {@link #attacked} and within
 		 *         cast distance.
 		 */
-		private/*@Nullable*/IAnimateElement chooseTargetForDefensiveSpell(/*@Nullable*/TemporaryEffectKind tek) {
+		private/* @Nullable */IAnimateElement chooseTargetForDefensiveSpell(
+				/* @Nullable */TemporaryEffectKind tek) {
 			final Level<?> l = game.getCurrentLevel();
 			if (l == null)
 				/* Should not happen */
