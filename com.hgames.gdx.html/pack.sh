@@ -19,9 +19,11 @@ do
 done
 run cp war/assets -R $DEST/.
 run cp war/html -R $DEST/.
+run cp ../screenshots/icon/at-icon-48x48.png -R $DEST/assets/.
 
 if [ "$1" == "--serve" ]
 then
+	killall python3
 	cd pack
 	python3 -m http.server &
 	cd ..

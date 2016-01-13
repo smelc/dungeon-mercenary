@@ -67,12 +67,15 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	protected final T high;
 
 	/** The width of this panel. */
-	protected int gridWidth;
+	protected final int gridWidth;
 
 	/** The height of this panel. */
-	protected int gridHeight;
+	protected final int gridHeight;
 
 	protected final boolean upb;
+
+	/* Otherwise it means 'align center' */
+	protected static final boolean ALIGN_LEFT = true;
 
 	protected StatusPanel(Game<T> game, IAnimateElement player) {
 		this.game = game;
@@ -143,49 +146,69 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 			initPanels();
 		}
 
-		final boolean pb = usePowerButton();
-
 		final int nb = elements.size();
+		final int minColumnWidth = 4;
+
 		if (nb <= gridHeight) {
 			/* Display them vertically */
 			putRightPartVertically(0, monstersWidth, elements);
 		} else {
 			/* Display in multiple columns */
-			final int minColumnWidth = 6;
 			if (monstersWidth <= minColumnWidth) {
 				/* We're doomed, display them vertically */
 				putRightPartVertically(0, monstersWidth, elements);
 			} else {
-				int nbColumns = 2;
-				while (nbColumns < monstersWidth) {
-					final int columnWidth = monstersWidth / nbColumns;
-					if (nb <= nbColumns * gridHeight) {
-						/* The column's index */
-						int c = 0;
-						/* The index of the monster to display */
-						int j = 0;
-						while (c < nbColumns && j < nb) {
-							for (int y = 0; y < gridHeight && j < nb; y++) {
-								/*
-								 * -1 to leave margin between columns (except
-								 * for the last one)
-								 */
-								final int margin = c == nbColumns - 1 ? 0 : 1;
-								final InRightPartElement e = elements.get(j);
-								final int pwidth = columnWidth - margin;
-								/*
-								 * +2 for the ON/OFF area (+1 for the
-								 * player/monster margin<-unneeded with ON/OFF O_o)
-								 */
-								final int px = (pb ? 2 : 1) + playerWidth + (c * columnWidth);
-								putElement(e, px, y, pwidth);
-								j++;
-							}
-							c++;
-						}
-						return;
+				int chosenColumnWidth = monstersWidth / 2;
+				while (minColumnWidth <= chosenColumnWidth) {
+					final int nbColumns = monstersWidth / chosenColumnWidth;
+					/*
+					 * The width required for this number of columns, taking the
+					 * margin between columns into accoumt.
+					 */
+					final int neededWidth = /* first column */ chosenColumnWidth
+							+ /* next columns */ Math.max(1, (nbColumns - 1)) * (chosenColumnWidth + 1);
+					if (monstersWidth < neededWidth) {
+						chosenColumnWidth--;
+						continue;
 					}
-					nbColumns++;
+					final int nbDisplayed = nbColumns * gridHeight;
+					final boolean fitAll = nb <= nbDisplayed;
+					if (fitAll)
+						break;
+					else {
+						/* Reduce column width */
+						chosenColumnWidth--;
+						continue;
+					}
+				}
+				if (chosenColumnWidth < minColumnWidth)
+					/* Loop before never breaked */
+					chosenColumnWidth = minColumnWidth;
+				/* +2 for the ON/OFF area +1 for the player/monster margin */
+				int x = playerWidth + (upb ? 2 : 0) + 1;
+				final Iterator<? extends InRightPartElement> it = elements.iterator();
+				int y = 0;
+				/*
+				 * We need to check there's still space for this column, because
+				 * we do not account for the margin between columns in our
+				 * computations.
+				 */
+				while (it.hasNext() && (/*
+										 * still space for this column
+										 */ (x + chosenColumnWidth) <= gridWidth)) {
+					assert 0 <= y && y < gridHeight;
+					final InRightPartElement rpe = it.next();
+					final boolean put = putElement(rpe, x, y, chosenColumnWidth);
+					if (put) {
+						if (y == gridHeight - 1) {
+							/* Go to next column */
+							x += chosenColumnWidth
+									+ /* margin between columns */ 1;
+							y = 0;
+						} else
+							/* Go lower */
+							y++;
+					}
 				}
 			}
 		}
@@ -300,9 +323,14 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	 * @return Whether the element was put
 	 */
 	private boolean putElement(InRightPartElement e, int x, int y, int width) {
-		if (width == 0)
-			/* Should not happen */
+		if (width == 0 || gridWidth <= x) {
+			Global.log(Tags.STATUS, "Unexpected width when putting status panel: " + width);
 			return false;
+		}
+		if (gridWidth <= x) {
+			Global.log(Tags.STATUS, "Unexpected x-value when putting status panel: " + x);
+			return false;
+		}
 
 		switch (e.getRightPartKind()) {
 		case ANIMATE_ELEMENT:
@@ -398,7 +426,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 
 		final int elen = display.length();
 		if (4 <= elen) {
-			putFG(x + ((nbCells - elen) / 2), y, hcc.translate(display));
+			putFG(ALIGN_LEFT ? x : x + ((nbCells - elen) / 2), y, hcc.translate(display));
 			return true;
 		} else
 			return false;
@@ -437,7 +465,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		} else
 			flen = len;
 		if (4 <= flen) {
-			putFG(x + ((nbCells - flen) / 2), y, display);
+			putFG(ALIGN_LEFT ? x : x + ((nbCells - flen) / 2), y, display);
 			return true;
 		} else
 			return false;
@@ -478,7 +506,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		for (IColoredString<T> display : displays) {
 			final int len = display.length();
 			if (len <= nbCells) {
-				putFG(x + ((nbCells - len) / 2), y, display);
+				putFG(ALIGN_LEFT ? x : x + ((nbCells - len) / 2), y, display);
 				return true;
 			}
 		}
