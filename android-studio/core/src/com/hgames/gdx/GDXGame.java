@@ -306,7 +306,7 @@ public final class GDXGame extends Game<Color> {
 	/**
 	 * Method that plays until the turn of a player.
 	 */
-	void playUntilPlayerTurn() {
+	public void playUntilPlayerTurn() {
 		if (!menus.isRunicsMenuOpen())
 			menus.clearExtraPanel();
 		/*

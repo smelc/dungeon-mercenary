@@ -86,6 +86,14 @@ public class MapInputListener extends InputListener {
 
 	@Override
 	public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+		/*
+		 * Beware that these receive coordinates that are not map relative,
+		 * because it is called from InfoPanel and StatusPanel InputListeners.
+		 * So you should not forward/use coordinates here.
+		 */
+		if (!game.isPlayerTurn() && !game.isLost())
+			game.playUntilPlayerTurn();
+
 		/* Because we want to receive touchUp */
 		return true;
 	}
@@ -111,38 +119,39 @@ public class MapInputListener extends InputListener {
 
 		if (Global.DEBUG && 0 <= y) {
 			final IStackedGridElements[][] map = l.grid.getMap();
+			boolean valid = true;
 			{
 				final int w = map.length;
 				if (w <= x) {
+					valid = false;
 					warnX(x);
-					return;
 				}
 				final int h = w == 0 ? 0 : map[0].length;
 				if (h <= y) {
 					warnY(y);
-					return;
+					valid = false;
 				}
 			}
 
-			final IStackedGridElements sge = map[x][y];
-			if (sge.isWall())
-				return;
-			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
-			IAnimateElement ae = stack.getRider();
-			if (ae == null)
-				ae = stack.getWalker();
-			if (ae == null)
-				return;
-			game.writeInInfoPanel(ae.toString(), null);
-			return;
+			if (valid && !map[x][y].isWall()) {
+				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[x][y];
+				IAnimateElement ae = stack.getRider();
+				if (ae == null)
+					ae = stack.getWalker();
+				if (ae != null)
+					game.writeInInfoPanel(ae.toString(), null);
+			}
 		}
 
 		/*
-		 * Normal handler: look where is the click w.r.t to the player, and do
-		 * the appropriate move
+		 * Normal handler now: look where is the click w.r.t to the player, and
+		 * do the appropriate move
 		 */
-		if (!game.isPlayerTurn())
+
+		if (!game.isPlayerTurn()) {
+			Global.log(Tags.INPUT, "Not handling map touch up while it's not the player's turn");
 			return;
+		}
 
 		final List<IAnimateElement> players = game.getPlayers(true);
 		if (players.isEmpty())

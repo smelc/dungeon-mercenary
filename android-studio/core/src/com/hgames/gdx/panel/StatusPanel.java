@@ -236,8 +236,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-				/* Because we want to receive 'touchUp' */
-				return true;
+				return mil.touchDown(event, x, y, pointer, button);
 			}
 
 			@Override
