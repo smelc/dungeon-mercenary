@@ -22,11 +22,11 @@ import com.hgames.shared.monster.Monsters.MonstersFactory;
 import squidpony.squidmath.RNG;
 
 /**
- * The level generator for {@code And my Axe!}.
+ * The level generator for {@code Dungeon Mercenary!}.
  * 
  * @author smelC
  */
-public class AMALevelGenerator implements LevelGenerator {
+public class DMLevelGenerator implements LevelGenerator {
 
 	protected final RNG stable;
 
@@ -34,7 +34,7 @@ public class AMALevelGenerator implements LevelGenerator {
 
 	protected final DepthsSeenRecorder depthsSeen;
 
-	public AMALevelGenerator(RNG stable, Global g, DepthsSeenRecorder depthsSeen) {
+	public DMLevelGenerator(RNG stable, Global g, DepthsSeenRecorder depthsSeen) {
 		this.stable = stable;
 		this.mf = new MonstersFactory(g);
 		this.depthsSeen = depthsSeen;

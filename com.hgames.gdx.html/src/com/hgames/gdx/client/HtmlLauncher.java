@@ -22,12 +22,15 @@ public class HtmlLauncher extends GwtApplication {
 
 	@Override
 	public GwtApplicationConfiguration getConfig() {
-		return new GwtApplicationConfiguration(1024, 450);
+		final GwtApplicationConfiguration result = new GwtApplicationConfiguration(1024, 450);
+		/* No sound for now, don't require flash */
+		result.preferFlash = false;
+		return result;
 	}
 
 	@Override
 	public ApplicationListener getApplicationListener() {
-		final IPlatformDependent ipd = new HtmlPlatformDependent("ama");
+		final IPlatformDependent ipd = new HtmlPlatformDependent("dm");
 		return new GdxApplicationAdapter(ipd);
 	}
 

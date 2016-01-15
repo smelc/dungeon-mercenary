@@ -29,6 +29,9 @@ public class StartupScreen extends AbstractMenuScreen {
 	public StartupScreen(ScreenInput<Color> si) {
 		super(si);
 		this.loadSave = ipd.hasSave();
+
+		// To have log in HTML
+		// Gdx.app.setLogLevel(Application.LOG_INFO);
 	}
 
 	@Override

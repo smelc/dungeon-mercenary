@@ -20,11 +20,11 @@ public class DesktopLauncher {
 	@SuppressWarnings("unused")
 	public static void main(String[] arg) {
 		LwjglApplicationConfiguration config = new LwjglApplicationConfiguration();
-		config.title = "And My Axe!";
+		config.title = "Dungeon Mercenary";
 
-		config.addIcon("assets/ama-icon-16x16.png", FileType.Internal);
-		config.addIcon("assets/ama-icon-32x32.png", FileType.Internal);
-		config.addIcon("assets/ama-icon-128x128.png", FileType.Internal);
+		config.addIcon("assets/at-icon-16x16.png", FileType.Internal);
+		config.addIcon("assets/dm-icon-32x32.png", FileType.Internal);
+		config.addIcon("assets/dm-icon-128x128.png", FileType.Internal);
 
 		// /* 16/9 */
 		// config.width = 1024;
@@ -33,7 +33,7 @@ public class DesktopLauncher {
 		/* Nexus 4/2 */
 		// config.width = 768 / 2;
 		// config.height = 1280 / 2;
-		final IPlatformDependent ipd = new AndroidOrDesktopPlatformDependent("ama");
+		final IPlatformDependent ipd = new AndroidOrDesktopPlatformDependent("dm");
 		new LwjglApplication(new GdxApplicationAdapter(ipd), config);
 	}
 

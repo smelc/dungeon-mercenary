@@ -17,7 +17,7 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  * 
- * @see AMALevelGenerator
+ * @see DMLevelGenerator
  * @see FirstDepthsMonsterGenerator The previous generator
  */
 public class SecondMonsterGenerator extends IMonsterGenerator.Impl {

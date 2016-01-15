@@ -8,7 +8,6 @@
 	<set-configuration-property name='xsiframe.failIfScriptTag' value='FALSE'/>
 	<set-configuration-property name="devModeRedirectEnabled" value="true"/>
 
-	<!-- Was: <inherits name='MyGdxGame' /> -->
 	<!-- in project com.hgames.gdx -->
 	<inherits name='GdxGame' />
 	<!-- in project com.hgames.shared -->

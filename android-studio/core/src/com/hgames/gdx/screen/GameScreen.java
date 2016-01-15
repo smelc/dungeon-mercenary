@@ -12,7 +12,7 @@ import com.hgames.shared.Game.GameInput;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.andmyaxe.AMALevelGenerator;
+import com.hgames.shared.andmyaxe.DMLevelGenerator;
 import com.hgames.shared.level.DepthsSeenRecorder;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
@@ -57,7 +57,7 @@ public class GameScreen extends AbstractScreen<Color> {
 
 		final RNG rng = save == null ? ipd.newRNG() : save.stable;
 		final DepthsSeenRecorder depthsSeen = save == null ? new DepthsSeenRecorder() : save.depthsSeen;
-		final LevelGenerator lg = new AMALevelGenerator(rng, global, depthsSeen);
+		final LevelGenerator lg = new DMLevelGenerator(rng, global, depthsSeen);
 		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellWidth,
 				hcc, lg, depthsSeen);
 		this.game = new GDXGame(this, gi, save);

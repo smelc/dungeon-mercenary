@@ -103,6 +103,8 @@ public final class GDXGame extends Game<Color> {
 		putMapsForPlayers(true);
 
 		initLayout();
+
+		putStatusPanel(true, true);
 	}
 
 	@Override
