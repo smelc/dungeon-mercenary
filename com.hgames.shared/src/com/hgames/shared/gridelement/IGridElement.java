@@ -10,7 +10,7 @@ import squidpony.squidmath.Coord;
 /**
  * Something that is on the grid.
  * 
- * @author churlin
+ * @author smelC
  */
 public interface IGridElement extends IColorProvider, IGuardableProvider, Serializable {
 

@@ -23,6 +23,14 @@ public class PotionSolver extends ItemSolver<Potion> {
 
 	@Override
 	public final void solve() {
+		try {
+			solve0();
+		} finally {
+			game.getMenusManager().closeAnyMenu();
+		}
+	}
+
+	private final void solve0() {
 		switch (pak) {
 		case DRINK: {
 			drink();
@@ -32,8 +40,6 @@ public class PotionSolver extends ItemSolver<Potion> {
 			drop();
 			return;
 		}
-			// case THROW:
-			// throw Utils.newImplementMeISE();
 		}
 		throw Utils.newUnmatchedISE(pak);
 	}

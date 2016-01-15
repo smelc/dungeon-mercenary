@@ -43,10 +43,24 @@ public abstract class ItemSolver<T extends Item> {
 		this.item = item;
 	}
 
+	/**
+	 * It is this method's responsibility to close menus.
+	 */
 	public abstract void solve();
 
+	/**
+	 * Drops an item, closing any menu afterwards.
+	 */
 	/* Ideally, this method should not be public. But hey. */
 	public void drop() {
+		try {
+			drop0();
+		} finally {
+			game.getMenusManager().closeAnyMenu();
+		}
+	}
+
+	private void drop0() {
 		final Level<?> level = game.getCurrentLevel();
 		if (level == null)
 			/* Weird */
@@ -103,6 +117,9 @@ public abstract class ItemSolver<T extends Item> {
 		return dropped;
 	}
 
+	/**
+	 * This method closes all menu.
+	 */
 	protected void unequip() {
 		final IMessages msgs = game.getGlobal().messages;
 		final Inventory inventory = ae.getInventory();
@@ -119,6 +136,7 @@ public abstract class ItemSolver<T extends Item> {
 			game.writeInInfoPanel(msgs.youUnequip(item), null);
 		else
 			game.writeInInfoPanel(msgs.youCannotUnequip(item), null);
+		game.getMenusManager().closeAnyMenu();
 	}
 
 	/**

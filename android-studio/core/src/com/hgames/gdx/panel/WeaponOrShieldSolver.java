@@ -49,10 +49,7 @@ final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver {
 				 * unequip the right hand or the left hand.
 				 */
 				final IGameMenusManager mm = game.getMenusManager();
-				mm.closeInventory();
-				gdxGame.getRenderingNeeds().stage |= true;
-				/* Effectively clear the InventoryPanel */
-				gdxGame.render(Gdx.app.getGraphics().getDeltaTime());
+				mm.closeAnyMenu();
 				mm.openUnequipMenu(ae, item);
 			}
 		} else {
@@ -83,6 +80,7 @@ final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver {
 					gdxGame.getRenderingNeeds().setAllExceptResize(true);
 				}
 			}
+			game.getMenusManager().closeAnyMenu();
 		}
 	}
 

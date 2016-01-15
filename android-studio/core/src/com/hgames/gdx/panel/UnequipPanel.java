@@ -141,6 +141,7 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 					throw new IllegalStateException("I should not be called");
 				}
 			};
+			/* This call closes all menus */
 			is.drop();
 			final boolean dropped = is.didDrop();
 			canEquip = dropped;

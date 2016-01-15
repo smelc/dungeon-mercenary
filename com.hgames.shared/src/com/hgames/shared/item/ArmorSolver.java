@@ -24,14 +24,18 @@ public class ArmorSolver extends ItemSolver<IArmor> {
 	public void solve() {
 		switch (aak) {
 		case DROP: {
+			/* This method closes all menus */
 			drop();
 			return;
 		}
 		case EQUIP: {
+			/* This method does not affect menus. */
 			equip();
+			game.getMenusManager().closeAnyMenu();
 			return;
 		}
 		case UNEQUIP: {
+			/* This method closes all menus */
 			unequip();
 			return;
 		}
@@ -39,6 +43,9 @@ public class ArmorSolver extends ItemSolver<IArmor> {
 		throw Utils.newUnmatchedISE(aak);
 	}
 
+	/**
+	 * This method does not affect menus.
+	 */
 	protected void equip() {
 		/* What happens when 'equip' is chosen on an armor */
 		final IMessages msgs = game.getGlobal().messages;

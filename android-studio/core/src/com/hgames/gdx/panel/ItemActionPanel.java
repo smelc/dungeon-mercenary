@@ -66,7 +66,6 @@ final class ItemActionPanel extends ConcreteButtonsPanel {
 
 	private void selectedButton0(int i) {
 		Global.log(Tags.MENUS, "Selected button: " + text.get(i) + " (" + i + ")");
-		final IGameMenusManager mm = game.getMenusManager();
 
 		switch (item.getItemKind()) {
 		case RUNIC:
@@ -105,8 +104,6 @@ final class ItemActionPanel extends ConcreteButtonsPanel {
 			new ArmorSolver(game, player, (IArmor) item, aak).solve();
 			break;
 		}
-		/* note: maybe the menu was closed by the solver already */
-		mm.closeAnyMenu();
 	}
 
 	@Override

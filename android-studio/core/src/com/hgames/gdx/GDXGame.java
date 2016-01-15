@@ -190,7 +190,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	public void pause() {
-		menus.clearExtraPanel();
+//		menus.clearExtraPanel();
 	}
 
 	public void resume() {

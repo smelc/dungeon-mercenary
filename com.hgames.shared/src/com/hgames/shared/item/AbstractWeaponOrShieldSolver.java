@@ -29,14 +29,17 @@ public abstract class AbstractWeaponOrShieldSolver extends ItemSolver<Item> {
 	public final void solve() {
 		switch (wak) {
 		case WIELD: {
+			/* Maybe it opens the unequip menu */
 			wield();
 			return;
 		}
 		case UNEQUIP: {
+			/* This method closes all menus */
 			unequip();
 			return;
 		}
 		case DROP: {
+			/* This method closes all menus */
 			drop();
 			return;
 		}
@@ -44,6 +47,9 @@ public abstract class AbstractWeaponOrShieldSolver extends ItemSolver<Item> {
 		throw Utils.newUnmatchedISE(wak);
 	}
 
+	/**
+	 * This method should do menu closing on its own.
+	 */
 	protected abstract void wield();
 
 }

@@ -16,6 +16,7 @@ import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.Tags;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IRunic;
@@ -228,8 +229,10 @@ public class MenusManager implements IGameMenusManager {
 
 	@Override
 	public void closeResumeSaveQuitMenu() {
-		if (rsqs != null)
+		if (rsqs != null) {
 			rsqs.dispose();
+			Global.log(Tags.MENUS, "Closed the resume/save/quit menu");
+		}
 	}
 
 	@Override
@@ -254,6 +257,7 @@ public class MenusManager implements IGameMenusManager {
 
 		/* Generic stuff */
 		actors.removeValue(extraPanel, true);
+		Global.log(Tags.MENUS, "Closing " + extraPanel);
 		extraPanel = null;
 		game.stage.setKeyboardFocus(null);
 	}
@@ -266,6 +270,7 @@ public class MenusManager implements IGameMenusManager {
 	 */
 	protected void layoutExtraButtonsPanelAtMapTopWhat(ButtonsPanel<?> bp, boolean takeFocus, boolean left) {
 		extraPanel = bp;
+		Global.log(SquidTags.LAYOUT, "Adding actor: " + extraPanel);
 		game.stage.addActor(extraPanel);
 
 		if (takeFocus)
