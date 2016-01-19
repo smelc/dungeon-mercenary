@@ -97,8 +97,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * @param gi
 	 * @param save
 	 *            Non-{@code null} if the game is loading a save.
+	 * @throws UnbuildableLevel
 	 */
-	protected Game(GameInput<T> gi, /* @Nullable */Save save) {
+	protected Game(GameInput<T> gi, /* @Nullable */Save save) throws UnbuildableLevel {
 		super(save == null ? new Scheduler() : save.scheduler);
 
 		if (gi.global == null || gi.icf == null || gi.lg == null)
@@ -147,7 +148,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				/* This call updates 'player''s position */
 				final boolean put = current.addAnimateElementAtOrFallback(player, current.start, stable);
 				if (!put)
-					throw new IllegalStateException("Cannot place player: " + player);
+					throw new UnbuildableLevel("Cannot place player: " + player);
 			}
 		} else
 			current.reinit(buildLevelInput(), players, save.stable);
@@ -168,7 +169,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		switch (imr.getKind()) {
 		case BUMP_ANIMATE:
-            /* FIXME CH Factoriser les 2 branches */
+			/* FIXME CH Factoriser les 2 branches */
 			if (element.isPlayer()) {
 				final BumpAnimateMoveResolution bamr = (BumpAnimateMoveResolution) imr;
 				final IAnimateElement bumpedInto = bamr.getBumpedInto();
@@ -974,5 +975,18 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			 */
 			LIGHTS
 		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static class UnbuildableLevel extends Exception {
+
+		private static final long serialVersionUID = 3581241421415170911L;
+
+		public UnbuildableLevel(String reason) {
+			super(reason);
+		}
+
 	}
 }

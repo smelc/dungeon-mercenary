@@ -1059,12 +1059,19 @@ public class Level<T> implements Serializable {
 						final IStackedGridElements.Wall w = (IStackedGridElements.Wall) map[c.x][c.y];
 						if (!w.isAdjacentToStackable(rawMap, grid.getConfiguration()))
 							continue;
-						/* FIXME CH CONTINUE ME */
-						// boolean reachableFromMove = false;
-						// for (Direction d : Direction.CARDINALS) {
-						// final Coord close = c.translate(d);
-						// if (grid.isInGrid(close) && map[close.x][close.y].
-						// }
+						boolean reachableFromMove = false;
+						for (Direction d : Direction.CARDINALS) {
+							final Coord close = c.translate(d);
+							if (!grid.isInGrid(close) || map[close.x][close.y].isWall())
+								continue;
+							final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[close.x][close.y];
+							if (stack.canPutWalker()) {
+								reachableFromMove = true;
+								break;
+							}
+						}
+						if (!reachableFromMove)
+							continue;
 						if (w.hasLitTorch())
 							/* Remove the torch */
 							w.setTorch(null);

@@ -131,6 +131,7 @@ public class MenusManager implements IGameMenusManager {
 					assert ipd.canSave();
 					ipd.save(game.toSave());
 					/* Then quit game (but not application) */
+					/* This disposes the GameScreen */
 					MenusManager.this.game.quit(ScreenKind.STARTUP);
 				} else if (i == 1 || i == 2) {
 					/*
@@ -142,6 +143,7 @@ public class MenusManager implements IGameMenusManager {
 					/* Destroy current save, if any */
 					ipd.destroyCurrentSave();
 					/* Then quit game (but not application) */
+					/* This disposes the GameScreen */
 					MenusManager.this.game.quit(ScreenKind.LOSS);
 				} else
 					Gdx.app.log(SquidTags.SCREEN, "Unexpected button index in Resume/Save/Quit screen: " + i);

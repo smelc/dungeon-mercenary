@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.input.ClosingInputProcessor;
 import com.hgames.shared.Game.GameInput;
+import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -21,6 +22,7 @@ import com.hgames.shared.monster.MKind;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.player.KillList;
 
+import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.gui.gdx.SquidPanelBuilder;
 import squidpony.squidmath.RNG;
@@ -60,11 +62,26 @@ public class GameScreen extends AbstractScreen<Color> {
 		final LevelGenerator lg = new DMLevelGenerator(rng, global, depthsSeen);
 		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellWidth,
 				hcc, lg, depthsSeen);
-		this.game = new GDXGame(this, gi, save);
+		this.game = generateGame(gi, save);
 
 		Gdx.input.setInputProcessor(game.getInputProcessor());
 
 		game.go();
+	}
+
+	private GDXGame generateGame(GameInput<Color> gi, /* @Nullable */ Save save) {
+		int frustration = 0;
+		final int bound = 32;
+		while (frustration < bound) {
+			try {
+				return new GDXGame(this, gi, save);
+			} catch (UnbuildableLevel e) {
+				Gdx.app.log(SquidTags.GENERATION, e.getLocalizedMessage());
+				frustration++;
+			}
+		}
+		throw new IllegalStateException(
+				"I've generated " + bound + " levels but they were all wrong in some way, giving up");
 	}
 
 	@Override
@@ -116,7 +133,17 @@ public class GameScreen extends AbstractScreen<Color> {
 
 	@Override
 	protected AbstractScreen<Color> getNextAfterResize() {
+		/*
+		 * Because it got handled. Without doing that, the resized flag stays
+		 * forever, possibly overriding dispose (see getNext())
+		 */
+		resized = false;
 		return this;
+	}
+
+	@Override
+	protected boolean disposeAtResize() {
+		return false;
 	}
 
 	/*

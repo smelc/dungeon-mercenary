@@ -82,7 +82,8 @@ public final class GDXGame extends Game<Color> {
 
 	protected final MenusManager menus;
 
-	public GDXGame(GameScreen gameScreen, GameInput<Color> gi, /* @Nullable */Save save) {
+	public GDXGame(GameScreen gameScreen, GameInput<Color> gi, /* @Nullable */Save save)
+			throws UnbuildableLevel {
 		super(gi, save);
 
 		this.gameScreen = gameScreen;
@@ -190,7 +191,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	public void pause() {
-//		menus.clearExtraPanel();
+		// menus.clearExtraPanel();
 	}
 
 	public void resume() {
