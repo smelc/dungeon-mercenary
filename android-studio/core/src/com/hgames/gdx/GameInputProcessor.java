@@ -37,6 +37,13 @@ public class GameInputProcessor implements InputProcessor {
 			return false;
 		}
 
+		final Stage stage = game.getStage();
+		if (stage != null) {
+			final boolean handled = stage.keyDown(keycode);
+			if (handled)
+				return true;
+		}
+
 		return false;
 	}
 
@@ -47,6 +54,13 @@ public class GameInputProcessor implements InputProcessor {
 			if (lost)
 				return false;
 			else {
+				final Stage stage = game.getStage();
+				if (stage != null) {
+					final boolean handled = stage.keyUp(keycode);
+					if (handled)
+						return true;
+				}
+
 				final Direction d = getArrowDirection(keycode);
 				if (d == null)
 					return false;
@@ -221,24 +235,24 @@ public class GameInputProcessor implements InputProcessor {
 
 	private Direction getArrowDirection(int keycode) {
 		switch (keycode) {
-		case Input.Keys.NUM_3:
+		case Input.Keys.NUMPAD_3:
 			return Direction.DOWN_RIGHT;
-		case Input.Keys.NUM_0:
+		case Input.Keys.NUMPAD_2:
 		case Input.Keys.DOWN:
 			return Direction.DOWN;
-		case Input.Keys.NUM_1:
+		case Input.Keys.NUMPAD_1:
 			return Direction.DOWN_LEFT;
-		case Input.Keys.NUM_4:
+		case Input.Keys.NUMPAD_4:
 		case Input.Keys.LEFT:
 			return Direction.LEFT;
-		case Input.Keys.NUM_7:
+		case Input.Keys.NUMPAD_7:
 			return Direction.UP_LEFT;
 		case Input.Keys.UP:
-		case Input.Keys.NUM_8:
+		case Input.Keys.NUMPAD_8:
 			return Direction.UP;
-		case Input.Keys.NUM_9:
+		case Input.Keys.NUMPAD_9:
 			return Direction.UP_RIGHT;
-		case Input.Keys.NUM_6:
+		case Input.Keys.NUMPAD_6:
 		case Input.Keys.RIGHT:
 			return Direction.RIGHT;
 		default:

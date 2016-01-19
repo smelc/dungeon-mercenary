@@ -66,9 +66,13 @@ public class MenusManager implements IGameMenusManager {
 		final List<InventoryItemDisplay<Color>> content = InventoryItemDisplay.transform(colorCenter,
 				inventory.present(colorCenter, global.messages));
 
+		int maxTextWidth = 0;
+		for (InventoryItemDisplay<?> iid : content)
+			maxTextWidth = Math.max(iid.display.length(), maxTextWidth);
+
 		/* -1 to always be able to put a margin */
-		final int maxWidth = sizeManager.getVisibleHorizontalCellsOfMap() - 1;
-		final int maxHeight = sizeManager.getVisibleVerticalCellsOfMap() - 1;
+		final int maxWidth = Math.min(sizeManager.getVisibleHorizontalCellsOfMap() - 1, maxTextWidth);
+		final int maxHeight = Math.min(content.size(), sizeManager.getVisibleVerticalCellsOfMap() - 2);
 
 		final InventoryPanel inventoryPanel = new InventoryPanel(game, player, maxWidth, maxHeight, content);
 
@@ -295,6 +299,8 @@ public class MenusManager implements IGameMenusManager {
 
 		final SizeManager szm = game.getSizeManager();
 		final Coord mapBottomLeft = szm.getMapBottomLeft();
+
+		Global.logIfDebug(Tags.MENUS, "Panel size: " + size.x + "x"+ size.y);
 
 		if (left) {
 			final int maxHeight = szm.getVisibleVerticalCellsOfMap() - 1;

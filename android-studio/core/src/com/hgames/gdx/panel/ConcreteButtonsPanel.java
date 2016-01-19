@@ -20,7 +20,12 @@ public abstract class ConcreteButtonsPanel extends ButtonsPanel<Color> {
 	protected final GDXGame game;
 
 	protected ConcreteButtonsPanel(GDXGame game, List<IColoredString<Color>> buttonTexts) {
-		super(buttonTexts);
+		this(game, null, null, buttonTexts);
+	}
+
+	protected ConcreteButtonsPanel(GDXGame game, /* @Nullable */ ISquidPanel<Color> bg,
+			/* @Nullable */ ISquidPanel<Color> fg, List<IColoredString<Color>> buttonTexts) {
+		super(bg, fg, buttonTexts);
 		this.game = game;
 
 		final HColorCenter<Color> cc = game.getColorCenter();
@@ -33,7 +38,15 @@ public abstract class ConcreteButtonsPanel extends ButtonsPanel<Color> {
 
 	@Override
 	protected ISquidPanel<Color> buildPanel(int width, int height) {
+		return staticBuildPanel(game, width, height);
+	}
+
+	protected static ISquidPanel<Color> staticBuildPanel(GDXGame game, int width, int height) {
 		return game.buildSquidPanel(width, height, null);
 	}
 
+	@Override
+	protected void putHook() {
+		game.getRenderingNeeds().stage |= true;
+	}
 }

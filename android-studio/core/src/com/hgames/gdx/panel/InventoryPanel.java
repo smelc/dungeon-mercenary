@@ -11,7 +11,6 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
@@ -55,7 +54,12 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 
 	public InventoryPanel(GDXGame game, IAnimateElement player, int maxWidth, int maxHeight,
 			List<InventoryItemDisplay<Color>> content) {
-		super(game, null);
+		/*
+		 * We want panels to be preallocated, to benefit of the scrolling
+		 * facility of ButtonsPanel
+		 */
+		super(game, staticBuildPanel(game, maxWidth, maxHeight), staticBuildPanel(game, maxWidth, maxHeight),
+				null);
 
 		this.content = new ArrayList<InventoryItemDisplay<Color>>(content);
 		this.player = player;
@@ -76,6 +80,8 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 		for (int i = 0; i < nbb; i++)
 			/* Align to the left */
 			this.buttonsAlignment[i] = -1;
+
+		this.enableScrolling = true;
 	}
 
 	@Override
