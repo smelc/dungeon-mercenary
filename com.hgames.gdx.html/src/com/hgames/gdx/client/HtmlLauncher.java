@@ -6,6 +6,13 @@ import java.io.OutputStream;
 import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.backends.gwt.GwtApplication;
 import com.badlogic.gdx.backends.gwt.GwtApplicationConfiguration;
+import com.google.gwt.dom.client.Document;
+import com.google.gwt.dom.client.Element;
+import com.google.gwt.dom.client.NodeList;
+import com.google.gwt.dom.client.Style;
+import com.google.gwt.user.client.ui.HasHorizontalAlignment;
+import com.google.gwt.user.client.ui.HasVerticalAlignment;
+import com.google.gwt.user.client.ui.VerticalPanel;
 import com.hgames.gdx.GdxApplicationAdapter;
 import com.hgames.gdx.IPlatformDependent;
 import com.hgames.shared.Global;
@@ -16,22 +23,102 @@ import com.hgames.shared.persistent.Save;
 import squidpony.squidmath.RNG;
 
 /**
+ * The main entry point for the HTML5 backend.
+ * 
  * @author smelC
+ * @author some other foo from a YT video I don't remember, but I'll find it
+ *         again. Kudos to him, because I wouldn't have been unable to do it
+ *         myself.
  */
 public class HtmlLauncher extends GwtApplication {
 
+	static final int WIDTH = 1024;
+	static final int HEIGHT = 450;
+
+	static HtmlLauncher INSTANCE;
+
 	@Override
 	public GwtApplicationConfiguration getConfig() {
-		final GwtApplicationConfiguration result = new GwtApplicationConfiguration(1024, 450);
+		final GwtApplicationConfiguration result = new GwtApplicationConfiguration(WIDTH, HEIGHT);
 		/* No sound for now, don't require flash */
 		result.preferFlash = false;
+
+		Element element = Document.get().getElementById("embed-html");
+		VerticalPanel panel = new VerticalPanel();
+		panel.setWidth("100%");
+		panel.setHeight("100%");
+		panel.setHorizontalAlignment(HasHorizontalAlignment.ALIGN_CENTER);
+		panel.setVerticalAlignment(HasVerticalAlignment.ALIGN_MIDDLE);
+		element.appendChild(panel.getElement());
+		result.rootPanel = panel;
+
+		INSTANCE = this;
+
 		return result;
 	}
 
 	@Override
 	public ApplicationListener getApplicationListener() {
 		final IPlatformDependent ipd = new HtmlPlatformDependent("dm");
+		setLoadingListener(new LoadingListener() {
+			@Override
+			public void beforeSetup() {
+
+			}
+
+			@Override
+			public void afterSetup() {
+				scaleCanvas();
+				setupResizeHook();
+			}
+		});
 		return new GdxApplicationAdapter(ipd);
+	}
+
+	void scaleCanvas() {
+		Element element = Document.get().getElementById("embed-html");
+		int innerWidth = getWindowInnerWidth();
+		int innerHeight = getWindowInnerHeight();
+		int newWidth = innerWidth;
+		int newHeight = innerHeight;
+		float ratio = innerWidth / (float) innerHeight;
+		float viewRatio = WIDTH / (float) HEIGHT;
+
+		if (ratio > viewRatio) {
+			newWidth = (int) (innerHeight * viewRatio);
+		} else {
+			newHeight = (int) (innerWidth / viewRatio);
+		}
+
+		NodeList<Element> nl = element.getElementsByTagName("canvas");
+
+		if (nl != null && nl.getLength() > 0) {
+			Element canvas = nl.getItem(0);
+			canvas.setAttribute("width", "" + newWidth + "px");
+			canvas.setAttribute("height", "" + newHeight + "px");
+			canvas.getStyle().setWidth(newWidth, Style.Unit.PX);
+			canvas.getStyle().setHeight(newHeight, Style.Unit.PX);
+			canvas.getStyle().setTop((int) ((innerHeight - newHeight) * 0.5f), Style.Unit.PX);
+			canvas.getStyle().setLeft((int) ((innerWidth - newWidth) * 0.5f), Style.Unit.PX);
+			canvas.getStyle().setPosition(Style.Position.ABSOLUTE);
+		}
+	}
+
+	native int getWindowInnerWidth() /*-{
+		return $wnd.innerWidth;
+	}-*/;
+
+	native int getWindowInnerHeight() /*-{
+		return $wnd.innerHeight;
+	}-*/;
+
+	native void setupResizeHook() /*-{
+		var htmlLauncher_onWindowResize = $entry(@com.hgames.gdx.client.HtmlLauncher::handleResize());
+		$wnd.addEventListener('resize', htmlLauncher_onWindowResize, false);
+	}-*/;
+
+	public static void handleResize() {
+		INSTANCE.scaleCanvas();
 	}
 
 	/**
