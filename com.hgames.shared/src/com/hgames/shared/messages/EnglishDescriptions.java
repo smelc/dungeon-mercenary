@@ -74,8 +74,23 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.add(buf);
 				break;
 			}
-			case HEALTH:
+			case HEALTH: {
+				IColoredString<IColor> buf = IColoredString.Impl.create();
+				buf.append("Potions of ", null);
+				buf.append("health", PotionKind.HEALTH.toIColor());
+				buf.append(
+						" have saved countless lifes in history. Serious groups of mercenaries always feature (or detain..) a priest that knows how to brew them.",
+						null);
+				result.add(buf);
+				/* Jump a line */
+				result.add(IColoredString.Impl.<IColor> create());
+				buf = IColoredString.Impl.<IColor> create();
+				buf.append("Drinking it would ", null);
+				buf.append("restore your full life", POSITIVE);
+				buf.append(".", null);
+				result.add(buf);
 				break;
+			}
 			case LIFE: {
 				IColoredString<IColor> buf = IColoredString.Impl.create();
 				buf.append("This potion of ", null);
@@ -93,7 +108,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.appendInt(ae.getFullHealth(), PROTECTION);
 				buf.append(" to ", null);
 				buf.appendInt(PotionSolver.getLifePotionNextFullHealth(ae), PROTECTION);
-				buf.append(" (" + PotionSolver.getLifePotionPercentIncrease(ae) + "% increase) and would ", null);
+				buf.append(" (" + PotionSolver.getLifePotionPercentIncrease(ae) + "% increase) and would ",
+						null);
 				buf.append("immediately restore your full health", POSITIVE);
 				buf.append(".", null);
 				result.add(buf);

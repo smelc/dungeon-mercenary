@@ -148,9 +148,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 	 * @return The buttons for {@code item}.
 	 */
 	private List<IColoredString<Color>> getButtonsTextFor(Item item) {
-		assert weaponOrShieldWieldProposal == null;
 		weaponOrShieldWieldProposal = null;
-		assert armorEquipProposal == null;
 		armorEquipProposal = null;
 
 		final IMessages msgs = game.getGlobal().messages;

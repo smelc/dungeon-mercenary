@@ -334,8 +334,8 @@ public class MenusManager implements IGameMenusManager {
 		final Coord center = szm.getPixelsCenter();
 
 		/* Math.max is just a defense */
-		final int xpos = Math.max(0, center.x - ((w / 2) * cw));
-		final int ypos = Math.max(0, center.y - ((h / 2) * ch));
+		final int xpos = Math.max(0, center.x - ((w * cw) / 2));
+		final int ypos = Math.max(0, center.y - ((h * ch) / 2));
 
 		tp.setPosition(xpos, ypos);
 
