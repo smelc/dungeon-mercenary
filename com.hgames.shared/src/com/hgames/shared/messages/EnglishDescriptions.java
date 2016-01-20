@@ -8,6 +8,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.item.PotionSolver;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 
 import squidpony.panel.IColoredString;
@@ -26,7 +27,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case POTION:
 			final Potion p = (Potion) i;
 			switch (p.getPotionKind()) {
-			case FURY:
+			case FURY: {
 				IColoredString<IColor> buf = IColoredString.Impl.create();
 				final int furyLevel = ae.getAttributes().getFuryLevel();
 				buf.append("This potion of ", null);
@@ -37,7 +38,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.add(buf);
 				/* Jump a line */
 				result.add(IColoredString.Impl.<IColor> create());
-				buf = IColoredString.Impl.create();
+				buf = IColoredString.Impl.<IColor> create();
 				switch (furyLevel) {
 				case 0:
 					buf.append("Drinking it would ", null);
@@ -50,7 +51,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					buf.append("Because you had one already, drinking it would ", null);
 					buf.append("triple the damages", DAMAGES);
 					buf.append(" you deal and bring ", null);
-					buf.append("the damages you receive", null);
+					buf.append("the damages you receive ", null);
 					buf.append("down to a third", PROTECTION);
 					break;
 				default:
@@ -72,10 +73,32 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(" turns.", null);
 				result.add(buf);
 				break;
+			}
 			case HEALTH:
 				break;
-			case LIFE:
+			case LIFE: {
+				IColoredString<IColor> buf = IColoredString.Impl.create();
+				buf.append("This potion of ", null);
+				buf.append("life", PotionKind.LIFE.toIColor());
+				buf.append(
+						" is a precious gift, whose recipe comes from the northern tribes. It is usually brewed for kings and heroes before the most dangerous battles.",
+						null);
+				result.add(buf);
+				/* Jump a line */
+				result.add(IColoredString.Impl.<IColor> create());
+				buf = IColoredString.Impl.<IColor> create();
+				buf.append("Drinking it would ", null);
+				buf.append("permanently increase your full life", POSITIVE);
+				buf.append(" from ", null);
+				buf.appendInt(ae.getFullHealth(), PROTECTION);
+				buf.append(" to ", null);
+				buf.appendInt(PotionSolver.getLifePotionNextFullHealth(ae), PROTECTION);
+				buf.append(" (" + PotionSolver.getLifePotionPercentIncrease(ae) + "% increase) and would ", null);
+				buf.append("immediately restore your full health", POSITIVE);
+				buf.append(".", null);
+				result.add(buf);
 				break;
+			}
 			}
 			break;
 		case RUNIC:
@@ -87,5 +110,4 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		return result;
 	}
-
 }

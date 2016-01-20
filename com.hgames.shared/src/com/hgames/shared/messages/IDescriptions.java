@@ -20,11 +20,19 @@ public interface IDescriptions {
 	 */
 	public static abstract class Skeleton implements IDescriptions {
 
-		public static final IColor DAMAGES = new IColor.Impl(129, 3, 0);
+		/** A redish color */
+		public static final IColor DAMAGES = new IColor.Impl(203, 3, 0);
 
-		protected static final IColor PROTECTION = new IColor.Impl(40, 124, 26);
+		/** A redish color */
+		public static final IColor NEGATIVE = DAMAGES;
 
-		protected static final IColor DURATION = new IColor.Impl(65, 84, 146);
+		/** Some greenish color */
+		protected static final IColor PROTECTION = new IColor.Impl(40, 198, 26);
+
+		/** Some blueish color */
+		protected static final IColor DURATION = new IColor.Impl(65, 84, 248);
+
+		public static final IColor POSITIVE = DURATION;
 
 	}
 

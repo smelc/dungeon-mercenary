@@ -2,6 +2,7 @@ package com.hgames.shared.item;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Utils;
+import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
@@ -28,6 +29,30 @@ public class PotionSolver extends ItemSolver<Potion> {
 		} finally {
 			game.getMenusManager().closeAnyMenu();
 		}
+	}
+
+	/**
+	 * @param ae
+	 * @return The full health that {@code ae} would have it he drinks a life
+	 *         potion
+	 */
+	public static int getLifePotionNextFullHealth(IAnimateElement ae) {
+		final int nowFH = ae.getFullHealth();
+		final int increase = 10;
+		return nowFH + increase;
+	}
+
+	/**
+	 * @param ae
+	 * @return The life increase, in percents, if {@code ae} drinks a life
+	 *         potion.
+	 */
+	public static int getLifePotionPercentIncrease(IAnimateElement ae) {
+		final int nowFH = ae.getFullHealth();
+		final float ratio = 100 / nowFH;
+		final int nextFH = getLifePotionNextFullHealth(ae);
+		final int increase = nextFH - nowFH;
+		return Math.round(ratio * increase);
 	}
 
 	private final void solve0() {
@@ -64,15 +89,8 @@ public class PotionSolver extends ItemSolver<Potion> {
 			return;
 		}
 		case LIFE: {
-			final int nowFH = ae.getFullHealth();
-			final int increase = 10;
-			final int nextFH = nowFH + increase;
-			/* Increase full health */
-			ae.setFullHealth(nextFH);
-			/* Restore full health */
-			ae.setHealth(nextFH);
-			final float ratio = 100 / nowFH;
-			final int pourcent = Math.round(ratio * increase);
+			ae.setHealth(getLifePotionNextFullHealth(ae));
+			final int pourcent = getLifePotionPercentIncrease(ae);
 			game.writeInInfoPanel(game.getGlobal().messages.yourLifeIncreasesByFooPourcent(pourcent), null);
 			game.putStatusPanel(true, false);
 			return;
