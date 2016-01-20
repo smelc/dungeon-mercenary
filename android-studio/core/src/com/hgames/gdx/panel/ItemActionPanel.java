@@ -3,7 +3,10 @@ package com.hgames.gdx.panel;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.MenusManager;
+import com.hgames.gdx.input.UniformInputListener;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGame.RenderingNeeds;
 import com.hgames.shared.IGameMenusManager;
@@ -17,6 +20,7 @@ import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.PotionSolver;
+import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
 
@@ -33,22 +37,71 @@ final class ItemActionPanel extends ConcreteButtonsPanel {
 	Boolean weaponOrShieldWieldProposal;
 	Boolean armorEquipProposal;
 
+	private final InventoryPanel caller;
+
 	ItemActionPanel(GDXGame game, IAnimateElement player, List<IColoredString<Color>> buttonTexts, Item item,
-			List<IColoredString<Color>> text) {
+			List<IColoredString<Color>> text, InventoryPanel caller) {
 		super(game, buttonTexts);
 		this.player = player;
 		this.item = item;
 		this.text = text;
+
+		this.caller = caller;
 	}
 
 	@Override
 	protected void selectedButton(int i) {
 		try {
+			final int tsz = text.size();
 			if (i == 0) {
 				/* Selected the item's description O_o */
 				Global.log(Tags.MENUS, "Unexpected button index in action menu: " + i);
 				return;
-			} else if (i == text.size() - 1) {
+			} else if (i == tsz - 2) {
+				/* The description button */
+				Global.log(Tags.MENUS, "Selected description");
+				final MenusManager mm = (MenusManager) game.getMenusManager();
+				/* Close 'this' */
+				mm.closeAnyMenu();
+				final ConcreteTextPanel ctp = new ConcreteTextPanel(game);
+				final IMessages msgs = game.getGlobal().messages;
+				final List<IColoredString<Color>> desc = game.getColorCenter()
+						.translate(msgs.getDescriptions().describe(player, item));
+				ctp.init(desc);
+				mm.openTextPanel(ctp, true);
+
+				ctp.addListener(new UniformInputListener() {
+
+					boolean first = true;
+
+					@Override
+					public boolean keyUp(InputEvent event, int keycode) {
+						if (first) {
+							/*
+							 * I don't get why, but this is received right after
+							 * opening the panel. We need to skip it to avoid
+							 * closing it right away.
+							 */
+							first = false;
+							return true;
+						} else
+							return super.keyUp(event, keycode);
+					}
+
+					@Override
+					public boolean mouseMoved(InputEvent event, float x, float y) {
+						/* Don't do anything */
+						return false;
+					}
+
+					@Override
+					protected void doIt() {
+						/* Close ctp */
+						game.getMenusManager().closeAnyMenu();
+						caller.selectedButton(item, false);
+					}
+				});
+			} else if (i == tsz - 1) {
 				/* The cancel button */
 				Global.log(Tags.MENUS, "Selected cancel");
 				final IGameMenusManager mm = game.getMenusManager();

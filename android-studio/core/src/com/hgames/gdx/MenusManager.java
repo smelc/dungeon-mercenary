@@ -27,6 +27,7 @@ import com.hgames.shared.item.Item;
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.ButtonsPanel;
+import squidpony.squidgrid.gui.gdx.TextPanel;
 import squidpony.squidmath.Coord;
 
 /**
@@ -43,8 +44,8 @@ public class MenusManager implements IGameMenusManager {
 	 */
 	Actor extraPanel = null;
 
-	/** The resume/save/quit screen, if being shown */
-	ResumeSaveQuitScreen rsqs;
+	/** Can be the resume/save/quit screen, if being shown */
+	AbstractScreen<?> extraScreen;
 
 	MenusManager(GDXGame game) {
 		this.game = game;
@@ -105,13 +106,13 @@ public class MenusManager implements IGameMenusManager {
 
 	@Override
 	public void openResumeSaveQuitMenu(final Direction d) {
-		if (rsqs != null)
+		if (isResumeSaveQuitMenuOpen())
 			/* Nothing to do */
 			return;
 
 		final Direction dir = d;
 
-		rsqs = new ResumeSaveQuitScreen(game.gameScreen.toScreenInput(), game.stage, game, dir) {
+		extraScreen = new ResumeSaveQuitScreen(game.gameScreen.toScreenInput(), game.stage, game, dir) {
 			@Override
 			protected Direction getSlidingDirection() {
 				return dir;
@@ -122,8 +123,8 @@ public class MenusManager implements IGameMenusManager {
 				if (i == 0) {
 					/* Resume */
 					/* Delete this panel */
-					rsqs.dispose();
-					MenusManager.this.rsqs = null;
+					extraScreen.dispose();
+					MenusManager.this.extraScreen = null;
 					/* Redraw screen */
 					MenusManager.this.game.putAll(true);
 				} else if (i == 1 && ipd.canSave()) {
@@ -162,7 +163,7 @@ public class MenusManager implements IGameMenusManager {
 
 		/* Required when Direction is NONE and it won't get drawn when acting */
 		/* In essence, this does a put */
-		rsqs.render(Gdx.graphics.getDeltaTime());
+		extraScreen.render(Gdx.graphics.getDeltaTime());
 		/* Not needed, as AbstractMenuScreen draw in its render method */
 		// game.rNeeds.stage |= true;
 	}
@@ -186,6 +187,16 @@ public class MenusManager implements IGameMenusManager {
 		layoutExtraButtonsPanelAtMapTopWhat(bp, takeFocus, left);
 	}
 
+	public void openTextPanel(TextPanel<?> tp, boolean takeFocus) {
+		if (extraPanel != null) {
+			Global.log(SquidTags.LAYOUT,
+					"Unexpected state: adding a textpanel while there is only already. Recovering by removing the menu already there");
+			closeAnyMenu();
+		}
+
+		layoutTextPanel(tp, takeFocus);
+	}
+
 	@Override
 	public boolean isInventoryOpen() {
 		return extraPanel instanceof InventoryPanel;
@@ -198,12 +209,15 @@ public class MenusManager implements IGameMenusManager {
 
 	@Override
 	public boolean isResumeSaveQuitMenuOpen() {
-		return rsqs != null;
+		if (extraScreen == null)
+			return false;
+		else
+			return extraScreen instanceof ResumeSaveQuitScreen;
 	}
 
 	@Override
 	public boolean isSomeMenuOpen() {
-		return rsqs != null || extraPanel != null;
+		return extraScreen != null || extraPanel != null;
 	}
 
 	/**
@@ -235,8 +249,8 @@ public class MenusManager implements IGameMenusManager {
 
 	@Override
 	public void closeResumeSaveQuitMenu() {
-		if (rsqs != null) {
-			rsqs.dispose();
+		if (isResumeSaveQuitMenuOpen()) {
+			extraScreen.dispose();
 			Global.log(Tags.MENUS, "Closed the resume/save/quit menu");
 		}
 	}
@@ -264,8 +278,9 @@ public class MenusManager implements IGameMenusManager {
 		/* Generic stuff */
 		actors.removeValue(extraPanel, true);
 		Global.log(Tags.MENUS, "Closing " + extraPanel);
-		extraPanel = null;
 		game.stage.setKeyboardFocus(null);
+
+		extraPanel = null;
 	}
 
 	/**
@@ -295,6 +310,40 @@ public class MenusManager implements IGameMenusManager {
 		game.rNeeds.stage |= true;
 	}
 
+	protected void layoutTextPanel(TextPanel<?> tp, boolean takeFocus) {
+		extraPanel = tp;
+		Global.log(SquidTags.LAYOUT, "Adding actor: " + extraPanel);
+		game.stage.addActor(extraPanel);
+
+		if (takeFocus)
+			game.stage.setKeyboardFocus(tp);
+
+		/*
+		 * Do not put margins yet, because 'tp' position isn't set (see call to
+		 * setPosition later on)
+		 */
+		tp.putAll(false);
+
+		final int w = tp.getGridWidth();
+		final int h = tp.getGridHeight();
+		final int cw = tp.cellWidth();
+		final int ch = tp.cellHeight();
+
+		final SizeManager szm = game.getSizeManager();
+
+		final Coord center = szm.getPixelsCenter();
+
+		/* Math.max is just a defense */
+		final int xpos = Math.max(0, center.x - ((w / 2) * cw));
+		final int ypos = Math.max(0, center.y - ((h / 2) * ch));
+
+		tp.setPosition(xpos, ypos);
+
+		tp.putBorder();
+
+		game.rNeeds.stage |= true;
+	}
+
 	protected void layoutAtMapTopWhat(ButtonsPanel<?> a, Coord size, boolean left) {
 		final int xpos;
 		final int ypos;
@@ -302,7 +351,7 @@ public class MenusManager implements IGameMenusManager {
 		final SizeManager szm = game.getSizeManager();
 		final Coord mapBottomLeft = szm.getMapBottomLeft();
 
-		Global.logIfDebug(Tags.MENUS, "Panel size: " + size.x + "x"+ size.y);
+		Global.logIfDebug(Tags.MENUS, "Panel size: " + size.x + "x" + size.y);
 
 		if (left) {
 			final int maxHeight = szm.getVisibleVerticalCellsOfMap() - 1;

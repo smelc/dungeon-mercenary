@@ -7,7 +7,7 @@ import java.util.Map;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
-import com.hgames.gdx.input.ClosingInputProcessor;
+import com.hgames.gdx.input.UniformInputProcessor;
 import com.hgames.shared.Game.GameInput;
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
@@ -101,7 +101,6 @@ public class GameScreen extends AbstractScreen<Color> {
 			/* Let's make a defensive save */
 			ipd.save(game.toSave());
 		}
-		game.pause();
 	}
 
 	@Override
@@ -245,7 +244,7 @@ public class GameScreen extends AbstractScreen<Color> {
 		};
 		ts.wrap(sizeManager.wCells);
 
-		Gdx.input.setInputProcessor(new ClosingInputProcessor() {
+		Gdx.input.setInputProcessor(new UniformInputProcessor() {
 			@Override
 			protected void doIt() {
 				/* Go back to main screen */

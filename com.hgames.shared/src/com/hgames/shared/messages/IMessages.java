@@ -27,6 +27,8 @@ import squidpony.panel.IColoredString;
  */
 public interface IMessages {
 
+	public IDescriptions getDescriptions();
+
 	/**
 	 * @return The text for the "New Game" button
 	 */
@@ -43,6 +45,8 @@ public interface IMessages {
 	public String credits();
 
 	public String cancel();
+
+	public String description();
 
 	/**
 	 * @return The text for the "Quit" button

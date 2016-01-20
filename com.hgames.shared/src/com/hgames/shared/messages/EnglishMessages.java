@@ -30,8 +30,15 @@ public class EnglishMessages implements IMessages {
 
 	protected static final String[] bumpedIntoWall = { "The stone is cold", "This wall looks thick" };
 
+	protected final IDescriptions descs = new EnglishDescriptions();
+
 	public EnglishMessages() {
 		/* Nothing to do */
+	}
+
+	@Override
+	public IDescriptions getDescriptions() {
+		return descs;
 	}
 
 	@Override
@@ -52,6 +59,11 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String cancel() {
 		return "Cancel";
+	}
+
+	@Override
+	public String description() {
+		return "Description";
 	}
 
 	@Override

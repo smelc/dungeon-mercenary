@@ -3,12 +3,11 @@ package com.hgames.gdx.input;
 import com.badlogic.gdx.InputProcessor;
 
 /**
- * A processor designed to do an action for events unrecognized by another
- * processor.
+ * A processor that does the same action for all events.
  * 
  * @author smelC
  */
-public abstract class ClosingInputProcessor implements InputProcessor {
+public abstract class UniformInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyDown(int keycode) {

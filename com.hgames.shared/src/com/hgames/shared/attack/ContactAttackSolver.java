@@ -187,6 +187,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 		final int base = getBaseDamage(detail, w);
 		/* fury bonus */
+		/* If this is changed, so should fury's description */
 		final float fbonus = attacker.getAttributes().getFuryLevel();
 		/* slaying multiplier */
 		final float sbonus = w == null ? 0 : getSlayingDamageBonus(attacker, w, attacked);

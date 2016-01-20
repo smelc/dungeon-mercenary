@@ -314,6 +314,10 @@ public class SizeManager implements Serializable {
 		return statusPanelMapMarginHeight;
 	}
 
+	public Coord getPixelsCenter() {
+		return Coord.get(screenWidth / 2, screenHeight / 2);
+	}
+
 	/**
 	 * @param plus
 	 *            Whether the user pressed {@code +}.

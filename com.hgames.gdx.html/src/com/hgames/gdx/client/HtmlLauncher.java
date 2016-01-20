@@ -26,9 +26,7 @@ import squidpony.squidmath.RNG;
  * The main entry point for the HTML5 backend.
  * 
  * @author smelC
- * @author some other foo from a YT video I don't remember, but I'll find it
- *         again. Kudos to him, because I wouldn't have been unable to do it
- *         myself.
+ * @author https://github.com/kwlum/canvas-resize-demo
  */
 public class HtmlLauncher extends GwtApplication {
 

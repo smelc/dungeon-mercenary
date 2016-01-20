@@ -84,19 +84,10 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 		this.enableScrolling = true;
 	}
 
-	@Override
-	protected void selectedButton(int i) {
-		final InventoryItemDisplay<Color> iid = content.get(i);
-
-		final Item item = iid.item;
-		if (item == null)
-			/* A placeholder */
-			return;
-
+	void selectedButton(Item item, boolean closeMe) {
 		final MenusManager mm = (MenusManager) game.getMenusManager();
-		mm.closeInventory();
-
-		Global.log(Tags.MENUS, "Selected " + iid.display.toString());
+		if (closeMe)
+			mm.closeInventory();
 
 		Item used = null;
 		switch (item.getItemKind()) {
@@ -120,7 +111,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 
 		final List<IColoredString<Color>> text = getButtonsTextFor(used);
 
-		final ItemActionPanel bp = new ItemActionPanel(game, player, text, used, text);
+		final ItemActionPanel bp = new ItemActionPanel(game, player, text, used, text, this);
 		bp.weaponOrShieldWieldProposal = weaponOrShieldWieldProposal;
 		bp.armorEquipProposal = armorEquipProposal;
 
@@ -139,8 +130,17 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 	}
 
 	@Override
-	protected boolean y_gdxToSquid() {
-		return true;
+	protected void selectedButton(int i) {
+		final InventoryItemDisplay<Color> iid = content.get(i);
+
+		final Item item = iid.item;
+		if (item == null)
+			/* A placeholder */
+			return;
+
+		Global.log(Tags.MENUS, "Selected " + iid.display.toString());
+		
+		selectedButton(item, true);
 	}
 
 	/**
@@ -208,6 +208,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 			break;
 		}
 		}
+		result.add(IColoredString.Impl.<Color> create(msgs.description(), null));
 		result.add(IColoredString.Impl.<Color> create(msgs.cancel(), null));
 		return result;
 	}

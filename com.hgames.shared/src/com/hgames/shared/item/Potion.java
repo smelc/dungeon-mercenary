@@ -1,7 +1,5 @@
 package com.hgames.shared.item;
 
-
-
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
@@ -42,13 +40,18 @@ public interface Potion extends Item {
 		}
 
 		public <T> T toColor(IColorCenter<T> cc) {
+			final IColor c = toIColor();
+			return cc.get(c.getRed(), c.getGreen(), c.getBlue());
+		}
+
+		public IColor toIColor() {
 			switch (this) {
 			case HEALTH:
-				return cc.get(255, 0, 0);
+				return new IColor.Impl(255, 0, 0);
 			case FURY:
-				return cc.get(94, 0, 73);
+				return new IColor.Impl(94, 0, 73);
 			case LIFE:
-				return cc.get(22, 205, 0);
+				return new IColor.Impl(22, 205, 0);
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
@@ -96,7 +99,7 @@ public interface Potion extends Item {
 		}
 
 		@Override
-		public final/*@Nullable*/IRunics getRunics() {
+		public final/* @Nullable */IRunics getRunics() {
 			return null;
 		}
 

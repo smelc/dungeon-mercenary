@@ -17,6 +17,7 @@ import com.hgames.gdx.input.GameGestureListener;
 import com.hgames.gdx.input.HInputListener;
 import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.panel.StatusPanel;
+import com.hgames.gdx.screen.AbstractMenuScreen;
 import com.hgames.gdx.screen.GameScreen;
 import com.hgames.gdx.screen.GameScreen.ScreenKind;
 import com.hgames.shared.Game;
@@ -41,6 +42,7 @@ import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
+import squidpony.squidgrid.gui.gdx.TextPanel;
 import squidpony.squidmath.Coord;
 
 /**
@@ -145,9 +147,10 @@ public final class GDXGame extends Game<Color> {
 			rNeeds.stage = true;
 		}
 
-		if (menus.rsqs != null) {
-			if (menus.rsqs.isActing())
-				menus.rsqs.render(delta);
+		if (menus.extraScreen != null) {
+			if (menus.extraScreen instanceof AbstractMenuScreen
+					&& ((AbstractMenuScreen) menus.extraScreen).isActing())
+				menus.extraScreen.render(delta);
 			return;
 		}
 
@@ -180,8 +183,13 @@ public final class GDXGame extends Game<Color> {
 			rNeeds.setAllExceptResize(false);
 
 			if (menus.extraPanel != null) {
-				final ButtonsPanel<?> bp = (ButtonsPanel<?>) menus.extraPanel;
-				bp.putButtonsMarginsAndBorder();
+				if (menus.extraPanel instanceof ButtonsPanel<?>)
+					((ButtonsPanel<?>) menus.extraPanel).putButtonsMarginsAndBorder();
+				else if (menus.extraPanel instanceof TextPanel<?>)
+					((TextPanel<?>) menus.extraPanel).putBorder();
+				else
+					Global.log(Tags.MENUS, "Unrecognized type in GDXGame::render(float): "
+							+ menus.extraPanel.getClass().getSimpleName());
 			}
 
 			statusPanel.drawPowerButton(stage.getBatch());
@@ -190,12 +198,7 @@ public final class GDXGame extends Game<Color> {
 		}
 	}
 
-	public void pause() {
-		// menus.clearExtraPanel();
-	}
-
 	public void resume() {
-		// rNeeds.pendingResize = true;
 		render(0L);
 	}
 

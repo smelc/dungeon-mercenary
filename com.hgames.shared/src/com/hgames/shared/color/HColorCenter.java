@@ -1,6 +1,7 @@
 package com.hgames.shared.color;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -13,6 +14,7 @@ import com.hgames.shared.gridelement.IInanimateElement;
 import com.hgames.shared.gridelement.LiquidOrPlant;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Potion;
+import com.hgames.shared.messages.IDescriptions;
 
 import squidpony.IColorCenter;
 import squidpony.panel.IColoredString;
@@ -42,6 +44,14 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	public T mean(T t1, T t2);
 
 	public IColoredString<T> translate(IColoredString<? extends IColor> cs);
+
+	/**
+	 * {@link #translate(IColoredString)}'s lifting.
+	 * 
+	 * @param css
+	 * @return {@code css} translated
+	 */
+	public List<IColoredString<T>> translate(Collection<? extends IColoredString<? extends IColor>> css);
 
 	public T getColor(/* @Nullable */IColorProvider icp);
 
@@ -146,7 +156,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.inventoryBorderColor = get(30, 30, 30);
 			this.inventoryBackgroundColor = get(50, 50, 50, 217);
 
-			this.actionPanelBorderColor = get(129, 3, 0);
+			this.actionPanelBorderColor = get(IDescriptions.Skeleton.DAMAGES);
 			this.actionPanelBackgroundColor = get(35, 35, 35, 230);
 
 			this.messagesRedish = get(207, 56, 56);
@@ -350,6 +360,15 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				final IColor fcolor = fragment.getColor();
 				result.append(fragment.getText(), fcolor == null ? null : get(fcolor));
 			}
+			return result;
+		}
+
+		@Override
+		public List<IColoredString<T>> translate(
+				Collection<? extends IColoredString<? extends IColor>> css) {
+			final List<IColoredString<T>> result = new ArrayList<IColoredString<T>>(css.size());
+			for (IColoredString<? extends IColor> cs : css)
+				result.add(translate(cs));
 			return result;
 		}
 
