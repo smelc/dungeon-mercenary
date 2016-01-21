@@ -220,7 +220,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 						buf.append(" when you ", null);
 						buf.append("parry a blow", POSITIVE);
 						buf.append(" with this shield.", null);
-					}
+					} else
+						buf.append(".", null);
 
 					buf.append(" When it triggers, ", null);
 

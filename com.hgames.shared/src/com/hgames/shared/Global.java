@@ -72,7 +72,7 @@ public class Global {
 		if (logger == null)
 			System.out.println(tag + ":" + message);
 		else
-			logger.log("ama " + tag, message);
+			logger.log("dm " + tag, message);
 	}
 
 	public static void logIfDebug(String tag, String message) {
