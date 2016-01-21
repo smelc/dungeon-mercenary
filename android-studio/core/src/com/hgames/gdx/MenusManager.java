@@ -318,12 +318,6 @@ public class MenusManager implements IGameMenusManager {
 		if (takeFocus)
 			game.stage.setKeyboardFocus(tp);
 
-		/*
-		 * Do not put margins yet, because 'tp' position isn't set (see call to
-		 * setPosition later on)
-		 */
-		tp.putAll(false);
-
 		final int w = tp.getGridWidth();
 		final int h = tp.getGridHeight();
 		final int cw = tp.cellWidth();
@@ -339,7 +333,7 @@ public class MenusManager implements IGameMenusManager {
 
 		tp.setPosition(xpos, ypos);
 
-		tp.putBorder();
+		tp.put(true);
 
 		game.rNeeds.stage |= true;
 	}

@@ -1,5 +1,6 @@
 package com.hgames.gdx.panel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
@@ -37,7 +38,7 @@ public class ConcreteTextPanel extends TextPanel<Color> {
 
 	@Override
 	public void init(List<IColoredString<Color>> text) {
-		super.init(text);
+		this.text = new ArrayList<IColoredString<Color>>(text);
 
 		/*
 		 * This is a fuzzy computation, to try using the map's font is the
@@ -68,6 +69,8 @@ public class ConcreteTextPanel extends TextPanel<Color> {
 			maxHeight = Math.round(maxHeight * 1.3f);
 			maxWidth = Math.round(maxWidth * 1.3f);
 		}
+
+		prepare();
 	}
 
 	@Override
