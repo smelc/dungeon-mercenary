@@ -63,10 +63,16 @@ final class ItemActionPanel extends ConcreteButtonsPanel {
 				final MenusManager mm = (MenusManager) game.getMenusManager();
 				/* Close 'this' */
 				mm.closeAnyMenu();
-				final ConcreteTextPanel ctp = new ConcreteTextPanel(game);
 				final IMessages msgs = game.getGlobal().messages;
 				final List<IColoredString<Color>> desc = game.getColorCenter()
 						.translate(msgs.getDescriptions().describe(player, item));
+				if (desc.isEmpty()) {
+					desc.add(IColoredString.Impl.<Color> create("", null));
+					desc.add(IColoredString.Impl.<Color> create("Sorry this item has no description yet :-(",
+							null));
+					desc.add(IColoredString.Impl.<Color> create("", null));
+				}
+				final ConcreteTextPanel ctp = new ConcreteTextPanel(game);
 				ctp.init(desc);
 				mm.openTextPanel(ctp, true);
 

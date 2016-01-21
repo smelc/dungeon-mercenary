@@ -1,7 +1,5 @@
 package com.hgames.shared.item;
 
-
-
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
@@ -33,7 +31,11 @@ public interface IWeapon extends Item {
 	 * @return The runic of kind {@code rk} in {@code this} or {@code null} if
 	 *         none.
 	 */
-	public/*@Nullable*/IRunic getRunicOfKind(IRunic.RunicKind rk);
+	public/* @Nullable */IRunic getRunicOfKind(IRunic.RunicKind rk);
+
+	public int getVanillaLevel();
+
+	public float getDamagesBonusPerVanillaLevel(int level);
 
 	public IWeapon.WeaponKind getWeaponKind();
 
@@ -147,7 +149,7 @@ public interface IWeapon extends Item {
 		protected final IWeaponDamage iwd;
 
 		protected final boolean canReceiveRunics;
-		protected final/*@Nullable*/IRunics runics;
+		protected final/* @Nullable */IRunics runics;
 
 		private static final long serialVersionUID = 6257000317314851659L;
 
@@ -170,7 +172,7 @@ public interface IWeapon extends Item {
 		 * @param parry
 		 */
 		public Impl(IWeapon.WeaponKind wk, IWeaponDamage iwd, int parry, boolean canReceiveRunics,
-				/*@Nullable*/ IRunics runics) {
+				/* @Nullable */ IRunics runics) {
 			super(wk);
 			this.iwd = iwd;
 			this.parry = parry;
@@ -179,7 +181,7 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
-		public/*@Nullable*/IRunics getRunics() {
+		public/* @Nullable */IRunics getRunics() {
 			return runics;
 		}
 
@@ -207,7 +209,7 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
-		public/*@Nullable*/IRunic getRunicOfKind(IRunic.RunicKind rk) {
+		public/* @Nullable */IRunic getRunicOfKind(IRunic.RunicKind rk) {
 			if (runics == null)
 				return null;
 			else {
@@ -217,6 +219,29 @@ public interface IWeapon extends Item {
 				}
 				return null;
 			}
+		}
+
+		@Override
+		public int getVanillaLevel() {
+			final IRunic r = getRunicOfKind(RunicKind.VANILLA);
+			return r == null ? 0 : r.getLevel();
+		}
+
+		@Override
+		public float getDamagesBonusPerVanillaLevel(int level) {
+			if (level == 0)
+				return 0;
+			else {
+				switch (wk.getCategory()) {
+				case HEAVY:
+					return level * 2;
+				case MIDDLE:
+					return level * 1.5f;
+				case LIGHT:
+					return level;
+				}
+			}
+			throw Utils.newUnmatchedISE(wk.getCategory());
 		}
 
 		@Override

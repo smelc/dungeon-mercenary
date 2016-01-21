@@ -1,5 +1,7 @@
 package com.hgames.shared.item;
 
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
@@ -92,7 +94,7 @@ public interface IRunic extends Item {
 		/**
 		 * @param level
 		 */
-		public static int arithmeticProbability(int level) {
+		private static int arithmeticProbability(int level) {
 			int result = 0;
 			int add = 10;
 			/* 10+9+8+7+.. */
@@ -102,6 +104,34 @@ public interface IRunic extends Item {
 			}
 			assert result <= 100;
 			return result;
+		}
+
+		/**
+		 * @param rk
+		 * @param level
+		 *            {@code rk}'s level.
+		 * @return The probability that {@code rk} triggers
+		 */
+		public static int probability(RunicKind rk, int level) {
+			int base = arithmeticProbability(level);
+			switch (rk) {
+			case DRAGON_SLAYING:
+			case FORCE:
+			case LIGHTNING:
+			case ORC_N_GOBS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case TROLL_SLAYING:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return base;
+			case VANILLA:
+				Global.log(Tags.COMBAT, "Probability of boost runic should not be requested");
+				return 0;
+			case QUIETUS:
+				return base / 2;
+			}
+			throw Utils.newUnmatchedISE(rk);
 		}
 
 		/**

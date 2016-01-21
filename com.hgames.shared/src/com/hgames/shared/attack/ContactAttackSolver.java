@@ -73,6 +73,47 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	}
 
 	/**
+	 * @param level
+	 * @return The distance to which a monster can be pushed back by force.
+	 */
+	public static int getForceFlyingDistance(int level) {
+		return level * 3;
+	}
+
+	/**
+	 * @param level
+	 * @return The damage that lightning does.
+	 */
+	public static IWeaponDamage getLightningDamages(int level) {
+		/* The damages: 1 + level D2 */
+		return new IWeaponDamage.Dices(1, 2, level);
+	}
+
+	/**
+	 * @param level
+	 * @param damageDealt
+	 *            The damages dealt if this is an attack or -1 if {@code item}
+	 *            is a defense one.
+	 * @return The damages sucked by vampirism
+	 */
+	public static int getSuckedDamages(int level, int damageDealt) {
+		return Math.min(level, damageDealt == -1 ? level : damageDealt);
+	}
+
+	/**
+	 * @param w
+	 * @param level
+	 * @return The additional damages that {@code w} does for each slaying
+	 *         {@code level} when it is applicable.
+	 */
+	public static float getSlayingDamageIncrease(IWeapon w, int level) {
+		/* Each slaying level counts as a +3 vanilla level */
+		return w.getDamagesBonusPerVanillaLevel(level * 3);
+	}
+
+	public static float SLAYING_DEFENSE_MULTIPLIER = 0.33f;
+
+	/**
 	 * Resolves the attack.
 	 */
 	@Override
@@ -85,6 +126,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		if (!forceTriggered && !attacked.isDead()) {
 			final IWeapon secondWeapon = getSecondWeapon(attacker);
 			if (secondWeapon != null) {
+				/* FIXME CH DELETE THIS ASSERT */
+				assert attacker.isPlayer();
 				final boolean sndHit = hits(detail, false);
 				if (sndHit)
 					dealDamage(detail, secondWeapon);
@@ -185,17 +228,24 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 		final IMessages msgs = game.getGlobal().messages;
 
-		final int base = getBaseDamage(detail, w);
+		final int base;
+		final float sbonus;
+		{
+			/* vanilla bonus */
+			final float vbonus = w == null ? 0 : w.getDamagesBonusPerVanillaLevel(w.getVanillaLevel());
+			/* slaying bonus */
+			sbonus = w == null ? 0 : getSlayingDamageBonus(attacker, w, attacked);
+			base = getBaseDamage(detail, w) + Math.round(vbonus + sbonus);
+		}
+
 		/* fury bonus */
 		/* If this is changed, so should fury's description */
 		final float fbonus = attacker.getAttributes().getFuryLevel();
-		/* slaying multiplier */
-		final float sbonus = w == null ? 0 : getSlayingDamageBonus(attacker, w, attacked);
 		/* blood lust multiplier */
 		final float blbonus = 0 < attacked.getAttributes().getLevel(TemporaryEffectKind.BLOOD_LUST) ? 1 : 0;
 		/* paralysis multiplier: paralyzed enemies takes triple damages */
 		final int pbonus = IAnimateElement.Util.isParalyzed(attacked) ? 3 : 0;
-		final int damageToDeal = Math.round((1 + fbonus + pbonus + blbonus + sbonus) * base);
+		final int damageToDeal = Math.round((1 + fbonus + pbonus + blbonus) * base);
 
 		final int damageDealt;
 
@@ -275,9 +325,10 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				if (weakness == now) {
 					/*
 					 * A monster with a weakness hits a shield or armor with the
-					 * corresponding runics, he takes damages.
+					 * corresponding runics, he takes 33% damages per slaying
+					 * level.
 					 */
-					final float multiplier = getSlayingDamageMultiplier(Item.Util.getLevel(blocker, now));
+					final float multiplier = Item.Util.getLevel(blocker, now) * SLAYING_DEFENSE_MULTIPLIER;
 					final int base = getBaseDamage(detail, w);
 					final int damages = Math.round(multiplier * base);
 					if (0 < damages) {
@@ -438,8 +489,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				: /* Each slaying level counts as 3 vanilla levels */ (r.getLevel() * 3);
 	}
 
-	private float getSlayingDamageBonus(IAnimateElement dealer, /* @Nullable */IWeapon w,
-			IAnimateElement hit) {
+	private float getSlayingDamageBonus(IAnimateElement dealer, IWeapon w, IAnimateElement hit) {
 		if (w == null)
 			return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();
@@ -450,17 +500,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final int level = r == null ? 0 : r.getLevel();
 		if (0 < level) {
 			addInfo(game.getGlobal().messages.yourFooGlowsAsYouHitTheBlah(dealer, w, weakness, hit), null);
-			return getSlayingDamageMultiplier(level);
+			return getSlayingDamageIncrease(w, level);
 		} else
 			return 0;
-	}
-
-	private float getSlayingDamageMultiplier(int level) {
-		float result = 0;
-		for (int i = 0; i < level; i++)
-			/* +33% per level of enchantment */
-			result += 0.3;
-		return result;
 	}
 
 	private void handleQuietus(int level, RNG detail, Trigger trigger) {
@@ -477,7 +519,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final IAnimateElement dealer = attack ? attacker : attacked;
 
 		/* Dividing by 2, because hey quietus is kickass */
-		final int probability = IRunic.Util.arithmeticProbability(level) / 2;
+		final int probability = IRunic.Util.probability(RunicKind.QUIETUS, level);
 		if (detail.nextInt(101) <= probability) {
 			/* Quietus triggers! */
 			addAnimation(new IAnimation.Oriented(0f, AnimationKind.ORIENTED, attacker, attacked, level));
@@ -533,7 +575,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 		if (suckedAE.isDead())
 			return;
-		final int sucked = Math.min(level, damageDealt == -1 ? level : damageDealt);
+		final int sucked = getSuckedDamages(level, damageDealt);
 		if (sucked == 0)
 			return;
 
@@ -550,7 +592,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			return;
 		}
 
-		final int probability = IRunic.Util.arithmeticProbability(level);
+		final int probability = IRunic.Util.probability(RunicKind.VAMPIRISM, level);
 		if (probability < detail.nextInt(101))
 			/* Doesn't trigger */
 			return;
@@ -602,7 +644,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		int max = level;
 		int roll = -1;
 
-		while (roll < max && detail.nextInt(101) <= IRunic.Util.arithmeticProbability(level)) {
+		while (roll < max && detail.nextInt(101) <= IRunic.Util.probability(RunicKind.LIGHTNING, level)) {
 			roll++;
 			/* Lightning triggers! */
 			IAnimateElement additional = null;
@@ -636,8 +678,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			final boolean added = hit.add(additional);
 			assert added;
 
-			/* The damages: 1 + level D10 */
-			final int damages = new IWeaponDamage.Dices(1, 10, level).deal(detail);
+			final int damages = getLightningDamages(level).deal(detail);
 			assert 0 < damages;
 			doDamages(dealer, aeHit, damages, true);
 			animations.add(new IAnimation.Tint(0f, additional.toCoord(), c));
@@ -671,11 +712,11 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 		final IMessages msgs = game.getGlobal().messages;
 
-		final int probability = IRunic.Util.arithmeticProbability(level);
+		final int probability = IRunic.Util.probability(RunicKind.FORCE, level);
 		final Direction hitDirection = dealer.toCoord().toGoTo(hit.toCoord());
 		final IStackedGridElements[][] map = game.getCurrentLevel().grid.getMap();
 		if (detail.nextInt(101) <= probability) {
-			final int flyingDistance = level * 3;
+			final int flyingDistance = getForceFlyingDistance(level);
 
 			int effectiveFlyingDistance = 0;
 			Coord cur = hit.toCoord();
@@ -765,7 +806,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final IAnimateElement dealer = attack ? attacker : attacked;
 
 		final int roll = detail.nextInt(101);
-		if (roll <= IRunic.Util.arithmeticProbability(level)) {
+		if (roll <= IRunic.Util.probability(RunicKind.PARALYSIS, level)) {
 			/* Paralysis triggers! */
 			hit.getAttributes().addTemporaryEffect(TemporaryEffectKind.PARALYSIS,
 					IRunic.Util.getParalysisDuration(level));
@@ -787,7 +828,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			return;
 
 		final int roll = detail.nextInt(101);
-		if (roll <= IRunic.Util.arithmeticProbability(level)) {
+		if (roll <= IRunic.Util.probability(RunicKind.POISON, level)) {
 			hit.getAttributes().addTemporaryEffect(TemporaryEffectKind.POISON, level);
 			addInfo(game.getGlobal().messages.theFooLooksSick(hit), null);
 		}

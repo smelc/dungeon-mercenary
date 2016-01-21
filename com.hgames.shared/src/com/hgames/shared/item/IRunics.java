@@ -10,8 +10,6 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.NoSuchElementException;
 
-
-
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -32,9 +30,17 @@ public interface IRunics extends Serializable {
 	/**
 	 * @return The vanilla runic, if any.
 	 */
-	public/*@Nullable*/IRunic getVanillaRunic();
+	public/* @Nullable */IRunic getVanillaRunic();
 
 	public Iterable<IRunic> getNonVanillaRunics();
+
+	public List<IRunic> getNonVanillaRunics_();
+
+	/**
+	 * @param includeVanilla
+	 * @return The list of runic of {@code this}, in a stable order.
+	 */
+	public List<IRunic> getOrderedRunics(boolean includeVanilla);
 
 	/**
 	 * @param rk
@@ -178,6 +184,30 @@ public interface IRunics extends Serializable {
 					};
 				}
 			};
+		}
+
+		@Override
+		public List<IRunic> getNonVanillaRunics_() {
+			final List<IRunic> result = new ArrayList<IRunic>();
+			for (IRunic runic : runics) {
+				if (runic.getRunicKind() != RunicKind.VANILLA)
+					result.add(runic);
+			}
+			return result;
+		}
+
+		@Override
+		public List<IRunic> getOrderedRunics(boolean includeVanilla) {
+			final List<IRunic> result = new ArrayList<IRunic>();
+			for (RunicKind rk : RunicKind.values()) {
+				if (!includeVanilla && rk == RunicKind.VANILLA)
+					continue;
+				for (IRunic r : runics) {
+					if (r.getRunicKind() == rk)
+						result.add(r);
+				}
+			}
+			return result;
 		}
 
 		@Override

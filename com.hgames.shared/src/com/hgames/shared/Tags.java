@@ -11,6 +11,8 @@ public class Tags {
 
 	public static final String COMBAT = "combat";
 
+	public static final String DESCS = "descriptions";
+
 	public static final String GAME = "game";
 
 	public static final String INFOS = "info";

@@ -68,7 +68,12 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	 * @author smelC
 	 */
 	public static enum ItemCategory {
-		LIGHT, MIDDLE, HEAVY
+		/** Bad items */
+		LIGHT,
+		/** Moderately good items */
+		MIDDLE,
+		/** Awesome items */
+		HEAVY
 	}
 
 	/**

@@ -486,10 +486,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * @return Whether the item was picked
 	 */
 	private boolean pickup(IAnimateElement element, Item item, Coord where, boolean writePickup) {
+		final boolean player = element.isPlayer();
+		if (!player)
+			return false;
 		/* Try to pick up */
 		final Inventory inventory = element.getInventory();
 		final Item.ItemKind ik = item.getItemKind();
-		final boolean player = element.isPlayer();
 		if (inventory.acceptAdditional(ik)) {
 			/* Effectively pick up */
 			inventory.add(item);

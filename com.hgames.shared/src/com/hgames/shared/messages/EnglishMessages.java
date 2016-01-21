@@ -24,16 +24,18 @@ import com.hgames.shared.monster.MKind;
 import squidpony.panel.IColoredString;
 
 /**
+ * The first and only ? :-( implementation of {@link IMessages}.
+ * 
  * @author smelC
  */
 public class EnglishMessages implements IMessages {
 
 	protected static final String[] bumpedIntoWall = { "The stone is cold", "This wall looks thick" };
 
-	protected final IDescriptions descs = new EnglishDescriptions();
+	protected final IDescriptions descs;
 
 	public EnglishMessages() {
-		/* Nothing to do */
+		this.descs = new EnglishDescriptions(this);
 	}
 
 	@Override

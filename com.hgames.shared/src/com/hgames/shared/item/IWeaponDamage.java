@@ -16,6 +16,16 @@ public interface IWeaponDamage extends Serializable {
 	public int deal(RNG r);
 
 	/**
+	 * @return The minimum that {@link #deal(RNG)} can return.
+	 */
+	public int getMin();
+
+	/**
+	 * @return The maximum that {@link #deal(RNG)} can return.
+	 */
+	public int getMax();
+
+	/**
 	 * @author smelC
 	 */
 	public static class Dices implements IWeaponDamage {
@@ -42,6 +52,16 @@ public interface IWeaponDamage extends Serializable {
 			for (int i = 0; i < numbers; i++)
 				result += r.nextInt(faces + 1);
 			return result;
+		}
+
+		@Override
+		public int getMin() {
+			return base + numbers;
+		}
+
+		@Override
+		public int getMax() {
+			return base + (numbers * faces);
 		}
 
 		@Override
