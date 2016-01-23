@@ -1,5 +1,7 @@
 package com.hgames.shared.item;
 
+import java.util.List;
+
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
@@ -35,7 +37,9 @@ public interface IWeapon extends Item {
 
 	public int getVanillaLevel();
 
-	public float getDamagesBonusPerVanillaLevel(int level);
+	public float getVanillaDamagesBonusl(int level);
+
+	public /* @Nullable */ List<IRunic> getOrderedRunics(boolean includeVanilla);
 
 	public IWeapon.WeaponKind getWeaponKind();
 
@@ -228,7 +232,7 @@ public interface IWeapon extends Item {
 		}
 
 		@Override
-		public float getDamagesBonusPerVanillaLevel(int level) {
+		public float getVanillaDamagesBonusl(int level) {
 			if (level == 0)
 				return 0;
 			else {
@@ -242,6 +246,14 @@ public interface IWeapon extends Item {
 				}
 			}
 			throw Utils.newUnmatchedISE(wk.getCategory());
+		}
+
+		@Override
+		public /* @Nullable */ List<IRunic> getOrderedRunics(boolean includeVanilla) {
+			if (runics == null)
+				return null;
+			else
+				return runics.getOrderedRunics(includeVanilla);
 		}
 
 		@Override

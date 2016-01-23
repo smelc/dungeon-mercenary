@@ -108,7 +108,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 */
 	public static float getSlayingDamageIncrease(IWeapon w, int level) {
 		/* Each slaying level counts as a +3 vanilla level */
-		return w.getDamagesBonusPerVanillaLevel(level * 3);
+		return w.getVanillaDamagesBonusl(level * 3);
 	}
 
 	public static float SLAYING_DEFENSE_MULTIPLIER = 0.33f;
@@ -232,7 +232,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final float sbonus;
 		{
 			/* vanilla bonus */
-			final float vbonus = w == null ? 0 : w.getDamagesBonusPerVanillaLevel(w.getVanillaLevel());
+			final float vbonus = w == null ? 0 : w.getVanillaDamagesBonusl(w.getVanillaLevel());
 			/* slaying bonus */
 			sbonus = w == null ? 0 : getSlayingDamageBonus(attacker, w, attacked);
 			base = getBaseDamage(detail, w) + Math.round(vbonus + sbonus);

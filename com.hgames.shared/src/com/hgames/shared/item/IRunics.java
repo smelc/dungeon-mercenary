@@ -200,10 +200,11 @@ public interface IRunics extends Serializable {
 		public List<IRunic> getOrderedRunics(boolean includeVanilla) {
 			final List<IRunic> result = new ArrayList<IRunic>();
 			for (RunicKind rk : RunicKind.values()) {
-				if (!includeVanilla && rk == RunicKind.VANILLA)
-					continue;
 				for (IRunic r : runics) {
-					if (r.getRunicKind() == rk)
+					final RunicKind here = r.getRunicKind();
+					if (!includeVanilla && here == RunicKind.VANILLA)
+						continue;
+					if (here == rk)
 						result.add(r);
 				}
 			}
