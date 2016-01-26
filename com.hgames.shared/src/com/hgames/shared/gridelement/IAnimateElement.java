@@ -26,6 +26,7 @@ import com.hgames.shared.item.TemporaryEffect;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.monster.MKind;
+import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.player.PlayerAIState;
 import com.hgames.shared.team.ITeam;
 
@@ -460,7 +461,8 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 
 		@Override
 		public String toString() {
-			return name + "(" + getSymbol() + ") at " + x + "," + y + "(" + health + ") " + ais;
+			return name + "(" + getSymbol() + ") at " + x + "," + y + " (" + health + "/" + fullHealth + ") "
+					+ (ais instanceof MonsterAIState ? ais.toString() : "");
 		}
 
 	}

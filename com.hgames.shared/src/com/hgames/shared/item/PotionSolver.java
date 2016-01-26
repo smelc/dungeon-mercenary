@@ -49,10 +49,9 @@ public class PotionSolver extends ItemSolver<Potion> {
 	 */
 	public static int getLifePotionPercentIncrease(IAnimateElement ae) {
 		final int nowFH = ae.getFullHealth();
-		final float ratio = 100 / nowFH;
 		final int nextFH = getLifePotionNextFullHealth(ae);
 		final int increase = nextFH - nowFH;
-		return Math.round(ratio * increase);
+		return Math.round((100 * increase) / nowFH);
 	}
 
 	private final void solve0() {
@@ -89,8 +88,10 @@ public class PotionSolver extends ItemSolver<Potion> {
 			return;
 		}
 		case LIFE: {
-			ae.setHealth(getLifePotionNextFullHealth(ae));
+			final int nfh = getLifePotionNextFullHealth(ae);
 			final int pourcent = getLifePotionPercentIncrease(ae);
+			ae.setFullHealth(nfh);
+			ae.setHealth(nfh);
 			game.writeInInfoPanel(game.getGlobal().messages.yourLifeIncreasesByFooPourcent(pourcent), null);
 			game.putStatusPanel(true, false);
 			return;

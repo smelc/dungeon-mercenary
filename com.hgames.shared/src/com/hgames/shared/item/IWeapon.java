@@ -1,7 +1,5 @@
 package com.hgames.shared.item;
 
-import java.util.List;
-
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
@@ -13,7 +11,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public interface IWeapon extends Item {
+public interface IWeapon extends Item, ItemWithRunics {
 
 	/**
 	 * @return The number of runics on this weapon. Does not count the vanilla
@@ -35,11 +33,7 @@ public interface IWeapon extends Item {
 	 */
 	public/* @Nullable */IRunic getRunicOfKind(IRunic.RunicKind rk);
 
-	public int getVanillaLevel();
-
 	public float getVanillaDamagesBonusl(int level);
-
-	public /* @Nullable */ List<IRunic> getOrderedRunics(boolean includeVanilla);
 
 	public IWeapon.WeaponKind getWeaponKind();
 
@@ -246,14 +240,6 @@ public interface IWeapon extends Item {
 				}
 			}
 			throw Utils.newUnmatchedISE(wk.getCategory());
-		}
-
-		@Override
-		public /* @Nullable */ List<IRunic> getOrderedRunics(boolean includeVanilla) {
-			if (runics == null)
-				return null;
-			else
-				return runics.getOrderedRunics(includeVanilla);
 		}
 
 		@Override

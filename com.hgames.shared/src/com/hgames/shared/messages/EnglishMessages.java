@@ -212,7 +212,7 @@ public class EnglishMessages implements IMessages {
 			String prefix = "A";
 			if (!monster.isEmpty() && isVowel(monster.charAt(0)))
 				prefix += "n";
-			return prefix + monster + " comes " + (down ? "down" : "up from") + " the stairs";
+			return prefix + " " + monster + " comes " + (down ? "down" : "up from") + " the stairs";
 		}
 	}
 
@@ -1150,8 +1150,8 @@ public class EnglishMessages implements IMessages {
 			return "leather armor";
 		case PLATE:
 			return "plate armor";
-		case SCALE_MAIL:
-			return "scale mail";
+		case STUDDED_LEATHER:
+			return "studded leather";
 		case SPLINT_MAIL:
 			return "splint mail";
 		}

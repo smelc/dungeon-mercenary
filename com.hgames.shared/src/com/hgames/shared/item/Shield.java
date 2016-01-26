@@ -11,7 +11,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public interface Shield extends Item {
+public interface Shield extends Item, ItemWithRunics {
 
 	/**
 	 * @return The defense that this shield provides.

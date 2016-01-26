@@ -69,6 +69,10 @@ public class Global {
 	 * @param message
 	 */
 	public static void log(String tag, String message) {
+		if (Tags.RENDER.equals(tag))
+			/* For now */
+			return;
+
 		if (logger == null)
 			System.out.println(tag + ":" + message);
 		else

@@ -389,7 +389,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 * @param defense
 	 * @return A 0 or negative float.
 	 */
-	protected float getHitModifier(int defense) {
+	public static float getHitModifier(int defense) {
 		float diff = 1;
 		for (int i = 0; i < defense; i++)
 			diff *= 0.987;
@@ -453,8 +453,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		if (armor == null)
 			return 0;
 		else {
-			final int vanillaLevel = Item.Util.getLevel(armor, RunicKind.VANILLA);
-			return (armor.getDefense() + vanillaLevel) * /* important */ SHIELD_ARMOR_PARRY_MULTIPLIER;
+			return (armor.getTotalDefense()) * /* important */ SHIELD_ARMOR_PARRY_MULTIPLIER;
 		}
 	}
 

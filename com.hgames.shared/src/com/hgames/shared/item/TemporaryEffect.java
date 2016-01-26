@@ -42,9 +42,10 @@ public class TemporaryEffect implements Serializable {
 		while (it.hasNext()) {
 			final Integer next = it.next();
 			it.remove();
-			if (0 < next)
+			if (1 < next)
 				it.add(next - 1);
 		}
+		assert !inProgress.contains(0);
 	}
 
 	/**

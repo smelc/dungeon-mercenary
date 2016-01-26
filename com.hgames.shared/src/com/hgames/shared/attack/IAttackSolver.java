@@ -114,9 +114,9 @@ public interface IAttackSolver<T> {
 		protected final Set<IAnimateElement> doNotTellKill = new HashSet<IAnimateElement>();
 
 		/* brogue-style, but I'd like to implement a Sil-style */
-		protected final static Boolean ARMOR_DECREASES_HIT_PROBABILITY = Boolean.TRUE;
+		public final static Boolean ARMOR_DECREASES_HIT_PROBABILITY = Boolean.TRUE;
 
-		protected static final int SHIELD_ARMOR_PARRY_MULTIPLIER = 5;
+		public static final int SHIELD_ARMOR_PARRY_MULTIPLIER = 4;
 
 		protected Skeleton(Global global, IAnimateElement attacker) {
 			this.global = global;
@@ -174,7 +174,11 @@ public interface IAttackSolver<T> {
 				if (armor == null || quietus)
 					finalDamage = correctedDamage;
 				else {
-					finalDamage = Math.round(correctedDamage * armor.getArmorKind().getDamageMultiplier());
+					if (ARMOR_DECREASES_HIT_PROBABILITY)
+						finalDamage = correctedDamage;
+					else
+						finalDamage = Math
+								.round(correctedDamage * armor.getArmorKind().getDamageMultiplier());
 				}
 			}
 			if (Global.DEBUG && wounded.isPlayer())

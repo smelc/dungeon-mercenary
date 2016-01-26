@@ -1,6 +1,8 @@
 package com.hgames.shared.item;
 
+import java.util.Collections;
 import java.util.Iterator;
+import java.util.List;
 
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
@@ -118,6 +120,30 @@ public interface Item extends IColorProvider, ItemOrTrap {
 			final IColoredString<T> result = new IColoredString.Impl<T>();
 			result.append(toDraw(), c);
 			return result;
+		}
+
+		public int getVanillaLevel() {
+			if (eligibleToReceiveRunics()) {
+				final IRunics runics = getRunics();
+				if (runics == null)
+					return 0;
+				else {
+					final IRunic vr = runics.getVanillaRunic();
+					return vr == null ? 0 : vr.getLevel();
+				}
+			} else
+				return 0;
+		}
+
+		public List<IRunic> getOrderedRunics(boolean includeVanilla) {
+			if (eligibleToReceiveRunics()) {
+				final IRunics runics = getRunics();
+				if (runics == null)
+					return Collections.emptyList();
+				else
+					return runics.getOrderedRunics(includeVanilla);
+			} else
+				return Collections.emptyList();
 		}
 
 		protected static void presentNonVanillaRunics(IMessages msgs, IColoredString<IColor> buf,

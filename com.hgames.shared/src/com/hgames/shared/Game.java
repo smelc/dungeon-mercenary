@@ -169,39 +169,26 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		switch (imr.getKind()) {
 		case BUMP_ANIMATE:
-			/* FIXME CH Factoriser les 2 branches */
-			if (element.isPlayer()) {
-				final BumpAnimateMoveResolution bamr = (BumpAnimateMoveResolution) imr;
-				final IAnimateElement bumpedInto = bamr.getBumpedInto();
-				if (element.getTeam().equals(bumpedInto.getTeam())) {
+			final BumpAnimateMoveResolution bamr = (BumpAnimateMoveResolution) imr;
+			final IAnimateElement bumpedInto = bamr.getBumpedInto();
+			if (element.getTeam().equals(bumpedInto.getTeam())) {
+				if (player)
 					writeInInfoPanel(global.messages.yourTeammateLikesThisCaress(), null);
-					return false;
-				} else {
-					/* Else 'element' is attacking 'bumpedInto' */
-					/*
-					 * This call may move 'bumpedInto' (if 'element' has a
-					 * weapon of force for example).
-					 */
-					resolve(new ContactAttackSolver<T>(this, element, bumpedInto), true);
-					putMapsForPlayers(false);
-					putStatusPanel(true, true);
-					return true;
-				}
+				/*
+				 * Because monsters should not bump into team members, tell
+				 * caller it did nothing in case of monsters too.
+				 */
+				return false;
 			} else {
-				final BumpAnimateMoveResolution bamv = (BumpAnimateMoveResolution) imr;
-				final IAnimateElement other = bamv.getBumpedInto();
-				if (element.getTeam().equals(other.getTeam()))
-					/*
-					 * Because monsters should not bump into team members, tell
-					 * caller it did nothing.
-					 */
-					return false;
-				else {
-					resolve(new ContactAttackSolver<T>(this, element, other), true);
-					putMapsForPlayers(false);
-					putStatusPanel(true, true);
-					return true;
-				}
+				/* Else 'element' is attacking 'bumpedInto' */
+				/*
+				 * This call may move 'bumpedInto' (if 'element' has a weapon of
+				 * force for example).
+				 */
+				resolve(new ContactAttackSolver<T>(this, element, bumpedInto), true);
+				putMapsForPlayers(false);
+				putStatusPanel(true, true);
+				return true;
 			}
 		case BUMP_INANIMATE: {
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imr;

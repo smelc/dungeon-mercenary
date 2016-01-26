@@ -14,7 +14,7 @@ import squidpony.squidmath.RNG;
 /**
  * @author smelC
  */
-public interface IArmor extends Item {
+public interface IArmor extends Item, ItemWithRunics {
 
 	/**
 	 * @return The number of runics on this armor. Does not count the vanilla
@@ -23,10 +23,16 @@ public interface IArmor extends Item {
 	public int nbRunics();
 
 	/**
-	 * @return The defense that this armor provides. This includes the effect of
-	 *         the vanilla runic.
+	 * @return The defense that this armor provides. This does NOT include the
+	 *         effect of the vanilla runic.
 	 */
 	public int getDefense();
+
+	/**
+	 * @return The defense that this armor provides, including the vanilla
+	 *         runic.
+	 */
+	public int getTotalDefense();
 
 	public ArmorKind getArmorKind();
 
@@ -34,7 +40,7 @@ public interface IArmor extends Item {
 	 * @author smelC
 	 */
 	public static enum ArmorKind {
-		BANDED_MAIL, CHAIN_MAIL, LEATHER, PLATE, SCALE_MAIL, SPLINT_MAIL;
+		BANDED_MAIL, CHAIN_MAIL, LEATHER, PLATE, STUDDED_LEATHER, SPLINT_MAIL;
 
 		/**
 		 * @return The defense that this kind of armor provides.
@@ -53,7 +59,7 @@ public interface IArmor extends Item {
 				return 3;
 			case PLATE:
 				return 11;
-			case SCALE_MAIL:
+			case STUDDED_LEATHER:
 				return 4;
 			case SPLINT_MAIL:
 				return 9;
@@ -155,13 +161,12 @@ public interface IArmor extends Item {
 
 		@Override
 		public int getDefense() {
-			int base = ak.getDefense();
-			if (runics != null) {
-				final IRunic vanillaRunic = runics.getVanillaRunic();
-				if (vanillaRunic != null)
-					base += vanillaRunic.getLevel();
-			}
-			return base;
+			return ak.getDefense();
+		}
+
+		@Override
+		public int getTotalDefense() {
+			return getDefense() + getVanillaLevel();
 		}
 
 		@Override

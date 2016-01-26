@@ -6,8 +6,11 @@ import java.util.List;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.attack.ContactAttackSolver;
+import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.IArmor;
+import com.hgames.shared.item.IArmor.ArmorKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
@@ -16,6 +19,7 @@ import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.IWeaponDamage;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
+import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.PotionSolver;
@@ -40,16 +44,98 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	public List<IColoredString<IColor>> describe(IAnimateElement ae, Item i) {
 		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
 		switch (i.getItemKind()) {
-		case ARMOR:
+		case ARMOR: {
+			final IArmor a = (IArmor) i;
+			final ArmorKind ak = a.getArmorKind();
+			IColoredString<IColor> buf = IColoredString.Impl.create();
+			buf.append("This ", null);
+			final String kind = encloser.presentArmorKind(ak);
+			buf.append(kind, POSITIVE);
+			buf.append(" ", null);
+			switch (ak) {
+			case BANDED_MAIL:
+			case CHAIN_MAIL:
+				buf.append("provides some protection", null);
+				break;
+			case LEATHER:
+				buf.append("provides very basic protection", null);
+				break;
+			case PLATE:
+				buf.append("provides excellent protection", null);
+				break;
+			case STUDDED_LEATHER:
+				buf.append("provides basic protection", null);
+				break;
+			case SPLINT_MAIL:
+				buf.append("provides good protection", null);
+				break;
+			}
+			buf.append(".", null);
+			final int totalDefense = a.getTotalDefense();
+			if (0 < totalDefense) {
+				buf.append("It offers an armor amount of ", null);
+				buf.append('+', PROTECTION);
+				buf.appendInt(totalDefense, PROTECTION);
+				final int boost = totalDefense - a.getDefense();
+				if (0 < boost) {
+					buf.append(" (including ", null);
+					buf.append('+', PROTECTION);
+					buf.appendInt(boost, PROTECTION);
+					buf.append(" from its defense boost) ", null);
+				}
+				if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
+					final int hm = getHitProbaReduction(totalDefense);
+					if (0 < hm) {
+						buf.append(" i.e. ", null);
+						buf.appendInt(hm, PROTECTION);
+						buf.append('%', PROTECTION);
+						buf.append(" hit probability reduction", null);
+					}
+				} else {
+					buf.append(" i.e. ", null);
+					buf.appendInt(getDamagesReduction(ak, totalDefense), PROTECTION);
+					buf.append('%', PROTECTION);
+					buf.append(" damages reduction", null);
+				}
+				buf.append(".", null);
+				if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
+					buf.append(" ", null);
+					describeHitProbaFromDefenseBoost(buf, totalDefense, true);
+				} else {
+					buf.append(" Boosting this armor would reduce ", null);
+					buf.append("damages by ", null);
+					buf.appendInt(getDamagesReduction(ak, totalDefense + 1), PROTECTION);
+					buf.append('%', PROTECTION);
+				}
+				buf.append(".", null);
+			}
+			result.add(buf);
+			final List<IRunic> orderedRunics = a.getOrderedRunics(false);
+			if (orderedRunics.isEmpty()) {
+				final int vanillaLevel = a.getVanillaLevel();
+				if (vanillaLevel == 0) {
+					/* Tell runics probability */
+					/* Jump line */
+					result.add(IColoredString.Impl.<IColor> create());
+					buf = IColoredString.Impl.<IColor> create();
+					describeRunicsLikeliness(buf, ItemKind.ARMOR, a.getArmorKind().getRunicsLikeliness());
+					result.add(buf);
+				}
+			} else {
+				/* Describe fancy runics */
+				describeFancyRunicsOnArmorOrShield(result, true, a);
+			}
 			break;
+		}
 		case POTION: {
 			final Potion p = (Potion) i;
-			switch (p.getPotionKind()) {
+			final PotionKind pk = p.getPotionKind();
+			switch (pk) {
 			case FURY: {
 				IColoredString<IColor> buf = IColoredString.Impl.create();
 				final int furyLevel = ae.getAttributes().getFuryLevel();
 				buf.append("This potion of ", null);
-				buf.append("fury", PotionKind.FURY.toIColor());
+				buf.append(encloser.presentPotionKind(pk), PotionKind.FURY.toIColor());
 				buf.append(
 						"'s recipe got lost in the mists of time. Legends say that it was known by the first barbarians that conquered this land. ",
 						null);
@@ -95,7 +181,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			case HEALTH: {
 				IColoredString<IColor> buf = IColoredString.Impl.create();
 				buf.append("Potions of ", null);
-				buf.append("health", PotionKind.HEALTH.toIColor());
+				buf.append(encloser.presentPotionKind(pk), PotionKind.HEALTH.toIColor());
 				buf.append(
 						" have saved countless lifes in history. Serious groups of mercenaries always feature (or detain..) a priest that knows how to brew them.",
 						null);
@@ -112,7 +198,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			case LIFE: {
 				IColoredString<IColor> buf = IColoredString.Impl.create();
 				buf.append("This potion of ", null);
-				buf.append("life", PotionKind.LIFE.toIColor());
+				buf.append(encloser.presentPotionKind(pk), PotionKind.LIFE.toIColor());
 				buf.append(
 						" is a precious gift, whose recipe comes from the northern tribes. It is usually brewed for kings and heroes before the most dangerous battles.",
 						null);
@@ -162,13 +248,19 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			final /* @Nullable */ IRunics runics = shield.getRunics();
 			buf.append(". It offers a protection ratio of ", null);
 			final int boost = runics == null ? 0 : runics.getVanillaRunic().getLevel();
-			buf.appendInt(shield.getShieldKind().getDefense() + boost, PROTECTION);
+			final int totalDefense = shield.getShieldKind().getDefense() + boost;
+			buf.appendInt(totalDefense, PROTECTION);
 			if (0 < boost) {
-				buf.append(" (including ", null);
+				buf.append(" (boost contributes ", null);
 				buf.append('+', DAMAGES);
 				buf.appendInt(boost, DAMAGES);
-				buf.append(" from its defense boost)", null);
+				buf.append(")", null);
 			}
+			buf.append(" i.e. it reduces hit probability by ", null);
+			buf.appendInt(getHitProbaReduction(totalDefense), PROTECTION);
+			buf.append('%', PROTECTION);
+			buf.append(". ", null);
+			describeHitProbaFromDefenseBoost(buf, totalDefense, false);
 			buf.append(".", null);
 			result.add(buf);
 			final List<IRunic> nonVanillas = runics == null ? null : runics.getOrderedRunics(false);
@@ -183,45 +275,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					result.add(buf);
 				}
 			} else {
-				/* Some runics, describe them */
-				final int nbnv = nonVanillas.size();
-				final String prefix;
-				if (1 < nbnv) {
-					buf = IColoredString.Impl.<IColor> create();
-					/* Jump a line */
-					result.add(IColoredString.Impl.<IColor> create());
-					buf.append("This shield has ", null);
-					buf.appendInt(nbnv, POSITIVE);
-					buf.append(" different runics. Every runic can trigger when you ", null);
-					buf.append("parry a blow", POSITIVE);
-					buf.append(" with this shield.", null);
-					result.add(buf);
-					prefix = "The ";
-				} else {
-					prefix = "Its ";
-				}
-				for (IRunic nonVanilla : nonVanillas) {
-					final int level = nonVanilla.getLevel();
-					if (level == 0)
-						/* Should not happen */
-						continue;
-					/* Jump a line */
-					result.add(IColoredString.Impl.<IColor> create());
-					buf = IColoredString.Impl.<IColor> create(prefix, null);
-					final RunicKind rk = nonVanilla.getRunicKind();
-					describeRunicsProbability(buf, level, rk);
-					if (nbnv == 1) {
-						buf.append(" when you ", null);
-						buf.append("parry a blow", POSITIVE);
-						buf.append(" with this shield.", null);
-					} else
-						buf.append(".", null);
-
-					buf.append(" When it triggers, ", null);
-					describeRunic(shield, buf, nonVanilla, level);
-					buf.append(".", null);
-					result.add(buf);
-				}
+				describeFancyRunicsOnArmorOrShield(result, false, shield);
 			}
 			break;
 		}
@@ -237,7 +291,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(kind, POSITIVE);
 				buf.append("is perfect to deal with groups of monsters. When you swing it, ", null);
 				buf.append("you hit all adjacent enemies", POSITIVE);
-				buf.append("at once!", null);
+				buf.append(" at once!", null);
 				break;
 			case GREAT_AXE:
 				kind = "great axe";
@@ -246,7 +300,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 						" is one of the most deadly weapons! It is perfect to deal with groups of monsters. When you swing it, ",
 						null);
 				buf.append("you hit all adjacent enemies", POSITIVE);
-				buf.append("at once!", null);
+				buf.append(" at once!", null);
 				break;
 			case DAGGER:
 				kind = "dagger";
@@ -283,7 +337,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				kind = "warhammer";
 				buf.append(kind, POSITIVE);
 				buf.append(
-						" is one of the most deadly weapons! Only the best warriors usually wield it. A well-placed smash can crush the most fearsome opponent.",
+						" is one of the most deadly weapons! Only the best warriors usually wield it. A well-placed smash can crush the most fearsome opponent:",
 						null);
 				break;
 			}
@@ -294,39 +348,41 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(" It deals ", null);
 				describeDamage(buf, iwd.getMin() + bonus, iwd.getMax() + bonus);
 				if (0 < vanillaLevel) {
-					buf.append(" (including ", null);
+					buf.append(" (boost contributes ", null);
 					buf.append('+', DAMAGES);
 					buf.appendInt(bonus, DAMAGES);
-					buf.append(" from its boost)", null);
+					buf.append(")", null);
 				}
 				buf.append(".", null);
 				final int parry = w.getParry();
+				final int totalDefense = parry + vanillaLevel;
 				if (0 < parry) {
-					buf.append(" Because it is perfectly fitted for parying blows, it provides a ", null);
+					buf.append(" Because it is perfectly fitted for parrying blows, its ", null);
 					buf.append('+', PROTECTION);
 					buf.appendInt(parry + vanillaLevel, PROTECTION);
 					buf.append(" armor bonus", null);
 					if (0 < vanillaLevel) {
-						buf.append(" (including ", null);
+						buf.append(" (boost contributes ", null);
 						buf.append('+', PROTECTION);
 						buf.appendInt(vanillaLevel, PROTECTION);
-						buf.append(" from its boost)", null);
+						buf.append(")", null);
 					}
+					buf.append(" reduces hit probability by ", null);
+					buf.appendInt(getHitProbaReduction(totalDefense), PROTECTION);
+					buf.append('%', PROTECTION);
 					buf.append(".", null);
 				}
-				buf.append(" Boosting this " + kind + "'s would provide ", null);
+				buf.append(" Boosting this " + kind + " would provide ", null);
 				buf.append('+', DAMAGES);
 				final float f = w.getVanillaDamagesBonusl(1);
 				buf.appendFloat(f, DAMAGES);
 				buf.append(" damage" + (f == 1 ? "" : "s"), null);
 				if (0 < parry) {
-					buf.append(" and ", null);
-					buf.append('+', PROTECTION);
-					buf.appendInt(parry, PROTECTION);
-					buf.append(" armor.", null);
+					buf.append(" and reduce hit probability by ", null);
+					buf.appendInt(getHitProbaReduction(totalDefense + 1), PROTECTION);
+					buf.append('%', PROTECTION);
 				}
-				else
-					buf.append(".", null);
+				buf.append(".", null);
 			}
 			result.add(buf);
 			final List<IRunic> orderedRunics = w.getOrderedRunics(false);
@@ -374,6 +430,58 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		}
 		return result;
+	}
+
+	private void describeFancyRunicsOnArmorOrShield(final List<IColoredString<IColor>> result,
+			boolean armorOrShield, ItemWithRunics item) {
+		final List<IRunic> nonVanillas = item.getOrderedRunics(false);
+		IColoredString<IColor> buf;
+		/* Some runics, describe them */
+		final int nbnv = nonVanillas.size();
+		final String prefix;
+		final String kind = armorOrShield ? "armor" : "shield";
+		if (1 < nbnv) {
+			buf = IColoredString.Impl.<IColor> create();
+			/* Jump a line */
+			result.add(IColoredString.Impl.<IColor> create());
+			buf.append("This " + kind + " has ", null);
+			buf.appendInt(nbnv, POSITIVE);
+			buf.append(" different runics. Every runic can trigger when ", null);
+			if (armorOrShield) {
+				buf.append("your armor", null);
+				buf.append(" is hit", DAMAGES);
+				buf.append(".", null);
+			} else {
+				buf.append("you parry a blow", POSITIVE);
+				buf.append(" with this shield.", null);
+			}
+			result.add(buf);
+			prefix = "The ";
+		} else {
+			prefix = "Its ";
+		}
+		for (IRunic nonVanilla : nonVanillas) {
+			final int level = nonVanilla.getLevel();
+			if (level == 0)
+				/* Should not happen */
+				continue;
+			/* Jump a line */
+			result.add(IColoredString.Impl.<IColor> create());
+			buf = IColoredString.Impl.<IColor> create(prefix, null);
+			final RunicKind rk = nonVanilla.getRunicKind();
+			describeRunicsProbability(buf, level, rk);
+			if (nbnv == 1) {
+				buf.append(" when you ", null);
+				buf.append("parry a blow", POSITIVE);
+				buf.append(" with this shield.", null);
+			} else
+				buf.append(".", null);
+
+			buf.append(" When it triggers, ", null);
+			describeRunic(item, buf, nonVanilla, level);
+			buf.append(".", null);
+			result.add(buf);
+		}
 	}
 
 	private void describeRunic(Item item, IColoredString<IColor> buf, IRunic nonVanilla, int level) {
@@ -446,7 +554,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.appendInt(likeliness, POSITIVE);
 		buf.append('%', POSITIVE);
 		buf.append(" chance to ", null);
-		buf.append("have at least one runic.", POSITIVE);
+		buf.append("have a runic", POSITIVE);
+		buf.append(".", null);
 	}
 
 	/**
@@ -490,7 +599,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		if (attackOrDefense) {
 			final IWeapon w = (IWeapon) item;
-			buf.append(", this weapon gets a ", color);
+			buf.append(", this weapon gets a ", null);
 			buf.append("+", DAMAGES);
 			buf.appendInt(Math.round(ContactAttackSolver.getSlayingDamageIncrease(w, level)), DAMAGES);
 			buf.append(" damages bonus (boosting it would increase the bonus to ", null);
@@ -511,8 +620,15 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	private void describeVampirism(IColoredString<IColor> buf, final int level, boolean attack) {
 		buf.append("at most ", null);
-		buf.appendInt(ContactAttackSolver.getSuckedDamages(level, -1), DAMAGES);
-		buf.append(" are transferred from the " + (attack ? "adversary" : "attacker") + " to you", null);
+		final int sucked = ContactAttackSolver.getSuckedDamages(level, -1);
+		/*
+		 * Give -1, always considering this is a defensive move, because for an
+		 * attack; the sucked damages is capped by the level anyway (like for
+		 * defense), and it'll be the bound.
+		 */
+		buf.appendInt(sucked, DAMAGES);
+		buf.append(" " + (sucked == 1 ? "is" : "are") + " ", null);
+		buf.append(" transferred from the " + (attack ? "adversary" : "attacker") + " to you", null);
 		buf.append(" (boosting it would increase that to ", null);
 		buf.appendInt(ContactAttackSolver.getSuckedDamages(level + 1, -1), DAMAGES);
 		buf.append(")", null);
@@ -607,6 +723,14 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 	}
 
+	private void describeHitProbaFromDefenseBoost(IColoredString<IColor> buf, int totalDefense,
+			boolean armorOrShield) {
+		buf.append("Boosting this " + (armorOrShield ? "armor" : "shield") + " would reduce ", null);
+		buf.append("hit probability by ", null);
+		buf.appendInt(getHitProbaReduction(totalDefense + 1), PROTECTION);
+		buf.append('%', PROTECTION);
+	}
+
 	private void addRange(IColoredString<IColor> buf, IWeaponDamage iwd) {
 		final int min = iwd.getMin();
 		final int max = iwd.getMax();
@@ -623,5 +747,19 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append("-", null);
 			buf.appendInt(max, DAMAGES);
 		}
+	}
+
+	private int getHitProbaReduction(int totalDefense) {
+		float hm = ContactAttackSolver
+				.getHitModifier(totalDefense * IAttackSolver.Skeleton.SHIELD_ARMOR_PARRY_MULTIPLIER);
+		if (0 != hm) {
+			hm = hm * 100;
+			return Math.abs(Math.round(hm));
+		} else
+			return 0;
+	}
+
+	private int getDamagesReduction(final ArmorKind ak, int totalDefense) {
+		return Math.round(totalDefense * ak.getDamageMultiplier() * 100);
 	}
 }
