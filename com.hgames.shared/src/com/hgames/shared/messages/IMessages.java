@@ -128,6 +128,8 @@ public interface IMessages {
 
 	public String youLooseYourWayAlongTheStairs();
 
+	public String youreInWaterUntilTheKnees();
+
 	public String depth(int depth);
 
 	/**

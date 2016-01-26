@@ -5,14 +5,12 @@ import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 
-import com.hgames.shared.Global;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Item.ItemCategory;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.level.Level;
 
-import squidpony.SquidTags;
 import squidpony.squidmath.RNG;
 
 /**
@@ -136,19 +134,21 @@ public interface IItemGenerator {
 		private/* @Nullable */IRunics getRunics0(RNG stable, int likeliness) {
 			int ceil = 101;
 			int i = 0;
-			if (Global.DEBUG)
-				Global.log(SquidTags.GENERATION, "Chance to have a runic: " + likeliness + "/" + ceil);
+			// if (Global.DEBUG)
+			// Global.log(SquidTags.GENERATION, "Chance to have a runic: " +
+			// likeliness + "/" + ceil);
 			int roll = stable.nextInt(ceil);
-			if (Global.DEBUG)
-				Global.log(SquidTags.GENERATION, "Roll: " + roll);
+			// if (Global.DEBUG)
+			// Global.log(SquidTags.GENERATION, "Roll: " + roll);
 			while (roll <= likeliness) {
 				ceil *= 10;
 				i++;
-				if (Global.DEBUG)
-					Global.log(SquidTags.GENERATION, "Chance to have a runic: " + likeliness + "/" + ceil);
+				// if (Global.DEBUG)
+				// Global.log(SquidTags.GENERATION, "Chance to have a runic: " +
+				// likeliness + "/" + ceil);
 				roll = stable.nextInt(ceil);
-				if (Global.DEBUG)
-					Global.log(SquidTags.GENERATION, "Roll: " + roll);
+				// if (Global.DEBUG)
+				// Global.log(SquidTags.GENERATION, "Roll: " + roll);
 			}
 			return i == 0 ? null : new IRunics.Impl(getRunics(stable, i));
 		}

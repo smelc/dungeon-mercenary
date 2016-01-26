@@ -1,5 +1,7 @@
 package com.hgames.gdx;
 
+import java.util.Set;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
@@ -83,6 +85,8 @@ public final class GDXGame extends Game<Color> {
 	protected InputProcessor inputProcessor;
 
 	protected final MenusManager menus;
+
+	protected double perlinCounter = 0d;
 
 	public GDXGame(GameScreen gameScreen, GameInput<Color> gi, /* @Nullable */Save save)
 			throws UnbuildableLevel {
@@ -175,6 +179,20 @@ public final class GDXGame extends Game<Color> {
 		if (rNeeds.infoPanel) {
 			Global.logIfDebug(Tags.RENDER, "Putting info panel");
 			infoPanel.put();
+		}
+
+		if (current != null) {
+			/* Do stuff that needs to be done at each frame: render water */
+			final Set<Coord> water = current.getWater();
+			if (!water.isEmpty() && !players.isEmpty()) {
+				perlinCounter += delta * 15;
+				final boolean upd = current.updatePerlinSensitiveData(global, perlinCounter, players.get(0));
+				if (upd) {
+					putMapsForPlayers(true);
+					/* Schedule update */
+					rNeeds.stage |= true;
+				}
+			}
 		}
 
 		if (rNeeds.hasSomething()) {

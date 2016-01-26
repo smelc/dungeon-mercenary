@@ -50,6 +50,8 @@ public interface ILevelColors<C> {
 
 	public List<C> getWaters(Layer layer);
 
+	public C getWater(Layer layer, int i);
+
 	/**
 	 * A basic implementation of {@link ILevelColors}.
 	 * 
@@ -65,7 +67,8 @@ public interface ILevelColors<C> {
 
 		protected final List<C> healths;
 
-		protected final List<C> waters;
+		protected final List<C> watersBG;
+		protected final List<C> watersFG;
 
 		/**
 		 * @param wallsFG
@@ -78,16 +81,18 @@ public interface ILevelColors<C> {
 		 *            The colors of grasses (see {@link LiquidOrPlant}).
 		 * @param healths
 		 *            The colors for health bars.
-		 * @param waters
+		 * @param watersBG
+		 * @param watersFG
 		 */
 		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<C> grasses, List<C> healths,
-				List<C> waters) {
+				List<C> watersBG, List<C> watersFG) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
 			this.grasses = grasses;
 			this.healths = healths;
-			this.waters = waters;
+			this.watersBG = watersBG;
+			this.watersFG = watersFG;
 		}
 
 		@Override
@@ -121,8 +126,21 @@ public interface ILevelColors<C> {
 		}
 
 		@Override
-		public List<C> getWaters(Layer __) {
-			return waters;
+		public List<C> getWaters(Layer l) {
+			switch (l) {
+			case BG:
+				return watersBG;
+			case FG:
+				return watersFG;
+			}
+			throw Utils.newUnmatchedISE(l);
+		}
+
+		@Override
+		public C getWater(Layer l, int i) {
+			final List<C> waters = getWaters(l);
+			final int sz = waters.size();
+			return waters.get(i < sz ? i : i % sz);
 		}
 
 	}
@@ -146,7 +164,8 @@ public interface ILevelColors<C> {
 
 		public final List<IColor> healths;
 
-		public final List<IColor> waters;
+		public final List<IColor> watersBG;
+		public final List<IColor> watersFG;
 
 		/**
 		 * A fresh empty builder.
@@ -172,12 +191,18 @@ public interface ILevelColors<C> {
 						new IColor.Impl(prev.getRed() - rdec, prev.getGreen() - odec, prev.getBlue() - odec));
 			}
 
-			this.waters = new ArrayList<IColor>(4);
-			waters.add(new IColor.Impl(28, 43, 137));
-			waters.add(new IColor.Impl(45, 66, 153));
-			waters.add(new IColor.Impl(48, 58, 147));
-			waters.add(new IColor.Impl(17, 38, 112));
-			waters.add(new IColor.Impl(30, 35, 135));
+			this.watersBG = new ArrayList<IColor>(5);
+			watersBG.add(new IColor.Impl(28, 43, 137));
+			watersBG.add(new IColor.Impl(45, 66, 153));
+			watersBG.add(new IColor.Impl(48, 58, 147));
+			watersBG.add(new IColor.Impl(17, 38, 112));
+			watersBG.add(new IColor.Impl(30, 35, 135));
+
+			// Essai avec des couleurs plus claires
+			this.watersFG = watersBG; // new ArrayList<IColor>(5);
+			// watersFG.add(new IColor.Impl(51, 221, 223));
+			// watersFG.add(new IColor.Impl(64, 174, 175));
+			// watersFG.add(new IColor.Impl(31, 200, 201));
 		}
 
 		public static Builder mean(Builder l, int lweight, Builder r, int rweight) {

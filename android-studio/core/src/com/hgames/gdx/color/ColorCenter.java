@@ -22,6 +22,15 @@ public class ColorCenter extends HColorCenter.Skeleton<Color> {
 	}
 
 	@Override
+	public Color getNoisy(Color t, float noise, boolean changeAlpha) {
+		if (noise == 0)
+			return t;
+		else
+			/* Color's constructor does clamping */
+			return new Color(t.r + noise, t.g + noise, t.b + noise, changeAlpha ? t.a + noise : t.a);
+	}
+
+	@Override
 	public int getRed(Color c) {
 		return Math.round(c.r * 255f);
 	}

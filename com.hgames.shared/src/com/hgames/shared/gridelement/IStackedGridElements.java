@@ -39,7 +39,7 @@ public interface IStackedGridElements extends Serializable {
 	public char toDraw(IGridConfiguration config);
 
 	/**
-	 * @return The element from which the foreground color must be
+	 * @return The element from which the foreground color must be drawn
 	 */
 	public/* @Nullable */IColorProvider getFGColorProvider();
 
@@ -97,6 +97,8 @@ public interface IStackedGridElements extends Serializable {
 	public boolean isStair();
 
 	public boolean isWall();
+
+	public boolean hasLiquid();
 
 	public Kind getKind();
 
@@ -551,6 +553,23 @@ public interface IStackedGridElements extends Serializable {
 			return false;
 		}
 
+		@Override
+		public boolean hasLiquid() {
+			if (lop == null)
+				return false;
+			else {
+				switch (lop.kind) {
+				case GRASS:
+					return false;
+				case LAVA:
+				case MUD:
+				case WATER:
+					return true;
+				}
+				throw Utils.newUnmatchedISE(lop.kind);
+			}
+		}
+
 		protected int getNbElements() {
 			int result = 0;
 			if (above != null)
@@ -717,6 +736,11 @@ public interface IStackedGridElements extends Serializable {
 		@Override
 		public boolean isStair() {
 			return ge.getInanimateKind().isStair();
+		}
+
+		@Override
+		public final boolean hasLiquid() {
+			return false;
 		}
 
 		@Override

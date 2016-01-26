@@ -1,26 +1,47 @@
 package com.hgames.shared.andmyaxe;
 
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
+
 import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.level.Level;
 import com.hgames.shared.level.MapGenerator;
 
 import squidpony.SquidTags;
+import squidpony.squidgrid.Spill;
 import squidpony.squidgrid.mapping.DungeonGenerator;
+import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.MixedGenerator;
 import squidpony.squidgrid.mapping.styled.TilesetType;
+import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 /**
+ * The map generator for <em>Dungeon Mercenary</em>.
+ * 
  * @author smelC
  */
-public class AMAMapGenerator implements MapGenerator {
+public class DMMapGenerator implements MapGenerator {
+
+	protected final RNG stable;
+
+	public DMMapGenerator(RNG stable) {
+		this.stable = stable;
+	}
 
 	@Override
-	public char[][] getRawMap(RNG stable, int depth) {
+	public char[][] getRawMap(IGridConfiguration config, int depth) {
 		final int width = SizeManager.MAP_WIDTH;
 		final int height = SizeManager.MAP_HEIGHT;
 		final DungeonGenerator dg = new DungeonGenerator(width, height);
-		dg.addWater(getWaterPercentage());
+		final int wp = getWaterPercentage(depth);
+		if (0 < wp && Global.DEBUG)
+			Global.log(SquidTags.GENERATION, "Water percentage: " + wp);
+		/* nah SquidLib's genrator for water sucks */
+		// dg.addWater(wp);
 		dg.addGrass(getGrassPercentage(depth));
 		dg.addDoors(getDoorsPercentage(depth), true);
 		final char[][] baseMap;
@@ -34,7 +55,55 @@ public class AMAMapGenerator implements MapGenerator {
 			baseMap = mg.generate();
 		} else
 			baseMap = null;
-		return baseMap == null ? dg.generate(getTilesetType(depth)) : dg.generate(baseMap);
+		final char[][] result = baseMap == null ? dg.generate(getTilesetType(depth)) : dg.generate(baseMap);
+		if (wp == 0)
+			return result;
+
+		/* Generate water */
+		final int islands = wp / 10;
+		final Spill spill = new Spill();
+		spill.addImpassableChar(config.getGrass());
+		spill.initialize(result);
+		final int volume = (nonWallsCells(config, result) * wp) / 100;
+		final char water = config.getWater();
+		final Set<Character> acceptable = new HashSet<Character>(1);
+		acceptable.add(config.getEmpty());
+		for (int i = 0; i < islands; i++) {
+			final Coord start = DungeonUtility.getRandomCell(stable, result, acceptable, 32);
+			if (start != null) {
+				final Collection<Coord> spilled = spill.start(start, volume, null);
+				if (!spilled.isEmpty() && Global.DEBUG) {
+					Global.log(SquidTags.GENERATION,
+							"Generating spill of size " + spilled.size() + " (requested " + volume + ")");
+				}
+				for (Coord c : spilled) {
+					final int x = c.x;
+					final int y = c.y;
+					result[x][y] = water;
+					if (i < islands - 1) {
+						/* Still a roll, update the Spill's physical map */
+						spill.physicalMap[x][y] = false;
+					}
+				}
+			}
+		}
+
+		return result;
+	}
+
+	private static int nonWallsCells(IGridConfiguration config, char[][] raw) {
+		final int width = raw.length;
+		final int height = width == 0 ? 0 : raw[0].length;
+
+		int result = 0;
+
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++)
+				if (!config.isWall(raw[x][y]))
+					result++;
+		}
+
+		return result;
 	}
 
 	@Override
@@ -43,15 +112,23 @@ public class AMAMapGenerator implements MapGenerator {
 			return TilesetType.DEFAULT_DUNGEON;
 		else if (depth <= 6) {
 			Global.log(SquidTags.GENERATION,
-					"Unexpected state in " + getClass().getSimpleName() + "#getTilesetType");
+					"Unexpected state in " + getClass().getSimpleName() + "::getTilesetType");
 			return TilesetType.DEFAULT_DUNGEON;
 		} else
 			return TilesetType.DEFAULT_DUNGEON;
 	}
 
 	@Override
-	public int getWaterPercentage() {
-		return 0;
+	public int getWaterPercentage(int depth) {
+		if (Level.STARTING_DEPTH == depth)
+			/* There's always water at depth 1 */
+			return 10;
+		else {
+			if (stable.nextBoolean())
+				return 11 + stable.nextInt(20);
+			else
+				return 0;
+		}
 	}
 
 	@Override

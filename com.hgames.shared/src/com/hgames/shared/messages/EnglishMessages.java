@@ -199,6 +199,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youreInWaterUntilTheKnees() {
+		return "You're in water until the knees";
+	}
+
+	@Override
 	public String depth(int depth) {
 		return "Depth " + depth;
 	}

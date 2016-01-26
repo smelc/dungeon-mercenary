@@ -14,15 +14,20 @@ public class LiquidOrPlant implements IColorProvider, Serializable {
 	public final Kind kind;
 
 	/**
-	 * Some value, that makes sense w.r.t. {@link #kind}. For the grass, it goes
-	 * from 0 (inclusive) to 9 (inclusive); the larger the it, the more trampled
-	 * under foot the grass is.
+	 * Some value, that makes sense w.r.t. {@link #kind}.
+	 * 
+	 * <ul>
+	 * <li>For grass, it goes from 0 (inclusive) to 9 (inclusive); the larger
+	 * the it, the more trampled under foot the grass is.</li>
+	 * <li>For water, it goes from 0 (inclusive) to 4 (inclusive), indicating
+	 * different colors.</li>
+	 * </ul>
 	 */
 	public final int i;
 
 	public static final LiquidOrPlant[] GRASSES;
 
-	public static final LiquidOrPlant WATER = new LiquidOrPlant(Kind.WATER, 0);
+	public static final LiquidOrPlant[] WATERS = new LiquidOrPlant[5];
 
 	private static final long serialVersionUID = -3727801529660622831L;
 
@@ -30,6 +35,8 @@ public class LiquidOrPlant implements IColorProvider, Serializable {
 		GRASSES = new LiquidOrPlant[10];
 		for (int i = 0; i < GRASSES.length; i++)
 			GRASSES[i] = new LiquidOrPlant(Kind.GRASS, i);
+		for (int i = 0; i < WATERS.length; i++)
+			WATERS[i] = new LiquidOrPlant(Kind.WATER, i);
 	}
 
 	private LiquidOrPlant(Kind kind, int i) {
@@ -51,7 +58,7 @@ public class LiquidOrPlant implements IColorProvider, Serializable {
 	 * @author smelC
 	 */
 	public static enum Kind {
-		GRASS, LAVA, MUD, @SuppressWarnings("hiding") WATER;
+		GRASS, LAVA, MUD, WATER;
 	}
 
 }

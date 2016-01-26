@@ -15,7 +15,7 @@ import squidpony.squidmath.RNG;
  */
 public interface LevelGenerator {
 
-	public char[][] getRawMap(RNG stable, int depth);
+	public char[][] getRawMap(RNG stable, IGridConfiguration config, int depth);
 
 	/**
 	 * @param depth

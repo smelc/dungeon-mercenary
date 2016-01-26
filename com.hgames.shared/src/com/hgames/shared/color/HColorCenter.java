@@ -37,6 +37,14 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 	/**
 	 * @param t
+	 * @param noise
+	 *            A float in-between -1 and 1.
+	 * @param changeAlpha
+	 */
+	public T getNoisy(T t, float noise, boolean changeAlpha);
+
+	/**
+	 * @param t
 	 * @return The color corresponding to {@code t}.
 	 */
 	public IColor toIColor(T t);
@@ -254,9 +262,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				final LiquidOrPlant lop = (LiquidOrPlant) icp.toIColorProvider();
 				switch (lop.kind) {
 				case GRASS:
-					return getLevelColors().getGrass(lop.i);
+					return levelColors.getGrass(lop.i);
 				case WATER:
-					return detail.getRandomElement(levelColors.getWaters(Layer.FG));
+					return levelColors.getWater(Layer.FG, lop.i);
 				case LAVA:
 				case MUD:
 					throw new IllegalStateException("TODO CH Implement me");
@@ -345,7 +353,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public void setLevelColors(ILevelColors.Builder igc) {
 			this.levelColors = new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
-					copyOf(igc.empty), copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.waters));
+					copyOf(igc.empty), copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.watersBG),
+					copyOf(igc.watersFG));
 		}
 
 		@Override
@@ -386,6 +395,15 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		protected T getUniformNoAlpha(int i) {
 			return get(i, i, i);
+		}
+
+		protected int clamp(int base) {
+			if (base < 0)
+				return 0;
+			else if (255 < base)
+				return 255;
+			else
+				return base;
 		}
 
 		private T getAEColor(IAnimateElement ae) {

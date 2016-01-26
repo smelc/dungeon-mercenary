@@ -38,6 +38,8 @@ public interface IGridConfiguration extends Serializable {
 
 	public boolean isWater(char c);
 
+	public boolean isPerlinSensitive(char c);
+
 	public char getDoor();
 
 	/**
@@ -91,6 +93,11 @@ public interface IGridConfiguration extends Serializable {
 		public boolean isWater(char c) {
 			/* Squidlib's convention */
 			return c == getWater();
+		}
+
+		@Override
+		public boolean isPerlinSensitive(char c) {
+			return isWater(c) || isShallowWater(c);
 		}
 
 		@Override

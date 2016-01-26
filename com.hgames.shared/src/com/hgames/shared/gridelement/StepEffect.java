@@ -5,6 +5,7 @@ import java.io.Serializable;
 import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Grid;
+import com.hgames.shared.gridelement.LiquidOrPlant.Kind;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.player.PlayerAIState;
 
@@ -18,6 +19,8 @@ import squidpony.squidmath.Coord;
 public class StepEffect implements Serializable {
 
 	protected final Grid grid;
+
+	protected boolean onWaterBefore;
 
 	private static final long serialVersionUID = 2004741343557672601L;
 
@@ -34,17 +37,24 @@ public class StepEffect implements Serializable {
 	 *            A valid move for {@code ae}.
 	 */
 	public void preMove(IGame<?> game, IAnimateElement ae, Coord cdest) {
-		if (!ae.isPlayer())
-			return;
-
-		final IStackedGridElements sge = grid.getMap()[cdest.x][cdest.y];
+		final IStackedGridElements[][] map = grid.getMap();
+		final IStackedGridElements sge = map[cdest.x][cdest.y];
 		/* Holds, because an element cannot be on a wall */
 		assert !sge.isWall();
 
 		final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+		{
+			final Coord cnow = ae.toCoord();
+			final IStackedGridElements.Stackable now = (IStackedGridElements.Stackable) map[cnow.x][cnow.y];
+			final LiquidOrPlant nlop = now.getLiquidOrPlant();
+			onWaterBefore = nlop != null && nlop.kind == Kind.WATER;
+		}
+
 		final LiquidOrPlant lop = stack.getLiquidOrPlant();
-		if (lop == null)
+
+		if (!ae.isPlayer() || lop == null)
 			return;
+
 		switch (lop.kind) {
 		case GRASS:
 			if (1 < game.getCurrentLevel().getDepth())
@@ -70,6 +80,7 @@ public class StepEffect implements Serializable {
 				game.writeInInfoPanel(msgs.someoneSteppedOnGrass(level - 1), null);
 			return;
 		case LAVA:
+			return;
 		case MUD:
 		case WATER:
 			return;
@@ -80,11 +91,12 @@ public class StepEffect implements Serializable {
 	/**
 	 * Callback done right after {@code ae} move.
 	 * 
+	 * @param game
 	 * @param ae
 	 * @param cdest
 	 *            The move's destination.
 	 */
-	public void postMove(IAnimateElement ae, Coord cdest) {
+	public void postMove(IGame<?> game, IAnimateElement ae, Coord cdest) {
 		/* Count stepping on grass, if any */
 
 		final IStackedGridElements sge = grid.getMap()[cdest.x][cdest.y];
@@ -101,6 +113,12 @@ public class StepEffect implements Serializable {
 				pas.recordMove(aec.toGoTo(cdest));
 			} else
 				pas.stopCharge();
+
+			final LiquidOrPlant lop = stack.getLiquidOrPlant();
+
+			if (!onWaterBefore && lop != null && lop.kind == Kind.WATER)
+				/* Not on water before and on water now */
+				game.writeInInfoPanel(game.getGlobal().messages.youreInWaterUntilTheKnees(), null);
 		}
 	}
 

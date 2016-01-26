@@ -1,18 +1,19 @@
 package com.hgames.shared.level;
 
+import com.hgames.shared.grid.IGridConfiguration;
+
 import squidpony.squidgrid.mapping.styled.TilesetType;
-import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
  */
 public interface MapGenerator {
 
-	public char[][] getRawMap(RNG stable, int depth);
+	public char[][] getRawMap(IGridConfiguration config, int depth);
 
 	public /*@Nullable*/ TilesetType getTilesetType(int depth);
 
-	public int getWaterPercentage();
+	public int getWaterPercentage(int depth);
 
 	public int getGrassPercentage(int depth);
 

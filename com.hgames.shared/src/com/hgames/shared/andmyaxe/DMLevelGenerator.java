@@ -41,8 +41,8 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public char[][] getRawMap(RNG stable, int depth) {
-		return new AMAMapGenerator().getRawMap(stable, depth);
+	public char[][] getRawMap(RNG stable, IGridConfiguration config, int depth) {
+		return new DMMapGenerator(stable).getRawMap(config, depth);
 	}
 
 	@Override
