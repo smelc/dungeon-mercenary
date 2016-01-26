@@ -22,3 +22,9 @@ com.hgames.gdx.html/src-squidlib-util
 screenshots/
 workspace/
 android-persistency.pdf
+www-src/*.swp
+www/changelog.html
+www/index.html
+www/dm/*
+www/dm.zip
+www/hgames-translate.tgz
