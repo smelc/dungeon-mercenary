@@ -232,21 +232,30 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			final Shield shield = (Shield) i;
 			final ShieldKind kind = shield.getShieldKind();
 			IColoredString<IColor> buf = IColoredString.Impl.<IColor> create();
-			buf.append("You firmly hold this ", null);
+			String desc = null;
 			switch (kind) {
 			case HEAVY_SHIELD:
-				buf.append("large metal", POSITIVE);
+				desc = "large metal";
 				break;
 			case LIGHT_SHIELD:
-				buf.append("small circular wood", POSITIVE);
+				desc = "small circular wood";
 				break;
 			case MIDDLE_SHIELD:
-				buf.append("circular wood", POSITIVE);
+				desc = "circular wood";
 				break;
 			}
-			buf.append(" shield", POSITIVE);
+			if (ae.getInventory().isInHand(shield)) {
+				buf.append("You firmly hold this ", null);
+				buf.append(desc, POSITIVE);
+				buf.append(" shield", POSITIVE);
+				buf.append(". It ", null);
+			} else {
+				buf.append("This ", null);
+				buf.append(desc, POSITIVE);
+				buf.append(" shield ", POSITIVE);
+			}
 			final /* @Nullable */ IRunics runics = shield.getRunics();
-			buf.append(". It offers a protection ratio of ", null);
+			buf.append("offers a protection ratio of ", null);
 			final int boost = runics == null ? 0 : runics.getVanillaRunic().getLevel();
 			final int totalDefense = shield.getShieldKind().getDefense() + boost;
 			buf.appendInt(totalDefense, PROTECTION);
@@ -471,9 +480,15 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			final RunicKind rk = nonVanilla.getRunicKind();
 			describeRunicsProbability(buf, level, rk);
 			if (nbnv == 1) {
-				buf.append(" when you ", null);
-				buf.append("parry a blow", POSITIVE);
-				buf.append(" with this shield.", null);
+				if (armorOrShield) {
+					buf.append(" when your armor ", null);
+					buf.append("is hit", DAMAGES);
+					buf.append(".", null);
+				} else {
+					buf.append(" when you ", null);
+					buf.append("parry a blow", POSITIVE);
+					buf.append(" with this shield.", null);
+				}
 			} else
 				buf.append(".", null);
 

@@ -257,18 +257,20 @@ public class Level<T> implements Serializable {
 
 		placeCorpses(lg, stable);
 
+		final ArrayList<Item> items = new ArrayList<Item>(iig.getItems(stable));
+
 		/*
 		 * This method must be called before 'placeMonsters' because it makes
-		 * #walkables shrink
+		 * #walkables shrink. This method mutes 'items'.
 		 */
-		placeChests(stable, lg.getNumberOfChests(depth), iig);
+		placeChests(stable, depth, lg.getNumberOfChests(depth), items);
 
 		this.monsters = placeMonsters(stable, lg);
 
 		if (lg.placeStartingRack(depth))
 			placeStartingRack(lg, stable, iig);
 
-		placeItems(stable, iig.getItems(stable, 12));
+		placeItems(stable, items);
 	}
 
 	private T chooseKnownUnseenFow() {
@@ -1132,7 +1134,9 @@ public class Level<T> implements Serializable {
 			Global.log(SquidTags.GENERATION, "Placed " + placeds + " corpses");
 	}
 
-	private void placeChests(RNG stable, int nbChests, IItemGenerator iig) {
+	private void placeChests(RNG stable, int depth, int nbChests, ArrayList<Item> items) {
+		final Iterator<Item> it = items.iterator();
+
 		final IStackedGridElements[][] sges = grid.getMap();
 		nextChest: for (int i = 0; i < nbChests; i++) {
 			nextWalkable: for (Coord walkable : stable.getRandomStartIterable(walkables)) {
@@ -1153,13 +1157,21 @@ public class Level<T> implements Serializable {
 						walkables.remove(walkable);
 						final IStackedGridElements sge = sges[x][y];
 						assert !sge.isWall();
-						final/* @Nullable */Item item = iig.getItemForChest(stable);
+						final/* @Nullable */Item item;
+						if (it.hasNext()) {
+							if (WhatDepth.triggers(stable, depth)) {
+								item = it.next();
+								it.remove();
+							} else
+								item = null;
+						} else
+							item = null;
 						final IStackedGridElements.Wall novel = new IStackedGridElements.Wall(GridElements
 								.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item), null);
 						grid.set(x, y, novel);
 						chests.add(walkable);
-						Global.log(SquidTags.GENERATION,
-								"Placed a chest at " + x + "," + y + " containing " + item);
+						Global.log(SquidTags.GENERATION, "Placed a chest at " + x + "," + y + " containing "
+								+ (item == null ? "nothing" : item));
 						continue nextChest;
 					}
 				}
@@ -1173,6 +1185,8 @@ public class Level<T> implements Serializable {
 		final Iterator<? extends Item> it = items.iterator();
 		nextItem: while (it.hasNext()) {
 			final Item next = it.next();
+			if (next == null)
+				continue;
 			int frustration = 0;
 			while (frustration < 32) {
 				final Coord c = stable.getRandomElement(walkables);
@@ -1382,6 +1396,50 @@ public class Level<T> implements Serializable {
 			}
 		}
 		return result;
+	}
+
+	/**
+	 * An abstraction over the depths.
+	 * 
+	 * @author smelC
+	 */
+	public static enum WhatDepth {
+		/** In the first third of depths */
+		EARLY,
+		/** In the second third of depths */
+		MIDDLE,
+		/** In the last third of depths */
+		LATE;
+
+		public static WhatDepth of(int depth) {
+			final int third = MAX_DEPTH / 3;
+			if (depth <= third)
+				return EARLY;
+			else if (depth <= 2 * third)
+				return MIDDLE;
+			else
+				return LATE;
+		}
+
+		/**
+		 * @param stable
+		 * @param depth
+		 * @return {@code true} at 66% probability if the depth is
+		 *         {@link WhatDepth#EARLY}, at 33% if the depth is
+		 *         {@link WhatDepth#MIDDLE}, at 16% if depth is
+		 *         {@link WhatDepth#LATE}.
+		 */
+		public static boolean triggers(RNG stable, int depth) {
+			switch (of(depth)) {
+			case EARLY:
+				return stable.nextInt(101) <= 66;
+			case LATE:
+				return stable.nextInt(101) <= 33;
+			case MIDDLE:
+				return stable.nextInt(101) <= 16;
+			}
+			throw Utils.newUnmatchedISE(of(depth));
+		}
 	}
 
 	/**

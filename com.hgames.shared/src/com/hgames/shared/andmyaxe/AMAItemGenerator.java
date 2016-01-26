@@ -4,11 +4,11 @@ import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 
-
-
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
 import com.hgames.shared.item.IItemGenerator;
+import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemCategory;
 import com.hgames.shared.item.Potion.PotionKind;
@@ -28,60 +28,76 @@ final class AMAItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	@Override
-	public Collection<Item> getItems(RNG stable, int nb) {
+	public Collection<Item> getItems(RNG stable) {
 		final List<Item> result = Utils.newArrayListWithCapacity(16);
 
-		int dones = 0;
-		if (seenTheseTimes == 0 && !life && dones < nb) {
+		if (seenTheseTimes == 0 && !life) {
 			/* There's always a potion of life at level 1 */
 			/* Otherwise 1/3 chance to have a potion of life */
 			if (depth == Level.STARTING_DEPTH || stable.nextInt(3) == 0) {
 				result.add(Potions.newPotion(PotionKind.LIFE, 1));
-				dones++;
 				life |= true;
 			}
 		}
 
-		if (!health && dones < nb) {
-			/* There's always potion of health per level */
+		if (!health) {
+			/* There's always a potion of health per level */
 			result.add(Potions.newPotion(PotionKind.HEALTH, 1));
-			dones++;
 			health |= true;
 		}
 
-		final EnumSet<ItemCategory> all = EnumSet.allOf(ItemCategory.class);
+		if (seenTheseTimes == 0 && !fancyRunic && depth == Level.STARTING_DEPTH) {
+			/* There's always a fancy (i.e. non boost) runic at level 1 */
+			result.add(new IRunic.Impl(1, stable.getRandomElement(IRunic.Util.NON_VANILLAS)));
+			fancyRunic = true;
+		}
 
-		while (dones < nb) {
-			final Item next;
-			switch (stable.nextInt(11)) {
+		if (seenTheseTimes == 0 && Level.STARTING_DEPTH < depth) {
+			/* There's a runic at every level */
+			final RunicKind rk;
+			if (stable.nextInt(3) == 0)
+				/* 1/3 chance to be fancy */
+				rk = stable.getRandomElement(IRunic.Util.NON_VANILLAS);
+			else
+				/* 2/3 chance to be boost */
+				rk = RunicKind.VANILLA;
+			result.add(new IRunic.Impl(1, rk));
+		}
+
+		/* -2/+2 variation */
+		final int off = stable.nextInt(3);
+		/* nb items: 4 + [-2,+2] */
+		final int nbItems = stable.nextInt(4 + (stable.nextBoolean() ? -off : off));
+
+		for (int i = 0; i < nbItems; i++) {
+			Item next = null;
+			switch (stable.nextInt(5)) {
 			case 0:
-			case 1:
-				next = getWeapon(stable, all);
+				next = getWeapon(stable, null);
 				break;
-			case 2:
+			case 1:
 				next = getArmor(stable);
 				break;
-			case 3:
+			case 2:
 				next = getShield(stable);
 				break;
+			case 3:
 			case 4:
-			case 5:
 				next = getPotion(stable);
 				break;
 			default:
-				next = getRunic(stable);
-				break;
+				Global.log(SquidTags.GENERATION,
+						"Unexpected state in " + getClass().getSimpleName() + "::getItems(RNG)");
 			}
 			if (next != null)
 				result.add(next);
-			dones++;
 		}
 
 		return result;
 	}
 
 	@Override
-	public/*@Nullable*/Item getItemForChest(RNG stable) {
+	public/* @Nullable */Item getItemForChest(RNG stable) {
 		switch (stable.nextInt(11)) {
 		case 0:
 			return getRunic(stable);
