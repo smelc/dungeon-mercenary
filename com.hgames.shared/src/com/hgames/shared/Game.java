@@ -210,19 +210,17 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					assert chestState != null;
 					final/* @Nullable */Item item = chestState.getItem();
 					final boolean wasOpened = chestState.openedByPlayer();
-					final boolean pickedUp;
 
 					if (item != null) {
-						pickedUp = pickup(element, item, bimr.w.ge.toCoord(), false);
+						final boolean pickedUp = pickup(element, item, bimr.w.ge.toCoord(), false);
 						if (pickedUp)
 							bimr.w.ge.removeItemFromChest();
-					} else
-						pickedUp = false;
-
-					if (pickedUp)
 						writeInInfoPanel(wasOpened ? global.messages.youPickup(item)
 								: global.messages.slowlyOpenTheChestAndFind(item), null);
-					/* else the call to pickup above wrote something */
+					} else {
+						writeInInfoPanel(wasOpened ? global.messages.theChestIsEmpty()
+								: global.messages.slowlyOpenTheChestAndFind(item), null);
+					}
 
 					chestState.addOpenedBy(element.getTeam());
 					/* Update cache */

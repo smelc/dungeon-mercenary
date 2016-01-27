@@ -27,7 +27,10 @@ public class Inventories {
 
 	public static final Inventory SKELETON_INVENTORY = GOBLIN_INVENTORY;
 
-	public static Inventory newSingleWieldedWeaponInventory(/*@Nullable*/IWeapon weapon) {
-		return new Inventory(weapon, 1, 0, 0, 0);
+	private static Inventory newSingleWieldedWeaponInventory(/*@Nullable*/IWeapon weapon) {
+		final Inventory inventory = new Inventory(1, 0, 0, 0);
+		/* This makes it wielded */
+		inventory.add(weapon);
+		return inventory;
 	}
 }

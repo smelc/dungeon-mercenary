@@ -619,6 +619,10 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	}
 
 	private void handleLightning(final int level, RNG detail, Trigger trigger) {
+		if (level <= 0)
+			/* Nothing to do */
+			return;
+
 		final boolean attack = trigger.isAttack();
 		final IAnimateElement aeHit = attack ? attacked : attacker;
 

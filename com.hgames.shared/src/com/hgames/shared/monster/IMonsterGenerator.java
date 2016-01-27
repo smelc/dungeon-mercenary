@@ -2,12 +2,15 @@ package com.hgames.shared.monster;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.List;
 
+import com.hgames.shared.Global;
+import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 
+import squidpony.SquidTags;
 import squidpony.squidmath.RNG;
 
 /**
@@ -41,30 +44,18 @@ public interface IMonsterGenerator {
 			return new MonsterAIState(
 					sleeping ? MonsterAIState.State.SLEEPING : MonsterAIState.State.WANDERING);
 		}
-
-		protected IAnimateElement newGoblin(boolean leader, boolean sleeping, boolean clairvoyant) {
-			return mf.newGoblin(Monsters.MONSTERS_TEAM, false, createMAS(sleeping),
-					new Attributes(null, clairvoyant));
-		}
-
-		protected IAnimateElement newGoblinNecromancer(boolean sleeping) {
-			return mf.newGoblinNecromancer(Monsters.MONSTERS_TEAM, createMAS(sleeping));
-		}
-
-		protected IAnimateElement newKobold(boolean sleeping) {
-			return mf.newKobold(Monsters.MONSTERS_TEAM, createMAS(sleeping));
-		}
-
-		protected IAnimateElement newRat(boolean leader, boolean sleeping) {
-			return mf.newRat(Monsters.MONSTERS_TEAM, false, createMAS(sleeping));
-		}
 	}
 
 	/**
 	 * The standard implementation of {@link IMonsterGenerator}.
 	 * 
+	 * <p>
+	 * Deprecated: prefer {@link AbstractRuleThemAll}
+	 * </p>
+	 * 
 	 * @author smelC
 	 */
+	@Deprecated
 	public static abstract class Impl extends IMonsterGenerator.Skeleton {
 
 		/**
@@ -142,4 +133,101 @@ public interface IMonsterGenerator {
 		protected abstract boolean getInitialSleepingState(RNG detail);
 	}
 
+	/**
+	 * @author smelC
+	 */
+	public static abstract class AbstractRuleThemAll extends Skeleton {
+
+		/**
+		 * For every MKind, there are as many repeats of this kind as its
+		 * weight.
+		 */
+		/*
+		 * Not final, because subclassers need to be initialized for
+		 * 'likeliness' to be called, hence cannot do that in Constructor.
+		 */
+		private MKind[] distribution;
+
+		protected AbstractRuleThemAll(MonstersFactory mf) {
+			super(mf);
+		}
+
+		@Override
+		public Collection<IAnimateElement> getMonsters(RNG stable, int nb) {
+			if (distribution == null) {
+				/* See constructor for why this is done now */
+				final MKind[] mkinds = MKind.values();
+
+				int size = 0;
+
+				for (MKind mkind : mkinds)
+					size += likeliness(mkind);
+
+				this.distribution = new MKind[size];
+
+				int i = 0;
+
+				for (MKind mkind : mkinds) {
+					final int chance = likeliness(mkind);
+					for (int j = 0; j < chance; j++) {
+						distribution[i] = mkind;
+						i++;
+					}
+				}
+
+				assert !Utils.hasNull(distribution);
+			}
+
+			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(nb);
+			for (int i = 0; i < nb; i++) {
+				final int n = stable.nextInt(distribution.length);
+				final MKind mkind = distribution[n];
+				final IAnimateElement ae = mf.create(Monsters.MONSTERS_TEAM, mkind,
+						createMAS(/* awake */ false));
+				result.add(ae);
+			}
+			return result;
+		}
+
+		/**
+		 * This method should be state less, because it is called from the
+		 * constructor.
+		 * 
+		 * @param mkind
+		 * @return The likeliness of generating a monster of this kind.
+		 */
+		protected abstract int likeliness(MKind mkind);
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public class RuleThemAll extends AbstractRuleThemAll {
+
+		protected EnumMap<MKind, Integer> weights;
+
+		public RuleThemAll(MonstersFactory mf, EnumMap<MKind, Integer> weights) {
+			super(mf);
+			this.weights = weights;
+		}
+
+		@Override
+		protected int likeliness(MKind mkind) {
+			final Integer r = weights.get(mkind);
+			if (r == null)
+				return 0;
+			else {
+				if (r < 0) {
+					if (Global.DEBUG)
+						Global.log(SquidTags.GENERATION,
+								"Unexpected state in " + getClass().getSimpleName() + "::likeliness(MKind)");
+					/* recover */
+					return 0;
+				} else
+					return r;
+			}
+		}
+
+	}
 }

@@ -5,10 +5,9 @@ import java.util.Collections;
 import java.util.List;
 
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.IMonsterGenerator;
-import com.hgames.shared.monster.Monsters;
+import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 
 import squidpony.squidmath.RNG;
@@ -23,6 +22,7 @@ import squidpony.squidmath.RNG;
  * @see DMLevelGenerator
  * @see SecondMonsterGenerator The generator that follows.
  */
+@SuppressWarnings("deprecation")
 public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 	/** Bound: 3 */
@@ -96,7 +96,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 			/* Kobold */
 			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(nb);
 			for (int i = 0; i < nb; i++)
-				result.add(mf.newKobold(Monsters.MONSTERS_TEAM, createMAS(sleeping)));
+				result.add(mf.createMonster(MKind.KOBOLD, sleeping));
 			return result;
 		}
 		case 1:
@@ -109,8 +109,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(nb);
 			for (int i = 0; i < nb; i++)
-				result.add(
-						mf.newGoblin(Monsters.MONSTERS_TEAM, false, createMAS(sleep), Attributes.newEmpty()));
+				result.add(mf.createMonster(MKind.GOBLIN, false));
 			if (idx == 1)
 				/* Goblin */
 				return result;
@@ -119,9 +118,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 				/* Add a leader ? */
 				if (detail.nextInt(3) < goblinLeaderProba)
-					/* FIXME CH Clairvoyance ? */
-					result.add(mf.newGoblin(Monsters.MONSTERS_TEAM, true, createMAS(sleep),
-							Attributes.newEmpty()));
+					result.add(mf.createMonster(MKind.GOBLIN_LEADER, sleep));
 
 				IAnimateElement.Util.group(result);
 				return result;
@@ -136,7 +133,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(nb);
 			for (int i = 0; i < nb; i++)
-				result.add(mf.newRat(Monsters.MONSTERS_TEAM, false, createMAS(sleep)));
+				result.add(mf.createMonster(MKind.RAT, sleep));
 
 			if (idx == 3)
 				/* Rat */
@@ -146,7 +143,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 				/* Add a leader ? */
 				if (detail.nextInt(3) < ratLeaderProba)
-					result.add(mf.newRat(Monsters.MONSTERS_TEAM, true, createMAS(sleep)));
+					result.add(mf.createMonster(MKind.RAT_LEADER, sleep));
 
 				IAnimateElement.Util.group(result);
 
@@ -157,15 +154,14 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 			/* Chaos dog */
 			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(nb);
 			for (int i = 0; i < nb; i++)
-				result.add(mf.newChaosDog(Monsters.MONSTERS_TEAM,
-						createMAS(/* chaos dogs never sleep */ false)));
+				result.add(mf.createMonster(MKind.CHAOS_DOG, false));
 			return result;
 		}
 		case 6: {
 			/* Goblin necromancer */
 			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(nb);
 			for (int i = 0; i < nb; i++)
-				result.add(mf.newGoblinNecromancer(Monsters.MONSTERS_TEAM, createMAS(sleeping)));
+				result.add(mf.createMonster(MKind.GOBLIN_NECROMANCER, sleeping));
 			return result;
 		}
 		default:

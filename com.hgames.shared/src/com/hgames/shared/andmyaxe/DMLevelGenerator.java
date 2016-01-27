@@ -17,6 +17,7 @@ import com.hgames.shared.level.DepthsSeenRecorder;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.monster.IMonsterGenerator;
+import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 
 import squidpony.squidmath.RNG;
@@ -86,21 +87,23 @@ public class DMLevelGenerator implements LevelGenerator {
 			return new IMonsterGenerator.Skeleton(mf) {
 				@Override
 				public Collection<IAnimateElement> getMonsters(RNG stable, int nb) {
-					/* We don't want any surprise */
+					/* We don't want any surprise for the first level */
 					final List<IAnimateElement> result = new ArrayList<IAnimateElement>(8);
 
 					/* Three non sleeping rats and a sleeping rat */
-					for (int i = 0; i < 4; i++)
-						result.add(newRat(false, i == 3));
+					for (int i = 0; i < 4; i++) {
+						result.add(mf.createMonster(MKind.RAT, createMAS(i == 3)));
+					}
+
 					/* A non-sleeping leader */
-					result.add(newRat(true, true));
+					result.add(mf.createMonster(MKind.RAT_LEADER, createMAS(false)));
 
 					/* Two kobolds */
-					result.add(newKobold(false));
-					result.add(newKobold(true));
+					result.add(mf.createMonster(MKind.KOBOLD));
+					result.add(mf.createMonster(MKind.KOBOLD));
 
-					/* A non-leader sleeping non-clairvoyant goblin */
-					result.add(newGoblin(false, true, false));
+					/* A non-leader sleeping goblin */
+					result.add(mf.createMonster(MKind.GOBLIN, true));
 
 					return result;
 				}
@@ -109,7 +112,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			return FirstDepthsMonsterGenerator.create(mf, depth);
 		else // if (depth <= Level.STARTING_DEPTH + 5 /* 4->6 */)
 				// TEMPORARY TO TEST COLORS
-			return SecondMonsterGenerator.create(mf, depth);
+			return new SecondMonsterGenerator(mf, depth);
 		// else
 		// throw new IllegalStateException("No monster generator for depth " +
 		// depth);

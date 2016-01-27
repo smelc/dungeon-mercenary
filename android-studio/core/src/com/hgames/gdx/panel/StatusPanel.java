@@ -527,29 +527,13 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 
 		final List<T> colors = levelColors.getHealths();
 
-		final int fullHealth;
-		final int health;
-		{
-			int fh = ae.getFullHealth();
-			int h = ae.getHealth();
-			while (fh < nbCells) {
-				fh *= 10;
-				h *= 10;
-			}
-
-			fullHealth = fh;
-			health = h;
-		}
-
-		final int healthPerCell;
-		{
-			final int d = fullHealth / nbCells;
-			healthPerCell = d == 0 ? 1 : d;
-		}
+		final float fullHealth = ae.getFullHealth();
+		final float health = ae.getHealth();
+		final float healthPerCell = fullHealth / nbCells;
 
 		for (int i = 0; i < nbCells; i++) {
-			final int min = i * healthPerCell;
-			final int max = (i + 1) * healthPerCell;
+			final float min = i * healthPerCell;
+			final float max = min + healthPerCell;
 			final T color;
 			if (health < min) {
 				/* lifeless color */
@@ -559,7 +543,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 					/* lifefull color */
 					color = colors.get(0);
 				else {
-					int h = min;
+					float h = min;
 					int rolls = 0;
 					while (h < max) {
 						h += healthPerCell;

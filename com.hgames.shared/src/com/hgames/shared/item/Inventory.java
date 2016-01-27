@@ -75,30 +75,6 @@ public class Inventory implements Serializable {
 	 *            This
 	 */
 	public Inventory(int nbWeapons, int nbArmors, int nbShields, int nbPotions) {
-		this(null, nbWeapons, nbArmors, nbShields, nbPotions);
-	}
-
-	/**
-	 * @param wielded
-	 *            The wielded weapon.
-	 * @param nbWeapons
-	 *            The maximum number of weapons that this inventory accepts. If
-	 *            {@code wielded} is non-{@code null}, this must be >= 1.
-	 * @param nbArmors
-	 *            The maximum number of armors that this inventory accepts. This
-	 *            number includes the armor being worn.
-	 * @param nbShields
-	 *            The maximum number of shield that this inventory accepts. This
-	 *            number includes the shield being worn.
-	 * @param nbPotions
-	 *            The maximum number of potions that this inventory accepts.
-	 *            This
-	 */
-	public Inventory(/* @Nullable */IWeapon wielded, int nbWeapons, int nbArmors, int nbShields,
-			int nbPotions) {
-		if (nbWeapons < 1 && wielded != null)
-			throw new IllegalStateException("Cannot build a 0-space inventory with a wielded weapon");
-		this.firstHand = wielded;
 		this.weapons = new IWeapon[nbWeapons];
 		this.armors = new IArmor[nbArmors];
 		this.shields = new Shield[nbShields];
@@ -177,6 +153,11 @@ public class Inventory implements Serializable {
 		throw Utils.newUnmatchedISE(itemKind);
 	}
 
+	/**
+	 * Adds this item to the inventory, possibly equipping it.
+	 * 
+	 * @param item
+	 */
 	public void add(Item item) {
 		switch (item.getItemKind()) {
 		case RUNIC:
@@ -184,11 +165,18 @@ public class Inventory implements Serializable {
 		case WEAPON:
 			final IWeapon w = (IWeapon) item;
 			if (add(weapons, w)) {
-				if (firstHand == null)
+				if (firstHand == null) {
 					/* Automatically equip it */
-					firstHand = w;
-				else if (secondHand == null)
-					secondHand = w;
+					if (firstHand == item)
+						Global.log(Tags.GAME, "Item got duplicated: " + item);
+					else
+						firstHand = w;
+				} else if (secondHand == null) {
+					if (secondHand == item)
+						Global.log(Tags.GAME, "Item got duplicated: " + item);
+					else
+						secondHand = w;
+				}
 				return;
 			} else
 				throw new IllegalStateException("This inventory cannot receive an additional weapon");
@@ -258,6 +246,11 @@ public class Inventory implements Serializable {
 				return false;
 			}
 
+			if (wornArmor == i) {
+				Global.log(Tags.GAME, "Trying to equip an armor you wear already");
+				return false;
+			}
+
 			if (wornArmor == null) {
 				wornArmor = (IArmor) i;
 				return true;
@@ -278,6 +271,12 @@ public class Inventory implements Serializable {
 				return false;
 			}
 
+			if (firstHand == i || secondHand == i) {
+				/* You have it already */
+				Global.log(Tags.GAME, "Trying to equip a shield you wield already");
+				return false;
+			}
+
 			if (firstHand == null && secondHand instanceof IWeapon) {
 				/* Switch weapon from left hand to right hand if possible */
 				firstHand = (IWeapon) secondHand;
@@ -295,6 +294,12 @@ public class Inventory implements Serializable {
 		case WEAPON: {
 			if (!contains(weapons, i)) {
 				Global.log(Tags.GAME, "Cannot equip a weapon you don't have!");
+				return false;
+			}
+
+			if (firstHand == i || secondHand == i) {
+				/* You have it already */
+				Global.log(Tags.GAME, "Trying to wield a weapon you wield already");
 				return false;
 			}
 

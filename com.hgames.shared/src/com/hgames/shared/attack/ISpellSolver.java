@@ -18,6 +18,7 @@ import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
@@ -232,7 +233,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			/* First make the skeleton appear */
 			final MonstersFactory mf = new MonstersFactory(global);
 			/* The invoked skeleton receives the caster's team */
-			final IAnimateElement skeleton = mf.newSkeleton(attacker.getTeam(),
+			final IAnimateElement skeleton = mf.create(attacker.getTeam(), MKind.SKELETON,
 					new MonsterAIState(MonsterAIState.State.WANDERING));
 			/* Add the skeleton */
 			final Boolean added = l.addAnimateElementAt(skeleton, pop);

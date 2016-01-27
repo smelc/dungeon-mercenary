@@ -125,11 +125,16 @@ public class DMMapGenerator implements MapGenerator {
 	@Override
 	public int getWaterPercentage(int depth) {
 		if (Level.STARTING_DEPTH == depth)
-			/* There's always water at depth 1 */
+			/*
+			 * There's always water at depth 1 to show how the rendering is so
+			 * kewwwl
+			 */
 			return 10;
+		else if (Level.MAX_DEPTH == depth)
+			return 0;
 		else {
-			if (stable.nextBoolean())
-				return 11 + stable.nextInt(20);
+			if (stable.nextInt(3) == 0)
+				return 11 + stable.nextInt(10);
 			else
 				return 0;
 		}

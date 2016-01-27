@@ -260,7 +260,7 @@ public class MonsterTurnEvent<T> implements IEvent {
 	}
 
 	/**
-	 * @return Whether hunting was chosen
+	 * @return Whether something was done
 	 */
 	private boolean tryHuntingWhenGuarding(IAnimateElement hunted) {
 		final MonsterAIState mas = (MonsterAIState) monster.getAIState();
@@ -276,8 +276,15 @@ public class MonsterTurnEvent<T> implements IEvent {
 				/* I'm a spell caster, or range attacker; and I could attack */
 				return true;
 			else {
-				tryGuarding0(mas);
-				return false;
+				if (me.isAdjacent(target)) {
+					/* Hey it looks like I can hit him anyway */
+					final Direction toGoTo = me.toGoTo(target);
+					final boolean consumed = game.tryMove(monster, toGoTo);
+					if (consumed)
+						return true;
+					/* weird */
+				}
+				return !tryGuarding0(mas);
 			}
 		} else {
 			/* Set 'hunted' */

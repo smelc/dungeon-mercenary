@@ -172,6 +172,7 @@ public interface IWeapon extends Item, ItemWithRunics {
 		public Impl(IWeapon.WeaponKind wk, IWeaponDamage iwd, int parry, boolean canReceiveRunics,
 				/* @Nullable */ IRunics runics) {
 			super(wk);
+			assert iwd != null;
 			this.iwd = iwd;
 			this.parry = parry;
 			this.canReceiveRunics = canReceiveRunics;
@@ -269,7 +270,7 @@ public interface IWeapon extends Item, ItemWithRunics {
 		@Override
 		public String toString() {
 			final String parrys = parry == 0 ? "" : ("[" + parry + "]");
-			return "(" + iwd + ")" + parrys + runics == null ? "" : (" " + runics);
+			return "(" + iwd + ")" + parrys + (runics == null ? "" : (" " + runics));
 		}
 	}
 }

@@ -256,7 +256,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			}
 			final /* @Nullable */ IRunics runics = shield.getRunics();
 			buf.append("offers a protection ratio of ", null);
-			final int boost = runics == null ? 0 : runics.getVanillaRunic().getLevel();
+			final int boost = shield.getVanillaLevel();
 			final int totalDefense = shield.getShieldKind().getDefense() + boost;
 			buf.appendInt(totalDefense, PROTECTION);
 			if (0 < boost) {

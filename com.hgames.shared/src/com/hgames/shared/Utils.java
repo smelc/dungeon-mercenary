@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Queue;
 
-
-
 import squidpony.squidmath.Coord;
 
 /**
@@ -99,7 +97,7 @@ public class Utils {
 		return l;
 	}
 
-	public static <T> ArrayList<T> newSingletonArrayList(/*@Nullable*/T t) {
+	public static <T> ArrayList<T> newSingletonArrayList(/* @Nullable */T t) {
 		final ArrayList<T> result = new ArrayList<T>(1);
 		result.add(t);
 		return result;
@@ -151,6 +149,13 @@ public class Utils {
 
 	public static boolean isEven(int i) {
 		return i % 2 == 0;
+	}
+
+	public static <T> boolean hasNull(T[] ts) {
+		for (T t : ts)
+			if (t == null)
+				return true;
+		return false;
 	}
 
 	/**

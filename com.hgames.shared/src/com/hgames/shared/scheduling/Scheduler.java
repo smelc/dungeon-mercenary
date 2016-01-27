@@ -348,7 +348,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
 	@Override
 	public String toString() {
-		return "time:" + time + ", events:%s" + toSchedule.toString();
+		return "time:" + time + ", events:" + toSchedule.toString();
 	}
 
 	/**
