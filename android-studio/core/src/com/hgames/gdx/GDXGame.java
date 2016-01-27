@@ -182,9 +182,9 @@ public final class GDXGame extends Game<Color> {
 		}
 
 		if (current != null) {
-			/* Do stuff that needs to be done at each frame: render water */
-			final Set<Coord> water = current.getWater();
-			if (!water.isEmpty() && !players.isEmpty()) {
+			/* Do stuff that needs to be done at each frame: render liquids */
+			final Set<Coord> perlinSensitive = current.getPerlinAffectedCells();
+			if (!perlinSensitive.isEmpty() && !players.isEmpty()) {
 				perlinCounter += delta * 15;
 				final boolean upd = current.updatePerlinSensitiveData(global, perlinCounter, players.get(0));
 				if (upd) {

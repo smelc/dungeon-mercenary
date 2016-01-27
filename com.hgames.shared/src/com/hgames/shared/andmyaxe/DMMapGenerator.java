@@ -12,6 +12,7 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.level.MapGenerator;
 
 import squidpony.SquidTags;
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.KissSpill;
 import squidpony.squidgrid.mapping.DungeonGenerator;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -64,9 +65,13 @@ public class DMMapGenerator implements MapGenerator {
 			Global.log(SquidTags.GENERATION,
 					"Water percentage: " + wp + " island" + (islands == 1 ? " " : "s ") + islands);
 		final KissSpill spill = new KissSpill();
+		final char wall = config.getWall();
 		final char empty = config.getEmpty();
+		final char grass = config.getGrass();
 		final char water = config.getWater();
-		spill.addImpassableChar(config.getGrass());
+		final char shallowWater = config.getShallowWater();
+		final char door = config.getDoor();
+		spill.addImpassableChar(grass);
 		spill.addImpassableChar(water);
 		/* Doors can be passed, otherwise spills cannot expand enough */
 		final int walkables = nonWallsCells(config, result);
@@ -85,9 +90,26 @@ public class DMMapGenerator implements MapGenerator {
 				for (Coord c : spilled) {
 					final int x = c.x;
 					final int y = c.y;
-					assert result[x][y] == empty || result[x][y] == config.getDoor()
+					assert result[x][y] == empty || result[x][y] == door
 							|| result[x][y] == Constants.SQUIDLIB_ADDITIONAL_DOOR;
 					result[x][y] = water;
+				}
+				nextc: for (Coord c : spilled) {
+					for (Direction dir : Direction.OUTWARDS) {
+						final Coord d = c.translate(dir);
+						if (DungeonUtility.inLevel(result, d)) {
+							final char ch = result[d.x][d.y];
+							if (ch != wall && ch != water) {
+								/*
+								 * A frontier with walkable terrain, make it
+								 * shallow water
+								 */
+								result[d.x][d.y] = shallowWater;
+								continue nextc;
+							}
+						}
+
+					}
 				}
 			}
 		}

@@ -505,7 +505,8 @@ public class MonsterTurnEvent<T> implements IEvent {
 		if (current == null)
 			/* Weird */
 			return null;
-		return game.getGlobal().detailRNG.getRandomElement(current.getWalkables());
+		final boolean waterborne = monster.getMonsterKind().isWaterborn();
+		return game.getGlobal().detailRNG.getRandomElement(current.getWalkables(waterborne));
 	}
 
 	protected/* @Nullable */IAnimateElement chooseFreshHuntingTarget0(Level<?> level) {

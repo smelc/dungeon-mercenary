@@ -98,6 +98,8 @@ public interface IStackedGridElements extends Serializable {
 
 	public boolean isWall();
 
+	public LiquidOrPlant getLiquidOrPlant();
+
 	public boolean hasLiquid();
 
 	public Kind getKind();
@@ -144,6 +146,24 @@ public interface IStackedGridElements extends Serializable {
 			return getKind() == Kind.WALL;
 		}
 
+		@Override
+		public final boolean hasLiquid() {
+			final LiquidOrPlant lop = getLiquidOrPlant();
+			if (lop == null)
+				return false;
+			else {
+				switch (lop.kind) {
+				case GRASS:
+					return false;
+				case LAVA:
+				case MUD:
+				case SHALLOW_WATER:
+				case WATER:
+					return true;
+				}
+				throw Utils.newUnmatchedISE(lop.kind);
+			}
+		}
 	}
 
 	/**
@@ -455,6 +475,7 @@ public interface IStackedGridElements extends Serializable {
 				lop = LiquidOrPlant.GRASSES[lop.i + 1];
 		}
 
+		@Override
 		public /* @Nullable */LiquidOrPlant getLiquidOrPlant() {
 			return lop;
 		}
@@ -470,6 +491,8 @@ public interface IStackedGridElements extends Serializable {
 					return gc.getGrass();
 				case WATER:
 					return gc.getWater();
+				case SHALLOW_WATER:
+					return gc.getEmpty();
 				case LAVA:
 				case MUD:
 					throw Utils.newImplementMeISE();
@@ -551,23 +574,6 @@ public interface IStackedGridElements extends Serializable {
 		@Override
 		public final boolean isStair() {
 			return false;
-		}
-
-		@Override
-		public boolean hasLiquid() {
-			if (lop == null)
-				return false;
-			else {
-				switch (lop.kind) {
-				case GRASS:
-					return false;
-				case LAVA:
-				case MUD:
-				case WATER:
-					return true;
-				}
-				throw Utils.newUnmatchedISE(lop.kind);
-			}
 		}
 
 		protected int getNbElements() {
@@ -739,8 +745,8 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public final boolean hasLiquid() {
-			return false;
+		public /* @Nullable */ LiquidOrPlant getLiquidOrPlant() {
+			return null;
 		}
 
 		@Override

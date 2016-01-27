@@ -2,6 +2,7 @@ package com.hgames.shared.gridelement;
 
 import java.io.Serializable;
 
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColorProvider;
 
 /**
@@ -27,7 +28,8 @@ public class LiquidOrPlant implements IColorProvider, Serializable {
 
 	public static final LiquidOrPlant[] GRASSES;
 
-	public static final LiquidOrPlant[] WATERS = new LiquidOrPlant[5];
+	public static final LiquidOrPlant[] SHALLOW_WATERS = new LiquidOrPlant[5];
+	public static final LiquidOrPlant[] WATERS = new LiquidOrPlant[SHALLOW_WATERS.length];
 
 	private static final long serialVersionUID = -3727801529660622831L;
 
@@ -35,6 +37,8 @@ public class LiquidOrPlant implements IColorProvider, Serializable {
 		GRASSES = new LiquidOrPlant[10];
 		for (int i = 0; i < GRASSES.length; i++)
 			GRASSES[i] = new LiquidOrPlant(Kind.GRASS, i);
+		for (int i = 0; i < SHALLOW_WATERS.length; i++)
+			SHALLOW_WATERS[i] = new LiquidOrPlant(Kind.SHALLOW_WATER, i);
 		for (int i = 0; i < WATERS.length; i++)
 			WATERS[i] = new LiquidOrPlant(Kind.WATER, i);
 	}
@@ -58,7 +62,20 @@ public class LiquidOrPlant implements IColorProvider, Serializable {
 	 * @author smelC
 	 */
 	public static enum Kind {
-		GRASS, LAVA, MUD, WATER;
+		GRASS, LAVA, MUD, SHALLOW_WATER, WATER;
+
+		public boolean isDeepWater() {
+			switch (this) {
+			case GRASS:
+			case LAVA:
+			case MUD:
+			case SHALLOW_WATER:
+				return false;
+			case WATER:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 
 }

@@ -21,6 +21,7 @@ public class StepEffect implements Serializable {
 	protected final Grid grid;
 
 	protected boolean onWaterBefore;
+	protected boolean onShallowWaterBefore;
 
 	private static final long serialVersionUID = 2004741343557672601L;
 
@@ -47,6 +48,7 @@ public class StepEffect implements Serializable {
 			final Coord cnow = ae.toCoord();
 			final IStackedGridElements.Stackable now = (IStackedGridElements.Stackable) map[cnow.x][cnow.y];
 			final LiquidOrPlant nlop = now.getLiquidOrPlant();
+			onShallowWaterBefore = nlop != null && nlop.kind == Kind.SHALLOW_WATER;
 			onWaterBefore = nlop != null && nlop.kind == Kind.WATER;
 		}
 
@@ -82,6 +84,7 @@ public class StepEffect implements Serializable {
 		case LAVA:
 			return;
 		case MUD:
+		case SHALLOW_WATER:
 		case WATER:
 			return;
 		}
@@ -116,8 +119,8 @@ public class StepEffect implements Serializable {
 
 			final LiquidOrPlant lop = stack.getLiquidOrPlant();
 
-			if (!onWaterBefore && lop != null && lop.kind == Kind.WATER)
-				/* Not on water before and on water now */
+			if (!onShallowWaterBefore && lop != null && lop.kind == Kind.SHALLOW_WATER)
+				/* Not on shallow water before and on shallow water now */
 				game.writeInInfoPanel(game.getGlobal().messages.youreInWaterUntilTheKnees(), null);
 		}
 	}

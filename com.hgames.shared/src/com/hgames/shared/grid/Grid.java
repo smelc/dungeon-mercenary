@@ -46,6 +46,7 @@ public class Grid implements Serializable {
 	 * 1.0. Use for LOS of monsters, because monsters aren't affected by the
 	 * dungeon's dimming light.
 	 */
+	/* FIXME CH WATERBORN */
 	protected transient double[][] binaryResistanceMap;
 
 	/**

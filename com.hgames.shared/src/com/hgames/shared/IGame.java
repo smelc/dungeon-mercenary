@@ -160,7 +160,7 @@ public interface IGame<T> {
 		public void putMapsForPlayers(boolean fow) {
 			final List<IAnimateElement> players = getPlayers(false);
 			final IAnimateElement fst = players.get(0);
-			putMaps(fow, DrawOptions.create(fst));
+			putMaps(fow, DrawOptions.create(fst, getCurrentLevel()));
 		}
 
 		@Override

@@ -2,12 +2,12 @@ package com.hgames.shared.grid;
 
 import java.util.List;
 
-
-
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
+import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.level.Level;
 import com.hgames.shared.team.ITeam;
 
 import squidpony.squidmath.Coord;
@@ -28,15 +28,20 @@ public class DrawOptions {
 	/** The level of poisoning of {@link #pov}. {@code 0} if none. */
 	public final int poisoning;
 
-	private DrawOptions(Coord pov, ITeam team, int infuriation, int paralysis, int poisoning) {
+	/** Whether {@link #pov} is in (deep) water */
+	private final boolean inWater;
+
+	private DrawOptions(Coord pov, ITeam team, int infuriation, int paralysis, int poisoning,
+			boolean inWater) {
 		this.pov = pov;
 		this.team = team;
 		this.infuriation = infuriation;
 		this.paralysis = paralysis;
 		this.poisoning = poisoning;
+		this.inWater = inWater;
 	}
 
-	public/*@Nullable*/IColor getLighting() {
+	public/* @Nullable */IColor getLighting() {
 		final List<IColor> colors = Utils.newArrayListWithCapacity(1);
 		if (infuriation != 0) {
 			final int opacity = Math.min(255, 50 + (infuriation * 25));
@@ -46,6 +51,8 @@ public class DrawOptions {
 			colors.add(IAnimateElement.Util.getSomeLight(paralysis, true));
 		if (poisoning != 0)
 			colors.add(IAnimateElement.Util.getSomeLight(poisoning, false));
+		if (inWater)
+			colors.add(new IColor.Impl(58, 178, 255, 125));
 		switch (colors.size()) {
 		case 0:
 			return null;
@@ -56,13 +63,20 @@ public class DrawOptions {
 		}
 	}
 
-	public static DrawOptions create(IAnimateElement ae) {
-		return create(ae.toCoord(), ae);
+	public static DrawOptions create(IAnimateElement ae, /* @Nullable */Level<?> aeLevel) {
+		return create(ae.toCoord(), ae, aeLevel);
 	}
 
-	public static DrawOptions create(Coord c, IAnimateElement ae) {
+	public static DrawOptions create(Coord c, IAnimateElement ae, /* @Nullable */Level<?> aeLevel) {
 		final Attributes attrs = ae.getAttributes();
+		final boolean inWater;
+		if (aeLevel == null)
+			inWater = false;
+		else {
+			final LiquidOrPlant lop = aeLevel.grid.getMap()[c.x][c.y].getLiquidOrPlant();
+			inWater = lop != null && lop.kind.isDeepWater();
+		}
 		return new DrawOptions(c, ae.getTeam(), attrs.getFuryLevel(), attrs.getParalysisLevel(),
-				attrs.getPoisoningLevel());
+				attrs.getPoisoningLevel(), inWater);
 	}
 }

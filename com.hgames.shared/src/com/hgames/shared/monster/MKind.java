@@ -1,7 +1,5 @@
 package com.hgames.shared.monster;
 
-
-
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
@@ -43,7 +41,7 @@ public enum MKind {
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	public boolean interestedInGuarding(/*@Nullable*/IGuardable guardable) {
+	public boolean interestedInGuarding(/* @Nullable */IGuardable guardable) {
 		if (guardable == null)
 			return false;
 
@@ -109,6 +107,25 @@ public enum MKind {
 		case RAT_LEADER:
 		case SKELETON:
 			return true;
+		case ORC_WITCH:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public boolean isWaterborn() {
+		switch (this) {
+		case CHAOS_DOG:
+		case GOBLIN:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case KOBOLD:
+		case ORC:
+		case ORC_SHAMAN:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case SKELETON:
 		case ORC_WITCH:
 			return false;
 		}

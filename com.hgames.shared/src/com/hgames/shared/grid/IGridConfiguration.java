@@ -30,12 +30,6 @@ public interface IGridConfiguration extends Serializable {
 
 	public boolean isTrap(char c);
 
-	/**
-	 * @param c
-	 * @return Whether a player or monster can be on {@code c}.
-	 */
-	public boolean isWalkable(char c);
-
 	public boolean isWater(char c);
 
 	public boolean isPerlinSensitive(char c);
@@ -49,9 +43,25 @@ public interface IGridConfiguration extends Serializable {
 
 	public char getGrass();
 
+	public char getWall();
+
 	public char getWater();
 
+	public char getShallowWater();
+
 	public double getDefaultLightResistance();
+
+	public RawMapSymbol interpret(char c);
+
+	/**
+	 * @author smelC
+	 */
+	public static enum RawMapSymbol {
+		/*
+		 * If this enum is extended, so should the implementation of 'interpret'
+		 */
+		EMPTY, DOOR, GRASS, SHALLOW_WATER, WALL, WATER;
+	}
 
 	public static final IGridConfiguration DEFAULT_CONFIG = new DefaultGridConfiguration();
 
@@ -74,8 +84,7 @@ public interface IGridConfiguration extends Serializable {
 
 		@Override
 		public boolean isWall(char c) {
-			/* Squidlib's convention */
-			return Constants.WALL == c;
+			return c == getWall();
 		}
 
 		@Override
@@ -85,8 +94,7 @@ public interface IGridConfiguration extends Serializable {
 
 		@Override
 		public boolean isShallowWater(char c) {
-			/* SquidLib's convention */
-			return c == Constants.SHALLOW_WATER;
+			return c == getShallowWater();
 		}
 
 		@Override
@@ -107,11 +115,6 @@ public interface IGridConfiguration extends Serializable {
 		}
 
 		@Override
-		public boolean isWalkable(char c) {
-			return !isWall(c);
-		}
-
-		@Override
 		public char getDoor() {
 			return Constants.DOOR;
 		}
@@ -128,9 +131,39 @@ public interface IGridConfiguration extends Serializable {
 		}
 
 		@Override
+		public char getWall() {
+			/* SquidLib's convention */
+			return Constants.WALL;
+		}
+
+		@Override
 		public char getWater() {
 			/* SquidLib's convention */
 			return Constants.WATER;
+		}
+
+		@Override
+		public char getShallowWater() {
+			/* SquidLib's convention */
+			return Constants.SHALLOW_WATER;
+		}
+
+		@Override
+		public RawMapSymbol interpret(char c) {
+			if (isEmpty(c))
+				return RawMapSymbol.EMPTY;
+			else if (isDoor(c) || Constants.SQUIDLIB_ADDITIONAL_DOOR == c)
+				return RawMapSymbol.DOOR;
+			else if (isGrass(c))
+				return RawMapSymbol.GRASS;
+			else if (isShallowWater(c))
+				return RawMapSymbol.SHALLOW_WATER;
+			else if (isWall(c))
+				return RawMapSymbol.WALL;
+			else if (isWater(c))
+				return RawMapSymbol.WATER;
+			else
+				return null;
 		}
 
 		@Override

@@ -263,6 +263,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				switch (lop.kind) {
 				case GRASS:
 					return levelColors.getGrass(lop.i);
+				case SHALLOW_WATER:
 				case WATER:
 					return levelColors.getWater(Layer.FG, lop.i);
 				case LAVA:

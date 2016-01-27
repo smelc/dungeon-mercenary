@@ -151,7 +151,7 @@ public class GameGestureListener extends GestureAdapter {
 		// Gdx.app.log(Tags.ANIMATIONS, "destx,desty: " + destx + "," + desty);
 
 		if (l.grid.isInGrid(destx, desty)) {
-			game.putMaps(true, DrawOptions.create(Coord.get(destx, desty), ae));
+			game.putMaps(true, DrawOptions.create(Coord.get(destx, desty), ae, l));
 			return true;
 		} else
 			return false;
@@ -168,7 +168,8 @@ public class GameGestureListener extends GestureAdapter {
 			final Level<?> l = game.getCurrentLevel();
 			if (!living.isEmpty() && l != null) {
 				final IAnimateElement ae = living.get(0);
-				game.putMaps(true, DrawOptions.create(Coord.get(panSession.initx, panSession.inity), ae));
+				game.putMaps(true, DrawOptions.create(Coord.get(panSession.initx, panSession.inity), ae,
+						game.getCurrentLevel()));
 			}
 		}
 
