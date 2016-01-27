@@ -6,12 +6,13 @@ import java.util.Set;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.MapGenerator;
 
 import squidpony.SquidTags;
-import squidpony.squidgrid.Spill;
+import squidpony.squidgrid.KissSpill;
 import squidpony.squidgrid.mapping.DungeonGenerator;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.MixedGenerator;
@@ -38,8 +39,6 @@ public class DMMapGenerator implements MapGenerator {
 		final int height = SizeManager.MAP_HEIGHT;
 		final DungeonGenerator dg = new DungeonGenerator(width, height);
 		final int wp = getWaterPercentage(depth);
-		if (0 < wp && Global.DEBUG)
-			Global.log(SquidTags.GENERATION, "Water percentage: " + wp);
 		/* nah SquidLib's genrator for water sucks */
 		// dg.addWater(wp);
 		dg.addGrass(getGrassPercentage(depth));
@@ -61,29 +60,34 @@ public class DMMapGenerator implements MapGenerator {
 
 		/* Generate water */
 		final int islands = wp / 10;
-		final Spill spill = new Spill();
-		spill.addImpassableChar(config.getGrass());
-		spill.initialize(result);
-		final int volume = (nonWallsCells(config, result) * wp) / 100;
+		if (0 < wp && Global.DEBUG)
+			Global.log(SquidTags.GENERATION,
+					"Water percentage: " + wp + " island" + (islands == 1 ? " " : "s ") + islands);
+		final KissSpill spill = new KissSpill();
+		final char empty = config.getEmpty();
 		final char water = config.getWater();
+		spill.addImpassableChar(config.getGrass());
+		spill.addImpassableChar(water);
+		/* Doors can be passed, otherwise spills cannot expand enough */
+		final int walkables = nonWallsCells(config, result);
+		final int totalVolume = (walkables * wp) / 100;
+		final int eachIslandVolume = totalVolume / islands;
 		final Set<Character> acceptable = new HashSet<Character>(1);
 		acceptable.add(config.getEmpty());
 		for (int i = 0; i < islands; i++) {
 			final Coord start = DungeonUtility.getRandomCell(stable, result, acceptable, 32);
 			if (start != null) {
-				final Collection<Coord> spilled = spill.start(start, volume, null);
+				final Collection<Coord> spilled = spill.spill(stable, result, start, eachIslandVolume);
 				if (!spilled.isEmpty() && Global.DEBUG) {
-					Global.log(SquidTags.GENERATION,
-							"Generating spill of size " + spilled.size() + " (requested " + volume + ")");
+					Global.log(SquidTags.GENERATION, "Generated spill of size " + spilled.size()
+							+ " (requested " + eachIslandVolume + ")");
 				}
 				for (Coord c : spilled) {
 					final int x = c.x;
 					final int y = c.y;
+					assert result[x][y] == empty || result[x][y] == config.getDoor()
+							|| result[x][y] == Constants.SQUIDLIB_ADDITIONAL_DOOR;
 					result[x][y] = water;
-					if (i < islands - 1) {
-						/* Still a roll, update the Spill's physical map */
-						spill.physicalMap[x][y] = false;
-					}
 				}
 			}
 		}
