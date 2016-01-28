@@ -496,7 +496,8 @@ public class Level<T> implements Serializable {
 
 	/**
 	 * Moves {@code ge} to {@code cdest} (that may not be adjacent). The move
-	 * must be valid already.
+	 * must be valid already. Beware that this call can change {@code ae}'s
+	 * inventory.
 	 * 
 	 * @param game
 	 * @param ge
@@ -525,6 +526,7 @@ public class Level<T> implements Serializable {
 		coords.remove(Coord.get(oldx, oldy));
 		coords.add(Coord.get(newx, newy));
 
+		/* Can mute the inventory */
 		stepEffect.postMove(game, ge, cdest);
 	}
 

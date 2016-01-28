@@ -204,6 +204,12 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youStartSwimming(boolean worriedAboutMetallicItems) {
+		return "You start swimming"
+				+ (worriedAboutMetallicItems ? " and worrying about metallic items in your pack" : "");
+	}
+
+	@Override
 	public String depth(int depth) {
 		return "Depth " + depth;
 	}
@@ -475,6 +481,11 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String aHazeCoalescesAround(Item item, RunicKind runic) {
 		return "A " + colorOf(runic) + " haze coalesces around your " + presentItemUsingType(item);
+	}
+
+	@Override
+	public String yourItemRusts(Item item) {
+		return "Your " + getSimpleNounPhrase(item) + " rusts!";
 	}
 
 	@Override
@@ -1206,11 +1217,11 @@ public class EnglishMessages implements IMessages {
 
 	protected String presentShieldKind(Shield.ShieldKind sk) {
 		switch (sk) {
-		case LIGHT_SHIELD:
+		case LIGHT_WOOD_SHIELD:
 			return "buckler";
-		case MIDDLE_SHIELD:
+		case MIDDLE_WOOD_SHIELD:
 			return "heater shield";
-		case HEAVY_SHIELD:
+		case HEAVY_METAL_SHIELD:
 			return "kite shield";
 		}
 		throw Utils.newUnmatchedISE(sk);

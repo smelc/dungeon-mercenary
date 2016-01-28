@@ -20,11 +20,31 @@ public interface IWeapon extends Item, ItemWithRunics {
 	public int nbRunics();
 
 	/**
-	 * @return The parry value of this weapon.
+	 * @return The parry value of this weapon. Does not include the vanilla
+	 *         boost.
 	 */
 	public int getParry();
 
+	/**
+	 * For this method to return something > 0, {@link #getParry()} must be > 0.
+	 * 
+	 * @return The defense that this weapon provides, including the vanilla
+	 *         runic. At least 0 (despite negative enchantments).
+	 */
+	public int getTotalDefense();
+
+	/**
+	 * Deprecated: use {@link #getMinDamage()} and {@link #getMaxDamage()}
+	 * instead.
+	 * 
+	 * @return The damage that this weapon deals, runics excluded.
+	 */
+	@Deprecated
 	public IWeaponDamage getDamage();
+
+	public int getMinDamage();
+
+	public int getMaxDamage();
 
 	/**
 	 * @param rk
@@ -32,8 +52,6 @@ public interface IWeapon extends Item, ItemWithRunics {
 	 *         none.
 	 */
 	public/* @Nullable */IRunic getRunicOfKind(IRunic.RunicKind rk);
-
-	public float getVanillaDamagesBonusl(int level);
 
 	public IWeapon.WeaponKind getWeaponKind();
 
@@ -94,6 +112,22 @@ public interface IWeapon extends Item, ItemWithRunics {
 			case MONSTER_ONLY:
 			case SWORD:
 			case WARHAMMER:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean isMetallic() {
+			switch (this) {
+			case AXE:
+			case GREAT_AXE:
+			case DAGGER:
+			case FALCHION:
+			case HAMMER:
+			case SWORD:
+			case WARHAMMER:
+				return true;
+			case MONSTER_ONLY:
 				return false;
 			}
 			throw Utils.newUnmatchedISE(this);
@@ -202,9 +236,30 @@ public interface IWeapon extends Item, ItemWithRunics {
 			return canReceiveRunics;
 		}
 
+		@SuppressWarnings("deprecation")
 		@Override
 		public IWeaponDamage getDamage() {
 			return iwd;
+		}
+
+		@Override
+		public int getMinDamage() {
+			final int min = iwd.getMin();
+			final int boost = getVanillaLevel();
+			if (boost < 0)
+				return Math.max(1, (min + boost));
+			else
+				return min + boost;
+		}
+
+		@Override
+		public int getMaxDamage() {
+			final int max = iwd.getMax();
+			final int boost = getVanillaLevel();
+			if (boost < 0)
+				return Math.max(1, (max + boost));
+			else
+				return max + boost;
 		}
 
 		@Override
@@ -227,25 +282,22 @@ public interface IWeapon extends Item, ItemWithRunics {
 		}
 
 		@Override
-		public float getVanillaDamagesBonusl(int level) {
-			if (level == 0)
-				return 0;
-			else {
-				switch (wk.getCategory()) {
-				case HEAVY:
-					return level * 2;
-				case MIDDLE:
-					return level * 1.5f;
-				case LIGHT:
-					return level;
-				}
-			}
-			throw Utils.newUnmatchedISE(wk.getCategory());
+		public int getParry() {
+			return parry;
 		}
 
 		@Override
-		public int getParry() {
-			return parry;
+		public int getTotalDefense() {
+			if (parry <= 0)
+				return 0;
+			else {
+				return Math.max(0, parry + getVanillaLevel());
+			}
+		}
+
+		@Override
+		public boolean isMetallic() {
+			return wk.isMetallic();
 		}
 
 		@Override

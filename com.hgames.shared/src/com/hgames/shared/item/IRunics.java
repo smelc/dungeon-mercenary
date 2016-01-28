@@ -83,12 +83,7 @@ public interface IRunics extends Serializable {
 					if (newKind.equals(next.getRunicKind())) {
 						/* Merge them */
 						it.remove();
-						final int add = runic.getLevel();
-						IRunic toAdd = next;
-						for (int i = 0; i < add; i++)
-							toAdd = toAdd.enchant();
-						assert toAdd.getLevel() == runic.getLevel() + next.getLevel();
-						l.add(toAdd);
+						l.add(new IRunic.Impl(runic.getLevel() + next.getLevel(), newKind));
 						continue nextRunic;
 					}
 				}

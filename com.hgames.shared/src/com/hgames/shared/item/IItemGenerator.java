@@ -98,12 +98,12 @@ public interface IItemGenerator {
 			final int roll = stable.nextInt(101);
 			final ShieldKind sk;
 			if (roll <= 33)
-				sk = ShieldKind.MIDDLE_SHIELD;
+				sk = ShieldKind.MIDDLE_WOOD_SHIELD;
 			else {
 				final float bucket = 66 / Level.MAX_DEPTH;
 				final float lowSize = Level.MAX_DEPTH - depth;
 				final float lowChance = bucket * lowSize;
-				sk = (roll <= 33 + lowChance) ? ShieldKind.LIGHT_SHIELD : ShieldKind.HEAVY_SHIELD;
+				sk = (roll <= 33 + lowChance) ? ShieldKind.LIGHT_WOOD_SHIELD : ShieldKind.HEAVY_METAL_SHIELD;
 			}
 			return new Shield.Impl(sk, getRunics0(stable, sk.getRunicsLikeliness()));
 		}

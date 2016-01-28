@@ -130,6 +130,8 @@ public interface IMessages {
 
 	public String youreInWaterUntilTheKnees();
 
+	public String youStartSwimming(boolean worriedAboutMetallicItems);
+
 	public String depth(int depth);
 
 	/**
@@ -210,6 +212,8 @@ public interface IMessages {
 	 *            extracted.
 	 */
 	public String aHazeCoalescesAround(Item item, IRunic.RunicKind runic);
+
+	public String yourItemRusts(Item item);
 
 	public String yourTeammateLikesThisCaress();
 

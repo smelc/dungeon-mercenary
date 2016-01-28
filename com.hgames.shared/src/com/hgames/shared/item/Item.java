@@ -31,6 +31,10 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	 */
 	public <T> IColoredString<T> prettyDraw(HColorCenter<T> hcc);
 
+	/**
+	 * @return Whether this item can receive runics. If yes, it MUST be an
+	 *         instance of {@link ItemWithRunics}.
+	 */
 	public boolean eligibleToReceiveRunics();
 
 	/**
@@ -52,6 +56,8 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	 * @return The kind of {@code this}. Allows to safely cast {@code this}.
 	 */
 	public ItemKind getItemKind();
+
+	public boolean isMetallic();
 
 	public/* @Nullable */IRunics getRunics();
 

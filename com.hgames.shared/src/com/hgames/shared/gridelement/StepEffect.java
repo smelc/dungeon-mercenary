@@ -6,10 +6,17 @@ import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.LiquidOrPlant.Kind;
+import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.item.IRunics;
+import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.Item;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.player.PlayerAIState;
 
+import squidpony.panel.IColoredString;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * What happens when someone steps on a cell.
@@ -92,14 +99,15 @@ public class StepEffect implements Serializable {
 	}
 
 	/**
-	 * Callback done right after {@code ae} move.
+	 * Callback done right after {@code ae} move. Beware that this call can
+	 * change {@code ae}'s inventory.
 	 * 
 	 * @param game
 	 * @param ae
 	 * @param cdest
 	 *            The move's destination.
 	 */
-	public void postMove(IGame<?> game, IAnimateElement ae, Coord cdest) {
+	public <T> void postMove(IGame<T> game, IAnimateElement ae, Coord cdest) {
 		/* Count stepping on grass, if any */
 
 		final IStackedGridElements sge = grid.getMap()[cdest.x][cdest.y];
@@ -109,19 +117,69 @@ public class StepEffect implements Serializable {
 
 		stack.stepedOn();
 
-		if (ae.isPlayer()) {
+		final boolean player = ae.isPlayer();
+
+		if (player) {
 			final PlayerAIState pas = (PlayerAIState) ae.getAIState();
 			final Coord aec = ae.toCoord();
 			if (aec.isAdjacent(cdest)) {
 				pas.recordMove(aec.toGoTo(cdest));
 			} else
 				pas.stopCharge();
+		}
 
-			final LiquidOrPlant lop = stack.getLiquidOrPlant();
+		final LiquidOrPlant lop = stack.getLiquidOrPlant();
 
-			if (!onShallowWaterBefore && lop != null && lop.kind == Kind.SHALLOW_WATER)
-				/* Not on shallow water before and on shallow water now */
-				game.writeInInfoPanel(game.getGlobal().messages.youreInWaterUntilTheKnees(), null);
+		if (lop != null) {
+			switch (lop.kind) {
+			case GRASS:
+				break;
+			case LAVA:
+				break;
+			case MUD:
+				break;
+			case SHALLOW_WATER:
+				if (player && !onShallowWaterBefore)
+					/*
+					 * Not on shallow water before and on shallow water now
+					 */
+					game.writeInInfoPanel(game.getGlobal().messages.youreInWaterUntilTheKnees(), null);
+				break;
+			case WATER:
+				boolean hasMetallic = false;
+				final RNG stable = game.getStableRNG();
+				boolean rust = false;
+				final IMessages msgs = game.getGlobal().messages;
+				final Inventory inventory = ae.getInventory();
+				for (Item item : inventory.getAll()) {
+					final boolean m = item.isMetallic();
+					if (m) {
+						hasMetallic |= true;
+						/* 1/15 chance to get rusty */
+						if (item.eligibleToReceiveRunics() && stable.nextInt(15) == 0) {
+							final Item novel = item
+									.addRunics(new IRunics.Impl(new IRunic.Impl(-1, RunicKind.VANILLA)));
+							inventory.replace(item, novel);
+							rust |= true;
+							if (player) {
+								final IColoredString<T> cs = IColoredString.Impl.create(msgs.yourItemRusts(item),
+										game.getColorCenter().getMessagesRedish());
+								game.writeInInfoPanel(cs);
+							}
+						}
+					}
+				}
+
+				if (player && !onWaterBefore) {
+					/* Not on water before and on water now */
+					/*
+					 * If 'rust' is set, an item rusted already; no need to tell
+					 * the warning
+					 */
+					game.writeInInfoPanel(msgs.youStartSwimming(hasMetallic && !rust), null);
+				}
+				break;
+			}
 		}
 	}
 

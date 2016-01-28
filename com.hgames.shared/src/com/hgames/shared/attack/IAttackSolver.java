@@ -181,9 +181,16 @@ public interface IAttackSolver<T> {
 								.round(correctedDamage * armor.getArmorKind().getDamageMultiplier());
 				}
 			}
-			if (Global.DEBUG && wounded.isPlayer())
-				Global.log(Tags.GAME, "The " + attacker.getMonsterKind() + " attacks you, dealing " + damage
-						+ " damage " + (finalDamage == damage ? "" : "(reduced to " + finalDamage + ")"));
+			if (Global.DEBUG) {
+				if (wounded.isPlayer())
+					Global.log(Tags.GAME,
+							"The " + attacker.getMonsterKind() + " attacks you, dealing " + damage
+									+ " damage "
+									+ (finalDamage == damage ? "" : "(reduced to " + finalDamage + ")"));
+				else
+					Global.log(Tags.GAME, "You deal " + damage + " damage" + (damage == 1 ? "" : "s")
+							+ (finalDamage == damage ? "" : " (reduced to " + finalDamage + ")"));
+			}
 			final int before = wounded.getHealth();
 			final int after = before - finalDamage;
 			wounded.setHealth(after);

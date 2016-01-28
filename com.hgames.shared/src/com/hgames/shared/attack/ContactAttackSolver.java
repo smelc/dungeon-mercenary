@@ -106,9 +106,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	 * @return The additional damages that {@code w} does for each slaying
 	 *         {@code level} when it is applicable.
 	 */
-	public static float getSlayingDamageIncrease(IWeapon w, int level) {
+	public static int getSlayingDamageIncrease(IWeapon w, int level) {
 		/* Each slaying level counts as a +3 vanilla level */
-		return w.getVanillaDamagesBonusl(level * 3);
+		return 0 < level ? level * 3 : 0;
 	}
 
 	public static float SLAYING_DEFENSE_MULTIPLIER = 0.33f;
@@ -179,10 +179,17 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			assert twoParryNShieldHitP <= twoParryHitP;
 			assert twoParryHitP <= oneParryHitP;
 			final IMessages messages = game.getGlobal().messages;
-			if (Global.DEBUG && attacked.isPlayer() && !attacker.isPlayer())
-				Global.log(Tags.GAME,
-						"Probability of the " + messages.presentMonsterKind(attacker.getMonsterKind())
-								+ " to hit you: " + finalHitProbability);
+			if (Global.DEBUG) {
+				if (attacked.isPlayer())
+					Global.log(Tags.GAME,
+							"Probability of the " + messages.presentMonsterKind(attacker.getMonsterKind())
+									+ " to hit you: " + finalHitProbability);
+				else
+					Global.log(Tags.GAME,
+							"Probability of you hitting the "
+									+ messages.presentMonsterKind(attacked.getMonsterKind()) + ": "
+									+ finalHitProbability);
+			}
 			final int roll = detail.nextInt(101);
 			hits = roll <= finalHitProbability;
 			if (!hits) {
@@ -229,23 +236,24 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		final IMessages msgs = game.getGlobal().messages;
 
 		final int base;
-		final float sbonus;
+		final int sbonus;
 		{
-			/* vanilla bonus */
-			final float vbonus = w == null ? 0 : w.getVanillaDamagesBonusl(w.getVanillaLevel());
+			/* vanilla bonus, can be negative */
+			final int vbonus = w == null ? 0 : w.getVanillaLevel();
 			/* slaying bonus */
 			sbonus = w == null ? 0 : getSlayingDamageBonus(attacker, w, attacked);
-			base = getBaseDamage(detail, w) + Math.round(vbonus + sbonus);
+			assert 0 <= sbonus;
+			base = Math.max(1, getBaseDamage(detail, w) + vbonus + sbonus);
 		}
 
 		/* fury bonus */
 		/* If this is changed, so should fury's description */
-		final float fbonus = attacker.getAttributes().getFuryLevel();
+		final int fbonus = attacker.getAttributes().getFuryLevel();
 		/* blood lust multiplier */
-		final float blbonus = 0 < attacked.getAttributes().getLevel(TemporaryEffectKind.BLOOD_LUST) ? 1 : 0;
+		final int blbonus = 0 < attacked.getAttributes().getLevel(TemporaryEffectKind.BLOOD_LUST) ? 1 : 0;
 		/* paralysis multiplier: paralyzed enemies takes triple damages */
 		final int pbonus = IAnimateElement.Util.isParalyzed(attacked) ? 3 : 0;
-		final int damageToDeal = Math.round((1 + fbonus + pbonus + blbonus) * base);
+		final int damageToDeal = (1 + fbonus + pbonus + blbonus) * base;
 
 		final int damageDealt;
 
@@ -396,6 +404,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		return diff - 1;
 	}
 
+	@SuppressWarnings("deprecation")
 	protected int getBaseDamage(RNG detail, /* @Nullable */IWeapon w) {
 		if (w == null)
 			/* Fists: 1-2 */
@@ -434,8 +443,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			switch (secondHand.getItemKind()) {
 			case SHIELD: {
 				final Shield s = (Shield) secondHand;
-				final int vanillaLevel = Item.Util.getLevel(s, RunicKind.VANILLA);
-				return (s.getDefense() + vanillaLevel) * /* important */ SHIELD_ARMOR_PARRY_MULTIPLIER;
+				return s.getTotalDefense() * /* important */ SHIELD_ARMOR_PARRY_MULTIPLIER;
 			}
 			case ARMOR:
 			case POTION:
@@ -488,7 +496,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				: /* Each slaying level counts as 3 vanilla levels */ (r.getLevel() * 3);
 	}
 
-	private float getSlayingDamageBonus(IAnimateElement dealer, IWeapon w, IAnimateElement hit) {
+	private int getSlayingDamageBonus(IAnimateElement dealer, IWeapon w, IAnimateElement hit) {
 		if (w == null)
 			return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();
@@ -693,6 +701,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 	}
 
 	/**
+	 * Beware that this method can mute the inventory (=> land in water => rust)
+	 * of a pushed back element.
+	 * 
 	 * @param trigger
 	 *            {@code item}'s kind
 	 * @param item

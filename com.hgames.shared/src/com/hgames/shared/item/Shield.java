@@ -14,9 +14,10 @@ import squidpony.panel.IColoredString;
 public interface Shield extends Item, ItemWithRunics {
 
 	/**
-	 * @return The defense that this shield provides.
+	 * @return The defense that this armor provides, including the vanilla
+	 *         runic. At least 0 (despite negative enchantments).
 	 */
-	public int getDefense();
+	public int getTotalDefense();
 
 	public ShieldKind getShieldKind();
 
@@ -30,15 +31,15 @@ public interface Shield extends Item, ItemWithRunics {
 	 * @author smelC
 	 */
 	public static enum ShieldKind {
-		LIGHT_SHIELD, MIDDLE_SHIELD, HEAVY_SHIELD;
+		LIGHT_WOOD_SHIELD, MIDDLE_WOOD_SHIELD, HEAVY_METAL_SHIELD;
 
 		public int getDefense() {
 			switch (this) {
-			case MIDDLE_SHIELD:
+			case MIDDLE_WOOD_SHIELD:
 				return 4;
-			case LIGHT_SHIELD:
+			case LIGHT_WOOD_SHIELD:
 				return 2;
-			case HEAVY_SHIELD:
+			case HEAVY_METAL_SHIELD:
 				return 6;
 			}
 			throw Utils.newUnmatchedISE(this);
@@ -46,10 +47,21 @@ public interface Shield extends Item, ItemWithRunics {
 
 		public int getRunicsLikeliness() {
 			switch (this) {
-			case HEAVY_SHIELD:
-			case LIGHT_SHIELD:
-			case MIDDLE_SHIELD:
+			case HEAVY_METAL_SHIELD:
+			case LIGHT_WOOD_SHIELD:
+			case MIDDLE_WOOD_SHIELD:
 				return 33;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean isMetallic() {
+			switch (this) {
+			case HEAVY_METAL_SHIELD:
+				return true;
+			case LIGHT_WOOD_SHIELD:
+			case MIDDLE_WOOD_SHIELD:
+				return false;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
@@ -121,8 +133,13 @@ public interface Shield extends Item, ItemWithRunics {
 		}
 
 		@Override
-		public int getDefense() {
-			return shieldKind.getDefense();
+		public int getTotalDefense() {
+			return Math.max(0, getVanillaLevel() + shieldKind.getDefense());
+		}
+
+		@Override
+		public boolean isMetallic() {
+			return shieldKind.isMetallic();
 		}
 
 		@Override

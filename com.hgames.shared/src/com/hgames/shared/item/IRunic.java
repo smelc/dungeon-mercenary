@@ -231,6 +231,11 @@ public interface IRunic extends Item {
 		}
 
 		@Override
+		public boolean isMetallic() {
+			return false;
+		}
+
+		@Override
 		public String toString() {
 			return kind + "+" + level;
 		}

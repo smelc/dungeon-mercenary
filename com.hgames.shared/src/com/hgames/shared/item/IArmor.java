@@ -23,6 +23,9 @@ public interface IArmor extends Item, ItemWithRunics {
 	public int nbRunics();
 
 	/**
+	 * Do not use this one to compute hit probability, use
+	 * {@link #getTotalDefense()} instead.
+	 * 
 	 * @return The defense that this armor provides. This does NOT include the
 	 *         effect of the vanilla runic.
 	 */
@@ -30,7 +33,7 @@ public interface IArmor extends Item, ItemWithRunics {
 
 	/**
 	 * @return The defense that this armor provides, including the vanilla
-	 *         runic.
+	 *         runic. At least 0 (despite negative enchantments).
 	 */
 	public int getTotalDefense();
 
@@ -93,6 +96,20 @@ public interface IArmor extends Item, ItemWithRunics {
 
 		public IArmor.ArmorKind getRandom(RNG rng, ItemCategory category) {
 			return rng.getRandomElement(getAll(category));
+		}
+
+		public boolean isMetallic() {
+			switch (this) {
+			case BANDED_MAIL:
+			case CHAIN_MAIL:
+			case PLATE:
+			case SPLINT_MAIL:
+				return true;
+			case LEATHER:
+			case STUDDED_LEATHER:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
 		}
 
 		public static List<IArmor.ArmorKind> getAll(ItemCategory category) {
@@ -166,12 +183,17 @@ public interface IArmor extends Item, ItemWithRunics {
 
 		@Override
 		public int getTotalDefense() {
-			return getDefense() + getVanillaLevel();
+			return Math.max(getDefense() + getVanillaLevel(), 0);
 		}
 
 		@Override
 		public final IArmor.ArmorKind getArmorKind() {
 			return ak;
+		}
+
+		@Override
+		public boolean isMetallic() {
+			return ak.isMetallic();
 		}
 
 		@Override

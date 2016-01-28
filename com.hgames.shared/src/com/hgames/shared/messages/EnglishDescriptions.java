@@ -72,16 +72,22 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			}
 			buf.append(".", null);
 			final int totalDefense = a.getTotalDefense();
-			if (0 < totalDefense) {
+			if (totalDefense <= 0) {
+				describeNoProtectionOrParry(buf, true);
+			} else {
 				buf.append("It offers an armor amount of ", null);
 				buf.append('+', PROTECTION);
 				buf.appendInt(totalDefense, PROTECTION);
 				final int boost = totalDefense - a.getDefense();
-				if (0 < boost) {
+				if (0 != boost) {
 					buf.append(" (including ", null);
-					buf.append('+', PROTECTION);
-					buf.appendInt(boost, PROTECTION);
-					buf.append(" from its defense boost) ", null);
+					if (0 < boost)
+						buf.append('+', PROTECTION);
+					/* else - is printed by appendInt */
+					buf.appendInt(boost, 0 < boost ? PROTECTION : NEGATIVE);
+					buf.append(" from its defense ", null);
+					buf.append(0 < boost ? "boost" : "malus", null);
+					buf.append(")", null);
 				}
 				if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
 					final int hm = getHitProbaReduction(totalDefense);
@@ -98,17 +104,26 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					buf.append(" damages reduction", null);
 				}
 				buf.append(".", null);
-				if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
-					buf.append(" ", null);
-					describeHitProbaFromDefenseBoost(buf, totalDefense, true);
-				} else {
-					buf.append(" Boosting this armor would reduce ", null);
+			}
+			final int nextTD = ((IArmor) a.addRunics(new IRunics.Impl(new IRunic.Impl(1, RunicKind.VANILLA))))
+					.getTotalDefense();
+			if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
+				buf.append(" ", null);
+				describeHitProbaFromDefenseBoost(buf, totalDefense, nextTD, true);
+			} else {
+				buf.append(" Boosting this armor ", null);
+				if (totalDefense < nextTD) {
+					buf.append("would reduce ", null);
 					buf.append("damages by ", null);
 					buf.appendInt(getDamagesReduction(ak, totalDefense + 1), PROTECTION);
 					buf.append('%', PROTECTION);
+				} else {
+					buf.append("wouldn't reduce", NEGATIVE);
+					buf.append(" damages, because it is ", null);
+					buf.append("too much damaged", NEGATIVE);
 				}
-				buf.append(".", null);
 			}
+			buf.append(".", null);
 			result.add(buf);
 			final List<IRunic> orderedRunics = a.getOrderedRunics(false);
 			if (orderedRunics.isEmpty()) {
@@ -234,13 +249,13 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			IColoredString<IColor> buf = IColoredString.Impl.<IColor> create();
 			String desc = null;
 			switch (kind) {
-			case HEAVY_SHIELD:
+			case HEAVY_METAL_SHIELD:
 				desc = "large metal";
 				break;
-			case LIGHT_SHIELD:
+			case LIGHT_WOOD_SHIELD:
 				desc = "small circular wood";
 				break;
-			case MIDDLE_SHIELD:
+			case MIDDLE_WOOD_SHIELD:
 				desc = "circular wood";
 				break;
 			}
@@ -255,21 +270,27 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(" shield ", POSITIVE);
 			}
 			final /* @Nullable */ IRunics runics = shield.getRunics();
-			buf.append("offers a protection ratio of ", null);
+			final int totalDefense = shield.getTotalDefense();
 			final int boost = shield.getVanillaLevel();
-			final int totalDefense = shield.getShieldKind().getDefense() + boost;
-			buf.appendInt(totalDefense, PROTECTION);
-			if (0 < boost) {
-				buf.append(" (boost contributes ", null);
-				buf.append('+', DAMAGES);
-				buf.appendInt(boost, DAMAGES);
-				buf.append(")", null);
+			if (totalDefense <= 0) {
+				describeNoProtectionOrParry(buf, true);
+			} else {
+				buf.append("offers a protection ratio of ", null);
+				buf.appendInt(totalDefense, PROTECTION);
+				if (0 < boost) {
+					buf.append(" (boost contributes ", null);
+					buf.append('+', DAMAGES);
+					buf.appendInt(boost, DAMAGES);
+					buf.append(")", null);
+				}
+				buf.append(" i.e. it reduces hit probability by ", null);
+				buf.appendInt(getHitProbaReduction(totalDefense), PROTECTION);
+				buf.append('%', PROTECTION);
+				buf.append(". ", null);
 			}
-			buf.append(" i.e. it reduces hit probability by ", null);
-			buf.appendInt(getHitProbaReduction(totalDefense), PROTECTION);
-			buf.append('%', PROTECTION);
-			buf.append(". ", null);
-			describeHitProbaFromDefenseBoost(buf, totalDefense, false);
+			final int nextTD = ((Shield) shield
+					.addRunics(new IRunics.Impl(new IRunic.Impl(1, RunicKind.VANILLA)))).getTotalDefense();
+			describeHitProbaFromDefenseBoost(buf, totalDefense, nextTD, false);
 			buf.append(".", null);
 			result.add(buf);
 			final List<IRunic> nonVanillas = runics == null ? null : runics.getOrderedRunics(false);
@@ -352,20 +373,31 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			}
 			final int vanillaLevel = w.getVanillaLevel();
 			{
-				final IWeaponDamage iwd = w.getDamage();
-				final int bonus = Math.round(w.getVanillaDamagesBonusl(vanillaLevel));
+				final int bonus = w.getVanillaLevel();
 				buf.append(" It deals ", null);
-				describeDamage(buf, iwd.getMin() + bonus, iwd.getMax() + bonus);
-				if (0 < vanillaLevel) {
-					buf.append(" (boost contributes ", null);
-					buf.append('+', DAMAGES);
+				final int min = w.getMinDamage();
+				describeDamage(buf, min, w.getMaxDamage());
+				if (0 != vanillaLevel) {
+					buf.append(" (", null);
+					if (0 < vanillaLevel) {
+						buf.append("boost contributes ", null);
+						buf.append('+', DAMAGES);
+					} else {
+						buf.append("malus contributes ", null);
+						/* '-' get printed by 'appendInt' */
+					}
 					buf.appendInt(bonus, DAMAGES);
 					buf.append(")", null);
 				}
 				buf.append(".", null);
+				final int totalDefense = w.getTotalDefense();
 				final int parry = w.getParry();
-				final int totalDefense = parry + vanillaLevel;
-				if (0 < parry) {
+				if (totalDefense <= 0) {
+					if (0 < parry) {
+						assert w.getVanillaLevel() < 0;
+						describeNoProtectionOrParry(buf, false);
+					}
+				} else {
 					buf.append(" Because it is perfectly fitted for parrying blows, its ", null);
 					buf.append('+', PROTECTION);
 					buf.appendInt(parry + vanillaLevel, PROTECTION);
@@ -381,15 +413,27 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					buf.append('%', PROTECTION);
 					buf.append(".", null);
 				}
-				buf.append(" Boosting this " + kind + " would provide ", null);
-				buf.append('+', DAMAGES);
-				final float f = w.getVanillaDamagesBonusl(1);
-				buf.appendFloat(f, DAMAGES);
-				buf.append(" damage" + (f == 1 ? "" : "s"), null);
-				if (0 < parry) {
-					buf.append(" and reduce hit probability by ", null);
-					buf.appendInt(getHitProbaReduction(totalDefense + 1), PROTECTION);
-					buf.append('%', PROTECTION);
+				final int nextMin;
+				{
+					final IWeapon clone = (IWeapon) w.clone()
+							.addRunics(new IRunics.Impl(new IRunic.Impl(1, RunicKind.VANILLA)));
+					nextMin = clone.getMinDamage();
+				}
+				if (min < nextMin) {
+					buf.append(" Boosting this " + kind + " would provide ", null);
+					buf.append('+', DAMAGES);
+					buf.appendFloat(1, DAMAGES);
+					buf.append(" damage", null);
+					/* rhs: handle negative enchantments */
+					if (0 < parry && 0 < totalDefense + 1) {
+						buf.append(" and reduce hit probability by ", null);
+						buf.appendInt(getHitProbaReduction(totalDefense + 1), PROTECTION);
+						buf.append('%', PROTECTION);
+					}
+				} else {
+					buf.append(" Boosting this " + kind + " would provide ", null);
+					buf.append("no extra damage", NEGATIVE);
+					buf.append(" because it is too damaged", null);
 				}
 				buf.append(".", null);
 			}
@@ -439,6 +483,18 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		}
 		return result;
+	}
+
+	private void describeNoProtectionOrParry(IColoredString<IColor> buf, boolean armorShieldOrWeapon) {
+		if (armorShieldOrWeapon) {
+			buf.append("It is so damaged that it provides ", null);
+			buf.append("no protection", NEGATIVE);
+		} else {
+			buf.append("It is so damaged that you ", null);
+			buf.append("can't parry anymore", NEGATIVE);
+			buf.append(" with it", null);
+		}
+		buf.append("!", null);
 	}
 
 	private void describeFancyRunicsOnArmorOrShield(final List<IColoredString<IColor>> result,
@@ -738,12 +794,20 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 	}
 
-	private void describeHitProbaFromDefenseBoost(IColoredString<IColor> buf, int totalDefense,
+	private void describeHitProbaFromDefenseBoost(IColoredString<IColor> buf, int totalDefense, int next,
 			boolean armorOrShield) {
-		buf.append("Boosting this " + (armorOrShield ? "armor" : "shield") + " would reduce ", null);
-		buf.append("hit probability by ", null);
-		buf.appendInt(getHitProbaReduction(totalDefense + 1), PROTECTION);
-		buf.append('%', PROTECTION);
+		if (totalDefense < next) {
+			buf.append("Boosting this " + (armorOrShield ? "armor" : "shield") + " would reduce ", null);
+			buf.append("hit probability by ", null);
+			buf.appendInt(getHitProbaReduction(totalDefense + 1), PROTECTION);
+			buf.append('%', PROTECTION);
+		} else {
+			buf.append("Boosting this " + (armorOrShield ? "armor" : "shield"), null);
+			buf.append(" wouldn't change ", NEGATIVE);
+			buf.append("hit probability", null);
+			buf.append(", because it is too much ", null);
+			buf.append("damaged", NEGATIVE);
+		}
 	}
 
 	private void addRange(IColoredString<IColor> buf, IWeaponDamage iwd) {
