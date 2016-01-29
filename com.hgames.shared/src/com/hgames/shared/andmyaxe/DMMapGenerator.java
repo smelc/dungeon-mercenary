@@ -1,7 +1,9 @@
 package com.hgames.shared.andmyaxe;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import com.hgames.shared.Global;
@@ -14,6 +16,7 @@ import com.hgames.shared.level.MapGenerator;
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.KissSpill;
+import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonGenerator;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.MixedGenerator;
@@ -56,6 +59,53 @@ public class DMMapGenerator implements MapGenerator {
 		} else
 			baseMap = null;
 		final char[][] result = baseMap == null ? dg.generate(getTilesetType(depth)) : dg.generate(baseMap);
+
+		/* Used to generate stairs */
+		final List<Coord> validWallsForStairs = new ArrayList<Coord>(
+				(result.length * (result.length == 0 ? 0 : result[0].length)) / 8);
+		{
+			for (int i = 0; i < width; ++i) {
+				for (int j = 0; j < height; j++) {
+					final char c = result[i][j];
+					if (!config.isWall(c))
+						continue;
+					for (Direction d : Direction.CARDINALS) {
+						if (d == Direction.NONE)
+							continue;
+						final int closex = i + d.deltaX;
+						final int closey = j + d.deltaY;
+						if (!DungeonUtility.inLevel(result, closex, closey))
+							continue;
+						final char ch = result[closex][closey];
+						if (config.isEmpty(ch)) {
+							validWallsForStairs.add(Coord.get(i, j));
+							break;
+						}
+					}
+				}
+			}
+		}
+
+		final Coord stairUp;
+		final Coord stairDown;
+		{
+			final boolean arch = depth == Level.STARTING_DEPTH;
+			if (arch)
+				stairUp = generateStartingArch(config, result);
+			else
+				stairUp = generateStair(stable, validWallsForStairs);
+			if (Global.DEBUG)
+				Global.log(SquidTags.GENERATION,
+						"Generated " + (arch ? "arch" : "upward stair") + " at " + stairUp);
+			stairDown = generateStair(stable, validWallsForStairs);
+			if (Global.DEBUG)
+				Global.log(SquidTags.GENERATION, "Generated "
+						+ (depth == Level.MAX_DEPTH ? "escape" : "downward stair") + " at " + stairDown);
+		}
+
+		result[stairUp.x][stairUp.y] = config.getRawStair(true);
+		result[stairDown.x][stairDown.y] = config.getRawStair(false);
+
 		if (wp == 0)
 			return result;
 
@@ -237,6 +287,36 @@ public class DMMapGenerator implements MapGenerator {
 			Global.log(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getWalledRoundRoomCarvers");
 			return 0;
 		}
+	}
+
+	private Coord generateStartingArch(IGridConfiguration config, char[][] rawMap) {
+		final int width = rawMap.length;
+		final int height = width == 0 ? 0 : rawMap[0].length;
+		final SquidIterators.BottomLeftToTopRight it = new SquidIterators.BottomLeftToTopRight(width, height);
+
+		while (it.hasNext()) {
+			final Coord p = it.next();
+
+			if (it.hasAbove() && config.isWall(rawMap[p.x][p.y])) {
+				final Coord above = it.above();
+				final char above_ = rawMap[above.x][above.y];
+				if (!config.isWall(above_) && !config.isWater(above_) && !config.isTrap(above_)) {
+					return p;
+				}
+			}
+		}
+
+		throw new IllegalStateException(
+				"Can't place starting arch. Either the dunjeon generator is weird or the map is too small.");
+	}
+
+	private Coord generateStair(RNG stable, List<Coord> wallsNextToWalkable) {
+		for (Coord wall : stable.getRandomStartIterable(wallsNextToWalkable)) {
+			return Coord.get(wall.getX(), wall.getY());
+		}
+
+		// TODO CH throw InvalidLevelException
+		return null;
 	}
 
 }

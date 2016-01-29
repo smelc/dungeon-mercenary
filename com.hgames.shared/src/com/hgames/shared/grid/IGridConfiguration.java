@@ -26,6 +26,8 @@ public interface IGridConfiguration extends Serializable {
 
 	public boolean isGrass(char c);
 
+	public boolean isRawStair(boolean up, char c);
+
 	public boolean isShallowWater(char c);
 
 	public boolean isTrap(char c);
@@ -43,6 +45,8 @@ public interface IGridConfiguration extends Serializable {
 
 	public char getGrass();
 
+	public char getRawStair(boolean up);
+
 	public char getWall();
 
 	public char getWater();
@@ -57,10 +61,8 @@ public interface IGridConfiguration extends Serializable {
 	 * @author smelC
 	 */
 	public static enum RawMapSymbol {
-		/*
-		 * If this enum is extended, so should the implementation of 'interpret'
-		 */
-		EMPTY, DOOR, GRASS, SHALLOW_WATER, WALL, WATER;
+		/* If this enum is extended, so should the implementation of 'interpret' */
+		EMPTY, DOOR, GRASS, SHALLOW_WATER, STAIR_DOWN, STAIR_UP, WALL, WATER;
 	}
 
 	public static final IGridConfiguration DEFAULT_CONFIG = new DefaultGridConfiguration();
@@ -90,6 +92,11 @@ public interface IGridConfiguration extends Serializable {
 		@Override
 		public boolean isGrass(char c) {
 			return c == getGrass();
+		}
+
+		@Override
+		public boolean isRawStair(boolean up, char c) {
+			return c == getRawStair(up);
 		}
 
 		@Override
@@ -131,6 +138,11 @@ public interface IGridConfiguration extends Serializable {
 		}
 
 		@Override
+		public char getRawStair(boolean up) {
+			return up ? Constants.STAIR_UP : Constants.STAIR_DOWN;
+		}
+
+		@Override
 		public char getWall() {
 			/* SquidLib's convention */
 			return Constants.WALL;
@@ -150,18 +162,23 @@ public interface IGridConfiguration extends Serializable {
 
 		@Override
 		public RawMapSymbol interpret(char c) {
+			/* Ordered by (kindof) likeliness */
 			if (isEmpty(c))
 				return RawMapSymbol.EMPTY;
 			else if (isDoor(c) || Constants.SQUIDLIB_ADDITIONAL_DOOR == c)
 				return RawMapSymbol.DOOR;
+			else if (isWall(c))
+				return RawMapSymbol.WALL;
 			else if (isGrass(c))
 				return RawMapSymbol.GRASS;
 			else if (isShallowWater(c))
 				return RawMapSymbol.SHALLOW_WATER;
-			else if (isWall(c))
-				return RawMapSymbol.WALL;
 			else if (isWater(c))
 				return RawMapSymbol.WATER;
+			else if (isRawStair(true, c))
+				return RawMapSymbol.STAIR_UP;
+			else if (isRawStair(false, c))
+				return RawMapSymbol.STAIR_DOWN;
 			else
 				return null;
 		}

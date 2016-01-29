@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -15,6 +16,7 @@ import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
@@ -717,9 +719,12 @@ public interface IStackedGridElements extends Serializable {
 		 * @param map
 		 * @param config
 		 *            How to interpret {@code map}'s symbols.
-		 * @return Whether {@code this} is adjacent to a non-wall cell.
+		 * @param rmss
+		 * @return Whether {@code this} is adjacent to a cell whose type is in
+		 *         {@code rmss}.
 		 */
-		public final boolean isAdjacentToStackable(char[][] map, IGridConfiguration config) {
+		public final boolean isAdjacentTo(char[][] map, IGridConfiguration config,
+				EnumSet<RawMapSymbol> rmss) {
 			final int x = getX();
 			final int y = getY();
 			final int width = map.length;
@@ -728,7 +733,7 @@ public interface IStackedGridElements extends Serializable {
 				final int adjacentx = x + d.deltaX;
 				final int adjacenty = y + d.deltaY;
 				if (0 <= adjacentx && adjacentx < width && 0 <= adjacenty && adjacenty < height
-						&& !config.isWall(map[adjacentx][adjacenty]))
+						&& rmss.contains(config.interpret(map[adjacentx][adjacenty])))
 					return true;
 			}
 			return false;
