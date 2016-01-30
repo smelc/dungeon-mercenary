@@ -44,7 +44,7 @@ public class DMMapGenerator implements MapGenerator {
 	}
 
 	@Override
-	public char[][] getRawMap(IGridConfiguration config, int depth) throws UnbuildableLevel {
+	public GeneratedMap getRawMap(IGridConfiguration config, int depth) throws UnbuildableLevel {
 		final int width = SizeManager.MAP_WIDTH;
 		final int height = SizeManager.MAP_HEIGHT;
 		final DungeonGenerator dg = new DungeonGenerator(width, height);
@@ -116,9 +116,6 @@ public class DMMapGenerator implements MapGenerator {
 		result[stairUp.x][stairUp.y] = config.getRawStair(true);
 		result[stairDown.x][stairDown.y] = config.getRawStair(false);
 
-		if (wp == 0)
-			return result;
-
 		final Set<Coord> betweenStairs;
 		{
 			final int w = result.length;
@@ -175,6 +172,12 @@ public class DMMapGenerator implements MapGenerator {
 				throw new UnbuildableLevel("Cannot find path between stairs");
 			betweenStairs = Utils.toHashSet(path);
 		}
+
+		final GeneratedMap gmap = new GeneratedMap(result, betweenStairs);
+
+		if (wp == 0)
+			return gmap;
+		/* else we'll mute gmap's char[][] */
 
 		/* Generate water */
 		final int islands = wp / 10;
@@ -254,7 +257,7 @@ public class DMMapGenerator implements MapGenerator {
 			}
 		}
 
-		return result;
+		return gmap;
 	}
 
 	private static int nonWallsCells(IGridConfiguration config, char[][] raw) {
@@ -291,12 +294,12 @@ public class DMMapGenerator implements MapGenerator {
 			 * There's always water at depth 1 to show how the rendering is so
 			 * kewwwl
 			 */
-			return 90;
+			return 10;
 		else if (Level.MAX_DEPTH == depth)
 			return 0;
 		else {
 			if (stable.nextInt(3) == 0)
-				return 11 + stable.nextInt(10);
+				return 15 + stable.nextInt(10);
 			else
 				return 0;
 		}

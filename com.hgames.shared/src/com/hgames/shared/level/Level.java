@@ -46,6 +46,7 @@ import com.hgames.shared.gridelement.StepEffect;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.level.MapGenerator.GeneratedMap;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MonsterAIState;
@@ -195,7 +196,9 @@ public class Level<T> implements Serializable {
 
 		final IGridConfiguration config = lg.getGridConfig(depth);
 
-		this.rawMap = lg.getRawMap(stable, config, depth);
+		final GeneratedMap gmap = lg.getRawMap(stable, config, depth);
+
+		this.rawMap = gmap.rawMap;
 
 		this.grid = createNewMonsterLessGrid(stable, detail, config, lg.getTorchDistribution(depth));
 
@@ -206,7 +209,7 @@ public class Level<T> implements Serializable {
 			this.monstersWalkables = new ArrayList<Coord>(128);
 			this.waterbornMonstersWalkables = new ArrayList<Coord>(64);
 
-			fillBackgroundColorsAndWalkablesAndStairs(stable);
+			fillBGColorsAndWalkablesAndStairsAndPerlin(stable);
 		}
 
 		/*
@@ -222,9 +225,10 @@ public class Level<T> implements Serializable {
 
 		/*
 		 * This method must be called before 'placeMonsters' because it makes
-		 * #monstersWalkables shrink. This method mutes 'items'.
+		 * #monstersWalkables shrink. This method mutes 'items'. This method
+		 * requires 'perlinAffectedCells' to be set.
 		 */
-		placeChests(stable, depth, lg.getNumberOfChests(depth), items);
+		placeChests(stable, depth, lg.getNumberOfChests(depth), items, gmap.pathBetweenStairs);
 
 		this.monsters = placeMonsters(stable, lg);
 
@@ -242,7 +246,7 @@ public class Level<T> implements Serializable {
 		return colorCenter.get(0, 0, 0, 220);
 	}
 
-	private void fillBackgroundColorsAndWalkablesAndStairs(RNG stable) throws UnbuildableLevel {
+	private void fillBGColorsAndWalkablesAndStairsAndPerlin(RNG stable) throws UnbuildableLevel {
 		/*
 		 * Let's fill the background. This code handles background colors that
 		 * do not change. Colors that change are done in Game::putMaps(boolean).
@@ -349,7 +353,7 @@ public class Level<T> implements Serializable {
 			this.waterbornMonstersWalkables = new ArrayList<Coord>(64);
 			this.perlinAffectedCells = new HashSet<Coord>(32);
 			try {
-				fillBackgroundColorsAndWalkablesAndStairs(stable);
+				fillBGColorsAndWalkablesAndStairsAndPerlin(stable);
 			} catch (UnbuildableLevel e) {
 				throw new IllegalStateException("Unbuildable saved level. This should not happen!", e);
 			}
@@ -1189,12 +1193,32 @@ public class Level<T> implements Serializable {
 	}
 
 	/* This method mutes #monstersWalkables */
-	private void placeChests(RNG stable, int depth, int nbChests, ArrayList<Item> items) {
+	private void placeChests(RNG stable, int depth, int nbChests, ArrayList<Item> items,
+			Set<Coord> pathBetweenStairs) {
 		final Iterator<Item> it = items.iterator();
 
 		final IStackedGridElements[][] sges = grid.getMap();
 		nextChest: for (int i = 0; i < nbChests; i++) {
 			nextWalkable: for (Coord walkable : stable.getRandomStartIterable(monstersWalkables)) {
+				if (pathBetweenStairs.contains(walkable))
+					/* No good */
+					continue;
+				if (perlinAffectedCells == null) {
+					if (Global.DEBUG)
+						Global.log(SquidTags.GENERATION,
+								"Perlin cells must be set before calling 'placeChests'");
+				} else {
+					if (perlinAffectedCells.contains(walkable))
+						/*
+						 * This rules out shallow water, that is perlin
+						 * affected; but also monsters-walkable. This is also
+						 * required for the creation of the Wall below to be
+						 * correct; because shallow water is walkable meaning we
+						 * cast cells to Stackable when we see it.
+						 */
+						continue;
+				}
+
 				/* Chests are placed closed to walls */
 				for (Direction d : Direction.CARDINALS) {
 					final Coord c = walkable.translate(d);

@@ -4,6 +4,7 @@ import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.item.IItemGenerator;
+import com.hgames.shared.level.MapGenerator.GeneratedMap;
 import com.hgames.shared.monster.IMonsterGenerator;
 
 import squidpony.squidmath.RNG;
@@ -16,7 +17,7 @@ import squidpony.squidmath.RNG;
  */
 public interface LevelGenerator {
 
-	public char[][] getRawMap(RNG stable, IGridConfiguration config, int depth) throws UnbuildableLevel;
+	public GeneratedMap getRawMap(RNG stable, IGridConfiguration config, int depth) throws UnbuildableLevel;
 
 	/**
 	 * @param depth

@@ -17,6 +17,7 @@ import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.level.DepthsSeenRecorder;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
+import com.hgames.shared.level.MapGenerator.GeneratedMap;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
@@ -43,7 +44,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public char[][] getRawMap(RNG stable, IGridConfiguration config, int depth) throws UnbuildableLevel {
+	public GeneratedMap getRawMap(RNG stable, IGridConfiguration config, int depth) throws UnbuildableLevel {
 		return new DMMapGenerator(stable).getRawMap(config, depth);
 	}
 
