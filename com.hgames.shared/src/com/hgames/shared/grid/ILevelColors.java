@@ -199,10 +199,7 @@ public interface ILevelColors<C> {
 			watersBG.add(new IColor.Impl(30, 35, 135));
 
 			// Essai avec des couleurs plus claires
-			this.watersFG = watersBG; // new ArrayList<IColor>(5);
-			// watersFG.add(new IColor.Impl(51, 221, 223));
-			// watersFG.add(new IColor.Impl(64, 174, 175));
-			// watersFG.add(new IColor.Impl(31, 200, 201));
+			this.watersFG = watersBG;
 		}
 
 		public static Builder mean(Builder l, int lweight, Builder r, int rweight) {

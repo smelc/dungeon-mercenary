@@ -76,12 +76,13 @@ public class GameScreen extends AbstractScreen<Color> {
 			try {
 				return new GDXGame(this, gi, save);
 			} catch (UnbuildableLevel e) {
-				Gdx.app.log(SquidTags.GENERATION, e.getLocalizedMessage());
+				Gdx.app.log(SquidTags.GENERATION,
+						"Skipping an unbuildable level: " + e.getLocalizedMessage());
 				frustration++;
 			}
 		}
-		throw new IllegalStateException(
-				"I've generated " + bound + " levels but they were all wrong in some way, giving up");
+		/* Giving up */
+		throw Utils.newLevelBuildingFailure(bound);
 	}
 
 	@Override

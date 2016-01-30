@@ -2,6 +2,7 @@ package com.hgames.shared.grid;
 
 import java.io.Serializable;
 
+import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IStackedGridElements;
 
 /**
@@ -55,13 +56,21 @@ public interface IGridConfiguration extends Serializable {
 
 	public double getDefaultLightResistance();
 
-	public RawMapSymbol interpret(char c);
+	/**
+	 * @param c
+	 * @return The interpretation of {@code c}, if recognized.
+	 */
+	public /* @Nullable */ RawMapSymbol interpret(char c);
+
+	public /* @Nullable */ char terpretni(RawMapSymbol rms);
 
 	/**
 	 * @author smelC
 	 */
 	public static enum RawMapSymbol {
-		/* If this enum is extended, so should the implementation of 'interpret' */
+		/*
+		 * If this enum is extended, so should the implementation of 'interpret'
+		 */
 		EMPTY, DOOR, GRASS, SHALLOW_WATER, STAIR_DOWN, STAIR_UP, WALL, WATER;
 	}
 
@@ -181,6 +190,29 @@ public interface IGridConfiguration extends Serializable {
 				return RawMapSymbol.STAIR_DOWN;
 			else
 				return null;
+		}
+
+		@Override
+		public char terpretni(RawMapSymbol rms) {
+			switch (rms) {
+			case DOOR:
+				return getDoor();
+			case EMPTY:
+				return getEmpty();
+			case GRASS:
+				return getGrass();
+			case SHALLOW_WATER:
+				return getShallowWater();
+			case STAIR_DOWN:
+				return getRawStair(false);
+			case STAIR_UP:
+				return getRawStair(true);
+			case WALL:
+				return getWall();
+			case WATER:
+				return getWater();
+			}
+			throw Utils.newUnmatchedISE(rms);
 		}
 
 		@Override

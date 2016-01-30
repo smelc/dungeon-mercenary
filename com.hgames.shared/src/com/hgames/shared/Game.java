@@ -45,6 +45,7 @@ import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.ITeam;
 
+import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
@@ -781,6 +782,21 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		putRightPartInStatusPanel();
 	}
 
+	private void changeLevel(boolean down, /* @Nullable */IAnimateElement trigger, /* @Nullable */Save save) {
+		int frustration = 0;
+		final int bound = 32;
+		while (frustration < bound) {
+			try {
+				changeLevel0(down, trigger, save);
+				return;
+			} catch (UnbuildableLevel e) {
+				Global.log(SquidTags.GENERATION, "Skipping an invalid level: " + e.getLocalizedMessage());
+				frustration++;
+			}
+		}
+		throw Utils.newLevelBuildingFailure(bound);
+	}
+
 	/**
 	 * The {@link #colorCenter} {@link HColorCenter#getLevelColors()} method
 	 * must be working already.
@@ -791,9 +807,11 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 *            none.
 	 * @param save
 	 *            Non-{@code null} if the game is loading a save.
+	 * @throws UnbuildableLevel
 	 */
 	@SuppressWarnings("unchecked")
-	private void changeLevel(boolean down, /* @Nullable */IAnimateElement trigger, /* @Nullable */Save save) {
+	private void changeLevel0(boolean down, /* @Nullable */IAnimateElement trigger, /* @Nullable */Save save)
+			throws UnbuildableLevel {
 		final int depth;
 		if (current == null)
 			depth = save == null ? Level.STARTING_DEPTH : save.current.getDepth();

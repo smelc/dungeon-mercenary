@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.DarkEternalNightColors;
@@ -42,7 +43,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public char[][] getRawMap(RNG stable, IGridConfiguration config, int depth) {
+	public char[][] getRawMap(RNG stable, IGridConfiguration config, int depth) throws UnbuildableLevel {
 		return new DMMapGenerator(stable).getRawMap(config, depth);
 	}
 

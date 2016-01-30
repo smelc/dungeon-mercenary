@@ -4,23 +4,29 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Queue;
 import java.util.Set;
 
+import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.MapGenerator;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.KissSpill;
+import squidpony.squidgrid.Splash;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonGenerator;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.MixedGenerator;
 import squidpony.squidgrid.mapping.styled.TilesetType;
+import squidpony.squidmath.AStarSearch;
+import squidpony.squidmath.AStarSearch.SearchType;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
@@ -38,7 +44,7 @@ public class DMMapGenerator implements MapGenerator {
 	}
 
 	@Override
-	public char[][] getRawMap(IGridConfiguration config, int depth) {
+	public char[][] getRawMap(IGridConfiguration config, int depth) throws UnbuildableLevel {
 		final int width = SizeManager.MAP_WIDTH;
 		final int height = SizeManager.MAP_HEIGHT;
 		final DungeonGenerator dg = new DungeonGenerator(width, height);
@@ -94,10 +100,14 @@ public class DMMapGenerator implements MapGenerator {
 				stairUp = generateStartingArch(config, result);
 			else
 				stairUp = generateStair(stable, validWallsForStairs);
+			if (stairUp == null)
+				throw new UnbuildableLevel("Cannot place " + (arch ? "starting arch" : "stair up"));
 			if (Global.DEBUG)
 				Global.log(SquidTags.GENERATION,
 						"Generated " + (arch ? "arch" : "upward stair") + " at " + stairUp);
 			stairDown = generateStair(stable, validWallsForStairs);
+			if (stairDown == null)
+				throw new UnbuildableLevel("Cannot place stair down");
 			if (Global.DEBUG)
 				Global.log(SquidTags.GENERATION, "Generated "
 						+ (depth == Level.MAX_DEPTH ? "escape" : "downward stair") + " at " + stairDown);
@@ -109,20 +119,92 @@ public class DMMapGenerator implements MapGenerator {
 		if (wp == 0)
 			return result;
 
+		final Set<Coord> betweenStairs;
+		{
+			final int w = result.length;
+			final int h = w == 0 ? 0 : result[0].length;
+			final double[][] map = new double[w][h];
+			for (int x = 0; x < w; x++) {
+				for (int y = 0; y < h; y++) {
+					final RawMapSymbol rms = config.interpret(result[x][y]);
+					if (rms == null) {
+						assert false;
+						/* In doubt */
+						map[x][y] = -1;
+						continue;
+					}
+
+					switch (rms) {
+					case DOOR:
+					case EMPTY:
+					case GRASS:
+						map[x][y] = 0.0;
+						continue;
+					case SHALLOW_WATER:
+						assert false : "Water should not have been generated yet";
+						map[x][y] = 0.0;
+						continue;
+					case WATER:
+						assert false : "Water should not have been generated yet";
+						map[x][y] = 1.0;
+						continue;
+					case STAIR_DOWN:
+					case STAIR_UP:
+						/*
+						 * Yeah it's impassable for the player, but for path
+						 * finding to work below, we need this.
+						 */
+						map[x][y] = 0.0;
+						continue;
+					case WALL:
+						/* Impassable */
+						map[x][y] = -1;
+						continue;
+					}
+					throw Utils.newUnmatchedISE(rms);
+				}
+			}
+
+			/*
+			 * Find a path in-between stairs, and make sure water don't spill on
+			 * that. If it does, turn it into shallow water.
+			 */
+			final Queue<Coord> path = new AStarSearch(map, SearchType.MANHATTAN).path(stairUp.x, stairUp.y,
+					stairDown.x, stairDown.y);
+			if (path == null)
+				throw new UnbuildableLevel("Cannot find path between stairs");
+			betweenStairs = Utils.toHashSet(path);
+		}
+
 		/* Generate water */
 		final int islands = wp / 10;
 		if (0 < wp && Global.DEBUG)
 			Global.log(SquidTags.GENERATION,
 					"Water percentage: " + wp + " island" + (islands == 1 ? " " : "s ") + islands);
-		final KissSpill spill = new KissSpill();
+		final Splash spill = new Splash();
+		for (RawMapSymbol rms : RawMapSymbol.values()) {
+			/* If this switch's content changes, so should the assert below */
+			switch (rms) {
+			case DOOR:
+			case EMPTY:
+				/* Can spill water on */
+				continue;
+			case GRASS:
+			case SHALLOW_WATER:
+			case STAIR_DOWN:
+			case STAIR_UP:
+			case WALL:
+			case WATER:
+				/* cannot be spilled on */
+				spill.addImpassableChar(config.terpretni(rms));
+				continue;
+			}
+		}
 		final char wall = config.getWall();
 		final char empty = config.getEmpty();
-		final char grass = config.getGrass();
 		final char water = config.getWater();
 		final char shallowWater = config.getShallowWater();
 		final char door = config.getDoor();
-		spill.addImpassableChar(grass);
-		spill.addImpassableChar(water);
 		/* Doors can be passed, otherwise spills cannot expand enough */
 		final int walkables = nonWallsCells(config, result);
 		final int totalVolume = (walkables * wp) / 100;
@@ -133,18 +215,26 @@ public class DMMapGenerator implements MapGenerator {
 			final Coord start = DungeonUtility.getRandomCell(stable, result, acceptable, 32);
 			if (start != null) {
 				final Collection<Coord> spilled = spill.spill(stable, result, start, eachIslandVolume);
-				if (!spilled.isEmpty() && Global.DEBUG) {
-					Global.log(SquidTags.GENERATION, "Generated spill of size " + spilled.size()
-							+ " (requested " + eachIslandVolume + ")");
-				}
+				// if (!spilled.isEmpty() && Global.DEBUG) {
+				// Global.log(SquidTags.GENERATION, "Generated spill of size " +
+				// spilled.size()
+				// + " (requested " + eachIslandVolume + ")");
+				// }
 				for (Coord c : spilled) {
 					final int x = c.x;
 					final int y = c.y;
+					/* Because of calls to 'addImpassableChar' above */
 					assert result[x][y] == empty || result[x][y] == door
 							|| result[x][y] == Constants.SQUIDLIB_ADDITIONAL_DOOR;
 					result[x][y] = water;
 				}
 				nextc: for (Coord c : spilled) {
+					if (betweenStairs.contains(c)) {
+						/* Leave path intact */
+						result[c.x][c.y] = shallowWater;
+						continue nextc;
+					}
+
 					for (Direction dir : Direction.OUTWARDS) {
 						final Coord d = c.translate(dir);
 						if (DungeonUtility.inLevel(result, d)) {
@@ -201,7 +291,7 @@ public class DMMapGenerator implements MapGenerator {
 			 * There's always water at depth 1 to show how the rendering is so
 			 * kewwwl
 			 */
-			return 10;
+			return 90;
 		else if (Level.MAX_DEPTH == depth)
 			return 0;
 		else {

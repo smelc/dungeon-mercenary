@@ -37,17 +37,18 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 	/**
 	 * @param t
-	 * @param noise
-	 *            A float in-between -1 and 1.
-	 * @param changeAlpha
-	 */
-	public T getNoisy(T t, float noise, boolean changeAlpha);
-
-	/**
-	 * @param t
 	 * @return The color corresponding to {@code t}.
 	 */
 	public IColor toIColor(T t);
+
+	/**
+	 * @param base
+	 * @param amount
+	 *            A float in-between -1 and 1.
+	 * @param changeAlpha
+	 * @return {@code base} translated by {@code amount}.
+	 */
+	public T add(T base, float amount, boolean changeAlpha);
 
 	public T mean(T t1, T t2);
 
@@ -374,8 +375,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		@Override
-		public List<IColoredString<T>> translate(
-				Collection<? extends IColoredString<? extends IColor>> css) {
+		public List<IColoredString<T>> translate(Collection<? extends IColoredString<? extends IColor>> css) {
 			final List<IColoredString<T>> result = new ArrayList<IColoredString<T>>(css.size());
 			for (IColoredString<? extends IColor> cs : css)
 				result.add(translate(cs));

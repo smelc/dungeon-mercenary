@@ -3,6 +3,7 @@ package com.hgames.shared;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -122,8 +123,20 @@ public class Utils {
 		return new IllegalStateException("Bug in the computation of the cell size");
 	}
 
+	public static IllegalStateException newLevelBuildingFailure(int trials) {
+		return new IllegalStateException(
+				"I've generated " + trials + " levels but they were all wrong in some way, giving up");
+	}
+
 	public static <T> ArrayList<T> toArrayList(Queue<T> q) {
 		final ArrayList<T> result = new ArrayList<T>(q.size());
+		while (!q.isEmpty())
+			result.add(q.remove());
+		return result;
+	}
+
+	public static <T> HashSet<T> toHashSet(Queue<T> q) {
+		final HashSet<T> result = new HashSet<T>(q.size());
 		while (!q.isEmpty())
 			result.add(q.remove());
 		return result;

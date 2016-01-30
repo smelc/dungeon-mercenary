@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
 import com.hgames.shared.IRace;
@@ -179,9 +180,10 @@ public class Level<T> implements Serializable {
 	 *            The width of the level (in number of cells).
 	 * @param height
 	 *            The height of the level (in number of cells).
+	 * @throws UnbuildableLevel
 	 */
 	public Level(LevelInput<T> levelInput, LevelGenerator lg, RNG stable, RNG detail, int depth, int width,
-			int height) {
+			int height) throws UnbuildableLevel {
 		this.colorCenter = levelInput.icf;
 		this.depth = depth;
 		this.layers = levelInput.layers;
@@ -240,7 +242,7 @@ public class Level<T> implements Serializable {
 		return colorCenter.get(0, 0, 0, 220);
 	}
 
-	private void fillBackgroundColorsAndWalkablesAndStairs(RNG stable) {
+	private void fillBackgroundColorsAndWalkablesAndStairs(RNG stable) throws UnbuildableLevel {
 		/*
 		 * Let's fill the background. This code handles background colors that
 		 * do not change. Colors that change are done in Game::putMaps(boolean).
@@ -304,8 +306,10 @@ public class Level<T> implements Serializable {
 				case SHALLOW_WATER: {
 					final Coord co = Coord.get(i, j);
 					monstersWalkables.add(co);
-					backgroundColors[i][j] = colors.getWater(Layer.BG,
+					final T base = colors.getWater(Layer.BG,
 							((IStackedGridElements.Stackable) map[i][j]).getLiquidOrPlant().i);
+					/* Lighten up by 10% */
+					backgroundColors[i][j] = colorCenter.add(base, 0.2f, false);
 					perlinAffectedCells.add(co);
 					continue;
 				}
@@ -321,6 +325,11 @@ public class Level<T> implements Serializable {
 				throw Utils.newUnmatchedISE(rms);
 			}
 		}
+
+		if (start == null)
+			throw new UnbuildableLevel("Stair up is missing");
+		if (exit == null)
+			throw new UnbuildableLevel("Stair down is missing");
 	}
 
 	/**
@@ -339,7 +348,11 @@ public class Level<T> implements Serializable {
 			this.monstersWalkables = new ArrayList<Coord>(128);
 			this.waterbornMonstersWalkables = new ArrayList<Coord>(64);
 			this.perlinAffectedCells = new HashSet<Coord>(32);
-			fillBackgroundColorsAndWalkablesAndStairs(stable);
+			try {
+				fillBackgroundColorsAndWalkablesAndStairs(stable);
+			} catch (UnbuildableLevel e) {
+				throw new IllegalStateException("Unbuildable saved level. This should not happen!", e);
+			}
 		}
 
 		playersFOV = fovOf(players);
@@ -684,7 +697,7 @@ public class Level<T> implements Serializable {
 				/* Copied from SquidLib's DungeonUtility */
 				final float noise = (float) (PerlinNoise.noise(mapx / 4.0, mapy / 4.0, perlinCounter / 25.0)
 						* 0.1);
-				final T dest = colorCenter.getNoisy(base, noise, false);
+				final T dest = colorCenter.add(base, noise, false);
 				backgroundColors[mapx][mapy] = dest;
 			}
 		}
