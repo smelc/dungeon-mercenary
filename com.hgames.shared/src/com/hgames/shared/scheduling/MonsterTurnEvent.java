@@ -48,12 +48,6 @@ public class MonsterTurnEvent<T> implements IEvent {
 	protected transient IGame<T> game;
 	public final IAnimateElement monster;
 
-	/** Level-specific */
-	private/* @Nullable */DijkstraMap dMap;
-
-	/** Level-specific */
-	private/* @Nullable */AStarSearch aStarSearchMap;
-
 	protected final int GUARDING_DISTANCE = 4;
 
 	private static final long serialVersionUID = -6172926692433671861L;
@@ -672,16 +666,11 @@ public class MonsterTurnEvent<T> implements IEvent {
 	}
 
 	protected AStarSearch getAStarSearch(Level<?> level) {
-		if (aStarSearchMap == null)
-			aStarSearchMap = new AStarSearch(level.grid.getAStarSearchMap(),
-					AStarSearch.SearchType.CHEBYSHEV);
-		return aStarSearchMap;
+		return level.getAStarSearch(monster.getMonsterKind().isWaterborn());
 	}
 
 	protected DijkstraMap getDijkstraMap(Level<?> level) {
-		if (dMap == null)
-			dMap = new DijkstraMap(level.getRawMap(), DijkstraMap.Measurement.EUCLIDEAN);
-		return dMap;
+		return level.getDijkstraMap(monster.getMonsterKind().isWaterborn());
 	}
 
 	@Override

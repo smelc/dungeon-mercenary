@@ -6,7 +6,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
-import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.gridelement.IStackedGridElements.TerrainKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.team.ITeam;
 
@@ -69,12 +69,28 @@ public class DrawOptions {
 
 	public static DrawOptions create(Coord c, IAnimateElement ae, /* @Nullable */Level<?> aeLevel) {
 		final Attributes attrs = ae.getAttributes();
-		final boolean inWater;
+		Boolean inWater = null;
 		if (aeLevel == null)
 			inWater = false;
 		else {
-			final LiquidOrPlant lop = aeLevel.grid.getMap()[c.x][c.y].getLiquidOrPlant();
-			inWater = lop != null && lop.kind.isDeepWater();
+			final TerrainKind tk = aeLevel.grid.getMap()[c.x][c.y].getTerrainKind();
+			switch (tk) {
+			case CHEST:
+			case DOOR:
+			case EMPTY:
+			case GRASS:
+			case SHALLOW_WATER:
+			case STAIR_DOWN:
+			case STAIR_UP:
+			case WALL:
+				inWater = false;
+				break;
+			case WATER:
+				inWater = true;
+				break;
+			}
+			if (inWater == null)
+				throw Utils.newUnmatchedISE(tk);
 		}
 		return new DrawOptions(c, ae.getTeam(), attrs.getFuryLevel(), attrs.getParalysisLevel(),
 				attrs.getPoisoningLevel(), inWater);

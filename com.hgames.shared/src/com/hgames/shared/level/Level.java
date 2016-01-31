@@ -63,6 +63,7 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.LOS;
 import squidpony.squidgrid.iterator.SquidIterator;
 import squidpony.squidgrid.iterator.SquidIterators;
+import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.PerlinNoise;
 import squidpony.squidmath.RNG;
@@ -137,6 +138,12 @@ public class Level<T> implements Serializable {
 	 * transient.
 	 */
 	protected final Map<ITeam, HashSet<Coord>> teamToCoords = new HashMap<ITeam, HashSet<Coord>>(2);
+
+	/** Maps for non waterborn monsters. Lazily initialized. */
+	protected transient SearchMaps groundMap;
+
+	/** Maps for waterborn monsters. Lazily initialized. */
+	protected transient SearchMaps waterbornMap;
 
 	/** The last result of the computation of the player's fov */
 	protected transient/* @Nullable */double[][] playersFOV;
@@ -813,8 +820,28 @@ public class Level<T> implements Serializable {
 		playersFOV = fovOf(players);
 	}
 
-	public char[][] getRawMap() {
-		return rawMap;
+	/**
+	 * @param waterborn
+	 *            Whether this map is for waterborn maps.
+	 * @return The A* search map
+	 */
+	public AStarSearch getAStarSearch(boolean waterborn) {
+		final SearchMaps smaps = initSearchMaps(waterborn);
+		if (smaps.starSearch == null)
+			smaps.starSearch = RawMap.astarSearch(grid.getConfiguration(), rawMap, waterborn);
+		return smaps.starSearch;
+	}
+
+	/**
+	 * @param waterborn
+	 *            Whether this map is for waterborn maps.
+	 * @return The A* search map
+	 */
+	public DijkstraMap getDijkstraMap(boolean waterborn) {
+		final SearchMaps smaps = initSearchMaps(waterborn);
+		if (smaps.dijsktraMap == null)
+			smaps.dijsktraMap = RawMap.dijkstraMap(grid.getConfiguration(), rawMap, waterborn);
+		return smaps.dijsktraMap;
 	}
 
 	/**
@@ -963,13 +990,13 @@ public class Level<T> implements Serializable {
 
 				switch (rms) {
 				case DOOR:
-					result[x][y] = new IStackedGridElements.Stackable(config, true);
+					result[x][y] = new IStackedGridElements.Stackable(true);
 					continue;
 				case EMPTY:
-					result[x][y] = new IStackedGridElements.Stackable(config, null);
+					result[x][y] = new IStackedGridElements.Stackable(null);
 					continue;
 				case GRASS:
-					result[x][y] = new IStackedGridElements.Stackable(config, LiquidOrPlant.GRASSES[0]);
+					result[x][y] = new IStackedGridElements.Stackable(LiquidOrPlant.GRASSES[0]);
 					continue;
 				case STAIR_UP:
 				case STAIR_DOWN:
@@ -994,11 +1021,11 @@ public class Level<T> implements Serializable {
 					continue;
 				}
 				case SHALLOW_WATER:
-					result[x][y] = new IStackedGridElements.Stackable(config,
+					result[x][y] = new IStackedGridElements.Stackable(
 							detail.getRandomElement(LiquidOrPlant.SHALLOW_WATERS));
 					continue;
 				case WATER:
-					result[x][y] = new IStackedGridElements.Stackable(config,
+					result[x][y] = new IStackedGridElements.Stackable(
 							detail.getRandomElement(LiquidOrPlant.WATERS));
 					continue;
 				}
@@ -1125,7 +1152,7 @@ public class Level<T> implements Serializable {
 							if (!grid.isInGrid(close) || map[close.x][close.y].isWall())
 								continue;
 							final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[close.x][close.y];
-							if (stack.canPutWalker()) {
+							if (stack.canPutWalker(false)) {
 								reachableFromMove = true;
 								break;
 							}
@@ -1223,12 +1250,38 @@ public class Level<T> implements Serializable {
 				for (Direction d : Direction.CARDINALS) {
 					final Coord c = walkable.translate(d);
 					if (grid.isInGrid(c) && sges[c.x][c.y].isWall()) {
+						int nbWalls = 0;
+						int nbEmpties = 0;
 						for (Direction dir : Direction.values()) {
 							final Coord aroundChest = c.translate(dir);
-							if (grid.isInGrid(aroundChest) && (sges[aroundChest.x][aroundChest.y].isStair()
-									|| sges[aroundChest.x][aroundChest.y].isArch()))
-								/* Do not place chest next to stair or arch */
-								continue nextWalkable;
+							if (grid.isInGrid(aroundChest)) {
+								switch (sges[aroundChest.x][aroundChest.y].getTerrainKind()) {
+								case EMPTY:
+								case GRASS:
+									nbEmpties++;
+									continue;
+								case SHALLOW_WATER:
+									continue;
+								case CHEST:
+								case DOOR:
+								case STAIR_DOWN:
+								case STAIR_UP:
+									/*
+									 * Do not place chest next to chest, door,
+									 * or stair
+									 */
+									continue nextWalkable;
+								case WALL:
+									nbWalls++;
+									continue;
+								case WATER:
+									continue;
+								}
+							}
+						}
+						if (3 < nbWalls || nbEmpties <= 4) {
+							/* We might block some path */
+							continue;
 						}
 						/* Found a spot */
 						final int x = walkable.x;
@@ -1270,18 +1323,30 @@ public class Level<T> implements Serializable {
 			while (frustration < 32) {
 				final Coord c = stable.getRandomElement(monstersWalkables);
 				final IStackedGridElements sge = map[c.x][c.y];
-				if (!sge.isWall() && !sge.isDoor() && !sge.hasLiquid()) {
+				switch (sge.getTerrainKind()) {
+				case CHEST:
+				case DOOR:
+				case SHALLOW_WATER:
+				case STAIR_DOWN:
+				case STAIR_UP:
+				case WALL:
+				case WATER:
+					frustration++;
+					continue;
+				case EMPTY:
+				case GRASS:
 					final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
 					if (stack.getOnFloor() == null) {
 						final IStackedGridElements.Stackable novel = stack.add(null, null, null, next, null);
 						grid.set(c.x, c.y, novel);
 						Global.log(SquidTags.GENERATION, "Placed a " + next + " at " + c);
 						continue nextItem;
+					} else {
+						frustration++;
+						continue;
 					}
 				}
-				/* else should not happen */
-
-				frustration++;
+				throw Utils.newUnmatchedISE(sge.getTerrainKind());
 			}
 		}
 	}
@@ -1300,7 +1365,7 @@ public class Level<T> implements Serializable {
 		if (width <= c.x || height <= c.y)
 			return false;
 
-		if (map[c.x][c.y].canPutWalker()) {
+		if (map[c.x][c.y].canPutWalker(ae.getMonsterKind().isWaterborn())) {
 			setWalker(grid, c, ae);
 			return true;
 		} else
@@ -1334,11 +1399,12 @@ public class Level<T> implements Serializable {
 				/* Done already, happens if 'monster' is part of a group */
 				continue;
 
+			final boolean waterborn = monster.getMonsterKind().isWaterborn();
 			final IGroup group_ = monster.getGroup();
 			for (Coord p : stable.getRandomStartIterable(monster.getMonsterKind().isWaterborn()
 					? waterbornMonstersWalkables : monstersWalkables)) {
 				final IStackedGridElements sge = grid.getMap()[p.x][p.y];
-				if (!sge.canPutWalker())
+				if (!sge.canPutWalker(waterborn))
 					continue;
 				if (start != null && start.distance(p) <= sightDistance)
 					/*
@@ -1356,14 +1422,14 @@ public class Level<T> implements Serializable {
 
 				final Set<IAnimateElement> members = group_.getMembers();
 
-				if (canPlaceGroupAround(p, members.size())) {
+				if (canPlaceGroupAround(p, members.size(), waterborn)) {
 					setWalker(grid, p, monster);
 					result.add(monster);
 					final SquidIterator gi = new SquidIterators.AroundCounterClockWise(width, height, p);
 					final Iterator<IAnimateElement> mit = members.iterator();
 					while (gi.hasNext() && mit.hasNext()) {
 						final Coord q = gi.next();
-						if (grid.getMap()[q.x][q.y].canPutWalker()) {
+						if (grid.getMap()[q.x][q.y].canPutWalker(waterborn)) {
 							final IAnimateElement member = mit.next();
 							setWalker(grid, q, member);
 							result.add(member);
@@ -1383,7 +1449,7 @@ public class Level<T> implements Serializable {
 	 *            The group's size.
 	 * @return Whether a group can be placed around {@code p}.
 	 */
-	private boolean canPlaceGroupAround(Coord p, int nb) {
+	private boolean canPlaceGroupAround(Coord p, int nb, boolean waterborn) {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 		final SquidIterator gi = new SquidIterators.AroundCounterClockWise(width, height, p);
@@ -1391,7 +1457,7 @@ public class Level<T> implements Serializable {
 		final IStackedGridElements[][] map = grid.getMap();
 		while (gi.hasNext() && 0 < remains) {
 			final Coord q = gi.next();
-			if (map[q.x][q.y].canPutWalker())
+			if (map[q.x][q.y].canPutWalker(waterborn))
 				remains--;
 		}
 		return remains == 0;
@@ -1470,6 +1536,21 @@ public class Level<T> implements Serializable {
 				/* We're good to go */
 				return r;
 		}
+	}
+
+	private SearchMaps initSearchMaps(boolean waterborn) {
+		final SearchMaps target;
+		if (waterborn) {
+			if (waterbornMap == null)
+				waterbornMap = new SearchMaps();
+			target = waterbornMap;
+		} else {
+			if (groundMap == null)
+				groundMap = new SearchMaps();
+			target = groundMap;
+		}
+		assert target != null;
+		return target;
 	}
 
 	private void contributeToTeamToCoords(IAnimateElement e) {
@@ -1565,6 +1646,25 @@ public class Level<T> implements Serializable {
 			this.icf = icf;
 			this.layers = layers;
 			this.array = array;
+		}
+
+	}
+
+	/**
+	 * A dumb container;
+	 * 
+	 * @author smelC
+	 */
+	private static final class SearchMaps {
+
+		/** Lazily allocated */
+		protected AStarSearch starSearch;
+
+		/** Lazily allocated */
+		protected DijkstraMap dijsktraMap;
+
+		protected SearchMaps() {
+			/* Nothing to do */
 		}
 
 	}

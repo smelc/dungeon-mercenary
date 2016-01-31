@@ -172,11 +172,12 @@ public class Grids {
 	 * @return For every cell, by how many static torches (i.e. in walls) this
 	 *         cell is lit.
 	 */
-	public static int[][] computeStaticLighting(IStackedGridElements[][] map, double torchesRadius) {
+	public static int[][] computeStaticLighting(IGridConfiguration config, IStackedGridElements[][] map,
+			double torchesRadius) {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
-		final double[][] resistanceMap = resistanceMap(map);
+		final double[][] resistanceMap = resistanceMap(config, map);
 
 		final int[][] result = new int[width][height];
 
@@ -211,17 +212,17 @@ public class Grids {
 
 	/**
 	 * @param map
-	 * @return {@link IStackedGridElements#getResistance()} called on every
-	 *         member.
+	 * @return The resistance of every member of {@code map}.
 	 */
-	public static double[][] resistanceMap(IStackedGridElements[][] map) {
+	public static double[][] resistanceMap(IGridConfiguration config, IStackedGridElements[][] map) {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 		final double[][] result = new double[width][height];
 
 		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < height; y++)
-				result[x][y] = map[x][y].getResistance();
+			for (int y = 0; y < height; y++) {
+				result[x][y] = Grid.computeLightResistance(config, map[x][y].getTerrainKind());
+			}
 		}
 
 		return result;

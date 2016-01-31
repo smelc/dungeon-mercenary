@@ -194,14 +194,14 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 					final IAnimateElement below = stack.getBelowFloor();
 					if (below == null || !below.isDead())
 						continue;
-					if (stack.canPutWalker()) {
+					if (stack.canPutWalker(false)) {
 						/* Can place the skeleton at 'c' directly */
 						candidates.add(new CorpseAndPopLocationAndDistance(c, c, c.distance(target_c)));
 					} else {
 						for (Direction d : Direction.values()) {
 							final Coord adjacent_c = c.translate(d);
 							if (l.grid.isInGrid(adjacent_c)
-									&& map[adjacent_c.x][adjacent_c.y].canPutWalker()) {
+									&& map[adjacent_c.x][adjacent_c.y].canPutWalker(false)) {
 								/* Found an adjacent cell */
 								/*
 								 * We record the distance w.r.t adjacent_c,

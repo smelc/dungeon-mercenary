@@ -4,9 +4,11 @@ import java.io.Serializable;
 import java.util.Collection;
 
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IStackedGridElements.TerrainKind;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
@@ -43,7 +45,7 @@ public class Grid implements Serializable {
 
 	/**
 	 * A resistance map where walls and doors have 1.0 and every other cell has
-	 * 1.0. Use for LOS of monsters, because monsters aren't affected by the
+	 * 0.0. Use for LOS of monsters, because monsters aren't affected by the
 	 * dungeon's dimming light.
 	 */
 	/* FIXME CH WATERBORN */
@@ -84,12 +86,29 @@ public class Grid implements Serializable {
 		init();
 	}
 
+	public static double computeLightResistance(IGridConfiguration config, TerrainKind tk) {
+		switch (tk) {
+		case DOOR:
+		case CHEST:
+		case WALL:
+		case STAIR_DOWN:
+		case STAIR_UP:
+			return 1.0;
+		case EMPTY:
+		case GRASS:
+		case SHALLOW_WATER:
+		case WATER:
+			return config.getDefaultLightResistance();
+		}
+		throw Utils.newUnmatchedISE(tk);
+	}
+
 	/**
 	 * Method to call after creation, be it a normal creation or a
 	 * deserialization.
 	 */
 	public void init() {
-		this.staticLighting = Grids.computeStaticLighting(map, torchesRadius);
+		this.staticLighting = Grids.computeStaticLighting(config, map, torchesRadius);
 
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
@@ -101,7 +120,21 @@ public class Grid implements Serializable {
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final IStackedGridElements sge = map[x][y];
-				binaryResistanceMap[x][y] = sge.isWall() || sge.isDoor() ? 1.0 : 0.0;
+				switch (sge.getTerrainKind()) {
+				case CHEST:
+				case EMPTY:
+				case GRASS:
+				case SHALLOW_WATER:
+				case WATER:
+					binaryResistanceMap[x][y] = 0.0;
+					break;
+				case STAIR_DOWN:
+				case STAIR_UP:
+				case DOOR:
+				case WALL:
+					binaryResistanceMap[x][y] = 1.0;
+					break;
+				}
 				lightResistanceMap[x][y] = computeLightResistance(x, y, sge);
 				if (sge.isWall())
 					aStarSearchMap[x][y] = -1.0;
@@ -343,15 +376,24 @@ public class Grid implements Serializable {
 	}
 
 	protected double computeLightResistance(int x, int y, IStackedGridElements sge) {
-		double result = sge.getResistance();
+		final double base = computeLightResistance(config, sge.getTerrainKind());
 
-		if (!sge.isWall() && !sge.isDoor()) {
+		switch (sge.getTerrainKind()) {
+		case DOOR:
+		case CHEST:
+		case WALL:
+		case STAIR_DOWN:
+		case STAIR_UP:
+			return base;
+		case EMPTY:
+		case GRASS:
+		case SHALLOW_WATER:
+		case WATER:
 			/* This calculation is a key part of the vision of players! */
 			final double bonus = staticLighting[x][y] * 0.3;
-			result = Math.max(0, result - bonus);
+			return Math.max(0, base - bonus);
 		}
-
-		return result;
+		throw Utils.newUnmatchedISE(sge.getTerrainKind());
 	}
 
 	private char[][] project() {

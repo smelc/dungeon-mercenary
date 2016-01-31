@@ -18,6 +18,7 @@ import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IStackedGridElements.TerrainKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
@@ -696,7 +697,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				 * display doors. So it's really only to explain to newcomers,
 				 * hence restricted to depth 1.
 				 */
-				if (stack.isDoor() && depth == 1) {
+				if (stack.getTerrainKind() == TerrainKind.DOOR && depth == 1) {
 					list.add(new InRightPartElement.DoorRPE(stack));
 					continue;
 				}

@@ -17,13 +17,11 @@ import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
-import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.team.ITeam;
 
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.FOV;
 
 /**
  * Class describing the content of a cell. There can be multiple elements in the
@@ -46,17 +44,11 @@ public interface IStackedGridElements extends Serializable {
 	public/* @Nullable */IColorProvider getFGColorProvider();
 
 	/**
-	 * @return The resistance to light, in terms of {@link FOV}. {@code 1.0} for
-	 *         a wall, 0.0 for a fully transparent cell.
-	 */
-	public double getResistance();
-
-	/**
 	 * @return Whether this cell is eligible to receive a walker. If
 	 *         {@code true}, guarantees this isn't a wall (among other things,
 	 *         see implem).
 	 */
-	public boolean canPutWalker();
+	public boolean canPutWalker(boolean waterborn);
 
 	public/* @Nullable */IGuardable getGuardable();
 
@@ -92,25 +84,47 @@ public interface IStackedGridElements extends Serializable {
 	 */
 	public void increaseBloodSpatter();
 
-	public boolean isArch();
-
-	public boolean isDoor();
-
-	public boolean isStair();
-
 	public boolean isWall();
 
+	/**
+	 * Prefer {@link #getTerrainKind()} if you don't need {@link LiquidOrPlant}
+	 * 's content.
+	 */
 	public LiquidOrPlant getLiquidOrPlant();
 
-	public boolean hasLiquid();
-
 	public Kind getKind();
+
+	public TerrainKind getTerrainKind();
 
 	/**
 	 * @author smelC
 	 */
 	public static enum Kind {
 		WALL, STACKABLE;
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum TerrainKind {
+		/** Guarantees that this is a {@link Stackable} */
+		EMPTY,
+		/** Guarantees that this is a {@link Stackable} */
+		DOOR,
+		/** Guarantees that this is a {@link Stackable} */
+		GRASS,
+		/** Guarantees that this is a {@link Stackable} */
+		WATER,
+		/** Guarantees that this is a {@link Stackable} */
+		SHALLOW_WATER,
+		/** Guarantees that this is a {@link Wall} */
+		WALL,
+		/** Guarantees that this is a {@link Wall} */
+		CHEST,
+		/** Guarantees that this is a {@link Wall} */
+		STAIR_UP,
+		/** Guarantees that this is a {@link Wall} */
+		STAIR_DOWN;
 	}
 
 	/**
@@ -147,33 +161,12 @@ public interface IStackedGridElements extends Serializable {
 		public final boolean isWall() {
 			return getKind() == Kind.WALL;
 		}
-
-		@Override
-		public final boolean hasLiquid() {
-			final LiquidOrPlant lop = getLiquidOrPlant();
-			if (lop == null)
-				return false;
-			else {
-				switch (lop.kind) {
-				case GRASS:
-					return false;
-				case LAVA:
-				case MUD:
-				case SHALLOW_WATER:
-				case WATER:
-					return true;
-				}
-				throw Utils.newUnmatchedISE(lop.kind);
-			}
-		}
 	}
 
 	/**
 	 * @author smelC
 	 */
 	public final class Stackable extends Skeleton implements IStackedGridElements {
-
-		protected final IGridConfiguration gridConfig;
 
 		/** Whether this is a door. */
 		protected final boolean door;
@@ -192,27 +185,22 @@ public interface IStackedGridElements extends Serializable {
 
 		/**
 		 * An instance containing nothing, that hasn't been seen by any team.
-		 * 
-		 * @param gridConfig
 		 */
-		public Stackable(IGridConfiguration gridConfig, boolean door) {
-			this(gridConfig, null, null, null, null, null, null, door);
+		public Stackable(boolean door) {
+			this(null, null, null, null, null, null, door);
 		}
 
 		/**
 		 * An instance with some floor element, that hasn't been seen by any
 		 * team.
-		 * 
-		 * @param gridConfig
 		 */
-		public Stackable(IGridConfiguration gridConfig, LiquidOrPlant lop) {
-			this(gridConfig, null, null, null, null, null, lop, false);
+		public Stackable(LiquidOrPlant lop) {
+			this(null, null, null, null, null, lop, false);
 		}
 
 		/**
 		 * A fresh instance that hasn't been seen by any team.
 		 * 
-		 * @param gridConfig
 		 * @param above
 		 * @param onWalker
 		 * @param walking
@@ -221,12 +209,9 @@ public interface IStackedGridElements extends Serializable {
 		 * @param lop
 		 *            The liquid/plant filling this cell.
 		 */
-		private Stackable(IGridConfiguration gridConfig, /* @Nullable */IGridElement above,
-				/* @Nullable */ IAnimateElement onWalker, /* @Nullable */IAnimateElement walking,
-				/* @Nullable */ ItemOrTrap onFloor, /* @Nullable */IAnimateElement below,
-				/* @Nullable */LiquidOrPlant lop, boolean door) {
-			this.gridConfig = gridConfig;
-
+		private Stackable(/* @Nullable */IGridElement above, /* @Nullable */ IAnimateElement onWalker,
+				/* @Nullable */IAnimateElement walking, /* @Nullable */ ItemOrTrap onFloor,
+				/* @Nullable */IAnimateElement below, /* @Nullable */LiquidOrPlant lop, boolean door) {
 			this.door = door;
 
 			this.above = above;
@@ -236,11 +221,6 @@ public interface IStackedGridElements extends Serializable {
 			this.below = below;
 
 			this.lop = lop;
-		}
-
-		@Override
-		public final boolean isDoor() {
-			return door;
 		}
 
 		/**
@@ -304,13 +284,25 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public double getResistance() {
-			return isDoor() ? 1.0 : gridConfig.getDefaultLightResistance();
-		}
-
-		@Override
-		public boolean canPutWalker() {
-			return getWalker() == null && /* should be true */getRider() == null && getOnFloor() == null;
+		public boolean canPutWalker(boolean waterborn) {
+			if (getWalker() == null && /* should be true */getRider() == null && getOnFloor() == null) {
+				switch (getTerrainKind()) {
+				case DOOR:
+				case EMPTY:
+				case GRASS:
+				case SHALLOW_WATER:
+					return !waterborn;
+				case WATER:
+					return waterborn;
+				case STAIR_DOWN:
+				case STAIR_UP:
+				case CHEST:
+				case WALL:
+					return false;
+				}
+				throw Utils.newUnmatchedISE(getTerrainKind());
+			} else
+				return false;
 		}
 
 		public boolean containsVisibleEnemyOf(ITeam t) {
@@ -332,12 +324,12 @@ public interface IStackedGridElements extends Serializable {
 			final IStackedGridElements.Stackable result;
 			if (walker == null)
 				/* Add 'e' as walker */
-				result = new Stackable(gridConfig, above, rider, e, onFloor, below, lop, door);
+				result = new Stackable(above, rider, e, onFloor, below, lop, door);
 			else {
 				if (rider != null)
 					throw new IllegalStateException("Trying to set two riders on the same location");
 				/* Add 'e' as rider */
-				result = new Stackable(gridConfig, above, e, walker, onFloor, below, lop, door);
+				result = new Stackable(above, e, walker, onFloor, below, lop, door);
 			}
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
@@ -414,7 +406,7 @@ public interface IStackedGridElements extends Serializable {
 				b = below;
 			}
 
-			final IStackedGridElements.Stackable result = new Stackable(gridConfig, a, r, w, o, b, lop, door);
+			final IStackedGridElements.Stackable result = new Stackable(a, r, w, o, b, lop, door);
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
 			result.setBloodSpatterLevel(bloodSpatter);
@@ -436,7 +428,7 @@ public interface IStackedGridElements extends Serializable {
 		 */
 		public IStackedGridElements.Stackable remove(boolean above, boolean rider, boolean walker,
 				boolean onFloor, boolean belowFloor) {
-			final IStackedGridElements.Stackable result = new Stackable(gridConfig, above ? null : this.above,
+			final IStackedGridElements.Stackable result = new Stackable(above ? null : this.above,
 					rider ? null : this.rider, walker ? null : this.walker, onFloor ? null : this.onFloor,
 					belowFloor ? null : this.below, lop, door);
 			result.setBloodSpatterLevel(bloodSpatter);
@@ -569,13 +561,26 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public boolean isArch() {
-			return false;
-		}
-
-		@Override
-		public final boolean isStair() {
-			return false;
+		public TerrainKind getTerrainKind() {
+			if (lop == null) {
+				if (door)
+					return TerrainKind.DOOR;
+				else
+					return TerrainKind.EMPTY;
+			} else {
+				switch (lop.kind) {
+				case GRASS:
+					return TerrainKind.GRASS;
+				case LAVA:
+				case MUD:
+					throw Utils.newImplementMeISE();
+				case SHALLOW_WATER:
+					return TerrainKind.SHALLOW_WATER;
+				case WATER:
+					return TerrainKind.WATER;
+				}
+				throw Utils.newUnmatchedISE(lop.kind);
+			}
 		}
 
 		protected int getNbElements() {
@@ -647,11 +652,6 @@ public interface IStackedGridElements extends Serializable {
 			return ge.getY();
 		}
 
-		@Override
-		public final boolean isDoor() {
-			return false;
-		}
-
 		public boolean hasLitTorch() {
 			return torch != null && torch.isLit();
 		}
@@ -701,12 +701,7 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public double getResistance() {
-			return 1.0;
-		}
-
-		@Override
-		public final boolean canPutWalker() {
+		public final boolean canPutWalker(boolean waterborn) {
 			return false;
 		}
 
@@ -740,13 +735,20 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public boolean isArch() {
-			return ge.getInanimateKind() == InanimateKind.ARCH;
-		}
-
-		@Override
-		public boolean isStair() {
-			return ge.getInanimateKind().isStair();
+		public TerrainKind getTerrainKind() {
+			switch (ge.getInanimateKind()) {
+			case CHEST:
+				return TerrainKind.CHEST;
+			case ESCAPE:
+			case STAIR_DOWN:
+				return TerrainKind.STAIR_DOWN;
+			case ARCH:
+			case STAIR_UP:
+				return TerrainKind.STAIR_UP;
+			case VANILLA:
+				return TerrainKind.WALL;
+			}
+			throw Utils.newUnmatchedISE(ge.getInanimateKind());
 		}
 
 		@Override
