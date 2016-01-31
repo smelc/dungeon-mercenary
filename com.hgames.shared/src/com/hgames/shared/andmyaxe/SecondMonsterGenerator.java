@@ -8,7 +8,7 @@ import com.hgames.shared.monster.Monsters.MonstersFactory;
 import squidpony.SquidTags;
 
 /**
- * The generator for depths 4-6.
+ * The generator for depths 4-7.
  * 
  * @author smelC
  * 
@@ -60,7 +60,7 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 				return 1;
 			else
 				return 0;
-		default:
+		case 6:
 			if (mkind == MKind.CHAOS_DOG)
 				return 1;
 			else if (mkind == MKind.GOBLIN)
@@ -73,6 +73,23 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 				return 1;
 			else if (mkind == MKind.ORC_WITCH)
 				return 2;
+			else
+				return 0;
+		default :
+			if (mkind == MKind.CHAOS_DOG)
+				return 1;
+			else if (mkind == MKind.GOBLIN)
+				return 1;
+			else if (mkind == MKind.GOBLIN_NECROMANCER)
+				return 1;
+			else if (mkind == MKind.ORC)
+				return 4;
+			else if (mkind == MKind.ORC_SHAMAN)
+				return 1;
+			else if (mkind == MKind.ORC_WITCH)
+				return 2;
+			else if (mkind == MKind.URUK_HAI)
+				return 1;
 			else
 				return 0;
 		}

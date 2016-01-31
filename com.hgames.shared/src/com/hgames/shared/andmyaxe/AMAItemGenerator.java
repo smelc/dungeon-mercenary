@@ -32,9 +32,12 @@ final class AMAItemGenerator extends IItemGenerator.Skeleton {
 		final List<Item> result = Utils.newArrayListWithCapacity(16);
 
 		if (seenTheseTimes == 0 && !life) {
-			/* There's always a potion of life at level 1 */
-			/* Otherwise 1/3 chance to have a potion of life */
-			if (depth == Level.STARTING_DEPTH || stable.nextInt(3) == 0) {
+			/*
+			 * There's always a potion of life at level 1, 50% chance at level
+			 * 2, then 33% chance
+			 */
+			if (depth == Level.STARTING_DEPTH || (depth == Level.STARTING_DEPTH + 1 && stable.nextInt(2) == 0)
+					|| stable.nextInt(3) == 0) {
 				result.add(Potions.newPotion(PotionKind.LIFE, 1));
 				life |= true;
 			}

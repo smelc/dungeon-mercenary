@@ -134,7 +134,7 @@ public class Weapons {
 	 * @return A parry less weapon with one runic
 	 */
 	public static IWeapon newSingleRunicMonsterNoParryWeapon(IWeaponDamage iwd, RunicKind kind, int level) {
-		final IWeapon w = new IWeapon.Impl(IWeapon.WeaponKind.MONSTER_ONLY, iwd, 0, false, null);
+		final IWeapon w = newRunicsLessMonsterNoParryWeapon(iwd);
 		return (IWeapon) w.addRunics(new IRunics.Impl(new IRunic.Impl(level, kind)));
 	}
 

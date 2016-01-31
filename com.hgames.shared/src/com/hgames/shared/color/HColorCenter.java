@@ -154,6 +154,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T rat;
 		protected final T ratLeader;
 		protected final T skeleton;
+		protected final T urukHai;
 
 		protected Skeleton(RNG detail) {
 			super(null);
@@ -182,6 +183,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.rat = getUniformNoAlpha(115);
 			this.skeleton = getUniformNoAlpha(148);
 			this.ratLeader = getUniformNoAlpha(76);
+			this.urukHai = get(82, 109, 0);
 		}
 
 		@Override
@@ -433,6 +435,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return ratLeader;
 			case SKELETON:
 				return skeleton;
+			case URUK_HAI:
+				return urukHai;
 			}
 			throw Utils.newUnmatchedISE(ae.getMonsterKind());
 		}

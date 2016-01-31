@@ -126,8 +126,6 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 		if (!forceTriggered && !attacked.isDead()) {
 			final IWeapon secondWeapon = getSecondWeapon(attacker);
 			if (secondWeapon != null) {
-				/* FIXME CH DELETE THIS ASSERT */
-				assert attacker.isPlayer();
 				final boolean sndHit = hits(detail, false);
 				if (sndHit)
 					dealDamage(detail, secondWeapon);
@@ -270,7 +268,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				 * 'getSlayingDamageBonus' showed a message already
 				 */
 				if (attacked.isDead())
-					addInfo(msgs.youKill(attacked.getMonsterKind()));
+					addInfo(msgs.kills(attacker, attacked.getMonsterKind()));
 			}
 		} else
 			damageDealt = 0;
@@ -737,6 +735,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 			final int mapWidth = map.length;
 			final int mapHeight = mapWidth == 0 ? 0 : map[0].length;
 			IAnimateElement crashedInto = null;
+			boolean againstWall = false;
 			for (int i = 0; i < flyingDistance; i++) {
 				final Coord next = cur.translate(hitDirection);
 				if (next.x < 0 || next.y < 0 || mapWidth <= next.x || mapHeight <= next.y)
@@ -744,6 +743,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 					break;
 				final IStackedGridElements sge = map[next.x][next.y];
 				if (sge.isWall()) {
+					againstWall = true;
 					break;
 				}
 				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
@@ -781,9 +781,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 
 					final boolean crashedIntoDies = crashedInto != null && crashedInto.isDead();
 
-					/* Killed by the impact */
-					addInfo(crashedInto == null ? msgs.crashesAgainstTheWall(hit, dies)
-							: msgs.crashesAgainstThe(hit, crashedInto, dies, crashedIntoDies), forceColor);
+					addInfo(crashedInto == null ? msgs.crashesAgainstTheWall(dealer, hit, againstWall, dies)
+							: msgs.crashesAgainstThe(dealer, hit, crashedInto, dies, crashedIntoDies),
+							forceColor);
 				} else {
 					String msg = null;
 					switch (trigger) {

@@ -239,7 +239,7 @@ public interface IMessages {
 
 	public String youCannotWield(IWeapon item);
 
-	public String youKill(MKind monsterKind);
+	public String kills(IAnimateElement dealer, MKind killed);
 
 	public String youDie();
 
@@ -346,19 +346,28 @@ public interface IMessages {
 	public String theFooDiesOfPoisoning(IAnimateElement ae);
 
 	/**
+	 * @param dealer
+	 *            The element with the force runic
+	 * @param blownAway
+	 *            The element getting pushed away
+	 * @param againstWall
+	 *            Whether {@code blownAway} crashes against a wall
 	 * @param dies
 	 *            Whether {@code blownAway} dies.
 	 */
-	public String crashesAgainstTheWall(IAnimateElement blownAway, boolean dies);
+	public String crashesAgainstTheWall(IAnimateElement dealer, IAnimateElement blownAway,
+			boolean againstWall, boolean dies);
 
 	/**
+	 * @param dealer
+	 *            The element with the force runic
 	 * @param dies
 	 *            Whether {@code blownAway} dies.
 	 * @param crashedIntoDies
 	 *            Whether {@code crashedInto} dies.
 	 */
-	public String crashesAgainstThe(IAnimateElement blownAway, IAnimateElement crashedInto, boolean dies,
-			boolean crashedIntoDies);
+	public String crashesAgainstThe(IAnimateElement dealer, IAnimateElement blownAway,
+			IAnimateElement crashedInto, boolean dies, boolean crashedIntoDies);
 
 	/**
 	 * @param parrier

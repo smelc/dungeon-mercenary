@@ -11,7 +11,7 @@ import com.hgames.shared.monster.IGuardable.GuardableKind;
  * @author smelC
  */
 public enum MKind {
-	CHAOS_DOG, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, KOBOLD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON;
+	CHAOS_DOG, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, KOBOLD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, URUK_HAI;
 
 	/**
 	 * @return The symbol to display for this kind.
@@ -29,6 +29,7 @@ public enum MKind {
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
+		case URUK_HAI:
 			return 'o';
 		case PLAYER:
 			return Constants.AT;
@@ -63,28 +64,9 @@ public enum MKind {
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
+		case URUK_HAI:
 		case PLAYER:
 		case CHAOS_DOG:
-		case RAT:
-		case RAT_LEADER:
-		case SKELETON:
-			return false;
-		}
-		throw Utils.newUnmatchedISE(this);
-	}
-
-	public boolean isChaotic() {
-		switch (this) {
-		case CHAOS_DOG:
-			return true;
-		case GOBLIN:
-		case GOBLIN_LEADER:
-		case GOBLIN_NECROMANCER:
-		case KOBOLD:
-		case ORC:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case PLAYER:
 		case RAT:
 		case RAT_LEADER:
 		case SKELETON:
@@ -102,6 +84,7 @@ public enum MKind {
 		case KOBOLD:
 		case ORC:
 		case ORC_SHAMAN:
+		case URUK_HAI:
 		case PLAYER:
 		case RAT:
 		case RAT_LEADER:
@@ -122,6 +105,7 @@ public enum MKind {
 		case KOBOLD:
 		case ORC:
 		case ORC_SHAMAN:
+		case URUK_HAI:
 		case PLAYER:
 		case RAT:
 		case RAT_LEADER:

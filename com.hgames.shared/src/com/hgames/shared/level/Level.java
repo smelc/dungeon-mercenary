@@ -1246,12 +1246,13 @@ public class Level<T> implements Serializable {
 						continue;
 				}
 
+				int nbWalls = 0;
+				int nbEmpties = 0;
+
 				/* Chests are placed closed to walls */
 				for (Direction d : Direction.CARDINALS) {
 					final Coord c = walkable.translate(d);
 					if (grid.isInGrid(c) && sges[c.x][c.y].isWall()) {
-						int nbWalls = 0;
-						int nbEmpties = 0;
 						for (Direction dir : Direction.values()) {
 							final Coord aroundChest = c.translate(dir);
 							if (grid.isInGrid(aroundChest)) {
@@ -1279,34 +1280,35 @@ public class Level<T> implements Serializable {
 								}
 							}
 						}
-						if (3 < nbWalls || nbEmpties <= 4) {
-							/* We might block some path */
-							continue;
-						}
-						/* Found a spot */
-						final int x = walkable.x;
-						final int y = walkable.y;
-						monstersWalkables.remove(walkable);
-						final IStackedGridElements sge = sges[x][y];
-						assert !sge.isWall();
-						final/* @Nullable */Item item;
-						if (it.hasNext()) {
-							if (WhatDepth.triggers(stable, depth)) {
-								item = it.next();
-								it.remove();
-							} else
-								item = null;
-						} else
-							item = null;
-						final IStackedGridElements.Wall novel = new IStackedGridElements.Wall(GridElements
-								.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item), null);
-						grid.set(x, y, novel);
-						chests.add(walkable);
-						Global.log(SquidTags.GENERATION, "Placed a chest at " + x + "," + y + " containing "
-								+ (item == null ? "nothing" : item));
-						continue nextChest;
 					}
 				}
+
+				if (3 < nbWalls || nbEmpties <= 4) {
+					/* We might block some path */
+					continue;
+				}
+				/* Found a spot */
+				final int x = walkable.x;
+				final int y = walkable.y;
+				monstersWalkables.remove(walkable);
+				final IStackedGridElements sge = sges[x][y];
+				assert !sge.isWall();
+				final/* @Nullable */Item item;
+				if (it.hasNext()) {
+					if (WhatDepth.triggers(stable, depth)) {
+						item = it.next();
+						it.remove();
+					} else
+						item = null;
+				} else
+					item = null;
+				final IStackedGridElements.Wall novel = new IStackedGridElements.Wall(GridElements
+						.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item), null);
+				grid.set(x, y, novel);
+				chests.add(walkable);
+				Global.log(SquidTags.GENERATION, "Placed a chest at " + x + "," + y + " containing "
+						+ (item == null ? "nothing" : item));
+				continue nextChest;
 			}
 			Global.log(SquidTags.GENERATION, "Could not place a chest");
 		}

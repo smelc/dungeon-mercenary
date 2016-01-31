@@ -1,6 +1,6 @@
 package com.hgames.shared.item;
 
-
+import com.hgames.shared.item.IRunic.RunicKind;
 
 /**
  * Utilities and shared instances of {@link Inventory}.
@@ -26,6 +26,10 @@ public class Inventories {
 			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 3, 1)));
 
 	public static final Inventory SKELETON_INVENTORY = GOBLIN_INVENTORY;
+
+	/* 7 -> 10 damage + force */
+	public static final Inventory URUK_HAI_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.newSingleRunicMonsterNoParryWeapon(new IWeaponDamage.Dices(6, 4, 1), RunicKind.FORCE, 1));
 
 	private static Inventory newSingleWieldedWeaponInventory(/*@Nullable*/IWeapon weapon) {
 		final Inventory inventory = new Inventory(1, 0, 0, 0);

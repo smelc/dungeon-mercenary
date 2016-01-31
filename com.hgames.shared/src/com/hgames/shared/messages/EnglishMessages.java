@@ -166,6 +166,8 @@ public class EnglishMessages implements IMessages {
 			return "orc shaman";
 		case ORC_WITCH:
 			return "orc witch";
+		case URUK_HAI:
+			return "uruk hai";
 		case PLAYER:
 			return "him";
 		case RAT:
@@ -382,8 +384,12 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String youKill(MKind monsterKind) {
-		return "You kill the " + presentMonsterKind(monsterKind);
+	public String kills(IAnimateElement dealer, MKind killed) {
+		if (dealer.isPlayer()) {
+			return "You kill the " + presentMonsterKind(killed);
+		} else {
+			return "The " + presentMonsterKind(killed) + " kills you";
+		}
 	}
 
 	@Override
@@ -491,10 +497,40 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String dealtDamageWithTo(IAnimateElement attacker, /* @Nullable */IWeapon w,
 			IAnimateElement attacked, boolean kill) {
-		if (attacker.isPlayer())
-			return playerDealsDamageWithTo(w, attacked, kill);
-		else {
-			final StringBuilder result = new StringBuilder();
+		final StringBuilder result = new StringBuilder();
+		if (attacker.isPlayer()) {
+			result.append("You ");
+			if (w == null)
+				result.append("punch");
+			else {
+				switch (w.getWeaponKind()) {
+				case AXE:
+				case GREAT_AXE:
+					result.append("slice");
+					break;
+				case DAGGER:
+				case FALCHION:
+				case SWORD:
+					result.append("cut");
+					break;
+				case HAMMER:
+				case WARHAMMER:
+					result.append("smash");
+					break;
+				case MONSTER_ONLY:
+					result.append("bite");
+					break;
+				}
+			}
+			result.append(" the ");
+			final MKind mkind = attacked.getMonsterKind();
+			result.append(presentMonsterKind(mkind));
+
+			if (kill) {
+				result.append(" and kill ");
+				result.append(mkind.isMale() ? "him" : "her");
+			}
+		} else {
 			result.append("The ");
 			final MKind mkind = attacker.getMonsterKind();
 			result.append(presentMonsterKind(attacker.getMonsterKind()));
@@ -518,10 +554,15 @@ public class EnglishMessages implements IMessages {
 			case RAT_LEADER:
 				result.append("bites");
 				break;
+			case URUK_HAI:
+				result.append("slams");
+				break;
 			}
 			result.append(" you");
-			return result.toString();
+			if (kill)
+				result.append(" to death");
 		}
+		return result.toString();
 	}
 
 	@Override
@@ -857,37 +898,93 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String crashesAgainstTheWall(IAnimateElement blownAway, boolean dies) {
-		String start;
-		final String mp = presentMonsterKind(blownAway.getMonsterKind());
-		if (blownAway.isPlayer())
-			start = "Blown away by the " + mp + "'s hit, you crash against the wall";
-		else {
-			start = "Blown away by your hit, the " + mp + " crashes against the wall";
-			if (dies)
-				start += " and dies";
+	public String crashesAgainstTheWall(IAnimateElement dealer, IAnimateElement blownAway,
+			boolean againstWall, boolean dies) {
+		if (againstWall) {
+			final StringBuilder result = new StringBuilder();
+			result.append("Blown away by ");
+			if (dealer.isPlayer()) {
+				result.append("your hit");
+			} else {
+				result.append("the ");
+				result.append(presentMonsterKind(dealer.getMonsterKind()));
+				result.append("'s hit");
+			}
+			result.append(", ");
+			if (blownAway.isPlayer()) {
+				result.append("you crash against the wall");
+			} else {
+				result.append("the ");
+				result.append(presentMonsterKind(dealer.getMonsterKind()));
+				result.append(" crashes against the wall");
+			}
+			if (dies) {
+				result.append(" and die");
+				if (!blownAway.isPlayer())
+					result.append("s");
+			}
+			result.append("!");
+			return result.toString();
+		} else {
+			if (dealer.isPlayer()) {
+				return "You're blown away by the " + presentMonsterKind(dealer.getMonsterKind()) + "'s blow";
+			} else
+				return "The " + presentMonsterKind(dealer.getMonsterKind()) + " is blown away by your hit";
 		}
-		return start + "!";
 	}
 
 	@Override
-	public String crashesAgainstThe(IAnimateElement blownAway, IAnimateElement crashedInto, boolean dies,
-			boolean crashedIntoDies) {
-		final MKind bk = blownAway.getMonsterKind();
-		final MKind ck = crashedInto.getMonsterKind();
-		String result;
-		if (bk == ck)
-			result = "Blown away by your hit, the " + presentMonsterKind(bk) + " crashes against the other "
-					+ presentMonsterKind(ck);
-		else
-			result = "The " + presentMonsterKind(bk) + " crashes against the " + presentMonsterKind(ck);
-		if (dies && crashedIntoDies)
-			result += ", killing them both";
-		else if (dies)
-			result += ", and dies";
-		else if (crashedIntoDies)
-			result += ", killing the latter";
-		return result;
+	public String crashesAgainstThe(IAnimateElement dealer, IAnimateElement blownAway,
+			IAnimateElement crashedInto, boolean dies, boolean crashedIntoDies) {
+		final StringBuilder result = new StringBuilder();
+		result.append("Blown away by ");
+		if (dealer.isPlayer()) {
+			result.append("your hit");
+		} else {
+			result.append("the ");
+			result.append(presentMonsterKind(dealer.getMonsterKind()));
+			result.append("'s hit");
+		}
+		result.append(", ");
+		if (blownAway.isPlayer()) {
+			result.append("you crash against ");
+			if (crashedInto.isPlayer())
+				result.append("him");
+			else {
+				result.append("the ");
+				result.append(presentMonsterKind(crashedInto.getMonsterKind()));
+				if (crashedIntoDies) {
+					if (dies)
+						result.append(" and you both die");
+					else
+						result.append(" and kill him");
+				} else {
+					if (dies)
+						result.append(" and die");
+				}
+			}
+		} else {
+			result.append("the ");
+			result.append(presentMonsterKind(dealer.getMonsterKind()));
+			result.append(" crashes against");
+			if (crashedInto.isPlayer())
+				result.append("you");
+			else {
+				result.append("the ");
+				result.append(presentMonsterKind(crashedInto.getMonsterKind()));
+				if (crashedIntoDies) {
+					if (dies)
+						result.append(" and they die");
+					else
+						result.append(" and kills him");
+				} else {
+					if (dies)
+						result.append(" and dies");
+				}
+			}
+		}
+		result.append("!");
+		return result.toString();
 	}
 
 	@Override
@@ -1306,43 +1403,6 @@ public class EnglishMessages implements IMessages {
 			return "dark green";
 		}
 		throw Utils.newUnmatchedISE(rKind);
-	}
-
-	private String playerDealsDamageWithTo(/* @Nullable */IWeapon w, IAnimateElement attacked, boolean kill) {
-		final StringBuilder result = new StringBuilder();
-		result.append("You ");
-		if (w == null)
-			result.append("punch");
-		else {
-			switch (w.getWeaponKind()) {
-			case AXE:
-			case GREAT_AXE:
-				result.append("slice");
-				break;
-			case DAGGER:
-			case FALCHION:
-			case SWORD:
-				result.append("cut");
-				break;
-			case HAMMER:
-			case WARHAMMER:
-				result.append("smash");
-				break;
-			case MONSTER_ONLY:
-				result.append("bite");
-				break;
-			}
-		}
-		result.append(" the ");
-		final MKind mkind = attacked.getMonsterKind();
-		result.append(presentMonsterKind(mkind));
-
-		if (kill) {
-			result.append(" and kill ");
-			result.append(mkind.isMale() ? "him" : "her");
-		}
-
-		return result.toString();
 	}
 
 	private boolean startsWithVowel(String s) {

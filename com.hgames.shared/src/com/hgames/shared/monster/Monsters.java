@@ -66,6 +66,8 @@ public class Monsters {
 				return newRat(team, true, mas);
 			case SKELETON:
 				return newSkeleton(team, mas);
+			case URUK_HAI:
+				return newUrukHai(team, mas);
 			}
 			throw Utils.newUnmatchedISE(mkind);
 		}
@@ -173,6 +175,11 @@ public class Monsters {
 		private IAnimateElement newSkeleton(ITeam team, MonsterAIState mas) {
 			return build(IRace.DUMB_UNDEAD, team, MKind.SKELETON, SKELETON_HEALTH, mas, null,
 					Inventories.SKELETON_INVENTORY);
+		}
+
+		private IAnimateElement newUrukHai(ITeam team, MonsterAIState mas) {
+			return build(IRace.GOBLIN_OR_ORC, team, MKind.URUK_HAI, ORC_HEALTH, mas, null,
+					Inventories.URUK_HAI_INVENTORY);
 		}
 
 		private IAnimateElement build(IRace race, ITeam team, MKind mkind, int health, MonsterAIState mas,
