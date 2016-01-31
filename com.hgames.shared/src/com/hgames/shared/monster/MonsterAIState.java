@@ -158,7 +158,7 @@ public class MonsterAIState implements AIState {
 	 */
 	public void setPath(Collection<Coord> path) {
 		if (path == null)
-			path = null;
+			this.path = null;
 		else {
 			if (path instanceof LinkedList)
 				/* Take ownership */
@@ -188,7 +188,7 @@ public class MonsterAIState implements AIState {
 		this.frustration = 0;
 
 		if (path == null)
-			path = null;
+			this.path = null;
 		else {
 			if (path instanceof LinkedList)
 				/* Take ownership */

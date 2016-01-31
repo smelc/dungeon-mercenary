@@ -3,9 +3,11 @@ package com.hgames.shared.scheduling;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Queue;
+import java.util.Set;
 
 import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
@@ -74,6 +76,15 @@ public class MonsterTurnEvent<T> implements IEvent {
 
 	@Override
 	public void run() {
+		// final long start = System.nanoTime();
+		run0();
+		// final long end = System.nanoTime();
+		// System.out.println(
+		// monster.toString() + " played in " +
+		// TimeUnit.NANOSECONDS.toMillis(end - start) + "ms");
+	}
+
+	private void run0() {
 		// if (Global.DEBUG)
 		// Global.log(Tags.GAME, "Turn of " + monster);
 
@@ -341,7 +352,7 @@ public class MonsterTurnEvent<T> implements IEvent {
 		final List<Coord> path = findPathLarge(level, mas.getPath().get(d), d + 1);
 		if (path == null || path.isEmpty())
 			/* This sucks */
-			return false;
+			return true;
 		mas.replacePathStart(path);
 		return followPath(level, mas, true);
 	}
@@ -528,16 +539,26 @@ public class MonsterTurnEvent<T> implements IEvent {
 		assert level != null;
 		final DijkstraMap dijkstraMap = getDijkstraMap(level);
 		final ITeam team = monster.getTeam();
-		final List<Coord> path = dijkstraMap.findPathLarge(1, length == null ? 16 : length,
-				level.getEnemiesOf(team), level.getTeamCoords(team), monster.toCoord(), target);
+		final Set<Coord> enemies = level.getEnemiesOf(team);
+		final Set<Coord> allies = level.getTeamCoords(team);
+		final Set<Coord> impassable = new HashSet<Coord>(enemies.size() + allies.size());
+		impassable.addAll(enemies);
+		impassable.addAll(allies);
+		final List<Coord> path = dijkstraMap.findPathLarge(1, length == null ? 16 : length, impassable,
+				allies, monster.toCoord(), target);
 		return path;
 	}
 
 	protected List<Coord> findFleePath(Level<?> level, Coord fearSource) {
 		final DijkstraMap dijkstraMap = getDijkstraMap(level);
 		final ITeam team = monster.getTeam();
-		final List<Coord> path = dijkstraMap.findFleePathLarge(1, 6, 1.2, level.getEnemiesOf(team),
-				level.getTeamCoords(team), monster.toCoord(), fearSource);
+		final Set<Coord> enemies = level.getEnemiesOf(team);
+		final Set<Coord> allies = level.getTeamCoords(team);
+		final Set<Coord> impassable = new HashSet<Coord>(enemies.size() + allies.size());
+		impassable.addAll(enemies);
+		impassable.addAll(allies);
+		final List<Coord> path = dijkstraMap.findFleePathLarge(1, 6, 1.2, impassable, allies,
+				monster.toCoord(), fearSource);
 		return path;
 	}
 
@@ -546,9 +567,13 @@ public class MonsterTurnEvent<T> implements IEvent {
 		final DijkstraMap dMap = getDijkstraMap(level);
 		final ITeam team = monster.getTeam();
 		assert target != null;
+		final Set<Coord> enemies = level.getEnemiesOf(team);
+		final Set<Coord> allies = level.getTeamCoords(team);
+		final Set<Coord> impassable = new HashSet<Coord>(enemies.size() + allies.size());
+		impassable.addAll(enemies);
+		impassable.addAll(allies);
 		final List<Coord> path = dMap.findAttackPath((int) Math.round(monster.getRace().getSightDistance()),
-				preferredRange, (LOS) null, level.getEnemiesOf(team), level.getTeamCoords(team),
-				monster.toCoord(), target);
+				preferredRange, (LOS) null, impassable, allies, monster.toCoord(), target);
 		return path;
 	}
 
