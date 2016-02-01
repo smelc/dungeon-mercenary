@@ -112,12 +112,8 @@ public class DMLevelGenerator implements LevelGenerator {
 			};
 		else if (depth <= Level.STARTING_DEPTH + 2 /* 2->3 */)
 			return FirstDepthsMonsterGenerator.create(mf, depth);
-		else // if (depth <= Level.STARTING_DEPTH + 5 /* 4->6 */)
-				// TEMPORARY TO TEST COLORS
+		else
 			return new SecondMonsterGenerator(mf, depth);
-		// else
-		// throw new IllegalStateException("No monster generator for depth " +
-		// depth);
 	}
 
 	@Override

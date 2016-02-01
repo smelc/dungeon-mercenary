@@ -874,10 +874,10 @@ public class EnglishMessages implements IMessages {
 		case VAMPIRISM:
 			presentRunicKind(rk);
 			break;
-		case TROLL_SLAYING:
+//		case TROLL_SLAYING:
 		case UNDEAD_SLAYING:
 		case ORC_N_GOBS_SLAYING:
-		case DRAGON_SLAYING:
+//		case DRAGON_SLAYING:
 			result.append("slaying");
 			break;
 		}
@@ -1264,7 +1264,7 @@ public class EnglishMessages implements IMessages {
 		case PLATE:
 			return "plate armor";
 		case STUDDED_LEATHER:
-			return "studded leather";
+			return "studded leather armor";
 		case SPLINT_MAIL:
 			return "splint mail";
 		}
@@ -1286,8 +1286,8 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String presentRunicKind(IRunic.RunicKind rkind) {
 		switch (rkind) {
-		case DRAGON_SLAYING:
-			return "dragon slaying";
+//		case DRAGON_SLAYING:
+//			return "dragon slaying";
 		case FORCE:
 			return "force";
 		case LIGHTNING:
@@ -1300,8 +1300,8 @@ public class EnglishMessages implements IMessages {
 			return "poison";
 		case QUIETUS:
 			return "quietus";
-		case TROLL_SLAYING:
-			return "troll slaying";
+		// case TROLL_SLAYING:
+		// return "troll slaying";
 		case UNDEAD_SLAYING:
 			return "undead slaying";
 		case VAMPIRISM:
@@ -1379,8 +1379,8 @@ public class EnglishMessages implements IMessages {
 
 	private String colorOf(IRunic.RunicKind rKind) {
 		switch (rKind) {
-		case DRAGON_SLAYING:
-			return "golden";
+//		case DRAGON_SLAYING:
+//			return "golden";
 		case FORCE:
 			return "pink";
 		case LIGHTNING:
@@ -1399,8 +1399,8 @@ public class EnglishMessages implements IMessages {
 			return "green";
 		case PARALYSIS:
 			return "pink";
-		case TROLL_SLAYING:
-			return "dark green";
+		// case TROLL_SLAYING:
+		// return "dark green";
 		}
 		throw Utils.newUnmatchedISE(rKind);
 	}

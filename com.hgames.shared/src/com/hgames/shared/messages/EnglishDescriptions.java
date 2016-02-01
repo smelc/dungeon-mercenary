@@ -576,8 +576,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			describeQuietus(buf, false);
 			break;
 		}
-		case DRAGON_SLAYING:
-		case TROLL_SLAYING:
+			// case DRAGON_SLAYING:
+			// case TROLL_SLAYING:
 		case UNDEAD_SLAYING:
 		case ORC_N_GOBS_SLAYING:
 			describeSlaying(buf, nonVanilla, item);
@@ -653,16 +653,16 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case VANILLA:
 			Global.log(Tags.DESCS, "Unexpected runic in 'describeSlaying': " + rk);
 			break;
-		case DRAGON_SLAYING:
-			buf.append(" dragon", color);
-			break;
+		// case DRAGON_SLAYING:
+		// buf.append(" dragon", color);
+		// break;
 		case ORC_N_GOBS_SLAYING:
 			buf.append("n ", null);
 			buf.append("orc or goblin", color);
 			break;
-		case TROLL_SLAYING:
-			buf.append("troll", color);
-			break;
+		// case TROLL_SLAYING:
+		// buf.append("troll", color);
+		// break;
 		case UNDEAD_SLAYING:
 			buf.append("n ", null);
 			buf.append("undead", color);
