@@ -20,7 +20,6 @@ import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.TerrainKind;
 import com.hgames.shared.item.IRunic;
-import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithCoord;
@@ -263,16 +262,15 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final Inventory inventory = element.getInventory();
 			assert inventory != null;
 			if (inventory.acceptAdditional(item.getItemKind())) {
-				final boolean weapon = item.getItemKind() == Item.ItemKind.WEAPON;
-				final boolean wieldNow = inventory.isFirstHandFree() || inventory.isSecondHandFree();
-				final boolean rightHand = inventory.isFirstHandFree();
-				inventory.add(item);
+				final Inventory.AddResult iar = inventory.add(item);
 				bifrmr.wall.replaceItemOnRack(null);
 				if (element.isPlayer()) {
-					writeInInfoPanel(
-							global.messages.pickUpOnRack(players.size() == 1, element.getName(), item), null);
-					if (weapon && wieldNow)
-						writeInInfoPanel(global.messages.youWield((IWeapon) item, rightHand), null);
+					if (iar.equipped())
+						writeInInfoPanel(global.messages.youEquip(item, iar.rightHand()), null);
+					else
+						writeInInfoPanel(
+								global.messages.pickUpOnRack(players.size() == 1, element.getName(), item),
+								null);
 				}
 				putMapsForPlayers(false);
 				return true;
@@ -481,9 +479,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final Item.ItemKind ik = item.getItemKind();
 		if (inventory.acceptAdditional(ik)) {
 			/* Effectively pick up */
-			inventory.add(item);
+			final Inventory.AddResult iar = inventory.add(item);
 			if (writePickup)
-				writeInInfoPanel(global.messages.youPickup(item), null);
+				writeInInfoPanel(iar.equipped() ? global.messages.youEquip(item, iar.rightHand())
+						: global.messages.youPickup(item), null);
 			return true;
 		} else if (item.getItemKind() == Item.ItemKind.RUNIC) {
 			if (player && !element.getInventory().getEligibleToRunicsItems().isEmpty()) {

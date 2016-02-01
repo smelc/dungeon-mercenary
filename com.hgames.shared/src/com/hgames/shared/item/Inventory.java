@@ -157,29 +157,41 @@ public class Inventory implements Serializable {
 	 * Adds this item to the inventory, possibly equipping it.
 	 * 
 	 * @param item
+	 * @result What was done.
 	 */
-	public void add(Item item) {
+	public AddResult add(Item item) {
 		switch (item.getItemKind()) {
-		case RUNIC:
-			throw new IllegalStateException("Runics should not be added to the inventory");
+		case RUNIC: {
+			Global.log(Tags.GAME, "Runics should not be added to the inventory");
+			return new AddResult.Impl(false, false, false, false);
+		}
 		case WEAPON:
 			final IWeapon w = (IWeapon) item;
 			if (add(weapons, w)) {
 				if (firstHand == null) {
 					/* Automatically equip it */
-					if (firstHand == item)
+					if (firstHand == item) {
 						Global.log(Tags.GAME, "Item got duplicated: " + item);
-					else
+						return new AddResult.Impl(true, false, false, false);
+					} else {
 						firstHand = w;
+						/* Added and equipped on right hand */
+						return new AddResult.Impl(true, true, true, false);
+					}
 				} else if (secondHand == null) {
-					if (secondHand == item)
+					if (secondHand == item) {
 						Global.log(Tags.GAME, "Item got duplicated: " + item);
-					else
+						return new AddResult.Impl(true, false, false, false);
+					} else {
 						secondHand = w;
-				}
-				return;
+						/* Added and equipped on left hand */
+						return new AddResult.Impl(true, true, false, true);
+					}
+				} else
+					/* Added, but not equipped */
+					return new AddResult.Impl(true, false, false, false);
 			} else
-				throw new IllegalStateException("This inventory cannot receive an additional weapon");
+				return new AddResult.Impl(false, true, false, true);
 		case POTION:
 			final PotionKind pKind = ((Potion) item).getPotionKind();
 			if (potions == null)
@@ -189,26 +201,91 @@ public class Inventory implements Serializable {
 				i = 0;
 			i++;
 			potions.put(pKind, i);
-			return;
+			return new AddResult.Impl(true, false, false, false);
 		case ARMOR:
-			if (add(armors, (IArmor) item))
-				return;
-			else {
+			final IArmor a = (IArmor) item;
+			if (add(armors, a)) {
+				if (wornArmor == null) {
+					/* Automatically equip it */
+					wornArmor = a;
+					/* Added and equipped */
+					return new AddResult.Impl(true, true, false, false);
+				} else
+					/* Added only */
+					return new AddResult.Impl(true, false, false, false);
+			} else {
 				Global.log(Tags.GAME, "This inventory cannot receive an additional armor");
-				return;
+				return new AddResult.Impl(false, false, false, false);
 			}
 		case SHIELD:
 			if (add(shields, (Shield) item)) {
-				if (secondHand == null)
+				if (secondHand == null) {
 					/* Equip automatically */
 					secondHand = item;
-				return;
+					/* Added and equipped on left hand */
+					return new AddResult.Impl(true, true, false, true);
+				} else
+					return new AddResult.Impl(true, true, false, false);
 			} else {
 				Global.log(Tags.GAME, "This inventory cannot receive an additional shield");
-				return;
+				return new AddResult.Impl(true, true, false, false);
 			}
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public interface AddResult {
+
+		public boolean added();
+
+		public boolean equipped();
+
+		public boolean rightHand();
+
+		public boolean leftHand();
+
+		/**
+		 * @author smelC
+		 */
+		public static class Impl implements AddResult {
+
+			private final boolean added;
+			private final boolean equipped;
+			private final boolean inRightHand;
+			private final boolean inLeftHand;
+
+			public Impl(boolean added, boolean equipped, boolean inRightHand, boolean inLeftHand) {
+				this.added = added;
+				this.equipped = equipped;
+				this.inRightHand = inRightHand;
+				this.inLeftHand = inLeftHand;
+			}
+
+			@Override
+			public boolean added() {
+				return added;
+			}
+
+			@Override
+			public boolean equipped() {
+				return equipped;
+			}
+
+			@Override
+			public boolean rightHand() {
+				return inRightHand;
+			}
+
+			@Override
+			public boolean leftHand() {
+				return inLeftHand;
+			}
+
+		}
+
 	}
 
 	/**
@@ -440,6 +517,8 @@ public class Inventory implements Serializable {
 			/* Unwield */
 			secondHand = null;
 		}
+		if (wornArmor == item)
+			wornArmor = null;
 	}
 
 	public boolean atMax(ItemKind ik) {

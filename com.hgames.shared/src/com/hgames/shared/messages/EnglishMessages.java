@@ -410,7 +410,8 @@ public class EnglishMessages implements IMessages {
 			runics = "";
 		else
 			runics = " (" + nbRunics + " runic" + (nbRunics == 1 ? "" : "s") + ")";
-		return (you ? "You" : name) + " pick up the " + getSimpleNounPhrase(item) + runics + " on the rack";
+		return (you ? "You" : name) + " pick" + (you ? "" : "s") + " up the " + getSimpleNounPhrase(item)
+				+ runics + " on the rack";
 	}
 
 	@Override
@@ -874,10 +875,10 @@ public class EnglishMessages implements IMessages {
 		case VAMPIRISM:
 			presentRunicKind(rk);
 			break;
-//		case TROLL_SLAYING:
+		// case TROLL_SLAYING:
 		case UNDEAD_SLAYING:
 		case ORC_N_GOBS_SLAYING:
-//		case DRAGON_SLAYING:
+			// case DRAGON_SLAYING:
 			result.append("slaying");
 			break;
 		}
@@ -1286,8 +1287,8 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String presentRunicKind(IRunic.RunicKind rkind) {
 		switch (rkind) {
-//		case DRAGON_SLAYING:
-//			return "dragon slaying";
+		// case DRAGON_SLAYING:
+		// return "dragon slaying";
 		case FORCE:
 			return "force";
 		case LIGHTNING:
@@ -1379,8 +1380,8 @@ public class EnglishMessages implements IMessages {
 
 	private String colorOf(IRunic.RunicKind rKind) {
 		switch (rKind) {
-//		case DRAGON_SLAYING:
-//			return "golden";
+		// case DRAGON_SLAYING:
+		// return "golden";
 		case FORCE:
 			return "pink";
 		case LIGHTNING:
