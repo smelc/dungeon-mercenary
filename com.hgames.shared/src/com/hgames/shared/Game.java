@@ -21,6 +21,7 @@ import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.TerrainKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithCoord;
 import com.hgames.shared.level.DepthsSeenRecorder;
@@ -262,7 +263,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final Inventory inventory = element.getInventory();
 			assert inventory != null;
 			if (inventory.acceptAdditional(item.getItemKind())) {
-				final Inventory.AddResult iar = inventory.add(item);
+				final InventoryAddResult iar = inventory.add(item);
 				bifrmr.wall.replaceItemOnRack(null);
 				if (element.isPlayer()) {
 					if (iar.equipped())
@@ -479,7 +480,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final Item.ItemKind ik = item.getItemKind();
 		if (inventory.acceptAdditional(ik)) {
 			/* Effectively pick up */
-			final Inventory.AddResult iar = inventory.add(item);
+			final InventoryAddResult iar = inventory.add(item);
 			if (writePickup)
 				writeInInfoPanel(iar.equipped() ? global.messages.youEquip(item, iar.rightHand())
 						: global.messages.youPickup(item), null);

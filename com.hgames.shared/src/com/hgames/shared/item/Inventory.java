@@ -159,11 +159,11 @@ public class Inventory implements Serializable {
 	 * @param item
 	 * @result What was done.
 	 */
-	public AddResult add(Item item) {
+	public InventoryAddResult add(Item item) {
 		switch (item.getItemKind()) {
 		case RUNIC: {
 			Global.log(Tags.GAME, "Runics should not be added to the inventory");
-			return new AddResult.Impl(false, false, false, false);
+			return new InventoryAddResult.Impl(false, false, false, false);
 		}
 		case WEAPON:
 			final IWeapon w = (IWeapon) item;
@@ -172,26 +172,26 @@ public class Inventory implements Serializable {
 					/* Automatically equip it */
 					if (firstHand == item) {
 						Global.log(Tags.GAME, "Item got duplicated: " + item);
-						return new AddResult.Impl(true, false, false, false);
+						return new InventoryAddResult.Impl(true, false, false, false);
 					} else {
 						firstHand = w;
 						/* Added and equipped on right hand */
-						return new AddResult.Impl(true, true, true, false);
+						return new InventoryAddResult.Impl(true, true, true, false);
 					}
 				} else if (secondHand == null) {
 					if (secondHand == item) {
 						Global.log(Tags.GAME, "Item got duplicated: " + item);
-						return new AddResult.Impl(true, false, false, false);
+						return new InventoryAddResult.Impl(true, false, false, false);
 					} else {
 						secondHand = w;
 						/* Added and equipped on left hand */
-						return new AddResult.Impl(true, true, false, true);
+						return new InventoryAddResult.Impl(true, true, false, true);
 					}
 				} else
 					/* Added, but not equipped */
-					return new AddResult.Impl(true, false, false, false);
+					return new InventoryAddResult.Impl(true, false, false, false);
 			} else
-				return new AddResult.Impl(false, true, false, true);
+				return new InventoryAddResult.Impl(false, true, false, true);
 		case POTION:
 			final PotionKind pKind = ((Potion) item).getPotionKind();
 			if (potions == null)
@@ -201,7 +201,7 @@ public class Inventory implements Serializable {
 				i = 0;
 			i++;
 			potions.put(pKind, i);
-			return new AddResult.Impl(true, false, false, false);
+			return new InventoryAddResult.Impl(true, false, false, false);
 		case ARMOR:
 			final IArmor a = (IArmor) item;
 			if (add(armors, a)) {
@@ -209,13 +209,13 @@ public class Inventory implements Serializable {
 					/* Automatically equip it */
 					wornArmor = a;
 					/* Added and equipped */
-					return new AddResult.Impl(true, true, false, false);
+					return new InventoryAddResult.Impl(true, true, false, false);
 				} else
 					/* Added only */
-					return new AddResult.Impl(true, false, false, false);
+					return new InventoryAddResult.Impl(true, false, false, false);
 			} else {
 				Global.log(Tags.GAME, "This inventory cannot receive an additional armor");
-				return new AddResult.Impl(false, false, false, false);
+				return new InventoryAddResult.Impl(false, false, false, false);
 			}
 		case SHIELD:
 			if (add(shields, (Shield) item)) {
@@ -223,69 +223,15 @@ public class Inventory implements Serializable {
 					/* Equip automatically */
 					secondHand = item;
 					/* Added and equipped on left hand */
-					return new AddResult.Impl(true, true, false, true);
+					return new InventoryAddResult.Impl(true, true, false, true);
 				} else
-					return new AddResult.Impl(true, true, false, false);
+					return new InventoryAddResult.Impl(true, true, false, false);
 			} else {
 				Global.log(Tags.GAME, "This inventory cannot receive an additional shield");
-				return new AddResult.Impl(true, true, false, false);
+				return new InventoryAddResult.Impl(true, true, false, false);
 			}
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
-	}
-
-	/**
-	 * @author smelC
-	 */
-	public interface AddResult {
-
-		public boolean added();
-
-		public boolean equipped();
-
-		public boolean rightHand();
-
-		public boolean leftHand();
-
-		/**
-		 * @author smelC
-		 */
-		public static class Impl implements AddResult {
-
-			private final boolean added;
-			private final boolean equipped;
-			private final boolean inRightHand;
-			private final boolean inLeftHand;
-
-			public Impl(boolean added, boolean equipped, boolean inRightHand, boolean inLeftHand) {
-				this.added = added;
-				this.equipped = equipped;
-				this.inRightHand = inRightHand;
-				this.inLeftHand = inLeftHand;
-			}
-
-			@Override
-			public boolean added() {
-				return added;
-			}
-
-			@Override
-			public boolean equipped() {
-				return equipped;
-			}
-
-			@Override
-			public boolean rightHand() {
-				return inRightHand;
-			}
-
-			@Override
-			public boolean leftHand() {
-				return inLeftHand;
-			}
-
-		}
-
 	}
 
 	/**
