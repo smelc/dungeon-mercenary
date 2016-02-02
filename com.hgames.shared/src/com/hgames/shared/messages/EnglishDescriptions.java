@@ -613,6 +613,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case WEAPON:
 			buf.append("Weapons", null);
 			break;
+		case BOMB:
 		case POTION:
 		case RUNIC:
 			/* SHould not happen */

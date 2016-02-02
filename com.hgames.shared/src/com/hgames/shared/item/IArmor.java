@@ -222,6 +222,11 @@ public interface IArmor extends Item, ItemWithRunics {
 		}
 
 		@Override
+		public boolean shouldAutoPick() {
+			return true;
+		}
+
+		@Override
 		public String toString() {
 			return ak + (runics == null ? "" : runics.toString());
 		}

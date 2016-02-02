@@ -10,6 +10,7 @@ import java.util.Set;
 
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
+import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -23,6 +24,7 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.ItemWithCoord;
 import com.hgames.shared.level.DepthsSeenRecorder;
 import com.hgames.shared.level.Level;
@@ -262,23 +264,26 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final Item item = bifrmr.wall.getItemOnRack();
 			final Inventory inventory = element.getInventory();
 			assert inventory != null;
-			if (inventory.acceptAdditional(item.getItemKind())) {
-				final InventoryAddResult iar = inventory.add(item);
-				bifrmr.wall.replaceItemOnRack(null);
-				if (element.isPlayer()) {
-					if (iar.equipped())
-						writeInInfoPanel(global.messages.youEquip(item, iar.rightHand()), null);
-					else
-						writeInInfoPanel(
-								global.messages.pickUpOnRack(players.size() == 1, element.getName(), item),
-								null);
+			final ItemKind itemKind = item.getItemKind();
+			if (item.shouldAutoPick()) {
+				if (inventory.acceptAdditional(itemKind)) {
+					final InventoryAddResult iar = inventory.add(item);
+					bifrmr.wall.replaceItemOnRack(null);
+					if (element.isPlayer()) {
+						if (iar.equipped())
+							writeInInfoPanel(global.messages.youEquip(item, iar.rightHand()), null);
+						else
+							writeInInfoPanel(global.messages.pickUpOnRack(players.size() == 1,
+									element.getName(), item), null);
+					}
+					putMapsForPlayers(false);
+					return true;
+				} else {
+					writeInInfoPanel(global.messages.cannotPickup(itemKind, 2), null);
+					return false;
 				}
-				putMapsForPlayers(false);
-				return true;
-			} else {
-				writeInInfoPanel(global.messages.inventoryIsFull(), null);
+			} else
 				return false;
-			}
 		}
 		case CAN_GO:
 			final CanGoMoveResolution cgmr = (CanGoMoveResolution) imr;
@@ -286,12 +291,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			if (cgmr.iot != null) {
 				if (cgmr.iot.isItem()) {
 					final Item item = (Item) cgmr.iot;
-					final boolean done = pickup(element, item, dest, true);
-					if (done) {
-						final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) current.grid
-								.getMap()[dest.x][dest.y];
-						assert stack.getOnFloor() == item;
-						current.grid.set(dest.x, dest.y, stack.remove(false, false, false, true, false));
+					if (item.shouldAutoPick()) {
+						final boolean done = pickup(element, item, dest, true);
+						if (done) {
+							final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) current.grid
+									.getMap()[dest.x][dest.y];
+							assert stack.getOnFloor() == item;
+							current.grid.set(dest.x, dest.y, stack.remove(false, false, false, true, false));
+						}
 					}
 				} else {
 					assert cgmr.iot.isTrap();
@@ -310,7 +317,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	@Override
 	public void resolve(IAttackSolver<T> ias, boolean solve) {
-		final IAnimateElement attacker = ias.getAttacker();
+		final IAttacker attacker = ias.getAttacker();
 
 		if (solve)
 			ias.solve();
@@ -328,22 +335,33 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			@SuppressWarnings("unused")
 			boolean firstKill = false;
 
-			if (attacker.isPlayer()) {
+			Boolean contribute2KL = null;
+
+			switch (attacker.getAttackerKind()) {
+			case ANIMATE_ELEMENT:
+				contribute2KL = ((IAnimateElement) attacker).isPlayer();
+				break;
+			case BOMB:
+				/* Because only the player can plant bombs for now */
+				contribute2KL = true;
+				break;
+			}
+
+			assert contribute2KL != null;
+
+			if (contribute2KL) {
 				/* Contribute to kill list */
-				KillList kl = killLists.get(attacker);
+				final IAnimateElement player = getPlayers(true).get(0);
+				KillList kl = killLists.get(player);
 				if (kl == null) {
 					kl = new KillList();
-					killLists.put(attacker, kl);
+					killLists.put(player, kl);
 					/* The first kill */
 					writeInInfoPanel(global.messages.firstKill(), colorCenter.getMessagesRedish());
 					firstKill = true;
 				}
 				kl.add(killed.getMonsterKind());
 			}
-
-			// if (!firstKill && ias.tellKill(killed) && !killed.isPlayer())
-			// writeInInfoPanel(global.messages.youKill(killed.getMonsterKind()),
-			// null);
 		}
 
 		for (IAttackSolver.Spatter spatter : ias.getSpatter()) {

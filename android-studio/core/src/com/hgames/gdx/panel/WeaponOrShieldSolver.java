@@ -1,6 +1,7 @@
 package com.hgames.gdx.panel;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
@@ -15,7 +16,7 @@ import com.hgames.shared.item.Shield;
 /**
  * @author smelC
  */
-final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver {
+final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Color> {
 
 	protected final GDXGame gdxGame;
 

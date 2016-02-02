@@ -49,7 +49,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 	 * @param <T>
 	 *            The type of colors.
 	 */
-	public static class Impl<T> extends IAttackSolver.Skeleton<T> implements ISpellSolver<T> {
+	public static class Impl<T> extends IAttackSolver.Skeleton<T, IAnimateElement>
+			implements ISpellSolver<T> {
 
 		protected final IGame<T> game;
 

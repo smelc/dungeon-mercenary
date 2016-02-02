@@ -12,6 +12,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.InventoryItemDisplay;
@@ -91,6 +92,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 
 		Item used = null;
 		switch (item.getItemKind()) {
+		case BOMB:
 		case ARMOR:
 		case RUNIC:
 		case SHIELD:
@@ -139,7 +141,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 			return;
 
 		Global.log(Tags.MENUS, "Selected " + iid.display.toString());
-		
+
 		selectedButton(item, true);
 	}
 
@@ -168,12 +170,20 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 			weaponOrShieldWieldProposal = null;
 			armorEquipProposal = null;
 			break;
-		case POTION:
+		case BOMB: {
+			weaponOrShieldWieldProposal = null;
+			armorEquipProposal = null;
+			for (BombActionKind action : BombActionKind.values())
+				result.add(IColoredString.Impl.create(msgs.presentBombActionKind(action), c));
+			break;
+		}
+		case POTION: {
 			weaponOrShieldWieldProposal = null;
 			armorEquipProposal = null;
 			for (PotionActionKind action : PotionActionKind.values())
 				result.add(IColoredString.Impl.create(msgs.presentPotionActionKind(action), c));
 			break;
+		}
 		case SHIELD:
 		case WEAPON: {
 			armorEquipProposal = null;

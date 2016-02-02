@@ -236,6 +236,12 @@ public interface IRunic extends Item {
 		}
 
 		@Override
+		public boolean shouldAutoPick() {
+			/* So that the AddRunicsPanel can pop up (see Game::tryMove) */
+			return true;
+		}
+
+		@Override
 		public String toString() {
 			return kind + "+" + level;
 		}

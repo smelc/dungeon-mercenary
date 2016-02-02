@@ -130,6 +130,28 @@ public interface IAnimation {
 			return createNineSparks(DEFAULT_NINE_SPARKS_DURATION, center, tinter, detail, chance);
 		}
 
+		/**
+		 * @param duration
+		 * @param center
+		 * @param detail
+		 * @param tinters
+		 * @return An animation that color all ten spells at {@code center},
+		 *         using the given tinters.
+		 */
+		public static IAnimation createTenSparks(float duration, Coord center, RNG detail,
+				IColor... tinters) {
+			final List<Tint> subs = Utils.newArrayListWithCapacity(10);
+
+			/* No delay for the first one */
+			subs.add(new Tint(0f, center, detail.getRandomElement(tinters)));
+			final Direction[] dirs = Direction.values();
+			final Direction[] shuffle = new Direction[dirs.length];
+			for (Direction d : detail.shuffle(dirs, shuffle))
+				subs.add(new Tint(duration, center.translate(d), detail.getRandomElement(tinters)));
+			assert subs.size() <= 10;
+			return create(subs);
+		}
+
 		public int isEmpty() {
 			return subs.size();
 		}

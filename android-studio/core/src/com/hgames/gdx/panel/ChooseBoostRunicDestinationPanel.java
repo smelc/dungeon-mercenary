@@ -55,10 +55,11 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 		String vanillaBoostText = null;
 
 		switch (item.getItemKind()) {
+		case BOMB:
 		case POTION:
 		case RUNIC:
 			/* Should not happen */
-			vanillaBoostText = "potion or runic should not be there";
+			vanillaBoostText = "potion or runic or bomb should not be there";
 			break;
 		case ARMOR:
 		case SHIELD:

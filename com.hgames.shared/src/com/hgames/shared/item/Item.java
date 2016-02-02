@@ -59,6 +59,8 @@ public interface Item extends IColorProvider, ItemOrTrap {
 
 	public boolean isMetallic();
 
+	public boolean shouldAutoPick();
+
 	public/* @Nullable */IRunics getRunics();
 
 	/**
@@ -67,7 +69,7 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	 * @author smelC
 	 */
 	public static enum ItemKind {
-		ARMOR, POTION, RUNIC, SHIELD, WEAPON;
+		ARMOR, BOMB, POTION, RUNIC, SHIELD, WEAPON;
 	}
 
 	/**
@@ -198,6 +200,7 @@ public interface Item extends IColorProvider, ItemOrTrap {
 				return ((IWeapon) i).nbRunics();
 			case SHIELD:
 				return ((Shield) i).nbRunics();
+			case BOMB:
 			case POTION:
 				return 0;
 			case RUNIC:

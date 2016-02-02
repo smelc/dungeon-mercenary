@@ -3,8 +3,6 @@ package com.hgames.gdx.panel;
 import java.util.HashSet;
 import java.util.List;
 
-
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
@@ -29,8 +27,8 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 	protected final IAnimateElement ae;
 	protected final Item toEquip;
 
-	protected final/*@Nullable*/Item firstHand;
-	protected final/*@Nullable*/Item secondHand;
+	protected final/* @Nullable */Item firstHand;
+	protected final/* @Nullable */Item secondHand;
 
 	/**
 	 * @param game
@@ -77,11 +75,6 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 		this.doNotBind.add(0);
 
 		init(text);
-	}
-
-	@Override
-	protected boolean y_gdxToSquid() {
-		return true;
 	}
 
 	@Override
@@ -135,7 +128,7 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 			canEquip = true;
 		else {
 			/* Weird, let's try to drop the item instead */
-			final ItemSolver<Item> is = new ItemSolver<Item>(game, ae, toEquip) {
+			final ItemSolver<Color, Item> is = new ItemSolver<Color, Item>(game, ae, toEquip) {
 				@Override
 				public void solve() {
 					throw new IllegalStateException("I should not be called");

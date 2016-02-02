@@ -75,11 +75,6 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 	}
 
 	@Override
-	protected boolean y_gdxToSquid() {
-		return true;
-	}
-
-	@Override
 	protected void selectedButton(int i) {
 		if (i == 0)
 			/* The header has been selected. Do nothing */

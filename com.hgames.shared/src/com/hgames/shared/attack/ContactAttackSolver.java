@@ -39,7 +39,7 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
+public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElement> {
 
 	protected final IGame<T> game;
 
@@ -443,6 +443,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T> {
 				final Shield s = (Shield) secondHand;
 				return s.getTotalDefense() * /* important */ SHIELD_ARMOR_PARRY_MULTIPLIER;
 			}
+			case BOMB:
 			case ARMOR:
 			case POTION:
 			case RUNIC:

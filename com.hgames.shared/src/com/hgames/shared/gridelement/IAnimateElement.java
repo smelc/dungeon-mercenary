@@ -12,6 +12,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.Tags;
+import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.SpellBook;
 import com.hgames.shared.attack.SpellBook.WizardLevel;
@@ -40,12 +41,7 @@ import squidpony.annotation.GwtIncompatible;
  * 
  * @see Inventory
  */
-public interface IAnimateElement extends IGridElement, InRightPartElement {
-
-	/**
-	 * @return This element's team.
-	 */
-	public ITeam getTeam();
+public interface IAnimateElement extends IGridElement, InRightPartElement, IAttacker {
 
 	/**
 	 * @return This' elements race.
@@ -415,6 +411,11 @@ public interface IAnimateElement extends IGridElement, InRightPartElement {
 		@Override
 		public Kind getKind() {
 			return Kind.ANIMATE;
+		}
+
+		@Override
+		public final AttackerKind getAttackerKind() {
+			return AttackerKind.ANIMATE_ELEMENT;
 		}
 
 		@Override

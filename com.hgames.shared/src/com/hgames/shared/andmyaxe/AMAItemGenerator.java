@@ -6,6 +6,8 @@ import java.util.List;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
+import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -31,16 +33,23 @@ final class AMAItemGenerator extends IItemGenerator.Skeleton {
 	public Collection<Item> getItems(RNG stable) {
 		final List<Item> result = Utils.newArrayListWithCapacity(16);
 
-		if (seenTheseTimes == 0 && !life) {
-			/*
-			 * There's always a potion of life at level 1, 50% chance at level
-			 * 2, then 33% chance
-			 */
-			if (depth == Level.STARTING_DEPTH || (depth == Level.STARTING_DEPTH + 1 && stable.nextInt(2) == 0)
-					|| stable.nextInt(3) == 0) {
-				result.add(Potions.newPotion(PotionKind.LIFE, 1));
-				life |= true;
+		if (seenTheseTimes == 0) {
+			if (!life) {
+				/*
+				 * There's always a potion of life at level 1, 50% chance at
+				 * level 2, then 33% chance
+				 */
+				if (depth == Level.STARTING_DEPTH
+						|| (depth == Level.STARTING_DEPTH + 1 && stable.nextInt(2) == 0)
+						|| stable.nextInt(3) == 0) {
+					result.add(Potions.newPotion(PotionKind.LIFE, 1));
+					life |= true;
+				}
 			}
+			// if (depth == Level.STARTING_DEPTH) {
+			// /* There'a always a dynamic bomb at level 1 */
+			// result.add(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE));
+			// }
 		}
 
 		if (!health) {

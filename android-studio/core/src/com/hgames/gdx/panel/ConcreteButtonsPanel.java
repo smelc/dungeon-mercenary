@@ -49,4 +49,9 @@ public abstract class ConcreteButtonsPanel extends ButtonsPanel<Color> {
 	protected void putHook() {
 		game.getRenderingNeeds().stage |= true;
 	}
+
+	@Override
+	protected boolean y_gdxToSquid() {
+		return true;
+	}
 }

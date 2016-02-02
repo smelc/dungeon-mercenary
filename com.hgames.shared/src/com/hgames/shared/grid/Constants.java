@@ -13,6 +13,8 @@ public class Constants {
 	/** Hey, no choice there! */
 	public static final char AT = '@';
 
+	public static final char BOMB = 'ǿ';
+
 	public static final char CDOT = '·';
 
 	/** Filled or unknown chest */

@@ -315,6 +315,11 @@ public interface IWeapon extends Item, ItemWithRunics {
 		}
 
 		@Override
+		public boolean shouldAutoPick() {
+			return true;
+		}
+
+		@Override
 		public IWeapon clone() {
 			return new Impl(wk, iwd, parry, canReceiveRunics, runics);
 		}

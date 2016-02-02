@@ -5,6 +5,9 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.Bomb.BombActionKind;
+import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.IRunic;
@@ -97,9 +100,10 @@ public class EnglishMessages implements IMessages {
 			return "Monsters will remember your name…";
 		case 1:
 			return "Monsters will fear your kind for years to come, but the dungeon still beats you…";
+		default:
+			Global.log(Tags.GAME, "Unexpected value in EnglishMessages.getLooseText: " + howItWent);
+			return "";
 		}
-		Global.log(Tags.GAME, "Unexpected value in EnglishMessages.getLooseText: " + howItWent);
-		return "";
 	}
 
 	@Override
@@ -289,11 +293,12 @@ public class EnglishMessages implements IMessages {
 			return youPut((IArmor) item);
 		case SHIELD:
 			return youStrapOnYourArm((Shield) item, rightHand);
+		case BOMB:
 		case POTION:
 		case RUNIC:
 			/*
 			 * Should not happen, because runics cannot make it to the inventory
-			 * and potions cannot be equipped
+			 * and potions/bombs cannot be equipped
 			 */
 			return "";
 		case WEAPON:
@@ -307,7 +312,9 @@ public class EnglishMessages implements IMessages {
 		switch (item.getItemKind()) {
 		case ARMOR:
 		case SHIELD:
-			return "You remove the " + presentItemUsingType(item);
+			return "You remove the " + getSimpleNounPhrase(item);
+		case BOMB:
+			return "You're not supposed to unequip a bomb. This is a bug.";
 		case POTION:
 			return "You're not supposed to unequip a potion. This is a bug.";
 		case RUNIC:
@@ -339,12 +346,12 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youCannotEquip(Item i) {
-		return "You cannot equip the " + presentItemUsingType(i);
+		return "You cannot equip the " + getSimpleNounPhrase(i);
 	}
 
 	@Override
 	public String youCannotUnequip(Item i) {
-		return "You cannot unequip the " + presentItemUsingType(i);
+		return "You cannot unequip the " + getSimpleNounPhrase(i);
 	}
 
 	@Override
@@ -372,6 +379,8 @@ public class EnglishMessages implements IMessages {
 			 * Not crashing though, this is for display only
 			 */
 			return "";
+		case BOMB:
+			return "You can neither unequip nor drop this " + presentBombKind(((Bomb) item).getBombKind());
 		case POTION:
 			return "You can neither unequip nor drop the potion of "
 					+ presentPotionKind(((Potion) item).getPotionKind());
@@ -487,7 +496,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String aHazeCoalescesAround(Item item, RunicKind runic) {
-		return "A " + colorOf(runic) + " haze coalesces around your " + presentItemUsingType(item);
+		return "A " + colorOf(runic) + " haze coalesces around your " + getSimpleNounPhrase(item);
 	}
 
 	@Override
@@ -502,6 +511,7 @@ public class EnglishMessages implements IMessages {
 		if (attacker.isPlayer()) {
 			result.append("You ");
 			if (w == null)
+				/* No weapon: fists */
 				result.append("punch");
 			else {
 				switch (w.getWeaponKind()) {
@@ -851,6 +861,7 @@ public class EnglishMessages implements IMessages {
 		}
 		switch (item.getItemKind()) {
 		case ARMOR:
+		case BOMB:
 		case POTION:
 		case RUNIC:
 		case SHIELD:
@@ -858,7 +869,7 @@ public class EnglishMessages implements IMessages {
 					+ ".fooIsUnaffectedByBlah: Not expecting this item kind: " + item.getItemKind());
 			//$FALL-THROUGH$
 		case WEAPON:
-			result.append(presentItemUsingType(item));
+			result.append(getSimpleNounPhrase(item));
 			break;
 		}
 		result.append(" of ");
@@ -1105,8 +1116,8 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String cannotDrop(Item.ItemKind ik) {
-		return "You cannot drop the " + present(ik);
+	public String cannotDrop(Item.ItemKind ik, boolean whereYouStand) {
+		return "You cannot drop the " + present(ik) + (whereYouStand ? " where you stand" : "");
 	}
 
 	@Override
@@ -1139,6 +1150,17 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String forgettingAllYourWoundsYouEnterARagingFury() {
 		return "Forgetting all your wounds, you enter a raging fury";
+	}
+
+	@Override
+	public String theBombGoesBOOM(Bomb b) {
+		switch (b.getBombKind()) {
+		case DYNAMITE:
+			return "KABOOM! The dynamite bomb explodes!";
+		case ICE:
+			return "With a blue haze, the ice bomb explodes!";
+		}
+		throw Utils.newUnmatchedISE(b.getBombKind());
 	}
 
 	@Override
@@ -1216,8 +1238,23 @@ public class EnglishMessages implements IMessages {
 		return buf.toString();
 	}
 
+	@Override
+	public String someBombKind(BombKind bk) {
+		final StringBuilder result = new StringBuilder();
+		result.append("A");
+		final String end = presentBombKind(bk);
+		if (startsWithVowel(end))
+			result.append('n');
+		result.append(' ');
+		result.append(end);
+		result.append(" bomb");
+		return result.toString();
+	}
+
 	protected final String presentItemUsingType(Item ik) {
 		switch (ik.getItemKind()) {
+		case BOMB:
+			return presentBombKind(((Bomb) ik).getBombKind());
 		case RUNIC:
 			return presentRunicKind(((IRunic) ik).getRunicKind());
 		case ARMOR:
@@ -1313,6 +1350,16 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(rkind);
 	}
 
+	protected String presentBombKind(BombKind bkind) {
+		switch (bkind) {
+		case DYNAMITE:
+			return "dynamite";
+		case ICE:
+			return "ice";
+		}
+		throw Utils.newUnmatchedISE(bkind);
+	}
+
 	protected String presentShieldKind(Shield.ShieldKind sk) {
 		switch (sk) {
 		case LIGHT_WOOD_SHIELD:
@@ -1334,6 +1381,17 @@ public class EnglishMessages implements IMessages {
 			return "Drop";
 		}
 		throw Utils.newUnmatchedISE(pak);
+	}
+
+	@Override
+	public String presentBombActionKind(BombActionKind bak) {
+		switch (bak) {
+		case ACTIVATE:
+			return "Activate";
+		case DROP:
+			return "Drop";
+		}
+		throw Utils.newUnmatchedISE(bak);
 	}
 
 	@Override
@@ -1364,6 +1422,8 @@ public class EnglishMessages implements IMessages {
 
 	private String present(Item.ItemKind ik) {
 		switch (ik) {
+		case BOMB:
+			return "bomb";
 		case RUNIC:
 			return "runic";
 		case SHIELD:
@@ -1423,6 +1483,8 @@ public class EnglishMessages implements IMessages {
 
 	private String getSimpleNounPhrase(Item item) {
 		switch (item.getItemKind()) {
+		case BOMB:
+			return presentBombKind(((Bomb) item).getBombKind()) + " bomb";
 		case RUNIC:
 			return presentRunicKind(((IRunic) item).getRunicKind()) + " runic";
 		case SHIELD:

@@ -16,6 +16,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
 
 import squidpony.panel.IColoredString;
@@ -32,7 +33,7 @@ import squidpony.squidmath.Coord;
  */
 public interface IAttackSolver<T> {
 
-	public IAnimateElement getAttacker();
+	public IAttacker getAttacker();
 
 	/**
 	 * Resolves the attack.
@@ -91,11 +92,11 @@ public interface IAttackSolver<T> {
 	/**
 	 * @author smelC
 	 */
-	public static abstract class Skeleton<T> implements IAttackSolver<T> {
+	public static abstract class Skeleton<T, U extends IAttacker> implements IAttackSolver<T> {
 
 		protected final Global global;
 
-		protected final IAnimateElement attacker;
+		protected final U attacker;
 
 		/**
 		 * Elements killed by the call to {@link #solve()}. Lazily allocated.
@@ -118,13 +119,13 @@ public interface IAttackSolver<T> {
 
 		public static final int SHIELD_ARMOR_PARRY_MULTIPLIER = 4;
 
-		protected Skeleton(Global global, IAnimateElement attacker) {
+		protected Skeleton(Global global, U attacker) {
 			this.global = global;
 			this.attacker = attacker;
 		}
 
 		@Override
-		public IAnimateElement getAttacker() {
+		public U getAttacker() {
 			return attacker;
 		}
 
@@ -160,7 +161,7 @@ public interface IAttackSolver<T> {
 		 * 
 		 * @return The damage dealt.
 		 */
-		public int doDamages(IAnimateElement attacker, IAnimateElement wounded, int damage, boolean quietus) {
+		public int doDamages(IAttacker attacker, IAnimateElement wounded, int damage, boolean quietus) {
 			if (wounded.isDead())
 				/* Nothing to do */
 				return 0;
@@ -182,12 +183,14 @@ public interface IAttackSolver<T> {
 				}
 			}
 			if (Global.DEBUG) {
-				if (wounded.isPlayer())
+				if (wounded.isPlayer()) {
+					final MKind mkind = attacker instanceof IAnimateElement
+							? ((IAnimateElement) attacker).getMonsterKind() : null;
 					Global.log(Tags.GAME,
-							"The " + attacker.getMonsterKind() + " attacks you, dealing " + damage
+							"The " + (mkind == null ? attacker : mkind) + " attacks you, dealing " + damage
 									+ " damage "
 									+ (finalDamage == damage ? "" : "(reduced to " + finalDamage + ")"));
-				else
+				} else
 					Global.log(Tags.GAME, "You deal " + damage + " damage" + (damage == 1 ? "" : "s")
 							+ (finalDamage == damage ? "" : " (reduced to " + finalDamage + ")"));
 			}
@@ -210,15 +213,27 @@ public interface IAttackSolver<T> {
 					}
 					/*
 					 * Hitting a guarding monster can make him non-guarding (if
-					 * non SMART). In any case, it'll hunt the attacker.
+					 * non SMART). In any case, it'll hunt the attacker (see
+					 * below).
 					 */
-					/*
-					 * We need this conditional, because sometimes monsters of
-					 * the same team hit each other (bounce of Force runic).
-					 */
-					if (!attacker.getTeam().equals(wounded.getRace()))
-						mas.setHunting(attacker,
-								sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
+
+					switch (attacker.getAttackerKind()) {
+					case ANIMATE_ELEMENT:
+						final IAnimateElement attackerAE = (IAnimateElement) attacker;
+						/*
+						 * We need this conditional, because sometimes monsters
+						 * of the same team hit each other (bounce of Force
+						 * runic).
+						 */
+						if (!attackerAE.getTeam().equals(wounded.getRace()))
+							mas.setHunting(attackerAE,
+									/* change state? */
+									sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
+						break;
+					case BOMB:
+						/* Cannot make 'wounded' attack the bomb.. */
+						break;
+					}
 				}
 			}
 			return finalDamage;

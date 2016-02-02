@@ -13,6 +13,9 @@ import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.ArmorSolver;
+import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.Bomb.BombActionKind;
+import com.hgames.shared.item.BombSolver;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.Item;
@@ -133,8 +136,12 @@ final class ItemActionPanel extends ConcreteButtonsPanel {
 			 * inventory
 			 */
 			break;
+		case BOMB: {
+			new BombSolver<Color>(game, (Bomb) item, BombActionKind.values()[i]).solve();
+			break;
+		}
 		case POTION: {
-			new PotionSolver(game, (Potion) item, PotionActionKind.values()[i]).solve();
+			new PotionSolver<Color>(game, (Potion) item, PotionActionKind.values()[i]).solve();
 			break;
 		}
 		case SHIELD:
@@ -160,13 +167,8 @@ final class ItemActionPanel extends ConcreteButtonsPanel {
 				assert i == 1;
 				aak = ArmorActionKind.DROP;
 			}
-			new ArmorSolver(game, player, (IArmor) item, aak).solve();
+			new ArmorSolver<Color>(game, player, (IArmor) item, aak).solve();
 			break;
 		}
-	}
-
-	@Override
-	protected boolean y_gdxToSquid() {
-		return true;
 	}
 }

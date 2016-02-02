@@ -148,6 +148,11 @@ public interface Shield extends Item, ItemWithRunics {
 		}
 
 		@Override
+		public boolean shouldAutoPick() {
+			return true;
+		}
+
+		@Override
 		public String toString() {
 			final StringBuilder result = new StringBuilder();
 			result.append(shieldKind);

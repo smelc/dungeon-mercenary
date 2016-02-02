@@ -6,6 +6,7 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.Item.ItemKind;
@@ -21,9 +22,9 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public abstract class ItemSolver<T extends Item> {
+public abstract class ItemSolver<U, T extends Item> {
 
-	protected final Game<?> game;
+	protected final Game<U> game;
 	protected final IAnimateElement ae;
 
 	protected final T item;
@@ -37,7 +38,7 @@ public abstract class ItemSolver<T extends Item> {
 	 *            The element manipulating {@code item}.
 	 * @param item
 	 */
-	public ItemSolver(Game<?> game, IAnimateElement ae, T item) {
+	public ItemSolver(Game<U> game, IAnimateElement ae, T item) {
 		this.game = game;
 		this.ae = ae;
 		this.item = item;
@@ -106,7 +107,7 @@ public abstract class ItemSolver<T extends Item> {
 		}
 
 		/* Cannot drop */
-		game.writeInInfoPanel(game.getGlobal().messages.cannotDrop(item.getItemKind()), null);
+		game.writeInInfoPanel(game.getGlobal().messages.cannotDrop(item.getItemKind(), false), null);
 	}
 
 	/**
@@ -151,4 +152,15 @@ public abstract class ItemSolver<T extends Item> {
 		return item;
 	}
 
+	protected boolean canDropAt(IStackedGridElements[][] map, Coord c) {
+		final IStackedGridElements sge = map[c.x][c.y];
+		switch (sge.getKind()) {
+		case STACKABLE:
+			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+			return stack.getOnFloor() == null;
+		case WALL:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(sge.getKind());
+	}
 }

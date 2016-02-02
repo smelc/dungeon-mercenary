@@ -34,6 +34,8 @@ public class Inventory implements Serializable {
 	/** The shields. The equiped one (if any) is in there. */
 	protected Shield[] shields;
 
+	protected Bomb[] bombs;
+
 	protected final int maxNbPotions;
 
 	/** This map should not contain value 0 */
@@ -72,13 +74,15 @@ public class Inventory implements Serializable {
 	 *            number includes the shield being worn.
 	 * @param nbPotions
 	 *            The maximum number of potions that this inventory accepts.
-	 *            This
+	 * @param nbBombs
+	 *            The maximum number of bombs that this inventory accepts.
 	 */
-	public Inventory(int nbWeapons, int nbArmors, int nbShields, int nbPotions) {
+	public Inventory(int nbWeapons, int nbArmors, int nbShields, int nbPotions, int nbBombs) {
 		this.weapons = new IWeapon[nbWeapons];
 		this.armors = new IArmor[nbArmors];
 		this.shields = new Shield[nbShields];
 		this.maxNbPotions = nbPotions;
+		this.bombs = new Bomb[nbBombs];
 	}
 
 	public/* @Nullable */IArmor getWornArmor() {
@@ -139,6 +143,8 @@ public class Inventory implements Serializable {
 
 	public boolean acceptAdditional(Item.ItemKind itemKind) {
 		switch (itemKind) {
+		case BOMB:
+			return contains(bombs, null);
 		case RUNIC:
 			return false;
 		case WEAPON:
@@ -161,6 +167,11 @@ public class Inventory implements Serializable {
 	 */
 	public InventoryAddResult add(Item item) {
 		switch (item.getItemKind()) {
+		case BOMB: {
+			final Bomb b = (Bomb) item;
+			final boolean added = add(bombs, b);
+			return new InventoryAddResult.Impl(added, false, false, false);
+		}
 		case RUNIC: {
 			Global.log(Tags.GAME, "Runics should not be added to the inventory");
 			return new InventoryAddResult.Impl(false, false, false, false);
@@ -282,6 +293,9 @@ public class Inventory implements Serializable {
 			Global.log(Tags.GAME, "Cannot equip an armor while wearing one");
 			return false;
 		}
+		case BOMB:
+			Global.log(Tags.GAME, "Cannot equip a bomb");
+			return false;
 		case POTION:
 			Global.log(Tags.GAME, "Cannot equip a potion");
 			return false;
@@ -361,6 +375,9 @@ public class Inventory implements Serializable {
 				return true;
 			} else
 				return false;
+		case BOMB:
+			Global.log(Tags.GAME, "Cannot unequip a bomb");
+			return false;
 		case POTION:
 			Global.log(Tags.GAME, "Cannot unequip a potion");
 			return false;
@@ -423,6 +440,9 @@ public class Inventory implements Serializable {
 	public void removeNonPotion(Item item) {
 		Object[] target = null;
 		switch (item.getItemKind()) {
+		case BOMB:
+			target = bombs;
+			break;
 		case RUNIC:
 			throw new IllegalStateException("Runics should not make it to the inventory");
 		case SHIELD:
@@ -469,6 +489,8 @@ public class Inventory implements Serializable {
 
 	public boolean atMax(ItemKind ik) {
 		switch (ik) {
+		case BOMB:
+			return !contains(bombs, null);
 		case ARMOR:
 			return !contains(armors, null);
 		case POTION:
@@ -533,6 +555,11 @@ public class Inventory implements Serializable {
 					continue;
 				result.add(toDisplay(cc, msg, Potions.newPotion(entry.getKey(), q)));
 			}
+		}
+
+		for (Item b : bombs) {
+			if (b != null)
+				result.add(toDisplay(cc, msg, b));
 		}
 
 		if (result.isEmpty()) {

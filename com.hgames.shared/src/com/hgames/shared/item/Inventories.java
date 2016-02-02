@@ -31,10 +31,11 @@ public class Inventories {
 	public static final Inventory URUK_HAI_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newSingleRunicMonsterNoParryWeapon(new IWeaponDamage.Dices(6, 4, 1), RunicKind.FORCE, 1));
 
-	private static Inventory newSingleWieldedWeaponInventory(/*@Nullable*/IWeapon weapon) {
-		final Inventory inventory = new Inventory(1, 0, 0, 0);
+	private static Inventory newSingleWieldedWeaponInventory(/* @Nullable */IWeapon weapon) {
+		final Inventory inventory = new Inventory(1, 0, 0, 0, 0);
 		/* This makes it wielded */
-		inventory.add(weapon);
+		final InventoryAddResult iar = inventory.add(weapon);
+		assert iar.added() && iar.equipped();
 		return inventory;
 	}
 }

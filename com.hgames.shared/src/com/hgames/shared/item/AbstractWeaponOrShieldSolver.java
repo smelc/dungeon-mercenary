@@ -10,7 +10,7 @@ import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
  * 
  * @author smelC
  */
-public abstract class AbstractWeaponOrShieldSolver extends ItemSolver<Item> {
+public abstract class AbstractWeaponOrShieldSolver<U> extends ItemSolver<U, Item> {
 
 	protected final WeaponOrShieldActionKind wak;
 
@@ -20,7 +20,7 @@ public abstract class AbstractWeaponOrShieldSolver extends ItemSolver<Item> {
 	 *            A shield or a weapon.
 	 * @param wak
 	 */
-	protected AbstractWeaponOrShieldSolver(Game<?> game, Item item, WeaponOrShieldActionKind wak) {
+	protected AbstractWeaponOrShieldSolver(Game<U> game, Item item, WeaponOrShieldActionKind wak) {
 		super(game, game.getPlayers(true).get(0), item);
 		this.wak = wak;
 	}

@@ -11,11 +11,11 @@ import com.hgames.shared.messages.IMessages;
 /**
  * @author smelC
  */
-public class ArmorSolver extends ItemSolver<IArmor> {
+public class ArmorSolver<U> extends ItemSolver<U, IArmor> {
 
 	protected final ArmorActionKind aak;
 
-	public ArmorSolver(Game<?> game, IAnimateElement ae, IArmor item, ArmorActionKind aak) {
+	public ArmorSolver(Game<U> game, IAnimateElement ae, IArmor item, ArmorActionKind aak) {
 		super(game, ae, item);
 		this.aak = aak;
 	}

@@ -2,6 +2,7 @@ package com.hgames.shared.gridelement;
 
 import java.io.Serializable;
 
+import com.hgames.shared.Positioned;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.monster.IGuardableProvider;
 
@@ -12,7 +13,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public interface IGridElement extends IColorProvider, IGuardableProvider, Serializable {
+public interface IGridElement extends IColorProvider, IGuardableProvider, Positioned, Serializable {
 
 	/**
 	 * @return The x-coordinate.
@@ -31,11 +32,6 @@ public interface IGridElement extends IColorProvider, IGuardableProvider, Serial
 	 * @param y
 	 */
 	public void setXY(int x, int y);
-
-	/**
-	 * @return {@code this}' coordinates.
-	 */
-	public Coord toCoord();
 
 	/**
 	 * @return Whether this element is controlled by a player.

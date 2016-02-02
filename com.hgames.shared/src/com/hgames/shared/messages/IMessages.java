@@ -2,6 +2,9 @@ package com.hgames.shared.messages;
 
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.Bomb.BombActionKind;
+import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.IRunic;
@@ -407,7 +410,13 @@ public interface IMessages {
 	 */
 	public String cannotPickup(Item.ItemKind ik, int q);
 
-	public String cannotDrop(Item.ItemKind ik);
+	/**
+	 * @param ik
+	 * @param whereYouStand
+	 * @return A message of the form "You cannot drop {@code ik}", plus
+	 *         "where you stand" if {@code whereYouStand} is {@code true}.
+	 */
+	public String cannotDrop(Item.ItemKind ik, boolean whereYouStand);
 
 	public String emptyInventory();
 
@@ -421,6 +430,8 @@ public interface IMessages {
 	 * @return The text displayed when a potion of fury is drunk.
 	 */
 	public String forgettingAllYourWoundsYouEnterARagingFury();
+
+	public String theBombGoesBOOM(Bomb b);
 
 	public String cellSize(int cellSize);
 
@@ -459,6 +470,13 @@ public interface IMessages {
 	public String someRunic(IRunic.RunicKind kind);
 
 	/**
+	 * @param bk
+	 * @return A string of the form "A foo bomb" where "foo" corresponds to
+	 *         {@code bk}.
+	 */
+	public String someBombKind(BombKind bk);
+
+	/**
 	 * @param rkind
 	 * @return The noun phrase representing {@code rkind}.
 	 */
@@ -472,6 +490,8 @@ public interface IMessages {
 	public String presentMonsterKind(MKind mkind);
 
 	public String presentPotionActionKind(PotionActionKind pak);
+
+	public String presentBombActionKind(BombActionKind bak);
 
 	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak);
 

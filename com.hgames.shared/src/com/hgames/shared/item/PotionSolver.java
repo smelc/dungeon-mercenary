@@ -13,11 +13,11 @@ import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
  * 
  * @author smelC
  */
-public class PotionSolver extends ItemSolver<Potion> {
+public class PotionSolver<U> extends ItemSolver<U, Potion> {
 
 	protected final PotionActionKind pak;
 
-	public PotionSolver(Game<?> game, Potion potion, PotionActionKind pak) {
+	public PotionSolver(Game<U> game, Potion potion, PotionActionKind pak) {
 		super(game, game.getPlayers(true).get(0), potion);
 		this.pak = pak;
 	}
