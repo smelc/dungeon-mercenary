@@ -4,9 +4,9 @@ import java.util.Iterator;
 import java.util.PriorityQueue;
 import java.util.Queue;
 
+import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
-import com.hgames.shared.IGame;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.Utils.CoordAndDistance;
@@ -52,7 +52,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 	public static class Impl<T> extends IAttackSolver.Skeleton<T, IAnimateElement>
 			implements ISpellSolver<T> {
 
-		protected final IGame<T> game;
+		protected final Game<T> game;
 
 		protected final IAnimateElement attacked;
 
@@ -63,7 +63,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 
 		protected boolean wasCast = false;
 
-		public Impl(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked, ISpell spell) {
+		public Impl(Game<T> game, IAnimateElement attacker, IAnimateElement attacked, ISpell spell) {
 			super(game.getGlobal(), attacker);
 			this.game = game;
 			this.attacked = attacked;

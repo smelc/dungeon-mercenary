@@ -12,6 +12,8 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IInanimateElement;
 import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.messages.IDescriptions;
@@ -214,6 +216,17 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 						level = 10;
 					return get(255, 0, 0, 100 + level * 15);
 				}
+			case BOMB:
+				final Bomb bomb = (Bomb) icp.toIColorProvider();
+				final BombKind bk = bomb.getBombKind();
+				switch (bk) {
+				case DYNAMITE:
+					return item;
+				case PARALYSIS:
+				case POISON:
+					return get(bk.getRunicKind().getColor());
+				}
+				throw Utils.newUnmatchedISE(bk);
 			case CHEST: {
 				final ChestColorProvider ccp = (ChestColorProvider) icp.toIColorProvider();
 				return ccp.opened ? inventoryBorderColor : item;

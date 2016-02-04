@@ -412,11 +412,11 @@ public interface IMessages {
 
 	/**
 	 * @param ik
-	 * @param whereYouStand
+	 * @param rightHere
 	 * @return A message of the form "You cannot drop {@code ik}", plus
-	 *         "where you stand" if {@code whereYouStand} is {@code true}.
+	 *         "right here" if {@code right here} is {@code true}.
 	 */
-	public String cannotDrop(Item.ItemKind ik, boolean whereYouStand);
+	public String cannotDrop(Item.ItemKind ik, boolean rightHere);
 
 	public String emptyInventory();
 
@@ -432,6 +432,8 @@ public interface IMessages {
 	public String forgettingAllYourWoundsYouEnterARagingFury();
 
 	public String theBombGoesBOOM(Bomb b);
+
+	public String theDynamitesBlowKills(IAnimateElement killed);
 
 	public String cellSize(int cellSize);
 

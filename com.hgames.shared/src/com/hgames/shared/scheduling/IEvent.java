@@ -2,8 +2,6 @@ package com.hgames.shared.scheduling;
 
 import java.io.Serializable;
 
-
-
 import com.hgames.shared.Game;
 
 /**
@@ -27,7 +25,7 @@ public interface IEvent extends Serializable {
 	 *         checked if {@link #permanent()} doesn't hold (if it does,
 	 *         {@link #duplicate()} is called instead}).
 	 */
-	public/*@Nullable*/IEvent next();
+	public/* @Nullable */IEvent next();
 
 	/**
 	 * @return The delay with which this event should be executed, w.r.t to the
@@ -60,7 +58,7 @@ public interface IEvent extends Serializable {
 	 * @return A clone of this event, ready to be scheduled. Used to schedule
 	 *         the successor of a {@link #permanent()} event.
 	 */
-	public/*@Nullable*/IEvent duplicate();
+	public/* @Nullable */IEvent duplicate();
 
 	/**
 	 * Sets the game after deserializing {@code this}.
@@ -69,4 +67,26 @@ public interface IEvent extends Serializable {
 	 */
 	public void setGame(Game<?> game);
 
+	/**
+	 * A skeletal implementation of {@link IEvent}.
+	 * 
+	 * @author smelC
+	 */
+	public static abstract class Skeleton<T> implements IEvent {
+
+		protected transient Game<T> game;
+
+		private static final long serialVersionUID = -6245692932348561151L;
+
+		protected Skeleton(Game<T> game) {
+			this.game = game;
+		}
+
+		@SuppressWarnings("unchecked")
+		@Override
+		public final void setGame(Game<?> game) {
+			this.game = (Game<T>) game;
+		}
+
+	}
 }

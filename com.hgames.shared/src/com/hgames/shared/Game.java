@@ -189,7 +189,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				 * This call may move 'bumpedInto' (if 'element' has a weapon of
 				 * force for example).
 				 */
-				resolve(new ContactAttackSolver<T>(this, element, bumpedInto), true);
+				resolve(new ContactAttackSolver<T>(this, element, bumpedInto), true, false);
 				putMapsForPlayers(false);
 				putStatusPanel(true, true);
 				return true;
@@ -316,7 +316,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	@Override
-	public void resolve(IAttackSolver<T> ias, boolean solve) {
+	public void resolve(IAttackSolver<T> ias, boolean solve, boolean putMaps) {
 		final IAttacker attacker = ias.getAttacker();
 
 		if (solve)
@@ -394,6 +394,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				current.grid.increaseBloodSpatter(c.x, c.y);
 			}
 		}
+
+		if (solve && putMaps)
+			putMapsForPlayers(true);
 	}
 
 	/**

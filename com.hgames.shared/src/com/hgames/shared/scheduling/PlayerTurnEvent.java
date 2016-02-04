@@ -1,9 +1,6 @@
 package com.hgames.shared.scheduling;
 
-
-
 import com.hgames.shared.Game;
-import com.hgames.shared.IGame;
 import com.hgames.shared.gridelement.IAnimateElement;
 
 /**
@@ -11,9 +8,8 @@ import com.hgames.shared.gridelement.IAnimateElement;
  * 
  * @author smelC
  */
-public abstract class PlayerTurnEvent implements IEvent {
+public abstract class PlayerTurnEvent<T> extends IEvent.Skeleton<T> {
 
-	protected transient IGame<?> game;
 	protected final IAnimateElement player;
 
 	private static final long serialVersionUID = -842583274253642366L;
@@ -21,8 +17,8 @@ public abstract class PlayerTurnEvent implements IEvent {
 	/**
 	 * @param player
 	 */
-	protected PlayerTurnEvent(IGame<?> game, IAnimateElement player) {
-		this.game = game;
+	protected PlayerTurnEvent(Game<T> game, IAnimateElement player) {
+		super(game);
 		this.player = player;
 	}
 
@@ -43,7 +39,7 @@ public abstract class PlayerTurnEvent implements IEvent {
 	}
 
 	@Override
-	public/*@Nullable*/IEvent next() {
+	public/* @Nullable */IEvent next() {
 		throw new IllegalStateException("I'm a permenant event, next() should not be called");
 	}
 
@@ -61,10 +57,4 @@ public abstract class PlayerTurnEvent implements IEvent {
 	public final boolean isMonsterTurn() {
 		return false;
 	}
-
-	@Override
-	public void setGame(Game<?> game) {
-		this.game = game;
-	}
-
 }

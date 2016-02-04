@@ -1,17 +1,18 @@
 package com.hgames.gdx;
 
-import com.hgames.shared.IGame;
+import com.badlogic.gdx.graphics.Color;
+import com.hgames.shared.Game;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.scheduling.PlayerTurnEvent;
 
 /**
  * @author smelC
  */
-public class GDXPlayerTurnEvent extends PlayerTurnEvent {
+public class GDXPlayerTurnEvent extends PlayerTurnEvent<Color> {
 
 	private static final long serialVersionUID = 6780604861202749961L;
 
-	public GDXPlayerTurnEvent(IGame<?> game, IAnimateElement player) {
+	public GDXPlayerTurnEvent(Game<Color> game, IAnimateElement player) {
 		super(game, player);
 	}
 
@@ -21,7 +22,7 @@ public class GDXPlayerTurnEvent extends PlayerTurnEvent {
 	}
 
 	@Override
-	public PlayerTurnEvent duplicate() {
+	public PlayerTurnEvent<Color> duplicate() {
 		return new GDXPlayerTurnEvent(game, player);
 	}
 

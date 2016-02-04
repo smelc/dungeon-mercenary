@@ -13,7 +13,6 @@ import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
-import com.hgames.shared.IGame;
 import com.hgames.shared.IGame.RenderingNeeds;
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.Tags;
@@ -45,17 +44,16 @@ import squidpony.squidmath.RNG;
  * @param <T>
  *            The type of colors
  */
-public class MonsterTurnEvent<T> implements IEvent {
+public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
-	protected transient IGame<T> game;
 	public final IAnimateElement monster;
 
 	protected final int GUARDING_DISTANCE = 4;
 
 	private static final long serialVersionUID = -6172926692433671861L;
 
-	public MonsterTurnEvent(IGame<T> game, IAnimateElement monster) {
-		this.game = game;
+	public MonsterTurnEvent(Game<T> game, IAnimateElement monster) {
+		super(game);
 		this.monster = monster;
 	}
 
@@ -204,12 +202,6 @@ public class MonsterTurnEvent<T> implements IEvent {
 	@Override
 	public MonsterTurnEvent<T> duplicate() {
 		return new MonsterTurnEvent<T>(game, monster);
-	}
-
-	@SuppressWarnings("unchecked")
-	@Override
-	public void setGame(Game<?> game) {
-		this.game = (Game<T>) game;
 	}
 
 	protected void startWander(Level<?> level, MonsterAIState mas, /* @Nullable */Coord target) {
@@ -497,8 +489,7 @@ public class MonsterTurnEvent<T> implements IEvent {
 			final ISpellSolver<T> isa = new ISpellSolver.Impl<T>(game, monster, target, spell);
 			isa.solve();
 			if (isa.wasCast()) {
-				game.resolve(isa, false);
-				game.putMapsForPlayers(false);
+				game.resolve(isa, false, true);
 				return true;
 			}
 		}

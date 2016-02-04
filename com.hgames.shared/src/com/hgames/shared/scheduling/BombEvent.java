@@ -1,5 +1,8 @@
 package com.hgames.shared.scheduling;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
@@ -10,6 +13,9 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.Bomb.BombKind;
+import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 
 import squidpony.squidgrid.Direction;
@@ -19,14 +25,15 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class BombEvent<T> implements IEvent {
+public class BombEvent<T> extends IEvent.Skeleton<T> {
 
-	protected transient Game<T> game;
 	protected final Bomb bomb;
 
 	protected Boolean finished;
 
-	protected static IColor[] DYNAMITE_TINTERS = new IColor[5];
+	protected static final IColor[] DYNAMITE_TINTERS = new IColor[5];
+	protected static final IColor[] PARALYSIS_TINTERS = new IColor[4];
+	protected static final IColor[] POISON_TINTERS = new IColor[4];
 
 	static {
 		DYNAMITE_TINTERS[0] = new IColor.Impl(255, 0, 0);
@@ -34,12 +41,22 @@ public class BombEvent<T> implements IEvent {
 		DYNAMITE_TINTERS[2] = new IColor.Impl(255, 130, 40);
 		DYNAMITE_TINTERS[3] = new IColor.Impl(233, 214, 0);
 		DYNAMITE_TINTERS[4] = new IColor.Impl(217, 36, 15);
+
+		PARALYSIS_TINTERS[0] = RunicKind.PARALYSIS.getColor();
+		PARALYSIS_TINTERS[1] = new IColor.Impl(181, 0, 83);
+		PARALYSIS_TINTERS[2] = new IColor.Impl(255, 47, 143);
+		PARALYSIS_TINTERS[3] = new IColor.Impl(182, 48, 110);
+
+		POISON_TINTERS[0] = RunicKind.POISON.getColor();
+		POISON_TINTERS[1] = new IColor.Impl(118, 251, 88);
+		POISON_TINTERS[2] = new IColor.Impl(59, 238, 18);
+		POISON_TINTERS[3] = new IColor.Impl(39, 122, 20);
 	}
 
 	private static final long serialVersionUID = -6468983844183761523L;
 
 	public BombEvent(Game<T> game, Bomb bomb) {
-		this.game = game;
+		super(game);
 		this.bomb = bomb;
 	}
 
@@ -62,13 +79,15 @@ public class BombEvent<T> implements IEvent {
 	public void run() {
 		assert bomb.isActivated();
 		final int remaining = bomb.getRemaining();
-		assert 0 < remaining;
-		if (remaining == 1) {
+		assert 0 <= remaining;
+		if (remaining == 0) {
 			finished = true;
 		} else {
 			/* Tick the bomb. Hello NSA, don't freak out, this is a game. */
 			bomb.tick();
 			finished = false;
+			/* So that count is updated on map */
+			game.putMapsForPlayers(false);
 		}
 	}
 
@@ -78,26 +97,34 @@ public class BombEvent<T> implements IEvent {
 		if (!finished)
 			return new BombEvent<T>(game, bomb);
 
-		/* Here's what happens when a bomb triggers */
-		switch (bomb.getBombKind()) {
-		case DYNAMITE:
-			final Global glo = game.getGlobal();
-			final IAttackSolver<T> ias = new IAttackSolver.Skeleton<T, Bomb>(glo, bomb) {
-				@Override
-				public void solve() {
-					final Coord source = attacker.toCoord();
+		final Global glo = game.getGlobal();
+		final IAttackSolver<T> ias = new IAttackSolver.Skeleton<T, Bomb>(glo, bomb) {
+			@Override
+			public void solve() {
+				final Coord source = attacker.toCoord();
 
-					/* Describe */
-					game.writeInInfoPanel(glo.messages.theBombGoesBOOM(bomb), null);
+				/* Describe */
+				game.writeInInfoPanel(glo.messages.theBombGoesBOOM(bomb), null);
 
-					/* Record animation */
-					game.addAnimation(IAnimation.Sequence.createTenSparks(
-							IAnimation.Sequence.DEFAULT_NINE_SPARKS_DURATION, source, glo.detailRNG,
-							DYNAMITE_TINTERS));
+				final Level<?> level = game.getCurrentLevel();
+				final IStackedGridElements[][] map = level.grid.getMap();
+				/* Remove the bomb */
+				map[source.x][source.y] = ((IStackedGridElements.Stackable) map[source.x][source.y])
+						.remove(false, false, false, true, false);
 
-					final Level<?> level = game.getCurrentLevel();
-					final IStackedGridElements[][] map = level.grid.getMap();
+				/* To make the bomb disappear before triggering it */
+				game.putMapsForPlayers(true);
 
+				final BombKind bk = bomb.getBombKind();
+
+				/* Record animation */
+				game.addAnimation(
+						IAnimation.Sequence.createTenSparks(IAnimation.Sequence.DEFAULT_NINE_SPARKS_DURATION,
+								source, glo.detailRNG, kindToTinters(bk)));
+
+				switch (bk) {
+				case DYNAMITE: {
+					/* Do the damages */
 					for (Direction d : Direction.values()) {
 						final Coord close = source.translate(d);
 						if (!DungeonUtility.inLevel(map, close))
@@ -118,14 +145,71 @@ public class BombEvent<T> implements IEvent {
 						}
 						throw Utils.newUnmatchedISE(map[close.x][close.y].getKind());
 					}
+					break;
 				}
-			};
-			game.resolve(ias, true);
+				case POISON:
+				case PARALYSIS:
+					final int duration = bk.getEffectDuration();
+					final TemporaryEffectKind tek = bk.getTemporaryEffectKind();
+
+					final List<IAnimateElement> affecteds = new ArrayList<IAnimateElement>();
+
+					for (Direction d : Direction.values()) {
+						final Coord close = source.translate(d);
+						if (!DungeonUtility.inLevel(map, close))
+							continue;
+						switch (map[close.x][close.y].getKind()) {
+						case STACKABLE:
+							final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[close.x][close.y];
+							final IAnimateElement walker = stack.getWalker();
+							if (walker != null)
+								affecteds.add(walker);
+							final IAnimateElement rider = stack.getRider();
+							if (rider != null)
+								affecteds.add(rider);
+							continue;
+						case WALL:
+							continue;
+						}
+						throw Utils.newUnmatchedISE(map[close.x][close.y].getKind());
+					}
+
+					for (IAnimateElement affected : affecteds) {
+						affected.getAttributes().addTemporaryEffect(tek, duration);
+						if (!level.visibleByPlayers(affected.toCoord()))
+							/* Don't rat */
+							continue;
+
+						/* Effect is visible */
+						if (bk == BombKind.POISON)
+							game.writeInInfoPanel(glo.messages.theFooLooksSick(affected), null);
+						else if (bk == BombKind.PARALYSIS)
+							game.writeInInfoPanel(glo.messages.theFooIsParalysed(affected), null);
+						else
+							throw Utils.newUnmatchedISE(bk);
+					}
+
+					break;
+				}
+			}
+		};
+
+		game.resolve(ias, true, true);
+
+		switch (bomb.getBombKind()) {
+		case DYNAMITE:
+			for (IAnimateElement killed : ias.getKills())
+				game.writeInInfoPanel(glo.messages.theDynamitesBlowKills(killed), null);
 			break;
-		case ICE:
-			throw Utils.newImplementMeISE();
+		case PARALYSIS:
+		case POISON:
+			/* Done in the solver */
+			break;
 		}
-		throw Utils.newUnmatchedISE(bomb.getBombKind());
+
+		game.putStatusPanel(true, true);
+
+		return null;
 	}
 
 	@Override
@@ -144,10 +228,15 @@ public class BombEvent<T> implements IEvent {
 				this + " isn't a permanent event. duplicate() shouldn't be called on it");
 	}
 
-	@SuppressWarnings("unchecked")
-	@Override
-	public void setGame(Game<?> game) {
-		this.game = (Game<T>) game;
+	private static IColor[] kindToTinters(BombKind bk) {
+		switch (bk) {
+		case DYNAMITE:
+			return DYNAMITE_TINTERS;
+		case PARALYSIS:
+			return PARALYSIS_TINTERS;
+		case POISON:
+			return POISON_TINTERS;
+		}
+		throw Utils.newUnmatchedISE(bk);
 	}
-
 }

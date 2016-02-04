@@ -90,8 +90,11 @@ public interface IGame<T> {
 	 * @param ias
 	 * @param solve
 	 *            Whether {@link IAttackSolver#solve()} must be called.
+	 * @param putMaps
+	 *            Whether {@link #putMapsForPlayers(boolean)} should be called
+	 *            after {@link IAttackSolver#solve()}.
 	 */
-	public void resolve(IAttackSolver<T> ias, boolean solve);
+	public void resolve(IAttackSolver<T> ias, boolean solve, boolean putMaps);
 
 	/**
 	 * Enqueues an animation for processing.

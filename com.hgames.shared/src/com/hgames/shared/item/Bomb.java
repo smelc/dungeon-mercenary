@@ -4,7 +4,10 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
+import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.team.ITeam;
 
@@ -32,7 +35,7 @@ public interface Bomb extends Item, IAttacker {
 	 * @author smelC
 	 */
 	public static enum BombKind {
-		DYNAMITE, ICE;
+		DYNAMITE, PARALYSIS, POISON;
 
 		public boolean isMetallic() {
 			return false;
@@ -40,6 +43,55 @@ public interface Bomb extends Item, IAttacker {
 
 		public int getDelay() {
 			return 5;
+		}
+
+		/**
+		 * @return The runic kind corresponding to {@code this}.
+		 * @throws IllegalStateException
+		 *             If {@code this} has no corresponding runic kind.
+		 */
+		public RunicKind getRunicKind() {
+			switch (this) {
+			case DYNAMITE:
+				throw new IllegalStateException(
+						"The " + this + " bomb has no corresponding " + RunicKind.class.getSimpleName());
+			case PARALYSIS:
+				return RunicKind.PARALYSIS;
+			case POISON:
+				return RunicKind.POISON;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		/**
+		 * @return The temporary effect kind corresponding to {@code this}.
+		 * @throws IllegalStateException
+		 *             If {@code this} has no corresponding temporary effect
+		 *             kind.
+		 */
+		public TemporaryEffectKind getTemporaryEffectKind() {
+			switch (this) {
+			case DYNAMITE:
+				throw new IllegalStateException("The " + this + " bomb has no corresponding "
+						+ TemporaryEffectKind.class.getSimpleName());
+			case PARALYSIS:
+				return TemporaryEffectKind.PARALYSIS;
+			case POISON:
+				return TemporaryEffectKind.POISON;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getEffectDuration() {
+			switch (this) {
+			case DYNAMITE:
+				throw new IllegalStateException("The " + this + " bomb has no effect duration");
+			case PARALYSIS:
+				return 5;
+			case POISON:
+				return 10;
+			}
+			throw Utils.newUnmatchedISE(this);
 		}
 	}
 
@@ -74,7 +126,7 @@ public interface Bomb extends Item, IAttacker {
 		@Override
 		public final char toDraw() {
 			if (isActivated())
-				return (char) remaining;
+				return String.valueOf(remaining).charAt(0);
 			else
 				return Constants.BOMB;
 		}
@@ -109,6 +161,11 @@ public interface Bomb extends Item, IAttacker {
 		@Override
 		public ITeam getTeam() {
 			return null;
+		}
+
+		@Override
+		public IColorProvider.Kind getColorProviderKind() {
+			return IColorProvider.Kind.BOMB;
 		}
 
 		@Override

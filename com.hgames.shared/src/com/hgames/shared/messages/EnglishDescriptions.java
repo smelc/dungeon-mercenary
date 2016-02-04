@@ -5,10 +5,13 @@ import java.util.List;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorKind;
 import com.hgames.shared.item.IRunic;
@@ -140,6 +143,73 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				/* Describe fancy runics */
 				describeFancyRunicsOnArmorOrShield(result, true, a);
 			}
+			break;
+		}
+		case BOMB: {
+			final Bomb b = (Bomb) i;
+			IColoredString<IColor> buf = IColoredString.Impl.create();
+			final BombKind bk = b.getBombKind();
+			buf.append("This kind of bomb ", null);
+			switch (bk) {
+			case DYNAMITE: {
+				buf.append(
+						"was first invented by dwarfs to dig through moutains. Its explosive power makes it very dangerous. When it triggers, it seriously harms nearby creatures.",
+						null);
+				break;
+			}
+			case PARALYSIS:
+			case POISON:
+				String inventors = null;
+				String verb = null;
+				int duration = 0;
+				switch (bk) {
+				case DYNAMITE:
+					/* We shouldn't be here */
+					break;
+				case PARALYSIS:
+					inventors = "simultaneously invented by various alchemists";
+					duration = bk.getEffectDuration();
+					verb = "paralyses";
+					break;
+				case POISON:
+					inventors = "invented by doctors about to succumb to chaos";
+					duration = bk.getEffectDuration();
+					verb = "poisons";
+					break;
+				}
+
+				if (inventors == null || verb == null)
+					throw Utils.newUnmatchedISE(bk);
+
+				buf.append("was " + inventors + ". When it triggers, it " + verb + " nearby creatures for ",
+						null);
+				buf.appendInt(duration, DURATION);
+				buf.append(" turn" + (duration == 1 ? "" : "s") + ".", null);
+				break;
+			}
+
+			result.add(buf);
+			/* Jump a line */
+			result.add(IColoredString.Impl.<IColor> create());
+			buf = IColoredString.Impl.<IColor> create();
+
+			buf.append("Like all bombs, this ", null);
+			IColor color = null;
+			switch (bk) {
+			case DYNAMITE:
+				color = DAMAGES;
+				break;
+			case PARALYSIS:
+			case POISON:
+				color = bk.getRunicKind().getColor();
+				break;
+			}
+			if (color == null)
+				throw Utils.newUnmatchedISE(bk);
+			buf.append(encloser.presentBombKind(bk), color);
+			buf.append(" bomb takes ", null);
+			buf.appendInt(bk.getDelay(), DURATION);
+			buf.append(" turn" + (bk.getDelay() == 1 ? "" : "s") + " to trigger.", null);
 			break;
 		}
 		case POTION: {

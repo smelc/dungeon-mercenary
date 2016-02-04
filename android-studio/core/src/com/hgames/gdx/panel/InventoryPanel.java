@@ -13,6 +13,8 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Bomb.BombActionKind;
+import com.hgames.shared.item.Bomb.BombKind;
+import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.InventoryItemDisplay;
@@ -71,6 +73,10 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 		final int nbb = buttonTexts.size();
 
 		init(buttonTexts);
+
+		this.unbindable = new HashSet<Character>();
+		/* Because 'ǿ' isn't very convenient to enter.. */
+		this.unbindable.add(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE).toDraw());
 
 		final HColorCenter<Color> cc = game.getColorCenter();
 		this.bgColor = cc.getInventoryBackgroundColor();

@@ -1,7 +1,5 @@
 package com.hgames.shared.scheduling;
 
-
-
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -13,9 +11,7 @@ import com.hgames.shared.level.Level;
  * @param <T>
  *            The type of colors
  */
-public class MonsterArrivalEvent<T> implements IEvent {
-
-	protected transient Game<T> game;
+public class MonsterArrivalEvent<T> extends IEvent.Skeleton<T> {
 
 	protected final int delay;
 	protected final IAnimateElement ae;
@@ -26,7 +22,6 @@ public class MonsterArrivalEvent<T> implements IEvent {
 	private static final long serialVersionUID = -534026536451253369L;
 
 	/**
-	 * @param game
 	 * @param delay
 	 *            The delay to put
 	 * @param ae
@@ -35,7 +30,7 @@ public class MonsterArrivalEvent<T> implements IEvent {
 	 *            Whether the player is going down (hence the monster too).
 	 */
 	public MonsterArrivalEvent(Game<T> game, int delay, IAnimateElement ae, boolean down) {
-		this.game = game;
+		super(game);
 		this.delay = delay;
 		this.ae = ae;
 		this.down = down;
@@ -47,7 +42,7 @@ public class MonsterArrivalEvent<T> implements IEvent {
 	}
 
 	@Override
-	public/*@Nullable*/IEvent next() {
+	public/* @Nullable */IEvent next() {
 		return next ? new MonsterTurnEvent<T>(game, ae) : null;
 	}
 
@@ -96,12 +91,6 @@ public class MonsterArrivalEvent<T> implements IEvent {
 	public IEvent duplicate() {
 		/* Should not be called */
 		return null;
-	}
-
-	@SuppressWarnings("unchecked")
-	@Override
-	public void setGame(Game<?> game) {
-		this.game = (Game<T>) game;
 	}
 
 }

@@ -11,8 +11,11 @@ import squidpony.squidgrid.gui.gdx.SquidPanelBuilder;
  */
 public class HPanelBuilder extends SquidPanelBuilder {
 
+	public static final int SMALLEST_FONT_SZ = 6;
+	public static final int LARGEST_FONT_SZ = 50;
+
 	public HPanelBuilder(IColorCenter<Color> icc, AssetManager assetManager) {
-		super(6, 50, 0, icc, assetManager);
+		super(SMALLEST_FONT_SZ, LARGEST_FONT_SZ, 0, icc, assetManager);
 	}
 
 	@Override

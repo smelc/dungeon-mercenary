@@ -884,7 +884,7 @@ public class EnglishMessages implements IMessages {
 		case POISON:
 		case QUIETUS:
 		case VAMPIRISM:
-			presentRunicKind(rk);
+			result.append(presentRunicKind(rk));
 			break;
 		// case TROLL_SLAYING:
 		case UNDEAD_SLAYING:
@@ -919,7 +919,7 @@ public class EnglishMessages implements IMessages {
 				result.append("your hit");
 			} else {
 				result.append("the ");
-				result.append(presentMonsterKind(dealer.getMonsterKind()));
+				result.append(presentMonsterKind(blownAway.getMonsterKind()));
 				result.append("'s hit");
 			}
 			result.append(", ");
@@ -927,7 +927,7 @@ public class EnglishMessages implements IMessages {
 				result.append("you crash against the wall");
 			} else {
 				result.append("the ");
-				result.append(presentMonsterKind(dealer.getMonsterKind()));
+				result.append(presentMonsterKind(blownAway.getMonsterKind()));
 				result.append(" crashes against the wall");
 			}
 			if (dies) {
@@ -939,9 +939,9 @@ public class EnglishMessages implements IMessages {
 			return result.toString();
 		} else {
 			if (dealer.isPlayer()) {
-				return "You're blown away by the " + presentMonsterKind(dealer.getMonsterKind()) + "'s blow";
+				return "The " + presentMonsterKind(blownAway.getMonsterKind()) + " is blown away by your hit";
 			} else
-				return "The " + presentMonsterKind(dealer.getMonsterKind()) + " is blown away by your hit";
+				return "You're blown away by the " + presentMonsterKind(blownAway.getMonsterKind()) + "'s blow";
 		}
 	}
 
@@ -1116,8 +1116,8 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String cannotDrop(Item.ItemKind ik, boolean whereYouStand) {
-		return "You cannot drop the " + present(ik) + (whereYouStand ? " where you stand" : "");
+	public String cannotDrop(Item.ItemKind ik, boolean rightHere) {
+		return "You cannot drop the " + present(ik) + (rightHere ? " right here" : "");
 	}
 
 	@Override
@@ -1154,13 +1154,25 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String theBombGoesBOOM(Bomb b) {
-		switch (b.getBombKind()) {
+		final BombKind bk = b.getBombKind();
+		switch (bk) {
 		case DYNAMITE:
 			return "KABOOM! The dynamite bomb explodes!";
-		case ICE:
-			return "With a blue haze, the ice bomb explodes!";
+		case PARALYSIS:
+		case POISON:
+			return "With a " + colorOf(bk.getRunicKind()) + " smoke, the " + getSimpleNounPhrase(b)
+					+ " explodes!";
 		}
-		throw Utils.newUnmatchedISE(b.getBombKind());
+		throw Utils.newUnmatchedISE(bk);
+	}
+
+	@Override
+	public String theDynamitesBlowKills(IAnimateElement killed) {
+		if (killed.isPlayer())
+			return "The dynamite's bomb blow kills you…";
+		else
+			return "The " + presentMonsterKind(killed.getMonsterKind())
+					+ " is killed by the dynamite's bomb blow!";
 	}
 
 	@Override
@@ -1354,8 +1366,10 @@ public class EnglishMessages implements IMessages {
 		switch (bkind) {
 		case DYNAMITE:
 			return "dynamite";
-		case ICE:
-			return "ice";
+		case PARALYSIS:
+			return "paralysis";
+		case POISON:
+			return "poison";
 		}
 		throw Utils.newUnmatchedISE(bkind);
 	}

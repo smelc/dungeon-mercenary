@@ -771,7 +771,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 				addAnimation(new IAnimation.Force(0f, dealer, hit, cur));
 
-				final int flightDamages = IRunic.Util.forceFlyingDamages(effectiveFlyingDistance);
+				final int flightDamages = (againstWall || crashedInto != null)
+						? IRunic.Util.forceFlyingDamages(effectiveFlyingDistance) : 0;
 
 				if (0 < flightDamages) {
 					doDamages(dealer, hit, flightDamages, true);
@@ -786,6 +787,10 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 							: msgs.crashesAgainstThe(dealer, hit, crashedInto, dies, crashedIntoDies),
 							forceColor);
 				} else {
+					/*
+					 * Monster is blown away, but doesn't take damages because
+					 * he isn't stopped by something
+					 */
 					String msg = null;
 					switch (trigger) {
 					case ARMOR:
@@ -795,9 +800,6 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 					case WEAPON:
 						msg = msgs.blownAwayByWeapon(hit, (IWeapon) item);
 						break;
-					default:
-						break;
-
 					}
 					if (msg == null)
 						Global.log(Tags.GAME, "Unexpected item causing force: " + item);

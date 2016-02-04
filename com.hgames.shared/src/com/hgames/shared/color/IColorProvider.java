@@ -1,6 +1,7 @@
 package com.hgames.shared.color;
 
 import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.item.Bomb;
 
 import squidpony.IColorCenter;
 
@@ -27,6 +28,8 @@ public interface IColorProvider {
 	public static enum Kind {
 		/** The kind identifying {@link IBloodSpatterColorProvider}. */
 		BLOOD_SPATTER,
+		/** The kind identifying {@link Bomb}. */
+		BOMB,
 		/**
 		 * The kind identifying {@link ChestColorProvider}.
 		 */
@@ -37,7 +40,7 @@ public interface IColorProvider {
 		LIQUID_OR_PLANT,
 		/** The kind identifying {@code IGridElement}. */
 		GRID_ELEMENT,
-		/** The kind identifying {@code Item} (except for potions). */
+		/** A kind identifying {@code Item} */
 		ITEM,
 		/** The kind identifying {@code IPotion}. */
 		POTION,

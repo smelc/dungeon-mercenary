@@ -177,7 +177,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		final Bucket first = toSchedule.getFirst();
 		if (first.events.isEmpty() || !first.events.get(0).isPlayPlayerTurn())
 			throw new IllegalStateException("It isn't the turn of a player");
-		return ((PlayerTurnEvent) first.events.get(0)).getPlayer();
+		return ((PlayerTurnEvent<?>) first.events.get(0)).getPlayer();
 	}
 
 	/**

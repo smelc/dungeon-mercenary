@@ -1,6 +1,7 @@
 package com.hgames.shared.andmyaxe;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -31,40 +32,37 @@ final class AMAItemGenerator extends IItemGenerator.Skeleton {
 
 	@Override
 	public Collection<Item> getItems(RNG stable) {
+		if (0 < seenTheseTimes)
+			/* Do not generate items for a depth already seen */
+			return Collections.emptyList();
+
 		final List<Item> result = Utils.newArrayListWithCapacity(16);
 
-		if (seenTheseTimes == 0) {
-			if (!life) {
-				/*
-				 * There's always a potion of life at level 1, 50% chance at
-				 * level 2, then 33% chance
-				 */
-				if (depth == Level.STARTING_DEPTH
-						|| (depth == Level.STARTING_DEPTH + 1 && stable.nextInt(2) == 0)
-						|| stable.nextInt(3) == 0) {
-					result.add(Potions.newPotion(PotionKind.LIFE, 1));
-					life |= true;
-				}
-			}
-			// if (depth == Level.STARTING_DEPTH) {
-			// /* There'a always a dynamic bomb at level 1 */
-			// result.add(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE));
-			// }
+		/*
+		 * There's always a potion of life at level 1, 50% chance at level 2,
+		 * then 33% chance
+		 */
+		if (depth == Level.STARTING_DEPTH || (depth == Level.STARTING_DEPTH + 1 && stable.nextInt(2) == 0)
+				|| stable.nextInt(3) == 0) {
+			result.add(Potions.newPotion(PotionKind.LIFE, 1));
 		}
 
-		if (!health) {
-			/* There's always a potion of health per level */
-			result.add(Potions.newPotion(PotionKind.HEALTH, 1));
-			health |= true;
-		}
+		if (depth == Level.STARTING_DEPTH) {
+			/*
+			 * There'a always a dynamite bomb at level 1, because bombs are so
+			 * kewwwwlll
+			 */
+			result.add(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE));
 
-		if (seenTheseTimes == 0 && !fancyRunic && depth == Level.STARTING_DEPTH) {
 			/* There's always a fancy (i.e. non boost) runic at level 1 */
 			result.add(new IRunic.Impl(1, stable.getRandomElement(IRunic.Util.NON_VANILLAS)));
-			fancyRunic = true;
+		} else {
+			if (stable.nextBoolean())
+				/* Throw in a bomb, because they are so kewwwwwwl */
+				result.add(Bomb.Impl.unplantedBomb(stable.getRandomElement(BombKind.values())));
 		}
 
-		if (seenTheseTimes == 0 && Level.STARTING_DEPTH < depth) {
+		if (Level.STARTING_DEPTH < depth) {
 			/* There's a runic at every level */
 			final RunicKind rk;
 			if (stable.nextInt(3) == 0)
@@ -76,6 +74,9 @@ final class AMAItemGenerator extends IItemGenerator.Skeleton {
 			result.add(new IRunic.Impl(1, rk));
 		}
 
+		/* There's always a potion of health per level */
+		result.add(Potions.newPotion(PotionKind.HEALTH, 1));
+
 		/* -2/+2 variation */
 		final int off = stable.nextInt(3);
 		/* nb items: 4 + [-2,+2] */
@@ -83,7 +84,7 @@ final class AMAItemGenerator extends IItemGenerator.Skeleton {
 
 		for (int i = 0; i < nbItems; i++) {
 			Item next = null;
-			switch (stable.nextInt(5)) {
+			switch (stable.nextInt(7)) {
 			case 0:
 				next = getWeapon(stable, null);
 				break;
@@ -95,6 +96,10 @@ final class AMAItemGenerator extends IItemGenerator.Skeleton {
 				break;
 			case 3:
 			case 4:
+				next = Bomb.Impl.unplantedBomb(stable.getRandomElement(BombKind.values()));
+				break;
+			case 5:
+			case 6:
 				next = getPotion(stable);
 				break;
 			default:
@@ -106,28 +111,6 @@ final class AMAItemGenerator extends IItemGenerator.Skeleton {
 		}
 
 		return result;
-	}
-
-	@Override
-	public/* @Nullable */Item getItemForChest(RNG stable) {
-		switch (stable.nextInt(11)) {
-		case 0:
-			return getRunic(stable);
-		case 1:
-		case 2:
-			return getWeapon(stable, null);
-		case 3:
-		case 4:
-			return getShield(stable);
-		case 5:
-		case 6:
-			return getArmor(stable);
-		case 7:
-			/* Because it cannot be returned by getPotion */
-			return Potions.newPotion(PotionKind.HEALTH, 1);
-		default:
-			return getPotion(stable);
-		}
 	}
 
 	@Override

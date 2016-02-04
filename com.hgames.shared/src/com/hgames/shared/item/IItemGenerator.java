@@ -24,8 +24,6 @@ public interface IItemGenerator {
 	 */
 	public Collection<Item> getItems(RNG stable);
 
-	public/* @Nullable */Item getItemForChest(RNG stable);
-
 	public Collection<Item> getItemsForRack(RNG stable, int nb);
 
 	/**
@@ -41,10 +39,6 @@ public interface IItemGenerator {
 		 * it is being visited for the first time.
 		 */
 		protected final int seenTheseTimes;
-
-		protected boolean health = false;
-		protected boolean life = false;
-		protected boolean fancyRunic = false;
 
 		protected Skeleton(int depth, int seenTheseTimes) {
 			this.depth = depth;

@@ -6,6 +6,7 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.HPanelBuilder;
 import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.color.HColorCenter;
@@ -64,7 +65,7 @@ public class ConcreteTextPanel extends TextPanel<Color> {
 			smallFontMode = true;
 			/*
 			 * We use a smaller font size, so we can have more cells. This
-			 * computation must be consistent with the on 'buildPanel' below.
+			 * computation must be consistent with 'buildPanel' below.
 			 */
 			maxHeight = Math.round(maxHeight * 1.3f);
 			maxWidth = Math.round(maxWidth * 1.3f);
@@ -84,8 +85,6 @@ public class ConcreteTextPanel extends TextPanel<Color> {
 
 		final ISquidPanel<Color> result;
 
-		System.out.println("smallFontMode: " + smallFontMode);
-
 		if (smallFontMode) {
 			/* It seems there's not that much space */
 			final SizeManager szm = game.getSizeManager();
@@ -93,8 +92,23 @@ public class ConcreteTextPanel extends TextPanel<Color> {
 			 * Computation must be consistent with assignment of .max* fields in
 			 * init above
 			 */
-			final int szw = (szm.cellWidth * 2) / 3;
-			final int szh = (szm.cellHeight * 2) / 3;
+			int szw = (szm.cellWidth * 2) / 3;
+			int szh = (szm.cellHeight * 2) / 3;
+			assert szw == szh;
+			if (szw % 2 != 0) {
+				/* Not even! */
+				if (HPanelBuilder.SMALLEST_FONT_SZ < szw) {
+					/*
+					 * Make it smaller, this is safe w.r.t. computation in init
+					 */
+					szw--;
+					szh--;
+				} else {
+					/* Make it bigger, pray for the best... */
+					szw++;
+					szh++;
+				}
+			}
 			result = game.buildSquidPanel(width, height, szw, szh, null);
 
 			if (Global.DEBUG) {
