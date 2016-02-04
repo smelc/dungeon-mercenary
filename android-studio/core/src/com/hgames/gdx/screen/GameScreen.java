@@ -13,7 +13,7 @@ import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.andmyaxe.DMLevelGenerator;
+import com.hgames.shared.dungeonmercenary.DMLevelGenerator;
 import com.hgames.shared.level.DepthsSeenRecorder;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;

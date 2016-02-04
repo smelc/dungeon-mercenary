@@ -1,4 +1,4 @@
-package com.hgames.shared.andmyaxe;
+package com.hgames.shared.dungeonmercenary;
 
 import java.util.ArrayList;
 import java.util.Collections;

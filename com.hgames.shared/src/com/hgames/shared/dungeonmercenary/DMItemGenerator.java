@@ -1,4 +1,4 @@
-package com.hgames.shared.andmyaxe;
+package com.hgames.shared.dungeonmercenary;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -24,9 +24,9 @@ import squidpony.squidmath.RNG;
 /**
  * @author smelC
  */
-final class AMAItemGenerator extends IItemGenerator.Skeleton {
+final class DMItemGenerator extends IItemGenerator.Skeleton {
 
-	public AMAItemGenerator(int depth, int seenTheseTimes) {
+	public DMItemGenerator(int depth, int seenTheseTimes) {
 		super(depth, seenTheseTimes);
 	}
 

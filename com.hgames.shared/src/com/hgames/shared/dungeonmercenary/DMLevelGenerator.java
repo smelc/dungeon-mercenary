@@ -1,4 +1,4 @@
-package com.hgames.shared.andmyaxe;
+package com.hgames.shared.dungeonmercenary;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -118,7 +118,7 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public IItemGenerator getItemGenerator(int depth) {
-		return new AMAItemGenerator(depth, depthsSeen.get(depth));
+		return new DMItemGenerator(depth, depthsSeen.get(depth));
 	}
 
 	@Override

@@ -1,4 +1,4 @@
-package com.hgames.shared.andmyaxe;
+package com.hgames.shared.dungeonmercenary;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.monster.IMonsterGenerator;
