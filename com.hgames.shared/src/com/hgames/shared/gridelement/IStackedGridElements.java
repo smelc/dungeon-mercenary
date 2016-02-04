@@ -171,7 +171,6 @@ public interface IStackedGridElements extends Serializable {
 		/** Whether this is a door. */
 		protected final boolean door;
 
-		protected final/* @Nullable */IGridElement above;
 		protected final/* @Nullable */IAnimateElement rider;
 		protected final/* @Nullable */IAnimateElement walker;
 		protected final/* @Nullable */ItemOrTrap onFloor;
@@ -187,7 +186,7 @@ public interface IStackedGridElements extends Serializable {
 		 * An instance containing nothing, that hasn't been seen by any team.
 		 */
 		public Stackable(boolean door) {
-			this(null, null, null, null, null, null, door);
+			this(null, null, null, null, null, door);
 		}
 
 		/**
@@ -195,13 +194,12 @@ public interface IStackedGridElements extends Serializable {
 		 * team.
 		 */
 		public Stackable(LiquidOrPlant lop) {
-			this(null, null, null, null, null, lop, false);
+			this(null, null, null, null, lop, false);
 		}
 
 		/**
 		 * A fresh instance that hasn't been seen by any team.
 		 * 
-		 * @param above
 		 * @param onWalker
 		 * @param walking
 		 * @param onFloor
@@ -209,26 +207,17 @@ public interface IStackedGridElements extends Serializable {
 		 * @param lop
 		 *            The liquid/plant filling this cell.
 		 */
-		private Stackable(/* @Nullable */IGridElement above, /* @Nullable */ IAnimateElement onWalker,
-				/* @Nullable */IAnimateElement walking, /* @Nullable */ ItemOrTrap onFloor,
-				/* @Nullable */IAnimateElement below, /* @Nullable */LiquidOrPlant lop, boolean door) {
+		private Stackable(/* @Nullable */ IAnimateElement onWalker, /* @Nullable */IAnimateElement walking,
+				/* @Nullable */ ItemOrTrap onFloor, /* @Nullable */IAnimateElement below,
+				/* @Nullable */LiquidOrPlant lop, boolean door) {
 			this.door = door;
 
-			this.above = above;
 			this.rider = onWalker;
 			this.walker = walking;
 			this.onFloor = onFloor;
 			this.below = below;
 
 			this.lop = lop;
-		}
-
-		/**
-		 * @return The element above {@link #getWalker()}, for example a hidden
-		 *         spider lurking on the roof.
-		 */
-		public/* @Nullable */IGridElement getAbove() {
-			return above;
 		}
 
 		/**
@@ -272,8 +261,6 @@ public interface IStackedGridElements extends Serializable {
 		@Override
 		public Collection<IGridElement> getAllGridElements() {
 			final List<IGridElement> result = new ArrayList<IGridElement>(getNbElements());
-			if (above != null)
-				result.add(above);
 			if (rider != null)
 				result.add(rider);
 			if (walker != null)
@@ -324,12 +311,12 @@ public interface IStackedGridElements extends Serializable {
 			final IStackedGridElements.Stackable result;
 			if (walker == null)
 				/* Add 'e' as walker */
-				result = new Stackable(above, rider, e, onFloor, below, lop, door);
+				result = new Stackable(rider, e, onFloor, below, lop, door);
 			else {
 				if (rider != null)
 					throw new IllegalStateException("Trying to set two riders on the same location");
 				/* Add 'e' as rider */
-				result = new Stackable(above, e, walker, onFloor, below, lop, door);
+				result = new Stackable(e, walker, onFloor, below, lop, door);
 			}
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
@@ -347,22 +334,10 @@ public interface IStackedGridElements extends Serializable {
 		 */
 		public IStackedGridElements.Stackable add(IGridElement above, IAnimateElement rider,
 				IAnimateElement walker, ItemOrTrap onFloor, IAnimateElement below) {
-			final IGridElement a;
 			final IAnimateElement r;
 			final IAnimateElement w;
 			final ItemOrTrap o;
 			final IAnimateElement b;
-
-			if (above == null)
-				/* No change */
-				a = this.above;
-			else {
-				if (this.above != null)
-					throw new IllegalStateException(
-							"Cannot place two elements at 'above' on a single location");
-				/* Change */
-				a = above;
-			}
 
 			if (rider == null)
 				/* No change */
@@ -406,7 +381,7 @@ public interface IStackedGridElements extends Serializable {
 				b = below;
 			}
 
-			final IStackedGridElements.Stackable result = new Stackable(a, r, w, o, b, lop, door);
+			final IStackedGridElements.Stackable result = new Stackable(r, w, o, b, lop, door);
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
 			result.setBloodSpatterLevel(bloodSpatter);
@@ -414,8 +389,6 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		/**
-		 * @param above
-		 *            Whether to remove {@link #getAbove()}.
 		 * @param rider
 		 *            Whether to remove {@link #getRider()}.
 		 * @param walker
@@ -428,8 +401,8 @@ public interface IStackedGridElements extends Serializable {
 		 */
 		public IStackedGridElements.Stackable remove(boolean above, boolean rider, boolean walker,
 				boolean onFloor, boolean belowFloor) {
-			final IStackedGridElements.Stackable result = new Stackable(above ? null : this.above,
-					rider ? null : this.rider, walker ? null : this.walker, onFloor ? null : this.onFloor,
+			final IStackedGridElements.Stackable result = new Stackable(rider ? null : this.rider,
+					walker ? null : this.walker, onFloor ? null : this.onFloor,
 					belowFloor ? null : this.below, lop, door);
 			result.setBloodSpatterLevel(bloodSpatter);
 			/* Copy the content of #seensBy */
@@ -509,11 +482,9 @@ public interface IStackedGridElements extends Serializable {
 
 		/** @return Either an IGridElement or an ItemOrTrap */
 		public/* @Nullable */Object toDraw() {
-			if (above != null)
-				return above;
-			if (rider != null)
+			if (rider != null && rider.getAttributes().discovered)
 				return rider;
-			else if (walker != null)
+			else if (walker != null && walker.getAttributes().discovered)
 				return walker;
 			else if (onFloor != null)
 				return onFloor;
@@ -523,6 +494,13 @@ public interface IStackedGridElements extends Serializable {
 
 		@Override
 		public/* @Nullable */IColorProvider getFGColorProvider() {
+			if (rider != null && !rider.getAttributes().discovered)
+				/* A ninja! */
+				return rider;
+			else if (walker != null && !walker.getAttributes().discovered)
+				/* A ninja! */
+				return walker;
+
 			final Object o = toDraw();
 			if (o == null) {
 				if (lop != null && 0 < bloodSpatter) {
@@ -585,8 +563,6 @@ public interface IStackedGridElements extends Serializable {
 
 		protected int getNbElements() {
 			int result = 0;
-			if (above != null)
-				result++;
 			if (rider != null)
 				result++;
 			if (walker != null)

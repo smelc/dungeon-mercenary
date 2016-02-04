@@ -351,7 +351,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 			if (contribute2KL) {
 				/* Contribute to kill list */
-				final IAnimateElement player = getPlayers(true).get(0);
+				/* Giving 'false': what if you just died ? */
+				final IAnimateElement player = getPlayers(false).get(0);
 				KillList kl = killLists.get(player);
 				if (kl == null) {
 					kl = new KillList();
@@ -654,7 +655,15 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final int depth = current.getDepth();
 
 		final Set<IAnimateElement> monsters = current.getMonstersSeensByPlayers();
-		final List<InRightPartElement> list = new ArrayList<InRightPartElement>(monsters);
+		final List<InRightPartElement> list;
+		{
+			list = new ArrayList<InRightPartElement>(monsters.size());
+			for (IAnimateElement monster : monsters) {
+				if (monster.getAttributes().discovered)
+					list.add(monster);
+				/* else do not add undiscovered monsters! */
+			}
+		}
 		final IStackedGridElements[][] map = current.grid.getMap();
 
 		/*

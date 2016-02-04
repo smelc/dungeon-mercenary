@@ -401,6 +401,8 @@ public interface IMessages {
 	 */
 	public String wavesHisHandAndAShieldCoalesesAround(IAnimateElement caster, IAnimateElement target);
 
+	public String theNinjaUnravelsHisHidingCloak(IAnimateElement ninja);
+
 	public String inventoryIsFull();
 
 	/**

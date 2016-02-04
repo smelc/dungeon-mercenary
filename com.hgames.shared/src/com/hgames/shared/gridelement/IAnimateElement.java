@@ -1,8 +1,5 @@
 package com.hgames.shared.gridelement;
 
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.EnumMap;
@@ -30,8 +27,6 @@ import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.player.PlayerAIState;
 import com.hgames.shared.team.ITeam;
-
-import squidpony.annotation.GwtIncompatible;
 
 /**
  * An animate element, i.e. an element that can move. Animate elements are
@@ -84,8 +79,6 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	 * @param group
 	 */
 	public void setGroup(IGroup group);
-
-	public void setAttributes(Attributes attrs);
 
 	/**
 	 * Sets this element's health to {@code 0}.
@@ -219,7 +212,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		protected ITeam team;
 
 		protected final AIState ais;
-		protected transient/* @Nullable */Attributes attrs;
+		protected final /* @Nullable */Attributes attrs;
 
 		protected/* @Nullable */IGroup group;
 
@@ -245,7 +238,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 			this.team = team;
 			assert ais != null;
 			this.ais = ais;
-			this.attrs = attrs == null ? Attributes.newEmpty() : attrs;
+			this.attrs = attrs == null ? Attributes.newEmpty(mkind) : attrs;
 		}
 
 		@Override
@@ -372,11 +365,6 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		}
 
 		@Override
-		public void setAttributes(Attributes attrs) {
-			this.attrs = attrs;
-		}
-
-		@Override
 		public final void kill() {
 			this.health = 0;
 		}
@@ -443,23 +431,6 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 			return name;
 		}
 
-		@GwtIncompatible
-		private void writeObject(ObjectOutputStream out) throws IOException {
-			out.defaultWriteObject();
-			/* Avoid writing an unshared useless object */
-			out.writeObject(attrs.isEmpty() ? null : attrs);
-		}
-
-		@GwtIncompatible
-		private void readObject(ObjectInputStream in) throws ClassNotFoundException, IOException {
-			in.defaultReadObject();
-			/* Avoid writing an unshared useless object */
-			attrs = (Attributes) in.readObject();
-			if (attrs == null)
-				/* We don't want to expose a null Attributes. Hence: */
-				attrs = Attributes.newEmpty();
-		}
-
 		@Override
 		public String toString() {
 			return name + "(" + getSymbol() + ") at " + x + "," + y + " (" + health + "/" + fullHealth + ") "
@@ -478,18 +449,22 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		public final/* @Nullable */SpellBook spellBook;
 		public final boolean clairvoyant;
 
+		/** A flag that is initially {@code false} for ninjas. */
+		public boolean discovered;
+
 		public/* @Nullable */EnumMap<TemporaryEffectKind, TemporaryEffect> effects;
 
 		private static final long serialVersionUID = 8695496608895037935L;
 
-		public Attributes(/* @Nullable */SpellBook sb, boolean clairvoyant) {
+		public Attributes(MKind mkind, /* @Nullable */SpellBook sb, boolean clairvoyant) {
 			this.spellBook = sb;
 			this.clairvoyant = clairvoyant;
 			this.effects = null;
+			this.discovered = !mkind.isNinja();
 		}
 
-		public static Attributes newEmpty() {
-			return new Attributes(null, false);
+		public static Attributes newEmpty(MKind mkind) {
+			return new Attributes(mkind, null, false);
 		}
 
 		/**
@@ -554,20 +529,6 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 
 		public void wipeOutTemporaryEffects() {
 			this.effects = null;
-		}
-
-		private boolean isEmpty() {
-			if (spellBook == null && !clairvoyant) {
-				if (effects == null)
-					return true;
-				else {
-					for (TemporaryEffect te : effects.values())
-						if (0 < te.nbActive())
-							return false;
-					return true;
-				}
-			} else
-				return false;
 		}
 	}
 

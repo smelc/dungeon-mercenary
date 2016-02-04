@@ -162,6 +162,8 @@ public class EnglishMessages implements IMessages {
 			return "goblin leader";
 		case GOBLIN_NECROMANCER:
 			return "goblin necromancer";
+		case GOBLIN_NINJA:
+			return "goblin ninja";
 		case KOBOLD:
 			return "kobold";
 		case ORC:
@@ -552,6 +554,9 @@ public class EnglishMessages implements IMessages {
 			case GOBLIN_NECROMANCER:
 			case SKELETON:
 				result.append("cuts");
+				break;
+			case GOBLIN_NINJA:
+				result.append("stabs");
 				break;
 			case KOBOLD:
 			case ORC:
@@ -1076,6 +1081,11 @@ public class EnglishMessages implements IMessages {
 			result.append(presentMonsterKind(target.getMonsterKind()));
 		}
 		return result.toString();
+	}
+
+	@Override
+	public String theNinjaUnravelsHisHidingCloak(IAnimateElement ae) {
+		return "The " + presentMonsterKind(ae.getMonsterKind()) + " unravels his hiding cloak!";
 	}
 
 	private StringBuilder wavesHisHands(IAnimateElement caster) {

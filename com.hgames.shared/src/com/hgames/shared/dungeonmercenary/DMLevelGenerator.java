@@ -6,7 +6,6 @@ import java.util.List;
 
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
-import com.hgames.shared.Utils;
 import com.hgames.shared.color.DarkEternalNightColors;
 import com.hgames.shared.color.GreyCastleGridColors;
 import com.hgames.shared.color.UndeadDesolationGridColors;
@@ -22,6 +21,7 @@ import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 
+import squidpony.SquidTags;
 import squidpony.squidmath.RNG;
 
 /**
@@ -67,8 +67,11 @@ public class DMLevelGenerator implements LevelGenerator {
 			return new UndeadDesolationGridColors();
 		else if (depth == 9)
 			return new DarkEternalNightColors();
-		else
-			throw Utils.newImplementMeISE();
+		else {
+			Global.log(SquidTags.GENERATION, "Unexpected state in " + getClass().getSimpleName()
+					+ "::getGridColors(depth=" + depth + "). Defaulting to start theme (depth 1).");
+			return getGridColors(1);
+		}
 
 	}
 

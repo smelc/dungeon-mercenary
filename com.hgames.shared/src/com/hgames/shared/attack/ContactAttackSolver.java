@@ -14,6 +14,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
@@ -155,11 +156,26 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 * @return Whether the attack hits.
 	 */
 	protected boolean hits(RNG detail, boolean first) {
+		final Attributes attackedAttrs = attacked.getAttributes();
+		if (!attackedAttrs.discovered) {
+			/* #attacked was undiscoverd: he becomes discovered */
+			attackedAttrs.discovered = true;
+		}
+
+		final Attributes attackerAttrs = attacker.getAttributes();
+
 		final boolean hits;
-		if (attacked.getAttributes().isParalyzed())
+		if (attackedAttrs.isParalyzed())
 			/* Death is on the way */
 			hits = true;
-		else {
+		else if (!attackerAttrs.discovered) {
+			/* A ninja attacks you while being hidden: he automatically hits */
+			addInfo(IColoredString.Impl.create(global.messages.theNinjaUnravelsHisHidingCloak(attacker),
+					game.getColorCenter().getMessagesRedish()));
+			/* That discovers him */
+			attackerAttrs.discovered = true;
+			hits = true;
+		} else {
 			final IWeapon dealer = first ? getFirstWeapon(attacker) : getSecondWeapon(attacker);
 			final float accuracy = getAccuracy(attacker, dealer, first, attacked);
 			final float fstParrydMod = getHitModifier(getParryBonus(attacked, true));

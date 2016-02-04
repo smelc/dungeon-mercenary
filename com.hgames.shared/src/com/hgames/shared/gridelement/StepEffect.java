@@ -1,6 +1,7 @@
 package com.hgames.shared.gridelement;
 
 import java.io.Serializable;
+import java.util.Iterator;
 
 import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
@@ -12,9 +13,12 @@ import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.player.PlayerAIState;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.iterator.SquidIterators;
+import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
@@ -108,13 +112,13 @@ public class StepEffect implements Serializable {
 	 *            The move's destination.
 	 */
 	public <T> void postMove(IGame<T> game, IAnimateElement ae, Coord cdest) {
-		/* Count stepping on grass, if any */
-
-		final IStackedGridElements sge = grid.getMap()[cdest.x][cdest.y];
+		final IStackedGridElements[][] map = grid.getMap();
+		final IStackedGridElements sge = map[cdest.x][cdest.y];
 		/* Holds, because an element cannot step on a wall */
 		assert !sge.isWall();
 		final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
 
+		/* Count stepping on grass, if any */
 		stack.stepedOn();
 
 		final boolean player = ae.isPlayer();
@@ -126,6 +130,25 @@ public class StepEffect implements Serializable {
 				pas.recordMove(aec.toGoTo(cdest));
 			} else
 				pas.stopCharge();
+
+			/* See if you can't wake up nearby monsters */
+			final int width = map.length;
+			final int height = width == 0 ? 0 : map[0].length;
+			final Iterator<Coord> nearby = new SquidIterators.Square(width, height, aec, 2);
+			while (nearby.hasNext()) {
+				final Coord next = nearby.next();
+				assert DungeonUtility.inLevel(map, next);
+				final IStackedGridElements nearbySge = map[next.x][next.y];
+				switch (nearbySge.getKind()) {
+				case WALL:
+					continue;
+				case STACKABLE:
+					final IStackedGridElements.Stackable nearbyStack = (IStackedGridElements.Stackable) nearbySge;
+					handlePossibleWaking(game, ae, nearbyStack.getWalker());
+					handlePossibleWaking(game, ae, nearbyStack.getRider());
+					continue;
+				}
+			}
 		}
 
 		final LiquidOrPlant lop = stack.getLiquidOrPlant();
@@ -162,8 +185,8 @@ public class StepEffect implements Serializable {
 							inventory.replace(item, novel);
 							rust |= true;
 							if (player) {
-								final IColoredString<T> cs = IColoredString.Impl.create(msgs.yourItemRusts(item),
-										game.getColorCenter().getMessagesRedish());
+								final IColoredString<T> cs = IColoredString.Impl.create(
+										msgs.yourItemRusts(item), game.getColorCenter().getMessagesRedish());
 								game.writeInInfoPanel(cs);
 							}
 						}
@@ -183,4 +206,49 @@ public class StepEffect implements Serializable {
 		}
 	}
 
+	private void handlePossibleWaking(IGame<?> game, IAnimateElement player,
+			/* @Nullable */ IAnimateElement monster) {
+		assert player.isPlayer();
+
+		if (monster == null)
+			/* Nothing to do */
+			return;
+
+		if (monster.isPlayer())
+			/* Weird */
+			return;
+
+		Boolean wakesUp = null;
+
+		final Coord pc = player.toCoord();
+
+		final MonsterAIState mas = (MonsterAIState) monster.getAIState();
+		switch (mas.getState()) {
+		case GUARDING:
+		case HUNTING:
+		case WANDERING:
+			wakesUp = false;
+			break;
+		case SLEEPING:
+			final Coord mc = monster.toCoord();
+			final RNG stable = game.getStableRNG();
+			if (pc.isAdjacent(mc))
+				/* 50% chance */
+				wakesUp = stable.nextBoolean();
+			else
+				/* 33 chance */
+				wakesUp = stable.nextInt(3) == 0;
+			break;
+		}
+
+		if (wakesUp == null)
+			throw Utils.newUnmatchedISE(mas.getState());
+
+		if (!wakesUp)
+			/* Nothing to do */
+			return;
+
+		mas.setHunting(player, true);
+		game.writeInInfoPanel(game.getGlobal().messages.wakesUp(monster), null);
+	}
 }

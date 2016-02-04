@@ -50,14 +50,16 @@ public class Monsters {
 				return newGoblin(team, true, mas);
 			case GOBLIN_NECROMANCER:
 				return newGoblinNecromancer(team, mas);
+			case GOBLIN_NINJA:
+				return newGoblinNinja(team, false, mas);
 			case KOBOLD:
 				return newKobold(team, mas);
 			case ORC:
 				return newOrc(team, mas);
 			case ORC_SHAMAN:
-				return newOrcShaman(team, mas);
+				return newOrcCaster(team, mas, true);
 			case ORC_WITCH:
-				return newOrcWitch(team, mas);
+				return newOrcCaster(team, mas, false);
 			case PLAYER:
 				throw new IllegalStateException("A player cannot be created via the monsters factory");
 			case RAT:
@@ -119,10 +121,19 @@ public class Monsters {
 		/**
 		 * @return A goblin at (0, 0).
 		 */
+		private IAnimateElement newGoblinNinja(ITeam team, boolean leader, MonsterAIState mas) {
+			return build(IRace.GOBLIN_OR_ORC, team, MKind.GOBLIN_NINJA, GOBLIN_HEALTH, mas, null,
+					Inventories.GOBLIN_INVENTORY);
+		}
+
+		/**
+		 * @return A goblin at (0, 0).
+		 */
 		private IAnimateElement newGoblinNecromancer(ITeam team, MonsterAIState mas) {
-			final Attributes attrs = new Attributes(SpellBook.createGoblinNecromancerSpellBook(),
+			final MKind mkind = MKind.GOBLIN_NECROMANCER;
+			final Attributes attrs = new Attributes(mkind, SpellBook.createGoblinNecromancerSpellBook(),
 					/* clairvoyant */ true);
-			return build(IRace.GOBLIN_OR_ORC, team, MKind.GOBLIN_NECROMANCER, GOBLIN_HEALTH, mas, attrs,
+			return build(IRace.GOBLIN_OR_ORC, team, mkind, GOBLIN_HEALTH, mas, attrs,
 					Inventories.GOBLIN_INVENTORY);
 		}
 
@@ -143,21 +154,12 @@ public class Monsters {
 		}
 
 		/**
-		 * @return An orc shaman at (0, 0).
+		 * @return An orc shaman or witch at (0, 0).
 		 */
-		private IAnimateElement newOrcShaman(ITeam team, MonsterAIState mas) {
-			final Attributes attrs = new Attributes(SpellBook.createOrcSpellBook(true), false);
-			return build(IRace.GOBLIN_OR_ORC, team, MKind.ORC_SHAMAN, ORC_HEALTH, mas, attrs,
-					Inventories.ORC_INVENTORY);
-		}
-
-		/**
-		 * @return An orc witch at (0, 0).
-		 */
-		private IAnimateElement newOrcWitch(ITeam team, MonsterAIState mas) {
-			final Attributes attrs = new Attributes(SpellBook.createOrcSpellBook(false), false);
-			return build(IRace.GOBLIN_OR_ORC, team, MKind.ORC_WITCH, ORC_HEALTH, mas, attrs,
-					Inventories.ORC_INVENTORY);
+		private IAnimateElement newOrcCaster(ITeam team, MonsterAIState mas, boolean shaman) {
+			final MKind mkind = shaman ? MKind.ORC_SHAMAN : MKind.ORC_WITCH;
+			final Attributes attrs = new Attributes(mkind, SpellBook.createOrcSpellBook(true), false);
+			return build(IRace.GOBLIN_OR_ORC, team, mkind, ORC_HEALTH, mas, attrs, Inventories.ORC_INVENTORY);
 		}
 
 		/**

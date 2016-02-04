@@ -21,16 +21,16 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 
 	public SecondMonsterGenerator(MonstersFactory mf, int depth) {
 		super(mf);
-		if (depth < 3 || 6 < depth) {
+		if (depth <= 3 || 6 < depth) {
 			Global.log(SquidTags.GENERATION, "Unexpected depth for instance of "
 					+ SecondMonsterGenerator.class.getSimpleName() + ": " + depth);
 		}
-		this.depth = depth < 3 ? 3 : (6 < depth ? 6 : depth);
+		this.depth = depth <= 3 ? 4 : (6 < depth ? 6 : depth);
 	}
 
 	@Override
 	protected int likeliness(MKind mkind) {
-		assert 3 <= depth && depth <= 6;
+		assert 4 <= depth && depth <= 6;
 		switch (depth) {
 		case 4:
 			if (mkind == MKind.KOBOLD)
@@ -40,6 +40,8 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 			else if (mkind == MKind.GOBLIN)
 				return 4;
 			else if (mkind == MKind.GOBLIN_NECROMANCER)
+				return 1;
+			else if (mkind == MKind.GOBLIN_NINJA)
 				return 1;
 			else if (mkind == MKind.ORC)
 				return 2;
@@ -54,6 +56,8 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 				return 3;
 			else if (mkind == MKind.GOBLIN_NECROMANCER)
 				return 2;
+			else if (mkind == MKind.GOBLIN_NINJA)
+				return 1;
 			else if (mkind == MKind.ORC)
 				return 4;
 			else if (mkind == MKind.ORC_SHAMAN)
@@ -67,6 +71,8 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 				return 1;
 			else if (mkind == MKind.GOBLIN_NECROMANCER)
 				return 1;
+			else if (mkind == MKind.GOBLIN_NINJA)
+				return 1;
 			else if (mkind == MKind.ORC)
 				return 4;
 			else if (mkind == MKind.ORC_SHAMAN)
@@ -75,7 +81,7 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 				return 2;
 			else
 				return 0;
-		default :
+		default:
 			if (mkind == MKind.CHAOS_DOG)
 				return 1;
 			else if (mkind == MKind.GOBLIN)

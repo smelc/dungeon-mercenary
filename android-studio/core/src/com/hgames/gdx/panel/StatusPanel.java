@@ -333,7 +333,10 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 
 		switch (e.getRightPartKind()) {
 		case ANIMATE_ELEMENT:
-			putHealthBar((IAnimateElement) e, x, y, width);
+			final IAnimateElement ae = (IAnimateElement) e;
+			if (!ae.getAttributes().discovered)
+				Global.log(Tags.GAME, "Showing an undiscovered (ninja I guess?) in the status panel. There's a bug.");
+			putHealthBar(ae, x, y, width);
 			return true;
 		case DOOR: {
 			final IColoredString<T> buf = IColoredString.Impl.create();

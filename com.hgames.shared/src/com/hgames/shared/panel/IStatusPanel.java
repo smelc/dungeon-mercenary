@@ -16,7 +16,8 @@ public interface IStatusPanel {
 
 	/**
 	 * @param elements
-	 *            The element to display.
+	 *            The element to display. Should not contain undiscovered
+	 *            ninjas!
 	 */
 	public void putRightPart(List<? extends InRightPartElement> elements);
 

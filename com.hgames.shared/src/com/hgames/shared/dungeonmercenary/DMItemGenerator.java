@@ -53,6 +53,8 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			 * kewwwwlll
 			 */
 			result.add(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE));
+			result.add(Bomb.Impl.unplantedBomb(BombKind.PARALYSIS));
+			result.add(Bomb.Impl.unplantedBomb(BombKind.POISON));
 
 			/* There's always a fancy (i.e. non boost) runic at level 1 */
 			result.add(new IRunic.Impl(1, stable.getRandomElement(IRunic.Util.NON_VANILLAS)));
