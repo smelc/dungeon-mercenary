@@ -37,6 +37,9 @@ public class EnglishMessages implements IMessages {
 
 	protected final IDescriptions descs;
 
+	/** A special config to generate the game's image on itch.io */
+	public static final Boolean ITCH_IMAGE = false;
+
 	public EnglishMessages() {
 		this.descs = new EnglishDescriptions(this);
 	}
@@ -48,7 +51,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String newGame() {
-		return "New  Game";
+		return ITCH_IMAGE ? "Dungeon Mercenary" : "New  Game";
 	}
 
 	@Override
@@ -58,7 +61,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String credits() {
-		return "Credits";
+		return ITCH_IMAGE ? "ASCII Art Roguelike" : "Credits";
 	}
 
 	@Override
@@ -946,7 +949,8 @@ public class EnglishMessages implements IMessages {
 			if (dealer.isPlayer()) {
 				return "The " + presentMonsterKind(blownAway.getMonsterKind()) + " is blown away by your hit";
 			} else
-				return "You're blown away by the " + presentMonsterKind(blownAway.getMonsterKind()) + "'s blow";
+				return "You're blown away by the " + presentMonsterKind(blownAway.getMonsterKind())
+						+ "'s blow";
 		}
 	}
 

@@ -2,9 +2,6 @@
 
 source common.sh
 
-HTML_DIR=www
-HTML_DEST=$HTML_DIR/index.html
-
 run cp www-src/start.html $HTML_DEST
 run pandoc -o www-src/middle.html www-src/middle.markdown
 echo 'echo "" >> $HTML_DEST'

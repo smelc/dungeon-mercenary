@@ -26,5 +26,6 @@ www-src/*.swp
 www/changelog.html
 www/index.html
 www/dm/*
-www/dm.zip
+www/
 www/hgames-translate.tgz
+dm.zip

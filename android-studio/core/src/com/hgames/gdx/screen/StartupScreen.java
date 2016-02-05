@@ -5,6 +5,17 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.Bomb.BombKind;
+import com.hgames.shared.item.IArmor;
+import com.hgames.shared.item.IArmor.ArmorKind;
+import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.item.Potions;
+import com.hgames.shared.item.Shield;
+import com.hgames.shared.item.Shield.ShieldKind;
+import com.hgames.shared.item.Weapons;
+import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.persistent.Save;
 
@@ -61,7 +72,28 @@ public class StartupScreen extends AbstractMenuScreen {
 			result.add(new IColoredString.Impl<Color>(loadSave ? msgs.continue_() : msgs.newGame(), color));
 		}
 		result.add(new IColoredString.Impl<Color>(msgs.credits(), color));
-		result.add(new IColoredString.Impl<Color>(msgs.quit(), color));
+		if (EnglishMessages.ITCH_IMAGE) {
+			final IColoredString.Impl<Color> symbols = IColoredString.Impl.create();
+			{
+				final List<Item> items = new ArrayList<>();
+				for (PotionKind pk : PotionKind.values())
+					items.add(Potions.newPotion(pk, 1));
+				items.add(Weapons.WARHAMMER.clone());
+				items.add(Weapons.WARHAMMER.clone());
+				items.add(new Shield.Impl(ShieldKind.HEAVY_METAL_SHIELD, null));
+				items.add(new IArmor.Impl(ArmorKind.PLATE, null));
+				items.add(new Shield.Impl(ShieldKind.HEAVY_METAL_SHIELD, null));
+				items.add(Weapons.WARHAMMER.clone());
+				items.add(Weapons.WARHAMMER.clone());
+				for (BombKind bk : BombKind.values())
+					items.add(Bomb.Impl.unplantedBomb(bk));
+
+				for (Item item : items)
+					symbols.append(item.toDraw(), hcc.getColor(item));
+			}
+			result.add(symbols);
+		} else
+			result.add(new IColoredString.Impl<Color>(msgs.quit(), color));
 		return result;
 	}
 
