@@ -2,6 +2,7 @@ package com.hgames.shared.grid;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
@@ -31,6 +32,13 @@ public interface ILevelColors<C> {
 		/** The foreground color */
 		FG,
 	}
+
+	/**
+	 * There is no method for the foreground. It is taken from empty cells.
+	 * 
+	 * @return The colors for closed doors.
+	 */
+	public List<C> getClosedDoorsBG();
 
 	/**
 	 * @param l
@@ -70,6 +78,8 @@ public interface ILevelColors<C> {
 		protected final List<C> watersBG;
 		protected final List<C> watersFG;
 
+		protected final List<C> closedDoorsBG;
+
 		/**
 		 * @param wallsFG
 		 *            The foreground colors of walls.
@@ -85,7 +95,7 @@ public interface ILevelColors<C> {
 		 * @param watersFG
 		 */
 		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<C> grasses, List<C> healths,
-				List<C> watersBG, List<C> watersFG) {
+				List<C> watersBG, List<C> watersFG, List<C> closedDoorsBG) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
@@ -93,6 +103,12 @@ public interface ILevelColors<C> {
 			this.healths = healths;
 			this.watersBG = watersBG;
 			this.watersFG = watersFG;
+			this.closedDoorsBG = closedDoorsBG;
+		}
+
+		@Override
+		public List<C> getClosedDoorsBG() {
+			return closedDoorsBG;
 		}
 
 		@Override
@@ -160,6 +176,8 @@ public interface ILevelColors<C> {
 		/** The default: fully opaque strong grey */
 		public IColor inventoryMargin = new IColor.Impl(30, 30, 30);
 
+		public Collection<IColor> closedDoorsBG;
+
 		public final Collection<IColor> grasses;
 
 		public final List<IColor> healths;
@@ -207,6 +225,7 @@ public interface ILevelColors<C> {
 			result.wallsFG = mean(l.wallsFG, lweight, r.wallsFG, rweight);
 			result.wallsBG = mean(l.wallsBG, lweight, r.wallsBG, rweight);
 			result.empty = mean(l.empty, lweight, r.empty, rweight);
+			result.closedDoorsBG = mean(l.closedDoorsBG, lweight, r.closedDoorsBG, rweight);
 			return result;
 		}
 
@@ -228,6 +247,12 @@ public interface ILevelColors<C> {
 			empty.add(c);
 		}
 
+		public void addClosedDoorBG(IColor c) {
+			if (closedDoorsBG == null)
+				closedDoorsBG = new ArrayList<>();
+			closedDoorsBG.add(c);
+		}
+
 		protected IColor buildOpaque(int r, int g, int b) {
 			return new IColor.Impl(r, g, b, 255);
 		}
@@ -237,6 +262,8 @@ public interface ILevelColors<C> {
 
 		private static Collection<IColor> mean(Collection<IColor> l, int lweight, Collection<IColor> r,
 				int rweight) {
+			if (l == null || r == null)
+				return Collections.emptyList();
 			final int lsz = l.size();
 			final int rsz = r.size();
 			final int bound = Math.min(lsz, rsz);

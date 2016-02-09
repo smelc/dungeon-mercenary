@@ -341,9 +341,11 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		case DOOR: {
 			final IColoredString<T> buf = IColoredString.Impl.create();
 			final DoorRPE drpe = (DoorRPE) e;
-			buf.append(Constants.DOOR, game.getColorCenter().getColor(drpe.stack.getFGColorProvider()));
+			final HColorCenter<T> hcc = game.getColorCenter();
+			buf.append(Constants.DOOR,
+					drpe.closed ? hcc.get(drpe.bgColor) : hcc.getColor(drpe.stack.getFGColorProvider()));
 			buf.append(' ', null);
-			buf.append(game.getGlobal().messages.aDoor(), null);
+			buf.append(game.getGlobal().messages.aDoor(drpe.closed), null);
 			return genericPut(null, x, y, width, buf);
 		}
 		case CHEST_WITH_COORD: {

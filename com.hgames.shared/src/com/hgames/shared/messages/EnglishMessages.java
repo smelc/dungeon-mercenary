@@ -22,6 +22,7 @@ import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
+import com.hgames.shared.level.Level.DestroyKind;
 import com.hgames.shared.monster.MKind;
 
 import squidpony.panel.IColoredString;
@@ -221,6 +222,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youBumpIntoTheClosedDoor() {
+		return "The door is firmly shut. Is there a way to open it ?";
+	}
+
+	@Override
 	public String depth(int depth) {
 		return "Depth " + depth;
 	}
@@ -255,8 +261,8 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String aDoor() {
-		return "A door";
+	public String aDoor(boolean closed) {
+		return "A " + (closed ? "closed " : "") + "door";
 	}
 
 	@Override
@@ -456,6 +462,11 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String youStepOnGrass() {
 		return "You step on short grass";
+	}
+
+	@Override
+	public String youStepOnRubble() {
+		return "You step on rubble";
 	}
 
 	@Override
@@ -1187,6 +1198,17 @@ public class EnglishMessages implements IMessages {
 		else
 			return "The " + presentMonsterKind(killed.getMonsterKind())
 					+ " is killed by the dynamite's bomb blow!";
+	}
+
+	@Override
+	public String theDynamiteBlowsUp(DestroyKind what) {
+		switch (what) {
+		case DOOR:
+			return "The dynamite bomb blows up the door!";
+		case WALL:
+			return "The wall is demolished by the dynamite bomb's blow!";
+		}
+		throw Utils.newUnmatchedISE(what);
 	}
 
 	@Override

@@ -194,6 +194,11 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				putStatusPanel(true, true);
 				return true;
 			}
+		case BUMP_CLOSED_DOOR: {
+			if (player)
+				writeInInfoPanel(global.messages.youBumpIntoTheClosedDoor(), null);
+			return false;
+		}
 		case BUMP_INANIMATE: {
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imr;
 			if (bimr.w == null || bimr.w.ge.getInanimateKind() == InanimateKind.VANILLA) {
@@ -728,7 +733,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				 * hence restricted to depth 1.
 				 */
 				if (stack.getTerrainKind() == TerrainKind.DOOR && depth == 1) {
-					list.add(new InRightPartElement.DoorRPE(stack));
+					list.add(new InRightPartElement.DoorRPE(stack,
+							colorCenter.toIColor(current.getBackgroundColor(c.x, c.y))));
 					continue;
 				}
 			}

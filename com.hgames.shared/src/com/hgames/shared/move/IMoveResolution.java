@@ -23,6 +23,8 @@ public interface IMoveResolution {
 		 * If the move is authorized. It may require a confirmation.
 		 */
 		CAN_GO,
+		/** If a move is impossible, because the player is bumping into a closed door. */
+		BUMP_CLOSED_DOOR,
 		/**
 		 * If a move is impossible, because the player is bumping into a wall.
 		 */
@@ -41,6 +43,7 @@ public interface IMoveResolution {
 		public boolean isBump() {
 			switch (this) {
 			case BUMP_ANIMATE:
+			case BUMP_CLOSED_DOOR:
 			case BUMP_INANIMATE:
 			case BUMP_INANIMATE_FILLED_RACK:
 				return true;

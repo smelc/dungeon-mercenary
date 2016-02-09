@@ -2,17 +2,24 @@ package com.hgames.shared.grid;
 
 import java.io.Serializable;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.TerrainKind;
+import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.level.Level.DestroyKind;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.FOV;
 import squidpony.squidgrid.LOS;
+import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
 
@@ -57,6 +64,9 @@ public class Grid implements Serializable {
 	 * using {@link #computeLightResistance(int, int, IStackedGridElements)}.
 	 */
 	protected transient double[][] lightResistanceMap;
+
+	/** Computed in {@link #init()}. */
+	protected transient Set<Coord> doors;
 
 	protected final IGridConfiguration config;
 
@@ -117,6 +127,8 @@ public class Grid implements Serializable {
 		this.lightResistanceMap = new double[width][height];
 		this.aStarSearchMap = new double[width][height];
 
+		this.doors = new HashSet<>(8);
+
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final IStackedGridElements sge = map[x][y];
@@ -128,9 +140,11 @@ public class Grid implements Serializable {
 				case WATER:
 					binaryResistanceMap[x][y] = 0.0;
 					break;
+				case DOOR:
+					doors.add(Coord.get(x, y));
+					//$FALL-THROUGH$
 				case STAIR_DOWN:
 				case STAIR_UP:
-				case DOOR:
 				case WALL:
 					binaryResistanceMap[x][y] = 1.0;
 					break;
@@ -162,6 +176,13 @@ public class Grid implements Serializable {
 	 */
 	public IGridConfiguration getConfiguration() {
 		return config;
+	}
+
+	/**
+	 * @return An immutable view of the doors in this grid.
+	 */
+	public Set<Coord> getDoors() {
+		return Collections.unmodifiableSet(doors);
 	}
 
 	/**
@@ -314,6 +335,31 @@ public class Grid implements Serializable {
 		final IStackedGridElements sge = map[x][y];
 		assert !sge.isWall();
 		map[x][y] = ((IStackedGridElements.Stackable) sge).killedJustNow(ae);
+	}
+
+	public void destroy(DestroyKind what, int x, int y) {
+		assert DungeonUtility.inLevel(map, x, y);
+		final IStackedGridElements now = map[x][y];
+		switch (what) {
+		case DOOR:
+			final IStackedGridElements.Stackable now_ = (IStackedGridElements.Stackable) now;
+			final IDoorStatus ids = now_.getDoorStatus();
+			assert ids.isDoor();
+			now_.setDoorStatus(IDoorStatus.Impl.NO_DOOR);
+			/* To recompute stuff */
+			set(x, y, now_);
+			if (doors != null)
+				doors.remove(Coord.get(x, y));
+			return;
+		case WALL:
+			assert now.isWall();
+			/* This creates an empty stack */
+			final IStackedGridElements.Stackable novel = new IStackedGridElements.Stackable(
+					LiquidOrPlant.GRAVAS);
+			set(x, y, novel);
+			return;
+		}
+		throw Utils.newUnmatchedISE(what);
 	}
 
 	/**

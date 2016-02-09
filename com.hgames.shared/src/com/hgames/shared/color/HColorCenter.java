@@ -279,6 +279,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case LIQUID_OR_PLANT: {
 				final LiquidOrPlant lop = (LiquidOrPlant) icp.toIColorProvider();
 				switch (lop.kind) {
+				case GRAVAS:
+					/* TODO CH Use a color from the theme ? */
+					return getWhite();
 				case GRASS:
 					return levelColors.getGrass(lop.i);
 				case SHALLOW_WATER:
@@ -373,7 +376,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		public void setLevelColors(ILevelColors.Builder igc) {
 			this.levelColors = new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
 					copyOf(igc.empty), copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.watersBG),
-					copyOf(igc.watersFG));
+					copyOf(igc.watersFG), copyOf(igc.closedDoorsBG));
 		}
 
 		@Override

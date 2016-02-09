@@ -169,7 +169,7 @@ public interface IStackedGridElements extends Serializable {
 	public final class Stackable extends Skeleton implements IStackedGridElements {
 
 		/** Whether this is a door. */
-		protected final boolean door;
+		protected IDoorStatus doorStatus;
 
 		protected final/* @Nullable */IAnimateElement rider;
 		protected final/* @Nullable */IAnimateElement walker;
@@ -185,16 +185,16 @@ public interface IStackedGridElements extends Serializable {
 		/**
 		 * An instance containing nothing, that hasn't been seen by any team.
 		 */
-		public Stackable(boolean door) {
-			this(null, null, null, null, null, door);
+		public Stackable(IDoorStatus ids) {
+			this(null, null, null, null, null, ids);
 		}
 
 		/**
-		 * An instance with some floor element, that hasn't been seen by any
-		 * team.
+		 * An instance with some liquid, that hasn't been seen by any team, and
+		 * isn't a door.
 		 */
 		public Stackable(LiquidOrPlant lop) {
-			this(null, null, null, null, lop, false);
+			this(null, null, null, null, lop, IDoorStatus.Impl.NO_DOOR);
 		}
 
 		/**
@@ -209,8 +209,8 @@ public interface IStackedGridElements extends Serializable {
 		 */
 		private Stackable(/* @Nullable */ IAnimateElement onWalker, /* @Nullable */IAnimateElement walking,
 				/* @Nullable */ ItemOrTrap onFloor, /* @Nullable */IAnimateElement below,
-				/* @Nullable */LiquidOrPlant lop, boolean door) {
-			this.door = door;
+				/* @Nullable */LiquidOrPlant lop, IDoorStatus ids) {
+			this.doorStatus = ids;
 
 			this.rider = onWalker;
 			this.walker = walking;
@@ -311,12 +311,12 @@ public interface IStackedGridElements extends Serializable {
 			final IStackedGridElements.Stackable result;
 			if (walker == null)
 				/* Add 'e' as walker */
-				result = new Stackable(rider, e, onFloor, below, lop, door);
+				result = new Stackable(rider, e, onFloor, below, lop, doorStatus);
 			else {
 				if (rider != null)
 					throw new IllegalStateException("Trying to set two riders on the same location");
 				/* Add 'e' as rider */
-				result = new Stackable(e, walker, onFloor, below, lop, door);
+				result = new Stackable(e, walker, onFloor, below, lop, doorStatus);
 			}
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
@@ -381,7 +381,7 @@ public interface IStackedGridElements extends Serializable {
 				b = below;
 			}
 
-			final IStackedGridElements.Stackable result = new Stackable(r, w, o, b, lop, door);
+			final IStackedGridElements.Stackable result = new Stackable(r, w, o, b, lop, doorStatus);
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
 			result.setBloodSpatterLevel(bloodSpatter);
@@ -403,7 +403,7 @@ public interface IStackedGridElements extends Serializable {
 				boolean onFloor, boolean belowFloor) {
 			final IStackedGridElements.Stackable result = new Stackable(rider ? null : this.rider,
 					walker ? null : this.walker, onFloor ? null : this.onFloor,
-					belowFloor ? null : this.below, lop, door);
+					belowFloor ? null : this.below, lop, doorStatus);
 			result.setBloodSpatterLevel(bloodSpatter);
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
@@ -442,6 +442,17 @@ public interface IStackedGridElements extends Serializable {
 				lop = LiquidOrPlant.GRASSES[lop.i + 1];
 		}
 
+		public void setDoorStatus(IDoorStatus ids) {
+			this.doorStatus = ids;
+		}
+
+		/**
+		 * @return The status door-wise, of this cell.
+		 */
+		public IDoorStatus getDoorStatus() {
+			return doorStatus;
+		}
+
 		@Override
 		public /* @Nullable */LiquidOrPlant getLiquidOrPlant() {
 			return lop;
@@ -452,8 +463,10 @@ public interface IStackedGridElements extends Serializable {
 			final Object o = toDraw();
 			if (o == null) {
 				if (lop == null)
-					return door ? Constants.DOOR : gc.getEmpty();
+					return doorStatus.isDoor() ? Constants.DOOR : gc.getEmpty();
 				switch (lop.kind) {
+				case GRAVAS:
+					return gc.getGravas();
 				case GRASS:
 					return gc.getGrass();
 				case WATER:
@@ -541,7 +554,7 @@ public interface IStackedGridElements extends Serializable {
 		@Override
 		public TerrainKind getTerrainKind() {
 			if (lop == null) {
-				if (door)
+				if (doorStatus.isDoor())
 					return TerrainKind.DOOR;
 				else
 					return TerrainKind.EMPTY;
@@ -549,6 +562,9 @@ public interface IStackedGridElements extends Serializable {
 				switch (lop.kind) {
 				case GRASS:
 					return TerrainKind.GRASS;
+				case GRAVAS:
+					/* gravas behave exactly as empty, except for the symbol */
+					return TerrainKind.EMPTY;
 				case LAVA:
 				case MUD:
 					throw Utils.newImplementMeISE();

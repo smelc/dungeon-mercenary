@@ -11,12 +11,14 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.level.Level.DestroyKind;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -98,6 +100,7 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 			return new BombEvent<T>(game, bomb);
 
 		final Global glo = game.getGlobal();
+
 		final IAttackSolver<T> ias = new IAttackSolver.Skeleton<T, Bomb>(glo, bomb) {
 			@Override
 			public void solve() {
@@ -139,8 +142,17 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 							final IAnimateElement rider = stack.getRider();
 							if (rider != null)
 								doDamages(bomb, rider, damages, false);
+							final IDoorStatus ids = stack.getDoorStatus();
+							if (ids.isDoor()) {
+								level.destroy(global.detailRNG, DestroyKind.DOOR, close.x, close.y);
+								game.writeInInfoPanel(glo.messages.theDynamiteBlowsUp(DestroyKind.DOOR),
+										null);
+							}
 							continue;
 						case WALL:
+							level.destroy(global.detailRNG, DestroyKind.WALL, close.x, close.y);
+							game.writeInInfoPanel(glo.messages.theDynamiteBlowsUp(DestroyKind.WALL),
+									null);
 							continue;
 						}
 						throw Utils.newUnmatchedISE(map[close.x][close.y].getKind());

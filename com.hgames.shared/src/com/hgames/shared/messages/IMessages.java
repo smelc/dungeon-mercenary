@@ -16,6 +16,7 @@ import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
+import com.hgames.shared.level.Level.DestroyKind;
 import com.hgames.shared.monster.MKind;
 
 import squidpony.panel.IColoredString;
@@ -135,6 +136,8 @@ public interface IMessages {
 
 	public String youStartSwimming(boolean worriedAboutMetallicItems);
 
+	public String youBumpIntoTheClosedDoor();
+
 	public String depth(int depth);
 
 	/**
@@ -161,7 +164,7 @@ public interface IMessages {
 	 */
 	public String aStair(boolean down);
 
-	public String aDoor();
+	public String aDoor(boolean closed);
 
 	/**
 	 * @param you
@@ -193,6 +196,8 @@ public interface IMessages {
 	public String aChest(boolean open);
 
 	public String youStepOnGrass();
+
+	public String youStepOnRubble();
 
 	/**
 	 * @param level
@@ -436,6 +441,8 @@ public interface IMessages {
 	public String theBombGoesBOOM(Bomb b);
 
 	public String theDynamitesBlowKills(IAnimateElement killed);
+
+	public String theDynamiteBlowsUp(DestroyKind what);
 
 	public String cellSize(int cellSize);
 

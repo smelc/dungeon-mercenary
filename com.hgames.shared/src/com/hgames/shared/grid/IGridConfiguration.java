@@ -46,6 +46,8 @@ public interface IGridConfiguration extends Serializable {
 
 	public char getGrass();
 
+	public char getGravas();
+
 	public char getRawStair(boolean up);
 
 	public char getWall();
@@ -144,6 +146,11 @@ public interface IGridConfiguration extends Serializable {
 		@Override
 		public char getGrass() {
 			return Constants.GRASS;
+		}
+
+		@Override
+		public char getGravas() {
+			return Constants.GRAVAS;
 		}
 
 		@Override

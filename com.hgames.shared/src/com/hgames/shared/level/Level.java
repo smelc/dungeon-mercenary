@@ -37,20 +37,26 @@ import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IGridElement;
+import com.hgames.shared.gridelement.IKey;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.Kind;
 import com.hgames.shared.gridelement.ITorch;
 import com.hgames.shared.gridelement.LiquidOrPlant;
 import com.hgames.shared.gridelement.StepEffect;
 import com.hgames.shared.group.IGroup;
+import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
+import com.hgames.shared.move.BumpClosedDoorMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
@@ -242,7 +248,9 @@ public class Level<T> implements Serializable {
 		if (lg.placeStartingRack(depth))
 			placeStartingRack(lg, stable, iig);
 
-		placeItems(stable, items);
+		final List<Item> placedItems = placeItems(stable, items);
+
+		closeDoors(stable, detail, lg, gmap.pathBetweenStairs, placedItems);
 
 		/* For DijkstraMap and LOS */
 		rawMap[start.x][start.y] = config.getWall();
@@ -269,6 +277,8 @@ public class Level<T> implements Serializable {
 		final List<T> wallsBGColors = colors.getWalls(Layer.BG);
 		final List<T> emptyBGColors = colors.getEmptyBG();
 
+		final List<T> closedDoorsBG = colors.getClosedDoorsBG();
+
 		final int nbColors = wallsBGColors.size();
 
 		T currentColor = wallsBGColors.get(stable.nextInt(nbColors));
@@ -289,7 +299,21 @@ public class Level<T> implements Serializable {
 				}
 
 				switch (rms) {
-				case DOOR:
+				case DOOR: {
+					/*
+					 * Beware that the background of closed doors is changed
+					 * later on in 'closeDoors' (when called from the
+					 * constructor).
+					 */
+					final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[i][j];
+					final IDoorStatus ids = stack.getDoorStatus();
+					assert ids.isDoor();
+					if (ids.requiresKey()) {
+						backgroundColors[i][j] = stable.getRandomElement(closedDoorsBG);
+						monstersWalkables.add(Coord.get(i, j));
+						continue;
+					}
+				} //$FALL-THROUGH$
 				case EMPTY:
 				case GRASS:
 					backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
@@ -458,9 +482,13 @@ public class Level<T> implements Serializable {
 		case STACKABLE:
 			final IStackedGridElements.Stackable stackdest = (IStackedGridElements.Stackable) sgedest;
 			final IAnimateElement walking = stackdest.getWalker();
-			if (walking == null)
-				return new CanGoMoveResolution(stackdest.getOnFloor());
-			else
+			if (walking == null) {
+				final IDoorStatus ds = stackdest.getDoorStatus();
+				if (ds.isDoor() && ds.requiresKey())
+					return new BumpClosedDoorMoveResolution();
+				else
+					return new CanGoMoveResolution(stackdest.getOnFloor());
+			} else
 				return new BumpAnimateMoveResolution(walking);
 		case WALL:
 			final IStackedGridElements.Wall w = (IStackedGridElements.Wall) sgedest;
@@ -537,6 +565,31 @@ public class Level<T> implements Serializable {
 		 */
 		monster.getAttributes().wipeOutTemporaryEffects();
 		grid.killedJustNow(monster);
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum DestroyKind {
+		WALL, DOOR;
+	}
+
+	public void destroy(RNG detail, DestroyKind what, int x, int y) {
+		rawMap[x][y] = grid.getConfiguration().terpretni(RawMapSymbol.EMPTY);
+		{
+			final ILevelColors<T> levelColors = colorCenter.getLevelColors();
+			if (levelColors != null)
+				backgroundColors[x][y] = detail.getRandomElement(levelColors.getEmptyBG());
+		}
+		/* else should not happen */
+		switch (what) {
+		case DOOR:
+			break;
+		case WALL:
+			monstersWalkables.add(Coord.get(x, y));
+			break;
+		}
+		grid.destroy(what, x, y);
 	}
 
 	/**
@@ -698,8 +751,22 @@ public class Level<T> implements Serializable {
 				changes++;
 				final LiquidOrPlant lop = ((IStackedGridElements.Stackable) map[mapx][mapy])
 						.getLiquidOrPlant();
-				if (lop == null || LiquidOrPlant.WATERS.length <= lop.i) {
-					Global.logIfDebug(Tags.RENDER, "Unexpected state in updatePerlinSensitiveData");
+				if (lop == null)
+					continue;
+				switch (lop.kind) {
+				case GRASS:
+				case GRAVAS:
+				case MUD:
+					/* Not perlin affected */
+					continue;
+				case LAVA:
+				case SHALLOW_WATER:
+				case WATER:
+					/* Perlin affected */
+					break;
+				}
+				if (LiquidOrPlant.WATERS.length <= lop.i) {
+					Global.logIfDebug(Tags.RENDER, "Unexpected state in Level::updatePerlinSensitiveData");
 					continue;
 				}
 				if (lcs == null)
@@ -924,6 +991,10 @@ public class Level<T> implements Serializable {
 					lastBotLeftMapCellDrawn.y - layers.getNumberOfVerticalVisibleCells());
 	}
 
+	public T getBackgroundColor(int x, int y) {
+		return backgroundColors[x][y];
+	}
+
 	/**
 	 * @param c
 	 * @return The coordinate corresponding to {@code c}, according to the
@@ -990,10 +1061,10 @@ public class Level<T> implements Serializable {
 
 				switch (rms) {
 				case DOOR:
-					result[x][y] = new IStackedGridElements.Stackable(true);
+					result[x][y] = new IStackedGridElements.Stackable(new IDoorStatus.Impl(true, null));
 					continue;
 				case EMPTY:
-					result[x][y] = new IStackedGridElements.Stackable(null);
+					result[x][y] = new IStackedGridElements.Stackable(IDoorStatus.Impl.NO_DOOR);
 					continue;
 				case GRASS:
 					result[x][y] = new IStackedGridElements.Stackable(LiquidOrPlant.GRASSES[0]);
@@ -1302,8 +1373,9 @@ public class Level<T> implements Serializable {
 						item = null;
 				} else
 					item = null;
-				final IStackedGridElements.Wall novel = new IStackedGridElements.Wall(GridElements
-						.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item), null);
+				final IStackedGridElements.Wall novel = new IStackedGridElements.Wall(
+						GridElements.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item),
+						null);
 				grid.set(x, y, novel);
 				chests.add(walkable);
 				Global.log(SquidTags.GENERATION, "Placed a chest at " + x + "," + y + " containing "
@@ -1314,7 +1386,72 @@ public class Level<T> implements Serializable {
 		}
 	}
 
-	private void placeItems(RNG stable, Collection<? extends Item> items) {
+	private void closeDoors(RNG stable, RNG detail, LevelGenerator lg, Set<Coord> pathBetweenStairs,
+			List<Item> placedItems) {
+		int nb = lg.getNumberOfClosedDoors(depth);
+		if (nb <= 0)
+			/* Nothing to do */
+			return;
+
+		final List<Coord> doors = stable.shuffle(new ArrayList<>(grid.getDoors()));
+		if (doors.isEmpty())
+			/* Nothing to do */
+			return;
+
+		{
+			boolean dyn = false;
+
+			for (Item i : placedItems) {
+				if (i.getItemKind() != ItemKind.BOMB)
+					continue;
+				final Bomb b = (Bomb) i;
+				if (b.getBombKind() == BombKind.DYNAMITE) {
+					dyn = true;
+					break;
+				}
+			}
+
+			if (!dyn)
+				return;
+		}
+
+		final ILevelColors<T> levelColors = colorCenter.getLevelColors();
+		if (levelColors == null) {
+			Global.log(SquidTags.GENERATION,
+					"Cannot close doors, because level colors aren't available. Not closing doors.");
+			return;
+		}
+
+		final List<T> closedDoorsBG = levelColors.getClosedDoorsBG();
+		if (closedDoorsBG == null || closedDoorsBG.isEmpty()) {
+			Global.log(SquidTags.GENERATION,
+					"Cannot close doors, because there are no colors form them. Not closing doors.");
+			return;
+		}
+
+		final IStackedGridElements[][] sges = grid.getMap();
+		for (int i = 0; i < nb && !doors.isEmpty(); i++) {
+			final Coord door = doors.get(i);
+			if (pathBetweenStairs.contains(door))
+				continue;
+			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sges[door.x][door.y];
+			final IDoorStatus ids = stack.getDoorStatus();
+			assert ids.isDoor() && !ids.requiresKey();
+			/* Do not keep track of the key for now */
+			stack.setDoorStatus(new IDoorStatus.Impl(true, new IKey.Impl()));
+			backgroundColors[door.x][door.y] = detail.getRandomElement(closedDoorsBG);
+			Global.log(SquidTags.GENERATION, "Closed a door at " + door.x + "," + door.y);
+		}
+	}
+
+	/**
+	 * @param stable
+	 * @param items
+	 * @return The items that have been placed
+	 */
+	private List<Item> placeItems(RNG stable, Collection<? extends Item> items) {
+		final List<Item> result = new ArrayList<>(items.size());
+
 		final IStackedGridElements[][] map = grid.getMap();
 		final Iterator<? extends Item> it = items.iterator();
 		nextItem: while (it.hasNext()) {
@@ -1341,6 +1478,7 @@ public class Level<T> implements Serializable {
 					if (stack.getOnFloor() == null) {
 						final IStackedGridElements.Stackable novel = stack.add(null, null, null, next, null);
 						grid.set(c.x, c.y, novel);
+						result.add(next);
 						Global.log(SquidTags.GENERATION, "Placed a " + next + " at " + c);
 						continue nextItem;
 					} else {
@@ -1351,6 +1489,8 @@ public class Level<T> implements Serializable {
 				throw Utils.newUnmatchedISE(sge.getTerrainKind());
 			}
 		}
+
+		return result;
 	}
 
 	/**

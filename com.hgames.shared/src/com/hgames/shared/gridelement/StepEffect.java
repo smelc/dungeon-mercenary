@@ -69,12 +69,13 @@ public class StepEffect implements Serializable {
 			return;
 
 		switch (lop.kind) {
-		case GRASS:
+		case GRASS: {
 			if (1 < game.getCurrentLevel().getDepth())
 				/* Not a noob: don't spam */
 				return;
-			final int i = lop.i;
+
 			final IMessages msgs = game.getGlobal().messages;
+			final int i = lop.i;
 
 			final int level;
 			if (i == 0)
@@ -92,8 +93,13 @@ public class StepEffect implements Serializable {
 			else if (0 < level)
 				game.writeInInfoPanel(msgs.someoneSteppedOnGrass(level - 1), null);
 			return;
-		case LAVA:
+		}
+		case GRAVAS: {
+			final IMessages msgs = game.getGlobal().messages;
+			game.writeInInfoPanel(msgs.youStepOnRubble(), null);
 			return;
+		}
+		case LAVA:
 		case MUD:
 		case SHALLOW_WATER:
 		case WATER:
@@ -156,9 +162,8 @@ public class StepEffect implements Serializable {
 		if (lop != null) {
 			switch (lop.kind) {
 			case GRASS:
-				break;
+			case GRAVAS:
 			case LAVA:
-				break;
 			case MUD:
 				break;
 			case SHALLOW_WATER:

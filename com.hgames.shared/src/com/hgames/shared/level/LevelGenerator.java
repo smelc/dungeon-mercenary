@@ -73,6 +73,12 @@ public interface LevelGenerator {
 
 	/**
 	 * @param depth
+	 * @return The number of closed doors
+	 */
+	public int getNumberOfClosedDoors(int depth);
+
+	/**
+	 * @param depth
 	 * @return Whether to place a rack of items at the start.
 	 */
 	public boolean placeStartingRack(int depth);

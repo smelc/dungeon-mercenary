@@ -147,6 +147,12 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
+	public int getNumberOfClosedDoors(int depth) {
+		return depth == Level.STARTING_DEPTH ? 1
+				: (stable.nextBoolean() ? (stable.nextBoolean() ? 2 : 1) : 0);
+	}
+
+	@Override
 	public boolean placeStartingRack(int depth) {
 		return depth == Level.STARTING_DEPTH;
 	}

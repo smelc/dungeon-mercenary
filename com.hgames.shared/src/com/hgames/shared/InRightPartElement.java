@@ -1,6 +1,8 @@
 package com.hgames.shared;
 
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IInanimateElement.ChestStateWithCoord;
 import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IStackedGridElements;
@@ -36,11 +38,16 @@ public interface InRightPartElement {
 	 */
 	public static class DoorRPE implements InRightPartElement {
 
-		/* Unused for now I know, because I don't use the door's color */
 		public final IStackedGridElements.Stackable stack;
+		public final boolean closed;
+		public final IColor bgColor;
 
-		public DoorRPE(IStackedGridElements.Stackable stack) {
+		public DoorRPE(IStackedGridElements.Stackable stack, IColor bgColor) {
 			this.stack = stack;
+			final IDoorStatus ids = stack.getDoorStatus();
+			assert ids.isDoor();
+			this.closed = ids.requiresKey();
+			this.bgColor = bgColor;
 		}
 
 		@Override

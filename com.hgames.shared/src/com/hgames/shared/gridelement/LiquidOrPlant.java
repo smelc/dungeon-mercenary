@@ -28,6 +28,8 @@ public class LiquidOrPlant implements IColorProvider, Serializable {
 
 	public static final LiquidOrPlant[] GRASSES;
 
+	public static final LiquidOrPlant GRAVAS = new LiquidOrPlant(Kind.GRAVAS, 0);
+
 	public static final LiquidOrPlant[] SHALLOW_WATERS = new LiquidOrPlant[5];
 	public static final LiquidOrPlant[] WATERS = new LiquidOrPlant[SHALLOW_WATERS.length];
 
@@ -62,11 +64,12 @@ public class LiquidOrPlant implements IColorProvider, Serializable {
 	 * @author smelC
 	 */
 	public static enum Kind {
-		GRASS, LAVA, MUD, SHALLOW_WATER, WATER;
+		GRASS, @SuppressWarnings("hiding") GRAVAS, LAVA, MUD, SHALLOW_WATER, WATER;
 
 		public boolean isDeepWater() {
 			switch (this) {
 			case GRASS:
+			case GRAVAS:
 			case LAVA:
 			case MUD:
 			case SHALLOW_WATER:
