@@ -61,6 +61,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	@Override
 	public void create() {
+		Global.log(Tags.LIFE_CYCLE, "Receiving a CREATE event");
 		/*
 		 * Done in resize(), as a call to create() is always followed by a call
 		 * to resize(). This avoids creating a StartupScreen that gets disposed
@@ -103,6 +104,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	@Override
 	public void resize(int width, int height) {
+		Global.log(Tags.LIFE_CYCLE, "Receiving a RESIZE event");
 		if (screen == null) {
 			/* The initial call to resize(), right after create() */
 			final/* @Nullable */HProperties properties = ipd.getPreferences();
@@ -192,6 +194,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	@Override
 	public void resume() {
+		Global.log(Tags.LIFE_CYCLE, "Receiving a RESUME event");
 		if (screen != null)
 			screen.resume();
 	}

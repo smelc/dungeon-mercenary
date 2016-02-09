@@ -160,7 +160,7 @@ public class MapInputListener extends InputListener {
 		final int px = player.getX();
 		final int py = player.getY();
 
-		if (x == px && x == py || (player.toCoord().isAdjacent(Coord.get(x, y)))) {
+		if ((x == px && y == py) || (player.toCoord().isAdjacent(Coord.get(x, y)))) {
 			/* A click on the player */
 			touchUpOnPlayer(player);
 			return;

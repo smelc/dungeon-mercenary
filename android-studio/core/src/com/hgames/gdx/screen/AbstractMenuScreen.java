@@ -144,8 +144,9 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 
 	@Override
 	public void resume() {
-		if (buttonsPanel != null)
-			buttonsPanel.putAll(false, true);
+		// XXX CH Useless for dekstop and GWT. Was useful for Android ?
+		// if (buttonsPanel != null)
+		// buttonsPanel.putAll(false, true);
 	}
 
 	/**
