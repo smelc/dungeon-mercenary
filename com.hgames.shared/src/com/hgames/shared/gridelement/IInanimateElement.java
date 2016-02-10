@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.hgames.shared.InRightPartElement;
+import com.hgames.shared.TAndCoord;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.ChestColorProvider;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
@@ -357,14 +358,10 @@ public interface IInanimateElement extends IGridElement {
 	/**
 	 * @author smelC
 	 */
-	public static class ChestStateWithCoord implements InRightPartElement {
-
-		public final ChestState chest;
-		public final Coord c;
+	public static class ChestStateWithCoord extends TAndCoord<ChestState> implements InRightPartElement {
 
 		public ChestStateWithCoord(ChestState chest, Coord c) {
-			this.chest = chest;
-			this.c = c;
+			super(chest, c);
 		}
 
 		@Override
@@ -377,10 +374,8 @@ public interface IInanimateElement extends IGridElement {
 	/**
 	 * @author smelC
 	 */
-	public static class StairOrSpecialWithCoord implements InRightPartElement {
-
-		public final Kind kind;
-		public final Coord c;
+	public static class StairOrSpecialWithCoord extends TAndCoord<StairOrSpecialWithCoord.Kind>
+			implements InRightPartElement {
 
 		/**
 		 * @author smelC
@@ -404,8 +399,7 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		public StairOrSpecialWithCoord(Kind kind, Coord c) {
-			this.kind = kind;
-			this.c = c;
+			super(kind, c);
 		}
 
 		@Override

@@ -1,6 +1,7 @@
 package com.hgames.shared.item;
 
 import com.hgames.shared.InRightPartElement;
+import com.hgames.shared.TAndCoord;
 
 import squidpony.squidmath.Coord;
 
@@ -9,14 +10,10 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public class ItemWithCoord implements InRightPartElement {
-
-	public final Item item;
-	public final Coord coord;
+public class ItemWithCoord extends TAndCoord<Item> implements InRightPartElement {
 
 	public ItemWithCoord(Item item, Coord coord) {
-		this.item = item;
-		this.coord = coord;
+		super(item, coord);
 	}
 
 	@Override

@@ -335,7 +335,8 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		case ANIMATE_ELEMENT:
 			final IAnimateElement ae = (IAnimateElement) e;
 			if (!ae.getAttributes().discovered)
-				Global.log(Tags.GAME, "Showing an undiscovered (ninja I guess?) in the status panel. There's a bug.");
+				Global.log(Tags.GAME,
+						"Showing an undiscovered (ninja I guess?) in the status panel. There's a bug.");
 			putHealthBar(ae, x, y, width);
 			return true;
 		case DOOR: {
@@ -352,27 +353,26 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 			final HColorCenter<T> hcc = game.getColorCenter();
 
 			final IColoredString<T> buf = IColoredString.Impl.create();
+			final ChestStateWithCoord cswc = (ChestStateWithCoord) e;
 			/* The chest's symbol */
-			buf.append(((ChestStateWithCoord) e).chest.getSymbol(),
-					hcc.getColor(((ChestStateWithCoord) e).chest));
+			buf.append(cswc.t.getSymbol(), hcc.getColor(cswc.t));
 			buf.append(' ', null);
 			/* Some text */
-			buf.append(game.getGlobal().messages.aChest(((ChestStateWithCoord) e).chest.openedByPlayer()),
-					hcc.getWhite());
+			buf.append(game.getGlobal().messages.aChest(cswc.t.openedByPlayer()), hcc.getWhite());
 
 			return genericPut(null, x, y, width, buf);
 		}
 		case ITEM_WITH_COORD:
-			return putItem(((ItemWithCoord) e).item, x, y, width);
+			return putItem(((ItemWithCoord) e).t, x, y, width);
 		case STAIR_OR_SPECIAL_WITH_COORD: {
 			final IColoredString<T> buf = IColoredString.Impl.create();
 			final HColorCenter<T> hcc = game.getColorCenter();
 			final StairOrSpecialWithCoord stairOrSpecial = ((StairOrSpecialWithCoord) e);
-			buf.append(stairOrSpecial.kind.toChar(), hcc.getArchOrEscapeOrStairColor());
+			buf.append(stairOrSpecial.t.toChar(), hcc.getArchOrEscapeOrStairColor());
 			buf.append(' ', null);
 			String str = null;
 			final IMessages msgs = game.getGlobal().messages;
-			switch (stairOrSpecial.kind) {
+			switch (stairOrSpecial.t) {
 			case ARCH:
 				str = msgs.aSpecialStair(width, true);
 				break;
@@ -387,7 +387,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 				break;
 			}
 			if (str == null)
-				throw Utils.newUnmatchedISE(stairOrSpecial.kind);
+				throw Utils.newUnmatchedISE(stairOrSpecial.t);
 			buf.append(str, hcc.getWhite());
 			return genericPut(null, x, y, width, buf);
 		}
