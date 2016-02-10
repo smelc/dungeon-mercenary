@@ -97,17 +97,6 @@ public class GameInputProcessor implements InputProcessor {
 				return true;
 		}
 
-		if (ki.isEscape(character)) {
-			final IGameMenusManager mm = game.getMenusManager();
-			if (mm.isSomeMenuOpen()) {
-				mm.closeAnyMenu();
-				game.getRenderingNeeds().stage |= true;
-				return true;
-			} else
-				mm.openResumeSaveQuitMenu(Direction.NONE);
-			return false;
-		}
-
 		final Direction d = ki.getDirection(character);
 		if (!lost && d != null) {
 			/* Move, disallowed when 'lost' */
@@ -161,7 +150,27 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 		}
 
+		final IGameMenusManager mm = game.getMenusManager();
+		if (ki.isEscape(character)) {
+			if (mm.isSomeMenuOpen()) {
+				mm.closeAnyMenu();
+				game.getRenderingNeeds().stage |= true;
+			} else {
+				mm.openResumeSaveQuitMenu(Direction.NONE);
+			}
+			return true;
+		}
+
 		/* Unrecognized */
+		if (mm.isSomeMenuOpen()) {
+			if (mm.isSomeMenuOpen()) {
+				/* But a menu is open, close it */
+				mm.closeAnyMenu();
+				game.getRenderingNeeds().stage |= true;
+				return true;
+			}
+		}
+
 		return false;
 	}
 
