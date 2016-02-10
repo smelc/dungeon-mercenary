@@ -17,6 +17,7 @@ import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
+import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.team.ITeam;
@@ -91,6 +92,8 @@ public interface IStackedGridElements extends Serializable {
 	 * 's content.
 	 */
 	public LiquidOrPlant getLiquidOrPlant();
+
+	public boolean triggersTelepathy();
 
 	public Kind getKind();
 
@@ -459,6 +462,23 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
+		public boolean triggersTelepathy() {
+			if (walker != null && walker.triggersTelepathy())
+				return true;
+			if (rider != null && rider.triggersTelepathy())
+				return true;
+			if (below != null && below.triggersTelepathy())
+				return true;
+			if (onFloor != null && onFloor.isItem()) {
+				final Item i = (Item) onFloor;
+				final IRunics runics = i.getRunics();
+				if (runics != null && !runics.isEmpty())
+					return true;
+			}
+			return false;
+		}
+
+		@Override
 		public char toDraw(IGridConfiguration gc) {
 			final Object o = toDraw();
 			if (o == null) {
@@ -746,6 +766,16 @@ public interface IStackedGridElements extends Serializable {
 		@Override
 		public /* @Nullable */ LiquidOrPlant getLiquidOrPlant() {
 			return null;
+		}
+
+		@Override
+		public boolean triggersTelepathy() {
+			if (onRack == null)
+				return false;
+			else {
+				final IRunics runics = onRack.getRunics();
+				return runics != null && !runics.isEmpty();
+			}
 		}
 
 		@Override

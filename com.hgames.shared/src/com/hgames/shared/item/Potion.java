@@ -26,7 +26,8 @@ public interface Potion extends Item {
 	 * @author smelC
 	 */
 	public static enum PotionKind {
-		HEALTH, FURY, LIFE;
+		/* If you add a kind, consider extending getRandomOnes() below */
+		HEALTH, FURY, LIFE, TELEPATHY;
 
 		public char toDraw() {
 			switch (this) {
@@ -34,6 +35,8 @@ public interface Potion extends Item {
 			case LIFE:
 				return '♥';
 			case FURY:
+				return '♠';
+			case TELEPATHY:
 				return '♠';
 			}
 			throw Utils.newUnmatchedISE(this);
@@ -52,6 +55,13 @@ public interface Potion extends Item {
 				return new IColor.Impl(94, 0, 73);
 			case LIFE:
 				return new IColor.Impl(22, 205, 0);
+			case TELEPATHY:
+				// lighter
+				// return new IColor.Impl(44, 139, 205);
+				// middle
+				return new IColor.Impl(25, 75, 215);
+			// darker
+			// return new IColor.Impl(17, 28, 230);
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
@@ -60,8 +70,9 @@ public interface Potion extends Item {
 		 * @return The kind of potions that are generated really randomly.
 		 */
 		public static PotionKind[] getRandomOnes() {
-			final PotionKind[] result = new PotionKind[1];
+			final PotionKind[] result = new PotionKind[2];
 			result[0] = FURY;
+			result[1] = TELEPATHY;
 			return result;
 		}
 	}

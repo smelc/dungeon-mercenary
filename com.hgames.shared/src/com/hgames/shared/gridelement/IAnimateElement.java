@@ -94,6 +94,8 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 
 	public/* @Nullable */IWeapon getWielded();
 
+	public boolean triggersTelepathy();
+
 	/**
 	 * @return {@code this}' attributes.
 	 */
@@ -397,6 +399,11 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		}
 
 		@Override
+		public boolean triggersTelepathy() {
+			return !isDead() && getMonsterKind() != MKind.PLAYER;
+		}
+
+		@Override
 		public Kind getKind() {
 			return Kind.ANIMATE;
 		}
@@ -451,6 +458,9 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 
 		/** A flag that is initially {@code false} for ninjas. */
 		public boolean discovered;
+
+		/** Whether player is permanently telepathic */
+		public boolean telepathic = false;
 
 		public/* @Nullable */EnumMap<TemporaryEffectKind, TemporaryEffect> effects;
 
@@ -527,8 +537,21 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 			return 0 < getLevel(TemporaryEffectKind.BLOOD_LUST);
 		}
 
-		public void wipeOutTemporaryEffects() {
+		public boolean hasTelepathy() {
+			if (telepathic)
+				return true;
+			else
+				return 0 < getLevel(TemporaryEffectKind.TELEPATHY);
+		}
+
+		public void removeAllEffects() {
 			this.effects = null;
+		}
+
+		public void removeEffects(TemporaryEffectKind tek) {
+			if (effects == null)
+				return;
+			effects.remove(tek);
 		}
 	}
 

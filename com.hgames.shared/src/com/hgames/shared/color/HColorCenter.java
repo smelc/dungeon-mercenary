@@ -16,6 +16,7 @@ import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Potion;
+import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.messages.IDescriptions;
 
 import squidpony.IColorCenter;
@@ -70,6 +71,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 * @return The level colors, or {@code null} if not yet initialized.
 	 */
 	public/* @Nullable */ILevelColors<T> getLevelColors();
+
+	public List<T> getTelepathyLights();
 
 	/**
 	 * @return The color to paint the inside of buttons in {@code ButtonsPanel}
@@ -134,6 +137,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		protected final RNG detail;
 
+		protected final List<T> telepathyLights;
+
 		protected final T inventoryBorderColor;
 		protected final T inventoryBackgroundColor;
 
@@ -165,6 +170,15 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.detail = detail;
 
 			this.item = get(255, 246, 0);
+
+			this.telepathyLights = new ArrayList<T>(6);
+			{
+				final T base = get(PotionKind.TELEPATHY.toIColor());
+				final int abase = 100;
+				telepathyLights.add(setAlpha(base, abase));
+				for (int i = 1; i <= 5; i++)
+					telepathyLights.add(setAlpha(base, abase + (i * 10)));
+			}
 
 			this.inventoryBorderColor = get(30, 30, 30);
 			this.inventoryBackgroundColor = get(50, 50, 50, 217);
@@ -313,6 +327,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		@Override
+		public List<T> getTelepathyLights() {
+			return telepathyLights;
+		}
+
+		@Override
 		public T getButtonsInside() {
 			return get(30, 30, 30);
 		}
@@ -412,6 +431,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		 */
 		protected T addAllExceptAlpha(T c, int i) {
 			return get(getRed(c) + i, getGreen(c) + i, getBlue(c) + i);
+		}
+
+		protected T setAlpha(T c, int a) {
+			return get(getRed(c), getGreen(c), getBlue(c), a);
 		}
 
 		protected T getUniformNoAlpha(int i) {

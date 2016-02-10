@@ -1178,6 +1178,16 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youFeelNearbyCreaturesAndMagic() {
+		return "You can feel both nearby minds and magic";
+	}
+
+	@Override
+	public String youBecomePermanentlyTelepathic() {
+		return "You become permanently telepathic!";
+	}
+
+	@Override
 	public String theBombGoesBOOM(Bomb b) {
 		final BombKind bk = b.getBombKind();
 		switch (bk) {
@@ -1365,6 +1375,8 @@ public class EnglishMessages implements IMessages {
 			return "fury";
 		case LIFE:
 			return "life";
+		case TELEPATHY:
+			return "telepathy";
 		}
 		throw Utils.newUnmatchedISE(pKind);
 	}

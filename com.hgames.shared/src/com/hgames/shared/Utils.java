@@ -174,6 +174,26 @@ public class Utils {
 	/**
 	 * @author smelC
 	 */
+	public static enum Adjacency {
+		AROUND, EXACT
+	}
+
+	public static /* @Nullable */ Adjacency isAdjacent(Collection<? extends Coord> coords, int x, int y,
+			boolean considerExactAsAdjacent) {
+		final Coord xy = Coord.get(x, y);
+		if (considerExactAsAdjacent && coords.contains(xy))
+			return Adjacency.EXACT;
+
+		for (Coord coord : coords) {
+			if (coord.isAdjacent(xy))
+				return Adjacency.AROUND;
+		}
+		return null;
+	}
+
+	/**
+	 * @author smelC
+	 */
 	public static class CoordAndDistance {
 
 		public final Coord c;

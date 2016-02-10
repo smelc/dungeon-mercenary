@@ -24,6 +24,7 @@ import com.hgames.shared.SizeManager;
 import com.hgames.shared.Strings;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.Utils.Adjacency;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorProvider;
@@ -563,7 +564,7 @@ public class Level<T> implements Serializable {
 		 * affect the display of corpses otherwise (when debug is ON). And it is
 		 * anyway a good practice, in case the corpse is reused.
 		 */
-		monster.getAttributes().wipeOutTemporaryEffects();
+		monster.getAttributes().removeAllEffects();
 		grid.killedJustNow(monster);
 	}
 
@@ -623,6 +624,7 @@ public class Level<T> implements Serializable {
 		final IStackedGridElements[][] stackedElements = grid.getMap();
 
 		final boolean omniscient = global.omniscient;
+		final boolean telepathic = opts.telepathic;
 
 		final IGridConfiguration gridConfig = grid.getConfiguration();
 
@@ -633,6 +635,20 @@ public class Level<T> implements Serializable {
 			light = c == null ? null : colorCenter.get(c);
 		}
 
+		final Set<Coord> telepathyTriggers;
+		if (telepathic) {
+			telepathyTriggers = new HashSet<>(16);
+			for (int x = 0; x < width; x++) {
+				for (int y = 0; y < height; y++) {
+					final int mapx = x + leftX;
+					final int mapy = y + topY;
+					if (stackedElements[mapx][mapy].triggersTelepathy())
+						telepathyTriggers.add(Coord.get(mapx, mapy));
+				}
+			}
+		} else
+			telepathyTriggers = Collections.emptySet();
+
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final int mapx = x + leftX;
@@ -642,16 +658,27 @@ public class Level<T> implements Serializable {
 				final boolean visible = 0 < playersFOV[mapx][mapy] || omniscient;
 				final IStackedGridElements sge = stackedElements[mapx][mapy];
 				final boolean known = sge.seensBy().contains(opts.team);
-				if (visible || known) {
-					/* visible or known element */
-					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy]) : knownUnseenFow;
+				final /* @Nullable */ Adjacency adjacency = telepathic
+						? Utils.isAdjacent(telepathyTriggers, mapx, mapy, true) : null;
+				final boolean telepathyVisible = adjacency != null;
+				if (visible || known || telepathyVisible) {
+					/* visible or known or telepathyVisible element */
+					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy])
+							: (telepathyVisible ? colorCenter.getTransparent() : knownUnseenFow);
 					final/* @Nullable */IColorProvider icp = sge.getFGColorProvider();
 					/* Lights under fow */
-					if (icp instanceof IAnimateElement) {
-						final IColor luf = IAnimateElement.Util.getLightUnderFow((IAnimateElement) icp);
-						layers.lightsUnderFow[x][y] = luf == null ? null : colorCenter.get(luf);
-					} else
-						layers.lightsUnderFow[x][y] = null;
+					if (!visible && telepathyVisible) {
+						assert adjacency != null;
+						final List<T> tlights = colorCenter.getTelepathyLights();
+						layers.lightsUnderFow[x][y] = tlights.get(adjacency == Adjacency.EXACT ? 0
+								: (1 + global.detailRNG.nextInt(tlights.size() - 1)));
+					} else {
+						if (icp instanceof IAnimateElement) {
+							final IColor luf = IAnimateElement.Util.getLightUnderFow((IAnimateElement) icp);
+							layers.lightsUnderFow[x][y] = luf == null ? null : colorCenter.get(luf);
+						} else
+							layers.lightsUnderFow[x][y] = null;
+					}
 					/* Foreground */
 					{
 						layers.symColors[x][y] = colorCenter.getColor(icp);
@@ -667,7 +694,7 @@ public class Level<T> implements Serializable {
 						 * the character hence the color won't show up.
 						 */
 						final char fgSym;
-						if (visible || sge.isWall()) {
+						if (visible || telepathyVisible || sge.isWall()) {
 							/* visible or wall under fow */
 							fgSym = sge.toDraw(gridConfig);
 						} else {

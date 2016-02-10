@@ -304,6 +304,25 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.add(buf);
 				break;
 			}
+			case TELEPATHY: {
+				IColoredString<IColor> buf = IColoredString.Impl.create();
+				buf.append("This potion of ", null);
+				buf.append(encloser.presentPotionKind(pk), PotionKind.TELEPATHY.toIColor());
+				buf.append(
+						" is usually brewed by shamans and seers. Legends say that some tribes know how to make the effect of this potion permanent…",
+						null);
+				result.add(buf);
+				/* Jump a line */
+				result.add(IColoredString.Impl.<IColor> create());
+				buf = IColoredString.Impl.<IColor> create();
+				buf.append("Drinking it would make you ", null);
+				buf.append("aware of nearby creatures and magical items", POSITIVE);
+				buf.append(", beyond your usual field of view; during ", null);
+				buf.appendInt(TemporaryEffectKind.TELEPATHY.getDuration(), DURATION);
+				buf.append(" turns.", null);
+				result.add(buf);
+				break;
+			}
 			}
 			break;
 		}

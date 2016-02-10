@@ -1,7 +1,9 @@
 package com.hgames.shared.item;
 
 import com.hgames.shared.Game;
+import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.item.Potion.PotionActionKind;
@@ -83,6 +85,25 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 					null);
 			attrs.addTemporaryEffect(TemporaryEffectKind.FURY,
 					/* Use Fury.getDuration() */-1);
+			/* Required to put lights */
+			game.putMapsForPlayers(true);
+			return;
+		}
+		case TELEPATHY: {
+			final Attributes attrs = ae.getAttributes();
+			final Global glo = game.getGlobal();
+			game.writeInInfoPanel(glo.messages.youFeelNearbyCreaturesAndMagic(), null);
+			attrs.addTemporaryEffect(TemporaryEffectKind.TELEPATHY,
+					/* Use Telepathy.getDuration() */-1);
+			final int level = attrs.getLevel(TemporaryEffectKind.TELEPATHY);
+			if (level == 3) {
+				/* Good for you :-) */
+				attrs.telepathic = true;
+				final HColorCenter<U> hcc = game.getColorCenter();
+				game.writeInInfoPanel(glo.messages.youBecomePermanentlyTelepathic(),
+						hcc.get(PotionKind.TELEPATHY.toIColor()));
+				attrs.removeEffects(TemporaryEffectKind.TELEPATHY);
+			}
 			/* Require to put lights */
 			game.putMapsForPlayers(true);
 			return;

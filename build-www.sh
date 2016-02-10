@@ -17,17 +17,16 @@ run cd ..
 run cp com.hgames.gdx.html/pack -R $DEST
 run mv $DEST/pack $DEST/$DEST_DIR
 
-ECLIPSE_PROJ=hgames-translate
-if [ -e $ECLIPSE_PROJ ]
+TRANSLATION_SRC=hgames-translate
+if [ -e $TRANSLATION_SRC ]
 then
-	run rm $ECLIPSE_PROJ -rf
+	run rm $TRANSLATION_SRC -rf
 fi
-run mkdir $ECLIPSE_PROJ
-run mkdir -p $ECLIPSE_PROJ/
-run cp com.hgames.shared/{.project,.classpath} $ECLIPSE_PROJ/.
-run cp com.hgames.shared/src -R $ECLIPSE_PROJ/.
-run tar -czf www/$ECLIPSE_PROJ.tgz $ECLIPSE_PROJ
-run rm -R $ECLIPSE_PROJ
+run mkdir $TRANSLATION_SRC
+run mkdir -p $TRANSLATION_SRC
+run cp com.hgames.shared/src/com/hgames/shared/messages/{I,English}Messages.java $TRANSLATION_SRC/.
+run tar -czf www/$TRANSLATION_SRC.tgz $TRANSLATION_SRC
+run rm -R $TRANSLATION_SRC
 
 run ./build-www-no-game.sh
 

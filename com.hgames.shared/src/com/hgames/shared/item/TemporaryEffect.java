@@ -79,12 +79,14 @@ public class TemporaryEffect implements Serializable {
 	 * @author smelC
 	 */
 	public static enum TemporaryEffectKind {
-		BLOOD_LUST, FURY, PARALYSIS, PROTECTION, POISON;
+		BLOOD_LUST, FURY, PARALYSIS, PROTECTION, POISON, TELEPATHY;
 
 		public int getDuration() {
 			switch (this) {
 			case FURY:
 				return 10;
+			case TELEPATHY:
+				return 50;
 			case BLOOD_LUST:
 			case PROTECTION:
 			case PARALYSIS:

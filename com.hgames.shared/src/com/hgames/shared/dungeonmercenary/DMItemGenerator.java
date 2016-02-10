@@ -53,8 +53,9 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			 * kewwwwlll
 			 */
 			result.add(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE));
-			result.add(Bomb.Impl.unplantedBomb(BombKind.PARALYSIS));
-			result.add(Bomb.Impl.unplantedBomb(BombKind.POISON));
+
+			/* The same goes for telepathyyyyyyyyyy */
+			result.add(new Potion.Impl(PotionKind.TELEPATHY, 1));
 
 			/* There's always a fancy (i.e. non boost) runic at level 1 */
 			result.add(new IRunic.Impl(1, stable.getRandomElement(IRunic.Util.NON_VANILLAS)));
@@ -81,8 +82,8 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 
 		/* -2/+2 variation */
 		final int off = stable.nextInt(3);
-		/* nb items: 4 + [-2,+2] */
-		final int nbItems = stable.nextInt(4 + (stable.nextBoolean() ? -off : off));
+		/* nb items: 5 + [-2,+2] */
+		final int nbItems = stable.nextInt(5 + (stable.nextBoolean() ? -off : off));
 
 		for (int i = 0; i < nbItems; i++) {
 			Item next = null;

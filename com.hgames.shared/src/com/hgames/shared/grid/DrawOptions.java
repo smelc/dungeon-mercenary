@@ -27,17 +27,20 @@ public class DrawOptions {
 	public final int paralysis;
 	/** The level of poisoning of {@link #pov}. {@code 0} if none. */
 	public final int poisoning;
+	/** Whether {@link #pov} is telepathic. */
+	public final boolean telepathic;
 
 	/** Whether {@link #pov} is in (deep) water */
 	private final boolean inWater;
 
 	private DrawOptions(Coord pov, ITeam team, int infuriation, int paralysis, int poisoning,
-			boolean inWater) {
+			boolean telepathic, boolean inWater) {
 		this.pov = pov;
 		this.team = team;
 		this.infuriation = infuriation;
 		this.paralysis = paralysis;
 		this.poisoning = poisoning;
+		this.telepathic = telepathic;
 		this.inWater = inWater;
 	}
 
@@ -92,7 +95,8 @@ public class DrawOptions {
 			if (inWater == null)
 				throw Utils.newUnmatchedISE(tk);
 		}
+		final boolean telepathic = ae.getAttributes().hasTelepathy();
 		return new DrawOptions(c, ae.getTeam(), attrs.getFuryLevel(), attrs.getParalysisLevel(),
-				attrs.getPoisoningLevel(), inWater);
+				attrs.getPoisoningLevel(), telepathic, inWater);
 	}
 }

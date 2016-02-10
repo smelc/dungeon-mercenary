@@ -438,6 +438,13 @@ public interface IMessages {
 	 */
 	public String forgettingAllYourWoundsYouEnterARagingFury();
 
+	/**
+	 * @return The text displayed when a potion of telepathy is drunk.
+	 */
+	public String youFeelNearbyCreaturesAndMagic();
+
+	public String youBecomePermanentlyTelepathic();
+
 	public String theBombGoesBOOM(Bomb b);
 
 	public String theDynamitesBlowKills(IAnimateElement killed);
