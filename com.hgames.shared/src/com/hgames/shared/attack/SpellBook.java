@@ -5,8 +5,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 
-
-
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell.SpellKind;
 
@@ -42,7 +40,7 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
-	public/*@Nullable*/ISpell getSpell(SpellKind sk) {
+	public/* @Nullable */ISpell getSpell(SpellKind sk) {
 		return spells.get(sk);
 	}
 
@@ -63,9 +61,14 @@ public class SpellBook implements Serializable {
 		return this;
 	}
 
-	public void tickTurn() {
+	/**
+	 * @return Whether something changed.
+	 */
+	public boolean tickTurn() {
+		boolean result = false;
 		for (ISpell s : spells.values())
-			s.tickTurn();
+			result |= s.tickTurn();
+		return result;
 	}
 
 	@Override

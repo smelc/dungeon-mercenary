@@ -1,16 +1,21 @@
 package com.hgames.shared.item;
 
 import java.io.Serializable;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
 
 import com.hgames.shared.Global;
+import com.hgames.shared.Pair;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.IColor;
+import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.item.Potion.PotionKind;
 
 /**
- * A temporary effect. This class handles that temporary effects can stack, but,
+ * A temporary effect. This class handles temporary effects that stack, but,
  * contrary to brogue, the stacked effects keep their own durations.
  * 
  * @author smelC
@@ -19,7 +24,8 @@ public class TemporaryEffect implements Serializable {
 
 	protected final TemporaryEffectKind kind;
 
-	protected final List<Integer> inProgress;
+	/** First in in the remaining turns, second int is the initial duration */
+	protected final List<Pair<Integer, Integer>> inProgress;
 
 	private static final long serialVersionUID = 2530324338275279071L;
 
@@ -31,21 +37,27 @@ public class TemporaryEffect implements Serializable {
 	 */
 	public TemporaryEffect(TemporaryEffectKind kind, int duration) {
 		this.kind = kind;
-		this.inProgress = new LinkedList<Integer>();
+		this.inProgress = new LinkedList<>();
 		final int nbTurns = duration < 0 ? kind.getDuration() : duration;
 		if (0 < nbTurns)
-			this.inProgress.add(nbTurns);
+			this.inProgress.add(Pair.of(nbTurns, nbTurns));
 	}
 
-	public void tickTurn() {
-		final ListIterator<Integer> it = inProgress.listIterator();
+	/**
+	 * @return Whether something changed.
+	 */
+	public boolean tickTurn() {
+		final ListIterator<Pair<Integer, Integer>> it = inProgress.listIterator();
+		boolean change = false;
 		while (it.hasNext()) {
-			final Integer next = it.next();
+			change |= true;
+			final Pair<Integer, Integer> next = it.next();
 			it.remove();
-			if (1 < next)
-				it.add(next - 1);
+			if (1 < next.fst)
+				it.add(Pair.of(next.fst - 1, next.snd));
 		}
 		assert !inProgress.contains(0);
+		return change;
 	}
 
 	/**
@@ -54,7 +66,8 @@ public class TemporaryEffect implements Serializable {
 	 *            {@link TemporaryEffectKind#getDuration()} must be used.
 	 */
 	public void addNewEffect(int duration) {
-		this.inProgress.add(duration < 0 ? kind.getDuration() : duration);
+		final int d = duration < 0 ? kind.getDuration() : duration;
+		this.inProgress.add(Pair.of(d, d));
 	}
 
 	/**
@@ -62,13 +75,17 @@ public class TemporaryEffect implements Serializable {
 	 */
 	public int nbActive() {
 		int result = 0;
-		for (Integer i : inProgress) {
-			if (i <= 0)
+		for (Pair<Integer, Integer> p : inProgress) {
+			if (p.fst <= 0)
 				Global.log(Tags.GAME, "Harmless but unexpected state in " + getClass().getSimpleName());
 			else
 				result++;
 		}
 		return result;
+	}
+
+	public List<Pair<Integer, Integer>> getInProgress() {
+		return Collections.unmodifiableList(inProgress);
 	}
 
 	public TemporaryEffectKind getKind() {
@@ -94,6 +111,37 @@ public class TemporaryEffect implements Serializable {
 				throw new IllegalStateException("getDuration() should not be called on " + this);
 			}
 			throw Utils.newUnmatchedISE(this);
+		}
+
+		public /* @Nullable */ IColor toColor(int level) {
+			if (level == 0)
+				return null;
+
+			IColor base = null;
+
+			switch (this) {
+			case BLOOD_LUST:
+			case PROTECTION:
+				return null;
+			case FURY:
+				base = PotionKind.FURY.toIColor(); // new IColor.Impl(255, 0, 0, 0);
+				break;
+			case PARALYSIS:
+				base = RunicKind.PARALYSIS.getColor();
+				break;
+			case POISON:
+				base = RunicKind.POISON.getColor();
+				break;
+			case TELEPATHY:
+				base = PotionKind.TELEPATHY.toIColor();
+				break;
+			}
+
+			if (base == null)
+				throw Utils.newUnmatchedISE(this);
+
+			final int opacity = Math.min(255, 50 + (level * 25));
+			return IColor.Impl.setAlpha(base, opacity);
 		}
 	}
 

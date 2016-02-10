@@ -7,6 +7,7 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.gridelement.IStackedGridElements.TerrainKind;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.team.ITeam;
 
@@ -46,14 +47,12 @@ public class DrawOptions {
 
 	public/* @Nullable */IColor getLighting() {
 		final List<IColor> colors = Utils.newArrayListWithCapacity(1);
-		if (infuriation != 0) {
-			final int opacity = Math.min(255, 50 + (infuriation * 25));
-			colors.add(new IColor.Impl(255, 0, 0, opacity));
-		}
+		if (infuriation != 0)
+			colors.add(TemporaryEffectKind.FURY.toColor(infuriation));
 		if (paralysis != 0)
-			colors.add(IAnimateElement.Util.getSomeLight(paralysis, true));
+			colors.add(TemporaryEffectKind.PARALYSIS.toColor(paralysis));
 		if (poisoning != 0)
-			colors.add(IAnimateElement.Util.getSomeLight(poisoning, false));
+			colors.add(TemporaryEffectKind.POISON.toColor(poisoning));
 		if (inWater)
 			colors.add(new IColor.Impl(58, 178, 255, 125));
 		switch (colors.size()) {

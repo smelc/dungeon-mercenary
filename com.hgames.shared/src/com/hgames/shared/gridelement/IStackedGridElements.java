@@ -17,6 +17,7 @@ import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
+import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
@@ -770,12 +771,20 @@ public interface IStackedGridElements extends Serializable {
 
 		@Override
 		public boolean triggersTelepathy() {
-			if (onRack == null)
-				return false;
-			else {
+			if (onRack != null) {
 				final IRunics runics = onRack.getRunics();
-				return runics != null && !runics.isEmpty();
+				if (runics != null && !runics.isEmpty())
+					return true;
 			}
+
+			final ChestState cs = ge.getChestState();
+			if (cs != null && cs.item != null) {
+				final IRunics runics = cs.item.getRunics();
+				if (runics != null && !runics.isEmpty())
+					return true;
+			}
+
+			return false;
 		}
 
 		@Override

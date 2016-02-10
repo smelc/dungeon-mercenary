@@ -85,6 +85,8 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 					null);
 			attrs.addTemporaryEffect(TemporaryEffectKind.FURY,
 					/* Use Fury.getDuration() */-1);
+			/* To show status bar of fury */
+			game.putStatusPanel(true, false);
 			/* Required to put lights */
 			game.putMapsForPlayers(true);
 			return;
@@ -104,7 +106,9 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 						hcc.get(PotionKind.TELEPATHY.toIColor()));
 				attrs.removeEffects(TemporaryEffectKind.TELEPATHY);
 			}
-			/* Require to put lights */
+			/* To show status bar of telepathy */
+			game.putStatusPanel(true, false);
+			/* Required to put lights */
 			game.putMapsForPlayers(true);
 			return;
 		}

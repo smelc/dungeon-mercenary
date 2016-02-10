@@ -626,21 +626,21 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		if (current == null)
 			return;
 
-		putRightPartInStatusPanel();
+		putStatusPanel(true, true);
 		apply(new RenderingNeeds(false, false, true, false));
 
 		/*
 		 * We tick the player's turn before its turn, like monsters (see
 		 * MonsterTurnEvent)
 		 */
-		final boolean affectedByPoison = IAnimateElement.Util.tickTurn(ae);
-		if (affectedByPoison) {
-			apply(new RenderingNeeds(false, false, /* in doubt */true, true));
+		final boolean change = IAnimateElement.Util.tickTurn(ae);
+		if (change) {
 			if (ae.isDead()) {
 				writeInInfoPanel(global.messages.theFooDiesOfPoisoning(ae), colorCenter.getMessagesRedish());
 				if (current != null)
 					current.killedJustNow(ae);
 			}
+			apply(new RenderingNeeds(false, false, /* in doubt */true, true));
 		}
 
 		if (ae.getAttributes().isParalyzed()) {

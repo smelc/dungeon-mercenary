@@ -22,6 +22,7 @@ import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level.DestroyKind;
 import com.hgames.shared.monster.MKind;
 
@@ -1179,7 +1180,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youFeelNearbyCreaturesAndMagic() {
-		return "You can feel both nearby minds and magic";
+		return "You can feel the minds of nearby creatures and the magic from nearby items";
 	}
 
 	@Override
@@ -1307,6 +1308,25 @@ public class EnglishMessages implements IMessages {
 		result.append(end);
 		result.append(" bomb");
 		return result.toString();
+	}
+
+	@Override
+	public String presentEffectKind(TemporaryEffectKind tek) {
+		switch (tek) {
+		case BLOOD_LUST:
+			return "blood lust";
+		case FURY:
+			return "fury";
+		case PARALYSIS:
+			return "paralysis";
+		case POISON:
+			return "poison";
+		case PROTECTION:
+			return "protection";
+		case TELEPATHY:
+			return "telepathy";
+		}
+		throw Utils.newUnmatchedISE(tek);
 	}
 
 	protected final String presentItemUsingType(Item ik) {

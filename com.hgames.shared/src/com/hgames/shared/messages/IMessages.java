@@ -16,6 +16,7 @@ import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level.DestroyKind;
 import com.hgames.shared.monster.MKind;
 
@@ -514,5 +515,7 @@ public interface IMessages {
 	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak);
 
 	public String presentArmorActionKind(ArmorActionKind aak);
+
+	public String presentEffectKind(TemporaryEffectKind tek);
 
 }

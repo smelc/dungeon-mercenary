@@ -1,13 +1,18 @@
 package com.hgames.shared.gridelement;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 
 import com.hgames.shared.AIState;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.InRightPartElement;
+import com.hgames.shared.Pair;
 import com.hgames.shared.Tags;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.attack.ISpell;
@@ -17,7 +22,6 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.group.IGroup;
-import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.TemporaryEffect;
@@ -153,26 +157,16 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 				return null;
 			else {
 				final Attributes attrs = ae.getAttributes();
-				final IColor paralysisLight = getSomeLight(attrs.getParalysisLevel(), true);
-				final IColor poisonLight = getSomeLight(attrs.getPoisoningLevel(), false);
+				final IColor paralysisLight = TemporaryEffectKind.PARALYSIS
+						.toColor(attrs.getParalysisLevel());
+				final IColor poisonLight = TemporaryEffectKind.POISON.toColor(attrs.getPoisoningLevel());
 				return IColor.Impl.mean(paralysisLight, poisonLight);
-			}
-		}
-
-		public static/* @Nullable */IColor getSomeLight(int level, boolean paralysisOrPoisong) {
-			if (level == 0)
-				return null;
-			else {
-				final IColor base = (paralysisOrPoisong ? RunicKind.PARALYSIS : RunicKind.POISON).getColor();
-				final int opacity = Math.min(255, 50 + (level * 25));
-				return IColor.Impl.setAlpha(base, opacity);
 			}
 		}
 
 		/**
 		 * @param ae
-		 * @return {@code true} if {@code ae}'s life decreased, because of
-		 *         poisoning.
+		 * @return {@code true} if something changed.
 		 */
 		public static boolean tickTurn(IAnimateElement ae) {
 			final Attributes attrs = ae.getAttributes();
@@ -185,8 +179,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 					wounded = true;
 				} else
 					wounded = false;
-				attrs.tickTurn();
-				return wounded;
+				return attrs.tickTurn() || wounded;
 			} else
 				return false;
 		}
@@ -479,15 +472,18 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 
 		/**
 		 * Records that a turn is being done.
+		 * 
+		 * @return If something changed
 		 */
-		private void tickTurn() {
+		private boolean tickTurn() {
+			boolean change = false;
 			if (spellBook != null)
-				spellBook.tickTurn();
+				change |= spellBook.tickTurn();
 			if (effects != null) {
-				for (TemporaryEffect te : effects.values()) {
-					te.tickTurn();
-				}
+				for (TemporaryEffect te : effects.values())
+					change |= te.tickTurn();
 			}
+			return change;
 		}
 
 		/**
@@ -552,6 +548,43 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 			if (effects == null)
 				return;
 			effects.remove(tek);
+		}
+
+		public final List<Effect> toEffects() {
+			if (effects == null)
+				return Collections.emptyList();
+			else {
+				final List<Effect> result = new ArrayList<>(4);
+				for (Map.Entry<TemporaryEffectKind, TemporaryEffect> entry : effects.entrySet()) {
+					final TemporaryEffectKind tek = entry.getKey();
+					for (Pair<Integer, Integer> pair : entry.getValue().getInProgress())
+						result.add(new Effect(tek, pair.fst, pair.snd));
+				}
+				return result;
+			}
+		}
+
+		/**
+		 * @author smelC
+		 */
+		public class Effect {
+
+			public final TemporaryEffectKind tek;
+			public final int remaining;
+			public final int duration;
+
+			public Effect(TemporaryEffectKind tek, int remaining, int duration) {
+				this.tek = tek;
+				this.remaining = remaining;
+				assert remaining <= duration;
+				this.duration = duration;
+			}
+
+			@Override
+			public String toString() {
+				return tek + ": " + remaining + "/" + duration;
+			}
+
 		}
 	}
 

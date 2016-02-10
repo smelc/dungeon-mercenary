@@ -32,7 +32,10 @@ public interface ISpell extends Serializable {
 
 	public boolean ready();
 
-	public void tickTurn();
+	/**
+	 * @return If something changed.
+	 */
+	public boolean tickTurn();
 
 	/**
 	 * @author smelC
@@ -111,9 +114,12 @@ public interface ISpell extends Serializable {
 		}
 
 		@Override
-		public void tickTurn() {
-			if (0 < cooldown)
+		public boolean tickTurn() {
+			if (0 < cooldown) {
 				cooldown--;
+				return true;
+			} else
+				return false;
 		}
 
 		@Override

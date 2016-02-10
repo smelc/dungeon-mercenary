@@ -98,14 +98,16 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		 * We tick the monster's turn before its turn, like players (see
 		 * Game#prePlayerTurn)
 		 */
-		final boolean affectedByPoison = IAnimateElement.Util.tickTurn(monster);
-		if (affectedByPoison && monster.isDead()) {
+		final boolean change = IAnimateElement.Util.tickTurn(monster);
+		if (change) {
 			game.apply(new RenderingNeeds(false, false, true, false));
-			/* Required to make the monster disappear */
-			game.putMapsForPlayers(true);
-			game.writeInInfoPanel(game.getGlobal().messages.theFooDiesOfPoisoning(monster), null);
-			level.killedJustNow(monster);
-			return;
+			if (monster.isDead()) {
+				/* Required to make the monster disappear */
+				game.putMapsForPlayers(true);
+				game.writeInInfoPanel(game.getGlobal().messages.theFooDiesOfPoisoning(monster), null);
+				level.killedJustNow(monster);
+				return;
+			}
 		}
 
 		if (IAnimateElement.Util.isParalyzed(monster))

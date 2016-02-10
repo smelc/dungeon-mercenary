@@ -1,5 +1,6 @@
 package com.hgames.gdx.panel;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -30,6 +31,7 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimateElement.Attributes.Effect;
 import com.hgames.shared.gridelement.IInanimateElement.ChestStateWithCoord;
 import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.item.Item;
@@ -136,7 +138,29 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		}
 
 		final int offset = usePowerButton() ? 2 : 0;
-		putHealthBar(player, offset, 0, playerWidth);
+
+		int y = 0;
+		putHealthBar(player, offset, y, playerWidth);
+		y++;
+
+		if (gridHeight == 1)
+			return;
+
+		final Iterator<Effect> effects = player.getAttributes().toEffects().iterator();
+		final T black = game.getColorCenter().getBlack();
+
+		while (y < gridHeight) {
+			if (effects.hasNext()) {
+				final boolean put = putPlayerEffect(effects.next(), offset, y, playerWidth);
+				if (put)
+					y++;
+			} else {
+				/* Clear, in case there was an effect before */
+				for (int i = 0; offset + i < playerWidth; i++)
+					put(offset + i, y, ' ', black, black);
+				y++;
+			}
+		}
 	}
 
 	@Override
@@ -316,6 +340,22 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 				Global.log(Tags.STATUS, "Cannot display " + next
 						+ " in status panel, its text is too wide. This is not a bug.");
 		}
+	}
+
+	private boolean putPlayerEffect(Effect next, int x, int y, int nbCells) {
+		if (next.remaining <= 0)
+			return false;
+		final List<T> colors = new ArrayList<T>(2);
+		{
+			final IColor light = IColor.Impl.setAlpha(next.tek.toColor(1), 255);
+			final IColor heavy = IColor.Impl.blackify(light, 50);
+			final HColorCenter<T> hcc = game.getColorCenter();
+			colors.add(hcc.get(light));
+			colors.add(hcc.get(heavy));
+		}
+		return putBar(x, y, colors, next.remaining, next.duration,
+				IColoredString.Impl.<T> create(game.getGlobal().messages.presentEffectKind(next.tek), null),
+				nbCells);
 	}
 
 	/**
@@ -530,21 +570,99 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 			/* We're initializing */
 			return;
 
-		final List<T> colors = levelColors.getHealths();
+		putBarBG(x, y, levelColors.getHealths(), ae.getHealth(), ae.getFullHealth(), nbCells);
 
-		final float fullHealth = ae.getFullHealth();
-		final float health = ae.getHealth();
-		final float healthPerCell = fullHealth / nbCells;
+		final IColorCenter<T> icc = game.getColorCenter();
+
+		if (ae.isPlayer()) {
+			final String healthString = game.getGlobal().messages.health();
+			final int hl = healthString.length();
+			final int l = hl + 2;
+			if (l <= nbCells || 3 <= nbCells)
+				putFG(x + (l <= nbCells ? ((nbCells - hl) / 2) : 1), y,
+						l <= nbCells ? healthString : String.valueOf(ae.getSymbol()), icc.getWhite());
+		} else {
+			/* A monster */
+			String name = game.getGlobal().messages.presentMonsterKind(ae.getMonsterKind());
+			if (nbCells < name.length()) {
+				name = name.substring(0, nbCells - 1);
+				name += '…';
+			}
+			putFG(x + ((nbCells - name.length()) / 2), y, name, icc.getWhite());
+		}
+	}
+
+	private boolean putBar(int x, int y, List<T> colors, float current, float full, IColoredString<T> display,
+			int nbCells) {
+		if (colors.size() < 2)
+			return false;
+
+		putBarBG(x, y, colors, current, full, nbCells);
+		final int len = display.length();
+		if (len == 0)
+			/* kind of */
+			return true;
+
+		final int len_;
+		final IColoredString<T> cs;
+		if (len <= nbCells) {
+			len_ = len;
+			cs = display;
+		} else {
+			/* Test is too long, we need to cut it */
+			len_ = nbCells;
+			/* valid because of test on 'len == 0' above */
+			final IColoredString<T> clone = IColoredString.Impl.create();
+			clone.append(display);
+			clone.setLength(nbCells - 1);
+			clone.append("…", display.lastColor());
+			cs = clone;
+		}
+		assert len_ <= len && len_ <= nbCells;
+		final int start = x + ((nbCells - len_) / 2);
+		putFG(start, y, cs);
+		if (len < nbCells) {
+			/*
+			 * We need to put extra spaces, to avoid glitches when longer text
+			 * was being shown before.
+			 */
+			/* Putting before */
+			for (int i = x; i < start; i++)
+				putFG(i, y, ' ');
+			/* Putting after */
+			for (int i = start + len_; i < nbCells; i++)
+				putFG(i, y, ' ');
+		}
+		return true;
+	}
+
+	/**
+	 * @param x
+	 *            The x-position to start.
+	 * @param y
+	 *            The y-position.
+	 * @param colors
+	 *            The colors to use. Must NOT be empty. First color is the
+	 *            'full' one, usually the lightest one.
+	 * @param current
+	 *            The value of the effect being considered, now.
+	 * @param full
+	 *            The maximum that {@code current} could be.
+	 * @param nbCells
+	 *            The number of cells that the bar can span, X-wise.
+	 */
+	private void putBarBG(int x, int y, List<T> colors, float current, float full, int nbCells) {
+		final float healthPerCell = full / nbCells;
 
 		for (int i = 0; i < nbCells; i++) {
 			final float min = i * healthPerCell;
 			final float max = min + healthPerCell;
 			final T color;
-			if (health < min) {
+			if (current < min) {
 				/* lifeless color */
 				color = colors.get(colors.size() - 1);
-			} else if (min <= health && health <= max) {
-				if (health == max)
+			} else if (min <= current && current <= max) {
+				if (current == max)
 					/* lifefull color */
 					color = colors.get(0);
 				else {
@@ -567,30 +685,11 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 					color = colors.get(rolls);
 				}
 			} else {
-				assert max < health;
+				assert max < current;
 				/* lifefull color */
 				color = colors.get(0);
 			}
 			putBG(x + i, y, color);
-		}
-
-		final IColorCenter<T> icc = game.getColorCenter();
-
-		if (ae.isPlayer()) {
-			final String healthString = game.getGlobal().messages.health();
-			final int hl = healthString.length();
-			final int l = hl + 2;
-			if (l <= nbCells || 3 <= nbCells)
-				putFG(x + (l <= nbCells ? ((nbCells - hl) / 2) : 1), y,
-						l <= nbCells ? healthString : String.valueOf(ae.getSymbol()), icc.getWhite());
-		} else {
-			/* A monster */
-			String name = game.getGlobal().messages.presentMonsterKind(ae.getMonsterKind());
-			if (nbCells < name.length()) {
-				name = name.substring(0, nbCells - 1);
-				name += '…';
-			}
-			putFG(x + ((nbCells - name.length()) / 2), y, name, icc.getWhite());
 		}
 	}
 
