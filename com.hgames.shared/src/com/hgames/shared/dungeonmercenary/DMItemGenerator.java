@@ -14,8 +14,8 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemCategory;
+import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
-import com.hgames.shared.item.Potions;
 import com.hgames.shared.level.Level;
 
 import squidpony.SquidTags;
@@ -44,7 +44,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		 */
 		if (depth == Level.STARTING_DEPTH || (depth == Level.STARTING_DEPTH + 1 && stable.nextInt(2) == 0)
 				|| stable.nextInt(3) == 0) {
-			result.add(Potions.newPotion(PotionKind.LIFE, 1));
+			result.add(new Potion.Impl(PotionKind.LIFE, 1));
 		}
 
 		if (depth == Level.STARTING_DEPTH) {
@@ -77,7 +77,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		}
 
 		/* There's always a potion of health per level */
-		result.add(Potions.newPotion(PotionKind.HEALTH, 1));
+		result.add(new Potion.Impl(PotionKind.HEALTH, 1));
 
 		/* -2/+2 variation */
 		final int off = stable.nextInt(3);

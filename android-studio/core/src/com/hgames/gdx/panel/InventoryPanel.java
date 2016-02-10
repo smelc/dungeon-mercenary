@@ -12,9 +12,9 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.item.Bomb.BombKind;
-import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.InventoryItemDisplay;
@@ -22,7 +22,6 @@ import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
-import com.hgames.shared.item.Potions;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -108,7 +107,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 		case POTION:
 			/* Because potions are used one at a time */
 			/* Works because we don't identify potions with == */
-			used = Potions.newPotion(((Potion) item).getPotionKind(), 1);
+			used = new Potion.Impl(((Potion) item).getPotionKind(), 1);
 			break;
 		}
 		if (used == null) {

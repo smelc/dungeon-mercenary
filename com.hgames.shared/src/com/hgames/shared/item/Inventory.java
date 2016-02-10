@@ -553,7 +553,7 @@ public class Inventory implements Serializable {
 				if (q == 0)
 					/* Should not happen */
 					continue;
-				result.add(toDisplay(cc, msg, Potions.newPotion(entry.getKey(), q)));
+				result.add(toDisplay(cc, msg, new Potion.Impl(entry.getKey(), q)));
 			}
 		}
 
@@ -598,7 +598,7 @@ public class Inventory implements Serializable {
 				if (quantity == 0)
 					/* Should not happen */
 					continue;
-				result.add(Potions.newPotion(pKind, quantity));
+				result.add(new Potion.Impl(pKind, quantity));
 			}
 		}
 		return result;

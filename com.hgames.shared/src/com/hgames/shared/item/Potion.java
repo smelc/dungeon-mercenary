@@ -88,7 +88,12 @@ public interface Potion extends Item {
 
 		private static final long serialVersionUID = -6498261302491843405L;
 
-		protected Impl(PotionKind pKind, int quantity) {
+		/**
+		 * @param pKind
+		 *            The potion's kind
+		 * @param quantity
+		 */
+		public Impl(PotionKind pKind, int quantity) {
 			this.pKind = pKind;
 			this.quantity = quantity;
 		}

@@ -10,8 +10,8 @@ import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorKind;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
-import com.hgames.shared.item.Potions;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.Weapons;
@@ -77,7 +77,7 @@ public class StartupScreen extends AbstractMenuScreen {
 			{
 				final List<Item> items = new ArrayList<>();
 				for (PotionKind pk : PotionKind.values())
-					items.add(Potions.newPotion(pk, 1));
+					items.add(new Potion.Impl(pk, 1));
 				items.add(Weapons.WARHAMMER.clone());
 				items.add(Weapons.WARHAMMER.clone());
 				items.add(new Shield.Impl(ShieldKind.HEAVY_METAL_SHIELD, null));

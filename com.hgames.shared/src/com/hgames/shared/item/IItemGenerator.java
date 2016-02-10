@@ -109,7 +109,7 @@ public interface IItemGenerator {
 		 */
 		protected Potion getPotion(RNG stable) {
 			final PotionKind[] values = PotionKind.getRandomOnes();
-			return Potions.newPotion(stable.getRandomElement(values), 1);
+			return new Potion.Impl(stable.getRandomElement(values), 1);
 		}
 
 		protected Collection<IRunic> getRunics(RNG stable, int nb) {
