@@ -181,7 +181,7 @@ public class GameScreen extends AbstractScreen<Color> {
 
 			final String first;
 			if (killList != null && !killList.isEmpty())
-				first = start + " " + messages.heresYourKillList() + ":";
+				first = start + " " + messages.heresYourKillList(1 < killList.size()) + ":";
 			else
 				first = start;
 

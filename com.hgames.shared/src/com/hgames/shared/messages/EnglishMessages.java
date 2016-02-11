@@ -117,8 +117,8 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String heresYourKillList() {
-		return "Here's your kill list";
+	public String heresYourKillList(boolean plural) {
+		return "Here's the list of monster" + (plural ? "s" : "s") + " you killed";
 	}
 
 	@Override

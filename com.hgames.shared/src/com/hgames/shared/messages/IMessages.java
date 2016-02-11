@@ -111,7 +111,7 @@ public interface IMessages {
 	 */
 	public String getWinText();
 
-	public String heresYourKillList();
+	public String heresYourKillList(boolean plural);
 
 	/**
 	 * @param monsterKind

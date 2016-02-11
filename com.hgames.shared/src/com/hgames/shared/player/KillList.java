@@ -53,4 +53,13 @@ public class KillList implements Serializable {
 	public Map<MKind, Integer> getAll() {
 		return Collections.unmodifiableMap(monsterToCount);
 	}
+
+	public int size() {
+		int result = 0;
+		for (Integer i : monsterToCount.values()) {
+			if (i != null)
+				result += i;
+		}
+		return result;
+	}
 }

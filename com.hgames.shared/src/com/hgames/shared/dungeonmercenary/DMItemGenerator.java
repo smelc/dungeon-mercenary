@@ -17,6 +17,7 @@ import com.hgames.shared.item.Item.ItemCategory;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.messages.EnglishMessages;
 
 import squidpony.SquidTags;
 import squidpony.squidmath.RNG;
@@ -63,6 +64,11 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			if (stable.nextBoolean())
 				/* Throw in a bomb, because they are so kewwwwwwl */
 				result.add(Bomb.Impl.unplantedBomb(stable.getRandomElement(BombKind.values())));
+		}
+
+		if (EnglishMessages.ITCH_IMAGE) {
+			for (BombKind bk : BombKind.values())
+				result.add(Bomb.Impl.unplantedBomb(bk));
 		}
 
 		if (Level.STARTING_DEPTH < depth) {

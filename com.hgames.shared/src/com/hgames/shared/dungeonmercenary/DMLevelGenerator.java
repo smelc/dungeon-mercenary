@@ -17,6 +17,7 @@ import com.hgames.shared.level.DepthsSeenRecorder;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
+import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
@@ -94,6 +95,14 @@ public class DMLevelGenerator implements LevelGenerator {
 				public Collection<IAnimateElement> getMonsters(RNG stable, int nb) {
 					/* We don't want any surprise for the first level */
 					final List<IAnimateElement> result = new ArrayList<IAnimateElement>(8);
+
+					if (EnglishMessages.ITCH_IMAGE) {
+						result.add(mf.createMonster(MKind.GOBLIN_NINJA));
+						result.add(mf.createMonster(MKind.GOBLIN_NINJA));
+						result.add(mf.createMonster(MKind.GOBLIN_NINJA));
+						result.add(mf.createMonster(MKind.GOBLIN_NINJA));
+						result.add(mf.createMonster(MKind.GOBLIN_NINJA));
+					}
 
 					/* Three non sleeping rats and a sleeping rat */
 					for (int i = 0; i < 4; i++) {
