@@ -274,14 +274,19 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 				if (last == null)
 					/* Cannot do */
 					return;
+				final IGameMenusManager mm = game.getMenusManager();
+				if (mm.isSomeMenuOpen()) {
+					/* Like unrecognized stuff in GameInputProcessor */
+					mm.closeAnyMenu();
+					return;
+				}
 				final SizeManager sizeManager = game.getSizeManager();
 				/* (gdxx,gdxy) is in libgdx coordinates, let's convert it */
 				final int x = MathUtils.floor(gdxx / sizeManager.cellWidth);
 				final int y = MathUtils.floor(gdxy / sizeManager.cellHeight);
-				if (x == 0 && y == 0 && upb) {
+				if (x <= 1 && y <= 1 && upb) {
 					Global.log(Tags.MENUS, "Receiving touch up on Power button");
 					/* The ON/OFF button */
-					final IGameMenusManager mm = game.getMenusManager();
 					if (!mm.isResumeSaveQuitMenuOpen()) {
 						mm.closeAnyMenu();
 						mm.openResumeSaveQuitMenu(Direction.NONE);

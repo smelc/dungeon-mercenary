@@ -775,6 +775,14 @@ public class Level<T> implements Serializable {
 					continue;
 				if (!config.isPerlinSensitive(layers.symbols[x][y]))
 					continue;
+				if (!(map[mapx][mapy] instanceof IStackedGridElements.Stackable)) {
+					/*
+					 * I've got this one a few times (even without bombs), I
+					 * don't understand it.
+					 */
+					Global.log(Tags.GAME, "Avoided a crash!");
+					continue;
+				}
 				changes++;
 				final LiquidOrPlant lop = ((IStackedGridElements.Stackable) map[mapx][mapy])
 						.getLiquidOrPlant();

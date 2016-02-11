@@ -138,6 +138,12 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 
 	@Override
 	protected void selectedButton(int i) {
+		if (content.size() <= i) {
+			Global.log(Tags.MENUS, getClass().getSimpleName() + ": ignoring out of bounds button index: " + i
+					+ "Avoiding crash . Maximum index is " + (content.size() - 1));
+			return;
+		}
+
 		final InventoryItemDisplay<Color> iid = content.get(i);
 
 		final Item item = iid.item;

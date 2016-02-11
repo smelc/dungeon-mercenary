@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.gdx.input.MapInputListener;
 import com.hgames.shared.Game;
+import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.panel.AbstractInfoPanel;
@@ -54,6 +55,12 @@ public class InfoPanel extends AbstractInfoPanel<Color> {
 				if (last == null)
 					/* Cannot do */
 					return;
+				final IGameMenusManager mm = game.getMenusManager();
+				if (mm.isSomeMenuOpen()) {
+					/* Like unrecognized stuff in GameInputProcessor */
+					mm.closeAnyMenu();
+					return;
+				}
 				final SizeManager szm = game.getSizeManager();
 				/*
 				 * We wanna forward to the map input listener, exactly as if it
