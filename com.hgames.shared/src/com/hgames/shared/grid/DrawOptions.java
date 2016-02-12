@@ -31,13 +31,17 @@ public class DrawOptions {
 	/** Whether {@link #pov} is telepathic. */
 	public final boolean telepathic;
 
+	/** Whether drawing is solely required for a perlin update */
+	public final boolean perlin;
+
 	/** Whether {@link #pov} is in (deep) water */
 	private final boolean inWater;
 
-	private DrawOptions(Coord pov, ITeam team, int infuriation, int paralysis, int poisoning,
+	private DrawOptions(Coord pov, ITeam team, boolean perlin, int infuriation, int paralysis, int poisoning,
 			boolean telepathic, boolean inWater) {
 		this.pov = pov;
 		this.team = team;
+		this.perlin = perlin;
 		this.infuriation = infuriation;
 		this.paralysis = paralysis;
 		this.poisoning = poisoning;
@@ -65,11 +69,12 @@ public class DrawOptions {
 		}
 	}
 
-	public static DrawOptions create(IAnimateElement ae, /* @Nullable */Level<?> aeLevel) {
-		return create(ae.toCoord(), ae, aeLevel);
+	public static DrawOptions create(IAnimateElement ae, /* @Nullable */Level<?> aeLevel, boolean perlin) {
+		return create(ae.toCoord(), ae, aeLevel, perlin);
 	}
 
-	public static DrawOptions create(Coord c, IAnimateElement ae, /* @Nullable */Level<?> aeLevel) {
+	public static DrawOptions create(Coord c, IAnimateElement ae, /* @Nullable */Level<?> aeLevel,
+			boolean perlin) {
 		final Attributes attrs = ae.getAttributes();
 		Boolean inWater = null;
 		if (aeLevel == null)
@@ -95,7 +100,7 @@ public class DrawOptions {
 				throw Utils.newUnmatchedISE(tk);
 		}
 		final boolean telepathic = ae.getAttributes().hasTelepathy();
-		return new DrawOptions(c, ae.getTeam(), attrs.getFuryLevel(), attrs.getParalysisLevel(),
+		return new DrawOptions(c, ae.getTeam(), perlin, attrs.getFuryLevel(), attrs.getParalysisLevel(),
 				attrs.getPoisoningLevel(), telepathic, inWater);
 	}
 }

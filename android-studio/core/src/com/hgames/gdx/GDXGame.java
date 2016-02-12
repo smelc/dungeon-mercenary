@@ -115,7 +115,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void putMapsForPlayers(boolean fow) {
+	public void putMapsForPlayers(boolean fow, boolean perlin) {
 		if (current != null)
 			/*
 			 * Incude dead players, useful when player just got killed, and map
@@ -124,7 +124,7 @@ public final class GDXGame extends Game<Color> {
 			current.computePlayersFOV(getPlayers(false));
 		/* else weird */
 
-		super.putMapsForPlayers(fow);
+		super.putMapsForPlayers(fow, perlin);
 	}
 
 	@Override
@@ -188,7 +188,7 @@ public final class GDXGame extends Game<Color> {
 				perlinCounter += delta * 15;
 				final boolean upd = current.updatePerlinSensitiveData(global, perlinCounter, players.get(0));
 				if (upd) {
-					putMapsForPlayers(true);
+					putMapsForPlayers(true, !rNeeds.stage);
 					/* Schedule update */
 					rNeeds.stage |= true;
 				}

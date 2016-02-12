@@ -670,8 +670,10 @@ public class Level<T> implements Serializable {
 					if (!visible && telepathyVisible) {
 						assert adjacency != null;
 						final List<T> tlights = colorCenter.getTelepathyLights();
-						layers.lightsUnderFow[x][y] = tlights.get(adjacency == Adjacency.EXACT ? 0
-								: (1 + global.detailRNG.nextInt(tlights.size() - 1)));
+						if (!opts.perlin)
+							layers.lightsUnderFow[x][y] = tlights.get(adjacency == Adjacency.EXACT ? 0
+									: (1 + global.detailRNG.nextInt(tlights.size() - 1)));
+						/* else do not change it, otherwise it'd flicker */
 					} else {
 						if (icp instanceof IAnimateElement) {
 							final IColor luf = IAnimateElement.Util.getLightUnderFow((IAnimateElement) icp);

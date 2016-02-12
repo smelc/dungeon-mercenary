@@ -134,6 +134,14 @@ public interface IGame<T> {
 	 * 
 	 * @param fow
 	 */
+	public void putMapsForPlayers(boolean fow, boolean perlin);
+
+	/**
+	 * A convenience method that calls
+	 * {@link #putMapsForPlayers(boolean, boolean)} with {@code perlin=false}.
+	 * 
+	 * @param fow
+	 */
 	public void putMapsForPlayers(boolean fow);
 
 	/**
@@ -160,10 +168,15 @@ public interface IGame<T> {
 		}
 
 		@Override
-		public void putMapsForPlayers(boolean fow) {
+		public void putMapsForPlayers(boolean fow, boolean perlin) {
 			final List<IAnimateElement> players = getPlayers(false);
 			final IAnimateElement fst = players.get(0);
-			putMaps(fow, DrawOptions.create(fst, getCurrentLevel()));
+			putMaps(fow, DrawOptions.create(fst, getCurrentLevel(), perlin));
+		}
+
+		@Override
+		public final void putMapsForPlayers(boolean fow) {
+			putMapsForPlayers(fow, false);
 		}
 
 		@Override
