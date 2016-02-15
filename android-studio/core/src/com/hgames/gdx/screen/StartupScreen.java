@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.shared.Global;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IArmor;
@@ -100,13 +101,19 @@ public class StartupScreen extends AbstractMenuScreen {
 	@Override
 	protected void postPanelBuildHook() {
 		final Color color = hcc.getDefaultTextColor();
-		final IColoredString<Color> legend = new IColoredString.Impl<Color>();
-		legend.append("Coded with ", color);
-		legend.append("♥", colorCenter.get(255, 0, 0));
-		legend.append(" by smelC", color);
-		if (legend.length() <= buttonsPanel.getGridWidth())
-			buttonsPanel.putBottomRight(legend);
-		/* else, sad panda :-( */
+		final int w = buttonsPanel.getGridWidth();
+		final int vlen = Global.VERSION.length() + 1;
+		if (vlen <= w) {
+			buttonsPanel.putBottomLeft(IColoredString.Impl.<Color> create("V" + Global.VERSION, null));
+
+			final IColoredString<Color> legend = new IColoredString.Impl<Color>();
+			legend.append("Coded with ", color);
+			legend.append("♥", colorCenter.get(255, 0, 0));
+			legend.append(" by smelC", color);
+
+			if (vlen + 1 + legend.length() <= w)
+				buttonsPanel.putBottomRight(legend);
+		}
 		super.postPanelBuildHook();
 	}
 
