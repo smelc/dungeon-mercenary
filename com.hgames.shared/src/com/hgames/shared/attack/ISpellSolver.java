@@ -64,7 +64,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		protected boolean wasCast = false;
 
 		public Impl(Game<T> game, IAnimateElement attacker, IAnimateElement attacked, ISpell spell) {
-			super(game.getGlobal(), attacker);
+			super(game, attacker);
 			this.game = game;
 			this.attacked = attacked;
 			this.spell = spell;

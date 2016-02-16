@@ -9,9 +9,12 @@ import java.util.Set;
 import com.hgames.shared.AIState;
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
+import com.hgames.shared.IGame;
+import com.hgames.shared.IGame.ColorFilterKind;
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.IAttacker.AttackerKind;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.Inventory;
@@ -91,9 +94,13 @@ public interface IAttackSolver<T> {
 
 	/**
 	 * @author smelC
+	 * 
+	 * @param <T>
+	 *            The type of colors.
 	 */
 	public static abstract class Skeleton<T, U extends IAttacker> implements IAttackSolver<T> {
 
+		protected final IGame<T> igame;
 		protected final Global global;
 
 		protected final U attacker;
@@ -119,8 +126,9 @@ public interface IAttackSolver<T> {
 
 		public static final int SHIELD_ARMOR_PARRY_MULTIPLIER = 4;
 
-		protected Skeleton(Global global, U attacker) {
-			this.global = global;
+		protected Skeleton(IGame<T> game, U attacker) {
+			this.igame = game;
+			this.global = game.getGlobal();
 			this.attacker = attacker;
 		}
 
@@ -195,6 +203,16 @@ public interface IAttackSolver<T> {
 							+ (finalDamage == damage ? "" : " (reduced to " + finalDamage + ")"));
 			}
 			final int before = wounded.getHealth();
+			/* Handle black spider business */
+			if (0 < finalDamage && wounded.isPlayer()
+					&& attacker.getAttackerKind() == AttackerKind.ANIMATE_ELEMENT) {
+				final MKind attackermk = ((IAnimateElement) attacker).getMonsterKind();
+				if (attackermk == MKind.BLACK_SPIDER) {
+					wounded.getAttributes().addTemporaryEffect(TemporaryEffectKind.MONOCHROMATISM, -1);
+					igame.setColorFilter(ColorFilterKind.MONOCHROMATIC);
+					addInfo(global.messages.youBecomeColorblind());
+				}
+			}
 			final int after = before - finalDamage;
 			wounded.setHealth(after);
 			final Coord c = wounded.toCoord();

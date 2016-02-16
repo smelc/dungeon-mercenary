@@ -23,11 +23,51 @@ public class Monsters {
 	private static final int KOBOLD_HEALTH = 7;
 	private static final int ORC_HEALTH = 30;
 	private static final int SKELETON_HEALTH = GOBLIN_HEALTH;
+	private static final int SPIDER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2;
 	private static final int RAT_HEALTH = 5;
 	private static final int RAT_LEADER_HEALTH = 7;
 	// private static final int TROLL_HEALTH = 65;
 
 	public static final ITeam MONSTERS_TEAM = new ITeam.Impl("monsters' team", true);
+
+	/**
+	 * @author smelC
+	 */
+	public static enum GolemKind {
+		MUD;
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum SpiderKind {
+		BLACK, PINK, WHITE;
+
+		public MKind toMKind() {
+			switch (this) {
+			case BLACK:
+				return MKind.BLACK_SPIDER;
+			case PINK:
+				return MKind.PINK_SPIDER;
+			case WHITE:
+				return MKind.WHITE_SPIDER;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public static SpiderKind of(MKind mkind) {
+			switch (mkind) {
+			case BLACK_SPIDER:
+				return SpiderKind.BLACK;
+			case PINK_SPIDER:
+				return SpiderKind.PINK;
+			case WHITE_SPIDER:
+				return SpiderKind.WHITE;
+			default:
+				throw new IllegalStateException(mkind + " doesn't correspond to a spider kind");
+			}
+		}
+	}
 
 	/**
 	 * @author smelC
@@ -52,6 +92,8 @@ public class Monsters {
 				return newGoblinNecromancer(team, mas);
 			case GOBLIN_NINJA:
 				return newGoblinNinja(team, false, mas);
+			case MUD_GOLEM:
+				return newGolem(team, GolemKind.MUD, mas);
 			case KOBOLD:
 				return newKobold(team, mas);
 			case ORC:
@@ -68,6 +110,10 @@ public class Monsters {
 				return newRat(team, true, mas);
 			case SKELETON:
 				return newSkeleton(team, mas);
+			case BLACK_SPIDER:
+			case PINK_SPIDER:
+			case WHITE_SPIDER:
+				return newSpider(team, SpiderKind.of(mkind), mas);
 			case URUK_HAI:
 				return newUrukHai(team, mas);
 			}
@@ -138,6 +184,21 @@ public class Monsters {
 		}
 
 		/**
+		 * @return A golem at (0, 0).
+		 */
+		private IAnimateElement newGolem(ITeam team, GolemKind gk, MonsterAIState mas) {
+			MKind mk = null;
+			switch (gk) {
+			case MUD:
+				mk = MKind.MUD_GOLEM;
+				break;
+			}
+			if (mk == null)
+				throw Utils.newUnmatchedISE(gk);
+			return build(IRace.GOLEM, team, mk, ORC_HEALTH * 2, mas, null, Inventories.MUD_GOLEM_INVENTORY);
+		}
+
+		/**
 		 * @return A kobold at (0, 0).
 		 */
 		private IAnimateElement newKobold(ITeam team, MonsterAIState mas) {
@@ -177,6 +238,14 @@ public class Monsters {
 		private IAnimateElement newSkeleton(ITeam team, MonsterAIState mas) {
 			return build(IRace.DUMB_UNDEAD, team, MKind.SKELETON, SKELETON_HEALTH, mas, null,
 					Inventories.SKELETON_INVENTORY);
+		}
+
+		/**
+		 * @return A spider at (0, 0).
+		 */
+		private IAnimateElement newSpider(ITeam team, SpiderKind sk, MonsterAIState mas) {
+			return build(IRace.VANILLA_MONSTER, team, sk.toMKind(), SPIDER_HEALTH, mas, null,
+					Inventories.SPIDER_INVENTORY);
 		}
 
 		private IAnimateElement newUrukHai(ITeam team, MonsterAIState mas) {

@@ -7,6 +7,9 @@ import com.hgames.shared.grid.ILevelColors;
  */
 public class MudColors extends ILevelColors.Builder {
 
+	public static final int START_DEPTH = 8;
+	public static final int END_DEPTH = 9;
+
 	public MudColors() {
 		/* Walls foreground */
 		addWallFG(buildOpaque(199, 176, 174));
@@ -30,6 +33,8 @@ public class MudColors extends ILevelColors.Builder {
 
 		watersFG.clear();
 		watersFG.addAll(watersBG);
+
+		torches = buildOpaque(220, 121, 0);
 	}
 
 }

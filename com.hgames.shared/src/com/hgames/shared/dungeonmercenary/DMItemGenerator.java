@@ -16,6 +16,8 @@ import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemCategory;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.item.Shield;
+import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.EnglishMessages;
 
@@ -81,6 +83,23 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 				/* 2/3 chance to be boost */
 				rk = RunicKind.VANILLA;
 			result.add(new IRunic.Impl(1, rk));
+		}
+
+		if (6 <= depth && depth <= 7) {
+			/*
+			 * We need to give the player some decent stuff, otherwise there's
+			 * no way he make it through the uruk hais at depth 8.
+			 */
+			final EnumSet<ItemCategory> middle = EnumSet.of(ItemCategory.MIDDLE);
+			if (stable.nextBoolean()) {
+				if (stable.nextBoolean())
+					result.add(getWeapon(stable, middle));
+				else {
+					final Shield shield = new Shield.Impl(ShieldKind.MIDDLE_WOOD_SHIELD,
+							getRunics0(stable, ShieldKind.MIDDLE_WOOD_SHIELD.getRunicsLikeliness()));
+					result.add(shield);
+				}
+			}
 		}
 
 		/* There's always a potion of health per level */

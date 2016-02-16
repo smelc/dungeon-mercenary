@@ -63,6 +63,8 @@ public interface IRace extends Serializable {
 			.setSightDistance(BASE_SIGHT_DISTANCE + 2).setIntelligence(Intelligence.SMART).build();
 	public static final IRace GOBLIN_OR_ORC = new RaceBuilder("goblin").setIntelligence(Intelligence.SMART)
 			.setWeakness(RunicKind.ORC_N_GOBS_SLAYING).build();
+	public static final IRace GOLEM = new RaceBuilder("golem").setDelay(BASE_DELAY * 2)
+			.setSightDistance(BASE_SIGHT_DISTANCE - 2).build();
 	public static final IRace HUMAN = new RaceBuilder("human").build();
 	public static final IRace OGRE = new RaceBuilder("ogre").setIntelligence(Intelligence.DUMB)
 			.setDelay(BASE_DELAY * 2).build();

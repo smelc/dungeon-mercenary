@@ -99,15 +99,13 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 		if (!finished)
 			return new BombEvent<T>(game, bomb);
 
-		final Global glo = game.getGlobal();
-
-		final IAttackSolver<T> ias = new IAttackSolver.Skeleton<T, Bomb>(glo, bomb) {
+		final IAttackSolver<T> ias = new IAttackSolver.Skeleton<T, Bomb>(game, bomb) {
 			@Override
 			public void solve() {
 				final Coord source = attacker.toCoord();
 
 				/* Describe */
-				game.writeInInfoPanel(glo.messages.theBombGoesBOOM(bomb), null);
+				game.writeInInfoPanel(global.messages.theBombGoesBOOM(bomb), null);
 
 				final Level<?> level = game.getCurrentLevel();
 				final IStackedGridElements[][] map = level.grid.getMap();
@@ -123,7 +121,7 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 				/* Record animation */
 				game.addAnimation(
 						IAnimation.Sequence.createTenSparks(IAnimation.Sequence.DEFAULT_NINE_SPARKS_DURATION,
-								source, glo.detailRNG, kindToTinters(bk)));
+								source, global.detailRNG, kindToTinters(bk)));
 
 				switch (bk) {
 				case DYNAMITE: {
@@ -145,14 +143,13 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 							final IDoorStatus ids = stack.getDoorStatus();
 							if (ids.isDoor()) {
 								level.destroy(global.detailRNG, DestroyKind.DOOR, close.x, close.y);
-								game.writeInInfoPanel(glo.messages.theDynamiteBlowsUp(DestroyKind.DOOR),
+								game.writeInInfoPanel(global.messages.theDynamiteBlowsUp(DestroyKind.DOOR),
 										null);
 							}
 							continue;
 						case WALL:
 							level.destroy(global.detailRNG, DestroyKind.WALL, close.x, close.y);
-							game.writeInInfoPanel(glo.messages.theDynamiteBlowsUp(DestroyKind.WALL),
-									null);
+							game.writeInInfoPanel(global.messages.theDynamiteBlowsUp(DestroyKind.WALL), null);
 							continue;
 						}
 						throw Utils.newUnmatchedISE(map[close.x][close.y].getKind());
@@ -194,9 +191,9 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 
 						/* Effect is visible */
 						if (bk == BombKind.POISON)
-							game.writeInInfoPanel(glo.messages.theFooLooksSick(affected), null);
+							game.writeInInfoPanel(global.messages.theFooLooksSick(affected), null);
 						else if (bk == BombKind.PARALYSIS)
-							game.writeInInfoPanel(glo.messages.theFooIsParalysed(affected), null);
+							game.writeInInfoPanel(global.messages.theFooIsParalysed(affected), null);
 						else
 							throw Utils.newUnmatchedISE(bk);
 					}
@@ -207,6 +204,8 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 		};
 
 		game.resolve(ias, true, true);
+
+		final Global glo = game.getGlobal();
 
 		switch (bomb.getBombKind()) {
 		case DYNAMITE:

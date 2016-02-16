@@ -523,7 +523,7 @@ public interface IStackedGridElements extends Serializable {
 			else if (onFloor != null)
 				return onFloor;
 			else
-				return Global.DEBUG ? (below != null ? below : null) : null;
+				return null;
 		}
 
 		@Override

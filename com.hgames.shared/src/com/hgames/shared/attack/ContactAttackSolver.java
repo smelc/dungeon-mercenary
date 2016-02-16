@@ -67,7 +67,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 	private ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked,
 			boolean root) {
-		super(game.getGlobal(), attacker);
+		super(game, attacker);
 		this.game = game;
 		this.attacked = attacked;
 		this.root = root;
@@ -814,7 +814,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 						msg = msgs.blownAwayByArmorOrShieldForce(hit, dealer, item);
 						break;
 					case WEAPON:
-						msg = msgs.blownAwayByWeapon(hit, (IWeapon) item);
+						msg = msgs.blownAwayByWeapon(hit, dealer, (IWeapon) item);
 						break;
 					}
 					if (msg == null)

@@ -173,7 +173,7 @@ public class Level<T> implements Serializable {
 
 	public static final int STARTING_DEPTH = 1;
 
-	public static final int MAX_DEPTH = 9;
+	public static final int MAX_DEPTH = 10;
 
 	private static final long serialVersionUID = 4149629882783524883L;
 
@@ -509,6 +509,10 @@ public class Level<T> implements Serializable {
 	 */
 	public void setLayers(Level.Layers<T> layers) {
 		this.layers = layers;
+	}
+
+	public void setColorCenter(HColorCenter<T> hcc) {
+		this.colorCenter = hcc;
 	}
 
 	/**

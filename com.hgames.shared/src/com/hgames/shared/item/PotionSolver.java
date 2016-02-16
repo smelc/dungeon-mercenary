@@ -118,7 +118,35 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 			ae.setFullHealth(nfh);
 			ae.setHealth(nfh);
 			game.writeInInfoPanel(game.getGlobal().messages.yourLifeIncreasesByFooPourcent(pourcent), null);
-			game.putStatusPanel(true, false);
+			boolean updateAll = false;
+			for (TemporaryEffectKind tek : TemporaryEffectKind.values()) {
+				final Attributes attrs = ae.getAttributes();
+				if (tek.isRemovedByLifePotion() && attrs.hasEffect(tek)) {
+					attrs.removeEffects(tek);
+
+					switch (tek) {
+					case BLOOD_LUST:
+					case FURY:
+					case PARALYSIS:
+					case POISON:
+					case PROTECTION:
+					case TELEPATHY:
+						continue;
+					case MONOCHROMATISM:
+						/* Extra stuff to do */
+						game.setColorFilter(null);
+						updateAll = true;
+						continue;
+					}
+
+					throw Utils.newUnmatchedISE(tek);
+				}
+			}
+			if (updateAll) {
+				game.putStatusPanel(true, true);
+				game.putMapsForPlayers(true);
+			} else
+				game.putStatusPanel(true, false);
 			return;
 		}
 		}

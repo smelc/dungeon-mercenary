@@ -8,12 +8,13 @@ import com.hgames.shared.monster.Monsters.MonstersFactory;
 import squidpony.SquidTags;
 
 /**
- * The generator for depths 4-7.
+ * The generator for depths starting at 4.
  * 
  * @author smelC
  * 
  * @see DMLevelGenerator
- * @see FirstDepthsMonsterGenerator The previous generator
+ * @see FirstDepthsMonsterGenerator The previous generator. It is implemented in
+ *      a different manner for historical reasons.
  */
 public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 
@@ -21,16 +22,16 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 
 	public SecondMonsterGenerator(MonstersFactory mf, int depth) {
 		super(mf);
-		if (depth <= 3 || 6 < depth) {
+		if (depth <= 3) {
 			Global.log(SquidTags.GENERATION, "Unexpected depth for instance of "
 					+ SecondMonsterGenerator.class.getSimpleName() + ": " + depth);
 		}
-		this.depth = depth <= 3 ? 4 : (6 < depth ? 6 : depth);
+		this.depth = depth <= 3 ? 4 : depth;
 	}
 
 	@Override
 	protected int likeliness(MKind mkind) {
-		assert 4 <= depth && depth <= 6;
+		assert 4 <= depth;
 		switch (depth) {
 		case 4:
 			if (mkind == MKind.KOBOLD)
@@ -81,7 +82,7 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 				return 2;
 			else
 				return 0;
-		default:
+		case 7:
 			if (mkind == MKind.CHAOS_DOG)
 				return 1;
 			else if (mkind == MKind.GOBLIN)
@@ -96,6 +97,30 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 				return 2;
 			else if (mkind == MKind.URUK_HAI)
 				return 1;
+			else if (mkind == MKind.WHITE_SPIDER)
+				return 1;
+			else
+				return 0;
+		default:
+			if (mkind == MKind.CHAOS_DOG)
+				return 1;
+			else if (mkind == MKind.GOBLIN)
+				return 1;
+			else if (mkind == MKind.GOBLIN_NINJA)
+				return 1;
+			else if (mkind == MKind.MUD_GOLEM)
+				return 2;
+			else if (mkind == MKind.ORC)
+				return 4;
+			else if (mkind == MKind.URUK_HAI)
+				return 2;
+			else if (mkind == MKind.BLACK_SPIDER)
+				/* To test */
+				return 8;
+			else if (mkind == MKind.PINK_SPIDER)
+				return 8;
+			else if (mkind == MKind.WHITE_SPIDER)
+				return 0;
 			else
 				return 0;
 		}

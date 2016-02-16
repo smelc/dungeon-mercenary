@@ -125,7 +125,7 @@ public interface IItemGenerator {
 					: stable.getRandomElement(IRunic.Util.NON_VANILLAS));
 		}
 
-		private/* @Nullable */IRunics getRunics0(RNG stable, int likeliness) {
+		protected /* @Nullable */IRunics getRunics0(RNG stable, int likeliness) {
 			int ceil = 101;
 			int i = 0;
 			// if (Global.DEBUG)

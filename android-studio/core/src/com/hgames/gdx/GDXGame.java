@@ -27,19 +27,24 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.panel.AbstractInfoPanel;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.scheduling.IEvent;
 
+import squidpony.IFilter;
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.ButtonsPanel;
+import squidpony.squidgrid.gui.gdx.Filters;
 import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
@@ -460,6 +465,45 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
+	public void setColorFilter(com.hgames.shared.IGame.ColorFilterKind cfk) {
+		final HColorCenter<Color> novel;
+		if (colorCenter.hasFilter(cfk))
+			/* Color center doesn't change */
+			novel = colorCenter;
+		else {
+			IFilter<Color> filter = null;
+			if (cfk != null) {
+				switch (cfk) {
+				case MONOCHROMATIC:
+					filter = new Filters.GrayscaleFilter();
+					break;
+				}
+				if (filter == null)
+					throw Utils.newUnmatchedISE(cfk);
+			}
+			novel = colorCenter.withFilter(filter);
+		}
+
+		this.colorCenter = novel;
+		if (current != null)
+			current.setColorCenter(novel);
+		if (mapBGPanel != null)
+			mapBGPanel.setColorCenter(novel);
+		if (mapFGPanel != null)
+			mapFGPanel.setColorCenter(novel);
+		if (mapLightsPanelUnderFow != null)
+			mapLightsPanelUnderFow.setColorCenter(novel);
+		if (mapLightsPanel != null)
+			mapLightsPanel.setColorCenter(novel);
+		if (mapFowPanel != null)
+			mapFowPanel.setColorCenter(novel);
+		if (infoGCP != null)
+			infoGCP.setColorCenter(novel);
+		if (statusPanel != null)
+			statusPanel.setColorCenter(novel);
+	}
+
+	@Override
 	protected ISquidPanel<Color> buildMapPanel(MapPanels.Kind kind, int width, int height) {
 		final SquidPanel sp = buildSquidPanel(width, height, getAlreadyAllocatedTCF());
 		switch (kind) {
@@ -610,6 +654,17 @@ public final class GDXGame extends Game<Color> {
 
 		rNeeds.stage = true;
 		rNeeds.margin = true;
+
+		postProcessPanels();
+	}
+
+	private void postProcessPanels() {
+		for (IAnimateElement player : getPlayers(true)) {
+			if (player.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM)) {
+				setColorFilter(ColorFilterKind.MONOCHROMATIC);
+				break;
+			}
+		}
 	}
 
 	private IPanelBuilder getPanelBuilder() {

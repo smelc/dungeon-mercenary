@@ -455,6 +455,9 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		/** Whether player is permanently telepathic */
 		public boolean telepathic = false;
 
+		/** Whether player is seeing a monochromoatic fashion */
+		public boolean monochromatic = false;
+
 		public/* @Nullable */EnumMap<TemporaryEffectKind, TemporaryEffect> effects;
 
 		private static final long serialVersionUID = 8695496608895037935L;
@@ -538,6 +541,10 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 				return true;
 			else
 				return 0 < getLevel(TemporaryEffectKind.TELEPATHY);
+		}
+
+		public boolean hasEffect(TemporaryEffectKind tek) {
+			return 0 < getLevel(tek);
 		}
 
 		public void removeAllEffects() {

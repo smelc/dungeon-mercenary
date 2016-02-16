@@ -4,6 +4,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.color.MudColors;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
@@ -169,6 +170,8 @@ public class EnglishMessages implements IMessages {
 			return "goblin necromancer";
 		case GOBLIN_NINJA:
 			return "goblin ninja";
+		case MUD_GOLEM:
+			return "mud golem";
 		case KOBOLD:
 			return "kobold";
 		case ORC:
@@ -187,6 +190,12 @@ public class EnglishMessages implements IMessages {
 			return "big rat";
 		case SKELETON:
 			return "skeleton";
+		case BLACK_SPIDER:
+			return "black spider";
+		case PINK_SPIDER:
+			return "pink spider";
+		case WHITE_SPIDER:
+			return "white spider";
 		}
 		throw Utils.newUnmatchedISE(mkind);
 	}
@@ -229,7 +238,10 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String depth(int depth) {
-		return "Depth " + depth;
+		String base = "You arrive at depth " + depth;
+		if (depth == MudColors.START_DEPTH)
+			base += ". Walls seem to be made of wattle and daub.";
+		return base;
 	}
 
 	@Override
@@ -573,6 +585,9 @@ public class EnglishMessages implements IMessages {
 			case GOBLIN_NINJA:
 				result.append("stabs");
 				break;
+			case MUD_GOLEM:
+				result.append("punches");
+				break;
 			case KOBOLD:
 			case ORC:
 			case ORC_SHAMAN:
@@ -584,6 +599,11 @@ public class EnglishMessages implements IMessages {
 			case RAT:
 			case RAT_LEADER:
 				result.append("bites");
+				break;
+			case BLACK_SPIDER:
+			case PINK_SPIDER:
+			case WHITE_SPIDER:
+				result.append("stings");
 				break;
 			case URUK_HAI:
 				result.append("slams");
@@ -637,13 +657,27 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String blownAwayByWeapon(IAnimateElement pushed, IWeapon w) {
-		final String mp = presentMonsterKind(pushed.getMonsterKind());
-		if (pushed.isPlayer())
-			return "You are blown away by the " + mp + "'s hit";
-		else
-			return "The " + presentMonsterKind(pushed.getMonsterKind()) + " is blown away by the hit of your "
-					+ presentWeaponKind(w.getWeaponKind());
+	public String blownAwayByWeapon(IAnimateElement pushed, IAnimateElement pusher, IWeapon w) {
+		final StringBuilder result = new StringBuilder();
+		if (pushed.isPlayer()) {
+			result.append("You are blown away by ");
+			if (pusher.isPlayer()) {
+				result.append(pusher.getName());
+				result.append("'s hit");
+			} else {
+				result.append("the ");
+				result.append(presentMonsterKind(pusher.getMonsterKind()));
+				result.append("'s hit");
+			}
+		} else {
+			result.append("The " + presentMonsterKind(pushed.getMonsterKind()) + " is blown away by ");
+			if (pusher.isPlayer())
+				result.append("your " + presentWeaponKind(w.getWeaponKind()) + "'s hit");
+			else {
+				result.append("the " + presentMonsterKind(pusher.getMonsterKind()) + "'s hit");
+			}
+		}
+		return result.toString();
 	}
 
 	@Override
@@ -939,7 +973,7 @@ public class EnglishMessages implements IMessages {
 				result.append("your hit");
 			} else {
 				result.append("the ");
-				result.append(presentMonsterKind(blownAway.getMonsterKind()));
+				result.append(presentMonsterKind(dealer.getMonsterKind()));
 				result.append("'s hit");
 			}
 			result.append(", ");
@@ -1189,6 +1223,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youBecomeColorblind() {
+		return "You become colorblind!";
+	}
+
+	@Override
 	public String theBombGoesBOOM(Bomb b) {
 		final BombKind bk = b.getBombKind();
 		switch (bk) {
@@ -1317,6 +1356,8 @@ public class EnglishMessages implements IMessages {
 			return "blood lust";
 		case FURY:
 			return "fury";
+		case MONOCHROMATISM:
+			return "colorblind";
 		case PARALYSIS:
 			return "paralysis";
 		case POISON:

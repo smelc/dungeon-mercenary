@@ -41,7 +41,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	public GdxApplicationAdapter(IPlatformDependent ipd) {
 		this.ipd = ipd;
-		this.colorCenter = new ColorCenter(ipd.newRNG());
+		this.colorCenter = new ColorCenter(ipd.newRNG(), null);
 		this.desiredCellSize = -1;
 
 		Global.logger = new Global.ILogger() {

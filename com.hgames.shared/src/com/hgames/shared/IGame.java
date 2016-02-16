@@ -97,6 +97,13 @@ public interface IGame<T> {
 	public void resolve(IAttackSolver<T> ias, boolean solve, boolean putMaps);
 
 	/**
+	 * Sets a color filter or {@code null} to remove the existing one.
+	 * 
+	 * @param cfk
+	 */
+	public void setColorFilter(/* @Nullable */ ColorFilterKind cfk);
+
+	/**
 	 * Enqueues an animation for processing.
 	 * 
 	 * @param animation
@@ -150,6 +157,13 @@ public interface IGame<T> {
 	 *         .
 	 */
 	public boolean hasFontForCellOfSize(int sz);
+
+	/**
+	 * @author smelC
+	 */
+	public static enum ColorFilterKind {
+		MONOCHROMATIC,
+	}
 
 	/**
 	 * @author smelC

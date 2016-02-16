@@ -1,8 +1,11 @@
 package com.hgames.gdx.color;
 
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.shared.IGame.ColorFilterKind;
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 
+import squidpony.IFilter;
 import squidpony.squidmath.RNG;
 
 /**
@@ -12,13 +15,18 @@ import squidpony.squidmath.RNG;
  */
 public class ColorCenter extends HColorCenter.Skeleton<Color> {
 
-	public ColorCenter(RNG detail) {
-		super(detail);
+	public ColorCenter(RNG detail, IFilter<Color> filter) {
+		super(detail, filter);
 	}
 
 	@Override
 	protected Color create(int red, int green, int blue, int opacity) {
-		return new Color(red / 255f, green / 255f, blue / 255f, opacity / 255f);
+		final float r = red / 255f;
+		final float g = green / 255f;
+		final float b = blue / 255f;
+		final float a = opacity / 255f;
+
+		return filter == null ? new Color(r, g, b, a) : filter.alter(r, g, b, a);
 	}
 
 	@Override
@@ -28,6 +36,28 @@ public class ColorCenter extends HColorCenter.Skeleton<Color> {
 		else
 			/* Color's constructor does clamping */
 			return new Color(t.r + amount, t.g + amount, t.b + amount, changeAlpha ? t.a + amount : t.a);
+	}
+
+	@Override
+	public ColorCenter withFilter(IFilter<Color> f) {
+		final ColorCenter result = new ColorCenter(detail, f);
+		result.setLevelColors(levelColors);
+		return result;
+	}
+
+	@Override
+	public boolean hasFilter(ColorFilterKind cfk) {
+		if (cfk == null)
+			return filter == null;
+		else {
+			if (filter == null)
+				return false;
+			switch (cfk) {
+			case MONOCHROMATIC:
+				return filter instanceof squidpony.squidgrid.gui.gdx.Filters.GrayscaleFilter;
+			}
+			throw Utils.newUnmatchedISE(cfk);
+		}
 	}
 
 	@Override

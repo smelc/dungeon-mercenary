@@ -139,6 +139,10 @@ public interface IMessages {
 
 	public String youBumpIntoTheClosedDoor();
 
+	/**
+	 * @param depth
+	 * @return The message shown when arriving at {@code depth}.
+	 */
 	public String depth(int depth);
 
 	/**
@@ -282,7 +286,7 @@ public interface IMessages {
 	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimateElement hit, boolean armorOrShield,
 			IAnimateElement dealer);
 
-	public String blownAwayByWeapon(IAnimateElement pushed, IWeapon w);
+	public String blownAwayByWeapon(IAnimateElement pushed, IAnimateElement pusher, IWeapon w);
 
 	/**
 	 * @param i
@@ -445,6 +449,8 @@ public interface IMessages {
 	public String youFeelNearbyCreaturesAndMagic();
 
 	public String youBecomePermanentlyTelepathic();
+
+	public String youBecomeColorblind();
 
 	public String theBombGoesBOOM(Bomb b);
 

@@ -26,6 +26,7 @@ import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.ItemWithCoord;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.DepthsSeenRecorder;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
@@ -65,7 +66,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected SizeManager sizeManager;
 
-	protected final HColorCenter<T> colorCenter;
+	protected HColorCenter<T> colorCenter;
 
 	protected final Global global;
 
@@ -629,6 +630,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		putStatusPanel(true, true);
 		apply(new RenderingNeeds(false, false, true, false));
 
+		final boolean monochromatic = ae.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM);
+
 		/*
 		 * We tick the player's turn before its turn, like monsters (see
 		 * MonsterTurnEvent)
@@ -639,6 +642,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				writeInInfoPanel(global.messages.theFooDiesOfPoisoning(ae), colorCenter.getMessagesRedish());
 				if (current != null)
 					current.killedJustNow(ae);
+			}
+			if (monochromatic && !ae.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM)) {
+				/* Monochromatism went OFF */
+				setColorFilter(null);
 			}
 			apply(new RenderingNeeds(false, false, /* in doubt */true, true));
 		}

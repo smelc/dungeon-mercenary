@@ -54,7 +54,9 @@ public class DMMapGenerator implements MapGenerator {
 		dg.addGrass(getGrassPercentage(depth));
 		dg.addDoors(getDoorsPercentage(depth), true);
 		final char[][] baseMap;
-		if (4 <= depth) {
+		if (4 <= depth && depth <= 7) {
+			if (Global.DEBUG)
+				Global.log(SquidTags.GENERATION, "Using map generator for 4 <= depth <= 7");
 			final MixedGenerator mg = new MixedGenerator(width, height, stable);
 			mg.putBoxRoomCarvers(getBoxRoomCarvers(depth));
 			mg.putCaveCarvers(getCaveCarvers(depth));
@@ -62,8 +64,10 @@ public class DMMapGenerator implements MapGenerator {
 			mg.putWalledBoxRoomCarvers(getWalledBoxRoomCarvers(depth));
 			mg.putWalledRoundRoomCarvers(getWalledRoundRoomCarvers(depth));
 			baseMap = mg.generate();
-		} else
+		} else {
 			baseMap = null;
+			Global.log(SquidTags.GENERATION, "Using map generator for depth < 4 && 8 <= depth");
+		}
 		final char[][] result = baseMap == null ? dg.generate(getTilesetType(depth)) : dg.generate(baseMap);
 
 		/* Used to generate stairs */
@@ -321,7 +325,7 @@ public class DMMapGenerator implements MapGenerator {
 		return result;
 	}
 
-	/* We want the map to look more and more cave-like when depth grows */
+	/* We want the map to look more and more cave-like when depth grows from 4 to 7 */
 	public int getBoxRoomCarvers(int depth) {
 		switch (depth) {
 		case 4:
@@ -329,6 +333,8 @@ public class DMMapGenerator implements MapGenerator {
 		case 5:
 			return 3;
 		case 6:
+			return 2;
+		case 7:
 			return 1;
 		default:
 			Global.log(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getBoxRoomCarvers");
@@ -341,8 +347,10 @@ public class DMMapGenerator implements MapGenerator {
 		case 4:
 			return 1;
 		case 5:
-			return 3;
+			return 2;
 		case 6:
+			return 3;
+		case 7:
 			return 4;
 		default:
 			Global.log(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getCaveCarvers");
@@ -361,6 +369,8 @@ public class DMMapGenerator implements MapGenerator {
 		case 5:
 			return 3;
 		case 6:
+			return 2;
+		case 7:
 			return 1;
 		default:
 			Global.log(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getWalledBoxRoomCarvers");
@@ -373,8 +383,10 @@ public class DMMapGenerator implements MapGenerator {
 		case 4:
 			return 1;
 		case 5:
-			return 3;
+			return 2;
 		case 6:
+			return 3;
+		case 7:
 			return 4;
 		default:
 			Global.log(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getWalledRoundRoomCarvers");

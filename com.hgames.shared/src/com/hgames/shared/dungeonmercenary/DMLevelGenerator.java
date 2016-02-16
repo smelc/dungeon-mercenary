@@ -8,6 +8,7 @@ import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
 import com.hgames.shared.color.DarkEternalNightColors;
 import com.hgames.shared.color.GreyCastleGridColors;
+import com.hgames.shared.color.MudColors;
 import com.hgames.shared.color.UndeadDesolationGridColors;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
@@ -56,17 +57,19 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public ILevelColors.Builder getGridColors(int depth) {
-		if (depth <= 5)
+		if (depth <= 4)
 			return new GreyCastleGridColors();
-		else if (depth == 6)
+		else if (depth == 4)
 			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 1, new GreyCastleGridColors(),
 					3);
-		else if (depth == 7)
+		else if (depth == 6)
 			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 3, new GreyCastleGridColors(),
 					1);
-		else if (depth == 8)
+		else if (depth == 7)
 			return new UndeadDesolationGridColors();
-		else if (depth == 9)
+		else if (MudColors.START_DEPTH <= depth && depth <= MudColors.END_DEPTH)
+			return new MudColors();
+		else if (Level.MAX_DEPTH == depth)
 			return new DarkEternalNightColors();
 		else {
 			Global.log(SquidTags.GENERATION, "Unexpected state in " + getClass().getSimpleName()

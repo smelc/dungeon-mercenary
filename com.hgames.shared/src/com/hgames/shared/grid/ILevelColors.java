@@ -60,6 +60,8 @@ public interface ILevelColors<C> {
 
 	public C getWater(Layer layer, int i);
 
+	public C getTorches();
+
 	/**
 	 * A basic implementation of {@link ILevelColors}.
 	 * 
@@ -80,6 +82,8 @@ public interface ILevelColors<C> {
 
 		protected final List<C> closedDoorsBG;
 
+		protected final C torches;
+
 		/**
 		 * @param wallsFG
 		 *            The foreground colors of walls.
@@ -95,7 +99,7 @@ public interface ILevelColors<C> {
 		 * @param watersFG
 		 */
 		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<C> grasses, List<C> healths,
-				List<C> watersBG, List<C> watersFG, List<C> closedDoorsBG) {
+				List<C> watersBG, List<C> watersFG, List<C> closedDoorsBG, C torches) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
@@ -104,6 +108,7 @@ public interface ILevelColors<C> {
 			this.watersBG = watersBG;
 			this.watersFG = watersFG;
 			this.closedDoorsBG = closedDoorsBG;
+			this.torches = torches;
 		}
 
 		@Override
@@ -139,6 +144,11 @@ public interface ILevelColors<C> {
 		@Override
 		public List<C> getHealths() {
 			return healths;
+		}
+
+		@Override
+		public C getTorches() {
+			return torches;
 		}
 
 		@Override
@@ -184,6 +194,8 @@ public interface ILevelColors<C> {
 
 		public final List<IColor> watersBG;
 		public final List<IColor> watersFG;
+
+		public IColor torches = new IColor.Impl(255, 0, 0);
 
 		/**
 		 * A fresh empty builder.

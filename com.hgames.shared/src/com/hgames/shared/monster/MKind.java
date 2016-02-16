@@ -11,7 +11,7 @@ import com.hgames.shared.monster.IGuardable.GuardableKind;
  * @author smelC
  */
 public enum MKind {
-	CHAOS_DOG, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, KOBOLD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, URUK_HAI;
+	CHAOS_DOG, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, MUD_GOLEM, KOBOLD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
 
 	/**
 	 * @return The symbol to display for this kind.
@@ -25,6 +25,8 @@ public enum MKind {
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 			return 'g';
+		case MUD_GOLEM:
+			return 'G';
 		case KOBOLD:
 			return 'k';
 		case ORC:
@@ -39,6 +41,10 @@ public enum MKind {
 			return 'r';
 		case SKELETON:
 			return 's';
+		case BLACK_SPIDER:
+		case PINK_SPIDER:
+		case WHITE_SPIDER:
+			return 'ş';
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
@@ -63,6 +69,7 @@ public enum MKind {
 		case GOBLIN_NECROMANCER:
 			return gk == GuardableKind.CORPSE;
 		case GOBLIN_NINJA:
+		case MUD_GOLEM:
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
@@ -72,6 +79,9 @@ public enum MKind {
 		case RAT:
 		case RAT_LEADER:
 		case SKELETON:
+		case BLACK_SPIDER:
+		case PINK_SPIDER:
+		case WHITE_SPIDER:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(this);
@@ -83,15 +93,19 @@ public enum MKind {
 		case GOBLIN:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
+		case MUD_GOLEM:
 		case KOBOLD:
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
+		case URUK_HAI:
 		case PLAYER:
 		case RAT:
 		case RAT_LEADER:
 		case SKELETON:
-		case URUK_HAI:
+		case BLACK_SPIDER:
+		case PINK_SPIDER:
+		case WHITE_SPIDER:
 			return false;
 		case GOBLIN_NINJA:
 			return true;
@@ -106,6 +120,7 @@ public enum MKind {
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
+		case MUD_GOLEM:
 		case KOBOLD:
 		case ORC:
 		case ORC_SHAMAN:
@@ -116,6 +131,9 @@ public enum MKind {
 		case SKELETON:
 			return true;
 		case ORC_WITCH:
+		case BLACK_SPIDER:
+		case PINK_SPIDER:
+		case WHITE_SPIDER:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(this);
@@ -128,15 +146,19 @@ public enum MKind {
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
+		case MUD_GOLEM:
 		case KOBOLD:
 		case ORC:
 		case ORC_SHAMAN:
+		case ORC_WITCH:
 		case URUK_HAI:
 		case PLAYER:
 		case RAT:
 		case RAT_LEADER:
 		case SKELETON:
-		case ORC_WITCH:
+		case BLACK_SPIDER:
+		case PINK_SPIDER:
+		case WHITE_SPIDER:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(this);

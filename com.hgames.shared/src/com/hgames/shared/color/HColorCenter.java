@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 import com.hgames.shared.Global;
+import com.hgames.shared.IGame.ColorFilterKind;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.ILevelColors;
@@ -22,6 +23,7 @@ import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.messages.IDescriptions;
 
 import squidpony.IColorCenter;
+import squidpony.IFilter;
 import squidpony.panel.IColoredString;
 import squidpony.squidmath.RNG;
 
@@ -126,6 +128,16 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	public void setLevelColors(ILevelColors.Builder igcb);
 
 	/**
+	 * @param f
+	 *            The filter to set.
+	 * @return A clone of {@code this}, or {@code this} itself it has {@code f}
+	 *         already.
+	 */
+	public HColorCenter<T> withFilter(IFilter<T> f);
+
+	public boolean hasFilter(/* @Nullable */ ColorFilterKind cfk);
+
+	/**
 	 * A skeletal implementation of {@link IColorCenter}. That's the type we
 	 * depend on.
 	 * 
@@ -156,6 +168,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T chaos;
 		protected final T goblin;
 		protected final T goblinLeader;
+		protected final T mudGolem;
 		protected final T kobold;
 		protected final T necromancer;
 		protected final T ninja;
@@ -164,10 +177,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T rat;
 		protected final T ratLeader;
 		protected final T skeleton;
+		protected final T pinkSpider;
 		protected final T urukHai;
 
-		protected Skeleton(RNG detail) {
-			super(null);
+		protected Skeleton(RNG detail, IFilter<T> filter) {
+			super(filter);
 
 			this.detail = detail;
 
@@ -195,6 +209,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.chaos = get(50, 28, 28);
 			this.goblin = get(64, 202, 0);
 			this.goblinLeader = leader;
+			this.mudGolem = get(101, 56, 56);
 			this.kobold = get(126, 85, 39);
 			this.necromancer = get(61, 0, 39);
 			this.ninja = get(221, 46, 46);
@@ -202,6 +217,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.orc = get(160, 213, 0);
 			this.rat = getUniformNoAlpha(115);
 			this.skeleton = getUniformNoAlpha(255);
+			this.pinkSpider = get(255, 144, 218);
 			this.ratLeader = getUniformNoAlpha(76);
 			this.urukHai = get(82, 109, 0);
 		}
@@ -318,7 +334,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				final IRunic r = (IRunic) icp.toIColorProvider();
 				return get(r.getRunicKind().getColor());
 			case TORCH:
-				return get(255, 0, 0);
+				if (levelColors == null)
+					/* Should not happen */
+					return get(255, 0, 0);
+				else
+					return levelColors.getTorches();
 			}
 			throw Utils.newUnmatchedISE(icp.getColorProviderKind());
 		}
@@ -395,9 +415,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		@Override
 		public void setLevelColors(ILevelColors.Builder igc) {
-			this.levelColors = new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
+			setLevelColors(new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
 					copyOf(igc.empty), copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.watersBG),
-					copyOf(igc.watersFG), copyOf(igc.closedDoorsBG));
+					copyOf(igc.watersFG), copyOf(igc.closedDoorsBG), get(igc.torches)));
 		}
 
 		@Override
@@ -452,6 +472,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return base;
 		}
 
+		protected void setLevelColors(ILevelColors<T> ilc) {
+			this.levelColors = ilc;
+		}
+
 		private T getAEColor(IAnimateElement ae) {
 			switch (ae.getMonsterKind()) {
 			case CHAOS_DOG:
@@ -464,6 +488,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return necromancer;
 			case GOBLIN_NINJA:
 				return ninja;
+			case MUD_GOLEM:
+				return mudGolem;
 			case KOBOLD:
 				return kobold;
 			case ORC:
@@ -480,6 +506,12 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return ratLeader;
 			case SKELETON:
 				return skeleton;
+			case BLACK_SPIDER:
+				return getBlack();
+			case PINK_SPIDER:
+				return pinkSpider;
+			case WHITE_SPIDER:
+				return getWhite();
 			case URUK_HAI:
 				return urukHai;
 			}
