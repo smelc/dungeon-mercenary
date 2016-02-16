@@ -1,0 +1,35 @@
+package com.hgames.shared.color;
+
+import com.hgames.shared.grid.ILevelColors;
+
+/**
+ * @author smelC
+ */
+public class MudColors extends ILevelColors.Builder {
+
+	public MudColors() {
+		/* Walls foreground */
+		addWallFG(buildOpaque(199, 176, 174));
+		/* Walls backgrounds */
+		addWallBG(buildOpaque(96, 47, 43));
+		/* Empty cells background */
+		addEmpty(buildOpaque(139, 94, 90));
+		/* Background of closed doors */
+		addClosedDoorBG(buildOpaque(28, 28, 66));
+
+		grasses.clear();
+		grasses.add(buildOpaque(205, 191, 37));
+		grasses.add(buildOpaque(183, 160, 36));
+		grasses.add(buildOpaque(145, 134, 15));
+
+		watersBG.clear();
+		watersBG.add(buildOpaque(112, 255, 251));
+		watersBG.add(buildOpaque(52, 220, 215));
+		watersBG.add(buildOpaque(67, 253, 248));
+		watersBG.add(buildOpaque(107, 212, 210));
+
+		watersFG.clear();
+		watersFG.addAll(watersBG);
+	}
+
+}

@@ -1,6 +1,8 @@
 package com.hgames.shared.color;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Collection;
 
 /**
  * An interface for colors that know how to represent themselves in the 0
@@ -108,6 +110,13 @@ public interface IColor extends Serializable {
 				assert b + increase < 256;
 				return new IColor.Impl(r + increase, g + increase, b + increase);
 			}
+		}
+
+		public static ArrayList<IColor> whiteify(Collection<? extends IColor> cs, int amount) {
+			final ArrayList<IColor> result = new ArrayList<IColor>(cs.size());
+			for (IColor c : cs)
+				result.add(whiteify(c, amount));
+			return result;
 		}
 
 		public static/* @Nullable */IColor mean(/* @Nullable */ IColor... cs) {

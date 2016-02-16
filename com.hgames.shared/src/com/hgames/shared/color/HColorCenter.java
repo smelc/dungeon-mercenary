@@ -5,6 +5,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
@@ -485,6 +487,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		private List<T> copyOf(Iterable<? extends IColor> it) {
+			if (it == null) {
+				/* Defense */
+				Global.log(Tags.GAME, "Defending against an NPE in HColorCenter.Impl::copyOf");
+				return Collections.emptyList();
+			}
 			final List<T> l = new ArrayList<>(Utils.guessSize(it));
 			for (IColor c : it)
 				l.add(create(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha()));
