@@ -67,6 +67,8 @@ public interface IGame<T> {
 
 	public IGameMenusManager getMenusManager();
 
+	public KeysInterpretation getKeysInterpretation();
+
 	/**
 	 * Try to move {@code element} to {@code d}.
 	 * 

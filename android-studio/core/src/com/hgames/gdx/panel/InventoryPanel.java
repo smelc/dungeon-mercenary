@@ -76,6 +76,11 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 		this.unbindable = new HashSet<Character>();
 		/* Because 'ǿ' isn't very convenient to enter.. */
 		this.unbindable.add(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE).toDraw());
+		/*
+		 * So that 'i' isn't bound by this panel, and can be used to toggle the
+		 * inventory
+		 */
+		this.unbindable.add(game.getKeysInterpretation().getToggleInventory());
 
 		final HColorCenter<Color> cc = game.getColorCenter();
 		this.bgColor = cc.getInventoryBackgroundColor();

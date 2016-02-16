@@ -1,6 +1,5 @@
 package com.hgames.shared;
 
-
 /**
  * How to interpret key. This class is partial, it is completed in UI-dependent
  * projects.
@@ -23,12 +22,16 @@ public abstract class KeysInterpretation {
 		return omniscienceToggle == c;
 	}
 
-	public boolean isOpenInventory(char c) {
+	public boolean isToggleInventory(char c) {
 		return openInventory == c;
 	}
 
 	public boolean isWaiting(char c) {
 		return waiting == c;
+	}
+
+	public char getToggleInventory() {
+		return openInventory;
 	}
 
 }

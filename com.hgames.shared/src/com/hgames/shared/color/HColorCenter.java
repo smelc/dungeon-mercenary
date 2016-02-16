@@ -197,7 +197,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			}
 
 			this.inventoryBorderColor = get(30, 30, 30);
-			this.inventoryBackgroundColor = get(50, 50, 50, 217);
+			this.inventoryBackgroundColor = get(50, 50, 50, 230);
 
 			this.actionPanelBorderColor = get(IDescriptions.Skeleton.DAMAGES);
 			this.actionPanelBackgroundColor = get(35, 35, 35, 230);

@@ -25,6 +25,7 @@ import com.hgames.gdx.screen.GameScreen.ScreenKind;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
+import com.hgames.shared.KeysInterpretation;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -380,6 +381,11 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public IGameMenusManager getMenusManager() {
 		return menus;
+	}
+
+	@Override
+	public KeysInterpretation getKeysInterpretation() {
+		return new GDXKeysInterpretation();
 	}
 
 	public void handleCellSizeOffset(Boolean offset) {
