@@ -115,10 +115,7 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 			else if (mkind == MKind.URUK_HAI)
 				return 2;
 			else if (mkind == MKind.BLACK_SPIDER)
-				/* To test */
-				return 8;
-			else if (mkind == MKind.PINK_SPIDER)
-				return 8;
+				return 1;
 			else if (mkind == MKind.WHITE_SPIDER)
 				return 0;
 			else
