@@ -16,6 +16,9 @@
             </manifest>
             <zipfileset src="jar-in-jar-loader.zip"/>
             <fileset dir="${dir.jarfile}/bin"/>
+            <!-- This creates duplicates in-between the jar's root and the assets directory.
+                 But that's the best I could come up with. -->
+            <fileset dir="." includes="assets/**" />
             <zipfileset dir="${dir.jarfile}" includes="gdx-backend-lwjgl-natives.jar"/>
             <zipfileset dir="${dir.jarfile}" includes="gdx-backend-lwjgl.jar"/>
             <zipfileset dir="${dir.jarfile}" includes="gdx-natives.jar"/>

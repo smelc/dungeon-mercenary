@@ -3,7 +3,7 @@
 source common.sh
 
 run cp www-src/start.html $HTML_DEST
-run gpp -DWEBSITE=true -H www-src/middle.markdown -o www-src/middle.gpp.markdown
+run gpp -DWEBSITE=true -DVERSION=$VERSION -H www-src/middle.markdown -o www-src/middle.gpp.markdown
 run pandoc -o www-src/middle.html www-src/middle.gpp.markdown
 run rm www-src/middle.gpp.markdown
 echo 'echo "" >> $HTML_DEST'
