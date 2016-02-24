@@ -29,7 +29,6 @@ import squidpony.squidmath.Coord;
 public class AnimationsPerformer {
 
 	protected final GDXGame game;
-	protected Level<?> current;
 
 	protected final List<IAnimation> todos;
 
@@ -43,18 +42,6 @@ public class AnimationsPerformer {
 	void doIt() {
 		if (game.mapLightsPanel == null || todos.isEmpty())
 			return;
-
-		final Level<?> now = game.getCurrentLevel();
-		if (now == null)
-			/* Sorry can't do */
-			return;
-
-		if (current == null)
-			current = now;
-		else if (current != now)
-			current = now;
-
-		// resetLightsPanel();
 
 		for (IAnimation todo : todos) {
 			float delay = 0f;
@@ -85,6 +72,7 @@ public class AnimationsPerformer {
 		Color tinter = null;
 
 		final HColorCenter<Color> cc = game.getColorCenter();
+		final Level<?> level = todo.getLevel();
 
 		List<CoordNDouble> application = null;
 
@@ -111,7 +99,7 @@ public class AnimationsPerformer {
 			final IAnimation.Nine nine = (IAnimation.Nine) todo;
 			tinter = cc.get(nine.tinter);
 			application = nine.effect();
-			filterWalls(application);
+			filterWalls(level, application);
 			break;
 		case ORIENTED:
 			final IAnimation.Oriented a = (IAnimation.Oriented) todo;
@@ -123,7 +111,7 @@ public class AnimationsPerformer {
 			final Direction d = source.toGoTo(target);
 			/* A copy, to be mutable for #filterWalls */
 			application = new IAOE.ExplosionAOE(target, d, strength < 2 ? strength : 2).effect();
-			filterWalls(application);
+			filterWalls(level, application);
 			tinter = cc.get(IRunic.RunicKind.QUIETUS.getColor());
 			break;
 		case SEQUENCE:
@@ -132,7 +120,7 @@ public class AnimationsPerformer {
 		case TINT: {
 			final IAnimation.Tint t = (IAnimation.Tint) todo;
 			application = new IAOE.ExplosionAOE(t.target, Direction.NONE, 1).effect();
-			filterWalls(application);
+			filterWalls(level, application);
 			tinter = cc.get(t.tint);
 			break;
 		}
@@ -171,16 +159,15 @@ public class AnimationsPerformer {
 	 * @param application
 	 *            A mutable collection.
 	 */
-	private void filterWalls(List<CoordNDouble> application) {
-		final Level<?> l = game.getCurrentLevel();
-		if (l != null) {
-			final IStackedGridElements[][] map = l.grid.getMap();
-			final Iterator<CoordNDouble> it = application.iterator();
-			while (it.hasNext()) {
-				final CoordNDouble cnd = it.next();
-				if (map[cnd.c.x][cnd.c.y].isWall())
-					it.remove();
-			}
+	private void filterWalls(Level<?> level, List<CoordNDouble> application) {
+		if (level == null)
+			return;
+		final IStackedGridElements[][] map = level.grid.getMap();
+		final Iterator<CoordNDouble> it = application.iterator();
+		while (it.hasNext()) {
+			final CoordNDouble cnd = it.next();
+			if (map[cnd.c.x][cnd.c.y].isWall())
+				it.remove();
 		}
 	}
 
@@ -191,7 +178,7 @@ public class AnimationsPerformer {
 	private void filterFOV(List<CoordNDouble> application, IAnimateElement viewer) {
 		if (!viewer.isPlayer())
 			return;
-		final Level<?> l = game.getCurrentLevel();
+		final Level<?> l = viewer.getLevel();
 		if (l != null) {
 			final Iterator<CoordNDouble> it = application.iterator();
 			while (it.hasNext()) {

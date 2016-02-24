@@ -18,6 +18,8 @@ import squidpony.squidmath.Coord;
  */
 public class DrawOptions {
 
+	/** The level to draw */
+	public final Level<?> level;
 	/** The point of view */
 	public final Coord pov;
 	/** The team of {@link #pov} */
@@ -37,8 +39,9 @@ public class DrawOptions {
 	/** Whether {@link #pov} is in (deep) water */
 	private final boolean inWater;
 
-	private DrawOptions(Coord pov, ITeam team, boolean perlin, int infuriation, int paralysis, int poisoning,
-			boolean telepathic, boolean inWater) {
+	private DrawOptions(Level<?> level, Coord pov, ITeam team, boolean perlin, int infuriation, int paralysis,
+			int poisoning, boolean telepathic, boolean inWater) {
+		this.level = level;
 		this.pov = pov;
 		this.team = team;
 		this.perlin = perlin;
@@ -69,38 +72,33 @@ public class DrawOptions {
 		}
 	}
 
-	public static DrawOptions create(IAnimateElement ae, /* @Nullable */Level<?> aeLevel, boolean perlin) {
-		return create(ae.toCoord(), ae, aeLevel, perlin);
+	public static DrawOptions create(IAnimateElement ae, boolean perlin) {
+		return create(ae.getLevel(), ae.toCoord(), ae, perlin);
 	}
 
-	public static DrawOptions create(Coord c, IAnimateElement ae, /* @Nullable */Level<?> aeLevel,
-			boolean perlin) {
+	public static DrawOptions create(Level<?> level, Coord c, IAnimateElement ae, boolean perlin) {
 		final Attributes attrs = ae.getAttributes();
 		Boolean inWater = null;
-		if (aeLevel == null)
+		final TerrainKind tk = level.grid.getMap()[c.x][c.y].getTerrainKind();
+		switch (tk) {
+		case CHEST:
+		case DOOR:
+		case EMPTY:
+		case GRASS:
+		case SHALLOW_WATER:
+		case STAIR_DOWN:
+		case STAIR_UP:
+		case WALL:
 			inWater = false;
-		else {
-			final TerrainKind tk = aeLevel.grid.getMap()[c.x][c.y].getTerrainKind();
-			switch (tk) {
-			case CHEST:
-			case DOOR:
-			case EMPTY:
-			case GRASS:
-			case SHALLOW_WATER:
-			case STAIR_DOWN:
-			case STAIR_UP:
-			case WALL:
-				inWater = false;
-				break;
-			case WATER:
-				inWater = true;
-				break;
-			}
-			if (inWater == null)
-				throw Utils.newUnmatchedISE(tk);
+			break;
+		case WATER:
+			inWater = true;
+			break;
 		}
+		if (inWater == null)
+			throw Utils.newUnmatchedISE(tk);
 		final boolean telepathic = ae.getAttributes().hasTelepathy();
-		return new DrawOptions(c, ae.getTeam(), perlin, attrs.getFuryLevel(), attrs.getParalysisLevel(),
-				attrs.getPoisoningLevel(), telepathic, inWater);
+		return new DrawOptions(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(),
+				attrs.getParalysisLevel(), attrs.getPoisoningLevel(), telepathic, inWater);
 	}
 }

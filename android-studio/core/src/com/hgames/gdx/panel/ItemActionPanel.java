@@ -137,7 +137,7 @@ final class ItemActionPanel extends ConcreteButtonsPanel {
 			 */
 			break;
 		case BOMB: {
-			new BombSolver<Color>(game, (Bomb) item, BombActionKind.values()[i]).solve();
+			new BombSolver<Color>(game, player, (Bomb) item, BombActionKind.values()[i]).solve();
 			break;
 		}
 		case POTION: {

@@ -1,5 +1,6 @@
 package com.hgames.gdx;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import com.badlogic.gdx.Gdx;
@@ -33,6 +34,7 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.level.Level;
 import com.hgames.shared.panel.AbstractInfoPanel;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.HProperties;
@@ -94,7 +96,7 @@ public final class GDXGame extends Game<Color> {
 
 	protected double perlinCounter = 0d;
 
-	public GDXGame(GameScreen gameScreen, GameInput<Color> gi, /* @Nullable */Save save)
+	public GDXGame(GameScreen gameScreen, GameInput<Color> gi, /* @Nullable */Save<Color> save)
 			throws UnbuildableLevel {
 		super(gi, save);
 
@@ -109,25 +111,41 @@ public final class GDXGame extends Game<Color> {
 		this.menus = new MenusManager(this);
 	}
 
-	public void go() {
+	/**
+	 * @param save
+	 *            Whether the game was loaded.
+	 */
+	public void go(boolean save) {
 		/* This call requires the players to be created */
-		buildAllPanels();
+		for (IAnimateElement player : players)
+			buildAllPanels(player);
 
 		putMapsForPlayers(true);
 
 		initLayout();
 
-		putStatusPanel(true, true);
+		for (IAnimateElement player : players) {
+			putStatusPanel(player, true, true);
+			if (save)
+				writeInInfoPanel(global.messages.welcomeBackToDepth(player.getLevel().depth), null);
+		}
 	}
 
 	@Override
 	public void putMapsForPlayers(boolean fow, boolean perlin) {
-		if (current != null)
-			/*
-			 * Incude dead players, useful when player just got killed, and map
-			 * is updated after monster turn.
-			 */
-			current.computePlayersFOV(getPlayers(false));
+		/*
+		 * Incude dead players, useful when player just got killed, and map is
+		 * updated after monster turn.
+		 */
+		/* FIXME CH PERS */
+		for (IAnimateElement player : getPlayers(false)) {
+			final Level<?> level = player.getLevel();
+			if (level != null) {
+				final Set<IAnimateElement> set = new HashSet<>();
+				set.add(player);
+				level.computePlayersFOV(set);
+			}
+		}
 		/* else weird */
 
 		super.putMapsForPlayers(fow, perlin);
@@ -187,6 +205,7 @@ public final class GDXGame extends Game<Color> {
 			infoPanel.put();
 		}
 
+		final Level<Color> current = getCurrentLevel();
 		if (current != null) {
 			/* Do stuff that needs to be done at each frame: render liquids */
 			final Set<Coord> perlinSensitive = current.getPerlinAffectedCells();
@@ -491,8 +510,8 @@ public final class GDXGame extends Game<Color> {
 		}
 
 		this.colorCenter = novel;
-		if (current != null)
-			current.setColorCenter(novel);
+		for (Level<Color> lvl : toSchedule)
+			lvl.setColorCenter(novel);
 		if (mapBGPanel != null)
 			mapBGPanel.setColorCenter(novel);
 		if (mapFGPanel != null)
@@ -603,14 +622,11 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void putStatusPanel(boolean playerPart, boolean monstersPart) {
-		// if (playerPart || monstersPart)
-		// rNeeds.global = true;
-
+	public void putStatusPanel(IAnimateElement player, boolean playerPart, boolean monstersPart) {
 		if (playerPart)
 			statusPanel.putPlayerPart();
 		if (monstersPart)
-			putRightPartInStatusPanel();
+			putRightPartInStatusPanel(player);
 	}
 
 	private boolean hasActiveAnimations() {

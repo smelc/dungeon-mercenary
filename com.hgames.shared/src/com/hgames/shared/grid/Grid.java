@@ -14,6 +14,7 @@ import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.TerrainKind;
 import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.DestroyKind;
 
 import squidpony.squidgrid.Direction;
@@ -189,7 +190,9 @@ public class Grid implements Serializable {
 	 * This method only check walls. It does not check presence of monsters.
 	 * 
 	 * @param x
+	 *            The starting X-coordinate.
 	 * @param y
+	 *            The starting Y-coordinate.
 	 * @param d
 	 * @return Whether move {@code d} from {@code (x,y)} is possible. If
 	 *         {@code d} is {@link Direction#UP_LEFT}, this checks whether
@@ -328,13 +331,30 @@ public class Grid implements Serializable {
 		lightResistanceMap[xdest][ydest] = computeLightResistance(xdest, ydest, newDest);
 	}
 
-	public void killedJustNow(IAnimateElement ae) {
-		final int x = ae.getX();
-		final int y = ae.getY();
+	/**
+	 * You should not call this method directly, call
+	 * {@link Level#remove(IAnimateElement, boolean, Coord)} instead.
+	 * 
+	 * @param ae
+	 * @param kill
+	 * @param c
+	 *            The location of {@code ae} to consider, or {@code null} to use
+	 *            {@link IAnimateElement#toCoord()}.
+	 */
+	public void remove(IAnimateElement ae, boolean kill, /* @Nullable */Coord c) {
+		final int x;
+		final int y;
+		if (c == null) {
+			x = ae.getX();
+			y = ae.getY();
+		} else {
+			x = c.x;
+			y = c.y;
+		}
 
 		final IStackedGridElements sge = map[x][y];
 		assert !sge.isWall();
-		map[x][y] = ((IStackedGridElements.Stackable) sge).killedJustNow(ae);
+		map[x][y] = ((IStackedGridElements.Stackable) sge).remove(ae, kill);
 	}
 
 	public void destroy(DestroyKind what, int x, int y) {

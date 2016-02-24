@@ -26,9 +26,4 @@ public class GDXPlayerTurnEvent extends PlayerTurnEvent<Color> {
 		return new GDXPlayerTurnEvent(game, player);
 	}
 
-	@Override
-	public final boolean livesAcrossLevelChange() {
-		return true;
-	}
-
 }

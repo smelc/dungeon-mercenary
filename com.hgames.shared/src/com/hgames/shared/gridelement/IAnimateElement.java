@@ -26,6 +26,7 @@ import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.TemporaryEffect;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
@@ -52,6 +53,9 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	 *         means a faster player.
 	 */
 	public int getDelay();
+
+	/** The level of this element. {@code null} only when initializing. */
+	public /* @Nullable */ Level<?> getLevel();
 
 	/**
 	 * @return The group to which {@code this} belongs. Or {@code null} if none.
@@ -95,6 +99,8 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	public Inventory getInventory();
 
 	public void setInventory(Inventory i);
+
+	public void setLevel(Level<?> level);
 
 	public/* @Nullable */IWeapon getWielded();
 
@@ -213,6 +219,8 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 
 		protected Inventory inventory;
 
+		protected Level<?> level;
+
 		private static final long serialVersionUID = -8298592408501369825L;
 
 		/**
@@ -239,6 +247,11 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		@Override
 		public IRace getRace() {
 			return race;
+		}
+
+		@Override
+		public /* @Nullable */ Level<?> getLevel() {
+			return level;
 		}
 
 		@Override
@@ -293,6 +306,11 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		public void setXY(int x, int y) {
 			this.x = x;
 			this.y = y;
+		}
+
+		@Override
+		public void setLevel(Level<?> level) {
+			this.level = level;
 		}
 
 		@Override
@@ -434,7 +452,8 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		@Override
 		public String toString() {
 			return name + "(" + getSymbol() + ") at " + x + "," + y + " (" + health + "/" + fullHealth + ") "
-					+ (ais instanceof MonsterAIState ? ais.toString() : "");
+					+ "(depth: " + (level == null ? "?" : level.depth) + ")"
+					+ (ais instanceof MonsterAIState ? ("(" + ais.toString() + ")") : "");
 		}
 
 	}

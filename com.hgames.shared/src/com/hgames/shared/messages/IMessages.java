@@ -145,6 +145,8 @@ public interface IMessages {
 	 */
 	public String depth(int depth);
 
+	public String welcomeBackToDepth(int depth);
+
 	/**
 	 * @param ae
 	 * @param down

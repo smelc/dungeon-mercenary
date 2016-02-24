@@ -65,9 +65,11 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		this(game, attacker, attacked, true);
 	}
 
+	@SuppressWarnings("unchecked")
 	private ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked,
 			boolean root) {
-		super(game, attacker);
+		super(game, (Level<T>) attacker.getLevel(), attacker);
+		assert attacker.getLevel() == attacked.getLevel();
 		this.game = game;
 		this.attacked = attacked;
 		this.root = root;
@@ -544,7 +546,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		final int probability = IRunic.Util.probability(RunicKind.QUIETUS, level);
 		if (detail.nextInt(101) <= probability) {
 			/* Quietus triggers! */
-			addAnimation(new IAnimation.Oriented(0f, AnimationKind.ORIENTED, attacker, attacked, level));
+			addAnimation(new IAnimation.Oriented(attacker.getLevel(), 0f, AnimationKind.ORIENTED, attacker,
+					attacked, level));
 
 			/* The qietus message will suffice */
 			doNotTellKill.add(hit);
@@ -637,8 +640,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 					color);
 		else
 			addInfo(msgs.feelHealthierAsFooDefenseBlocksABlow(suckingAE, item, suckedAE), color);
-		addAnimation(IAnimation.Sequence.createNineSparks(suckingAE.toCoord(), root, detail,
-				Math.max(0, 9 - level)));
+		addAnimation(IAnimation.Sequence.createNineSparks(attacker.getLevel(), suckingAE.toCoord(), root,
+				detail, Math.max(0, 9 - level)));
 	}
 
 	private void handleLightning(final int level, RNG detail, Trigger trigger) {
@@ -655,13 +658,13 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		final IAnimateElement dealer = attack ? attacker : attacked;
 
 		final Set<IAnimateElement> hit = new HashSet<IAnimateElement>();
-		final Level<?> curLevel = game.getCurrentLevel();
+		final Level<?> lvl = dealer.getLevel();
 		final IMessages messages = game.getGlobal().messages;
 
 		final IColor c = IRunic.RunicKind.LIGHTNING.getColor();
 		final T tc = game.getColorCenter().get(c);
 
-		final IStackedGridElements[][] map = curLevel.grid.getMap();
+		final IStackedGridElements[][] map = lvl.grid.getMap();
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
@@ -707,12 +710,12 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			final int damages = getLightningDamages(level).deal(detail);
 			assert 0 < damages;
 			doDamages(dealer, aeHit, damages, true);
-			animations.add(new IAnimation.Tint(0f, additional.toCoord(), c));
+			animations.add(new IAnimation.Tint(lvl, 0f, additional.toCoord(), c));
 			addInfo(IColoredString.Impl.create(messages.isHitByALightning(additional, additional.isDead()),
 					tc));
 		}
 
-		addAnimation(IAnimation.Sequence.create(animations));
+		addAnimation(IAnimation.Sequence.create(lvl, animations));
 	}
 
 	/**
@@ -743,7 +746,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 		final int probability = IRunic.Util.probability(RunicKind.FORCE, level);
 		final Direction hitDirection = dealer.toCoord().toGoTo(hit.toCoord());
-		final IStackedGridElements[][] map = game.getCurrentLevel().grid.getMap();
+		final Level<?> lvl = dealer.getLevel();
+		final IStackedGridElements[][] map = lvl.grid.getMap();
 		if (detail.nextInt(101) <= probability) {
 			final int flyingDistance = getForceFlyingDistance(level);
 
@@ -785,7 +789,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 				final T forceColor = game.getColorCenter().get(IRunic.RunicKind.FORCE.getColor());
 
-				addAnimation(new IAnimation.Force(0f, dealer, hit, cur));
+				addAnimation(new IAnimation.Force(lvl, 0f, dealer, hit, cur));
 
 				final int flightDamages = (againstWall || crashedInto != null)
 						? IRunic.Util.forceFlyingDamages(effectiveFlyingDistance) : 0;
@@ -824,7 +828,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 				}
 
 				if (!hit.isDead())
-					game.getCurrentLevel().move(game, hit, cur);
+					lvl.move(game, hit, cur);
 			}
 		}
 	}
@@ -876,19 +880,16 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		if (w == null || !w.getWeaponKind().isAxe())
 			return;
 
-		final Level<?> level = game.getCurrentLevel();
-		if (level == null)
-			/* Weird */
-			return;
+		final Level<?> level = attacker.getLevel();
 
 		final IStackedGridElements[][] map = level.grid.getMap();
 		final Coord c = attacker.toCoord();
 
-		for (Direction d : Direction.values()) {
-			if (d == Direction.NONE)
-				continue;
+		for (Direction d : Direction.OUTWARDS) {
+			assert d != Direction.NONE;
 			final Coord adjacent = c.translate(d);
-			if (!level.grid.isInGrid(adjacent))
+			if (!level.grid.isInGrid(adjacent)
+					|| (d.isDiagonal() && level.grid.isDiagonalMoveStaticallyPossible(c.x, c.y, d)))
 				continue;
 			final IStackedGridElements sge = map[adjacent.x][adjacent.y];
 			switch (sge.getKind()) {

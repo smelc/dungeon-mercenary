@@ -2,7 +2,9 @@ package com.hgames.shared.item;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Utils;
+import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Bomb.BombActionKind;
+import com.hgames.shared.level.Level;
 import com.hgames.shared.scheduling.BombEvent;
 
 import squidpony.squidmath.Coord;
@@ -12,6 +14,7 @@ import squidpony.squidmath.Coord;
  */
 public class BombSolver<U> extends ItemSolver<U, Bomb> {
 
+	protected final IAnimateElement planter;
 	protected final BombActionKind bak;
 
 	/**
@@ -21,8 +24,9 @@ public class BombSolver<U> extends ItemSolver<U, Bomb> {
 	 * @param item
 	 * @param bak
 	 */
-	public BombSolver(Game<U> game, Bomb item, BombActionKind bak) {
-		super(game, game.getPlayers(true).get(0), item);
+	public BombSolver(Game<U> game, IAnimateElement planter, Bomb item, BombActionKind bak) {
+		super(game, planter, item);
+		this.planter = planter;
 		this.bak = bak;
 	}
 
@@ -31,15 +35,18 @@ public class BombSolver<U> extends ItemSolver<U, Bomb> {
 		switch (bak) {
 		case ACTIVATE:
 			final Coord where = ae.toCoord();
-			if (canDropAt(game.getCurrentLevel().grid.getMap(), where)) {
+			final Level<?> dst = planter.getLevel();
+			if (canDropAt(dst.grid.getMap(), where)) {
 				item.activate(where);
-				game.getScheduler().schedule(new BombEvent<U>(game, item));
+				@SuppressWarnings("unchecked")
+				final Level<U> level = (Level<U>) planter.getLevel();
+				game.getScheduler().schedule(new BombEvent<U>(game, level, item));
 				super.drop();
 			} else {
 				/*
 				 * Cannot drop where the player stands, hence not dropping. We
 				 * don't want to drop some undefined place around him (as we do
-				 * for classical dropping)
+				 * for classical dropping).
 				 */
 				game.writeInInfoPanel(game.getGlobal().messages.cannotDrop(item.getItemKind(), true), null);
 			}

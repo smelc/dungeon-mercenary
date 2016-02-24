@@ -63,8 +63,10 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 
 		protected boolean wasCast = false;
 
+		@SuppressWarnings("unchecked")
 		public Impl(Game<T> game, IAnimateElement attacker, IAnimateElement attacked, ISpell spell) {
-			super(game, attacker);
+			super(game, (Level<T>) attacker.getLevel(), attacker);
+			assert attacker.getLevel() == attacked.getLevel();
 			this.game = game;
 			this.attacked = attacked;
 			this.spell = spell;
@@ -140,7 +142,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				return null;
 			else {
 				/* Record an animation */
-				addAnimation(IAnimation.Sequence.createNineSparks(target.toCoord(), ic, global.detailRNG, 3));
+				addAnimation(IAnimation.Sequence.createNineSparks(attacker.getLevel(), target.toCoord(), ic,
+						global.detailRNG, 3));
 				if (tek != null)
 					target.getAttributes().addTemporaryEffect(tek, spell.getDuration(wizardLevel));
 				return target;
@@ -166,11 +169,9 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				}
 			}
 
-			final Level<?> l = game.getCurrentLevel();
-			if (l == null)
-				/* Should not happen */
-				return false;
-			final IStackedGridElements[][] map = l.grid.getMap();
+			final Level<?> lvl = attacker.getLevel();
+
+			final IStackedGridElements[][] map = lvl.grid.getMap();
 			final int width = map.length;
 			final int height = width == 0 ? 0 : map[0].length;
 			final Queue<CorpseAndPopLocationAndDistance> candidates = new PriorityQueue<CorpseAndPopLocationAndDistance>(
@@ -187,7 +188,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			/* Search where to cast the spell */
 			while (it.hasNext()) {
 				final Coord c = it.next();
-				assert l.grid.isInGrid(c);
+				assert lvl.grid.isInGrid(c);
 				final IStackedGridElements sge = map[c.x][c.y];
 				switch (sge.getKind()) {
 				case STACKABLE:
@@ -201,7 +202,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 					} else {
 						for (Direction d : Direction.values()) {
 							final Coord adjacent_c = c.translate(d);
-							if (l.grid.isInGrid(adjacent_c)
+							if (lvl.grid.isInGrid(adjacent_c)
 									&& map[adjacent_c.x][adjacent_c.y].canPutWalker(false)) {
 								/* Found an adjacent cell */
 								/*
@@ -237,7 +238,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final IAnimateElement skeleton = mf.create(attacker.getTeam(), MKind.SKELETON,
 					new MonsterAIState(MonsterAIState.State.WANDERING));
 			/* Add the skeleton */
-			final Boolean added = l.addAnimateElementAt(skeleton, pop);
+			final Boolean added = lvl.addAnimateElementAt(skeleton, pop, Direction.OUTWARDS);
 			if (added == null || !added) {
 				Global.log(Tags.GAME, "Could not place monster when casting " + SpellKind.RAISE_SKELETON);
 				return false;
@@ -245,14 +246,14 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			/* Then remove the corpse */
 			final int x = poll.corpse.x;
 			final int y = poll.corpse.y;
-			l.grid.set(x, y,
+			lvl.grid.set(x, y,
 					((IStackedGridElements.Stackable) map[x][y]).remove(false, false, false, false, true));
 			/* Enqueue the skeleton's turn */
 			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, skeleton));
 			/* Then, tell something */
 			addInfo(global.messages.wavesHisHandAndAFooAppear(attacker, skeleton.getMonsterKind()), null);
 			/* And record an animation */
-			addAnimation(IAnimation.Sequence.createNineSparks(skeleton.toCoord(),
+			addAnimation(IAnimation.Sequence.createNineSparks(lvl, skeleton.toCoord(),
 					/* white */new IColor.Impl(255, 255, 255), global.detailRNG, 3));
 			return true;
 		}
@@ -265,7 +266,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 */
 		private/* @Nullable */IAnimateElement chooseTargetForDefensiveSpell(
 				/* @Nullable */TemporaryEffectKind tek) {
-			final Level<?> l = game.getCurrentLevel();
+			final Level<?> l = attacker.getLevel();
 			if (l == null)
 				/* Should not happen */
 				return null;

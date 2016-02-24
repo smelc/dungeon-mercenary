@@ -70,7 +70,7 @@ public class StepEffect implements Serializable {
 
 		switch (lop.kind) {
 		case GRASS: {
-			if (1 < game.getCurrentLevel().getDepth())
+			if (1 < ae.getLevel().depth)
 				/* Not a noob: don't spam */
 				return;
 

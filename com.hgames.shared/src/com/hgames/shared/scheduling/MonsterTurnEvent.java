@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Queue;
@@ -16,6 +17,8 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IGame.RenderingNeeds;
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
+import com.hgames.shared.Utils.CoordAndDistance;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpellSolver;
 import com.hgames.shared.grid.Grid;
@@ -32,6 +35,7 @@ import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.LOS;
 import squidpony.squidgrid.Radius;
+import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
@@ -58,6 +62,11 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	@Override
+	public EventKind getEventKind() {
+		return EventKind.MONSTER_TURN;
+	}
+
+	@Override
 	public boolean permanent() {
 		return false;
 	}
@@ -74,12 +83,12 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 	@Override
 	public void run() {
-		// final long start = System.nanoTime();
+		//		 final long start = System.nanoTime();
 		run0();
-		// final long end = System.nanoTime();
-		// System.out.println(
-		// monster.toString() + " played in " +
-		// TimeUnit.NANOSECONDS.toMillis(end - start) + "ms");
+//		 final long end = System.nanoTime();
+//		 System.out.println(
+//		 monster.toString() + " played in " +
+//		 TimeUnit.NANOSECONDS.toMillis(end - start) + "ms");
 	}
 
 	private void run0() {
@@ -90,7 +99,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			/* Monster was killed since its last turn */
 			return;
 
-		final Level<?> level = game.getCurrentLevel();
+		final Level<?> level = monster.getLevel();
 		if (level == null)
 			return;
 
@@ -105,7 +114,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 				/* Required to make the monster disappear */
 				game.putMapsForPlayers(true);
 				game.writeInInfoPanel(game.getGlobal().messages.theFooDiesOfPoisoning(monster), null);
-				level.killedJustNow(monster);
+				level.remove(monster, true, null);
 				return;
 			}
 		}
@@ -172,7 +181,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 					/* Monster starts guarding g */
 					/* Let's reach 'g' first */
 					mas.setGuarding(g);
-					final List<Coord> path = findPathLarge(level, g, GUARDING_DISTANCE);
+					final List<Coord> path = findPathLarge(level, g, GUARDING_DISTANCE, null);
 					if (path == null || path.isEmpty())
 						return;
 					mas.setPath(path);
@@ -194,11 +203,6 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	@Override
 	public final boolean isMonsterTurn() {
 		return true;
-	}
-
-	@Override
-	public final boolean livesAcrossLevelChange() {
-		return false;
 	}
 
 	@Override
@@ -255,7 +259,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			doRandomMove();
 			return true;
 		}
-		return followPath(game.getCurrentLevel(), mas, false);
+		return followPath(monster.getLevel(), mas, false);
 	}
 
 	/**
@@ -310,7 +314,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 		if (!Coords.isAdjacent(start, next)) {
 			/* The path has a hole */
-			final List<Coord> path = findPathLarge(level, next, null);
+			final List<Coord> path = findPathLarge(level, next, null, null);
 			if (path == null || path.isEmpty())
 				return true;
 			mas.addPathPrefix(path);
@@ -343,7 +347,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			return true;
 
 		final int d = Math.min(getRecoveryDistance(), mas.getPath().size() - 1);
-		final List<Coord> path = findPathLarge(level, mas.getPath().get(d), d + 1);
+		final List<Coord> path = findPathLarge(level, mas.getPath().get(d), d + 1, null);
 		if (path == null || path.isEmpty())
 			/* This sucks */
 			return true;
@@ -370,9 +374,12 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	 * @return Whether frustration must be increased.
 	 */
 	private boolean tryHunting0(MonsterAIState mas, boolean changeStateIfFailing) {
-		final Level<?> level = game.getCurrentLevel();
-		if (level == null)
+		final Level<?> level = monster.getLevel();
+		if (level == null) {
+			Global.log(Tags.GAME, "Unexpecteds state in " + getClass().getSimpleName()
+					+ "::tryHunting0: monster has no Level");
 			return false;
+		}
 
 		final Coord mpos = monster.toCoord();
 		final IAnimateElement hunted = mas.getHunted();
@@ -381,6 +388,45 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			Global.log(Tags.GAME,
 					"Unexpected but harmless state in " + getClass().getSimpleName() + ".tryHunting");
 			return true;
+		}
+
+		{
+			/* Handle that target might have left the level */
+			final Level<?> hlevel = hunted.getLevel();
+			if (hlevel == null) {
+				Global.log(Tags.GAME, "Unexpecteds state in " + getClass().getSimpleName()
+						+ "::tryHunting0: target has no Level");
+				return false;
+			}
+			if (level != hlevel) {
+				if (monster.getMonsterKind().isWaterborn())
+					/* Waterborn monsters do not take stairs */
+					return true;
+
+				final /* @Nullable */ Coord pathEnd = mas.getPathEnd();
+				final Coord stairToTake = level.depth < hlevel.depth
+						? /* target when down */ level.exit : level.start;
+				if (!stairToTake.equals(pathEnd)) {
+					/*
+					 * Need to compute the route. Not using DijkstraMap, because
+					 * stairs aren't walkable.
+					 */
+					final Coord dest = findClosestWalkableToMoveTo(level, stairToTake, false);
+					if (dest == null)
+						return true;
+					final List<Coord> path = findPathLarge(level, dest,
+							(int) Math.ceil(mpos.distance(stairToTake)), null);
+					if (path == null || path.isEmpty())
+						return true;
+					/* Because the stair cannot be walked on */
+					assert !path.get(path.size() - 1).equals(stairToTake);
+					path.add(stairToTake);
+					mas.setPath(path);
+				}
+
+				final LinkedList<Coord> road = mas.getPath();
+				return road == null || road.isEmpty() ? true : goToOrHit(road.getFirst(), true);
+			}
 		}
 
 		final int preferredDistance = monster.getPreferredAttackDistance();
@@ -499,7 +545,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	protected/* @Nullable */Coord chooseWanderingTarget() {
-		final Level<?> current = game.getCurrentLevel();
+		final Level<?> current = monster.getLevel();
 		if (current == null)
 			/* Weird */
 			return null;
@@ -528,7 +574,12 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		throw new IllegalStateException("Unmatched value: " + intel);
 	}
 
-	protected List<Coord> findPathLarge(Level<?> level, Coord target, /* @Nullable */Integer length) {
+	/**
+	 * @param measurement
+	 *            The measurement to use, or null to default to chebyshev.
+	 */
+	protected List<Coord> findPathLarge(Level<?> level, Coord target, /* @Nullable */Integer length,
+			/* @Nullable */ DijkstraMap.Measurement measurement) {
 		assert level != null;
 		final DijkstraMap dijkstraMap = getDijkstraMap(level);
 		final ITeam team = monster.getTeam();
@@ -537,8 +588,13 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		final Set<Coord> impassable = new HashSet<Coord>(enemies.size() + allies.size());
 		impassable.addAll(enemies);
 		impassable.addAll(allies);
+		final DijkstraMap.Measurement save = dijkstraMap.measurement;
+		if (measurement != null)
+			dijkstraMap.measurement = measurement;
 		final List<Coord> path = dijkstraMap.findPathLarge(1, length == null ? 16 : length, impassable,
 				allies, monster.toCoord(), target);
+		/* Restore */
+		dijkstraMap.measurement = save;
 		return path;
 	}
 
@@ -571,9 +627,8 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	protected/* @Nullable */Collection<Coord> findGuardingPath(MonsterAIState mas) {
-		final Level<?> l = game.getCurrentLevel();
-		if (l == null)
-			return null;
+		final Level<?> l = monster.getLevel();
+		assert l != null;
 
 		final RNG stable = game.getStableRNG();
 
@@ -594,7 +649,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			if (!l.grid.isInGrid(x, y))
 				continue;
 
-			List<Coord> result = findPathLarge(l, Coord.get(x, y), GUARDING_DISTANCE * 2);
+			List<Coord> result = findPathLarge(l, Coord.get(x, y), GUARDING_DISTANCE * 2, null);
 			if (result != null && !result.isEmpty())
 				return result;
 		}
@@ -614,15 +669,11 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	private/* @Nullable */Coord chooseFreshGuardingTarget(Level<?> level) {
-		final Level<?> current = game.getCurrentLevel();
-		if (current == null)
-			return null;
-
 		if (monster.getRace().getIntelligence() == Intelligence.DUMB)
 			/* Dumb monsters never guard anything */
 			return null;
 
-		final Grid grid = current.grid;
+		final Grid grid = level.grid;
 		final IStackedGridElements[][] map = grid.getMap();
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
@@ -642,10 +693,10 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 				if (guardable == null || !mKind.interestedInGuarding(guardable))
 					continue;
 				final Coord xy = Coord.get(x, y);
-				if (current.getGuardian(xy) != null)
+				if (level.getGuardian(xy) != null)
 					/* Some other monster is guarding it */
 					continue;
-				if (!hasLOS(current, monster, xy))
+				if (!hasLOS(level, monster, xy))
 					/* I don't see it :-( */
 					continue;
 				/* Hey I can guard it! */
@@ -656,8 +707,52 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		return null;
 	}
 
+	/**
+	 * @param level
+	 *            The level to which {@code c} belongs.
+	 * @param c
+	 *            Some coordinate, that may be unwalkable (stair).
+	 * @param deepWater
+	 *            Whether deep water is acceptable
+	 * @return A coordinate adjacent to {@code c}, that can be walked on, and
+	 *         from which it is possible to move to {@code c}. The closest to
+	 *         the monster is being returned.
+	 */
+	private /* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean deepWater) {
+		final Queue<CoordAndDistance> candidates = new PriorityQueue<CoordAndDistance>(1,
+				CoordAndDistance.COMP);
+		final IStackedGridElements[][] map = level.grid.getMap();
+		final Coord mcoord = monster.toCoord();
+		for (Direction dir : Direction.OUTWARDS) {
+			final Coord d = c.translate(dir);
+			if (!DungeonUtility.inLevel(map, d))
+				continue;
+			switch (map[d.x][d.y].getTerrainKind()) {
+			case CHEST:
+			case WALL:
+			case STAIR_DOWN:
+			case STAIR_UP:
+				continue;
+			case WATER:
+				if (!deepWater)
+					continue;
+				//$FALL-THROUGH$
+			case EMPTY:
+			case DOOR:
+			case GRASS:
+			case SHALLOW_WATER:
+				if (!dir.isDiagonal()
+						|| level.grid.isDiagonalMoveStaticallyPossible(d.x, d.y, dir.opposite()))
+					candidates.add(new CoordAndDistance(d, d.distance(mcoord)));
+				continue;
+			}
+			throw Utils.newUnmatchedISE(map[d.x][d.y].getTerrainKind());
+		}
+		return candidates.isEmpty() ? null : candidates.remove().c;
+	}
+
 	private void doRandomMove() {
-		final Level<?> l = game.getCurrentLevel();
+		final Level<?> l = monster.getLevel();
 		if (l == null)
 			return;
 

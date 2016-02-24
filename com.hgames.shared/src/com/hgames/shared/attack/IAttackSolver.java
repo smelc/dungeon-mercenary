@@ -19,6 +19,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
 
@@ -37,6 +38,9 @@ import squidpony.squidmath.Coord;
 public interface IAttackSolver<T> {
 
 	public IAttacker getAttacker();
+
+	/** The level where {@code this} is happening */
+	public Level<T> getLevel();
 
 	/**
 	 * Resolves the attack.
@@ -101,6 +105,7 @@ public interface IAttackSolver<T> {
 	public static abstract class Skeleton<T, U extends IAttacker> implements IAttackSolver<T> {
 
 		protected final IGame<T> igame;
+		protected final Level<T> level;
 		protected final Global global;
 
 		protected final U attacker;
@@ -126,8 +131,9 @@ public interface IAttackSolver<T> {
 
 		public static final int SHIELD_ARMOR_PARRY_MULTIPLIER = 4;
 
-		protected Skeleton(IGame<T> game, U attacker) {
+		protected Skeleton(IGame<T> game, Level<T> level, U attacker) {
 			this.igame = game;
+			this.level = level;
 			this.global = game.getGlobal();
 			this.attacker = attacker;
 		}
@@ -135,6 +141,11 @@ public interface IAttackSolver<T> {
 		@Override
 		public U getAttacker() {
 			return attacker;
+		}
+
+		@Override
+		public Level<T> getLevel() {
+			return level;
 		}
 
 		@Override

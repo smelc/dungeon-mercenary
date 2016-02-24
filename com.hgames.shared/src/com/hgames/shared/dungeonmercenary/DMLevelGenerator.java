@@ -14,7 +14,6 @@ import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IItemGenerator;
-import com.hgames.shared.level.DepthsSeenRecorder;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
@@ -37,12 +36,9 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	protected transient MonstersFactory mf;
 
-	protected final DepthsSeenRecorder depthsSeen;
-
-	public DMLevelGenerator(RNG stable, Global g, DepthsSeenRecorder depthsSeen) {
+	public DMLevelGenerator(RNG stable, Global g) {
 		this.stable = stable;
 		this.mf = new MonstersFactory(g);
-		this.depthsSeen = depthsSeen;
 	}
 
 	@Override
@@ -59,9 +55,9 @@ public class DMLevelGenerator implements LevelGenerator {
 	public ILevelColors.Builder getGridColors(int depth) {
 		if (depth <= 4)
 			return new GreyCastleGridColors();
-		else if (depth == 4)
+		else if (depth == 5)
 			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 1, new GreyCastleGridColors(),
-					3);
+					1);
 		else if (depth == 6)
 			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 3, new GreyCastleGridColors(),
 					1);
@@ -133,7 +129,7 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public IItemGenerator getItemGenerator(int depth) {
-		return new DMItemGenerator(depth, depthsSeen.get(depth));
+		return new DMItemGenerator(depth);
 	}
 
 	@Override

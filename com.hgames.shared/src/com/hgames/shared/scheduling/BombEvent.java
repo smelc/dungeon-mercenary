@@ -29,6 +29,7 @@ import squidpony.squidmath.Coord;
  */
 public class BombEvent<T> extends IEvent.Skeleton<T> {
 
+	protected final Level<T> level;
 	protected final Bomb bomb;
 
 	protected Boolean finished;
@@ -57,9 +58,19 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 
 	private static final long serialVersionUID = -6468983844183761523L;
 
-	public BombEvent(Game<T> game, Bomb bomb) {
+	/**
+	 * @param level
+	 *            The level where {@code bomb} is.
+	 */
+	public BombEvent(Game<T> game, Level<T> level, Bomb bomb) {
 		super(game);
+		this.level = level;
 		this.bomb = bomb;
+	}
+
+	@Override
+	public EventKind getEventKind() {
+		return EventKind.BOMB_TICK;
 	}
 
 	@Override
@@ -70,11 +81,6 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 	@Override
 	public int getDelay() {
 		return IRace.BASE_DELAY;
-	}
-
-	@Override
-	public boolean livesAcrossLevelChange() {
-		return false;
 	}
 
 	@Override
@@ -97,9 +103,9 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 	public IEvent next() {
 		assert finished != null;
 		if (!finished)
-			return new BombEvent<T>(game, bomb);
+			return new BombEvent<T>(game, level, bomb);
 
-		final IAttackSolver<T> ias = new IAttackSolver.Skeleton<T, Bomb>(game, bomb) {
+		final IAttackSolver<T> ias = new IAttackSolver.Skeleton<T, Bomb>(game, level, bomb) {
 			@Override
 			public void solve() {
 				final Coord source = attacker.toCoord();
@@ -107,7 +113,6 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 				/* Describe */
 				game.writeInInfoPanel(global.messages.theBombGoesBOOM(bomb), null);
 
-				final Level<?> level = game.getCurrentLevel();
 				final IStackedGridElements[][] map = level.grid.getMap();
 				/* Remove the bomb */
 				map[source.x][source.y] = ((IStackedGridElements.Stackable) map[source.x][source.y])
@@ -119,9 +124,9 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 				final BombKind bk = bomb.getBombKind();
 
 				/* Record animation */
-				game.addAnimation(
-						IAnimation.Sequence.createTenSparks(IAnimation.Sequence.DEFAULT_NINE_SPARKS_DURATION,
-								source, global.detailRNG, kindToTinters(bk)));
+				game.addAnimation(IAnimation.Sequence.createTenSparks(level,
+						IAnimation.Sequence.DEFAULT_NINE_SPARKS_DURATION, source, global.detailRNG,
+						kindToTinters(bk)));
 
 				switch (bk) {
 				case DYNAMITE: {
@@ -218,7 +223,8 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 			break;
 		}
 
-		game.putStatusPanel(true, true);
+		for (IAnimateElement player : game.getPlayers(true))
+			game.putStatusPanel(player, true, true);
 
 		return null;
 	}

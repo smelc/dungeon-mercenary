@@ -245,6 +245,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String welcomeBackToDepth(int depth) {
+		return "Welcome back to depth " + depth;
+	}
+
+	@Override
 	public String comesFromTheStair(IAnimateElement ae, boolean down) {
 		if (ae.isPlayer()) {
 			return ae.getName() + " comes " + (down ? "down" : "up from") + " the stairs";

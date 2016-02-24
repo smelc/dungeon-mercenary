@@ -416,10 +416,12 @@ public interface IStackedGridElements extends Serializable {
 
 		/**
 		 * @param ae
-		 *            An element on {@code this}, that got killed just now.
+		 *            An element on {@code this}
+		 * @param kill
+		 *            {@code true} if {@code ae} is being killed.
 		 * @return The variant of {@code this}.
 		 */
-		public IStackedGridElements.Stackable killedJustNow(IAnimateElement ae) {
+		public IStackedGridElements.Stackable remove(IAnimateElement ae, boolean kill) {
 			final boolean w = ae == walker;
 			final boolean r = ae == rider;
 			final boolean canBeEntombed = below == null;
@@ -434,7 +436,7 @@ public interface IStackedGridElements extends Serializable {
 			else
 				result = remove(false, true, false, false, false);
 
-			return canBeEntombed ? result.add(null, null, null, null, ae) : result;
+			return (canBeEntombed && kill) ? result.add(null, null, null, null, ae) : result;
 		}
 
 		/**

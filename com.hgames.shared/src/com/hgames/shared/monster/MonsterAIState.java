@@ -246,7 +246,7 @@ public class MonsterAIState implements AIState {
 
 	@Override
 	public String toString() {
-		return "AI: " + state;
+		return "ai: " + state.toString().toLowerCase();
 	}
 
 	/**

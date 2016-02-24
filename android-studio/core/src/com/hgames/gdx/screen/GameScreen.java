@@ -14,7 +14,6 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.dungeonmercenary.DMLevelGenerator;
-import com.hgames.shared.level.DepthsSeenRecorder;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.messages.IMessages;
@@ -54,22 +53,21 @@ public class GameScreen extends AbstractScreen<Color> {
 	 * @param save
 	 *            The save to use if any.
 	 */
-	public GameScreen(ScreenInput<Color> si, /* @Nullable */Save save) {
+	public GameScreen(ScreenInput<Color> si, /* @Nullable */Save<Color> save) {
 		super(si);
 
 		final RNG rng = save == null ? ipd.newRNG() : save.stable;
-		final DepthsSeenRecorder depthsSeen = save == null ? new DepthsSeenRecorder() : save.depthsSeen;
-		final LevelGenerator lg = new DMLevelGenerator(rng, global, depthsSeen);
+		final LevelGenerator lg = new DMLevelGenerator(rng, global);
 		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellWidth,
-				hcc, lg, depthsSeen);
+				hcc, lg);
 		this.game = generateGame(gi, save);
 
 		Gdx.input.setInputProcessor(game.getInputProcessor());
 
-		game.go();
+		game.go(save != null);
 	}
 
-	private GDXGame generateGame(GameInput<Color> gi, /* @Nullable */ Save save) {
+	private GDXGame generateGame(GameInput<Color> gi, /* @Nullable */ Save<Color> save) {
 		int frustration = 0;
 		final int bound = 32;
 		while (frustration < bound) {
@@ -165,7 +163,7 @@ public class GameScreen extends AbstractScreen<Color> {
 					/* Should not happen */
 					level = -1;
 				else {
-					final int depth = current.getDepth();
+					final int depth = current.depth;
 					final int third = Level.MAX_DEPTH / 2;
 					if (depth <= third)
 						level = -1;

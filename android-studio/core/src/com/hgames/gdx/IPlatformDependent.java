@@ -2,6 +2,7 @@ package com.hgames.gdx;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
 import com.hgames.shared.Utils;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.Save;
@@ -26,9 +27,9 @@ public interface IPlatformDependent {
 
 	public void destroyCurrentSave();
 
-	public void save(Save save);
+	public void save(Save<Color> save);
 
-	public/* @Nullable */Save load();
+	public/* @Nullable */Save<Color> load();
 
 	public boolean canSave();
 

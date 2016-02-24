@@ -77,7 +77,7 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 		case HEALTH:
 			ae.setHealth(ae.getFullHealth());
 			game.writeInInfoPanel(game.getGlobal().messages.yourWoundsInstantlyHeal(), null);
-			game.putStatusPanel(true, false);
+			game.putStatusPanel(ae, true, false);
 			return;
 		case FURY: {
 			final Attributes attrs = ae.getAttributes();
@@ -86,7 +86,7 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 			attrs.addTemporaryEffect(TemporaryEffectKind.FURY,
 					/* Use Fury.getDuration() */-1);
 			/* To show status bar of fury */
-			game.putStatusPanel(true, false);
+			game.putStatusPanel(ae, true, false);
 			/* Required to put lights */
 			game.putMapsForPlayers(true);
 			return;
@@ -107,7 +107,7 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 				attrs.removeEffects(TemporaryEffectKind.TELEPATHY);
 			}
 			/* To show status bar of telepathy */
-			game.putStatusPanel(true, false);
+			game.putStatusPanel(ae, true, false);
 			/* Required to put lights */
 			game.putMapsForPlayers(true);
 			return;
@@ -143,10 +143,10 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 				}
 			}
 			if (updateAll) {
-				game.putStatusPanel(true, true);
+				game.putStatusPanel(ae, true, true);
 				game.putMapsForPlayers(true);
 			} else
-				game.putStatusPanel(true, false);
+				game.putStatusPanel(ae, true, false);
 			return;
 		}
 		}

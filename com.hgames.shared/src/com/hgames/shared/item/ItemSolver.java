@@ -62,7 +62,7 @@ public abstract class ItemSolver<U, T extends Item> {
 	}
 
 	private void drop0() {
-		final Level<?> level = game.getCurrentLevel();
+		final Level<?> level = ae.getLevel();
 		if (level == null)
 			/* Weird */
 			return;
@@ -102,7 +102,7 @@ public abstract class ItemSolver<U, T extends Item> {
 			game.putMapsForPlayers(!first);
 			if (!first)
 				/* Because a new item is visible */
-				game.putStatusPanel(false, true);
+				game.putStatusPanel(ae, false, true);
 			return;
 		}
 

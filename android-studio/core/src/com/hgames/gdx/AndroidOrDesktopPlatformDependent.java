@@ -11,6 +11,7 @@ import java.util.InvalidPropertiesFormatException;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.hgames.shared.Tags;
 import com.hgames.shared.persistent.HProperties;
@@ -116,7 +117,7 @@ public class AndroidOrDesktopPlatformDependent extends IPlatformDependent.Impl {
 
 	@SuppressWarnings("resource")
 	@Override
-	public void save(Save save) {
+	public void save(Save<Color> save) {
 		final FileHandle fh = getSaveHandle();
 		if (fh == null) {
 			Gdx.app.log(Tags.STORAGE, "Cannot obtain handle to save file. Not saving.");
@@ -158,9 +159,9 @@ public class AndroidOrDesktopPlatformDependent extends IPlatformDependent.Impl {
 		}
 	}
 
-	@SuppressWarnings("resource")
+	@SuppressWarnings({ "resource", "unchecked" })
 	@Override
-	public/* @Nullable */Save load() {
+	public/* @Nullable */Save<Color> load() {
 		final FileHandle fh = getSaveHandle();
 		if (fh == null || !fh.exists()) {
 			Gdx.app.log(Tags.STORAGE, "Requested loading of save, but there's no save");
@@ -186,7 +187,7 @@ public class AndroidOrDesktopPlatformDependent extends IPlatformDependent.Impl {
 			try {
 				obj = ois.readObject();
 				if (obj instanceof Save)
-					return (Save) obj;
+					return (Save<Color>) obj;
 				else {
 					Gdx.app.log(Tags.STORAGE,
 							"Expected a save file, but found something else: " + obj.getClass());

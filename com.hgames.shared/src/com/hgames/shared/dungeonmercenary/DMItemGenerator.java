@@ -1,7 +1,6 @@
 package com.hgames.shared.dungeonmercenary;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -29,16 +28,12 @@ import squidpony.squidmath.RNG;
  */
 final class DMItemGenerator extends IItemGenerator.Skeleton {
 
-	public DMItemGenerator(int depth, int seenTheseTimes) {
-		super(depth, seenTheseTimes);
+	public DMItemGenerator(int depth) {
+		super(depth);
 	}
 
 	@Override
 	public Collection<Item> getItems(RNG stable) {
-		if (0 < seenTheseTimes)
-			/* Do not generate items for a depth already seen */
-			return Collections.emptyList();
-
 		final List<Item> result = Utils.newArrayListWithCapacity(16);
 
 		/*

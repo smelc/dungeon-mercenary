@@ -22,6 +22,11 @@ public abstract class PlayerTurnEvent<T> extends IEvent.Skeleton<T> {
 		this.player = player;
 	}
 
+	@Override
+	public EventKind getEventKind() {
+		return EventKind.PLAYER_TURN;
+	}
+
 	/**
 	 * @return The player that {@code this} contains.
 	 */

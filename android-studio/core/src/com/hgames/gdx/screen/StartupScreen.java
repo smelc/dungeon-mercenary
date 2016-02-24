@@ -32,7 +32,7 @@ import squidpony.squidgrid.Direction;
 public class StartupScreen extends AbstractMenuScreen {
 
 	protected boolean loadSave;
-	protected/* @Nullable */Save save = null;
+	protected/* @Nullable */Save<Color> save = null;
 
 	protected boolean error = false;
 

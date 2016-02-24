@@ -9,6 +9,7 @@ import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.level.Level;
 
 import squidpony.squidmath.Coord;
 
@@ -40,7 +41,8 @@ public abstract class AbstractAddRunicPanel extends ConcreteButtonsPanel {
 		/* Do the change */
 		player.getInventory().replace(item, updated);
 		/* Then remove runic from grid */
-		final Grid grid = game.getCurrentLevel().grid;
+		final Level<?> level = player.getLevel();
+		final Grid grid = level.grid;
 		final IStackedGridElements[][] map = grid.getMap();
 		final IStackedGridElements sge = map[where.x][where.y];
 		final boolean rmed;
@@ -67,7 +69,7 @@ public abstract class AbstractAddRunicPanel extends ConcreteButtonsPanel {
 		if (rmed) {
 			grid.set(where.x, where.y, new_);
 			game.writeInInfoPanel(game.getGlobal().messages.aHazeCoalescesAround(item, anim), null);
-			game.addAnimation(new IAnimation.Nine(0f, player.toCoord(), anim.getColor()));
+			game.addAnimation(new IAnimation.Nine(level, 0f, player.toCoord(), anim.getColor()));
 		} else
 			System.err.println("Cannot remove runic being consumed. This a bug that is nice for the player.");
 	}

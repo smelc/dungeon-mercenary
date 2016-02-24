@@ -34,15 +34,9 @@ public interface IItemGenerator {
 	public static abstract class Skeleton implements IItemGenerator {
 
 		protected final int depth;
-		/**
-		 * How many times {@code depth} has been visited already. {@code 0} if
-		 * it is being visited for the first time.
-		 */
-		protected final int seenTheseTimes;
 
-		protected Skeleton(int depth, int seenTheseTimes) {
+		protected Skeleton(int depth) {
 			this.depth = depth;
-			this.seenTheseTimes = seenTheseTimes;
 		}
 
 		protected IWeapon getWeapon(RNG stable, /* @Nullable */EnumSet<ItemCategory> categories) {

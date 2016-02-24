@@ -223,9 +223,9 @@ public interface IRace extends Serializable {
 		public int getMemory() {
 			switch (this) {
 			case DUMB:
-				return 3;
-			case NORMAL:
 				return 6;
+			case NORMAL:
+				return 9;
 			case SMART:
 				return 12;
 			}

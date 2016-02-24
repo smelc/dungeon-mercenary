@@ -6,11 +6,13 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Set;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 
 /**
@@ -226,18 +228,10 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		return toSchedule.listIterator();
 	}
 
-	/**
-	 * Removes all events that does not go through a level change.
-	 */
-	public void changeLevel() {
+	public void strip(Set<IAnimateElement> aes, int newDepth) {
 		final ListIterator<Bucket> it = toSchedule.listIterator();
-		while (it.hasNext()) {
-			final Bucket next = it.next();
-			final Bucket novel = next.changeLevel();
-			it.remove();
-			if (novel != null)
-				it.add(novel);
-		}
+		while (it.hasNext())
+			it.next().strip(aes, newDepth);
 	}
 
 	/**
@@ -361,7 +355,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		public final int timestamp;
 
 		/** The events to do */
-		public final ArrayList<IEvent> events;
+		final ArrayList<IEvent> events;
 
 		private static final long serialVersionUID = -6490054557963874884L;
 
@@ -380,6 +374,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		 * @param events
 		 *            A reference forgotten by the caller.
 		 */
+		@SuppressWarnings("unused")
 		private Bucket(int timestamp, ArrayList<IEvent> events) {
 			this.timestamp = timestamp;
 			this.events = events;
@@ -389,15 +384,32 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			events.add(e);
 		}
 
-		/* @Nullable */
-		Bucket changeLevel() {
-			final ArrayList<IEvent> copy = new ArrayList<IEvent>();
-			for (IEvent e : events) {
-				if (e.livesAcrossLevelChange())
-					copy.add(e);
+		void strip(Set<IAnimateElement> monsters, int newDepth) {
+			Iterator<IEvent> it = events.iterator();
+			while (it.hasNext()) {
+				final IEvent e = it.next();
+				switch (e.getEventKind()) {
+				case BOMB_TICK:
+				case PLAYER_TURN:
+					continue;
+				case MONSTER_TURN:
+					final MonsterTurnEvent<?> mt = (MonsterTurnEvent<?>) e;
+					if (monsters.contains(mt.monster))
+						it.remove();
+					else {
+						final int d = mt.monster.getLevel().depth;
+						if (d < newDepth - 1 || newDepth + 1 < d) {
+							Global.log(Tags.GAME, "Removing " + mt
+									+ " from scheduling, because it is at depth " + d
+									+ " and the new level is at depth " + newDepth
+									+ ", but this is a failsafe behavior; you should avoid relying on me");
+							it.remove();
+						}
+					}
+					continue;
+				}
+				throw Utils.newUnmatchedISE(e.getEventKind());
 			}
-
-			return copy.isEmpty() ? null : new Bucket(timestamp, copy);
 		}
 
 		protected void setGame(Game<?> game) {

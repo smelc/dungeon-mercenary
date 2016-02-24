@@ -11,6 +11,8 @@ import com.hgames.shared.Game;
  */
 public interface IEvent extends Serializable {
 
+	public EventKind getEventKind();
+
 	/**
 	 * @return {@code true} if this event must be rescheduled after being
 	 *         executed.
@@ -39,8 +41,6 @@ public interface IEvent extends Serializable {
 	 */
 	public int getDelay();
 
-	public boolean livesAcrossLevelChange();
-
 	/**
 	 * Execution of this event.
 	 */
@@ -66,6 +66,13 @@ public interface IEvent extends Serializable {
 	 * @param game
 	 */
 	public void setGame(Game<?> game);
+
+	/**
+	 * @author smelC
+	 */
+	public static enum EventKind {
+		MONSTER_TURN, PLAYER_TURN, BOMB_TICK
+	}
 
 	/**
 	 * A skeletal implementation of {@link IEvent}.

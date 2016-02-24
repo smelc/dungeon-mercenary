@@ -32,7 +32,7 @@ public interface IGame<T> {
 	public HColorCenter<T> getColorCenter();
 
 	/**
-	 * @return The current level, or {@code null} if none.
+	 * @return The level of the player, or {@code null} if none.
 	 */
 	public/* @Nullable */Level<?> getCurrentLevel();
 
@@ -43,6 +43,8 @@ public interface IGame<T> {
 	public RNG getStableRNG();
 
 	/**
+	 * This method is called at every gdx call to render(). It should be fast.
+	 * 
 	 * @param liveOnly
 	 *            Whether to filter away dead players.
 	 * @return The current players.
@@ -187,7 +189,7 @@ public interface IGame<T> {
 		public void putMapsForPlayers(boolean fow, boolean perlin) {
 			final List<IAnimateElement> players = getPlayers(false);
 			final IAnimateElement fst = players.get(0);
-			putMaps(fow, DrawOptions.create(fst, getCurrentLevel(), perlin));
+			putMaps(fow, DrawOptions.create(fst, perlin));
 		}
 
 		@Override
