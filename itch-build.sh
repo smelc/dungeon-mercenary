@@ -21,7 +21,7 @@ run mv $ITCH_BUILD_DIR/dm/dm.zip $ITCH_BUILD_DIR
 # $ITCH_BUILD_DIR/dm.zip contains the game
 run rm $ITCH_BUILD_DIR/dm -rf
 
-run gpp -DITCH=true -H www-src/middle.markdown -o $ITCH_BUILD_DIR/middle.gpp.markdown
+run gpp -DITCH=true -DVERSION=$VERSION -H www-src/middle.markdown -o $ITCH_BUILD_DIR/middle.gpp.markdown
 run pandoc -o $ITCH_BUILD_DIR/index.html $ITCH_BUILD_DIR/middle.gpp.markdown
 # $ITCH_BUILD_DIR/index.html contains the html for itch
 run rm $ITCH_BUILD_DIR/middle.gpp.markdown
