@@ -6,8 +6,10 @@ import java.util.Set;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.assets.AssetDescriptor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.input.GestureDetector;
@@ -46,9 +48,9 @@ import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.gdx.ActorPanel;
 import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidgrid.gui.gdx.Filters;
-import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
@@ -83,7 +85,7 @@ public final class GDXGame extends Game<Color> {
 	protected Group mapGroup;
 
 	/** The panel backing the info area */
-	protected/* @Nullable */GroupCombinedPanel<Color> infoGCP;
+	protected/* @Nullable */ActorPanel<Color> infoAP;
 
 	@SuppressWarnings("hiding")
 	protected/* @Nullable */StatusPanel<Color> statusPanel;
@@ -522,8 +524,8 @@ public final class GDXGame extends Game<Color> {
 			mapLightsPanel.setColorCenter(novel);
 		if (mapFowPanel != null)
 			mapFowPanel.setColorCenter(novel);
-		if (infoGCP != null)
-			infoGCP.setColorCenter(novel);
+		if (infoAP != null)
+			infoAP.setColorCenter(novel);
 		if (statusPanel != null)
 			statusPanel.setColorCenter(novel);
 	}
@@ -552,11 +554,23 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	protected AbstractInfoPanel<Color> buildInfoPanel(int width, int height, int cellWidth, int cellHeight) {
-		final SquidPanel bg = buildSquidPanel(width, height, cellWidth, cellHeight, getAlreadyAllocatedTCF());
-		final SquidPanel fg = buildSquidPanel(width, height, cellWidth, cellHeight, getAlreadyAllocatedTCF());
-		infoGCP = new GroupCombinedPanel<Color>(bg, fg);
-		return new InfoPanel(this, infoGCP);
+	protected AbstractInfoPanel<Color> buildInfoPanel() {
+		final int height = sizeManager.cellHeight;
+		final String fontname = "libertinage-" + height + ".fnt";
+		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname,
+				BitmapFont.class);
+		gameScreen.assetManager.load(descriptor);
+		gameScreen.assetManager.finishLoading();
+		final BitmapFont font = gameScreen.assetManager.get(descriptor);
+		infoAP = new ActorPanel<Color>(font, sizeManager.getInfoPanelPixelsWidth(),
+				sizeManager.getInfoPanelPixelsHeight(),
+				Global.DEBUG ? colorCenter.get(20, 20, 20) : colorCenter.getBlack(), colorCenter.getWhite());
+		final Coord bl = sizeManager.getInfoPanelBottomLeft();
+		infoAP.setPosition(bl.x, bl.y);
+		infoAP.setYOffset(-(height / 4) - (32 < height ? 1 : 0));
+		// System.out.println("Set position of ActorPanel: " + bl.x + "," +
+		// bl.y);
+		return new InfoPanel(this, infoAP);
 	}
 
 	@Override
@@ -658,11 +672,11 @@ public final class GDXGame extends Game<Color> {
 
 		{
 			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
-			infoGCP.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
+			infoAP.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
 
 			((InfoPanel) infoPanel).setMapListener(hip.getDelegate());
 
-			stage.addActor(infoGCP);
+			stage.addActor(infoAP);
 		}
 
 		{

@@ -889,7 +889,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			assert d != Direction.NONE;
 			final Coord adjacent = c.translate(d);
 			if (!level.grid.isInGrid(adjacent)
-					|| (d.isDiagonal() && level.grid.isDiagonalMoveStaticallyPossible(c.x, c.y, d)))
+					|| (d.isDiagonal() && !level.grid.isDiagonalMoveStaticallyPossible(c.x, c.y, d)))
 				continue;
 			final IStackedGridElements sge = map[adjacent.x][adjacent.y];
 			switch (sge.getKind()) {

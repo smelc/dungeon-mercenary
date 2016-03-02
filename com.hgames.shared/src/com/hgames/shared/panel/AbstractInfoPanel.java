@@ -8,14 +8,11 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.NoSuchElementException;
 
-
-
 import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 
 import squidpony.panel.IColoredString;
-import squidpony.panel.ICombinedPanel;
 
 /**
  * A panel that provides facilities to write Strings to it. This panel is
@@ -27,7 +24,6 @@ import squidpony.panel.ICombinedPanel;
 public abstract class AbstractInfoPanel<T> {
 
 	protected final HColorCenter<T> hcc;
-	protected final ICombinedPanel<T> backer;
 
 	/*
 	 * In this list, the first element is the oldest one; i.e. the one displayed
@@ -39,7 +35,6 @@ public abstract class AbstractInfoPanel<T> {
 
 	/**
 	 * @param colorCenter
-	 * @param backer
 	 *            The panel to which {@code this} will rely on. Its height
 	 *            determines the number of lines that {@code this} provides.
 	 * 
@@ -48,9 +43,8 @@ public abstract class AbstractInfoPanel<T> {
 	 *            {@code this}.
 	 *            </p>
 	 */
-	protected AbstractInfoPanel(HColorCenter<T> colorCenter, ICombinedPanel<T> backer) {
+	protected AbstractInfoPanel(HColorCenter<T> colorCenter) {
 		this.hcc = colorCenter;
-		this.backer = backer;
 		this.shown = new LinkedList<>();
 	}
 
@@ -130,31 +124,12 @@ public abstract class AbstractInfoPanel<T> {
 	 * Puts {@code this} in display structures.
 	 */
 	public void put() {
-		/* Erase existing content */
-		// clearAll();
-
-		final int width = getWidth();
 		final T black = hcc.getBlack();
 
-		int y = 0;
-		final Iterator<List<Line<T>>> it = batchIterator();
-		while (it.hasNext()) {
-			final List<Line<T>> batch = it.next();
-			assert !batch.isEmpty();
-			final boolean blackify = it.hasNext();
-			for (Line<T> l : batch) {
-				// squidClearLine(y);
-				final IColoredString<T> display = blackify ? blackify(l.getContent()) : l.getContent();
-				final int start = display.length();
-				backer.put(0, y, black, display);
-				/* And then clear the rest, to erase any previous message */
-				for (int x = start; x < width; x++) {
-					backer.putBG(x, y, black);
-					backer.putFG(x, y, ' ', black);
-				}
-				y++;
-			}
-		}
+		int y = shown.size() - 1;
+
+		for (Line<T> toShow : shown)
+			put(0, y--, black, toShow.getContent());
 	}
 
 	/**
@@ -170,7 +145,7 @@ public abstract class AbstractInfoPanel<T> {
 
 		final List<List<Line<T>>> copy = Utils.newArrayList(other.batchIterator());
 		final int width = getWidth();
-		for (int j = copy.size() - 1; 0 <= j; j--) {
+		outer: for (int j = copy.size() - 1; 0 <= j; j--) {
 			final List<Line<T>> previous = copy.get(j);
 			if (previous.isEmpty())
 				continue;
@@ -186,22 +161,21 @@ public abstract class AbstractInfoPanel<T> {
 			if (!putable)
 				break;
 
+			final int height = getHeight();
+
 			final int id = getFreshID();
 			final int bound = previous.size();
-			for (int i = bound - 1; 0 <= i; i--)
+			for (int i = bound - 1; 0 <= i; i--) {
 				/*
 				 * We add first, because we iterate over 'other' from its
 				 * earliest entry to its oldest one
 				 */
 				shown.addFirst(previous.get(i).clone(id));
+				if (shown.size() == height)
+					/* We filled it */
+					break outer;
+			}
 		}
-	}
-
-	public void squidClearLine(int y) {
-		final int width = getWidth();
-		final T black = hcc.getBlack();
-		for (int x = 0; x < width; x++)
-			backer.put(x, y, ' ', black, black);
 	}
 
 	/**
@@ -230,13 +204,11 @@ public abstract class AbstractInfoPanel<T> {
 		final Iterator<Line<T>> it = shown.iterator();
 		final Line<T> fst = it.next();
 		int rmed = 0;
-		squidClearLine(rmed);
 		it.remove();
 		rmed++;
 		while (it.hasNext()) {
 			final Line<T> next = it.next();
 			if (next.id == fst.id) {
-				squidClearLine(rmed);
 				it.remove();
 				rmed++;
 			}
@@ -247,6 +219,8 @@ public abstract class AbstractInfoPanel<T> {
 	protected int getFreshID() {
 		return nextID++;
 	}
+
+	protected abstract void put(int i, int y, T black, IColoredString<T> display);
 
 	protected abstract int getWidth();
 
@@ -309,7 +283,7 @@ public abstract class AbstractInfoPanel<T> {
 		return result;
 	}
 
-	protected/*@Nullable*/T blackify(/*@Nullable*/T color, int fading) {
+	protected/* @Nullable */T blackify(/* @Nullable */T color, int fading) {
 		if (color == null)
 			return null;
 		else {

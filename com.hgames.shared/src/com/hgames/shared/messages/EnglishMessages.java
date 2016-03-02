@@ -222,7 +222,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youreInWaterUntilTheKnees() {
-		return "You're in water until the knees";
+		return "You're in water up to the knees";
 	}
 
 	@Override

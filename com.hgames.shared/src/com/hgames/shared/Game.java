@@ -879,14 +879,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	/**
 	 * This method is called during construction
-	 * 
-	 * @param width
-	 *            The number of horizontal cells that the panel must have.
-	 * @param height
-	 *            The number of vertical cells that the panel must have.
 	 */
-	protected abstract AbstractInfoPanel<T> buildInfoPanel(int width, int height, int cellWidth,
-			int cellHeight);
+	protected abstract AbstractInfoPanel<T> buildInfoPanel();
 
 	protected abstract IStatusPanel buildStatusPanel(int width, int height);
 
@@ -916,9 +910,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		final AbstractInfoPanel<T> existing = this.infoPanel;
 
-		this.infoPanel = buildInfoPanel(sizeManager.getInfoPanelHorizontalCells(false),
-				sizeManager.getInfoPanelVerticallCells(false), sizeManager.getInfoPanelCellWidth(),
-				sizeManager.getInfoPanelCellHeight());
+		this.infoPanel = buildInfoPanel();
 		if (existing != null) {
 			/* Do not lose previous content */
 			this.infoPanel.copyFrom(existing);

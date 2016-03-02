@@ -199,32 +199,17 @@ public class SizeManager implements Serializable {
 	}
 
 	/**
-	 * @param inMapSize
-	 *            Whether the returned number is in terms of the cell size of
-	 *            the map, or in terms of the info panel.
-	 * @return The number of cells (horizontally) of the info panel.
+	 * @return The width (in pixels) of the info panel.
 	 */
-	public int getInfoPanelHorizontalCells(boolean inMapSize) {
-		final int base = Math.min(MAP_WIDTH, getFullScreenHorizontalCells());
-		return (inMapSize ? 1 : getMultiplier()) * base;
+	public int getInfoPanelPixelsWidth() {
+		return getAllElementsPixelsWidth();
 	}
 
 	/**
-	 * @return The width of a cell of the info panel.
+	 * @return The height (in pixels) of the info panel.
 	 */
-	public int getInfoPanelCellWidth() {
-		final int res = cellWidth / getMultiplier();
-		// TODO CH Do margins when returning - 1
-		return Utils.isEven(res) ? res : res - 1;
-	}
-
-	/**
-	 * @return The height of a cell of the info panel.
-	 */
-	public int getInfoPanelCellHeight() {
-		final int res = cellHeight / getMultiplier();
-		// TODO CH Do margins when returning - 1
-		return Utils.isEven(res) ? res : res - 1;
+	public int getInfoPanelPixelsHeight() {
+		return getInfoPanelVerticallCells(true) * cellHeight;
 	}
 
 	/*
@@ -308,6 +293,22 @@ public class SizeManager implements Serializable {
 	 */
 	public int getAllElementsHorizontalCells() {
 		return getStatusPanelHorizontalCells();
+	}
+
+	/**
+	 * @return The number of pixels that UI elements span, horizontally. That's
+	 *         the screen's width, minus the right and left margins.
+	 */
+	public int getAllElementsPixelsWidth() {
+		return screenWidth - (leftMargin + rightMargin);
+	}
+
+	/**
+	 * @return The number of pixels that UI elements span, vertically. That's
+	 *         the screen's height, minus the bottom and top margins.
+	 */
+	public int getAllElementsPixelsHeight() {
+		return screenHeight - (leftMargin + rightMargin);
 	}
 
 	public int getStatusPanelMapMarginHeight() {

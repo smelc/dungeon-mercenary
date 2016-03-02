@@ -2,6 +2,7 @@ package com.hgames.gdx.screen;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
+import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.IPlatformDependent;
 import com.hgames.shared.Global;
@@ -24,6 +25,7 @@ import squidpony.squidmath.Coord;
 public abstract class AbstractScreen<T extends Color> extends AbstractSquidScreen<T> {
 
 	public final IPlatformDependent ipd;
+	public final AssetManager assetManager;
 
 	protected final Global global;
 	protected final Color marginColor;
@@ -35,13 +37,14 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 				new ScreenSizeManager(si.screenSize.x, si.screenSize.y, si.mapCellSize, si.mapCellSize),
 				si.colorCenter, si.hpb));
 		this.ipd = si.ipd;
+		this.assetManager = si.assetManager;
 		this.marginColor = colorCenter.get(30, 30, 30);
 		this.hcc = si.colorCenter;
 		this.global = new Global(ipd.newRNG());
 	}
 
 	public ScreenInput<T> toScreenInput() {
-		return new ScreenInput<T>(ipd, sizeManager.toScreenSize(), sizeManager.cellWidth, hcc, ipb);
+		return new ScreenInput<T>(ipd, assetManager, sizeManager.toScreenSize(), sizeManager.cellWidth, hcc, ipb);
 	}
 
 	public void setCellSize(int cellSize) {
@@ -150,15 +153,18 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 	public static class ScreenInput<T> {
 
 		public final IPlatformDependent ipd;
+		public final AssetManager assetManager;
+
 		public final Coord screenSize;
 		public final int mapCellSize;
 
 		public final HColorCenter<T> colorCenter;
 		public final IPanelBuilder hpb;
 
-		public ScreenInput(IPlatformDependent ipd, Coord screenSize, int mapCellSize,
-				HColorCenter<T> colorCenter, IPanelBuilder hpb) {
+		public ScreenInput(IPlatformDependent ipd, AssetManager assetManager, Coord screenSize,
+				int mapCellSize, HColorCenter<T> colorCenter, IPanelBuilder hpb) {
 			this.ipd = ipd;
+			this.assetManager = assetManager;
 			this.screenSize = screenSize;
 			this.mapCellSize = mapCellSize;
 			this.colorCenter = colorCenter;

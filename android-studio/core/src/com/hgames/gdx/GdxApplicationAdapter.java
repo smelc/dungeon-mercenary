@@ -26,6 +26,7 @@ import squidpony.squidmath.Coord;
 public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	public final IPlatformDependent ipd;
+	public final AssetManager assetManager;
 
 	protected final HColorCenter<Color> colorCenter;
 	protected final IPanelBuilder ipb;
@@ -41,6 +42,8 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	public GdxApplicationAdapter(IPlatformDependent ipd) {
 		this.ipd = ipd;
+		this.assetManager = new AssetManager();
+
 		this.colorCenter = new ColorCenter(ipd.newRNG(), null);
 		this.desiredCellSize = -1;
 
@@ -56,7 +59,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			}
 		};
 
-		this.ipb = new HPanelBuilder(colorCenter, new AssetManager());
+		this.ipb = new HPanelBuilder(colorCenter, assetManager);
 	}
 
 	@Override
@@ -170,7 +173,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			chosenCellSize = chooseCellSize(desiredCellSize, w, h);
 			screenSize = Coord.get(w, h);
 			screen = new StartupScreen(
-					new ScreenInput<Color>(ipd, screenSize, chosenCellSize, colorCenter, ipb));
+					new ScreenInput<Color>(ipd, assetManager, screenSize, chosenCellSize, colorCenter, ipb));
 		} else {
 			/* A resize during the game's life */
 			final long start = System.currentTimeMillis();

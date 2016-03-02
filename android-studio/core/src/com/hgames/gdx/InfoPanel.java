@@ -11,8 +11,8 @@ import com.hgames.shared.SizeManager;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.panel.AbstractInfoPanel;
 
-import squidpony.panel.ICombinedPanel;
-import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
+import squidpony.panel.IColoredString;
+import squidpony.squidgrid.gui.gdx.ActorPanel;
 import squidpony.squidmath.Coord;
 
 /**
@@ -21,13 +21,12 @@ import squidpony.squidmath.Coord;
 public class InfoPanel extends AbstractInfoPanel<Color> {
 
 	protected final /* Game<?> */ GDXGame game;
+	protected final ActorPanel<Color> backer;
 
-	/**
-	 * @param backer
-	 */
-	public InfoPanel(Game<Color> game, ICombinedPanel<Color> backer) {
-		super(game.getColorCenter(), backer);
+	public InfoPanel(Game<Color> game, ActorPanel<Color> backer) {
+		super(game.getColorCenter());
 		this.game = (GDXGame) game;
+		this.backer = backer;
 	}
 
 	/**
@@ -36,10 +35,8 @@ public class InfoPanel extends AbstractInfoPanel<Color> {
 	 * @param mil
 	 *            The {@link MapInputListener} in use.
 	 */
-	@SuppressWarnings("rawtypes")
 	public void setMapListener(final InputListener mil) {
-		((GroupCombinedPanel) backer).addListener(new InputListener() {
-
+		backer.addListener(new InputListener() {
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
 				return mil.touchDown(event, x, y, pointer, button);
@@ -67,28 +64,29 @@ public class InfoPanel extends AbstractInfoPanel<Color> {
 				 * was higher and the player clicked in its top area.
 				 */
 				/* (gdxx,gdxy) is in libgdx coordinates, let's convert it */
-				/* TODO CH margins ? */
 				final int x = MathUtils.round(gdxx / szm.cellWidth);
 				final int y = MathUtils.round(gdxy / szm.cellHeight);
-				/*
-				 * last.y - ...: in Squid coordinates, a higher y is smaller
-				 */
-				mil.touchUp(event, last.x + x, last.y - (szm.getVisibleVerticalCellsOfMap() + y), pointer,
-						button);
+				final int sentx = last.x + x;
+				/* last.y - ...: in Squid coordinates, a higher y is smaller */
+				final int senty = last.y - (szm.getVisibleVerticalCellsOfMap() + y);
+				mil.touchUp(event, sentx, senty, pointer, button);
 			}
 		});
 	}
 
-	@SuppressWarnings("rawtypes")
 	@Override
 	protected int getWidth() {
-		return ((GroupCombinedPanel) backer).getGridWidth();
+		return backer.hcells;
 	}
 
-	@SuppressWarnings("rawtypes")
 	@Override
 	protected int getHeight() {
-		return ((GroupCombinedPanel) backer).getGridHeight();
+		return backer.vcells;
+	}
+
+	@Override
+	protected void put(int x, int y, Color black, IColoredString<Color> display) {
+		backer.put(x, y, display);
 	}
 
 }
