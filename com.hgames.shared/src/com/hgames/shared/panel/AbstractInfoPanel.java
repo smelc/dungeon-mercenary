@@ -157,46 +157,6 @@ public abstract class AbstractInfoPanel<T> {
 		}
 	}
 
-	/**
-	 * @param other
-	 */
-	public void copyFrom(AbstractInfoPanel<T> other) {
-		if (other.shown.isEmpty())
-			return;
-
-		if (!shown.isEmpty())
-			throw new IllegalStateException(
-					"Copying into an info panel makes sense only for a pristine panel");
-
-		final List<List<Line<T>>> copy = Utils.newArrayList(other.batchIterator());
-		final int width = getWidth();
-		for (int j = copy.size() - 1; 0 <= j; j--) {
-			final List<Line<T>> previous = copy.get(j);
-			if (previous.isEmpty())
-				continue;
-			boolean putable = true;
-			for (Line<T> line : previous) {
-				if (line.getContent().length() <= width)
-					continue;
-				else {
-					putable = false;
-					break;
-				}
-			}
-			if (!putable)
-				break;
-
-			final int id = getFreshID();
-			final int bound = previous.size();
-			for (int i = bound - 1; 0 <= i; i--)
-				/*
-				 * We add first, because we iterate over 'other' from its
-				 * earliest entry to its oldest one
-				 */
-				shown.addFirst(previous.get(i).clone(id));
-		}
-	}
-
 	public void squidClearLine(int y) {
 		final int width = getWidth();
 		final T black = hcc.getBlack();

@@ -190,7 +190,7 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 
 					for (IAnimateElement affected : affecteds) {
 						affected.getAttributes().addTemporaryEffect(tek, duration);
-						if (!level.visibleByPlayers(affected.toCoord()))
+						if (!level.visibleByPlayersFOV(affected.toCoord()))
 							/* Don't rat */
 							continue;
 

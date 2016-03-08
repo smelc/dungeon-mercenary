@@ -91,8 +91,13 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 			/* Render next screen */
 			screen.render(delta);
-		} else
+		} else {
+			// final long start = System.nanoTime();
 			screen.render(delta);
+			// final long end = System.nanoTime();
+			// System.out.println("Rendered in " +
+			// TimeUnit.NANOSECONDS.toMillis(end - start) + "ms");
+		}
 	}
 
 	@Override

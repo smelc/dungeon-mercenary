@@ -137,7 +137,6 @@ public final class GDXGame extends Game<Color> {
 		 * Incude dead players, useful when player just got killed, and map is
 		 * updated after monster turn.
 		 */
-		/* FIXME CH PERS */
 		for (IAnimateElement player : getPlayers(false)) {
 			final Level<?> level = player.getLevel();
 			if (level != null) {
@@ -320,7 +319,7 @@ public final class GDXGame extends Game<Color> {
 		final boolean consume = super.tryMove(e, d);
 
 		if (player && consume && !e.isDead())
-			scheduler.popAndReschedulePlayerTurn();
+			rightAfterPlayerTurn(e);
 		/*
 		 * else if it's not a monster, the scheduler is affected differently by
 		 * the caller
@@ -329,11 +328,13 @@ public final class GDXGame extends Game<Color> {
 		return consume;
 	}
 
-	/**
-	 * Pops the player's turn, that must be the next event.
-	 */
-	public void popPlayerTurn() {
+	public void rightAfterPlayerTurn(IAnimateElement player) {
 		scheduler.popAndReschedulePlayerTurn();
+		if (!scheduler.isPlayerTurnNext())
+			scheduler.playBeforePlayerTurn();
+		assert scheduler.isPlayerTurnNext();
+		prePlayerTurn(player);
+		assert scheduler.isPlayerTurnNext();
 	}
 
 	@Override
@@ -350,29 +351,6 @@ public final class GDXGame extends Game<Color> {
 	public void apply(/* @Nullable */RenderingNeeds rn) {
 		if (rn != null)
 			rNeeds.or(rn);
-	}
-
-	/**
-	 * Method that plays until the turn of a player.
-	 */
-	public void playUntilPlayerTurn() {
-		if (!menus.isRunicsMenuOpen())
-			menus.clearExtraPanel();
-		/*
-		 * else the runics menu is opened, because the player stepped on a runic
-		 * during its last run. This triggered opening of the menu, but it is
-		 * the monster's turn now, and the player will dispatch the menu at its
-		 * turn. Hence not dispatching now.
-		 */
-
-		while (!isLost()) {
-			scheduler.playBeforePlayerTurn();
-			if (scheduler.isPlayerTurnNext()) {
-				final IAnimateElement ae = scheduler.getPlayerWhoseTurnIsNext();
-				prePlayerTurn(ae);
-				return;
-			}
-		}
 	}
 
 	@Override

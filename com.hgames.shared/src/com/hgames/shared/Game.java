@@ -222,9 +222,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				 * force for example).
 				 */
 				resolve(new ContactAttackSolver<T>(this, element, bumpedInto), true, false);
-				putMapsForPlayers(false);
-				for (IAnimateElement src : players)
-					putStatusPanel(src, true, true);
 				return true;
 			}
 		case BUMP_CLOSED_DOOR: {
@@ -269,7 +266,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					chestState.addOpenedBy(element.getTeam());
 					/* Update cache */
 					element.getLevel().grid.set(bimr.w.getX(), bimr.w.getY(), bimr.w);
-					putMapsForPlayers(false);
 					/* Turn is consumed if the chest got opened */
 					return !wasOpened;
 				}
@@ -289,7 +285,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 								down ? novel.start : novel.exit, global.detailRNG, Direction.CARDINALS);
 						if (!put)
 							throw new IllegalStateException("Cannot place player: " + element);
-						putMapsForPlayers(true);
 						return true;
 					} else {
 						final Level<?> now = element.getLevel();
@@ -346,7 +341,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 							writeInInfoPanel(global.messages.pickUpOnRack(players.size() == 1,
 									element.getName(), item), null);
 					}
-					putMapsForPlayers(false);
 					return true;
 				} else {
 					writeInInfoPanel(global.messages.cannotPickup(itemKind, 2), null);
@@ -377,11 +371,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				}
 			}
 			current.move(this, element, dest);
-			/* Do not try to be smart, it'll bite you back */
-			/* This call updates the FOV of players */
-			putMapsForPlayers(true);
-			for (IAnimateElement src : players)
-				putStatusPanel(src, true, true);
 			return true;
 		}
 		throw Utils.newUnmatchedISE(imr.getKind());
@@ -506,9 +495,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		// System.out.println(Grids.printc(layers.symbols));
 		// }
 
-		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
-		final int height = sizeManager.getVisibleVerticalCellsOfMap();
-
 		assert hasVisibleMapSize(layers.bgColors);
 		assert hasVisibleMapSize(layers.fow);
 		assert hasVisibleMapSize(layers.symColors);
@@ -516,25 +502,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		/* Foreground map */
 		map.fg.put(layers.symbols, layers.symColors);
 
-		final T transparent = colorCenter.getTransparent();
+		/* background */
+		map.bg.put(null, layers.bgColors);
 
-		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < height; y++) {
+		map.lights.put(null, layers.lights);
+		if (fow)
+			map.fow.put(null, layers.fow);
 
-				final T lt = layers.lights[x][y];
-				map.lights.put(x, y, lt == null ? transparent : lt);
-
-				/* fog of war */
-				if (fow)
-					map.fow.put(x, y, layers.fow[x][y]);
-
-				final T ltuf = layers.lightsUnderFow[x][y];
-				map.lightsUnderFow.put(x, y, ltuf == null ? transparent : ltuf);
-
-				/* background */
-				map.bg.put(x, y, layers.bgColors[x][y]);
-			}
-		}
+		map.lightsUnderFow.put(null, layers.lightsUnderFow);
 	}
 
 	/**
@@ -721,6 +696,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		final Level<?> current = ae.getLevel();
 
+		putMapsForPlayers(true);
 		putStatusPanel(ae, true, true);
 		apply(new RenderingNeeds(false, false, true, false));
 
@@ -784,7 +760,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				getPlayers(false).get(0).toCoord(), 2);
 		while (it.hasNext()) {
 			final Coord c = it.next();
-			if (current.visibleByPlayers(c) != Boolean.TRUE)
+			if (current.visibleByPlayersFOV(c) != Boolean.TRUE)
 				/* Not in the FOV, or fov unavailable */
 				continue;
 			assert current.grid.isInGrid(c);
@@ -895,10 +871,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	protected abstract T[][] buildFreshColorArray(int width, int height);
 
 	protected final void handleSizeManagerChange() {
-		final Level<T> current = getCurrentLevel();
-		if (current == null)
-			return;
-		current.setLayers(buildFreshLayers());
+		for (Level<T> scheduled : toSchedule)
+			scheduled.setLayers(buildFreshLayers());
 
 		for (IAnimateElement player : players)
 			buildAllPanels(player);
@@ -913,17 +887,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG), buildMapPanel(MapPanels.Kind.FG),
 				buildMapPanel(MapPanels.Kind.LIGHTS_UNDER_FOW), buildMapPanel(MapPanels.Kind.FOW),
 				buildMapPanel(MapPanels.Kind.LIGHTS));
-
-		final AbstractInfoPanel<T> existing = this.infoPanel;
-
 		this.infoPanel = buildInfoPanel(sizeManager.getInfoPanelHorizontalCells(false),
 				sizeManager.getInfoPanelVerticallCells(false), sizeManager.getInfoPanelCellWidth(),
 				sizeManager.getInfoPanelCellHeight());
-		if (existing != null) {
-			/* Do not lose previous content */
-			this.infoPanel.copyFrom(existing);
-		}
-
 		this.statusPanel = buildStatusPanel(sizeManager.getStatusPanelHorizontalCells(),
 				sizeManager.getStatusPanelVerticalCells());
 		statusPanel.putPlayerPart();
@@ -998,10 +964,18 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				toReschedule = depthToLevel.get(depthNow - 2);
 			else
 				toReschedule = null;
-
-			if (next.needReinit())
-				next.reinit(buildLevelInput(), players, stable);
 		}
+
+		if (next.needReinit())
+			next.reinit(buildLevelInput(), players, stable);
+		if (toReschedule != null && toReschedule.needReinit())
+			toReschedule.reinit(buildLevelInput(), players, stable);
+
+		/*
+		 * So that, if the players change the zoom level, then goes back to this
+		 * level; the layers get rebuilt.
+		 */
+		current.tini();
 
 		final Level<T> toUnschedule;
 		if (down) {
