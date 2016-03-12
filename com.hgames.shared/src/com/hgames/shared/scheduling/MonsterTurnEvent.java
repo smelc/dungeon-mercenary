@@ -52,6 +52,9 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 	public final IAnimateElement monster;
 
+	private Coord initialPosition;
+	private Level<?> initialLevel;
+
 	protected final int GUARDING_DISTANCE = 4;
 
 	private static final long serialVersionUID = -6172926692433671861L;
@@ -83,12 +86,16 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 	@Override
 	public void run() {
-		//		 final long start = System.nanoTime();
+		// final long start = System.nanoTime();
+		initialPosition = monster.toCoord();
+		initialLevel = monster.getLevel();
+
 		run0();
-//		 final long end = System.nanoTime();
-//		 System.out.println(
-//		 monster.toString() + " played in " +
-//		 TimeUnit.NANOSECONDS.toMillis(end - start) + "ms");
+
+		 // final long end = System.nanoTime();
+		 // System.out.println(
+		 // monster.toString() + " played in " +
+		 // TimeUnit.NANOSECONDS.toMillis(end - start) + "ms");
 	}
 
 	private void run0() {
@@ -282,7 +289,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 				if (me.isAdjacent(target)) {
 					/* Hey it looks like I can hit him anyway */
 					final Direction toGoTo = me.toGoTo(target);
-					final boolean consumed = game.tryMove(monster, toGoTo);
+					final boolean consumed = tryMove(toGoTo);
 					if (consumed)
 						return true;
 					/* weird */
@@ -317,7 +324,9 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			final List<Coord> path = findPathLarge(level, next, null, null);
 			if (path == null || path.isEmpty())
 				return true;
-			mas.addPathPrefix(path);
+			final boolean useful = mas.addPathPrefix(path);
+			if (!useful)
+				return true;
 			next = path.get(0);
 		}
 
@@ -330,7 +339,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		 * alternatives.
 		 */
 		for (Direction d : ds) {
-			final boolean success = game.tryMove(monster, d);
+			final boolean success = tryMove(d);
 			if (success) {
 				/*
 				 * Maybe we did not reach 'next' (0 < roll), but we progressed
@@ -515,7 +524,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		 * alternatives.
 		 */
 		for (Direction d : getDirection(monster, next)) {
-			if (game.tryMove(monster, d)) {
+			if (tryMove(d)) {
 				if (pollPath)
 					mas.pollPath();
 				return false;
@@ -544,13 +553,38 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		return false;
 	}
 
+	protected boolean tryMove(Direction d) {
+		final boolean res = game.tryMove(monster, d);
+		final Global global = game.getGlobal();
+		assert global != null;
+		if (res) {
+			final Coord positionNow = monster.toCoord();
+			final Level<?> levelNow = monster.getLevel();
+			for (IAnimateElement player : game.getPlayers(false)) {
+				final Level<?> pLevel = player.getLevel();
+				if (initialLevel != pLevel && levelNow != pLevel)
+					continue;
+				if (pLevel == null)
+					continue;
+				final Boolean visibleByPlayersFOV = pLevel.visibleByPlayersFOV(initialPosition);
+				if (global.omniscient || (visibleByPlayersFOV == null || visibleByPlayersFOV)
+						|| pLevel.visibleByPlayersFOV(positionNow) || player.getAttributes().hasTelepathy()) {
+					game.putMapsForPlayers(true);
+					game.putStatusPanel(player, true, true);
+					break;
+				}
+			}
+		}
+		return res;
+	}
+
 	protected/* @Nullable */Coord chooseWanderingTarget() {
 		final Level<?> current = monster.getLevel();
 		if (current == null)
 			/* Weird */
 			return null;
 		final boolean waterborne = monster.getMonsterKind().isWaterborn();
-		return game.getGlobal().detailRNG.getRandomElement(current.getWalkables(waterborne));
+		return game.getGlobal().detailRNG.getRandomElement(current.getMonstersWalkables(waterborne));
 	}
 
 	protected/* @Nullable */IAnimateElement chooseFreshHuntingTarget0(Level<?> level) {
@@ -771,7 +805,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[x][y];
 				if (stack.getWalker() == null) {
 					/* Do the move */
-					game.tryMove(monster, d);
+					tryMove(d);
 					return;
 				}
 			}

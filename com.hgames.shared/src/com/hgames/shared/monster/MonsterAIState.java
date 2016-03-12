@@ -19,19 +19,19 @@ public class MonsterAIState implements AIState {
 	protected State state;
 
 	protected int numberOfTurnsSinceSeenTarget = 0;
-	protected/*@Nullable*/IAnimateElement target;
+	protected/* @Nullable */IAnimateElement target;
 
 	/**
 	 * The path to follow, it can be holy, meaning that two {@link Coord}s may
 	 * not be adjacent, because an alternative path was needed at some point,
 	 * and it was impossible to close the gap.
 	 */
-	protected/*@Nullable*/LinkedList<Coord> path;
+	protected/* @Nullable */LinkedList<Coord> path;
 
 	protected int frustration = 0;
 
 	/** Can be non-{@code null} when hunting */
-	protected/*@Nullable*/Coord guarding;
+	protected/* @Nullable */Coord guarding;
 
 	private static final long serialVersionUID = -6167162815894064460L;
 
@@ -50,11 +50,11 @@ public class MonsterAIState implements AIState {
 	/**
 	 * @return The monster being targeted or {@code null} if none.
 	 */
-	public/*@Nullable*/IAnimateElement getHunted() {
+	public/* @Nullable */IAnimateElement getHunted() {
 		return target;
 	}
 
-	public/*@Nullable*/Coord getGuarded() {
+	public/* @Nullable */Coord getGuarded() {
 		return guarding;
 	}
 
@@ -83,7 +83,7 @@ public class MonsterAIState implements AIState {
 	 * 
 	 * @return A copy of the current path, or {@code null} if none.
 	 */
-	public/*@Nullable*/Coord[] getPathCopy() {
+	public/* @Nullable */Coord[] getPathCopy() {
 		if (path == null)
 			return null;
 		final Coord[] result = new Coord[path.size()];
@@ -91,7 +91,7 @@ public class MonsterAIState implements AIState {
 		return result;
 	}
 
-	public/*@Nullable*/LinkedList<Coord> getPath() {
+	public/* @Nullable */LinkedList<Coord> getPath() {
 		return path == null ? null : path;
 	}
 
@@ -113,20 +113,31 @@ public class MonsterAIState implements AIState {
 		return path.get(i);
 	}
 
-	public/*@Nullable*/Coord getPathEnd() {
+	public/* @Nullable */Coord getPathEnd() {
 		return path == null || path.isEmpty() ? null : path.getLast();
 	}
 
-	public void addPathPrefix(Collection<? extends Coord> prefix) {
-		if (path == null) {
-			/* Should not happen */
-			System.err.println("Unexpected state in MAS#replacePathStart. Recovering...");
+	/**
+	 * This method is called when there's a hole with the current path and it
+	 * must be prepended.
+	 * 
+	 * @param prefix
+	 * @return Whether the prefix was useful.
+	 */
+	public boolean addPathPrefix(Collection<? extends Coord> prefix) {
+		if (path == null || path.isEmpty()) {
+			path = new LinkedList<Coord>(prefix);
+			return !prefix.isEmpty();
+		} else {
+			for (Coord in : prefix) {
+				if (path.contains(in))
+					return false;
+			}
+			final List<Coord> save = path;
+			path = new LinkedList<Coord>(prefix);
+			path.addAll(save);
+			return true;
 		}
-
-		final List<Coord> save = path;
-		path = new LinkedList<Coord>();
-		path.addAll(prefix);
-		path.addAll(save);
 	}
 
 	/**
@@ -222,7 +233,7 @@ public class MonsterAIState implements AIState {
 	/**
 	 * @return The next cell to go to, or {@code null} if none.
 	 */
-	public/*@Nullable*/Coord peekPath() {
+	public/* @Nullable */Coord peekPath() {
 		return path == null ? null : path.peek();
 	}
 

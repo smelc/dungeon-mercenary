@@ -133,52 +133,6 @@ public abstract class AbstractInfoPanel<T> {
 	}
 
 	/**
-	 * @param other
-	 */
-	public void copyFrom(AbstractInfoPanel<T> other) {
-		if (other.shown.isEmpty())
-			return;
-
-		if (!shown.isEmpty())
-			throw new IllegalStateException(
-					"Copying into an info panel makes sense only for a pristine panel");
-
-		final List<List<Line<T>>> copy = Utils.newArrayList(other.batchIterator());
-		final int width = getWidth();
-		outer: for (int j = copy.size() - 1; 0 <= j; j--) {
-			final List<Line<T>> previous = copy.get(j);
-			if (previous.isEmpty())
-				continue;
-			boolean putable = true;
-			for (Line<T> line : previous) {
-				if (line.getContent().length() <= width)
-					continue;
-				else {
-					putable = false;
-					break;
-				}
-			}
-			if (!putable)
-				break;
-
-			final int height = getHeight();
-
-			final int id = getFreshID();
-			final int bound = previous.size();
-			for (int i = bound - 1; 0 <= i; i--) {
-				/*
-				 * We add first, because we iterate over 'other' from its
-				 * earliest entry to its oldest one
-				 */
-				shown.addFirst(previous.get(i).clone(id));
-				if (shown.size() == height)
-					/* We filled it */
-					break outer;
-			}
-		}
-	}
-
-	/**
 	 * Write {@code lines}, assigning a new identifier to them.
 	 * 
 	 * @param lines
@@ -351,10 +305,6 @@ public abstract class AbstractInfoPanel<T> {
 				result.append(" (x" + repeats + ")", null);
 				return result;
 			}
-		}
-
-		protected Line<T> clone(int newID) {
-			return new Line<T>(content, newID, repeats);
 		}
 
 		@Override

@@ -3,8 +3,10 @@ package com.hgames.gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
+import com.hgames.shared.Tags;
 
 import squidpony.squidgrid.Direction;
 
@@ -32,8 +34,7 @@ public class GameInputProcessor implements InputProcessor {
 	@Override
 	public boolean keyDown(int keycode) {
 		if (!game.isPlayerTurn() && !game.isLost()) {
-			/* Ignore, but go on */
-			game.playUntilPlayerTurn();
+			handleNotPlayerTurn(game);
 			return false;
 		}
 
@@ -71,8 +72,7 @@ public class GameInputProcessor implements InputProcessor {
 			}
 		} else {
 			if (!lost) {
-				/* Ignore, but go on */
-				game.playUntilPlayerTurn();
+				handleNotPlayerTurn(game);
 				return false;
 			}
 		}
@@ -85,8 +85,7 @@ public class GameInputProcessor implements InputProcessor {
 		final boolean lost = game.isLost();
 
 		if (!game.isPlayerTurn() && !lost) {
-			/* Ignore, but go on */
-			game.playUntilPlayerTurn();
+			handleNotPlayerTurn(game);
 			return false;
 		}
 
@@ -139,7 +138,7 @@ public class GameInputProcessor implements InputProcessor {
 
 		if (!lost && ki.isWaiting(character)) {
 			/* Disallowed when 'lost' */
-			game.popPlayerTurn();
+			game.rightAfterPlayerTurn(game.getPlayers(false).get(0));
 			return true;
 		}
 
@@ -205,8 +204,7 @@ public class GameInputProcessor implements InputProcessor {
 	@Override
 	public boolean touchDragged(int screenX, int screenY, int pointer) {
 		if (!game.isPlayerTurn() && !game.isLost()) {
-			/* Ignore, but go on */
-			game.playUntilPlayerTurn();
+			handleNotPlayerTurn(game);
 			return false;
 		}
 
@@ -227,8 +225,7 @@ public class GameInputProcessor implements InputProcessor {
 	@Override
 	public boolean scrolled(int amount) {
 		if (!game.isPlayerTurn()) {
-			/* Ignore, but go on */
-			game.playUntilPlayerTurn();
+			handleNotPlayerTurn(game);
 			return false;
 		}
 
@@ -273,6 +270,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	private void handleDirection(Direction d) {
 		game.tryMove(game.getPlayerWhoseTurnIsNext(), d);
+		assert game.isPlayerTurn();
 	}
 
 	/**
@@ -288,4 +286,9 @@ public class GameInputProcessor implements InputProcessor {
 		return false;
 	}
 
+	public static void handleNotPlayerTurn(Game<?> game) {
+		Global.log(Tags.INPUT,
+				"It isn't the player's turn when entering the input handler. This is a very serious bug, but I'll circumvent it. Please correct me.");
+		game.getScheduler().playBeforePlayerTurn();
+	}
 }

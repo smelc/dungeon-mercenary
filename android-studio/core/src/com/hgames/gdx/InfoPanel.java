@@ -12,7 +12,7 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.panel.AbstractInfoPanel;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidgrid.gui.gdx.ActorPanel;
+import squidpony.squidgrid.gui.gdx.LinesSerifPanel;
 import squidpony.squidmath.Coord;
 
 /**
@@ -21,9 +21,9 @@ import squidpony.squidmath.Coord;
 public class InfoPanel extends AbstractInfoPanel<Color> {
 
 	protected final /* Game<?> */ GDXGame game;
-	protected final ActorPanel<Color> backer;
+	protected final LinesSerifPanel<Color> backer;
 
-	public InfoPanel(Game<Color> game, ActorPanel<Color> backer) {
+	public InfoPanel(Game<Color> game, LinesSerifPanel<Color> backer) {
 		super(game.getColorCenter());
 		this.game = (GDXGame) game;
 		this.backer = backer;

@@ -183,7 +183,7 @@ public class AnimationsPerformer {
 			final Iterator<CoordNDouble> it = application.iterator();
 			while (it.hasNext()) {
 				final CoordNDouble cnd = it.next();
-				final Boolean b = l.visibleByPlayers(cnd.c);
+				final Boolean b = l.visibleByPlayersFOV(cnd.c);
 				if (b != null && !b)
 					it.remove();
 			}

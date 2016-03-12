@@ -654,11 +654,13 @@ public class Level<T> implements Serializable {
 
 		final IGridConfiguration gridConfig = grid.getConfiguration();
 
+		final T transparent = colorCenter.getTransparent();
+
 		T light;
 		{
 			/* @Nullable */
 			IColor c = opts.getLighting();
-			light = c == null ? null : colorCenter.get(c);
+			light = c == null ? transparent : colorCenter.get(c);
 		}
 
 		final Set<Coord> telepathyTriggers;
@@ -690,7 +692,7 @@ public class Level<T> implements Serializable {
 				if (visible || known || telepathyVisible) {
 					/* visible or known or telepathyVisible element */
 					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy])
-							: (telepathyVisible ? colorCenter.getTransparent() : knownUnseenFow);
+							: (telepathyVisible ? transparent : knownUnseenFow);
 					final/* @Nullable */IColorProvider icp = sge.getFGColorProvider();
 					/* Lights under fow */
 					if (!visible && telepathyVisible) {
@@ -703,9 +705,9 @@ public class Level<T> implements Serializable {
 					} else {
 						if (icp instanceof IAnimateElement) {
 							final IColor luf = IAnimateElement.Util.getLightUnderFow((IAnimateElement) icp);
-							layers.lightsUnderFow[x][y] = luf == null ? null : colorCenter.get(luf);
+							layers.lightsUnderFow[x][y] = luf == null ? transparent : colorCenter.get(luf);
 						} else
-							layers.lightsUnderFow[x][y] = null;
+							layers.lightsUnderFow[x][y] = transparent;
 					}
 					/* Foreground */
 					{
@@ -754,8 +756,8 @@ public class Level<T> implements Serializable {
 					layers.bgColors[x][y] = colorCenter.getBlack();
 					layers.symColors[x][y] = colorCenter.getBlack();
 					layers.symbols[x][y] = ' ';
-					layers.lightsUnderFow[x][y] = null;
-					layers.fow[x][y] = colorCenter.getTransparent();
+					layers.lightsUnderFow[x][y] = transparent;
+					layers.fow[x][y] = transparent;
 				}
 				layers.lights[x][y] = light;
 			}
@@ -870,7 +872,7 @@ public class Level<T> implements Serializable {
 	 * @return {@code true} if {@code c} is visible by players (using the latest
 	 *         FOV), {@code false} if no; {@code null} if unknown.
 	 */
-	public Boolean visibleByPlayers(Coord c) {
+	public Boolean visibleByPlayersFOV(Coord c) {
 		if (playersFOV == null)
 			return null;
 		else
@@ -989,8 +991,7 @@ public class Level<T> implements Serializable {
 	/**
 	 * @return The walkables cells of this level.
 	 */
-	/* FIXME CH rename to getMonsterWalkables */
-	public List<Coord> getWalkables(boolean waterborne) {
+	public List<Coord> getMonstersWalkables(boolean waterborne) {
 		return waterborne ? waterbornMonstersWalkables : monstersWalkables;
 	}
 

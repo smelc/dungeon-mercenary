@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.GameInputProcessor;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
@@ -91,8 +92,10 @@ public class MapInputListener extends InputListener {
 		 * because it is called from InfoPanel and StatusPanel InputListeners.
 		 * So you should not forward/use coordinates here.
 		 */
-		if (!game.isPlayerTurn() && !game.isLost())
-			game.playUntilPlayerTurn();
+		if (!game.isPlayerTurn() && !game.isLost()) {
+            GameInputProcessor.handleNotPlayerTurn(game);
+			return false;
+        }
 
 		/* Because we want to receive touchUp */
 		return true;

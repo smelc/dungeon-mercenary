@@ -47,10 +47,23 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	}
 
 	/**
+	 * Play all events before the player's turn.
+	 */
+	public void playBeforePlayerTurn() {
+		if (!hasPlayerTurnEvent()) {
+			Global.log(Tags.GAME,
+					"The scheduler has no player turn event, but was requested to run until it reaches it. Not doing it to avoid an infinite loop. This is a very serious bug.");
+			return;
+		}
+		while (!isPlayerTurnNext())
+			playFirstBatchBeforePlayerTurn();
+	}
+
+	/**
 	 * Play the first batch of events before the player's turn. This method only
 	 * plays the first batch, if you want to do more, you should recall it.
 	 */
-	public void playBeforePlayerTurn() {
+	private void playFirstBatchBeforePlayerTurn() {
 		if (toSchedule.isEmpty())
 			return;
 
@@ -61,7 +74,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		if (bound == 0) {
 			/* Consume useless data (should not happen but hey) */
 			toSchedule.removeFirst();
-			playBeforePlayerTurn();
+			playFirstBatchBeforePlayerTurn();
 			return;
 		}
 
@@ -340,6 +353,14 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		}
 	}
 
+	private boolean hasPlayerTurnEvent() {
+		for (Bucket bucket : toSchedule) {
+			if (bucket.hasPlayerTurnEvent())
+				return true;
+		}
+		return false;
+	}
+
 	@Override
 	public String toString() {
 		return "time:" + time + ", events:" + toSchedule.toString();
@@ -361,12 +382,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
 		Bucket(int timestamp, IEvent event) {
 			this.timestamp = timestamp;
-			/*
-			 * We do not specify a size of one, because this constructor is used
-			 * to schedule monsters, that mostly end up in the same bucket, i.e.
-			 * in this list (via #add(IEvent)).
-			 */
-			this.events = new ArrayList<>();
+			this.events = new ArrayList<>(1);
 			this.events.add(event);
 		}
 
@@ -410,6 +426,14 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				}
 				throw Utils.newUnmatchedISE(e.getEventKind());
 			}
+		}
+
+		protected boolean hasPlayerTurnEvent() {
+			for (IEvent e : events) {
+				if (e.isPlayPlayerTurn())
+					return true;
+			}
+			return false;
 		}
 
 		protected void setGame(Game<?> game) {
