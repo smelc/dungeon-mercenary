@@ -369,7 +369,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 				handlePoison(Item.Util.getLevel(blocker, RunicKind.POISON), detail, trigger);
 				continue;
 			case VAMPIRISM:
-				handleVampirism(Item.Util.getLevel(blocker, RunicKind.VAMPIRISM), detail, trigger, -1, w);
+				handleVampirism(Item.Util.getLevel(blocker, RunicKind.VAMPIRISM), detail, trigger, -1,
+						blocker);
 				continue;
 			case VANILLA:
 				Global.log(Tags.GAME,

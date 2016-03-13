@@ -32,7 +32,7 @@ public class Global {
 
 	public static final boolean DEBUG;
 
-	public static final String VERSION = "16-03-02";
+	public static final String VERSION = "16-03-13";
 
 	/**
 	 * This is usually a design faux pas to have a public non-final static

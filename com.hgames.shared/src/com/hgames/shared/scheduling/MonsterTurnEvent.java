@@ -273,8 +273,11 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	 * @return Whether something was done
 	 */
 	private boolean tryHuntingWhenGuarding(IAnimateElement hunted) {
-		final MonsterAIState mas = (MonsterAIState) monster.getAIState();
 		/* Should I hunt or should I guard ? */
+		if (monster.getLevel() != hunted.getLevel())
+			/* I should guard, since target is not in my level */
+			return false;
+		final MonsterAIState mas = (MonsterAIState) monster.getAIState();
 		final Coord guarded = mas.getGuarded();
 		final Coord me = monster.toCoord();
 		final Coord target = hunted.toCoord();
@@ -538,6 +541,10 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	 * @return Whether an attack could be done.
 	 */
 	private boolean attackAtDistance(RNG stable, IAnimateElement target) {
+		/* Callers do this check, but we're defensive for future callers */
+		if (monster.getLevel() != target.getLevel())
+			return false;
+
 		final Attributes attrs = monster.getAttributes();
 		if (attrs == null || attrs.spellBook == null)
 			return false;
