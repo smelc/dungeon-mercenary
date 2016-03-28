@@ -2,6 +2,7 @@ package com.hgames.shared;
 
 import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.messages.Language;
 
 import squidpony.squidmath.RNG;
 
@@ -55,11 +56,36 @@ public class Global {
 	 * 
 	 * <b>There should be at most one living instance at all times.</b>
 	 */
-	public Global(RNG detailRng) {
+	public Global(Language l, RNG detailRng) {
 		this.omniscient = false;
-		/* The default */
-		this.messages = new EnglishMessages();
 		this.detailRNG = detailRng;
+
+		setLanguage(l);
+	}
+
+	/**
+	 * If you're calling this method, you should also likely store the
+	 * corresponding preference.
+	 * 
+	 * @param l
+	 */
+	public void setLanguage(Language l) {
+		/* The default */
+		switch (l) {
+		case ENGLISH:
+			this.messages = new EnglishMessages();
+			break;
+		case GERMAN:
+			// Until having David Becker's code
+			// this.messages = new GermanMessages();
+			this.messages = new EnglishMessages();
+			break;
+		default:
+			log(Tags.INFOS, "Unsupported language: " + l);
+			break;
+		}
+
+		log(Tags.INFOS, "Set language to " + l.name());
 	}
 
 	/**

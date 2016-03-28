@@ -15,6 +15,8 @@ import com.hgames.shared.messages.IMessages;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.ButtonsPanel;
+import squidpony.squidgrid.gui.gdx.IPanelBuilder;
+import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 
 /**
@@ -51,51 +53,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		drawnNonActing = true;
 
 		final List<IColoredString<Color>> buttonsText = buildButtonsText(global.messages);
-		/*
-		 * If values are changed below, or if subclassers can set more
-		 * parameters of ButtonPanel, these two methods must be changed.
-		 */
-		final int minVCells = computeVCells(buttonsText);
-		final int minHCells = computeHCells(buttonsText);
-		final int idealVCells = minVCells + buttonsText.size();
-		final int idealHCells = minHCells + 2;
-		int vCells = idealVCells;
-		int hCells = idealHCells;
-
-		if (!Utils.isEven(vCells))
-			vCells--;
-		if (!Utils.isEven(hCells))
-			hCells--;
-
-		final int screenWidth = sizeManager.screenWidth;
-		final int screenHeight = sizeManager.screenHeight;
-
-		boolean acceptable = false;
-		int cellSize = -1;
-
-		while (!acceptable) {
-			int mean = (vCells + hCells) / 2;
-			cellSize = screenWidth < screenHeight ? screenWidth / mean : screenHeight / mean;
-			if (!Utils.isEven(cellSize))
-				cellSize--;
-			if (ipb.hasFontForCellOfSize(cellSize)) {
-				acceptable = true;
-				break;
-			}
-			if (ipb.cellSizeTooBig(cellSize)) {
-				/* Increase number of cells, to make the font smaller */
-				if (vCells < hCells)
-					hCells += 2;
-				else if (hCells < vCells)
-					vCells += 2;
-				else {
-					assert hCells == vCells;
-					vCells += 2;
-					hCells += 2;
-				}
-			} else
-				throw Utils.newBugComputationSize();
-		}
+		final int cellSize = getCellSize(ipb, buttonsText, sizeManager, getXPadding());
 
 		final SquidPanel bg = buildScreenWideSquidPanel(cellSize);
 		final SquidPanel fg = buildScreenWideSquidPanel(cellSize);
@@ -126,20 +84,20 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		buttonsPanel.putButtonsMarginsAndBorder();
 	}
 
-	private int computeVCells(Collection<? extends IColoredString<?>> buttonsText) {
+	private static int computeVCells(Collection<? extends IColoredString<?>> buttonsText) {
 		final int nbButtons = buttonsText.size();
 		/* nbButtons + inter buttons padding + margins */
 		return nbButtons + (nbButtons - 1) + (nbButtons * 2);
 	}
 
-	private int computeHCells(Iterable<? extends IColoredString<?>> buttonsText) {
+	private static int computeHCells(Iterable<? extends IColoredString<?>> buttonsText, int xpadding) {
 		int max = 0;
 		for (IColoredString<?> cs : buttonsText) {
 			final int local = cs.length();
 			if (max < local)
 				max = local;
 		}
-		return max + (getXPadding() * 2);
+		return max + (xpadding * 2);
 	}
 
 	@Override
@@ -211,5 +169,56 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	 * @param i
 	 */
 	protected abstract void selectedButton(int i);
+
+	public static int getCellSize(IPanelBuilder ipb, List<IColoredString<Color>> buttonsText,
+			ScreenSizeManager sizeManager, int xpadding) {
+		/*
+		 * If values are changed below, or if subclassers can set more
+		 * parameters of ButtonPanel, these two methods must be changed.
+		 */
+		final int minVCells = computeVCells(buttonsText);
+		final int minHCells = computeHCells(buttonsText, xpadding);
+		final int idealVCells = minVCells + buttonsText.size();
+		final int idealHCells = minHCells + 2;
+		int vCells = idealVCells;
+		int hCells = idealHCells;
+
+		if (!Utils.isEven(vCells))
+			vCells--;
+		if (!Utils.isEven(hCells))
+			hCells--;
+
+		final int screenWidth = sizeManager.screenWidth;
+		final int screenHeight = sizeManager.screenHeight;
+
+		boolean acceptable = false;
+		int cellSize = -1;
+
+		while (!acceptable) {
+			int mean = (vCells + hCells) / 2;
+			cellSize = screenWidth < screenHeight ? screenWidth / mean : screenHeight / mean;
+			if (!Utils.isEven(cellSize))
+				cellSize--;
+			if (ipb.hasFontForCellOfSize(cellSize)) {
+				acceptable = true;
+				break;
+			}
+			if (ipb.cellSizeTooBig(cellSize)) {
+				/* Increase number of cells, to make the font smaller */
+				if (vCells < hCells)
+					hCells += 2;
+				else if (hCells < vCells)
+					vCells += 2;
+				else {
+					assert hCells == vCells;
+					vCells += 2;
+					hCells += 2;
+				}
+			} else
+				throw Utils.newBugComputationSize();
+		}
+
+		return cellSize;
+	}
 
 }

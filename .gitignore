@@ -4,6 +4,7 @@ android-studio/awt/
 android-studio/squidlib-awt/
 android-studio/awt.andmyaxe/
 android-studio/ios/
+android-studio/squidlib-gdx/.gitignore
 com.hgames.awt.andmyaxe/bin/
 com.hgames.shared/bin/
 com.hgames.gdx.desktop/gdx-backend-gwt-sources.jar

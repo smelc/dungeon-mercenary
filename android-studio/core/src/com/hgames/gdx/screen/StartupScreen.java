@@ -6,17 +6,6 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.shared.Global;
-import com.hgames.shared.item.Bomb;
-import com.hgames.shared.item.Bomb.BombKind;
-import com.hgames.shared.item.IArmor;
-import com.hgames.shared.item.IArmor.ArmorKind;
-import com.hgames.shared.item.Item;
-import com.hgames.shared.item.Potion;
-import com.hgames.shared.item.Potion.PotionKind;
-import com.hgames.shared.item.Shield;
-import com.hgames.shared.item.Shield.ShieldKind;
-import com.hgames.shared.item.Weapons;
-import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.persistent.Save;
 
@@ -34,9 +23,11 @@ public class StartupScreen extends AbstractMenuScreen {
 	protected boolean loadSave;
 	protected/* @Nullable */Save<Color> save = null;
 
+	/** Whether there was an error when loading the save */
 	protected boolean error = false;
 
-	protected boolean NEW_AND_CONTINUE = false;
+	/** Whether the options screen should be displayed next */
+	protected boolean options = false;
 
 	public StartupScreen(ScreenInput<Color> si) {
 		super(si);
@@ -48,7 +39,13 @@ public class StartupScreen extends AbstractMenuScreen {
 
 	@Override
 	public AbstractScreen<Color> getNext0() {
-		return error ? new StartupScreen(toScreenInput()) : new GameScreen(toScreenInput(), save);
+		final ScreenInput<Color> si = toScreenInput();
+		if (error)
+			return new StartupScreen(si);
+		else if (options)
+			return new OptionScreen(si);
+		else
+			return new GameScreen(si, save);
 	}
 
 	@Override
@@ -60,41 +57,10 @@ public class StartupScreen extends AbstractMenuScreen {
 	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(3);
 		final Color color = hcc.getDefaultTextColor();
-		if (NEW_AND_CONTINUE) {
-			/*
-			 * We always propose to start a new game, even if there's a save.
-			 * This makes sure players can always play, even if loading the save
-			 * crashes.
-			 */
-			result.add(new IColoredString.Impl<Color>(msgs.newGame(), color));
-			if (loadSave)
-				result.add(new IColoredString.Impl<Color>(msgs.continue_(), color));
-		} else {
-			result.add(new IColoredString.Impl<Color>(loadSave ? msgs.continue_() : msgs.newGame(), color));
-		}
+		result.add(new IColoredString.Impl<Color>(loadSave ? msgs.continue_() : msgs.newGame(), color));
+		result.add(new IColoredString.Impl<Color>(msgs.language(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.credits(), color));
-		if (EnglishMessages.ITCH_IMAGE) {
-			final IColoredString.Impl<Color> symbols = IColoredString.Impl.create();
-			{
-				final List<Item> items = new ArrayList<>();
-				for (PotionKind pk : PotionKind.values())
-					items.add(new Potion.Impl(pk, 1));
-				items.add(Weapons.WARHAMMER.clone());
-				items.add(Weapons.WARHAMMER.clone());
-				items.add(new Shield.Impl(ShieldKind.HEAVY_METAL_SHIELD, null));
-				items.add(new IArmor.Impl(ArmorKind.PLATE, null));
-				items.add(new Shield.Impl(ShieldKind.HEAVY_METAL_SHIELD, null));
-				items.add(Weapons.WARHAMMER.clone());
-				items.add(Weapons.WARHAMMER.clone());
-				for (BombKind bk : BombKind.values())
-					items.add(Bomb.Impl.unplantedBomb(bk));
-
-				for (Item item : items)
-					symbols.append(item.toDraw(), hcc.getColor(item));
-			}
-			result.add(symbols);
-		} else
-			result.add(new IColoredString.Impl<Color>(msgs.quit(), color));
+		result.add(new IColoredString.Impl<Color>(msgs.quit(), color));
 		return result;
 	}
 
@@ -124,39 +90,22 @@ public class StartupScreen extends AbstractMenuScreen {
 
 	@Override
 	protected void selectedButton(int i) {
-		if (NEW_AND_CONTINUE) {
-			/*
-			 * I know that some of these tests on 'loadSave' are redundant, but
-			 * they make the code clearer
-			 */
-			if (i == 0) {
-				if (loadSave)
-					ipd.destroyCurrentSave();
-				/* This'll trigger the creation of a GameScreen */
-				dispose();
-			} else if (i == 1 && loadSave)
+		if (i == 0) {
+			if (loadSave)
 				loadGame();
-			else if ((i == 1 && !loadSave) || (i == 2 && !loadSave))
-				credits();
-			else if ((i == 2 && !loadSave) || (i == 3 && !loadSave))
-				quit();
-			else
-				Gdx.app.log(SquidTags.SCREEN,
-						"Unknown button index: " + i + " in " + getClass().getSimpleName());
-		} else {
-			if (i == 0) {
-				if (loadSave)
-					loadGame();
-				/* This'll trigger the creation of a GameScreen */
-				dispose();
-			} else if (i == 1)
-				credits();
-			else if (i == 2)
-				quit();
-			else
-				Gdx.app.log(SquidTags.SCREEN,
-						"Unknown button index: " + i + " in %s" + getClass().getSimpleName());
-		}
+			/* This'll trigger the creation of a GameScreen */
+			dispose();
+		} else if (i == 1) {
+			options();
+			/* This'll trigger the creation of the OptionScreen */
+			dispose();
+		} else if (i == 2)
+			credits();
+		else if (i == 3)
+			quit();
+		else
+			Gdx.app.log(SquidTags.SCREEN,
+					"Unknown button index: " + i + " in %s" + getClass().getSimpleName());
 	}
 
 	protected void loadGame() {
@@ -173,6 +122,10 @@ public class StartupScreen extends AbstractMenuScreen {
 			ipd.destroyCurrentSave();
 			error = true;
 		}
+	}
+
+	protected void options() {
+		options = true;
 	}
 
 	protected void credits() {

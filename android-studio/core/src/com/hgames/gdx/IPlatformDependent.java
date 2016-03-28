@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.shared.Utils;
+import com.hgames.shared.messages.Language;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.Save;
 
@@ -69,6 +70,12 @@ public interface IPlatformDependent {
 		 * is a boolean property.
 		 */
 		public static final String PREFER_FULLSCREEN = "PREFER_FULLSCREEN";
+
+		/**
+		 * The preferred language. English if unset. The corresponding value
+		 * must correspond to the <em>name</em> of a member of {@link Language}.
+		 */
+		public static final String PREFERRED_LANGUAGE = "PREFERRED_LANGUAGE";
 
 		public Impl(String gameAcronym) {
 			this.gameAcronym = gameAcronym;
@@ -157,6 +164,20 @@ public interface IPlatformDependent {
 		 */
 		public static boolean getPreferFullscreen(/* @Nullable */HProperties p) {
 			return getBooleanProperty(p, PREFER_FULLSCREEN);
+		}
+
+		public static Language getPreferredLanguage(/* @Nullable */HProperties p) {
+			if (p == null)
+				return Language.ENGLISH;
+			final String property = p.getProperty(PREFERRED_LANGUAGE);
+			if (property == null)
+				return Language.ENGLISH;
+			final String lc = property.toLowerCase();
+			for (Language l : Language.values()) {
+				if (l.name().toLowerCase().equals(lc))
+					return l;
+			}
+			return Language.ENGLISH;
 		}
 
 		private static int getIntProperty(/* @Nullable */HProperties p, String prop) {

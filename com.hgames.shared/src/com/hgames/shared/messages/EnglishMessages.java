@@ -40,9 +40,6 @@ public class EnglishMessages implements IMessages {
 
 	protected final IDescriptions descs;
 
-	/** A special config to generate the game's image on itch.io */
-	public static final Boolean ITCH_IMAGE = false;
-
 	public EnglishMessages() {
 		this.descs = new EnglishDescriptions(this);
 	}
@@ -54,7 +51,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String newGame() {
-		return ITCH_IMAGE ? "Dungeon Mercenary" : "New  Game";
+		return "New  Game";
 	}
 
 	@Override
@@ -63,8 +60,36 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String options() {
+		return "Options";
+	}
+
+	@Override
+	public String language() {
+		return "Language";
+	}
+
+	@Override
+	public String language(Language l) {
+		switch (l) {
+		case ENGLISH:
+			return "English";
+		case GERMAN:
+			return "German";
+		}
+		/* Not using a 'default', to have a warning when enum is extended */
+		return "English";
+	}
+
+	@Override
+	public String menuHelp(boolean cancel, boolean mouse) {
+		return "Tip: use arrow keys or h/j to move the selection, Enter to select"
+				+ (cancel ? ", Escape to cancel" : "") + (mouse ? "; or the mouse" : "");
+	}
+
+	@Override
 	public String credits() {
-		return ITCH_IMAGE ? "ASCII Art Roguelike" : "Credits";
+		return "Credits";
 	}
 
 	@Override

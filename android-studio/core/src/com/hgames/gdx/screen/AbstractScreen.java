@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.gdx.HPanelBuilder;
 import com.hgames.gdx.IPlatformDependent;
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
@@ -40,7 +41,8 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 		this.assetManager = si.assetManager;
 		this.marginColor = colorCenter.get(30, 30, 30);
 		this.hcc = si.colorCenter;
-		this.global = new Global(ipd.newRNG());
+		this.global = new Global(IPlatformDependent.Impl.getPreferredLanguage(ipd.getPreferences()),
+				ipd.newRNG());
 	}
 
 	public ScreenInput<T> toScreenInput() {
@@ -87,6 +89,10 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 		}
 		}
 		throw Utils.newUnmatchedISE(Gdx.app.getType());
+	}
+
+	public HPanelBuilder getHPanelBuilder() {
+		return (HPanelBuilder) ipb;
 	}
 
 	protected abstract/* @Nullable */AbstractScreen<T> getNext0();

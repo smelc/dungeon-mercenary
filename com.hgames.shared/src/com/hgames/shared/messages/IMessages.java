@@ -45,6 +45,17 @@ public interface IMessages {
 	public String continue_();
 
 	/**
+	 * @return The text for the "Options" button
+	 */
+	public String options();
+
+	public String language();
+
+	public String language(Language l);
+
+	public String menuHelp(boolean cancel, boolean mouse);
+
+	/**
 	 * @return The text for the "Credits" button
 	 */
 	public String credits();

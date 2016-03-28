@@ -134,6 +134,8 @@ public class GameScreen extends AbstractScreen<Color> {
 		/*
 		 * Because it got handled. Without doing that, the resized flag stays
 		 * forever, possibly overriding dispose (see getNext())
+		 * 
+		 * March 18th: I believe this is unnecessary now.
 		 */
 		resized = false;
 		return this;
