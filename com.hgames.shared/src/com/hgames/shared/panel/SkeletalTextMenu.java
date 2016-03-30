@@ -15,7 +15,13 @@ import squidpony.panel.IMarkup;
  * @param <T>
  *            The type of color
  */
-public abstract class SkeletalMenu<T> {
+public abstract class SkeletalTextMenu<T> {
+
+	/**
+	 * The color to use to paint the background (outside buttons). Or
+	 * {@code null} to disable background coloring.
+	 */
+	public /* @Nullable */ T bgColor;
 
 	/**
 	 * The margin, in number of pixels, in-between buttons. Do not set a
@@ -37,13 +43,14 @@ public abstract class SkeletalMenu<T> {
 	 *    button2
 	 * </pre>
 	 */
+	@Deprecated
 	public int interButtonMargin;
 
 	/**
 	 * The margin to show around each button, in number of pixels. Do not set a
 	 * negative value.
 	 */
-	public int buttonMargin;
+	public float buttonMargin;
 
 	/**
 	 * The color to use to paint the background of the inside of buttons, or
@@ -64,6 +71,15 @@ public abstract class SkeletalMenu<T> {
 	public /* @Nullable */ T shortcutCharacterColor;
 
 	/**
+	 * The color of the focused/default element, i.e. the element selected if
+	 * the player presses Enter.
+	 */
+	public /* @Nullable */ T focusColor;
+
+	/** The index of the button with focus now. Or anything negative to disable it. */
+	public int focusIndex = -1;
+
+	/**
 	 * Indexes of buttons that should not receive a shortcut, neither click
 	 * events. Ignored if {@link #shortcutCharacterColor} is {@code null}.
 	 */
@@ -79,6 +95,12 @@ public abstract class SkeletalMenu<T> {
 	public /* @Nullable */ Set<Character> unbindable;
 
 	public float paddingWhenScrolling = 8;
+
+	/**
+	 * The number of spaces added to the left and right of text. Must be
+	 * {@code >= 0}.
+	 */
+	public int xspacePadding = 2;
 
 	public float yMarginOffset = 0;
 
@@ -97,7 +119,7 @@ public abstract class SkeletalMenu<T> {
 
 	protected final /* @Nullable */ IMarkup<T> markup;
 
-	protected SkeletalMenu(/* @Nullable */ IMarkup<T> markup) {
+	protected SkeletalTextMenu(/* @Nullable */ IMarkup<T> markup) {
 		this.buttons = new ArrayList<>();
 		this.markup = markup;
 	}

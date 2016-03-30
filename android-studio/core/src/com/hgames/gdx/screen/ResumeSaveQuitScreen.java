@@ -48,14 +48,19 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 	}
 
 	@Override
+	protected boolean showCancelInTip() {
+		return true;
+	}
+
+	@Override
 	public void dispose() {
 		if (disposed)
 			return;
 
 		disposed = true;
 
-		if (buttonsPanel != null) {
-			stage.getActors().removeValue(buttonsPanel, true);
+		if (menu != null) {
+			stage.getActors().removeValue(menu.getMasterGroup(), true);
 			Gdx.input.setInputProcessor(game.getInputProcessor());
 		}
 	}

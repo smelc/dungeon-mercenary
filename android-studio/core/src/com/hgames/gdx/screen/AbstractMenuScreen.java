@@ -4,20 +4,25 @@ import java.util.Collection;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputMultiplexer;
-import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
+import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.AnywhereInputProcessor;
+import com.hgames.gdx.HPanelBuilder;
+import com.hgames.gdx.panel.ConcreteTextMenu;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
-import squidpony.squidgrid.gui.gdx.SquidPanel;
 
 /**
  * A screen that displays a menu.
@@ -26,7 +31,7 @@ import squidpony.squidgrid.gui.gdx.SquidPanel;
  */
 public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 
-	protected/* @Nullable */ButtonsPanel<Color> buttonsPanel;
+	protected/* @Nullable */ConcreteTextMenu menu;
 
 	/* Initially set to true if this panel slides */
 	protected boolean acting = false;
@@ -39,12 +44,10 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 
 	@Override
 	public void render(float delta) {
-		if (buttonsPanel != null && stage != null) {
+		if (menu != null && stage != null) {
 			if (isActing()) {
 				stage.act();
 				stage.draw();
-				/* Must be done after drawing */
-				buttonsPanel.putButtonsMarginsAndBorder();
 			}
 			if (drawnNonActing)
 				return;
@@ -52,52 +55,62 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 
 		drawnNonActing = true;
 
-		final List<IColoredString<Color>> buttonsText = buildButtonsText(global.messages);
-		final int cellSize = getCellSize(ipb, buttonsText, sizeManager, getXPadding());
-
-		final SquidPanel bg = buildScreenWideSquidPanel(cellSize);
-		final SquidPanel fg = buildScreenWideSquidPanel(cellSize);
-		/*
-		 * TODO CH: Here 'bg' and 'fg' have a position that indicates the screen
-		 * margins they require. Use that.
-		 */
-		buttonsPanel = new ButtonsPanel.PreAllocatedPanels<Color>(bg, fg, buttonsText) {
+		final HPanelBuilder hpb = getHPanelBuilder();
+		menu = new ConcreteTextMenu(hpb, sizeManager, hcc) {
 			@Override
-			protected void selectedButton(int i) {
-				AbstractMenuScreen.this.selectedButton(i);
+			protected void selectedButton(int idx) {
+				AbstractMenuScreen.this.selectedButton(idx);
+			}
+
+			@Override
+			protected void cancel() {
+				AbstractMenuScreen.this.cancel();
 			}
 		};
-		buttonsPanel.insideButtonBGColor = hcc.getButtonsInside();
-		buttonsPanel.buttonsMarginColor = hcc.getButtonsMargin();
-		buttonsPanel.interButtonMargin = 2;
-		buttonsPanel.xpadding = getXPadding();
-		buttonsPanel.buttonMargin = cellSize / 3;
-		buttonsPanel.shortcutCharacterColor = hcc.getShortcutColor();
-		buttonsPanel.bgColor = hcc.getDefaultBackgroundColor();
+		menu.bgColor = hcc.getDefaultBackgroundColor();
+		final List<IColoredString<Color>> buttonsText = buildButtonsText(global.messages);
+		menu.addButtons(buttonsText);
+		{
+			final int cellSize = AbstractMenuScreen.getCellSize(hpb, buttonsText, sizeManager, 0);
+			menu.setMainFont(cellSize);
+			assert menu.helpFont != null;
+		}
 		postPanelBuildHook();
 		stage = buildStage();
-		stage.addActor(buttonsPanel);
-		final InputProcessor pi = buttonsPanel.putAll(false, /* see below */ false);
-		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), pi));
+		final ScrollPane master = menu.getMasterGroup();
+		stage.addActor(master);
+		final VerticalGroup group = menu.getGroup();
+		group.align(Align.center);
+		master.setSize(sizeManager.screenWidth, sizeManager.screenHeight);
+		master.layout();
+
+		group.setSize(sizeManager.screenWidth, sizeManager.screenHeight);
+
+		group.addListener(new InputListener() {
+			@Override
+			public boolean keyDown(InputEvent event, int keycode) {
+				/* To receive keyUp */
+				return true;
+			}
+
+			@Override
+			public boolean keyUp(InputEvent event, int keycode) {
+				if (keycode == Keys.ESCAPE || keycode == Keys.BACKSPACE) {
+					AbstractMenuScreen.this.dispose();
+					return true;
+				} else
+					return false;
+			}
+		});
+
+		menu.prepare();
+
+		stage.setKeyboardFocus(group);
+
+		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
+
 		stage.draw();
-		/* Must be done after 'draw()' */
-		buttonsPanel.putButtonsMarginsAndBorder();
-	}
-
-	private static int computeVCells(Collection<? extends IColoredString<?>> buttonsText) {
-		final int nbButtons = buttonsText.size();
-		/* nbButtons + inter buttons padding + margins */
-		return nbButtons + (nbButtons - 1) + (nbButtons * 2);
-	}
-
-	private static int computeHCells(Iterable<? extends IColoredString<?>> buttonsText, int xpadding) {
-		int max = 0;
-		for (IColoredString<?> cs : buttonsText) {
-			final int local = cs.length();
-			if (max < local)
-				max = local;
-		}
-		return max + (xpadding * 2);
+		menu.drawHelpTip(stage.getBatch(), global.messages, true);
 	}
 
 	@Override
@@ -117,29 +130,37 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	protected abstract List<IColoredString<Color>> buildButtonsText(IMessages msgs);
 
 	/**
+	 * Callback done when Cancel is called in the menu (mouse right click)
+	 */
+	protected abstract void cancel();
+
+	/**
 	 * @return A cardinal direction, or {@link Direction#NONE} if no sliding.
 	 */
 	protected abstract Direction getSlidingDirection();
+
+	protected abstract boolean showCancelInTip();
 
 	/**
 	 * Method called after the buttons panel has been built, but before
 	 * displaying it.
 	 */
 	protected void postPanelBuildHook() {
+		final ScrollPane master = menu.getMasterGroup();
 		final Direction d = getSlidingDirection();
 		if (d != null && d != Direction.NONE) {
 			switch (d) {
 			case RIGHT:
-				buttonsPanel.setPosition(-sizeManager.screenWidth, 0);
+				master.setPosition(-sizeManager.screenWidth, 0);
 				break;
 			case UP:
-				buttonsPanel.setPosition(sizeManager.leftMargin, -sizeManager.screenHeight);
+				master.setPosition(sizeManager.leftMargin, -sizeManager.screenHeight);
 				break;
 			case LEFT:
-				buttonsPanel.setPosition(sizeManager.screenWidth, 0);
+				master.setPosition(sizeManager.screenWidth, 0);
 				break;
 			case DOWN:
-				buttonsPanel.setPosition(sizeManager.leftMargin, sizeManager.screenHeight);
+				master.setPosition(sizeManager.leftMargin, sizeManager.screenHeight);
 				break;
 			case DOWN_LEFT:
 			case DOWN_RIGHT:
@@ -148,7 +169,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 			case UP_RIGHT:
 				throw Utils.newUnmatchedISE(d);
 			}
-			buttonsPanel.addAction(
+			master.addAction(
 					Actions.sequence(Actions.moveTo(sizeManager.leftMargin, sizeManager.botMargin, 0.5f),
 							Actions.run(new Runnable() {
 								@Override
@@ -160,7 +181,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	}
 
 	protected int getXPadding() {
-		return 1;
+		return 2;
 	}
 
 	/**
@@ -219,6 +240,22 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		}
 
 		return cellSize;
+	}
+
+	private static int computeVCells(Collection<? extends IColoredString<?>> buttonsText) {
+		final int nbButtons = buttonsText.size();
+		/* nbButtons + inter buttons padding + margins */
+		return nbButtons + (nbButtons - 1) + (nbButtons * 2);
+	}
+
+	private static int computeHCells(Iterable<? extends IColoredString<?>> buttonsText, int xpadding) {
+		int max = 0;
+		for (IColoredString<?> cs : buttonsText) {
+			final int local = cs.length();
+			if (max < local)
+				max = local;
+		}
+		return max + (xpadding * 2);
 	}
 
 }

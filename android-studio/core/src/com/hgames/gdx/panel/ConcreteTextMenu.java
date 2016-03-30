@@ -1,9 +1,13 @@
 package com.hgames.gdx.panel;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.hgames.gdx.HPanelBuilder;
 import com.hgames.shared.color.HColorCenter;
@@ -13,11 +17,11 @@ import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 
 /**
- * The subtype of {@link HVerticalMenu} that I should always use.
+ * The subtype of {@link TextMenu} that I should always use.
  * 
  * @author smelC
  */
-public abstract class ConcreteHVerticalMenu extends HVerticalMenu<Color> {
+public abstract class ConcreteTextMenu extends TextMenu<Color> {
 
 	protected final HPanelBuilder hpb;
 
@@ -27,6 +31,8 @@ public abstract class ConcreteHVerticalMenu extends HVerticalMenu<Color> {
 	public /* @Nullable */ BitmapFont helpFont;
 
 	public static final boolean mouseInHelp;
+	public static final boolean mouseLeftInHelp;
+	public static final boolean mouseRightInHelp;
 
 	static {
 		switch (Gdx.app.getType()) {
@@ -35,33 +41,58 @@ public abstract class ConcreteHVerticalMenu extends HVerticalMenu<Color> {
 		case HeadlessDesktop:
 		case iOS:
 			mouseInHelp = false;
+			mouseLeftInHelp = false;
+			mouseRightInHelp = false;
 			break;
 		case Desktop:
 		case WebGL:
 			mouseInHelp = true;
+			mouseLeftInHelp = true;
+			mouseRightInHelp = true;
 			break;
 		default:
 			mouseInHelp = false;
+			mouseLeftInHelp = false;
+			mouseRightInHelp = false;
 			break;
 		}
 	}
 
-	public ConcreteHVerticalMenu(HPanelBuilder hpb, ScreenSizeManager szm,
-			HColorCenter<? extends Color> hcc) {
+	public ConcreteTextMenu(HPanelBuilder hpb, ScreenSizeManager szm, HColorCenter<? extends Color> hcc) {
 		super(null, new GDXMarkup());
 
 		this.hpb = hpb;
 
-		this.buttonMargin = szm.cellHeight / 3;
 		this.buttonsMarginColor = hcc.getButtonsMargin();
 		this.insideButtonBGColor = hcc.getButtonsInside();
 		this.shortcutCharacterColor = hcc.getShortcutColor();
+		this.focusColor = hcc.getDefaultFocusColor();
+	}
+
+	@Override
+	public void prepare() {
+		super.prepare();
+
+		scrollPane.addListener(new InputListener() {
+			@Override
+			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				return button == Input.Buttons.BACK || button == Input.Buttons.RIGHT;
+			}
+
+			@Override
+			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+				assert button == Input.Buttons.BACK || button == Input.Buttons.RIGHT;
+				cancel();
+			}
+		});
 	}
 
 	public void setMainFont(int cellSize) {
 		this.mainFontSize = cellSize;
 		super.setFont(hpb.serifFontForCellSize(cellSize));
 		this.helpFont = hpb.serifFontForCellSize(getHelpFontSize());
+
+		this.buttonMargin = MathUtils.round(cellSize / 4);
 	}
 
 	public float getHelpOffset() {
@@ -72,7 +103,9 @@ public abstract class ConcreteHVerticalMenu extends HVerticalMenu<Color> {
 		final ScrollPane master = getMasterGroup();
 		final float helpOffset = getHelpOffset();
 		batch.begin();
-		helpFont.draw(batch, messages.menuHelp(true, ConcreteHVerticalMenu.mouseInHelp),
+		helpFont.draw(batch,
+				messages.menuHelp(true, ConcreteTextMenu.mouseInHelp, ConcreteTextMenu.mouseLeftInHelp,
+						ConcreteTextMenu.mouseRightInHelp),
 				master.getX() + helpOffset, master.getY() + helpFont.getLineHeight() + helpOffset);
 		batch.end();
 	}
@@ -80,16 +113,21 @@ public abstract class ConcreteHVerticalMenu extends HVerticalMenu<Color> {
 	protected int getHelpFontSize() {
 		if (mainFontSize == 0)
 			throw new IllegalStateException();
-		int helpFontSize;
-		if (mainFontSize % 2 == 0)
-			helpFontSize = mainFontSize / 2;
-		else
-			helpFontSize = (mainFontSize + 1) / 2;
+		int helpFontSize = mainFontSize / 2;
 		if (helpFontSize < HPanelBuilder.SMALLEST_FONT_SZ)
 			helpFontSize = HPanelBuilder.SMALLEST_FONT_SZ;
+		if (helpFontSize % 2 != 0) {
+			if (HPanelBuilder.LARGEST_FONT_SZ <= helpFontSize)
+				helpFontSize--;
+			else
+				helpFontSize++;
+		}
 		assert HPanelBuilder.SMALLEST_FONT_SZ <= helpFontSize;
 		assert helpFontSize <= HPanelBuilder.LARGEST_FONT_SZ;
 		assert helpFontSize % 2 == 0;
 		return helpFontSize;
 	}
+
+	protected abstract void cancel();
+
 }

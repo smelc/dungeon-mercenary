@@ -151,6 +151,12 @@ public class MenusManager implements IGameMenusManager {
 			}
 
 			@Override
+			protected void cancel() {
+				/* 'resume' */
+				selectedButton(0);
+			}
+
+			@Override
 			protected AbstractScreen<Color> getNext0() {
 				return game.gameScreen;
 			}

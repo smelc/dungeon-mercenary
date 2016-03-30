@@ -53,7 +53,7 @@ public interface IMessages {
 
 	public String language(Language l);
 
-	public String menuHelp(boolean cancel, boolean mouse);
+	public String menuHelp(boolean cancel, boolean mouse, boolean mouseLeft, boolean mouseRight);
 
 	/**
 	 * @return The text for the "Credits" button

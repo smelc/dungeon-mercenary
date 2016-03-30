@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.shared.Global;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.persistent.Save;
 
@@ -65,22 +64,33 @@ public class StartupScreen extends AbstractMenuScreen {
 	}
 
 	@Override
+	protected boolean showCancelInTip() {
+		return false;
+	}
+
+	@Override
 	protected void postPanelBuildHook() {
-		final Color color = hcc.getDefaultTextColor();
-		final int w = buttonsPanel.getGridWidth();
-		final int vlen = Global.VERSION.length() + 1;
-		if (vlen <= w) {
-			buttonsPanel.putBottomLeft(IColoredString.Impl.<Color> create("V" + Global.VERSION, null));
-
-			final IColoredString<Color> legend = new IColoredString.Impl<Color>();
-			legend.append("Coded with ", color);
-			legend.append("♥", colorCenter.get(255, 0, 0));
-			legend.append(" by smelC", color);
-
-			if (vlen + 1 + legend.length() <= w)
-				buttonsPanel.putBottomRight(legend);
-		}
 		super.postPanelBuildHook();
+
+		menu.focusIndex = 0;
+
+		// final Color color = hcc.getDefaultTextColor();
+		// final int w = buttonsPanel.getGridWidth();
+		// final int vlen = Global.VERSION.length() + 1;
+		// if (vlen <= w) {
+		// buttonsPanel.putBottomLeft(IColoredString.Impl.<Color> create("V" +
+		// Global.VERSION, null));
+		//
+		// final IColoredString<Color> legend = new
+		// IColoredString.Impl<Color>();
+		// legend.append("Coded with ", color);
+		// legend.append("♥", colorCenter.get(255, 0, 0));
+		// legend.append(" by smelC", color);
+		//
+		// if (vlen + 1 + legend.length() <= w)
+		// buttonsPanel.putBottomRight(legend);
+		// }
+		// super.postPanelBuildHook();
 	}
 
 	@Override
@@ -108,13 +118,19 @@ public class StartupScreen extends AbstractMenuScreen {
 					"Unknown button index: " + i + " in %s" + getClass().getSimpleName());
 	}
 
+	@Override
+	protected void cancel() {
+		/* Do nothing */
+	}
+
 	protected void loadGame() {
 		if (ipd.canSave())
 			save = ipd.load();
 		assert loadSave;
 		if (save == null) {
-			buttonsPanel.putBottomRight(
-					IColoredString.Impl.<Color> create("Ooops I could not load the save file", null));
+			// buttonsPanel.putBottomRight(
+			// IColoredString.Impl.<Color> create("Ooops I could not load the
+			// save file", null));
 			/*
 			 * Not very nice, but hey you need to be able to create a new game
 			 * again

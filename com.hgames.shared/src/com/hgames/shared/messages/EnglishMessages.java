@@ -82,9 +82,22 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String menuHelp(boolean cancel, boolean mouse) {
-		return "Tip: use arrow keys or h/j to move the selection, Enter to select"
-				+ (cancel ? ", Escape to cancel" : "") + (mouse ? "; or the mouse" : "");
+	public String menuHelp(boolean cancel, boolean mouse, boolean mouseLeft, boolean mouseRight) {
+		String result = "Tip: use arrow keys or h/j to move the selection, Enter to select"
+				+ (cancel ? ", Escape to cancel" : "");
+		if (mouse) {
+			result += "; or the mouse";
+			if (mouseLeft) {
+				if (mouseRight)
+					result += " (left/right click to select/cancel)";
+				else
+					result += " (left click to select)";
+			} else {
+				if (mouseRight)
+					result += " (right click to cancel)";
+			}
+		}
+		return result;
 	}
 
 	@Override
@@ -139,7 +152,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String getWinText() {
-		return "You return to your village, with enough treasures to live a long peaceful life, surrounded by your admirers…";
+		return "You return to your village, with enough treasures to live a long peaceful life, surrounded by admirers…";
 	}
 
 	@Override
@@ -242,7 +255,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youLooseYourWayAlongTheStairs() {
-		return "You loose your way along the stairs";
+		return "You lose your way along the stairs";
 	}
 
 	@Override
@@ -258,14 +271,14 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youBumpIntoTheClosedDoor() {
-		return "The door is firmly shut. Is there a way to open it ?";
+		return "The door is firmly shut. Is there a way to open it?";
 	}
 
 	@Override
 	public String depth(int depth) {
 		String base = "You arrive at depth " + depth;
 		if (depth == MudColors.START_DEPTH)
-			base += ". Walls seem to be made of wattle and daub.";
+			base += ". The walls seem to be made of wattle and daub.";
 		return base;
 	}
 
@@ -277,19 +290,19 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String comesFromTheStair(IAnimateElement ae, boolean down) {
 		if (ae.isPlayer()) {
-			return ae.getName() + " comes " + (down ? "down" : "up from") + " the stairs";
+			return ae.getName() + " comes " + (down ? "down" : "up") + " the stairs";
 		} else {
 			final String monster = presentMonsterKind(ae.getMonsterKind());
 			String prefix = "A";
 			if (!monster.isEmpty() && isVowel(monster.charAt(0)))
 				prefix += "n";
-			return prefix + " " + monster + " comes " + (down ? "down" : "up from") + " the stairs";
+			return prefix + " " + monster + " comes " + (down ? "down" : "up") + " the stairs";
 		}
 	}
 
 	@Override
 	public String aStair(boolean down) {
-		return down ? "A downward stair" : "An upward stair";
+		return down ? "Downward stairs" : "Upward stairs";
 	}
 
 	@Override
@@ -329,7 +342,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youPut(IArmor item) {
-		return "You put the " + presentArmorKind(item.getArmorKind());
+		return "You put the " + presentArmorKind(item.getArmorKind()) + "on";
 	}
 
 	@Override
@@ -484,7 +497,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String theChestIsOpenedAlready() {
-		return "The chest is opened already";
+		return "The chest is already opened";
 	}
 
 	@Override
@@ -515,9 +528,9 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String someoneSteppedOnGrass(int level) {
 		if (level == 0)
-			return "Did someone stepped on this patch of grass already ?";
+			return "Did someone step on this patch of grass earlier?";
 		else if (level == 1)
-			return "Someone stepped on this patch of grass already";
+			return "Someone stepped on this patch of grass earlier";
 		else if (level == 2)
 			return "You step on trampled grass";
 		else {
@@ -751,7 +764,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String isHitByALightning(IAnimateElement hit, boolean dies) {
-		return "The " + presentMonsterKind(hit.getMonsterKind()) + " is struck by a lightning"
+		return "The " + presentMonsterKind(hit.getMonsterKind()) + " is struck by lightning"
 				+ (dies ? " and dies" : "");
 	}
 
@@ -837,13 +850,13 @@ public class EnglishMessages implements IMessages {
 			result.append(" hits ");
 		}
 		if (defender.isPlayer())
-			result.append(" your shield and gets paralyzed!");
+			result.append(" your shield and is paralyzed!");
 		else {
 			result.append("the ");
 			final String mkind = presentMonsterKind(defender.getMonsterKind());
 			result.append(mkind);
 			result.append(endsWithS(mkind) ? "'" : "'s");
-			result.append(" shield and gets paralyzed!");
+			result.append(" shield and is paralyzed!");
 		}
 		return result.toString();
 	}
@@ -1274,10 +1287,10 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String theDynamitesBlowKills(IAnimateElement killed) {
 		if (killed.isPlayer())
-			return "The dynamite's bomb blow kills you…";
+			return "The dynamite bomb's explosion kills you…";
 		else
 			return "The " + presentMonsterKind(killed.getMonsterKind())
-					+ " is killed by the dynamite's bomb blow!";
+					+ " is killed by the dynamite bomb's explosion!";
 	}
 
 	@Override
@@ -1286,7 +1299,7 @@ public class EnglishMessages implements IMessages {
 		case DOOR:
 			return "The dynamite bomb blows up the door!";
 		case WALL:
-			return "The wall is demolished by the dynamite bomb's blow!";
+			return "The wall is demolished by the dynamite bomb's explosion!";
 		}
 		throw Utils.newUnmatchedISE(what);
 	}
