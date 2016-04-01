@@ -140,7 +140,7 @@ public class StepEffect implements Serializable {
 			/* See if you can't wake up nearby monsters */
 			final int width = map.length;
 			final int height = width == 0 ? 0 : map[0].length;
-			final Iterator<Coord> nearby = new SquidIterators.Square(width, height, aec, 2);
+			final Iterator<Coord> nearby = new SquidIterators.CenteredSquare(width, height, aec, 2);
 			while (nearby.hasNext()) {
 				final Coord next = nearby.next();
 				assert DungeonUtility.inLevel(map, next);

@@ -7,6 +7,8 @@ package com.hgames.shared.grid;
  */
 public class Constants {
 
+	public static final char ALTAR = 'Å';
+
 	/** Brogue-style */
 	public static final char ARCH = 'Ω';
 

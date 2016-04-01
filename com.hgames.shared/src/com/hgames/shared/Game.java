@@ -756,8 +756,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		 * Now collect non-monsters stuff in the player's vicinity.
 		 * getPlayers(false) <- to be safe.
 		 */
-		final Iterator<Coord> it = new SquidIterators.Square(SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT,
-				getPlayers(false).get(0).toCoord(), 2);
+		final Iterator<Coord> it = new SquidIterators.CenteredSquare(SizeManager.MAP_WIDTH,
+				SizeManager.MAP_HEIGHT, getPlayers(false).get(0).toCoord(), 2);
 		while (it.hasNext()) {
 			final Coord c = it.next();
 			if (current.visibleByPlayersFOV(c) != Boolean.TRUE)
@@ -776,6 +776,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					continue;
 				}
 				switch (w.ge.getInanimateKind()) {
+				case ALTAR:
+					list.add(w.ge.getAltarKind());
+					continue;
 				case ARCH:
 					list.add(new StairOrSpecialWithCoord(StairOrSpecialWithCoord.Kind.ARCH, c));
 					continue;

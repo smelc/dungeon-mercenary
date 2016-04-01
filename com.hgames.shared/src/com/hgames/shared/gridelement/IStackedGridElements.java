@@ -124,6 +124,8 @@ public interface IStackedGridElements extends Serializable {
 		/** Guarantees that this is a {@link Wall} */
 		WALL,
 		/** Guarantees that this is a {@link Wall} */
+		ALTAR,
+		/** Guarantees that this is a {@link Wall} */
 		CHEST,
 		/** Guarantees that this is a {@link Wall} */
 		STAIR_UP,
@@ -285,10 +287,11 @@ public interface IStackedGridElements extends Serializable {
 					return !waterborn;
 				case WATER:
 					return waterborn;
+				case WALL:
+				case ALTAR:
+				case CHEST:
 				case STAIR_DOWN:
 				case STAIR_UP:
-				case CHEST:
-				case WALL:
 					return false;
 				}
 				throw Utils.newUnmatchedISE(getTerrainKind());
@@ -752,6 +755,8 @@ public interface IStackedGridElements extends Serializable {
 		@Override
 		public TerrainKind getTerrainKind() {
 			switch (ge.getInanimateKind()) {
+			case ALTAR:
+				return TerrainKind.ALTAR;
 			case CHEST:
 				return TerrainKind.CHEST;
 			case ESCAPE:

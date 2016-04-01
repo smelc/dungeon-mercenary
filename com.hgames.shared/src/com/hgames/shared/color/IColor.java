@@ -47,6 +47,10 @@ public interface IColor extends Serializable {
 
 		private static final long serialVersionUID = 6831015499731312699L;
 
+		public static final IColor BLACK = new IColor.Impl(0, 0, 0);
+		public static final IColor RED = new IColor.Impl(255, 0, 0);
+		public static final IColor WHITE = new IColor.Impl(255, 255, 255);
+
 		/**
 		 * An opaque color.
 		 * 

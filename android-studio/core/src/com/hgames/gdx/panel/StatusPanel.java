@@ -32,6 +32,7 @@ import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes.Effect;
+import com.hgames.shared.gridelement.IInanimateElement.AltarKind;
 import com.hgames.shared.gridelement.IInanimateElement.ChestStateWithCoord;
 import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.item.Item;
@@ -377,6 +378,15 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		}
 
 		switch (e.getRightPartKind()) {
+		case ALTAR: {
+			final AltarKind ak = (AltarKind) e;
+			final IColoredString<T> buf = IColoredString.Impl.create();
+			final HColorCenter<T> hcc = game.getColorCenter();
+			buf.append(Constants.ALTAR, hcc.get(ak.toColor()));
+			buf.append(' ', null);
+			buf.append(game.getGlobal().messages.anAltar(ak), null);
+			return genericPut(null, x, y, width, buf);
+		}
 		case ANIMATE_ELEMENT:
 			final IAnimateElement ae = (IAnimateElement) e;
 			if (!ae.getAttributes().discovered)

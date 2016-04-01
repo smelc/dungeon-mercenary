@@ -2,6 +2,7 @@ package com.hgames.shared.dungeonmercenary;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.List;
 
 import com.hgames.shared.Game.UnbuildableLevel;
@@ -13,6 +14,7 @@ import com.hgames.shared.color.UndeadDesolationGridColors;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IInanimateElement.AltarKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
@@ -149,6 +151,39 @@ public class DMLevelGenerator implements LevelGenerator {
 	public int getNumberOfClosedDoors(int depth) {
 		return depth == Level.STARTING_DEPTH ? 1
 				: (stable.nextBoolean() ? (stable.nextBoolean() ? 2 : 1) : 0);
+	}
+
+	@Override
+	public EnumMap<AltarKind, Integer> getAltars() {
+		final EnumMap<AltarKind, Integer> result = new EnumMap<>(AltarKind.class);
+		/* TEMPORARY TO TEST ALTAR GENERATION */
+		for (AltarKind ak : AltarKind.values()) {
+			result.put(ak, 1);
+		}
+		/* TEMPORARY TO TEST ALTAR GENERATION */
+		return result;
+		// int nb = 0;
+		// final int roll = stable.nextInt(1000);
+		// // if (roll < 100)
+		// /* 1/10 chance */
+		//// nb++;
+		// // if (roll < 10)
+		// // /* 1/100 chance */
+		// // nb++;
+		// // if (roll < 1)
+		// // /* 1/1000 chance */
+		// // nb++;
+		// final AltarKind[] aks = AltarKind.values();
+		// while (0 < nb) {
+		// nb--;
+		// final AltarKind ak = stable.getRandomElement(aks);
+		// Integer i = result.get(ak);
+		// if (i == null)
+		// i = 0;
+		// i++;
+		// result.put(ak, i);
+		// }
+		// return result;
 	}
 
 	@Override

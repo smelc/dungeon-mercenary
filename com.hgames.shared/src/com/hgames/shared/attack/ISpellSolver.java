@@ -183,7 +183,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			 * casting distance. Below we'll choose the corpse that is closer to
 			 * the target, in the square around the caster.
 			 */
-			final Iterator<Coord> it = new SquidIterators.Square(width, height, attacker_c,
+			final Iterator<Coord> it = new SquidIterators.CenteredSquare(width, height, attacker_c,
 					spell.getCastDistance(wizardLevel));
 			/* Search where to cast the spell */
 			while (it.hasNext()) {
@@ -275,7 +275,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final int height = width == 0 ? 0 : map[0].length;
 			final Coord caster = attacker.toCoord();
 			final Coord target_c = attacked.toCoord();
-			final Iterator<Coord> it = new SquidIterators.Square(width, height, caster,
+			final Iterator<Coord> it = new SquidIterators.CenteredSquare(width, height, caster,
 					spell.getCastDistance(wizardLevel));
 			final boolean needLos = spell.getSpellKind().needLOS();
 			final Queue<CoordAndDistance> candidates = new PriorityQueue<CoordAndDistance>(1,

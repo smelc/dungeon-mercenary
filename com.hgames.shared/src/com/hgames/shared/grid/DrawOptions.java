@@ -81,6 +81,7 @@ public class DrawOptions {
 		Boolean inWater = null;
 		final TerrainKind tk = level.grid.getMap()[c.x][c.y].getTerrainKind();
 		switch (tk) {
+		case ALTAR:
 		case CHEST:
 		case DOOR:
 		case EMPTY:

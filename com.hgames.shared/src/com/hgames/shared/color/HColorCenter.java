@@ -12,6 +12,7 @@ import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IInanimateElement;
+import com.hgames.shared.gridelement.IInanimateElement.AltarKind;
 import com.hgames.shared.gridelement.LiquidOrPlant;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
@@ -239,6 +240,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return getWhite();
 
 			switch (icp.getColorProviderKind()) {
+			case ALTAR:
+				return get(((AltarKind) icp.toIColorProvider()).toColor());
 			case BLOOD_SPATTER:
 				final IBloodSpatterColorProvider bscp = (IBloodSpatterColorProvider) icp.toIColorProvider();
 				int level = bscp.getBloodSpatterLevel();
@@ -301,6 +304,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					case STAIR_DOWN:
 					case STAIR_UP:
 						return getArchOrEscapeOrStairColor();
+					case ALTAR:
+						return get(ie.getAltarKind().toColor());
 					case CHEST:
 					case VANILLA:
 						return levelColors.getWalls(Layer.FG).get(ie.getForegroundColor());

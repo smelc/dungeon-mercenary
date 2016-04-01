@@ -2,6 +2,7 @@ package com.hgames.shared.messages;
 
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IInanimateElement.AltarKind;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.item.Bomb.BombKind;
@@ -183,6 +184,8 @@ public interface IMessages {
 	public String aStair(boolean down);
 
 	public String aDoor(boolean closed);
+
+	public String anAltar(AltarKind ak);
 
 	/**
 	 * @param you

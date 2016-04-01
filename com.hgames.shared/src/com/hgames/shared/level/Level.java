@@ -7,6 +7,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -40,6 +41,7 @@ import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IGridElement;
+import com.hgames.shared.gridelement.IInanimateElement.AltarKind;
 import com.hgames.shared.gridelement.IKey;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.Kind;
@@ -52,6 +54,7 @@ import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
+import com.hgames.shared.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.IMonsterGenerator;
@@ -70,6 +73,9 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.LOS;
 import squidpony.squidgrid.iterator.SquidIterator;
 import squidpony.squidgrid.iterator.SquidIterators;
+import squidpony.squidgrid.mapping.DungeonUtility;
+import squidpony.squidgrid.mapping.Rectangle;
+import squidpony.squidgrid.mapping.RectangleRoomsFinder;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.PerlinNoise;
@@ -158,13 +164,23 @@ public class Level<T> implements Serializable {
 	/** Fogs of war, by decreasing darkness */
 	protected transient List<T> fows;
 
+	/** Filled in {@link #placeChests(RNG, int, ArrayList, Set)} */
 	protected final List<Coord> chests = new ArrayList<Coord>();
 
 	/**
 	 * Computed by
 	 * {@link #createNewMonsterLessGrid(RNG, RNG, IGridConfiguration, double)}
 	 */
-	protected transient Set<Coord> perlinAffectedCells = new HashSet<Coord>(32);
+	protected transient Set<Coord> waterPerlinAffectedCells = new HashSet<Coord>(32);
+
+	/** Filled in {@code placeAltars} */
+	protected final List<AltarAffectedPerlinCells> altarAffectedPerlinCells = new ArrayList<>(2);
+
+	/**
+	 * Filled in positions where {@link #waterPerlinAffectedCells} and
+	 * {@link #altarAffectedPerlinCells} are computed.
+	 */
+	protected transient Set<Coord> perlinAffectedCells = new HashSet<Coord>(48);
 
 	protected final StepEffect stepEffect;
 
@@ -174,6 +190,8 @@ public class Level<T> implements Serializable {
 	public static final int STARTING_DEPTH = 1;
 
 	public static final int MAX_DEPTH = 10;
+
+	private static final int ALTAR_BG_WEIGHT = 20;
 
 	private static final long serialVersionUID = 4149629882783524883L;
 
@@ -242,7 +260,9 @@ public class Level<T> implements Serializable {
 		 * #monstersWalkables shrink. This method mutes 'items'. This method
 		 * requires 'perlinAffectedCells' to be set.
 		 */
-		placeChests(stable, depth, lg.getNumberOfChests(depth), items, gmap.pathBetweenStairs);
+		placeChests(stable, lg.getNumberOfChests(depth), items, gmap.pathBetweenStairs);
+
+		placeAltars(stable, detail, config, lg.getAltars(), gmap.pathBetweenStairs);
 
 		this.monsters = placeMonsters(stable, lg);
 
@@ -346,7 +366,7 @@ public class Level<T> implements Serializable {
 							((IStackedGridElements.Stackable) map[i][j]).getLiquidOrPlant().i);
 					/* Lighten up by 10% */
 					backgroundColors[i][j] = colorCenter.add(base, 0.2f, false);
-					perlinAffectedCells.add(co);
+					waterPerlinAffectedCells.add(co);
 					continue;
 				}
 				case WATER: {
@@ -354,13 +374,20 @@ public class Level<T> implements Serializable {
 					waterbornMonstersWalkables.add(co);
 					backgroundColors[i][j] = colors.getWater(Layer.BG,
 							((IStackedGridElements.Stackable) map[i][j]).getLiquidOrPlant().i);
-					perlinAffectedCells.add(co);
+					waterPerlinAffectedCells.add(co);
 					continue;
 				}
 				}
 				throw Utils.newUnmatchedISE(rms);
 			}
 		}
+
+		perlinAffectedCells = new HashSet<>(
+				waterPerlinAffectedCells.size() + (altarAffectedPerlinCells.size() * 10));
+		perlinAffectedCells.addAll(waterPerlinAffectedCells);
+
+		for (AltarAffectedPerlinCells aapc : altarAffectedPerlinCells)
+			perlinAffectedCells.addAll(aapc.getAffectedCells());
 
 		if (start == null)
 			throw new UnbuildableLevel("Stair up is missing");
@@ -388,7 +415,8 @@ public class Level<T> implements Serializable {
 			this.backgroundColors = levelInput.array;
 			this.monstersWalkables = new ArrayList<Coord>(128);
 			this.waterbornMonstersWalkables = new ArrayList<Coord>(64);
-			this.perlinAffectedCells = new HashSet<Coord>(32);
+			this.waterPerlinAffectedCells = new HashSet<Coord>(32);
+			this.perlinAffectedCells = new HashSet<>(48);
 			try {
 				fillBGColorsAndWalkablesAndStairsAndPerlin(stable);
 			} catch (UnbuildableLevel e) {
@@ -775,6 +803,14 @@ public class Level<T> implements Serializable {
 			/* Nothing to do or cannot do */
 			return false;
 
+		final ILevelColors<T> lcs = colorCenter.getLevelColors();
+		if (lcs == null)
+			/* Cannot do */
+			return false;
+
+		/* We do not use #backgroundColors. It is too dark */
+		final IColor iemptyBG = colorCenter.toIColor(lcs.getEmptyBG().get(0));
+
 		final int width = layers.getNumberOfHorizontalVisibleCells();
 		final int height = layers.getNumberOfVerticalVisibleCells();
 
@@ -785,14 +821,13 @@ public class Level<T> implements Serializable {
 		final int leftX = computeLeftX(playerX);
 		final int topY = computeTopY(playerY);
 
-		final IGridConfiguration config = grid.getConfiguration();
-
 		final IStackedGridElements[][] map = grid.getMap();
-		final ILevelColors<T> lcs = colorCenter.getLevelColors();
 
 		int changes = 0;
 
 		final boolean omniscient = global.omniscient;
+
+		final int nbAAPC = altarAffectedPerlinCells.size();
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
@@ -803,45 +838,69 @@ public class Level<T> implements Serializable {
 				final boolean visible = omniscient || 0.0 < playersFOV[mapx][mapy];
 				if (!visible)
 					continue;
-				if (!config.isPerlinSensitive(layers.symbols[x][y]))
+				final Coord c = Coord.get(mapx, mapy);
+				if (!perlinAffectedCells.contains(c))
 					continue;
-				if (!(map[mapx][mapy] instanceof IStackedGridElements.Stackable)) {
-					/*
-					 * I've got this one a few times (even without bombs), I
-					 * don't understand it.
-					 */
-					Global.log(Tags.GAME, "Avoided a crash!");
-					continue;
-				}
-				changes++;
-				final LiquidOrPlant lop = ((IStackedGridElements.Stackable) map[mapx][mapy])
-						.getLiquidOrPlant();
-				if (lop == null)
-					continue;
-				switch (lop.kind) {
-				case GRASS:
-				case GRAVAS:
-				case MUD:
-					/* Not perlin affected */
-					continue;
-				case LAVA:
-				case SHALLOW_WATER:
-				case WATER:
-					/* Perlin affected */
+				/* Assigned if something to do */
+				T base = null;
+				switch (map[mapx][mapy].getKind()) {
+				case STACKABLE:
+					final LiquidOrPlant lop = ((IStackedGridElements.Stackable) map[mapx][mapy])
+							.getLiquidOrPlant();
+					if (lop == null) {
+						/* Can be affected because of a nearby altar */
+						for (int i = 0; i < nbAAPC; i++) {
+							final AltarAffectedPerlinCells aapc = altarAffectedPerlinCells.get(i);
+							if (aapc.getAffectedCells().contains(c)) {
+								base = colorCenter.get(IColor.Impl.weightedMean(iemptyBG, ALTAR_BG_WEIGHT,
+										aapc.ak.toColor(), 1));
+								break;
+							}
+						}
+					} else {
+						/* Can be affected because of the liquid */
+						switch (lop.kind) {
+						case GRASS:
+						case GRAVAS:
+						case MUD:
+							/* Not perlin affected */
+							break;
+						case LAVA:
+						case SHALLOW_WATER:
+						case WATER:
+							/* Perlin affected */
+							if (lop.i < LiquidOrPlant.WATERS.length) {
+								base = lcs.getWater(Layer.BG, lop.i);
+							} else {
+								Global.logIfDebug(Tags.RENDER,
+										"Unexpected state in Level::updatePerlinSensitiveData");
+							}
+							break;
+						}
+					}
+					break;
+				case WALL:
+					/* Can be the center of an altar */
+					for (int i = 0; i < nbAAPC; i++) {
+						final AltarAffectedPerlinCells aapc = altarAffectedPerlinCells.get(i);
+						if (c.equals(aapc.center)) {
+							base = colorCenter.get(IColor.Impl.weightedMean(iemptyBG, ALTAR_BG_WEIGHT,
+									aapc.ak.toColor(), 1));
+							break;
+						}
+					}
 					break;
 				}
-				if (LiquidOrPlant.WATERS.length <= lop.i) {
-					Global.logIfDebug(Tags.RENDER, "Unexpected state in Level::updatePerlinSensitiveData");
+
+				if (base == null)
 					continue;
-				}
-				if (lcs == null)
-					continue;
-				final T base = lcs.getWater(Layer.BG, lop.i);
+
 				/* Copied from SquidLib's DungeonUtility */
 				final float noise = (float) (PerlinNoise.noise(mapx / 4.0, mapy / 4.0, perlinCounter / 25.0)
 						* 0.1);
 				final T dest = colorCenter.add(base, noise, false);
 				backgroundColors[mapx][mapy] = dest;
+				changes++;
 			}
 		}
 
@@ -1183,6 +1242,7 @@ public class Level<T> implements Serializable {
 
 			final IStackedGridElements.Wall w = rng.getRandomElement(wallsEligibleForTorches);
 			switch (w.ge.getInanimateKind()) {
+			case ALTAR:
 			case ARCH:
 			case CHEST:
 			case ESCAPE:
@@ -1359,9 +1419,8 @@ public class Level<T> implements Serializable {
 			Global.logIfDebug(SquidTags.GENERATION, "Placed " + placeds + " corpses");
 	}
 
-	/* This method mutes #monstersWalkables */
-	private void placeChests(RNG stable, int depth, int nbChests, ArrayList<Item> items,
-			Set<Coord> pathBetweenStairs) {
+	/** This method mutes {@link #monstersWalkables} */
+	private void placeChests(RNG stable, int nbChests, ArrayList<Item> items, Set<Coord> pathBetweenStairs) {
 		final Iterator<Item> it = items.iterator();
 
 		final IStackedGridElements[][] sges = grid.getMap();
@@ -1370,12 +1429,12 @@ public class Level<T> implements Serializable {
 				if (pathBetweenStairs.contains(walkable))
 					/* No good */
 					continue;
-				if (perlinAffectedCells == null) {
+				if (waterPerlinAffectedCells == null) {
 					if (Global.DEBUG)
 						Global.log(SquidTags.GENERATION,
 								"Perlin cells must be set before calling 'placeChests'");
 				} else {
-					if (perlinAffectedCells.contains(walkable))
+					if (waterPerlinAffectedCells.contains(walkable))
 						/*
 						 * This rules out shallow water, that is perlin
 						 * affected; but also monsters-walkable. This is also
@@ -1403,13 +1462,14 @@ public class Level<T> implements Serializable {
 									continue;
 								case SHALLOW_WATER:
 									continue;
+								case ALTAR:
 								case CHEST:
 								case DOOR:
 								case STAIR_DOWN:
 								case STAIR_UP:
 									/*
-									 * Do not place chest next to chest, door,
-									 * or stair
+									 * Do not place chest next to altar, chest,
+									 * door, or stair
 									 */
 									continue nextWalkable;
 								case WALL:
@@ -1452,6 +1512,127 @@ public class Level<T> implements Serializable {
 				continue nextChest;
 			}
 			Global.log(SquidTags.GENERATION, "Could not place a chest");
+		}
+	}
+
+	/**
+	 * This method mutes {@link #monstersWalkables} and
+	 * {@link #altarAffectedPerlinCells}. It requires {@link #chests} to be
+	 * initialized.
+	 */
+	private void placeAltars(RNG stable, RNG detail, IGridConfiguration config,
+			EnumMap<AltarKind, Integer> map, Set<Coord> pathBetweenStairs) {
+		{
+			int nb = 0;
+			for (Integer i : map.values()) {
+				if (i != null)
+					nb += i;
+			}
+
+			if (nb == 0)
+				/* Nothing to do */
+				return;
+		}
+
+		final RectangleRoomsFinder rrf = new RectangleRoomsFinder(rawMap);
+		for (RawMapSymbol rms : RawMapSymbol.values()) {
+			switch (rms) {
+			case EMPTY:
+				/* Should be useless, because it is the default symbol ('.') */
+				rrf.addFloorCharacter(config.terpretni(rms));
+				continue;
+			case DOOR:
+			case GRASS:
+			case SHALLOW_WATER:
+			case STAIR_DOWN:
+			case STAIR_UP:
+			case WALL:
+			case WATER:
+				/* Consider as wall for placing altars */
+				rrf.removeFloorCharacter(config.terpretni(rms));
+				continue;
+			}
+			throw Utils.newUnmatchedISE(rms);
+		}
+		final List<Rectangle> availables;
+		{
+			final List<Rectangle> rooms = rrf.findRooms();
+			if (rooms.isEmpty()) {
+				Global.log(SquidTags.GENERATION, "Found no Rectangle in map, cannot place any altar");
+				return;
+			}
+			Collections.sort(rooms, Rectangle.Utils.SIZE_COMPARATOR);
+			availables = new ArrayList<>(rooms.size());
+			final int nrr = rooms.size();
+			/* Because we want the largest rooms first */
+			for (int i = nrr - 1; 0 <= i; i--)
+				availables.add(rooms.get(i));
+		}
+
+		/* Using only PatternKind.SQUARE. Others look bad */
+		// final PatternKind[] pks = PatternKind.values();
+		// final PatternKind[] shuffle = new PatternKind[pks.length];
+		final PatternKind[] pks = { PatternKind.SQUARE };
+
+		final IStackedGridElements[][] sges = grid.getMap();
+
+		for (Map.Entry<AltarKind, Integer> entry : map.entrySet()) {
+			Integer nb = entry.getValue();
+			if (nb == null || nb == 0)
+				continue;
+			final AltarKind ak = entry.getKey();
+			nextAltar: while (0 < nb && !availables.isEmpty()) {
+				for (Rectangle room : availables) {
+					final Coord center = Rectangle.Utils.center(room);
+
+					if (chests.contains(center))
+						continue;
+
+					if (!DungeonUtility.inLevel(sges, center) || sges[center.x][center.y].isWall()) {
+						assert false;
+						continue;
+					}
+
+					if (pathBetweenStairs.contains(center)
+							|| !AltarAffectedPerlinCells.validForAltar(config, rawMap[center.x][center.y]))
+						continue;
+
+					nextPattern: for (PatternKind pk : pks) {
+						final AltarAffectedPerlinCells aapc = new AltarAffectedPerlinCells(pk, center, ak);
+						if (!aapc.affectedsAreValidIn(grid.getConfiguration(), rawMap))
+							/* Let's try another pattern */
+							continue;
+						for (AltarAffectedPerlinCells hereAlready : altarAffectedPerlinCells) {
+							final Set<Coord> cellsAffectedAlready = hereAlready.getAffectedCells();
+							for (Coord candidate : aapc.getAffectedCells())
+								if (cellsAffectedAlready.contains(candidate))
+									/*
+									 * Let's try another pattern. This cell is
+									 * for another altar already.
+									 */
+									continue nextPattern;
+						}
+						/* Found a spot */
+						final int x = center.x;
+						final int y = center.y;
+						availables.remove(room);
+						nb -= 1;
+						monstersWalkables.remove(center);
+						final IStackedGridElements sge = sges[x][y];
+						assert !sge.isWall();
+						final IStackedGridElements.Wall novel = new IStackedGridElements.Wall(
+								GridElements.createAltar(x, y, ak), null);
+						grid.set(x, y, novel);
+						Global.logIfDebug(SquidTags.GENERATION, "Placed altar: " + aapc);
+						altarAffectedPerlinCells.add(aapc);
+						perlinAffectedCells.addAll(aapc.getAffectedCells());
+						continue nextAltar;
+					}
+				}
+			}
+			if (0 < nb)
+				Global.log(SquidTags.GENERATION,
+						"Could not place " + nb + " altar" + (nb == 1 ? "" : "s") + " of " + ak.toString());
 		}
 	}
 
@@ -1532,6 +1713,7 @@ public class Level<T> implements Serializable {
 				final Coord c = stable.getRandomElement(monstersWalkables);
 				final IStackedGridElements sge = map[c.x][c.y];
 				switch (sge.getTerrainKind()) {
+				case ALTAR:
 				case CHEST:
 				case DOOR:
 				case SHALLOW_WATER:

@@ -9,6 +9,7 @@ import com.hgames.shared.TAndCoord;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.ChestColorProvider;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.ILevelColors;
@@ -37,6 +38,11 @@ public interface IInanimateElement extends IGridElement {
 	 * @return The chest state if this is a chest.
 	 */
 	public/* @Nullable */ChestState getChestState();
+
+	/**
+	 * @return The altar kind if this is an altar.
+	 */
+	public AltarKind getAltarKind();
 
 	public InanimateKind getInanimateKind();
 
@@ -68,42 +74,41 @@ public interface IInanimateElement extends IGridElement {
 	 * @author smelC
 	 */
 	public static enum InanimateKind {
-		ARCH, CHEST, ESCAPE, STAIR_UP, STAIR_DOWN, VANILLA;
+		/*
+		 * If this enum is augmented, so should getInanimateKind's
+		 * implementation below
+		 */
+		ALTAR, ARCH, CHEST, ESCAPE, STAIR_UP, STAIR_DOWN, VANILLA;
+	}
 
-		public boolean isArchOrStair() {
+	/**
+	 * @author smelC
+	 */
+	public static enum AltarKind implements InRightPartElement {
+		CHAOS, PEACE, WAR;
+
+		public IColor toColor() {
 			switch (this) {
-			case ARCH:
-			case CHEST:
-			case ESCAPE:
-			case STAIR_DOWN:
-			case STAIR_UP:
-				return true;
-			case VANILLA:
-				return false;
+			case CHAOS:
+				return new IColor.Impl(136, 44, 113);
+			case PEACE:
+				return IColor.Impl.WHITE;
+			case WAR:
+				return IColor.Impl.RED;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public boolean isStair() {
-			switch (this) {
-			case ARCH:
-			case CHEST:
-			case ESCAPE:
-				return false;
-			case STAIR_DOWN:
-			case STAIR_UP:
-				return true;
-			case VANILLA:
-				return false;
-			}
-			throw Utils.newUnmatchedISE(this);
+		@Override
+		public RightPartKind getRightPartKind() {
+			return RightPartKind.ALTAR;
 		}
 	}
 
 	/**
 	 * @author smelC
 	 */
-	public static class Impl extends IGridElement.Skeleton implements IInanimateElement {
+	public static final class Impl extends IGridElement.Skeleton implements IInanimateElement {
 
 		protected final String name;
 		protected char sym;
@@ -116,6 +121,9 @@ public interface IInanimateElement extends IGridElement {
 		/** The state if this is a chest */
 		protected final/* @Nullable */ChestState chestState;
 
+		/** The altar's kind if this is an altar */
+		protected final/* @Nullable */AltarKind altarKind;
+
 		private static final long serialVersionUID = 6287521126343646541L;
 
 		/**
@@ -125,18 +133,23 @@ public interface IInanimateElement extends IGridElement {
 		 *            foreground layer, if this is a wall.
 		 * @param chestState
 		 *            The chest's state if this is a chest.
+		 * @param altarKind
+		 *            The altar's kind, if an altar.
 		 */
 		Impl(String name, char sym, int x, int y, boolean wallOrChest, int fgColor,
-				/* @Nullable */ ChestState chestState) {
+				/* @Nullable */ ChestState chestState, /* @Nullable */ AltarKind altarKind) {
 			this.name = name;
 			this.sym = sym;
 			this.x = x;
 			this.y = y;
-			if (fgColor < 0 && chestState == null)
+			if (fgColor < 0 && (chestState == null && altarKind == null))
 				throw new IllegalStateException(
-						"Index of color of InanimateElement cannot be negative if not a chest");
+						"Index of color of InanimateElement cannot be negative if neither a chest nor an altar");
+			assert chestState == null || altarKind == null : "A cell cannot be both a chest and an altar";
+			assert altarKind == null || sym == Constants.ALTAR : "Symbol of altars should be " + sym;
 			this.fgColor = fgColor;
 			this.chestState = chestState;
+			this.altarKind = altarKind;
 		}
 
 		@Override
@@ -152,6 +165,11 @@ public interface IInanimateElement extends IGridElement {
 		@Override
 		public/* @Nullable */ChestState getChestState() {
 			return chestState;
+		}
+
+		@Override
+		public /* @Nullable */ AltarKind getAltarKind() {
+			return altarKind;
 		}
 
 		@Override
@@ -172,6 +190,8 @@ public interface IInanimateElement extends IGridElement {
 		@Override
 		public InanimateKind getInanimateKind() {
 			switch (sym) {
+			case Constants.ALTAR:
+				return InanimateKind.ALTAR;
 			case Constants.ARCH:
 				return InanimateKind.ARCH;
 			case Constants.ESCAPE:
@@ -216,11 +236,6 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
-		public boolean isWall() {
-			return chestState == null;
-		}
-
-		@Override
 		public boolean canMove() {
 			return true;
 		}
@@ -242,7 +257,12 @@ public interface IInanimateElement extends IGridElement {
 
 		@Override
 		public char getSymbol() {
-			return chestState == null ? sym : chestState.getSymbol();
+			if (chestState != null)
+				return chestState.getSymbol();
+			else if (altarKind != null)
+				return Constants.ALTAR;
+			else
+				return sym;
 		}
 
 		@Override
@@ -252,13 +272,16 @@ public interface IInanimateElement extends IGridElement {
 
 		@Override
 		public IColorProvider.Kind getColorProviderKind() {
-			if (chestState == null) {
+			if (chestState != null)
+				return IColorProvider.Kind.CHEST;
+			else if (altarKind != null)
+				return IColorProvider.Kind.ALTAR;
+			else {
 				if (bloodSpatter == 0) {
 					return IColorProvider.Kind.GRID_ELEMENT;
 				} else
 					return IColorProvider.Kind.BLOOD_SPATTER;
-			} else
-				return IColorProvider.Kind.CHEST;
+			}
 		}
 
 		@Override
@@ -266,9 +289,11 @@ public interface IInanimateElement extends IGridElement {
 			final IColorProvider.Kind cpk = getColorProviderKind();
 			if (cpk == IColorProvider.Kind.GRID_ELEMENT)
 				return this;
-			else if (cpk == IColorProvider.Kind.CHEST) {
+			else if (cpk == IColorProvider.Kind.CHEST)
 				return chestState.toIColorProvider();
-			} else {
+			else if (cpk == IColorProvider.Kind.ALTAR)
+				return altarKind;
+			else {
 				assert 0 <= bloodSpatter && bloodSpatter <= 10;
 				return IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
 			}

@@ -319,11 +319,6 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		}
 
 		@Override
-		public final boolean isWall() {
-			return false;
-		}
-
-		@Override
 		public boolean canMove() {
 			return true;
 		}

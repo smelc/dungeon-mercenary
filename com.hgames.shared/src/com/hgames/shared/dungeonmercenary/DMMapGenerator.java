@@ -49,7 +49,7 @@ public class DMMapGenerator implements MapGenerator {
 		final int height = SizeManager.MAP_HEIGHT;
 		final DungeonGenerator dg = new DungeonGenerator(width, height);
 		final int wp = getWaterPercentage(depth);
-		/* nah SquidLib's genrator for water sucks */
+		/* nah SquidLib's generator for water sucks */
 		// dg.addWater(wp);
 		dg.addGrass(getGrassPercentage(depth));
 		dg.addDoors(getDoorsPercentage(depth), true);

@@ -38,11 +38,6 @@ public interface IGridElement extends IColorProvider, IGuardableProvider, Positi
 	 */
 	public boolean isPlayer();
 
-	/**
-	 * @return Whether this is a wall.
-	 */
-	public boolean isWall();
-
 	public boolean canMove();
 
 	public boolean hasHealth();
