@@ -48,9 +48,10 @@ import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.gdx.LinesSerifPanel;
+import squidpony.squidgrid.gui.gdx.LinesPanel;
 import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidgrid.gui.gdx.Filters;
+import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
@@ -85,7 +86,7 @@ public final class GDXGame extends Game<Color> {
 	protected Group mapGroup;
 
 	/** The panel backing the info area */
-	protected/* @Nullable */LinesSerifPanel<Color> infoAP;
+	protected/* @Nullable */LinesPanel<Color> infoAP;
 
 	@SuppressWarnings("hiding")
 	protected/* @Nullable */StatusPanel<Color> statusPanel;
@@ -540,7 +541,7 @@ public final class GDXGame extends Game<Color> {
 		gameScreen.assetManager.load(descriptor);
 		gameScreen.assetManager.finishLoading();
 		final BitmapFont font = gameScreen.assetManager.get(descriptor);
-		infoAP = new LinesSerifPanel<Color>(font, sizeManager.getInfoPanelPixelsWidth(),
+		infoAP = new LinesPanel<Color>(new GDXMarkup(), font, sizeManager.getInfoPanelPixelsWidth(),
 				sizeManager.getInfoPanelPixelsHeight(),
 				Global.DEBUG ? colorCenter.get(20, 20, 20) : colorCenter.getBlack(), colorCenter.getWhite());
 		final Coord bl = sizeManager.getInfoPanelBottomLeft();

@@ -1556,7 +1556,7 @@ public class Level<T> implements Serializable {
 		}
 		final List<Rectangle> availables;
 		{
-			final List<Rectangle> rooms = rrf.findRooms();
+			final List<Rectangle> rooms = rrf.findRectangles();
 			if (rooms.isEmpty()) {
 				Global.log(SquidTags.GENERATION, "Found no Rectangle in map, cannot place any altar");
 				return;
