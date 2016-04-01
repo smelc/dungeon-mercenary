@@ -1,12 +1,13 @@
 package com.hgames.shared.level;
 
 import java.io.Serializable;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.IGridConfiguration;
-import com.hgames.shared.gridelement.IInanimateElement.AltarKind;
+import com.hgames.shared.gridelement.Altar;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -23,22 +24,25 @@ public class AltarAffectedPerlinCells implements Serializable {
 	public final PatternKind pk;
 	/** Where is the altar */
 	public final Coord center;
-	public final AltarKind ak;
+	public final Altar altar;
 
 	private transient Set<Coord> affecteds;
 
 	private static final long serialVersionUID = 2166820106624843094L;
 
-	public AltarAffectedPerlinCells(PatternKind pk, Coord center, AltarKind ak) {
+	AltarAffectedPerlinCells(PatternKind pk, Coord center, Altar altar) {
 		this.pk = pk;
 		this.center = center;
-		this.ak = ak;
+		this.altar = altar;
 	}
 
 	public Set<Coord> getAffectedCells() {
-		if (affecteds == null)
-			this.affecteds = computeAffecteds(pk, center);
-		return this.affecteds;
+		if (altar.isActive()) {
+			if (affecteds == null)
+				this.affecteds = computeAffecteds(pk, center);
+			return this.affecteds;
+		} else
+			return Collections.emptySet();
 	}
 
 	public boolean affectedsAreValidIn(IGridConfiguration config, char[][] rawMap) {
@@ -54,7 +58,7 @@ public class AltarAffectedPerlinCells implements Serializable {
 
 	@Override
 	public String toString() {
-		return pk + " pattern around " + center + "[" + ak + "]";
+		return pk + " pattern around " + center + "[" + altar + "]";
 	}
 
 	/**

@@ -238,6 +238,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			} else {
 				final InanimateKind ik = bimr.w.ge.getInanimateKind();
 				switch (ik) {
+				case ALTAR: {
+					if (player) {
+
+					} else
+						Global.log(Tags.GAME, element + " is bumping into this altar: " + bimr.w.ge.getAltar()
+								+ ". This is harmless but this likely means the AI is wrong");
+					return false;
+				}
 				case ARCH:
 					if (player)
 						/* Haha you won't escape you fool */
@@ -777,7 +785,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				}
 				switch (w.ge.getInanimateKind()) {
 				case ALTAR:
-					list.add(w.ge.getAltarKind());
+					list.add(w.ge.getAltar());
 					continue;
 				case ARCH:
 					list.add(new StairOrSpecialWithCoord(StairOrSpecialWithCoord.Kind.ARCH, c));

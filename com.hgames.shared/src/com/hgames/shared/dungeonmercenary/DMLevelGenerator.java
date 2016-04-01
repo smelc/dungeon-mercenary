@@ -13,8 +13,9 @@ import com.hgames.shared.color.MudColors;
 import com.hgames.shared.color.UndeadDesolationGridColors;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
+import com.hgames.shared.gridelement.Altar;
+import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IInanimateElement.AltarKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
@@ -154,10 +155,10 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public EnumMap<AltarKind, Integer> getAltars() {
-		final EnumMap<AltarKind, Integer> result = new EnumMap<>(AltarKind.class);
+	public EnumMap<Altar.AltarKind, Integer> getAltars() {
+		final EnumMap<Altar.AltarKind, Integer> result = new EnumMap<>(Altar.AltarKind.class);
 		/* TEMPORARY TO TEST ALTAR GENERATION */
-		for (AltarKind ak : AltarKind.values()) {
+		for (Altar.AltarKind ak : Altar.AltarKind.values()) {
 			result.put(ak, 1);
 		}
 		/* TEMPORARY TO TEST ALTAR GENERATION */

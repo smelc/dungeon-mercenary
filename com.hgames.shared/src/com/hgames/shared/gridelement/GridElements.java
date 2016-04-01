@@ -2,7 +2,6 @@ package com.hgames.shared.gridelement;
 
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.ILevelColors;
-import com.hgames.shared.gridelement.IInanimateElement.AltarKind;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.item.Item;
 
@@ -52,12 +51,12 @@ public class GridElements {
 	 *            This element's location, will never change.
 	 * @param y
 	 *            This element's location, will never change.
-	 * @param ak
-	 *            The altar's kind
-	 * @return An altar chest at (x, y).
+	 * @param a
+	 *            The altar
+	 * @return An altar at (x, y).
 	 */
-	public static IInanimateElement createAltar(int x, int y, AltarKind ak) {
-		return new IInanimateElement.Impl("altar", Constants.ALTAR, x, y, false, -1, null, ak);
+	public static IInanimateElement createAltar(int x, int y, Altar a) {
+		return new IInanimateElement.Impl("altar", Constants.ALTAR, x, y, false, -1, null, a);
 	}
 
 }

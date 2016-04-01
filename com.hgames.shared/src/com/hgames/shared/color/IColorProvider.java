@@ -1,6 +1,6 @@
 package com.hgames.shared.color;
 
-import com.hgames.shared.gridelement.IInanimateElement.AltarKind;
+import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.LiquidOrPlant;
 import com.hgames.shared.item.Bomb;
 
@@ -27,7 +27,7 @@ public interface IColorProvider {
 	 * @author smelC
 	 */
 	public static enum Kind {
-		/** The kind identifying {@link AltarKind}. */
+		/** The kind identifying {@link Altar}. */
 		ALTAR,
 		/** The kind identifying {@link IBloodSpatterColorProvider}. */
 		BLOOD_SPATTER,

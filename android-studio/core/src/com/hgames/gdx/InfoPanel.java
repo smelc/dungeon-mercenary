@@ -23,10 +23,13 @@ public class InfoPanel extends AbstractInfoPanel<Color> {
 	protected final /* Game<?> */ GDXGame game;
 	protected final LinesPanel<Color> backer;
 
-	public InfoPanel(Game<Color> game, LinesPanel<Color> backer) {
+	protected final int hcells;
+
+	public InfoPanel(Game<Color> game, LinesPanel<Color> backer, int pixelWidth) {
 		super(game.getColorCenter());
 		this.game = (GDXGame) game;
 		this.backer = backer;
+		this.hcells = (int) Math.floor(pixelWidth / backer.font.getSpaceWidth());
 	}
 
 	/**
@@ -76,12 +79,12 @@ public class InfoPanel extends AbstractInfoPanel<Color> {
 
 	@Override
 	protected int getWidth() {
-		return backer.hcells;
+		return hcells;
 	}
 
 	@Override
 	protected int getHeight() {
-		return backer.vcells;
+		return backer.vlines;
 	}
 
 	@Override

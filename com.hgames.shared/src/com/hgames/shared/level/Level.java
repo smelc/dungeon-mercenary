@@ -37,11 +37,12 @@ import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
+import com.hgames.shared.gridelement.Altar;
+import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IGridElement;
-import com.hgames.shared.gridelement.IInanimateElement.AltarKind;
 import com.hgames.shared.gridelement.IKey;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.Kind;
@@ -851,11 +852,15 @@ public class Level<T> implements Serializable {
 						/* Can be affected because of a nearby altar */
 						for (int i = 0; i < nbAAPC; i++) {
 							final AltarAffectedPerlinCells aapc = altarAffectedPerlinCells.get(i);
-							if (aapc.getAffectedCells().contains(c)) {
-								base = colorCenter.get(IColor.Impl.weightedMean(iemptyBG, ALTAR_BG_WEIGHT,
-										aapc.ak.toColor(), 1));
-								break;
-							}
+							if (aapc.altar.isActive()) {
+								if (aapc.getAffectedCells().contains(c)) {
+									base = colorCenter.get(IColor.Impl.weightedMean(iemptyBG, ALTAR_BG_WEIGHT,
+											aapc.altar.ak.toColor(), 1));
+									break;
+								}
+							} else
+								Global.log(Tags.GAME,
+										"Witnessing an inactive altar in Level::updatePerlinSensitiveData. Harmless but this is a bug.");
 						}
 					} else {
 						/* Can be affected because of the liquid */
@@ -883,11 +888,15 @@ public class Level<T> implements Serializable {
 					/* Can be the center of an altar */
 					for (int i = 0; i < nbAAPC; i++) {
 						final AltarAffectedPerlinCells aapc = altarAffectedPerlinCells.get(i);
-						if (c.equals(aapc.center)) {
-							base = colorCenter.get(IColor.Impl.weightedMean(iemptyBG, ALTAR_BG_WEIGHT,
-									aapc.ak.toColor(), 1));
-							break;
-						}
+						if (aapc.altar.isActive()) {
+							if (c.equals(aapc.center)) {
+								base = colorCenter.get(IColor.Impl.weightedMean(iemptyBG, ALTAR_BG_WEIGHT,
+										aapc.altar.ak.toColor(), 1));
+								break;
+							}
+						} else
+							Global.log(Tags.GAME,
+									"Witnessing an inactive altar in Level::updatePerlinSensitiveData. Harmless but this is a bug.");
 					}
 					break;
 				}
@@ -905,6 +914,20 @@ public class Level<T> implements Serializable {
 		}
 
 		return 0 < changes;
+	}
+
+	public void deactivateAltar(Altar a) {
+		final Iterator<AltarAffectedPerlinCells> it = altarAffectedPerlinCells.iterator();
+		while (it.hasNext()) {
+			final AltarAffectedPerlinCells aapc = it.next();
+			final Altar altar = aapc.altar;
+			if (altar == a) {
+				perlinAffectedCells.removeAll(aapc.getAffectedCells());
+				altar.deactivate();
+				it.remove();
+			}
+		}
+		Global.log(Tags.GAME, "Could not deactivate this altar: " + a + ". This is a harmless bug.");
 	}
 
 	/**
@@ -1598,7 +1621,8 @@ public class Level<T> implements Serializable {
 						continue;
 
 					nextPattern: for (PatternKind pk : pks) {
-						final AltarAffectedPerlinCells aapc = new AltarAffectedPerlinCells(pk, center, ak);
+						final Altar altar = new Altar(ak);
+						final AltarAffectedPerlinCells aapc = new AltarAffectedPerlinCells(pk, center, altar);
 						if (!aapc.affectedsAreValidIn(grid.getConfiguration(), rawMap))
 							/* Let's try another pattern */
 							continue;
@@ -1621,7 +1645,7 @@ public class Level<T> implements Serializable {
 						final IStackedGridElements sge = sges[x][y];
 						assert !sge.isWall();
 						final IStackedGridElements.Wall novel = new IStackedGridElements.Wall(
-								GridElements.createAltar(x, y, ak), null);
+								GridElements.createAltar(x, y, altar), null);
 						grid.set(x, y, novel);
 						Global.logIfDebug(SquidTags.GENERATION, "Placed altar: " + aapc);
 						altarAffectedPerlinCells.add(aapc);

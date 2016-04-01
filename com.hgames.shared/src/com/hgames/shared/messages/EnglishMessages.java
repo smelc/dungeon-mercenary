@@ -5,8 +5,9 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.MudColors;
+import com.hgames.shared.gridelement.Altar;
+import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IInanimateElement.AltarKind;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.item.Bomb.BombKind;
@@ -323,7 +324,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String anAltar(AltarKind ak) {
+	public String anAltar(Altar.AltarKind ak) {
 		String middle = null;
 		switch (ak) {
 		case CHAOS:

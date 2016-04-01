@@ -5,7 +5,8 @@ import java.util.EnumMap;
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
-import com.hgames.shared.gridelement.IInanimateElement.AltarKind;
+import com.hgames.shared.gridelement.Altar;
+import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
 import com.hgames.shared.monster.IMonsterGenerator;
@@ -84,7 +85,7 @@ public interface LevelGenerator {
 	 * @return For every altar kind, the number of altars of this kind that must
 	 *         be generated.
 	 */
-	public EnumMap<AltarKind, Integer> getAltars();
+	public EnumMap<Altar.AltarKind, Integer> getAltars();
 
 	/**
 	 * @param depth

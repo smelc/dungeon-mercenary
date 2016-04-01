@@ -541,15 +541,14 @@ public final class GDXGame extends Game<Color> {
 		gameScreen.assetManager.load(descriptor);
 		gameScreen.assetManager.finishLoading();
 		final BitmapFont font = gameScreen.assetManager.get(descriptor);
-		infoAP = new LinesPanel<Color>(new GDXMarkup(), font, sizeManager.getInfoPanelPixelsWidth(),
+		final int panelWidth = sizeManager.getInfoPanelPixelsWidth();
+		infoAP = new LinesPanel<Color>(new GDXMarkup(), font, panelWidth,
 				sizeManager.getInfoPanelPixelsHeight(),
 				Global.DEBUG ? colorCenter.get(20, 20, 20) : colorCenter.getBlack(), colorCenter.getWhite());
 		final Coord bl = sizeManager.getInfoPanelBottomLeft();
 		infoAP.setPosition(bl.x, bl.y);
 		infoAP.setYOffset(-(height / 4) - (32 < height ? 1 : 0));
-		// System.out.println("Set position of ActorPanel: " + bl.x + "," +
-		// bl.y);
-		return new InfoPanel(this, infoAP);
+		return new InfoPanel(this, infoAP, panelWidth);
 	}
 
 	@Override
