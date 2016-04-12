@@ -14,7 +14,6 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
-import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 
 /**
  * The subtype of {@link TextMenu} that I should always use.
@@ -58,8 +57,16 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 		}
 	}
 
-	public ConcreteTextMenu(HPanelBuilder hpb, ScreenSizeManager szm, HColorCenter<? extends Color> hcc) {
+	/**
+	 * @param width
+	 *            The desired width of the menu.
+	 * @param height
+	 *            The desired height of the menu.
+	 */
+	public ConcreteTextMenu(HPanelBuilder hpb, HColorCenter<? extends Color> hcc, int width, int height) {
 		super(null, new GDXMarkup());
+
+		this.scrollPane.setSize(width, height);
 
 		this.hpb = hpb;
 

@@ -9,6 +9,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
@@ -44,532 +45,603 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	@Override
-	public List<IColoredString<IColor>> describe(IAnimateElement ae, Item i) {
+	public List<IColoredString<IColor>> describe(IAnimateElement ae, AltarKind ak) {
 		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
-		switch (i.getItemKind()) {
-		case ARMOR: {
-			final IArmor a = (IArmor) i;
-			final ArmorKind ak = a.getArmorKind();
-			IColoredString<IColor> buf = IColoredString.Impl.create();
-			buf.append("This ", null);
-			final String kind = encloser.presentArmorKind(ak);
-			buf.append(kind, POSITIVE);
-			buf.append(" ", null);
-			switch (ak) {
-			case BANDED_MAIL:
-			case CHAIN_MAIL:
-				buf.append("provides some protection", null);
-				break;
-			case LEATHER:
-				buf.append("provides very basic protection", null);
-				break;
-			case PLATE:
-				buf.append("provides excellent protection", null);
-				break;
-			case STUDDED_LEATHER:
-				buf.append("provides basic protection", null);
-				break;
-			case SPLINT_MAIL:
-				buf.append("provides good protection", null);
-				break;
-			}
-			buf.append(".", null);
-			final int totalDefense = a.getTotalDefense();
-			if (totalDefense <= 0) {
-				describeNoProtectionOrParry(buf, true);
-			} else {
-				buf.append("It offers an armor amount of ", null);
-				buf.append('+', PROTECTION);
-				buf.appendInt(totalDefense, PROTECTION);
-				final int boost = totalDefense - a.getDefense();
-				if (0 != boost) {
-					buf.append(" (including ", null);
-					if (0 < boost)
-						buf.append('+', PROTECTION);
-					/* else - is printed by appendInt */
-					buf.appendInt(boost, 0 < boost ? PROTECTION : NEGATIVE);
-					buf.append(" from its defense ", null);
-					buf.append(0 < boost ? "boost" : "malus", null);
-					buf.append(")", null);
-				}
-				if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
-					final int hm = getHitProbaReduction(totalDefense);
-					if (0 < hm) {
-						buf.append(" i.e. ", null);
-						buf.appendInt(hm, PROTECTION);
-						buf.append('%', PROTECTION);
-						buf.append(" hit probability reduction", null);
-					}
-				} else {
-					buf.append(" i.e. ", null);
-					buf.appendInt(getDamagesReduction(ak, totalDefense), PROTECTION);
-					buf.append('%', PROTECTION);
-					buf.append(" damages reduction", null);
-				}
-				buf.append(".", null);
-			}
-			final int nextTD = ((IArmor) a.addRunics(new IRunics.Impl(new IRunic.Impl(1, RunicKind.VANILLA))))
-					.getTotalDefense();
-			if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
-				buf.append(" ", null);
-				describeHitProbaFromDefenseBoost(buf, totalDefense, nextTD, true);
-			} else {
-				buf.append(" Boosting this armor ", null);
-				if (totalDefense < nextTD) {
-					buf.append("would reduce ", null);
-					buf.append("damages by ", null);
-					buf.appendInt(getDamagesReduction(ak, totalDefense + 1), PROTECTION);
-					buf.append('%', PROTECTION);
-				} else {
-					buf.append("wouldn't reduce", NEGATIVE);
-					buf.append(" damages, because it is ", null);
-					buf.append("too much damaged", NEGATIVE);
-				}
-			}
-			buf.append(".", null);
-			result.add(buf);
-			final List<IRunic> orderedRunics = a.getOrderedRunics(false);
-			if (orderedRunics.isEmpty()) {
-				final int vanillaLevel = a.getVanillaLevel();
-				if (vanillaLevel == 0) {
-					/* Tell runics probability */
-					/* Jump line */
-					result.add(IColoredString.Impl.<IColor> create());
-					buf = IColoredString.Impl.<IColor> create();
-					describeRunicsLikeliness(buf, ItemKind.ARMOR, a.getArmorKind().getRunicsLikeliness());
-					result.add(buf);
-				}
-			} else {
-				/* Describe fancy runics */
-				describeFancyRunicsOnArmorOrShield(result, true, a);
-			}
+
+		IColoredString<IColor> buf = IColoredString.Impl.create();
+		buf.append("This ", null);
+
+		switch (ak) {
+		case CHAOS:
+			buf.append("purple altar radiates ", null);
+			buf.append("malevolent", DAMAGES);
+			buf.append(" energy. It was likely eriged by admirers of chaos.", null);
+			break;
+		case PEACE:
+			buf.append("white altar radiates", null);
+			buf.append(" holy ", POSITIVE);
+			buf.append("energy. Was it built by monks at a time where this place was a potent monastery ?",
+					null);
+			break;
+		case WAR:
+			buf.append(
+					"red altar radiates energy. Your guts tell you it was built by some long forgotten barbarian tribe.",
+					null);
 			break;
 		}
-		case BOMB: {
-			final Bomb b = (Bomb) i;
-			IColoredString<IColor> buf = IColoredString.Impl.create();
-			final BombKind bk = b.getBombKind();
-			buf.append("This kind of bomb ", null);
-			switch (bk) {
-			case DYNAMITE: {
-				buf.append(
-						"was first invented by dwarfs to dig through moutains. Its explosive power makes it very dangerous. When it triggers, it seriously harms nearby creatures.",
-						null);
-				break;
+
+		result.add(buf);
+		result.add(IColoredString.Impl.create());
+		buf = IColoredString.Impl.create();
+
+		buf.append(" Activating this altar would ", null);
+
+		switch (ak) {
+		case CHAOS:
+			buf.append("allow you to ", null);
+			buf.append("double one kind of runic ", POSITIVE);
+			buf.append("on an item of your choice", null);
+			buf.append(", but it would also ", null);
+			buf.append("permanently", NEGATIVE);
+			buf.append(" bind this item to your hand. You would never be able to unequip it afterwards.", null);
+			break;
+		case PEACE:
+			buf.append("allow you to ", null);
+			buf.append("ressurect here", POSITIVE);
+			buf.append("; if you ", null);
+			buf.append("donate an offensive item ", NEGATIVE);
+			buf.append("to the god of peace.", null);
+			break;
+		case WAR:
+			buf.append("allow you to ", null);
+			buf.append("double one kind of runic", POSITIVE);
+			buf.append(" on an offensive item of your choice", null);
+			buf.append("; but it would also ", null);
+			buf.append("immediately reduce", NEGATIVE);
+			buf.append(" your full life by ", null);
+			buf.append("33%", NEGATIVE);
+			break;
+		}
+
+		result.add(buf);
+
+		return result;
+	}
+
+	@Override
+	protected List<IColoredString<IColor>> describeArmor(IAnimateElement ae, IArmor a) {
+		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
+		final ArmorKind ak = a.getArmorKind();
+		IColoredString<IColor> buf = IColoredString.Impl.create();
+		buf.append("This ", null);
+		final String kind = encloser.presentArmorKind(ak);
+		buf.append(kind, POSITIVE);
+		buf.append(" ", null);
+		switch (ak) {
+		case BANDED_MAIL:
+		case CHAIN_MAIL:
+			buf.append("provides some protection", null);
+			break;
+		case LEATHER:
+			buf.append("provides very basic protection", null);
+			break;
+		case PLATE:
+			buf.append("provides excellent protection", null);
+			break;
+		case STUDDED_LEATHER:
+			buf.append("provides basic protection", null);
+			break;
+		case SPLINT_MAIL:
+			buf.append("provides good protection", null);
+			break;
+		}
+		buf.append(".", null);
+		final int totalDefense = a.getTotalDefense();
+		if (totalDefense <= 0) {
+			describeNoProtectionOrParry(buf, true);
+		} else {
+			buf.append("It offers an armor amount of ", null);
+			buf.append('+', PROTECTION);
+			buf.appendInt(totalDefense, PROTECTION);
+			final int boost = totalDefense - a.getDefense();
+			if (0 != boost) {
+				buf.append(" (including ", null);
+				if (0 < boost)
+					buf.append('+', PROTECTION);
+				/* else - is printed by appendInt */
+				buf.appendInt(boost, 0 < boost ? PROTECTION : NEGATIVE);
+				buf.append(" from its defense ", null);
+				buf.append(0 < boost ? "boost" : "malus", null);
+				buf.append(")", null);
 			}
-			case PARALYSIS:
-			case POISON:
-				String inventors = null;
-				String verb = null;
-				int duration = 0;
-				switch (bk) {
-				case DYNAMITE:
-					/* We shouldn't be here */
-					break;
-				case PARALYSIS:
-					inventors = "simultaneously invented by various alchemists";
-					duration = bk.getEffectDuration();
-					verb = "paralyses";
-					break;
-				case POISON:
-					inventors = "invented by doctors about to succumb to chaos";
-					duration = bk.getEffectDuration();
-					verb = "poisons";
-					break;
+			if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
+				final int hm = getHitProbaReduction(totalDefense);
+				if (0 < hm) {
+					buf.append(" i.e. ", null);
+					buf.appendInt(hm, PROTECTION);
+					buf.append('%', PROTECTION);
+					buf.append(" hit probability reduction", null);
 				}
+			} else {
+				buf.append(" i.e. ", null);
+				buf.appendInt(getDamagesReduction(ak, totalDefense), PROTECTION);
+				buf.append('%', PROTECTION);
+				buf.append(" damages reduction", null);
+			}
+			buf.append(".", null);
+		}
+		final int nextTD = ((IArmor) a.addRunics(new IRunics.Impl(new IRunic.Impl(1, RunicKind.VANILLA))))
+				.getTotalDefense();
+		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
+			buf.append(" ", null);
+			describeHitProbaFromDefenseBoost(buf, totalDefense, nextTD, true);
+		} else {
+			buf.append(" Boosting this armor ", null);
+			if (totalDefense < nextTD) {
+				buf.append("would reduce ", null);
+				buf.append("damages by ", null);
+				buf.appendInt(getDamagesReduction(ak, totalDefense + 1), PROTECTION);
+				buf.append('%', PROTECTION);
+			} else {
+				buf.append("wouldn't reduce", NEGATIVE);
+				buf.append(" damages, because it is ", null);
+				buf.append("too much damaged", NEGATIVE);
+			}
+		}
+		buf.append(".", null);
+		if (a.isCursed()) {
+			buf.append(" ", null);
+			buf.append(describeCursed());
+		}
+		result.add(buf);
+		final List<IRunic> orderedRunics = a.getOrderedRunics(false);
+		if (orderedRunics.isEmpty()) {
+			final int vanillaLevel = a.getVanillaLevel();
+			if (vanillaLevel == 0) {
+				/* Tell runics probability */
+				/* Jump line */
+				result.add(IColoredString.Impl.<IColor> create());
+				buf = IColoredString.Impl.<IColor> create();
+				describeRunicsLikeliness(buf, ItemKind.ARMOR, a.getArmorKind().getRunicsLikeliness());
+				result.add(buf);
 
-				if (inventors == null || verb == null)
-					throw Utils.newUnmatchedISE(bk);
+			}
+		} else {
+			/* Describe fancy runics */
+			describeFancyRunicsOnArmorOrShield(result, true, a);
+		}
+		return result;
+	}
 
-				buf.append("was " + inventors + ". When it triggers, it " + verb + " nearby creatures for ",
-						null);
-				buf.appendInt(duration, DURATION);
-				buf.append(" turn" + (duration == 1 ? "" : "s") + ".", null);
+	@Override
+	protected List<IColoredString<IColor>> describeBomb(IAnimateElement ae, Bomb b) {
+		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
+		IColoredString<IColor> buf = IColoredString.Impl.create();
+		final BombKind bk = b.getBombKind();
+		buf.append("This kind of bomb ", null);
+		switch (bk) {
+		case DYNAMITE: {
+			buf.append(
+					"was first invented by dwarfs to dig through moutains. Its explosive power makes it very dangerous. When it triggers, it seriously harms nearby creatures.",
+					null);
+			break;
+		}
+		case PARALYSIS:
+		case POISON:
+			String inventors = null;
+			String verb = null;
+			int duration = 0;
+			switch (bk) {
+			case DYNAMITE:
+				/* We shouldn't be here */
+				break;
+			case PARALYSIS:
+				inventors = "simultaneously invented by various alchemists";
+				duration = bk.getEffectDuration();
+				verb = "paralyses";
+				break;
+			case POISON:
+				inventors = "invented by doctors about to succumb to chaos";
+				duration = bk.getEffectDuration();
+				verb = "poisons";
 				break;
 			}
 
+			if (inventors == null || verb == null)
+				throw Utils.newUnmatchedISE(bk);
+
+			buf.append("was " + inventors + ". When it triggers, it " + verb + " nearby creatures for ",
+					null);
+			buf.appendInt(duration, DURATION);
+			buf.append(" turn" + (duration == 1 ? "" : "s") + ".", null);
+			break;
+		}
+
+		result.add(buf);
+		/* Jump a line */
+		result.add(IColoredString.Impl.<IColor> create());
+		buf = IColoredString.Impl.<IColor> create();
+
+		buf.append("Like all bombs, this ", null);
+		IColor color = null;
+		switch (bk) {
+		case DYNAMITE:
+			color = DAMAGES;
+			break;
+		case PARALYSIS:
+		case POISON:
+			color = bk.getRunicKind().getColor();
+			break;
+		}
+		if (color == null)
+			throw Utils.newUnmatchedISE(bk);
+		buf.append(encloser.presentBombKind(bk), color);
+		buf.append(" bomb takes ", null);
+		buf.appendInt(bk.getDelay(), DURATION);
+		buf.append(" turn" + (bk.getDelay() == 1 ? "" : "s") + " to trigger.", null);
+		return result;
+	}
+
+	@Override
+	protected List<IColoredString<IColor>> describePotion(IAnimateElement ae, Potion p) {
+		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
+		final PotionKind pk = p.getPotionKind();
+		switch (pk) {
+		case FURY: {
+			IColoredString<IColor> buf = IColoredString.Impl.create();
+			final int furyLevel = ae.getAttributes().getFuryLevel();
+			buf.append("This potion of ", null);
+			buf.append(encloser.presentPotionKind(pk), PotionKind.FURY.toIColor());
+			buf.append(
+					"'s recipe got lost in the mists of time. Legends say that it was known by the first barbarians that conquered this land. ",
+					null);
 			result.add(buf);
 			/* Jump a line */
 			result.add(IColoredString.Impl.<IColor> create());
 			buf = IColoredString.Impl.<IColor> create();
-
-			buf.append("Like all bombs, this ", null);
-			IColor color = null;
-			switch (bk) {
-			case DYNAMITE:
-				color = DAMAGES;
+			switch (furyLevel) {
+			case 0:
+				buf.append("Drinking it would ", null);
+				buf.append("double the damages", DAMAGES);
+				buf.append(" you deal and ", null);
+				buf.append("half the damages", PROTECTION);
+				buf.append(" you receive", null);
 				break;
-			case PARALYSIS:
-			case POISON:
-				color = bk.getRunicKind().getColor();
+			case 1:
+				buf.append("Because you had one already, drinking it would ", null);
+				buf.append("triple the damages", DAMAGES);
+				buf.append(" you deal and bring ", null);
+				buf.append("the damages you receive ", null);
+				buf.append("down to a third", PROTECTION);
+				break;
+			default:
+				buf.append("You had ", null);
+				buf.appendInt(furyLevel, new IColor.Impl(255, 0, 0));
+				buf.append(" already! So drinking it would", null);
+				buf.append("multiply your damages by ", DAMAGES);
+				buf.appendInt(furyLevel + 1, null);
+				buf.append("X", DAMAGES);
+				buf.append("and ", null);
+				buf.append("reduce the damages", PROTECTION);
+				buf.append(" you receive by ", null);
+				buf.appendInt(furyLevel + 1, null);
+				buf.append("X", null);
 				break;
 			}
-			if (color == null)
-				throw Utils.newUnmatchedISE(bk);
-			buf.append(encloser.presentBombKind(bk), color);
-			buf.append(" bomb takes ", null);
-			buf.appendInt(bk.getDelay(), DURATION);
-			buf.append(" turn" + (bk.getDelay() == 1 ? "" : "s") + " to trigger.", null);
+			buf.append(", during ", null);
+			buf.appendInt(TemporaryEffectKind.FURY.getDuration(), DURATION);
+			buf.append(" turns.", null);
+			result.add(buf);
 			break;
 		}
-		case POTION: {
-			final Potion p = (Potion) i;
-			final PotionKind pk = p.getPotionKind();
-			switch (pk) {
-			case FURY: {
-				IColoredString<IColor> buf = IColoredString.Impl.create();
-				final int furyLevel = ae.getAttributes().getFuryLevel();
-				buf.append("This potion of ", null);
-				buf.append(encloser.presentPotionKind(pk), PotionKind.FURY.toIColor());
-				buf.append(
-						"'s recipe got lost in the mists of time. Legends say that it was known by the first barbarians that conquered this land. ",
-						null);
-				result.add(buf);
-				/* Jump a line */
-				result.add(IColoredString.Impl.<IColor> create());
-				buf = IColoredString.Impl.<IColor> create();
-				switch (furyLevel) {
-				case 0:
-					buf.append("Drinking it would ", null);
-					buf.append("double the damages", DAMAGES);
-					buf.append(" you deal and ", null);
-					buf.append("half the damages", PROTECTION);
-					buf.append(" you receive", null);
-					break;
-				case 1:
-					buf.append("Because you had one already, drinking it would ", null);
-					buf.append("triple the damages", DAMAGES);
-					buf.append(" you deal and bring ", null);
-					buf.append("the damages you receive ", null);
-					buf.append("down to a third", PROTECTION);
-					break;
-				default:
-					buf.append("You had ", null);
-					buf.appendInt(furyLevel, new IColor.Impl(255, 0, 0));
-					buf.append(" already! So drinking it would", null);
-					buf.append("multiply your damages by ", DAMAGES);
-					buf.appendInt(furyLevel + 1, null);
-					buf.append("X", DAMAGES);
-					buf.append("and ", null);
-					buf.append("reduce the damages", PROTECTION);
-					buf.append(" you receive by ", null);
-					buf.appendInt(furyLevel + 1, null);
-					buf.append("X", null);
-					break;
-				}
-				buf.append(", during ", null);
-				buf.appendInt(TemporaryEffectKind.FURY.getDuration(), DURATION);
-				buf.append(" turns.", null);
-				result.add(buf);
-				break;
-			}
-			case HEALTH: {
-				IColoredString<IColor> buf = IColoredString.Impl.create();
-				buf.append("Potions of ", null);
-				buf.append(encloser.presentPotionKind(pk), PotionKind.HEALTH.toIColor());
-				buf.append(
-						" have saved countless lifes in history. Serious groups of mercenaries always feature (or detain..) a priest that knows how to brew them.",
-						null);
-				result.add(buf);
-				/* Jump a line */
-				result.add(IColoredString.Impl.<IColor> create());
-				buf = IColoredString.Impl.<IColor> create();
-				buf.append("Drinking it would ", null);
-				buf.append("restore your full health", POSITIVE);
-				buf.append(".", null);
-				result.add(buf);
-				break;
-			}
-			case LIFE: {
-				IColoredString<IColor> buf = IColoredString.Impl.create();
-				buf.append("This potion of ", null);
-				buf.append(encloser.presentPotionKind(pk), PotionKind.LIFE.toIColor());
-				buf.append(
-						" is a precious gift, whose recipe comes from the northern tribes. It is usually brewed for kings and heroes before the most dangerous battles.",
-						null);
-				result.add(buf);
-				/* Jump a line */
-				result.add(IColoredString.Impl.<IColor> create());
-				buf = IColoredString.Impl.<IColor> create();
-				buf.append("Drinking it would ", null);
-				buf.append("permanently increase your full health", POSITIVE);
-				buf.append(" from ", null);
-				buf.appendInt(ae.getFullHealth(), PROTECTION);
-				buf.append(" to ", null);
-				buf.appendInt(PotionSolver.getLifePotionNextFullHealth(ae), PROTECTION);
-				buf.append(" (" + PotionSolver.getLifePotionPercentIncrease(ae) + "% increase) and would ",
-						null);
-				buf.append("immediately restore your full health", POSITIVE);
-				buf.append(".", null);
-				result.add(buf);
-				break;
-			}
-			case TELEPATHY: {
-				IColoredString<IColor> buf = IColoredString.Impl.create();
-				buf.append("This potion of ", null);
-				buf.append(encloser.presentPotionKind(pk), PotionKind.TELEPATHY.toIColor());
-				buf.append(
-						" is usually brewed by shamans and seers. Legends say that some tribes know how to make the effect of this potion permanent…",
-						null);
-				result.add(buf);
-				/* Jump a line */
-				result.add(IColoredString.Impl.<IColor> create());
-				buf = IColoredString.Impl.<IColor> create();
-				buf.append("Drinking it would make you ", null);
-				buf.append("aware of nearby creatures and magical items", POSITIVE);
-				buf.append(", beyond your usual field of view; during ", null);
-				buf.appendInt(TemporaryEffectKind.TELEPATHY.getDuration(), DURATION);
-				buf.append(" turns.", null);
-				result.add(buf);
-				break;
-			}
-			}
-			break;
-		}
-		case RUNIC:
-			/*
-			 * Runics should not make it to the inventory, hence they cannot be
-			 * described: nothing to do
-			 */
-			break;
-		case SHIELD: {
-			final Shield shield = (Shield) i;
-			final ShieldKind kind = shield.getShieldKind();
-			IColoredString<IColor> buf = IColoredString.Impl.<IColor> create();
-			String desc = null;
-			switch (kind) {
-			case HEAVY_METAL_SHIELD:
-				desc = "large metal";
-				break;
-			case LIGHT_WOOD_SHIELD:
-				desc = "small circular wood";
-				break;
-			case MIDDLE_WOOD_SHIELD:
-				desc = "circular wood";
-				break;
-			}
-			if (ae.getInventory().isInHand(shield)) {
-				buf.append("You firmly hold this ", null);
-				buf.append(desc, POSITIVE);
-				buf.append(" shield", POSITIVE);
-				buf.append(". It ", null);
-			} else {
-				buf.append("This ", null);
-				buf.append(desc, POSITIVE);
-				buf.append(" shield ", POSITIVE);
-			}
-			final /* @Nullable */ IRunics runics = shield.getRunics();
-			final int totalDefense = shield.getTotalDefense();
-			final int boost = shield.getVanillaLevel();
-			if (totalDefense <= 0) {
-				describeNoProtectionOrParry(buf, true);
-			} else {
-				buf.append("offers a protection ratio of ", null);
-				buf.appendInt(totalDefense, PROTECTION);
-				if (0 < boost) {
-					buf.append(" (boost contributes ", null);
-					buf.append('+', DAMAGES);
-					buf.appendInt(boost, DAMAGES);
-					buf.append(")", null);
-				}
-				buf.append(" i.e. it reduces hit probability by ", null);
-				buf.appendInt(getHitProbaReduction(totalDefense), PROTECTION);
-				buf.append('%', PROTECTION);
-				buf.append(". ", null);
-			}
-			final int nextTD = ((Shield) shield
-					.addRunics(new IRunics.Impl(new IRunic.Impl(1, RunicKind.VANILLA)))).getTotalDefense();
-			describeHitProbaFromDefenseBoost(buf, totalDefense, nextTD, false);
+		case HEALTH: {
+			IColoredString<IColor> buf = IColoredString.Impl.create();
+			buf.append("Potions of ", null);
+			buf.append(encloser.presentPotionKind(pk), PotionKind.HEALTH.toIColor());
+			buf.append(
+					" have saved countless lifes in history. Serious groups of mercenaries always feature (or detain..) a priest that knows how to brew them.",
+					null);
+			result.add(buf);
+			/* Jump a line */
+			result.add(IColoredString.Impl.<IColor> create());
+			buf = IColoredString.Impl.<IColor> create();
+			buf.append("Drinking it would ", null);
+			buf.append("restore your full health", POSITIVE);
 			buf.append(".", null);
 			result.add(buf);
-			final List<IRunic> nonVanillas = runics == null ? null : runics.getOrderedRunics(false);
-			if (0 == boost && (nonVanillas == null || nonVanillas.isEmpty())) {
-				/* No runic. Tell runic-likeliness. */
-				final int likeliness = kind.getRunicsLikeliness();
-				if (0 < likeliness) {
-					/* Jump a line */
-					result.add(IColoredString.Impl.<IColor> create());
-					buf = IColoredString.Impl.<IColor> create();
-					describeRunicsLikeliness(buf, ItemKind.SHIELD, likeliness);
-					result.add(buf);
-				}
-			} else {
-				describeFancyRunicsOnArmorOrShield(result, false, shield);
-			}
 			break;
 		}
-		case WEAPON: {
-			final IWeapon w = (IWeapon) i;
+		case LIFE: {
 			IColoredString<IColor> buf = IColoredString.Impl.create();
+			buf.append("This potion of ", null);
+			buf.append(encloser.presentPotionKind(pk), PotionKind.LIFE.toIColor());
+			buf.append(
+					" is a precious gift, whose recipe comes from the northern tribes. It is usually brewed for kings and heroes before the most dangerous battles.",
+					null);
+			result.add(buf);
+			/* Jump a line */
+			result.add(IColoredString.Impl.<IColor> create());
+			buf = IColoredString.Impl.<IColor> create();
+			buf.append("Drinking it would ", null);
+			buf.append("permanently increase your full health", POSITIVE);
+			buf.append(" from ", null);
+			buf.appendInt(ae.getFullHealth(), PROTECTION);
+			buf.append(" to ", null);
+			buf.appendInt(PotionSolver.getLifePotionNextFullHealth(ae), PROTECTION);
+			buf.append(" (" + PotionSolver.getLifePotionPercentIncrease(ae) + "% increase) and would ", null);
+			buf.append("immediately restore your full health", POSITIVE);
+			buf.append(".", null);
+			result.add(buf);
+			break;
+		}
+		case TELEPATHY: {
+			IColoredString<IColor> buf = IColoredString.Impl.create();
+			buf.append("This potion of ", null);
+			buf.append(encloser.presentPotionKind(pk), PotionKind.TELEPATHY.toIColor());
+			buf.append(
+					" is usually brewed by shamans and seers. Legends say that some tribes know how to make the effect of this potion permanent…",
+					null);
+			result.add(buf);
+			/* Jump a line */
+			result.add(IColoredString.Impl.<IColor> create());
+			buf = IColoredString.Impl.<IColor> create();
+			buf.append("Drinking it would make you ", null);
+			buf.append("aware of nearby creatures and magical items", POSITIVE);
+			buf.append(", beyond your usual field of view; during ", null);
+			buf.appendInt(TemporaryEffectKind.TELEPATHY.getDuration(), DURATION);
+			buf.append(" turns.", null);
+			result.add(buf);
+			break;
+		}
+		}
+		return result;
+	}
+
+	@Override
+	protected List<IColoredString<IColor>> describeShield(IAnimateElement ae, Shield shield) {
+		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
+		final ShieldKind kind = shield.getShieldKind();
+		IColoredString<IColor> buf = IColoredString.Impl.<IColor> create();
+		String desc = null;
+		switch (kind) {
+		case HEAVY_METAL_SHIELD:
+			desc = "large metal";
+			break;
+		case LIGHT_WOOD_SHIELD:
+			desc = "small circular wood";
+			break;
+		case MIDDLE_WOOD_SHIELD:
+			desc = "circular wood";
+			break;
+		}
+		if (ae.getInventory().isInHand(shield)) {
+			buf.append("You firmly hold this ", null);
+			buf.append(desc, POSITIVE);
+			buf.append(" shield", POSITIVE);
+			buf.append(". It ", null);
+		} else {
 			buf.append("This ", null);
-			final WeaponKind wk = w.getWeaponKind();
-			String kind = "";
-			switch (wk) {
-			case AXE:
-				kind = "small axe";
-				buf.append(kind, POSITIVE);
-				buf.append("is perfect to deal with groups of monsters. When you swing it, ", null);
-				buf.append("you hit all adjacent enemies", POSITIVE);
-				buf.append(" at once!", null);
-				break;
-			case GREAT_AXE:
-				kind = "great axe";
-				buf.append(kind, POSITIVE);
-				buf.append(
-						" is one of the most deadly weapons! It is perfect to deal with groups of monsters. When you swing it, ",
-						null);
-				buf.append("you hit all adjacent enemies", POSITIVE);
-				buf.append(" at once!", null);
-				break;
-			case DAGGER:
-				kind = "dagger";
-				buf.append(kind, POSITIVE);
-				buf.append(
-						" is no more than a big knife. Good for chopping rats, but orcs will laugh at you...",
-						null);
-				break;
-			case FALCHION:
-				kind = "falchion";
-				buf.append(kind, POSITIVE);
-				buf.append(
-						" is a curved sword, that is usually wielded by southern tribes. It is an effective offensive blade.",
-						null);
-				break;
-			case MONSTER_ONLY:
-				Global.log(Tags.DESCS,
-						"Unexpectedly seeing a monster weapon in describe(IAnimateElement,Item)");
-				break;
-			case SWORD:
-				kind = "sword";
-				buf.append(kind, POSITIVE);
-				buf.append(" is the first weapon you learnt to wield. It is an effective defensive blade.",
-						null);
-				break;
-			case HAMMER:
-				kind = "small hammer";
-				buf.append(kind, POSITIVE);
-				buf.append(
-						" feels well-balanced in your hand. A well-placed smash is very effective against a single opponent.",
-						null);
-				break;
-			case WARHAMMER:
-				kind = "warhammer";
-				buf.append(kind, POSITIVE);
-				buf.append(
-						" is one of the most deadly weapons! Only the best warriors usually wield it. A well-placed smash can crush the most fearsome opponent:",
-						null);
-				break;
+			buf.append(desc, POSITIVE);
+			buf.append(" shield ", POSITIVE);
+		}
+		final /* @Nullable */ IRunics runics = shield.getRunics();
+		final int totalDefense = shield.getTotalDefense();
+		final int boost = shield.getVanillaLevel();
+		if (totalDefense <= 0) {
+			describeNoProtectionOrParry(buf, true);
+		} else {
+			buf.append("offers a protection ratio of ", null);
+			buf.appendInt(totalDefense, PROTECTION);
+			if (0 < boost) {
+				buf.append(" (boost contributes ", null);
+				buf.append('+', DAMAGES);
+				buf.appendInt(boost, DAMAGES);
+				buf.append(")", null);
 			}
-			final int vanillaLevel = w.getVanillaLevel();
-			{
-				final int bonus = w.getVanillaLevel();
-				buf.append(" It deals ", null);
-				final int min = w.getMinDamage();
-				describeDamage(buf, min, w.getMaxDamage());
-				if (0 != vanillaLevel) {
-					buf.append(" (", null);
-					if (0 < vanillaLevel) {
-						buf.append("boost contributes ", null);
-						buf.append('+', DAMAGES);
-					} else {
-						buf.append("malus contributes ", null);
-						/* '-' get printed by 'appendInt' */
-					}
-					buf.appendInt(bonus, DAMAGES);
+			buf.append(" i.e. it reduces hit probability by ", null);
+			buf.appendInt(getHitProbaReduction(totalDefense), PROTECTION);
+			buf.append('%', PROTECTION);
+			buf.append(". ", null);
+		}
+		final int nextTD = ((Shield) shield
+				.addRunics(new IRunics.Impl(new IRunic.Impl(1, RunicKind.VANILLA)))).getTotalDefense();
+		describeHitProbaFromDefenseBoost(buf, totalDefense, nextTD, false);
+		buf.append(".", null);
+		if (shield.isCursed()) {
+			buf.append(" ", null);
+			buf.append(describeCursed());
+		}
+		result.add(buf);
+
+		final List<IRunic> nonVanillas = runics == null ? null : runics.getOrderedRunics(false);
+		if (0 == boost && (nonVanillas == null || nonVanillas.isEmpty())) {
+			/* No runic. Tell runic-likeliness. */
+			final int likeliness = kind.getRunicsLikeliness();
+			if (0 < likeliness) {
+				/* Jump a line */
+				result.add(IColoredString.Impl.<IColor> create());
+				buf = IColoredString.Impl.<IColor> create();
+				describeRunicsLikeliness(buf, ItemKind.SHIELD, likeliness);
+				result.add(buf);
+			}
+		} else {
+			describeFancyRunicsOnArmorOrShield(result, false, shield);
+		}
+		return result;
+	}
+
+	@Override
+	protected List<IColoredString<IColor>> describeWeapon(IAnimateElement ae, IWeapon w) {
+		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
+		IColoredString<IColor> buf = IColoredString.Impl.create();
+		buf.append("This ", null);
+		final WeaponKind wk = w.getWeaponKind();
+		String kind = "";
+		switch (wk) {
+		case AXE:
+			kind = "small axe";
+			buf.append(kind, POSITIVE);
+			buf.append("is perfect to deal with groups of monsters. When you swing it, ", null);
+			buf.append("you hit all adjacent enemies", POSITIVE);
+			buf.append(" at once!", null);
+			break;
+		case GREAT_AXE:
+			kind = "great axe";
+			buf.append(kind, POSITIVE);
+			buf.append(
+					" is one of the most deadly weapons! It is perfect to deal with groups of monsters. When you swing it, ",
+					null);
+			buf.append("you hit all adjacent enemies", POSITIVE);
+			buf.append(" at once!", null);
+			break;
+		case DAGGER:
+			kind = "dagger";
+			buf.append(kind, POSITIVE);
+			buf.append(" is no more than a big knife. Good for chopping rats, but orcs will laugh at you...",
+					null);
+			break;
+		case FALCHION:
+			kind = "falchion";
+			buf.append(kind, POSITIVE);
+			buf.append(
+					" is a curved sword, that is usually wielded by southern tribes. It is an effective offensive blade.",
+					null);
+			break;
+		case MONSTER_ONLY:
+			Global.log(Tags.DESCS, "Unexpectedly seeing a monster weapon in describe(IAnimateElement,Item)");
+			break;
+		case SWORD:
+			kind = "sword";
+			buf.append(kind, POSITIVE);
+			buf.append(" is the first weapon you learnt to wield. It is an effective defensive blade.", null);
+			break;
+		case HAMMER:
+			kind = "small hammer";
+			buf.append(kind, POSITIVE);
+			buf.append(
+					" feels well-balanced in your hand. A well-placed smash is very effective against a single opponent.",
+					null);
+			break;
+		case WARHAMMER:
+			kind = "warhammer";
+			buf.append(kind, POSITIVE);
+			buf.append(
+					" is one of the most deadly weapons! Only the best warriors usually wield it. A well-placed smash can crush the most fearsome opponent:",
+					null);
+			break;
+		}
+		final int vanillaLevel = w.getVanillaLevel();
+		{
+			final int bonus = w.getVanillaLevel();
+			buf.append(" It deals ", null);
+			final int min = w.getMinDamage();
+			describeDamage(buf, min, w.getMaxDamage());
+			if (0 != vanillaLevel) {
+				buf.append(" (", null);
+				if (0 < vanillaLevel) {
+					buf.append("boost contributes ", null);
+					buf.append('+', DAMAGES);
+				} else {
+					buf.append("malus contributes ", null);
+					/* '-' get printed by 'appendInt' */
+				}
+				buf.appendInt(bonus, DAMAGES);
+				buf.append(")", null);
+			}
+			buf.append(".", null);
+			final int totalDefense = w.getTotalDefense();
+			final int parry = w.getParry();
+			if (totalDefense <= 0) {
+				if (0 < parry) {
+					assert w.getVanillaLevel() < 0;
+					describeNoProtectionOrParry(buf, false);
+				}
+			} else {
+				buf.append(" Because it is perfectly fitted for parrying blows, its ", null);
+				buf.append('+', PROTECTION);
+				buf.appendInt(parry + vanillaLevel, PROTECTION);
+				buf.append(" armor bonus", null);
+				if (0 < vanillaLevel) {
+					buf.append(" (boost contributes ", null);
+					buf.append('+', PROTECTION);
+					buf.appendInt(vanillaLevel, PROTECTION);
 					buf.append(")", null);
 				}
-				buf.append(".", null);
-				final int totalDefense = w.getTotalDefense();
-				final int parry = w.getParry();
-				if (totalDefense <= 0) {
-					if (0 < parry) {
-						assert w.getVanillaLevel() < 0;
-						describeNoProtectionOrParry(buf, false);
-					}
-				} else {
-					buf.append(" Because it is perfectly fitted for parrying blows, its ", null);
-					buf.append('+', PROTECTION);
-					buf.appendInt(parry + vanillaLevel, PROTECTION);
-					buf.append(" armor bonus", null);
-					if (0 < vanillaLevel) {
-						buf.append(" (boost contributes ", null);
-						buf.append('+', PROTECTION);
-						buf.appendInt(vanillaLevel, PROTECTION);
-						buf.append(")", null);
-					}
-					buf.append(" reduces hit probability by ", null);
-					buf.appendInt(getHitProbaReduction(totalDefense), PROTECTION);
-					buf.append('%', PROTECTION);
-					buf.append(".", null);
-				}
-				final int nextMin;
-				{
-					final IWeapon clone = (IWeapon) w.clone()
-							.addRunics(new IRunics.Impl(new IRunic.Impl(1, RunicKind.VANILLA)));
-					nextMin = clone.getMinDamage();
-				}
-				if (min < nextMin) {
-					buf.append(" Boosting this " + kind + " would provide ", null);
-					buf.append('+', DAMAGES);
-					buf.appendFloat(1, DAMAGES);
-					buf.append(" damage", null);
-					/* rhs: handle negative enchantments */
-					if (0 < parry && 0 < totalDefense + 1) {
-						buf.append(" and reduce hit probability by ", null);
-						buf.appendInt(getHitProbaReduction(totalDefense + 1), PROTECTION);
-						buf.append('%', PROTECTION);
-					}
-				} else {
-					buf.append(" Boosting this " + kind + " would provide ", null);
-					buf.append("no extra damage", NEGATIVE);
-					buf.append(" because it is too damaged", null);
-				}
+				buf.append(" reduces hit probability by ", null);
+				buf.appendInt(getHitProbaReduction(totalDefense), PROTECTION);
+				buf.append('%', PROTECTION);
 				buf.append(".", null);
 			}
-			result.add(buf);
-			final List<IRunic> orderedRunics = w.getOrderedRunics(false);
-			if (vanillaLevel == 0 && (orderedRunics == null || orderedRunics.isEmpty())) {
-				/* No runics at all. Tell runics chance. */
-				final int likeliness = wk.getRunicsLikeliness();
-				if (0 < likeliness) {
-					/* Jump a line */
-					result.add(IColoredString.Impl.<IColor> create());
-					buf = IColoredString.Impl.<IColor> create();
-					describeRunicsLikeliness(buf, ItemKind.WEAPON, likeliness);
-					result.add(buf);
+			final int nextMin;
+			{
+				final IWeapon clone = (IWeapon) w.deepClone()
+						.addRunics(new IRunics.Impl(new IRunic.Impl(1, RunicKind.VANILLA)));
+				nextMin = clone.getMinDamage();
+			}
+			if (min < nextMin) {
+				buf.append(" Boosting this " + kind + " would provide ", null);
+				buf.append('+', DAMAGES);
+				buf.appendFloat(1, DAMAGES);
+				buf.append(" damage", null);
+				/* rhs: handle negative enchantments */
+				if (0 < parry && 0 < totalDefense + 1) {
+					buf.append(" and reduce hit probability by ", null);
+					buf.appendInt(getHitProbaReduction(totalDefense + 1), PROTECTION);
+					buf.append('%', PROTECTION);
 				}
 			} else {
-				final int nbnv = orderedRunics.size();
-				final String prefix;
-				if (1 < nbnv) {
-					/* Jump a line */
-					result.add(IColoredString.Impl.<IColor> create());
-					buf = IColoredString.Impl.<IColor> create();
-					buf.append("This " + kind + " has ", null);
-					buf.appendInt(orderedRunics.size(), POSITIVE);
-					buf.append(" different runics.", null);
-					result.add(buf);
-					prefix = "The ";
-				} else
-					prefix = "Its ";
-
-				for (IRunic runic : orderedRunics) {
-					final RunicKind rk = runic.getRunicKind();
-					final int level = runic.getLevel();
-					/* Jump line */
-					result.add(IColoredString.Impl.<IColor> create());
-					buf = IColoredString.Impl.<IColor> create();
-					buf.append(prefix, null);
-					describeRunicsProbability(buf, level, rk);
-
-					buf.append(". When it triggers, ", null);
-					describeRunic(w, buf, runic, level);
-					buf.append(".", null);
-					result.add(buf);
-				}
+				buf.append(" Boosting this " + kind + " would provide ", null);
+				buf.append("no extra damage", NEGATIVE);
+				buf.append(" because it is too damaged", null);
 			}
-			break;
+			buf.append(".", null);
 		}
+		if (w.isCursed()) {
+			buf.append(" ", null);
+			buf.append(describeCursed());
+		}
+		result.add(buf);
+
+		final List<IRunic> orderedRunics = w.getOrderedRunics(false);
+		if (vanillaLevel == 0 && (orderedRunics == null || orderedRunics.isEmpty())) {
+			/* No runics at all. Tell runics chance. */
+			final int likeliness = wk.getRunicsLikeliness();
+			if (0 < likeliness) {
+				/* Jump a line */
+				result.add(IColoredString.Impl.<IColor> create());
+				buf = IColoredString.Impl.<IColor> create();
+				describeRunicsLikeliness(buf, ItemKind.WEAPON, likeliness);
+				result.add(buf);
+			}
+		} else {
+			final int nbnv = orderedRunics.size();
+			final String prefix;
+			if (1 < nbnv) {
+				/* Jump a line */
+				result.add(IColoredString.Impl.<IColor> create());
+				buf = IColoredString.Impl.<IColor> create();
+				buf.append("This " + kind + " has ", null);
+				buf.appendInt(orderedRunics.size(), POSITIVE);
+				buf.append(" different runics.", null);
+				result.add(buf);
+				prefix = "The ";
+			} else
+				prefix = "Its ";
+
+			for (IRunic runic : orderedRunics) {
+				final RunicKind rk = runic.getRunicKind();
+				final int level = runic.getLevel();
+				/* Jump line */
+				result.add(IColoredString.Impl.<IColor> create());
+				buf = IColoredString.Impl.<IColor> create();
+				buf.append(prefix, null);
+				describeRunicsProbability(buf, level, rk);
+
+				buf.append(". When it triggers, ", null);
+				describeRunic(w, buf, runic, level);
+				buf.append(".", null);
+				result.add(buf);
+			}
 		}
 		return result;
 	}
@@ -898,6 +970,16 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(", because it is too much ", null);
 			buf.append("damaged", NEGATIVE);
 		}
+	}
+
+	private IColoredString<IColor> describeCursed() {
+		final IColoredString<IColor> result = IColoredString.Impl.create();
+		result.append("Because it is ", null);
+		result.append("cursed", NEGATIVE);
+		result.append(", you ", null);
+		result.append("can't take it off", NEGATIVE);
+		result.append(".", null);
+		return result;
 	}
 
 	private void addRange(IColoredString<IColor> buf, IWeaponDamage iwd) {

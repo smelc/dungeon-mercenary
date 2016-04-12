@@ -28,6 +28,14 @@ public interface IRunics extends Serializable {
 	public IRunics addRunics(IRunics others);
 
 	/**
+	 * @param r
+	 * @return A variant of {@code this} where the runic with kind
+	 *         {@code r.getRunicKind()} has been replaced by {@code r}; or set
+	 *         if there is no such runic.
+	 */
+	public IRunics replaceRunicByKind(IRunic r);
+
+	/**
 	 * @return The vanilla runic, if any.
 	 */
 	public/* @Nullable */IRunic getVanillaRunic();
@@ -42,6 +50,8 @@ public interface IRunics extends Serializable {
 	 */
 	public List<IRunic> getOrderedRunics(boolean includeVanilla);
 
+	public IRunic getRunic(RunicKind rk);
+
 	/**
 	 * @param rk
 	 * @return Whether {@code this} contains a runic of kind {@code rk} with a
@@ -53,6 +63,12 @@ public interface IRunics extends Serializable {
 	 * @return {@code true} if {@code this} only contains level zero runics.
 	 */
 	public boolean isEmpty();
+
+	/**
+	 * @return If {@code this} contains a {@link IRunic} whose level is strictly
+	 *         positive.
+	 */
+	public boolean hasPositiveRunic();
 
 	/**
 	 * @author smelC
@@ -118,6 +134,19 @@ public interface IRunics extends Serializable {
 			new_.addAll(others_);
 
 			return new Impl(new_);
+		}
+
+		@Override
+		public IRunics replaceRunicByKind(IRunic r) {
+			final RunicKind searched = r.getRunicKind();
+
+			final List<IRunic> novel = new ArrayList<>(runics.size());
+			final int bound = runics.size();
+			for (int i = 0; i < bound; i++) {
+				final IRunic in = runics.get(i);
+				novel.add(in.getRunicKind() == searched ? r : in);
+			}
+			return new Impl(novel);
 		}
 
 		@Override
@@ -207,6 +236,19 @@ public interface IRunics extends Serializable {
 		}
 
 		@Override
+		public IRunic getRunic(RunicKind rk) {
+			if (runics == null)
+				return null;
+			final int bound = runics.size();
+			for (int i = 0; i < bound; i++) {
+				final IRunic r = runics.get(i);
+				if (r.getRunicKind() == rk)
+					return r;
+			}
+			return null;
+		}
+
+		@Override
 		public boolean hasKind(RunicKind rk) {
 			for (IRunic runic : runics) {
 				if (runic.getRunicKind() == rk && runic.getLevel() != 0)
@@ -223,6 +265,17 @@ public interface IRunics extends Serializable {
 					return false;
 			}
 			return true;
+		}
+
+		@Override
+		public boolean hasPositiveRunic() {
+			if (runics == null)
+				return false;
+			for (IRunic r : runics) {
+				if (0 < r.getLevel())
+					return true;
+			}
+			return false;
 		}
 
 		@Override

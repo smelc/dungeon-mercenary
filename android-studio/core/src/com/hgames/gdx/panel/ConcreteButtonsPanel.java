@@ -5,6 +5,7 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.color.IColor;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
@@ -19,12 +20,17 @@ public abstract class ConcreteButtonsPanel extends ButtonsPanel<Color> {
 
 	protected final GDXGame game;
 
-	protected ConcreteButtonsPanel(GDXGame game, List<IColoredString<Color>> buttonTexts) {
+	protected ConcreteButtonsPanel(GDXGame game, /* @Nullable */ List<IColoredString<Color>> buttonTexts) {
 		this(game, null, null, buttonTexts);
 	}
 
+	protected ConcreteButtonsPanel(
+			/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts, GDXGame game) {
+		this(game, null, null, game.getColorCenter().translate(buttonTexts));
+	}
+
 	protected ConcreteButtonsPanel(GDXGame game, /* @Nullable */ ISquidPanel<Color> bg,
-			/* @Nullable */ ISquidPanel<Color> fg, List<IColoredString<Color>> buttonTexts) {
+			/* @Nullable */ ISquidPanel<Color> fg, /* @Nullable */List<IColoredString<Color>> buttonTexts) {
 		super(bg, fg, buttonTexts);
 		this.game = game;
 

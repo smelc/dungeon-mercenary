@@ -80,7 +80,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 * @return The distance to which a monster can be pushed back by force.
 	 */
 	public static int getForceFlyingDistance(int level) {
-		return level * 3;
+		return level * 2;
 	}
 
 	/**

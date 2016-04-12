@@ -85,7 +85,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 					result.add(getWeapon(stable, middle));
 				else {
 					final Shield shield = new Shield.Impl(ShieldKind.MIDDLE_WOOD_SHIELD,
-							getRunics0(stable, ShieldKind.MIDDLE_WOOD_SHIELD.getRunicsLikeliness()));
+							getRunics0(stable, ShieldKind.MIDDLE_WOOD_SHIELD.getRunicsLikeliness()), false);
 					result.add(shield);
 				}
 			}

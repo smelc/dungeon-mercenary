@@ -1,6 +1,8 @@
 package com.hgames.shared.item;
 
 import com.hgames.shared.Game;
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
 
@@ -10,7 +12,7 @@ import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
  * 
  * @author smelC
  */
-public abstract class AbstractWeaponOrShieldSolver<U> extends ItemSolver<U, Item> {
+public abstract class AbstractWeaponOrShieldSolver<U> extends ItemSolver<U, ItemWithRunics> {
 
 	protected final WeaponOrShieldActionKind wak;
 
@@ -20,7 +22,7 @@ public abstract class AbstractWeaponOrShieldSolver<U> extends ItemSolver<U, Item
 	 *            A shield or a weapon.
 	 * @param wak
 	 */
-	protected AbstractWeaponOrShieldSolver(Game<U> game, Item item, WeaponOrShieldActionKind wak) {
+	protected AbstractWeaponOrShieldSolver(Game<U> game, ItemWithRunics item, WeaponOrShieldActionKind wak) {
 		super(game, game.getPlayers(true).get(0), item);
 		this.wak = wak;
 	}
@@ -34,6 +36,9 @@ public abstract class AbstractWeaponOrShieldSolver<U> extends ItemSolver<U, Item
 			return;
 		}
 		case UNEQUIP: {
+			if (item.isCursed())
+				Global.log(Tags.GAME,
+						"Unequipping cursed item: " + item + ". This is a bug. My UI caller is wrong.");
 			/* This method closes all menus */
 			unequip();
 			return;

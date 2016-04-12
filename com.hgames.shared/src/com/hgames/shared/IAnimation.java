@@ -251,6 +251,15 @@ public interface IAnimation {
 
 		public final IColor tinter;
 
+		/**
+		 * @param level
+		 *            The level where the animation takes place.
+		 * @param duration
+		 *            Can be negative to indicate that a default value must be
+		 *            used.
+		 * @param center
+		 * @param tinter
+		 */
 		public Nine(Level<?> level, float duration, Coord center, IColor tinter) {
 			super(level, AnimationKind.NINE, duration);
 			this.center = center;

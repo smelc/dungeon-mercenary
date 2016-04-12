@@ -17,12 +17,6 @@ import squidpony.squidmath.RNG;
 public interface IArmor extends Item, ItemWithRunics {
 
 	/**
-	 * @return The number of runics on this armor. Does not count the vanilla
-	 *         runic.
-	 */
-	public int nbRunics();
-
-	/**
 	 * Do not use this one to compute hit probability, use
 	 * {@link #getTotalDefense()} instead.
 	 * 
@@ -134,10 +128,9 @@ public interface IArmor extends Item, ItemWithRunics {
 	 * 
 	 * @author smelC
 	 */
-	public static class Impl extends Item.Skeleton implements IArmor {
+	public static class Impl extends Item.SkeletonWithRunics implements IArmor {
 
 		protected final IArmor.ArmorKind ak;
-		protected final/* @Nullable */IRunics runics;
 
 		private static final long serialVersionUID = 8889054894741181685L;
 
@@ -146,34 +139,11 @@ public interface IArmor extends Item, ItemWithRunics {
 		 *            The kind of this armor.
 		 * @param runics
 		 */
-		public Impl(IArmor.ArmorKind ak, /* @Nullable */IRunics runics) {
+		public Impl(IArmor.ArmorKind ak, /* @Nullable */IRunics runics, boolean cursed) {
+			super(runics, cursed);
 			if (ak == null)
 				throw new NullPointerException("Armor kind should not be null");
 			this.ak = ak;
-			this.runics = runics;
-		}
-
-		@Override
-		public boolean eligibleToReceiveRunics() {
-			return true;
-		}
-
-		@Override
-		public IArmor addRunics(IRunics others) {
-			if (this.runics == null)
-				return new Impl(ak, others);
-			else
-				return new Impl(ak, runics.addRunics(others));
-		}
-
-		@Override
-		public int nbRunics() {
-			return runics == null ? 0 : Utils.size(runics.getNonVanillaRunics());
-		}
-
-		@Override
-		public/* @Nullable */IRunics getRunics() {
-			return runics;
 		}
 
 		@Override
@@ -227,8 +197,18 @@ public interface IArmor extends Item, ItemWithRunics {
 		}
 
 		@Override
+		public final IArmor curse() {
+			return new Impl(ak, runics, true);
+		}
+
+		@Override
+		public ItemWithRunics setRunics(IRunics rs) {
+			return new Impl(ak, rs, isCursed);
+		}
+
+		@Override
 		public String toString() {
-			return ak + (runics == null ? "" : runics.toString());
+			return ak + (runics == null ? "" : runics.toString()) + (isCursed ? " (cursed)" : "");
 		}
 	}
 

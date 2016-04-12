@@ -187,6 +187,66 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	/**
 	 * @author smelC
 	 */
+	public static abstract class SkeletonWithRunics extends Skeleton implements ItemWithRunics {
+
+		protected final /* @Nullable */ IRunics runics;
+		protected final boolean isCursed;
+
+		private static final long serialVersionUID = 3186191358438892433L;
+
+		protected SkeletonWithRunics(IRunics runics, boolean isCursed) {
+			this.runics = runics;
+			this.isCursed = isCursed;
+		}
+
+		@Override
+		public final IRunics getRunics() {
+			return runics;
+		}
+
+		@Override
+		public final boolean isCursed() {
+			return isCursed;
+		}
+
+		@Override
+		public final boolean eligibleToReceiveRunics() {
+			return true;
+		}
+
+		@Override
+		public final int nbRunics() {
+			return runics == null ? 0 : Utils.size(runics.getNonVanillaRunics());
+		}
+
+		@Override
+		public final Item addRunics(IRunics r) {
+			if (runics == null)
+				return setRunics(r);
+			else
+				return setRunics(runics.addRunics(r));
+		}
+
+		@Override
+		public final ItemWithRunics changeRunicKindLevel(RunicKind rk, int variation) {
+			if (runics == null)
+				/* Not in there */
+				return this;
+			else {
+				final IRunic runic = runics.getRunic(rk);
+				if (runic == null)
+					/* Not in there */
+					return this;
+				else
+					return setRunics(runics.replaceRunicByKind(runic.enchant(variation)));
+			}
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
 	public static class Util {
 
 		/**

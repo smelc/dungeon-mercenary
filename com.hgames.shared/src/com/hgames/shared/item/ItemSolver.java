@@ -17,37 +17,19 @@ import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidmath.Coord;
 
 /**
- * The super class of solvers for items, i.e. of classes that handles actions
- * concerning items.
+ * The generic specialization of {@link StuffSolver} for items.
  * 
  * @author smelC
+ * @param <T>
  */
-public abstract class ItemSolver<U, T extends Item> {
-
-	protected final Game<U> game;
-	protected final IAnimateElement ae;
-
-	protected final T item;
+public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 
 	/** Whether something was dropped */
 	protected boolean dropped = false;
 
-	/**
-	 * @param game
-	 * @param ae
-	 *            The element manipulating {@code item}.
-	 * @param item
-	 */
-	public ItemSolver(Game<U> game, IAnimateElement ae, T item) {
-		this.game = game;
-		this.ae = ae;
-		this.item = item;
+	protected ItemSolver(Game<U> game, IAnimateElement ae, T item) {
+		super(game, ae, item);
 	}
-
-	/**
-	 * It is this method's responsibility to close menus.
-	 */
-	public abstract void solve();
 
 	/**
 	 * Drops an item, closing any menu afterwards.
@@ -129,14 +111,14 @@ public abstract class ItemSolver<U, T extends Item> {
 		 * inventory that is getting closed
 		 */
 		if (inventory == null) {
-			game.writeInInfoPanel(msgs.youCannotUnequip(item), null);
+			game.writeInInfoPanel(msgs.youCannotUnequip(item, false), null);
 			return;
 		}
 		final boolean unequipped = inventory.unequip(item);
 		if (unequipped)
 			game.writeInInfoPanel(msgs.youUnequip(item), null);
 		else
-			game.writeInInfoPanel(msgs.youCannotUnequip(item), null);
+			game.writeInInfoPanel(msgs.youCannotUnequip(item, false), null);
 		game.getMenusManager().closeAnyMenu();
 	}
 
@@ -163,4 +145,5 @@ public abstract class ItemSolver<U, T extends Item> {
 		}
 		throw Utils.newUnmatchedISE(sge.getKind());
 	}
+
 }

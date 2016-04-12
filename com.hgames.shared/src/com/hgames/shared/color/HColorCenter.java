@@ -89,7 +89,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 */
 	public T getButtonsMargin();
 
-	public T getDefaultTextColor();
+	public T getInGameMenusDefaultTextColor();
+
+	public T getDisabledButtonColor();
 
 	public T getDefaultBackgroundColor();
 
@@ -102,6 +104,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	public T getActionPanelBorderColor();
 
 	public T getActionPanelBackgroundColor();
+
+	public T getPanelWarningBorderColor();
 
 	/**
 	 * @return A red-like color, used in the info panel.
@@ -371,8 +375,13 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		@Override
-		public T getDefaultTextColor() {
+		public T getInGameMenusDefaultTextColor() {
 			return getWhite();
+		}
+
+		@Override
+		public T getDisabledButtonColor() {
+			return getInventoryBackgroundColor();
 		}
 
 		@Override
@@ -403,6 +412,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public T getActionPanelBackgroundColor() {
 			return actionPanelBackgroundColor;
+		}
+
+		@Override
+		public T getPanelWarningBorderColor() {
+			return get(255, 177, 0);
 		}
 
 		@Override

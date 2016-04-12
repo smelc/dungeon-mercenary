@@ -1,5 +1,6 @@
 package com.hgames.shared;
 
+import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Item;
@@ -20,6 +21,8 @@ import squidpony.squidmath.Coord;
  * @author smelC
  */
 public interface IGameMenusManager {
+
+	public void openAltarMenu(IAnimateElement player, Altar altar);
 
 	public void openInventory(IAnimateElement player);
 
@@ -71,6 +74,8 @@ public interface IGameMenusManager {
 	public boolean isResumeSaveQuitMenuOpen();
 
 	public boolean isSomeMenuOpen();
+
+	public void closeAltarMenu();
 
 	public void closeInventory();
 

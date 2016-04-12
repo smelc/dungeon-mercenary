@@ -12,16 +12,25 @@ import com.hgames.shared.messages.IMessages;
 import squidpony.panel.IColoredString;
 
 /**
- * A single runic.
+ * A single runic. Implementations must be immutable, and so can be shared
+ * freely.
  * 
  * @author smelC
  */
 public interface IRunic extends Item {
 
 	/**
+	 * A convenience method, equivalent to {@code enchant(1)}.
+	 * 
 	 * @return A variant of this runic whose strength has been increased by 1.
 	 */
 	public IRunic enchant();
+
+	/**
+	 * @return A variant of this runic whose strength has been
+	 *         increased/decreased by {@code number}.
+	 */
+	public IRunic enchant(int number);
 
 	/**
 	 * @return The level of enchantment on this runic.
@@ -147,6 +156,36 @@ public interface IRunic extends Item {
 			/* +1 required, because we tick turns before resolving them */
 			return level == 0 ? 0 : level + 1;
 		}
+
+		/**
+		 * @param msgs
+		 * @param runic
+		 * @return A string of the form "+x foo", except for the vanilla runic
+		 *         for which it returns "+x".
+		 */
+		public static IColoredString<IColor> presentRunic(IMessages msgs, IRunic runic) {
+			final IColoredString<IColor> result = IColoredString.Impl.create();
+			final int level = runic.getLevel();
+
+			final RunicKind rk = runic.getRunicKind();
+
+			final IColor runicColor = runic.getRunicKind().getColor();
+
+			if (level < 0)
+				result.append('-', runicColor);
+			else if (0 < level)
+				result.append('+', runicColor);
+
+			if (level != 0)
+				result.appendInt(Math.abs(level), runicColor);
+
+			if (rk != RunicKind.VANILLA) {
+				result.append(' ', null);
+				result.append(msgs.presentRunicKind(rk), runicColor);
+			}
+
+			return result;
+		}
 	}
 
 	/**
@@ -217,7 +256,12 @@ public interface IRunic extends Item {
 
 		@Override
 		public IRunic enchant() {
-			return new Impl(level + 1, kind);
+			return enchant(1);
+		}
+
+		@Override
+		public IRunic enchant(int number) {
+			return number == 0 ? this : new Impl(level + number, kind);
 		}
 
 		@Override

@@ -275,8 +275,9 @@ public class Level<T> implements Serializable {
 		closeDoors(stable, detail, lg, gmap.pathBetweenStairs, placedItems);
 
 		/* For DijkstraMap and LOS */
-		rawMap[start.x][start.y] = config.getWall();
-		rawMap[exit.x][exit.y] = config.getWall();
+		final char wall = config.getWall();
+		rawMap[start.x][start.y] = wall;
+		rawMap[exit.x][exit.y] = wall;
 	}
 
 	private T chooseKnownUnseenFow() {
@@ -294,7 +295,7 @@ public class Level<T> implements Serializable {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
-		final IGridConfiguration config = grid.getConfiguration();
+		final IGridConfiguration config = grid.config;
 
 		final List<T> wallsBGColors = colors.getWalls(Layer.BG);
 		final List<T> emptyBGColors = colors.getEmptyBG();
@@ -638,7 +639,7 @@ public class Level<T> implements Serializable {
 	}
 
 	public void destroy(RNG detail, DestroyKind what, int x, int y) {
-		rawMap[x][y] = grid.getConfiguration().terpretni(RawMapSymbol.EMPTY);
+		rawMap[x][y] = grid.config.terpretni(RawMapSymbol.EMPTY);
 		{
 			final ILevelColors<T> levelColors = colorCenter.getLevelColors();
 			if (levelColors != null)
@@ -681,7 +682,7 @@ public class Level<T> implements Serializable {
 		final boolean omniscient = global.omniscient;
 		final boolean telepathic = opts.telepathic;
 
-		final IGridConfiguration gridConfig = grid.getConfiguration();
+		final IGridConfiguration gridConfig = grid.config;
 
 		final T transparent = colorCenter.getTransparent();
 
@@ -916,15 +917,25 @@ public class Level<T> implements Serializable {
 		return 0 < changes;
 	}
 
-	public void deactivateAltar(Altar a) {
+	public void deactivateAltar(RNG detail, Altar a) {
 		final Iterator<AltarAffectedPerlinCells> it = altarAffectedPerlinCells.iterator();
 		while (it.hasNext()) {
 			final AltarAffectedPerlinCells aapc = it.next();
 			final Altar altar = aapc.altar;
 			if (altar == a) {
-				perlinAffectedCells.removeAll(aapc.getAffectedCells());
+				final Set<Coord> affectedCells = aapc.getAffectedCells();
+				final ILevelColors<T> lc = colorCenter.getLevelColors();
+				final List<T> walls = lc == null ? null : lc.getWalls(Layer.BG);
+				if (walls != null) {
+					/* Make cells color normal again */
+					for (Coord c : affectedCells)
+						backgroundColors[c.x][c.y] = detail.getRandomElement(walls);
+				}
+				/* else don't worry */
+				perlinAffectedCells.removeAll(affectedCells);
 				altar.deactivate();
 				it.remove();
+				return;
 			}
 		}
 		Global.log(Tags.GAME, "Could not deactivate this altar: " + a + ". This is a harmless bug.");
@@ -1353,7 +1364,7 @@ public class Level<T> implements Serializable {
 		rmss.add(RawMapSymbol.EMPTY);
 		rmss.add(RawMapSymbol.GRASS);
 
-		final IGridConfiguration config = grid.getConfiguration();
+		final IGridConfiguration config = grid.config;
 
 		final SquidIterator gi = new SquidIterators.VerticalUp(start, width, height);
 		outer: while (gi.hasNext()) {
@@ -1514,6 +1525,7 @@ public class Level<T> implements Serializable {
 				final int x = walkable.x;
 				final int y = walkable.y;
 				monstersWalkables.remove(walkable);
+				rawMap[x][y] = grid.config.getWall();
 				final IStackedGridElements sge = sges[x][y];
 				assert !sge.isWall();
 				final/* @Nullable */Item item;
@@ -1623,7 +1635,7 @@ public class Level<T> implements Serializable {
 					nextPattern: for (PatternKind pk : pks) {
 						final Altar altar = new Altar(ak);
 						final AltarAffectedPerlinCells aapc = new AltarAffectedPerlinCells(pk, center, altar);
-						if (!aapc.affectedsAreValidIn(grid.getConfiguration(), rawMap))
+						if (!aapc.affectedsAreValidIn(grid.config, rawMap))
 							/* Let's try another pattern */
 							continue;
 						for (AltarAffectedPerlinCells hereAlready : altarAffectedPerlinCells) {
@@ -1642,6 +1654,7 @@ public class Level<T> implements Serializable {
 						availables.remove(room);
 						nb -= 1;
 						monstersWalkables.remove(center);
+						rawMap[x][y] = grid.config.getWall();
 						final IStackedGridElements sge = sges[x][y];
 						assert !sge.isWall();
 						final IStackedGridElements.Wall novel = new IStackedGridElements.Wall(
@@ -2100,11 +2113,11 @@ public class Level<T> implements Serializable {
 		}
 
 		protected void initStarSearch(Level<?> encloser) {
-			starSearch = RawMap.astarSearch(encloser.grid.getConfiguration(), encloser.rawMap, waterborn);
+			starSearch = RawMap.astarSearch(encloser.grid.config, encloser.rawMap, waterborn);
 		}
 
 		protected void initDijkstraSearch(Level<?> encloser) {
-			dijsktraMap = RawMap.dijkstraMap(encloser.grid.getConfiguration(), encloser.rawMap, waterborn);
+			dijsktraMap = RawMap.dijkstraMap(encloser.grid.config, encloser.rawMap, waterborn);
 		}
 
 		private void init(Level<?> encloser, boolean starOrDijkstra) {

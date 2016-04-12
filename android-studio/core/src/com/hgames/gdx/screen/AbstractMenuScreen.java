@@ -12,10 +12,13 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
+import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.AnywhereInputProcessor;
 import com.hgames.gdx.HPanelBuilder;
 import com.hgames.gdx.panel.ConcreteTextMenu;
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.IMessages;
 
@@ -56,7 +59,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		drawnNonActing = true;
 
 		final HPanelBuilder hpb = getHPanelBuilder();
-		menu = new ConcreteTextMenu(hpb, sizeManager, hcc) {
+		menu = new ConcreteTextMenu(hpb, hcc, sizeManager.screenWidth, sizeManager.screenHeight) {
 			@Override
 			protected void selectedButton(int idx) {
 				AbstractMenuScreen.this.selectedButton(idx);
@@ -75,16 +78,14 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 			menu.setMainFont(cellSize);
 			assert menu.helpFont != null;
 		}
-		postPanelBuildHook();
 		stage = buildStage();
 		final ScrollPane master = menu.getMasterGroup();
 		stage.addActor(master);
 		final VerticalGroup group = menu.getGroup();
 		group.align(Align.center);
-		master.setSize(sizeManager.screenWidth, sizeManager.screenHeight);
 		master.layout();
 
-		group.setSize(sizeManager.screenWidth, sizeManager.screenHeight);
+		// group.setSize(sizeManager.screenWidth, sizeManager.screenHeight);
 
 		group.addListener(new InputListener() {
 			@Override
@@ -105,19 +106,16 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 
 		menu.prepare();
 
-		stage.setKeyboardFocus(group);
+		postPanelBuildHook();
 
+		stage.setKeyboardFocus(master);
+
+		Global.logIfDebug(Tags.INFOS,
+				"[" + getClass().getSimpleName() + "] Setting the stage as the input processor");
 		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
 
 		stage.draw();
 		menu.drawHelpTip(stage.getBatch(), global.messages, true);
-	}
-
-	@Override
-	public void resume() {
-		// XXX CH Useless for dekstop and GWT. Was useful for Android ?
-		// if (buttonsPanel != null)
-		// buttonsPanel.putAll(false, true);
 	}
 
 	/**
@@ -146,7 +144,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	 * displaying it.
 	 */
 	protected void postPanelBuildHook() {
-		final ScrollPane master = menu.getMasterGroup();
+		final WidgetGroup master = menu.getMasterGroup();
 		final Direction d = getSlidingDirection();
 		if (d != null && d != Direction.NONE) {
 			switch (d) {
@@ -154,13 +152,13 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 				master.setPosition(-sizeManager.screenWidth, 0);
 				break;
 			case UP:
-				master.setPosition(sizeManager.leftMargin, -sizeManager.screenHeight);
+				master.setPosition(0, -sizeManager.screenHeight);
 				break;
 			case LEFT:
 				master.setPosition(sizeManager.screenWidth, 0);
 				break;
 			case DOWN:
-				master.setPosition(sizeManager.leftMargin, sizeManager.screenHeight);
+				master.setPosition(0, sizeManager.screenHeight);
 				break;
 			case DOWN_LEFT:
 			case DOWN_RIGHT:
@@ -169,14 +167,12 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 			case UP_RIGHT:
 				throw Utils.newUnmatchedISE(d);
 			}
-			master.addAction(
-					Actions.sequence(Actions.moveTo(sizeManager.leftMargin, sizeManager.botMargin, 0.5f),
-							Actions.run(new Runnable() {
-								@Override
-								public void run() {
-									AbstractMenuScreen.this.acting = false;
-								}
-							})));
+			master.addAction(Actions.sequence(Actions.moveTo(0, 0, 0.5f), Actions.run(new Runnable() {
+				@Override
+				public void run() {
+					AbstractMenuScreen.this.acting = false;
+				}
+			})));
 		}
 	}
 

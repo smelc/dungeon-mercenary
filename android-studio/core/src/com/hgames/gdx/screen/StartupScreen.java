@@ -55,7 +55,7 @@ public class StartupScreen extends AbstractMenuScreen {
 	@Override
 	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(3);
-		final Color color = hcc.getDefaultTextColor();
+		final Color color = hcc.getInGameMenusDefaultTextColor();
 		result.add(new IColoredString.Impl<Color>(loadSave ? msgs.continue_() : msgs.newGame(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.language(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.credits(), color));

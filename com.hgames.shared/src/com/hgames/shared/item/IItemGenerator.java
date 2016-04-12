@@ -78,7 +78,7 @@ public interface IItemGenerator {
 
 			final IArmor.ArmorKind ak = stable.getRandomElement(IArmor.ArmorKind.getAll(got));
 			final IRunics runics = getRunics0(stable, ak.getRunicsLikeliness());
-			final IArmor result = new IArmor.Impl(ak, runics);
+			final IArmor result = new IArmor.Impl(ak, runics, false);
 			return runics == null ? result : (IArmor) result.addRunics(runics);
 		}
 
@@ -93,7 +93,7 @@ public interface IItemGenerator {
 				final float lowChance = bucket * lowSize;
 				sk = (roll <= 33 + lowChance) ? ShieldKind.LIGHT_WOOD_SHIELD : ShieldKind.HEAVY_METAL_SHIELD;
 			}
-			return new Shield.Impl(sk, getRunics0(stable, sk.getRunicsLikeliness()));
+			return new Shield.Impl(sk, getRunics0(stable, sk.getRunicsLikeliness()), false);
 		}
 
 		/**

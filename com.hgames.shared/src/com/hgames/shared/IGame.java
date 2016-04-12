@@ -67,6 +67,14 @@ public interface IGame<T> {
 	 */
 	public boolean isPlayerTurn();
 
+	/**
+	 * Callback to do after a player's turn. This method takes care of checking
+	 * if {@code player} is still alive.
+	 * 
+	 * @param player
+	 */
+	public void rightAfterPlayerTurn(IAnimateElement player);
+
 	public IGameMenusManager getMenusManager();
 
 	public KeysInterpretation getKeysInterpretation();

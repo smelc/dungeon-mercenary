@@ -80,9 +80,6 @@ public class Global {
 			// this.messages = new GermanMessages();
 			this.messages = new EnglishMessages();
 			break;
-		default:
-			log(Tags.INFOS, "Unsupported language: " + l);
-			break;
 		}
 
 		log(Tags.INFOS, "Set language to " + l.name());

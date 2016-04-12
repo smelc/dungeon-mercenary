@@ -2,6 +2,8 @@ package com.hgames.shared.item;
 
 import java.util.List;
 
+import com.hgames.shared.item.IRunic.RunicKind;
+
 /**
  * Interface for objets whose {@link Item#eligibleToReceiveRunics()} returns
  * {@code true}.
@@ -21,5 +23,34 @@ public interface ItemWithRunics extends Item {
 	 * @return The runics that {@code this} contains in a stable order.
 	 */
 	public List<IRunic> getOrderedRunics(boolean includeVanilla);
+
+	/**
+	 * @param rk
+	 * @return A variant of {@code this} where the runic with kind {@code rk}
+	 *         (if any) has seen its level changed.
+	 */
+	public ItemWithRunics changeRunicKindLevel(RunicKind rk, int variation);
+
+	/**
+	 * @param runics
+	 * @return A variant of {@code this} where {@code runics} have been set.
+	 */
+	public ItemWithRunics setRunics(IRunics runics);
+
+	/**
+	 * @return A variant of this item that is cursed.
+	 */
+	public ItemWithRunics curse();
+
+	/**
+	 * @return Whether this item is cursed.
+	 */
+	public boolean isCursed();
+
+	/**
+	 * @return The number of runics on {@code this}. Does not count the vanilla
+	 *         runic.
+	 */
+	public int nbRunics();
 
 }

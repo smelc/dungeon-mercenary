@@ -6,6 +6,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.gdx.GDXGame;
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.IMessages;
 
@@ -37,7 +39,7 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 	@Override
 	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
 		final List<IColoredString<Color>> result = Utils.newArrayListWithCapacity(3);
-		final Color c = hcc.getDefaultTextColor();
+		final Color c = hcc.getInGameMenusDefaultTextColor();
 		result.add(new IColoredString.Impl<Color>(msgs.resume(), c));
 		if (ipd.canSave()) {
 			result.add(new IColoredString.Impl<Color>(msgs.saveAndQuit(), c));
@@ -53,6 +55,14 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 	}
 
 	@Override
+	protected void postPanelBuildHook() {
+		super.postPanelBuildHook();
+
+		/* Focus on 'resume' */
+		menu.focusIndex = 0;
+	}
+
+	@Override
 	public void dispose() {
 		if (disposed)
 			return;
@@ -60,8 +70,16 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 		disposed = true;
 
 		if (menu != null) {
-			stage.getActors().removeValue(menu.getMasterGroup(), true);
+			final boolean rmed = stage.getActors().removeValue(menu.getMasterGroup(), true);
+			assert rmed;
+			Global.logIfDebug(Tags.INPUT,
+					"[" + getClass().getSimpleName() + "] Setting the game as the input processor");
 			Gdx.input.setInputProcessor(game.getInputProcessor());
+			if (stage != null) {
+				Global.logIfDebug(Tags.INPUT,
+						"[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null");
+				stage.setKeyboardFocus(null);
+			}
 		}
 	}
 

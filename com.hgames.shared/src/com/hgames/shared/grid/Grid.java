@@ -69,7 +69,7 @@ public class Grid implements Serializable {
 	/** Computed in {@link #init()}. */
 	protected transient Set<Coord> doors;
 
-	protected final IGridConfiguration config;
+	public final IGridConfiguration config;
 
 	/**
 	 * The distance to which torches light in the corresponding level.
@@ -173,13 +173,6 @@ public class Grid implements Serializable {
 	 */
 	public double[][] getAStarSearchMap() {
 		return aStarSearchMap;
-	}
-
-	/**
-	 * @return The configuration.
-	 */
-	public IGridConfiguration getConfiguration() {
-		return config;
 	}
 
 	/**

@@ -27,7 +27,6 @@ import com.hgames.gdx.screen.GameScreen;
 import com.hgames.gdx.screen.GameScreen.ScreenKind;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
-import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.KeysInterpretation;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
@@ -48,11 +47,11 @@ import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.gdx.LinesPanel;
 import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidgrid.gui.gdx.Filters;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
+import squidpony.squidgrid.gui.gdx.LinesPanel;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
 import squidpony.squidgrid.gui.gdx.TextPanel;
@@ -321,7 +320,8 @@ public final class GDXGame extends Game<Color> {
 
 		final boolean consume = super.tryMove(e, d);
 
-		if (player && consume && !e.isDead())
+		if (player && consume)
+			/* This method checks if 'player' is dead */
 			rightAfterPlayerTurn(e);
 		/*
 		 * else if it's not a monster, the scheduler is affected differently by
@@ -331,7 +331,10 @@ public final class GDXGame extends Game<Color> {
 		return consume;
 	}
 
+	@Override
 	public void rightAfterPlayerTurn(IAnimateElement player) {
+		if (player.isDead())
+			return;
 		scheduler.popAndReschedulePlayerTurn();
 		if (!scheduler.isPlayerTurnNext())
 			scheduler.playBeforePlayerTurn();
@@ -379,7 +382,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public IGameMenusManager getMenusManager() {
+	public MenusManager getMenusManager() {
 		return menus;
 	}
 

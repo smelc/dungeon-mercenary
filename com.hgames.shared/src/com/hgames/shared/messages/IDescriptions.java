@@ -1,20 +1,47 @@
 package com.hgames.shared.messages;
 
+import java.util.Collections;
 import java.util.List;
 
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.IArmor;
+import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Potion;
+import com.hgames.shared.item.Shield;
 
 import squidpony.panel.IColoredString;
 
 /**
  * The descriptions of items. All implementation should extend {@link Skeleton}.
  * 
+ * <p>
+ * In methods of this interface, the returned lists give the lines of the
+ * descriptions. Hence if you want to insert a new line, add an empty
+ * {@link IColoredString} into the result. You do not need to worry about
+ * wrapping/justifying, the caller does it (obviously).
+ * </p>
+ * 
  * @author smelC
  */
 public interface IDescriptions {
 
+	/**
+	 * @param ae
+	 * @param ak
+	 * @return THe descriptions of {@code ak}.
+	 */
+	public List<IColoredString<IColor>> describe(IAnimateElement ae, AltarKind ak);
+
+	/**
+	 * @param ae
+	 * @param i
+	 * @return The description of {@code i}
+	 */
 	public List<IColoredString<IColor>> describe(IAnimateElement ae, Item i);
 
 	/**
@@ -42,6 +69,40 @@ public interface IDescriptions {
 		 * describing the current object.
 		 */
 		public static final IColor POSITIVE = DURATION;
+
+		@Override
+		public final List<IColoredString<IColor>> describe(IAnimateElement ae, Item i) {
+			/* This implementation, to force subclassers to split their code */
+			switch (i.getItemKind()) {
+			case ARMOR:
+				return describeArmor(ae, (IArmor) i);
+			case BOMB:
+				return describeBomb(ae, (Bomb) i);
+			case POTION:
+				return describePotion(ae, (Potion) i);
+			case RUNIC:
+				/*
+				 * Runics should not make it to the inventory, hence they cannot
+				 * be described: nothing to do
+				 */
+				return Collections.emptyList();
+			case SHIELD:
+				return describeShield(ae, (Shield) i);
+			case WEAPON:
+				return describeWeapon(ae, (IWeapon) i);
+			}
+			throw Utils.newUnmatchedISE(i.getItemKind());
+		}
+
+		protected abstract List<IColoredString<IColor>> describeArmor(IAnimateElement ae, IArmor a);
+
+		protected abstract List<IColoredString<IColor>> describeBomb(IAnimateElement ae, Bomb b);
+
+		protected abstract List<IColoredString<IColor>> describePotion(IAnimateElement ae, Potion p);
+
+		protected abstract List<IColoredString<IColor>> describeShield(IAnimateElement ae, Shield s);
+
+		protected abstract List<IColoredString<IColor>> describeWeapon(IAnimateElement ae, IWeapon w);
 
 	}
 

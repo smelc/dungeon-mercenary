@@ -11,7 +11,7 @@ import com.hgames.shared.item.Item.ItemCategory;
 import squidpony.squidmath.RNG;
 
 /**
- * Class containing instances of weapons. You should {@link IWeapon#clone()}
+ * Class containing instances of weapons. You should {@link IWeapon#deepClone()}
  * them when getting an instance.
  * 
  * @author smelC
@@ -24,25 +24,25 @@ public class Weapons {
 	 */
 	/** Damages: 6 + 1D3 = 7-9, parry: -1 */
 	public static final IWeapon AXE = new IWeapon.Impl(IWeapon.WeaponKind.AXE,
-			new IWeaponDamage.Dices(6, 3, 1), -1, true);
+			new IWeaponDamage.Dices(6, 3, 1), -1, null, false);
 	/** Damages: 2 + 1D2 = 3-4, parry: 0 */
 	public static final IWeapon DAGGER = new IWeapon.Impl(IWeapon.WeaponKind.DAGGER,
-			new IWeaponDamage.Dices(2, 2, 1), 0, true);
+			new IWeaponDamage.Dices(2, 2, 1), 0, null, false);
 	/** Damages: 6 + 1D3 = 7-9, parry: -1 */
 	public static final IWeapon FALCHION = new IWeapon.Impl(IWeapon.WeaponKind.FALCHION,
-			new IWeaponDamage.Dices(1, 6, 1), 0, true);
+			new IWeaponDamage.Dices(1, 6, 1), 0, null, false);
 	/** Damages: 11 + 1D5 = 12-17, parry: -2 */
 	public static final IWeapon GREAT_AXE = new IWeapon.Impl(IWeapon.WeaponKind.GREAT_AXE,
-			new IWeaponDamage.Dices(11, 5, 1), -2, true);
+			new IWeaponDamage.Dices(11, 5, 1), -2, null, false);
 	/** Damages: 12 + 1D8 = 13-20, parry: 0 */
 	public static final IWeapon HAMMER = new IWeapon.Impl(IWeapon.WeaponKind.HAMMER,
-			new IWeaponDamage.Dices(12, 8, 1), 0, true);
+			new IWeaponDamage.Dices(12, 8, 1), 0, null, false);
 	/** Damages: 14 + 1D10 = 15-24, parry: 0 */
 	public static final IWeapon WARHAMMER = new IWeapon.Impl(IWeapon.WeaponKind.WARHAMMER,
-			new IWeaponDamage.Dices(14, 10, 1), 0, true);
+			new IWeaponDamage.Dices(14, 10, 1), 0, null, false);
 	/** Damages: 5 + 1D3 = 6-8, parry: 1 */
 	public static final IWeapon SWORD = new IWeapon.Impl(IWeapon.WeaponKind.SWORD,
-			new IWeaponDamage.Dices(6, 3, 1), 1, true);
+			new IWeaponDamage.Dices(6, 3, 1), 1, null, false);
 
 	/**
 	 * Weapons that characters can wield.
@@ -96,7 +96,7 @@ public class Weapons {
 	 *         initialized.
 	 */
 	public static IWeapon getRandom(RNG rng) {
-		return rng.getRandomElement(ALL_WIELDABLE_WEAPONS).clone();
+		return rng.getRandomElement(ALL_WIELDABLE_WEAPONS).deepClone();
 	}
 
 	/**
@@ -108,11 +108,11 @@ public class Weapons {
 	public static IWeapon getRandom(RNG rng, ItemCategory c) {
 		switch (c) {
 		case HEAVY:
-			return rng.getRandomElement(ALL_HEAVY_WEAPONS).clone();
+			return rng.getRandomElement(ALL_HEAVY_WEAPONS).deepClone();
 		case LIGHT:
-			return rng.getRandomElement(ALL_LIGHT_WEAPONS).clone();
+			return rng.getRandomElement(ALL_LIGHT_WEAPONS).deepClone();
 		case MIDDLE:
-			return rng.getRandomElement(ALL_MIDDLE_WEAPONS).clone();
+			return rng.getRandomElement(ALL_MIDDLE_WEAPONS).deepClone();
 		}
 		throw Utils.newUnmatchedISE(c);
 	}
@@ -121,8 +121,8 @@ public class Weapons {
 	 * @param iwd
 	 * @return A runics less, parry less weapon.
 	 */
-	public static IWeapon newRunicsLessMonsterNoParryWeapon(IWeaponDamage iwd) {
-		return new IWeapon.Impl(IWeapon.WeaponKind.MONSTER_ONLY, iwd, 0, false, null);
+	public static IWeapon newRunicsLessMonsterNoParryWeapon(IWeaponDamage iwd, boolean isCursed) {
+		return new IWeapon.Impl(IWeapon.WeaponKind.MONSTER_ONLY, iwd, 0, null, isCursed);
 	}
 
 	/**
@@ -133,8 +133,9 @@ public class Weapons {
 	 *            The runic's level
 	 * @return A parry less weapon with one runic
 	 */
-	public static IWeapon newSingleRunicMonsterNoParryWeapon(IWeaponDamage iwd, RunicKind kind, int level) {
-		final IWeapon w = newRunicsLessMonsterNoParryWeapon(iwd);
+	public static IWeapon newSingleRunicMonsterNoParryWeapon(IWeaponDamage iwd, RunicKind kind, int level,
+			boolean isCursed) {
+		final IWeapon w = newRunicsLessMonsterNoParryWeapon(iwd, isCursed);
 		return (IWeapon) w.addRunics(new IRunics.Impl(new IRunic.Impl(level, kind)));
 	}
 

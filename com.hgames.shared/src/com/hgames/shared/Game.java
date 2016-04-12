@@ -13,6 +13,7 @@ import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
+import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IInanimateElement;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
@@ -240,7 +241,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				switch (ik) {
 				case ALTAR: {
 					if (player) {
-
+						final Altar altar = bimr.w.ge.getAltar();
+						if (altar.isActive()) {
+							final IGameMenusManager mm = getMenusManager();
+							mm.openAltarMenu(element, altar);
+						} else {
+							writeInInfoPanel(global.messages.bumpIntoAltar(altar), null);
+							return false;
+						}
 					} else
 						Global.log(Tags.GAME, element + " is bumping into this altar: " + bimr.w.ge.getAltar()
 								+ ". This is harmless but this likely means the AI is wrong");

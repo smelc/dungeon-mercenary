@@ -9,6 +9,8 @@ import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.hgames.gdx.AnywhereInputProcessor;
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.IMessages;
 
@@ -79,6 +81,7 @@ public abstract class AbstractSquidMenuScreen extends AbstractScreen<Color> {
 		stage = buildStage();
 		stage.addActor(buttonsPanel);
 		final InputProcessor pi = buttonsPanel.putAll(false, /* see below */ false);
+		Global.logIfDebug(Tags.INFOS, "Setting " + buttonsPanel + " as the input processor");
 		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), pi));
 		stage.draw();
 		/* Must be done after 'draw()' */

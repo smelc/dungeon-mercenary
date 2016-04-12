@@ -7,8 +7,10 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.BitmapFont.BitmapFontData;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -30,12 +32,65 @@ import squidpony.squidgrid.gui.gdx.UIUtil;
 import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
 
 /**
+ * A menu for text buttons such as the one on the right of this
+ * <a href="https://twitter.com/hgamesdev/status/715220643155935234">tweet</a>.
+ * 
+ * <p>
+ * This menu supports scrolling (untested for now), keyboard shortcuts (both for
+ * individual buttons and for arrows/pads).
+ * </p>
+ * 
+ * <p>
+ * The usual way to use this menu is as follows:
+ * 
+ * <pre>
+ * final TextMenu<Color> menu = new TextMenu(font, new GDXMarkup()) {
+ * 
+ * 	&#64;Override
+ * 	protected void selectedButton(int i) {
+ * 		if (i == 0)
+ * 			start();
+ * 		else if (i == 1)
+ * 			save();
+ * 		else if (i == 2)
+ * 			quite();
+ * 		else
+ * 			shouldNotHappen();
+ * 	}
+ * 
+ * };
+ * menu.addButton(IColoredString.Impl.create("start", null));
+ * menu.addButton(IColoredString.Impl.create("save", null));
+ * menu.addButton(IColoredString.Impl.create("quit", null));
+ * 
+ * final ScrollPane master = menu.getMasterGroup();
+ * stage.addActor(master);
+ * master.setSize(..., ...); <- use screen size if you want full screen. See ScrollPane's documentation
+ *                              about why we set the master's size, and not the size of menu.getGroup()
+ * master.layout();
+ * 
+ * menu.prepare();
+ * 
+ * stage.setKeyboardFocus(master);
+ * Gdx.input.setInputProcessor(stage);
+ * stage.draw();
+ * </pre>
+ * </p>
+ * 
+ * <p>
+ * You should use {@link #getGroup()} and {@link #getMasterGroup()} to tune
+ * internal things to your liking.
+ * </p>
+ * 
  * @author smelC
  */
 @SquidLibCandidate
 public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 
-	/** Should be set before calling {@link #prepare()}. */
+	/**
+	 * Should be set before calling {@link #prepare()}. You should likely set
+	 * this font using {@link #setFont(BitmapFont)}.
+	 */
 	public /* @Nullable */ BitmapFont font;
 
 	protected final ScrollPane scrollPane;
@@ -46,6 +101,9 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 	 */
 	public CornerStyle cornerStyle = CornerStyle.ROUNDED;
 
+	/** Whether to use 'vim' shortcuts (h/j). */
+	public boolean vimShortcuts = true;
+
 	private /* @Nullable */ ShapeRenderer renderer;
 
 	public TextMenu(/* @Nullable */ BitmapFont font, /* @Nullable */ IMarkup<T> markup) {
@@ -53,10 +111,29 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 
 		this.font = font;
 
-		this.group = new VerticalGroup();
+		this.group = new VerticalGroup() {
+			@Override
+			public void draw(Batch batch, float parentAlpha) {
+				if (bgColor != null) {
+					batch.end();
+					/* Draw the background */
+					final ShapeRenderer sr = getRenderer();
+					UIUtil.drawRectangle(sr, group.getX(), group.getY(), group.getWidth(), group.getHeight(),
+							ShapeType.Filled, bgColor);
+					batch.begin();
+				}
+
+				super.draw(batch, parentAlpha);
+			}
+		};
 		this.scrollPane = new ScrollPane(group);
 
-		this.yMarginOffset = font == null ? 0 : font.getDescent();
+		/*
+		 * This alone (no 'pad*' in 'prepare()) gives the good looking result,
+		 * but the mouse click area doesn't exactly cover the button (set debug
+		 * on TextButton to see that)
+		 */
+		// this.yMarginOffset = font == null ? 0 : font.getDescent();
 	}
 
 	@Override
@@ -88,7 +165,6 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 	 */
 	public void setFont(BitmapFont font) {
 		this.font = font;
-		this.yMarginOffset = font.getDescent();
 	}
 
 	@Override
@@ -97,25 +173,31 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 			throw new IllegalStateException(
 					"The font must be set before calling " + getClass().getSimpleName() + "::prepare()");
 
+		final BitmapFontData fdata = font.getData();
+
 		if (markup != null)
-			font.getData().markupEnabled |= true;
+			fdata.markupEnabled |= true;
 
 		int buttonIndex = -1;
+
 		for (IColoredString<T> button : buttons) {
 			buttonIndex++;
 			final int fbuttonIndex = buttonIndex;
 			/* This handles creation of bindings */
 			final String text = computeText(buttonIndex, button);
-			final Actor a = new TextButton(text, buildTextButtonStyle()) {
+			final TextButton a = new TextButton(text, buildTextButtonStyle()) {
 				@Override
 				public void draw(Batch batch, float parentAlpha) {
+					final Matrix4 m = batch.getTransformMatrix();
 					batch.end();
 					if (insideButtonBGColor != null) {
 						if (renderer == null)
-							renderer = buildRenderer();
+							renderer = getRenderer();
+						renderer.setTransformMatrix(m);
 						renderer.begin(ShapeType.Filled);
 						renderer.setColor(insideButtonBGColor);
-						renderer.rect(getX(), getY() + 1 + yMarginOffset, getWidth(), getHeight());
+						UIUtil.drawRectangle(renderer, getX(), getY() + yMarginOffset, getWidth(),
+								getHeight(), ShapeType.Filled, insideButtonBGColor);
 						renderer.end();
 					}
 					{
@@ -125,13 +207,21 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 								marginColor = focusColor;
 							else
 								marginColor = buttonsMarginColor;
-							drawMarginsAround(this, marginColor);
+							drawMarginsAroundButton(this, marginColor, m);
 						}
 					}
 					batch.begin();
 					super.draw(batch, parentAlpha);
 				}
 			};
+			/*
+			 * For the mouse listener to cover the whole background (and a bit
+			 * of the top margin :-(). I can't get a better result.
+			 */
+			a.padBottom(-fdata.descent);
+			a.padTop(fdata.descent);
+			/* To see what I mean in the previous comment: */
+			// a.setDebug(true);
 			a.addListener(new InputListener() {
 				@Override
 				public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
@@ -144,12 +234,11 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 					assert button == Input.Buttons.LEFT || button == Input.Buttons.FORWARD;
 					selectedButton(fbuttonIndex);
 				}
-
 			});
 			this.group.addActor(a);
 		}
 
-		this.group.addListener(new InputListener() {
+		this.scrollPane.addListener(new InputListener() {
 
 			@Override
 			public boolean keyUp(InputEvent event, int keycode) {
@@ -171,10 +260,12 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 			@Override
 			public boolean keyTyped(InputEvent event, char character) {
 				if (focusColor != null && buttonsMarginColor != null && 0 <= focusIndex) {
-					if (character == 'k')
-						handleDirection(MoveKind.UP);
-					else if (character == 'j')
-						handleDirection(MoveKind.DOWN);
+					if (vimShortcuts) {
+						if (character == 'k')
+							handleDirection(MoveKind.UP);
+						else if (character == 'j')
+							handleDirection(MoveKind.DOWN);
+					}
 				}
 
 				if (shortcuts == null)
@@ -224,8 +315,13 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 								/* Can do it */
 								focusIndex = newFocus;
 								/* Unfocus */
-								drawMarginsAround(children.items[oldFocus], buttonsMarginColor);
-								drawMarginsAround(children.items[newFocus], focusColor);
+								/*
+								 * No matrix, means this is broken if this
+								 * happens during stage.act() caused by a move.
+								 * If you do that, well, you're on your own.
+								 */
+								drawMarginsAroundButton(children.items[oldFocus], buttonsMarginColor, null);
+								drawMarginsAroundButton(children.items[newFocus], focusColor, null);
 								return true;
 							} else {
 								Global.log(Tags.MENUS,
@@ -362,8 +458,6 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 
 		final float height = group.getHeight();
 
-		scrollPane.setSize(width, height);
-
 		final int nbb = buttons.size();
 		float requiredHeight = nbb * getFontHeight();
 		requiredHeight += buttonMargin * 2 * nbb;
@@ -380,12 +474,13 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 		group.padBottom(pad);
 	}
 
-	protected void drawMarginsAround(Actor a, T color) {
+	protected void drawMarginsAroundButton(Actor a, T color, /* @Nullable */Matrix4 transformMatrix) {
 		if (color == null)
 			return;
-		if (renderer == null)
-			renderer = buildRenderer();
-		UIUtil.drawMarginsAround(renderer, a.getX(), a.getY() + yMarginOffset, a.getWidth(), a.getHeight(),
+		final ShapeRenderer sr = getRenderer();
+		if (transformMatrix != null)
+			sr.setTransformMatrix(transformMatrix);
+		UIUtil.drawMarginsAround(sr, a.getX(), a.getY() + yMarginOffset, a.getWidth(), a.getHeight(),
 				buttonMargin, color, cornerStyle, 1f, 1f);
 	}
 
@@ -393,7 +488,9 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 		final char lc = Character.toLowerCase(c);
 		if (unbindable != null && unbindable.contains(lc))
 			return false;
-		return Character.isLetter(lc);
+		if (vimShortcuts && c == 'k' || c == 'j')
+			return false;
+		return Character.isLetter(lc) || Character.isDigit(lc);
 	}
 
 	/**
@@ -437,6 +534,12 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 
 	protected float getFontHeight() {
 		return font.getLineHeight();
+	}
+
+	protected ShapeRenderer getRenderer() {
+		if (renderer == null)
+			renderer = buildRenderer();
+		return renderer;
 	}
 
 	protected ShapeRenderer buildRenderer() {

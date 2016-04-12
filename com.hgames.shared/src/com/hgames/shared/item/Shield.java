@@ -22,12 +22,6 @@ public interface Shield extends Item, ItemWithRunics {
 	public ShieldKind getShieldKind();
 
 	/**
-	 * @return The number of runics on this weapon. Does not count the vanilla
-	 *         runic.
-	 */
-	public int nbRunics();
-
-	/**
 	 * @author smelC
 	 */
 	public static enum ShieldKind {
@@ -70,40 +64,20 @@ public interface Shield extends Item, ItemWithRunics {
 	/**
 	 * @author smelC
 	 */
-	public class Impl extends Item.Skeleton implements Shield {
+	public class Impl extends Item.SkeletonWithRunics implements Shield {
 
 		protected final ShieldKind shieldKind;
 
-		protected final/* @Nullable */IRunics runics;
-
 		private static final long serialVersionUID = -5604242722171043515L;
 
-		public Impl(ShieldKind shieldKind, /* @Nullable */IRunics runics) {
+		public Impl(ShieldKind shieldKind, /* @Nullable */IRunics runics, boolean cursed) {
+			super(runics, cursed);
 			this.shieldKind = shieldKind;
-			this.runics = runics;
 		}
 
 		@Override
 		public char toDraw() {
 			return '●';
-		}
-
-		@Override
-		public boolean eligibleToReceiveRunics() {
-			return true;
-		}
-
-		@Override
-		public/* @Nullable */IRunics getRunics() {
-			return runics;
-		}
-
-		@Override
-		public Shield addRunics(IRunics runics) {
-			if (this.runics == null)
-				return new Impl(shieldKind, runics);
-			else
-				return new Impl(shieldKind, this.runics.addRunics(runics));
 		}
 
 		@Override
@@ -143,13 +117,18 @@ public interface Shield extends Item, ItemWithRunics {
 		}
 
 		@Override
-		public int nbRunics() {
-			return runics == null ? 0 : Utils.size(runics.getNonVanillaRunics());
+		public boolean shouldAutoPick() {
+			return true;
 		}
 
 		@Override
-		public boolean shouldAutoPick() {
-			return true;
+		public Shield curse() {
+			return isCursed ? this : new Impl(shieldKind, runics, true);
+		}
+
+		@Override
+		public Shield setRunics(IRunics r) {
+			return new Impl(shieldKind, r, isCursed);
 		}
 
 		@Override
@@ -160,6 +139,8 @@ public interface Shield extends Item, ItemWithRunics {
 				result.append(" ");
 				result.append(runics.toString());
 			}
+			if (isCursed)
+				result.append(" (cursed)");
 			return result.toString();
 		}
 

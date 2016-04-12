@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.Array;
 import com.hgames.gdx.panel.AddRunicPanel;
+import com.hgames.gdx.panel.AltarPanel;
 import com.hgames.gdx.panel.ChooseBoostRunicDestinationPanel;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.UnequipPanel;
@@ -18,6 +19,7 @@ import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Inventory;
@@ -49,6 +51,21 @@ public class MenusManager implements IGameMenusManager {
 
 	MenusManager(GDXGame game) {
 		this.game = game;
+	}
+
+	@Override
+	public void openAltarMenu(IAnimateElement player, Altar altar) {
+		if (!altar.isActive()) {
+			Global.log(Tags.GAME, "Trying to open the altar menu on an inactive altar: " + altar
+					+ ". Not doing it. This is an harmless bug.");
+			return;
+		}
+
+		if (extraPanel != null)
+			/* Weird */
+			return;
+
+		layoutExtraButtonsPanelAtMapTopWhat(new AltarPanel(game, player, altar), true, true);
 	}
 
 	@Override
@@ -123,7 +140,12 @@ public class MenusManager implements IGameMenusManager {
 				if (i == 0) {
 					/* Resume */
 					/* Delete this panel */
-					extraScreen.dispose();
+					if (extraScreen != null) {
+						/* I need that since the new menus. Update: should be fixed now. */
+						Global.log(Tags.MENUS,
+								"RSQS receiving an input while AbstractMenuScreen disposed it already. This is an harmless bug.");
+						extraScreen.dispose();
+					}
 					MenusManager.this.extraScreen = null;
 					/* Redraw screen */
 					MenusManager.this.game.putAll(true);
@@ -239,6 +261,11 @@ public class MenusManager implements IGameMenusManager {
 	}
 
 	@Override
+	public void closeAltarMenu() {
+		clearExtraPanel();
+	}
+
+	@Override
 	public void closeInventory() {
 		clearExtraPanel();
 	}
@@ -284,6 +311,9 @@ public class MenusManager implements IGameMenusManager {
 		/* Generic stuff */
 		actors.removeValue(extraPanel, true);
 		Global.log(Tags.MENUS, "Closing " + extraPanel);
+
+		Global.logIfDebug(Tags.INPUT,
+				"[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null");
 		game.stage.setKeyboardFocus(null);
 
 		extraPanel = null;
@@ -300,8 +330,11 @@ public class MenusManager implements IGameMenusManager {
 		Global.log(SquidTags.LAYOUT, "Adding actor: " + extraPanel);
 		game.stage.addActor(extraPanel);
 
-		if (takeFocus)
+		if (takeFocus) {
+			Global.logIfDebug(Tags.INPUT,
+					"[" + getClass().getSimpleName() + "] Giving stage keyboard focus to " + bp);
 			game.stage.setKeyboardFocus(bp);
+		}
 
 		/*
 		 * Do not put margins yet, because 'bp' position isn't set (see call to
@@ -321,8 +354,11 @@ public class MenusManager implements IGameMenusManager {
 		Global.log(SquidTags.LAYOUT, "Adding actor: " + extraPanel);
 		game.stage.addActor(extraPanel);
 
-		if (takeFocus)
+		if (takeFocus) {
+			Global.logIfDebug(Tags.INPUT,
+					"[" + getClass().getSimpleName() + "] Giving stage keyboard focus to " + tp);
 			game.stage.setKeyboardFocus(tp);
+		}
 
 		final int w = tp.getGridWidth();
 		final int h = tp.getGridHeight();

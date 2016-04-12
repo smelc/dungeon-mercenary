@@ -56,7 +56,7 @@ public class Inventory implements Serializable {
 	 * This hand is sometimes referred as the 'left' hand.
 	 * </p>
 	 */
-	protected/* @Nullable */Item secondHand;
+	protected/* @Nullable */ItemWithRunics secondHand;
 
 	protected/* @Nullable */IArmor wornArmor;
 
@@ -109,6 +109,30 @@ public class Inventory implements Serializable {
 
 	public/* @Nullable */IWeapon getSecondWieldedWeapon() {
 		return secondHand instanceof IWeapon ? (IWeapon) secondHand : null;
+	}
+
+	/**
+	 * @return All weapons in {@code this}.
+	 */
+	public List<IWeapon> getWeapons() {
+		final List<IWeapon> result = new ArrayList<>();
+		for (IWeapon w : weapons) {
+			if (w != null)
+				result.add(w);
+		}
+		return result;
+	}
+
+	public List<ItemWithRunics> getEquippedItems() {
+		final List<ItemWithRunics> result = new ArrayList<>(3);
+		if (firstHand != null)
+			result.add(firstHand);
+		if (secondHand != null)
+			/* Correct, because IWeapon and Shield are ItemWithRunics */
+			result.add(secondHand);
+		if (wornArmor != null)
+			result.add(wornArmor);
+		return result;
 	}
 
 	public boolean isFirstHandFree() {
@@ -232,7 +256,7 @@ public class Inventory implements Serializable {
 			if (add(shields, (Shield) item)) {
 				if (secondHand == null) {
 					/* Equip automatically */
-					secondHand = item;
+					secondHand = (ItemWithRunics) item;
 					/* Added and equipped on left hand */
 					return new InventoryAddResult.Impl(true, true, false, true);
 				} else
@@ -252,12 +276,26 @@ public class Inventory implements Serializable {
 	 * @param novel
 	 */
 	public void replace(Item inThere, Item novel) {
+		switch (inThere.getItemKind()) {
+		case ARMOR:
+		case SHIELD:
+		case WEAPON:
+			break;
+		case BOMB:
+		case POTION:
+		case RUNIC:
+			Global.log(Tags.GAME, "Unsupported call to " + getClass().getSimpleName() + "::replace"
+					+ " with a " + inThere.getItemKind());
+			return;
+		}
+
 		substAll(weapons, inThere, novel);
 		substAll(armors, inThere, novel);
+		substAll(shields, inThere, novel);
 		if (firstHand == inThere)
 			firstHand = (IWeapon) novel;
 		if (secondHand == inThere)
-			secondHand = novel;
+			secondHand = (ItemWithRunics) novel;
 		if (wornArmor == inThere)
 			wornArmor = (IArmor) novel;
 	}
@@ -321,7 +359,7 @@ public class Inventory implements Serializable {
 			}
 
 			if (secondHand == null) {
-				secondHand = i;
+				secondHand = (ItemWithRunics) i;
 				return true;
 			} else {
 				Global.log(Tags.GAME, "Cannot equip a shield while left hand holds something");
@@ -346,7 +384,7 @@ public class Inventory implements Serializable {
 			}
 
 			if (secondHand == null) {
-				secondHand = i;
+				secondHand = (ItemWithRunics) i;
 				return true;
 			}
 
@@ -512,25 +550,14 @@ public class Inventory implements Serializable {
 		/* Put worn items first */
 
 		final IColor wielded = new IColor.Impl(30, 30, 30);
+		final IColor cursed = IColor.Impl.RED;
 
-		if (firstHand != null) {
-			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, firstHand);
-			final String extra = " (" + msg.rightHand() + ")";
-			d = d.append(new IColoredString.Impl<IColor>(extra, wielded));
-			result.add(d);
-		}
-		if (secondHand != null) {
-			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, secondHand);
-			final String extra = " (" + msg.leftHand() + ")";
-			d = d.append(new IColoredString.Impl<IColor>(extra, wielded));
-			result.add(d);
-		}
-		if (wornArmor != null) {
-			InventoryItemDisplay<IColor> d = toDisplay(cc, msg, wornArmor);
-			final String extra = " (" + msg.worn() + ")";
-			d = d.append(new IColoredString.Impl<IColor>(extra, wielded));
-			result.add(d);
-		}
+		if (firstHand != null)
+			result.add(present(cc, msg, firstHand, msg.rightHand(), wielded, cursed));
+		if (secondHand != null)
+			result.add(present(cc, msg, secondHand, msg.leftHand(), wielded, cursed));
+		if (wornArmor != null)
+			result.add(present(cc, msg, wornArmor, msg.worn(), wielded, cursed));
 
 		for (Item w : weapons) {
 			if (w != null && w != firstHand && w != secondHand)
@@ -565,10 +592,19 @@ public class Inventory implements Serializable {
 		if (result.isEmpty()) {
 			/* Put a place holder */
 			result.add(new InventoryItemDisplay<IColor>(null, new IColoredString.Impl<IColor>(
-					msg.emptyInventory(), cc.toIColor(cc.getDefaultTextColor()))));
+					msg.emptyInventory(), cc.toIColor(cc.getInGameMenusDefaultTextColor()))));
 		}
 
 		return result;
+	}
+
+	private InventoryItemDisplay<IColor> present(HColorCenter<?> hcc, IMessages msgs, ItemWithRunics iwr,
+			String extra, IColor wielded, IColor cursed) {
+		InventoryItemDisplay<IColor> d = toDisplay(hcc, msgs, iwr);
+		d = d.append(new IColoredString.Impl<IColor>("(" + extra + ")", wielded));
+		if (iwr.isCursed())
+			d = d.append(IColoredString.Impl.create(" (" + msgs.cursed() + ")", cursed));
+		return d;
 	}
 
 	public List<Item> getAll() {

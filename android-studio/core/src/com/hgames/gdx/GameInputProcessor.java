@@ -162,15 +162,19 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 		}
 
-		/* Unrecognized */
-		if (mm.isSomeMenuOpen()) {
-			if (mm.isSomeMenuOpen()) {
-				/* But a menu is open, close it */
-				mm.closeAnyMenu();
-				game.getRenderingNeeds().stage |= true;
-				return true;
-			}
-		}
+		// /* Unrecognized */
+		/*
+		 * No it's up to menu implementors to add the appropriate listener that
+		 * does that
+		 */
+		// if (mm.isSomeMenuOpen()) {
+		// if (mm.isSomeMenuOpen()) {
+		// /* But a menu is open, close it */
+		// mm.closeAnyMenu();
+		// game.getRenderingNeeds().stage |= true;
+		// return true;
+		// }
+		// }
 
 		return false;
 	}

@@ -1,5 +1,6 @@
 package com.hgames.gdx.panel;
 
+import com.hgames.shared.item.ItemWithRunics;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -96,7 +97,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 	}
 
 	void selectedButton(Item item, boolean closeMe) {
-		final MenusManager mm = (MenusManager) game.getMenusManager();
+		final MenusManager mm = game.getMenusManager();
 		if (closeMe)
 			mm.closeInventory();
 
@@ -121,22 +122,9 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 			used = item;
 		}
 
-		final List<IColoredString<Color>> text = getButtonsTextFor(used);
-
-		final ItemActionPanel bp = new ItemActionPanel(game, player, text, used, text, this);
+		final ItemActionPanel bp = new ItemActionPanel(game, player, getButtonsTextFor(used), used, this);
 		bp.weaponOrShieldWieldProposal = weaponOrShieldWieldProposal;
 		bp.armorEquipProposal = armorEquipProposal;
-
-		bp.doNotBind = new HashSet<Integer>();
-		bp.doNotBind.add(0);
-
-		bp.buttonMargin = 0;
-
-		final int nbb = text.size();
-		bp.buttonsAlignment = new int[nbb];
-		for (int k = 0; k < nbb; k++)
-			/* Align to the right, except the header to the left */
-			bp.buttonsAlignment[k] = k == 0 ? -1 : 1;
 
 		mm.openMenuAtMapTopWhat(bp, true, false);
 	}
@@ -170,7 +158,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 		armorEquipProposal = null;
 
 		final IMessages msgs = game.getGlobal().messages;
-		final Color c = game.getColorCenter().getDefaultTextColor();
+		final Color c = game.getColorCenter().getInGameMenusDefaultTextColor();
 		final List<IColoredString<Color>> result = Utils.newArrayListWithCapacity(4);
 
 		/* Header */
@@ -204,14 +192,19 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 		case WEAPON: {
 			armorEquipProposal = null;
 			final WeaponOrShieldActionKind first;
-			if (player.getInventory().isInHand(item)) {
+			final boolean unequip = player.getInventory().isInHand(item);
+			final boolean cursed;
+			if (unequip) {
 				first = WeaponOrShieldActionKind.UNEQUIP;
 				weaponOrShieldWieldProposal = false;
+				cursed = ((ItemWithRunics) item).isCursed();
 			} else {
 				first = WeaponOrShieldActionKind.WIELD;
 				weaponOrShieldWieldProposal = true;
+				cursed = false;
 			}
-			result.add(IColoredString.Impl.create(msgs.presentWeaponOrShieldActionKind(first), c));
+			result.add(IColoredString.Impl.create(msgs.presentWeaponOrShieldActionKind(first),
+					cursed ? hcc.getDisabledButtonColor() : c));
 			result.add(IColoredString.Impl
 					.create(msgs.presentWeaponOrShieldActionKind(WeaponOrShieldActionKind.DROP), c));
 			break;

@@ -1,6 +1,7 @@
 package com.hgames.shared.dungeonmercenary;
 
 import java.util.ArrayList;
+
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
@@ -157,34 +158,31 @@ public class DMLevelGenerator implements LevelGenerator {
 	@Override
 	public EnumMap<Altar.AltarKind, Integer> getAltars() {
 		final EnumMap<Altar.AltarKind, Integer> result = new EnumMap<>(Altar.AltarKind.class);
-		/* TEMPORARY TO TEST ALTAR GENERATION */
-		for (Altar.AltarKind ak : Altar.AltarKind.values()) {
-			result.put(ak, 1);
+		int nb = 0;
+		final int roll = stable.nextInt(1000);
+		if (roll < 100)
+			/* 1/10 chance to have 1 altar */
+			nb++;
+		if (roll < 10)
+			/* 1/100 chance to have 2 altars */
+			nb++;
+		if (roll < 1)
+			/* 1/1000 chance to have 3 altars */
+			nb++;
+		final AltarKind[] aks = AltarKind.values();
+		while (0 < nb) {
+			nb--;
+			final AltarKind ak = stable.getRandomElement(aks);
+			if (ak == AltarKind.PEACE)
+				/* Not implemented for the moment */
+				continue;
+			Integer i = result.get(ak);
+			if (i == null)
+				i = 0;
+			i++;
+			result.put(ak, i);
 		}
-		/* TEMPORARY TO TEST ALTAR GENERATION */
 		return result;
-		// int nb = 0;
-		// final int roll = stable.nextInt(1000);
-		// // if (roll < 100)
-		// /* 1/10 chance */
-		//// nb++;
-		// // if (roll < 10)
-		// // /* 1/100 chance */
-		// // nb++;
-		// // if (roll < 1)
-		// // /* 1/1000 chance */
-		// // nb++;
-		// final AltarKind[] aks = AltarKind.values();
-		// while (0 < nb) {
-		// nb--;
-		// final AltarKind ak = stable.getRandomElement(aks);
-		// Integer i = result.get(ak);
-		// if (i == null)
-		// i = 0;
-		// i++;
-		// result.put(ak, i);
-		// }
-		// return result;
 	}
 
 	@Override

@@ -31,7 +31,7 @@ public class Players {
 
 	protected static Inventory createInitialPlayerInventory() {
 		final Inventory inventory = new Inventory(4, 2, 2, 8, 4);
-		inventory.add(Weapons.DAGGER.clone());
+		inventory.add(Weapons.DAGGER.deepClone());
 		return inventory;
 	}
 

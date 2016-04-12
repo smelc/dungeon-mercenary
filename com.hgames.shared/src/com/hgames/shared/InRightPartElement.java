@@ -2,7 +2,6 @@ package com.hgames.shared;
 
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar;
-import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IInanimateElement.ChestStateWithCoord;
@@ -23,7 +22,7 @@ public interface InRightPartElement {
 	 * @author smelC
 	 */
 	public static enum RightPartKind {
-		/** The kind identifying {@link Altar.AltarKind} */
+		/** The kind identifying {@link Altar} */
 		ALTAR,
 		/** The kind identifying {@link IAnimateElement} */
 		ANIMATE_ELEMENT,

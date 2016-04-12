@@ -11,6 +11,7 @@ import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
+import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.Shield;
 
 /**
@@ -20,7 +21,7 @@ final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Color> {
 
 	protected final GDXGame gdxGame;
 
-	WeaponOrShieldSolver(GDXGame gdxGame, Item item, WeaponOrShieldActionKind wak) {
+	WeaponOrShieldSolver(GDXGame gdxGame, ItemWithRunics item, WeaponOrShieldActionKind wak) {
 		super(gdxGame, item, wak);
 		this.gdxGame = gdxGame;
 	}

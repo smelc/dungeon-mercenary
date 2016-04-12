@@ -2,7 +2,6 @@ package com.hgames.shared.messages;
 
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar;
-import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
@@ -12,8 +11,10 @@ import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
+import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
+import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
@@ -64,6 +65,8 @@ public interface IMessages {
 
 	public String cancel();
 
+	public String activate();
+
 	public String description();
 
 	/**
@@ -100,6 +103,11 @@ public interface IMessages {
 	 * @return The string put on the right of an armor when it is being worn.
 	 */
 	public String worn();
+
+	/**
+	 * @return The string put on the right of a worn item when it is being cursed.
+	 */
+	public String cursed();
 
 	/**
 	 * @return The text for the "Save and Quit" button
@@ -144,6 +152,8 @@ public interface IMessages {
 
 	public String bumpIntoArch();
 
+	public String bumpIntoAltar(Altar altar);
+
 	public String youLooseYourWayAlongTheStairs();
 
 	public String youreInWaterUntilTheKnees();
@@ -187,6 +197,16 @@ public interface IMessages {
 	public String aDoor(boolean closed);
 
 	public String anAltar(Altar.AltarKind ak);
+
+	public String doubleRunicOf(boolean a);
+
+	/**
+	 * @param ak
+	 * @return The message explaining that {@code ak} cannot be activated, not
+	 *         because it is inative, but because the player's inventory or
+	 *         status doesn't allow it.
+	 */
+	public String cannotActivateAltar(Altar.AltarKind ak);
 
 	/**
 	 * @param you
@@ -255,7 +275,13 @@ public interface IMessages {
 
 	public String youCannotEquip(Item i);
 
-	public String youCannotUnequip(Item i);
+	/**
+	 * @param i
+	 * @param cursed
+	 *            Whether {@code i} cannot be unequipped because it is cursed.
+	 * @return A message telling that {@code i} cannot be unequipped.
+	 */
+	public String youCannotUnequip(Item i, boolean cursed);
 
 	public String youCannotUnequipNorDrop(Item i);
 
@@ -464,6 +490,10 @@ public interface IMessages {
 	 * @return The text displayed when a potion of telepathy is drunk.
 	 */
 	public String youFeelNearbyCreaturesAndMagic();
+
+	public String youFeelThatYourWeaponAbsorbsYourVitalEnergy(WeaponKind wk);
+
+	public String yourFooMergesWithYourBody(ItemWithRunics iwr);
 
 	public String youBecomePermanentlyTelepathic();
 

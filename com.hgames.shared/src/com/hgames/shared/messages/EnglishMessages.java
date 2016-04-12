@@ -20,6 +20,7 @@ import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
+import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
@@ -113,6 +114,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String activate() {
+		return "Activate";
+	}
+
+	@Override
 	public String description() {
 		return "Description";
 	}
@@ -198,6 +204,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String cursed() {
+		return "cursed";
+	}
+
+	@Override
 	public String presentMonsterKind(MKind mkind) {
 		switch (mkind) {
 		case CHAOS_DOG:
@@ -248,6 +259,14 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String[] bumpIntoWall() {
 		return bumpedIntoWall;
+	}
+
+	@Override
+	public String bumpIntoAltar(Altar a) {
+		if (a.isActive())
+			return "You feel a magical aura as you touch the altar";
+		else
+			return "The altar looks inert";
 	}
 
 	@Override
@@ -343,6 +362,22 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String doubleRunicOf(boolean a) {
+		return "Double " + (a ? "a " : "") + "runic of";
+	}
+
+	@Override
+	public String cannotActivateAltar(AltarKind ak) {
+		switch (ak) {
+		case WAR:
+			return "You need at least one offensive item with one positive runic (> 0) to activate an altar of war.";
+		case CHAOS:
+			return "You need at least one equipped uncursed item with one positive runic (> 0) to activate an altar of chaos.";
+		}
+		throw Utils.newUnmatchedISE(ak);
+	}
+
+	@Override
 	public String yourTeammateLikesThisCaress() {
 		return "Humm, your teammate likes this caress";
 	}
@@ -363,7 +398,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youPut(IArmor item) {
-		return "You put the " + presentArmorKind(item.getArmorKind()) + "on";
+		return "You put the " + presentArmorKind(item.getArmorKind()) + " on";
 	}
 
 	@Override
@@ -438,8 +473,9 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String youCannotUnequip(Item i) {
-		return "You cannot unequip the " + getSimpleNounPhrase(i);
+	public String youCannotUnequip(Item i, boolean isCursed) {
+		return "You cannot unequip the " + getSimpleNounPhrase(i)
+				+ (isCursed ? ", because it is cursed" : "") + ".";
 	}
 
 	@Override
@@ -1279,6 +1315,20 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String youFeelNearbyCreaturesAndMagic() {
 		return "You can feel the minds of nearby creatures and the magic from nearby items";
+	}
+
+	@Override
+	public String youFeelThatYourWeaponAbsorbsYourVitalEnergy(WeaponKind wk) {
+		return "You feel that your " + presentWeaponKind(wk) + " absorbs your vital energy";
+	}
+
+	@Override
+	public String yourFooMergesWithYourBody(ItemWithRunics iwr) {
+		final StringBuilder result = new StringBuilder();
+		result.append("Your ");
+		result.append(getSimpleNounPhrase(iwr));
+		result.append(" merges with your flesh. You won't be able to remove it!");
+		return result.toString();
 	}
 
 	@Override

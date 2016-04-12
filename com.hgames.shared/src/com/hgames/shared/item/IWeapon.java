@@ -14,12 +14,6 @@ import squidpony.panel.IColoredString;
 public interface IWeapon extends Item, ItemWithRunics {
 
 	/**
-	 * @return The number of runics on this weapon. Does not count the vanilla
-	 *         runic.
-	 */
-	public int nbRunics();
-
-	/**
 	 * @return The parry value of this weapon. Does not include the vanilla
 	 *         boost.
 	 */
@@ -55,7 +49,7 @@ public interface IWeapon extends Item, ItemWithRunics {
 
 	public IWeapon.WeaponKind getWeaponKind();
 
-	public IWeapon clone();
+	public IWeapon deepClone();
 
 	/**
 	 * The various kinds of weapons.
@@ -139,13 +133,14 @@ public interface IWeapon extends Item, ItemWithRunics {
 	 * 
 	 * @author smelC
 	 */
-	public static abstract class Skeleton extends Item.Skeleton implements IWeapon {
+	public static abstract class Skeleton extends Item.SkeletonWithRunics implements IWeapon {
 
 		protected final IWeapon.WeaponKind wk;
 
 		private static final long serialVersionUID = 6757923914514849832L;
 
-		protected Skeleton(IWeapon.WeaponKind wk) {
+		protected Skeleton(IWeapon.WeaponKind wk, /* @Nullable */ IRunics runics, boolean isCursed) {
+			super(runics, isCursed);
 			if (wk == null)
 				throw new NullPointerException();
 			this.wk = wk;
@@ -166,8 +161,6 @@ public interface IWeapon extends Item, ItemWithRunics {
 			return wk;
 		}
 
-		@Override
-		public abstract IWeapon clone();
 	}
 
 	/**
@@ -180,9 +173,6 @@ public interface IWeapon extends Item, ItemWithRunics {
 		protected final int parry;
 		protected final IWeaponDamage iwd;
 
-		protected final boolean canReceiveRunics;
-		protected final/* @Nullable */IRunics runics;
-
 		private static final long serialVersionUID = 6257000317314851659L;
 
 		/**
@@ -192,48 +182,12 @@ public interface IWeapon extends Item, ItemWithRunics {
 		 * @param iwd
 		 * @param parry
 		 */
-		public Impl(IWeapon.WeaponKind wk, IWeaponDamage iwd, int parry, boolean canReceiveRunics) {
-			this(wk, iwd, parry, canReceiveRunics, null);
-		}
-
-		/**
-		 * A runics less weapon.
-		 * 
-		 * @param wk
-		 * @param iwd
-		 * @param parry
-		 */
-		public Impl(IWeapon.WeaponKind wk, IWeaponDamage iwd, int parry, boolean canReceiveRunics,
-				/* @Nullable */ IRunics runics) {
-			super(wk);
+		public Impl(IWeapon.WeaponKind wk, IWeaponDamage iwd, int parry, /* @Nullable */ IRunics runics,
+				boolean isCursed) {
+			super(wk, runics, isCursed);
 			assert iwd != null;
 			this.iwd = iwd;
 			this.parry = parry;
-			this.canReceiveRunics = canReceiveRunics;
-			this.runics = runics;
-		}
-
-		@Override
-		public/* @Nullable */IRunics getRunics() {
-			return runics;
-		}
-
-		@Override
-		public int nbRunics() {
-			return runics == null ? 0 : Utils.size(runics.getNonVanillaRunics());
-		}
-
-		@Override
-		public IWeapon addRunics(IRunics runics) {
-			if (this.runics == null)
-				return new Impl(wk, iwd, parry, canReceiveRunics, runics);
-			else
-				return new Impl(wk, iwd, parry, canReceiveRunics, this.runics.addRunics(runics));
-		}
-
-		@Override
-		public boolean eligibleToReceiveRunics() {
-			return canReceiveRunics;
 		}
 
 		@SuppressWarnings("deprecation")
@@ -320,14 +274,25 @@ public interface IWeapon extends Item, ItemWithRunics {
 		}
 
 		@Override
-		public IWeapon clone() {
-			return new Impl(wk, iwd, parry, canReceiveRunics, runics);
+		public ItemWithRunics setRunics(IRunics runics) {
+			return new Impl(wk, iwd, parry, runics, isCursed);
+		}
+
+		@Override
+		public ItemWithRunics curse() {
+			return isCursed ? this : new Impl(wk, iwd, parry, runics, true);
+		}
+
+		@Override
+		public IWeapon deepClone() {
+			return new Impl(wk, iwd, parry, runics, isCursed);
 		}
 
 		@Override
 		public String toString() {
 			final String parrys = parry == 0 ? "" : ("[" + parry + "]");
-			return "(" + iwd + ")" + parrys + (runics == null ? "" : (" " + runics));
+			return "(" + iwd + ")" + parrys + (runics == null ? "" : (" " + runics))
+					+ (isCursed ? " (cursed)" : "");
 		}
 	}
 }

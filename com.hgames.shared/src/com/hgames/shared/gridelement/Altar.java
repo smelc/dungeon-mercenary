@@ -7,6 +7,7 @@ import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.level.Level;
 
 /**
  * @author smelC
@@ -33,6 +34,9 @@ public class Altar implements Serializable, InRightPartElement {
 		return active;
 	}
 
+	/**
+	 * This method should only be called by {@link Level#deactivateAltar}.
+	 */
 	public void deactivate() {
 		if (!this.active)
 			Global.log(Tags.GAME, "Deactivating an already inactive altar: " + this);
@@ -58,6 +62,7 @@ public class Altar implements Serializable, InRightPartElement {
 		public IColor toColor() {
 			switch (this) {
 			case CHAOS:
+				/* Purple */
 				return new IColor.Impl(136, 44, 113);
 			case PEACE:
 				return IColor.Impl.WHITE;
