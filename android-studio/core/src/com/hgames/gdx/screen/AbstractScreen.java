@@ -109,10 +109,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 			Global.log(SquidTags.SCREEN, "Cannot switch to fullscreen mode");
 			return;
 		}
-		/* @Nullable */
-		HProperties prefs = ipd.getPreferences();
-		if (prefs == null)
-			prefs = ipd.getEmptyProperties();
+		final HProperties prefs = ipd.getPreferences();
 		/* Save size of windowed mode */
 		prefs.setProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_WIDTH, String.valueOf(dm.width));
 		prefs.setProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_HEIGHT, String.valueOf(dm.height));
@@ -130,7 +127,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 	 *            The mode now.
 	 */
 	private void switchToWindowedMode(DisplayMode dm) {
-		/* @Nullable */ HProperties prefs = ipd.getPreferences();
+		final HProperties prefs = ipd.getPreferences();
 		final int width = IPlatformDependent.Impl.getPreferredSize(prefs, true);
 		final int height = IPlatformDependent.Impl.getPreferredSize(prefs, false);
 		final int finalw = width != -1 && width <= dm.width ? width : width / 2;
@@ -143,8 +140,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 			Global.log(SquidTags.SCREEN, (set ? "Switched" : "Could not switch") + " to halfscreen mode: "
 					+ finalw + "x" + finalh);
 		if (set) {
-			if (prefs == null)
-				prefs = ipd.getEmptyProperties();
+			assert prefs != null;
 			/* Record that fullscreen is not preferred */
 			prefs.setProperty(IPlatformDependent.Impl.PREFER_FULLSCREEN, String.valueOf(false));
 			ipd.writePreferences(prefs);

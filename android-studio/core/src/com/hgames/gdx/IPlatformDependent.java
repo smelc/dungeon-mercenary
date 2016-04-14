@@ -20,8 +20,6 @@ public interface IPlatformDependent {
 
 	public RNG newRNG();
 
-	public HProperties getEmptyProperties();
-
 	public/* @Nullable */HProperties getPreferences();
 
 	public void writePreferences(HProperties property);
@@ -45,6 +43,8 @@ public interface IPlatformDependent {
 	 * @author smelC
 	 */
 	public static abstract class Impl implements IPlatformDependent {
+
+		protected /*@Nullable*/ HProperties prefs;
 
 		protected final String gameAcronym;
 
@@ -106,6 +106,26 @@ public interface IPlatformDependent {
 		public final void quit() {
 			Gdx.app.exit();
 		}
+
+		@Override
+		public final HProperties getPreferences() {
+			if (prefs == null) {
+				prefs = getStoredPreferences();
+				if (prefs == null)
+					/* Platform doesn't support persistent storage */
+					prefs = getEmptyProperties();
+				assert prefs != null;
+			}
+
+			return prefs;
+		}
+
+		/**
+		 * @return The preferences from the persistent location, if any.
+		 */
+		protected abstract /*@Nullable*/ HProperties getStoredPreferences();
+
+		protected abstract HProperties getEmptyProperties();
 
 		protected /* @Nullable */FileHandle getPropertiesHandle() {
 			switch (Gdx.app.getType()) {

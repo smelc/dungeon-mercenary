@@ -399,11 +399,7 @@ public final class GDXGame extends Game<Color> {
 
 		/* Rewrite preferences */
 		{
-			/* @Nullable */
-			HProperties preferences = gameScreen.ipd.getPreferences();
-			if (preferences == null)
-				/* No preferences yet */
-				preferences = gameScreen.ipd.getEmptyProperties();
+			final HProperties preferences = gameScreen.ipd.getPreferences();
 			preferences.setProperty(IPlatformDependent.Impl.DESIRED_CELL_SIZE,
 					String.valueOf(sizeManager.cellHeight));
 			/* Write them */

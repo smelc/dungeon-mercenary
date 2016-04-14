@@ -187,9 +187,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			Global.log(SquidTags.SCREEN, "Handled resize in " + (end - start) + "ms");
 			if (!Gdx.graphics.isFullscreen()) {
 				/* Save preferred windowed size */
-				HProperties prefs = ipd.getPreferences();
-				if (prefs == null)
-					prefs = ipd.getEmptyProperties();
+				final HProperties prefs = ipd.getPreferences();
 				Global.log(SquidTags.SCREEN,
 						"About to store preferred windowed size: " + width + "x" + height);
 				prefs.setProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_WIDTH, String.valueOf(width));

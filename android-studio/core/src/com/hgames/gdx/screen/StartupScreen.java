@@ -33,7 +33,7 @@ public class StartupScreen extends AbstractMenuScreen {
 		this.loadSave = ipd.hasSave();
 
 		// To have log in HTML
-		// Gdx.app.setLogLevel(Application.LOG_INFO);
+		// Gdx.app.setLogLevel(com.badlogic.gdx.Application.LOG_INFO);
 	}
 
 	@Override

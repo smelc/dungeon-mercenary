@@ -35,7 +35,7 @@ public class AndroidOrDesktopPlatformDependent extends IPlatformDependent.Impl {
 
 	@SuppressWarnings("resource")
 	@Override
-	public final/* @Nullable */HProperties getPreferences() {
+	protected final/* @Nullable */HProperties getStoredPreferences() {
 		final FileHandle fh = getPropertiesHandle();
 		if (fh == null || !fh.exists())
 			/* No properties yet */
@@ -98,7 +98,7 @@ public class AndroidOrDesktopPlatformDependent extends IPlatformDependent.Impl {
 	}
 
 	@Override
-	public HProperties getEmptyProperties() {
+	protected HProperties getEmptyProperties() {
 		return new AndroidOrDesktopProperties();
 	}
 

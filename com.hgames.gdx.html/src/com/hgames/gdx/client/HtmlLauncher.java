@@ -2,6 +2,8 @@ package com.hgames.gdx.client;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.Map;
 
 import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.backends.gwt.GwtApplication;
@@ -134,12 +136,12 @@ public class HtmlLauncher extends GwtApplication {
 		}
 
 		@Override
-		public HProperties getEmptyProperties() {
+		protected HProperties getEmptyProperties() {
 			return new HtmlProperties();
 		}
 
 		@Override
-		public HProperties getPreferences() {
+		protected HProperties getStoredPreferences() {
 			return null;
 		}
 
@@ -168,6 +170,8 @@ public class HtmlLauncher extends GwtApplication {
 
 	private static class HtmlProperties implements HProperties {
 
+		private final Map<String, String> backup = new HashMap<>();
+
 		@Override
 		public boolean canBeSaved() {
 			return false;
@@ -175,22 +179,22 @@ public class HtmlLauncher extends GwtApplication {
 
 		@Override
 		public void setProperty(String key, String value) {
-			/* Nothing to do */
+			backup.put(key, value);
 		}
 
 		@Override
 		public String getProperty(String key) {
-			return null;
+			return backup.get(key);
 		}
 
 		@Override
-		public boolean containsKey(String preferFullscreen) {
-			return false;
+		public boolean containsKey(String key) {
+			return backup.containsKey(key);
 		}
 
 		@Override
 		public void remove(String key) {
-			/* Nothing to do */
+			backup.remove(key);
 		}
 
 		@Override

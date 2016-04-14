@@ -39,8 +39,7 @@ public class OptionScreen extends AbstractMenuScreen {
 		final Language l = Language.values()[idx];
 		global.setLanguage(l);
 		HProperties prefs = ipd.getPreferences();
-		if (prefs == null)
-			prefs = ipd.getEmptyProperties();
+		assert prefs != null;
 		prefs.setProperty(IPlatformDependent.Impl.PREFERRED_LANGUAGE, l.name().toLowerCase());
 		ipd.writePreferences(prefs);
 		/* Will go back to startup screen */
