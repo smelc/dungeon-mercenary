@@ -39,9 +39,9 @@ import squidpony.panel.IColoredString;
  */
 public class EnglishMessages implements IMessages {
 
-	protected static final String[] bumpedIntoWall = { "The stone is cold", "This wall looks thick" };
+	private static final String[] bumpedIntoWall = { "The stone is cold.", "This wall looks thick." };
 
-	protected final IDescriptions descs;
+	private final IDescriptions descs;
 
 	public EnglishMessages() {
 		this.descs = new EnglishDescriptions(this);
@@ -253,7 +253,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String cannotGoGeneric() {
-		return "You cannot go to this location";
+		return "You cannot go to this location.";
 	}
 
 	@Override
@@ -264,9 +264,9 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String bumpIntoAltar(Altar a) {
 		if (a.isActive())
-			return "You feel a magical aura as you touch the altar";
+			return "You feel a magical aura as you touch the altar.";
 		else
-			return "The altar looks inert";
+			return "The altar looks inert.";
 	}
 
 	@Override
@@ -275,19 +275,14 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String youLooseYourWayAlongTheStairs() {
-		return "You lose your way along the stairs";
-	}
-
-	@Override
 	public String youreInWaterUntilTheKnees() {
-		return "You're in water up to the knees";
+		return "You're in water up to the knees.";
 	}
 
 	@Override
 	public String youStartSwimming(boolean worriedAboutMetallicItems) {
 		return "You start swimming"
-				+ (worriedAboutMetallicItems ? " and worrying about metallic items in your pack" : "");
+				+ (worriedAboutMetallicItems ? " and worrying about metallic items in your pack" : "") + ".";
 	}
 
 	@Override
@@ -311,13 +306,13 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String comesFromTheStair(IAnimateElement ae, boolean down) {
 		if (ae.isPlayer()) {
-			return ae.getName() + " comes " + (down ? "down" : "up") + " the stairs";
+			return ae.getName() + " comes " + (down ? "down" : "up") + " the stairs.";
 		} else {
 			final String monster = presentMonsterKind(ae.getMonsterKind());
 			String prefix = "A";
 			if (!monster.isEmpty() && isVowel(monster.charAt(0)))
 				prefix += "n";
-			return prefix + " " + monster + " comes " + (down ? "down" : "up") + " the stairs";
+			return prefix + " " + monster + " comes " + (down ? "down" : "up") + " the stairs.";
 		}
 	}
 
@@ -379,7 +374,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String yourTeammateLikesThisCaress() {
-		return "Humm, your teammate likes this caress";
+		return "Humm, your teammate likes this caress.";
 	}
 
 	@Override
@@ -389,23 +384,23 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youWield(IWeapon item, boolean rightHand) {
-		final String base = "You wield the " + presentWeaponKind(item.getWeaponKind());
-		if (rightHand)
-			return base;
-		else
-			return base + " in your left hand";
+		String result = "You wield the " + en_presentWeaponKind(item.getWeaponKind());
+		if (!rightHand)
+			result += " in your left hand";
+		result += ".";
+		return result;
 	}
 
 	@Override
 	public String youPut(IArmor item) {
-		return "You put the " + presentArmorKind(item.getArmorKind()) + " on";
+		return "You put the " + en_presentArmorKind(item.getArmorKind()) + " on.";
 	}
 
 	@Override
 	public String youStrapOnYourArm(Shield s, boolean rightHand) {
 		final StringBuilder result = new StringBuilder("You strap the ");
-		result.append(presentShieldKind(s.getShieldKind()));
-		result.append(" on your forearm");
+		result.append(en_presentShieldKind(s.getShieldKind()));
+		result.append(" on your forearm.");
 		return result.toString();
 	}
 
@@ -435,7 +430,7 @@ public class EnglishMessages implements IMessages {
 		switch (item.getItemKind()) {
 		case ARMOR:
 		case SHIELD:
-			return "You remove the " + getSimpleNounPhrase(item);
+			return "You remove the " + getSimpleNounPhrase(item) + ".";
 		case BOMB:
 			return "You're not supposed to unequip a bomb. This is a bug.";
 		case POTION:
@@ -447,20 +442,20 @@ public class EnglishMessages implements IMessages {
 			final WeaponKind wk = w.getWeaponKind();
 			switch (wk) {
 			case DAGGER:
-				return "You put your dagger in its sheath";
+				return "You put your dagger in its sheath.";
 			case SWORD:
-				return "You put your sword in its scabbard";
+				return "You put your sword in its scabbard.";
 			case FALCHION:
-				return "You put your falchion in its sheath";
+				return "You put your falchion in its sheath.";
 			case AXE:
 			case GREAT_AXE:
-				return "You put your " + (wk == WeaponKind.GREAT_AXE ? "great " : "") + "axe on you back";
+				return "You put your " + (wk == WeaponKind.GREAT_AXE ? "great " : "") + "axe on you back.";
 			case HAMMER:
 			case WARHAMMER:
-				return "You strap your " + (wk == WeaponKind.WARHAMMER ? "war" : "") + "hammer to your side";
+				return "You strap your " + (wk == WeaponKind.WARHAMMER ? "war" : "") + "hammer to your side.";
 			case MONSTER_ONLY:
 				/* Should not happen */
-				return "You cut your claws";
+				return "You cut your claws.";
 			}
 			throw Utils.newUnmatchedISE(wk);
 		}
@@ -469,7 +464,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youCannotEquip(Item i) {
-		return "You cannot equip the " + getSimpleNounPhrase(i);
+		return "You cannot equip the " + getSimpleNounPhrase(i) + ".";
 	}
 
 	@Override
@@ -480,7 +475,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youCannotWield(IWeapon item) {
-		return "You cannot wield the " + presentWeaponKind(item.getWeaponKind());
+		return "You cannot wield the " + en_presentWeaponKind(item.getWeaponKind()) + ".";
 	}
 
 	@Override
@@ -491,7 +486,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youDrop(Item item) {
-		return "You drop the " + getSimpleNounPhrase(item);
+		return "You drop the " + getSimpleNounPhrase(item) + ".";
 	}
 
 	@Override
@@ -504,14 +499,15 @@ public class EnglishMessages implements IMessages {
 			 */
 			return "";
 		case BOMB:
-			return "You can neither unequip nor drop this " + presentBombKind(((Bomb) item).getBombKind());
+			return "You can neither unequip nor drop this " + en_presentBombKind(((Bomb) item).getBombKind()) +
+					".";
 		case POTION:
 			return "You can neither unequip nor drop the potion of "
-					+ presentPotionKind(((Potion) item).getPotionKind());
+					+ en_presentPotionKind(((Potion) item).getPotionKind()) + ".";
 		case ARMOR:
 		case SHIELD:
 		case WEAPON:
-			return "You can neither unequip nor drop the " + present(item.getItemKind());
+			return "You can neither unequip nor drop the " + present(item.getItemKind()) + ".";
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
@@ -519,10 +515,9 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String kills(IAnimateElement dealer, MKind killed) {
 		if (dealer.isPlayer()) {
-			return "You kill the " + presentMonsterKind(killed);
-		} else {
-			return "The " + presentMonsterKind(killed) + " kills you";
-		}
+			return "You kill the " + presentMonsterKind(killed) + ".";
+		} else 
+			return "The " + presentMonsterKind(killed) + " kills you.";
 	}
 
 	@Override
@@ -532,7 +527,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String firstKill() {
-		return "You've spilled the first blood";
+		return "You've spilled the first blood.";
 	}
 
 	@Override
@@ -544,26 +539,26 @@ public class EnglishMessages implements IMessages {
 		else
 			runics = " (" + nbRunics + " runic" + (nbRunics == 1 ? "" : "s") + ")";
 		return (you ? "You" : name) + " pick" + (you ? "" : "s") + " up the " + getSimpleNounPhrase(item)
-				+ runics + " on the rack";
+				+ runics + " on the rack.";
 	}
 
 	@Override
 	public String theChestIsEmpty() {
-		return "The chest is empty";
+		return "The chest is empty.";
 	}
 
 	@Override
 	public String theChestIsOpenedAlready() {
-		return "The chest is already opened";
+		return "The chest is already opened.";
 	}
 
 	@Override
 	public String slowlyOpenTheChestAndFind(/* @Nullable */Item item) {
 		if (item == null)
-			return "You slowly open the chest and discover it is empty";
+			return "You slowly open the chest and discover it is empty.";
 		else {
 			final String s = getSimpleNounPhrase(item);
-			return "You slowly open the chest and find a" + (startsWithVowel(s) ? "n " : " ") + s;
+			return "You slowly open the chest and find a" + (startsWithVowel(s) ? "n " : " ") + s + ".";
 		}
 	}
 
@@ -574,12 +569,12 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youStepOnGrass() {
-		return "You step on short grass";
+		return "You step on short grass.";
 	}
 
 	@Override
 	public String youStepOnRubble() {
-		return "You step on rubble";
+		return "You step on rubble.";
 	}
 
 	@Override
@@ -587,9 +582,9 @@ public class EnglishMessages implements IMessages {
 		if (level == 0)
 			return "Did someone step on this patch of grass earlier?";
 		else if (level == 1)
-			return "Someone stepped on this patch of grass earlier";
+			return "Someone stepped on this patch of grass earlier.";
 		else if (level == 2)
-			return "You step on trampled grass";
+			return "You step on trampled grass.";
 		else {
 			/* Should not happen */
 			Global.log(Tags.INFOS,
@@ -625,7 +620,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String aHazeCoalescesAround(Item item, RunicKind runic) {
-		return "A " + colorOf(runic) + " haze coalesces around your " + getSimpleNounPhrase(item);
+		return "A " + colorOf(runic) + " haze coalesces around your " + getSimpleNounPhrase(item) + ".";
 	}
 
 	@Override
@@ -713,6 +708,7 @@ public class EnglishMessages implements IMessages {
 			if (kill)
 				result.append(" to death");
 		}
+		result.append(".");
 		return result.toString();
 	}
 
@@ -772,11 +768,12 @@ public class EnglishMessages implements IMessages {
 		} else {
 			result.append("The " + presentMonsterKind(pushed.getMonsterKind()) + " is blown away by ");
 			if (pusher.isPlayer())
-				result.append("your " + presentWeaponKind(w.getWeaponKind()) + "'s hit");
+				result.append("your " + en_presentWeaponKind(w.getWeaponKind()) + "'s hit");
 			else {
 				result.append("the " + presentMonsterKind(pusher.getMonsterKind()) + "'s hit");
 			}
 		}
+		result.append(".");
 		return result.toString();
 	}
 
@@ -822,7 +819,7 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String isHitByALightning(IAnimateElement hit, boolean dies) {
 		return "The " + presentMonsterKind(hit.getMonsterKind()) + " is struck by lightning"
-				+ (dies ? " and dies" : "");
+				+ (dies ? " and dies" : "") + ".";
 	}
 
 	@Override
@@ -840,7 +837,7 @@ public class EnglishMessages implements IMessages {
 				result.append('s');
 			result.append(' ');
 		}
-		result.append(presentWeaponKind(w.getWeaponKind()));
+		result.append(en_presentWeaponKind(w.getWeaponKind()));
 		result.append(" glows as ");
 		if (hit.isPlayer()) {
 			if (!dealer.isPlayer() && !dealer.getMonsterKind().isMale())
@@ -850,6 +847,7 @@ public class EnglishMessages implements IMessages {
 			result.append("you hit the ");
 			result.append(presentMonsterKind(hit.getMonsterKind()));
 		}
+		result.append(".");
 		return result.toString();
 	}
 
@@ -880,6 +878,7 @@ public class EnglishMessages implements IMessages {
 				result.append('s');
 			result.append(" " + blocker);
 		}
+		result.append(".");
 		return result.toString();
 	}
 
@@ -924,7 +923,7 @@ public class EnglishMessages implements IMessages {
 		final StringBuilder result = new StringBuilder();
 		if (sucker.isPlayer()) {
 			result.append("You feel healthier as your ");
-			result.append(presentWeaponKind(w.getWeaponKind()));
+			result.append(en_presentWeaponKind(w.getWeaponKind()));
 			result.append(" sucks up ");
 			if (sucked.isPlayer())
 				result.append(sucked.getName());
@@ -940,7 +939,7 @@ public class EnglishMessages implements IMessages {
 			result.append(" looks healthier as ");
 			result.append(mkind.isMale() ? "his" : "her");
 			result.append(" ");
-			result.append(presentWeaponKind(w.getWeaponKind()));
+			result.append(en_presentWeaponKind(w.getWeaponKind()));
 			result.append(" sucks up ");
 			if (sucked.isPlayer())
 				result.append("your life");
@@ -950,6 +949,7 @@ public class EnglishMessages implements IMessages {
 				result.append("'s life");
 			}
 		}
+		result.append(".");
 		return result.toString();
 	}
 
@@ -966,7 +966,7 @@ public class EnglishMessages implements IMessages {
 				result.append(presentMonsterKind(sucked.getMonsterKind()));
 			}
 			result.append(" lands a blow on your ");
-			result.append(presentItemUsingType(item));
+			result.append(en_presentItemUsingType(item));
 		} else {
 			result.append("The ");
 			final MKind mkind = sucker.getMonsterKind();
@@ -981,20 +981,21 @@ public class EnglishMessages implements IMessages {
 			}
 			result.append(mkind.isMale() ? "his" : "her");
 			result.append(" ");
-			result.append(presentItemUsingType(item));
+			result.append(en_presentItemUsingType(item));
 		}
+		result.append(".");
 		return result.toString();
 	}
 
 	@Override
 	public String theFooLooksSick(IAnimateElement ae) {
 		if (ae.isPlayer())
-			return "You feel sick";
+			return "You feel sick.";
 		else {
 			final StringBuilder result = new StringBuilder();
 			result.append("The ");
 			result.append(presentMonsterKind(ae.getMonsterKind()));
-			result.append(" looks sick");
+			result.append(" looks sick.");
 			return result.toString();
 		}
 	}
@@ -1047,6 +1048,7 @@ public class EnglishMessages implements IMessages {
 			result.append("slaying");
 			break;
 		}
+		result.append(".");
 		return result.toString();
 	}
 
@@ -1058,7 +1060,7 @@ public class EnglishMessages implements IMessages {
 			final StringBuilder result = new StringBuilder();
 			result.append("The ");
 			result.append(presentMonsterKind(ae.getMonsterKind()));
-			result.append(" dies of poisoning");
+			result.append(" dies of poisoning.");
 			return result.toString();
 		}
 	}
@@ -1093,10 +1095,10 @@ public class EnglishMessages implements IMessages {
 			return result.toString();
 		} else {
 			if (dealer.isPlayer()) {
-				return "The " + presentMonsterKind(blownAway.getMonsterKind()) + " is blown away by your hit";
+				return "The " + presentMonsterKind(blownAway.getMonsterKind()) + " is blown away by your hit.";
 			} else
 				return "You're blown away by the " + presentMonsterKind(blownAway.getMonsterKind())
-						+ "'s blow";
+						+ "'s blow.";
 		}
 	}
 
@@ -1166,7 +1168,7 @@ public class EnglishMessages implements IMessages {
 			}
 			builder.append("'s blow");
 			if (w != null)
-				builder.append(" with your " + presentWeaponKind(w.getWeaponKind()));
+				builder.append(" with your " + en_presentWeaponKind(w.getWeaponKind()) + ".");
 			return builder.toString();
 		} else {
 			final StringBuilder builder = new StringBuilder("The ");
@@ -1179,7 +1181,7 @@ public class EnglishMessages implements IMessages {
 				builder.append(presentMonsterKind(attacker.getMonsterKind()));
 				builder.append("'s");
 			}
-			builder.append(" blow");
+			builder.append(" blow.");
 			return builder.toString();
 		}
 	}
@@ -1187,9 +1189,9 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String wakesUp(IAnimateElement ae) {
 		if (ae.isPlayer())
-			return ae.getName() + " wakes up";
+			return ae.getName() + " wakes up.";
 		else
-			return "The " + presentMonsterKind(ae.getMonsterKind()) + " wakes up";
+			return "The " + presentMonsterKind(ae.getMonsterKind()) + " wakes up.";
 	}
 
 	@Override
@@ -1214,7 +1216,7 @@ public class EnglishMessages implements IMessages {
 			result.append(presentMonsterKind(target.getMonsterKind()));
 			result.append("'s ");
 		}
-		result.append(" blood lust looks decupled");
+		result.append(" blood lust looks decupled.");
 		return result.toString();
 	}
 
@@ -1230,6 +1232,7 @@ public class EnglishMessages implements IMessages {
 			result.append("the");
 			result.append(presentMonsterKind(target.getMonsterKind()));
 		}
+		result.append(".");
 		return result.toString();
 	}
 
@@ -1250,12 +1253,13 @@ public class EnglishMessages implements IMessages {
 			result.append(mkind.isMale() ? "his" : "her");
 			result.append(" hands");
 		}
+		result.append(".");
 		return result;
 	}
 
 	@Override
 	public String inventoryIsFull() {
-		return "Your inventory is full";
+		return "Your inventory is full.";
 	}
 
 	@Override
@@ -1272,12 +1276,13 @@ public class EnglishMessages implements IMessages {
 			result.append("You cannot pickup an additional ");
 		result.append(' ');
 		result.append(end);
+		result.append(".");
 		return result.toString();
 	}
 
 	@Override
 	public String cannotDrop(Item.ItemKind ik, boolean rightHere) {
-		return "You cannot drop the " + present(ik) + (rightHere ? " right here" : "");
+		return "You cannot drop the " + present(ik) + (rightHere ? " right here" : "") + ".";
 	}
 
 	@Override
@@ -1288,14 +1293,14 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String xpotionsOf(int quantity, PotionKind pKind) {
 		if (quantity == 1)
-			return "A " + presentPotionKind(pKind) + " potion";
+			return "A " + en_presentPotionKind(pKind) + " potion";
 		else
-			return quantity + " " + presentPotionKind(pKind) + " potions";
+			return quantity + " " + en_presentPotionKind(pKind) + " potions";
 	}
 
 	@Override
 	public String yourWoundsInstantlyHeal() {
-		return "Your wounds instantly heal";
+		return "Your wounds instantly heal.";
 	}
 
 	@Override
@@ -1303,23 +1308,23 @@ public class EnglishMessages implements IMessages {
 		final StringBuilder result = new StringBuilder();
 		result.append("Your life increases by ");
 		result.append(pourcent);
-		result.append('%');
+		result.append("%.");
 		return result.toString();
 	}
 
 	@Override
 	public String forgettingAllYourWoundsYouEnterARagingFury() {
-		return "Forgetting all your wounds, you enter a raging fury";
+		return "Forgetting all your wounds, you enter a raging fury.";
 	}
 
 	@Override
 	public String youFeelNearbyCreaturesAndMagic() {
-		return "You can feel the minds of nearby creatures and the magic from nearby items";
+		return "You can feel the minds of nearby creatures and the magic from nearby items.";
 	}
 
 	@Override
 	public String youFeelThatYourWeaponAbsorbsYourVitalEnergy(WeaponKind wk) {
-		return "You feel that your " + presentWeaponKind(wk) + " absorbs your vital energy";
+		return "You feel that your " + en_presentWeaponKind(wk) + " absorbs your vital energy.";
 	}
 
 	@Override
@@ -1376,15 +1381,10 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String cellSize(int cellSize) {
-		return "Cell size: " + cellSize;
-	}
-
-	@Override
 	public String someWeaponKind(int enchantLevel, IWeapon.WeaponKind wkind) {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
-		final String end = presentWeaponKind(wkind);
+		final String end = en_presentWeaponKind(wkind);
 		if (enchantLevel == 0) {
 			if (startsWithVowel(end))
 				result.append('n');
@@ -1403,7 +1403,7 @@ public class EnglishMessages implements IMessages {
 	public String someArmorKind(int level, IArmor.ArmorKind akind) {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
-		final String end = presentArmorKind(akind);
+		final String end = en_presentArmorKind(akind);
 		if (level == 0) {
 			if (startsWithVowel(end))
 				result.append('n');
@@ -1422,7 +1422,7 @@ public class EnglishMessages implements IMessages {
 	public String someShieldKind(int level, ShieldKind sKind) {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
-		final String end = presentShieldKind(sKind);
+		final String end = en_presentShieldKind(sKind);
 		if (level == 0) {
 			if (startsWithVowel(end))
 				result.append('n');
@@ -1454,7 +1454,7 @@ public class EnglishMessages implements IMessages {
 	public String someBombKind(BombKind bk) {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
-		final String end = presentBombKind(bk);
+		final String end = en_presentBombKind(bk);
 		if (startsWithVowel(end))
 			result.append('n');
 		result.append(' ');
@@ -1484,25 +1484,25 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(tek);
 	}
 
-	protected final String presentItemUsingType(Item ik) {
+	protected final String en_presentItemUsingType(Item ik) {
 		switch (ik.getItemKind()) {
 		case BOMB:
-			return presentBombKind(((Bomb) ik).getBombKind());
+			return en_presentBombKind(((Bomb) ik).getBombKind());
 		case RUNIC:
 			return presentRunicKind(((IRunic) ik).getRunicKind());
 		case ARMOR:
-			return presentArmorKind(((IArmor) ik).getArmorKind());
+			return en_presentArmorKind(((IArmor) ik).getArmorKind());
 		case POTION:
-			return presentPotionKind(((Potion) ik).getPotionKind());
+			return en_presentPotionKind(((Potion) ik).getPotionKind());
 		case WEAPON:
-			return presentWeaponKind(((IWeapon) ik).getWeaponKind());
+			return en_presentWeaponKind(((IWeapon) ik).getWeaponKind());
 		case SHIELD:
-			return presentShieldKind(((Shield) ik).getShieldKind());
+			return en_presentShieldKind(((Shield) ik).getShieldKind());
 		}
 		throw Utils.newUnmatchedISE(ik.getItemKind());
 	}
 
-	protected String presentWeaponKind(IWeapon.WeaponKind wkind) {
+	protected String en_presentWeaponKind(IWeapon.WeaponKind wkind) {
 		switch (wkind) {
 		case AXE:
 			return "axe";
@@ -1524,7 +1524,7 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(wkind);
 	}
 
-	protected String presentArmorKind(IArmor.ArmorKind akind) {
+	protected String en_presentArmorKind(IArmor.ArmorKind akind) {
 		switch (akind) {
 		case BANDED_MAIL:
 			return "banded mail";
@@ -1542,7 +1542,7 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(akind);
 	}
 
-	protected String presentPotionKind(PotionKind pKind) {
+	protected String en_presentPotionKind(PotionKind pKind) {
 		switch (pKind) {
 		case HEALTH:
 			return "health";
@@ -1585,7 +1585,7 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(rkind);
 	}
 
-	protected String presentBombKind(BombKind bkind) {
+	protected String en_presentBombKind(BombKind bkind) {
 		switch (bkind) {
 		case DYNAMITE:
 			return "dynamite";
@@ -1597,7 +1597,7 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(bkind);
 	}
 
-	protected String presentShieldKind(Shield.ShieldKind sk) {
+	private String en_presentShieldKind(Shield.ShieldKind sk) {
 		switch (sk) {
 		case LIGHT_WOOD_SHIELD:
 			return "buckler";
@@ -1721,19 +1721,19 @@ public class EnglishMessages implements IMessages {
 	private String getSimpleNounPhrase(Item item) {
 		switch (item.getItemKind()) {
 		case BOMB:
-			return presentBombKind(((Bomb) item).getBombKind()) + " bomb";
+			return en_presentBombKind(((Bomb) item).getBombKind()) + " bomb";
 		case RUNIC:
 			return presentRunicKind(((IRunic) item).getRunicKind()) + " runic";
 		case SHIELD:
-			return presentShieldKind(((Shield) item).getShieldKind());
+			return en_presentShieldKind(((Shield) item).getShieldKind());
 		case WEAPON:
-			return presentWeaponKind(((IWeapon) item).getWeaponKind());
+			return en_presentWeaponKind(((IWeapon) item).getWeaponKind());
 		case POTION:
 			final Potion p = (Potion) item;
-			return presentPotionKind(((Potion) item).getPotionKind()) + " " + "potion"
+			return en_presentPotionKind(((Potion) item).getPotionKind()) + " " + "potion"
 					+ (p.getQuantity() == 1 ? "" : "s");
 		case ARMOR:
-			return presentArmorKind(((IArmor) item).getArmorKind());
+			return en_presentArmorKind(((IArmor) item).getArmorKind());
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}

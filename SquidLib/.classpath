@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
 	<classpathentry kind="src" path="squidlib/src/main/java"/>
-	<classpathentry kind="src" path="squidlib/src/main/resources"/>
+	<classpathentry kind="src" path="assets"/>
 	<classpathentry kind="src" path="squidlib/src/test/java"/>
 	<classpathentry kind="src" path="squidlib-util/src/test/java"/>
 	<classpathentry kind="src" path="squidlib-util/src/main/java"/>
@@ -12,5 +12,6 @@
 	<classpathentry kind="lib" path="/com.hgames.gdx.desktop/gdx-backend-lwjgl.jar" sourcepath="/com.hgames.gdx.desktop/gdx-backend-lwjgl-sources.jar"/>
 	<classpathentry kind="lib" path="/com.hgames.gdx.desktop/gdx-backend-lwjgl-natives.jar"/>
 	<classpathentry kind="lib" path="/com.hgames.gdx.desktop/gdx-natives.jar"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/RegExodus"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

@@ -29,6 +29,8 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 	/** Set by {@link #setMainFont(int)}. */
 	public /* @Nullable */ BitmapFont helpFont;
 
+	public boolean needsDrawing = true;
+
 	public static final boolean mouseInHelp;
 	public static final boolean mouseLeftInHelp;
 	public static final boolean mouseRightInHelp;
@@ -133,6 +135,11 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 		assert helpFontSize <= HPanelBuilder.LARGEST_FONT_SZ;
 		assert helpFontSize % 2 == 0;
 		return helpFontSize;
+	}
+
+	@Override
+	protected void displayChanged() {
+		needsDrawing |= true;
 	}
 
 	protected abstract void cancel();

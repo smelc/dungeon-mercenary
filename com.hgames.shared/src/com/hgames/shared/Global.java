@@ -1,6 +1,7 @@
 package com.hgames.shared;
 
 import com.hgames.shared.messages.EnglishMessages;
+import com.hgames.shared.messages.GermanMessages;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.messages.Language;
 
@@ -33,7 +34,7 @@ public class Global {
 
 	public static final boolean DEBUG;
 
-	public static final String VERSION = "16-03-13";
+	public static final String VERSION = "16-04-14";
 
 	/**
 	 * This is usually a design faux pas to have a public non-final static
@@ -76,9 +77,7 @@ public class Global {
 			this.messages = new EnglishMessages();
 			break;
 		case GERMAN:
-			// Until having David Becker's code
-			// this.messages = new GermanMessages();
-			this.messages = new EnglishMessages();
+			this.messages = new GermanMessages();
 			break;
 		}
 

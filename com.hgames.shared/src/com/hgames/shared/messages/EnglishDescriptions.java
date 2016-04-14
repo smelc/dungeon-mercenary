@@ -71,7 +71,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 
 		result.add(buf);
-		result.add(IColoredString.Impl.create());
+		result.add(IColoredString.Impl.<IColor> create());
 		buf = IColoredString.Impl.create();
 
 		buf.append(" Activating this altar would ", null);
@@ -114,7 +114,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final ArmorKind ak = a.getArmorKind();
 		IColoredString<IColor> buf = IColoredString.Impl.create();
 		buf.append("This ", null);
-		final String kind = encloser.presentArmorKind(ak);
+		final String kind = encloser.en_presentArmorKind(ak);
 		buf.append(kind, POSITIVE);
 		buf.append(" ", null);
 		switch (ak) {
@@ -275,7 +275,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		if (color == null)
 			throw Utils.newUnmatchedISE(bk);
-		buf.append(encloser.presentBombKind(bk), color);
+		buf.append(encloser.en_presentBombKind(bk), color);
 		buf.append(" bomb takes ", null);
 		buf.appendInt(bk.getDelay(), DURATION);
 		buf.append(" turn" + (bk.getDelay() == 1 ? "" : "s") + " to trigger.", null);
@@ -291,7 +291,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			IColoredString<IColor> buf = IColoredString.Impl.create();
 			final int furyLevel = ae.getAttributes().getFuryLevel();
 			buf.append("This potion of ", null);
-			buf.append(encloser.presentPotionKind(pk), PotionKind.FURY.toIColor());
+			buf.append(encloser.en_presentPotionKind(pk), PotionKind.FURY.toIColor());
 			buf.append(
 					"'s recipe got lost in the mists of time. Legends say that it was known by the first barbarians that conquered this land. ",
 					null);
@@ -337,7 +337,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case HEALTH: {
 			IColoredString<IColor> buf = IColoredString.Impl.create();
 			buf.append("Potions of ", null);
-			buf.append(encloser.presentPotionKind(pk), PotionKind.HEALTH.toIColor());
+			buf.append(encloser.en_presentPotionKind(pk), PotionKind.HEALTH.toIColor());
 			buf.append(
 					" have saved countless lifes in history. Serious groups of mercenaries always feature (or detain..) a priest that knows how to brew them.",
 					null);
@@ -354,7 +354,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case LIFE: {
 			IColoredString<IColor> buf = IColoredString.Impl.create();
 			buf.append("This potion of ", null);
-			buf.append(encloser.presentPotionKind(pk), PotionKind.LIFE.toIColor());
+			buf.append(encloser.en_presentPotionKind(pk), PotionKind.LIFE.toIColor());
 			buf.append(
 					" is a precious gift, whose recipe comes from the northern tribes. It is usually brewed for kings and heroes before the most dangerous battles.",
 					null);
@@ -377,7 +377,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case TELEPATHY: {
 			IColoredString<IColor> buf = IColoredString.Impl.create();
 			buf.append("This potion of ", null);
-			buf.append(encloser.presentPotionKind(pk), PotionKind.TELEPATHY.toIColor());
+			buf.append(encloser.en_presentPotionKind(pk), PotionKind.TELEPATHY.toIColor());
 			buf.append(
 					" is usually brewed by shamans and seers. Legends say that some tribes know how to make the effect of this potion permanent…",
 					null);

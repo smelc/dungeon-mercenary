@@ -51,6 +51,11 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 			if (isActing()) {
 				stage.act();
 				stage.draw();
+			} else {
+				if (menu.needsDrawing) {
+					stage.draw();
+					menu.needsDrawing = false;
+				}
 			}
 			if (drawnNonActing)
 				return;

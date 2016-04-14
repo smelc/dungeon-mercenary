@@ -893,7 +893,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		/* 'true': Needed when the screen resizes itself */
 		putAll(true);
 
-		writeInInfoPanel(global.messages.cellSize(sizeManager.cellHeight), null);
+		writeInInfoPanel("Cell size: " + sizeManager.cellHeight, null);
 	}
 
 	protected void buildAllPanels(IAnimateElement player) {

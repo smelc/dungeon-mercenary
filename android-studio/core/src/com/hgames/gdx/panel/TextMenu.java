@@ -322,6 +322,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 								 */
 								drawMarginsAroundButton(children.items[oldFocus], buttonsMarginColor, null);
 								drawMarginsAroundButton(children.items[newFocus], focusColor, null);
+								displayChanged();
 								return true;
 							} else {
 								Global.log(Tags.MENUS,
@@ -391,6 +392,13 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 	 *            pressed.
 	 */
 	protected abstract void selectedButton(int idx);
+
+	/**
+	 * A callback done when the menu needs to be redrawn, because the focused button changed.
+	 */
+	protected void displayChanged() {
+		/* Subclassers may override */
+	}
 
 	/**
 	 * @param buttonIndex

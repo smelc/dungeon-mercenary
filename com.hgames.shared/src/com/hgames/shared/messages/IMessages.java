@@ -154,8 +154,6 @@ public interface IMessages {
 
 	public String bumpIntoAltar(Altar altar);
 
-	public String youLooseYourWayAlongTheStairs();
-
 	public String youreInWaterUntilTheKnees();
 
 	public String youStartSwimming(boolean worriedAboutMetallicItems);
@@ -504,8 +502,6 @@ public interface IMessages {
 	public String theDynamitesBlowKills(IAnimateElement killed);
 
 	public String theDynamiteBlowsUp(DestroyKind what);
-
-	public String cellSize(int cellSize);
 
 	/**
 	 * @param level

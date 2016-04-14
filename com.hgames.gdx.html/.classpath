@@ -20,5 +20,6 @@
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/jdk1.7.0_79"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.shared"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/SquidLib"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/RegExodus"/>
 	<classpathentry kind="output" path="war/WEB-INF/classes"/>
 </classpath>

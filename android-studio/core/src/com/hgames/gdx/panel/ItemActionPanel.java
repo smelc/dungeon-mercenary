@@ -150,7 +150,8 @@ final class ItemActionPanel extends StuffPanel {
 
 	private void openUnequidCursedDialog() {
 		final List<IColoredString<IColor>> text = new ArrayList<>(1);
-		text.add(IColoredString.Impl.create(game.getGlobal().messages.youCannotUnequip(item, true), null));
+		text.add(IColoredString.Impl.<IColor> create(game.getGlobal().messages.youCannotUnequip(item, true),
+				null));
 		DescriptionPanel.openWarningDescriptionPanel(game, new DescriptionPanel(text, game) {
 			@Override
 			protected void atClosing() {

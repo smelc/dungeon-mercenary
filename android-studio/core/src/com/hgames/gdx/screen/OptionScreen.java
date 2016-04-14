@@ -29,7 +29,7 @@ public class OptionScreen extends AbstractMenuScreen {
 		final Language[] languages = Language.values();
 		final List<IColoredString<Color>> result = new ArrayList<>(languages.length);
 		for (Language l : languages)
-			result.add(IColoredString.Impl.create(global.messages.language(l), null));
+			result.add(IColoredString.Impl.<Color> create(global.messages.language(l), null));
 		return result;
 	}
 

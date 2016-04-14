@@ -25,6 +25,7 @@
             <fileset dir="/home/churlin/PERSONNEL/hgames/com.hgames.gdx/bin"/>
             <fileset dir="/home/churlin/PERSONNEL/hgames/com.hgames.shared/bin"/>
             <fileset dir="/home/churlin/PERSONNEL/hgames/SquidLib/bin"/>
+            <fileset dir="/home/churlin/PERSONNEL/hgames/RegExodus/bin"/>
             <zipfileset dir="/home/churlin/PERSONNEL/hgames/com.hgames.gdx" includes="gdx.jar"/>
         </jar>
     </target>
