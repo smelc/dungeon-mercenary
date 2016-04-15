@@ -10,7 +10,6 @@ import com.hgames.shared.persistent.Save;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
-import squidpony.squidgrid.Direction;
 
 /**
  * The startup screen, shown when the game is launched.
@@ -91,11 +90,6 @@ public class StartupScreen extends AbstractMenuScreen {
 		// buttonsPanel.putBottomRight(legend);
 		// }
 		// super.postPanelBuildHook();
-	}
-
-	@Override
-	protected Direction getSlidingDirection() {
-		return Direction.NONE;
 	}
 
 	@Override

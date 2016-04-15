@@ -23,6 +23,7 @@ import com.hgames.shared.player.KillList;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.SquidPanelBuilder;
 import squidpony.squidmath.RNG;
 
@@ -41,11 +42,14 @@ public class GameScreen extends AbstractScreen<Color> {
 	 */
 	public/* @Nullable */ScreenKind next;
 
+	/** The direction of the {@link ResumeSaveQuitScreen} to be built */
+	public Direction slidingDirection;
+
 	/**
 	 * @author smelC
 	 */
 	public static enum ScreenKind {
-		LOSS, STARTUP, WIN
+		LOSS, STARTUP, WIN, RSQS;
 	}
 
 	/**
@@ -126,6 +130,8 @@ public class GameScreen extends AbstractScreen<Color> {
 			return newTextScreen(next == ScreenKind.LOSS, game.getCurrentLevel());
 		case STARTUP:
 			return new StartupScreen(toScreenInput());
+		case RSQS:
+			return new ResumeSaveQuitScreen(toScreenInput(), game.toSave(), slidingDirection);
 		}
 		throw Utils.newUnmatchedISE(next);
 	}

@@ -2,7 +2,6 @@ package com.hgames.gdx;
 
 import java.util.List;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.Array;
@@ -11,9 +10,7 @@ import com.hgames.gdx.panel.AltarPanel;
 import com.hgames.gdx.panel.ChooseBoostRunicDestinationPanel;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.UnequipPanel;
-import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.gdx.screen.GameScreen.ScreenKind;
-import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
@@ -45,9 +42,6 @@ public class MenusManager implements IGameMenusManager {
 	 * added, then every place marked "(ExtraPanelExtend)" should be checked.
 	 */
 	Actor extraPanel = null;
-
-	/** Can be the resume/save/quit screen, if being shown */
-	AbstractScreen<?> extraScreen;
 
 	MenusManager(GDXGame game) {
 		this.game = game;
@@ -123,77 +117,9 @@ public class MenusManager implements IGameMenusManager {
 
 	@Override
 	public void openResumeSaveQuitMenu(final Direction d) {
-		if (isResumeSaveQuitMenuOpen())
-			/* Nothing to do */
-			return;
-
-		final Direction dir = d;
-
-		extraScreen = new ResumeSaveQuitScreen(game.gameScreen.toScreenInput(), game.stage, game, dir) {
-			@Override
-			protected Direction getSlidingDirection() {
-				return dir;
-			}
-
-			@Override
-			protected void selectedButton(int i) {
-				if (i == 0) {
-					/* Resume */
-					/* Delete this panel */
-					if (extraScreen != null) {
-						/* I need that since the new menus. Update: should be fixed now. */
-						Global.log(Tags.MENUS,
-								"RSQS receiving an input while AbstractMenuScreen disposed it already. This is an harmless bug.");
-						extraScreen.dispose();
-					}
-					MenusManager.this.extraScreen = null;
-					/* Redraw screen */
-					MenusManager.this.game.putAll(true);
-				} else if (i == 1 && ipd.canSave()) {
-					/* Save, then quit */
-					assert ipd.canSave();
-					ipd.save(game.toSave());
-					/* Then quit game (but not application) */
-					/* This disposes the GameScreen */
-					MenusManager.this.game.quit(ScreenKind.STARTUP);
-				} else if (i == 1 || i == 2) {
-					/*
-					 * If 'i == 1', then 'ipd.canSave()' does not hold, and
-					 * panels had only two buttons.
-					 */
-
-					/* Quit without saving */
-					/* Destroy current save, if any */
-					ipd.destroyCurrentSave();
-					/* Then quit game (but not application) */
-					/* This disposes the GameScreen */
-					MenusManager.this.game.quit(ScreenKind.LOSS);
-				} else
-					Gdx.app.log(SquidTags.SCREEN, "Unexpected button index in Resume/Save/Quit screen: " + i);
-			}
-
-			@Override
-			protected void cancel() {
-				/* 'resume' */
-				selectedButton(0);
-			}
-
-			@Override
-			protected AbstractScreen<Color> getNext0() {
-				return game.gameScreen;
-			}
-
-			@Override
-			protected AbstractScreen<Color> getNextAfterResize() {
-				return getNext0();
-			}
-		};
-
-		/* Required when Direction is NONE and it won't get drawn when acting */
-		/* In essence, this does a put */
-		extraScreen.render(Gdx.graphics.getDeltaTime());
-		/* Not needed, as AbstractMenuScreen draw in its render method */
-		// game.rNeeds.stage |= true;
+		game.gameScreen.next = ScreenKind.RSQS;
+		game.gameScreen.slidingDirection = d;
+		game.gameScreen.dispose();
 	}
 
 	@Override
@@ -236,16 +162,8 @@ public class MenusManager implements IGameMenusManager {
 	}
 
 	@Override
-	public boolean isResumeSaveQuitMenuOpen() {
-		if (extraScreen == null)
-			return false;
-		else
-			return extraScreen instanceof ResumeSaveQuitScreen;
-	}
-
-	@Override
 	public boolean isSomeMenuOpen() {
-		return extraScreen != null || extraPanel != null;
+		return extraPanel != null;
 	}
 
 	/**
@@ -281,24 +199,13 @@ public class MenusManager implements IGameMenusManager {
 	}
 
 	@Override
-	public void closeResumeSaveQuitMenu() {
-		if (isResumeSaveQuitMenuOpen()) {
-			extraScreen.dispose();
-			Global.log(Tags.MENUS, "Closed the resume/save/quit menu");
-		}
-	}
-
-	@Override
 	public void closeUnequipMenu() {
 		clearExtraPanel();
 	}
 
 	@Override
 	public void closeAnyMenu() {
-		if (isResumeSaveQuitMenuOpen())
-			closeResumeSaveQuitMenu();
-		else
-			clearExtraPanel();
+		clearExtraPanel();
 	}
 
 	void clearExtraPanel() {

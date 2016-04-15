@@ -71,8 +71,6 @@ public interface IGameMenusManager {
 
 	public boolean isRunicsMenuOpen();
 
-	public boolean isResumeSaveQuitMenuOpen();
-
 	public boolean isSomeMenuOpen();
 
 	public void closeAltarMenu();
@@ -82,8 +80,6 @@ public interface IGameMenusManager {
 	public void closeFirstRunicsMenu();
 
 	public void closeSecondRunicsMenu();
-
-	public void closeResumeSaveQuitMenu();
 
 	public void closeUnequipMenu();
 

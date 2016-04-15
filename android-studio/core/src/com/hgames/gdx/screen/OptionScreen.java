@@ -10,7 +10,6 @@ import com.hgames.shared.messages.Language;
 import com.hgames.shared.persistent.HProperties;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidgrid.Direction;
 
 /**
  * The screen to display options.
@@ -60,11 +59,6 @@ public class OptionScreen extends AbstractMenuScreen {
 	@Override
 	protected AbstractScreen<Color> getNextAfterResize() {
 		return new OptionScreen(toScreenInput());
-	}
-
-	@Override
-	protected Direction getSlidingDirection() {
-		return Direction.NONE;
 	}
 
 	@Override

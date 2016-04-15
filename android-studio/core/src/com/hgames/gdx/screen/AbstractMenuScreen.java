@@ -41,8 +41,17 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 
 	protected boolean drawnNonActing = false;
 
-	public AbstractMenuScreen(ScreenInput<Color> si) {
+	/** A cardinal direction, or {@link Direction#NONE} if no sliding. */
+	protected final Direction slidingDirection;
+
+	protected AbstractMenuScreen(ScreenInput<Color> si) {
 		super(si);
+		this.slidingDirection = null;
+	}
+
+	protected AbstractMenuScreen(ScreenInput<Color> si, Direction slidingDirection) {
+		super(si);
+		this.slidingDirection = slidingDirection;
 	}
 
 	@Override
@@ -134,11 +143,6 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	 */
 	protected abstract void cancel();
 
-	/**
-	 * @return A cardinal direction, or {@link Direction#NONE} if no sliding.
-	 */
-	protected abstract Direction getSlidingDirection();
-
 	protected abstract boolean showCancelInTip();
 
 	/**
@@ -147,7 +151,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	 */
 	protected void postPanelBuildHook() {
 		final WidgetGroup master = menu.getMasterGroup();
-		final Direction d = getSlidingDirection();
+		final Direction d = slidingDirection;
 		if (d != null && d != Direction.NONE) {
 			switch (d) {
 			case RIGHT:

@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.hgames.shared.Game;
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
@@ -76,7 +77,7 @@ import squidpony.squidgrid.iterator.SquidIterator;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.Rectangle;
-import squidpony.squidgrid.mapping.RectangleRoomsFinder;
+import squidpony.squidgrid.mapping.RectangleRoomFinder;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.PerlinNoise;
@@ -402,7 +403,9 @@ public class Level<T> implements Serializable {
 	}
 
 	/**
-	 * Method to refill {@code this} after deserialization.
+	 * Method to initialize {@code this}. This is mostly used after
+	 * deserialization, but also after the RSQS screen (see {@link Game}'s
+	 * constructor about that).
 	 */
 	public void reinit(LevelInput<T> levelInput, /* @Nullable */Collection<? extends IAnimateElement> players,
 			RNG stable) {
@@ -1569,7 +1572,7 @@ public class Level<T> implements Serializable {
 				return;
 		}
 
-		final RectangleRoomsFinder rrf = new RectangleRoomsFinder(rawMap);
+		final RectangleRoomFinder rrf = new RectangleRoomFinder(rawMap);
 		for (RawMapSymbol rms : RawMapSymbol.values()) {
 			switch (rms) {
 			case EMPTY:

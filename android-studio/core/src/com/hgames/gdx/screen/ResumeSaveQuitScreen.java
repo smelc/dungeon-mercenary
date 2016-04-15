@@ -4,36 +4,86 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.persistent.Save;
 
+import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 
 /**
- * A screen opened from {@link GDXGame}.
- * 
  * @author smelC
  */
-public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
+public final class ResumeSaveQuitScreen extends AbstractMenuScreen {
 
-	protected final GDXGame game;
+	private final Save<Color> save;
+	private AbstractScreen<Color> next;
 
-	public ResumeSaveQuitScreen(ScreenInput<Color> si, Stage stage, GDXGame game, Direction d) {
-		super(si);
-		this.game = game;
-		this.stage = stage;
-
-		this.acting = d != null && d != Direction.NONE;
+	public ResumeSaveQuitScreen(ScreenInput<Color> si, Save<Color> save, Direction dir) {
+		super(si, dir);
+		this.save = save;
+		this.acting = dir != null && dir != Direction.NONE;
 	}
 
 	@Override
-	protected Stage buildStage() {
-		return stage;
+	protected void postPanelBuildHook() {
+		super.postPanelBuildHook();
+
+		/* Focus on 'resume' */
+		menu.focusIndex = 0;
+	}
+
+	@Override
+	protected void selectedButton(int i) {
+		if (i == 0) {
+			/* Resume */
+			/* Delete this panel */
+			next = new GameScreen(toScreenInput(), save);
+			dispose();
+		} else if (i == 1 && ipd.canSave()) {
+			/* Save, then quit */
+			ipd.save(save);
+			next = new StartupScreen(toScreenInput());
+			dispose();
+		} else if (i == 1 || i == 2) {
+			/*
+			 * If 'i == 1', then 'ipd.canSave()' does not hold, and panels had
+			 * only two buttons.
+			 */
+
+			/* Quit without saving */
+			/* Destroy current save, if any */
+			ipd.destroyCurrentSave();
+			/* Then quit game (but not application) */
+			next = new StartupScreen(toScreenInput());
+			dispose();
+		} else
+			Gdx.app.log(SquidTags.SCREEN, "Unexpected button index in Resume/Save/Quit screen: " + i);
+	}
+
+	@Override
+	protected void cancel() {
+		/* 'resume' */
+		selectedButton(0);
+	}
+
+	@Override
+	protected AbstractScreen<Color> getNext0() {
+		if (next == null) {
+			Global.log(Tags.MENUS,
+					"Unexpected state in " + getClass().getSimpleName() + "::getNext0. Recovering.");
+			next = new GameScreen(toScreenInput(), save);
+		}
+		return next;
+	}
+
+	@Override
+	protected AbstractScreen<Color> getNextAfterResize() {
+		return new ResumeSaveQuitScreen(toScreenInput(), save,
+				/* no sliding after resize */ null);
 	}
 
 	@Override
@@ -53,34 +103,4 @@ public abstract class ResumeSaveQuitScreen extends AbstractMenuScreen {
 	protected boolean showCancelInTip() {
 		return true;
 	}
-
-	@Override
-	protected void postPanelBuildHook() {
-		super.postPanelBuildHook();
-
-		/* Focus on 'resume' */
-		menu.focusIndex = 0;
-	}
-
-	@Override
-	public void dispose() {
-		if (disposed)
-			return;
-
-		disposed = true;
-
-		if (menu != null) {
-			final boolean rmed = stage.getActors().removeValue(menu.getMasterGroup(), true);
-			assert rmed;
-			Global.logIfDebug(Tags.INPUT,
-					"[" + getClass().getSimpleName() + "] Setting the game as the input processor");
-			Gdx.input.setInputProcessor(game.getInputProcessor());
-			if (stage != null) {
-				Global.logIfDebug(Tags.INPUT,
-						"[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null");
-				stage.setKeyboardFocus(null);
-			}
-		}
-	}
-
 }

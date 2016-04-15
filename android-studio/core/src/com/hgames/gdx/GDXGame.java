@@ -22,7 +22,6 @@ import com.hgames.gdx.input.GameGestureListener;
 import com.hgames.gdx.input.HInputListener;
 import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.panel.StatusPanel;
-import com.hgames.gdx.screen.AbstractMenuScreen;
 import com.hgames.gdx.screen.GameScreen;
 import com.hgames.gdx.screen.GameScreen.ScreenKind;
 import com.hgames.shared.Game;
@@ -174,13 +173,6 @@ public final class GDXGame extends Game<Color> {
 		if (hasActiveAnimations()) {
 			stage.act();
 			rNeeds.stage = true;
-		}
-
-		if (menus.extraScreen != null) {
-			if (menus.extraScreen instanceof AbstractMenuScreen
-					&& ((AbstractMenuScreen) menus.extraScreen).isActing())
-				menus.extraScreen.render(delta);
-			return;
 		}
 
 		/* Now the usual cases */

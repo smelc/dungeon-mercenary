@@ -156,8 +156,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			this.depthToLevel.putAll(save.depthToLevel);
 			final Level<T> current = getCurrentLevel();
 			colorCenter.setLevelColors(lg.getGridColors(current.depth));
-			assert current.needReinit();
-			/* Reinitialize current level */
+			/*
+			 * Reinitialize the current level. Note that the level may not
+			 * require initialization, in case we're coming from the RSQS
+			 * screen, without any pending resize. If there are pending resizes,
+			 * we MUST do this.
+			 */
 			current.reinit(buildLevelInput(), players, stable);
 			toSchedule.add(current);
 			/*

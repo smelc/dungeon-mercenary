@@ -288,10 +288,8 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 				if (x <= 1 && y <= 1 && upb) {
 					Global.log(Tags.MENUS, "Receiving touch up on Power button");
 					/* The ON/OFF button */
-					if (!mm.isResumeSaveQuitMenuOpen()) {
-						mm.closeAnyMenu();
-						mm.openResumeSaveQuitMenu(Direction.NONE);
-					}
+					mm.closeAnyMenu();
+					mm.openResumeSaveQuitMenu(Direction.NONE);
 				} else {
 					/* last.y + y: in Squid coordinates, a lower y is larger */
 					mil.touchUp(event, last.x + x, last.y + y, pointer, button);
