@@ -3,6 +3,7 @@ package com.hgames.gdx.panel;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
@@ -16,7 +17,7 @@ import squidpony.squidgrid.gui.gdx.ButtonsPanel;
  * 
  * @author smelC
  */
-public abstract class ConcreteButtonsPanel extends ButtonsPanel<Color> {
+public abstract class ConcreteButtonsPanel extends ButtonsPanel<Color> implements HPanel {
 
 	protected final GDXGame game;
 
@@ -40,6 +41,22 @@ public abstract class ConcreteButtonsPanel extends ButtonsPanel<Color> {
 		this.borderMargin = game.getSizeManager().cellWidth / 4;
 		this.shortcutCharacterColor = (cc.getShortcutColor());
 		this.borderColor = cc.getActionPanelBorderColor();
+	}
+
+	@Override
+	/* Default implementation */
+	public PanelKind getPanelKind() {
+		return PanelKind.OTHER;
+	}
+
+	@Override
+	public final Actor getActor() {
+		return this;
+	}
+
+	@Override
+	public final boolean isActing() {
+		return false;
 	}
 
 	@Override

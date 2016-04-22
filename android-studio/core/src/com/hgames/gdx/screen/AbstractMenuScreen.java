@@ -136,6 +136,14 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		return acting;
 	}
 
+	@Override
+	public void dispose() {
+		super.dispose();
+
+		if (menu != null)
+			menu.dispose();
+	}
+
 	protected abstract List<IColoredString<Color>> buildButtonsText(IMessages msgs);
 
 	/**

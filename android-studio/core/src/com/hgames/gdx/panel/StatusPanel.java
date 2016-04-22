@@ -298,6 +298,10 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		});
 	}
 
+	public boolean isActing() {
+		return (bg != null && bg.hasActiveAnimations()) || (fg != null && fg.hasActiveAnimations());
+	}
+
 	/**
 	 * @return The last cell (most bottomleft) that got drawn on the map.
 	 */

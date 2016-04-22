@@ -4,10 +4,15 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.Array;
 import com.hgames.gdx.panel.AddRunicPanel;
 import com.hgames.gdx.panel.AltarPanel;
 import com.hgames.gdx.panel.ChooseBoostRunicDestinationPanel;
+import com.hgames.gdx.panel.ConcreteButtonsPanel;
+import com.hgames.gdx.panel.ConcreteTextPanel;
+import com.hgames.gdx.panel.HPanel;
+import com.hgames.gdx.panel.HPanel.PanelKind;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.UnequipPanel;
 import com.hgames.gdx.screen.GameScreen.ScreenKind;
@@ -26,7 +31,6 @@ import com.hgames.shared.item.Item;
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.ButtonsPanel;
-import squidpony.squidgrid.gui.gdx.TextPanel;
 import squidpony.squidmath.Coord;
 
 /**
@@ -36,12 +40,8 @@ public class MenusManager implements IGameMenusManager {
 
 	protected final GDXGame game;
 
-	/**
-	 * The extra being displayed now, if any. For the moment, it can be an
-	 * {@link InventoryPanel} or a {@link AddRunicPanel}. If a new type is
-	 * added, then every place marked "(ExtraPanelExtend)" should be checked.
-	 */
-	Actor extraPanel = null;
+	/** The extra being displayed now, if any. */
+	HPanel extraPanel = null;
 
 	MenusManager(GDXGame game) {
 		this.game = game;
@@ -131,7 +131,7 @@ public class MenusManager implements IGameMenusManager {
 		layoutExtraButtonsPanelAtMapTopWhat(new UnequipPanel(game, ae, i), true, true);
 	}
 
-	public void openMenuAtMapTopWhat(ButtonsPanel<?> bp, boolean takeFocus, boolean left) {
+	public void openMenuAtMapTopWhat(ConcreteButtonsPanel bp, boolean takeFocus, boolean left) {
 		if (extraPanel != null) {
 			Global.log(SquidTags.LAYOUT,
 					"Unexpected state: adding a menu while there is only already. Recovering by removing the menu already there");
@@ -141,7 +141,7 @@ public class MenusManager implements IGameMenusManager {
 		layoutExtraButtonsPanelAtMapTopWhat(bp, takeFocus, left);
 	}
 
-	public void openTextPanel(TextPanel<?> tp, boolean takeFocus) {
+	public void openTextPanel(ConcreteTextPanel tp, boolean takeFocus) {
 		if (extraPanel != null) {
 			Global.log(SquidTags.LAYOUT,
 					"Unexpected state: adding a textpanel while there is only already. Recovering by removing the menu already there");
@@ -153,17 +153,19 @@ public class MenusManager implements IGameMenusManager {
 
 	@Override
 	public boolean isInventoryOpen() {
-		return extraPanel instanceof InventoryPanel;
-	}
-
-	@Override
-	public boolean isRunicsMenuOpen() {
-		return extraPanel instanceof AddRunicPanel;
+		return extraPanel != null && extraPanel.getPanelKind() == PanelKind.INVENTORY;
 	}
 
 	@Override
 	public boolean isSomeMenuOpen() {
 		return extraPanel != null;
+	}
+
+	/**
+	 * @return Whether a menu could be acting now.
+	 */
+	public boolean isActing() {
+		return extraPanel != null && extraPanel.isActing();
 	}
 
 	/**
@@ -216,12 +218,13 @@ public class MenusManager implements IGameMenusManager {
 		final Array<Actor> actors = game.stage.getActors();
 
 		/* Generic stuff */
-		actors.removeValue(extraPanel, true);
+		actors.removeValue(extraPanel.getActor(), true);
 		Global.log(Tags.MENUS, "Closing " + extraPanel);
 
 		Global.logIfDebug(Tags.INPUT,
 				"[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null");
 		game.stage.setKeyboardFocus(null);
+		game.stage.setScrollFocus(null);
 
 		extraPanel = null;
 	}
@@ -232,10 +235,11 @@ public class MenusManager implements IGameMenusManager {
 	 *            {@link ButtonsPanel#putAll(boolean, boolean)} wasn't called
 	 *            yet.
 	 */
-	protected void layoutExtraButtonsPanelAtMapTopWhat(ButtonsPanel<?> bp, boolean takeFocus, boolean left) {
+	protected void layoutExtraButtonsPanelAtMapTopWhat(ConcreteButtonsPanel bp, boolean takeFocus,
+			boolean left) {
 		extraPanel = bp;
 		Global.log(SquidTags.LAYOUT, "Adding actor: " + extraPanel);
-		game.stage.addActor(extraPanel);
+		game.stage.addActor(bp);
 
 		if (takeFocus) {
 			Global.logIfDebug(Tags.INPUT,
@@ -256,33 +260,29 @@ public class MenusManager implements IGameMenusManager {
 		game.rNeeds.stage |= true;
 	}
 
-	protected void layoutTextPanel(TextPanel<?> tp, boolean takeFocus) {
+	protected void layoutTextPanel(ConcreteTextPanel tp, boolean takeFocus) {
+		final ScrollPane sp = tp.getScrollPane();
 		extraPanel = tp;
-		Global.log(SquidTags.LAYOUT, "Adding actor: " + extraPanel);
-		game.stage.addActor(extraPanel);
+		Global.log(SquidTags.LAYOUT, "Adding actor for : " + tp);
+		game.stage.addActor(sp);
 
 		if (takeFocus) {
 			Global.logIfDebug(Tags.INPUT,
 					"[" + getClass().getSimpleName() + "] Giving stage keyboard focus to " + tp);
-			game.stage.setKeyboardFocus(tp);
+			game.stage.setKeyboardFocus(sp);
+			game.stage.setScrollFocus(sp);
 		}
-
-		final int w = tp.getGridWidth();
-		final int h = tp.getGridHeight();
-		final int cw = tp.cellWidth();
-		final int ch = tp.cellHeight();
 
 		final SizeManager szm = game.getSizeManager();
 
 		final Coord center = szm.getPixelsCenter();
 
 		/* Math.max is just a defense */
-		final int xpos = Math.max(0, center.x - ((w * cw) / 2));
-		final int ypos = Math.max(0, center.y - ((h * ch) / 2));
+		final float xpos = Math.max(0, center.x - (sp.getWidth() / 2));
+		final float ypos = Math.max(0, center.y - (sp.getHeight() / 2));
 
-		tp.setPosition(xpos, ypos);
-
-		tp.put(true);
+		sp.setPosition(xpos, ypos);
+		tp.getActor().setPosition(xpos, ypos);
 
 		game.rNeeds.stage |= true;
 	}

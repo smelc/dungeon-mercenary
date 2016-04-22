@@ -38,7 +38,7 @@ public class GameInputProcessor implements InputProcessor {
 			return false;
 		}
 
-		final Stage stage = game.getStage();
+		final Stage stage = getStage();
 		if (stage != null) {
 			final boolean handled = stage.keyDown(keycode);
 			if (handled)
@@ -55,7 +55,7 @@ public class GameInputProcessor implements InputProcessor {
 			if (lost)
 				return false;
 			else {
-				final Stage stage = game.getStage();
+				final Stage stage = getStage();
 				if (stage != null) {
 					final boolean handled = stage.keyUp(keycode);
 					if (handled)
@@ -89,7 +89,7 @@ public class GameInputProcessor implements InputProcessor {
 			return false;
 		}
 
-		final Stage stage = game.getStage();
+		final Stage stage = getStage();
 		if (stage != null) {
 			final boolean handled = stage.keyTyped(character);
 			if (handled)
@@ -163,27 +163,15 @@ public class GameInputProcessor implements InputProcessor {
 		}
 
 		// /* Unrecognized */
-		/*
-		 * No it's up to menu implementors to add the appropriate listener that
-		 * does that
-		 */
-		// if (mm.isSomeMenuOpen()) {
-		// if (mm.isSomeMenuOpen()) {
-		// /* But a menu is open, close it */
-		// mm.closeAnyMenu();
-		// game.getRenderingNeeds().stage |= true;
-		// return true;
-		// }
-		// }
 
 		return false;
 	}
 
 	@Override
 	public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-		final Stage stage = game.getStage();
+		final Stage stage = getStage();
 		if (stage == null)
-			return warnNullStage();
+			return false;
 		else {
 			final boolean lost = game.isLost();
 			if (lost) {
@@ -198,11 +186,10 @@ public class GameInputProcessor implements InputProcessor {
 	public boolean touchUp(int screenX, int screenY, int pointer, int button) {
 		final Stage stage = game.getStage();
 		if (stage == null)
-			return warnNullStage();
-		else {
+			return false;
+		else
 			/* No need to handle loosing, done in #touchDown */
 			return stage.touchUp(screenX, screenY, pointer, button);
-		}
 	}
 
 	@Override
@@ -217,13 +204,12 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean mouseMoved(int screenX, int screenY) {
-		final Stage stage = game.getStage();
+		final Stage stage = getStage();
 		if (stage == null)
-			return warnNullStage();
-		else {
+			return false;
+		else
 			/* Allowed when game was lost */
 			return stage.mouseMoved(screenX, screenY);
-		}
 	}
 
 	@Override
@@ -233,19 +219,49 @@ public class GameInputProcessor implements InputProcessor {
 			return false;
 		}
 
-		if (game.isLost())
+		final boolean lost = game.isLost();
+
+		if (lost) {
 			/* Do nothing */
 			return true;
+		}
 
-		final boolean lost = game.getPlayers(true).isEmpty();
-		if (lost)
-			return handleLoosing();
-		else
-			game.getMenusManager().openResumeSaveQuitMenu(0 < amount ? Direction.DOWN : Direction.UP);
+		final Stage stage = getStage();
+		if (stage != null) {
+			final boolean handled = stage.scrolled(amount);
+			if (handled)
+				return true;
+		}
+
+		game.getMenusManager().openResumeSaveQuitMenu(0 < amount ? Direction.DOWN : Direction.UP);
 		return true;
 	}
 
-	private Direction getArrowDirection(int keycode) {
+	private /*@Nullable*/ Stage getStage() {
+		final Stage stage = game.getStage();
+		if (stage == null)
+			warnNullStage();
+		return stage;
+	}
+
+	private void handleDirection(Direction d) {
+		game.tryMove(game.getPlayerWhoseTurnIsNext(), d);
+		assert game.isPlayerTurn();
+	}
+
+	/**
+	 * @return Whether the command was handled
+	 */
+	private boolean handleLoosing() {
+		game.handleLoosing();
+		return true;
+	}
+
+	private void warnNullStage() {
+		System.out.println("Unexpected state in " + getClass().getSimpleName() + ". There's no Stage.");
+	}
+
+	public static Direction getArrowDirection(int keycode) {
 		switch (keycode) {
 		case Input.Keys.NUMPAD_3:
 			return Direction.DOWN_RIGHT;
@@ -270,24 +286,6 @@ public class GameInputProcessor implements InputProcessor {
 		default:
 			return null;
 		}
-	}
-
-	private void handleDirection(Direction d) {
-		game.tryMove(game.getPlayerWhoseTurnIsNext(), d);
-		assert game.isPlayerTurn();
-	}
-
-	/**
-	 * @return Whether the command was handled
-	 */
-	private boolean handleLoosing() {
-		game.handleLoosing();
-		return true;
-	}
-
-	private boolean warnNullStage() {
-		System.out.println("Unexpected state in " + getClass().getSimpleName());
-		return false;
 	}
 
 	public static void handleNotPlayerTurn(Game<?> game) {

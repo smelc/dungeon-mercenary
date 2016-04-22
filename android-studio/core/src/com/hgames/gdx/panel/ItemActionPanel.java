@@ -74,7 +74,7 @@ final class ItemActionPanel extends StuffPanel {
 				DescriptionPanel.openDescriptionPanel(game, new DescriptionPanel(desc, game) {
 					@Override
 					protected void atClosing() {
-						/* Close ctp */
+						/* Reopen item action dialog */
 						caller.selectedButton(item, false);
 					}
 				});

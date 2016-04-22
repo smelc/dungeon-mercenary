@@ -191,14 +191,13 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 					final Matrix4 m = batch.getTransformMatrix();
 					batch.end();
 					if (insideButtonBGColor != null) {
-						if (renderer == null)
-							renderer = getRenderer();
-						renderer.setTransformMatrix(m);
-						renderer.begin(ShapeType.Filled);
-						renderer.setColor(insideButtonBGColor);
-						UIUtil.drawRectangle(renderer, getX(), getY() + yMarginOffset, getWidth(),
+						final ShapeRenderer sr = getRenderer();
+						sr.setTransformMatrix(m);
+						sr.begin(ShapeType.Filled);
+						sr.setColor(insideButtonBGColor);
+						UIUtil.drawRectangle(sr, getX(), getY() + yMarginOffset, getWidth(),
 								getHeight(), ShapeType.Filled, insideButtonBGColor);
-						renderer.end();
+						sr.end();
 					}
 					{
 						final T marginColor;
@@ -243,13 +242,13 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 			@Override
 			public boolean keyUp(InputEvent event, int keycode) {
 				if (keycode == Keys.UP || keycode == Keys.DPAD_UP || keycode == Keys.NUMPAD_8)
-					return handleDirection(MoveKind.UP);
+					return handleDirection(UIUtil.YMoveKind.UP);
 				else if (keycode == Keys.DOWN || keycode == Keys.DPAD_DOWN || keycode == Keys.NUMPAD_2)
-					return handleDirection(MoveKind.DOWN);
+					return handleDirection(UIUtil.YMoveKind.DOWN);
 				else if (keycode == Keys.PAGE_UP)
-					return handleDirection(MoveKind.PAGE_UP);
+					return handleDirection(UIUtil.YMoveKind.PAGE_UP);
 				else if (keycode == Keys.PAGE_DOWN)
-					return handleDirection(MoveKind.PAGE_DOWN);
+					return handleDirection(UIUtil.YMoveKind.PAGE_DOWN);
 				else if (keycode == Keys.ENTER && 0 <= focusIndex) {
 					selectedButton(focusIndex);
 					return true;
@@ -262,9 +261,9 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 				if (focusColor != null && buttonsMarginColor != null && 0 <= focusIndex) {
 					if (vimShortcuts) {
 						if (character == 'k')
-							handleDirection(MoveKind.UP);
+							handleDirection(UIUtil.YMoveKind.UP);
 						else if (character == 'j')
-							handleDirection(MoveKind.DOWN);
+							handleDirection(UIUtil.YMoveKind.DOWN);
 					}
 				}
 
@@ -285,7 +284,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 			 * @param mk
 			 * @return Whether something was done
 			 */
-			private boolean handleDirection(MoveKind mk) {
+			private boolean handleDirection(UIUtil.YMoveKind mk) {
 				if (focusColor != null && buttonsMarginColor != null && 0 <= focusIndex) {
 					int newFocus = -2;
 					switch (mk) {
@@ -394,7 +393,8 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 	protected abstract void selectedButton(int idx);
 
 	/**
-	 * A callback done when the menu needs to be redrawn, because the focused button changed.
+	 * A callback done when the menu needs to be redrawn, because the focused
+	 * button changed.
 	 */
 	protected void displayChanged() {
 		/* Subclassers may override */
@@ -544,14 +544,14 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 		return font.getLineHeight();
 	}
 
-	protected ShapeRenderer getRenderer() {
+	protected ShapeRenderer buildRenderer() {
+		return new ShapeRenderer();
+	}
+
+	private ShapeRenderer getRenderer() {
 		if (renderer == null)
 			renderer = buildRenderer();
 		return renderer;
-	}
-
-	protected ShapeRenderer buildRenderer() {
-		return new ShapeRenderer();
 	}
 
 	/*
@@ -563,12 +563,5 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 			return i == 0 ? buttons.size() - 1 : i - 1;
 		else
 			return i == buttons.size() - 1 ? 0 : i + 1;
-	}
-
-	/**
-	 * @author smelC
-	 */
-	protected static enum MoveKind {
-		UP, DOWN, PAGE_DOWN, PAGE_UP
 	}
 }

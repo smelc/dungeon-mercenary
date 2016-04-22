@@ -4,7 +4,6 @@ import com.badlogic.gdx.Application.ApplicationType;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
-import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.color.ColorCenter;
 import com.hgames.gdx.screen.AbstractScreen;
@@ -26,7 +25,7 @@ import squidpony.squidmath.Coord;
 public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	public final IPlatformDependent ipd;
-	public final AssetManager assetManager;
+	public final HAssetManager assetManager;
 
 	protected final HColorCenter<Color> colorCenter;
 	protected final IPanelBuilder ipb;
@@ -42,7 +41,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	public GdxApplicationAdapter(IPlatformDependent ipd) {
 		this.ipd = ipd;
-		this.assetManager = new AssetManager();
+		this.assetManager = new HAssetManager();
 
 		this.colorCenter = new ColorCenter(ipd.newRNG(), null);
 		this.desiredCellSize = -1;

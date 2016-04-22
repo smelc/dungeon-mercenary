@@ -221,9 +221,9 @@ public final class GDXGame extends Game<Color> {
 			if (menus.extraPanel != null) {
 				if (menus.extraPanel instanceof ButtonsPanel<?>)
 					((ButtonsPanel<?>) menus.extraPanel).putButtonsMarginsAndBorder();
-				else if (menus.extraPanel instanceof TextPanel<?>)
-					((TextPanel<?>) menus.extraPanel).putBorder();
-				else
+				else if (menus.extraPanel instanceof TextPanel<?>) {
+					((TextPanel<?>) menus.extraPanel).drawBorder(stage.getBatch());
+				} else if (!(menus.extraPanel instanceof TextPanel<?>))
 					Global.log(Tags.MENUS, "Unrecognized type in GDXGame::render(float): "
 							+ menus.extraPanel.getClass().getSimpleName());
 			}
@@ -500,6 +500,16 @@ public final class GDXGame extends Game<Color> {
 			statusPanel.setColorCenter(novel);
 	}
 
+	public BitmapFont getSerifFont() {
+		final int height = sizeManager.cellHeight;
+		final String fontname = "libertinage-" + height + ".fnt";
+		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname,
+				BitmapFont.class);
+		gameScreen.assetManager.load(descriptor);
+		gameScreen.assetManager.finishLoading();
+		return gameScreen.assetManager.get(descriptor);
+	}
+
 	@Override
 	protected ISquidPanel<Color> buildMapPanel(MapPanels.Kind kind, int width, int height) {
 		final SquidPanel sp = buildSquidPanel(width, height, getAlreadyAllocatedTCF());
@@ -526,12 +536,7 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	protected AbstractInfoPanel<Color> buildInfoPanel() {
 		final int height = sizeManager.cellHeight;
-		final String fontname = "libertinage-" + height + ".fnt";
-		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname,
-				BitmapFont.class);
-		gameScreen.assetManager.load(descriptor);
-		gameScreen.assetManager.finishLoading();
-		final BitmapFont font = gameScreen.assetManager.get(descriptor);
+		final BitmapFont font = getSerifFont();
 		final int panelWidth = sizeManager.getInfoPanelPixelsWidth();
 		infoAP = new LinesPanel<Color>(new GDXMarkup(), font, panelWidth,
 				sizeManager.getInfoPanelPixelsHeight(),
@@ -613,9 +618,11 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	private boolean hasActiveAnimations() {
-		return mapBGPanel.hasActiveAnimations() || mapFGPanel.hasActiveAnimations()
+		if (mapBGPanel.hasActiveAnimations() || mapFGPanel.hasActiveAnimations()
 				|| mapLightsPanelUnderFow.hasActiveAnimations() || mapFowPanel.hasActiveAnimations()
-				|| mapLightsPanel.hasActiveAnimations();
+				|| mapLightsPanel.hasActiveAnimations())
+			return true;
+		return statusPanel.hasActiveAnimations() || menus.isActing();
 	}
 
 	private void initLayout() {

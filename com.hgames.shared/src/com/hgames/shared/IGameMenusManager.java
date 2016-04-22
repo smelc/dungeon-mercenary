@@ -69,8 +69,6 @@ public interface IGameMenusManager {
 	 */
 	public boolean isInventoryOpen();
 
-	public boolean isRunicsMenuOpen();
-
 	public boolean isSomeMenuOpen();
 
 	public void closeAltarMenu();

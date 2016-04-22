@@ -2,8 +2,8 @@ package com.hgames.gdx.screen;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
-import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.gdx.HAssetManager;
 import com.hgames.gdx.HPanelBuilder;
 import com.hgames.gdx.IPlatformDependent;
 import com.hgames.shared.Global;
@@ -26,7 +26,7 @@ import squidpony.squidmath.Coord;
 public abstract class AbstractScreen<T extends Color> extends AbstractSquidScreen<T> {
 
 	public final IPlatformDependent ipd;
-	public final AssetManager assetManager;
+	public final HAssetManager assetManager;
 
 	protected final Global global;
 	protected final Color marginColor;
@@ -155,7 +155,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 	public static class ScreenInput<T> {
 
 		public final IPlatformDependent ipd;
-		public final AssetManager assetManager;
+		public final HAssetManager assetManager;
 
 		public final Coord screenSize;
 		public final int mapCellSize;
@@ -163,7 +163,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 		public final HColorCenter<T> colorCenter;
 		public final IPanelBuilder hpb;
 
-		public ScreenInput(IPlatformDependent ipd, AssetManager assetManager, Coord screenSize,
+		public ScreenInput(IPlatformDependent ipd, HAssetManager assetManager, Coord screenSize,
 				int mapCellSize, HColorCenter<T> colorCenter, IPanelBuilder hpb) {
 			this.ipd = ipd;
 			this.assetManager = assetManager;

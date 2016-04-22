@@ -130,6 +130,11 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 	}
 
 	@Override
+	public PanelKind getPanelKind() {
+		return PanelKind.INVENTORY;
+	}
+
+	@Override
 	protected void selectedButton(int i) {
 		if (content.size() <= i) {
 			Global.log(Tags.MENUS, getClass().getSimpleName() + ": ignoring out of bounds button index: " + i

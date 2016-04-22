@@ -757,7 +757,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append(" runic has a ", null);
 		buf.appendInt(IRunic.Util.probability(rk, level), DAMAGES);
 		buf.append('%', DAMAGES);
-		buf.append(" chance to trigger (boosting it would increase that to ", null);
+		buf.append(" chance to trigger (boosting it would increase it to ", null);
 		buf.appendInt(IRunic.Util.probability(rk, level + 1), DAMAGES);
 		buf.append('%', DAMAGES);
 		buf.append(")", null);
@@ -843,7 +843,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(", he suffers ", null);
 			buf.appendInt(Math.round(level * ContactAttackSolver.SLAYING_DEFENSE_MULTIPLIER * 100), DAMAGES);
 			buf.append("%", DAMAGES);
-			buf.append(" of the damages he deals (boosting it would increase that to ", null);
+			buf.append(" of the damages he deals (boosting it would increase it to ", null);
 			buf.appendInt(Math.round((level + 1) * ContactAttackSolver.SLAYING_DEFENSE_MULTIPLIER * 100),
 					DAMAGES);
 			buf.append("%", DAMAGES);
@@ -862,7 +862,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.appendInt(sucked, DAMAGES);
 		buf.append(" " + (sucked == 1 ? "is" : "are") + " ", null);
 		buf.append(" transferred from the " + (attack ? "adversary" : "attacker") + " to you", null);
-		buf.append(" (boosting it would increase that to ", null);
+		buf.append(" (boosting it would increase it to ", null);
 		buf.appendInt(ContactAttackSolver.getSuckedDamages(level + 1, -1), DAMAGES);
 		buf.append(")", null);
 	}
