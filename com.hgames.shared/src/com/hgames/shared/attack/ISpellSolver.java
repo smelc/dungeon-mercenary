@@ -1,8 +1,13 @@
 package com.hgames.shared.attack;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Queue;
+import java.util.Set;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
@@ -20,6 +25,7 @@ import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
+import com.hgames.shared.monster.Monsters;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.team.ITeam;
@@ -94,6 +100,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 
 		protected boolean solve0() {
 			switch (spell.getSpellKind()) {
+			case DRAGON_BREATH:
+				return solveDragonBreath();
 			case BLOOD_LUST:
 				return solveBloodLust();
 			case PROTECTION:
@@ -115,6 +123,46 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 
 			addInfo(global.messages.wavesHisHandAndAFooBloodLustGetsDecupled(attacker, chosen), null);
 			return true;
+		}
+
+		protected boolean solveDragonBreath() {
+			if (!attacker.getMonsterKind().isDragon()) {
+				Global.log(Tags.GAME, "Seeing a dragon breath performed by a " + attacker.getMonsterKind());
+				return false;
+			}
+
+			final Coord attackerCoord = attacker.toCoord();
+			final Coord attackedCoord = attacked.toCoord();
+			final Set<Coord> dragonBreath = Monsters.getDragonBreath(attackerCoord);
+			final IPhysicsEngine ipe = game.getPhysicsEngine();
+			final Set<Coord> breath = ipe.breath(attackerCoord, dragonBreath, attackedCoord);
+			if (breath.contains(attackedCoord)) {
+				/* Do it */
+				final Queue<CoordAndDistance> candidates = new PriorityQueue<CoordAndDistance>(breath.size(),
+						CoordAndDistance.COMP);
+				System.out.println("Casting breath from " + attackerCoord);
+				for (Coord c : breath) {
+					final double dist = c.distance(attackerCoord);
+					System.out.println("At " + c + ", distance is " + dist);
+					candidates.add(new CoordAndDistance(c, dist));
+				}
+				final IColor color = attacker.getMonsterKind().toDragonColor().toRunic().getColor();
+				final Map<Integer, List<Coord>> distance2Cells = new HashMap<>(4);
+				while (!candidates.isEmpty()) {
+					final CoordAndDistance first = candidates.remove();
+					final int d = (int) Math.floor(first.distance);
+					List<Coord> list = distance2Cells.get(d);
+					if (list == null) {
+						list = new ArrayList<Coord>();
+						distance2Cells.put(d, list);
+					}
+					list.add(first.c);
+					System.out.println(d + ": " + list);
+				}
+				addAnimation(new IAnimation.Breath(level, distance2Cells, color));
+				return true;
+			} else
+				return false;
 		}
 
 		/**

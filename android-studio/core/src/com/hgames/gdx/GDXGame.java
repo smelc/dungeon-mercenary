@@ -30,6 +30,7 @@ import com.hgames.shared.KeysInterpretation;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.IPhysicsEngine;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -94,6 +95,9 @@ public final class GDXGame extends Game<Color> {
 	protected InputProcessor inputProcessor;
 
 	protected final MenusManager menus;
+
+	protected /* @Nullable */ IPhysicsEngine ipe;
+	protected /* @Nullable */ GDXShapeDrawer isd;
 
 	protected double perlinCounter = 0d;
 
@@ -296,6 +300,20 @@ public final class GDXGame extends Game<Color> {
 
 	public Stage getStage() {
 		return stage;
+	}
+
+	@Override
+	public IPhysicsEngine getPhysicsEngine() {
+		if (ipe == null)
+			ipe = new GDXPhysicsEngine(sizeManager, getShapeDrawer());
+		return ipe;
+	}
+
+	@Override
+	public GDXShapeDrawer getShapeDrawer() {
+		if (isd == null)
+			isd = new GDXShapeDrawer(this);
+		return isd;
 	}
 
 	@Override

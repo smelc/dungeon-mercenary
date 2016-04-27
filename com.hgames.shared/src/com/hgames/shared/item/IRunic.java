@@ -50,12 +50,12 @@ public interface IRunic extends Item {
 	 */
 	public static enum RunicKind {
 		/** The kind that just increases the damages */
-		VANILLA, /* DRAGON_SLAYING, */ FORCE, LIGHTNING, ORC_N_GOBS_SLAYING, PARALYSIS, POISON, /* TROLL_SLAYING, */ QUIETUS, UNDEAD_SLAYING, VAMPIRISM;
+		VANILLA, DRAGON_SLAYING, FORCE, LIGHTNING, ORC_N_GOBS_SLAYING, PARALYSIS, POISON, /* TROLL_SLAYING, */ QUIETUS, UNDEAD_SLAYING, VAMPIRISM;
 
 		public IColor getColor() {
 			switch (this) {
-			// case DRAGON_SLAYING:
-			// return new IColor.Impl(240, 214, 2);
+			case DRAGON_SLAYING:
+				return new IColor.Impl(240, 214, 2);
 			case FORCE:
 				return new IColor.Impl(248, 144, 131);
 			case LIGHTNING:
@@ -124,7 +124,7 @@ public interface IRunic extends Item {
 		public static int probability(RunicKind rk, int level) {
 			int base = arithmeticProbability(level);
 			switch (rk) {
-			// case DRAGON_SLAYING:
+			case DRAGON_SLAYING:
 			case FORCE:
 			case LIGHTNING:
 			case ORC_N_GOBS_SLAYING:

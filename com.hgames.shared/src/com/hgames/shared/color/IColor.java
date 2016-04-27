@@ -49,6 +49,7 @@ public interface IColor extends Serializable {
 
 		public static final IColor BLACK = new IColor.Impl(0, 0, 0);
 		public static final IColor RED = new IColor.Impl(255, 0, 0);
+		public static final IColor GREEN = new IColor.Impl(0, 255, 0);
 		public static final IColor WHITE = new IColor.Impl(255, 255, 255);
 
 		/**

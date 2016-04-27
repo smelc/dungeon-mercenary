@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.shared.attack.IAttackSolver;
+import com.hgames.shared.attack.IPhysicsEngine;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -61,6 +62,10 @@ public interface IGame<T> {
 	public SizeManager getSizeManager();
 
 	public Global getGlobal();
+
+	public IPhysicsEngine getPhysicsEngine();
+
+	public IShapeDrawer getShapeDrawer();
 
 	/**
 	 * @return {@code true} if it's the player's turn now.

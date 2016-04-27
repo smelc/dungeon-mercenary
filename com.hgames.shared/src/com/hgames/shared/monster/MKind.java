@@ -11,13 +11,16 @@ import com.hgames.shared.monster.IGuardable.GuardableKind;
  * @author smelC
  */
 public enum MKind {
-	CHAOS_DOG, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, MUD_GOLEM, KOBOLD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
+	CHAOS_DOG, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GREEN_BABY_DRAGON, PINK_BABY_DRAGON, MUD_GOLEM, KOBOLD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
 
 	/**
 	 * @return The symbol to display for this kind.
 	 */
 	public char getSymbol() {
 		switch (this) {
+		case GREEN_BABY_DRAGON:
+		case PINK_BABY_DRAGON:
+			return 'đ'; // big dragon will be 'Đ'
 		case CHAOS_DOG:
 			return 'd';
 		case GOBLIN:
@@ -68,6 +71,8 @@ public enum MKind {
 			throw Utils.newUnmatchedISE(gk);
 		case GOBLIN_NECROMANCER:
 			return gk == GuardableKind.CORPSE;
+		case GREEN_BABY_DRAGON:
+		case PINK_BABY_DRAGON:
 		case GOBLIN_NINJA:
 		case MUD_GOLEM:
 		case ORC:
@@ -93,6 +98,8 @@ public enum MKind {
 		case GOBLIN:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
+		case GREEN_BABY_DRAGON:
+		case PINK_BABY_DRAGON:
 		case MUD_GOLEM:
 		case KOBOLD:
 		case ORC:
@@ -120,6 +127,8 @@ public enum MKind {
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
+		case GREEN_BABY_DRAGON:
+		case PINK_BABY_DRAGON:
 		case MUD_GOLEM:
 		case KOBOLD:
 		case ORC:
@@ -146,6 +155,8 @@ public enum MKind {
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
+		case GREEN_BABY_DRAGON:
+		case PINK_BABY_DRAGON:
 		case MUD_GOLEM:
 		case KOBOLD:
 		case ORC:
@@ -160,6 +171,64 @@ public enum MKind {
 		case PINK_SPIDER:
 		case WHITE_SPIDER:
 			return false;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public boolean isDragon() {
+		switch (this) {
+		case GREEN_BABY_DRAGON:
+		case PINK_BABY_DRAGON:
+			return true;
+		case BLACK_SPIDER:
+		case CHAOS_DOG:
+		case GOBLIN:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case KOBOLD:
+		case MUD_GOLEM:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case SKELETON:
+		case URUK_HAI:
+		case WHITE_SPIDER:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public DragonColor toDragonColor() {
+		switch (this) {
+		case GREEN_BABY_DRAGON:
+			return DragonColor.GREEN;
+		case PINK_BABY_DRAGON:
+			return DragonColor.PINK;
+		case BLACK_SPIDER:
+		case CHAOS_DOG:
+		case GOBLIN:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case KOBOLD:
+		case MUD_GOLEM:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case SKELETON:
+		case URUK_HAI:
+		case WHITE_SPIDER:
+			throw new IllegalStateException(
+					"This monster: " + this + " isn't a dragon. Cannot retrieve its color");
 		}
 		throw Utils.newUnmatchedISE(this);
 	}

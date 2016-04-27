@@ -20,6 +20,7 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.messages.IDescriptions;
+import com.hgames.shared.monster.DragonColor;
 
 import squidpony.IColorCenter;
 import squidpony.IFilter;
@@ -173,6 +174,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T chaos;
 		protected final T goblin;
 		protected final T goblinLeader;
+		protected final T greenBabyDragon;
+		protected final T pinkBabyDragon;
 		protected final T mudGolem;
 		protected final T kobold;
 		protected final T necromancer;
@@ -214,6 +217,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.chaos = get(50, 28, 28);
 			this.goblin = get(64, 202, 0);
 			this.goblinLeader = leader;
+			this.greenBabyDragon = get(DragonColor.GREEN.toRunic().getColor());
+			this.pinkBabyDragon = get(DragonColor.PINK.toRunic().getColor());
 			this.mudGolem = get(101, 56, 56);
 			this.kobold = get(126, 85, 39);
 			this.necromancer = get(61, 0, 39);
@@ -514,6 +519,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return necromancer;
 			case GOBLIN_NINJA:
 				return ninja;
+			case GREEN_BABY_DRAGON:
+				return greenBabyDragon;
+			case PINK_BABY_DRAGON:
+				return pinkBabyDragon;
 			case MUD_GOLEM:
 				return mudGolem;
 			case KOBOLD:

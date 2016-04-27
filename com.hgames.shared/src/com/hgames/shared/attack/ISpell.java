@@ -42,10 +42,11 @@ public interface ISpell extends Serializable {
 	 */
 	public enum SpellKind {
 		/** Fury without the decrease of damages taken */
-		BLOOD_LUST, PROTECTION, RAISE_SKELETON;
+		BLOOD_LUST, DRAGON_BREATH, PROTECTION, RAISE_SKELETON;
 
 		public int getCooldown() {
 			switch (this) {
+			case DRAGON_BREATH:
 			case BLOOD_LUST:
 			case PROTECTION:
 			case RAISE_SKELETON:
@@ -56,6 +57,12 @@ public interface ISpell extends Serializable {
 
 		public int getCastDistance() {
 			switch (this) {
+			case DRAGON_BREATH:
+				/*
+				 * This depends on the shape of the burst, defined in
+				 * Monsters.getDragonBreath
+				 */
+				return 3;
 			case BLOOD_LUST:
 			case RAISE_SKELETON:
 				return 5;
@@ -70,6 +77,7 @@ public interface ISpell extends Serializable {
 			case BLOOD_LUST:
 			case PROTECTION:
 				return 5;
+			case DRAGON_BREATH:
 			case RAISE_SKELETON:
 				throw new IllegalStateException("getDuration() should not be called on " + this);
 			}
@@ -81,6 +89,7 @@ public interface ISpell extends Serializable {
 		 */
 		public boolean needLOS() {
 			switch (this) {
+			case DRAGON_BREATH:
 			case BLOOD_LUST:
 				return true;
 			case PROTECTION:

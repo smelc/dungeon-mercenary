@@ -62,9 +62,11 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 
 	protected final IDescriptions descs;
 
+	protected final EnglishMessages en = new EnglishMessages();
+
 	public GermanMessages() {
 		/* Until the 'description' part is done */
-		descs = new EnglishDescriptions(new EnglishMessages());
+		descs = new EnglishDescriptions(en);
 	}
 
 	@Override
@@ -153,6 +155,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case GOBLIN_LEADER:
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_NINJA:
+			case GREEN_BABY_DRAGON:
+			case PINK_BABY_DRAGON:
+				return en.plural(monsterKind);
 			case MUD_GOLEM:
 				// same form as singular for all 4
 				return presentMonsterKind(monsterKind);
@@ -223,6 +228,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Goblin Totenbeschwörer";
 			case GOBLIN_NINJA:
 				return "Goblin Ninja";
+			case GREEN_BABY_DRAGON:
+			case PINK_BABY_DRAGON:
+				return en.presentMonsterKind(mkind);
 			case MUD_GOLEM:
 				return "Schlamm-Golem";
 			case KOBOLD:
@@ -744,6 +752,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				case GOBLIN:
 				case GOBLIN_LEADER:
 				case GOBLIN_NECROMANCER:
+					/* TODO Those two added by smelC */
+				case GREEN_BABY_DRAGON:
+				case PINK_BABY_DRAGON:
 				case SKELETON:
 					result.append("schneidet");
 					break;
@@ -1180,7 +1191,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			// case TROLL_SLAYING:
 			case UNDEAD_SLAYING:
 			case ORC_N_GOBS_SLAYING:
-				// case DRAGON_SLAYING:
+		    case DRAGON_SLAYING:
 				result.append("slaying");
 				break;
 		}
@@ -1746,8 +1757,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	@Override
 	public String presentRunicKind(final IRunic.RunicKind rkind) {
 		switch (rkind) {
-			// case DRAGON_SLAYING:
-			// return "Drachentöter";
+			case DRAGON_SLAYING:
+			    return "Drachentöter";
 			case FORCE:
 				return "Kraft";
 			case LIGHTNING:
@@ -1893,12 +1904,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 
 	private static final String colorOf(final IRunic.RunicKind kind) {
 		switch (kind) {
-			/*
-			 * if you want to reintroduce this color it can have the same name
-			 * in german
-			 */
-			// case DRAGON_SLAYING:
-			// return "golden";
+			case DRAGON_SLAYING:
+			    return "golden";
 			case FORCE:
 				return "pink";
 			case LIGHTNING:
@@ -1917,6 +1924,10 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "grün";
 			case PARALYSIS:
 				return "pink";
+			/*
+			 * if you want to reintroduce this color it can have the same name
+			 * in german
+			 */
 			// case TROLL_SLAYING:
 			// return "dunkel grün";
 		}
@@ -2086,6 +2097,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case GOBLIN_LEADER:
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_NINJA:
+			case GREEN_BABY_DRAGON:
+			case PINK_BABY_DRAGON:
 			case MUD_GOLEM:
 			case KOBOLD:
 			case ORC:

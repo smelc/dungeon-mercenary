@@ -341,7 +341,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			case LIGHTNING:
 				handleLightning(Item.Util.getLevel(blocker, RunicKind.LIGHTNING), detail, trigger);
 				continue;
-				// case DRAGON_SLAYING:
+			case DRAGON_SLAYING:
 			case ORC_N_GOBS_SLAYING:
 				// case TROLL_SLAYING:
 			case UNDEAD_SLAYING:

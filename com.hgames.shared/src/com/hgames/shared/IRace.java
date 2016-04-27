@@ -52,10 +52,8 @@ public interface IRace extends Serializable {
 
 	public static final IRace DOG = new RaceBuilder("dog").setDelay(BASE_DELAY / 2)
 			.setIntelligence(Intelligence.DUMB).build();
-	// public static final IRace DRAGON = new
-	// RaceBuilder("dragon").setIntelligence(Intelligence.SMART)
-	// .setDelay((BASE_DELAY / 3) *
-	// 2).setWeakness(RunicKind.DRAGON_SLAYING).build();
+	public static final IRace DRAGON = new RaceBuilder("dragon").setIntelligence(Intelligence.SMART)
+			.setDelay((BASE_DELAY / 3) * 2).setWeakness(RunicKind.DRAGON_SLAYING).build();
 	public static final IRace DUMB_UNDEAD = new RaceBuilder("dumb undead").setIntelligence(Intelligence.DUMB)
 			.setUndead().setWeakness(RunicKind.UNDEAD_SLAYING).build();
 	public static final IRace DWARF = new RaceBuilder("dwarf").build();

@@ -2,15 +2,16 @@ package com.hgames.gdx;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IAnimation.AnimationKind;
 import com.hgames.shared.Tags;
-import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
@@ -75,11 +76,31 @@ public class AnimationsPerformer {
 		final Level<?> level = todo.getLevel();
 
 		List<CoordNDouble> application = null;
+		/* An optional Map to specify extra delay for tinting a cell */
+		Map<Coord, Float> customDelay = null;
 
 		final int viewPortWidth = game.mapLightsPanel.gridWidth();
 		final int viewPortHeight = game.mapLightsPanel.gridHeight();
 
 		switch (todo.getAnimationKind()) {
+		case BREATH: {
+			final IAnimation.Breath b = (IAnimation.Breath) todo;
+			tinter = cc.get(b.color);
+
+			final int approxNbCells = b.distance2Cells.size() * 2;
+			application = new ArrayList<CoordNDouble>(approxNbCells);
+			customDelay = new HashMap<>(approxNbCells);
+			for (Map.Entry<Integer, List<Coord>> entry : b.distance2Cells.entrySet()) {
+				final int distance = entry.getKey();
+				final List<Coord> cs = entry.getValue();
+				for (Coord c : cs) {
+					final float cdelay = distance * 0.15f;
+					customDelay.put(c, cdelay);
+					application.add(new CoordNDouble(c, 1.0));
+				}
+			}
+			break;
+		}
 		case FORCE:
 			final IAnimation.Force f = (IAnimation.Force) todo;
 			tinter = cc.get(IRunic.RunicKind.FORCE.getColor());
@@ -133,12 +154,13 @@ public class AnimationsPerformer {
 		/* Because we mute it below */
 		tinter = new Color(tinter.r, tinter.g, tinter.b, tinter.a);
 
-		final List<CoordNDouble> relative = toViewPort(application);
-		if (relative.isEmpty())
-			/* Outside the viewport */
-			return;
+		final Map<CoordNDouble, CoordNDouble> absolute2Relative = toViewPort(application);
 
-		for (CoordNDouble cnd : relative) {
+		for (CoordNDouble abs : application) {
+			final CoordNDouble cnd = absolute2Relative.get(abs);
+			if (cnd == null)
+				/* Not visible */
+				continue;
 			final int x = cnd.c.x;
 			if (viewPortWidth <= x)
 				/* Outside the viewport */
@@ -147,11 +169,20 @@ public class AnimationsPerformer {
 			if (viewPortHeight <= y)
 				/* Outside the viewport */
 				continue;
-			put(x, y, tinter, cnd.d, delay, duration);
+			final float extraDelay;
+			if (customDelay == null)
+				extraDelay = 0f;
+			else
+				/*
+				 * Using 'abs' here, because 'customDelay' is in terms of
+				 * 'applications' *keys*
+				 */
+				extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c) : 0f;
+			put(x, y, tinter, cnd.d, delay + extraDelay, duration);
 		}
 	}
 
-	private void put(int x, int y, Color tinter, double d, float delay, float duration) {
+	private void put(int x, int y, Color tinter, double strength, float delay, float duration) {
 		game.mapBGPanel.tint(delay, x, y, tinter, duration);
 	}
 
@@ -194,15 +225,16 @@ public class AnimationsPerformer {
 	 * @return {@code application} translated into the game's actual viewport.
 	 *         May be smaller than {@code application}.
 	 */
-	private List<CoordNDouble> toViewPort(Collection<? extends CoordNDouble> application) {
-		final List<CoordNDouble> result = Utils.newArrayListWithCapacity(application.size());
+	private Map<CoordNDouble, CoordNDouble> toViewPort(Collection<? extends CoordNDouble> application) {
+		final Map<CoordNDouble, CoordNDouble> result = new HashMap<CoordNDouble, CoordNDouble>(
+				application.size());
 
 		for (CoordNDouble entry : application) {
 			final Coord relative = game.absoluteToSquidMapViewPort(entry.c);
 			if (relative.x < 0 || relative.y < 0)
 				/* Not visible */
 				continue;
-			result.add(new CoordNDouble(relative, entry.d));
+			result.put(entry, new CoordNDouble(relative, entry.d));
 		}
 
 		return result;

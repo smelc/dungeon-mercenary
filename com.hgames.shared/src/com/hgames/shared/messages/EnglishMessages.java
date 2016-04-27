@@ -221,6 +221,9 @@ public class EnglishMessages implements IMessages {
 			return "goblin necromancer";
 		case GOBLIN_NINJA:
 			return "goblin ninja";
+		case GREEN_BABY_DRAGON:
+		case PINK_BABY_DRAGON:
+			return colorOf(mkind.toDragonColor().toRunic()) + " baby dragon";
 		case MUD_GOLEM:
 			return "mud golem";
 		case KOBOLD:
@@ -469,8 +472,8 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youCannotUnequip(Item i, boolean isCursed) {
-		return "You cannot unequip the " + getSimpleNounPhrase(i)
-				+ (isCursed ? ", because it is cursed" : "") + ".";
+		return "You cannot unequip the " + getSimpleNounPhrase(i) + (isCursed ? ", because it is cursed" : "")
+				+ ".";
 	}
 
 	@Override
@@ -499,8 +502,8 @@ public class EnglishMessages implements IMessages {
 			 */
 			return "";
 		case BOMB:
-			return "You can neither unequip nor drop this " + en_presentBombKind(((Bomb) item).getBombKind()) +
-					".";
+			return "You can neither unequip nor drop this " + en_presentBombKind(((Bomb) item).getBombKind())
+					+ ".";
 		case POTION:
 			return "You can neither unequip nor drop the potion of "
 					+ en_presentPotionKind(((Potion) item).getPotionKind()) + ".";
@@ -516,7 +519,7 @@ public class EnglishMessages implements IMessages {
 	public String kills(IAnimateElement dealer, MKind killed) {
 		if (dealer.isPlayer()) {
 			return "You kill the " + presentMonsterKind(killed) + ".";
-		} else 
+		} else
 			return "The " + presentMonsterKind(killed) + " kills you.";
 	}
 
@@ -691,6 +694,8 @@ public class EnglishMessages implements IMessages {
 				result.append("hits");
 				break;
 			case CHAOS_DOG:
+			case GREEN_BABY_DRAGON:
+			case PINK_BABY_DRAGON:
 			case RAT:
 			case RAT_LEADER:
 				result.append("bites");
@@ -1044,7 +1049,7 @@ public class EnglishMessages implements IMessages {
 		// case TROLL_SLAYING:
 		case UNDEAD_SLAYING:
 		case ORC_N_GOBS_SLAYING:
-			// case DRAGON_SLAYING:
+		case DRAGON_SLAYING:
 			result.append("slaying");
 			break;
 		}
@@ -1095,7 +1100,8 @@ public class EnglishMessages implements IMessages {
 			return result.toString();
 		} else {
 			if (dealer.isPlayer()) {
-				return "The " + presentMonsterKind(blownAway.getMonsterKind()) + " is blown away by your hit.";
+				return "The " + presentMonsterKind(blownAway.getMonsterKind())
+						+ " is blown away by your hit.";
 			} else
 				return "You're blown away by the " + presentMonsterKind(blownAway.getMonsterKind())
 						+ "'s blow.";
@@ -1559,8 +1565,8 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String presentRunicKind(IRunic.RunicKind rkind) {
 		switch (rkind) {
-		// case DRAGON_SLAYING:
-		// return "dragon slaying";
+		case DRAGON_SLAYING:
+			return "dragon slaying";
 		case FORCE:
 			return "force";
 		case LIGHTNING:
@@ -1677,8 +1683,8 @@ public class EnglishMessages implements IMessages {
 
 	private String colorOf(IRunic.RunicKind rKind) {
 		switch (rKind) {
-		// case DRAGON_SLAYING:
-		// return "golden";
+		case DRAGON_SLAYING:
+			return "golden";
 		case FORCE:
 			return "pink";
 		case LIGHTNING:

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -34,6 +35,8 @@ public interface IAnimation {
 	 * @author smelC
 	 */
 	public static enum AnimationKind {
+		/** Kind corresponding to {@link IAnimation.Breath}. */
+		BREATH,
 		/** Kind corresponding to {@link IAnimation.Force}. */
 		FORCE,
 		/** Kind corresponding to {@link IAnimation.Nine}. */
@@ -188,10 +191,30 @@ public interface IAnimation {
 		public final Coord target;
 		public final IColor tint;
 
+		/**
+		 * @param duration
+		 *            Can be negative to indicate that a default value must be
+		 *            used.
+		 */
 		public Tint(Level<?> level, float duration, Coord target, IColor tint) {
 			super(level, AnimationKind.TINT, duration);
 			this.target = target;
 			this.tint = tint;
+		}
+
+		/**
+		 * @param level
+		 * @param target
+		 * @param tint
+		 * @return A tint with a default duration.
+		 */
+		public static Tint create(Level<?> level, Coord target, IColor tint) {
+			return new Tint(level, -1f, target, tint);
+		}
+
+		@Override
+		public String toString() {
+			return "Tint at " + target;
 		}
 	}
 
@@ -275,6 +298,30 @@ public interface IAnimation {
 					result.add(new CoordNDouble(center.translate(d), f));
 			}
 			return result;
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static final class Breath extends IAnimation.Skeleton {
+
+		public final Map<Integer, List<Coord>> distance2Cells;
+
+		public final IColor color;
+
+		/**
+		 * @param level
+		 * @param distance2Cells
+		 *            A map from the distance of the caster, to the cells
+		 *            affected by the breath, at this distance. The caller
+		 *            should forget its reference.
+		 */
+		public Breath(Level<?> level, Map<Integer, List<Coord>> distance2Cells, IColor color) {
+			super(level, AnimationKind.BREATH, -1);
+			this.distance2Cells = distance2Cells;
+			this.color = color;
 		}
 
 	}

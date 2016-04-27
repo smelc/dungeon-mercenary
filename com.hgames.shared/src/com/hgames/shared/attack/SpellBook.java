@@ -40,6 +40,12 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
+	public static SpellBook createDragonSpellBook() {
+		final SpellBook result = new SpellBook(/* OK for babies */ WizardLevel.NORMAL);
+		result.addSpell(new ISpell.Impl(SpellKind.DRAGON_BREATH));
+		return result;
+	}
+
 	public/* @Nullable */ISpell getSpell(SpellKind sk) {
 		return spells.get(sk);
 	}
