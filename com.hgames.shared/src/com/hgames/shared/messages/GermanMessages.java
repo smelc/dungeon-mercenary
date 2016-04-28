@@ -156,7 +156,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_NINJA:
 			case GREEN_BABY_DRAGON:
-			case PINK_BABY_DRAGON:
+			case BLUE_BABY_DRAGON:
 				return en.plural(monsterKind);
 			case MUD_GOLEM:
 				// same form as singular for all 4
@@ -229,7 +229,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case GOBLIN_NINJA:
 				return "Goblin Ninja";
 			case GREEN_BABY_DRAGON:
-			case PINK_BABY_DRAGON:
+			case BLUE_BABY_DRAGON:
 				return en.presentMonsterKind(mkind);
 			case MUD_GOLEM:
 				return "Schlamm-Golem";
@@ -754,7 +754,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				case GOBLIN_NECROMANCER:
 					/* TODO Those two added by smelC */
 				case GREEN_BABY_DRAGON:
-				case PINK_BABY_DRAGON:
+				case BLUE_BABY_DRAGON:
 				case SKELETON:
 					result.append("schneidet");
 					break;
@@ -2098,7 +2098,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_NINJA:
 			case GREEN_BABY_DRAGON:
-			case PINK_BABY_DRAGON:
+			case BLUE_BABY_DRAGON:
 			case MUD_GOLEM:
 			case KOBOLD:
 			case ORC:

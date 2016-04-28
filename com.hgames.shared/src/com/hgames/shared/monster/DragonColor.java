@@ -10,14 +10,14 @@ public enum DragonColor {
 	/* A poisonous one */
 	GREEN,
 	/* A force one */
-	PINK;
+	BLUE;
 
 	public MKind toMKind() {
 		switch (this) {
 		case GREEN:
 			return MKind.GREEN_BABY_DRAGON;
-		case PINK:
-			return MKind.PINK_BABY_DRAGON;
+		case BLUE:
+			return MKind.BLUE_BABY_DRAGON;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
@@ -26,9 +26,13 @@ public enum DragonColor {
 		switch (this) {
 		case GREEN:
 			return RunicKind.POISON;
-		case PINK:
-			return RunicKind.FORCE;
+		case BLUE:
+			return RunicKind.LIGHTNING;
 		}
 		throw Utils.newUnmatchedISE(this);
+	}
+
+	public int getRunicLevel() {
+		return 3;
 	}
 }

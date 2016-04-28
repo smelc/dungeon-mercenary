@@ -21,6 +21,7 @@ import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level.DestroyKind;
+import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
 
 import squidpony.panel.IColoredString;
@@ -373,6 +374,8 @@ public interface IMessages {
 	 *         paralysis.
 	 */
 	public String theFooHitsTheShieldOfAndGetsParalysed(IAnimateElement ae, IAnimateElement defender);
+
+	public String hitByDragonBreath(IAnimateElement hit, DragonColor color);
 
 	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimateElement sucker, IWeapon w,
 			IAnimateElement sucked);

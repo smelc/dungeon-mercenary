@@ -44,7 +44,7 @@ public class Inventories {
 
 	public static final Inventory GREEN_BABY_DRAGON_INVENTORY = buildDragonInventory(DragonColor.GREEN);
 
-	public static final Inventory PINK_BABY_DRAGON_INVENTORY = buildDragonInventory(DragonColor.PINK);
+	public static final Inventory BLUE_BABY_DRAGON_INVENTORY = buildDragonInventory(DragonColor.BLUE);
 
 	private static Inventory newSingleWieldedWeaponInventory(/* @Nullable */IWeapon weapon) {
 		final Inventory inventory = new Inventory(1, 0, 0, 0, 0);
@@ -64,8 +64,8 @@ public class Inventories {
 		switch (color) {
 		case GREEN:
 			return GREEN_BABY_DRAGON_INVENTORY;
-		case PINK:
-			return PINK_BABY_DRAGON_INVENTORY;
+		case BLUE:
+			return BLUE_BABY_DRAGON_INVENTORY;
 		}
 		throw Utils.newUnmatchedISE(color);
 	}

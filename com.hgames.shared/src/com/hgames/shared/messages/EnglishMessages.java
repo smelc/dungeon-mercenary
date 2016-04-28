@@ -28,6 +28,7 @@ import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level.DestroyKind;
+import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
 
 import squidpony.panel.IColoredString;
@@ -222,7 +223,7 @@ public class EnglishMessages implements IMessages {
 		case GOBLIN_NINJA:
 			return "goblin ninja";
 		case GREEN_BABY_DRAGON:
-		case PINK_BABY_DRAGON:
+		case BLUE_BABY_DRAGON:
 			return colorOf(mkind.toDragonColor().toRunic()) + " baby dragon";
 		case MUD_GOLEM:
 			return "mud golem";
@@ -695,7 +696,7 @@ public class EnglishMessages implements IMessages {
 				break;
 			case CHAOS_DOG:
 			case GREEN_BABY_DRAGON:
-			case PINK_BABY_DRAGON:
+			case BLUE_BABY_DRAGON:
 			case RAT:
 			case RAT_LEADER:
 				result.append("bites");
@@ -920,6 +921,33 @@ public class EnglishMessages implements IMessages {
 			result.append(" shield and is paralyzed!");
 		}
 		return result.toString();
+	}
+
+	@Override
+	public String hitByDragonBreath(IAnimateElement hit, DragonColor color) {
+		switch (color) {
+		case GREEN:
+			if (hit.isPlayer())
+				return "As you're engulfed by the green dragon's breath, you feel sick.";
+			else {
+				final StringBuilder result = new StringBuilder();
+				result.append("The ");
+				result.append(presentMonsterKind(hit.getMonsterKind()));
+				result.append(" is engulfed by the green dragon's breath and starts looking sick");
+				return result.toString();
+			}
+		case BLUE:
+			if (hit.isPlayer())
+				return "As you're engulfed by the blue dragon's breath, you are electrocuted.";
+			else {
+				final StringBuilder result = new StringBuilder();
+				result.append("The ");
+				result.append(presentMonsterKind(hit.getMonsterKind()));
+				result.append(" is electrocuted when being engulfed by the blue dragon's breath");
+				return result.toString();
+			}
+		}
+		throw Utils.newUnmatchedISE(color);
 	}
 
 	@Override

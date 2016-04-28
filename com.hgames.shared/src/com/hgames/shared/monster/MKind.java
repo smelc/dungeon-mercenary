@@ -11,7 +11,7 @@ import com.hgames.shared.monster.IGuardable.GuardableKind;
  * @author smelC
  */
 public enum MKind {
-	CHAOS_DOG, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GREEN_BABY_DRAGON, PINK_BABY_DRAGON, MUD_GOLEM, KOBOLD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
+	CHAOS_DOG, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, MUD_GOLEM, KOBOLD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
 
 	/**
 	 * @return The symbol to display for this kind.
@@ -19,7 +19,7 @@ public enum MKind {
 	public char getSymbol() {
 		switch (this) {
 		case GREEN_BABY_DRAGON:
-		case PINK_BABY_DRAGON:
+		case BLUE_BABY_DRAGON:
 			return 'đ'; // big dragon will be 'Đ'
 		case CHAOS_DOG:
 			return 'd';
@@ -72,7 +72,7 @@ public enum MKind {
 		case GOBLIN_NECROMANCER:
 			return gk == GuardableKind.CORPSE;
 		case GREEN_BABY_DRAGON:
-		case PINK_BABY_DRAGON:
+		case BLUE_BABY_DRAGON:
 		case GOBLIN_NINJA:
 		case MUD_GOLEM:
 		case ORC:
@@ -99,7 +99,7 @@ public enum MKind {
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GREEN_BABY_DRAGON:
-		case PINK_BABY_DRAGON:
+		case BLUE_BABY_DRAGON:
 		case MUD_GOLEM:
 		case KOBOLD:
 		case ORC:
@@ -128,7 +128,7 @@ public enum MKind {
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GREEN_BABY_DRAGON:
-		case PINK_BABY_DRAGON:
+		case BLUE_BABY_DRAGON:
 		case MUD_GOLEM:
 		case KOBOLD:
 		case ORC:
@@ -156,7 +156,7 @@ public enum MKind {
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GREEN_BABY_DRAGON:
-		case PINK_BABY_DRAGON:
+		case BLUE_BABY_DRAGON:
 		case MUD_GOLEM:
 		case KOBOLD:
 		case ORC:
@@ -178,7 +178,7 @@ public enum MKind {
 	public boolean isDragon() {
 		switch (this) {
 		case GREEN_BABY_DRAGON:
-		case PINK_BABY_DRAGON:
+		case BLUE_BABY_DRAGON:
 			return true;
 		case BLACK_SPIDER:
 		case CHAOS_DOG:
@@ -207,8 +207,8 @@ public enum MKind {
 		switch (this) {
 		case GREEN_BABY_DRAGON:
 			return DragonColor.GREEN;
-		case PINK_BABY_DRAGON:
-			return DragonColor.PINK;
+		case BLUE_BABY_DRAGON:
+			return DragonColor.BLUE;
 		case BLACK_SPIDER:
 		case CHAOS_DOG:
 		case GOBLIN:

@@ -8,6 +8,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
+import com.hgames.shared.attack.LightningSolver;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -83,7 +84,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append("on an item of your choice", null);
 			buf.append(", but it would also ", null);
 			buf.append("permanently", NEGATIVE);
-			buf.append(" bind this item to your hand. You would never be able to unequip it afterwards.", null);
+			buf.append(" bind this item to your hand. You would never be able to unequip it afterwards.",
+					null);
 			break;
 		case PEACE:
 			buf.append("allow you to ", null);
@@ -869,14 +871,14 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	private void describeLightning(IColoredString<IColor> buf, final int level, boolean attack) {
 		buf.append("the " + (attack ? "adversary" : "attacker") + " is hit by a lightning that deals ", null);
-		describeDamage(buf, ContactAttackSolver.getLightningDamages(level));
+		describeDamage(buf, LightningSolver.getLightningDamages(level));
 		if (1 < level) {
 			buf.append(" and propagates to at most ", null);
 			buf.appendInt(level, DAMAGES);
 			buf.append(" adjacent enemies", null);
 		}
 		buf.append(" (boosting it would increase the damages to ", null);
-		addRange(buf, ContactAttackSolver.getLightningDamages(level + 1));
+		addRange(buf, LightningSolver.getLightningDamages(level + 1));
 		buf.append(" and would make propagation hit at most ", null);
 		buf.appendInt(level + 1, DAMAGES);
 		buf.append(" enemies)", null);

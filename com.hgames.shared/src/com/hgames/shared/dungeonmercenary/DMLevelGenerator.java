@@ -100,7 +100,10 @@ public class DMLevelGenerator implements LevelGenerator {
 
 					/* Three non sleeping rats and a sleeping rat */
 					for (int i = 0; i < 4; i++) {
-						result.add(mf.createMonster(MKind.GREEN_BABY_DRAGON, true));
+						if (i % 2 == 0)
+							result.add(mf.createMonster(MKind.GREEN_BABY_DRAGON, true));
+						else
+							result.add(mf.createMonster(MKind.BLUE_BABY_DRAGON, true));
 //						result.add(mf.createMonster(MKind.RAT, createMAS(i == 3)));
 					}
 

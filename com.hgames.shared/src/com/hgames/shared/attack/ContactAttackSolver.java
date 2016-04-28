@@ -1,17 +1,12 @@
 package com.hgames.shared.attack;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Set;
-
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IAnimation.AnimationKind;
 import com.hgames.shared.IGame;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.LightningSolver.LightningTrigger;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
@@ -21,7 +16,6 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.IWeapon;
-import com.hgames.shared.item.IWeaponDamage;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Shield;
@@ -31,7 +25,6 @@ import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
@@ -81,15 +74,6 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 */
 	public static int getForceFlyingDistance(int level) {
 		return level * 2;
-	}
-
-	/**
-	 * @param level
-	 * @return The damage that lightning does.
-	 */
-	public static IWeaponDamage getLightningDamages(int level) {
-		/* The damages: 1 + level D2 */
-		return new IWeaponDamage.Dices(1, 2, level);
 	}
 
 	/**
@@ -650,73 +634,10 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			/* Nothing to do */
 			return;
 
-		final boolean attack = trigger.isAttack();
-		final IAnimateElement aeHit = attack ? attacked : attacker;
-
-		if (aeHit.isDead() || aeHit.getRace().isImmuneTo(RunicKind.LIGHTNING))
-			return;
-
-		final IAnimateElement dealer = attack ? attacker : attacked;
-
-		final Set<IAnimateElement> hit = new HashSet<IAnimateElement>();
-		final Level<?> lvl = dealer.getLevel();
-		final IMessages messages = game.getGlobal().messages;
-
-		final IColor c = IRunic.RunicKind.LIGHTNING.getColor();
-		final T tc = game.getColorCenter().get(c);
-
-		final IStackedGridElements[][] map = lvl.grid.getMap();
-		final int width = map.length;
-		final int height = width == 0 ? 0 : map[0].length;
-
-		final List<IAnimation> animations = new ArrayList<IAnimation>(2);
-
-		int max = level;
-		int roll = -1;
-
-		while (roll < max && detail.nextInt(101) <= IRunic.Util.probability(RunicKind.LIGHTNING, level)) {
-			roll++;
-			/* Lightning triggers! */
-			IAnimateElement additional = null;
-			if (hit.isEmpty()) {
-				/* First roll */
-				additional = aeHit;
-			} else {
-				/*
-				 * Search for an element adjacent to an element already hit
-				 */
-				for (IAnimateElement hitAlready : hit) {
-					final Iterator<Coord> it = new SquidIterators.AroundCounterClockWise(width, height,
-							hitAlready.toCoord());
-					while (it.hasNext()) {
-						final Coord next = it.next();
-						final IStackedGridElements sge = map[next.x][next.y];
-						if (sge.isWall())
-							continue;
-						final IAnimateElement walker = ((IStackedGridElements.Stackable) sge).getWalker();
-						if (walker != null && !hit.contains(walker) && walker != dealer) {
-							additional = walker;
-							break;
-						}
-					}
-				}
-			}
-
-			if (additional == null || additional.isDead())
-				/* Found no additional target */
-				break;
-			final boolean added = hit.add(additional);
-			assert added;
-
-			final int damages = getLightningDamages(level).deal(detail);
-			assert 0 < damages;
-			doDamages(dealer, aeHit, damages, true);
-			animations.add(new IAnimation.Tint(lvl, 0f, additional.toCoord(), c));
-			addInfo(IColoredString.Impl.create(messages.isHitByALightning(additional, additional.isDead()),
-					tc));
-		}
-
-		addAnimation(IAnimation.Sequence.create(lvl, animations));
+		final LightningSolver<T> lsolver = new LightningSolver<T>(igame, getLevel(), attacker, level,
+				attacked, trigger.toLightningTrigger());
+		lsolver.solve();
+		lsolver.pourInto(this);
 	}
 
 	/**
@@ -857,19 +778,37 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	}
 
 	private void handlePoison(int level, RNG detail, Trigger trigger) {
-		if (level <= 0)
-			return;
-
 		final IAnimateElement hit = trigger.isAttack() ? attacked : attacker;
+		final boolean affected = handlePoison(level, detail, hit, -1);
+		if (affected)
+			addInfo(game.getGlobal().messages.theFooLooksSick(hit), null);
+	}
+
+	/**
+	 * @param level
+	 * @param detail
+	 * @param hit
+	 * @param probability
+	 *            Give {@code -1} to use {@code level} to compute the
+	 *            probability.
+	 * @return Whether the effect triggered. It is up to you to display a
+	 *         message.
+	 */
+	public static boolean handlePoison(int level, RNG detail, IAnimateElement hit, int probability) {
+		if (level <= 0)
+			return false;
+
 		if (hit.isDead() || hit.getRace().isImmuneTo(RunicKind.POISON))
 			/* Nothing to do */
-			return;
+			return false;
 
+		final int proba = 0 <= probability ? probability : IRunic.Util.probability(RunicKind.POISON, level);
 		final int roll = detail.nextInt(101);
-		if (roll <= IRunic.Util.probability(RunicKind.POISON, level)) {
+		if (roll <= proba) {
 			hit.getAttributes().addTemporaryEffect(TemporaryEffectKind.POISON, level);
-			addInfo(game.getGlobal().messages.theFooLooksSick(hit), null);
-		}
+			return true;
+		} else
+			return false;
 	}
 
 	private void solveAxeSwing(boolean firstHand) {
@@ -933,6 +872,18 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 				return false;
 			case WEAPON:
 				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		LightningTrigger toLightningTrigger() {
+			switch (this) {
+			case ARMOR:
+				return LightningTrigger.ARMOR;
+			case SHIELD:
+				return LightningTrigger.SHIELD;
+			case WEAPON:
+				return LightningTrigger.WEAPON;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

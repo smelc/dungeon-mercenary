@@ -16,6 +16,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.Utils.CoordAndDistance;
 import com.hgames.shared.attack.ISpell.SpellKind;
+import com.hgames.shared.attack.LightningSolver.LightningTrigger;
 import com.hgames.shared.attack.SpellBook.WizardLevel;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -23,12 +24,14 @@ import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
-import com.hgames.shared.monster.Monsters;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.team.ITeam;
+import com.hgames.shared.technique.IAOE;
+import com.hgames.shared.technique.IAOE.CoordNDouble;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
@@ -125,44 +128,99 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			return true;
 		}
 
+		/**
+		 * @return Whether the breath was done.
+		 */
 		protected boolean solveDragonBreath() {
 			if (!attacker.getMonsterKind().isDragon()) {
 				Global.log(Tags.GAME, "Seeing a dragon breath performed by a " + attacker.getMonsterKind());
 				return false;
 			}
 
-			final Coord attackerCoord = attacker.toCoord();
-			final Coord attackedCoord = attacked.toCoord();
-			final Set<Coord> dragonBreath = Monsters.getDragonBreath(attackerCoord);
-			final IPhysicsEngine ipe = game.getPhysicsEngine();
-			final Set<Coord> breath = ipe.breath(attackerCoord, dragonBreath, attackedCoord);
-			if (breath.contains(attackedCoord)) {
-				/* Do it */
-				final Queue<CoordAndDistance> candidates = new PriorityQueue<CoordAndDistance>(breath.size(),
-						CoordAndDistance.COMP);
-				System.out.println("Casting breath from " + attackerCoord);
-				for (Coord c : breath) {
-					final double dist = c.distance(attackerCoord);
-					System.out.println("At " + c + ", distance is " + dist);
-					candidates.add(new CoordAndDistance(c, dist));
-				}
-				final IColor color = attacker.getMonsterKind().toDragonColor().toRunic().getColor();
-				final Map<Integer, List<Coord>> distance2Cells = new HashMap<>(4);
-				while (!candidates.isEmpty()) {
-					final CoordAndDistance first = candidates.remove();
-					final int d = (int) Math.floor(first.distance);
-					List<Coord> list = distance2Cells.get(d);
-					if (list == null) {
-						list = new ArrayList<Coord>();
-						distance2Cells.put(d, list);
-					}
-					list.add(first.c);
-					System.out.println(d + ": " + list);
-				}
-				addAnimation(new IAnimation.Breath(level, distance2Cells, color));
-				return true;
-			} else
+			final Coord attackerc = attacker.toCoord();
+			final Coord attackedc = attacked.toCoord();
+
+			if (!level.grid.calculateLOS(true, attackerc.x, attackerc.y, attackedc.x, attackedc.y))
+				/* No LOS */
 				return false;
+
+			final IAOE.BreathAOE aoe = new IAOE.BreathAOE(attackerc, attackedc);
+			final Set<CoordNDouble> area = aoe.effect();
+
+			if (!CoordNDouble.contains(area, attackedc))
+				/* Attacked element isn't covered, don't breathe */
+				return false;
+
+			/* Do it */
+			final IStackedGridElements[][] map = level.grid.getMap();
+
+			/*
+			 * Let's check if another dragon is covered. If yes, the dragon
+			 * doesn't breath. Otherwise he doesn't care.
+			 */
+			for (CoordNDouble covered : area) {
+				final IStackedGridElements sge = map[covered.c.x][covered.c.y];
+				switch (sge.getKind()) {
+				case WALL:
+					continue;
+				case STACKABLE:
+					final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+					final IAnimateElement walker = stack.getWalker();
+					if (walker == null)
+						/* There cannot be a rider btw */
+						continue;
+					if (!walker.isPlayer() && walker.getMonsterKind().isDragon())
+						/* Not hitting a fellow */
+						return false;
+					final IAnimateElement rider = stack.getRider();
+					if (rider == null)
+						continue;
+					if (!rider.isPlayer() && rider.getMonsterKind().isDragon())
+						/* Not hitting a fellow */
+						return false;
+					continue;
+				}
+				throw Utils.newUnmatchedISE(sge.getKind());
+			}
+
+			/* Do the effect */
+			final DragonColor dragonColor = attacker.getMonsterKind().toDragonColor();
+			for (CoordNDouble covered : area) {
+				final IStackedGridElements sge = map[covered.c.x][covered.c.y];
+				switch (sge.getKind()) {
+				case WALL:
+					continue;
+				case STACKABLE:
+					final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+					handleDragonBreathHit(dragonColor, stack.getWalker());
+					handleDragonBreathHit(dragonColor, stack.getRider());
+					continue;
+				}
+				throw Utils.newUnmatchedISE(sge.getKind());
+			}
+
+			/* Do the animation */
+			final Queue<CoordAndDistance> candidates = new PriorityQueue<CoordAndDistance>(area.size(),
+					CoordAndDistance.COMP);
+			for (CoordNDouble cnd : area) {
+				final Coord c = cnd.c;
+				final double dist = c.distance(attackerc);
+				candidates.add(new CoordAndDistance(c, dist));
+			}
+			final IColor color = dragonColor.toRunic().getColor();
+			final Map<Integer, List<Coord>> distance2Cells = new HashMap<>(4);
+			while (!candidates.isEmpty()) {
+				final CoordAndDistance first = candidates.remove();
+				final int d = (int) Math.floor(first.distance);
+				List<Coord> list = distance2Cells.get(d);
+				if (list == null) {
+					list = new ArrayList<Coord>();
+					distance2Cells.put(d, list);
+				}
+				list.add(first.c);
+			}
+			addAnimation(new IAnimation.Breath(level, distance2Cells, color));
+			return true;
 		}
 
 		/**
@@ -370,6 +428,30 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final IAnimateElement rider = stack.getRider();
 			return rider == null ? walker : rider;
 		}
+
+		private void handleDragonBreathHit(DragonColor color, /* @Nullable */ IAnimateElement hit) {
+			if (hit == null || hit == attacker)
+				return;
+			final int level = color.getRunicLevel();
+			switch (color) {
+			case GREEN:
+				final boolean affected = ContactAttackSolver.handlePoison(level, global.detailRNG, attacked,
+						/* hit proba */ 50);
+				if (affected)
+					addInfo(global.messages.hitByDragonBreath(attacked, color));
+				return;
+			case BLUE:
+				@SuppressWarnings("unchecked")
+				final LightningSolver<T> lsolver = new LightningSolver<T>(game,
+						(Level<T>) attacked.getLevel(), attacker, level, attacked,
+						LightningTrigger.DRAGON_BREATH);
+				lsolver.solve();
+				lsolver.pourInto(this);
+				return;
+			}
+			throw Utils.newUnmatchedISE(color);
+		}
+
 	}
 
 }

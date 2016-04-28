@@ -92,10 +92,10 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 		run0();
 
-		 // final long end = System.nanoTime();
-		 // System.out.println(
-		 // monster.toString() + " played in " +
-		 // TimeUnit.NANOSECONDS.toMillis(end - start) + "ms");
+		// final long end = System.nanoTime();
+		// System.out.println(
+		// monster.toString() + " played in " +
+		// TimeUnit.NANOSECONDS.toMillis(end - start) + "ms");
 	}
 
 	private void run0() {
@@ -447,7 +447,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 		final Coord target = hunted.toCoord();
 		if (mpos.isAdjacent(target)) {
-			if (preferredDistance <= 1) {
+			if (preferredDistance <= 1 || monster.isMostlyContactFighter()) {
 				/*
 				 * Let's hit 'target' or do the last move if blocked by a
 				 * diagonal obstacle
@@ -459,17 +459,18 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			}
 		} else {
 			final double distance = mpos.distance(target);
-			if (preferredDistance == (int) Math.ceil(distance)
+			final boolean mostlyContactFighter = monster.isMostlyContactFighter();
+			if ((int) Math.ceil(distance) <= preferredDistance
 					&& attackAtDistance(game.getStableRNG(), hunted)) {
-				/* At the right distance and could attack */
+				/* At a correct distance and could attack */
 				return false;
-			} else if (distance < preferredDistance) {
-				/* Too close, try to flee */
+			} else if (!mostlyContactFighter) {
+				/* Too close and not a contact fighter. Let's flee. */
 				path = findFleePath(level, target);
 			} else {
 				/*
-				 * Too far or at distance but could not attack, let's find an
-				 * attack path
+				 * Too far or at distance but could not attack and a contact
+				 * fighter, let's find an attack path.
 				 */
 				final boolean los = hasLOS(level, monster, target);
 				if (!los) {
@@ -502,7 +503,8 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 					 * else, compute a fresh attack path. We do not use a
 					 * previous result, since the target can move.
 					 */
-					path = findAttackPath(level, hunted.toCoord(), preferredDistance, null);
+					path = findAttackPath(level, hunted.toCoord(),
+							mostlyContactFighter ? 1 : preferredDistance, null);
 			}
 		}
 

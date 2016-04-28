@@ -75,7 +75,7 @@ public class AnimationsPerformer {
 		final HColorCenter<Color> cc = game.getColorCenter();
 		final Level<?> level = todo.getLevel();
 
-		List<CoordNDouble> application = null;
+		Collection<CoordNDouble> application = null;
 		/* An optional Map to specify extra delay for tinting a cell */
 		Map<Coord, Float> customDelay = null;
 
@@ -85,8 +85,6 @@ public class AnimationsPerformer {
 		switch (todo.getAnimationKind()) {
 		case BREATH: {
 			final IAnimation.Breath b = (IAnimation.Breath) todo;
-			tinter = cc.get(b.color);
-
 			final int approxNbCells = b.distance2Cells.size() * 2;
 			application = new ArrayList<CoordNDouble>(approxNbCells);
 			customDelay = new HashMap<>(approxNbCells);
@@ -99,6 +97,8 @@ public class AnimationsPerformer {
 					application.add(new CoordNDouble(c, 1.0));
 				}
 			}
+			filterWalls(level, application);
+			tinter = cc.get(b.color);
 			break;
 		}
 		case FORCE:
@@ -190,7 +190,7 @@ public class AnimationsPerformer {
 	 * @param application
 	 *            A mutable collection.
 	 */
-	private void filterWalls(Level<?> level, List<CoordNDouble> application) {
+	private void filterWalls(Level<?> level, Collection<CoordNDouble> application) {
 		if (level == null)
 			return;
 		final IStackedGridElements[][] map = level.grid.getMap();
@@ -206,7 +206,7 @@ public class AnimationsPerformer {
 	 * @param application
 	 *            A mutable collection.
 	 */
-	private void filterFOV(List<CoordNDouble> application, IAnimateElement viewer) {
+	private void filterFOV(Collection<CoordNDouble> application, IAnimateElement viewer) {
 		if (!viewer.isPlayer())
 			return;
 		final Level<?> l = viewer.getLevel();

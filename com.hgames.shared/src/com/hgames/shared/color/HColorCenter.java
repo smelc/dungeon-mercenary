@@ -218,7 +218,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.goblin = get(64, 202, 0);
 			this.goblinLeader = leader;
 			this.greenBabyDragon = get(DragonColor.GREEN.toRunic().getColor());
-			this.pinkBabyDragon = get(DragonColor.PINK.toRunic().getColor());
+			this.pinkBabyDragon = get(DragonColor.BLUE.toRunic().getColor());
 			this.mudGolem = get(101, 56, 56);
 			this.kobold = get(126, 85, 39);
 			this.necromancer = get(61, 0, 39);
@@ -521,7 +521,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return ninja;
 			case GREEN_BABY_DRAGON:
 				return greenBabyDragon;
-			case PINK_BABY_DRAGON:
+			case BLUE_BABY_DRAGON:
 				return pinkBabyDragon;
 			case MUD_GOLEM:
 				return mudGolem;

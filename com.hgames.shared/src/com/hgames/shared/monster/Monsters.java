@@ -111,8 +111,8 @@ public class Monsters {
 		public IAnimateElement create(ITeam team, MKind mkind, MonsterAIState mas) {
 			switch (mkind) {
 			case GREEN_BABY_DRAGON:
-			case PINK_BABY_DRAGON:
-				return newDragon(team, mas, DragonColor.GREEN, true);
+			case BLUE_BABY_DRAGON:
+				return newDragon(team, mas, mkind.toDragonColor(), true);
 			case CHAOS_DOG:
 				return newChaosDog(team, mas);
 			case GOBLIN:

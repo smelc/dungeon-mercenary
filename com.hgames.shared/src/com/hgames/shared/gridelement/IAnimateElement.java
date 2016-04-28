@@ -14,6 +14,7 @@ import com.hgames.shared.IRace;
 import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.Pair;
 import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.SpellBook;
@@ -70,6 +71,8 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	public MKind getMonsterKind();
 
 	public int getPreferredAttackDistance();
+
+	public boolean isMostlyContactFighter();
 
 	/**
 	 * @param fh
@@ -284,7 +287,43 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 				nb++;
 			}
 
-			return nb == 0 ? 3 : sum / nb;
+			return nb == 0 ? 1 : Math.max(1, sum / nb);
+		}
+
+		@Override
+		public boolean isMostlyContactFighter() {
+			if (isPlayer()) {
+				Global.log(Tags.GAME, "isMostlyContactFighter should not be called on a player");
+				/* Whatever */
+				return false;
+			}
+
+			if (attrs == null || attrs.spellBook == null)
+				/* Not a spellcaster */
+				return true;
+
+			final Collection<ISpell> spells = attrs.spellBook.getSpells();
+			switch (spells.size()) {
+			case 0:
+				return true;
+			case 1:
+				final ISpell first = Utils.getFirst(spells);
+				switch (first.getSpellKind()) {
+				case DRAGON_BREATH:
+					/*
+					 * That was the point of this method: dragons have a spell
+					 * but are nonetheless mostly contact fighters.
+					 */
+					return true;
+				case BLOOD_LUST:
+				case PROTECTION:
+				case RAISE_SKELETON:
+					return false;
+				}
+				throw Utils.newUnmatchedISE(first.getSpellKind());
+			default:
+				return false;
+			}
 		}
 
 		@Override
