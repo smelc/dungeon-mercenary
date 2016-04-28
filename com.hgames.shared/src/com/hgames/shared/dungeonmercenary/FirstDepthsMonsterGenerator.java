@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
@@ -35,14 +36,26 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 	/**
 	 * @param depth
 	 */
-	public static IMonsterGenerator create(MonstersFactory mf, int depth) {
+	public static IMonsterGenerator create(final MonstersFactory mf, int depth) {
 		switch (depth) {
 		case Level.STARTING_DEPTH + 1:
 			return new FirstDepthsMonsterGenerator(mf, 3, 3, 0, 6, 1, 1, 0, 0, 1);
 		case Level.STARTING_DEPTH + 2:
 			return new FirstDepthsMonsterGenerator(mf, 3, 3, 1, 4, 2, 1, 0, 1, 2);
-		case Level.STARTING_DEPTH + 3:
-			return new FirstDepthsMonsterGenerator(mf, 3, 3, 2, 3, 3, 2, 1, 2, 2);
+		case Level.STARTING_DEPTH + 3: {
+			final IMonsterGenerator base = new FirstDepthsMonsterGenerator(mf, 3, 3, 2, 3, 3, 2, 1, 2, 2);
+			final IMonsterGenerator extra = new IMonsterGenerator.SingleMonsterGenerator() {
+				@Override
+				protected IAnimateElement getMonster(RNG stable) {
+					/*
+					 * It'll be considered dangerous, and hence placed on an
+					 * optional path.
+					 */
+					return mf.createMonster(stable.getRandomElement(DragonColor.values()).toMKind(), true);
+				}
+			};
+			return new IMonsterGenerator.Union(base, extra);
+		}
 		default:
 			return create(mf, Level.STARTING_DEPTH + 3);
 		}

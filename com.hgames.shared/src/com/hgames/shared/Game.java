@@ -162,7 +162,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			 * screen, without any pending resize. If there are pending resizes,
 			 * we MUST do this.
 			 */
-			current.reinit(buildLevelInput(), players, stable);
+			current.reinit(buildLevelInput(), players, stable, global.detailRNG);
 			toSchedule.add(current);
 			/*
 			 * I prefer to reinitialize adjacent levels here, to have the
@@ -172,7 +172,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				/* Reinitialize previous level */
 				final Level<T> prev = this.depthToLevel.get(current.depth - 1);
 				if (prev != null) {
-					prev.reinit(buildLevelInput(), players, stable);
+					prev.reinit(buildLevelInput(), players, stable, global.detailRNG);
 					toSchedule.add(prev);
 				}
 			}
@@ -180,7 +180,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				/* Reinitialize next level */
 				final Level<T> next = this.depthToLevel.get(current.depth + 1);
 				if (next != null) {
-					next.reinit(buildLevelInput(), players, stable);
+					next.reinit(buildLevelInput(), players, stable, global.detailRNG);
 					toSchedule.add(next);
 				}
 			}
@@ -982,9 +982,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 
 		if (next.needReinit())
-			next.reinit(buildLevelInput(), players, stable);
+			next.reinit(buildLevelInput(), players, stable, global.detailRNG);
 		if (toReschedule != null && toReschedule.needReinit())
-			toReschedule.reinit(buildLevelInput(), players, stable);
+			toReschedule.reinit(buildLevelInput(), players, stable, global.detailRNG);
 
 		/*
 		 * So that, if the players change the zoom level, then goes back to this

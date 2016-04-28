@@ -9,6 +9,7 @@ import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
 import com.hgames.shared.monster.IMonsterGenerator;
+import com.hgames.shared.monster.MKind;
 
 import squidpony.squidmath.RNG;
 
@@ -85,6 +86,15 @@ public interface LevelGenerator {
 	 *         be generated.
 	 */
 	public EnumMap<Altar.AltarKind, Integer> getAltars();
+
+	/**
+	 * @param depth
+	 * @param mk
+	 * @return {@code true} if {@code mk} is considered dangerous at depth
+	 *         {@code depth}. In this case, it is placed on an optional path,
+	 *         with a reward.
+	 */
+	public boolean isDangerous(int depth, MKind mk);
 
 	/**
 	 * @param depth

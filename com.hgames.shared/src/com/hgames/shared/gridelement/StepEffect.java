@@ -5,13 +5,13 @@ import java.util.Iterator;
 
 import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
-import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.LiquidOrPlant.Kind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.player.PlayerAIState;
@@ -29,15 +29,16 @@ import squidpony.squidmath.RNG;
  */
 public class StepEffect implements Serializable {
 
-	protected final Grid grid;
+	protected final Level<?> level;
 
 	protected boolean onWaterBefore;
 	protected boolean onShallowWaterBefore;
+	protected boolean onRedCarpetBefore;
 
 	private static final long serialVersionUID = 2004741343557672601L;
 
-	public StepEffect(Grid grid) {
-		this.grid = grid;
+	public StepEffect(Level<?> level) {
+		this.level = level;
 	}
 
 	/**
@@ -49,7 +50,7 @@ public class StepEffect implements Serializable {
 	 *            A valid move for {@code ae}.
 	 */
 	public void preMove(IGame<?> game, IAnimateElement ae, Coord cdest) {
-		final IStackedGridElements[][] map = grid.getMap();
+		final IStackedGridElements[][] map = level.grid.getMap();
 		final IStackedGridElements sge = map[cdest.x][cdest.y];
 		/* Holds, because an element cannot be on a wall */
 		assert !sge.isWall();
@@ -61,6 +62,7 @@ public class StepEffect implements Serializable {
 			final LiquidOrPlant nlop = now.getLiquidOrPlant();
 			onShallowWaterBefore = nlop != null && nlop.kind == Kind.SHALLOW_WATER;
 			onWaterBefore = nlop != null && nlop.kind == Kind.WATER;
+			onRedCarpetBefore = level.isRedCarpet(cnow.x, cnow.y);
 		}
 
 		final LiquidOrPlant lop = stack.getLiquidOrPlant();
@@ -118,7 +120,7 @@ public class StepEffect implements Serializable {
 	 *            The move's destination.
 	 */
 	public <T> void postMove(IGame<T> game, IAnimateElement ae, Coord cdest) {
-		final IStackedGridElements[][] map = grid.getMap();
+		final IStackedGridElements[][] map = level.grid.getMap();
 		final IStackedGridElements sge = map[cdest.x][cdest.y];
 		/* Holds, because an element cannot step on a wall */
 		assert !sge.isWall();
@@ -159,7 +161,10 @@ public class StepEffect implements Serializable {
 
 		final LiquidOrPlant lop = stack.getLiquidOrPlant();
 
-		if (lop != null) {
+		if (lop == null) {
+			if (!onRedCarpetBefore && level.isRedCarpet(cdest.x, cdest.y))
+				game.writeInInfoPanel(game.getGlobal().messages.theFloorIsCoveredWithLuxuousCarpets(), null);
+		} else {
 			switch (lop.kind) {
 			case GRASS:
 			case GRAVAS:

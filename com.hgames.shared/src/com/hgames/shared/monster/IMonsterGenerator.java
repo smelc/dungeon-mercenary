@@ -3,7 +3,9 @@ package com.hgames.shared.monster;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
@@ -227,6 +229,47 @@ public interface IMonsterGenerator {
 				} else
 					return r;
 			}
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public abstract class SingleMonsterGenerator implements IMonsterGenerator {
+
+		@Override
+		public final Collection<IAnimateElement> getMonsters(RNG stable, int nb) {
+			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(1);
+			result.add(getMonster(stable));
+			return result;
+		}
+
+		protected abstract IAnimateElement getMonster(RNG stable);
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public class Union implements IMonsterGenerator {
+
+		protected final IMonsterGenerator first;
+		protected final IMonsterGenerator second;
+
+		public Union(IMonsterGenerator first, IMonsterGenerator second) {
+			this.first = first;
+			this.second = second;
+		}
+
+		@Override
+		public Collection<IAnimateElement> getMonsters(RNG stable, int nb) {
+			final Collection<IAnimateElement> firsts = first.getMonsters(stable, nb);
+			final Collection<IAnimateElement> snds = second.getMonsters(stable, nb);
+			final Set<IAnimateElement> result = new HashSet<>(firsts.size() + snds.size());
+			result.addAll(firsts);
+			result.addAll(snds);
+			return result;
 		}
 
 	}

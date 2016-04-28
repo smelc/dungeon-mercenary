@@ -1,13 +1,13 @@
 package com.hgames.shared.dungeonmercenary;
 
 import java.util.ArrayList;
-
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
 
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.DarkEternalNightColors;
 import com.hgames.shared.color.GreyCastleGridColors;
 import com.hgames.shared.color.MudColors;
@@ -21,6 +21,7 @@ import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
+import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
@@ -100,30 +101,43 @@ public class DMLevelGenerator implements LevelGenerator {
 
 					/* Three non sleeping rats and a sleeping rat */
 					for (int i = 0; i < 4; i++) {
-						if (i % 2 == 0)
-							result.add(mf.createMonster(MKind.GREEN_BABY_DRAGON, true));
-						else
-							result.add(mf.createMonster(MKind.BLUE_BABY_DRAGON, true));
-//						result.add(mf.createMonster(MKind.RAT, createMAS(i == 3)));
+						result.add(mf.createMonster(MKind.RAT, createMAS(i == 3)));
 					}
 
-					// /* A non-sleeping leader */
-					// result.add(mf.createMonster(MKind.RAT_LEADER,
-					// createMAS(false)));
-					//
-					// /* Two kobolds */
-					// result.add(mf.createMonster(MKind.KOBOLD));
-					// result.add(mf.createMonster(MKind.KOBOLD));
-					//
-					// /* A non-leader sleeping goblin */
-					// result.add(mf.createMonster(MKind.GOBLIN, true));
+					/* A non-sleeping leader */
+					result.add(mf.createMonster(MKind.RAT_LEADER, createMAS(false)));
+
+					/* Two kobolds */
+					result.add(mf.createMonster(MKind.KOBOLD));
+					result.add(mf.createMonster(MKind.KOBOLD));
+
+					/* A non-leader sleeping goblin */
+					result.add(mf.createMonster(MKind.GOBLIN, true));
 
 					return result;
 				}
 			};
-		else if (depth <= Level.STARTING_DEPTH + 2 /* 2->3 */)
+		else if (depth <= Level.STARTING_DEPTH + 1)
+			/* Depth 2 */
 			return FirstDepthsMonsterGenerator.create(mf, depth);
-		else
+		else if (depth <= Level.STARTING_DEPTH + 2) {
+			/* Depth 3 */
+			final IMonsterGenerator first = FirstDepthsMonsterGenerator.create(mf, depth);
+			final IMonsterGenerator snd = new IMonsterGenerator.SingleMonsterGenerator() {
+				@Override
+				protected IAnimateElement getMonster(RNG stable) {
+					final DragonColor dc = stable.getRandomElement(DragonColor.values());
+					/*
+					 * This baby dragon is always sleeping, because it is a
+					 * difficult monster at this level. In addition, Level takes
+					 * care of placing dragons on optional paths (i.e. not on
+					 * the path between the stairs).
+					 */
+					return mf.createMonster(dc.toMKind(), true);
+				}
+			};
+			return new IMonsterGenerator.Union(first, snd);
+		} else
 			return new SecondMonsterGenerator(mf, depth);
 	}
 
@@ -193,6 +207,35 @@ public class DMLevelGenerator implements LevelGenerator {
 	@Override
 	public boolean placeStartingRack(int depth) {
 		return depth == Level.STARTING_DEPTH;
+	}
+
+	@Override
+	public boolean isDangerous(int depth, MKind mk) {
+		switch (mk) {
+		case BLUE_BABY_DRAGON:
+		case GREEN_BABY_DRAGON:
+			return depth <= 6;
+		case BLACK_SPIDER:
+		case CHAOS_DOG:
+		case GOBLIN:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case KOBOLD:
+		case MUD_GOLEM:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case SKELETON:
+		case URUK_HAI:
+		case WHITE_SPIDER:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(mk);
 	}
 
 }

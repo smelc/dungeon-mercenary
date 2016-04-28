@@ -284,6 +284,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String theFloorIsCoveredWithLuxuousCarpets() {
+		return "The floor is covered with luxuous carpets.";
+	}
+
+	@Override
 	public String youStartSwimming(boolean worriedAboutMetallicItems) {
 		return "You start swimming"
 				+ (worriedAboutMetallicItems ? " and worrying about metallic items in your pack" : "") + ".";

@@ -52,6 +52,12 @@ public interface ILevelColors<C> {
 	 */
 	public List<C> getEmptyBG();
 
+	/**
+	 * @return The possible background colors of red carpet cells
+	 *         (treasure/dangerous rooms).
+	 */
+	public List<C> getRedCarpetBG();
+
 	public C getGrass(int i);
 
 	public List<C> getHealths();
@@ -84,6 +90,8 @@ public interface ILevelColors<C> {
 
 		protected final C torches;
 
+		protected final List<C> redCarpetBG;
+
 		/**
 		 * @param wallsFG
 		 *            The foreground colors of walls.
@@ -99,7 +107,7 @@ public interface ILevelColors<C> {
 		 * @param watersFG
 		 */
 		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<C> grasses, List<C> healths,
-				List<C> watersBG, List<C> watersFG, List<C> closedDoorsBG, C torches) {
+				List<C> watersBG, List<C> watersFG, List<C> closedDoorsBG, C torches, List<C> redCarpetBG) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
@@ -109,6 +117,7 @@ public interface ILevelColors<C> {
 			this.watersFG = watersFG;
 			this.closedDoorsBG = closedDoorsBG;
 			this.torches = torches;
+			this.redCarpetBG = redCarpetBG;
 		}
 
 		@Override
@@ -130,6 +139,11 @@ public interface ILevelColors<C> {
 		@Override
 		public List<C> getEmptyBG() {
 			return empty;
+		}
+
+		@Override
+		public List<C> getRedCarpetBG() {
+			return redCarpetBG;
 		}
 
 		@Override
@@ -195,6 +209,10 @@ public interface ILevelColors<C> {
 		public final List<IColor> watersBG;
 		public final List<IColor> watersFG;
 
+		public Collection<IColor> redCarpetBG;
+
+		/* If a field is added, don't forget to complete 'mean' */
+
 		public IColor torches = new IColor.Impl(255, 0, 0);
 
 		/**
@@ -229,6 +247,8 @@ public interface ILevelColors<C> {
 			watersBG.add(new IColor.Impl(30, 35, 135));
 
 			this.watersFG = new ArrayList<IColor>(watersBG);
+
+			this.redCarpetBG = new ArrayList<IColor>(3);
 		}
 
 		public static Builder mean(Builder l, int lweight, Builder r, int rweight) {
@@ -237,6 +257,7 @@ public interface ILevelColors<C> {
 			result.wallsBG = mean(l.wallsBG, lweight, r.wallsBG, rweight);
 			result.empty = mean(l.empty, lweight, r.empty, rweight);
 			result.closedDoorsBG = mean(l.closedDoorsBG, lweight, r.closedDoorsBG, rweight);
+			result.redCarpetBG = mean(l.redCarpetBG, lweight, r.redCarpetBG, rweight);
 			return result;
 		}
 
@@ -262,6 +283,12 @@ public interface ILevelColors<C> {
 			if (closedDoorsBG == null)
 				closedDoorsBG = new ArrayList<>();
 			closedDoorsBG.add(c);
+		}
+
+		public void addRedCarpetBG(IColor c) {
+			if (redCarpetBG == null)
+				redCarpetBG = new ArrayList<>();
+			redCarpetBG.add(c);
 		}
 
 		protected IColor buildOpaque(int r, int g, int b) {

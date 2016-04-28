@@ -862,7 +862,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		 * defense), and it'll be the bound.
 		 */
 		buf.appendInt(sucked, DAMAGES);
-		buf.append(" " + (sucked == 1 ? "is" : "are") + " ", null);
+		buf.append(" hit point" + (sucked == 1 ? "is" : "s are") + " ", null);
 		buf.append(" transferred from the " + (attack ? "adversary" : "attacker") + " to you", null);
 		buf.append(" (boosting it would increase it to ", null);
 		buf.appendInt(ContactAttackSolver.getSuckedDamages(level + 1, -1), DAMAGES);

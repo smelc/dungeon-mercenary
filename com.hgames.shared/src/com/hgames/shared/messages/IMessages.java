@@ -161,6 +161,8 @@ public interface IMessages {
 
 	public String youBumpIntoTheClosedDoor();
 
+	public String theFloorIsCoveredWithLuxuousCarpets();
+
 	/**
 	 * @param depth
 	 * @return The message shown when arriving at {@code depth}.

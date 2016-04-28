@@ -448,7 +448,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		public void setLevelColors(ILevelColors.Builder igc) {
 			setLevelColors(new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
 					copyOf(igc.empty), copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.watersBG),
-					copyOf(igc.watersFG), copyOf(igc.closedDoorsBG), get(igc.torches)));
+					copyOf(igc.watersFG), copyOf(igc.closedDoorsBG), get(igc.torches),
+					copyOf(igc.redCarpetBG)));
 		}
 
 		@Override

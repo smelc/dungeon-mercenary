@@ -24,6 +24,8 @@ public interface IItemGenerator {
 	 */
 	public Collection<Item> getItems(RNG stable);
 
+	public /* @Nullable */Item getReward(RNG stable);
+
 	public Collection<Item> getItemsForRack(RNG stable, int nb);
 
 	/**
@@ -37,6 +39,17 @@ public interface IItemGenerator {
 
 		protected Skeleton(int depth) {
 			this.depth = depth;
+		}
+
+		@Override
+		public Item getReward(RNG stable) {
+			final Collection<Item> items = getItems(stable);
+			if (items.isEmpty())
+				return null;
+			else if (items instanceof List)
+				return stable.getRandomElement((List<Item>) items);
+			else
+				return stable.getRandomElement(items);
 		}
 
 		protected IWeapon getWeapon(RNG stable, /* @Nullable */EnumSet<ItemCategory> categories) {

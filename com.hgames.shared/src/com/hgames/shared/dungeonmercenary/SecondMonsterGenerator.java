@@ -79,7 +79,10 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 			else if (mkind == MKind.ORC_SHAMAN)
 				return 1;
 			else if (mkind == MKind.ORC_WITCH)
-				return 2;
+				return 1;
+			else if (mkind.isDragon())
+				/* It's still dangerous as this level, hence optional */
+				return 1;
 			else
 				return 0;
 		case 7:
@@ -94,14 +97,14 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 			else if (mkind == MKind.ORC_SHAMAN)
 				return 1;
 			else if (mkind == MKind.ORC_WITCH)
-				return 2;
+				return 1;
 			else if (mkind == MKind.URUK_HAI)
 				return 1;
 			else if (mkind == MKind.WHITE_SPIDER)
 				return 1;
 			else
 				return 0;
-		default:
+		case 8:
 			if (mkind == MKind.CHAOS_DOG)
 				return 1;
 			else if (mkind == MKind.GOBLIN)
@@ -117,7 +120,24 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 			else if (mkind == MKind.BLACK_SPIDER)
 				return 1;
 			else if (mkind == MKind.WHITE_SPIDER)
+				return 1;
+			else
 				return 0;
+		default:
+			if (mkind == MKind.GOBLIN)
+				return 1;
+			else if (mkind == MKind.GOBLIN_NINJA)
+				return 1;
+			else if (mkind == MKind.MUD_GOLEM)
+				return 2;
+			else if (mkind == MKind.ORC)
+				return 4;
+			else if (mkind == MKind.URUK_HAI)
+				return 2;
+			else if (mkind == MKind.BLACK_SPIDER)
+				return 1;
+			else if (mkind.isDragon())
+				return 1;
 			else
 				return 0;
 		}
