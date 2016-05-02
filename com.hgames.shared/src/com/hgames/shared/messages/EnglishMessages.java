@@ -285,7 +285,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String theFloorIsCoveredWithLuxuousCarpets() {
-		return "The floor is covered with luxuous carpets.";
+		return "The floor is covered with luxurious carpets.";
 	}
 
 	@Override
