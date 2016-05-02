@@ -121,7 +121,7 @@ public class MapInputListener extends InputListener {
 		/* y can be negative when this is called from the info panel */
 
 		if (Global.DEBUG && 0 <= y) {
-			final IStackedGridElements[][] map = l.grid.getMap();
+			final IStackedGridElements[][] map = l.grid.map;
 			boolean valid = true;
 			{
 				final int w = map.length;

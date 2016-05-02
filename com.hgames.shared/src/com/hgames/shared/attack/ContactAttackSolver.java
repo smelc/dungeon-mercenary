@@ -669,7 +669,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		final int probability = IRunic.Util.probability(RunicKind.FORCE, level);
 		final Direction hitDirection = dealer.toCoord().toGoTo(hit.toCoord());
 		final Level<?> lvl = dealer.getLevel();
-		final IStackedGridElements[][] map = lvl.grid.getMap();
+		final IStackedGridElements[][] map = lvl.grid.map;
 		if (detail.nextInt(101) <= probability) {
 			final int flyingDistance = getForceFlyingDistance(level);
 
@@ -822,7 +822,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 		final Level<?> level = attacker.getLevel();
 
-		final IStackedGridElements[][] map = level.grid.getMap();
+		final IStackedGridElements[][] map = level.grid.map;
 		final Coord c = attacker.toCoord();
 
 		for (Direction d : Direction.OUTWARDS) {

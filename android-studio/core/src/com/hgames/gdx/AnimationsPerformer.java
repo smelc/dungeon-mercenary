@@ -193,7 +193,7 @@ public class AnimationsPerformer {
 	private void filterWalls(Level<?> level, Collection<CoordNDouble> application) {
 		if (level == null)
 			return;
-		final IStackedGridElements[][] map = level.grid.getMap();
+		final IStackedGridElements[][] map = level.grid.map;
 		final Iterator<CoordNDouble> it = application.iterator();
 		while (it.hasNext()) {
 			final CoordNDouble cnd = it.next();

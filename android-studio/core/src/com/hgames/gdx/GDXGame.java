@@ -21,6 +21,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.input.GameGestureListener;
 import com.hgames.gdx.input.HInputListener;
 import com.hgames.gdx.input.MapInputListener;
+import com.hgames.gdx.panel.HTextPanel;
 import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.gdx.screen.GameScreen;
 import com.hgames.gdx.screen.GameScreen.ScreenKind;
@@ -221,8 +222,8 @@ public final class GDXGame extends Game<Color> {
 			if (menus.extraPanel != null) {
 				if (menus.extraPanel instanceof ButtonsPanel<?>)
 					((ButtonsPanel<?>) menus.extraPanel).putButtonsMarginsAndBorder();
-				else if (menus.extraPanel instanceof TextPanel<?>) {
-					((TextPanel<?>) menus.extraPanel).drawBorder(stage.getBatch());
+				else if (menus.extraPanel instanceof HTextPanel<?>) {
+					((HTextPanel<?>) menus.extraPanel).drawBorder(stage.getBatch());
 				} else if (!(menus.extraPanel instanceof TextPanel<?>))
 					Global.log(Tags.MENUS, "Unrecognized type in GDXGame::render(float): "
 							+ menus.extraPanel.getClass().getSimpleName());

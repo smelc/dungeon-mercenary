@@ -49,7 +49,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			/* Weird */
 			return;
 
-		IStackedGridElements[][] map = level.grid.getMap();
+		IStackedGridElements[][] map = level.grid.map;
 
 		final Coord aec = ae.toCoord();
 		boolean first = true;

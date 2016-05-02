@@ -79,7 +79,7 @@ public class DrawOptions {
 	public static DrawOptions create(Level<?> level, Coord c, IAnimateElement ae, boolean perlin) {
 		final Attributes attrs = ae.getAttributes();
 		Boolean inWater = null;
-		final TerrainKind tk = level.grid.getMap()[c.x][c.y].getTerrainKind();
+		final TerrainKind tk = level.grid.map[c.x][c.y].getTerrainKind();
 		switch (tk) {
 		case ALTAR:
 		case CHEST:

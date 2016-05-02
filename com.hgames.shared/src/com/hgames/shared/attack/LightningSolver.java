@@ -62,7 +62,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElemen
 		final IColor c = IRunic.RunicKind.LIGHTNING.getColor();
 		final T tc = igame.getColorCenter().get(c);
 
-		final IStackedGridElements[][] map = lvl.grid.getMap();
+		final IStackedGridElements[][] map = lvl.grid.map;
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 

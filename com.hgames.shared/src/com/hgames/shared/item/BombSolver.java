@@ -36,7 +36,7 @@ public class BombSolver<U> extends ItemSolver<U, Bomb> {
 		case ACTIVATE:
 			final Coord where = ae.toCoord();
 			final Level<?> dst = planter.getLevel();
-			if (canDropAt(dst.grid.getMap(), where)) {
+			if (canDropAt(dst.grid.map, where)) {
 				item.activate(where);
 				@SuppressWarnings("unchecked")
 				final Level<U> level = (Level<U>) planter.getLevel();

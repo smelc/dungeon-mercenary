@@ -136,7 +136,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		case GUARDING: {
 			final Coord guarded = mas.getGuarded();
 			final IGuardable ig = guarded == null ? null
-					: level.grid.getMap()[guarded.x][guarded.y].getGuardable();
+					: level.grid.map[guarded.x][guarded.y].getGuardable();
 			if (ig == null) {
 				/* Happens if guarding becomes uninteresting */
 				startWander(level, mas, chooseWanderingTarget());
@@ -717,7 +717,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			return null;
 
 		final Grid grid = level.grid;
-		final IStackedGridElements[][] map = grid.getMap();
+		final IStackedGridElements[][] map = grid.map;
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
@@ -764,7 +764,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	private /* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean deepWater) {
 		final Queue<CoordAndDistance> candidates = new PriorityQueue<CoordAndDistance>(1,
 				CoordAndDistance.COMP);
-		final IStackedGridElements[][] map = level.grid.getMap();
+		final IStackedGridElements[][] map = level.grid.map;
 		final Coord mcoord = monster.toCoord();
 		for (Direction dir : Direction.OUTWARDS) {
 			final Coord d = c.translate(dir);
@@ -800,7 +800,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		if (l == null)
 			return;
 
-		final IStackedGridElements[][] map = l.grid.getMap();
+		final IStackedGridElements[][] map = l.grid.map;
 		final Coord base = monster.toCoord();
 
 		int frustration = 0;
@@ -876,7 +876,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 	@SuppressWarnings("unused")
 	private boolean pathAvoidWalls(Level<?> current, Object[] path) {
-		final IStackedGridElements[][] map = current.grid.getMap();
+		final IStackedGridElements[][] map = current.grid.map;
 		for (Object o : path) {
 			final Coord c = (Coord) o;
 			if (map[c.x][c.y].isWall())

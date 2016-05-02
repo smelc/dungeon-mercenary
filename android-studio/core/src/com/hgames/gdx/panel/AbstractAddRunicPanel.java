@@ -43,7 +43,7 @@ public abstract class AbstractAddRunicPanel extends ConcreteButtonsPanel {
 		/* Then remove runic from grid */
 		final Level<?> level = player.getLevel();
 		final Grid grid = level.grid;
-		final IStackedGridElements[][] map = grid.getMap();
+		final IStackedGridElements[][] map = grid.map;
 		final IStackedGridElements sge = map[where.x][where.y];
 		final boolean rmed;
 		final IStackedGridElements new_;

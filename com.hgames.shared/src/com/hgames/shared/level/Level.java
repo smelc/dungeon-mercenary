@@ -301,7 +301,7 @@ public class Level<T> implements Serializable {
 		 */
 		final ILevelColors<T> colors = colorCenter.getLevelColors();
 
-		final IStackedGridElements[][] map = grid.getMap();
+		final IStackedGridElements[][] map = grid.map;
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
@@ -439,9 +439,10 @@ public class Level<T> implements Serializable {
 		if (!redCarpetRooms.isEmpty()) {
 			final List<Rectangle> rooms = GeneratedMap.findRooms(rawMap, grid.config);
 			final int nbr = rooms.size();
+			final ZOIComputer zoi = new ZOIComputer(this, null);
 			for (Integer i : redCarpetRooms) {
 				if (i < nbr)
-					putRedCarpet(detail, rooms.get(i));
+					putRedCarpet(zoi, detail, rooms.get(i));
 				else
 					Global.log(SquidTags.GENERATION, "Cannot find room #" + i + " again");
 			}
@@ -541,7 +542,7 @@ public class Level<T> implements Serializable {
 		if (d.isDiagonal() && !grid.isDiagonalMoveStaticallyPossible(startx, starty, d))
 			return new BumpInanimateMoveResolution(null, messages.cannotGoGeneric());
 
-		final IStackedGridElements sgedest = grid.getMap()[xdest][ydest];
+		final IStackedGridElements sgedest = grid.map[xdest][ydest];
 
 		if (sgedest == null) {
 			/* Should not happen */
@@ -698,7 +699,7 @@ public class Level<T> implements Serializable {
 
 		lastBotLeftMapCellDrawn = Coord.get(leftX, topY + height);
 
-		final IStackedGridElements[][] stackedElements = grid.getMap();
+		final IStackedGridElements[][] stackedElements = grid.map;
 
 		final boolean omniscient = global.omniscient;
 		final boolean telepathic = opts.telepathic;
@@ -844,7 +845,7 @@ public class Level<T> implements Serializable {
 		final int leftX = computeLeftX(playerX);
 		final int topY = computeTopY(playerY);
 
-		final IStackedGridElements[][] map = grid.getMap();
+		final IStackedGridElements[][] map = grid.map;
 
 		int changes = 0;
 
@@ -1009,7 +1010,7 @@ public class Level<T> implements Serializable {
 		if (playersFOV == null)
 			return false;
 
-		final IStackedGridElements[][] map = grid.getMap();
+		final IStackedGridElements[][] map = grid.map;
 
 		Coord now = player.toCoord();
 		now = now.translate(d);
@@ -1052,7 +1053,7 @@ public class Level<T> implements Serializable {
 	 *         . So either it is visible, or it was visible at some point.
 	 */
 	public boolean knownByPlayers(Collection<? extends IAnimateElement> players, Coord c) {
-		final IStackedGridElements sge = grid.getMap()[c.x][c.y];
+		final IStackedGridElements sge = grid.map[c.x][c.y];
 		for (ITeam team : sge.seensBy()) {
 			for (IAnimateElement player : players) {
 				if (team.equals(player.getTeam()))
@@ -1216,6 +1217,33 @@ public class Level<T> implements Serializable {
 			return Grids.printc(rawMap);
 		else
 			return grid.toString();
+	}
+
+	Set<Coord> turnFoosIntoBlahsOrBackInRawMap(RawMapSymbol in, /* @Nullable */ Set<Coord> doors,
+			RawMapSymbol out) {
+		if (doors == null) {
+			/* Turning doors into walls */
+			final int w = rawMap.length;
+			final int h = w == 0 ? 0 : rawMap[0].length;
+			final Set<Coord> result = new HashSet<>(32);
+			final char out_ = grid.config.terpretni(out);
+			for (int x = 0; x < w; x++) {
+				for (int y = 0; y < h; y++) {
+					final RawMapSymbol rms = grid.config.interpret(rawMap[x][y]);
+					if (rms == in) {
+						rawMap[x][y] = out_;
+						result.add(Coord.get(x, y));
+					}
+				}
+			}
+			return result;
+		} else {
+			/* Turning doors into walls */
+			final char char_ = grid.config.terpretni(in);
+			for (Coord c : doors)
+				rawMap[c.x][c.y] = char_;
+			return null;
+		}
 	}
 
 	/**
@@ -1411,7 +1439,7 @@ public class Level<T> implements Serializable {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 
-		final IStackedGridElements[][] map = grid.getMap();
+		final IStackedGridElements[][] map = grid.map;
 
 		final EnumSet<RawMapSymbol> rmss = EnumSet.noneOf(RawMapSymbol.class);
 		rmss.add(RawMapSymbol.EMPTY);
@@ -1469,7 +1497,7 @@ public class Level<T> implements Serializable {
 		int i = 0;
 		int placeds = 0;
 
-		IStackedGridElements[][] map = grid.getMap();
+		IStackedGridElements[][] map = grid.map;
 
 		nextCorpse: while (i < nbCorpses) {
 			int frustration = 0;
@@ -1510,7 +1538,7 @@ public class Level<T> implements Serializable {
 	private void placeChests(RNG stable, int nbChests, ArrayList<Item> items, Set<Coord> pathBetweenStairs) {
 		final Iterator<Item> it = items.iterator();
 
-		final IStackedGridElements[][] sges = grid.getMap();
+		final IStackedGridElements[][] sges = grid.map;
 		nextChest: for (int i = 0; i < nbChests; i++) {
 			nextWalkable: for (Coord walkable : stable.getRandomStartIterable(monstersWalkables)) {
 				if (pathBetweenStairs.contains(walkable))
@@ -1629,7 +1657,7 @@ public class Level<T> implements Serializable {
 		// final PatternKind[] shuffle = new PatternKind[pks.length];
 		final PatternKind[] pks = { PatternKind.SQUARE };
 
-		final IStackedGridElements[][] sges = grid.getMap();
+		final IStackedGridElements[][] sges = grid.map;
 
 		for (Map.Entry<AltarKind, Integer> entry : map.entrySet()) {
 			Integer nb = entry.getValue();
@@ -1737,7 +1765,7 @@ public class Level<T> implements Serializable {
 			return;
 		}
 
-		final IStackedGridElements[][] sges = grid.getMap();
+		final IStackedGridElements[][] sges = grid.map;
 		for (int i = 0; i < nb && !doors.isEmpty(); i++) {
 			final Coord door = doors.get(i);
 			if (pathBetweenStairs.contains(door))
@@ -1800,7 +1828,7 @@ public class Level<T> implements Serializable {
 	 * @return Whether the item could be placed.
 	 */
 	private boolean placeItem(Coord c, Item item) {
-		final IStackedGridElements[][] map = grid.getMap();
+		final IStackedGridElements[][] map = grid.map;
 		final IStackedGridElements sge = map[c.x][c.y];
 		switch (sge.getTerrainKind()) {
 		case ALTAR:
@@ -1834,7 +1862,7 @@ public class Level<T> implements Serializable {
 		if (c.x < 0 || c.y < 0)
 			return false;
 
-		final IStackedGridElements[][] map = grid.getMap();
+		final IStackedGridElements[][] map = grid.map;
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
@@ -1865,6 +1893,8 @@ public class Level<T> implements Serializable {
 
 		/* The longest sight distance, to be safe for all players */
 		final double sightDistance = IRace.ELF.getSightDistance();
+
+		final ZOIComputer zoi = new ZOIComputer(this, gmap);
 
 		final IMonsterGenerator monsterGenerator = lg.getMonsterGenerator(depth);
 		final Set<IAnimateElement> monstersToPut = new HashSet<>(
@@ -1909,7 +1939,7 @@ public class Level<T> implements Serializable {
 						} else
 							monsters = group_.getMembers();
 						placeIn(monsters, rectangle, gmap, stable, result);
-						putRedCarpet(detail, rectangle);
+						putRedCarpet(zoi, detail, rectangle);
 						redCarpetRooms.add(gmap.getIndex(rectangle));
 						/* Book the room */
 						gmap.removeRectangleRoom(rectangle);
@@ -1923,7 +1953,7 @@ public class Level<T> implements Serializable {
 			}
 
 			for (Coord p : stable.getRandomStartIterable(possibleCells)) {
-				final IStackedGridElements sge = grid.getMap()[p.x][p.y];
+				final IStackedGridElements sge = grid.map[p.x][p.y];
 				if (!sge.canPutWalker(waterborn))
 					continue;
 				if (start != null && start.distance(p) <= sightDistance)
@@ -1949,7 +1979,7 @@ public class Level<T> implements Serializable {
 					final Iterator<IAnimateElement> mit = members.iterator();
 					while (gi.hasNext() && mit.hasNext()) {
 						final Coord q = gi.next();
-						if (grid.getMap()[q.x][q.y].canPutWalker(waterborn)) {
+						if (grid.map[q.x][q.y].canPutWalker(waterborn)) {
 							final IAnimateElement member = mit.next();
 							setWalker(grid, q, member);
 							result.add(member);
@@ -1980,7 +2010,7 @@ public class Level<T> implements Serializable {
 			final IAnimateElement monster = monsters.next();
 			final boolean waterborn = monster.getMonsterKind().isWaterborn();
 			final Coord c = places.next();
-			if (grid.getMap()[c.x][c.y].canPutWalker(waterborn)) {
+			if (grid.map[c.x][c.y].canPutWalker(waterborn)) {
 				setWalker(grid, c, monster);
 				if (acc != null)
 					acc.add(monster);
@@ -2002,7 +2032,7 @@ public class Level<T> implements Serializable {
 		final int height = width == 0 ? 0 : rawMap[0].length;
 		final SquidIterator gi = new SquidIterators.AroundCounterClockWise(width, height, p);
 		int remains = nb;
-		final IStackedGridElements[][] map = grid.getMap();
+		final IStackedGridElements[][] map = grid.map;
 		while (gi.hasNext() && 0 < remains) {
 			final Coord q = gi.next();
 			if (map[q.x][q.y].canPutWalker(waterborn))
@@ -2015,7 +2045,7 @@ public class Level<T> implements Serializable {
 		if (Rectangle.Utils.size(r) < nb)
 			/* Allocation less quick check */
 			return false;
-		final IStackedGridElements[][] map = grid.getMap();
+		final IStackedGridElements[][] map = grid.map;
 		int remains = nb;
 		final Iterator<Coord> cells = Rectangle.Utils.cells(r);
 		while (cells.hasNext() && 0 < remains) {
@@ -2035,7 +2065,7 @@ public class Level<T> implements Serializable {
 	private void setWalker(Grid g, Coord p, IAnimateElement e) {
 		e.setXY(p.x, p.y);
 		e.setLevel(this);
-		final IStackedGridElements sge = g.getMap()[p.x][p.y];
+		final IStackedGridElements sge = g.map[p.x][p.y];
 		assert sge.getKind() == Kind.STACKABLE;
 		final IStackedGridElements novel = ((IStackedGridElements.Stackable) sge).addWalkerOrRider(e);
 		g.set(p.x, p.y, novel);
@@ -2047,7 +2077,7 @@ public class Level<T> implements Serializable {
 	 * @param r
 	 * @return Whether the red carpet could be put.
 	 */
-	private boolean putRedCarpet(RNG detail, Rectangle r) {
+	private boolean putRedCarpet(ZOIComputer zoi, RNG detail, Rectangle r) {
 		final ILevelColors<T> ilc = colorCenter.getLevelColors();
 		if (ilc == null)
 			return false;
@@ -2055,17 +2085,17 @@ public class Level<T> implements Serializable {
 		if (redCarpetBG == null || redCarpetBG.isEmpty())
 			/* Cannot do */
 			return false;
-		final IStackedGridElements[][] map = grid.getMap();
-		for (Coord c : Rectangle.Utils.cellsList(r)) {
-			if (/* 1 <= detail.nextInt(10) && */ !map[c.x][c.y].isWall())
-				backgroundColors[c.x][c.y] = detail.getRandomElement(redCarpetBG);
-		}
-		// for (Coord c : Rectangle.Utils.getOutsideBorder(r)) {
-		// if (detail.nextBoolean() && DungeonUtility.inLevel(map, c) &&
-		// !map[c.x][c.y].isWall())
-		// backgroundColors[c.x][c.y] = detail.getRandomElement(redCarpetBG);
-		// }
+		for (Coord c : zoi.getZOI(Rectangle.Utils.center(r)))
+			putRedCarpet(detail, c.x, c.y, redCarpetBG);
 		return true;
+	}
+
+	private void putRedCarpet(RNG detail, int x, int y, /* @Nullable */ List<T> redCarpetBG) {
+		if (redCarpetBG == null || redCarpetBG.isEmpty())
+			/* Cannot do */
+			return;
+		if (!grid.map[x][y].isWall())
+			backgroundColors[x][y] = detail.getRandomElement(redCarpetBG);
 	}
 
 	/**

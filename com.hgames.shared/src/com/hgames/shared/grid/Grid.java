@@ -38,7 +38,7 @@ import squidpony.squidmath.Coord;
 public class Grid implements Serializable {
 
 	/** The main data structure */
-	protected final IStackedGridElements[][] map;
+	public final IStackedGridElements[][] map;
 
 	/**
 	 * For every cell, by how many static torches (i.e. in walls), it is lit.
@@ -161,14 +161,6 @@ public class Grid implements Serializable {
 	}
 
 	/**
-	 * @return The map of elements. This map cannot contain a {@code null}
-	 *         element.
-	 */
-	public IStackedGridElements[][] getMap() {
-		return map;
-	}
-
-	/**
 	 * @return The map to give to {@link AStarSearch}.
 	 */
 	public double[][] getAStarSearchMap() {
@@ -235,7 +227,7 @@ public class Grid implements Serializable {
 	}
 
 	/**
-	 * Sets {@code sge} at (x,y) in the reference returned by {@link #getMap()}.
+	 * Sets {@code sge} at (x,y) in {@link #map}.
 	 * 
 	 * @param x
 	 * @param y

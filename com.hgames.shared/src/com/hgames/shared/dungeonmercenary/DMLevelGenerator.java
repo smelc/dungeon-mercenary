@@ -178,16 +178,17 @@ public class DMLevelGenerator implements LevelGenerator {
 	public EnumMap<Altar.AltarKind, Integer> getAltars() {
 		final EnumMap<Altar.AltarKind, Integer> result = new EnumMap<>(Altar.AltarKind.class);
 		int nb = 0;
-		final int roll = stable.nextInt(1000);
-		if (roll < 100)
-			/* 1/10 chance to have 1 altar */
+		/* 1/8 chance to have 1 altar */
+		if (stable.nextInt(8) == 0) {
 			nb++;
-		if (roll < 10)
-			/* 1/100 chance to have 2 altars */
-			nb++;
-		if (roll < 1)
-			/* 1/1000 chance to have 3 altars */
-			nb++;
+			/* Then 1/10 change to have two */
+			if (0 == stable.nextInt(10)) {
+				nb++;
+				/* Then 1/10 change to have three */
+				if (0 == stable.nextInt(10))
+					nb++;
+			}
+		}
 		final AltarKind[] aks = AltarKind.values();
 		while (0 < nb) {
 			nb--;

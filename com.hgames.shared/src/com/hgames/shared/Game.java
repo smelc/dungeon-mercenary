@@ -379,8 +379,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					if (item.shouldAutoPick()) {
 						final boolean done = pickup(element, item, dest, true);
 						if (done) {
-							final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) current.grid
-									.getMap()[dest.x][dest.y];
+							final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) current.grid.map[dest.x][dest.y];
 							assert stack.getOnFloor() == item;
 							current.grid.set(dest.x, dest.y, stack.remove(false, false, false, true, false));
 						}
@@ -770,7 +769,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				/* else do not add undiscovered monsters! */
 			}
 		}
-		final IStackedGridElements[][] map = current.grid.getMap();
+		final IStackedGridElements[][] map = current.grid.map;
 
 		/*
 		 * Now collect non-monsters stuff in the player's vicinity.

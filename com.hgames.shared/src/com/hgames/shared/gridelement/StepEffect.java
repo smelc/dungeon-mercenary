@@ -50,7 +50,7 @@ public class StepEffect implements Serializable {
 	 *            A valid move for {@code ae}.
 	 */
 	public void preMove(IGame<?> game, IAnimateElement ae, Coord cdest) {
-		final IStackedGridElements[][] map = level.grid.getMap();
+		final IStackedGridElements[][] map = level.grid.map;
 		final IStackedGridElements sge = map[cdest.x][cdest.y];
 		/* Holds, because an element cannot be on a wall */
 		assert !sge.isWall();
@@ -120,7 +120,7 @@ public class StepEffect implements Serializable {
 	 *            The move's destination.
 	 */
 	public <T> void postMove(IGame<T> game, IAnimateElement ae, Coord cdest) {
-		final IStackedGridElements[][] map = level.grid.getMap();
+		final IStackedGridElements[][] map = level.grid.map;
 		final IStackedGridElements sge = map[cdest.x][cdest.y];
 		/* Holds, because an element cannot step on a wall */
 		assert !sge.isWall();

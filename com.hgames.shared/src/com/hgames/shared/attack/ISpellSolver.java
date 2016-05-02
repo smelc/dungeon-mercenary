@@ -152,7 +152,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				return false;
 
 			/* Do it */
-			final IStackedGridElements[][] map = level.grid.getMap();
+			final IStackedGridElements[][] map = level.grid.map;
 
 			/*
 			 * Let's check if another dragon is covered. If yes, the dragon
@@ -277,7 +277,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 
 			final Level<?> lvl = attacker.getLevel();
 
-			final IStackedGridElements[][] map = lvl.grid.getMap();
+			final IStackedGridElements[][] map = lvl.grid.map;
 			final int width = map.length;
 			final int height = width == 0 ? 0 : map[0].length;
 			final Queue<CorpseAndPopLocationAndDistance> candidates = new PriorityQueue<CorpseAndPopLocationAndDistance>(
@@ -376,7 +376,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			if (l == null)
 				/* Should not happen */
 				return null;
-			final IStackedGridElements[][] map = l.grid.getMap();
+			final IStackedGridElements[][] map = l.grid.map;
 			final int width = map.length;
 			final int height = width == 0 ? 0 : map[0].length;
 			final Coord caster = attacker.toCoord();

@@ -113,7 +113,7 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 				/* Describe */
 				game.writeInInfoPanel(global.messages.theBombGoesBOOM(bomb), null);
 
-				final IStackedGridElements[][] map = level.grid.getMap();
+				final IStackedGridElements[][] map = level.grid.map;
 				/* Remove the bomb */
 				map[source.x][source.y] = ((IStackedGridElements.Stackable) map[source.x][source.y])
 						.remove(false, false, false, true, false);

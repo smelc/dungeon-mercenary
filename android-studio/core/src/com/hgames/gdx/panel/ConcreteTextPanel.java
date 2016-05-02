@@ -21,7 +21,7 @@ import squidpony.squidgrid.gui.gdx.TextPanel;
  * 
  * @author smelC
  */
-public class ConcreteTextPanel extends TextPanel<Color> implements HPanel {
+public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 
 	public ConcreteTextPanel(GDXGame game) {
 		super(new GDXMarkup(), null);
