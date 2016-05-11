@@ -3,109 +3,89 @@ package com.hgames.gdx.screen;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.hgames.gdx.AnywhereInputProcessor;
+import com.hgames.gdx.panel.ConcreteTextPanel;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
-import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
+import squidpony.squidgrid.gui.gdx.TextPanel;
 
 /**
- * A screen that is backed up by a full screen {@link GroupCombinedPanel}. Use
- * this class if you want to display some text and use the screen's entirety.
- * This class supports text alignment (left, center, right) and text wrapping
- * (see {@link #wrap(int)}).
+ * A screen that is backed up by a full screen {@link TextPanel}. Use this class
+ * if you want to display some text and use the screen's entirety. This class
+ * supports text wrapping and scrolling.
  * 
  * @author smelC
  */
 public abstract class TextScreen extends AbstractTextScreen<Color> {
 
-	protected/*@Nullable*/GroupCombinedPanel<Color> gcp;
+	protected/* @Nullable */ConcreteTextPanel ctp;
 
+	protected final boolean mayAct;
+
+	/**
+	 * @param si
+	 * @param text
+	 */
 	public TextScreen(AbstractScreen.ScreenInput<Color> si, List<IColoredString<Color>> text,
-			/*@Nullable*/ int[] alignment) {
-		super(si, text, alignment);
+			boolean mayAct) {
+		super(si, text, null);
+		this.mayAct = mayAct;
 	}
 
 	@Override
 	public void render(float delta) {
-		if (gcp != null)
-			/* Job done already */
-			return;
+		if (ctp == null) {
+			ctp = new ConcreteTextPanel(assetManager, sizeManager.cellWidth, sizeManager.cellHeight, hcc,
+					assetManager.getSerifFont(sizeManager.cellHeight), true);
 
-		gcp = new GroupCombinedPanel<Color>(buildScreenWideSquidPanel(), buildScreenWideSquidPanel());
+			if (text == null) {
+				Gdx.app.log(SquidTags.SCREEN,
+						"Cannot display null list of text in " + getClass().getSimpleName());
+				return;
+			}
 
-		final int width = gcp.getGridWidth();
-		final int height = gcp.getGridHeight();
+			if (stage == null)
+				/* Looks like we need to build it */
+				stage = buildStage();
 
-		if (text == null) {
-			Gdx.app.log(SquidTags.SCREEN,
-					"Cannot display null list of text in " + getClass().getSimpleName());
-			return;
+			final float vscrollbarWidth = ctp.getScrollbarSize(false, true);
+			final float hscrollbarHeight = 0; // ctp.getScrollbarSize(true, false);
+
+			ctp.init(Math.max(0, sizeManager.screenWidth - vscrollbarWidth),
+					Math.max(0, sizeManager.screenHeight - hscrollbarHeight), ctp.stretchVertically, text);
+			final ScrollPane sp = ctp.getScrollPane();
+			sp.setPosition(0, sizeManager.screenHeight - sp.getHeight());
+			stage.addActor(sp);
+
+			Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
+			stage.setKeyboardFocus(sp);
+			stage.setScrollFocus(sp);
+			preDrawHook();
+			clearScreen();
+			stage.draw();
 		}
 
-		int y = 0;
-		for (IColoredString<Color> ics : text) {
-			if (height <= y)
-				/* Outside the screen */
-				break;
-
-			if (ics == null) {
-				/* An empty line */
-				y++;
-				continue;
-			}
-
-			/* the alignment for 'ics' */
-			final int a;
-			if (alignment == null)
-				/* default is left */
-				a = -1;
-			else {
-				if (y < alignment.length) {
-					final int b = alignment[y];
-					if (-1 <= b && b <= 1)
-						a = b;
-					else {
-						Gdx.app.log(SquidTags.SCREEN,
-								"Unrecognized alignment in " + getClass().getSimpleName() + ":" + b
-										+ ". Expected -1, 0, or 1. Defaulting to -1 (left)");
-						/* default is left */
-						a = -1;
-					}
-				} else {
-					/* default is left */
-					a = -1;
-				}
-			}
-			final int x;
-			if (a == -1)
-				/* left */
-				x = 0;
-			else if (a == 0) {
-				/* center */
-				final int len = ics.length();
-				if (width <= len)
-					/* String too large, it'll get cut */
-					x = 0;
-				else
-					x = width - (ics.length() / 2);
-			} else {
-				/* right */
-				assert a == 1;
-				final int len = ics.length();
-				x = len < width ? width - len : 0;
-			}
-
-			gcp.putFG(x, y, ics);
-			y++;
+		if (mayAct && ctp.hasYScrollBars) {
+			stage.act();
+			clearScreen();
+			stage.draw();
 		}
+	}
 
-		if (stage == null)
-			/* Looks like we need to build it */
-			stage = buildStage();
+	@Override
+	protected Color getClearingColor() {
+		if (ctp == null)
+			return super.getClearingColor();
+		else
+			return hcc.get(35, 35, 35);
+	}
 
-		stage.addActor(gcp);
-		stage.draw();
+	protected void preDrawHook() {
+		/* Subclassers may override */
 	}
 
 }

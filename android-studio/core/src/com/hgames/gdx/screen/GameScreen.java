@@ -157,7 +157,7 @@ public class GameScreen extends AbstractScreen<Color> {
 	 * Ideally I'd like to use a white background when winning, and writing in
 	 * black on it. But it looks bad.
 	 */
-	protected TextScreen newTextScreen(boolean lossOrWin, /* @Nullable */Level<?> current) {
+	protected SquidTextScreen newTextScreen(boolean lossOrWin, /* @Nullable */Level<?> current) {
 		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(16);
 		final IMessages messages = game.getGlobal().messages;
 		final List<Integer> alignment = new ArrayList<Integer>();
@@ -231,7 +231,7 @@ public class GameScreen extends AbstractScreen<Color> {
 			}
 		}
 
-		final TextScreen ts = new TextScreen(toScreenInput(), text, Utils.toArray(alignment)) {
+		final SquidTextScreen ts = new SquidTextScreen(toScreenInput(), text, Utils.toArray(alignment)) {
 			@Override
 			public void render(float delta) {
 				if (gcp == null)

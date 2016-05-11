@@ -50,7 +50,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
  * 
  * <pre>
  * final TextPanel<Color> tp = new TextPanel<>(new GDXMarkup(), font);
- * tp.init(screenHeight, screenWidth, text); <- first 2 params: for fullscreen
+ * tp.init(screenWidth, screenHeight, text); <- first 2 params: for fullscreen
  * final ScrollPane sp = tp.getScrollPane();
  * sp.setScrollPaneStyle(new ScrollPaneStyle(...)); <- set textures
  * stage.addActor(sp);
@@ -62,7 +62,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
  * 
  * <p>
  * In addition to what {@link ScrollPane} does (knobs, handling of the wheel);
- * this class plugs srolling with arrow keys (up, down, page up, page down) and
+ * this class plugs scrolling with arrow keys (up, down, page up, page down) and
  * vim shortcuts (j/k).
  * </p>
  * 
@@ -115,7 +115,7 @@ public class HTextPanel<T extends Color> {
 
 	/**
 	 * The text to display MUST be set later on with
-	 * {@link #init(float, float, Collection)}.
+	 * {@link #init(float, float, boolean, Collection)}.
 	 * 
 	 * @param markup
 	 *            An optional way to compute markup.
@@ -233,7 +233,7 @@ public class HTextPanel<T extends Color> {
 
 	/**
 	 * Sets the font to use. This method should be called once before
-	 * {@link #init(float, float, Collection)} if the font wasn't given at
+	 * {@link #init(float, float, boolean, Collection)} if the font wasn't given at
 	 * creation-time.
 	 * 
 	 * @param font
@@ -256,7 +256,8 @@ public class HTextPanel<T extends Color> {
 	 *            The width of the scrollpane and the text actor.
 	 * @param text
 	 */
-	public void init(float width, float maxHeight, Collection<? extends IColoredString<T>> text) {
+	public void init(float width, float maxHeight, boolean stretchVertically,
+			Collection<? extends IColoredString<T>> text) {
 		this.text = new ArrayList<>(text);
 
 		scrollPane.setWidth(width);
@@ -279,9 +280,18 @@ public class HTextPanel<T extends Color> {
 			totalTextHeight += layout.height;
 		}
 		cache.clear();
-		textActor.setHeight(/* Entire height */ totalTextHeight);
-		final boolean yscroll = maxHeight < totalTextHeight;
-		scrollPane.setHeight(/* Maybe not the entire height */ Math.min(totalTextHeight, maxHeight));
+		final float textHeight;
+		if (totalTextHeight < maxHeight)
+			/*
+			 * If the text panel is higher than the text, make the text fir the
+			 * panel if 'stretchVertically' is set.
+			 */
+			textHeight = stretchVertically ? maxHeight : totalTextHeight;
+		else
+			textHeight = totalTextHeight;
+		textActor.setHeight(textHeight);
+		final boolean yscroll = maxHeight < textHeight;
+		scrollPane.setHeight(/* Maybe not the entire height */ Math.min(textHeight, maxHeight));
 
 		yScrollingCallback(yscroll);
 	}

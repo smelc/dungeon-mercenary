@@ -6,7 +6,6 @@ import java.util.Set;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
-import com.badlogic.gdx.assets.AssetDescriptor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -503,12 +502,7 @@ public final class GDXGame extends Game<Color> {
 
 	public BitmapFont getSerifFont() {
 		final int height = sizeManager.cellHeight;
-		final String fontname = "libertinage-" + height + ".fnt";
-		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname,
-				BitmapFont.class);
-		gameScreen.assetManager.load(descriptor);
-		gameScreen.assetManager.finishLoading();
-		return gameScreen.assetManager.get(descriptor);
+		return gameScreen.assetManager.getSerifFont(height);
 	}
 
 	@Override

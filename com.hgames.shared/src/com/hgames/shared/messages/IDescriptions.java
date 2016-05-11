@@ -59,10 +59,10 @@ public interface IDescriptions {
 		public static final IColor NEGATIVE = DAMAGES;
 
 		/** Some greenish color. It is used when displaying an armor amount. */
-		protected static final IColor PROTECTION = new IColor.Impl(40, 198, 26);
+		public static final IColor PROTECTION = new IColor.Impl(40, 198, 26);
 
 		/** Some blueish color */
-		protected static final IColor DURATION = new IColor.Impl(65, 84, 248);
+		public static final IColor DURATION = new IColor.Impl(65, 84, 248);
 
 		/**
 		 * The color used to describe something positive. It is also used when

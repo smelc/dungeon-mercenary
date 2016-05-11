@@ -27,6 +27,9 @@ public class StartupScreen extends AbstractMenuScreen {
 	/** Whether the options screen should be displayed next */
 	protected boolean options = false;
 
+	/** Whether the credits screen should be displayed next */
+	protected boolean credits = false;
+
 	public StartupScreen(ScreenInput<Color> si) {
 		super(si);
 		this.loadSave = ipd.hasSave();
@@ -42,6 +45,8 @@ public class StartupScreen extends AbstractMenuScreen {
 			return new StartupScreen(si);
 		else if (options)
 			return new OptionScreen(si);
+		else if (credits)
+			return new CreditsScreen(si);
 		else
 			return new GameScreen(si, save);
 	}
@@ -72,24 +77,6 @@ public class StartupScreen extends AbstractMenuScreen {
 		super.postPanelBuildHook();
 
 		menu.focusIndex = 0;
-
-		// final Color color = hcc.getDefaultTextColor();
-		// final int w = buttonsPanel.getGridWidth();
-		// final int vlen = Global.VERSION.length() + 1;
-		// if (vlen <= w) {
-		// buttonsPanel.putBottomLeft(IColoredString.Impl.<Color> create("V" +
-		// Global.VERSION, null));
-		//
-		// final IColoredString<Color> legend = new
-		// IColoredString.Impl<Color>();
-		// legend.append("Coded with ", color);
-		// legend.append("♥", colorCenter.get(255, 0, 0));
-		// legend.append(" by smelC", color);
-		//
-		// if (vlen + 1 + legend.length() <= w)
-		// buttonsPanel.putBottomRight(legend);
-		// }
-		// super.postPanelBuildHook();
 	}
 
 	@Override
@@ -100,12 +87,14 @@ public class StartupScreen extends AbstractMenuScreen {
 			/* This'll trigger the creation of a GameScreen */
 			dispose();
 		} else if (i == 1) {
-			options();
+			options = true;
 			/* This'll trigger the creation of the OptionScreen */
 			dispose();
-		} else if (i == 2)
-			credits();
-		else if (i == 3)
+		} else if (i == 2) {
+			credits = true;
+			/* This'll trigger the creation of the CreditsScreen */
+			dispose();
+		} else if (i == 3)
 			quit();
 		else
 			Gdx.app.log(SquidTags.SCREEN,
@@ -132,14 +121,6 @@ public class StartupScreen extends AbstractMenuScreen {
 			ipd.destroyCurrentSave();
 			error = true;
 		}
-	}
-
-	protected void options() {
-		options = true;
-	}
-
-	protected void credits() {
-		/* 'Credits' CH Implement me */
 	}
 
 	protected void quit() {

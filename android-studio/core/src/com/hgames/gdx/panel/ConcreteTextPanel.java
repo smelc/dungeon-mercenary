@@ -3,6 +3,7 @@ package com.hgames.gdx.panel;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
@@ -23,24 +24,39 @@ import squidpony.squidgrid.gui.gdx.TextPanel;
  */
 public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 
-	public ConcreteTextPanel(GDXGame game) {
+	public final boolean stretchVertically;
+
+	/** Value is conservative */
+	public boolean hasYScrollBars = true;
+
+	public ConcreteTextPanel(HAssetManager ham, SizeManager szm, HColorCenter<Color> hcc,
+			BitmapFont serifFont, boolean stretchVertically) {
+		this(ham, szm.cellWidth, szm.cellHeight, hcc, serifFont, stretchVertically);
+	}
+
+	public ConcreteTextPanel(HAssetManager ham, int cellWidth, int cellHeight, HColorCenter<Color> hcc,
+			BitmapFont serifFont, boolean stretchVertically) {
 		super(new GDXMarkup(), null);
 
-		final HColorCenter<Color> hcc = game.getColorCenter();
+		this.stretchVertically = stretchVertically;
 
-		/* Done with a Texture */
-		this.backgroundColor = null; // hcc.getActionPanelBackgroundColor();
+		this.backgroundColor = /* Done with a Texture */ null;
 		this.borderColor = hcc.getActionPanelBorderColor();
-		this.borderSize = game.getSizeManager().cellWidth / 4;
+		this.borderSize = cellWidth / 4;
 
-		setFont(game.getSerifFont());
+		setFont(serifFont);
 
-		final Drawable background = getDrawable(game, TextureKind.PANELBG);
-		final Drawable hScroll = getDrawable(game, TextureKind.HSCROLL);
-		final Drawable hScrollKnob = getDrawable(game, TextureKind.HSCROLLKNOB);
-		final Drawable vScroll = getDrawable(game, TextureKind.VSCROLL);
-		final Drawable vScrollKnob = getDrawable(game, TextureKind.VSCROLLKNOB);
+		final Drawable background = getDrawable(ham, cellWidth, cellHeight, TextureKind.PANELBG);
+		final Drawable hScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLL);
+		final Drawable hScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLLKNOB);
+		final Drawable vScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLL);
+		final Drawable vScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLLKNOB);
 		scrollPane.setStyle(new ScrollPaneStyle(background, hScroll, hScrollKnob, vScroll, vScrollKnob));
+	}
+
+	public ConcreteTextPanel(GDXGame game, boolean stretchVertically) {
+		this(game.gameScreen.assetManager, game.getSizeManager(), game.getColorCenter(), game.getSerifFont(),
+				stretchVertically);
 	}
 
 	public void init(GDXGame game, List<IColoredString<Color>> text) {
@@ -58,11 +74,13 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 		final float width = mapWidth * widthMult;
 		final float maxHeight = mapHeight * heightMult;
 
-		super.init(width, maxHeight, text);
+		super.init(width, maxHeight, stretchVertically, text);
 	}
 
 	@Override
 	protected void yScrollingCallback(boolean required) {
+		this.hasYScrollBars = required;
+
 		super.yScrollingCallback(required);
 
 		if (!required) {
@@ -90,26 +108,46 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 		return scrollPane != null;
 	}
 
-	private static Drawable getDrawable(GDXGame game, TextureKind tk) {
-		final HAssetManager ham = game.gameScreen.assetManager;
+	public float getScrollbarSize(boolean horizontal, boolean width) {
+		if (scrollPane == null)
+			return 0f;
+		final ScrollPaneStyle style = scrollPane.getStyle();
+		if (style == null)
+			return 0f;
+		final Drawable d = horizontal ? style.hScroll : style.vScroll;
+		final Drawable knob = horizontal ? style.hScrollKnob : style.vScrollKnob;
+
+		final float one;
+		if (d == null)
+			one = -1f;
+		else
+			one = width ? d.getMinWidth() : d.getMinHeight();
+
+		final float two;
+		if (knob == null)
+			two = -1f;
+		else
+			two = width ? d.getMinWidth() : d.getMinHeight();
+
+		return Math.max(one == -1f ? 0 : one, two == -1f ? 0 : two);
+	}
+
+	private static Drawable getDrawable(HAssetManager ham, int cellWidth, int cellHeight, TextureKind tk) {
 		final Drawable drawable = ham.getDrawable(tk);
-		final SizeManager szm = game.getSizeManager();
-		final int width = szm.cellWidth;
-		final int height = szm.cellHeight;
 		switch (tk) {
 		case HSCROLL:
 		case HSCROLLKNOB:
-			drawable.setMinHeight(height / 2);
-			drawable.setMinWidth(width / 4);
+			drawable.setMinHeight(cellHeight / 2);
+			drawable.setMinWidth(cellWidth / 4);
 			break;
 		case PANELBG:
 			/* Reset to 0 in init if yscrolling isn't required */
-			drawable.setRightWidth(-(width / 2));
+			drawable.setRightWidth(-(cellWidth / 2));
 			break;
 		case VSCROLL:
 		case VSCROLLKNOB:
-			drawable.setMinHeight(height / 4);
-			drawable.setMinWidth(width / 2);
+			drawable.setMinHeight(cellHeight / 4);
+			drawable.setMinWidth(cellWidth / 2);
 			break;
 		}
 		return drawable;
