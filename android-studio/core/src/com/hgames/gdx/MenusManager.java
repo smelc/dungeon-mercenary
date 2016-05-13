@@ -97,22 +97,18 @@ public class MenusManager implements IGameMenusManager {
 	}
 
 	@Override
-	public void openFirstRunicsMenu(IAnimateElement player, IRunic toPut, Coord where) {
-		if (extraPanel != null)
-			/* Weird */
-			return;
+	public void openFirstRunicsMenu(IAnimateElement player, IRunic toPut) {
+		closeAnyMenu();
 
-		layoutExtraButtonsPanelAtMapTopWhat(new AddRunicPanel(game, player, toPut, where), true, true);
+		layoutExtraButtonsPanelAtMapTopWhat(new AddRunicPanel(game, player, toPut), true, true);
 	}
 
 	@Override
-	public void openSecondRunicsMenu(IAnimateElement player, Item item, IRunic toPut, Coord where) {
-		if (extraPanel != null)
-			/* Weird */
-			return;
+	public void openSecondRunicsMenu(IAnimateElement player, Item item, IRunic toPut) {
+		closeAnyMenu();
 
-		layoutExtraButtonsPanelAtMapTopWhat(
-				new ChooseBoostRunicDestinationPanel(game, player, item, toPut, where), true, true);
+		layoutExtraButtonsPanelAtMapTopWhat(new ChooseBoostRunicDestinationPanel(game, player, item, toPut),
+				true, true);
 	}
 
 	@Override

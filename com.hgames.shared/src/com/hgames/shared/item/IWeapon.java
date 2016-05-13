@@ -152,8 +152,8 @@ public interface IWeapon extends Item, ItemWithRunics {
 		}
 
 		@Override
-		public final Item.ItemKind getItemKind() {
-			return Item.ItemKind.WEAPON;
+		public final ItemWithRunicKind getIWRKind() {
+			return ItemWithRunicKind.WEAPON;
 		}
 
 		@Override

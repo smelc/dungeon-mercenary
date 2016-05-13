@@ -158,7 +158,7 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 		final PotionKind pk = item.getPotionKind();
 		ae.getInventory().removeOne(pk);
 		/* Drop only one on the floor */
-		return new Potion.Impl(item.getPotionKind(), 1);
+		return new Potion.Impl(pk, 1);
 	}
 
 }

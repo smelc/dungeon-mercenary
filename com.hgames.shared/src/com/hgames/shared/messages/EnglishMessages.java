@@ -14,6 +14,7 @@ import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicActionKind;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.WeaponKind;
@@ -424,9 +425,11 @@ public class EnglishMessages implements IMessages {
 		case POTION:
 		case RUNIC:
 			/*
-			 * Should not happen, because runics cannot make it to the inventory
-			 * and potions/bombs cannot be equipped
+			 * Should not happen, because runics, potions, and bombs cannot be
+			 * equipped
 			 */
+			Global.log(Tags.INFOS,
+					"Unexpected state. Seeing a " + item.getItemKind() + " in EnglishMessages::youEquip");
 			return "";
 		case WEAPON:
 			return youWield((IWeapon) item, rightHand);
@@ -543,10 +546,11 @@ public class EnglishMessages implements IMessages {
 	public String pickUpOnRack(boolean you, String name, Item item) {
 		final int nbRunics = Item.Util.nbNonVanillaRunics(item);
 		final String runics;
-		if (nbRunics == 0)
+		if (nbRunics == 0 || !item.eligibleToReceiveRunics())
 			runics = "";
-		else
+		else {
 			runics = " (" + nbRunics + " runic" + (nbRunics == 1 ? "" : "s") + ")";
+		}
 		return (you ? "You" : name) + " pick" + (you ? "" : "s") + " up the " + getSimpleNounPhrase(item)
 				+ runics + " on the rack.";
 	}
@@ -1477,15 +1481,20 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String someRunic(IRunic.RunicKind kind) {
+	public String someRunic(int howMany, IRunic.RunicKind kind) {
 		final StringBuilder buf = new StringBuilder();
-		buf.append('A');
+		if (howMany == 1)
+			buf.append('A');
+		else
+			buf.append(howMany);
 		final String s = presentRunicKind(kind);
-		if (startsWithVowel(s))
+		if (1 == howMany && startsWithVowel(s))
 			buf.append('n');
 		buf.append(' ');
 		buf.append(s);
 		buf.append(" runic");
+		if (1 < howMany)
+			buf.append("s");
 		return buf.toString();
 	}
 
@@ -1523,7 +1532,7 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(tek);
 	}
 
-	protected final String en_presentItemUsingType(Item ik) {
+	final String en_presentItemUsingType(Item ik) {
 		switch (ik.getItemKind()) {
 		case BOMB:
 			return en_presentBombKind(((Bomb) ik).getBombKind());
@@ -1541,7 +1550,7 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(ik.getItemKind());
 	}
 
-	protected String en_presentWeaponKind(IWeapon.WeaponKind wkind) {
+	String en_presentWeaponKind(IWeapon.WeaponKind wkind) {
 		switch (wkind) {
 		case AXE:
 			return "axe";
@@ -1605,7 +1614,7 @@ public class EnglishMessages implements IMessages {
 		case LIGHTNING:
 			return "lightning";
 		case ORC_N_GOBS_SLAYING:
-			return "orc'n gobs slaying";
+			return "orc 'n gobs slaying";
 		case PARALYSIS:
 			return "paralysis";
 		case POISON:
@@ -1668,6 +1677,17 @@ public class EnglishMessages implements IMessages {
 			return "Drop";
 		}
 		throw Utils.newUnmatchedISE(bak);
+	}
+
+	@Override
+	public String presentRunicActionKind(RunicActionKind rak) {
+		switch (rak) {
+		case APPLY:
+			return "Apply";
+		case DROP:
+			return "Drop";
+		}
+		throw Utils.newUnmatchedISE(rak);
 	}
 
 	@Override

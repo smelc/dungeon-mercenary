@@ -15,10 +15,10 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidmath.Coord;
 
 /**
  * The concrete implementation of the panel to add a runic to an item.
@@ -27,30 +27,28 @@ import squidpony.squidmath.Coord;
  */
 public class AddRunicPanel extends AbstractAddRunicPanel {
 
-	protected final List<Item> applicable;
+	protected final List<ItemWithRunics> applicable;
 
 	/**
 	 * @param game
 	 * @param player
 	 *            The player picking up {@code toPut}.
 	 * @param toPut
-	 * @param c
-	 *            Where the runic is.
 	 */
-	public AddRunicPanel(GDXGame game, IAnimateElement player, IRunic toPut, Coord c) {
-		super(game, player, toPut, c);
+	public AddRunicPanel(GDXGame game, IAnimateElement player, IRunic toPut) {
+		super(game, player, toPut);
 
 		this.applicable = player.getInventory().getEligibleToRunicsItems();
 
 		final HColorCenter<Color> cc = game.getColorCenter();
 
 		/* The number of buttons */
-		final int nbb = applicable.size() + 1;
+		final int nbb = 1 + applicable.size() + 1;
 
 		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(nbb);
 
+		final IMessages msgs = game.getGlobal().messages;
 		{
-			final IMessages msgs = game.getGlobal().messages;
 
 			/* Add header */
 			text.add(cc.translate(msgs.putRunicOfOn(toPut.getRunicKind())));
@@ -58,9 +56,9 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 			for (Item i : applicable)
 				/* Add eligible item */
 				text.add(cc.translate(i.presentInInventory(cc, msgs)));
-
-			assert text.size() == nbb;
 		}
+
+		text.add(IColoredString.Impl.<Color> create(msgs.cancel()));
 
 		this.buttonsAlignment = new int[nbb];
 		for (int i = 0; i < nbb; i++)
@@ -79,38 +77,41 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 		if (i == 0)
 			/* The header has been selected. Do nothing */
 			return;
-		final int j = i - 1;
-		if (j < 0 || applicable.size() <= j)
-			/* Weird */
-			return;
-
-		Gdx.app.log(Tags.GAME, "Selected (" + i + "/" + j + "): " + applicable.get(j));
-
-		boolean openSnd = false;
-
-		final Item item = applicable.get(j);
-		if (item.eligibleToReceiveRunics()) {
-			/* Craft new item */
-			if (needToOpenChooseBoostRunicDestinationPanel(item))
-				openSnd = true;
-			else
-				addRunics(item, item.addRunics(new IRunics.Impl(toPut)), toPut.getRunicKind());
-		}
-		/* else weird */
-
-		final IGameMenusManager mm = game.getMenusManager();
-
-		mm.closeFirstRunicsMenu();
-
-		if (openSnd) {
-			game.rNeeds.stage = true;
-			/* Effectively close this panel */
-			game.render(Gdx.app.getGraphics().getDeltaTime());
-			mm.openSecondRunicsMenu(player, item, toPut, where);
+		else if (i == applicable.size() + 1) {
+			/* Cancel */
+			game.getMenusManager().openMenuAtMapTopWhat(new ItemActionPanel(game, player, toPut), true,
+					false);
 		} else {
-			/* Required when runics is in chest, as the chest's icon changes. */
-			game.putMapsForPlayers(false);
-			game.rNeeds.stage |= true;
+			final int j = i - 1;
+			if (j < 0 || applicable.size() <= j)
+				/* Weird */
+				return;
+
+			Gdx.app.log(Tags.GAME, "Selected (" + i + "/" + j + "): " + applicable.get(j));
+
+			boolean openSnd = false;
+
+			final Item item = applicable.get(j);
+			if (item.eligibleToReceiveRunics()) {
+				/* Craft new item */
+				if (needToOpenChooseBoostRunicDestinationPanel(item))
+					openSnd = true;
+				else
+					addRunics(item, item.addRunics(new IRunics.Impl(toPut)), toPut.getRunicKind());
+			}
+			/* else weird */
+
+			final IGameMenusManager mm = game.getMenusManager();
+
+			mm.closeFirstRunicsMenu();
+
+			if (openSnd) {
+				game.rNeeds.stage = true;
+				/* Effectively close this panel */
+				game.render(Gdx.app.getGraphics().getDeltaTime());
+				mm.openSecondRunicsMenu(player, item, toPut);
+			}
+			/* else: animation got registered before, nothing more to do */
 		}
 	}
 

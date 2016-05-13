@@ -187,8 +187,8 @@ public interface IArmor extends Item, ItemWithRunics {
 		}
 
 		@Override
-		public final Item.ItemKind getItemKind() {
-			return Item.ItemKind.ARMOR;
+		public final ItemWithRunicKind getIWRKind() {
+			return ItemWithRunicKind.ARMOR;
 		}
 
 		@Override

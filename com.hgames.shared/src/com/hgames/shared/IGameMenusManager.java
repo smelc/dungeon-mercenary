@@ -6,7 +6,6 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Item;
 
 import squidpony.squidgrid.Direction;
-import squidpony.squidmath.Coord;
 
 /**
  * Method that apply to an {@link IGame}, but that are deported to this
@@ -31,10 +30,8 @@ public interface IGameMenusManager {
 	 *            The playing that took {@code toPut}.
 	 * @param toPut
 	 *            The runic to put.
-	 * @param where
-	 *            Where {@code toPut} is
 	 */
-	public void openFirstRunicsMenu(IAnimateElement player, IRunic toPut, Coord where);
+	public void openFirstRunicsMenu(IAnimateElement player, IRunic toPut);
 
 	/**
 	 * @param player
@@ -43,10 +40,8 @@ public interface IGameMenusManager {
 	 *            On what to put {@code toPut}.
 	 * @param toPut
 	 *            The runic to put.
-	 * @param where
-	 *            Where {@code toPut} is
 	 */
-	public void openSecondRunicsMenu(IAnimateElement player, Item item, IRunic toPut, Coord where);
+	public void openSecondRunicsMenu(IAnimateElement player, Item item, IRunic toPut);
 
 	/**
 	 * @param d

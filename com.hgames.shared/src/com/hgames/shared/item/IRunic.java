@@ -79,6 +79,60 @@ public interface IRunic extends Item {
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
+
+		public SlayingKind toSlayingKind() {
+			switch (this) {
+			case DRAGON_SLAYING:
+				return SlayingKind.DRAGON;
+			case ORC_N_GOBS_SLAYING:
+				return SlayingKind.ORC_N_GOBS;
+			case UNDEAD_SLAYING:
+				return SlayingKind.UNDEAD;
+			case FORCE:
+			case LIGHTNING:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case VAMPIRISM:
+			case VANILLA:
+				throw new IllegalStateException(this + " isn't a runic of slaying");
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean isSlaying() {
+			switch (this) {
+			case DRAGON_SLAYING:
+			case ORC_N_GOBS_SLAYING:
+			case UNDEAD_SLAYING:
+				return true;
+			case FORCE:
+			case LIGHTNING:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case VAMPIRISM:
+			case VANILLA:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum SlayingKind {
+		DRAGON, ORC_N_GOBS, UNDEAD;
+	}
+
+	/**
+	 * Actions available on runics.
+	 * 
+	 * @author smelC
+	 */
+	public static enum RunicActionKind {
+		APPLY, DROP
 	}
 
 	/**
@@ -237,15 +291,12 @@ public interface IRunic extends Item {
 
 		@Override
 		public final <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
-			/*
-			 * Runics do not make it to the inventory, but this method is used
-			 * to fill the status panel too.
-			 */
+			/* Method used for the inventory and the status panel */
 			final IColoredString<IColor> buf = IColoredString.Impl.create();
 			final IColor c = kind.getColor();
 			buf.append(toDraw(), c);
 			buf.append(' ', null);
-			buf.append(msg.someRunic(kind), c);
+			buf.append(msg.someRunic(level, kind), null);
 			return buf;
 		}
 

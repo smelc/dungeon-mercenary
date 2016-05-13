@@ -1,6 +1,5 @@
 package com.hgames.gdx.panel;
 
-import com.hgames.shared.item.ItemWithRunics;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -12,18 +11,13 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Bomb;
-import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.item.Bomb.BombKind;
-import com.hgames.shared.item.IArmor;
-import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
-import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
 import com.hgames.shared.item.Potion;
-import com.hgames.shared.item.Potion.PotionActionKind;
-import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
 
@@ -77,6 +71,8 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 		this.unbindable = new HashSet<Character>();
 		/* Because 'ǿ' isn't very convenient to enter.. */
 		this.unbindable.add(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE).toDraw());
+		/* Because 'ρ' isn't very convenient to enter.. */
+		this.unbindable.add(Constants.RUNIC);
 		/*
 		 * So that 'i' isn't bound by this panel, and can be used to toggle the
 		 * inventory
@@ -122,9 +118,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 			used = item;
 		}
 
-		final ItemActionPanel bp = new ItemActionPanel(game, player, getButtonsTextFor(used), used, this);
-		bp.weaponOrShieldWieldProposal = weaponOrShieldWieldProposal;
-		bp.armorEquipProposal = armorEquipProposal;
+		final ItemActionPanel bp = new ItemActionPanel(game, player, used);
 
 		mm.openMenuAtMapTopWhat(bp, true, false);
 	}
@@ -152,87 +146,6 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 		Global.log(Tags.MENUS, "Selected " + iid.display.toString());
 
 		selectedButton(item, true);
-	}
-
-	/**
-	 * @param item
-	 * @return The buttons for {@code item}.
-	 */
-	private List<IColoredString<Color>> getButtonsTextFor(Item item) {
-		weaponOrShieldWieldProposal = null;
-		armorEquipProposal = null;
-
-		final IMessages msgs = game.getGlobal().messages;
-		final Color c = game.getColorCenter().getInGameMenusDefaultTextColor();
-		final List<IColoredString<Color>> result = Utils.newArrayListWithCapacity(4);
-
-		/* Header */
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		result.add(hcc.translate(item.presentInInventory(hcc, msgs)));
-
-		switch (item.getItemKind()) {
-		case RUNIC:
-			/*
-			 * Should not happen, because runics should not make it to the
-			 * inventory
-			 */
-			weaponOrShieldWieldProposal = null;
-			armorEquipProposal = null;
-			break;
-		case BOMB: {
-			weaponOrShieldWieldProposal = null;
-			armorEquipProposal = null;
-			for (BombActionKind action : BombActionKind.values())
-				result.add(IColoredString.Impl.create(msgs.presentBombActionKind(action), c));
-			break;
-		}
-		case POTION: {
-			weaponOrShieldWieldProposal = null;
-			armorEquipProposal = null;
-			for (PotionActionKind action : PotionActionKind.values())
-				result.add(IColoredString.Impl.create(msgs.presentPotionActionKind(action), c));
-			break;
-		}
-		case SHIELD:
-		case WEAPON: {
-			armorEquipProposal = null;
-			final WeaponOrShieldActionKind first;
-			final boolean unequip = player.getInventory().isInHand(item);
-			final boolean cursed;
-			if (unequip) {
-				first = WeaponOrShieldActionKind.UNEQUIP;
-				weaponOrShieldWieldProposal = false;
-				cursed = ((ItemWithRunics) item).isCursed();
-			} else {
-				first = WeaponOrShieldActionKind.WIELD;
-				weaponOrShieldWieldProposal = true;
-				cursed = false;
-			}
-			result.add(IColoredString.Impl.create(msgs.presentWeaponOrShieldActionKind(first),
-					cursed ? hcc.getDisabledButtonColor() : c));
-			result.add(IColoredString.Impl
-					.create(msgs.presentWeaponOrShieldActionKind(WeaponOrShieldActionKind.DROP), c));
-			break;
-		}
-		case ARMOR: {
-			weaponOrShieldWieldProposal = null;
-			final IArmor a = (IArmor) item;
-			final ArmorActionKind first;
-			if (player.getInventory().wears(a)) {
-				first = ArmorActionKind.UNEQUIP;
-				armorEquipProposal = false;
-			} else {
-				first = ArmorActionKind.EQUIP;
-				armorEquipProposal = true;
-			}
-			result.add(IColoredString.Impl.create(msgs.presentArmorActionKind(first), c));
-			result.add(IColoredString.Impl.create(msgs.presentArmorActionKind(ArmorActionKind.DROP), c));
-			break;
-		}
-		}
-		result.add(IColoredString.Impl.<Color> create(msgs.description(), null));
-		result.add(IColoredString.Impl.<Color> create(msgs.cancel(), null));
-		return result;
 	}
 
 }

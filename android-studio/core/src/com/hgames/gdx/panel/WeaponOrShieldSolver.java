@@ -45,6 +45,11 @@ final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Color> {
 			if (rightHand || leftHand) {
 				/* No need to unequip anything */
 				equip(inventory, rightHand);
+				/*
+				 * Close the wield/description/cancel menu that triggered {@code
+				 * this}.
+				 */
+				game.getMenusManager().closeAnyMenu();
 			} else {
 				/*
 				 * Need to unequip something. We need to propose whether to

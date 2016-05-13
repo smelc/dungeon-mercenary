@@ -21,7 +21,6 @@ import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.TerrainKind;
-import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
@@ -582,13 +581,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				writeInInfoPanel(iar.equipped() ? global.messages.youEquip(item, iar.rightHand())
 						: global.messages.youPickup(item), null);
 			return true;
-		} else if (item.getItemKind() == Item.ItemKind.RUNIC) {
-			if (player && !element.getInventory().getEligibleToRunicsItems().isEmpty()) {
-				/* Open a menu to propose to apply the runic */
-				getMenusManager().openFirstRunicsMenu(element, (IRunic) item, where);
-			}
-			/* Pickup will be done later */
-			return false;
 		} else {
 			final boolean atMax = inventory.atMax(ik);
 			if (player)

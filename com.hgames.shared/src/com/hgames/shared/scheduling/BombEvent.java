@@ -131,6 +131,8 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 				switch (bk) {
 				case DYNAMITE: {
 					/* Do the damages */
+					final int width = map.length;
+					final int height = width == 0 ? 0 : map[0].length;
 					for (Direction d : Direction.values()) {
 						final Coord close = source.translate(d);
 						if (!DungeonUtility.inLevel(map, close))
@@ -153,9 +155,27 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 							}
 							continue;
 						case WALL:
-							level.destroy(global.detailRNG, DestroyKind.WALL, close.x, close.y);
-							game.writeInInfoPanel(global.messages.theDynamiteBlowsUp(DestroyKind.WALL), null);
-							continue;
+							final IStackedGridElements.Wall wall = (IStackedGridElements.Wall) map[close.x][close.y];
+							switch (wall.ge.getInanimateKind()) {
+							case ALTAR:
+							case ARCH:
+							case ESCAPE:
+							case STAIR_DOWN:
+							case STAIR_UP:
+								/* Do not blow up those */
+								continue;
+							case VANILLA:
+							case CHEST:
+								if (0 == close.x || 0 == close.y || width - 1 <= close.x
+										|| height - 1 <= close.y)
+									/* On the edge of the map */
+									continue;
+								level.destroy(global.detailRNG, DestroyKind.WALL, close.x, close.y);
+								game.writeInInfoPanel(global.messages.theDynamiteBlowsUp(DestroyKind.WALL),
+										null);
+								continue;
+							}
+							throw Utils.newUnmatchedISE(wall.ge.getInanimateKind());
 						}
 						throw Utils.newUnmatchedISE(map[close.x][close.y].getKind());
 					}

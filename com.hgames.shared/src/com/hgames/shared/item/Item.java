@@ -205,6 +205,11 @@ public interface Item extends IColorProvider, ItemOrTrap {
 		}
 
 		@Override
+		public final ItemKind getItemKind() {
+			return getIWRKind().toItemKind();
+		}
+
+		@Override
 		public final boolean isCursed() {
 			return isCursed;
 		}
@@ -240,6 +245,14 @@ public interface Item extends IColorProvider, ItemOrTrap {
 				else
 					return setRunics(runics.replaceRunicByKind(runic.enchant(variation)));
 			}
+		}
+
+		@Override
+		public int getLevel(RunicKind rk) {
+			if (runics == null)
+				return 0;
+			final IRunic r = runics.getRunic(rk);
+			return r == null ? 0 : r.getLevel();
 		}
 
 	}
@@ -279,14 +292,10 @@ public interface Item extends IColorProvider, ItemOrTrap {
 		public static int getLevel(/* @Nullable */Item i, RunicKind rk) {
 			if (i == null)
 				return 0;
-			final IRunics runics = i.getRunics();
-			if (runics == null)
+			if (i.eligibleToReceiveRunics())
+				return ((ItemWithRunics) i).getLevel(rk);
+			else
 				return 0;
-			for (IRunic r : runics.getRunics()) {
-				if (r.getRunicKind() == rk)
-					return r.getLevel();
-			}
-			return 0;
 		}
 
 	}

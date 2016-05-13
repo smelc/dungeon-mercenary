@@ -1631,8 +1631,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String someRunic(final IRunic.RunicKind kind) {
-		return "Eine " + fullRunicName(kind);
+	public String someRunic(final int howMany, final IRunic.RunicKind kind) {
+		// Clément: I adapted this one myself, the plural should be handled TODO
+		return howMany + fullRunicName(kind);
 	}
 
 	@Override

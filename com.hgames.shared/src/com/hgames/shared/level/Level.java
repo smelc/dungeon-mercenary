@@ -672,7 +672,10 @@ public class Level<T> implements Serializable {
 		case DOOR:
 			break;
 		case WALL:
-			monstersWalkables.add(Coord.get(x, y));
+			final Coord c = Coord.get(x, y);
+			/* If a chest, we need that: */
+			chests.remove(c);
+			monstersWalkables.add(c);
 			break;
 		}
 		grid.destroy(what, x, y);

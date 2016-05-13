@@ -2,6 +2,7 @@ package com.hgames.shared.item;
 
 import java.util.List;
 
+import com.hgames.shared.Utils;
 import com.hgames.shared.item.IRunic.RunicKind;
 
 /**
@@ -16,6 +17,8 @@ public interface ItemWithRunics extends Item {
 	 * @return The level of the vanilla (i.e. boost) runic.
 	 */
 	public int getVanillaLevel();
+
+	public int getLevel(RunicKind rk);
 
 	/**
 	 * @param includeVanilla
@@ -53,4 +56,25 @@ public interface ItemWithRunics extends Item {
 	 */
 	public int nbRunics();
 
+	public ItemWithRunicKind getIWRKind();
+
+	/**
+	 * @author smelC
+	 */
+	public static enum ItemWithRunicKind {
+		ARMOR, SHIELD, WEAPON;
+
+		public ItemKind toItemKind() {
+			switch (this) {
+			case ARMOR:
+				return ItemKind.ARMOR;
+			case SHIELD:
+				return ItemKind.SHIELD;
+			case WEAPON:
+				return ItemKind.WEAPON;
+
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+	}
 }

@@ -20,7 +20,6 @@ import com.hgames.shared.item.Item;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidmath.Coord;
 
 /**
  * The panel opened by {@link AddRunicPanel} when a vanilla runic is added on an
@@ -39,9 +38,8 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 
 	protected final Map<Integer, IRunic.RunicKind> indexToBoost = new HashMap<Integer, IRunic.RunicKind>();
 
-	public ChooseBoostRunicDestinationPanel(GDXGame game, IAnimateElement player, Item item, IRunic runic,
-			Coord c) {
-		super(game, player, runic, c);
+	public ChooseBoostRunicDestinationPanel(GDXGame game, IAnimateElement player, Item item, IRunic runic) {
+		super(game, player, runic);
 
 		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(4);
 
@@ -95,6 +93,8 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 		} else
 			Global.log(Tags.GAME, "Unexpected state in " + getClass().getSimpleName());
 
+		text.add(IColoredString.Impl.<Color> create(msgs.cancel(), null));
+
 		final int nbb = text.size();
 
 		buttonsAlignment = new int[nbb];
@@ -115,20 +115,25 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 		if (i == 0)
 			/* The header has been selected */
 			return;
+		else if (!indexToBoost.containsKey(i)) {
+			/* The cancel button. Go back to first menu. */
+			game.getMenusManager().openFirstRunicsMenu(player, toPut);
+		} else {
+			/* A runic */
+			final RunicKind rk = indexToBoost.get(i);
+			if (rk == null)
+				Global.log(Tags.GAME, "Unexpected state when button " + i + " has been selected in "
+						+ getClass().getSimpleName());
+			else {
+				final Item pimped = item.addRunics(new IRunics.Impl(new IRunic.Impl(1, rk)));
+				addRunics(item, pimped, rk);
+			}
 
-		final RunicKind rk = indexToBoost.get(i);
-		if (rk == null)
-			Global.log(Tags.GAME, "Unexpected state when button " + i + " has been selected in "
-					+ getClass().getSimpleName());
-		else {
-			final Item pimped = item.addRunics(new IRunics.Impl(new IRunic.Impl(1, rk)));
-			addRunics(item, pimped, rk);
+			game.getMenusManager().closeSecondRunicsMenu();
+			/* Required when runics is in chest, as the chest's icon changes. */
+			game.putMapsForPlayers(false);
+			game.rNeeds.stage |= true;
 		}
-
-		game.getMenusManager().closeSecondRunicsMenu();
-		/* Required when runics is in chest, as the chest's icon changes. */
-		game.putMapsForPlayers(false);
-		game.rNeeds.stage |= true;
 	}
 
 }

@@ -92,8 +92,8 @@ public interface Shield extends Item, ItemWithRunics {
 		}
 
 		@Override
-		public final ItemKind getItemKind() {
-			return ItemKind.SHIELD;
+		public final ItemWithRunicKind getIWRKind() {
+			return ItemWithRunicKind.SHIELD;
 		}
 
 		@Override

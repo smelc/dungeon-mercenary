@@ -1,6 +1,6 @@
 package com.hgames.shared.messages;
 
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.shared.Utils;
@@ -9,6 +9,7 @@ import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.IArmor;
+import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
@@ -53,7 +54,7 @@ public interface IDescriptions {
 		 * A redish color. It is used, among other things for all +X runics
 		 * levels and foo% (percents).
 		 */
-		public static final IColor DAMAGES = new IColor.Impl(203, 3, 0);
+		public static final IColor DAMAGES = new IColor.Impl(252, 38, 35);
 
 		/** A redish color */
 		public static final IColor NEGATIVE = DAMAGES;
@@ -70,6 +71,15 @@ public interface IDescriptions {
 		 */
 		public static final IColor POSITIVE = DURATION;
 
+		public static final List<IColor> DIFFERENT_COLORS;
+
+		static {
+			DIFFERENT_COLORS = new ArrayList<>();
+			DIFFERENT_COLORS.add(DAMAGES);
+			DIFFERENT_COLORS.add(PROTECTION);
+			DIFFERENT_COLORS.add(DURATION);
+		}
+
 		@Override
 		public final List<IColoredString<IColor>> describe(IAnimateElement ae, Item i) {
 			/* This implementation, to force subclassers to split their code */
@@ -81,11 +91,7 @@ public interface IDescriptions {
 			case POTION:
 				return describePotion(ae, (Potion) i);
 			case RUNIC:
-				/*
-				 * Runics should not make it to the inventory, hence they cannot
-				 * be described: nothing to do
-				 */
-				return Collections.emptyList();
+				return describeRunic(ae, (IRunic) i);
 			case SHIELD:
 				return describeShield(ae, (Shield) i);
 			case WEAPON:
@@ -99,6 +105,8 @@ public interface IDescriptions {
 		protected abstract List<IColoredString<IColor>> describeBomb(IAnimateElement ae, Bomb b);
 
 		protected abstract List<IColoredString<IColor>> describePotion(IAnimateElement ae, Potion p);
+
+		protected abstract List<IColoredString<IColor>> describeRunic(IAnimateElement ae, IRunic r);
 
 		protected abstract List<IColoredString<IColor>> describeShield(IAnimateElement ae, Shield s);
 

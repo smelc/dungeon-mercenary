@@ -239,13 +239,16 @@ public interface IRunics extends Serializable {
 		public IRunic getRunic(RunicKind rk) {
 			if (runics == null)
 				return null;
-			final int bound = runics.size();
-			for (int i = 0; i < bound; i++) {
-				final IRunic r = runics.get(i);
-				if (r.getRunicKind() == rk)
-					return r;
+			else {
+				/* Avoid allocating an Iterator */
+				final int bound = runics.size();
+				for (int i = 0; i < bound; i++) {
+					final IRunic r = runics.get(i);
+					if (r.getRunicKind() == rk)
+						return r;
+				}
+				return null;
 			}
-			return null;
 		}
 
 		@Override

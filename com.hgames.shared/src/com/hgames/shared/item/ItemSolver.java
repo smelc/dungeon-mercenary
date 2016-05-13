@@ -20,7 +20,11 @@ import squidpony.squidmath.Coord;
  * The generic specialization of {@link StuffSolver} for items.
  * 
  * @author smelC
+ * 
+ * @param <U>
+ *            The type of color
  * @param <T>
+ *            The type of item
  */
 public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 
@@ -130,7 +134,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	protected Item removeFromInventory() {
 		if (item.getItemKind() == ItemKind.POTION)
 			Global.log(Tags.GAME, "Unexpected state " + getClass().getSimpleName() + ".removeFromInventory");
-		ae.getInventory().removeNonPotion(item);
+		ae.getInventory().removeNonPotionNonRunic(item);
 		return item;
 	}
 

@@ -9,6 +9,7 @@ import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicActionKind;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.WeaponKind;
@@ -537,10 +538,10 @@ public interface IMessages {
 
 	/**
 	 * @param kind
-	 * @return A string of the form "A foo runic" where "foo" corresponds to
+	 * @return A string of the form "howMany foo runic(s)" where "foo" corresponds to
 	 *         {@code kind}.
 	 */
-	public String someRunic(IRunic.RunicKind kind);
+	public String someRunic(int howMany, IRunic.RunicKind kind);
 
 	/**
 	 * @param bk
@@ -565,6 +566,8 @@ public interface IMessages {
 	public String presentPotionActionKind(PotionActionKind pak);
 
 	public String presentBombActionKind(BombActionKind bak);
+
+	public String presentRunicActionKind(RunicActionKind rak);
 
 	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak);
 
