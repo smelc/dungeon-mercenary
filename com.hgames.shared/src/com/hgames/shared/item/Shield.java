@@ -11,13 +11,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public interface Shield extends Item, ItemWithRunics {
-
-	/**
-	 * @return The defense that this armor provides, including the vanilla
-	 *         runic. At least 0 (despite negative enchantments).
-	 */
-	public int getTotalDefense();
+public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 
 	public ShieldKind getShieldKind();
 
@@ -107,6 +101,11 @@ public interface Shield extends Item, ItemWithRunics {
 		}
 
 		@Override
+		public int getDefense() {
+			return shieldKind.getDefense();
+		}
+
+		@Override
 		public int getTotalDefense() {
 			return Math.max(0, getVanillaLevel() + shieldKind.getDefense());
 		}
@@ -129,6 +128,28 @@ public interface Shield extends Item, ItemWithRunics {
 		@Override
 		public Shield setRunics(IRunics r) {
 			return new Impl(shieldKind, r, isCursed);
+		}
+
+		@Override
+		public int hashCode() {
+			final int prime = 31;
+			int result = super.hashCode();
+			result = prime * result + ((shieldKind == null) ? 0 : shieldKind.hashCode());
+			return result;
+		}
+
+		@Override
+		public boolean equals(Object obj) {
+			if (this == obj)
+				return true;
+			if (!super.equals(obj))
+				return false;
+			if (getClass() != obj.getClass())
+				return false;
+			Impl other = (Impl) obj;
+			if (shieldKind != other.shieldKind)
+				return false;
+			return true;
 		}
 
 		@Override

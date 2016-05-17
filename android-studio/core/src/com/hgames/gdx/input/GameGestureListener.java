@@ -138,7 +138,7 @@ public class GameGestureListener extends GestureAdapter {
 				 * Multiplier is inverted w.r.t 'x', to handle difference
 				 * in-between libgdx coordinates and squid coordinates.
 				 */
-				yoffset = (panSession.deltax < 0 ? 1 : -1) * (absdy / cellSize);
+				yoffset = (panSession.deltay < 0 ? 1 : -1) * (absdy / cellSize);
 			}
 		}
 

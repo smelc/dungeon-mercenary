@@ -14,22 +14,7 @@ import squidpony.squidmath.RNG;
 /**
  * @author smelC
  */
-public interface IArmor extends Item, ItemWithRunics {
-
-	/**
-	 * Do not use this one to compute hit probability, use
-	 * {@link #getTotalDefense()} instead.
-	 * 
-	 * @return The defense that this armor provides. This does NOT include the
-	 *         effect of the vanilla runic.
-	 */
-	public int getDefense();
-
-	/**
-	 * @return The defense that this armor provides, including the vanilla
-	 *         runic. At least 0 (despite negative enchantments).
-	 */
-	public int getTotalDefense();
+public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 
 	public ArmorKind getArmorKind();
 
@@ -204,6 +189,28 @@ public interface IArmor extends Item, ItemWithRunics {
 		@Override
 		public ItemWithRunics setRunics(IRunics rs) {
 			return new Impl(ak, rs, isCursed);
+		}
+
+		@Override
+		public int hashCode() {
+			final int prime = 31;
+			int result = super.hashCode();
+			result = prime * result + ((ak == null) ? 0 : ak.hashCode());
+			return result;
+		}
+
+		@Override
+		public boolean equals(Object obj) {
+			if (this == obj)
+				return true;
+			if (!super.equals(obj))
+				return false;
+			if (getClass() != obj.getClass())
+				return false;
+			Impl other = (Impl) obj;
+			if (ak != other.ak)
+				return false;
+			return true;
 		}
 
 		@Override

@@ -1532,22 +1532,22 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(tek);
 	}
 
-	final String en_presentItemUsingType(Item ik) {
-		switch (ik.getItemKind()) {
+	final String en_presentItemUsingType(Item item) {
+		switch (item.getItemKind()) {
 		case BOMB:
-			return en_presentBombKind(((Bomb) ik).getBombKind());
+			return en_presentBombKind(((Bomb) item).getBombKind());
 		case RUNIC:
-			return presentRunicKind(((IRunic) ik).getRunicKind());
+			return presentRunicKind(((IRunic) item).getRunicKind());
 		case ARMOR:
-			return en_presentArmorKind(((IArmor) ik).getArmorKind());
+			return en_presentArmorKind(((IArmor) item).getArmorKind());
 		case POTION:
-			return en_presentPotionKind(((Potion) ik).getPotionKind());
+			return en_presentPotionKind(((Potion) item).getPotionKind());
 		case WEAPON:
-			return en_presentWeaponKind(((IWeapon) ik).getWeaponKind());
+			return en_presentWeaponKind(((IWeapon) item).getWeaponKind());
 		case SHIELD:
-			return en_presentShieldKind(((Shield) ik).getShieldKind());
+			return en_presentShieldKind(((Shield) item).getShieldKind());
 		}
-		throw Utils.newUnmatchedISE(ik.getItemKind());
+		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
 	String en_presentWeaponKind(IWeapon.WeaponKind wkind) {

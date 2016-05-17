@@ -161,6 +161,28 @@ public interface IWeapon extends Item, ItemWithRunics {
 			return wk;
 		}
 
+		@Override
+		public int hashCode() {
+			final int prime = 31;
+			int result = super.hashCode();
+			result = prime * result + ((wk == null) ? 0 : wk.hashCode());
+			return result;
+		}
+
+		@Override
+		public boolean equals(Object obj) {
+			if (this == obj)
+				return true;
+			if (!super.equals(obj))
+				return false;
+			if (getClass() != obj.getClass())
+				return false;
+			final IWeapon.Skeleton other = (IWeapon.Skeleton) obj;
+			if (wk != other.wk)
+				return false;
+			return true;
+		}
+
 	}
 
 	/**
@@ -218,15 +240,7 @@ public interface IWeapon extends Item, ItemWithRunics {
 
 		@Override
 		public/* @Nullable */IRunic getRunicOfKind(IRunic.RunicKind rk) {
-			if (runics == null)
-				return null;
-			else {
-				for (IRunic runic : runics.getRunics()) {
-					if (rk.equals(runic.getRunicKind()))
-						return runic;
-				}
-				return null;
-			}
+			return runics == null ? null : runics.getRunics().get(rk);
 		}
 
 		@Override

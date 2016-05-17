@@ -255,6 +255,37 @@ public interface Item extends IColorProvider, ItemOrTrap {
 			return r == null ? 0 : r.getLevel();
 		}
 
+		@Override
+		public int hashCode() {
+			final int prime = 31;
+			int result = 1;
+			result = prime * result + (isCursed ? 1231 : 1237);
+			result = prime * result + (getItemKind().hashCode());
+			result = prime * result + ((runics == null) ? 0 : runics.hashCode());
+			return result;
+		}
+
+		@Override
+		public boolean equals(Object obj) {
+			if (this == obj)
+				return true;
+			if (obj == null)
+				return false;
+			if (getClass() != obj.getClass())
+				return false;
+			SkeletonWithRunics other = (SkeletonWithRunics) obj;
+			if (getItemKind() != other.getItemKind())
+				return false;
+			if (isCursed != other.isCursed)
+				return false;
+			if (runics == null) {
+				if (other.runics != null)
+					return false;
+			} else if (!runics.equals(other.runics))
+				return false;
+			return true;
+		}
+
 	}
 
 	/**

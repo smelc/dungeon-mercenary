@@ -3,11 +3,9 @@ package com.hgames.shared.item;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.EnumSet;
+import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.NoSuchElementException;
 
 import com.hgames.shared.Global;
@@ -23,7 +21,7 @@ public interface IRunics extends Serializable {
 	 * @return The {@link IRunic runics} on this weapon. A runic kind appears at
 	 *         most once in this list.
 	 */
-	public List<IRunic> getRunics();
+	public EnumMap<RunicKind, IRunic> getRunics();
 
 	public IRunics addRunics(IRunics others);
 
@@ -52,6 +50,8 @@ public interface IRunics extends Serializable {
 
 	public IRunic getRunic(RunicKind rk);
 
+	public int getLevel(RunicKind rk);
+
 	/**
 	 * @param rk
 	 * @return Whether {@code this} contains a runic of kind {@code rk} with a
@@ -70,12 +70,18 @@ public interface IRunics extends Serializable {
 	 */
 	public boolean hasPositiveRunic();
 
+	@Override
+	public boolean equals(Object other);
+
+	@Override
+	public int hashCode();
+
 	/**
 	 * @author smelC
 	 */
 	public static class Impl implements IRunics {
 
-		protected final List<IRunic> runics;
+		protected final EnumMap<RunicKind, IRunic> runics;
 
 		private static final long serialVersionUID = 8820543100343564200L;
 
@@ -85,29 +91,27 @@ public interface IRunics extends Serializable {
 		 *            kind (in which case the runics are summed).
 		 */
 		public Impl(Collection<? extends IRunic> runics) {
-			final List<IRunic> l = new ArrayList<>(runics.size());
-			nextRunic: for (IRunic runic : runics) {
-				if (runic == null) {
+			this.runics = new EnumMap<>(RunicKind.class);
+
+			for (IRunic toPut : runics) {
+				if (toPut == null) {
 					Global.log(Tags.GAME, "Ooops seen a null runic. Skipping it.");
 					continue;
 				}
+				final RunicKind k = toPut.getRunicKind();
+				final IRunic inThere = this.runics.get(k);
+				if (inThere == null)
+					/* Put entry */
+					this.runics.put(k, toPut);
+				else
+					/* Update entry */
+					this.runics.put(k, new IRunic.Impl(toPut.getLevel() + inThere.getLevel(), k));
 
-				final IRunic.RunicKind newKind = runic.getRunicKind();
-				final ListIterator<IRunic> it = l.listIterator();
-				while (it.hasNext()) {
-					final IRunic next = it.next();
-					if (newKind.equals(next.getRunicKind())) {
-						/* Merge them */
-						it.remove();
-						l.add(new IRunic.Impl(runic.getLevel() + next.getLevel(), newKind));
-						continue nextRunic;
-					}
-				}
-				/* This runic hasn't been seen yet */
-				l.add(runic);
 			}
-			this.runics = Collections.unmodifiableList(l);
-			assert valid(this.runics);
+		}
+
+		private Impl(EnumMap<RunicKind, IRunic> backup) {
+			this.runics = backup;
 		}
 
 		/**
@@ -116,48 +120,42 @@ public interface IRunics extends Serializable {
 		 * @param r
 		 */
 		public Impl(IRunic r) {
-			this.runics = new ArrayList<IRunic>();
-			this.runics.add(r);
+			this.runics = new EnumMap<RunicKind, IRunic>(RunicKind.class);
+			this.runics.put(r.getRunicKind(), r);
 		}
 
 		@Override
-		public List<IRunic> getRunics() {
+		public EnumMap<RunicKind, IRunic> getRunics() {
 			return runics;
 		}
 
 		@Override
 		public IRunics addRunics(IRunics other) {
-			final List<IRunic> others_ = other.getRunics();
+			final EnumMap<RunicKind, IRunic> novel = new EnumMap<RunicKind, IRunic>(RunicKind.class);
 
-			final List<IRunic> new_ = new ArrayList<IRunic>(runics.size() + others_.size());
-			new_.addAll(runics);
-			new_.addAll(others_);
+			for (RunicKind r : RunicKind.values()) {
+				int level = 0;
+				IRunic runic = runics == null ? null : runics.get(r);
+				level += runic == null ? 0 : runic.getLevel();
+				IRunic orunic = other.getRunic(r);
+				level += orunic == null ? 0 : orunic.getLevel();
+				if (level != 0)
+					novel.put(r, new IRunic.Impl(level, r));
+			}
 
-			return new Impl(new_);
+			return new Impl(novel);
 		}
 
 		@Override
 		public IRunics replaceRunicByKind(IRunic r) {
-			final RunicKind searched = r.getRunicKind();
-
-			final List<IRunic> novel = new ArrayList<>(runics.size());
-			final int bound = runics.size();
-			for (int i = 0; i < bound; i++) {
-				final IRunic in = runics.get(i);
-				novel.add(in.getRunicKind() == searched ? r : in);
-			}
+			final EnumMap<RunicKind, IRunic> novel = new EnumMap<>(runics);
+			runics.put(r.getRunicKind(), r);
 			return new Impl(novel);
 		}
 
 		@Override
 		public IRunic getVanillaRunic() {
-			final int bound = runics.size();
-			for (int i = 0; i < bound; i++) {
-				final IRunic r = runics.get(i);
-				if (IRunic.RunicKind.VANILLA.equals(r.getRunicKind()))
-					return r;
-			}
-			return null;
+			return runics == null ? null : runics.get(RunicKind.VANILLA);
 		}
 
 		@Override
@@ -167,7 +165,7 @@ public interface IRunics extends Serializable {
 				public Iterator<IRunic> iterator() {
 					return new Iterator<IRunic>() {
 
-						final Iterator<IRunic> backer = runics.iterator();
+						final Iterator<IRunic> backer = runics.values().iterator();
 
 						IRunic next = null;
 
@@ -213,9 +211,9 @@ public interface IRunics extends Serializable {
 		@Override
 		public List<IRunic> getNonVanillaRunics_() {
 			final List<IRunic> result = new ArrayList<IRunic>();
-			for (IRunic runic : runics) {
-				if (runic.getRunicKind() != RunicKind.VANILLA)
-					result.add(runic);
+			for (RunicKind rk : RunicKind.values()) {
+				if (rk != RunicKind.VANILLA && runics.containsKey(rk))
+					result.add(runics.get(rk));
 			}
 			return result;
 		}
@@ -224,46 +222,36 @@ public interface IRunics extends Serializable {
 		public List<IRunic> getOrderedRunics(boolean includeVanilla) {
 			final List<IRunic> result = new ArrayList<IRunic>();
 			for (RunicKind rk : RunicKind.values()) {
-				for (IRunic r : runics) {
-					final RunicKind here = r.getRunicKind();
-					if (!includeVanilla && here == RunicKind.VANILLA)
-						continue;
-					if (here == rk)
-						result.add(r);
-				}
+				if (!includeVanilla && rk == RunicKind.VANILLA)
+					continue;
+				final IRunic runic = runics.get(rk);
+				if (runic != null)
+					result.add(runic);
 			}
 			return result;
 		}
 
 		@Override
 		public IRunic getRunic(RunicKind rk) {
-			if (runics == null)
-				return null;
-			else {
-				/* Avoid allocating an Iterator */
-				final int bound = runics.size();
-				for (int i = 0; i < bound; i++) {
-					final IRunic r = runics.get(i);
-					if (r.getRunicKind() == rk)
-						return r;
-				}
-				return null;
-			}
+			return runics == null ? null : runics.get(rk);
+		}
+
+		@Override
+		public int getLevel(RunicKind rk) {
+			final IRunic runic = getRunic(rk);
+			return runic == null ? 0 : runic.getLevel();
 		}
 
 		@Override
 		public boolean hasKind(RunicKind rk) {
-			for (IRunic runic : runics) {
-				if (runic.getRunicKind() == rk && runic.getLevel() != 0)
-					return true;
-			}
-
-			return false;
+			return runics != null && runics.containsKey(rk) && 0 < runics.get(rk).getLevel();
 		}
 
 		@Override
 		public boolean isEmpty() {
-			for (IRunic r : runics) {
+			if (runics == null)
+				return true;
+			for (IRunic r : runics.values()) {
 				if (r.getLevel() != 0)
 					return false;
 			}
@@ -274,11 +262,36 @@ public interface IRunics extends Serializable {
 		public boolean hasPositiveRunic() {
 			if (runics == null)
 				return false;
-			for (IRunic r : runics) {
+			for (IRunic r : runics.values()) {
 				if (0 < r.getLevel())
 					return true;
 			}
 			return false;
+		}
+
+		@Override
+		public int hashCode() {
+			final int prime = 31;
+			int result = 1;
+			result = prime * result + ((runics == null) ? 0 : runics.hashCode());
+			return result;
+		}
+
+		@Override
+		public boolean equals(Object obj) {
+			if (this == obj)
+				return true;
+			if (obj == null)
+				return false;
+			if (getClass() != obj.getClass())
+				return false;
+			Impl other = (Impl) obj;
+			if (runics == null) {
+				if (other.runics != null)
+					return false;
+			} else if (!runics.equals(other.runics))
+				return false;
+			return true;
 		}
 
 		@Override
@@ -293,18 +306,5 @@ public interface IRunics extends Serializable {
 			}
 		}
 
-		private static boolean valid(List<IRunic> rs) {
-			final EnumSet<IRunic.RunicKind> seens = EnumSet.noneOf(IRunic.RunicKind.class);
-
-			for (IRunic r : rs) {
-				final IRunic.RunicKind kind = r.getRunicKind();
-				if (!seens.add(kind)) {
-					assert false;
-					return false;
-				}
-			}
-
-			return true;
-		}
 	}
 }

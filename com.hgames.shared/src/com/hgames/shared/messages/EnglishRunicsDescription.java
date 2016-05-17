@@ -1,11 +1,14 @@
 package com.hgames.shared.messages;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.ArmorOrShield;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
@@ -36,35 +39,53 @@ public class EnglishRunicsDescription {
 		result.addText(" ");
 		result.addText(intro(rk));
 		final Inventory inventory = ae.getInventory();
-		final List<ItemWithRunics> eligibles = inventory.getEligibleToRunicsItems();
+		/* Let's merge similar items */
+		final Set<ItemWithRunics> eligibles = new HashSet<>(inventory.getEligibleToRunicsItems());
 		final int nbe = eligibles.size();
 		if (nbe == 0) {
 			result.addText(noEligible(rk));
 		} else {
+			final boolean rVanilla = rk == RunicKind.VANILLA;
 			final IColoredString<IColor> buf = IColoredString.Impl.create();
-			final int level = r.getLevel();
+			final int additionalLevel = r.getLevel();
 			for (ItemWithRunics eligible : eligibles) {
 				result.addEmptyLine();
-				if (eligible.getLevel(rk) == 0) {
+				final int rkLevel = eligible.getLevel(rk);
+				if (rkLevel == 0 || (/* Cursed */ rVanilla && rkLevel < 0)) {
 					/* 'eligible' could receive 'r', but has no 'r' for now */
 					result.addAllText(putOnItemWithoutIt(eligible, rk, 1 < nbe));
 				} else {
 					/* 'eligible' has 'r' already. */
+					if (!rVanilla) {
+						result.addText("Your ");
+						result.addText(encloser.messages.en_presentItemUsingType(eligible));
+						result.addText(" is already enchanted with a runic of ");
+						result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
+						result.addText(" which has ");
+						result.addColoredText(String.valueOf(IRunic.Util.probability(rk, rkLevel)),
+								IDescriptions.Skeleton.DAMAGES);
+						result.addColoredText("%", IDescriptions.Skeleton.DAMAGES);
+						result.addText(" chance to trigger. When it triggers, ");
+					}
 					buf.clear();
-					if (rk == RunicKind.VANILLA)
-						encloser.describeRunic(eligible, buf, rk, level, "applying this runic");
-					else {
-						encloser.describeRunic(eligible, buf, rk, level, "applying this runic");
+					if (rk == RunicKind.VANILLA) {
+						encloser.describeRunic(eligible, buf, rk, rkLevel, "boosting it");
 						result.add(buf);
-						result.addText(" In addition it would increase its triggering probability from ");
+					} else {
+						encloser.describeRunic(eligible, buf, rk, rkLevel, "boosting it");
+						if (buf.toString().endsWith(")"))
+							buf.setLength(buf.length() - 1);
+						result.addText(buf);
+						result.addText(". Boosting it would increase its triggering probability from ");
 						buf.clear();
-						encloser.addRunicHitProbability(buf, rk, level);
+						encloser.addRunicHitProbability(buf, rk, rkLevel);
+						result.addText(buf);
 						result.addText(" to ");
 						buf.clear();
-						encloser.addRunicHitProbability(buf, rk, level + 1);
+						encloser.addRunicHitProbability(buf, rk, rkLevel + additionalLevel);
+						result.addText(buf);
 						result.addText(".");
 					}
-					result.add(buf);
 				}
 			}
 		}
@@ -84,7 +105,7 @@ public class EnglishRunicsDescription {
 		case DRAGON_SLAYING:
 		case ORC_N_GOBS_SLAYING:
 		case UNDEAD_SLAYING:
-			return "was first crafted by dwarfs runic masters.";
+			return "was first crafted by dwarf runic masters.";
 		case POISON:
 			return "was first crafted by orc shamans.";
 		case VANILLA:
@@ -145,31 +166,56 @@ public class EnglishRunicsDescription {
 	private ColoredStringList<IColor> putOnItemWithoutIt(ItemWithRunics iwr, RunicKind rk,
 			boolean singleParagraph) {
 		final ColoredStringList<IColor> result = new ColoredStringList<IColor>();
-		result.addText("If you put this runic of ");
-		result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
-		result.addText(" on your ");
-		result.addColoredText(encloser.messages.en_presentItemUsingType(iwr), getNextDifferentColor());
-		result.addText(", it'll have ");
-		result.addColoredText(String.valueOf(IRunic.Util.probability(rk, 1)),
-				IDescriptions.Skeleton.POSITIVE);
-		result.addColoredText("%", IDescriptions.Skeleton.POSITIVE);
-		result.addText(" chance to trigger.");
-		if (!singleParagraph)
-			result.addEmptyLine();
-		else
-			result.addText(" ");
+		final boolean rkVanilla = rk == RunicKind.VANILLA;
+		if (!rkVanilla) {
+			result.addText("If you put this runic of ");
+			result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
+			result.addText(" on your ");
+			result.addColoredText(encloser.messages.en_presentItemUsingType(iwr), getNextDifferentColor());
+			result.addText(", it'll have ");
+			result.addColoredText(String.valueOf(IRunic.Util.probability(rk, 1)),
+					IDescriptions.Skeleton.POSITIVE);
+			result.addColoredText("%", IDescriptions.Skeleton.POSITIVE);
+			result.addText(" chance to trigger.");
+			if (!singleParagraph)
+				result.addEmptyLine();
+			else
+				result.addText(" ");
+		}
 		final IColoredString<IColor> buf = IColoredString.Impl.create();
 		if (rk == RunicKind.VANILLA) {
+			buf.append("Your ", null);
+			buf.append(encloser.messages.en_presentItemUsingType(iwr), null);
+			buf.append(" ", null);
 			switch (iwr.getIWRKind()) {
 			case ARMOR:
 			case SHIELD:
+				final ArmorOrShield aos = (ArmorOrShield) iwr;
+				final int totalDefense = aos.getTotalDefense();
+				if (0 < totalDefense) {
+					encloser.describeProtection(buf, aos, false);
+					buf.append(". ", null);
+				}
 				if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
-					encloser.describeHitProbaFromDefenseBoost(buf, iwr);
+					encloser.describeHitProbaFromDefenseBoost(buf, iwr, false);
+					buf.append(".", null);
 				} else
 					throw Utils.newImplementMeISE();
 				break;
 			case WEAPON:
-				encloser.describeVanillaBoost((IWeapon) iwr, buf);
+				buf.append("deals ", null);
+				final IWeapon w = (IWeapon) iwr;
+				final int min = w.getMinDamage();
+				final int max = w.getMaxDamage();
+				encloser.addRange(buf, min, max);
+				buf.append(" damage" + (1 < max ? "s" : "s"), null);
+				final int td = w.getTotalDefense();
+				if (0 < td) {
+					buf.append(" and  its ", null);
+					encloser.describeParry(buf, w, false);
+				}
+				buf.append(".", null);
+				encloser.describeVanillaBoost(w, buf, false);
 				break;
 			}
 		} else {
