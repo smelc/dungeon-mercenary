@@ -50,6 +50,10 @@ public class StepEffect implements Serializable {
 	 *            A valid move for {@code ae}.
 	 */
 	public void preMove(IGame<?> game, IAnimateElement ae, Coord cdest) {
+		final boolean player = ae.isPlayer();
+		if (!player)
+			return;
+
 		final IStackedGridElements[][] map = level.grid.map;
 		final IStackedGridElements sge = map[cdest.x][cdest.y];
 		/* Holds, because an element cannot be on a wall */
@@ -60,14 +64,16 @@ public class StepEffect implements Serializable {
 			final Coord cnow = ae.toCoord();
 			final IStackedGridElements.Stackable now = (IStackedGridElements.Stackable) map[cnow.x][cnow.y];
 			final LiquidOrPlant nlop = now.getLiquidOrPlant();
-			onShallowWaterBefore = nlop != null && nlop.kind == Kind.SHALLOW_WATER;
-			onWaterBefore = nlop != null && nlop.kind == Kind.WATER;
-			onRedCarpetBefore = level.isRedCarpet(cnow.x, cnow.y);
+			if (player) {
+				onShallowWaterBefore = nlop != null && nlop.kind == Kind.SHALLOW_WATER;
+				onWaterBefore = nlop != null && nlop.kind == Kind.WATER;
+				onRedCarpetBefore = level.isRedCarpet(cnow.x, cnow.y);
+			}
 		}
 
 		final LiquidOrPlant lop = stack.getLiquidOrPlant();
 
-		if (!ae.isPlayer() || lop == null)
+		if (lop == null)
 			return;
 
 		switch (lop.kind) {
@@ -130,7 +136,6 @@ public class StepEffect implements Serializable {
 		stack.stepedOn();
 
 		final boolean player = ae.isPlayer();
-
 		if (player) {
 			final PlayerAIState pas = (PlayerAIState) ae.getAIState();
 			final Coord aec = ae.toCoord();
@@ -162,7 +167,7 @@ public class StepEffect implements Serializable {
 		final LiquidOrPlant lop = stack.getLiquidOrPlant();
 
 		if (lop == null) {
-			if (!onRedCarpetBefore && level.isRedCarpet(cdest.x, cdest.y))
+			if (player && !onRedCarpetBefore && level.isRedCarpet(cdest.x, cdest.y))
 				game.writeInInfoPanel(game.getGlobal().messages.theFloorIsCoveredWithLuxuousCarpets(), null);
 		} else {
 			switch (lop.kind) {
@@ -179,37 +184,40 @@ public class StepEffect implements Serializable {
 					game.writeInInfoPanel(game.getGlobal().messages.youreInWaterUntilTheKnees(), null);
 				break;
 			case WATER:
-				boolean hasMetallic = false;
-				final RNG stable = game.getStableRNG();
-				boolean rust = false;
-				final IMessages msgs = game.getGlobal().messages;
-				final Inventory inventory = ae.getInventory();
-				for (Item item : inventory.getAll()) {
-					final boolean m = item.isMetallic();
-					if (m) {
-						hasMetallic |= true;
-						/* 1/15 chance to get rusty */
-						if (item.eligibleToReceiveRunics() && stable.nextInt(15) == 0) {
-							final Item novel = item
-									.addRunics(new IRunics.Impl(new IRunic.Impl(-1, RunicKind.VANILLA)));
-							inventory.replace(item, novel);
-							rust |= true;
-							if (player) {
-								final IColoredString<T> cs = IColoredString.Impl.create(
-										msgs.yourItemRusts(item), game.getColorCenter().getMessagesRedish());
-								game.writeInInfoPanel(cs);
+				if (player) {
+					boolean hasMetallic = false;
+					final RNG stable = game.getStableRNG();
+					boolean rust = false;
+					final IMessages msgs = game.getGlobal().messages;
+					final Inventory inventory = ae.getInventory();
+					for (Item item : inventory.getAll()) {
+						final boolean m = item.isMetallic();
+						if (m) {
+							hasMetallic |= true;
+							/* 1/15 chance to get rusty */
+							if (item.eligibleToReceiveRunics() && stable.nextInt(15) == 0) {
+								final Item novel = item
+										.addRunics(new IRunics.Impl(new IRunic.Impl(-1, RunicKind.VANILLA)));
+								inventory.replace(item, novel);
+								rust |= true;
+								if (player) {
+									final IColoredString<T> cs = IColoredString.Impl.create(
+											msgs.yourItemRusts(item),
+											game.getColorCenter().getMessagesRedish());
+									game.writeInInfoPanel(cs);
+								}
 							}
 						}
 					}
-				}
 
-				if (player && !onWaterBefore) {
-					/* Not on water before and on water now */
-					/*
-					 * If 'rust' is set, an item rusted already; no need to tell
-					 * the warning
-					 */
-					game.writeInInfoPanel(msgs.youStartSwimming(hasMetallic && !rust), null);
+					if (!onWaterBefore) {
+						/* Not on water before and on water now */
+						/*
+						 * If 'rust' is set, an item rusted already; no need to
+						 * tell the warning
+						 */
+						game.writeInInfoPanel(msgs.youStartSwimming(hasMetallic && !rust), null);
+					}
 				}
 				break;
 			}

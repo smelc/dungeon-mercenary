@@ -122,17 +122,6 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	public static class Util {
 
 		/**
-		 * Make {@code elements} a group.
-		 * 
-		 * @param elements
-		 */
-		public static void group(Collection<? extends IAnimateElement> elements) {
-			final IGroup group = new IGroup.Impl(elements);
-			for (IAnimateElement element : elements)
-				element.setGroup(group);
-		}
-
-		/**
 		 * Stops {@code ae}'s charge, if relevant.
 		 * 
 		 * @param ae

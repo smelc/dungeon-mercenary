@@ -4,12 +4,15 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.group.IGroup;
+import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 
 import squidpony.SquidTags;
@@ -31,6 +34,8 @@ public interface IMonsterGenerator {
 	 */
 	public Collection<IAnimateElement> getMonsters(RNG stable, int nb);
 
+	public void groupify(RNG stable, Collection<IAnimateElement> monsters);
+
 	/**
 	 * @author smelC
 	 */
@@ -42,9 +47,63 @@ public interface IMonsterGenerator {
 			this.mf = mf;
 		}
 
+		@Override
+		public void groupify(RNG stable, Collection<IAnimateElement> monsters) {
+			defaultGroupify(stable, monsters);
+		}
+
 		protected MonsterAIState createMAS(boolean sleeping) {
 			return new MonsterAIState(
 					sleeping ? MonsterAIState.State.SLEEPING : MonsterAIState.State.WANDERING);
+		}
+
+		public static void defaultGroupify(RNG stable, Collection<IAnimateElement> monsters) {
+			final EnumMap<GroupKind, Set<IAnimateElement>> kind2Candidates = new EnumMap<>(GroupKind.class);
+			for (IAnimateElement ae : monsters) {
+				final MKind mkind = ae.getMonsterKind();
+				final GroupKind gk = mkind.getGroupKind();
+				if (gk == null)
+					continue;
+				Set<IAnimateElement> set = kind2Candidates.get(gk);
+				if (set == null) {
+					set = new HashSet<>(4);
+					kind2Candidates.put(gk, set);
+				}
+				assert set != null;
+				set.add(ae);
+			}
+			nextGroupKind: for (GroupKind key : kind2Candidates.keySet()) {
+				final Set<IAnimateElement> set = kind2Candidates.get(key);
+				final int min = key.getMinSize();
+				final int max = key.getMaxSize();
+				final int proba = key.getProbability();
+				while (true) {
+					final int sz = set.size();
+					if (sz < min)
+						/* Not enough monsters to build a group */
+						break;
+					if (0 < stable.nextInt(proba))
+						continue nextGroupKind;
+					/* Let's build a group */
+					final int gsz = Math.min(sz, stable.between(min, max + 1));
+					assert gsz <= sz;
+					assert min <= gsz;
+					assert gsz <= max;
+					final Set<IAnimateElement> sub = new HashSet<>(gsz);
+					final Iterator<IAnimateElement> it = set.iterator();
+					int nb = 0;
+					while (it.hasNext() && nb < gsz) {
+						final IAnimateElement next = it.next();
+						sub.add(next);
+						it.remove();
+					}
+					final IGroup group = new IGroup.Impl(sub);
+					for (IAnimateElement ae : sub)
+						ae.setGroup(group);
+					Global.logIfDebug(SquidTags.GENERATION,
+							"Created a " + key + " with " + sub.size() + " members");
+				}
+			}
 		}
 	}
 
@@ -245,6 +304,11 @@ public interface IMonsterGenerator {
 			return result;
 		}
 
+		@Override
+		public void groupify(RNG stable, Collection<IAnimateElement> monsters) {
+			/* Nothing to do: cannot groupify a single monster */
+		}
+
 		protected abstract IAnimateElement getMonster(RNG stable);
 
 	}
@@ -270,6 +334,11 @@ public interface IMonsterGenerator {
 			result.addAll(firsts);
 			result.addAll(snds);
 			return result;
+		}
+
+		@Override
+		public void groupify(RNG stable, Collection<IAnimateElement> monsters) {
+			IMonsterGenerator.Skeleton.defaultGroupify(stable, monsters);
 		}
 
 	}

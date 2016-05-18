@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 
 /**
@@ -21,6 +22,58 @@ public interface IGroup extends Serializable {
 	 *         dead}.
 	 */
 	public Set<IAnimateElement> getMembers();
+
+	/**
+	 * @author smelC
+	 */
+	public static enum GroupKind {
+		GOBLIN_GROUP, ORC_GROUP, RAT_GROUP;
+
+		/**
+		 * @return The minimum size of a group of this kind (inclusive)
+		 */
+		public int getMinSize() {
+			switch (this) {
+			case GOBLIN_GROUP:
+			case RAT_GROUP:
+				return 4;
+			case ORC_GROUP:
+				return 3;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		/**
+		 * @return The maximum size of a group of this kind (inclusive)
+		 */
+		public int getMaxSize() {
+			switch (this) {
+			case GOBLIN_GROUP:
+			case RAT_GROUP:
+				return 9;
+			case ORC_GROUP:
+				return 6;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		/**
+		 * @return On how many to roll (excluded), and have a group at {@code 0}
+		 *         .
+		 */
+		public int getProbability() {
+			switch (this) {
+			case GOBLIN_GROUP:
+			case RAT_GROUP:
+				/* 1/3 chance */
+				return 3;
+			case ORC_GROUP:
+				/* 1/4 chance */
+				return 4;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+	}
 
 	/**
 	 * @author smelC

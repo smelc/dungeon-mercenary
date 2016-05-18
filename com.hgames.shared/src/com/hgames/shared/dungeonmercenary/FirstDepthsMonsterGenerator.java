@@ -1,16 +1,21 @@
 package com.hgames.shared.dungeonmercenary;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+import com.hgames.shared.Global;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.group.IGroup;
+import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 
+import squidpony.SquidTags;
 import squidpony.squidmath.RNG;
 
 /**
@@ -39,7 +44,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 	public static IMonsterGenerator create(final MonstersFactory mf, int depth) {
 		switch (depth) {
 		case Level.STARTING_DEPTH + 1:
-			return new FirstDepthsMonsterGenerator(mf, 3, 3, 50, 6, 1, 1, 0, 0, 1);
+			return new FirstDepthsMonsterGenerator(mf, 3, 3, 0, 6, 1, 1, 0, 0, 1);
 		case Level.STARTING_DEPTH + 2:
 			return new FirstDepthsMonsterGenerator(mf, 3, 3, 1, 4, 2, 1, 0, 1, 2);
 		case Level.STARTING_DEPTH + 3: {
@@ -96,6 +101,11 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 	}
 
 	@Override
+	public void groupify(RNG stable, Collection<IAnimateElement> monsters) {
+		/* Nothing to do, groupification is handed during generation */
+	}
+
+	@Override
 	protected List<IAnimateElement> generate(RNG detail, int idx, int nb, boolean sleeping) {
 		if (nb <= 0) {
 			if (nb == 0)
@@ -134,7 +144,10 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 				if (detail.nextInt(3) < goblinLeaderProba)
 					result.add(mf.createMonster(MKind.GOBLIN_LEADER, sleep));
 
-				IAnimateElement.Util.group(result);
+				final IGroup group = new IGroup.Impl(result);
+				for (IAnimateElement element : result)
+					element.setGroup(group);
+				logGroupCreation(group, GroupKind.GOBLIN_GROUP);
 				return result;
 			}
 		}
@@ -159,7 +172,10 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 				if (detail.nextInt(3) < ratLeaderProba)
 					result.add(mf.createMonster(MKind.RAT_LEADER, sleep));
 
-				IAnimateElement.Util.group(result);
+				final IGroup group = new IGroup.Impl(result);
+				for (IAnimateElement element : result)
+					element.setGroup(group);
+				logGroupCreation(group, GroupKind.RAT_GROUP);
 
 				return result;
 			}
@@ -191,4 +207,8 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 		return detail.nextInt(3) == 0;
 	}
 
+	private static void logGroupCreation(IGroup g, GroupKind gk) {
+		Global.logIfDebug(SquidTags.GENERATION,
+				"Created a " + gk + " with " + g.getMembers().size() + " members");
+	}
 }

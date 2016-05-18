@@ -1898,6 +1898,7 @@ public class Level<T> implements Serializable {
 		final IMonsterGenerator monsterGenerator = lg.getMonsterGenerator(depth);
 		final Set<IAnimateElement> monstersToPut = new HashSet<>(
 				monsterGenerator.getMonsters(stable, lg.getNumberOfMonsters(depth)));
+		monsterGenerator.groupify(stable, monstersToPut);
 		final Set<IAnimateElement> result = new HashSet<>(monstersToPut.size());
 		/*
 		 * I don't cache the grid's map, because it is muted within the loop.

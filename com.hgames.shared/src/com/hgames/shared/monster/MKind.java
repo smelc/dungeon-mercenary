@@ -3,6 +3,7 @@ package com.hgames.shared.monster;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
+import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.monster.IGuardable.GuardableKind;
 
 /**
@@ -199,6 +200,36 @@ public enum MKind {
 		case URUK_HAI:
 		case WHITE_SPIDER:
 			return false;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public GroupKind getGroupKind() {
+		switch (this) {
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case CHAOS_DOG:
+		case GREEN_BABY_DRAGON:
+		case KOBOLD:
+		case MUD_GOLEM:
+		case PINK_SPIDER:
+		case PLAYER:
+		case SKELETON:
+		case WHITE_SPIDER:
+			return null;
+		case GOBLIN:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+			return GroupKind.GOBLIN_GROUP;
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case URUK_HAI:
+			return GroupKind.ORC_GROUP;
+		case RAT:
+		case RAT_LEADER:
+			return GroupKind.RAT_GROUP;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
