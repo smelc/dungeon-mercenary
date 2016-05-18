@@ -58,7 +58,8 @@ public class EnglishRunicsDescription {
 					/* 'eligible' has 'r' already. */
 					if (!rVanilla) {
 						result.addText("Your ");
-						result.addText(encloser.messages.en_presentItemUsingType(eligible));
+						result.addColoredText(encloser.messages.en_presentItemUsingType(eligible),
+								getNextDifferentColor());
 						result.addText(" is already enchanted with a runic of ");
 						result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
 						result.addText(" which has ");

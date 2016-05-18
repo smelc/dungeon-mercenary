@@ -298,9 +298,10 @@ public interface IRunics extends Serializable {
 		public String toString() {
 			switch (runics.size()) {
 			case 0:
-				return "[]";
+				return "{}";
 			case 1:
-				return runics.get(0).toString();
+				return "{" + runics.keySet().iterator().next() + "->"
+						+ runics.values().iterator().next().toString() + "}";
 			default:
 				return runics.toString();
 			}

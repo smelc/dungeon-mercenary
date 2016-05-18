@@ -39,7 +39,7 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 	public static IMonsterGenerator create(final MonstersFactory mf, int depth) {
 		switch (depth) {
 		case Level.STARTING_DEPTH + 1:
-			return new FirstDepthsMonsterGenerator(mf, 3, 3, 0, 6, 1, 1, 0, 0, 1);
+			return new FirstDepthsMonsterGenerator(mf, 3, 3, 50, 6, 1, 1, 0, 0, 1);
 		case Level.STARTING_DEPTH + 2:
 			return new FirstDepthsMonsterGenerator(mf, 3, 3, 1, 4, 2, 1, 0, 1, 2);
 		case Level.STARTING_DEPTH + 3: {

@@ -124,15 +124,19 @@ public class MonsterAIState implements AIState {
 	 * @param prefix
 	 * @return Whether the prefix was useful.
 	 */
-	public boolean addPathPrefix(Collection<? extends Coord> prefix) {
+	public boolean addPathPrefix(List<? extends Coord> prefix) {
+		final int psz = prefix.size();
+		if (psz == 0)
+			return false;
 		if (path == null || path.isEmpty()) {
 			path = new LinkedList<Coord>(prefix);
-			return !prefix.isEmpty();
+			return true;
 		} else {
-			for (Coord in : prefix) {
-				if (path.contains(in))
-					return false;
-			}
+			final Coord lastNew = prefix.get(psz - 1);
+			final Coord firstOld = path.get(0);
+			if (lastNew.equals(firstOld))
+				/* Prefixing worked beautifully */
+				path.removeFirst();
 			final List<Coord> save = path;
 			path = new LinkedList<Coord>(prefix);
 			path.addAll(save);
@@ -257,7 +261,28 @@ public class MonsterAIState implements AIState {
 
 	@Override
 	public String toString() {
-		return "ai: " + state.toString().toLowerCase();
+		final StringBuilder buf = new StringBuilder("ai: " + state.toString().toLowerCase());
+		switch (state) {
+		case GUARDING:
+			final Coord guarded = getGuarded();
+			buf.append(" " + guarded.x + "," + guarded.y);
+			break;
+		case HUNTING:
+			final IAnimateElement hunted = getHunted();
+			if (hunted != null) {
+				final Coord coord = hunted.toCoord();
+				buf.append(" " + coord.x + "," + coord.y);
+			}
+			break;
+		case SLEEPING:
+			break;
+		case WANDERING:
+			final Coord end = getPathEnd();
+			if (end != null)
+				buf.append(" to " + end.x + "," + end.y);
+			break;
+		}
+		return buf.toString();
 	}
 
 	/**

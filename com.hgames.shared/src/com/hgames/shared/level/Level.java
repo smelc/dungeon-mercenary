@@ -295,10 +295,6 @@ public class Level<T> implements Serializable {
 	}
 
 	private void fillBGColorsAndWalkablesAndStairsAndPerlin(RNG stable) throws UnbuildableLevel {
-		/*
-		 * Let's fill the background. This code handles background colors that
-		 * do not change. Colors that change are done in Game::putMaps(boolean).
-		 */
 		final ILevelColors<T> colors = colorCenter.getLevelColors();
 
 		final IStackedGridElements[][] map = grid.map;

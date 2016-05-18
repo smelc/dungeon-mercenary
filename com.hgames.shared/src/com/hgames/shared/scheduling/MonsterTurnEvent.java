@@ -10,6 +10,7 @@ import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Set;
 
+import com.hgames.shared.AIState;
 import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
 import com.hgames.shared.Game;
@@ -25,10 +26,12 @@ import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.group.IGroup;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
+import com.hgames.shared.monster.MonsterAIState.State;
 import com.hgames.shared.team.ITeam;
 
 import squidpony.squidai.DijkstraMap;
@@ -223,9 +226,10 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		final Queue<Coord> path = getAStarSearch(level).path(monster.getX(), monster.getY(), target.x,
 				target.y);
 		// assert pathAvoidWalls(level, path.toArray());
-		if (path == null || path.isEmpty())
+		if (path == null || path.isEmpty()) {
 			/* Beuh, stuck */
 			return;
+		}
 		mas.setWandering(path);
 
 		tryWander(level, mas, true);
@@ -592,12 +596,21 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		if (current == null)
 			/* Weird */
 			return null;
-		final boolean waterborne = monster.getMonsterKind().isWaterborn();
-		return game.getGlobal().detailRNG.getRandomElement(current.getMonstersWalkables(waterborne));
+		final Coord gtarget = getWanderingTarget(monster.getGroup());
+		if (gtarget == null) {
+			final boolean waterborn = monster.getMonsterKind().isWaterborn();
+			return game.getGlobal().detailRNG.getRandomElement(current.getMonstersWalkables(waterborn));
+		} else
+			/* Take target from group */
+			return gtarget;
 	}
 
 	protected/* @Nullable */IAnimateElement chooseFreshHuntingTarget0(Level<?> level) {
 		final Coord start = monster.toCoord();
+		final IAnimateElement gtarget = getHuntingTarget(monster.getGroup());
+		if (gtarget != null)
+			/* Take target from group */
+			return gtarget;
 		final Intelligence intel = monster.getRace().getIntelligence();
 		switch (intel) {
 		case DUMB: {
@@ -614,7 +627,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			return td == null ? null : td.target;
 		}
 		}
-		throw new IllegalStateException("Unmatched value: " + intel);
+		throw Utils.newUnmatchedISE(intel);
 	}
 
 	/**
@@ -842,6 +855,76 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			return false;
 
 		return level.grid.calculateLOS(viewer, target);
+	}
+
+	private /* @Nullable */ IAnimateElement getHuntingTarget(/* @Nullable */ IGroup g) {
+		if (g == null)
+			return null;
+		final Set<IAnimateElement> members = g.getMembers();
+		for (IAnimateElement member : members) {
+			if (member.isDead())
+				continue;
+			final AIState ais = member.getAIState();
+			if (ais instanceof MonsterAIState) {
+				final MonsterAIState mas = (MonsterAIState) ais;
+				final State mass = mas.getState();
+				if (mass == null)
+					continue;
+				switch (mass) {
+				case GUARDING:
+				case WANDERING:
+				case SLEEPING:
+					continue;
+				case HUNTING:
+					final IAnimateElement hunted = mas.getHunted();
+					if (hunted != null)
+						return hunted;
+					continue;
+				}
+				throw Utils.newUnmatchedISE(mass);
+			}
+		}
+		return null;
+	}
+
+	private /* @Nullable */ Coord getWanderingTarget(/* @Nullable */ IGroup g) {
+		if (g == null)
+			return null;
+		final Set<IAnimateElement> members = g.getMembers();
+		for (IAnimateElement member : members) {
+			if (member.isDead())
+				continue;
+			final AIState ais = member.getAIState();
+			if (ais instanceof MonsterAIState) {
+				final MonsterAIState mas = (MonsterAIState) ais;
+				final State mass = mas.getState();
+				if (mass == null)
+					continue;
+				switch (mass) {
+				case GUARDING:
+				case HUNTING:
+				case SLEEPING:
+					continue;
+				case WANDERING:
+					final Coord end = mas.getPathEnd();
+					/* 'rhs': avoid getting stuck in packs */
+					if (end != null && !oneOfThemIsAt(members, end)) {
+						return end;
+					}
+					continue;
+				}
+				throw Utils.newUnmatchedISE(mass);
+			}
+		}
+		return null;
+	}
+
+	private static boolean oneOfThemIsAt(Iterable<? extends IAnimateElement> aes, Coord c) {
+		for (IAnimateElement ae : aes) {
+			if (ae.toCoord().equals(c))
+				return true;
+		}
+		return false;
 	}
 
 	/**
