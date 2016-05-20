@@ -181,6 +181,20 @@ public interface IColor extends Serializable {
 			return new Impl(red, green, blue, alpha);
 		}
 
+		public static IColor clampedAddition(IColor c, int r, int g, int b, int alpha) {
+			return new IColor.Impl(clampComponent(c.getRed() + r), clampComponent(c.getGreen() + g),
+					clampComponent(c.getBlue() + b), clampComponent(c.getAlpha() + alpha));
+		}
+
+		public static int clampComponent(int i) {
+			if (i < 0)
+				return 0;
+			else if (255 < i)
+				return 255;
+			else
+				return i;
+		}
+
 		@Override
 		public int getRed() {
 			return red;

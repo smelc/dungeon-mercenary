@@ -585,6 +585,10 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 				return 0 < getLevel(TemporaryEffectKind.TELEPATHY);
 		}
 
+		public boolean isOnFire() {
+			return 0 < getLevel(TemporaryEffectKind.ON_FIRE);
+		}
+
 		public boolean hasEffect(TemporaryEffectKind tek) {
 			return 0 < getLevel(tek);
 		}

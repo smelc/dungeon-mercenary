@@ -41,6 +41,8 @@ public interface IColorProvider {
 		COMBINED,
 		/** The kind identifying {@link LiquidOrPlant}. */
 		LIQUID_OR_PLANT,
+		/** The kind identifying {@code FireColorProvider}. */
+		FIRE,
 		/** The kind identifying {@code IGridElement}. */
 		GRID_ELEMENT,
 		/** A kind identifying {@code Item} */

@@ -12,6 +12,7 @@ import java.util.Set;
 import com.hgames.shared.Global;
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.FireColorProvider;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
@@ -177,6 +178,8 @@ public interface IStackedGridElements extends Serializable {
 		/** Whether this is a door. */
 		protected IDoorStatus doorStatus;
 
+		protected /* @Nullable */ FireStatus fireStatus;
+
 		protected final/* @Nullable */IAnimateElement rider;
 		protected final/* @Nullable */IAnimateElement walker;
 		protected final/* @Nullable */ItemOrTrap onFloor;
@@ -192,7 +195,7 @@ public interface IStackedGridElements extends Serializable {
 		 * An instance containing nothing, that hasn't been seen by any team.
 		 */
 		public Stackable(IDoorStatus ids) {
-			this(null, null, null, null, null, ids);
+			this(null, null, null, null, null, ids, null);
 		}
 
 		/**
@@ -200,7 +203,7 @@ public interface IStackedGridElements extends Serializable {
 		 * isn't a door.
 		 */
 		public Stackable(LiquidOrPlant lop) {
-			this(null, null, null, null, lop, IDoorStatus.Impl.NO_DOOR);
+			this(null, null, null, null, lop, IDoorStatus.Impl.NO_DOOR, null);
 		}
 
 		/**
@@ -215,8 +218,9 @@ public interface IStackedGridElements extends Serializable {
 		 */
 		private Stackable(/* @Nullable */ IAnimateElement onWalker, /* @Nullable */IAnimateElement walking,
 				/* @Nullable */ ItemOrTrap onFloor, /* @Nullable */IAnimateElement below,
-				/* @Nullable */LiquidOrPlant lop, IDoorStatus ids) {
+				/* @Nullable */LiquidOrPlant lop, IDoorStatus ids, /* @Nullable */ FireStatus fs) {
 			this.doorStatus = ids;
+			this.fireStatus = fs;
 
 			this.rider = onWalker;
 			this.walker = walking;
@@ -278,25 +282,32 @@ public interface IStackedGridElements extends Serializable {
 
 		@Override
 		public boolean canPutWalker(boolean waterborn) {
-			if (getWalker() == null && /* should be true */getRider() == null && getOnFloor() == null) {
-				switch (getTerrainKind()) {
-				case DOOR:
-				case EMPTY:
-				case GRASS:
-				case SHALLOW_WATER:
-					return !waterborn;
-				case WATER:
-					return waterborn;
-				case WALL:
-				case ALTAR:
-				case CHEST:
-				case STAIR_DOWN:
-				case STAIR_UP:
-					return false;
-				}
-				throw Utils.newUnmatchedISE(getTerrainKind());
-			} else
+			if (getWalker() != null)
 				return false;
+			if (getRider() != null)
+				/* Should be true */
+				return false;
+			if (getOnFloor() != null)
+				return false;
+			if (fireStatus != null)
+				return false;
+
+			switch (getTerrainKind()) {
+			case DOOR:
+			case EMPTY:
+			case GRASS:
+			case SHALLOW_WATER:
+				return !waterborn;
+			case WATER:
+				return waterborn;
+			case WALL:
+			case ALTAR:
+			case CHEST:
+			case STAIR_DOWN:
+			case STAIR_UP:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(getTerrainKind());
 		}
 
 		public boolean containsVisibleEnemyOf(ITeam t) {
@@ -318,12 +329,12 @@ public interface IStackedGridElements extends Serializable {
 			final IStackedGridElements.Stackable result;
 			if (walker == null)
 				/* Add 'e' as walker */
-				result = new Stackable(rider, e, onFloor, below, lop, doorStatus);
+				result = new Stackable(rider, e, onFloor, below, lop, doorStatus, fireStatus);
 			else {
 				if (rider != null)
 					throw new IllegalStateException("Trying to set two riders on the same location");
 				/* Add 'e' as rider */
-				result = new Stackable(e, walker, onFloor, below, lop, doorStatus);
+				result = new Stackable(e, walker, onFloor, below, lop, doorStatus, fireStatus);
 			}
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
@@ -388,7 +399,8 @@ public interface IStackedGridElements extends Serializable {
 				b = below;
 			}
 
-			final IStackedGridElements.Stackable result = new Stackable(r, w, o, b, lop, doorStatus);
+			final IStackedGridElements.Stackable result = new Stackable(r, w, o, b, lop, doorStatus,
+					fireStatus);
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
 			result.setBloodSpatterLevel(bloodSpatter);
@@ -410,7 +422,7 @@ public interface IStackedGridElements extends Serializable {
 				boolean onFloor, boolean belowFloor) {
 			final IStackedGridElements.Stackable result = new Stackable(rider ? null : this.rider,
 					walker ? null : this.walker, onFloor ? null : this.onFloor,
-					belowFloor ? null : this.below, lop, doorStatus);
+					belowFloor ? null : this.below, lop, doorStatus, fireStatus);
 			result.setBloodSpatterLevel(bloodSpatter);
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
@@ -462,6 +474,22 @@ public interface IStackedGridElements extends Serializable {
 			return doorStatus;
 		}
 
+		/**
+		 * @return {@code null} if not burning
+		 */
+		public /* @Nullable */ FireStatus getFireStatus() {
+			return fireStatus;
+		}
+
+		public void turnFire(boolean onOrOff) {
+			if (onOrOff) {
+				if (fireStatus == null)
+					fireStatus = new FireStatus();
+				/* else on fire already */
+			} else
+				fireStatus = null;
+		}
+
 		@Override
 		public /* @Nullable */LiquidOrPlant getLiquidOrPlant() {
 			return lop;
@@ -488,6 +516,9 @@ public interface IStackedGridElements extends Serializable {
 		public char toDraw(IGridConfiguration gc) {
 			final Object o = toDraw();
 			if (o == null) {
+				if (fireStatus != null)
+					/* On fire */
+					return Constants.FIRE;
 				if (lop == null)
 					return doorStatus.isDoor() ? Constants.DOOR : gc.getEmpty();
 				switch (lop.kind) {
@@ -542,6 +573,8 @@ public interface IStackedGridElements extends Serializable {
 
 			final Object o = toDraw();
 			if (o == null) {
+				if (fireStatus != null)
+					return FireColorProvider.INSTANCE;
 				if (lop != null && 0 < bloodSpatter) {
 					/* Need to combine */
 					return new IColorProvider.Combination(lop,

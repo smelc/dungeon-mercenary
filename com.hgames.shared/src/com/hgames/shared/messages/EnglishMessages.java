@@ -461,10 +461,10 @@ public class EnglishMessages implements IMessages {
 				return "You put your falchion in its sheath.";
 			case AXE:
 			case GREAT_AXE:
-				return "You put your " + (wk == WeaponKind.GREAT_AXE ? "great " : "") + "axe on you back.";
+				return "You put your " + en_presentItemUsingType(w) + " on you back.";
 			case HAMMER:
 			case WARHAMMER:
-				return "You strap your " + (wk == WeaponKind.WARHAMMER ? "war" : "") + "hammer to your side.";
+				return "You strap your " + en_presentItemUsingType(w) + " to your side.";
 			case MONSTER_ONLY:
 				/* Should not happen */
 				return "You cut your claws.";
@@ -1522,6 +1522,8 @@ public class EnglishMessages implements IMessages {
 			return "colorblind";
 		case PARALYSIS:
 			return "paralysis";
+		case ON_FIRE:
+			return "burning";
 		case POISON:
 			return "poison";
 		case PROTECTION:
@@ -1553,7 +1555,7 @@ public class EnglishMessages implements IMessages {
 	String en_presentWeaponKind(IWeapon.WeaponKind wkind) {
 		switch (wkind) {
 		case AXE:
-			return "axe";
+			return "small axe";
 		case DAGGER:
 			return "dagger";
 		case FALCHION:

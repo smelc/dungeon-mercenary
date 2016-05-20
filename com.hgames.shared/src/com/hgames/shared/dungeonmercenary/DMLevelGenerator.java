@@ -18,6 +18,7 @@ import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IItemGenerator;
+import com.hgames.shared.level.IQuest.QuestKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
@@ -57,8 +58,16 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public ILevelColors.Builder getGridColors(int depth) {
+		/*
+		 * If this is changed, do not forget to change
+		 * GreyCastleGridColors.{START,END}_DEPTH
+		 */
 		if (depth <= 4)
 			return new GreyCastleGridColors();
+		/*
+		 * If this is changed, do not forget to change
+		 * UndeadDesolationGridColors.{START,END}_DEPTH
+		 */
 		else if (depth == 5)
 			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 1, new GreyCastleGridColors(),
 					1);
@@ -76,7 +85,6 @@ public class DMLevelGenerator implements LevelGenerator {
 					+ "::getGridColors(depth=" + depth + "). Defaulting to start theme (depth 1).");
 			return getGridColors(1);
 		}
-
 	}
 
 	@Override
@@ -215,7 +223,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		switch (mk) {
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
-			return depth <= 6;
+			return true;
 		case BLACK_SPIDER:
 		case CHAOS_DOG:
 		case GOBLIN:
@@ -239,4 +247,54 @@ public class DMLevelGenerator implements LevelGenerator {
 		throw Utils.newUnmatchedISE(mk);
 	}
 
+	@Override
+	public boolean forceOneQuest(int depth, QuestKind qk) {
+		if (depth == 3) {
+			switch (qk) {
+			case BUST_CAMP:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(qk);
+		} else
+			return false;
+	}
+
+	@Override
+	public int questProbability(int depth, QuestKind qk) {
+		switch (qk) {
+		case BUST_CAMP:
+			/*
+			 * Recall that this probability is already conditioned by the
+			 * probability of groups.
+			 */
+			switch (ColorThemeKind.of(depth)) {
+			case GREY_CASTLE:
+			case MUD:
+				/* 1/2 */
+				return 2;
+			case UNDEAD_DESOLATION:
+			case LAST_LEVEL:
+				/* None */
+				return -1;
+			}
+			throw Utils.newUnmatchedISE(ColorThemeKind.of(depth));
+		}
+		throw Utils.newUnmatchedISE(qk);
+	}
+
+	private static enum ColorThemeKind {
+		GREY_CASTLE, UNDEAD_DESOLATION, MUD, LAST_LEVEL;
+
+		static ColorThemeKind of(int depth) {
+			if (depth <= GreyCastleGridColors.END_DEPTH)
+				return GREY_CASTLE;
+			else if (depth <= UndeadDesolationGridColors.END_DEPTH)
+				return UNDEAD_DESOLATION;
+			else if (depth <= MudColors.END_DEPTH)
+				return MUD;
+			else
+				return LAST_LEVEL;
+		}
+
+	}
 }

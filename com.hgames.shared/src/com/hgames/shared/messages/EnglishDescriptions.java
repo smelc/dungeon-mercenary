@@ -23,7 +23,6 @@ import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.IWeaponDamage;
-import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.Potion;
@@ -454,7 +453,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append(messages.en_presentWeaponKind(wk), POSITIVE);
 		switch (wk) {
 		case AXE:
-			buf.append("is perfect to deal with groups of monsters. When you swing it, ", null);
+			buf.append(" is perfect to deal with groups of monsters. When you swing it, ", null);
 			buf.append("you hit all adjacent enemies", POSITIVE);
 			buf.append(" at once!", null);
 			break;
@@ -680,7 +679,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" different runics. Every runic can trigger when ", null);
 			if (armorOrShield) {
 				buf.append("your armor", null);
-				buf.append(" is hit", DAMAGES);
+				buf.append(" blocks a hit", DAMAGES);
 				buf.append(".", null);
 			} else {
 				buf.append("you parry a blow", POSITIVE);
@@ -721,25 +720,26 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 	}
 
-	void describeRunic(Item item, IColoredString<IColor> buf, RunicKind nonVanilla, int level,
+	void describeRunic(ItemWithRunics item, IColoredString<IColor> buf, RunicKind nonVanilla, int level,
 			String boostIntro) {
+		final boolean attack = item.getIWRKind().isAttack();
 		switch (nonVanilla) {
 		case FORCE: {
-			describeForce(buf, level, false, boostIntro);
+			describeForce(buf, level, attack, boostIntro);
 			break;
 		}
 		case LIGHTNING:
-			describeLightning(buf, level, false, boostIntro);
+			describeLightning(buf, level, attack, boostIntro);
 			break;
 		case PARALYSIS: {
-			describeParalysis(buf, level, false, boostIntro);
+			describeParalysis(buf, level, attack, boostIntro);
 			break;
 		}
 		case POISON:
-			describePoison(buf, level, false, boostIntro);
+			describePoison(buf, level, attack, boostIntro);
 			break;
 		case QUIETUS: {
-			describeQuietus(buf, false);
+			describeQuietus(buf, attack);
 			break;
 		}
 		case DRAGON_SLAYING:
@@ -749,7 +749,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			describeSlaying(buf, nonVanilla, item, level, boostIntro);
 			break;
 		case VAMPIRISM:
-			describeVampirism(buf, level, false);
+			describeVampirism(buf, level, attack);
 			break;
 		case VANILLA:
 			Global.log(Tags.DESCS, "Unexpectedly seeing the vanilla runic in " + getClass().getSimpleName()
@@ -801,11 +801,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	 * @param item
 	 *            The item considered.
 	 */
-	private void describeSlaying(IColoredString<IColor> buf, RunicKind nonVanilla, Item item, int level,
-			String boostIntro) {
+	private void describeSlaying(IColoredString<IColor> buf, RunicKind nonVanilla, ItemWithRunics item,
+			int level, String boostIntro) {
 		buf.append("if the ", null);
-		final boolean attackOrDefense = item.getItemKind() == ItemKind.WEAPON;
-		buf.append(attackOrDefense ? "attacked monster" : "attacker", null);
+		final boolean attackOrDefense = item.getIWRKind().isAttack();
+		buf.append(attackOrDefense ? "adversary" : "attacker", null);
 		buf.append(" is a", null);
 		final IColor color = nonVanilla.getColor();
 		if (nonVanilla.isSlaying()) {
@@ -1007,7 +1007,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	private void describeHitProbaFromDefenseBoost(IColoredString<IColor> buf, int totalDefense, int next,
 			boolean armorOrShield, boolean thisOrIt) {
-		final String noun = thisOrIt ? ("this" + (armorOrShield ? "armor" : "shield")) : "it";
+		final String noun = thisOrIt ? ("this " + (armorOrShield ? "armor" : "shield")) : "it";
 		if (totalDefense < next) {
 			buf.append("Boosting " + noun + " would reduce ", null);
 			buf.append("hit probability by ", null);

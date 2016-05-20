@@ -20,6 +20,8 @@ public class MudColors extends ILevelColors.Builder {
 		/* Background of closed doors */
 		addClosedDoorBG(buildOpaque(95, 20, 20));
 
+		addRedCarpetBG(buildOpaque(159, 126, 76));
+
 		grasses.clear();
 		grasses.add(buildOpaque(205, 191, 37));
 		grasses.add(buildOpaque(183, 160, 36));

@@ -96,7 +96,7 @@ public class TemporaryEffect implements Serializable {
 	 * @author smelC
 	 */
 	public static enum TemporaryEffectKind {
-		BLOOD_LUST, FURY, MONOCHROMATISM, PARALYSIS, PROTECTION, POISON, TELEPATHY;
+		BLOOD_LUST, FURY, MONOCHROMATISM, ON_FIRE, PARALYSIS, PROTECTION, POISON, TELEPATHY;
 
 		public int getDuration() {
 			switch (this) {
@@ -107,6 +107,7 @@ public class TemporaryEffect implements Serializable {
 			case TELEPATHY:
 				return 50;
 			case BLOOD_LUST:
+			case ON_FIRE:
 			case PROTECTION:
 			case PARALYSIS:
 			case POISON:
@@ -124,11 +125,16 @@ public class TemporaryEffect implements Serializable {
 			case BLOOD_LUST:
 			case FURY:
 			case TELEPATHY:
+			case ON_FIRE:
 			case PROTECTION:
 				return false;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
+
+		public static final IColor FIRE_COLOR = new IColor.Impl(255, 63, 0, 125);
+
+		private static final IColor MONOCHROMATISM_COLOR = new IColor.Impl(43, 43, 43);
 
 		public /* @Nullable */ IColor toColor(int level) {
 			if (level == 0)
@@ -141,11 +147,12 @@ public class TemporaryEffect implements Serializable {
 			case PROTECTION:
 				return null;
 			case FURY:
-				base = PotionKind.FURY.toIColor(); // new IColor.Impl(255, 0, 0,
-													// 0);
+				base = PotionKind.FURY.toIColor();
 				break;
 			case MONOCHROMATISM:
-				return new IColor.Impl(43, 43, 43);
+				return MONOCHROMATISM_COLOR;
+			case ON_FIRE:
+				return FIRE_COLOR;
 			case PARALYSIS:
 				base = RunicKind.PARALYSIS.getColor();
 				break;

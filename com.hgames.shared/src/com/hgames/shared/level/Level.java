@@ -82,7 +82,6 @@ import squidpony.squidgrid.mapping.Rectangle;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.AStarSearch.SearchType;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.PerlinNoise;
 import squidpony.squidmath.RNG;
 
 /**
@@ -133,8 +132,8 @@ public class Level<T> implements Serializable {
 	protected/* @Nullable */Coord lastBotLeftMapCellDrawn;
 
 	/**
-	 * The value returned by {@link #getLayersToDrawFor(Global, DrawOptions)}.
-	 * Highly mutable.
+	 * The value returned by
+	 * {@link #getLayersToDrawFor(Global, DrawOptions, double)}. Highly mutable.
 	 */
 	protected transient Layers<T> layers;
 
@@ -176,6 +175,13 @@ public class Level<T> implements Serializable {
 	 * {@link #createNewMonsterLessGrid(RNG, RNG, IGridConfiguration, double)}
 	 */
 	protected transient Set<Coord> waterPerlinAffectedCells = new HashSet<Coord>(32);
+
+	/**
+	 * Computed by
+	 * {@link #placeMonsters(LevelPlacement, RNG, RNG, LevelGenerator, IItemGenerator, GeneratedMap)}
+	 * .
+	 */
+	protected transient Set<Coord> firePerlinAffectedCells = new HashSet<Coord>(4);
 
 	/** Filled in {@code placeAltars} */
 	protected final List<AltarAffectedPerlinCells> altarAffectedPerlinCells = new ArrayList<>(2);
@@ -275,12 +281,14 @@ public class Level<T> implements Serializable {
 
 		placeAltars(stable, detail, config, lg.getAltars(), gmap);
 
-		this.monsters = placeMonsters(stable, detail, lg, iig, gmap);
+		final LevelPlacement placement = new LevelPlacement(this, stable, detail);
+
+		this.monsters = placeMonsters(placement, stable, detail, lg, iig, gmap);
 
 		if (lg.placeStartingRack(depth))
 			placeStartingRack(lg, stable, iig);
 
-		final List<Item> placedItems = placeItems(stable, items);
+		final List<Item> placedItems = placement.placeItems(items);
 
 		closeDoors(stable, detail, lg, gmap.pathBetweenStairs, placedItems);
 
@@ -346,7 +354,11 @@ public class Level<T> implements Serializable {
 				case EMPTY:
 				case GRASS:
 					backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
-					monstersWalkables.add(Coord.get(i, j));
+					final Coord coord = Coord.get(i, j);
+					monstersWalkables.add(coord);
+					final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[i][j];
+					if (stack.getFireStatus() != null)
+						firePerlinAffectedCells.add(coord);
 					continue;
 				case STAIR_DOWN:
 				case STAIR_UP:
@@ -390,9 +402,10 @@ public class Level<T> implements Serializable {
 			}
 		}
 
-		perlinAffectedCells = new HashSet<>(
-				waterPerlinAffectedCells.size() + (altarAffectedPerlinCells.size() * 10));
+		perlinAffectedCells = new HashSet<>(waterPerlinAffectedCells.size() + firePerlinAffectedCells.size()
+				+ (altarAffectedPerlinCells.size() * 10));
 		perlinAffectedCells.addAll(waterPerlinAffectedCells);
+		perlinAffectedCells.addAll(firePerlinAffectedCells);
 
 		for (AltarAffectedPerlinCells aapc : altarAffectedPerlinCells)
 			perlinAffectedCells.addAll(aapc.getAffectedCells());
@@ -425,6 +438,7 @@ public class Level<T> implements Serializable {
 		this.monstersWalkables = new ArrayList<Coord>(128);
 		this.waterbornMonstersWalkables = new ArrayList<Coord>(64);
 		this.waterPerlinAffectedCells = new HashSet<Coord>(32);
+		this.firePerlinAffectedCells = new HashSet<Coord>(4);
 		this.perlinAffectedCells = new HashSet<>(48);
 		try {
 			fillBGColorsAndWalkablesAndStairsAndPerlin(stable);
@@ -677,7 +691,7 @@ public class Level<T> implements Serializable {
 		grid.destroy(what, x, y);
 	}
 
-	public/* @Nullable */Layers<T> getLayersToDrawFor(Global global, DrawOptions opts) {
+	public/* @Nullable */Layers<T> getLayersToDrawFor(Global global, DrawOptions opts, double perlinCounter) {
 		if (playersFOV == null) {
 			System.out.println("Cannot put layers when FOV hasn't been computed yet");
 			/* Sorry cannot do */
@@ -710,7 +724,7 @@ public class Level<T> implements Serializable {
 		T light;
 		{
 			/* @Nullable */
-			IColor c = opts.getLighting();
+			IColor c = opts.getLighting(perlinCounter);
 			light = c == null ? transparent : colorCenter.get(c);
 		}
 
@@ -762,7 +776,6 @@ public class Level<T> implements Serializable {
 					}
 					/* Foreground */
 					{
-						layers.symColors[x][y] = colorCenter.getColor(icp);
 						/*
 						 * That's the element to draw if the player is seeing
 						 * it. If he doesn't, we display if it is NOT a monster,
@@ -797,6 +810,12 @@ public class Level<T> implements Serializable {
 							}
 						}
 						layers.symbols[x][y] = fgSym;
+						T symColor = colorCenter.getColor(icp);
+						if (icp != null && icp.getColorProviderKind() == IColorProvider.Kind.FIRE) {
+							/* Apply perlin noise */
+							symColor = Utils.applyNoise(colorCenter, symColor, x, y, perlinCounter);
+						}
+						layers.symColors[x][y] = symColor;
 					}
 					/* The background color */
 					layers.bgColors[x][y] = backgroundColors[mapx][mapy];
@@ -818,10 +837,13 @@ public class Level<T> implements Serializable {
 	}
 
 	/**
+	 * This method only updates data concerning backgrounds. Foreground is done
+	 * in {@link #getLayersToDrawFor(Global, DrawOptions, double)}.
+	 * 
 	 * @param perlinCounter
 	 * @return Whether something was updated.
 	 */
-	public boolean updatePerlinSensitiveData(Global global, double perlinCounter, IAnimateElement player) {
+	public boolean updatePerlinSensitiveBGData(Global global, double perlinCounter, IAnimateElement player) {
 		if (layers == null || playersFOV == null)
 			/* Nothing to do or cannot do */
 			return false;
@@ -926,10 +948,7 @@ public class Level<T> implements Serializable {
 				if (base == null)
 					continue;
 
-				/* Copied from SquidLib's DungeonUtility */
-				final float noise = (float) (PerlinNoise.noise(mapx / 4.0, mapy / 4.0, perlinCounter / 25.0)
-						* 0.1);
-				final T dest = colorCenter.add(base, noise, false);
+				final T dest = Utils.applyNoise(colorCenter, base, mapx, mapy, perlinCounter);
 				backgroundColors[mapx][mapy] = dest;
 				changes++;
 			}
@@ -1031,18 +1050,18 @@ public class Level<T> implements Serializable {
 
 	/**
 	 * @param c
-	 * @return The monster guarding {@code c}, if any.
+	 * @return Whether a monster is guaading {@code c} already.
 	 */
-	public/* @Nullable */IAnimateElement getGuardian(Coord c) {
+	public boolean hasGuardian(Coord c) {
 		for (IAnimateElement ae : monsters) {
 			if (ae.isDead())
 				/* Dead monsters do not guard anything */
 				continue;
 			final MonsterAIState aiState = (MonsterAIState) ae.getAIState();
 			if (c.equals(aiState.getGuarded()))
-				return ae;
+				return true;
 		}
-		return null;
+		return false;
 	}
 
 	/**
@@ -1109,8 +1128,8 @@ public class Level<T> implements Serializable {
 		return waterborne ? waterbornMonstersWalkables : monstersWalkables;
 	}
 
-	public Set<Coord> getPerlinAffectedCells() {
-		return Collections.unmodifiableSet(perlinAffectedCells);
+	public boolean hasPerlinAffectedCells() {
+		return !perlinAffectedCells.isEmpty();
 	}
 
 	/**
@@ -1780,81 +1799,6 @@ public class Level<T> implements Serializable {
 	}
 
 	/**
-	 * @param stable
-	 * @param items
-	 * @return The items that have been placed
-	 */
-	private List<Item> placeItems(RNG stable, Collection<? extends Item> items) {
-		final List<Item> result = new ArrayList<>(items.size());
-
-		final Iterator<? extends Item> it = items.iterator();
-		nextItem: while (it.hasNext()) {
-			final Item item = it.next();
-			if (item == null)
-				continue;
-			int frustration = 0;
-			while (frustration < 32) {
-				final boolean placed = placeItem(stable.getRandomElement(monstersWalkables), item);
-				if (placed) {
-					result.add(item);
-					continue nextItem;
-				} else
-					frustration++;
-			}
-		}
-
-		return result;
-	}
-
-	/**
-	 * @param stable
-	 * @param item
-	 * @param possibilities
-	 *            Where {@code item} can be placed.
-	 * @return Whether the item could be placed.
-	 */
-	private boolean placeItem(RNG stable, Item item, Iterator<Coord> possibilities) {
-		if (item == null)
-			return false;
-		while (possibilities.hasNext()) {
-			if (placeItem(possibilities.next(), item))
-				return true;
-		}
-		return false;
-	}
-
-	/**
-	 * @return Whether the item could be placed.
-	 */
-	private boolean placeItem(Coord c, Item item) {
-		final IStackedGridElements[][] map = grid.map;
-		final IStackedGridElements sge = map[c.x][c.y];
-		switch (sge.getTerrainKind()) {
-		case ALTAR:
-		case CHEST:
-		case DOOR:
-		case SHALLOW_WATER:
-		case STAIR_DOWN:
-		case STAIR_UP:
-		case WALL:
-		case WATER:
-			return false;
-		case EMPTY:
-		case GRASS:
-			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
-			if (stack.getOnFloor() == null) {
-				final IStackedGridElements.Stackable novel = stack.add(null, null, null, item, null);
-				grid.set(c.x, c.y, novel);
-				Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c);
-				return true;
-			} else {
-				return false;
-			}
-		}
-		throw Utils.newUnmatchedISE(sge.getTerrainKind());
-	}
-
-	/**
 	 * @return Whether {@code ae} could be added.
 	 */
 	private boolean addWalkerAt(IAnimateElement ae, Coord c) {
@@ -1885,11 +1829,8 @@ public class Level<T> implements Serializable {
 	 * @param gmap
 	 * @return Monsters that have been placed.
 	 */
-	private Set<IAnimateElement> placeMonsters(RNG stable, RNG detail, LevelGenerator lg, IItemGenerator iig,
-			GeneratedMap gmap) {
-		final int width = rawMap.length;
-		final int height = width == 0 ? 0 : rawMap[0].length;
-
+	private Set<IAnimateElement> placeMonsters(LevelPlacement placement, RNG stable, RNG detail,
+			LevelGenerator lg, IItemGenerator iig, GeneratedMap gmap) {
 		/* The longest sight distance, to be safe for all players */
 		final double sightDistance = IRace.ELF.getSightDistance();
 
@@ -1915,40 +1856,12 @@ public class Level<T> implements Serializable {
 			final boolean waterborn = monsterKind.isWaterborn();
 
 			final IGroup group_ = monster.getGroup();
-			final int nbMonsters = group_ == null ? 1 : group_.getMembers().size();
 
 			final boolean dangerous = lg.isDangerous(depth, monster.getMonsterKind());
 			if (dangerous) {
-				/* Place in a room that isn't on the mandatory path */
-				for (Rectangle rectangle : stable
-						.getRandomStartIterable(gmap.getRectangleRooms(grid.config))) {
-					if (Rectangle.Utils.containsAny(rectangle, gmap.pathBetweenStairs))
-						/* Room is on mandatory path. Skip it. */
-						continue;
-					if (Rectangle.Utils.size(rectangle) < nbMonsters)
-						/* Too small */
-						continue;
-					if (canPlaceIn(nbMonsters, rectangle, waterborn)) {
-						/* Let's do it */
-						final Collection<IAnimateElement> monsters;
-						@SuppressWarnings("unused")
-						final boolean redCarpet;
-						if (group_ == null) {
-							monsters = new ArrayList<>(1);
-							monsters.add(monster);
-						} else
-							monsters = group_.getMembers();
-						placeIn(monsters, rectangle, gmap, stable, result);
-						putRedCarpet(zoi, detail, rectangle);
-						redCarpetRooms.add(gmap.getIndex(rectangle));
-						/* Book the room */
-						gmap.removeRectangleRoom(rectangle);
-						/* Put a reward in the room */
-						placeItem(stable, iig.getReward(stable), Rectangle.Utils.cells(rectangle));
-						continue nextMonster;
-					}
-				}
-				Global.logIfDebug(SquidTags.GENERATION, "Could not place dangerous monster: " + monster);
+				final boolean placed = placement.placeDangerousMonster(iig, gmap, zoi, monster);
+				if (placed)
+					result.add(monster);
 				continue nextMonster;
 			}
 
@@ -1956,6 +1869,7 @@ public class Level<T> implements Serializable {
 				final IStackedGridElements sge = grid.map[p.x][p.y];
 				if (!sge.canPutWalker(waterborn))
 					continue;
+
 				if (start != null && start.distance(p) <= sightDistance)
 					/*
 					 * Let's remove cells that are visible from the player's
@@ -1964,105 +1878,31 @@ public class Level<T> implements Serializable {
 					 */
 					continue;
 
+				final boolean placed;
 				if (group_ == null) {
+					/* Single monster placement */
 					setWalker(grid, p, monster);
 					result.add(monster);
-					continue nextMonster;
+					placed = true;
+				} else {
+					placed = placement.placeMonstersGroup(lg, gmap, monster, group_, p, result);
 				}
 
-				final Set<IAnimateElement> members = group_.getMembers();
-
-				if (canPlaceGroupAround(p, members.size(), waterborn)) {
-					setWalker(grid, p, monster);
-					result.add(monster);
-					final SquidIterator gi = new SquidIterators.AroundCounterClockWise(width, height, p);
-					final Iterator<IAnimateElement> mit = members.iterator();
-					while (gi.hasNext() && mit.hasNext()) {
-						final Coord q = gi.next();
-						if (grid.map[q.x][q.y].canPutWalker(waterborn)) {
-							final IAnimateElement member = mit.next();
-							setWalker(grid, q, member);
-							result.add(member);
-						}
-					}
+				if (placed)
 					continue nextMonster;
-				}
+				/* else loop on possilble positions */
 			}
+			/* Loop on next monster */
 		}
 
 		return result;
 	}
 
 	/**
-	 * This method must only be called when {@code group} can be placed in
-	 * {@code rectangle}. It is the caller's responsibility to book the room and
-	 * put red carpet.
-	 * 
-	 * @param acc
-	 *            Where to record monsters that have been placed.
-	 */
-	private void placeIn(Collection<IAnimateElement> group, Rectangle rectangle, GeneratedMap gmap,
-			RNG stable, /* @Nullable */
-			Collection<IAnimateElement> acc) {
-		final Iterator<Coord> places = stable.shuffle(Rectangle.Utils.cellsList(rectangle)).iterator();
-		final Iterator<IAnimateElement> monsters = group.iterator();
-		while (monsters.hasNext() && places.hasNext()) {
-			final IAnimateElement monster = monsters.next();
-			final boolean waterborn = monster.getMonsterKind().isWaterborn();
-			final Coord c = places.next();
-			if (grid.map[c.x][c.y].canPutWalker(waterborn)) {
-				setWalker(grid, c, monster);
-				if (acc != null)
-					acc.add(monster);
-			}
-		}
-		if (monsters.hasNext())
-			Global.log(SquidTags.GENERATION,
-					"Could not place all monsters of a Group into a Rectangle. This is a harmless bug.");
-	}
-
-	/**
-	 * @param p
-	 * @param nb
-	 *            The group's size.
-	 * @return Whether a group can be placed around {@code p}.
-	 */
-	private boolean canPlaceGroupAround(Coord p, int nb, boolean waterborn) {
-		final int width = rawMap.length;
-		final int height = width == 0 ? 0 : rawMap[0].length;
-		final SquidIterator gi = new SquidIterators.AroundCounterClockWise(width, height, p);
-		int remains = nb;
-		final IStackedGridElements[][] map = grid.map;
-		while (gi.hasNext() && 0 < remains) {
-			final Coord q = gi.next();
-			if (map[q.x][q.y].canPutWalker(waterborn))
-				remains--;
-		}
-		return remains == 0;
-	}
-
-	private boolean canPlaceIn(int nb, Rectangle r, boolean waterborn) {
-		if (Rectangle.Utils.size(r) < nb)
-			/* Allocation less quick check */
-			return false;
-		final IStackedGridElements[][] map = grid.map;
-		int remains = nb;
-		final Iterator<Coord> cells = Rectangle.Utils.cells(r);
-		while (cells.hasNext() && 0 < remains) {
-			final Coord next = cells.next();
-			if (!DungeonUtility.inLevel(rawMap, next))
-				continue;
-			if (map[next.x][next.y].canPutWalker(waterborn))
-				remains--;
-		}
-		return remains == 0;
-	}
-
-	/**
 	 * Prefer calling {@link #addWalkerAt(IAnimateElement, Coord)} if
 	 * {@code this} isn't initializing.
 	 */
-	private void setWalker(Grid g, Coord p, IAnimateElement e) {
+	void setWalker(Grid g, Coord p, IAnimateElement e) {
 		e.setXY(p.x, p.y);
 		e.setLevel(this);
 		final IStackedGridElements sge = g.map[p.x][p.y];
@@ -2077,7 +1917,7 @@ public class Level<T> implements Serializable {
 	 * @param r
 	 * @return Whether the red carpet could be put.
 	 */
-	private boolean putRedCarpet(ZOIComputer zoi, RNG detail, Rectangle r) {
+	boolean putRedCarpet(ZOIComputer zoi, RNG detail, Rectangle r) {
 		final ILevelColors<T> ilc = colorCenter.getLevelColors();
 		if (ilc == null)
 			return false;

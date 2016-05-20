@@ -12,6 +12,9 @@ import com.hgames.shared.grid.ILevelColors;
  */
 public class UndeadDesolationGridColors extends ILevelColors.Builder {
 
+	public static final int START_DEPTH = 5;
+	public static final int END_DEPTH = 7;
+
 	public UndeadDesolationGridColors() {
 		/* Walls foreground */
 		addWallFG(buildOpaque(192, 255, 250));
@@ -19,6 +22,7 @@ public class UndeadDesolationGridColors extends ILevelColors.Builder {
 		addWallBG(buildOpaque(143, 143, 143));
 		/* Empty cells background */
 		addEmpty(buildOpaque(151, 151, 151));
+		addClosedDoorBG(buildOpaque(95, 91, 210));
 	}
 
 }

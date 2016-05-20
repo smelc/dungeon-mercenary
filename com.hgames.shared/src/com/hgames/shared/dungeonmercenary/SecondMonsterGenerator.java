@@ -46,6 +46,9 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 				return 1;
 			else if (mkind == MKind.ORC)
 				return 2;
+			else if (mkind.isDragon())
+				/* Considered dangerous at this depth, hence on an optional path */
+				return 1;
 			else
 				return 0;
 		case 5:
@@ -121,6 +124,8 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 				return 1;
 			else if (mkind == MKind.WHITE_SPIDER)
 				return 1;
+			else if (mkind.isDragon())
+				return 12;
 			else
 				return 0;
 		default:
@@ -137,7 +142,7 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 			else if (mkind == MKind.BLACK_SPIDER)
 				return 1;
 			else if (mkind.isDragon())
-				return 1;
+				return 2;
 			else
 				return 0;
 		}

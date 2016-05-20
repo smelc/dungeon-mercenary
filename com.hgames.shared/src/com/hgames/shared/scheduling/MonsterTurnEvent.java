@@ -749,7 +749,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 				if (guardable == null || !mKind.interestedInGuarding(guardable))
 					continue;
 				final Coord xy = Coord.get(x, y);
-				if (level.getGuardian(xy) != null)
+				if (level.hasGuardian(xy))
 					/* Some other monster is guarding it */
 					continue;
 				if (!hasLOS(level, monster, xy))

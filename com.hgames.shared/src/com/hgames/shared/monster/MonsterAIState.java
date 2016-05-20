@@ -183,6 +183,14 @@ public class MonsterAIState implements AIState {
 		}
 	}
 
+	public void setSleeping() {
+		this.state = State.SLEEPING;
+		this.target = null;
+		this.path = null;
+		this.frustration = 0;
+		this.guarding = null;
+	}
+
 	/**
 	 * This method takes ownership of {@code path}.
 	 * 

@@ -109,9 +109,16 @@ final class ItemActionPanel extends StuffPanel {
 			final RunicActionKind rak = RunicActionKind.values()[i];
 			final IRunic runic = (IRunic) item;
 			switch (rak) {
-			case APPLY:
-				game.getMenusManager().openFirstRunicsMenu(player, runic);
+			case APPLY: {
+				/* Because only one level of runic is applied at once */
+				/*
+				 * This is also required because we remove only one level from
+				 * the player's inventory when applied.
+				 */
+				final IRunic toPut = new IRunic.Impl(1, runic.getRunicKind());
+				game.getMenusManager().openFirstRunicsMenu(player, toPut);
 				return;
+			}
 			case DROP:
 				new ItemSolver<Color, IRunic>(game, player, runic) {
 					@Override

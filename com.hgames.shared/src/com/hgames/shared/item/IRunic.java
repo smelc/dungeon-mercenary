@@ -50,34 +50,34 @@ public interface IRunic extends Item {
 	 */
 	public static enum RunicKind {
 		/** The kind that just increases the damages */
-		VANILLA, DRAGON_SLAYING, FORCE, LIGHTNING, ORC_N_GOBS_SLAYING, PARALYSIS, POISON, /* TROLL_SLAYING, */ QUIETUS, UNDEAD_SLAYING, VAMPIRISM;
+		VANILLA(new IColor.Impl(255, 255, 255)),
+		/** The kind to slay dragons */
+		DRAGON_SLAYING(new IColor.Impl(240, 214, 2)),
+		/** The kind to push back opponents */
+		FORCE(new IColor.Impl(248, 144, 131)),
+		/** The kind to electrocute opponents */
+		LIGHTNING(new IColor.Impl(0, 252, 252)),
+		/** The kind to slay orc and goblins */
+		ORC_N_GOBS_SLAYING(new IColor.Impl(160, 213, 0)),
+		/** The kind to paralyze opponents */
+		PARALYSIS(new IColor.Impl(250, 7, 119)),
+		/** The kind to poison opponents */
+		POISON(new IColor.Impl(26, 140, 0)), /* TROLL_SLAYING, */
+		/** The kind to instantly kill */
+		QUIETUS(new IColor.Impl(140, 0, 63)),
+		/** The kind to slay undeads */
+		UNDEAD_SLAYING(new IColor.Impl(181, 181, 181)),
+		/** The kind to suck life of opponents */
+		VAMPIRISM(new IColor.Impl(255, 0, 0));
+
+		private final IColor color;
+
+		private RunicKind(IColor color) {
+			this.color = color;
+		}
 
 		public IColor getColor() {
-			switch (this) {
-			case DRAGON_SLAYING:
-				return new IColor.Impl(240, 214, 2);
-			case FORCE:
-				return new IColor.Impl(248, 144, 131);
-			case LIGHTNING:
-				return new IColor.Impl(0, 252, 252);
-			case ORC_N_GOBS_SLAYING:
-				return new IColor.Impl(160, 213, 0);
-			case PARALYSIS:
-				return new IColor.Impl(250, 7, 119);
-			case POISON:
-				return new IColor.Impl(26, 140, 0);
-			case QUIETUS:
-				return new IColor.Impl(140, 0, 63);
-			// case TROLL_SLAYING:
-			// return new IColor.Impl(0, 83, 11);
-			case UNDEAD_SLAYING:
-				return new IColor.Impl(181, 181, 181);
-			case VAMPIRISM:
-				return new IColor.Impl(255, 0, 0);
-			case VANILLA:
-				return new IColor.Impl(255, 255, 255);
-			}
-			throw Utils.newUnmatchedISE(this);
+			return color;
 		}
 
 		public SlayingKind toSlayingKind() {

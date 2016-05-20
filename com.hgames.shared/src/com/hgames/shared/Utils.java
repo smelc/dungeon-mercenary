@@ -9,7 +9,10 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Queue;
 
+import com.hgames.shared.color.HColorCenter;
+
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.PerlinNoise;
 
 /**
  * @author smelC
@@ -169,6 +172,19 @@ public class Utils {
 			if (t == null)
 				return true;
 		return false;
+	}
+
+	/**
+	 * @return A float in [0.0, 0.1]
+	 */
+	public static float getNoise(double perlinCounter, float x, float y) {
+		/* Copied from SquidLib's DungeonUtility */
+		return (float) (PerlinNoise.noise(x / 4.0, y / 4.0, perlinCounter / 25.0) * 0.1);
+	}
+
+	public static <T> T applyNoise(HColorCenter<T> hcc, T input, int x, int y, double perlinCounter) {
+		final float noise = Utils.getNoise(perlinCounter, x, y);
+		return hcc.add(input, noise, false);
 	}
 
 	/**

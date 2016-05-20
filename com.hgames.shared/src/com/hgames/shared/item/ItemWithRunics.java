@@ -76,5 +76,16 @@ public interface ItemWithRunics extends Item {
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
+
+		public boolean isAttack() {
+			switch (this) {
+			case ARMOR:
+			case SHIELD:
+				return false;
+			case WEAPON:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 }

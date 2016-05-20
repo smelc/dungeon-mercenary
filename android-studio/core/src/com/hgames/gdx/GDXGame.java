@@ -201,10 +201,10 @@ public final class GDXGame extends Game<Color> {
 		final Level<Color> current = getCurrentLevel();
 		if (current != null) {
 			/* Do stuff that needs to be done at each frame: render liquids */
-			final Set<Coord> perlinSensitive = current.getPerlinAffectedCells();
-			if (!perlinSensitive.isEmpty() && !players.isEmpty()) {
-				perlinCounter += delta * 15;
-				final boolean upd = current.updatePerlinSensitiveData(global, perlinCounter, players.get(0));
+			if (current.hasPerlinAffectedCells() && !players.isEmpty()) {
+				increasePerlinCounter(delta);
+				final boolean upd = current.updatePerlinSensitiveBGData(global, perlinCounter,
+						players.get(0));
 				if (upd) {
 					putMapsForPlayers(true, !rNeeds.stage);
 					/* Schedule update */
@@ -236,6 +236,13 @@ public final class GDXGame extends Game<Color> {
 
 	public void resume() {
 		render(0L);
+	}
+
+	@Override
+	protected void increasePerlinCounter(float delta) {
+		if (delta < 0)
+			delta = Gdx.graphics.getDeltaTime();
+		perlinCounter += delta * 15;
 	}
 
 	@Override
@@ -578,6 +585,11 @@ public final class GDXGame extends Game<Color> {
 					0, sizeManager.rightMargin, sizeManager.screenHeight);
 		renderer.end();
 		renderer.dispose();
+	}
+
+	@Override
+	protected double getPerlinCounter() {
+		return perlinCounter;
 	}
 
 	private ShapeRenderer createMarginsRenderer() {

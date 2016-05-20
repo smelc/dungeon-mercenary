@@ -1650,6 +1650,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Rage";
 			case MONOCHROMATISM:
 				return "Farbenblindheit";
+			case ON_FIRE:
+				return en.presentEffectKind(tek);
 			case PARALYSIS:
 				return "Paralysierung";
 			case POISON:

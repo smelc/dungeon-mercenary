@@ -27,7 +27,14 @@ public interface Potion extends Item {
 	 */
 	public static enum PotionKind {
 		/* If you add a kind, consider extending getRandomOnes() below */
-		HEALTH, FURY, LIFE, TELEPATHY;
+		HEALTH(new IColor.Impl(255, 0, 0)), FURY(new IColor.Impl(94, 0, 73)), LIFE(
+				new IColor.Impl(22, 205, 0)), TELEPATHY(new IColor.Impl(25, 75, 215));
+
+		private final IColor color;
+
+		private PotionKind(IColor color) {
+			this.color = color;
+		}
 
 		public char toDraw() {
 			switch (this) {
@@ -35,7 +42,6 @@ public interface Potion extends Item {
 			case LIFE:
 				return '♥';
 			case FURY:
-				return '♠';
 			case TELEPATHY:
 				return '♠';
 			}
@@ -48,22 +54,7 @@ public interface Potion extends Item {
 		}
 
 		public IColor toIColor() {
-			switch (this) {
-			case HEALTH:
-				return new IColor.Impl(255, 0, 0);
-			case FURY:
-				return new IColor.Impl(94, 0, 73);
-			case LIFE:
-				return new IColor.Impl(22, 205, 0);
-			case TELEPATHY:
-				// lighter
-				// return new IColor.Impl(44, 139, 205);
-				// middle
-				return new IColor.Impl(25, 75, 215);
-			// darker
-			// return new IColor.Impl(17, 28, 230);
-			}
-			throw Utils.newUnmatchedISE(this);
+			return color;
 		}
 
 		/**

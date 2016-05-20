@@ -506,7 +506,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			/* Sorry */
 			return;
 
-		final Level.Layers<T> layers = current.getLayersToDrawFor(global, opts);
+		final Level.Layers<T> layers = current.getLayersToDrawFor(global, opts, getPerlinCounter());
 
 		// if (Global.DEBUG) {
 		// System.out.println("Displaying:");
@@ -846,6 +846,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * Rewrites outside margins to screen
 	 */
 	protected abstract void putMargins();
+
+	protected abstract double getPerlinCounter();
+
+	protected abstract void increasePerlinCounter(float delta);
 
 	/**
 	 * Rewrites the requested parts of the status panel.

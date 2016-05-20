@@ -36,7 +36,6 @@ public interface IGroup extends Serializable {
 			switch (this) {
 			case GOBLIN_GROUP:
 			case RAT_GROUP:
-				return 4;
 			case ORC_GROUP:
 				return 3;
 			}
@@ -70,6 +69,17 @@ public interface IGroup extends Serializable {
 			case ORC_GROUP:
 				/* 1/4 chance */
 				return 4;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean canGuardSomething() {
+			switch (this) {
+			case GOBLIN_GROUP:
+			case ORC_GROUP:
+				return true;
+			case RAT_GROUP:
+				return false;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

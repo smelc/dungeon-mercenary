@@ -19,6 +19,7 @@ import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.messages.IDescriptions;
 import com.hgames.shared.monster.DragonColor;
 
@@ -214,7 +215,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 			this.leader = get(163, 0, 0);
 
-			this.chaos = get(50, 28, 28);
+			this.chaos = get(97, 22, 22);
 			this.goblin = get(64, 202, 0);
 			this.goblinLeader = leader;
 			this.greenBabyDragon = get(DragonColor.GREEN.toRunic().getColor());
@@ -299,6 +300,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				amean = amean / nb;
 				return get(Math.round(rmean), Math.round(gmean), Math.round(bmean), Math.round(amean));
 			}
+			case FIRE:
+				return get(TemporaryEffectKind.FIRE_COLOR);
 			case GRID_ELEMENT:
 				final IGridElement ge = (IGridElement) icp.toIColorProvider();
 				switch (ge.getKind()) {

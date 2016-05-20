@@ -32,6 +32,8 @@ public class DrawOptions {
 	public final int poisoning;
 	/** Whether {@link #pov} is telepathic. */
 	public final boolean telepathic;
+	/** Whether {@link #pov} is on fire. */
+	public final boolean onFire;
 
 	/** Whether drawing is solely required for a perlin update */
 	public final boolean perlin;
@@ -40,7 +42,7 @@ public class DrawOptions {
 	private final boolean inWater;
 
 	private DrawOptions(Level<?> level, Coord pov, ITeam team, boolean perlin, int infuriation, int paralysis,
-			int poisoning, boolean telepathic, boolean inWater) {
+			int poisoning, boolean telepathic, boolean inWater, boolean onFire) {
 		this.level = level;
 		this.pov = pov;
 		this.team = team;
@@ -50,9 +52,13 @@ public class DrawOptions {
 		this.poisoning = poisoning;
 		this.telepathic = telepathic;
 		this.inWater = inWater;
+		this.onFire = onFire;
 	}
 
-	public/* @Nullable */IColor getLighting() {
+	private static final IColor WATER_COLOR = new IColor.Impl(58, 178, 255, 125);
+	private static final IColor FIRE_COLOR = new IColor.Impl(255, 63, 0, 125);
+
+	public/* @Nullable */IColor getLighting(double perlinCounter) {
 		final List<IColor> colors = Utils.newArrayListWithCapacity(1);
 		if (infuriation != 0)
 			colors.add(TemporaryEffectKind.FURY.toColor(infuriation));
@@ -61,7 +67,13 @@ public class DrawOptions {
 		if (poisoning != 0)
 			colors.add(TemporaryEffectKind.POISON.toColor(poisoning));
 		if (inWater)
-			colors.add(new IColor.Impl(58, 178, 255, 125));
+			colors.add(WATER_COLOR);
+		if (onFire) {
+			/* Copied from SquidLib's DungeonUtility */
+			final float noise = Utils.getNoise(perlinCounter, pov.x, pov.y);
+			final int rgbnoise = Math.round(noise * 255);
+			colors.add(IColor.Impl.clampedAddition(FIRE_COLOR, rgbnoise, rgbnoise, rgbnoise, 0));
+		}
 		switch (colors.size()) {
 		case 0:
 			return null;
@@ -100,6 +112,6 @@ public class DrawOptions {
 			throw Utils.newUnmatchedISE(tk);
 		final boolean telepathic = ae.getAttributes().hasTelepathy();
 		return new DrawOptions(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(),
-				attrs.getParalysisLevel(), attrs.getPoisoningLevel(), telepathic, inWater);
+				attrs.getParalysisLevel(), attrs.getPoisoningLevel(), telepathic, inWater, attrs.isOnFire());
 	}
 }
