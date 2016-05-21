@@ -63,6 +63,9 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	@Override
 	public void create() {
+		Gdx.graphics.setContinuousRendering(false);
+		Gdx.graphics.requestRendering();
+
 		Global.log(Tags.LIFE_CYCLE, "Receiving a CREATE event");
 		/*
 		 * Done in resize(), as a call to create() is always followed by a call

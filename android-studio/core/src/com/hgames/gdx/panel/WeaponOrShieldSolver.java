@@ -68,7 +68,7 @@ final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Color> {
 				if (secondHand == null) {
 					Global.log(Tags.GAME, "Unexpected state in WeaponOrShieldSolver for a shield");
 					/* In doubt */
-					gdxGame.getRenderingNeeds().setAllExceptResize(true);
+					gdxGame.requestRendering();
 					return;
 				}
 				final boolean unequipped = inventory.unequip(secondHand);
@@ -79,7 +79,7 @@ final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Color> {
 					Global.log(Tags.GAME,
 							"Unexpected state in WeaponOrShieldSolver. Cannot unequip second hand.");
 					/* In doubt */
-					gdxGame.getRenderingNeeds().setAllExceptResize(true);
+					gdxGame.requestRendering();
 				}
 			}
 			game.getMenusManager().closeAnyMenu();

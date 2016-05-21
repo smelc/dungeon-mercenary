@@ -177,7 +177,7 @@ public class MenusManager implements IGameMenusManager {
 
 		final IAnimateElement e = game.getPlayerWhoseTurnIsNext();
 		openInventory(e);
-		game.rNeeds.stage = true;
+		game.requestRendering();
 	}
 
 	@Override
@@ -257,7 +257,7 @@ public class MenusManager implements IGameMenusManager {
 
 		bp.putButtonsMarginsAndBorder();
 
-		game.rNeeds.stage |= true;
+		game.requestRendering();
 	}
 
 	protected void layoutTextPanel(ConcreteTextPanel tp, boolean takeFocus) {
@@ -284,7 +284,7 @@ public class MenusManager implements IGameMenusManager {
 		sp.setPosition(xpos, ypos);
 		tp.getActor().setPosition(xpos, ypos);
 
-		game.rNeeds.stage |= true;
+		game.requestRendering();
 	}
 
 	protected void layoutAtMapTopWhat(ButtonsPanel<?> a, Coord size, boolean left) {

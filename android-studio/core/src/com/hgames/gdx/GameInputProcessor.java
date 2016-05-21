@@ -116,7 +116,7 @@ public class GameInputProcessor implements InputProcessor {
 			if (mm.isInventoryOpen()) {
 				/* Close it */
 				mm.closeInventory();
-				game.getRenderingNeeds().stage |= true;
+				game.requestRendering();
 				return true;
 			} else {
 				/* Allowed when 'lost' */
@@ -131,8 +131,7 @@ public class GameInputProcessor implements InputProcessor {
 			global.omniscient = !global.omniscient;
 			/* Redraw map */
 			game.putMapsForPlayers(true);
-			/* Request rendering */
-			game.getRenderingNeeds().stage |= true;
+			game.requestRendering();
 			return true;
 		}
 
@@ -155,7 +154,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (ki.isEscape(character)) {
 			if (mm.isSomeMenuOpen()) {
 				mm.closeAnyMenu();
-				game.getRenderingNeeds().stage |= true;
+				game.requestRendering();
 			} else {
 				mm.openResumeSaveQuitMenu(Direction.NONE);
 			}
@@ -237,7 +236,7 @@ public class GameInputProcessor implements InputProcessor {
 		return true;
 	}
 
-	private /*@Nullable*/ Stage getStage() {
+	private /* @Nullable */ Stage getStage() {
 		final Stage stage = game.getStage();
 		if (stage == null)
 			warnNullStage();

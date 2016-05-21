@@ -8,7 +8,7 @@ import com.hgames.gdx.input.UniformInputListener;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.messages.IDescriptions;
 
-import squidpony.panel.ColoredStringList;
+import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
 
 /**
@@ -88,7 +88,7 @@ public class CreditsScreen extends TextScreen {
 		final Color people = hcc.get(IDescriptions.Skeleton.PROTECTION);
 		final Color link = hcc.get(61, 115, 227);
 
-		final ColoredStringList list = new ColoredStringList();
+		final ColoredStringList<Color> list = new ColoredStringList<>();
 		list.addTextOnNewLine("Dungeon Mercenary is mostly a solo project, by me, that is: ");
 		list.addColoredText("smelC", me);
 		list.addText(". I did receive some help though: the German translation was kindly provided by ");

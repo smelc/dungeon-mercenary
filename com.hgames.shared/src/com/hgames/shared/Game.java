@@ -717,7 +717,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		putMapsForPlayers(true);
 		putStatusPanel(ae, true, true);
-		apply(new RenderingNeeds(false, false, true, false));
+		requestRendering();
 
 		final boolean monochromatic = ae.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM);
 
@@ -736,7 +736,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				/* Monochromatism went OFF */
 				setColorFilter(null);
 			}
-			apply(new RenderingNeeds(false, false, /* in doubt */true, true));
+			/* in doubt */
+			requestRendering();
 		}
 
 		if (ae.getAttributes().isParalyzed()) {

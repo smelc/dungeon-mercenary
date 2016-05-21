@@ -89,8 +89,6 @@ public final class GDXGame extends Game<Color> {
 	@SuppressWarnings("hiding")
 	protected/* @Nullable */StatusPanel<Color> statusPanel;
 
-	public final RenderingNeeds rNeeds = new RenderingNeeds(false, true, true, true);
-
 	protected InputProcessor inputProcessor;
 
 	protected final MenusManager menus;
@@ -154,7 +152,12 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public void putMaps(boolean fow, DrawOptions opts) {
 		super.putMaps(fow, opts);
-		rNeeds.stage |= true;
+		requestRendering();
+	}
+
+	private void clearScreen() {
+		Gdx.gl.glClearColor(0, 0, 0, 1);
+		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 	}
 
 	/**
@@ -162,6 +165,8 @@ public final class GDXGame extends Game<Color> {
 	 *            The time in seconds since the last render.
 	 */
 	public void render(float delta) {
+		clearScreen();
+
 		/* Special cases */
 		if (!pendingAnimations.isEmpty()) {
 			/* Do animations */
@@ -170,33 +175,12 @@ public final class GDXGame extends Game<Color> {
 			return;
 		}
 
-		if (hasActiveAnimations()) {
+		if (hasActiveAnimations())
 			stage.act();
-			rNeeds.stage = true;
-		}
 
-		/* Now the usual cases */
-
-		if (rNeeds.pendingResize) {
-			/* Repaint everything in black */
-			Global.log(Tags.RENDER, "A pending resize is being processed, repainting the screen black");
-			Gdx.gl.glClearColor(0, 0, 0, 1);
-			Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-			rNeeds.pendingResize = false;
-
-			rNeeds.setAllExceptResize(true);
-		}
-
-		if (rNeeds.margin) {
-			Global.logIfDebug(Tags.RENDER, "Rendering margins");
-			putMargins();
-			rNeeds.margin = false;
-		}
-
-		if (rNeeds.infoPanel) {
-			Global.logIfDebug(Tags.RENDER, "Putting info panel");
-			infoPanel.put();
-		}
+		/* Now the usual business */
+		putMargins();
+		infoPanel.put();
 
 		final Level<Color> current = getCurrentLevel();
 		if (current != null) {
@@ -206,32 +190,28 @@ public final class GDXGame extends Game<Color> {
 				perlinCounter += delta * 15;
 				final boolean upd = current.updatePerlinSensitiveData(global, perlinCounter, players.get(0));
 				if (upd) {
-					putMapsForPlayers(true, !rNeeds.stage);
+					putMapsForPlayers(true, /* in doubt */ true);
 					/* Schedule update */
-					rNeeds.stage |= true;
+					requestRendering();
 				}
 			}
 		}
 
-		if (rNeeds.hasSomething()) {
-			Global.logIfDebug(Tags.RENDER, "Drawing the Stage");
-			stage.draw();
-			rNeeds.setAllExceptResize(false);
+		stage.draw();
 
-			if (menus.extraPanel != null) {
-				if (menus.extraPanel instanceof ButtonsPanel<?>)
-					((ButtonsPanel<?>) menus.extraPanel).putButtonsMarginsAndBorder();
-				else if (menus.extraPanel instanceof HTextPanel<?>) {
-					((HTextPanel<?>) menus.extraPanel).drawBorder(stage.getBatch());
-				} else if (!(menus.extraPanel instanceof TextPanel<?>))
-					Global.log(Tags.MENUS, "Unrecognized type in GDXGame::render(float): "
-							+ menus.extraPanel.getClass().getSimpleName());
-			}
-
-			statusPanel.drawPowerButton(stage.getBatch());
-
-			putMarginsWithinStage(null);
+		if (menus.extraPanel != null) {
+			if (menus.extraPanel instanceof ButtonsPanel<?>)
+				((ButtonsPanel<?>) menus.extraPanel).putButtonsMarginsAndBorder();
+			else if (menus.extraPanel instanceof HTextPanel<?>) {
+				((HTextPanel<?>) menus.extraPanel).drawBorder(stage.getBatch());
+			} else if (!(menus.extraPanel instanceof TextPanel<?>))
+				Global.log(Tags.MENUS, "Unrecognized type in GDXGame::render(float): "
+						+ menus.extraPanel.getClass().getSimpleName());
 		}
+
+		statusPanel.drawPowerButton(stage.getBatch());
+
+		putMarginsWithinStage(null);
 	}
 
 	public void resume() {
@@ -249,10 +229,8 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	private void handle(final GameScreen.ScreenKind next) {
-		if (rNeeds.hasSomething()) {
-			/* Flush */
-			render(0L);
-		}
+		/* Flush */
+		render(0L);
 
 		gameScreen.ipd.destroyCurrentSave();
 
@@ -288,10 +266,6 @@ public final class GDXGame extends Game<Color> {
 
 	public InputProcessor getInputProcessor() {
 		return inputProcessor;
-	}
-
-	public RenderingNeeds getRenderingNeeds() {
-		return rNeeds;
 	}
 
 	public Stage getStage() {
@@ -346,12 +320,6 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void apply(/* @Nullable */RenderingNeeds rn) {
-		if (rn != null)
-			rNeeds.or(rn);
-	}
-
-	@Override
 	public void writeInInfoPanel(String s, /* @Nullable */Color color) {
 		writeInInfoPanel(IColoredString.Impl.create(s, color));
 	}
@@ -365,7 +333,8 @@ public final class GDXGame extends Game<Color> {
 		}
 
 		final boolean written = super.infoPanel.write(cs);
-		rNeeds.infoPanel |= written;
+		if (written)
+			requestRendering();
 	}
 
 	@Override
@@ -413,7 +382,7 @@ public final class GDXGame extends Game<Color> {
 
 	private void handleDisplayChange(SizeManager novel) {
 		/* To repaint everything black */
-		rNeeds.setAll(true);
+		requestRendering();
 
 		/* Cleanup existing state */
 		stage.dispose();
@@ -503,6 +472,11 @@ public final class GDXGame extends Game<Color> {
 	public BitmapFont getSerifFont() {
 		final int height = sizeManager.cellHeight;
 		return gameScreen.assetManager.getSerifFont(height);
+	}
+
+	@Override
+	public void requestRendering() {
+		Gdx.graphics.requestRendering();
 	}
 
 	@Override
@@ -659,8 +633,7 @@ public final class GDXGame extends Game<Color> {
 			stage.addActor(statusPanel);
 		}
 
-		rNeeds.stage = true;
-		rNeeds.margin = true;
+		requestRendering();
 
 		postProcessPanels();
 	}
