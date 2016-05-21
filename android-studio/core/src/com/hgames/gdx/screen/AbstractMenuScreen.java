@@ -57,18 +57,10 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	@Override
 	public void render(float delta) {
 		if (menu != null && stage != null) {
-			if (isActing()) {
-				Gdx.graphics.requestRendering();
-				stage.act();
-				drawStage();
-			} else {
-				if (menu.needsDrawing) {
-					Gdx.graphics.requestRendering();
-					drawStage();
-				}
-			}
-			if (drawnNonActing)
-				return;
+			clearScreen();
+			stage.act();
+			drawStage();
+			return;
 		}
 
 		drawnNonActing = true;

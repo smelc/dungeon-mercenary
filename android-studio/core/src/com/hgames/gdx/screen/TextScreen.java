@@ -70,12 +70,9 @@ public abstract class TextScreen extends AbstractTextScreen<Color> {
 			stage.draw();
 		}
 
-		if (mayAct && ctp.hasYScrollBars) {
-			Gdx.graphics.requestRendering();
-			stage.act();
-			clearScreen();
-			stage.draw();
-		}
+		clearScreen();
+		stage.act();
+		stage.draw();
 	}
 
 	@Override
