@@ -7,7 +7,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
 import com.hgames.shared.Global;
-import com.hgames.shared.IGame.RenderingNeeds;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Pair;
 import com.hgames.shared.Tags;
@@ -97,9 +96,7 @@ final class ItemActionPanel extends StuffPanel {
 				/* -1 to hide the header */
 				selectedButton0(i - 1);
 		} finally {
-			final RenderingNeeds rn = game.getRenderingNeeds();
-			rn.stage |= true;
-			rn.infoPanel |= true;
+			game.requestRendering();
 		}
 	}
 

@@ -283,8 +283,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 		private void solve2(T iwr, IRunic runic) {
 			buildCoreSolver(iwr, runic).solve();
 			gdxGame.putStatusPanel(ae, true, false);
-			gdxGame.rNeeds.infoPanel |= true;
-			gdxGame.rNeeds.stage |= true;
+			gdxGame.requestRendering();
 		}
 
 	}

@@ -65,15 +65,14 @@ public abstract class TextScreen extends AbstractTextScreen<Color> {
 			stage.setKeyboardFocus(sp);
 			stage.setScrollFocus(sp);
 			preDrawHook();
+			Gdx.graphics.requestRendering();
 			clearScreen();
 			stage.draw();
 		}
 
-		if (mayAct && ctp.hasYScrollBars) {
-			stage.act();
-			clearScreen();
-			stage.draw();
-		}
+		clearScreen();
+		stage.act();
+		stage.draw();
 	}
 
 	@Override

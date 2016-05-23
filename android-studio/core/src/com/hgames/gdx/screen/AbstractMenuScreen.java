@@ -57,15 +57,10 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	@Override
 	public void render(float delta) {
 		if (menu != null && stage != null) {
-			if (isActing()) {
-				stage.act();
-				drawStage();
-			} else {
-				if (menu.needsDrawing)
-					drawStage();
-			}
-			if (drawnNonActing)
-				return;
+			clearScreen();
+			stage.act();
+			drawStage();
+			return;
 		}
 
 		drawnNonActing = true;
@@ -126,6 +121,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 				"[" + getClass().getSimpleName() + "] Setting the stage as the input processor");
 		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
 
+		Gdx.graphics.requestRendering();
 		drawStage();
 	}
 

@@ -70,7 +70,7 @@ public abstract class ConcreteButtonsPanel extends ButtonsPanel<Color> implement
 
 	@Override
 	protected void putHook() {
-		game.getRenderingNeeds().stage |= true;
+		game.requestRendering();
 	}
 
 	@Override

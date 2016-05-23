@@ -106,13 +106,14 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 			mm.closeFirstRunicsMenu();
 
 			if (openSnd) {
-				game.rNeeds.stage = true;
+				game.requestRendering();
 				/* Effectively close this panel */
 				game.render(Gdx.app.getGraphics().getDeltaTime());
 				mm.openSecondRunicsMenu(player, item, toPut);
 			}
 			/* else: animation got registered before, nothing more to do */
 		}
+		game.requestRendering();
 	}
 
 	protected boolean needToOpenChooseBoostRunicDestinationPanel(Item item) {

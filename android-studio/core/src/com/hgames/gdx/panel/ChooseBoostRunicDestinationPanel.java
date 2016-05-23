@@ -132,7 +132,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 			game.getMenusManager().closeSecondRunicsMenu();
 			/* Required when runics is in chest, as the chest's icon changes. */
 			game.putMapsForPlayers(false);
-			game.rNeeds.stage |= true;
+			game.requestRendering();
 		}
 	}
 

@@ -106,7 +106,7 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 			game.getMenusManager().closeUnequipMenu();
 			/* Required when item gets dropped (should not happen but hey) */
 			game.putMapsForPlayers(false);
-			game.getRenderingNeeds().stage |= true;
+			game.requestRendering();
 		}
 	}
 

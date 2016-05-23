@@ -15,7 +15,6 @@ import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
-import com.hgames.shared.IGame.RenderingNeeds;
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -119,7 +118,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		 */
 		final boolean change = IAnimateElement.Util.tickTurn(monster);
 		if (change) {
-			game.apply(new RenderingNeeds(false, false, true, false));
+			game.requestRendering();
 			if (monster.isDead()) {
 				/* Required to make the monster disappear */
 				game.putMapsForPlayers(true);
