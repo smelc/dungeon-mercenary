@@ -199,10 +199,10 @@ public class LevelPlacement {
 		final boolean bustCampQuest;
 		{
 			if (QuestUtil.acceptedGroupKindForBustCampQuest(mkind.getGroupKind())) {
-				if (lg.forceOneQuest(level.depth, QuestKind.BUST_CAMP))
+				if (lg.forceOneQuest(level.depth, QuestKind.FIRECAMP))
 					bustCampQuest = true;
 				else {
-					final int probaBound = lg.questProbability(level.depth, QuestKind.BUST_CAMP);
+					final int probaBound = lg.questProbability(level.depth, QuestKind.FIRECAMP);
 					bustCampQuest = 0 < probaBound && (stable.nextInt(probaBound) == 0);
 				}
 			} else
@@ -211,7 +211,7 @@ public class LevelPlacement {
 
 		if (bustCampQuest) {
 			/* Let's do a camp */
-			final boolean done = placeBustCampQuest(group_, gmap, result);
+			final boolean done = placeFireCamp(group_, gmap, result);
 			if (done)
 				return true;
 		}
@@ -241,7 +241,7 @@ public class LevelPlacement {
 	 * @param acc
 	 *            Where to record placed monsters.
 	 */
-	private boolean placeBustCampQuest(IGroup group_, GeneratedMap gmap,
+	private boolean placeFireCamp(IGroup group_, GeneratedMap gmap,
 			/* @Nullable */ Collection<IAnimateElement> acc) {
 		final Set<IAnimateElement> members = group_.getMembers();
 		final int nbMonsters = members.size();
@@ -274,17 +274,17 @@ public class LevelPlacement {
 			return true;
 		}
 		Global.logIfDebug(SquidTags.GENERATION,
-				"Could not honor request for " + QuestKind.BUST_CAMP + " quest");
+				"Could not honor request for " + QuestKind.FIRECAMP + " quest");
 		return false;
 	}
 
 	/* We don't need to record monsters, because they are engraved */
-	void placeCemetarySackQuest(Global global, LevelGenerator lg, GeneratedMap gmap) {
+	void placeCemetery(Global global, LevelGenerator lg, GeneratedMap gmap) {
 		final boolean doIt;
-		if (lg.forceOneQuest(level.depth, QuestKind.CEMETARY_SACK))
+		if (lg.forceOneQuest(level.depth, QuestKind.CEMETERY))
 			doIt = true;
 		else {
-			final int proba = lg.questProbability(level.depth, QuestKind.CEMETARY_SACK);
+			final int proba = lg.questProbability(level.depth, QuestKind.CEMETERY);
 			if (proba < 0)
 				doIt = false;
 			else
@@ -297,7 +297,7 @@ public class LevelPlacement {
 		final List<Coord[]> grasses = gmap.getGrasses(level.grid.config);
 		if (grasses.isEmpty()) {
 			Global.log(SquidTags.GENERATION,
-					"Could not honor request to place a " + QuestKind.CEMETARY_SACK + " quest");
+					"Could not honor request to place a " + QuestKind.CEMETERY + " quest");
 			return;
 		}
 
@@ -308,22 +308,22 @@ public class LevelPlacement {
 		final int nbMonsters = stable.between(min, max + 1);
 
 		for (Coord[] grass : grasses) {
-			if (placeCemetaryQuest0(grass, nbMonsters, mf))
+			if (placeCemetery0(grass, nbMonsters, mf))
 				return;
 		}
 
 		/* Retry with the minimum number of monsters */
 
 		for (Coord[] grass : grasses) {
-			if (placeCemetaryQuest0(grass, min, mf))
+			if (placeCemetery0(grass, min, mf))
 				return;
 		}
 
-		Global.log(SquidTags.GENERATION, "Could not honor request to place a " + QuestKind.CEMETARY_SACK
+		Global.log(SquidTags.GENERATION, "Could not honor request to place a " + QuestKind.CEMETERY
 				+ " quest, because patchs of grasses where too small");
 	}
 
-	private boolean placeCemetaryQuest0(Coord[] grass, int nbMonsters, MonstersFactory mf) {
+	private boolean placeCemetery0(Coord[] grass, int nbMonsters, MonstersFactory mf) {
 		if (grass.length * 2 < nbMonsters)
 			/* Not large enough */
 			return false;

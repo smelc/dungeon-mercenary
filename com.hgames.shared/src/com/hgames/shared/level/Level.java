@@ -284,7 +284,7 @@ public class Level<T> implements Serializable {
 		final LevelPlacement placement = new LevelPlacement(this, stable, detail);
 
 		this.monsters = placeMonsters(placement, stable, detail, lg, iig, gmap);
-		placement.placeCemetarySackQuest(levelInput.global, lg, gmap);
+		placement.placeCemetery(levelInput.global, lg, gmap);
 
 		if (lg.placeStartingRack(depth))
 			placeStartingRack(lg, stable, iig);

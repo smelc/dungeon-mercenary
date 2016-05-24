@@ -357,8 +357,10 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			/* Enqueue the skeleton's turn */
 			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, skeleton));
 			/* Then, tell something */
+			/* FIXME CH Only if player has LOS on necromancer */
 			addInfo(global.messages.wavesHisHandAndAFooAppear(attacker, skeleton.getMonsterKind()), null);
 			/* And record an animation */
+			/* FIXME CH Only if player has LOS on skeleton */
 			addAnimation(IAnimation.Sequence.createNineSparks(lvl, skeleton.toCoord(),
 					/* white */new IColor.Impl(255, 255, 255), global.detailRNG, 3));
 			return true;

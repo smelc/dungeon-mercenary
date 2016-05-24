@@ -9,8 +9,8 @@ import com.hgames.shared.group.IGroup.GroupKind;
 public interface IQuest {
 
 	public static enum QuestKind {
-		BUST_CAMP,
-		CEMETARY_SACK
+		FIRECAMP,
+		CEMETERY
 	}
 
 	/**

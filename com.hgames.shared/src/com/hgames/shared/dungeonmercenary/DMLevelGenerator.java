@@ -250,9 +250,9 @@ public class DMLevelGenerator implements LevelGenerator {
 	@Override
 	public boolean forceOneQuest(int depth, QuestKind qk) {
 		switch (qk) {
-		case BUST_CAMP:
+		case FIRECAMP:
 			return depth == 3;
-		case CEMETARY_SACK:
+		case CEMETERY:
 			return depth == UndeadDesolationGridColors.START_DEPTH - 1;
 		}
 		throw Utils.newUnmatchedISE(qk);
@@ -261,7 +261,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	@Override
 	public int questProbability(int depth, QuestKind qk) {
 		switch (qk) {
-		case BUST_CAMP:
+		case FIRECAMP:
 			/*
 			 * Recall that this probability is already conditioned by the
 			 * probability of groups.
@@ -277,7 +277,7 @@ public class DMLevelGenerator implements LevelGenerator {
 				return -1;
 			}
 			throw Utils.newUnmatchedISE(ColorThemeKind.of(depth));
-		case CEMETARY_SACK:
+		case CEMETERY:
 			if (depth == 1)
 				/* 100% */
 				return 1;
