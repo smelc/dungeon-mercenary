@@ -650,7 +650,8 @@ public class Level<T> implements Serializable {
 		if (!monster.isPlayer()) {
 			final boolean rmed = teamToCoords.get(monster.getTeam()).remove(monster.toCoord());
 			if (!rmed)
-				Global.log(Tags.GAME, "Monster's position wasn't correctly in the cache");
+				Global.log(Tags.GAME, "Monster's position (" + monster
+						+ ") wasn't correctly in the cache when being killed");
 		}
 		if (kill) {
 			/*

@@ -690,6 +690,11 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		return true;
 	}
 
+	@Override
+	public boolean isBeingScheduled(Level<?> level) {
+		return toSchedule.contains(level);
+	}
+
 	public Save<T> toSave() {
 		return new Save<T>(Global.VERSION, stable, scheduler, players, killLists, depthToLevel);
 	}

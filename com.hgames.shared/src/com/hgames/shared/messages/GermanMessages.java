@@ -62,11 +62,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 
 	protected final IDescriptions descs;
 
-	protected final EnglishMessages en = new EnglishMessages();
-
 	public GermanMessages() {
 		/* Until the 'description' part is done */
-		descs = new EnglishDescriptions(en);
+		descs = new EnglishDescriptions(new EnglishMessages());
 	}
 
 	@Override
@@ -157,7 +155,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case GOBLIN_NINJA:
 			case GREEN_BABY_DRAGON:
 			case BLUE_BABY_DRAGON:
-				return en.plural(monsterKind);
+				/* TODO I (smelC) wrote this one */
+				return presentMonsterKind(monsterKind) + "s";
 			case MUD_GOLEM:
 				// same form as singular for all 4
 				return presentMonsterKind(monsterKind);
@@ -230,7 +229,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Goblin Ninja";
 			case GREEN_BABY_DRAGON:
 			case BLUE_BABY_DRAGON:
-				return en.presentMonsterKind(mkind);
+				return super.presentMonsterKind(mkind);
 			case MUD_GOLEM:
 				return "Schlamm-Golem";
 			case KOBOLD:
@@ -1651,7 +1650,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case MONOCHROMATISM:
 				return "Farbenblindheit";
 			case ON_FIRE:
-				return en.presentEffectKind(tek);
+				return super.presentEffectKind(tek);
 			case PARALYSIS:
 				return "Paralysierung";
 			case POISON:

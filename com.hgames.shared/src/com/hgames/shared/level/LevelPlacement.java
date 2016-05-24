@@ -340,6 +340,11 @@ public class LevelPlacement {
 				final IStackedGridElements.Stackable s = (IStackedGridElements.Stackable) level.grid.map[c.x][c.y];
 				if (s.canPutWalker(false, true)) {
 					final IAnimateElement fresh = mf.createMonster(MKind.SKELETON);
+					/*
+					 * It is important to place a living monster, because
+					 * StepEffect and RaiseEngravedMonsterEvent relies on that
+					 * to avoid raising monsters that aren't in cemeteries.
+					 */
 					level.setWalkerOrEngraved(level.grid, c, fresh, true);
 					remaining--;
 					nbm++;

@@ -867,6 +867,17 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String aFooArisesFromTheGround(IAnimateElement arising) {
+		final StringBuilder result = new StringBuilder();
+		final String mkind = presentMonsterKind(arising.getMonsterKind());
+		result.append("A");
+		if (startsWithVowel(mkind))
+			result.append("n");
+		result.append(" " + mkind + " arises from the ground!");
+		return result.toString();
+	}
+
+	@Override
 	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimateElement attacker, boolean armorOrShield,
 			IAnimateElement attacked) {
 		final StringBuilder result = new StringBuilder();
@@ -1363,6 +1374,11 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String youFeelNearbyCreaturesAndMagic() {
 		return "You can feel the minds of nearby creatures and the magic from nearby items.";
+	}
+
+	@Override
+	public String youFeelThatSomethingIsMovingUnderground() {
+		return "You feel that something is moving underground.";
 	}
 
 	@Override

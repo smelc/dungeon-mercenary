@@ -407,6 +407,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				switch (e.getEventKind()) {
 				case BOMB_TICK:
 				case PLAYER_TURN:
+				case RAISE_ENGRAVED_MONSTER:
 					continue;
 				case MONSTER_TURN:
 					final MonsterTurnEvent<?> mt = (MonsterTurnEvent<?>) e;

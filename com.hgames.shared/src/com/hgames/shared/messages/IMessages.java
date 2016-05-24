@@ -353,6 +353,8 @@ public interface IMessages {
 	public String yourFooGlowsAsYouHitTheBlah(IAnimateElement dealer, IWeapon w, RunicKind weakness,
 			IAnimateElement hit);
 
+	public String aFooArisesFromTheGround(IAnimateElement arising);
+
 	/**
 	 * @param attacker
 	 * @param attacked
@@ -494,6 +496,8 @@ public interface IMessages {
 	 * @return The text displayed when a potion of telepathy is drunk.
 	 */
 	public String youFeelNearbyCreaturesAndMagic();
+
+	public String youFeelThatSomethingIsMovingUnderground();
 
 	public String youFeelThatYourWeaponAbsorbsYourVitalEnergy(WeaponKind wk);
 

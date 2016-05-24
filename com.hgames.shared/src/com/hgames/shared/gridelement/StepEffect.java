@@ -3,6 +3,7 @@ package com.hgames.shared.gridelement;
 import java.io.Serializable;
 import java.util.Iterator;
 
+import com.hgames.shared.Game;
 import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.LiquidOrPlant.Kind;
@@ -11,12 +12,15 @@ import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.level.IQuest;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.player.PlayerAIState;
+import com.hgames.shared.scheduling.RaiseEngravedMonsterEvent;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
@@ -162,6 +166,18 @@ public class StepEffect implements Serializable {
 					continue;
 				}
 			}
+
+			/* See if you can't wake up monsters engraved in cemetery */
+			/*
+			 * Monsters that can wake up are monsters close to you, if you're
+			 * close to a tomb.
+			 */
+			if (adjacentToTomb(aec)) {
+				for (Direction d : Direction.values()) {
+					final Coord c = aec.translate(d);
+					wakeUpMonsterEngravedInCemetery(game, level, c, false);
+				}
+			}
 		}
 
 		final LiquidOrPlant lop = stack.getLiquidOrPlant();
@@ -268,5 +284,53 @@ public class StepEffect implements Serializable {
 
 		mas.setHunting(player, true);
 		game.writeInInfoPanel(game.getGlobal().messages.wakesUp(monster), null);
+	}
+
+	private boolean adjacentToTomb(Coord c) {
+		for (Direction d : Direction.values()) {
+			final Coord c_ = c.translate(d);
+			if (!DungeonUtility.inLevel(level.grid.map, c_))
+				continue;
+			final IStackedGridElements sge = level.grid.map[c_.x][c_.y];
+			switch (sge.getKind()) {
+			case STACKABLE:
+				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+				if (stack.isTomb)
+					return true;
+				continue;
+			case WALL:
+				continue;
+			}
+			throw Utils.newUnmatchedISE(sge.getKind());
+		}
+		return false;
+	}
+
+	/**
+	 * @param game
+	 * @param level
+	 * @param c
+	 * @param dryRun
+	 * @return Whether it was done, or if it can be done if {@code dryRun} is
+	 *         {@code true}
+	 */
+	public static <T> boolean wakeUpMonsterEngravedInCemetery(IGame<T> game, Level<?> level, Coord c,
+			boolean dryRun) {
+		final IStackedGridElements sge = level.grid.map[c.x][c.y];
+		switch (sge.getKind()) {
+		case STACKABLE:
+			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) level.grid.map[c.x][c.y];
+			final IAnimateElement below = stack.getBelowFloor();
+			if (below == null || below.isDead())
+				return false;
+			if (!IQuest.QuestUtil.canBeWokenUpInCemetery(below.getMonsterKind()))
+				return false;
+			if (!dryRun)
+				game.getScheduler().schedule(new RaiseEngravedMonsterEvent<T>((Game<T>) game, level, c));
+			return true;
+		case WALL:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(sge.getKind());
 	}
 }

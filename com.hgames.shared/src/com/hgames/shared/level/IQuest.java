@@ -2,6 +2,7 @@ package com.hgames.shared.level;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.group.IGroup.GroupKind;
+import com.hgames.shared.monster.MKind;
 
 /**
  * @author smelC
@@ -9,8 +10,7 @@ import com.hgames.shared.group.IGroup.GroupKind;
 public interface IQuest {
 
 	public static enum QuestKind {
-		FIRECAMP,
-		CEMETERY
+		FIRECAMP, CEMETERY
 	}
 
 	/**
@@ -30,6 +30,35 @@ public interface IQuest {
 				return false;
 			}
 			throw Utils.newUnmatchedISE(gk);
+		}
+
+		public static boolean canBeWokenUpInCemetery(MKind mkind) {
+			switch (mkind) {
+			case BLACK_SPIDER:
+				break;
+			case BLUE_BABY_DRAGON:
+			case CHAOS_DOG:
+			case GOBLIN:
+			case GOBLIN_LEADER:
+			case GOBLIN_NECROMANCER:
+			case GOBLIN_NINJA:
+			case GREEN_BABY_DRAGON:
+			case KOBOLD:
+			case MUD_GOLEM:
+			case ORC:
+			case ORC_SHAMAN:
+			case ORC_WITCH:
+			case PINK_SPIDER:
+			case PLAYER:
+			case RAT:
+			case RAT_LEADER:
+			case URUK_HAI:
+			case WHITE_SPIDER:
+				return false;
+			case SKELETON:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(mkind);
 		}
 	}
 }

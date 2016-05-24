@@ -67,6 +67,8 @@ public interface IGame<T> {
 	 */
 	public boolean isPlayerTurn();
 
+	public boolean isBeingScheduled(Level<?> level);
+
 	/**
 	 * Callback to do after a player's turn. This method takes care of checking
 	 * if {@code player} is still alive.
