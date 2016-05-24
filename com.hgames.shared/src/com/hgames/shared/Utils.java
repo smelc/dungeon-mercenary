@@ -138,10 +138,24 @@ public class Utils {
 		return result;
 	}
 
+	public static <T> ArrayList<T> toArrayList(T[] q) {
+		final ArrayList<T> result = new ArrayList<T>(q.length);
+		for (int i = 0; i < q.length; i++)
+			result.add(q[i]);
+		return result;
+	}
+
 	public static <T> HashSet<T> toHashSet(Queue<T> q) {
 		final HashSet<T> result = new HashSet<T>(q.size());
 		while (!q.isEmpty())
 			result.add(q.remove());
+		return result;
+	}
+
+	public static <T> HashSet<T> toHashSet(T[] q) {
+		final HashSet<T> result = new HashSet<T>(q.length);
+		for (int i = 0; i < q.length; i++)
+			result.add(q[i]);
 		return result;
 	}
 
@@ -194,6 +208,13 @@ public class Utils {
 		AROUND, EXACT
 	}
 
+	/**
+	 * @param coords
+	 * @param x
+	 * @param y
+	 * @param considerExactAsAdjacent
+	 * @return Whether {@code (x, y)} is adjacent to a member of {@code coords}.
+	 */
 	public static /* @Nullable */ Adjacency isAdjacent(Collection<? extends Coord> coords, int x, int y,
 			boolean considerExactAsAdjacent) {
 		final Coord xy = Coord.get(x, y);

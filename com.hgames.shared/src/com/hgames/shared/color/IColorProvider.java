@@ -51,6 +51,8 @@ public interface IColorProvider {
 		POTION,
 		/** The kind identifying {@code IRunic}. */
 		RUNIC,
+		/** The kind identifying {@code TomColorProvider} */
+		TOMB,
 		/** The kind identifying {@code ITorch}. */
 		TORCH;
 	}
@@ -62,10 +64,19 @@ public interface IColorProvider {
 
 		public final IColorProvider[] members;
 
-		public Combination(IColorProvider icp1, IColorProvider icp2) {
+		private Combination(IColorProvider icp1, IColorProvider icp2) {
+			assert icp1 != null && icp2 != null;
 			this.members = new IColorProvider[2];
 			members[0] = icp1;
 			members[1] = icp2;
+		}
+
+		public static IColorProvider of(IColorProvider lhs, IColorProvider rhs) {
+			if (lhs == null)
+				return rhs;
+			if (rhs == null)
+				return lhs;
+			return new Combination(lhs, rhs);
 		}
 
 		@Override

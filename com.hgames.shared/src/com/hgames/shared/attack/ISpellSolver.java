@@ -302,14 +302,14 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 					final IAnimateElement below = stack.getBelowFloor();
 					if (below == null || !below.isDead())
 						continue;
-					if (stack.canPutWalker(false)) {
+					if (stack.canPutWalker(false, false)) {
 						/* Can place the skeleton at 'c' directly */
 						candidates.add(new CorpseAndPopLocationAndDistance(c, c, c.distance(target_c)));
 					} else {
 						for (Direction d : Direction.values()) {
 							final Coord adjacent_c = c.translate(d);
 							if (lvl.grid.isInGrid(adjacent_c)
-									&& map[adjacent_c.x][adjacent_c.y].canPutWalker(false)) {
+									&& map[adjacent_c.x][adjacent_c.y].canPutWalker(false, false)) {
 								/* Found an adjacent cell */
 								/*
 								 * We record the distance w.r.t adjacent_c,

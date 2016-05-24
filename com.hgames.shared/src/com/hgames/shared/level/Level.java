@@ -284,6 +284,7 @@ public class Level<T> implements Serializable {
 		final LevelPlacement placement = new LevelPlacement(this, stable, detail);
 
 		this.monsters = placeMonsters(placement, stable, detail, lg, iig, gmap);
+		placement.placeCemetarySackQuest(levelInput.global, lg, gmap);
 
 		if (lg.placeStartingRack(depth))
 			placeStartingRack(lg, stable, iig);
@@ -1485,7 +1486,7 @@ public class Level<T> implements Serializable {
 							if (!grid.isInGrid(close) || map[close.x][close.y].isWall())
 								continue;
 							final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[close.x][close.y];
-							if (stack.canPutWalker(false)) {
+							if (stack.canPutWalker(false, false)) {
 								reachableFromMove = true;
 								break;
 							}
@@ -1812,8 +1813,8 @@ public class Level<T> implements Serializable {
 		if (width <= c.x || height <= c.y)
 			return false;
 
-		if (map[c.x][c.y].canPutWalker(ae.getMonsterKind().isWaterborn())) {
-			setWalker(grid, c, ae);
+		if (map[c.x][c.y].canPutWalker(ae.getMonsterKind().isWaterborn(), false)) {
+			setWalkerOrEngraved(grid, c, ae, false);
 			return true;
 		} else
 			return false;
@@ -1867,7 +1868,7 @@ public class Level<T> implements Serializable {
 
 			for (Coord p : stable.getRandomStartIterable(possibleCells)) {
 				final IStackedGridElements sge = grid.map[p.x][p.y];
-				if (!sge.canPutWalker(waterborn))
+				if (!sge.canPutWalker(waterborn, false))
 					continue;
 
 				if (start != null && start.distance(p) <= sightDistance)
@@ -1881,7 +1882,7 @@ public class Level<T> implements Serializable {
 				final boolean placed;
 				if (group_ == null) {
 					/* Single monster placement */
-					setWalker(grid, p, monster);
+					setWalkerOrEngraved(grid, p, monster, false);
 					result.add(monster);
 					placed = true;
 				} else {
@@ -1901,15 +1902,27 @@ public class Level<T> implements Serializable {
 	/**
 	 * Prefer calling {@link #addWalkerAt(IAnimateElement, Coord)} if
 	 * {@code this} isn't initializing.
+	 * 
+	 * @param engraved
+	 *            Whether the monster is engraved.
 	 */
-	void setWalker(Grid g, Coord p, IAnimateElement e) {
+	void setWalkerOrEngraved(Grid g, Coord p, IAnimateElement e, boolean engraved) {
+		final IStackedGridElements sge = g.map[p.x][p.y];
+		if (sge.getKind() != Kind.STACKABLE) {
+			Global.log(Tags.GAME, "Cannot place walker or engraved monster on non-stack cell");
+			return;
+		}
 		e.setXY(p.x, p.y);
 		e.setLevel(this);
-		final IStackedGridElements sge = g.map[p.x][p.y];
-		assert sge.getKind() == Kind.STACKABLE;
-		final IStackedGridElements novel = ((IStackedGridElements.Stackable) sge).addWalkerOrRider(e);
+		final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) g.map[p.x][p.y];
+		final IStackedGridElements novel;
+		if (engraved)
+			novel = stack.add(null, null, null, null, e);
+		else
+			novel = stack.addWalkerOrRider(e);
 		g.set(p.x, p.y, novel);
-		contributeToTeamToCoords(e);
+		if (!engraved)
+			contributeToTeamToCoords(e);
 	}
 
 	/**
@@ -2094,6 +2107,8 @@ public class Level<T> implements Serializable {
 	 */
 	public static final class LevelInput<T> {
 
+		public final Global global;
+
 		public final HColorCenter<T> icf;
 
 		/**
@@ -2104,7 +2119,8 @@ public class Level<T> implements Serializable {
 		/** This array has the map's size */
 		public final T[][] array;
 
-		public LevelInput(HColorCenter<T> icf, Layers<T> layers, T[][] array) {
+		public LevelInput(Global global, HColorCenter<T> icf, Layers<T> layers, T[][] array) {
+			this.global = global;
 			this.icf = icf;
 			this.layers = layers;
 			this.array = array;

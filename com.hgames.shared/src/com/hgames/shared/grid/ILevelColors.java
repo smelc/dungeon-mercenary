@@ -66,6 +66,8 @@ public interface ILevelColors<C> {
 
 	public C getWater(Layer layer, int i);
 
+	public C getTombs();
+
 	public C getTorches();
 
 	/**
@@ -88,6 +90,8 @@ public interface ILevelColors<C> {
 
 		protected final List<C> closedDoorsBG;
 
+		protected final C tombs;
+
 		protected final C torches;
 
 		protected final List<C> redCarpetBG;
@@ -107,7 +111,8 @@ public interface ILevelColors<C> {
 		 * @param watersFG
 		 */
 		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<C> grasses, List<C> healths,
-				List<C> watersBG, List<C> watersFG, List<C> closedDoorsBG, C torches, List<C> redCarpetBG) {
+				List<C> watersBG, List<C> watersFG, List<C> closedDoorsBG, C tombs, C torches,
+				List<C> redCarpetBG) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
@@ -116,6 +121,7 @@ public interface ILevelColors<C> {
 			this.watersBG = watersBG;
 			this.watersFG = watersFG;
 			this.closedDoorsBG = closedDoorsBG;
+			this.tombs = tombs;
 			this.torches = torches;
 			this.redCarpetBG = redCarpetBG;
 		}
@@ -158,6 +164,11 @@ public interface ILevelColors<C> {
 		@Override
 		public List<C> getHealths() {
 			return healths;
+		}
+
+		@Override
+		public C getTombs() {
+			return tombs;
 		}
 
 		@Override
@@ -212,6 +223,8 @@ public interface ILevelColors<C> {
 		public Collection<IColor> redCarpetBG;
 
 		/* If a field is added, don't forget to complete 'mean' */
+
+		public IColor tombs = new IColor.Impl(65, 65, 65);
 
 		public IColor torches = new IColor.Impl(255, 0, 0);
 

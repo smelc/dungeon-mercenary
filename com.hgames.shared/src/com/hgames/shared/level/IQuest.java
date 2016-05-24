@@ -9,7 +9,8 @@ import com.hgames.shared.group.IGroup.GroupKind;
 public interface IQuest {
 
 	public static enum QuestKind {
-		BUST_CAMP
+		BUST_CAMP,
+		CEMETARY_SACK
 	}
 
 	/**
@@ -25,6 +26,7 @@ public interface IQuest {
 			case ORC_GROUP:
 				return true;
 			case RAT_GROUP:
+			case SKELETON_GROUP:
 				return false;
 			}
 			throw Utils.newUnmatchedISE(gk);

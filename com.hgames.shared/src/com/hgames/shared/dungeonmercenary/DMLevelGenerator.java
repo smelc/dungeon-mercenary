@@ -249,14 +249,13 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public boolean forceOneQuest(int depth, QuestKind qk) {
-		if (depth == 3) {
-			switch (qk) {
-			case BUST_CAMP:
-				return true;
-			}
-			throw Utils.newUnmatchedISE(qk);
-		} else
-			return false;
+		switch (qk) {
+		case BUST_CAMP:
+			return depth == 3;
+		case CEMETARY_SACK:
+			return depth == UndeadDesolationGridColors.START_DEPTH - 1;
+		}
+		throw Utils.newUnmatchedISE(qk);
 	}
 
 	@Override
@@ -278,6 +277,20 @@ public class DMLevelGenerator implements LevelGenerator {
 				return -1;
 			}
 			throw Utils.newUnmatchedISE(ColorThemeKind.of(depth));
+		case CEMETARY_SACK:
+			if (depth == 1)
+				/* 100% */
+				return 1;
+			else if (depth == UndeadDesolationGridColors.START_DEPTH - 1)
+				/* 100% */
+				return 1;
+			else if (depth < UndeadDesolationGridColors.START_DEPTH) {
+				/* 25% */
+				return 4;
+			} else
+				return -1;
+		default:
+			break;
 		}
 		throw Utils.newUnmatchedISE(qk);
 	}

@@ -39,8 +39,7 @@ public class Constants {
 
 	public static final char GRASS = '"';
 
-	/* FIXME CH Change me for triangle up */
-	public static final char FIRE = '^';
+	public static final char FIRE = '▲';
 
 	public static final char GRAVAS = ';';
 
@@ -54,6 +53,8 @@ public class Constants {
 	public static final char STAIR_UP = '<';
 
 	public static final char STAIR_DOWN = '>';
+
+	public static final char TOMB = '†';
 
 	/** As in squidlib */
 	public static final char TRAP = '^';

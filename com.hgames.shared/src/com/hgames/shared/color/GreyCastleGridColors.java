@@ -23,6 +23,8 @@ public class GreyCastleGridColors extends ILevelColors.Builder {
 		/* Background of closed doors */
 		addClosedDoorBG(buildOpaque(66, 28, 28));
 		addRedCarpetBG(buildOpaque(57, 33, 33));
+
+		tombs = buildOpaque(206, 206, 206);
 	}
 
 }

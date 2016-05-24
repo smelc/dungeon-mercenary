@@ -331,7 +331,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				final LiquidOrPlant lop = (LiquidOrPlant) icp.toIColorProvider();
 				switch (lop.kind) {
 				case GRAVAS:
-					/* TODO CH Use a color from the theme ? */
 					return getWhite();
 				case GRASS:
 					return levelColors.getGrass(lop.i);
@@ -352,6 +351,14 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case RUNIC:
 				final IRunic r = (IRunic) icp.toIColorProvider();
 				return get(r.getRunicKind().getColor());
+			case TOMB:
+				if (levelColors == null)
+					/* Should not happen */
+					return getUniformNoAlpha(67);
+				else {
+					final T tombs = levelColors.getTombs();
+					return /* should not happen */ tombs == null ? getUniformNoAlpha(67) : tombs;
+				}
 			case TORCH:
 				if (levelColors == null)
 					/* Should not happen */
@@ -451,7 +458,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		public void setLevelColors(ILevelColors.Builder igc) {
 			setLevelColors(new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
 					copyOf(igc.empty), copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.watersBG),
-					copyOf(igc.watersFG), copyOf(igc.closedDoorsBG), get(igc.torches),
+					copyOf(igc.watersFG), copyOf(igc.closedDoorsBG), get(igc.tombs), get(igc.torches),
 					copyOf(igc.redCarpetBG)));
 		}
 

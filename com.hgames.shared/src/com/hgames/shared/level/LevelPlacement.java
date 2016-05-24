@@ -2,6 +2,7 @@ package com.hgames.shared.level;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -12,6 +13,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.LiquidOrPlant;
 import com.hgames.shared.group.IGroup;
+import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.IQuest.QuestKind;
@@ -19,6 +21,7 @@ import com.hgames.shared.level.IQuest.QuestUtil;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
+import com.hgames.shared.monster.Monsters.MonstersFactory;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.iterator.SquidIterators;
@@ -66,7 +69,7 @@ public class LevelPlacement {
 		final IStackedGridElements[][] map = level.grid.map;
 		while (gi.hasNext() && 0 < remains) {
 			final Coord q = gi.next();
-			if (map[q.x][q.y].canPutWalker(waterborn))
+			if (map[q.x][q.y].canPutWalker(waterborn, false))
 				remains--;
 		}
 		return remains == 0;
@@ -159,6 +162,9 @@ public class LevelPlacement {
 			/* Let's do it */
 			final Collection<IAnimateElement> monsters = new ArrayList<>(1);
 			monsters.add(dangerous);
+			final MonsterAIState mas = (MonsterAIState) dangerous.getAIState();
+			/* Dangerous monsters are always sleeping */
+			mas.setSleeping();
 			placeWalkersIn(monsters, rectangle, null);
 			level.putRedCarpet(zoi, detail, rectangle);
 			level.redCarpetRooms.add(gmap.getIndex(rectangle));
@@ -187,7 +193,6 @@ public class LevelPlacement {
 	boolean placeMonstersGroup(LevelGenerator lg, GeneratedMap gmap, IAnimateElement monster, IGroup group_,
 			Coord candidate, Collection<IAnimateElement> result) {
 		final Set<IAnimateElement> members = group_.getMembers();
-		final int nbMonsters = members.size();
 		final MKind mkind = monster.getMonsterKind();
 		final boolean waterborn = mkind.isWaterborn();
 
@@ -206,45 +211,21 @@ public class LevelPlacement {
 
 		if (bustCampQuest) {
 			/* Let's do a camp */
-			for (Rectangle rectangle : stable
-					.getRandomStartIterable(gmap.getRectangleRooms(level.grid.config))) {
-				/* *2 to be able to place monsters not packed */
-				final int rsz = Rectangle.Utils.size(rectangle);
-				if (rsz < nbMonsters * 2)
-					/* Too small */
-					continue;
-				final List<Coord> cells = Rectangle.Utils.cellsList(rectangle);
-				if (!canPlaceWalkersIn(nbMonsters, cells, waterborn) || !canPutFire(cells))
-					continue;
-				final List<Coord> shuffle = stable.shuffle(cells);
-				final Coord center = Rectangle.Utils.center(rectangle);
-				placeFire(center, shuffle);
-				placeWalkersIn(members, shuffle.iterator(), result);
-				/* Half of the monsters of a camp are sleeping */
-				for (IAnimateElement member : members) {
-					if (stable.nextBoolean())
-						((MonsterAIState) member.getAIState()).setSleeping();
-				}
-				/* Book the room */
-				gmap.removeRectangleRoom(rectangle);
-				Global.logIfDebug(SquidTags.GENERATION, "Placed a fire camp with " + members.size()
-						+ " members around " + center.x + "," + center.y);
+			final boolean done = placeBustCampQuest(group_, gmap, result);
+			if (done)
 				return true;
-			}
-			Global.logIfDebug(SquidTags.GENERATION,
-					"Could not honer request for " + QuestKind.BUST_CAMP + " quest");
 		}
 
 		if (canPlaceGroupAround(candidate, members.size(), waterborn)) {
-			level.setWalker(level.grid, candidate, monster);
+			level.setWalkerOrEngraved(level.grid, candidate, monster, false);
 			result.add(monster);
 			final Iterator<Coord> gi = new SquidIterators.AroundCounterClockWise(width, height, candidate);
 			final Iterator<IAnimateElement> mit = members.iterator();
 			while (gi.hasNext() && mit.hasNext()) {
 				final Coord q = gi.next();
-				if (level.grid.map[q.x][q.y].canPutWalker(waterborn)) {
+				if (level.grid.map[q.x][q.y].canPutWalker(waterborn, false)) {
 					final IAnimateElement member = mit.next();
-					level.setWalker(level.grid, q, member);
+					level.setWalkerOrEngraved(level.grid, q, member, false);
 					result.add(member);
 				}
 			}
@@ -252,6 +233,160 @@ public class LevelPlacement {
 		}
 
 		return false;
+	}
+
+	/**
+	 * @param group_
+	 * @param gmap
+	 * @param acc
+	 *            Where to record placed monsters.
+	 */
+	private boolean placeBustCampQuest(IGroup group_, GeneratedMap gmap,
+			/* @Nullable */ Collection<IAnimateElement> acc) {
+		final Set<IAnimateElement> members = group_.getMembers();
+		final int nbMonsters = members.size();
+		if (nbMonsters == 0)
+			return false;
+		final boolean waterborn = members.iterator().next().getMonsterKind().isWaterborn();
+		/* Let's do a camp */
+		for (Rectangle rectangle : stable.getRandomStartIterable(gmap.getRectangleRooms(level.grid.config))) {
+			/* *2 to be able to place monsters not packed */
+			final int rsz = Rectangle.Utils.size(rectangle);
+			if (rsz < nbMonsters * 2)
+				/* Too small */
+				continue;
+			final List<Coord> cells = Rectangle.Utils.cellsList(rectangle);
+			if (!canPlaceWalkersIn(nbMonsters, cells, waterborn) || !canPutFire(cells))
+				continue;
+			final List<Coord> shuffle = stable.shuffle(cells);
+			final Coord center = Rectangle.Utils.center(rectangle);
+			placeFire(center, shuffle);
+			placeWalkersIn(members, shuffle.iterator(), acc);
+			/* Half of the monsters of a camp are sleeping */
+			for (IAnimateElement member : members) {
+				if (stable.nextBoolean())
+					((MonsterAIState) member.getAIState()).setSleeping();
+			}
+			/* Book the room */
+			gmap.removeRectangleRoom(rectangle);
+			Global.logIfDebug(SquidTags.GENERATION, "Placed a fire camp with " + members.size()
+					+ " members around " + center.x + "," + center.y);
+			return true;
+		}
+		Global.logIfDebug(SquidTags.GENERATION,
+				"Could not honor request for " + QuestKind.BUST_CAMP + " quest");
+		return false;
+	}
+
+	/* We don't need to record monsters, because they are engraved */
+	void placeCemetarySackQuest(Global global, LevelGenerator lg, GeneratedMap gmap) {
+		final boolean doIt;
+		if (lg.forceOneQuest(level.depth, QuestKind.CEMETARY_SACK))
+			doIt = true;
+		else {
+			final int proba = lg.questProbability(level.depth, QuestKind.CEMETARY_SACK);
+			if (proba < 0)
+				doIt = false;
+			else
+				doIt = stable.nextInt(proba) == 0;
+		}
+
+		if (!doIt)
+			return;
+
+		final List<Coord[]> grasses = gmap.getGrasses(level.grid.config);
+		if (grasses.isEmpty()) {
+			Global.log(SquidTags.GENERATION,
+					"Could not honor request to place a " + QuestKind.CEMETARY_SACK + " quest");
+			return;
+		}
+
+		final MonstersFactory mf = new MonstersFactory(global);
+
+		final int min = GroupKind.SKELETON_GROUP.getMinSize();
+		final int max = GroupKind.SKELETON_GROUP.getMaxSize();
+		final int nbMonsters = stable.between(min, max + 1);
+
+		for (Coord[] grass : grasses) {
+			if (placeCemetaryQuest0(grass, nbMonsters, mf))
+				return;
+		}
+
+		/* Retry with the minimum number of monsters */
+
+		for (Coord[] grass : grasses) {
+			if (placeCemetaryQuest0(grass, min, mf))
+				return;
+		}
+
+		Global.log(SquidTags.GENERATION, "Could not honor request to place a " + QuestKind.CEMETARY_SACK
+				+ " quest, because patchs of grasses where too small");
+	}
+
+	private boolean placeCemetaryQuest0(Coord[] grass, int nbMonsters, MonstersFactory mf) {
+		if (grass.length * 2 < nbMonsters)
+			/* Not large enough */
+			return false;
+
+		final List<Coord> availables = Utils.toArrayList(grass);
+
+		int nbm = 0;
+
+		int remaining = nbMonsters;
+		/* Place monsters */
+		nextMonster: while (0 < remaining) {
+			for (Coord c : stable.getRandomStartIterable(availables)) {
+				/* Valid cast, because grass cannot be on a wall */
+				final IStackedGridElements.Stackable s = (IStackedGridElements.Stackable) level.grid.map[c.x][c.y];
+				if (s.canPutWalker(false, true)) {
+					final IAnimateElement fresh = mf.createMonster(MKind.SKELETON);
+					level.setWalkerOrEngraved(level.grid, c, fresh, true);
+					remaining--;
+					nbm++;
+					continue nextMonster;
+				}
+			}
+			/*
+			 * Could not place the monster, there's no point trying the next
+			 * ones
+			 */
+			break;
+		}
+
+		/*
+		 * Now place tomb symbols. They are placed randomly, but we make sure
+		 * that there are no two tombs adjacent.
+		 */
+
+		/* As many tombs as monsters */
+		int nbTombs = nbMonsters - remaining;
+
+		final Set<Coord> tombs = new HashSet<>(nbTombs);
+
+		nextTomb: while (0 < nbTombs) {
+			for (Coord c : stable.getRandomStartIterable(availables)) {
+				final IStackedGridElements.Stackable s = (IStackedGridElements.Stackable) level.grid.map[c.x][c.y];
+				assert !s.isTomb;
+				/* 'true' or 'false' should not matter */
+				if (Utils.isAdjacent(tombs, c.x, c.y, true) == null) {
+					s.isTomb |= true;
+					tombs.add(c);
+					nbTombs--;
+					availables.remove(c);
+					continue nextTomb;
+				}
+			}
+			/* Could not place the requested number of tombs */
+			break;
+		}
+
+		if (Global.DEBUG) {
+			final int nbt = tombs.size();
+			Global.log(SquidTags.GENERATION, "Placed a cemetary with " + nbm + " monster"
+					+ (nbm == 1 ? "" : "s") + " and " + nbt + " tomb" + (nbt == 1 ? "" : "s"));
+		}
+
+		return 0 < nbm;
 	}
 
 	private boolean canPlaceWalkersIn(int nb, List<Coord> cells, boolean waterborn) {
@@ -265,7 +400,7 @@ public class LevelPlacement {
 			final Coord next = cells.get(i);
 			if (!DungeonUtility.inLevel(level.rawMap, next))
 				continue;
-			if (map[next.x][next.y].canPutWalker(waterborn))
+			if (map[next.x][next.y].canPutWalker(waterborn, false))
 				remains--;
 		}
 		return remains == 0;
@@ -296,8 +431,8 @@ public class LevelPlacement {
 			final IAnimateElement monster = monsters.next();
 			final boolean waterborn = monster.getMonsterKind().isWaterborn();
 			final Coord c = possibles.next();
-			if (level.grid.map[c.x][c.y].canPutWalker(waterborn)) {
-				level.setWalker(level.grid, c, monster);
+			if (level.grid.map[c.x][c.y].canPutWalker(waterborn, false)) {
+				level.setWalkerOrEngraved(level.grid, c, monster, false);
 				if (acc != null)
 					acc.add(monster);
 			}

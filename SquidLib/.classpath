@@ -6,7 +6,7 @@
 	<classpathentry kind="src" path="squidlib-util/src/test/java"/>
 	<classpathentry kind="src" path="squidlib-util/src/main/java"/>
 	<classpathentry kind="src" path="squidlib-util/src/main/resources"/>
-	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/jdk1.7.0_79"/>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
 	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/SquidLib/junit-4.12.jar"/>
 	<classpathentry kind="lib" path="/com.hgames.gdx/gdx.jar" sourcepath="/com.hgames.gdx/gdx-sources.jar"/>
 	<classpathentry kind="lib" path="/com.hgames.gdx.desktop/gdx-backend-lwjgl.jar" sourcepath="/com.hgames.gdx.desktop/gdx-backend-lwjgl-sources.jar"/>

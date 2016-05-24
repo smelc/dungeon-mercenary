@@ -839,7 +839,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	protected LevelInput<T> buildLevelInput() {
-		return new Level.LevelInput<T>(colorCenter, buildFreshLayers(),
+		return new Level.LevelInput<T>(global, colorCenter, buildFreshLayers(),
 				buildFreshColorArray(SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT));
 	}
 

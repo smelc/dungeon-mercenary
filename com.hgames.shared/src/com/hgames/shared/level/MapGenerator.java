@@ -18,6 +18,7 @@ import squidpony.squidgrid.mapping.Rectangle;
 import squidpony.squidgrid.mapping.RectangleRoomFinder;
 import squidpony.squidgrid.mapping.styled.TilesetType;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.CoordPacker;
 
 /**
  * @author smelC
@@ -48,6 +49,8 @@ public interface MapGenerator {
 		protected /* @Nullable */ List<Rectangle> rectangleRooms;
 
 		protected /* @Nullable */ Map<Rectangle, Integer> roomToIndex;
+
+		protected /* @Nullable */ List<Coord[]> grasses;
 
 		public GeneratedMap(char[][] rawMap, Set<Coord> pathBetweenStairs) {
 			this.rawMap = rawMap;
@@ -101,6 +104,20 @@ public interface MapGenerator {
 				return -1;
 			} else
 				return idx;
+		}
+
+		public List<Coord[]> getGrasses(IGridConfiguration config) {
+			if (grasses == null) {
+				/* Need to compute it */
+				final ArrayList<short[]> islands = CoordPacker
+						.split(CoordPacker.pack(rawMap, config.terpretni(RawMapSymbol.GRASS)));
+				grasses = new ArrayList<>(islands.size());
+				/* Translate from short[] to Coord[] */
+				for (short[] island : islands)
+					grasses.add(CoordPacker.allPacked(island));
+			}
+			assert grasses != null;
+			return grasses;
 		}
 
 		private static RectangleRoomFinder buildRectangleRoomsFinder(char[][] rawMap,
