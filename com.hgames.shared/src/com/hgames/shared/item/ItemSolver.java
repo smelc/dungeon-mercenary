@@ -72,7 +72,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			if (sge.isWall())
 				/* Do not put on rack for now. It'd be weird. */
 				continue;
-			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 			if (stack.getOnFloor() != null)
 				continue;
 			/* Can do */
@@ -142,7 +142,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		final IStackedGridElements sge = map[c.x][c.y];
 		switch (sge.getKind()) {
 		case STACKABLE:
-			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 			return stack.getOnFloor() == null;
 		case WALL:
 			return false;

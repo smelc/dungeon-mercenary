@@ -2,15 +2,18 @@ package com.hgames.shared.gridelement;
 
 import java.io.Serializable;
 
-import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColorProvider;
 
 /**
+ * Terrain that is on a {@link IStackedGridElements.Stack}.
+ * 
+ * <p>
  * Instances of this class are immutable.
+ * </p>
  * 
  * @author smelC
  */
-public class LiquidOrPlant implements IColorProvider, Serializable {
+public class StackTerrain implements IColorProvider, Serializable {
 
 	public final Kind kind;
 
@@ -26,26 +29,28 @@ public class LiquidOrPlant implements IColorProvider, Serializable {
 	 */
 	public final int i;
 
-	public static final LiquidOrPlant[] GRASSES;
+	public static final StackTerrain[] GRASSES;
 
-	public static final LiquidOrPlant GRAVAS = new LiquidOrPlant(Kind.GRAVAS, 0);
+	public static final StackTerrain GRAVAS = new StackTerrain(Kind.GRAVAS, 0);
 
-	public static final LiquidOrPlant[] SHALLOW_WATERS = new LiquidOrPlant[5];
-	public static final LiquidOrPlant[] WATERS = new LiquidOrPlant[SHALLOW_WATERS.length];
+	public static final StackTerrain TOMB = new StackTerrain(Kind.TOMB, 0);
+
+	public static final StackTerrain[] SHALLOW_WATERS = new StackTerrain[5];
+	public static final StackTerrain[] WATERS = new StackTerrain[SHALLOW_WATERS.length];
 
 	private static final long serialVersionUID = -3727801529660622831L;
 
 	static {
-		GRASSES = new LiquidOrPlant[10];
+		GRASSES = new StackTerrain[10];
 		for (int i = 0; i < GRASSES.length; i++)
-			GRASSES[i] = new LiquidOrPlant(Kind.GRASS, i);
+			GRASSES[i] = new StackTerrain(Kind.GRASS, i);
 		for (int i = 0; i < SHALLOW_WATERS.length; i++)
-			SHALLOW_WATERS[i] = new LiquidOrPlant(Kind.SHALLOW_WATER, i);
+			SHALLOW_WATERS[i] = new StackTerrain(Kind.SHALLOW_WATER, i);
 		for (int i = 0; i < WATERS.length; i++)
-			WATERS[i] = new LiquidOrPlant(Kind.WATER, i);
+			WATERS[i] = new StackTerrain(Kind.WATER, i);
 	}
 
-	private LiquidOrPlant(Kind kind, int i) {
+	private StackTerrain(Kind kind, int i) {
 		this.kind = kind;
 		this.i = i;
 	}
@@ -64,21 +69,7 @@ public class LiquidOrPlant implements IColorProvider, Serializable {
 	 * @author smelC
 	 */
 	public static enum Kind {
-		GRASS, @SuppressWarnings("hiding") GRAVAS, LAVA, MUD, SHALLOW_WATER, WATER;
-
-		public boolean isDeepWater() {
-			switch (this) {
-			case GRASS:
-			case GRAVAS:
-			case LAVA:
-			case MUD:
-			case SHALLOW_WATER:
-				return false;
-			case WATER:
-				return true;
-			}
-			throw Utils.newUnmatchedISE(this);
-		}
+		GRASS, @SuppressWarnings("hiding") GRAVAS, LAVA, MUD, SHALLOW_WATER, @SuppressWarnings("hiding") TOMB, WATER;
 	}
 
 }

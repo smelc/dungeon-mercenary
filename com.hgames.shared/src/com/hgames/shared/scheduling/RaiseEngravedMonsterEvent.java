@@ -96,7 +96,7 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 		final IStackedGridElements sge = level.grid.map[engravedLocation.x][engravedLocation.y];
 		switch (sge.getKind()) {
 		case STACKABLE:
-			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 			final IAnimateElement below = stack.getBelowFloor();
 			if (below == null || below.isDead())
 				/* Cannot do */

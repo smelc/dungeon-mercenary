@@ -49,7 +49,7 @@ import com.hgames.shared.gridelement.IKey;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.Kind;
 import com.hgames.shared.gridelement.ITorch;
-import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.gridelement.StepEffect;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.Bomb;
@@ -343,7 +343,7 @@ public class Level<T> implements Serializable {
 					 * later on in 'closeDoors' (when called from the
 					 * constructor).
 					 */
-					final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[i][j];
+					final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[i][j];
 					final IDoorStatus ids = stack.getDoorStatus();
 					assert ids.isDoor();
 					if (ids.requiresKey()) {
@@ -357,7 +357,7 @@ public class Level<T> implements Serializable {
 					backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
 					final Coord coord = Coord.get(i, j);
 					monstersWalkables.add(coord);
-					final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[i][j];
+					final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[i][j];
 					if (stack.getFireStatus() != null)
 						firePerlinAffectedCells.add(coord);
 					continue;
@@ -384,7 +384,7 @@ public class Level<T> implements Serializable {
 					final Coord co = Coord.get(i, j);
 					monstersWalkables.add(co);
 					final T base = colors.getWater(Layer.BG,
-							((IStackedGridElements.Stackable) map[i][j]).getLiquidOrPlant().i);
+							((IStackedGridElements.Stack) map[i][j]).getLiquidOrPlant().i);
 					/* Lighten up by 10% */
 					backgroundColors[i][j] = colorCenter.add(base, 0.2f, false);
 					waterPerlinAffectedCells.add(co);
@@ -394,7 +394,7 @@ public class Level<T> implements Serializable {
 					final Coord co = Coord.get(i, j);
 					waterbornMonstersWalkables.add(co);
 					backgroundColors[i][j] = colors.getWater(Layer.BG,
-							((IStackedGridElements.Stackable) map[i][j]).getLiquidOrPlant().i);
+							((IStackedGridElements.Stack) map[i][j]).getLiquidOrPlant().i);
 					waterPerlinAffectedCells.add(co);
 					continue;
 				}
@@ -562,7 +562,7 @@ public class Level<T> implements Serializable {
 
 		switch (sgedest.getKind()) {
 		case STACKABLE:
-			final IStackedGridElements.Stackable stackdest = (IStackedGridElements.Stackable) sgedest;
+			final IStackedGridElements.Stack stackdest = (IStackedGridElements.Stack) sgedest;
 			final IAnimateElement walking = stackdest.getWalker();
 			if (walking == null) {
 				final IDoorStatus ds = stackdest.getDoorStatus();
@@ -794,7 +794,7 @@ public class Level<T> implements Serializable {
 							/* visible or wall under fow */
 							fgSym = sge.toDraw(gridConfig);
 						} else {
-							final Object provider = ((IStackedGridElements.Stackable) sge).toDraw();
+							final Object provider = ((IStackedGridElements.Stack) sge).toDraw();
 							if (provider instanceof IGridElement && provider instanceof IAnimateElement)
 								/* An animate element, not showing it */
 								fgSym = ' ';
@@ -892,7 +892,7 @@ public class Level<T> implements Serializable {
 				T base = null;
 				switch (map[mapx][mapy].getKind()) {
 				case STACKABLE:
-					final LiquidOrPlant lop = ((IStackedGridElements.Stackable) map[mapx][mapy])
+					final StackTerrain lop = ((IStackedGridElements.Stack) map[mapx][mapy])
 							.getLiquidOrPlant();
 					if (lop == null) {
 						/* Can be affected because of a nearby altar */
@@ -914,13 +914,14 @@ public class Level<T> implements Serializable {
 						case GRASS:
 						case GRAVAS:
 						case MUD:
+						case TOMB:
 							/* Not perlin affected */
 							break;
 						case LAVA:
 						case SHALLOW_WATER:
 						case WATER:
 							/* Perlin affected */
-							if (lop.i < LiquidOrPlant.WATERS.length) {
+							if (lop.i < StackTerrain.WATERS.length) {
 								base = lcs.getWater(Layer.BG, lop.i);
 							} else {
 								Global.logIfDebug(Tags.RENDER,
@@ -1040,7 +1041,7 @@ public class Level<T> implements Serializable {
 			if (sge.isWall())
 				break;
 			else {
-				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 				if (stack.containsVisibleEnemyOf(t))
 					return true;
 				now = now.translate(d);
@@ -1302,13 +1303,13 @@ public class Level<T> implements Serializable {
 
 				switch (rms) {
 				case DOOR:
-					result[x][y] = new IStackedGridElements.Stackable(new IDoorStatus.Impl(true, null));
+					result[x][y] = new IStackedGridElements.Stack(new IDoorStatus.Impl(true, null));
 					continue;
 				case EMPTY:
-					result[x][y] = new IStackedGridElements.Stackable(IDoorStatus.Impl.NO_DOOR);
+					result[x][y] = new IStackedGridElements.Stack(IDoorStatus.Impl.NO_DOOR);
 					continue;
 				case GRASS:
-					result[x][y] = new IStackedGridElements.Stackable(LiquidOrPlant.GRASSES[0]);
+					result[x][y] = new IStackedGridElements.Stack(StackTerrain.GRASSES[0]);
 					continue;
 				case STAIR_UP:
 				case STAIR_DOWN:
@@ -1333,12 +1334,12 @@ public class Level<T> implements Serializable {
 					continue;
 				}
 				case SHALLOW_WATER:
-					result[x][y] = new IStackedGridElements.Stackable(
-							detail.getRandomElement(LiquidOrPlant.SHALLOW_WATERS));
+					result[x][y] = new IStackedGridElements.Stack(
+							detail.getRandomElement(StackTerrain.SHALLOW_WATERS));
 					continue;
 				case WATER:
-					result[x][y] = new IStackedGridElements.Stackable(
-							detail.getRandomElement(LiquidOrPlant.WATERS));
+					result[x][y] = new IStackedGridElements.Stack(
+							detail.getRandomElement(StackTerrain.WATERS));
 					continue;
 				}
 				throw Utils.newUnmatchedISE(rms);
@@ -1486,7 +1487,7 @@ public class Level<T> implements Serializable {
 							final Coord close = c.translate(d);
 							if (!grid.isInGrid(close) || map[close.x][close.y].isWall())
 								continue;
-							final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[close.x][close.y];
+							final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[close.x][close.y];
 							if (stack.canPutWalker(false, false)) {
 								reachableFromMove = true;
 								break;
@@ -1526,11 +1527,11 @@ public class Level<T> implements Serializable {
 				frustration++;
 				final Coord c = it.next();
 				assert grid.isInGrid(c);
-				if (!(map[c.x][c.y] instanceof IStackedGridElements.Stackable)) {
+				if (!(map[c.x][c.y] instanceof IStackedGridElements.Stack)) {
 					Global.log(SquidTags.GENERATION, "Unexpected state when generating corpses");
 					continue;
 				}
-				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[c.x][c.y];
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[c.x][c.y];
 				if (stack.getBelowFloor() != null)
 					continue;
 				final Collection<IAnimateElement> ms = img.getMonsters(stable, 1);
@@ -1790,7 +1791,7 @@ public class Level<T> implements Serializable {
 			final Coord door = doors.get(i);
 			if (pathBetweenStairs.contains(door))
 				continue;
-			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sges[door.x][door.y];
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sges[door.x][door.y];
 			final IDoorStatus ids = stack.getDoorStatus();
 			assert ids.isDoor() && !ids.requiresKey();
 			/* Do not keep track of the key for now */
@@ -1915,7 +1916,7 @@ public class Level<T> implements Serializable {
 		}
 		e.setXY(p.x, p.y);
 		e.setLevel(this);
-		final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) g.map[p.x][p.y];
+		final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) g.map[p.x][p.y];
 		final IStackedGridElements novel;
 		if (engraved)
 			novel = stack.add(null, null, null, null, e);

@@ -1,7 +1,7 @@
 package com.hgames.shared.color;
 
 import com.hgames.shared.gridelement.Altar;
-import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.item.Bomb;
 
 import squidpony.IColorCenter;
@@ -39,7 +39,7 @@ public interface IColorProvider {
 		CHEST,
 		/** The kind identifying {@link Combination}. */
 		COMBINED,
-		/** The kind identifying {@link LiquidOrPlant}. */
+		/** The kind identifying {@link StackTerrain}. */
 		LIQUID_OR_PLANT,
 		/** The kind identifying {@code FireColorProvider}. */
 		FIRE,
@@ -51,8 +51,6 @@ public interface IColorProvider {
 		POTION,
 		/** The kind identifying {@code IRunic}. */
 		RUNIC,
-		/** The kind identifying {@code TomColorProvider} */
-		TOMB,
 		/** The kind identifying {@code ITorch}. */
 		TORCH;
 	}

@@ -8,7 +8,7 @@ import java.util.List;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.gridelement.StackTerrain;
 
 /**
  * The colors within a level.
@@ -104,7 +104,7 @@ public interface ILevelColors<C> {
 		 * @param empty
 		 *            The foreground colors of empty, walkable cells.
 		 * @param grasses
-		 *            The colors of grasses (see {@link LiquidOrPlant}).
+		 *            The colors of grasses (see {@link StackTerrain}).
 		 * @param healths
 		 *            The colors for health bars.
 		 * @param watersBG

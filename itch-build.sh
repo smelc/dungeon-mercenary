@@ -2,6 +2,17 @@
 
 source common.sh
 
+for arg in $@
+do
+	if [[ "$arg" == "--old" ]]
+	then
+		OLD="true"
+		echo "Recognizing --old argumen"
+	else
+		echo "Unrecognized argument to itch-build.sh: $arg"
+	fi
+done
+
 ITCH_BUILD_DIR="itch-build"
 
 if [ -e $ITCH_BUILD_DIR ]
@@ -10,16 +21,27 @@ then
 fi
 
 run mkdir -p $ITCH_BUILD_DIR
+echo "About to populate $ITCH_BUILD_DIR/dm"
 run cp -R www/dm $ITCH_BUILD_DIR/.
 
 # This mutates $ITCH_BUILD_DIR/dm/index.html
 run patch $ITCH_BUILD_DIR/dm/index.html itch-index.patch
-run pushd $ITCH_BUILD_DIR/dm
-run zip -r dm.zip .
-run popd
-run mv $ITCH_BUILD_DIR/dm/dm.zip $ITCH_BUILD_DIR
-# $ITCH_BUILD_DIR/dm.zip contains the game
-run rm $ITCH_BUILD_DIR/dm -rf
+
+if [[ -z $OLD ]]
+then
+	echo "Not zipping $ITCH_BUILD_DIR, because --old wasn't given"
+	JAR_DIR=$ITCH_BUILD_DIR/jar
+	echo "Creating $JAR_DIR, because --old wasn't given"
+	run mkdir $ITCH_BUILD_DIR/jar
+	run cp www/dm-$VERSION.jar $JAR_DIR/.
+else
+	run pushd $ITCH_BUILD_DIR/dm
+	run zip -r dm.zip .
+	run popd
+	run mv $ITCH_BUILD_DIR/dm/dm.zip $ITCH_BUILD_DIR
+	# $ITCH_BUILD_DIR/dm.zip contains the game
+	run rm $ITCH_BUILD_DIR/dm -rf
+fi
 
 run gpp -DITCH=true -DVERSION=$VERSION -H www-src/middle.markdown -o $ITCH_BUILD_DIR/middle.gpp.markdown
 run pandoc -o $ITCH_BUILD_DIR/index.html $ITCH_BUILD_DIR/middle.gpp.markdown

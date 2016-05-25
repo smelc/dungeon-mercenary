@@ -115,7 +115,7 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 
 				final IStackedGridElements[][] map = level.grid.map;
 				/* Remove the bomb */
-				map[source.x][source.y] = ((IStackedGridElements.Stackable) map[source.x][source.y])
+				map[source.x][source.y] = ((IStackedGridElements.Stack) map[source.x][source.y])
 						.remove(false, false, false, true, false);
 
 				/* To make the bomb disappear before triggering it */
@@ -140,7 +140,7 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 						final int damages = d == Direction.NONE ? 50 : 35;
 						switch (map[close.x][close.y].getKind()) {
 						case STACKABLE:
-							final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[close.x][close.y];
+							final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[close.x][close.y];
 							final IAnimateElement walker = stack.getWalker();
 							if (walker != null)
 								doDamages(bomb, walker, damages, false);
@@ -194,7 +194,7 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 							continue;
 						switch (map[close.x][close.y].getKind()) {
 						case STACKABLE:
-							final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[close.x][close.y];
+							final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[close.x][close.y];
 							final IAnimateElement walker = stack.getWalker();
 							if (walker != null)
 								affecteds.add(walker);

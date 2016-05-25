@@ -137,7 +137,7 @@ public class MapInputListener extends InputListener {
 			}
 
 			if (valid && !map[x][y].isWall()) {
-				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[x][y];
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[x][y];
 				IAnimateElement ae = stack.getRider();
 				if (ae == null)
 					ae = stack.getWalker();

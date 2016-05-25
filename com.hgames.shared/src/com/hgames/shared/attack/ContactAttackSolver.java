@@ -689,7 +689,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 					againstWall = true;
 					break;
 				}
-				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 				if (stack.getWalker() != null) {
 					crashedInto = stack.getWalker();
 					break;
@@ -834,7 +834,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			final IStackedGridElements sge = map[adjacent.x][adjacent.y];
 			switch (sge.getKind()) {
 			case STACKABLE:
-				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 				final IAnimateElement walker = stack.getWalker();
 				if (walker == null || walker == attacked)
 					/* Nothing, or the target of the initial blow */

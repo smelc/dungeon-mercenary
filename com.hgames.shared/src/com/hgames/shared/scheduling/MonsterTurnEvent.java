@@ -824,7 +824,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			final int x = dest.x;
 			final int y = dest.y;
 			if (l.grid.isInGrid(x, y) && !map[x][y].isWall()) {
-				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) map[x][y];
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[x][y];
 				if (stack.getWalker() == null) {
 					/* Do the move */
 					tryMove(d);

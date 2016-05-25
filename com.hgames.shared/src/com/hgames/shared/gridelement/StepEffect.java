@@ -6,7 +6,7 @@ import java.util.Iterator;
 import com.hgames.shared.Game;
 import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.LiquidOrPlant.Kind;
+import com.hgames.shared.gridelement.StackTerrain.Kind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
@@ -63,11 +63,11 @@ public class StepEffect implements Serializable {
 		/* Holds, because an element cannot be on a wall */
 		assert !sge.isWall();
 
-		final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+		final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 		{
 			final Coord cnow = ae.toCoord();
-			final IStackedGridElements.Stackable now = (IStackedGridElements.Stackable) map[cnow.x][cnow.y];
-			final LiquidOrPlant nlop = now.getLiquidOrPlant();
+			final IStackedGridElements.Stack now = (IStackedGridElements.Stack) map[cnow.x][cnow.y];
+			final StackTerrain nlop = now.getLiquidOrPlant();
 			if (player) {
 				onShallowWaterBefore = nlop != null && nlop.kind == Kind.SHALLOW_WATER;
 				onWaterBefore = nlop != null && nlop.kind == Kind.WATER;
@@ -75,7 +75,7 @@ public class StepEffect implements Serializable {
 			}
 		}
 
-		final LiquidOrPlant lop = stack.getLiquidOrPlant();
+		final StackTerrain lop = stack.getLiquidOrPlant();
 
 		if (lop == null)
 			return;
@@ -113,6 +113,7 @@ public class StepEffect implements Serializable {
 		}
 		case LAVA:
 		case MUD:
+		case TOMB:
 		case SHALLOW_WATER:
 		case WATER:
 			return;
@@ -134,7 +135,7 @@ public class StepEffect implements Serializable {
 		final IStackedGridElements sge = map[cdest.x][cdest.y];
 		/* Holds, because an element cannot step on a wall */
 		assert !sge.isWall();
-		final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+		final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 
 		/* Count stepping on grass, if any */
 		stack.stepedOn();
@@ -160,7 +161,7 @@ public class StepEffect implements Serializable {
 				case WALL:
 					continue;
 				case STACKABLE:
-					final IStackedGridElements.Stackable nearbyStack = (IStackedGridElements.Stackable) nearbySge;
+					final IStackedGridElements.Stack nearbyStack = (IStackedGridElements.Stack) nearbySge;
 					handlePossibleWaking(game, ae, nearbyStack.getWalker());
 					handlePossibleWaking(game, ae, nearbyStack.getRider());
 					continue;
@@ -180,7 +181,7 @@ public class StepEffect implements Serializable {
 			}
 		}
 
-		final LiquidOrPlant lop = stack.getLiquidOrPlant();
+		final StackTerrain lop = stack.getLiquidOrPlant();
 
 		if (lop == null) {
 			if (player && !onRedCarpetBefore && level.isRedCarpet(cdest.x, cdest.y))
@@ -191,6 +192,11 @@ public class StepEffect implements Serializable {
 			case GRAVAS:
 			case LAVA:
 			case MUD:
+			case TOMB:
+				/*
+				 * Waking up engraved monsters when walking close to a tomb is
+				 * done above
+				 */
 				break;
 			case SHALLOW_WATER:
 				if (player && !onShallowWaterBefore)
@@ -294,8 +300,9 @@ public class StepEffect implements Serializable {
 			final IStackedGridElements sge = level.grid.map[c_.x][c_.y];
 			switch (sge.getKind()) {
 			case STACKABLE:
-				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
-				if (stack.isTomb)
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				final StackTerrain st = stack.getLiquidOrPlant();
+				if (st != null && st.kind == Kind.TOMB)
 					return true;
 				continue;
 			case WALL:
@@ -319,7 +326,7 @@ public class StepEffect implements Serializable {
 		final IStackedGridElements sge = level.grid.map[c.x][c.y];
 		switch (sge.getKind()) {
 		case STACKABLE:
-			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) level.grid.map[c.x][c.y];
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) level.grid.map[c.x][c.y];
 			final IAnimateElement below = stack.getBelowFloor();
 			if (below == null || below.isDead())
 				return false;

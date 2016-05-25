@@ -91,7 +91,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElemen
 						final IStackedGridElements sge = map[next.x][next.y];
 						if (sge.isWall())
 							continue;
-						final IAnimateElement walker = ((IStackedGridElements.Stackable) sge).getWalker();
+						final IAnimateElement walker = ((IStackedGridElements.Stack) sge).getWalker();
 						if (walker != null && !hit.contains(walker) && walker != dealer) {
 							additional = walker;
 							break;

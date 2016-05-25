@@ -279,12 +279,12 @@ public class DMLevelGenerator implements LevelGenerator {
 			throw Utils.newUnmatchedISE(ColorThemeKind.of(depth));
 		case CEMETERY:
 			if (depth == 1)
-				/* 100% */
+				/* 100%, but there'll be no monsters */
 				return 1;
 			else if (depth == UndeadDesolationGridColors.START_DEPTH - 1)
 				/* 100% */
 				return 1;
-			else if (depth < UndeadDesolationGridColors.START_DEPTH) {
+			else if (depth <= UndeadDesolationGridColors.END_DEPTH) {
 				/* 25% */
 				return 4;
 			} else

@@ -12,8 +12,8 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
-import com.hgames.shared.gridelement.IStackedGridElements.TerrainKind;
-import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.gridelement.IStackedGridElements.AllTerrainKind;
+import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.DestroyKind;
 
@@ -97,7 +97,7 @@ public class Grid implements Serializable {
 		init();
 	}
 
-	public static double computeLightResistance(IGridConfiguration config, TerrainKind tk) {
+	public static double computeLightResistance(IGridConfiguration config, AllTerrainKind tk) {
 		switch (tk) {
 		case ALTAR:
 		case CHEST:
@@ -255,20 +255,20 @@ public class Grid implements Serializable {
 		final int xdest = cdest.x;
 		final int ydest = cdest.y;
 
-		final IStackedGridElements.Stackable src;
+		final IStackedGridElements.Stack src;
 		{
 			final IStackedGridElements src_ = map[xsrc][ysrc];
 			assert src_ != null;
 			assert src_.getKind() != IStackedGridElements.Kind.WALL;
-			src = (IStackedGridElements.Stackable) src_;
+			src = (IStackedGridElements.Stack) src_;
 		}
 
-		final IStackedGridElements.Stackable dest;
+		final IStackedGridElements.Stack dest;
 		{
 			final IStackedGridElements dest_ = map[xdest][ydest];
 			assert dest_ != null;
 			assert dest_.getKind() != IStackedGridElements.Kind.WALL;
-			dest = (IStackedGridElements.Stackable) dest_;
+			dest = (IStackedGridElements.Stack) dest_;
 		}
 		final IAnimateElement destWalker = dest.getWalker();
 
@@ -278,7 +278,7 @@ public class Grid implements Serializable {
 		assert srcWalker != null : "Invalid move: " + ge + " isn't at " + ge.toCoord();
 
 		final IStackedGridElements newSrc;
-		final IStackedGridElements.Stackable newDest;
+		final IStackedGridElements.Stack newDest;
 
 		if (srcRider == null) {
 			assert srcWalker == ge;
@@ -342,7 +342,7 @@ public class Grid implements Serializable {
 
 		final IStackedGridElements sge = map[x][y];
 		assert !sge.isWall();
-		map[x][y] = ((IStackedGridElements.Stackable) sge).remove(ae, kill);
+		map[x][y] = ((IStackedGridElements.Stack) sge).remove(ae, kill);
 	}
 
 	public void destroy(DestroyKind what, int x, int y) {
@@ -350,7 +350,7 @@ public class Grid implements Serializable {
 		final IStackedGridElements now = map[x][y];
 		switch (what) {
 		case DOOR:
-			final IStackedGridElements.Stackable now_ = (IStackedGridElements.Stackable) now;
+			final IStackedGridElements.Stack now_ = (IStackedGridElements.Stack) now;
 			final IDoorStatus ids = now_.getDoorStatus();
 			assert ids.isDoor();
 			now_.setDoorStatus(IDoorStatus.Impl.NO_DOOR);
@@ -362,8 +362,8 @@ public class Grid implements Serializable {
 		case WALL:
 			assert now.isWall();
 			/* This creates an empty stack */
-			final IStackedGridElements.Stackable novel = new IStackedGridElements.Stackable(
-					LiquidOrPlant.GRAVAS);
+			final IStackedGridElements.Stack novel = new IStackedGridElements.Stack(
+					StackTerrain.GRAVAS);
 			set(x, y, novel);
 			return;
 		}

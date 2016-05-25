@@ -20,7 +20,7 @@ import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IStackedGridElements;
-import com.hgames.shared.gridelement.IStackedGridElements.TerrainKind;
+import com.hgames.shared.gridelement.IStackedGridElements.AllTerrainKind;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
@@ -378,7 +378,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					if (item.shouldAutoPick()) {
 						final boolean done = pickup(element, item, dest, true);
 						if (done) {
-							final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) current.grid.map[dest.x][dest.y];
+							final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) current.grid.map[dest.x][dest.y];
 							assert stack.getOnFloor() == item;
 							current.grid.set(dest.x, dest.y, stack.remove(false, false, false, true, false));
 						}
@@ -816,7 +816,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				}
 				throw Utils.newUnmatchedISE(w.ge.getInanimateKind());
 			} else {
-				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 				if (stack.getWalker() != null || stack.getRider() != null)
 					/*
 					 * If there's any item, there's a monster sitting on it, so
@@ -833,7 +833,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				 * display doors. So it's really only to explain to newcomers,
 				 * hence restricted to depth 1.
 				 */
-				if (stack.getTerrainKind() == TerrainKind.DOOR && depth == 1) {
+				if (stack.getTerrainKind() == AllTerrainKind.DOOR && depth == 1) {
 					list.add(new InRightPartElement.DoorRPE(stack,
 							colorCenter.toIColor(current.getBackgroundColor(c.x, c.y))));
 					continue;

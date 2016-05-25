@@ -164,7 +164,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				case WALL:
 					continue;
 				case STACKABLE:
-					final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+					final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 					final IAnimateElement walker = stack.getWalker();
 					if (walker == null)
 						/* There cannot be a rider btw */
@@ -191,7 +191,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				case WALL:
 					continue;
 				case STACKABLE:
-					final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+					final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 					handleDragonBreathHit(dragonColor, stack.getWalker());
 					handleDragonBreathHit(dragonColor, stack.getRider());
 					continue;
@@ -298,7 +298,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				final IStackedGridElements sge = map[c.x][c.y];
 				switch (sge.getKind()) {
 				case STACKABLE:
-					final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+					final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 					final IAnimateElement below = stack.getBelowFloor();
 					if (below == null || !below.isDead())
 						continue;
@@ -353,7 +353,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final int x = poll.corpse.x;
 			final int y = poll.corpse.y;
 			lvl.grid.set(x, y,
-					((IStackedGridElements.Stackable) map[x][y]).remove(false, false, false, false, true));
+					((IStackedGridElements.Stack) map[x][y]).remove(false, false, false, false, true));
 			/* Enqueue the skeleton's turn */
 			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, skeleton));
 			/* Then, tell something */
@@ -394,7 +394,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				final IStackedGridElements sge = map[next.x][next.y];
 				if (sge.isWall())
 					continue;
-				final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 				final IAnimateElement walker = stack.getWalker();
 				if (walker == null)
 					continue;
@@ -420,7 +420,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 						"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (1)");
 				return null;
 			}
-			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 			final IAnimateElement walker = stack.getWalker();
 			if (walker == null) {
 				Global.log(Tags.GAME,

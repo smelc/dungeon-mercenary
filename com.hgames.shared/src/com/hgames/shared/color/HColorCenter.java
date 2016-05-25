@@ -13,7 +13,7 @@ import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IInanimateElement;
-import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IRunic;
@@ -328,12 +328,20 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				}
 				throw Utils.newUnmatchedISE(ge.getKind());
 			case LIQUID_OR_PLANT: {
-				final LiquidOrPlant lop = (LiquidOrPlant) icp.toIColorProvider();
+				final StackTerrain lop = (StackTerrain) icp.toIColorProvider();
 				switch (lop.kind) {
 				case GRAVAS:
 					return getWhite();
 				case GRASS:
 					return levelColors.getGrass(lop.i);
+				case TOMB:
+					if (levelColors == null)
+						/* Should not happen */
+						return getUniformNoAlpha(67);
+					else {
+						final T tombs = levelColors.getTombs();
+						return /* should not happen */ tombs == null ? getUniformNoAlpha(67) : tombs;
+					}
 				case SHALLOW_WATER:
 				case WATER:
 					return levelColors.getWater(Layer.FG, lop.i);
@@ -351,14 +359,6 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case RUNIC:
 				final IRunic r = (IRunic) icp.toIColorProvider();
 				return get(r.getRunicKind().getColor());
-			case TOMB:
-				if (levelColors == null)
-					/* Should not happen */
-					return getUniformNoAlpha(67);
-				else {
-					final T tombs = levelColors.getTombs();
-					return /* should not happen */ tombs == null ? getUniformNoAlpha(67) : tombs;
-				}
 			case TORCH:
 				if (levelColors == null)
 					/* Should not happen */

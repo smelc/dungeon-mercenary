@@ -11,7 +11,8 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
-import com.hgames.shared.gridelement.LiquidOrPlant;
+import com.hgames.shared.gridelement.StackTerrain;
+import com.hgames.shared.gridelement.StackTerrain.Kind;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.item.IItemGenerator;
@@ -92,7 +93,7 @@ public class LevelPlacement {
 		final IStackedGridElements sge = map[x][y];
 		switch (sge.getKind()) {
 		case STACKABLE:
-			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 			if (stack.getDoorStatus().isDoor())
 				return false;
 			if (stack.getWalker() != null)
@@ -101,10 +102,11 @@ public class LevelPlacement {
 				return false;
 			if (stack.getOnFloor() != null)
 				return false;
-			final LiquidOrPlant lop = stack.getLiquidOrPlant();
+			final StackTerrain lop = stack.getLiquidOrPlant();
 			if (lop != null) {
 				switch (lop.kind) {
 				case LAVA:
+				case TOMB:
 				case SHALLOW_WATER:
 				case WATER:
 					return false;
@@ -136,7 +138,7 @@ public class LevelPlacement {
 	private boolean placeFire(int x, int y) {
 		if (canPutFire(x, y)) {
 			final IStackedGridElements sge = level.grid.map[x][y];
-			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 			stack.turnFire(true);
 			return true;
 		} else
@@ -305,7 +307,8 @@ public class LevelPlacement {
 
 		final int min = GroupKind.SKELETON_GROUP.getMinSize();
 		final int max = GroupKind.SKELETON_GROUP.getMaxSize();
-		final int nbMonsters = stable.between(min, max + 1);
+		/* We want a monsterless cemetery at depth 1, just for the demo */
+		final int nbMonsters = level.depth == 1 ? 0 : stable.between(min, max + 1);
 
 		for (Coord[] grass : grasses) {
 			if (placeCemetery0(grass, nbMonsters, mf))
@@ -337,7 +340,7 @@ public class LevelPlacement {
 		nextMonster: while (0 < remaining) {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
 				/* Valid cast, because grass cannot be on a wall */
-				final IStackedGridElements.Stackable s = (IStackedGridElements.Stackable) level.grid.map[c.x][c.y];
+				final IStackedGridElements.Stack s = (IStackedGridElements.Stack) level.grid.map[c.x][c.y];
 				if (s.canPutWalker(false, true)) {
 					final IAnimateElement fresh = mf.createMonster(MKind.SKELETON);
 					/*
@@ -364,17 +367,17 @@ public class LevelPlacement {
 		 */
 
 		/* As many tombs as monsters */
-		int nbTombs = nbMonsters - remaining;
+		int nbTombs = nbMonsters == 0 ? /* We're at depth 1 */ 3 : (nbMonsters - remaining);
 
 		final Set<Coord> tombs = new HashSet<>(nbTombs);
 
 		nextTomb: while (0 < nbTombs) {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
-				final IStackedGridElements.Stackable s = (IStackedGridElements.Stackable) level.grid.map[c.x][c.y];
-				assert !s.isTomb;
+				final IStackedGridElements.Stack s = (IStackedGridElements.Stack) level.grid.map[c.x][c.y];
+				assert s.getStackTerrainKind() == Kind.GRASS;
 				/* 'true' or 'false' should not matter */
 				if (Utils.isAdjacent(tombs, c.x, c.y, true) == null) {
-					s.isTomb |= true;
+					s.setStackTerrain(StackTerrain.TOMB);
 					tombs.add(c);
 					nbTombs--;
 					availables.remove(c);
@@ -391,7 +394,8 @@ public class LevelPlacement {
 					+ (nbm == 1 ? "" : "s") + " and " + nbt + " tomb" + (nbt == 1 ? "" : "s"));
 		}
 
-		return 0 < nbm;
+		/* No monsters were required, or monsters were placed */
+		return nbMonsters == 0 || 0 < nbm;
 	}
 
 	private boolean canPlaceWalkersIn(int nb, List<Coord> cells, boolean waterborn) {
@@ -510,9 +514,9 @@ public class LevelPlacement {
 			return false;
 		case EMPTY:
 		case GRASS:
-			final IStackedGridElements.Stackable stack = (IStackedGridElements.Stackable) sge;
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 			if (stack.getOnFloor() == null) {
-				final IStackedGridElements.Stackable novel = stack.add(null, null, null, item, null);
+				final IStackedGridElements.Stack novel = stack.add(null, null, null, item, null);
 				level.grid.set(c.x, c.y, novel);
 				Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c);
 				return true;

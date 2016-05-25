@@ -41,11 +41,11 @@ public interface InRightPartElement {
 	 */
 	public static class DoorRPE implements InRightPartElement {
 
-		public final IStackedGridElements.Stackable stack;
+		public final IStackedGridElements.Stack stack;
 		public final boolean closed;
 		public final IColor bgColor;
 
-		public DoorRPE(IStackedGridElements.Stackable stack, IColor bgColor) {
+		public DoorRPE(IStackedGridElements.Stack stack, IColor bgColor) {
 			this.stack = stack;
 			final IDoorStatus ids = stack.getDoorStatus();
 			assert ids.isDoor();

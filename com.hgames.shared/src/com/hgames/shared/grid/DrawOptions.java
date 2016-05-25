@@ -6,7 +6,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
-import com.hgames.shared.gridelement.IStackedGridElements.TerrainKind;
+import com.hgames.shared.gridelement.IStackedGridElements.AllTerrainKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.team.ITeam;
@@ -91,7 +91,7 @@ public class DrawOptions {
 	public static DrawOptions create(Level<?> level, Coord c, IAnimateElement ae, boolean perlin) {
 		final Attributes attrs = ae.getAttributes();
 		Boolean inWater = null;
-		final TerrainKind tk = level.grid.map[c.x][c.y].getTerrainKind();
+		final AllTerrainKind tk = level.grid.map[c.x][c.y].getTerrainKind();
 		switch (tk) {
 		case ALTAR:
 		case CHEST:

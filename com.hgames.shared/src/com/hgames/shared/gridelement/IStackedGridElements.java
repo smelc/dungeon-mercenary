@@ -15,7 +15,6 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.FireColorProvider;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
-import com.hgames.shared.color.TombColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
@@ -30,8 +29,8 @@ import squidpony.squidgrid.Direction;
 /**
  * Class describing the content of a cell. There can be multiple elements in the
  * same cell! When a player is riding something (rider is
- * {@link Stackable#getRider()}, rided is {@link Stackable#getWalker()}), the
- * rider's symbol is chosen (this is not in this class though).
+ * {@link Stack#getRider()}, rided is {@link Stack#getWalker()}), the rider's
+ * symbol is chosen (this is not in this class though).
  * 
  * @author smelC
  */
@@ -93,16 +92,16 @@ public interface IStackedGridElements extends Serializable {
 	public boolean isWall();
 
 	/**
-	 * Prefer {@link #getTerrainKind()} if you don't need {@link LiquidOrPlant}
+	 * Prefer {@link #getTerrainKind()} if you don't need {@link StackTerrain}
 	 * 's content.
 	 */
-	public LiquidOrPlant getLiquidOrPlant();
+	public StackTerrain getLiquidOrPlant();
 
 	public boolean triggersTelepathy();
 
 	public Kind getKind();
 
-	public TerrainKind getTerrainKind();
+	public AllTerrainKind getTerrainKind();
 
 	/**
 	 * @author smelC
@@ -114,16 +113,16 @@ public interface IStackedGridElements extends Serializable {
 	/**
 	 * @author smelC
 	 */
-	public static enum TerrainKind {
-		/** Guarantees that this is a {@link Stackable} */
+	public static enum AllTerrainKind {
+		/** Guarantees that this is a {@link Stack} */
 		EMPTY,
-		/** Guarantees that this is a {@link Stackable} */
+		/** Guarantees that this is a {@link Stack} */
 		DOOR,
-		/** Guarantees that this is a {@link Stackable} */
+		/** Guarantees that this is a {@link Stack} */
 		GRASS,
-		/** Guarantees that this is a {@link Stackable} */
+		/** Guarantees that this is a {@link Stack} */
 		WATER,
-		/** Guarantees that this is a {@link Stackable} */
+		/** Guarantees that this is a {@link Stack} */
 		SHALLOW_WATER,
 		/** Guarantees that this is a {@link Wall} */
 		WALL,
@@ -176,21 +175,19 @@ public interface IStackedGridElements extends Serializable {
 	/**
 	 * @author smelC
 	 */
-	public final class Stackable extends Skeleton implements IStackedGridElements {
+	public final class Stack extends Skeleton implements IStackedGridElements {
 
 		/** Whether this is a door. */
 		protected IDoorStatus doorStatus;
 
 		protected /* @Nullable */ FireStatus fireStatus;
 
-		public boolean isTomb;
-
 		protected final/* @Nullable */IAnimateElement rider;
 		protected final/* @Nullable */IAnimateElement walker;
 		protected final/* @Nullable */ItemOrTrap onFloor;
 		protected final/* @Nullable */IAnimateElement below;
 
-		private /* @Nullable */LiquidOrPlant lop;
+		private /* @Nullable */StackTerrain lop;
 
 		protected int bloodSpatter = 0;
 
@@ -199,16 +196,16 @@ public interface IStackedGridElements extends Serializable {
 		/**
 		 * An instance containing nothing, that hasn't been seen by any team.
 		 */
-		public Stackable(IDoorStatus ids) {
-			this(null, null, null, null, null, ids, null, false);
+		public Stack(IDoorStatus ids) {
+			this(null, null, null, null, null, ids, null);
 		}
 
 		/**
 		 * An instance with some liquid, that hasn't been seen by any team, and
 		 * isn't a door.
 		 */
-		public Stackable(LiquidOrPlant lop) {
-			this(null, null, null, null, lop, IDoorStatus.Impl.NO_DOOR, null, false);
+		public Stack(StackTerrain lop) {
+			this(null, null, null, null, lop, IDoorStatus.Impl.NO_DOOR, null);
 		}
 
 		/**
@@ -221,13 +218,11 @@ public interface IStackedGridElements extends Serializable {
 		 * @param lop
 		 *            The liquid/plant filling this cell.
 		 */
-		private Stackable(/* @Nullable */ IAnimateElement onWalker, /* @Nullable */IAnimateElement walking,
+		private Stack(/* @Nullable */ IAnimateElement onWalker, /* @Nullable */IAnimateElement walking,
 				/* @Nullable */ ItemOrTrap onFloor, /* @Nullable */IAnimateElement below,
-				/* @Nullable */LiquidOrPlant lop, IDoorStatus ids, /* @Nullable */ FireStatus fs,
-				boolean isTomb) {
+				/* @Nullable */StackTerrain lop, IDoorStatus ids, /* @Nullable */ FireStatus fs) {
 			this.doorStatus = ids;
 			this.fireStatus = fs;
-			this.isTomb = isTomb;
 
 			this.rider = onWalker;
 			this.walker = walking;
@@ -340,15 +335,15 @@ public interface IStackedGridElements extends Serializable {
 		 *         rider if there's a walker, else as a walker.
 		 */
 		public IStackedGridElements addWalkerOrRider(IAnimateElement e) {
-			final IStackedGridElements.Stackable result;
+			final IStackedGridElements.Stack result;
 			if (walker == null)
 				/* Add 'e' as walker */
-				result = new Stackable(rider, e, onFloor, below, lop, doorStatus, fireStatus, isTomb);
+				result = new Stack(rider, e, onFloor, below, lop, doorStatus, fireStatus);
 			else {
 				if (rider != null)
 					throw new IllegalStateException("Trying to set two riders on the same location");
 				/* Add 'e' as rider */
-				result = new Stackable(e, walker, onFloor, below, lop, doorStatus, fireStatus, isTomb);
+				result = new Stack(e, walker, onFloor, below, lop, doorStatus, fireStatus);
 			}
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
@@ -364,7 +359,7 @@ public interface IStackedGridElements extends Serializable {
 		 * @param below
 		 * @return A variant of {@code this} where stuff has been added.
 		 */
-		public IStackedGridElements.Stackable add(IGridElement above, IAnimateElement rider,
+		public IStackedGridElements.Stack add(IGridElement above, IAnimateElement rider,
 				IAnimateElement walker, ItemOrTrap onFloor, IAnimateElement below) {
 			final IAnimateElement r;
 			final IAnimateElement w;
@@ -413,8 +408,7 @@ public interface IStackedGridElements extends Serializable {
 				b = below;
 			}
 
-			final IStackedGridElements.Stackable result = new Stackable(r, w, o, b, lop, doorStatus,
-					fireStatus, isTomb);
+			final IStackedGridElements.Stack result = new Stack(r, w, o, b, lop, doorStatus, fireStatus);
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
 			result.setBloodSpatterLevel(bloodSpatter);
@@ -432,11 +426,11 @@ public interface IStackedGridElements extends Serializable {
 		 *            Whether to remove {@link #getBelowFloor()}.
 		 * @return A variant of {@code this} where elements have been removed.
 		 */
-		public IStackedGridElements.Stackable remove(boolean above, boolean rider, boolean walker,
+		public IStackedGridElements.Stack remove(boolean above, boolean rider, boolean walker,
 				boolean onFloor, boolean belowFloor) {
-			final IStackedGridElements.Stackable result = new Stackable(rider ? null : this.rider,
+			final IStackedGridElements.Stack result = new Stack(rider ? null : this.rider,
 					walker ? null : this.walker, onFloor ? null : this.onFloor,
-					belowFloor ? null : this.below, lop, doorStatus, fireStatus, isTomb);
+					belowFloor ? null : this.below, lop, doorStatus, fireStatus);
 			result.setBloodSpatterLevel(bloodSpatter);
 			/* Copy the content of #seensBy */
 			result.seensBy.addAll(seensBy);
@@ -450,7 +444,7 @@ public interface IStackedGridElements extends Serializable {
 		 *            {@code true} if {@code ae} is being killed.
 		 * @return The variant of {@code this}.
 		 */
-		public IStackedGridElements.Stackable remove(IAnimateElement ae, boolean kill) {
+		public IStackedGridElements.Stack remove(IAnimateElement ae, boolean kill) {
 			final boolean w = ae == walker;
 			final boolean r = ae == rider;
 			final boolean canBeEntombed = below == null;
@@ -458,7 +452,7 @@ public interface IStackedGridElements extends Serializable {
 			assert w || r;
 			assert !(w && r);
 
-			final IStackedGridElements.Stackable result;
+			final IStackedGridElements.Stack result;
 
 			if (w)
 				result = remove(false, false, true, false, false);
@@ -472,9 +466,9 @@ public interface IStackedGridElements extends Serializable {
 		 * Callback done when an animate element stepped on this cell.
 		 */
 		public void stepedOn() {
-			if (lop != null && lop.kind == LiquidOrPlant.Kind.GRASS
-					&& lop.i != LiquidOrPlant.GRASSES.length - 1)
-				lop = LiquidOrPlant.GRASSES[lop.i + 1];
+			if (lop != null && lop.kind == StackTerrain.Kind.GRASS
+					&& lop.i != StackTerrain.GRASSES.length - 1)
+				lop = StackTerrain.GRASSES[lop.i + 1];
 		}
 
 		public void setDoorStatus(IDoorStatus ids) {
@@ -486,6 +480,10 @@ public interface IStackedGridElements extends Serializable {
 		 */
 		public IDoorStatus getDoorStatus() {
 			return doorStatus;
+		}
+
+		public void setStackTerrain(StackTerrain st) {
+			this.lop = st;
 		}
 
 		/**
@@ -505,7 +503,7 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public /* @Nullable */LiquidOrPlant getLiquidOrPlant() {
+		public /* @Nullable */StackTerrain getLiquidOrPlant() {
 			return lop;
 		}
 
@@ -526,6 +524,10 @@ public interface IStackedGridElements extends Serializable {
 			return false;
 		}
 
+		public StackTerrain.Kind getStackTerrainKind() {
+			return lop == null ? null : lop.kind;
+		}
+
 		@Override
 		public char toDraw(IGridConfiguration gc) {
 			final Object o = toDraw();
@@ -535,8 +537,6 @@ public interface IStackedGridElements extends Serializable {
 					return Constants.FIRE;
 				if (doorStatus.isDoor())
 					return Constants.DOOR;
-				if (isTomb)
-					return Constants.TOMB;
 				if (lop == null)
 					return gc.getEmpty();
 				switch (lop.kind) {
@@ -546,6 +546,8 @@ public interface IStackedGridElements extends Serializable {
 					return gc.getGrass();
 				case WATER:
 					return gc.getWater();
+				case TOMB:
+					return Constants.TOMB;
 				case SHALLOW_WATER:
 					return gc.getEmpty();
 				case LAVA:
@@ -595,9 +597,7 @@ public interface IStackedGridElements extends Serializable {
 					return FireColorProvider.INSTANCE;
 				IColorProvider normal = null;
 				IColorProvider blood = null;
-				if (isTomb)
-					normal = TombColorProvider.INSTANCE;
-				else if (lop != null)
+				if (lop != null)
 					normal = lop;
 				if (0 < bloodSpatter)
 					blood = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
@@ -628,26 +628,27 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public TerrainKind getTerrainKind() {
+		public AllTerrainKind getTerrainKind() {
 			if (lop == null) {
 				if (doorStatus.isDoor())
-					return TerrainKind.DOOR;
+					return AllTerrainKind.DOOR;
 				else
-					return TerrainKind.EMPTY;
+					return AllTerrainKind.EMPTY;
 			} else {
 				switch (lop.kind) {
 				case GRASS:
-					return TerrainKind.GRASS;
+					return AllTerrainKind.GRASS;
 				case GRAVAS:
-					/* gravas behave exactly as empty, except for the symbol */
-					return TerrainKind.EMPTY;
+				case TOMB:
+					/* Those behave exactly as empty, except for the symbol */
+					return AllTerrainKind.EMPTY;
 				case LAVA:
 				case MUD:
 					throw Utils.newImplementMeISE();
 				case SHALLOW_WATER:
-					return TerrainKind.SHALLOW_WATER;
+					return AllTerrainKind.SHALLOW_WATER;
 				case WATER:
-					return TerrainKind.WATER;
+					return AllTerrainKind.WATER;
 				}
 				throw Utils.newUnmatchedISE(lop.kind);
 			}
@@ -803,26 +804,26 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public TerrainKind getTerrainKind() {
+		public AllTerrainKind getTerrainKind() {
 			switch (ge.getInanimateKind()) {
 			case ALTAR:
-				return TerrainKind.ALTAR;
+				return AllTerrainKind.ALTAR;
 			case CHEST:
-				return TerrainKind.CHEST;
+				return AllTerrainKind.CHEST;
 			case ESCAPE:
 			case STAIR_DOWN:
-				return TerrainKind.STAIR_DOWN;
+				return AllTerrainKind.STAIR_DOWN;
 			case ARCH:
 			case STAIR_UP:
-				return TerrainKind.STAIR_UP;
+				return AllTerrainKind.STAIR_UP;
 			case VANILLA:
-				return TerrainKind.WALL;
+				return AllTerrainKind.WALL;
 			}
 			throw Utils.newUnmatchedISE(ge.getInanimateKind());
 		}
 
 		@Override
-		public /* @Nullable */ LiquidOrPlant getLiquidOrPlant() {
+		public /* @Nullable */ StackTerrain getLiquidOrPlant() {
 			return null;
 		}
 
