@@ -99,14 +99,14 @@ public class Inventory implements Serializable {
 	/**
 	 * @return The stuff in the right hand.
 	 */
-	public/* @Nullable */Item getFirstHand() {
+	public/* @Nullable */ItemWithRunics getFirstHand() {
 		return firstHand;
 	}
 
 	/**
 	 * @return The stuff in the left hand.
 	 */
-	public/* @Nullable */Item getSecondHand() {
+	public/* @Nullable */ItemWithRunics getSecondHand() {
 		return secondHand;
 	}
 
@@ -224,7 +224,7 @@ public class Inventory implements Serializable {
 				if (firstHand == null) {
 					/* Automatically equip it */
 					if (firstHand == item) {
-						Global.log(Tags.GAME, "Item got duplicated: " + item);
+						Global.log(Tags.GAME, "Item got duplicated: " + item + ". Fixing that.");
 						return new InventoryAddResult.Impl(true, false, false, false);
 					} else {
 						firstHand = w;
@@ -233,7 +233,7 @@ public class Inventory implements Serializable {
 					}
 				} else if (secondHand == null) {
 					if (secondHand == item) {
-						Global.log(Tags.GAME, "Item got duplicated: " + item);
+						Global.log(Tags.GAME, "Item got duplicated: " + item + ". Fixing that.");
 						return new InventoryAddResult.Impl(true, false, false, false);
 					} else {
 						secondHand = w;
@@ -244,7 +244,7 @@ public class Inventory implements Serializable {
 					/* Added, but not equipped */
 					return new InventoryAddResult.Impl(true, false, false, false);
 			} else
-				return new InventoryAddResult.Impl(false, true, false, true);
+				return new InventoryAddResult.Impl(false, false, false, false);
 		case POTION: {
 			if (atMax(ItemKind.POTION))
 				return new InventoryAddResult.Impl(false, false, false, false);
@@ -263,27 +263,24 @@ public class Inventory implements Serializable {
 		case ARMOR:
 			final IArmor a = (IArmor) item;
 			if (add(armors, a)) {
-				if (wornArmor == null) {
+				final boolean equip = wornArmor == null;
+				if (equip) {
 					/* Automatically equip it */
 					wornArmor = a;
-					/* Added and equipped */
-					return new InventoryAddResult.Impl(true, true, false, false);
-				} else
-					/* Added only */
-					return new InventoryAddResult.Impl(true, false, false, false);
+				}
+				return new InventoryAddResult.Impl(true, equip, false, false);
 			} else {
 				Global.log(Tags.GAME, "This inventory cannot receive an additional armor");
 				return new InventoryAddResult.Impl(false, false, false, false);
 			}
 		case SHIELD:
 			if (add(shields, (Shield) item)) {
-				if (secondHand == null) {
+				final boolean equip = secondHand == null;
+				if (equip) {
 					/* Equip automatically */
 					secondHand = (ItemWithRunics) item;
-					/* Added and equipped on left hand */
-					return new InventoryAddResult.Impl(true, true, false, true);
-				} else
-					return new InventoryAddResult.Impl(true, true, false, false);
+				}
+				return new InventoryAddResult.Impl(true, equip, false, false);
 			} else {
 				Global.log(Tags.GAME, "This inventory cannot receive an additional shield");
 				return new InventoryAddResult.Impl(true, true, false, false);
@@ -333,46 +330,46 @@ public class Inventory implements Serializable {
 	 * @return Whether {@code i} could be equipped. This should always be
 	 *         {@code true}, otherwise you're screwing up.
 	 */
-	public boolean equip(Item i) {
+	public InventoryEquipResult equip(Item i) {
 		switch (i.getItemKind()) {
 		case ARMOR: {
 			if (!contains(armors, i)) {
 				Global.log(Tags.GAME, "Cannot equip an armor you don't have!");
-				return false;
+				return new InventoryEquipResult(false, false, false);
 			}
 
 			if (wornArmor == i) {
 				Global.log(Tags.GAME, "Trying to equip an armor you wear already");
-				return false;
+				return new InventoryEquipResult(false, false, false);
 			}
 
 			if (wornArmor == null) {
 				wornArmor = (IArmor) i;
-				return true;
+				return new InventoryEquipResult(true, false, false);
 			}
 
 			Global.log(Tags.GAME, "Cannot equip an armor while wearing one");
-			return false;
+			return new InventoryEquipResult(false, false, false);
 		}
 		case BOMB:
 			Global.log(Tags.GAME, "Cannot equip a bomb");
-			return false;
+			return new InventoryEquipResult(false, false, false);
 		case POTION:
 			Global.log(Tags.GAME, "Cannot equip a potion");
-			return false;
+			return new InventoryEquipResult(false, false, false);
 		case RUNIC:
 			Global.log(Tags.GAME, "Cannot equip a runic");
-			return false;
+			return new InventoryEquipResult(false, false, false);
 		case SHIELD: {
 			if (!contains(shields, i)) {
 				Global.log(Tags.GAME, "Cannot equip a shield you don't have!");
-				return false;
+				return new InventoryEquipResult(false, false, false);
 			}
 
 			if (firstHand == i || secondHand == i) {
 				/* You have it already */
 				Global.log(Tags.GAME, "Trying to equip a shield you wield already");
-				return false;
+				return new InventoryEquipResult(false, false, false);
 			}
 
 			if (firstHand == null && secondHand instanceof IWeapon) {
@@ -383,36 +380,36 @@ public class Inventory implements Serializable {
 
 			if (secondHand == null) {
 				secondHand = (ItemWithRunics) i;
-				return true;
+				return new InventoryEquipResult(false, false, true);
 			} else {
 				Global.log(Tags.GAME, "Cannot equip a shield while left hand holds something");
-				return false;
+				return new InventoryEquipResult(false, false, false);
 			}
 		}
 		case WEAPON: {
 			if (!contains(weapons, i)) {
 				Global.log(Tags.GAME, "Cannot equip a weapon you don't have!");
-				return false;
+				return new InventoryEquipResult(false, false, false);
 			}
 
 			if (firstHand == i || secondHand == i) {
 				/* You have it already */
 				Global.log(Tags.GAME, "Trying to wield a weapon you wield already");
-				return false;
+				return new InventoryEquipResult(false, false, false);
 			}
 
 			if (firstHand == null) {
 				firstHand = (IWeapon) i;
-				return true;
+				return new InventoryEquipResult(true, true, false);
 			}
 
 			if (secondHand == null) {
 				secondHand = (ItemWithRunics) i;
-				return true;
+				return new InventoryEquipResult(true, false, true);
 			}
 
 			Global.log(Tags.GAME, "Cannot equip a weapon with the hands full");
-			return false;
+			return new InventoryEquipResult(false, false, false);
 		}
 		}
 		throw Utils.newUnmatchedISE(i.getItemKind());
@@ -742,6 +739,9 @@ public class Inventory implements Serializable {
 		return new InventoryItemDisplay<IColor>(i, i.presentInInventory(cc, msg));
 	}
 
+	/**
+	 * @return {@code true} if {@code t} got added to {@code ts}.
+	 */
 	protected <T> boolean add(T[] ts, T t) {
 		for (int i = 0; i < ts.length; i++) {
 			if (ts[i] == null) {

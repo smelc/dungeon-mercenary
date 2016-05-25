@@ -336,6 +336,7 @@ public interface IStackedGridElements extends Serializable {
 		 */
 		public IStackedGridElements addWalkerOrRider(IAnimateElement e) {
 			final IStackedGridElements.Stack result;
+			assert !e.isDead() : "Adding a dead element as a walker or rider";
 			if (walker == null)
 				/* Add 'e' as walker */
 				result = new Stack(rider, e, onFloor, below, lop, doorStatus, fireStatus);

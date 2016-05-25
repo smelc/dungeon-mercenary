@@ -220,15 +220,21 @@ public class LevelPlacement {
 
 		if (canPlaceGroupAround(candidate, members.size(), waterborn)) {
 			level.setWalkerOrEngraved(level.grid, candidate, monster, false);
-			result.add(monster);
+			final boolean added = result.add(monster);
+			assert added : "Monster got placed twice";
 			final Iterator<Coord> gi = new SquidIterators.AroundCounterClockWise(width, height, candidate);
 			final Iterator<IAnimateElement> mit = members.iterator();
 			while (gi.hasNext() && mit.hasNext()) {
+				final IAnimateElement mnext = mit.next();
+				if (mnext == monster)
+					/* Placed already */
+					continue;
 				final Coord q = gi.next();
 				if (level.grid.map[q.x][q.y].canPutWalker(waterborn, false)) {
-					final IAnimateElement member = mit.next();
+					final IAnimateElement member = mnext;
 					level.setWalkerOrEngraved(level.grid, q, member, false);
-					result.add(member);
+					final boolean added_ = result.add(member);
+					assert added_ : "Monster got placed twice";
 				}
 			}
 			return true;

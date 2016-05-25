@@ -47,7 +47,7 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 			else if (mkind == MKind.ORC)
 				return 2;
 			else if (mkind.isDragon())
-				/* Considered dangerous at this depth, hence on an optional path */
+				/* Dragons are considered dangerous at this depth, hence on an optional path */
 				return 1;
 			else
 				return 0;

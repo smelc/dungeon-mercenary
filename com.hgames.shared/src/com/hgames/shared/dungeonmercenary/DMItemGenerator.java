@@ -77,7 +77,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		if (6 <= depth && depth <= 7) {
 			/*
 			 * We need to give the player some decent stuff, otherwise there's
-			 * no way he make it through the uruk hais at depth 8.
+			 * no way he makes it through the uruk hais at depth 8.
 			 */
 			final EnumSet<ItemCategory> middle = EnumSet.of(ItemCategory.MIDDLE);
 			if (stable.nextBoolean()) {

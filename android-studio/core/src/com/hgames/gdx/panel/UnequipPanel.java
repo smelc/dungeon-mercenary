@@ -11,6 +11,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.InventoryEquipResult;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemSolver;
 import com.hgames.shared.messages.IMessages;
@@ -146,11 +147,9 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 		}
 
 		if (canEquip) {
-			final Item.ItemKind ik = toEquip.getItemKind();
-			final boolean secondHand = ik == Item.ItemKind.WEAPON && firstHand != null;
-			final boolean equiped = inventory.equip(toEquip);
-			if (equiped)
-				game.writeInInfoPanel(msgs.youEquip(toEquip, !secondHand), null);
+			final InventoryEquipResult res = inventory.equip(toEquip);
+			if (res.equipped)
+				game.writeInInfoPanel(msgs.youEquip(toEquip, res.rightHand), null);
 			else
 				game.writeInInfoPanel(msgs.youCannotEquip(toEquip), null);
 		}

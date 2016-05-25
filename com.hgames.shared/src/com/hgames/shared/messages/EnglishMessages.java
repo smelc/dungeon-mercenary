@@ -932,7 +932,7 @@ public class EnglishMessages implements IMessages {
 			result.append(" hits ");
 		}
 		if (defender.isPlayer())
-			result.append(" your shield and is paralyzed!");
+			result.append("your shield and is paralyzed!");
 		else {
 			result.append("the ");
 			final String mkind = presentMonsterKind(defender.getMonsterKind());
