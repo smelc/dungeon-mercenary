@@ -24,16 +24,14 @@ public abstract class TextScreen extends AbstractTextScreen<Color> {
 
 	protected/* @Nullable */ConcreteTextPanel ctp;
 
-	protected final boolean mayAct;
+	protected boolean setProcessor = true;
 
 	/**
 	 * @param si
 	 * @param text
 	 */
-	public TextScreen(AbstractScreen.ScreenInput<Color> si, List<IColoredString<Color>> text,
-			boolean mayAct) {
+	public TextScreen(AbstractScreen.ScreenInput<Color> si, List<IColoredString<Color>> text) {
 		super(si, text, null);
-		this.mayAct = mayAct;
 	}
 
 	@Override
@@ -53,7 +51,8 @@ public abstract class TextScreen extends AbstractTextScreen<Color> {
 				stage = buildStage();
 
 			final float vscrollbarWidth = ctp.getScrollbarSize(false, true);
-			final float hscrollbarHeight = 0; // ctp.getScrollbarSize(true, false);
+			final float hscrollbarHeight = 0; // ctp.getScrollbarSize(true,
+												// false);
 
 			ctp.init(Math.max(0, sizeManager.screenWidth - vscrollbarWidth),
 					Math.max(0, sizeManager.screenHeight - hscrollbarHeight), ctp.stretchVertically, text);
@@ -61,7 +60,8 @@ public abstract class TextScreen extends AbstractTextScreen<Color> {
 			sp.setPosition(0, sizeManager.screenHeight - sp.getHeight());
 			stage.addActor(sp);
 
-			Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
+			if (setProcessor)
+				Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
 			stage.setKeyboardFocus(sp);
 			stage.setScrollFocus(sp);
 			preDrawHook();

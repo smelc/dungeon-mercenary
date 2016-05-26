@@ -36,12 +36,8 @@ screenshots/
 workspace/
 android-persistency.pdf
 www-src/*.html
+videos/*
 *.swp
-*.m4v
-*.ogv
-*.mp4
-*.mkv
-*.avi
 proguard5.2.1/
 dm.zip
 www/changelog.html

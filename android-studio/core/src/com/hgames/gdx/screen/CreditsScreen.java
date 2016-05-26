@@ -17,7 +17,7 @@ import squidpony.panel.IColoredString;
 public class CreditsScreen extends TextScreen {
 
 	public CreditsScreen(com.hgames.gdx.screen.AbstractScreen.ScreenInput<Color> si) {
-		super(si, buildCredits(si.colorCenter), true);
+		super(si, buildCredits(si.colorCenter));
 	}
 
 	@Override

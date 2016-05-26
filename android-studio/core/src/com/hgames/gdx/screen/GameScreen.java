@@ -1,6 +1,5 @@
 package com.hgames.gdx.screen;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -157,10 +156,9 @@ public class GameScreen extends AbstractScreen<Color> {
 	 * Ideally I'd like to use a white background when winning, and writing in
 	 * black on it. But it looks bad.
 	 */
-	protected SquidTextScreen newTextScreen(boolean lossOrWin, /* @Nullable */Level<?> current) {
+	protected TextScreen newTextScreen(boolean lossOrWin, /* @Nullable */Level<?> current) {
 		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(16);
 		final IMessages messages = game.getGlobal().messages;
-		final List<Integer> alignment = new ArrayList<Integer>();
 
 		final KillList killList = game.getKillList();
 
@@ -192,16 +190,14 @@ public class GameScreen extends AbstractScreen<Color> {
 			else
 				first = start;
 
-			text.add(IColoredString.Impl.<Color> create(first, null));
+			text.add(IColoredString.Impl.<Color> create(first));
 			/* Align left */
-			alignment.add(-1);
 		}
 
 		final Color numberColor = hcc.getMostItemColor();
 		if (killList != null && !killList.isEmpty()) {
 			/* Empty line between header and kill list */
-			text.add(null);
-			alignment.add(0);
+			text.add(IColoredString.Impl.<Color> create());
 
 			final Map<MKind, Integer> all = killList.getAll();
 			for (Map.Entry<MKind, Integer> entry : all.entrySet()) {
@@ -226,18 +222,32 @@ public class GameScreen extends AbstractScreen<Color> {
 				final MKind mkind = entry.getKey();
 				buf.append(1 == value ? messages.presentMonsterKind(mkind) : messages.plural(mkind), null);
 				text.add(buf);
-				/* Align left */
-				alignment.add(-1);
 			}
 		}
 
-		final SquidTextScreen ts = new SquidTextScreen(toScreenInput(), text, Utils.toArray(alignment)) {
-			@Override
-			public void render(float delta) {
-				if (gcp == null)
-					/* Required for it work */
-					clearScreen();
-				super.render(delta);
+		/* Trick to handle recursion in this class in getNextAfterResize */
+		class ResultClass extends TextScreen {
+
+			public ResultClass(com.hgames.gdx.screen.AbstractScreen.ScreenInput<Color> si,
+					List<IColoredString<Color>> text) {
+				super(si, text);
+
+				this.setProcessor = false;
+
+				Global.log(Tags.INPUT, "Setting uniform input processor that disposes the result screen");
+				Gdx.input.setInputProcessor(new UniformInputProcessor() {
+					@Override
+					public boolean mouseMoved(int screenX, int screenY) {
+						/* Do nothing */
+						return false;
+					}
+
+					@Override
+					protected void doIt() {
+						/* Go back to StartupScreen */
+						ResultClass.this.dispose();
+					}
+				});
 			}
 
 			@Override
@@ -247,19 +257,11 @@ public class GameScreen extends AbstractScreen<Color> {
 
 			@Override
 			protected AbstractScreen<Color> getNextAfterResize() {
-				return this;
+				return new ResultClass(toScreenInput(), text);
 			}
-		};
-		ts.wrap(sizeManager.wCells);
 
-		Gdx.input.setInputProcessor(new UniformInputProcessor() {
-			@Override
-			protected void doIt() {
-				/* Go back to main screen */
-				ts.dispose();
-			}
-		});
+		}
 
-		return ts;
+		return new ResultClass(toScreenInput(), text);
 	}
 }
