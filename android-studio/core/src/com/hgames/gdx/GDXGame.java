@@ -35,7 +35,6 @@ import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
-import com.hgames.shared.panel.AbstractInfoPanel;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.Save;
@@ -50,7 +49,6 @@ import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidgrid.gui.gdx.Filters;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
-import squidpony.squidgrid.gui.gdx.LinesPanel;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
 import squidpony.squidgrid.gui.gdx.TextPanel;
@@ -84,7 +82,7 @@ public final class GDXGame extends Game<Color> {
 	protected Group mapGroup;
 
 	/** The panel backing the info area */
-	protected/* @Nullable */LinesPanel<Color> infoAP;
+	protected/* @Nullable */InfoPanel<Color> infoPanel;
 
 	@SuppressWarnings("hiding")
 	protected/* @Nullable */StatusPanel<Color> statusPanel;
@@ -180,7 +178,6 @@ public final class GDXGame extends Game<Color> {
 
 		/* Now the usual business */
 		putMargins();
-		infoPanel.put();
 
 		final Level<Color> current = getCurrentLevel();
 		if (current != null) {
@@ -333,15 +330,14 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	public void writeInInfoPanel(IColoredString<Color> cs) {
-		if (super.infoPanel == null) {
+		if (this.infoPanel == null) {
 			Global.logger.log(Tags.GAME, "Cannot write message: '" + cs.present()
 					+ "', because I'm initializing. This is not a bug.");
 			return;
 		}
 
-		final boolean written = super.infoPanel.write(cs);
-		if (written)
-			requestRendering();
+		this.infoPanel.addFirst(cs);
+		requestRendering();
 	}
 
 	@Override
@@ -470,8 +466,8 @@ public final class GDXGame extends Game<Color> {
 			mapLightsPanel.setColorCenter(novel);
 		if (mapFowPanel != null)
 			mapFowPanel.setColorCenter(novel);
-		if (infoAP != null)
-			infoAP.setColorCenter(novel);
+		if (infoPanel != null)
+			infoPanel.setColorCenter(novel);
 		if (statusPanel != null)
 			statusPanel.setColorCenter(novel);
 	}
@@ -510,17 +506,14 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	protected AbstractInfoPanel<Color> buildInfoPanel() {
-		final int height = sizeManager.cellHeight;
-		final BitmapFont font = getSerifFont();
-		final int panelWidth = sizeManager.getInfoPanelPixelsWidth();
-		infoAP = new LinesPanel<Color>(new GDXMarkup(), font, panelWidth,
-				sizeManager.getInfoPanelPixelsHeight(),
-				Global.DEBUG ? colorCenter.get(20, 20, 20) : colorCenter.getBlack(), colorCenter.getWhite());
+	protected void buildInfoPanel() {
+		final int panelPixelHeight = sizeManager.getInfoPanelPixelsHeight();
+		infoPanel = new InfoPanel<Color>(this, new GDXMarkup(), colorCenter, getSerifFont(),
+				panelPixelHeight);
+		infoPanel.setHeight(panelPixelHeight);
+		infoPanel.setWidth(sizeManager.getInfoPanelPixelsWidth());
 		final Coord bl = sizeManager.getInfoPanelBottomLeft();
-		infoAP.setPosition(bl.x, bl.y);
-		infoAP.setYOffset(-(height / 4) - (32 < height ? 1 : 0));
-		return new InfoPanel(this, infoAP, panelWidth);
+		infoPanel.setPosition(bl.x, bl.y);
 	}
 
 	@Override
@@ -629,11 +622,11 @@ public final class GDXGame extends Game<Color> {
 
 		{
 			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
-			infoAP.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
+			infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
 
-			((InfoPanel) infoPanel).setMapListener(hip.getDelegate());
+			infoPanel.setMapListener(hip.getDelegate());
 
-			stage.addActor(infoAP);
+			stage.addActor(infoPanel);
 		}
 
 		{

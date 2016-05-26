@@ -36,7 +36,6 @@ import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
-import com.hgames.shared.panel.AbstractInfoPanel;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.player.KillList;
@@ -76,8 +75,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	protected final LevelGenerator lg;
 
 	protected MapPanels<T> map;
-
-	protected AbstractInfoPanel<T> infoPanel;
 
 	protected IStatusPanel statusPanel;
 
@@ -540,7 +537,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		if (margins)
 			putMargins();
 		putMapsForPlayers(true);
-		infoPanel.put();
 		for (IAnimateElement player : players)
 			putStatusPanel(player, true, true);
 	}
@@ -880,7 +876,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	/**
 	 * This method is called during construction
 	 */
-	protected abstract AbstractInfoPanel<T> buildInfoPanel();
+	protected abstract void buildInfoPanel();
 
 	protected abstract IStatusPanel buildStatusPanel(int width, int height);
 
@@ -905,7 +901,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG), buildMapPanel(MapPanels.Kind.FG),
 				buildMapPanel(MapPanels.Kind.LIGHTS_UNDER_FOW), buildMapPanel(MapPanels.Kind.FOW),
 				buildMapPanel(MapPanels.Kind.LIGHTS));
-		this.infoPanel = buildInfoPanel();
+		buildInfoPanel();
 		this.statusPanel = buildStatusPanel(sizeManager.getStatusPanelHorizontalCells(),
 				sizeManager.getStatusPanelVerticalCells());
 		statusPanel.putPlayerPart();

@@ -1,35 +1,41 @@
 package com.hgames.gdx;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.gdx.input.MapInputListener;
-import com.hgames.shared.Game;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.level.Level;
-import com.hgames.shared.panel.AbstractInfoPanel;
 
 import squidpony.panel.IColoredString;
+import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.LinesPanel;
 import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
  */
-public class InfoPanel extends AbstractInfoPanel<Color> {
+public class InfoPanel<T extends Color> extends LinesPanel<T> {
 
-	protected final /* Game<?> */ GDXGame game;
-	protected final LinesPanel<Color> backer;
+	protected final GDXGame game;
+	protected HColorCenter<T> hcc;
 
-	protected final int hcells;
+	/**
+	 * @param font
+	 * @param height
+	 *            The desired pixel height.
+	 */
+	public InfoPanel(GDXGame game, IMarkup<T> markup, HColorCenter<T> hcc, BitmapFont font, float height) {
+		super(markup, font, LinesPanel.computeMaxLines(font, height));
+		this.game = game;
+		this.hcc = hcc;
 
-	public InfoPanel(Game<Color> game, LinesPanel<Color> backer, int pixelWidth) {
-		super(game.getColorCenter());
-		this.game = (GDXGame) game;
-		this.backer = backer;
-		this.hcells = (int) Math.floor(pixelWidth / backer.font.getSpaceWidth());
+		this.clearingColor = hcc.getBlack();
+		this.drawBottomUp = true;
 	}
 
 	/**
@@ -39,7 +45,7 @@ public class InfoPanel extends AbstractInfoPanel<Color> {
 	 *            The {@link MapInputListener} in use.
 	 */
 	public void setMapListener(final InputListener mil) {
-		backer.addListener(new InputListener() {
+		addListener(new InputListener() {
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
 				return mil.touchDown(event, x, y, pointer, button);
@@ -77,19 +83,24 @@ public class InfoPanel extends AbstractInfoPanel<Color> {
 		});
 	}
 
-	@Override
-	protected int getWidth() {
-		return hcells;
+	public void setColorCenter(HColorCenter<T> hcc) {
+		this.hcc = hcc;
 	}
 
 	@Override
-	protected int getHeight() {
-		return backer.vlines;
+	protected IColoredString<T> transform(IColoredString<T> ics, int ydx) {
+		IColoredString<T> result = hcc.filter(ics);
+		if (0 < ydx)
+			/* Greify */
+			result = greify(result);
+		return result;
 	}
 
-	@Override
-	protected void put(int x, int y, Color black, IColoredString<Color> display) {
-		backer.put(x, y, display);
+	protected IColoredString<T> greify(IColoredString<T> input) {
+		final IColoredString<T> result = IColoredString.Impl.create();
+		for (IColoredString.Bucket<T> bucket : input)
+			result.append(bucket.getText(), hcc.greify(bucket.getColor(), false));
+		return result;
 	}
 
 }

@@ -58,6 +58,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 */
 	public T add(T base, float amount, boolean changeAlpha);
 
+	public IColoredString<T> add(IColoredString<T> base, float amount, boolean changeAlpha);
+
 	public T mean(T t1, T t2);
 
 	public IColoredString<T> translate(IColoredString<? extends IColor> cs);
@@ -483,6 +485,30 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			for (IColoredString<? extends IColor> cs : css)
 				result.add(translate(cs));
 			return result;
+		}
+
+		@Override
+		public IColoredString<T> add(IColoredString<T> base, float amount, boolean changeAlpha) {
+			if (amount == 0)
+				return base;
+			final IColoredString<T> result = IColoredString.Impl.create();
+			for (IColoredString.Bucket<T> bucket : base) {
+				final String text = bucket.getText();
+				final T color = bucket.getColor();
+				if (color == null)
+					result.append(text, color);
+				else
+					result.append(text, add(color, amount, changeAlpha));
+			}
+			return result;
+		}
+
+		@Override
+		public T greify(T t, boolean doAlpha) {
+			if (t == null)
+				return get(100, 100, 100, 255);
+			else
+				return super.greify(t, doAlpha);
 		}
 
 		/**
