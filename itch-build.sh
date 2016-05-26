@@ -4,10 +4,10 @@ source common.sh
 
 for arg in $@
 do
-	if [[ "$arg" == "--old" ]]
+	if [[ "$arg" == "--butler" ]]
 	then
-		OLD="true"
-		echo "Recognizing --old argumen"
+		BUTLER="true"
+		echo "Recognizing --butler argumen"
 	else
 		echo "Unrecognized argument to itch-build.sh: $arg"
 	fi
@@ -27,11 +27,11 @@ run cp -R www/dm $ITCH_BUILD_DIR/.
 # This mutates $ITCH_BUILD_DIR/dm/index.html
 run patch $ITCH_BUILD_DIR/dm/index.html itch-index.patch
 
-if [[ -z $OLD ]]
+if [[ ! -z $BUTLER ]]
 then
-	echo "Not zipping $ITCH_BUILD_DIR, because --old wasn't given"
+	echo "Not zipping $ITCH_BUILD_DIR, because --butler was given"
 	JAR_DIR=$ITCH_BUILD_DIR/jar
-	echo "Creating $JAR_DIR, because --old wasn't given"
+	echo "Creating $JAR_DIR, because --butler was given"
 	run mkdir $ITCH_BUILD_DIR/jar
 	run cp www/dm-$VERSION.jar $JAR_DIR/.
 else

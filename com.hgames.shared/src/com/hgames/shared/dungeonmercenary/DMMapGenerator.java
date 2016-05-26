@@ -8,6 +8,7 @@ import java.util.Queue;
 import java.util.Set;
 
 import com.hgames.shared.Game.UnbuildableLevel;
+import com.hgames.shared.color.MudColors;
 import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Utils;
@@ -299,7 +300,10 @@ public class DMMapGenerator implements MapGenerator {
 			 * kewwwl
 			 */
 			return 10;
-		else if (Level.MAX_DEPTH == depth)
+		else if (MudColors.START_DEPTH == depth) {
+			/* Always water, because it looks kewwwwl */
+			return 15;
+		} else if (Level.MAX_DEPTH == depth)
 			return 0;
 		else {
 			if (stable.nextInt(3) == 0)
@@ -325,7 +329,10 @@ public class DMMapGenerator implements MapGenerator {
 		return result;
 	}
 
-	/* We want the map to look more and more cave-like when depth grows from 4 to 7 */
+	/*
+	 * We want the map to look more and more cave-like when depth grows from 4
+	 * to 7
+	 */
 	public int getBoxRoomCarvers(int depth) {
 		switch (depth) {
 		case 4:
