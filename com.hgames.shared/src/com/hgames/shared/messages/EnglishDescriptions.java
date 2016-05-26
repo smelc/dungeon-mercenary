@@ -77,7 +77,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		result.add(IColoredString.Impl.<IColor> create());
 		buf = IColoredString.Impl.create();
 
-		buf.append(" Activating this altar would ", null);
+		buf.append("Activating this altar would ", null);
 
 		switch (ak) {
 		case CHAOS:

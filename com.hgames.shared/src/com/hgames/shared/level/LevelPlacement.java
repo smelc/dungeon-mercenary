@@ -18,7 +18,6 @@ import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.IQuest.QuestKind;
-import com.hgames.shared.level.IQuest.QuestUtil;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
@@ -193,7 +192,7 @@ public class LevelPlacement {
 	 * @return Whether the whole group could be placed
 	 */
 	boolean placeMonstersGroup(LevelGenerator lg, GeneratedMap gmap, IAnimateElement monster, IGroup group_,
-			Coord candidate, Collection<IAnimateElement> result) {
+			Coord candidate, /* @Nullable */ Collection<IAnimateElement> result) {
 		final Set<IAnimateElement> members = group_.getMembers();
 		final MKind mkind = monster.getMonsterKind();
 		final boolean waterborn = mkind.isWaterborn();
@@ -222,7 +221,7 @@ public class LevelPlacement {
 
 		if (canPlaceGroupAround(candidate, members.size(), waterborn)) {
 			level.setWalkerOrEngraved(level.grid, candidate, monster, false);
-			final boolean added = result.add(monster);
+			final boolean added = result == null ? true : result.add(monster);
 			assert added : "Monster got placed twice";
 			final Iterator<Coord> gi = new SquidIterators.AroundCounterClockWise(width, height, candidate);
 			final Iterator<IAnimateElement> mit = members.iterator();
@@ -231,11 +230,16 @@ public class LevelPlacement {
 				if (mnext == monster)
 					/* Placed already */
 					continue;
+				if (result != null && result.contains(mnext)) {
+					Global.log(SquidTags.GENERATION,
+							"Avoiding to place a monster twice in a group. This is a bug that should be corrected, despite that I can circumvent it.");
+					continue;
+				}
 				final Coord q = gi.next();
 				if (level.grid.map[q.x][q.y].canPutWalker(waterborn, false)) {
 					final IAnimateElement member = mnext;
 					level.setWalkerOrEngraved(level.grid, q, member, false);
-					final boolean added_ = result.add(member);
+					final boolean added_ = result == null ? true : result.add(member);
 					assert added_ : "Monster got placed twice";
 				}
 			}

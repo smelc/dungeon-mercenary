@@ -1893,7 +1893,7 @@ public class Level<T> implements Serializable {
 
 				if (placed)
 					continue nextMonster;
-				/* else loop on possilble positions */
+				/* else loop on possible positions */
 			}
 			/* Loop on next monster */
 		}
