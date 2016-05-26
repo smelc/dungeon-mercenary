@@ -833,8 +833,12 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String isHitByALightning(IAnimateElement hit, boolean dies) {
-		return "The " + presentMonsterKind(hit.getMonsterKind()) + " is struck by lightning"
-				+ (dies ? " and dies" : "") + ".";
+		if (hit.isPlayer())
+			return "You are struck by lightning" + (dies ? " and dies" : "") + ".";
+		else {
+			return "The " + presentMonsterKind(hit.getMonsterKind()) + " is struck by lightning"
+					+ (dies ? " and dies" : "") + ".";
+		}
 	}
 
 	@Override

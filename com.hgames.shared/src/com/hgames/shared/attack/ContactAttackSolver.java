@@ -4,8 +4,10 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IAnimation.AnimationKind;
 import com.hgames.shared.IGame;
+import com.hgames.shared.IGame.ColorFilterKind;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.IAttacker.AttackerKind;
 import com.hgames.shared.attack.LightningSolver.LightningTrigger;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -22,6 +24,7 @@ import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.monster.MKind;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -261,10 +264,23 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			/* else 'getSlayingDamageBonus' showed a message */
 			damageDealt = doDamages(attacker, attacked, damageToDeal, false);
 			final boolean kill = attacked.isDead();
-			if (sbonus == 0)
+			if (sbonus == 0) {
 				addInfo(IColoredString.Impl.<T> create(msgs.dealtDamageWithTo(attacker, w, attacked, kill),
 						null));
-			else {
+				/*
+				 * Handle black spider business, after the
+				 * "The spider stings you message"; so that
+				 * "You become colorblind" is written after.
+				 */
+				if (0 < damageDealt && attacked.isPlayer()
+						&& attacker.getAttackerKind() == AttackerKind.ANIMATE_ELEMENT) {
+					if (attacker.getMonsterKind() == MKind.BLACK_SPIDER) {
+						attacked.getAttributes().addTemporaryEffect(TemporaryEffectKind.MONOCHROMATISM, -1);
+						igame.setColorFilter(ColorFilterKind.MONOCHROMATIC);
+						addInfo(global.messages.youBecomeColorblind());
+					}
+				}
+			} else {
 				/*
 				 * Not showing the "You slice the foo" message, because
 				 * 'getSlayingDamageBonus' showed a message already

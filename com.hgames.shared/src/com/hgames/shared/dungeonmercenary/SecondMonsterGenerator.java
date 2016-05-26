@@ -125,7 +125,7 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 			else if (mkind == MKind.WHITE_SPIDER)
 				return 1;
 			else if (mkind.isDragon())
-				return 12;
+				return 1;
 			else
 				return 0;
 		default:
