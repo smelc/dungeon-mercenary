@@ -198,18 +198,20 @@ public class LevelPlacement {
 		final MKind mkind = monster.getMonsterKind();
 		final boolean waterborn = mkind.isWaterborn();
 
-		final boolean bustCampQuest;
-		{
-			if (QuestUtil.acceptedGroupKindForBustCampQuest(mkind.getGroupKind())) {
-				if (lg.forceOneQuest(level.depth, QuestKind.FIRECAMP))
-					bustCampQuest = true;
-				else {
-					final int probaBound = lg.questProbability(level.depth, QuestKind.FIRECAMP);
-					bustCampQuest = 0 < probaBound && (stable.nextInt(probaBound) == 0);
-				}
-			} else
-				bustCampQuest = false;
-		}
+		final boolean bustCampQuest = false;
+		/* FIXME CH Until fire is ready */
+		// if
+		// (QuestUtil.acceptedGroupKindForBustCampQuest(mkind.getGroupKind())) {
+		// if (lg.forceOneQuest(level.depth, QuestKind.FIRECAMP))
+		// bustCampQuest = true;
+		// else {
+		// final int probaBound = lg.questProbability(level.depth,
+		// QuestKind.FIRECAMP);
+		// bustCampQuest = 0 < probaBound && (stable.nextInt(probaBound) == 0);
+		// }
+		// } else
+		// bustCampQuest = false;
+		// }
 
 		if (bustCampQuest) {
 			/* Let's do a camp */

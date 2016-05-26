@@ -1250,7 +1250,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String wavesHisHandAndAFooAppear(IAnimateElement caster, MKind appear) {
-		final StringBuilder result = wavesHisHands(caster);
+		final StringBuilder result = wavesHisHands(caster, false);
 		result.append(" and a ");
 		result.append(presentMonsterKind(appear));
 		result.append(" appears!");
@@ -1259,7 +1259,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String wavesHisHandAndAFooBloodLustGetsDecupled(IAnimateElement caster, IAnimateElement target) {
-		final StringBuilder result = wavesHisHands(caster);
+		final StringBuilder result = wavesHisHands(caster, false);
 		result.append(" and ");
 		if (target.isPlayer())
 			result.append("your ");
@@ -1276,7 +1276,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String wavesHisHandAndAShieldCoalesesAround(IAnimateElement caster, IAnimateElement target) {
-		final StringBuilder result = wavesHisHands(caster);
+		final StringBuilder result = wavesHisHands(caster, false);
 		result.append(" and a shield coalesces around ");
 		if (target.isPlayer())
 			result.append("you");
@@ -1295,7 +1295,7 @@ public class EnglishMessages implements IMessages {
 		return "The " + presentMonsterKind(ae.getMonsterKind()) + " unravels his hiding cloak!";
 	}
 
-	private StringBuilder wavesHisHands(IAnimateElement caster) {
+	private StringBuilder wavesHisHands(IAnimateElement caster, boolean finalDot) {
 		final StringBuilder result = new StringBuilder();
 		if (caster.isPlayer())
 			result.append("You wave your hands");
@@ -1307,7 +1307,8 @@ public class EnglishMessages implements IMessages {
 			result.append(mkind.isMale() ? "his" : "her");
 			result.append(" hands");
 		}
-		result.append(".");
+		if (finalDot)
+			result.append(".");
 		return result;
 	}
 

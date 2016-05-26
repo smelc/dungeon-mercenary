@@ -14,6 +14,7 @@ import com.hgames.shared.IRace;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.level.Level;
 
 /**
  * The scheduler keeps track of events to perform and repeatedly execute the
@@ -414,14 +415,19 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 					if (monsters.contains(mt.monster))
 						it.remove();
 					else {
-						final int d = mt.monster.getLevel().depth;
-						if (d < newDepth - 1 || newDepth + 1 < d) {
-							Global.log(Tags.GAME, "Removing " + mt
-									+ " from scheduling, because it is at depth " + d
-									+ " and the new level is at depth " + newDepth
-									+ ", but this is a failsafe behavior; you should avoid relying on me");
-							it.remove();
-						}
+						final Level<?> level = mt.monster.getLevel();
+						if (level != null) {
+							final int d = level.depth;
+							if (d < newDepth - 1 || newDepth + 1 < d) {
+								Global.log(Tags.GAME, "Removing " + mt
+										+ " from scheduling, because it is at depth " + d
+										+ " and the new level is at depth " + newDepth
+										+ ", but this is a failsafe behavior; you should avoid relying on me");
+								it.remove();
+							}
+						} else
+							Global.log(Tags.GAME, "Seeing a Level-less monster when stripping the Scheduler: "
+									+ mt.monster + ". This is a harmless bug.");
 					}
 					continue;
 				}

@@ -18,6 +18,7 @@ import com.hgames.shared.Utils.CoordAndDistance;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.LightningSolver.LightningTrigger;
 import com.hgames.shared.attack.SpellBook.WizardLevel;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
@@ -356,13 +357,18 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 					((IStackedGridElements.Stack) map[x][y]).remove(false, false, false, false, true));
 			/* Enqueue the skeleton's turn */
 			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, skeleton));
-			/* Then, tell something */
-			/* FIXME CH Only if player has LOS on necromancer */
-			addInfo(global.messages.wavesHisHandAndAFooAppear(attacker, skeleton.getMonsterKind()), null);
-			/* And record an animation */
-			/* FIXME CH Only if player has LOS on skeleton */
-			addAnimation(IAnimation.Sequence.createNineSparks(lvl, skeleton.toCoord(),
-					/* white */new IColor.Impl(255, 255, 255), global.detailRNG, 3));
+			/* Then tell something, if incantation if visible */
+			if (level.visibleByPlayersFOV(attacker_c))
+				addInfo(global.messages.wavesHisHandAndAFooAppear(attacker, skeleton.getMonsterKind()), null);
+			/* And record an animation, if raised monster visible */
+			final Coord skeleton_c = skeleton.toCoord();
+			if (level.visibleByPlayersFOV(skeleton_c)) {
+				final HColorCenter<T> hcc = game.getColorCenter();
+				final T color = hcc.getColor(skeleton);
+				if (color != null)
+					addAnimation(IAnimation.Sequence.createNineSparks(lvl, skeleton_c, hcc.toIColor(color),
+							global.detailRNG, 3));
+			}
 			return true;
 		}
 
