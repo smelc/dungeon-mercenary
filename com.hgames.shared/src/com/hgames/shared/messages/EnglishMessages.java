@@ -926,7 +926,8 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theFooHitsTheShieldOfAndGetsParalysed(IAnimateElement ae, IAnimateElement defender) {
+	public String theFooHitsTheAmorPieceOfAndGetsParalysed(IAnimateElement ae, IAnimateElement defender,
+			boolean armorOrShield) {
 		final StringBuilder result = new StringBuilder();
 		if (ae.isPlayer()) {
 			result.append("You hit ");
@@ -935,14 +936,17 @@ public class EnglishMessages implements IMessages {
 			result.append(presentMonsterKind(ae.getMonsterKind()));
 			result.append(" hits ");
 		}
+		final String item = armorOrShield ? "armor" : "shield";
 		if (defender.isPlayer())
-			result.append("your shield and is paralyzed!");
+			result.append("your " + item + " and is paralyzed!");
 		else {
 			result.append("the ");
 			final String mkind = presentMonsterKind(defender.getMonsterKind());
 			result.append(mkind);
 			result.append(endsWithS(mkind) ? "'" : "'s");
-			result.append(" shield and is paralyzed!");
+			result.append(" ");
+			result.append(item);
+			result.append(" and is paralyzed!");
 		}
 		return result.toString();
 	}

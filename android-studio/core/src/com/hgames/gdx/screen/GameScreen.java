@@ -112,7 +112,7 @@ public class GameScreen extends AbstractScreen<Color> {
 	}
 
 	@Override
-	public SquidPanelBuilder getPanelbuilder() {
+	public SquidPanelBuilder getPanelBuilder() {
 		return (SquidPanelBuilder) ipb;
 	}
 

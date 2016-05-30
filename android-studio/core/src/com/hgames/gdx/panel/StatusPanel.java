@@ -742,7 +742,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 
 		@Override
 		protected TextureRegion getPowerTextureRegion() {
-			final AssetManager assetManager = gdxGame.gameScreen.getPanelbuilder().assetManager;
+			final AssetManager assetManager = gdxGame.gameScreen.getPanelBuilder().assetManager;
 			final AssetDescriptor<Texture> ad = new AssetDescriptor<Texture>("power.png", Texture.class);
 			assetManager.load(ad);
 			assetManager.finishLoading();

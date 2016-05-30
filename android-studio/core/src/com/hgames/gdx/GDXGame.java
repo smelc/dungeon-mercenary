@@ -661,7 +661,7 @@ public final class GDXGame extends Game<Color> {
 			Global.logger.log(SquidTags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
 			return new HPanelBuilder(colorCenter, null);
 		} else
-			return gameScreen.getPanelbuilder();
+			return gameScreen.getPanelBuilder();
 	}
 
 	private static Stage buildStage() {

@@ -126,7 +126,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 						+ getClass().getSimpleName());
 			else {
 				final Item pimped = item.addRunics(new IRunics.Impl(new IRunic.Impl(1, rk)));
-				addRunics(item, pimped, rk);
+				addRunics(item, pimped, rk, toPut.getRunicKind());
 			}
 
 			game.getMenusManager().closeSecondRunicsMenu();
