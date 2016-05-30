@@ -8,6 +8,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
+import com.hgames.shared.item.IArmor.Impl;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
