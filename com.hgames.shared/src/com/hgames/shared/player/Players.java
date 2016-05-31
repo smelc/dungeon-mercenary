@@ -5,7 +5,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Weapons;
 import com.hgames.shared.monster.MKind;
-import com.hgames.shared.team.ITeam;
+import com.hgames.shared.team.Team;
 
 /**
  * @author smelC
@@ -21,7 +21,7 @@ public class Players {
 	 *            The player's initial location.
 	 * @return A player at (x,y) whose starting health is {@code health}.
 	 */
-	public static IAnimateElement createPlayer(IRace race, String name, int x, int y, ITeam team) {
+	public static IAnimateElement createPlayer(IRace race, String name, int x, int y, Team team) {
 		final IAnimateElement result = new IAnimateElement.Impl(race, name, MKind.PLAYER,
 				INITIAL_PLAYER_HEALTH, team, new PlayerAIState(), null);
 		result.setXY(x, y);

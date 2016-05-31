@@ -1,7 +1,7 @@
 package com.hgames.shared.attack;
 
 import com.hgames.shared.Positioned;
-import com.hgames.shared.team.ITeam;
+import com.hgames.shared.team.Team;
 
 /**
  * @author smelC
@@ -11,7 +11,7 @@ public interface IAttacker extends Positioned {
 	/**
 	 * @return This element's team or {@code null} if unapplicable.
 	 */
-	public ITeam getTeam();
+	public Team getTeam();
 
 	public AttackerKind getAttackerKind();
 

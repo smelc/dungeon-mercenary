@@ -9,7 +9,7 @@ import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.gridelement.IStackedGridElements.AllTerrainKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
-import com.hgames.shared.team.ITeam;
+import com.hgames.shared.team.Team;
 
 import squidpony.squidmath.Coord;
 
@@ -23,7 +23,7 @@ public class DrawOptions {
 	/** The point of view */
 	public final Coord pov;
 	/** The team of {@link #pov} */
-	public final ITeam team;
+	public final Team team;
 	/** The level of fury of {@link #pov}. {@code 0} if none. */
 	public final int infuriation;
 	/** The level of paralysis of {@link #pov}. {@code 0} if none. */
@@ -41,7 +41,7 @@ public class DrawOptions {
 	/** Whether {@link #pov} is in (deep) water */
 	private final boolean inWater;
 
-	private DrawOptions(Level<?> level, Coord pov, ITeam team, boolean perlin, int infuriation, int paralysis,
+	private DrawOptions(Level<?> level, Coord pov, Team team, boolean perlin, int infuriation, int paralysis,
 			int poisoning, boolean telepathic, boolean inWater, boolean onFire) {
 		this.level = level;
 		this.pov = pov;

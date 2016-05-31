@@ -43,7 +43,7 @@ import com.hgames.shared.player.Players;
 import com.hgames.shared.scheduling.IEvent;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
-import com.hgames.shared.team.ITeam;
+import com.hgames.shared.team.Team;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
@@ -109,8 +109,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		{
 			if (save == null)
-				this.players.add(Players.createPlayer(IRace.DWARF, "tchoubitchou", 0, 0,
-						new ITeam.Impl("player's team", false)));
+				this.players.add(Players.createPlayer(IRace.DWARF, "tchoubitchou", 0, 0, Team.PLAYER));
 			else
 				this.players.addAll(save.players);
 

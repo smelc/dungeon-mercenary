@@ -6,9 +6,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.ItemOrTrap;
@@ -24,7 +22,7 @@ import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
-import com.hgames.shared.team.ITeam;
+import com.hgames.shared.team.Team;
 
 import squidpony.annotation.GwtIncompatible;
 import squidpony.squidgrid.Direction;
@@ -68,24 +66,12 @@ public interface IStackedGridElements extends Serializable {
 	 */
 	public Collection<IGridElement> getAllGridElements();
 
-	/**
-	 * @return The teams that have seen this cell.
-	 */
-	public Set<ITeam> seensBy();
+	public boolean seenByPlayer();
 
 	/**
-	 * Adds {@code t} to {@link #seensBy()}.
-	 * 
-	 * @param t
+	 * Records that this cell has been seen by players.
 	 */
-	public void addSeenBy(ITeam t);
-
-	/**
-	 * Removes {@code t} from {@link #seensBy()}.
-	 * 
-	 * @param t
-	 */
-	public void rmSeenBy(ITeam t);
+	public void recordSeenByPlayer();
 
 	/**
 	 * A blood spatter is in-between 0 (inclusive) and 10 (inclusive).
@@ -146,27 +132,22 @@ public interface IStackedGridElements extends Serializable {
 	 */
 	public abstract class Skeleton implements IStackedGridElements {
 
-		protected HashSet<ITeam> seensBy;
+		protected boolean seenByPlayer;
 
 		private static final long serialVersionUID = -3061236867027064290L;
 
 		protected Skeleton() {
-			this.seensBy = new HashSet<ITeam>(2);
+			this.seenByPlayer = false;
 		}
 
 		@Override
-		public Set<ITeam> seensBy() {
-			return seensBy;
+		public final boolean seenByPlayer() {
+			return seenByPlayer;
 		}
 
 		@Override
-		public void addSeenBy(ITeam t) {
-			seensBy.add(t);
-		}
-
-		@Override
-		public void rmSeenBy(ITeam t) {
-			seensBy.remove(t);
+		public final void recordSeenByPlayer() {
+			this.seenByPlayer |= true;
 		}
 
 		@Override
@@ -322,7 +303,7 @@ public interface IStackedGridElements extends Serializable {
 			throw Utils.newUnmatchedISE(getTerrainKind());
 		}
 
-		public boolean containsVisibleEnemyOf(ITeam t) {
+		public boolean containsVisibleEnemyOf(Team t) {
 			if (walker == null)
 				return false;
 			if (!walker.getTeam().equals(t))
@@ -349,8 +330,8 @@ public interface IStackedGridElements extends Serializable {
 				/* Add 'e' as rider */
 				result = new Stack(e, walker, onFloor, below, lop, doorStatus, fireStatus);
 			}
-			/* Copy the content of #seensBy */
-			result.seensBy.addAll(seensBy);
+			/* Copy content */
+			result.seenByPlayer |= seenByPlayer;
 			result.setBloodSpatterLevel(bloodSpatter);
 			return result;
 		}
@@ -413,8 +394,8 @@ public interface IStackedGridElements extends Serializable {
 			}
 
 			final IStackedGridElements.Stack result = new Stack(r, w, o, b, lop, doorStatus, fireStatus);
-			/* Copy the content of #seensBy */
-			result.seensBy.addAll(seensBy);
+			/* Copy content */
+			result.seenByPlayer |= seenByPlayer;
 			result.setBloodSpatterLevel(bloodSpatter);
 			return result;
 		}
@@ -436,8 +417,8 @@ public interface IStackedGridElements extends Serializable {
 					walker ? null : this.walker, onFloor ? null : this.onFloor,
 					belowFloor ? null : this.below, lop, doorStatus, fireStatus);
 			result.setBloodSpatterLevel(bloodSpatter);
-			/* Copy the content of #seensBy */
-			result.seensBy.addAll(seensBy);
+			/* Copy content */
+			result.seenByPlayer |= seenByPlayer;
 			return result;
 		}
 
@@ -860,7 +841,7 @@ public interface IStackedGridElements extends Serializable {
 				return false;
 			if (onRack != null)
 				return false;
-			if (seensBy != null && !seensBy.isEmpty())
+			if (seenByPlayer)
 				return false;
 			switch (ge.getInanimateKind()) {
 			case ALTAR:

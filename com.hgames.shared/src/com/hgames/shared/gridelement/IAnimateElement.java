@@ -32,7 +32,7 @@ import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.player.PlayerAIState;
-import com.hgames.shared.team.ITeam;
+import com.hgames.shared.team.Team;
 
 /**
  * An animate element, i.e. an element that can move. Animate elements are
@@ -202,7 +202,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 
 		protected int delayModifier = 0;
 
-		protected ITeam team;
+		protected Team team;
 
 		protected final AIState ais;
 		protected final /* @Nullable */Attributes attrs;
@@ -221,7 +221,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		 * @param health
 		 *            The element's starting (and maximum) health.
 		 */
-		public Impl(IRace race, String name, MKind mkind, int health, ITeam team, AIState ais,
+		public Impl(IRace race, String name, MKind mkind, int health, Team team, AIState ais,
 				/* @Nullable */ Attributes attrs) {
 			this.race = race;
 			this.name = name;
@@ -376,7 +376,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		}
 
 		@Override
-		public ITeam getTeam() {
+		public Team getTeam() {
 			return team;
 		}
 

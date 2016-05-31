@@ -1,8 +1,6 @@
 package com.hgames.shared.gridelement;
 
 import java.io.Serializable;
-import java.util.HashSet;
-import java.util.Set;
 
 import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.TAndCoord;
@@ -14,7 +12,7 @@ import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
-import com.hgames.shared.team.ITeam;
+import com.hgames.shared.team.Team;
 
 import squidpony.squidmath.Coord;
 
@@ -305,7 +303,7 @@ public interface IInanimateElement extends IGridElement {
 		protected final char filled;
 
 		/** Initially the chest is closed */
-		protected final Set<ITeam> openedBy = new HashSet<ITeam>();
+		protected boolean openedByPlayer = false;
 
 		/** The item in the chest, if any */
 		protected/* @Nullable */Item item;
@@ -319,15 +317,18 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		public boolean openedByPlayer() {
-			for (ITeam t : openedBy) {
-				if (!t.isMonsterTeam())
-					return true;
-			}
-			return false;
+			return openedByPlayer;
 		}
 
-		public void addOpenedBy(ITeam team) {
-			this.openedBy.add(team);
+		public void addOpenedBy(Team team) {
+			switch (team) {
+			case MONSTERS:
+				return;
+			case PLAYER:
+				openedByPlayer |= true;
+				return;
+			}
+			throw Utils.newUnmatchedISE(team);
 		}
 
 		public/* @Nullable */Item getItem() {

@@ -30,7 +30,7 @@ import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
-import com.hgames.shared.team.ITeam;
+import com.hgames.shared.team.Team;
 import com.hgames.shared.technique.IAOE;
 import com.hgames.shared.technique.IAOE.CoordNDouble;
 
@@ -395,7 +395,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final boolean needLos = spell.getSpellKind().needLOS();
 			final Queue<CoordAndDistance> candidates = new PriorityQueue<CoordAndDistance>(1,
 					CoordAndDistance.COMP);
-			final ITeam mine = attacker.getTeam();
+			final Team mine = attacker.getTeam();
 			while (it.hasNext()) {
 				final Coord next = it.next();
 				final IStackedGridElements sge = map[next.x][next.y];

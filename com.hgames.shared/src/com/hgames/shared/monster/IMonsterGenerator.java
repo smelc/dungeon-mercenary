@@ -14,6 +14,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
+import com.hgames.shared.team.Team;
 
 import squidpony.SquidTags;
 import squidpony.squidmath.RNG;
@@ -243,8 +244,7 @@ public interface IMonsterGenerator {
 			for (int i = 0; i < nb; i++) {
 				final int n = stable.nextInt(distribution.length);
 				final MKind mkind = distribution[n];
-				final IAnimateElement ae = mf.create(Monsters.MONSTERS_TEAM, mkind,
-						createMAS(/* awake */ false));
+				final IAnimateElement ae = mf.create(Team.MONSTERS, mkind, createMAS(/* awake */ false));
 				result.add(ae);
 			}
 			return result;

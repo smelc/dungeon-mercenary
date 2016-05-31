@@ -9,7 +9,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -69,7 +68,7 @@ import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
-import com.hgames.shared.team.ITeam;
+import com.hgames.shared.team.Team;
 
 import squidpony.SquidTags;
 import squidpony.squidai.DijkstraMap;
@@ -153,7 +152,7 @@ public class Level<T> implements Serializable {
 	 * always up-to-date. It does not contain dead elements. XXX could be
 	 * transient.
 	 */
-	protected final Map<ITeam, HashSet<Coord>> teamToCoords = new HashMap<ITeam, HashSet<Coord>>(2);
+	protected final EnumMap<Team, HashSet<Coord>> teamToCoords = new EnumMap<>(Team.class);
 
 	/** Maps for non waterborn monsters. Lazily initialized. */
 	protected transient SearchMaps groundMap;
@@ -619,10 +618,10 @@ public class Level<T> implements Serializable {
 		final int newy = ge.getY();
 		assert newy == cdest.y;
 
-		final ITeam team = ge.getTeam();
+		final Team team = ge.getTeam();
 		HashSet<Coord> coords = teamToCoords.get(team);
 		if (coords == null) {
-			coords = new HashSet<>(team.isMonsterTeam() ? 32 : 2);
+			coords = new HashSet<>(team.toLevelSize());
 			teamToCoords.put(team, coords);
 		}
 		coords.remove(Coord.get(oldx, oldy));
@@ -752,7 +751,8 @@ public class Level<T> implements Serializable {
 				assert mapy < MAP_HEIGHT;
 				final boolean visible = 0 < playersFOV[mapx][mapy] || omniscient;
 				final IStackedGridElements sge = stackedElements[mapx][mapy];
-				final boolean known = sge.seensBy().contains(opts.team);
+				assert opts.team == Team.PLAYER;
+				final boolean known = sge.seenByPlayer();
 				final /* @Nullable */ Adjacency adjacency = telepathic
 						? Utils.isAdjacent(telepathyTriggers, mapx, mapy, true) : null;
 				final boolean telepathyVisible = adjacency != null;
@@ -822,7 +822,7 @@ public class Level<T> implements Serializable {
 					/* The background color */
 					layers.bgColors[x][y] = backgroundColors[mapx][mapy];
 					if (!omniscient)
-						stackedElements[mapx][mapy].addSeenBy(opts.team);
+						stackedElements[mapx][mapy].recordSeenByPlayer();
 				} else {
 					/* neither known nor seen element */
 					layers.bgColors[x][y] = colorCenter.getBlack();
@@ -1037,7 +1037,7 @@ public class Level<T> implements Serializable {
 
 		Coord now = player.toCoord();
 		now = now.translate(d);
-		final ITeam t = player.getTeam();
+		final Team t = player.getTeam();
 		while (0.0 < playersFOV[now.x][now.y]) {
 			final IStackedGridElements sge = map[now.x][now.y];
 			if (sge.isWall())
@@ -1076,14 +1076,7 @@ public class Level<T> implements Serializable {
 	 *         . So either it is visible, or it was visible at some point.
 	 */
 	public boolean knownByPlayers(Collection<? extends IAnimateElement> players, Coord c) {
-		final IStackedGridElements sge = grid.map[c.x][c.y];
-		for (ITeam team : sge.seensBy()) {
-			for (IAnimateElement player : players) {
-				if (team.equals(player.getTeam()))
-					return true;
-			}
-		}
-		return false;
+		return grid.map[c.x][c.y].seenByPlayer();
 	}
 
 	public void computePlayersFOV(Collection<? extends IAnimateElement> players) {
@@ -1144,7 +1137,7 @@ public class Level<T> implements Serializable {
 	 * @throws IllegalStateException
 	 *             If {@code team} is unknown to this level.
 	 */
-	public Set<Coord> getTeamCoords(ITeam team) {
+	public Set<Coord> getTeamCoords(Team team) {
 		if (!teamToCoords.containsKey(team)) {
 			System.err.println("Unknown team: " + team);
 			return Collections.emptySet();
@@ -1157,11 +1150,11 @@ public class Level<T> implements Serializable {
 	 * @return An unmodifiable set contains coordinates of all enemies of
 	 *         {@code team}.
 	 */
-	public Set<Coord> getEnemiesOf(ITeam team) {
+	public Set<Coord> getEnemiesOf(Team team) {
 		assert teamToCoords.containsKey(team);
 		if (teamToCoords.size() == 2) {
 			/* Yummy, there'll be little allocations */
-			for (Map.Entry<ITeam, ? extends Set<Coord>> entry : teamToCoords.entrySet()) {
+			for (Map.Entry<Team, ? extends Set<Coord>> entry : teamToCoords.entrySet()) {
 				if (!entry.getKey().equals(team))
 					return Collections.unmodifiableSet(entry.getValue());
 			}
@@ -1170,7 +1163,7 @@ public class Level<T> implements Serializable {
 		} else {
 			/* :-( */
 			final Set<Coord> result = new HashSet<>(32);
-			for (Map.Entry<ITeam, ? extends Set<Coord>> entry : teamToCoords.entrySet()) {
+			for (Map.Entry<Team, ? extends Set<Coord>> entry : teamToCoords.entrySet()) {
 				if (!entry.getKey().equals(team))
 					result.addAll(entry.getValue());
 			}
@@ -2032,10 +2025,10 @@ public class Level<T> implements Serializable {
 	}
 
 	private void contributeToTeamToCoords(IAnimateElement e) {
-		final ITeam team = e.getTeam();
+		final Team team = e.getTeam();
 		HashSet<Coord> coords = teamToCoords.get(team);
 		if (coords == null) {
-			coords = new HashSet<>(team.isMonsterTeam() ? 32 : 2);
+			coords = new HashSet<>(team.toLevelSize());
 			teamToCoords.put(team, coords);
 		}
 		coords.add(Coord.get(e.getX(), e.getY()));

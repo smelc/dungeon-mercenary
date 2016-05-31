@@ -31,7 +31,7 @@ import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.monster.MonsterAIState.State;
-import com.hgames.shared.team.ITeam;
+import com.hgames.shared.team.Team;
 
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
@@ -637,7 +637,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			/* @Nullable */ DijkstraMap.Measurement measurement) {
 		assert level != null;
 		final DijkstraMap dijkstraMap = getDijkstraMap(level);
-		final ITeam team = monster.getTeam();
+		final Team team = monster.getTeam();
 		final Set<Coord> enemies = level.getEnemiesOf(team);
 		final Set<Coord> allies = level.getTeamCoords(team);
 		final Set<Coord> impassable = new HashSet<Coord>(enemies.size() + allies.size());
@@ -655,7 +655,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 	protected List<Coord> findFleePath(Level<?> level, Coord fearSource) {
 		final DijkstraMap dijkstraMap = getDijkstraMap(level);
-		final ITeam team = monster.getTeam();
+		final Team team = monster.getTeam();
 		final Set<Coord> enemies = level.getEnemiesOf(team);
 		final Set<Coord> allies = level.getTeamCoords(team);
 		final Set<Coord> impassable = new HashSet<Coord>(enemies.size() + allies.size());
@@ -669,7 +669,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	protected List<Coord> findAttackPath(Level<?> level, Coord target, int preferredRange,
 			/* @Nullable */ Integer length) {
 		final DijkstraMap dMap = getDijkstraMap(level);
-		final ITeam team = monster.getTeam();
+		final Team team = monster.getTeam();
 		assert target != null;
 		final Set<Coord> enemies = level.getEnemiesOf(team);
 		final Set<Coord> allies = level.getTeamCoords(team);

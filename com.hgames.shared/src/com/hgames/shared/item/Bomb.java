@@ -9,7 +9,7 @@ import com.hgames.shared.grid.Constants;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.messages.IMessages;
-import com.hgames.shared.team.ITeam;
+import com.hgames.shared.team.Team;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidmath.Coord;
@@ -159,7 +159,7 @@ public interface Bomb extends Item, IAttacker {
 		}
 
 		@Override
-		public ITeam getTeam() {
+		public Team getTeam() {
 			return null;
 		}
 
