@@ -694,7 +694,8 @@ public class Level<T> implements Serializable {
 
 	public/* @Nullable */Layers<T> getLayersToDrawFor(Global global, DrawOptions opts, double perlinCounter) {
 		if (playersFOV == null) {
-			System.out.println("Cannot put layers when FOV hasn't been computed yet");
+			Global.infoLog(Tags.RENDER,
+					"Cannot put layers when FOV hasn't been computed yet. This is not a bug.");
 			/* Sorry cannot do */
 			return null;
 		}
@@ -1139,7 +1140,7 @@ public class Level<T> implements Serializable {
 	 */
 	public Set<Coord> getTeamCoords(Team team) {
 		if (!teamToCoords.containsKey(team)) {
-			System.err.println("Unknown team: " + team);
+			Global.errLog(Tags.GAME, "Unknown team: " + team);
 			return Collections.emptySet();
 		}
 		return Collections.unmodifiableSet(teamToCoords.get(team));
@@ -1158,7 +1159,7 @@ public class Level<T> implements Serializable {
 				if (!entry.getKey().equals(team))
 					return Collections.unmodifiableSet(entry.getValue());
 			}
-			System.err.println("There's a bug in Level#getEnemiesOf(ITeam)");
+			Global.errLog(Tags.GAME, "There's a bug in Level#getEnemiesOf(ITeam)");
 			return Collections.emptySet();
 		} else {
 			/* :-( */
@@ -1837,7 +1838,9 @@ public class Level<T> implements Serializable {
 		final Set<IAnimateElement> monstersToPut = new HashSet<>(
 				monsterGenerator.getMonsters(stable, lg.getNumberOfMonsters(depth)));
 		monsterGenerator.groupify(stable, monstersToPut);
+		assert LevelPlacement.disjointGroups(monstersToPut);
 		final Set<IAnimateElement> result = new HashSet<>(monstersToPut.size());
+		final int nbTodos = monstersToPut.size();
 		/*
 		 * I don't cache the grid's map, because it is muted within the loop.
 		 * Even if it should work, it would be brittle.
@@ -1851,8 +1854,6 @@ public class Level<T> implements Serializable {
 			final List<Coord> possibleCells = monsterKind.isWaterborn() ? waterbornMonstersWalkables
 					: monstersWalkables;
 			final boolean waterborn = monsterKind.isWaterborn();
-
-			final IGroup group_ = monster.getGroup();
 
 			final boolean dangerous = lg.isDangerous(depth, monster.getMonsterKind());
 			if (dangerous) {
@@ -1869,12 +1870,13 @@ public class Level<T> implements Serializable {
 
 				if (start != null && start.distance(p) <= sightDistance)
 					/*
-					 * Let's remove cells that are visible from the player's
+					 * Let's skip cells that are visible from the player's
 					 * initial location. We don't compute the FOV, just use a
 					 * distance.
 					 */
 					continue;
 
+				final IGroup group_ = monster.getGroup();
 				final boolean placed;
 				if (group_ == null) {
 					/* Single monster placement */
@@ -1890,6 +1892,12 @@ public class Level<T> implements Serializable {
 				/* else loop on possible positions */
 			}
 			/* Loop on next monster */
+		}
+
+		if (result.size() < nbTodos) {
+			Global.logIfDebug(SquidTags.GENERATION,
+					"I had " + nbTodos + " monsters to put, but only " + result.size() + " have been put",
+					false);
 		}
 
 		return result;

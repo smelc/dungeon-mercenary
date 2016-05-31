@@ -1,6 +1,7 @@
 package com.hgames.shared.dungeonmercenary;
 
 import com.hgames.shared.Global;
+import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
@@ -8,31 +9,55 @@ import com.hgames.shared.monster.Monsters.MonstersFactory;
 import squidpony.SquidTags;
 
 /**
- * The generator for depths starting at 4.
+ * The generator for depths starting at 2. The generator for depth 1 is
+ * implemented in a different manner, to make sure it is deterministic.
  * 
  * @author smelC
  * 
  * @see DMLevelGenerator
- * @see FirstDepthsMonsterGenerator The previous generator. It is implemented in
- *      a different manner for historical reasons.
  */
-public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
+public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 
 	protected final int depth;
 
-	public SecondMonsterGenerator(MonstersFactory mf, int depth) {
+	public DMMonsterGenerator(MonstersFactory mf, int depth) {
 		super(mf);
-		if (depth <= 3) {
+		if (depth == Level.STARTING_DEPTH)
 			Global.errLog(SquidTags.GENERATION, "Unexpected depth for instance of "
-					+ SecondMonsterGenerator.class.getSimpleName() + ": " + depth);
-		}
-		this.depth = depth <= 3 ? 4 : depth;
+					+ DMMonsterGenerator.class.getSimpleName() + ": " + depth);
+		this.depth = depth == Level.STARTING_DEPTH ? 2 : depth;
 	}
 
 	@Override
 	protected int likeliness(MKind mkind) {
-		assert 4 <= depth;
+		assert 2 <= depth;
 		switch (depth) {
+		case 2:
+			if (mkind == MKind.KOBOLD)
+				return 3;
+			else if (mkind == MKind.GOBLIN)
+				return 3;
+			else if (mkind == MKind.GOBLIN_LEADER)
+				return 1;
+			else if (mkind == MKind.RAT)
+				return 6;
+			else if (mkind == MKind.CHAOS_DOG)
+				return 1;
+			else
+				return 0;
+		case 3:
+			if (mkind == MKind.KOBOLD)
+				return 3;
+			else if (mkind == MKind.GOBLIN)
+				return 3;
+			else if (mkind == MKind.GOBLIN_LEADER)
+				return 1;
+			else if (mkind == MKind.RAT)
+				return 4;
+			else if (mkind == MKind.CHAOS_DOG)
+				return 2;
+			else
+				return 0;
 		case 4:
 			if (mkind == MKind.KOBOLD)
 				return 2;

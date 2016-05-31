@@ -125,28 +125,29 @@ public class DMLevelGenerator implements LevelGenerator {
 					return result;
 				}
 			};
-		else if (depth <= Level.STARTING_DEPTH + 1)
-			/* Depth 2 */
-			return FirstDepthsMonsterGenerator.create(mf, depth);
-		else if (depth <= Level.STARTING_DEPTH + 2) {
-			/* Depth 3 */
-			final IMonsterGenerator first = FirstDepthsMonsterGenerator.create(mf, depth);
-			final IMonsterGenerator snd = new IMonsterGenerator.SingleMonsterGenerator() {
-				@Override
-				protected IAnimateElement getMonster(RNG stable) {
-					final DragonColor dc = stable.getRandomElement(DragonColor.values());
-					/*
-					 * This baby dragon is always sleeping, because it is a
-					 * difficult monster at this level. In addition, Level takes
-					 * care of placing dragons on optional paths (i.e. not on
-					 * the path between the stairs).
-					 */
-					return mf.createMonster(dc.toMKind(), true);
-				}
-			};
-			return new IMonsterGenerator.Union(first, snd);
+		else if (depth <= Level.STARTING_DEPTH + 1 || depth <= Level.STARTING_DEPTH + 2) {
+			/* Depth 2 or 3 */
+			final IMonsterGenerator base = new DMMonsterGenerator(mf, depth);
+			if (depth == Level.STARTING_DEPTH + 2) {
+				/* Depth 3 */
+				final IMonsterGenerator snd = new IMonsterGenerator.SingleMonsterGenerator() {
+					@Override
+					protected IAnimateElement getMonster(RNG stable) {
+						final DragonColor dc = stable.getRandomElement(DragonColor.values());
+						/*
+						 * This baby dragon is always sleeping, because it is a
+						 * difficult monster at this level. In addition, Level
+						 * takes care of placing dragons on optional paths (i.e.
+						 * not on the path between the stairs).
+						 */
+						return mf.createMonster(dc.toMKind(), true);
+					}
+				};
+				return new IMonsterGenerator.Union(base, snd);
+			} else
+				return base;
 		} else
-			return new SecondMonsterGenerator(mf, depth);
+			return new DMMonsterGenerator(mf, depth);
 	}
 
 	@Override

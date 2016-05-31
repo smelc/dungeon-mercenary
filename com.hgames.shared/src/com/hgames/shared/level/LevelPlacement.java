@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.ListIterator;
 import java.util.Set;
 
 import com.hgames.shared.Global;
@@ -24,6 +25,7 @@ import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 
 import squidpony.SquidTags;
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.Rectangle;
@@ -64,11 +66,16 @@ public class LevelPlacement {
 	private boolean canPlaceGroupAround(Coord p, int nb, boolean waterborn) {
 		final int width = level.rawMap.length;
 		final int height = width == 0 ? 0 : level.rawMap[0].length;
-		final Iterator<Coord> gi = new SquidIterators.AroundCounterClockWise(width, height, p);
 		int remains = nb;
 		final IStackedGridElements[][] map = level.grid.map;
-		while (gi.hasNext() && 0 < remains) {
-			final Coord q = gi.next();
+		final Direction[] dirs = Direction.values();
+		for (int i = 0; i < dirs.length && 0 < remains; i++) {
+			final Direction dir = dirs[i];
+			if (dir == Direction.NONE)
+				continue;
+			final Coord q = p.translate(dir);
+			if (q.x < 0 || q.y < 0 || width <= q.x || height <= q.y)
+				continue;
 			if (map[q.x][q.y].canPutWalker(waterborn, false))
 				remains--;
 		}
@@ -186,13 +193,14 @@ public class LevelPlacement {
 	 * @param monster
 	 * @param group_
 	 * @param candidate
-	 *            Where to place the group
+	 *            Where to place {@code monster}, and hereby the group around
+	 *            him.
 	 * @param result
 	 *            Where to add monsters that have been placed
-	 * @return Whether the whole group could be placed
+	 * @return Whether 'monster' could be placed.
 	 */
 	boolean placeMonstersGroup(LevelGenerator lg, GeneratedMap gmap, IAnimateElement monster, IGroup group_,
-			Coord candidate, /* @Nullable */ Collection<IAnimateElement> result) {
+			Coord candidate, Collection<IAnimateElement> result) {
 		final Set<IAnimateElement> members = group_.getMembers();
 		final MKind mkind = monster.getMonsterKind();
 		final boolean waterborn = mkind.isWaterborn();
@@ -219,34 +227,54 @@ public class LevelPlacement {
 				return true;
 		}
 
-		if (canPlaceGroupAround(candidate, members.size(), waterborn)) {
-			level.setWalkerOrEngraved(level.grid, candidate, monster, false);
-			final boolean added = result == null ? true : result.add(monster);
-			assert added : "Monster got placed twice";
-			final Iterator<Coord> gi = new SquidIterators.AroundCounterClockWise(width, height, candidate);
-			final Iterator<IAnimateElement> mit = members.iterator();
-			while (gi.hasNext() && mit.hasNext()) {
-				final IAnimateElement mnext = mit.next();
-				if (mnext == monster)
-					/* Placed already */
-					continue;
-				if (result != null && result.contains(mnext)) {
-					Global.errLog(SquidTags.GENERATION,
-							"Avoiding to place a monster twice in a group. This is a bug that should be corrected, despite that I can circumvent it.");
-					continue;
-				}
-				final Coord q = gi.next();
-				if (level.grid.map[q.x][q.y].canPutWalker(waterborn, false)) {
-					final IAnimateElement member = mnext;
-					level.setWalkerOrEngraved(level.grid, q, member, false);
-					final boolean added_ = result == null ? true : result.add(member);
-					assert added_ : "Monster got placed twice";
-				}
-			}
-			return true;
-		}
+		if (!level.grid.map[candidate.x][candidate.y].canPutWalker(waterborn, false))
+			/* Cannot place 'candidate' */
+			return false;
 
-		return false;
+		final int nbToPlaceAround = members.size() - 1;
+		if (!canPlaceGroupAround(candidate, nbToPlaceAround, waterborn))
+			/* Cannot place group around */
+			return false;
+
+		/* We're good to go */
+		/* Place 'monster' at 'candidate' */
+		level.setWalkerOrEngraved(level.grid, candidate, monster, false);
+		final boolean added = result.add(monster);
+		assert added : "Monster got placed twice";
+		/* Then place the rest of the group */
+		int placedsAround = 0;
+		final Iterator<Coord> gi = new SquidIterators.AroundCounterClockWise(width, height, candidate);
+		final List<IAnimateElement> membersl = new ArrayList<IAnimateElement>(members);
+		final ListIterator<IAnimateElement> mit = membersl.listIterator();
+		while (gi.hasNext() && mit.hasNext()) {
+			final IAnimateElement member = mit.next();
+			if (member == monster)
+				/* Placed already */
+				continue;
+			if (result.contains(member)) {
+				Global.errLog(SquidTags.GENERATION, "Avoiding to place a monster twice in a group: " + member
+						+ ". This is a bug that should be corrected, despite that I can circumvent it.");
+				continue;
+			}
+			final Coord q = gi.next();
+			if (level.grid.map[q.x][q.y].canPutWalker(waterborn, false)) {
+				level.setWalkerOrEngraved(level.grid, q, member, false);
+				final boolean added_ = result.add(member);
+				assert added_ : "Monster got placed twice";
+				placedsAround++;
+			} else {
+				mit.previous();
+			}
+		}
+		final boolean allPlaceds = placedsAround == nbToPlaceAround;
+		if (!allPlaceds) {
+			Global.errLog(SquidTags.GENERATION,
+					"Could place only " + placedsAround + " group member" + (placedsAround == 1 ? "" : "s")
+							+ " around center, whereas it seemed possible before to place " + nbToPlaceAround
+							+ " member" + (nbToPlaceAround == 1 ? "" : "s") + " around.");
+		}
+		/* Because 'candidate' has been placed */
+		return true;
 	}
 
 	/**
@@ -537,6 +565,24 @@ public class LevelPlacement {
 			}
 		}
 		throw Utils.newUnmatchedISE(sge.getTerrainKind());
+	}
+
+	static boolean disjointGroups(Set<IAnimateElement> monsters) {
+		final Set<IGroup> groups = new HashSet<>();
+		for (IAnimateElement monster : monsters) {
+			final IGroup group = monster.getGroup();
+			if (group != null)
+				groups.add(group);
+		}
+		final Set<IAnimateElement> inGroup = new HashSet<>();
+		for (IGroup g : groups) {
+			for (IAnimateElement ing : g.getMembers()) {
+				if (inGroup.contains(ing))
+					return false;
+				inGroup.add(ing);
+			}
+		}
+		return true;
 	}
 
 }

@@ -476,7 +476,8 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		public String toString() {
 			return name + "(" + getSymbol() + ") at " + x + "," + y + " (" + health + "/" + fullHealth + ") "
 					+ "(depth: " + (level == null ? "?" : level.depth) + ")"
-					+ (ais instanceof MonsterAIState ? ("(" + ais.toString() + ")") : "");
+					+ (ais instanceof MonsterAIState ? ("(" + ais.toString() + ")") : "") + " "
+					+ (Integer.toHexString(hashCode()));
 		}
 
 	}

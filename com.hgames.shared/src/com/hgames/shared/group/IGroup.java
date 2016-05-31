@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Set;
 
 import com.hgames.shared.Utils;
@@ -103,7 +104,16 @@ public interface IGroup extends Serializable {
 
 		@Override
 		public String toString() {
-			return members.toString();
+			final StringBuilder result = new StringBuilder();
+			result.append("(group size: " + members.size() + "){");
+			final Iterator<IAnimateElement> it = members.iterator();
+			while (it.hasNext()) {
+				result.append(Integer.toHexString(it.next().hashCode()));
+				if (it.hasNext())
+					result.append(" ");
+			}
+			result.append("}");
+			return result.toString();
 		}
 
 	}
