@@ -93,9 +93,9 @@ public class MapInputListener extends InputListener {
 		 * So you should not forward/use coordinates here.
 		 */
 		if (!game.isPlayerTurn() && !game.isLost()) {
-            GameInputProcessor.handleNotPlayerTurn(game);
+			GameInputProcessor.handleNotPlayerTurn(game);
 			return false;
-        }
+		}
 
 		/* Because we want to receive touchUp */
 		return true;
@@ -152,7 +152,7 @@ public class MapInputListener extends InputListener {
 		 */
 
 		if (!game.isPlayerTurn()) {
-			Global.log(Tags.INPUT, "Not handling map touch up while it's not the player's turn");
+			Global.infoLog(Tags.INPUT, "Not handling map touch up while it's not the player's turn");
 			return;
 		}
 
@@ -214,11 +214,11 @@ public class MapInputListener extends InputListener {
 	}
 
 	private void warnX(int x) {
-		Global.log(Tags.INPUT, "Erroneous grid X-location in " + getClass().getSimpleName() + ": " + x);
+		Global.errLog(Tags.INPUT, "Erroneous grid X-location in " + getClass().getSimpleName() + ": " + x);
 	}
 
 	private void warnY(int y) {
-		Global.log(Tags.INPUT, "Erroneous grid Y-location in " + getClass().getSimpleName() + ": " + y);
+		Global.errLog(Tags.INPUT, "Erroneous grid Y-location in " + getClass().getSimpleName() + ": " + y);
 	}
 
 }

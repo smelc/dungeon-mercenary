@@ -224,7 +224,7 @@ public class Inventory implements Serializable {
 				if (firstHand == null) {
 					/* Automatically equip it */
 					if (firstHand == item) {
-						Global.log(Tags.GAME, "Item got duplicated: " + item + ". Fixing that.");
+						Global.errLog(Tags.GAME, "Item got duplicated: " + item + ".");
 						return new InventoryAddResult.Impl(true, false, false, false);
 					} else {
 						firstHand = w;
@@ -233,7 +233,7 @@ public class Inventory implements Serializable {
 					}
 				} else if (secondHand == null) {
 					if (secondHand == item) {
-						Global.log(Tags.GAME, "Item got duplicated: " + item + ". Fixing that.");
+						Global.errLog(Tags.GAME, "Item got duplicated: " + item + ".");
 						return new InventoryAddResult.Impl(true, false, false, false);
 					} else {
 						secondHand = w;
@@ -270,7 +270,7 @@ public class Inventory implements Serializable {
 				}
 				return new InventoryAddResult.Impl(true, equip, false, false);
 			} else {
-				Global.log(Tags.GAME, "This inventory cannot receive an additional armor");
+				Global.infoLog(Tags.GAME, "This inventory cannot receive an additional armor");
 				return new InventoryAddResult.Impl(false, false, false, false);
 			}
 		case SHIELD:
@@ -282,7 +282,7 @@ public class Inventory implements Serializable {
 				}
 				return new InventoryAddResult.Impl(true, equip, false, false);
 			} else {
-				Global.log(Tags.GAME, "This inventory cannot receive an additional shield");
+				Global.infoLog(Tags.GAME, "This inventory cannot receive an additional shield");
 				return new InventoryAddResult.Impl(true, true, false, false);
 			}
 		}
@@ -304,7 +304,7 @@ public class Inventory implements Serializable {
 		case BOMB:
 		case POTION:
 		case RUNIC:
-			Global.log(Tags.GAME, "Unsupported call to " + getClass().getSimpleName() + "::replace"
+			Global.errLog(Tags.GAME, "Unsupported call to " + getClass().getSimpleName() + "::replace"
 					+ " with a " + inThere.getItemKind());
 			return;
 		}
@@ -334,12 +334,12 @@ public class Inventory implements Serializable {
 		switch (i.getItemKind()) {
 		case ARMOR: {
 			if (!contains(armors, i)) {
-				Global.log(Tags.GAME, "Cannot equip an armor you don't have!");
+				Global.errLog(Tags.GAME, "Cannot equip an armor you don't have!");
 				return new InventoryEquipResult(false, false, false);
 			}
 
 			if (wornArmor == i) {
-				Global.log(Tags.GAME, "Trying to equip an armor you wear already");
+				Global.errLog(Tags.GAME, "Trying to equip an armor you wear already");
 				return new InventoryEquipResult(false, false, false);
 			}
 
@@ -348,27 +348,27 @@ public class Inventory implements Serializable {
 				return new InventoryEquipResult(true, false, false);
 			}
 
-			Global.log(Tags.GAME, "Cannot equip an armor while wearing one");
+			Global.errLog(Tags.GAME, "Cannot equip an armor while wearing one");
 			return new InventoryEquipResult(false, false, false);
 		}
 		case BOMB:
-			Global.log(Tags.GAME, "Cannot equip a bomb");
+			Global.errLog(Tags.GAME, "Cannot equip a bomb");
 			return new InventoryEquipResult(false, false, false);
 		case POTION:
-			Global.log(Tags.GAME, "Cannot equip a potion");
+			Global.errLog(Tags.GAME, "Cannot equip a potion");
 			return new InventoryEquipResult(false, false, false);
 		case RUNIC:
-			Global.log(Tags.GAME, "Cannot equip a runic");
+			Global.errLog(Tags.GAME, "Cannot equip a runic");
 			return new InventoryEquipResult(false, false, false);
 		case SHIELD: {
 			if (!contains(shields, i)) {
-				Global.log(Tags.GAME, "Cannot equip a shield you don't have!");
+				Global.errLog(Tags.GAME, "Cannot equip a shield you don't have!");
 				return new InventoryEquipResult(false, false, false);
 			}
 
 			if (firstHand == i || secondHand == i) {
 				/* You have it already */
-				Global.log(Tags.GAME, "Trying to equip a shield you wield already");
+				Global.errLog(Tags.GAME, "Trying to equip a shield you wield already");
 				return new InventoryEquipResult(false, false, false);
 			}
 
@@ -382,19 +382,19 @@ public class Inventory implements Serializable {
 				secondHand = (ItemWithRunics) i;
 				return new InventoryEquipResult(false, false, true);
 			} else {
-				Global.log(Tags.GAME, "Cannot equip a shield while left hand holds something");
+				Global.errLog(Tags.GAME, "Cannot equip a shield while left hand holds something");
 				return new InventoryEquipResult(false, false, false);
 			}
 		}
 		case WEAPON: {
 			if (!contains(weapons, i)) {
-				Global.log(Tags.GAME, "Cannot equip a weapon you don't have!");
+				Global.errLog(Tags.GAME, "Cannot equip a weapon you don't have!");
 				return new InventoryEquipResult(false, false, false);
 			}
 
 			if (firstHand == i || secondHand == i) {
 				/* You have it already */
-				Global.log(Tags.GAME, "Trying to wield a weapon you wield already");
+				Global.errLog(Tags.GAME, "Trying to wield a weapon you wield already");
 				return new InventoryEquipResult(false, false, false);
 			}
 
@@ -408,7 +408,7 @@ public class Inventory implements Serializable {
 				return new InventoryEquipResult(true, false, true);
 			}
 
-			Global.log(Tags.GAME, "Cannot equip a weapon with the hands full");
+			Global.errLog(Tags.GAME, "Cannot equip a weapon with the hands full");
 			return new InventoryEquipResult(false, false, false);
 		}
 		}
@@ -434,13 +434,13 @@ public class Inventory implements Serializable {
 			} else
 				return false;
 		case BOMB:
-			Global.log(Tags.GAME, "Cannot unequip a bomb");
+			Global.errLog(Tags.GAME, "Cannot unequip a bomb");
 			return false;
 		case POTION:
-			Global.log(Tags.GAME, "Cannot unequip a potion");
+			Global.errLog(Tags.GAME, "Cannot unequip a potion");
 			return false;
 		case RUNIC:
-			Global.log(Tags.GAME, "Cannot unequip a runic");
+			Global.errLog(Tags.GAME, "Cannot unequip a runic");
 			return false;
 		case SHIELD: {
 			if (secondHand == equiped) {

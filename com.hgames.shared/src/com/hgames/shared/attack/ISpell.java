@@ -134,7 +134,7 @@ public interface ISpell extends Serializable {
 		@Override
 		public void recordCast(WizardLevel wl) {
 			if (0 < cooldown)
-				Global.log(Tags.GAME, "Casting a spell whose cooldown isn't finished: " + this);
+				Global.errLog(Tags.GAME, "Casting a spell whose cooldown isn't finished: " + this);
 			this.cooldown = spellKind.getCooldown() + wl.getCooldownModifier();
 		}
 

@@ -176,7 +176,7 @@ public class LevelPlacement {
 			return true;
 		}
 		Global.logIfDebug(SquidTags.GENERATION, "Could not place dangerous monster: " + dangerous + " ("
-				+ inspected + " room" + (inspected == 1 ? " was" : "s were") + " inspected)");
+				+ inspected + " room" + (inspected == 1 ? " was" : "s were") + " inspected)", false);
 		return false;
 	}
 
@@ -231,7 +231,7 @@ public class LevelPlacement {
 					/* Placed already */
 					continue;
 				if (result != null && result.contains(mnext)) {
-					Global.log(SquidTags.GENERATION,
+					Global.errLog(SquidTags.GENERATION,
 							"Avoiding to place a monster twice in a group. This is a bug that should be corrected, despite that I can circumvent it.");
 					continue;
 				}
@@ -284,11 +284,11 @@ public class LevelPlacement {
 			/* Book the room */
 			gmap.removeRectangleRoom(rectangle);
 			Global.logIfDebug(SquidTags.GENERATION, "Placed a fire camp with " + members.size()
-					+ " members around " + center.x + "," + center.y);
+					+ " members around " + center.x + "," + center.y, false);
 			return true;
 		}
 		Global.logIfDebug(SquidTags.GENERATION,
-				"Could not honor request for " + QuestKind.FIRECAMP + " quest");
+				"Could not honor request for " + QuestKind.FIRECAMP + " quest", false);
 		return false;
 	}
 
@@ -310,7 +310,7 @@ public class LevelPlacement {
 
 		final List<Coord[]> grasses = gmap.getGrasses(level.grid.config);
 		if (grasses.isEmpty()) {
-			Global.log(SquidTags.GENERATION,
+			Global.infoLog(SquidTags.GENERATION,
 					"Could not honor request to place a " + QuestKind.CEMETERY + " quest");
 			return;
 		}
@@ -334,7 +334,7 @@ public class LevelPlacement {
 				return;
 		}
 
-		Global.log(SquidTags.GENERATION, "Could not honor request to place a " + QuestKind.CEMETERY
+		Global.infoLog(SquidTags.GENERATION, "Could not honor request to place a " + QuestKind.CEMETERY
 				+ " quest, because patchs of grasses where too small");
 	}
 
@@ -402,7 +402,7 @@ public class LevelPlacement {
 
 		if (Global.DEBUG) {
 			final int nbt = tombs.size();
-			Global.log(SquidTags.GENERATION, "Placed a cemetary with " + nbm + " monster"
+			Global.infoLog(SquidTags.GENERATION, "Placed a cemetary with " + nbm + " monster"
 					+ (nbm == 1 ? "" : "s") + " and " + nbt + " tomb" + (nbt == 1 ? "" : "s"));
 		}
 
@@ -441,7 +441,7 @@ public class LevelPlacement {
 		final Iterator<Coord> places = stable.shuffle(Rectangle.Utils.cellsList(rectangle)).iterator();
 		final boolean allPut = placeWalkersIn(group, places, acc);
 		if (!allPut)
-			Global.log(SquidTags.GENERATION,
+			Global.infoLog(SquidTags.GENERATION,
 					"Could not place all monsters of a Group into a Rectangle. This is a harmless bug.");
 	}
 
@@ -459,7 +459,7 @@ public class LevelPlacement {
 			}
 		}
 		if (monsters.hasNext()) {
-			Global.log(SquidTags.GENERATION,
+			Global.infoLog(SquidTags.GENERATION,
 					"Could not place all monsters into the given area. This is a harmless bug.");
 			return false;
 		} else
@@ -530,7 +530,7 @@ public class LevelPlacement {
 			if (stack.getOnFloor() == null) {
 				final IStackedGridElements.Stack novel = stack.add(null, null, null, item, null);
 				level.grid.set(c.x, c.y, novel);
-				Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c);
+				Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c, false);
 				return true;
 			} else {
 				return false;

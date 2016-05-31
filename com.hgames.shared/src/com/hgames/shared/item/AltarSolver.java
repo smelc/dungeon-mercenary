@@ -42,13 +42,13 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 
 		@Override
 		public void solve() {
-			Global.log(Tags.GAME, "Applying war altar on: " + iwr + " and " + runic);
+			Global.infoLog(Tags.GAME, "Applying war altar on: " + iwr + " and " + runic);
 
 			final RunicKind rk = runic.getRunicKind();
 			ItemWithRunics novel = iwr.changeRunicKindLevel(rk, /* Double it */ runic.getLevel());
 
 			if (novel != iwr) {
-				Global.log(Tags.GAME, "Altar war solving: change weapon from " + iwr + " to " + novel);
+				Global.infoLog(Tags.GAME, "Altar war solving: change weapon from " + iwr + " to " + novel);
 				final Inventory inventory = ae.getInventory();
 				inventory.replace(iwr, novel);
 				if (warOrChaos) {
@@ -58,11 +58,11 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 					final int currentHealth = ae.getHealth();
 					if (currentHealth < newFH) {
 						ae.setHealth(newFH);
-						Global.log(Tags.GAME,
+						Global.infoLog(Tags.GAME,
 								"Altar war solving: reduced health from " + currentHealth + " to " + newFH);
 					}
 					ae.setFullHealth(newFH);
-					Global.log(Tags.GAME,
+					Global.infoLog(Tags.GAME,
 							"Altar war solving: reduced full health from " + fh + " to " + newFH);
 				} else {
 					/* Curse item */
@@ -84,7 +84,7 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 
 				game.getMenusManager().closeAnyMenu();
 			} else {
-				Global.log(Tags.GAME,
+				Global.errLog(Tags.GAME,
 						"Unexpected state in " + getClass().getSimpleName() + "::solveWar1(IWeapon, IRunic)");
 			}
 		}

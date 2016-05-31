@@ -286,7 +286,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 				final int x = MathUtils.floor(gdxx / sizeManager.cellWidth);
 				final int y = MathUtils.floor(gdxy / sizeManager.cellHeight);
 				if (x <= 1 && y <= 1 && upb) {
-					Global.log(Tags.MENUS, "Receiving touch up on Power button");
+					Global.infoLog(Tags.MENUS, "Receiving touch up on Power button");
 					/* The ON/OFF button */
 					mm.closeAnyMenu();
 					mm.openResumeSaveQuitMenu(Direction.NONE);
@@ -345,7 +345,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 			if (put)
 				y++;
 			else
-				Global.log(Tags.STATUS, "Cannot display " + next
+				Global.infoLog(Tags.STATUS, "Cannot display " + next
 						+ " in status panel, its text is too wide. This is not a bug.");
 		}
 	}
@@ -371,11 +371,11 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	 */
 	private boolean putElement(InRightPartElement e, int x, int y, int width) {
 		if (width == 0 || gridWidth <= x) {
-			Global.log(Tags.STATUS, "Unexpected width when putting status panel: " + width);
+			Global.errLog(Tags.STATUS, "Unexpected width when putting status panel: " + width);
 			return false;
 		}
 		if (gridWidth <= x) {
-			Global.log(Tags.STATUS, "Unexpected x-value when putting status panel: " + x);
+			Global.errLog(Tags.STATUS, "Unexpected x-value when putting status panel: " + x);
 			return false;
 		}
 
@@ -392,7 +392,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		case ANIMATE_ELEMENT:
 			final IAnimateElement ae = (IAnimateElement) e;
 			if (!ae.getAttributes().discovered)
-				Global.log(Tags.GAME,
+				Global.errLog(Tags.GAME,
 						"Showing an undiscovered (ninja I guess?) in the status panel. There's a bug.");
 			putHealthBar(ae, x, y, width);
 			return true;

@@ -201,7 +201,7 @@ public final class GDXGame extends Game<Color> {
 			else if (menus.extraPanel instanceof TightTextMenu<?>) {
 				((TightTextMenu<?>) menus.extraPanel).drawBorder(stage.getBatch());
 			} else
-				Global.log(Tags.MENUS, "Unrecognized type in GDXGame::render(float): "
+				Global.errLog(Tags.MENUS, "Unrecognized type in GDXGame::render(float): "
 						+ menus.extraPanel.getClass().getSimpleName());
 		}
 
@@ -330,7 +330,7 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public void writeInInfoPanel(IColoredString<Color> cs) {
 		if (this.infoPanel == null) {
-			Global.logger.log(Tags.GAME, "Cannot write message: '" + cs.present()
+			Global.infoLog(Tags.GAME, "Cannot write message: '" + cs.present()
 					+ "', because I'm initializing. This is not a bug.");
 			return;
 		}
@@ -654,10 +654,10 @@ public final class GDXGame extends Game<Color> {
 	private IPanelBuilder getPanelBuilder() {
 		if (gameScreen == null) {
 			/*
-			 * Should not happen, but harmless (it'st just that we aren't using
+			 * Should not happen, but harmless (it's just that we aren't using
 			 * the AssetManager).
 			 */
-			Global.logger.log(SquidTags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
+			Global.errLog(SquidTags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
 			return new HPanelBuilder(colorCenter, null);
 		} else
 			return gameScreen.getPanelBuilder();

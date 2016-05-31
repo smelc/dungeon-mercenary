@@ -52,7 +52,7 @@ public class MenusManager implements IGameMenusManager {
 	@Override
 	public void openAltarMenu(IAnimateElement player, Altar altar) {
 		if (!altar.isActive()) {
-			Global.log(Tags.GAME, "Trying to open the altar menu on an inactive altar: " + altar
+			Global.errLog(Tags.GAME, "Trying to open the altar menu on an inactive altar: " + altar
 					+ ". Not doing it. This is an harmless bug.");
 			return;
 		}
@@ -138,8 +138,8 @@ public class MenusManager implements IGameMenusManager {
 
 	public void openMenuAtMapTopWhat(InGameButtonsPanel bp, boolean takeFocus, boolean left) {
 		if (extraPanel != null) {
-			Global.log(SquidTags.LAYOUT,
-					"Unexpected state: adding a menu while there is only already. Recovering by removing the menu already there");
+			Global.errLog(SquidTags.LAYOUT,
+					"Unexpected state: adding a menu while there is only already. Recovering by removing the menu already there.");
 			closeAnyMenu();
 		}
 
@@ -148,8 +148,8 @@ public class MenusManager implements IGameMenusManager {
 
 	public void openTextPanel(ConcreteTextPanel tp, boolean takeFocus) {
 		if (extraPanel != null) {
-			Global.log(SquidTags.LAYOUT,
-					"Unexpected state: adding a textpanel while there is only already. Recovering by removing the menu already there");
+			Global.errLog(SquidTags.LAYOUT,
+					"Unexpected state: adding a textpanel while there is only already. Recovering by removing the menu already there.");
 			closeAnyMenu();
 		}
 
@@ -224,10 +224,10 @@ public class MenusManager implements IGameMenusManager {
 
 		/* Generic stuff */
 		actors.removeValue(extraPanel.getActor(), true);
-		Global.log(Tags.MENUS, "Closing " + extraPanel);
+		Global.infoLog(Tags.MENUS, "Closing " + extraPanel);
 
 		Global.logIfDebug(Tags.INPUT,
-				"[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null");
+				"[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null", false);
 		game.stage.setKeyboardFocus(null);
 		game.stage.setScrollFocus(null);
 
@@ -244,7 +244,7 @@ public class MenusManager implements IGameMenusManager {
 			boolean left) {
 		extraPanel = bp;
 		final ScrollPane scrollPane = bp.getScrollPane();
-		Global.log(SquidTags.LAYOUT, "Adding actor: " + extraPanel);
+		Global.infoLog(SquidTags.LAYOUT, "Adding actor: " + extraPanel);
 		game.stage.addActor(scrollPane);
 
 		final SizeManager szm = game.getSizeManager();
@@ -257,7 +257,7 @@ public class MenusManager implements IGameMenusManager {
 
 		if (takeFocus) {
 			Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName()
-					+ "] Giving stage keyboard/scroll focus to " + scrollPane);
+					+ "] Giving stage keyboard/scroll focus to " + scrollPane, false);
 			game.stage.setKeyboardFocus(scrollPane);
 			game.stage.setScrollFocus(scrollPane);
 		}
@@ -270,12 +270,13 @@ public class MenusManager implements IGameMenusManager {
 	protected void layoutTextPanel(ConcreteTextPanel tp, boolean takeFocus) {
 		final ScrollPane sp = tp.getScrollPane();
 		extraPanel = tp;
-		Global.log(SquidTags.LAYOUT, "Adding actor for : " + tp);
+		Global.logIfDebug(SquidTags.LAYOUT, "Adding actor for : " + tp, false);
 		game.stage.addActor(sp);
 
 		if (takeFocus) {
 			Global.logIfDebug(Tags.INPUT,
-					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + tp);
+					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + tp,
+					false);
 			game.stage.setKeyboardFocus(sp);
 			game.stage.setScrollFocus(sp);
 		}
@@ -305,7 +306,7 @@ public class MenusManager implements IGameMenusManager {
 		final float pixelWidth = scrollPane.getWidth();
 		final float pixelHeight = scrollPane.getHeight();
 
-		Global.logIfDebug(Tags.MENUS, "Panel size: " + pixelWidth + "x" + pixelHeight);
+		Global.logIfDebug(Tags.MENUS, "Panel size: " + pixelWidth + "x" + pixelHeight, false);
 
 		if (left) {
 			final int maxPixelHeight = (szm.getVisibleVerticalCellsOfMap() - 1) * szm.cellHeight;

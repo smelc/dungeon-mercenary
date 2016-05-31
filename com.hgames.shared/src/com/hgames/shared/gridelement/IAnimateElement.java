@@ -254,7 +254,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		@Override
 		public int getPreferredAttackDistance() {
 			if (isPlayer()) {
-				Global.log(Tags.GAME, "getPreferredAttackDistance should not be called on a player");
+				Global.errLog(Tags.GAME, "getPreferredAttackDistance should not be called on a player");
 				return 1;
 			}
 
@@ -282,7 +282,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		@Override
 		public boolean isMostlyContactFighter() {
 			if (isPlayer()) {
-				Global.log(Tags.GAME, "isMostlyContactFighter should not be called on a player");
+				Global.errLog(Tags.GAME, "isMostlyContactFighter should not be called on a player");
 				/* Whatever */
 				return false;
 			}

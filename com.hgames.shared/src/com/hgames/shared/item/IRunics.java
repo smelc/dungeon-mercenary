@@ -95,7 +95,7 @@ public interface IRunics extends Serializable {
 
 			for (IRunic toPut : runics) {
 				if (toPut == null) {
-					Global.log(Tags.GAME, "Ooops seen a null runic. Skipping it.");
+					Global.errLog(Tags.GAME, "Ooops seen a null runic. Skipping it.");
 					continue;
 				}
 				final RunicKind k = toPut.getRunicKind();

@@ -104,7 +104,7 @@ public class InventoryPanel extends InGameButtonsPanel {
 		}
 		if (used == null) {
 			/* Fallback.. */
-			Global.log(Tags.GAME, "Unmatched value: " + item.getItemKind() + ". Recovering...");
+			Global.errLog(Tags.GAME, "Unmatched value: " + item.getItemKind() + ". Recovering...");
 			used = item;
 		}
 
@@ -126,8 +126,8 @@ public class InventoryPanel extends InGameButtonsPanel {
 			cancel();
 			return;
 		} else if (csz < i) {
-			Global.log(Tags.MENUS, getClass().getSimpleName() + ": ignoring out of bounds button index: " + i
-					+ "Avoiding crash . Maximum index is " + (content.size() - 1));
+			Global.errLog(Tags.MENUS, getClass().getSimpleName() + ": ignoring out of bounds button index: "
+					+ i + "Avoiding crash . Maximum index is " + (content.size() - 1));
 			return;
 		}
 
@@ -138,7 +138,7 @@ public class InventoryPanel extends InGameButtonsPanel {
 			/* A placeholder */
 			return;
 
-		Global.log(Tags.MENUS, "Selected " + iid.display.toString());
+		Global.infoLog(Tags.MENUS, "Selected " + iid.display.toString());
 
 		selectedButton(item, true);
 	}

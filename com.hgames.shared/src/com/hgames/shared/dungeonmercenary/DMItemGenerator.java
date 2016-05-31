@@ -120,7 +120,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 				next = getPotion(stable);
 				break;
 			default:
-				Global.log(SquidTags.GENERATION,
+				Global.errLog(SquidTags.GENERATION,
 						"Unexpected state in " + getClass().getSimpleName() + "::getItems(RNG)");
 			}
 			if (next != null)
@@ -157,7 +157,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 				additional = getShield(stable);
 				break;
 			default:
-				Global.log(SquidTags.GENERATION,
+				Global.errLog(SquidTags.GENERATION,
 						"Unexpected state in " + getClass().getSimpleName() + "#getItemForRack");
 				continue;
 			}

@@ -23,7 +23,7 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 	public SecondMonsterGenerator(MonstersFactory mf, int depth) {
 		super(mf);
 		if (depth <= 3) {
-			Global.log(SquidTags.GENERATION, "Unexpected depth for instance of "
+			Global.errLog(SquidTags.GENERATION, "Unexpected depth for instance of "
 					+ SecondMonsterGenerator.class.getSimpleName() + ": " + depth);
 		}
 		this.depth = depth <= 3 ? 4 : depth;
@@ -47,7 +47,10 @@ public class SecondMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAl
 			else if (mkind == MKind.ORC)
 				return 2;
 			else if (mkind.isDragon())
-				/* Dragons are considered dangerous at this depth, hence on an optional path */
+				/*
+				 * Dragons are considered dangerous at this depth, hence on an
+				 * optional path
+				 */
 				return 1;
 			else
 				return 0;

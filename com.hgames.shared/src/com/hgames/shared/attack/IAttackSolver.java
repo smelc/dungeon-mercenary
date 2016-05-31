@@ -203,12 +203,12 @@ public interface IAttackSolver<T> {
 				if (wounded.isPlayer()) {
 					final MKind mkind = attacker instanceof IAnimateElement
 							? ((IAnimateElement) attacker).getMonsterKind() : null;
-					Global.log(Tags.GAME,
+					Global.infoLog(Tags.GAME,
 							"The " + (mkind == null ? attacker : mkind) + " attacks you, dealing " + damage
 									+ " damage "
 									+ (finalDamage == damage ? "" : "(reduced to " + finalDamage + ")"));
 				} else
-					Global.log(Tags.GAME, "You deal " + damage + " damage" + (damage == 1 ? "" : "s")
+					Global.infoLog(Tags.GAME, "You deal " + damage + " damage" + (damage == 1 ? "" : "s")
 							+ (finalDamage == damage ? "" : " (reduced to " + finalDamage + ")"));
 			}
 			final int before = wounded.getHealth();

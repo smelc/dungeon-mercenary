@@ -330,7 +330,7 @@ public class Level<T> implements Serializable {
 				final char c = rawMap[i][j];
 				final RawMapSymbol rms = config.interpret(c);
 				if (rms == null) {
-					Global.log(SquidTags.GENERATION, "Unexpected state in " + getClass().getSimpleName()
+					Global.errLog(SquidTags.GENERATION, "Unexpected state in " + getClass().getSimpleName()
 							+ "::fillBackgroundColorsAndWalkables");
 					backgroundColors[i][j] = colorCenter.getBlack();
 					continue;
@@ -455,7 +455,7 @@ public class Level<T> implements Serializable {
 				if (i < nbr)
 					putRedCarpet(zoi, detail, rooms.get(i));
 				else
-					Global.log(SquidTags.GENERATION, "Cannot find room #" + i + " again");
+					Global.errLog(SquidTags.GENERATION, "Cannot find room #" + i + " again");
 			}
 		}
 
@@ -650,7 +650,7 @@ public class Level<T> implements Serializable {
 		if (!monster.isPlayer()) {
 			final boolean rmed = teamToCoords.get(monster.getTeam()).remove(monster.toCoord());
 			if (!rmed)
-				Global.log(Tags.GAME, "Monster's position (" + monster
+				Global.errLog(Tags.GAME, "Monster's position (" + monster
 						+ ") wasn't correctly in the cache when being killed");
 		}
 		if (kill) {
@@ -807,7 +807,7 @@ public class Level<T> implements Serializable {
 									throw Utils.newImplementMeISE();
 							} else {
 								if (provider != null)
-									Global.log(Tags.GAME, "Unexpected state in Level.getLayersToDrawFor");
+									Global.errLog(Tags.GAME, "Unexpected state in Level.getLayersToDrawFor");
 								fgSym = ' ';
 							}
 						}
@@ -905,7 +905,7 @@ public class Level<T> implements Serializable {
 									break;
 								}
 							} else
-								Global.log(Tags.GAME,
+								Global.errLog(Tags.GAME,
 										"Witnessing an inactive altar in Level::updatePerlinSensitiveData. Harmless but this is a bug.");
 						}
 					} else {
@@ -925,7 +925,7 @@ public class Level<T> implements Serializable {
 								base = lcs.getWater(Layer.BG, lop.i);
 							} else {
 								Global.logIfDebug(Tags.RENDER,
-										"Unexpected state in Level::updatePerlinSensitiveData");
+										"Unexpected state in Level::updatePerlinSensitiveData", true);
 							}
 							break;
 						}
@@ -943,7 +943,7 @@ public class Level<T> implements Serializable {
 							}
 						} else
 							Global.log(Tags.GAME,
-									"Witnessing an inactive altar in Level::updatePerlinSensitiveData. Harmless but this is a bug.");
+									"Witnessing an inactive altar in Level::updatePerlinSensitiveData. Harmless but this is a bug.", true);
 					}
 					break;
 				}
@@ -981,7 +981,7 @@ public class Level<T> implements Serializable {
 				return;
 			}
 		}
-		Global.log(Tags.GAME, "Could not deactivate this altar: " + a + ". This is a harmless bug.");
+		Global.log(Tags.GAME, "Could not deactivate this altar: " + a + ". This is a harmless bug.", true);
 	}
 
 	/**
@@ -1024,7 +1024,7 @@ public class Level<T> implements Serializable {
 	 */
 	public boolean seesEnemyOn(IAnimateElement player, Direction d) {
 		if (!player.isPlayer()) {
-			Global.log(Tags.GAME, "Unexpected state in " + getClass().getSimpleName() + "::seesEnemyOn");
+			Global.log(Tags.GAME, "Unexpected state in " + getClass().getSimpleName() + "::seesEnemyOn", true);
 			return false;
 		}
 
@@ -1297,7 +1297,7 @@ public class Level<T> implements Serializable {
 				final RawMapSymbol rms = config.interpret(c);
 				if (rms == null) {
 					Global.log(SquidTags.GENERATION, "Unexpected state in " + getClass().getSimpleName()
-							+ "::fillBackgroundColorsAndWalkables");
+							+ "::fillBackgroundColorsAndWalkables", true);
 					continue;
 				}
 
@@ -1528,7 +1528,7 @@ public class Level<T> implements Serializable {
 				final Coord c = it.next();
 				assert grid.isInGrid(c);
 				if (!(map[c.x][c.y] instanceof IStackedGridElements.Stack)) {
-					Global.log(SquidTags.GENERATION, "Unexpected state when generating corpses");
+					Global.log(SquidTags.GENERATION, "Unexpected state when generating corpses", true);
 					continue;
 				}
 				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[c.x][c.y];
@@ -1552,7 +1552,7 @@ public class Level<T> implements Serializable {
 		}
 
 		if (0 < placeds)
-			Global.logIfDebug(SquidTags.GENERATION, "Placed " + placeds + " corpses");
+			Global.logIfDebug(SquidTags.GENERATION, "Placed " + placeds + " corpses", false);
 	}
 
 	/** This method mutes {@link #monstersWalkables} */
@@ -1567,7 +1567,7 @@ public class Level<T> implements Serializable {
 					continue;
 				if (waterPerlinAffectedCells == null) {
 					if (Global.DEBUG)
-						Global.log(SquidTags.GENERATION,
+						Global.errLog(SquidTags.GENERATION,
 								"Perlin cells must be set before calling 'placeChests'");
 				} else {
 					if (waterPerlinAffectedCells.contains(walkable))
@@ -1645,10 +1645,10 @@ public class Level<T> implements Serializable {
 				grid.set(x, y, novel);
 				chests.add(walkable);
 				Global.logIfDebug(SquidTags.GENERATION, "Placed a chest at " + x + "," + y + " containing "
-						+ (item == null ? "nothing" : item));
+						+ (item == null ? "nothing" : item), false);
 				continue nextChest;
 			}
-			Global.log(SquidTags.GENERATION, "Could not place a chest");
+			Global.log(SquidTags.GENERATION, "Could not place a chest", false);
 		}
 	}
 
@@ -1730,7 +1730,7 @@ public class Level<T> implements Serializable {
 						final IStackedGridElements.Wall novel = new IStackedGridElements.Wall(
 								GridElements.createAltar(x, y, altar), null);
 						grid.set(x, y, novel);
-						Global.logIfDebug(SquidTags.GENERATION, "Placed altar: " + aapc);
+						Global.logIfDebug(SquidTags.GENERATION, "Placed altar: " + aapc, false);
 						altarAffectedPerlinCells.add(aapc);
 						perlinAffectedCells.addAll(aapc.getAffectedCells());
 						continue nextAltar;
@@ -1739,7 +1739,7 @@ public class Level<T> implements Serializable {
 			}
 			if (0 < nb)
 				Global.log(SquidTags.GENERATION,
-						"Could not place " + nb + " altar" + (nb == 1 ? "" : "s") + " of " + ak.toString());
+						"Could not place " + nb + " altar" + (nb == 1 ? "" : "s") + " of " + ak.toString(), false);
 		}
 	}
 
@@ -1775,14 +1775,14 @@ public class Level<T> implements Serializable {
 		final ILevelColors<T> levelColors = colorCenter.getLevelColors();
 		if (levelColors == null) {
 			Global.log(SquidTags.GENERATION,
-					"Cannot close doors, because level colors aren't available. Not closing doors.");
+					"Cannot close doors, because level colors aren't available. Not closing doors.", false);
 			return;
 		}
 
 		final List<T> closedDoorsBG = levelColors.getClosedDoorsBG();
 		if (closedDoorsBG == null || closedDoorsBG.isEmpty()) {
 			Global.log(SquidTags.GENERATION,
-					"Cannot close doors, because there are no colors form them. Not closing doors.");
+					"Cannot close doors, because there are no colors form them. Not closing doors.", false);
 			return;
 		}
 
@@ -1797,7 +1797,7 @@ public class Level<T> implements Serializable {
 			/* Do not keep track of the key for now */
 			stack.setDoorStatus(new IDoorStatus.Impl(true, new IKey.Impl()));
 			backgroundColors[door.x][door.y] = detail.getRandomElement(closedDoorsBG);
-			Global.logIfDebug(SquidTags.GENERATION, "Closed a door at " + door.x + "," + door.y);
+			Global.logIfDebug(SquidTags.GENERATION, "Closed a door at " + door.x + "," + door.y, false);
 		}
 	}
 
@@ -1911,7 +1911,7 @@ public class Level<T> implements Serializable {
 	void setWalkerOrEngraved(Grid g, Coord p, IAnimateElement e, boolean engraved) {
 		final IStackedGridElements sge = g.map[p.x][p.y];
 		if (sge.getKind() != Kind.STACKABLE) {
-			Global.log(Tags.GAME, "Cannot place walker or engraved monster on non-stack cell");
+			Global.errLog(Tags.GAME, "Cannot place walker or engraved monster on non-stack cell");
 			return;
 		}
 		e.setXY(p.x, p.y);

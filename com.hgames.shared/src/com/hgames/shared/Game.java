@@ -191,7 +191,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	public boolean tryMove(IAnimateElement element, Direction d) {
 		if (!toSchedule.contains(element.getLevel())) {
 			/* FIXME CH. This should be an assertion. */
-			Global.log(Tags.GAME,
+			Global.errLog(Tags.GAME,
 					"The level (depth " + element.getLevel().depth + ") of the element being scheduled ("
 							+ element + ") isn't marked as schedulable. This is a bug. Skipping this event.");
 			return true;
@@ -250,8 +250,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 							return false;
 						}
 					} else
-						Global.log(Tags.GAME, element + " is bumping into this altar: " + bimr.w.ge.getAltar()
-								+ ". This is harmless but this likely means the AI is wrong");
+						Global.errLog(Tags.GAME,
+								element + " is bumping into this altar: " + bimr.w.ge.getAltar()
+										+ ". This is harmless but this likely means the AI is wrong");
 					return false;
 				}
 				case ARCH:
@@ -306,13 +307,13 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 						final Level<?> now = element.getLevel();
 						final int destDepth = now.depth + (down ? 1 : -1);
 						if (destDepth < Level.STARTING_DEPTH || Level.MAX_DEPTH < destDepth) {
-							Global.log(Tags.GAME, "Unexpected state in " + getClass().getSimpleName()
+							Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName()
 									+ "::tryMove when about to change level");
 							return false;
 						}
 						final Level<T> dest = depthToLevel.get(destDepth);
 						if (dest == null) {
-							Global.log(Tags.GAME, "Unexpected state: monster " + element
+							Global.errLog(Tags.GAME, "Unexpected state: monster " + element
 									+ " is trying to get to an uncreated level!");
 							return false;
 						}
@@ -328,7 +329,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 							 */
 							now.remove(element, false, c);
 							if (Global.DEBUG)
-								Global.log(Tags.GAME, element + " took a stair " + (down ? "down" : "up")
+								Global.infoLog(Tags.GAME, element + " took a stair " + (down ? "down" : "up")
 										+ " (depth " + now.depth + "->" + dest.depth + ")");
 						}
 						return put;
@@ -919,7 +920,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			try {
 				return changeLevel0(down, player);
 			} catch (UnbuildableLevel e) {
-				Global.log(SquidTags.GENERATION, "Skipping an invalid level: " + e.getLocalizedMessage());
+				Global.infoLog(SquidTags.GENERATION, "Skipping an invalid level: " + e.getLocalizedMessage());
 				frustration++;
 			}
 		}
@@ -995,7 +996,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			if (Level.STARTING_DEPTH < depthNow) {
 				toUnschedule = depthToLevel.get(depthNow - 1);
 				if (toUnschedule == null)
-					Global.log(Tags.GAME, "Unexpected state: at depth " + depthNow
+					Global.errLog(Tags.GAME, "Unexpected state: at depth " + depthNow
 							+ ", but there's no level at depth " + (depthNow - 1));
 			} else
 				toUnschedule = null;

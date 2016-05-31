@@ -101,7 +101,7 @@ public interface IMonsterGenerator {
 					for (IAnimateElement ae : sub)
 						ae.setGroup(group);
 					Global.logIfDebug(SquidTags.GENERATION,
-							"Created a " + key + " with " + sub.size() + " members");
+							"Created a " + key + " with " + sub.size() + " members", false);
 				}
 			}
 		}
@@ -281,7 +281,7 @@ public interface IMonsterGenerator {
 			else {
 				if (r < 0) {
 					if (Global.DEBUG)
-						Global.log(SquidTags.GENERATION,
+						Global.errLog(SquidTags.GENERATION,
 								"Unexpected state in " + getClass().getSimpleName() + "::likeliness(MKind)");
 					/* recover */
 					return 0;

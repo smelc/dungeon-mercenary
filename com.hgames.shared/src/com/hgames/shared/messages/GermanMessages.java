@@ -127,7 +127,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case 1:
 				return "Monster werden dich noch in den kommenden Jahren fürchten, aber dennoch wurdest du geschlagen…";
 			default:
-				Global.log(Tags.GAME, "Unexpected value in GermanMessages.getLooseText: " + howItWent);
+				Global.errLog(Tags.GAME, "Unexpected value in GermanMessages.getLooseText: " + howItWent);
 				return EMPTY_STRING;
 		}
 	}
@@ -648,7 +648,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			return "Du trittst auf ausgetretes Grass.";
 		} else {
 			/* Should not happen */
-			Global.log(Tags.INFOS,
+			Global.errLog(Tags.INFOS,
 					"Unexpected state in " + getClass().getSimpleName() + ".someoneSteppedOnGrass");
 			return null;
 		}
@@ -1165,7 +1165,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case POTION:
 			case RUNIC:
 			case SHIELD:
-				Global.log(Tags.INFOS, getClass().getSimpleName()
+				Global.errLog(Tags.INFOS, getClass().getSimpleName()
 						+ ".fooIsUnaffectedByBlah: Not expecting this item kind: " + item.getItemKind());
 				//$FALL-THROUGH$
 			case WEAPON:
@@ -1175,7 +1175,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		result.append(" of ");
 		switch (rk) {
 			case VANILLA:
-				Global.log(Tags.INFOS,
+				Global.errLog(Tags.INFOS,
 						getClass().getSimpleName() + ".fooIsUnaffectedByBlah: Not expecting a boost runic");
 				//$FALL-THROUGH$
 			case FORCE:

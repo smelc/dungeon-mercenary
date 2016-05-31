@@ -89,18 +89,19 @@ public interface MapGenerator {
 
 		public void removeRectangleRoom(Rectangle rectangle) {
 			if (rectangleRooms == null) {
-				Global.log(SquidTags.GENERATION, "Cannot book a Rectangle room before computing them");
+				Global.errLog(SquidTags.GENERATION, "Cannot book a Rectangle room before computing them");
 				return;
 			}
 			final boolean rmed = rectangleRooms.remove(rectangle);
 			if (!rmed)
-				Global.log(SquidTags.GENERATION, "Rectangle room already booked. A bug is likely lurking");
+				Global.errLog(SquidTags.GENERATION, "Rectangle room already booked. A bug is likely lurking");
 		}
 
 		public int getIndex(Rectangle r) {
 			final Integer idx = roomToIndex.get(r);
 			if (idx == null) {
-				Global.log(SquidTags.GENERATION, "No such rectangle room:" + r + ". A bug is likely lurking");
+				Global.errLog(SquidTags.GENERATION,
+						"No such rectangle room:" + r + ". A bug is likely lurking");
 				return -1;
 			} else
 				return idx;

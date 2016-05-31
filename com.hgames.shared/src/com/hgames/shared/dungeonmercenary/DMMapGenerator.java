@@ -8,10 +8,10 @@ import java.util.Queue;
 import java.util.Set;
 
 import com.hgames.shared.Game.UnbuildableLevel;
-import com.hgames.shared.color.MudColors;
 import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.MudColors;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
@@ -57,7 +57,7 @@ public class DMMapGenerator implements MapGenerator {
 		final char[][] baseMap;
 		if (4 <= depth && depth <= 7) {
 			if (Global.DEBUG)
-				Global.log(SquidTags.GENERATION, "Using map generator for 4 <= depth <= 7");
+				Global.infoLog(SquidTags.GENERATION, "Using map generator for 4 <= depth <= 7");
 			final MixedGenerator mg = new MixedGenerator(width, height, stable);
 			mg.putBoxRoomCarvers(getBoxRoomCarvers(depth));
 			mg.putCaveCarvers(getCaveCarvers(depth));
@@ -67,7 +67,7 @@ public class DMMapGenerator implements MapGenerator {
 			baseMap = mg.generate();
 		} else {
 			baseMap = null;
-			Global.log(SquidTags.GENERATION, "Using map generator for depth < 4 && 8 <= depth");
+			Global.infoLog(SquidTags.GENERATION, "Using map generator for depth < 4 && 8 <= depth");
 		}
 		final char[][] result = baseMap == null ? dg.generate(getTilesetType(depth)) : dg.generate(baseMap);
 
@@ -108,13 +108,13 @@ public class DMMapGenerator implements MapGenerator {
 			if (stairUp == null)
 				throw new UnbuildableLevel("Cannot place " + (arch ? "starting arch" : "stair up"));
 			if (Global.DEBUG)
-				Global.log(SquidTags.GENERATION,
+				Global.infoLog(SquidTags.GENERATION,
 						"Generated " + (arch ? "arch" : "upward stair") + " at " + stairUp);
 			stairDown = generateStair(stable, validWallsForStairs);
 			if (stairDown == null)
 				throw new UnbuildableLevel("Cannot place stair down");
 			if (Global.DEBUG)
-				Global.log(SquidTags.GENERATION, "Generated "
+				Global.infoLog(SquidTags.GENERATION, "Generated "
 						+ (depth == Level.MAX_DEPTH ? "escape" : "downward stair") + " at " + stairDown);
 		}
 
@@ -186,9 +186,6 @@ public class DMMapGenerator implements MapGenerator {
 
 		/* Generate water */
 		final int islands = wp / 10;
-		if (0 < wp && Global.DEBUG)
-			Global.log(SquidTags.GENERATION,
-					"Water percentage: " + wp + " island" + (islands == 1 ? " " : "s ") + islands);
 		final Splash spill = new Splash();
 		for (RawMapSymbol rms : RawMapSymbol.values()) {
 			/* If this switch's content changes, so should the assert below */
@@ -285,7 +282,7 @@ public class DMMapGenerator implements MapGenerator {
 		if (depth <= 4)
 			return TilesetType.DEFAULT_DUNGEON;
 		else if (depth <= 6) {
-			Global.log(SquidTags.GENERATION,
+			Global.errLog(SquidTags.GENERATION,
 					"Unexpected state in " + getClass().getSimpleName() + "::getTilesetType");
 			return TilesetType.DEFAULT_DUNGEON;
 		} else
@@ -344,7 +341,7 @@ public class DMMapGenerator implements MapGenerator {
 		case 7:
 			return 1;
 		default:
-			Global.log(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getBoxRoomCarvers");
+			Global.errLog(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getBoxRoomCarvers");
 			return 0;
 		}
 	}
@@ -360,7 +357,7 @@ public class DMMapGenerator implements MapGenerator {
 		case 7:
 			return 4;
 		default:
-			Global.log(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getCaveCarvers");
+			Global.errLog(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getCaveCarvers");
 			return 0;
 		}
 	}
@@ -380,7 +377,8 @@ public class DMMapGenerator implements MapGenerator {
 		case 7:
 			return 1;
 		default:
-			Global.log(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getWalledBoxRoomCarvers");
+			Global.errLog(SquidTags.GENERATION,
+					"Unexpected state in AMAMapGenerator#getWalledBoxRoomCarvers");
 			return 0;
 		}
 	}
@@ -396,7 +394,8 @@ public class DMMapGenerator implements MapGenerator {
 		case 7:
 			return 4;
 		default:
-			Global.log(SquidTags.GENERATION, "Unexpected state in AMAMapGenerator#getWalledRoundRoomCarvers");
+			Global.errLog(SquidTags.GENERATION,
+					"Unexpected state in AMAMapGenerator#getWalledRoundRoomCarvers");
 			return 0;
 		}
 	}

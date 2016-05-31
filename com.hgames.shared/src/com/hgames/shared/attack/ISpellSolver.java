@@ -134,7 +134,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 */
 		protected boolean solveDragonBreath() {
 			if (!attacker.getMonsterKind().isDragon()) {
-				Global.log(Tags.GAME, "Seeing a dragon breath performed by a " + attacker.getMonsterKind());
+				Global.errLog(Tags.GAME,
+						"Seeing a dragon breath performed by a " + attacker.getMonsterKind());
 				return false;
 			}
 
@@ -347,7 +348,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			/* Add the skeleton */
 			final Boolean added = lvl.addAnimateElementAt(skeleton, pop, Direction.OUTWARDS);
 			if (added == null || !added) {
-				Global.log(Tags.GAME, "Could not place monster when casting " + SpellKind.RAISE_SKELETON);
+				Global.infoLog(Tags.GAME, "Could not place monster when casting " + SpellKind.RAISE_SKELETON);
 				return false;
 			}
 			/* Then remove the corpse */
@@ -417,19 +418,19 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			if (candidates.isEmpty())
 				return null;
 			if (Global.DEBUG)
-				Global.log(Tags.GAME, candidates.size() + " candidate" + (candidates.size() == 1 ? "" : "s")
-						+ " on which to cast " + spell.getSpellKind());
+				Global.infoLog(Tags.GAME, candidates.size() + " candidate"
+						+ (candidates.size() == 1 ? "" : "s") + " on which to cast " + spell.getSpellKind());
 			final CoordAndDistance fst = candidates.remove();
 			final IStackedGridElements sge = map[fst.c.x][fst.c.y];
 			if (sge.isWall()) {
-				Global.log(Tags.GAME,
+				Global.errLog(Tags.GAME,
 						"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (1)");
 				return null;
 			}
 			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 			final IAnimateElement walker = stack.getWalker();
 			if (walker == null) {
-				Global.log(Tags.GAME,
+				Global.errLog(Tags.GAME,
 						"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (2)");
 				return null;
 			}

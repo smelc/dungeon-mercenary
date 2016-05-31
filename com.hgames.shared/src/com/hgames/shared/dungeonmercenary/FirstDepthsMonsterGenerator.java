@@ -209,6 +209,6 @@ public class FirstDepthsMonsterGenerator extends IMonsterGenerator.Impl {
 
 	private static void logGroupCreation(IGroup g, GroupKind gk) {
 		Global.logIfDebug(SquidTags.GENERATION,
-				"Created a " + gk + " with " + g.getMembers().size() + " members");
+				"Created a " + gk + " with " + g.getMembers().size() + " members", false);
 	}
 }

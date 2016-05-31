@@ -42,7 +42,7 @@ public interface IDoorStatus extends Serializable {
 		public Impl(boolean isDoor, IKey required) {
 			this.isDoor = isDoor;
 			if (!isDoor && required != null) {
-				Global.log(SquidTags.GENERATION, "Seeing a non-door cell with a key! Ignoring the key.");
+				Global.errLog(SquidTags.GENERATION, "Seeing a non-door cell with a key! Ignoring the key.");
 				this.required = null;
 			} else
 				this.required = required;

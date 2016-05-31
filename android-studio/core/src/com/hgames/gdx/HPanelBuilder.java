@@ -41,7 +41,7 @@ public class HPanelBuilder extends SquidPanelBuilder {
 				BitmapFont.class);
 		assetManager.load(descriptor);
 		assetManager.finishLoading();
-		Global.log(SquidTags.LAYOUT, "Using font: " + fontname);
+		Global.infoLog(SquidTags.LAYOUT, "Using font: " + fontname);
 		return assetManager.get(descriptor);
 	}
 

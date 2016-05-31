@@ -9,8 +9,8 @@ import java.util.Set;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
-import com.hgames.gdx.panel.InGameButtonsPanel;
 import com.hgames.gdx.panel.DescriptionPanel;
+import com.hgames.gdx.panel.InGameButtonsPanel;
 import com.hgames.gdx.panel.StuffPanel;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
@@ -52,7 +52,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 
 	@Override
 	public void solve() {
-		Global.log(Tags.GAME, "About to solve a " + item.ak + " altar");
+		Global.infoLog(Tags.GAME, "About to solve a " + item.ak + " altar");
 		switch (item.ak) {
 		case PEACE:
 			break;
@@ -159,7 +159,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 			final int sz = weaponToCandidate.size();
 			switch (sz) {
 			case 0:
-				Global.log(Tags.GAME, "Useless call to " + getClass().getSimpleName() + "::solve0(Map)");
+				Global.errLog(Tags.GAME, "Useless call to " + getClass().getSimpleName() + "::solve0(Map)");
 				return;
 			case 1:
 				/* Display the list of runics directly */
@@ -201,7 +201,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 							/* The cancel button */
 							cancel();
 						} else {
-							Global.log(Tags.GAME,
+							Global.errLog(Tags.GAME,
 									getClass().getSimpleName()
 											+ " built from GDXAltarSoler: unexpected but harmless state (button index: "
 											+ i + ")");
@@ -274,7 +274,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 						/* The cancel button */
 						cancel();
 					} else {
-						Global.log(Tags.GAME, "Unexpected runic index: " + j + ". List of runic has size "
+						Global.errLog(Tags.GAME, "Unexpected runic index: " + j + ". List of runic has size "
 								+ candidates.size());
 					}
 				}

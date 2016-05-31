@@ -64,7 +64,7 @@ public class GameScreen extends AbstractScreen<Color> {
 				hcc, lg);
 		this.game = generateGame(gi, save);
 
-		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor");
+		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor", false);
 		Gdx.input.setInputProcessor(game.getInputProcessor());
 
 		game.go(save != null);
@@ -113,7 +113,7 @@ public class GameScreen extends AbstractScreen<Color> {
 	@Override
 	protected AbstractScreen<Color> getNext0() {
 		if (next == null) {
-			Global.log(Tags.GAME,
+			Global.errLog(Tags.GAME,
 					"Unexpected but harmless state in " + getClass().getSimpleName() + ".getNext0()");
 			next = ScreenKind.STARTUP;
 		}
@@ -228,7 +228,7 @@ public class GameScreen extends AbstractScreen<Color> {
 
 				this.setProcessor = false;
 
-				Global.log(Tags.INPUT, "Setting uniform input processor that disposes the result screen");
+				Global.infoLog(Tags.INPUT, "Setting uniform input processor that disposes the result screen");
 				Gdx.input.setInputProcessor(new UniformInputProcessor() {
 					@Override
 					public boolean mouseMoved(int screenX, int screenY) {

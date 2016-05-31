@@ -81,7 +81,7 @@ public class Global {
 			break;
 		}
 
-		log(Tags.INFOS, "Set language to " + l.name());
+		log(Tags.INFOS, "Set language to " + l.name(), false);
 	}
 
 	/**
@@ -89,21 +89,31 @@ public class Global {
 	 * 
 	 * @param tag
 	 * @param message
+	 * @param err
+	 *            Whether this is an error message.
 	 */
-	public static void log(String tag, String message) {
+	public static void log(String tag, String message, boolean err) {
 		if (Tags.RENDER.equals(tag))
 			/* For now */
 			return;
 
-		if (logger == null)
-			System.out.println(tag + ":" + message);
-		else
-			logger.log("dm " + tag, message);
+		if (logger == null) {
+			(err ? System.err : System.out).println(tag + ":" + message);
+		} else
+			logger.log("dm " + tag, message, err);
 	}
 
-	public static void logIfDebug(String tag, String message) {
+	public static void logIfDebug(String tag, String message, boolean err) {
 		if (DEBUG)
-			log(tag, message);
+			log(tag, message, err);
+	}
+
+	public static void errLog(String tag, String message) {
+		log(tag, message, true);
+	}
+
+	public static void infoLog(String tag, String message) {
+		log(tag, message, false);
 	}
 
 	/**
@@ -111,7 +121,7 @@ public class Global {
 	 */
 	public interface ILogger {
 
-		public void log(String tag, String message);
+		public void log(String tag, String message, boolean err);
 
 	}
 }

@@ -39,7 +39,7 @@ public class Altar implements Serializable, InRightPartElement {
 	 */
 	public void deactivate() {
 		if (!this.active)
-			Global.log(Tags.GAME, "Deactivating an already inactive altar: " + this);
+			Global.errLog(Tags.GAME, "Deactivating an already inactive altar: " + this);
 		this.active = false;
 	}
 

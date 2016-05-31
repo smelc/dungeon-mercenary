@@ -59,7 +59,7 @@ class ZOIComputer {
 
 		final short[] s = centerToZOI.get(roomCenter);
 		if (s == null) {
-			Global.log(SquidTags.GENERATION, "Asking the ZOI of an unknown center: " + roomCenter);
+			Global.infoLog(SquidTags.GENERATION, "Asking the ZOI of an unknown center: " + roomCenter);
 			return new Coord[0];
 		}
 

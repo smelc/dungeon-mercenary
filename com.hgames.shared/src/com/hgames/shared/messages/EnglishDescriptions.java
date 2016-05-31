@@ -474,7 +474,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					null);
 			break;
 		case MONSTER_ONLY:
-			Global.log(Tags.DESCS, "Unexpectedly seeing a monster weapon in describe(IAnimateElement,Item)");
+			Global.errLog(Tags.DESCS,
+					"Unexpectedly seeing a monster weapon in describe(IAnimateElement,Item)");
 			break;
 		case SWORD:
 			buf.append(" is the first weapon you learnt to wield. It is an effective defensive blade.", null);
@@ -752,7 +753,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			describeVampirism(buf, level, attack);
 			break;
 		case VANILLA:
-			Global.log(Tags.DESCS, "Unexpectedly seeing the vanilla runic in " + getClass().getSimpleName()
+			Global.errLog(Tags.DESCS, "Unexpectedly seeing the vanilla runic in " + getClass().getSimpleName()
 					+ "::describeRunic");
 			break;
 		}
@@ -781,8 +782,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case BOMB:
 		case POTION:
 		case RUNIC:
-			/* SHould not happen */
-			Global.log(Tags.GAME,
+			/* Should not happen */
+			Global.errLog(Tags.GAME,
 					"Unexpected state in " + getClass().getSimpleName() + "::describeRunicsLikeliness");
 			break;
 
@@ -826,7 +827,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				break;
 			}
 		} else
-			Global.log(Tags.DESCS, "Unexpected runic in EnglishDescriptions::describeSlaying: " + nonVanilla);
+			Global.errLog(Tags.DESCS,
+					"Unexpected runic in EnglishDescriptions::describeSlaying: " + nonVanilla);
 		if (attackOrDefense) {
 			final IWeapon w = (IWeapon) item;
 			buf.append(", this weapon gets a ", null);
@@ -969,18 +971,16 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append("exactly ", null);
 			buf.appendInt(min, DAMAGES);
 			buf.append(" damage", null);
-			if (1 < min)
-				buf.append('s', null);
+			/* No 's', damage is invariant */
 		} else {
 			if (max < min)
-				Global.log(Tags.COMBAT, "Unexpected state: max damage is below min damage");
+				Global.errLog(Tags.COMBAT, "Unexpected state: max damage is below min damage");
 			buf.append("from ", null);
 			buf.appendInt(min, DAMAGES);
 			buf.append(" to ", null);
 			buf.appendInt(max, DAMAGES);
 			buf.append(" damage", null);
-			if (1 < max)
-				buf.append('s', null);
+			/* No 's', damage is invariant */
 		}
 	}
 
@@ -998,7 +998,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			describeHitProbaFromDefenseBoost(buf, td, nextTD, true, thisOrIt);
 			return;
 		case WEAPON:
-			Global.log(Tags.DESCS, "Unexpected state in " + getClass().getSimpleName()
+			Global.errLog(Tags.DESCS, "Unexpected state in " + getClass().getSimpleName()
 					+ "::describeHitProbaFromDefenseBoost: seeing a weapon while an armor or shield is expected");
 			return;
 		}
@@ -1041,7 +1041,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final int min = iwd.getMin();
 		final int max = iwd.getMax();
 		if (max < min)
-			Global.log(Tags.COMBAT, "Unexpected state: max damage is below min damage on " + iwd.toString());
+			Global.errLog(Tags.COMBAT,
+					"Unexpected state: max damage is below min damage on " + iwd.toString());
 		addRange(buf, min, max);
 	}
 

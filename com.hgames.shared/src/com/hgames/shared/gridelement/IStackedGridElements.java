@@ -11,6 +11,7 @@ import java.util.Set;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.ItemOrTrap;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.FireColorProvider;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
@@ -566,7 +567,7 @@ public interface IStackedGridElements extends Serializable {
 				} else
 					throw Utils.newImplementMeISE();
 			} else {
-				Global.log("bug", "Unexpected case in " + getClass().getSimpleName() + ".toDraw");
+				Global.errLog(Tags.RENDER, "Unexpected case in " + getClass().getSimpleName() + ".toDraw");
 				return gc.getEmpty();
 			}
 		}
@@ -612,7 +613,8 @@ public interface IStackedGridElements extends Serializable {
 			} else if (o instanceof IColorProvider) {
 				return (IColorProvider) o;
 			} else {
-				Global.log("bug", "Unexpected case in " + getClass().getSimpleName() + ".getFGColorProvider");
+				Global.errLog(Tags.RENDER,
+						"Unexpected case in " + getClass().getSimpleName() + ".getFGColorProvider");
 				return null;
 			}
 		}

@@ -116,7 +116,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		stage.setKeyboardFocus(master);
 
 		Global.logIfDebug(Tags.INFOS,
-				"[" + getClass().getSimpleName() + "] Setting the stage as the input processor");
+				"[" + getClass().getSimpleName() + "] Setting the stage as the input processor", false);
 		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
 
 		Gdx.graphics.requestRendering();

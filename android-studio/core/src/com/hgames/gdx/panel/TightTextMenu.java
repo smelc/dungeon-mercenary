@@ -249,7 +249,7 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 				final int oldFocus = focusIndex;
 				final int nbChildren = buttons.size();
 				if (0 == nbChildren) {
-					Global.log(Tags.MENUS, "Cannot switch focused button from " + oldFocus + " to "
+					Global.errLog(Tags.MENUS, "Cannot switch focused button from " + oldFocus + " to "
 							+ focusIndex + ", because there are no children actors. This is a bug.");
 					return result;
 				} else {
@@ -259,7 +259,7 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 						displayChanged();
 						return true;
 					} else {
-						Global.log(Tags.MENUS,
+						Global.errLog(Tags.MENUS,
 								"Cannot switch focused button from " + oldFocus + " to " + focusIndex
 										+ ", because valid indexes are [0," + (nbChildren - 1)
 										+ "]. This is a bug.");

@@ -52,7 +52,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 */
 	public void playBeforePlayerTurn() {
 		if (!hasPlayerTurnEvent()) {
-			Global.log(Tags.GAME,
+			Global.errLog(Tags.GAME,
 					"The scheduler has no player turn event, but was requested to run until it reaches it. Not doing it to avoid an infinite loop. This is a very serious bug.");
 			return;
 		}
@@ -202,14 +202,14 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 */
 	public void popAndReschedulePlayerTurn() {
 		if (toSchedule.isEmpty()) {
-			Global.log(Tags.GAME, "It isn't the turn of a player");
+			Global.errLog(Tags.GAME, "It isn't the turn of a player");
 			return;
 		}
 
 		final Bucket first = toSchedule.getFirst();
 		final int sz = first.events.size();
 		if (sz == 0 || !first.events.get(0).isPlayPlayerTurn()) {
-			Global.log(Tags.GAME, "It isn't the turn of a player");
+			Global.errLog(Tags.GAME, "It isn't the turn of a player");
 			return;
 		}
 
@@ -264,7 +264,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		{
 			final int d = e.getDelay();
 			if (d == 0)
-				Global.log(Tags.GAME,
+				Global.errLog(Tags.GAME,
 						"Delay with which to schedule an event should be strictly positive (received: " + d
 								+ "). Ignoring fault, but this is a bug.");
 			delay = d == 0 ? /* Ignoring wrong data */ IRace.BASE_DELAY : d;
@@ -419,15 +419,16 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 						if (level != null) {
 							final int d = level.depth;
 							if (d < newDepth - 1 || newDepth + 1 < d) {
-								Global.log(Tags.GAME, "Removing " + mt
+								Global.errLog(Tags.GAME, "Removing " + mt
 										+ " from scheduling, because it is at depth " + d
 										+ " and the new level is at depth " + newDepth
 										+ ", but this is a failsafe behavior; you should avoid relying on me");
 								it.remove();
 							}
 						} else
-							Global.log(Tags.GAME, "Seeing a Level-less monster when stripping the Scheduler: "
-									+ mt.monster + ". This is a harmless bug.");
+							Global.errLog(Tags.GAME,
+									"Seeing a Level-less monster when stripping the Scheduler: " + mt.monster
+											+ ". This is a harmless bug.");
 					}
 					continue;
 				}

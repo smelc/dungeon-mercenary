@@ -73,7 +73,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 			indexToBoost.put(i, IRunic.RunicKind.VANILLA);
 			i++;
 		} else
-			Global.log(Tags.GAME, "Unexpected state in " + getClass().getSimpleName());
+			Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName());
 
 		final HColorCenter<Color> hcc = game.getColorCenter();
 
@@ -91,7 +91,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 				}
 			}
 		} else
-			Global.log(Tags.GAME, "Unexpected state in " + getClass().getSimpleName());
+			Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName());
 
 		text.add(IColoredString.Impl.<Color> create(msgs.cancel(), null));
 
@@ -116,7 +116,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 			/* A runic */
 			final RunicKind rk = indexToBoost.get(i);
 			if (rk == null)
-				Global.log(Tags.GAME, "Unexpected state when button " + i + " has been selected in "
+				Global.errLog(Tags.GAME, "Unexpected state when button " + i + " has been selected in "
 						+ getClass().getSimpleName());
 			else {
 				final Item pimped = item.addRunics(new IRunics.Impl(new IRunic.Impl(1, rk)));

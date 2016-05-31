@@ -37,7 +37,7 @@ public abstract class AbstractWeaponOrShieldSolver<U> extends ItemSolver<U, Item
 		}
 		case UNEQUIP: {
 			if (item.isCursed())
-				Global.log(Tags.GAME,
+				Global.errLog(Tags.GAME,
 						"Unequipping cursed item: " + item + ". This is a bug. My UI caller is wrong.");
 			/* This method closes all menus */
 			unequip();

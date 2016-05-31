@@ -81,7 +81,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		else if (Level.MAX_DEPTH == depth)
 			return new DarkEternalNightColors();
 		else {
-			Global.log(SquidTags.GENERATION, "Unexpected state in " + getClass().getSimpleName()
+			Global.errLog(SquidTags.GENERATION, "Unexpected state in " + getClass().getSimpleName()
 					+ "::getGridColors(depth=" + depth + "). Defaulting to start theme (depth 1).");
 			return getGridColors(1);
 		}

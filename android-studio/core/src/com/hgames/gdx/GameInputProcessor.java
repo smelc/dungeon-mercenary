@@ -288,7 +288,7 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	public static void handleNotPlayerTurn(Game<?> game) {
-		Global.log(Tags.INPUT,
+		Global.errLog(Tags.INPUT,
 				"It isn't the player's turn when entering the input handler. This is a very serious bug, but I'll circumvent it. Please correct me.");
 		game.getScheduler().playBeforePlayerTurn();
 	}

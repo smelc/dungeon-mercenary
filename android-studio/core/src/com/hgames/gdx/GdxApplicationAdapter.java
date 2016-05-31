@@ -48,8 +48,11 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 		Global.logger = new Global.ILogger() {
 			@Override
-			public void log(String tag, String message) {
-				Gdx.app.log(tag, message);
+			public void log(String tag, String message, boolean err) {
+				if (err)
+					Gdx.app.log(tag, message);
+				else
+					Gdx.app.error(tag, message);
 			}
 
 			@Override
@@ -66,7 +69,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		Gdx.graphics.setContinuousRendering(false);
 		Gdx.graphics.requestRendering();
 
-		Global.log(Tags.LIFE_CYCLE, "Receiving a CREATE event");
+		Global.infoLog(Tags.LIFE_CYCLE, "Receiving a CREATE event");
 		/*
 		 * Done in resize(), as a call to create() is always followed by a call
 		 * to resize(). This avoids creating a StartupScreen that gets disposed
@@ -77,7 +80,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	@Override
 	public void render() {
 		if (screen == null) {
-			Global.log(SquidTags.SCREEN, "Unexpected state in " + getClass().getSimpleName()
+			Global.errLog(SquidTags.SCREEN, "Unexpected state in " + getClass().getSimpleName()
 					+ ": no screen. Recovering by creating the startup screen.");
 			/* This will allocate #screen */
 			resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -107,14 +110,14 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	@Override
 	public void pause() {
-		Global.log(Tags.LIFE_CYCLE, "Receiving a PAUSE event");
+		Global.infoLog(Tags.LIFE_CYCLE, "Receiving a PAUSE event");
 		if (screen != null)
 			screen.pause();
 	}
 
 	@Override
 	public void resize(int width, int height) {
-		Global.log(Tags.LIFE_CYCLE, "Receiving a RESIZE event");
+		Global.infoLog(Tags.LIFE_CYCLE, "Receiving a RESIZE event");
 		if (screen == null) {
 			/* The initial call to resize(), right after create() */
 			final/* @Nullable */HProperties properties = ipd.getPreferences();
@@ -128,7 +131,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 						/* It's not fullscreen now, let's change that */
 						final DisplayMode dm = Gdx.graphics.getDesktopDisplayMode();
 						final boolean set = Gdx.graphics.setDisplayMode(dm.width, dm.height, true);
-						Global.log(SquidTags.SCREEN,
+						Global.infoLog(SquidTags.SCREEN,
 								set ? ("Changed display mode to fullscreen: " + dm.width + "x" + dm.height
 										+ " to honor preferences")
 										: ("Could not switch to fullscreen (" + dm.width + "x" + dm.height
@@ -152,7 +155,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 									/* Can do it */
 									final boolean set = Gdx.graphics.setDisplayMode(preferredWidth,
 											preferredHeight, false);
-									Global.log(SquidTags.SCREEN,
+									Global.infoLog(SquidTags.SCREEN,
 											(set ? ("Could not honor preferred window size (" + preferredWidth
 													+ "x" + preferredHeight + ")")
 													: ("Changed window size to honor preferences") + " "
@@ -163,7 +166,8 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 							/* Remove erroneous data */
 							properties.remove(IPlatformDependent.Impl.PREFERRED_WINDOW_WIDTH);
 							properties.remove(IPlatformDependent.Impl.PREFERRED_WINDOW_HEIGHT);
-							Global.log(Tags.STORAGE, "Cannot parse stored width and height. Erasing them.");
+							Global.infoLog(Tags.STORAGE,
+									"Cannot parse stored width and height. Erasing them.");
 							ipd.writePreferences(properties);
 						}
 					}
@@ -186,11 +190,11 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			final long start = System.currentTimeMillis();
 			screen.resize(width, height);
 			final long end = System.currentTimeMillis();
-			Global.log(SquidTags.SCREEN, "Handled resize in " + (end - start) + "ms");
+			Global.infoLog(SquidTags.SCREEN, "Handled resize in " + (end - start) + "ms");
 			if (!Gdx.graphics.isFullscreen()) {
 				/* Save preferred windowed size */
 				final HProperties prefs = ipd.getPreferences();
-				Global.log(SquidTags.SCREEN,
+				Global.infoLog(SquidTags.SCREEN,
 						"About to store preferred windowed size: " + width + "x" + height);
 				prefs.setProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_WIDTH, String.valueOf(width));
 				prefs.setProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_HEIGHT, String.valueOf(height));
@@ -202,7 +206,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	@Override
 	public void resume() {
-		Global.log(Tags.LIFE_CYCLE, "Receiving a RESUME event");
+		Global.infoLog(Tags.LIFE_CYCLE, "Receiving a RESUME event");
 		if (screen != null)
 			screen.resume();
 	}

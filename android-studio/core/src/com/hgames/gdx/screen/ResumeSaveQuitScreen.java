@@ -73,7 +73,7 @@ public final class ResumeSaveQuitScreen extends AbstractMenuScreen {
 	@Override
 	protected AbstractScreen<Color> getNext0() {
 		if (next == null) {
-			Global.log(Tags.MENUS,
+			Global.errLog(Tags.MENUS,
 					"Unexpected state in " + getClass().getSimpleName() + "::getNext0. Recovering.");
 			next = new GameScreen(toScreenInput(), save);
 		}

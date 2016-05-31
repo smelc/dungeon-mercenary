@@ -62,7 +62,7 @@ public class ArmorSolver<U> extends ItemSolver<U, IArmor> {
 			/* Need to remove the existing armor */
 			final boolean unequipped = inventory.unequip(worn);
 			if (!unequipped)
-				Global.log(Tags.GAME, "Unexpected state in " + getClass().getSimpleName() + "#equip()");
+				Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName() + "#equip()");
 		}
 
 		final InventoryEquipResult res = inventory.equip(item);

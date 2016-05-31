@@ -189,7 +189,7 @@ public interface IRunic extends Item {
 			case VAMPIRISM:
 				return base;
 			case VANILLA:
-				Global.log(Tags.COMBAT, "Probability of boost runic should not be requested");
+				Global.errLog(Tags.COMBAT, "Probability of boost runic should not be requested");
 				return 0;
 			case QUIETUS:
 				return base / 2;

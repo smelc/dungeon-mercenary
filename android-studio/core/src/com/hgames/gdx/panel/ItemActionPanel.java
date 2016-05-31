@@ -72,12 +72,12 @@ public final class ItemActionPanel extends StuffPanel {
 
 	@Override
 	protected void selectedButton(int i) {
-		Global.log(Tags.MENUS, "Selected button: " + buttons.get(i) + " (" + i + ")");
+		Global.infoLog(Tags.MENUS, "Selected button: " + buttons.get(i) + " (" + i + ")");
 		try {
 			final int tsz = buttons.size();
 			if (i == 0) {
 				/* Selected the item's description O_o */
-				Global.log(Tags.MENUS, "Unexpected button index in action menu: " + i);
+				Global.errLog(Tags.MENUS, "Unexpected button index in action menu: " + i);
 				return;
 			} else if (i == tsz - 2) {
 				/* The description button */

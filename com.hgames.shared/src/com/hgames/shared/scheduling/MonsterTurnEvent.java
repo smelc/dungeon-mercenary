@@ -391,7 +391,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	private boolean tryHunting0(MonsterAIState mas, boolean changeStateIfFailing) {
 		final Level<?> level = monster.getLevel();
 		if (level == null) {
-			Global.log(Tags.GAME, "Unexpecteds state in " + getClass().getSimpleName()
+			Global.errLog(Tags.GAME, "Unexpecteds state in " + getClass().getSimpleName()
 					+ "::tryHunting0: monster has no Level");
 			return false;
 		}
@@ -400,7 +400,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		final IAnimateElement hunted = mas.getHunted();
 		if (hunted == null) {
 			/* Should not happen */
-			Global.log(Tags.GAME,
+			Global.errLog(Tags.GAME,
 					"Unexpected but harmless state in " + getClass().getSimpleName() + ".tryHunting");
 			return true;
 		}
@@ -409,7 +409,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			/* Handle that target might have left the level */
 			final Level<?> hlevel = hunted.getLevel();
 			if (hlevel == null) {
-				Global.log(Tags.GAME, "Unexpecteds state in " + getClass().getSimpleName()
+				Global.errLog(Tags.GAME, "Unexpecteds state in " + getClass().getSimpleName()
 						+ "::tryHunting0: target has no Level");
 				return false;
 			}

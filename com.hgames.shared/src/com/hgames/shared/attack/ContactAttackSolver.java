@@ -184,11 +184,11 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			final IMessages messages = game.getGlobal().messages;
 			if (Global.DEBUG) {
 				if (attacked.isPlayer())
-					Global.log(Tags.GAME,
+					Global.infoLog(Tags.GAME,
 							"Probability of the " + messages.presentMonsterKind(attacker.getMonsterKind())
 									+ " to hit you: " + finalHitProbability);
 				else
-					Global.log(Tags.GAME,
+					Global.infoLog(Tags.GAME,
 							"Probability of you hitting the "
 									+ messages.presentMonsterKind(attacked.getMonsterKind()) + ": "
 									+ finalHitProbability);
@@ -321,7 +321,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		final Item blocker = inventory == null ? null
 				: (armorOrShield ? inventory.getWornArmor() : inventory.getSecondHand());
 		if (blocker == null) {
-			Global.log(Tags.GAME, "Unexpected state in " + ContactAttackSolver.class.getSimpleName()
+			Global.errLog(Tags.GAME, "Unexpected state in " + ContactAttackSolver.class.getSimpleName()
 					+ "handleShieldOrArmorRunics");
 			return;
 		}
@@ -373,7 +373,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 						blocker);
 				continue;
 			case VANILLA:
-				Global.log(Tags.GAME,
+				Global.errLog(Tags.GAME,
 						getClass().getSimpleName() + ": Vanilla runic should have been filtered out");
 				continue;
 			}
@@ -575,7 +575,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			if (msg != null)
 				addInfo(msg);
 			else
-				Global.log(Tags.GAME,
+				Global.errLog(Tags.GAME,
 						"Unexpected state in " + getClass().getSimpleName() + ".handleQuietus()");
 
 			/* 'false': no blood spatter */
@@ -613,7 +613,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			/* Sucker is full life, no need to suck anything */
 			return;
 		else if (missing < 0) {
-			Global.log(Tags.COMBAT,
+			Global.errLog(Tags.COMBAT,
 					"Unexpected state in " + getClass().getSimpleName() + " when applying vampirism");
 			return;
 		}
@@ -760,7 +760,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 						break;
 					}
 					if (msg == null)
-						Global.log(Tags.GAME, "Unexpected item causing force: " + item);
+						Global.errLog(Tags.GAME, "Unexpected item causing force: " + item);
 					else
 						addInfo(msg, forceColor);
 				}

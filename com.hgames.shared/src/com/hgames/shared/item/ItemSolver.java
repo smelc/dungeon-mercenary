@@ -9,7 +9,6 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
-import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 
@@ -132,10 +131,20 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	 * @return The item that should be put on the floor.
 	 */
 	protected Item removeFromInventory() {
-		if (item.getItemKind() == ItemKind.POTION)
-			Global.log(Tags.GAME, "Unexpected state " + getClass().getSimpleName() + ".removeFromInventory");
-		ae.getInventory().removeNonPotionNonRunic(item);
-		return item;
+		switch (item.getItemKind()) {
+		case ARMOR:
+		case BOMB:
+		case SHIELD:
+		case WEAPON:
+			ae.getInventory().removeNonPotionNonRunic(item);
+			return item;
+		case POTION:
+		case RUNIC:
+			Global.errLog(Tags.GAME,
+					"Unexpected state " + getClass().getSimpleName() + ".removeFromInventory");
+			return item;
+		}
+		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
 	protected boolean canDropAt(IStackedGridElements[][] map, Coord c) {

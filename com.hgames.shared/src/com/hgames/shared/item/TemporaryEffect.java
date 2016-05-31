@@ -77,7 +77,7 @@ public class TemporaryEffect implements Serializable {
 		int result = 0;
 		for (Pair<Integer, Integer> p : inProgress) {
 			if (p.fst <= 0)
-				Global.log(Tags.GAME, "Harmless but unexpected state in " + getClass().getSimpleName());
+				Global.errLog(Tags.GAME, "Harmless but unexpected state in " + getClass().getSimpleName());
 			else
 				result++;
 		}

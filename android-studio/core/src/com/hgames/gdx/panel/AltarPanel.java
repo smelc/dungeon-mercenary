@@ -60,7 +60,7 @@ public class AltarPanel extends StuffPanel {
 		switch (i) {
 		case 0:
 			/* The altar's text, weird */
-			Global.log(Tags.MENUS, "Unexpected but harmless state in " + getClass().getSimpleName());
+			Global.errLog(Tags.MENUS, "Unexpected but harmless state in " + getClass().getSimpleName());
 			return;
 		case 1:
 			/* On the way to activation */
@@ -85,7 +85,7 @@ public class AltarPanel extends StuffPanel {
 			cancel();
 			break;
 		default:
-			Global.log(Tags.GAME, "Unexpected button index in " + getClass().getSimpleName() + ": " + i);
+			Global.errLog(Tags.GAME, "Unexpected button index in " + getClass().getSimpleName() + ": " + i);
 			return;
 		}
 	}

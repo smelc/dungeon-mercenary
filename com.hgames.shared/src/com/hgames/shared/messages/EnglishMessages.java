@@ -155,7 +155,7 @@ public class EnglishMessages implements IMessages {
 		case 1:
 			return "Monsters will fear your kind for years to come, but the dungeon still beats you…";
 		default:
-			Global.log(Tags.GAME, "Unexpected value in EnglishMessages.getLooseText: " + howItWent);
+			Global.errLog(Tags.GAME, "Unexpected value in EnglishMessages.getLooseText: " + howItWent);
 			return "";
 		}
 	}
@@ -423,7 +423,7 @@ public class EnglishMessages implements IMessages {
 			 * Should not happen, because runics, potions, and bombs cannot be
 			 * equipped
 			 */
-			Global.log(Tags.INFOS,
+			Global.errLog(Tags.INFOS,
 					"Unexpected state. Seeing a " + item.getItemKind() + " in EnglishMessages::youEquip");
 			return "";
 		case WEAPON:
@@ -595,7 +595,7 @@ public class EnglishMessages implements IMessages {
 			return "You step on trampled grass.";
 		else {
 			/* Should not happen */
-			Global.log(Tags.INFOS,
+			Global.errLog(Tags.INFOS,
 					"Unexpected state in " + getClass().getSimpleName() + ".someoneSteppedOnGrass");
 			return null;
 		}
@@ -1076,7 +1076,7 @@ public class EnglishMessages implements IMessages {
 		case POTION:
 		case RUNIC:
 		case SHIELD:
-			Global.log(Tags.INFOS, getClass().getSimpleName()
+			Global.errLog(Tags.INFOS, getClass().getSimpleName()
 					+ ".fooIsUnaffectedByBlah: Not expecting this item kind: " + item.getItemKind());
 			//$FALL-THROUGH$
 		case WEAPON:
@@ -1086,7 +1086,7 @@ public class EnglishMessages implements IMessages {
 		result.append(" of ");
 		switch (rk) {
 		case VANILLA:
-			Global.log(Tags.INFOS,
+			Global.errLog(Tags.INFOS,
 					getClass().getSimpleName() + ".fooIsUnaffectedByBlah: Not expecting a boost runic");
 			//$FALL-THROUGH$
 		case FORCE:

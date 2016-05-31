@@ -301,7 +301,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 						final int oldFocus = focusIndex;
 						final SnapshotArray<Actor> children = group.getChildren();
 						if (children.size == 0) {
-							Global.log(Tags.MENUS, "Cannot switch focused button from " + oldFocus + " to "
+							Global.errLog(Tags.MENUS, "Cannot switch focused button from " + oldFocus + " to "
 									+ focusIndex + ", because there are no children actors. This is a bug.");
 							return false;
 						} else {
@@ -319,7 +319,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 								displayChanged();
 								return true;
 							} else {
-								Global.log(Tags.MENUS,
+								Global.errLog(Tags.MENUS,
 										"Cannot switch focused button from " + oldFocus + " to " + focusIndex
 												+ ", because valid indexes are [0," + (children.size - 1)
 												+ "]. This is a bug.");
@@ -347,7 +347,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 	public void addListener(int buttonIndex, EventListener listener) {
 		final SnapshotArray<Actor> children = this.group.getChildren();
 		if (children.size <= buttonIndex) {
-			Global.log(SquidTags.LAYOUT,
+			Global.errLog(SquidTags.LAYOUT,
 					getClass().getSimpleName() + ": no such button index: " + buttonIndex);
 			return;
 		}

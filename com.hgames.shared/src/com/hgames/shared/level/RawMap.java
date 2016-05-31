@@ -22,7 +22,7 @@ public class RawMap {
 			for (int y = 0; y < height; y++) {
 				final RawMapSymbol rms = config.interpret(map[x][y]);
 				if (rms == null) {
-					Global.log(SquidTags.GENERATION, "Unexpected state in Level::getAStarSearch");
+					Global.errLog(SquidTags.GENERATION, "Unexpected state in Level::getAStarSearch");
 					weights[x][y] = 0d;
 					continue;
 				}
