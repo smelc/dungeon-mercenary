@@ -23,7 +23,6 @@ import com.hgames.shared.player.KillList;
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.gdx.SquidPanelBuilder;
 import squidpony.squidmath.RNG;
 
 /**

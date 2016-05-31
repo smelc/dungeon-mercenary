@@ -90,8 +90,10 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 				/* Craft new item */
 				if (needToOpenChooseBoostRunicDestinationPanel(item))
 					openSnd = true;
-				else
-					addRunics(item, item.addRunics(new IRunics.Impl(toPut)), toPut.getRunicKind());
+				else {
+					final RunicKind tprk = toPut.getRunicKind();
+					addRunics(item, item.addRunics(new IRunics.Impl(toPut)), tprk, tprk);
+				}
 			}
 			/* else weird */
 

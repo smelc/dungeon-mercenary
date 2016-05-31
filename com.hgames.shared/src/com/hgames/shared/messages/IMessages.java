@@ -372,7 +372,8 @@ public interface IMessages {
 	 *         lands a blow on {@code defender}'s shield, that has a runic of
 	 *         paralysis.
 	 */
-	public String theFooHitsTheShieldOfAndGetsParalysed(IAnimateElement ae, IAnimateElement defender);
+	public String theFooHitsTheAmorPieceOfAndGetsParalysed(IAnimateElement ae, IAnimateElement defender,
+			boolean armorOrShield);
 
 	public String hitByDragonBreath(IAnimateElement hit, DragonColor color);
 

@@ -27,12 +27,16 @@ public abstract class AbstractAddRunicPanel extends InGameButtonsPanel {
 	/**
 	 * @param anim
 	 *            The runic whose animation and text must be shown.
+	 * @param toRemove
+	 *            The runic to remove from {@link #player}'s inventory. May not
+	 *            be {@code anim} when a boost runics is used to boost a
+	 *            non-boost runic.
 	 */
-	protected void addRunics(Item item, Item updated, RunicKind anim) {
+	protected void addRunics(Item item, Item updated, RunicKind anim, RunicKind toRemove) {
 		/* Do the change */
 		player.getInventory().replace(item, updated);
 		/* Then remove runic from the player's inventory */
-		final boolean rmed = player.getInventory().removeOne(anim);
+		final boolean rmed = player.getInventory().removeOne(toRemove);
 		if (rmed) {
 			game.writeInInfoPanel(game.getGlobal().messages.aHazeCoalescesAround(item, anim), null);
 			game.addAnimation(new IAnimation.Nine(player.getLevel(), 0f, player.toCoord(), anim.getColor()));

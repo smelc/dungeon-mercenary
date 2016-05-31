@@ -299,7 +299,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		 * Paralysis gets resolved after its multiplying modifier. Yep,
 		 * otherwise it would be overkill.
 		 */
-		handleParalysis(Item.Util.getLevel(w, RunicKind.PARALYSIS), detail, true);
+		handleParalysis(Item.Util.getLevel(w, RunicKind.PARALYSIS), detail, trigger);
 
 		handlePoison(Item.Util.getLevel(w, RunicKind.POISON), detail, trigger);
 
@@ -363,7 +363,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 				}
 				continue;
 			case PARALYSIS:
-				handleParalysis(Item.Util.getLevel(blocker, RunicKind.PARALYSIS), detail, false);
+				handleParalysis(Item.Util.getLevel(blocker, RunicKind.PARALYSIS), detail, trigger);
 				continue;
 			case POISON:
 				handlePoison(Item.Util.getLevel(blocker, RunicKind.POISON), detail, trigger);
@@ -771,9 +771,10 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		}
 	}
 
-	private void handleParalysis(int level, RNG detail, boolean attack) {
+	private void handleParalysis(int level, RNG detail, Trigger trigger) {
 		if (level <= 0)
 			return;
+		final boolean attack = trigger.isAttack();
 		final IAnimateElement hit = attack ? attacked : attacker;
 		if (hit.isDead() || hit.getRace().isImmuneTo(RunicKind.PARALYSIS))
 			/* Nothing to do */
@@ -788,8 +789,22 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			final IMessages msgs = game.getGlobal().messages;
 			if (attack)
 				addInfo(msgs.theFooIsParalysed(hit), null);
-			else
-				addInfo(msgs.theFooHitsTheShieldOfAndGetsParalysed(hit, dealer), null);
+			else {
+				Boolean armorOrShield = null;
+				switch (trigger) {
+				case ARMOR:
+					armorOrShield = true;
+					break;
+				case SHIELD:
+					armorOrShield = false;
+					break;
+				case WEAPON:
+					throw new IllegalStateException();
+				}
+				if (armorOrShield == null)
+					throw Utils.newUnmatchedISE(trigger);
+				addInfo(msgs.theFooHitsTheAmorPieceOfAndGetsParalysed(hit, dealer, armorOrShield), null);
+			}
 		}
 	}
 

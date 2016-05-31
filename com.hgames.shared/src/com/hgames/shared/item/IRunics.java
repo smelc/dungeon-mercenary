@@ -149,7 +149,7 @@ public interface IRunics extends Serializable {
 		@Override
 		public IRunics replaceRunicByKind(IRunic r) {
 			final EnumMap<RunicKind, IRunic> novel = new EnumMap<>(runics);
-			runics.put(r.getRunicKind(), r);
+			novel.put(r.getRunicKind(), r);
 			return new Impl(novel);
 		}
 
@@ -300,8 +300,7 @@ public interface IRunics extends Serializable {
 			case 0:
 				return "{}";
 			case 1:
-				return "{" + runics.keySet().iterator().next() + "->"
-						+ runics.values().iterator().next().toString() + "}";
+				return "{" + runics.values().iterator().next().toString() + "}";
 			default:
 				return runics.toString();
 			}

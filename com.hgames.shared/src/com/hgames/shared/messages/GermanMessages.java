@@ -1014,8 +1014,12 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theFooHitsTheShieldOfAndGetsParalysed(final IAnimateElement ae,
-			final IAnimateElement defender) {
+	public String theFooHitsTheAmorPieceOfAndGetsParalysed(final IAnimateElement ae,
+			final IAnimateElement defender, boolean armorOrShield) {
+		/*
+		 * TODO. smelC: I added parameter 'armorOrShield' since this method's
+		 * writing.
+		 */
 		final StringBuilder result = new StringBuilder();
 		final boolean playerIsAttacker = ae.isPlayer();
 		if (playerIsAttacker) {
