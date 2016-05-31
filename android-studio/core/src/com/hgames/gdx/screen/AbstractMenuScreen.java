@@ -65,7 +65,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 
 		drawnNonActing = true;
 
-		final HPanelBuilder hpb = getHPanelBuilder();
+		final HPanelBuilder hpb = getPanelBuilder();
 		menu = new ConcreteTextMenu(hpb, hcc, sizeManager.screenWidth, sizeManager.screenHeight) {
 			@Override
 			protected void selectedButton(int idx) {
@@ -91,8 +91,6 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		final VerticalGroup group = menu.getGroup();
 		group.align(Align.center);
 		master.layout();
-
-		// group.setSize(sizeManager.screenWidth, sizeManager.screenHeight);
 
 		group.addListener(new InputListener() {
 			@Override

@@ -6,6 +6,7 @@ import java.util.List;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.MenusManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -23,7 +24,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public class UnequipPanel extends ConcreteButtonsPanel {
+public class UnequipPanel extends InGameButtonsPanel {
 
 	protected final IAnimateElement ae;
 	protected final Item toEquip;
@@ -38,7 +39,7 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 	 * @param toEquip
 	 */
 	public UnequipPanel(GDXGame game, IAnimateElement ae, Item toEquip) {
-		super(game, null);
+		super(game);
 
 		this.ae = ae;
 		this.toEquip = toEquip;
@@ -64,18 +65,19 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 				text.add(hcc.translate(secondHand.presentInInventory(hcc, msgs)));
 		}
 
-		final int nbb = text.size();
+		// final int nbb = text.size();
 
-		this.buttonsAlignment = new int[nbb];
-		for (int i = 0; i < nbb; i++)
-			/* Align header to left (-1) and other buttons to right (1) */
-			this.buttonsAlignment[i] = i == 0 ? -1 : 1;
+		/* FIXME CH REPLUG ME */
+		// this.buttonsAlignment = new int[nbb];
+		// for (int i = 0; i < nbb; i++)
+		// /* Align header to left (-1) and other buttons to right (1) */
+		// this.buttonsAlignment[i] = i == 0 ? -1 : 1;
 
 		this.doNotBind = new HashSet<Integer>();
 		/* Do not bind header */
 		this.doNotBind.add(0);
 
-		init(text);
+		addButtons(text);
 	}
 
 	@Override
@@ -92,6 +94,21 @@ public class UnequipPanel extends ConcreteButtonsPanel {
 			Gdx.app.log(Tags.MENUS, "unexpected button index in unequip menu: " + i);
 		}
 
+	}
+
+	@Override
+	protected void cancel() {
+		final MenusManager mm = game.getMenusManager();
+		/* Close me */
+		mm.closeUnequipMenu();
+		/* Open previous menu */
+		mm.openItemActionPanel(ae, toEquip);
+	}
+
+	@Override
+	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
+		assert !text.isEmpty();
+		return text.isEmpty() ? -1 : 0;
 	}
 
 	private void unequip(Item i) {

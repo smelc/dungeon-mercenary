@@ -1,0 +1,139 @@
+package com.hgames.gdx.panel;
+
+import java.util.List;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.utils.Align;
+import com.hgames.gdx.GDXGame;
+import com.hgames.shared.SizeManager;
+import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
+
+import squidpony.panel.IColoredString;
+import squidpony.squidgrid.gui.gdx.GDXMarkup;
+
+/**
+ * The subtype of {@link ConcreteTextMenu} that I should always use for in game
+ * menus.
+ * 
+ * @author smelC
+ */
+public abstract class InGameButtonsPanel extends TightTextMenu<Color> implements HPanel {
+
+	protected final GDXGame game;
+
+	protected InGameButtonsPanel(GDXGame game) {
+		super(new GDXMarkup(), game.getSerifFont());
+		this.game = game;
+
+		this.xspacePadding = 0;
+
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		final SizeManager szm = game.getSizeManager();
+
+		this.bgColor = getBackgroundColor(hcc);
+		this.borderColor = getBorderColor(hcc);
+		this.borderSize = szm.cellWidth / 4;
+		this.shortcutCharacterColor = hcc.getShortcutColor();
+		this.focusColor = hcc.getFocusColor();
+
+		ConcreteTextPanel.installScrollPaneStyle(game.gameScreen.assetManager, scrollPane, szm.cellWidth,
+				szm.cellHeight);
+
+		/*
+		 * So that we can bind 'cancel' to it. It gets removed when computing
+		 * the last button's shortcut.
+		 */
+		addUnbindable('c');
+	}
+
+	@Override
+	/* Default implementation */
+	public PanelKind getPanelKind() {
+		return PanelKind.OTHER;
+	}
+
+	@Override
+	public final Actor getActor() {
+		return scrollPane;
+	}
+
+	@Override
+	public final boolean isActing() {
+		return false;
+	}
+
+	@Override
+	public void addButtons(List<IColoredString<Color>> text) {
+		if (!text.isEmpty())
+			/* The first button */
+			focusIndex = getDefaultFocusIndex(text);
+		this.alignments = Utils.uniformArrayList(Align.right, text.size());
+		switch (getPanelKind()) {
+		case INVENTORY:
+			break;
+		case OTHER:
+			if (!this.alignments.isEmpty())
+				/* Align header to left */
+				this.alignments.set(0, Align.left);
+			break;
+		}
+		super.addButtons(text);
+	}
+
+	@Override
+	protected void yScrollingCallback() {
+		if (yScrolling) {
+			/* Remove border. They don't mix well with scrollbars. */
+			borderColor = null;
+			borderSize = 0;
+			borderStyle = null;
+			// scrollPane.getStyle().background.setRightWidth(-game.getSizeManager().cellWidth
+			// / 2);
+		} else {
+			/* No margin required */
+			scrollPane.getStyle().background.setRightWidth(0f);
+		}
+
+		super.yScrollingCallback();
+	}
+
+	protected Color getBackgroundColor(HColorCenter<Color> hcc) {
+		switch (getPanelKind()) {
+		case INVENTORY:
+			return hcc.getInventoryBackgroundColor();
+		case OTHER:
+			return hcc.getActionPanelBackgroundColor();
+		}
+		throw Utils.newUnmatchedISE(getPanelKind());
+	}
+
+	protected Color getBorderColor(HColorCenter<Color> hcc) {
+		switch (getPanelKind()) {
+		case INVENTORY:
+			return hcc.getInventoryBorderColor();
+		case OTHER:
+			return hcc.getActionPanelBorderColor();
+		}
+		throw Utils.newUnmatchedISE(getPanelKind());
+	}
+
+	@Override
+	protected void contributeShortcut(IColoredString<Color> text, int buttonIndex) {
+		if (buttonIndex == buttons.size() - 1 && text.toString().equals(game.getGlobal().messages.cancel()))
+			this.unbindable.remove('c');
+
+		super.contributeShortcut(text, buttonIndex);
+	}
+
+	protected abstract void cancel();
+
+	protected abstract int getDefaultFocusIndex(List<IColoredString<Color>> text);
+
+	@Override
+	protected void displayChanged() {
+		Gdx.graphics.requestRendering();
+	}
+}

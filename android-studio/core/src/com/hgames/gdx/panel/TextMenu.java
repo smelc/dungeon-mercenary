@@ -36,8 +36,8 @@ import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
  * <a href="https://twitter.com/hgamesdev/status/715220643155935234">tweet</a>.
  * 
  * <p>
- * This menu supports scrolling (untested for now), keyboard shortcuts (both for
- * individual buttons and for arrows/pads).
+ * This menu supports scrolling, keyboard shortcuts (both for individual buttons
+ * and for arrows/pads).
  * </p>
  * 
  * <p>
@@ -101,9 +101,6 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 	 */
 	public CornerStyle cornerStyle = CornerStyle.ROUNDED;
 
-	/** Whether to use 'vim' shortcuts (h/j). */
-	public boolean vimShortcuts = true;
-
 	private /* @Nullable */ ShapeRenderer renderer;
 
 	public TextMenu(/* @Nullable */ BitmapFont font, /* @Nullable */ IMarkup<T> markup) {
@@ -136,7 +133,6 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 		// this.yMarginOffset = font == null ? 0 : font.getDescent();
 	}
 
-	@Override
 	public int addButton(IColoredString<T> ics) {
 		String xpadding = "";
 		if (0 <= xspacePadding) {
@@ -167,7 +163,6 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 		this.font = font;
 	}
 
-	@Override
 	public void prepare() {
 		if (font == null)
 			throw new IllegalStateException(
@@ -195,8 +190,8 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 						sr.setTransformMatrix(m);
 						sr.begin(ShapeType.Filled);
 						sr.setColor(insideButtonBGColor);
-						UIUtil.drawRectangle(sr, getX(), getY() + yMarginOffset, getWidth(),
-								getHeight(), ShapeType.Filled, insideButtonBGColor);
+						UIUtil.drawRectangle(sr, getX(), getY() + yMarginOffset, getWidth(), getHeight(),
+								ShapeType.Filled, insideButtonBGColor);
 						sr.end();
 					}
 					{
@@ -564,4 +559,5 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 		else
 			return i == buttons.size() - 1 ? 0 : i + 1;
 	}
+
 }

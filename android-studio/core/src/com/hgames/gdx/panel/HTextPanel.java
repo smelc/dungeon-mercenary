@@ -233,8 +233,8 @@ public class HTextPanel<T extends Color> {
 
 	/**
 	 * Sets the font to use. This method should be called once before
-	 * {@link #init(float, float, boolean, Collection)} if the font wasn't given at
-	 * creation-time.
+	 * {@link #init(float, float, boolean, Collection)} if the font wasn't given
+	 * at creation-time.
 	 * 
 	 * @param font
 	 *            The font to use.
@@ -283,8 +283,9 @@ public class HTextPanel<T extends Color> {
 		final float textHeight;
 		if (totalTextHeight < maxHeight)
 			/*
-			 * If the text panel is higher than the text, make the text fir the
-			 * panel if 'stretchVertically' is set.
+			 * If the text doesn't consume all height: if 'stretchVertically' is
+			 * set, make the text panel stretch; otherwise adjust it to the
+			 * text's height.
 			 */
 			textHeight = stretchVertically ? maxHeight : totalTextHeight;
 		else

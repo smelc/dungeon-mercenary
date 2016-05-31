@@ -61,21 +61,26 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 
 	/**
 	 * @param width
-	 *            The desired width of the menu.
+	 *            The desired width of the menu. Can be negative to indicate
+	 *            that it'll get set later.
 	 * @param height
-	 *            The desired height of the menu.
+	 *            The desired height of the menu. Can be negative to indicate
+	 *            that it'll get set later.
 	 */
 	public ConcreteTextMenu(HPanelBuilder hpb, HColorCenter<? extends Color> hcc, int width, int height) {
 		super(null, new GDXMarkup());
 
-		this.scrollPane.setSize(width, height);
+		if (0 <= width)
+			this.scrollPane.setWidth(width);
+		if (0 <= height)
+			this.scrollPane.setHeight(height);
 
 		this.hpb = hpb;
 
 		this.buttonsMarginColor = hcc.getButtonsMargin();
 		this.insideButtonBGColor = hcc.getButtonsInside();
 		this.shortcutCharacterColor = hcc.getShortcutColor();
-		this.focusColor = hcc.getDefaultFocusColor();
+		this.focusColor = hcc.getFocusColor();
 	}
 
 	@Override

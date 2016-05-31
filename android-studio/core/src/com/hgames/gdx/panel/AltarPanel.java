@@ -4,11 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.item.GDXAltarSolver;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.Altar;
@@ -48,7 +50,9 @@ public class AltarPanel extends StuffPanel {
 		text.add(IColoredString.Impl.create(messages.description(), c));
 		text.add(IColoredString.Impl.create(messages.cancel(), c));
 
-		init(text);
+		addButtons(text);
+
+		this.alignments = Utils.uniformArrayList(Align.right, text.size());
 	}
 
 	@Override
@@ -78,11 +82,22 @@ public class AltarPanel extends StuffPanel {
 			break;
 		case 3:
 			/* Cancel */
-			game.getMenusManager().closeAltarMenu();
+			cancel();
 			break;
 		default:
 			Global.log(Tags.GAME, "Unexpected button index in " + getClass().getSimpleName() + ": " + i);
 			return;
 		}
+	}
+
+	@Override
+	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
+		assert !text.isEmpty();
+		return text.isEmpty() ? -1 : 1;
+	}
+
+	@Override
+	protected void cancel() {
+		game.getMenusManager().closeAltarMenu();
 	}
 }

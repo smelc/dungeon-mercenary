@@ -7,6 +7,8 @@
 # -libraryjars	com.hgames.gdx.desktop/jar-in-jar-loader.zip
 -libraryjars	com.hgames.gdx/gdx.jar
 -libraryjars 	SquidLib/junit-4.12.jar
+-printmapping   proguard-log.txt
+-keepattributes SourceFile,LineNumberTable
 -dontoptimize
 # -whyareyoukeeping class squidpony.examples.DharmaTest
 # -dontshrink

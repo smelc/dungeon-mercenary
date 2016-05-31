@@ -1,7 +1,6 @@
 package com.hgames.gdx.panel;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
@@ -26,7 +25,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public class InventoryPanel extends ConcreteButtonsPanel {
+public class InventoryPanel extends InGameButtonsPanel {
 
 	/** The player whose inventory is being open */
 	protected final IAnimateElement player;
@@ -51,12 +50,7 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 
 	public InventoryPanel(GDXGame game, IAnimateElement player, int maxWidth, int maxHeight,
 			List<InventoryItemDisplay<Color>> content) {
-		/*
-		 * We want panels to be preallocated, to benefit of the scrolling
-		 * facility of ButtonsPanel
-		 */
-		super(game, staticBuildPanel(game, maxWidth, maxHeight), staticBuildPanel(game, maxWidth, maxHeight),
-				null);
+		super(game);
 
 		this.content = new ArrayList<InventoryItemDisplay<Color>>(content);
 		this.player = player;
@@ -64,32 +58,28 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 		final List<IColoredString<Color>> buttonTexts = Utils.newArrayListWithCapacity(content.size());
 		for (InventoryItemDisplay<Color> c : this.content)
 			buttonTexts.add(c.toColoredString());
-		final int nbb = buttonTexts.size();
 
-		init(buttonTexts);
+		buttonTexts.add(IColoredString.Impl.<Color> create(game.getGlobal().messages.cancel(), null));
 
-		this.unbindable = new HashSet<Character>();
+		/*
+		 * Calls to 'addUnbindable' must be done before 'addButtons', as the
+		 * latter does bindings
+		 */
+
 		/* Because 'ǿ' isn't very convenient to enter.. */
-		this.unbindable.add(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE).toDraw());
+		addUnbindable(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE).toDraw());
 		/* Because 'ρ' isn't very convenient to enter.. */
-		this.unbindable.add(Constants.RUNIC);
+		addUnbindable(Constants.RUNIC);
 		/*
 		 * So that 'i' isn't bound by this panel, and can be used to toggle the
-		 * inventory
+		 * inventory.
 		 */
-		this.unbindable.add(game.getKeysInterpretation().getToggleInventory());
+		addUnbindable(game.getKeysInterpretation().getToggleInventory());
+
+		addButtons(buttonTexts);
 
 		final HColorCenter<Color> cc = game.getColorCenter();
 		this.bgColor = cc.getInventoryBackgroundColor();
-		this.borderMargin = game.getSizeManager().cellWidth / 2;
-		this.borderColor = cc.getInventoryBorderColor();
-
-		this.buttonsAlignment = new int[nbb];
-		for (int i = 0; i < nbb; i++)
-			/* Align to the left */
-			this.buttonsAlignment[i] = -1;
-
-		this.enableScrolling = true;
 	}
 
 	void selectedButton(Item item, boolean closeMe) {
@@ -118,9 +108,10 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 			used = item;
 		}
 
-		final ItemActionPanel bp = new ItemActionPanel(game, player, used);
-
-		mm.openMenuAtMapTopWhat(bp, true, false);
+		/* Close me */
+		mm.closeInventory();
+		/* Open next menu */
+		mm.openItemActionPanel(player, used);
 	}
 
 	@Override
@@ -130,7 +121,11 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 
 	@Override
 	protected void selectedButton(int i) {
-		if (content.size() <= i) {
+		final int csz = content.size();
+		if (csz == i) {
+			cancel();
+			return;
+		} else if (csz < i) {
 			Global.log(Tags.MENUS, getClass().getSimpleName() + ": ignoring out of bounds button index: " + i
 					+ "Avoiding crash . Maximum index is " + (content.size() - 1));
 			return;
@@ -148,4 +143,13 @@ public class InventoryPanel extends ConcreteButtonsPanel {
 		selectedButton(item, true);
 	}
 
+	@Override
+	protected void cancel() {
+		game.getMenusManager().closeInventory();
+	}
+
+	@Override
+	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
+		return text.isEmpty() ? -1 : 0;
+	}
 }

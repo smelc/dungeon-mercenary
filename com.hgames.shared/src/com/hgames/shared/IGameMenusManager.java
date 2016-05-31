@@ -25,6 +25,8 @@ public interface IGameMenusManager {
 
 	public void openInventory(IAnimateElement player);
 
+	public void openItemActionPanel(IAnimateElement player, Item item);
+
 	/**
 	 * @param player
 	 *            The playing that took {@code toPut}.

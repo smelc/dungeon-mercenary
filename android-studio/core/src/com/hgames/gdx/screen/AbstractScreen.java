@@ -91,7 +91,8 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 		throw Utils.newUnmatchedISE(Gdx.app.getType());
 	}
 
-	public HPanelBuilder getHPanelBuilder() {
+	@Override
+	public HPanelBuilder getPanelBuilder() {
 		return (HPanelBuilder) ipb;
 	}
 

@@ -7,7 +7,6 @@ import com.hgames.gdx.GDXGame;
 import com.hgames.shared.color.IColor;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 
 /**
  * A panel to perform some action on some stuff. This panel always has its first
@@ -15,34 +14,22 @@ import squidpony.squidgrid.gui.gdx.ButtonsPanel;
  * 
  * @author smelC
  */
-public abstract class StuffPanel extends ConcreteButtonsPanel {
+public abstract class StuffPanel extends InGameButtonsPanel {
 
 	protected StuffPanel(GDXGame game, /* @Nullable */ List<IColoredString<Color>> buttonTexts) {
-		super(game, buttonTexts);
+		super(game);
+
+		if (buttonTexts != null)
+			addButtons(buttonTexts);
 
 		this.buttonMargin = 0;
+
+		addDoNotBind(0);
 	}
 
 	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts,
 			GDXGame game) {
-		super(buttonTexts, game);
-
-		this.buttonMargin = 0;
-	}
-
-	@Override
-	public ButtonsPanel<Color> init(List<IColoredString<Color>> text) {
-		final ButtonsPanel<Color> result = super.init(text);
-
-		addDoNotBind(0);
-
-		final int nbb = text.size();
-		buttonsAlignment = new int[nbb];
-		for (int k = 0; k < nbb; k++)
-			/* Align to the right, except the header to the left */
-			buttonsAlignment[k] = k == 0 ? -1 : 1;
-
-		return result;
+		this(game, buttonTexts == null ? null : game.getColorCenter().translate(buttonTexts));
 	}
 
 }

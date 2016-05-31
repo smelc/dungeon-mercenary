@@ -12,13 +12,13 @@ import com.hgames.shared.item.Item;
  * 
  * @author smelC
  */
-public abstract class AbstractAddRunicPanel extends ConcreteButtonsPanel {
+public abstract class AbstractAddRunicPanel extends InGameButtonsPanel {
 
 	protected final IAnimateElement player;
 	protected final IRunic toPut;
 
 	protected AbstractAddRunicPanel(GDXGame game, IAnimateElement player, IRunic toPut) {
-		super(game, null);
+		super(game);
 
 		this.player = player;
 		this.toPut = toPut;

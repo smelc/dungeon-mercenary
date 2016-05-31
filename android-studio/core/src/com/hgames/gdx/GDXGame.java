@@ -22,6 +22,7 @@ import com.hgames.gdx.input.HInputListener;
 import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.panel.HTextPanel;
 import com.hgames.gdx.panel.StatusPanel;
+import com.hgames.gdx.panel.TightTextMenu;
 import com.hgames.gdx.screen.GameScreen;
 import com.hgames.gdx.screen.GameScreen.ScreenKind;
 import com.hgames.shared.Game;
@@ -45,13 +46,11 @@ import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidgrid.gui.gdx.Filters;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
-import squidpony.squidgrid.gui.gdx.TextPanel;
 import squidpony.squidmath.Coord;
 
 /**
@@ -197,11 +196,11 @@ public final class GDXGame extends Game<Color> {
 		stage.draw();
 
 		if (menus.extraPanel != null) {
-			if (menus.extraPanel instanceof ButtonsPanel<?>)
-				((ButtonsPanel<?>) menus.extraPanel).putButtonsMarginsAndBorder();
-			else if (menus.extraPanel instanceof HTextPanel<?>) {
+			if (menus.extraPanel instanceof HTextPanel<?>)
 				((HTextPanel<?>) menus.extraPanel).drawBorder(stage.getBatch());
-			} else if (!(menus.extraPanel instanceof TextPanel<?>))
+			else if (menus.extraPanel instanceof TightTextMenu<?>) {
+				((TightTextMenu<?>) menus.extraPanel).drawBorder(stage.getBatch());
+			} else
 				Global.log(Tags.MENUS, "Unrecognized type in GDXGame::render(float): "
 						+ menus.extraPanel.getClass().getSimpleName());
 		}
@@ -661,7 +660,7 @@ public final class GDXGame extends Game<Color> {
 			Global.logger.log(SquidTags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
 			return new HPanelBuilder(colorCenter, null);
 		} else
-			return gameScreen.getPanelbuilder();
+			return gameScreen.getPanelBuilder();
 	}
 
 	private static Stage buildStage() {

@@ -9,7 +9,7 @@ import java.util.Set;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
-import com.hgames.gdx.panel.ConcreteButtonsPanel;
+import com.hgames.gdx.panel.InGameButtonsPanel;
 import com.hgames.gdx.panel.DescriptionPanel;
 import com.hgames.gdx.panel.StuffPanel;
 import com.hgames.shared.Global;
@@ -186,7 +186,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 				final int nbb = text.size();
 
 				/* Display the list of weapons */
-				final ConcreteButtonsPanel cbp = new StuffPanel(text, gdxGame) {
+				final InGameButtonsPanel cbp = new StuffPanel(text, gdxGame) {
 					@Override
 					protected void selectedButton(int i) {
 						final int j = i - 1;
@@ -199,11 +199,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 							solve1(iwr, weaponToCandidate.get(iwr));
 						} else if (j == nbb) {
 							/* The cancel button */
-							final IGameMenusManager mm = game.getMenusManager();
-							/* Close me */
-							mm.closeAnyMenu();
-							/* Reopen parent */
-							mm.openAltarMenu(ae, altar);
+							cancel();
 						} else {
 							Global.log(Tags.GAME,
 									getClass().getSimpleName()
@@ -211,6 +207,23 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 											+ i + ")");
 						}
 					}
+
+					@Override
+					protected void cancel() {
+						final IGameMenusManager mm = game.getMenusManager();
+						/* Close me */
+						mm.closeAnyMenu();
+						/* Reopen parent */
+						mm.openAltarMenu(ae, altar);
+					}
+
+					@Override
+					protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
+						assert !text.isEmpty();
+						/* Skip header */
+						return text.isEmpty() ? -1 : 1;
+					}
+
 				};
 
 				final MenusManager mm = gdxGame.getMenusManager();
@@ -236,6 +249,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 			final IMessages msgs = global.messages;
 			{
 				final IColoredString<IColor> first = IColoredString.Impl.create();
+				/* Header */
 				first.append(msgs.doubleRunicOf(false), null);
 				first.append(" '", null);
 				first.append(iwr.presentInInventory(hcc, msgs));
@@ -250,7 +264,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 
 			final int csz = candidates.size();
 
-			final ConcreteButtonsPanel cpb = new StuffPanel(text, gdxGame) {
+			final InGameButtonsPanel cpb = new StuffPanel(text, gdxGame) {
 				@Override
 				protected void selectedButton(int i) {
 					final int j = i - 1;
@@ -258,15 +272,27 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 						solve2(iwr, candidates.get(i - 1));
 					} else if (j == csz) {
 						/* The cancel button */
-						final IGameMenusManager mm = game.getMenusManager();
-						/* Close me */
-						mm.closeAnyMenu();
-						/* Reopen parent */
-						mm.openAltarMenu(ae, altar);
+						cancel();
 					} else {
 						Global.log(Tags.GAME, "Unexpected runic index: " + j + ". List of runic has size "
 								+ candidates.size());
 					}
+				}
+
+				@Override
+				protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
+					assert !text.isEmpty();
+					/* Skip header */
+					return text.isEmpty() ? -1 : 1;
+				}
+
+				@Override
+				protected void cancel() {
+					final IGameMenusManager mm = game.getMenusManager();
+					/* Close me */
+					mm.closeAnyMenu();
+					/* Reopen parent */
+					mm.openAltarMenu(ae, altar);
 				}
 
 				@Override

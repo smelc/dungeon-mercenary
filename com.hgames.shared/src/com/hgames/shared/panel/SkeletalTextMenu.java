@@ -1,7 +1,7 @@
 package com.hgames.shared.panel;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -22,29 +22,6 @@ public abstract class SkeletalTextMenu<T> {
 	 * {@code null} to disable background coloring.
 	 */
 	public /* @Nullable */ T bgColor;
-
-	/**
-	 * The margin, in number of pixels, in-between buttons. Do not set a
-	 * negative value. If set to {@code 0}, {@code this} will layout like:
-	 * 
-	 * <pre>
-	 *    button1
-	 * longer button
-	 *    button2
-	 * </pre>
-	 * 
-	 * If set to (let's say) {@code 16}, {@code this} will layout like:
-	 * 
-	 * <pre>
-	 *    button1
-	 *    
-	 * longer button
-	 * 
-	 *    button2
-	 * </pre>
-	 */
-	@Deprecated
-	public int interButtonMargin;
 
 	/**
 	 * The margin to show around each button, in number of pixels. Do not set a
@@ -76,7 +53,10 @@ public abstract class SkeletalTextMenu<T> {
 	 */
 	public /* @Nullable */ T focusColor;
 
-	/** The index of the button with focus now. Or anything negative to disable it. */
+	/**
+	 * The index of the button with focus now. Or anything negative to disable
+	 * it.
+	 */
 	public int focusIndex = -1;
 
 	/**
@@ -104,14 +84,13 @@ public abstract class SkeletalTextMenu<T> {
 
 	public float yMarginOffset = 0;
 
+	/** Whether to use 'vim' shortcuts (h/j). */
+	public boolean vimShortcuts = true;
+
 	/**
 	 * The shortcuts to select the buttons. Keys are the shortcuts (always in
 	 * lowercase) while values are indexes of actors. Or {@code null} if
 	 * shortcuts are disabled.
-	 * 
-	 * <p>
-	 * Initialized and filled in {@link #prepare()}.
-	 * </p>
 	 */
 	protected /* @Nullable */ Map<Character, Integer> shortcuts;
 
@@ -124,23 +103,16 @@ public abstract class SkeletalTextMenu<T> {
 		this.markup = markup;
 	}
 
-	/**
-	 * @param ics
-	 * @return The button's index
-	 */
-	public abstract int addButton(IColoredString<T> ics);
+	public void addDoNotBind(int idx) {
+		if (this.doNotBind == null)
+			this.doNotBind = new HashSet<>();
+		this.doNotBind.add(idx);
+	}
 
-	/**
-	 * Method to call before drawing this menu. It does the layout of all
-	 * buttons {@link #addButton(IColoredString) added} so far.
-	 */
-	public abstract void prepare();
-
-	/**
-	 * @return The text of buttons added so far.
-	 */
-	public List<IColoredString<T>> getButtonsText() {
-		return Collections.unmodifiableList(buttons);
+	public void addUnbindable(char c) {
+		if (this.unbindable == null)
+			this.unbindable = new HashSet<>();
+		this.unbindable.add(c);
 	}
 
 }

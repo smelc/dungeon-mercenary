@@ -93,13 +93,7 @@ public interface IMessages {
 	 * @return The string put on the right of an item (a weapon or shield) when
 	 *         it is held by a hand.
 	 */
-	public String rightHand();
-
-	/**
-	 * @return The string put on the right of an item (a weapon or shield) when
-	 *         it is held by a hand.
-	 */
-	public String leftHand();
+	public String hand(boolean rightOrLeft);
 
 	/**
 	 * @return The string put on the right of an armor when it is being worn.

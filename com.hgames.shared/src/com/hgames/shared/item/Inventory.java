@@ -595,9 +595,9 @@ public class Inventory implements Serializable {
 		final IColor cursed = IColor.Impl.RED;
 
 		if (firstHand != null)
-			result.add(present(cc, msg, firstHand, msg.rightHand(), wielded, cursed));
+			result.add(present(cc, msg, firstHand, msg.hand(true), wielded, cursed));
 		if (secondHand != null)
-			result.add(present(cc, msg, secondHand, msg.leftHand(), wielded, cursed));
+			result.add(present(cc, msg, secondHand, msg.hand(false), wielded, cursed));
 		if (wornArmor != null)
 			result.add(present(cc, msg, wornArmor, msg.worn(), wielded, cursed));
 
@@ -653,7 +653,7 @@ public class Inventory implements Serializable {
 	private InventoryItemDisplay<IColor> present(HColorCenter<?> hcc, IMessages msgs, ItemWithRunics iwr,
 			String extra, IColor wielded, IColor cursed) {
 		InventoryItemDisplay<IColor> d = toDisplay(hcc, msgs, iwr);
-		d = d.append(new IColoredString.Impl<IColor>("(" + extra + ")", wielded));
+		d = d.append(new IColoredString.Impl<IColor>(" (" + extra + ")", wielded));
 		if (iwr.isCursed())
 			d = d.append(IColoredString.Impl.create(" (" + msgs.cursed() + ")", cursed));
 		return d;

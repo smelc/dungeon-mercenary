@@ -112,11 +112,6 @@ public class GameScreen extends AbstractScreen<Color> {
 	}
 
 	@Override
-	public SquidPanelBuilder getPanelbuilder() {
-		return (SquidPanelBuilder) ipb;
-	}
-
-	@Override
 	protected AbstractScreen<Color> getNext0() {
 		if (next == null) {
 			Global.log(Tags.GAME,

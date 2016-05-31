@@ -99,7 +99,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 	public T getDefaultBackgroundColor();
 
-	public T getDefaultFocusColor();
+	public T getFocusColor();
 
 	public T getInventoryBorderColor();
 
@@ -407,7 +407,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		@Override
-		public T getDefaultFocusColor() {
+		public T getFocusColor() {
 			return get(255, 138, 85);
 		}
 

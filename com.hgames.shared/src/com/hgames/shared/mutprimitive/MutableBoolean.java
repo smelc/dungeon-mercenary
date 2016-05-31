@@ -1,0 +1,22 @@
+package com.hgames.shared.mutprimitive;
+
+/**
+ * @author smelC
+ */
+public class MutableBoolean {
+
+	public boolean b;
+
+	public MutableBoolean() {
+		this(false);
+	}
+
+	public MutableBoolean(boolean val) {
+		this.b = val;
+	}
+
+	public static MutableBoolean create(boolean val) {
+		return new MutableBoolean(val);
+	}
+
+}

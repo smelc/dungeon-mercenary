@@ -5,6 +5,7 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.hgames.gdx.GDXGame;
@@ -46,12 +47,7 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 
 		setFont(serifFont);
 
-		final Drawable background = getDrawable(ham, cellWidth, cellHeight, TextureKind.PANELBG);
-		final Drawable hScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLL);
-		final Drawable hScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLLKNOB);
-		final Drawable vScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLL);
-		final Drawable vScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLLKNOB);
-		scrollPane.setStyle(new ScrollPaneStyle(background, hScroll, hScrollKnob, vScroll, vScrollKnob));
+		installScrollPaneStyle(ham, scrollPane, cellWidth, cellHeight);
 	}
 
 	public ConcreteTextPanel(GDXGame game, boolean stretchVertically) {
@@ -130,6 +126,16 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 			two = width ? d.getMinWidth() : d.getMinHeight();
 
 		return Math.max(one == -1f ? 0 : one, two == -1f ? 0 : two);
+	}
+
+	public static void installScrollPaneStyle(HAssetManager ham, ScrollPane scrollPane, int cellWidth,
+			int cellHeight) {
+		final Drawable background = getDrawable(ham, cellWidth, cellHeight, TextureKind.PANELBG);
+		final Drawable hScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLL);
+		final Drawable hScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLLKNOB);
+		final Drawable vScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLL);
+		final Drawable vScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLLKNOB);
+		scrollPane.setStyle(new ScrollPaneStyle(background, hScroll, hScrollKnob, vScroll, vScrollKnob));
 	}
 
 	private static Drawable getDrawable(HAssetManager ham, int cellWidth, int cellHeight, TextureKind tk) {

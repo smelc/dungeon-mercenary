@@ -9,11 +9,13 @@ import com.badlogic.gdx.utils.Array;
 import com.hgames.gdx.panel.AddRunicPanel;
 import com.hgames.gdx.panel.AltarPanel;
 import com.hgames.gdx.panel.ChooseBoostRunicDestinationPanel;
-import com.hgames.gdx.panel.ConcreteButtonsPanel;
 import com.hgames.gdx.panel.ConcreteTextPanel;
 import com.hgames.gdx.panel.HPanel;
 import com.hgames.gdx.panel.HPanel.PanelKind;
+import com.hgames.gdx.panel.InGameButtonsPanel;
 import com.hgames.gdx.panel.InventoryPanel;
+import com.hgames.gdx.panel.ItemActionPanel;
+import com.hgames.gdx.panel.TightTextMenu;
 import com.hgames.gdx.panel.UnequipPanel;
 import com.hgames.gdx.screen.GameScreen.ScreenKind;
 import com.hgames.shared.Global;
@@ -97,6 +99,13 @@ public class MenusManager implements IGameMenusManager {
 	}
 
 	@Override
+	public void openItemActionPanel(IAnimateElement player, Item item) {
+		closeAnyMenu();
+
+		openMenuAtMapTopWhat(new ItemActionPanel(game, player, item), true, false);
+	}
+
+	@Override
 	public void openFirstRunicsMenu(IAnimateElement player, IRunic toPut) {
 		closeAnyMenu();
 
@@ -127,7 +136,7 @@ public class MenusManager implements IGameMenusManager {
 		layoutExtraButtonsPanelAtMapTopWhat(new UnequipPanel(game, ae, i), true, true);
 	}
 
-	public void openMenuAtMapTopWhat(ConcreteButtonsPanel bp, boolean takeFocus, boolean left) {
+	public void openMenuAtMapTopWhat(InGameButtonsPanel bp, boolean takeFocus, boolean left) {
 		if (extraPanel != null) {
 			Global.log(SquidTags.LAYOUT,
 					"Unexpected state: adding a menu while there is only already. Recovering by removing the menu already there");
@@ -231,27 +240,29 @@ public class MenusManager implements IGameMenusManager {
 	 *            {@link ButtonsPanel#putAll(boolean, boolean)} wasn't called
 	 *            yet.
 	 */
-	protected void layoutExtraButtonsPanelAtMapTopWhat(ConcreteButtonsPanel bp, boolean takeFocus,
+	protected void layoutExtraButtonsPanelAtMapTopWhat(InGameButtonsPanel bp, boolean takeFocus,
 			boolean left) {
 		extraPanel = bp;
+		final ScrollPane scrollPane = bp.getScrollPane();
 		Global.log(SquidTags.LAYOUT, "Adding actor: " + extraPanel);
-		game.stage.addActor(bp);
+		game.stage.addActor(scrollPane);
+
+		final SizeManager szm = game.getSizeManager();
+		final float maxWidth = szm.cellWidth * (szm.getVisibleHorizontalCellsOfMap() - 2);
+		final float maxHeight = szm.cellHeight * (szm.getVisibleVerticalCellsOfMap() - 2);
+
+		bp.layout(maxWidth, maxHeight, false, false);
+
+		scrollPane.layout();
 
 		if (takeFocus) {
-			Global.logIfDebug(Tags.INPUT,
-					"[" + getClass().getSimpleName() + "] Giving stage keyboard focus to " + bp);
-			game.stage.setKeyboardFocus(bp);
+			Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName()
+					+ "] Giving stage keyboard/scroll focus to " + scrollPane);
+			game.stage.setKeyboardFocus(scrollPane);
+			game.stage.setScrollFocus(scrollPane);
 		}
 
-		/*
-		 * Do not put margins yet, because 'bp' position isn't set (see call to
-		 * setPosition in 'layoutButtonsPanelAtMapTopLeft');
-		 */
-		bp.putAll(true, false);
-
-		layoutAtMapTopWhat(bp, Coord.get(bp.getHCells(), bp.getVCells()), left);
-
-		bp.putButtonsMarginsAndBorder();
+		layoutAtMapTopWhat(bp, left);
 
 		game.requestRendering();
 	}
@@ -264,7 +275,7 @@ public class MenusManager implements IGameMenusManager {
 
 		if (takeFocus) {
 			Global.logIfDebug(Tags.INPUT,
-					"[" + getClass().getSimpleName() + "] Giving stage keyboard focus to " + tp);
+					"[" + getClass().getSimpleName() + "] Giving stage keyboard/scroll focus to " + tp);
 			game.stage.setKeyboardFocus(sp);
 			game.stage.setScrollFocus(sp);
 		}
@@ -283,46 +294,46 @@ public class MenusManager implements IGameMenusManager {
 		game.requestRendering();
 	}
 
-	protected void layoutAtMapTopWhat(ButtonsPanel<?> a, Coord size, boolean left) {
-		final int xpos;
-		final int ypos;
+	protected void layoutAtMapTopWhat(TightTextMenu<?> a, boolean left) {
+		final float xpos;
+		final float ypos;
 
 		final SizeManager szm = game.getSizeManager();
 		final Coord mapBottomLeft = szm.getMapBottomLeft();
 
-		Global.logIfDebug(Tags.MENUS, "Panel size: " + size.x + "x" + size.y);
+		final ScrollPane scrollPane = a.getScrollPane();
+		final float pixelWidth = scrollPane.getWidth();
+		final float pixelHeight = scrollPane.getHeight();
+
+		Global.logIfDebug(Tags.MENUS, "Panel size: " + pixelWidth + "x" + pixelHeight);
 
 		if (left) {
-			final int maxHeight = szm.getVisibleVerticalCellsOfMap() - 1;
+			final int maxPixelHeight = (szm.getVisibleVerticalCellsOfMap() - 1) * szm.cellHeight;
 
 			/*
 			 * We want the inventory to be aligned in the map's top left corner
 			 * (margins included) We do not check the y coordinate, as we scroll
 			 * if the inventory is too high.
 			 */
-			int ydiff = maxHeight - size.y;
+			float ydiff = maxPixelHeight - pixelHeight;
 			if (ydiff < 0)
 				ydiff = 0;
-			final int yup = ydiff * szm.cellHeight;
+			final float yup = ydiff;
 			xpos = mapBottomLeft.x + szm.cellWidth;
 			ypos = mapBottomLeft.y + yup;
 		} else {
-			/* These calls MUST be done after #putAll */
-			final int width = a.getHCells();
-			final int height = a.getVCells();
-
 			final int x = mapBottomLeft.x + ((szm.getVisibleHorizontalCellsOfMap() - 1) * szm.cellWidth);
 			final int y = mapBottomLeft.y + ((szm.getVisibleVerticalCellsOfMap() - 1) * szm.cellHeight);
-			// /* +1 for the margin w.r.t. to the screen's edge */
-			xpos = x - (width * szm.cellWidth);
+			xpos = x - pixelWidth;
 			/* the same */
-			ypos = y - (height * szm.cellHeight);
+			ypos = y - pixelHeight;
 		}
 
 		/* (x,y) is the top right, let's shift it to the left */
 
 		/* The position set does not account for margins */
-		a.setPosition(xpos, ypos);
+		a.getScrollPane().setPosition(xpos, ypos);
+		a.getTextActor().setPosition(xpos, ypos);
 	}
 
 }

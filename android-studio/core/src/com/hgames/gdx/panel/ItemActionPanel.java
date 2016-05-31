@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
 import com.hgames.shared.Global;
@@ -39,14 +40,14 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-final class ItemActionPanel extends StuffPanel {
+public final class ItemActionPanel extends StuffPanel {
 
 	private final IAnimateElement player;
 	private final Item item;
 	final Boolean weaponOrShieldWieldProposal;
 	final Boolean armorEquipProposal;
 
-	ItemActionPanel(GDXGame game, IAnimateElement player, Item item) {
+	public ItemActionPanel(GDXGame game, IAnimateElement player, Item item) {
 		super(game, null);
 		this.player = player;
 		this.item = item;
@@ -54,17 +55,26 @@ final class ItemActionPanel extends StuffPanel {
 		final Pair<List<IColoredString<Color>>, Pair<Boolean, Boolean>> pp = getButtonsTextFor(game, player,
 				item);
 
-		init(pp.fst);
+		addButtons(pp.fst);
+
+		this.alignments = Utils.uniformArrayList(Align.right, pp.fst.size());
 
 		this.weaponOrShieldWieldProposal = pp.snd.fst;
 		this.armorEquipProposal = pp.snd.snd;
 	}
 
 	@Override
+	protected void cancel() {
+		final IGameMenusManager mm = game.getMenusManager();
+		mm.closeAnyMenu();
+		mm.openInventory(player);
+	}
+
+	@Override
 	protected void selectedButton(int i) {
-		Global.log(Tags.MENUS, "Selected button: " + buttonsTexts.get(i) + " (" + i + ")");
+		Global.log(Tags.MENUS, "Selected button: " + buttons.get(i) + " (" + i + ")");
 		try {
-			final int tsz = buttonsTexts.size();
+			final int tsz = buttons.size();
 			if (i == 0) {
 				/* Selected the item's description O_o */
 				Global.log(Tags.MENUS, "Unexpected button index in action menu: " + i);
@@ -89,15 +99,20 @@ final class ItemActionPanel extends StuffPanel {
 				});
 			} else if (i == tsz - 1) {
 				/* The cancel button */
-				final IGameMenusManager mm = game.getMenusManager();
-				mm.closeAnyMenu();
-				mm.openInventory(player);
+				cancel();
 			} else
 				/* -1 to hide the header */
 				selectedButton0(i - 1);
 		} finally {
 			game.requestRendering();
 		}
+	}
+
+	@Override
+	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
+		assert !text.isEmpty();
+		/* Skip header */
+		return text.isEmpty() ? -1 : 1;
 	}
 
 	private void selectedButton0(int i) {

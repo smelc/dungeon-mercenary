@@ -11,6 +11,7 @@ import java.util.Queue;
 
 import com.hgames.shared.color.HColorCenter;
 
+import squidpony.panel.IColoredString;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.PerlinNoise;
 
@@ -167,6 +168,13 @@ public class Utils {
 		return result;
 	}
 
+	public static <E> ArrayList<E> uniformArrayList(E elem, int size) {
+		final ArrayList<E> result = new ArrayList<E>(size);
+		for (int i = 0; i < size; i++)
+			result.add(elem);
+		return result;
+	}
+
 	public static int size(Iterable<?> it) {
 		int result = 0;
 		final Iterator<?> iterator = it.iterator();
@@ -186,6 +194,42 @@ public class Utils {
 			if (t == null)
 				return true;
 		return false;
+	}
+
+	public static <T> IColoredString<T> setColorAt(IColoredString<T> ics, int idx, T color) {
+		final IColoredString<T> result = IColoredString.Impl.create();
+
+		boolean set = false;
+		int jdx = 0;
+
+		for (IColoredString.Bucket<T> bucket : ics) {
+			final String btext = bucket.getText();
+			final T bcolor = bucket.getColor();
+			if (set) {
+				/* No change */
+				result.append(btext, bcolor);
+			} else {
+				/* Iterate over the bucket's content */
+				final int blen = btext.length();
+				for (int i = 0; i < blen; i++) {
+					final char c = btext.charAt(i);
+					final T color_;
+					if (idx == jdx) {
+						/* The spot */
+						color_ = color;
+						set = true;
+					} else {
+						color_ = bcolor;
+					}
+					result.append(c, color_);
+					jdx++;
+				}
+			}
+		}
+
+		assert result.length() == ics.length();
+
+		return result;
 	}
 
 	/**

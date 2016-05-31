@@ -191,13 +191,8 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String rightHand() {
-		return "right hand";
-	}
-
-	@Override
-	public String leftHand() {
-		return "left hand";
+	public String hand(boolean rightOrLeft) {
+		return (rightOrLeft ? "right" : "left") + " hand";
 	}
 
 	@Override

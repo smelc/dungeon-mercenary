@@ -60,16 +60,11 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 
 		text.add(IColoredString.Impl.<Color> create(msgs.cancel()));
 
-		this.buttonsAlignment = new int[nbb];
-		for (int i = 0; i < nbb; i++)
-			/* Align header to left (-1) and other buttons to right (1) */
-			this.buttonsAlignment[i] = i == 0 ? -1 : 1;
-
 		this.doNotBind = new HashSet<Integer>();
 		/* Do not bind header */
 		this.doNotBind.add(0);
 
-		init(text);
+		addButtons(text);
 	}
 
 	@Override
@@ -79,8 +74,7 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 			return;
 		else if (i == applicable.size() + 1) {
 			/* Cancel */
-			game.getMenusManager().openMenuAtMapTopWhat(new ItemActionPanel(game, player, toPut), true,
-					false);
+			cancel();
 		} else {
 			final int j = i - 1;
 			if (j < 0 || applicable.size() <= j)
@@ -114,6 +108,17 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 			/* else: animation got registered before, nothing more to do */
 		}
 		game.requestRendering();
+	}
+
+	@Override
+	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
+		assert !text.isEmpty();
+		return text.isEmpty() ? -1 : 1;
+	}
+
+	@Override
+	protected void cancel() {
+		game.getMenusManager().openMenuAtMapTopWhat(new ItemActionPanel(game, player, toPut), true, false);
 	}
 
 	protected boolean needToOpenChooseBoostRunicDestinationPanel(Item item) {

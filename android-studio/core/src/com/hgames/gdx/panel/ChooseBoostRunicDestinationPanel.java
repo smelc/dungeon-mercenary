@@ -95,17 +95,11 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 
 		text.add(IColoredString.Impl.<Color> create(msgs.cancel(), null));
 
-		final int nbb = text.size();
-
-		buttonsAlignment = new int[nbb];
-		for (int j = 0; j < nbb; j++)
-			/* Align header at left, the rest at right */
-			buttonsAlignment[j] = j == 0 ? -1 : 1;
-		doNotBind = new HashSet<Integer>();
+		this.doNotBind = new HashSet<Integer>();
 		/* Do not bind header */
-		doNotBind.add(0);
+		this.doNotBind.add(0);
 
-		init(text);
+		addButtons(text);
 
 		this.item = item;
 	}
@@ -116,8 +110,8 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 			/* The header has been selected */
 			return;
 		else if (!indexToBoost.containsKey(i)) {
-			/* The cancel button. Go back to first menu. */
-			game.getMenusManager().openFirstRunicsMenu(player, toPut);
+			/* The cancel button. */
+			cancel();
 		} else {
 			/* A runic */
 			final RunicKind rk = indexToBoost.get(i);
@@ -136,4 +130,19 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 		}
 	}
 
+	@Override
+	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
+		assert !text.isEmpty();
+		/* Skip header */
+		return text.isEmpty() ? -1 : 1;
+	}
+
+	@Override
+	protected void cancel() {
+		final MenusManager mm = game.getMenusManager();
+		/* Close me */
+		mm.closeSecondRunicsMenu();
+		/* Go back to previous menu. */
+		mm.openFirstRunicsMenu(player, toPut);
+	}
 }
