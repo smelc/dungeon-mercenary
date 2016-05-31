@@ -147,22 +147,24 @@ public class HtmlLauncher extends GwtApplication {
 
 		@Override
 		public void writePreferences(HProperties property) {
-			Global.log(Tags.STORAGE, "Not writing preferences in HTML backend");
+			Global.log(Tags.STORAGE, "Not writing preferences in HTML backend", false);
 		}
 
 		@Override
 		public void destroyCurrentSave() {
-			Global.log(Tags.STORAGE, "Not destroying save in HTML backend");
+			Global.log(Tags.STORAGE, "Not destroying save in HTML backend", false);
 		}
 
+		@SuppressWarnings({ "rawtypes" })
 		@Override
 		public void save(Save save) {
-			Global.log(Tags.STORAGE, "I should not try to save in the HTML backend");
+			Global.log(Tags.STORAGE, "I should not try to save in the HTML backend", true);
 		}
 
+		@SuppressWarnings({ "unchecked", "rawtypes" })
 		@Override
 		public Save load() {
-			Global.log(Tags.STORAGE, "I should not try to load a save in the HTML backend");
+			Global.log(Tags.STORAGE, "I should not try to load a save in the HTML backend", true);
 			return null;
 		}
 
@@ -199,12 +201,12 @@ public class HtmlLauncher extends GwtApplication {
 
 		@Override
 		public void loadFromXML(InputStream is) {
-			Global.log(Tags.STORAGE, "Not loading preferences in HTML backend");
+			Global.log(Tags.STORAGE, "Not loading preferences in HTML backend", false);
 		}
 
 		@Override
 		public void storeToXML(OutputStream os, String comment) {
-			Global.log(Tags.STORAGE, "Not writing preferences in HTML backend");
+			Global.log(Tags.STORAGE, "Not writing preferences in HTML backend", false);
 		}
 
 	}

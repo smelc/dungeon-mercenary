@@ -8,6 +8,9 @@ import java.util.Set;
 
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.grid.ILevelColors.Layer;
+import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IGridElement;
@@ -23,6 +26,7 @@ import squidpony.squidgrid.LOS;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * A map, and all information to draw it.
@@ -66,7 +70,7 @@ public class Grid implements Serializable {
 	 */
 	protected transient double[][] lightResistanceMap;
 
-	/** Computed in {@link #init()}. */
+	/** Computed in {@link #init(HColorCenter, RNG)}. */
 	protected transient Set<Coord> doors;
 
 	public final IGridConfiguration config;
@@ -85,7 +89,8 @@ public class Grid implements Serializable {
 	 *            The distance to which torches light in the corresponding
 	 *            level.
 	 */
-	public Grid(IStackedGridElements[][] map, IGridConfiguration config, double torchesRadius) {
+	public Grid(HColorCenter<?> hcc, RNG detail, IStackedGridElements[][] map, IGridConfiguration config,
+			double torchesRadius) {
 		assert map.length == SizeManager.MAP_WIDTH;
 		assert map[0].length == SizeManager.MAP_HEIGHT;
 
@@ -94,7 +99,7 @@ public class Grid implements Serializable {
 
 		this.torchesRadius = torchesRadius;
 
-		init();
+		init(hcc, detail);
 	}
 
 	public static double computeLightResistance(IGridConfiguration config, AllTerrainKind tk) {
@@ -120,11 +125,28 @@ public class Grid implements Serializable {
 	 * Method to call after creation, be it a normal creation or a
 	 * deserialization.
 	 */
-	public void init() {
-		this.staticLighting = Grids.computeStaticLighting(config, map, torchesRadius);
-
+	public void init(HColorCenter<?> hcc, RNG detail) {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
+
+		final int szwc = hcc.getLevelColors().getWalls(Layer.FG).size();
+		final char wall = config.getWall();
+
+		/*
+		 * We need to rebuild vanilla walls that were remove from the serialized
+		 * form to reduce its size.
+		 */
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+				if (map[x][y] == null) {
+					final int colorIdx = detail.nextInt(szwc);
+					map[x][y] = new IStackedGridElements.Wall(GridElements.createWall(wall, x, y, colorIdx),
+							null);
+				}
+			}
+		}
+
+		this.staticLighting = Grids.computeStaticLighting(config, map, torchesRadius);
 
 		this.binaryResistanceMap = new double[width][height];
 		this.lightResistanceMap = new double[width][height];
@@ -362,8 +384,7 @@ public class Grid implements Serializable {
 		case WALL:
 			assert now.isWall();
 			/* This creates an empty stack */
-			final IStackedGridElements.Stack novel = new IStackedGridElements.Stack(
-					StackTerrain.GRAVAS);
+			final IStackedGridElements.Stack novel = new IStackedGridElements.Stack(StackTerrain.GRAVAS);
 			set(x, y, novel);
 			return;
 		}

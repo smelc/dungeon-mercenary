@@ -50,9 +50,9 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			@Override
 			public void log(String tag, String message, boolean err) {
 				if (err)
-					Gdx.app.log(tag, message);
-				else
 					Gdx.app.error(tag, message);
+				else
+					Gdx.app.log(tag, message);
 			}
 
 			@Override

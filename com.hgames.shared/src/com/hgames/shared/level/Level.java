@@ -433,7 +433,7 @@ public class Level<T> implements Serializable {
 		this.knownUnseenFow = chooseKnownUnseenFow();
 		this.fows = computeFows(colorCenter);
 
-		grid.init();
+		grid.init(colorCenter, detail);
 
 		this.backgroundColors = levelInput.array;
 		this.monstersWalkables = new ArrayList<Coord>(128);
@@ -943,7 +943,8 @@ public class Level<T> implements Serializable {
 							}
 						} else
 							Global.log(Tags.GAME,
-									"Witnessing an inactive altar in Level::updatePerlinSensitiveData. Harmless but this is a bug.", true);
+									"Witnessing an inactive altar in Level::updatePerlinSensitiveData. Harmless but this is a bug.",
+									true);
 					}
 					break;
 				}
@@ -1024,7 +1025,8 @@ public class Level<T> implements Serializable {
 	 */
 	public boolean seesEnemyOn(IAnimateElement player, Direction d) {
 		if (!player.isPlayer()) {
-			Global.log(Tags.GAME, "Unexpected state in " + getClass().getSimpleName() + "::seesEnemyOn", true);
+			Global.log(Tags.GAME, "Unexpected state in " + getClass().getSimpleName() + "::seesEnemyOn",
+					true);
 			return false;
 		}
 
@@ -1370,10 +1372,8 @@ public class Level<T> implements Serializable {
 			throw Utils.newUnmatchedISE(w.ge.getInanimateKind());
 		}
 
-		final Grid res = new Grid(result, config, torchesRadius);
-		res.init();
+		final Grid res = new Grid(colorCenter, detail, result, config, torchesRadius);
 		return res;
-
 	}
 
 	/**
@@ -1739,7 +1739,8 @@ public class Level<T> implements Serializable {
 			}
 			if (0 < nb)
 				Global.log(SquidTags.GENERATION,
-						"Could not place " + nb + " altar" + (nb == 1 ? "" : "s") + " of " + ak.toString(), false);
+						"Could not place " + nb + " altar" + (nb == 1 ? "" : "s") + " of " + ak.toString(),
+						false);
 		}
 	}
 

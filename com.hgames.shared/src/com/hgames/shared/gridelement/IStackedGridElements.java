@@ -1,5 +1,6 @@
 package com.hgames.shared.gridelement;
 
+import java.io.ObjectStreamException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -25,6 +26,7 @@ import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.team.ITeam;
 
+import squidpony.annotation.GwtIncompatible;
 import squidpony.squidgrid.Direction;
 
 /**
@@ -852,6 +854,34 @@ public interface IStackedGridElements extends Serializable {
 		public final Kind getKind() {
 			return Kind.WALL;
 		}
+
+		protected boolean isVanilla() {
+			if (torch != null)
+				return false;
+			if (onRack != null)
+				return false;
+			if (seensBy != null && !seensBy.isEmpty())
+				return false;
+			switch (ge.getInanimateKind()) {
+			case ALTAR:
+			case ARCH:
+			case CHEST:
+			case ESCAPE:
+			case STAIR_DOWN:
+			case STAIR_UP:
+				return false;
+			case VANILLA:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(ge.getInanimateKind());
+		}
+
+		@SuppressWarnings("unused")
+		@GwtIncompatible
+		private Object readResolve() throws ObjectStreamException {
+			return isVanilla() ? null : this;
+		}
+
 	}
 
 }
