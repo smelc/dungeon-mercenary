@@ -15,6 +15,15 @@ public class Constants {
 	/** Hey, no choice there! */
 	public static final char AT = '@';
 
+	public static final char BLOCK1 = '░';
+	public static final char BLOCK2 = '▒';
+	public static final char BLOCK3 = '▓';
+
+	public static final char NOTE1 = '♪';
+	public static final char NOTE2 = '♫';
+
+	public static final char INTER = '∩';
+
 	public static final char BOMB = 'ǿ';
 
 	public static final char CDOT = '·';

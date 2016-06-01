@@ -1,33 +1,35 @@
---- www/dm/index.html	2016-02-05 18:09:14.633947203 +0100
-+++ itch-index.html	2016-02-05 18:14:13.037936536 +0100
-@@ -9,7 +9,7 @@
+--- www/dm/index.html	2016-06-01 15:40:46.331434117 +0200
++++ www/dm/index-copy.html	2016-06-01 15:47:39.427440316 +0200
+@@ -9,14 +9,16 @@
    			  <script src="soundmanager2-jsmin.js"></script>
         </head>
  
 -       <body>
+-              <a class="superdev" href="javascript:%7B%20window.__gwt_bookmarklet_params%20%3D%20%7B'server_url'%3A'http%3A%2F%2Flocalhost%3A9876%2F'%7D%3B%20var%20s%20%3D%20document.createElement('script')%3B%20s.src%20%3D%20'http%3A%2F%2Flocalhost%3A9876%2Fdev_mode_on.js'%3B%20void(document.getElementsByTagName('head')%5B0%5D.appendChild(s))%3B%7D">&#8635;</a>
 +       <body onkeydown="presentUseOfDefaultKeys(event);">
-               <a class="superdev" href="javascript:%7B%20window.__gwt_bookmarklet_params%20%3D%20%7B'server_url'%3A'http%3A%2F%2Flocalhost%3A9876%2F'%7D%3B%20var%20s%20%3D%20document.createElement('script')%3B%20s.src%20%3D%20'http%3A%2F%2Flocalhost%3A9876%2Fdev_mode_on.js'%3B%20void(document.getElementsByTagName('head')%5B0%5D.appendChild(s))%3B%7D">&#8635;</a>
                <div align="center" id="embed-html"></div>
                <script type="text/javascript" src="html/html.nocache.js"></script>
-@@ -17,6 +17,7 @@
+        </body>
  
++       <!-- 27 is Esc, 32 is space, left arrow is 37, up arrow is 38, right arrow is 39, down arrow is 40, page up is 33, page down is 34 -->
++       <!-- numpad is 96 to 105, enter is 13, backspace is 8 -->
         <script>
                function handleMouseDown(evt) {
-+		        window.setFocus();
++		window.setFocus();
                  evt.preventDefault();
                  evt.stopPropagation();
                  evt.target.style.cursor = 'default';
-@@ -27,6 +28,13 @@
+@@ -27,6 +29,13 @@
                  evt.stopPropagation();
                  evt.target.style.cursor = '';
                }
-+
 +              function preventUseOfDefaultKeys(event) {
-+                if (event.keyCode == 27) {
++                if (event.keyCode == 27 || event.keyCode == 32 || (37 <= event.keyCode &&  event.keyCode <= 40) || event.keyCode == 33 || event.keyCode == 34 ||
++		    (96 <= event.keyCode && event.keyCode <= 105) || event.keyCode == 13 || event.keyCode == 8
++		   ) {
 +                  event.preventDefault();
 +                }
 +              }
-+
                document.getElementById('embed-html').addEventListener('mousedown', handleMouseDown, false);
                document.getElementById('embed-html').addEventListener('mouseup', handleMouseUp, false);
         </script>

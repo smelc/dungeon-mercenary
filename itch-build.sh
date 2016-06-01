@@ -24,8 +24,9 @@ run mkdir -p $ITCH_BUILD_DIR
 echo "About to populate $ITCH_BUILD_DIR/dm"
 run cp -R www/dm $ITCH_BUILD_DIR/.
 
+# Useless since modification is stored in com.hgames.gdx.desktop/war/index.html
 # This mutates $ITCH_BUILD_DIR/dm/index.html
-run patch $ITCH_BUILD_DIR/dm/index.html itch-index.patch
+# run patch $ITCH_BUILD_DIR/dm/index.html itch-index.patch
 
 if [[ ! -z $BUTLER ]]
 then

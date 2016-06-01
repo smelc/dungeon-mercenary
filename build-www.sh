@@ -2,6 +2,29 @@
 
 source common.sh
 
+SERVE="false"
+CHECKLINKS="false"
+NO_JAR="false"
+
+for arg in $@
+do
+	if [[ $arg == "--serve" ]]
+	then
+		echo "Recognizing argument: "$arg
+		SERVE="true"
+	elif [[ $arg == '--checklinks' ]]
+	then
+		echo "Recognizing argument: "$arg
+		CHECKLINKS="true"
+	elif [[ $arg == '--no-jar' ]]
+	then
+		echo "Recognizing argument: "$arg
+		NO_JAR="true"
+	else
+		echo "Unrecognized argument: $arg"
+	fi
+done
+
 if [ -e "$HTML_DIR/$DEST_DIR" ]
 then
 	run rm "$HTML_DIR/$DEST_DIR" -Rf
@@ -25,11 +48,16 @@ run cp com.hgames.shared/src/com/hgames/shared/messages/{I,English}Messages.java
 run tar -czf www/$TRANSLATION_SRC.tgz $TRANSLATION_SRC
 run rm -R $TRANSLATION_SRC
 
-run ./build-jar.sh
+if [[ ! "$NO_JAR" -eq "true" ]]
+then
+	run ./build-jar.sh
+else
+	echo "Not building the jar, because --no-jar was given"
+fi
 
 run ./build-www-no-game.sh
 
-if [ "$1" == "--serve" ] || [ "$2" == "--serve" ]
+if [[ "$SERVE" -eq "true" ]]
 then
 	run killall python3
 	cd $HTML_DIR
@@ -37,9 +65,10 @@ then
 	cd ..
 fi
 
-if [ "$1" == "--checklinks" ] || [ "$2" == "--checklinks" ]
-then
-	run linkchecker -a www/index.html
-fi
+# always true O_o
+# if [[ "$CHECKLINKS" -eq "true" ]]
+# then
+	# run linkchecker -a www/index.html
+# fi
 
 echo "Don't forget to test the jar with: java -jar www/dm-$VERSION.jar"
