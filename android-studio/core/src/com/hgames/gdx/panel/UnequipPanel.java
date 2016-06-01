@@ -24,7 +24,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public class UnequipPanel extends InGameButtonsPanel {
+public class UnequipPanel extends InGameMenu {
 
 	protected final IAnimateElement ae;
 	protected final Item toEquip;

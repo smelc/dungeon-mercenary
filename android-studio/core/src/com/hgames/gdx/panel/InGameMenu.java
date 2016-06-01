@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.GDXGame;
+import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -20,12 +21,12 @@ import squidpony.squidgrid.gui.gdx.GDXMarkup;
  * 
  * @author smelC
  */
-public abstract class InGameButtonsPanel extends TightTextMenu<Color> implements HPanel {
+public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel {
 
 	protected final GDXGame game;
 
-	protected InGameButtonsPanel(GDXGame game) {
-		super(new GDXMarkup(), game.getSerifFont());
+	protected InGameMenu(GDXGame game) {
+		super(new GDXMarkup(), game.getSerifFont(SerifFontUser.IN_GAME_MENU));
 		this.game = game;
 
 		this.xspacePadding = 0;

@@ -28,6 +28,7 @@ import com.hgames.gdx.screen.GameScreen.ScreenKind;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.KeysInterpretation;
+import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -471,9 +472,25 @@ public final class GDXGame extends Game<Color> {
 			statusPanel.setColorCenter(novel);
 	}
 
-	public BitmapFont getSerifFont() {
-		final int height = sizeManager.cellHeight;
-		return gameScreen.assetManager.getSerifFont(height);
+	public BitmapFont getSerifFont(SerifFontUser sfu) {
+		final int cellHeight = sizeManager.cellHeight;
+		switch (sfu) {
+		case INFO_PANEL:
+		case TEXT_PANEL:
+			return gameScreen.assetManager.getSerifFont(cellHeight);
+		case IN_GAME_MENU:
+			int size = (cellHeight * 4) / 3;
+			assert cellHeight <= size;
+			if (HPanelBuilder.LARGEST_FONT_SZ < size)
+				size = HPanelBuilder.LARGEST_FONT_SZ;
+			else {
+				if (size % 2 != 0)
+					size--;
+			}
+			assert size % 2 == 0;
+			return gameScreen.assetManager.getSerifFont(size);
+		}
+		throw Utils.newUnmatchedISE(sfu);
 	}
 
 	@Override
@@ -507,8 +524,8 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	protected void buildInfoPanel() {
 		final int panelPixelHeight = sizeManager.getInfoPanelPixelsHeight();
-		infoPanel = new InfoPanel<Color>(this, new GDXMarkup(), colorCenter, getSerifFont(),
-				panelPixelHeight);
+		infoPanel = new InfoPanel<Color>(this, new GDXMarkup(), colorCenter,
+				getSerifFont(SerifFontUser.INFO_PANEL), panelPixelHeight);
 		infoPanel.setHeight(panelPixelHeight);
 		infoPanel.setWidth(sizeManager.getInfoPanelPixelsWidth());
 		final Coord bl = sizeManager.getInfoPanelBottomLeft();

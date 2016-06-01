@@ -12,7 +12,7 @@ import com.hgames.gdx.panel.ChooseBoostRunicDestinationPanel;
 import com.hgames.gdx.panel.ConcreteTextPanel;
 import com.hgames.gdx.panel.HPanel;
 import com.hgames.gdx.panel.HPanel.PanelKind;
-import com.hgames.gdx.panel.InGameButtonsPanel;
+import com.hgames.gdx.panel.InGameMenu;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.ItemActionPanel;
 import com.hgames.gdx.panel.TightTextMenu;
@@ -136,7 +136,7 @@ public class MenusManager implements IGameMenusManager {
 		layoutExtraButtonsPanelAtMapTopWhat(new UnequipPanel(game, ae, i), true, true);
 	}
 
-	public void openMenuAtMapTopWhat(InGameButtonsPanel bp, boolean takeFocus, boolean left) {
+	public void openMenuAtMapTopWhat(InGameMenu bp, boolean takeFocus, boolean left) {
 		if (extraPanel != null) {
 			Global.errLog(SquidTags.LAYOUT,
 					"Unexpected state: adding a menu while there is only already. Recovering by removing the menu already there.");
@@ -240,7 +240,7 @@ public class MenusManager implements IGameMenusManager {
 	 *            {@link ButtonsPanel#putAll(boolean, boolean)} wasn't called
 	 *            yet.
 	 */
-	protected void layoutExtraButtonsPanelAtMapTopWhat(InGameButtonsPanel bp, boolean takeFocus,
+	protected void layoutExtraButtonsPanelAtMapTopWhat(InGameMenu bp, boolean takeFocus,
 			boolean left) {
 		extraPanel = bp;
 		final ScrollPane scrollPane = bp.getScrollPane();

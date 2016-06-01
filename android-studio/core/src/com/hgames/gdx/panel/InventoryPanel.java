@@ -25,7 +25,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public class InventoryPanel extends InGameButtonsPanel {
+public class InventoryPanel extends InGameMenu {
 
 	/** The player whose inventory is being open */
 	protected final IAnimateElement player;

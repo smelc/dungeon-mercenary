@@ -10,7 +10,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
 import com.hgames.gdx.panel.DescriptionPanel;
-import com.hgames.gdx.panel.InGameButtonsPanel;
+import com.hgames.gdx.panel.InGameMenu;
 import com.hgames.gdx.panel.StuffPanel;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
@@ -186,7 +186,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 				final int nbb = text.size();
 
 				/* Display the list of weapons */
-				final InGameButtonsPanel cbp = new StuffPanel(text, gdxGame) {
+				final InGameMenu cbp = new StuffPanel(text, gdxGame) {
 					@Override
 					protected void selectedButton(int i) {
 						final int j = i - 1;
@@ -264,7 +264,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 
 			final int csz = candidates.size();
 
-			final InGameButtonsPanel cpb = new StuffPanel(text, gdxGame) {
+			final InGameMenu cpb = new StuffPanel(text, gdxGame) {
 				@Override
 				protected void selectedButton(int i) {
 					final int j = i - 1;

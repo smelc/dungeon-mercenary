@@ -57,23 +57,9 @@ public class SizeManager implements Serializable {
 	/** The maximum size of the info panel */
 	private static final int INFO_PANEL_MAX_HEIGHT = 4;
 
-	/** Valid map cell size, by increasing sizes */
-	protected static final int[] VALID_MAP_CELL_SIZES;
-
 	private static final int MIN_MAP_CELL_SIZE = 12;
-	private static final int MAX_MAP_CELL_SIZE = 34;
 
 	private static final long serialVersionUID = -8873481519865783445L;
-
-	static {
-		final int diff = MAX_MAP_CELL_SIZE - MIN_MAP_CELL_SIZE;
-		VALID_MAP_CELL_SIZES = new int[diff / 2];
-		int now = MIN_MAP_CELL_SIZE;
-		for (int i = 0; i < VALID_MAP_CELL_SIZES.length; i++) {
-			VALID_MAP_CELL_SIZES[i] = now;
-			now += 2;
-		}
-	}
 
 	public SizeManager(Coord screenSize, int desiredMapCellSize) {
 		this(screenSize, desiredMapCellSize, 0);

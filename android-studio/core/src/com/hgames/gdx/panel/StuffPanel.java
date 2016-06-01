@@ -14,7 +14,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public abstract class StuffPanel extends InGameButtonsPanel {
+public abstract class StuffPanel extends InGameMenu {
 
 	protected StuffPanel(GDXGame game, /* @Nullable */ List<IColoredString<Color>> buttonTexts) {
 		super(game);

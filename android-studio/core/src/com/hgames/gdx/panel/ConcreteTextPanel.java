@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.HAssetManager;
 import com.hgames.gdx.HAssetManager.TextureKind;
+import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.color.HColorCenter;
 
@@ -51,8 +52,8 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 	}
 
 	public ConcreteTextPanel(GDXGame game, boolean stretchVertically) {
-		this(game.gameScreen.assetManager, game.getSizeManager(), game.getColorCenter(), game.getSerifFont(),
-				stretchVertically);
+		this(game.gameScreen.assetManager, game.getSizeManager(), game.getColorCenter(),
+				game.getSerifFont(SerifFontUser.TEXT_PANEL), stretchVertically);
 	}
 
 	public void init(GDXGame game, List<IColoredString<Color>> text) {

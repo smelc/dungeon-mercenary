@@ -89,7 +89,8 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 	 * @param markup
 	 *            An optional way to compute markup.
 	 * @param font
-	 *            The font to use. It cannot be {@code null}. be set later using
+	 *            The font to use. It cannot be {@code null}. If {@code markup}
+	 *            is non-{@code null}, markup will get enabled in {@code font}.
 	 */
 	public TightTextMenu(/* @Nullable */IMarkup<T> markup, final BitmapFont font) {
 		super(markup);
@@ -97,6 +98,8 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 			throw new NullPointerException(
 					"Font should not be null when building a " + getClass().getSimpleName());
 		this.font = font;
+		if (markup != null)
+			font.getData().markupEnabled |= true;
 		this.textActor = new Actor() {
 			@Override
 			public void draw(Batch batch, float parentAlpha) {

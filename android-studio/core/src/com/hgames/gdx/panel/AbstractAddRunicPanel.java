@@ -12,7 +12,7 @@ import com.hgames.shared.item.Item;
  * 
  * @author smelC
  */
-public abstract class AbstractAddRunicPanel extends InGameButtonsPanel {
+public abstract class AbstractAddRunicPanel extends InGameMenu {
 
 	protected final IAnimateElement player;
 	protected final IRunic toPut;
