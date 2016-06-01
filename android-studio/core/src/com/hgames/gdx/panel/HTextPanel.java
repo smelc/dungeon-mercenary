@@ -195,9 +195,7 @@ public class HTextPanel<T extends Color> {
 					}
 					case PAGE_DOWN:
 					case PAGE_UP:
-						final float scrollY = scrollPane.getScrollY();
-						final int mult = d.isDown() ? 1 : -1;
-						scrollPane.setScrollY(scrollY + mult * textActor.getHeight());
+						scrollPane.setScrollPercentY(d.isDown() ? 1 : 0);
 						return true;
 					}
 					throw new IllegalStateException(

@@ -14,6 +14,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -220,9 +221,12 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 						final float scrollY = scrollPane.getScrollY();
 						if (cycle.b)
 							/* Like PAGE_DOWN/PAGE_UP */
-							scrollPane.setScrollY(scrollY + (-mult * textActor.getHeight()));
+							scrollPane.setScrollPercentY(-mult);
 						else
-							scrollPane.setScrollY(scrollY + (scrollPane.getHeight() * 0.8f * mult));
+							/*
+							 * We wanna move exactly of the height of one item
+							 */
+							scrollPane.setScrollY(scrollY + (font.getData().lineHeight * mult));
 						result |= true;
 					}
 					break;
@@ -231,9 +235,7 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 				case PAGE_UP: {
 					final boolean up = !mk.isDown();
 					if (yScrolling) {
-						final float scrollY = scrollPane.getScrollY();
-						final int mult = up ? -1 : 1;
-						scrollPane.setScrollY(scrollY + (mult * textActor.getHeight()));
+						scrollPane.setScrollPercentY(up ? 0 : 1);
 						result |= true;
 					}
 					newFocus = findFullMoveFocusIndex(up);
@@ -241,12 +243,18 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 				}
 				}
 
-				if (focusColor == null || buttonsMarginColor != null || focusIndex < 0)
+				if (focusColor == null || buttonsMarginColor != null || focusIndex < 0) {
+					if (result)
+						displayChanged();
 					return result;
+				}
 
-				if (newFocus < 0)
+				if (newFocus < 0) {
 					/* Invalid */
+					if (result)
+						displayChanged();
 					return result;
+				}
 
 				/* Valid */
 				final int oldFocus = focusIndex;
@@ -254,13 +262,12 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 				if (0 == nbChildren) {
 					Global.errLog(Tags.MENUS, "Cannot switch focused button from " + oldFocus + " to "
 							+ focusIndex + ", because there are no children actors. This is a bug.");
-					return result;
 				} else {
 					if (oldFocus < nbChildren && focusIndex < nbChildren) {
 						/* Can do it */
 						focusIndex = newFocus;
 						displayChanged();
-						return true;
+						result |= true;
 					} else {
 						Global.errLog(Tags.MENUS,
 								"Cannot switch focused button from " + oldFocus + " to " + focusIndex
@@ -269,7 +276,53 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 						return result;
 					}
 				}
+				if (result)
+					displayChanged();
+				return result;
 			}
+		});
+
+		this.textActor.addListener(new InputListener() {
+
+			@Override
+			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				/* We want to receive touchUp */
+				return true;
+			}
+
+			@Override
+			public void touchUp(InputEvent event, float x, float y_, int pointer, int button) {
+				System.out.println("y_: " + y_);
+				final float y = y_ - scrollPane.getScrollY();
+				System.out.println("y: " + y);
+				final float fbuttonIndex = y / font.getData().lineHeight;
+				final int buttonIndex = MathUtils.round(fbuttonIndex);
+				System.out.println("buttonIndex: " + buttonIndex);
+				if (buttonIndex < 0)
+					Global.errLog(Tags.MENUS,
+							"Unexpected button index in " + TightTextMenu.class.getSimpleName() + ": "
+									+ buttonIndex + ". Skipping this event.");
+				final int nbb = buttons.size();
+				if (buttons.size() <= buttonIndex)
+					/*
+					 * Can happen if 'stretchVertically' was specified as
+					 * layout.
+					 */
+					return;
+				/*
+				 * Because I index buttons from top to bottom, but in libgdx, a
+				 * bigger y means more at the top.
+				 */
+				final int realIndex = (nbb - 1) - buttonIndex;
+				System.out.println("realIndex: " + realIndex);
+				/* Data is valid */
+				if (doNotBind != null && doNotBind.contains(realIndex))
+					return;
+				/* Callback is authorized. Let's do it. */
+				selectedButton(realIndex);
+				return;
+			}
+
 		});
 	}
 

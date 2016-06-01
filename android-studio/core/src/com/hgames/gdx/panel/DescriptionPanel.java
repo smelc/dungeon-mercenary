@@ -4,9 +4,9 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
-import com.hgames.gdx.input.UniformInputListener;
 import com.hgames.shared.color.IColor;
 
 import squidpony.panel.IColoredString;
@@ -22,12 +22,13 @@ public abstract class DescriptionPanel extends ConcreteTextPanel {
 
 		init(game, desc);
 
-		scrollPane.addListener(new UniformInputListener() {
+		scrollPane.addListener(new InputListener() {
 
-			boolean first = true;
+			private boolean first = true;
 
 			@Override
 			public boolean keyDown(InputEvent event, int keycode) {
+				/* We want to receive keyUp */
 				return true;
 			}
 
@@ -43,33 +44,27 @@ public abstract class DescriptionPanel extends ConcreteTextPanel {
 					return true;
 				}
 
-				return UIUtil.YMoveKind.of(keycode, vimShortcuts) == null ? super.keyUp(event, keycode)
-						: false;
+				if (UIUtil.YMoveKind.of(keycode, vimShortcuts) == null) {
+					/* Not a scroll request */
+					close();
+					return false;
+				} else
+					return true;
 			}
 
 			@Override
-			public boolean keyTyped(InputEvent event, char character) {
-				/*
-				 * If we should have called #doIt(), we would have done it keyUp
-				 */
-				return false;
+			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				/* We want to receive touchUp */
+				return true;
 			}
 
 			@Override
-			public boolean mouseMoved(InputEvent event, float x, float y) {
-				/* Don't do anything */
-				return false;
+			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+				close();
 			}
 
-			@Override
-			public boolean scrolled(InputEvent event, float x, float y, int amount) {
-				/* Don't do anything */
-				return false;
-			}
-
-			@Override
-			protected void doIt() {
-				/* Close this */
+			protected void close() {
+				/* Close this DescriptionPanel */
 				game.getMenusManager().closeAnyMenu();
 				atClosing();
 			}

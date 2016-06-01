@@ -127,7 +127,7 @@ public class InventoryPanel extends InGameMenu {
 			return;
 		} else if (csz < i) {
 			Global.errLog(Tags.MENUS, getClass().getSimpleName() + ": ignoring out of bounds button index: "
-					+ i + "Avoiding crash . Maximum index is " + (content.size() - 1));
+					+ i + " to avoid crashing. Maximum index is " + (content.size() - 1));
 			return;
 		}
 

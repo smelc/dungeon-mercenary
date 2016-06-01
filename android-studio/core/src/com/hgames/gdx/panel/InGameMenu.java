@@ -63,7 +63,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 
 	@Override
 	public final boolean isActing() {
-		return false;
+		return yScrolling;
 	}
 
 	@Override

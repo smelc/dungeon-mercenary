@@ -28,9 +28,6 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 
 	public final boolean stretchVertically;
 
-	/** Value is conservative */
-	public boolean hasYScrollBars = true;
-
 	public ConcreteTextPanel(HAssetManager ham, SizeManager szm, HColorCenter<Color> hcc,
 			BitmapFont serifFont, boolean stretchVertically) {
 		this(ham, szm.cellWidth, szm.cellHeight, hcc, serifFont, stretchVertically);
@@ -76,8 +73,6 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 
 	@Override
 	protected void yScrollingCallback(boolean required) {
-		this.hasYScrollBars = required;
-
 		super.yScrollingCallback(required);
 
 		if (!required) {

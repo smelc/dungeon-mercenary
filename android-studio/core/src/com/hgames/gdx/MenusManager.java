@@ -253,8 +253,6 @@ public class MenusManager implements IGameMenusManager {
 
 		bp.layout(maxWidth, maxHeight, false, false);
 
-		scrollPane.layout();
-
 		if (takeFocus) {
 			Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName()
 					+ "] Giving stage keyboard/scroll focus to " + scrollPane, false);
