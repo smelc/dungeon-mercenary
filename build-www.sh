@@ -2,24 +2,20 @@
 
 source common.sh
 
-SERVE="false"
-CHECKLINKS="false"
-NO_JAR="false"
-
 for arg in $@
 do
 	if [[ $arg == "--serve" ]]
 	then
 		echo "Recognizing argument: "$arg
-		SERVE="true"
+		SERVE="defined"
 	elif [[ $arg == '--checklinks' ]]
 	then
 		echo "Recognizing argument: "$arg
-		CHECKLINKS="true"
+		CHECKLINKS="defined"
 	elif [[ $arg == '--no-jar' ]]
 	then
 		echo "Recognizing argument: "$arg
-		NO_JAR="true"
+		NO_JAR="defined"
 	else
 		echo "Unrecognized argument: $arg"
 	fi
@@ -48,16 +44,23 @@ run cp com.hgames.shared/src/com/hgames/shared/messages/{I,English}Messages.java
 run tar -czf www/$TRANSLATION_SRC.tgz $TRANSLATION_SRC
 run rm -R $TRANSLATION_SRC
 
-if [[ ! "$NO_JAR" -eq "true" ]]
+if [[ -z "$NO_JAR" ]]
 then
-	run ./build-jar.sh
+	echo "./build-desktop.sh"
+	./build-desktop.sh || { echo "./build-desktop.sh failed. Exiting."; exit 1; }
+	STANDALONE_FILENAME="dm-$VERSION.jar"
+	echo "Put standalone jar at $HTML_DIR/$STANDALONE_FILENAME"
+	run cp $DM_JARS_DIR/$STANDALONE_OBF_JAR $HTML_DIR/$STANDALONE_FILENAME
+	WIN_FILENAME="dm-$VERSION-windows.zip"
+	run mv $WIN_FILENAME $HTML_DIR/.
+	echo "Put Windows executable at $HTML_DIR/$WIN_FILENAME"
 else
-	echo "Not building the jar, because --no-jar was given"
+	echo "Not building the desktop versions, because --no-jar was given"
 fi
 
 run ./build-www-no-game.sh
 
-if [[ "$SERVE" -eq "true" ]]
+if [[ ! -z "$SERVE" ]]
 then
 	run killall python3
 	cd $HTML_DIR
@@ -65,10 +68,9 @@ then
 	cd ..
 fi
 
-# always true O_o
-# if [[ "$CHECKLINKS" -eq "true" ]]
-# then
-	# run linkchecker -a www/index.html
-# fi
+if [[ ! -z "$CHECKLINKS" ]]
+then
+	run linkchecker -a www/index.html
+fi
 
-echo "Don't forget to test the jar with: java -jar www/dm-$VERSION.jar"
+echo "Don't forget to test the standalone jar with: java -jar www/dm-$VERSION.jar"

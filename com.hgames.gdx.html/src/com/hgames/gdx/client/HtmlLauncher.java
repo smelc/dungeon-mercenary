@@ -72,7 +72,7 @@ public class HtmlLauncher extends GwtApplication {
 				setupResizeHook();
 			}
 		});
-		return new GdxApplicationAdapter(ipd);
+		return new GdxApplicationAdapter(ipd, new String[0]);
 	}
 
 	void scaleCanvas() {

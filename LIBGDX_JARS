@@ -1,0 +1,4 @@
+com.hgames.gdx/gdx.jar
+com.hgames.gdx.desktop/gdx-backend-lwjgl-natives.jar
+com.hgames.gdx.desktop/gdx-backend-lwjgl.jar
+com.hgames.gdx.desktop/gdx-natives.jar

@@ -19,22 +19,29 @@ public class DesktopLauncher {
 	 */
 	@SuppressWarnings("unused")
 	public static void main(String[] arg) {
-		LwjglApplicationConfiguration config = new LwjglApplicationConfiguration();
-		config.title = "Dungeon Mercenary";
+		try {
+			final String title = "Dungeon Mercenary";
+			System.out.println(title + "'s desktop main is starting.");
 
-		config.addIcon("assets/at-icon-16x16.png", FileType.Internal);
-		config.addIcon("assets/dm-icon-32x32.png", FileType.Internal);
-		config.addIcon("assets/dm-icon-128x128.png", FileType.Internal);
+			LwjglApplicationConfiguration config = new LwjglApplicationConfiguration();
+			config.title = title;
 
-		// /* 16/9 */
-		// config.width = 1024;
-		// config.height = 900 / 2;
+			config.addIcon("at-icon-16x16.png", FileType.Internal);
+			config.addIcon("dm-icon-32x32.png", FileType.Internal);
+			config.addIcon("dm-icon-128x128.png", FileType.Internal);
 
-		/* Nexus 4/2 */
-		// config.width = 768 / 2;
-		// config.height = 1280 / 2;
-		final IPlatformDependent ipd = new AndroidOrDesktopPlatformDependent("dm");
-		new LwjglApplication(new GdxApplicationAdapter(ipd), config);
+			// /* 16/9 */
+			// config.width = 1024;
+			// config.height = 900 / 2;
+
+			/* Nexus 4/2 */
+			// config.width = 768 / 2;
+			// config.height = 1280 / 2;
+			final IPlatformDependent ipd = new AndroidOrDesktopPlatformDependent("dm");
+			new LwjglApplication(new GdxApplicationAdapter(ipd, arg), config);
+		} catch (Throwable e) {
+			e.printStackTrace();
+		}
 	}
 
 }

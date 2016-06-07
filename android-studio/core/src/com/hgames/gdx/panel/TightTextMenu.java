@@ -298,10 +298,12 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 				final float fbuttonIndex = y / font.getData().lineHeight;
 				final int buttonIndex = MathUtils.round(fbuttonIndex);
 				System.out.println("buttonIndex: " + buttonIndex);
-				if (buttonIndex < 0)
+				if (buttonIndex < 0) {
 					Global.errLog(Tags.MENUS,
 							"Unexpected button index in " + TightTextMenu.class.getSimpleName() + ": "
 									+ buttonIndex + ". Skipping this event.");
+					return;
+				}
 				final int nbb = buttons.size();
 				if (buttons.size() <= buttonIndex)
 					/*

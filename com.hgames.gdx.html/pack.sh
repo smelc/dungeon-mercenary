@@ -1,5 +1,7 @@
 #!/bin/bash
 
+# This script populates directory 'pack'
+
 function run () {
     echo "$@"
     "$@"

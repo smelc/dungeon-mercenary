@@ -297,4 +297,15 @@ public class Utils {
 		}
 
 	}
+
+	public static String toString(String[] args) {
+		final StringBuilder result = new StringBuilder(args.length * 8);
+		for (int i = 0; i < args.length; i++) {
+			result.append(args[i]);
+			if (i < args.length - 1)
+				result.append(" ");
+		}
+		return result.toString();
+	}
+
 }

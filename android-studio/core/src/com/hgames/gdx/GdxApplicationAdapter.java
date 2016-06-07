@@ -39,7 +39,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	protected boolean initialRender = true;
 
-	public GdxApplicationAdapter(IPlatformDependent ipd) {
+	public GdxApplicationAdapter(IPlatformDependent ipd, String[] commandLine) {
 		this.ipd = ipd;
 		this.assetManager = new HAssetManager();
 
@@ -49,10 +49,25 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		Global.logger = new Global.ILogger() {
 			@Override
 			public void log(String tag, String message, boolean err) {
-				if (err)
-					Gdx.app.error(tag, message);
-				else
-					Gdx.app.log(tag, message);
+				if (err) {
+					if (Gdx.app == null)
+						/*
+						 * Happens on Windows, on packr-generated .exe, during
+						 * initialization
+						 */
+						System.err.println(message);
+					else
+						Gdx.app.error(tag, message);
+				} else {
+					if (Gdx.app == null)
+						/*
+						 * Happens on Windows, on packr-generated .exe, during
+						 * initialization
+						 */
+						System.out.println(message);
+					else
+						Gdx.app.log(tag, message);
+				}
 			}
 
 			@Override
@@ -62,6 +77,9 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		};
 
 		this.ipb = new HPanelBuilder(colorCenter, assetManager);
+
+		if (0 < commandLine.length)
+			Global.log(Tags.LIFE_CYCLE, "Command line parameters: " + Utils.toString(commandLine), false);
 	}
 
 	@Override

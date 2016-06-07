@@ -47,3 +47,7 @@ www/hgames-translate.tgz
 itch-build/*
 butler
 gamejolt-build/*
+packr-zulu-win64.json.bak
+pgconfig.pro.bak
+zulu8.15.0.1-jdk8.0.92-win_x64.zip
+packr.jar

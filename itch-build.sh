@@ -37,9 +37,10 @@ then
 	run cp www/dm-$VERSION.jar $JAR_DIR/.
 else
 	run pushd $ITCH_BUILD_DIR/dm
-	run zip -r dm.zip .
+	run zip -r dm.zip . > /dev/null
 	run popd
 	run mv $ITCH_BUILD_DIR/dm/dm.zip $ITCH_BUILD_DIR
+	echo "Generated $ITCH_BUILD_DIR/dm.zip"
 	# $ITCH_BUILD_DIR/dm.zip contains the game
 	run rm $ITCH_BUILD_DIR/dm -rf
 fi
@@ -48,3 +49,4 @@ run gpp -DITCH=true -DVERSION=$VERSION -H www-src/middle.markdown -o $ITCH_BUILD
 run pandoc -o $ITCH_BUILD_DIR/index.html $ITCH_BUILD_DIR/middle.gpp.markdown
 # $ITCH_BUILD_DIR/index.html contains the html for itch
 run rm $ITCH_BUILD_DIR/middle.gpp.markdown
+echo "Generated $ITCH_BUILD_DIR/index.html" 
