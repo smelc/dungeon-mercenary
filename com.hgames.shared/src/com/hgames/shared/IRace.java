@@ -50,15 +50,19 @@ public interface IRace extends Serializable {
 
 	public static final double BASE_SIGHT_DISTANCE = 8;
 
+	public static final int BASE_DASH_DISTANCE = 2;
+
 	public static final IRace DOG = new RaceBuilder("dog").setDelay(BASE_DELAY / 2)
 			.setIntelligence(Intelligence.DUMB).build();
 	public static final IRace DRAGON = new RaceBuilder("dragon").setIntelligence(Intelligence.SMART)
 			.setDelay((BASE_DELAY / 3) * 2).setWeakness(RunicKind.DRAGON_SLAYING).build();
 	public static final IRace DUMB_UNDEAD = new RaceBuilder("dumb undead").setIntelligence(Intelligence.DUMB)
 			.setUndead().setWeakness(RunicKind.UNDEAD_SLAYING).build();
-	public static final IRace DWARF = new RaceBuilder("dwarf").build();
+	public static final IRace DWARF = new RaceBuilder("dwarf").setDashDistance(BASE_DASH_DISTANCE - 1)
+			.build();
 	public static final IRace ELF = new RaceBuilder("elf").setDelay(BASE_DELAY - 10)
-			.setSightDistance(BASE_SIGHT_DISTANCE + 2).setIntelligence(Intelligence.SMART).build();
+			.setSightDistance(BASE_SIGHT_DISTANCE + 2).setDashDistance(BASE_DASH_DISTANCE + 1)
+			.setIntelligence(Intelligence.SMART).build();
 	public static final IRace GOBLIN_OR_ORC = new RaceBuilder("goblin").setIntelligence(Intelligence.SMART)
 			.setWeakness(RunicKind.ORC_N_GOBS_SLAYING).build();
 	public static final IRace GOLEM = new RaceBuilder("golem").setDelay(BASE_DELAY * 2)
@@ -81,6 +85,7 @@ public interface IRace extends Serializable {
 		protected final int delay;
 		protected final String name;
 		protected final double sightDistance;
+		protected final int dashDistance;
 		protected final Intelligence intelligence;
 		protected final/* @Nullable */RunicKind weakness;
 		protected final/* @Nullable */EnumSet<RunicKind> immunities;
@@ -88,12 +93,13 @@ public interface IRace extends Serializable {
 
 		private static final long serialVersionUID = 1946018543836478089L;
 
-		Impl(String name, int delay, double sightDistance, Intelligence intelligence,
+		Impl(String name, int delay, double sightDistance, int dashDistance, Intelligence intelligence,
 				/* @Nullable */ RunicKind weakness, /* @Nullable */EnumSet<RunicKind> immunities,
 				boolean undead) {
 			this.delay = delay;
 			this.name = name;
 			this.sightDistance = sightDistance;
+			this.dashDistance = dashDistance;
 			this.intelligence = intelligence;
 			this.weakness = weakness;
 			this.immunities = immunities;
@@ -156,6 +162,7 @@ public interface IRace extends Serializable {
 
 		protected int delay = BASE_DELAY;
 		protected double sightDistance = BASE_SIGHT_DISTANCE;
+		protected int dashDistance = BASE_DASH_DISTANCE;
 		protected/* @Nullable */RunicKind weakness = null;
 		protected Intelligence intelligence = Intelligence.NORMAL;
 		protected/* @Nullable */EnumSet<RunicKind> immunities = null;
@@ -173,6 +180,11 @@ public interface IRace extends Serializable {
 
 		RaceBuilder setSightDistance(double f) {
 			this.sightDistance = f;
+			return this;
+		}
+
+		RaceBuilder setDashDistance(int f) {
+			this.dashDistance = f;
 			return this;
 		}
 
@@ -201,7 +213,8 @@ public interface IRace extends Serializable {
 		}
 
 		IRace build() {
-			return new IRace.Impl(name, delay, sightDistance, intelligence, weakness, immunities, undead);
+			return new IRace.Impl(name, delay, sightDistance, dashDistance, intelligence, weakness,
+					immunities, undead);
 		}
 
 	}

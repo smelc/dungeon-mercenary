@@ -8,6 +8,7 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.scheduling.Scheduler;
 
 import squidpony.panel.IColoredString;
@@ -91,10 +92,12 @@ public interface IGame<T> {
 	 * @param element
 	 *            The player/monster that wanna move.
 	 * @param d
+	 * @param moption
+	 *            The move's option. {@code null} to denote none.
 	 * @return Whether the move could be resolved. If {@code false} it means
 	 *         {@code element} did not consume its turn.
 	 */
-	public boolean tryMove(IAnimateElement element, Direction d);
+	public boolean tryMove(IAnimateElement element, Direction d, MoveOption moption);
 
 	/**
 	 * Calls {@link IAttackSolver#solve()} (if asked) on {@code ias} and do

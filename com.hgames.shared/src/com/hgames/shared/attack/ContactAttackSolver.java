@@ -9,6 +9,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttacker.AttackerKind;
 import com.hgames.shared.attack.LightningSolver.LightningTrigger;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
@@ -18,6 +19,7 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.IWeapon;
+import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Shield;
@@ -25,6 +27,7 @@ import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.MKind;
+import com.hgames.shared.move.MoveOption;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -39,6 +42,7 @@ import squidpony.squidmath.RNG;
 public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElement> {
 
 	protected final IGame<T> game;
+	protected final /* @Nullable */ MoveOption moption;
 
 	protected final IAnimateElement attacked;
 
@@ -57,16 +61,18 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 * @param attacker
 	 * @param attacked
 	 */
-	public ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked) {
-		this(game, attacker, attacked, true);
+	public ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked,
+			/* @Nullable */ MoveOption moption) {
+		this(game, attacker, attacked, true, moption);
 	}
 
 	@SuppressWarnings("unchecked")
 	private ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked,
-			boolean root) {
+			boolean root, /* @Nullable */ MoveOption moption) {
 		super(game, (Level<T>) attacker.getLevel(), attacker);
 		assert attacker.getLevel() == attacked.getLevel();
 		this.game = game;
+		this.moption = moption;
 		this.attacked = attacked;
 		this.root = root;
 	}
@@ -153,9 +159,11 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 		final Attributes attackerAttrs = attacker.getAttributes();
 
+		final IWeapon dealer = first ? getFirstWeapon(attacker) : getSecondWeapon(attacker);
+
 		final boolean hits;
 		if (attackedAttrs.isParalyzed())
-			/* Death is on the way */
+			/* Attacked element is paralyzed: auto hit */
 			hits = true;
 		else if (!attackerAttrs.discovered) {
 			/* A ninja attacks you while being hidden: he automatically hits */
@@ -164,8 +172,10 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			/* That discovers him */
 			attackerAttrs.discovered = true;
 			hits = true;
+		} else if (moption != null && moption.special && specialApplies(dealer)
+				&& detail.nextInt(101) <= getSpecialLikeliness(dealer)) {
+			hits = true;
 		} else {
-			final IWeapon dealer = first ? getFirstWeapon(attacker) : getSecondWeapon(attacker);
 			final float accuracy = getAccuracy(attacker, dealer, first, attacked);
 			final float fstParrydMod = getHitModifier(getParryBonus(attacked, true));
 			final float sndParrydMod = getHitModifier(getParryBonus(attacked, false));
@@ -214,6 +224,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			}
 		}
 		return hits;
+
 	}
 
 	/**
@@ -230,6 +241,38 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 */
 	protected void dealDamage(RNG detail, /* @Nullable */IWeapon w) {
 		final Trigger trigger = Trigger.WEAPON;
+
+		if (w != null && moption != null && moption.special) {
+			/* The special capacity triggers */
+			switch (w.getWeaponKind()) {
+			case DAGGER:
+				if (specialApplies(w)) {
+					genericSpecialApplication();
+					/* Triggers */
+					attacked.kill();
+					addKill(attacked);
+					final HColorCenter<T> hcc = game.getColorCenter();
+					final T redish = hcc.getMessagesRedish();
+					game.writeInInfoPanel(game.getGlobal().messages.slitThroatOf(attacker, attacked), redish);
+					/* Previous message will suffice */
+					doNotTellKill.add(attacked);
+					/* Record animation */
+					addAnimation(new IAnimation.Tint(attacked.getLevel(), 1, attacked.toCoord(),
+							hcc.toIColor(redish)));
+					return;
+				}
+				break;
+			case AXE:
+			case FALCHION:
+			case GREAT_AXE:
+			case HAMMER:
+			case MONSTER_ONLY:
+			case SWORD:
+			case WARHAMMER:
+				/* No special */
+				break;
+			}
+		}
 
 		handleQuietus(Item.Util.getLevel(w, RunicKind.QUIETUS), detail, trigger);
 		if (attacked.isDead())
@@ -421,6 +464,20 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		return diff - 1;
 	}
 
+	public static int getSpecialLikeliness(/* @Nullable */ IWeapon w) {
+		if (w == null)
+			/* Fists */
+			return 0;
+		else {
+			final WeaponKind wk = w.getWeaponKind();
+			final int vanilla = w.getVanillaLevel();
+			int result = wk.getSpecialLikeness();
+			if (0 < vanilla)
+				result += vanilla * wk.getSpecialIncreasePerVanillaLevel();
+			return Math.min(result, 100);
+		}
+	}
+
 	@SuppressWarnings("deprecation")
 	protected int getBaseDamage(RNG detail, /* @Nullable */IWeapon w) {
 		if (w == null)
@@ -550,7 +607,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			addAnimation(new IAnimation.Oriented(attacker.getLevel(), 0f, AnimationKind.ORIENTED, attacker,
 					attacked, level));
 
-			/* The qietus message will suffice */
+			/* The quietus message will suffice */
 			doNotTellKill.add(hit);
 
 			final Global global = game.getGlobal();
@@ -879,7 +936,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 				assert toAttack != null;
 				assert toAttack != attacked;
 				/* Giving 'false' avoids infinite recursion */
-				final IAttackSolver<T> ias = new ContactAttackSolver<T>(game, attacker, toAttack, false);
+				final IAttackSolver<T> ias = new ContactAttackSolver<T>(game, attacker, toAttack, false,
+						moption);
 				ias.solve();
 				ias.pourInto(this);
 				continue;
@@ -887,6 +945,35 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 				continue;
 			}
 			throw Utils.newUnmatchedISE(sge.getKind());
+		}
+	}
+
+	private void genericSpecialApplication() {
+		attacker.getAttributes().addTemporaryEffect(TemporaryEffectKind.SPECIAL_ATTACK, -1);
+	}
+
+	private boolean specialApplies(/* @Nullable */IWeapon w) {
+		if (w == null)
+			return false;
+		else {
+			switch (w.getWeaponKind()) {
+			case AXE:
+			case FALCHION:
+			case GREAT_AXE:
+			case HAMMER:
+			case MONSTER_ONLY:
+			case SWORD:
+			case WARHAMMER:
+				return false;
+			case DAGGER:
+				if (!attacked.getMonsterKind().hasThroat())
+					return false;
+				if (attacker.getAttributes().hasEffect(TemporaryEffectKind.SPECIAL_ATTACK))
+					/* Cooldowning */
+					return false;
+				return true;
+			}
+			throw Utils.newUnmatchedISE(w.getWeaponKind());
 		}
 	}
 

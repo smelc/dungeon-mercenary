@@ -263,4 +263,32 @@ public enum MKind {
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
+
+	public boolean hasThroat() {
+		switch (this) {
+		case BLACK_SPIDER:
+		case PINK_SPIDER:
+		case RAT:
+		case RAT_LEADER:
+		case WHITE_SPIDER:
+			return false;
+		case BLUE_BABY_DRAGON:
+		case CHAOS_DOG:
+		case GOBLIN:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GREEN_BABY_DRAGON:
+		case KOBOLD:
+		case MUD_GOLEM:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PLAYER:
+		case SKELETON:
+		case URUK_HAI:
+			return true;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
 }

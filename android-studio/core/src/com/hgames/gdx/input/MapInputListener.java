@@ -174,7 +174,7 @@ public class MapInputListener extends InputListener {
 			/* Should not happen */
 			return;
 		else
-			game.tryMove(player, d);
+			game.tryMove(player, d, GameInputProcessor.getMoveOption());
 	}
 
 	@Override

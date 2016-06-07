@@ -566,7 +566,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	protected boolean tryMove(Direction d) {
-		final boolean res = game.tryMove(monster, d);
+		final boolean res = game.tryMove(monster, d, null);
 		final Global global = game.getGlobal();
 		assert global != null;
 		if (res) {

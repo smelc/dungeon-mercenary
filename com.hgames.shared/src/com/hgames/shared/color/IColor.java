@@ -52,6 +52,8 @@ public interface IColor extends Serializable {
 		public static final IColor GREEN = new IColor.Impl(0, 255, 0);
 		public static final IColor WHITE = new IColor.Impl(255, 255, 255);
 
+		public static final IColor MESSAGES_REDISH = new IColor.Impl(207, 56, 56);
+
 		/**
 		 * An opaque color.
 		 * 

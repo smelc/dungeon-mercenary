@@ -101,7 +101,8 @@ public interface IMessages {
 	public String worn();
 
 	/**
-	 * @return The string put on the right of a worn item when it is being cursed.
+	 * @return The string put on the right of a worn item when it is being
+	 *         cursed.
 	 */
 	public String cursed();
 
@@ -282,6 +283,8 @@ public interface IMessages {
 	public String youCannotUnequipNorDrop(Item i);
 
 	public String youWield(IWeapon item, boolean rightHand);
+
+	public String slitThroatOf(IAnimateElement attacker, IAnimateElement attacked);
 
 	public String youPut(IArmor item);
 
@@ -537,8 +540,8 @@ public interface IMessages {
 
 	/**
 	 * @param kind
-	 * @return A string of the form "howMany foo runic(s)" where "foo" corresponds to
-	 *         {@code kind}.
+	 * @return A string of the form "howMany foo runic(s)" where "foo"
+	 *         corresponds to {@code kind}.
 	 */
 	public String someRunic(int howMany, IRunic.RunicKind kind);
 

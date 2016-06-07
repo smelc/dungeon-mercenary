@@ -95,6 +95,40 @@ public interface IWeapon extends Item, ItemWithRunics {
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		public int getSpecialLikeness() {
+			switch (this) {
+			case AXE:
+			case GREAT_AXE:
+			case HAMMER:
+			case WARHAMMER:
+			case MONSTER_ONLY:
+				return 0;
+			case DAGGER:
+				return 20;
+			case FALCHION:
+				return 0;
+			case SWORD:
+				return 0; // 100;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getSpecialIncreasePerVanillaLevel() {
+			switch (this) {
+			case AXE:
+			case FALCHION:
+			case GREAT_AXE:
+			case HAMMER:
+			case MONSTER_ONLY:
+			case SWORD:
+			case WARHAMMER:
+				return 0;
+			case DAGGER:
+				return 4;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
 		public boolean isAxe() {
 			switch (this) {
 			case AXE:

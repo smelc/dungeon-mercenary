@@ -213,7 +213,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.actionPanelBorderColor = get(IDescriptions.Skeleton.DAMAGES);
 			this.actionPanelBackgroundColor = get(35, 35, 35, 230);
 
-			this.messagesRedish = get(207, 56, 56);
+			this.messagesRedish = get(IColor.Impl.MESSAGES_REDISH);
 
 			this.leader = get(163, 0, 0);
 

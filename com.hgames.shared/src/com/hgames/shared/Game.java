@@ -36,6 +36,7 @@ import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
+import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.player.KillList;
@@ -109,7 +110,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		{
 			if (save == null)
-				this.players.add(Players.createPlayer(IRace.DWARF, "tchoubitchou", 0, 0, Team.PLAYER));
+				this.players.add(Players.createPlayer(IRace.HUMAN, "tchoubitchou", 0, 0, Team.PLAYER));
 			else
 				this.players.addAll(save.players);
 
@@ -187,7 +188,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * {@code GDXGame.tryMove(element, d)} instead
 	 */
 	@Override
-	public boolean tryMove(IAnimateElement element, Direction d) {
+	public boolean tryMove(IAnimateElement element, Direction d, MoveOption moption) {
 		if (!toSchedule.contains(element.getLevel())) {
 			/* FIXME CH. This should be an assertion. */
 			Global.errLog(Tags.GAME,
@@ -198,10 +199,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		final IMoveResolution imr = element.getLevel().canGo(global.messages, element, d, global.detailRNG);
 		final boolean player = element.isPlayer();
-
-		if (imr.getKind().isBump())
-			/* To avoid doing it in many cases below */
-			IAnimateElement.Util.stopCharge(element);
 
 		switch (imr.getKind()) {
 		case BUMP_ANIMATE:
@@ -221,7 +218,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				 * This call may move 'bumpedInto' (if 'element' has a weapon of
 				 * force for example).
 				 */
-				resolve(new ContactAttackSolver<T>(this, element, bumpedInto), true, false);
+				resolve(new ContactAttackSolver<T>(this, element, bumpedInto, moption), true, false);
 				return true;
 			}
 		case BUMP_CLOSED_DOOR: {

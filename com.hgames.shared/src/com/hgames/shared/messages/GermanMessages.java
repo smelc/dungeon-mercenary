@@ -1656,6 +1656,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Gift";
 			case PROTECTION:
 				return "Schutz";
+			case SPECIAL_ATTACK:
+				return super.presentEffectKind(tek);
 			case TELEPATHY:
 				return "Telepathie";
 		}

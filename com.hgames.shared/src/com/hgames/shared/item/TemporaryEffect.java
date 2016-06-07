@@ -96,7 +96,7 @@ public class TemporaryEffect implements Serializable {
 	 * @author smelC
 	 */
 	public static enum TemporaryEffectKind {
-		BLOOD_LUST, FURY, MONOCHROMATISM, ON_FIRE, PARALYSIS, PROTECTION, POISON, TELEPATHY;
+		BLOOD_LUST, FURY, MONOCHROMATISM, ON_FIRE, PARALYSIS, PROTECTION, POISON, SPECIAL_ATTACK, TELEPATHY;
 
 		public int getDuration() {
 			switch (this) {
@@ -104,6 +104,8 @@ public class TemporaryEffect implements Serializable {
 				return 10;
 			case MONOCHROMATISM:
 				return 20;
+			case SPECIAL_ATTACK:
+				return 5;
 			case TELEPATHY:
 				return 50;
 			case BLOOD_LUST:
@@ -127,6 +129,7 @@ public class TemporaryEffect implements Serializable {
 			case TELEPATHY:
 			case ON_FIRE:
 			case PROTECTION:
+			case SPECIAL_ATTACK:
 				return false;
 			}
 			throw Utils.newUnmatchedISE(this);
@@ -161,6 +164,9 @@ public class TemporaryEffect implements Serializable {
 				break;
 			case TELEPATHY:
 				base = PotionKind.TELEPATHY.toIColor();
+				break;
+			case SPECIAL_ATTACK:
+				base = IColor.Impl.MESSAGES_REDISH;
 				break;
 			}
 

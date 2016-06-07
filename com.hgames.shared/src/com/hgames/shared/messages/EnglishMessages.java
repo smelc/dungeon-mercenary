@@ -397,6 +397,28 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String slitThroatOf(IAnimateElement attacker, IAnimateElement attacked) {
+		final StringBuilder result = new StringBuilder();
+		if (attacker.isPlayer())
+			result.append("You slit");
+		else {
+			result.append("The ");
+			result.append(presentMonsterKind(attacker.getMonsterKind()));
+			result.append(" slits");
+		}
+		result.append(" ");
+		if (attacked.isPlayer())
+			result.append("your throat");
+		else {
+			result.append("the ");
+			result.append(presentMonsterKind(attacked.getMonsterKind()));
+			result.append("'s throat");
+		}
+		result.append("!");
+		return result.toString();
+	}
+
+	@Override
 	public String youPut(IArmor item) {
 		return "You put the " + en_presentArmorKind(item.getArmorKind()) + " on.";
 	}
@@ -1548,6 +1570,8 @@ public class EnglishMessages implements IMessages {
 			return "poison";
 		case PROTECTION:
 			return "protection";
+		case SPECIAL_ATTACK:
+			return "special attack";
 		case TELEPATHY:
 			return "telepathy";
 		}

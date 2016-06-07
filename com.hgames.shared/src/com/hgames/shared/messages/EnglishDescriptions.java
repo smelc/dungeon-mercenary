@@ -523,6 +523,35 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(".", null);
 			}
 			buf.append(" ", null);
+			if (0 < ContactAttackSolver.getSpecialLikeliness(w)) {
+				buf.append("Its special attack has ", null);
+				final int total = ContactAttackSolver.getSpecialLikeliness(w);
+				buf.append(total + "%", POSITIVE);
+				buf.append(" chance to trigger", null);
+				if (0 < vanillaLevel && 0 < w.getWeaponKind().getSpecialIncreasePerVanillaLevel()) {
+					buf.append(" (boost contributes ", null);
+					final int boostContribution = total - w.getWeaponKind().getSpecialLikeness();
+					buf.append(boostContribution + "%", POSITIVE);
+					buf.append(")", null);
+				}
+				buf.append(".", null);
+				buf.append(" When it triggers, ", null);
+				switch (w.getWeaponKind()) {
+				case DAGGER:
+					buf.append("the attacker is instantly killed", POSITIVE);
+					buf.append("!", null);
+					break;
+				case AXE:
+				case FALCHION:
+				case GREAT_AXE:
+				case HAMMER:
+				case MONSTER_ONLY:
+				case SWORD:
+				case WARHAMMER:
+					break;
+				}
+				buf.append(" ", null);
+			}
 			describeVanillaBoost(w, buf, true);
 		}
 		if (w.isCursed()) {
@@ -629,8 +658,10 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			nextMin = clone.getMinDamage();
 		}
 		final int min = w.getMinDamage();
-		final String kind = messages.en_presentWeaponKind(w.getWeaponKind());
+		final WeaponKind wk = w.getWeaponKind();
+		final String kind = messages.en_presentWeaponKind(wk);
 		final String pronom = thisOrIt ? ("this " + kind) : "it";
+		final boolean special = 0 < wk.getSpecialIncreasePerVanillaLevel();
 		if (min < nextMin) {
 			buf.append(" Boosting " + pronom + " would provide ", null);
 			buf.append('+', DAMAGES);
@@ -639,14 +670,28 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			final int parry = w.getParry();
 			/* rhs: handle negative enchantments */
 			if (0 < parry && 0 < totalDefense + 1) {
-				buf.append(" and reduce hit probability by ", null);
+				if (special)
+					buf.append(", ", null);
+				else
+					buf.append(" and ", null);
+				buf.append("reduce hit probability by ", null);
 				buf.appendInt(getHitProbaReduction(totalDefense + 1), PROTECTION);
 				buf.append('%', PROTECTION);
+				if (special)
+					buf.append(",", null);
 			}
+			if (special)
+				buf.append(" and ", null);
 		} else {
 			buf.append(" Boosting " + pronom + " would provide ", null);
 			buf.append("no extra damage", NEGATIVE);
 			buf.append(" because it is too damaged", null);
+			if (special)
+				buf.append(", but ", null);
+		}
+		if (special) {
+			buf.append("it would increase special attack's probability by ", null);
+			buf.append(wk.getSpecialIncreasePerVanillaLevel() + "%", POSITIVE);
 		}
 		buf.append(".", null);
 	}

@@ -37,6 +37,7 @@ import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.Save;
@@ -277,7 +278,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public boolean tryMove(IAnimateElement e, Direction d) {
+	public boolean tryMove(IAnimateElement e, Direction d, MoveOption option) {
 		final boolean player = e.isPlayer();
 
 		if (player)
@@ -288,7 +289,7 @@ public final class GDXGame extends Game<Color> {
 		 * example the 'add runics' menu).
 		 */
 
-		final boolean consume = super.tryMove(e, d);
+		final boolean consume = super.tryMove(e, d, option);
 
 		if (player && consume)
 			/* This method checks if 'player' is dead */

@@ -128,10 +128,13 @@ public class AnimationsPerformer {
 			target = a.target.toCoord();
 			if (!source.isAdjacent(target))
 				return;
-			final int strength = a.strength;
+			/*
+			 * Ignore a.strength: intended. ExplosionAOE isn't looking good for
+			 * strength >= 2.
+			 */
 			final Direction d = source.toGoTo(target);
 			/* A copy, to be mutable for #filterWalls */
-			application = new IAOE.ExplosionAOE(target, d, strength < 2 ? strength : 2).effect();
+			application = new IAOE.ExplosionAOE(target, d, 1).effect();
 			filterWalls(level, application);
 			tinter = cc.get(IRunic.RunicKind.QUIETUS.getColor());
 			break;

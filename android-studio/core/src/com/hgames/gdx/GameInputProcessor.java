@@ -1,12 +1,15 @@
 package com.hgames.gdx;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Tags;
+import com.hgames.shared.move.MoveOption;
 
 import squidpony.squidgrid.Direction;
 
@@ -244,7 +247,7 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	private void handleDirection(Direction d) {
-		game.tryMove(game.getPlayerWhoseTurnIsNext(), d);
+		game.tryMove(game.getPlayerWhoseTurnIsNext(), d, getMoveOption());
 		assert game.isPlayerTurn();
 	}
 
@@ -285,6 +288,14 @@ public class GameInputProcessor implements InputProcessor {
 		default:
 			return null;
 		}
+	}
+
+	public static /* @Nullable */ MoveOption getMoveOption() {
+		final boolean dash = Gdx.input.isKeyPressed(Keys.SHIFT_LEFT)
+				|| Gdx.input.isKeyPressed(Keys.SHIFT_RIGHT);
+		final boolean special = Gdx.input.isKeyPressed(Keys.ALT_LEFT)
+				|| Gdx.input.isKeyPressed(Keys.ALT_RIGHT);
+		return MoveOption.of(dash, special);
 	}
 
 	public static void handleNotPlayerTurn(Game<?> game) {

@@ -31,7 +31,6 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
-import com.hgames.shared.player.PlayerAIState;
 import com.hgames.shared.team.Team;
 
 /**
@@ -120,18 +119,6 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	 * @author smelC
 	 */
 	public static class Util {
-
-		/**
-		 * Stops {@code ae}'s charge, if relevant.
-		 * 
-		 * @param ae
-		 */
-		public static void stopCharge(IAnimateElement ae) {
-			if (ae.isPlayer() && !ae.isDead()) {
-				final PlayerAIState pas = (PlayerAIState) ae.getAIState();
-				pas.stopCharge();
-			}
-		}
 
 		public static int getFuryLevel(IAnimateElement ae) {
 			final Attributes attrs = ae.getAttributes();

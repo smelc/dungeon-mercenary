@@ -146,8 +146,7 @@ public class StepEffect implements Serializable {
 			final Coord aec = ae.toCoord();
 			if (aec.isAdjacent(cdest)) {
 				pas.recordMove(aec.toGoTo(cdest));
-			} else
-				pas.stopCharge();
+			}
 
 			/* See if you can't wake up nearby monsters */
 			final int width = map.length;
