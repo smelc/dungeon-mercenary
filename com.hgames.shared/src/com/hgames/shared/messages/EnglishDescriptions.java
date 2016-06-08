@@ -465,7 +465,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" at once!", null);
 			break;
 		case DAGGER:
-			buf.append(" is no more than a big knife. Good for chopping rats, but orcs will laugh at you...",
+			buf.append(" is a thin sharp knife.",
 					null);
 			break;
 		case FALCHION:
@@ -538,7 +538,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(" When it triggers, ", null);
 				switch (w.getWeaponKind()) {
 				case DAGGER:
-					buf.append("the attacker is instantly killed", POSITIVE);
+					buf.append("you slit the opponent's throat", POSITIVE);
+					buf.append(", which is instantly killed", null);
 					buf.append("!", null);
 					break;
 				case AXE:
@@ -690,7 +691,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(", but ", null);
 		}
 		if (special) {
-			buf.append("it would increase special attack's probability by ", null);
+			buf.append("it would increase the special attack's probability by ", null);
 			buf.append(wk.getSpecialIncreasePerVanillaLevel() + "%", POSITIVE);
 		}
 		buf.append(".", null);

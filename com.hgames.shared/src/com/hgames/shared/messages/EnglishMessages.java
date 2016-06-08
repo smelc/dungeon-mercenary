@@ -1570,7 +1570,7 @@ public class EnglishMessages implements IMessages {
 			return "poison";
 		case PROTECTION:
 			return "protection";
-		case SPECIAL_ATTACK:
+		case SPECIAL_ATTACK_COOLDOWN:
 			return "special attack";
 		case TELEPATHY:
 			return "telepathy";

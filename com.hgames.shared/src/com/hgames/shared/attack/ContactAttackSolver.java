@@ -949,7 +949,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	}
 
 	private void genericSpecialApplication() {
-		attacker.getAttributes().addTemporaryEffect(TemporaryEffectKind.SPECIAL_ATTACK, -1);
+		attacker.getAttributes().addTemporaryEffect(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN, -1);
 	}
 
 	private boolean specialApplies(/* @Nullable */IWeapon w) {
@@ -968,7 +968,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			case DAGGER:
 				if (!attacked.getMonsterKind().hasThroat())
 					return false;
-				if (attacker.getAttributes().hasEffect(TemporaryEffectKind.SPECIAL_ATTACK))
+				if (attacker.getAttributes().hasEffect(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN))
 					/* Cooldowning */
 					return false;
 				return true;

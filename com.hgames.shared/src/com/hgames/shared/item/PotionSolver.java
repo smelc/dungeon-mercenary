@@ -131,7 +131,7 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 					case PARALYSIS:
 					case POISON:
 					case PROTECTION:
-					case SPECIAL_ATTACK:
+					case SPECIAL_ATTACK_COOLDOWN:
 					case TELEPATHY:
 						continue;
 					case MONOCHROMATISM:
