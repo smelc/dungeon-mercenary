@@ -291,13 +291,11 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 			}
 
 			@Override
-			public void touchUp(InputEvent event, float x, float y_, int pointer, int button) {
-				System.out.println("y_: " + y_);
-				final float y = y_ - scrollPane.getScrollY();
-				System.out.println("y: " + y);
+			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
 				final float fbuttonIndex = y / font.getData().lineHeight;
-				final int buttonIndex = MathUtils.round(fbuttonIndex);
-				System.out.println("buttonIndex: " + buttonIndex);
+				final int buttonIndex = MathUtils.floor(fbuttonIndex);
+				if (Global.DEBUG)
+					Global.log(Tags.MENUS, "buttonIndex: " + buttonIndex, false);
 				if (buttonIndex < 0) {
 					Global.errLog(Tags.MENUS,
 							"Unexpected button index in " + TightTextMenu.class.getSimpleName() + ": "
