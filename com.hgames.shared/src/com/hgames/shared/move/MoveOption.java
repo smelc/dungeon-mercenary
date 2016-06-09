@@ -14,15 +14,23 @@ import com.hgames.shared.item.Shield;
 public class MoveOption {
 
 	public boolean dash;
-	public boolean special;
+	/** Left-hand special (left alt) */
+	public boolean lspecial;
+	/** Right-hand special (right alt) */
+	public boolean rspecial;
 
-	private MoveOption(boolean dash, boolean special) {
+	private MoveOption(boolean dash, boolean lspecial, boolean rspecial) {
 		this.dash = dash;
-		this.special = special;
+		this.lspecial = lspecial;
+		this.rspecial = rspecial;
 	}
 
-	public static /* @Nullable */ MoveOption of(boolean dash, boolean special) {
-		return dash || special ? new MoveOption(dash, special) : null;
+	public boolean hasSpecial() {
+		return lspecial || rspecial;
+	}
+
+	public static /* @Nullable */ MoveOption of(boolean dash, boolean lspecial, boolean rspecial) {
+		return dash || lspecial || rspecial ? new MoveOption(dash, lspecial, rspecial) : null;
 	}
 
 	public static int dashMalus(IAnimateElement ae) {

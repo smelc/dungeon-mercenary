@@ -22,6 +22,7 @@ import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
@@ -50,7 +51,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 	/**
 	 * Whether this is the root solver of not. The root solver is responsible
-	 * for handling attacks that have a 1 to n correspondances (axes).
+	 * for handling attacks that have a 1 to n correspondences (axes).
 	 */
 	protected final boolean root;
 
@@ -117,14 +118,14 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		final RNG detail = game.getGlobal().detailRNG;
 		final boolean hits = hits(detail, true);
 		if (hits)
-			dealDamage(detail, getFirstWeapon(attacker));
+			dealDamage(detail, getFirstWeapon(attacker), true);
 
 		if (!forceTriggered && !attacked.isDead()) {
 			final IWeapon secondWeapon = getSecondWeapon(attacker);
 			if (secondWeapon != null) {
 				final boolean sndHit = hits(detail, false);
 				if (sndHit)
-					dealDamage(detail, secondWeapon);
+					dealDamage(detail, secondWeapon, false);
 			}
 		}
 		/* else the attacked was killed by the first attack */
@@ -153,7 +154,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	protected boolean hits(RNG detail, boolean first) {
 		final Attributes attackedAttrs = attacked.getAttributes();
 		if (!attackedAttrs.discovered) {
-			/* #attacked was undiscoverd: he becomes discovered */
+			/* #attacked wasn't discovered: he becomes discovered */
 			attackedAttrs.discovered = true;
 		}
 
@@ -172,7 +173,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			/* That discovers him */
 			attackerAttrs.discovered = true;
 			hits = true;
-		} else if (moption != null && moption.special && specialApplies(dealer)
+		} else if (specialRequested(first) && specialApplies(dealer)
 				&& detail.nextInt(101) <= getSpecialLikeliness(dealer)) {
 			hits = true;
 		} else {
@@ -238,11 +239,13 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 * 
 	 * @param detail
 	 * @param w
+	 * @param right
+	 *            Whether this is the right hand weapon.
 	 */
-	protected void dealDamage(RNG detail, /* @Nullable */IWeapon w) {
+	protected void dealDamage(RNG detail, /* @Nullable */IWeapon w, boolean right) {
 		final Trigger trigger = Trigger.WEAPON;
 
-		if (w != null && moption != null && moption.special) {
+		if (w != null && specialRequested(right)) {
 			/* The special capacity triggers */
 			switch (w.getWeaponKind()) {
 			case DAGGER:
@@ -507,8 +510,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			final IWeapon first = inventory.getFirstWieldedWeapon();
 			final IWeapon snd = inventory.getSecondWieldedWeapon();
 			if (first == null && snd != null)
-				System.out.println(
-						"Weird state: first weapon is null, but second weapon is not. Proceeding anyway.");
+				Global.log(Tags.GAME,
+						"Weird state: first weapon is null, but second weapon is not. Proceeding anyway.",
+						true);
 			return snd;
 		}
 	}
@@ -959,6 +963,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		attacker.getAttributes().addTemporaryEffect(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN, -1);
 	}
 
+	/* Must be coherent with 'hasSpecial' */
 	private boolean specialApplies(/* @Nullable */IWeapon w) {
 		if (w == null)
 			return false;
@@ -982,6 +987,51 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			}
 			throw Utils.newUnmatchedISE(w.getWeaponKind());
 		}
+	}
+
+	/**
+	 * @param right
+	 *            Whether this is for the right hand.
+	 */
+	private boolean specialRequested(boolean right) {
+		if (moption == null)
+			return false;
+
+		if (right) {
+			/*
+			 * Right-hand weapon. Special is requested if right-Alt is pushed or
+			 * left-Alt but left-hand has no special.
+			 */
+			if (moption.rspecial)
+				return true;
+			else
+				return moption.lspecial && !hasSpecial(attacker.getInventory().getSecondHand());
+		} else {
+			/*
+			 * Left-hand weapon. Special is requested if left-Alt is pushed or
+			 * right-Alt but right-hand has no special.
+			 */
+			if (moption.lspecial)
+				return true;
+			else
+				return moption.rspecial && !hasSpecial(attacker.getInventory().getFirstHand());
+		}
+	}
+
+	/* Must be coherent with 'specialApplies' */
+	public static boolean hasSpecial(ItemWithRunics iwr) {
+		if (iwr == null)
+			return false;
+
+		switch (iwr.getIWRKind()) {
+		case ARMOR:
+		case SHIELD:
+			return false;
+		case WEAPON:
+			final IWeapon w = (IWeapon) iwr;
+			return 0 < w.getWeaponKind().getSpecialLikeness();
+		}
+		throw Utils.newUnmatchedISE(iwr.getIWRKind());
 	}
 
 	/**

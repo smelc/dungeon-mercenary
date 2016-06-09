@@ -181,7 +181,7 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 			@Override
 			public boolean keyTyped(InputEvent event, char character) {
 				boolean result = false;
-				if (focusColor != null && 0 <= focusIndex && yScrolling) {
+				if (focusColor != null && 0 <= focusIndex) {
 					if (vimShortcuts) {
 						if (character == 'k')
 							result |= handleDirection(UIUtil.YMoveKind.UP);
@@ -567,7 +567,8 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 			return -1;
 		current = incrementIndex(current, prev, cycle);
 		while (current != focusIndex && 0 <= current && current < nbb) {
-			if (unbindable == null || !unbindable.contains(current))
+			if ((unbindable == null || !unbindable.contains(current))
+					&& (doNotBind == null || !doNotBind.contains(current)))
 				return current;
 			current = incrementIndex(current, prev, cycle);
 		}

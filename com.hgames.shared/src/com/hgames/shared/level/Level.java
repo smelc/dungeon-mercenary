@@ -588,7 +588,7 @@ public class Level<T> implements Serializable {
 
 		if (1 < done) {
 			assert dash;
-			final Coord last = blocker == null ? dest.translate(d.opposite()) : dest;
+			final Coord last = dest.translate(d.opposite());
 			e.getAttributes().addTemporaryEffect(TemporaryEffectKind.DASH_COOLDOWN, -1);
 			game.addAnimation(new IAnimation.Force(this, -1f, null, src, last));
 		}
@@ -608,36 +608,40 @@ public class Level<T> implements Serializable {
 		case STACKABLE:
 			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) blocker;
 			final IAnimateElement walking = stack.getWalker();
-			if (walking == null) {
-				final IDoorStatus ds = stack.getDoorStatus();
-				if (/* no dash */ done <= 1 && ds.isDoor() && ds.requiresKey())
-					return new BumpClosedDoorMoveResolution();
-				else
-					return new CanGoMoveResolution(stack.getOnFloor(), dest);
-			} else {
-				if (1 < done)
-					/* You do not attack at the end of a dash! */
-					/* But you pickup the cell's item, if any */
-					return new CanGoMoveResolution(stack.getOnFloor(), dest);
-				else
+			if (done < 1) {
+				/* No dash */
+				if (walking == null) {
+					/* Can go if no closed door */
+					final IDoorStatus ds = stack.getDoorStatus();
+					if (ds.isDoor() && ds.requiresKey())
+						return new BumpClosedDoorMoveResolution();
+					else
+						return new CanGoMoveResolution(stack.getOnFloor(), dest);
+				} else {
 					/* A regular attack */
 					return new BumpAnimateMoveResolution(walking);
+				}
+			} else {
+				/* You do not attack at the end of a dash! */
+				/* But you pickup the cell's item, if any */
+				return new CanGoMoveResolution(stack.getOnFloor(), dest);
 			}
 		case WALL:
 			final IStackedGridElements.Wall w = (IStackedGridElements.Wall) blocker;
-			if (/* no dash */ done <= 1 && w.hasItemOnRack())
-				return new BumpInanimateFilledRackMoveResolution(w);
-			else {
-				if (done <= 1)
-					/* No dash */
+			if (done < 1) {
+				/* No dash */
+				if (w.hasItemOnRack())
+					return new BumpInanimateFilledRackMoveResolution(w);
+				else
 					return new BumpInanimateMoveResolution(w,
 							detail.getRandomElement(messages.bumpIntoWall()), dest);
-				else {
-					final IStackedGridElements.Stack sdest = (IStackedGridElements.Stack) grid.map[dest.x][dest.y];
-					/* You do not bump when a dash is stopped */
-					/* You pickup on the last cell */
-					return new CanGoMoveResolution(sdest.getOnFloor(), dest);
-				}
+			} else {
+				final IStackedGridElements.Stack sdest = (IStackedGridElements.Stack) grid.map[dest.x][dest.y];
+				/*
+				 * You do not bump when a dash is stopped, but you pickup on the
+				 * last cell
+				 */
+				return new CanGoMoveResolution(sdest.getOnFloor(), dest);
 			}
 		}
 		throw Utils.newUnmatchedISE(blocker.getKind());
