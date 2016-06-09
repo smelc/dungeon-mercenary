@@ -84,7 +84,7 @@ public class CreditsScreen extends TextScreen {
 	}
 
 	private static List<IColoredString<Color>> buildCredits(HColorCenter<Color> hcc) {
-		final Color me = hcc.get(IDescriptions.Skeleton.DAMAGES);
+		final Color me = hcc.get(IDescriptions.Skeleton.DAMAGE);
 		final Color people = hcc.get(IDescriptions.Skeleton.PROTECTION);
 		final Color link = hcc.get(61, 115, 227);
 

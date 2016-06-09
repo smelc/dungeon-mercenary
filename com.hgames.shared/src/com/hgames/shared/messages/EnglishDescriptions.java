@@ -31,6 +31,7 @@ import com.hgames.shared.item.PotionSolver;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.move.MoveOption;
 
 import squidpony.panel.IColoredString;
 
@@ -57,7 +58,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		switch (ak) {
 		case CHAOS:
 			buf.append("purple altar radiates ", null);
-			buf.append("malevolent", DAMAGES);
+			buf.append("malevolent", DAMAGE);
 			buf.append(" energy. It was likely eriged by admirers of chaos.", null);
 			break;
 		case PEACE:
@@ -157,16 +158,17 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" Boosting this armor ", null);
 			if (totalDefense < nextTD) {
 				buf.append("would reduce ", null);
-				buf.append("damages by ", null);
+				buf.append("damage by ", null);
 				buf.appendInt(getDamagesReduction(ak, totalDefense + 1), PROTECTION);
 				buf.append('%', PROTECTION);
 			} else {
 				buf.append("wouldn't reduce", NEGATIVE);
-				buf.append(" damages, because it is ", null);
+				buf.append(" damage, because it is ", null);
 				buf.append("too much damaged", NEGATIVE);
 			}
 		}
 		buf.append(".", null);
+		describeDashMalus(buf, a, true);
 		if (a.isCursed()) {
 			buf.append(" ", null);
 			buf.append(describeCursed());
@@ -244,7 +246,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		IColor color = null;
 		switch (bk) {
 		case DYNAMITE:
-			color = DAMAGES;
+			color = DAMAGE;
 			break;
 		case PARALYSIS:
 		case POISON:
@@ -280,27 +282,27 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			switch (furyLevel) {
 			case 0:
 				buf.append("Drinking it would ", null);
-				buf.append("double the damages", DAMAGES);
+				buf.append("double the damage", DAMAGE);
 				buf.append(" you deal and ", null);
-				buf.append("half the damages", PROTECTION);
+				buf.append("half the damage", PROTECTION);
 				buf.append(" you receive", null);
 				break;
 			case 1:
 				buf.append("Because you had one already, drinking it would ", null);
-				buf.append("triple the damages", DAMAGES);
+				buf.append("triple the damage", DAMAGE);
 				buf.append(" you deal and bring ", null);
-				buf.append("the damages you receive ", null);
+				buf.append("the damage you receive ", null);
 				buf.append("down to a third", PROTECTION);
 				break;
 			default:
 				buf.append("You had ", null);
 				buf.appendInt(furyLevel, new IColor.Impl(255, 0, 0));
 				buf.append(" already! So drinking it would", null);
-				buf.append("multiply your damages by ", DAMAGES);
+				buf.append("multiply your damage by ", DAMAGE);
 				buf.appendInt(furyLevel + 1, null);
-				buf.append("X", DAMAGES);
+				buf.append("X", DAMAGE);
 				buf.append("and ", null);
-				buf.append("reduce the damages", PROTECTION);
+				buf.append("reduce the damage", PROTECTION);
 				buf.append(" you receive by ", null);
 				buf.appendInt(furyLevel + 1, null);
 				buf.append("X", null);
@@ -421,6 +423,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		else
 			throw Utils.newImplementMeISE();
 		buf.append(".", null);
+		describeDashMalus(buf, shield, true);
 		if (shield.isCursed()) {
 			buf.append(" ", null);
 			buf.append(describeCursed());
@@ -444,6 +447,15 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		return result;
 	}
 
+	private void describeDashMalus(IColoredString<IColor> buf, ItemWithRunics iwr, boolean addLeadingSpace) {
+		if (0 < MoveOption.dashMalus(iwr)) {
+			buf.append((addLeadingSpace ? " " : "") + "This " + messages.en_present(iwr.getItemKind())
+					+ " is so heavy that it ", null);
+			buf.append("reduces your dash distance", NEGATIVE);
+			buf.append(" by " + MoveOption.dashMalus(iwr) + ".", null);
+		}
+	}
+
 	@Override
 	protected List<IColoredString<IColor>> describeWeapon(IAnimateElement ae, IWeapon w) {
 		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
@@ -465,8 +477,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" at once!", null);
 			break;
 		case DAGGER:
-			buf.append(" is a thin sharp knife.",
-					null);
+			buf.append(" is a thin sharp knife.", null);
 			break;
 		case FALCHION:
 			buf.append(
@@ -501,12 +512,12 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(" (", null);
 				if (0 < vanillaLevel) {
 					buf.append("boost contributes ", null);
-					buf.append('+', DAMAGES);
+					buf.append('+', DAMAGE);
 				} else {
 					buf.append("malus contributes ", null);
 					/* '-' get printed by 'appendInt' */
 				}
-				buf.appendInt(bonus, DAMAGES);
+				buf.appendInt(bonus, DAMAGE);
 				buf.append(")", null);
 			}
 			buf.append(".", null);
@@ -612,8 +623,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.appendInt(totalDefense, PROTECTION);
 		if (describeBoost && 0 < boost) {
 			buf.append(" (boost contributes ", null);
-			buf.append('+', DAMAGES);
-			buf.appendInt(boost, DAMAGES);
+			buf.append('+', DAMAGE);
+			buf.appendInt(boost, DAMAGE);
 			buf.append(")", null);
 		}
 		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
@@ -665,8 +676,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final boolean special = 0 < wk.getSpecialIncreasePerVanillaLevel();
 		if (min < nextMin) {
 			buf.append(" Boosting " + pronom + " would provide ", null);
-			buf.append('+', DAMAGES);
-			buf.appendFloat(1, DAMAGES);
+			buf.append('+', DAMAGE);
+			buf.appendFloat(1, DAMAGE);
 			buf.append(" damage", null);
 			final int parry = w.getParry();
 			/* rhs: handle negative enchantments */
@@ -726,7 +737,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" different runics. Every runic can trigger when ", null);
 			if (armorOrShield) {
 				buf.append("your armor", null);
-				buf.append(" blocks a hit", DAMAGES);
+				buf.append(" blocks a hit", DAMAGE);
 				buf.append(".", null);
 			} else {
 				buf.append("you parry a blow", POSITIVE);
@@ -750,7 +761,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			if (nbnv == 1) {
 				if (armorOrShield) {
 					buf.append(" when your armor ", null);
-					buf.append("is hit", DAMAGES);
+					buf.append("is hit", DAMAGE);
 					buf.append(".", null);
 				} else {
 					buf.append(" when you ", null);
@@ -878,30 +889,29 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		if (attackOrDefense) {
 			final IWeapon w = (IWeapon) item;
 			buf.append(", this weapon gets a ", null);
-			buf.append("+", DAMAGES);
-			buf.appendInt(Math.round(ContactAttackSolver.getSlayingDamageIncrease(w, level)), DAMAGES);
-			buf.append(" damages bonus", null);
+			buf.append("+", DAMAGE);
+			buf.appendInt(Math.round(ContactAttackSolver.getSlayingDamageIncrease(w, level)), DAMAGE);
+			buf.append(" damage bonus", null);
 			if (boostIntro != null) {
 				buf.append(" (", null);
 				buf.append(boostIntro, null);
 				buf.append(" would increase the bonus to ", null);
-				buf.append("+", DAMAGES);
-				buf.appendInt(Math.round(ContactAttackSolver.getSlayingDamageIncrease(w, level + 1)),
-						DAMAGES);
+				buf.append("+", DAMAGE);
+				buf.appendInt(Math.round(ContactAttackSolver.getSlayingDamageIncrease(w, level + 1)), DAMAGE);
 				buf.append(")", null);
 			}
 		} else {
 			buf.append(", he suffers ", null);
-			buf.appendInt(Math.round(level * ContactAttackSolver.SLAYING_DEFENSE_MULTIPLIER * 100), DAMAGES);
-			buf.append("%", DAMAGES);
-			buf.append(" of the damages he deals", null);
+			buf.appendInt(Math.round(level * ContactAttackSolver.SLAYING_DEFENSE_MULTIPLIER * 100), DAMAGE);
+			buf.append("%", DAMAGE);
+			buf.append(" of the damage he deals", null);
 			if (boostIntro != null) {
 				buf.append(" (", null);
 				buf.append(boostIntro, null);
 				buf.append(" would increase it to ", null);
 				buf.appendInt(Math.round((level + 1) * ContactAttackSolver.SLAYING_DEFENSE_MULTIPLIER * 100),
-						DAMAGES);
-				buf.append("%", DAMAGES);
+						DAMAGE);
+				buf.append("%", DAMAGE);
 				buf.append(")", null);
 			}
 		}
@@ -915,11 +925,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		 * attack; the sucked damages is capped by the level anyway (like for
 		 * defense), and it'll be the bound.
 		 */
-		buf.appendInt(sucked, DAMAGES);
+		buf.appendInt(sucked, DAMAGE);
 		buf.append(" hit point" + (sucked == 1 ? "is" : "s are") + " ", null);
 		buf.append(" transferred from the " + (attack ? "adversary" : "attacker") + " to you", null);
 		buf.append(" (boosting it would increase it to ", null);
-		buf.appendInt(ContactAttackSolver.getSuckedDamages(level + 1, -1), DAMAGES);
+		buf.appendInt(ContactAttackSolver.getSuckedDamages(level + 1, -1), DAMAGE);
 		buf.append(")", null);
 	}
 
@@ -929,16 +939,16 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		describeDamage(buf, LightningSolver.getLightningDamages(level));
 		if (1 < level) {
 			buf.append(" and propagates to at most ", null);
-			buf.appendInt(level, DAMAGES);
+			buf.appendInt(level, DAMAGE);
 			buf.append(" adjacent enemies", null);
 		}
 		if (boostIntro != null) {
 			buf.append(" (", null);
 			buf.append(boostIntro, null);
-			buf.append(" would increase the damages to ", null);
+			buf.append(" would increase the damage to ", null);
 			addRange(buf, LightningSolver.getLightningDamages(level + 1));
 			buf.append(" and would make propagation hit at most ", null);
-			buf.appendInt(level + 1, DAMAGES);
+			buf.appendInt(level + 1, DAMAGE);
 			buf.append(" enemies)", null);
 		}
 	}
@@ -949,7 +959,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final IColor c = RunicKind.POISON.getColor();
 		buf.append("poisoned", c);
 		buf.append(" during ", null);
-		buf.appendInt(level, DAMAGES);
+		buf.appendInt(level, DAMAGE);
 		buf.append(" turn", null);
 		if (1 < level)
 			buf.append('s', null);
@@ -960,7 +970,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" (", null);
 			buf.append(boostIntro, null);
 			buf.append(" would increase the duration to ", null);
-			buf.appendInt(level + 1, DAMAGES);
+			buf.appendInt(level + 1, DAMAGE);
 			buf.append(" turns)", null);
 		}
 	}
@@ -971,7 +981,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append("pushed back away", POSITIVE);
 		buf.append(" to at most ", null);
 		final int distance = ContactAttackSolver.getForceFlyingDistance(level);
-		buf.appendInt(distance, DAMAGES);
+		buf.appendInt(distance, DAMAGE);
 		buf.append(" cell", null);
 		if (1 < distance)
 			buf.append('s', null);
@@ -979,7 +989,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" (", null);
 			buf.append(boostIntro, null);
 			buf.append(" would increase the distance to ", null);
-			buf.appendInt(ContactAttackSolver.getForceFlyingDistance(level + 1), DAMAGES);
+			buf.appendInt(ContactAttackSolver.getForceFlyingDistance(level + 1), DAMAGE);
 			buf.append(" cells)", null);
 		}
 	}
@@ -995,7 +1005,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append("paralyzed", POSITIVE);
 		buf.append(" during ", null);
 		final int duration = IRunic.Util.getParalysisDuration(level);
-		buf.appendInt(duration, DAMAGES);
+		buf.appendInt(duration, DAMAGE);
 		buf.append(" turn", null);
 		if (1 < duration)
 			buf.append('s', null);
@@ -1003,7 +1013,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" (", null);
 			buf.append(boostIntro, null);
 			buf.append(" would increase the duration to ", null);
-			buf.appendInt(IRunic.Util.getParalysisDuration(level + 1), DAMAGES);
+			buf.appendInt(IRunic.Util.getParalysisDuration(level + 1), DAMAGE);
 			buf.append(" turns)", null);
 		}
 	}
@@ -1015,16 +1025,16 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	private void describeDamage(IColoredString<IColor> buf, int min, int max) {
 		if (min == max) {
 			buf.append("exactly ", null);
-			buf.appendInt(min, DAMAGES);
+			buf.appendInt(min, DAMAGE);
 			buf.append(" damage", null);
 			/* No 's', damage is invariant */
 		} else {
 			if (max < min)
 				Global.errLog(Tags.COMBAT, "Unexpected state: max damage is below min damage");
 			buf.append("from ", null);
-			buf.appendInt(min, DAMAGES);
+			buf.appendInt(min, DAMAGE);
 			buf.append(" to ", null);
-			buf.appendInt(max, DAMAGES);
+			buf.appendInt(max, DAMAGE);
 			buf.append(" damage", null);
 			/* No 's', damage is invariant */
 		}
@@ -1079,8 +1089,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	void addRunicHitProbability(IColoredString<IColor> buf, RunicKind rk, int level) {
-		buf.appendInt(IRunic.Util.probability(rk, level), DAMAGES);
-		buf.append('%', DAMAGES);
+		buf.appendInt(IRunic.Util.probability(rk, level), DAMAGE);
+		buf.append('%', DAMAGE);
 	}
 
 	private void addRange(IColoredString<IColor> buf, IWeaponDamage iwd) {
@@ -1094,11 +1104,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	void addRange(IColoredString<IColor> buf, int min, int max) {
 		if (min == max) {
-			buf.appendInt(min, DAMAGES);
+			buf.appendInt(min, DAMAGE);
 		} else {
-			buf.appendInt(min, DAMAGES);
+			buf.appendInt(min, DAMAGE);
 			buf.append("-", null);
-			buf.appendInt(max, DAMAGES);
+			buf.appendInt(max, DAMAGE);
 		}
 	}
 

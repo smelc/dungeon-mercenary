@@ -798,7 +798,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			case GRASS:
 			case SHALLOW_WATER:
 				if (!dir.isDiagonal()
-						|| level.grid.isDiagonalMoveStaticallyPossible(d.x, d.y, dir.opposite()))
+						|| level.grid.isDiagonalMoveStaticallyPossible(d.x, d.y, dir.opposite()) == null)
 					candidates.add(new CoordAndDistance(d, d.distance(mcoord)));
 				continue;
 			}

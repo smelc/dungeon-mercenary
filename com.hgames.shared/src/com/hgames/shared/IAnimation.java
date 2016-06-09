@@ -244,8 +244,8 @@ public interface IAnimation {
 	 */
 	public static class Force extends Skeleton {
 
-		/** The element dealing the blow */
-		public final IAnimateElement source;
+		/** The element dealing the blow or {@code null} if unapplicable */
+		public final IAnimateElement viewer;
 
 		/** The starting position of the attacked monster */
 		public final Coord start;
@@ -253,11 +253,16 @@ public interface IAnimation {
 		/** The end-position that the attacked monster reaches. */
 		public final Coord end;
 
-		public Force(Level<?> level, float duration, IAnimateElement source, IAnimateElement attacked,
-				Coord end) {
+		/**
+		 * @param duration
+		 *            Can be negative to indicate that a default value must be
+		 *            used.
+		 */
+		public Force(Level<?> level, float duration, /* @Nullable */ IAnimateElement viewer,
+				Coord start, Coord end) {
 			super(level, AnimationKind.FORCE, duration);
-			this.source = source;
-			this.start = attacked.toCoord();
+			this.viewer = viewer;
+			this.start = start;
 			this.end = end;
 		}
 

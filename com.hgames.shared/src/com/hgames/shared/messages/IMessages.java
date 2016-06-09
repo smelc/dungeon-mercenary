@@ -157,6 +157,10 @@ public interface IMessages {
 
 	public String youBumpIntoTheClosedDoor();
 
+	public String youCannotDashBecauseYourEquipmentIsTooHeavy();
+
+	public String dashCoolDownAfterSpecialDaggerAttack();
+
 	public String theFloorIsCoveredWithLuxuousCarpets();
 
 	/**

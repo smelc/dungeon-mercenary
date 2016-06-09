@@ -207,17 +207,23 @@ public class Grid implements Serializable {
 	 * @return Whether move {@code d} from {@code (x,y)} is possible. If
 	 *         {@code d} is {@link Direction#UP_LEFT}, this checks whether
 	 *         x+Direction.UP and x+Direciton.RIGHT are walkables.
+	 * 
+	 *         If {@code null} is returned, this means the move is possible.
+	 *         Otherwise the blocking direction is returned.
 	 */
-	public boolean isDiagonalMoveStaticallyPossible(int x, int y, Direction d) {
+	public /* @Nullable */ Direction isDiagonalMoveStaticallyPossible(int x, int y, Direction d) {
 		assert d.isDiagonal();
 		final Direction must1 = d.hasDown() ? Direction.DOWN : Direction.UP;
 		final Coord check1 = Coord.get(x + must1.deltaX, y + must1.deltaY);
 		if (Grids.isInGrid(map, check1) && !map[check1.x][check1.y].isWall()) {
 			final Direction must2 = d.hasLeft() ? Direction.LEFT : Direction.RIGHT;
 			final Coord check2 = Coord.get(x + must2.deltaX, y + must2.deltaY);
-			return Grids.isInGrid(map, check2) && !map[check2.x][check2.y].isWall();
+			if (Grids.isInGrid(map, check2) && !map[check2.x][check2.y].isWall())
+				return null;
+			else
+				return must2;
 		} else
-			return false;
+			return must1;
 	}
 
 	/**

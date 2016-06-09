@@ -96,7 +96,7 @@ public class TemporaryEffect implements Serializable {
 	 * @author smelC
 	 */
 	public static enum TemporaryEffectKind {
-		BLOOD_LUST, FURY, MONOCHROMATISM, ON_FIRE, PARALYSIS, PROTECTION, POISON, SPECIAL_ATTACK_COOLDOWN, TELEPATHY;
+		BLOOD_LUST, DASH_COOLDOWN, FURY, MONOCHROMATISM, ON_FIRE, PARALYSIS, PROTECTION, POISON, SPECIAL_ATTACK_COOLDOWN, TELEPATHY;
 
 		public int getDuration() {
 			switch (this) {
@@ -104,6 +104,7 @@ public class TemporaryEffect implements Serializable {
 				return 10;
 			case MONOCHROMATISM:
 				return 20;
+			case DASH_COOLDOWN:
 			case SPECIAL_ATTACK_COOLDOWN:
 				return 5;
 			case TELEPATHY:
@@ -120,6 +121,7 @@ public class TemporaryEffect implements Serializable {
 
 		public boolean isRemovedByLifePotion() {
 			switch (this) {
+			case DASH_COOLDOWN:
 			case PARALYSIS:
 			case POISON:
 			case MONOCHROMATISM:
@@ -147,6 +149,9 @@ public class TemporaryEffect implements Serializable {
 
 			switch (this) {
 			case BLOOD_LUST:
+			case DASH_COOLDOWN:
+				base = RunicKind.FORCE.getColor();
+				break;
 			case PROTECTION:
 				return null;
 			case FURY:

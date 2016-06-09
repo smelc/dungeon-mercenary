@@ -126,6 +126,7 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 
 					switch (tek) {
 					case BLOOD_LUST:
+					case DASH_COOLDOWN:
 					case ON_FIRE:
 					case FURY:
 					case PARALYSIS:

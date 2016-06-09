@@ -253,7 +253,14 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 					addKill(attacked);
 					final HColorCenter<T> hcc = game.getColorCenter();
 					final T redish = hcc.getMessagesRedish();
-					game.writeInInfoPanel(game.getGlobal().messages.slitThroatOf(attacker, attacked), redish);
+					final IMessages messages = game.getGlobal().messages;
+					game.writeInInfoPanel(messages.slitThroatOf(attacker, attacked), redish);
+					final Attributes attrs = attacker.getAttributes();
+					if (attrs.hasEffect(TemporaryEffectKind.DASH_COOLDOWN)) {
+						attrs.removeEffects(TemporaryEffectKind.DASH_COOLDOWN);
+						game.writeInInfoPanel(messages.dashCoolDownAfterSpecialDaggerAttack(),
+								hcc.get(RunicKind.FORCE.getColor()));
+					}
 					/* Previous message will suffice */
 					doNotTellKill.add(attacked);
 					/* Record animation */
@@ -784,7 +791,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 				final T forceColor = game.getColorCenter().get(IRunic.RunicKind.FORCE.getColor());
 
-				addAnimation(new IAnimation.Force(lvl, 0f, dealer, hit, cur));
+				addAnimation(new IAnimation.Force(lvl, 0f, dealer, hit.toCoord(), cur));
 
 				final int flightDamages = (againstWall || crashedInto != null)
 						? IRunic.Util.forceFlyingDamages(effectiveFlyingDistance) : 0;
@@ -917,7 +924,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			assert d != Direction.NONE;
 			final Coord adjacent = c.translate(d);
 			if (!level.grid.isInGrid(adjacent)
-					|| (d.isDiagonal() && !level.grid.isDiagonalMoveStaticallyPossible(c.x, c.y, d)))
+					|| (d.isDiagonal() && level.grid.isDiagonalMoveStaticallyPossible(c.x, c.y, d) != null))
 				continue;
 			final IStackedGridElements sge = map[adjacent.x][adjacent.y];
 			switch (sge.getKind()) {

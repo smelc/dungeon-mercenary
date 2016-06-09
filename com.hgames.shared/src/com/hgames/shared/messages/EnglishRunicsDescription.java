@@ -64,8 +64,8 @@ public class EnglishRunicsDescription {
 						result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
 						result.addText(" which has ");
 						result.addColoredText(String.valueOf(IRunic.Util.probability(rk, rkLevel)),
-								IDescriptions.Skeleton.DAMAGES);
-						result.addColoredText("%", IDescriptions.Skeleton.DAMAGES);
+								IDescriptions.Skeleton.DAMAGE);
+						result.addColoredText("%", IDescriptions.Skeleton.DAMAGE);
 						result.addText(" chance to trigger. When it triggers, ");
 					}
 					buf.clear();

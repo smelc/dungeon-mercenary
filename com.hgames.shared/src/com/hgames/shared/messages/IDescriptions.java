@@ -54,10 +54,10 @@ public interface IDescriptions {
 		 * A redish color. It is used, among other things for all +X runics
 		 * levels and foo% (percents).
 		 */
-		public static final IColor DAMAGES = new IColor.Impl(252, 38, 35);
+		public static final IColor DAMAGE = new IColor.Impl(252, 38, 35);
 
 		/** A redish color */
-		public static final IColor NEGATIVE = DAMAGES;
+		public static final IColor NEGATIVE = DAMAGE;
 
 		/** Some greenish color. It is used when displaying an armor amount. */
 		public static final IColor PROTECTION = new IColor.Impl(40, 198, 26);
@@ -75,7 +75,7 @@ public interface IDescriptions {
 
 		static {
 			DIFFERENT_COLORS = new ArrayList<>();
-			DIFFERENT_COLORS.add(DAMAGES);
+			DIFFERENT_COLORS.add(DAMAGE);
 			DIFFERENT_COLORS.add(PROTECTION);
 			DIFFERENT_COLORS.add(DURATION);
 		}

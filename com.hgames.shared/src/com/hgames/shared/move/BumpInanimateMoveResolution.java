@@ -2,6 +2,8 @@ package com.hgames.shared.move;
 
 import com.hgames.shared.gridelement.IStackedGridElements;
 
+import squidpony.squidmath.Coord;
+
 /**
  * @author smelC
  */
@@ -11,17 +13,24 @@ public class BumpInanimateMoveResolution implements IMoveResolution {
 	public final IStackedGridElements.Wall w;
 
 	/** The {@link String} to display to the user. */
-	public final/*@Nullable*/String message;
+	public final/* @Nullable */String message;
+
+	public final Coord dest;
 
 	/**
 	 * @param w
-	 *            The wall bumped into, if any. Otherwise {@code null}.
+	 *            The wall bumped into.
 	 * @param toShow
 	 *            The {@link String} to display to the user.
+	 * @param dest
+	 *            The destination of the move. It can be different from the
+	 *            starting point, even if encountering a wall, after a dash.
 	 */
-	public BumpInanimateMoveResolution(IStackedGridElements.Wall w,/*@Nullable*/String toShow) {
+	public BumpInanimateMoveResolution(IStackedGridElements.Wall w, /* @Nullable */String toShow,
+			Coord dest) {
 		this.w = w;
 		this.message = toShow;
+		this.dest = dest;
 	}
 
 	@Override

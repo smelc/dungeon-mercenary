@@ -296,6 +296,16 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youCannotDashBecauseYourEquipmentIsTooHeavy() {
+		return "You cannot dash, because your equipment is too heavyweight.";
+	}
+
+	@Override
+	public String dashCoolDownAfterSpecialDaggerAttack() {
+		return "The assassin's guild would be proud of you... You can dash right away again!";
+	}
+
+	@Override
 	public String depth(int depth) {
 		String base = "You arrive at depth " + depth;
 		if (depth == MudColors.START_DEPTH)
@@ -536,7 +546,7 @@ public class EnglishMessages implements IMessages {
 		case ARMOR:
 		case SHIELD:
 		case WEAPON:
-			return "You can neither unequip nor drop the " + present(item.getItemKind()) + ".";
+			return "You can neither unequip nor drop the " + en_present(item.getItemKind()) + ".";
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
@@ -1345,7 +1355,7 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String cannotPickup(Item.ItemKind ik, int q) {
 		final StringBuilder result = new StringBuilder();
-		final String end = present(ik);
+		final String end = en_present(ik);
 		if (q == -1) {
 			result.append("You cannot pickup a");
 			if (startsWithVowel(end))
@@ -1362,7 +1372,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String cannotDrop(Item.ItemKind ik, boolean rightHere) {
-		return "You cannot drop the " + present(ik) + (rightHere ? " right here" : "") + ".";
+		return "You cannot drop the " + en_present(ik) + (rightHere ? " right here" : "") + ".";
 	}
 
 	@Override
@@ -1558,6 +1568,8 @@ public class EnglishMessages implements IMessages {
 		switch (tek) {
 		case BLOOD_LUST:
 			return "blood lust";
+		case DASH_COOLDOWN:
+			return "dash";
 		case FURY:
 			return "fury";
 		case MONOCHROMATISM:
@@ -1762,7 +1774,7 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(aak);
 	}
 
-	private String present(Item.ItemKind ik) {
+	String en_present(Item.ItemKind ik) {
 		switch (ik) {
 		case BOMB:
 			return "bomb";

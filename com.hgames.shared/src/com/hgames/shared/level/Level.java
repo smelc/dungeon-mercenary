@@ -19,6 +19,7 @@ import java.util.Set;
 import com.hgames.shared.Game;
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
+import com.hgames.shared.IAnimation;
 import com.hgames.shared.IGame;
 import com.hgames.shared.IRace;
 import com.hgames.shared.ItemOrTrap;
@@ -56,6 +57,7 @@ import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
 import com.hgames.shared.messages.IMessages;
@@ -68,6 +70,7 @@ import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
+import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.team.Team;
 
 import squidpony.SquidTags;
@@ -534,51 +537,125 @@ public class Level<T> implements Serializable {
 	 * @param d
 	 * @param detail
 	 *            The RNG that doesn't matter for stability.
+	 * @param moption
 	 * @return What happens for {@code e} to go {@code d}.
 	 */
-	public IMoveResolution canGo(IMessages messages, IAnimateElement e, Direction d, RNG detail) {
+	public IMoveResolution canGo(IGame<?> game, IAnimateElement e, Direction d, RNG detail,
+			/* @Nullable */ MoveOption moption) {
 		if (!e.canMove())
 			throw new IllegalStateException("Trying to move an element that cannot: " + e);
 
-		final int startx = e.getX();
-		final int starty = e.getY();
+		final IMessages messages = game.getGlobal().messages;
 
-		final int xdest = startx + d.deltaX;
-		final int ydest = starty + d.deltaY;
-		final Coord dest = Coord.get(xdest, ydest);
-		if (!Grids.isInGrid(rawMap, dest))
-			return new BumpInanimateMoveResolution(null, messages.cannotGoGeneric());
+		final boolean dash = moption != null && moption.dash
+				&& !e.getAttributes().hasEffect(TemporaryEffectKind.DASH_COOLDOWN);
+		final int dashd;
+		if (dash) {
+			final int base = e.getRace().getDashDistance();
+			final int result = base - MoveOption.dashMalus(e);
+			assert result <= base;
+			if (1 < base && result <= 1 && e.isPlayer()) {
+				/* Cannot dash because of malus, tell it */
+				game.writeInInfoPanel(messages.youCannotDashBecauseYourEquipmentIsTooHeavy(), null);
+			}
 
-		if (d.isDiagonal() && !grid.isDiagonalMoveStaticallyPossible(startx, starty, d))
-			return new BumpInanimateMoveResolution(null, messages.cannotGoGeneric());
-
-		final IStackedGridElements sgedest = grid.map[xdest][ydest];
-
-		if (sgedest == null) {
-			/* Should not happen */
-			return new CanGoMoveResolution(null);
+			dashd = result + 1;
+		} else
+			dashd = 1;
+		final Coord src = e.toCoord();
+		int done = 0;
+		Coord dest = src;
+		IStackedGridElements blocker = null;
+		while (done < dashd) {
+			final Coord next = dest.translate(d);
+			final IStackedGridElements sge = grid.map[next.x][next.y];
+			if (!Grids.isInGrid(rawMap, next.x, next.y) || isMoveBlocking(sge)) {
+				blocker = sge;
+				break;
+			}
+			if (d.isDiagonal()) {
+				final Direction diagBlocker = grid.isDiagonalMoveStaticallyPossible(dest.x, dest.y, d);
+				if (diagBlocker != null) {
+					final Coord cblocker = dest.translate(diagBlocker);
+					blocker = grid.map[cblocker.x][cblocker.y];
+					break;
+				}
+			}
+			/* Continue */
+			dest = next;
+			done++;
 		}
 
-		switch (sgedest.getKind()) {
+		if (1 < done) {
+			assert dash;
+			final Coord last = blocker == null ? dest.translate(d.opposite()) : dest;
+			e.getAttributes().addTemporaryEffect(TemporaryEffectKind.DASH_COOLDOWN, -1);
+			game.addAnimation(new IAnimation.Force(this, -1f, null, src, last));
+		}
+
+		/*
+		 * If done==0, this is a regular move; otherwise it's a dash one. When
+		 * dashing, if you bump at the end; it's not an attack.
+		 */
+		if (blocker == null) {
+			final IStackedGridElements.Stack stackdest = (IStackedGridElements.Stack) grid.map[dest.x][dest.y];
+			/* You pickup the destination's item (if any) */
+			return new CanGoMoveResolution(stackdest.getOnFloor(), dest);
+		}
+
+		/* Code must be coherent with 'isMoveBlocking' */
+		switch (blocker.getKind()) {
 		case STACKABLE:
-			final IStackedGridElements.Stack stackdest = (IStackedGridElements.Stack) sgedest;
-			final IAnimateElement walking = stackdest.getWalker();
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) blocker;
+			final IAnimateElement walking = stack.getWalker();
 			if (walking == null) {
-				final IDoorStatus ds = stackdest.getDoorStatus();
-				if (ds.isDoor() && ds.requiresKey())
+				final IDoorStatus ds = stack.getDoorStatus();
+				if (/* no dash */ done <= 1 && ds.isDoor() && ds.requiresKey())
 					return new BumpClosedDoorMoveResolution();
 				else
-					return new CanGoMoveResolution(stackdest.getOnFloor());
-			} else
-				return new BumpAnimateMoveResolution(walking);
+					return new CanGoMoveResolution(stack.getOnFloor(), dest);
+			} else {
+				if (1 < done)
+					/* You do not attack at the end of a dash! */
+					/* But you pickup the cell's item, if any */
+					return new CanGoMoveResolution(stack.getOnFloor(), dest);
+				else
+					/* A regular attack */
+					return new BumpAnimateMoveResolution(walking);
+			}
 		case WALL:
-			final IStackedGridElements.Wall w = (IStackedGridElements.Wall) sgedest;
-			if (w.hasItemOnRack())
+			final IStackedGridElements.Wall w = (IStackedGridElements.Wall) blocker;
+			if (/* no dash */ done <= 1 && w.hasItemOnRack())
 				return new BumpInanimateFilledRackMoveResolution(w);
-			else
-				return new BumpInanimateMoveResolution(w, detail.getRandomElement(messages.bumpIntoWall()));
+			else {
+				if (done <= 1)
+					/* No dash */
+					return new BumpInanimateMoveResolution(w,
+							detail.getRandomElement(messages.bumpIntoWall()), dest);
+				else {
+					final IStackedGridElements.Stack sdest = (IStackedGridElements.Stack) grid.map[dest.x][dest.y];
+					/* You do not bump when a dash is stopped */
+					/* You pickup on the last cell */
+					return new CanGoMoveResolution(sdest.getOnFloor(), dest);
+				}
+			}
 		}
-		throw new IllegalStateException("Unmatched kind: " + sgedest.getKind());
+		throw Utils.newUnmatchedISE(blocker.getKind());
+	}
+
+	private boolean isMoveBlocking(IStackedGridElements sge) {
+		/* Code must be coherent with 'canGo' */
+		switch (sge.getKind()) {
+		case STACKABLE:
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+			if (stack.getWalker() != null || stack.getRider() != null)
+				return true;
+			final IDoorStatus ids = stack.getDoorStatus();
+			return ids != null && ids.requiresKey();
+		case WALL:
+			return true;
+		}
+		throw Utils.newUnmatchedISE(sge.getKind());
 	}
 
 	/**

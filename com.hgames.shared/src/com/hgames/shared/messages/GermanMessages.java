@@ -1648,7 +1648,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Rage";
 			case MONOCHROMATISM:
 				return "Farbenblindheit";
+			case DASH_COOLDOWN:
 			case ON_FIRE:
+			case SPECIAL_ATTACK_COOLDOWN:
 				return super.presentEffectKind(tek);
 			case PARALYSIS:
 				return "Paralysierung";
@@ -1656,8 +1658,6 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Gift";
 			case PROTECTION:
 				return "Schutz";
-			case SPECIAL_ATTACK_COOLDOWN:
-				return super.presentEffectKind(tek);
 			case TELEPATHY:
 				return "Telepathie";
 		}

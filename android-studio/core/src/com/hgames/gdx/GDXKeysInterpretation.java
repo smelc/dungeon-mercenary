@@ -23,20 +23,28 @@ public class GDXKeysInterpretation extends KeysInterpretation {
 	public Direction getDirection(char c) {
 		switch (c) {
 		case 'j':
+		case 'J':
 			return Direction.DOWN;
 		case 'k':
+		case 'K':
 			return Direction.UP;
 		case 'h':
+		case 'H':
 			return Direction.LEFT;
 		case 'l':
+		case 'L':
 			return Direction.RIGHT;
 		case 'b':
+		case 'B':
 			return Direction.DOWN_LEFT;
 		case 'n':
+		case 'N':
 			return Direction.DOWN_RIGHT;
 		case 'u':
+		case 'U':
 			return Direction.UP_RIGHT;
 		case 'y':
+		case 'Y':
 			return Direction.UP_LEFT;
 		default:
 			return null;

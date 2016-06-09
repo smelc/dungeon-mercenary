@@ -106,7 +106,8 @@ public class AnimationsPerformer {
 			tinter = cc.get(IRunic.RunicKind.FORCE.getColor());
 			/* A copy, to be mutable for #filterWalls */
 			application = new IAOE.BeamAOE(f.start, f.end).effect();
-			filterFOV(application, f.source);
+			if (f.viewer != null)
+				filterFOV(application, f.viewer);
 			/*
 			 * I made a tentative to move the monster's symbol when force
 			 * triggers. This is not satisfying, because if the symbol is slided

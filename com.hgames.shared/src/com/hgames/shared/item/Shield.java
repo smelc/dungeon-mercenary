@@ -43,6 +43,18 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		public ItemCategory getItemCategory() {
+			switch (this) {
+			case HEAVY_METAL_SHIELD:
+				return ItemCategory.HEAVY;
+			case LIGHT_WOOD_SHIELD:
+				return ItemCategory.LIGHT;
+			case MIDDLE_WOOD_SHIELD:
+				return ItemCategory.MIDDLE;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
 		public boolean isMetallic() {
 			switch (this) {
 			case HEAVY_METAL_SHIELD:

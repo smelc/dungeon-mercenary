@@ -197,7 +197,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			return true;
 		}
 
-		final IMoveResolution imr = element.getLevel().canGo(global.messages, element, d, global.detailRNG);
+		final IMoveResolution imr = element.getLevel().canGo(this, element, d, global.detailRNG, moption);
 		final boolean player = element.isPlayer();
 
 		switch (imr.getKind()) {
@@ -228,11 +228,21 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 		case BUMP_INANIMATE: {
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imr;
-			if (bimr.w == null || bimr.w.ge.getInanimateKind() == InanimateKind.VANILLA) {
+			final Coord src = element.toCoord();
+			final boolean move = !src.equals(bimr.dest);
+			if (bimr.w.ge.getInanimateKind() == InanimateKind.VANILLA) {
 				if (player && bimr.message != null)
 					writeInInfoPanel(bimr.message, null);
+				if (move) {
+					final Level<?> current = element.getLevel();
+					if (current == null)
+						Global.log(Tags.GAME, "Seeing a null Level during a move", true);
+					else
+						current.move(this, element, bimr.dest);
+				}
 				return false;
 			} else {
+				assert !move;
 				final InanimateKind ik = bimr.w.ge.getInanimateKind();
 				switch (ik) {
 				case ALTAR: {
@@ -364,7 +374,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 		case CAN_GO:
 			final CanGoMoveResolution cgmr = (CanGoMoveResolution) imr;
-			final Coord dest = element.toCoord().translate(d);
+			final Coord dest = cgmr.dest;
 			final Level<?> current = element.getLevel();
 			if (cgmr.iot != null) {
 				if (cgmr.iot.isItem()) {
