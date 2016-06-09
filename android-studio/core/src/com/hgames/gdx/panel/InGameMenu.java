@@ -3,8 +3,11 @@ package com.hgames.gdx.panel;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.SerifFontUser;
@@ -48,6 +51,23 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		 * the last button's shortcut.
 		 */
 		addUnbindable('c');
+
+		this.scrollPane.addListener(new InputListener() {
+			@Override
+			public boolean keyDown(InputEvent event, int keycode) {
+				/* We want to receive keyUp */
+				return true;
+			}
+
+			@Override
+			public boolean keyUp(InputEvent event, int keycode) {
+				if (keycode == Keys.BACK || keycode == Keys.BACKSPACE) {
+					InGameMenu.this.cancel();
+					return true;
+				} else
+					return false;
+			}
+		});
 	}
 
 	@Override

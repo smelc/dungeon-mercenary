@@ -201,6 +201,7 @@ public final class ItemActionPanel extends StuffPanel {
 		DescriptionPanel.openWarningDescriptionPanel(game, new DescriptionPanel(text, game) {
 			@Override
 			protected void atClosing() {
+				/* Reopen an ItemActionPanel at closing */
 				final ItemActionPanel fresh = new ItemActionPanel(game, player, item);
 				game.getMenusManager().openMenuAtMapTopWhat(fresh, true, false);
 			}
