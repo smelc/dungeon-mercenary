@@ -1,7 +1,9 @@
 package com.hgames.shared;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
@@ -9,8 +11,10 @@ import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.move.MoveOption;
+import com.hgames.shared.player.KillList;
 import com.hgames.shared.scheduling.Scheduler;
 
+import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -79,6 +83,8 @@ public interface IGame<T> {
 	public void rightAfterPlayerTurn(IAnimateElement player);
 
 	public IGameMenusManager getMenusManager();
+
+	public void showSuggestion(ColoredStringList<T> text);
 
 	public KeysInterpretation getKeysInterpretation();
 
@@ -188,8 +194,14 @@ public interface IGame<T> {
 
 		protected final List<IAnimation> pendingAnimations = new ArrayList<IAnimation>();
 
-		public SkeletalGame(Scheduler scheduler) {
+		/** Values in this map can be dead */
+		protected final Map<IAnimateElement, KillList> killLists = new HashMap<>();
+
+		public SkeletalGame(Scheduler scheduler, /* @Nullable */ Map<IAnimateElement, KillList> saved) {
 			this.scheduler = scheduler;
+
+			if (saved != null)
+				killLists.putAll(saved);
 		}
 
 		@Override
@@ -213,6 +225,10 @@ public interface IGame<T> {
 		@Override
 		public final Scheduler getScheduler() {
 			return scheduler;
+		}
+
+		public/* @Nullable */KillList getKillList() {
+			return killLists.isEmpty() ? null : killLists.values().iterator().next();
 		}
 	}
 }

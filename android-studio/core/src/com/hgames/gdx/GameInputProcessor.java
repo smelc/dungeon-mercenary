@@ -255,7 +255,7 @@ public class GameInputProcessor implements InputProcessor {
 	 * @return Whether the command was handled
 	 */
 	private boolean handleLoosing() {
-		game.handleLoosing();
+		game.handleWinOrLose(false);
 		return true;
 	}
 

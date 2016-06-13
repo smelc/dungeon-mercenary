@@ -23,4 +23,8 @@ public enum Team {
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
+
+	public boolean adversaries(Team other) {
+		return this != other;
+	}
 }

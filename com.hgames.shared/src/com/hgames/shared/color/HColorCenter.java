@@ -58,6 +58,12 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 */
 	public T add(T base, float amount, boolean changeAlpha);
 
+	public static enum Component {
+		RED, GREEN, BLUE, ALPHA
+	}
+
+	public T set(T base, Component c, float f);
+
 	public IColoredString<T> add(IColoredString<T> base, float amount, boolean changeAlpha);
 
 	public T mean(T t1, T t2);

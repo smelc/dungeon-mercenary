@@ -44,14 +44,21 @@ public class EnglishMessages implements IMessages {
 	private static final String[] bumpedIntoWall = { "The stone is cold.", "This wall looks thick." };
 
 	private final IDescriptions descs;
+	private final ISuggestions suggestions;
 
 	public EnglishMessages() {
 		this.descs = new EnglishDescriptions(this);
+		this.suggestions = new EnglishSuggestions(this);
 	}
 
 	@Override
 	public IDescriptions getDescriptions() {
 		return descs;
+	}
+
+	@Override
+	public ISuggestions getSuggestions() {
+		return suggestions;
 	}
 
 	@Override

@@ -39,6 +39,8 @@ public interface IMessages {
 
 	public IDescriptions getDescriptions();
 
+	public ISuggestions getSuggestions();
+
 	/**
 	 * @return The text for the "New Game" button
 	 */
@@ -128,6 +130,7 @@ public interface IMessages {
 	 * @return The text displayed before the kill list after a win.
 	 */
 	public String getWinText();
+
 
 	public String heresYourKillList(boolean plural);
 

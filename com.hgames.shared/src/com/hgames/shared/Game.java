@@ -26,7 +26,6 @@ import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.ItemWithCoord;
-import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
 import com.hgames.shared.level.Level.LevelInput;
@@ -41,6 +40,7 @@ import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.player.KillList;
 import com.hgames.shared.player.Players;
+import com.hgames.shared.player.PrePlayerTurn;
 import com.hgames.shared.scheduling.IEvent;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
@@ -84,11 +84,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected final Map<Integer, Level<T>> depthToLevel = new HashMap<Integer, Level<T>>();
 
-	/** Values in this map can be dead */
-	protected final Map<IAnimateElement, KillList> killLists = new HashMap<>();
-
 	/** The level of the players, and the levels before and after them */
 	protected final Set<Level<T>> toSchedule = new HashSet<Level<T>>();
+
+	protected final PrePlayerTurn<T> ppt;
 
 	/**
 	 * @param gi
@@ -97,7 +96,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * @throws UnbuildableLevel
 	 */
 	protected Game(GameInput<T> gi, /* @Nullable */Save<T> save) throws UnbuildableLevel {
-		super(save == null ? new Scheduler() : save.scheduler);
+		super(save == null ? new Scheduler() : save.scheduler, save == null ? null : save.killLists);
+
+		this.ppt = new PrePlayerTurn<T>(this);
 
 		if (gi.global == null || gi.icf == null || gi.lg == null)
 			throw new NullPointerException();
@@ -125,9 +126,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			scheduler.reinit(this);
 
 		this.lg = gi.lg;
-
-		if (save != null)
-			killLists.putAll(save.killLists);
 
 		if (save == null) {
 			/* Creating a fresh game */
@@ -293,10 +291,13 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					return !wasOpened;
 				}
 				case ESCAPE: {
-					if (player)
+					if (player) {
 						/* We've got a winner */
-						handleWinning();
-					return true;
+						handleWinOrLose(true);
+						return true;
+					} else
+						/* Monster bumping into the arch. Weird. */
+						return false;
 				}
 				case STAIR_DOWN:
 				case STAIR_UP:
@@ -549,14 +550,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	/**
-	 * Callback done when players lost.
+	 * Callback done when the game has ended.
 	 */
-	public abstract void handleLoosing();
-
-	/**
-	 * Callback done when players win.
-	 */
-	public abstract void handleWinning();
+	public abstract void handleWinOrLose(boolean winOrLose);
 
 	/**
 	 * @param element
@@ -681,10 +677,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		return global;
 	}
 
-	public/* @Nullable */KillList getKillList() {
-		return killLists.isEmpty() ? null : killLists.values().iterator().next();
-	}
-
 	public boolean isLost() {
 		for (IAnimateElement player : players) {
 			if (!player.isDead())
@@ -700,55 +692,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	public Save<T> toSave() {
 		return new Save<T>(Global.VERSION, stable, scheduler, players, killLists, depthToLevel);
-	}
-
-	/**
-	 * Things to do before the turn of player {@code ae}
-	 * 
-	 * @param ae
-	 */
-	protected void prePlayerTurn(IAnimateElement ae) {
-		/*
-		 * We need to update's the status panel of 'ae' to display the health of
-		 * monsters that entered its FOV.
-		 */
-
-		final Level<?> current = ae.getLevel();
-
-		putMapsForPlayers(true);
-		putStatusPanel(ae, true, true);
-		requestRendering();
-
-		final boolean monochromatic = ae.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM);
-
-		/*
-		 * We tick the player's turn before its turn, like monsters (see
-		 * MonsterTurnEvent)
-		 */
-		final boolean change = IAnimateElement.Util.tickTurn(ae);
-		if (change) {
-			if (ae.isDead()) {
-				writeInInfoPanel(global.messages.theFooDiesOfPoisoning(ae), colorCenter.getMessagesRedish());
-				if (current != null)
-					current.remove(ae, true, null);
-			}
-			if (monochromatic && !ae.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM)) {
-				/* Monochromatism went OFF */
-				setColorFilter(null);
-			}
-			/* in doubt */
-			requestRendering();
-		}
-
-		if (ae.getAttributes().isParalyzed()) {
-			scheduler.popAndReschedulePlayerTurn();
-			try {
-				/* So that the player can see the monsters' turns */
-				Thread.sleep(250);
-			} catch (InterruptedException e) {
-				/* Ignore */
-			}
-		}
 	}
 
 	protected void putRightPartInStatusPanel(IAnimateElement player) {
@@ -869,11 +812,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * @param monstersPart
 	 */
 	public abstract void putStatusPanel(IAnimateElement player, boolean playerPart, boolean monstersPart);
-
-	protected final ISquidPanel<T> buildMapPanel(MapPanels.Kind k) {
-		return buildMapPanel(k, sizeManager.getVisibleHorizontalCellsOfMap(),
-				sizeManager.getVisibleVerticalCellsOfMap());
-	}
 
 	/**
 	 * This method is called during construction
@@ -1052,6 +990,11 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			if (!monster.isPlayer() && !monster.isDead())
 				scheduler.schedule(new MonsterTurnEvent<T>(this, monster));
 		}
+	}
+
+	private ISquidPanel<T> buildMapPanel(MapPanels.Kind k) {
+		return buildMapPanel(k, sizeManager.getVisibleHorizontalCellsOfMap(),
+				sizeManager.getVisibleVerticalCellsOfMap());
 	}
 
 	private Layers<T> buildFreshLayers() {

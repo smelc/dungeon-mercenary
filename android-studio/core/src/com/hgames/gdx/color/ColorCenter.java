@@ -1,6 +1,7 @@
 package com.hgames.gdx.color;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.MathUtils;
 import com.hgames.shared.IGame.ColorFilterKind;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -36,6 +37,21 @@ public class ColorCenter extends HColorCenter.Skeleton<Color> {
 		else
 			/* Color's constructor does clamping */
 			return new Color(t.r + amount, t.g + amount, t.b + amount, changeAlpha ? t.a + amount : t.a);
+	}
+
+	@Override
+	public Color set(Color base, com.hgames.shared.color.HColorCenter.Component c, float f) {
+		switch (c) {
+		case RED:
+			return get(MathUtils.round(f * 255f), getGreen(base), getBlue(base), getAlpha(base));
+		case GREEN:
+			return get(getRed(base), MathUtils.round(f * 255f), getBlue(base), getAlpha(base));
+		case BLUE:
+			return get(getRed(base), getGreen(base), MathUtils.round(f * 255f), getAlpha(base));
+		case ALPHA:
+			return get(getRed(base), getGreen(base), getBlue(base), MathUtils.round(f * 255f));
+		}
+		throw Utils.newUnmatchedISE(c);
 	}
 
 	@Override

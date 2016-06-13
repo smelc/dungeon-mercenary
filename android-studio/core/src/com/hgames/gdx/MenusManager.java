@@ -3,11 +3,15 @@ package com.hgames.gdx;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.Array;
 import com.hgames.gdx.panel.AddRunicPanel;
 import com.hgames.gdx.panel.AltarPanel;
+import com.hgames.gdx.panel.CTPAlphaAction;
 import com.hgames.gdx.panel.ChooseBoostRunicDestinationPanel;
 import com.hgames.gdx.panel.ConcreteTextPanel;
 import com.hgames.gdx.panel.HPanel;
@@ -15,6 +19,7 @@ import com.hgames.gdx.panel.HPanel.PanelKind;
 import com.hgames.gdx.panel.InGameMenu;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.ItemActionPanel;
+import com.hgames.gdx.panel.SuggestionPanel;
 import com.hgames.gdx.panel.TightTextMenu;
 import com.hgames.gdx.panel.UnequipPanel;
 import com.hgames.gdx.screen.GameScreen.ScreenKind;
@@ -29,7 +34,9 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.level.LevelUtils;
 
+import squidpony.ColoredStringList;
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.ButtonsPanel;
@@ -42,8 +49,8 @@ public class MenusManager implements IGameMenusManager {
 
 	protected final GDXGame game;
 
-	/** The extra being displayed now, if any. */
-	HPanel extraPanel = null;
+	/** The menu being displayed now, if any. */
+	HPanel panel = null;
 
 	MenusManager(GDXGame game) {
 		this.game = game;
@@ -57,7 +64,7 @@ public class MenusManager implements IGameMenusManager {
 			return;
 		}
 
-		if (extraPanel != null)
+		if (panel != null)
 			/* Weird */
 			return;
 
@@ -129,7 +136,7 @@ public class MenusManager implements IGameMenusManager {
 
 	@Override
 	public void openUnequipMenu(IAnimateElement ae, Item i) {
-		if (extraPanel != null)
+		if (panel != null)
 			/* Weird */
 			return;
 
@@ -137,7 +144,7 @@ public class MenusManager implements IGameMenusManager {
 	}
 
 	public void openMenuAtMapTopWhat(InGameMenu bp, boolean takeFocus, boolean left) {
-		if (extraPanel != null) {
+		if (panel != null) {
 			Global.errLog(SquidTags.LAYOUT,
 					"Unexpected state: adding a menu while there is only already. Recovering by removing the menu already there.");
 			closeAnyMenu();
@@ -147,30 +154,84 @@ public class MenusManager implements IGameMenusManager {
 	}
 
 	public void openTextPanel(ConcreteTextPanel tp, boolean takeFocus) {
-		if (extraPanel != null) {
+		if (panel != null) {
 			Global.errLog(SquidTags.LAYOUT,
 					"Unexpected state: adding a textpanel while there is only already. Recovering by removing the menu already there.");
 			closeAnyMenu();
 		}
 
-		layoutTextPanel(tp, takeFocus);
+		layoutTextPanel(tp, takeFocus, null);
+	}
+
+	public void showSuggestion(ColoredStringList<Color> text) {
+		if (game.isLost()) {
+			Global.log(Tags.MENUS,
+					"Unexpected but harmless state in " + getClass().getSimpleName() + "::showSuggestion",
+					true);
+			/* Should not happen */
+			return;
+		}
+
+		if (panel != null)
+			closeAnyMenu();
+
+		final List<IAnimateElement> players = game.getPlayers(true);
+
+		final Direction dominant = LevelUtils.getDominantDirection(players);
+
+		final ConcreteTextPanel ctp = new SuggestionPanel(game);
+		ctp.init(game, text);
+
+		final AlphaAction aaction = new CTPAlphaAction(game.getColorCenter(), ctp);
+		/* Code copied from Actions */
+		aaction.setAlpha(0);
+		aaction.setDuration(3);
+
+		final Action fadeout = Actions.delay(3, Actions.sequence(aaction, Actions.run(new Runnable() {
+			@Override
+			public void run() {
+				if (MenusManager.this.panel == ctp)
+					/* It's still me, remove me */
+					MenusManager.this.clearExtraPanel();
+			}
+		})));
+		/* Code reading this Action is in ConcreteTextPanel */
+		ctp.getScrollPane().addAction(fadeout);
+
+		final Boolean layout;
+		if (dominant == Direction.NONE)
+			layout = null;
+		else if (dominant.hasLeft())
+			layout = true;
+		else
+			layout = false;
+
+		layoutTextPanel(ctp, false, layout);
+	}
+
+	public void act() {
+		if (panel == null)
+			return;
+		if (panel instanceof ConcreteTextPanel) {
+			((ConcreteTextPanel) panel).act(game.getColorCenter());
+		}
 	}
 
 	@Override
 	public boolean isInventoryOpen() {
-		return extraPanel != null && extraPanel.getPanelKind() == PanelKind.INVENTORY;
+		return panel != null && panel.getPanelKind() == PanelKind.INVENTORY;
 	}
 
 	@Override
 	public boolean isSomeMenuOpen() {
-		return extraPanel != null;
+		return panel != null;
 	}
 
 	/**
 	 * @return Whether a menu could be acting now.
 	 */
 	public boolean isActing() {
-		return extraPanel != null && extraPanel.isActing();
+		return panel != null && panel.isActing();
 	}
 
 	/**
@@ -216,22 +277,22 @@ public class MenusManager implements IGameMenusManager {
 	}
 
 	void clearExtraPanel() {
-		if (extraPanel == null)
+		if (panel == null)
 			/* Nothing to do */
 			return;
 
 		final Array<Actor> actors = game.stage.getActors();
 
 		/* Generic stuff */
-		actors.removeValue(extraPanel.getActor(), true);
-		Global.infoLog(Tags.MENUS, "Closing " + extraPanel);
+		actors.removeValue(panel.getActor(), true);
+		Global.infoLog(Tags.MENUS, "Closing " + panel);
 
 		Global.logIfDebug(Tags.INPUT,
 				"[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null", false);
 		game.stage.setKeyboardFocus(null);
 		game.stage.setScrollFocus(null);
 
-		extraPanel = null;
+		panel = null;
 	}
 
 	/**
@@ -240,11 +301,10 @@ public class MenusManager implements IGameMenusManager {
 	 *            {@link ButtonsPanel#putAll(boolean, boolean)} wasn't called
 	 *            yet.
 	 */
-	protected void layoutExtraButtonsPanelAtMapTopWhat(InGameMenu bp, boolean takeFocus,
-			boolean left) {
-		extraPanel = bp;
+	protected void layoutExtraButtonsPanelAtMapTopWhat(InGameMenu bp, boolean takeFocus, boolean left) {
+		panel = bp;
 		final ScrollPane scrollPane = bp.getScrollPane();
-		Global.infoLog(SquidTags.LAYOUT, "Adding actor: " + extraPanel);
+		Global.infoLog(SquidTags.LAYOUT, "Adding actor: " + panel);
 		game.stage.addActor(scrollPane);
 
 		final SizeManager szm = game.getSizeManager();
@@ -265,9 +325,14 @@ public class MenusManager implements IGameMenusManager {
 		game.requestRendering();
 	}
 
-	protected void layoutTextPanel(ConcreteTextPanel tp, boolean takeFocus) {
+	/**
+	 * @param centerOrLeftOrRight
+	 *            {@code null} for center, {@code true} for {@code left},
+	 *            {@code false} for {@code right}.
+	 */
+	protected void layoutTextPanel(ConcreteTextPanel tp, boolean takeFocus, Boolean centerOrLeftOrRight) {
 		final ScrollPane sp = tp.getScrollPane();
-		extraPanel = tp;
+		panel = tp;
 		Global.logIfDebug(SquidTags.LAYOUT, "Adding actor for : " + tp, false);
 		game.stage.addActor(sp);
 
@@ -283,8 +348,22 @@ public class MenusManager implements IGameMenusManager {
 
 		final Coord center = szm.getPixelsCenter();
 
-		/* Math.max is just a defense */
-		final float xpos = Math.max(0, center.x - (sp.getWidth() / 2));
+		final float xpos;
+		{
+			final float xpos_;
+			if (centerOrLeftOrRight == null)
+				xpos_ = Math.max(0, center.x - (sp.getWidth() / 2));
+			else if (centerOrLeftOrRight) {
+				/* Left */
+				xpos_ = szm.getMapBottomLeft().x + (tp.borderSize == 0 ? szm.cellWidth : tp.borderSize);
+			} else {
+				/* Right */
+				xpos_ = (szm.getMapBottomLeft().x + (szm.getVisibleHorizontalCellsOfMap() * szm.cellWidth))
+						- ((tp.borderSize == 0 ? szm.cellWidth : tp.borderSize) + sp.getWidth());
+			}
+			/* Math.max is just a defense */
+			xpos = Math.max(0, xpos_);
+		}
 		final float ypos = Math.max(0, center.y - (sp.getHeight() / 2));
 
 		sp.setPosition(xpos, ypos);

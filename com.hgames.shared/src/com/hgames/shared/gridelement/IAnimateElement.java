@@ -104,8 +104,6 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 
 	public void setLevel(Level<?> level);
 
-	public/* @Nullable */IWeapon getWielded();
-
 	public boolean triggersTelepathy();
 
 	/**
@@ -411,12 +409,6 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		public void setInventory(Inventory i) {
 			assert i != null;
 			this.inventory = i;
-		}
-
-		@Override
-		public/* @Nullable */IWeapon getWielded() {
-			final Inventory inventory = getInventory();
-			return inventory == null ? null : inventory.getFirstWieldedWeapon();
 		}
 
 		@Override

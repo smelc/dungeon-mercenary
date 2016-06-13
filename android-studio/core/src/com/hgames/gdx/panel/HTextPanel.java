@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
@@ -141,6 +143,9 @@ public class HTextPanel<T extends Color> {
 
 				if (backgroundColor != null) {
 					batch.end();
+
+					if (backgroundColor.a < 1f)
+						Gdx.gl.glEnable(GL20.GL_BLEND);
 
 					final Matrix4 m = batch.getTransformMatrix();
 					final ShapeRenderer sr = getRenderer();
@@ -307,6 +312,9 @@ public class HTextPanel<T extends Color> {
 			final boolean reset = batch.isDrawing();
 			if (reset)
 				batch.end();
+
+			if (borderColor.a < 1f)
+				Gdx.gl.glEnable(GL20.GL_BLEND);
 
 			final ShapeRenderer sr = getRenderer();
 			final Matrix4 m = batch.getTransformMatrix();

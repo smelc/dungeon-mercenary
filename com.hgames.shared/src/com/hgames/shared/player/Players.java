@@ -1,5 +1,10 @@
 package com.hgames.shared.player;
 
+import java.io.Serializable;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import com.hgames.shared.IRace;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
@@ -10,9 +15,17 @@ import com.hgames.shared.team.Team;
 /**
  * @author smelC
  */
-public class Players {
+public class Players implements Serializable {
+
+	protected Map<IAnimateElement, PlayerGameState> player2State;
+
+	public Players(List<IAnimateElement> players) {
+		this.player2State = new HashMap<IAnimateElement, PlayerGameState>();
+	}
 
 	private static final int INITIAL_PLAYER_HEALTH = 30;
+
+	private static final long serialVersionUID = 3866071997444604212L;
 
 	/**
 	 * @param x

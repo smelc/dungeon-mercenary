@@ -1,5 +1,6 @@
 package com.hgames.gdx.panel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
@@ -14,6 +15,7 @@ import com.hgames.gdx.HAssetManager.TextureKind;
 import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.color.HColorCenter.Component;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
@@ -27,6 +29,12 @@ import squidpony.squidgrid.gui.gdx.TextPanel;
 public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 
 	public final boolean stretchVertically;
+
+	/* The alpha to set, if acting. Or something negative if not acting. */
+	public float alpha = -1;
+
+	protected static final float BIG_RATIO = 0.9f;
+	protected static final float SMALL_RATIO = 0.66f;
 
 	public ConcreteTextPanel(HAssetManager ham, SizeManager szm, HColorCenter<Color> hcc,
 			BitmapFont serifFont, boolean stretchVertically) {
@@ -56,19 +64,11 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 	public void init(GDXGame game, List<IColoredString<Color>> text) {
 		final SizeManager szm = game.getSizeManager();
 
-		final float mapWidth = szm.getVisibleHorizontalCellsOfMap() * szm.cellWidth;
 		final float mapHeight = szm.getVisibleVerticalCellsOfMap() * szm.cellHeight;
-
-		final float big = 0.9f;
-		final float small = 0.66f;
-
-		final float widthMult = szm.wide ? small : big;
-		final float heightMult = szm.wide ? big : small;
-
-		final float width = mapWidth * widthMult;
+		final float heightMult = szm.wide ? BIG_RATIO : SMALL_RATIO;
 		final float maxHeight = mapHeight * heightMult;
 
-		super.init(width, maxHeight, stretchVertically, text);
+		super.init(desiredWidth(game), maxHeight, stretchVertically, text);
 	}
 
 	@Override
@@ -89,6 +89,20 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 	@Override
 	public Actor getActor() {
 		return scrollPane;
+	}
+
+	public void act(HColorCenter<Color> hcc) {
+		if (scrollPane == null || alpha < 0)
+			return;
+
+		if (backgroundColor != null)
+			backgroundColor = setAlpha(hcc, backgroundColor, alpha);
+		if (borderColor != null)
+			borderColor = setAlpha(hcc, borderColor, alpha);
+		final List<IColoredString<Color>> save = text;
+		this.text = new ArrayList<IColoredString<Color>>(save.size());
+		for (IColoredString<Color> ics : save)
+			this.text.add(setAlpha(hcc, ics, alpha));
 	}
 
 	@Override
@@ -124,6 +138,15 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 		return Math.max(one == -1f ? 0 : one, two == -1f ? 0 : two);
 	}
 
+	protected float desiredWidth(GDXGame game) {
+		final SizeManager szm = game.getSizeManager();
+		final float mapWidth = szm.getVisibleHorizontalCellsOfMap() * szm.cellWidth;
+
+		final float widthMult = szm.wide ? SMALL_RATIO : BIG_RATIO;
+
+		return mapWidth * widthMult;
+	}
+
 	public static void installScrollPaneStyle(HAssetManager ham, ScrollPane scrollPane, int cellWidth,
 			int cellHeight) {
 		final Drawable background = getDrawable(ham, cellWidth, cellHeight, TextureKind.PANELBG);
@@ -155,4 +178,23 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 		return drawable;
 	}
 
+	private static IColoredString<Color> setAlpha(HColorCenter<Color> hcc, IColoredString<Color> ics,
+			float alpha) {
+		final IColoredString.Impl<Color> result = IColoredString.Impl.create();
+		for (final IColoredString.Bucket<Color> bucket : ics) {
+			final Color base = bucket.getColor();
+			if (base == null)
+				/* Cannot change */
+				result.append(bucket);
+			else {
+				result.append(bucket.getText(), setAlpha(hcc, base, alpha));
+			}
+
+		}
+		return result;
+	}
+
+	private static Color setAlpha(HColorCenter<Color> hcc, Color c, float alpha) {
+		return hcc.set(c, Component.ALPHA, alpha);
+	}
 }

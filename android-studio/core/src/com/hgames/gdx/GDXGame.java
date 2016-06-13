@@ -43,6 +43,7 @@ import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.scheduling.IEvent;
 
+import squidpony.ColoredStringList;
 import squidpony.IFilter;
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
@@ -174,8 +175,10 @@ public final class GDXGame extends Game<Color> {
 			return;
 		}
 
-		if (hasActiveAnimations())
+		if (hasActiveAnimations()) {
+			menus.act();
 			stage.act();
+		}
 
 		/* Now the usual business */
 		putMargins();
@@ -197,14 +200,14 @@ public final class GDXGame extends Game<Color> {
 
 		stage.draw();
 
-		if (menus.extraPanel != null) {
-			if (menus.extraPanel instanceof HTextPanel<?>)
-				((HTextPanel<?>) menus.extraPanel).drawBorder(stage.getBatch());
-			else if (menus.extraPanel instanceof TightTextMenu<?>) {
-				((TightTextMenu<?>) menus.extraPanel).drawBorder(stage.getBatch());
+		if (menus.panel != null) {
+			if (menus.panel instanceof HTextPanel<?>)
+				((HTextPanel<?>) menus.panel).drawBorder(stage.getBatch());
+			else if (menus.panel instanceof TightTextMenu<?>) {
+				((TightTextMenu<?>) menus.panel).drawBorder(stage.getBatch());
 			} else
 				Global.errLog(Tags.MENUS, "Unrecognized type in GDXGame::render(float): "
-						+ menus.extraPanel.getClass().getSimpleName());
+						+ menus.panel.getClass().getSimpleName());
 		}
 
 		statusPanel.drawPowerButton(stage.getBatch());
@@ -224,13 +227,8 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void handleLoosing() {
-		handle(GameScreen.ScreenKind.LOSS);
-	}
-
-	@Override
-	public void handleWinning() {
-		handle(GameScreen.ScreenKind.WIN);
+	public void handleWinOrLose(boolean winOrLose) {
+		handle(winOrLose ? GameScreen.ScreenKind.WIN : GameScreen.ScreenKind.LOSS);
 	}
 
 	private void handle(final GameScreen.ScreenKind next) {
@@ -310,7 +308,7 @@ public final class GDXGame extends Game<Color> {
 		if (!scheduler.isPlayerTurnNext())
 			scheduler.playBeforePlayerTurn();
 		assert scheduler.isPlayerTurnNext();
-		prePlayerTurn(player);
+		ppt.doIt(player);
 		assert scheduler.isPlayerTurnNext();
 	}
 
@@ -356,6 +354,11 @@ public final class GDXGame extends Game<Color> {
 		return new GDXKeysInterpretation();
 	}
 
+	@Override
+	public void showSuggestion(ColoredStringList<Color> text) {
+		menus.showSuggestion(text);
+	}
+
 	public void handleCellSizeOffset(Boolean offset) {
 		/* Change size */
 		final SizeManager novel = sizeManager.clone(offset);
@@ -398,7 +401,7 @@ public final class GDXGame extends Game<Color> {
 		mapLightsPanel = null;
 
 		/* It got disposed by 'stage.dispose()' */
-		menus.extraPanel = null;
+		menus.panel = null;
 		stage.setKeyboardFocus(null);
 
 		/* Change size */
