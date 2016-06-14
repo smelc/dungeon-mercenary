@@ -2,14 +2,17 @@ package com.hgames.shared.player;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.messages.ISuggestions;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.HPropertiesKeys;
 import com.hgames.shared.persistent.IPropertiesHandler;
@@ -87,14 +90,23 @@ public class PrePlayerTurn<T> {
 		if (hcc == null)
 			/* Should not happen */
 			return;
+		final Global global = game.getGlobal();
+		final ISuggestions suggestions = global.messages.getSuggestions();
 		final T defaultFontColor = hcc.getBlack();
 		final ColoredStringList<T> text = new ColoredStringList<T>();
 		switch (s) {
 		case USE_DAGGER_SPECIAL_ATTACK:
-			final Global global = game.getGlobal();
-			text.add(global.messages.getSuggestions().getDaggerSpecialAttackSuggestion(defaultFontColor,
-					hcc.getMessagesRedish(), getDaggerSpecialModifier(player)));
+			text.add(suggestions.getDaggerSpecialAttackSuggestion(defaultFontColor, hcc.getMessagesRedish(),
+					getDaggerSpecialModifier(player)));
 			break;
+		case DRINK_LIFE_OR_HEALTH:
+			final Boolean lifeOrHealth = hasLifeOrHealthPotion(player);
+			if (lifeOrHealth == null) {
+				Global.log(Tags.GAME, "Unexpected state for suggestion life or health", true);
+			} else {
+				text.add(suggestions.getLifeOrHealthSuggestion(defaultFontColor, lifeOrHealth,
+						(lifeOrHealth ? PotionKind.LIFE : PotionKind.HEALTH).toColor(hcc)));
+			}
 		}
 		if (text.isEmpty())
 			return;
@@ -105,12 +117,20 @@ public class PrePlayerTurn<T> {
 		final IPropertiesHandler phandler = game.getPropertiesHandler();
 		final HProperties properties = phandler.getProperties();
 
-		if (inDangerOfNearbyMonsters(player) && wields(player, WeaponKind.DAGGER)
-				&& !player.getAttributes().hasEffect(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN)
-				&& !properties.containsKey(HPropertiesKeys.DAGGER_SPECIAL_ATTACK_SUGGESTION)) {
-			properties.setProperty(HPropertiesKeys.DAGGER_SPECIAL_ATTACK_SUGGESTION, Boolean.toString(true));
-			phandler.writeProperties(properties);
-			return Suggestion.USE_DAGGER_SPECIAL_ATTACK;
+		if (inDangerOfNearbyMonsters(player)) {
+			if (wields(player, WeaponKind.DAGGER)
+					&& !player.getAttributes().hasEffect(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN)
+					&& !properties.containsKey(HPropertiesKeys.DAGGER_SPECIAL_ATTACK_SUGGESTION)) {
+				properties.setProperty(HPropertiesKeys.DAGGER_SPECIAL_ATTACK_SUGGESTION,
+						Boolean.toString(true));
+				phandler.writeProperties(properties);
+				return Suggestion.USE_DAGGER_SPECIAL_ATTACK;
+			} else if (hasLifeOrHealthPotion(player) != null
+					&& !properties.containsKey(HPropertiesKeys.LIFE_OR_HEALTH_SUGGESTION)) {
+				properties.setProperty(HPropertiesKeys.LIFE_OR_HEALTH_SUGGESTION, Boolean.toString(true));
+				phandler.writeProperties(properties);
+				return Suggestion.DRINK_LIFE_OR_HEALTH;
+			}
 		}
 
 		return null;
@@ -190,6 +210,22 @@ public class PrePlayerTurn<T> {
 	}
 
 	/**
+	 * @return {@code null} if no health or life potion, {@code true} for life,
+	 *         {@code false} for health.
+	 */
+	private Boolean hasLifeOrHealthPotion(IAnimateElement ae) {
+		final Inventory inventory = ae.getInventory();
+		if (inventory == null)
+			return null;
+		/* Prefer suggesting health over life, hence health first */
+		if (0 < inventory.numberOfPotions(PotionKind.HEALTH))
+			return false;
+		else if (0 < inventory.numberOfPotions(PotionKind.LIFE))
+			return true;
+		return null;
+	}
+
+	/**
 	 * @return {@code null} if any alt works, {@code true} for right,
 	 *         {@code false} for left.
 	 */
@@ -222,6 +258,6 @@ public class PrePlayerTurn<T> {
 	 * @author smelC
 	 */
 	public static enum Suggestion {
-		USE_DAGGER_SPECIAL_ATTACK,
+		USE_DAGGER_SPECIAL_ATTACK, DRINK_LIFE_OR_HEALTH,
 	}
 }

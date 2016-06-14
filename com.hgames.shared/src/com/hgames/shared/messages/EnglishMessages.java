@@ -1655,7 +1655,7 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(akind);
 	}
 
-	protected String en_presentPotionKind(PotionKind pKind) {
+	String en_presentPotionKind(PotionKind pKind) {
 		switch (pKind) {
 		case HEALTH:
 			return "health";

@@ -158,6 +158,13 @@ public class Inventory implements Serializable {
 		return wornArmor == armor;
 	}
 
+	public int numberOfPotions(PotionKind pk) {
+		if (potions == null || !potions.containsKey(pk))
+			return 0;
+		else
+			return potions.get(pk);
+	}
+
 	/**
 	 * @return A freshly brewed list.
 	 */

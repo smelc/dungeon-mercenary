@@ -37,4 +37,11 @@ public class HPropertiesKeys {
 	 */
 	public static final String DAGGER_SPECIAL_ATTACK_SUGGESTION = "DAGGER_SPECIAL_ATTACK_SUGGESTION";
 
+	/**
+	 * The key of the property indicating whether the suggestion to drink a life
+	 * or health potion has been already suggested. The corresponding value is a
+	 * boolean.
+	 */
+	public static final String LIFE_OR_HEALTH_SUGGESTION = "LIFE_OR_HEALTH_SUGGESTION";
+
 }

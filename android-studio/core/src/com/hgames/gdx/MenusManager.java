@@ -198,15 +198,21 @@ public class MenusManager implements IGameMenusManager {
 		/* Code reading this Action is in ConcreteTextPanel */
 		ctp.getScrollPane().addAction(fadeout);
 
-		final Boolean layout;
-		if (dominant == Direction.NONE)
-			layout = null;
-		else if (dominant.hasLeft())
-			layout = true;
-		else
-			layout = false;
+		// final Boolean layout;
+		// if (dominant == Direction.NONE)
+		// layout = null;
+		// else if (dominant.hasLeft())
+		// /* Layout at left */
+		// layout = false;
+		// else
+		// /* Layout at right */
+		// layout = true;
 
-		layoutTextPanel(ctp, false, layout);
+		/*
+		 * 'null': Until I have all 9 directions implemented. Otherwise it looks
+		 * weird.
+		 */
+		layoutTextPanel(ctp, false, null);
 	}
 
 	public void act() {

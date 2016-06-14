@@ -1,5 +1,7 @@
 package com.hgames.shared.messages;
 
+import com.hgames.shared.item.Potion.PotionKind;
+
 import squidpony.panel.IColoredString;
 
 /**
@@ -7,8 +9,7 @@ import squidpony.panel.IColoredString;
  */
 public class EnglishSuggestions implements ISuggestions {
 
-	@SuppressWarnings("unused")
-	private final IMessages msgs;
+	private final EnglishMessages msgs;
 
 	EnglishSuggestions(EnglishMessages msgs) {
 		this.msgs = msgs;
@@ -28,6 +29,19 @@ public class EnglishSuggestions implements ISuggestions {
 		else
 			result.append("left Alt", base);
 		result.append(" while moving to perform it.", base);
+		return result;
+	}
+
+	@Override
+	public <T> IColoredString<T> getLifeOrHealthSuggestion(T base, boolean lifeOrHealth, T color) {
+		final IColoredString<T> result = IColoredString.Impl.create();
+		result.append("You seem to be in great danger… You should drink your ", base);
+		result.append(
+				"potion of " + msgs.en_presentPotionKind(lifeOrHealth ? PotionKind.LIFE : PotionKind.HEALTH),
+				color);
+		result.append(
+				" as soon as possible! To do that, open the inventory (press 'i' or click/tap on your character) and select the potion.",
+				base);
 		return result;
 	}
 

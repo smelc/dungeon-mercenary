@@ -198,7 +198,7 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 						return result;
 					else {
 						selectedButton(idx);
-						return result;
+						return true;
 					}
 				}
 			}
