@@ -34,7 +34,6 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
-import com.hgames.shared.level.LevelUtils;
 
 import squidpony.ColoredStringList;
 import squidpony.SquidTags;
@@ -175,9 +174,9 @@ public class MenusManager implements IGameMenusManager {
 		if (panel != null)
 			closeAnyMenu();
 
-		final List<IAnimateElement> players = game.getPlayers(true);
+		// final List<IAnimateElement> players = game.getPlayers(true);
 
-		final Direction dominant = LevelUtils.getDominantDirection(players);
+		// final Direction dominant = LevelUtils.getDominantDirection(players);
 
 		final ConcreteTextPanel ctp = new SuggestionPanel(game);
 		ctp.init(game, text);

@@ -23,7 +23,6 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.group.IGroup;
-import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.TemporaryEffect;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
