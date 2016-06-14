@@ -141,12 +141,12 @@ public class HtmlLauncher extends GwtApplication {
 		}
 
 		@Override
-		protected HProperties getStoredPreferences() {
+		protected HProperties getStoredProperties() {
 			return null;
 		}
 
 		@Override
-		public void writePreferences(HProperties property) {
+		public void writeProperties(HProperties property) {
 			Global.log(Tags.STORAGE, "Not writing preferences in HTML backend", false);
 		}
 

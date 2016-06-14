@@ -8,6 +8,7 @@ import com.hgames.gdx.IPlatformDependent;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.messages.Language;
 import com.hgames.shared.persistent.HProperties;
+import com.hgames.shared.persistent.HPropertiesKeys;
 
 import squidpony.panel.IColoredString;
 
@@ -37,10 +38,10 @@ public class OptionScreen extends AbstractMenuScreen {
 		/* Index is consistent with order in 'buildButtonsText' */
 		final Language l = Language.values()[idx];
 		global.setLanguage(l);
-		HProperties prefs = ipd.getPreferences();
+		HProperties prefs = ipd.getProperties();
 		assert prefs != null;
-		prefs.setProperty(IPlatformDependent.Impl.PREFERRED_LANGUAGE, l.name().toLowerCase());
-		ipd.writePreferences(prefs);
+		prefs.setProperty(HPropertiesKeys.PREFERRED_LANGUAGE, l.name().toLowerCase());
+		ipd.writeProperties(prefs);
 		/* Will go back to startup screen */
 		OptionScreen.this.dispose();
 	}
@@ -65,7 +66,7 @@ public class OptionScreen extends AbstractMenuScreen {
 	protected void postPanelBuildHook() {
 		super.postPanelBuildHook();
 
-		final HProperties prefs = ipd.getPreferences();
+		final HProperties prefs = ipd.getProperties();
 		final Language now = IPlatformDependent.Impl.getPreferredLanguage(prefs);
 
 		int i = 0;

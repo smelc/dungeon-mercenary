@@ -14,6 +14,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.persistent.HProperties;
+import com.hgames.shared.persistent.HPropertiesKeys;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
@@ -138,11 +139,11 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		Global.infoLog(Tags.LIFE_CYCLE, "Receiving a RESIZE event");
 		if (screen == null) {
 			/* The initial call to resize(), right after create() */
-			final/* @Nullable */HProperties properties = ipd.getPreferences();
+			final/* @Nullable */HProperties properties = ipd.getProperties();
 			if (properties != null && Gdx.app.getType() == ApplicationType.Desktop) {
 				/* Honor preferred size and fullscreen */
 
-				if (properties.containsKey(IPlatformDependent.Impl.PREFER_FULLSCREEN)
+				if (properties.containsKey(HPropertiesKeys.PREFER_FULLSCREEN)
 						&& IPlatformDependent.Impl.getPreferFullscreen(properties)) {
 					/* Player wants fullscreen */
 					if (!Gdx.graphics.isFullscreen()) {
@@ -160,13 +161,13 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 					 * User does not want full screen. Is the current size the
 					 * one he prefers ?
 					 */
-					if (properties.containsKey(IPlatformDependent.Impl.PREFERRED_WINDOW_WIDTH)
-							&& properties.containsKey(IPlatformDependent.Impl.PREFERRED_WINDOW_HEIGHT)) {
+					if (properties.containsKey(HPropertiesKeys.PREFERRED_WINDOW_WIDTH)
+							&& properties.containsKey(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT)) {
 						try {
 							final int preferredWidth = Integer.valueOf(
-									properties.getProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_WIDTH));
+									properties.getProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH));
 							final int preferredHeight = Integer.valueOf(
-									properties.getProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_HEIGHT));
+									properties.getProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT));
 							if (width != preferredWidth || height != preferredHeight) {
 								final DisplayMode dm = Gdx.graphics.getDesktopDisplayMode();
 								if (preferredWidth <= dm.width && preferredHeight <= dm.height) {
@@ -182,11 +183,11 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 							}
 						} catch (NumberFormatException __) {
 							/* Remove erroneous data */
-							properties.remove(IPlatformDependent.Impl.PREFERRED_WINDOW_WIDTH);
-							properties.remove(IPlatformDependent.Impl.PREFERRED_WINDOW_HEIGHT);
+							properties.remove(HPropertiesKeys.PREFERRED_WINDOW_WIDTH);
+							properties.remove(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT);
 							Global.infoLog(Tags.STORAGE,
 									"Cannot parse stored width and height. Erasing them.");
-							ipd.writePreferences(properties);
+							ipd.writeProperties(properties);
 						}
 					}
 				}
@@ -211,13 +212,13 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			Global.infoLog(SquidTags.SCREEN, "Handled resize in " + (end - start) + "ms");
 			if (!Gdx.graphics.isFullscreen()) {
 				/* Save preferred windowed size */
-				final HProperties prefs = ipd.getPreferences();
+				final HProperties prefs = ipd.getProperties();
 				Global.infoLog(SquidTags.SCREEN,
 						"About to store preferred windowed size: " + width + "x" + height);
-				prefs.setProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_WIDTH, String.valueOf(width));
-				prefs.setProperty(IPlatformDependent.Impl.PREFERRED_WINDOW_HEIGHT, String.valueOf(height));
-				prefs.setProperty(IPlatformDependent.Impl.PREFER_FULLSCREEN, String.valueOf(false));
-				ipd.writePreferences(prefs);
+				prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH, String.valueOf(width));
+				prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT, String.valueOf(height));
+				prefs.setProperty(HPropertiesKeys.PREFER_FULLSCREEN, String.valueOf(false));
+				ipd.writeProperties(prefs);
 			}
 		}
 	}

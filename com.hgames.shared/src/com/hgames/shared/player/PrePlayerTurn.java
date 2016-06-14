@@ -10,6 +10,9 @@ import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.persistent.HProperties;
+import com.hgames.shared.persistent.HPropertiesKeys;
+import com.hgames.shared.persistent.IPropertiesHandler;
 
 import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
@@ -99,8 +102,14 @@ public class PrePlayerTurn<T> {
 	}
 
 	private Suggestion suggestion(IAnimateElement player) {
+		final IPropertiesHandler phandler = game.getPropertiesHandler();
+		final HProperties properties = phandler.getProperties();
+
 		if (inDangerOfNearbyMonsters(player) && wields(player, WeaponKind.DAGGER)
-				&& !player.getAttributes().hasEffect(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN)) {
+				&& !player.getAttributes().hasEffect(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN)
+				&& !properties.containsKey(HPropertiesKeys.DAGGER_SPECIAL_ATTACK_SUGGESTION)) {
+			properties.setProperty(HPropertiesKeys.DAGGER_SPECIAL_ATTACK_SUGGESTION, Boolean.toString(true));
+			phandler.writeProperties(properties);
 			return Suggestion.USE_DAGGER_SPECIAL_ATTACK;
 		}
 
@@ -159,8 +168,7 @@ public class PrePlayerTurn<T> {
 		if (w == null)
 			return false;
 		else {
-			final int mean = (w.getMinDamage() + w.getMaxDamage()) / 2;
-			return player.getHealth() <= mean;
+			return player.getHealth() <= w.getMaxDamage();
 		}
 	}
 

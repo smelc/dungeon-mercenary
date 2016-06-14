@@ -6,6 +6,8 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.Language;
 import com.hgames.shared.persistent.HProperties;
+import com.hgames.shared.persistent.HPropertiesKeys;
+import com.hgames.shared.persistent.IPropertiesHandler;
 import com.hgames.shared.persistent.Save;
 
 import squidpony.squidmath.RNG;
@@ -16,13 +18,9 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public interface IPlatformDependent {
+public interface IPlatformDependent extends IPropertiesHandler {
 
 	public RNG newRNG();
-
-	public/* @Nullable */HProperties getPreferences();
-
-	public void writePreferences(HProperties property);
 
 	public void destroyCurrentSave();
 
@@ -44,38 +42,9 @@ public interface IPlatformDependent {
 	 */
 	public static abstract class Impl implements IPlatformDependent {
 
-		protected /*@Nullable*/ HProperties prefs;
+		protected /* @Nullable */ HProperties prefs;
 
 		protected final String gameAcronym;
-
-		protected final static String PREFERENCES_FILE = "preferences";
-		protected final static String SAVE_FILE = "save0";
-
-		public static final String DESIRED_CELL_SIZE = "DESIRED_CELL_SIZE";
-
-		/**
-		 * The preferred width when in windowed mode. Makes sense only on
-		 * desktop.
-		 */
-		public static final String PREFERRED_WINDOW_WIDTH = "PREFERRED_WINDOW_WIDTH";
-
-		/**
-		 * The preferred height when in windowed mode. Makes sense only on
-		 * desktop.
-		 */
-		public static final String PREFERRED_WINDOW_HEIGHT = "PREFERRED_WINDOW_HEIGHT";
-
-		/**
-		 * Whether the user prefers fullscreen. Makes sense only on desktop. It
-		 * is a boolean property.
-		 */
-		public static final String PREFER_FULLSCREEN = "PREFER_FULLSCREEN";
-
-		/**
-		 * The preferred language. English if unset. The corresponding value
-		 * must correspond to the <em>name</em> of a member of {@link Language}.
-		 */
-		public static final String PREFERRED_LANGUAGE = "PREFERRED_LANGUAGE";
 
 		public Impl(String gameAcronym) {
 			this.gameAcronym = gameAcronym;
@@ -108,9 +77,9 @@ public interface IPlatformDependent {
 		}
 
 		@Override
-		public final HProperties getPreferences() {
+		public final HProperties getProperties() {
 			if (prefs == null) {
-				prefs = getStoredPreferences();
+				prefs = getStoredProperties();
 				if (prefs == null)
 					/* Platform doesn't support persistent storage */
 					prefs = getEmptyProperties();
@@ -121,9 +90,9 @@ public interface IPlatformDependent {
 		}
 
 		/**
-		 * @return The preferences from the persistent location, if any.
+		 * @return The properties from the persistent location, if any.
 		 */
-		protected abstract /*@Nullable*/ HProperties getStoredPreferences();
+		protected abstract /* @Nullable */ HProperties getStoredProperties();
 
 		protected abstract HProperties getEmptyProperties();
 
@@ -140,7 +109,7 @@ public interface IPlatformDependent {
 				/* Not sure for 'Applet' */
 			case Applet:
 				/* On the hard drive, in the user's home */
-				return Gdx.files.external(".hgames/" + gameAcronym + "/" + PREFERENCES_FILE);
+				return Gdx.files.external(".hgames/" + gameAcronym + "/" + HPropertiesKeys.PREFERENCES_FILE);
 			}
 			throw Utils.newUnmatchedISE(Gdx.app.getType());
 		}
@@ -149,22 +118,22 @@ public interface IPlatformDependent {
 			switch (Gdx.app.getType()) {
 			case Android:
 				/* Application-private storage */
-				return Gdx.files.local(SAVE_FILE);
+				return Gdx.files.local(HPropertiesKeys.SAVE_FILE);
 			case WebGL:
-				return Gdx.files.internal(SAVE_FILE);
+				return Gdx.files.internal(HPropertiesKeys.SAVE_FILE);
 			case Desktop:
 			case HeadlessDesktop:
 			case iOS:
 				/* Not sure for 'Applet' */
 			case Applet:
 				/* On the hard drive, in the user's home */
-				return Gdx.files.external(".hgames/" + gameAcronym + "/" + SAVE_FILE);
+				return Gdx.files.external(".hgames/" + gameAcronym + "/" + HPropertiesKeys.SAVE_FILE);
 			}
 			throw Utils.newUnmatchedISE(Gdx.app.getType());
 		}
 
 		public static int getDesiredCellSize(/* @Nullable */HProperties p) {
-			return getIntProperty(p, DESIRED_CELL_SIZE);
+			return getIntProperty(p, HPropertiesKeys.DESIRED_CELL_SIZE);
 		}
 
 		/**
@@ -174,7 +143,8 @@ public interface IPlatformDependent {
 		 * @return -1 if no width is preferred.
 		 */
 		public static int getPreferredSize(/* @Nullable */HProperties p, boolean width) {
-			return getIntProperty(p, width ? PREFERRED_WINDOW_WIDTH : PREFERRED_WINDOW_HEIGHT);
+			return getIntProperty(p,
+					width ? HPropertiesKeys.PREFERRED_WINDOW_WIDTH : HPropertiesKeys.PREFERRED_WINDOW_HEIGHT);
 		}
 
 		/**
@@ -183,13 +153,13 @@ public interface IPlatformDependent {
 		 *         {@code false} otherwise or if unknown.
 		 */
 		public static boolean getPreferFullscreen(/* @Nullable */HProperties p) {
-			return getBooleanProperty(p, PREFER_FULLSCREEN);
+			return getBooleanProperty(p, HPropertiesKeys.PREFER_FULLSCREEN);
 		}
 
 		public static Language getPreferredLanguage(/* @Nullable */HProperties p) {
 			if (p == null)
 				return Language.ENGLISH;
-			final String property = p.getProperty(PREFERRED_LANGUAGE);
+			final String property = p.getProperty(HPropertiesKeys.PREFERRED_LANGUAGE);
 			if (property == null)
 				return Language.ENGLISH;
 			final String lc = property.toLowerCase();

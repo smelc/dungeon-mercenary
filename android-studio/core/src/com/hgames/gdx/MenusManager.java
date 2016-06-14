@@ -333,7 +333,10 @@ public class MenusManager implements IGameMenusManager {
 	protected void layoutTextPanel(ConcreteTextPanel tp, boolean takeFocus, Boolean centerOrLeftOrRight) {
 		final ScrollPane sp = tp.getScrollPane();
 		panel = tp;
-		Global.logIfDebug(SquidTags.LAYOUT, "Adding actor for : " + tp, false);
+		Global.logIfDebug(SquidTags.LAYOUT,
+				"Adding actor for: " + tp + " at the "
+						+ (centerOrLeftOrRight == null ? "center" : (centerOrLeftOrRight ? "left" : "right")),
+				false);
 		game.stage.addActor(sp);
 
 		if (takeFocus) {

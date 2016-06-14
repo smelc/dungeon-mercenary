@@ -35,7 +35,7 @@ public class AndroidOrDesktopPlatformDependent extends IPlatformDependent.Impl {
 
 	@SuppressWarnings("resource")
 	@Override
-	protected final/* @Nullable */HProperties getStoredPreferences() {
+	protected final/* @Nullable */HProperties getStoredProperties() {
 		final FileHandle fh = getPropertiesHandle();
 		if (fh == null || !fh.exists())
 			/* No properties yet */
@@ -70,7 +70,7 @@ public class AndroidOrDesktopPlatformDependent extends IPlatformDependent.Impl {
 
 	@SuppressWarnings("resource")
 	@Override
-	public final void writePreferences(HProperties property) {
+	public final void writeProperties(HProperties property) {
 		final FileHandle fh = getPropertiesHandle();
 
 		final OutputStream os;

@@ -11,6 +11,7 @@ import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.move.MoveOption;
+import com.hgames.shared.persistent.IPropertiesHandler;
 import com.hgames.shared.player.KillList;
 import com.hgames.shared.scheduling.Scheduler;
 
@@ -66,6 +67,8 @@ public interface IGame<T> {
 	public SizeManager getSizeManager();
 
 	public Global getGlobal();
+
+	public IPropertiesHandler getPropertiesHandler();
 
 	/**
 	 * @return {@code true} if it's the player's turn now.

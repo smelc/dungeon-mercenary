@@ -40,6 +40,8 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.HProperties;
+import com.hgames.shared.persistent.HPropertiesKeys;
+import com.hgames.shared.persistent.IPropertiesHandler;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.scheduling.IEvent;
 
@@ -276,6 +278,11 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
+	public IPropertiesHandler getPropertiesHandler() {
+		return gameScreen.ipd;
+	}
+
+	@Override
 	public boolean tryMove(IAnimateElement e, Direction d, MoveOption option) {
 		final boolean player = e.isPlayer();
 
@@ -367,11 +374,11 @@ public final class GDXGame extends Game<Color> {
 
 		/* Rewrite preferences */
 		{
-			final HProperties preferences = gameScreen.ipd.getPreferences();
-			preferences.setProperty(IPlatformDependent.Impl.DESIRED_CELL_SIZE,
+			final HProperties preferences = gameScreen.ipd.getProperties();
+			preferences.setProperty(HPropertiesKeys.DESIRED_CELL_SIZE,
 					String.valueOf(sizeManager.cellHeight));
 			/* Write them */
-			gameScreen.ipd.writePreferences(preferences);
+			gameScreen.ipd.writeProperties(preferences);
 		}
 	}
 

@@ -17,4 +17,9 @@ public class SuggestionPanel extends ConcreteTextPanel {
 		this.backgroundColor = hcc.getWhite();
 	}
 
+	// @Override
+	// protected float desiredWidth(GDXGame game) {
+	// final SizeManager szm = game.getSizeManager();
+	// return (szm.getVisibleHorizontalCellsOfMap() * szm.cellWidth) / 3;
+	// }
 }
