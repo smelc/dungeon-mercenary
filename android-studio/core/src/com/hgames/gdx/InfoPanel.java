@@ -6,8 +6,10 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.gdx.input.MapInputListener;
+import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.Tags;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.level.Level;
 
@@ -24,6 +26,9 @@ public class InfoPanel<T extends Color> extends LinesPanel<T> {
 	protected final GDXGame game;
 	protected HColorCenter<T> hcc;
 
+	protected IColoredString<T> lastMerge = null;
+	protected int nextMergeIndex = 2;
+
 	/**
 	 * @param font
 	 * @param height
@@ -36,6 +41,37 @@ public class InfoPanel<T extends Color> extends LinesPanel<T> {
 
 		this.clearingColor = hcc.getBlack();
 		this.drawBottomUp = true;
+	}
+
+	@Override
+	public void addFirst(IColoredString<T> ics) {
+		if (content.isEmpty()) {
+			/* Boot */
+			lastMerge = ics;
+			super.addFirst(ics);
+		} else {
+			/* Check if text being added is the same as the previous one */
+			final IColoredString<T> target = lastMerge == null ? content.getFirst() : lastMerge;
+			if (IColoredString.Impl.equals(ics, target)) {
+				final IColoredString<T> toDisplay = IColoredString.Impl.clone(target);
+				toDisplay.append(" (x" + nextMergeIndex + ")", null);
+				lastMerge = ics;
+				nextMergeIndex++;
+				content.remove(0);
+				super.addFirst(toDisplay);
+			} else {
+				/* Reset */
+				lastMerge = null;
+				nextMergeIndex = 2;
+				super.addFirst(ics);
+			}
+		}
+	}
+
+	@Override
+	public void addLast(IColoredString<T> ics) {
+		Global.log(Tags.INFOS, getClass().getSimpleName() + "::addLast(...) shouldn't be used", true);
+		super.addLast(ics);
 	}
 
 	/**
