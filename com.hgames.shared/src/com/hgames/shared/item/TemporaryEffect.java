@@ -1,7 +1,6 @@
 package com.hgames.shared.item;
 
 import java.io.Serializable;
-import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
@@ -24,7 +23,7 @@ public class TemporaryEffect implements Serializable {
 
 	protected final TemporaryEffectKind kind;
 
-	/** First in in the remaining turns, second int is the initial duration */
+	/** First int is the remaining turns, second int is the initial duration */
 	protected final List<Pair<Integer, Integer>> inProgress;
 
 	private static final long serialVersionUID = 2530324338275279071L;
@@ -84,8 +83,11 @@ public class TemporaryEffect implements Serializable {
 		return result;
 	}
 
+	/**
+	 * @return A list that should not be modified by the caller.
+	 */
 	public List<Pair<Integer, Integer>> getInProgress() {
-		return Collections.unmodifiableList(inProgress);
+		return inProgress;
 	}
 
 	public TemporaryEffectKind getKind() {

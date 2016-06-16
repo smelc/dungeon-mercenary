@@ -308,6 +308,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youMissYourSpecialAttack(IWeapon w) {
+		return "You miss your " + en_presentWeaponKind(w.getWeaponKind()) + "'s special attack.";
+	}
+
+	@Override
 	public String dashCoolDownAfterSpecialDaggerAttack() {
 		return "The assassin's guild would be proud of you... You can dash right away again!";
 	}
@@ -986,6 +991,20 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String afraidOfYourSwingTheFooMustBackAway(IAnimateElement pushed) {
+		final StringBuilder result = new StringBuilder();
+		result.append("To avoid your fierce attack, ");
+		if (pushed.isPlayer())
+			result.append(pushed.getName());
+		else {
+			result.append("the ");
+			result.append(presentMonsterKind(pushed.getMonsterKind()));
+		}
+		result.append(" must back away!");
+		return result.toString();
+	}
+
+	@Override
 	public String hitByDragonBreath(IAnimateElement hit, DragonColor color) {
 		switch (color) {
 		case GREEN:
@@ -1162,9 +1181,76 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String crashesAgainstTheWall(IAnimateElement dealer, IAnimateElement blownAway,
-			boolean againstWall, boolean dies) {
-		if (againstWall) {
-			final StringBuilder result = new StringBuilder();
+			boolean againstWall, boolean dies, Boolean weaponOrArmorOrShield) {
+		final StringBuilder result = new StringBuilder();
+		if (weaponOrArmorOrShield == null) {
+			if (againstWall) {
+				result.append("Blown away by ");
+				if (dealer.isPlayer()) {
+					result.append("your hit");
+				} else {
+					result.append("the ");
+					result.append(presentMonsterKind(dealer.getMonsterKind()));
+					result.append("'s hit");
+				}
+				result.append(", ");
+				if (blownAway.isPlayer()) {
+					result.append("you crash against the wall");
+				} else {
+					result.append("the ");
+					result.append(presentMonsterKind(blownAway.getMonsterKind()));
+					result.append(" crashes against the wall");
+				}
+				if (dies) {
+					result.append(" and die");
+					if (!blownAway.isPlayer())
+						result.append("s");
+				}
+				result.append("!");
+				return result.toString();
+			} else {
+				if (dealer.isPlayer()) {
+					return "The " + presentMonsterKind(blownAway.getMonsterKind())
+							+ " is blown away by your hit.";
+				} else
+					return "You're blown away by the " + presentMonsterKind(blownAway.getMonsterKind())
+							+ "'s blow.";
+			}
+		} else {
+			final String kind = weaponOrArmorOrShield ? "armor" : "shield";
+			if (blownAway.isPlayer()) {
+				result.append("You deal a blow on ");
+				if (dealer.isPlayer())
+					result.append("his " + kind + " ");
+				else {
+					result.append("the " + presentMonsterKind(dealer.getMonsterKind()) + "'s " + kind + " ");
+				}
+				result.append(" and are suddenly sent back away");
+			} else {
+				result.append("The " + presentMonsterKind(blownAway.getMonsterKind()) + " deals a blow on ");
+				if (dealer.isPlayer())
+					result.append("your " + kind);
+				else
+					result.append("the " + presentMonsterKind(dealer.getMonsterKind()) + "'s " + kind);
+				result.append(" and is suddenly sent back away");
+			}
+			if (againstWall) {
+				if (dies)
+					result.append(", hereby ending as a bloody pulp against the wall!");
+				else
+					result.append(", hereby crashing into the wall!");
+			} else
+				result.append(".");
+		}
+		return result.toString();
+	}
+
+	@Override
+	public String crashesAgainstThe(IAnimateElement dealer, IAnimateElement blownAway,
+			IAnimateElement crashedInto, boolean dies, boolean crashedIntoDies,
+			Boolean weaponOrArmorOrShield) {
+		final StringBuilder result = new StringBuilder();
+		if (weaponOrArmorOrShield == null) {
 			result.append("Blown away by ");
 			if (dealer.isPlayer()) {
 				result.append("your hit");
@@ -1175,80 +1261,78 @@ public class EnglishMessages implements IMessages {
 			}
 			result.append(", ");
 			if (blownAway.isPlayer()) {
-				result.append("you crash against the wall");
+				result.append("you crash against ");
+				if (crashedInto.isPlayer())
+					result.append("him");
+				else {
+					result.append("the ");
+					result.append(presentMonsterKind(crashedInto.getMonsterKind()));
+					if (crashedIntoDies) {
+						if (dies)
+							result.append(" and you both die");
+						else
+							result.append(" and kill him");
+					} else {
+						if (dies)
+							result.append(" and die");
+					}
+				}
 			} else {
 				result.append("the ");
-				result.append(presentMonsterKind(blownAway.getMonsterKind()));
-				result.append(" crashes against the wall");
-			}
-			if (dies) {
-				result.append(" and die");
-				if (!blownAway.isPlayer())
-					result.append("s");
+				result.append(presentMonsterKind(dealer.getMonsterKind()));
+				result.append(" crashes against");
+				if (crashedInto.isPlayer())
+					result.append("you");
+				else {
+					result.append("the ");
+					result.append(presentMonsterKind(crashedInto.getMonsterKind()));
+					if (crashedIntoDies) {
+						if (dies)
+							result.append(" and they die");
+						else
+							result.append(" and kills him");
+					} else {
+						if (dies)
+							result.append(" and dies");
+					}
+				}
 			}
 			result.append("!");
-			return result.toString();
 		} else {
-			if (dealer.isPlayer()) {
-				return "The " + presentMonsterKind(blownAway.getMonsterKind())
-						+ " is blown away by your hit.";
-			} else
-				return "You're blown away by the " + presentMonsterKind(blownAway.getMonsterKind())
-						+ "'s blow.";
-		}
-	}
-
-	@Override
-	public String crashesAgainstThe(IAnimateElement dealer, IAnimateElement blownAway,
-			IAnimateElement crashedInto, boolean dies, boolean crashedIntoDies) {
-		final StringBuilder result = new StringBuilder();
-		result.append("Blown away by ");
-		if (dealer.isPlayer()) {
-			result.append("your hit");
-		} else {
-			result.append("the ");
-			result.append(presentMonsterKind(dealer.getMonsterKind()));
-			result.append("'s hit");
-		}
-		result.append(", ");
-		if (blownAway.isPlayer()) {
-			result.append("you crash against ");
+			final String kind = weaponOrArmorOrShield ? "armor" : "shield";
+			if (blownAway.isPlayer()) {
+				result.append("You deal a blow on ");
+				if (dealer.isPlayer())
+					result.append("his " + kind + " ");
+				else {
+					result.append("the " + presentMonsterKind(dealer.getMonsterKind()) + "'s " + kind + " ");
+				}
+				result.append(" and are suddenly sent back away, hereby crashing into ");
+			} else {
+				result.append("The " + presentMonsterKind(blownAway.getMonsterKind()) + " deals a blow on ");
+				if (dealer.isPlayer())
+					result.append("your " + kind);
+				else
+					result.append("the " + presentMonsterKind(dealer.getMonsterKind()) + "'s " + kind);
+				result.append(" and is suddenly sent back away, hereby crashing into ");
+			}
 			if (crashedInto.isPlayer())
 				result.append("him");
-			else {
-				result.append("the ");
-				result.append(presentMonsterKind(crashedInto.getMonsterKind()));
+			else
+				result.append("the " + presentMonsterKind(crashedInto.getMonsterKind()));
+			result.append(".");
+			if (dies) {
+				result.append(" The impact kills ");
+				result.append(blownAway.isPlayer() ? "you"
+						: ("the " + presentMonsterKind(blownAway.getMonsterKind())));
 				if (crashedIntoDies) {
-					if (dies)
-						result.append(" and you both die");
-					else
-						result.append(" and kill him");
-				} else {
-					if (dies)
-						result.append(" and die");
+					result.append(" and ");
+					result.append(crashedInto.isPlayer() ? "you"
+							: ("the " + presentMonsterKind(crashedInto.getMonsterKind())));
 				}
-			}
-		} else {
-			result.append("the ");
-			result.append(presentMonsterKind(dealer.getMonsterKind()));
-			result.append(" crashes against");
-			if (crashedInto.isPlayer())
-				result.append("you");
-			else {
-				result.append("the ");
-				result.append(presentMonsterKind(crashedInto.getMonsterKind()));
-				if (crashedIntoDies) {
-					if (dies)
-						result.append(" and they die");
-					else
-						result.append(" and kills him");
-				} else {
-					if (dies)
-						result.append(" and dies");
-				}
+				result.append("!");
 			}
 		}
-		result.append("!");
 		return result.toString();
 	}
 

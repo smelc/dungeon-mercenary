@@ -131,7 +131,6 @@ public interface IMessages {
 	 */
 	public String getWinText();
 
-
 	public String heresYourKillList(boolean plural);
 
 	/**
@@ -161,6 +160,8 @@ public interface IMessages {
 	public String youBumpIntoTheClosedDoor();
 
 	public String youCannotDashBecauseYourEquipmentIsTooHeavy();
+
+	public String youMissYourSpecialAttack(IWeapon w);
 
 	public String dashCoolDownAfterSpecialDaggerAttack();
 
@@ -385,6 +386,8 @@ public interface IMessages {
 	public String theFooHitsTheAmorPieceOfAndGetsParalysed(IAnimateElement ae, IAnimateElement defender,
 			boolean armorOrShield);
 
+	public String afraidOfYourSwingTheFooMustBackAway(IAnimateElement pushed);
+
 	public String hitByDragonBreath(IAnimateElement hit, DragonColor color);
 
 	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimateElement sucker, IWeapon w,
@@ -414,16 +417,21 @@ public interface IMessages {
 
 	/**
 	 * @param dealer
-	 *            The element with the force runic
+	 *            The element with the force runic.
 	 * @param blownAway
 	 *            The element getting pushed away
 	 * @param againstWall
 	 *            Whether {@code blownAway} crashes against a wall
 	 * @param dies
 	 *            Whether {@code blownAway} dies.
+	 * @param weaponOrArmorOrShield
+	 *            Whether {@code dealer} wields a weapon of force ({@code null},
+	 *            or {@code blownAway} just dealt a blow on a defensive item
+	 *            with a force runic ({@code true} for an armor, {@code false}
+	 *            for a shield).
 	 */
 	public String crashesAgainstTheWall(IAnimateElement dealer, IAnimateElement blownAway,
-			boolean againstWall, boolean dies);
+			boolean againstWall, boolean dies, Boolean weaponOrArmorOrShield);
 
 	/**
 	 * @param dealer
@@ -432,9 +440,15 @@ public interface IMessages {
 	 *            Whether {@code blownAway} dies.
 	 * @param crashedIntoDies
 	 *            Whether {@code crashedInto} dies.
+	 * @param weaponOrArmorOrShield
+	 *            Whether {@code dealer} wields a weapon of force ({@code null},
+	 *            or {@code blownAway} just dealt a blow on a defensive item
+	 *            with a force runic ({@code true} for an armor, {@code false}
+	 *            for a shield).
 	 */
 	public String crashesAgainstThe(IAnimateElement dealer, IAnimateElement blownAway,
-			IAnimateElement crashedInto, boolean dies, boolean crashedIntoDies);
+			IAnimateElement crashedInto, boolean dies, boolean crashedIntoDies,
+			Boolean weaponOrArmorOrShield);
 
 	/**
 	 * @param parrier

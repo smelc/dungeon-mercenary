@@ -115,8 +115,8 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 
 				final IStackedGridElements[][] map = level.grid.map;
 				/* Remove the bomb */
-				map[source.x][source.y] = ((IStackedGridElements.Stack) map[source.x][source.y])
-						.remove(false, false, false, true, false);
+				map[source.x][source.y] = ((IStackedGridElements.Stack) map[source.x][source.y]).remove(false,
+						false, false, true, false);
 
 				/* To make the bomb disappear before triggering it */
 				game.putMapsForPlayers(true);
@@ -210,7 +210,7 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 
 					for (IAnimateElement affected : affecteds) {
 						affected.getAttributes().addTemporaryEffect(tek, duration);
-						if (!level.visibleByPlayersFOV(affected.toCoord()))
+						if (!Boolean.TRUE.equals(level.visibleByPlayersFOV(affected.toCoord())))
 							/* Don't rat */
 							continue;
 

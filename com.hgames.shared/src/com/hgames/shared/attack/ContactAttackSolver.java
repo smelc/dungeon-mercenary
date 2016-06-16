@@ -9,7 +9,6 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttacker.AttackerKind;
 import com.hgames.shared.attack.LightningSolver.LightningTrigger;
-import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
@@ -47,7 +46,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 	protected final IAnimateElement attacked;
 
-	protected boolean forceTriggered = false;
+	protected boolean opponentPushedBack = false;
+
+	private final ContactSpecialAttackSolver<T> special;
 
 	/**
 	 * Whether this is the root solver of not. The root solver is responsible
@@ -76,6 +77,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		this.moption = moption;
 		this.attacked = attacked;
 		this.root = root;
+		this.special = new ContactSpecialAttackSolver<T>(this);
 	}
 
 	/**
@@ -83,7 +85,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 * @return The distance to which a monster can be pushed back by force.
 	 */
 	public static int getForceFlyingDistance(int level) {
-		return level * 2;
+		return level;
 	}
 
 	/**
@@ -120,7 +122,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		if (hits)
 			dealDamage(detail, getFirstWeapon(attacker), true);
 
-		if (!forceTriggered && !attacked.isDead()) {
+		if (!opponentPushedBack && !attacked.isDead()) {
 			final IWeapon secondWeapon = getSecondWeapon(attacker);
 			if (secondWeapon != null) {
 				final boolean sndHit = hits(detail, false);
@@ -162,21 +164,31 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 		final IWeapon dealer = first ? getFirstWeapon(attacker) : getSecondWeapon(attacker);
 
+		final boolean autoHits;
 		final boolean hits;
 		if (attackedAttrs.isParalyzed())
 			/* Attacked element is paralyzed: auto hit */
-			hits = true;
+			autoHits = true;
 		else if (!attackerAttrs.discovered) {
 			/* A ninja attacks you while being hidden: he automatically hits */
 			addInfo(IColoredString.Impl.create(global.messages.theNinjaUnravelsHisHidingCloak(attacker),
 					game.getColorCenter().getMessagesRedish()));
 			/* That discovers him */
 			attackerAttrs.discovered = true;
-			hits = true;
-		} else if (specialRequested(first) && specialApplies(dealer)
-				&& detail.nextInt(101) <= getSpecialLikeliness(dealer)) {
-			hits = true;
-		} else {
+			autoHits = true;
+		} else if (special.specialRequested(first) && special.specialApplies(dealer)) {
+			if (detail.nextInt(101) <= getSpecialLikeliness(dealer)) {
+				special.applySpecial(dealer);
+				/* No further damage must be dealt */
+				return false;
+			} else {
+				addInfo(global.messages.youMissYourSpecialAttack(dealer));
+				autoHits = false;
+			}
+		} else
+			autoHits = false;
+
+		if (!autoHits) {
 			final float accuracy = getAccuracy(attacker, dealer, first, attacked);
 			final float fstParrydMod = getHitModifier(getParryBonus(attacked, true));
 			final float sndParrydMod = getHitModifier(getParryBonus(attacked, false));
@@ -223,6 +235,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 					handleArmorOrShieldRunics(detail, dealer, true);
 				}
 			}
+		} else {
+			assert autoHits == true;
+			hits = autoHits;
 		}
 		return hits;
 
@@ -244,45 +259,6 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 */
 	protected void dealDamage(RNG detail, /* @Nullable */IWeapon w, boolean right) {
 		final Trigger trigger = Trigger.WEAPON;
-
-		if (w != null && specialRequested(right)) {
-			/* The special capacity triggers */
-			switch (w.getWeaponKind()) {
-			case DAGGER:
-				if (specialApplies(w)) {
-					genericSpecialApplication();
-					/* Triggers */
-					attacked.kill();
-					addKill(attacked);
-					final HColorCenter<T> hcc = game.getColorCenter();
-					final T redish = hcc.getMessagesRedish();
-					final IMessages messages = game.getGlobal().messages;
-					game.writeInInfoPanel(messages.slitThroatOf(attacker, attacked), redish);
-					final Attributes attrs = attacker.getAttributes();
-					if (attrs.hasEffect(TemporaryEffectKind.DASH_COOLDOWN)) {
-						attrs.removeEffects(TemporaryEffectKind.DASH_COOLDOWN);
-						game.writeInInfoPanel(messages.dashCoolDownAfterSpecialDaggerAttack(),
-								hcc.get(RunicKind.FORCE.getColor()));
-					}
-					/* Previous message will suffice */
-					doNotTellKill.add(attacked);
-					/* Record animation */
-					addAnimation(new IAnimation.Tint(attacked.getLevel(), 1, attacked.toCoord(),
-							hcc.toIColor(redish)));
-					return;
-				}
-				break;
-			case AXE:
-			case FALCHION:
-			case GREAT_AXE:
-			case HAMMER:
-			case MONSTER_ONLY:
-			case SWORD:
-			case WARHAMMER:
-				/* No special */
-				break;
-			}
-		}
 
 		handleQuietus(Item.Util.getLevel(w, RunicKind.QUIETUS), detail, trigger);
 		if (attacked.isDead())
@@ -791,7 +767,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 			if (0 < effectiveFlyingDistance) {
 				/* Force triggers! */
-				forceTriggered = true;
+				opponentPushedBack = true;
 
 				final T forceColor = game.getColorCenter().get(IRunic.RunicKind.FORCE.getColor());
 
@@ -809,28 +785,27 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 					final boolean crashedIntoDies = crashedInto != null && crashedInto.isDead();
 
-					addInfo(crashedInto == null ? msgs.crashesAgainstTheWall(dealer, hit, againstWall, dies)
-							: msgs.crashesAgainstThe(dealer, hit, crashedInto, dies, crashedIntoDies),
-							forceColor);
-				} else {
-					/*
-					 * Monster is blown away, but doesn't take damages because
-					 * he isn't stopped by something
-					 */
-					String msg = null;
+					Boolean weaponOrArmorOrShield = null;
 					switch (trigger) {
 					case ARMOR:
+						weaponOrArmorOrShield = true;
+						break;
 					case SHIELD:
-						msg = msgs.blownAwayByArmorOrShieldForce(hit, dealer, item);
+						weaponOrArmorOrShield = false;
 						break;
 					case WEAPON:
-						msg = msgs.blownAwayByWeapon(hit, dealer, (IWeapon) item);
 						break;
 					}
-					if (msg == null)
-						Global.errLog(Tags.GAME, "Unexpected item causing force: " + item);
-					else
-						addInfo(msg, forceColor);
+
+					addInfo(crashedInto == null
+							? msgs.crashesAgainstTheWall(dealer, hit, againstWall, dies,
+									weaponOrArmorOrShield)
+							: msgs.crashesAgainstThe(dealer, hit, crashedInto, dies, crashedIntoDies,
+									weaponOrArmorOrShield),
+							forceColor);
+				} else {
+					addInfo(trigger.isAttack() ? msgs.blownAwayByWeapon(hit, dealer, (IWeapon) item)
+							: msgs.blownAwayByArmorOrShieldForce(hit, dealer, item), forceColor);
 				}
 
 				if (!hit.isDead())
@@ -956,65 +931,6 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 				continue;
 			}
 			throw Utils.newUnmatchedISE(sge.getKind());
-		}
-	}
-
-	private void genericSpecialApplication() {
-		attacker.getAttributes().addTemporaryEffect(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN, -1);
-	}
-
-	/* Must be coherent with 'hasSpecial' */
-	private boolean specialApplies(/* @Nullable */IWeapon w) {
-		if (w == null)
-			return false;
-		else {
-			switch (w.getWeaponKind()) {
-			case AXE:
-			case FALCHION:
-			case GREAT_AXE:
-			case HAMMER:
-			case MONSTER_ONLY:
-			case SWORD:
-			case WARHAMMER:
-				return false;
-			case DAGGER:
-				if (!attacked.getMonsterKind().hasThroat())
-					return false;
-				if (attacker.getAttributes().hasEffect(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN))
-					/* Cooldowning */
-					return false;
-				return true;
-			}
-			throw Utils.newUnmatchedISE(w.getWeaponKind());
-		}
-	}
-
-	/**
-	 * @param right
-	 *            Whether this is for the right hand.
-	 */
-	private boolean specialRequested(boolean right) {
-		if (moption == null)
-			return false;
-
-		if (right) {
-			/*
-			 * Right-hand weapon. Special is requested if right-Alt is pushed or
-			 * left-Alt but left-hand has no special.
-			 */
-			if (moption.rspecial)
-				return true;
-			else
-				return moption.lspecial && !hasSpecial(attacker.getInventory().getSecondHand());
-		} else {
-			/*
-			 * Left-hand weapon. Special is requested if left-Alt is pushed or
-			 * right-Alt but right-hand has no special.
-			 */
-			if (moption.lspecial)
-				return true;
-			else
-				return moption.rspecial && !hasSpecial(attacker.getInventory().getFirstHand());
 		}
 	}
 

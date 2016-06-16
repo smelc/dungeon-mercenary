@@ -238,7 +238,7 @@ public class LevelPlacement {
 
 		/* We're good to go */
 		/* Place 'monster' at 'candidate' */
-		level.setWalkerOrEngraved(level.grid, candidate, monster, false);
+		level.setWalkerOrEngraved(level.grid, candidate, monster, false, false);
 		final boolean added = result.add(monster);
 		assert added : "Monster got placed twice";
 		/* Then place the rest of the group */
@@ -258,7 +258,7 @@ public class LevelPlacement {
 			}
 			final Coord q = gi.next();
 			if (level.grid.map[q.x][q.y].canPutWalker(waterborn, false)) {
-				level.setWalkerOrEngraved(level.grid, q, member, false);
+				level.setWalkerOrEngraved(level.grid, q, member, false, false);
 				final boolean added_ = result.add(member);
 				assert added_ : "Monster got placed twice";
 				placedsAround++;
@@ -388,7 +388,7 @@ public class LevelPlacement {
 					 * StepEffect and RaiseEngravedMonsterEvent relies on that
 					 * to avoid raising monsters that aren't in cemeteries.
 					 */
-					level.setWalkerOrEngraved(level.grid, c, fresh, true);
+					level.setWalkerOrEngraved(level.grid, c, fresh, true, false);
 					remaining--;
 					nbm++;
 					continue nextMonster;
@@ -481,7 +481,7 @@ public class LevelPlacement {
 			final boolean waterborn = monster.getMonsterKind().isWaterborn();
 			final Coord c = possibles.next();
 			if (level.grid.map[c.x][c.y].canPutWalker(waterborn, false)) {
-				level.setWalkerOrEngraved(level.grid, c, monster, false);
+				level.setWalkerOrEngraved(level.grid, c, monster, false, false);
 				if (acc != null)
 					acc.add(monster);
 			}

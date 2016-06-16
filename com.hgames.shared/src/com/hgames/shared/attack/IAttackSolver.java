@@ -26,7 +26,9 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
- * How to resolve an attack.
+ * How to resolve an attack. Remember that you should not use
+ * {@link IGame#writeInInfoPanel(IColoredString)} methods in implementations,
+ * but rely on {@link #addInfo(IColoredString)} instead.
  * 
  * @author smelC
  * 

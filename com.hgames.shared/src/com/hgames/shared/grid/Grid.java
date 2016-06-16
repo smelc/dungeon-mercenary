@@ -6,7 +6,9 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.ILevelColors.Layer;
@@ -276,8 +278,10 @@ public class Grid implements Serializable {
 	 * 
 	 * @param ge
 	 * @param cdest
+	 * @return Whether the move could be done. It should always be {@code true},
+	 *         otherwise you're screwing up.
 	 */
-	public void move(IAnimateElement ge, Coord cdest) {
+	public boolean move(IAnimateElement ge, Coord cdest) {
 		final int xsrc = ge.getX();
 		final int ysrc = ge.getY();
 		final int xdest = cdest.x;
@@ -286,16 +290,26 @@ public class Grid implements Serializable {
 		final IStackedGridElements.Stack src;
 		{
 			final IStackedGridElements src_ = map[xsrc][ysrc];
-			assert src_ != null;
-			assert src_.getKind() != IStackedGridElements.Kind.WALL;
+			switch (src_.getKind()) {
+			case STACKABLE:
+				break;
+			case WALL:
+				Global.log(Tags.GAME, "Trying to move an animate element from a wall!", true);
+				return false;
+			}
 			src = (IStackedGridElements.Stack) src_;
 		}
 
 		final IStackedGridElements.Stack dest;
 		{
 			final IStackedGridElements dest_ = map[xdest][ydest];
-			assert dest_ != null;
-			assert dest_.getKind() != IStackedGridElements.Kind.WALL;
+			switch (dest_.getKind()) {
+			case STACKABLE:
+				break;
+			case WALL:
+				Global.log(Tags.GAME, "Trying to move an animate element into a wall!", true);
+				return false;
+			}
 			dest = (IStackedGridElements.Stack) dest_;
 		}
 		final IAnimateElement destWalker = dest.getWalker();
@@ -345,6 +359,8 @@ public class Grid implements Serializable {
 
 		map[xdest][ydest] = newDest;
 		lightResistanceMap[xdest][ydest] = computeLightResistance(xdest, ydest, newDest);
+
+		return true;
 	}
 
 	/**

@@ -553,8 +553,16 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					buf.append(", which is instantly killed", null);
 					buf.append("!", null);
 					break;
-				case AXE:
 				case FALCHION:
+				case AXE:
+					buf.append("you swing your ", null);
+					if (w.getWeaponKind() == WeaponKind.FALCHION)
+						buf.append("falchion so fiercely that the opponent", null);
+					else
+						buf.append("axe so fiercely that opponents", null);
+					buf.append(" must back away", PROTECTION);
+					buf.append("!", null);
+					break;
 				case GREAT_AXE:
 				case HAMMER:
 				case MONSTER_ONLY:

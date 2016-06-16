@@ -476,13 +476,16 @@ public class Level<T> implements Serializable {
 	 * @param alts
 	 *            The allowed directions around {@code c}, before using the
 	 *            fallback.
+	 * @param dry
+	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAtOrFallback(IAnimateElement ae, Coord c, RNG detail, Direction[] alts) {
-		final Boolean put = addAnimateElementAt(ae, c, alts);
+	public boolean addAnimateElementAtOrFallback(IAnimateElement ae, Coord c, RNG detail, Direction[] alts,
+			boolean dry) {
+		final Boolean put = addAnimateElementAt(ae, c, alts, dry);
 		if (put != null && put)
 			return put;
 		else
-			return addAnimateElementAtRandomLocation(ae, detail);
+			return addAnimateElementAtRandomLocation(ae, detail, dry);
 	}
 
 	/**
@@ -490,24 +493,30 @@ public class Level<T> implements Serializable {
 	 * {@code c}. {@code ae} can be a player or a monster. This method mutes
 	 * {@code ae}'s location if it returns {@code true}.
 	 * 
+	 * <p>
+	 * If you're moving an element, prefer calling
+	 * {@link #move(IGame, IAnimateElement, Coord)}.
+	 * </p>
+	 * 
 	 * @param ae
 	 * @param c
 	 * @param alts
 	 *            The alternative to use from {@code c} if can't place at
 	 *            {@code c}. {@code null} for none.
-	 * @return Whether {@code ae} could be added. {@code null} to denote an
-	 *         error.
+	 * @return Whether {@code ae} could be added.
+	 * @param dry
+	 *            {@code true} if this call should just check conditions.
 	 */
-	public Boolean addAnimateElementAt(IAnimateElement ae, Coord c, Direction[] alts) {
+	public boolean addAnimateElementAt(IAnimateElement ae, Coord c, Direction[] alts, boolean dry) {
 		/* Try 'c' exactly */
-		if (addWalkerAt(ae, c))
+		if (addWalkerAt(ae, c, dry))
 			return true;
 
 		/* Try a cell close to 'c' */
 		if (alts != null) {
 			for (Direction alt : alts) {
 				final Coord d = c.translate(alt);
-				if (addWalkerAt(ae, d))
+				if (addWalkerAt(ae, d, dry))
 					return true;
 			}
 		}
@@ -522,14 +531,90 @@ public class Level<T> implements Serializable {
 	 * @param ae
 	 * @return Whether {@code ae} could be added.
 	 */
-	public boolean addAnimateElementAtRandomLocation(IAnimateElement ae, RNG detail) {
+	public boolean addAnimateElementAtRandomLocation(IAnimateElement ae, RNG detail, boolean dry) {
 		final boolean waterborn = ae.getMonsterKind().isWaterborn();
 		for (Coord c : detail
 				.getRandomStartIterable(waterborn ? waterbornMonstersWalkables : monstersWalkables)) {
-			if (addAnimateElementAt(ae, c, Direction.OUTWARDS))
+			if (addAnimateElementAt(ae, c, Direction.OUTWARDS, dry))
 				return true;
 		}
 		return false;
+	}
+
+	/**
+	 * Moves {@code ge} to {@code cdest} (that may not be adjacent). The move
+	 * must be valid already. Beware that this call can change {@code ae}'s
+	 * inventory.
+	 * 
+	 * @param game
+	 * @param ge
+	 * @param cdest
+	 *            The destination
+	 * @return Whether the move was done. It must be {@code true}, otherwise a
+	 *         crash was avoided.
+	 */
+	public boolean move(IGame<?> game, IAnimateElement ge, Coord cdest) {
+		final Coord gec = ge.toCoord();
+
+		stepEffect.preMove(game, ge, cdest);
+
+		final int oldx = gec.x;
+		final int oldy = gec.y;
+		final boolean done = grid.move(ge, cdest);
+		if (!done)
+			/* Very bad */
+			return false;
+		final int newx = ge.getX();
+		assert newx == cdest.x;
+		final int newy = ge.getY();
+		assert newy == cdest.y;
+
+		final Team team = ge.getTeam();
+		HashSet<Coord> coords = teamToCoords.get(team);
+		if (coords == null) {
+			coords = new HashSet<>(team.toLevelSize());
+			teamToCoords.put(team, coords);
+		}
+		coords.remove(Coord.get(oldx, oldy));
+		coords.add(Coord.get(newx, newy));
+
+		/* Can mute the inventory */
+		stepEffect.postMove(game, ge, cdest);
+
+		return true;
+	}
+
+	/**
+	 * Do things required to be done when a monster/player leaves the level or
+	 * dies.
+	 * 
+	 * @param monster
+	 * @param kill
+	 *            {@code true} if {@code monster} is being removed because it
+	 *            has been killed.
+	 * @param c
+	 *            The location of {@code ae} to consider, or {@code null} to use
+	 *            {@link IAnimateElement#toCoord()}.
+	 */
+	public void remove(IAnimateElement monster, boolean kill, /* @Nullable */ Coord c) {
+		if (kill)
+			assert monster.getHealth() <= 0;
+		if (!monster.isPlayer()) {
+			final boolean rmed = teamToCoords.get(monster.getTeam()).remove(monster.toCoord());
+			if (!rmed)
+				Global.errLog(Tags.GAME, "Monster's position (" + monster
+						+ ") wasn't correctly in the cache when being killed");
+		}
+		if (kill) {
+			/*
+			 * So that dead monsters aren't paralyzed, poisoned, etc. It would
+			 * affect the display of corpses otherwise (when debug is ON). And
+			 * it is anyway a good practice, in case the corpse is reused.
+			 */
+			monster.getAttributes().removeAllEffects();
+		}
+
+		grid.remove(monster, kill, c);
 	}
 
 	/**
@@ -674,75 +759,6 @@ public class Level<T> implements Serializable {
 
 	public void setColorCenter(HColorCenter<T> hcc) {
 		this.colorCenter = hcc;
-	}
-
-	/**
-	 * Moves {@code ge} to {@code cdest} (that may not be adjacent). The move
-	 * must be valid already. Beware that this call can change {@code ae}'s
-	 * inventory.
-	 * 
-	 * @param game
-	 * @param ge
-	 * @param cdest
-	 *            The destination
-	 */
-	public void move(IGame<?> game, IAnimateElement ge, Coord cdest) {
-		final Coord gec = ge.toCoord();
-
-		stepEffect.preMove(game, ge, cdest);
-
-		final int oldx = gec.x;
-		final int oldy = gec.y;
-		grid.move(ge, cdest);
-		final int newx = ge.getX();
-		assert newx == cdest.x;
-		final int newy = ge.getY();
-		assert newy == cdest.y;
-
-		final Team team = ge.getTeam();
-		HashSet<Coord> coords = teamToCoords.get(team);
-		if (coords == null) {
-			coords = new HashSet<>(team.toLevelSize());
-			teamToCoords.put(team, coords);
-		}
-		coords.remove(Coord.get(oldx, oldy));
-		coords.add(Coord.get(newx, newy));
-
-		/* Can mute the inventory */
-		stepEffect.postMove(game, ge, cdest);
-	}
-
-	/**
-	 * Do things required to be done when a monster/player leaves the level or
-	 * dies.
-	 * 
-	 * @param monster
-	 * @param kill
-	 *            {@code true} if {@code monster} is being removed because it
-	 *            has been killed.
-	 * @param c
-	 *            The location of {@code ae} to consider, or {@code null} to use
-	 *            {@link IAnimateElement#toCoord()}.
-	 */
-	public void remove(IAnimateElement monster, boolean kill, /* @Nullable */ Coord c) {
-		if (kill)
-			assert monster.getHealth() <= 0;
-		if (!monster.isPlayer()) {
-			final boolean rmed = teamToCoords.get(monster.getTeam()).remove(monster.toCoord());
-			if (!rmed)
-				Global.errLog(Tags.GAME, "Monster's position (" + monster
-						+ ") wasn't correctly in the cache when being killed");
-		}
-		if (kill) {
-			/*
-			 * So that dead monsters aren't paralyzed, poisoned, etc. It would
-			 * affect the display of corpses otherwise (when debug is ON). And
-			 * it is anyway a good practice, in case the corpse is reused.
-			 */
-			monster.getAttributes().removeAllEffects();
-		}
-
-		grid.remove(monster, kill, c);
 	}
 
 	/**
@@ -1878,9 +1894,13 @@ public class Level<T> implements Serializable {
 	}
 
 	/**
+	 * Prefer calling
+	 * {@link #addAnimateElementAt(IAnimateElement, Coord, Direction[], boolean)}
+	 * .
+	 * 
 	 * @return Whether {@code ae} could be added.
 	 */
-	private boolean addWalkerAt(IAnimateElement ae, Coord c) {
+	private boolean addWalkerAt(IAnimateElement ae, Coord c, boolean dry) {
 		if (c.x < 0 || c.y < 0)
 			return false;
 
@@ -1892,7 +1912,7 @@ public class Level<T> implements Serializable {
 			return false;
 
 		if (map[c.x][c.y].canPutWalker(ae.getMonsterKind().isWaterborn(), false)) {
-			setWalkerOrEngraved(grid, c, ae, false);
+			setWalkerOrEngraved(grid, c, ae, false, dry);
 			return true;
 		} else
 			return false;
@@ -1961,7 +1981,7 @@ public class Level<T> implements Serializable {
 				final boolean placed;
 				if (group_ == null) {
 					/* Single monster placement */
-					setWalkerOrEngraved(grid, p, monster, false);
+					setWalkerOrEngraved(grid, p, monster, false, false);
 					result.add(monster);
 					placed = true;
 				} else {
@@ -1985,29 +2005,32 @@ public class Level<T> implements Serializable {
 	}
 
 	/**
-	 * Prefer calling {@link #addWalkerAt(IAnimateElement, Coord)} if
+	 * Prefer calling {@link #addWalkerAt(IAnimateElement, Coord, boolean)} if
 	 * {@code this} isn't initializing.
 	 * 
 	 * @param engraved
 	 *            Whether the monster is engraved.
 	 */
-	void setWalkerOrEngraved(Grid g, Coord p, IAnimateElement e, boolean engraved) {
+	boolean setWalkerOrEngraved(Grid g, Coord p, IAnimateElement e, boolean engraved, boolean dry) {
 		final IStackedGridElements sge = g.map[p.x][p.y];
 		if (sge.getKind() != Kind.STACKABLE) {
 			Global.errLog(Tags.GAME, "Cannot place walker or engraved monster on non-stack cell");
-			return;
+			return false;
 		}
-		e.setXY(p.x, p.y);
-		e.setLevel(this);
-		final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) g.map[p.x][p.y];
-		final IStackedGridElements novel;
-		if (engraved)
-			novel = stack.add(null, null, null, null, e);
-		else
-			novel = stack.addWalkerOrRider(e);
-		g.set(p.x, p.y, novel);
-		if (!engraved)
-			contributeToTeamToCoords(e);
+		if (!dry) {
+			e.setXY(p.x, p.y);
+			e.setLevel(this);
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) g.map[p.x][p.y];
+			final IStackedGridElements novel;
+			if (engraved)
+				novel = stack.add(null, null, null, null, e);
+			else
+				novel = stack.addWalkerOrRider(e);
+			g.set(p.x, p.y, novel);
+			if (!engraved)
+				contributeToTeamToCoords(e);
+		}
+		return true;
 	}
 
 	/**

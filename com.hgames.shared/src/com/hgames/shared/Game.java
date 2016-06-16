@@ -142,7 +142,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			for (IAnimateElement player : players) {
 				/* This call updates 'player''s position */
 				final boolean put = first.addAnimateElementAtOrFallback(player, first.start, stable,
-						Direction.CARDINALS);
+						Direction.CARDINALS, false);
 				if (!put)
 					throw new UnbuildableLevel("Cannot place player: " + player);
 			}
@@ -305,10 +305,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					if (player) {
 						final Level<?> novel = changeLevel(down, element);
 						/* This call updates element's position */
+						/* Should be coherent with changeLevel0 */
 						final boolean put = novel.addAnimateElementAtOrFallback(element,
-								down ? novel.start : novel.exit, global.detailRNG, Direction.CARDINALS);
+								down ? novel.start : novel.exit, global.detailRNG, Direction.CARDINALS,
+								false);
 						if (!put)
-							throw new IllegalStateException("Cannot place player: " + element);
+							/* Should not happen, coz checked in changeLevel0 */
+							throw new IllegalStateException(
+									"Cannot place player: " + element + " in new level.");
 						return true;
 					} else {
 						final Level<?> now = element.getLevel();
@@ -327,7 +331,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 						/* Location in current level */
 						final Coord c = element.toCoord();
 						final boolean put = dest.addAnimateElementAtOrFallback(element,
-								down ? dest.start : dest.exit, global.detailRNG, Direction.OUTWARDS);
+								down ? dest.start : dest.exit, global.detailRNG, Direction.OUTWARDS, false);
 						if (put) {
 							assert element.getLevel() == dest;
 							/*
@@ -876,7 +880,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * must be working already.
 	 * 
 	 * <b>The caller is in charge of calling
-	 * {@link Level#addAnimateElementAtOrFallback(IAnimateElement, Coord, RNG, Direction[])}
+	 * {@link Level#addAnimateElementAtOrFallback(IAnimateElement, Coord, RNG, Direction[], boolean)}
 	 * .</b>
 	 * 
 	 * @param down
@@ -908,6 +912,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 			next = new Level<T>(levelInput, lg, stable, global.detailRNG, nextDepth, SizeManager.MAP_WIDTH,
 					SizeManager.MAP_HEIGHT);
+			/* dry call */
+			if (!next.addAnimateElementAtOrFallback(trigger, down ? next.start : next.exit, global.detailRNG,
+					Direction.CARDINALS, true))
+				throw new UnbuildableLevel("Player cannot be placed");
 			toReschedule = null;
 		} else {
 			/* Level was existing already. Nothing to do. */

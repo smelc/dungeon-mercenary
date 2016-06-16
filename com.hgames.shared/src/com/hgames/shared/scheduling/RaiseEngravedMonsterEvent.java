@@ -103,11 +103,11 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 				return;
 			Coord done = null;
 			/* Try center first */
-			if (level.addAnimateElementAt(below, engravedLocation, null))
+			if (level.addAnimateElementAt(below, engravedLocation, null, false))
 				done = engravedLocation;
 			for (Direction dir : Direction.values()) {
 				final Coord d = engravedLocation.translate(dir);
-				if (level.addAnimateElementAt(below, d, null)) {
+				if (level.addAnimateElementAt(below, d, null, false)) {
 					done = d;
 					break;
 				}
@@ -127,7 +127,7 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 				final IAnimateElement player = players.get(i);
 				if (player.getLevel() != level)
 					continue;
-				if (level.visibleByPlayersFOV(done)) {
+				if (Boolean.TRUE.equals(level.visibleByPlayersFOV(done))) {
 					final HColorCenter<T> hcc = game.getColorCenter();
 					final T color = hcc.getColor(below);
 					if (color != null)

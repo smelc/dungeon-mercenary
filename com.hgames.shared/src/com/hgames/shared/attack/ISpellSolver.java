@@ -346,8 +346,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final IAnimateElement skeleton = mf.create(attacker.getTeam(), MKind.SKELETON,
 					new MonsterAIState(MonsterAIState.State.WANDERING));
 			/* Add the skeleton */
-			final Boolean added = lvl.addAnimateElementAt(skeleton, pop, Direction.OUTWARDS);
-			if (added == null || !added) {
+			final boolean added = lvl.addAnimateElementAt(skeleton, pop, Direction.OUTWARDS, false);
+			if (!added) {
 				Global.infoLog(Tags.GAME, "Could not place monster when casting " + SpellKind.RAISE_SKELETON);
 				return false;
 			}
@@ -359,11 +359,11 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			/* Enqueue the skeleton's turn */
 			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, skeleton));
 			/* Then tell something, if incantation if visible */
-			if (level.visibleByPlayersFOV(attacker_c))
+			if (Boolean.TRUE.equals(level.visibleByPlayersFOV(attacker_c)))
 				addInfo(global.messages.wavesHisHandAndAFooAppear(attacker, skeleton.getMonsterKind()), null);
 			/* And record an animation, if raised monster visible */
 			final Coord skeleton_c = skeleton.toCoord();
-			if (level.visibleByPlayersFOV(skeleton_c)) {
+			if (Boolean.TRUE.equals(level.visibleByPlayersFOV(skeleton_c))) {
 				final HColorCenter<T> hcc = game.getColorCenter();
 				final T color = hcc.getColor(skeleton);
 				if (color != null)

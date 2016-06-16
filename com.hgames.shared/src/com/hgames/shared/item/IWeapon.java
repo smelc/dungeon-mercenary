@@ -97,7 +97,6 @@ public interface IWeapon extends Item, ItemWithRunics {
 
 		public int getSpecialLikeness() {
 			switch (this) {
-			case AXE:
 			case GREAT_AXE:
 			case HAMMER:
 			case WARHAMMER:
@@ -105,8 +104,9 @@ public interface IWeapon extends Item, ItemWithRunics {
 				return 0;
 			case DAGGER:
 				return 20;
+			case AXE:
 			case FALCHION:
-				return 0;
+				return 50;
 			case SWORD:
 				return 0; // 100;
 			}
@@ -116,7 +116,9 @@ public interface IWeapon extends Item, ItemWithRunics {
 		public int getSpecialIncreasePerVanillaLevel() {
 			switch (this) {
 			case AXE:
+				return 5;
 			case FALCHION:
+				return 10;
 			case GREAT_AXE:
 			case HAMMER:
 			case MONSTER_ONLY:

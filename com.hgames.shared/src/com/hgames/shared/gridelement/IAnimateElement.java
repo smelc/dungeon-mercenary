@@ -572,6 +572,26 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 			return 0 < getLevel(tek);
 		}
 
+		public boolean justAdded(TemporaryEffectKind tek) {
+			if (effects == null)
+				return false;
+			else {
+				final TemporaryEffect te = effects.get(tek);
+				final List<Pair<Integer, Integer>> inProgress = te.getInProgress();
+				final int sz = inProgress.size();
+				if (sz == 0)
+					return false;
+				else {
+					for (int i = 0; i < sz; i++) {
+						final Pair<Integer, Integer> p = inProgress.get(i);
+						if (p.fst != p.snd)
+							return false;
+					}
+					return true;
+				}
+			}
+		}
+
 		public void removeAllEffects() {
 			this.effects = null;
 		}
