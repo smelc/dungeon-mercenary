@@ -2,10 +2,13 @@ package com.hgames.shared.player;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
+import com.hgames.shared.Platform;
 import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Inventory;
@@ -15,7 +18,7 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.ISuggestions;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.HPropertiesKeys;
-import com.hgames.shared.persistent.IPropertiesHandler;
+import com.hgames.shared.persistent.IPlatformHandler;
 
 import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
@@ -95,18 +98,31 @@ public class PrePlayerTurn<T> {
 		final T defaultFontColor = hcc.getBlack();
 		final ColoredStringList<T> text = new ColoredStringList<T>();
 		switch (s) {
-		case USE_DAGGER_SPECIAL_ATTACK:
+		case USE_DAGGER_SPECIAL_ATTACK: {
 			text.add(suggestions.getDaggerSpecialAttackSuggestion(defaultFontColor, hcc.getMessagesRedish(),
 					getDaggerSpecialModifier(player)));
 			break;
-		case DRINK_LIFE_OR_HEALTH:
+		}
+		case DRINK_LIFE_OR_HEALTH: {
 			final Boolean lifeOrHealth = hasLifeOrHealthPotion(player);
 			if (lifeOrHealth == null) {
-				Global.log(Tags.GAME, "Unexpected state for suggestion life or health", true);
+				Global.log(Tags.GAME, "Unexpected state when suggesting to drink a life or health pot", true);
 			} else {
 				text.add(suggestions.getLifeOrHealthSuggestion(defaultFontColor, lifeOrHealth,
 						(lifeOrHealth ? PotionKind.LIFE : PotionKind.HEALTH).toColor(hcc)));
 			}
+			break;
+		}
+		case DO_A_DASH_MOVE:
+			final Direction dashDir = recommendedDashDirection(player, true);
+			if (dashDir == null) {
+				Global.log(Tags.GAME, "Unexpected state when suggesting a dash", true);
+			} else {
+				final Platform platform = game.getPropertiesHandler().getPlatform();
+				text.add(suggestions.getDashSuggestion(defaultFontColor, dashDir,
+						hcc.get(RunicKind.FORCE.getColor()), platform));
+			}
+			break;
 		}
 		if (text.isEmpty())
 			return;
@@ -114,26 +130,38 @@ public class PrePlayerTurn<T> {
 	}
 
 	private Suggestion suggestion(IAnimateElement player) {
-		final IPropertiesHandler phandler = game.getPropertiesHandler();
+		final IPlatformHandler phandler = game.getPropertiesHandler();
 		final HProperties properties = phandler.getProperties();
 
-		if (inDangerOfNearbyMonsters(player)) {
+		final Suggestion result;
+
+		if (Boolean.TRUE.equals(inDangerOfNearbyMonsters(player))) {
 			if (wields(player, WeaponKind.DAGGER)
 					&& !player.getAttributes().hasEffect(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN)
-					&& !properties.containsKey(HPropertiesKeys.DAGGER_SPECIAL_ATTACK_SUGGESTION)) {
-				properties.setProperty(HPropertiesKeys.DAGGER_SPECIAL_ATTACK_SUGGESTION,
-						Boolean.toString(true));
-				phandler.writeProperties(properties);
-				return Suggestion.USE_DAGGER_SPECIAL_ATTACK;
+					&& !properties.containsKey(Suggestion.USE_DAGGER_SPECIAL_ATTACK.toPropertyKey())) {
+				result = Suggestion.USE_DAGGER_SPECIAL_ATTACK;
 			} else if (hasLifeOrHealthPotion(player) != null
-					&& !properties.containsKey(HPropertiesKeys.LIFE_OR_HEALTH_SUGGESTION)) {
-				properties.setProperty(HPropertiesKeys.LIFE_OR_HEALTH_SUGGESTION, Boolean.toString(true));
-				phandler.writeProperties(properties);
-				return Suggestion.DRINK_LIFE_OR_HEALTH;
-			}
+					&& !properties.containsKey(Suggestion.DRINK_LIFE_OR_HEALTH.toPropertyKey())) {
+				result = Suggestion.DRINK_LIFE_OR_HEALTH;
+			} else if (!player.getAttributes().hasEffect(TemporaryEffectKind.DASH_COOLDOWN)
+					&& !properties.containsKey(Suggestion.DO_A_DASH_MOVE.toPropertyKey())
+					&& recommendedDashDirection(player, true) != null) {
+				/*
+				 * We only recommend cardinal dashs, because we can explain them
+				 * with the keyboard's arrows.
+				 */
+				result = Suggestion.DO_A_DASH_MOVE;
+			} else
+				result = null;
+		} else
+			result = null;
+
+		if (result != null) {
+			properties.setProperty(result.toPropertyKey(), Boolean.toString(true));
+			phandler.writeProperties(properties);
 		}
 
-		return null;
+		return result;
 	}
 
 	private static Boolean inDangerOfNearbyMonsters(IAnimateElement player) {
@@ -213,7 +241,7 @@ public class PrePlayerTurn<T> {
 	 * @return {@code null} if no health or life potion, {@code true} for life,
 	 *         {@code false} for health.
 	 */
-	private Boolean hasLifeOrHealthPotion(IAnimateElement ae) {
+	private static Boolean hasLifeOrHealthPotion(IAnimateElement ae) {
 		final Inventory inventory = ae.getInventory();
 		if (inventory == null)
 			return null;
@@ -254,10 +282,92 @@ public class PrePlayerTurn<T> {
 		}
 	}
 
+	private static /* @Nullable */ Direction recommendedDashDirection(IAnimateElement player,
+			boolean cardinalOnly) {
+		/*
+		 * To propose a good dash, we only propose it if there's only one
+		 * adjacent enemy. Then it's easy to propose the opposite move.
+		 */
+		final Level<?> level = player.getLevel();
+		if (level == null)
+			return null;
+		final int width = level.grid.map.length;
+		final int height = width == 0 ? 0 : level.grid.map[0].length;
+		IAnimateElement closeEnemy = null;
+		final Coord center = player.toCoord();
+		for (Direction dir : Direction.OUTWARDS) {
+			final Coord close = center.translate(dir);
+			if (close.x < 0 || close.y < 0 || width <= close.x || height <= close.y)
+				continue;
+			final IStackedGridElements sge = level.grid.map[close.x][close.y];
+			switch (sge.getKind()) {
+			case STACKABLE:
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				final IAnimateElement walker = stack.getWalker();
+				if (walker == null)
+					continue;
+				if (closeEnemy != null)
+					/* More than one enemy */
+					return null;
+				closeEnemy = walker;
+				continue;
+			case WALL:
+				continue;
+			}
+			throw Utils.newUnmatchedISE(sge.getKind());
+		}
+		if (closeEnemy == null)
+			/* No close enemy */
+			return null;
+		final Coord closeCoord = closeEnemy.toCoord();
+		assert center.isAdjacent(closeCoord);
+		if (!center.isAdjacent(closeCoord))
+			return null;
+		final Direction dashDir = center.toGoTo(closeCoord).opposite();
+		if (cardinalOnly && dashDir.isDiagonal())
+			return null;
+		/*
+		 * We need at least two empty cells from 'center' when applying
+		 * 'dashDir', for a dash to be possible.
+		 */
+		int roll = 0;
+		Coord toCheck = center;
+		while (roll < 2) {
+			toCheck = toCheck.translate(dashDir);
+			if (toCheck.x < 0 || toCheck.y < 0 || width <= toCheck.x || height <= toCheck.y)
+				return null;
+			final IStackedGridElements sge = level.grid.map[toCheck.x][toCheck.y];
+			switch (sge.getKind()) {
+			case STACKABLE:
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				if (stack.getWalker() != null || stack.getRider() != null)
+					return null;
+				roll++;
+				continue;
+			case WALL:
+				return null;
+			}
+			throw Utils.newUnmatchedISE(sge.getKind());
+		}
+		return dashDir;
+	}
+
 	/**
 	 * @author smelC
 	 */
 	public static enum Suggestion {
-		USE_DAGGER_SPECIAL_ATTACK, DRINK_LIFE_OR_HEALTH,
+		USE_DAGGER_SPECIAL_ATTACK, DRINK_LIFE_OR_HEALTH, DO_A_DASH_MOVE;
+
+		public String toPropertyKey() {
+			switch (this) {
+			case DO_A_DASH_MOVE:
+				return HPropertiesKeys.DASH_SUGGESTION;
+			case DRINK_LIFE_OR_HEALTH:
+				return HPropertiesKeys.LIFE_OR_HEALTH_SUGGESTION;
+			case USE_DAGGER_SPECIAL_ATTACK:
+				return HPropertiesKeys.DAGGER_SPECIAL_ATTACK_SUGGESTION;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 }

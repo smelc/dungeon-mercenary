@@ -41,7 +41,7 @@ import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.HPropertiesKeys;
-import com.hgames.shared.persistent.IPropertiesHandler;
+import com.hgames.shared.persistent.IPlatformHandler;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.scheduling.IEvent;
 
@@ -278,7 +278,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public IPropertiesHandler getPropertiesHandler() {
+	public IPlatformHandler getPropertiesHandler() {
 		return gameScreen.ipd;
 	}
 

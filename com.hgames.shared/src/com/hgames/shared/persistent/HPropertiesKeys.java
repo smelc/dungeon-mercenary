@@ -44,4 +44,10 @@ public class HPropertiesKeys {
 	 */
 	public static final String LIFE_OR_HEALTH_SUGGESTION = "LIFE_OR_HEALTH_SUGGESTION";
 
+	/**
+	 * The key of the property indicating whether the suggestion to do a dash
+	 * move has been already suggested.
+	 */
+	public static final String DASH_SUGGESTION = "DASH_SUGGESTION";
+
 }

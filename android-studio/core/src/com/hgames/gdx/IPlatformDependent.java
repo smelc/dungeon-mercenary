@@ -3,11 +3,12 @@ package com.hgames.gdx;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.shared.Platform;
 import com.hgames.shared.Utils;
 import com.hgames.shared.messages.Language;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.HPropertiesKeys;
-import com.hgames.shared.persistent.IPropertiesHandler;
+import com.hgames.shared.persistent.IPlatformHandler;
 import com.hgames.shared.persistent.Save;
 
 import squidpony.squidmath.RNG;
@@ -18,7 +19,7 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public interface IPlatformDependent extends IPropertiesHandler {
+public interface IPlatformDependent extends IPlatformHandler {
 
 	public RNG newRNG();
 
@@ -87,6 +88,23 @@ public interface IPlatformDependent extends IPropertiesHandler {
 			}
 
 			return prefs;
+		}
+
+		@Override
+		public Platform getPlatform() {
+			switch (Gdx.app.getType()) {
+			case Android:
+				return Platform.ANDROID;
+			case Desktop:
+				return Platform.DESKTOP;
+			case WebGL:
+				return Platform.HTML;
+			case Applet:
+			case HeadlessDesktop:
+			case iOS:
+				throw Utils.newImplementMeISE();
+			}
+			throw Utils.newUnmatchedISE(Gdx.app.getType());
 		}
 
 		/**
