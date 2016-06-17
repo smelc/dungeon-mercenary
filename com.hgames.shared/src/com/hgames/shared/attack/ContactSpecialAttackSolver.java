@@ -15,9 +15,11 @@ import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
+import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.messages.IDescriptions;
 import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.move.MoveOption;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -36,41 +38,10 @@ class ContactSpecialAttackSolver<T> {
 	}
 
 	/**
-	 * @param right
-	 *            Whether this is for the right hand.
-	 */
-	boolean specialRequested(boolean right) {
-		if (cac.moption == null)
-			return false;
-
-		if (right) {
-			/*
-			 * Right-hand weapon. Special is requested if right-Alt is pushed or
-			 * left-Alt but left-hand has no special.
-			 */
-			if (cac.moption.rspecial)
-				return true;
-			else
-				return cac.moption.lspecial
-						&& !ContactAttackSolver.hasSpecial(cac.attacker.getInventory().getSecondHand());
-		} else {
-			/*
-			 * Left-hand weapon. Special is requested if left-Alt is pushed or
-			 * right-Alt but right-hand has no special.
-			 */
-			if (cac.moption.lspecial)
-				return true;
-			else
-				return cac.moption.rspecial
-						&& !ContactAttackSolver.hasSpecial(cac.attacker.getInventory().getFirstHand());
-		}
-	}
-
-	/**
 	 * @param w
 	 * @return Whether {@code w}'s special attack was done.
 	 */
-	boolean applySpecial(IWeapon w) {
+	boolean applySpecial(IWeapon w, boolean rightHand) {
 		if (!specialApplies(w))
 			return false;
 
@@ -139,10 +110,20 @@ class ContactSpecialAttackSolver<T> {
 				return false;
 			}
 		}
+		case SWORD: {
+			/*
+			 * Do not write 'You cut the foo' message, since the next message
+			 * will tell it.
+			 */
+			cac.dealDamage(cac.global.detailRNG, w, rightHand, false);
+			cac.addInfo(cac.global.messages.youRushOnTheFooAndDealADevastatingBlow(cac.attacked));
+			cac.addAnimation(new IAnimation.Tint(cac.level, -1, cac.attacked.toCoord(),
+					PotionKind.TELEPATHY.toIColor()));
+			return true;
+		}
 		case GREAT_AXE:
 		case HAMMER:
 		case MONSTER_ONLY:
-		case SWORD:
 		case WARHAMMER:
 			/* No special */
 			return false;
@@ -150,7 +131,7 @@ class ContactSpecialAttackSolver<T> {
 		throw Utils.newUnmatchedISE(w.getWeaponKind());
 	}
 
-	/* Must be coherent with 'hasSpecial' */
+	/* Must be coherent with 'ContactAttackSolver::hasSpecial' */
 	boolean specialApplies(/* @Nullable */IWeapon w) {
 		if (w == null)
 			return false;
@@ -171,10 +152,11 @@ class ContactSpecialAttackSolver<T> {
 				return toPush(false) != null;
 			case DAGGER:
 				return cac.attacked.getMonsterKind().hasThroat();
+			case SWORD:
+				return true;
 			case GREAT_AXE:
 			case HAMMER:
 			case MONSTER_ONLY:
-			case SWORD:
 			case WARHAMMER:
 				return false;
 			}
@@ -255,5 +237,36 @@ class ContactSpecialAttackSolver<T> {
 			return null;
 		}
 		throw Utils.newUnmatchedISE(sge.getKind());
+	}
+
+	/**
+	 * @param right
+	 *            Whether this is for the right hand.
+	 */
+	static boolean specialRequested(MoveOption moption, IAnimateElement attacker, boolean right) {
+		if (moption == null)
+			return false;
+
+		if (right) {
+			/*
+			 * Right-hand weapon. Special is requested if right-Alt is pushed or
+			 * left-Alt but left-hand has no special.
+			 */
+			if (moption.rspecial)
+				return true;
+			else
+				return moption.lspecial
+						&& !ContactAttackSolver.hasSpecial(attacker.getInventory().getSecondHand());
+		} else {
+			/*
+			 * Left-hand weapon. Special is requested if left-Alt is pushed or
+			 * right-Alt but right-hand has no special.
+			 */
+			if (moption.lspecial)
+				return true;
+			else
+				return moption.rspecial
+						&& !ContactAttackSolver.hasSpecial(attacker.getInventory().getFirstHand());
+		}
 	}
 }

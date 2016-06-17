@@ -14,15 +14,20 @@ public class CanGoMoveResolution implements IMoveResolution {
 
 	public final Coord dest;
 
+	public final boolean dash;
+
 	/**
 	 * @param iot
 	 *            The item to pick, or the trap to trigger.
 	 * @param dest
 	 *            The destination of the move.
+	 * @param dash
+	 *            Whether it was a dash move.
 	 */
-	public CanGoMoveResolution(/* /*@Nullable */ ItemOrTrap iot, Coord dest) {
+	public CanGoMoveResolution(/* /*@Nullable */ ItemOrTrap iot, Coord dest, boolean dash) {
 		this.iot = iot;
 		this.dest = dest;
+		this.dash = dash;
 	}
 
 	@Override

@@ -1,5 +1,7 @@
 package com.hgames.shared.messages;
 
+import static com.hgames.shared.attack.ContactAttackSolver.SWORD_SPECIAL_DAMAGE_PER_LEVEL;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,6 +11,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.attack.LightningSolver;
+import com.hgames.shared.attack.SwordSpecialAttackSolver;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -480,16 +483,14 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" is a thin sharp knife.", null);
 			break;
 		case FALCHION:
-			buf.append(
-					" is a curved sword, that is usually wielded by southern tribes. It is an effective offensive blade.",
-					null);
+			buf.append(" is a curved sword, that is usually wielded by warriors of southern tribes.", null);
 			break;
 		case MONSTER_ONLY:
 			Global.errLog(Tags.DESCS,
 					"Unexpectedly seeing a monster weapon in describe(IAnimateElement,Item)");
 			break;
 		case SWORD:
-			buf.append(" is the first weapon you learnt to wield. It is an effective defensive blade.", null);
+			buf.append(" is the first weapon you learnt to wield.", null);
 			break;
 		case HAMMER:
 			buf.append(
@@ -535,18 +536,25 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			}
 			buf.append(" ", null);
 			if (0 < ContactAttackSolver.getSpecialLikeliness(w)) {
-				buf.append("Its special attack has ", null);
-				final int total = ContactAttackSolver.getSpecialLikeliness(w);
-				buf.append(total + "%", POSITIVE);
-				buf.append(" chance to trigger", null);
-				if (0 < vanillaLevel && 0 < w.getWeaponKind().getSpecialIncreasePerVanillaLevel()) {
-					buf.append(" (boost contributes ", null);
-					final int boostContribution = total - w.getWeaponKind().getSpecialLikeness();
-					buf.append(boostContribution + "%", POSITIVE);
-					buf.append(")", null);
+				if (w.getWeaponKind() == WeaponKind.SWORD) {
+					buf.append(
+							"Its special attack always succeeds. To perform it, there must be one empty cell between you and your an opponent.",
+							null);
+					buf.append("When you do, ", null);
+				} else {
+					buf.append("Its special attack has ", null);
+					final int total = ContactAttackSolver.getSpecialLikeliness(w);
+					buf.append(total + "%", POSITIVE);
+					buf.append(" chance to trigger", null);
+					if (0 < vanillaLevel && 0 < w.getWeaponKind().getSpecialIncreasePerVanillaLevel()) {
+						buf.append(" (boost contributes ", null);
+						final int boostContribution = total - w.getWeaponKind().getSpecialLikeness();
+						buf.append(boostContribution + "%", POSITIVE);
+						buf.append(")", null);
+					}
+					buf.append(".", null);
+					buf.append(" When the special attack succeeds, ", null);
 				}
-				buf.append(".", null);
-				buf.append(" When it triggers, ", null);
 				switch (w.getWeaponKind()) {
 				case DAGGER:
 					buf.append("you slit the opponent's throat", POSITIVE);
@@ -563,10 +571,27 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					buf.append(" must back away", PROTECTION);
 					buf.append("!", null);
 					break;
+				case SWORD:
+					buf.append("you ", null);
+					buf.append("rush on the opponent", POSITIVE);
+					final int extra = SwordSpecialAttackSolver.getExtraSwordDamage(w);
+					if (extra == 0) {
+						buf.append(", but deal ", null);
+						buf.append("no extra damage", NEGATIVE);
+						buf.append(", because this sword is too damaged.", null);
+					} else {
+						buf.append(" and deal ", null);
+						buf.append("a devastating blow", POSITIVE);
+						buf.append(" (", null);
+						buf.append("+" + extra, DAMAGE);
+						buf.append(" damage", null);
+						buf.append(")", null);
+						buf.append("!", null);
+					}
+					break;
 				case GREAT_AXE:
 				case HAMMER:
 				case MONSTER_ONLY:
-				case SWORD:
 				case WARHAMMER:
 					break;
 				}
@@ -681,7 +706,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final WeaponKind wk = w.getWeaponKind();
 		final String kind = messages.en_presentWeaponKind(wk);
 		final String pronom = thisOrIt ? ("this " + kind) : "it";
-		final boolean special = 0 < wk.getSpecialIncreasePerVanillaLevel();
+		final int vanillaLevel = w.getVanillaLevel();
+		final boolean special = 0 < wk.getSpecialIncreasePerVanillaLevel()
+				|| (0 <= vanillaLevel && wk == WeaponKind.SWORD);
 		if (min < nextMin) {
 			buf.append(" Boosting " + pronom + " would provide ", null);
 			buf.append('+', DAMAGE);
@@ -710,8 +737,15 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(", but ", null);
 		}
 		if (special) {
-			buf.append("it would increase the special attack's probability by ", null);
-			buf.append(wk.getSpecialIncreasePerVanillaLevel() + "%", POSITIVE);
+			if (wk != WeaponKind.SWORD) {
+				buf.append("it would increase the special attack's probability by ", null);
+				buf.append(wk.getSpecialIncreasePerVanillaLevel() + "%", POSITIVE);
+			} else {
+				assert 0 <= vanillaLevel /* else too damaged, display nothing */;
+				buf.append("it would add ", null);
+				buf.append("+" + SWORD_SPECIAL_DAMAGE_PER_LEVEL, DAMAGE);
+				buf.append(" to the special attack's damage", null);
+			}
 		}
 		buf.append(".", null);
 	}
@@ -826,7 +860,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	private void describeRunicsProbability(IColoredString<IColor> buf, final int level, final RunicKind rk) {
 		buf.append(messages.presentRunicKind(rk), rk.getColor());
-		buf.append(" runic has a ", null);
+		buf.append(" runic has ", null);
 		addRunicHitProbability(buf, rk, level);
 		buf.append(" chance to trigger (boosting it would increase it to ", null);
 		addRunicHitProbability(buf, rk, level + 1);

@@ -575,7 +575,12 @@ public class Level<T> implements Serializable {
 			coords = new HashSet<>(team.toLevelSize());
 			teamToCoords.put(team, coords);
 		}
-		coords.remove(Coord.get(oldx, oldy));
+		final boolean rmed = coords.remove(Coord.get(oldx, oldy));
+		if (!rmed && Global.DEBUG) {
+			Global.errLog(Tags.GAME, "Monster's position (" + oldx + "," + oldy
+					+ ") wasn't correctly in depth " + depth + "'s cache when moving");
+		}
+
 		coords.add(Coord.get(newx, newy));
 
 		/* Can mute the inventory */
@@ -601,9 +606,10 @@ public class Level<T> implements Serializable {
 			assert monster.getHealth() <= 0;
 		if (!monster.isPlayer()) {
 			final boolean rmed = teamToCoords.get(monster.getTeam()).remove(monster.toCoord());
-			if (!rmed)
-				Global.errLog(Tags.GAME, "Monster's position (" + monster
-						+ ") wasn't correctly in the cache when being killed");
+			if (!rmed) {
+				Global.errLog(Tags.GAME, "Monster's position (" + monster + ") wasn't correctly in depth "
+						+ depth + "'s cache when being " + (kill ? "killed" : "removed"));
+			}
 		}
 		if (kill) {
 			/*
@@ -671,6 +677,13 @@ public class Level<T> implements Serializable {
 			done++;
 		}
 
+		/*
+		 * It can be a dash even if done==1, in case you dash into a wall with
+		 * one empty cell in between you and the wall. In this case, it should
+		 * not be considered a wall bump. Hence the comparisons 'done < 1'
+		 * below.
+		 */
+
 		if (1 < done) {
 			assert dash;
 			final Coord last = dest.translate(d.opposite());
@@ -678,14 +691,10 @@ public class Level<T> implements Serializable {
 			game.addAnimation(new IAnimation.Force(this, -1f, null, src, last));
 		}
 
-		/*
-		 * If done==0, this is a regular move; otherwise it's a dash one. When
-		 * dashing, if you bump at the end; it's not an attack.
-		 */
 		if (blocker == null) {
 			final IStackedGridElements.Stack stackdest = (IStackedGridElements.Stack) grid.map[dest.x][dest.y];
 			/* You pickup the destination's item (if any) */
-			return new CanGoMoveResolution(stackdest.getOnFloor(), dest);
+			return new CanGoMoveResolution(stackdest.getOnFloor(), dest, 1 < done);
 		}
 
 		/* Code must be coherent with 'isMoveBlocking' */
@@ -701,7 +710,7 @@ public class Level<T> implements Serializable {
 					if (ds.isDoor() && ds.requiresKey())
 						return new BumpClosedDoorMoveResolution();
 					else
-						return new CanGoMoveResolution(stack.getOnFloor(), dest);
+						return new CanGoMoveResolution(stack.getOnFloor(), dest, false);
 				} else {
 					/* A regular attack */
 					return new BumpAnimateMoveResolution(walking);
@@ -709,7 +718,7 @@ public class Level<T> implements Serializable {
 			} else {
 				/* You do not attack at the end of a dash! */
 				/* But you pickup the cell's item, if any */
-				return new CanGoMoveResolution(stack.getOnFloor(), dest);
+				return new CanGoMoveResolution(stack.getOnFloor(), dest, true);
 			}
 		case WALL:
 			final IStackedGridElements.Wall w = (IStackedGridElements.Wall) blocker;
@@ -726,7 +735,7 @@ public class Level<T> implements Serializable {
 				 * You do not bump when a dash is stopped, but you pickup on the
 				 * last cell
 				 */
-				return new CanGoMoveResolution(sdest.getOnFloor(), dest);
+				return new CanGoMoveResolution(sdest.getOnFloor(), dest, true);
 			}
 		}
 		throw Utils.newUnmatchedISE(blocker.getKind());

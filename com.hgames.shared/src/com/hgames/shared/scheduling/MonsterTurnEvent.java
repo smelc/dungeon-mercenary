@@ -17,6 +17,7 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.Tags;
+import com.hgames.shared.TryMoveResult;
 import com.hgames.shared.Utils;
 import com.hgames.shared.Utils.CoordAndDistance;
 import com.hgames.shared.attack.ISpell;
@@ -57,6 +58,8 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	private Coord initialPosition;
 	private Level<?> initialLevel;
 
+	private boolean unschedule = false;
+
 	protected final int GUARDING_DISTANCE = 4;
 
 	private static final long serialVersionUID = -6172926692433671861L;
@@ -78,7 +81,11 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 	@Override
 	public/* @Nullable */IEvent next() {
-		return monster.isDead() ? null : duplicate();
+		if (unschedule) {
+			Global.log(Tags.GAME, "Unscheduling " + this, true);
+			return null;
+		} else
+			return monster.isDead() ? null : duplicate();
 	}
 
 	@Override
@@ -558,7 +565,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			final ISpellSolver<T> isa = new ISpellSolver.Impl<T>(game, monster, target, spell);
 			isa.solve();
 			if (isa.wasCast()) {
-				game.resolve(isa, false, true);
+				game.resolve(isa, true);
 				return true;
 			}
 		}
@@ -566,10 +573,11 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	protected boolean tryMove(Direction d) {
-		final boolean res = game.tryMove(monster, d, null);
+		final TryMoveResult res = game.tryMove(monster, d, null);
 		final Global global = game.getGlobal();
 		assert global != null;
-		if (res) {
+		switch (res) {
+		case CONSUMED: {
 			final Coord positionNow = monster.toCoord();
 			final Level<?> levelNow = monster.getLevel();
 			for (IAnimateElement player : game.getPlayers(false)) {
@@ -586,8 +594,15 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 					break;
 				}
 			}
+			return true;
 		}
-		return res;
+		case NOT_CONSUMED:
+			return false;
+		case UNSCHEDULE_ME:
+			unschedule = true;
+			return false;
+		}
+		throw Utils.newUnmatchedISE(res);
 	}
 
 	protected/* @Nullable */Coord chooseWanderingTarget() {

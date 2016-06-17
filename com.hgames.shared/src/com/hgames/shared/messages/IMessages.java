@@ -294,6 +294,8 @@ public interface IMessages {
 
 	public String slitThroatOf(IAnimateElement attacker, IAnimateElement attacked);
 
+	public String youRushOnTheFooAndDealADevastatingBlow(IAnimateElement attacked);
+
 	public String youPut(IArmor item);
 
 	public String youStrapOnYourArm(Shield s, boolean rightHand);

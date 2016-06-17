@@ -31,6 +31,7 @@ import com.hgames.shared.KeysInterpretation;
 import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
+import com.hgames.shared.TryMoveResult;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
@@ -283,7 +284,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public boolean tryMove(IAnimateElement e, Direction d, MoveOption option) {
+	public TryMoveResult tryMove(IAnimateElement e, Direction d, MoveOption option) {
 		final boolean player = e.isPlayer();
 
 		if (player)
@@ -294,17 +295,27 @@ public final class GDXGame extends Game<Color> {
 		 * example the 'add runics' menu).
 		 */
 
-		final boolean consume = super.tryMove(e, d, option);
+		final TryMoveResult result = super.tryMove(e, d, option);
 
-		if (player && consume)
-			/* This method checks if 'player' is dead */
-			rightAfterPlayerTurn(e);
-		/*
-		 * else if it's not a monster, the scheduler is affected differently by
-		 * the caller
-		 */
+		switch (result) {
+		case CONSUMED:
+			if (player)
+				/* This method checks if 'player' is dead */
+				rightAfterPlayerTurn(e);
+			/*
+			 * else if it's not a monster, the scheduler is affected differently
+			 * by the caller
+			 */
+			break;
+		case NOT_CONSUMED:
+			break;
+		case UNSCHEDULE_ME:
+			if (player)
+				Global.log(Tags.GAME, "Requesting to unschedule a player, weird, not doing it", true);
+			break;
+		}
 
-		return consume;
+		return result;
 	}
 
 	@Override

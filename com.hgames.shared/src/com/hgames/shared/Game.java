@@ -11,6 +11,7 @@ import java.util.Set;
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.attack.IAttacker;
+import com.hgames.shared.attack.SwordSpecialAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.Altar;
@@ -21,6 +22,7 @@ import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.gridelement.IStackedGridElements.AllTerrainKind;
+import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
@@ -186,13 +188,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * {@code GDXGame.tryMove(element, d)} instead
 	 */
 	@Override
-	public boolean tryMove(IAnimateElement element, Direction d, MoveOption moption) {
+	public TryMoveResult tryMove(IAnimateElement element, Direction d, MoveOption moption) {
 		if (!toSchedule.contains(element.getLevel())) {
 			/* FIXME CH. This should be an assertion. */
 			Global.errLog(Tags.GAME,
-					"The level (depth " + element.getLevel().depth + ") of the element being scheduled ("
-							+ element + ") isn't marked as schedulable. This is a bug. Skipping this event.");
-			return true;
+					"The level (depth " + element
+							.getLevel().depth + ") of the element being scheduled (" + element
+					+ ") isn't marked as schedulable. This is a bug. Skipping this event and removing it asap.");
+			return TryMoveResult.UNSCHEDULE_ME;
 		}
 
 		final IMoveResolution imr = element.getLevel().canGo(this, element, d, global.detailRNG, moption);
@@ -209,20 +212,22 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				 * Because monsters should not bump into team members, tell
 				 * caller it did nothing in case of monsters too.
 				 */
-				return false;
+				return TryMoveResult.NOT_CONSUMED;
 			} else {
 				/* Else 'element' is attacking 'bumpedInto' */
 				/*
 				 * This call may move 'bumpedInto' (if 'element' has a weapon of
 				 * force for example).
 				 */
-				resolve(new ContactAttackSolver<T>(this, element, bumpedInto, moption), true, false);
-				return true;
+				final IAttackSolver<T> ias = new ContactAttackSolver<T>(this, element, bumpedInto, moption);
+				ias.solve();
+				resolve(ias, false);
+				return TryMoveResult.CONSUMED;
 			}
 		case BUMP_CLOSED_DOOR: {
 			if (player)
 				writeInInfoPanel(global.messages.youBumpIntoTheClosedDoor(), null);
-			return false;
+			return TryMoveResult.NOT_CONSUMED;
 		}
 		case BUMP_INANIMATE: {
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imr;
@@ -238,7 +243,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					else
 						current.move(this, element, bimr.dest);
 				}
-				return false;
+				return TryMoveResult.NOT_CONSUMED;
 			} else {
 				assert !move;
 				final InanimateKind ik = bimr.w.ge.getInanimateKind();
@@ -251,23 +256,23 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 							mm.openAltarMenu(element, altar);
 						} else {
 							writeInInfoPanel(global.messages.bumpIntoAltar(altar), null);
-							return false;
+							return TryMoveResult.NOT_CONSUMED;
 						}
 					} else
 						Global.errLog(Tags.GAME,
 								element + " is bumping into this altar: " + bimr.w.ge.getAltar()
 										+ ". This is harmless but this likely means the AI is wrong");
-					return false;
+					return TryMoveResult.NOT_CONSUMED;
 				}
 				case ARCH:
 					if (player)
 						/* Haha you won't escape you fool */
 						writeInInfoPanel(global.messages.bumpIntoArch(), null);
-					return false;
+					return TryMoveResult.NOT_CONSUMED;
 				case CHEST: {
 					if (!element.isPlayer())
 						/* Consume turn, yeah whatever; it is a monster */
-						return true;
+						return TryMoveResult.CONSUMED;
 					final ChestState chestState = bimr.w.ge.getChestState();
 					assert chestState != null;
 					final/* @Nullable */Item item = chestState.getItem();
@@ -288,16 +293,16 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					/* Update cache */
 					element.getLevel().grid.set(bimr.w.getX(), bimr.w.getY(), bimr.w);
 					/* Turn is consumed if the chest got opened */
-					return !wasOpened;
+					return wasOpened ? TryMoveResult.NOT_CONSUMED : TryMoveResult.CONSUMED;
 				}
 				case ESCAPE: {
 					if (player) {
 						/* We've got a winner */
 						handleWinOrLose(true);
-						return true;
+						return TryMoveResult.CONSUMED;
 					} else
 						/* Monster bumping into the arch. Weird. */
-						return false;
+						return TryMoveResult.NOT_CONSUMED;
 				}
 				case STAIR_DOWN:
 				case STAIR_UP:
@@ -313,20 +318,20 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 							/* Should not happen, coz checked in changeLevel0 */
 							throw new IllegalStateException(
 									"Cannot place player: " + element + " in new level.");
-						return true;
+						return TryMoveResult.CONSUMED;
 					} else {
 						final Level<?> now = element.getLevel();
 						final int destDepth = now.depth + (down ? 1 : -1);
 						if (destDepth < Level.STARTING_DEPTH || Level.MAX_DEPTH < destDepth) {
 							Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName()
 									+ "::tryMove when about to change level");
-							return false;
+							return TryMoveResult.NOT_CONSUMED;
 						}
 						final Level<T> dest = depthToLevel.get(destDepth);
 						if (dest == null) {
 							Global.errLog(Tags.GAME, "Unexpected state: monster " + element
 									+ " is trying to get to an uncreated level!");
-							return false;
+							return TryMoveResult.NOT_CONSUMED;
 						}
 						/* Location in current level */
 						final Coord c = element.toCoord();
@@ -342,12 +347,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 							if (Global.DEBUG)
 								Global.infoLog(Tags.GAME, element + " took a stair " + (down ? "down" : "up")
 										+ " (depth " + now.depth + "->" + dest.depth + ")");
+							if (!isBeingScheduled(dest))
+								return TryMoveResult.UNSCHEDULE_ME;
 						}
-						return put;
+						return put ? TryMoveResult.CONSUMED : TryMoveResult.NOT_CONSUMED;
 					}
 				case VANILLA:
 					/* Should not happen, 'if' above should have been entered */
-					return false;
+					return TryMoveResult.NOT_CONSUMED;
 				}
 				throw Utils.newUnmatchedISE(ik);
 			}
@@ -369,13 +376,13 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 							writeInInfoPanel(global.messages.pickUpOnRack(players.size() == 1,
 									element.getName(), item), null);
 					}
-					return true;
+					return TryMoveResult.CONSUMED;
 				} else {
 					writeInInfoPanel(global.messages.cannotPickup(itemKind, 2), null);
-					return false;
+					return TryMoveResult.NOT_CONSUMED;
 				}
 			} else
-				return false;
+				return TryMoveResult.NOT_CONSUMED;
 		}
 		case CAN_GO:
 			final CanGoMoveResolution cgmr = (CanGoMoveResolution) imr;
@@ -397,20 +404,32 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					throw Utils.newImplementMeISE();
 				}
 			}
+			/* Do the move */
 			current.move(this, element, dest);
-			return true;
+			if (cgmr.iot == null && !cgmr.dash
+					&& ContactAttackSolver.specialAttackRequested(moption, element, WeaponKind.SWORD)) {
+				/*
+				 * Sword special attack requested. We handle it after
+				 * 'current.move(...)', so that if it indeed is a valid attack,
+				 * 'element' is now adjacent to its opponent (which
+				 * ContactAttackSolver needs).
+				 */
+				final ContactAttackSolver<T> cac = SwordSpecialAttackSolver.build(this, element, d, moption);
+				if (cac != null) {
+					cac.solve();
+					resolve(cac, false);
+				}
+			}
+			return TryMoveResult.CONSUMED;
 		}
 		throw Utils.newUnmatchedISE(imr.getKind());
 	}
 
 	@Override
-	public void resolve(IAttackSolver<T> ias, boolean solve, boolean putMaps) {
+	public void resolve(IAttackSolver<T> ias, boolean putMaps) {
 		final IAttacker attacker = ias.getAttacker();
 
 		final Level<T> level = ias.getLevel();
-
-		if (solve)
-			ias.solve();
 
 		/* Pour 'ias' animations into {@code this} */
 		pendingAnimations.addAll(ias.getAnimations());
@@ -486,7 +505,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			}
 		}
 
-		if (solve && putMaps)
+		if (putMaps)
 			putMapsForPlayers(true);
 	}
 

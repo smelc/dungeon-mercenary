@@ -228,7 +228,8 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 			}
 		};
 
-		game.resolve(ias, true, true);
+		ias.solve();
+		game.resolve(ias, true);
 
 		final Global glo = game.getGlobal();
 

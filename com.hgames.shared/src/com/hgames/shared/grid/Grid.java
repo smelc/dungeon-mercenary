@@ -315,6 +315,12 @@ public class Grid implements Serializable {
 		final IAnimateElement destWalker = dest.getWalker();
 
 		final IAnimateElement srcWalker = src.getWalker();
+		if (srcWalker == null) {
+			Global.log(Tags.GAME,
+					ge + " is supposed to be at " + xsrc + "," + ysrc + ", but I cannot find it!", true);
+			return false;
+		}
+
 		final IAnimateElement srcRider = src.getRider();
 
 		assert srcWalker != null : "Invalid move: " + ge + " isn't at " + ge.toCoord();
@@ -439,8 +445,15 @@ public class Grid implements Serializable {
 	 *         {@code (startx, starty)}.
 	 */
 	public boolean calculateLOS(boolean monster, int startx, int starty, int targetx, int targety) {
-		return new LOS().isReachable(monster ? binaryResistanceMap : lightResistanceMap, startx, starty,
-				targetx, targety);
+		final double[][] resistanceMap = monster ? binaryResistanceMap : lightResistanceMap;
+		if (resistanceMap == null) {
+			Global.log(Tags.GAME,
+					"Grid isn't initialized when requesting LOS for a " + (monster ? "monster" : "player")
+							+ ". This is a serious bug, but I'll circumvent it. Please correct me though.",
+					true);
+			return monster ? false : true;
+		}
+		return new LOS().isReachable(resistanceMap, startx, starty, targetx, targety);
 	}
 
 	/**
@@ -470,6 +483,14 @@ public class Grid implements Serializable {
 
 	public boolean isInGrid(Coord c) {
 		return isInGrid(c.x, c.y);
+	}
+
+	public int getWidth() {
+		return map.length;
+	}
+
+	public int getHeight() {
+		return getWidth() == 0 ? 0 : map[0].length;
 	}
 
 	protected double computeLightResistance(int x, int y, IStackedGridElements sge) {

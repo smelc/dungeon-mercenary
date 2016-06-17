@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.shared.AIState;
+import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IGame;
@@ -29,6 +30,11 @@ import squidpony.squidmath.Coord;
  * How to resolve an attack. Remember that you should not use
  * {@link IGame#writeInInfoPanel(IColoredString)} methods in implementations,
  * but rely on {@link #addInfo(IColoredString)} instead.
+ * 
+ * <p>
+ * After calling {@link #solve()}, you should very likely call
+ * {@link Game#resolve(IAttackSolver, boolean)}.
+ * </p>
  * 
  * @author smelC
  * 

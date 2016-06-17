@@ -46,6 +46,12 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 	protected final IAnimateElement attacked;
 
+	/** Whether the first hand (the right one) must be done. */
+	protected final boolean doFirstHand;
+
+	/** Whether the second hand (the left one) must be done. */
+	protected final boolean doSecondHand;
+
 	protected boolean opponentPushedBack = false;
 
 	private final ContactSpecialAttackSolver<T> special;
@@ -65,12 +71,12 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 */
 	public ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked,
 			/* @Nullable */ MoveOption moption) {
-		this(game, attacker, attacked, true, moption);
+		this(game, attacker, attacked, true, moption, true, true);
 	}
 
 	@SuppressWarnings("unchecked")
-	private ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked,
-			boolean root, /* @Nullable */ MoveOption moption) {
+	protected ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked,
+			boolean root, /* @Nullable */ MoveOption moption, boolean doFirstHand, boolean doSecondHand) {
 		super(game, (Level<T>) attacker.getLevel(), attacker);
 		assert attacker.getLevel() == attacked.getLevel();
 		this.game = game;
@@ -78,6 +84,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		this.attacked = attacked;
 		this.root = root;
 		this.special = new ContactSpecialAttackSolver<T>(this);
+		this.doFirstHand = doFirstHand;
+		this.doSecondHand = doSecondHand;
 	}
 
 	/**
@@ -112,22 +120,23 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 	public static float SLAYING_DEFENSE_MULTIPLIER = 0.33f;
 
-	/**
-	 * Resolves the attack.
-	 */
+	public static int SWORD_SPECIAL_DAMAGE_PER_LEVEL = 4;
+
 	@Override
 	public void solve() {
 		final RNG detail = game.getGlobal().detailRNG;
-		final boolean hits = hits(detail, true);
-		if (hits)
-			dealDamage(detail, getFirstWeapon(attacker), true);
+		if (doFirstHand) {
+			final boolean hits = hits(detail, true);
+			if (hits)
+				dealDamage(detail, getFirstWeapon(attacker), true, true);
+		}
 
-		if (!opponentPushedBack && !attacked.isDead()) {
+		if (doSecondHand && !opponentPushedBack && !attacked.isDead()) {
 			final IWeapon secondWeapon = getSecondWeapon(attacker);
 			if (secondWeapon != null) {
 				final boolean sndHit = hits(detail, false);
 				if (sndHit)
-					dealDamage(detail, secondWeapon, false);
+					dealDamage(detail, secondWeapon, false, true);
 			}
 		}
 		/* else the attacked was killed by the first attack */
@@ -141,8 +150,10 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			/* else do nothing, it is done by the caller */
 		}
 
-		solveAxeSwing(true);
-		solveAxeSwing(false);
+		if (doFirstHand)
+			solveAxeSwing(true);
+		if (doSecondHand)
+			solveAxeSwing(false);
 	}
 
 	/**
@@ -176,9 +187,10 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			/* That discovers him */
 			attackerAttrs.discovered = true;
 			autoHits = true;
-		} else if (special.specialRequested(first) && special.specialApplies(dealer)) {
+		} else if (ContactSpecialAttackSolver.specialRequested(moption, attacker, first)
+				&& special.specialApplies(dealer)) {
 			if (detail.nextInt(101) <= getSpecialLikeliness(dealer)) {
-				special.applySpecial(dealer);
+				special.applySpecial(dealer, first);
 				/* No further damage must be dealt */
 				return false;
 			} else {
@@ -257,7 +269,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 * @param right
 	 *            Whether this is the right hand weapon.
 	 */
-	protected void dealDamage(RNG detail, /* @Nullable */IWeapon w, boolean right) {
+	protected void dealDamage(RNG detail, /* @Nullable */IWeapon w, boolean right, boolean tellDamages) {
 		final Trigger trigger = Trigger.WEAPON;
 
 		handleQuietus(Item.Util.getLevel(w, RunicKind.QUIETUS), detail, trigger);
@@ -294,8 +306,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			damageDealt = doDamages(attacker, attacked, damageToDeal, false);
 			final boolean kill = attacked.isDead();
 			if (sbonus == 0) {
-				addInfo(IColoredString.Impl.<T> create(msgs.dealtDamageWithTo(attacker, w, attacked, kill),
-						null));
+				if (tellDamages)
+					addInfo(IColoredString.Impl
+							.<T> create(msgs.dealtDamageWithTo(attacker, w, attacked, kill), null));
 				/*
 				 * Handle black spider business, after the
 				 * "The spider stings you message"; so that
@@ -923,7 +936,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 				assert toAttack != attacked;
 				/* Giving 'false' avoids infinite recursion */
 				final IAttackSolver<T> ias = new ContactAttackSolver<T>(game, attacker, toAttack, false,
-						moption);
+						moption, doFirstHand, doSecondHand);
 				ias.solve();
 				ias.pourInto(this);
 				continue;
@@ -934,7 +947,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		}
 	}
 
-	/* Must be coherent with 'specialApplies' */
+	/* Must be coherent with 'ContactSpecialAttackSolver::specialApplies' */
 	public static boolean hasSpecial(ItemWithRunics iwr) {
 		if (iwr == null)
 			return false;
@@ -948,6 +961,32 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			return 0 < w.getWeaponKind().getSpecialLikeness();
 		}
 		throw Utils.newUnmatchedISE(iwr.getIWRKind());
+	}
+
+	/**
+	 * @param moption
+	 * @param attacker
+	 * @param wk
+	 * @return Whether a special attack with a weapon of kind {@code wk} is
+	 *         being requested.
+	 */
+	public static boolean specialAttackRequested(/* @Nullable */ MoveOption moption, IAnimateElement attacker,
+			WeaponKind wk) {
+		if (moption == null || (!moption.lspecial && !moption.rspecial))
+			/* Quick dispatch */
+			return false;
+		final Inventory inventory = attacker.getInventory();
+		if (inventory == null)
+			return false;
+		final IWeapon first = inventory.getFirstWieldedWeapon();
+		if (first != null && first.getWeaponKind() == wk
+				&& ContactSpecialAttackSolver.specialRequested(moption, attacker, true))
+			return true;
+		final IWeapon second = inventory.getSecondWieldedWeapon();
+		if (second != null && second.getWeaponKind() == wk
+				&& ContactSpecialAttackSolver.specialRequested(moption, attacker, false))
+			return true;
+		return false;
 	}
 
 	/**

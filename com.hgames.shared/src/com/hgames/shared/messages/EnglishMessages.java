@@ -1,6 +1,7 @@
 package com.hgames.shared.messages;
 
 import com.hgames.shared.Global;
+import com.hgames.shared.Platform;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
@@ -437,6 +438,18 @@ public class EnglishMessages implements IMessages {
 			result.append("'s throat");
 		}
 		result.append("!");
+		return result.toString();
+	}
+
+	@Override
+	public String youRushOnTheFooAndDealADevastatingBlow(IAnimateElement attacked) {
+		final StringBuilder result = new StringBuilder();
+		result.append("You rush on ");
+		if (attacked.isPlayer())
+			result.append(attacked.getName());
+		else
+			result.append("the " + presentMonsterKind(attacked.getMonsterKind()));
+		result.append(" and deal a devastating blow!");
 		return result.toString();
 	}
 

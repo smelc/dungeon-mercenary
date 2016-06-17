@@ -108,7 +108,7 @@ public interface IWeapon extends Item, ItemWithRunics {
 			case FALCHION:
 				return 50;
 			case SWORD:
-				return 0; // 100;
+				return 100;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
@@ -119,10 +119,11 @@ public interface IWeapon extends Item, ItemWithRunics {
 				return 5;
 			case FALCHION:
 				return 10;
+			case SWORD:
+				return 0;
 			case GREAT_AXE:
 			case HAMMER:
 			case MONSTER_ONLY:
-			case SWORD:
 			case WARHAMMER:
 				return 0;
 			case DAGGER:

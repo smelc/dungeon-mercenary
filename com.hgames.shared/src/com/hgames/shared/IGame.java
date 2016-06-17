@@ -103,24 +103,20 @@ public interface IGame<T> {
 	 * @param d
 	 * @param moption
 	 *            The move's option. {@code null} to denote none.
-	 * @return Whether the move could be resolved. If {@code false} it means
-	 *         {@code element} did not consume its turn.
 	 */
-	public boolean tryMove(IAnimateElement element, Direction d, MoveOption moption);
+	public TryMoveResult tryMove(IAnimateElement element, Direction d, MoveOption moption);
 
 	/**
-	 * Calls {@link IAttackSolver#solve()} (if asked) on {@code ias} and do
-	 * stuff that should be done afterwards (info panel + blood spatter + kill
-	 * list). This method is stand alone, it is always valid to call it.
+	 * Do stuff that should be done after calling {@link IAttackSolver#solve()}
+	 * (info panel + blood spatter + kill list). This method is stand alone, it
+	 * is always valid to call it.
 	 * 
 	 * @param ias
-	 * @param solve
-	 *            Whether {@link IAttackSolver#solve()} must be called.
 	 * @param putMaps
 	 *            Whether {@link #putMapsForPlayers(boolean)} should be called
 	 *            after {@link IAttackSolver#solve()}.
 	 */
-	public void resolve(IAttackSolver<T> ias, boolean solve, boolean putMaps);
+	public void resolve(IAttackSolver<T> ias, boolean putMaps);
 
 	/**
 	 * Sets a color filter or {@code null} to remove the existing one.
