@@ -18,6 +18,7 @@
        <!-- numpad is 96 to 105, enter is 13, backspace is 8 -->
        <script>
               function handleMouseDown(evt) {
+		        window.setFocus();
                 evt.preventDefault();
                 evt.stopPropagation();
                 evt.target.style.cursor = 'default';
