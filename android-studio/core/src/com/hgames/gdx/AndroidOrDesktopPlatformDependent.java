@@ -13,6 +13,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.GdxRuntimeException;
+import com.hgames.gdx.gamejolt.GdxGameJolt;
+import com.hgames.gdx.gamejolt.NonGwtGdxGameJolt;
+import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.Save;
@@ -22,7 +25,7 @@ import squidpony.squidmath.RNG;
 /**
  * @author smelC
  */
-public class AndroidOrDesktopPlatformDependent extends IPlatformDependent.Impl {
+public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 
 	public AndroidOrDesktopPlatformDependent(String gameAcronym) {
 		super(gameAcronym);
@@ -33,12 +36,17 @@ public class AndroidOrDesktopPlatformDependent extends IPlatformDependent.Impl {
 		return new RNG();
 	}
 
+	@Override
+	public GdxGameJolt buildGdxGameJolt(String gjUserName, String gjToken) {
+		return new NonGwtGdxGameJolt(getGameGameJoltID(), getGameJoltKey(), gjUserName, gjToken, null);
+	}
+
 	@SuppressWarnings("resource")
 	@Override
-	protected final/* @Nullable */HProperties getStoredProperties() {
-		final FileHandle fh = getPropertiesHandle();
+	protected final/* @Nullable */HProperties getStoredFile(StoredFile sf) {
+		final FileHandle fh = getStoredFileHandle(sf);
 		if (fh == null || !fh.exists())
-			/* No properties yet */
+			/* No file yet */
 			return null;
 
 		final HProperties result = getEmptyProperties();
@@ -47,37 +55,37 @@ public class AndroidOrDesktopPlatformDependent extends IPlatformDependent.Impl {
 		try {
 			is = fh.read();
 		} catch (GdxRuntimeException e) {
-			Gdx.app.log(Tags.STORAGE, "Cannot read preferences", e);
+			Global.log(Tags.STORAGE, "Cannot read " + sf.name(), e);
 			return null;
 		}
 
 		try {
 			/* Use XML as it uses UTF-8 instead of crappy latin */
 			result.loadFromXML(is);
-			Gdx.app.log(Tags.STORAGE, "Loaded preferences from " + fh.path());
+			Global.log(Tags.STORAGE, "Loaded " + sf.name() + " from " + fh.path(), false);
 			return result;
 		} catch (IOException e) {
-			Gdx.app.log(Tags.STORAGE, "Cannot load preferences", e);
+			Global.log(Tags.STORAGE, "Cannot load " + sf.name(), e);
 			return null;
 		} finally {
 			try {
 				is.close();
 			} catch (IOException e) {
-				Gdx.app.log(Tags.STORAGE, "Exception while closing stream to read preferences", e);
+				Global.log(Tags.STORAGE, "Exception while closing stream to read " + sf.name(), e);
 			}
 		}
 	}
 
 	@SuppressWarnings("resource")
 	@Override
-	public final void writeProperties(HProperties property) {
-		final FileHandle fh = getPropertiesHandle();
+	public final void writeProperties(StoredFile sf, HProperties property) {
+		final FileHandle fh = getStoredFileHandle(sf);
 
 		final OutputStream os;
 		try {
 			os = fh.write(false);
 		} catch (GdxRuntimeException e) {
-			Gdx.app.log(Tags.STORAGE, "Could not write preferences", e);
+			Global.log(Tags.STORAGE, "Could not write " + sf.name(), e);
 			return;
 		}
 
@@ -85,14 +93,14 @@ public class AndroidOrDesktopPlatformDependent extends IPlatformDependent.Impl {
 			/* Use XML as it uses UTF-8 instead of crappy latin */
 			property.storeToXML(os, "");
 			os.flush();
-			Gdx.app.log(Tags.STORAGE, "Written preferences to " + fh.path());
+			Global.log(Tags.STORAGE, "Written " + sf.name() + " to " + fh.path(), false);
 		} catch (IOException e) {
-			Gdx.app.log(Tags.STORAGE, "Could not write preferences", e);
+			Global.log(Tags.STORAGE, "Could not write " + sf.name(), e);
 		} finally {
 			try {
 				os.close();
 			} catch (IOException e) {
-				Gdx.app.log(Tags.STORAGE, "Exception while closing stream to write preferences", e);
+				Global.log(Tags.STORAGE, "Exception while closing stream to write " + sf.name(), e);
 			}
 		}
 	}

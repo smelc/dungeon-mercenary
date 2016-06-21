@@ -20,37 +20,36 @@ public class EnglishSuggestions implements ISuggestions {
 	}
 
 	@Override
-	public <T> IColoredString<T> getDaggerSpecialAttackSuggestion(T base, T redish,
-			Boolean rightOrLeftAltOrAny) {
+	public <T> IColoredString<T> getDaggerSpecialAttackSuggestion(T redish, Boolean rightOrLeftAltOrAny) {
 		final IColoredString<T> result = IColoredString.Impl.create();
-		result.append("You seem to be in great danger… You should try your ", base);
+		result.append("You seem to be in great danger… You should try your ", null);
 		result.append("dagger's special attack", redish);
-		result.append(": press ", base);
+		result.append(": press ", null);
 		if (rightOrLeftAltOrAny == null)
-			result.append(" Alt ", base);
+			result.append(" Alt ", null);
 		else if (rightOrLeftAltOrAny)
-			result.append("right Alt", base);
+			result.append("right Alt", null);
 		else
-			result.append("left Alt", base);
-		result.append(" while moving to perform it.", base);
+			result.append("left Alt", null);
+		result.append(" while moving to perform it.", null);
 		return result;
 	}
 
 	@Override
-	public <T> IColoredString<T> getLifeOrHealthSuggestion(T base, boolean lifeOrHealth, T color) {
+	public <T> IColoredString<T> getLifeOrHealthSuggestion(boolean lifeOrHealth, T color) {
 		final IColoredString<T> result = IColoredString.Impl.create();
-		result.append("You seem to be in great danger… You should drink your ", base);
+		result.append("You seem to be in great danger… You should drink your ", null);
 		result.append(
 				"potion of " + msgs.en_presentPotionKind(lifeOrHealth ? PotionKind.LIFE : PotionKind.HEALTH),
 				color);
 		result.append(
 				" as soon as possible! To do that, open the inventory (press 'i' or click/tap on your character) and select the potion.",
-				base);
+				null);
 		return result;
 	}
 
 	@Override
-	public <T> IColoredString<T> getDashSuggestion(T base, Direction dashDir, T t, Platform platform) {
+	public <T> IColoredString<T> getDashSuggestion(Direction dashDir, T t, Platform platform) {
 		final IColoredString<T> result = IColoredString.Impl.create();
 		if (dashDir.isDiagonal() || dashDir == Direction.NONE) {
 			Global.log(Tags.INFOS, "Unexpected state in " + getClass() + "::getDashSuggestion", true);
@@ -58,7 +57,7 @@ public class EnglishSuggestions implements ISuggestions {
 		}
 		result.append(
 				"You seem to be in great danger… You should quickly escape by doing a dash move to the ",
-				base);
+				null);
 		String enDir = null;
 		switch (dashDir) {
 		case DOWN:
@@ -86,18 +85,18 @@ public class EnglishSuggestions implements ISuggestions {
 			Global.log(Tags.INFOS, "Unexpected state when building dash-suggestion text", true);
 			return result;
 		}
-		result.append(enDir + ". For that, you should ", base);
+		result.append(enDir + ". For that, you should ", null);
 		switch (platform) {
 		case ANDROID:
-			result.append("press the '", base);
+			result.append("press the '", null);
 			result.append("Dash", t);
-			result.append(" button on the screen's left, and then do a move to the " + enDir + ".", base);
+			result.append(" button on the screen's left, and then do a move to the " + enDir + ".", null);
 			break;
 		case DESKTOP:
 		case HTML:
-			result.append("press ", base);
+			result.append("press ", null);
 			result.append("shift", t);
-			result.append(" and ", base);
+			result.append(" and ", null);
 			switch (dashDir) {
 			case DOWN:
 				result.append("arrow down", t);
@@ -120,7 +119,7 @@ public class EnglishSuggestions implements ISuggestions {
 				assert false;
 				break;
 			}
-			result.append(".", base);
+			result.append(".", null);
 			break;
 		}
 		return result;

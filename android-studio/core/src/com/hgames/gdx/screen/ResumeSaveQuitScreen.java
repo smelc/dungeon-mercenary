@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.gdx.IPlatformDependent;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -38,6 +39,7 @@ public final class ResumeSaveQuitScreen extends AbstractMenuScreen {
 
 	@Override
 	protected void selectedButton(int i) {
+		final IPlatformDependent ipd = getIPlatformDependent();
 		if (i == 0) {
 			/* Resume */
 			/* Delete this panel */
@@ -89,9 +91,9 @@ public final class ResumeSaveQuitScreen extends AbstractMenuScreen {
 	@Override
 	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
 		final List<IColoredString<Color>> result = Utils.newArrayListWithCapacity(3);
-		final Color c = hcc.getInGameMenusDefaultTextColor();
+		final Color c = getColorCenter().getInGameMenusDefaultTextColor();
 		result.add(new IColoredString.Impl<Color>(msgs.resume(), c));
-		if (ipd.canSave()) {
+		if (getIPlatformDependent().canSave()) {
 			result.add(new IColoredString.Impl<Color>(msgs.saveAndQuit(), c));
 			result.add(new IColoredString.Impl<Color>(msgs.quitWithoutSaving(), c));
 		} else

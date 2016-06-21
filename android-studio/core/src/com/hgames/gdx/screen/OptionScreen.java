@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.IPlatformDependent;
+import com.hgames.gdx.PlatformDependent;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.messages.Language;
 import com.hgames.shared.persistent.HProperties;
@@ -38,10 +39,11 @@ public class OptionScreen extends AbstractMenuScreen {
 		/* Index is consistent with order in 'buildButtonsText' */
 		final Language l = Language.values()[idx];
 		global.setLanguage(l);
+		final IPlatformDependent ipd = getIPlatformDependent();
 		HProperties prefs = ipd.getProperties();
 		assert prefs != null;
 		prefs.setProperty(HPropertiesKeys.PREFERRED_LANGUAGE, l.name().toLowerCase());
-		ipd.writeProperties(prefs);
+		ipd.writePreferences(prefs);
 		/* Will go back to startup screen */
 		OptionScreen.this.dispose();
 	}
@@ -66,8 +68,8 @@ public class OptionScreen extends AbstractMenuScreen {
 	protected void postPanelBuildHook() {
 		super.postPanelBuildHook();
 
-		final HProperties prefs = ipd.getProperties();
-		final Language now = IPlatformDependent.Impl.getPreferredLanguage(prefs);
+		final HProperties prefs = getIPlatformDependent().getProperties();
+		final Language now = PlatformDependent.getPreferredLanguage(prefs);
 
 		int i = 0;
 		for (Language l : Language.values()) {

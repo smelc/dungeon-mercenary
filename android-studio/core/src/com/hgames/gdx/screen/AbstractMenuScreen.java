@@ -20,6 +20,7 @@ import com.hgames.gdx.panel.ConcreteTextMenu;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -66,6 +67,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		drawnNonActing = true;
 
 		final HPanelBuilder hpb = getPanelBuilder();
+		final HColorCenter<Color> hcc = getColorCenter();
 		menu = new ConcreteTextMenu(hpb, hcc, sizeManager.screenWidth, sizeManager.screenHeight) {
 			@Override
 			protected void selectedButton(int idx) {

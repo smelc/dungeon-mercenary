@@ -7,6 +7,8 @@ package com.hgames.shared;
  */
 public class Tags {
 
+	public static final String ACHIEVEMENTS = "achievements";
+
 	public static final String ANIMATIONS = "animations";
 
 	public static final String COMBAT = "combat";
@@ -15,6 +17,8 @@ public class Tags {
 
 	public static final String GAME = "game";
 
+	public static final String GAMEJOLT = "gamejolt";
+
 	public static final String INFOS = "info";
 
 	public static final String INPUT = "input";
@@ -22,6 +26,8 @@ public class Tags {
 	public static final String LIFE_CYCLE = "lifecycle";
 
 	public static final String MENUS = "menus";
+
+	public static final String NET = "net";
 
 	public static final String RENDER = "render";
 

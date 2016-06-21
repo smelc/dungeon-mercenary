@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.hgames.shared.achievements.Achievement;
+import com.hgames.shared.achievements.AchievementsCenter;
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.attack.IAttacker;
@@ -32,6 +34,7 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
 import com.hgames.shared.level.Level.LevelInput;
 import com.hgames.shared.level.LevelGenerator;
+import com.hgames.shared.monster.MKind;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
@@ -77,6 +80,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected final LevelGenerator lg;
 
+	protected final AchievementsCenter ac;
+
 	protected MapPanels<T> map;
 
 	protected IStatusPanel statusPanel;
@@ -99,6 +104,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 */
 	protected Game(GameInput<T> gi, /* @Nullable */Save<T> save) throws UnbuildableLevel {
 		super(save == null ? new Scheduler() : save.scheduler, save == null ? null : save.killLists);
+
+		this.ac = gi.ac;
 
 		this.ppt = new PrePlayerTurn<T>(this);
 
@@ -470,7 +477,37 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					writeInInfoPanel(global.messages.firstKill(), colorCenter.getMessagesRedish());
 					firstKill = true;
 				}
-				kl.add(killed.getMonsterKind());
+				final MKind killedKind = killed.getMonsterKind();
+
+				kl.add(killedKind);
+
+				switch (killedKind) {
+				case BLACK_SPIDER:
+				case WHITE_SPIDER:
+					getAchievementsCenter().recordAchievement(Achievement.FRODO);
+					break;
+				case URUK_HAI:
+					getAchievementsCenter().recordAchievement(Achievement.GIMLI);
+					break;
+				case BLUE_BABY_DRAGON:
+				case CHAOS_DOG:
+				case GOBLIN:
+				case GOBLIN_LEADER:
+				case GOBLIN_NECROMANCER:
+				case GOBLIN_NINJA:
+				case GREEN_BABY_DRAGON:
+				case KOBOLD:
+				case MUD_GOLEM:
+				case ORC:
+				case ORC_SHAMAN:
+				case ORC_WITCH:
+				case PINK_SPIDER:
+				case PLAYER:
+				case RAT:
+				case RAT_LEADER:
+				case SKELETON:
+					break;
+				}
 			}
 		}
 
@@ -994,6 +1031,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 
 		writeInInfoPanel(global.messages.depth(nextDepth), null);
+		final Achievement a = com.hgames.shared.achievements.Achievement.getDepthReach(nextDepth);
+		if (a != null)
+			ac.recordAchievement(a);
 
 		todoAfterLevelCreation(next);
 		if (toReschedule != null) {
@@ -1058,14 +1098,17 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		public final HColorCenter<T> icf;
 		public final LevelGenerator lg;
 
+		public final AchievementsCenter ac;
+
 		public GameInput(RNG stable, Global global, Coord screenSize, int desiredMapCellSize,
-				HColorCenter<T> icf, LevelGenerator lg) {
+				HColorCenter<T> icf, LevelGenerator lg, AchievementsCenter ac) {
 			this.stable = stable;
 			this.global = global;
 			this.screenSize = screenSize;
 			this.desiredMapCellSize = desiredMapCellSize;
 			this.icf = icf;
 			this.lg = lg;
+			this.ac = ac;
 		}
 
 	}

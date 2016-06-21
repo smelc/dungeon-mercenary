@@ -5,6 +5,8 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.gdx.IPlatformDependent;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.persistent.Save;
 
@@ -32,7 +34,7 @@ public class StartupScreen extends AbstractMenuScreen {
 
 	public StartupScreen(ScreenInput<Color> si) {
 		super(si);
-		this.loadSave = ipd.hasSave();
+		this.loadSave = si.ipd.hasSave();
 
 		// To have log in HTML
 		// Gdx.app.setLogLevel(com.badlogic.gdx.Application.LOG_INFO);
@@ -59,6 +61,7 @@ public class StartupScreen extends AbstractMenuScreen {
 	@Override
 	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(3);
+		final HColorCenter<Color> hcc = getColorCenter();
 		final Color color = hcc.getInGameMenusDefaultTextColor();
 		result.add(new IColoredString.Impl<Color>(loadSave ? msgs.continue_() : msgs.newGame(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.language(), color));
@@ -107,6 +110,7 @@ public class StartupScreen extends AbstractMenuScreen {
 	}
 
 	protected void loadGame() {
+		final IPlatformDependent ipd = getIPlatformDependent();
 		if (ipd.canSave())
 			save = ipd.load();
 		assert loadSave;
@@ -124,6 +128,6 @@ public class StartupScreen extends AbstractMenuScreen {
 	}
 
 	protected void quit() {
-		ipd.quit();
+		getIPlatformDependent().quit();
 	}
 }

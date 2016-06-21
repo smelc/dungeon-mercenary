@@ -6,6 +6,7 @@ import java.util.Map;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.IPlatformDependent;
 import com.hgames.gdx.input.UniformInputProcessor;
 import com.hgames.shared.Game.GameInput;
 import com.hgames.shared.Game.UnbuildableLevel;
@@ -58,10 +59,10 @@ public class GameScreen extends AbstractScreen<Color> {
 	public GameScreen(ScreenInput<Color> si, /* @Nullable */Save<Color> save) {
 		super(si);
 
-		final RNG rng = save == null ? ipd.newRNG() : save.stable;
+		final RNG rng = save == null ? getIPlatformDependent().newRNG() : save.stable;
 		final LevelGenerator lg = new DMLevelGenerator(rng, global);
 		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellWidth,
-				hcc, lg);
+				getColorCenter(), lg, si.ipd.getAchievementsCenter());
 		this.game = generateGame(gi, save);
 
 		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor", false);
@@ -75,15 +76,29 @@ public class GameScreen extends AbstractScreen<Color> {
 		final int bound = 32;
 		while (frustration < bound) {
 			try {
-				return new GDXGame(this, gi, save);
+				final GDXGame result = new GDXGame(this, gi, save);
+				final IPlatformDependent ipd = getIPlatformDependent();
+				ipd.getAchievementsCenter().setHandler(result.getMenusManager());
+				return result;
 			} catch (UnbuildableLevel e) {
-				Gdx.app.log(SquidTags.GENERATION,
-						"Skipping an unbuildable level: " + e.getLocalizedMessage());
+				Global.log(SquidTags.GENERATION, "Skipping an unbuildable level: " + e.getLocalizedMessage(),
+						false);
 				frustration++;
 			}
 		}
 		/* Giving up */
 		throw Utils.newLevelBuildingFailure(bound);
+	}
+
+	@Override
+	public void dispose() {
+		if (!disposed) {
+			final IPlatformDependent ipd = getIPlatformDependent();
+			/* Remove handler */
+			ipd.getAchievementsCenter().setHandler(null);
+		}
+
+		super.dispose();
 	}
 
 	@Override
@@ -99,6 +114,7 @@ public class GameScreen extends AbstractScreen<Color> {
 
 	@Override
 	public void pause() {
+		final IPlatformDependent ipd = getIPlatformDependent();
 		if (ipd.canSave()) {
 			/* Let's make a defensive save */
 			ipd.save(game.toSave());
@@ -188,7 +204,7 @@ public class GameScreen extends AbstractScreen<Color> {
 			/* Align left */
 		}
 
-		final Color numberColor = hcc.getMostItemColor();
+		final Color numberColor = getColorCenter().getMostItemColor();
 		if (killList != null && !killList.isEmpty()) {
 			/* Empty line between header and kill list */
 			text.add(IColoredString.Impl.<Color> create());

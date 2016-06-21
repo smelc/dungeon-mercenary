@@ -21,5 +21,6 @@
 	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.shared"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/SquidLib"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/RegExodus"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.gdx.gamejolt"/>
 	<classpathentry kind="output" path="war/WEB-INF/classes"/>
 </classpath>

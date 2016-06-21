@@ -9,7 +9,6 @@ import com.hgames.shared.messages.Language;
  */
 public class HPropertiesKeys {
 
-	public final static String PREFERENCES_FILE = "preferences";
 	public final static String SAVE_FILE = "save0";
 	public static final String DESIRED_CELL_SIZE = "DESIRED_CELL_SIZE";
 	/**

@@ -8,6 +8,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IRace;
 import com.hgames.shared.Utils;
+import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -152,6 +153,7 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 								level.destroy(global.detailRNG, DestroyKind.DOOR, close.x, close.y);
 								game.writeInInfoPanel(global.messages.theDynamiteBlowsUp(DestroyKind.DOOR),
 										null);
+								game.getAchievementsCenter().recordAchievement(Achievement.PYROTECHNIST);
 							}
 							continue;
 						case WALL:

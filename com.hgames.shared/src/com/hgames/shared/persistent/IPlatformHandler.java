@@ -7,9 +7,14 @@ import com.hgames.shared.Platform;
  */
 public interface IPlatformHandler {
 
-	public/* @Nullable */HProperties getProperties();
+	public HProperties getProperties();
 
-	public void writeProperties(HProperties property);
+	/** The dual of {@link #getProperties()}. */
+	public void writePreferences(HProperties property);
+
+	public HProperties getAchievements();
+
+	public void writeAchievements(HProperties props);
 
 	public Platform getPlatform();
 

@@ -10,15 +10,14 @@ import squidpony.squidgrid.Direction;
  */
 public interface ISuggestions {
 
-	public <T> IColoredString<T> getDaggerSpecialAttackSuggestion(T base, T redish,
-			Boolean rightOrLeftAltOrAny);
+	public <T> IColoredString<T> getDaggerSpecialAttackSuggestion(T redish, Boolean rightOrLeftAltOrAny);
 
-	public <T> IColoredString<T> getLifeOrHealthSuggestion(T base, boolean lifeOrHealth, T color);
+	public <T> IColoredString<T> getLifeOrHealthSuggestion(boolean lifeOrHealth, T color);
 
 	/**
 	 * @param dashDir
 	 *            A cardinal direction.
 	 */
-	public <T> IColoredString<T> getDashSuggestion(T base, Direction dashDir, T t, Platform platform);
+	public <T> IColoredString<T> getDashSuggestion(Direction dashDir, T t, Platform platform);
 
 }

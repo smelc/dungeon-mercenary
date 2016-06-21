@@ -3,6 +3,7 @@ package com.hgames.shared.item;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
+import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
@@ -102,8 +103,11 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 				/* Good for you :-) */
 				attrs.telepathic = true;
 				final HColorCenter<U> hcc = game.getColorCenter();
-				game.writeInInfoPanel(glo.messages.youBecomePermanentlyTelepathic(),
-						hcc.get(PotionKind.TELEPATHY.toIColor()));
+				if (ae.isPlayer()) {
+					game.writeInInfoPanel(glo.messages.youBecomePermanentlyTelepathic(),
+							hcc.get(PotionKind.TELEPATHY.toIColor()));
+					game.getAchievementsCenter().recordAchievement(Achievement.PERMANENTLY_TELEPATHIC);
+				}
 				attrs.removeEffects(TemporaryEffectKind.TELEPATHY);
 			}
 			/* To show status bar of telepathy */

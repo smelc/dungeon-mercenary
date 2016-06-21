@@ -95,11 +95,10 @@ public class PrePlayerTurn<T> {
 			return;
 		final Global global = game.getGlobal();
 		final ISuggestions suggestions = global.messages.getSuggestions();
-		final T defaultFontColor = hcc.getBlack();
 		final ColoredStringList<T> text = new ColoredStringList<T>();
 		switch (s) {
 		case USE_DAGGER_SPECIAL_ATTACK: {
-			text.add(suggestions.getDaggerSpecialAttackSuggestion(defaultFontColor, hcc.getMessagesRedish(),
+			text.add(suggestions.getDaggerSpecialAttackSuggestion(hcc.getMessagesRedish(),
 					getDaggerSpecialModifier(player)));
 			break;
 		}
@@ -108,7 +107,7 @@ public class PrePlayerTurn<T> {
 			if (lifeOrHealth == null) {
 				Global.log(Tags.GAME, "Unexpected state when suggesting to drink a life or health pot", true);
 			} else {
-				text.add(suggestions.getLifeOrHealthSuggestion(defaultFontColor, lifeOrHealth,
+				text.add(suggestions.getLifeOrHealthSuggestion(lifeOrHealth,
 						(lifeOrHealth ? PotionKind.LIFE : PotionKind.HEALTH).toColor(hcc)));
 			}
 			break;
@@ -119,13 +118,14 @@ public class PrePlayerTurn<T> {
 				Global.log(Tags.GAME, "Unexpected state when suggesting a dash", true);
 			} else {
 				final Platform platform = game.getPropertiesHandler().getPlatform();
-				text.add(suggestions.getDashSuggestion(defaultFontColor, dashDir,
-						hcc.get(RunicKind.FORCE.getColor()), platform));
+				text.add(suggestions.getDashSuggestion(dashDir, hcc.get(RunicKind.FORCE.getColor()),
+						platform));
 			}
 			break;
 		}
 		if (text.isEmpty())
 			return;
+		text.replaceColor(null, hcc.getBlack());
 		game.showSuggestion(text);
 	}
 
@@ -158,7 +158,7 @@ public class PrePlayerTurn<T> {
 
 		if (result != null) {
 			properties.setProperty(result.toPropertyKey(), Boolean.toString(true));
-			phandler.writeProperties(properties);
+			phandler.writePreferences(properties);
 		}
 
 		return result;

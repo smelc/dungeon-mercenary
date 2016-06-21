@@ -33,6 +33,7 @@ import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.TryMoveResult;
 import com.hgames.shared.Utils;
+import com.hgames.shared.achievements.AchievementsCenter;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -238,7 +239,9 @@ public final class GDXGame extends Game<Color> {
 		/* Flush */
 		render(0L);
 
-		gameScreen.ipd.destroyCurrentSave();
+		final IPlatformDependent ipd = gameScreen.getIPlatformDependent();
+
+		ipd.destroyCurrentSave();
 
 		final float duration = 1.5f;
 
@@ -280,7 +283,12 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	public IPlatformHandler getPropertiesHandler() {
-		return gameScreen.ipd;
+		return gameScreen.getIPlatformDependent();
+	}
+
+	@Override
+	public AchievementsCenter getAchievementsCenter() {
+		return gameScreen.getIPlatformDependent().getAchievementsCenter();
 	}
 
 	@Override
@@ -385,11 +393,12 @@ public final class GDXGame extends Game<Color> {
 
 		/* Rewrite preferences */
 		{
-			final HProperties preferences = gameScreen.ipd.getProperties();
+			final IPlatformDependent ipd = gameScreen.getIPlatformDependent();
+			final HProperties preferences = ipd.getProperties();
 			preferences.setProperty(HPropertiesKeys.DESIRED_CELL_SIZE,
 					String.valueOf(sizeManager.cellHeight));
 			/* Write them */
-			gameScreen.ipd.writeProperties(preferences);
+			ipd.writePreferences(preferences);
 		}
 	}
 
@@ -499,7 +508,7 @@ public final class GDXGame extends Game<Color> {
 		switch (sfu) {
 		case INFO_PANEL:
 		case TEXT_PANEL:
-			return gameScreen.assetManager.getSerifFont(cellHeight);
+			return gameScreen.getAssetManager().getSerifFont(cellHeight);
 		case IN_GAME_MENU:
 			int size = (cellHeight * 4) / 3;
 			assert cellHeight <= size;
@@ -510,7 +519,7 @@ public final class GDXGame extends Game<Color> {
 					size--;
 			}
 			assert size % 2 == 0;
-			return gameScreen.assetManager.getSerifFont(size);
+			return gameScreen.getAssetManager().getSerifFont(size);
 		}
 		throw Utils.newUnmatchedISE(sfu);
 	}

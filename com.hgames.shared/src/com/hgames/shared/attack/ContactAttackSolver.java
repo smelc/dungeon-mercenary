@@ -5,6 +5,7 @@ import com.hgames.shared.IAnimation;
 import com.hgames.shared.IAnimation.AnimationKind;
 import com.hgames.shared.IGame;
 import com.hgames.shared.IGame.ColorFilterKind;
+import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttacker.AttackerKind;
@@ -305,6 +306,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			/* else 'getSlayingDamageBonus' showed a message */
 			damageDealt = doDamages(attacker, attacked, damageToDeal, false);
 			final boolean kill = attacked.isDead();
+			if (kill && w == null && attacker.isPlayer())
+				game.getAchievementsCenter().recordAchievement(Achievement.CHUCK_NORRIS);
 			if (sbonus == 0) {
 				if (tellDamages)
 					addInfo(IColoredString.Impl

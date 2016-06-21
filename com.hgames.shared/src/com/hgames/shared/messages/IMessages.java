@@ -1,5 +1,7 @@
 package com.hgames.shared.messages;
 
+import com.hgames.shared.achievements.Achievement;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -162,6 +164,8 @@ public interface IMessages {
 	public String youCannotDashBecauseYourEquipmentIsTooHeavy();
 
 	public String youMissYourSpecialAttack(IWeapon w);
+
+	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a);
 
 	public String dashCoolDownAfterSpecialDaggerAttack();
 

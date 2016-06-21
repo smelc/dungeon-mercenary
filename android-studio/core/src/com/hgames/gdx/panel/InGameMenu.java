@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.HAssetManager;
 import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Utils;
@@ -43,8 +44,8 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		this.shortcutCharacterColor = hcc.getShortcutColor();
 		this.focusColor = hcc.getFocusColor();
 
-		ConcreteTextPanel.installScrollPaneStyle(game.gameScreen.assetManager, scrollPane, szm.cellWidth,
-				szm.cellHeight);
+		final HAssetManager assetManager = game.gameScreen.getAssetManager();
+		ConcreteTextPanel.installScrollPaneStyle(assetManager, scrollPane, szm.cellWidth, szm.cellHeight);
 
 		/*
 		 * So that we can bind 'cancel' to it. It gets removed when computing

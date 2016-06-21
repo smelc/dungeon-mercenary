@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.hgames.shared.achievements.AchievementsCenter;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
@@ -69,6 +70,8 @@ public interface IGame<T> {
 	public Global getGlobal();
 
 	public IPlatformHandler getPropertiesHandler();
+
+	public AchievementsCenter getAchievementsCenter();
 
 	/**
 	 * @return {@code true} if it's the player's turn now.

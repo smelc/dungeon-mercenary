@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.HAssetManager;
 import com.hgames.gdx.HPanelBuilder;
 import com.hgames.gdx.IPlatformDependent;
+import com.hgames.gdx.PlatformDependent;
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -26,13 +27,13 @@ import squidpony.squidmath.Coord;
  */
 public abstract class AbstractScreen<T extends Color> extends AbstractSquidScreen<T> {
 
-	public final IPlatformDependent ipd;
-	public final HAssetManager assetManager;
+	private final IPlatformDependent ipd;
+	private final HAssetManager assetManager;
 
 	protected final Global global;
 	protected final Color marginColor;
 
-	protected final HColorCenter<T> hcc;
+	private final HColorCenter<T> hcc;
 
 	public AbstractScreen(ScreenInput<T> si) {
 		super(new SquidScreenInput<T>(
@@ -42,8 +43,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 		this.assetManager = si.assetManager;
 		this.marginColor = colorCenter.get(30, 30, 30);
 		this.hcc = si.colorCenter;
-		this.global = new Global(IPlatformDependent.Impl.getPreferredLanguage(ipd.getProperties()),
-				ipd.newRNG());
+		this.global = new Global(PlatformDependent.getPreferredLanguage(ipd.getProperties()), ipd.newRNG());
 	}
 
 	public ScreenInput<T> toScreenInput() {
@@ -98,6 +98,18 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 		return (HPanelBuilder) ipb;
 	}
 
+	public HAssetManager getAssetManager() {
+		return assetManager;
+	}
+
+	public HColorCenter<T> getColorCenter() {
+		return hcc;
+	}
+
+	public IPlatformDependent getIPlatformDependent() {
+		return ipd;
+	}
+
 	protected abstract/* @Nullable */AbstractScreen<T> getNext0();
 
 	protected abstract AbstractScreen<T> getNextAfterResize();
@@ -112,13 +124,14 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 			Global.infoLog(SquidTags.SCREEN, "Cannot switch to fullscreen mode");
 			return;
 		}
+		final IPlatformDependent ipd = getIPlatformDependent();
 		final HProperties prefs = ipd.getProperties();
 		/* Save size of windowed mode */
 		prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH, String.valueOf(dm.width));
 		prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT, String.valueOf(dm.height));
 		/* Record that fullscreen is preferred */
 		prefs.setProperty(HPropertiesKeys.PREFER_FULLSCREEN, String.valueOf(true));
-		ipd.writeProperties(prefs);
+		ipd.writePreferences(prefs);
 		final DisplayMode theOne = displayModes[0];
 		final boolean set = Gdx.graphics.setDisplayMode(theOne.width, theOne.height, true);
 		Global.infoLog(SquidTags.SCREEN, (set ? "Switched" : "Could not switch") + " to display mode: "
@@ -130,9 +143,10 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 	 *            The mode now.
 	 */
 	private void switchToWindowedMode(DisplayMode dm) {
+		final IPlatformDependent ipd = getIPlatformDependent();
 		final HProperties prefs = ipd.getProperties();
-		final int width = IPlatformDependent.Impl.getPreferredSize(prefs, true);
-		final int height = IPlatformDependent.Impl.getPreferredSize(prefs, false);
+		final int width = PlatformDependent.getPreferredSize(prefs, true);
+		final int height = PlatformDependent.getPreferredSize(prefs, false);
 		final int finalw = width != -1 && width <= dm.width ? width : width / 2;
 		final int finalh = height != -1 && height <= dm.height ? height : height / 2;
 		final boolean set = Gdx.graphics.setDisplayMode(finalw, finalh, false);
@@ -146,7 +160,7 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 			assert prefs != null;
 			/* Record that fullscreen is not preferred */
 			prefs.setProperty(HPropertiesKeys.PREFER_FULLSCREEN, String.valueOf(false));
-			ipd.writeProperties(prefs);
+			ipd.writePreferences(prefs);
 		}
 	}
 

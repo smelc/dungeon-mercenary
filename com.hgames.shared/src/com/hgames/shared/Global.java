@@ -93,14 +93,18 @@ public class Global {
 	 *            Whether this is an error message.
 	 */
 	public static void log(String tag, String message, boolean err) {
-		if (Tags.RENDER.equals(tag))
-			/* For now */
-			return;
-
 		if (logger == null) {
 			(err ? System.err : System.out).println(tag + ":" + message);
 		} else
 			logger.log("dm " + tag, message, err);
+	}
+
+	public static void log(String tag, String message, Throwable t) {
+		if (logger == null) {
+			System.err.println("[" + tag + "] " + message);
+			t.printStackTrace();
+		} else
+			logger.log(tag, message, t);
 	}
 
 	public static void logIfDebug(String tag, String message, boolean err) {
@@ -122,6 +126,8 @@ public class Global {
 	public interface ILogger {
 
 		public void log(String tag, String message, boolean err);
+
+		public void log(String tag, String message, Throwable t);
 
 	}
 }

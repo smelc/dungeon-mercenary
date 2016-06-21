@@ -1,5 +1,6 @@
 package com.hgames.gdx;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
@@ -19,7 +20,6 @@ import com.hgames.gdx.panel.HPanel.PanelKind;
 import com.hgames.gdx.panel.InGameMenu;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.ItemActionPanel;
-import com.hgames.gdx.panel.SuggestionPanel;
 import com.hgames.gdx.panel.TightTextMenu;
 import com.hgames.gdx.panel.UnequipPanel;
 import com.hgames.gdx.screen.GameScreen.ScreenKind;
@@ -27,6 +27,8 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
+import com.hgames.shared.achievements.Achievement;
+import com.hgames.shared.achievements.AchievementsRecordingHandler;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -37,6 +39,7 @@ import com.hgames.shared.item.Item;
 
 import squidpony.ColoredStringList;
 import squidpony.SquidTags;
+import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidmath.Coord;
@@ -44,7 +47,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class MenusManager implements IGameMenusManager {
+public class MenusManager implements IGameMenusManager, AchievementsRecordingHandler {
 
 	protected final GDXGame game;
 
@@ -174,44 +177,35 @@ public class MenusManager implements IGameMenusManager {
 		if (panel != null)
 			closeAnyMenu();
 
-		// final List<IAnimateElement> players = game.getPlayers(true);
-
-		// final Direction dominant = LevelUtils.getDominantDirection(players);
-
-		final ConcreteTextPanel ctp = new SuggestionPanel(game);
+		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, false);
+		ctp.backgroundColor = game.getColorCenter().getWhite();
 		ctp.init(game, text);
 
-		final AlphaAction aaction = new CTPAlphaAction(game.getColorCenter(), ctp);
-		/* Code copied from Actions */
-		aaction.setAlpha(0);
-		aaction.setDuration(3);
+		showFadingPanel(ctp);
+	}
 
-		final Action fadeout = Actions.delay(3, Actions.sequence(aaction, Actions.run(new Runnable() {
-			@Override
-			public void run() {
-				if (MenusManager.this.panel == ctp)
-					/* It's still me, remove me */
-					MenusManager.this.clearExtraPanel();
-			}
-		})));
-		/* Code reading this Action is in ConcreteTextPanel */
-		ctp.getScrollPane().addAction(fadeout);
+	@Override
+	public void recorded(Achievement a) {
+		if (game.isLost()) {
+			return;
+		}
 
-		// final Boolean layout;
-		// if (dominant == Direction.NONE)
-		// layout = null;
-		// else if (dominant.hasLeft())
-		// /* Layout at left */
-		// layout = false;
-		// else
-		// /* Layout at right */
-		// layout = true;
+		if (panel != null)
+			closeAnyMenu();
 
-		/*
-		 * 'null': Until I have all 9 directions implemented. Otherwise it looks
-		 * weird.
-		 */
-		layoutTextPanel(ctp, false, null);
+		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, false);
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		ctp.backgroundColor = hcc.getInventoryBackgroundColor();
+
+		final List<IColoredString<Color>> icss = new ArrayList<>(1);
+		final IColoredString<Color> ics = game.getGlobal().messages.youAchieved(hcc, a);
+		/* We should not leave 'null', it doesn't fade */
+		ics.replaceColor(null, hcc.getWhite());
+		icss.add(ics);
+
+		ctp.init(game, icss);
+
+		showFadingPanel(ctp);
 	}
 
 	public void act() {
@@ -298,6 +292,42 @@ public class MenusManager implements IGameMenusManager {
 		game.stage.setScrollFocus(null);
 
 		panel = null;
+	}
+
+	protected void showFadingPanel(final ConcreteTextPanel ctp) {
+		final AlphaAction aaction = new CTPAlphaAction(game.getColorCenter(), ctp);
+		/* Code copied from Actions */
+		aaction.setAlpha(0);
+		aaction.setDuration(3);
+
+		final Action fadeout = Actions.delay(3, Actions.sequence(aaction, Actions.run(new Runnable() {
+			@Override
+			public void run() {
+				if (MenusManager.this.panel == ctp)
+					/* It's still me, remove me */
+					MenusManager.this.clearExtraPanel();
+			}
+		})));
+		/* Code reading this Action is in ConcreteTextPanel */
+		ctp.getScrollPane().addAction(fadeout);
+
+		// final List<IAnimateElement> players = game.getPlayers(true);
+		// final Direction dominant = LevelUtils.getDominantDirection(players);
+		// final Boolean layout;
+		// if (dominant == Direction.NONE)
+		// layout = null;
+		// else if (dominant.hasLeft())
+		// /* Layout at left */
+		// layout = false;
+		// else
+		// /* Layout at right */
+		// layout = true;
+
+		/*
+		 * 'null': Until I have all 9 directions implemented. Otherwise it looks
+		 * weird.
+		 */
+		layoutTextPanel(ctp, false, null);
 	}
 
 	/**

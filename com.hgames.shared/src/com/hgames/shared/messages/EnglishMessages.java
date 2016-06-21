@@ -1,9 +1,10 @@
 package com.hgames.shared.messages;
 
 import com.hgames.shared.Global;
-import com.hgames.shared.Platform;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.achievements.Achievement;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.MudColors;
 import com.hgames.shared.gridelement.Altar;
@@ -311,6 +312,70 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String youMissYourSpecialAttack(IWeapon w) {
 		return "You miss your " + en_presentWeaponKind(w.getWeaponKind()) + "'s special attack.";
+	}
+
+	@Override
+	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a) {
+		final IColoredString<T> result = IColoredString.Impl.create();
+		result.append("Congratulations, you just unlocked the '", null);
+		switch (a) {
+		case PYROTECHNIST:
+			result.append("pyrotechnist", hcc.getMessagesRedish());
+			break;
+		case CHUCK_NORRIS:
+			result.append("Chuck Norris", hcc.getMessagesRedish());
+			break;
+		case FRODO:
+			result.append("Frodo", hcc.get(IDescriptions.Skeleton.POSITIVE));
+			break;
+		case GIMLI:
+			result.append("Gimli", hcc.get(IDescriptions.Skeleton.POSITIVE));
+			break;
+		case PERMANENTLY_TELEPATHIC:
+			result.append("farseer", hcc.get(PotionKind.TELEPATHY.toIColor()));
+			break;
+		case REACH_DEPTH_10:
+		case REACH_DEPTH_2:
+		case REACH_DEPTH_3:
+		case REACH_DEPTH_4:
+		case REACH_DEPTH_5:
+		case REACH_DEPTH_6:
+		case REACH_DEPTH_7:
+		case REACH_DEPTH_8:
+		case REACH_DEPTH_9:
+			result.append("reach depth " + a.depth(), hcc.getMessagesRedish());
+			break;
+		}
+		result.append("' achievement", null);
+		switch (a) {
+		case PYROTECHNIST:
+			result.append(", because you blew up a locked door!", null);
+			break;
+		case CHUCK_NORRIS:
+			result.append(", because you killed a monster with your fists!", null);
+			break;
+		case FRODO:
+			result.append(", because you killed a spider!", null);
+			break;
+		case GIMLI:
+			result.append(", because you killed an uruk-hai!", null);
+			break;
+		case PERMANENTLY_TELEPATHIC:
+			result.append(", because you became permanently telepathic!", null);
+			break;
+		case REACH_DEPTH_10:
+		case REACH_DEPTH_2:
+		case REACH_DEPTH_3:
+		case REACH_DEPTH_4:
+		case REACH_DEPTH_5:
+		case REACH_DEPTH_6:
+		case REACH_DEPTH_7:
+		case REACH_DEPTH_8:
+		case REACH_DEPTH_9:
+			break;
+		}
+		result.append(".", null);
+		return result;
 	}
 
 	@Override

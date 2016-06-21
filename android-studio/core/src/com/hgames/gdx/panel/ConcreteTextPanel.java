@@ -57,7 +57,7 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 	}
 
 	public ConcreteTextPanel(GDXGame game, boolean stretchVertically) {
-		this(game.gameScreen.assetManager, game.getSizeManager(), game.getColorCenter(),
+		this(game.gameScreen.getAssetManager(), game.getSizeManager(), game.getColorCenter(),
 				game.getSerifFont(SerifFontUser.TEXT_PANEL), stretchVertically);
 	}
 

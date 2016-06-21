@@ -16,7 +16,9 @@ import com.google.gwt.user.client.ui.HasHorizontalAlignment;
 import com.google.gwt.user.client.ui.HasVerticalAlignment;
 import com.google.gwt.user.client.ui.VerticalPanel;
 import com.hgames.gdx.GdxApplicationAdapter;
-import com.hgames.gdx.IPlatformDependent;
+import com.hgames.gdx.PlatformDependent;
+import com.hgames.gdx.gamejolt.GdxGameJolt;
+import com.hgames.gdx.gamejolt.GwtGdxGameJolt;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.persistent.HProperties;
@@ -59,7 +61,7 @@ public class HtmlLauncher extends GwtApplication {
 
 	@Override
 	public ApplicationListener getApplicationListener() {
-		final IPlatformDependent ipd = new HtmlPlatformDependent("dm");
+		final PlatformDependent ipd = new HtmlPlatformDependent("dm");
 		setLoadingListener(new LoadingListener() {
 			@Override
 			public void beforeSetup() {
@@ -124,7 +126,7 @@ public class HtmlLauncher extends GwtApplication {
 	/**
 	 * @author smelC
 	 */
-	private static class HtmlPlatformDependent extends IPlatformDependent.Impl {
+	private static class HtmlPlatformDependent extends PlatformDependent {
 
 		public HtmlPlatformDependent(String gameAcronym) {
 			super(gameAcronym);
@@ -136,18 +138,23 @@ public class HtmlLauncher extends GwtApplication {
 		}
 
 		@Override
+		public GdxGameJolt buildGdxGameJolt(String gjUserName, String gjToken) {
+			return new GwtGdxGameJolt(getGameGameJoltID(), getGameJoltKey(), gjUserName, gjToken, null);
+		}
+
+		@Override
 		protected HProperties getEmptyProperties() {
 			return new HtmlProperties();
 		}
 
 		@Override
-		protected HProperties getStoredProperties() {
+		protected HProperties getStoredFile(StoredFile sf) {
 			return null;
 		}
 
 		@Override
-		public void writeProperties(HProperties property) {
-			Global.log(Tags.STORAGE, "Not writing preferences in HTML backend", false);
+		protected void writeProperties(StoredFile sf, HProperties props) {
+			Global.log(Tags.STORAGE, "Not writing properties file in HTML backend", false);
 		}
 
 		@Override

@@ -6,6 +6,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.color.ColorCenter;
+import com.hgames.gdx.gamejolt.AuthRequest;
+import com.hgames.gdx.gamejolt.GdxGameJolt;
+import com.hgames.gdx.gamejolt.NonGwtGdxGameJolt;
 import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.gdx.screen.AbstractScreen.ScreenInput;
 import com.hgames.gdx.screen.StartupScreen;
@@ -25,7 +28,7 @@ import squidpony.squidmath.Coord;
  */
 public final class GdxApplicationAdapter extends ApplicationAdapter {
 
-	public final IPlatformDependent ipd;
+	public final PlatformDependent ipd;
 	public final HAssetManager assetManager;
 
 	protected final HColorCenter<Color> colorCenter;
@@ -40,7 +43,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	protected boolean initialRender = true;
 
-	public GdxApplicationAdapter(IPlatformDependent ipd, String[] commandLine) {
+	public GdxApplicationAdapter(PlatformDependent ipd, String[] commandLine) {
 		this.ipd = ipd;
 		this.assetManager = new HAssetManager();
 
@@ -56,7 +59,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 						 * Happens on Windows, on packr-generated .exe, during
 						 * initialization
 						 */
-						System.err.println(message);
+						System.err.println("[" + tag + "] " + message);
 					else
 						Gdx.app.error(tag, message);
 				} else {
@@ -72,6 +75,15 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			}
 
 			@Override
+			public void log(String tag, String message, Throwable t) {
+				if (Gdx.app == null) {
+					System.err.println("[" + tag + "] " + message);
+					t.printStackTrace();
+				} else
+					Gdx.app.log(tag, message, t);
+			}
+
+			@Override
 			public String toString() {
 				return "Forwarder to libgdx's logger";
 			}
@@ -81,6 +93,8 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 		if (0 < commandLine.length)
 			Global.log(Tags.LIFE_CYCLE, "Command line parameters: " + Utils.toString(commandLine), false);
+
+		ipd.setGameJoltAPI(parseCommandLine(commandLine));
 	}
 
 	@Override
@@ -88,11 +102,16 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		Gdx.graphics.setContinuousRendering(false);
 		Gdx.graphics.requestRendering();
 
+		if (ipd.gamejoltAPI != null)
+			ipd.gamejoltAPI.auth(new AuthRequest());
+
+		ipd.init();
+
 		Global.infoLog(Tags.LIFE_CYCLE, "Receiving a CREATE event");
 		/*
-		 * Done in resize(), as a call to create() is always followed by a call
-		 * to resize(). This avoids creating a StartupScreen that gets disposed
-		 * right away.
+		 * #screen's creation is done in resize(), as a call to create() is
+		 * always followed by a call to resize(). This avoids creating a
+		 * StartupScreen that gets disposed right away.
 		 */
 	}
 
@@ -144,7 +163,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 				/* Honor preferred size and fullscreen */
 
 				if (properties.containsKey(HPropertiesKeys.PREFER_FULLSCREEN)
-						&& IPlatformDependent.Impl.getPreferFullscreen(properties)) {
+						&& PlatformDependent.getPreferFullscreen(properties)) {
 					/* Player wants fullscreen */
 					if (!Gdx.graphics.isFullscreen()) {
 						/* It's not fullscreen now, let's change that */
@@ -164,10 +183,10 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 					if (properties.containsKey(HPropertiesKeys.PREFERRED_WINDOW_WIDTH)
 							&& properties.containsKey(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT)) {
 						try {
-							final int preferredWidth = Integer.valueOf(
-									properties.getProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH));
-							final int preferredHeight = Integer.valueOf(
-									properties.getProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT));
+							final int preferredWidth = Integer
+									.valueOf(properties.getProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH));
+							final int preferredHeight = Integer
+									.valueOf(properties.getProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT));
 							if (width != preferredWidth || height != preferredHeight) {
 								final DisplayMode dm = Gdx.graphics.getDesktopDisplayMode();
 								if (preferredWidth <= dm.width && preferredHeight <= dm.height) {
@@ -187,13 +206,13 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 							properties.remove(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT);
 							Global.infoLog(Tags.STORAGE,
 									"Cannot parse stored width and height. Erasing them.");
-							ipd.writeProperties(properties);
+							ipd.writePreferences(properties);
 						}
 					}
 				}
 			}
 
-			desiredCellSize = IPlatformDependent.Impl.getDesiredCellSize(properties);
+			desiredCellSize = PlatformDependent.getDesiredCellSize(properties);
 			if (-1 != desiredCellSize)
 				Gdx.app.log(SquidTags.LAYOUT, "Loaded stored desired cell size: " + desiredCellSize);
 
@@ -218,7 +237,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 				prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH, String.valueOf(width));
 				prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT, String.valueOf(height));
 				prefs.setProperty(HPropertiesKeys.PREFER_FULLSCREEN, String.valueOf(false));
-				ipd.writeProperties(prefs);
+				ipd.writePreferences(prefs);
 			}
 		}
 	}
@@ -257,6 +276,32 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			assert Utils.isEven(sz);
 			return ipb.adjustCellSize(sz);
 		}
+	}
+
+	private /* @Nullbale */ GdxGameJolt parseCommandLine(String[] commandLine) {
+		if (commandLine.length < 2)
+			return null;
+
+		String gjUserName = null;
+		String gjToken = null;
+
+		/* gjapi_username=NAME gjapi_token=TOKEN */
+		for (int i = 0; i < commandLine.length; i++) {
+			final String arg = commandLine[i];
+			if (arg.startsWith("gjapi_username="))
+				gjUserName = arg.substring("gjapi_username=".length());
+			else if (arg.startsWith("gjapi_token="))
+				gjToken = arg.substring("gjapi_token=".length());
+		}
+
+		if (gjUserName != null && !gjUserName.isEmpty() && gjToken != null && !gjToken.isEmpty()) {
+			Global.log(Tags.GAMEJOLT, "Recognizing GameJolt's credentials: gjapi_username=" + gjUserName
+					+ " gjapi_token=" + gjToken, false);
+			return ipd.buildGdxGameJolt(gjUserName, gjToken);
+
+		}
+
+		return null;
 	}
 
 }
