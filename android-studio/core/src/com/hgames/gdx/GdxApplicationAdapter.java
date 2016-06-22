@@ -6,9 +6,10 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.color.ColorCenter;
-import com.hgames.gdx.gamejolt.AuthRequest;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
-import com.hgames.gdx.gamejolt.NonGwtGdxGameJolt;
+import com.hgames.gdx.gamejolt.requests.AuthRequest;
+import com.hgames.gdx.gamejolt.requests.OpenSessionRequest;
+import com.hgames.gdx.gamejolt.requests.PingSessionRequest;
 import com.hgames.gdx.screen.AbstractScreen;
 import com.hgames.gdx.screen.AbstractScreen.ScreenInput;
 import com.hgames.gdx.screen.StartupScreen;
@@ -42,6 +43,8 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	protected int chosenCellSize;
 
 	protected boolean initialRender = true;
+
+	private float deltaSinceLastGameJoltPing = 0f;
 
 	public GdxApplicationAdapter(PlatformDependent ipd, String[] commandLine) {
 		this.ipd = ipd;
@@ -102,8 +105,10 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		Gdx.graphics.setContinuousRendering(false);
 		Gdx.graphics.requestRendering();
 
-		if (ipd.gamejoltAPI != null)
+		if (ipd.gamejoltAPI != null) {
 			ipd.gamejoltAPI.auth(new AuthRequest());
+			ipd.gamejoltAPI.openSession(new OpenSessionRequest());
+		}
 
 		ipd.init();
 
@@ -126,6 +131,17 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		}
 
 		final float delta = Gdx.graphics.getDeltaTime();
+
+		deltaSinceLastGameJoltPing += delta;
+
+		if (60 < deltaSinceLastGameJoltPing) {
+			if (ipd.gamejoltAPI != null) {
+				ipd.gamejoltAPI.pingSession(new PingSessionRequest(null));
+				Global.log(Tags.NET, "Sent a ping request to GameJolt", false);
+			}
+			deltaSinceLastGameJoltPing = 0;
+		}
+
 		if (screen.isDisposed() || screen.hasPendingResize()) {
 			initialRender = false;
 

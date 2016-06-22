@@ -5,13 +5,16 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.hgames.gdx.gamejolt.AbstractRequest;
-import com.hgames.gdx.gamejolt.AddTrophyRequest;
-import com.hgames.gdx.gamejolt.AuthRequest;
-import com.hgames.gdx.gamejolt.FetchTrophyAnswer;
-import com.hgames.gdx.gamejolt.FetchTrophyRequest;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.IGdxGameJoltResponseListener;
+import com.hgames.gdx.gamejolt.answers.FetchTrophyAnswer;
+import com.hgames.gdx.gamejolt.requests.AbstractRequest;
+import com.hgames.gdx.gamejolt.requests.AddTrophyRequest;
+import com.hgames.gdx.gamejolt.requests.AuthRequest;
+import com.hgames.gdx.gamejolt.requests.CloseSessionRequest;
+import com.hgames.gdx.gamejolt.requests.FetchTrophyRequest;
+import com.hgames.gdx.gamejolt.requests.OpenSessionRequest;
+import com.hgames.gdx.gamejolt.requests.PingSessionRequest;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.achievements.Achievement;
@@ -80,6 +83,7 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 		case REACH_DEPTH_6:
 			return "59133";
 		case PYROTECHNIST:
+			return "60619";
 		case FRODO:
 		case GIMLI:
 		case PERMANENTLY_TELEPATHIC:
@@ -101,7 +105,9 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 		/* Put me in the same order as the other method */
 		if (s.equals("60592"))
 			return Achievement.CHUCK_NORRIS;
-		if (s.equals("60593"))
+		else if (s.equals("60619"))
+			return Achievement.PYROTECHNIST;
+		else if (s.equals("60593"))
 			return Achievement.REACH_DEPTH_2;
 		else if (s.equals("59133"))
 			return Achievement.REACH_DEPTH_6;
@@ -115,11 +121,6 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 	private class GameJoltForwarder implements IGdxGameJoltResponseListener {
 
 		protected final Set<AddTrophyRequest> toForwardAsRecorded = new HashSet<>();
-
-		@Override
-		public void auth(AuthRequest request, boolean answer) {
-			/* Nothing to do */
-		}
 
 		@Override
 		public void addTrophies(AddTrophyRequest request, boolean added) {
@@ -143,6 +144,16 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 		}
 
 		@Override
+		public void auth(AuthRequest request, boolean answer) {
+			/* Nothing to do */
+		}
+
+		@Override
+		public void closedSession(CloseSessionRequest csr, Boolean answer) {
+			/* Nothing to do */
+		}
+
+		@Override
 		public void fetchedTrophies(FetchTrophyRequest request, List<FetchTrophyAnswer> trophies) {
 			if (!handlerAvailable(request))
 				return;
@@ -154,6 +165,19 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 					if (a != null)
 						achieveds.add(a);
 				}
+			}
+		}
+
+		@Override
+		public void openedSession(OpenSessionRequest request, boolean answer) {
+			/* Nothing done */
+		}
+
+		@Override
+		public void pingedSession(PingSessionRequest request, boolean answer) {
+			if (!answer) {
+				/* Session seems to have been closed. Reopen it */
+				gamejoltAPI.openSession(new OpenSessionRequest());
 			}
 		}
 

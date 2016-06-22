@@ -6,6 +6,7 @@ import com.hgames.gdx.achievements.DesktopAchievementsCenter;
 import com.hgames.gdx.achievements.GameJoltAchievementsCenter;
 import com.hgames.gdx.achievements.NopAchievementsCenter;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
+import com.hgames.gdx.gamejolt.requests.CloseSessionRequest;
 import com.hgames.shared.Global;
 import com.hgames.shared.Platform;
 import com.hgames.shared.Tags;
@@ -70,6 +71,11 @@ public abstract class PlatformDependent implements IPlatformDependent {
 
 	@Override
 	public final void quit() {
+		if (gamejoltAPI != null) {
+			gamejoltAPI.closeSession(new CloseSessionRequest());
+			Global.log(Tags.NET, "Sent a close session request to GameJolt", false);
+		}
+
 		Gdx.app.exit();
 	}
 
