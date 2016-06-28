@@ -17,8 +17,10 @@
        <!-- 27 is Esc, 32 is space, left arrow is 37, up arrow is 38, right arrow is 39, down arrow is 40, page up is 33, page down is 34 -->
        <!-- numpad is 96 to 105, enter is 13, backspace is 8 -->
        <script>
+	      window.setFocus();
+
               function handleMouseDown(evt) {
-		        window.setFocus();
+		window.setFocus();
                 evt.preventDefault();
                 evt.stopPropagation();
                 evt.target.style.cursor = 'default';
@@ -29,6 +31,7 @@
                 evt.stopPropagation();
                 evt.target.style.cursor = '';
               }
+
               function preventUseOfDefaultKeys(event) {
                 if (event.keyCode == 27 || event.keyCode == 32 || (37 <= event.keyCode &&  event.keyCode <= 40) || event.keyCode == 33 || event.keyCode == 34 ||
 		    (96 <= event.keyCode && event.keyCode <= 105) || event.keyCode == 13 || event.keyCode == 8
@@ -36,6 +39,7 @@
                   event.preventDefault();
                 }
               }
+
               document.getElementById('embed-html').addEventListener('mousedown', handleMouseDown, false);
               document.getElementById('embed-html').addEventListener('mouseup', handleMouseUp, false);
        </script>

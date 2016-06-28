@@ -73,4 +73,7 @@ then
 	run linkchecker -a www/index.html
 fi
 
-echo "Don't forget to test the standalone jar with: java -jar www/dm-$VERSION.jar"
+if [[ ! -z "$NO_JAR" ]]
+then
+	echo "Don't forget to test the standalone jar with: java -jar www/dm-$VERSION.jar"
+fi
