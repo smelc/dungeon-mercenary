@@ -402,8 +402,8 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 	 */
 	protected String computeText(int buttonIndex, IColoredString<T> ics) {
 		final String result;
-		if (markup == null)
-			/* Cannot do shortcuts */
+		if (markup == null || (doNotBind != null && doNotBind.contains(buttonIndex)))
+			/* Cannot/don't want a shortcut */
 			result = ics.toString();
 		else {
 			final IColoredString<T> todo;

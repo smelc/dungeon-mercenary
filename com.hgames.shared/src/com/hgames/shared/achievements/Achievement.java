@@ -1,5 +1,9 @@
 package com.hgames.shared.achievements;
 
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -15,7 +19,7 @@ public enum Achievement {
 	/** Kill a uruk hai */
 	GIMLI, PERMANENTLY_TELEPATHIC,
 	/** Blast a door with a bomb */
-	PYROTECHNIST, REACH_DEPTH_2, REACH_DEPTH_3, REACH_DEPTH_4, REACH_DEPTH_5, REACH_DEPTH_6, REACH_DEPTH_7, REACH_DEPTH_8, REACH_DEPTH_9, REACH_DEPTH_10;
+	DWARF_DOOR_KNOCK, REACH_DEPTH_2, REACH_DEPTH_3, REACH_DEPTH_4, REACH_DEPTH_5, REACH_DEPTH_6, REACH_DEPTH_7, REACH_DEPTH_8, REACH_DEPTH_9, REACH_DEPTH_10;
 
 	public static Achievement getDepthReach(int nextDepth) {
 		switch (nextDepth) {
@@ -42,9 +46,9 @@ public enum Achievement {
 		}
 	}
 
-	public AchievementCategory getCategory() {
+	public AchievementDifficulty getDifficulty() {
 		switch (this) {
-		case PYROTECHNIST:
+		case DWARF_DOOR_KNOCK:
 		case CHUCK_NORRIS:
 		case PERMANENTLY_TELEPATHIC:
 		case REACH_DEPTH_2:
@@ -52,14 +56,14 @@ public enum Achievement {
 		case REACH_DEPTH_4:
 		case REACH_DEPTH_5:
 		case REACH_DEPTH_6:
-			return AchievementCategory.BRONZE;
+			return AchievementDifficulty.BRONZE;
 		case FRODO:
 		case GIMLI:
 		case REACH_DEPTH_7:
 		case REACH_DEPTH_8:
 		case REACH_DEPTH_9:
 		case REACH_DEPTH_10:
-			return AchievementCategory.SILVER;
+			return AchievementDifficulty.SILVER;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
@@ -74,7 +78,7 @@ public enum Achievement {
 		case FRODO:
 		case GIMLI:
 		case PERMANENTLY_TELEPATHIC:
-		case PYROTECHNIST:
+		case DWARF_DOOR_KNOCK:
 			Global.log(Tags.ACHIEVEMENTS, "Unexpected state in " + getClass().getSimpleName() + "::depth()",
 					true);
 			return -1;
@@ -100,7 +104,81 @@ public enum Achievement {
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	public enum AchievementCategory {
+	/**
+	 * @return Whether an achievement's description is shown to players that do
+	 *         not have it.
+	 */
+	/* This method's implementation must be consistent with data on GameJolt */
+	public boolean secret() {
+		switch (this) {
+		case CHUCK_NORRIS:
+		case DWARF_DOOR_KNOCK:
+			return true;
+		case FRODO:
+		case GIMLI:
+		case PERMANENTLY_TELEPATHIC:
+		case REACH_DEPTH_10:
+		case REACH_DEPTH_2:
+		case REACH_DEPTH_3:
+		case REACH_DEPTH_4:
+		case REACH_DEPTH_5:
+		case REACH_DEPTH_6:
+		case REACH_DEPTH_7:
+		case REACH_DEPTH_8:
+		case REACH_DEPTH_9:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public static List<Achievement> byDifficulty() {
+		final Achievement[] all = Achievement.values();
+		final int subsz = all.length / 4;
+
+		final List<Achievement> bronze = new ArrayList<Achievement>(subsz);
+		final List<Achievement> silver = new ArrayList<Achievement>(subsz);
+		final List<Achievement> gold = new ArrayList<Achievement>(subsz);
+		final List<Achievement> platinum = new ArrayList<Achievement>(subsz);
+
+		for (Achievement a : all) {
+			switch (a.getDifficulty()) {
+			case BRONZE:
+				bronze.add(a);
+				break;
+			case SILVER:
+				silver.add(a);
+				break;
+			case GOLD:
+				gold.add(a);
+				break;
+			case PLATINUM:
+				platinum.add(a);
+				break;
+			}
+		}
+
+		final List<Achievement> result = new ArrayList<Achievement>(all.length);
+		result.addAll(bronze);
+		result.addAll(silver);
+		result.addAll(gold);
+		result.addAll(platinum);
+
+		return result;
+	}
+
+	public static EnumSet<Achievement> ofDifficulty(AchievementDifficulty difficulty) {
+		final EnumSet<Achievement> result = EnumSet.noneOf(Achievement.class);
+		for (Achievement a : Achievement.values()) {
+			if (a.getDifficulty().equals(difficulty))
+				result.add(a);
+		}
+		return result;
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public enum AchievementDifficulty {
 		BRONZE, SILVER, GOLD, PLATINUM
 	}
 }

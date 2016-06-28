@@ -54,6 +54,19 @@ public class HAssetManager extends AssetManager {
 		return get(descriptor);
 	}
 
+	/**
+	 * @param cellHeight
+	 *            A possibly invalid font size.
+	 * @return The serif font that closely matches {@code cellHeight}
+	 */
+	public BitmapFont getSerifFontSafely(int cellHeight) {
+		if (cellHeight < HPanelBuilder.SMALLEST_FONT_SZ)
+			return getSerifFont(HPanelBuilder.SMALLEST_FONT_SZ);
+		else if (HPanelBuilder.LARGEST_FONT_SZ < cellHeight)
+			return getSerifFont(HPanelBuilder.LARGEST_FONT_SZ);
+		return getSerifFont(cellHeight + (cellHeight % 2 == 0 ? 0 : 1));
+	}
+
 	protected String textureKindToAssetName(TextureKind tk) {
 		switch (tk) {
 		case HSCROLL:

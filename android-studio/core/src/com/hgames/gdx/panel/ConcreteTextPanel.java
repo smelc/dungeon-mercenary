@@ -114,7 +114,27 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 		return scrollPane != null;
 	}
 
-	public float getScrollbarSize(boolean horizontal, boolean width) {
+	protected float desiredWidth(GDXGame game) {
+		final SizeManager szm = game.getSizeManager();
+		final float mapWidth = szm.getVisibleHorizontalCellsOfMap() * szm.cellWidth;
+
+		final float widthMult = szm.wide ? SMALL_RATIO : BIG_RATIO;
+
+		return mapWidth * widthMult;
+	}
+
+	public static void installScrollPaneStyle(HAssetManager ham, ScrollPane scrollPane, int cellWidth,
+			int cellHeight) {
+		final Drawable background = getDrawable(ham, cellWidth, cellHeight, TextureKind.PANELBG);
+		final Drawable hScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLL);
+		final Drawable hScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLLKNOB);
+		final Drawable vScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLL);
+		final Drawable vScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLLKNOB);
+		scrollPane.setStyle(new ScrollPaneStyle(background, hScroll, hScrollKnob, vScroll, vScrollKnob));
+	}
+
+	public static float getScrollbarSize(/* @Nullable */ ScrollPane scrollPane, boolean horizontal,
+			boolean width) {
 		if (scrollPane == null)
 			return 0f;
 		final ScrollPaneStyle style = scrollPane.getStyle();
@@ -136,25 +156,6 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 			two = width ? d.getMinWidth() : d.getMinHeight();
 
 		return Math.max(one == -1f ? 0 : one, two == -1f ? 0 : two);
-	}
-
-	protected float desiredWidth(GDXGame game) {
-		final SizeManager szm = game.getSizeManager();
-		final float mapWidth = szm.getVisibleHorizontalCellsOfMap() * szm.cellWidth;
-
-		final float widthMult = szm.wide ? SMALL_RATIO : BIG_RATIO;
-
-		return mapWidth * widthMult;
-	}
-
-	public static void installScrollPaneStyle(HAssetManager ham, ScrollPane scrollPane, int cellWidth,
-			int cellHeight) {
-		final Drawable background = getDrawable(ham, cellWidth, cellHeight, TextureKind.PANELBG);
-		final Drawable hScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLL);
-		final Drawable hScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.HSCROLLKNOB);
-		final Drawable vScroll = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLL);
-		final Drawable vScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLLKNOB);
-		scrollPane.setStyle(new ScrollPaneStyle(background, hScroll, hScrollKnob, vScroll, vScrollKnob));
 	}
 
 	private static Drawable getDrawable(HAssetManager ham, int cellWidth, int cellHeight, TextureKind tk) {

@@ -21,6 +21,7 @@ import squidpony.panel.IColoredString;
 public class StartupScreen extends AbstractMenuScreen {
 
 	protected boolean loadSave;
+	protected boolean showAchievements;
 	protected/* @Nullable */Save<Color> save = null;
 
 	/** Whether there was an error when loading the save */
@@ -29,12 +30,16 @@ public class StartupScreen extends AbstractMenuScreen {
 	/** Whether the options screen should be displayed next */
 	protected boolean options = false;
 
+	/** Whether the achievements screen should be displayed next */
+	protected boolean achievements = false;
+
 	/** Whether the credits screen should be displayed next */
 	protected boolean credits = false;
 
 	public StartupScreen(ScreenInput<Color> si) {
 		super(si);
 		this.loadSave = si.ipd.hasSave();
+		this.showAchievements = si.ipd.getAchievementsCenter().supportsGetAchievedAchievements();
 
 		// To have log in HTML
 		// Gdx.app.setLogLevel(com.badlogic.gdx.Application.LOG_INFO);
@@ -47,6 +52,8 @@ public class StartupScreen extends AbstractMenuScreen {
 			return new StartupScreen(si);
 		else if (options)
 			return new OptionScreen(si);
+		else if (achievements)
+			return new AchievementsLoadingScreen(si, 3);
 		else if (credits)
 			return new CreditsScreen(si);
 		else
@@ -65,6 +72,8 @@ public class StartupScreen extends AbstractMenuScreen {
 		final Color color = hcc.getInGameMenusDefaultTextColor();
 		result.add(new IColoredString.Impl<Color>(loadSave ? msgs.continue_() : msgs.newGame(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.language(), color));
+		if (showAchievements)
+			result.add(new IColoredString.Impl<Color>(msgs.achievements(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.credits(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.quit(), color));
 		return result;
@@ -84,6 +93,7 @@ public class StartupScreen extends AbstractMenuScreen {
 
 	@Override
 	protected void selectedButton(int i) {
+		final int showAchievementsOffset = showAchievements ? 1 : 0;
 		if (i == 0) {
 			if (loadSave)
 				loadGame();
@@ -93,13 +103,17 @@ public class StartupScreen extends AbstractMenuScreen {
 			options = true;
 			/* This'll trigger the creation of the OptionScreen */
 			dispose();
-		} else if (i == 2) {
+		} else if (i == 2 && showAchievements) {
+			achievements = true;
+			/* This'll trigger the creation of the AchievementsScreen */
+			dispose();
+		} else if (i == 2 + showAchievementsOffset) {
 			credits = true;
 			/* This'll trigger the creation of the CreditsScreen */
 			dispose();
-		} else if (i == 3)
+		} else if (i == 3 + showAchievementsOffset) {
 			quit();
-		else
+		} else
 			Gdx.app.log(SquidTags.SCREEN,
 					"Unknown button index: " + i + " in %s" + getClass().getSimpleName());
 	}

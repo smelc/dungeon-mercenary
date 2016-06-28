@@ -1,6 +1,7 @@
 package com.hgames.shared.messages;
 
 import com.hgames.shared.achievements.Achievement;
+import com.hgames.shared.achievements.Achievement.AchievementDifficulty;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar;
@@ -63,6 +64,20 @@ public interface IMessages {
 	public String language(Language l);
 
 	public String menuHelp(boolean cancel, boolean mouse, boolean mouseLeft, boolean mouseRight);
+
+	public String achievements();
+
+	public String waitingForAchievements(int remainingTime);
+
+	public String achievements(AchievementDifficulty difficulty);
+
+	public String achievementsCannotBeLoaded();
+
+	public String achievementBrief(Achievement a);
+
+	public String achievementDescription(Achievement a);
+
+	public String lockedAchievement();
 
 	/**
 	 * @return The text for the "Credits" button

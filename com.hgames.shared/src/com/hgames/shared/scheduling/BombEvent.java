@@ -153,7 +153,7 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 								level.destroy(global.detailRNG, DestroyKind.DOOR, close.x, close.y);
 								game.writeInInfoPanel(global.messages.theDynamiteBlowsUp(DestroyKind.DOOR),
 										null);
-								game.getAchievementsCenter().recordAchievement(Achievement.PYROTECHNIST);
+								game.getAchievementsCenter().recordAchievement(Achievement.DWARF_DOOR_KNOCK);
 							}
 							continue;
 						case WALL:

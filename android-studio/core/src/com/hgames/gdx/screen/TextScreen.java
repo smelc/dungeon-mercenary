@@ -52,13 +52,13 @@ public abstract class TextScreen extends AbstractTextScreen<Color> {
 				/* Looks like we need to build it */
 				stage = buildStage();
 
-			final float vscrollbarWidth = ctp.getScrollbarSize(false, true);
+			final ScrollPane sp = ctp.getScrollPane();
+			final float vscrollbarWidth = ConcreteTextPanel.getScrollbarSize(sp, false, true);
 			final float hscrollbarHeight = 0; // ctp.getScrollbarSize(true,
 												// false);
 
 			ctp.init(Math.max(0, sizeManager.screenWidth - vscrollbarWidth),
 					Math.max(0, sizeManager.screenHeight - hscrollbarHeight), ctp.stretchVertically, text);
-			final ScrollPane sp = ctp.getScrollPane();
 			sp.setPosition(0, sizeManager.screenHeight - sp.getHeight());
 			stage.addActor(sp);
 

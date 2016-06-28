@@ -57,6 +57,11 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 		sizeManager.log();
 	}
 
+	/**
+	 * @param delta
+	 *            the time span between the current frame and the last frame in
+	 *            seconds. Might be smoothed over n frames.
+	 */
 	@Override
 	public abstract void render(float delta);
 

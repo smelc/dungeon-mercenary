@@ -2,12 +2,12 @@ package com.hgames.gdx.achievements;
 
 import java.util.EnumSet;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.IGdxGameJoltResponseListener;
-import com.hgames.gdx.gamejolt.answers.FetchTrophyAnswer;
+import com.hgames.gdx.gamejolt.answers.FetchTrophiesAnswer;
+import com.hgames.gdx.gamejolt.answers.FetchTrophiesAnswer.FetchedTrophy;
 import com.hgames.gdx.gamejolt.requests.AbstractRequest;
 import com.hgames.gdx.gamejolt.requests.AddTrophyRequest;
 import com.hgames.gdx.gamejolt.requests.AuthRequest;
@@ -15,6 +15,7 @@ import com.hgames.gdx.gamejolt.requests.CloseSessionRequest;
 import com.hgames.gdx.gamejolt.requests.FetchTrophyRequest;
 import com.hgames.gdx.gamejolt.requests.OpenSessionRequest;
 import com.hgames.gdx.gamejolt.requests.PingSessionRequest;
+import com.hgames.shared.Future;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.achievements.Achievement;
@@ -68,6 +69,44 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 	}
 
 	@Override
+	public boolean supportsGetAchievedAchievements() {
+		return true;
+	}
+
+	@Override
+	public Future<EnumSet<Achievement>> getAchievedAchievements() {
+		final Achievement[] achievements = Achievement.values();
+		int nbCorrect = 0;
+		for (Achievement a : achievements) {
+			final String trophyID = achievementToTrophyID(a);
+			if (trophyID != null)
+				nbCorrect++;
+		}
+		if (nbCorrect == 0)
+			return Future.of(EnumSet.noneOf(Achievement.class));
+		final String[] trophyIDs = new String[nbCorrect];
+		{
+			int i = 0;
+			for (Achievement a : achievements) {
+				final String trophyID = achievementToTrophyID(a);
+				if (trophyID != null) {
+					trophyIDs[i] = trophyID;
+					i++;
+				}
+			}
+		}
+
+		final FetchTrophyRequest ftr = new FetchTrophyRequest(true, trophyIDs);
+		final Future<EnumSet<Achievement>> result = Future.unitialized();
+
+		forwarder.futureForFetchedTrophies = result;
+
+		gamejoltAPI.fetchTrophies(ftr);
+
+		return result;
+	}
+
+	@Override
 	public void setHandler(AchievementsRecordingHandler handler) {
 		this.handler = handler;
 	}
@@ -82,7 +121,7 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 			return "60593";
 		case REACH_DEPTH_6:
 			return "59133";
-		case PYROTECHNIST:
+		case DWARF_DOOR_KNOCK:
 			return "60619";
 		case FRODO:
 		case GIMLI:
@@ -106,7 +145,7 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 		if (s.equals("60592"))
 			return Achievement.CHUCK_NORRIS;
 		else if (s.equals("60619"))
-			return Achievement.PYROTECHNIST;
+			return Achievement.DWARF_DOOR_KNOCK;
 		else if (s.equals("60593"))
 			return Achievement.REACH_DEPTH_2;
 		else if (s.equals("59133"))
@@ -121,6 +160,8 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 	private class GameJoltForwarder implements IGdxGameJoltResponseListener {
 
 		protected final Set<AddTrophyRequest> toForwardAsRecorded = new HashSet<>();
+
+		protected Future<EnumSet<Achievement>> futureForFetchedTrophies;
 
 		@Override
 		public void addTrophies(AddTrophyRequest request, boolean added) {
@@ -154,17 +195,24 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 		}
 
 		@Override
-		public void fetchedTrophies(FetchTrophyRequest request, List<FetchTrophyAnswer> trophies) {
-			if (!handlerAvailable(request))
-				return;
+		public void fetchedTrophies(FetchTrophyRequest request, FetchTrophiesAnswer answer) {
+			final EnumSet<Achievement> toFill = futureForFetchedTrophies == null ? null
+					: EnumSet.noneOf(Achievement.class);
 
 			/* Fill cache */
-			for (FetchTrophyAnswer trophy : trophies) {
+			for (FetchedTrophy trophy : answer.trophies) {
 				if (trophy.achieved) {
 					final Achievement a = trophyIDToAchievement(trophy.trophyID);
 					if (a != null)
 						achieveds.add(a);
+					if (toFill != null)
+						toFill.add(a);
 				}
+			}
+
+			if (futureForFetchedTrophies != null) {
+				futureForFetchedTrophies.set(toFill);
+				futureForFetchedTrophies = null;
 			}
 		}
 
@@ -194,7 +242,7 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 		private boolean handlerAvailable(AbstractRequest request) {
 			if (handler == null) {
 				Global.log(Tags.NET,
-						"Cannot handle answer to request: " + request + ", because handler is null", false);
+						"Cannot forward answer to request: " + request + ", because handler is null", false);
 				return false;
 			} else
 				return true;

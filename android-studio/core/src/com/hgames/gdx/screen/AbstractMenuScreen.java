@@ -35,6 +35,10 @@ import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
  */
 public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 
+	/**
+	 * Reset to {@code null} if you want to change the menu's content without
+	 * changing the Screen
+	 */
 	protected/* @Nullable */ConcreteTextMenu menu;
 
 	/* Initially set to true if this panel slides */
@@ -79,7 +83,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 				AbstractMenuScreen.this.cancel();
 			}
 		};
-		menu.bgColor = hcc.getDefaultBackgroundColor();
+		// menu.bgColor = hcc.getDefaultBackgroundColor();
 		final List<IColoredString<Color>> buttonsText = buildButtonsText(global.messages);
 		menu.addButtons(buttonsText);
 		{
@@ -110,6 +114,8 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 					return false;
 			}
 		});
+
+		prePanelBuildHook();
 
 		menu.prepare();
 
@@ -148,6 +154,10 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 	protected abstract void cancel();
 
 	protected abstract boolean showCancelInTip();
+
+	protected void prePanelBuildHook() {
+		/* Subclassers can override */
+	}
 
 	/**
 	 * Method called after the buttons panel has been built, but before

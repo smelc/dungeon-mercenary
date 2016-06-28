@@ -4,6 +4,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
+import com.hgames.shared.achievements.Achievement.AchievementDifficulty;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.MudColors;
@@ -112,6 +113,95 @@ public class EnglishMessages implements IMessages {
 			}
 		}
 		return result;
+	}
+
+	@Override
+	public String achievements() {
+		return "Achievements";
+	}
+
+	@Override
+	public String waitingForAchievements(int remainingTime) {
+		return "Loading achievements… " + remainingTime + "s";
+	}
+
+	@Override
+	public String achievements(AchievementDifficulty difficulty) {
+		switch (difficulty) {
+		case BRONZE:
+			return "Bronze Achievements";
+		case SILVER:
+			return "Silver Achievements";
+		case GOLD:
+			return "Gold Achievements";
+		case PLATINUM:
+			return "Platinum Achievements";
+		}
+		throw Utils.newUnmatchedISE(difficulty);
+	}
+
+	@Override
+	public String achievementsCannotBeLoaded() {
+		return "Achievements cannot be loaded :-(";
+	}
+
+	@Override
+	public String achievementBrief(Achievement a) {
+		switch (a) {
+		case CHUCK_NORRIS:
+			return "Chuck Norris";
+		case DWARF_DOOR_KNOCK:
+			return "Dwarf Door Knock";
+		case FRODO:
+			return "Frodo";
+		case GIMLI:
+			return "Gimli";
+		case PERMANENTLY_TELEPATHIC:
+			return "Permanently Telepathic";
+		case REACH_DEPTH_10:
+		case REACH_DEPTH_2:
+		case REACH_DEPTH_3:
+		case REACH_DEPTH_4:
+		case REACH_DEPTH_5:
+		case REACH_DEPTH_6:
+		case REACH_DEPTH_7:
+		case REACH_DEPTH_8:
+		case REACH_DEPTH_9:
+			return "Reach Depth " + a.depth();
+		}
+		throw Utils.newUnmatchedISE(a);
+	}
+
+	@Override
+	public String achievementDescription(Achievement a) {
+		switch (a) {
+		case CHUCK_NORRIS:
+			return "Kill a monster with your fists";
+		case DWARF_DOOR_KNOCK:
+			return "Blow up a door with a dynamite bomb";
+		case FRODO:
+			return "Kill a spider";
+		case GIMLI:
+			return "Kill an " + presentMonsterKind(MKind.URUK_HAI);
+		case PERMANENTLY_TELEPATHIC:
+			return "Become permanently telepathic";
+		case REACH_DEPTH_10:
+		case REACH_DEPTH_2:
+		case REACH_DEPTH_3:
+		case REACH_DEPTH_4:
+		case REACH_DEPTH_5:
+		case REACH_DEPTH_6:
+		case REACH_DEPTH_7:
+		case REACH_DEPTH_8:
+		case REACH_DEPTH_9:
+			return "Reach the dungeon depth " + a.depth();
+		}
+		throw Utils.newUnmatchedISE(a);
+	}
+
+	@Override
+	public String lockedAchievement() {
+		return "You should find out yourself how to unlock this achievement…";
 	}
 
 	@Override
@@ -319,7 +409,7 @@ public class EnglishMessages implements IMessages {
 		final IColoredString<T> result = IColoredString.Impl.create();
 		result.append("Congratulations, you just unlocked the '", null);
 		switch (a) {
-		case PYROTECHNIST:
+		case DWARF_DOOR_KNOCK:
 			result.append("pyrotechnist", hcc.getMessagesRedish());
 			break;
 		case CHUCK_NORRIS:
@@ -348,7 +438,7 @@ public class EnglishMessages implements IMessages {
 		}
 		result.append("' achievement", null);
 		switch (a) {
-		case PYROTECHNIST:
+		case DWARF_DOOR_KNOCK:
 			result.append(", because you blew up a locked door!", null);
 			break;
 		case CHUCK_NORRIS:

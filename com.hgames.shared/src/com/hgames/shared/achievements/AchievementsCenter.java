@@ -1,7 +1,8 @@
 package com.hgames.shared.achievements;
 
-import com.hgames.shared.persistent.HProperties;
-import com.hgames.shared.persistent.IPlatformHandler;
+import java.util.EnumSet;
+
+import com.hgames.shared.Future;
 
 /**
  * @author smelC
@@ -18,47 +19,18 @@ public interface AchievementsCenter {
 	 */
 	public void recordAchievement(Achievement a);
 
-	public void setHandler(/* @Nullable */ AchievementsRecordingHandler handler);
+	/**
+	 * @return {@code true} if {@link #getAchievedAchievements()} can return
+	 *         something non-null inside the future.
+	 */
+	public boolean supportsGetAchievedAchievements();
 
 	/**
-	 * A very partial implementation.
-	 * 
-	 * @author smelC
+	 * @return The achievements achieved already. May contain {@code null} as a
+	 *         value if {@link #supportsGetAchievedAchievements()} doesn't hold.
 	 */
-	public static abstract class Impl implements AchievementsCenter {
+	public Future<EnumSet<Achievement>> getAchievedAchievements();
 
-		protected final IPlatformHandler iph;
+	public void setHandler(/* @Nullable */ AchievementsRecordingHandler handler);
 
-		protected Impl(IPlatformHandler iph) {
-			this.iph = iph;
-		}
-
-		/**
-		 * @param a
-		 * @return {@code null} if it wasn't added, otherwise where it was
-		 *         added.
-		 */
-		protected HProperties addAchievementToRuntime(Achievement a) {
-			final HProperties props = iph.getAchievements();
-			if (props == null)
-				return null;
-			final String key = a.getPropertyKey();
-			if (props.containsKey(key)) {
-				final String value = props.getProperty(key);
-				final String TRUE = String.valueOf(true);
-				if (TRUE.equals(value))
-					/* Was there already */
-					return null;
-				else {
-					/* Something else was there, change it */
-					props.setProperty(key, TRUE);
-					return null;
-				}
-			} else {
-				props.setProperty(key, String.valueOf(true));
-				return props;
-			}
-		}
-
-	}
 }
