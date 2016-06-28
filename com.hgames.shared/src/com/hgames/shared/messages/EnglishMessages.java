@@ -194,7 +194,7 @@ public class EnglishMessages implements IMessages {
 		case REACH_DEPTH_7:
 		case REACH_DEPTH_8:
 		case REACH_DEPTH_9:
-			return "Reach the dungeon depth " + a.depth();
+			return "Reach the dungeon's depth " + a.depth();
 		}
 		throw Utils.newUnmatchedISE(a);
 	}

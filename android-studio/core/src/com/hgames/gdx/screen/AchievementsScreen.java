@@ -16,11 +16,14 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.hgames.gdx.HAssetManager;
+import com.hgames.gdx.input.ScrollPaneInputListener;
 import com.hgames.gdx.panel.ConcreteTextPanel;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.achievements.Achievement.AchievementDifficulty;
-import com.hgames.shared.color.HColorCenter;
+
+import squidpony.squidgrid.gui.gdx.UIUtil;
+import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 
 /**
  * @author smelC
@@ -50,10 +53,8 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 		final BitmapFont subtitleFont = getSubTitleFont();
 		final BitmapFont textFont = getTextFont();
 
-		final HColorCenter<Color> hcc = getColorCenter();
 		final Color black = colorCenter.getBlack();
 		final Color grey = colorCenter.get(50, 50, 50);
-		final Color lightGrey = colorCenter.get(150, 150, 150);
 		final Color white = colorCenter.getWhite();
 
 		final ShapeRenderer sr = new ShapeRenderer();
@@ -110,15 +111,11 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 					sr.setColor(black);
 					sr.rect(x, y - borderSize + textDescent, internalWidth, 1);
 					sr.rect(x, topy, internalWidth, 1);
-					// UIUtil.drawMarginsAround(sr, x, y, internalWidth,
-					// getHeight(), borderSize, titleColor,
-					// CornerStyle.ROUNDED, 1, 1);
 					sr.end();
 					batch.begin();
 				}
 			};
 			final boolean achieved = achieveds.contains(a);
-			final Color mean = hcc.mean(lightGrey, titleColor);
 			final Label title = new Label(global.messages.achievementBrief(a),
 					new Label.LabelStyle(subtitleFont, achieved ? titleColor : grey));
 			title.setWidth(internalWidth - (borderSize * 2));
@@ -145,8 +142,10 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 		// scrollPane.setX(borderSize);
 		scrollPane.setForceScroll(false, true);
 		scrollPane.setFadeScrollBars(false);
-
+		scrollPane.addListener(new ScrollPaneInputListener(scrollPane));
 		scrollPane.addListener(new InputListener() {
+
+			private boolean first = true;
 
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
@@ -159,23 +158,27 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 				dispose();
 			}
 
-			// @Override
-			// public boolean keyDown(InputEvent event, int keycode) {
-			// /* Wanna receive touch up */
-			// return true;
-			// }
-			//
-			// @Override
-			// public boolean keyUp(InputEvent event, int keycode) {
-			// return super.keyUp(event, keycode);
-			// }
-			//
-			// @Override
-			// public boolean keyTyped(InputEvent event, char character) {
-			// dispose();
-			// return true;
-			// }
+			@Override
+			public boolean keyDown(InputEvent event, int keycode) {
+				/* Wanna receive keyUp */
+				return true;
+			}
 
+			@Override
+			public boolean keyUp(InputEvent event, int keycode) {
+				if (first) {
+					first = false;
+					return false;
+				}
+				final YMoveKind d = UIUtil.YMoveKind.of(keycode, true);
+				if (d != null)
+					/* Handled by ScrollPaneInputListener */
+					return false;
+				else {
+					dispose();
+					return true;
+				}
+			}
 		});
 
 		stage = buildStage();
