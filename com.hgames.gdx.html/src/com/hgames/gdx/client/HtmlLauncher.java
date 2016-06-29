@@ -138,7 +138,14 @@ public class HtmlLauncher extends GwtApplication {
 		}
 
 		@Override
-		public GdxGameJolt buildGdxGameJolt(String gjUserName, String gjToken) {
+		public /* @Nullable */ GdxGameJolt buildGdxGameJolt(String[] commandLine) {
+			final String gjUserName = com.google.gwt.user.client.Window.Location
+					.getParameter("gjapi_username");
+			if (gjUserName == null)
+				return null;
+			final String gjToken = com.google.gwt.user.client.Window.Location.getParameter("gjapi_token");
+			if (gjToken == null)
+				return null;
 			return new GwtGdxGameJolt(getGameGameJoltID(), getGameJoltKey(), gjUserName, gjToken, null);
 		}
 

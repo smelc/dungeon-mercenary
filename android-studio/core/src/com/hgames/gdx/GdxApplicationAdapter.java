@@ -6,7 +6,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.color.ColorCenter;
-import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.requests.AuthRequest;
 import com.hgames.gdx.gamejolt.requests.OpenSessionRequest;
 import com.hgames.gdx.gamejolt.requests.PingSessionRequest;
@@ -97,7 +96,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		if (0 < commandLine.length)
 			Global.log(Tags.LIFE_CYCLE, "Command line parameters: " + Utils.toString(commandLine), false);
 
-		ipd.setGameJoltAPI(parseCommandLine(commandLine));
+		ipd.setGameJoltAPI(ipd.buildGdxGameJolt(commandLine));
 	}
 
 	@Override
@@ -292,32 +291,6 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			assert Utils.isEven(sz);
 			return ipb.adjustCellSize(sz);
 		}
-	}
-
-	private /* @Nullbale */ GdxGameJolt parseCommandLine(String[] commandLine) {
-		if (commandLine.length < 2)
-			return null;
-
-		String gjUserName = null;
-		String gjToken = null;
-
-		/* gjapi_username=NAME gjapi_token=TOKEN */
-		for (int i = 0; i < commandLine.length; i++) {
-			final String arg = commandLine[i];
-			if (arg.startsWith("gjapi_username="))
-				gjUserName = arg.substring("gjapi_username=".length());
-			else if (arg.startsWith("gjapi_token="))
-				gjToken = arg.substring("gjapi_token=".length());
-		}
-
-		if (gjUserName != null && !gjUserName.isEmpty() && gjToken != null && !gjToken.isEmpty()) {
-			Global.log(Tags.GAMEJOLT, "Recognizing GameJolt's credentials: gjapi_username=" + gjUserName
-					+ " gjapi_token=" + gjToken, false);
-			return ipd.buildGdxGameJolt(gjUserName, gjToken);
-
-		}
-
-		return null;
 	}
 
 }

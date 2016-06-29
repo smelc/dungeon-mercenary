@@ -28,7 +28,7 @@ public interface IPlatformDependent extends IPlatformHandler {
 
 	public boolean hasSave();
 
-	public GdxGameJolt buildGdxGameJolt(String gjUserName, String gjToken);
+	public GdxGameJolt buildGdxGameJolt(String[] commandLine);
 
 	public AchievementsCenter getAchievementsCenter();
 

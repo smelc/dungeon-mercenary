@@ -37,8 +37,29 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 	}
 
 	@Override
-	public GdxGameJolt buildGdxGameJolt(String gjUserName, String gjToken) {
-		return new NonGwtGdxGameJolt(getGameGameJoltID(), getGameJoltKey(), gjUserName, gjToken, null);
+	public GdxGameJolt buildGdxGameJolt(String[] commandLine) {
+		if (commandLine.length < 2)
+			return null;
+
+		String gjUserName = null;
+		String gjToken = null;
+
+		/* gjapi_username=NAME gjapi_token=TOKEN */
+		for (int i = 0; i < commandLine.length; i++) {
+			final String arg = commandLine[i];
+			if (arg.startsWith("gjapi_username="))
+				gjUserName = arg.substring("gjapi_username=".length());
+			else if (arg.startsWith("gjapi_token="))
+				gjToken = arg.substring("gjapi_token=".length());
+		}
+
+		if (gjUserName != null && !gjUserName.isEmpty() && gjToken != null && !gjToken.isEmpty()) {
+			Global.log(Tags.GAMEJOLT, "Recognizing GameJolt's credentials: gjapi_username=" + gjUserName
+					+ " gjapi_token=" + gjToken, false);
+			return new NonGwtGdxGameJolt(getGameGameJoltID(), getGameJoltKey(), gjUserName, gjToken, null);
+		}
+
+		return null;
 	}
 
 	@SuppressWarnings("resource")
