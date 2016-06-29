@@ -127,15 +127,19 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String achievements(AchievementDifficulty difficulty) {
+		return difficulty(difficulty) + " Achievements";
+	}
+
+	private String difficulty(AchievementDifficulty difficulty) {
 		switch (difficulty) {
 		case BRONZE:
-			return "Bronze Achievements";
+			return "Bronze";
 		case SILVER:
-			return "Silver Achievements";
+			return "Silver";
 		case GOLD:
-			return "Gold Achievements";
+			return "Gold";
 		case PLATINUM:
-			return "Platinum Achievements";
+			return "Platinum";
 		}
 		throw Utils.newUnmatchedISE(difficulty);
 	}
@@ -167,7 +171,7 @@ public class EnglishMessages implements IMessages {
 		case REACH_DEPTH_7:
 		case REACH_DEPTH_8:
 		case REACH_DEPTH_9:
-			return "Reach Depth " + a.depth();
+			return difficulty(a.getDifficulty()) + " Mercenary " + a.depth();
 		}
 		throw Utils.newUnmatchedISE(a);
 	}

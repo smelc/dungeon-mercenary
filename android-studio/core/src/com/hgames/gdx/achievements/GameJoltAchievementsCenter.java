@@ -115,25 +115,34 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 	private String achievementToTrophyID(Achievement a) {
 		/* Put me in the same order as the other method */
 		switch (a) {
-		case CHUCK_NORRIS:
-			return "60592";
 		case REACH_DEPTH_2:
 			return "60593";
+		case REACH_DEPTH_3:
+			return "61194";
+		case REACH_DEPTH_4:
+			return "61195";
+		case REACH_DEPTH_5:
+			return "61196";
 		case REACH_DEPTH_6:
 			return "59133";
+		case REACH_DEPTH_7:
+			return "61198";
+		case REACH_DEPTH_8:
+			return "61199";
+		case REACH_DEPTH_9:
+			return "61200";
+		case REACH_DEPTH_10:
+			return "61201";
+		case CHUCK_NORRIS:
+			return "60592";
 		case DWARF_DOOR_KNOCK:
 			return "60619";
 		case FRODO:
+			return "61202";
 		case GIMLI:
+			return "61203";
 		case PERMANENTLY_TELEPATHIC:
-		case REACH_DEPTH_10:
-		case REACH_DEPTH_3:
-		case REACH_DEPTH_4:
-		case REACH_DEPTH_5:
-		case REACH_DEPTH_7:
-		case REACH_DEPTH_8:
-		case REACH_DEPTH_9:
-			break;
+			return "61204";
 		}
 		Global.log(Tags.ACHIEVEMENTS, "Achievement has no GameJolt identifier: " + a, true);
 		return null;
@@ -146,10 +155,30 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 			return Achievement.CHUCK_NORRIS;
 		else if (s.equals("60619"))
 			return Achievement.DWARF_DOOR_KNOCK;
+		else if (s.equals("61202"))
+			return Achievement.FRODO;
+		else if (s.equals("61203"))
+			return Achievement.GIMLI;
+		else if (s.equals("61204"))
+			return Achievement.PERMANENTLY_TELEPATHIC;
 		else if (s.equals("60593"))
 			return Achievement.REACH_DEPTH_2;
+		else if (s.equals("61194"))
+			return Achievement.REACH_DEPTH_3;
+		else if (s.equals("61195"))
+			return Achievement.REACH_DEPTH_4;
+		else if (s.equals("61196"))
+			return Achievement.REACH_DEPTH_5;
 		else if (s.equals("59133"))
 			return Achievement.REACH_DEPTH_6;
+		else if (s.equals("61198"))
+			return Achievement.REACH_DEPTH_7;
+		else if (s.equals("61199"))
+			return Achievement.REACH_DEPTH_8;
+		else if (s.equals("61200"))
+			return Achievement.REACH_DEPTH_9;
+		else if (s.equals("61201"))
+			return Achievement.REACH_DEPTH_10;
 		Global.log(Tags.ACHIEVEMENTS, "GameJolt identifier isn't mapped to an achievement: " + s, true);
 		return null;
 	}
