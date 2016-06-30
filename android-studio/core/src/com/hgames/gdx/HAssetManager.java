@@ -7,9 +7,12 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.SpriteDrawable;
+import com.hgames.shared.Global;
 import com.hgames.shared.TextureNameProvider;
 import com.hgames.shared.TextureNameProvider.ScrollBarKind;
 import com.hgames.shared.Utils;
+
+import squidpony.SquidTags;
 
 /**
  * @author smelC
@@ -42,29 +45,30 @@ public class HAssetManager extends AssetManager {
 
 	/**
 	 * @param cellHeight
-	 *            A valid font size.
-	 * @return The serif font for {@code cellHeight}
-	 */
-	public BitmapFont getSerifFont(int cellHeight) {
-		final String fontname = "libertinage-" + cellHeight + ".fnt";
-		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname,
-				BitmapFont.class);
-		load(descriptor);
-		finishLoading();
-		return get(descriptor);
-	}
-
-	/**
-	 * @param cellHeight
 	 *            A possibly invalid font size.
+	 * @param shouldBeExact
+	 *            {@code true} if {@code cellHeight} shouldn't need any
+	 *            correction.
 	 * @return The serif font that closely matches {@code cellHeight}
 	 */
-	public BitmapFont getSerifFontSafely(int cellHeight) {
-		if (cellHeight < HPanelBuilder.SMALLEST_FONT_SZ)
-			return getSerifFont(HPanelBuilder.SMALLEST_FONT_SZ);
-		else if (HPanelBuilder.LARGEST_FONT_SZ < cellHeight)
-			return getSerifFont(HPanelBuilder.LARGEST_FONT_SZ);
-		return getSerifFont(cellHeight + (cellHeight % 2 == 0 ? 0 : 1));
+	public BitmapFont getSerifFont(int cellHeight, boolean shouldBeExact) {
+		final BitmapFont result;
+		final boolean correction;
+		if (cellHeight < HPanelBuilder.SMALLEST_FONT_SZ) {
+			correction = true;
+			result = getSerifFontUnsafely(HPanelBuilder.SMALLEST_FONT_SZ);
+		} else if (HPanelBuilder.LARGEST_FONT_SZ < cellHeight) {
+			correction = true;
+			result = getSerifFontUnsafely(HPanelBuilder.LARGEST_FONT_SZ);
+		} else {
+			correction = cellHeight % 2 != 0;
+			result = getSerifFontUnsafely(cellHeight + (correction ? 1 : 0));
+		}
+		if (correction && shouldBeExact) {
+			Global.log(SquidTags.LAYOUT, "Font size shouldn't need any correction: " + cellHeight
+					+ ", but a correction was needed. This should be harmless.", true);
+		}
+		return result;
 	}
 
 	protected String textureKindToAssetName(TextureKind tk) {
@@ -81,6 +85,20 @@ public class HAssetManager extends AssetManager {
 			return tnp.getScrollKnob(ScrollBarKind.VERTICAL);
 		}
 		throw Utils.newUnmatchedISE(tk);
+	}
+
+	/**
+	 * @param cellHeight
+	 *            A valid font size.
+	 * @return The serif font for {@code cellHeight}
+	 */
+	private BitmapFont getSerifFontUnsafely(int cellHeight) {
+		final String fontname = "libertinage-" + cellHeight + ".fnt";
+		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname,
+				BitmapFont.class);
+		load(descriptor);
+		finishLoading();
+		return get(descriptor);
 	}
 
 }

@@ -114,7 +114,9 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 				if (bgColor != null) {
 					batch.end();
 					/* Draw the background */
+					final Matrix4 m = batch.getTransformMatrix();
 					final ShapeRenderer sr = getRenderer();
+					sr.setTransformMatrix(m);
 					UIUtil.drawRectangle(sr, group.getX(), group.getY(), group.getWidth(), group.getHeight(),
 							ShapeType.Filled, bgColor);
 					batch.begin();
@@ -153,16 +155,13 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 			addButton(ics);
 	}
 
-	/**
-	 * Sets the font in a "smart" manner, because it sets {@link #yMarginOffset}
-	 * accordingly.
-	 * 
-	 * @param font
-	 */
 	public void setFont(BitmapFont font) {
 		this.font = font;
 	}
 
+	/**
+	 * This method MUST be called before drawing.
+	 */
 	public void prepare() {
 		if (font == null)
 			throw new IllegalStateException(
@@ -180,7 +179,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 			final int fbuttonIndex = buttonIndex;
 			/* This handles creation of bindings */
 			final String text = computeText(buttonIndex, button);
-			final TextButton a = new TextButton(text, buildTextButtonStyle()) {
+			final TextButton a = new TextButton(text, new TextButtonStyle(null, null, null, font)) {
 				@Override
 				public void draw(Batch batch, float parentAlpha) {
 					final Matrix4 m = batch.getTransformMatrix();
@@ -190,7 +189,8 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 						sr.setTransformMatrix(m);
 						sr.begin(ShapeType.Filled);
 						sr.setColor(insideButtonBGColor);
-						UIUtil.drawRectangle(sr, getX(), getY() + yMarginOffset, getWidth(), getHeight(),
+						/* Without the +1, there's a one pixel gap O_o */
+						UIUtil.drawRectangle(sr, getX(), getY(), getWidth(), getHeight() + 1,
 								ShapeType.Filled, insideButtonBGColor);
 						sr.end();
 					}
@@ -448,10 +448,6 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 		return result;
 	}
 
-	protected TextButtonStyle buildTextButtonStyle() {
-		return new TextButtonStyle(null, null, null, font);
-	}
-
 	protected void doLayout() {
 		final float width = group.getWidth();
 
@@ -462,7 +458,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 		final float height = group.getHeight();
 
 		final int nbb = buttons.size();
-		float requiredHeight = nbb * getFontHeight();
+		float requiredHeight = nbb * font.getLineHeight();
 		requiredHeight += buttonMargin * 2 * nbb;
 
 		final float pad;
@@ -483,8 +479,8 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 		final ShapeRenderer sr = getRenderer();
 		if (transformMatrix != null)
 			sr.setTransformMatrix(transformMatrix);
-		UIUtil.drawMarginsAround(sr, a.getX(), a.getY() + yMarginOffset, a.getWidth(), a.getHeight(),
-				buttonMargin, color, cornerStyle, 1f, 1f);
+		UIUtil.drawMarginsAround(sr, a.getX(), a.getY(), a.getWidth(), a.getHeight(), buttonMargin, color,
+				cornerStyle, 1f, 1f);
 	}
 
 	protected boolean canBeShortcut(char c) {
@@ -533,10 +529,6 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 			current += inc;
 		}
 		return -1;
-	}
-
-	protected float getFontHeight() {
-		return font.getLineHeight();
 	}
 
 	protected ShapeRenderer buildRenderer() {

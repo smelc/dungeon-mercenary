@@ -36,6 +36,11 @@ public interface IRace extends Serializable {
 	public int getDashDistance();
 
 	/**
+	 * @return The throwing distance of members of this race.
+	 */
+	public int getThrowDistance();
+
+	/**
 	 * @return The accuracy to hit.
 	 */
 	public int getAccuracy();
@@ -129,6 +134,11 @@ public interface IRace extends Serializable {
 		@Override
 		public int getDashDistance() {
 			return dashDistance;
+		}
+
+		@Override
+		public int getThrowDistance() {
+			return 16;
 		}
 
 		@Override

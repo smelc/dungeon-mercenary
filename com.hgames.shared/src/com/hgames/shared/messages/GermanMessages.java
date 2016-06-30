@@ -1732,6 +1732,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		switch (bak) {
 			case ACTIVATE:
 				return "Aktivieren";
+			case THROW:
+				return super.presentBombActionKind(bak);
 			case DROP:
 				return "Fallen lassen";
 		}

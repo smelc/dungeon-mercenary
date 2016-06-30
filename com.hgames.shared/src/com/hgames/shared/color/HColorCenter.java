@@ -117,6 +117,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 	public T getPanelWarningBorderColor();
 
+	public T getThrowEndColor();
+
 	/**
 	 * @return A red-like color, used in the info panel.
 	 */
@@ -175,6 +177,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T actionPanelBackgroundColor;
 
 		protected final T messagesRedish;
+		protected final T throwEndColor;
 
 		protected final T item;
 
@@ -220,6 +223,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.actionPanelBackgroundColor = get(35, 35, 35, 230);
 
 			this.messagesRedish = get(IColor.Impl.MESSAGES_REDISH);
+			this.throwEndColor = get(255, 148, 0);
 
 			this.leader = get(163, 0, 0);
 
@@ -440,6 +444,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public T getPanelWarningBorderColor() {
 			return get(255, 177, 0);
+		}
+
+		@Override
+		public T getThrowEndColor() {
+			return throwEndColor;
 		}
 
 		@Override

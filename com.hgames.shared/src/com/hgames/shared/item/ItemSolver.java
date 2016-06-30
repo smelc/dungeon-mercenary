@@ -46,6 +46,10 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		}
 	}
 
+	public void startThrow() {
+		game.toggleThrowMode(true);
+	}
+
 	private void drop0() {
 		final Level<?> level = ae.getLevel();
 		if (level == null)

@@ -3,10 +3,13 @@ package com.hgames.shared.level;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IStackedGridElements;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -15,6 +18,67 @@ import squidpony.squidmath.Coord;
  * @author smelC
  */
 public class LevelUtils {
+
+	/**
+	 * @param element
+	 * @param distance
+	 * @param visible
+	 *            Whether the returned element must be visible from
+	 *            {@code element}.
+	 * @return The closest enemy of {@code element}, that is within
+	 *         {@code distance} and is {@code visible} (if set). Or {@code null}
+	 *         if not found.
+	 */
+	public static IAnimateElement findClosestEnemy(IAnimateElement element, int distance, boolean visible) {
+		final Level<?> level = element.getLevel();
+		if (level == null) {
+			Global.errLog(Tags.GAME, "Requesting closest enemy of " + element + ", but it has no Level");
+			return null;
+		}
+		final Coord ecoord = element.toCoord();
+		final Set<Coord> enemies = level.getEnemiesOf(element.getTeam());
+		double minDistance = Double.MAX_VALUE;
+		Coord atMinDistance = null;
+		for (Coord enemy : enemies) {
+			final double local = enemy.distance(ecoord);
+			if (visible && (!hasLOS(level, element, enemy) || animateElementIsHidden(level, enemy)))
+				continue;
+			if (local < minDistance) {
+				minDistance = local;
+				atMinDistance = enemy;
+			}
+		}
+		if (atMinDistance == null)
+			/* Not found */
+			return null;
+		else {
+			if (level.grid.isInGrid(atMinDistance)) {
+				final IStackedGridElements sge = level.grid.map[atMinDistance.x][atMinDistance.y];
+				switch (sge.getKind()) {
+				case STACKABLE:
+					final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+					final IAnimateElement rider = stack.getRider();
+					if (rider != null)
+						return rider;
+					final IAnimateElement walker = stack.getWalker();
+					if (walker != null)
+						return walker;
+					Global.errLog(Tags.GAME, "There should be an animate element at " + atMinDistance.x + ","
+							+ atMinDistance.y + ", but there's no one there.");
+					return null;
+				case WALL:
+					Global.errLog(Tags.GAME, "There should be an animate element at " + atMinDistance.x + ","
+							+ atMinDistance.y + ", but there's a wall there.");
+					return null;
+				}
+				throw Utils.newUnmatchedISE(sge.getKind());
+			} else {
+				Global.errLog(Tags.GAME, "There should be an animate element at " + atMinDistance.x + ","
+						+ atMinDistance.y + ", but it Level-OOB.");
+				return null;
+			}
+		}
+	}
 
 	/**
 	 * @return The dominant position of {@code elements} within the grid, when
@@ -44,6 +108,30 @@ public class LevelUtils {
 		return result == null ? Direction.NONE : result;
 	}
 
+	/**
+	 * @param level
+	 * @param viewer
+	 * @param target
+	 */
+	public static boolean hasLOS(Level<?> level, IAnimateElement viewer, Coord target) {
+		assert level == viewer.getLevel();
+
+		if (viewer.isPlayer()) {
+			/* Try to use cached data */
+			final Boolean b = level.visibleByPlayersFOV(target);
+			if (b != null)
+				return b;
+			/* Fallback */
+		}
+
+		final double sightDistance = viewer.getRace().getSightDistance();
+		if (!viewer.getAttributes().clairvoyant && sightDistance < viewer.toCoord().distance(target))
+			/* Too far */
+			return false;
+		else
+			return level.grid.calculateLOS(viewer, target);
+	}
+
 	private static Direction getDominantDirection(boolean horizontal, int bound, int xory) {
 		if (xory < (bound / 3))
 			return horizontal ? Direction.LEFT : Direction.UP;
@@ -63,6 +151,25 @@ public class LevelUtils {
 				result = next.getKey();
 		}
 		return result;
+	}
+
+	private static boolean animateElementIsHidden(Level<?> level, Coord c) {
+		final IStackedGridElements sge = level.grid.map[c.x][c.y];
+		switch (sge.getKind()) {
+		case STACKABLE:
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+			final IAnimateElement rider = stack.getRider();
+			final IAnimateElement walker = stack.getWalker();
+			final boolean rninja = rider != null && rider.getMonsterKind().isNinja()
+					&& !rider.getAttributes().discovered;
+			final boolean wninja = walker != null && walker.getMonsterKind().isNinja()
+					&& !walker.getAttributes().discovered;
+			return rninja && wninja;
+		case WALL:
+			assert false;
+			return false;
+		}
+		throw Utils.newUnmatchedISE(sge.getKind());
 	}
 
 }

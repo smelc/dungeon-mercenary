@@ -51,6 +51,9 @@ public class BombSolver<U> extends ItemSolver<U, Bomb> {
 				game.writeInInfoPanel(game.getGlobal().messages.cannotDrop(item.getItemKind(), true), null);
 			}
 			return;
+		case THROW:
+			super.startThrow();
+			return;
 		case DROP:
 			super.drop();
 			return;

@@ -175,6 +175,18 @@ public class Utils {
 		return result;
 	}
 
+	public static <E> void pourInto(E[] src, E[] dst) {
+		final int max = Math.min(src.length, dst.length);
+		for (int i = 0; i < max; i++)
+			dst[i] = src[i];
+	}
+
+	public static <E> void pourInto(Queue<E> src, E[] dst) {
+		int i = 0;
+		while (!src.isEmpty() && i < dst.length)
+			dst[i++] = src.poll();
+	}
+
 	public static int size(Iterable<?> it) {
 		int result = 0;
 		final Iterator<?> iterator = it.iterator();

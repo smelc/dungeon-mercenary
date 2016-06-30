@@ -86,6 +86,8 @@ public interface IMessages {
 
 	public String cancel();
 
+	public String cancelThrow();
+
 	public String activate();
 
 	public String description();

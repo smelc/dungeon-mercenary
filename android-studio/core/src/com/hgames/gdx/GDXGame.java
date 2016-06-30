@@ -1,6 +1,7 @@
 package com.hgames.gdx;
 
 import java.util.HashSet;
+import java.util.Queue;
 import java.util.Set;
 
 import com.badlogic.gdx.Gdx;
@@ -13,10 +14,13 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.input.GestureDetector.GestureListener;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.hgames.gdx.actor.ConcreteHButton;
+import com.hgames.gdx.actor.HButton;
 import com.hgames.gdx.input.GameGestureListener;
 import com.hgames.gdx.input.HInputListener;
 import com.hgames.gdx.input.MapInputListener;
@@ -31,6 +35,7 @@ import com.hgames.shared.KeysInterpretation;
 import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
+import com.hgames.shared.ThrowMode;
 import com.hgames.shared.TryMoveResult;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.AchievementsCenter;
@@ -39,6 +44,7 @@ import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.level.LevelUtils;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.HProperties;
@@ -55,9 +61,9 @@ import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.Filters;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
-import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
+import squidpony.squidmath.Bresenham;
 import squidpony.squidmath.Coord;
 
 /**
@@ -93,9 +99,13 @@ public final class GDXGame extends Game<Color> {
 	@SuppressWarnings("hiding")
 	protected/* @Nullable */StatusPanel<Color> statusPanel;
 
-	protected InputProcessor inputProcessor;
+	public InputProcessor inputProcessor;
+
+	public final GdxGameUtils gdxUtils = new GdxGameUtils(this);
 
 	protected final MenusManager menus;
+
+	protected transient /* @Nullable */ GdxThrowMode gdxThrowMode;
 
 	protected double perlinCounter = 0d;
 
@@ -159,17 +169,13 @@ public final class GDXGame extends Game<Color> {
 		requestRendering();
 	}
 
-	private void clearScreen() {
-		Gdx.gl.glClearColor(0, 0, 0, 1);
-		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-	}
-
 	/**
 	 * @param delta
 	 *            The time in seconds since the last render.
 	 */
 	public void render(float delta) {
-		clearScreen();
+		Gdx.gl.glClearColor(0, 0, 0, 1);
+		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
 		/* Special cases */
 		if (!pendingAnimations.isEmpty()) {
@@ -273,10 +279,6 @@ public final class GDXGame extends Game<Color> {
 		gameScreen.dispose();
 	}
 
-	public InputProcessor getInputProcessor() {
-		return inputProcessor;
-	}
-
 	public Stage getStage() {
 		return stage;
 	}
@@ -366,6 +368,120 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
+	public void toggleThrowMode(boolean goOrReturn) {
+		if (goOrReturn) {
+			if (gdxThrowMode != null) {
+				Global.log(Tags.INPUT, "Requiring to " + (goOrReturn ? "go" : "leave")
+						+ " the 'throw' mode, but the game is in this mode already", true);
+				return;
+			}
+		} else {
+			if ((gdxThrowMode == null) != (throwMode == null))
+				Global.log(Tags.GAME, "gdxThrowMode <-> throwMode mismatch", true);
+		}
+
+		if (goOrReturn && !isPlayerTurn()) {
+			Global.log(Tags.GAME,
+					"Requiring to go into 'throw' mode, but it isn't the turn of a player! Not doing it.",
+					true);
+			return;
+		}
+
+		/* Useful, because we receive useless toggleOFF events */
+		final boolean update;
+
+		if (goOrReturn) {
+			assert throwMode == null;
+			this.throwMode = new ThrowMode();
+
+			/* Show throwing path */
+			final IAnimateElement player = getPlayerWhoseTurnIsNext();
+			final IAnimateElement closestEnemy = LevelUtils.findClosestEnemy(player,
+					(int) Math.round(player.getRace().getSightDistance()), true);
+			if (closestEnemy != null) {
+				final Queue<Coord> line = Bresenham.line2D(player.toCoord(), closestEnemy.toCoord());
+				if (!line.isEmpty())
+					throwMode.set(player, line);
+			}
+
+			/* Replace the info panel by a Cancel button */
+			stage.getActors().removeValue(infoPanel, true);
+			/* Close item menu */
+			menus.closeAnyMenu();
+
+			final IColoredString<Color> text = IColoredString.Impl
+					.<Color> create(global.messages.cancelThrow());
+
+			final int cellSize = sizeManager.cellHeight;
+			final HButton<Color> master = new ConcreteHButton(colorCenter, text, null, cellSize) {
+				@Override
+				protected void selected() {
+					GDXGame.this.toggleThrowMode(false);
+				}
+			};
+			master.setFont(gameScreen.getAssetManager()
+					.getSerifFont(MathUtils.round(infoPanel.getHeight()) - (master.marginSize * 4), false));
+			master.prepare();
+			final float width = master.getWidth();
+			final float height = master.getHeight();
+			final float ipy = infoPanel.getY();
+			master.setPosition((sizeManager.screenWidth - width) / 2,
+					ipy + (Math.max(0, infoPanel.getHeight() - height)));
+			// final ConcreteTextMenu menu = new
+			// ConcreteTextMenu(getPanelBuilder(), colorCenter,
+			// infoPanel.getWidth(), infoPanel.getHeight()) {
+			// @Override
+			// protected void selectedButton(int idx) {
+			// if (idx == 0)
+			// cancel();
+			// else
+			// Global.errLog(Tags.INPUT,
+			// "Unrecognized button index in top-level 'cancel' menu: " + idx);
+			// }
+			//
+			// @Override
+			// protected void cancel() {
+			// GDXGame.this.toggleThrowMode(false);
+			// }
+			// };
+			//
+			// // menu.insideButtonBGColor = null;
+			// // menu.buttonsMarginColor = null;
+			// menu.addButton(IColoredString.Impl.<Color>
+			// create(global.messages.cancelThrow()));
+			// menu.setMainFont(getSerifFont(SerifFontUser.CANCEL_THROW_MENU),
+			// sizeManager.cellHeight);
+			// /* Deactivate key shortcut */
+			// menu.shortcutCharacterColor = null;
+			// menu.prepare();
+			//
+			// final Actor master = menu.getMasterGroup();
+			// master.setPosition(infoPanel.getX(), infoPanel.getY());
+			stage.addActor(master);
+
+			gdxThrowMode = new GdxThrowMode(master);
+
+			update = true;
+		} else {
+			/* Replace the Cancel button by the info panel */
+			update = gdxThrowMode != null || throwMode != null;
+			if (update) {
+				stage.getActors().removeValue(gdxThrowMode.cancelMenu, true);
+				stage.getActors().add(infoPanel);
+				throwMode = null;
+				gdxThrowMode = null;
+			}
+		}
+
+		if (update) {
+			/* Show/hide throwing path */
+			putMapsForPlayers(true);
+			/* Update accordingly */
+			requestRendering();
+		}
+	}
+
+	@Override
 	public final boolean hasFontForCellOfSize(int cellSize) {
 		return getPanelBuilder().hasFontForCellOfSize(cellSize);
 	}
@@ -417,6 +533,9 @@ public final class GDXGame extends Game<Color> {
 	private void handleDisplayChange(SizeManager novel) {
 		/* To repaint everything black */
 		requestRendering();
+
+		/* Remove 'throw' mode if any */
+		toggleThrowMode(false);
 
 		/* Cleanup existing state */
 		stage.dispose();
@@ -505,21 +624,13 @@ public final class GDXGame extends Game<Color> {
 
 	public BitmapFont getSerifFont(SerifFontUser sfu) {
 		final int cellHeight = sizeManager.cellHeight;
+		final HAssetManager ham = gameScreen.getAssetManager();
 		switch (sfu) {
 		case INFO_PANEL:
 		case TEXT_PANEL:
-			return gameScreen.getAssetManager().getSerifFont(cellHeight);
+			return ham.getSerifFont(cellHeight, true);
 		case IN_GAME_MENU:
-			int size = (cellHeight * 4) / 3;
-			assert cellHeight <= size;
-			if (HPanelBuilder.LARGEST_FONT_SZ < size)
-				size = HPanelBuilder.LARGEST_FONT_SZ;
-			else {
-				if (size % 2 != 0)
-					size--;
-			}
-			assert size % 2 == 0;
-			return gameScreen.getAssetManager().getSerifFont(size);
+			return ham.getSerifFont((cellHeight * 4) / 3, false);
 		}
 		throw Utils.newUnmatchedISE(sfu);
 	}
@@ -588,7 +699,7 @@ public final class GDXGame extends Game<Color> {
 		if (0 < sizeManager.topMargin)
 			renderer.rect(0,
 					sizeManager.getInfoPanelBottomLeft().y
-							+ (sizeManager.getInfoPanelVerticallCells(true) * sizeManager.cellHeight),
+							+ (sizeManager.getInfoPanelVerticallCells() * sizeManager.cellHeight),
 					sizeManager.screenWidth, sizeManager.topMargin);
 		if (0 < sizeManager.leftMargin)
 			renderer.rect(0, 0, sizeManager.leftMargin, sizeManager.screenHeight);
@@ -668,21 +779,25 @@ public final class GDXGame extends Game<Color> {
 		}
 
 		{
-			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
-			infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
-
-			infoPanel.setMapListener(hip.getDelegate());
-
-			stage.addActor(infoPanel);
-		}
-
-		{
 			final Coord statusPanelBottomLeft = sizeManager.getStatusPanelBottomLeft();
 			statusPanel.setPosition(statusPanelBottomLeft.x, statusPanelBottomLeft.y);
 
 			statusPanel.setMapListener(hip.getDelegate());
 
 			stage.addActor(statusPanel);
+		}
+
+		{
+			/*
+			 * Done last, to be consistent with toggleThrowMode; even if it
+			 * should not matter
+			 */
+			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
+			infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
+
+			infoPanel.setMapListener(hip.getDelegate());
+
+			stage.addActor(infoPanel);
 		}
 
 		requestRendering();
@@ -699,7 +814,7 @@ public final class GDXGame extends Game<Color> {
 		}
 	}
 
-	private IPanelBuilder getPanelBuilder() {
+	private HPanelBuilder getPanelBuilder() {
 		if (gameScreen == null) {
 			/*
 			 * Should not happen, but harmless (it's just that we aren't using

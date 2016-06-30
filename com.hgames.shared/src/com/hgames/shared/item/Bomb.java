@@ -100,7 +100,7 @@ public interface Bomb extends Item, IAttacker {
 	 */
 	public static enum BombActionKind {
 		/* This order is the one of the corresponding buttons */
-		ACTIVATE, DROP;
+		ACTIVATE, THROW, DROP;
 	}
 
 	/**

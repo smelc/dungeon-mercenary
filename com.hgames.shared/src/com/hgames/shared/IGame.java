@@ -178,6 +178,12 @@ public interface IGame<T> {
 	public boolean hasFontForCellOfSize(int sz);
 
 	/**
+	 * @param goOrReturn
+	 *            Whether to go or to return from the "throw" mode.
+	 */
+	public void toggleThrowMode(boolean goOrReturn);
+
+	/**
 	 * @author smelC
 	 */
 	public static enum ColorFilterKind {

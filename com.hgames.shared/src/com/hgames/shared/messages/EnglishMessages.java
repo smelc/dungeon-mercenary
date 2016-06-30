@@ -219,6 +219,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String cancelThrow() {
+		return "Cancel Throw";
+	}
+
+	@Override
 	public String activate() {
 		return "Activate";
 	}
@@ -1994,6 +1999,8 @@ public class EnglishMessages implements IMessages {
 		switch (bak) {
 		case ACTIVATE:
 			return "Activate";
+		case THROW:
+			return "Throw";
 		case DROP:
 			return "Drop";
 		}

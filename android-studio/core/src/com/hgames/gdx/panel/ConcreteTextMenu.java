@@ -10,6 +10,8 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.hgames.gdx.HPanelBuilder;
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.messages.IMessages;
 
@@ -30,6 +32,8 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 	public /* @Nullable */ BitmapFont helpFont;
 
 	public boolean needsDrawing = true;
+
+	public boolean displayHelp = true;
 
 	public static final boolean mouseInHelp;
 	public static final boolean mouseLeftInHelp;
@@ -67,7 +71,7 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 	 *            The desired height of the menu. Can be negative to indicate
 	 *            that it'll get set later.
 	 */
-	public ConcreteTextMenu(HPanelBuilder hpb, HColorCenter<? extends Color> hcc, int width, int height) {
+	public ConcreteTextMenu(HPanelBuilder hpb, HColorCenter<? extends Color> hcc, float width, float height) {
 		super(null, new GDXMarkup());
 
 		if (0 <= width)
@@ -83,8 +87,16 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 		this.focusColor = hcc.getFocusColor();
 	}
 
+	/**
+	 * Do not forget to call {@link #setMainFont(int)} too!
+	 */
 	@Override
 	public void prepare() {
+		if (buttons.isEmpty()) {
+			Global.log(Tags.MENUS, "Preparing an empty menu. Weird! Did you forget to call addButton{,s} ?",
+					true);
+		}
+
 		super.prepare();
 
 		scrollPane.addListener(new InputListener() {
@@ -105,8 +117,19 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 		this.mainFontSize = cellSize;
 		super.setFont(hpb.serifFontForCellSize(cellSize));
 		this.helpFont = hpb.serifFontForCellSize(getHelpFontSize());
+		this.buttonMargin = getButtonMargin(cellSize);
+	}
 
-		this.buttonMargin = MathUtils.round(cellSize / 4);
+	/**
+	 * Prefer using {@link #setMainFont(int)}, as this method disables the help
+	 * message.
+	 * 
+	 * @param font
+	 * @param cellSize
+	 */
+	public void setMainFont(BitmapFont font, int cellSize) {
+		super.setFont(font);
+		this.buttonMargin = getButtonMargin(cellSize);
 	}
 
 	public float getHelpOffset() {
@@ -114,6 +137,9 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 	}
 
 	public void drawHelpTip(Batch batch, IMessages messages, boolean cancel) {
+		if (helpFont == null || !displayHelp)
+			return;
+
 		final ScrollPane master = getMasterGroup();
 		final float helpOffset = getHelpOffset();
 		batch.begin();
@@ -125,8 +151,11 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 	}
 
 	protected int getHelpFontSize() {
-		if (mainFontSize == 0)
-			throw new IllegalStateException();
+		if (mainFontSize == 0) {
+			Global.log(Tags.INPUT, "Cannot display help, because main font size is missing", true);
+			return -1;
+		}
+
 		int helpFontSize = mainFontSize / 2;
 		if (helpFontSize < HPanelBuilder.SMALLEST_FONT_SZ)
 			helpFontSize = HPanelBuilder.SMALLEST_FONT_SZ;
@@ -149,4 +178,7 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 
 	protected abstract void cancel();
 
+	public static int getButtonMargin(int cellSize) {
+		return MathUtils.round(cellSize / 4);
+	}
 }

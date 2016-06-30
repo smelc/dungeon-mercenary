@@ -234,7 +234,7 @@ public class AnimationsPerformer {
 				application.size());
 
 		for (CoordNDouble entry : application) {
-			final Coord relative = game.absoluteToSquidMapViewPort(entry.c);
+			final Coord relative = game.utils.absoluteToSquidMapViewPort(entry.c);
 			if (relative.x < 0 || relative.y < 0)
 				/* Not visible */
 				continue;

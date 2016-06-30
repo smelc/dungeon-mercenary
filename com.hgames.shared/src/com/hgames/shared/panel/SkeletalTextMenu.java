@@ -82,8 +82,6 @@ public abstract class SkeletalTextMenu<T> {
 	 */
 	public int xspacePadding = 2;
 
-	public float yMarginOffset = 0;
-
 	/** Whether to use 'vim' shortcuts (h/j). */
 	public boolean vimShortcuts = true;
 

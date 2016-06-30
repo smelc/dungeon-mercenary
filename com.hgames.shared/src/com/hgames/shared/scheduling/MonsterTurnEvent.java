@@ -1,5 +1,7 @@
 package com.hgames.shared.scheduling;
 
+import static com.hgames.shared.level.LevelUtils.hasLOS;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -37,7 +39,6 @@ import com.hgames.shared.team.Team;
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.LOS;
-import squidpony.squidgrid.Radius;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
@@ -636,7 +637,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			final PriorityQueue<TargetAndDistance> queue = new PriorityQueue<TargetAndDistance>(1,
 					TargetAndDistance.COMP);
 			for (IAnimateElement player : game.getPlayers(true))
-				queue.add(new TargetAndDistance(player, distance(start, player.toCoord())));
+				queue.add(new TargetAndDistance(player, start.distance(player.toCoord())));
 			final TargetAndDistance td = queue.poll();
 			return td == null ? null : td.target;
 		}
@@ -735,7 +736,8 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		final IAnimateElement chosen = chooseFreshHuntingTarget0(level);
 		if (chosen == null)
 			return null;
-		return hasLOS(level, monster, chosen.toCoord()) ? chosen : null;
+		else
+			return hasLOS(level, monster, chosen.toCoord()) ? chosen : null;
 	}
 
 	private/* @Nullable */Coord chooseFreshGuardingTarget(Level<?> level) {
@@ -862,15 +864,6 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		return "Turn of " + monster;
 	}
 
-	private static boolean hasLOS(Level<?> level, IAnimateElement viewer, Coord target) {
-		final double sightDistance = viewer.getRace().getSightDistance();
-		if (!viewer.getAttributes().clairvoyant && sightDistance < distance(viewer.toCoord(), target))
-			/* Too far */
-			return false;
-
-		return level.grid.calculateLOS(viewer, target);
-	}
-
 	private /* @Nullable */ IAnimateElement getHuntingTarget(/* @Nullable */ IGroup g) {
 		if (g == null)
 			return null;
@@ -980,9 +973,5 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 				return false;
 		}
 		return true;
-	}
-
-	private static double distance(Coord c1, Coord c2) {
-		return Radius.SPHERE.radius(c1.getX(), c1.getY(), c2.getX(), c2.getY());
 	}
 }

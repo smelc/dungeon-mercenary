@@ -203,17 +203,17 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 
 	private BitmapFont getTitleFont() {
 		final HAssetManager ham = getAssetManager();
-		return ham.getSerifFontSafely((sizeManager.cellWidth * 3) / 2);
+		return ham.getSerifFont((sizeManager.cellWidth * 3) / 2, false);
 	}
 
 	private BitmapFont getSubTitleFont() {
 		final HAssetManager ham = getAssetManager();
-		return ham.getSerifFontSafely((sizeManager.cellWidth * 4) / 3);
+		return ham.getSerifFont((sizeManager.cellWidth * 4) / 3, false);
 	}
 
 	private BitmapFont getTextFont() {
 		final HAssetManager ham = getAssetManager();
-		return ham.getSerifFontSafely(sizeManager.cellWidth);
+		return ham.getSerifFont(sizeManager.cellWidth, true);
 	}
 
 	private Color toColor(AchievementDifficulty diff) {

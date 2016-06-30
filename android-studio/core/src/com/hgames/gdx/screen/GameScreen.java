@@ -66,7 +66,7 @@ public class GameScreen extends AbstractScreen<Color> {
 		this.game = generateGame(gi, save);
 
 		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor", false);
-		Gdx.input.setInputProcessor(game.getInputProcessor());
+		Gdx.input.setInputProcessor(game.inputProcessor);
 
 		game.go(save != null);
 	}

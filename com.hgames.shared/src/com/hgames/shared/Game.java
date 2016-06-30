@@ -94,7 +94,11 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	/** The level of the players, and the levels before and after them */
 	protected final Set<Level<T>> toSchedule = new HashSet<Level<T>>();
 
+	public final transient GameUtils<T> utils = new GameUtils<T>(this);
+
 	protected final PrePlayerTurn<T> ppt;
+
+	protected transient /* @Nullable */ ThrowMode throwMode;
 
 	/**
 	 * @param gi
@@ -592,6 +596,18 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		if (fow)
 			map.fow.put(null, layers.fow);
 
+		if (throwMode != null) {
+			if (throwMode.redPath != null) {
+				final T redc = colorCenter.getMessagesRedish();
+				for (Coord red : throwMode.redPath)
+					utils.meanColorInLayer(layers.lightsUnderFow, red, redc);
+			}
+			if (throwMode.greyPathEnd != null) {
+				utils.meanColorInLayer(layers.lightsUnderFow, throwMode.greyPathEnd,
+						colorCenter.getThrowEndColor());
+			}
+		}
+
 		map.lightsUnderFow.put(null, layers.lightsUnderFow);
 	}
 
@@ -694,28 +710,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 	}
 
-	/**
-	 * @param c
-	 * @return The coordinate corresponding to {@code c}, according to the
-	 *         portion of the map being shown now. The returned coordinate is
-	 *         valid w.r.t {@link #map}.
-	 * 
-	 *         <p>
-	 *         Or {@code null} if unavailable.
-	 *         <p>
-	 */
-	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c) {
-		final Level<?> current = getCurrentLevel();
-		return current == null ? null : current.absoluteToSquidMapViewPort(c);
-	}
-
-	/**
-	 * @return The generator to generate levels.
-	 */
-	public final LevelGenerator getLevelGenerator() {
-		return lg;
-	}
-
 	@SuppressWarnings("unchecked")
 	@Override
 	public final/* @Nullable */Level<T> getCurrentLevel() {
@@ -737,12 +731,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		return global;
 	}
 
-	public boolean isLost() {
-		for (IAnimateElement player : players) {
-			if (!player.isDead())
-				return false;
-		}
-		return true;
+	/**
+	 * @return A non-{@code null} reference if {@link GameUtils#isInThrowMode()}
+	 *         holds.
+	 */
+	public ThrowMode getThrowMode() {
+		return throwMode;
 	}
 
 	@Override

@@ -1,5 +1,7 @@
 package com.hgames.gdx;
 
+import java.util.Queue;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Input.Keys;
@@ -9,9 +11,14 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Tags;
+import com.hgames.shared.ThrowMode;
+import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.move.MoveOption;
 
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.mapping.DungeonUtility;
+import squidpony.squidmath.Bresenham;
+import squidpony.squidmath.Coord;
 
 /**
  * The main input processor: the one used when the game is running.
@@ -36,7 +43,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyDown(int keycode) {
-		if (!game.isPlayerTurn() && !game.isLost()) {
+		if (!game.isPlayerTurn() && !game.utils.isLost()) {
 			handleNotPlayerTurn(game);
 			return false;
 		}
@@ -53,7 +60,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyUp(int keycode) {
-		final boolean lost = game.isLost();
+		final boolean lost = game.utils.isLost();
 		if (game.isPlayerTurn()) {
 			if (lost)
 				return false;
@@ -85,7 +92,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyTyped(char character) {
-		final boolean lost = game.isLost();
+		final boolean lost = game.utils.isLost();
 
 		if (!game.isPlayerTurn() && !lost) {
 			handleNotPlayerTurn(game);
@@ -175,7 +182,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (stage == null)
 			return false;
 		else {
-			final boolean lost = game.isLost();
+			final boolean lost = game.utils.isLost();
 			if (lost) {
 				handleLoosing();
 				return true;
@@ -196,7 +203,7 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean touchDragged(int screenX, int screenY, int pointer) {
-		if (!game.isPlayerTurn() && !game.isLost()) {
+		if (!game.isPlayerTurn() && !game.utils.isLost()) {
 			handleNotPlayerTurn(game);
 			return false;
 		}
@@ -221,7 +228,7 @@ public class GameInputProcessor implements InputProcessor {
 			return false;
 		}
 
-		final boolean lost = game.isLost();
+		final boolean lost = game.utils.isLost();
 
 		if (lost) {
 			/* Do nothing */
@@ -247,8 +254,31 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	private void handleDirection(Direction d) {
-		game.tryMove(game.getPlayerWhoseTurnIsNext(), d, getMoveOption());
-		assert game.isPlayerTurn();
+		if (d == Direction.NONE)
+			return;
+
+		if (game.utils.isInThrowMode()) {
+			final ThrowMode throwMode = game.getThrowMode();
+			assert throwMode != null;
+			if (throwMode.greyPathEnd == null)
+				/* Cannot do */
+				return;
+			final Coord newEnd = throwMode.greyPathEnd.translate(d);
+			{
+				final Coord vp = game.utils.absoluteToSquidMapViewPort(newEnd);
+				if (!DungeonUtility.inLevel(game.getCurrentLevel().grid.map, vp))
+					/* Disallowed move */
+					return;
+			}
+			final IAnimateElement thrower = game.getPlayerWhoseTurnIsNext();
+			final Queue<Coord> line = Bresenham.line2D(thrower.toCoord(), newEnd);
+			throwMode.set(thrower, line);
+			game.putMapsForPlayers(true);
+			game.requestRendering();
+		} else {
+			game.tryMove(game.getPlayerWhoseTurnIsNext(), d, getMoveOption());
+			assert game.isPlayerTurn();
+		}
 	}
 
 	/**

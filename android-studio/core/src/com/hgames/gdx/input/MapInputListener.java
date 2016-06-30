@@ -92,7 +92,7 @@ public class MapInputListener extends InputListener {
 		 * because it is called from InfoPanel and StatusPanel InputListeners.
 		 * So you should not forward/use coordinates here.
 		 */
-		if (!game.isPlayerTurn() && !game.isLost()) {
+		if (!game.isPlayerTurn() && !game.utils.isLost()) {
 			GameInputProcessor.handleNotPlayerTurn(game);
 			return false;
 		}

@@ -121,16 +121,15 @@ public class SizeManager implements Serializable {
 		assert botMargin + statusPanelMapMarginHeight + (getAllElementsVerticallCells() * cellHeight)
 				+ mapInfoPanelMarginHeight + topMargin == screenHeight;
 
-		assert getAllElementsVerticallCells() == getVisibleVerticalCellsOfMap()
-				+ getInfoPanelVerticallCells(true)
+		assert getAllElementsVerticallCells() == getVisibleVerticalCellsOfMap() + getInfoPanelVerticallCells()
 				+ getStatusPanelVerticalCells() : "Number of vertical cells: " + getFullScreenVerticalCells()
 						+ ". It differs from " + getVisibleVerticalCellsOfMap() + "+"
-						+ getInfoPanelVerticallCells(true) + "+" + getStatusPanelVerticalCells()
+						+ getInfoPanelVerticallCells() + "+" + getStatusPanelVerticalCells()
 						+ " (number of vertical map cells + info panel height + status panel height)";
 
 		assert leftMargin + (getVisibleHorizontalCellsOfMap() * cellWidth) + rightMargin == screenWidth;
 		assert botMargin + statusPanelMapMarginHeight
-				+ ((getVisibleVerticalCellsOfMap() + getInfoPanelVerticallCells(true)
+				+ ((getVisibleVerticalCellsOfMap() + getInfoPanelVerticallCells()
 						+ getStatusPanelVerticalCells()) * cellHeight)
 				+ mapInfoPanelMarginHeight + topMargin == screenHeight;
 
@@ -144,8 +143,7 @@ public class SizeManager implements Serializable {
 	public int getVisibleVerticalCellsOfMap() {
 		final int nbCells = getFullScreenVerticalCells();
 
-		return Math.min(nbCells - (getInfoPanelVerticallCells(true) + getStatusPanelVerticalCells()),
-				MAP_HEIGHT);
+		return Math.min(nbCells - (getInfoPanelVerticallCells() + getStatusPanelVerticalCells()), MAP_HEIGHT);
 	}
 
 	/**
@@ -165,23 +163,16 @@ public class SizeManager implements Serializable {
 	}
 
 	/**
-	 * @param inMapSize
-	 *            Whether the returned number is in terms of the cell size of
-	 *            the map, or in terms of the info panel.
 	 * @return The number of cells (vertically) of the info panel.
 	 */
-	public int getInfoPanelVerticallCells(boolean inMapSize) {
-		if (inMapSize) {
-			final int nbCells = getFullScreenVerticalCells();
-			if (nbCells <= 12)
-				return wide ? 1 : 2;
-			else if (nbCells <= 24)
-				return wide ? 2 : 3;
-			else
-				return wide ? 3 : INFO_PANEL_MAX_HEIGHT;
-		} else {
-			return getMultiplier() * getInfoPanelVerticallCells(true);
-		}
+	public int getInfoPanelVerticallCells() {
+		final int nbCells = getFullScreenVerticalCells();
+		if (nbCells <= 12)
+			return wide ? 1 : 2;
+		else if (nbCells <= 24)
+			return wide ? 2 : 3;
+		else
+			return wide ? 3 : INFO_PANEL_MAX_HEIGHT;
 	}
 
 	/**
@@ -195,19 +186,7 @@ public class SizeManager implements Serializable {
 	 * @return The height (in pixels) of the info panel.
 	 */
 	public int getInfoPanelPixelsHeight() {
-		return getInfoPanelVerticallCells(true) * cellHeight;
-	}
-
-	/*
-	 * This method must be so that a font is available. Because we have fonts
-	 * from sizes 6 to 50 (6 <= 18/2 and 6 <= 34/3), this holds.
-	 */
-	private int getMultiplier() {
-		if (cellHeight <= 28)
-			/* Small already, do not change it */
-			return 1;
-		else
-			return 2;
+		return getInfoPanelVerticallCells() * cellHeight;
 	}
 
 	/**
@@ -270,8 +249,7 @@ public class SizeManager implements Serializable {
 	 *         cells of size {@link #cellHeight}.
 	 */
 	public int getAllElementsVerticallCells() {
-		return getStatusPanelVerticalCells() + getVisibleVerticalCellsOfMap()
-				+ getInfoPanelVerticallCells(true);
+		return getStatusPanelVerticalCells() + getVisibleVerticalCellsOfMap() + getInfoPanelVerticallCells();
 	}
 
 	/**

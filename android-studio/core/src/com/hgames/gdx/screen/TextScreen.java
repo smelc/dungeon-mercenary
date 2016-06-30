@@ -40,7 +40,7 @@ public abstract class TextScreen extends AbstractTextScreen<Color> {
 		if (ctp == null) {
 			final HAssetManager assetManager = getAssetManager();
 			ctp = new ConcreteTextPanel(assetManager, sizeManager.cellWidth, sizeManager.cellHeight,
-					getColorCenter(), assetManager.getSerifFont(sizeManager.cellHeight), true);
+					getColorCenter(), assetManager.getSerifFont(sizeManager.cellHeight, true), true);
 
 			if (text == null) {
 				Gdx.app.log(SquidTags.SCREEN,
