@@ -557,9 +557,9 @@ public interface IStackedGridElements extends Serializable {
 
 		/** @return Either an IGridElement or an ItemOrTrap */
 		public/* @Nullable */Object toDraw() {
-			if (rider != null && rider.getAttributes().discovered)
+			if (rider != null && !IAnimateElement.Util.isHidden(rider))
 				return rider;
-			else if (walker != null && walker.getAttributes().discovered)
+			else if (walker != null && !IAnimateElement.Util.isHidden(walker))
 				return walker;
 			else if (onFloor != null)
 				return onFloor;
@@ -569,10 +569,10 @@ public interface IStackedGridElements extends Serializable {
 
 		@Override
 		public/* @Nullable */IColorProvider getFGColorProvider() {
-			if (rider != null && !rider.getAttributes().discovered)
+			if (rider != null && IAnimateElement.Util.isHidden(rider))
 				/* A ninja! */
 				return rider;
-			else if (walker != null && !walker.getAttributes().discovered)
+			else if (walker != null && IAnimateElement.Util.isHidden(walker))
 				/* A ninja! */
 				return walker;
 

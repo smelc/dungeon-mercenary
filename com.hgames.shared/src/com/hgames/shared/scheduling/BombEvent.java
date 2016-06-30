@@ -32,6 +32,7 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 
 	protected final Level<T> level;
 	protected final Bomb bomb;
+	protected final int delay;
 
 	protected Boolean finished;
 
@@ -63,10 +64,11 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 	 * @param level
 	 *            The level where {@code bomb} is.
 	 */
-	public BombEvent(Game<T> game, Level<T> level, Bomb bomb) {
+	public BombEvent(Game<T> game, Level<T> level, Bomb bomb, boolean throw_) {
 		super(game);
 		this.level = level;
 		this.bomb = bomb;
+		this.delay = throw_ ? 1 : IRace.BASE_DELAY;
 	}
 
 	@Override
@@ -81,7 +83,7 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 
 	@Override
 	public int getDelay() {
-		return IRace.BASE_DELAY;
+		return delay;
 	}
 
 	@Override
@@ -104,7 +106,7 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 	public IEvent next() {
 		assert finished != null;
 		if (!finished)
-			return new BombEvent<T>(game, level, bomb);
+			return new BombEvent<T>(game, level, bomb, delay == 1);
 
 		final IAttackSolver<T> ias = new IAttackSolver.Skeleton<T, Bomb>(game, level, bomb) {
 			@Override

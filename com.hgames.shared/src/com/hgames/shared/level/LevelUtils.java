@@ -160,10 +160,8 @@ public class LevelUtils {
 			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
 			final IAnimateElement rider = stack.getRider();
 			final IAnimateElement walker = stack.getWalker();
-			final boolean rninja = rider != null && rider.getMonsterKind().isNinja()
-					&& !rider.getAttributes().discovered;
-			final boolean wninja = walker != null && walker.getMonsterKind().isNinja()
-					&& !walker.getAttributes().discovered;
+			final boolean rninja = rider != null && IAnimateElement.Util.isHidden(rider);
+			final boolean wninja = walker != null && IAnimateElement.Util.isHidden(walker);
 			return rninja && wninja;
 		case WALL:
 			assert false;

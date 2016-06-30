@@ -391,7 +391,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 		}
 		case ANIMATE_ELEMENT:
 			final IAnimateElement ae = (IAnimateElement) e;
-			if (!ae.getAttributes().discovered)
+			if (IAnimateElement.Util.isHidden(ae))
 				Global.errLog(Tags.GAME,
 						"Showing an undiscovered (ninja I guess?) in the status panel. There's a bug.");
 			putHealthBar(ae, x, y, width);

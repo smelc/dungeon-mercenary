@@ -42,6 +42,7 @@ import com.hgames.shared.achievements.AchievementsCenter;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.ItemSolver;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelUtils;
@@ -101,8 +102,6 @@ public final class GDXGame extends Game<Color> {
 
 	public InputProcessor inputProcessor;
 
-	public final GdxGameUtils gdxUtils = new GdxGameUtils(this);
-
 	protected final MenusManager menus;
 
 	protected transient /* @Nullable */ GdxThrowMode gdxThrowMode;
@@ -129,14 +128,13 @@ public final class GDXGame extends Game<Color> {
 	 *            Whether the game was loaded.
 	 */
 	public void go(boolean save) {
-		/* This call requires the players to be created */
-		for (IAnimateElement player : players)
-			buildAllPanels(player);
+		buildAllPanels();
 
 		putMapsForPlayers(true);
 
 		initLayout();
 
+		/* This call requires the players to be created */
 		for (IAnimateElement player : players) {
 			putStatusPanel(player, true, true);
 			if (save)
@@ -368,7 +366,8 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void toggleThrowMode(boolean goOrReturn) {
+	public void toggleThrowMode(/* @Nullable */ ItemSolver<?, ?> solver) {
+		final boolean goOrReturn = solver != null;
 		if (goOrReturn) {
 			if (gdxThrowMode != null) {
 				Global.log(Tags.INPUT, "Requiring to " + (goOrReturn ? "go" : "leave")
@@ -392,13 +391,16 @@ public final class GDXGame extends Game<Color> {
 
 		if (goOrReturn) {
 			assert throwMode == null;
-			this.throwMode = new ThrowMode();
+			assert solver != null;
+			this.throwMode = new ThrowMode(solver);
 
 			/* Show throwing path */
 			final IAnimateElement player = getPlayerWhoseTurnIsNext();
 			final IAnimateElement closestEnemy = LevelUtils.findClosestEnemy(player,
 					(int) Math.round(player.getRace().getSightDistance()), true);
-			if (closestEnemy != null) {
+			if (closestEnemy == null) {
+				throwMode.greyPathEnd = player.toCoord();
+			} else {
 				final Queue<Coord> line = Bresenham.line2D(player.toCoord(), closestEnemy.toCoord());
 				if (!line.isEmpty())
 					throwMode.set(player, line);
@@ -416,7 +418,7 @@ public final class GDXGame extends Game<Color> {
 			final HButton<Color> master = new ConcreteHButton(colorCenter, text, null, cellSize) {
 				@Override
 				protected void selected() {
-					GDXGame.this.toggleThrowMode(false);
+					GDXGame.this.utils.turnThrowModeOFF();
 				}
 			};
 			master.setFont(gameScreen.getAssetManager()
@@ -427,36 +429,6 @@ public final class GDXGame extends Game<Color> {
 			final float ipy = infoPanel.getY();
 			master.setPosition((sizeManager.screenWidth - width) / 2,
 					ipy + (Math.max(0, infoPanel.getHeight() - height)));
-			// final ConcreteTextMenu menu = new
-			// ConcreteTextMenu(getPanelBuilder(), colorCenter,
-			// infoPanel.getWidth(), infoPanel.getHeight()) {
-			// @Override
-			// protected void selectedButton(int idx) {
-			// if (idx == 0)
-			// cancel();
-			// else
-			// Global.errLog(Tags.INPUT,
-			// "Unrecognized button index in top-level 'cancel' menu: " + idx);
-			// }
-			//
-			// @Override
-			// protected void cancel() {
-			// GDXGame.this.toggleThrowMode(false);
-			// }
-			// };
-			//
-			// // menu.insideButtonBGColor = null;
-			// // menu.buttonsMarginColor = null;
-			// menu.addButton(IColoredString.Impl.<Color>
-			// create(global.messages.cancelThrow()));
-			// menu.setMainFont(getSerifFont(SerifFontUser.CANCEL_THROW_MENU),
-			// sizeManager.cellHeight);
-			// /* Deactivate key shortcut */
-			// menu.shortcutCharacterColor = null;
-			// menu.prepare();
-			//
-			// final Actor master = menu.getMasterGroup();
-			// master.setPosition(infoPanel.getX(), infoPanel.getY());
 			stage.addActor(master);
 
 			gdxThrowMode = new GdxThrowMode(master);
@@ -535,7 +507,7 @@ public final class GDXGame extends Game<Color> {
 		requestRendering();
 
 		/* Remove 'throw' mode if any */
-		toggleThrowMode(false);
+		utils.turnThrowModeOFF();
 
 		/* Cleanup existing state */
 		stage.dispose();

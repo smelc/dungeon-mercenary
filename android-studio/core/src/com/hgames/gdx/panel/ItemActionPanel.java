@@ -34,6 +34,7 @@ import com.hgames.shared.item.PotionSolver;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidmath.Coord;
 
 /**
  * The panel opened from {@link InventoryPanel}.
@@ -145,6 +146,12 @@ public final class ItemActionPanel extends StuffPanel {
 						/* Drop only one on the floor */
 						return new IRunic.Impl(1, rk);
 					}
+
+					@Override
+					public void doThrow(Coord where) {
+						Global.log(Tags.GAME, "Unexpected state: anonymous ItemSolver::doThrow()", true);
+					}
+
 				}.solve();
 				return;
 			}

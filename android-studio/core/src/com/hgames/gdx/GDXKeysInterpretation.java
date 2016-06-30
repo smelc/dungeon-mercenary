@@ -1,7 +1,5 @@
 package com.hgames.gdx;
 
-
-
 import com.hgames.shared.KeysInterpretation;
 
 import squidpony.squidgrid.Direction;
@@ -57,7 +55,7 @@ public class GDXKeysInterpretation extends KeysInterpretation {
 	 *         {@code false} if it is a request to decrease the font's size, and
 	 *         {@code null} otherwise.
 	 */
-	public/*@Nullable*/Boolean isOffset(char c) {
+	public/* @Nullable */Boolean isOffset(char c) {
 		if (c == '-')
 			return false;
 		else if (c == '+')
@@ -68,6 +66,10 @@ public class GDXKeysInterpretation extends KeysInterpretation {
 
 	public boolean isEscape(char c) {
 		return c == '';
+	}
+
+	public boolean isBackSpace(char c) {
+		return c == '';
 	}
 
 }

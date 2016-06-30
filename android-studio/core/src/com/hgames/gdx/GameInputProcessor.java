@@ -62,9 +62,7 @@ public class GameInputProcessor implements InputProcessor {
 	public boolean keyUp(int keycode) {
 		final boolean lost = game.utils.isLost();
 		if (game.isPlayerTurn()) {
-			if (lost)
-				return false;
-			else {
+			if (!lost) {
 				final Stage stage = getStage();
 				if (stage != null) {
 					final boolean handled = stage.keyUp(keycode);
@@ -73,13 +71,18 @@ public class GameInputProcessor implements InputProcessor {
 				}
 
 				final Direction d = getArrowDirection(keycode);
-				if (d == null)
-					return false;
-				else {
+				if (d != null) {
 					handleDirection(d);
 					return true;
 				}
+
+				if (Keys.ENTER == keycode && game.utils.isInThrowMode()) {
+					game.utils.resolveThrowMode();
+					return true;
+				}
 			}
+
+			return false;
 		} else {
 			if (!lost) {
 				handleNotPlayerTurn(game);
@@ -161,10 +164,12 @@ public class GameInputProcessor implements InputProcessor {
 		}
 
 		final IGameMenusManager mm = game.getMenusManager();
-		if (ki.isEscape(character)) {
+		if (ki.isEscape(character) || ki.isBackSpace(character)) {
 			if (mm.isSomeMenuOpen()) {
 				mm.closeAnyMenu();
 				game.requestRendering();
+			} else if (game.utils.isInThrowMode()) {
+				game.utils.turnThrowModeOFF();
 			} else {
 				mm.openResumeSaveQuitMenu(Direction.NONE);
 			}

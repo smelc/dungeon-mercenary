@@ -166,6 +166,10 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 				return false;
 		}
 
+		public static boolean isHidden(IAnimateElement ae) {
+			return !ae.getAttributes().discovered;
+		}
+
 	}
 
 	/**

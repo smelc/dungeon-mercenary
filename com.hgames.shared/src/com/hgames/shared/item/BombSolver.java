@@ -37,10 +37,10 @@ public class BombSolver<U> extends ItemSolver<U, Bomb> {
 			final Coord where = ae.toCoord();
 			final Level<?> dst = planter.getLevel();
 			if (canDropAt(dst.grid.map, where)) {
-				item.activate(where);
+				item.activate(where, false);
 				@SuppressWarnings("unchecked")
 				final Level<U> level = (Level<U>) planter.getLevel();
-				game.getScheduler().schedule(new BombEvent<U>(game, level, item));
+				game.getScheduler().schedule(new BombEvent<U>(game, level, item, false));
 				super.drop();
 			} else {
 				/*
@@ -61,4 +61,13 @@ public class BombSolver<U> extends ItemSolver<U, Bomb> {
 		throw Utils.newUnmatchedISE(bak);
 	}
 
+	@Override
+	public void doThrow(Coord where) {
+		item.activate(where, true);
+		removeFromInventory();
+		@SuppressWarnings("unchecked")
+		final Level<U> level = (Level<U>) planter.getLevel();
+		game.getScheduler().schedule(new BombEvent<U>(game, level, item, true));
+		game.rightAfterPlayerTurn(planter);
+	}
 }

@@ -19,7 +19,12 @@ import squidpony.squidmath.Coord;
  */
 public interface Bomb extends Item, IAttacker {
 
-	public void activate(Coord where);
+	/**
+	 * @param where
+	 * @param throw_
+	 *            Whether the bomb is being thrown.
+	 */
+	public void activate(Coord where, boolean throw_);
 
 	public boolean isActivated();
 
@@ -132,9 +137,9 @@ public interface Bomb extends Item, IAttacker {
 		}
 
 		@Override
-		public final void activate(Coord plantPosition) {
+		public final void activate(Coord plantPosition, boolean throw_) {
 			this.plantPosition = plantPosition;
-			this.remaining = bk.getDelay();
+			this.remaining = throw_ ? 0 : bk.getDelay();
 		}
 
 		@Override

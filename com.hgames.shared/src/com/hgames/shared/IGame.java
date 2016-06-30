@@ -10,6 +10,7 @@ import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.ItemSolver;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.persistent.IPlatformHandler;
@@ -178,10 +179,11 @@ public interface IGame<T> {
 	public boolean hasFontForCellOfSize(int sz);
 
 	/**
-	 * @param goOrReturn
-	 *            Whether to go or to return from the "throw" mode.
+	 * @param solver
+	 *            The solver to call when the destination is chosen, if toggling
+	 *            the throw mode ON. Otherwise {@code null}.
 	 */
-	public void toggleThrowMode(boolean goOrReturn);
+	public void toggleThrowMode(ItemSolver<?, ?> solver);
 
 	/**
 	 * @author smelC

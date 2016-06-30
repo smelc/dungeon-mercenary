@@ -51,19 +51,57 @@ public class GameUtils<T> {
 		return game.throwMode != null;
 	}
 
+	public void turnThrowModeOFF() {
+		game.toggleThrowMode(null);
+	}
+
+	public void resolveThrowMode() {
+		final ThrowMode throwMode = game.getThrowMode();
+		if (throwMode == null) {
+			Global.log(Tags.GAME, "Requesting to end the 'throw' mode, but it isn't ON", true);
+			return;
+		}
+
+		if (throwMode.solver == null) {
+			assert false;
+			Global.log(Tags.GAME, "Avoiding an NPE on an empty solver when resolving the 'throw' mode", true);
+			return;
+		}
+
+		if (throwMode.throwEndPoint != null) {
+			throwMode.solver.doThrow(throwMode.throwEndPoint);
+		}
+
+		turnThrowModeOFF();
+	}
+
 	/**
 	 * @param layer
 	 * @param where
 	 * @param new_
 	 *            An absolute coordinate
 	 */
-	void meanColorInLayer(T[][] layer, Coord where, T new_) {
+	void setMeanColorInLayer(T[][] layer, Coord where, T new_) {
 		final Coord vp = absoluteToSquidMapViewPort(where);
 		if (!DungeonUtility.inLevel(layer, vp))
 			/* Not in the viewport */
 			return;
 		final T in = layer[vp.x][vp.y];
 		layer[vp.x][vp.y] = (in == null) ? new_ : game.colorCenter.mean(in, new_);
+	}
+
+	/**
+	 * @param layer
+	 * @param where
+	 * @param new_
+	 *            An absolute coordinate
+	 */
+	void setColorInLayer(T[][] layer, Coord where, T new_) {
+		final Coord vp = absoluteToSquidMapViewPort(where);
+		if (!DungeonUtility.inLevel(layer, vp))
+			/* Not in the viewport */
+			return;
+		layer[vp.x][vp.y] = new_;
 	}
 
 }

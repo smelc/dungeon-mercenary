@@ -2,6 +2,7 @@ package com.hgames.shared.item;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.color.HColorCenter;
@@ -10,6 +11,8 @@ import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+
+import squidpony.squidmath.Coord;
 
 /**
  * What happens when something is done with a potion.
@@ -32,6 +35,11 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 		} finally {
 			game.getMenusManager().closeAnyMenu();
 		}
+	}
+
+	@Override
+	public void doThrow(Coord where) {
+		Global.log(Tags.GAME, "Potions should not be thrown for the moment. This is a bug.", true);
 	}
 
 	/**

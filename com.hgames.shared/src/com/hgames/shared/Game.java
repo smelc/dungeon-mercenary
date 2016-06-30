@@ -600,11 +600,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			if (throwMode.redPath != null) {
 				final T redc = colorCenter.getMessagesRedish();
 				for (Coord red : throwMode.redPath)
-					utils.meanColorInLayer(layers.lightsUnderFow, red, redc);
+					utils.setMeanColorInLayer(layers.lightsUnderFow, red, redc);
 			}
 			if (throwMode.greyPathEnd != null) {
-				utils.meanColorInLayer(layers.lightsUnderFow, throwMode.greyPathEnd,
+				utils.setMeanColorInLayer(layers.lightsUnderFow, throwMode.greyPathEnd,
 						colorCenter.getThrowEndColor());
+				utils.setColorInLayer(layers.fow, throwMode.greyPathEnd, colorCenter.getTransparent());
 			}
 		}
 
@@ -762,7 +763,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		{
 			list = new ArrayList<InRightPartElement>(monsters.size());
 			for (IAnimateElement monster : monsters) {
-				if (monster.getAttributes().discovered)
+				if (!IAnimateElement.Util.isHidden(monster))
 					list.add(monster);
 				/* else do not add undiscovered monsters! */
 			}
@@ -887,8 +888,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		for (Level<T> scheduled : toSchedule)
 			scheduled.setLayers(buildFreshLayers());
 
-		for (IAnimateElement player : players)
-			buildAllPanels(player);
+		buildAllPanels();
 
 		/* 'true': Needed when the screen resizes itself */
 		putAll(true);
@@ -896,7 +896,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		writeInInfoPanel("Cell size: " + sizeManager.cellHeight, null);
 	}
 
-	protected void buildAllPanels(IAnimateElement player) {
+	protected void buildAllPanels() {
 		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG), buildMapPanel(MapPanels.Kind.FG),
 				buildMapPanel(MapPanels.Kind.LIGHTS_UNDER_FOW), buildMapPanel(MapPanels.Kind.FOW),
 				buildMapPanel(MapPanels.Kind.LIGHTS));
@@ -904,7 +904,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		this.statusPanel = buildStatusPanel(sizeManager.getStatusPanelHorizontalCells(),
 				sizeManager.getStatusPanelVerticalCells());
 		statusPanel.putPlayerPart();
-		putRightPartInStatusPanel(player);
 	}
 
 	/**

@@ -138,7 +138,7 @@ public interface IRace extends Serializable {
 
 		@Override
 		public int getThrowDistance() {
-			return 16;
+			return 12;
 		}
 
 		@Override
