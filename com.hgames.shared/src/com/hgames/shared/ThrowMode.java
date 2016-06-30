@@ -70,7 +70,8 @@ public class ThrowMode {
 					switch (sge.getKind()) {
 					case STACKABLE:
 						final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
-						if (blocker(throwerTeam, stack.getWalker()) || blocker(throwerTeam, stack.getRider()))
+						if (stack.getDoorStatus().isDoor() || blocker(throwerTeam, stack.getWalker())
+								|| blocker(throwerTeam, stack.getRider()))
 							/* We'll exit the loop right away */
 							blocker = i;
 						continue;
@@ -83,7 +84,7 @@ public class ThrowMode {
 				}
 				if (0 <= blocker) {
 					/* Throwing path is blocked, strip its end */
-					if (blocker <= 1) {
+					if (blocker < 1) {
 						redPath = null;
 						throwEndPoint = null;
 					} else {

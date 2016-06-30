@@ -1,6 +1,6 @@
 package com.hgames.gdx.input;
 
-import java.util.List;
+import java.util.Queue;
 
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -11,11 +11,14 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
+import com.hgames.shared.ThrowMode;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.level.Level;
 
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.mapping.DungeonUtility;
+import squidpony.squidmath.Bresenham;
 import squidpony.squidmath.Coord;
 
 /**
@@ -108,41 +111,28 @@ public class MapInputListener extends InputListener {
 			/* Cannot do anything */
 			return;
 
-		/*
-		 * Correct, because 'this' is a delegate of a listener that send only
-		 * ints
-		 */
-		final int x = (int) fx;
-		if (x < 0) {
-			warnX(x);
+		final int x = MathUtils.round(fx);
+		final int y = MathUtils.round(fy);
+		/* y can be negative when this is called from the info panel */
+		final boolean valid = DungeonUtility.inLevel(l.grid.map, x, y);
+		if (!valid) {
+			Global.errLog(Tags.INPUT, "Seeing an invalid coordinate in " + getClass().getSimpleName()
+					+ "::touchUp: " + x + "," + y);
 			return;
 		}
-		final int y = (int) fy;
-		/* y can be negative when this is called from the info panel */
 
-		if (Global.DEBUG && 0 <= y) {
-			final IStackedGridElements[][] map = l.grid.map;
-			boolean valid = true;
-			{
-				final int w = map.length;
-				if (w <= x) {
-					valid = false;
-					warnX(x);
-				}
-				final int h = w == 0 ? 0 : map[0].length;
-				if (h <= y) {
-					warnY(y);
-					valid = false;
-				}
-			}
-
-			if (valid && !map[x][y].isWall()) {
-				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[x][y];
+		if (Global.DEBUG) {
+			switch (l.grid.map[x][y].getKind()) {
+			case STACKABLE:
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) l.grid.map[x][y];
 				IAnimateElement ae = stack.getRider();
 				if (ae == null)
 					ae = stack.getWalker();
 				if (ae != null)
 					game.writeInInfoPanel(ae.toString(), null);
+				break;
+			case WALL:
+				break;
 			}
 		}
 
@@ -156,10 +146,9 @@ public class MapInputListener extends InputListener {
 			return;
 		}
 
-		final List<IAnimateElement> players = game.getPlayers(true);
-		if (players.isEmpty())
+		if (!game.isPlayerTurn())
 			return;
-		final IAnimateElement player = players.get(0);
+		final IAnimateElement player = game.getPlayerWhoseTurnIsNext();
 		final int px = player.getX();
 		final int py = player.getY();
 
@@ -167,14 +156,16 @@ public class MapInputListener extends InputListener {
 			/* A click on the player */
 			touchUpOnPlayer(player);
 			return;
+		} else {
+			if (game.utils.isInThrowMode())
+				game.utils.resolveThrowMode();
+			else {
+				final Direction d = Direction.getDirection(x - px, y - py);
+				if (d != Direction.NONE)
+					game.tryMove(player, d, GameInputProcessor.getMoveOption());
+				/* else should not happen */
+			}
 		}
-
-		final Direction d = Direction.getDirection(x - px, y - py);
-		if (d == Direction.NONE)
-			/* Should not happen */
-			return;
-		else
-			game.tryMove(player, d, GameInputProcessor.getMoveOption());
 	}
 
 	@Override
@@ -185,40 +176,45 @@ public class MapInputListener extends InputListener {
 
 	@Override
 	public boolean mouseMoved(InputEvent event, float x, float y) {
-		return false;
+		if (!game.utils.isInThrowMode())
+			return false;
 
-		/* To have a pan-like answer: */
+		final Level<?> l = game.getCurrentLevel();
+		if (l == null)
+			return false;
 
-		// System.out.println("Mouse moved at " + x + "," + y);
-		//
-		// /* Valid casts, because we're behind a forwarder that sends only ints
-		// */
-		// final int ix = (int) x;
-		// final int iy = (int) y;
-		//
-		// final Level<?> l = game.getCurrentLevel();
-		// if (l == null || !l.grid.isInGrid(ix, iy))
-		// /* Should not happen, but hey */
-		// return false;
-		//
-		// game.putMaps(true, Coord.get(ix, iy),
-		// game.getPlayers(false).get(0).getTeam());
-		//
-		// return true;
+		final int ix = MathUtils.round(x);
+		final int iy = MathUtils.round(y);
+
+		if (!l.grid.isInGrid(ix, iy))
+			/* Should not happen, but hey */
+			return false;
+
+		if (!game.isPlayerTurn()) {
+			assert false;
+			return false;
+		}
+
+		final IAnimateElement thrower = game.getPlayerWhoseTurnIsNext();
+
+		final ThrowMode throwMode = game.getThrowMode();
+		assert throwMode != null;
+		if (throwMode == null)
+			return false;
+
+		final Queue<Coord> line = Bresenham.line2D(thrower.toCoord(), Coord.get(ix, iy));
+
+		throwMode.set(thrower, line);
+		game.putMapsForPlayers(true);
+		game.requestRendering();
+
+		return true;
 	}
 
 	private void touchUpOnPlayer(IAnimateElement player) {
 		final IGameMenusManager igmm = game.getMenusManager();
 		if (!igmm.isInventoryOpen())
 			igmm.openInventory(player);
-	}
-
-	private void warnX(int x) {
-		Global.errLog(Tags.INPUT, "Erroneous grid X-location in " + getClass().getSimpleName() + ": " + x);
-	}
-
-	private void warnY(int y) {
-		Global.errLog(Tags.INPUT, "Erroneous grid Y-location in " + getClass().getSimpleName() + ": " + y);
 	}
 
 }
