@@ -255,16 +255,6 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	@Override
-	public boolean isPlayPlayerTurn() {
-		return false;
-	}
-
-	@Override
-	public boolean isMonsterTurn() {
-		return false;
-	}
-
-	@Override
 	public IEvent duplicate() {
 		throw new IllegalStateException(
 				this + " isn't a permanent event. duplicate() shouldn't be called on it");

@@ -158,16 +158,6 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 	}
 
 	@Override
-	public boolean isPlayPlayerTurn() {
-		return false;
-	}
-
-	@Override
-	public boolean isMonsterTurn() {
-		return false;
-	}
-
-	@Override
 	public IEvent duplicate() {
 		return null;
 	}

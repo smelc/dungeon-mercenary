@@ -47,14 +47,6 @@ public interface IEvent extends Serializable {
 	public void run();
 
 	/**
-	 * @return Whether this event is the turn of a player. If yes, the scheduler
-	 *         will try to smooth its execution time.
-	 */
-	public boolean isPlayPlayerTurn();
-
-	public boolean isMonsterTurn();
-
-	/**
 	 * @return A clone of this event, ready to be scheduled. Used to schedule
 	 *         the successor of a {@link #permanent()} event.
 	 */

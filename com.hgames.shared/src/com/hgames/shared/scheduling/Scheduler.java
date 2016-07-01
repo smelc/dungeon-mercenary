@@ -15,6 +15,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.scheduling.IEvent.EventKind;
 
 /**
  * The scheduler keeps track of events to perform and repeatedly execute the
@@ -83,15 +84,21 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
 		boolean interrupted = false;
 
-		while (i < bound) {
+		loop: while (i < bound) {
 			final IEvent e = b.events.get(i);
-			if (e.isPlayPlayerTurn()) {
-				interrupted = true;
-				/* We stop executing */
-				break;
-			} else
+			switch (e.getEventKind()) {
+			case BOMB_TICK:
+			case MONSTER_TURN:
+			case RAISE_ENGRAVED_MONSTER:
 				run(e);
-			i++;
+				i++;
+				continue;
+			case PLAYER_TURN:
+				/* We stop executing */
+				interrupted = true;
+				break loop;
+			}
+			throw Utils.newUnmatchedISE(e.getEventKind());
 		}
 
 		final Bucket rmed = toSchedule.removeFirst();
@@ -115,7 +122,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			 */
 			/* The player's turn */
 			final Bucket newFirst = new Bucket(time, b.events.get(x));
-			assert b.events.get(x).isPlayPlayerTurn();
+			assert b.events.get(x).getEventKind() == EventKind.PLAYER_TURN;
 			x++;
 			/*
 			 * Add events after the player's turn, that were in the same bucket,
@@ -177,9 +184,18 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		if (first.events.isEmpty()) {
 			toSchedule.removeFirst();
 			return isPlayerTurnNext();
+		} else {
+			final EventKind ek = first.events.get(0).getEventKind();
+			switch (ek) {
+			case PLAYER_TURN:
+				return true;
+			case BOMB_TICK:
+			case MONSTER_TURN:
+			case RAISE_ENGRAVED_MONSTER:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(ek);
 		}
-
-		return first.events.get(0).isPlayPlayerTurn();
 	}
 
 	/**
@@ -191,7 +207,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		if (toSchedule.isEmpty())
 			throw new IllegalStateException("It isn't the turn of a player");
 		final Bucket first = toSchedule.getFirst();
-		if (first.events.isEmpty() || !first.events.get(0).isPlayPlayerTurn())
+		if (first.events.isEmpty() || first.events.get(0).getEventKind() != EventKind.PLAYER_TURN)
 			throw new IllegalStateException("It isn't the turn of a player");
 		return ((PlayerTurnEvent<?>) first.events.get(0)).getPlayer();
 	}
@@ -208,7 +224,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
 		final Bucket first = toSchedule.getFirst();
 		final int sz = first.events.size();
-		if (sz == 0 || !first.events.get(0).isPlayPlayerTurn()) {
+		if (sz == 0 || first.events.get(0).getEventKind() != EventKind.PLAYER_TURN) {
 			Global.errLog(Tags.GAME, "It isn't the turn of a player");
 			return;
 		}
@@ -438,8 +454,15 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
 		protected boolean hasPlayerTurnEvent() {
 			for (IEvent e : events) {
-				if (e.isPlayPlayerTurn())
+				switch (e.getEventKind()) {
+				case PLAYER_TURN:
 					return true;
+				case BOMB_TICK:
+				case MONSTER_TURN:
+				case RAISE_ENGRAVED_MONSTER:
+					continue;
+				}
+				throw Utils.newUnmatchedISE(e.getEventKind());
 			}
 			return false;
 		}

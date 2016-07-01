@@ -52,14 +52,4 @@ public abstract class PlayerTurnEvent<T> extends IEvent.Skeleton<T> {
 	public int getDelay() {
 		return player.getDelay();
 	}
-
-	@Override
-	public final boolean isPlayPlayerTurn() {
-		return true;
-	}
-
-	@Override
-	public final boolean isMonsterTurn() {
-		return false;
-	}
 }

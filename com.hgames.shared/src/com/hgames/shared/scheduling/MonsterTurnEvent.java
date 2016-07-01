@@ -213,16 +213,6 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	@Override
-	public final boolean isPlayPlayerTurn() {
-		return false;
-	}
-
-	@Override
-	public final boolean isMonsterTurn() {
-		return true;
-	}
-
-	@Override
 	public MonsterTurnEvent<T> duplicate() {
 		return new MonsterTurnEvent<T>(game, monster);
 	}
