@@ -303,13 +303,17 @@ public interface IMessages {
 
 	/**
 	 * @param i
-	 * @param cursed
-	 *            Whether {@code i} cannot be unequipped because it is cursed.
 	 * @return A message telling that {@code i} cannot be unequipped.
 	 */
-	public String youCannotUnequip(Item i, boolean cursed);
+	public String youCannotUnequip(Item i);
 
-	public String youCannotUnequipNorDrop(Item i);
+	/**
+	 * @param i
+	 * @param cursed
+	 *            Whether {@code i} cannot be unequipped/dropped because it is
+	 *            cursed.
+	 */
+	public String youCannotUnequipNorDrop(Item i, boolean cursed);
 
 	public String youWield(IWeapon item, boolean rightHand);
 

@@ -120,14 +120,14 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		 * inventory that is getting closed
 		 */
 		if (inventory == null) {
-			game.writeInInfoPanel(msgs.youCannotUnequip(item, false), null);
+			game.writeInInfoPanel(msgs.youCannotUnequip(item), null);
 			return;
 		}
 		final boolean unequipped = inventory.unequip(item);
 		if (unequipped)
 			game.writeInInfoPanel(msgs.youUnequip(item), null);
 		else
-			game.writeInInfoPanel(msgs.youCannotUnequip(item, false), null);
+			game.writeInInfoPanel(msgs.youCannotUnequip(item), null);
 		game.getMenusManager().closeAnyMenu();
 	}
 

@@ -464,14 +464,12 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String youCannotUnequip(final Item i, boolean cursed) {
+	public String youCannotUnequip(final Item i) {
 		final StringBuilder builder = new StringBuilder("Du kannst ");
 		builder.append(getArticle(getGender(i), Case.NOMINATIVE));
 		builder.append(SPACE);
 		builder.append(getSimpleNounPhrase(i));
 		builder.append(" nicht ablegen");
-		if (cursed)
-			builder.append(", because it is cursed");
 		builder.append(".");
 		return builder.toString();
 	}
@@ -502,7 +500,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String youCannotUnequipNorDrop(final Item item) {
+	public String youCannotUnequipNorDrop(final Item item, boolean cursed) {
 		final StringBuilder builder = new StringBuilder("Du kannst dies");
 		Gender g = null;
 		String s = null;
@@ -534,7 +532,11 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		builder.append(declination(g, Case.ACCUSATIVE));
 		builder.append(SPACE);
 		builder.append(s);
-		builder.append(" weder ablegen noch fallen lassen.");
+		builder.append(" weder ablegen noch fallen lassen");
+		// TODO German
+		if (cursed)
+			builder.append(", because it is cursed");
+		builder.append(".");
 		return builder.toString();
 	}
 

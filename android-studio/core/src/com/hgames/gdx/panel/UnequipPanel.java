@@ -167,7 +167,7 @@ public class UnequipPanel extends InGameMenu {
 				game.writeInInfoPanel(msgs.youDrop(toEquip), null);
 			else
 				/* Sorry can't do */
-				game.writeInInfoPanel(msgs.youCannotUnequipNorDrop(toEquip), null);
+				game.writeInInfoPanel(msgs.youCannotUnequipNorDrop(toEquip, false), null);
 		}
 
 		if (canEquip) {

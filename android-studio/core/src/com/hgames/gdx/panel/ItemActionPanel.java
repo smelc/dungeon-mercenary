@@ -176,7 +176,8 @@ public final class ItemActionPanel extends StuffPanel {
 				assert i == 1;
 				wak = WeaponOrShieldActionKind.DROP;
 			}
-			if (wak == WeaponOrShieldActionKind.UNEQUIP && iwr.isCursed())
+			if ((wak == WeaponOrShieldActionKind.UNEQUIP || wak == WeaponOrShieldActionKind.DROP)
+					&& iwr.isCursed())
 				/* Haha you won't escape */
 				openUnequidCursedDialog();
 			else
@@ -192,7 +193,8 @@ public final class ItemActionPanel extends StuffPanel {
 				assert i == 1;
 				aak = ArmorActionKind.DROP;
 			}
-			if (aak == ArmorActionKind.UNEQUIP && ((ItemWithRunics) item).isCursed())
+			if ((aak == ArmorActionKind.UNEQUIP || aak == ArmorActionKind.DROP)
+					&& ((ItemWithRunics) item).isCursed())
 				openUnequidCursedDialog();
 			else
 				new ArmorSolver<Color>(game, player, (IArmor) item, aak).solve();
@@ -203,7 +205,7 @@ public final class ItemActionPanel extends StuffPanel {
 
 	private void openUnequidCursedDialog() {
 		final List<IColoredString<IColor>> text = new ArrayList<>(1);
-		text.add(IColoredString.Impl.<IColor> create(game.getGlobal().messages.youCannotUnequip(item, true),
+		text.add(IColoredString.Impl.<IColor> create(game.getGlobal().messages.youCannotUnequipNorDrop(item, true),
 				null));
 		DescriptionPanel.openWarningDescriptionPanel(game, new DescriptionPanel(text, game) {
 			@Override

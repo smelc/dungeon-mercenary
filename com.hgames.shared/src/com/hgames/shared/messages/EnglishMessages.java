@@ -696,9 +696,8 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String youCannotUnequip(Item i, boolean isCursed) {
-		return "You cannot unequip the " + getSimpleNounPhrase(i) + (isCursed ? ", because it is cursed" : "")
-				+ ".";
+	public String youCannotUnequip(Item i) {
+		return "You cannot unequip the " + getSimpleNounPhrase(i);
 	}
 
 	@Override
@@ -718,26 +717,33 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String youCannotUnequipNorDrop(Item item) {
+	public String youCannotUnequipNorDrop(Item item, boolean cursed) {
+		String result = "";
 		switch (item.getItemKind()) {
 		case RUNIC:
 			/*
 			 * Should not happen, as runics should not make it to the inventory.
 			 * Not crashing though, this is for display only
 			 */
-			return "";
+			break;
 		case BOMB:
-			return "You can neither unequip nor drop this " + en_presentBombKind(((Bomb) item).getBombKind())
-					+ ".";
+			result = "You can neither unequip nor drop this "
+					+ en_presentBombKind(((Bomb) item).getBombKind());
+			break;
 		case POTION:
-			return "You can neither unequip nor drop the potion of "
-					+ en_presentPotionKind(((Potion) item).getPotionKind()) + ".";
+			result = "You can neither unequip nor drop the potion of "
+					+ en_presentPotionKind(((Potion) item).getPotionKind());
+			break;
 		case ARMOR:
 		case SHIELD:
 		case WEAPON:
-			return "You can neither unequip nor drop the " + en_present(item.getItemKind()) + ".";
+			result = "You can neither unequip nor drop the " + en_presentItemUsingType(item);
+			break;
 		}
-		throw Utils.newUnmatchedISE(item.getItemKind());
+		if (cursed)
+			result += ", because it is cursed";
+		result += ".";
+		return result;
 	}
 
 	@Override
