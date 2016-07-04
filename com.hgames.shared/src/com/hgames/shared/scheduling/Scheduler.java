@@ -175,6 +175,16 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		}
 	}
 
+	/**
+	 * Executes a single event, before the currently enqueued events, no matter
+	 * the event's delay.
+	 * 
+	 * @param e
+	 */
+	public void execute(IEvent e) {
+		run(e);
+	}
+
 	public boolean isPlayerTurnNext() {
 		if (toSchedule.isEmpty())
 			return false;

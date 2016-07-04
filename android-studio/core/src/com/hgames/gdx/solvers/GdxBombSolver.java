@@ -1,0 +1,60 @@
+package com.hgames.gdx.solvers;
+
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.hgames.gdx.GDXGame;
+import com.hgames.shared.Game;
+import com.hgames.shared.IAnimation;
+import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.grid.Constants;
+import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.Bomb.BombActionKind;
+import com.hgames.shared.item.BombSolver;
+import com.hgames.shared.level.Level;
+import com.hgames.shared.scheduling.BombEvent;
+import com.hgames.shared.scheduling.Scheduler;
+
+import squidpony.squidmath.Coord;
+
+/**
+ * @author smelC
+ */
+public class GdxBombSolver<U> extends BombSolver<U> {
+
+	public GdxBombSolver(Game<U> game, IAnimateElement planter, Bomb item, BombActionKind bak) {
+		super(game, planter, item, bak);
+	}
+
+	@Override
+	public void doThrow(Coord where) {
+		item.activate(where, true);
+		removeFromInventory();
+		final HColorCenter<U> hcc = game.getColorCenter();
+		final float slideDuration = 0.25f;
+		final IAnimation animation = new IAnimation.Slide(planter.getLevel(), planter.toCoord(),
+				Constants.BOMB, hcc.toIColor(hcc.getColor(item)), where, slideDuration);
+		final GDXGame gdxGame = (GDXGame) game;
+		final Runnable r = new Runnable() {
+			@Override
+			public void run() {
+				@SuppressWarnings("unchecked")
+				final Level<U> level = (Level<U>) planter.getLevel();
+				final Scheduler scheduler = game.getScheduler();
+				scheduler.popAndReschedulePlayerTurn();
+				scheduler.execute(new BombEvent<U>(game, level, item));
+				scheduler.playBeforePlayerTurn();
+				gdxGame.locked = false;
+				/* When we leave, it's the player's turn, as expected */
+			}
+		};
+		game.addAnimation(animation);
+		final boolean posted = gdxGame.addAction(Actions.delay(slideDuration, Actions.run(r)));
+		if (posted) {
+			gdxGame.locked |= true;
+		} else {
+			assert false;
+			r.run();
+		}
+	}
+
+}

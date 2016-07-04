@@ -22,8 +22,9 @@ public class GameUtils<T> {
 	/**
 	 * @param c
 	 * @return The coordinate corresponding to {@code c}, according to the
-	 *         portion of the map being shown now. The returned coordinate is
-	 *         valid w.r.t {@link Game#map}.
+	 *         portion of the map being shown now; in SquidLib's coordinates
+	 *         ((0,0) is top left). It may be negative if it is not being shown
+	 *         now.
 	 * 
 	 *         <p>
 	 *         Or {@code null} if unavailable.

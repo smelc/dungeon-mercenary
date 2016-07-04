@@ -15,6 +15,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.input.GestureDetector.GestureListener;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
@@ -39,6 +40,7 @@ import com.hgames.shared.ThrowMode;
 import com.hgames.shared.TryMoveResult;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.AchievementsCenter;
+import com.hgames.shared.animations.IAnimationsPerformer;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -103,10 +105,13 @@ public final class GDXGame extends Game<Color> {
 	public InputProcessor inputProcessor;
 
 	protected final MenusManager menus;
+	protected final IAnimationsPerformer animationsPerformer = new AnimationsPerformer(this);
 
 	protected transient /* @Nullable */ GdxThrowMode gdxThrowMode;
 
 	protected double perlinCounter = 0d;
+
+	public boolean locked = false;
 
 	public GDXGame(GameScreen gameScreen, GameInput<Color> gi, /* @Nullable */Save<Color> save)
 			throws UnbuildableLevel {
@@ -178,7 +183,7 @@ public final class GDXGame extends Game<Color> {
 		/* Special cases */
 		if (!pendingAnimations.isEmpty()) {
 			/* Do animations */
-			new AnimationsPerformer(this, pendingAnimations).doIt();
+			animationsPerformer.perform(pendingAnimations);
 			pendingAnimations.clear();
 			return;
 		}
@@ -471,6 +476,15 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public void showSuggestion(ColoredStringList<Color> text) {
 		menus.showSuggestion(text);
+	}
+
+	public boolean addAction(Action a) {
+		if (mapLightsPanel == null)
+			return false;
+		else {
+			mapLightsPanel.addAction(a);
+			return true;
+		}
 	}
 
 	public void handleCellSizeOffset(Boolean offset) {

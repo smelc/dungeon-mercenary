@@ -21,7 +21,8 @@ public interface IEvent extends Serializable {
 
 	/**
 	 * Except for player events, this method is guaranteed to be called after
-	 * {@link #run()}.
+	 * {@link #run()} when being scheduled normally (i.e. not when executed asap
+	 * with {@link Scheduler#execute(IEvent)}.
 	 * 
 	 * @return The event to run after this event, or {@code null} if none. Only
 	 *         checked if {@link #permanent()} doesn't hold (if it does,

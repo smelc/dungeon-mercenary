@@ -43,6 +43,9 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyDown(int keycode) {
+		if (locked())
+			return false;
+
 		if (!game.isPlayerTurn() && !game.utils.isLost()) {
 			handleNotPlayerTurn(game);
 			return false;
@@ -60,6 +63,9 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyUp(int keycode) {
+		if (locked())
+			return false;
+
 		final boolean lost = game.utils.isLost();
 		if (game.isPlayerTurn()) {
 			if (!lost) {
@@ -95,6 +101,9 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean keyTyped(char character) {
+		if (locked())
+			return false;
+
 		final boolean lost = game.utils.isLost();
 
 		if (!game.isPlayerTurn() && !lost) {
@@ -183,6 +192,9 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+		if (locked())
+			return false;
+
 		final Stage stage = getStage();
 		if (stage == null)
 			return false;
@@ -198,6 +210,9 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+		if (locked())
+			return false;
+
 		final Stage stage = game.getStage();
 		if (stage == null)
 			return false;
@@ -208,6 +223,9 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean touchDragged(int screenX, int screenY, int pointer) {
+		if (locked())
+			return false;
+
 		if (!game.isPlayerTurn() && !game.utils.isLost()) {
 			handleNotPlayerTurn(game);
 			return false;
@@ -218,6 +236,9 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean mouseMoved(int screenX, int screenY) {
+		if (locked())
+			return false;
+
 		final Stage stage = getStage();
 		if (stage == null)
 			return false;
@@ -228,6 +249,9 @@ public class GameInputProcessor implements InputProcessor {
 
 	@Override
 	public boolean scrolled(int amount) {
+		if (locked())
+			return false;
+
 		if (!game.isPlayerTurn()) {
 			handleNotPlayerTurn(game);
 			return false;
@@ -298,6 +322,14 @@ public class GameInputProcessor implements InputProcessor {
 		System.out.println("Unexpected state in " + getClass().getSimpleName() + ". There's no Stage.");
 	}
 
+	private boolean locked() {
+		if (game.locked) {
+			Global.logIfDebug(Tags.INPUT, "Ignoring input while game is locked", true);
+			return true;
+		} else
+			return false;
+	}
+
 	public static Direction getArrowDirection(int keycode) {
 		switch (keycode) {
 		case Input.Keys.NUMPAD_3:
@@ -333,8 +365,9 @@ public class GameInputProcessor implements InputProcessor {
 	}
 
 	public static void handleNotPlayerTurn(Game<?> game) {
-		Global.errLog(Tags.INPUT,
-				"It isn't the player's turn when entering the input handler. This is a very serious bug, but I'll circumvent it. Please correct me.");
+		// Not an error since bomb throwing (see BombSolver)
+		Global.infoLog(Tags.INPUT,
+				"It isn't the player's turn when entering the input handler. This should only happen when starting the game and after throwing something.");
 		game.getScheduler().playBeforePlayerTurn();
 	}
 }

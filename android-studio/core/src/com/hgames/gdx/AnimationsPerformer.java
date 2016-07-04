@@ -7,11 +7,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IAnimation.AnimationKind;
 import com.hgames.shared.Tags;
+import com.hgames.shared.animations.IAnimationsPerformer;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
@@ -27,24 +28,25 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class AnimationsPerformer {
+public class AnimationsPerformer implements IAnimationsPerformer {
 
 	protected final GDXGame game;
 
-	protected final List<IAnimation> todos;
-
 	protected static final float DEFAULT_DURATION = 0.5f;
 
-	public AnimationsPerformer(GDXGame game, Collection<? extends IAnimation> as) {
+	public AnimationsPerformer(GDXGame game) {
 		this.game = game;
-		this.todos = new ArrayList<IAnimation>(as);
 	}
 
-	void doIt() {
-		if (game.mapLightsPanel == null || todos.isEmpty())
+	@Override
+	public void perform(List<IAnimation> todos) {
+		if (game.mapLightsPanel == null)
 			return;
 
-		for (IAnimation todo : todos) {
+		final int nbas = todos.size();
+
+		for (int i = 0; i < nbas; i++) {
+			final IAnimation todo = todos.get(i);
 			float delay = 0f;
 			if (todo.getAnimationKind() == AnimationKind.SEQUENCE) {
 				for (IAnimation sub : ((IAnimation.Sequence) todo).getSubs()) {
@@ -62,7 +64,7 @@ public class AnimationsPerformer {
 
 	private void perform(IAnimation todo, float delay, float duration) {
 		if (todo == null) {
-			Gdx.app.log(Tags.ANIMATIONS,
+			Global.errLog(Tags.ANIMATIONS,
 					"received a null " + IAnimation.class.getSimpleName() + " animation. Skipping it.");
 			return;
 		}
@@ -142,6 +144,14 @@ public class AnimationsPerformer {
 		case SEQUENCE:
 			System.err.println("AnimationsPerformer: This case should have been handled in the caller");
 			return;
+		case SLIDE: {
+			final IAnimation.Slide slide = (IAnimation.Slide) todo;
+			final Coord vpStart = vpClamp(game.utils.absoluteToSquidMapViewPort(slide.start));
+			final Coord vpEnd = vpClamp(game.utils.absoluteToSquidMapViewPort(slide.end));
+			game.mapFGPanel.slide(vpStart.x, vpStart.y, String.valueOf(slide.sym), cc.get(slide.color),
+					vpEnd.x, vpEnd.y, clampDuration(slide.getDuration()));
+			return;
+		}
 		case TINT: {
 			final IAnimation.Tint t = (IAnimation.Tint) todo;
 			application = new IAOE.ExplosionAOE(t.target, Direction.NONE, 1).effect();
@@ -259,6 +269,16 @@ public class AnimationsPerformer {
 
 	private float clampDuration(float duration) {
 		return duration <= 0f ? DEFAULT_DURATION : duration;
+	}
+
+	/**
+	 * @param c
+	 * @return Clamp {@code c} w.r.t. to the viewport.
+	 */
+	private Coord vpClamp(Coord c) {
+		final int clampedx = c.x < 0 ? 0 : Math.min(c.x, game.mapLightsPanel.gridWidth());
+		final int clampedy = c.y < 0 ? 0 : Math.min(c.y, game.mapLightsPanel.gridHeight());
+		return Coord.get(clampedx, clampedy);
 	}
 
 }

@@ -12,7 +12,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class BombSolver<U> extends ItemSolver<U, Bomb> {
+public abstract class BombSolver<U> extends ItemSolver<U, Bomb> {
 
 	protected final IAnimateElement planter;
 	protected final BombActionKind bak;
@@ -40,7 +40,7 @@ public class BombSolver<U> extends ItemSolver<U, Bomb> {
 				item.activate(where, false);
 				@SuppressWarnings("unchecked")
 				final Level<U> level = (Level<U>) planter.getLevel();
-				game.getScheduler().schedule(new BombEvent<U>(game, level, item, false));
+				game.getScheduler().schedule(new BombEvent<U>(game, level, item));
 				super.drop();
 			} else {
 				/*
@@ -59,15 +59,5 @@ public class BombSolver<U> extends ItemSolver<U, Bomb> {
 			return;
 		}
 		throw Utils.newUnmatchedISE(bak);
-	}
-
-	@Override
-	public void doThrow(Coord where) {
-		item.activate(where, true);
-		removeFromInventory();
-		@SuppressWarnings("unchecked")
-		final Level<U> level = (Level<U>) planter.getLevel();
-		game.getScheduler().schedule(new BombEvent<U>(game, level, item, true));
-		game.rightAfterPlayerTurn(planter);
 	}
 }

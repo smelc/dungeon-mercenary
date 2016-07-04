@@ -28,7 +28,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class BombEvent<T> extends IEvent.Skeleton<T> {
+public final class BombEvent<T> extends IEvent.Skeleton<T> {
 
 	protected final Level<T> level;
 	protected final Bomb bomb;
@@ -64,11 +64,11 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 	 * @param level
 	 *            The level where {@code bomb} is.
 	 */
-	public BombEvent(Game<T> game, Level<T> level, Bomb bomb, boolean throw_) {
+	public BombEvent(Game<T> game, Level<T> level, Bomb bomb) {
 		super(game);
 		this.level = level;
 		this.bomb = bomb;
-		this.delay = throw_ ? 1 : IRace.BASE_DELAY;
+		this.delay = IRace.BASE_DELAY;
 	}
 
 	@Override
@@ -93,6 +93,7 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 		assert 0 <= remaining;
 		if (remaining == 0) {
 			finished = true;
+			boom();
 		} else {
 			/* Tick the bomb. Hello NSA, don't freak out, this is a game. */
 			bomb.tick();
@@ -105,9 +106,16 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 	@Override
 	public IEvent next() {
 		assert finished != null;
-		if (!finished)
-			return new BombEvent<T>(game, level, bomb, delay == 1);
+		return finished ? null : new BombEvent<T>(game, level, bomb);
+	}
 
+	@Override
+	public IEvent duplicate() {
+		throw new IllegalStateException(
+				this + " isn't a permanent event. duplicate() shouldn't be called on it");
+	}
+
+	private void boom() {
 		final IAttackSolver<T> ias = new IAttackSolver.Skeleton<T, Bomb>(game, level, bomb) {
 			@Override
 			public void solve() {
@@ -126,10 +134,12 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 
 				final BombKind bk = bomb.getBombKind();
 
-				/* Record animation */
-				game.addAnimation(IAnimation.Sequence.createTenSparks(level,
+				final IAnimation animation = IAnimation.Sequence.createTenSparks(level,
 						IAnimation.Sequence.DEFAULT_NINE_SPARKS_DURATION, source, global.detailRNG,
-						kindToTinters(bk)));
+						kindToTinters(bk));
+
+				/* Record animation */
+				game.addAnimation(animation);
 
 				switch (bk) {
 				case DYNAMITE: {
@@ -250,14 +260,6 @@ public class BombEvent<T> extends IEvent.Skeleton<T> {
 
 		for (IAnimateElement player : game.getPlayers(true))
 			game.putStatusPanel(player, true, true);
-
-		return null;
-	}
-
-	@Override
-	public IEvent duplicate() {
-		throw new IllegalStateException(
-				this + " isn't a permanent event. duplicate() shouldn't be called on it");
 	}
 
 	private static IColor[] kindToTinters(BombKind bk) {

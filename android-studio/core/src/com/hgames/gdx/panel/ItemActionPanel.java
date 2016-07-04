@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
+import com.hgames.gdx.solvers.GdxBombSolver;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Pair;
@@ -18,7 +19,6 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.ArmorSolver;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
-import com.hgames.shared.item.BombSolver;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.IRunic;
@@ -157,7 +157,7 @@ public final class ItemActionPanel extends StuffPanel {
 			}
 			throw Utils.newUnmatchedISE(rak);
 		case BOMB: {
-			new BombSolver<Color>(game, player, (Bomb) item, BombActionKind.values()[i]).solve();
+			new GdxBombSolver<Color>(game, player, (Bomb) item, BombActionKind.values()[i]).solve();
 			return;
 		}
 		case POTION: {

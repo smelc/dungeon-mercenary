@@ -43,6 +43,8 @@ public interface IAnimation {
 		NINE,
 		/** Kind corresponding to {@link IAnimation.Sequence}. */
 		SEQUENCE,
+		/** Kind corresponding to {@link IAnimation.Slide}. */
+		SLIDE,
 		/** Kind corresponding to {@link IAnimation.Tint}. */
 		TINT,
 		/** Kind corresponding to {@link IAnimation.Oriented}. */
@@ -258,8 +260,8 @@ public interface IAnimation {
 		 *            Can be negative to indicate that a default value must be
 		 *            used.
 		 */
-		public Force(Level<?> level, float duration, /* @Nullable */ IAnimateElement viewer,
-				Coord start, Coord end) {
+		public Force(Level<?> level, float duration, /* @Nullable */ IAnimateElement viewer, Coord start,
+				Coord end) {
 			super(level, AnimationKind.FORCE, duration);
 			this.viewer = viewer;
 			this.start = start;
@@ -331,4 +333,30 @@ public interface IAnimation {
 
 	}
 
+	/**
+	 * @author smelC
+	 */
+	public static class Slide extends IAnimation.Skeleton {
+
+		public final Coord start;
+		public final char sym;
+		public final IColor color;
+		public final Coord end;
+
+		/**
+		 * @param level
+		 *            The level where the animation takes place.
+		 * @param duration
+		 *            Can be negative to indicate that a default value must be
+		 *            used.
+		 */
+		public Slide(Level<?> level, Coord start, char sym, IColor color, Coord end, float duration) {
+			super(level, AnimationKind.SLIDE, duration);
+			this.start = start;
+			this.sym = sym;
+			this.color = color;
+			this.end = end;
+		}
+
+	}
 }
