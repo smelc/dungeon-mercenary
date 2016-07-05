@@ -650,7 +650,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 * @param item
 	 *            The item causing vampirism.
 	 */
-	private void handleVampirism(final int level, RNG detail, Trigger trigger, int damageDealt, Item item) {
+	void handleVampirism(final int level, RNG detail, Trigger trigger, int damageDealt, Item item) {
 		if (damageDealt == 0)
 			return;
 
@@ -995,7 +995,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	/**
 	 * @author smelC
 	 */
-	private static enum Trigger {
+	static enum Trigger {
 		ARMOR, SHIELD, WEAPON;
 
 		boolean isAttack() {

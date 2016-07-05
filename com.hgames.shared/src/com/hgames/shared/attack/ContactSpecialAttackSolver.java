@@ -9,6 +9,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.ContactAttackSolver.Trigger;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
@@ -55,12 +56,17 @@ class ContactSpecialAttackSolver<T> {
 		/* The special capacity triggers */
 		switch (w.getWeaponKind()) {
 		case DAGGER: {
+			final int damages = cac.attacked.getHealth();
 			cac.attacked.kill();
 			cac.addKill(cac.attacked);
 			final HColorCenter<T> hcc = cac.game.getColorCenter();
 			final T redish = hcc.getMessagesRedish();
-			final IMessages messages = cac.game.getGlobal().messages;
+			final Global global = cac.game.getGlobal();
+			final IMessages messages = global.messages;
 			cac.addInfo(messages.slitThroatOf(cac.attacker, cac.attacked), redish);
+			final int vampLevel = w.getLevel(RunicKind.VAMPIRISM);
+			if (0 < vampLevel)
+				cac.handleVampirism(vampLevel, global.detailRNG, Trigger.WEAPON, damages, w);
 			if (attrs.hasEffect(TemporaryEffectKind.DASH_COOLDOWN)) {
 				attrs.removeEffects(TemporaryEffectKind.DASH_COOLDOWN);
 				cac.addInfo(messages.dashCoolDownAfterSpecialDaggerAttack(),

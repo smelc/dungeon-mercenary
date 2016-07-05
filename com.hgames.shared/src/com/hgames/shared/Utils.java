@@ -271,8 +271,10 @@ public class Utils {
 	 * @param considerExactAsAdjacent
 	 * @return Whether {@code (x, y)} is adjacent to a member of {@code coords}.
 	 */
-	public static /* @Nullable */ Adjacency isAdjacent(Collection<? extends Coord> coords, int x, int y,
-			boolean considerExactAsAdjacent) {
+	public static /* @Nullable */ Adjacency isAdjacent(/* @Nullable */ Collection<? extends Coord> coords,
+			int x, int y, boolean considerExactAsAdjacent) {
+		if (coords == null)
+			return null;
 		final Coord xy = Coord.get(x, y);
 		if (considerExactAsAdjacent && coords.contains(xy))
 			return Adjacency.EXACT;

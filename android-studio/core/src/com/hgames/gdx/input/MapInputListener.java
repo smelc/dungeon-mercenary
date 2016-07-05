@@ -2,6 +2,7 @@ package com.hgames.gdx.input;
 
 import java.util.Queue;
 
+import com.badlogic.gdx.Input.Buttons;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -116,8 +117,9 @@ public class MapInputListener extends InputListener {
 		/* y can be negative when this is called from the info panel */
 		final boolean valid = DungeonUtility.inLevel(l.grid.map, x, y);
 		if (!valid) {
-			Global.errLog(Tags.INPUT, "Seeing an invalid coordinate in " + getClass().getSimpleName()
-					+ "::touchUp: " + x + "," + y);
+			if (Global.DEBUG)
+				Global.infoLog(Tags.INPUT, "Seeing an invalid coordinate in " + getClass().getSimpleName()
+						+ "::touchUp: " + x + "," + y + "; but this is not a bug.");
 			return;
 		}
 
@@ -157,9 +159,13 @@ public class MapInputListener extends InputListener {
 			touchUpOnPlayer(player);
 			return;
 		} else {
-			if (game.utils.isInThrowMode())
-				game.utils.resolveThrowMode();
-			else {
+			if (game.utils.isInThrowMode()) {
+				if (Buttons.RIGHT == button) {
+					/* Cancel throw */
+					game.utils.turnThrowModeOFF();
+				} else
+					game.utils.resolveThrowMode();
+			} else {
 				final Direction d = Direction.getDirection(x - px, y - py);
 				if (d != Direction.NONE)
 					game.tryMove(player, d, GameInputProcessor.getMoveOption());

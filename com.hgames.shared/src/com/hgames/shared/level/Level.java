@@ -798,6 +798,12 @@ public class Level<T> implements Serializable {
 		grid.destroy(what, x, y);
 	}
 
+	/*
+	 * A Set shared in-between calls to getLayersToDrawFor, as I suspect it's
+	 * the one causing performance problem on gwt with telepathy.
+	 */
+	private Set<Coord> telepathyTriggers;
+
 	public/* @Nullable */Layers<T> getLayersToDrawFor(Global global, DrawOptions opts, double perlinCounter) {
 		if (playersFOV == null) {
 			Global.infoLog(Tags.RENDER,
@@ -836,19 +842,23 @@ public class Level<T> implements Serializable {
 			light = c == null ? transparent : colorCenter.get(c);
 		}
 
-		final Set<Coord> telepathyTriggers;
+		if (telepathyTriggers != null)
+			/* Reset */
+			telepathyTriggers.clear();
+
 		if (telepathic) {
-			telepathyTriggers = new HashSet<>(16);
+			if (telepathyTriggers == null)
+				telepathyTriggers = new HashSet<>(16);
 			for (int x = 0; x < width; x++) {
 				for (int y = 0; y < height; y++) {
 					final int mapx = x + leftX;
 					final int mapy = y + topY;
-					if (stackedElements[mapx][mapy].triggersTelepathy())
+					if (stackedElements[mapx][mapy].telepathyTrigger() != null)
 						telepathyTriggers.add(Coord.get(mapx, mapy));
 				}
 			}
-		} else
-			telepathyTriggers = Collections.emptySet();
+		}
+	    /* else: we can leave #telepathyTriggers to null, code below handles it */
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
@@ -1127,7 +1137,7 @@ public class Level<T> implements Serializable {
 	 * @param player
 	 * @param d
 	 *            The direction to follow.
-	 * @return {@code true} if {@code player} is seeing on enemy on its
+	 * @return {@code true} if {@code player} is seeing an enemy on its
 	 *         {@code d}.
 	 */
 	public boolean seesEnemyOn(IAnimateElement player, Direction d) {

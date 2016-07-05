@@ -86,7 +86,11 @@ public interface IStackedGridElements extends Serializable {
 	 */
 	public StackTerrain getLiquidOrPlant();
 
-	public boolean triggersTelepathy();
+	/**
+	 * @return Why this element triggers telepathy, if it does. This method
+	 *         returns BELOW in priority, if there are multiple causes.
+	 */
+	public /* @Nullable */ TelepathyTrigger telepathyTrigger();
 
 	public Kind getKind();
 
@@ -123,6 +127,13 @@ public interface IStackedGridElements extends Serializable {
 		STAIR_UP,
 		/** Guarantees that this is a {@link Wall} */
 		STAIR_DOWN;
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum TelepathyTrigger {
+		BELOW, WALKER, RIDER, RUNIC,
 	}
 
 	/**
@@ -493,20 +504,20 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public boolean triggersTelepathy() {
-			if (walker != null && walker.triggersTelepathy())
-				return true;
-			if (rider != null && rider.triggersTelepathy())
-				return true;
+		public TelepathyTrigger telepathyTrigger() {
 			if (below != null && below.triggersTelepathy())
-				return true;
+				return TelepathyTrigger.BELOW;
+			if (walker != null && walker.triggersTelepathy())
+				return TelepathyTrigger.WALKER;
 			if (onFloor != null && onFloor.isItem()) {
 				final Item i = (Item) onFloor;
 				final IRunics runics = i.getRunics();
 				if (runics != null && !runics.isEmpty())
-					return true;
+					return TelepathyTrigger.RUNIC;
 			}
-			return false;
+			if (rider != null && rider.triggersTelepathy())
+				return TelepathyTrigger.RIDER;
+			return null;
 		}
 
 		public StackTerrain.Kind getStackTerrainKind() {
@@ -814,21 +825,21 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public boolean triggersTelepathy() {
+		public TelepathyTrigger telepathyTrigger() {
 			if (onRack != null) {
 				final IRunics runics = onRack.getRunics();
 				if (runics != null && !runics.isEmpty())
-					return true;
+					return TelepathyTrigger.RUNIC;
 			}
 
 			final ChestState cs = ge.getChestState();
 			if (cs != null && cs.item != null) {
 				final IRunics runics = cs.item.getRunics();
 				if (runics != null && !runics.isEmpty())
-					return true;
+					return TelepathyTrigger.RUNIC;
 			}
 
-			return false;
+			return null;
 		}
 
 		@Override
