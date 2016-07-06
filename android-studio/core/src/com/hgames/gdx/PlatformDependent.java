@@ -205,13 +205,20 @@ public abstract class PlatformDependent implements IPlatformDependent {
 			switch (getPlatform()) {
 			case ANDROID:
 			case HTML:
+				Global.log(Tags.ACHIEVEMENTS,
+						"I'm either running on Android or HTML, hence disabling achievements", false);
 				return new NopAchievementsCenter();
 			case DESKTOP:
 				/* Use the local files */
+				Global.log(Tags.ACHIEVEMENTS,
+						"I'm running on non-GameJolt desktop, hence reading/writing achievements from/on disk",
+						false);
 				return new DesktopAchievementsCenter(this);
 			}
 			throw Utils.newUnmatchedISE(getPlatform());
 		} else {
+			Global.log(Tags.ACHIEVEMENTS,
+					"I'm running on GameJolt, hence reading/writing achievements on GameJolt", false);
 			return new GameJoltAchievementsCenter(gamejoltAPI);
 		}
 	}
