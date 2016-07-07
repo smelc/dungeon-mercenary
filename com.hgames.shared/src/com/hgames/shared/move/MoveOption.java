@@ -19,18 +19,23 @@ public class MoveOption {
 	/** Right-hand special (right alt) */
 	public boolean rspecial;
 
-	private MoveOption(boolean dash, boolean lspecial, boolean rspecial) {
+	/** Ctrl */
+	public boolean pull;
+
+	private MoveOption(boolean dash, boolean lspecial, boolean rspecial, boolean pull) {
 		this.dash = dash;
 		this.lspecial = lspecial;
 		this.rspecial = rspecial;
+		this.pull = pull;
 	}
 
 	public boolean hasSpecial() {
 		return lspecial || rspecial;
 	}
 
-	public static /* @Nullable */ MoveOption of(boolean dash, boolean lspecial, boolean rspecial) {
-		return dash || lspecial || rspecial ? new MoveOption(dash, lspecial, rspecial) : null;
+	public static /* @Nullable */ MoveOption of(boolean dash, boolean lspecial, boolean rspecial,
+			boolean pull) {
+		return dash || lspecial || rspecial || pull ? new MoveOption(dash, lspecial, rspecial, pull) : null;
 	}
 
 	public static int dashMalus(IAnimateElement ae) {

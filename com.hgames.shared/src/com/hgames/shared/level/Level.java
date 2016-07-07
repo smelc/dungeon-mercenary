@@ -640,9 +640,6 @@ public class Level<T> implements Serializable {
 	 */
 	public IMoveResolution canGo(IGame<?> game, IAnimateElement e, Direction d, RNG detail,
 			/* @Nullable */ MoveOption moption) {
-		if (!e.canMove())
-			throw new IllegalStateException("Trying to move an element that cannot: " + e);
-
 		final IMessages messages = game.getGlobal().messages;
 
 		final boolean dash = moption != null && moption.dash

@@ -227,6 +227,7 @@ public class LevelPlacement {
 				if (!dry) {
 					assert stack.getBarrelKind() == null;
 					stack.setBarrelKind(bk);
+					level.monstersWalkables.remove(c);
 					if (Global.DEBUG)
 						Global.log(SquidTags.GENERATION, "Placed a " + bk + " barrel at " + c.x + "," + c.y,
 								false);

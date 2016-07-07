@@ -209,26 +209,6 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
-		public boolean canMove() {
-			return true;
-		}
-
-		@Override
-		public boolean hasHealth() {
-			return true;
-		}
-
-		@Override
-		public int getHealth() {
-			return Constants.INANIMATE_HEALTH;
-		}
-
-		@Override
-		public int getFullHealth() {
-			return Constants.INANIMATE_HEALTH;
-		}
-
-		@Override
 		public char getSymbol() {
 			if (chestState != null)
 				return chestState.getSymbol();

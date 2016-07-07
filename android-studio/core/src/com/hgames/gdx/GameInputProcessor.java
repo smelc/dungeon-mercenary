@@ -360,8 +360,10 @@ public class GameInputProcessor implements InputProcessor {
 	public static /* @Nullable */ MoveOption getMoveOption() {
 		final boolean dash = Gdx.input.isKeyPressed(Keys.SHIFT_LEFT)
 				|| Gdx.input.isKeyPressed(Keys.SHIFT_RIGHT);
+		final boolean pull = Gdx.input.isKeyPressed(Keys.CONTROL_LEFT)
+				|| Gdx.input.isKeyJustPressed(Keys.CONTROL_RIGHT);
 		return MoveOption.of(dash, Gdx.input.isKeyPressed(Keys.ALT_LEFT),
-				Gdx.input.isKeyPressed(Keys.ALT_RIGHT));
+				Gdx.input.isKeyPressed(Keys.ALT_RIGHT), pull);
 	}
 
 	public static void handleNotPlayerTurn(Game<?> game) {

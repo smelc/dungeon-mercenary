@@ -53,6 +53,21 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	 */
 	public int getDelay();
 
+	/**
+	 * @return This element's health.
+	 */
+	public int getHealth();
+
+	/**
+	 * @return The maximum health that {@code this} can have.
+	 */
+	public int getFullHealth();
+
+	/**
+	 * @return Whether {@code this} is dead.
+	 */
+	public boolean isDead();
+
 	/** The level of this element. {@code null} only when initializing. */
 	public /* @Nullable */ Level<?> getLevel();
 
@@ -175,7 +190,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	/**
 	 * @author smelC
 	 */
-	public static class Impl extends IGridElement.Skeleton implements IAnimateElement {
+	public static final class Impl extends IGridElement.Skeleton implements IAnimateElement {
 
 		protected final IRace race;
 		protected String name;
@@ -335,16 +350,6 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		}
 
 		@Override
-		public boolean canMove() {
-			return true;
-		}
-
-		@Override
-		public boolean hasHealth() {
-			return true;
-		}
-
-		@Override
 		public int getHealth() {
 			return health;
 		}
@@ -352,6 +357,11 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		@Override
 		public int getFullHealth() {
 			return fullHealth;
+		}
+
+		@Override
+		public boolean isDead() {
+			return fullHealth <= 0;
 		}
 
 		@Override

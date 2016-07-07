@@ -38,27 +38,6 @@ public interface IGridElement extends IColorProvider, IGuardableProvider, Positi
 	 */
 	public boolean isPlayer();
 
-	public boolean canMove();
-
-	public boolean hasHealth();
-
-	/**
-	 * @return This element's health.
-	 * @throws IllegalStateException
-	 *             If {@link #hasHealth()} does not hold.
-	 */
-	public int getHealth();
-
-	/**
-	 * @return The maximum health that {@code this} can have.
-	 */
-	public int getFullHealth();
-
-	/**
-	 * @return Whether {@code this} is dead.
-	 */
-	public boolean isDead();
-
 	/**
 	 * @return The symbol with which this element is drawn.
 	 */
@@ -89,11 +68,6 @@ public interface IGridElement extends IColorProvider, IGuardableProvider, Positi
 		@Override
 		public final Coord toCoord() {
 			return Coord.get(getX(), getY());
-		}
-
-		@Override
-		public final boolean isDead() {
-			return getHealth() <= 0;
 		}
 
 	}
