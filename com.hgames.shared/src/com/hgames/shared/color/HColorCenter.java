@@ -180,6 +180,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T throwEndColor;
 
 		protected final T item;
+		protected final T vanillaBarrel;
 
 		protected final T leader;
 
@@ -206,6 +207,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.detail = detail;
 
 			this.item = get(255, 246, 0);
+			this.vanillaBarrel = get(101, 57, 25);
 
 			this.telepathyLights = new ArrayList<T>(6);
 			{
@@ -266,6 +268,17 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				final Altar altar = (Altar) icp.toIColorProvider();
 				final IColor base = altar.ak.toColor();
 				return get(altar.isActive() ? base : IColor.Impl.blackify(base, 50));
+			case BARREL:
+				final BarrelColorProvider barrelcp = (BarrelColorProvider) icp.toIColorProvider();
+				switch (barrelcp.barrelKind) {
+				case DYNAMITE:
+				case PARALYSIS:
+				case POISON:
+					return get(barrelcp.barrelKind.toBombKind());
+				case VANILLA:
+					return vanillaBarrel;
+				}
+				throw Utils.newUnmatchedISE(barrelcp.barrelKind);
 			case BLOOD_SPATTER:
 				final IBloodSpatterColorProvider bscp = (IBloodSpatterColorProvider) icp.toIColorProvider();
 				int level = bscp.getBloodSpatterLevel();
@@ -279,15 +292,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				}
 			case BOMB:
 				final Bomb bomb = (Bomb) icp.toIColorProvider();
-				final BombKind bk = bomb.getBombKind();
-				switch (bk) {
-				case DYNAMITE:
-					return item;
-				case PARALYSIS:
-				case POISON:
-					return get(bk.getRunicKind().getColor());
-				}
-				throw Utils.newUnmatchedISE(bk);
+				return get(bomb.getBombKind());
 			case CHEST: {
 				final ChestColorProvider ccp = (ChestColorProvider) icp.toIColorProvider();
 				return ccp.opened ? inventoryBorderColor : item;
@@ -557,6 +562,17 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		protected void setLevelColors(ILevelColors<T> ilc) {
 			this.levelColors = ilc;
+		}
+
+		private T get(BombKind bk) {
+			switch (bk) {
+			case DYNAMITE:
+				return item;
+			case PARALYSIS:
+			case POISON:
+				return get(bk.getRunicKind().getColor());
+			}
+			throw Utils.newUnmatchedISE(bk);
 		}
 
 		private T getAEColor(IAnimateElement ae) {

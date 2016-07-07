@@ -82,6 +82,10 @@ public interface LevelGenerator {
 	 */
 	public int getNumberOfClosedDoors(int depth);
 
+	public int getNumberOfBarrelsSpots(int depth);
+
+	public BarrelKind getBarrelKind();
+
 	/**
 	 * @return For every altar kind, the number of altars of this kind that must
 	 *         be generated.

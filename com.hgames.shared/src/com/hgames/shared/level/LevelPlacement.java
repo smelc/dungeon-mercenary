@@ -47,6 +47,8 @@ public class LevelPlacement {
 	protected final int width;
 	protected final int height;
 
+	protected static Direction[] BUFFER = new Direction[9];
+
 	LevelPlacement(Level<?> level, RNG stable, RNG detail) {
 		this.level = level;
 
@@ -55,6 +57,187 @@ public class LevelPlacement {
 
 		this.width = level.grid.map.length;
 		this.height = width == 0 ? 0 : level.grid.map[0].length;
+	}
+
+	/** This method mutes {@link Level#monstersWalkables} */
+	void placeBarrels(LevelGenerator lg, int nbBarrelsSpots, GeneratedMap gmap) {
+		if (nbBarrelsSpots == 0)
+			/* Nothing to do */
+			return;
+
+		final List<Rectangle> rooms = stable.shuffle(gmap.getRectangleRooms(level.grid.config));
+		final int nbr = rooms.size();
+
+		int spotToPlace = 0;
+
+		final int[] nbBarrelsInSpot = new int[nbBarrelsSpots];
+		for (int i = 0; i < nbBarrelsSpots; i++)
+			nbBarrelsInSpot[i] = 1 + stable.nextInt(4);
+
+		final BarrelKind[] barrelKind = new BarrelKind[nbBarrelsSpots];
+		final Coord[] corners = new Coord[4];
+
+		for (int roomIndex = 0; roomIndex < nbr && spotToPlace < nbBarrelsSpots; roomIndex++) {
+			final Rectangle room = rooms.get(roomIndex);
+			final int howManyBarrels = nbBarrelsInSpot[spotToPlace];
+			BarrelKind bk = barrelKind[spotToPlace];
+			if (bk == null) {
+				/* Initialize it */
+				bk = lg.getBarrelKind();
+				barrelKind[spotToPlace] = bk;
+			}
+			assert bk != null;
+			/* Dry trial */
+			if (placeBarrelsIn(gmap, room, howManyBarrels, bk, true, corners)) {
+				/* Place */
+				final boolean success = placeBarrelsIn(gmap, room, howManyBarrels, bk, false, corners);
+				assert success;
+				spotToPlace++;
+			} else {
+				if (Global.DEBUG) {
+					Global.log(SquidTags.GENERATION,
+							"Could not place barrels spot of size " + howManyBarrels + " in room: " + room,
+							false);
+				}
+			}
+		}
+
+		final int missing = (nbBarrelsSpots - spotToPlace);
+		if (0 < missing)
+			Global.log(SquidTags.GENERATION,
+					"Could not place " + missing + " barrel spot" + (missing == 1 ? "" : "s"), false);
+	}
+
+	/**
+	 * @param gmap
+	 * @param room
+	 *            Where to place the barrels
+	 * @param howMany
+	 *            How many barrels to place
+	 * @param bk
+	 * @param dry
+	 *            Whether this is a dry run.
+	 * @param corners_
+	 *            A shared buffer of size 4.
+	 * @return {@code true} if the barrel spot could be placed
+	 */
+	private boolean placeBarrelsIn(GeneratedMap gmap, Rectangle room, int howMany, BarrelKind bk, boolean dry,
+			Coord[] corners_) {
+		final Coord[] corners = Rectangle.Utils.getAll4Corners(room, corners_);
+		assert 4 <= corners.length;
+		for (int i = 0; i < 4; i++) {
+			prepareDirectionsBuffer(i);
+			if (placeBarrelsAround(gmap, corners[i], howMany, bk, dry)) {
+				if (!dry && Global.DEBUG)
+					Global.log(SquidTags.GENERATION, "Placed a barrel spot of size " + howMany
+							+ " in corner #" + i + " of " + room.toString().toLowerCase(), false);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void prepareDirectionsBuffer(int i) {
+		assert 0 <= i && i < 4;
+		/* Must be consistent with code in Rectangle.Util.getAll4Corners */
+		if (BUFFER == null)
+			BUFFER = new Direction[9];
+		BUFFER[0] = Direction.NONE;
+		// i == 0 <=> DOWN_LEFT corner;
+		// i == 1 <=> DOWN_RIGHT corner;
+		// i == 2 <=> UP_RIGHT corner;
+		// i == 3 <=> UP_LEFT corner;
+		switch (i) {
+		case 0:
+			BUFFER[1] = Direction.RIGHT;
+			break;
+		case 1:
+			BUFFER[1] = Direction.UP;
+			break;
+		case 2:
+			BUFFER[1] = Direction.LEFT;
+			break;
+		case 3:
+			BUFFER[1] = Direction.DOWN;
+			break;
+		default:
+			Global.log(SquidTags.GENERATION, "Unrecognized corner index: " + i, true);
+			/* Do something nevertheless */
+			prepareDirectionsBuffer(0);
+		}
+
+		for (int j = 2; j < BUFFER.length; j++)
+			BUFFER[j] = BUFFER[j - 1].counterClockwise();
+	}
+
+	private boolean placeBarrelsAround(GeneratedMap gmap, Coord walkable, int howMany, BarrelKind bk,
+			boolean dry) {
+		if (level.waterPerlinAffectedCells == null) {
+			if (Global.DEBUG)
+				Global.errLog(SquidTags.GENERATION, "Perlin cells must be set before calling 'placeBarrels'");
+			return false;
+		} else {
+			if (level.waterPerlinAffectedCells.contains(walkable))
+				/*
+				 * This rules out shallow water, that is perlin affected; but
+				 * also monsters-walkable. This is also required for the
+				 * creation of Walls to be correct; because shallow water is
+				 * walkable meaning we cast cells to Stackable when we see it.
+				 */
+				return false;
+		}
+
+		int placeds = 0;
+		int dir = 0;
+		while (placeds < howMany && dir < BUFFER.length) {
+			final Direction d = BUFFER[dir];
+			placeds += placeBarrelAt(walkable.translate(d), bk, dry) ? 1 : 0;
+			dir++;
+		}
+		return placeds == howMany;
+	}
+
+	private boolean placeBarrelAt(Coord c, BarrelKind bk, boolean dry) {
+		if (!DungeonUtility.inLevel(level.grid.map, c))
+			return false;
+		final IStackedGridElements sge = level.grid.map[c.x][c.y];
+		switch (sge.getKind()) {
+		case STACKABLE:
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+			if (stack.getOnFloor() != null)
+				return false;
+			assert stack.getRider() == null;
+			assert stack.getWalker() == null;
+			/*
+			 * stack.getBelowFloor() can be non-null because corpses are placed
+			 * before
+			 */
+			switch (stack.getTerrainKind()) {
+			case ALTAR:
+			case CHEST:
+			case DOOR:
+			case SHALLOW_WATER:
+			case STAIR_DOWN:
+			case STAIR_UP:
+			case WALL:
+			case WATER:
+				return false;
+			case EMPTY:
+			case GRASS:
+				if (!dry) {
+					assert stack.getBarrelKind() == null;
+					stack.setBarrelKind(bk);
+					if (Global.DEBUG)
+						Global.log(SquidTags.GENERATION, "Placed a " + bk + " barrel at " + c.x + "," + c.y,
+								false);
+				}
+				return true;
+			}
+			throw Utils.newUnmatchedISE(stack.getTerrainKind());
+		case WALL:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(sge.getKind());
 	}
 
 	/**

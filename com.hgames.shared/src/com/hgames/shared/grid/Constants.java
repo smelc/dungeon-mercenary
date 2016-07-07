@@ -15,6 +15,8 @@ public class Constants {
 	/** Hey, no choice there! */
 	public static final char AT = '@';
 
+	public static final char BARREL = 'Ū';
+
 	public static final char BLOCK1 = '░';
 	public static final char BLOCK2 = '▒';
 	public static final char BLOCK3 = '▓';

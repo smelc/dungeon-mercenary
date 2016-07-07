@@ -17,8 +17,6 @@
        <!-- 27 is Esc, 32 is space, left arrow is 37, up arrow is 38, right arrow is 39, down arrow is 40, page up is 33, page down is 34 -->
        <!-- numpad is 96 to 105, enter is 13, backspace is 8 -->
        <script>
-	      window.setFocus();
-
               function handleMouseDown(evt) {
 		window.setFocus();
                 evt.preventDefault();
@@ -42,5 +40,6 @@
 
               document.getElementById('embed-html').addEventListener('mousedown', handleMouseDown, false);
               document.getElementById('embed-html').addEventListener('mouseup', handleMouseUp, false);
+	      document.getElementById('embed-html').focus();
        </script>
 </html>

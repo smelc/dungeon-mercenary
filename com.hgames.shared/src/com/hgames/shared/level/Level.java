@@ -281,9 +281,16 @@ public class Level<T> implements Serializable {
 		 */
 		placeChests(stable, lg.getNumberOfChests(depth), items, gmap.pathBetweenStairs);
 
-		placeAltars(stable, detail, config, lg.getAltars(), gmap);
-
 		final LevelPlacement placement = new LevelPlacement(this, stable, detail);
+
+		/*
+		 * This method must be called before 'placeMonsters' because it makes
+		 * #monstersWalkables shrink. This method requires 'perlinAffectedCells'
+		 * to be set.
+		 */
+		placement.placeBarrels(lg, lg.getNumberOfBarrelsSpots(depth), gmap);
+
+		placeAltars(stable, detail, config, lg.getAltars(), gmap);
 
 		this.monsters = placeMonsters(placement, stable, detail, lg, iig, gmap);
 		placement.placeCemetery(levelInput.global, lg, gmap);
@@ -858,7 +865,9 @@ public class Level<T> implements Serializable {
 				}
 			}
 		}
-	    /* else: we can leave #telepathyTriggers to null, code below handles it */
+		/*
+		 * else: we can leave #telepathyTriggers to null, code below handles it
+		 */
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
@@ -1802,7 +1811,15 @@ public class Level<T> implements Serializable {
 					if (chests.contains(center))
 						continue;
 
-					if (!DungeonUtility.inLevel(sges, center) || sges[center.x][center.y].isWall()) {
+					if (!DungeonUtility.inLevel(sges, center)) {
+						assert false;
+						continue;
+					}
+
+					switch (sges[center.x][center.y].getKind()) {
+					case STACKABLE:
+						break;
+					case WALL:
 						assert false;
 						continue;
 					}

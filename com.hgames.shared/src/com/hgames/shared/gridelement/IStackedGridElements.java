@@ -12,6 +12,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.BarrelColorProvider;
 import com.hgames.shared.color.FireColorProvider;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
@@ -21,6 +22,7 @@ import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.team.Team;
 
@@ -184,6 +186,8 @@ public interface IStackedGridElements extends Serializable {
 
 		private /* @Nullable */StackTerrain lop;
 
+		protected /* @Nullable */ BarrelKind barrelKind;
+
 		protected int bloodSpatter = 0;
 
 		private static final long serialVersionUID = 1000071855593756546L;
@@ -344,6 +348,7 @@ public interface IStackedGridElements extends Serializable {
 			/* Copy content */
 			result.seenByPlayer |= seenByPlayer;
 			result.setBloodSpatterLevel(bloodSpatter);
+			result.barrelKind = barrelKind;
 			return result;
 		}
 
@@ -408,6 +413,7 @@ public interface IStackedGridElements extends Serializable {
 			/* Copy content */
 			result.seenByPlayer |= seenByPlayer;
 			result.setBloodSpatterLevel(bloodSpatter);
+			result.barrelKind = barrelKind;
 			return result;
 		}
 
@@ -427,9 +433,10 @@ public interface IStackedGridElements extends Serializable {
 			final IStackedGridElements.Stack result = new Stack(rider ? null : this.rider,
 					walker ? null : this.walker, onFloor ? null : this.onFloor,
 					belowFloor ? null : this.below, lop, doorStatus, fireStatus);
-			result.setBloodSpatterLevel(bloodSpatter);
 			/* Copy content */
+			result.setBloodSpatterLevel(bloodSpatter);
 			result.seenByPlayer |= seenByPlayer;
+			result.barrelKind = barrelKind;
 			return result;
 		}
 
@@ -468,6 +475,7 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		public void setDoorStatus(IDoorStatus ids) {
+			assert !ids.isDoor() || barrelKind == null : "Doors and barrels should be exclusive";
 			this.doorStatus = ids;
 		}
 
@@ -524,6 +532,15 @@ public interface IStackedGridElements extends Serializable {
 			return lop == null ? null : lop.kind;
 		}
 
+		public /* @Nullable */ BarrelKind getBarrelKind() {
+			return barrelKind;
+		}
+
+		public void setBarrelKind(BarrelKind bk) {
+			assert !doorStatus.isDoor() || bk == null : "Doors and barrels should be exclusive";
+			this.barrelKind = bk;
+		}
+
 		@Override
 		public char toDraw(IGridConfiguration gc) {
 			final Object o = toDraw();
@@ -533,6 +550,8 @@ public interface IStackedGridElements extends Serializable {
 					return Constants.FIRE;
 				if (doorStatus.isDoor())
 					return Constants.DOOR;
+				if (barrelKind != null)
+					return Constants.BARREL;
 				if (lop == null)
 					return gc.getEmpty();
 				switch (lop.kind) {
@@ -554,6 +573,10 @@ public interface IStackedGridElements extends Serializable {
 			} else if (o instanceof IGridElement) {
 				return ((IGridElement) o).getSymbol();
 			} else if (o instanceof ItemOrTrap) {
+				if (doorStatus.isDoor() && doorStatus.requiresKey())
+					return Constants.DOOR;
+				if (barrelKind != null)
+					return Constants.BARREL;
 				final ItemOrTrap iot = (ItemOrTrap) o;
 				if (iot.isItem()) {
 					final Item i = (Item) iot;
@@ -593,7 +616,10 @@ public interface IStackedGridElements extends Serializable {
 					return FireColorProvider.INSTANCE;
 				IColorProvider normal = null;
 				IColorProvider blood = null;
-				if (lop != null)
+				/* #barrelKind has precedence over #lop */
+				if (barrelKind != null)
+					normal = BarrelColorProvider.of(barrelKind);
+				else if (lop != null)
 					normal = lop;
 				if (0 < bloodSpatter)
 					blood = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];

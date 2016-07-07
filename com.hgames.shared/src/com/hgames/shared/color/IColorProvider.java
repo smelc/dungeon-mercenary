@@ -29,6 +29,8 @@ public interface IColorProvider {
 	public static enum Kind {
 		/** The kind identifying {@link Altar}. */
 		ALTAR,
+		/** The kind identifying {@link BarrelColorProvider}. */
+		BARREL,
 		/** The kind identifying {@link IBloodSpatterColorProvider}. */
 		BLOOD_SPATTER,
 		/** The kind identifying {@link Bomb}. */

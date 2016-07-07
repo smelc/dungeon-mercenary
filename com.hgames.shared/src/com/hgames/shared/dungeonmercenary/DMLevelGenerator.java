@@ -18,6 +18,7 @@ import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IItemGenerator;
+import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.IQuest.QuestKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
@@ -181,6 +182,23 @@ public class DMLevelGenerator implements LevelGenerator {
 	public int getNumberOfClosedDoors(int depth) {
 		return depth == Level.STARTING_DEPTH ? 1
 				: (stable.nextBoolean() ? (stable.nextBoolean() ? 2 : 1) : 0);
+	}
+
+	@Override
+	public int getNumberOfBarrelsSpots(int depth) {
+		if (depth == Level.STARTING_DEPTH)
+			/* There are always barrels at depth 1 */
+			return 2;
+		else
+			return stable.nextInt(4);
+	}
+
+	@Override
+	public BarrelKind getBarrelKind() {
+		if (stable.nextBoolean())
+			return BarrelKind.VANILLA;
+		else
+			return stable.getRandomElement(BarrelKind.values());
 	}
 
 	@Override
