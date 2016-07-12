@@ -436,6 +436,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				/* Then do the move */
 				current.move(this, element, dest);
 			}
+			if (pullOrPush)
+				writeInInfoPanel(
+						global.messages.youPullOrPushTheBarrels(pull ? true : false, cgmr.pullOrPush.size()),
+						null);
 			if (cgmr.iot == null && !cgmr.dash
 					&& ContactAttackSolver.specialAttackRequested(moption, element, WeaponKind.SWORD)) {
 				/*
@@ -844,16 +848,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			return;
 		final int depth = current.depth;
 
-		final Set<IAnimateElement> monsters = current.getMonstersSeensByPlayers();
-		final List<InRightPartElement> list;
-		{
-			list = new ArrayList<InRightPartElement>(monsters.size());
-			for (IAnimateElement monster : monsters) {
-				if (!IAnimateElement.Util.isHidden(monster))
-					list.add(monster);
-				/* else do not add undiscovered monsters! */
-			}
-		}
+		final List<InRightPartElement> list = utils.getStatusRightBuffer();
+		current.addMonstersSeensByPlayers(list);
 		final IStackedGridElements[][] map = current.grid.map;
 
 		/*
@@ -925,6 +921,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 							colorCenter.toIColor(current.getBackgroundColor(c.x, c.y))));
 					continue;
 				}
+				if (stack.getBarrelKind() != null)
+					list.add(new InRightPartElement.BarrelRPE(stack.getBarrelKind(), c));
 			}
 		}
 		statusPanel.putRightPart(list);

@@ -1,5 +1,8 @@
 package com.hgames.shared;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 
@@ -11,9 +14,11 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public class GameUtils<T> {
+public final class GameUtils<T> {
 
 	protected final Game<T> game;
+
+	private /* @Nullable */ List<InRightPartElement> statusRightBuffer;
 
 	GameUtils(Game<T> game) {
 		this.game = game;
@@ -74,6 +79,14 @@ public class GameUtils<T> {
 		}
 
 		turnThrowModeOFF();
+	}
+
+	List<InRightPartElement> getStatusRightBuffer() {
+		if (statusRightBuffer == null)
+			statusRightBuffer = new ArrayList<InRightPartElement>();
+		else
+			statusRightBuffer.clear();
+		return statusRightBuffer;
 	}
 
 	/**

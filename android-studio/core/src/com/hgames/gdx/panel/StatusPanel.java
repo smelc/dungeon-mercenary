@@ -22,10 +22,12 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.InRightPartElement;
+import com.hgames.shared.InRightPartElement.BarrelRPE;
 import com.hgames.shared.InRightPartElement.DoorRPE;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.BarrelColorProvider;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
@@ -396,6 +398,19 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 						"Showing an undiscovered (ninja I guess?) in the status panel. There's a bug.");
 			putHealthBar(ae, x, y, width);
 			return true;
+		case BARREL: {
+			final HColorCenter<T> hcc = game.getColorCenter();
+
+			final IColoredString<T> buf = IColoredString.Impl.create();
+			final BarrelRPE brpe = (BarrelRPE) e;
+			/* The barrels's symbol */
+			buf.append(Constants.BARREL, hcc.getColor(BarrelColorProvider.of(brpe.t)));
+			buf.append(' ', null);
+			/* Some text */
+			buf.append(game.getGlobal().messages.aBarrel(brpe.t), hcc.getWhite());
+
+			return genericPut(null, x, y, width, buf);
+		}
 		case DOOR: {
 			final IColoredString<T> buf = IColoredString.Impl.create();
 			final DoorRPE drpe = (DoorRPE) e;

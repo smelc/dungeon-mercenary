@@ -8,6 +8,9 @@ import com.hgames.shared.gridelement.IInanimateElement.ChestStateWithCoord;
 import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.ItemWithCoord;
+import com.hgames.shared.level.BarrelKind;
+
+import squidpony.squidmath.Coord;
 
 /**
  * An element that can be displayed in the right part of the status panel.
@@ -26,6 +29,8 @@ public interface InRightPartElement {
 		ALTAR,
 		/** The kind identifying {@link IAnimateElement} */
 		ANIMATE_ELEMENT,
+		/** The kind identifying {@link BarrelRPE} */
+		BARREL,
 		/** The kind identifying {@link ChestStateWithCoord} */
 		CHEST_WITH_COORD,
 		/** The kind identifying {@link DoorRPE} */
@@ -56,6 +61,22 @@ public interface InRightPartElement {
 		@Override
 		public RightPartKind getRightPartKind() {
 			return RightPartKind.DOOR;
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static final class BarrelRPE extends TAndCoord<BarrelKind> implements InRightPartElement {
+
+		public BarrelRPE(BarrelKind t, Coord coord) {
+			super(t, coord);
+		}
+
+		@Override
+		public final RightPartKind getRightPartKind() {
+			return RightPartKind.BARREL;
 		}
 
 	}

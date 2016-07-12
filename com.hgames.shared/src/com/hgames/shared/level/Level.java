@@ -22,6 +22,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IGame;
 import com.hgames.shared.IRace;
+import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Strings;
@@ -1115,23 +1116,19 @@ public class Level<T> implements Serializable {
 	}
 
 	/**
-	 * @return The elements seen by players, using their last FOV, excluding
-	 *         other players, and walls. The result is freshly backed for the
-	 *         caller, that can do whatever he wants with it.
+	 * Adds to {@code acc} the elements seen by players, using their last FOV,
+	 * excluding other players, and walls.
 	 */
-	public Set<IAnimateElement> getMonstersSeensByPlayers() {
+	public void addMonstersSeensByPlayers(Collection<InRightPartElement> acc) {
 		if (playersFOV == null)
 			/* We're initializing, we don't care */
-			return Collections.emptySet();
-
-		final Set<IAnimateElement> result = new HashSet<IAnimateElement>(16);
+			return;
 
 		for (IAnimateElement monster : monsters) {
-			if (!monster.isDead() && 0 < playersFOV[monster.getX()][monster.getY()])
-				result.add(monster);
+			if (!monster.isDead() && !IAnimateElement.Util.isHidden(monster)
+					&& 0 < playersFOV[monster.getX()][monster.getY()])
+				acc.add(monster);
 		}
-
-		return result;
 	}
 
 	/**

@@ -24,6 +24,7 @@ import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.Level.DestroyKind;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
@@ -263,9 +264,13 @@ public interface IMessages {
 	 */
 	public String aChest(boolean open);
 
+	public String aBarrel(BarrelKind barrelKind);
+
 	public String youStepOnGrass();
 
 	public String youStepOnRubble();
+
+	public String youPullOrPushTheBarrels(boolean pullOrPush, int nbBarrels);
 
 	/**
 	 * @param level

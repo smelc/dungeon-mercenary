@@ -31,6 +31,7 @@ import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.Level.DestroyKind;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
@@ -803,6 +804,26 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String aBarrel(BarrelKind bk) {
+		switch (bk) {
+		case DYNAMITE:
+		case PARALYSIS:
+		case POISON:
+			final String desc = en_presentBarrelKind(bk);
+			String result = "A";
+			if (startsWithVowel(desc))
+				result += "n";
+			result += " ";
+			result += desc;
+			result += " barrel";
+			return result;
+		case VANILLA:
+			return "A barrel";
+		}
+		throw Utils.newUnmatchedISE(bk);
+	}
+
+	@Override
 	public String youStepOnGrass() {
 		return "You step on short grass.";
 	}
@@ -810,6 +831,12 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String youStepOnRubble() {
 		return "You step on rubble.";
+	}
+
+	@Override
+	public String youPullOrPushTheBarrels(boolean pullOrPush, int nbBarrels) {
+		return "You " + (pullOrPush ? "pull" : "push") + " the " + (nbBarrels == 1 ? "" : (nbBarrels + " "))
+				+ "barrel" + (nbBarrels == 1 ? "" : "s") + ".";
 	}
 
 	@Override
@@ -1973,6 +2000,18 @@ public class EnglishMessages implements IMessages {
 			return "paralysis";
 		case POISON:
 			return "poison";
+		}
+		throw Utils.newUnmatchedISE(bkind);
+	}
+
+	protected String en_presentBarrelKind(BarrelKind bkind) {
+		switch (bkind) {
+		case DYNAMITE:
+		case PARALYSIS:
+		case POISON:
+			return en_presentBombKind(bkind.toBombKind());
+		case VANILLA:
+			return "";
 		}
 		throw Utils.newUnmatchedISE(bkind);
 	}

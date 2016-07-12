@@ -361,7 +361,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 
 		@Override
 		public boolean isDead() {
-			return fullHealth <= 0;
+			return health <= 0;
 		}
 
 		@Override
