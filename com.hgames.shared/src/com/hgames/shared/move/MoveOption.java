@@ -20,13 +20,13 @@ public class MoveOption {
 	public boolean rspecial;
 
 	/** Ctrl */
-	public boolean pull;
+	public boolean pullOrPush;
 
 	private MoveOption(boolean dash, boolean lspecial, boolean rspecial, boolean pull) {
 		this.dash = dash;
 		this.lspecial = lspecial;
 		this.rspecial = rspecial;
-		this.pull = pull;
+		this.pullOrPush = pull;
 	}
 
 	public boolean hasSpecial() {

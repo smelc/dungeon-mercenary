@@ -791,6 +791,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 				continue;
 			switch (map[d.x][d.y].getTerrainKind()) {
 			case ALTAR:
+			case BARREL:
 			case CHEST:
 			case WALL:
 			case STAIR_DOWN:

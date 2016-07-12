@@ -34,6 +34,7 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
 import com.hgames.shared.level.Level.LevelInput;
 import com.hgames.shared.level.LevelGenerator;
+import com.hgames.shared.level.LevelUtils;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
@@ -56,6 +57,7 @@ import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
+import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
@@ -416,7 +418,24 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				}
 			}
 			/* Do the move */
-			current.move(this, element, dest);
+			final Coord src = element.toCoord();
+			final boolean pullOrPush = cgmr.pullOrPush != null && !cgmr.pullOrPush.isEmpty();
+			final boolean push = pullOrPush ? cgmr.pullOrPush.get(0).equals(dest) : false;
+			final boolean pull = pullOrPush ? !push : false;
+			if (!pullOrPush || pull) {
+				/* Do the move first */
+				current.move(this, element, dest);
+				if (pull) {
+					/* Then pull barrels */
+					pullOrPushBarrels(current, src, cgmr.pullOrPush, dest, true, d);
+				}
+			} else {
+				assert push;
+				/* A push: Move barrels first */
+				pullOrPushBarrels(current, src, cgmr.pullOrPush, dest, false, d);
+				/* Then do the move */
+				current.move(this, element, dest);
+			}
 			if (cgmr.iot == null && !cgmr.dash
 					&& ContactAttackSolver.specialAttackRequested(moption, element, WeaponKind.SWORD)) {
 				/*
@@ -434,6 +453,73 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			return TryMoveResult.CONSUMED;
 		}
 		throw Utils.newUnmatchedISE(imr.getKind());
+	}
+
+	/**
+	 * @param current
+	 * @param src
+	 *            The starting coord of the puller/pusher
+	 * @param barrels
+	 *            The barrels being pushed/pulled
+	 * @param dest
+	 *            The destination coord of the puller/pusher
+	 * @param dir
+	 *            the direction to go from {@code src} to {@code dest}
+	 */
+	private void pullOrPushBarrels(Level<?> current, Coord src, List<Coord> barrels, Coord dest,
+			boolean pullOrPush, Direction dir) {
+		if (barrels == null || barrels.isEmpty())
+			return;
+
+		/*
+		 * If it's a push, we start pushing the last barrel (the pusher will be
+		 * moved afterwards).
+		 * 
+		 * If it's a pull, we start pulling the first barrel (the puller has
+		 * been moved already)
+		 */
+
+		final int nbb = barrels.size();
+		loop: for (int i = pullOrPush ? 0 : nbb - 1; pullOrPush ? i < nbb : 0 <= i;) {
+			final Coord barrelc = barrels.get(i);
+			if (!DungeonUtility.inLevel(current.grid.map, barrelc)) {
+				Global.log(Tags.GAME, "Receiving an oob barrel coord: " + barrelc.x + "," + barrelc.y, true);
+				break;
+			}
+			final IStackedGridElements sge = current.grid.map[barrelc.x][barrelc.y];
+			switch (sge.getKind()) {
+			case STACKABLE:
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				if (stack.getBarrelKind() == null) {
+					Global.log(Tags.GAME, "Unexpectedly seeing a cell without barrel in a list of barrels",
+							true);
+					break loop;
+				} else {
+					final Coord barrelDest = barrelc.translate(dir);
+					if (!DungeonUtility.inLevel(current.grid.map, barrelDest)) {
+						Global.log(Tags.GAME,
+								"Barrel destination is invalid (1): " + barrelDest.x + "," + barrelDest.y,
+								true);
+						break loop;
+					}
+					final IStackedGridElements destSGE = current.grid.map[barrelDest.x][barrelDest.y];
+					if (!LevelUtils.acceptsBarrel(destSGE)) {
+						Global.log(Tags.GAME,
+								"Barrel destination is invalid (2): " + barrelDest.x + "," + barrelDest.y,
+								true);
+						break loop;
+					}
+					((IStackedGridElements.Stack) destSGE).setBarrelKind(stack.getBarrelKind());
+					stack.setBarrelKind(null);
+					i += pullOrPush ? 1 : -1;
+					continue loop;
+				}
+			case WALL:
+				Global.log(Tags.GAME, "Unexpectedly seeing a wall in a list of barrels", true);
+				break loop;
+			}
+			throw Utils.newUnmatchedISE(sge.getKind());
+		}
 	}
 
 	@Override

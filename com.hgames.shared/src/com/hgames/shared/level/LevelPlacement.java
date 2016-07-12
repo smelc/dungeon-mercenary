@@ -214,6 +214,7 @@ public class LevelPlacement {
 			 */
 			switch (stack.getTerrainKind()) {
 			case ALTAR:
+			case BARREL:
 			case CHEST:
 			case DOOR:
 			case SHALLOW_WATER:
@@ -728,6 +729,7 @@ public class LevelPlacement {
 		final IStackedGridElements sge = map[c.x][c.y];
 		switch (sge.getTerrainKind()) {
 		case ALTAR:
+		case BARREL:
 		case CHEST:
 		case DOOR:
 		case SHALLOW_WATER:

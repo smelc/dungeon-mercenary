@@ -94,6 +94,7 @@ public class DrawOptions {
 		final AllTerrainKind tk = level.grid.map[c.x][c.y].getTerrainKind();
 		switch (tk) {
 		case ALTAR:
+		case BARREL:
 		case CHEST:
 		case DOOR:
 		case EMPTY:

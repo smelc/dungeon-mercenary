@@ -2,6 +2,8 @@ package com.hgames.shared.level;
 
 import java.util.EnumMap;
 import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -12,6 +14,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
 
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 
 /**
@@ -130,6 +133,118 @@ public class LevelUtils {
 			return false;
 		else
 			return level.grid.calculateLOS(viewer, target);
+	}
+
+	public static boolean acceptsBarrel(IStackedGridElements sge) {
+		switch (sge.getKind()) {
+		case STACKABLE:
+			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+			switch (stack.getTerrainKind()) {
+			case EMPTY:
+			case GRASS:
+				return true;
+			case ALTAR:
+			case BARREL:
+			case CHEST:
+			case DOOR:
+			case SHALLOW_WATER:
+			case STAIR_DOWN:
+			case STAIR_UP:
+			case WALL:
+			case WATER:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(sge.getTerrainKind());
+		case WALL:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(sge.getKind());
+	}
+
+	static /* @Nullable */ List<Coord> pullOrPush(Level<?> level, IAnimateElement ae, Direction d) {
+		final List<Coord> result = pullOrPush0(level, ae, d);
+		if (Global.DEBUG && result != null && !result.isEmpty()) {
+			final Coord first = result.get(0);
+			final Coord aec = ae.toCoord();
+			final boolean push = first.equals(aec.translate(d));
+			final boolean pull = first.equals(aec.translate(d.opposite()));
+			assert push || pull;
+			assert !(push && pull);
+			final int howMany = result.size();
+			Global.log(Tags.GAME,
+					(push ? "Pushing" : "Pulling") + " " + howMany + " barrel" + Utils.plural(howMany),
+					false);
+		}
+		return result;
+	}
+
+	private static/* @Nullable */ List<Coord> pullOrPush0(Level<?> level, IAnimateElement ae, Direction d) {
+		/* Push has priority over pull, hence starting with push */
+		final Coord aec = ae.toCoord();
+		List<Coord> result = barrelsToTheOf(level, d, aec);
+		if (result != null && !result.isEmpty()) {
+			/*
+			 * It's a push, the cell behind the barrels must allow to push the
+			 * barrels
+			 */
+			final Coord last = result.get(result.size() - 1);
+			final Coord afterLast = last.translate(d);
+			if (!DungeonUtility.inLevel(level.grid.map, afterLast))
+				return null;
+			if (acceptsBarrel(level.grid.map[afterLast.x][afterLast.y]))
+				return result;
+		}
+		result = barrelsToTheOf(level, d.opposite(), aec);
+		if (result == null || result.isEmpty())
+			return null;
+		else {
+			/* Pulling, we need to check the cell where 'aec' is. */
+			return acceptsBarrel(level.grid.map[aec.x][aec.y]) ? result : null;
+		}
+	}
+
+	/**
+	 * @param dir
+	 * @param c
+	 * @return The barrels to the {@code dir} of {@code c} or {@code null} if
+	 *         none.
+	 */
+	private static /* @Nullable */ List<Coord> barrelsToTheOf(Level<?> level, Direction dir, Coord c) {
+		List<Coord> result = null;
+		Coord next = c;
+		loop: while (true) {
+			next = next.translate(dir);
+			if (!DungeonUtility.inLevel(level.grid.map, next))
+				break;
+			final IStackedGridElements sge = level.grid.map[next.x][next.y];
+			switch (sge.getKind()) {
+			case STACKABLE:
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				switch (stack.getTerrainKind()) {
+				case BARREL:
+					if (result == null)
+						result = new LinkedList<Coord>();
+					result.add(next);
+					continue loop;
+				case ALTAR:
+				case CHEST:
+				case DOOR:
+				case EMPTY:
+				case GRASS:
+				case SHALLOW_WATER:
+				case STAIR_DOWN:
+				case STAIR_UP:
+				case WALL:
+				case WATER:
+					break loop;
+				}
+				break;
+			case WALL:
+				break loop;
+			}
+			throw Utils.newUnmatchedISE(sge.getKind());
+		}
+		return result;
 	}
 
 	private static Direction getDominantDirection(boolean horizontal, int bound, int xory) {

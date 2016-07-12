@@ -20,6 +20,10 @@ import squidpony.squidmath.PerlinNoise;
  */
 public class Utils {
 
+	public static String plural(int sz) {
+		return sz == 1 ? "" : "s";
+	}
+
 	public static String capitalizeFirst(String s) {
 		if (s == null)
 			return null;

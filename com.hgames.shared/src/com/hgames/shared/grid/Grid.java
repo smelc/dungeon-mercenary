@@ -107,6 +107,7 @@ public class Grid implements Serializable {
 	public static double computeLightResistance(IGridConfiguration config, AllTerrainKind tk) {
 		switch (tk) {
 		case ALTAR:
+		case BARREL:
 		case CHEST:
 		case GRASS:
 			return Math.min(1.0, config.getDefaultLightResistance() * 1.5);
@@ -161,6 +162,7 @@ public class Grid implements Serializable {
 				final IStackedGridElements sge = map[x][y];
 				switch (sge.getTerrainKind()) {
 				case ALTAR:
+				case BARREL:
 				case CHEST:
 				case EMPTY:
 				case GRASS:
@@ -504,6 +506,7 @@ public class Grid implements Serializable {
 		case STAIR_DOWN:
 		case STAIR_UP:
 			return base;
+		case BARREL:
 		case EMPTY:
 		case GRASS:
 		case SHALLOW_WATER:

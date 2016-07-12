@@ -657,6 +657,7 @@ public class Level<T> implements Serializable {
 			dashd = result + 1;
 		} else
 			dashd = 1;
+
 		final Coord src = e.toCoord();
 		int done = 0;
 		Coord dest = src;
@@ -698,7 +699,12 @@ public class Level<T> implements Serializable {
 		if (blocker == null) {
 			final IStackedGridElements.Stack stackdest = (IStackedGridElements.Stack) grid.map[dest.x][dest.y];
 			/* You pickup the destination's item (if any) */
-			return new CanGoMoveResolution(stackdest.getOnFloor(), dest, 1 < done);
+
+			final boolean pullOrPush = !dash && moption != null && !moption.hasSpecial()
+					&& moption.pullOrPush;
+
+			return new CanGoMoveResolution(stackdest.getOnFloor(), dest, 1 < done,
+					pullOrPush ? LevelUtils.pullOrPush(this, e, d) : null);
 		}
 
 		/* Code must be coherent with 'isMoveBlocking' */
@@ -1715,13 +1721,14 @@ public class Level<T> implements Serializable {
 								case SHALLOW_WATER:
 									continue;
 								case ALTAR:
+								case BARREL:
 								case CHEST:
 								case DOOR:
 								case STAIR_DOWN:
 								case STAIR_UP:
 									/*
-									 * Do not place chest next to altar, chest,
-									 * door, or stair
+									 * Do not place chest next to altar, barrel,
+									 * chest, door, or stair.
 									 */
 									continue nextWalkable;
 								case WALL:

@@ -1,5 +1,7 @@
 package com.hgames.shared.move;
 
+import java.util.List;
+
 import com.hgames.shared.ItemOrTrap;
 
 import squidpony.squidmath.Coord;
@@ -16,6 +18,8 @@ public class CanGoMoveResolution implements IMoveResolution {
 
 	public final boolean dash;
 
+	public final /* @Nullable */ List<Coord> pullOrPush;
+
 	/**
 	 * @param iot
 	 *            The item to pick, or the trap to trigger.
@@ -25,9 +29,26 @@ public class CanGoMoveResolution implements IMoveResolution {
 	 *            Whether it was a dash move.
 	 */
 	public CanGoMoveResolution(/* /*@Nullable */ ItemOrTrap iot, Coord dest, boolean dash) {
+		this(iot, dest, dash, null);
+	}
+
+	/**
+	 * @param iot
+	 *            The item to pick, or the trap to trigger.
+	 * @param dest
+	 *            The destination of the move.
+	 * @param dash
+	 *            Whether it was a dash move.
+	 * @param pullOrPush
+	 *            Cells containing barrels that are pushed or pulled. Can be
+	 *            {@code null}.
+	 */
+	public CanGoMoveResolution(/* /*@Nullable */ ItemOrTrap iot, Coord dest, boolean dash,
+			List<Coord> pullOrPush) {
 		this.iot = iot;
 		this.dest = dest;
 		this.dash = dash;
+		this.pullOrPush = pullOrPush;
 	}
 
 	@Override

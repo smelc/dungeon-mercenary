@@ -110,6 +110,8 @@ public interface IStackedGridElements extends Serializable {
 	 */
 	public static enum AllTerrainKind {
 		/** Guarantees that this is a {@link Stack} */
+		BARREL,
+		/** Guarantees that this is a {@link Stack} */
 		EMPTY,
 		/** Guarantees that this is a {@link Stack} */
 		DOOR,
@@ -310,6 +312,7 @@ public interface IStackedGridElements extends Serializable {
 				return waterborn;
 			case WALL:
 			case ALTAR:
+			case BARREL:
 			case CHEST:
 			case STAIR_DOWN:
 			case STAIR_UP:
@@ -655,12 +658,19 @@ public interface IStackedGridElements extends Serializable {
 			if (lop == null) {
 				if (doorStatus.isDoor())
 					return AllTerrainKind.DOOR;
+				else if (barrelKind != null)
+					return AllTerrainKind.BARREL;
 				else
 					return AllTerrainKind.EMPTY;
 			} else {
 				switch (lop.kind) {
 				case GRASS:
-					return AllTerrainKind.GRASS;
+					/*
+					 * If there's grass, we can forget it if there's a barrel on
+					 * top. In particular, fire doesn't affect grass on a grass
+					 * cell with a barrel.
+					 */
+					return barrelKind == null ? AllTerrainKind.GRASS : AllTerrainKind.BARREL;
 				case GRAVAS:
 				case TOMB:
 					/* Those behave exactly as empty, except for the symbol */
