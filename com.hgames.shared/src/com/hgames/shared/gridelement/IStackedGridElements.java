@@ -535,6 +535,14 @@ public interface IStackedGridElements extends Serializable {
 			return lop == null ? null : lop.kind;
 		}
 
+		/**
+		 * @return Whether {@link #getBarrelKind()} returns something non-
+		 *         {@code null}.
+		 */
+		public boolean hasBarrel() {
+			return barrelKind != null;
+		}
+
 		public /* @Nullable */ BarrelKind getBarrelKind() {
 			return barrelKind;
 		}

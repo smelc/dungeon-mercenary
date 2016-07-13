@@ -37,6 +37,7 @@ import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.level.LevelUtils;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
+import com.hgames.shared.move.BumpBarrelMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
@@ -237,6 +238,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				resolve(ias, false);
 				return TryMoveResult.CONSUMED;
 			}
+		case BUMP_BARREL: {
+			if (player) {
+				final boolean keyboardAvail = isKeyboardAvailable();
+				writeInInfoPanel(global.messages.youBumpIntoTheBarrel(
+						((BumpBarrelMoveResolution) imr).barrelKind, keyboardAvail), null);
+			}
+			return TryMoveResult.NOT_CONSUMED;
+		}
 		case BUMP_CLOSED_DOOR: {
 			if (player)
 				writeInInfoPanel(global.messages.youBumpIntoTheClosedDoor(), null);
@@ -494,7 +503,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			switch (sge.getKind()) {
 			case STACKABLE:
 				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
-				if (stack.getBarrelKind() == null) {
+				if (!stack.hasBarrel()) {
 					Global.log(Tags.GAME, "Unexpectedly seeing a cell without barrel in a list of barrels",
 							true);
 					break loop;

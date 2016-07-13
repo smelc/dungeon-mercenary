@@ -4,5 +4,16 @@ package com.hgames.shared;
  * @author smelC
  */
 public enum Platform {
-	DESKTOP, HTML, ANDROID,
+	DESKTOP, HTML, ANDROID,;
+
+	public boolean isKeyboardAvailable() {
+		switch (this) {
+		case ANDROID:
+			return false;
+		case DESKTOP:
+		case HTML:
+			return true;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
 }

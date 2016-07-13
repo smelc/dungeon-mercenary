@@ -291,33 +291,4 @@ public enum MKind {
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
-
-	public MSize getSize() {
-		switch (this) {
-		case GOBLIN:
-		case GOBLIN_LEADER:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case KOBOLD:
-		case ORC:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case PLAYER:
-		case SKELETON:
-		case URUK_HAI:
-			return MSize.HUMANOID;
-		case BLUE_BABY_DRAGON:
-		case GREEN_BABY_DRAGON:
-		case MUD_GOLEM:
-			return MSize.BIG;
-		case RAT:
-		case RAT_LEADER:
-		case BLACK_SPIDER:
-		case PINK_SPIDER:
-		case CHAOS_DOG:
-		case WHITE_SPIDER:
-			return MSize.SMALL;
-		}
-		throw Utils.newUnmatchedISE(this);
-	}
 }

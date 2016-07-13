@@ -7,7 +7,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class BumpInanimateMoveResolution implements IMoveResolution {
+public final class BumpInanimateMoveResolution implements IMoveResolution {
 
 	/** The wall bumped into, if any. Can be {@code null}. */
 	public final IStackedGridElements.Wall w;

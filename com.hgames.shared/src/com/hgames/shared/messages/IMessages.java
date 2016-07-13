@@ -177,6 +177,13 @@ public interface IMessages {
 
 	public String youStartSwimming(boolean worriedAboutMetallicItems);
 
+	/**
+	 * @param bk
+	 * @param keyboard
+	 * @return Whether there's a keyboard available.
+	 */
+	public String youBumpIntoTheBarrel(BarrelKind bk, boolean keyboard);
+
 	public String youBumpIntoTheClosedDoor();
 
 	public String youCannotDashBecauseYourEquipmentIsTooHeavy();

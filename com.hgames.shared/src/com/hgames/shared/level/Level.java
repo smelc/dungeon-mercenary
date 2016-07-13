@@ -66,6 +66,7 @@ import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
+import com.hgames.shared.move.BumpBarrelMoveResolution;
 import com.hgames.shared.move.BumpClosedDoorMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
@@ -666,7 +667,7 @@ public class Level<T> implements Serializable {
 		while (done < dashd) {
 			final Coord next = dest.translate(d);
 			final IStackedGridElements sge = grid.map[next.x][next.y];
-			if (!Grids.isInGrid(rawMap, next.x, next.y) || isMoveBlocking(sge)) {
+			if (!Grids.isInGrid(rawMap, next.x, next.y) || isMoveBlocking(sge, moption)) {
 				blocker = sge;
 				break;
 			}
@@ -720,6 +721,8 @@ public class Level<T> implements Serializable {
 					final IDoorStatus ds = stack.getDoorStatus();
 					if (ds.isDoor() && ds.requiresKey())
 						return new BumpClosedDoorMoveResolution();
+					if (stack.hasBarrel())
+						return new BumpBarrelMoveResolution(stack.getBarrelKind());
 					else
 						return new CanGoMoveResolution(stack.getOnFloor(), dest, false);
 				} else {
@@ -752,7 +755,7 @@ public class Level<T> implements Serializable {
 		throw Utils.newUnmatchedISE(blocker.getKind());
 	}
 
-	private boolean isMoveBlocking(IStackedGridElements sge) {
+	private boolean isMoveBlocking(IStackedGridElements sge, /* @Nullable */ MoveOption moption) {
 		/* Code must be coherent with 'canGo' */
 		switch (sge.getKind()) {
 		case STACKABLE:
@@ -760,7 +763,11 @@ public class Level<T> implements Serializable {
 			if (stack.getWalker() != null || stack.getRider() != null)
 				return true;
 			final IDoorStatus ids = stack.getDoorStatus();
-			return ids != null && ids.requiresKey();
+			if (ids != null && ids.requiresKey())
+				return true;
+			if (stack.getBarrelKind() != null && (moption == null || !moption.pullOrPush))
+				return true;
+			return false;
 		case WALL:
 			return true;
 		}

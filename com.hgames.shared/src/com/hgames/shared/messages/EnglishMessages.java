@@ -401,6 +401,16 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youBumpIntoTheBarrel(BarrelKind bk, boolean keyboard) {
+		String result = "You can't get past this big " + en_presentBarrelKind(bk) + " barrel. ";
+		if (keyboard)
+			result += "Press Ctrl while moving to push/pull it.";
+		else
+			result += "Tap the 'Pull/Push' button, then move to push/pull it.";
+		return result;
+	}
+
+	@Override
 	public String youBumpIntoTheClosedDoor() {
 		return "The door is firmly shut. Is there a way to open it?";
 	}

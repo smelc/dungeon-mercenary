@@ -226,7 +226,7 @@ public class LevelPlacement {
 			case EMPTY:
 			case GRASS:
 				if (!dry) {
-					assert stack.getBarrelKind() == null;
+					assert !stack.hasBarrel();
 					stack.setBarrelKind(bk);
 					level.monstersWalkables.remove(c);
 					if (Global.DEBUG)

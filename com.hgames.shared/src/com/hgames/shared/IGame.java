@@ -185,6 +185,8 @@ public interface IGame<T> {
 	 */
 	public void toggleThrowMode(ItemSolver<?, ?> solver);
 
+	public boolean isKeyboardAvailable();
+
 	/**
 	 * @author smelC
 	 */

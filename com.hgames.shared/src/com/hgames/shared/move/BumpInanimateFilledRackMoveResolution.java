@@ -5,7 +5,7 @@ import com.hgames.shared.gridelement.IStackedGridElements;
 /**
  * @author smelC
  */
-public class BumpInanimateFilledRackMoveResolution implements IMoveResolution {
+public final class BumpInanimateFilledRackMoveResolution implements IMoveResolution {
 
 	public final IStackedGridElements.Wall wall;
 

@@ -459,6 +459,11 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
+	public boolean isKeyboardAvailable() {
+		return gameScreen.getIPlatformDependent().getPlatform().isKeyboardAvailable();
+	}
+
+	@Override
 	public final boolean hasFontForCellOfSize(int cellSize) {
 		return getPanelBuilder().hasFontForCellOfSize(cellSize);
 	}

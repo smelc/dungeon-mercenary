@@ -5,7 +5,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 /**
  * @author smelC
  */
-public class BumpAnimateMoveResolution implements IMoveResolution {
+public final class BumpAnimateMoveResolution implements IMoveResolution {
 
 	protected final IAnimateElement bumpedInto;
 

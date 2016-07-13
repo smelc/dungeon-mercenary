@@ -9,7 +9,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class CanGoMoveResolution implements IMoveResolution {
+public final class CanGoMoveResolution implements IMoveResolution {
 
 	/** The item at the destination (if any) */
 	public final /* @Nullable */ ItemOrTrap iot;
