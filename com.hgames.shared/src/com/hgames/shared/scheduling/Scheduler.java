@@ -87,7 +87,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		loop: while (i < bound) {
 			final IEvent e = b.events.get(i);
 			switch (e.getEventKind()) {
-			case BOMB_TICK:
+			case BOMB_OR_BARREL_TICK:
 			case MONSTER_TURN:
 			case RAISE_ENGRAVED_MONSTER:
 				run(e);
@@ -199,7 +199,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			switch (ek) {
 			case PLAYER_TURN:
 				return true;
-			case BOMB_TICK:
+			case BOMB_OR_BARREL_TICK:
 			case MONSTER_TURN:
 			case RAISE_ENGRAVED_MONSTER:
 				return false;
@@ -432,7 +432,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			while (it.hasNext()) {
 				final IEvent e = it.next();
 				switch (e.getEventKind()) {
-				case BOMB_TICK:
+				case BOMB_OR_BARREL_TICK:
 				case PLAYER_TURN:
 				case RAISE_ENGRAVED_MONSTER:
 					continue;
@@ -467,7 +467,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				switch (e.getEventKind()) {
 				case PLAYER_TURN:
 					return true;
-				case BOMB_TICK:
+				case BOMB_OR_BARREL_TICK:
 				case MONSTER_TURN:
 				case RAISE_ENGRAVED_MONSTER:
 					continue;

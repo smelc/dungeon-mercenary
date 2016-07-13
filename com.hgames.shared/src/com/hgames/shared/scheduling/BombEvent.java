@@ -7,17 +7,22 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IRace;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.gridelement.Barrel;
+import com.hgames.shared.gridelement.BombOrBarrel;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IStackedGridElements;
-import com.hgames.shared.item.Bomb;
+import com.hgames.shared.gridelement.IStackedGridElements.Stack;
 import com.hgames.shared.item.Bomb.BombKind;
+import com.hgames.shared.item.BombSolver;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.DestroyKind;
 
@@ -27,11 +32,13 @@ import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
+ * 
+ * @see BombSolver
  */
 public final class BombEvent<T> extends IEvent.Skeleton<T> {
 
 	protected final Level<T> level;
-	protected final Bomb bomb;
+	protected final BombOrBarrel bomb;
 	protected final int delay;
 
 	protected Boolean finished;
@@ -64,16 +71,16 @@ public final class BombEvent<T> extends IEvent.Skeleton<T> {
 	 * @param level
 	 *            The level where {@code bomb} is.
 	 */
-	public BombEvent(Game<T> game, Level<T> level, Bomb bomb) {
+	public BombEvent(Game<T> game, Level<T> level, BombOrBarrel bomb) {
 		super(game);
 		this.level = level;
 		this.bomb = bomb;
-		this.delay = IRace.BASE_DELAY;
+		this.delay = bomb.isBombOrIsBarrel() ? IRace.BASE_DELAY : 1;
 	}
 
 	@Override
 	public EventKind getEventKind() {
-		return EventKind.BOMB_TICK;
+		return EventKind.BOMB_OR_BARREL_TICK;
 	}
 
 	@Override
@@ -93,7 +100,29 @@ public final class BombEvent<T> extends IEvent.Skeleton<T> {
 		assert 0 <= remaining;
 		if (remaining == 0) {
 			finished = true;
-			boom();
+			if (bomb.isBombOrIsBarrel()) {
+				boom();
+				return;
+			} else {
+				/*
+				 * A barrel, it could have exploded before, because of multiple
+				 * barrels' explosion
+				 */
+				final Coord c = bomb.getPlantPosition();
+				final IStackedGridElements sge = level.grid.map[c.x][c.y];
+				switch (sge.getKind()) {
+				case STACKABLE:
+					final Stack stack = (Stack) sge;
+					if (stack.getBarrelKind() != null)
+						boom();
+					return;
+				case WALL:
+					Global.log(Tags.GAME, "Barrel is unexpectedly on a wall", true);
+					return;
+				}
+				throw Utils.newUnmatchedISE(sge.getKind());
+			}
+			/* Unreachable */
 		} else {
 			/* Tick the bomb. Hello NSA, don't freak out, this is a game. */
 			bomb.tick();
@@ -116,20 +145,30 @@ public final class BombEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	private void boom() {
-		final IAttackSolver<T> ias = new IAttackSolver.Skeleton<T, Bomb>(game, level, bomb) {
+		/* Other barrels that explode because of 'this' */
+		final List<Barrel> nexts = new ArrayList<Barrel>();
+
+		final IAttackSolver<T> ias = new IAttackSolver.Skeleton<T, BombOrBarrel>(game, level, bomb) {
 			@Override
 			public void solve() {
 				final Coord source = attacker.toCoord();
 
 				/* Describe */
-				game.writeInInfoPanel(global.messages.theBombGoesBOOM(bomb), null);
+				game.writeInInfoPanel(global.messages.theBombOrBarrelGoesBOOM(bomb), null);
 
 				final IStackedGridElements[][] map = level.grid.map;
-				/* Remove the bomb */
-				map[source.x][source.y] = ((IStackedGridElements.Stack) map[source.x][source.y]).remove(false,
-						false, false, true, false);
+				{
+					final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[source.x][source.y];
+					if (bomb.isBombOrIsBarrel())
+						/* Remove the bomb */
+						map[source.x][source.y] = stack.remove(false, false, false, true, false);
+					else {
+						/* Remove the barrel */
+						stack.setBarrelKind(null);
+					}
+				}
 
-				/* To make the bomb disappear before triggering it */
+				/* To make the bomb/barrel disappear before triggering it */
 				game.putMapsForPlayers(true);
 
 				final BombKind bk = bomb.getBombKind();
@@ -163,10 +202,11 @@ public final class BombEvent<T> extends IEvent.Skeleton<T> {
 							final IDoorStatus ids = stack.getDoorStatus();
 							if (ids.isDoor()) {
 								level.destroy(global.detailRNG, DestroyKind.DOOR, close.x, close.y);
-								game.writeInInfoPanel(global.messages.theDynamiteBlowsUp(DestroyKind.DOOR),
-										null);
+								game.writeInInfoPanel(global.messages
+										.theDynamiteBlowsUp(bomb.isBombOrIsBarrel(), DestroyKind.DOOR), null);
 								game.getAchievementsCenter().recordAchievement(Achievement.DWARF_DOOR_KNOCK);
 							}
+							handleBarrelInBlow(close, stack, nexts);
 							continue;
 						case WALL:
 							final IStackedGridElements.Wall wall = (IStackedGridElements.Wall) map[close.x][close.y];
@@ -185,8 +225,8 @@ public final class BombEvent<T> extends IEvent.Skeleton<T> {
 									/* On the edge of the map */
 									continue;
 								level.destroy(global.detailRNG, DestroyKind.WALL, close.x, close.y);
-								game.writeInInfoPanel(global.messages.theDynamiteBlowsUp(DestroyKind.WALL),
-										null);
+								game.writeInInfoPanel(global.messages
+										.theDynamiteBlowsUp(bomb.isBombOrIsBarrel(), DestroyKind.WALL), null);
 								continue;
 							}
 							throw Utils.newUnmatchedISE(wall.ge.getInanimateKind());
@@ -215,6 +255,7 @@ public final class BombEvent<T> extends IEvent.Skeleton<T> {
 							final IAnimateElement rider = stack.getRider();
 							if (rider != null)
 								affecteds.add(rider);
+							handleBarrelInBlow(close, stack, nexts);
 							continue;
 						case WALL:
 							continue;
@@ -260,6 +301,39 @@ public final class BombEvent<T> extends IEvent.Skeleton<T> {
 
 		for (IAnimateElement player : game.getPlayers(true))
 			game.putStatusPanel(player, true, true);
+
+		/* Go on with barrels exploded by 'this' */
+		for (Barrel next : nexts)
+			game.getScheduler().execute(new BombEvent<T>(game, level, next));
+	}
+
+	/**
+	 * @param c
+	 *            Where {@code stack} is.
+	 * @param stack
+	 * @param acc
+	 *            Where to record barrels that should explode.
+	 */
+	private void handleBarrelInBlow(Coord c, Stack stack, List<Barrel> acc) {
+		final BarrelKind bk = stack.getBarrelKind();
+		if (bk == null)
+			return;
+		switch (bk) {
+		case DYNAMITE:
+		case PARALYSIS:
+		case POISON:
+			/* The barrel is blown up and triggers an explosion of its own */
+			acc.add(new Barrel(c, bk));
+			return;
+		case VANILLA:
+			/*
+			 * The barrel is blown up, but doesn't trigger an explosion of its
+			 * own
+			 */
+			stack.setBarrelKind(null);
+			return;
+		}
+		throw Utils.newUnmatchedISE(bk);
 	}
 
 	private static IColor[] kindToTinters(BombKind bk) {

@@ -19,7 +19,7 @@ public interface IAttacker extends Positioned {
 	 * @author smelC
 	 */
 	public static enum AttackerKind {
-		ANIMATE_ELEMENT, BOMB;
+		ANIMATE_ELEMENT, BOMB_OR_EXPLOSIVE_BARREL;
 	}
 
 }

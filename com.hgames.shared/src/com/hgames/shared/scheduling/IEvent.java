@@ -64,7 +64,7 @@ public interface IEvent extends Serializable {
 	 * @author smelC
 	 */
 	public static enum EventKind {
-		MONSTER_TURN, PLAYER_TURN, BOMB_TICK, RAISE_ENGRAVED_MONSTER
+		MONSTER_TURN, PLAYER_TURN, BOMB_OR_BARREL_TICK, RAISE_ENGRAVED_MONSTER
 	}
 
 	/**

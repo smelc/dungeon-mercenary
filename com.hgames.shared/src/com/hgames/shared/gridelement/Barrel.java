@@ -1,0 +1,75 @@
+package com.hgames.shared.gridelement;
+
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
+import com.hgames.shared.item.Bomb.BombKind;
+import com.hgames.shared.level.BarrelKind;
+import com.hgames.shared.team.Team;
+
+import squidpony.squidmath.Coord;
+
+/**
+ * @author smelC
+ */
+public final class Barrel implements BombOrBarrel {
+
+	protected final Coord position;
+	protected final BombKind bombKind;
+
+	public Barrel(Coord position, BarrelKind barrelKind) {
+		this.position = position;
+		BombKind bk = barrelKind.toBombKind();
+		if (bk == null) {
+			Global.log(Tags.GAME, "A vanilla barrel should not be enqueued for blowing up on its own", true);
+			/* Defaulting */
+			bk = BombKind.DYNAMITE;
+		}
+		this.bombKind = bk;
+	}
+
+	@Override
+	public boolean isActivated() {
+		return true;
+	}
+
+	@Override
+	public Coord getPlantPosition() {
+		return position;
+	}
+
+	@Override
+	public int getRemaining() {
+		return 0;
+	}
+
+	@Override
+	public void tick() {
+		Global.log(Tags.GAME, "A barrel shouldn't be ticked", true);
+	}
+
+	@Override
+	public BombKind getBombKind() {
+		return bombKind;
+	}
+
+	@Override
+	public /* @Nullable */ Team getTeam() {
+		return null;
+	}
+
+	@Override
+	public final AttackerKind getAttackerKind() {
+		return AttackerKind.BOMB_OR_EXPLOSIVE_BARREL;
+	}
+
+	@Override
+	public final Coord toCoord() {
+		return getPlantPosition();
+	}
+
+	@Override
+	public boolean isBombOrIsBarrel() {
+		return false;
+	}
+
+}

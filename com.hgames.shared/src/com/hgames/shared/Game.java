@@ -551,7 +551,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			case ANIMATE_ELEMENT:
 				contribute2KL = ((IAnimateElement) attacker).isPlayer();
 				break;
-			case BOMB:
+			case BOMB_OR_EXPLOSIVE_BARREL:
 				/* Because only the player can plant bombs for now */
 				contribute2KL = true;
 				break;

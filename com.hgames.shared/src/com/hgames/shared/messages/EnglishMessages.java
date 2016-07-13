@@ -10,6 +10,7 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.MudColors;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Altar.AltarKind;
+import com.hgames.shared.gridelement.BombOrBarrel;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
@@ -1743,14 +1744,14 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theBombGoesBOOM(Bomb b) {
+	public String theBombOrBarrelGoesBOOM(BombOrBarrel b) {
 		final BombKind bk = b.getBombKind();
 		switch (bk) {
 		case DYNAMITE:
 			return "KABOOM! The dynamite bomb explodes!";
 		case PARALYSIS:
 		case POISON:
-			return "With a " + colorOf(bk.getRunicKind()) + " smoke, the " + getSimpleNounPhrase(b)
+			return "With a " + colorOf(bk.getRunicKind()) + " smoke, the " + getSimpleBoBNounPhrase(b)
 					+ " explodes!";
 		}
 		throw Utils.newUnmatchedISE(bk);
@@ -1766,12 +1767,13 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theDynamiteBlowsUp(DestroyKind what) {
+	public String theDynamiteBlowsUp(boolean bombOrBarrel, DestroyKind what) {
+		final String desc = bombOrBarrel ? "bomb" : "barrel";
 		switch (what) {
 		case DOOR:
-			return "The dynamite bomb blows up the door!";
+			return "The dynamite " + desc + " blows up the door!";
 		case WALL:
-			return "The wall is demolished by the dynamite bomb's explosion!";
+			return "The wall is demolished by the dynamite " + desc + "'s explosion!";
 		}
 		throw Utils.newUnmatchedISE(what);
 	}
@@ -2150,10 +2152,14 @@ public class EnglishMessages implements IMessages {
 		return last == 's' || last == 'S';
 	}
 
+	private String getSimpleBoBNounPhrase(BombOrBarrel bob) {
+		return en_presentBombKind(bob.getBombKind()) + " " + (bob.isBombOrIsBarrel() ? "bomb" : "barrel");
+	}
+
 	private String getSimpleNounPhrase(Item item) {
 		switch (item.getItemKind()) {
 		case BOMB:
-			return en_presentBombKind(((Bomb) item).getBombKind()) + " bomb";
+			return getSimpleBoBNounPhrase((Bomb) item);
 		case RUNIC:
 			return presentRunicKind(((IRunic) item).getRunicKind()) + " runic";
 		case SHIELD:

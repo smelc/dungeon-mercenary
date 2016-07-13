@@ -6,6 +6,7 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
+import com.hgames.shared.gridelement.BombOrBarrel;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.messages.IMessages;
@@ -17,7 +18,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public interface Bomb extends Item, IAttacker {
+public interface Bomb extends Item, BombOrBarrel, IAttacker {
 
 	/**
 	 * @param where
@@ -25,16 +26,6 @@ public interface Bomb extends Item, IAttacker {
 	 *            Whether the bomb is being thrown.
 	 */
 	public void activate(Coord where, boolean throw_);
-
-	public boolean isActivated();
-
-	public Coord getPlantPosition();
-
-	public int getRemaining();
-
-	public void tick();
-
-	public BombKind getBombKind();
 
 	/**
 	 * @author smelC
@@ -219,7 +210,12 @@ public interface Bomb extends Item, IAttacker {
 
 		@Override
 		public final AttackerKind getAttackerKind() {
-			return AttackerKind.BOMB;
+			return AttackerKind.BOMB_OR_EXPLOSIVE_BARREL;
+		}
+
+		@Override
+		public final boolean isBombOrIsBarrel() {
+			return true;
 		}
 
 		@Override

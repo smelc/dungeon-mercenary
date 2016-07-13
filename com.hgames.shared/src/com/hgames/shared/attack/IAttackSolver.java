@@ -255,7 +255,7 @@ public interface IAttackSolver<T> {
 									/* change state? */
 									sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
 						break;
-					case BOMB:
+					case BOMB_OR_EXPLOSIVE_BARREL:
 						/* Cannot make 'wounded' attack the bomb.. */
 						break;
 					}

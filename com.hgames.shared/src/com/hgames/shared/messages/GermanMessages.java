@@ -5,6 +5,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.MudColors;
+import com.hgames.shared.gridelement.BombOrBarrel;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
@@ -1446,14 +1447,15 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theBombGoesBOOM(final Bomb b) {
+	public String theBombOrBarrelGoesBOOM(final BombOrBarrel b) {
 		final BombKind bk = b.getBombKind();
+		final String kind = (b.isBombOrIsBarrel() ? "Bombe" : "Tonne");
 		switch (bk) {
 			case DYNAMITE:
-				return "KABOOM! Die Dynamit-Bombe explodiert!";
+				return "KABOOM! Die Dynamit-" + kind + " explodiert!";
 			case PARALYSIS:
 			case POISON:
-				final StringBuilder builder = new StringBuilder("Die Dynamit-Bombe explodiert mit ");
+				final StringBuilder builder = new StringBuilder("Die Dynamit-" + kind + " explodiert mit ");
 				builder.append(colorOf(bk.getRunicKind(), Gender.MALE, Case.DATIVE));
 				builder.append(" Rauch!");
 				return builder.toString();
@@ -1477,12 +1479,13 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theDynamiteBlowsUp(final DestroyKind what) {
+	public String theDynamiteBlowsUp(boolean bombOrBarrel, final DestroyKind what) {
+		final String desc = bombOrBarrel ? "Bombe" : "Tonne";
 		switch (what) {
 			case DOOR:
-				return "Die Dynamit-Bombe sprengt die Tür!";
+				return "Die Dynamit-" + desc + " sprengt die Tür!";
 			case WALL:
-				return "Die Wand wird durch die Dynamit-Bombe zerstört!";
+				return "Die Wand wird durch die Dynamit-" + desc + " zerstört!";
 		}
 		throw Utils.newUnmatchedISE(what);
 	}

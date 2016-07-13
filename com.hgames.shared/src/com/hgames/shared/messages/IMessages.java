@@ -5,8 +5,8 @@ import com.hgames.shared.achievements.Achievement.AchievementDifficulty;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar;
+import com.hgames.shared.gridelement.BombOrBarrel;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IArmor;
@@ -558,11 +558,11 @@ public interface IMessages {
 
 	public String youBecomeColorblind();
 
-	public String theBombGoesBOOM(Bomb b);
+	public String theBombOrBarrelGoesBOOM(BombOrBarrel b);
 
 	public String theDynamitesBlowKills(IAnimateElement killed);
 
-	public String theDynamiteBlowsUp(DestroyKind what);
+	public String theDynamiteBlowsUp(boolean bombOrBarrel, DestroyKind what);
 
 	/**
 	 * @param level
