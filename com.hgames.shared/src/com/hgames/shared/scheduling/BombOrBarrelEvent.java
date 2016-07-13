@@ -39,7 +39,7 @@ import squidpony.squidmath.Coord;
 public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 	protected final Level<T> level;
-	protected final BombOrBarrel bomb;
+	protected final BombOrBarrel bombOrBarrel;
 	protected final int delay;
 
 	protected Boolean finished;
@@ -75,7 +75,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 	public BombOrBarrelEvent(Game<T> game, Level<T> level, BombOrBarrel bomb) {
 		super(game);
 		this.level = level;
-		this.bomb = bomb;
+		this.bombOrBarrel = bomb;
 		this.delay = bomb.isBombOrIsBarrel() ? IRace.BASE_DELAY : 1;
 	}
 
@@ -96,12 +96,12 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 	@Override
 	public void run() {
-		assert bomb.isActivated();
-		final int remaining = bomb.getRemaining();
+		assert bombOrBarrel.isActivated();
+		final int remaining = bombOrBarrel.getRemaining();
 		assert 0 <= remaining;
 		if (remaining == 0) {
 			finished = true;
-			if (bomb.isBombOrIsBarrel()) {
+			if (bombOrBarrel.isBombOrIsBarrel()) {
 				boom();
 				return;
 			} else {
@@ -109,7 +109,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				 * A barrel, it could have exploded before, because of multiple
 				 * barrels' explosion
 				 */
-				final Coord c = bomb.getPlantPosition();
+				final Coord c = bombOrBarrel.getPlantPosition();
 				final IStackedGridElements sge = level.grid.map[c.x][c.y];
 				switch (sge.getKind()) {
 				case STACKABLE:
@@ -126,7 +126,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 			/* Unreachable */
 		} else {
 			/* Tick the bomb. Hello NSA, don't freak out, this is a game. */
-			bomb.tick();
+			bombOrBarrel.tick();
 			finished = false;
 			/* So that count is updated on map */
 			game.putMapsForPlayers(false);
@@ -136,7 +136,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 	@Override
 	public IEvent next() {
 		assert finished != null;
-		return finished ? null : new BombOrBarrelEvent<T>(game, level, bomb);
+		return finished ? null : new BombOrBarrelEvent<T>(game, level, bombOrBarrel);
 	}
 
 	@Override
@@ -149,18 +149,18 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 		/* Other barrels that explode because of 'this' */
 		final List<Barrel> nexts = new ArrayList<Barrel>();
 
-		final IAttackSolver<T> ias = new IAttackSolver.Skeleton<T, BombOrBarrel>(game, level, bomb) {
+		final IAttackSolver<T> ias = new IAttackSolver.Skeleton<T, BombOrBarrel>(game, level, bombOrBarrel) {
 			@Override
 			public void solve() {
 				final Coord source = attacker.toCoord();
 
 				/* Describe */
-				game.writeInInfoPanel(global.messages.theBombOrBarrelGoesBOOM(bomb), null);
+				game.writeInInfoPanel(global.messages.theBombOrBarrelGoesBOOM(bombOrBarrel), null);
 
 				final IStackedGridElements[][] map = level.grid.map;
 				{
 					final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[source.x][source.y];
-					if (bomb.isBombOrIsBarrel())
+					if (bombOrBarrel.isBombOrIsBarrel())
 						/* Remove the bomb */
 						map[source.x][source.y] = stack.remove(false, false, false, true, false);
 					else {
@@ -172,7 +172,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				/* To make the bomb/barrel disappear before triggering it */
 				game.putMapsForPlayers(true);
 
-				final BombKind bk = bomb.getBombKind();
+				final BombKind bk = bombOrBarrel.getBombKind();
 
 				final IAnimation animation = IAnimation.Sequence.createTenSparks(level,
 						IAnimation.Sequence.DEFAULT_NINE_SPARKS_DURATION, source, global.detailRNG,
@@ -194,17 +194,13 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						switch (map[close.x][close.y].getKind()) {
 						case STACKABLE:
 							final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[close.x][close.y];
-							final IAnimateElement walker = stack.getWalker();
-							if (walker != null)
-								doDamages(bomb, walker, damages, false);
-							final IAnimateElement rider = stack.getRider();
-							if (rider != null)
-								doDamages(bomb, rider, damages, false);
+							doDynamiteDamages(stack.getWalker(), damages);
+							doDynamiteDamages(stack.getRider(), damages);
 							final IDoorStatus ids = stack.getDoorStatus();
 							if (ids.isDoor()) {
 								level.destroy(global.detailRNG, DestroyKind.DOOR, close.x, close.y);
-								game.writeInInfoPanel(global.messages
-										.theDynamiteBlowsUp(bomb.isBombOrIsBarrel(), DestroyKind.DOOR), null);
+								game.writeInInfoPanel(global.messages.theDynamiteBlowsUp(
+										bombOrBarrel.isBombOrIsBarrel(), DestroyKind.DOOR), null);
 								game.getAchievementsCenter().recordAchievement(Achievement.DWARF_DOOR_KNOCK);
 							}
 							handleBarrelInBlow(close, stack, nexts);
@@ -226,8 +222,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 									/* On the edge of the map */
 									continue;
 								level.destroy(global.detailRNG, DestroyKind.WALL, close.x, close.y);
-								game.writeInInfoPanel(global.messages
-										.theDynamiteBlowsUp(bomb.isBombOrIsBarrel(), DestroyKind.WALL), null);
+								game.writeInInfoPanel(global.messages.theDynamiteBlowsUp(
+										bombOrBarrel.isBombOrIsBarrel(), DestroyKind.WALL), null);
 								continue;
 							}
 							throw Utils.newUnmatchedISE(wall.ge.getInanimateKind());
@@ -282,6 +278,12 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 					break;
 				}
 			}
+
+			private void doDynamiteDamages(/* @Nullable */ IAnimateElement element, int damages) {
+				if (element == null || element.isDead())
+					return;
+				doDamages(bombOrBarrel, element, damages, false);
+			}
 		};
 
 		ias.solve();
@@ -289,7 +291,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 		final Global glo = game.getGlobal();
 
-		switch (bomb.getBombKind()) {
+		switch (bombOrBarrel.getBombKind()) {
 		case DYNAMITE:
 			for (IAnimateElement killed : ias.getKills())
 				game.writeInInfoPanel(glo.messages.theDynamitesBlowKills(killed), null);

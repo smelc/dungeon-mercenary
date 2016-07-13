@@ -351,7 +351,7 @@ public interface IStackedGridElements extends Serializable {
 			/* Copy content */
 			result.seenByPlayer |= seenByPlayer;
 			result.setBloodSpatterLevel(bloodSpatter);
-			result.barrelKind = barrelKind;
+			result.setBarrelKind(barrelKind);
 			return result;
 		}
 
@@ -416,7 +416,7 @@ public interface IStackedGridElements extends Serializable {
 			/* Copy content */
 			result.seenByPlayer |= seenByPlayer;
 			result.setBloodSpatterLevel(bloodSpatter);
-			result.barrelKind = barrelKind;
+			result.setBarrelKind(barrelKind);
 			return result;
 		}
 
@@ -439,7 +439,7 @@ public interface IStackedGridElements extends Serializable {
 			/* Copy content */
 			result.setBloodSpatterLevel(bloodSpatter);
 			result.seenByPlayer |= seenByPlayer;
-			result.barrelKind = barrelKind;
+			result.setBarrelKind(barrelKind);
 			return result;
 		}
 
@@ -549,6 +549,8 @@ public interface IStackedGridElements extends Serializable {
 
 		public void setBarrelKind(BarrelKind bk) {
 			assert !doorStatus.isDoor() || bk == null : "Doors and barrels should be exclusive";
+			assert bk == null
+					|| (walker == null && rider == null) : "Walkers/riders and barrels should be exclusive";
 			this.barrelKind = bk;
 		}
 

@@ -71,6 +71,7 @@ import com.hgames.shared.move.BumpClosedDoorMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
+import com.hgames.shared.move.CannotMoveBarrelMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.team.Team;
@@ -704,9 +705,11 @@ public class Level<T> implements Serializable {
 
 			final boolean pullOrPush = !dash && moption != null && !moption.hasSpecial()
 					&& moption.pullOrPush;
-
-			return new CanGoMoveResolution(stackdest.getOnFloor(), dest, 1 < done,
-					pullOrPush ? LevelUtils.pullOrPush(this, e, d) : null);
+			final List<Coord> barrels = pullOrPush ? LevelUtils.pullOrPush(this, e, d) : null;
+			if (pullOrPush && barrels == null) {
+				return new CannotMoveBarrelMoveResolution(pullOrPush);
+			} else
+				return new CanGoMoveResolution(stackdest.getOnFloor(), dest, 1 < done, barrels);
 		}
 
 		/* Code must be coherent with 'isMoveBlocking' */

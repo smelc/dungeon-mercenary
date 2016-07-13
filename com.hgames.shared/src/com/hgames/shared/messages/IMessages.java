@@ -188,6 +188,8 @@ public interface IMessages {
 
 	public String youCannotDashBecauseYourEquipmentIsTooHeavy();
 
+	public String youCannotPullOrPushTheBarrels();
+
 	public String youMissYourSpecialAttack(IWeapon w);
 
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a);

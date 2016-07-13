@@ -41,6 +41,7 @@ import com.hgames.shared.move.BumpBarrelMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
+import com.hgames.shared.move.CannotMoveBarrelMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.panel.IStatusPanel;
@@ -464,6 +465,13 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				}
 			}
 			return TryMoveResult.CONSUMED;
+		case CANNOT_MOVE_BARREL: {
+			if (player) {
+				final CannotMoveBarrelMoveResolution cmbmr = (CannotMoveBarrelMoveResolution) imr;
+				writeInInfoPanel(global.messages.youCannotPullOrPushTheBarrels(), null);
+			}
+			return TryMoveResult.NOT_CONSUMED;
+		}
 		}
 		throw Utils.newUnmatchedISE(imr.getKind());
 	}
@@ -560,7 +568,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			case ANIMATE_ELEMENT:
 				contribute2KL = ((IAnimateElement) attacker).isPlayer();
 				break;
-			case BOMB_OR_EXPLOSIVE_BARREL:
+			case BARREL:
+				getAchievementsCenter().recordAchievement(Achievement.ITS_A_TRAP);
+				//$FALL-THROUGH$
+			case BOMB:
 				/* Because only the player can plant bombs for now */
 				contribute2KL = true;
 				break;

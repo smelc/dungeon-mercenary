@@ -162,6 +162,8 @@ public class EnglishMessages implements IMessages {
 			return "Frodo";
 		case GIMLI:
 			return "Gimli";
+		case ITS_A_TRAP:
+			return "It's a Trap!";
 		case PERMANENTLY_TELEPATHIC:
 			return "Permanently Telepathic";
 		case REACH_DEPTH_10:
@@ -189,6 +191,8 @@ public class EnglishMessages implements IMessages {
 			return "Kill a spider";
 		case GIMLI:
 			return "Kill an " + presentMonsterKind(MKind.URUK_HAI);
+		case ITS_A_TRAP:
+			return "Kill a monster with a barrel's explosion";
 		case PERMANENTLY_TELEPATHIC:
 			return "Become permanently telepathic";
 		case REACH_DEPTH_10:
@@ -421,6 +425,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youCannotPullOrPushTheBarrels() {
+		return "You cannot pull/push the barrel(s).";
+	}
+
+	@Override
 	public String youMissYourSpecialAttack(IWeapon w) {
 		return "You miss your " + en_presentWeaponKind(w.getWeaponKind()) + "'s special attack.";
 	}
@@ -429,22 +438,11 @@ public class EnglishMessages implements IMessages {
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a) {
 		final IColoredString<T> result = IColoredString.Impl.create();
 		result.append("Congratulations, you just unlocked the '", null);
+		final String brief = achievementBrief(a);
 		switch (a) {
 		case DWARF_DOOR_KNOCK:
-			result.append("pyrotechnist", hcc.getMessagesRedish());
-			break;
 		case CHUCK_NORRIS:
-			result.append("Chuck Norris", hcc.getMessagesRedish());
-			break;
-		case FRODO:
-			result.append("Frodo", hcc.get(IDescriptions.Skeleton.POSITIVE));
-			break;
-		case GIMLI:
-			result.append("Gimli", hcc.get(IDescriptions.Skeleton.POSITIVE));
-			break;
-		case PERMANENTLY_TELEPATHIC:
-			result.append("farseer", hcc.get(PotionKind.TELEPATHY.toIColor()));
-			break;
+		case ITS_A_TRAP:
 		case REACH_DEPTH_10:
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
@@ -454,7 +452,14 @@ public class EnglishMessages implements IMessages {
 		case REACH_DEPTH_7:
 		case REACH_DEPTH_8:
 		case REACH_DEPTH_9:
-			result.append("reach depth " + a.depth(), hcc.getMessagesRedish());
+			result.append(brief, hcc.getMessagesRedish());
+			break;
+		case FRODO:
+		case GIMLI:
+			result.append(brief, hcc.get(IDescriptions.Skeleton.POSITIVE));
+			break;
+		case PERMANENTLY_TELEPATHIC:
+			result.append(brief, hcc.get(PotionKind.TELEPATHY.toIColor()));
 			break;
 		}
 		result.append("' achievement", null);
@@ -470,6 +475,9 @@ public class EnglishMessages implements IMessages {
 			break;
 		case GIMLI:
 			result.append(", because you killed an uruk-hai!", null);
+			break;
+		case ITS_A_TRAP:
+			result.append(", because you killed a monster with a barrel's explosion!", null);
 			break;
 		case PERMANENTLY_TELEPATHIC:
 			result.append(", because you became permanently telepathic!", null);

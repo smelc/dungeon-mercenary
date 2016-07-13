@@ -198,7 +198,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		if (stable.nextBoolean())
 			return BarrelKind.VANILLA;
 		else
-			return stable.getRandomElement(BarrelKind.values());
+			return BarrelKind.DYNAMITE; // stable.getRandomElement(BarrelKind.values());
 	}
 
 	@Override

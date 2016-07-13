@@ -59,7 +59,7 @@ public final class Barrel implements BombOrBarrel {
 
 	@Override
 	public final AttackerKind getAttackerKind() {
-		return AttackerKind.BOMB_OR_EXPLOSIVE_BARREL;
+		return AttackerKind.BARREL;
 	}
 
 	@Override

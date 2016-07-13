@@ -19,7 +19,10 @@ public enum Achievement {
 	/** Kill a uruk hai */
 	GIMLI, PERMANENTLY_TELEPATHIC,
 	/** Blast a door with a bomb */
-	DWARF_DOOR_KNOCK, REACH_DEPTH_2, REACH_DEPTH_3, REACH_DEPTH_4, REACH_DEPTH_5, REACH_DEPTH_6, REACH_DEPTH_7, REACH_DEPTH_8, REACH_DEPTH_9, REACH_DEPTH_10;
+	DWARF_DOOR_KNOCK,
+	/** Kill a monster by blowing up a dynamite barrel */
+	ITS_A_TRAP,
+	REACH_DEPTH_2, REACH_DEPTH_3, REACH_DEPTH_4, REACH_DEPTH_5, REACH_DEPTH_6, REACH_DEPTH_7, REACH_DEPTH_8, REACH_DEPTH_9, REACH_DEPTH_10;
 
 	public static Achievement getDepthReach(int nextDepth) {
 		switch (nextDepth) {
@@ -51,6 +54,7 @@ public enum Achievement {
 		case DWARF_DOOR_KNOCK:
 		case CHUCK_NORRIS:
 		case PERMANENTLY_TELEPATHIC:
+		case ITS_A_TRAP:
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
 		case REACH_DEPTH_4:
@@ -78,6 +82,7 @@ public enum Achievement {
 		case FRODO:
 		case GIMLI:
 		case PERMANENTLY_TELEPATHIC:
+		case ITS_A_TRAP:
 		case DWARF_DOOR_KNOCK:
 			Global.log(Tags.ACHIEVEMENTS, "Unexpected state in " + getClass().getSimpleName() + "::depth()",
 					true);
@@ -116,6 +121,7 @@ public enum Achievement {
 			return true;
 		case FRODO:
 		case GIMLI:
+		case ITS_A_TRAP:
 		case PERMANENTLY_TELEPATHIC:
 		case REACH_DEPTH_10:
 		case REACH_DEPTH_2:

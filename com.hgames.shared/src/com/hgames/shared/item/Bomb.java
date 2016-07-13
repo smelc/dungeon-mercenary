@@ -210,7 +210,7 @@ public interface Bomb extends Item, BombOrBarrel, IAttacker {
 
 		@Override
 		public final AttackerKind getAttackerKind() {
-			return AttackerKind.BOMB_OR_EXPLOSIVE_BARREL;
+			return AttackerKind.BOMB;
 		}
 
 		@Override
