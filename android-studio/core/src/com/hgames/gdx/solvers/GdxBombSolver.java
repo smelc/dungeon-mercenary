@@ -11,7 +11,7 @@ import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.item.BombSolver;
 import com.hgames.shared.level.Level;
-import com.hgames.shared.scheduling.BombEvent;
+import com.hgames.shared.scheduling.BombOrBarrelEvent;
 import com.hgames.shared.scheduling.Scheduler;
 
 import squidpony.squidmath.Coord;
@@ -41,7 +41,7 @@ public class GdxBombSolver<U> extends BombSolver<U> {
 				final Level<U> level = (Level<U>) planter.getLevel();
 				final Scheduler scheduler = game.getScheduler();
 				scheduler.popAndReschedulePlayerTurn();
-				scheduler.execute(new BombEvent<U>(game, level, item));
+				scheduler.execute(new BombOrBarrelEvent<U>(game, level, item));
 				scheduler.playBeforePlayerTurn();
 				gdxGame.locked = false;
 				/* When we leave, it's the player's turn, as expected */

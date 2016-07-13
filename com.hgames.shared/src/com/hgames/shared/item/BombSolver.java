@@ -5,7 +5,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.level.Level;
-import com.hgames.shared.scheduling.BombEvent;
+import com.hgames.shared.scheduling.BombOrBarrelEvent;
 
 import squidpony.squidmath.Coord;
 
@@ -40,7 +40,7 @@ public abstract class BombSolver<U> extends ItemSolver<U, Bomb> {
 				item.activate(where, false);
 				@SuppressWarnings("unchecked")
 				final Level<U> level = (Level<U>) planter.getLevel();
-				game.getScheduler().schedule(new BombEvent<U>(game, level, item));
+				game.getScheduler().schedule(new BombOrBarrelEvent<U>(game, level, item));
 				super.drop();
 			} else {
 				/*

@@ -34,8 +34,9 @@ import squidpony.squidmath.Coord;
  * @author smelC
  * 
  * @see BombSolver
+ * @see BombOrBarrel
  */
-public final class BombEvent<T> extends IEvent.Skeleton<T> {
+public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 	protected final Level<T> level;
 	protected final BombOrBarrel bomb;
@@ -71,7 +72,7 @@ public final class BombEvent<T> extends IEvent.Skeleton<T> {
 	 * @param level
 	 *            The level where {@code bomb} is.
 	 */
-	public BombEvent(Game<T> game, Level<T> level, BombOrBarrel bomb) {
+	public BombOrBarrelEvent(Game<T> game, Level<T> level, BombOrBarrel bomb) {
 		super(game);
 		this.level = level;
 		this.bomb = bomb;
@@ -135,7 +136,7 @@ public final class BombEvent<T> extends IEvent.Skeleton<T> {
 	@Override
 	public IEvent next() {
 		assert finished != null;
-		return finished ? null : new BombEvent<T>(game, level, bomb);
+		return finished ? null : new BombOrBarrelEvent<T>(game, level, bomb);
 	}
 
 	@Override
@@ -304,7 +305,7 @@ public final class BombEvent<T> extends IEvent.Skeleton<T> {
 
 		/* Go on with barrels exploded by 'this' */
 		for (Barrel next : nexts)
-			game.getScheduler().execute(new BombEvent<T>(game, level, next));
+			game.getScheduler().execute(new BombOrBarrelEvent<T>(game, level, next));
 	}
 
 	/**
