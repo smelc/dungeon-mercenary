@@ -96,7 +96,7 @@ public class MapInputListener extends InputListener {
 		 * because it is called from InfoPanel and StatusPanel InputListeners.
 		 * So you should not forward/use coordinates here.
 		 */
-		if (!game.isPlayerTurn() && !game.utils.isLost()) {
+		if (!game.isPlayerTurn() && !game.extras.isLost()) {
 			GameInputProcessor.handleNotPlayerTurn(game);
 			return false;
 		}
@@ -159,12 +159,12 @@ public class MapInputListener extends InputListener {
 			touchUpOnPlayer(player);
 			return;
 		} else {
-			if (game.utils.isInThrowMode()) {
+			if (game.extras.isInThrowMode()) {
 				if (Buttons.RIGHT == button) {
 					/* Cancel throw */
-					game.utils.turnThrowModeOFF();
+					game.extras.turnThrowModeOFF();
 				} else
-					game.utils.resolveThrowMode();
+					game.extras.resolveThrowMode();
 			} else {
 				final Direction d = Direction.getDirection(x - px, y - py);
 				if (d != Direction.NONE)
@@ -182,7 +182,7 @@ public class MapInputListener extends InputListener {
 
 	@Override
 	public boolean mouseMoved(InputEvent event, float x, float y) {
-		if (!game.utils.isInThrowMode())
+		if (!game.extras.isInThrowMode())
 			return false;
 
 		final Level<?> l = game.getCurrentLevel();

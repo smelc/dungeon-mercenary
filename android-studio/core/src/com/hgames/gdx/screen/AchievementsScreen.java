@@ -70,10 +70,9 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 		all.space((borderSize * 2) + 4);
 		all.padBottom(borderSize);
 
+		// Code copied in HighScoresScreen
 		final float externalWidth = Math.max(0, sizeManager.screenWidth - (borderSize * 2));
-		final float internalWidth = externalWidth; // Math.max(0, externalWidth
-													// - scrollbarWidth);
-
+		final float internalWidth = externalWidth;
 		final float textDescent = textFont.getDescent();
 
 		final EnumSet<AchievementDifficulty> seens = EnumSet.noneOf(AchievementDifficulty.class);
@@ -201,6 +200,7 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 		return new AchievementsScreen(toScreenInput(), achieveds);
 	}
 
+	/* Copied in HighScoresScreen */
 	private BitmapFont getTitleFont() {
 		final HAssetManager ham = getAssetManager();
 		return ham.getSerifFont((sizeManager.cellWidth * 3) / 2, false);
@@ -211,6 +211,7 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 		return ham.getSerifFont((sizeManager.cellWidth * 4) / 3, false);
 	}
 
+	/* Copied in HighScoresScreen */
 	private BitmapFont getTextFont() {
 		final HAssetManager ham = getAssetManager();
 		return ham.getSerifFont(sizeManager.cellWidth, true);

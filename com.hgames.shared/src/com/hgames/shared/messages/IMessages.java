@@ -2,6 +2,7 @@ package com.hgames.shared.messages;
 
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.achievements.Achievement.AchievementDifficulty;
+import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar;
@@ -68,11 +69,19 @@ public interface IMessages {
 
 	public String achievements();
 
+	public String highScores();
+
 	public String waitingForAchievements(int remainingTime);
+
+	public String waitingForHighScores(int remainingTime);
 
 	public String achievements(AchievementDifficulty difficulty);
 
 	public String achievementsCannotBeLoaded();
+
+	public String highScoresCannotBeLoaded();
+
+	public String youDontHaveAnyHighScoreYet();
 
 	public String achievementBrief(Achievement a);
 
@@ -151,6 +160,10 @@ public interface IMessages {
 	 */
 	public String getWinText();
 
+	public String escapedTheDungeon();
+
+	public String killedBy(IAttacker killer);
+
 	public String heresYourKillList(boolean plural);
 
 	/**
@@ -202,7 +215,7 @@ public interface IMessages {
 	 * @param depth
 	 * @return The message shown when arriving at {@code depth}.
 	 */
-	public String depth(int depth);
+	public String depth(int depth, int score);
 
 	public String welcomeBackToDepth(int depth);
 

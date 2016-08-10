@@ -2,7 +2,7 @@ package com.hgames.gdx;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
-import com.hgames.shared.achievements.AchievementsCenter;
+import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.persistent.IPlatformHandler;
 import com.hgames.shared.persistent.Save;
 
@@ -30,7 +30,13 @@ public interface IPlatformDependent extends IPlatformHandler {
 
 	public GdxGameJolt buildGdxGameJolt(String[] commandLine);
 
-	public AchievementsCenter getAchievementsCenter();
+	public AchievementsAndHighScoresCenter getAchievementsAndHighScoresCenter();
+
+	/**
+	 * @return An array of size three with the following content: year-month-day
+	 *         in month
+	 */
+	public int[] getDate();
 
 	/**
 	 * Callback to do when quitting.

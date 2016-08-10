@@ -14,6 +14,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.ThrowMode;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.move.MoveOption;
+import com.hgames.shared.player.IWinOrLose;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -46,7 +47,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (locked())
 			return false;
 
-		if (!game.isPlayerTurn() && !game.utils.isLost()) {
+		if (!game.isPlayerTurn() && !game.extras.isLost()) {
 			handleNotPlayerTurn(game);
 			return false;
 		}
@@ -66,7 +67,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (locked())
 			return false;
 
-		final boolean lost = game.utils.isLost();
+		final boolean lost = game.extras.isLost();
 		if (game.isPlayerTurn()) {
 			if (!lost) {
 				final Stage stage = getStage();
@@ -82,8 +83,8 @@ public class GameInputProcessor implements InputProcessor {
 					return true;
 				}
 
-				if (Keys.ENTER == keycode && game.utils.isInThrowMode()) {
-					game.utils.resolveThrowMode();
+				if (Keys.ENTER == keycode && game.extras.isInThrowMode()) {
+					game.extras.resolveThrowMode();
 					return true;
 				}
 			}
@@ -104,7 +105,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (locked())
 			return false;
 
-		final boolean lost = game.utils.isLost();
+		final boolean lost = game.extras.isLost();
 
 		if (!game.isPlayerTurn() && !lost) {
 			handleNotPlayerTurn(game);
@@ -177,8 +178,8 @@ public class GameInputProcessor implements InputProcessor {
 			if (mm.isSomeMenuOpen()) {
 				mm.closeAnyMenu();
 				game.requestRendering();
-			} else if (game.utils.isInThrowMode()) {
-				game.utils.turnThrowModeOFF();
+			} else if (game.extras.isInThrowMode()) {
+				game.extras.turnThrowModeOFF();
 			} else {
 				mm.openResumeSaveQuitMenu(Direction.NONE);
 			}
@@ -199,7 +200,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (stage == null)
 			return false;
 		else {
-			final boolean lost = game.utils.isLost();
+			final boolean lost = game.extras.isLost();
 			if (lost) {
 				handleLoosing();
 				return true;
@@ -226,7 +227,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (locked())
 			return false;
 
-		if (!game.isPlayerTurn() && !game.utils.isLost()) {
+		if (!game.isPlayerTurn() && !game.extras.isLost()) {
 			handleNotPlayerTurn(game);
 			return false;
 		}
@@ -257,7 +258,7 @@ public class GameInputProcessor implements InputProcessor {
 			return false;
 		}
 
-		final boolean lost = game.utils.isLost();
+		final boolean lost = game.extras.isLost();
 
 		if (lost) {
 			/* Do nothing */
@@ -286,7 +287,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (d == Direction.NONE)
 			return;
 
-		if (game.utils.isInThrowMode()) {
+		if (game.extras.isInThrowMode()) {
 			final ThrowMode throwMode = game.getThrowMode();
 			assert throwMode != null;
 			if (throwMode.greyPathEnd == null)
@@ -294,7 +295,7 @@ public class GameInputProcessor implements InputProcessor {
 				return;
 			final Coord newEnd = throwMode.greyPathEnd.translate(d);
 			{
-				final Coord vp = game.utils.absoluteToSquidMapViewPort(newEnd);
+				final Coord vp = game.extras.absoluteToSquidMapViewPort(newEnd);
 				if (!DungeonUtility.inLevel(game.getCurrentLevel().grid.map, vp))
 					/* Disallowed move */
 					return;
@@ -314,12 +315,15 @@ public class GameInputProcessor implements InputProcessor {
 	 * @return Whether the command was handled
 	 */
 	private boolean handleLoosing() {
-		game.handleWinOrLose(false);
+		Global.log(Tags.INPUT, "Handling lost game in the input handler. This should happen before.", true);
+		game.handleWinOrLose(
+				new IWinOrLose.Lost(/* I don't have the info here :-( */null));
 		return true;
 	}
 
 	private void warnNullStage() {
-		System.out.println("Unexpected state in " + getClass().getSimpleName() + ". There's no Stage.");
+		Global.log(Tags.INPUT, "Unexpected state in " + getClass().getSimpleName() + ". There's no Stage.",
+				true);
 	}
 
 	private boolean locked() {

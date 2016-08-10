@@ -138,7 +138,7 @@ public class Level<T> implements Serializable {
 
 	/**
 	 * The value returned by
-	 * {@link #getLayersToDrawFor(Global, DrawOptions, double)}. Highly mutable.
+	 * {@link #getLayersToDrawFor(Game, DrawOptions, double)}. Highly mutable.
 	 */
 	protected transient Layers<T> layers;
 
@@ -825,7 +825,7 @@ public class Level<T> implements Serializable {
 	 */
 	private Set<Coord> telepathyTriggers;
 
-	public/* @Nullable */Layers<T> getLayersToDrawFor(Global global, DrawOptions opts, double perlinCounter) {
+	public/* @Nullable */Layers<T> getLayersToDrawFor(Game<T> game, DrawOptions opts, double perlinCounter) {
 		if (playersFOV == null) {
 			Global.infoLog(Tags.RENDER,
 					"Cannot put layers when FOV hasn't been computed yet. This is not a bug.");
@@ -848,6 +848,8 @@ public class Level<T> implements Serializable {
 		lastBotLeftMapCellDrawn = Coord.get(leftX, topY + height);
 
 		final IStackedGridElements[][] stackedElements = grid.map;
+
+		final Global global = game.getGlobal();
 
 		final boolean omniscient = global.omniscient;
 		final boolean telepathic = opts.telepathic;
@@ -961,8 +963,11 @@ public class Level<T> implements Serializable {
 					}
 					/* The background color */
 					layers.bgColors[x][y] = backgroundColors[mapx][mapy];
-					if (!omniscient)
-						stackedElements[mapx][mapy].recordSeenByPlayer();
+					if (!omniscient) {
+						final boolean beforehand = stackedElements[mapx][mapy].recordSeenByPlayer();
+						if (!beforehand)
+							game.extras.incrementScore(1);
+					}
 				} else {
 					/* neither known nor seen element */
 					layers.bgColors[x][y] = colorCenter.getBlack();
@@ -980,7 +985,7 @@ public class Level<T> implements Serializable {
 
 	/**
 	 * This method only updates data concerning backgrounds. Foreground is done
-	 * in {@link #getLayersToDrawFor(Global, DrawOptions, double)}.
+	 * in {@link #getLayersToDrawFor(Game, DrawOptions, double)}.
 	 * 
 	 * @param perlinCounter
 	 * @return Whether something was updated.

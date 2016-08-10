@@ -146,8 +146,8 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			return;
 		case SLIDE: {
 			final IAnimation.Slide slide = (IAnimation.Slide) todo;
-			final Coord vpStart = vpClamp(game.utils.absoluteToSquidMapViewPort(slide.start));
-			final Coord vpEnd = vpClamp(game.utils.absoluteToSquidMapViewPort(slide.end));
+			final Coord vpStart = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.start));
+			final Coord vpEnd = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.end));
 			game.mapFGPanel.slide(vpStart.x, vpStart.y, String.valueOf(slide.sym), cc.get(slide.color),
 					vpEnd.x, vpEnd.y, clampDuration(slide.getDuration()));
 			return;
@@ -244,7 +244,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				application.size());
 
 		for (CoordNDouble entry : application) {
-			final Coord relative = game.utils.absoluteToSquidMapViewPort(entry.c);
+			final Coord relative = game.extras.absoluteToSquidMapViewPort(entry.c);
 			if (relative.x < 0 || relative.y < 0)
 				/* Not visible */
 				continue;

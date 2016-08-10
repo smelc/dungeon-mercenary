@@ -30,16 +30,19 @@ public final class Save<T> implements Serializable {
 
 	public final Map<Integer, Level<T>> depthToLevel;
 
+	public final int score;
+
 	private static final long serialVersionUID = 65829460290901130L;
 
 	public Save(String version, RNG stable, Scheduler scheduler, List<IAnimateElement> players,
-			Map<IAnimateElement, KillList> killLists, Map<Integer, Level<T>> depthToLevel) {
+			Map<IAnimateElement, KillList> killLists, Map<Integer, Level<T>> depthToLevel, int score) {
 		this.version = version;
 		this.stable = stable;
 		this.scheduler = scheduler;
 		this.players = players;
 		this.killLists = killLists;
 		this.depthToLevel = depthToLevel;
+		this.score = score;
 	}
 
 }

@@ -72,8 +72,10 @@ public interface IStackedGridElements extends Serializable {
 
 	/**
 	 * Records that this cell has been seen by players.
+	 * 
+	 * @return Whether the cell was visible before hand.
 	 */
-	public void recordSeenByPlayer();
+	public boolean recordSeenByPlayer();
 
 	/**
 	 * A blood spatter is in-between 0 (inclusive) and 10 (inclusive).
@@ -161,8 +163,10 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public final void recordSeenByPlayer() {
+		public final boolean recordSeenByPlayer() {
+			final boolean result = this.seenByPlayer;
 			this.seenByPlayer |= true;
+			return result;
 		}
 
 		@Override

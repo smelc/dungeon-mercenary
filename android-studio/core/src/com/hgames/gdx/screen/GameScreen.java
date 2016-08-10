@@ -62,7 +62,7 @@ public class GameScreen extends AbstractScreen<Color> {
 		final RNG rng = save == null ? getIPlatformDependent().newRNG() : save.stable;
 		final LevelGenerator lg = new DMLevelGenerator(rng, global);
 		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellWidth,
-				getColorCenter(), lg, si.ipd.getAchievementsCenter());
+				getColorCenter(), lg, si.ipd.getAchievementsAndHighScoresCenter());
 		this.game = generateGame(gi, save);
 
 		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor", false);
@@ -78,7 +78,7 @@ public class GameScreen extends AbstractScreen<Color> {
 			try {
 				final GDXGame result = new GDXGame(this, gi, save);
 				final IPlatformDependent ipd = getIPlatformDependent();
-				ipd.getAchievementsCenter().setHandler(result.getMenusManager());
+				ipd.getAchievementsAndHighScoresCenter().setHandler(result.getMenusManager());
 				return result;
 			} catch (UnbuildableLevel e) {
 				Global.log(SquidTags.GENERATION, "Skipping an unbuildable level: " + e.getLocalizedMessage(),
@@ -95,7 +95,7 @@ public class GameScreen extends AbstractScreen<Color> {
 		if (!disposed) {
 			final IPlatformDependent ipd = getIPlatformDependent();
 			/* Remove handler */
-			ipd.getAchievementsCenter().setHandler(null);
+			ipd.getAchievementsAndHighScoresCenter().setHandler(null);
 		}
 
 		super.dispose();

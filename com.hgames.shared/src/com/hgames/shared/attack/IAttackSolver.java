@@ -259,6 +259,11 @@ public interface IAttackSolver<T> {
 					case BARREL:
 						/* Cannot make 'wounded' attack the bomb/barrel.. */
 						break;
+					case POISON:
+						Global.log(Tags.GAME,
+								"Unexpected but harmless state: seeing POISON in IAttackerSolver::doDamages. Poison should be handled elsewhere.",
+								false);
+						break;
 					}
 				}
 			}

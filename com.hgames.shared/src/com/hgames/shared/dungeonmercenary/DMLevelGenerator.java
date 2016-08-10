@@ -220,9 +220,6 @@ public class DMLevelGenerator implements LevelGenerator {
 		while (0 < nb) {
 			nb--;
 			final AltarKind ak = stable.getRandomElement(aks);
-			if (ak == AltarKind.PEACE)
-				/* Not implemented for the moment */
-				continue;
 			Integer i = result.get(ak);
 			if (i == null)
 				i = 0;

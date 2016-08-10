@@ -54,8 +54,8 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 	public void solve() {
 		Global.infoLog(Tags.GAME, "About to solve a " + item.ak + " altar");
 		switch (item.ak) {
-		case PEACE:
-			break;
+		// case PEACE:
+		// break;
 		case CHAOS:
 			/* Double the runic on an item + curse this item */
 			new ChaosSolver(gdxGame, item, ae).solve();

@@ -29,7 +29,12 @@ public class Future<T> {
 
 	public void set(T val) {
 		if (set && val != value)
-			Global.log(Tags.NET, "A Future's value shouldn't be set twice", true);
+			/*
+			 * Don't make that an error, I use it (races in between global and
+			 * local high scores).
+			 */
+			Global.log(Tags.NET, "A Future's value shouldn't be set twice (or is that a benign race?)",
+					false);
 		set = true;
 		value = val;
 	}

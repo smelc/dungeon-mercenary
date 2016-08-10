@@ -1,0 +1,31 @@
+package com.hgames.gdx.screen;
+
+import java.util.List;
+
+import com.badlogic.gdx.graphics.Color;
+import com.hgames.shared.Utils;
+import com.hgames.shared.messages.IMessages;
+
+import squidpony.panel.IColoredString;
+
+/**
+ * @author smelC
+ */
+public class CannotLoadHighScoresScreen extends TimeoutedMenuScreen {
+
+	CannotLoadHighScoresScreen(AbstractScreen.ScreenInput<Color> si) {
+		super(si);
+	}
+
+	@Override
+	protected AbstractScreen<Color> clone() {
+		return new CannotLoadHighScoresScreen(toScreenInput());
+	}
+
+	@Override
+	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
+		final IColoredString<Color> ics = IColoredString.Impl.<Color> create(msgs.highScoresCannotBeLoaded());
+		return Utils.newSingletonArrayList(ics);
+	}
+
+}

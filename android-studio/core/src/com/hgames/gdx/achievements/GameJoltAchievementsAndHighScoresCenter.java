@@ -1,17 +1,23 @@
 package com.hgames.gdx.achievements;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.IGdxGameJoltResponseListener;
+import com.hgames.gdx.gamejolt.answers.FetchScoresAnswer;
+import com.hgames.gdx.gamejolt.answers.FetchScoresAnswer.FetchedScore;
 import com.hgames.gdx.gamejolt.answers.FetchTrophiesAnswer;
 import com.hgames.gdx.gamejolt.answers.FetchTrophiesAnswer.FetchedTrophy;
 import com.hgames.gdx.gamejolt.requests.AbstractRequest;
+import com.hgames.gdx.gamejolt.requests.AddScoreRequest;
 import com.hgames.gdx.gamejolt.requests.AddTrophyRequest;
 import com.hgames.gdx.gamejolt.requests.AuthRequest;
 import com.hgames.gdx.gamejolt.requests.CloseSessionRequest;
+import com.hgames.gdx.gamejolt.requests.FetchScoresRequest;
 import com.hgames.gdx.gamejolt.requests.FetchTrophyRequest;
 import com.hgames.gdx.gamejolt.requests.OpenSessionRequest;
 import com.hgames.gdx.gamejolt.requests.PingSessionRequest;
@@ -19,13 +25,15 @@ import com.hgames.shared.Future;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.achievements.Achievement;
-import com.hgames.shared.achievements.AchievementsCenter;
+import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.achievements.AchievementsRecordingHandler;
+import com.hgames.shared.highscores.HighScore;
+import com.hgames.shared.highscores.HighScores;
 
 /**
  * @author smelC
  */
-public class GameJoltAchievementsCenter implements AchievementsCenter {
+public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndHighScoresCenter {
 
 	protected final GdxGameJolt gamejoltAPI;
 	protected AchievementsRecordingHandler handler;
@@ -38,7 +46,7 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 	 */
 	private final EnumSet<Achievement> achieveds = EnumSet.noneOf(Achievement.class);
 
-	public GameJoltAchievementsCenter(GdxGameJolt gamejoltAPI) {
+	public GameJoltAchievementsAndHighScoresCenter(GdxGameJolt gamejoltAPI) {
 		this.gamejoltAPI = gamejoltAPI;
 		this.forwarder = new GameJoltForwarder();
 
@@ -66,6 +74,7 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 		forwarder.toForwardAsRecorded.add(request);
 
 		gamejoltAPI.addTrophy(request);
+		logSending(request);
 	}
 
 	@Override
@@ -102,6 +111,7 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 		forwarder.futureForFetchedTrophies = result;
 
 		gamejoltAPI.fetchTrophies(ftr);
+		logSending(ftr);
 
 		return result;
 	}
@@ -109,6 +119,51 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 	@Override
 	public void setHandler(AchievementsRecordingHandler handler) {
 		this.handler = handler;
+	}
+
+	@Override
+	public HighScoreSupport getHighScoresSupport() {
+		return HighScoreSupport.LOCAL_AND_GLOBAL;
+	}
+
+	@Override
+	public Future<HighScores> getHighScores(/* @Nullable */ String id) {
+		/* Reset previous state, if any */
+		forwarder.fss = null;
+
+		final Future<HighScores> result = Future.unitialized();
+
+		final FetchScoresState fss = new FetchScoresState(result);
+		forwarder.fss = fss;
+
+		/* This request serves to fill 'fss.local' */
+		final FetchScoresRequest reqLocal = new FetchScoresRequest(gamejoltAPI.username,
+				gamejoltAPI.userToken, 100, id);
+		gamejoltAPI.fetchScores(reqLocal);
+		logSending(reqLocal);
+
+		/* This request serves to fill 'fss.global' */
+		final FetchScoresRequest reqGlobal = new FetchScoresRequest(null, null, 100, id);
+		gamejoltAPI.fetchScores(reqGlobal);
+		logSending(reqGlobal);
+
+		return result;
+	}
+
+	@Override
+	public void recordHighScore(String id, HighScore hs) {
+		final int score = hs.getScore();
+		if (score == 0)
+			return;
+		if (score < 0) {
+			Global.log(Tags.HIGHSCORES, "Not submitting an invalid highscore: " + score, true);
+			return;
+		}
+
+		/* Not honoring 'hs.getDescription()' because it can contain spaces */
+		final AddScoreRequest asr = new AddScoreRequest(String.valueOf(score), score, null, null, null);
+		gamejoltAPI.addScore(asr);
+		logSending(asr);
 	}
 
 	/* If you change this method, change 'trophyIDToAchievement' too */
@@ -183,6 +238,10 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 		return null;
 	}
 
+	private void logSending(AbstractRequest r) {
+		Global.log(Tags.NET, "Send a request to GameJolt: " + r, false);
+	}
+
 	/**
 	 * @author smelC
 	 */
@@ -190,7 +249,14 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 
 		protected final Set<AddTrophyRequest> toForwardAsRecorded = new HashSet<>();
 
-		protected Future<EnumSet<Achievement>> futureForFetchedTrophies;
+		protected /* @Nullable */ Future<EnumSet<Achievement>> futureForFetchedTrophies;
+
+		protected FetchScoresState fss;
+
+		@Override
+		public void addScore(AddScoreRequest request, boolean added) {
+			/* Nothing done for now */
+		}
 
 		@Override
 		public void addTrophies(AddTrophyRequest request, boolean added) {
@@ -221,6 +287,42 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 		@Override
 		public void closedSession(CloseSessionRequest csr, Boolean answer) {
 			/* Nothing to do */
+		}
+
+		@Override
+		public void fetchedScores(FetchScoresRequest request, FetchScoresAnswer scores) {
+			if (fss == null) {
+				Global.log(Tags.HIGHSCORES, "Receiving " + scores + ", but state to handle it is missing",
+						true);
+				return;
+			}
+
+			if (request.username == null) {
+				/* The global data */
+				if (fss.global != null) {
+					Global.log(Tags.HIGHSCORES,
+							"Receiving " + scores + ", but global scores have been received already", true);
+					return;
+				}
+				fss.set(false, scores);
+				Global.log(Tags.GAMEJOLT, "Received global highscores for table " + request.tableID, false);
+			} else {
+				/* The local data */
+				if (fss.local != null) {
+					Global.log(Tags.HIGHSCORES,
+							"Receiving " + scores + ", but local scores have been received already", true);
+					return;
+				}
+				fss.set(true, scores);
+				Global.log(Tags.GAMEJOLT, "Received local highscores for table " + request.tableID, false);
+			}
+
+			if (fss.local != null && fss.global != null) {
+				/* Ready */
+				fss.combine();
+				Global.log(Tags.HIGHSCORES,
+						"Combined local and global highscores for table " + request.tableID, false);
+			}
 		}
 
 		@Override
@@ -275,6 +377,74 @@ public class GameJoltAchievementsCenter implements AchievementsCenter {
 				return false;
 			} else
 				return true;
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private static class FetchScoresState {
+
+		private final Future<HighScores> combination;
+
+		private HighScores local = null;
+		private HighScores global = null;
+
+		protected FetchScoresState(Future<HighScores> combination) {
+			this.combination = combination;
+		}
+
+		private void set(boolean local, FetchScoresAnswer fsa) {
+			final List<HighScore> scores = new ArrayList<HighScore>(fsa.scores.size());
+			int idx = 1;
+			for (FetchedScore score : fsa.scores) {
+				scores.add(new HighScore.Impl(score.sort, score.stored, local ? idx : -1, local ? -1 : idx,
+						null));
+				idx++;
+			}
+			final HighScores hs = new HighScores.Impl(scores);
+			if (local)
+				this.local = hs;
+			else
+				this.global = hs;
+		}
+
+		private void combine() {
+			if (combination.isSet())
+				return;
+
+			assert local != null && global != null;
+			final List<HighScore> locals = local.getHighScores();
+			final int nbl = locals.size();
+			final List<HighScore> scores = new ArrayList<>(nbl);
+
+			final List<HighScore> globals = global.getHighScores();
+			final int nbg = globals.size();
+
+			int worldwide = 1;
+			int j = 0;
+			for (int i = 0; i < nbl; i++) {
+				final HighScore loc = locals.get(i);
+				if (j < nbg) {
+					/* Local score can appear in globals */
+					final int locScore = loc.getScore();
+					while (j < nbg && locScore < globals.get(j).getScore()) {
+						worldwide++;
+						j++;
+					}
+					final HighScore hs = new HighScore.Impl(locScore, loc.getDate(), loc.getLocalRank(),
+							worldwide, loc.getDescription());
+					scores.add(hs);
+				} else {
+					/* Local score cannot appear in globals. No change. */
+					scores.add(loc);
+				}
+			}
+
+			if (!combination.isSet())
+				combination.set(new HighScores.Impl(scores));
+			/* else a benign race */
 		}
 
 	}

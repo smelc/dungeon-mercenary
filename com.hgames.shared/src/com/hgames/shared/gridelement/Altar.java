@@ -57,15 +57,15 @@ public class Altar implements Serializable, InRightPartElement {
 	 * @author smelC
 	 */
 	public static enum AltarKind {
-		CHAOS, PEACE, WAR;
+		CHAOS, /*PEACE,*/ WAR;
 
 		public IColor toColor() {
 			switch (this) {
 			case CHAOS:
 				/* Purple */
 				return new IColor.Impl(136, 44, 113);
-			case PEACE:
-				return IColor.Impl.WHITE;
+			// case PEACE:
+			// return IColor.Impl.WHITE;
 			case WAR:
 				return IColor.Impl.RED;
 			}

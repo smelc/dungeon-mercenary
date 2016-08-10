@@ -64,12 +64,13 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append("malevolent", DAMAGE);
 			buf.append(" energy. It was likely eriged by admirers of chaos.", null);
 			break;
-		case PEACE:
-			buf.append("white altar radiates", null);
-			buf.append(" holy ", POSITIVE);
-			buf.append("energy. Was it built by monks at a time where this place was a potent monastery ?",
-					null);
-			break;
+		// case PEACE:
+		// buf.append("white altar radiates", null);
+		// buf.append(" holy ", POSITIVE);
+		// buf.append("energy. Was it built by monks at a time where this place
+		// was a potent monastery ?",
+		// null);
+		// break;
 		case WAR:
 			buf.append(
 					"red altar radiates energy. Your guts tell you it was built by some long forgotten barbarian tribe.",
@@ -93,13 +94,13 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" bind this item to your hand. You would never be able to unequip it afterwards.",
 					null);
 			break;
-		case PEACE:
-			buf.append("allow you to ", null);
-			buf.append("ressurect here", POSITIVE);
-			buf.append("; if you ", null);
-			buf.append("donate an offensive item ", NEGATIVE);
-			buf.append("to the god of peace.", null);
-			break;
+		// case PEACE:
+		// buf.append("allow you to ", null);
+		// buf.append("ressurect here", POSITIVE);
+		// buf.append("; if you ", null);
+		// buf.append("donate an offensive item ", NEGATIVE);
+		// buf.append("to the god of peace.", null);
+		// break;
 		case WAR:
 			buf.append("allow you to ", null);
 			buf.append("double one kind of runic", POSITIVE);

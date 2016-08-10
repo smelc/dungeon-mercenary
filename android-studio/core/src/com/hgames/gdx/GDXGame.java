@@ -39,11 +39,12 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.ThrowMode;
 import com.hgames.shared.TryMoveResult;
 import com.hgames.shared.Utils;
-import com.hgames.shared.achievements.AchievementsCenter;
+import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.animations.IAnimationsPerformer;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.highscores.HighScore;
 import com.hgames.shared.item.ItemSolver;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
@@ -54,6 +55,7 @@ import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.HPropertiesKeys;
 import com.hgames.shared.persistent.IPlatformHandler;
 import com.hgames.shared.persistent.Save;
+import com.hgames.shared.player.IWinOrLose;
 import com.hgames.shared.scheduling.IEvent;
 
 import squidpony.ColoredStringList;
@@ -240,15 +242,23 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void handleWinOrLose(boolean winOrLose) {
-		handle(winOrLose ? GameScreen.ScreenKind.WIN : GameScreen.ScreenKind.LOSS);
-	}
-
-	private void handle(final GameScreen.ScreenKind next) {
+	public void handleWinOrLose(IWinOrLose winOrLose) {
 		/* Flush */
 		render(0L);
 
+		final GameScreen.ScreenKind next = winOrLose.isWin() ? GameScreen.ScreenKind.WIN
+				: GameScreen.ScreenKind.LOSS;
+
 		final IPlatformDependent ipd = gameScreen.getIPlatformDependent();
+
+		{
+			final HighScore hs;
+			final int[] date = ipd.getDate();
+			hs = new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1,
+					winOrLose.isWin() ? global.messages.escapedTheDungeon()
+							: global.messages.killedBy(winOrLose.getKiller()));
+			ipd.getAchievementsAndHighScoresCenter().recordHighScore(null, hs);
+		}
 
 		ipd.destroyCurrentSave();
 
@@ -292,8 +302,8 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public AchievementsCenter getAchievementsCenter() {
-		return gameScreen.getIPlatformDependent().getAchievementsCenter();
+	public AchievementsAndHighScoresCenter getAchievementsCenter() {
+		return gameScreen.getIPlatformDependent().getAchievementsAndHighScoresCenter();
 	}
 
 	@Override
@@ -423,7 +433,7 @@ public final class GDXGame extends Game<Color> {
 			final HButton<Color> master = new ConcreteHButton(colorCenter, text, null, cellSize) {
 				@Override
 				protected void selected() {
-					GDXGame.this.utils.turnThrowModeOFF();
+					GDXGame.this.extras.turnThrowModeOFF();
 				}
 			};
 			master.setFont(gameScreen.getAssetManager()
@@ -526,7 +536,7 @@ public final class GDXGame extends Game<Color> {
 		requestRendering();
 
 		/* Remove 'throw' mode if any */
-		utils.turnThrowModeOFF();
+		extras.turnThrowModeOFF();
 
 		/* Cleanup existing state */
 		stage.dispose();

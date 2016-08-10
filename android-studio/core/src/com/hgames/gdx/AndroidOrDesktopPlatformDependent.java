@@ -7,6 +7,8 @@ import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.OutputStream;
+import java.util.Calendar;
+import java.util.Collections;
 import java.util.InvalidPropertiesFormatException;
 
 import com.badlogic.gdx.Gdx;
@@ -17,6 +19,8 @@ import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.NonGwtGdxGameJolt;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
+import com.hgames.shared.highscores.HighScore;
+import com.hgames.shared.highscores.HighScores;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.Save;
 
@@ -60,6 +64,44 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 		}
 
 		return null;
+	}
+
+	@Override
+	@SuppressWarnings("resource")
+	public HighScores getHighScores() {
+		final FileHandle fh = getStoredFileHandle(StoredFile.HIGHSCORES);
+		if (fh == null)
+			return new HighScores.Impl(Collections.<HighScore> emptyList());
+
+		final InputStream is;
+		try {
+			is = fh.read();
+		} catch (GdxRuntimeException e) {
+			Global.log(Tags.STORAGE, "Cannot read " + StoredFile.HIGHSCORES.name(), e);
+			return new HighScores.Impl(Collections.<HighScore> emptyList());
+		}
+
+		final StringBuilder sbuf = new StringBuilder();
+		try {
+			final byte[] bbuf = new byte[128];
+			while (true) {
+				final int read = is.read(bbuf);
+				if (read <= 0)
+					break;
+				sbuf.append(new String(bbuf, 0, read));
+			}
+		} catch (IOException e) {
+			Global.log(Tags.STORAGE, "Cannot load " + StoredFile.HIGHSCORES.name(), e);
+			return null;
+		} finally {
+			try {
+				is.close();
+			} catch (IOException e) {
+				Global.log(Tags.STORAGE,
+						"Exception while closing stream to read " + StoredFile.HIGHSCORES.name(), e);
+			}
+		}
+		return HighScores.Impl.parse(sbuf.toString());
 	}
 
 	@SuppressWarnings("resource")
@@ -129,6 +171,16 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 	@Override
 	protected HProperties getEmptyProperties() {
 		return new AndroidOrDesktopProperties();
+	}
+
+	@Override
+	public int[] getDate() {
+		final int[] result = new int[3];
+		final Calendar instance = Calendar.getInstance();
+		result[0] = instance.get(Calendar.YEAR) - 1900;
+		result[1] = instance.get(Calendar.MONTH) + 1;
+		result[2] = instance.get(Calendar.DAY_OF_MONTH);
+		return result;
 	}
 
 	@Override

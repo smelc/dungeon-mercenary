@@ -3,6 +3,8 @@ package com.hgames.gdx.screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 
+import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
+
 /**
  * A menu screen that disposes itself after some time.
  * 
@@ -16,11 +18,10 @@ public abstract class TimeoutedMenuScreen extends AbstractMenuScreen {
 	/** The time the screen has been shown, in seconds */
 	protected float renderingTime;
 
-	TimeoutedMenuScreen(com.hgames.gdx.screen.AbstractScreen.ScreenInput<Color> si, int timeout) {
+	TimeoutedMenuScreen(com.hgames.gdx.screen.AbstractScreen.ScreenInput<Color> si) {
 		super(si);
-		if (timeout < 0)
-			throw new IllegalStateException();
-		this.timeout = timeout;
+		/* The default */
+		this.timeout = AchievementsLoadingScreen.INITIAL_TIMEOUT;
 	}
 
 	@Override
@@ -37,20 +38,48 @@ public abstract class TimeoutedMenuScreen extends AbstractMenuScreen {
 		super.prePanelBuildHook();
 
 		if (menu == null)
+			/* Weird */
 			return;
 
-		/* Kinda specific, but sounds like it'll apply to all subtypes */
-
-		menu.bgColor = colorCenter.getBlack();
-		menu.buttonMargin = 0;
-		menu.buttonsMarginColor = null;
-		menu.cornerStyle = null;
-
+		menu.cornerStyle = CornerStyle.MISSING;
 		menu.addDoNotBind(0);
+	}
+
+	@Override
+	protected void cancel() {
+		dispose();
+	}
+
+	@Override
+	protected boolean showCancelInTip() {
+		return false;
+	}
+
+	@Override
+	protected void selectedButton(int i) {
 	}
 
 	protected int getRemainingTime() {
 		return timeout - MathUtils.floor(renderingTime);
 	}
+
+	@Override
+	protected AbstractScreen<Color> getNext0() {
+		return new StartupScreen(toScreenInput());
+	}
+
+	@Override
+	protected AbstractScreen<Color> getNextAfterResize() {
+		final int remainingTime = getRemainingTime();
+		if (remainingTime <= 0)
+			/* Shown long enough */
+			return new StartupScreen(toScreenInput());
+		else
+			/* Still some time */
+			return clone();
+	}
+
+	@Override
+	protected abstract AbstractScreen<Color> clone();
 
 }

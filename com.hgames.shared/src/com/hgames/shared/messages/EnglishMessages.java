@@ -5,6 +5,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.achievements.Achievement.AchievementDifficulty;
+import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.MudColors;
@@ -123,8 +124,18 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String highScores() {
+		return "High Scores";
+	}
+
+	@Override
 	public String waitingForAchievements(int remainingTime) {
 		return "Loading achievements… " + remainingTime + "s";
+	}
+
+	@Override
+	public String waitingForHighScores(int remainingTime) {
+		return "Loading high scores… " + remainingTime + "s";
 	}
 
 	@Override
@@ -149,6 +160,16 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String achievementsCannotBeLoaded() {
 		return "Achievements cannot be loaded :-(";
+	}
+
+	@Override
+	public String highScoresCannotBeLoaded() {
+		return "High Scores cannot be loaded :-(";
+	}
+
+	@Override
+	public String youDontHaveAnyHighScoreYet() {
+		return "You don't have any high score yet. Get your mercenary inside the dungeon!";
 	}
 
 	@Override
@@ -277,6 +298,35 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String getWinText() {
 		return "You return to your village, with enough treasures to live a long peaceful life, surrounded by admirers…";
+	}
+
+	@Override
+	public String escapedTheDungeon() {
+		return "Escaped the dungeon!";
+	}
+
+	@Override
+	public String killedBy(IAttacker killer) {
+		if (killer == null)
+			return "Killed by something unknown";
+
+		switch (killer.getAttackerKind()) {
+		case ANIMATE_ELEMENT:
+			final IAnimateElement ae = (IAnimateElement) killer;
+			final StringBuilder result = new StringBuilder("Killed by a");
+			final String mkind = presentMonsterKind(ae.getMonsterKind());
+			if (startsWithVowel(mkind))
+				result.append("n");
+			result.append(" " + mkind);
+			return result.toString();
+		case BARREL:
+			return "Killed by a barrel's explosion";
+		case BOMB:
+			return "Killed by a bomb's explosion";
+		case POISON:
+			return "Died of poisoning";
+		}
+		throw Utils.newUnmatchedISE(killer.getAttackerKind());
 	}
 
 	@Override
@@ -503,10 +553,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String depth(int depth) {
-		String base = "You arrive at depth " + depth;
+	public String depth(int depth, int score) {
+		String base = "You arrive at depth " + depth + ".";
 		if (depth == MudColors.START_DEPTH)
-			base += ". The walls seem to be made of wattle and daub.";
+			base += " The walls seem to be made of wattle and daub.";
+		base += " Your score is currently " + score + ".";
 		return base;
 	}
 
@@ -556,9 +607,9 @@ public class EnglishMessages implements IMessages {
 		case CHAOS:
 			middle = "chaos";
 			break;
-		case PEACE:
-			middle = "peace";
-			break;
+		// case PEACE:
+		// middle = "peace";
+		// break;
 		case WAR:
 			middle = "war";
 			break;

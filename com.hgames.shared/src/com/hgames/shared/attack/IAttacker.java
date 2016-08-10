@@ -3,6 +3,8 @@ package com.hgames.shared.attack;
 import com.hgames.shared.Positioned;
 import com.hgames.shared.team.Team;
 
+import squidpony.squidmath.Coord;
+
 /**
  * @author smelC
  */
@@ -19,7 +21,44 @@ public interface IAttacker extends Positioned {
 	 * @author smelC
 	 */
 	public static enum AttackerKind {
-		ANIMATE_ELEMENT, BOMB, BARREL;
+		/** Kind corresponding to {@code IAnimateElement} */
+		ANIMATE_ELEMENT,
+		/** Kind corresponding to {@code Bomb} */
+		BOMB,
+		/** Kind corresponding to {@code Barrel} */
+		BARREL, POISON;
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static final class Impl implements IAttacker {
+
+		protected final Coord c;
+		protected final Team t;
+		protected final AttackerKind k;
+
+		public Impl(Coord c, Team t, AttackerKind k) {
+			this.c = c;
+			this.t = t;
+			this.k = k;
+		}
+
+		@Override
+		public Coord toCoord() {
+			return c;
+		}
+
+		@Override
+		public Team getTeam() {
+			return t;
+		}
+
+		@Override
+		public AttackerKind getAttackerKind() {
+			return k;
+		}
+
 	}
 
 }

@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.hgames.shared.achievements.Achievement;
-import com.hgames.shared.achievements.AchievementsCenter;
+import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.attack.IAttacker;
@@ -41,11 +41,11 @@ import com.hgames.shared.move.BumpBarrelMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
-import com.hgames.shared.move.CannotMoveBarrelMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.Save;
+import com.hgames.shared.player.IWinOrLose;
 import com.hgames.shared.player.KillList;
 import com.hgames.shared.player.Players;
 import com.hgames.shared.player.PrePlayerTurn;
@@ -84,7 +84,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected final LevelGenerator lg;
 
-	protected final AchievementsCenter ac;
+	protected final AchievementsAndHighScoresCenter ac;
 
 	protected MapPanels<T> map;
 
@@ -98,7 +98,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	/** The level of the players, and the levels before and after them */
 	protected final Set<Level<T>> toSchedule = new HashSet<Level<T>>();
 
-	public final transient GameUtils<T> utils = new GameUtils<T>(this);
+	public final transient GameExtras<T> extras;
 
 	protected final PrePlayerTurn<T> ppt;
 
@@ -114,8 +114,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		super(save == null ? new Scheduler() : save.scheduler, save == null ? null : save.killLists);
 
 		this.ac = gi.ac;
-
 		this.ppt = new PrePlayerTurn<T>(this);
+		this.extras = new GameExtras<T>(this, save == null ? 0 : save.score);
 
 		if (gi.global == null || gi.icf == null || gi.lg == null)
 			throw new NullPointerException();
@@ -321,7 +321,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				case ESCAPE: {
 					if (player) {
 						/* We've got a winner */
-						handleWinOrLose(true);
+						handleWinOrLose(new IWinOrLose.Win());
 						return TryMoveResult.CONSUMED;
 					} else
 						/* Monster bumping into the arch. Weird. */
@@ -466,10 +466,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			}
 			return TryMoveResult.CONSUMED;
 		case CANNOT_MOVE_BARREL: {
-			if (player) {
-				final CannotMoveBarrelMoveResolution cmbmr = (CannotMoveBarrelMoveResolution) imr;
+			if (player)
 				writeInInfoPanel(global.messages.youCannotPullOrPushTheBarrels(), null);
-			}
 			return TryMoveResult.NOT_CONSUMED;
 		}
 		}
@@ -559,27 +557,29 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		for (IAnimateElement killed : ias.getKills()) {
 			level.remove(killed, true, null);
 
-			@SuppressWarnings("unused")
-			boolean firstKill = false;
-
-			Boolean contribute2KL = null;
+			Boolean attackerIsPlayer = null;
 
 			switch (attacker.getAttackerKind()) {
 			case ANIMATE_ELEMENT:
-				contribute2KL = ((IAnimateElement) attacker).isPlayer();
+				attackerIsPlayer = ((IAnimateElement) attacker).isPlayer();
 				break;
 			case BARREL:
 				getAchievementsCenter().recordAchievement(Achievement.ITS_A_TRAP);
 				//$FALL-THROUGH$
 			case BOMB:
 				/* Because only the player can plant bombs for now */
-				contribute2KL = true;
+				attackerIsPlayer = true;
+				break;
+			case POISON:
+				Global.log(Tags.GAME, "Unexpected state: seeing a POISON attacker when resolving an "
+						+ ias.getClass().getSimpleName(), true);
+				attackerIsPlayer = false;
 				break;
 			}
 
-			assert contribute2KL != null;
+			assert attackerIsPlayer != null;
 
-			if (contribute2KL) {
+			if (attackerIsPlayer) {
 				/* Contribute to kill list */
 				/* Giving 'false': what if you just died ? */
 				final IAnimateElement player = getPlayers(false).get(0);
@@ -589,11 +589,13 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					killLists.put(player, kl);
 					/* The first kill */
 					writeInInfoPanel(global.messages.firstKill(), colorCenter.getMessagesRedish());
-					firstKill = true;
 				}
 				final MKind killedKind = killed.getMonsterKind();
 
 				kl.add(killedKind);
+
+				/* Killing a monster contributes a point */
+				extras.incrementScore(1);
 
 				switch (killedKind) {
 				case BLACK_SPIDER:
@@ -685,7 +687,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			/* Sorry */
 			return;
 
-		final Level.Layers<T> layers = current.getLayersToDrawFor(global, opts, getPerlinCounter());
+		final Level.Layers<T> layers = current.getLayersToDrawFor(this, opts, getPerlinCounter());
 
 		// if (Global.DEBUG) {
 		// System.out.println("Displaying:");
@@ -710,12 +712,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			if (throwMode.redPath != null) {
 				final T redc = colorCenter.getMessagesRedish();
 				for (Coord red : throwMode.redPath)
-					utils.setMeanColorInLayer(layers.lightsUnderFow, red, redc);
+					extras.setMeanColorInLayer(layers.lightsUnderFow, red, redc);
 			}
 			if (throwMode.greyPathEnd != null) {
-				utils.setMeanColorInLayer(layers.lightsUnderFow, throwMode.greyPathEnd,
+				extras.setMeanColorInLayer(layers.lightsUnderFow, throwMode.greyPathEnd,
 						colorCenter.getThrowEndColor());
-				utils.setColorInLayer(layers.fow, throwMode.greyPathEnd, colorCenter.getTransparent());
+				extras.setColorInLayer(layers.fow, throwMode.greyPathEnd, colorCenter.getTransparent());
 			}
 		}
 
@@ -739,7 +741,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	/**
 	 * Callback done when the game has ended.
 	 */
-	public abstract void handleWinOrLose(boolean winOrLose);
+	public abstract void handleWinOrLose(IWinOrLose winOrLoose);
 
 	/**
 	 * @param element
@@ -843,8 +845,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	/**
-	 * @return A non-{@code null} reference if {@link GameUtils#isInThrowMode()}
-	 *         holds.
+	 * @return A non-{@code null} reference if
+	 *         {@link GameExtras#isInThrowMode()} holds.
 	 */
 	public ThrowMode getThrowMode() {
 		return throwMode;
@@ -856,7 +858,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	public Save<T> toSave() {
-		return new Save<T>(Global.VERSION, stable, scheduler, players, killLists, depthToLevel);
+		return new Save<T>(Global.VERSION, stable, scheduler, players, killLists, depthToLevel,
+				extras.getScore());
 	}
 
 	protected void putRightPartInStatusPanel(IAnimateElement player) {
@@ -868,7 +871,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			return;
 		final int depth = current.depth;
 
-		final List<InRightPartElement> list = utils.getStatusRightBuffer();
+		final List<InRightPartElement> list = extras.getStatusRightBuffer();
 		current.addMonstersSeensByPlayers(list);
 		final IStackedGridElements[][] map = current.grid.map;
 
@@ -1127,7 +1130,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			toUnschedule.tini();
 		}
 
-		writeInInfoPanel(global.messages.depth(nextDepth), null);
+		writeInInfoPanel(global.messages.depth(nextDepth, extras.getScore()), null);
 		final Achievement a = com.hgames.shared.achievements.Achievement.getDepthReach(nextDepth);
 		if (a != null)
 			ac.recordAchievement(a);
@@ -1195,10 +1198,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		public final HColorCenter<T> icf;
 		public final LevelGenerator lg;
 
-		public final AchievementsCenter ac;
+		public final AchievementsAndHighScoresCenter ac;
 
 		public GameInput(RNG stable, Global global, Coord screenSize, int desiredMapCellSize,
-				HColorCenter<T> icf, LevelGenerator lg, AchievementsCenter ac) {
+				HColorCenter<T> icf, LevelGenerator lg, AchievementsAndHighScoresCenter ac) {
 			this.stable = stable;
 			this.global = global;
 			this.screenSize = screenSize;

@@ -5,6 +5,8 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Platform;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.IAttacker;
+import com.hgames.shared.attack.IAttacker.AttackerKind;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
@@ -56,14 +58,18 @@ public class PrePlayerTurn<T> {
 		 * MonsterTurnEvent)
 		 */
 		final boolean change = IAnimateElement.Util.tickTurn(player);
+		final boolean dead = player.isDead();
 		if (change) {
-			if (player.isDead()) {
+			if (dead) {
 				final HColorCenter<T> hcc = game.getColorCenter();
 				game.writeInInfoPanel(global.messages.theFooDiesOfPoisoning(player), hcc.getMessagesRedish());
 				if (current != null)
 					current.remove(player, true, null);
+				game.handleWinOrLose(
+						new IWinOrLose.Lost(new IAttacker.Impl(null, null, AttackerKind.POISON)));
 			}
-			if (monochromatic && !player.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM)) {
+			if (!dead && monochromatic
+					&& !player.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM)) {
 				/* Monochromatism went OFF */
 				game.setColorFilter(null);
 			}
@@ -71,11 +77,11 @@ public class PrePlayerTurn<T> {
 			game.requestRendering();
 		}
 
-		final Suggestion suggestion = player.isDead() ? null : suggestion(player);
+		final Suggestion suggestion = dead ? null : suggestion(player);
 		if (suggestion != null)
 			showSuggestion(player, suggestion);
 
-		if (player.getAttributes().isParalyzed()) {
+		if (!dead && player.getAttributes().isParalyzed()) {
 			game.getScheduler().popAndReschedulePlayerTurn();
 			try {
 				/* So that the player can see the monsters' turns */

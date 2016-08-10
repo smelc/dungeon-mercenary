@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.hgames.shared.achievements.AchievementsCenter;
+import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
@@ -72,7 +72,7 @@ public interface IGame<T> {
 
 	public IPlatformHandler getPropertiesHandler();
 
-	public AchievementsCenter getAchievementsCenter();
+	public AchievementsAndHighScoresCenter getAchievementsCenter();
 
 	/**
 	 * @return {@code true} if it's the player's turn now.
@@ -112,8 +112,8 @@ public interface IGame<T> {
 
 	/**
 	 * Do stuff that should be done after calling {@link IAttackSolver#solve()}
-	 * (info panel + blood spatter + kill list). This method is stand alone, it
-	 * is always valid to call it.
+	 * (info panel + blood spatter + kill list + score). This method is stand
+	 * alone, it is always valid to call it.
 	 * 
 	 * @param ias
 	 * @param putMaps

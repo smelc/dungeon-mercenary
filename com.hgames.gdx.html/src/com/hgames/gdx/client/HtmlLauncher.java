@@ -2,6 +2,7 @@ package com.hgames.gdx.client;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -12,6 +13,7 @@ import com.google.gwt.dom.client.Document;
 import com.google.gwt.dom.client.Element;
 import com.google.gwt.dom.client.NodeList;
 import com.google.gwt.dom.client.Style;
+import com.google.gwt.i18n.client.DateTimeFormat;
 import com.google.gwt.user.client.ui.HasHorizontalAlignment;
 import com.google.gwt.user.client.ui.HasVerticalAlignment;
 import com.google.gwt.user.client.ui.VerticalPanel;
@@ -21,6 +23,7 @@ import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.GwtGdxGameJolt;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
+import com.hgames.shared.highscores.HighScores;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.Save;
 
@@ -149,19 +152,25 @@ public class HtmlLauncher extends GwtApplication {
 			return new GwtGdxGameJolt(getGameGameJoltID(), getGameJoltKey(), gjUserName, gjToken, null);
 		}
 
+		@SuppressWarnings("deprecation")
 		@Override
-		protected HProperties getEmptyProperties() {
-			return new HtmlProperties();
+		public int[] getDate() {
+			final Date date = new Date();
+			final int[] result = new int[3];
+			result[0] = date.getYear();
+			result[1] = date.getMonth() + 1;
+			try {
+				result[2] = Integer.valueOf(DateTimeFormat.getFormat("d").format(date));
+			} catch (NumberFormatException nfe) {
+				result[2] = 1;
+			}
+			return result;
 		}
 
 		@Override
-		protected HProperties getStoredFile(StoredFile sf) {
+		public HighScores getHighScores() {
+			Global.log(Tags.STORAGE, "Not loading high scores in HTML backend", false);
 			return null;
-		}
-
-		@Override
-		protected void writeProperties(StoredFile sf, HProperties props) {
-			Global.log(Tags.STORAGE, "Not writing properties file in HTML backend", false);
 		}
 
 		@Override
@@ -180,6 +189,21 @@ public class HtmlLauncher extends GwtApplication {
 		public Save load() {
 			Global.log(Tags.STORAGE, "I should not try to load a save in the HTML backend", true);
 			return null;
+		}
+
+		@Override
+		protected HProperties getEmptyProperties() {
+			return new HtmlProperties();
+		}
+
+		@Override
+		protected HProperties getStoredFile(StoredFile sf) {
+			return null;
+		}
+
+		@Override
+		protected void writeProperties(StoredFile sf, HProperties props) {
+			Global.log(Tags.STORAGE, "Not writing properties file in HTML backend", false);
 		}
 
 	}

@@ -4,20 +4,22 @@ import java.util.EnumSet;
 
 import com.hgames.shared.Future;
 import com.hgames.shared.achievements.Achievement;
-import com.hgames.shared.achievements.AchievementsCenter;
+import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.achievements.AchievementsRecordingHandler;
+import com.hgames.shared.highscores.HighScore;
+import com.hgames.shared.highscores.HighScores;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.IPlatformHandler;
 
 /**
  * @author smelC
  */
-public class DesktopAchievementsCenter implements AchievementsCenter {
+public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHighScoresCenter {
 
 	protected final IPlatformHandler iph;
 	protected /* @Nullable */ AchievementsRecordingHandler handler;
 
-	public DesktopAchievementsCenter(IPlatformHandler iph) {
+	public DesktopAchievementsAndHighScoresCenter(IPlatformHandler iph) {
 		this.iph = iph;
 	}
 
@@ -52,6 +54,30 @@ public class DesktopAchievementsCenter implements AchievementsCenter {
 				result.add(a);
 		}
 		return Future.of(result);
+	}
+
+	@Override
+	public HighScoreSupport getHighScoresSupport() {
+		return HighScoreSupport.LOCAL;
+	}
+
+	@Override
+	public void recordHighScore(String id, HighScore hs) {
+		if (id != null)
+			/* Custom high score table not supported */
+			return;
+
+		/* FIXME CH Implement me */
+	}
+
+	@Override
+	public Future<HighScores> getHighScores(String id) {
+		if (id == null) {
+			return Future.of(iph.getHighScores());
+		} else {
+			/* There's only a single high score table. Hence: */
+			return Future.of(null);
+		}
 	}
 
 	@Override

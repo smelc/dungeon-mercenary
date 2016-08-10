@@ -166,7 +166,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	public void showSuggestion(ColoredStringList<Color> text) {
-		if (game.utils.isLost()) {
+		if (game.extras.isLost()) {
 			Global.log(Tags.MENUS,
 					"Unexpected but harmless state in " + getClass().getSimpleName() + "::showSuggestion",
 					true);
@@ -186,7 +186,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	@Override
 	public void recorded(Achievement a) {
-		if (game.utils.isLost()) {
+		if (game.extras.isLost()) {
 			return;
 		}
 

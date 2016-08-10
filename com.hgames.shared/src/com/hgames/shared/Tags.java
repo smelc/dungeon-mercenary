@@ -19,6 +19,8 @@ public class Tags {
 
 	public static final String GAMEJOLT = "gamejolt";
 
+	public static final String HIGHSCORES = "highscores";
+
 	public static final String INFOS = "info";
 
 	public static final String INPUT = "input";

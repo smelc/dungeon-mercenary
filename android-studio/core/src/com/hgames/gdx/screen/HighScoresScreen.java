@@ -1,0 +1,195 @@
+package com.hgames.gdx.screen;
+
+import java.util.Collections;
+import java.util.List;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
+import com.hgames.gdx.HAssetManager;
+import com.hgames.gdx.input.ScrollPaneInputListener;
+import com.hgames.gdx.panel.ConcreteTextPanel;
+import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.highscores.HighScore;
+import com.hgames.shared.highscores.HighScores;
+
+import squidpony.panel.IColoredString;
+import squidpony.panel.IMarkup;
+import squidpony.squidgrid.gui.gdx.GDXMarkup;
+import squidpony.squidgrid.gui.gdx.UIUtil;
+import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
+
+/**
+ * @author smelC
+ */
+public class HighScoresScreen extends AbstractScreen<Color> {
+
+	/**
+	 * {@code null} should not happen, because we only show this screen if a
+	 * Future can indeed be given a List, but being safe below.
+	 */
+	private final /* @Nullable */ HighScores scores;
+
+	protected /* @Nullable */ ScrollPane scrollPane;
+
+	protected final IMarkup<Color> markup = new GDXMarkup();
+
+	public HighScoresScreen(AbstractScreen.ScreenInput<Color> si, /* @Nullable */ HighScores scores) {
+		super(si);
+		this.scores = scores;
+	}
+
+	@Override
+	public void render(float delta) {
+		if (scrollPane != null) {
+			scrollPane.act(delta);
+			stage.draw();
+			return;
+		}
+
+		final VerticalGroup all = new VerticalGroup();
+
+		final BitmapFont titleFont = getTitleFont();
+		final BitmapFont textFont = getTextFont();
+		textFont.getData().markupEnabled |= true;
+
+		scrollPane = new ScrollPane(all);
+		ConcreteTextPanel.installScrollPaneStyle(getAssetManager(), scrollPane, sizeManager.cellWidth,
+				sizeManager.cellHeight);
+
+		// Code copied from AchievementsScreen
+		final float borderSize = sizeManager.cellHeight / 3;
+		all.padTop((borderSize * 2) + 4);
+		all.space((borderSize * 2) + 4);
+		all.padBottom(borderSize);
+
+		final float externalWidth = Math.max(0, sizeManager.screenWidth - (borderSize * 2));
+		final float internalWidth = externalWidth;
+
+		// final float textDescent = textFont.getDescent();
+
+		final HColorCenter<Color> hcc = getColorCenter();
+		final Color white = hcc.getWhite();
+		final Color highlight = hcc.getShortcutColor();
+
+		/* The title */
+		final Label diffTitle = new Label(global.messages.highScores(),
+				new Label.LabelStyle(titleFont, highlight));
+		all.addActor(diffTitle);
+
+		/* High scores */
+		final List<HighScore> highScores = scores == null ? Collections.<HighScore> emptyList()
+				: scores.getHighScores();
+		if (highScores == null || highScores.isEmpty()) {
+			final Label noHS = new Label(global.messages.youDontHaveAnyHighScoreYet(),
+					new Label.LabelStyle(textFont, white));
+			// noHS.setWidth(internalWidth - (borderSize * 2));
+			all.addActor(noHS);
+		} else {
+			for (HighScore highScore : highScores) {
+				final Actor a = toActor(textFont, highScore, white, highlight);
+				// a.setWidth(internalWidth - (borderSize * 2));
+				all.addActor(a);
+			}
+		}
+
+		all.left();
+		all.setWidth(internalWidth);
+
+		/* 'max' is a defense */
+		scrollPane.setSize(externalWidth, sizeManager.screenHeight);
+		scrollPane.setForceScroll(false, true);
+		scrollPane.setFadeScrollBars(false);
+		scrollPane.addListener(new ScrollPaneInputListener(scrollPane));
+		scrollPane.addListener(new InputListener() {
+
+			private boolean first = true;
+
+			@Override
+			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				/* Wanna receive touchUp */
+				return true;
+			}
+
+			@Override
+			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+				dispose();
+			}
+
+			@Override
+			public boolean keyDown(InputEvent event, int keycode) {
+				/* Wanna receive keyUp */
+				return true;
+			}
+
+			@Override
+			public boolean keyUp(InputEvent event, int keycode) {
+				if (first) {
+					first = false;
+					return false;
+				}
+				final YMoveKind d = UIUtil.YMoveKind.of(keycode, true);
+				if (d != null)
+					/* Handled by ScrollPaneInputListener */
+					return false;
+				else {
+					dispose();
+					return true;
+				}
+			}
+		});
+
+		stage = buildStage();
+		stage.addActor(scrollPane);
+
+		stage.setScrollFocus(scrollPane);
+		stage.setKeyboardFocus(scrollPane);
+
+		Gdx.input.setInputProcessor(stage);
+		Gdx.graphics.requestRendering();
+	}
+
+	private Actor toActor(BitmapFont font, HighScore highScore, Color normal, Color highlight) {
+		final IColoredString<Color> text = IColoredString.Impl.create();
+		text.append("#", normal);
+		text.append(String.valueOf(highScore.getLocalRank()), normal);
+		text.append("    ", null);
+		text.append(String.valueOf(highScore.getScore()), normal);
+		final int global = highScore.getGlobalRank();
+		if (0 < global)
+			text.append("    (# " + String.valueOf(global) + " worldwide)", highlight);
+		final String date = highScore.getDate();
+		if (date != null)
+			text.append("   " + date, normal);
+		return new Label(text.presentWithMarkup(markup), new Label.LabelStyle(font, normal));
+	}
+
+	@Override
+	protected AbstractScreen<Color> getNext0() {
+		return new StartupScreen(toScreenInput());
+	}
+
+	@Override
+	protected AbstractScreen<Color> getNextAfterResize() {
+		return new HighScoresScreen(toScreenInput(), scores);
+	}
+
+	/* Copied in AchievementsScreen */
+	private BitmapFont getTitleFont() {
+		final HAssetManager ham = getAssetManager();
+		return ham.getSerifFont((sizeManager.cellWidth * 3) / 2, false);
+	}
+
+	/* Copied in AchievementsScreen */
+	private BitmapFont getTextFont() {
+		final HAssetManager ham = getAssetManager();
+		return ham.getSerifFont(sizeManager.cellWidth, true);
+	}
+
+}

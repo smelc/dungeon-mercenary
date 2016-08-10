@@ -3,9 +3,10 @@ package com.hgames.gdx.screen;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.IPlatformDependent;
+import com.hgames.shared.Global;
+import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.persistent.Save;
@@ -22,6 +23,7 @@ public class StartupScreen extends AbstractMenuScreen {
 
 	protected boolean loadSave;
 	protected boolean showAchievements;
+	protected boolean showHighScores;
 	protected/* @Nullable */Save<Color> save = null;
 
 	/** Whether there was an error when loading the save */
@@ -33,13 +35,35 @@ public class StartupScreen extends AbstractMenuScreen {
 	/** Whether the achievements screen should be displayed next */
 	protected boolean achievements = false;
 
+	/** Whether the high scores screen should be displayed next */
+	protected boolean highScores = false;
+
 	/** Whether the credits screen should be displayed next */
 	protected boolean credits = false;
 
 	public StartupScreen(ScreenInput<Color> si) {
 		super(si);
 		this.loadSave = si.ipd.hasSave();
-		this.showAchievements = si.ipd.getAchievementsCenter().supportsGetAchievedAchievements();
+
+		final AchievementsAndHighScoresCenter ahsCenter = si.ipd.getAchievementsAndHighScoresCenter();
+
+		this.showAchievements = ahsCenter.supportsGetAchievedAchievements();
+
+		Boolean showHS = null;
+
+		switch (ahsCenter.getHighScoresSupport()) {
+		case LOCAL:
+		case LOCAL_AND_GLOBAL:
+			showHS = true;
+			break;
+		case NONE:
+			showHS = false;
+			break;
+		}
+
+		assert showHS != null;
+
+		this.showHighScores = showHS;
 
 		// To have log in HTML
 		// Gdx.app.setLogLevel(com.badlogic.gdx.Application.LOG_INFO);
@@ -53,7 +77,9 @@ public class StartupScreen extends AbstractMenuScreen {
 		else if (options)
 			return new OptionScreen(si);
 		else if (achievements)
-			return new AchievementsLoadingScreen(si, 3);
+			return new AchievementsLoadingScreen(si);
+		else if (highScores)
+			return new HighScoresLoadingScreen(si);
 		else if (credits)
 			return new CreditsScreen(si);
 		else
@@ -74,6 +100,8 @@ public class StartupScreen extends AbstractMenuScreen {
 		result.add(new IColoredString.Impl<Color>(msgs.language(), color));
 		if (showAchievements)
 			result.add(new IColoredString.Impl<Color>(msgs.achievements(), color));
+		if (showHighScores)
+			result.add(new IColoredString.Impl<Color>(msgs.highScores(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.credits(), color));
 		result.add(new IColoredString.Impl<Color>(msgs.quit(), color));
 		return result;
@@ -94,6 +122,7 @@ public class StartupScreen extends AbstractMenuScreen {
 	@Override
 	protected void selectedButton(int i) {
 		final int showAchievementsOffset = showAchievements ? 1 : 0;
+		final int showHighScoresOffset = showHighScores ? 1 : 0;
 		if (i == 0) {
 			if (loadSave)
 				loadGame();
@@ -107,15 +136,19 @@ public class StartupScreen extends AbstractMenuScreen {
 			achievements = true;
 			/* This'll trigger the creation of the AchievementsScreen */
 			dispose();
-		} else if (i == 2 + showAchievementsOffset) {
+		} else if (i == 2 + showAchievementsOffset && showHighScores) {
+			highScores = true;
+			/* This'll trigger the creation of the HighScoresScreen */
+			dispose();
+		} else if (i == 2 + showAchievementsOffset + showHighScoresOffset) {
 			credits = true;
 			/* This'll trigger the creation of the CreditsScreen */
 			dispose();
-		} else if (i == 3 + showAchievementsOffset) {
+		} else if (i == 3 + showAchievementsOffset + showHighScoresOffset) {
 			quit();
 		} else
-			Gdx.app.log(SquidTags.SCREEN,
-					"Unknown button index: " + i + " in %s" + getClass().getSimpleName());
+			Global.log(SquidTags.SCREEN, "Unknown button index: " + i + " in %s" + getClass().getSimpleName(),
+					true);
 	}
 
 	@Override

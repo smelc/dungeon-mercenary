@@ -2,16 +2,16 @@ package com.hgames.gdx;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
-import com.hgames.gdx.achievements.DesktopAchievementsCenter;
-import com.hgames.gdx.achievements.GameJoltAchievementsCenter;
-import com.hgames.gdx.achievements.NopAchievementsCenter;
+import com.hgames.gdx.achievements.DesktopAchievementsAndHighScoresCenter;
+import com.hgames.gdx.achievements.GameJoltAchievementsAndHighScoresCenter;
+import com.hgames.gdx.achievements.NopAchievementsAndHighScoresCenter;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.requests.CloseSessionRequest;
 import com.hgames.shared.Global;
 import com.hgames.shared.Platform;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.achievements.AchievementsCenter;
+import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.messages.Language;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.HPropertiesKeys;
@@ -24,7 +24,7 @@ public abstract class PlatformDependent implements IPlatformDependent {
 	/** {@code null} if GameJolt's parameters weren't given at creation time */
 	/* @Nullable */ GdxGameJolt gamejoltAPI;
 
-	protected AchievementsCenter achievementsCenter;
+	protected AchievementsAndHighScoresCenter achievementsCenter;
 
 	protected /* @Nullable */ HProperties prefs;
 
@@ -133,7 +133,7 @@ public abstract class PlatformDependent implements IPlatformDependent {
 	}
 
 	@Override
-	public AchievementsCenter getAchievementsCenter() {
+	public AchievementsAndHighScoresCenter getAchievementsAndHighScoresCenter() {
 		return achievementsCenter;
 	}
 
@@ -200,26 +200,26 @@ public abstract class PlatformDependent implements IPlatformDependent {
 		return "REDACTED_GAMEJOLT_KEY";
 	}
 
-	private AchievementsCenter buildAchievementsCenter() {
+	private AchievementsAndHighScoresCenter buildAchievementsCenter() {
 		if (gamejoltAPI == null) {
 			switch (getPlatform()) {
 			case ANDROID:
 			case HTML:
 				Global.log(Tags.ACHIEVEMENTS,
 						"I'm either running on Android or HTML, hence disabling achievements", false);
-				return new NopAchievementsCenter();
+				return new NopAchievementsAndHighScoresCenter();
 			case DESKTOP:
 				/* Use the local files */
 				Global.log(Tags.ACHIEVEMENTS,
 						"I'm running on non-GameJolt desktop, hence reading/writing achievements from/on disk",
 						false);
-				return new DesktopAchievementsCenter(this);
+				return new DesktopAchievementsAndHighScoresCenter(this);
 			}
 			throw Utils.newUnmatchedISE(getPlatform());
 		} else {
 			Global.log(Tags.ACHIEVEMENTS,
 					"I'm running on GameJolt, hence reading/writing achievements on GameJolt", false);
-			return new GameJoltAchievementsCenter(gamejoltAPI);
+			return new GameJoltAchievementsAndHighScoresCenter(gamejoltAPI);
 		}
 	}
 
@@ -292,7 +292,7 @@ public abstract class PlatformDependent implements IPlatformDependent {
 	 * @author smelC
 	 */
 	public enum StoredFile {
-		PREFERENCES, ACHIEVEMENTS;
+		PREFERENCES, ACHIEVEMENTS, HIGHSCORES;
 
 		String getFilename() {
 			switch (this) {
@@ -300,6 +300,8 @@ public abstract class PlatformDependent implements IPlatformDependent {
 				return "achievements";
 			case PREFERENCES:
 				return "preferences";
+			case HIGHSCORES:
+				return "highscores";
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

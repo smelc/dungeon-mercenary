@@ -288,13 +288,14 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String depth(final int depth) {
+	public String depth(final int depth, int score) {
 		final StringBuilder builder = new StringBuilder("Du erreichst Tiefe ");
 		builder.append(depth);
 		builder.append(DOT);
 		if (depth == MudColors.START_DEPTH) {
 			builder.append(" Die Wände scheinen aus Zweigen und Lehm zu bestehen.");
 		}
+		// TODO Tell score
 		return builder.toString();
 	}
 

@@ -14,7 +14,7 @@ import squidpony.panel.IColoredString;
 public class CannotLoadAchievementsScreen extends TimeoutedMenuScreen {
 
 	CannotLoadAchievementsScreen(ScreenInput<Color> si) {
-		super(si, 3);
+		super(si);
 	}
 
 	@Override
@@ -25,33 +25,8 @@ public class CannotLoadAchievementsScreen extends TimeoutedMenuScreen {
 	}
 
 	@Override
-	protected void cancel() {
-		dispose();
-	}
-
-	@Override
-	protected boolean showCancelInTip() {
-		return false;
-	}
-
-	@Override
-	protected void selectedButton(int i) {
-	}
-
-	@Override
-	protected AbstractScreen<Color> getNext0() {
-		return new StartupScreen(toScreenInput());
-	}
-
-	@Override
-	protected AbstractScreen<Color> getNextAfterResize() {
-		final int remainingTime = getRemainingTime();
-		if (remainingTime <= 0)
-			/* Shown long enough */
-			return new StartupScreen(toScreenInput());
-		else
-			/* Still some time */
-			return new CannotLoadAchievementsScreen(toScreenInput());
+	protected AbstractScreen<Color> clone() {
+		return new CannotLoadAchievementsScreen(toScreenInput());
 	}
 
 }

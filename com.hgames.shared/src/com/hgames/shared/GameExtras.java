@@ -14,14 +14,17 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public final class GameUtils<T> {
+public final class GameExtras<T> {
 
 	protected final Game<T> game;
 
+	private int score;
+
 	private /* @Nullable */ List<InRightPartElement> statusRightBuffer;
 
-	GameUtils(Game<T> game) {
+	GameExtras(Game<T> game, int score) {
 		this.game = game;
+		this.score = score;
 	}
 
 	/**
@@ -79,6 +82,14 @@ public final class GameUtils<T> {
 		}
 
 		turnThrowModeOFF();
+	}
+
+	public int getScore() {
+		return score;
+	}
+
+	public void incrementScore(int i) {
+		this.score += i;
 	}
 
 	List<InRightPartElement> getStatusRightBuffer() {

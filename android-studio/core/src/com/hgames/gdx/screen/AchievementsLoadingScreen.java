@@ -3,9 +3,7 @@ package com.hgames.gdx.screen;
 import java.util.EnumSet;
 import java.util.List;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.math.MathUtils;
 import com.hgames.shared.Future;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
@@ -22,71 +20,15 @@ import squidpony.panel.IColoredString;
  * A subtype of AbstractMenuScreen, because we display a single centered line.
  * It's easier to do it as a fake menu than being a subtype of TextScreen.
  */
-public class AchievementsLoadingScreen extends AbstractMenuScreen {
+public class AchievementsLoadingScreen extends AbstractLoadingScreen<EnumSet<Achievement>> {
 
-	private boolean goBackToStartup = false;
-	private boolean goToCannotLoadScreen = false;
-
-	protected final Future<EnumSet<Achievement>> future;
-
-	protected final int waitingTimeBound;
-
-	protected int remainingWaitingTime;
-
-	protected float renderingTime;
-
-	protected AchievementsLoadingScreen(AbstractScreen.ScreenInput<Color> si, int waitingTimeBound) {
-		super(si);
-
-		/* So that the remaining time is updated */
-		Gdx.graphics.setContinuousRendering(true);
-
-		this.waitingTimeBound = waitingTimeBound;
-		this.remainingWaitingTime = waitingTimeBound;
-
-		this.future = si.ipd.getAchievementsCenter().getAchievedAchievements();
+	protected AchievementsLoadingScreen(AbstractScreen.ScreenInput<Color> si) {
+		this(si, INITIAL_TIMEOUT, si.ipd.getAchievementsAndHighScoresCenter().getAchievedAchievements());
 	}
 
-	@Override
-	public void render(float delta) {
-		renderingTime += delta;
-
-		if (future.isSet()) {
-			/* Achievements arrived! */
-			dispose();
-		} else {
-			if (waitingTimeBound <= renderingTime) {
-				/* Too long */
-				goToCannotLoadScreen = true;
-				dispose();
-			} else {
-				final int waited = waitingTimeBound - remainingWaitingTime;
-				if (waited < MathUtils.floor(renderingTime)) {
-					if (remainingWaitingTime == 0) {
-						cancel();
-						dispose();
-					} else {
-						remainingWaitingTime--;
-						/* Change counter */
-						menu = null;
-						super.render(delta);
-					}
-					assert 0 <= remainingWaitingTime;
-				} else
-					super.render(delta);
-			}
-		}
-	}
-
-	@Override
-	public void dispose() {
-		/* Restore behavior changed at creation */
-		if (!disposed)
-			Gdx.graphics.setContinuousRendering(false);
-
-		super.dispose();
-		/* To go on */
-		Gdx.graphics.requestRendering();
+	private AchievementsLoadingScreen(AbstractScreen.ScreenInput<Color> si, int waitingTimeBound,
+			Future<EnumSet<Achievement>> future) {
+		super(si, future, waitingTimeBound);
 	}
 
 	@Override
@@ -97,54 +39,18 @@ public class AchievementsLoadingScreen extends AbstractMenuScreen {
 	}
 
 	@Override
-	protected void prePanelBuildHook() {
-		super.prePanelBuildHook();
-
-		if (menu == null)
-			/* Weird */
-			return;
-
-		menu.bgColor = null;
-		menu.buttonMargin = 0;
-		menu.buttonsMarginColor = null;
-		menu.cornerStyle = null;
-		menu.addDoNotBind(0);
+	protected AbstractScreen<Color> clone(int newBound) {
+		return new AchievementsLoadingScreen(toScreenInput(), newBound, future);
 	}
 
 	@Override
-	protected void cancel() {
-		goBackToStartup = true;
+	protected AbstractScreen<Color> cannotLoadScreen() {
+		return new CannotLoadAchievementsScreen(toScreenInput());
 	}
 
 	@Override
-	protected boolean showCancelInTip() {
-		return false;
-	}
-
-	@Override
-	protected void selectedButton(int i) {
-		/* Nothing to do */
-	}
-
-	@Override
-	protected AbstractScreen<Color> getNext0() {
-		if (goBackToStartup)
-			return new StartupScreen(toScreenInput());
-		if (goToCannotLoadScreen)
-			return new CannotLoadAchievementsScreen(toScreenInput());
-		if (future.isSet()) {
-			return new AchievementsScreen(toScreenInput(), future.get());
-		}
-		throw Utils.newImplementMeISE();
-	}
-
-	@Override
-	protected AbstractScreen<Color> getNextAfterResize() {
-		final int waited = waitingTimeBound - remainingWaitingTime;
-		if (waited <= 0)
-			return new CannotLoadAchievementsScreen(toScreenInput());
-		else
-			return new AchievementsLoadingScreen(toScreenInput(), waitingTimeBound - waited);
+	protected AbstractScreen<Color> successScreen(EnumSet<Achievement> data) {
+		return new AchievementsScreen(toScreenInput(), data);
 	}
 
 }
