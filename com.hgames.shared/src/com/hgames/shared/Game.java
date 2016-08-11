@@ -115,7 +115,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		this.ac = gi.ac;
 		this.ppt = new PrePlayerTurn<T>(this);
-		this.extras = new GameExtras<T>(this, save == null ? 0 : save.score);
+		this.extras = new GameExtras<T>(this, save == null ? 0 : save.score,
+				save == null || save.killers == null ? new HashMap<IAnimateElement, IAttacker>()
+						: save.killers);
 
 		if (gi.global == null || gi.icf == null || gi.lg == null)
 			throw new NullPointerException();
@@ -307,6 +309,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 							bimr.w.ge.removeItemFromChest();
 						writeInInfoPanel(wasOpened ? global.messages.youPickup(item)
 								: global.messages.slowlyOpenTheChestAndFind(item), null);
+						if (!wasOpened)
+							/* Opening a chest contributes to the score */
+							extras.incrementScore(1);
 					} else {
 						writeInInfoPanel(wasOpened ? global.messages.theChestIsEmpty()
 								: global.messages.slowlyOpenTheChestAndFind(item), null);
@@ -556,6 +561,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		/* Stuff not done by solvers */
 		for (IAnimateElement killed : ias.getKills()) {
 			level.remove(killed, true, null);
+
+			if (killed.isPlayer())
+				extras.setKiller(killed, attacker);
 
 			Boolean attackerIsPlayer = null;
 
@@ -859,7 +867,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	public Save<T> toSave() {
 		return new Save<T>(Global.VERSION, stable, scheduler, players, killLists, depthToLevel,
-				extras.getScore());
+				extras.getScore(), extras.getKillers());
 	}
 
 	protected void putRightPartInStatusPanel(IAnimateElement player) {

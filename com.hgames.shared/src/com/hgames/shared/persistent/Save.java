@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
 
+import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.player.KillList;
@@ -32,10 +33,13 @@ public final class Save<T> implements Serializable {
 
 	public final int score;
 
+	public final Map<IAnimateElement, IAttacker> killers;
+
 	private static final long serialVersionUID = 65829460290901130L;
 
 	public Save(String version, RNG stable, Scheduler scheduler, List<IAnimateElement> players,
-			Map<IAnimateElement, KillList> killLists, Map<Integer, Level<T>> depthToLevel, int score) {
+			Map<IAnimateElement, KillList> killLists, Map<Integer, Level<T>> depthToLevel, int score,
+			Map<IAnimateElement, IAttacker> killers) {
 		this.version = version;
 		this.stable = stable;
 		this.scheduler = scheduler;
@@ -43,6 +47,7 @@ public final class Save<T> implements Serializable {
 		this.killLists = killLists;
 		this.depthToLevel = depthToLevel;
 		this.score = score;
+		this.killers = killers;
 	}
 
 }

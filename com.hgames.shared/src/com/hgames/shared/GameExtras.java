@@ -2,7 +2,9 @@ package com.hgames.shared;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
+import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 
@@ -20,11 +22,15 @@ public final class GameExtras<T> {
 
 	private int score;
 
+	/** A map keeping track of the manners in which the players were killed */
+
+	private Map<IAnimateElement, IAttacker> killers;
 	private /* @Nullable */ List<InRightPartElement> statusRightBuffer;
 
-	GameExtras(Game<T> game, int score) {
+	GameExtras(Game<T> game, int score, Map<IAnimateElement, IAttacker> killers) {
 		this.game = game;
 		this.score = score;
+		this.killers = killers;
 	}
 
 	/**
@@ -90,6 +96,17 @@ public final class GameExtras<T> {
 
 	public void incrementScore(int i) {
 		this.score += i;
+	}
+
+	public void setKiller(IAnimateElement ae, IAttacker killer) {
+		if (ae.isPlayer())
+			this.killers.put(ae, killer);
+		else
+			Global.log(Tags.COMBAT, "Not recording killer of non-monster. This is a harmless bug.", false);
+	}
+
+	public Map<IAnimateElement, IAttacker> getKillers() {
+		return killers;
 	}
 
 	List<InRightPartElement> getStatusRightBuffer() {

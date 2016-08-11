@@ -34,7 +34,7 @@ public interface IPlatformDependent extends IPlatformHandler {
 
 	/**
 	 * @return An array of size three with the following content: year-month-day
-	 *         in month
+	 *         in month. The year starts at 2000.
 	 */
 	public int[] getDate();
 

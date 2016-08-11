@@ -2,6 +2,7 @@ package com.hgames.gdx;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.hgames.gdx.achievements.DesktopAchievementsAndHighScoresCenter;
 import com.hgames.gdx.achievements.GameJoltAchievementsAndHighScoresCenter;
 import com.hgames.gdx.achievements.NopAchievementsAndHighScoresCenter;
@@ -12,6 +13,8 @@ import com.hgames.shared.Platform;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.shared.highscores.HighScore;
+import com.hgames.shared.highscores.HighScores;
 import com.hgames.shared.messages.Language;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.HPropertiesKeys;
@@ -135,6 +138,34 @@ public abstract class PlatformDependent implements IPlatformDependent {
 	@Override
 	public AchievementsAndHighScoresCenter getAchievementsAndHighScoresCenter() {
 		return achievementsCenter;
+	}
+
+	/**
+	 * @return The high scores, or {@code null} if unsupported.
+	 */
+	public abstract /* @Nullable */ HighScores getHighScores();
+
+	public abstract void recordHighScore(String id, HighScore score);
+
+	protected boolean writeToDisk(String content, StoredFile sf, boolean append) {
+		switch (getPlatform()) {
+		case HTML:
+			Global.log(Tags.STORAGE, "Not writing to disk on HTML backend", false);
+			return false;
+		case ANDROID:
+		case DESKTOP:
+			break;
+		}
+
+		final FileHandle fh = getStoredFileHandle(sf);
+		try {
+			fh.writeString(content, append);
+			return true;
+		} catch (GdxRuntimeException exc) {
+			Global.log(Tags.STORAGE, "Could not " + (append ? "append" : "write") + " to " + sf.getFilename(),
+					true);
+			return false;
+		}
 	}
 
 	protected abstract void writeProperties(StoredFile sf, HProperties props);

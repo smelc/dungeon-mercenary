@@ -1,5 +1,6 @@
 package com.hgames.gdx;
 
+import java.util.List;
 import java.util.Queue;
 
 import com.badlogic.gdx.Gdx;
@@ -12,6 +13,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.ThrowMode;
+import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.player.IWinOrLose;
@@ -315,9 +317,16 @@ public class GameInputProcessor implements InputProcessor {
 	 * @return Whether the command was handled
 	 */
 	private boolean handleLoosing() {
-		Global.log(Tags.INPUT, "Handling lost game in the input handler. This should happen before.", true);
-		game.handleWinOrLose(
-				new IWinOrLose.Lost(/* I don't have the info here :-( */null));
+		final List<IAnimateElement> players = game.getPlayers(false);
+		final IAttacker killer;
+		if (players.isEmpty()) {
+			Global.log(Tags.GAME, "Unexpected state: no player", true);
+			killer = null;
+		} else {
+			final IAnimateElement player = players.get(0);
+			killer = game.extras.getKillers().get(player);
+		}
+		game.handleWinOrLose(new IWinOrLose.Lost(killer));
 		return true;
 	}
 

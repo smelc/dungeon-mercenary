@@ -2,6 +2,7 @@ package com.hgames.gdx.achievements;
 
 import java.util.EnumSet;
 
+import com.hgames.gdx.PlatformDependent;
 import com.hgames.shared.Future;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
@@ -9,17 +10,16 @@ import com.hgames.shared.achievements.AchievementsRecordingHandler;
 import com.hgames.shared.highscores.HighScore;
 import com.hgames.shared.highscores.HighScores;
 import com.hgames.shared.persistent.HProperties;
-import com.hgames.shared.persistent.IPlatformHandler;
 
 /**
  * @author smelC
  */
 public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHighScoresCenter {
 
-	protected final IPlatformHandler iph;
+	protected final PlatformDependent iph;
 	protected /* @Nullable */ AchievementsRecordingHandler handler;
 
-	public DesktopAchievementsAndHighScoresCenter(IPlatformHandler iph) {
+	public DesktopAchievementsAndHighScoresCenter(PlatformDependent iph) {
 		this.iph = iph;
 	}
 
@@ -63,21 +63,12 @@ public class DesktopAchievementsAndHighScoresCenter implements AchievementsAndHi
 
 	@Override
 	public void recordHighScore(String id, HighScore hs) {
-		if (id != null)
-			/* Custom high score table not supported */
-			return;
-
-		/* FIXME CH Implement me */
+		iph.recordHighScore(id, hs);
 	}
 
 	@Override
 	public Future<HighScores> getHighScores(String id) {
-		if (id == null) {
-			return Future.of(iph.getHighScores());
-		} else {
-			/* There's only a single high score table. Hence: */
-			return Future.of(null);
-		}
+		return Future.of(iph.getHighScores());
 	}
 
 	@Override

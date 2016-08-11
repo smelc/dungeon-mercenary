@@ -1,5 +1,7 @@
 package com.hgames.shared.attack;
 
+import java.io.Serializable;
+
 import com.hgames.shared.Positioned;
 import com.hgames.shared.team.Team;
 
@@ -8,7 +10,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public interface IAttacker extends Positioned {
+public interface IAttacker extends Positioned, Serializable {
 
 	/**
 	 * @return This element's team or {@code null} if unapplicable.

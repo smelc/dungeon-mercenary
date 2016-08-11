@@ -262,6 +262,43 @@ public class Utils {
 	}
 
 	/**
+	 * Split {@code string} according to {@code sep}, and fills {@code acc} with
+	 * the chunks.
+	 * 
+	 * @param string
+	 * @param sep
+	 * @param acc
+	 *            A mutable list.
+	 */
+	/* This method is smart, as it does not tail-recursively split 'string' */
+	public static void split(String string, String sep, List<String> acc) {
+		int current = 0;
+
+		final int slen = string.length();
+		if (slen <= 0)
+			return;
+
+		final int sepLen = sep.length();
+
+		while (true) {
+			assert current < slen;
+			final int nextSep = string.indexOf(sep, current);
+			if (nextSep < 0) {
+				/* The last bit */
+				acc.add(string.substring(current));
+				break;
+			} else {
+				acc.add(string.substring(current, nextSep));
+				if (nextSep + sepLen < slen)
+					current = nextSep + sepLen;
+				else
+					/* that was the last bit */
+					break;
+			}
+		}
+	}
+
+	/**
 	 * @author smelC
 	 */
 	public static enum Adjacency {

@@ -129,6 +129,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String achievedOn() {
+		return "Achieved on";
+	}
+
+	@Override
 	public String waitingForAchievements(int remainingTime) {
 		return "Loading achievements… " + remainingTime + "s";
 	}
@@ -306,9 +311,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String killedBy(IAttacker killer) {
+	public String killedBy(IAttacker killer, int depth) {
 		if (killer == null)
 			return "Killed by something unknown";
+
+		final String end = depth < 0 ? "." : (" on depth " + depth + ".");
 
 		switch (killer.getAttackerKind()) {
 		case ANIMATE_ELEMENT:
@@ -318,13 +325,13 @@ public class EnglishMessages implements IMessages {
 			if (startsWithVowel(mkind))
 				result.append("n");
 			result.append(" " + mkind);
-			return result.toString();
+			return result.toString() + end;
 		case BARREL:
-			return "Killed by a barrel's explosion";
+			return "Killed by a barrel's explosion" + end;
 		case BOMB:
-			return "Killed by a bomb's explosion";
+			return "Killed by a bomb's explosion" + end;
 		case POISON:
-			return "Died of poisoning";
+			return "Died of poisoning" + end;
 		}
 		throw Utils.newUnmatchedISE(killer.getAttackerKind());
 	}

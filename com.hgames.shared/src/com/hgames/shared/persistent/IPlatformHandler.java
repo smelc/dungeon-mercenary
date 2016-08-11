@@ -15,11 +15,6 @@ public interface IPlatformHandler {
 
 	public HProperties getAchievements();
 
-	/**
-	 * @return The high scores, or {@code null} if unsupported.
-	 */
-	public /* @Nullable */ HighScores getHighScores();
-
 	public void writeAchievements(HProperties props);
 
 	public Platform getPlatform();

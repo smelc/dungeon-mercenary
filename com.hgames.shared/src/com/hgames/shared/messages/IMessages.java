@@ -71,6 +71,8 @@ public interface IMessages {
 
 	public String highScores();
 
+	public String achievedOn();
+
 	public String waitingForAchievements(int remainingTime);
 
 	public String waitingForHighScores(int remainingTime);
@@ -162,7 +164,13 @@ public interface IMessages {
 
 	public String escapedTheDungeon();
 
-	public String killedBy(IAttacker killer);
+	/**
+	 * @param killer
+	 *            null if unknown
+	 * @param depth
+	 *            negative if unknown
+	 */
+	public String killedBy(IAttacker killer, int depth);
 
 	public String heresYourKillList(boolean plural);
 

@@ -160,8 +160,8 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			return;
 		}
 
-		/* Not honoring 'hs.getDescription()' because it can contain spaces */
-		final AddScoreRequest asr = new AddScoreRequest(String.valueOf(score), score, null, null, null);
+		/* Not forwarding 'hs.getDescription()' because it can contain spaces */
+		final AddScoreRequest asr = new AddScoreRequest(String.valueOf(score), score, null, null, id);
 		gamejoltAPI.addScore(asr);
 		logSending(asr);
 	}
@@ -304,7 +304,7 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 							"Receiving " + scores + ", but global scores have been received already", true);
 					return;
 				}
-				fss.set(false, scores);
+				fss.set(request, false, scores);
 				Global.log(Tags.GAMEJOLT, "Received global highscores for table " + request.tableID, false);
 			} else {
 				/* The local data */
@@ -313,7 +313,7 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 							"Receiving " + scores + ", but local scores have been received already", true);
 					return;
 				}
-				fss.set(true, scores);
+				fss.set(request, true, scores);
 				Global.log(Tags.GAMEJOLT, "Received local highscores for table " + request.tableID, false);
 			}
 
@@ -395,12 +395,12 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			this.combination = combination;
 		}
 
-		private void set(boolean local, FetchScoresAnswer fsa) {
+		private void set(FetchScoresRequest request, boolean local, FetchScoresAnswer fsa) {
 			final List<HighScore> scores = new ArrayList<HighScore>(fsa.scores.size());
 			int idx = 1;
 			for (FetchedScore score : fsa.scores) {
 				scores.add(new HighScore.Impl(score.sort, score.stored, local ? idx : -1, local ? -1 : idx,
-						null));
+						null, request.tableID));
 				idx++;
 			}
 			final HighScores hs = new HighScores.Impl(scores);
@@ -434,7 +434,7 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 						j++;
 					}
 					final HighScore hs = new HighScore.Impl(locScore, loc.getDate(), loc.getLocalRank(),
-							worldwide, loc.getDescription());
+							worldwide, loc.getDescription(), loc.getSeed());
 					scores.add(hs);
 				} else {
 					/* Local score cannot appear in globals. No change. */

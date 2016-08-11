@@ -157,7 +157,7 @@ public class HtmlLauncher extends GwtApplication {
 		public int[] getDate() {
 			final Date date = new Date();
 			final int[] result = new int[3];
-			result[0] = date.getYear();
+			result[0] = date.getYear() - 100;
 			result[1] = date.getMonth() + 1;
 			try {
 				result[2] = Integer.valueOf(DateTimeFormat.getFormat("d").format(date));

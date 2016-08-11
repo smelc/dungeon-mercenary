@@ -19,4 +19,9 @@ public class MutableBoolean {
 		return new MutableBoolean(val);
 	}
 
+	@Override
+	public String toString() {
+		return String.valueOf(b);
+	}
+
 }

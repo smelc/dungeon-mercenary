@@ -29,6 +29,13 @@ public interface HighScore {
 	public /* @Nullable */ String getDescription();
 
 	/**
+	 * @return The seed of the game, if available.
+	 */
+	public /* @Nullable */ String getSeed();
+
+	public void appendDiskLine(StringBuilder buf);
+
+	/**
 	 * @author smelC
 	 */
 	public static class Impl implements HighScore {
@@ -38,14 +45,17 @@ public interface HighScore {
 		protected final int local;
 		protected final int global;
 		protected final String desc;
+		protected final String seed;
 
+		// TODO CH Change param order (put desc after seed)
 		public Impl(int score, /* @Nullable */ String date, int local, int global,
-				/* @Nullable */ String desc) {
+				/* @Nullable */ String desc, /* @Nullable */ String seed) {
 			this.score = score;
 			this.date = date;
 			this.local = local;
 			this.global = global;
 			this.desc = desc;
+			this.seed = seed;
 		}
 
 		public static final Comparator<HighScore> COMPARATOR = new Comparator<HighScore>() {
@@ -81,6 +91,24 @@ public interface HighScore {
 		}
 
 		@Override
+		public String getSeed() {
+			return seed;
+		}
+
+		@Override
+		public void appendDiskLine(StringBuilder buf) {
+			buf.append(score);
+			appendDiskLine0(buf, "seed", seed);
+			appendDiskLine0(buf, "date", date);
+			appendDiskLine0(buf, "desc", desc);
+		}
+
+		private void appendDiskLine0(StringBuilder buf, String key, String value) {
+			if (value != null)
+				buf.append(" " + key + "=\"" + value + "\"");
+		}
+
+		@Override
 		public String toString() {
 			final StringBuilder buf = new StringBuilder();
 			buf.append("score:");
@@ -93,6 +121,8 @@ public interface HighScore {
 			buf.append(global < 0 ? "?" : local);
 			buf.append(" description:");
 			buf.append(desc == null ? "null" : desc);
+			buf.append(" seed:");
+			buf.append(seed == null ? "null" : seed);
 			return buf.toString();
 		}
 

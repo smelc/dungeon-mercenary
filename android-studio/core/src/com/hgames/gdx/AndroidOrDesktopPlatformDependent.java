@@ -7,9 +7,11 @@ import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.InvalidPropertiesFormatException;
+import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
@@ -70,7 +72,7 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 	@SuppressWarnings("resource")
 	public HighScores getHighScores() {
 		final FileHandle fh = getStoredFileHandle(StoredFile.HIGHSCORES);
-		if (fh == null)
+		if (fh == null || !fh.exists())
 			return new HighScores.Impl(Collections.<HighScore> emptyList());
 
 		final InputStream is;
@@ -102,6 +104,29 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 			}
 		}
 		return HighScores.Impl.parse(sbuf.toString());
+	}
+
+	@Override
+	public void recordHighScore(String id, HighScore score) {
+		final List<HighScore> existing = new ArrayList<HighScore>(getHighScores().getHighScores());
+		existing.add(score);
+		Collections.sort(existing, HighScore.Impl.COMPARATOR);
+		/* Never store more than 128 high scores */
+		while (128 < existing.size())
+			existing.remove(existing.size() - 1);
+
+		final StringBuilder toWrite = new StringBuilder(existing.size() * 64);
+		final int sz = existing.size();
+		final String eol = System.getProperty("line.separator");
+		for (int i = 0; i < sz; i++) {
+			if (0 < i)
+				toWrite.append(eol);
+			existing.get(i).appendDiskLine(toWrite);
+		}
+
+		final boolean success = writeToDisk(toWrite.toString(), StoredFile.HIGHSCORES, false);
+		Global.log(Tags.HIGHSCORES,
+				success ? "Written highscores to disk" : "Could not write highscores to disk", !success);
 	}
 
 	@SuppressWarnings("resource")
@@ -177,7 +202,7 @@ public class AndroidOrDesktopPlatformDependent extends PlatformDependent {
 	public int[] getDate() {
 		final int[] result = new int[3];
 		final Calendar instance = Calendar.getInstance();
-		result[0] = instance.get(Calendar.YEAR) - 1900;
+		result[0] = instance.get(Calendar.YEAR) - 2000;
 		result[1] = instance.get(Calendar.MONTH) + 1;
 		result[2] = instance.get(Calendar.DAY_OF_MONTH);
 		return result;

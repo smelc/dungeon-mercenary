@@ -254,9 +254,12 @@ public final class GDXGame extends Game<Color> {
 		{
 			final HighScore hs;
 			final int[] date = ipd.getDate();
+			final Level<Color> level = getCurrentLevel();
 			hs = new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1,
 					winOrLose.isWin() ? global.messages.escapedTheDungeon()
-							: global.messages.killedBy(winOrLose.getKiller()));
+							: global.messages.killedBy(winOrLose.getKiller(),
+									level == null ? -1 : level.depth),
+					null);
 			ipd.getAchievementsAndHighScoresCenter().recordHighScore(null, hs);
 		}
 

@@ -1,5 +1,6 @@
 package com.hgames.gdx.screen;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -15,6 +16,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.hgames.gdx.HAssetManager;
 import com.hgames.gdx.input.ScrollPaneInputListener;
 import com.hgames.gdx.panel.ConcreteTextPanel;
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.highscores.HighScore;
 import com.hgames.shared.highscores.HighScores;
@@ -157,16 +161,35 @@ public class HighScoresScreen extends AbstractScreen<Color> {
 
 	private Actor toActor(BitmapFont font, HighScore highScore, Color normal, Color highlight) {
 		final IColoredString<Color> text = IColoredString.Impl.create();
+		final String spacing = "   ";
 		text.append("#", normal);
 		text.append(String.valueOf(highScore.getLocalRank()), normal);
-		text.append("    ", null);
+		text.append(spacing, null);
 		text.append(String.valueOf(highScore.getScore()), normal);
 		final int global = highScore.getGlobalRank();
 		if (0 < global)
-			text.append("    (# " + String.valueOf(global) + " worldwide)", highlight);
+			text.append(spacing + "(# " + String.valueOf(global) + " worldwide)", highlight);
 		final String date = highScore.getDate();
-		if (date != null)
-			text.append("   " + date, normal);
+		if (date != null) {
+			final List<String> pieces = new ArrayList<String>(3);
+			Utils.split(date, "-", pieces);
+			if (pieces.size() == 3) {
+				/* Looks like a date I generated */
+				try {
+					text.append(spacing + this.global.messages.achievedOn() + " "
+							+ String.valueOf(Integer.valueOf(pieces.get(0)) + 2000) + "-" + pieces.get(1)
+							+ "-" + pieces.get(2), normal);
+				} catch (NumberFormatException exc) {
+					Global.log(Tags.HIGHSCORES, "Badly formed date in highscores: " + date, false);
+					/* Default */
+					text.append(spacing + date, normal);
+				}
+			} else
+				text.append(spacing + date, normal);
+		}
+		final String desc = highScore.getDescription();
+		if (desc != null)
+			text.append(spacing + desc, normal);
 		return new Label(text.presentWithMarkup(markup), new Label.LabelStyle(font, normal));
 	}
 

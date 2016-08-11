@@ -6,6 +6,8 @@ import java.util.List;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
+import com.hgames.shared.mutprimitive.MutableInt;
 
 /**
  * @author smelC
@@ -34,27 +36,24 @@ public interface HighScores {
 		}
 
 		public static HighScores parse(String string) {
-			final List<HighScore> result = new ArrayList<HighScore>();
-			final int len = string.length();
-			final String eol = System.getProperty("line.separator");
-			int next = 0;
-			while (true) {
-				final int idx = string.indexOf(string, next);
-				if (idx < 0)
-					break;
-				final String line = string.substring(next, idx);
-				final HighScore hs = parseLine(line);
+			final List<String> split = new ArrayList<>(32);
+			Utils.split(string, System.getProperty("line.separator"), split);
+
+			final int bound = split.size();
+			final List<HighScore> result = new ArrayList<HighScore>(bound);
+
+			for (int i = 0; i < bound; i++) {
+				final String line = split.get(i);
+				final HighScore hs = parseLine(i + 1, line);
 				if (hs == null)
 					Global.log(Tags.HIGHSCORES, "Unrecognized high score: " + hs, true);
 				else {
 					result.add(hs);
 				}
-				if (len <= idx - 1)
-					break;
-				else
-					next = idx + eol.length();
 			}
+
 			Collections.sort(result, HighScore.Impl.COMPARATOR);
+
 			return new HighScores.Impl(result);
 		}
 
@@ -67,7 +66,7 @@ public interface HighScores {
 		 * 
 		 * {@code highscore} is an int. {@code blah} is a String.
 		 */
-		private static /* @Nullable */ HighScore parseLine(String line) {
+		private static /* @Nullable */ HighScore parseLine(int rank, String line) {
 			final int firstspace = line.indexOf(' ');
 			final String scoreString = firstspace < 0 ? line : line.substring(0, firstspace);
 			final int score;
@@ -77,28 +76,60 @@ public interface HighScores {
 				Global.log(Tags.HIGHSCORES, "Cannot parse highscore value: " + scoreString, nfe);
 				return null;
 			}
-			final String desc;
-			/* FIXME CH, handle seed=blah */
-			if (0 < firstspace && firstspace < line.length() - 1) {
-				desc = desc(line.substring(firstspace + 1));
-			} else
-				desc = null;
-			return new HighScore.Impl(score, null, -1, -1, desc);
+			/* The index in 'line' where parsing must continue */
+			final MutableInt current = new MutableInt(
+					firstspace < 0 || firstspace == line.length() - 1 ? -1 : firstspace + 1);
+			String seed = null;
+			String desc = null;
+			String date = null;
+			while (0 <= current.i) {
+				assert current.i < line.length();
+				while (line.charAt(current.i) == ' ')
+					/* Eat spaces */
+					current.i++;
+				if (line.startsWith("desc", current.i)) {
+					desc = getValue("desc", line, true, current);
+				} else if (line.startsWith("seed", current.i)) {
+					seed = getValue("seed", line, true, current);
+				} else if (line.startsWith("date", current.i)) {
+					date = getValue("date", line, true, current);
+				} else
+					break;
+			}
+			return new HighScore.Impl(score, date, rank, -1, desc, seed);
 		}
 
-		private static String desc(String s) {
-			final String prefix = "desc=\"";
-			if (s.startsWith(prefix) && prefix.length() < s.length()) {
-				final String rest = s.substring(prefix.length());
-				final int closingQuote = rest.indexOf("\"");
-				if (closingQuote < 0) {
-					Global.log(Tags.HIGHSCORES, "Missing quote in highscore description: " + s, true);
+		private static /* @Nullable */ String getValue(String key, String string, boolean quoted,
+				MutableInt current) {
+			final String prefix = key + "=" + (quoted ? "\"" : "");
+			final int idx = string.indexOf(prefix, current.i);
+			if (idx < 0) {
+				/* Recall invalidity */
+				current.i = -1;
+				return null;
+			}
+			final int plen = prefix.length();
+			final int end = string.indexOf(quoted ? "\"" : " ", current.i + plen);
+			if (end < 0) {
+				if (quoted) {
+					Global.log(Tags.HIGHSCORES, "Cannot find ending quote in " + string, true);
+					current.i = -1;
 					return null;
 				} else {
-					return rest.substring(0, closingQuote);
+					/* End of String is the value */
+					final String result = string.substring(current.i + plen);
+					current.i = -1;
+					return result;
 				}
-			} else
-				return null;
+			} else {
+				final String result = string.substring(current.i + plen, end);
+				if (end == string.length() - 1)
+					/* There isn't more data */
+					current.i = -1;
+				else
+					current.i = end + 1;
+				return result;
+			}
 		}
 	}
 

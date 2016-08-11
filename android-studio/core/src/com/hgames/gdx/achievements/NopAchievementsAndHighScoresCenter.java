@@ -12,6 +12,7 @@ import com.hgames.shared.highscores.HighScores;
 /**
  * @author smelC
  */
+// TODO Add things in runtime ?
 public class NopAchievementsAndHighScoresCenter implements AchievementsAndHighScoresCenter {
 
 	@Override
