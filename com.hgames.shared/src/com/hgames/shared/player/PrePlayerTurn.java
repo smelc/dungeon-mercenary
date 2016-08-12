@@ -65,8 +65,7 @@ public class PrePlayerTurn<T> {
 				game.writeInInfoPanel(global.messages.theFooDiesOfPoisoning(player), hcc.getMessagesRedish());
 				if (current != null)
 					current.remove(player, true, null);
-				game.handleWinOrLose(
-						new IWinOrLose.Lost(new IAttacker.Impl(null, null, AttackerKind.POISON)));
+				game.extras.setKiller(player, new IAttacker.Impl(null, null, AttackerKind.POISON));
 			}
 			if (!dead && monochromatic
 					&& !player.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM)) {
