@@ -286,23 +286,44 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String getLooseText(int howItWent) {
+	public IColoredString<IColor> getLooseText(int howItWent, int score) {
+		final IColoredString<IColor> result = IColoredString.Impl.create();
 		switch (howItWent) {
 		case -1:
-			return "It seems you need some training…";
+			result.append("It seems you need some training…", null);
+			break;
 		case 0:
-			return "Monsters will remember your name…";
+			result.append("Monsters will remember your name…", null);
+			break;
 		case 1:
-			return "Monsters will fear your kind for years to come, but the dungeon still beats you…";
+			result.append("Monsters will fear your kind for years to come, but the dungeon still beats you…",
+					null);
+			break;
 		default:
 			Global.errLog(Tags.GAME, "Unexpected value in EnglishMessages.getLooseText: " + howItWent);
-			return "";
+			break;
 		}
+		result.append(" Your final score is ", null);
+		result.appendInt(score, IDescriptions.Skeleton.POSITIVE);
+		result.append(".", null);
+		return result;
 	}
 
 	@Override
-	public String getWinText() {
-		return "You return to your village, with enough treasures to live a long peaceful life, surrounded by admirers…";
+	public IColoredString<IColor> getWinText(int score) {
+		IColoredString<IColor> result = IColoredString.Impl.create();
+		result.append(
+				"You return to your village, with enough treasures to live a long peaceful life, surrounded by admirers…",
+				null);
+		result.append(" Your final score is ", null);
+		result.appendInt(score, IDescriptions.Skeleton.POSITIVE);
+		result.append(".", null);
+		return result;
+	}
+
+	@Override
+	public String fledTheDungeon() {
+		return "Fled the dungeon";
 	}
 
 	@Override

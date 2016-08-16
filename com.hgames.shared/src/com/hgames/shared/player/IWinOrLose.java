@@ -18,9 +18,20 @@ public interface IWinOrLose {
 	public IAttacker getKiller();
 
 	/**
+	 * @return The score, or anything negative if unavailable.
+	 */
+	public int getScore();
+
+	/**
 	 * @author smelC
 	 */
 	public static class Win implements IWinOrLose {
+
+		protected final int score;
+
+		public Win(int score) {
+			this.score = score;
+		}
 
 		@Override
 		public final boolean isWin() {
@@ -32,6 +43,11 @@ public interface IWinOrLose {
 			return null;
 		}
 
+		@Override
+		public int getScore() {
+			return score;
+		}
+
 	}
 
 	/**
@@ -40,9 +56,11 @@ public interface IWinOrLose {
 	public static final class Lost implements IWinOrLose {
 
 		protected final IAttacker killer;
+		protected final int score;
 
-		public Lost(IAttacker killer) {
+		public Lost(IAttacker killer, int score) {
 			this.killer = killer;
+			this.score = score;
 		}
 
 		@Override
@@ -55,6 +73,10 @@ public interface IWinOrLose {
 			return killer;
 		}
 
+		@Override
+		public int getScore() {
+			return score;
+		}
 	}
 
 }

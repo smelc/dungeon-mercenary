@@ -153,14 +153,18 @@ public interface IMessages {
 	 * @param howItWent
 	 *            {@code -1} if the player did not get far, {@code 0} if he went
 	 *            to the middle depths, {@code 1} if he went really far.
+	 * @param score
 	 * @return The text displayed before the kill list after loosing.
 	 */
-	public String getLooseText(int howItWent);
+	public IColoredString<IColor> getLooseText(int howItWent, int score);
 
 	/**
+	 * @param score
 	 * @return The text displayed before the kill list after a win.
 	 */
-	public String getWinText();
+	public IColoredString<IColor> getWinText(int score);
+
+	public String fledTheDungeon();
 
 	public String escapedTheDungeon();
 

@@ -326,7 +326,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				case ESCAPE: {
 					if (player) {
 						/* We've got a winner */
-						handleWinOrLose(new IWinOrLose.Win());
+						handleWinOrLose(new IWinOrLose.Win(extras.getScore()));
 						return TryMoveResult.CONSUMED;
 					} else
 						/* Monster bumping into the arch. Weird. */

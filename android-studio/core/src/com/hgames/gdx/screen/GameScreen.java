@@ -13,12 +13,14 @@ import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.dungeonmercenary.DMLevelGenerator;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.persistent.Save;
+import com.hgames.shared.player.IWinOrLose;
 import com.hgames.shared.player.KillList;
 
 import squidpony.SquidTags;
@@ -40,6 +42,12 @@ public class GameScreen extends AbstractScreen<Color> {
 	 * disposing.
 	 */
 	public/* @Nullable */ScreenKind next;
+
+	/**
+	 * State set when setting {@link #next} to {@ŀink ScreenKind#WIN} or
+	 * {@link ScreenKind#LOSS}.
+	 */
+	public IWinOrLose wol;
 
 	/** The direction of the {@link ResumeSaveQuitScreen} to be built */
 	public Direction slidingDirection;
@@ -136,7 +144,8 @@ public class GameScreen extends AbstractScreen<Color> {
 		switch (next) {
 		case LOSS:
 		case WIN:
-			return newTextScreen(next == ScreenKind.LOSS, game.getCurrentLevel());
+			return newTextScreen(next == ScreenKind.LOSS, wol == null ? -1 : wol.getScore(),
+					game.getCurrentLevel());
 		case STARTUP:
 			return new StartupScreen(toScreenInput());
 		case RSQS:
@@ -166,14 +175,14 @@ public class GameScreen extends AbstractScreen<Color> {
 	 * Ideally I'd like to use a white background when winning, and writing in
 	 * black on it. But it looks bad.
 	 */
-	protected TextScreen newTextScreen(boolean lossOrWin, /* @Nullable */Level<?> current) {
+	protected TextScreen newTextScreen(boolean lossOrWin, int score, /* @Nullable */Level<?> current) {
 		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(16);
 		final IMessages messages = game.getGlobal().messages;
 
 		final KillList killList = game.getKillList();
 
 		{
-			final String start;
+			final IColoredString<IColor> start;
 			if (lossOrWin) {
 				final int level;
 				if (current == null)
@@ -190,17 +199,15 @@ public class GameScreen extends AbstractScreen<Color> {
 						/* Baby you got it going on */
 						level = 1;
 				}
-				start = messages.getLooseText(level);
+				start = messages.getLooseText(level, score);
 			} else
-				start = messages.getWinText();
+				start = messages.getWinText(score);
 
-			final String first;
-			if (killList != null && !killList.isEmpty())
-				first = start + " " + messages.heresYourKillList(1 < killList.size()) + ":";
-			else
-				first = start;
+			if (killList != null && !killList.isEmpty()) {
+				start.append(" " + messages.heresYourKillList(1 < killList.size()) + ":", null);
+			}
 
-			text.add(IColoredString.Impl.<Color> create(first));
+			text.add(getColorCenter().translate(start));
 			/* Align left */
 		}
 

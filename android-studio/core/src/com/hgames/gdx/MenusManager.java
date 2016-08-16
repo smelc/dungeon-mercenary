@@ -28,14 +28,17 @@ import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.achievements.Achievement;
+import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.achievements.AchievementsRecordingHandler;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.highscores.HighScore;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.player.IWinOrLose;
 
 import squidpony.ColoredStringList;
 import squidpony.SquidTags;
@@ -131,6 +134,18 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	@Override
 	public void openResumeSaveQuitMenu(final Direction d) {
+		final AchievementsAndHighScoresCenter center = game.getAchievementsCenter();
+		switch (center.getHighScoresSupport()) {
+		case LOCAL:
+		case LOCAL_AND_GLOBAL:
+			final HighScore hs = game.getHighScore(new IWinOrLose.Lost(null, game.extras.getScore()),
+					game.getGlobal().messages.fledTheDungeon() + ".");
+			center.recordHighScore(null, hs);
+			break;
+		case NONE:
+			break;
+		}
+
 		game.gameScreen.next = ScreenKind.RSQS;
 		game.gameScreen.slidingDirection = d;
 		game.gameScreen.dispose();

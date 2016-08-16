@@ -119,23 +119,38 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String getLooseText(final int howItWent) {
+	public IColoredString<IColor> getLooseText(final int howItWent, int score) {
+		final IColoredString<IColor> result = IColoredString.Impl.create();
 		switch (howItWent) {
 			case -1:
-				return "Es scheint als bräuchtest du noch etwas Training…";
+				result.append("Es scheint als bräuchtest du noch etwas Training…", null);
+				break;
 			case 0:
-				return "Monster werden sich an deinen Namen erinnern…";
+				result.append("Monster werden sich an deinen Namen erinnern…", null);
+				break;
 			case 1:
-				return "Monster werden dich noch in den kommenden Jahren fürchten, aber dennoch wurdest du geschlagen…";
+				result.append("Monster werden dich noch in den kommenden Jahren fürchten, aber dennoch wurdest du geschlagen…", null);
+				break;
 			default:
 				Global.errLog(Tags.GAME, "Unexpected value in GermanMessages.getLooseText: " + howItWent);
-				return EMPTY_STRING;
+				break;
 		}
+		// TODO Translate score
+		result.append(" Your final score is ", null);
+		result.appendInt(score, IDescriptions.Skeleton.POSITIVE);
+		result.append(".", null);
+		return result;
 	}
 
 	@Override
-	public String getWinText() {
-		return "Du kehrst mit genügend Reichtümern, um umgeben von deinen Verehrern ein langes und fiedliches Leben zu leben, in dein Dorf zurück…";
+	public IColoredString<IColor> getWinText(int score) {
+		final IColoredString<IColor> result = IColoredString.Impl.create();
+		result.append("Du kehrst mit genügend Reichtümern, um umgeben von deinen Verehrern ein langes und fiedliches Leben zu leben, in dein Dorf zurück…", null);
+		// TODO Translate score
+		result.append(" Your final score is ", null);
+		result.appendInt(score, IDescriptions.Skeleton.POSITIVE);
+		result.append(".", null);
+		return result;
 	}
 
 	@Override

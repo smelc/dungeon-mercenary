@@ -29,7 +29,6 @@ import com.hgames.gdx.panel.HTextPanel;
 import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.gdx.panel.TightTextMenu;
 import com.hgames.gdx.screen.GameScreen;
-import com.hgames.gdx.screen.GameScreen.ScreenKind;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.KeysInterpretation;
@@ -242,32 +241,18 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void handleWinOrLose(IWinOrLose winOrLose) {
+	public void handleWinOrLose(final IWinOrLose winOrLose) {
 		/* Flush */
 		render(0L);
 
-		final GameScreen.ScreenKind next = winOrLose.isWin() ? GameScreen.ScreenKind.WIN
-				: GameScreen.ScreenKind.LOSS;
-
 		final IPlatformDependent ipd = gameScreen.getIPlatformDependent();
 
-		{
-			final HighScore hs;
-			final int[] date = ipd.getDate();
-			final Level<Color> level = getCurrentLevel();
-			hs = new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1,
-					winOrLose.isWin() ? global.messages.escapedTheDungeon()
-							: global.messages.killedBy(winOrLose.getKiller(),
-									level == null ? -1 : level.depth),
-					null);
-			ipd.getAchievementsAndHighScoresCenter().recordHighScore(null, hs);
-		}
-
+		ipd.getAchievementsAndHighScoresCenter().recordHighScore(null, getHighScore(winOrLose, null));
 		ipd.destroyCurrentSave();
 
 		final float duration = 1.5f;
 
-		final Color color = next == ScreenKind.LOSS ? colorCenter.getBlack() : colorCenter.getWhite();
+		final Color color = winOrLose.isWin() ? colorCenter.getWhite() : colorCenter.getBlack();
 
 		final int hcells = sizeManager.getVisibleHorizontalCellsOfMap();
 		final int vcells = sizeManager.getVisibleVerticalCellsOfMap();
@@ -279,20 +264,11 @@ public final class GDXGame extends Game<Color> {
 		mapBGPanel.addAction(Actions.delay(duration, Actions.run(new Runnable() {
 			@Override
 			public void run() {
-				GDXGame.this.quit(next);
+				gameScreen.wol = winOrLose;
+				gameScreen.next = winOrLose.isWin() ? GameScreen.ScreenKind.WIN : GameScreen.ScreenKind.LOSS;
+				gameScreen.dispose();
 			}
 		})));
-	}
-
-	/**
-	 * Method to call to quit this game, without saving or anything.
-	 * 
-	 * @param next
-	 *            The screen to show afterwards.
-	 */
-	public void quit(GameScreen.ScreenKind next) {
-		gameScreen.next = next;
-		gameScreen.dispose();
 	}
 
 	public Stage getStage() {
@@ -642,6 +618,25 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public void requestRendering() {
 		Gdx.graphics.requestRendering();
+	}
+
+	/**
+	 * @param description
+	 *            The description for the high score, or {@code null} to let
+	 *            this method compute it.
+	 */
+	HighScore getHighScore(IWinOrLose winOrLose, /* @Nullable */ String description) {
+		final IPlatformDependent ipd = gameScreen.getIPlatformDependent();
+		final int[] date = ipd.getDate();
+		final Level<Color> level = getCurrentLevel();
+		final String desc;
+		if (description == null)
+			desc = winOrLose.isWin() ? global.messages.escapedTheDungeon()
+					: global.messages.killedBy(winOrLose.getKiller(), level == null ? -1 : level.depth);
+		else
+			desc = description;
+		return new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1, desc,
+				null);
 	}
 
 	@Override

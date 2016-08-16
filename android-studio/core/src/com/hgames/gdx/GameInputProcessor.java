@@ -326,7 +326,7 @@ public class GameInputProcessor implements InputProcessor {
 			final IAnimateElement player = players.get(0);
 			killer = game.extras.getKillers().get(player);
 		}
-		game.handleWinOrLose(new IWinOrLose.Lost(killer));
+		game.handleWinOrLose(new IWinOrLose.Lost(killer, game.extras.getScore()));
 		return true;
 	}
 

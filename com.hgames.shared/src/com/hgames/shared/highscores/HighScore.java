@@ -61,7 +61,7 @@ public interface HighScore {
 		public static final Comparator<HighScore> COMPARATOR = new Comparator<HighScore>() {
 			@Override
 			public int compare(HighScore o1, HighScore o2) {
-				return Integer.compare(o1.getScore(), o2.getScore());
+				return Integer.compare(o2.getScore(), o1.getScore());
 			}
 		};
 
