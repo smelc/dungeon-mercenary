@@ -1987,6 +1987,18 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
+	String en_presentItemKind(ItemWithRunics iwr) {
+		switch (iwr.getIWRKind()) {
+		case ARMOR:
+			return en_presentArmorKind(((IArmor) iwr).getArmorKind());
+		case SHIELD:
+			return en_presentShieldKind(((Shield) iwr).getShieldKind());
+		case WEAPON:
+			return en_presentWeaponKind(((IWeapon) iwr).getWeaponKind());
+		}
+		throw Utils.newUnmatchedISE(iwr.getIWRKind());
+	}
+
 	String en_presentWeaponKind(IWeapon.WeaponKind wkind) {
 		switch (wkind) {
 		case AXE:

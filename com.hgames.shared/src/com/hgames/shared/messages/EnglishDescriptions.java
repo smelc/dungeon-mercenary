@@ -157,7 +157,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				.getTotalDefense();
 		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
 			buf.append(" ", null);
-			describeHitProbaFromDefenseBoost(buf, totalDefense, nextTD, true, true);
+			describeArmorOrShieldHitProbaFromDefenseBoost(buf, totalDefense, nextTD, a, true);
 		} else {
 			buf.append(" Boosting this armor ", null);
 			if (totalDefense < nextTD) {
@@ -423,7 +423,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(". ", null);
 		}
 		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY)
-			describeHitProbaFromDefenseBoost(buf, shield, true);
+			describeArmorOrShieldVanillaBoost("Boosting this shield", buf, shield, "would");
 		else
 			throw Utils.newImplementMeISE();
 		buf.append(".", null);
@@ -598,7 +598,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				}
 				buf.append(" ", null);
 			}
-			describeVanillaBoost(w, buf, true);
+			describeWeaponVanillaBoost(w, buf, true);
+			buf.append(".", null);
 		}
 		if (w.isCursed()) {
 			buf.append(" ", null);
@@ -642,7 +643,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				describeRunicsProbability(buf, level, rk);
 
 				buf.append(". When it triggers, ", null);
-				describeRunic(w, buf, runic.getRunicKind(), level, "boosting it");
+				describeFancyRunic(w, buf, runic.getRunicKind(), level, "boosting it");
 				buf.append(".", null);
 				result.add(buf);
 			}
@@ -695,7 +696,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append('%', PROTECTION);
 	}
 
-	void describeVanillaBoost(IWeapon w, IColoredString<IColor> buf, boolean thisOrIt) {
+	void describeWeaponVanillaBoost(IWeapon w, IColoredString<IColor> buf, boolean thisOrIt) {
+		describeWeaponVanillaBoost("Boosting " + (thisOrIt ? "this" : "it"), w, "would", buf);
+	}
+
+	void describeWeaponVanillaBoost(String prefix, IWeapon w, String verb, IColoredString<IColor> buf) {
 		final int totalDefense = w.getTotalDefense();
 		final int nextMin;
 		{
@@ -705,15 +710,13 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		final int min = w.getMinDamage();
 		final WeaponKind wk = w.getWeaponKind();
-		final String kind = messages.en_presentWeaponKind(wk);
-		final String pronom = thisOrIt ? ("this " + kind) : "it";
 		final int vanillaLevel = w.getVanillaLevel();
 		final boolean special = 0 < wk.getSpecialIncreasePerVanillaLevel()
 				|| (0 <= vanillaLevel && wk == WeaponKind.SWORD);
+		buf.append(prefix + " " + verb + " provide ", null);
 		if (min < nextMin) {
-			buf.append(" Boosting " + pronom + " would provide ", null);
 			buf.append('+', DAMAGE);
-			buf.appendFloat(1, DAMAGE);
+			buf.appendInt(1, DAMAGE);
 			buf.append(" damage", null);
 			final int parry = w.getParry();
 			/* rhs: handle negative enchantments */
@@ -731,7 +734,6 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			if (special)
 				buf.append(" and ", null);
 		} else {
-			buf.append(" Boosting " + pronom + " would provide ", null);
 			buf.append("no extra damage", NEGATIVE);
 			buf.append(" because it is too damaged", null);
 			if (special)
@@ -739,16 +741,15 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		if (special) {
 			if (wk != WeaponKind.SWORD) {
-				buf.append("it would increase the special attack's probability by ", null);
+				buf.append("it " + verb + " increase the special attack's probability by ", null);
 				buf.append(wk.getSpecialIncreasePerVanillaLevel() + "%", POSITIVE);
 			} else {
 				assert 0 <= vanillaLevel /* else too damaged, display nothing */;
-				buf.append("it would add ", null);
+				buf.append("it " + verb + " add ", null);
 				buf.append("+" + SWORD_SPECIAL_DAMAGE_PER_LEVEL, DAMAGE);
 				buf.append(" to the special attack's damage", null);
 			}
 		}
-		buf.append(".", null);
 	}
 
 	private void describeNoProtectionOrParry(IColoredString<IColor> buf, boolean armorShieldOrWeapon) {
@@ -815,13 +816,13 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(".", null);
 
 			buf.append(" When it triggers, ", null);
-			describeRunic(item, buf, nonVanilla.getRunicKind(), level, "boosting it");
+			describeFancyRunic(item, buf, nonVanilla.getRunicKind(), level, "boosting it");
 			buf.append(".", null);
 			result.add(buf);
 		}
 	}
 
-	void describeRunic(ItemWithRunics item, IColoredString<IColor> buf, RunicKind nonVanilla, int level,
+	void describeFancyRunic(ItemWithRunics item, IColoredString<IColor> buf, RunicKind nonVanilla, int level,
 			String boostIntro) {
 		final boolean attack = item.getIWRKind().isAttack();
 		switch (nonVanilla) {
@@ -1083,38 +1084,33 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 	}
 
-	void describeHitProbaFromDefenseBoost(IColoredString<IColor> buf, ItemWithRunics armorOrShield,
-			boolean thisOrIt) {
-		switch (armorOrShield.getIWRKind()) {
-		case ARMOR:
-		case SHIELD:
-			final int td;
-			final int nextTD;
-			final ArmorOrShield aos = (ArmorOrShield) armorOrShield;
-			td = aos.getTotalDefense();
-			nextTD = ((ArmorOrShield) aos.addRunics(new IRunics.Impl(new IRunic.Impl(1, RunicKind.VANILLA))))
-					.getTotalDefense();
-			describeHitProbaFromDefenseBoost(buf, td, nextTD, true, thisOrIt);
-			return;
-		case WEAPON:
-			Global.errLog(Tags.DESCS, "Unexpected state in " + getClass().getSimpleName()
-					+ "::describeHitProbaFromDefenseBoost: seeing a weapon while an armor or shield is expected");
-			return;
-		}
-		throw Utils.newUnmatchedISE(armorOrShield.getIWRKind());
+	void describeArmorOrShieldVanillaBoost(String prefix, IColoredString<IColor> buf, ArmorOrShield aos,
+			String verb) {
+		describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, aos.getDefense(), nextDefense(aos), aos,
+				verb);
 	}
 
-	private void describeHitProbaFromDefenseBoost(IColoredString<IColor> buf, int totalDefense, int next,
-			boolean armorOrShield, boolean thisOrIt) {
-		final String noun = thisOrIt ? ("this " + (armorOrShield ? "armor" : "shield")) : "it";
+	static int nextDefense(ArmorOrShield aos) {
+		return ((ArmorOrShield) aos.addRunics(new IRunics.Impl(new IRunic.Impl(1, RunicKind.VANILLA))))
+				.getTotalDefense();
+	}
+
+	void describeArmorOrShieldHitProbaFromDefenseBoost(IColoredString<IColor> buf, int totalDefense, int next,
+			ArmorOrShield aos, boolean thisOrIt) {
+		final String prefix = "Boosting "
+				+ (thisOrIt ? ("this " + (aos.getItemKind() == ItemKind.ARMOR ? "armor" : "shield")) : "it");
+		describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, totalDefense, next, aos, "would");
+	}
+
+	private void describeArmorOrShieldHitProbaFromDefenseBoost(String prefix, IColoredString<IColor> buf,
+			int totalDefense, int next, ArmorOrShield aos, String verb) {
 		if (totalDefense < next) {
-			buf.append("Boosting " + noun + " would reduce ", null);
+			buf.append(prefix + " " + verb + " reduce ", null);
 			buf.append("hit probability by ", null);
 			buf.appendInt(getHitProbaReduction(totalDefense + 1), PROTECTION);
 			buf.append('%', PROTECTION);
 		} else {
-			buf.append("Boosting " + noun, null);
-			buf.append(" wouldn't change ", NEGATIVE);
+			buf.append(prefix + " " + verb + " not change ", NEGATIVE);
 			buf.append("hit probability", null);
 			buf.append(", because it is too much ", null);
 			buf.append("damaged", NEGATIVE);
@@ -1168,4 +1164,5 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	private int getDamagesReduction(final ArmorKind ak, int totalDefense) {
 		return Math.round(totalDefense * ak.getDamageMultiplier() * 100);
 	}
+
 }

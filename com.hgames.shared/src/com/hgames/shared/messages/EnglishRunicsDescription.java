@@ -13,6 +13,7 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.ItemWithRunics;
 
 import squidpony.ColoredStringList;
@@ -48,12 +49,13 @@ public class EnglishRunicsDescription {
 			final boolean rVanilla = rk == RunicKind.VANILLA;
 			final IColoredString<IColor> buf = IColoredString.Impl.create();
 			final int additionalLevel = r.getLevel();
+			final boolean singleParagraph = 1 < nbe;
 			for (ItemWithRunics eligible : eligibles) {
 				result.addEmptyLine();
 				final int rkLevel = eligible.getLevel(rk);
 				if (rkLevel == 0 || (/* Cursed */ rVanilla && rkLevel < 0)) {
 					/* 'eligible' could receive 'r', but has no 'r' for now */
-					result.addAllText(putOnItemWithoutIt(eligible, rk, 1 < nbe));
+					result.addAllText(putOnItemWithoutIt(eligible, rk, singleParagraph));
 				} else {
 					/* 'eligible' has 'r' already. */
 					if (!rVanilla) {
@@ -70,10 +72,11 @@ public class EnglishRunicsDescription {
 					}
 					buf.clear();
 					if (rk == RunicKind.VANILLA) {
-						encloser.describeRunic(eligible, buf, rk, rkLevel, "boosting it");
-						result.add(buf);
+						describeVanillaBoostOnItemThatHasIt(buf, eligible, singleParagraph);
+						buf.append('.', null);
+						result.addText(buf);
 					} else {
-						encloser.describeRunic(eligible, buf, rk, rkLevel, "boosting it");
+						encloser.describeFancyRunic(eligible, buf, rk, rkLevel, "boosting it");
 						if (buf.toString().endsWith(")"))
 							buf.setLength(buf.length() - 1);
 						result.addText(buf);
@@ -164,6 +167,33 @@ public class EnglishRunicsDescription {
 		}
 	}
 
+	private void describeVanillaBoostOnItemThatHasIt(IColoredString<IColor> buf, ItemWithRunics iwr,
+			boolean singleParagraph) {
+		buf.append("If you put this boost runic on your ", RunicKind.VANILLA.getColor());
+		buf.append(encloser.messages.en_presentItemUsingType(iwr), getNextDifferentColor());
+		final String prefix = ", it";
+		switch (iwr.getIWRKind()) {
+		case ARMOR:
+		case SHIELD:
+			final ArmorOrShield aos = (ArmorOrShield) iwr;
+			encloser.describeArmorOrShieldVanillaBoost(prefix, buf, aos, "will");
+			final int defense = aos.getDefense();
+			final int next = EnglishDescriptions.nextDefense(aos);
+			if (defense < next) {
+				buf.append(" (", null);
+				buf.append("+", IDescriptions.Skeleton.DAMAGE);
+				buf.appendInt(next - defense, IDescriptions.Skeleton.DAMAGE);
+				buf.append("%", IDescriptions.Skeleton.DAMAGE);
+				buf.append(")", null);
+			}
+			return;
+		case WEAPON:
+			encloser.describeWeaponVanillaBoost(prefix, (IWeapon) iwr, "will", buf);
+			return;
+		}
+		throw Utils.newUnmatchedISE(iwr.getIWRKind());
+	}
+
 	private ColoredStringList<IColor> putOnItemWithoutIt(ItemWithRunics iwr, RunicKind rk,
 			boolean singleParagraph) {
 		final ColoredStringList<IColor> result = new ColoredStringList<IColor>();
@@ -198,7 +228,9 @@ public class EnglishRunicsDescription {
 					buf.append(". ", null);
 				}
 				if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
-					encloser.describeHitProbaFromDefenseBoost(buf, iwr, false);
+					final String prefix = "Boosting this "
+							+ (aos.getItemKind() == ItemKind.ARMOR ? "armor" : "shield");
+					encloser.describeArmorOrShieldVanillaBoost(prefix, buf, aos, "would");
 					buf.append(".", null);
 				} else
 					throw Utils.newImplementMeISE();
@@ -215,13 +247,14 @@ public class EnglishRunicsDescription {
 					buf.append(" and  its ", null);
 					encloser.describeParry(buf, w, false);
 				}
+				buf.append(". ", null);
+				encloser.describeWeaponVanillaBoost(w, buf, false);
 				buf.append(".", null);
-				encloser.describeVanillaBoost(w, buf, false);
 				break;
 			}
 		} else {
 			result.addText("When it triggers, ");
-			encloser.describeRunic(iwr, buf, rk, 1, null);
+			encloser.describeFancyRunic(iwr, buf, rk, 1, null);
 			buf.append(".", null);
 		}
 		result.addText(buf);
