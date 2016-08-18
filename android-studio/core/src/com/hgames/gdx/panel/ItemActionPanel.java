@@ -9,7 +9,6 @@ import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
 import com.hgames.gdx.solvers.GdxBombSolver;
 import com.hgames.shared.Global;
-import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Pair;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -66,9 +65,10 @@ public final class ItemActionPanel extends StuffPanel {
 
 	@Override
 	protected void cancel() {
-		final IGameMenusManager mm = game.getMenusManager();
+		final MenusManager mm = game.getMenusManager();
 		mm.closeAnyMenu();
-		mm.openInventory(player);
+		if (mm.rootPanelIsTemporaryInventory == null || mm.rootPanelIsTemporaryInventory)
+			mm.openInventory(player);
 	}
 
 	@Override
@@ -205,8 +205,8 @@ public final class ItemActionPanel extends StuffPanel {
 
 	private void openUnequidCursedDialog() {
 		final List<IColoredString<IColor>> text = new ArrayList<>(1);
-		text.add(IColoredString.Impl.<IColor> create(game.getGlobal().messages.youCannotUnequipNorDrop(item, true),
-				null));
+		text.add(IColoredString.Impl
+				.<IColor> create(game.getGlobal().messages.youCannotUnequipNorDrop(item, true), null));
 		DescriptionPanel.openWarningDescriptionPanel(game, new DescriptionPanel(text, game) {
 			@Override
 			protected void atClosing() {
@@ -236,10 +236,6 @@ public final class ItemActionPanel extends StuffPanel {
 
 		switch (item.getItemKind()) {
 		case RUNIC:
-			/*
-			 * Should not happen, because runics should not make it to the
-			 * inventory
-			 */
 			weaponOrShieldWieldProposal = null;
 			armorEquipProposal = null;
 			for (RunicActionKind action : RunicActionKind.values())

@@ -25,7 +25,14 @@ public interface IGameMenusManager {
 
 	public void openInventory(IAnimateElement player);
 
-	public void openItemActionPanel(IAnimateElement player, Item item);
+	/**
+	 * @param player
+	 * @param item
+	 * @param leftOrRight
+	 *            Whether to layout the panel at the left or the right of the
+	 *            map.
+	 */
+	public void openItemActionPanel(IAnimateElement player, Item item, boolean leftOrRight);
 
 	/**
 	 * @param player

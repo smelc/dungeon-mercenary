@@ -104,7 +104,8 @@ public class UnequipPanel extends InGameMenu {
 		/* Close me */
 		mm.closeUnequipMenu();
 		/* Open previous menu */
-		mm.openItemActionPanel(ae, toEquip);
+		mm.openItemActionPanel(ae, toEquip,
+				mm.rootPanelIsTemporaryInventory == null ? false : !mm.rootPanelIsTemporaryInventory);
 	}
 
 	@Override

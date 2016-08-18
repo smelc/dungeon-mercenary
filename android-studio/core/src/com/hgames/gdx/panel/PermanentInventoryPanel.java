@@ -8,12 +8,16 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Pool;
 import com.badlogic.gdx.utils.Pool.Poolable;
 import com.badlogic.gdx.utils.Pools;
 import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.MenusManager;
 import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
@@ -104,10 +108,43 @@ public class PermanentInventoryPanel extends Actor {
 
 		this.showTitle = 1 < this.cellsHeight;
 		this.columns = new ArrayList<List<ToDraw>>(cellsWidth);
+		final int columnHeight = getColumnHeight();
 		for (int i = 0; i < cellsWidth; i++)
-			this.columns.add(new ArrayList<ToDraw>(cellsHeight));
+			this.columns.add(new ArrayList<ToDraw>(columnHeight));
+
+		game.getMenusManager().rootPanelIsTemporaryInventory = false;
 
 		font.getData().markupEnabled |= true;
+
+		addListener(new ClickListener() {
+			@Override
+			public void clicked(InputEvent event, float x, float y) {
+				final SizeManager szm = PermanentInventoryPanel.this.game.getSizeManager();
+				final int column = MathUtils.floor(x / szm.cellWidth);
+				if (columns.size() <= column) {
+					Global.log(Tags.INVENTORY, "Seeing a too large column index: " + column, true);
+					return;
+				}
+				int itemIndex = (cellsHeight - (MathUtils.floor(y / szm.cellHeight))) - 1;
+				if (itemIndex < 0) {
+					if (Global.DEBUG)
+						Global.log(Tags.INVENTORY, "Seeing a negative item index: " + itemIndex, true);
+					return;
+				}
+				if (showTitle) {
+					if (itemIndex == 0) {
+						/* The title has been selected, do nothing */
+						return;
+					}
+					itemIndex--;
+				}
+
+				if (Global.DEBUG)
+					Global.log(Tags.INVENTORY, "Coordinate in inventory: " + column + "," + itemIndex, false);
+
+				PermanentInventoryPanel.this.clicked(column, itemIndex);
+			}
+		});
 	}
 
 	@Override
@@ -200,6 +237,36 @@ public class PermanentInventoryPanel extends Actor {
 
 		for (int i = 0; i < y + 1; i++)
 			pdraw(batch, i);
+
+		/*
+		 * It is important not to free #columns now, because it is used by
+		 * listeners to know the panel's state.
+		 */
+	}
+
+	/**
+	 * Callback done when {@code columns[x][y]} has been selected.
+	 */
+	protected void clicked(int x, int y) {
+		assert x < columns.size();
+		final List<ToDraw> column = columns.get(x);
+		if (column.size() <= y)
+			/* Nothing there */
+			return;
+		final ToDraw selected = column.get(y);
+		if (selected == null)
+			return;
+		if (selected.item == null) {
+			Global.log(Tags.INVENTORY, "Seeing a badly formed " + ToDraw.class.getSimpleName() + " instance: "
+					+ selected + ", skipping it.", true);
+		}
+		if (Global.DEBUG)
+			Global.log(Tags.INVENTORY, "Selected: " + selected.toString(), false);
+
+		final MenusManager mm = game.getMenusManager();
+		mm.closeAnyMenu();
+
+		mm.openItemActionPanel(game.getPlayers(false).get(0), selected.item, true);
 	}
 
 	/**
@@ -368,8 +435,8 @@ public class PermanentInventoryPanel extends Actor {
 		for (int i = 0; i < nbi; i++) {
 			final ToDraw toDraw = column.get(i);
 			if (toDraw == null) {
-				Global.log(Tags.INVENTORY,
-						"Seeing a null " + ToDraw.class.getSimpleName() + " instance, skipping it.", true);
+				Global.log(Tags.INVENTORY, "Seeing a null " + ToDraw.class.getSimpleName() + " instance: "
+						+ toDraw + ", skipping it.", true);
 				continue;
 			}
 			if (toDraw.item == null || toDraw.equipped == null) {
@@ -411,6 +478,15 @@ public class PermanentInventoryPanel extends Actor {
 		public void reset() {
 			this.item = null;
 			this.equipped = null;
+		}
+
+		@Override
+		public String toString() {
+			return getClass().getSimpleName() + "[item=" + toStr(item) + ",equipped=" + toStr(equipped) + "]";
+		}
+
+		private String toStr(Object o) {
+			return o == null ? "null" : o.toString();
 		}
 
 	}

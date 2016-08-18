@@ -54,6 +54,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	protected final GDXGame game;
 
+	public Boolean rootPanelIsTemporaryInventory;
+
 	/** The menu being displayed now, if any. */
 	HPanel panel = null;
 
@@ -85,6 +87,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 		clearExtraPanel();
 
+		rootPanelIsTemporaryInventory = true;
+
 		final HColorCenter<Color> colorCenter = game.getColorCenter();
 		final Global global = game.getGlobal();
 		final SizeManager sizeManager = game.getSizeManager();
@@ -111,10 +115,10 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
-	public void openItemActionPanel(IAnimateElement player, Item item) {
+	public void openItemActionPanel(IAnimateElement player, Item item, boolean leftOrRight) {
 		closeAnyMenu();
 
-		openMenuAtMapTopWhat(new ItemActionPanel(game, player, item), true, false);
+		openMenuAtMapTopWhat(new ItemActionPanel(game, player, item), true, leftOrRight);
 	}
 
 	@Override

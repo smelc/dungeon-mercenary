@@ -110,8 +110,8 @@ public class InventoryPanel extends InGameMenu {
 
 		/* Close me */
 		mm.closeInventory();
-		/* Open next menu */
-		mm.openItemActionPanel(player, used);
+		/* Open next menu, to the right */
+		mm.openItemActionPanel(player, used, false);
 	}
 
 	@Override

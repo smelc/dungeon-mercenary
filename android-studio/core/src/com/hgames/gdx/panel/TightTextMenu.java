@@ -312,7 +312,6 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 				 * bigger y means more at the top.
 				 */
 				final int realIndex = (nbb - 1) - buttonIndex;
-				System.out.println("realIndex: " + realIndex);
 				/* Data is valid */
 				if (doNotBind != null && doNotBind.contains(realIndex))
 					return;
