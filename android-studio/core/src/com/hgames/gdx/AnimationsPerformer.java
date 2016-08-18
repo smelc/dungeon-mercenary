@@ -7,7 +7,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Action;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
 import com.hgames.shared.IAnimation.AnimationKind;
@@ -32,10 +37,17 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 
 	protected final GDXGame game;
 
+	/**
+	 * Actors in this list aren't animated by this class, but it keeps tracks of
+	 * them
+	 */
+	protected final List<Actor> gdxAnimations;
+
 	protected static final float DEFAULT_DURATION = 0.5f;
 
 	public AnimationsPerformer(GDXGame game) {
 		this.game = game;
+		this.gdxAnimations = new ArrayList<Actor>();
 	}
 
 	@Override
@@ -60,6 +72,28 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				perform(todo, delay, duration);
 			}
 		}
+	}
+
+	public boolean isGdxAnimating() {
+		return !gdxAnimations.isEmpty();
+	}
+
+	/**
+	 * @param a
+	 * @param duration
+	 * @return The recalling action.
+	 */
+	public Action addGdxAnimated(final Stage stage, final Actor a, float duration) {
+		gdxAnimations.add(a);
+		return Actions.delay(duration, Actions.run(new Runnable() {
+			@Override
+			public void run() {
+				gdxAnimations.remove(a);
+				stage.getActors().removeValue(a, true);
+				/* So that the actors disappears */
+				Gdx.graphics.requestRendering();
+			}
+		}));
 	}
 
 	private void perform(IAnimation todo, float delay, float duration) {

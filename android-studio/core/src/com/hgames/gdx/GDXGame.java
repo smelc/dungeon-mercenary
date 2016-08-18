@@ -16,6 +16,7 @@ import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.input.GestureDetector.GestureListener;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Action;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
@@ -41,7 +42,6 @@ import com.hgames.shared.ThrowMode;
 import com.hgames.shared.TryMoveResult;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
-import com.hgames.shared.animations.IAnimationsPerformer;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -110,7 +110,7 @@ public final class GDXGame extends Game<Color> {
 	public InputProcessor inputProcessor;
 
 	protected final MenusManager menus;
-	protected final IAnimationsPerformer animationsPerformer = new AnimationsPerformer(this);
+	protected final AnimationsPerformer animationsPerformer = new AnimationsPerformer(this);
 
 	protected transient /* @Nullable */ GdxThrowMode gdxThrowMode;
 
@@ -737,6 +737,29 @@ public final class GDXGame extends Game<Color> {
 		return perlinCounter;
 	}
 
+	@Override
+	protected void flyToInventory(Level<?> current, Coord src, String str, Color c) {
+		if (current == null || stage == null)
+			/* Should not happen */
+			return;
+		final Coord gdxSrc = current.absoluteToGdxViewPort(sizeManager, src);
+		if (gdxSrc == null)
+			/* Outside the screen */
+			return;
+		final TextCellFactory tcf = getAlreadyAllocatedTCF();
+		if (tcf == null)
+			return;
+		final Actor a = tcf.makeActor(str, c);
+		a.setPosition(gdxSrc.x, gdxSrc.y);
+		final float ix = inventoryPanel.getX();
+		final float iy = inventoryPanel.getY();
+		final float duration = AnimationsPerformer.DEFAULT_DURATION;
+		stage.addActor(a);
+		final Action recall = animationsPerformer.addGdxAnimated(stage, a, duration);
+		a.addAction(Actions.sequence(Actions
+				.sequence(Actions.moveTo(ix, iy + (inventoryPanel.getHeight() / 2), duration), recall)));
+	}
+
 	private void putMarginsWithinStage(/* @Nullable */ ShapeRenderer sr) {
 		final ShapeRenderer renderer = Pools.obtain(ShapeRenderer.class);
 		renderer.setColor(colorCenter.get(30, 30, 30));
@@ -766,7 +789,11 @@ public final class GDXGame extends Game<Color> {
 				|| mapLightsPanelUnderFow.hasActiveAnimations() || mapFowPanel.hasActiveAnimations()
 				|| mapLightsPanel.hasActiveAnimations())
 			return true;
-		return statusPanel.hasActiveAnimations() || menus.isActing();
+		if (statusPanel.hasActiveAnimations() || menus.isActing())
+			return true;
+		if (animationsPerformer.isGdxAnimating())
+			return true;
+		return false;
 	}
 
 	private void initLayout() {

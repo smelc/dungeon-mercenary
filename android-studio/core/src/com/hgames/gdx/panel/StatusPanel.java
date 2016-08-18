@@ -309,7 +309,7 @@ public abstract class StatusPanel<T> extends GroupCombinedPanel<T> implements IS
 	 */
 	protected/* @Nullable */Coord getLastBotLeftMapCellDrawn() {
 		final Level<?> l = game.getCurrentLevel();
-		return l == null ? null : l.getLastBotCellMapDrawn();
+		return l == null ? null : l.getLastBotLeftCellMapDrawn();
 	}
 
 	/* Don't call this method, use this.upb instead */

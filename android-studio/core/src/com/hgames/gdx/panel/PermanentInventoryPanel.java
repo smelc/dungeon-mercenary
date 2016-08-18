@@ -75,7 +75,7 @@ public class PermanentInventoryPanel extends Actor {
 	 */
 	private final List<ToDraw> column = new ArrayList<ToDraw>(8);
 
-	private final Color equippedColor;
+	private final /* Nullable */ Color equippedColor;
 
 	private static final IMarkup<Color> MARKUP = new GDXMarkup();
 
@@ -95,10 +95,12 @@ public class PermanentInventoryPanel extends Actor {
 		this.cellsHeight = szm.getInventoryHeight();
 		this.pixelsHeight = this.cellsHeight * szm.cellHeight;
 
+		setSize(pixelsWidth, pixelsHeight);
+
 		this.font = game.getPanelBuilder().serifFontForCellSize(szm.cellWidth);
 
 		this.element = element;
-		this.equippedColor = game.getColorCenter().getShortcutColor();
+		this.equippedColor = null; // game.getColorCenter().getShortcutColor();
 
 		this.showTitle = 1 < this.cellsHeight;
 
@@ -383,7 +385,8 @@ public class PermanentInventoryPanel extends Actor {
 						true);
 				continue;
 			}
-			final Color color = toDraw.equipped ? equippedColor : hcc.getColor(toDraw.item);
+			final Color color = toDraw.equipped && equippedColor != null ? equippedColor
+					: hcc.getColor(toDraw.item);
 			final String string = MARKUP.getMarkup(color) + toDraw.item.toDraw() + MARKUP.closeMarkup();
 			font.draw(batch, string, x, y);
 			y -= szm.cellHeight;

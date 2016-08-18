@@ -27,8 +27,9 @@ public interface Potion extends Item {
 	 */
 	public static enum PotionKind {
 		/* If you add a kind, consider extending getRandomOnes() below */
-		HEALTH(new IColor.Impl(255, 0, 0)), FURY(new IColor.Impl(94, 0, 73)), LIFE(
-				new IColor.Impl(22, 205, 0)), TELEPATHY(new IColor.Impl(25, 75, 215));
+		/* Order is the one of presentation in the permanent inventory */
+		LIFE(new IColor.Impl(22, 205, 0)), HEALTH(new IColor.Impl(255, 0, 0)), TELEPATHY(
+				new IColor.Impl(25, 75, 215)), FURY(new IColor.Impl(94, 0, 73));
 
 		private final IColor color;
 

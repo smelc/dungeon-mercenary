@@ -93,7 +93,7 @@ public class InfoPanel<T extends Color> extends LinesPanel<T> {
 				if (level == null)
 					/* Cannot do */
 					return;
-				final Coord last = level.getLastBotCellMapDrawn();
+				final Coord last = level.getLastBotLeftCellMapDrawn();
 				if (last == null)
 					/* Cannot do */
 					return;

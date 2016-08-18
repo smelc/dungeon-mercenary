@@ -303,10 +303,15 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					final/* @Nullable */Item item = chestState.getItem();
 					final boolean wasOpened = chestState.openedByPlayer();
 
+					final Level<?> current = element.getLevel();
+
 					if (item != null) {
-						final boolean pickedUp = pickup(element, item, bimr.w.ge.toCoord(), false);
-						if (pickedUp)
+						final Coord chestc = bimr.w.ge.toCoord();
+						final boolean pickedUp = pickup(element, item, chestc, false);
+						if (pickedUp) {
+							flyToInventory(current, chestc, item);
 							bimr.w.ge.removeItemFromChest();
+						}
 						writeInInfoPanel(wasOpened ? global.messages.youPickup(item)
 								: global.messages.slowlyOpenTheChestAndFind(item), null);
 						if (!wasOpened)
@@ -319,7 +324,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 					chestState.addOpenedBy(element.getTeam());
 					/* Update cache */
-					element.getLevel().grid.set(bimr.w.getX(), bimr.w.getY(), bimr.w);
+					current.grid.set(bimr.w.getX(), bimr.w.getY(), bimr.w);
 					/* Turn is consumed if the chest got opened */
 					return wasOpened ? TryMoveResult.NOT_CONSUMED : TryMoveResult.CONSUMED;
 				}
@@ -425,6 +430,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 							final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) current.grid.map[dest.x][dest.y];
 							assert stack.getOnFloor() == item;
 							current.grid.set(dest.x, dest.y, stack.remove(false, false, false, true, false));
+							flyToInventory(current, dest, item);
 						}
 					}
 				} else {
@@ -973,6 +979,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected abstract void increasePerlinCounter(float delta);
 
+	protected abstract void flyToInventory(Level<?> current, Coord src, String sym, T color);
+
 	/**
 	 * Rewrites the requested parts of the status panel.
 	 * 
@@ -1168,6 +1176,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			if (!monster.isPlayer() && !monster.isDead())
 				scheduler.schedule(new MonsterTurnEvent<T>(this, monster));
 		}
+	}
+
+	private void flyToInventory(Level<?> current, Coord src, Item item) {
+		flyToInventory(current, src, String.valueOf(item.toDraw()), colorCenter.getColor(item));
 	}
 
 	private ISquidPanel<T> buildMapPanel(MapPanels.Kind k) {

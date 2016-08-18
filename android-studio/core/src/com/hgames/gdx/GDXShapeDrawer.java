@@ -37,7 +37,7 @@ public class GDXShapeDrawer implements IShapeDrawer {
 				/* Cannot do */
 				return;
 			final SizeManager szm = game.getSizeManager();
-			final Coord bt = level.getLastBotCellMapDrawn();
+			final Coord bt = level.getLastBotLeftCellMapDrawn();
 			x = x_ + (bt.x * szm.cellWidth);
 			y = y_ + (bt.y * szm.cellHeight);
 		} else {

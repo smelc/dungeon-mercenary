@@ -1316,7 +1316,7 @@ public class Level<T> implements Serializable {
 	 * The index of the last bottom left cell that got drawn, map-wise. Indexes
 	 * may not be valid w.r.t to the map (view port too décalé).
 	 */
-	public/* @Nullable */Coord getLastBotCellMapDrawn() {
+	public/* @Nullable */Coord getLastBotLeftCellMapDrawn() {
 		return lastBotLeftMapCellDrawn;
 	}
 
@@ -1324,7 +1324,7 @@ public class Level<T> implements Serializable {
 	 * The index of the last top left cell that got drawn, map-wise. Indexes may
 	 * not be valid w.r.t to the map (view port too décalé).
 	 */
-	public/* @Nullable */Coord getLastTopCellMapDrawn() {
+	public/* @Nullable */Coord getLastTopLeftCellMapDrawn() {
 		if (lastBotLeftMapCellDrawn == null)
 			return null;
 		else
@@ -1358,13 +1358,54 @@ public class Level<T> implements Serializable {
 	 *         <p>
 	 */
 	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c) {
-		final Coord tl = getLastTopCellMapDrawn();
+		final Coord tl = getLastTopLeftCellMapDrawn();
 		if (tl == null)
 			return null;
 		else {
 			final int x = c.x - tl.x;
 			final int y = c.y - tl.y;
 			return Coord.get(x, y);
+		}
+	}
+
+	/**
+	 * @param c
+	 * @return The PIXELS-coordinate corresponding to the SQUI CELL {@code c},
+	 *         according to the portion of the map being shown now; in libgdx's
+	 *         coordinates ((0,0) is bottom left). It may be negative if it is
+	 *         not being shown now.
+	 * 
+	 *         <p>
+	 *         Or {@code null} if unavailable.
+	 *         <p>
+	 */
+	public/* @Nullable */Coord absoluteToGdxViewPort(SizeManager szm, final Coord c) {
+		final Coord bl = getLastBotLeftCellMapDrawn();
+		if (bl == null)
+			return null;
+		else {
+			if (c.x < bl.x)
+				/* Outside the viewport: too much to the left */
+				return null;
+			if (bl.y < c.y)
+				/* Outside the viewport: too much to the bottom */
+				return null;
+			final int hcells = szm.getVisibleHorizontalCellsOfMap();
+			final int vcells = szm.getVisibleVerticalCellsOfMap();
+			final int xdiff = c.x - bl.x;
+			assert 0 <= xdiff;
+			if (hcells < xdiff)
+				/* Outside the viewport: too much to the right */
+				return null;
+			final int ydiff = bl.y - c.y;
+			if (ydiff < 0)
+				/* Outside the viewport: too low*/
+				return null;
+			if (vcells < ydiff)
+				/* Outside the viewport: too high*/
+				return null;
+			final Coord mbl = szm.getMapBottomLeft();
+			return Coord.get((xdiff * szm.cellWidth) + mbl.x, (ydiff * szm.cellHeight) + mbl.y);
 		}
 	}
 

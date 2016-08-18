@@ -61,7 +61,7 @@ public class MapInputListener extends InputListener {
 				if (l == null)
 					/* Do not handle */
 					return -1;
-				final Coord lastBotCellMapDrawn = l.getLastBotCellMapDrawn();
+				final Coord lastBotCellMapDrawn = l.getLastBotLeftCellMapDrawn();
 				if (lastBotCellMapDrawn == null)
 					/* Do not handle */
 					return -1;
@@ -77,7 +77,7 @@ public class MapInputListener extends InputListener {
 				if (l == null)
 					/* Do not handle */
 					return -1;
-				final Coord lastBotCellMapDrawn = l.getLastBotCellMapDrawn();
+				final Coord lastBotCellMapDrawn = l.getLastBotLeftCellMapDrawn();
 				if (lastBotCellMapDrawn == null)
 					/* Do not handle */
 					return -1;
