@@ -320,16 +320,9 @@ public class SizeManager implements Serializable {
 		return getInventoryHeight() * cellHeight;
 	}
 
-	public int getInventoryBottomLeft(boolean xOrY) {
-		if (xOrY) {
-			return leftMargin + (getVisibleHorizontalCellsOfMap() * cellWidth);
-		} else {
-			return botMargin + (getStatusPanelVerticalCells() * cellHeight);
-		}
-	}
-
 	public Coord getInventoryBottomLeft() {
-		return Coord.get(getInventoryBottomLeft(true), getInventoryBottomLeft(false));
+		final Coord mapBottomLeft = getMapBottomLeft();
+		return mapBottomLeft.translate(getVisibleHorizontalCellsOfMap() * cellWidth, 0);
 	}
 
 	public Coord getPixelsCenter() {

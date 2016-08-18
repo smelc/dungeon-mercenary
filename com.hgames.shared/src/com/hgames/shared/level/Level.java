@@ -1405,7 +1405,8 @@ public class Level<T> implements Serializable {
 				/* Outside the viewport: too high*/
 				return null;
 			final Coord mbl = szm.getMapBottomLeft();
-			return Coord.get((xdiff * szm.cellWidth) + mbl.x, (ydiff * szm.cellHeight) + mbl.y);
+			return Coord.get((xdiff * szm.cellWidth) + mbl.x,
+					((ydiff * szm.cellHeight) + mbl.y) - szm.cellHeight);
 		}
 	}
 

@@ -20,7 +20,6 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
-import com.badlogic.gdx.utils.Pools;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.actor.ConcreteHButton;
 import com.hgames.gdx.actor.HButton;
@@ -117,6 +116,9 @@ public final class GDXGame extends Game<Color> {
 	protected double perlinCounter = 0d;
 
 	public boolean locked = false;
+
+	/* Lazily created */
+	private ShapeRenderer renderer = null;
 
 	public GDXGame(GameScreen gameScreen, GameInput<Color> gi, /* @Nullable */Save<Color> save)
 			throws UnbuildableLevel {
@@ -230,7 +232,14 @@ public final class GDXGame extends Game<Color> {
 
 		statusPanel.drawPowerButton(stage.getBatch());
 
-		putMarginsWithinStage(null);
+		putMarginsWithinStage();
+	}
+
+	/**
+	 * Should only be called from {@link GameScreen}.
+	 */
+	public void dispose() {
+		renderer.dispose();
 	}
 
 	public void resume() {
@@ -511,6 +520,9 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	public void handleResize(int width, int height) {
+		/* Required, otherwise margins get screwed up when resizing O_o */
+		renderer.dispose();
+		renderer = null;
 		handleDisplayChange(sizeManager.changeScreenSize(width, height));
 	}
 
@@ -712,12 +724,13 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	protected void putMargins() {
-		final ShapeRenderer renderer = Pools.obtain(ShapeRenderer.class);
+		if (renderer == null)
+			renderer = new ShapeRenderer();
 		renderer.setColor(Global.DEBUG ? colorCenter.get(30, 30, 30) : colorCenter.getBlack());
 		renderer.begin(ShapeType.Filled);
 		if (0 < sizeManager.botMargin)
 			renderer.rect(0, 0, sizeManager.screenWidth, sizeManager.botMargin);
-		putMarginsWithinStage(renderer);
+		putMarginsWithinStage();
 		if (0 < sizeManager.topMargin)
 			renderer.rect(0,
 					sizeManager.getInfoPanelBottomLeft().y
@@ -729,7 +742,6 @@ public final class GDXGame extends Game<Color> {
 			renderer.rect(sizeManager.leftMargin + sizeManager.getAllElementsPixelsWidth(), 0,
 					sizeManager.rightMargin, sizeManager.screenHeight);
 		renderer.end();
-		Pools.free(renderer);
 	}
 
 	@Override
@@ -760,20 +772,24 @@ public final class GDXGame extends Game<Color> {
 				.sequence(Actions.moveTo(ix, iy + (inventoryPanel.getHeight() / 2), duration), recall)));
 	}
 
-	private void putMarginsWithinStage(/* @Nullable */ ShapeRenderer sr) {
-		final ShapeRenderer renderer = Pools.obtain(ShapeRenderer.class);
+	private void putMarginsWithinStage() {
+		if (renderer == null)
+			renderer = new ShapeRenderer();
+		final boolean drawing = renderer.isDrawing();
+		if (!drawing)
+			renderer.begin(ShapeType.Filled);
 		renderer.setColor(colorCenter.get(30, 30, 30));
-		renderer.begin(ShapeType.Filled);
 		if (0 < sizeManager.statusPanelMapMarginHeight)
 			renderer.rect(0, (sizeManager.getMapBottomLeft().y - sizeManager.statusPanelMapMarginHeight) + 1,
 					sizeManager.screenWidth, sizeManager.statusPanelMapMarginHeight);
 		if (0 < sizeManager.mapInfoPanelMarginHeight) {
 			final Coord bl = sizeManager.getInfoPanelBottomLeft();
-			renderer.rect(0, bl.y - sizeManager.mapInfoPanelMarginHeight, sizeManager.screenWidth,
+			renderer.rect(0, (bl.y - sizeManager.mapInfoPanelMarginHeight) + 1, sizeManager.screenWidth,
 					sizeManager.mapInfoPanelMarginHeight);
 		}
-		renderer.end();
-		Pools.free(renderer);
+		if (!drawing)
+			/* I started it, I end it */
+			renderer.end();
 	}
 
 	@Override
@@ -827,8 +843,8 @@ public final class GDXGame extends Game<Color> {
 		}
 
 		{
-			inventoryPanel.setPosition(sizeManager.getInventoryBottomLeft(true),
-					sizeManager.getInventoryBottomLeft(false));
+			final Coord ipbl = sizeManager.getInventoryBottomLeft();
+			inventoryPanel.setPosition(ipbl.x, ipbl.y);
 			stage.addActor(inventoryPanel);
 		}
 
@@ -838,6 +854,9 @@ public final class GDXGame extends Game<Color> {
 			 * should not matter
 			 */
 			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
+			/* The +1 was added when introducing the PermanentInventoryPanel.
+			 * Without it, the info
+			 */
 			infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
 
 			infoPanel.setMapListener(hip.getDelegate());

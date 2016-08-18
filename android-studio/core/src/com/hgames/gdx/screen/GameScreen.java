@@ -101,6 +101,7 @@ public class GameScreen extends AbstractScreen<Color> {
 	@Override
 	public void dispose() {
 		if (!disposed) {
+			game.dispose();
 			final IPlatformDependent ipd = getIPlatformDependent();
 			/* Remove handler */
 			ipd.getAchievementsAndHighScoresCenter().setHandler(null);

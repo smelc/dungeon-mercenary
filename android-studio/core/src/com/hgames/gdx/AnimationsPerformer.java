@@ -90,7 +90,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			public void run() {
 				gdxAnimations.remove(a);
 				stage.getActors().removeValue(a, true);
-				/* So that the actors disappears */
+				/* So that the actor disappears */
 				Gdx.graphics.requestRendering();
 			}
 		}));
