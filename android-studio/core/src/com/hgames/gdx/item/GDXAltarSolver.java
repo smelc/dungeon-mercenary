@@ -329,6 +329,8 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 			final Inventory inventory = ae.getInventory();
 			if (inventory != null) {
 				for (IWeapon w : inventory.getWeapons()) {
+					if (w == null)
+						continue;
 					final IRunics runics = w.getRunics();
 					if (runics != null && runics.hasPositiveRunic())
 						eligibles.add(w);

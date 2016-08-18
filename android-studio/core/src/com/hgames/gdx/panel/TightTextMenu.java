@@ -10,7 +10,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.BitmapFont.BitmapFontData;
-import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
@@ -137,11 +136,10 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
 				float hauteur = height - font.getDescent();
 				final float destx = tx;
 				int i = 0;
-				final BitmapFontCache cache = font.getCache();
 				for (IColoredString<T> button : buttons) {
-					cache.clear();
 					final String toDisplay = applyMarkup(present(button, i));
 					final int alignment = getAlignment(i);
+					// TODO smelC Use glyph = Pools.obtain(GlyphLayout.class) ?
 					final GlyphLayout glyph = new GlyphLayout();
 					final float desty = hauteur + yscroll;
 					glyph.setText(font, toDisplay, 0, toDisplay.length(), defaultTextColor, twidth, alignment,

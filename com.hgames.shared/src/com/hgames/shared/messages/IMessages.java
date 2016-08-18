@@ -116,6 +116,8 @@ public interface IMessages {
 
 	public String health();
 
+	public String inventory();
+
 	public String boostHeader();
 
 	public String attack();

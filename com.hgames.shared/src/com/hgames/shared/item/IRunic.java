@@ -1,5 +1,7 @@
 package com.hgames.shared.item;
 
+import java.util.EnumMap;
+
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -142,7 +144,13 @@ public interface IRunic extends Item {
 
 		public static final RunicKind[] NON_VANILLAS;
 
+		private static final EnumMap<RunicKind, IRunic> RUNICS = new EnumMap<RunicKind, IRunic>(
+				RunicKind.class);
+
 		static {
+			for (RunicKind rk : RunicKind.values())
+				RUNICS.put(rk, new IRunic.Impl(1, rk));
+
 			final RunicKind[] rks = RunicKind.values();
 			NON_VANILLAS = new RunicKind[rks.length - 1];
 			int i = 0;
@@ -167,6 +175,10 @@ public interface IRunic extends Item {
 			}
 			assert result <= 100;
 			return result;
+		}
+
+		public static IRunic getReadOnlyLevel1(RunicKind rk) {
+			return RUNICS.get(rk);
 		}
 
 		/**

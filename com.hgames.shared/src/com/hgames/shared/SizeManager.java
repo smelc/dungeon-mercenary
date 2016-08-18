@@ -127,7 +127,8 @@ public class SizeManager implements Serializable {
 						+ getInfoPanelVerticallCells() + "+" + getStatusPanelVerticalCells()
 						+ " (number of vertical map cells + info panel height + status panel height)";
 
-		assert leftMargin + (getVisibleHorizontalCellsOfMap() * cellWidth) + rightMargin == screenWidth;
+		assert leftMargin + ((getVisibleHorizontalCellsOfMap() + getInventoryWidth()) * cellWidth)
+				+ rightMargin == screenWidth;
 		assert botMargin + statusPanelMapMarginHeight
 				+ ((getVisibleVerticalCellsOfMap() + getInfoPanelVerticallCells()
 						+ getStatusPanelVerticalCells()) * cellHeight)
@@ -151,15 +152,15 @@ public class SizeManager implements Serializable {
 	 *         now.
 	 */
 	public int getVisibleHorizontalCellsOfMap() {
-		return Math.min(getFullScreenHorizontalCells(), MAP_WIDTH);
+		return Math.max(0, Math.min(getFullScreenHorizontalCells() - getInventoryWidth(), MAP_WIDTH));
 	}
 
 	/**
 	 * @return The map's bottom left location, in pixels. Margin aware.
 	 */
 	public Coord getMapBottomLeft() {
-		return Coord.get(leftMargin, botMargin).translate(0,
-				(getStatusPanelVerticalCells() * cellHeight) + statusPanelMapMarginHeight);
+		return Coord.get(leftMargin,
+				botMargin + (getStatusPanelVerticalCells() * cellHeight) + statusPanelMapMarginHeight);
 	}
 
 	/**
@@ -256,7 +257,7 @@ public class SizeManager implements Serializable {
 	 * @return The number of cells that UI elements span.
 	 */
 	public int getAllElementsHorizontalCells() {
-		return getStatusPanelHorizontalCells();
+		return getVisibleHorizontalCellsOfMap() + getInventoryWidth();
 	}
 
 	/**
@@ -277,6 +278,58 @@ public class SizeManager implements Serializable {
 
 	public int getStatusPanelMapMarginHeight() {
 		return statusPanelMapMarginHeight;
+	}
+
+	/**
+	 * @return The width of the inventory, in number of map cells.
+	 */
+	public int getInventoryWidth() {
+		final int nb = getFullScreenHorizontalCells();
+		if (nb <= 4)
+			return 1;
+		else if (nb <= 8)
+			return 2;
+		else if (nb <= 12)
+			return 3;
+		else if (nb <= 16)
+			return 4;
+		else
+			return 5;
+	}
+
+	/**
+	 * @return The height of the inventory, in number of map cells.
+	 */
+	public int getInventoryHeight() {
+		return getVisibleVerticalCellsOfMap();
+	}
+
+	/**
+	 * @return The width of the inventory, in pixels. Recall that the inventory
+	 *         has no margin.
+	 */
+	public int getInventoryPixelsWidth() {
+		return getInventoryWidth() * cellWidth;
+	}
+
+	/**
+	 * @return The height of the inventory, in pixels. Recall that the inventory
+	 *         has no margin.
+	 */
+	public int getInventoryPixelsHeight() {
+		return getInventoryHeight() * cellHeight;
+	}
+
+	public int getInventoryBottomLeft(boolean xOrY) {
+		if (xOrY) {
+			return leftMargin + (getVisibleHorizontalCellsOfMap() * cellWidth);
+		} else {
+			return botMargin + (getStatusPanelVerticalCells() * cellHeight);
+		}
+	}
+
+	public Coord getInventoryBottomLeft() {
+		return Coord.get(getInventoryBottomLeft(true), getInventoryBottomLeft(false));
 	}
 
 	public Coord getPixelsCenter() {

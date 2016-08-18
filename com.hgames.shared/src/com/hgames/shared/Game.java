@@ -993,6 +993,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 */
 	protected abstract void buildInfoPanel();
 
+	protected abstract void buildPermanentInventoryPanel();
+
 	protected abstract IStatusPanel buildStatusPanel(int width, int height);
 
 	protected abstract IEvent buildPlayerTurnEvent(IAnimateElement player);
@@ -1019,6 +1021,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		this.statusPanel = buildStatusPanel(sizeManager.getStatusPanelHorizontalCells(),
 				sizeManager.getStatusPanelVerticalCells());
 		statusPanel.putPlayerPart();
+		buildPermanentInventoryPanel();
 	}
 
 	/**

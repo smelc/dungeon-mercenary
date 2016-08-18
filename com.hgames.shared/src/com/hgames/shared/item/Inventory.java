@@ -27,15 +27,15 @@ import squidpony.panel.IColoredString;
 public class Inventory implements Serializable {
 
 	/** The weapons. The wielded ones (if any) are in there. */
-	protected IWeapon[] weapons;
+	protected final IWeapon[] weapons;
 
 	/** The armors. The worn one (if any) is in there. */
-	protected IArmor[] armors;
+	protected final IArmor[] armors;
 
 	/** The shields. The equipped one (if any) is in there. */
-	protected Shield[] shields;
+	protected final Shield[] shields;
 
-	protected Bomb[] bombs;
+	protected final Bomb[] bombs;
 
 	protected final int maxNbPotions;
 
@@ -84,6 +84,10 @@ public class Inventory implements Serializable {
 	 *            The maximum number of bombs that this inventory accepts.
 	 */
 	public Inventory(int nbWeapons, int nbArmors, int nbShields, int nbPotions, int nbBombs, int nbRunics) {
+		/*
+		 * If a kind of item is added, SizeManager::getInventoryPanelWidth
+		 * should likely be updated.
+		 */
 		this.weapons = new IWeapon[nbWeapons];
 		this.armors = new IArmor[nbArmors];
 		this.shields = new Shield[nbShields];
@@ -119,15 +123,30 @@ public class Inventory implements Serializable {
 	}
 
 	/**
-	 * @return All weapons in {@code this}.
+	 * @return All weapons in {@code this}. Can contain null.
 	 */
-	public List<IWeapon> getWeapons() {
-		final List<IWeapon> result = new ArrayList<>();
-		for (IWeapon w : weapons) {
-			if (w != null)
-				result.add(w);
-		}
-		return result;
+	public IWeapon[] getWeapons() {
+		return weapons;
+	}
+
+	public IArmor[] getArmors() {
+		return armors;
+	}
+
+	public Shield[] getShields() {
+		return shields;
+	}
+
+	public Bomb[] getBombs() {
+		return bombs;
+	}
+
+	public /* @Nullable */ EnumMap<PotionKind, Integer> getPotions() {
+		return potions;
+	}
+
+	public /* @Nullable */ EnumMap<RunicKind, Integer> getRunics() {
+		return runics;
 	}
 
 	public List<ItemWithRunics> getEquippedItems() {

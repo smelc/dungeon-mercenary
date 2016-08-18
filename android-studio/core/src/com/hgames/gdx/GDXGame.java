@@ -19,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.utils.Pools;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.actor.ConcreteHButton;
 import com.hgames.gdx.actor.HButton;
@@ -26,6 +27,7 @@ import com.hgames.gdx.input.GameGestureListener;
 import com.hgames.gdx.input.HInputListener;
 import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.panel.HTextPanel;
+import com.hgames.gdx.panel.PermanentInventoryPanel;
 import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.gdx.panel.TightTextMenu;
 import com.hgames.gdx.screen.GameScreen;
@@ -97,11 +99,13 @@ public final class GDXGame extends Game<Color> {
 
 	protected Group mapGroup;
 
-	/** The panel backing the info area */
-	protected/* @Nullable */InfoPanel<Color> infoPanel;
-
 	@SuppressWarnings("hiding")
 	protected/* @Nullable */StatusPanel<Color> statusPanel;
+
+	protected /* @Nullable */PermanentInventoryPanel inventoryPanel;
+
+	/** The panel backing the info area */
+	protected/* @Nullable */InfoPanel<Color> infoPanel;
 
 	public InputProcessor inputProcessor;
 
@@ -615,6 +619,18 @@ public final class GDXGame extends Game<Color> {
 		throw Utils.newUnmatchedISE(sfu);
 	}
 
+	public HPanelBuilder getPanelBuilder() {
+		if (gameScreen == null) {
+			/*
+			 * Should not happen, but harmless (it's just that we aren't using
+			 * the AssetManager).
+			 */
+			Global.errLog(SquidTags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
+			return new HPanelBuilder(colorCenter, null);
+		} else
+			return gameScreen.getPanelBuilder();
+	}
+
 	@Override
 	public void requestRendering() {
 		Gdx.graphics.requestRendering();
@@ -674,6 +690,11 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
+	protected void buildPermanentInventoryPanel() {
+		inventoryPanel = new PermanentInventoryPanel(this, getPlayers(false).get(0));
+	}
+
+	@Override
 	protected IStatusPanel buildStatusPanel(int width, int height) {
 		statusPanel = new StatusPanel.Concrete(this, getPlayers(false).get(0));
 		return statusPanel;
@@ -691,7 +712,9 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	protected void putMargins() {
-		final ShapeRenderer renderer = createMarginsRenderer();
+		final ShapeRenderer renderer = Pools.obtain(ShapeRenderer.class);
+		renderer.setColor(Global.DEBUG ? colorCenter.get(30, 30, 30) : colorCenter.getBlack());
+		renderer.begin(ShapeType.Filled);
 		if (0 < sizeManager.botMargin)
 			renderer.rect(0, 0, sizeManager.screenWidth, sizeManager.botMargin);
 		putMarginsWithinStage(renderer);
@@ -703,12 +726,10 @@ public final class GDXGame extends Game<Color> {
 		if (0 < sizeManager.leftMargin)
 			renderer.rect(0, 0, sizeManager.leftMargin, sizeManager.screenHeight);
 		if (0 < sizeManager.rightMargin)
-			renderer.rect(
-					sizeManager.leftMargin
-							+ (sizeManager.getVisibleHorizontalCellsOfMap() * sizeManager.cellWidth),
-					0, sizeManager.rightMargin, sizeManager.screenHeight);
+			renderer.rect(sizeManager.leftMargin + sizeManager.getAllElementsPixelsWidth(), 0,
+					sizeManager.rightMargin, sizeManager.screenHeight);
 		renderer.end();
-		renderer.dispose();
+		Pools.free(renderer);
 	}
 
 	@Override
@@ -716,15 +737,10 @@ public final class GDXGame extends Game<Color> {
 		return perlinCounter;
 	}
 
-	private ShapeRenderer createMarginsRenderer() {
-		final ShapeRenderer renderer = new ShapeRenderer();
-		renderer.begin(ShapeType.Filled);
-		renderer.setColor(Global.DEBUG ? colorCenter.get(30, 30, 30) : colorCenter.getBlack());
-		return renderer;
-	}
-
 	private void putMarginsWithinStage(/* @Nullable */ ShapeRenderer sr) {
-		final ShapeRenderer renderer = sr == null ? createMarginsRenderer() : sr;
+		final ShapeRenderer renderer = Pools.obtain(ShapeRenderer.class);
+		renderer.setColor(colorCenter.get(30, 30, 30));
+		renderer.begin(ShapeType.Filled);
 		if (0 < sizeManager.statusPanelMapMarginHeight)
 			renderer.rect(0, (sizeManager.getMapBottomLeft().y - sizeManager.statusPanelMapMarginHeight) + 1,
 					sizeManager.screenWidth, sizeManager.statusPanelMapMarginHeight);
@@ -733,11 +749,8 @@ public final class GDXGame extends Game<Color> {
 			renderer.rect(0, bl.y - sizeManager.mapInfoPanelMarginHeight, sizeManager.screenWidth,
 					sizeManager.mapInfoPanelMarginHeight);
 		}
-		if (sr == null) {
-			/* The renderer was created by this method */
-			renderer.end();
-			renderer.dispose();
-		}
+		renderer.end();
+		Pools.free(renderer);
 	}
 
 	@Override
@@ -787,6 +800,12 @@ public final class GDXGame extends Game<Color> {
 		}
 
 		{
+			inventoryPanel.setPosition(sizeManager.getInventoryBottomLeft(true),
+					sizeManager.getInventoryBottomLeft(false));
+			stage.addActor(inventoryPanel);
+		}
+
+		{
 			/*
 			 * Done last, to be consistent with toggleThrowMode; even if it
 			 * should not matter
@@ -811,18 +830,6 @@ public final class GDXGame extends Game<Color> {
 				break;
 			}
 		}
-	}
-
-	private HPanelBuilder getPanelBuilder() {
-		if (gameScreen == null) {
-			/*
-			 * Should not happen, but harmless (it's just that we aren't using
-			 * the AssetManager).
-			 */
-			Global.errLog(SquidTags.LAYOUT, "Unexpected state in GDXGame#getPanelBuilder, recovering...");
-			return new HPanelBuilder(colorCenter, null);
-		} else
-			return gameScreen.getPanelBuilder();
 	}
 
 	private static Stage buildStage() {

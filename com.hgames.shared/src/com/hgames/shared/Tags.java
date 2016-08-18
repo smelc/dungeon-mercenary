@@ -25,7 +25,11 @@ public class Tags {
 
 	public static final String INPUT = "input";
 
+	public static final String INVENTORY = "inventory";
+
 	public static final String LIFE_CYCLE = "lifecycle";
+
+	public static final String MEMORY = "memory";
 
 	public static final String MENUS = "menus";
 

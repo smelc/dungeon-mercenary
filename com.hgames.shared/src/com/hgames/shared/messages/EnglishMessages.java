@@ -674,6 +674,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String inventory() {
+		return "Inventory";
+	}
+
+	@Override
 	public String youWield(IWeapon item, boolean rightHand) {
 		String result = "You wield the " + en_presentWeaponKind(item.getWeaponKind());
 		if (!rightHand)
