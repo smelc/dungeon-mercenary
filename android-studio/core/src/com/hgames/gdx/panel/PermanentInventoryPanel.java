@@ -70,10 +70,10 @@ public class PermanentInventoryPanel extends Actor {
 	};
 
 	/**
-	 * An object shared for subsequent invocations of
-	 * {@link #draw(Batch, float)}.
+	 * The columns that are displayed. This list has a fixed size of
+	 * {@link #cellsWidth}, but the size of inner lists can vary.
 	 */
-	private final List<ToDraw> column = new ArrayList<ToDraw>(8);
+	private final List<List<ToDraw>> columns;
 
 	private final /* Nullable */ Color equippedColor;
 
@@ -103,6 +103,9 @@ public class PermanentInventoryPanel extends Actor {
 		this.equippedColor = null; // game.getColorCenter().getShortcutColor();
 
 		this.showTitle = 1 < this.cellsHeight;
+		this.columns = new ArrayList<List<ToDraw>>(cellsWidth);
+		for (int i = 0; i < cellsWidth; i++)
+			this.columns.add(new ArrayList<ToDraw>(cellsHeight));
 
 		font.getData().markupEnabled |= true;
 	}
@@ -122,94 +125,81 @@ public class PermanentInventoryPanel extends Actor {
 			Pools.free(glyph);
 		}
 
+		clearColumns();
+
+		int y = 0;
+
 		if (cellsWidth == 1) {
 			/* Display everything on one column */
-			clearColumn();
-			addEquippedToColumn();
-			addToColumn(ItemKind.WEAPON);
-			addToColumn(ItemKind.ARMOR);
-			addToColumn(ItemKind.SHIELD);
-			addToColumn(ItemKind.RUNIC);
-			addToColumn(ItemKind.POTION);
-			addToColumn(ItemKind.BOMB);
-			pdraw(batch, 0);
+			addEquippedToColumn(y);
+			addToColumn(y, ItemKind.WEAPON);
+			addToColumn(y, ItemKind.ARMOR);
+			addToColumn(y, ItemKind.SHIELD);
+			addToColumn(y, ItemKind.RUNIC);
+			addToColumn(y, ItemKind.POTION);
+			addToColumn(y, ItemKind.BOMB);
 		} else if (cellsWidth == 2) {
 			/*
 			 * column #1: equipped stuff, then weapons, then armors, then shield
 			 */
 			/* column #2: runics, potions, bombs */
-			clearColumn();
-			addEquippedToColumn();
-			addToColumn(ItemKind.WEAPON);
-			addToColumn(ItemKind.ARMOR);
-			addToColumn(ItemKind.SHIELD);
-			pdraw(batch, 0);
-			clearColumn();
-			addToColumn(ItemKind.RUNIC);
-			addToColumn(ItemKind.POTION);
-			addToColumn(ItemKind.BOMB);
-			pdraw(batch, 1);
+			addEquippedToColumn(y);
+			addToColumn(y, ItemKind.WEAPON);
+			addToColumn(y, ItemKind.ARMOR);
+			addToColumn(y, ItemKind.SHIELD);
+			y++;
+			addToColumn(y, ItemKind.RUNIC);
+			addToColumn(y, ItemKind.POTION);
+			addToColumn(y, ItemKind.BOMB);
 		} else if (cellsWidth == 3) {
 			/* column #1: equipped stuff, then weapons */
 			/* column #2: armors, then shield */
 			/* column #3: runics, potions, bombs */
-			clearColumn();
-			addEquippedToColumn();
-			addToColumn(ItemKind.WEAPON);
-			pdraw(batch, 0);
-			clearColumn();
-			addToColumn(ItemKind.ARMOR);
-			addToColumn(ItemKind.SHIELD);
-			pdraw(batch, 1);
-			clearColumn();
-			addToColumn(ItemKind.RUNIC);
-			addToColumn(ItemKind.POTION);
-			addToColumn(ItemKind.BOMB);
-			pdraw(batch, 2);
+			addEquippedToColumn(y);
+			addToColumn(y, ItemKind.WEAPON);
+			y++;
+			addToColumn(y, ItemKind.ARMOR);
+			addToColumn(y, ItemKind.SHIELD);
+			y++;
+			addToColumn(y, ItemKind.RUNIC);
+			addToColumn(y, ItemKind.POTION);
+			addToColumn(y, ItemKind.BOMB);
 		} else if (cellsWidth == 4) {
 			/* column #1: equipped stuff, then weapons */
 			/* column #2: armors, then shield */
 			/* column #3: runics, potions */
 			/* column #4: bombs */
-			clearColumn();
-			addEquippedToColumn();
-			addToColumn(ItemKind.WEAPON);
-			pdraw(batch, 0);
-			clearColumn();
-			addToColumn(ItemKind.ARMOR);
-			addToColumn(ItemKind.SHIELD);
-			pdraw(batch, 1);
-			clearColumn();
-			addToColumn(ItemKind.RUNIC);
-			addToColumn(ItemKind.POTION);
-			pdraw(batch, 2);
-			clearColumn();
-			addToColumn(ItemKind.BOMB);
-			pdraw(batch, 3);
+			addEquippedToColumn(y);
+			addToColumn(y, ItemKind.WEAPON);
+			y++;
+			addToColumn(y, ItemKind.ARMOR);
+			addToColumn(y, ItemKind.SHIELD);
+			y++;
+			addToColumn(y, ItemKind.RUNIC);
+			addToColumn(y, ItemKind.POTION);
+			y++;
+			addToColumn(y, ItemKind.BOMB);
 		} else {
 			/* column #1: equipped stuff, then weapons */
 			/* column #2: armors, then shield */
 			/* column #3: runics */
 			/* column #4: potions */
 			/* column #5: bombs */
-			clearColumn();
-			addEquippedToColumn();
-			addToColumn(ItemKind.WEAPON);
-			pdraw(batch, 0);
-			clearColumn();
-			addToColumn(ItemKind.ARMOR);
-			addToColumn(ItemKind.SHIELD);
-			pdraw(batch, 1);
-			clearColumn();
-			addToColumn(ItemKind.RUNIC);
-			pdraw(batch, 2);
-			clearColumn();
-			addToColumn(ItemKind.POTION);
-			pdraw(batch, 3);
-			clearColumn();
-			addToColumn(ItemKind.BOMB);
-			pdraw(batch, 4);
+			addEquippedToColumn(0);
+			addToColumn(y, ItemKind.WEAPON);
+			y++;
+			addToColumn(y, ItemKind.ARMOR);
+			addToColumn(y, ItemKind.SHIELD);
+			y++;
+			addToColumn(y, ItemKind.RUNIC);
+			y++;
+			addToColumn(y, ItemKind.POTION);
+			y++;
+			addToColumn(y, ItemKind.BOMB);
 		}
+
+		for (int i = 0; i < y + 1; i++)
+			pdraw(batch, i);
 	}
 
 	/**
@@ -217,11 +207,7 @@ public class PermanentInventoryPanel extends Actor {
 	 * 
 	 * @return Whether the column can still accept something.
 	 */
-	private boolean addToColumn(ItemKind kind) {
-		if (cellsHeight <= column.size())
-			/* Cannot do more */
-			return false;
-
+	private boolean addToColumn(int idx, ItemKind kind) {
 		final Inventory inventory = element.getInventory();
 		switch (kind) {
 		case ARMOR: {
@@ -232,7 +218,7 @@ public class PermanentInventoryPanel extends Actor {
 				if (a == null)
 					continue;
 				if (armors[i] != worn) {
-					if (!addToColumn(a, false))
+					if (!addToColumn(idx, a, false))
 						return false;
 				}
 			}
@@ -244,7 +230,7 @@ public class PermanentInventoryPanel extends Actor {
 				final Bomb b = bombs[i];
 				if (b == null)
 					continue;
-				if (!addToColumn(b, false))
+				if (!addToColumn(idx, b, false))
 					return false;
 			}
 			return true;
@@ -259,7 +245,7 @@ public class PermanentInventoryPanel extends Actor {
 				if (nb == null || nb == 0)
 					continue;
 				for (int i = 0; i < nb; i++) {
-					if (!addToColumn(Potions.getReadOnly(pk), false))
+					if (!addToColumn(idx, Potions.getReadOnly(pk), false))
 						return false;
 				}
 			}
@@ -275,7 +261,7 @@ public class PermanentInventoryPanel extends Actor {
 				if (nb == null || nb == 0)
 					continue;
 				for (int i = 0; i < nb; i++) {
-					if (!addToColumn(IRunic.Util.getReadOnlyLevel1(pk), false))
+					if (!addToColumn(idx, IRunic.Util.getReadOnlyLevel1(pk), false))
 						return false;
 				}
 			}
@@ -289,7 +275,7 @@ public class PermanentInventoryPanel extends Actor {
 				if (s == null)
 					continue;
 				if (shields[i] != firstHand) {
-					if (!addToColumn(s, false))
+					if (!addToColumn(idx, s, false))
 						return false;
 				}
 			}
@@ -304,7 +290,7 @@ public class PermanentInventoryPanel extends Actor {
 				if (w == null)
 					continue;
 				if (weapons[i] != firstHand && weapons[i] != secondHand) {
-					if (!addToColumn(w, false))
+					if (!addToColumn(idx, w, false))
 						return false;
 				}
 			}
@@ -318,13 +304,13 @@ public class PermanentInventoryPanel extends Actor {
 	 * @return Whether the column can still accept something, if something was
 	 *         put.
 	 */
-	private boolean addEquippedToColumn() {
+	private boolean addEquippedToColumn(int idx) {
 		final Inventory inventory = element.getInventory();
-		if (!addToColumn(inventory.getFirstHand(), true))
+		if (!addToColumn(idx, inventory.getFirstHand(), true))
 			return false;
-		if (!addToColumn(inventory.getSecondHand(), true))
+		if (!addToColumn(idx, inventory.getSecondHand(), true))
 			return false;
-		if (!addToColumn(inventory.getWornArmor(), true))
+		if (!addToColumn(idx, inventory.getWornArmor(), true))
 			return false;
 		return true;
 	}
@@ -336,30 +322,36 @@ public class PermanentInventoryPanel extends Actor {
 	 * @return Whether the column can still accept something, if something was
 	 *         put.
 	 */
-	private boolean addToColumn(/* @Nullable */ Item i, boolean equipped) {
+	private boolean addToColumn(int idx, /* @Nullable */ Item i, boolean equipped) {
 		if (i == null)
 			return true;
 		else {
 			final ToDraw td = pool.obtain();
 			td.item = i;
 			td.equipped = equipped;
+			final List<ToDraw> column = columns.get(idx);
 			column.add(td);
-			return column.size() < cellsHeight - (showTitle ? 1 : 0);
+			return column.size() < getColumnHeight();
 		}
 	}
 
-	private void clearColumn() {
-		final int bound = column.size();
-		for (int i = 0; i < bound; i++) {
-			final ToDraw td = column.get(i);
-			if (td != null)
-				pool.free(td);
+	private void clearColumns() {
+		final int xbound = columns.size();
+		for (int x = 0; x < xbound; x++) {
+			final List<ToDraw> inner = columns.get(x);
+			final int ybound = inner.size();
+			for (int y = 0; y < ybound; y++) {
+				final ToDraw td = inner.get(y);
+				if (td != null) {
+					pool.free(td);
+				}
+			}
+			inner.clear();
 		}
-		column.clear();
 	}
 
 	/**
-	 * Display the content of {@link #column}.
+	 * Display the content of {@code columns[index]}.
 	 * 
 	 * @param batch
 	 * @param index
@@ -367,6 +359,7 @@ public class PermanentInventoryPanel extends Actor {
 	 */
 	/* This name, to avoid overloading with the public draw */
 	private void pdraw(Batch batch, int index) {
+		final List<ToDraw> column = columns.get(index);
 		final int nbi = column.size();
 		final SizeManager szm = game.getSizeManager();
 		float y = getY() + (pixelsHeight - szm.cellHeight);
@@ -393,6 +386,10 @@ public class PermanentInventoryPanel extends Actor {
 			// Useless, the call in clearColumn suffices
 			// pool.free(toDraw);
 		}
+	}
+
+	private int getColumnHeight() {
+		return cellsHeight - (showTitle ? 1 : 0);
 	}
 
 	/**
