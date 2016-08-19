@@ -57,24 +57,23 @@ public class HighScoresScreen extends AbstractScreen<Color> {
 			return;
 		}
 
-		final VerticalGroup all = new VerticalGroup();
+		/* Contains the title and 'allHS' */
+		final VerticalGroup topLevel = new VerticalGroup();
+		final VerticalGroup allHS = new VerticalGroup();
 
 		final BitmapFont titleFont = getTitleFont();
 		final BitmapFont textFont = getTextFont();
 		textFont.getData().markupEnabled |= true;
 
-		scrollPane = new ScrollPane(all);
+		scrollPane = new ScrollPane(topLevel);
 		ConcreteTextPanel.installScrollPaneStyle(getAssetManager(), scrollPane, sizeManager.cellWidth,
 				sizeManager.cellHeight);
 
 		// Code copied from AchievementsScreen
 		final float borderSize = sizeManager.cellHeight / 3;
-		all.padTop((borderSize * 2) + 4);
-		all.space((borderSize * 2) + 4);
-		all.padBottom(borderSize);
+		topLevel.padBottom(borderSize);
 
 		final float externalWidth = Math.max(0, sizeManager.screenWidth - (borderSize * 2));
-		final float internalWidth = externalWidth;
 
 		// final float textDescent = textFont.getDescent();
 
@@ -85,7 +84,8 @@ public class HighScoresScreen extends AbstractScreen<Color> {
 		/* The title */
 		final Label diffTitle = new Label(global.messages.highScores(),
 				new Label.LabelStyle(titleFont, highlight));
-		all.addActor(diffTitle);
+		topLevel.addActor(diffTitle);
+		topLevel.addActor(allHS);
 
 		/* High scores */
 		final List<HighScore> highScores = scores == null ? Collections.<HighScore> emptyList()
@@ -93,18 +93,17 @@ public class HighScoresScreen extends AbstractScreen<Color> {
 		if (highScores == null || highScores.isEmpty()) {
 			final Label noHS = new Label(global.messages.youDontHaveAnyHighScoreYet(),
 					new Label.LabelStyle(textFont, white));
-			// noHS.setWidth(internalWidth - (borderSize * 2));
-			all.addActor(noHS);
+			allHS.addActor(noHS);
 		} else {
 			for (HighScore highScore : highScores) {
 				final Actor a = toActor(textFont, highScore, white, highlight);
-				// a.setWidth(internalWidth - (borderSize * 2));
-				all.addActor(a);
+				allHS.addActor(a);
 			}
 		}
 
-		all.left();
-		all.setWidth(internalWidth);
+		topLevel.left();
+		topLevel.space(borderSize * 2);
+		allHS.left();
 
 		/* 'max' is a defense */
 		scrollPane.setSize(externalWidth, sizeManager.screenHeight);
