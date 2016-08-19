@@ -979,7 +979,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected abstract void increasePerlinCounter(float delta);
 
-	protected abstract void flyToInventory(Level<?> current, Coord src, String sym, T color);
+	protected abstract void flyToInventory(Level<?> current, Coord src, Item item);
 
 	/**
 	 * Rewrites the requested parts of the status panel.
@@ -1176,10 +1176,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			if (!monster.isPlayer() && !monster.isDead())
 				scheduler.schedule(new MonsterTurnEvent<T>(this, monster));
 		}
-	}
-
-	private void flyToInventory(Level<?> current, Coord src, Item item) {
-		flyToInventory(current, src, String.valueOf(item.toDraw()), colorCenter.getColor(item));
 	}
 
 	private ISquidPanel<T> buildMapPanel(MapPanels.Kind k) {

@@ -33,12 +33,14 @@ import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.ItemWithRunics;
+import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Potions;
 import com.hgames.shared.item.Shield;
 
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
+import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
@@ -62,7 +64,20 @@ public class PermanentInventoryPanel extends Actor {
 	protected final IAnimateElement element;
 
 	/** The font with which to draw items */
-	protected final BitmapFont font;
+	public final BitmapFont font;
+
+	/** An item thats book a cell, but isnt't displayed */
+	/*
+	 * We only support one phantom at a time. It would be too complex otherwise.
+	 */
+	private /* @Nullable */ Item phantom;
+
+	/**
+	 * The phantom's position, computed during
+	 * {@link #draw(Batch, float, boolean)}. It is in terms of
+	 * {@code columns[x][y]}.
+	 */
+	private /* @Nullable */ Coord phantomPosition;
 
 	private final boolean showTitle;
 
@@ -149,10 +164,20 @@ public class PermanentInventoryPanel extends Actor {
 
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
+		draw(batch, parentAlpha, false);
+	}
+
+	/**
+	 * @param batch
+	 *            Can be null if {@code dry} holds.
+	 */
+	private void draw(/* @Nullable */ Batch batch, float parentAlpha, boolean dry) {
 		if (cellsWidth == 0)
 			return;
 
-		if (showTitle) {
+		final Item psave = phantom;
+
+		if (showTitle && !dry) {
 			/* Display title */
 			final GlyphLayout glyph = Pools.obtain(GlyphLayout.class);
 			final String title = game.getGlobal().messages.inventory();
@@ -236,12 +261,35 @@ public class PermanentInventoryPanel extends Actor {
 		}
 
 		for (int i = 0; i < y + 1; i++)
-			pdraw(batch, i);
+			pdraw(batch, i, dry);
 
 		/*
 		 * It is important not to free #columns now, because it is used by
 		 * listeners to know the panel's state.
 		 */
+
+		phantom = psave;
+	}
+
+	/**
+	 * @param item
+	 * @return The phantom's position, in terms of {@code columns[x][y]}; if
+	 *         found.
+	 */
+	public /* @Nullable */ Coord setPhantom(Item item) {
+		phantom = item;
+		if (item == null)
+			return null;
+		draw(null, 1, true);
+		return phantomPosition;
+	}
+
+	public void removePhantom() {
+		phantom = null;
+	}
+
+	public boolean showsTitle() {
+		return showTitle;
 	}
 
 	/**
@@ -421,11 +469,12 @@ public class PermanentInventoryPanel extends Actor {
 	 * Display the content of {@code columns[index]}.
 	 * 
 	 * @param batch
+	 *            Can be null if {@code dry} holds.
 	 * @param index
 	 *            The column index.
 	 */
 	/* This name, to avoid overloading with the public draw */
-	private void pdraw(Batch batch, int index) {
+	private void pdraw(Batch batch, int index, boolean dry) {
 		final List<ToDraw> column = columns.get(index);
 		final int nbi = column.size();
 		final SizeManager szm = game.getSizeManager();
@@ -445,10 +494,19 @@ public class PermanentInventoryPanel extends Actor {
 						true);
 				continue;
 			}
-			final Color color = toDraw.equipped && equippedColor != null ? equippedColor
-					: hcc.getColor(toDraw.item);
-			final String string = MARKUP.getMarkup(color) + toDraw.item.toDraw() + MARKUP.closeMarkup();
-			font.draw(batch, string, x, y);
+			if (isPhantom(toDraw.item)) {
+				/* Will be restored by caller before returning from draw */
+				phantom = null;
+				phantomPosition = Coord.get(index, i);
+			} else {
+				if (!dry) {
+					final Color color = toDraw.equipped && equippedColor != null ? equippedColor
+							: hcc.getColor(toDraw.item);
+					final String string = MARKUP.getMarkup(color) + toDraw.item.toDraw()
+							+ MARKUP.closeMarkup();
+					font.draw(batch, string, x, y);
+				}
+			}
 			y -= szm.cellHeight;
 			// Useless, the call in clearColumn suffices
 			// pool.free(toDraw);
@@ -457,6 +515,31 @@ public class PermanentInventoryPanel extends Actor {
 
 	private int getColumnHeight() {
 		return cellsHeight - (showTitle ? 1 : 0);
+	}
+
+	private boolean isPhantom(Item i) {
+		if (phantom == null)
+			return false;
+		if (i == null)
+			return false;
+
+		final ItemKind iik = i.getItemKind();
+		final ItemKind pik = phantom.getItemKind();
+		if (iik != pik)
+			return false;
+		switch (iik) {
+		case BOMB:
+			return ((Bomb) phantom).getBombKind() == ((Bomb) i).getBombKind();
+		case POTION:
+			return ((Potion) phantom).getPotionKind() == ((Potion) i).getPotionKind();
+		case RUNIC:
+			return ((IRunic) phantom).getRunicKind() == ((IRunic) i).getRunicKind();
+		case ARMOR:
+		case SHIELD:
+		case WEAPON:
+			return i == phantom;
+		}
+		throw Utils.newUnmatchedISE(iik);
 	}
 
 	/**

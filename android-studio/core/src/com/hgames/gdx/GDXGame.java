@@ -45,6 +45,7 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.highscores.HighScore;
+import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemSolver;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
@@ -198,6 +199,13 @@ public final class GDXGame extends Game<Color> {
 		if (hasActiveAnimations()) {
 			menus.act();
 			stage.act();
+			if (gameScreen.isDisposed())
+				/*
+				 * Because this can be disposed from the WinOrLose Fade action,
+				 * this can happen. We should not continue, since the
+				 * ShapeRenderer got disposed.
+				 */
+				return;
 		}
 
 		/* Now the usual business */
@@ -240,6 +248,10 @@ public final class GDXGame extends Game<Color> {
 	 */
 	public void dispose() {
 		renderer.dispose();
+		/*
+		 * Should be useless, but to be safe against using a disposed instance
+		 */
+		renderer = null;
 	}
 
 	public void resume() {
@@ -750,7 +762,8 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	protected void flyToInventory(Level<?> current, Coord src, String str, Color c) {
+	protected void flyToInventory(Level<?> current, Coord src, Item item) {
+		/* else should not happen */
 		if (current == null || stage == null)
 			/* Should not happen */
 			return;
@@ -761,15 +774,44 @@ public final class GDXGame extends Game<Color> {
 		final TextCellFactory tcf = getAlreadyAllocatedTCF();
 		if (tcf == null)
 			return;
-		final Actor a = tcf.makeActor(str, c);
+
+		float destx = -1f;
+		float desty = -1f;
+		{
+			final float ix = inventoryPanel.getX();
+			final float iy = inventoryPanel.getY();
+
+			if (inventoryPanel != null) {
+				final Coord pcoord = inventoryPanel.setPhantom(item);
+				if (pcoord != null) {
+					destx = ix + (pcoord.x * sizeManager.cellWidth);
+					desty = iy + inventoryPanel.getHeight()
+							- ((pcoord.y + 1 + (inventoryPanel.showsTitle() ? 1 : 0))
+									* sizeManager.cellHeight);
+				}
+			}
+			/* else should not happen */
+			if (destx == -1)
+				destx = ix;
+			if (desty == -1)
+				desty = iy + (inventoryPanel.getHeight() / 2);
+		}
+
+		final String str = String.valueOf(item.toDraw());
+		final Actor a = tcf.makeActor(str, colorCenter.getColor(item));
 		a.setPosition(gdxSrc.x, gdxSrc.y);
-		final float ix = inventoryPanel.getX();
-		final float iy = inventoryPanel.getY();
 		final float duration = AnimationsPerformer.DEFAULT_DURATION;
 		stage.addActor(a);
 		final Action recall = animationsPerformer.addGdxAnimated(stage, a, duration);
-		a.addAction(Actions.sequence(Actions
-				.sequence(Actions.moveTo(ix, iy + (inventoryPanel.getHeight() / 2), duration), recall)));
+		a.addAction(Actions.sequence(
+				Actions.moveTo(destx, desty + (inventoryPanel.font.getDescent() / 2), duration),
+				Actions.run(new Runnable() {
+					@Override
+					public void run() {
+						if (inventoryPanel != null)
+							inventoryPanel.removePhantom();
+					}
+				}), recall));
 	}
 
 	private void putMarginsWithinStage() {
@@ -854,9 +896,6 @@ public final class GDXGame extends Game<Color> {
 			 * should not matter
 			 */
 			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
-			/* The +1 was added when introducing the PermanentInventoryPanel.
-			 * Without it, the info
-			 */
 			infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
 
 			infoPanel.setMapListener(hip.getDelegate());
