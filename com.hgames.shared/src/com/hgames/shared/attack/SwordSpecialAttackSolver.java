@@ -29,8 +29,8 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 				doHand(attacker, moption, false));
 	}
 
-	public static <T> /* @Nullable */ ContactAttackSolver<T> build(IGame<T> game, IAnimateElement attacker,
-			Direction moveDir, /* @Nullable */ MoveOption moption) {
+	public static <T> /* @Nullable */ SwordSpecialAttackSolver<T> build(IGame<T> game,
+			IAnimateElement attacker, Direction moveDir, /* @Nullable */ MoveOption moption) {
 		if (moption == null)
 			return null;
 		final Coord attackerCoord = attacker.toCoord();

@@ -469,7 +469,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				 * 'element' is now adjacent to its opponent (which
 				 * ContactAttackSolver needs).
 				 */
-				final ContactAttackSolver<T> cac = SwordSpecialAttackSolver.build(this, element, d, moption);
+				final SwordSpecialAttackSolver<T> cac = SwordSpecialAttackSolver.build(this, element, d,
+						moption);
 				if (cac != null) {
 					cac.solve();
 					resolve(cac, false);

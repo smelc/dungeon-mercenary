@@ -159,7 +159,15 @@ class ContactSpecialAttackSolver<T> {
 			case DAGGER:
 				return cac.attacked.getMonsterKind().hasThroat();
 			case SWORD:
-				return true;
+				/*
+				 * So that the sword special can never trigger from
+				 * "ContactAttackSolver", but only from the
+				 * SwordSpecialAttackSolver. That's this way because the sword
+				 * special attack is handled outside the normal
+				 * "ContactAttackSolver". Without that, it is possible to do the
+				 * sword special attack when adjacent to a monster.
+				 */
+				return cac instanceof SwordSpecialAttackSolver ? true : false;
 			case GREAT_AXE:
 			case HAMMER:
 			case MONSTER_ONLY:
