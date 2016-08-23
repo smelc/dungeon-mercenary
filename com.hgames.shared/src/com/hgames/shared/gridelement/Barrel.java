@@ -16,6 +16,8 @@ public final class Barrel implements BombOrBarrel {
 	protected final Coord position;
 	protected final BombKind bombKind;
 
+	private static final long serialVersionUID = 5897553897239962363L;
+
 	public Barrel(Coord position, BarrelKind barrelKind) {
 		this.position = position;
 		BombKind bk = barrelKind.toBombKind();

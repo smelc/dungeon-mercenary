@@ -21,9 +21,4 @@ public interface IStatusPanel {
 	 */
 	public void putRightPart(List<? extends InRightPartElement> elements);
 
-	/**
-	 * Erases the right-part of the panel.
-	 */
-	public void clearRightPart();
-
 }

@@ -878,8 +878,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	protected void putRightPartInStatusPanel(IAnimateElement player) {
-		statusPanel.clearRightPart();
-
 		@SuppressWarnings("unchecked")
 		final Level<T> current = (Level<T>) player.getLevel();
 		if (current == null)

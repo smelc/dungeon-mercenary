@@ -613,14 +613,8 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String aSpecialStair(int width, boolean arch) {
-		if (arch) {
-			final String trial = "The starting arch";
-			return trial.length() <= width ? trial : "The entry";
-		} else {
-			final String trial = "The dungeon's exit";
-			return trial.length() <= width ? trial : "The exit";
-		}
+	public String aSpecialStair(boolean arch) {
+		return "The dungeon's " + (arch ? "entrance" : "exit");
 	}
 
 	@Override
@@ -1798,9 +1792,9 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String yourLifeIncreasesByFooPourcent(int pourcent) {
+	public String yourHealthIncreasesFooPourcent(int pourcent) {
 		final StringBuilder result = new StringBuilder();
-		result.append("Your life increases by ");
+		result.append("Your health increases by ");
 		result.append(pourcent);
 		result.append("%.");
 		return result.toString();

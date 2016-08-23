@@ -241,14 +241,11 @@ public interface IMessages {
 	public String comesFromTheStair(IAnimateElement ae, boolean down);
 
 	/**
-	 * @param width
-	 *            The number of characters available for display. The returned
-	 *            text should try to be shorter.
 	 * @param arch
 	 *            Whether it's the starting arch or the dungeon's exit.
 	 * @return "The starting arch" or "The dungeon's exit"
 	 */
-	public String aSpecialStair(int width, boolean arch);
+	public String aSpecialStair(boolean arch);
 
 	/**
 	 * @param down
@@ -572,7 +569,7 @@ public interface IMessages {
 
 	public String yourWoundsInstantlyHeal();
 
-	public String yourLifeIncreasesByFooPourcent(int pourcent);
+	public String yourHealthIncreasesFooPourcent(int pourcent);
 
 	/**
 	 * @return The text displayed when a potion of fury is drunk.

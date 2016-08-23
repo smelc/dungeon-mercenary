@@ -100,7 +100,7 @@ public final class GDXGame extends Game<Color> {
 	protected Group mapGroup;
 
 	@SuppressWarnings("hiding")
-	protected/* @Nullable */StatusPanel<Color> statusPanel;
+	protected/* @Nullable */StatusPanel statusPanel;
 
 	protected /* @Nullable */PermanentInventoryPanel inventoryPanel;
 
@@ -237,8 +237,6 @@ public final class GDXGame extends Game<Color> {
 				Global.errLog(Tags.MENUS, "Unrecognized type in GDXGame::render(float): "
 						+ menus.panel.getClass().getSimpleName());
 		}
-
-		statusPanel.drawPowerButton(stage.getBatch());
 
 		putMarginsWithinStage();
 	}
@@ -626,8 +624,6 @@ public final class GDXGame extends Game<Color> {
 			mapFowPanel.setColorCenter(novel);
 		if (infoPanel != null)
 			infoPanel.setColorCenter(novel);
-		if (statusPanel != null)
-			statusPanel.setColorCenter(novel);
 	}
 
 	public BitmapFont getSerifFont(SerifFontUser sfu) {
@@ -720,7 +716,7 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	protected IStatusPanel buildStatusPanel(int width, int height) {
-		statusPanel = new StatusPanel.Concrete(this, getPlayers(false).get(0));
+		statusPanel = new StatusPanel(this, getPlayers(false).get(0));
 		return statusPanel;
 	}
 
@@ -847,9 +843,7 @@ public final class GDXGame extends Game<Color> {
 				|| mapLightsPanelUnderFow.hasActiveAnimations() || mapFowPanel.hasActiveAnimations()
 				|| mapLightsPanel.hasActiveAnimations())
 			return true;
-		if (statusPanel.hasActiveAnimations() || menus.isActing())
-			return true;
-		if (animationsPerformer.isGdxAnimating())
+		if (menus.isActing() || animationsPerformer.isGdxAnimating())
 			return true;
 		return false;
 	}

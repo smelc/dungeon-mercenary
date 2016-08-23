@@ -339,14 +339,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String aSpecialStair(final int width, final boolean arch) {
-		if (arch) {
-			final String trial = "Der Eingang";
-			return trial.length() <= width ? trial : "Eingang";
-		} else {
-			final String trial = "Der Ausgang";
-			return trial.length() <= width ? trial : "Ausgang";
-		}
+	public String aSpecialStair(final boolean arch) {
+		return arch ? "Der Eingang" : "Der Ausgang";
 	}
 
 	@Override
@@ -1434,7 +1428,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String yourLifeIncreasesByFooPourcent(final int percent) {
+	public String yourHealthIncreasesFooPourcent(final int percent) {
 		final StringBuilder result = new StringBuilder();
 		result.append("Deine Gesundheit erhöht sich um ");
 		result.append(percent);

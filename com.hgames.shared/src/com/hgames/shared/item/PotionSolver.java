@@ -129,7 +129,7 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 			final int pourcent = getLifePotionPercentIncrease(ae);
 			ae.setFullHealth(nfh);
 			ae.setHealth(nfh);
-			game.writeInInfoPanel(game.getGlobal().messages.yourLifeIncreasesByFooPourcent(pourcent), null);
+			game.writeInInfoPanel(game.getGlobal().messages.yourHealthIncreasesFooPourcent(pourcent), null);
 			boolean updateAll = false;
 			for (TemporaryEffectKind tek : TemporaryEffectKind.values()) {
 				final Attributes attrs = ae.getAttributes();

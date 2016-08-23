@@ -1,7 +1,6 @@
 package com.hgames.shared.persistent;
 
 import com.hgames.shared.Platform;
-import com.hgames.shared.highscores.HighScores;
 
 /**
  * @author smelC

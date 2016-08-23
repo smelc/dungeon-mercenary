@@ -40,6 +40,8 @@ public interface IAttacker extends Positioned, Serializable {
 		protected final Team t;
 		protected final AttackerKind k;
 
+		private static final long serialVersionUID = -6853573114086399893L;
+
 		public Impl(Coord c, Team t, AttackerKind k) {
 			this.c = c;
 			this.t = t;
