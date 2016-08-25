@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar.AltarKind;
+import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.IArmor;
@@ -32,11 +34,16 @@ import squidpony.panel.IColoredString;
 public interface IDescriptions {
 
 	/**
-	 * @param ae
 	 * @param ak
-	 * @return THe descriptions of {@code ak}.
+	 * @return The description of {@code ak}.
 	 */
-	public List<IColoredString<IColor>> describe(IAnimateElement ae, AltarKind ak);
+	public List<IColoredString<IColor>> describe(AltarKind ak);
+
+	/**
+	 * @param forge
+	 * @return The descriptions of {@code forge}.
+	 */
+	public <T> List<IColoredString<T>> describe(HColorCenter<T> hcc, Forge forge);
 
 	/**
 	 * @param ae

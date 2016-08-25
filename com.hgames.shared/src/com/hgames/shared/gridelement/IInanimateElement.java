@@ -10,6 +10,7 @@ import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.ILevelColors;
+import com.hgames.shared.gridelement.AltarOrChestOrForge.ACFKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.team.Team;
@@ -31,15 +32,7 @@ public interface IInanimateElement extends IGridElement {
 	 */
 	public int getForegroundColor();
 
-	/**
-	 * @return The chest state if this is a chest.
-	 */
-	public/* @Nullable */ChestState getChestState();
-
-	/**
-	 * @return The altar if this is an altar.
-	 */
-	public /* @Nullable */ Altar getAltar();
+	public/* @Nullable */AltarOrChestOrForge getACF();
 
 	public InanimateKind getInanimateKind();
 
@@ -75,7 +68,7 @@ public interface IInanimateElement extends IGridElement {
 		 * If this enum is augmented, so should getInanimateKind's
 		 * implementation below
 		 */
-		ALTAR, ARCH, CHEST, ESCAPE, STAIR_UP, STAIR_DOWN, VANILLA;
+		ALTAR, ARCH, CHEST, ESCAPE, FORGE, STAIR_UP, STAIR_DOWN, VANILLA;
 	}
 
 	/**
@@ -91,11 +84,8 @@ public interface IInanimateElement extends IGridElement {
 
 		protected int bloodSpatter = 0;
 
-		/** The state if this is a chest */
-		protected final/* @Nullable */ChestState chestState;
-
-		/** The altar if this is an altar */
-		protected final/* @Nullable */Altar altar;
+		/** The state if this is an altar, a chest, or a forge */
+		protected final/* @Nullable */AltarOrChestOrForge altarChestOrForge;
 
 		private static final long serialVersionUID = 6287521126343646541L;
 
@@ -104,25 +94,20 @@ public interface IInanimateElement extends IGridElement {
 		 *            The color of this element, in the list returned by
 		 *            {@link ILevelColors#getWalls(ILevelColors.Layer)} for the
 		 *            foreground layer, if this is a wall.
-		 * @param chestState
-		 *            The chest's state if this is a chest.
-		 * @param altar
-		 *            The altar, if an altar
+		 * @param acf
+		 *            The special, if any
 		 */
 		Impl(String name, char sym, int x, int y, boolean wallOrChest, int fgColor,
-				/* @Nullable */ ChestState chestState, /* @Nullable */ Altar altar) {
+				/* @Nullable */ AltarOrChestOrForge acf) {
 			this.name = name;
 			this.sym = sym;
 			this.x = x;
 			this.y = y;
-			if (fgColor < 0 && (chestState == null && altar == null))
+			if (fgColor < 0 && acf == null)
 				throw new IllegalStateException(
 						"Index of color of InanimateElement cannot be negative if neither a chest nor an altar");
-			assert chestState == null || altar == null : "A cell cannot be both a chest and an altar";
-			assert altar == null || sym == Constants.ALTAR : "Symbol of altars should be " + sym;
 			this.fgColor = fgColor;
-			this.chestState = chestState;
-			this.altar = altar;
+			this.altarChestOrForge = acf;
 		}
 
 		@Override
@@ -136,13 +121,8 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
-		public/* @Nullable */ChestState getChestState() {
-			return chestState;
-		}
-
-		@Override
-		public /* @Nullable */ Altar getAltar() {
-			return altar;
+		public/* @Nullable */AltarOrChestOrForge getACF() {
+			return altarChestOrForge;
 		}
 
 		@Override
@@ -175,10 +155,19 @@ public interface IInanimateElement extends IGridElement {
 				return InanimateKind.STAIR_UP;
 			default:
 				/* Not looking at the symbol allows to change it */
-				if (chestState == null)
+				if (altarChestOrForge == null)
 					return InanimateKind.VANILLA;
-				else
-					return InanimateKind.CHEST;
+				else {
+					switch (altarChestOrForge.getACFKind()) {
+					case ALTAR:
+						return InanimateKind.ALTAR;
+					case CHEST:
+						return InanimateKind.CHEST;
+					case FORGE:
+						return InanimateKind.FORGE;
+					}
+					throw Utils.newUnmatchedISE(altarChestOrForge.getACFKind());
+				}
 			}
 		}
 
@@ -189,11 +178,11 @@ public interface IInanimateElement extends IGridElement {
 
 		@Override
 		public void removeItemFromChest() {
-			if (chestState == null) {
+			if (altarChestOrForge == null || altarChestOrForge.getACFKind() != ACFKind.CHEST) {
 				System.err.println(
 						"Unexpected but harmless state in IInanimateElement.Impl#removeItemFromChest()");
 			} else {
-				chestState.item = null;
+				((ChestState) altarChestOrForge).item = null;
 			}
 		}
 
@@ -210,12 +199,19 @@ public interface IInanimateElement extends IGridElement {
 
 		@Override
 		public char getSymbol() {
-			if (chestState != null)
-				return chestState.getSymbol();
-			else if (altar != null)
-				return Constants.ALTAR;
-			else
+			if (altarChestOrForge == null)
 				return sym;
+			else {
+				switch (altarChestOrForge.getACFKind()) {
+				case ALTAR:
+					return Constants.ALTAR;
+				case CHEST:
+					return ((ChestState) altarChestOrForge).getSymbol();
+				case FORGE:
+					return Constants.FORGE;
+				}
+				throw Utils.newUnmatchedISE(altarChestOrForge.getACFKind());
+			}
 		}
 
 		@Override
@@ -225,16 +221,21 @@ public interface IInanimateElement extends IGridElement {
 
 		@Override
 		public IColorProvider.Kind getColorProviderKind() {
-			if (chestState != null)
-				return IColorProvider.Kind.CHEST;
-			else if (altar != null)
-				return IColorProvider.Kind.ALTAR;
-			else {
-				if (bloodSpatter == 0) {
-					return IColorProvider.Kind.GRID_ELEMENT;
-				} else
-					return IColorProvider.Kind.BLOOD_SPATTER;
+			if (altarChestOrForge != null) {
+				switch (altarChestOrForge.getACFKind()) {
+				case ALTAR:
+					return IColorProvider.Kind.ALTAR;
+				case CHEST:
+					return IColorProvider.Kind.CHEST;
+				case FORGE:
+					return IColorProvider.Kind.FORGE;
+				}
 			}
+
+			if (bloodSpatter == 0) {
+				return IColorProvider.Kind.GRID_ELEMENT;
+			} else
+				return IColorProvider.Kind.BLOOD_SPATTER;
 		}
 
 		@Override
@@ -242,19 +243,37 @@ public interface IInanimateElement extends IGridElement {
 			final IColorProvider.Kind cpk = getColorProviderKind();
 			if (cpk == IColorProvider.Kind.GRID_ELEMENT)
 				return this;
-			else if (cpk == IColorProvider.Kind.CHEST)
-				return chestState.toIColorProvider();
-			else if (cpk == IColorProvider.Kind.ALTAR)
-				return altar;
-			else {
-				assert 0 <= bloodSpatter && bloodSpatter <= 10;
-				return IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
+
+			if (altarChestOrForge != null) {
+				switch (altarChestOrForge.getACFKind()) {
+				case ALTAR:
+					return altarChestOrForge;
+				case CHEST:
+					return ((ChestState) altarChestOrForge).toIColorProvider();
+				case FORGE:
+					return altarChestOrForge;
+				}
 			}
+
+			assert 0 <= bloodSpatter && bloodSpatter <= 10;
+			return IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
 		}
 
 		@Override
 		public IGuardable toIGuardable() {
-			return chestState == null || chestState.item == null ? null : chestState;
+			if (altarChestOrForge == null)
+				return null;
+			else {
+				switch (altarChestOrForge.getACFKind()) {
+				case ALTAR:
+				case FORGE:
+					return null;
+				case CHEST:
+					final ChestState chestState = (ChestState) altarChestOrForge;
+					return chestState == null || chestState.item == null ? null : chestState;
+				}
+				throw Utils.newUnmatchedISE(altarChestOrForge.getACFKind());
+			}
 		}
 
 		@Override
@@ -277,7 +296,8 @@ public interface IInanimateElement extends IGridElement {
 	/**
 	 * @author smelC
 	 */
-	public static class ChestState implements IGuardable, Serializable, IColorProvider {
+	public static final class ChestState
+			implements IGuardable, Serializable, IColorProvider, AltarOrChestOrForge {
 
 		protected final char empty;
 		protected final char filled;
@@ -325,6 +345,16 @@ public interface IInanimateElement extends IGridElement {
 		}
 
 		@Override
+		public ACFKind getACFKind() {
+			return ACFKind.CHEST;
+		}
+
+		@Override
+		public RightPartKind getRightPartKind() {
+			return RightPartKind.CHEST;
+		}
+
+		@Override
 		public IColorProvider.Kind getColorProviderKind() {
 			return IColorProvider.Kind.CHEST;
 		}
@@ -333,23 +363,6 @@ public interface IInanimateElement extends IGridElement {
 		public Object toIColorProvider() {
 			return openedByPlayer() ? ChestColorProvider.OPENED : ChestColorProvider.CLOSED;
 		}
-
-	}
-
-	/**
-	 * @author smelC
-	 */
-	public static class ChestStateWithCoord extends TAndCoord<ChestState> implements InRightPartElement {
-
-		public ChestStateWithCoord(ChestState chest, Coord c) {
-			super(chest, c);
-		}
-
-		@Override
-		public final RightPartKind getRightPartKind() {
-			return RightPartKind.CHEST_WITH_COORD;
-		}
-
 	}
 
 	/**

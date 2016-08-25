@@ -1,5 +1,8 @@
 package com.hgames.shared.messages;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -12,6 +15,8 @@ import com.hgames.shared.color.MudColors;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.BombOrBarrel;
+import com.hgames.shared.gridelement.Forge;
+import com.hgames.shared.gridelement.ForgeKind;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
@@ -258,6 +263,16 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String activate() {
 		return "Activate";
+	}
+
+	@Override
+	public String melt() {
+		return "Melt";
+	}
+
+	@Override
+	public String transmute() {
+		return "Transmute";
 	}
 
 	@Override
@@ -576,6 +591,18 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youBatterYourOnTheForgeAndExtract(ItemWithRunics iwr, int nbRunics) {
+		final StringBuilder result = new StringBuilder();
+		result.append("You batter your ");
+		result.append(en_presentItemKind(iwr));
+		result.append(", melt it, and extract ");
+		result.append(nbRunics);
+		result.append(" runic" + (nbRunics == 1 ? "" : "s"));
+		result.append(" out of it.");
+		return result.toString();
+	}
+
+	@Override
 	public String dashCoolDownAfterSpecialDaggerAttack() {
 		return "The assassin's guild would be proud of you... You can dash right away again!";
 	}
@@ -642,6 +669,19 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String aForge(ForgeKind fk) {
+		switch (fk) {
+		case DWARF_FORGE:
+			return "A dwarf forge";
+		case ELF_FORGE:
+			return "An elf forge";
+		case HUMAN_FORGE:
+			return "A human forge";
+		}
+		throw Utils.newUnmatchedISE(fk);
+	}
+
+	@Override
 	public String doubleRunicOf(boolean a) {
 		return "Double " + (a ? "a " : "") + "runic of";
 	}
@@ -655,6 +695,46 @@ public class EnglishMessages implements IMessages {
 			return "You need at least one equipped uncursed item with one positive runic (> 0) to activate an altar of chaos.";
 		}
 		throw Utils.newUnmatchedISE(ak);
+	}
+
+	@Override
+	public String noEligibleItemToMeltAtForge() {
+		return "You can only melt an item that at least one runic and that is metallic. You have no such item in your inventory.";
+	}
+
+	@Override
+	public <T> IColoredString<T> noEligibleRunicToTransmuteAtForge(HColorCenter<T> hcc, Forge forge) {
+		final IColoredString<T> result = IColoredString.Impl.create();
+		result.append("This ", null);
+		final ForgeKind fk = forge.getForgeKind();
+		final T color = hcc.getColor(forge);
+		switch (fk) {
+		case DWARF_FORGE:
+			result.append("dwarf", color);
+			break;
+		case ELF_FORGE:
+			result.append("elvish", color);
+			break;
+		case HUMAN_FORGE:
+			result.append("human", color);
+			break;
+		}
+		result.append(" forge can only transmute any of the following runics: ", null);
+		final List<RunicKind> domain = new ArrayList<RunicKind>(ForgeKind.getDomain(fk));
+		final int nb = domain.size();
+		for (int i = 0; i < nb; i++) {
+			final RunicKind rk = domain.get(i);
+			result.append(en_presentItemUsingType(IRunic.Util.getReadOnlyLevel1(rk)), hcc.get(rk.getColor()));
+			if (i < nb - 2) {
+				result.append(", ", null);
+			} else if (i < nb - 1) {
+				result.append(nb == 2 ? " and " : ", and ", null);
+			}
+		}
+		result.append(". But you have ", null);
+		result.append("no such runic", hcc.get(IDescriptions.Skeleton.NEGATIVE));
+		result.append("!", null);
+		return result;
 	}
 
 	@Override

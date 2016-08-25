@@ -10,6 +10,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.Altar;
+import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IInanimateElement;
@@ -17,6 +18,7 @@ import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
@@ -319,6 +321,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			}
 			case FIRE:
 				return get(TemporaryEffectKind.FIRE_COLOR);
+			case FORGE: {
+				return get((Forge) icp.toIColorProvider());
+			}
 			case GRID_ELEMENT:
 				final IGridElement ge = (IGridElement) icp.toIColorProvider();
 				switch (ge.getKind()) {
@@ -336,7 +341,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					case STAIR_UP:
 						return getArchOrEscapeOrStairColor();
 					case ALTAR:
-						return get(ie.getAltar().ak.toColor());
+						return get(((Altar) ie.getACF()).ak.toColor());
+					case FORGE:
+						return get((Forge) ie.getACF());
 					case CHEST:
 					case VANILLA:
 						return levelColors.getWalls(Layer.FG).get(ie.getForegroundColor());
@@ -562,6 +569,18 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		protected void setLevelColors(ILevelColors<T> ilc) {
 			this.levelColors = ilc;
+		}
+
+		private T get(Forge forge) {
+			switch (forge.getForgeKind()) {
+			case DWARF_FORGE:
+				return get(RunicKind.FORCE.getColor());
+			case ELF_FORGE:
+				return get(RunicKind.DRAGON_SLAYING.getColor());
+			case HUMAN_FORGE:
+				return item;
+			}
+			throw Utils.newUnmatchedISE(forge.getForgeKind());
 		}
 
 		private T get(BombKind bk) {

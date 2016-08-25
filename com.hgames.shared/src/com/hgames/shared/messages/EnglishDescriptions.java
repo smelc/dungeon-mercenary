@@ -12,8 +12,11 @@ import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.attack.LightningSolver;
 import com.hgames.shared.attack.SwordSpecialAttackSolver;
+import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar.AltarKind;
+import com.hgames.shared.gridelement.Forge;
+import com.hgames.shared.gridelement.ForgeKind;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.ArmorOrShield;
 import com.hgames.shared.item.Bomb;
@@ -36,6 +39,7 @@ import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.move.MoveOption;
 
+import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
 
 /**
@@ -52,7 +56,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	@Override
-	public List<IColoredString<IColor>> describe(IAnimateElement ae, AltarKind ak) {
+	public List<IColoredString<IColor>> describe(AltarKind ak) {
 		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
 
 		IColoredString<IColor> buf = IColoredString.Impl.create();
@@ -113,6 +117,92 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 
 		result.add(buf);
+
+		return result;
+	}
+
+	@Override
+	public <T> List<IColoredString<T>> describe(HColorCenter<T> hcc, Forge forge) {
+		final ColoredStringList<T> result = ColoredStringList.create();
+		final ForgeKind fk = forge.getForgeKind();
+		final T fkc = hcc.getColor(forge);
+		switch (fk) {
+		case DWARF_FORGE:
+			result.addText("This enormous forge is covered with ");
+			result.addColoredText("dwarf", fkc);
+			result.addText(
+					" runics. Looking at it, you can feel how important it must have been to the dwarf colony that inhabited this dungeon in the distant past.");
+			break;
+		case ELF_FORGE:
+			result.addText("This forge is covered with ");
+			result.addColoredText("elvish", fkc);
+			result.addText(
+					" glyphs. Looking at the delicately crafted tools it contains, you can see how exquisite the work done here was when it was still being used by elfs of the ancient ages.");
+			break;
+		case HUMAN_FORGE:
+			result.addText(
+					"This forge looks exactly like Luke's forge, back in your village! No presomptuous decorations here, just a simple forge that will do the job.");
+			break;
+		}
+
+		final T pos = hcc.get(POSITIVE);
+		final T neg = hcc.get(NEGATIVE);
+
+		final int meltingCharges = forge.getMeltingCharges();
+		result.addEmptyLine();
+		if (0 == meltingCharges) {
+			result.addText("This forge cannot melt any object anymore.");
+		} else {
+			result.addText("This forge has ");
+			result.addColoredText(String.valueOf(meltingCharges), pos);
+			result.addText(" melting charge");
+			if (1 < meltingCharges)
+				result.addText("s");
+			result.addText(
+					". With each charge, you can melt a metallic object that has runics. Melting an object will ");
+			result.addColoredText("extract its runics", pos);
+			result.addText(" and simultaneously ");
+			result.addColoredText("destroy", neg);
+			result.addText(" the item. This means you'll be able to ");
+			result.addColoredText("put its runics on another item", pos);
+			result.addText(" afterwards.");
+		}
+		result.addEmptyLine();
+
+		result.addText("This forge can ");
+		result.addColoredText("transform", pos);
+		result.addText(" any runic into a ");
+		result.addColoredText("boost runic", pos);
+		result.addText(".");
+		result.addEmptyLine();
+
+		result.addText("Because this forge is a");
+		switch (fk) {
+		case DWARF_FORGE:
+			result.addColoredText(" dwarf", fkc);
+			break;
+		case ELF_FORGE:
+			result.addText("n ");
+			result.addColoredText("elvish", fkc);
+			break;
+		case HUMAN_FORGE:
+			result.addColoredText(" human", fkc);
+			break;
+		}
+		result.addText(" forge, it can transmute any of the following runics: ");
+		final List<RunicKind> domain = new ArrayList<RunicKind>(ForgeKind.getDomain(fk));
+		final int nb = domain.size();
+		for (int i = 0; i < nb; i++) {
+			final RunicKind rk = domain.get(i);
+			result.addColoredText(messages.en_presentItemUsingType(IRunic.Util.getReadOnlyLevel1(rk)),
+					hcc.get(rk.getColor()));
+			if (i < nb - 2) {
+				result.addText(", ");
+			} else if (i < nb - 1) {
+				result.addText(nb == 2 ? " and " : ", and ");
+			}
+		}
+		result.addText(" into a runic of another kind in this list.");
 
 		return result;
 	}

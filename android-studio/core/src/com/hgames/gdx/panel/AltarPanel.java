@@ -22,7 +22,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public class AltarPanel extends StuffPanel {
+public final class AltarPanel extends StuffPanel {
 
 	protected final IAnimateElement player;
 	protected final Altar altar;
@@ -68,8 +68,8 @@ public class AltarPanel extends StuffPanel {
 			break;
 		case 2:
 			/* Description */
-			DescriptionPanel.openDescriptionPanel(game, new DescriptionPanel(
-					game.getGlobal().messages.getDescriptions().describe(player, altar.ak), game) {
+			DescriptionPanel.open(game, new DescriptionPanel(
+					game.getGlobal().messages.getDescriptions().describe(altar.ak), game) {
 				@Override
 				protected void atClosing() {
 					final IGameMenusManager mm = game.getMenusManager();

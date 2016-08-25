@@ -174,9 +174,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 				final BombKind bk = bombOrBarrel.getBombKind();
 
-				final IAnimation animation = IAnimation.Sequence.createTenSparks(level,
-						IAnimation.Sequence.DEFAULT_NINE_SPARKS_DURATION, source, global.detailRNG,
-						kindToTinters(bk));
+				final IAnimation animation = IAnimation.Sequence.createTenSparks(level, source,
+						global.detailRNG, kindToTinters(bk));
 
 				/* Record animation */
 				game.addAnimation(animation);
@@ -211,6 +210,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							case ALTAR:
 							case ARCH:
 							case ESCAPE:
+							case FORGE:
 							case STAIR_DOWN:
 							case STAIR_UP:
 								/* Do not blow up those */

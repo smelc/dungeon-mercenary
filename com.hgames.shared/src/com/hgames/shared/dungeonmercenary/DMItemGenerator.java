@@ -56,6 +56,8 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 
 			/* There's always a fancy (i.e. non boost) runic at level 1 */
 			result.add(new IRunic.Impl(1, stable.getRandomElement(IRunic.Util.NON_VANILLAS)));
+			/* There's always a boost runic at level 1 */
+			result.add(new IRunic.Impl(1, RunicKind.VANILLA));
 		} else {
 			if (stable.nextBoolean())
 				/* Throw in a bomb, because they are so kewwwwwwl */

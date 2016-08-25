@@ -60,6 +60,9 @@ public interface ILevelColors<C> {
 
 	public C getGrass(int i);
 
+	/**
+	 * @return Lighter color first
+	 */
 	public List<C> getHealths();
 
 	public List<C> getWaters(Layer layer);
@@ -215,6 +218,7 @@ public interface ILevelColors<C> {
 
 		public final Collection<IColor> grasses;
 
+		/** Lighter color first. Must be of size 2. */
 		public final List<IColor> healths;
 
 		public final List<IColor> watersBG;
@@ -241,16 +245,12 @@ public interface ILevelColors<C> {
 			grasses.add(new IColor.Impl(40, 99, 0));
 			grasses.add(new IColor.Impl(32, 79, 0));
 
-			healths = new ArrayList<IColor>(8);
+			healths = new ArrayList<IColor>(2);
 
-			healths.add(new IColor.Impl(200, 40, 40));
-			final int rdec = 22;
-			final int odec = 5;
-			for (int i = 1; i <= 7; i++) {
-				final IColor prev = healths.get(i - 1);
-				healths.add(
-						new IColor.Impl(prev.getRed() - rdec, prev.getGreen() - odec, prev.getBlue() - odec));
-			}
+			final IColor remaining = new IColor.Impl(100, 20, 20);
+			final IColor full = new IColor.Impl(200, 40, 40);
+			healths.add(remaining);
+			healths.add(full);
 
 			this.watersBG = new ArrayList<IColor>(5);
 			watersBG.add(new IColor.Impl(28, 43, 137));

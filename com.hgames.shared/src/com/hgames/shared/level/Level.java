@@ -301,6 +301,9 @@ public class Level<T> implements Serializable {
 		if (lg.placeStartingRack(depth))
 			placeStartingRack(lg, stable, iig);
 
+		/* Must be done after chests and starting rack */
+		placement.placeForges(lg);
+
 		final List<Item> placedItems = placement.placeItems(items);
 
 		closeDoors(stable, detail, lg, gmap.pathBetweenStairs, placedItems);
@@ -1538,6 +1541,7 @@ public class Level<T> implements Serializable {
 			case ARCH:
 			case CHEST:
 			case ESCAPE:
+			case FORGE:
 			case STAIR_DOWN:
 			case STAIR_UP:
 				continue;
@@ -1778,11 +1782,12 @@ public class Level<T> implements Serializable {
 								case BARREL:
 								case CHEST:
 								case DOOR:
+								case FORGE:
 								case STAIR_DOWN:
 								case STAIR_UP:
 									/*
 									 * Do not place chest next to altar, barrel,
-									 * chest, door, or stair.
+									 * chest, door, forge, or stair.
 									 */
 									continue nextWalkable;
 								case WALL:

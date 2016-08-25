@@ -52,6 +52,8 @@ public class Constants {
 
 	public static final char FIRE = '▲';
 
+	public static final char FORGE = 'F'; // ◘ ◙;
+
 	public static final char GRAVAS = ';';
 
 	public static final char RUNIC = 'ρ';

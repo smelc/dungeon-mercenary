@@ -175,11 +175,6 @@ public interface Bomb extends Item, BombOrBarrel, IAttacker {
 		}
 
 		@Override
-		public final Item addRunics(IRunics runics) {
-			return this;
-		}
-
-		@Override
 		public final <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
 			final IColoredString<IColor> result = new IColoredString.Impl<IColor>();
 			result.append(toDraw(), cc.toIColor(cc.getColor(this)));

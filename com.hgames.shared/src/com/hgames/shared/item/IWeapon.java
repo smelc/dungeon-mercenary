@@ -325,7 +325,7 @@ public interface IWeapon extends Item, ItemWithRunics {
 		}
 
 		@Override
-		public ItemWithRunics setRunics(IRunics runics) {
+		public ItemWithRunics setRunics(/* @Nullable */ IRunics runics) {
 			return new Impl(wk, iwd, parry, runics, isCursed);
 		}
 

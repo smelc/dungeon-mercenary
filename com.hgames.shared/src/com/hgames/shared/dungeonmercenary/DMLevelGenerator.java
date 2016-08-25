@@ -16,6 +16,7 @@ import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Altar.AltarKind;
+import com.hgames.shared.gridelement.ForgeKind;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.level.BarrelKind;
@@ -190,7 +191,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			/* There are always barrels at depth 1 */
 			return 2;
 		else
-			return stable.nextInt(4);
+			return stable.nextBoolean() ? (stable.nextInt(3) + 1) : 0;
 	}
 
 	@Override
@@ -225,6 +226,20 @@ public class DMLevelGenerator implements LevelGenerator {
 				i = 0;
 			i++;
 			result.put(ak, i);
+		}
+		return result;
+	}
+
+	@Override
+	public EnumMap<ForgeKind, Integer> getForges(int depth) {
+		final EnumMap<ForgeKind, Integer> result = new EnumMap<ForgeKind, Integer>(ForgeKind.class);
+		if (depth == Level.STARTING_DEPTH) {
+			result.put(ForgeKind.HUMAN_FORGE, 1);
+		} else {
+			if (stable.nextBoolean()) {
+				/* 1/2 chance to have a forge */
+				result.put(stable.getRandomElement(ForgeKind.values()), 1);
+			}
 		}
 		return result;
 	}

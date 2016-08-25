@@ -100,13 +100,13 @@ public abstract class DescriptionPanel extends ConcreteTextPanel {
 
 	}
 
-	public static void openDescriptionPanel(GDXGame game, ConcreteTextPanel dp) {
+	public static void open(GDXGame game, ConcreteTextPanel dp) {
 		final MenusManager mm = game.getMenusManager();
 		mm.closeAnyMenu();
 		mm.openTextPanel(dp, true);
 	}
 
-	public static void openWarningDescriptionPanel(GDXGame game, ConcreteTextPanel dp) {
+	public static void openWarning(GDXGame game, ConcreteTextPanel dp) {
 		dp.borderColor = game.getColorCenter().getPanelWarningBorderColor();
 
 		final MenusManager mm = game.getMenusManager();

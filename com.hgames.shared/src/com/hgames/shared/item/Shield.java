@@ -70,7 +70,7 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 	/**
 	 * @author smelC
 	 */
-	public class Impl extends Item.SkeletonWithRunics implements Shield {
+	public static class Impl extends Item.SkeletonWithRunics implements Shield {
 
 		protected final ShieldKind shieldKind;
 
@@ -138,7 +138,7 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 		}
 
 		@Override
-		public Shield setRunics(IRunics r) {
+		public Shield setRunics(/* @Nullable */ IRunics r) {
 			return new Impl(shieldKind, r, isCursed);
 		}
 

@@ -146,7 +146,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 			final IMessages msgs = gdxGame.getGlobal().messages;
 			final List<IColoredString<IColor>> text = new ArrayList<>(1);
 			text.add(IColoredString.Impl.<IColor> create(msgs.cannotActivateAltar(altar.ak), null));
-			DescriptionPanel.openWarningDescriptionPanel(gdxGame,
+			DescriptionPanel.openWarning(gdxGame,
 					new DescriptionPanel.CloseAllMenusAtDisposalDescriptionPanel(text, gdxGame));
 		}
 

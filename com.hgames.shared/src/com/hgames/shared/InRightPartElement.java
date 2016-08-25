@@ -2,9 +2,10 @@ package com.hgames.shared;
 
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar;
+import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IDoorStatus;
-import com.hgames.shared.gridelement.IInanimateElement.ChestStateWithCoord;
+import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.ItemWithCoord;
@@ -31,10 +32,12 @@ public interface InRightPartElement {
 		ANIMATE_ELEMENT,
 		/** The kind identifying {@link BarrelRPE} */
 		BARREL,
-		/** The kind identifying {@link ChestStateWithCoord} */
-		CHEST_WITH_COORD,
+		/** The kind identifying {@link ChestState} */
+		CHEST,
 		/** The kind identifying {@link DoorRPE} */
 		DOOR,
+		/** The kind identifying {@link Forge} */
+		FORGE,
 		/** The kind identifying {@link ItemWithCoord} */
 		ITEM_WITH_COORD,
 		/** The kind identifying {@link StairOrSpecialWithCoord} */

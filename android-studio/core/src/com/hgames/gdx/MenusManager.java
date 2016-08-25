@@ -15,6 +15,7 @@ import com.hgames.gdx.panel.AltarPanel;
 import com.hgames.gdx.panel.CTPAlphaAction;
 import com.hgames.gdx.panel.ChooseBoostRunicDestinationPanel;
 import com.hgames.gdx.panel.ConcreteTextPanel;
+import com.hgames.gdx.panel.ForgePanel;
 import com.hgames.gdx.panel.HPanel;
 import com.hgames.gdx.panel.HPanel.PanelKind;
 import com.hgames.gdx.panel.InGameMenu;
@@ -32,12 +33,14 @@ import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.achievements.AchievementsRecordingHandler;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.Altar;
+import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.highscores.HighScore;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.player.IWinOrLose;
 
 import squidpony.ColoredStringList;
@@ -76,6 +79,15 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			return;
 
 		layoutExtraButtonsPanelAtMapTopWhat(new AltarPanel(game, player, altar), true, true);
+	}
+
+	@Override
+	public void openForgeMenu(IAnimateElement player, Forge forge) {
+		if (panel != null)
+			/* Weird */
+			return;
+
+		layoutExtraButtonsPanelAtMapTopWhat(new ForgePanel(game, player, forge), true, true);
 	}
 
 	@Override
@@ -129,7 +141,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
-	public void openSecondRunicsMenu(IAnimateElement player, Item item, IRunic toPut) {
+	public void openSecondRunicsMenu(IAnimateElement player, ItemWithRunics item, IRunic toPut) {
 		closeAnyMenu();
 
 		layoutExtraButtonsPanelAtMapTopWhat(new ChooseBoostRunicDestinationPanel(game, player, item, toPut),
@@ -266,6 +278,11 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	@Override
 	public void closeAltarMenu() {
+		clearExtraPanel();
+	}
+
+	@Override
+	public void closeForgeMenu() {
 		clearExtraPanel();
 	}
 

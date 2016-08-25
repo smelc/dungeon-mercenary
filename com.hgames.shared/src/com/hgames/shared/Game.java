@@ -17,8 +17,8 @@ import com.hgames.shared.attack.SwordSpecialAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.Altar;
+import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IInanimateElement;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
@@ -275,7 +275,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				switch (ik) {
 				case ALTAR: {
 					if (player) {
-						final Altar altar = bimr.w.ge.getAltar();
+						final Altar altar = (Altar) bimr.w.ge.getACF();
 						if (altar.isActive()) {
 							final IGameMenusManager mm = getMenusManager();
 							mm.openAltarMenu(element, altar);
@@ -283,10 +283,11 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 							writeInInfoPanel(global.messages.bumpIntoAltar(altar), null);
 							return TryMoveResult.NOT_CONSUMED;
 						}
-					} else
-						Global.errLog(Tags.GAME,
-								element + " is bumping into this altar: " + bimr.w.ge.getAltar()
-										+ ". This is harmless but this likely means the AI is wrong");
+					}
+					/*
+					 * else monster bumping into an altar, can happen as
+					 * fallback of pathfinding
+					 */
 					return TryMoveResult.NOT_CONSUMED;
 				}
 				case ARCH:
@@ -298,7 +299,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					if (!element.isPlayer())
 						/* Consume turn, yeah whatever; it is a monster */
 						return TryMoveResult.CONSUMED;
-					final ChestState chestState = bimr.w.ge.getChestState();
+					final ChestState chestState = (ChestState) bimr.w.ge.getACF();
 					assert chestState != null;
 					final/* @Nullable */Item item = chestState.getItem();
 					final boolean wasOpened = chestState.openedByPlayer();
@@ -336,6 +337,18 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					} else
 						/* Monster bumping into the arch. Weird. */
 						return TryMoveResult.NOT_CONSUMED;
+				}
+				case FORGE: {
+					if (player) {
+						final Forge forge = (Forge) bimr.w.ge.getACF();
+						final IGameMenusManager mm = getMenusManager();
+						mm.openForgeMenu(element, forge);
+					}
+					/*
+					 * else monster bumping into a forge, can happen as fallback
+					 * of pathfinding
+					 */
+					return TryMoveResult.NOT_CONSUMED;
 				}
 				case STAIR_DOWN:
 				case STAIR_UP:
@@ -913,13 +926,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				}
 				switch (w.ge.getInanimateKind()) {
 				case ALTAR:
-					list.add(w.ge.getAltar());
+				case CHEST:
+				case FORGE:
+					list.add(w.ge.getACF());
 					continue;
 				case ARCH:
 					list.add(new StairOrSpecialWithCoord(StairOrSpecialWithCoord.Kind.ARCH, c));
-					continue;
-				case CHEST:
-					list.add(new IInanimateElement.Impl.ChestStateWithCoord(w.ge.getChestState(), c));
 					continue;
 				case ESCAPE:
 					list.add(new StairOrSpecialWithCoord(StairOrSpecialWithCoord.Kind.ESCAPE, c));

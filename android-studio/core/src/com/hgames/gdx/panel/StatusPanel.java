@@ -31,9 +31,11 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.Altar;
+import com.hgames.shared.gridelement.AltarOrChestOrForge;
+import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes.Effect;
-import com.hgames.shared.gridelement.IInanimateElement.ChestStateWithCoord;
+import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithCoord;
@@ -114,7 +116,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			return;
 		final int cellHeight = game.getSizeManager().cellHeight;
 		float y = getStartingY();
-		putHealthBar(batch, player, 0, y, width);
+		final float x = getX();
+		putHealthBar(batch, player, x, y, width);
 		y -= cellHeight;
 
 		if (cellsHeight == 1)
@@ -125,7 +128,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		int effectIndex = 0;
 
 		for (int i = 0; i < bound && i + 1 < cellsHeight && cellHeight <= y && 0 <= y; i++, y -= cellHeight)
-			putPlayerEffect(batch, effects.get(effectIndex), 0, y, width);
+			putPlayerEffect(batch, effects.get(effectIndex), x, y, width);
 	}
 
 	@Override
@@ -318,22 +321,17 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	}
 
 	private void putElement(Batch batch, InRightPartElement e, float x, float y, float width) {
-		if (width <= 0) {
+		if (width <= 0 || e == null) {
 			Global.errLog(Tags.STATUS, "Unexpected width when putting status panel: " + width);
 			return;
 		}
 
 		switch (e.getRightPartKind()) {
-		case ALTAR: {
-			final Altar.AltarKind ak = ((Altar) e).ak;
-			toDisplay.clear();
-			final HColorCenter<Color> hcc = game.getColorCenter();
-			toDisplay.append(Constants.ALTAR, hcc.get(ak.toColor()));
-			toDisplay.append(' ', null);
-			toDisplay.append(game.getGlobal().messages.anAltar(ak), null);
-			genericPut(batch, null, x, y, width, toDisplay);
+		case ALTAR:
+		case CHEST:
+		case FORGE:
+			putACF(batch, (AltarOrChestOrForge) e, null, x, y, width);
 			return;
-		}
 		case ANIMATE_ELEMENT:
 			final IAnimateElement ae = (IAnimateElement) e;
 			if (IAnimateElement.Util.isHidden(ae))
@@ -363,20 +361,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 					drpe.closed ? hcc.get(drpe.bgColor) : hcc.getColor(drpe.stack.getFGColorProvider()));
 			toDisplay.append(' ', null);
 			toDisplay.append(game.getGlobal().messages.aDoor(drpe.closed), null);
-			genericPut(batch, null, x, y, width, toDisplay);
-			return;
-		}
-		case CHEST_WITH_COORD: {
-			final HColorCenter<Color> hcc = game.getColorCenter();
-
-			final ChestStateWithCoord cswc = (ChestStateWithCoord) e;
-			toDisplay.clear();
-			/* The chest's symbol */
-			toDisplay.append(cswc.t.getSymbol(), hcc.getColor(cswc.t));
-			toDisplay.append(' ', null);
-			/* Some text */
-			toDisplay.append(game.getGlobal().messages.aChest(cswc.t.openedByPlayer()), hcc.getWhite());
-
 			genericPut(batch, null, x, y, width, toDisplay);
 			return;
 		}
@@ -428,6 +412,36 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		final IColoredString<IColor> display = item.presentInInventory(hcc, messages);
 		genericPut(batch, null, x, y, width, hcc.translate(display));
+	}
+
+	private void putACF(Batch batch, AltarOrChestOrForge acf, /* @Nullable */Color bg, float x, float y,
+			float width) {
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		toDisplay.clear();
+		final Color white = hcc.getWhite();
+
+		switch (acf.getACFKind()) {
+		case ALTAR:
+			final Altar.AltarKind ak = ((Altar) acf).ak;
+			toDisplay.append(Constants.ALTAR, hcc.get(ak.toColor()));
+			toDisplay.append(' ', null);
+			toDisplay.append(game.getGlobal().messages.anAltar(ak), white);
+			break;
+		case CHEST:
+			final ChestState cs = (ChestState) acf;
+			toDisplay.append(cs.getSymbol(), hcc.getColor(cs));
+			toDisplay.append(' ', null);
+			toDisplay.append(game.getGlobal().messages.aChest(cs.openedByPlayer()), white);
+			break;
+		case FORGE:
+			final Forge forge = (Forge) acf;
+			toDisplay.append(Constants.FORGE, hcc.getColor(forge));
+			toDisplay.append(' ', null);
+			toDisplay.append(game.getGlobal().messages.aForge(forge.getForgeKind()), white);
+			break;
+		}
+
+		genericPut(batch, null, x, y, width, toDisplay);
 	}
 
 	/**
@@ -531,7 +545,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		glyph.setText(font, toDisplay, 0, toDisplay.length(), game.getColorCenter().getWhite(), width,
 				Align.center, /* do not wrap */ false, "…");
 		final float finaly = y + cellHeight - font.getDescent();
-		System.out.println("Drawing " + string + " at " + x + "," + finaly);
+		// System.out.println("Drawing " + string + " at " + x + "," + finaly);
 		font.draw(batch, glyph, x, finaly);
 		Pools.free(glyph);
 	}
@@ -539,7 +553,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	private void drawRectangle(Batch batch, Color color, float x, float y, float width, float height) {
 		final Color save = batch.getColor();
 		batch.setColor(color);
-		System.out.println("Drawing a rectangle at " + x + "," + y + ": " + width + "," + height);
+		// System.out.println("Drawing a rectangle at " + x + "," + y + ": " +
+		// width + "," + height);
 		batch.draw(texture, x, y, width, height);
 		batch.setColor(save);
 	}

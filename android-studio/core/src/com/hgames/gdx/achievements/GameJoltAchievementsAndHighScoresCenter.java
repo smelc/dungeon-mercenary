@@ -196,6 +196,8 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			return "61202";
 		case GIMLI:
 			return "61203";
+		case ITS_A_TRAP:
+			return "65476";
 		case PERMANENTLY_TELEPATHIC:
 			return "61204";
 		}
@@ -234,6 +236,8 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			return Achievement.REACH_DEPTH_9;
 		else if (s.equals("61201"))
 			return Achievement.REACH_DEPTH_10;
+		else if (s.equals("65476"))
+			return Achievement.ITS_A_TRAP;
 		Global.log(Tags.ACHIEVEMENTS, "GameJolt identifier isn't mapped to an achievement: " + s, true);
 		return null;
 	}

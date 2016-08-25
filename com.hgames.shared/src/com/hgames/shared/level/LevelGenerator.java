@@ -6,6 +6,7 @@ import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.Altar;
+import com.hgames.shared.gridelement.ForgeKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.level.IQuest.QuestKind;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
@@ -91,6 +92,8 @@ public interface LevelGenerator {
 	 *         be generated.
 	 */
 	public EnumMap<Altar.AltarKind, Integer> getAltars();
+
+	public EnumMap<ForgeKind, Integer> getForges(int depth);
 
 	/**
 	 * @param depth

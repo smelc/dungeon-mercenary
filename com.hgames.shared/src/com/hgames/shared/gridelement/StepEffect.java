@@ -12,6 +12,7 @@ import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.level.IQuest;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
@@ -217,9 +218,14 @@ public class StepEffect implements Serializable {
 							hasMetallic |= true;
 							/* 1/15 chance to get rusty */
 							if (item.eligibleToReceiveRunics() && stable.nextInt(15) == 0) {
-								final Item novel = item
+								/*
+								 * Correct cast, because of the call to
+								 * eligibleToReceiveRunics
+								 */
+								final ItemWithRunics iwr = (ItemWithRunics) item;
+								final ItemWithRunics novel = iwr
 										.addRunics(new IRunics.Impl(new IRunic.Impl(-1, RunicKind.VANILLA)));
-								inventory.replace(item, novel);
+								inventory.replace(iwr, novel);
 								rust |= true;
 								if (player) {
 									final IColoredString<T> cs = IColoredString.Impl.create(

@@ -187,7 +187,7 @@ public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 		}
 
 		@Override
-		public ItemWithRunics setRunics(IRunics rs) {
+		public ItemWithRunics setRunics(/* @Nullable */ IRunics rs) {
 			return new Impl(ak, rs, isCursed);
 		}
 

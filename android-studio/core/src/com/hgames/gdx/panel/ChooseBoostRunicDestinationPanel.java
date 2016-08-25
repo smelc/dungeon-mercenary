@@ -16,7 +16,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
-import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -34,11 +34,12 @@ import squidpony.panel.IColoredString;
 public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 
 	/** The item on which to add */
-	protected final Item item;
+	protected final ItemWithRunics item;
 
 	protected final Map<Integer, IRunic.RunicKind> indexToBoost = new HashMap<Integer, IRunic.RunicKind>();
 
-	public ChooseBoostRunicDestinationPanel(GDXGame game, IAnimateElement player, Item item, IRunic runic) {
+	public ChooseBoostRunicDestinationPanel(GDXGame game, IAnimateElement player, ItemWithRunics item,
+			IRunic runic) {
 		super(game, player, runic);
 
 		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(4);
@@ -119,7 +120,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 				Global.errLog(Tags.GAME, "Unexpected state when button " + i + " has been selected in "
 						+ getClass().getSimpleName());
 			else {
-				final Item pimped = item.addRunics(new IRunics.Impl(new IRunic.Impl(1, rk)));
+				final ItemWithRunics pimped = item.addRunics(new IRunics.Impl(new IRunic.Impl(1, rk)));
 				addRunics(item, pimped, rk, toPut.getRunicKind());
 			}
 

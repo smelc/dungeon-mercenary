@@ -19,12 +19,11 @@ public abstract class StuffPanel extends InGameMenu {
 	protected StuffPanel(GDXGame game, /* @Nullable */ List<IColoredString<Color>> buttonTexts) {
 		super(game);
 
-		if (buttonTexts != null)
-			addButtons(buttonTexts);
-
+		addDoNotBind(0);
 		this.buttonMargin = 0;
 
-		addDoNotBind(0);
+		if (buttonTexts != null)
+			addButtons(buttonTexts);
 	}
 
 	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts,

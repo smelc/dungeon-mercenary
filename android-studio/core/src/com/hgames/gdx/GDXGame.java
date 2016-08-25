@@ -308,6 +308,10 @@ public final class GDXGame extends Game<Color> {
 		return gameScreen.getIPlatformDependent().getAchievementsAndHighScoresCenter();
 	}
 
+	public PermanentInventoryPanel getPermanentInventoryPanel() {
+		return inventoryPanel;
+	}
+
 	@Override
 	public TryMoveResult tryMove(IAnimateElement e, Direction d, MoveOption option) {
 		final boolean player = e.isPlayer();
@@ -551,6 +555,8 @@ public final class GDXGame extends Game<Color> {
 		mapLightsPanelUnderFow = null;
 		mapFowPanel = null;
 		mapLightsPanel = null;
+		
+		inventoryPanel = null;
 
 		/* It got disposed by 'stage.dispose()' */
 		menus.panel = null;
@@ -844,6 +850,8 @@ public final class GDXGame extends Game<Color> {
 				|| mapLightsPanel.hasActiveAnimations())
 			return true;
 		if (menus.isActing() || animationsPerformer.isGdxAnimating())
+			return true;
+		if (inventoryPanel != null && inventoryPanel.isActing())
 			return true;
 		return false;
 	}

@@ -793,6 +793,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			case ALTAR:
 			case BARREL:
 			case CHEST:
+			case FORGE:
 			case WALL:
 			case STAIR_DOWN:
 			case STAIR_UP:

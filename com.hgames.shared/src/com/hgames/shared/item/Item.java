@@ -38,15 +38,6 @@ public interface Item extends IColorProvider, ItemOrTrap {
 	public boolean eligibleToReceiveRunics();
 
 	/**
-	 * @return A variant of {@code this} where {@code runics} has been added. It
-	 *         is of the same item kind as {@code this}.
-	 * @throws IllegalStateException
-	 *             If this item cannot receive runics (i.e. if
-	 *             {@link #eligibleToReceiveRunics()} doesn't hold.
-	 */
-	public Item addRunics(IRunics runics);
-
-	/**
 	 * @param msg
 	 * @return The text to display to the user for this item in the inventory.
 	 */
@@ -225,7 +216,7 @@ public interface Item extends IColorProvider, ItemOrTrap {
 		}
 
 		@Override
-		public final Item addRunics(IRunics r) {
+		public final ItemWithRunics addRunics(IRunics r) {
 			if (runics == null)
 				return setRunics(r);
 			else

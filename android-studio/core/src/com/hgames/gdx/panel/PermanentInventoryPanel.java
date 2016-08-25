@@ -3,16 +3,23 @@ package com.hgames.gdx.panel;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.BitmapFont.BitmapFontData;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
 import com.badlogic.gdx.utils.Pool.Poolable;
 import com.badlogic.gdx.utils.Pools;
@@ -71,6 +78,8 @@ public class PermanentInventoryPanel extends Actor {
 	 * We only support one phantom at a time. It would be too complex otherwise.
 	 */
 	private /* @Nullable */ Item phantom;
+
+	private /* @Nullable */EnumMap<RunicKind, Integer> runicsPopup;
 
 	/**
 	 * The phantom's position, computed during
@@ -165,6 +174,8 @@ public class PermanentInventoryPanel extends Actor {
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
 		draw(batch, parentAlpha, false);
+
+		doRunicsPopup();
 	}
 
 	/**
@@ -286,6 +297,15 @@ public class PermanentInventoryPanel extends Actor {
 
 	public void removePhantom() {
 		phantom = null;
+	}
+
+	public void queueRunicPopupAnimation(EnumMap<RunicKind, Integer> map) {
+		this.runicsPopup = map;
+	}
+
+	public boolean isActing() {
+		final Array<Action> actions = getActions();
+		return actions != null && 0 < actions.size;
 	}
 
 	public boolean showsTitle() {
@@ -542,6 +562,71 @@ public class PermanentInventoryPanel extends Actor {
 		throw Utils.newUnmatchedISE(iik);
 	}
 
+	private void doRunicsPopup() {
+		if (runicsPopup == null)
+			return;
+
+		final Set<RunicKind> popupDomain = runicsPopup.keySet();
+
+		final SizeManager szm = game.getSizeManager();
+		final BitmapFontData data = font.getData();
+		final float xpos = getX() + (szm.cellWidth / 2);
+		final float ypos = getY() + getHeight() - (szm.cellHeight * (showsTitle() ? 2 : 1));
+
+		List<float[]> todos = null;
+
+		final int xbound = columns.size();
+		for (int x = 0; x < xbound; ++x) {
+			final List<ToDraw> column = columns.get(x);
+			if (column == null)
+				continue;
+			final int ybound = column.size();
+			for (int y = 0; y < ybound; y++) {
+				final ToDraw td = column.get(y);
+				if (td == null || /* should not happen */ td.item == null)
+					continue;
+				if (td.item.getItemKind() == ItemKind.RUNIC) {
+					final IRunic available = ((IRunic) td.item);
+					final int availLevel = available.getLevel();
+					if (availLevel < 0)
+						continue;
+					final RunicKind availableRK = available.getRunicKind();
+					if (!popupDomain.contains(availableRK))
+						continue;
+					Integer toConsume = runicsPopup.get(availableRK);
+					if (toConsume == null || toConsume < 0)
+						continue;
+					if (todos == null)
+						todos = new ArrayList<float[]>();
+					final float curx = xpos + (x * szm.cellWidth)
+							- (data.getGlyph(td.item.toDraw()).width / 2);
+					final float cury = ypos - (y * szm.cellHeight);
+					final float[] pos = { curx, cury };
+					todos.add(pos);
+					if (toConsume == 1)
+						/* Done with popups for this runic */
+						runicsPopup.remove(availableRK);
+					else {
+						assert 2 <= toConsume;
+						/* Still some popups for this runic */
+						runicsPopup.put(availableRK, toConsume - 1);
+					}
+				}
+			}
+		}
+
+		final int sz = todos.size();
+		if (0 < sz) {
+			final HColorCenter<Color> hcc = game.getColorCenter();
+			final float[][] positions = new float[sz][];
+			for (int i = 0; i < sz; i++)
+				positions[i] = todos.get(i);
+			addAction(new PopupAction(szm, hcc.getActionPanelBorderColor(), positions));
+		}
+
+		runicsPopup = null;
+	}
+
 	/**
 	 * @author smelC
 	 */
@@ -570,6 +655,65 @@ public class PermanentInventoryPanel extends Actor {
 
 		private String toStr(Object o) {
 			return o == null ? "null" : o.toString();
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private final class PopupAction extends TemporalAction {
+
+		private final ShapeRenderer renderer;
+		private final Color baseColor;
+		private final Color whiterColor;
+		/** x,y positions of popups */
+		private final float[][] positions;
+
+		private final float initialSize;
+		private final float targetSize;
+
+		protected PopupAction(SizeManager szm, Color color, float[][] positions) {
+			/* Duration, in seconds */
+			super(0.5f);
+			this.renderer = new ShapeRenderer();
+			this.baseColor = color.cpy();
+			this.whiterColor = this.baseColor.cpy().mul(2f);
+			this.positions = positions;
+
+			this.initialSize = szm.cellWidth * 0.8f;
+			this.targetSize = this.initialSize * 2f;
+		}
+
+		@Override
+		protected void update(float percent) {
+			baseColor.a = percent;
+
+			renderer.begin(ShapeType.Line);
+
+			final float sizeDiff = targetSize - initialSize;
+			assert 0 <= sizeDiff;
+			final float currentSize = initialSize + (sizeDiff * percent);
+
+			draw(baseColor, currentSize);
+			draw(whiterColor, currentSize + 1);
+
+			renderer.end();
+		}
+
+		private void draw(Color color, float size) {
+			renderer.setColor(color);
+
+			for (int i = 0; i < positions.length; i++) {
+				final float[] position = positions[i];
+				renderer.circle(position[0], position[1], size);
+			}
+		}
+
+		@Override
+		protected void end() {
+			renderer.dispose();
+			PermanentInventoryPanel.this.removeAction(this);
 		}
 
 	}

@@ -90,7 +90,7 @@ public final class ItemActionPanel extends StuffPanel {
 							null));
 					desc.add(IColoredString.Impl.<IColor> create("", null));
 				}
-				DescriptionPanel.openDescriptionPanel(game, new DescriptionPanel(desc, game) {
+				DescriptionPanel.open(game, new DescriptionPanel(desc, game) {
 					@Override
 					protected void atClosing() {
 						/* Reopen item action dialog */
@@ -207,7 +207,7 @@ public final class ItemActionPanel extends StuffPanel {
 		final List<IColoredString<IColor>> text = new ArrayList<>(1);
 		text.add(IColoredString.Impl
 				.<IColor> create(game.getGlobal().messages.youCannotUnequipNorDrop(item, true), null));
-		DescriptionPanel.openWarningDescriptionPanel(game, new DescriptionPanel(text, game) {
+		DescriptionPanel.openWarning(game, new DescriptionPanel(text, game) {
 			@Override
 			protected void atClosing() {
 				/* Reopen an ItemActionPanel at closing */

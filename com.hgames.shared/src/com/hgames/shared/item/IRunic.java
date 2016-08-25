@@ -286,12 +286,6 @@ public interface IRunic extends Item {
 		}
 
 		@Override
-		public final Item addRunics(IRunics runics) {
-			/* Should not happen */
-			return this;
-		}
-
-		@Override
 		public final char toDraw() {
 			return Constants.RUNIC;
 		}

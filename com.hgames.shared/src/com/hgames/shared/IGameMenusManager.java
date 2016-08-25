@@ -1,9 +1,11 @@
 package com.hgames.shared;
 
 import com.hgames.shared.gridelement.Altar;
+import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemWithRunics;
 
 import squidpony.squidgrid.Direction;
 
@@ -22,6 +24,8 @@ import squidpony.squidgrid.Direction;
 public interface IGameMenusManager {
 
 	public void openAltarMenu(IAnimateElement player, Altar altar);
+
+	public void openForgeMenu(IAnimateElement player, Forge forge);
 
 	public void openInventory(IAnimateElement player);
 
@@ -50,7 +54,7 @@ public interface IGameMenusManager {
 	 * @param toPut
 	 *            The runic to put.
 	 */
-	public void openSecondRunicsMenu(IAnimateElement player, Item item, IRunic toPut);
+	public void openSecondRunicsMenu(IAnimateElement player, ItemWithRunics item, IRunic toPut);
 
 	/**
 	 * @param d
@@ -76,6 +80,8 @@ public interface IGameMenusManager {
 	public boolean isSomeMenuOpen();
 
 	public void closeAltarMenu();
+
+	public void closeForgeMenu();
 
 	public void closeInventory();
 

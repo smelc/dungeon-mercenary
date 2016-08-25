@@ -130,6 +130,8 @@ public interface IStackedGridElements extends Serializable {
 		/** Guarantees that this is a {@link Wall} */
 		CHEST,
 		/** Guarantees that this is a {@link Wall} */
+		FORGE,
+		/** Guarantees that this is a {@link Wall} */
 		STAIR_UP,
 		/** Guarantees that this is a {@link Wall} */
 		STAIR_DOWN;
@@ -318,6 +320,7 @@ public interface IStackedGridElements extends Serializable {
 			case ALTAR:
 			case BARREL:
 			case CHEST:
+			case FORGE:
 			case STAIR_DOWN:
 			case STAIR_UP:
 				return false;
@@ -860,6 +863,8 @@ public interface IStackedGridElements extends Serializable {
 			case ESCAPE:
 			case STAIR_DOWN:
 				return AllTerrainKind.STAIR_DOWN;
+			case FORGE:
+				return AllTerrainKind.FORGE;
 			case ARCH:
 			case STAIR_UP:
 				return AllTerrainKind.STAIR_UP;
@@ -882,14 +887,24 @@ public interface IStackedGridElements extends Serializable {
 					return TelepathyTrigger.RUNIC;
 			}
 
-			final ChestState cs = ge.getChestState();
-			if (cs != null && cs.item != null) {
-				final IRunics runics = cs.item.getRunics();
-				if (runics != null && !runics.isEmpty())
-					return TelepathyTrigger.RUNIC;
-			}
+			final AltarOrChestOrForge acf = ge.getACF();
+			if (acf == null)
+				return null;
 
-			return null;
+			switch (acf.getACFKind()) {
+			case ALTAR:
+			case FORGE:
+				return null;
+			case CHEST:
+				final ChestState cs = (ChestState) acf;
+				if (cs != null && cs.item != null) {
+					final IRunics runics = cs.item.getRunics();
+					if (runics != null && !runics.isEmpty())
+						return TelepathyTrigger.RUNIC;
+				}
+				return null;
+			}
+			throw Utils.newUnmatchedISE(acf.getACFKind());
 		}
 
 		@Override
@@ -909,6 +924,7 @@ public interface IStackedGridElements extends Serializable {
 			case ARCH:
 			case CHEST:
 			case ESCAPE:
+			case FORGE:
 			case STAIR_DOWN:
 			case STAIR_UP:
 				return false;

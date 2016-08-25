@@ -107,6 +107,8 @@ public interface IAnimation {
 
 		public static final float DEFAULT_NINE_SPARKS_DURATION = 0.15f;
 
+		public static final float DEFAULT_NINE_CIRCLE_DURATION = 0.08f;
+
 		/**
 		 * @param level
 		 * @param animations
@@ -154,12 +156,44 @@ public interface IAnimation {
 			return createNineSparks(level, DEFAULT_NINE_SPARKS_DURATION, center, tinter, detail, chance);
 		}
 
+		public static IAnimation createAllNineSparks(Level<?> level, Coord center, IColor tinter,
+				RNG detail) {
+			return createNineSparks(level, DEFAULT_NINE_SPARKS_DURATION, center, tinter, detail, 1);
+		}
+
+		/**
+		 * @param duration
+		 *            Likely use {@link #DEFAULT_NINE_CIRCLE_DURATION}.
+		 * @return An animation that tints nine cells in circle-like sequence.
+		 */
+		public static IAnimation createNineCircle(Level<?> level, float duration, Coord center,
+				IColor tinter) {
+			final List<Tint> subs = Utils.newArrayListWithCapacity(10);
+
+			Direction dir = null;
+			while (true) {
+				if (dir == null)
+					/* First roll */
+					dir = Direction.RIGHT;
+				else {
+					dir = dir.counterClockwise();
+					if (dir == Direction.RIGHT)
+						/* Done */
+						break;
+				}
+				assert dir != null;
+				subs.add(new Tint(level, duration, center.translate(dir), tinter));
+			}
+			assert subs.size() <= 9;
+			return create(level, subs);
+		}
+
 		/**
 		 * @param duration
 		 * @param center
 		 * @param detail
 		 * @param tinters
-		 * @return An animation that color all ten spells at {@code center},
+		 * @return An animation that color all ten cells at {@code center},
 		 *         using the given tinters.
 		 */
 		public static IAnimation createTenSparks(Level<?> level, float duration, Coord center, RNG detail,
@@ -174,6 +208,11 @@ public interface IAnimation {
 				subs.add(new Tint(level, duration, center.translate(d), detail.getRandomElement(tinters)));
 			assert subs.size() <= 10;
 			return create(level, subs);
+		}
+
+		public static IAnimation createTenSparks(Level<?> level, Coord center, RNG detail,
+				IColor... tinters) {
+			return createTenSparks(level, DEFAULT_NINE_SPARKS_DURATION, center, detail, tinters);
 		}
 
 		public int isEmpty() {

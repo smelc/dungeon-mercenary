@@ -2,6 +2,7 @@ package com.hgames.shared.level;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -10,8 +11,11 @@ import java.util.Set;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
+import com.hgames.shared.gridelement.ForgeKind;
+import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IStackedGridElements.Wall;
 import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.gridelement.StackTerrain.Kind;
 import com.hgames.shared.group.IGroup;
@@ -217,6 +221,7 @@ public class LevelPlacement {
 			case BARREL:
 			case CHEST:
 			case DOOR:
+			case FORGE:
 			case SHALLOW_WATER:
 			case STAIR_DOWN:
 			case STAIR_UP:
@@ -240,6 +245,102 @@ public class LevelPlacement {
 			return false;
 		}
 		throw Utils.newUnmatchedISE(sge.getKind());
+	}
+
+	void placeForges(LevelGenerator lg) {
+		final EnumMap<ForgeKind, Integer> forges = lg.getForges(level.depth);
+		int requested = 0;
+		int placed = 0;
+		for (ForgeKind fk : ForgeKind.values()) {
+			Integer nb = forges.get(fk);
+			if (nb == null || nb == 0)
+				continue;
+			requested += nb;
+			while (1 <= nb) {
+				if (placeForge(lg, fk))
+					placed += 1;
+				nb--;
+			}
+		}
+		if (0 < requested && Global.DEBUG) {
+			Global.log(SquidTags.GENERATION, "Placed " + placed + " forge" + (placed == 1 ? "" : "s") + " ("
+					+ requested + " requested)", false);
+		}
+	}
+
+	private boolean placeForge(LevelGenerator lg, ForgeKind fk) {
+		int roll = 0;
+		final int width = level.grid.map.length;
+		final int length = width == 0 ? 0 : level.grid.map[0].length;
+		if (width == 0 || length == 0)
+			return false;
+		final int bound = 64;
+
+		while (roll < bound) {
+			roll++;
+
+			final int x = stable.nextInt(width);
+			final int y = stable.nextInt(length);
+
+			final IStackedGridElements sge = level.grid.map[x][y];
+			if (sge == null) {
+				assert false;
+				continue;
+			}
+
+			switch (sge.getKind()) {
+			case STACKABLE:
+				continue;
+			case WALL:
+				final Wall wall = (Wall) sge;
+				switch (wall.ge.getInanimateKind()) {
+				case ALTAR:
+				case ARCH:
+				case CHEST:
+				case ESCAPE:
+				case FORGE:
+				case STAIR_DOWN:
+				case STAIR_UP:
+					continue;
+				case VANILLA:
+					/*
+					 * Now check that there's has an easily accessible neighbor
+					 * cell
+					 */
+					for (Direction d : Direction.OUTWARDS) {
+						final Coord neighborc = Coord.get(x, y).translate(d);
+						if (!DungeonUtility.inLevel(level.grid.map, neighborc))
+							continue;
+						final IStackedGridElements neighborge = level.grid.map[neighborc.x][neighborc.y];
+						switch (neighborge.getTerrainKind()) {
+						case ALTAR:
+						case BARREL:
+						case CHEST:
+						case DOOR:
+						case FORGE:
+						case SHALLOW_WATER:
+						case STAIR_DOWN:
+						case STAIR_UP:
+						case WALL:
+						case WATER:
+							continue;
+						case EMPTY:
+						case GRASS:
+							final IStackedGridElements.Wall novel = new IStackedGridElements.Wall(
+									GridElements.createForge(x, y, fk), null);
+							level.grid.set(x, y, novel);
+							return true;
+						}
+						throw Utils.newUnmatchedISE(neighborge.getTerrainKind());
+					}
+				}
+				continue;
+			}
+			throw Utils.newUnmatchedISE(sge.getKind());
+		}
+
+		Global.log(SquidTags.GENERATION, "Could not place " + fk + " after " + bound + "trials.", false);
+		return false;
 	}
 
 	/**
@@ -732,6 +833,7 @@ public class LevelPlacement {
 		case BARREL:
 		case CHEST:
 		case DOOR:
+		case FORGE:
 		case SHALLOW_WATER:
 		case STAIR_DOWN:
 		case STAIR_UP:

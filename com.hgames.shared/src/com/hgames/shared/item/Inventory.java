@@ -42,8 +42,6 @@ public class Inventory implements Serializable {
 	/** This map should not contain value 0 */
 	protected/* @Nullable */EnumMap<PotionKind, Integer> potions;
 
-	protected final int maxNbRunics;
-
 	/** This map should not contain value 0 */
 	protected/* @Nullable */EnumMap<RunicKind, Integer> runics;
 
@@ -83,7 +81,7 @@ public class Inventory implements Serializable {
 	 * @param nbBombs
 	 *            The maximum number of bombs that this inventory accepts.
 	 */
-	public Inventory(int nbWeapons, int nbArmors, int nbShields, int nbPotions, int nbBombs, int nbRunics) {
+	public Inventory(int nbWeapons, int nbArmors, int nbShields, int nbPotions, int nbBombs) {
 		/*
 		 * If a kind of item is added, SizeManager::getInventoryPanelWidth
 		 * should likely be updated.
@@ -93,7 +91,6 @@ public class Inventory implements Serializable {
 		this.shields = new Shield[nbShields];
 		this.maxNbPotions = nbPotions;
 		this.bombs = new Bomb[nbBombs];
-		this.maxNbRunics = nbRunics;
 	}
 
 	public/* @Nullable */IArmor getWornArmor() {
@@ -203,7 +200,7 @@ public class Inventory implements Serializable {
 		case BOMB:
 			return contains(bombs, null);
 		case RUNIC:
-			return getNbRunics() < maxNbRunics;
+			return true;
 		case WEAPON:
 			return contains(weapons, null);
 		case POTION:
@@ -321,29 +318,27 @@ public class Inventory implements Serializable {
 	 * @param inThere
 	 * @param novel
 	 */
-	public void replace(Item inThere, Item novel) {
-		switch (inThere.getItemKind()) {
+	public void replace(ItemWithRunics inThere, ItemWithRunics novel) {
+		switch (inThere.getIWRKind()) {
 		case ARMOR:
+			substAll(armors, inThere, novel);
+			if (wornArmor == inThere)
+				wornArmor = (IArmor) novel;
+			return;
 		case SHIELD:
+			substAll(shields, inThere, novel);
+			if (secondHand == inThere)
+				secondHand = novel;
+			return;
 		case WEAPON:
-			break;
-		case BOMB:
-		case POTION:
-		case RUNIC:
-			Global.errLog(Tags.GAME, "Unsupported call to " + getClass().getSimpleName() + "::replace"
-					+ " with a " + inThere.getItemKind());
+			substAll(weapons, inThere, novel);
+			if (firstHand == inThere)
+				firstHand = (IWeapon) novel;
+			if (secondHand == inThere)
+				secondHand = novel;
 			return;
 		}
-
-		substAll(weapons, inThere, novel);
-		substAll(armors, inThere, novel);
-		substAll(shields, inThere, novel);
-		if (firstHand == inThere)
-			firstHand = (IWeapon) novel;
-		if (secondHand == inThere)
-			secondHand = (ItemWithRunics) novel;
-		if (wornArmor == inThere)
-			wornArmor = (IArmor) novel;
+		throw Utils.newUnmatchedISE(inThere.getIWRKind());
 	}
 
 	/**
@@ -594,6 +589,21 @@ public class Inventory implements Serializable {
 			wornArmor = null;
 	}
 
+	public void addPositiveRunic(RunicKind rk, int level) {
+		if (level < 0) {
+			Global.log(Tags.INVENTORY, "Unexpected state in Inventory::addPositiveRunic", true);
+			return;
+		} else if (level == 0)
+			/* Nothing to do */
+			return;
+		else {
+			if (runics == null)
+				runics = new EnumMap<RunicKind, Integer>(RunicKind.class);
+			final Integer inThere = runics.get(rk);
+			runics.put(rk, (inThere == null ? 0 : inThere) + level);
+		}
+	}
+
 	public boolean atMax(ItemKind ik) {
 		switch (ik) {
 		case BOMB:
@@ -603,7 +613,7 @@ public class Inventory implements Serializable {
 		case POTION:
 			return maxNbPotions <= getNbPotions();
 		case RUNIC:
-			return maxNbRunics <= getNbRunics();
+			return false;
 		case SHIELD:
 			return !contains(shields, null);
 		case WEAPON:
@@ -725,6 +735,35 @@ public class Inventory implements Serializable {
 			}
 		}
 		return result;
+	}
+
+	public boolean containsNonRunic(Item i) {
+		if (i == null)
+			return false;
+		switch (i.getItemKind()) {
+		case ARMOR:
+			return contains(armors, (IArmor) i);
+		case BOMB:
+			return contains(bombs, (Bomb) i);
+		case POTION: {
+			if (potions == null)
+				return false;
+			else {
+				final Potion p = (Potion) i;
+				final Integer nb = potions.get(p.getPotionKind());
+				return nb != null && 0 < nb;
+			}
+		}
+		case RUNIC: {
+			Global.log(Tags.GAME, "Inventory::containsNonRunic should not be called on a runic", true);
+			return false;
+		}
+		case SHIELD:
+			return contains(shields, (Shield) i);
+		case WEAPON:
+			return contains(weapons, (IWeapon) i);
+		}
+		throw Utils.newUnmatchedISE(i.getItemKind());
 	}
 
 	/**

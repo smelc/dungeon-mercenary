@@ -7,6 +7,8 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.BombOrBarrel;
+import com.hgames.shared.gridelement.Forge;
+import com.hgames.shared.gridelement.ForgeKind;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.item.Bomb.BombKind;
@@ -101,6 +103,10 @@ public interface IMessages {
 	public String cancelThrow();
 
 	public String activate();
+
+	public String melt();
+
+	public String transmute();
 
 	public String description();
 
@@ -221,6 +227,8 @@ public interface IMessages {
 
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a);
 
+	public String youBatterYourOnTheForgeAndExtract(ItemWithRunics iwr, int nbRunics);
+
 	public String dashCoolDownAfterSpecialDaggerAttack();
 
 	public String theFloorIsCoveredWithLuxuousCarpets();
@@ -258,6 +266,8 @@ public interface IMessages {
 
 	public String anAltar(Altar.AltarKind ak);
 
+	public String aForge(ForgeKind fk);
+
 	public String doubleRunicOf(boolean a);
 
 	/**
@@ -267,6 +277,10 @@ public interface IMessages {
 	 *         status doesn't allow it.
 	 */
 	public String cannotActivateAltar(Altar.AltarKind ak);
+
+	public String noEligibleItemToMeltAtForge();
+
+	public <T> IColoredString<T> noEligibleRunicToTransmuteAtForge(HColorCenter<T> hcc, Forge forge);
 
 	/**
 	 * @param you

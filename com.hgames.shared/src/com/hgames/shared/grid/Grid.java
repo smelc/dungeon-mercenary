@@ -112,6 +112,7 @@ public class Grid implements Serializable {
 		case GRASS:
 			return Math.min(1.0, config.getDefaultLightResistance() * 1.5);
 		case DOOR:
+		case FORGE:
 		case WALL:
 		case STAIR_DOWN:
 		case STAIR_UP:
@@ -173,6 +174,7 @@ public class Grid implements Serializable {
 				case DOOR:
 					doors.add(Coord.get(x, y));
 					//$FALL-THROUGH$
+				case FORGE:
 				case STAIR_DOWN:
 				case STAIR_UP:
 				case WALL:
@@ -502,9 +504,10 @@ public class Grid implements Serializable {
 		case ALTAR:
 		case DOOR:
 		case CHEST:
-		case WALL:
+		case FORGE:
 		case STAIR_DOWN:
 		case STAIR_UP:
+		case WALL:
 			return base;
 		case BARREL:
 		case EMPTY:

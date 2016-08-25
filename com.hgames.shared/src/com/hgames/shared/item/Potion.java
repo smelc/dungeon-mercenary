@@ -112,12 +112,6 @@ public interface Potion extends Item {
 		}
 
 		@Override
-		public final Item addRunics(IRunics runics) {
-			/* Should not happen */
-			return this;
-		}
-
-		@Override
 		public final Item.ItemKind getItemKind() {
 			return Item.ItemKind.POTION;
 		}

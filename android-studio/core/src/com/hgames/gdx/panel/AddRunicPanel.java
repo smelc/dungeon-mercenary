@@ -85,7 +85,7 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 
 			boolean openSnd = false;
 
-			final Item item = applicable.get(j);
+			final ItemWithRunics item = applicable.get(j);
 			if (item.eligibleToReceiveRunics()) {
 				/* Craft new item */
 				if (needToOpenChooseBoostRunicDestinationPanel(item))

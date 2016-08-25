@@ -1,11 +1,13 @@
 package com.hgames.gdx.panel;
 
 import com.hgames.gdx.GDXGame;
+import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
+import com.hgames.shared.Tags;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
-import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemWithRunics;
 
 /**
  * Code that is shared among the two "add runics" panel (see subtypes).
@@ -32,15 +34,19 @@ public abstract class AbstractAddRunicPanel extends InGameMenu {
 	 *            be {@code anim} when a boost runics is used to boost a
 	 *            non-boost runic.
 	 */
-	protected void addRunics(Item item, Item updated, RunicKind anim, RunicKind toRemove) {
+	protected void addRunics(ItemWithRunics item, ItemWithRunics updated, RunicKind anim,
+			RunicKind toRemove) {
 		/* Do the change */
 		player.getInventory().replace(item, updated);
 		/* Then remove runic from the player's inventory */
 		final boolean rmed = player.getInventory().removeOne(toRemove);
 		if (rmed) {
-			game.writeInInfoPanel(game.getGlobal().messages.aHazeCoalescesAround(item, anim), null);
-			game.addAnimation(new IAnimation.Nine(player.getLevel(), 0f, player.toCoord(), anim.getColor()));
+			final Global global = game.getGlobal();
+			game.writeInInfoPanel(global.messages.aHazeCoalescesAround(item, anim), null);
+			game.addAnimation(IAnimation.Sequence.createAllNineSparks(player.getLevel(), player.toCoord(),
+					anim.getColor(), global.detailRNG));
 		} else
-			System.err.println("Cannot remove runic being consumed. This a bug that is nice for the player.");
+			Global.log(Tags.GAME,
+					"Cannot remove runic being consumed. This a bug that is nice for the player.", true);
 	}
 }

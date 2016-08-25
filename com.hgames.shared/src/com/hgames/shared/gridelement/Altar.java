@@ -3,7 +3,6 @@ package com.hgames.shared.gridelement;
 import java.io.Serializable;
 
 import com.hgames.shared.Global;
-import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
@@ -12,7 +11,7 @@ import com.hgames.shared.level.Level;
 /**
  * @author smelC
  */
-public class Altar implements Serializable, InRightPartElement {
+public final class Altar implements Serializable, AltarOrChestOrForge {
 
 	protected boolean active = true;
 
@@ -49,6 +48,11 @@ public class Altar implements Serializable, InRightPartElement {
 	}
 
 	@Override
+	public ACFKind getACFKind() {
+		return ACFKind.ALTAR;
+	}
+
+	@Override
 	public String toString() {
 		return ak + " altar: " + (active ? "active" : "inactive");
 	}
@@ -57,7 +61,7 @@ public class Altar implements Serializable, InRightPartElement {
 	 * @author smelC
 	 */
 	public static enum AltarKind {
-		CHAOS, /*PEACE,*/ WAR;
+		CHAOS, /* PEACE, */ WAR;
 
 		public IColor toColor() {
 			switch (this) {

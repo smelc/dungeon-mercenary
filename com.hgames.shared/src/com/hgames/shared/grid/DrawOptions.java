@@ -98,6 +98,7 @@ public class DrawOptions {
 		case CHEST:
 		case DOOR:
 		case EMPTY:
+		case FORGE:
 		case GRASS:
 		case SHALLOW_WATER:
 		case STAIR_DOWN:
