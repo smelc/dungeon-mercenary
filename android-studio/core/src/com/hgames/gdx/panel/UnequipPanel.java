@@ -67,17 +67,10 @@ public class UnequipPanel extends InGameMenu {
 				text.add(hcc.translate(secondHand.presentInInventory(hcc, msgs)));
 		}
 
-		// final int nbb = text.size();
-
-		/* FIXME CH REPLUG ME */
-		// this.buttonsAlignment = new int[nbb];
-		// for (int i = 0; i < nbb; i++)
-		// /* Align header to left (-1) and other buttons to right (1) */
-		// this.buttonsAlignment[i] = i == 0 ? -1 : 1;
-
 		this.doNotBind = new HashSet<Integer>();
 		/* Do not bind header */
 		this.doNotBind.add(0);
+		this.focusIndex = 1;
 
 		addButtons(text);
 	}

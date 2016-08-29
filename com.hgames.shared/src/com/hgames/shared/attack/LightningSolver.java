@@ -109,7 +109,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElemen
 			final int damages = getLightningDamages(lightningLevel).deal(global.detailRNG);
 			assert 0 < damages;
 			doDamages(dealer, aeHit, damages, true);
-			animations.add(new IAnimation.Tint(lvl, 0f, additional.toCoord(), c));
+			animations.add(new IAnimation.Tint(lvl, 0f, additional.toCoord(), c, false));
 			if (trigger == LightningTrigger.DRAGON_BREATH)
 				addInfo(messages.hitByDragonBreath(additional, attacker.getMonsterKind().toDragonColor()));
 			else
@@ -117,7 +117,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElemen
 						.create(messages.isHitByALightning(additional, additional.isDead()), tc));
 		}
 
-		addAnimation(IAnimation.Sequence.create(lvl, animations));
+		addAnimation(IAnimation.Sequence.create(lvl, animations, false));
 	}
 
 	protected int getHitProbability() {

@@ -766,6 +766,13 @@ public class Inventory implements Serializable {
 		throw Utils.newUnmatchedISE(i.getItemKind());
 	}
 
+	public boolean containsRunic(RunicKind rk, int level) {
+		if (runics == null)
+			return false;
+		final Integer avail = runics.get(rk);
+		return avail != null && level <= avail;
+	}
+
 	/**
 	 * @return The number of items in {@code this}.
 	 */

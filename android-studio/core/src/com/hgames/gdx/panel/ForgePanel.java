@@ -15,7 +15,7 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.item.ForgeSolver;
+import com.hgames.shared.item.ForgeMeltSolver;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Inventory;
@@ -158,8 +158,8 @@ public final class ForgePanel extends StuffPanel {
 						return;
 					}
 
-					final ForgeSolver.MeltSolver<Color> solver = new ForgeSolver.MeltSolver<Color>(game,
-							player, forge, meltable.get(j));
+					final ForgeMeltSolver<Color> solver = new ForgeMeltSolver<Color>(game, player, forge,
+							meltable.get(j));
 					solver.solve();
 					final EnumMap<RunicKind, Integer> melt = solver.getMelt();
 					if (melt != null) {
@@ -178,17 +178,20 @@ public final class ForgePanel extends StuffPanel {
 			final MenusManager mm = game.getMenusManager();
 			/* Close me */
 			mm.closeForgeMenu();
-			/* Open new panel */
-			mm.openMenuAtMapTopWhat(sp, true, true);
+			/*
+			 * Open new panel, on the right (to be close to inventory, to see
+			 * the runic popup animation better)
+			 */
+			mm.openMenuAtMapTopWhat(sp, true, false);
 		}
 	}
 
 	private void handleTransmuteRequest() {
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		final EnumMap<RunicKind, Integer> transmutableRunics = getTransmutableRunics();
-		final IMessages messages = game.getGlobal().messages;
-		final ColoredStringList<Color> text = ColoredStringList.create();
+		final EnumMap<RunicKind, Integer> transmutableRunics = getTransmutableRunics(player);
 		if (transmutableRunics == null || transmutableRunics.isEmpty()) {
+			final ColoredStringList<Color> text = ColoredStringList.create();
+			final IMessages messages = game.getGlobal().messages;
 			text.addText(messages.noEligibleRunicToTransmuteAtForge(hcc, forge));
 			final DescriptionPanel dp = new DescriptionPanel(game, text) {
 				@Override
@@ -200,7 +203,16 @@ public final class ForgePanel extends StuffPanel {
 			};
 			DescriptionPanel.open(game, dp);
 		} else {
+			final StuffPanel sp = new TransmuteFirstPanel(game, player, forge, transmutableRunics);
 
+			final MenusManager mm = game.getMenusManager();
+			/* Close me */
+			mm.closeForgeMenu();
+			/*
+			 * Open new panel, on the right (to be close to inventory, to see
+			 * the runic popup animation better)
+			 */
+			mm.openMenuAtMapTopWhat(sp, true, false);
 		}
 	}
 
@@ -234,7 +246,7 @@ public final class ForgePanel extends StuffPanel {
 					continue;
 				}
 				final IRunics runics = iwr.getRunics();
-				if (!ForgeSolver.MeltSolver.meltable(runics)) {
+				if (!ForgeMeltSolver.meltable(runics)) {
 					it.remove();
 					continue;
 				}
@@ -245,12 +257,12 @@ public final class ForgePanel extends StuffPanel {
 		return iwrs;
 	}
 
-	private /* @Nullable */ EnumMap<RunicKind, Integer> getTransmutableRunics() {
+	public static /* @Nullable */ EnumMap<RunicKind, Integer> getTransmutableRunics(IAnimateElement player) {
 		EnumMap<RunicKind, Integer> result = null;
 		final Inventory inventory = player.getInventory();
 		final EnumMap<RunicKind, Integer> runics = inventory.getRunics();
 		for (RunicKind key : runics.keySet()) {
-			if (key == null)
+			if (key == null || key == RunicKind.VANILLA)
 				continue;
 			final Integer level = runics.get(key);
 			if (level == null || level < 0)

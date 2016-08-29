@@ -197,6 +197,19 @@ public interface IColor extends Serializable {
 				return i;
 		}
 
+		public static IColor[] gradient(IColor start, IColor end, int nb) {
+			final IColor[] result = new IColor[nb];
+			result[0] = start;
+			final int rdiff = (end.getRed() - start.getRed()) / (nb - 2);
+			final int gdiff = (end.getGreen() - start.getGreen()) / (nb - 2);
+			final int bdiff = (end.getBlue() - start.getBlue()) / (nb - 2);
+			final int adiff = (end.getAlpha() - start.getAlpha()) / (nb - 2);
+			for (int i = 1; i < nb - 1; i++)
+				result[i] = clampedAddition(result[i - 1], rdiff, gdiff, bdiff, adiff);
+			result[nb - 1] = end;
+			return result;
+		}
+
 		@Override
 		public int getRed() {
 			return red;

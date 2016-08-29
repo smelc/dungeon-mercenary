@@ -32,6 +32,11 @@ public interface IAnimation {
 	public float getDuration();
 
 	/**
+	 * @return Whether the performer of this animation should filter walls.
+	 */
+	public boolean filterWalls();
+
+	/**
 	 * @author smelC
 	 */
 	public static enum AnimationKind {
@@ -47,8 +52,6 @@ public interface IAnimation {
 		SLIDE,
 		/** Kind corresponding to {@link IAnimation.Tint}. */
 		TINT,
-		/** Kind corresponding to {@link IAnimation.Oriented}. */
-		ORIENTED,
 	}
 
 	/**
@@ -59,6 +62,7 @@ public interface IAnimation {
 		protected final Level<?> level;
 		protected final AnimationKind kind;
 		protected final float duration;
+		protected final boolean filterWalls;
 
 		/**
 		 * @param level
@@ -67,11 +71,13 @@ public interface IAnimation {
 		 * @param duration
 		 *            Can be negative to indicate that a default value must be
 		 *            used.
+		 * @param filterWalls
 		 */
-		public Skeleton(Level<?> level, AnimationKind kind, float duration) {
+		public Skeleton(Level<?> level, AnimationKind kind, float duration, boolean filterWalls) {
 			this.level = level;
 			this.kind = kind;
 			this.duration = duration;
+			this.filterWalls = filterWalls;
 		}
 
 		@Override
@@ -89,6 +95,11 @@ public interface IAnimation {
 			return duration;
 		}
 
+		@Override
+		public boolean filterWalls() {
+			return filterWalls;
+		}
+
 	}
 
 	/**
@@ -100,28 +111,29 @@ public interface IAnimation {
 
 		protected final List<IAnimation> subs;
 
-		protected Sequence(Level<?> level, Collection<? extends IAnimation> subs) {
-			super(level, AnimationKind.SEQUENCE, 0f);
+		protected Sequence(Level<?> level, Collection<? extends IAnimation> subs, boolean filterWalls) {
+			super(level, AnimationKind.SEQUENCE, 0f, filterWalls);
 			this.subs = new ArrayList<IAnimation>(subs);
 		}
 
 		public static final float DEFAULT_NINE_SPARKS_DURATION = 0.15f;
 
-		public static final float DEFAULT_NINE_CIRCLE_DURATION = 0.08f;
+		public static final float DEFAULT_NINE_CIRCLE_DURATION = 0.12f;
 
 		/**
 		 * @param level
 		 * @param animations
 		 *            All these animations must be in {@code level}.
 		 */
-		public static IAnimation create(Level<?> level, Collection<? extends IAnimation> animations) {
+		public static IAnimation create(Level<?> level, Collection<? extends IAnimation> animations,
+				boolean filterWalls) {
 			switch (animations.size()) {
 			case 0:
-				return new Sequence(level, Collections.<IAnimation> emptyList());
+				return new Sequence(level, Collections.<IAnimation> emptyList(), filterWalls);
 			case 1:
 				return animations.iterator().next();
 			default:
-				return new IAnimation.Sequence(level, animations);
+				return new IAnimation.Sequence(level, animations, filterWalls);
 			}
 		}
 
@@ -131,11 +143,11 @@ public interface IAnimation {
 		 *         randomly tint members of the nine cells around this center.
 		 */
 		public static IAnimation createNineSparks(Level<?> level, float duration, Coord center, IColor tinter,
-				RNG detail, int chance) {
+				RNG detail, int chance, boolean filterWalls) {
 			final List<Tint> subs = Utils.newArrayListWithCapacity(10);
 
 			/* No delay for the first one */
-			subs.add(new Tint(level, 0f, center, tinter));
+			subs.add(new Tint(level, 0f, center, tinter, filterWalls));
 			for (Direction d : Direction.values()) {
 				if (d == Direction.NONE)
 					continue;
@@ -144,21 +156,23 @@ public interface IAnimation {
 					final int off = detail.nextInt(26);
 					final int noise = (neg ? -1 : 1) * off;
 					subs.add(new Tint(level, duration, center.translate(d),
-							IColor.Impl.whiteify(tinter, 50 + noise)));
+							IColor.Impl.whiteify(tinter, 50 + noise), filterWalls));
 				}
 			}
 			assert subs.size() <= 10;
-			return create(level, subs);
+			return create(level, subs, filterWalls);
 		}
 
 		public static IAnimation createNineSparks(Level<?> level, Coord center, IColor tinter, RNG detail,
-				int chance) {
-			return createNineSparks(level, DEFAULT_NINE_SPARKS_DURATION, center, tinter, detail, chance);
+				int chance, boolean filterWalls) {
+			return createNineSparks(level, DEFAULT_NINE_SPARKS_DURATION, center, tinter, detail, chance,
+					filterWalls);
 		}
 
-		public static IAnimation createAllNineSparks(Level<?> level, Coord center, IColor tinter,
-				RNG detail) {
-			return createNineSparks(level, DEFAULT_NINE_SPARKS_DURATION, center, tinter, detail, 1);
+		public static IAnimation createAllNineSparks(Level<?> level, Coord center, IColor tinter, RNG detail,
+				boolean filterWalls) {
+			return createNineSparks(level, DEFAULT_NINE_SPARKS_DURATION, center, tinter, detail, 1,
+					filterWalls);
 		}
 
 		/**
@@ -166,8 +180,8 @@ public interface IAnimation {
 		 *            Likely use {@link #DEFAULT_NINE_CIRCLE_DURATION}.
 		 * @return An animation that tints nine cells in circle-like sequence.
 		 */
-		public static IAnimation createNineCircle(Level<?> level, float duration, Coord center,
-				IColor tinter) {
+		public static IAnimation createNineCircle(Level<?> level, float duration, Coord center, IColor tinter,
+				boolean filterWalls) {
 			final List<Tint> subs = Utils.newArrayListWithCapacity(10);
 
 			Direction dir = null;
@@ -182,10 +196,42 @@ public interface IAnimation {
 						break;
 				}
 				assert dir != null;
-				subs.add(new Tint(level, duration, center.translate(dir), tinter));
+				subs.add(new Tint(level, duration, center.translate(dir), tinter, filterWalls));
 			}
 			assert subs.size() <= 9;
-			return create(level, subs);
+			return create(level, subs, filterWalls);
+		}
+
+		/**
+		 * @param duration
+		 *            Likely use {@link #DEFAULT_NINE_CIRCLE_DURATION}.
+		 * @return An animation that tints nine cells in a circle-like sequence,
+		 *         with the color moving from {@code start} to {@code end}.
+		 */
+		public static IAnimation createNineCircleGradient(Level<?> level, float duration, Coord center,
+				IColor start, IColor end, boolean filterWalls) {
+			final List<Tint> subs = Utils.newArrayListWithCapacity(10);
+
+			final IColor[] tinters = IColor.Impl.gradient(start, end, 9);
+
+			Direction dir = null;
+			int i = 0;
+			while (true) {
+				if (dir == null)
+					/* First roll */
+					dir = Direction.RIGHT;
+				else {
+					dir = dir.counterClockwise();
+					if (dir == Direction.RIGHT)
+						/* Done */
+						break;
+				}
+				assert dir != null;
+				subs.add(new Tint(level, duration, center.translate(dir), tinters[i], filterWalls));
+				i++;
+			}
+			assert subs.size() <= 9;
+			return create(level, subs, filterWalls);
 		}
 
 		/**
@@ -197,22 +243,23 @@ public interface IAnimation {
 		 *         using the given tinters.
 		 */
 		public static IAnimation createTenSparks(Level<?> level, float duration, Coord center, RNG detail,
-				IColor... tinters) {
+				boolean filterWalls, IColor... tinters) {
 			final List<Tint> subs = Utils.newArrayListWithCapacity(10);
 
 			/* No delay for the first one */
-			subs.add(new Tint(level, 0f, center, detail.getRandomElement(tinters)));
+			subs.add(new Tint(level, 0f, center, detail.getRandomElement(tinters), filterWalls));
 			final Direction[] dirs = Direction.values();
 			final Direction[] shuffle = new Direction[dirs.length];
 			for (Direction d : detail.shuffle(dirs, shuffle))
-				subs.add(new Tint(level, duration, center.translate(d), detail.getRandomElement(tinters)));
+				subs.add(new Tint(level, duration, center.translate(d), detail.getRandomElement(tinters),
+						filterWalls));
 			assert subs.size() <= 10;
-			return create(level, subs);
+			return create(level, subs, filterWalls);
 		}
 
 		public static IAnimation createTenSparks(Level<?> level, Coord center, RNG detail,
-				IColor... tinters) {
-			return createTenSparks(level, DEFAULT_NINE_SPARKS_DURATION, center, detail, tinters);
+				boolean filterWalls, IColor... tinters) {
+			return createTenSparks(level, DEFAULT_NINE_SPARKS_DURATION, center, detail, filterWalls, tinters);
 		}
 
 		public int isEmpty() {
@@ -237,8 +284,8 @@ public interface IAnimation {
 		 *            Can be negative to indicate that a default value must be
 		 *            used.
 		 */
-		public Tint(Level<?> level, float duration, Coord target, IColor tint) {
-			super(level, AnimationKind.TINT, duration);
+		public Tint(Level<?> level, float duration, Coord target, IColor tint, boolean filterWalls) {
+			super(level, AnimationKind.TINT, duration, filterWalls);
 			this.target = target;
 			this.tint = tint;
 		}
@@ -249,31 +296,13 @@ public interface IAnimation {
 		 * @param tint
 		 * @return A tint with a default duration.
 		 */
-		public static Tint create(Level<?> level, Coord target, IColor tint) {
-			return new Tint(level, -1f, target, tint);
+		public static Tint create(Level<?> level, Coord target, IColor tint, boolean filterWalls) {
+			return new Tint(level, -1f, target, tint, filterWalls);
 		}
 
 		@Override
 		public String toString() {
 			return "Tint at " + target;
-		}
-	}
-
-	/**
-	 * @author smelC
-	 */
-	public static class Oriented extends Skeleton {
-
-		public final IAnimateElement source;
-		public final IAnimateElement target;
-		public final int strength;
-
-		public Oriented(Level<?> level, float duration, AnimationKind kind, IAnimateElement source,
-				IAnimateElement target, int strength) {
-			super(level, kind, duration);
-			this.source = source;
-			this.target = target;
-			this.strength = strength;
 		}
 	}
 
@@ -300,8 +329,8 @@ public interface IAnimation {
 		 *            used.
 		 */
 		public Force(Level<?> level, float duration, /* @Nullable */ IAnimateElement viewer, Coord start,
-				Coord end) {
-			super(level, AnimationKind.FORCE, duration);
+				Coord end, boolean filterWalls) {
+			super(level, AnimationKind.FORCE, duration, filterWalls);
 			this.viewer = viewer;
 			this.start = start;
 			this.end = end;
@@ -329,8 +358,8 @@ public interface IAnimation {
 		 * @param center
 		 * @param tinter
 		 */
-		public Nine(Level<?> level, float duration, Coord center, IColor tinter) {
-			super(level, AnimationKind.NINE, duration);
+		public Nine(Level<?> level, float duration, Coord center, IColor tinter, boolean filterWalls) {
+			super(level, AnimationKind.NINE, duration, filterWalls);
 			this.center = center;
 			this.tinter = tinter;
 		}
@@ -364,8 +393,9 @@ public interface IAnimation {
 		 *            affected by the breath, at this distance. The caller
 		 *            should forget its reference.
 		 */
-		public Breath(Level<?> level, Map<Integer, List<Coord>> distance2Cells, IColor color) {
-			super(level, AnimationKind.BREATH, -1);
+		public Breath(Level<?> level, Map<Integer, List<Coord>> distance2Cells, IColor color,
+				boolean filterWalls) {
+			super(level, AnimationKind.BREATH, -1, filterWalls);
 			this.distance2Cells = distance2Cells;
 			this.color = color;
 		}
@@ -390,7 +420,7 @@ public interface IAnimation {
 		 *            used.
 		 */
 		public Slide(Level<?> level, Coord start, char sym, IColor color, Coord end, float duration) {
-			super(level, AnimationKind.SLIDE, duration);
+			super(level, AnimationKind.SLIDE, duration, false);
 			this.start = start;
 			this.sym = sym;
 			this.color = color;

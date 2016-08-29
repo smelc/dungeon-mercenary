@@ -89,7 +89,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 
 	@Override
 	public void addButtons(List<IColoredString<Color>> text) {
-		if (!text.isEmpty())
+		if (!text.isEmpty() && focusIndex == -1)
 			/* The first button */
 			focusIndex = getDefaultFocusIndex(text);
 		this.alignments = Utils.uniformArrayList(Align.right, text.size());

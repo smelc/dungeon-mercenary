@@ -675,7 +675,7 @@ public class PermanentInventoryPanel extends Actor {
 
 		protected PopupAction(SizeManager szm, Color color, float[][] positions) {
 			/* Duration, in seconds */
-			super(0.5f);
+			super(1f);
 			this.renderer = new ShapeRenderer();
 			this.baseColor = color.cpy();
 			this.whiterColor = this.baseColor.cpy().mul(2f);

@@ -699,7 +699,7 @@ public class Level<T> implements Serializable {
 			assert dash;
 			final Coord last = dest.translate(d.opposite());
 			e.getAttributes().addTemporaryEffect(TemporaryEffectKind.DASH_COOLDOWN, -1);
-			game.addAnimation(new IAnimation.Force(this, -1f, null, src, last));
+			game.addAnimation(new IAnimation.Force(this, -1f, null, src, last, false));
 		}
 
 		if (blocker == null) {
@@ -1402,10 +1402,10 @@ public class Level<T> implements Serializable {
 				return null;
 			final int ydiff = bl.y - c.y;
 			if (ydiff < 0)
-				/* Outside the viewport: too low*/
+				/* Outside the viewport: too low */
 				return null;
 			if (vcells < ydiff)
-				/* Outside the viewport: too high*/
+				/* Outside the viewport: too high */
 				return null;
 			final Coord mbl = szm.getMapBottomLeft();
 			return Coord.get((xdiff * szm.cellWidth) + mbl.x,

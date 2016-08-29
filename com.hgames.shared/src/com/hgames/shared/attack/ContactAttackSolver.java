@@ -2,7 +2,6 @@ package com.hgames.shared.attack;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.IAnimation;
-import com.hgames.shared.IAnimation.AnimationKind;
 import com.hgames.shared.IGame;
 import com.hgames.shared.IGame.ColorFilterKind;
 import com.hgames.shared.Tags;
@@ -607,8 +606,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		final int probability = IRunic.Util.probability(RunicKind.QUIETUS, level);
 		if (detail.nextInt(101) <= probability) {
 			/* Quietus triggers! */
-			addAnimation(new IAnimation.Oriented(attacker.getLevel(), 0f, AnimationKind.ORIENTED, attacker,
-					attacked, level));
+			addAnimation(IAnimation.Tint.create(attacker.getLevel(), attacked.toCoord(),
+					RunicKind.QUIETUS.getColor(), /* doesn't matter */ false));
 
 			/* The quietus message will suffice */
 			doNotTellKill.add(hit);
@@ -702,7 +701,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		else
 			addInfo(msgs.feelHealthierAsFooDefenseBlocksABlow(suckingAE, item, suckedAE), color);
 		addAnimation(IAnimation.Sequence.createNineSparks(attacker.getLevel(), suckingAE.toCoord(), root,
-				detail, Math.max(0, 9 - level)));
+				detail, Math.max(0, 9 - level), false));
 	}
 
 	private void handleLightning(final int level, RNG detail, Trigger trigger) {
@@ -787,7 +786,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 				final T forceColor = game.getColorCenter().get(IRunic.RunicKind.FORCE.getColor());
 
-				addAnimation(new IAnimation.Force(lvl, 0f, dealer, hit.toCoord(), cur));
+				addAnimation(new IAnimation.Force(lvl, 0f, dealer, hit.toCoord(), cur, false));
 
 				final int flightDamages = (againstWall || crashedInto != null)
 						? IRunic.Util.forceFlyingDamages(effectiveFlyingDistance) : 0;

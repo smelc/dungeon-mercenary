@@ -108,6 +108,8 @@ public interface IMessages {
 
 	public String transmute();
 
+	public <T> IColoredString<T> transmuteInto(HColorCenter<T> hcc, RunicKind rk);
+
 	public String description();
 
 	/**
@@ -228,6 +230,8 @@ public interface IMessages {
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a);
 
 	public String youBatterYourOnTheForgeAndExtract(ItemWithRunics iwr, int nbRunics);
+
+	public <T> IColoredString<T> youTransmute(HColorCenter<T> hcc, RunicKind in, RunicKind out);
 
 	public String dashCoolDownAfterSpecialDaggerAttack();
 

@@ -103,9 +103,6 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			return;
 		}
 
-		Coord source = null;
-		Coord target = null;
-
 		Color tinter = null;
 
 		final HColorCenter<Color> cc = game.getColorCenter();
@@ -133,7 +130,6 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 					application.add(new CoordNDouble(c, 1.0));
 				}
 			}
-			filterWalls(level, application);
 			tinter = cc.get(b.color);
 			break;
 		}
@@ -157,23 +153,6 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final IAnimation.Nine nine = (IAnimation.Nine) todo;
 			tinter = cc.get(nine.tinter);
 			application = nine.effect();
-			filterWalls(level, application);
-			break;
-		case ORIENTED:
-			final IAnimation.Oriented a = (IAnimation.Oriented) todo;
-			source = a.source.toCoord();
-			target = a.target.toCoord();
-			if (!source.isAdjacent(target))
-				return;
-			/*
-			 * Ignore a.strength: intended. ExplosionAOE isn't looking good for
-			 * strength >= 2.
-			 */
-			final Direction d = source.toGoTo(target);
-			/* A copy, to be mutable for #filterWalls */
-			application = new IAOE.ExplosionAOE(target, d, 1).effect();
-			filterWalls(level, application);
-			tinter = cc.get(IRunic.RunicKind.QUIETUS.getColor());
 			break;
 		case SEQUENCE:
 			System.err.println("AnimationsPerformer: This case should have been handled in the caller");
@@ -189,7 +168,8 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		case TINT: {
 			final IAnimation.Tint t = (IAnimation.Tint) todo;
 			application = new IAOE.ExplosionAOE(t.target, Direction.NONE, 1).effect();
-			filterWalls(level, application);
+			if (todo.filterWalls())
+				filterWalls(level, application);
 			tinter = cc.get(t.tint);
 			break;
 		}
@@ -198,6 +178,9 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		if (application == null)
 			/* Can't do */
 			return;
+
+		if (todo.filterWalls())
+			filterWalls(level, application);
 
 		/* Because we mute it below */
 		tinter = new Color(tinter.r, tinter.g, tinter.b, tinter.a);

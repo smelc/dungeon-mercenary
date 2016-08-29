@@ -12,6 +12,7 @@ import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.MudColors;
+import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.BombOrBarrel;
@@ -273,6 +274,18 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String transmute() {
 		return "Transmute";
+	}
+
+	@Override
+	public <T> IColoredString<T> transmuteInto(HColorCenter<T> hcc, RunicKind rk) {
+		final IColoredString<T> result = IColoredString.Impl.create();
+		result.append("Transmute ", null);
+		final T c = hcc.get(rk.getColor());
+		result.append(presentRunicKind(rk), null);
+		result.append(" runic (", null);
+		result.append(Constants.RUNIC, c);
+		result.append(") into:", null);
+		return result;
 	}
 
 	@Override
@@ -600,6 +613,21 @@ public class EnglishMessages implements IMessages {
 		result.append(" runic" + (nbRunics == 1 ? "" : "s"));
 		result.append(" out of it.");
 		return result.toString();
+	}
+
+	@Override
+	public <T> IColoredString<T> youTransmute(HColorCenter<T> hcc, RunicKind in, RunicKind out) {
+		final IColoredString<T> result = IColoredString.Impl.create();
+		result.append("You transmute the ", null);
+		result.append(presentRunicKind(in), hcc.get(in.getColor()));
+		result.append(" runic into a", null);
+		final String out_ = presentRunicKind(out);
+		if (startsWithVowel(out_))
+			result.append("n", null);
+		result.append(" ", null);
+		result.append(out_, hcc.get(out.getColor()));
+		result.append(" runic.", null);
+		return result;
 	}
 
 	@Override

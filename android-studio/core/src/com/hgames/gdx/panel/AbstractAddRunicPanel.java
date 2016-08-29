@@ -44,7 +44,7 @@ public abstract class AbstractAddRunicPanel extends InGameMenu {
 			final Global global = game.getGlobal();
 			game.writeInInfoPanel(global.messages.aHazeCoalescesAround(item, anim), null);
 			game.addAnimation(IAnimation.Sequence.createAllNineSparks(player.getLevel(), player.toCoord(),
-					anim.getColor(), global.detailRNG));
+					anim.getColor(), global.detailRNG, false));
 		} else
 			Global.log(Tags.GAME,
 					"Cannot remove runic being consumed. This a bug that is nice for the player.", true);

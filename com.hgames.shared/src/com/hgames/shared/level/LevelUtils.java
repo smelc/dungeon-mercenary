@@ -1,9 +1,7 @@
 package com.hgames.shared.level;
 
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import com.hgames.shared.Global;
@@ -216,27 +214,6 @@ public class LevelUtils {
 				break loop;
 			}
 			throw Utils.newUnmatchedISE(sge.getKind());
-		}
-		return result;
-	}
-
-	private static Direction getDominantDirection(boolean horizontal, int bound, int xory) {
-		if (xory < (bound / 3))
-			return horizontal ? Direction.LEFT : Direction.UP;
-		else if (xory < ((bound * 2) / 3))
-			return Direction.NONE;
-		else
-			return horizontal ? Direction.RIGHT : Direction.DOWN;
-	}
-
-	private static <T> /* @Nullable */ T getKeyWithMaxValue(Map<T, Integer> map) {
-		int max = Integer.MIN_VALUE;
-		T result = null;
-		final Iterator<Map.Entry<T, Integer>> it = map.entrySet().iterator();
-		while (it.hasNext()) {
-			final Map.Entry<T, Integer> next = it.next();
-			if (max < next.getValue())
-				result = next.getKey();
 		}
 		return result;
 	}

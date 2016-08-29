@@ -175,7 +175,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				final BombKind bk = bombOrBarrel.getBombKind();
 
 				final IAnimation animation = IAnimation.Sequence.createTenSparks(level, source,
-						global.detailRNG, kindToTinters(bk));
+						global.detailRNG, false, kindToTinters(bk));
 
 				/* Record animation */
 				game.addAnimation(animation);

@@ -221,7 +221,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				}
 				list.add(first.c);
 			}
-			addAnimation(new IAnimation.Breath(level, distance2Cells, color));
+			addAnimation(new IAnimation.Breath(level, distance2Cells, color, true));
 			return true;
 		}
 
@@ -251,7 +251,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			else {
 				/* Record an animation */
 				addAnimation(IAnimation.Sequence.createNineSparks(attacker.getLevel(), target.toCoord(), ic,
-						global.detailRNG, 3));
+						global.detailRNG, 3, false));
 				if (tek != null)
 					target.getAttributes().addTemporaryEffect(tek, spell.getDuration(wizardLevel));
 				return target;
@@ -368,7 +368,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				final T color = hcc.getColor(skeleton);
 				if (color != null)
 					addAnimation(IAnimation.Sequence.createNineSparks(lvl, skeleton_c, hcc.toIColor(color),
-							global.detailRNG, 3));
+							global.detailRNG, 3, false));
 			}
 			return true;
 		}

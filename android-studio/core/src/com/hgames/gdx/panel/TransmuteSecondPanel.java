@@ -1,0 +1,130 @@
+package com.hgames.gdx.panel;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+
+import com.badlogic.gdx.graphics.Color;
+import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.MenusManager;
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
+import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.grid.Constants;
+import com.hgames.shared.gridelement.Forge;
+import com.hgames.shared.gridelement.ForgeKind;
+import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.item.ForgeTransmuteSolver;
+import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.messages.IMessages;
+
+import squidpony.ColoredStringList;
+import squidpony.panel.IColoredString;
+
+/**
+ * Panel which, given a runic, lists the runics to which this runic can be
+ * transmuted to.
+ * 
+ * @author smelC
+ * 
+ * @see TransmuteFirstPanel The panel opening this panel
+ */
+public class TransmuteSecondPanel extends StuffPanel {
+
+	protected final IAnimateElement player;
+	protected final Forge forge;
+	protected final RunicKind src;
+	protected final List<RunicKind> images;
+
+	protected TransmuteSecondPanel(GDXGame game, IAnimateElement player, Forge forge, RunicKind toTransmute) {
+		super(game, null);
+		this.player = player;
+		this.forge = forge;
+		this.src = toTransmute;
+
+		addUnbindable(Constants.RUNIC);
+
+		final HColorCenter<Color> hcc = game.getColorCenter();
+
+		final ColoredStringList<Color> text = ColoredStringList.create();
+
+		final ForgeKind fk = forge.getForgeKind();
+
+		final IMessages messages = game.getGlobal().messages;
+		text.addText(messages.transmuteInto(hcc, toTransmute));
+		images = transmutableTo(fk, toTransmute);
+		for (RunicKind image : images) {
+			if (image == null)
+				/* Should not happen */
+				continue;
+			final IRunic item = IRunic.Util.getReadOnlyLevel1(image);
+			text.addTextOnNewLine(hcc.translate(item.presentInInventory(hcc, messages)));
+		}
+		text.addTextOnNewLine(messages.cancel());
+
+		addButtons(text);
+	}
+
+	@Override
+	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
+		return 1;
+	}
+
+	@Override
+	protected void selectedButton(int index) {
+		if (index == 0) {
+			/* The header, should not happen */
+			return;
+		}
+		final int isz = images.size();
+		final int jdx = index - 1;
+		if (jdx == isz) {
+			/* The cancel button */
+			cancel();
+			return;
+		} else if (jdx < isz) {
+			/* Do it */
+			final ForgeTransmuteSolver<Color> fts = new ForgeTransmuteSolver<Color>(game, player, src,
+					images.get(jdx));
+			fts.solve();
+
+			final MenusManager mm = game.getMenusManager();
+			mm.closeAnyMenu();
+		} else {
+			Global.errLog(Tags.MENUS, "Unexpected index in " + getClass().getSimpleName() + ": " + index);
+		}
+	}
+
+	@Override
+	protected void cancel() {
+		final MenusManager mm = game.getMenusManager();
+		mm.closeAnyMenu();
+		openPrevious(false);
+	}
+
+	public static List<RunicKind> transmutableTo(ForgeKind fk, RunicKind in) {
+		final List<RunicKind> result = new ArrayList<RunicKind>();
+		if (in == RunicKind.VANILLA) {
+			Global.log(Tags.GAME,
+					"The boost runic should not be in the domain of transmutable runics (TransmuteSecondPanel::transmutableTo)",
+					true);
+			return result;
+		} else
+			/* Any runic can be transformed into a boost runic */
+			result.add(RunicKind.VANILLA);
+		final EnumSet<RunicKind> domain = ForgeKind.getDomain(fk);
+		if (domain.contains(in)) {
+			result.addAll(domain);
+			result.remove(in);
+		}
+		return result;
+	}
+
+	private void openPrevious(boolean leftOrRight) {
+		final MenusManager mm = game.getMenusManager();
+		mm.openMenuAtMapTopWhat(
+				new TransmuteFirstPanel(game, player, forge, ForgePanel.getTransmutableRunics(player)), true,
+				leftOrRight);
+	}
+}
