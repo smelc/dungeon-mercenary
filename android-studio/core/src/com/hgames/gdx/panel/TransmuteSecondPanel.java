@@ -1,6 +1,7 @@
 package com.hgames.gdx.panel;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -85,9 +86,15 @@ public class TransmuteSecondPanel extends StuffPanel {
 			return;
 		} else if (jdx < isz) {
 			/* Do it */
-			final ForgeTransmuteSolver<Color> fts = new ForgeTransmuteSolver<Color>(game, player, src,
-					images.get(jdx));
+			final RunicKind image = images.get(jdx);
+			final ForgeTransmuteSolver<Color> fts = new ForgeTransmuteSolver<Color>(game, player, src, image);
 			fts.solve();
+
+			final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
+			pip.addRunicPopDown(src);
+			final EnumMap<RunicKind, Integer> popup = new EnumMap<RunicKind, Integer>(RunicKind.class);
+			popup.put(image, 1);
+			pip.queueRunicPopupAnimation(popup);
 
 			final MenusManager mm = game.getMenusManager();
 			mm.closeAnyMenu();

@@ -299,6 +299,12 @@ public class PermanentInventoryPanel extends Actor {
 		phantom = null;
 	}
 
+	public void addRunicPopDown(RunicKind rk) {
+		final EnumMap<RunicKind, Integer> map = new EnumMap<RunicKind, Integer>(RunicKind.class);
+		map.put(rk, -1);
+		doRunicsPopup0(map);
+	}
+
 	public void queueRunicPopupAnimation(EnumMap<RunicKind, Integer> map) {
 		this.runicsPopup = map;
 	}
@@ -566,14 +572,23 @@ public class PermanentInventoryPanel extends Actor {
 		if (runicsPopup == null)
 			return;
 
-		final Set<RunicKind> popupDomain = runicsPopup.keySet();
+		try {
+			doRunicsPopup0(runicsPopup);
+		} finally {
+			runicsPopup = null;
+		}
+	}
+
+	private void doRunicsPopup0(EnumMap<RunicKind, Integer> map) {
+		final Set<RunicKind> popupDomain = map.keySet();
 
 		final SizeManager szm = game.getSizeManager();
 		final BitmapFontData data = font.getData();
 		final float xpos = getX() + (szm.cellWidth / 2);
 		final float ypos = getY() + getHeight() - (szm.cellHeight * (showsTitle() ? 2 : 1));
 
-		List<float[]> todos = null;
+		List<float[]> growingTodos = null;
+		List<float[]> shrinkingTodos = null;
 
 		final int xbound = columns.size();
 		for (int x = 0; x < xbound; ++x) {
@@ -593,38 +608,52 @@ public class PermanentInventoryPanel extends Actor {
 					final RunicKind availableRK = available.getRunicKind();
 					if (!popupDomain.contains(availableRK))
 						continue;
-					Integer toConsume = runicsPopup.get(availableRK);
-					if (toConsume == null || toConsume < 0)
+					Integer toConsume = map.get(availableRK);
+					if (toConsume == null || toConsume == 0)
 						continue;
-					if (todos == null)
-						todos = new ArrayList<float[]>();
+					final List<float[]> target;
+					final boolean growing = 0 < toConsume;
+					if (growing) {
+						if (growingTodos == null)
+							growingTodos = new ArrayList<float[]>();
+						target = growingTodos;
+					} else {
+						if (shrinkingTodos == null)
+							shrinkingTodos = new ArrayList<float[]>();
+						target = shrinkingTodos;
+					}
 					final float curx = xpos + (x * szm.cellWidth)
 							- (data.getGlyph(td.item.toDraw()).width / 2);
 					final float cury = ypos - (y * szm.cellHeight);
 					final float[] pos = { curx, cury };
-					todos.add(pos);
-					if (toConsume == 1)
+					target.add(pos);
+					if (toConsume == 1 || toConsume == -1)
 						/* Done with popups for this runic */
-						runicsPopup.remove(availableRK);
+						map.remove(availableRK);
 					else {
-						assert 2 <= toConsume;
 						/* Still some popups for this runic */
-						runicsPopup.put(availableRK, toConsume - 1);
+						map.put(availableRK, toConsume + (growing ? -1 : 1));
 					}
 				}
 			}
 		}
 
+		addRunicsPopUpOrDownActions(growingTodos, true);
+		addRunicsPopUpOrDownActions(shrinkingTodos, false);
+	}
+
+	private void addRunicsPopUpOrDownActions(List<float[]> todos, boolean up) {
+		if (todos == null)
+			return;
 		final int sz = todos.size();
 		if (0 < sz) {
+			final SizeManager szm = game.getSizeManager();
 			final HColorCenter<Color> hcc = game.getColorCenter();
 			final float[][] positions = new float[sz][];
 			for (int i = 0; i < sz; i++)
 				positions[i] = todos.get(i);
-			addAction(new PopupAction(szm, hcc.getActionPanelBorderColor(), positions));
+			addAction(new PopUpOrDownAction(szm, hcc.getActionPanelBorderColor(), positions, up));
 		}
-
-		runicsPopup = null;
 	}
 
 	/**
@@ -662,7 +691,7 @@ public class PermanentInventoryPanel extends Actor {
 	/**
 	 * @author smelC
 	 */
-	private final class PopupAction extends TemporalAction {
+	private final class PopUpOrDownAction extends TemporalAction {
 
 		private final ShapeRenderer renderer;
 		private final Color baseColor;
@@ -673,16 +702,19 @@ public class PermanentInventoryPanel extends Actor {
 		private final float initialSize;
 		private final float targetSize;
 
-		protected PopupAction(SizeManager szm, Color color, float[][] positions) {
+		protected PopUpOrDownAction(SizeManager szm, Color color, float[][] positions, boolean grow) {
 			/* Duration, in seconds */
-			super(1f);
+			super(0.7f);
 			this.renderer = new ShapeRenderer();
 			this.baseColor = color.cpy();
 			this.whiterColor = this.baseColor.cpy().mul(2f);
 			this.positions = positions;
 
-			this.initialSize = szm.cellWidth * 0.8f;
-			this.targetSize = this.initialSize * 2f;
+			final float small = szm.cellWidth * 0.8f;
+			final float big = small * 2f;
+
+			this.initialSize = grow ? small : big;
+			this.targetSize = grow ? big : small;
 		}
 
 		@Override
@@ -692,7 +724,6 @@ public class PermanentInventoryPanel extends Actor {
 			renderer.begin(ShapeType.Line);
 
 			final float sizeDiff = targetSize - initialSize;
-			assert 0 <= sizeDiff;
 			final float currentSize = initialSize + (sizeDiff * percent);
 
 			draw(baseColor, currentSize);
