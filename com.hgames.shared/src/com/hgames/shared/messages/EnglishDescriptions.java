@@ -1176,8 +1176,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	void describeArmorOrShieldVanillaBoost(String prefix, IColoredString<IColor> buf, ArmorOrShield aos,
 			String verb) {
-		describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, aos.getDefense(), nextDefense(aos), aos,
-				verb);
+		describeArmorOrShieldHitProbaFromDefenseBoost(prefix, buf, aos.getTotalDefense(), nextDefense(aos),
+				aos, verb);
 	}
 
 	static int nextDefense(ArmorOrShield aos) {

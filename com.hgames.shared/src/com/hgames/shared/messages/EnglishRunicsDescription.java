@@ -1,8 +1,9 @@
 package com.hgames.shared.messages;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttackSolver;
@@ -13,6 +14,7 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.ItemWithRunics;
 
@@ -40,8 +42,11 @@ public class EnglishRunicsDescription {
 		result.addText(" ");
 		result.addText(intro(rk));
 		final Inventory inventory = ae.getInventory();
-		/* Let's merge similar items */
-		final Set<ItemWithRunics> eligibles = new HashSet<>(inventory.getEligibleToRunicsItems());
+		/* Let's merge similar items: HashSet */
+		final List<ItemWithRunics> eligibles = new ArrayList<ItemWithRunics>(
+				new HashSet<>(inventory.getEligibleToRunicsItems()));
+		/* Then put equipped items first */
+		Collections.sort(eligibles, Item.Util.getComparator(inventory));
 		final int nbe = eligibles.size();
 		if (nbe == 0) {
 			result.addText(noEligible(rk));
@@ -55,13 +60,15 @@ public class EnglishRunicsDescription {
 				final int rkLevel = eligible.getLevel(rk);
 				if (rkLevel == 0 || (/* Cursed */ rVanilla && rkLevel < 0)) {
 					/* 'eligible' could receive 'r', but has no 'r' for now */
-					result.addAllText(putOnItemWithoutIt(eligible, rk, singleParagraph));
+					result.addAllText(putOnItemWithoutIt(inventory, eligible, rk, singleParagraph));
 				} else {
 					/* 'eligible' has 'r' already. */
 					if (!rVanilla) {
 						result.addText("Your ");
 						result.addColoredText(encloser.messages.en_presentItemUsingType(eligible),
 								getNextDifferentColor());
+						if (inventory.isInHand(eligible))
+							result.addColoredText(" (equipped)", getEquippedColor());
 						result.addText(" is already enchanted with a runic of ");
 						result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
 						result.addText(" which has ");
@@ -72,7 +79,7 @@ public class EnglishRunicsDescription {
 					}
 					buf.clear();
 					if (rk == RunicKind.VANILLA) {
-						describeVanillaBoostOnItemThatHasIt(buf, eligible, singleParagraph);
+						describeVanillaBoostOnItemThatHasIt(inventory, buf, eligible, singleParagraph);
 						buf.append('.', null);
 						result.addText(buf);
 					} else {
@@ -167,10 +174,12 @@ public class EnglishRunicsDescription {
 		}
 	}
 
-	private void describeVanillaBoostOnItemThatHasIt(IColoredString<IColor> buf, ItemWithRunics iwr,
-			boolean singleParagraph) {
+	private void describeVanillaBoostOnItemThatHasIt(Inventory inventory, IColoredString<IColor> buf,
+			ItemWithRunics iwr, boolean singleParagraph) {
 		buf.append("If you put this boost runic on your ", RunicKind.VANILLA.getColor());
 		buf.append(encloser.messages.en_presentItemUsingType(iwr), getNextDifferentColor());
+		if (inventory.isInHand(iwr))
+			buf.append(" (equipped)", getEquippedColor());
 		final String prefix = ", it";
 		switch (iwr.getIWRKind()) {
 		case ARMOR:
@@ -194,8 +203,8 @@ public class EnglishRunicsDescription {
 		throw Utils.newUnmatchedISE(iwr.getIWRKind());
 	}
 
-	private ColoredStringList<IColor> putOnItemWithoutIt(ItemWithRunics iwr, RunicKind rk,
-			boolean singleParagraph) {
+	private ColoredStringList<IColor> putOnItemWithoutIt(Inventory inventory, ItemWithRunics iwr,
+			RunicKind rk, boolean singleParagraph) {
 		final ColoredStringList<IColor> result = new ColoredStringList<IColor>();
 		final boolean rkVanilla = rk == RunicKind.VANILLA;
 		if (!rkVanilla) {
@@ -203,6 +212,8 @@ public class EnglishRunicsDescription {
 			result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
 			result.addText(" on your ");
 			result.addColoredText(encloser.messages.en_presentItemUsingType(iwr), getNextDifferentColor());
+			if (inventory.isInHand(iwr))
+				result.addColoredText(" (equipped)", getEquippedColor());
 			result.addText(", it'll have ");
 			result.addColoredText(String.valueOf(IRunic.Util.probability(rk, 1)),
 					IDescriptions.Skeleton.POSITIVE);
@@ -217,6 +228,8 @@ public class EnglishRunicsDescription {
 		if (rk == RunicKind.VANILLA) {
 			buf.append("Your ", null);
 			buf.append(encloser.messages.en_presentItemUsingType(iwr), null);
+			if (inventory.isInHand(iwr))
+				buf.append(" (equipped)", getEquippedColor());
 			buf.append(" ", null);
 			switch (iwr.getIWRKind()) {
 			case ARMOR:
@@ -270,4 +283,7 @@ public class EnglishRunicsDescription {
 		return IDescriptions.Skeleton.DIFFERENT_COLORS.get(nextDifferentColorIndex);
 	}
 
+	private IColor getEquippedColor() {
+		return RunicKind.UNDEAD_SLAYING.getColor();
+	}
 }

@@ -79,16 +79,6 @@ public class PrePlayerTurn<T> {
 		final Suggestion suggestion = dead ? null : suggestion(player);
 		if (suggestion != null)
 			showSuggestion(player, suggestion);
-
-		if (!dead && player.getAttributes().isParalyzed()) {
-			game.getScheduler().popAndReschedulePlayerTurn();
-			try {
-				/* So that the player can see the monsters' turns */
-				Thread.sleep(250);
-			} catch (InterruptedException e) {
-				/* Ignore */
-			}
-		}
 	}
 
 	protected void showSuggestion(IAnimateElement player, /* @Nullable */ Suggestion s) {

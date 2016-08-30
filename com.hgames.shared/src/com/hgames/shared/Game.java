@@ -215,8 +215,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			return TryMoveResult.UNSCHEDULE_ME;
 		}
 
-		final IMoveResolution imr = element.getLevel().canGo(this, element, d, global.detailRNG, moption);
 		final boolean player = element.isPlayer();
+		if (element.getAttributes().isParalyzed()) {
+			assert player;
+			return TryMoveResult.CONSUMED;
+		}
+		final IMoveResolution imr = element.getLevel().canGo(this, element, d, global.detailRNG, moption);
 
 		switch (imr.getKind()) {
 		case BUMP_ANIMATE:

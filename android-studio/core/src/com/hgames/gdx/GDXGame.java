@@ -555,7 +555,7 @@ public final class GDXGame extends Game<Color> {
 		mapLightsPanelUnderFow = null;
 		mapFowPanel = null;
 		mapLightsPanel = null;
-		
+
 		inventoryPanel = null;
 
 		/* It got disposed by 'stage.dispose()' */

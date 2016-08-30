@@ -1,6 +1,7 @@
 package com.hgames.shared.item;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 
@@ -318,6 +319,93 @@ public interface Item extends IColorProvider, ItemOrTrap {
 				return ((ItemWithRunics) i).getLevel(rk);
 			else
 				return 0;
+		}
+
+		public static Comparator<Item> getComparator(final Inventory inventory) {
+			return new Comparator<Item>() {
+				@Override
+				public int compare(Item o1, Item o2) {
+					if (inventory.isInHand(o1)) {
+						if (!inventory.isInHand(o2))
+							return -1;
+					} else if (inventory.isInHand(o2))
+						return 1;
+
+					/* Ordering: WEAPON, ARMOR, SHIELD, RUNIC, POTION, BOMB */
+
+					final ItemKind lk = o1.getItemKind();
+					final ItemKind rk = o2.getItemKind();
+					switch (lk) {
+					case WEAPON:
+						return -1;
+					case ARMOR:
+						switch (rk) {
+						case WEAPON:
+							return 1;
+						case ARMOR:
+							return 0;
+						case SHIELD:
+						case RUNIC:
+						case POTION:
+						case BOMB:
+							return -1;
+						}
+						throw Utils.newUnmatchedISE(rk);
+					case SHIELD:
+						switch (rk) {
+						case WEAPON:
+						case ARMOR:
+							return -1;
+						case SHIELD:
+							return 0;
+						case RUNIC:
+						case POTION:
+						case BOMB:
+							return 1;
+						}
+						throw Utils.newUnmatchedISE(rk);
+					case RUNIC:
+						switch (rk) {
+						case WEAPON:
+						case ARMOR:
+						case SHIELD:
+							return -1;
+						case RUNIC:
+							return 0;
+						case POTION:
+						case BOMB:
+							return 1;
+						}
+						throw Utils.newUnmatchedISE(rk);
+					case POTION:
+						switch (rk) {
+						case WEAPON:
+						case ARMOR:
+						case SHIELD:
+						case RUNIC:
+							return -1;
+						case POTION:
+							return 0;
+						case BOMB:
+							return 1;
+						}
+						throw Utils.newUnmatchedISE(rk);
+					case BOMB:
+						switch (rk) {
+						case WEAPON:
+						case ARMOR:
+						case SHIELD:
+						case RUNIC:
+						case POTION:
+							return -1;
+						case BOMB:
+							return 0;
+						}
+						throw Utils.newUnmatchedISE(rk);
+					}
+					throw Utils.newUnmatchedISE(lk);
+				}
+			};
 		}
 
 	}

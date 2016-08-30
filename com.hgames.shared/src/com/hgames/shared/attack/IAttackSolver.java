@@ -135,6 +135,7 @@ public interface IAttackSolver<T> {
 		/* brogue-style, but I'd like to implement a Sil-style */
 		public final static Boolean ARMOR_DECREASES_HIT_PROBABILITY = Boolean.TRUE;
 
+		/* FIXME CH Make it 5 for shields ? */
 		public static final int SHIELD_ARMOR_PARRY_MULTIPLIER = 4;
 
 		protected Skeleton(IGame<T> game, Level<T> level, U attacker) {
