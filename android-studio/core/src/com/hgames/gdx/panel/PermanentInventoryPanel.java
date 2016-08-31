@@ -128,7 +128,7 @@ public class PermanentInventoryPanel extends Actor {
 		this.font = game.getPanelBuilder().serifFontForCellSize(szm.cellWidth);
 
 		this.element = element;
-		this.equippedColor = null; // game.getColorCenter().getShortcutColor();
+		this.equippedColor = null;
 
 		this.showTitle = 1 < this.cellsHeight;
 		this.columns = new ArrayList<List<ToDraw>>(cellsWidth);
@@ -157,7 +157,12 @@ public class PermanentInventoryPanel extends Actor {
 				}
 				if (showTitle) {
 					if (itemIndex == 0) {
-						/* The title has been selected, do nothing */
+						/* The title has been selected: toggle the inventory */
+						final MenusManager mm = PermanentInventoryPanel.this.game.getMenusManager();
+						if (mm.isInventoryOpen())
+							mm.closeInventory();
+						else
+							mm.openInventory();
 						return;
 					}
 					itemIndex--;

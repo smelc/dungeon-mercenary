@@ -9,7 +9,6 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.GameInputProcessor;
 import com.hgames.shared.Global;
-import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.ThrowMode;
@@ -154,7 +153,7 @@ public class MapInputListener extends InputListener {
 		final int px = player.getX();
 		final int py = player.getY();
 
-		if ((x == px && y == py) || (player.toCoord().isAdjacent(Coord.get(x, y)))) {
+		if (x == px && y == py) {
 			/* A click on the player */
 			touchUpOnPlayer(player);
 			return;
@@ -218,9 +217,7 @@ public class MapInputListener extends InputListener {
 	}
 
 	private void touchUpOnPlayer(IAnimateElement player) {
-		final IGameMenusManager igmm = game.getMenusManager();
-		if (!igmm.isInventoryOpen())
-			igmm.openInventory(player);
+		/* Nothing done for now */
 	}
 
 }
