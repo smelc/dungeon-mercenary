@@ -1061,7 +1061,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		 */
 		buf.appendInt(sucked, DAMAGE);
 		buf.append(" hit point" + (sucked == 1 ? " is" : "s are") + " ", null);
-		buf.append(" transferred from the " + (attack ? "adversary" : "attacker") + " to you", null);
+		buf.append(" transferred from the " + (attack ? "adversary" : "attacker") + " to you", POSITIVE);
 		buf.append(" (boosting it would increase it to ", null);
 		buf.appendInt(ContactAttackSolver.getSuckedDamages(level + 1, -1), DAMAGE);
 		buf.append(")", null);
@@ -1069,7 +1069,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	private void describeLightning(IColoredString<IColor> buf, final int level, boolean attack,
 			String boostIntro) {
-		buf.append("the " + (attack ? "adversary" : "attacker") + " is hit by a lightning that deals ", null);
+		buf.append("the " + (attack ? "adversary" : "attacker") + " is ", null);
+		buf.append("hit by a lightning", POSITIVE);
+		buf.append(" that deals ", null);
 		describeDamage(buf, LightningSolver.getLightningDamages(level));
 		if (1 < level) {
 			buf.append(" and propagates to at most ", null);
