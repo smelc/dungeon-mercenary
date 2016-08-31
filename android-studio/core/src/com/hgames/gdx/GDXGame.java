@@ -734,11 +734,13 @@ public final class GDXGame extends Game<Color> {
 	protected void putMargins() {
 		if (renderer == null)
 			renderer = new ShapeRenderer();
-		renderer.setColor(Global.DEBUG ? colorCenter.get(30, 30, 30) : colorCenter.getBlack());
+		final Color c = Global.DEBUG ? colorCenter.get(30, 30, 30) : colorCenter.getBlack();
+		renderer.setColor(c);
 		renderer.begin(ShapeType.Filled);
 		if (0 < sizeManager.botMargin)
 			renderer.rect(0, 0, sizeManager.screenWidth, sizeManager.botMargin);
 		putMarginsWithinStage();
+		renderer.setColor(c);
 		if (0 < sizeManager.topMargin)
 			renderer.rect(0,
 					sizeManager.getInfoPanelBottomLeft().y

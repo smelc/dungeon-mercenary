@@ -127,7 +127,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final List<Effect> effects = player.getAttributes().toEffects();
 		final int bound = effects.size();
 
-		for (int i = 0; i < bound && i + 1 < cellsHeight && cellHeight <= y && 0 <= y; i++, y -= cellHeight)
+		for (int i = 0; i < bound && i + 1 < cellsHeight && 0 <= y; i++, y -= cellHeight)
 			putPlayerEffect(batch, effects.get(i), x, y, width);
 	}
 
@@ -154,7 +154,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		} else {
 			/* Span multiple columns */
 			currentNumberOfColums = getMaximumNumberOfColumns();
-			while (nb < (currentNumberOfColums - 1) * cellsHeight) {
+			while (nb <= (currentNumberOfColums - 1) * cellsHeight) {
 				/* 'rightPart' would fit with less columns */
 				currentNumberOfColums--;
 			}

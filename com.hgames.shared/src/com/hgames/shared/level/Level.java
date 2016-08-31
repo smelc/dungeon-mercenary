@@ -145,10 +145,11 @@ public class Level<T> implements Serializable {
 	protected final double torchesRadius;
 
 	/**
-	 * Monsters living in this level. Members of this set may be
-	 * {@link IAnimateElement#isDead() dead}. Doesn't contain players.
+	 * Non-engraved monsters living in this level. Members of this set should
+	 * NOT be {@link IAnimateElement#isDead() dead}. Doesn't contain players.
 	 */
-	protected final Set<IAnimateElement> monsters;
+	/* Please keep me private */
+	private final Set<IAnimateElement> monsters;
 
 	protected transient List<Coord> monstersWalkables;
 	protected transient List<Coord> waterbornMonstersWalkables;
@@ -618,11 +619,16 @@ public class Level<T> implements Serializable {
 		if (kill)
 			assert monster.getHealth() <= 0;
 		if (!monster.isPlayer()) {
-			final boolean rmed = teamToCoords.get(monster.getTeam()).remove(monster.toCoord());
-			if (!rmed) {
-				Global.errLog(Tags.GAME, "Monster's position (" + monster + ") wasn't correctly in depth "
-						+ depth + "'s cache when being " + (kill ? "killed" : "removed"));
-			}
+			final boolean rmed1 = teamToCoords.get(monster.getTeam()).remove(monster.toCoord());
+			if (!rmed1)
+				Global.errLog(Tags.GAME,
+						"Monster's position (" + monster + ") wasn't correctly in team cache at depth "
+								+ depth + " when being " + (kill ? "killed" : "removed"));
+			final boolean rmed2 = monsters.remove(monster);
+			if (!rmed2)
+				Global.errLog(Tags.GAME,
+						"Monster's position (" + monster + ") wasn't correctly in the cache at depth " + depth
+								+ " when being " + (kill ? "killed" : "removed"));
 		}
 		if (kill) {
 			/*
@@ -829,6 +835,8 @@ public class Level<T> implements Serializable {
 	private Set<Coord> telepathyTriggers;
 
 	public/* @Nullable */Layers<T> getLayersToDrawFor(Game<T> game, DrawOptions opts, double perlinCounter) {
+		assert IAnimateElement.Util.allLiving(monsters);
+
 		if (playersFOV == null) {
 			Global.infoLog(Tags.RENDER,
 					"Cannot put layers when FOV hasn't been computed yet. This is not a bug.");
@@ -1143,8 +1151,7 @@ public class Level<T> implements Serializable {
 			return;
 
 		for (IAnimateElement monster : monsters) {
-			if (!monster.isDead() && !IAnimateElement.Util.isHidden(monster)
-					&& 0 < playersFOV[monster.getX()][monster.getY()])
+			if (!IAnimateElement.Util.isHidden(monster) && 0 < playersFOV[monster.getX()][monster.getY()])
 				acc.add(monster);
 		}
 	}
@@ -1199,7 +1206,7 @@ public class Level<T> implements Serializable {
 
 	/**
 	 * @param c
-	 * @return Whether a monster is guaading {@code c} already.
+	 * @return Whether a monster is guarding {@code c} already.
 	 */
 	public boolean hasGuardian(Coord c) {
 		for (IAnimateElement ae : monsters) {
@@ -2012,6 +2019,8 @@ public class Level<T> implements Serializable {
 
 		if (map[c.x][c.y].canPutWalker(ae.getMonsterKind().isWaterborn(), false)) {
 			setWalkerOrEngraved(grid, c, ae, false, dry);
+			if (!ae.isPlayer())
+				monsters.add(ae);
 			return true;
 		} else
 			return false;
@@ -2057,9 +2066,7 @@ public class Level<T> implements Serializable {
 
 			final boolean dangerous = lg.isDangerous(depth, monster.getMonsterKind());
 			if (dangerous) {
-				final boolean placed = placement.placeDangerousMonster(iig, gmap, zoi, monster);
-				if (placed)
-					result.add(monster);
+				placement.placeDangerousMonster(iig, gmap, zoi, monster, result);
 				continue nextMonster;
 			}
 
@@ -2106,6 +2113,10 @@ public class Level<T> implements Serializable {
 	/**
 	 * Prefer calling {@link #addWalkerAt(IAnimateElement, Coord, boolean)} if
 	 * {@code this} isn't initializing.
+	 * 
+	 * <p>
+	 * It is the caller's responsibility to fill {@link #monsters}.
+	 * </p>
 	 * 
 	 * @param engraved
 	 *            Whether the monster is engraved.

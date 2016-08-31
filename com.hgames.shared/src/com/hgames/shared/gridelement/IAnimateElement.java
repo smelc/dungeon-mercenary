@@ -185,6 +185,14 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 			return !ae.getAttributes().discovered;
 		}
 
+		public static boolean allLiving(Collection<? extends IAnimateElement> aes) {
+			for (IAnimateElement ae : aes) {
+				if (ae.isDead())
+					return false;
+			}
+			return true;
+		}
+
 	}
 
 	/**

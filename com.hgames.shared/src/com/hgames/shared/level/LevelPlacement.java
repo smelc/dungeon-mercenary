@@ -438,10 +438,12 @@ public class LevelPlacement {
 	}
 
 	/**
+	 * @param acc
+	 *            Where to record the monster if placed.
 	 * @return Whether the monster could be placed
 	 */
 	boolean placeDangerousMonster(IItemGenerator iig, GeneratedMap gmap, ZOIComputer zoi,
-			IAnimateElement dangerous) {
+			IAnimateElement dangerous, Collection<IAnimateElement> acc) {
 		final MKind mkind = dangerous.getMonsterKind();
 		final boolean waterborn = mkind.isWaterborn();
 		/* Place in a room that isn't on the mandatory path */
@@ -459,7 +461,7 @@ public class LevelPlacement {
 			final MonsterAIState mas = (MonsterAIState) dangerous.getAIState();
 			/* Dangerous monsters are always sleeping */
 			mas.setSleeping();
-			placeWalkersIn(monsters, rectangle, null);
+			placeWalkersIn(monsters, rectangle, acc);
 			level.putRedCarpet(zoi, detail, rectangle);
 			level.redCarpetRooms.add(gmap.getIndex(rectangle));
 			/* Book the room */
@@ -569,8 +571,7 @@ public class LevelPlacement {
 	 * @param acc
 	 *            Where to record placed monsters.
 	 */
-	private boolean placeFireCamp(IGroup group_, GeneratedMap gmap,
-			/* @Nullable */ Collection<IAnimateElement> acc) {
+	private boolean placeFireCamp(IGroup group_, GeneratedMap gmap, Collection<IAnimateElement> acc) {
 		final Set<IAnimateElement> members = group_.getMembers();
 		final int nbMonsters = members.size();
 		if (nbMonsters == 0)
@@ -675,6 +676,10 @@ public class LevelPlacement {
 					 * to avoid raising monsters that aren't in cemeteries.
 					 */
 					level.setWalkerOrEngraved(level.grid, c, fresh, true, false);
+					/*
+					 * No need to fill level#monsters, coz it's an engraved
+					 * monster.
+					 */
 					remaining--;
 					nbm++;
 					continue nextMonster;
@@ -750,7 +755,6 @@ public class LevelPlacement {
 	 *            Where to record monsters that have been placed.
 	 */
 	private void placeWalkersIn(Collection<IAnimateElement> group, Rectangle rectangle,
-			/* @Nullable */
 			Collection<IAnimateElement> acc) {
 		final Iterator<Coord> places = stable.shuffle(Rectangle.Utils.cellsList(rectangle)).iterator();
 		final boolean allPut = placeWalkersIn(group, places, acc);
@@ -760,7 +764,7 @@ public class LevelPlacement {
 	}
 
 	private boolean placeWalkersIn(Collection<IAnimateElement> group, Iterator<Coord> possibles,
-			/* @Nullable */ Collection<IAnimateElement> acc) {
+			Collection<IAnimateElement> acc) {
 		final Iterator<IAnimateElement> monsters = group.iterator();
 		while (monsters.hasNext() && possibles.hasNext()) {
 			final IAnimateElement monster = monsters.next();
@@ -768,8 +772,7 @@ public class LevelPlacement {
 			final Coord c = possibles.next();
 			if (level.grid.map[c.x][c.y].canPutWalker(waterborn, false)) {
 				level.setWalkerOrEngraved(level.grid, c, monster, false, false);
-				if (acc != null)
-					acc.add(monster);
+				acc.add(monster);
 			}
 		}
 		if (monsters.hasNext()) {
