@@ -116,8 +116,6 @@ public final class GDXGame extends Game<Color> {
 
 	protected double perlinCounter = 0d;
 
-	public boolean locked = false;
-
 	/* Lazily created */
 	private ShapeRenderer renderer = null;
 
@@ -351,9 +349,15 @@ public final class GDXGame extends Game<Color> {
 	public void rightAfterPlayerTurn(IAnimateElement player) {
 		if (player.isDead())
 			return;
+		/* If this code is changed, so should GdxBombSolver */
 		scheduler.popAndReschedulePlayerTurn();
+		playUntilPlayerTurn(player);
+	}
+
+	@Override
+	public void playUntilPlayerTurn(IAnimateElement player) {
 		if (!scheduler.isPlayerTurnNext())
-			scheduler.playBeforePlayerTurn();
+			scheduler.unsafePlayBeforePlayerTurn();
 		assert scheduler.isPlayerTurnNext();
 		ppt.doIt(player);
 		assert scheduler.isPlayerTurnNext();
@@ -497,15 +501,6 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public void showSuggestion(ColoredStringList<Color> text) {
 		menus.showSuggestion(text);
-	}
-
-	public boolean addAction(Action a) {
-		if (mapLightsPanel == null)
-			return false;
-		else {
-			mapLightsPanel.addAction(a);
-			return true;
-		}
 	}
 
 	public void handleCellSizeOffset(Boolean offset) {

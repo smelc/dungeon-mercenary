@@ -337,7 +337,8 @@ public class GameInputProcessor implements InputProcessor {
 
 	private boolean locked() {
 		if (game.locked) {
-			Global.logIfDebug(Tags.INPUT, "Ignoring input while game is locked", true);
+			if (Global.DEBUG)
+				Global.infoLog(Tags.INPUT, "Ignoring input while game is locked");
 			return true;
 		} else
 			return false;
@@ -383,6 +384,6 @@ public class GameInputProcessor implements InputProcessor {
 		// Not an error since bomb throwing (see BombSolver)
 		Global.infoLog(Tags.INPUT,
 				"It isn't the player's turn when entering the input handler. This should only happen when starting the game and after throwing something.");
-		game.getScheduler().playBeforePlayerTurn();
+		game.getScheduler().unsafePlayBeforePlayerTurn();
 	}
 }

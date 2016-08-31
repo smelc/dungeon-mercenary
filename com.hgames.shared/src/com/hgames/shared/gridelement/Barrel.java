@@ -74,4 +74,9 @@ public final class Barrel implements BombOrBarrel {
 		return false;
 	}
 
+	@Override
+	public String toString() {
+		return bombKind + "(" + position.x + "," + position.y + ")";
+	}
+
 }

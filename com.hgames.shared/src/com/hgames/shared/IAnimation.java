@@ -32,6 +32,13 @@ public interface IAnimation {
 	public float getDuration();
 
 	/**
+	 * @return The {@link Runnable} to execute after this animation.
+	 */
+	public /* @Nullable */ Runnable getPost();
+
+	public void setPost(Runnable r);
+
+	/**
 	 * @return Whether the performer of this animation should filter walls.
 	 */
 	public boolean filterWalls();
@@ -63,6 +70,7 @@ public interface IAnimation {
 		protected final AnimationKind kind;
 		protected final float duration;
 		protected final boolean filterWalls;
+		protected Runnable post;
 
 		/**
 		 * @param level
@@ -78,6 +86,7 @@ public interface IAnimation {
 			this.kind = kind;
 			this.duration = duration;
 			this.filterWalls = filterWalls;
+			this.post = null;
 		}
 
 		@Override
@@ -98,6 +107,16 @@ public interface IAnimation {
 		@Override
 		public boolean filterWalls() {
 			return filterWalls;
+		}
+
+		@Override
+		public Runnable getPost() {
+			return post;
+		}
+
+		@Override
+		public void setPost(Runnable r) {
+			this.post = r;
 		}
 
 	}

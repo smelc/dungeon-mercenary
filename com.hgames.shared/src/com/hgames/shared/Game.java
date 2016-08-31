@@ -100,7 +100,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	public final transient GameExtras<T> extras;
 
-	protected final PrePlayerTurn<T> ppt;
+	public final PrePlayerTurn<T> ppt;
 
 	protected transient /* @Nullable */ ThrowMode throwMode;
 

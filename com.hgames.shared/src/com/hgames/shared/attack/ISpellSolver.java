@@ -20,6 +20,7 @@ import com.hgames.shared.attack.LightningSolver.LightningTrigger;
 import com.hgames.shared.attack.SpellBook.WizardLevel;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.gridelement.Barrel;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.gridelement.IStackedGridElements;
@@ -29,7 +30,9 @@ import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
+import com.hgames.shared.scheduling.BombOrBarrelEvent;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
+import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.Team;
 import com.hgames.shared.technique.IAOE;
 import com.hgames.shared.technique.IAOE.CoordNDouble;
@@ -221,7 +224,49 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				}
 				list.add(first.c);
 			}
-			addAnimation(new IAnimation.Breath(level, distance2Cells, color, true));
+			final IAnimation anim = new IAnimation.Breath(level, distance2Cells, color, true);
+			game.locked = true;
+			/*
+			 * Enqueue destruction of barrels covered by the breath, after the
+			 * breath animation. Here's we're within a call to
+			 * playUntilPlayerTurn(); hence the player's turn is going to be
+			 * ticked when returning (PrePlayerTurn.doIt). That is why we don't
+			 * need to do it in the Runnable.
+			 */
+			final Runnable destroyBarrels = new Runnable() {
+				@SuppressWarnings("unchecked")
+				@Override
+				public void run() {
+					final Scheduler scheduler = game.getScheduler();
+					final Level<?> level = attacker.getLevel();
+					boolean done = false;
+					for (CoordNDouble covered : area) {
+						final IStackedGridElements sge = map[covered.c.x][covered.c.y];
+						switch (sge.getKind()) {
+						case WALL:
+							continue;
+						case STACKABLE:
+							final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+							if (!stack.hasBarrel())
+								continue;
+							scheduler.execute(new BombOrBarrelEvent<T>(game, (Level<T>) level,
+									new Barrel(covered.c, stack.getBarrelKind())));
+							done |= true;
+							continue;
+						}
+						throw Utils.newUnmatchedISE(sge.getKind());
+					}
+					if (done) {
+						/* Required before giving control back */
+						scheduler.safePlayBeforePlayerTurn();
+						// Maybe not, if he got killed by the barrel:
+						// assert scheduler.isPlayerTurnNext();
+					}
+					game.locked = false;
+				}
+			};
+			anim.setPost(destroyBarrels);
+			addAnimation(anim);
 			return true;
 		}
 

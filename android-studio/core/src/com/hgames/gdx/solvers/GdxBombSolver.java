@@ -1,6 +1,5 @@
 package com.hgames.gdx.solvers;
 
-import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Game;
 import com.hgames.shared.IAnimation;
@@ -40,21 +39,24 @@ public class GdxBombSolver<U> extends BombSolver<U> {
 				@SuppressWarnings("unchecked")
 				final Level<U> level = (Level<U>) planter.getLevel();
 				final Scheduler scheduler = game.getScheduler();
+				/*
+				 * Required, because doThrow's caller doesn't do that, but we
+				 * need to do it before giving control back to the player.
+				 */
 				scheduler.popAndReschedulePlayerTurn();
 				scheduler.execute(new BombOrBarrelEvent<U>(game, level, item));
-				scheduler.playBeforePlayerTurn();
-				gdxGame.locked = false;
+				/*
+				 * This executes the events the the BombOrBarrelEvent could have
+				 * created, as well as ticking the player's turn.
+				 */
+				game.playUntilPlayerTurn(planter);
 				/* When we leave, it's the player's turn, as expected */
+				game.locked = false;
 			}
 		};
+		animation.setPost(r);
 		game.addAnimation(animation);
-		final boolean posted = gdxGame.addAction(Actions.delay(slideDuration, Actions.run(r)));
-		if (posted) {
-			gdxGame.locked |= true;
-		} else {
-			assert false;
-			r.run();
-		}
+		gdxGame.locked |= true;
 	}
 
 }

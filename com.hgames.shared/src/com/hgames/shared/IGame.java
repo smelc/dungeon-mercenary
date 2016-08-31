@@ -89,6 +89,13 @@ public interface IGame<T> {
 	 */
 	public void rightAfterPlayerTurn(IAnimateElement player);
 
+	/**
+	 * What to do after scheduling impromptu events, after the player's turn.
+	 * 
+	 * @param player
+	 */
+	public void playUntilPlayerTurn(IAnimateElement player);
+
 	public IGameMenusManager getMenusManager();
 
 	public void showSuggestion(ColoredStringList<T> text);
@@ -208,6 +215,8 @@ public interface IGame<T> {
 
 		/** Values in this map can be dead */
 		protected final Map<IAnimateElement, KillList> killLists = new HashMap<>();
+
+		public boolean locked = false;
 
 		public SkeletalGame(Scheduler scheduler, /* @Nullable */ Map<IAnimateElement, KillList> saved) {
 			this.scheduler = scheduler;

@@ -162,7 +162,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final Coord vpStart = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.start));
 			final Coord vpEnd = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.end));
 			game.mapFGPanel.slide(vpStart.x, vpStart.y, String.valueOf(slide.sym), cc.get(slide.color),
-					vpEnd.x, vpEnd.y, clampDuration(slide.getDuration()));
+					vpEnd.x, vpEnd.y, clampDuration(slide.getDuration()), todo.getPost());
 			return;
 		}
 		case TINT: {
@@ -185,21 +185,46 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		/* Because we mute it below */
 		tinter = new Color(tinter.r, tinter.g, tinter.b, tinter.a);
 
-		final Map<CoordNDouble, CoordNDouble> absolute2Relative = toViewPort(application);
+		final Map<CoordNDouble, CoordNDouble> absolute2Relative = toViewPort(application, viewPortWidth,
+				viewPortHeight);
+
+		CoordNDouble lastToTerminate = null;
+
+		final Runnable post = todo.getPost();
+
+		if (post != null) {
+			float max = 0;
+			for (CoordNDouble abs : application) {
+				assert abs != null;
+				final CoordNDouble cnd = absolute2Relative.get(abs);
+				if (cnd == null)
+					continue;
+				final float extraDelay;
+				if (customDelay == null)
+					extraDelay = 0f;
+				else
+					/*
+					 * Using 'abs' here, because 'customDelay' is in terms of
+					 * 'applications' *keys*
+					 */
+					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c) : 0f;
+				final float endingTime = delay + extraDelay + duration;
+				if (max < endingTime) {
+					max = endingTime;
+					lastToTerminate = abs;
+				}
+			}
+		}
 
 		for (CoordNDouble abs : application) {
+			assert abs != null;
 			final CoordNDouble cnd = absolute2Relative.get(abs);
 			if (cnd == null)
-				/* Not visible */
 				continue;
 			final int x = cnd.c.x;
-			if (viewPortWidth <= x)
-				/* Outside the viewport */
-				continue;
+			assert 0 <= x && x < viewPortWidth;
 			final int y = cnd.c.y;
-			if (viewPortHeight <= y)
-				/* Outside the viewport */
-				continue;
+			assert 0 <= y && y < viewPortHeight;
 			final float extraDelay;
 			if (customDelay == null)
 				extraDelay = 0f;
@@ -209,12 +234,16 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				 * 'applications' *keys*
 				 */
 				extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c) : 0f;
-			put(x, y, tinter, cnd.d, delay + extraDelay, duration);
+			put(x, y, tinter, abs.d, delay + extraDelay, duration, lastToTerminate == abs ? post : null);
 		}
 	}
 
-	private void put(int x, int y, Color tinter, double strength, float delay, float duration) {
-		game.mapBGPanel.tint(delay, x, y, tinter, duration);
+	private void put(int x, int y, Color tinter, double strength, float delay, float duration,
+			/*@Nullable*/ Runnable post) {
+		if (post == null)
+			game.mapBGPanel.tint(delay, x, y, tinter, duration);
+		else
+			game.mapBGPanel.tint(delay, x, y, tinter, duration, post);
 	}
 
 	/**
@@ -253,16 +282,22 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	}
 
 	/**
+	 * @param viewPortHeight
+	 * @param viewPortWidth
 	 * @return {@code application} translated into the game's actual viewport.
 	 *         May be smaller than {@code application}.
 	 */
-	private Map<CoordNDouble, CoordNDouble> toViewPort(Collection<? extends CoordNDouble> application) {
+	private Map<CoordNDouble, CoordNDouble> toViewPort(Collection<? extends CoordNDouble> application,
+			int viewPortWidth, int viewPortHeight) {
 		final Map<CoordNDouble, CoordNDouble> result = new HashMap<CoordNDouble, CoordNDouble>(
 				application.size());
 
 		for (CoordNDouble entry : application) {
 			final Coord relative = game.extras.absoluteToSquidMapViewPort(entry.c);
 			if (relative.x < 0 || relative.y < 0)
+				/* Not visible */
+				continue;
+			if (viewPortWidth <= relative.x || viewPortHeight <= relative.y)
 				/* Not visible */
 				continue;
 			result.put(entry, new CoordNDouble(relative, entry.d));
