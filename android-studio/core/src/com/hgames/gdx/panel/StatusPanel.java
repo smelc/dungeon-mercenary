@@ -483,7 +483,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final IMessages msgs = game.getGlobal().messages;
 		toDisplay.append(ae.isPlayer() ? msgs.health() : msgs.presentMonsterKind(ae.getMonsterKind()), white);
 
-		putBar(batch, x, y, fg, bg, ae.getHealth(), ae.getFullHealth(), toDisplay, width);
+		putBar(batch, x, y, fg, bg, Math.max(0, ae.getHealth()), ae.getFullHealth(), toDisplay, width);
 	}
 
 	private void putBar(Batch batch, float x, float y, Color fg, Color bg, float current, float full,
