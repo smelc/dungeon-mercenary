@@ -94,9 +94,12 @@ public interface IColor extends Serializable {
 				final int r = color.getRed();
 				final int g = color.getGreen();
 				final int b = color.getBlue();
-				decrease = Math.min(amount, r);
-				decrease = Math.min(amount, Math.min(amount, g));
-				decrease = Math.min(amount, Math.min(amount, b));
+				decrease = Math.min(decrease, r);
+				decrease = Math.min(decrease, g);
+				decrease = Math.min(decrease, b);
+				assert 0 <= r - decrease;
+				assert 0 <= g - decrease;
+				assert 0 <= b - decrease;
 				return new Impl(r - decrease, g - decrease, b - decrease, color.getAlpha());
 			}
 		}

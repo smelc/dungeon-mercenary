@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
+import com.hgames.shared.Pair;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.StackTerrain;
@@ -63,7 +64,7 @@ public interface ILevelColors<C> {
 	/**
 	 * @return Lighter color first
 	 */
-	public List<C> getHealths();
+	public Pair<C, C> getHealths();
 
 	public List<C> getWaters(Layer layer);
 
@@ -72,6 +73,18 @@ public interface ILevelColors<C> {
 	public C getTombs();
 
 	public C getTorches();
+
+	public ILevelColors<C> applyFilter(EndoFilter<C> f);
+
+	/**
+	 * @author smelC
+	 * @param <T>
+	 */
+	public interface EndoFilter<T> {
+
+		public T alter(T t);
+
+	}
 
 	/**
 	 * A basic implementation of {@link ILevelColors}.
@@ -86,16 +99,16 @@ public interface ILevelColors<C> {
 
 		protected final List<C> grasses;
 
-		protected final List<C> healths;
+		protected final Pair<C, C> healths;
 
 		protected final List<C> watersBG;
 		protected final List<C> watersFG;
 
 		protected final List<C> closedDoorsBG;
 
-		protected final C tombs;
+		protected final C tomb;
 
-		protected final C torches;
+		protected final C torch;
 
 		protected final List<C> redCarpetBG;
 
@@ -113,8 +126,8 @@ public interface ILevelColors<C> {
 		 * @param watersBG
 		 * @param watersFG
 		 */
-		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<C> grasses, List<C> healths,
-				List<C> watersBG, List<C> watersFG, List<C> closedDoorsBG, C tombs, C torches,
+		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<C> grasses, Pair<C, C> healths,
+				List<C> watersBG, List<C> watersFG, List<C> closedDoorsBG, C tomb, C torch,
 				List<C> redCarpetBG) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
@@ -124,8 +137,8 @@ public interface ILevelColors<C> {
 			this.watersBG = watersBG;
 			this.watersFG = watersFG;
 			this.closedDoorsBG = closedDoorsBG;
-			this.tombs = tombs;
-			this.torches = torches;
+			this.tomb = tomb;
+			this.torch = torch;
 			this.redCarpetBG = redCarpetBG;
 		}
 
@@ -165,18 +178,18 @@ public interface ILevelColors<C> {
 		}
 
 		@Override
-		public List<C> getHealths() {
+		public Pair<C, C> getHealths() {
 			return healths;
 		}
 
 		@Override
 		public C getTombs() {
-			return tombs;
+			return tomb;
 		}
 
 		@Override
 		public C getTorches() {
-			return torches;
+			return torch;
 		}
 
 		@Override
@@ -197,6 +210,26 @@ public interface ILevelColors<C> {
 			return waters.get(i < sz ? i : i % sz);
 		}
 
+		@Override
+		public ILevelColors<C> applyFilter(EndoFilter<C> f) {
+			return new Impl<C>(applyFilter(f, wallsFG), applyFilter(f, wallsBG), applyFilter(f, empty),
+					applyFilter(f, grasses), applyFilter(f, healths), applyFilter(f, watersBG),
+					applyFilter(f, watersFG), applyFilter(f, closedDoorsBG), f.alter(tomb), f.alter(torch),
+					applyFilter(f, redCarpetBG));
+		}
+
+		private List<C> applyFilter(EndoFilter<C> f, List<C> l) {
+			final int bound = l.size();
+			final List<C> result = new ArrayList<C>(bound);
+			for (int i = 0; i < bound; ++i) {
+				result.add(f.alter(l.get(i)));
+			}
+			return result;
+		}
+
+		private Pair<C, C> applyFilter(EndoFilter<C> f, Pair<C, C> p) {
+			return new Pair<C, C>(f.alter(p.fst), f.alter(p.snd));
+		}
 	}
 
 	/**
@@ -204,9 +237,9 @@ public interface ILevelColors<C> {
 	 */
 	public static class Builder {
 
-		public Collection<IColor> wallsFG;
-		public Collection<IColor> wallsBG;
-		public Collection<IColor> empty;
+		public List<IColor> wallsFG;
+		public List<IColor> wallsBG;
+		public List<IColor> empty;
 
 		/** The default: some pretty opaque grey */
 		public IColor inventoryBG = new IColor.Impl(50, 50, 50, 217);
@@ -214,17 +247,16 @@ public interface ILevelColors<C> {
 		/** The default: fully opaque strong grey */
 		public IColor inventoryMargin = new IColor.Impl(30, 30, 30);
 
-		public Collection<IColor> closedDoorsBG;
+		public List<IColor> closedDoorsBG;
 
-		public final Collection<IColor> grasses;
+		public final List<IColor> grasses;
 
-		/** Lighter color first. Must be of size 2. */
-		public final List<IColor> healths;
+		public final Pair<IColor, IColor> healths;
 
 		public final List<IColor> watersBG;
 		public final List<IColor> watersFG;
 
-		public Collection<IColor> redCarpetBG;
+		public List<IColor> redCarpetBG;
 
 		/* If a field is added, don't forget to complete 'mean' */
 
@@ -245,12 +277,9 @@ public interface ILevelColors<C> {
 			grasses.add(new IColor.Impl(40, 99, 0));
 			grasses.add(new IColor.Impl(32, 79, 0));
 
-			healths = new ArrayList<IColor>(2);
-
 			final IColor remaining = new IColor.Impl(100, 20, 20);
 			final IColor full = new IColor.Impl(200, 40, 40);
-			healths.add(remaining);
-			healths.add(full);
+			healths = Pair.of(remaining, full);
 
 			this.watersBG = new ArrayList<IColor>(5);
 			watersBG.add(new IColor.Impl(28, 43, 137));
@@ -311,7 +340,7 @@ public interface ILevelColors<C> {
 		private static final int start = 2;
 		private static final int increase = 5;
 
-		private static Collection<IColor> mean(Collection<IColor> l, int lweight, Collection<IColor> r,
+		private static List<IColor> mean(Collection<IColor> l, int lweight, Collection<IColor> r,
 				int rweight) {
 			if (l == null || r == null)
 				return Collections.emptyList();

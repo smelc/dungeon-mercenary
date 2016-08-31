@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 import com.hgames.shared.IGame.ColorFilterKind;
+import com.hgames.shared.Pair;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
@@ -568,6 +569,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		protected void setLevelColors(ILevelColors<T> ilc) {
+			assert ilc != null;
 			this.levelColors = ilc;
 		}
 
@@ -640,16 +642,23 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			throw Utils.newUnmatchedISE(ae.getMonsterKind());
 		}
 
-		private List<T> copyOf(Iterable<? extends IColor> it) {
-			if (it == null) {
-				/* Defense */
+		private List<T> copyOf(List<? extends IColor> list) {
+			if (list == null) {
 				/* This happens */
 				return Collections.emptyList();
+			} else {
+				final int bound = list.size();
+				final List<T> l = new ArrayList<>(bound);
+				for (int i = 0; i < bound; ++i) {
+					final IColor c = list.get(i);
+					l.add(create(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha()));
+				}
+				return l;
 			}
-			final List<T> l = new ArrayList<>(Utils.guessSize(it));
-			for (IColor c : it)
-				l.add(create(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha()));
-			return Collections.unmodifiableList(l);
+		}
+
+		private Pair<T, T> copyOf(Pair<? extends IColor, ? extends IColor> p) {
+			return Pair.of(get(p.fst), get(p.snd));
 		}
 
 		@SuppressWarnings("unused")

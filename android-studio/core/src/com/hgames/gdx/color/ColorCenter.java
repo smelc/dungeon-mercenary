@@ -5,6 +5,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.hgames.shared.IGame.ColorFilterKind;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.grid.ILevelColors;
 
 import squidpony.IFilter;
 import squidpony.squidmath.RNG;
@@ -14,10 +15,18 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public class ColorCenter extends HColorCenter.Skeleton<Color> {
+public final class ColorCenter extends HColorCenter.Skeleton<Color> {
+
+	/** The level colors to restore when a filter is removed. Can be null. */
+	protected final ILevelColors<Color> initial;
 
 	public ColorCenter(RNG detail, IFilter<Color> filter) {
+		this(detail, filter, null);
+	}
+
+	private ColorCenter(RNG detail, IFilter<Color> filter, ILevelColors<Color> initial) {
 		super(detail, filter);
+		this.initial = initial;
 	}
 
 	@Override
@@ -55,10 +64,34 @@ public class ColorCenter extends HColorCenter.Skeleton<Color> {
 	}
 
 	@Override
-	public ColorCenter withFilter(IFilter<Color> f) {
-		final ColorCenter result = new ColorCenter(detail, f);
-		result.setLevelColors(levelColors);
-		return result;
+	public ColorCenter withFilter(final IFilter<Color> f) {
+		/*
+		 * We need to throw away 'this', because it contains precompiled
+		 * instances of T (see most final fields about items and monsters in the
+		 * super class).
+		 */
+		if (f == null) {
+			final ColorCenter result = new ColorCenter(detail, f);
+			result.setLevelColors(initial == null ? levelColors : initial);
+			return result;
+		} else {
+			/* 'result' is a ColorCenter with #initial set */
+			final ColorCenter result = new ColorCenter(detail, f, initial == null ? levelColors : initial);
+			final ILevelColors.EndoFilter<Color> endof = new ILevelColors.EndoFilter<Color>() {
+				@Override
+				public Color alter(Color t) {
+					return new Color(f.alter(t.r, t.g, t.b, t.a));
+				}
+			};
+			/* We need to do that, because ILevelColors is precompiled to T */
+			/*
+			 * Here we take 'save', in case multiple filters are applied in a
+			 * row. We always want to apply the filter on the initial
+			 * ILevelColors.
+			 */
+			result.setLevelColors((initial == null ? levelColors : initial).applyFilter(endof));
+			return result;
+		}
 	}
 
 	@Override

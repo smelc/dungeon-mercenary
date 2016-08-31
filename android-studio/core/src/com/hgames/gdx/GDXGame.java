@@ -600,20 +600,19 @@ public final class GDXGame extends Game<Color> {
 		final HColorCenter<Color> novel;
 		if (colorCenter.hasFilter(cfk))
 			/* Color center doesn't change */
-			novel = colorCenter;
-		else {
-			IFilter<Color> filter = null;
-			if (cfk != null) {
-				switch (cfk) {
-				case MONOCHROMATIC:
-					filter = new Filters.GrayscaleFilter();
-					break;
-				}
-				if (filter == null)
-					throw Utils.newUnmatchedISE(cfk);
+			return;
+
+		IFilter<Color> filter = null;
+		if (cfk != null) {
+			switch (cfk) {
+			case MONOCHROMATIC:
+				filter = new Filters.GrayscaleFilter();
+				break;
 			}
-			novel = colorCenter.withFilter(filter);
+			if (filter == null)
+				throw Utils.newUnmatchedISE(cfk);
 		}
+		novel = colorCenter.withFilter(filter);
 
 		this.colorCenter = novel;
 		for (Level<Color> lvl : toSchedule)

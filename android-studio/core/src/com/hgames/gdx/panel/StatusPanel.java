@@ -22,6 +22,7 @@ import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.InRightPartElement.BarrelRPE;
 import com.hgames.shared.InRightPartElement.DoorRPE;
+import com.hgames.shared.Pair;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -125,10 +126,9 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		final List<Effect> effects = player.getAttributes().toEffects();
 		final int bound = effects.size();
-		int effectIndex = 0;
 
 		for (int i = 0; i < bound && i + 1 < cellsHeight && cellHeight <= y && 0 <= y; i++, y -= cellHeight)
-			putPlayerEffect(batch, effects.get(effectIndex), x, y, width);
+			putPlayerEffect(batch, effects.get(i), x, y, width);
 	}
 
 	@Override
@@ -468,13 +468,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final/* @Nullable */ILevelColors<Color> levelColors = hcc.getLevelColors();
 		if (levelColors == null)
-			/* We're initializing */
+			/* We're initializing, should not happen */
 			return;
 
-		final List<Color> healths = levelColors.getHealths();
-		assert 2 <= healths.size();
-		final Color bg = healths.get(0);
-		final Color fg = healths.get(1);
+		final Pair<Color, Color> healths = levelColors.getHealths();
+		final Color bg = healths.fst;
+		final Color fg = healths.snd;
 
 		toDisplay.clear();
 		toDisplay.append(ae.getSymbol(), hcc.getColor(ae));
