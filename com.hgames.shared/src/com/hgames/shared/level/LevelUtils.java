@@ -1,5 +1,8 @@
 package com.hgames.shared.level;
 
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
@@ -9,6 +12,8 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IStackedGridElements.Stack;
+import com.hgames.shared.team.Team;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -148,6 +153,62 @@ public class LevelUtils {
 		return result;
 	}
 
+	static <T> boolean cachesAreCorrect(Level<T> level, Set<IAnimateElement> actual0,
+			EnumMap<Team, HashSet<Coord>> actual1) {
+		final int width = level.grid.map.length;
+		final int height = width == 0 ? 0 : level.grid.map[0].length;
+
+		final Set<IAnimateElement> monsters = new HashSet<IAnimateElement>();
+		final EnumMap<Team, HashSet<Coord>> teamToCoords = new EnumMap<Team, HashSet<Coord>>(Team.class);
+
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+				final IStackedGridElements sge = level.grid.map[x][y];
+				switch (sge.getKind()) {
+				case STACKABLE:
+					final Stack stack = (Stack) sge;
+					cachesAreCorrect0(stack.getWalker(), monsters, teamToCoords);
+					cachesAreCorrect0(stack.getRider(), monsters, teamToCoords);
+					continue;
+				case WALL:
+					continue;
+				}
+				throw Utils.newUnmatchedISE(sge.getKind());
+			}
+		}
+
+		if (monsters.containsAll(actual0)) {
+			if (!actual0.containsAll(monsters)) {
+				Global.errLog(Tags.GAME, "Level#monsters misses some elements");
+				return false;
+			}
+		} else {
+			Global.errLog(Tags.GAME, "Level#monsters is too big");
+			return false;
+		}
+
+		for (Team t : Team.values()) {
+			Set<Coord> expected = teamToCoords.get(t);
+			// for null and empty set to equivalent
+			if (expected == null)
+				expected = Collections.<Coord> emptySet();
+			Set<Coord> actual = actual1.get(t);
+			if (actual == null)
+				actual = Collections.<Coord> emptySet();
+			if (expected.containsAll(actual)) {
+				if (!actual.containsAll(expected)) {
+					Global.errLog(Tags.GAME, "Level#teamToCoords' image misses some elements for team " + t);
+					return false;
+				}
+			} else {
+				Global.errLog(Tags.GAME, "Level#teamToCoords' image is too large for team " + t);
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 	private static/* @Nullable */ List<Coord> pullOrPush0(Level<?> level, IAnimateElement ae, Direction d) {
 		/* Push has priority over pull, hence starting with push */
 		final Coord aec = ae.toCoord();
@@ -233,6 +294,21 @@ public class LevelUtils {
 			return false;
 		}
 		throw Utils.newUnmatchedISE(sge.getKind());
+	}
+
+	private static void cachesAreCorrect0(IAnimateElement walker, Set<IAnimateElement> monsters,
+			EnumMap<Team, HashSet<Coord>> teamToCoords) {
+		if (walker == null || walker.isDead())
+			return;
+		if (!walker.isPlayer())
+			monsters.add(walker);
+		final Team t = walker.getTeam();
+		HashSet<Coord> set = teamToCoords.get(t);
+		if (set == null) {
+			set = new HashSet<Coord>();
+			teamToCoords.put(t, set);
+		}
+		set.add(walker.toCoord());
 	}
 
 }

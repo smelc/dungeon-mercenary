@@ -158,6 +158,8 @@ public class Level<T> implements Serializable {
 	 * This map is complete, it neither misses a team, nor a monster; and is
 	 * always up-to-date. It does not contain dead elements. XXX could be
 	 * transient.
+	 * 
+	 * It concerns non-engraved monsters.
 	 */
 	protected final EnumMap<Team, HashSet<Coord>> teamToCoords = new EnumMap<>(Team.class);
 
@@ -607,7 +609,7 @@ public class Level<T> implements Serializable {
 	 * Do things required to be done when a monster/player leaves the level or
 	 * dies.
 	 * 
-	 * @param monster
+	 * @param element
 	 * @param kill
 	 *            {@code true} if {@code monster} is being removed because it
 	 *            has been killed.
@@ -615,19 +617,20 @@ public class Level<T> implements Serializable {
 	 *            The location of {@code ae} to consider, or {@code null} to use
 	 *            {@link IAnimateElement#toCoord()}.
 	 */
-	public void remove(IAnimateElement monster, boolean kill, /* @Nullable */ Coord c) {
+	public void remove(IAnimateElement element, boolean kill, /* @Nullable */ Coord c) {
 		if (kill)
-			assert monster.getHealth() <= 0;
-		if (!monster.isPlayer()) {
-			final boolean rmed1 = teamToCoords.get(monster.getTeam()).remove(monster.toCoord());
-			if (!rmed1)
-				Global.errLog(Tags.GAME,
-						"Monster's position (" + monster + ") wasn't correctly in team cache at depth "
-								+ depth + " when being " + (kill ? "killed" : "removed"));
-			final boolean rmed2 = monsters.remove(monster);
+			assert element.getHealth() <= 0;
+		final Coord c_ = c == null ? element.toCoord() : c;
+		final boolean rmed1 = teamToCoords.get(element.getTeam()).remove(c_);
+		if (!rmed1)
+			Global.errLog(Tags.GAME,
+					"Monster's position (" + element + ") wasn't correctly in team cache at depth " + depth
+							+ " when being " + (kill ? "killed" : "removed"));
+		if (!element.isPlayer()) {
+			final boolean rmed2 = monsters.remove(element);
 			if (!rmed2)
 				Global.errLog(Tags.GAME,
-						"Monster's position (" + monster + ") wasn't correctly in the cache at depth " + depth
+						"Monster's position (" + element + ") wasn't correctly in the cache at depth " + depth
 								+ " when being " + (kill ? "killed" : "removed"));
 		}
 		if (kill) {
@@ -636,10 +639,10 @@ public class Level<T> implements Serializable {
 			 * affect the display of corpses otherwise (when debug is ON). And
 			 * it is anyway a good practice, in case the corpse is reused.
 			 */
-			monster.getAttributes().removeAllEffects();
+			element.getAttributes().removeAllEffects();
 		}
 
-		grid.remove(monster, kill, c);
+		grid.remove(element, kill, c_);
 	}
 
 	/**
@@ -836,6 +839,7 @@ public class Level<T> implements Serializable {
 
 	public/* @Nullable */Layers<T> getLayersToDrawFor(Game<T> game, DrawOptions opts, double perlinCounter) {
 		assert IAnimateElement.Util.allLiving(monsters);
+		assert LevelUtils.cachesAreCorrect(this, monsters, teamToCoords);
 
 		if (playersFOV == null) {
 			Global.infoLog(Tags.RENDER,
@@ -1285,15 +1289,12 @@ public class Level<T> implements Serializable {
 	 * @param team
 	 * @return An unmodifiable view of the coordinates of members of
 	 *         {@code team}.
-	 * @throws IllegalStateException
-	 *             If {@code team} is unknown to this level.
 	 */
 	public Set<Coord> getTeamCoords(Team team) {
-		if (!teamToCoords.containsKey(team)) {
-			Global.errLog(Tags.GAME, "Unknown team: " + team);
-			return Collections.emptySet();
-		}
-		return Collections.unmodifiableSet(teamToCoords.get(team));
+		Set<Coord> res = teamToCoords.get(team);
+		if (res == null)
+			res = Collections.<Coord> emptySet();
+		return res;
 	}
 
 	/**
