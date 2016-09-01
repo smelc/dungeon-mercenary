@@ -5,11 +5,11 @@ import java.util.List;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
-import com.hgames.shared.IAnimation;
 import com.hgames.shared.IRace;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
+import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Barrel;

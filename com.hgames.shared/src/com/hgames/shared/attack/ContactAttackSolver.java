@@ -1,12 +1,12 @@
 package com.hgames.shared.attack;
 
 import com.hgames.shared.Global;
-import com.hgames.shared.IAnimation;
 import com.hgames.shared.IGame;
 import com.hgames.shared.IGame.ColorFilterKind;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
+import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.attack.IAttacker.AttackerKind;
 import com.hgames.shared.attack.LightningSolver.LightningTrigger;
 import com.hgames.shared.color.IColor;

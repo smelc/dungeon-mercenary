@@ -4,8 +4,8 @@ import java.util.EnumMap;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
-import com.hgames.shared.IAnimation;
 import com.hgames.shared.Tags;
+import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimateElement;

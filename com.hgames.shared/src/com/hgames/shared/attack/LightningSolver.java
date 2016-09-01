@@ -6,9 +6,9 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
-import com.hgames.shared.IAnimation;
 import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
+import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;

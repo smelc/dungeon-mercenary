@@ -6,9 +6,9 @@ import java.util.LinkedList;
 import java.util.List;
 
 import com.hgames.shared.Global;
-import com.hgames.shared.IAnimation;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.attack.ContactAttackSolver.Trigger;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;

@@ -2,8 +2,8 @@ package com.hgames.gdx.panel;
 
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Global;
-import com.hgames.shared.IAnimation;
 import com.hgames.shared.Tags;
+import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;

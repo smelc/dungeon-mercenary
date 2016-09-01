@@ -2,7 +2,7 @@ package com.hgames.gdx.solvers;
 
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Game;
-import com.hgames.shared.IAnimation;
+import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimateElement;

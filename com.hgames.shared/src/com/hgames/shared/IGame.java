@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
