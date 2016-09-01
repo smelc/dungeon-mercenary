@@ -35,6 +35,8 @@ public interface HighScore {
 
 	public void appendDiskLine(StringBuilder buf);
 
+	public /* @Nullable */ String toGameJoltDescription();
+
 	/**
 	 * @author smelC
 	 */
@@ -46,6 +48,8 @@ public interface HighScore {
 		protected final int global;
 		protected final String desc;
 		protected final String seed;
+
+		public static final char GAMEJOLT_SPACE_REPLACER = '$';
 
 		// TODO CH Change param order (put desc after seed)
 		public Impl(int score, /* @Nullable */ String date, int local, int global,
@@ -103,9 +107,34 @@ public interface HighScore {
 			appendDiskLine0(buf, "desc", desc);
 		}
 
+		@Override
+		public /* @Nullable */ String toGameJoltDescription() {
+			if (seed == null && desc == null)
+				return null;
+
+			final StringBuilder result = new StringBuilder();
+			if (seed != null) {
+				result.append(keyValue("seed", seed));
+			}
+			/* No need to put the date, GameJolt does it on its own */
+			/* Put the desc last. This is the convention. */
+			if (desc != null) {
+				if (seed != null)
+					result.append(" ");
+				result.append(keyValue("desc", desc));
+			}
+
+			/* Coz GameJolt doesn't support spaces in there */
+			return result.toString().replace(' ', GAMEJOLT_SPACE_REPLACER);
+		}
+
 		private void appendDiskLine0(StringBuilder buf, String key, String value) {
 			if (value != null)
-				buf.append(" " + key + "=\"" + value + "\"");
+				buf.append(" " + keyValue(key, value));
+		}
+
+		private String keyValue(String key, String value) {
+			return key + "=\"" + value + "\"";
 		}
 
 		@Override

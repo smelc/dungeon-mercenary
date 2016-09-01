@@ -161,7 +161,8 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 		}
 
 		/* Not forwarding 'hs.getDescription()' because it can contain spaces */
-		final AddScoreRequest asr = new AddScoreRequest(String.valueOf(score), score, null, null, id);
+		final AddScoreRequest asr = new AddScoreRequest(String.valueOf(score), score, null,
+				hs.toGameJoltDescription(), id);
 		gamejoltAPI.addScore(asr);
 		logSending(asr);
 	}
@@ -399,12 +400,35 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			this.combination = combination;
 		}
 
+		private String[] buf = new String[2];
+
 		private void set(FetchScoresRequest request, boolean local, FetchScoresAnswer fsa) {
 			final List<HighScore> scores = new ArrayList<HighScore>(fsa.scores.size());
 			int idx = 1;
 			for (FetchedScore score : fsa.scores) {
+				final String desc;
+				final String seed;
+				if (score.extraData == null) {
+					desc = null;
+					seed = null;
+				} else {
+					HighScores.Impl.parseSeedAndDesc(score.extraData, buf);
+					for (int i = 0; i < buf.length; i++) {
+						if (buf[i] != null)
+							buf[i] = buf[i].replace(' ', HighScore.Impl.GAMEJOLT_SPACE_REPLACER);
+					}
+					seed = buf[0];
+					desc = buf[1];
+					/* Cleanup #buf */
+					for (int i = 0; i < buf.length; i++)
+						buf[i] = null;
+				}
+				if (seed != null && request.tableID != null && !seed.equals(request.tableID)) {
+					Global.errLog(Tags.NET,
+							"Mismatch in table ID (" + request.tableID + ") and seed received: " + seed);
+				}
 				scores.add(new HighScore.Impl(score.sort, score.stored, local ? idx : -1, local ? -1 : idx,
-						null, request.tableID));
+						desc, request.tableID == null ? seed : request.tableID));
 				idx++;
 			}
 			final HighScores hs = new HighScores.Impl(scores);

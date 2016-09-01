@@ -57,6 +57,25 @@ public interface HighScores {
 			return new HighScores.Impl(result);
 		}
 
+		public static String[] parseSeedAndDesc(String extraData, /* @Nullable */ String[] buf) {
+			final String[] result = buf == null || buf.length < 2 ? new String[2] : buf;
+			final MutableInt mint = MutableInt.create(0);
+			if (extraData != null) {
+				String value = getValue("seed", extraData, true, mint);
+				/*
+				 * So that we do not depend on the order; which is seed; desc
+				 * but we wanna avoid depending on it anyway:
+				 */
+				mint.i = 0;
+				if (value != null)
+					result[0] = value;
+				value = getValue("desc", extraData, true, mint);
+				if (value != null)
+					result[1] = value;
+			}
+			return result;
+		}
+
 		/**
 		 * Expected format of the line:
 		 * 
