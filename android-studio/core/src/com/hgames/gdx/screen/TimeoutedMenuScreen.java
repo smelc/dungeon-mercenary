@@ -76,10 +76,10 @@ public abstract class TimeoutedMenuScreen extends AbstractMenuScreen {
 			return new StartupScreen(toScreenInput());
 		else
 			/* Still some time */
-			return clone();
+			return cloneScreen();
 	}
 
-	@Override
-	protected abstract AbstractScreen<Color> clone();
+	/** Cannot be named {@code clone()} for GWT */
+	protected abstract AbstractScreen<Color> cloneScreen();
 
 }

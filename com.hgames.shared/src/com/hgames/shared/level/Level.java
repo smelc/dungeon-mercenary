@@ -860,6 +860,7 @@ public class Level<T> implements Serializable {
 
 		assert 0 <= topY && topY + height <= MAP_HEIGHT;
 
+		final /* @Nullable */Coord lastBotLeftMapCellDrawSave = lastBotLeftMapCellDrawn;
 		lastBotLeftMapCellDrawn = Coord.get(leftX, topY + height);
 
 		final IStackedGridElements[][] stackedElements = grid.map;

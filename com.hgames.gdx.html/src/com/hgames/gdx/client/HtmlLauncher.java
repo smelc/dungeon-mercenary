@@ -23,6 +23,7 @@ import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.GwtGdxGameJolt;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
+import com.hgames.shared.highscores.HighScore;
 import com.hgames.shared.highscores.HighScores;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.Save;
@@ -169,8 +170,13 @@ public class HtmlLauncher extends GwtApplication {
 
 		@Override
 		public HighScores getHighScores() {
-			Global.log(Tags.STORAGE, "Not loading high scores in HTML backend", false);
+			Global.log(Tags.STORAGE, "Not loading high scores in non-GameJolt HTML backend", false);
 			return null;
+		}
+
+		@Override
+		public void recordHighScore(String id, HighScore score) {
+			Global.log(Tags.STORAGE, "Not recording high score in non-GameJolt HTML backend", false);
 		}
 
 		@Override

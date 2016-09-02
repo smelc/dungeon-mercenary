@@ -16,8 +16,8 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.animations.IAnimation;
-import com.hgames.shared.animations.IAnimationsPerformer;
 import com.hgames.shared.animations.IAnimation.AnimationKind;
+import com.hgames.shared.animations.IAnimationsPerformer;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IStackedGridElements;
@@ -28,6 +28,7 @@ import com.hgames.shared.technique.IAOE.CoordNDouble;
 
 import squidpony.IColorCenter;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidmath.Coord;
 
 /**
@@ -39,7 +40,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 
 	/**
 	 * Actors in this list aren't animated by this class, but it keeps tracks of
-	 * them
+	 * them. These animations concern Actors other than {@link SquidPanel}.
 	 */
 	protected final List<Actor> gdxAnimations;
 
@@ -239,7 +240,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	}
 
 	private void put(int x, int y, Color tinter, double strength, float delay, float duration,
-			/*@Nullable*/ Runnable post) {
+			/* @Nullable */ Runnable post) {
 		if (post == null)
 			game.mapBGPanel.tint(delay, x, y, tinter, duration);
 		else
@@ -332,5 +333,4 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		final int clampedy = c.y < 0 ? 0 : Math.min(c.y, game.mapLightsPanel.gridHeight());
 		return Coord.get(clampedx, clampedy);
 	}
-
 }

@@ -412,10 +412,12 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 					desc = null;
 					seed = null;
 				} else {
-					HighScores.Impl.parseSeedAndDesc(score.extraData, buf);
+					/* Because GameJolt replaces " by \" in its answers */
+					final String extraData = score.extraData.replace("\\\"", "\"");
+					HighScores.Impl.parseSeedAndDesc(extraData, buf);
 					for (int i = 0; i < buf.length; i++) {
 						if (buf[i] != null)
-							buf[i] = buf[i].replace(' ', HighScore.Impl.GAMEJOLT_SPACE_REPLACER);
+							buf[i] = buf[i].replace(HighScore.Impl.GAMEJOLT_SPACE_REPLACER, ' ');
 					}
 					seed = buf[0];
 					desc = buf[1];

@@ -18,7 +18,7 @@ public class CannotLoadHighScoresScreen extends TimeoutedMenuScreen {
 	}
 
 	@Override
-	protected AbstractScreen<Color> clone() {
+	protected AbstractScreen<Color> cloneScreen() {
 		return new CannotLoadHighScoresScreen(toScreenInput());
 	}
 

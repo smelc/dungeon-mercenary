@@ -25,7 +25,7 @@ public class CannotLoadAchievementsScreen extends TimeoutedMenuScreen {
 	}
 
 	@Override
-	protected AbstractScreen<Color> clone() {
+	protected AbstractScreen<Color> cloneScreen() {
 		return new CannotLoadAchievementsScreen(toScreenInput());
 	}
 
