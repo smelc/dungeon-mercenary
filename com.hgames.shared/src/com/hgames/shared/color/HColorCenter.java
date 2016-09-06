@@ -243,7 +243,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.ninja = get(221, 46, 46);
 			this.shaman = get(230, 166, 0);
 			this.orc = get(160, 213, 0);
-			this.rat = getUniformNoAlpha(115);
+			this.rat = getUniformNoAlpha(200);
 			this.skeleton = getUniformNoAlpha(255);
 			this.pinkSpider = get(255, 144, 218);
 			this.ratLeader = getUniformNoAlpha(76);

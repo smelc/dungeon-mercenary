@@ -648,8 +648,7 @@ public interface IStackedGridElements extends Serializable {
 				final IGridElement ge = (IGridElement) o;
 				return ge;
 			} else if (o instanceof ItemOrTrap) {
-				final ItemOrTrap iot = (ItemOrTrap) o;
-				return iot;
+				return barrelKind == null ? (ItemOrTrap) o : BarrelColorProvider.of(barrelKind);
 			} else if (o instanceof IColorProvider) {
 				return (IColorProvider) o;
 			} else {
@@ -670,6 +669,7 @@ public interface IStackedGridElements extends Serializable {
 			return Kind.STACKABLE;
 		}
 
+		/* Must be coherent with LevelUtils::acceptsBarrel */
 		@Override
 		public AllTerrainKind getTerrainKind() {
 			if (lop == null) {
@@ -681,17 +681,18 @@ public interface IStackedGridElements extends Serializable {
 					return AllTerrainKind.EMPTY;
 			} else {
 				switch (lop.kind) {
+				/*
+				 * If there's grass, we can forget it if there's a barrel on
+				 * top. In particular, fire doesn't affect grass on a grass cell
+				 * with a barrel.
+				 */
 				case GRASS:
 					/*
-					 * If there's grass, we can forget it if there's a barrel on
-					 * top. In particular, fire doesn't affect grass on a grass
-					 * cell with a barrel.
+					 * Those two behave exactly as empty, except for the symbol
 					 */
-					return barrelKind == null ? AllTerrainKind.GRASS : AllTerrainKind.BARREL;
 				case GRAVAS:
 				case TOMB:
-					/* Those behave exactly as empty, except for the symbol */
-					return AllTerrainKind.EMPTY;
+					return barrelKind == null ? AllTerrainKind.EMPTY : AllTerrainKind.BARREL;
 				case LAVA:
 				case MUD:
 					throw Utils.newImplementMeISE();

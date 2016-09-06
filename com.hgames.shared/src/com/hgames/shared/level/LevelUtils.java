@@ -109,6 +109,7 @@ public class LevelUtils {
 			return level.grid.calculateLOS(viewer, target);
 	}
 
+	/* Must be coherent with Stack::getTerrainKind */
 	public static boolean acceptsBarrel(IStackedGridElements sge) {
 		switch (sge.getKind()) {
 		case STACKABLE:

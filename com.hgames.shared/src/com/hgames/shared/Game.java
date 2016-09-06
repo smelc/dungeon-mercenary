@@ -962,18 +962,20 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					list.add(walker);
 					continue;
 				}
-				final ItemOrTrap onFloor = stack.getOnFloor();
-				if (onFloor != null && onFloor.isItem()) {
-					list.add(new ItemWithCoord((Item) onFloor, c));
-					continue;
-				}
 				if (stack.getTerrainKind() == AllTerrainKind.DOOR) {
 					list.add(new InRightPartElement.DoorRPE(stack,
 							colorCenter.toIColor(current.getBackgroundColor(c.x, c.y))));
 					continue;
 				}
-				if (stack.getBarrelKind() != null)
+				if (stack.getBarrelKind() != null) {
 					list.add(new InRightPartElement.BarrelRPE(stack.getBarrelKind(), c));
+					continue;
+				}
+				final ItemOrTrap onFloor = stack.getOnFloor();
+				if (onFloor != null && onFloor.isItem()) {
+					list.add(new ItemWithCoord((Item) onFloor, c));
+					continue;
+				}
 				continue;
 			}
 			throw Utils.newUnmatchedISE(sge.getKind());

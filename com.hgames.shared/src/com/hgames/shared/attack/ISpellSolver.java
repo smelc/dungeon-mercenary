@@ -1,6 +1,7 @@
 package com.hgames.shared.attack;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -25,6 +26,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.gridelement.IStackedGridElements;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
@@ -225,47 +227,43 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				list.add(first.c);
 			}
 			final IAnimation anim = new IAnimation.Breath(level, distance2Cells, color, true);
-			game.locked = true;
-			/*
-			 * Enqueue destruction of barrels covered by the breath, after the
-			 * breath animation. Here's we're within a call to
-			 * playUntilPlayerTurn(); hence the player's turn is going to be
-			 * ticked when returning (PrePlayerTurn.doIt). That is why we don't
-			 * need to do it in the Runnable.
-			 */
-			final Runnable destroyBarrels = new Runnable() {
-				@SuppressWarnings("unchecked")
-				@Override
-				public void run() {
-					final Scheduler scheduler = game.getScheduler();
-					final Level<?> level = attacker.getLevel();
-					boolean done = false;
-					for (CoordNDouble covered : area) {
-						final IStackedGridElements sge = map[covered.c.x][covered.c.y];
-						switch (sge.getKind()) {
-						case WALL:
-							continue;
-						case STACKABLE:
-							final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
-							if (!stack.hasBarrel())
-								continue;
-							scheduler.execute(new BombOrBarrelEvent<T>(game, (Level<T>) level,
-									new Barrel(covered.c, stack.getBarrelKind())));
-							done |= true;
-							continue;
+			if (coversBarrels(area)) {
+				game.locked = true;
+				/*
+				 * Enqueue destruction of barrels covered by the breath, after
+				 * the breath animation. Here's we're within a call to
+				 * playUntilPlayerTurn(); hence the player's turn is going to be
+				 * ticked when returning (PrePlayerTurn.doIt). That is why we
+				 * don't need to do it in the Runnable.
+				 */
+				final Runnable destroyBarrels = new Runnable() {
+					@SuppressWarnings("unchecked")
+					@Override
+					public void run() {
+						final Scheduler scheduler = game.getScheduler();
+						final Level<?> level = attacker.getLevel();
+						boolean done = false;
+						for (CoordNDouble covered : area) {
+							final IStackedGridElements sge = map[covered.c.x][covered.c.y];
+							final BarrelKind bk = getBarrelKind(sge);
+							if (bk != null) {
+								scheduler.execute(new BombOrBarrelEvent<T>(game, (Level<T>) level,
+										new Barrel(covered.c, bk)));
+								done |= true;
+							}
 						}
-						throw Utils.newUnmatchedISE(sge.getKind());
+						if (done) {
+							/* Required before giving control back */
+							scheduler.safePlayBeforePlayerTurn();
+							// Maybe not, if he got killed by the barrel:
+							// assert scheduler.isPlayerTurnNext();
+						}
+						game.locked = false;
 					}
-					if (done) {
-						/* Required before giving control back */
-						scheduler.safePlayBeforePlayerTurn();
-						// Maybe not, if he got killed by the barrel:
-						// assert scheduler.isPlayerTurnNext();
-					}
-					game.locked = false;
-				}
-			};
-			anim.setPost(destroyBarrels);
+				};
+				anim.setPost(destroyBarrels);
+			}
+			/* else avoid locking the game */
 			addAnimation(anim);
 			return true;
 		}
@@ -504,6 +502,28 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				return;
 			}
 			throw Utils.newUnmatchedISE(color);
+		}
+
+		private boolean coversBarrels(Collection<? extends CoordNDouble> cs) {
+			final Iterator<? extends CoordNDouble> it = cs.iterator();
+			while (it.hasNext()) {
+				final Coord c = it.next().c;
+				final IStackedGridElements sge = level.grid.map[c.x][c.y];
+				if (getBarrelKind(sge) != null)
+					return true;
+			}
+			return false;
+		}
+
+		private /* @Nullable */ BarrelKind getBarrelKind(IStackedGridElements sge) {
+			switch (sge.getKind()) {
+			case STACKABLE:
+				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				return stack.getBarrelKind();
+			case WALL:
+				return null;
+			}
+			throw Utils.newUnmatchedISE(sge.getKind());
 		}
 
 	}
