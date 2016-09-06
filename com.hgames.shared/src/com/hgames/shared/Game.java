@@ -899,10 +899,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		final Level<T> current = (Level<T>) player.getLevel();
 		if (current == null)
 			return;
-		final int depth = current.depth;
 
 		final List<InRightPartElement> list = extras.getStatusRightBuffer();
-		current.addMonstersSeensByPlayers(list);
 		final IStackedGridElements[][] map = current.grid.map;
 
 		/*
@@ -910,7 +908,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		 * getPlayers(false) <- to be safe.
 		 */
 		final Iterator<Coord> it = new SquidIterators.CenteredSquare(SizeManager.MAP_WIDTH,
-				SizeManager.MAP_HEIGHT, getPlayers(false).get(0).toCoord(), 2);
+				SizeManager.MAP_HEIGHT, player.toCoord(),
+				(int) Math.floor(player.getRace().getSightDistance()));
 		while (it.hasNext()) {
 			final Coord c = it.next();
 			if (current.visibleByPlayersFOV(c) != Boolean.TRUE)
@@ -920,7 +919,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			if (!current.grid.isInGrid(c))
 				continue;
 			final IStackedGridElements sge = map[c.x][c.y];
-			if (sge.isWall()) {
+			switch (sge.getKind()) {
+			case WALL:
 				/* An item on a rack maybe ? */
 				final IStackedGridElements.Wall w = (IStackedGridElements.Wall) sge;
 				final Item itemOnRack = w.getItemOnRack();
@@ -950,32 +950,33 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					continue;
 				}
 				throw Utils.newUnmatchedISE(w.ge.getInanimateKind());
-			} else {
+			case STACKABLE:
 				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
-				if (stack.getWalker() != null || stack.getRider() != null)
-					/*
-					 * If there's any item, there's a monster sitting on it, so
-					 * not showing it
-					 */
+				final IAnimateElement walker = stack.getWalker();
+				if (walker != null && walker != player) {
+					list.add(walker);
 					continue;
+				}
+				final IAnimateElement rider = stack.getRider();
+				if (rider != null && rider != player) {
+					list.add(walker);
+					continue;
+				}
 				final ItemOrTrap onFloor = stack.getOnFloor();
 				if (onFloor != null && onFloor.isItem()) {
 					list.add(new ItemWithCoord((Item) onFloor, c));
 					continue;
 				}
-				/*
-				 * Switching on the depth, because it is kinda annoying to
-				 * display doors. So it's really only to explain to newcomers,
-				 * hence restricted to depth 1.
-				 */
-				if (stack.getTerrainKind() == AllTerrainKind.DOOR && depth == 1) {
+				if (stack.getTerrainKind() == AllTerrainKind.DOOR) {
 					list.add(new InRightPartElement.DoorRPE(stack,
 							colorCenter.toIColor(current.getBackgroundColor(c.x, c.y))));
 					continue;
 				}
 				if (stack.getBarrelKind() != null)
 					list.add(new InRightPartElement.BarrelRPE(stack.getBarrelKind(), c));
+				continue;
 			}
+			throw Utils.newUnmatchedISE(sge.getKind());
 		}
 		statusPanel.putRightPart(list);
 	}

@@ -21,7 +21,6 @@ import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
 import com.hgames.shared.IRace;
-import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Strings;
@@ -860,7 +859,6 @@ public class Level<T> implements Serializable {
 
 		assert 0 <= topY && topY + height <= MAP_HEIGHT;
 
-		final /* @Nullable */Coord lastBotLeftMapCellDrawSave = lastBotLeftMapCellDrawn;
 		lastBotLeftMapCellDrawn = Coord.get(leftX, topY + height);
 
 		final IStackedGridElements[][] stackedElements = grid.map;
@@ -1144,21 +1142,6 @@ public class Level<T> implements Serializable {
 			}
 		}
 		Global.log(Tags.GAME, "Could not deactivate this altar: " + a + ". This is a harmless bug.", true);
-	}
-
-	/**
-	 * Adds to {@code acc} the elements seen by players, using their last FOV,
-	 * excluding other players, and walls.
-	 */
-	public void addMonstersSeensByPlayers(Collection<InRightPartElement> acc) {
-		if (playersFOV == null)
-			/* We're initializing, we don't care */
-			return;
-
-		for (IAnimateElement monster : monsters) {
-			if (!IAnimateElement.Util.isHidden(monster) && 0 < playersFOV[monster.getX()][monster.getY()])
-				acc.add(monster);
-		}
 	}
 
 	/**
