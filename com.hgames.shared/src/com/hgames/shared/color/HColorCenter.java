@@ -368,8 +368,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 						return /* should not happen */ tombs == null ? getUniformNoAlpha(67) : tombs;
 					}
 				case SHALLOW_WATER:
+					return levelColors.getWater(true, Layer.FG, lop.i);
 				case WATER:
-					return levelColors.getWater(Layer.FG, lop.i);
+					return levelColors.getWater(false, Layer.FG, lop.i);
 				case LAVA:
 				case MUD:
 					throw new IllegalStateException("TODO CH Implement me");
@@ -487,9 +488,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public void setLevelColors(ILevelColors.Builder igc) {
 			setLevelColors(new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
-					copyOf(igc.empty), copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.watersBG),
-					copyOf(igc.watersFG), copyOf(igc.closedDoorsBG), get(igc.tombs), get(igc.torches),
-					copyOf(igc.redCarpetBG)));
+					copyOf(igc.empty), copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.deepWatersBG),
+					copyOf(igc.deepWatersFG), copyOf(igc.getShallowWaters(Layer.BG)),
+					copyOf(igc.getShallowWaters(Layer.FG)), copyOf(igc.closedDoorsBG), get(igc.tombs),
+					get(igc.torches), copyOf(igc.redCarpetBG)));
 		}
 
 		@Override

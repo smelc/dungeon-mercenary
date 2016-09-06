@@ -66,9 +66,9 @@ public interface ILevelColors<C> {
 	 */
 	public Pair<C, C> getHealths();
 
-	public List<C> getWaters(Layer layer);
+	public List<C> getWaters(boolean shallow, Layer layer);
 
-	public C getWater(Layer layer, int i);
+	public C getWater(boolean shallow, Layer layer, int i);
 
 	public C getTombs();
 
@@ -101,8 +101,10 @@ public interface ILevelColors<C> {
 
 		protected final Pair<C, C> healths;
 
-		protected final List<C> watersBG;
-		protected final List<C> watersFG;
+		protected final List<C> deepWatersBG;
+		protected final List<C> deepWatersFG;
+		protected final List<C> shallowWatersBG;
+		protected final List<C> shallowWatersFG;
 
 		protected final List<C> closedDoorsBG;
 
@@ -123,19 +125,21 @@ public interface ILevelColors<C> {
 		 *            The colors of grasses (see {@link StackTerrain}).
 		 * @param healths
 		 *            The colors for health bars.
-		 * @param watersBG
-		 * @param watersFG
+		 * @param deepWatersBG
+		 * @param deepWatersFG
 		 */
 		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<C> grasses, Pair<C, C> healths,
-				List<C> watersBG, List<C> watersFG, List<C> closedDoorsBG, C tomb, C torch,
-				List<C> redCarpetBG) {
+				List<C> deepWatersBG, List<C> deepWatersFG, List<C> shallowWatersBG, List<C> shallowWatersFG,
+				List<C> closedDoorsBG, C tomb, C torch, List<C> redCarpetBG) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
 			this.grasses = grasses;
 			this.healths = healths;
-			this.watersBG = watersBG;
-			this.watersFG = watersFG;
+			this.deepWatersBG = deepWatersBG;
+			this.deepWatersFG = deepWatersFG;
+			this.shallowWatersBG = shallowWatersBG;
+			this.shallowWatersFG = shallowWatersFG;
 			this.closedDoorsBG = closedDoorsBG;
 			this.tomb = tomb;
 			this.torch = torch;
@@ -193,19 +197,19 @@ public interface ILevelColors<C> {
 		}
 
 		@Override
-		public List<C> getWaters(Layer l) {
+		public List<C> getWaters(boolean shallow, Layer l) {
 			switch (l) {
 			case BG:
-				return watersBG;
+				return shallow ? shallowWatersBG : deepWatersBG;
 			case FG:
-				return watersFG;
+				return shallow ? shallowWatersFG : deepWatersFG;
 			}
 			throw Utils.newUnmatchedISE(l);
 		}
 
 		@Override
-		public C getWater(Layer l, int i) {
-			final List<C> waters = getWaters(l);
+		public C getWater(boolean shallow, Layer l, int i) {
+			final List<C> waters = getWaters(shallow, l);
 			final int sz = waters.size();
 			return waters.get(i < sz ? i : i % sz);
 		}
@@ -213,9 +217,10 @@ public interface ILevelColors<C> {
 		@Override
 		public ILevelColors<C> applyFilter(EndoFilter<C> f) {
 			return new Impl<C>(applyFilter(f, wallsFG), applyFilter(f, wallsBG), applyFilter(f, empty),
-					applyFilter(f, grasses), applyFilter(f, healths), applyFilter(f, watersBG),
-					applyFilter(f, watersFG), applyFilter(f, closedDoorsBG), f.alter(tomb), f.alter(torch),
-					applyFilter(f, redCarpetBG));
+					applyFilter(f, grasses), applyFilter(f, healths), applyFilter(f, deepWatersBG),
+					applyFilter(f, deepWatersFG), applyFilter(f, shallowWatersBG),
+					applyFilter(f, shallowWatersFG), applyFilter(f, closedDoorsBG), f.alter(tomb),
+					f.alter(torch), applyFilter(f, redCarpetBG));
 		}
 
 		private List<C> applyFilter(EndoFilter<C> f, List<C> l) {
@@ -253,8 +258,8 @@ public interface ILevelColors<C> {
 
 		public final Pair<IColor, IColor> healths;
 
-		public final List<IColor> watersBG;
-		public final List<IColor> watersFG;
+		public final List<IColor> deepWatersBG;
+		public final List<IColor> deepWatersFG;
 
 		public List<IColor> redCarpetBG;
 
@@ -281,14 +286,14 @@ public interface ILevelColors<C> {
 			final IColor full = new IColor.Impl(200, 40, 40);
 			healths = Pair.of(remaining, full);
 
-			this.watersBG = new ArrayList<IColor>(5);
-			watersBG.add(new IColor.Impl(28, 43, 137));
-			watersBG.add(new IColor.Impl(45, 66, 153));
-			watersBG.add(new IColor.Impl(48, 58, 147));
-			watersBG.add(new IColor.Impl(17, 38, 112));
-			watersBG.add(new IColor.Impl(30, 35, 135));
+			this.deepWatersBG = new ArrayList<IColor>(5);
+			deepWatersBG.add(new IColor.Impl(28, 43, 137));
+			deepWatersBG.add(new IColor.Impl(45, 66, 153));
+			deepWatersBG.add(new IColor.Impl(48, 58, 147));
+			deepWatersBG.add(new IColor.Impl(17, 38, 112));
+			deepWatersBG.add(new IColor.Impl(30, 35, 135));
 
-			this.watersFG = new ArrayList<IColor>(watersBG);
+			this.deepWatersFG = new ArrayList<IColor>(deepWatersBG);
 
 			this.redCarpetBG = new ArrayList<IColor>(3);
 		}
@@ -331,6 +336,28 @@ public interface ILevelColors<C> {
 			if (redCarpetBG == null)
 				redCarpetBG = new ArrayList<>();
 			redCarpetBG.add(c);
+		}
+
+		public List<IColor> getShallowWaters(Layer l) {
+			List<IColor> source = null;
+			switch (l) {
+			case BG:
+				source = deepWatersBG;
+				break;
+			case FG:
+				source = deepWatersFG;
+				break;
+			}
+			if (source == null)
+				throw Utils.newUnmatchedISE(l);
+
+			final int bound = source.size();
+			final List<IColor> result = new ArrayList<IColor>(bound);
+			for (int i = 0; i < bound; ++i) {
+				final IColor src = source.get(i);
+				result.add(IColor.Impl.whiteify(src, 50));
+			}
+			return result;
 		}
 
 		protected IColor buildOpaque(int r, int g, int b) {

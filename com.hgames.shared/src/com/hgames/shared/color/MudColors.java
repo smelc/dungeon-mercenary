@@ -27,14 +27,14 @@ public class MudColors extends ILevelColors.Builder {
 		grasses.add(buildOpaque(183, 160, 36));
 		grasses.add(buildOpaque(145, 134, 15));
 
-		watersBG.clear();
-		watersBG.add(buildOpaque(112, 255, 251));
-		watersBG.add(buildOpaque(52, 220, 215));
-		watersBG.add(buildOpaque(67, 253, 248));
-		watersBG.add(buildOpaque(107, 212, 210));
+		deepWatersBG.clear();
+		deepWatersBG.add(buildOpaque(112, 255, 251));
+		deepWatersBG.add(buildOpaque(52, 220, 215));
+		deepWatersBG.add(buildOpaque(67, 253, 248));
+		deepWatersBG.add(buildOpaque(107, 212, 210));
 
-		watersFG.clear();
-		watersFG.addAll(watersBG);
+		deepWatersFG.clear();
+		deepWatersFG.addAll(deepWatersBG);
 
 		torches = buildOpaque(220, 121, 0);
 	}

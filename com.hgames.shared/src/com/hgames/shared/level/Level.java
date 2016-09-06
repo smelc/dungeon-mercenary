@@ -397,20 +397,12 @@ public class Level<T> implements Serializable {
 
 					continue;
 				}
-				case SHALLOW_WATER: {
-					final Coord co = Coord.get(i, j);
-					monstersWalkables.add(co);
-					final T base = colors.getWater(Layer.BG,
-							((IStackedGridElements.Stack) map[i][j]).getLiquidOrPlant().i);
-					/* Lighten up by 10% */
-					backgroundColors[i][j] = colorCenter.add(base, 0.2f, false);
-					waterPerlinAffectedCells.add(co);
-					continue;
-				}
+				case SHALLOW_WATER:
 				case WATER: {
+					final boolean shallow = rms == RawMapSymbol.SHALLOW_WATER;
 					final Coord co = Coord.get(i, j);
-					waterbornMonstersWalkables.add(co);
-					backgroundColors[i][j] = colors.getWater(Layer.BG,
+					(shallow ? monstersWalkables : waterbornMonstersWalkables).add(co);
+					backgroundColors[i][j] = colors.getWater(shallow, Layer.BG,
 							((IStackedGridElements.Stack) map[i][j]).getLiquidOrPlant().i);
 					waterPerlinAffectedCells.add(co);
 					continue;
@@ -1077,11 +1069,13 @@ public class Level<T> implements Serializable {
 							/* Not perlin affected */
 							break;
 						case LAVA:
+							throw Utils.newImplementMeISE();
 						case SHALLOW_WATER:
 						case WATER:
 							/* Perlin affected */
+							final boolean shallow = lop.kind == StackTerrain.Kind.SHALLOW_WATER;
 							if (lop.i < StackTerrain.WATERS.length) {
-								base = lcs.getWater(Layer.BG, lop.i);
+								base = lcs.getWater(shallow, Layer.BG, lop.i);
 							} else {
 								Global.logIfDebug(Tags.RENDER,
 										"Unexpected state in Level::updatePerlinSensitiveData", true);
