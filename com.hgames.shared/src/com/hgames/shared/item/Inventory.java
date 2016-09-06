@@ -100,7 +100,7 @@ public class Inventory implements Serializable {
 	/**
 	 * @return The stuff in the right hand.
 	 */
-	public/* @Nullable */ItemWithRunics getFirstHand() {
+	public/* @Nullable */IWeapon getFirstHand() {
 		return firstHand;
 	}
 

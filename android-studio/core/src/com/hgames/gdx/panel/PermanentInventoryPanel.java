@@ -415,7 +415,7 @@ public class PermanentInventoryPanel extends Actor {
 		}
 		case SHIELD: {
 			final Shield[] shields = inventory.getShields();
-			final ItemWithRunics firstHand = inventory.getFirstHand();
+			final ItemWithRunics firstHand = inventory.getSecondHand();
 			for (int i = 0; i < shields.length; i++) {
 				final Shield s = shields[i];
 				if (s == null)
