@@ -261,15 +261,17 @@ public final class ForgePanel extends StuffPanel {
 		EnumMap<RunicKind, Integer> result = null;
 		final Inventory inventory = player.getInventory();
 		final EnumMap<RunicKind, Integer> runics = inventory.getRunics();
-		for (RunicKind key : runics.keySet()) {
-			if (key == null || key == RunicKind.VANILLA)
-				continue;
-			final Integer level = runics.get(key);
-			if (level == null || level < 0)
-				continue;
-			if (result == null)
-				result = new EnumMap<RunicKind, Integer>(RunicKind.class);
-			result.put(key, level);
+		if (runics != null) {
+			for (RunicKind key : runics.keySet()) {
+				if (key == null || key == RunicKind.VANILLA)
+					continue;
+				final Integer level = runics.get(key);
+				if (level == null || level < 0)
+					continue;
+				if (result == null)
+					result = new EnumMap<RunicKind, Integer>(RunicKind.class);
+				result.put(key, level);
+			}
 		}
 		return result;
 	}
