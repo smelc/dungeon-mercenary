@@ -999,6 +999,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected abstract void flyToInventory(Level<?> current, Coord src, Item item);
 
+	public abstract void flyFromInventory(Level<?> current, Item item, Coord dst);
+
 	/**
 	 * Rewrites the requested parts of the status panel.
 	 * 

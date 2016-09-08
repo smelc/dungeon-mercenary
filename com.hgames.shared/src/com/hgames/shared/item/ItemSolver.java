@@ -82,6 +82,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 				continue;
 			/* Can do */
 			final Item removed = removeFromInventory();
+			game.flyFromInventory(level, item, now);
 			final IStackedGridElements novel = stack.add(null, null, null, removed, null);
 			level.grid.set(x, y, novel);
 			game.writeInInfoPanel(game.getGlobal().messages.youDrop(removed), null);

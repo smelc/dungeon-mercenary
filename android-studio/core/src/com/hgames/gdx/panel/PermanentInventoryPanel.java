@@ -13,6 +13,7 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -181,6 +182,32 @@ public class PermanentInventoryPanel extends Actor {
 		draw(batch, parentAlpha, false);
 
 		doRunicsPopup();
+	}
+
+	/**
+	 * @param item
+	 * @return The position of {@code item}, w.r.t. to {@code this}'s position.
+	 */
+	public /* @Nullable */ Vector2 getGdxPosition(Item item) {
+		final int xbound = columns.size();
+		for (int x = 0; x < xbound; x++) {
+			final List<ToDraw> column = columns.get(x);
+			final int ybound = column.size();
+			for (int y = 0; y < ybound; y++) {
+				final ToDraw td = column.get(y);
+				/* Equality should work (see caller to Game#flyFromInventory) */
+				if (td.itemMatches(item)) {
+					final SizeManager szm = game.getSizeManager();
+					final float resx = x * szm.cellWidth;
+					float resy = getHeight();
+					if (showsTitle())
+						resy -= szm.cellHeight;
+					resy -= (szm.cellHeight * y);
+					return new Vector2(resx, resy);
+				}
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -391,6 +418,7 @@ public class PermanentInventoryPanel extends Actor {
 				if (nb == null || nb == 0)
 					continue;
 				for (int i = 0; i < nb; i++) {
+					/* Must match ToDraw::itemMatches */
 					if (!addToColumn(idx, Potions.getReadOnly(pk), false))
 						return false;
 				}
@@ -407,6 +435,7 @@ public class PermanentInventoryPanel extends Actor {
 				if (nb == null || nb == 0)
 					continue;
 				for (int i = 0; i < nb; i++) {
+					/* Must match ToDraw::itemMatches */
 					if (!addToColumn(idx, IRunic.Util.getReadOnlyLevel1(pk), false))
 						return false;
 				}
@@ -685,6 +714,42 @@ public class PermanentInventoryPanel extends Actor {
 		@Override
 		public String toString() {
 			return getClass().getSimpleName() + "[item=" + toStr(item) + ",equipped=" + toStr(equipped) + "]";
+		}
+
+		/*
+		 * This method must match points commented with 'Must match
+		 * ToDraw::itemMatches'
+		 */
+		boolean itemMatches(Item other) {
+			if (item == null)
+				return other == null;
+			if (other == null)
+				return false;
+			final ItemKind ik = item.getItemKind();
+			if (ik != other.getItemKind())
+				return false;
+			switch (ik) {
+			case ARMOR:
+			case SHIELD:
+			case WEAPON:
+				return item.equals(other);
+			case BOMB: {
+				final Bomb here = (Bomb) item;
+				final Bomb other_ = (Bomb) other;
+				return here.getBombKind() == other_.getBombKind();
+			}
+			case POTION: {
+				final Potion here = (Potion) item;
+				final Potion other_ = (Potion) other;
+				return here.getPotionKind() == other_.getPotionKind();
+			}
+			case RUNIC: {
+				final IRunic here = (IRunic) item;
+				final IRunic other_ = (IRunic) other;
+				return here.getRunicKind() == other_.getRunicKind();
+			}
+			}
+			throw Utils.newUnmatchedISE(ik);
 		}
 
 		private String toStr(Object o) {

@@ -1359,7 +1359,7 @@ public class Level<T> implements Serializable {
 
 	/**
 	 * @param c
-	 * @return The PIXELS-coordinate corresponding to the SQUI CELL {@code c},
+	 * @return The PIXELS-coordinate corresponding to the SQUID CELL {@code c},
 	 *         according to the portion of the map being shown now; in libgdx's
 	 *         coordinates ((0,0) is bottom left). It may be negative if it is
 	 *         not being shown now.

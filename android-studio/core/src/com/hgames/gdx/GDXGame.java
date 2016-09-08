@@ -15,6 +15,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.input.GestureDetector.GestureListener;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
@@ -765,12 +766,10 @@ public final class GDXGame extends Game<Color> {
 		if (current == null || stage == null)
 			/* Should not happen */
 			return;
+
 		final Coord gdxSrc = current.absoluteToGdxViewPort(sizeManager, src);
 		if (gdxSrc == null)
 			/* Outside the screen */
-			return;
-		final TextCellFactory tcf = getAlreadyAllocatedTCF();
-		if (tcf == null)
 			return;
 
 		float destx = -1f;
@@ -795,21 +794,65 @@ public final class GDXGame extends Game<Color> {
 				desty = iy + (inventoryPanel.getHeight() / 2);
 		}
 
+		addInventoryPanelMoveAnimation(item, gdxSrc.x, gdxSrc.y, destx,
+				desty + (inventoryPanel.font.getDescent() / 2));
+	}
+
+	@Override
+	public void flyFromInventory(Level<?> current, Item item, Coord dst) {
+		if (Boolean.TRUE)
+			/*
+			 * Because it is difficult to do well, I would need to update the
+			 * destination when the map's viewport moves.
+			 */
+			return;
+
+		if (current == null || stage == null || mapBGPanel == null)
+			/* Should not happen */
+			return;
+
+		final Coord gdxDst = current.absoluteToGdxViewPort(sizeManager, dst);
+		if (gdxDst == null)
+			/* Outside the screen */
+			return;
+
+		final float dstx = gdxDst.x + mapBGPanel.getX() + sizeManager.cellWidth / 4;
+		final float dsty = gdxDst.y + mapBGPanel.getY() + sizeManager.cellHeight / 4;
+
+		final Vector2 gdxSrc = inventoryPanel.getGdxPosition(item);
+		if (gdxSrc == null) {
+			Global.infoLog(Tags.INVENTORY, "Inventory cannot find position of " + item);
+			/* Should not happen */
+			return;
+		}
+
+		gdxSrc.x += inventoryPanel.getX();
+		gdxSrc.y += inventoryPanel.getY();
+
+		inventoryPanel.setPhantom(item);
+
+		addInventoryPanelMoveAnimation(item, gdxSrc.x, gdxSrc.y, dstx, dsty);
+	}
+
+	private void addInventoryPanelMoveAnimation(Item item, float srcx, float srcy, final float dstx,
+			final float dsty) {
+		final TextCellFactory tcf = getAlreadyAllocatedTCF();
+		if (tcf == null)
+			return;
+
 		final String str = String.valueOf(item.toDraw());
 		final Actor a = tcf.makeActor(str, colorCenter.getColor(item));
-		a.setPosition(gdxSrc.x, gdxSrc.y);
+		a.setPosition(srcx, srcy);
 		final float duration = AnimationsPerformer.DEFAULT_DURATION;
 		stage.addActor(a);
 		final Action recall = animationsPerformer.addGdxAnimated(stage, a, duration);
-		a.addAction(Actions.sequence(
-				Actions.moveTo(destx, desty + (inventoryPanel.font.getDescent() / 2), duration),
-				Actions.run(new Runnable() {
-					@Override
-					public void run() {
-						if (inventoryPanel != null)
-							inventoryPanel.removePhantom();
-					}
-				}), recall));
+		a.addAction(Actions.sequence(Actions.moveTo(dstx, dsty, duration), Actions.run(new Runnable() {
+			@Override
+			public void run() {
+				if (inventoryPanel != null)
+					inventoryPanel.removePhantom();
+			}
+		}), recall));
 	}
 
 	private void putMarginsWithinStage() {
