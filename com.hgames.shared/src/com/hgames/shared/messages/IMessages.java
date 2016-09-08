@@ -104,6 +104,8 @@ public interface IMessages {
 
 	public String activate();
 
+	public String drop();
+
 	public String melt();
 
 	public String transmute();

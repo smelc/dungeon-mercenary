@@ -65,11 +65,7 @@ public class InventoryPanel extends InGameMenu {
 		 * Calls to 'addUnbindable' must be done before 'addButtons', as the
 		 * latter does bindings
 		 */
-
-		/* Because 'ǿ' isn't very convenient to enter.. */
-		addUnbindable(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE).toDraw());
-		/* Because 'ρ' isn't very convenient to enter.. */
-		addUnbindable(Constants.RUNIC);
+		addUnbindables(this);
 		/*
 		 * So that 'i' isn't bound by this panel, and can be used to toggle the
 		 * inventory.
@@ -80,6 +76,13 @@ public class InventoryPanel extends InGameMenu {
 
 		final HColorCenter<Color> cc = game.getColorCenter();
 		this.bgColor = cc.getInventoryBackgroundColor();
+	}
+
+	public static void addUnbindables(TightTextMenu<?> menu) {
+		/* Because 'ǿ' isn't very convenient to enter.. */
+		menu.addUnbindable(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE).toDraw());
+		/* Because 'ρ' isn't very convenient to enter.. */
+		menu.addUnbindable(Constants.RUNIC);
 	}
 
 	void selectedButton(Item item, boolean closeMe) {

@@ -96,6 +96,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		switch (getPanelKind()) {
 		case INVENTORY:
 			break;
+		case DROP:
 		case OTHER:
 			if (!this.alignments.isEmpty())
 				/* Align header to left */
@@ -126,6 +127,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		switch (getPanelKind()) {
 		case INVENTORY:
 			return hcc.getInventoryBackgroundColor();
+		case DROP:
 		case OTHER:
 			return hcc.getActionPanelBackgroundColor();
 		}
@@ -136,6 +138,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		switch (getPanelKind()) {
 		case INVENTORY:
 			return hcc.getInventoryBorderColor();
+		case DROP:
 		case OTHER:
 			return hcc.getActionPanelBorderColor();
 		}

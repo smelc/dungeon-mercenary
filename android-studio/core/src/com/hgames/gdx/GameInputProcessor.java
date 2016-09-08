@@ -150,6 +150,21 @@ public class GameInputProcessor implements InputProcessor {
 			}
 		}
 
+		if (ki.isToggleDropPanel(character)) {
+			final IGameMenusManager mm = game.getMenusManager();
+			if (mm.isDropMenuOpen()) {
+				/* Close it */
+				mm.closeDropMenu();
+				game.requestRendering();
+				return true;
+			} else {
+				if (!lost) {
+					mm.openDropMenu(game.getPlayers(false).get(0));
+					return true;
+				}
+			}
+		}
+
 		if (Global.DEBUG && ki.isOmniscienceToggle(character)) {
 			/* Allowed when 'lost' */
 			final Global global = game.getGlobal();

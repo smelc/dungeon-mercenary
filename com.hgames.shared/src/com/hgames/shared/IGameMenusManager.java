@@ -25,6 +25,8 @@ public interface IGameMenusManager {
 
 	public void openAltarMenu(IAnimateElement player, Altar altar);
 
+	public void openDropMenu(IAnimateElement player);
+
 	public void openForgeMenu(IAnimateElement player, Forge forge);
 
 	public void openInventory(IAnimateElement player);
@@ -72,6 +74,8 @@ public interface IGameMenusManager {
 	 */
 	public void openUnequipMenu(IAnimateElement ae, Item i);
 
+	public boolean isDropMenuOpen();
+
 	/**
 	 * @return {@code true} if the rogue's inventory is currently open.
 	 */
@@ -80,6 +84,8 @@ public interface IGameMenusManager {
 	public boolean isSomeMenuOpen();
 
 	public void closeAltarMenu();
+
+	public void closeDropMenu();
 
 	public void closeForgeMenu();
 

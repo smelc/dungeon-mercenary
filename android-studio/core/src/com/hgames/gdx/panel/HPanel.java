@@ -18,6 +18,7 @@ public interface HPanel {
 	 */
 	public static enum PanelKind {
 		INVENTORY,
+		DROP,
 		OTHER
 	}
 

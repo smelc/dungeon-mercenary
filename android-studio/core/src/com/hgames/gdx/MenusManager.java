@@ -15,6 +15,7 @@ import com.hgames.gdx.panel.AltarPanel;
 import com.hgames.gdx.panel.CTPAlphaAction;
 import com.hgames.gdx.panel.ChooseBoostRunicDestinationPanel;
 import com.hgames.gdx.panel.ConcreteTextPanel;
+import com.hgames.gdx.panel.DropPanel;
 import com.hgames.gdx.panel.ForgePanel;
 import com.hgames.gdx.panel.HPanel;
 import com.hgames.gdx.panel.HPanel.PanelKind;
@@ -79,6 +80,15 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			return;
 
 		layoutExtraButtonsPanelAtMapTopWhat(new AltarPanel(game, player, altar), true, true);
+	}
+
+	@Override
+	public void openDropMenu(IAnimateElement player) {
+		if (panel != null)
+			/* Weird */
+			return;
+
+		layoutExtraButtonsPanelAtMapTopWhat(new DropPanel(game, player), true, true);
 	}
 
 	@Override
@@ -248,6 +258,11 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
+	public boolean isDropMenuOpen() {
+		return panel != null && panel.getPanelKind() == PanelKind.DROP;
+	}
+
+	@Override
 	public boolean isInventoryOpen() {
 		return panel != null && panel.getPanelKind() == PanelKind.INVENTORY;
 	}
@@ -278,6 +293,11 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	@Override
 	public void closeAltarMenu() {
+		clearExtraPanel();
+	}
+
+	@Override
+	public void closeDropMenu() {
 		clearExtraPanel();
 	}
 

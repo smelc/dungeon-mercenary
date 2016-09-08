@@ -267,6 +267,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String drop() {
+		return "Drop";
+	}
+
+	@Override
 	public String melt() {
 		return "Melt";
 	}

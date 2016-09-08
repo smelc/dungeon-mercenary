@@ -30,8 +30,16 @@ public abstract class KeysInterpretation {
 		return waiting == c;
 	}
 
+	public boolean isToggleDropPanel(char c) {
+		return c == getToggleDropPanel();
+	}
+
 	public char getToggleInventory() {
 		return openInventory;
+	}
+
+	public char getToggleDropPanel() {
+		return 'd';
 	}
 
 }

@@ -18,14 +18,13 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.ArmorSolver;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
+import com.hgames.shared.item.DropSolver;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicActionKind;
-import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
-import com.hgames.shared.item.ItemSolver;
 import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
@@ -33,7 +32,6 @@ import com.hgames.shared.item.PotionSolver;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidmath.Coord;
 
 /**
  * The panel opened from {@link InventoryPanel}.
@@ -133,26 +131,7 @@ public final class ItemActionPanel extends StuffPanel {
 				return;
 			}
 			case DROP:
-				new ItemSolver<Color, IRunic>(game, player, runic) {
-					@Override
-					public void solve() {
-						drop();
-					}
-
-					@Override
-					protected IRunic removeFromInventory() {
-						final RunicKind rk = item.getRunicKind();
-						ae.getInventory().removeOne(rk);
-						/* Drop only one on the floor */
-						return new IRunic.Impl(1, rk);
-					}
-
-					@Override
-					public void doThrow(Coord where) {
-						Global.log(Tags.GAME, "Unexpected state: anonymous ItemSolver::doThrow()", true);
-					}
-
-				}.solve();
+				new DropSolver<Color>(game, player, runic).solve();
 				return;
 			}
 			throw Utils.newUnmatchedISE(rak);

@@ -169,6 +169,7 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 	}
 
 	@Override
+	/* Should be similar with DropSolver::removeFromInventory */
 	protected Potion removeFromInventory() {
 		final PotionKind pk = item.getPotionKind();
 		ae.getInventory().removeOne(pk);
