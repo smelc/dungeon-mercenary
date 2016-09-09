@@ -851,7 +851,17 @@ public class Level<T> implements Serializable {
 
 		assert 0 <= topY && topY + height <= MAP_HEIGHT;
 
+		final Coord lblSave = lastBotLeftMapCellDrawn;
 		lastBotLeftMapCellDrawn = Coord.get(leftX, topY + height);
+
+		if (lblSave != null) {
+			/* When an element is shifted to the right, deltax > 0 */
+			final int deltax = lblSave.x - lastBotLeftMapCellDrawn.x;
+			/* When an element is shifted to the top, deltay > 0 */
+			final int deltay = lastBotLeftMapCellDrawn.y - lblSave.y;
+			if (deltax != 0 || deltay != 0)
+				game.notifyOfMapViewPortChange(deltax, deltay);
+		}
 
 		final IStackedGridElements[][] stackedElements = grid.map;
 

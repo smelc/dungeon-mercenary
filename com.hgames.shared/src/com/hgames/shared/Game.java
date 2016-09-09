@@ -770,6 +770,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			putStatusPanel(player, true, true);
 	}
 
+	public abstract void notifyOfMapViewPortChange(int deltax, int deltay);
+
 	/**
 	 * Callback done when the game has ended.
 	 */

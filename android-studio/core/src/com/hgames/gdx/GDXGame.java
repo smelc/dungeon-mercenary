@@ -21,6 +21,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.actor.ConcreteHButton;
 import com.hgames.gdx.actor.HButton;
@@ -177,6 +178,11 @@ public final class GDXGame extends Game<Color> {
 	public void putMaps(boolean fow, DrawOptions opts) {
 		super.putMaps(fow, opts);
 		requestRendering();
+	}
+
+	@Override
+	public void notifyOfMapViewPortChange(int deltax, int deltay) {
+		animationsPerformer.handleMapViewPortChange(deltax, deltay);
 	}
 
 	/**
@@ -794,20 +800,13 @@ public final class GDXGame extends Game<Color> {
 				desty = iy + (inventoryPanel.getHeight() / 2);
 		}
 
-		addInventoryPanelMoveAnimation(item, gdxSrc.x, gdxSrc.y, destx,
-				desty + (inventoryPanel.font.getDescent() / 2));
+		addInventoryPanelMoveAnimation(stage, null, item, gdxSrc.x, gdxSrc.y, destx,
+				desty + (inventoryPanel.font.getDescent() / 2), false);
 	}
 
 	@Override
 	public void flyFromInventory(Level<?> current, Item item, Coord dst) {
-		if (Boolean.TRUE)
-			/*
-			 * Because it is difficult to do well, I would need to update the
-			 * destination when the map's viewport moves.
-			 */
-			return;
-
-		if (current == null || stage == null || mapBGPanel == null)
+		if (current == null || mapBGPanel == null)
 			/* Should not happen */
 			return;
 
@@ -816,8 +815,14 @@ public final class GDXGame extends Game<Color> {
 			/* Outside the screen */
 			return;
 
-		final float dstx = gdxDst.x + mapBGPanel.getX() + sizeManager.cellWidth / 4;
-		final float dsty = gdxDst.y + mapBGPanel.getY() + sizeManager.cellHeight / 4;
+		/*
+		 * Because we add the actor to mapBGPanel, we need to take into account
+		 * its position; as the actor will be drawn w.r.t. its position. But
+		 * mapBGPanel doesn't know its screen-position, its enclosing Group
+		 * does:
+		 */
+		float dstx = gdxDst.x - mapGroup.getX() + sizeManager.cellWidth / 4;
+		float dsty = gdxDst.y - mapGroup.getY() + sizeManager.cellHeight / 4;
 
 		final Vector2 gdxSrc = inventoryPanel.getGdxPosition(item);
 		if (gdxSrc == null) {
@@ -831,28 +836,45 @@ public final class GDXGame extends Game<Color> {
 
 		inventoryPanel.setPhantom(item);
 
-		addInventoryPanelMoveAnimation(item, gdxSrc.x, gdxSrc.y, dstx, dsty);
+		addInventoryPanelMoveAnimation(null, mapBGPanel, item, gdxSrc.x, gdxSrc.y, dstx, dsty, true);
 	}
 
-	private void addInventoryPanelMoveAnimation(Item item, float srcx, float srcy, final float dstx,
-			final float dsty) {
+	private void addInventoryPanelMoveAnimation(final /* @Nullable */ Stage toAddTo,
+			final /* @Nullable */ Group orToAddTo, Item item, float srcx, float srcy, final float dstx,
+			final float dsty, boolean destIsMapViewPortDependent) {
 		final TextCellFactory tcf = getAlreadyAllocatedTCF();
 		if (tcf == null)
 			return;
+
+		assert toAddTo == null != (orToAddTo == null);
 
 		final String str = String.valueOf(item.toDraw());
 		final Actor a = tcf.makeActor(str, colorCenter.getColor(item));
 		a.setPosition(srcx, srcy);
 		final float duration = AnimationsPerformer.DEFAULT_DURATION;
-		stage.addActor(a);
-		final Action recall = animationsPerformer.addGdxAnimated(stage, a, duration);
-		a.addAction(Actions.sequence(Actions.moveTo(dstx, dsty, duration), Actions.run(new Runnable() {
+		if (toAddTo == null)
+			orToAddTo.addActor(a);
+		else
+			toAddTo.addActor(a);
+		final MoveToAction moveTo = new MoveToAction() {
 			@Override
-			public void run() {
-				if (inventoryPanel != null)
-					inventoryPanel.removePhantom();
+			protected void end() {
+				if (toAddTo == null)
+					orToAddTo.removeActor(a);
+				else
+					toAddTo.getActors().removeValue(a, true);
+				inventoryPanel.removePhantom();
+				super.end();
+				/* So that the actor disappears */
+				Gdx.graphics.requestRendering();
 			}
-		}), recall));
+		};
+		moveTo.setPosition(dstx, dsty);
+		moveTo.setDuration(duration);
+		final Action recall = animationsPerformer.addGdxAnimated(a,
+				destIsMapViewPortDependent ? moveTo : null);
+		a.addAction(Actions.sequence(moveTo, recall));
+
 	}
 
 	private void putMarginsWithinStage() {

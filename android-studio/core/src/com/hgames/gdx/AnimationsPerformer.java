@@ -7,13 +7,13 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
 import com.hgames.shared.Global;
+import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.animations.IAnimation.AnimationKind;
@@ -44,11 +44,14 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	 */
 	protected final List<Actor> gdxAnimations;
 
+	protected final List<MoveToAction> mapViewPortDependent;
+
 	protected static final float DEFAULT_DURATION = 0.5f;
 
 	public AnimationsPerformer(GDXGame game) {
 		this.game = game;
 		this.gdxAnimations = new ArrayList<Actor>();
+		this.mapViewPortDependent = new ArrayList<MoveToAction>();
 	}
 
 	@Override
@@ -81,20 +84,41 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 
 	/**
 	 * @param a
-	 * @param duration
+	 * @param moveTo
+	 *            The action to remove when recalling, or null if none.
 	 * @return The recalling action.
 	 */
-	public Action addGdxAnimated(final Stage stage, final Actor a, float duration) {
+	public Action addGdxAnimated(final Actor a, final
+			/* @Nullable */ MoveToAction moveTo) {
 		gdxAnimations.add(a);
-		return Actions.delay(duration, Actions.run(new Runnable() {
+		if (moveTo != null)
+			mapViewPortDependent.add(moveTo);
+		return Actions.run(new Runnable() {
 			@Override
 			public void run() {
 				gdxAnimations.remove(a);
-				stage.getActors().removeValue(a, true);
-				/* So that the actor disappears */
-				Gdx.graphics.requestRendering();
+				if (moveTo != null)
+					mapViewPortDependent.remove(moveTo);
 			}
-		}));
+		});
+	}
+
+	public void handleMapViewPortChange(int deltax, int deltay) {
+		if (deltax == 0 && deltay == 0)
+			return;
+		final int bound = mapViewPortDependent.size();
+		final SizeManager szm = game.getSizeManager();
+		final int pixelDeltaX = deltax * szm.cellWidth;
+		final int pixelDeltaY = deltay * szm.cellHeight;
+		for (int i = 0; i < bound; i++) {
+			final MoveToAction moveTo = mapViewPortDependent.get(i);
+			final float x = moveTo.getX();
+			final float y = moveTo.getY();
+			final float newx = x + pixelDeltaX;
+			final float newy = y + pixelDeltaY;
+			moveTo.setX(newx);
+			moveTo.setY(newy);
+		}
 	}
 
 	private void perform(IAnimation todo, float delay, float duration) {
