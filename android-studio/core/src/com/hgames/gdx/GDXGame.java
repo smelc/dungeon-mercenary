@@ -816,7 +816,7 @@ public final class GDXGame extends Game<Color> {
 			return;
 
 		/*
-		 * Because we add the actor to mapBGPanel, we need to take into account
+		 * Because we add the actor to mapFowPanel, we need to take into account
 		 * its position; as the actor will be drawn w.r.t. its position. But
 		 * mapBGPanel doesn't know its screen-position, its enclosing Group
 		 * does:
@@ -836,7 +836,7 @@ public final class GDXGame extends Game<Color> {
 
 		inventoryPanel.setPhantom(item);
 
-		addInventoryPanelMoveAnimation(null, mapBGPanel, item, gdxSrc.x, gdxSrc.y, dstx, dsty, true);
+		addInventoryPanelMoveAnimation(null, mapFowPanel, item, gdxSrc.x, gdxSrc.y, dstx, dsty, true);
 	}
 
 	private void addInventoryPanelMoveAnimation(final /* @Nullable */ Stage toAddTo,
