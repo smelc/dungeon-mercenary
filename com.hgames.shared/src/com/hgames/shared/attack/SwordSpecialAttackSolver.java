@@ -5,7 +5,7 @@ import com.hgames.shared.IGame;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Inventory;
@@ -40,11 +40,11 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 		final Level<?> level = attacker.getLevel();
 		if (level == null || !level.grid.isInGrid(defenderCoord))
 			return null;
-		final IStackedGridElements sge = level.grid.map[defenderCoord.x][defenderCoord.y];
+		final IMapCell sge = level.grid.map[defenderCoord.x][defenderCoord.y];
 		switch (sge.getKind()) {
 		case STACKABLE:
 			final Team attackerTeam = attacker.getTeam();
-			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+			final IMapCell.Stack stack = (IMapCell.Stack) sge;
 			final IAnimateElement walker = stack.getWalker();
 			final IAnimateElement rider = stack.getRider();
 			if ((walker == null || !walker.getTeam().adversaries(attackerTeam))

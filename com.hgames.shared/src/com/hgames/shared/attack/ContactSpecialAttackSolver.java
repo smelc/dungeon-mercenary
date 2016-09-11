@@ -13,7 +13,7 @@ import com.hgames.shared.attack.ContactAttackSolver.Trigger;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Potion.PotionKind;
@@ -210,10 +210,10 @@ class ContactSpecialAttackSolver<T> {
 			final Coord destination = toPush.toCoord().translate(pushdir);
 			if (destination.x < 0 || destination.y < 0 || width <= destination.x || height <= destination.y)
 				return null;
-			final IStackedGridElements sge = cac.level.grid.map[destination.x][destination.y];
+			final IMapCell sge = cac.level.grid.map[destination.x][destination.y];
 			switch (sge.getKind()) {
 			case STACKABLE:
-				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				final IMapCell.Stack stack = (IMapCell.Stack) sge;
 				final IAnimateElement walker = stack.getWalker();
 				final IAnimateElement rider = stack.getRider();
 				if (walker == null && rider == null) {
@@ -239,10 +239,10 @@ class ContactSpecialAttackSolver<T> {
 		if (last.x < 0 || last.y < 0 || width <= last.x || height <= last.y)
 			/* Out of bounds */
 			return null;
-		final IStackedGridElements sge = cac.level.grid.map[last.x][last.y];
+		final IMapCell sge = cac.level.grid.map[last.x][last.y];
 		switch (sge.getKind()) {
 		case STACKABLE:
-			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+			final IMapCell.Stack stack = (IMapCell.Stack) sge;
 			if (stack.getWalker() != null || stack.getRider() != null)
 				return null;
 			else

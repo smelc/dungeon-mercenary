@@ -59,15 +59,15 @@ public class StepEffect implements Serializable {
 		if (!player)
 			return;
 
-		final IStackedGridElements[][] map = level.grid.map;
-		final IStackedGridElements sge = map[cdest.x][cdest.y];
+		final IMapCell[][] map = level.grid.map;
+		final IMapCell sge = map[cdest.x][cdest.y];
 		/* Holds, because an element cannot be on a wall */
 		assert !sge.isWall();
 
-		final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+		final IMapCell.Stack stack = (IMapCell.Stack) sge;
 		{
 			final Coord cnow = ae.toCoord();
-			final IStackedGridElements.Stack now = (IStackedGridElements.Stack) map[cnow.x][cnow.y];
+			final IMapCell.Stack now = (IMapCell.Stack) map[cnow.x][cnow.y];
 			final StackTerrain nlop = now.getLiquidOrPlant();
 			if (player) {
 				onShallowWaterBefore = nlop != null && nlop.kind == Kind.SHALLOW_WATER;
@@ -132,11 +132,11 @@ public class StepEffect implements Serializable {
 	 *            The move's destination.
 	 */
 	public <T> void postMove(IGame<T> game, IAnimateElement ae, Coord cdest) {
-		final IStackedGridElements[][] map = level.grid.map;
-		final IStackedGridElements sge = map[cdest.x][cdest.y];
+		final IMapCell[][] map = level.grid.map;
+		final IMapCell sge = map[cdest.x][cdest.y];
 		/* Holds, because an element cannot step on a wall */
 		assert !sge.isWall();
-		final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+		final IMapCell.Stack stack = (IMapCell.Stack) sge;
 
 		/* Count stepping on grass, if any */
 		stack.stepedOn();
@@ -156,12 +156,12 @@ public class StepEffect implements Serializable {
 			while (nearby.hasNext()) {
 				final Coord next = nearby.next();
 				assert DungeonUtility.inLevel(map, next);
-				final IStackedGridElements nearbySge = map[next.x][next.y];
+				final IMapCell nearbySge = map[next.x][next.y];
 				switch (nearbySge.getKind()) {
 				case WALL:
 					continue;
 				case STACKABLE:
-					final IStackedGridElements.Stack nearbyStack = (IStackedGridElements.Stack) nearbySge;
+					final IMapCell.Stack nearbyStack = (IMapCell.Stack) nearbySge;
 					handlePossibleWaking(game, ae, nearbyStack.getWalker());
 					handlePossibleWaking(game, ae, nearbyStack.getRider());
 					continue;
@@ -302,10 +302,10 @@ public class StepEffect implements Serializable {
 			final Coord c_ = c.translate(d);
 			if (!DungeonUtility.inLevel(level.grid.map, c_))
 				continue;
-			final IStackedGridElements sge = level.grid.map[c_.x][c_.y];
+			final IMapCell sge = level.grid.map[c_.x][c_.y];
 			switch (sge.getKind()) {
 			case STACKABLE:
-				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				final IMapCell.Stack stack = (IMapCell.Stack) sge;
 				final StackTerrain st = stack.getLiquidOrPlant();
 				if (st != null && st.kind == Kind.TOMB)
 					return true;
@@ -328,10 +328,10 @@ public class StepEffect implements Serializable {
 	 */
 	public static <T> boolean wakeUpMonsterEngravedInCemetery(IGame<T> game, Level<?> level, Coord c,
 			boolean dryRun) {
-		final IStackedGridElements sge = level.grid.map[c.x][c.y];
+		final IMapCell sge = level.grid.map[c.x][c.y];
 		switch (sge.getKind()) {
 		case STACKABLE:
-			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) level.grid.map[c.x][c.y];
+			final IMapCell.Stack stack = (IMapCell.Stack) level.grid.map[c.x][c.y];
 			final IAnimateElement below = stack.getBelowFloor();
 			if (below == null || below.isDead())
 				return false;

@@ -7,7 +7,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.ItemWithCoord;
 import com.hgames.shared.level.BarrelKind;
 
@@ -49,11 +49,11 @@ public interface InRightPartElement {
 	 */
 	public static class DoorRPE implements InRightPartElement {
 
-		public final IStackedGridElements.Stack stack;
+		public final IMapCell.Stack stack;
 		public final boolean closed;
 		public final IColor bgColor;
 
-		public DoorRPE(IStackedGridElements.Stack stack, IColor bgColor) {
+		public DoorRPE(IMapCell.Stack stack, IColor bgColor) {
 			this.stack = stack;
 			final IDoorStatus ids = stack.getDoorStatus();
 			assert ids.isDoor();

@@ -1,19 +1,19 @@
 package com.hgames.shared.move;
 
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 
 /**
  * @author smelC
  */
 public final class BumpInanimateFilledRackMoveResolution implements IMoveResolution {
 
-	public final IStackedGridElements.Wall wall;
+	public final IMapCell.Wall wall;
 
 	/**
 	 * @param wall
 	 *            The wall containing the item.
 	 */
-	public BumpInanimateFilledRackMoveResolution(IStackedGridElements.Wall wall) {
+	public BumpInanimateFilledRackMoveResolution(IMapCell.Wall wall) {
 		if (wall == null)
 			throw new NullPointerException();
 		assert wall.hasItemOnRack();

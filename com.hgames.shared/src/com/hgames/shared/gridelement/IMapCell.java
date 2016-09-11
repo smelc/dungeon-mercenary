@@ -37,7 +37,7 @@ import squidpony.squidgrid.Direction;
  * 
  * @author smelC
  */
-public interface IStackedGridElements extends Serializable {
+public interface IMapCell extends Serializable {
 
 	/**
 	 * @return The character to draw for this stack.
@@ -145,11 +145,11 @@ public interface IStackedGridElements extends Serializable {
 	}
 
 	/**
-	 * A skeletal implementation of {@link IStackedGridElements}.
+	 * A skeletal implementation of {@link IMapCell}.
 	 * 
 	 * @author smelC
 	 */
-	public abstract class Skeleton implements IStackedGridElements {
+	public abstract class Skeleton implements IMapCell {
 
 		protected boolean seenByPlayer;
 
@@ -180,7 +180,7 @@ public interface IStackedGridElements extends Serializable {
 	/**
 	 * @author smelC
 	 */
-	public final class Stack extends Skeleton implements IStackedGridElements {
+	public final class Stack extends Skeleton implements IMapCell {
 
 		/** Whether this is a door. */
 		protected IDoorStatus doorStatus;
@@ -343,8 +343,8 @@ public interface IStackedGridElements extends Serializable {
 		 * @return A variant of {@code this} where {@code e} has been added as a
 		 *         rider if there's a walker, else as a walker.
 		 */
-		public IStackedGridElements addWalkerOrRider(IAnimateElement e) {
-			final IStackedGridElements.Stack result;
+		public IMapCell addWalkerOrRider(IAnimateElement e) {
+			final IMapCell.Stack result;
 			assert !e.isDead() : "Adding a dead element as a walker or rider";
 			if (walker == null)
 				/* Add 'e' as walker */
@@ -370,7 +370,7 @@ public interface IStackedGridElements extends Serializable {
 		 * @param below
 		 * @return A variant of {@code this} where stuff has been added.
 		 */
-		public IStackedGridElements.Stack add(IGridElement above, IAnimateElement rider,
+		public IMapCell.Stack add(IGridElement above, IAnimateElement rider,
 				IAnimateElement walker, ItemOrTrap onFloor, IAnimateElement below) {
 			final IAnimateElement r;
 			final IAnimateElement w;
@@ -419,7 +419,7 @@ public interface IStackedGridElements extends Serializable {
 				b = below;
 			}
 
-			final IStackedGridElements.Stack result = new Stack(r, w, o, b, lop, doorStatus, fireStatus);
+			final IMapCell.Stack result = new Stack(r, w, o, b, lop, doorStatus, fireStatus);
 			/* Copy content */
 			result.seenByPlayer |= seenByPlayer;
 			result.setBloodSpatterLevel(bloodSpatter);
@@ -438,9 +438,9 @@ public interface IStackedGridElements extends Serializable {
 		 *            Whether to remove {@link #getBelowFloor()}.
 		 * @return A variant of {@code this} where elements have been removed.
 		 */
-		public IStackedGridElements.Stack remove(boolean above, boolean rider, boolean walker,
+		public IMapCell.Stack remove(boolean above, boolean rider, boolean walker,
 				boolean onFloor, boolean belowFloor) {
-			final IStackedGridElements.Stack result = new Stack(rider ? null : this.rider,
+			final IMapCell.Stack result = new Stack(rider ? null : this.rider,
 					walker ? null : this.walker, onFloor ? null : this.onFloor,
 					belowFloor ? null : this.below, lop, doorStatus, fireStatus);
 			/* Copy content */
@@ -457,7 +457,7 @@ public interface IStackedGridElements extends Serializable {
 		 *            {@code true} if {@code ae} is being killed.
 		 * @return The variant of {@code this}.
 		 */
-		public IStackedGridElements.Stack remove(IAnimateElement ae, boolean kill) {
+		public IMapCell.Stack remove(IAnimateElement ae, boolean kill) {
 			final boolean w = ae == walker;
 			final boolean r = ae == rider;
 			final boolean canBeEntombed = below == null;
@@ -465,7 +465,7 @@ public interface IStackedGridElements extends Serializable {
 			assert w || r;
 			assert !(w && r);
 
-			final IStackedGridElements.Stack result;
+			final IMapCell.Stack result;
 
 			if (w)
 				result = remove(false, false, true, false, false);
@@ -726,7 +726,7 @@ public interface IStackedGridElements extends Serializable {
 	/**
 	 * @author smelC
 	 */
-	public final static class Wall extends Skeleton implements IStackedGridElements {
+	public final static class Wall extends Skeleton implements IMapCell {
 
 		public final IInanimateElement ge;
 		protected/* @Nullable */ITorch torch;

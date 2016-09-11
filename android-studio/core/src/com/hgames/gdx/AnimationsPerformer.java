@@ -20,7 +20,7 @@ import com.hgames.shared.animations.IAnimation.AnimationKind;
 import com.hgames.shared.animations.IAnimationsPerformer;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.technique.IAOE;
@@ -278,7 +278,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	private void filterWalls(Level<?> level, Collection<CoordNDouble> application) {
 		if (level == null)
 			return;
-		final IStackedGridElements[][] map = level.grid.map;
+		final IMapCell[][] map = level.grid.map;
 		final Iterator<CoordNDouble> it = application.iterator();
 		while (it.hasNext()) {
 			final CoordNDouble cnd = it.next();

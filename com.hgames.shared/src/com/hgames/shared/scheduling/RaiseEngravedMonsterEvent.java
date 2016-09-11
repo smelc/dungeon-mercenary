@@ -7,7 +7,7 @@ import com.hgames.shared.IRace;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.StepEffect;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.scheduling.IEvent.Skeleton;
@@ -93,10 +93,10 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 		if (!game.isBeingScheduled(level))
 			return;
 
-		final IStackedGridElements sge = level.grid.map[engravedLocation.x][engravedLocation.y];
+		final IMapCell sge = level.grid.map[engravedLocation.x][engravedLocation.y];
 		switch (sge.getKind()) {
 		case STACKABLE:
-			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+			final IMapCell.Stack stack = (IMapCell.Stack) sge;
 			final IAnimateElement below = stack.getBelowFloor();
 			if (below == null || below.isDead())
 				/* Cannot do */

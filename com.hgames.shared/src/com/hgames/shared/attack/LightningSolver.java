@@ -11,7 +11,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeaponDamage;
@@ -62,7 +62,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElemen
 		final IColor c = IRunic.RunicKind.LIGHTNING.getColor();
 		final T tc = igame.getColorCenter().get(c);
 
-		final IStackedGridElements[][] map = lvl.grid.map;
+		final IMapCell[][] map = lvl.grid.map;
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
@@ -88,10 +88,10 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElemen
 							hitAlready.toCoord());
 					while (it.hasNext()) {
 						final Coord next = it.next();
-						final IStackedGridElements sge = map[next.x][next.y];
+						final IMapCell sge = map[next.x][next.y];
 						if (sge.isWall())
 							continue;
-						final IAnimateElement walker = ((IStackedGridElements.Stack) sge).getWalker();
+						final IAnimateElement walker = ((IMapCell.Stack) sge).getWalker();
 						if (walker != null && !hit.contains(walker) && walker != dealer) {
 							additional = walker;
 							break;

@@ -24,7 +24,7 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Barrel;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.Level;
@@ -159,19 +159,19 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				return false;
 
 			/* Do it */
-			final IStackedGridElements[][] map = level.grid.map;
+			final IMapCell[][] map = level.grid.map;
 
 			/*
 			 * Let's check if another dragon is covered. If yes, the dragon
 			 * doesn't breath. Otherwise he doesn't care.
 			 */
 			for (CoordNDouble covered : area) {
-				final IStackedGridElements sge = map[covered.c.x][covered.c.y];
+				final IMapCell sge = map[covered.c.x][covered.c.y];
 				switch (sge.getKind()) {
 				case WALL:
 					continue;
 				case STACKABLE:
-					final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+					final IMapCell.Stack stack = (IMapCell.Stack) sge;
 					final IAnimateElement walker = stack.getWalker();
 					if (walker == null)
 						/* There cannot be a rider btw */
@@ -193,12 +193,12 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			/* Do the effect */
 			final DragonColor dragonColor = attacker.getMonsterKind().toDragonColor();
 			for (CoordNDouble covered : area) {
-				final IStackedGridElements sge = map[covered.c.x][covered.c.y];
+				final IMapCell sge = map[covered.c.x][covered.c.y];
 				switch (sge.getKind()) {
 				case WALL:
 					continue;
 				case STACKABLE:
-					final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+					final IMapCell.Stack stack = (IMapCell.Stack) sge;
 					handleDragonBreathHit(dragonColor, stack.getWalker());
 					handleDragonBreathHit(dragonColor, stack.getRider());
 					continue;
@@ -244,7 +244,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 						final Level<?> level = attacker.getLevel();
 						boolean done = false;
 						for (CoordNDouble covered : area) {
-							final IStackedGridElements sge = map[covered.c.x][covered.c.y];
+							final IMapCell sge = map[covered.c.x][covered.c.y];
 							final BarrelKind bk = getBarrelKind(sge);
 							if (bk != null) {
 								scheduler.execute(new BombOrBarrelEvent<T>(game, (Level<T>) level,
@@ -322,7 +322,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 
 			final Level<?> lvl = attacker.getLevel();
 
-			final IStackedGridElements[][] map = lvl.grid.map;
+			final IMapCell[][] map = lvl.grid.map;
 			final int width = map.length;
 			final int height = width == 0 ? 0 : map[0].length;
 			final Queue<CorpseAndPopLocationAndDistance> candidates = new PriorityQueue<CorpseAndPopLocationAndDistance>(
@@ -340,10 +340,10 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			while (it.hasNext()) {
 				final Coord c = it.next();
 				assert lvl.grid.isInGrid(c);
-				final IStackedGridElements sge = map[c.x][c.y];
+				final IMapCell sge = map[c.x][c.y];
 				switch (sge.getKind()) {
 				case STACKABLE:
-					final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+					final IMapCell.Stack stack = (IMapCell.Stack) sge;
 					final IAnimateElement below = stack.getBelowFloor();
 					if (below == null || !below.isDead())
 						continue;
@@ -398,7 +398,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final int x = poll.corpse.x;
 			final int y = poll.corpse.y;
 			lvl.grid.set(x, y,
-					((IStackedGridElements.Stack) map[x][y]).remove(false, false, false, false, true));
+					((IMapCell.Stack) map[x][y]).remove(false, false, false, false, true));
 			/* Enqueue the skeleton's turn */
 			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, skeleton));
 			/* Then tell something, if incantation if visible */
@@ -428,7 +428,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			if (l == null)
 				/* Should not happen */
 				return null;
-			final IStackedGridElements[][] map = l.grid.map;
+			final IMapCell[][] map = l.grid.map;
 			final int width = map.length;
 			final int height = width == 0 ? 0 : map[0].length;
 			final Coord caster = attacker.toCoord();
@@ -441,10 +441,10 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final Team mine = attacker.getTeam();
 			while (it.hasNext()) {
 				final Coord next = it.next();
-				final IStackedGridElements sge = map[next.x][next.y];
+				final IMapCell sge = map[next.x][next.y];
 				if (sge.isWall())
 					continue;
-				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				final IMapCell.Stack stack = (IMapCell.Stack) sge;
 				final IAnimateElement walker = stack.getWalker();
 				if (walker == null)
 					continue;
@@ -464,13 +464,13 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				Global.infoLog(Tags.GAME, candidates.size() + " candidate"
 						+ (candidates.size() == 1 ? "" : "s") + " on which to cast " + spell.getSpellKind());
 			final CoordAndDistance fst = candidates.remove();
-			final IStackedGridElements sge = map[fst.c.x][fst.c.y];
+			final IMapCell sge = map[fst.c.x][fst.c.y];
 			if (sge.isWall()) {
 				Global.errLog(Tags.GAME,
 						"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (1)");
 				return null;
 			}
-			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+			final IMapCell.Stack stack = (IMapCell.Stack) sge;
 			final IAnimateElement walker = stack.getWalker();
 			if (walker == null) {
 				Global.errLog(Tags.GAME,
@@ -508,17 +508,17 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final Iterator<? extends CoordNDouble> it = cs.iterator();
 			while (it.hasNext()) {
 				final Coord c = it.next().c;
-				final IStackedGridElements sge = level.grid.map[c.x][c.y];
+				final IMapCell sge = level.grid.map[c.x][c.y];
 				if (getBarrelKind(sge) != null)
 					return true;
 			}
 			return false;
 		}
 
-		private /* @Nullable */ BarrelKind getBarrelKind(IStackedGridElements sge) {
+		private /* @Nullable */ BarrelKind getBarrelKind(IMapCell sge) {
 			switch (sge.getKind()) {
 			case STACKABLE:
-				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				final IMapCell.Stack stack = (IMapCell.Stack) sge;
 				return stack.getBarrelKind();
 			case WALL:
 				return null;

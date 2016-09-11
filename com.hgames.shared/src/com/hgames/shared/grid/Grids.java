@@ -1,7 +1,7 @@
 package com.hgames.shared.grid;
 
 import com.hgames.shared.Strings;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 
 import squidpony.squidgrid.FOV;
 import squidpony.squidmath.Coord;
@@ -172,7 +172,7 @@ public class Grids {
 	 * @return For every cell, by how many static torches (i.e. in walls) this
 	 *         cell is lit.
 	 */
-	public static int[][] computeStaticLighting(IGridConfiguration config, IStackedGridElements[][] map,
+	public static int[][] computeStaticLighting(IGridConfiguration config, IMapCell[][] map,
 			double torchesRadius) {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
@@ -183,11 +183,11 @@ public class Grids {
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
-				final IStackedGridElements sge = map[x][y];
+				final IMapCell sge = map[x][y];
 				if (!sge.isWall())
 					continue;
 
-				final IStackedGridElements.Wall w = (IStackedGridElements.Wall) sge;
+				final IMapCell.Wall w = (IMapCell.Wall) sge;
 				if (!w.hasLitTorch())
 					continue;
 
@@ -214,7 +214,7 @@ public class Grids {
 	 * @param map
 	 * @return The resistance of every member of {@code map}.
 	 */
-	public static double[][] resistanceMap(IGridConfiguration config, IStackedGridElements[][] map) {
+	public static double[][] resistanceMap(IGridConfiguration config, IMapCell[][] map) {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 		final double[][] result = new double[width][height];

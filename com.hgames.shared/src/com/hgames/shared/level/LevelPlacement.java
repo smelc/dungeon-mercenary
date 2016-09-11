@@ -14,8 +14,8 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.ForgeKind;
 import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IStackedGridElements;
-import com.hgames.shared.gridelement.IStackedGridElements.Wall;
+import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCell.Wall;
 import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.gridelement.StackTerrain.Kind;
 import com.hgames.shared.group.IGroup;
@@ -204,10 +204,10 @@ public class LevelPlacement {
 	private boolean placeBarrelAt(Coord c, BarrelKind bk, boolean dry) {
 		if (!DungeonUtility.inLevel(level.grid.map, c))
 			return false;
-		final IStackedGridElements sge = level.grid.map[c.x][c.y];
+		final IMapCell sge = level.grid.map[c.x][c.y];
 		switch (sge.getKind()) {
 		case STACKABLE:
-			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+			final IMapCell.Stack stack = (IMapCell.Stack) sge;
 			if (stack.getOnFloor() != null)
 				return false;
 			assert stack.getRider() == null;
@@ -282,7 +282,7 @@ public class LevelPlacement {
 			final int x = stable.nextInt(width);
 			final int y = stable.nextInt(length);
 
-			final IStackedGridElements sge = level.grid.map[x][y];
+			final IMapCell sge = level.grid.map[x][y];
 			if (sge == null) {
 				assert false;
 				continue;
@@ -311,7 +311,7 @@ public class LevelPlacement {
 						final Coord neighborc = Coord.get(x, y).translate(d);
 						if (!DungeonUtility.inLevel(level.grid.map, neighborc))
 							continue;
-						final IStackedGridElements neighborge = level.grid.map[neighborc.x][neighborc.y];
+						final IMapCell neighborge = level.grid.map[neighborc.x][neighborc.y];
 						switch (neighborge.getTerrainKind()) {
 						case ALTAR:
 						case BARREL:
@@ -326,7 +326,7 @@ public class LevelPlacement {
 							continue;
 						case EMPTY:
 						case GRASS:
-							final IStackedGridElements.Wall novel = new IStackedGridElements.Wall(
+							final IMapCell.Wall novel = new IMapCell.Wall(
 									GridElements.createForge(x, y, fk), null);
 							level.grid.set(x, y, novel);
 							return true;
@@ -353,7 +353,7 @@ public class LevelPlacement {
 		final int width = level.rawMap.length;
 		final int height = width == 0 ? 0 : level.rawMap[0].length;
 		int remains = nb;
-		final IStackedGridElements[][] map = level.grid.map;
+		final IMapCell[][] map = level.grid.map;
 		final Direction[] dirs = Direction.values();
 		for (int i = 0; i < dirs.length && 0 < remains; i++) {
 			final Direction dir = dirs[i];
@@ -379,13 +379,13 @@ public class LevelPlacement {
 	}
 
 	private boolean canPutFire(int x, int y) {
-		final IStackedGridElements[][] map = level.grid.map;
+		final IMapCell[][] map = level.grid.map;
 		if (!DungeonUtility.inLevel(map, x, y))
 			return false;
-		final IStackedGridElements sge = map[x][y];
+		final IMapCell sge = map[x][y];
 		switch (sge.getKind()) {
 		case STACKABLE:
-			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+			final IMapCell.Stack stack = (IMapCell.Stack) sge;
 			if (stack.getDoorStatus().isDoor())
 				return false;
 			if (stack.getWalker() != null)
@@ -429,8 +429,8 @@ public class LevelPlacement {
 
 	private boolean placeFire(int x, int y) {
 		if (canPutFire(x, y)) {
-			final IStackedGridElements sge = level.grid.map[x][y];
-			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+			final IMapCell sge = level.grid.map[x][y];
+			final IMapCell.Stack stack = (IMapCell.Stack) sge;
 			stack.turnFire(true);
 			return true;
 		} else
@@ -667,7 +667,7 @@ public class LevelPlacement {
 		nextMonster: while (0 < remaining) {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
 				/* Valid cast, because grass cannot be on a wall */
-				final IStackedGridElements.Stack s = (IStackedGridElements.Stack) level.grid.map[c.x][c.y];
+				final IMapCell.Stack s = (IMapCell.Stack) level.grid.map[c.x][c.y];
 				if (s.canPutWalker(false, true)) {
 					final IAnimateElement fresh = mf.createMonster(MKind.SKELETON);
 					/*
@@ -704,7 +704,7 @@ public class LevelPlacement {
 
 		nextTomb: while (0 < nbTombs) {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
-				final IStackedGridElements.Stack s = (IStackedGridElements.Stack) level.grid.map[c.x][c.y];
+				final IMapCell.Stack s = (IMapCell.Stack) level.grid.map[c.x][c.y];
 				assert s.getStackTerrainKind() == Kind.GRASS;
 				/* 'true' or 'false' should not matter */
 				if (Utils.isAdjacent(tombs, c.x, c.y, true) == null) {
@@ -734,7 +734,7 @@ public class LevelPlacement {
 		if (csz < nb)
 			/* Allocation less quick check */
 			return false;
-		final IStackedGridElements[][] map = level.grid.map;
+		final IMapCell[][] map = level.grid.map;
 		int remains = nb;
 		for (int i = 0; i < csz && 0 < remains; i++) {
 			final Coord next = cells.get(i);
@@ -829,8 +829,8 @@ public class LevelPlacement {
 	 * @return Whether the item could be placed.
 	 */
 	private boolean placeItem(Coord c, Item item) {
-		final IStackedGridElements[][] map = level.grid.map;
-		final IStackedGridElements sge = map[c.x][c.y];
+		final IMapCell[][] map = level.grid.map;
+		final IMapCell sge = map[c.x][c.y];
 		switch (sge.getTerrainKind()) {
 		case ALTAR:
 		case BARREL:
@@ -845,9 +845,9 @@ public class LevelPlacement {
 			return false;
 		case EMPTY:
 		case GRASS:
-			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+			final IMapCell.Stack stack = (IMapCell.Stack) sge;
 			if (stack.getOnFloor() == null) {
-				final IStackedGridElements.Stack novel = stack.add(null, null, null, item, null);
+				final IMapCell.Stack novel = stack.add(null, null, null, item, null);
 				level.grid.set(c.x, c.y, novel);
 				Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c, false);
 				return true;

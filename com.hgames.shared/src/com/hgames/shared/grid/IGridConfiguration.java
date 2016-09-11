@@ -3,12 +3,12 @@ package com.hgames.shared.grid;
 import java.io.Serializable;
 
 import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 
 /**
  * The configuration of a grid. It describes what the symbols mean in grids,
  * i.e. {@code char[][]} arrays. This type is used when initializing grids,
- * afterwards {@link IStackedGridElements} takes control.
+ * afterwards {@link IMapCell} takes control.
  * 
  * @author smelC
  */

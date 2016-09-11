@@ -13,7 +13,7 @@ import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.ThrowMode;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.level.Level;
 
 import squidpony.squidgrid.Direction;
@@ -125,7 +125,7 @@ public class MapInputListener extends InputListener {
 		if (Global.DEBUG) {
 			switch (l.grid.map[x][y].getKind()) {
 			case STACKABLE:
-				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) l.grid.map[x][y];
+				final IMapCell.Stack stack = (IMapCell.Stack) l.grid.map[x][y];
 				IAnimateElement ae = stack.getRider();
 				if (ae == null)
 					ae = stack.getWalker();

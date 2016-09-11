@@ -27,7 +27,7 @@ import com.hgames.shared.attack.ISpellSolver;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.IGuardable;
@@ -706,7 +706,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			return null;
 
 		final Grid grid = level.grid;
-		final IStackedGridElements[][] map = grid.map;
+		final IMapCell[][] map = grid.map;
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
@@ -753,7 +753,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	private /* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean deepWater) {
 		final Queue<CoordAndDistance> candidates = new PriorityQueue<CoordAndDistance>(1,
 				CoordAndDistance.COMP);
-		final IStackedGridElements[][] map = level.grid.map;
+		final IMapCell[][] map = level.grid.map;
 		final Coord mcoord = monster.toCoord();
 		for (Direction dir : Direction.OUTWARDS) {
 			final Coord d = c.translate(dir);
@@ -791,7 +791,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		if (l == null)
 			return;
 
-		final IStackedGridElements[][] map = l.grid.map;
+		final IMapCell[][] map = l.grid.map;
 		final Coord base = monster.toCoord();
 
 		int frustration = 0;
@@ -803,7 +803,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			final int x = dest.x;
 			final int y = dest.y;
 			if (l.grid.isInGrid(x, y) && !map[x][y].isWall()) {
-				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[x][y];
+				final IMapCell.Stack stack = (IMapCell.Stack) map[x][y];
 				if (stack.getWalker() == null) {
 					/* Do the move */
 					tryMove(d);
@@ -928,7 +928,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 	@SuppressWarnings("unused")
 	private boolean pathAvoidWalls(Level<?> current, Object[] path) {
-		final IStackedGridElements[][] map = current.grid.map;
+		final IMapCell[][] map = current.grid.map;
 		for (Object o : path) {
 			final Coord c = (Coord) o;
 			if (map[c.x][c.y].isWall())

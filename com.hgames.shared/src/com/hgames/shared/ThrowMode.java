@@ -3,7 +3,7 @@ package com.hgames.shared;
 import java.util.Queue;
 
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.ItemSolver;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.team.Team;
@@ -66,10 +66,10 @@ public class ThrowMode {
 				for (int i = 0; blocker < 0 && i < redPath.length; i++) {
 					final Coord c = redPath[i];
 					assert DungeonUtility.inLevel(level.grid.map, c);
-					final IStackedGridElements sge = level.grid.map[c.x][c.y];
+					final IMapCell sge = level.grid.map[c.x][c.y];
 					switch (sge.getKind()) {
 					case STACKABLE:
-						final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+						final IMapCell.Stack stack = (IMapCell.Stack) sge;
 						if (stack.getDoorStatus().isDoor() || stack.getBarrelKind() != null
 								|| blocker(throwerTeam, stack.getWalker())
 								|| blocker(throwerTeam, stack.getRider()))

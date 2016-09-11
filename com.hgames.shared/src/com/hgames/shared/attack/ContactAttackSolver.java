@@ -12,7 +12,7 @@ import com.hgames.shared.attack.LightningSolver.LightningTrigger;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -744,7 +744,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		final int probability = IRunic.Util.probability(RunicKind.FORCE, level);
 		final Direction hitDirection = dealer.toCoord().toGoTo(hit.toCoord());
 		final Level<?> lvl = dealer.getLevel();
-		final IStackedGridElements[][] map = lvl.grid.map;
+		final IMapCell[][] map = lvl.grid.map;
 		if (detail.nextInt(101) <= probability) {
 			final int flyingDistance = getForceFlyingDistance(level);
 
@@ -759,12 +759,12 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 				if (next.x < 0 || next.y < 0 || mapWidth <= next.x || mapHeight <= next.y)
 					/* Off grid */
 					break;
-				final IStackedGridElements sge = map[next.x][next.y];
+				final IMapCell sge = map[next.x][next.y];
 				if (sge.isWall()) {
 					againstWall = true;
 					break;
 				}
-				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				final IMapCell.Stack stack = (IMapCell.Stack) sge;
 				if (stack.getWalker() != null) {
 					crashedInto = stack.getWalker();
 					break;
@@ -911,7 +911,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 		final Level<?> level = attacker.getLevel();
 
-		final IStackedGridElements[][] map = level.grid.map;
+		final IMapCell[][] map = level.grid.map;
 		final Coord c = attacker.toCoord();
 
 		for (Direction d : Direction.OUTWARDS) {
@@ -920,10 +920,10 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			if (!level.grid.isInGrid(adjacent)
 					|| (d.isDiagonal() && level.grid.isDiagonalMoveStaticallyPossible(c.x, c.y, d) != null))
 				continue;
-			final IStackedGridElements sge = map[adjacent.x][adjacent.y];
+			final IMapCell sge = map[adjacent.x][adjacent.y];
 			switch (sge.getKind()) {
 			case STACKABLE:
-				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				final IMapCell.Stack stack = (IMapCell.Stack) sge;
 				final IAnimateElement walker = stack.getWalker();
 				if (walker == null || walker == attacked)
 					/* Nothing, or the target of the initial blow */

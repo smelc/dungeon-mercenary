@@ -8,7 +8,7 @@ import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 
@@ -58,7 +58,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			/* Weird */
 			return;
 
-		IStackedGridElements[][] map = level.grid.map;
+		IMapCell[][] map = level.grid.map;
 
 		final Coord aec = ae.toCoord();
 		boolean first = true;
@@ -73,17 +73,17 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 				now = it.next();
 			final int x = now.x;
 			final int y = now.y;
-			final IStackedGridElements sge = map[x][y];
+			final IMapCell sge = map[x][y];
 			if (sge.isWall())
 				/* Do not put on rack for now. It'd be weird. */
 				continue;
-			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+			final IMapCell.Stack stack = (IMapCell.Stack) sge;
 			if (stack.getOnFloor() != null)
 				continue;
 			/* Can do */
 			final Item removed = removeFromInventory();
 			game.flyFromInventory(level, item, now);
-			final IStackedGridElements novel = stack.add(null, null, null, removed, null);
+			final IMapCell novel = stack.add(null, null, null, removed, null);
 			level.grid.set(x, y, novel);
 			game.writeInInfoPanel(game.getGlobal().messages.youDrop(removed), null);
 			dropped |= true;
@@ -154,11 +154,11 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
-	protected boolean canDropAt(IStackedGridElements[][] map, Coord c) {
-		final IStackedGridElements sge = map[c.x][c.y];
+	protected boolean canDropAt(IMapCell[][] map, Coord c) {
+		final IMapCell sge = map[c.x][c.y];
 		switch (sge.getKind()) {
 		case STACKABLE:
-			final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+			final IMapCell.Stack stack = (IMapCell.Stack) sge;
 			return stack.getOnFloor() == null;
 		case WALL:
 			return false;

@@ -16,8 +16,8 @@ import com.hgames.shared.gridelement.Barrel;
 import com.hgames.shared.gridelement.BombOrBarrel;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IDoorStatus;
-import com.hgames.shared.gridelement.IStackedGridElements;
-import com.hgames.shared.gridelement.IStackedGridElements.Stack;
+import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCell.Stack;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.BombSolver;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -110,7 +110,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				 * barrels' explosion
 				 */
 				final Coord c = bombOrBarrel.getPlantPosition();
-				final IStackedGridElements sge = level.grid.map[c.x][c.y];
+				final IMapCell sge = level.grid.map[c.x][c.y];
 				switch (sge.getKind()) {
 				case STACKABLE:
 					final Stack stack = (Stack) sge;
@@ -157,9 +157,9 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				/* Describe */
 				game.writeInInfoPanel(global.messages.theBombOrBarrelGoesBOOM(bombOrBarrel), null);
 
-				final IStackedGridElements[][] map = level.grid.map;
+				final IMapCell[][] map = level.grid.map;
 				{
-					final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[source.x][source.y];
+					final IMapCell.Stack stack = (IMapCell.Stack) map[source.x][source.y];
 					if (bombOrBarrel.isBombOrIsBarrel())
 						/* Remove the bomb */
 						map[source.x][source.y] = stack.remove(false, false, false, true, false);
@@ -192,7 +192,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						final int damages = d == Direction.NONE ? 50 : 35;
 						switch (map[close.x][close.y].getKind()) {
 						case STACKABLE:
-							final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[close.x][close.y];
+							final IMapCell.Stack stack = (IMapCell.Stack) map[close.x][close.y];
 							doDynamiteDamages(stack.getWalker(), damages);
 							doDynamiteDamages(stack.getRider(), damages);
 							final IDoorStatus ids = stack.getDoorStatus();
@@ -205,7 +205,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							handleBarrelInBlow(close, stack, nexts);
 							continue;
 						case WALL:
-							final IStackedGridElements.Wall wall = (IStackedGridElements.Wall) map[close.x][close.y];
+							final IMapCell.Wall wall = (IMapCell.Wall) map[close.x][close.y];
 							switch (wall.ge.getInanimateKind()) {
 							case ALTAR:
 							case ARCH:
@@ -245,7 +245,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							continue;
 						switch (map[close.x][close.y].getKind()) {
 						case STACKABLE:
-							final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) map[close.x][close.y];
+							final IMapCell.Stack stack = (IMapCell.Stack) map[close.x][close.y];
 							final IAnimateElement walker = stack.getWalker();
 							if (walker != null)
 								affecteds.add(walker);

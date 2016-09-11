@@ -22,8 +22,8 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IInanimateElement.ChestState;
 import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
-import com.hgames.shared.gridelement.IStackedGridElements;
-import com.hgames.shared.gridelement.IStackedGridElements.AllTerrainKind;
+import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCell.AllTerrainKind;
 import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryAddResult;
@@ -444,7 +444,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					if (item.shouldAutoPick()) {
 						final boolean done = pickup(element, item, dest, true);
 						if (done) {
-							final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) current.grid.map[dest.x][dest.y];
+							final IMapCell.Stack stack = (IMapCell.Stack) current.grid.map[dest.x][dest.y];
 							assert stack.getOnFloor() == item;
 							current.grid.set(dest.x, dest.y, stack.remove(false, false, false, true, false));
 							flyToInventory(current, dest, item);
@@ -534,10 +534,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				Global.log(Tags.GAME, "Receiving an oob barrel coord: " + barrelc.x + "," + barrelc.y, true);
 				break;
 			}
-			final IStackedGridElements sge = current.grid.map[barrelc.x][barrelc.y];
+			final IMapCell sge = current.grid.map[barrelc.x][barrelc.y];
 			switch (sge.getKind()) {
 			case STACKABLE:
-				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				final IMapCell.Stack stack = (IMapCell.Stack) sge;
 				if (!stack.hasBarrel()) {
 					Global.log(Tags.GAME, "Unexpectedly seeing a cell without barrel in a list of barrels",
 							true);
@@ -550,14 +550,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 								true);
 						break loop;
 					}
-					final IStackedGridElements destSGE = current.grid.map[barrelDest.x][barrelDest.y];
+					final IMapCell destSGE = current.grid.map[barrelDest.x][barrelDest.y];
 					if (!LevelUtils.acceptsBarrel(destSGE)) {
 						Global.log(Tags.GAME,
 								"Barrel destination is invalid (2): " + barrelDest.x + "," + barrelDest.y,
 								true);
 						break loop;
 					}
-					((IStackedGridElements.Stack) destSGE).setBarrelKind(stack.getBarrelKind());
+					((IMapCell.Stack) destSGE).setBarrelKind(stack.getBarrelKind());
 					stack.setBarrelKind(null);
 					i += pullOrPush ? 1 : -1;
 					continue loop;
@@ -903,7 +903,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			return;
 
 		final List<InRightPartElement> list = extras.getStatusRightBuffer();
-		final IStackedGridElements[][] map = current.grid.map;
+		final IMapCell[][] map = current.grid.map;
 
 		/*
 		 * Now collect non-monsters stuff in the player's vicinity.
@@ -920,11 +920,11 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			assert current.grid.isInGrid(c);
 			if (!current.grid.isInGrid(c))
 				continue;
-			final IStackedGridElements sge = map[c.x][c.y];
+			final IMapCell sge = map[c.x][c.y];
 			switch (sge.getKind()) {
 			case WALL:
 				/* An item on a rack maybe ? */
-				final IStackedGridElements.Wall w = (IStackedGridElements.Wall) sge;
+				final IMapCell.Wall w = (IMapCell.Wall) sge;
 				final Item itemOnRack = w.getItemOnRack();
 				if (itemOnRack != null) {
 					list.add(new ItemWithCoord(itemOnRack, c));
@@ -953,7 +953,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				}
 				throw Utils.newUnmatchedISE(w.ge.getInanimateKind());
 			case STACKABLE:
-				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				final IMapCell.Stack stack = (IMapCell.Stack) sge;
 				final IAnimateElement walker = stack.getWalker();
 				if (walker != null && walker != player) {
 					list.add(walker);

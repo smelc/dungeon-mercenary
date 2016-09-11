@@ -16,8 +16,8 @@ import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IGridElement;
-import com.hgames.shared.gridelement.IStackedGridElements;
-import com.hgames.shared.gridelement.IStackedGridElements.AllTerrainKind;
+import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCell.AllTerrainKind;
 import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.DestroyKind;
@@ -44,7 +44,7 @@ import squidpony.squidmath.RNG;
 public class Grid implements Serializable {
 
 	/** The main data structure */
-	public final IStackedGridElements[][] map;
+	public final IMapCell[][] map;
 
 	/**
 	 * For every cell, by how many static torches (i.e. in walls), it is lit.
@@ -68,7 +68,7 @@ public class Grid implements Serializable {
 	/**
 	 * The resistance to light map, to compute the FOV. This map MUST be updated
 	 * when {@link #map} is. It is very likely that you should update this map
-	 * using {@link #computeLightResistance(int, int, IStackedGridElements)}.
+	 * using {@link #computeLightResistance(int, int, IMapCell)}.
 	 */
 	protected transient double[][] lightResistanceMap;
 
@@ -91,7 +91,7 @@ public class Grid implements Serializable {
 	 *            The distance to which torches light in the corresponding
 	 *            level.
 	 */
-	public Grid(HColorCenter<?> hcc, RNG detail, IStackedGridElements[][] map, IGridConfiguration config,
+	public Grid(HColorCenter<?> hcc, RNG detail, IMapCell[][] map, IGridConfiguration config,
 			double torchesRadius) {
 		assert map.length == SizeManager.MAP_WIDTH;
 		assert map[0].length == SizeManager.MAP_HEIGHT;
@@ -144,7 +144,7 @@ public class Grid implements Serializable {
 			for (int y = 0; y < height; y++) {
 				if (map[x][y] == null) {
 					final int colorIdx = detail.nextInt(szwc);
-					map[x][y] = new IStackedGridElements.Wall(GridElements.createWall(wall, x, y, colorIdx),
+					map[x][y] = new IMapCell.Wall(GridElements.createWall(wall, x, y, colorIdx),
 							null);
 				}
 			}
@@ -160,7 +160,7 @@ public class Grid implements Serializable {
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
-				final IStackedGridElements sge = map[x][y];
+				final IMapCell sge = map[x][y];
 				switch (sge.getTerrainKind()) {
 				case ALTAR:
 				case BARREL:
@@ -240,7 +240,7 @@ public class Grid implements Serializable {
 	 *            2 for the escape (win).
 	 */
 	public void set(int x, int y, int what) {
-		final IStackedGridElements.Wall w = ((IStackedGridElements.Wall) map[x][y]);
+		final IMapCell.Wall w = ((IMapCell.Wall) map[x][y]);
 		switch (what) {
 		case -1:
 			w.setStair(true);
@@ -267,7 +267,7 @@ public class Grid implements Serializable {
 	 * @param y
 	 * @param sge
 	 */
-	public void set(int x, int y, IStackedGridElements sge) {
+	public void set(int x, int y, IMapCell sge) {
 		assert allAtXY(x, y, sge.getAllGridElements()) : "Placing an element (within "
 				+ sge.getAllGridElements() + ") at (" + x + "," + y
 				+ "), but the element itself isn't at this position";
@@ -291,9 +291,9 @@ public class Grid implements Serializable {
 		final int xdest = cdest.x;
 		final int ydest = cdest.y;
 
-		final IStackedGridElements.Stack src;
+		final IMapCell.Stack src;
 		{
-			final IStackedGridElements src_ = map[xsrc][ysrc];
+			final IMapCell src_ = map[xsrc][ysrc];
 			switch (src_.getKind()) {
 			case STACKABLE:
 				break;
@@ -301,12 +301,12 @@ public class Grid implements Serializable {
 				Global.log(Tags.GAME, "Trying to move an animate element from a wall!", true);
 				return false;
 			}
-			src = (IStackedGridElements.Stack) src_;
+			src = (IMapCell.Stack) src_;
 		}
 
-		final IStackedGridElements.Stack dest;
+		final IMapCell.Stack dest;
 		{
-			final IStackedGridElements dest_ = map[xdest][ydest];
+			final IMapCell dest_ = map[xdest][ydest];
 			switch (dest_.getKind()) {
 			case STACKABLE:
 				break;
@@ -314,7 +314,7 @@ public class Grid implements Serializable {
 				Global.log(Tags.GAME, "Trying to move an animate element into a wall!", true);
 				return false;
 			}
-			dest = (IStackedGridElements.Stack) dest_;
+			dest = (IMapCell.Stack) dest_;
 		}
 		final IAnimateElement destWalker = dest.getWalker();
 
@@ -329,8 +329,8 @@ public class Grid implements Serializable {
 
 		assert srcWalker != null : "Invalid move: " + ge + " isn't at " + ge.toCoord();
 
-		final IStackedGridElements newSrc;
-		final IStackedGridElements.Stack newDest;
+		final IMapCell newSrc;
+		final IMapCell.Stack newDest;
 
 		if (srcRider == null) {
 			assert srcWalker == ge;
@@ -394,17 +394,17 @@ public class Grid implements Serializable {
 			y = c.y;
 		}
 
-		final IStackedGridElements sge = map[x][y];
+		final IMapCell sge = map[x][y];
 		assert !sge.isWall();
-		map[x][y] = ((IStackedGridElements.Stack) sge).remove(ae, kill);
+		map[x][y] = ((IMapCell.Stack) sge).remove(ae, kill);
 	}
 
 	public void destroy(DestroyKind what, int x, int y) {
 		assert DungeonUtility.inLevel(map, x, y);
-		final IStackedGridElements now = map[x][y];
+		final IMapCell now = map[x][y];
 		switch (what) {
 		case DOOR:
-			final IStackedGridElements.Stack now_ = (IStackedGridElements.Stack) now;
+			final IMapCell.Stack now_ = (IMapCell.Stack) now;
 			final IDoorStatus ids = now_.getDoorStatus();
 			assert ids.isDoor();
 			now_.setDoorStatus(IDoorStatus.Impl.NO_DOOR);
@@ -416,7 +416,7 @@ public class Grid implements Serializable {
 		case WALL:
 			assert now.isWall();
 			/* This creates an empty stack */
-			final IStackedGridElements.Stack novel = new IStackedGridElements.Stack(StackTerrain.GRAVAS);
+			final IMapCell.Stack novel = new IMapCell.Stack(StackTerrain.GRAVAS);
 			set(x, y, novel);
 			return;
 		}
@@ -497,7 +497,7 @@ public class Grid implements Serializable {
 		return getWidth() == 0 ? 0 : map[0].length;
 	}
 
-	protected double computeLightResistance(int x, int y, IStackedGridElements sge) {
+	protected double computeLightResistance(int x, int y, IMapCell sge) {
 		final double base = computeLightResistance(config, sge.getTerrainKind());
 
 		switch (sge.getTerrainKind()) {

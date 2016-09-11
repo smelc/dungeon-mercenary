@@ -9,7 +9,7 @@ import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.attack.IAttacker.AttackerKind;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IStackedGridElements;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.WeaponKind;
@@ -173,10 +173,10 @@ public class PrePlayerTurn<T> {
 			if (close.x < 0 || close.y < 0 || width <= close.x || height <= close.y)
 				/* Out of bounds */
 				continue;
-			final IStackedGridElements sge = level.grid.map[close.x][close.y];
+			final IMapCell sge = level.grid.map[close.x][close.y];
 			switch (sge.getKind()) {
 			case STACKABLE:
-				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				final IMapCell.Stack stack = (IMapCell.Stack) sge;
 				final IAnimateElement walker = stack.getWalker();
 				if (inDangerOfMonster(player, walker))
 					return true;
@@ -294,10 +294,10 @@ public class PrePlayerTurn<T> {
 			final Coord close = center.translate(dir);
 			if (close.x < 0 || close.y < 0 || width <= close.x || height <= close.y)
 				continue;
-			final IStackedGridElements sge = level.grid.map[close.x][close.y];
+			final IMapCell sge = level.grid.map[close.x][close.y];
 			switch (sge.getKind()) {
 			case STACKABLE:
-				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				final IMapCell.Stack stack = (IMapCell.Stack) sge;
 				final IAnimateElement walker = stack.getWalker();
 				if (walker == null)
 					continue;
@@ -331,10 +331,10 @@ public class PrePlayerTurn<T> {
 			toCheck = toCheck.translate(dashDir);
 			if (toCheck.x < 0 || toCheck.y < 0 || width <= toCheck.x || height <= toCheck.y)
 				return null;
-			final IStackedGridElements sge = level.grid.map[toCheck.x][toCheck.y];
+			final IMapCell sge = level.grid.map[toCheck.x][toCheck.y];
 			switch (sge.getKind()) {
 			case STACKABLE:
-				final IStackedGridElements.Stack stack = (IStackedGridElements.Stack) sge;
+				final IMapCell.Stack stack = (IMapCell.Stack) sge;
 				if (stack.getWalker() != null || stack.getRider() != null)
 					return null;
 				roll++;
