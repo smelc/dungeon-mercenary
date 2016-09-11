@@ -471,41 +471,11 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			} else {
 				/*
 				 * Too far or at distance but could not attack and a contact
-				 * fighter, let's find an attack path.
+				 * fighter, let's find an attack path. We do not use a previous
+				 * result, since the target can move.
 				 */
-				final boolean los = hasLOS(level, monster, target);
-				if (!los) {
-					mas.incNumberOfTurnsSinceSeenTarget();
-					final int memory = monster.getRace().getIntelligence().getMemory();
-					if (memory < mas.getNumberOfTurnsSinceSeenTarget()) {
-						if (changeStateIfFailing) {
-							/* For next turn */
-							mas.setWandering(null);
-							return false;
-						} else
-							return true;
-					} else
-						/*
-						 * Use cached path, makes sense since target is out of
-						 * sight
-						 */
-						path = mas.getPath();
-					if (path == null || path.isEmpty()) {
-						/* Cached path doesn't give any info. Not hunting */
-						if (changeStateIfFailing) {
-							/* For next turn */
-							mas.setWandering(null);
-							return false;
-						} else
-							return true;
-					}
-				} else
-					/*
-					 * else, compute a fresh attack path. We do not use a
-					 * previous result, since the target can move.
-					 */
-					path = findAttackPath(level, hunted.toCoord(),
-							mostlyContactFighter ? 1 : preferredDistance, null);
+				path = findAttackPath(level, hunted.toCoord(), mostlyContactFighter ? 1 : preferredDistance,
+						null);
 			}
 		}
 

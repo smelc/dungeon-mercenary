@@ -18,7 +18,6 @@ public class MonsterAIState implements AIState {
 
 	protected State state;
 
-	protected int numberOfTurnsSinceSeenTarget = 0;
 	protected/* @Nullable */IAnimateElement target;
 
 	/**
@@ -56,14 +55,6 @@ public class MonsterAIState implements AIState {
 
 	public/* @Nullable */Coord getGuarded() {
 		return guarding;
-	}
-
-	public int getNumberOfTurnsSinceSeenTarget() {
-		return numberOfTurnsSinceSeenTarget;
-	}
-
-	public void incNumberOfTurnsSinceSeenTarget() {
-		numberOfTurnsSinceSeenTarget++;
 	}
 
 	public void resetFrustration() {
@@ -204,7 +195,6 @@ public class MonsterAIState implements AIState {
 	 *            the next turn.
 	 */
 	public void setWandering(Collection<Coord> path) {
-		this.numberOfTurnsSinceSeenTarget = 0;
 		this.target = null;
 		this.state = State.WANDERING;
 		this.guarding = null;
@@ -227,7 +217,6 @@ public class MonsterAIState implements AIState {
 	public void setHunting(IAnimateElement hunted, boolean changeState) {
 		if (changeState)
 			this.state = State.HUNTING;
-		this.numberOfTurnsSinceSeenTarget = 0;
 		this.target = hunted;
 		this.path = null;
 		this.frustration = 0;
@@ -235,7 +224,6 @@ public class MonsterAIState implements AIState {
 
 	public void setGuarding(Coord c) {
 		this.state = State.GUARDING;
-		this.numberOfTurnsSinceSeenTarget = 0;
 		this.guarding = c;
 		this.target = null;
 		this.path = null;

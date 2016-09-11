@@ -42,12 +42,12 @@ public interface IStackedGridElements extends Serializable {
 	/**
 	 * @return The character to draw for this stack.
 	 */
-	public char toDraw(IGridConfiguration config);
+	public char toDraw(IGridConfiguration config, /* @Nullable */ Item phantom);
 
 	/**
 	 * @return The element from which the foreground color must be drawn
 	 */
-	public/* @Nullable */IColorProvider getFGColorProvider();
+	public/* @Nullable */IColorProvider getFGColorProvider(/* @Nullable */ Item phantom);
 
 	/**
 	 * @param engraved
@@ -562,8 +562,8 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public char toDraw(IGridConfiguration gc) {
-			final Object o = toDraw();
+		public char toDraw(IGridConfiguration gc, /* @Nullable */ Item phantom) {
+			final Object o = toDraw(phantom);
 			if (o == null) {
 				if (fireStatus != null)
 					/* On fire */
@@ -610,19 +610,19 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		/** @return Either an IGridElement or an ItemOrTrap */
-		public/* @Nullable */Object toDraw() {
+		public/* @Nullable */Object toDraw(Item phantom) {
 			if (rider != null && !IAnimateElement.Util.isHidden(rider))
 				return rider;
 			else if (walker != null && !IAnimateElement.Util.isHidden(walker))
 				return walker;
-			else if (onFloor != null)
+			else if (onFloor != null && onFloor != phantom)
 				return onFloor;
 			else
 				return null;
 		}
 
 		@Override
-		public/* @Nullable */IColorProvider getFGColorProvider() {
+		public/* @Nullable */IColorProvider getFGColorProvider(/* @Nullable */ Item phantom) {
 			if (rider != null && IAnimateElement.Util.isHidden(rider))
 				/* A ninja! */
 				return rider;
@@ -630,7 +630,7 @@ public interface IStackedGridElements extends Serializable {
 				/* A ninja! */
 				return walker;
 
-			final Object o = toDraw();
+			final Object o = toDraw(phantom);
 			if (o == null) {
 				if (fireStatus != null)
 					return FireColorProvider.INSTANCE;
@@ -789,13 +789,13 @@ public interface IStackedGridElements extends Serializable {
 		}
 
 		@Override
-		public char toDraw(IGridConfiguration gc) {
+		public char toDraw(IGridConfiguration gc, /* @Nullable */ Item phantom) {
 			return onRack == null ? ge.getSymbol() : onRack.toDraw();
 		}
 
 		@Override
-		public/* @Nullable */IColorProvider getFGColorProvider() {
-			if (onRack == null) {
+		public/* @Nullable */IColorProvider getFGColorProvider(/* @Nullable */ Item phantom) {
+			if (onRack == null || ((onRack != null) && onRack == phantom)) {
 				if (hasLitTorch())
 					return torch;
 				else

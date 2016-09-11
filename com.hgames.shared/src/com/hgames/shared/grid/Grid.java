@@ -527,7 +527,7 @@ public class Grid implements Serializable {
 		final char[][] result = new char[width][height];
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++)
-				result[x][y] = map[x][y].toDraw(config);
+				result[x][y] = map[x][y].toDraw(config, null);
 		}
 		return result;
 	}

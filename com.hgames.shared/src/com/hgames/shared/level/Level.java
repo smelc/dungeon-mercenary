@@ -208,6 +208,8 @@ public class Level<T> implements Serializable {
 
 	protected final StepEffect stepEffect;
 
+	public transient Item phantom;
+
 	/** Fog of war for known but unseen elements */
 	public transient T knownUnseenFow;
 
@@ -918,7 +920,7 @@ public class Level<T> implements Serializable {
 					/* visible or known or telepathyVisible element */
 					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy])
 							: (telepathyVisible ? transparent : knownUnseenFow);
-					final/* @Nullable */IColorProvider icp = sge.getFGColorProvider();
+					final/* @Nullable */IColorProvider icp = sge.getFGColorProvider(phantom);
 					/* Lights under fow */
 					if (!visible && telepathyVisible) {
 						assert adjacency != null;
@@ -949,10 +951,9 @@ public class Level<T> implements Serializable {
 						 */
 						final char fgSym;
 						if (visible || telepathyVisible || sge.isWall()) {
-							/* visible or wall under fow */
-							fgSym = sge.toDraw(gridConfig);
+							fgSym = sge.toDraw(gridConfig, phantom);
 						} else {
-							final Object provider = ((IStackedGridElements.Stack) sge).toDraw();
+							final Object provider = ((IStackedGridElements.Stack) sge).toDraw(phantom);
 							if (provider instanceof IGridElement && provider instanceof IAnimateElement)
 								/* An animate element, not showing it */
 								fgSym = ' ';
@@ -960,7 +961,7 @@ public class Level<T> implements Serializable {
 								final ItemOrTrap iot = (ItemOrTrap) provider;
 								if (iot.isItem())
 									/* Item under fow: visible */
-									fgSym = sge.toDraw(gridConfig);
+									fgSym = sge.toDraw(gridConfig, phantom);
 								else
 									throw Utils.newImplementMeISE();
 							} else {

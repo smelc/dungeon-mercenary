@@ -801,7 +801,7 @@ public final class GDXGame extends Game<Color> {
 		}
 
 		addInventoryPanelMoveAnimation(stage, null, item, gdxSrc.x, gdxSrc.y, destx,
-				desty + (inventoryPanel.font.getDescent() / 2), false);
+				desty + (inventoryPanel.font.getDescent() / 2), false, null);
 	}
 
 	@Override
@@ -835,13 +835,16 @@ public final class GDXGame extends Game<Color> {
 		gdxSrc.y += inventoryPanel.getY();
 
 		inventoryPanel.setPhantom(item);
+		current.phantom = item;
 
-		addInventoryPanelMoveAnimation(null, mapFowPanel, item, gdxSrc.x, gdxSrc.y, dstx, dsty, true);
+		addInventoryPanelMoveAnimation(null, mapFowPanel, item, gdxSrc.x, gdxSrc.y, dstx, dsty, true,
+				current);
 	}
 
 	private void addInventoryPanelMoveAnimation(final /* @Nullable */ Stage toAddTo,
 			final /* @Nullable */ Group orToAddTo, Item item, float srcx, float srcy, final float dstx,
-			final float dsty, boolean destIsMapViewPortDependent) {
+			final float dsty, boolean destIsMapViewPortDependent,
+			/* @Nullable */ final Level<?> phantomHolder) {
 		final TextCellFactory tcf = getAlreadyAllocatedTCF();
 		if (tcf == null)
 			return;
@@ -864,6 +867,11 @@ public final class GDXGame extends Game<Color> {
 				else
 					toAddTo.getActors().removeValue(a, true);
 				inventoryPanel.removePhantom();
+				if (phantomHolder != null) {
+					phantomHolder.phantom = null;
+					/* So that the phantom reappers */
+					putMapsForPlayers(true);
+				}
 				super.end();
 				/* So that the actor disappears */
 				Gdx.graphics.requestRendering();

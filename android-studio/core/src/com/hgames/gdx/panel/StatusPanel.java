@@ -358,7 +358,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			final HColorCenter<Color> hcc = game.getColorCenter();
 			toDisplay.clear();
 			toDisplay.append(Constants.DOOR,
-					drpe.closed ? hcc.get(drpe.bgColor) : hcc.getColor(drpe.stack.getFGColorProvider()));
+					drpe.closed ? hcc.get(drpe.bgColor) : hcc.getColor(drpe.stack.getFGColorProvider(null)));
 			toDisplay.append(' ', null);
 			toDisplay.append(game.getGlobal().messages.aDoor(drpe.closed), null);
 			genericPut(batch, null, x, y, width, toDisplay);
