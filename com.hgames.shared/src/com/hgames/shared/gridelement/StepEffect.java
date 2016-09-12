@@ -61,8 +61,15 @@ public class StepEffect implements Serializable {
 
 		final IMapCell[][] map = level.grid.map;
 		final IMapCell sge = map[cdest.x][cdest.y];
-		/* Holds, because an element cannot be on a wall */
-		assert !sge.isWall();
+
+		switch (sge.getKind()) {
+		case WALL:
+			/* Holds, because an element cannot be on a wall */
+			assert false;
+			return;
+		case STACKABLE:
+			break;
+		}
 
 		final IMapCell.Stack stack = (IMapCell.Stack) sge;
 		{
@@ -134,8 +141,14 @@ public class StepEffect implements Serializable {
 	public <T> void postMove(IGame<T> game, IAnimateElement ae, Coord cdest) {
 		final IMapCell[][] map = level.grid.map;
 		final IMapCell sge = map[cdest.x][cdest.y];
-		/* Holds, because an element cannot step on a wall */
-		assert !sge.isWall();
+		switch (sge.getKind()) {
+		case STACKABLE:
+			break;
+		case WALL:
+			/* Because cannot step on a wall */
+			assert false;
+			return;
+		}
 		final IMapCell.Stack stack = (IMapCell.Stack) sge;
 
 		/* Count stepping on grass, if any */

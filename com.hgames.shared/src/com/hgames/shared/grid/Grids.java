@@ -1,6 +1,7 @@
 package com.hgames.shared.grid;
 
 import com.hgames.shared.Strings;
+import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IMapCell;
 
 import squidpony.squidgrid.FOV;
@@ -183,27 +184,31 @@ public class Grids {
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
-				final IMapCell sge = map[x][y];
-				if (!sge.isWall())
+				final IMapCell mc = map[x][y];
+				switch (mc.getKind()) {
+				case STACKABLE:
 					continue;
+				case WALL:
+					final IMapCell.Wall w = (IMapCell.Wall) mc;
+					if (!w.hasLitTorch())
+						continue;
 
-				final IMapCell.Wall w = (IMapCell.Wall) sge;
-				if (!w.hasLitTorch())
-					continue;
+					final double[][] fovMap = new FOV().calculateFOV(resistanceMap, w.getX(), w.getY(),
+							torchesRadius);
+							/* 'fovMap' indicates how much 'w' lits the level */
 
-				final double[][] fovMap = new FOV().calculateFOV(resistanceMap, w.getX(), w.getY(),
-						torchesRadius);
-						/* 'fovMap' indicates how much 'w' lits the level */
+					/* Make 'fovMap' contribute to the result */
 
-				/* Make 'fovMap' contribute to the result */
-
-				for (int i = 0; i < width; i++) {
-					for (int j = 0; j < height; j++) {
-						if (0.0 < fovMap[i][j])
-							/* Cell is lit by 'w' */
-							result[i][j]++;
+					for (int i = 0; i < width; i++) {
+						for (int j = 0; j < height; j++) {
+							if (0.0 < fovMap[i][j])
+								/* Cell is lit by 'w' */
+								result[i][j]++;
+						}
 					}
+					continue;
 				}
+				throw Utils.newUnmatchedMapCellKind(mc);
 			}
 		}
 

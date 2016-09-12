@@ -15,6 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
 import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.animations.IAnimation.AnimationKind;
 import com.hgames.shared.animations.IAnimationsPerformer;
@@ -282,8 +283,15 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		final Iterator<CoordNDouble> it = application.iterator();
 		while (it.hasNext()) {
 			final CoordNDouble cnd = it.next();
-			if (map[cnd.c.x][cnd.c.y].isWall())
+			final IMapCell mc = map[cnd.c.x][cnd.c.y];
+			switch (mc.getKind()) {
+			case STACKABLE:
+				continue;
+			case WALL:
 				it.remove();
+				continue;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 	}
 

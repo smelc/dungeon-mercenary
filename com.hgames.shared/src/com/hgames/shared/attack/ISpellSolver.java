@@ -397,8 +397,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			/* Then remove the corpse */
 			final int x = poll.corpse.x;
 			final int y = poll.corpse.y;
-			lvl.grid.set(x, y,
-					((IMapCell.Stack) map[x][y]).remove(false, false, false, false, true));
+			lvl.grid.set(x, y, ((IMapCell.Stack) map[x][y]).remove(false, false, false, false, true));
 			/* Enqueue the skeleton's turn */
 			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, skeleton));
 			/* Then tell something, if incantation if visible */
@@ -441,22 +440,29 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final Team mine = attacker.getTeam();
 			while (it.hasNext()) {
 				final Coord next = it.next();
-				final IMapCell sge = map[next.x][next.y];
-				if (sge.isWall())
+				final IMapCell mc = map[next.x][next.y];
+				switch (mc.getKind()) {
+				case STACKABLE:
+					final IMapCell.Stack stack = (IMapCell.Stack) mc;
+					final IAnimateElement walker = stack.getWalker();
+					if (walker == null)
+						continue;
+					if (!walker.getTeam().equals(mine))
+						continue;
+					if (needLos && !l.grid.calculateLOS(!attacker.isPlayer(), caster.x, caster.y, target_c.x,
+							target_c.y))
+						continue;
+					if (tek != null && 0 < walker.getAttributes().getLevel(tek))
+						/*
+						 * Target has this effect already. Not doing it twice.
+						 */
+						continue;
+					candidates.add(new CoordAndDistance(next, next.distance(target_c)));
 					continue;
-				final IMapCell.Stack stack = (IMapCell.Stack) sge;
-				final IAnimateElement walker = stack.getWalker();
-				if (walker == null)
+				case WALL:
 					continue;
-				if (!walker.getTeam().equals(mine))
-					continue;
-				if (needLos && !l.grid.calculateLOS(!attacker.isPlayer(), caster.x, caster.y, target_c.x,
-						target_c.y))
-					continue;
-				if (tek != null && 0 < walker.getAttributes().getLevel(tek))
-					/* Target has this effect already. Not doing it twice. */
-					continue;
-				candidates.add(new CoordAndDistance(next, next.distance(target_c)));
+				}
+				throw Utils.newUnmatchedISE(mc.getKind());
 			}
 			if (candidates.isEmpty())
 				return null;
@@ -464,21 +470,24 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				Global.infoLog(Tags.GAME, candidates.size() + " candidate"
 						+ (candidates.size() == 1 ? "" : "s") + " on which to cast " + spell.getSpellKind());
 			final CoordAndDistance fst = candidates.remove();
-			final IMapCell sge = map[fst.c.x][fst.c.y];
-			if (sge.isWall()) {
+			final IMapCell mc = map[fst.c.x][fst.c.y];
+			switch (mc.getKind()) {
+			case STACKABLE:
+				final IMapCell.Stack stack = (IMapCell.Stack) mc;
+				final IAnimateElement walker = stack.getWalker();
+				if (walker == null) {
+					Global.errLog(Tags.GAME,
+							"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (2)");
+					return null;
+				}
+				final IAnimateElement rider = stack.getRider();
+				return rider == null ? walker : rider;
+			case WALL:
 				Global.errLog(Tags.GAME,
 						"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (1)");
 				return null;
 			}
-			final IMapCell.Stack stack = (IMapCell.Stack) sge;
-			final IAnimateElement walker = stack.getWalker();
-			if (walker == null) {
-				Global.errLog(Tags.GAME,
-						"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (2)");
-				return null;
-			}
-			final IAnimateElement rider = stack.getRider();
-			return rider == null ? walker : rider;
+			throw Utils.newUnmatchedISE(mc.getKind());
 		}
 
 		private void handleDragonBreathHit(DragonColor color, /* @Nullable */ IAnimateElement hit) {

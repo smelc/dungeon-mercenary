@@ -86,16 +86,21 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElemen
 				for (IAnimateElement hitAlready : hit) {
 					final Iterator<Coord> it = new SquidIterators.AroundCounterClockWise(width, height,
 							hitAlready.toCoord());
-					while (it.hasNext()) {
+					loop: while (it.hasNext()) {
 						final Coord next = it.next();
-						final IMapCell sge = map[next.x][next.y];
-						if (sge.isWall())
+						final IMapCell mc = map[next.x][next.y];
+						switch (mc.getKind()) {
+						case WALL:
 							continue;
-						final IAnimateElement walker = ((IMapCell.Stack) sge).getWalker();
-						if (walker != null && !hit.contains(walker) && walker != dealer) {
-							additional = walker;
-							break;
+						case STACKABLE:
+							final IAnimateElement walker = ((IMapCell.Stack) mc).getWalker();
+							if (walker != null && !hit.contains(walker) && walker != dealer) {
+								additional = walker;
+								break loop;
+							}
+							continue;
 						}
+						throw Utils.newUnmatchedMapCellKind(mc);
 					}
 				}
 			}

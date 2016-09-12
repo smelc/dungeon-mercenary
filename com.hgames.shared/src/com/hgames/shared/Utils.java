@@ -10,6 +10,7 @@ import java.util.NoSuchElementException;
 import java.util.Queue;
 
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.gridelement.IMapCell;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidmath.Coord;
@@ -125,6 +126,10 @@ public class Utils {
 
 	public static IllegalStateException newUnmatchedISE(Enum<?> e) {
 		return new IllegalStateException("Unmatched value: " + e);
+	}
+
+	public static IllegalStateException newUnmatchedMapCellKind(IMapCell mc) {
+		return new IllegalStateException("Unmatched value: " + mc.getKind());
 	}
 
 	public static IllegalStateException newBugComputationSize() {

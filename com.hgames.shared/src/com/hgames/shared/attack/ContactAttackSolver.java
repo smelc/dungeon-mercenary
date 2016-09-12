@@ -754,30 +754,34 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			final int mapHeight = mapWidth == 0 ? 0 : map[0].length;
 			IAnimateElement crashedInto = null;
 			boolean againstWall = false;
-			for (int i = 0; i < flyingDistance; i++) {
+			loop: for (int i = 0; i < flyingDistance; i++) {
 				final Coord next = cur.translate(hitDirection);
 				if (next.x < 0 || next.y < 0 || mapWidth <= next.x || mapHeight <= next.y)
 					/* Off grid */
 					break;
-				final IMapCell sge = map[next.x][next.y];
-				if (sge.isWall()) {
+				final IMapCell mc = map[next.x][next.y];
+				switch (mc.getKind()) {
+				case STACKABLE:
+					final IMapCell.Stack stack = (IMapCell.Stack) mc;
+					if (stack.getWalker() != null) {
+						crashedInto = stack.getWalker();
+						break loop;
+					}
+					if (stack.getRider() != null) {
+						/*
+						 * Should not happen, because walker should not be null
+						 */
+						crashedInto = stack.getRider();
+						break loop;
+					}
+					cur = next;
+					effectiveFlyingDistance++;
+					continue;
+				case WALL:
 					againstWall = true;
-					break;
+					break loop;
 				}
-				final IMapCell.Stack stack = (IMapCell.Stack) sge;
-				if (stack.getWalker() != null) {
-					crashedInto = stack.getWalker();
-					break;
-				}
-				if (stack.getRider() != null) {
-					/*
-					 * Should not happen, because walker should not be null
-					 */
-					crashedInto = stack.getRider();
-					break;
-				}
-				cur = next;
-				effectiveFlyingDistance++;
+				throw Utils.newUnmatchedMapCellKind(mc);
 			}
 
 			if (0 < effectiveFlyingDistance) {

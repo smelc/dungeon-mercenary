@@ -3,6 +3,7 @@ package com.hgames.shared.level;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -11,6 +12,8 @@ import java.util.Set;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
+import com.hgames.shared.grid.Constants;
+import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.ForgeKind;
 import com.hgames.shared.gridelement.GridElements;
 import com.hgames.shared.gridelement.IAnimateElement;
@@ -30,6 +33,7 @@ import com.hgames.shared.monster.Monsters.MonstersFactory;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.iterator.SquidIterator;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.Rectangle;
@@ -61,6 +65,193 @@ public class LevelPlacement {
 
 		this.width = level.grid.map.length;
 		this.height = width == 0 ? 0 : level.grid.map[0].length;
+	}
+
+	/**
+	 * This method can remove torches.
+	 */
+	boolean placeStartingRack(LevelGenerator lg, RNG stable, IItemGenerator iig) {
+		if (level.start == null)
+			/* Cannot place rack */
+			return false;
+
+		final IMapCell[][] map = level.grid.map;
+
+		final int width = map.length;
+		final int height = width == 0 ? 0 : map[0].length;
+
+		final EnumSet<RawMapSymbol> rmss = EnumSet.noneOf(RawMapSymbol.class);
+		rmss.add(RawMapSymbol.EMPTY);
+		rmss.add(RawMapSymbol.GRASS);
+
+		final Coord[] candidates = new Coord[3];
+
+		final SquidIterator gi = new SquidIterators.VerticalUp(level.start, width, height);
+		outer: while (gi.hasNext()) {
+			final Coord next = gi.next();
+			final IMapCell mc = map[next.x][next.y];
+			switch (mc.getKind()) {
+			case STACKABLE:
+				continue;
+			case WALL:
+				/* We found the center of the (candidate) rack */
+				candidates[0] = next;
+				candidates[1] = next.translate(Direction.RIGHT);
+				candidates[2] = next.translate(Direction.LEFT);
+				for (int i = 0; i < 3; i++) {
+					if (!placeStartingRack0(candidates[i], true, rmss, iig))
+						continue outer;
+				}
+				/* Can place */
+				for (int i = 0; i < 3; i++) {
+					boolean placed = placeStartingRack0(candidates[i], false, rmss, iig);
+					assert placed;
+				}
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private boolean placeStartingRack0(Coord c, boolean dry, EnumSet<RawMapSymbol> adjacentMustTo,
+			IItemGenerator iig) {
+		if (!level.grid.isInGrid(c))
+			return false;
+
+		final IMapCell mc = level.grid.map[c.x][c.y];
+		switch (mc.getKind()) {
+		case STACKABLE:
+			return false;
+		case WALL:
+			final IMapCell.Wall w = (IMapCell.Wall) level.grid.map[c.x][c.y];
+			if (!w.isAdjacentTo(level.rawMap, level.grid.config, adjacentMustTo))
+				return false;
+			if (!isReachableFromMove(c, true))
+				return false;
+			/* Can do */
+			if (!dry) {
+				if (w.hasLitTorch())
+					/* Remove the torch */
+					w.setTorch(null);
+				final Collection<Item> weapons = iig.getItemsForRack(stable, 1);
+				if (!weapons.isEmpty()) {
+					assert !w.hasItemOnRack();
+					w.replaceItemOnRack(Utils.getFirst(weapons));
+				}
+			}
+			return true;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	/** This method mutes {@link Level#monstersWalkables} */
+	void placeChests(int nbChests, ArrayList<Item> items, Set<Coord> pathBetweenStairs) {
+		final Iterator<Item> iit = items.iterator();
+		final Iterator<Coord> wit = stable.getRandomStartIterable(level.monstersWalkables).iterator();
+
+		nextChest: for (int i = 0; i < nbChests && wit.hasNext(); i++) {
+			while (wit.hasNext()) {
+				final Coord walkable = wit.next();
+				if (pathBetweenStairs.contains(walkable))
+					continue;
+				if (placeChest(walkable, iit))
+					/* Placed */
+					continue nextChest;
+			}
+		}
+	}
+
+	private boolean placeChest(Coord walkable, Iterator<Item> items) {
+		final IMapCell mc = level.grid.map[walkable.x][walkable.y];
+		switch (mc.getTerrainKind()) {
+		case ALTAR:
+		case BARREL:
+		case CHEST:
+		case DOOR:
+		case SHALLOW_WATER:
+		case STAIR_DOWN:
+		case STAIR_UP:
+		case WALL:
+		case WATER:
+		case FORGE:
+			return false;
+		case EMPTY:
+		case GRASS:
+			break;
+		}
+
+		int nbWalls = 0;
+		int nbEmpties = 0;
+
+		/* Chests are placed closed to walls */
+		/*
+		 * This double loop is a bit weird (how could I come up with that
+		 * seriously ?), but it works well. Do not change it carelessly.
+		 */
+		for (Direction d : Direction.CARDINALS) {
+			final Coord c = walkable.translate(d);
+			if (level.grid.isInGrid(c) && level.grid.map[c.x][c.y].getKind() == IMapCell.Kind.WALL) {
+				for (Direction dir : Direction.values()) {
+					final Coord aroundChest = c.translate(dir);
+					if (level.grid.isInGrid(aroundChest)) {
+						switch (level.grid.map[aroundChest.x][aroundChest.y].getTerrainKind()) {
+						case EMPTY:
+						case GRASS:
+							nbEmpties++;
+							continue;
+						case SHALLOW_WATER:
+							continue;
+						case ALTAR:
+						case BARREL:
+						case CHEST:
+						case DOOR:
+						case FORGE:
+						case STAIR_DOWN:
+						case STAIR_UP:
+							/*
+							 * Do not place chest next to altar, barrel, chest,
+							 * door, forge, or stair.
+							 */
+							return false;
+						case WALL:
+							nbWalls++;
+							continue;
+						case WATER:
+							continue;
+						}
+					}
+				}
+			}
+		}
+
+		if (3 < nbWalls || nbEmpties <= 4) {
+			/* We might block some path */
+			return false;
+		}
+
+		/* Found a spot */
+		final int x = walkable.x;
+		final int y = walkable.y;
+		level.monstersWalkables.remove(walkable);
+		level.rawMap[x][y] = level.grid.config.getWall();
+		final/* @Nullable */Item item;
+		if (items.hasNext()) {
+			if (Level.WhatDepth.triggers(stable, level.depth)) {
+				item = items.next();
+				items.remove();
+			} else
+				item = null;
+		} else
+			item = null;
+
+		final IMapCell.Wall novel = new IMapCell.Wall(
+				GridElements.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item), null);
+		level.grid.set(x, y, novel);
+		level.chests.add(walkable);
+		Global.logIfDebug(SquidTags.GENERATION,
+				"Placed a chest at " + x + "," + y + " containing " + (item == null ? "nothing" : item),
+				false);
+		return true;
 	}
 
 	/** This method mutes {@link Level#monstersWalkables} */
@@ -326,8 +517,8 @@ public class LevelPlacement {
 							continue;
 						case EMPTY:
 						case GRASS:
-							final IMapCell.Wall novel = new IMapCell.Wall(
-									GridElements.createForge(x, y, fk), null);
+							final IMapCell.Wall novel = new IMapCell.Wall(GridElements.createForge(x, y, fk),
+									null);
 							level.grid.set(x, y, novel);
 							return true;
 						}
@@ -744,6 +935,25 @@ public class LevelPlacement {
 				remains--;
 		}
 		return remains == 0;
+	}
+
+	private boolean isReachableFromMove(Coord c, boolean cardinalOnly) {
+		for (Direction d : cardinalOnly ? Direction.CARDINALS : Direction.DIAGONALS) {
+			final Coord close = c.translate(d);
+			if (!level.grid.isInGrid(close))
+				continue;
+			final IMapCell mc = level.grid.map[close.x][close.y];
+			switch (mc.getKind()) {
+			case STACKABLE:
+				final IMapCell.Stack stack = (IMapCell.Stack) mc;
+				if (stack.canPutWalker(false, false))
+					return true;
+				continue;
+			case WALL:
+				continue;
+			}
+		}
+		return false;
 	}
 
 	/**

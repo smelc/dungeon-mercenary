@@ -794,22 +794,33 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		final IMapCell[][] map = l.grid.map;
 		final Coord base = monster.toCoord();
 
+		final RNG stable = game.getStableRNG();
+		final Direction[] dirs = Direction.values();
+
 		int frustration = 0;
 		while (frustration < 3) {
 			frustration++;
 
-			final Direction d = game.getStableRNG().getRandomElement(Direction.values());
+			final Direction d = stable.getRandomElement(dirs);
 			final Coord dest = base.translate(d);
 			final int x = dest.x;
 			final int y = dest.y;
-			if (l.grid.isInGrid(x, y) && !map[x][y].isWall()) {
+			if (!l.grid.isInGrid(x, y))
+				continue;
+			final IMapCell mc = map[x][y];
+			switch (mc.getKind()) {
+			case WALL:
+				continue;
+			case STACKABLE:
 				final IMapCell.Stack stack = (IMapCell.Stack) map[x][y];
 				if (stack.getWalker() == null) {
 					/* Do the move */
 					tryMove(d);
 					return;
 				}
+				continue;
 			}
+			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 	}
 
@@ -924,16 +935,5 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			this.target = target;
 			this.distance = distance;
 		}
-	}
-
-	@SuppressWarnings("unused")
-	private boolean pathAvoidWalls(Level<?> current, Object[] path) {
-		final IMapCell[][] map = current.grid.map;
-		for (Object o : path) {
-			final Coord c = (Coord) o;
-			if (map[c.x][c.y].isWall())
-				return false;
-		}
-		return true;
 	}
 }

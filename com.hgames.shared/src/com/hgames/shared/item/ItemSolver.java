@@ -74,28 +74,32 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			final int x = now.x;
 			final int y = now.y;
 			final IMapCell sge = map[x][y];
-			if (sge.isWall())
+			switch (sge.getKind()) {
+			case WALL:
 				/* Do not put on rack for now. It'd be weird. */
 				continue;
-			final IMapCell.Stack stack = (IMapCell.Stack) sge;
-			if (stack.getOnFloor() != null)
-				continue;
-			/* Can do */
-			final Item removed = removeFromInventory();
-			game.flyFromInventory(level, item, now);
-			final IMapCell novel = stack.add(null, null, null, removed, null);
-			level.grid.set(x, y, novel);
-			game.writeInInfoPanel(game.getGlobal().messages.youDrop(removed), null);
-			dropped |= true;
-			/*
-			 * It is required to redraw the symbol when item isn't dropped below
-			 * the player
-			 */
-			game.putMapsForPlayers(!first);
-			if (!first)
-				/* Because a new item is visible */
-				game.putStatusPanel(ae, false, true);
-			return;
+			case STACKABLE:
+				final IMapCell.Stack stack = (IMapCell.Stack) sge;
+				if (stack.getOnFloor() != null)
+					continue;
+				/* Can do */
+				final Item removed = removeFromInventory();
+				game.flyFromInventory(level, item, now);
+				final IMapCell novel = stack.add(null, null, null, removed, null);
+				level.grid.set(x, y, novel);
+				game.writeInInfoPanel(game.getGlobal().messages.youDrop(removed), null);
+				dropped |= true;
+				/*
+				 * It is required to redraw the symbol when item isn't dropped
+				 * below the player
+				 */
+				game.putMapsForPlayers(!first);
+				if (!first)
+					/* Because a new item is visible */
+					game.putStatusPanel(ae, false, true);
+				return;
+			}
+			throw Utils.newUnmatchedMapCellKind(sge);
 		}
 
 		/* Cannot drop */

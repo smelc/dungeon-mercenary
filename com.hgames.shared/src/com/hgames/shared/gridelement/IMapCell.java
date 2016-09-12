@@ -82,8 +82,6 @@ public interface IMapCell extends Serializable {
 	 */
 	public void increaseBloodSpatter();
 
-	public boolean isWall();
-
 	/**
 	 * Prefer {@link #getTerrainKind()} if you don't need {@link StackTerrain}
 	 * 's content.
@@ -104,6 +102,7 @@ public interface IMapCell extends Serializable {
 	 * @author smelC
 	 */
 	public static enum Kind {
+		/* FIXME CH RENAME ME */
 		WALL, STACKABLE;
 	}
 
@@ -169,11 +168,6 @@ public interface IMapCell extends Serializable {
 			final boolean result = this.seenByPlayer;
 			this.seenByPlayer |= true;
 			return result;
-		}
-
-		@Override
-		public final boolean isWall() {
-			return getKind() == Kind.WALL;
 		}
 	}
 
@@ -370,8 +364,8 @@ public interface IMapCell extends Serializable {
 		 * @param below
 		 * @return A variant of {@code this} where stuff has been added.
 		 */
-		public IMapCell.Stack add(IGridElement above, IAnimateElement rider,
-				IAnimateElement walker, ItemOrTrap onFloor, IAnimateElement below) {
+		public IMapCell.Stack add(IGridElement above, IAnimateElement rider, IAnimateElement walker,
+				ItemOrTrap onFloor, IAnimateElement below) {
 			final IAnimateElement r;
 			final IAnimateElement w;
 			final ItemOrTrap o;
@@ -438,11 +432,11 @@ public interface IMapCell extends Serializable {
 		 *            Whether to remove {@link #getBelowFloor()}.
 		 * @return A variant of {@code this} where elements have been removed.
 		 */
-		public IMapCell.Stack remove(boolean above, boolean rider, boolean walker,
-				boolean onFloor, boolean belowFloor) {
-			final IMapCell.Stack result = new Stack(rider ? null : this.rider,
-					walker ? null : this.walker, onFloor ? null : this.onFloor,
-					belowFloor ? null : this.below, lop, doorStatus, fireStatus);
+		public IMapCell.Stack remove(boolean above, boolean rider, boolean walker, boolean onFloor,
+				boolean belowFloor) {
+			final IMapCell.Stack result = new Stack(rider ? null : this.rider, walker ? null : this.walker,
+					onFloor ? null : this.onFloor, belowFloor ? null : this.below, lop, doorStatus,
+					fireStatus);
 			/* Copy content */
 			result.setBloodSpatterLevel(bloodSpatter);
 			result.seenByPlayer |= seenByPlayer;

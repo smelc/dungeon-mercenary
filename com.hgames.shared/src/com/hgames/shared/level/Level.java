@@ -31,7 +31,6 @@ import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IColorProvider;
-import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.grid.Grids;
@@ -79,8 +78,6 @@ import squidpony.SquidTags;
 import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.LOS;
-import squidpony.squidgrid.iterator.SquidIterator;
-import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.Rectangle;
 import squidpony.squidmath.AStarSearch;
@@ -174,7 +171,9 @@ public class Level<T> implements Serializable {
 	/** Fogs of war, by decreasing darkness */
 	protected transient List<T> fows;
 
-	/** Filled in {@link #placeChests(RNG, int, ArrayList, Set)} */
+	/**
+	 * Filled in {@link LevelPlacement#placeChests(int, ArrayList, Set)}
+	 */
 	protected final List<Coord> chests = new ArrayList<Coord>();
 
 	/**
@@ -281,14 +280,13 @@ public class Level<T> implements Serializable {
 
 		final ArrayList<Item> items = new ArrayList<Item>(iig.getItems(stable));
 
+		final LevelPlacement placement = new LevelPlacement(this, stable, detail);
+
 		/*
 		 * This method must be called before 'placeMonsters' because it makes
-		 * #monstersWalkables shrink. This method mutes 'items'. This method
-		 * requires 'perlinAffectedCells' to be set.
+		 * #monstersWalkables shrink. This method mutes 'items'.
 		 */
-		placeChests(stable, lg.getNumberOfChests(depth), items, gmap.pathBetweenStairs);
-
-		final LevelPlacement placement = new LevelPlacement(this, stable, detail);
+		placement.placeChests(lg.getNumberOfChests(depth), items, gmap.pathBetweenStairs);
 
 		/*
 		 * This method must be called before 'placeMonsters' because it makes
@@ -303,7 +301,7 @@ public class Level<T> implements Serializable {
 		placement.placeCemetery(levelInput.global, lg, gmap);
 
 		if (lg.placeStartingRack(depth))
-			placeStartingRack(lg, stable, iig);
+			placement.placeStartingRack(lg, stable, iig);
 
 		/* Must be done after chests and starting rack */
 		placement.placeForges(lg);
@@ -872,8 +870,6 @@ public class Level<T> implements Serializable {
 		final boolean omniscient = global.omniscient;
 		final boolean telepathic = opts.telepathic;
 
-		final IGridConfiguration gridConfig = grid.config;
-
 		final T transparent = colorCenter.getTransparent();
 
 		T light;
@@ -910,74 +906,20 @@ public class Level<T> implements Serializable {
 				final int mapy = y + topY;
 				assert mapy < MAP_HEIGHT;
 				final boolean visible = 0 < playersFOV[mapx][mapy] || omniscient;
-				final IMapCell sge = stackedElements[mapx][mapy];
 				assert opts.team == Team.PLAYER;
-				final boolean known = sge.seenByPlayer();
+				final IMapCell mc = stackedElements[mapx][mapy];
+				final boolean known = mc.seenByPlayer();
 				final /* @Nullable */ Adjacency adjacency = telepathic
 						? Utils.isAdjacent(telepathyTriggers, mapx, mapy, true) : null;
 				final boolean telepathyVisible = adjacency != null;
 				if (visible || known || telepathyVisible) {
+					final/* @Nullable */IColorProvider icp = mc.getFGColorProvider(phantom);
 					/* visible or known or telepathyVisible element */
 					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy])
 							: (telepathyVisible ? transparent : knownUnseenFow);
-					final/* @Nullable */IColorProvider icp = sge.getFGColorProvider(phantom);
-					/* Lights under fow */
-					if (!visible && telepathyVisible) {
-						assert adjacency != null;
-						final List<T> tlights = colorCenter.getTelepathyLights();
-						if (!opts.perlin)
-							layers.lightsUnderFow[x][y] = tlights.get(adjacency == Adjacency.EXACT ? 0
-									: (1 + global.detailRNG.nextInt(tlights.size() - 1)));
-						/* else do not change it, otherwise it'd flicker */
-					} else {
-						if (icp instanceof IAnimateElement) {
-							final IColor luf = IAnimateElement.Util.getLightUnderFow((IAnimateElement) icp);
-							layers.lightsUnderFow[x][y] = luf == null ? transparent : colorCenter.get(luf);
-						} else
-							layers.lightsUnderFow[x][y] = transparent;
-					}
-					/* Foreground */
-					{
-						/*
-						 * That's the element to draw if the player is seeing
-						 * it. If he doesn't, we display if it is NOT a monster,
-						 * as in brogue. Hence the rogue does not remember the
-						 * position of monsters under the fow, but he does for
-						 * items.
-						 * 
-						 * We don't need to change the color accordingly,
-						 * because if the element isn't visible, we use ' ' as
-						 * the character hence the color won't show up.
-						 */
-						final char fgSym;
-						if (visible || telepathyVisible || sge.isWall()) {
-							fgSym = sge.toDraw(gridConfig, phantom);
-						} else {
-							final Object provider = ((IMapCell.Stack) sge).toDraw(phantom);
-							if (provider instanceof IGridElement && provider instanceof IAnimateElement)
-								/* An animate element, not showing it */
-								fgSym = ' ';
-							else if (provider instanceof ItemOrTrap) {
-								final ItemOrTrap iot = (ItemOrTrap) provider;
-								if (iot.isItem())
-									/* Item under fow: visible */
-									fgSym = sge.toDraw(gridConfig, phantom);
-								else
-									throw Utils.newImplementMeISE();
-							} else {
-								if (provider != null)
-									Global.errLog(Tags.GAME, "Unexpected state in Level.getLayersToDrawFor");
-								fgSym = ' ';
-							}
-						}
-						layers.symbols[x][y] = fgSym;
-						T symColor = colorCenter.getColor(icp);
-						if (icp != null && icp.getColorProviderKind() == IColorProvider.Kind.FIRE) {
-							/* Apply perlin noise */
-							symColor = Utils.applyNoise(colorCenter, symColor, x, y, perlinCounter);
-						}
-						layers.symColors[x][y] = symColor;
-					}
+					setLightsUnderFow(mc, icp, global, x, y, visible, telepathyVisible, adjacency,
+							transparent, opts);
+					setForeground(mc, icp, x, y, visible, telepathyVisible, perlinCounter);
 					/* The background color */
 					layers.bgColors[x][y] = backgroundColors[mapx][mapy];
 					if (!omniscient) {
@@ -998,6 +940,67 @@ public class Level<T> implements Serializable {
 		}
 
 		return layers;
+
+	}
+
+	private void setLightsUnderFow(IMapCell mc, IColorProvider icp, Global global, int x, int y,
+			boolean visible, boolean telepathyVisible, Adjacency adjacency, T transparent, DrawOptions opts) {
+		if (!visible && telepathyVisible) {
+			assert adjacency != null;
+			final List<T> tlights = colorCenter.getTelepathyLights();
+			if (!opts.perlin)
+				layers.lightsUnderFow[x][y] = tlights.get(adjacency == Adjacency.EXACT ? 0
+						: (1 + global.detailRNG.nextInt(tlights.size() - 1)));
+			/* else do not change it, otherwise it'd flicker */
+		} else {
+			if (icp instanceof IAnimateElement) {
+				final IColor luf = IAnimateElement.Util.getLightUnderFow((IAnimateElement) icp);
+				layers.lightsUnderFow[x][y] = luf == null ? transparent : colorCenter.get(luf);
+			} else
+				layers.lightsUnderFow[x][y] = transparent;
+		}
+	}
+
+	private void setForeground(IMapCell mc, IColorProvider icp, int x, int y, boolean visible,
+			boolean telepathyVisible, double perlinCounter) {
+		/*
+		 * That's the element to draw if the player is seeing it. If he doesn't,
+		 * we display if it is NOT a monster, as in brogue. Hence the rogue does
+		 * not remember the position of monsters under the fow, but he does for
+		 * items.
+		 * 
+		 * We don't need to change the color accordingly, because if the element
+		 * isn't visible, we use ' ' as the character hence the color won't show
+		 * up.
+		 */
+		final char fgSym;
+		if (visible || telepathyVisible || mc.getKind() == Kind.WALL) {
+			fgSym = mc.toDraw(grid.config, phantom);
+		} else {
+			final Object provider = ((IMapCell.Stack) mc).toDraw(phantom);
+			if (provider instanceof IGridElement && provider instanceof IAnimateElement)
+				/* An animate element, not showing it */
+				fgSym = ' ';
+			else if (provider instanceof ItemOrTrap) {
+				final ItemOrTrap iot = (ItemOrTrap) provider;
+				if (iot.isItem())
+					/* Item under fow: visible */
+					fgSym = mc.toDraw(grid.config, phantom);
+				else
+					throw Utils.newImplementMeISE();
+			} else {
+				if (provider != null)
+					Global.errLog(Tags.GAME, "Unexpected state in Level.getLayersToDrawFor");
+				fgSym = ' ';
+			}
+		}
+		layers.symbols[x][y] = fgSym;
+		T symColor = colorCenter.getColor(icp);
+		if (icp != null && icp.getColorProviderKind() == IColorProvider.Kind.FIRE) {
+			/* Apply perlin noise */
+			symColor = Utils.applyNoise(colorCenter, symColor, x, y, perlinCounter);
+		}
+		layers.symColors[x][y] = symColor;
 	}
 
 	/**
@@ -1054,8 +1057,7 @@ public class Level<T> implements Serializable {
 				T base = null;
 				switch (map[mapx][mapy].getKind()) {
 				case STACKABLE:
-					final StackTerrain lop = ((IMapCell.Stack) map[mapx][mapy])
-							.getLiquidOrPlant();
+					final StackTerrain lop = ((IMapCell.Stack) map[mapx][mapy]).getLiquidOrPlant();
 					if (lop == null) {
 						/* Can be affected because of a nearby altar */
 						for (int i = 0; i < nbAAPC; i++) {
@@ -1158,43 +1160,6 @@ public class Level<T> implements Serializable {
 			return null;
 		else
 			return 0 < playersFOV[c.x][c.y];
-	}
-
-	/**
-	 * @param player
-	 * @param d
-	 *            The direction to follow.
-	 * @return {@code true} if {@code player} is seeing an enemy on its
-	 *         {@code d}.
-	 */
-	public boolean seesEnemyOn(IAnimateElement player, Direction d) {
-		if (!player.isPlayer()) {
-			Global.log(Tags.GAME, "Unexpected state in " + getClass().getSimpleName() + "::seesEnemyOn",
-					true);
-			return false;
-		}
-
-		if (playersFOV == null)
-			return false;
-
-		final IMapCell[][] map = grid.map;
-
-		Coord now = player.toCoord();
-		now = now.translate(d);
-		final Team t = player.getTeam();
-		while (0.0 < playersFOV[now.x][now.y]) {
-			final IMapCell sge = map[now.x][now.y];
-			if (sge.isWall())
-				break;
-			else {
-				final IMapCell.Stack stack = (IMapCell.Stack) sge;
-				if (stack.containsVisibleEnemyOf(t))
-					return true;
-				now = now.translate(d);
-			}
-		}
-
-		return false;
 	}
 
 	/**
@@ -1493,8 +1458,8 @@ public class Level<T> implements Serializable {
 				case STAIR_DOWN:
 				case WALL: {
 					final int colorIdx = detail.nextInt(szwc);
-					final IMapCell.Wall w = new IMapCell.Wall(
-							GridElements.createWall(c, x, y, colorIdx), null);
+					final IMapCell.Wall w = new IMapCell.Wall(GridElements.createWall(c, x, y, colorIdx),
+							null);
 					if (rms == RawMapSymbol.STAIR_UP) {
 						if (depth == STARTING_DEPTH)
 							w.setSpecialStair(false);
@@ -1512,12 +1477,10 @@ public class Level<T> implements Serializable {
 					continue;
 				}
 				case SHALLOW_WATER:
-					result[x][y] = new IMapCell.Stack(
-							detail.getRandomElement(StackTerrain.SHALLOW_WATERS));
+					result[x][y] = new IMapCell.Stack(detail.getRandomElement(StackTerrain.SHALLOW_WATERS));
 					continue;
 				case WATER:
-					result[x][y] = new IMapCell.Stack(
-							detail.getRandomElement(StackTerrain.WATERS));
+					result[x][y] = new IMapCell.Stack(detail.getRandomElement(StackTerrain.WATERS));
 					continue;
 				}
 				throw Utils.newUnmatchedISE(rms);
@@ -1626,67 +1589,6 @@ public class Level<T> implements Serializable {
 		return new HashSet<Coord>(path);
 	}
 
-	/**
-	 * This method can remove torches.
-	 */
-	private void placeStartingRack(LevelGenerator lg, RNG stable, IItemGenerator iig) {
-		if (start == null)
-			/* Cannot place rack */
-			return;
-
-		final int width = rawMap.length;
-		final int height = width == 0 ? 0 : rawMap[0].length;
-
-		final IMapCell[][] map = grid.map;
-
-		final EnumSet<RawMapSymbol> rmss = EnumSet.noneOf(RawMapSymbol.class);
-		rmss.add(RawMapSymbol.EMPTY);
-		rmss.add(RawMapSymbol.GRASS);
-
-		final IGridConfiguration config = grid.config;
-
-		final SquidIterator gi = new SquidIterators.VerticalUp(start, width, height);
-		outer: while (gi.hasNext()) {
-			final Coord next = gi.next();
-			if (map[next.x][next.y].isWall()) {
-				/* We found the center of the rack */
-				final Coord[] candidates = new Coord[3];
-				candidates[0] = next;
-				candidates[1] = next.translate(Direction.RIGHT);
-				candidates[2] = next.translate(Direction.LEFT);
-				for (Coord c : candidates) {
-					if (0 <= c.x && c.x < width && 0 <= c.y && c.y < height && map[c.x][c.y].isWall()) {
-						final IMapCell.Wall w = (IMapCell.Wall) map[c.x][c.y];
-						if (!w.isAdjacentTo(rawMap, config, rmss))
-							continue;
-						boolean reachableFromMove = false;
-						for (Direction d : Direction.CARDINALS) {
-							final Coord close = c.translate(d);
-							if (!grid.isInGrid(close) || map[close.x][close.y].isWall())
-								continue;
-							final IMapCell.Stack stack = (IMapCell.Stack) map[close.x][close.y];
-							if (stack.canPutWalker(false, false)) {
-								reachableFromMove = true;
-								break;
-							}
-						}
-						if (!reachableFromMove)
-							continue;
-						if (w.hasLitTorch())
-							/* Remove the torch */
-							w.setTorch(null);
-						final Collection<Item> weapons = iig.getItemsForRack(stable, 1);
-						if (weapons.isEmpty())
-							continue;
-						assert !w.hasItemOnRack();
-						w.replaceItemOnRack(Utils.getFirst(weapons));
-					}
-				}
-				break outer;
-			}
-		}
-	}
-
 	private void placeCorpses(LevelGenerator lg, RNG stable) {
 		final int nbCorpses = lg.getNumberOfCorpses(depth);
 
@@ -1730,105 +1632,6 @@ public class Level<T> implements Serializable {
 
 		if (0 < placeds)
 			Global.logIfDebug(SquidTags.GENERATION, "Placed " + placeds + " corpses", false);
-	}
-
-	/** This method mutes {@link #monstersWalkables} */
-	private void placeChests(RNG stable, int nbChests, ArrayList<Item> items, Set<Coord> pathBetweenStairs) {
-		final Iterator<Item> it = items.iterator();
-
-		final IMapCell[][] sges = grid.map;
-		nextChest: for (int i = 0; i < nbChests; i++) {
-			nextWalkable: for (Coord walkable : stable.getRandomStartIterable(monstersWalkables)) {
-				if (pathBetweenStairs.contains(walkable))
-					/* No good */
-					continue;
-				if (waterPerlinAffectedCells == null) {
-					if (Global.DEBUG)
-						Global.errLog(SquidTags.GENERATION,
-								"Perlin cells must be set before calling 'placeChests'");
-				} else {
-					if (waterPerlinAffectedCells.contains(walkable))
-						/*
-						 * This rules out shallow water, that is perlin
-						 * affected; but also monsters-walkable. This is also
-						 * required for the creation of the Wall below to be
-						 * correct; because shallow water is walkable meaning we
-						 * cast cells to Stackable when we see it.
-						 */
-						continue;
-				}
-
-				int nbWalls = 0;
-				int nbEmpties = 0;
-
-				/* Chests are placed closed to walls */
-				for (Direction d : Direction.CARDINALS) {
-					final Coord c = walkable.translate(d);
-					if (grid.isInGrid(c) && sges[c.x][c.y].isWall()) {
-						for (Direction dir : Direction.values()) {
-							final Coord aroundChest = c.translate(dir);
-							if (grid.isInGrid(aroundChest)) {
-								switch (sges[aroundChest.x][aroundChest.y].getTerrainKind()) {
-								case EMPTY:
-								case GRASS:
-									nbEmpties++;
-									continue;
-								case SHALLOW_WATER:
-									continue;
-								case ALTAR:
-								case BARREL:
-								case CHEST:
-								case DOOR:
-								case FORGE:
-								case STAIR_DOWN:
-								case STAIR_UP:
-									/*
-									 * Do not place chest next to altar, barrel,
-									 * chest, door, forge, or stair.
-									 */
-									continue nextWalkable;
-								case WALL:
-									nbWalls++;
-									continue;
-								case WATER:
-									continue;
-								}
-							}
-						}
-					}
-				}
-
-				if (3 < nbWalls || nbEmpties <= 4) {
-					/* We might block some path */
-					continue;
-				}
-				/* Found a spot */
-				final int x = walkable.x;
-				final int y = walkable.y;
-				monstersWalkables.remove(walkable);
-				rawMap[x][y] = grid.config.getWall();
-				final IMapCell sge = sges[x][y];
-				assert !sge.isWall();
-				final/* @Nullable */Item item;
-				if (it.hasNext()) {
-					if (WhatDepth.triggers(stable, depth)) {
-						item = it.next();
-						it.remove();
-					} else
-						item = null;
-				} else
-					item = null;
-				final IMapCell.Wall novel = new IMapCell.Wall(
-						GridElements.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item),
-						null);
-				grid.set(x, y, novel);
-				chests.add(walkable);
-				Global.logIfDebug(SquidTags.GENERATION, "Placed a chest at " + x + "," + y + " containing "
-						+ (item == null ? "nothing" : item), false);
-				continue nextChest;
-			}
-			Global.log(SquidTags.GENERATION, "Could not place a chest", false);
-		}
 	}
 
 	/**
@@ -1912,10 +1715,8 @@ public class Level<T> implements Serializable {
 						nb -= 1;
 						monstersWalkables.remove(center);
 						rawMap[x][y] = grid.config.getWall();
-						final IMapCell sge = sges[x][y];
-						assert !sge.isWall();
-						final IMapCell.Wall novel = new IMapCell.Wall(
-								GridElements.createAltar(x, y, altar), null);
+						final IMapCell.Wall novel = new IMapCell.Wall(GridElements.createAltar(x, y, altar),
+								null);
 						grid.set(x, y, novel);
 						Global.logIfDebug(SquidTags.GENERATION, "Placed altar: " + aapc, false);
 						altarAffectedPerlinCells.add(aapc);
@@ -2155,8 +1956,16 @@ public class Level<T> implements Serializable {
 		if (redCarpetBG == null || redCarpetBG.isEmpty())
 			/* Cannot do */
 			return;
-		if (!grid.map[x][y].isWall())
+
+		final IMapCell mc = grid.map[x][y];
+		switch (mc.getKind()) {
+		case STACKABLE:
 			backgroundColors[x][y] = detail.getRandomElement(redCarpetBG);
+			return;
+		case WALL:
+			return;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	/**
@@ -2291,8 +2100,8 @@ public class Level<T> implements Serializable {
 		 * @param stable
 		 * @param depth
 		 * @return {@code true} at 66% probability if the depth is
-		 *         {@link WhatDepth#EARLY}, at 33% if the depth is
-		 *         {@link WhatDepth#MIDDLE}, at 16% if depth is
+		 *         {@link WhatDepth#EARLY}, at 50% if the depth is
+		 *         {@link WhatDepth#MIDDLE}, at 33% if depth is
 		 *         {@link WhatDepth#LATE}.
 		 */
 		public static boolean triggers(RNG stable, int depth) {
@@ -2300,9 +2109,9 @@ public class Level<T> implements Serializable {
 			case EARLY:
 				return stable.nextInt(101) <= 66;
 			case LATE:
-				return stable.nextInt(101) <= 33;
+				return stable.nextInt(101) <= 50;
 			case MIDDLE:
-				return stable.nextInt(101) <= 16;
+				return stable.nextInt(101) <= 33;
 			}
 			throw Utils.newUnmatchedISE(of(depth));
 		}

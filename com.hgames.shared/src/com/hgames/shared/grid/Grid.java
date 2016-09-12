@@ -144,8 +144,7 @@ public class Grid implements Serializable {
 			for (int y = 0; y < height; y++) {
 				if (map[x][y] == null) {
 					final int colorIdx = detail.nextInt(szwc);
-					map[x][y] = new IMapCell.Wall(GridElements.createWall(wall, x, y, colorIdx),
-							null);
+					map[x][y] = new IMapCell.Wall(GridElements.createWall(wall, x, y, colorIdx), null);
 				}
 			}
 		}
@@ -160,8 +159,8 @@ public class Grid implements Serializable {
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
-				final IMapCell sge = map[x][y];
-				switch (sge.getTerrainKind()) {
+				final IMapCell mc = map[x][y];
+				switch (mc.getTerrainKind()) {
 				case ALTAR:
 				case BARREL:
 				case CHEST:
@@ -181,9 +180,8 @@ public class Grid implements Serializable {
 					binaryResistanceMap[x][y] = 1.0;
 					break;
 				}
-				lightResistanceMap[x][y] = computeLightResistance(x, y, sge);
-				if (sge.isWall())
-					aStarSearchMap[x][y] = -1.0;
+				lightResistanceMap[x][y] = computeLightResistance(x, y, mc);
+				aStarSearchMap[x][y] = initAStarSearchCell(mc);
 			}
 		}
 	}
@@ -212,7 +210,7 @@ public class Grid implements Serializable {
 	 * @param d
 	 * @return Whether move {@code d} from {@code (x,y)} is possible. If
 	 *         {@code d} is {@link Direction#UP_LEFT}, this checks whether
-	 *         x+Direction.UP and x+Direciton.RIGHT are walkables.
+	 *         x+Direction.UP and x+Direction.RIGHT are walkables.
 	 * 
 	 *         If {@code null} is returned, this means the move is possible.
 	 *         Otherwise the blocking direction is returned.
@@ -221,15 +219,13 @@ public class Grid implements Serializable {
 		assert d.isDiagonal();
 		final Direction must1 = d.hasDown() ? Direction.DOWN : Direction.UP;
 		final Coord check1 = Coord.get(x + must1.deltaX, y + must1.deltaY);
-		if (Grids.isInGrid(map, check1) && !map[check1.x][check1.y].isWall()) {
-			final Direction must2 = d.hasLeft() ? Direction.LEFT : Direction.RIGHT;
-			final Coord check2 = Coord.get(x + must2.deltaX, y + must2.deltaY);
-			if (Grids.isInGrid(map, check2) && !map[check2.x][check2.y].isWall())
-				return null;
-			else
-				return must2;
-		} else
+		if (staticallyBlocksDiagonalMove(check1))
 			return must1;
+		final Direction must2 = d.hasLeft() ? Direction.LEFT : Direction.RIGHT;
+		final Coord check2 = Coord.get(x + must2.deltaX, y + must2.deltaY);
+		if (staticallyBlocksDiagonalMove(check2))
+			return must2;
+		return null;
 	}
 
 	/**
@@ -272,9 +268,9 @@ public class Grid implements Serializable {
 				+ sge.getAllGridElements() + ") at (" + x + "," + y
 				+ "), but the element itself isn't at this position";
 		map[x][y] = sge;
-		binaryResistanceMap[x][y] = sge.isWall() ? 1.0 : 0.0;
+		binaryResistanceMap[x][y] = initBinaryResistance(sge);
 		lightResistanceMap[x][y] = computeLightResistance(x, y, sge);
-		aStarSearchMap[x][y] = sge.isWall() ? -1.0 : 0.0;
+		aStarSearchMap[x][y] = initAStarSearchCell(sge);
 	}
 
 	/**
@@ -384,19 +380,19 @@ public class Grid implements Serializable {
 	 *            {@link IAnimateElement#toCoord()}.
 	 */
 	public void remove(IAnimateElement ae, boolean kill, /* @Nullable */Coord c) {
-		final int x;
-		final int y;
-		if (c == null) {
-			x = ae.getX();
-			y = ae.getY();
-		} else {
-			x = c.x;
-			y = c.y;
-		}
+		final int x = c == null ? ae.getX() : c.x;
+		final int y = c == null ? ae.getY() : c.y;
 
-		final IMapCell sge = map[x][y];
-		assert !sge.isWall();
-		map[x][y] = ((IMapCell.Stack) sge).remove(ae, kill);
+		final IMapCell mc = map[x][y];
+		switch (mc.getKind()) {
+		case STACKABLE:
+			map[x][y] = ((IMapCell.Stack) mc).remove(ae, kill);
+			return;
+		case WALL:
+			assert false;
+			return;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	public void destroy(DestroyKind what, int x, int y) {
@@ -414,7 +410,6 @@ public class Grid implements Serializable {
 				doors.remove(Coord.get(x, y));
 			return;
 		case WALL:
-			assert now.isWall();
 			/* This creates an empty stack */
 			final IMapCell.Stack novel = new IMapCell.Stack(StackTerrain.GRAVAS);
 			set(x, y, novel);
@@ -532,6 +527,20 @@ public class Grid implements Serializable {
 		return result;
 	}
 
+	private boolean staticallyBlocksDiagonalMove(Coord c) {
+		if (Grids.isInGrid(map, c)) {
+			final IMapCell mc = map[c.x][c.y];
+			switch (mc.getKind()) {
+			case STACKABLE:
+				return false;
+			case WALL:
+				return true;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		} else
+			return true;
+	}
+
 	private boolean allAtXY(int x, int y, Collection<IGridElement> allElements) {
 		for (IGridElement ge : allElements) {
 			if (ge.getX() != x || ge.getY() != y)
@@ -543,6 +552,26 @@ public class Grid implements Serializable {
 	@Override
 	public String toString() {
 		return Grids.printc(project());
+	}
+
+	private static double initBinaryResistance(IMapCell mc) {
+		switch (mc.getKind()) {
+		case STACKABLE:
+			return 0.0;
+		case WALL:
+			return 1.0;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	private static double initAStarSearchCell(IMapCell mc) {
+		switch (mc.getKind()) {
+		case STACKABLE:
+			return 0.0;
+		case WALL:
+			return -1.0;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 }
