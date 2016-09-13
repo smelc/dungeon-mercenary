@@ -215,8 +215,7 @@ class ContactSpecialAttackSolver<T> {
 			case STACKABLE:
 				final IMapCell.Stack stack = (IMapCell.Stack) sge;
 				final IAnimateElement walker = stack.getWalker();
-				final IAnimateElement rider = stack.getRider();
-				if (walker == null && rider == null) {
+				if (walker == null) {
 					if (fill)
 						result.add(toPush);
 					firstFree = destination;
@@ -224,7 +223,7 @@ class ContactSpecialAttackSolver<T> {
 				} else {
 					if (fill)
 						result.add(toPush);
-					toPush = walker == null ? rider : walker;
+					toPush = walker;
 					continue search;
 				}
 			case WALL:
@@ -243,7 +242,7 @@ class ContactSpecialAttackSolver<T> {
 		switch (sge.getKind()) {
 		case STACKABLE:
 			final IMapCell.Stack stack = (IMapCell.Stack) sge;
-			if (stack.getWalker() != null || stack.getRider() != null)
+			if (stack.getWalker() != null)
 				return null;
 			else
 				return result;

@@ -446,7 +446,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 						if (done) {
 							final IMapCell.Stack stack = (IMapCell.Stack) current.grid.map[dest.x][dest.y];
 							assert stack.getOnFloor() == item;
-							current.grid.set(dest.x, dest.y, stack.remove(false, false, false, true, false));
+							current.grid.set(dest.x, dest.y, stack.remove(false, true, false));
 							flyToInventory(current, dest, item);
 						}
 					}
@@ -956,11 +956,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				final IMapCell.Stack stack = (IMapCell.Stack) sge;
 				final IAnimateElement walker = stack.getWalker();
 				if (walker != null && walker != player) {
-					list.add(walker);
-					continue;
-				}
-				final IAnimateElement rider = stack.getRider();
-				if (rider != null && rider != player) {
 					list.add(walker);
 					continue;
 				}

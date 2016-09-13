@@ -176,7 +176,6 @@ public class StepEffect implements Serializable {
 				case STACKABLE:
 					final IMapCell.Stack nearbyStack = (IMapCell.Stack) nearbySge;
 					handlePossibleWaking(game, ae, nearbyStack.getWalker());
-					handlePossibleWaking(game, ae, nearbyStack.getRider());
 					continue;
 				}
 			}

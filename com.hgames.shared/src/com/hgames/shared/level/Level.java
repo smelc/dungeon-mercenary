@@ -766,7 +766,7 @@ public class Level<T> implements Serializable {
 		switch (sge.getKind()) {
 		case STACKABLE:
 			final IMapCell.Stack stack = (IMapCell.Stack) sge;
-			if (stack.getWalker() != null || stack.getRider() != null)
+			if (stack.getWalker() != null)
 				return true;
 			final IDoorStatus ids = stack.getDoorStatus();
 			if (ids != null && ids.requiresKey())
@@ -1622,7 +1622,7 @@ public class Level<T> implements Serializable {
 				 * Required because the monster factory return monsters at (0,0)
 				 */
 				m.setXY(c.x, c.y);
-				grid.set(c.x, c.y, stack.add(null, null, null, null, m));
+				grid.set(c.x, c.y, stack.add(null, null, m));
 				placeds++;
 				i++;
 				continue nextCorpse;
@@ -1924,7 +1924,7 @@ public class Level<T> implements Serializable {
 			final IMapCell.Stack stack = (IMapCell.Stack) g.map[p.x][p.y];
 			final IMapCell novel;
 			if (engraved)
-				novel = stack.add(null, null, null, null, e);
+				novel = stack.add(null, null, e);
 			else
 				novel = stack.addWalkerOrRider(e);
 			g.set(p.x, p.y, novel);

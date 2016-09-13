@@ -312,7 +312,6 @@ public class Grid implements Serializable {
 			}
 			dest = (IMapCell.Stack) dest_;
 		}
-		final IAnimateElement destWalker = dest.getWalker();
 
 		final IAnimateElement srcWalker = src.getWalker();
 		if (srcWalker == null) {
@@ -326,32 +325,11 @@ public class Grid implements Serializable {
 		final IMapCell newSrc;
 		final IMapCell.Stack newDest;
 
-		if (srcRider == null) {
-			assert srcWalker == ge;
-			/* Remove walker */
-			newSrc = src.remove(false, true, false, false);
-			/* Add walker */
-			newDest = dest.add(null, srcWalker, null, null);
-		} else {
-			if (ge == srcRider) {
-				/* 'ge' is dismounting */
-				newSrc = src.remove(true, false, false, false);
-				if (dest.getRider() != null)
-					throw new IllegalStateException(
-							"Cannot move a player/monster to a location with a rider");
-				final IAnimateElement destRider = destWalker == null ? null : ge;
-				final IAnimateElement newDestWalker = destWalker == null ? ge : null;
-				newDest = dest.add(null, newDestWalker, destRider, null, null);
-			} else {
-				assert ge == srcWalker;
-				/*
-				 * 'ge' is the walker, if there's something riding it, it moves
-				 * too
-				 */
-				newSrc = src.remove(false, srcRider != null, true, false, false);
-				newDest = dest.add(null, srcRider, ge, null, null);
-			}
-		}
+		assert srcWalker == ge;
+		/* Remove walker */
+		newSrc = src.remove(true, false, false);
+		/* Add walker */
+		newDest = dest.add(srcWalker, null, null);
 
 		/* Do the changes */
 		map[xsrc][ysrc] = newSrc;
@@ -359,7 +337,7 @@ public class Grid implements Serializable {
 
 		ge.setXY(xdest, ydest);
 
-		assert newDest.getWalker() == ge || newDest.getRider() == ge;
+		assert newDest.getWalker() == ge;
 
 		map[xdest][ydest] = newDest;
 		lightResistanceMap[xdest][ydest] = computeLightResistance(xdest, ydest, newDest);

@@ -767,13 +767,6 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 						crashedInto = stack.getWalker();
 						break loop;
 					}
-					if (stack.getRider() != null) {
-						/*
-						 * Should not happen, because walker should not be null
-						 */
-						crashedInto = stack.getRider();
-						break loop;
-					}
 					cur = next;
 					effectiveFlyingDistance++;
 					continue;
@@ -932,12 +925,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 				if (walker == null || walker == attacked)
 					/* Nothing, or the target of the initial blow */
 					continue;
-				final IAnimateElement rider = stack.getRider();
-				if (rider == attacked)
-					continue;
-				/* Attack rider if there's a choice */
-				final IAnimateElement toAttack = rider == null ? walker : rider;
-				/* Holds because we ruled out 'walker == null' above */
+				final IAnimateElement toAttack = walker;
 				assert toAttack != null;
 				assert toAttack != attacked;
 				/* Giving 'false' avoids infinite recursion */

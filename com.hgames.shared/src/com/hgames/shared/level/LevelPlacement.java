@@ -401,7 +401,6 @@ public class LevelPlacement {
 			final IMapCell.Stack stack = (IMapCell.Stack) sge;
 			if (stack.getOnFloor() != null)
 				return false;
-			assert stack.getRider() == null;
 			assert stack.getWalker() == null;
 			/*
 			 * stack.getBelowFloor() can be non-null because corpses are placed
@@ -580,8 +579,6 @@ public class LevelPlacement {
 			if (stack.getDoorStatus().isDoor())
 				return false;
 			if (stack.getWalker() != null)
-				return false;
-			if (stack.getRider() != null)
 				return false;
 			if (stack.getOnFloor() != null)
 				return false;
@@ -1057,7 +1054,7 @@ public class LevelPlacement {
 		case GRASS:
 			final IMapCell.Stack stack = (IMapCell.Stack) sge;
 			if (stack.getOnFloor() == null) {
-				final IMapCell.Stack novel = stack.add(null, null, null, item, null);
+				final IMapCell.Stack novel = stack.add(null, item, null);
 				level.grid.set(c.x, c.y, novel);
 				Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c, false);
 				return true;

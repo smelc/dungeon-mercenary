@@ -180,9 +180,6 @@ public class PrePlayerTurn<T> {
 				final IAnimateElement walker = stack.getWalker();
 				if (inDangerOfMonster(player, walker))
 					return true;
-				final IAnimateElement rider = stack.getRider();
-				if (inDangerOfMonster(player, rider))
-					return true;
 				continue;
 			case WALL:
 				continue;
@@ -335,7 +332,7 @@ public class PrePlayerTurn<T> {
 			switch (sge.getKind()) {
 			case STACKABLE:
 				final IMapCell.Stack stack = (IMapCell.Stack) sge;
-				if (stack.getWalker() != null || stack.getRider() != null)
+				if (stack.getWalker() != null)
 					return null;
 				roll++;
 				continue;

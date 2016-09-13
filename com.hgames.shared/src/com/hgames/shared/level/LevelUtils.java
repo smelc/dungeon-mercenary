@@ -62,9 +62,6 @@ public class LevelUtils {
 				switch (sge.getKind()) {
 				case STACKABLE:
 					final IMapCell.Stack stack = (IMapCell.Stack) sge;
-					final IAnimateElement rider = stack.getRider();
-					if (rider != null)
-						return rider;
 					final IAnimateElement walker = stack.getWalker();
 					if (walker != null)
 						return walker;
@@ -169,7 +166,6 @@ public class LevelUtils {
 				case STACKABLE:
 					final Stack stack = (Stack) sge;
 					cachesAreCorrect0(stack.getWalker(), monsters, teamToCoords);
-					cachesAreCorrect0(stack.getRider(), monsters, teamToCoords);
 					continue;
 				case WALL:
 					continue;
@@ -285,11 +281,9 @@ public class LevelUtils {
 		switch (sge.getKind()) {
 		case STACKABLE:
 			final IMapCell.Stack stack = (IMapCell.Stack) sge;
-			final IAnimateElement rider = stack.getRider();
 			final IAnimateElement walker = stack.getWalker();
-			final boolean rninja = rider != null && IAnimateElement.Util.isHidden(rider);
 			final boolean wninja = walker != null && IAnimateElement.Util.isHidden(walker);
-			return rninja && wninja;
+			return wninja;
 		case WALL:
 			assert false;
 			return false;

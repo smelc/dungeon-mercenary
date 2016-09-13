@@ -179,12 +179,6 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 					if (!walker.isPlayer() && walker.getMonsterKind().isDragon())
 						/* Not hitting a fellow */
 						return false;
-					final IAnimateElement rider = stack.getRider();
-					if (rider == null)
-						continue;
-					if (!rider.isPlayer() && rider.getMonsterKind().isDragon())
-						/* Not hitting a fellow */
-						return false;
 					continue;
 				}
 				throw Utils.newUnmatchedISE(sge.getKind());

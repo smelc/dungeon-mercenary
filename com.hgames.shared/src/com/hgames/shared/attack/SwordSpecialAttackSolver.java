@@ -46,14 +46,11 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 			final Team attackerTeam = attacker.getTeam();
 			final IMapCell.Stack stack = (IMapCell.Stack) sge;
 			final IAnimateElement walker = stack.getWalker();
-			final IAnimateElement rider = stack.getRider();
-			if ((walker == null || !walker.getTeam().adversaries(attackerTeam))
-					&& (rider == null || !rider.getTeam().adversaries(attackerTeam)))
+			if (walker == null || !walker.getTeam().adversaries(attackerTeam))
 				return null;
 			else
 				/* Can perform special attack */
-				return new SwordSpecialAttackSolver<T>(game, attacker, walker == null ? rider : walker,
-						moption);
+				return new SwordSpecialAttackSolver<T>(game, attacker, walker, moption);
 		case WALL:
 			return null;
 		}
