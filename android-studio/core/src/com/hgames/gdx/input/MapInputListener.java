@@ -124,8 +124,8 @@ public class MapInputListener extends InputListener {
 
 		if (Global.DEBUG) {
 			switch (l.grid.map[x][y].getKind()) {
-			case STACKABLE:
-				final IMapCell.Stack stack = (IMapCell.Stack) l.grid.map[x][y];
+			case FLOOR:
+				final IMapCell.Floor stack = (IMapCell.Floor) l.grid.map[x][y];
 				final IAnimateElement ae = stack.getWalker();
 				if (ae != null)
 					game.writeInInfoPanel(ae.toString(), null);

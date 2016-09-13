@@ -287,30 +287,30 @@ public class Grid implements Serializable {
 		final int xdest = cdest.x;
 		final int ydest = cdest.y;
 
-		final IMapCell.Stack src;
+		final IMapCell.Floor src;
 		{
 			final IMapCell src_ = map[xsrc][ysrc];
 			switch (src_.getKind()) {
-			case STACKABLE:
+			case FLOOR:
 				break;
 			case WALL:
 				Global.log(Tags.GAME, "Trying to move an animate element from a wall!", true);
 				return false;
 			}
-			src = (IMapCell.Stack) src_;
+			src = (IMapCell.Floor) src_;
 		}
 
-		final IMapCell.Stack dest;
+		final IMapCell.Floor dest;
 		{
 			final IMapCell dest_ = map[xdest][ydest];
 			switch (dest_.getKind()) {
-			case STACKABLE:
+			case FLOOR:
 				break;
 			case WALL:
 				Global.log(Tags.GAME, "Trying to move an animate element into a wall!", true);
 				return false;
 			}
-			dest = (IMapCell.Stack) dest_;
+			dest = (IMapCell.Floor) dest_;
 		}
 
 		final IAnimateElement srcWalker = src.getWalker();
@@ -323,7 +323,7 @@ public class Grid implements Serializable {
 		assert srcWalker != null : "Invalid move: " + ge + " isn't at " + ge.toCoord();
 
 		final IMapCell newSrc;
-		final IMapCell.Stack newDest;
+		final IMapCell.Floor newDest;
 
 		assert srcWalker == ge;
 		/* Remove walker */
@@ -361,8 +361,8 @@ public class Grid implements Serializable {
 
 		final IMapCell mc = map[x][y];
 		switch (mc.getKind()) {
-		case STACKABLE:
-			map[x][y] = ((IMapCell.Stack) mc).remove(ae, kill);
+		case FLOOR:
+			map[x][y] = ((IMapCell.Floor) mc).remove(ae, kill);
 			return;
 		case WALL:
 			assert false;
@@ -376,7 +376,7 @@ public class Grid implements Serializable {
 		final IMapCell now = map[x][y];
 		switch (what) {
 		case DOOR:
-			final IMapCell.Stack now_ = (IMapCell.Stack) now;
+			final IMapCell.Floor now_ = (IMapCell.Floor) now;
 			final IDoorStatus ids = now_.getDoorStatus();
 			assert ids.isDoor();
 			now_.setDoorStatus(IDoorStatus.Impl.NO_DOOR);
@@ -387,7 +387,7 @@ public class Grid implements Serializable {
 			return;
 		case WALL:
 			/* This creates an empty stack */
-			final IMapCell.Stack novel = new IMapCell.Stack(StackTerrain.GRAVAS);
+			final IMapCell.Floor novel = new IMapCell.Floor(StackTerrain.GRAVAS);
 			set(x, y, novel);
 			return;
 		}
@@ -507,7 +507,7 @@ public class Grid implements Serializable {
 		if (Grids.isInGrid(map, c)) {
 			final IMapCell mc = map[c.x][c.y];
 			switch (mc.getKind()) {
-			case STACKABLE:
+			case FLOOR:
 				return false;
 			case WALL:
 				return true;
@@ -532,7 +532,7 @@ public class Grid implements Serializable {
 
 	private static double initBinaryResistance(IMapCell mc) {
 		switch (mc.getKind()) {
-		case STACKABLE:
+		case FLOOR:
 			return 0.0;
 		case WALL:
 			return 1.0;
@@ -542,7 +542,7 @@ public class Grid implements Serializable {
 
 	private static double initAStarSearchCell(IMapCell mc) {
 		switch (mc.getKind()) {
-		case STACKABLE:
+		case FLOOR:
 			return 0.0;
 		case WALL:
 			return -1.0;

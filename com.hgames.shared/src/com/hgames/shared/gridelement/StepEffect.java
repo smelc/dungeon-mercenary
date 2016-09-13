@@ -67,14 +67,14 @@ public class StepEffect implements Serializable {
 			/* Holds, because an element cannot be on a wall */
 			assert false;
 			return;
-		case STACKABLE:
+		case FLOOR:
 			break;
 		}
 
-		final IMapCell.Stack stack = (IMapCell.Stack) sge;
+		final IMapCell.Floor stack = (IMapCell.Floor) sge;
 		{
 			final Coord cnow = ae.toCoord();
-			final IMapCell.Stack now = (IMapCell.Stack) map[cnow.x][cnow.y];
+			final IMapCell.Floor now = (IMapCell.Floor) map[cnow.x][cnow.y];
 			final StackTerrain nlop = now.getLiquidOrPlant();
 			if (player) {
 				onShallowWaterBefore = nlop != null && nlop.kind == Kind.SHALLOW_WATER;
@@ -142,14 +142,14 @@ public class StepEffect implements Serializable {
 		final IMapCell[][] map = level.grid.map;
 		final IMapCell sge = map[cdest.x][cdest.y];
 		switch (sge.getKind()) {
-		case STACKABLE:
+		case FLOOR:
 			break;
 		case WALL:
 			/* Because cannot step on a wall */
 			assert false;
 			return;
 		}
-		final IMapCell.Stack stack = (IMapCell.Stack) sge;
+		final IMapCell.Floor stack = (IMapCell.Floor) sge;
 
 		/* Count stepping on grass, if any */
 		stack.stepedOn();
@@ -173,8 +173,8 @@ public class StepEffect implements Serializable {
 				switch (nearbySge.getKind()) {
 				case WALL:
 					continue;
-				case STACKABLE:
-					final IMapCell.Stack nearbyStack = (IMapCell.Stack) nearbySge;
+				case FLOOR:
+					final IMapCell.Floor nearbyStack = (IMapCell.Floor) nearbySge;
 					handlePossibleWaking(game, ae, nearbyStack.getWalker());
 					continue;
 				}
@@ -316,8 +316,8 @@ public class StepEffect implements Serializable {
 				continue;
 			final IMapCell sge = level.grid.map[c_.x][c_.y];
 			switch (sge.getKind()) {
-			case STACKABLE:
-				final IMapCell.Stack stack = (IMapCell.Stack) sge;
+			case FLOOR:
+				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				final StackTerrain st = stack.getLiquidOrPlant();
 				if (st != null && st.kind == Kind.TOMB)
 					return true;
@@ -342,8 +342,8 @@ public class StepEffect implements Serializable {
 			boolean dryRun) {
 		final IMapCell sge = level.grid.map[c.x][c.y];
 		switch (sge.getKind()) {
-		case STACKABLE:
-			final IMapCell.Stack stack = (IMapCell.Stack) level.grid.map[c.x][c.y];
+		case FLOOR:
+			final IMapCell.Floor stack = (IMapCell.Floor) level.grid.map[c.x][c.y];
 			final IAnimateElement below = stack.getBelowFloor();
 			if (below == null || below.isDead())
 				return false;

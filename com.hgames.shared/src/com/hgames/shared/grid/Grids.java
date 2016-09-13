@@ -186,7 +186,7 @@ public class Grids {
 			for (int y = 0; y < height; y++) {
 				final IMapCell mc = map[x][y];
 				switch (mc.getKind()) {
-				case STACKABLE:
+				case FLOOR:
 					continue;
 				case WALL:
 					final IMapCell.Wall w = (IMapCell.Wall) mc;

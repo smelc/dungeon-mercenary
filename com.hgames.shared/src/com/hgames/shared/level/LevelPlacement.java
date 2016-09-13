@@ -91,7 +91,7 @@ public class LevelPlacement {
 			final Coord next = gi.next();
 			final IMapCell mc = map[next.x][next.y];
 			switch (mc.getKind()) {
-			case STACKABLE:
+			case FLOOR:
 				continue;
 			case WALL:
 				/* We found the center of the (candidate) rack */
@@ -120,7 +120,7 @@ public class LevelPlacement {
 
 		final IMapCell mc = level.grid.map[c.x][c.y];
 		switch (mc.getKind()) {
-		case STACKABLE:
+		case FLOOR:
 			return false;
 		case WALL:
 			final IMapCell.Wall w = (IMapCell.Wall) level.grid.map[c.x][c.y];
@@ -397,8 +397,8 @@ public class LevelPlacement {
 			return false;
 		final IMapCell sge = level.grid.map[c.x][c.y];
 		switch (sge.getKind()) {
-		case STACKABLE:
-			final IMapCell.Stack stack = (IMapCell.Stack) sge;
+		case FLOOR:
+			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			if (stack.getOnFloor() != null)
 				return false;
 			assert stack.getWalker() == null;
@@ -479,7 +479,7 @@ public class LevelPlacement {
 			}
 
 			switch (sge.getKind()) {
-			case STACKABLE:
+			case FLOOR:
 				continue;
 			case WALL:
 				final Wall wall = (Wall) sge;
@@ -574,8 +574,8 @@ public class LevelPlacement {
 			return false;
 		final IMapCell sge = map[x][y];
 		switch (sge.getKind()) {
-		case STACKABLE:
-			final IMapCell.Stack stack = (IMapCell.Stack) sge;
+		case FLOOR:
+			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			if (stack.getDoorStatus().isDoor())
 				return false;
 			if (stack.getWalker() != null)
@@ -618,7 +618,7 @@ public class LevelPlacement {
 	private boolean placeFire(int x, int y) {
 		if (canPutFire(x, y)) {
 			final IMapCell sge = level.grid.map[x][y];
-			final IMapCell.Stack stack = (IMapCell.Stack) sge;
+			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			stack.turnFire(true);
 			return true;
 		} else
@@ -855,7 +855,7 @@ public class LevelPlacement {
 		nextMonster: while (0 < remaining) {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
 				/* Valid cast, because grass cannot be on a wall */
-				final IMapCell.Stack s = (IMapCell.Stack) level.grid.map[c.x][c.y];
+				final IMapCell.Floor s = (IMapCell.Floor) level.grid.map[c.x][c.y];
 				if (s.canPutWalker(false, true)) {
 					final IAnimateElement fresh = mf.createMonster(MKind.SKELETON);
 					/*
@@ -892,7 +892,7 @@ public class LevelPlacement {
 
 		nextTomb: while (0 < nbTombs) {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
-				final IMapCell.Stack s = (IMapCell.Stack) level.grid.map[c.x][c.y];
+				final IMapCell.Floor s = (IMapCell.Floor) level.grid.map[c.x][c.y];
 				assert s.getStackTerrainKind() == Kind.GRASS;
 				/* 'true' or 'false' should not matter */
 				if (Utils.isAdjacent(tombs, c.x, c.y, true) == null) {
@@ -941,8 +941,8 @@ public class LevelPlacement {
 				continue;
 			final IMapCell mc = level.grid.map[close.x][close.y];
 			switch (mc.getKind()) {
-			case STACKABLE:
-				final IMapCell.Stack stack = (IMapCell.Stack) mc;
+			case FLOOR:
+				final IMapCell.Floor stack = (IMapCell.Floor) mc;
 				if (stack.canPutWalker(false, false))
 					return true;
 				continue;
@@ -1052,9 +1052,9 @@ public class LevelPlacement {
 			return false;
 		case EMPTY:
 		case GRASS:
-			final IMapCell.Stack stack = (IMapCell.Stack) sge;
+			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			if (stack.getOnFloor() == null) {
-				final IMapCell.Stack novel = stack.add(null, item, null);
+				final IMapCell.Floor novel = stack.add(null, item, null);
 				level.grid.set(c.x, c.y, novel);
 				Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c, false);
 				return true;

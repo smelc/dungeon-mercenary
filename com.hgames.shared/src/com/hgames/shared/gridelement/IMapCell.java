@@ -97,25 +97,24 @@ public interface IMapCell extends Serializable {
 	 * @author smelC
 	 */
 	public static enum Kind {
-		/* FIXME CH RENAME ME */
-		WALL, STACKABLE;
+		WALL, FLOOR;
 	}
 
 	/**
 	 * @author smelC
 	 */
 	public static enum AllTerrainKind {
-		/** Guarantees that this is a {@link Stack} */
+		/** Guarantees that this is a {@link Floor} */
 		BARREL,
-		/** Guarantees that this is a {@link Stack} */
+		/** Guarantees that this is a {@link Floor} */
 		EMPTY,
-		/** Guarantees that this is a {@link Stack} */
+		/** Guarantees that this is a {@link Floor} */
 		DOOR,
-		/** Guarantees that this is a {@link Stack} */
+		/** Guarantees that this is a {@link Floor} */
 		GRASS,
-		/** Guarantees that this is a {@link Stack} */
+		/** Guarantees that this is a {@link Floor} */
 		WATER,
-		/** Guarantees that this is a {@link Stack} */
+		/** Guarantees that this is a {@link Floor} */
 		SHALLOW_WATER,
 		/** Guarantees that this is a {@link Wall} */
 		WALL,
@@ -169,7 +168,7 @@ public interface IMapCell extends Serializable {
 	/**
 	 * @author smelC
 	 */
-	public final class Stack extends Skeleton implements IMapCell {
+	public final class Floor extends Skeleton implements IMapCell {
 
 		/** Whether this is a door. */
 		protected IDoorStatus doorStatus;
@@ -191,7 +190,7 @@ public interface IMapCell extends Serializable {
 		/**
 		 * An instance containing nothing, that hasn't been seen by any team.
 		 */
-		public Stack(IDoorStatus ids) {
+		public Floor(IDoorStatus ids) {
 			this(null, null, null, null, ids, null);
 		}
 
@@ -199,7 +198,7 @@ public interface IMapCell extends Serializable {
 		 * An instance with some liquid, that hasn't been seen by any team, and
 		 * isn't a door.
 		 */
-		public Stack(StackTerrain lop) {
+		public Floor(StackTerrain lop) {
 			this(null, null, null, lop, IDoorStatus.Impl.NO_DOOR, null);
 		}
 
@@ -212,7 +211,7 @@ public interface IMapCell extends Serializable {
 		 * @param lop
 		 *            The liquid/plant filling this cell.
 		 */
-		private Stack(/* @Nullable */IAnimateElement walking, /* @Nullable */ ItemOrTrap onFloor,
+		private Floor(/* @Nullable */IAnimateElement walking, /* @Nullable */ ItemOrTrap onFloor,
 				/* @Nullable */IAnimateElement below, /* @Nullable */StackTerrain lop, IDoorStatus ids,
 				/* @Nullable */ FireStatus fs) {
 			this.doorStatus = ids;
@@ -313,11 +312,11 @@ public interface IMapCell extends Serializable {
 		 *         rider if there's a walker, else as a walker.
 		 */
 		public IMapCell addWalkerOrRider(IAnimateElement e) {
-			final IMapCell.Stack result;
+			final IMapCell.Floor result;
 			assert !e.isDead() : "Adding a dead element as a walker or rider";
 			if (walker == null)
 				/* Add 'e' as walker */
-				result = new Stack(e, onFloor, below, lop, doorStatus, fireStatus);
+				result = new Floor(e, onFloor, below, lop, doorStatus, fireStatus);
 			else
 				throw new IllegalStateException("Trying to set two animates on the same location");
 			/* Copy content */
@@ -333,7 +332,7 @@ public interface IMapCell extends Serializable {
 		 * @param below
 		 * @return A variant of {@code this} where stuff has been added.
 		 */
-		public IMapCell.Stack add(IAnimateElement walker, ItemOrTrap onFloor, IAnimateElement below) {
+		public IMapCell.Floor add(IAnimateElement walker, ItemOrTrap onFloor, IAnimateElement below) {
 			final IAnimateElement w;
 			final ItemOrTrap o;
 			final IAnimateElement b;
@@ -370,7 +369,7 @@ public interface IMapCell extends Serializable {
 				b = below;
 			}
 
-			final IMapCell.Stack result = new Stack(w, o, b, lop, doorStatus, fireStatus);
+			final IMapCell.Floor result = new Floor(w, o, b, lop, doorStatus, fireStatus);
 			/* Copy content */
 			result.seenByPlayer |= seenByPlayer;
 			result.setBloodSpatterLevel(bloodSpatter);
@@ -387,8 +386,8 @@ public interface IMapCell extends Serializable {
 		 *            Whether to remove {@link #getBelowFloor()}.
 		 * @return A variant of {@code this} where elements have been removed.
 		 */
-		public IMapCell.Stack remove(boolean walker, boolean onFloor, boolean belowFloor) {
-			final IMapCell.Stack result = new Stack(walker ? null : this.walker,
+		public IMapCell.Floor remove(boolean walker, boolean onFloor, boolean belowFloor) {
+			final IMapCell.Floor result = new Floor(walker ? null : this.walker,
 					onFloor ? null : this.onFloor, belowFloor ? null : this.below, lop, doorStatus,
 					fireStatus);
 			/* Copy content */
@@ -405,11 +404,11 @@ public interface IMapCell extends Serializable {
 		 *            {@code true} if {@code ae} is being killed.
 		 * @return The variant of {@code this}.
 		 */
-		public IMapCell.Stack remove(IAnimateElement ae, boolean kill) {
+		public IMapCell.Floor remove(IAnimateElement ae, boolean kill) {
 			assert ae == walker;
 			final boolean canBeEntombed = below == null;
 
-			final IMapCell.Stack result = remove(true, false, false);
+			final IMapCell.Floor result = remove(true, false, false);
 
 			return (canBeEntombed && kill) ? result.add(null, null, ae) : result;
 		}
@@ -597,7 +596,7 @@ public interface IMapCell extends Serializable {
 
 		@Override
 		public final Kind getKind() {
-			return Kind.STACKABLE;
+			return Kind.FLOOR;
 		}
 
 		/* Must be coherent with LevelUtils::acceptsBarrel */

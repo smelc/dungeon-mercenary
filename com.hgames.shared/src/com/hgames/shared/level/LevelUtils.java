@@ -12,7 +12,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.gridelement.IMapCell.Stack;
+import com.hgames.shared.gridelement.IMapCell.Floor;
 import com.hgames.shared.team.Team;
 
 import squidpony.squidgrid.Direction;
@@ -60,8 +60,8 @@ public class LevelUtils {
 			if (level.grid.isInGrid(atMinDistance)) {
 				final IMapCell sge = level.grid.map[atMinDistance.x][atMinDistance.y];
 				switch (sge.getKind()) {
-				case STACKABLE:
-					final IMapCell.Stack stack = (IMapCell.Stack) sge;
+				case FLOOR:
+					final IMapCell.Floor stack = (IMapCell.Floor) sge;
 					final IAnimateElement walker = stack.getWalker();
 					if (walker != null)
 						return walker;
@@ -109,8 +109,8 @@ public class LevelUtils {
 	/* Must be coherent with Stack::getTerrainKind */
 	public static boolean acceptsBarrel(IMapCell sge) {
 		switch (sge.getKind()) {
-		case STACKABLE:
-			final IMapCell.Stack stack = (IMapCell.Stack) sge;
+		case FLOOR:
+			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			switch (stack.getTerrainKind()) {
 			case EMPTY:
 			case GRASS:
@@ -163,8 +163,8 @@ public class LevelUtils {
 			for (int y = 0; y < height; y++) {
 				final IMapCell sge = level.grid.map[x][y];
 				switch (sge.getKind()) {
-				case STACKABLE:
-					final Stack stack = (Stack) sge;
+				case FLOOR:
+					final Floor stack = (Floor) sge;
 					cachesAreCorrect0(stack.getWalker(), monsters, teamToCoords);
 					continue;
 				case WALL:
@@ -246,8 +246,8 @@ public class LevelUtils {
 				break;
 			final IMapCell sge = level.grid.map[next.x][next.y];
 			switch (sge.getKind()) {
-			case STACKABLE:
-				final IMapCell.Stack stack = (IMapCell.Stack) sge;
+			case FLOOR:
+				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				switch (stack.getTerrainKind()) {
 				case BARREL:
 					if (result == null)
@@ -279,8 +279,8 @@ public class LevelUtils {
 	private static boolean animateElementIsHidden(Level<?> level, Coord c) {
 		final IMapCell sge = level.grid.map[c.x][c.y];
 		switch (sge.getKind()) {
-		case STACKABLE:
-			final IMapCell.Stack stack = (IMapCell.Stack) sge;
+		case FLOOR:
+			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			final IAnimateElement walker = stack.getWalker();
 			final boolean wninja = walker != null && IAnimateElement.Util.isHidden(walker);
 			return wninja;

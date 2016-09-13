@@ -49,11 +49,11 @@ public interface InRightPartElement {
 	 */
 	public static class DoorRPE implements InRightPartElement {
 
-		public final IMapCell.Stack stack;
+		public final IMapCell.Floor stack;
 		public final boolean closed;
 		public final IColor bgColor;
 
-		public DoorRPE(IMapCell.Stack stack, IColor bgColor) {
+		public DoorRPE(IMapCell.Floor stack, IColor bgColor) {
 			this.stack = stack;
 			final IDoorStatus ids = stack.getDoorStatus();
 			assert ids.isDoor();

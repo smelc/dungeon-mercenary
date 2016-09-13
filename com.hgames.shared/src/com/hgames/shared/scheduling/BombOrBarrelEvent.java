@@ -17,7 +17,7 @@ import com.hgames.shared.gridelement.BombOrBarrel;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.gridelement.IMapCell.Stack;
+import com.hgames.shared.gridelement.IMapCell.Floor;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.BombSolver;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -112,8 +112,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				final Coord c = bombOrBarrel.getPlantPosition();
 				final IMapCell sge = level.grid.map[c.x][c.y];
 				switch (sge.getKind()) {
-				case STACKABLE:
-					final Stack stack = (Stack) sge;
+				case FLOOR:
+					final Floor stack = (Floor) sge;
 					if (stack.getBarrelKind() != null)
 						boom();
 					return;
@@ -159,7 +159,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 				final IMapCell[][] map = level.grid.map;
 				{
-					final IMapCell.Stack stack = (IMapCell.Stack) map[source.x][source.y];
+					final IMapCell.Floor stack = (IMapCell.Floor) map[source.x][source.y];
 					if (bombOrBarrel.isBombOrIsBarrel())
 						/* Remove the bomb */
 						map[source.x][source.y] = stack.remove(false, true, false);
@@ -191,8 +191,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							continue;
 						final int damages = d == Direction.NONE ? 50 : 35;
 						switch (map[close.x][close.y].getKind()) {
-						case STACKABLE:
-							final IMapCell.Stack stack = (IMapCell.Stack) map[close.x][close.y];
+						case FLOOR:
+							final IMapCell.Floor stack = (IMapCell.Floor) map[close.x][close.y];
 							doDynamiteDamages(stack.getWalker(), damages);
 							final IDoorStatus ids = stack.getDoorStatus();
 							if (ids.isDoor()) {
@@ -243,8 +243,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						if (!DungeonUtility.inLevel(map, close))
 							continue;
 						switch (map[close.x][close.y].getKind()) {
-						case STACKABLE:
-							final IMapCell.Stack stack = (IMapCell.Stack) map[close.x][close.y];
+						case FLOOR:
+							final IMapCell.Floor stack = (IMapCell.Floor) map[close.x][close.y];
 							final IAnimateElement walker = stack.getWalker();
 							if (walker != null)
 								affecteds.add(walker);
@@ -313,7 +313,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 	 * @param acc
 	 *            Where to record barrels that should explode.
 	 */
-	private void handleBarrelInBlow(Coord c, Stack stack, List<Barrel> acc) {
+	private void handleBarrelInBlow(Coord c, Floor stack, List<Barrel> acc) {
 		final BarrelKind bk = stack.getBarrelKind();
 		if (bk == null)
 			return;

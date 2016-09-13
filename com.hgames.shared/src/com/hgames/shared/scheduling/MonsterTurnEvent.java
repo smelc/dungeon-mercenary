@@ -811,8 +811,8 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			switch (mc.getKind()) {
 			case WALL:
 				continue;
-			case STACKABLE:
-				final IMapCell.Stack stack = (IMapCell.Stack) map[x][y];
+			case FLOOR:
+				final IMapCell.Floor stack = (IMapCell.Floor) map[x][y];
 				if (stack.getWalker() == null) {
 					/* Do the move */
 					tryMove(d);

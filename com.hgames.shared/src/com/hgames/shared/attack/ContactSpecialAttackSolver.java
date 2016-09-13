@@ -212,8 +212,8 @@ class ContactSpecialAttackSolver<T> {
 				return null;
 			final IMapCell sge = cac.level.grid.map[destination.x][destination.y];
 			switch (sge.getKind()) {
-			case STACKABLE:
-				final IMapCell.Stack stack = (IMapCell.Stack) sge;
+			case FLOOR:
+				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				final IAnimateElement walker = stack.getWalker();
 				if (walker == null) {
 					if (fill)
@@ -240,8 +240,8 @@ class ContactSpecialAttackSolver<T> {
 			return null;
 		final IMapCell sge = cac.level.grid.map[last.x][last.y];
 		switch (sge.getKind()) {
-		case STACKABLE:
-			final IMapCell.Stack stack = (IMapCell.Stack) sge;
+		case FLOOR:
+			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			if (stack.getWalker() != null)
 				return null;
 			else

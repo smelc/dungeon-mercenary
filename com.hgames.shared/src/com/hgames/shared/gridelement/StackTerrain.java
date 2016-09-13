@@ -5,7 +5,7 @@ import java.io.Serializable;
 import com.hgames.shared.color.IColorProvider;
 
 /**
- * Terrain that is on a {@link IMapCell.Stack}.
+ * Terrain that is on a {@link IMapCell.Floor}.
  * 
  * <p>
  * Instances of this class are immutable.

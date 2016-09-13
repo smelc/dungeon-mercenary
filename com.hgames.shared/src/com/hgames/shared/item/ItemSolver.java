@@ -78,8 +78,8 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			case WALL:
 				/* Do not put on rack for now. It'd be weird. */
 				continue;
-			case STACKABLE:
-				final IMapCell.Stack stack = (IMapCell.Stack) sge;
+			case FLOOR:
+				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				if (stack.getOnFloor() != null)
 					continue;
 				/* Can do */
@@ -161,8 +161,8 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	protected boolean canDropAt(IMapCell[][] map, Coord c) {
 		final IMapCell sge = map[c.x][c.y];
 		switch (sge.getKind()) {
-		case STACKABLE:
-			final IMapCell.Stack stack = (IMapCell.Stack) sge;
+		case FLOOR:
+			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			return stack.getOnFloor() == null;
 		case WALL:
 			return false;

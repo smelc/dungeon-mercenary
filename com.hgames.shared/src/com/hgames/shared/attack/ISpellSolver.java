@@ -170,8 +170,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				switch (sge.getKind()) {
 				case WALL:
 					continue;
-				case STACKABLE:
-					final IMapCell.Stack stack = (IMapCell.Stack) sge;
+				case FLOOR:
+					final IMapCell.Floor stack = (IMapCell.Floor) sge;
 					final IAnimateElement walker = stack.getWalker();
 					if (walker == null)
 						/* There cannot be a rider btw */
@@ -191,8 +191,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				switch (sge.getKind()) {
 				case WALL:
 					continue;
-				case STACKABLE:
-					final IMapCell.Stack stack = (IMapCell.Stack) sge;
+				case FLOOR:
+					final IMapCell.Floor stack = (IMapCell.Floor) sge;
 					handleDragonBreathHit(dragonColor, stack.getWalker());
 					continue;
 				}
@@ -335,8 +335,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				assert lvl.grid.isInGrid(c);
 				final IMapCell sge = map[c.x][c.y];
 				switch (sge.getKind()) {
-				case STACKABLE:
-					final IMapCell.Stack stack = (IMapCell.Stack) sge;
+				case FLOOR:
+					final IMapCell.Floor stack = (IMapCell.Floor) sge;
 					final IAnimateElement below = stack.getBelowFloor();
 					if (below == null || !below.isDead())
 						continue;
@@ -390,7 +390,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			/* Then remove the corpse */
 			final int x = poll.corpse.x;
 			final int y = poll.corpse.y;
-			lvl.grid.set(x, y, ((IMapCell.Stack) map[x][y]).remove(false, false, true));
+			lvl.grid.set(x, y, ((IMapCell.Floor) map[x][y]).remove(false, false, true));
 			/* Enqueue the skeleton's turn */
 			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, skeleton));
 			/* Then tell something, if incantation if visible */
@@ -435,8 +435,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				final Coord next = it.next();
 				final IMapCell mc = map[next.x][next.y];
 				switch (mc.getKind()) {
-				case STACKABLE:
-					final IMapCell.Stack stack = (IMapCell.Stack) mc;
+				case FLOOR:
+					final IMapCell.Floor stack = (IMapCell.Floor) mc;
 					final IAnimateElement walker = stack.getWalker();
 					if (walker == null)
 						continue;
@@ -465,8 +465,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final CoordAndDistance fst = candidates.remove();
 			final IMapCell mc = map[fst.c.x][fst.c.y];
 			switch (mc.getKind()) {
-			case STACKABLE:
-				final IMapCell.Stack stack = (IMapCell.Stack) mc;
+			case FLOOR:
+				final IMapCell.Floor stack = (IMapCell.Floor) mc;
 				final IAnimateElement walker = stack.getWalker();
 				if (walker == null)
 					Global.errLog(Tags.GAME,
@@ -516,8 +516,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 
 		private /* @Nullable */ BarrelKind getBarrelKind(IMapCell sge) {
 			switch (sge.getKind()) {
-			case STACKABLE:
-				final IMapCell.Stack stack = (IMapCell.Stack) sge;
+			case FLOOR:
+				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				return stack.getBarrelKind();
 			case WALL:
 				return null;

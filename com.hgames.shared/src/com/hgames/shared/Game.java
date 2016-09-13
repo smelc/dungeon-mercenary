@@ -444,7 +444,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					if (item.shouldAutoPick()) {
 						final boolean done = pickup(element, item, dest, true);
 						if (done) {
-							final IMapCell.Stack stack = (IMapCell.Stack) current.grid.map[dest.x][dest.y];
+							final IMapCell.Floor stack = (IMapCell.Floor) current.grid.map[dest.x][dest.y];
 							assert stack.getOnFloor() == item;
 							current.grid.set(dest.x, dest.y, stack.remove(false, true, false));
 							flyToInventory(current, dest, item);
@@ -536,8 +536,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			}
 			final IMapCell sge = current.grid.map[barrelc.x][barrelc.y];
 			switch (sge.getKind()) {
-			case STACKABLE:
-				final IMapCell.Stack stack = (IMapCell.Stack) sge;
+			case FLOOR:
+				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				if (!stack.hasBarrel()) {
 					Global.log(Tags.GAME, "Unexpectedly seeing a cell without barrel in a list of barrels",
 							true);
@@ -557,7 +557,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 								true);
 						break loop;
 					}
-					((IMapCell.Stack) destSGE).setBarrelKind(stack.getBarrelKind());
+					((IMapCell.Floor) destSGE).setBarrelKind(stack.getBarrelKind());
 					stack.setBarrelKind(null);
 					i += pullOrPush ? 1 : -1;
 					continue loop;
@@ -952,8 +952,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					continue;
 				}
 				throw Utils.newUnmatchedISE(w.ge.getInanimateKind());
-			case STACKABLE:
-				final IMapCell.Stack stack = (IMapCell.Stack) sge;
+			case FLOOR:
+				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				final IAnimateElement walker = stack.getWalker();
 				if (walker != null && walker != player) {
 					list.add(walker);

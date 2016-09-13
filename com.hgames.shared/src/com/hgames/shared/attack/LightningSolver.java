@@ -92,8 +92,8 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElemen
 						switch (mc.getKind()) {
 						case WALL:
 							continue;
-						case STACKABLE:
-							final IAnimateElement walker = ((IMapCell.Stack) mc).getWalker();
+						case FLOOR:
+							final IAnimateElement walker = ((IMapCell.Floor) mc).getWalker();
 							if (walker != null && !hit.contains(walker) && walker != dealer) {
 								additional = walker;
 								break loop;

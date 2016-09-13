@@ -42,9 +42,9 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 			return null;
 		final IMapCell sge = level.grid.map[defenderCoord.x][defenderCoord.y];
 		switch (sge.getKind()) {
-		case STACKABLE:
+		case FLOOR:
 			final Team attackerTeam = attacker.getTeam();
-			final IMapCell.Stack stack = (IMapCell.Stack) sge;
+			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			final IAnimateElement walker = stack.getWalker();
 			if (walker == null || !walker.getTeam().adversaries(attackerTeam))
 				return null;
