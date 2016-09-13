@@ -30,11 +30,6 @@ import squidpony.annotation.GwtIncompatible;
 import squidpony.squidgrid.Direction;
 
 /**
- * Class describing the content of a cell. There can be multiple elements in the
- * same cell! When a player is riding something (rider is
- * {@link Stack#getRider()}, rided is {@link Stack#getWalker()}), the rider's
- * symbol is chosen (this is not in this class though).
- * 
  * @author smelC
  */
 public interface IMapCell extends Serializable {
@@ -181,7 +176,6 @@ public interface IMapCell extends Serializable {
 
 		protected /* @Nullable */ FireStatus fireStatus;
 
-		protected final/* @Nullable */IAnimateElement rider;
 		protected final/* @Nullable */IAnimateElement walker;
 		protected final/* @Nullable */ItemOrTrap onFloor;
 		protected final/* @Nullable */IAnimateElement below;
@@ -198,7 +192,7 @@ public interface IMapCell extends Serializable {
 		 * An instance containing nothing, that hasn't been seen by any team.
 		 */
 		public Stack(IDoorStatus ids) {
-			this(null, null, null, null, null, ids, null);
+			this(null, null, null, null, ids, null);
 		}
 
 		/**
@@ -206,39 +200,29 @@ public interface IMapCell extends Serializable {
 		 * isn't a door.
 		 */
 		public Stack(StackTerrain lop) {
-			this(null, null, null, null, lop, IDoorStatus.Impl.NO_DOOR, null);
+			this(null, null, null, lop, IDoorStatus.Impl.NO_DOOR, null);
 		}
 
 		/**
 		 * A fresh instance that hasn't been seen by any team.
 		 * 
-		 * @param onWalker
 		 * @param walking
 		 * @param onFloor
 		 * @param below
 		 * @param lop
 		 *            The liquid/plant filling this cell.
 		 */
-		private Stack(/* @Nullable */ IAnimateElement onWalker, /* @Nullable */IAnimateElement walking,
-				/* @Nullable */ ItemOrTrap onFloor, /* @Nullable */IAnimateElement below,
-				/* @Nullable */StackTerrain lop, IDoorStatus ids, /* @Nullable */ FireStatus fs) {
+		private Stack(/* @Nullable */IAnimateElement walking, /* @Nullable */ ItemOrTrap onFloor,
+				/* @Nullable */IAnimateElement below, /* @Nullable */StackTerrain lop, IDoorStatus ids,
+				/* @Nullable */ FireStatus fs) {
 			this.doorStatus = ids;
 			this.fireStatus = fs;
 
-			this.rider = onWalker;
 			this.walker = walking;
 			this.onFloor = onFloor;
 			this.below = below;
 
 			this.lop = lop;
-		}
-
-		/**
-		 * @return The element on top of {@link #getWalker()}. If a player is
-		 *         mounting a horse/dragon; the player is here.
-		 */
-		public/* @Nullable */IAnimateElement getRider() {
-			return rider;
 		}
 
 		/**
@@ -274,8 +258,6 @@ public interface IMapCell extends Serializable {
 		@Override
 		public Collection<IGridElement> getAllGridElements() {
 			final List<IGridElement> result = new ArrayList<IGridElement>(getNbElements());
-			if (rider != null)
-				result.add(rider);
 			if (walker != null)
 				result.add(walker);
 			if (below != null)
@@ -294,9 +276,6 @@ public interface IMapCell extends Serializable {
 					return false;
 			} else {
 				if (getWalker() != null)
-					return false;
-				if (getRider() != null)
-					/* Should be true */
 					return false;
 				if (getOnFloor() != null)
 					return false;
@@ -325,11 +304,7 @@ public interface IMapCell extends Serializable {
 		public boolean containsVisibleEnemyOf(Team t) {
 			if (walker == null)
 				return false;
-			if (!walker.getTeam().equals(t))
-				return true;
-			if (rider == null)
-				return false;
-			return !rider.getTeam().equals(t);
+			return !walker.getTeam().equals(t);
 		}
 
 		/**
@@ -342,13 +317,9 @@ public interface IMapCell extends Serializable {
 			assert !e.isDead() : "Adding a dead element as a walker or rider";
 			if (walker == null)
 				/* Add 'e' as walker */
-				result = new Stack(rider, e, onFloor, below, lop, doorStatus, fireStatus);
-			else {
-				if (rider != null)
-					throw new IllegalStateException("Trying to set two riders on the same location");
-				/* Add 'e' as rider */
-				result = new Stack(e, walker, onFloor, below, lop, doorStatus, fireStatus);
-			}
+				result = new Stack(e, onFloor, below, lop, doorStatus, fireStatus);
+			else
+				throw new IllegalStateException("Trying to set two animates on the same location");
 			/* Copy content */
 			result.seenByPlayer |= seenByPlayer;
 			result.setBloodSpatterLevel(bloodSpatter);
@@ -357,29 +328,15 @@ public interface IMapCell extends Serializable {
 		}
 
 		/**
-		 * @param above
-		 * @param rider
 		 * @param walker
 		 * @param onFloor
 		 * @param below
 		 * @return A variant of {@code this} where stuff has been added.
 		 */
-		public IMapCell.Stack add(IGridElement above, IAnimateElement rider, IAnimateElement walker,
-				ItemOrTrap onFloor, IAnimateElement below) {
-			final IAnimateElement r;
+		public IMapCell.Stack add(IAnimateElement walker, ItemOrTrap onFloor, IAnimateElement below) {
 			final IAnimateElement w;
 			final ItemOrTrap o;
 			final IAnimateElement b;
-
-			if (rider == null)
-				/* No change */
-				r = this.rider;
-			else {
-				if (this.rider != null)
-					throw new IllegalStateException("Cannot place two riders on a single location");
-				/* Change */
-				r = rider;
-			}
 
 			if (walker == null)
 				/* No change */
@@ -413,7 +370,7 @@ public interface IMapCell extends Serializable {
 				b = below;
 			}
 
-			final IMapCell.Stack result = new Stack(r, w, o, b, lop, doorStatus, fireStatus);
+			final IMapCell.Stack result = new Stack(w, o, b, lop, doorStatus, fireStatus);
 			/* Copy content */
 			result.seenByPlayer |= seenByPlayer;
 			result.setBloodSpatterLevel(bloodSpatter);
@@ -422,8 +379,6 @@ public interface IMapCell extends Serializable {
 		}
 
 		/**
-		 * @param rider
-		 *            Whether to remove {@link #getRider()}.
 		 * @param walker
 		 *            Whether to remove {@link #getWalker()}.
 		 * @param onFloor
@@ -432,9 +387,8 @@ public interface IMapCell extends Serializable {
 		 *            Whether to remove {@link #getBelowFloor()}.
 		 * @return A variant of {@code this} where elements have been removed.
 		 */
-		public IMapCell.Stack remove(boolean above, boolean rider, boolean walker, boolean onFloor,
-				boolean belowFloor) {
-			final IMapCell.Stack result = new Stack(rider ? null : this.rider, walker ? null : this.walker,
+		public IMapCell.Stack remove(boolean walker, boolean onFloor, boolean belowFloor) {
+			final IMapCell.Stack result = new Stack(walker ? null : this.walker,
 					onFloor ? null : this.onFloor, belowFloor ? null : this.below, lop, doorStatus,
 					fireStatus);
 			/* Copy content */
@@ -452,21 +406,12 @@ public interface IMapCell extends Serializable {
 		 * @return The variant of {@code this}.
 		 */
 		public IMapCell.Stack remove(IAnimateElement ae, boolean kill) {
-			final boolean w = ae == walker;
-			final boolean r = ae == rider;
+			assert ae == walker;
 			final boolean canBeEntombed = below == null;
 
-			assert w || r;
-			assert !(w && r);
+			final IMapCell.Stack result = remove(true, false, false);
 
-			final IMapCell.Stack result;
-
-			if (w)
-				result = remove(false, false, true, false, false);
-			else
-				result = remove(false, true, false, false, false);
-
-			return (canBeEntombed && kill) ? result.add(null, null, null, null, ae) : result;
+			return (canBeEntombed && kill) ? result.add(null, null, ae) : result;
 		}
 
 		/**
@@ -527,8 +472,6 @@ public interface IMapCell extends Serializable {
 				if (runics != null && !runics.isEmpty())
 					return TelepathyTrigger.RUNIC;
 			}
-			if (rider != null && rider.triggersTelepathy())
-				return TelepathyTrigger.RIDER;
 			return null;
 		}
 
@@ -550,8 +493,7 @@ public interface IMapCell extends Serializable {
 
 		public void setBarrelKind(BarrelKind bk) {
 			assert !doorStatus.isDoor() || bk == null : "Doors and barrels should be exclusive";
-			assert bk == null
-					|| (walker == null && rider == null) : "Walkers/riders and barrels should be exclusive";
+			assert bk == null || walker == null : "Walkers/riders and barrels should be exclusive";
 			this.barrelKind = bk;
 		}
 
@@ -605,9 +547,7 @@ public interface IMapCell extends Serializable {
 
 		/** @return Either an IGridElement or an ItemOrTrap */
 		public/* @Nullable */Object toDraw(Item phantom) {
-			if (rider != null && !IAnimateElement.Util.isHidden(rider))
-				return rider;
-			else if (walker != null && !IAnimateElement.Util.isHidden(walker))
+			if (walker != null && !IAnimateElement.Util.isHidden(walker))
 				return walker;
 			else if (onFloor != null && onFloor != phantom)
 				return onFloor;
@@ -617,10 +557,7 @@ public interface IMapCell extends Serializable {
 
 		@Override
 		public/* @Nullable */IColorProvider getFGColorProvider(/* @Nullable */ Item phantom) {
-			if (rider != null && IAnimateElement.Util.isHidden(rider))
-				/* A ninja! */
-				return rider;
-			else if (walker != null && IAnimateElement.Util.isHidden(walker))
+			if (walker != null && IAnimateElement.Util.isHidden(walker))
 				/* A ninja! */
 				return walker;
 
@@ -701,8 +638,6 @@ public interface IMapCell extends Serializable {
 
 		protected int getNbElements() {
 			int result = 0;
-			if (rider != null)
-				result++;
 			if (walker != null)
 				result++;
 			if (onFloor != null)

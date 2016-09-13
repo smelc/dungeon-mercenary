@@ -321,8 +321,6 @@ public class Grid implements Serializable {
 			return false;
 		}
 
-		final IAnimateElement srcRider = src.getRider();
-
 		assert srcWalker != null : "Invalid move: " + ge + " isn't at " + ge.toCoord();
 
 		final IMapCell newSrc;
@@ -331,13 +329,13 @@ public class Grid implements Serializable {
 		if (srcRider == null) {
 			assert srcWalker == ge;
 			/* Remove walker */
-			newSrc = src.remove(false, false, true, false, false);
+			newSrc = src.remove(false, true, false, false);
 			/* Add walker */
-			newDest = dest.add(null, null, srcWalker, null, null);
+			newDest = dest.add(null, srcWalker, null, null);
 		} else {
 			if (ge == srcRider) {
 				/* 'ge' is dismounting */
-				newSrc = src.remove(false, true, false, false, false);
+				newSrc = src.remove(true, false, false, false);
 				if (dest.getRider() != null)
 					throw new IllegalStateException(
 							"Cannot move a player/monster to a location with a rider");

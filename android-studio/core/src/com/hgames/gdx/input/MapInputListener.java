@@ -126,9 +126,7 @@ public class MapInputListener extends InputListener {
 			switch (l.grid.map[x][y].getKind()) {
 			case STACKABLE:
 				final IMapCell.Stack stack = (IMapCell.Stack) l.grid.map[x][y];
-				IAnimateElement ae = stack.getRider();
-				if (ae == null)
-					ae = stack.getWalker();
+				final IAnimateElement ae = stack.getWalker();
 				if (ae != null)
 					game.writeInInfoPanel(ae.toString(), null);
 				break;

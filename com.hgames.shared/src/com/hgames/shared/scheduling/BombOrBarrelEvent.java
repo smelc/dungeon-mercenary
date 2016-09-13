@@ -162,7 +162,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 					final IMapCell.Stack stack = (IMapCell.Stack) map[source.x][source.y];
 					if (bombOrBarrel.isBombOrIsBarrel())
 						/* Remove the bomb */
-						map[source.x][source.y] = stack.remove(false, false, false, true, false);
+						map[source.x][source.y] = stack.remove(false, true, false);
 					else {
 						/* Remove the barrel */
 						stack.setBarrelKind(null);
@@ -194,7 +194,6 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						case STACKABLE:
 							final IMapCell.Stack stack = (IMapCell.Stack) map[close.x][close.y];
 							doDynamiteDamages(stack.getWalker(), damages);
-							doDynamiteDamages(stack.getRider(), damages);
 							final IDoorStatus ids = stack.getDoorStatus();
 							if (ids.isDoor()) {
 								level.destroy(global.detailRNG, DestroyKind.DOOR, close.x, close.y);
@@ -249,9 +248,6 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							final IAnimateElement walker = stack.getWalker();
 							if (walker != null)
 								affecteds.add(walker);
-							final IAnimateElement rider = stack.getRider();
-							if (rider != null)
-								affecteds.add(rider);
 							handleBarrelInBlow(close, stack, nexts);
 							continue;
 						case WALL:

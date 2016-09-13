@@ -21,6 +21,8 @@ public class Constants {
 	public static final char BLOCK2 = '▒';
 	public static final char BLOCK3 = '▓';
 
+	public static final char CHASM = BLOCK1;
+
 	public static final char NOTE1 = '♪';
 	public static final char NOTE2 = '♫';
 

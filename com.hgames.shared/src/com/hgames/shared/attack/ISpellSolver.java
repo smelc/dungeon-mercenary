@@ -200,7 +200,6 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				case STACKABLE:
 					final IMapCell.Stack stack = (IMapCell.Stack) sge;
 					handleDragonBreathHit(dragonColor, stack.getWalker());
-					handleDragonBreathHit(dragonColor, stack.getRider());
 					continue;
 				}
 				throw Utils.newUnmatchedISE(sge.getKind());
@@ -397,7 +396,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			/* Then remove the corpse */
 			final int x = poll.corpse.x;
 			final int y = poll.corpse.y;
-			lvl.grid.set(x, y, ((IMapCell.Stack) map[x][y]).remove(false, false, false, false, true));
+			lvl.grid.set(x, y, ((IMapCell.Stack) map[x][y]).remove(false, false, true));
 			/* Enqueue the skeleton's turn */
 			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, skeleton));
 			/* Then tell something, if incantation if visible */
@@ -475,13 +474,10 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			case STACKABLE:
 				final IMapCell.Stack stack = (IMapCell.Stack) mc;
 				final IAnimateElement walker = stack.getWalker();
-				if (walker == null) {
+				if (walker == null)
 					Global.errLog(Tags.GAME,
 							"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (2)");
-					return null;
-				}
-				final IAnimateElement rider = stack.getRider();
-				return rider == null ? walker : rider;
+				return walker;
 			case WALL:
 				Global.errLog(Tags.GAME,
 						"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (1)");
