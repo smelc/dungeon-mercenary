@@ -170,8 +170,9 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				switch (sge.getKind()) {
 				case WALL:
 					continue;
+				case CHASM:
 				case FLOOR:
-					final IMapCell.Floor stack = (IMapCell.Floor) sge;
+					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 					final IAnimateElement walker = stack.getWalker();
 					if (walker == null)
 						/* There cannot be a rider btw */
@@ -191,8 +192,9 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				switch (sge.getKind()) {
 				case WALL:
 					continue;
+				case CHASM:
 				case FLOOR:
-					final IMapCell.Floor stack = (IMapCell.Floor) sge;
+					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 					handleDragonBreathHit(dragonColor, stack.getWalker());
 					continue;
 				}
@@ -361,6 +363,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 						}
 					}
 					continue;
+				case CHASM:
 				case WALL:
 					continue;
 				}
@@ -435,8 +438,9 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				final Coord next = it.next();
 				final IMapCell mc = map[next.x][next.y];
 				switch (mc.getKind()) {
+				case CHASM:
 				case FLOOR:
-					final IMapCell.Floor stack = (IMapCell.Floor) mc;
+					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
 					final IAnimateElement walker = stack.getWalker();
 					if (walker == null)
 						continue;
@@ -465,8 +469,9 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final CoordAndDistance fst = candidates.remove();
 			final IMapCell mc = map[fst.c.x][fst.c.y];
 			switch (mc.getKind()) {
+			case CHASM:
 			case FLOOR:
-				final IMapCell.Floor stack = (IMapCell.Floor) mc;
+				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
 				final IAnimateElement walker = stack.getWalker();
 				if (walker == null)
 					Global.errLog(Tags.GAME,
@@ -519,6 +524,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			case FLOOR:
 				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				return stack.getBarrelKind();
+			case CHASM:
 			case WALL:
 				return null;
 			}

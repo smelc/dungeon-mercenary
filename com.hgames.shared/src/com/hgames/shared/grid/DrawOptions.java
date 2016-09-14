@@ -95,6 +95,7 @@ public class DrawOptions {
 		switch (tk) {
 		case ALTAR:
 		case BARREL:
+		case CHASM:
 		case CHEST:
 		case DOOR:
 		case EMPTY:

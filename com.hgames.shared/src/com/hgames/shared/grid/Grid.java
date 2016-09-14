@@ -117,6 +117,7 @@ public class Grid implements Serializable {
 		case STAIR_DOWN:
 		case STAIR_UP:
 			return 1.0;
+		case CHASM:
 		case EMPTY:
 		case SHALLOW_WATER:
 		case WATER:
@@ -163,6 +164,7 @@ public class Grid implements Serializable {
 				switch (mc.getTerrainKind()) {
 				case ALTAR:
 				case BARREL:
+				case CHASM:
 				case CHEST:
 				case EMPTY:
 				case GRASS:
@@ -287,10 +289,11 @@ public class Grid implements Serializable {
 		final int xdest = cdest.x;
 		final int ydest = cdest.y;
 
-		final IMapCell.Floor src;
+		final IMapCell.ChasmOrFloor src;
 		{
 			final IMapCell src_ = map[xsrc][ysrc];
 			switch (src_.getKind()) {
+			case CHASM:
 			case FLOOR:
 				break;
 			case WALL:
@@ -300,10 +303,11 @@ public class Grid implements Serializable {
 			src = (IMapCell.Floor) src_;
 		}
 
-		final IMapCell.Floor dest;
+		final IMapCell.ChasmOrFloor dest;
 		{
 			final IMapCell dest_ = map[xdest][ydest];
 			switch (dest_.getKind()) {
+			case CHASM:
 			case FLOOR:
 				break;
 			case WALL:
@@ -322,14 +326,14 @@ public class Grid implements Serializable {
 
 		assert srcWalker != null : "Invalid move: " + ge + " isn't at " + ge.toCoord();
 
-		final IMapCell newSrc;
-		final IMapCell.Floor newDest;
+		final IMapCell.ChasmOrFloor newSrc;
+		final IMapCell.ChasmOrFloor newDest;
 
 		assert srcWalker == ge;
 		/* Remove walker */
-		newSrc = src.remove(true, false, false);
+		newSrc = src.removeWalker();
 		/* Add walker */
-		newDest = dest.add(srcWalker, null, null);
+		newDest = dest.addWalker(srcWalker);
 
 		/* Do the changes */
 		map[xsrc][ysrc] = newSrc;
@@ -361,8 +365,9 @@ public class Grid implements Serializable {
 
 		final IMapCell mc = map[x][y];
 		switch (mc.getKind()) {
+		case CHASM:
 		case FLOOR:
-			map[x][y] = ((IMapCell.Floor) mc).remove(ae, kill);
+			map[x][y] = ((IMapCell.ChasmOrFloor) mc).remove(ae, kill);
 			return;
 		case WALL:
 			assert false;
@@ -481,6 +486,7 @@ public class Grid implements Serializable {
 		case WALL:
 			return base;
 		case BARREL:
+		case CHASM:
 		case EMPTY:
 		case GRASS:
 		case SHALLOW_WATER:
@@ -507,6 +513,7 @@ public class Grid implements Serializable {
 		if (Grids.isInGrid(map, c)) {
 			final IMapCell mc = map[c.x][c.y];
 			switch (mc.getKind()) {
+			case CHASM:
 			case FLOOR:
 				return false;
 			case WALL:
@@ -532,6 +539,7 @@ public class Grid implements Serializable {
 
 	private static double initBinaryResistance(IMapCell mc) {
 		switch (mc.getKind()) {
+		case CHASM:
 		case FLOOR:
 			return 0.0;
 		case WALL:
@@ -542,6 +550,7 @@ public class Grid implements Serializable {
 
 	private static double initAStarSearchCell(IMapCell mc) {
 		switch (mc.getKind()) {
+		case CHASM:
 		case FLOOR:
 			return 0.0;
 		case WALL:

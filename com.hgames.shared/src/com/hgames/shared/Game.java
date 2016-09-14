@@ -562,8 +562,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					i += pullOrPush ? 1 : -1;
 					continue loop;
 				}
+			case CHASM:
 			case WALL:
-				Global.log(Tags.GAME, "Unexpectedly seeing a wall in a list of barrels", true);
+				Global.log(Tags.GAME, "Unexpectedly seeing a " + sge.getKind() + " in a list of barrels",
+						true);
 				break loop;
 			}
 			throw Utils.newUnmatchedISE(sge.getKind());
@@ -952,6 +954,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					continue;
 				}
 				throw Utils.newUnmatchedISE(w.ge.getInanimateKind());
+			case CHASM: {
+				final IMapCell.Chasm stack = (IMapCell.Chasm) sge;
+				final IAnimateElement walker = stack.getWalker();
+				if (walker != null && walker != player) {
+					list.add(walker);
+				}
+				continue;
+			}
 			case FLOOR:
 				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				final IAnimateElement walker = stack.getWalker();

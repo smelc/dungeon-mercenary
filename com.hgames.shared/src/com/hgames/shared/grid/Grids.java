@@ -186,6 +186,7 @@ public class Grids {
 			for (int y = 0; y < height; y++) {
 				final IMapCell mc = map[x][y];
 				switch (mc.getKind()) {
+				case CHASM:
 				case FLOOR:
 					continue;
 				case WALL:

@@ -13,6 +13,7 @@ import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.BarrelColorProvider;
+import com.hgames.shared.color.ChasmColorProvider;
 import com.hgames.shared.color.FireColorProvider;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IColorProvider;
@@ -97,7 +98,7 @@ public interface IMapCell extends Serializable {
 	 * @author smelC
 	 */
 	public static enum Kind {
-		WALL, FLOOR;
+		WALL, FLOOR, CHASM;
 	}
 
 	/**
@@ -106,6 +107,8 @@ public interface IMapCell extends Serializable {
 	public static enum AllTerrainKind {
 		/** Guarantees that this is a {@link Floor} */
 		BARREL,
+		/** Guarantees that this is a {@link Chasm} */
+		CHASM,
 		/** Guarantees that this is a {@link Floor} */
 		EMPTY,
 		/** Guarantees that this is a {@link Floor} */
@@ -134,7 +137,7 @@ public interface IMapCell extends Serializable {
 	 * @author smelC
 	 */
 	public static enum TelepathyTrigger {
-		BELOW, WALKER, RIDER, RUNIC,
+		BELOW, WALKER, RUNIC,
 	}
 
 	/**
@@ -168,14 +171,57 @@ public interface IMapCell extends Serializable {
 	/**
 	 * @author smelC
 	 */
-	public final class Floor extends Skeleton implements IMapCell {
+	abstract class ChasmOrFloor extends Skeleton {
+
+		/* FIXME Rename me to #animate */
+		protected final/* @Nullable */IAnimateElement walker;
+
+		private static final long serialVersionUID = -4117234751314617417L;
+
+		protected ChasmOrFloor(/* @Nullable */ IAnimateElement walker) {
+			this.walker = walker;
+		}
+
+		public final IAnimateElement getWalker() {
+			return walker;
+		}
+
+		public boolean containsVisibleEnemyOf(Team t) {
+			if (walker == null)
+				return false;
+			return !walker.getTeam().equals(t);
+		}
+
+		/**
+		 * @param ae
+		 *            An element on {@code this}
+		 * @param kill
+		 *            {@code true} if {@code ae} is being killed.
+		 * @return The variant of {@code this}.
+		 */
+		public abstract IMapCell.ChasmOrFloor remove(IAnimateElement ae, boolean kill);
+
+		public abstract IMapCell.ChasmOrFloor removeWalker();
+
+		public abstract IMapCell.ChasmOrFloor addWalker(IAnimateElement srcWalker);
+
+		/**
+		 * Callback done when an animate element stepped on this cell.
+		 */
+		public abstract void stepedOn();
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public final class Floor extends ChasmOrFloor implements IMapCell {
 
 		/** Whether this is a door. */
 		protected IDoorStatus doorStatus;
 
 		protected /* @Nullable */ FireStatus fireStatus;
 
-		protected final/* @Nullable */IAnimateElement walker;
 		protected final/* @Nullable */ItemOrTrap onFloor;
 		protected final/* @Nullable */IAnimateElement below;
 
@@ -214,22 +260,14 @@ public interface IMapCell extends Serializable {
 		private Floor(/* @Nullable */IAnimateElement walking, /* @Nullable */ ItemOrTrap onFloor,
 				/* @Nullable */IAnimateElement below, /* @Nullable */StackTerrain lop, IDoorStatus ids,
 				/* @Nullable */ FireStatus fs) {
+			super(walking);
 			this.doorStatus = ids;
 			this.fireStatus = fs;
 
-			this.walker = walking;
 			this.onFloor = onFloor;
 			this.below = below;
 
 			this.lop = lop;
-		}
-
-		/**
-		 * @return The element walking on this cell, for example a monster or a
-		 *         player on foot, or a horse.
-		 */
-		public/* @Nullable */IAnimateElement getWalker() {
-			return walker;
 		}
 
 		/**
@@ -281,13 +319,7 @@ public interface IMapCell extends Serializable {
 			}
 
 			switch (getTerrainKind()) {
-			case DOOR:
-			case EMPTY:
-			case GRASS:
-			case SHALLOW_WATER:
-				return !waterborn;
-			case WATER:
-				return waterborn;
+			case CHASM:
 			case WALL:
 			case ALTAR:
 			case BARREL:
@@ -295,15 +327,17 @@ public interface IMapCell extends Serializable {
 			case FORGE:
 			case STAIR_DOWN:
 			case STAIR_UP:
+				assert false;
 				return false;
+			case DOOR:
+			case EMPTY:
+			case GRASS:
+			case SHALLOW_WATER:
+				return !waterborn;
+			case WATER:
+				return waterborn;
 			}
 			throw Utils.newUnmatchedISE(getTerrainKind());
-		}
-
-		public boolean containsVisibleEnemyOf(Team t) {
-			if (walker == null)
-				return false;
-			return !walker.getTeam().equals(t);
 		}
 
 		/**
@@ -377,6 +411,11 @@ public interface IMapCell extends Serializable {
 			return result;
 		}
 
+		@Override
+		public IMapCell.Floor addWalker(IAnimateElement walker) {
+			return add(walker, null, null);
+		}
+
 		/**
 		 * @param walker
 		 *            Whether to remove {@link #getWalker()}.
@@ -397,13 +436,7 @@ public interface IMapCell extends Serializable {
 			return result;
 		}
 
-		/**
-		 * @param ae
-		 *            An element on {@code this}
-		 * @param kill
-		 *            {@code true} if {@code ae} is being killed.
-		 * @return The variant of {@code this}.
-		 */
+		@Override
 		public IMapCell.Floor remove(IAnimateElement ae, boolean kill) {
 			assert ae == walker;
 			final boolean canBeEntombed = below == null;
@@ -413,9 +446,12 @@ public interface IMapCell extends Serializable {
 			return (canBeEntombed && kill) ? result.add(null, null, ae) : result;
 		}
 
-		/**
-		 * Callback done when an animate element stepped on this cell.
-		 */
+		@Override
+		public IMapCell.Floor removeWalker() {
+			return remove(true, false, false);
+		}
+
+		@Override
 		public void stepedOn() {
 			if (lop != null && lop.kind == StackTerrain.Kind.GRASS
 					&& lop.i != StackTerrain.GRASSES.length - 1)
@@ -460,7 +496,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public TelepathyTrigger telepathyTrigger() {
+		public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
 			if (below != null && below.triggersTelepathy())
 				return TelepathyTrigger.BELOW;
 			if (walker != null && walker.triggersTelepathy())
@@ -809,7 +845,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public TelepathyTrigger telepathyTrigger() {
+		public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
 			if (onRack != null) {
 				final IRunics runics = onRack.getRunics();
 				if (runics != null && !runics.isEmpty())
@@ -867,6 +903,104 @@ public interface IMapCell extends Serializable {
 		@GwtIncompatible
 		private Object readResolve() throws ObjectStreamException {
 			return isVanilla() ? null : this;
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static final class Chasm extends ChasmOrFloor {
+
+		private static final long serialVersionUID = -6755767215999066871L;
+
+		public Chasm(IAnimateElement walker) {
+			super(walker);
+		}
+
+		@Override
+		public char toDraw(IGridConfiguration config, Item phantom) {
+			if (walker != null)
+				return walker.getSymbol();
+			return Constants.CHASM;
+		}
+
+		@Override
+		public IColorProvider getFGColorProvider(Item phantom) {
+			return ChasmColorProvider.INSTANCE;
+		}
+
+		@Override
+		public boolean canPutWalker(boolean waterborn, boolean engraved) {
+			if (waterborn || engraved)
+				return false;
+			else
+				return walker == null;
+		}
+
+		@Override
+		public IGuardable getGuardable() {
+			return null;
+		}
+
+		@Override
+		public void stepedOn() {
+			/* Nothing done */
+		}
+
+		@Override
+		public Collection<IGridElement> getAllGridElements() {
+			if (walker == null)
+				return Collections.emptyList();
+			else {
+				final List<IGridElement> result = new ArrayList<IGridElement>();
+				result.add(walker);
+				return result;
+			}
+		}
+
+		@Override
+		public void increaseBloodSpatter() {
+			/* Nothing to do */
+		}
+
+		@Override
+		public StackTerrain getLiquidOrPlant() {
+			return null;
+		}
+
+		@Override
+		public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
+			return walker == null ? null : TelepathyTrigger.WALKER;
+		}
+
+		@Override
+		public Kind getKind() {
+			return Kind.CHASM;
+		}
+
+		@Override
+		public AllTerrainKind getTerrainKind() {
+			return AllTerrainKind.CHASM;
+		}
+
+		@Override
+		public ChasmOrFloor remove(IAnimateElement ae, boolean kill) {
+			assert ae == walker;
+			return removeWalker();
+		}
+
+		@Override
+		public IMapCell.Chasm removeWalker() {
+			return walker == null ? this : new Chasm(null);
+		}
+
+		@Override
+		public IMapCell.Chasm addWalker(IAnimateElement walker_) {
+			if (walker != null) {
+				Global.errLog(Tags.GAME, "Adding an animate element to a chasm cell that already has one");
+			}
+			return new Chasm(walker_);
 		}
 
 	}

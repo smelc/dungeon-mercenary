@@ -67,11 +67,12 @@ public class StepEffect implements Serializable {
 			/* Holds, because an element cannot be on a wall */
 			assert false;
 			return;
+		case CHASM:
 		case FLOOR:
 			break;
 		}
 
-		final IMapCell.Floor stack = (IMapCell.Floor) sge;
+		final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 		{
 			final Coord cnow = ae.toCoord();
 			final IMapCell.Floor now = (IMapCell.Floor) map[cnow.x][cnow.y];
@@ -142,6 +143,7 @@ public class StepEffect implements Serializable {
 		final IMapCell[][] map = level.grid.map;
 		final IMapCell sge = map[cdest.x][cdest.y];
 		switch (sge.getKind()) {
+		case CHASM:
 		case FLOOR:
 			break;
 		case WALL:
@@ -149,7 +151,7 @@ public class StepEffect implements Serializable {
 			assert false;
 			return;
 		}
-		final IMapCell.Floor stack = (IMapCell.Floor) sge;
+		final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 
 		/* Count stepping on grass, if any */
 		stack.stepedOn();
@@ -173,9 +175,10 @@ public class StepEffect implements Serializable {
 				switch (nearbySge.getKind()) {
 				case WALL:
 					continue;
+				case CHASM:
 				case FLOOR:
-					final IMapCell.Floor nearbyStack = (IMapCell.Floor) nearbySge;
-					handlePossibleWaking(game, ae, nearbyStack.getWalker());
+					final IMapCell.ChasmOrFloor nearbyCell = (IMapCell.ChasmOrFloor) nearbySge;
+					handlePossibleWaking(game, ae, nearbyCell.getWalker());
 					continue;
 				}
 			}
@@ -322,6 +325,7 @@ public class StepEffect implements Serializable {
 				if (st != null && st.kind == Kind.TOMB)
 					return true;
 				continue;
+			case CHASM:
 			case WALL:
 				continue;
 			}
@@ -352,6 +356,7 @@ public class StepEffect implements Serializable {
 			if (!dryRun)
 				game.getScheduler().schedule(new RaiseEngravedMonsterEvent<T>((Game<T>) game, level, c));
 			return true;
+		case CHASM:
 		case WALL:
 			return false;
 		}

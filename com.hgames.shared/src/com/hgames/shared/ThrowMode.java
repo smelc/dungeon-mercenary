@@ -68,6 +68,12 @@ public class ThrowMode {
 					assert DungeonUtility.inLevel(level.grid.map, c);
 					final IMapCell sge = level.grid.map[c.x][c.y];
 					switch (sge.getKind()) {
+					case CHASM:
+						final IMapCell.ChasmOrFloor chasm = (IMapCell.ChasmOrFloor) sge;
+						if (blocker(throwerTeam, chasm.getWalker()))
+							/* We'll exit the loop right away */
+							blocker = i;
+						continue;
 					case FLOOR:
 						final IMapCell.Floor stack = (IMapCell.Floor) sge;
 						if (stack.getDoorStatus().isDoor() || stack.getBarrelKind() != null

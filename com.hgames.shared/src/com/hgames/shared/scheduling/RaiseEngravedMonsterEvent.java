@@ -147,10 +147,11 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 					StepEffect.wakeUpMonsterEngravedInCemetery(game, level, d, false);
 			}
 			return;
+		case CHASM:
 		case WALL:
 			/*
-			 * Sorry can't do, this wall must have been created since this
-			 * event's start
+			 * Sorry can't do, this cell must have been created since this
+			 * event's start.
 			 */
 			return;
 		}

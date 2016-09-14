@@ -78,6 +78,9 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			case WALL:
 				/* Do not put on rack for now. It'd be weird. */
 				continue;
+			case CHASM:
+				/* Do not drop on chasm */
+				continue;
 			case FLOOR:
 				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				if (stack.getOnFloor() != null)
@@ -164,6 +167,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			return stack.getOnFloor() == null;
+		case CHASM:
 		case WALL:
 			return false;
 		}

@@ -36,6 +36,8 @@ public interface IColorProvider {
 		BLOOD_SPATTER,
 		/** The kind identifying {@link Bomb}. */
 		BOMB,
+		/** The kind identifying {@link ChasmColorProvider} */
+		CHASM,
 		/**
 		 * The kind identifying {@link ChestColorProvider}.
 		 */

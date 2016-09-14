@@ -68,6 +68,8 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	 */
 	public boolean isDead();
 
+	public boolean isFlying();
+
 	/** The level of this element. {@code null} only when initializing. */
 	public /* @Nullable */ Level<?> getLevel();
 
@@ -370,6 +372,11 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		@Override
 		public boolean isDead() {
 			return health <= 0;
+		}
+
+		@Override
+		public boolean isFlying() {
+			return mkind.isFlying();
 		}
 
 		@Override

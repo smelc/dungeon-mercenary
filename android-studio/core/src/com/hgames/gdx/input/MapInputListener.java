@@ -124,8 +124,9 @@ public class MapInputListener extends InputListener {
 
 		if (Global.DEBUG) {
 			switch (l.grid.map[x][y].getKind()) {
+			case CHASM:
 			case FLOOR:
-				final IMapCell.Floor stack = (IMapCell.Floor) l.grid.map[x][y];
+				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) l.grid.map[x][y];
 				final IAnimateElement ae = stack.getWalker();
 				if (ae != null)
 					game.writeInInfoPanel(ae.toString(), null);

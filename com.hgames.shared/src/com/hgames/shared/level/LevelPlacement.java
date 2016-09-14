@@ -91,6 +91,7 @@ public class LevelPlacement {
 			final Coord next = gi.next();
 			final IMapCell mc = map[next.x][next.y];
 			switch (mc.getKind()) {
+			case CHASM:
 			case FLOOR:
 				continue;
 			case WALL:
@@ -120,13 +121,14 @@ public class LevelPlacement {
 
 		final IMapCell mc = level.grid.map[c.x][c.y];
 		switch (mc.getKind()) {
+		case CHASM:
 		case FLOOR:
 			return false;
 		case WALL:
 			final IMapCell.Wall w = (IMapCell.Wall) level.grid.map[c.x][c.y];
 			if (!w.isAdjacentTo(level.rawMap, level.grid.config, adjacentMustTo))
 				return false;
-			if (!isReachableFromMove(c, true))
+			if (!isReachableFromMove(c, true, false))
 				return false;
 			/* Can do */
 			if (!dry) {
@@ -166,6 +168,7 @@ public class LevelPlacement {
 		switch (mc.getTerrainKind()) {
 		case ALTAR:
 		case BARREL:
+		case CHASM:
 		case CHEST:
 		case DOOR:
 		case SHALLOW_WATER:
@@ -203,15 +206,13 @@ public class LevelPlacement {
 							continue;
 						case ALTAR:
 						case BARREL:
+						case CHASM:
 						case CHEST:
 						case DOOR:
 						case FORGE:
 						case STAIR_DOWN:
 						case STAIR_UP:
-							/*
-							 * Do not place chest next to altar, barrel, chest,
-							 * door, forge, or stair.
-							 */
+							/* Do not place chest next to those */
 							return false;
 						case WALL:
 							nbWalls++;
@@ -409,6 +410,7 @@ public class LevelPlacement {
 			switch (stack.getTerrainKind()) {
 			case ALTAR:
 			case BARREL:
+			case CHASM:
 			case CHEST:
 			case DOOR:
 			case FORGE:
@@ -431,6 +433,7 @@ public class LevelPlacement {
 				return true;
 			}
 			throw Utils.newUnmatchedISE(stack.getTerrainKind());
+		case CHASM:
 		case WALL:
 			return false;
 		}
@@ -479,6 +482,7 @@ public class LevelPlacement {
 			}
 
 			switch (sge.getKind()) {
+			case CHASM:
 			case FLOOR:
 				continue;
 			case WALL:
@@ -505,6 +509,7 @@ public class LevelPlacement {
 						switch (neighborge.getTerrainKind()) {
 						case ALTAR:
 						case BARREL:
+						case CHASM:
 						case CHEST:
 						case DOOR:
 						case FORGE:
@@ -597,6 +602,7 @@ public class LevelPlacement {
 				}
 			}
 			return stack.getFireStatus() == null;
+		case CHASM:
 		case WALL:
 			return false;
 		}
@@ -934,15 +940,19 @@ public class LevelPlacement {
 		return remains == 0;
 	}
 
-	private boolean isReachableFromMove(Coord c, boolean cardinalOnly) {
+	private boolean isReachableFromMove(Coord c, boolean cardinalOnly, boolean flying) {
 		for (Direction d : cardinalOnly ? Direction.CARDINALS : Direction.DIAGONALS) {
 			final Coord close = c.translate(d);
 			if (!level.grid.isInGrid(close))
 				continue;
 			final IMapCell mc = level.grid.map[close.x][close.y];
 			switch (mc.getKind()) {
+			case CHASM:
+				if (!flying)
+					return false;
+				//$FALL-THROUGH$
 			case FLOOR:
-				final IMapCell.Floor stack = (IMapCell.Floor) mc;
+				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
 				if (stack.canPutWalker(false, false))
 					return true;
 				continue;
@@ -1041,6 +1051,7 @@ public class LevelPlacement {
 		switch (sge.getTerrainKind()) {
 		case ALTAR:
 		case BARREL:
+		case CHASM:
 		case CHEST:
 		case DOOR:
 		case FORGE:

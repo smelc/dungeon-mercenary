@@ -768,6 +768,10 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			case STAIR_DOWN:
 			case STAIR_UP:
 				continue;
+			case CHASM:
+				if (!monster.isFlying())
+					continue;
+				//$FALL-THROUGH$
 			case WATER:
 				if (!deepWater)
 					continue;
@@ -811,8 +815,12 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			switch (mc.getKind()) {
 			case WALL:
 				continue;
+			case CHASM:
+				if (!monster.isFlying())
+					continue;
+				//$FALL-THROUGH$
 			case FLOOR:
-				final IMapCell.Floor stack = (IMapCell.Floor) map[x][y];
+				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) map[x][y];
 				if (stack.getWalker() == null) {
 					/* Do the move */
 					tryMove(d);

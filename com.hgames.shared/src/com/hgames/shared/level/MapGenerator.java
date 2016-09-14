@@ -36,6 +36,13 @@ public interface MapGenerator {
 	public int getDoorsPercentage(int depth);
 
 	/**
+	 * @param depth
+	 * @return An array as long as the number of chasms requested, with the
+	 *         percentage of the map they should fill.
+	 */
+	public int[] getChasms(int depth);
+
+	/**
 	 * @author smelC
 	 */
 	public class GeneratedMap {

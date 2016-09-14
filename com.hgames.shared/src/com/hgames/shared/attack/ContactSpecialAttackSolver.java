@@ -212,8 +212,9 @@ class ContactSpecialAttackSolver<T> {
 				return null;
 			final IMapCell sge = cac.level.grid.map[destination.x][destination.y];
 			switch (sge.getKind()) {
+			case CHASM:
 			case FLOOR:
-				final IMapCell.Floor stack = (IMapCell.Floor) sge;
+				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 				final IAnimateElement walker = stack.getWalker();
 				if (walker == null) {
 					if (fill)
@@ -240,8 +241,9 @@ class ContactSpecialAttackSolver<T> {
 			return null;
 		final IMapCell sge = cac.level.grid.map[last.x][last.y];
 		switch (sge.getKind()) {
+		case CHASM:
 		case FLOOR:
-			final IMapCell.Floor stack = (IMapCell.Floor) sge;
+			final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 			if (stack.getWalker() != null)
 				return null;
 			else

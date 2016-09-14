@@ -717,6 +717,21 @@ public class Level<T> implements Serializable {
 
 		/* Code must be coherent with 'isMoveBlocking' */
 		switch (blocker.getKind()) {
+		case CHASM: {
+			final IMapCell.Floor stack = (IMapCell.Floor) blocker;
+			final IAnimateElement walking = stack.getWalker();
+			/* We don't care about dashs */
+			if (walking == null) {
+				/* Can go if flying */
+				if (e.isFlying()) {
+					return new CanGoMoveResolution(null, dest, false);
+				} else
+					throw Utils.newImplementMeISE();
+			} else {
+				/* A regular attack */
+				return new BumpAnimateMoveResolution(walking);
+			}
+		}
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) blocker;
 			final IAnimateElement walking = stack.getWalker();
@@ -764,6 +779,9 @@ public class Level<T> implements Serializable {
 	private boolean isMoveBlocking(IMapCell sge, /* @Nullable */ MoveOption moption) {
 		/* Code must be coherent with 'canGo' */
 		switch (sge.getKind()) {
+		case CHASM:
+			final IMapCell.Chasm chasm = (IMapCell.Chasm) sge;
+			return chasm.getWalker() != null;
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			if (stack.getWalker() != null)
@@ -1056,6 +1074,9 @@ public class Level<T> implements Serializable {
 				/* Assigned if something to do */
 				T base = null;
 				switch (map[mapx][mapy].getKind()) {
+				case CHASM:
+					/* Cannot contain perlin sensitive data */
+					break;
 				case FLOOR:
 					final StackTerrain lop = ((IMapCell.Floor) map[mapx][mapy]).getLiquidOrPlant();
 					if (lop == null) {
@@ -1682,6 +1703,7 @@ public class Level<T> implements Serializable {
 					switch (sges[center.x][center.y].getKind()) {
 					case FLOOR:
 						break;
+					case CHASM:
 					case WALL:
 						assert false;
 						continue;
@@ -1962,6 +1984,7 @@ public class Level<T> implements Serializable {
 		case FLOOR:
 			backgroundColors[x][y] = detail.getRandomElement(redCarpetBG);
 			return;
+		case CHASM:
 		case WALL:
 			return;
 		}

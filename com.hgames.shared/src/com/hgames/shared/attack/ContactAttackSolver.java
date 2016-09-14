@@ -761,8 +761,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 					break;
 				final IMapCell mc = map[next.x][next.y];
 				switch (mc.getKind()) {
+				case CHASM:
 				case FLOOR:
-					final IMapCell.Floor stack = (IMapCell.Floor) mc;
+					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
 					if (stack.getWalker() != null) {
 						crashedInto = stack.getWalker();
 						break loop;
@@ -919,8 +920,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 				continue;
 			final IMapCell sge = map[adjacent.x][adjacent.y];
 			switch (sge.getKind()) {
+			case CHASM:
 			case FLOOR:
-				final IMapCell.Floor stack = (IMapCell.Floor) sge;
+				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 				final IAnimateElement walker = stack.getWalker();
 				if (walker == null || walker == attacked)
 					/* Nothing, or the target of the initial blow */

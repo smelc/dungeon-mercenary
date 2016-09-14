@@ -204,6 +204,33 @@ public enum MKind {
 		throw Utils.newUnmatchedISE(this);
 	}
 
+	public boolean isFlying() {
+		switch (this) {
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case CHAOS_DOG:
+		case GOBLIN:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GREEN_BABY_DRAGON:
+		case KOBOLD:
+		case MUD_GOLEM:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case SKELETON:
+		case URUK_HAI:
+		case WHITE_SPIDER:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
 	public GroupKind getGroupKind() {
 		switch (this) {
 		case BLACK_SPIDER:

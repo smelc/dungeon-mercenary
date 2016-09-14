@@ -296,6 +296,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case BOMB:
 				final Bomb bomb = (Bomb) icp.toIColorProvider();
 				return get(bomb.getBombKind());
+			case CHASM:
+				return rat;
 			case CHEST: {
 				final ChestColorProvider ccp = (ChestColorProvider) icp.toIColorProvider();
 				return ccp.opened ? inventoryBorderColor : item;

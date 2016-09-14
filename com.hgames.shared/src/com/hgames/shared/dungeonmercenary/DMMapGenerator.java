@@ -326,6 +326,25 @@ public class DMMapGenerator implements MapGenerator {
 		return result;
 	}
 
+	private static final int[] EMPTY = new int[0];
+
+	@Override
+	public int[] getChasms(int depth) {
+		if (depth == Level.STARTING_DEPTH) {
+			final int[] result = { 30 };
+			return result;
+		} else {
+			if (stable.nextBoolean()) {
+				final int[] result = new int[stable.nextInt(3) + 1];
+				for (int i = 0; i < result.length; i++)
+					result[i] = 10 + stable.nextInt(15);
+				return result;
+			} else {
+				return EMPTY;
+			}
+		}
+	}
+
 	/*
 	 * We want the map to look more and more cave-like when depth grows from 4
 	 * to 7

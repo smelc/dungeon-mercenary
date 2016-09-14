@@ -18,6 +18,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor;
+import com.hgames.shared.gridelement.IMapCell.Kind;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.BombSolver;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -117,6 +118,9 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 					if (stack.getBarrelKind() != null)
 						boom();
 					return;
+				case CHASM:
+					Global.log(Tags.GAME, "Barrel is unexpectedly on a chasm", true);
+					return;
 				case WALL:
 					Global.log(Tags.GAME, "Barrel is unexpectedly on a wall", true);
 					return;
@@ -191,6 +195,10 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							continue;
 						final int damages = d == Direction.NONE ? 50 : 35;
 						switch (map[close.x][close.y].getKind()) {
+						case CHASM:
+							final IMapCell.Chasm chasm = (IMapCell.Chasm) map[close.x][close.y];
+							doDynamiteDamages(chasm.getWalker(), damages);
+							continue;
 						case FLOOR:
 							final IMapCell.Floor stack = (IMapCell.Floor) map[close.x][close.y];
 							doDynamiteDamages(stack.getWalker(), damages);
@@ -242,18 +250,21 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						final Coord close = source.translate(d);
 						if (!DungeonUtility.inLevel(map, close))
 							continue;
-						switch (map[close.x][close.y].getKind()) {
+						final Kind k = map[close.x][close.y].getKind();
+						switch (k) {
+						case CHASM:
 						case FLOOR:
-							final IMapCell.Floor stack = (IMapCell.Floor) map[close.x][close.y];
+							final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) map[close.x][close.y];
 							final IAnimateElement walker = stack.getWalker();
 							if (walker != null)
 								affecteds.add(walker);
-							handleBarrelInBlow(close, stack, nexts);
+							if (k == IMapCell.Kind.FLOOR)
+								handleBarrelInBlow(close, (IMapCell.Floor) stack, nexts);
 							continue;
 						case WALL:
 							continue;
 						}
-						throw Utils.newUnmatchedISE(map[close.x][close.y].getKind());
+						throw Utils.newUnmatchedISE(k);
 					}
 
 					for (IAnimateElement affected : affecteds) {

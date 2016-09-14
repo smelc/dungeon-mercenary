@@ -12,7 +12,6 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.gridelement.IMapCell.Floor;
 import com.hgames.shared.team.Team;
 
 import squidpony.squidgrid.Direction;
@@ -60,8 +59,9 @@ public class LevelUtils {
 			if (level.grid.isInGrid(atMinDistance)) {
 				final IMapCell sge = level.grid.map[atMinDistance.x][atMinDistance.y];
 				switch (sge.getKind()) {
+				case CHASM:
 				case FLOOR:
-					final IMapCell.Floor stack = (IMapCell.Floor) sge;
+					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 					final IAnimateElement walker = stack.getWalker();
 					if (walker != null)
 						return walker;
@@ -112,6 +112,7 @@ public class LevelUtils {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			switch (stack.getTerrainKind()) {
+			case CHASM:
 			case EMPTY:
 			case GRASS:
 				return true;
@@ -128,6 +129,7 @@ public class LevelUtils {
 				return false;
 			}
 			throw Utils.newUnmatchedISE(sge.getTerrainKind());
+		case CHASM:
 		case WALL:
 			return false;
 		}
@@ -163,8 +165,9 @@ public class LevelUtils {
 			for (int y = 0; y < height; y++) {
 				final IMapCell sge = level.grid.map[x][y];
 				switch (sge.getKind()) {
+				case CHASM:
 				case FLOOR:
-					final Floor stack = (Floor) sge;
+					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 					cachesAreCorrect0(stack.getWalker(), monsters, teamToCoords);
 					continue;
 				case WALL:
@@ -255,6 +258,7 @@ public class LevelUtils {
 					result.add(next);
 					continue loop;
 				case ALTAR:
+				case CHASM:
 				case CHEST:
 				case DOOR:
 				case EMPTY:
@@ -268,6 +272,7 @@ public class LevelUtils {
 					break loop;
 				}
 				break;
+			case CHASM:
 			case WALL:
 				break loop;
 			}
@@ -279,9 +284,10 @@ public class LevelUtils {
 	private static boolean animateElementIsHidden(Level<?> level, Coord c) {
 		final IMapCell sge = level.grid.map[c.x][c.y];
 		switch (sge.getKind()) {
+		case CHASM:
 		case FLOOR:
-			final IMapCell.Floor stack = (IMapCell.Floor) sge;
-			final IAnimateElement walker = stack.getWalker();
+			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) sge;
+			final IAnimateElement walker = cof.getWalker();
 			final boolean wninja = walker != null && IAnimateElement.Util.isHidden(walker);
 			return wninja;
 		case WALL:

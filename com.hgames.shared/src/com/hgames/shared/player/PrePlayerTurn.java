@@ -175,8 +175,9 @@ public class PrePlayerTurn<T> {
 				continue;
 			final IMapCell sge = level.grid.map[close.x][close.y];
 			switch (sge.getKind()) {
+			case CHASM:
 			case FLOOR:
-				final IMapCell.Floor stack = (IMapCell.Floor) sge;
+				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 				final IAnimateElement walker = stack.getWalker();
 				if (inDangerOfMonster(player, walker))
 					return true;
@@ -293,8 +294,9 @@ public class PrePlayerTurn<T> {
 				continue;
 			final IMapCell sge = level.grid.map[close.x][close.y];
 			switch (sge.getKind()) {
+			case CHASM:
 			case FLOOR:
-				final IMapCell.Floor stack = (IMapCell.Floor) sge;
+				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 				final IAnimateElement walker = stack.getWalker();
 				if (walker == null)
 					continue;
@@ -330,8 +332,9 @@ public class PrePlayerTurn<T> {
 				return null;
 			final IMapCell sge = level.grid.map[toCheck.x][toCheck.y];
 			switch (sge.getKind()) {
+			case CHASM:
 			case FLOOR:
-				final IMapCell.Floor stack = (IMapCell.Floor) sge;
+				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 				if (stack.getWalker() != null)
 					return null;
 				roll++;
