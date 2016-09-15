@@ -89,6 +89,12 @@ public class GameInputProcessor implements InputProcessor {
 					game.extras.resolveThrowMode();
 					return true;
 				}
+
+				if (Keys.NUMPAD_5 == keycode) {
+					/* Disallowed when 'lost' */
+					game.rightAfterPlayerTurn(game.getPlayers(false).get(0));
+					return true;
+				}
 			}
 
 			return false;
