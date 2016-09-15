@@ -14,6 +14,8 @@ import com.hgames.shared.gridelement.IMapCell;
  */
 public interface IGridConfiguration extends Serializable {
 
+	public boolean isChasm(char c);
+
 	public boolean isDoor(char c);
 
 	/**
@@ -34,6 +36,8 @@ public interface IGridConfiguration extends Serializable {
 	public boolean isTrap(char c);
 
 	public boolean isWater(char c);
+
+	public char getChasm();
 
 	public char getDoor();
 
@@ -71,7 +75,7 @@ public interface IGridConfiguration extends Serializable {
 		/*
 		 * If this enum is extended, so should the implementation of 'interpret'
 		 */
-		EMPTY, DOOR, GRASS, SHALLOW_WATER, STAIR_DOWN, STAIR_UP, WALL, WATER;
+		CHASM, EMPTY, DOOR, GRASS, SHALLOW_WATER, STAIR_DOWN, STAIR_UP, WALL, WATER;
 	}
 
 	public static final IGridConfiguration DEFAULT_CONFIG = new DefaultGridConfiguration();
@@ -79,9 +83,14 @@ public interface IGridConfiguration extends Serializable {
 	/**
 	 * @author smelC
 	 */
-	static class DefaultGridConfiguration implements IGridConfiguration {
+	static final class DefaultGridConfiguration implements IGridConfiguration {
 
 		private static final long serialVersionUID = 5013969701111367160L;
+
+		@Override
+		public boolean isChasm(char c) {
+			return c == getChasm();
+		}
 
 		@Override
 		public boolean isDoor(char c) {
@@ -123,6 +132,11 @@ public interface IGridConfiguration extends Serializable {
 		public boolean isTrap(char c) {
 			/* Squidlib's convention */
 			return Constants.TRAP == c;
+		}
+
+		@Override
+		public char getChasm() {
+			return Constants.CHASM;
 		}
 
 		@Override
@@ -174,8 +188,6 @@ public interface IGridConfiguration extends Serializable {
 			/* Ordered by (kindof) likeliness */
 			if (isEmpty(c))
 				return RawMapSymbol.EMPTY;
-			else if (isDoor(c) || Constants.SQUIDLIB_ADDITIONAL_DOOR == c)
-				return RawMapSymbol.DOOR;
 			else if (isWall(c))
 				return RawMapSymbol.WALL;
 			else if (isGrass(c))
@@ -184,6 +196,10 @@ public interface IGridConfiguration extends Serializable {
 				return RawMapSymbol.SHALLOW_WATER;
 			else if (isWater(c))
 				return RawMapSymbol.WATER;
+			else if (isChasm(c))
+				return RawMapSymbol.CHASM;
+			else if (isDoor(c) || Constants.SQUIDLIB_ADDITIONAL_DOOR == c)
+				return RawMapSymbol.DOOR;
 			else if (isRawStair(true, c))
 				return RawMapSymbol.STAIR_UP;
 			else if (isRawStair(false, c))
@@ -195,6 +211,8 @@ public interface IGridConfiguration extends Serializable {
 		@Override
 		public char terpretni(RawMapSymbol rms) {
 			switch (rms) {
+			case CHASM:
+				return getChasm();
 			case DOOR:
 				return getDoor();
 			case EMPTY:

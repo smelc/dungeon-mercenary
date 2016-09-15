@@ -833,11 +833,11 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	protected AStarSearch getAStarSearch(Level<?> level) {
-		return level.getAStarSearch(monster.getMonsterKind().isWaterborn());
+		return level.getAStarSearch(monster.getMonsterKind());
 	}
 
 	protected DijkstraMap getDijkstraMap(Level<?> level) {
-		return level.getDijkstraMap(monster.getMonsterKind().isWaterborn());
+		return level.getDijkstraMap(monster.getMonsterKind());
 	}
 
 	@Override

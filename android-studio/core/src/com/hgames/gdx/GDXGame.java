@@ -114,7 +114,7 @@ public final class GDXGame extends Game<Color> {
 	protected final MenusManager menus;
 	protected final AnimationsPerformer animationsPerformer = new AnimationsPerformer(this);
 
-	protected transient /* @Nullable */ GdxThrowMode gdxThrowMode;
+	protected /* @Nullable */ GdxThrowMode gdxThrowMode;
 
 	protected double perlinCounter = 0d;
 

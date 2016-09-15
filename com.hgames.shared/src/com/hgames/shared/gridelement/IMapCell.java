@@ -210,6 +210,9 @@ public interface IMapCell extends Serializable {
 		 */
 		public abstract void stepedOn();
 
+		/** @return Either an IGridElement or an ItemOrTrap */
+		public abstract Object toDraw(Item phantom);
+
 	}
 
 	/**
@@ -580,7 +583,7 @@ public interface IMapCell extends Serializable {
 			}
 		}
 
-		/** @return Either an IGridElement or an ItemOrTrap */
+		@Override
 		public/* @Nullable */Object toDraw(Item phantom) {
 			if (walker != null && !IAnimateElement.Util.isHidden(walker))
 				return walker;
@@ -936,6 +939,11 @@ public interface IMapCell extends Serializable {
 				return false;
 			else
 				return walker == null;
+		}
+
+		@Override
+		public Object toDraw(Item phantom) {
+			return walker;
 		}
 
 		@Override

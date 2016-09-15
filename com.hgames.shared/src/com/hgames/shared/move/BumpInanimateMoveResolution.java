@@ -9,7 +9,7 @@ import squidpony.squidmath.Coord;
  */
 public final class BumpInanimateMoveResolution implements IMoveResolution {
 
-	/** The wall bumped into, if any. Can be {@code null}. */
+	/** The wall bumped into, if any. */
 	public final IMapCell.Wall w;
 
 	/** The {@link String} to display to the user. */

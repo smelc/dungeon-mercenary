@@ -300,7 +300,7 @@ public class Grid implements Serializable {
 				Global.log(Tags.GAME, "Trying to move an animate element from a wall!", true);
 				return false;
 			}
-			src = (IMapCell.Floor) src_;
+			src = (IMapCell.ChasmOrFloor) src_;
 		}
 
 		final IMapCell.ChasmOrFloor dest;
@@ -314,7 +314,7 @@ public class Grid implements Serializable {
 				Global.log(Tags.GAME, "Trying to move an animate element into a wall!", true);
 				return false;
 			}
-			dest = (IMapCell.Floor) dest_;
+			dest = (IMapCell.ChasmOrFloor) dest_;
 		}
 
 		final IAnimateElement srcWalker = src.getWalker();

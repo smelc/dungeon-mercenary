@@ -22,17 +22,7 @@ import com.hgames.shared.gridelement.StackTerrain;
  */
 public interface ILevelColors<C> {
 
-	/**
-	 * The layer of the color, either the background or the foreground.
-	 * 
-	 * @author smelC
-	 */
-	public enum Layer {
-		/** The background color */
-		BG,
-		/** The foreground color */
-		FG,
-	}
+	public C getChasm(Layer layer);
 
 	/**
 	 * There is no method for the foreground. It is taken from empty cells.
@@ -77,6 +67,18 @@ public interface ILevelColors<C> {
 	public ILevelColors<C> applyFilter(EndoFilter<C> f);
 
 	/**
+	 * The layer of the color, either the background or the foreground.
+	 * 
+	 * @author smelC
+	 */
+	public enum Layer {
+		/** The background color */
+		BG,
+		/** The foreground color */
+		FG,
+	}
+
+	/**
 	 * @author smelC
 	 * @param <T>
 	 */
@@ -114,6 +116,9 @@ public interface ILevelColors<C> {
 
 		protected final List<C> redCarpetBG;
 
+		protected final C chasmBG;
+		protected final C chasmFG;
+
 		/**
 		 * @param wallsFG
 		 *            The foreground colors of walls.
@@ -130,7 +135,7 @@ public interface ILevelColors<C> {
 		 */
 		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<C> grasses, Pair<C, C> healths,
 				List<C> deepWatersBG, List<C> deepWatersFG, List<C> shallowWatersBG, List<C> shallowWatersFG,
-				List<C> closedDoorsBG, C tomb, C torch, List<C> redCarpetBG) {
+				List<C> closedDoorsBG, C tomb, C torch, List<C> redCarpetBG, C chasmBG, C chasmFG) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
@@ -144,6 +149,19 @@ public interface ILevelColors<C> {
 			this.tomb = tomb;
 			this.torch = torch;
 			this.redCarpetBG = redCarpetBG;
+			this.chasmBG = chasmBG;
+			this.chasmFG = chasmFG;
+		}
+
+		@Override
+		public C getChasm(ILevelColors.Layer layer) {
+			switch (layer) {
+			case BG:
+				return chasmBG;
+			case FG:
+				return chasmFG;
+			}
+			throw Utils.newUnmatchedISE(layer);
 		}
 
 		@Override
@@ -220,7 +238,7 @@ public interface ILevelColors<C> {
 					applyFilter(f, grasses), applyFilter(f, healths), applyFilter(f, deepWatersBG),
 					applyFilter(f, deepWatersFG), applyFilter(f, shallowWatersBG),
 					applyFilter(f, shallowWatersFG), applyFilter(f, closedDoorsBG), f.alter(tomb),
-					f.alter(torch), applyFilter(f, redCarpetBG));
+					f.alter(torch), applyFilter(f, redCarpetBG), f.alter(chasmBG), f.alter(chasmFG));
 		}
 
 		private List<C> applyFilter(EndoFilter<C> f, List<C> l) {
@@ -268,6 +286,9 @@ public interface ILevelColors<C> {
 		public IColor tombs = new IColor.Impl(65, 65, 65);
 
 		public IColor torches = new IColor.Impl(255, 0, 0);
+
+		public final IColor chasmBG = new IColor.Impl(0, 0, 0);
+		public final IColor chasmFG = new IColor.Impl(75, 75, 75);
 
 		/**
 		 * A fresh empty builder.

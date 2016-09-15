@@ -75,9 +75,9 @@ public class StepEffect implements Serializable {
 		final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 		{
 			final Coord cnow = ae.toCoord();
-			final IMapCell.Floor now = (IMapCell.Floor) map[cnow.x][cnow.y];
-			final StackTerrain nlop = now.getLiquidOrPlant();
 			if (player) {
+				final IMapCell.ChasmOrFloor now = (IMapCell.ChasmOrFloor) map[cnow.x][cnow.y];
+				final StackTerrain nlop = now.getLiquidOrPlant();
 				onShallowWaterBefore = nlop != null && nlop.kind == Kind.SHALLOW_WATER;
 				onWaterBefore = nlop != null && nlop.kind == Kind.WATER;
 				onRedCarpetBefore = level.isRedCarpet(cnow.x, cnow.y);

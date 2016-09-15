@@ -72,6 +72,7 @@ public class AltarAffectedPerlinCells implements Serializable {
 		switch (config.interpret(c)) {
 		case EMPTY:
 			return true;
+		case CHASM:
 		case DOOR:
 		case GRASS:
 		case SHALLOW_WATER:

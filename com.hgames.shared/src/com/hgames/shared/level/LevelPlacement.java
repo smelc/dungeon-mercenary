@@ -146,10 +146,10 @@ public class LevelPlacement {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	/** This method mutes {@link Level#monstersWalkables} */
+	/** This method mutes {@link Level#floors} */
 	void placeChests(int nbChests, ArrayList<Item> items, Set<Coord> pathBetweenStairs) {
 		final Iterator<Item> iit = items.iterator();
-		final Iterator<Coord> wit = stable.getRandomStartIterable(level.monstersWalkables).iterator();
+		final Iterator<Coord> wit = stable.getRandomStartIterable(level.floors).iterator();
 
 		nextChest: for (int i = 0; i < nbChests && wit.hasNext(); i++) {
 			while (wit.hasNext()) {
@@ -233,7 +233,7 @@ public class LevelPlacement {
 		/* Found a spot */
 		final int x = walkable.x;
 		final int y = walkable.y;
-		level.monstersWalkables.remove(walkable);
+		level.floors.remove(walkable);
 		level.rawMap[x][y] = level.grid.config.getWall();
 		final/* @Nullable */Item item;
 		if (items.hasNext()) {
@@ -255,7 +255,7 @@ public class LevelPlacement {
 		return true;
 	}
 
-	/** This method mutes {@link Level#monstersWalkables} */
+	/** This method mutes {@link Level#floors} */
 	void placeBarrels(LevelGenerator lg, int nbBarrelsSpots, GeneratedMap gmap) {
 		if (nbBarrelsSpots == 0)
 			/* Nothing to do */
@@ -425,7 +425,7 @@ public class LevelPlacement {
 				if (!dry) {
 					assert !stack.hasBarrel();
 					stack.setBarrelKind(bk);
-					level.monstersWalkables.remove(c);
+					level.floors.remove(c);
 					if (Global.DEBUG)
 						Global.log(SquidTags.GENERATION, "Placed a " + bk + " barrel at " + c.x + "," + c.y,
 								false);
@@ -1030,7 +1030,7 @@ public class LevelPlacement {
 				continue;
 			int frustration = 0;
 			while (frustration < 32) {
-				final boolean placed = placeItem(stable.getRandomElement(level.monstersWalkables), item);
+				final boolean placed = placeItem(stable.getRandomElement(level.floors), item);
 				if (placed) {
 					result.add(item);
 					continue nextItem;

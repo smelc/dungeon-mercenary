@@ -70,6 +70,8 @@ import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.CannotMoveBarrelMoveResolution;
+import com.hgames.shared.move.ContentLessMoveResolution;
+import com.hgames.shared.move.DiveIntoDepthsMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.team.Team;
@@ -147,8 +149,10 @@ public class Level<T> implements Serializable {
 	/* Please keep me private */
 	private final Set<IAnimateElement> monsters;
 
-	protected transient List<Coord> monstersWalkables;
-	protected transient List<Coord> waterbornMonstersWalkables;
+	/** Contains shallow waters */
+	protected transient List<Coord> floors;
+	protected transient List<Coord> chasms;
+	protected transient List<Coord> deepWaters;
 
 	/**
 	 * This map is complete, it neither misses a team, nor a monster; and is
@@ -164,6 +168,9 @@ public class Level<T> implements Serializable {
 
 	/** Maps for waterborn monsters. Lazily initialized. */
 	protected transient SearchMaps waterbornMap;
+
+	/** Maps for non waterborn, flying monsters. Lazily initialized. */
+	protected transient SearchMaps flyersMap;
 
 	/** The last result of the computation of the player's fov */
 	protected transient/* @Nullable */double[][] playersFOV;
@@ -263,8 +270,9 @@ public class Level<T> implements Serializable {
 
 		{
 			this.backgroundColors = levelInput.array;
-			this.monstersWalkables = new ArrayList<Coord>(128);
-			this.waterbornMonstersWalkables = new ArrayList<Coord>(64);
+			this.floors = new ArrayList<Coord>(128);
+			this.chasms = new ArrayList<Coord>(64);
+			this.deepWaters = new ArrayList<Coord>(64);
 
 			fillBGColorsAndWalkablesAndStairsAndPerlin(stable);
 		}
@@ -334,6 +342,8 @@ public class Level<T> implements Serializable {
 
 		final List<T> closedDoorsBG = colors.getClosedDoorsBG();
 
+		final T chasmBG = colors.getChasm(Layer.BG);
+
 		final int nbColors = wallsBGColors.size();
 
 		T currentColor = wallsBGColors.get(stable.nextInt(nbColors));
@@ -354,6 +364,11 @@ public class Level<T> implements Serializable {
 				}
 
 				switch (rms) {
+				case CHASM: {
+					backgroundColors[i][j] = chasmBG;
+					chasms.add(Coord.get(i, j));
+					continue;
+				}
 				case DOOR: {
 					/*
 					 * Beware that the background of closed doors is changed
@@ -365,7 +380,7 @@ public class Level<T> implements Serializable {
 					assert ids.isDoor();
 					if (ids.requiresKey()) {
 						backgroundColors[i][j] = stable.getRandomElement(closedDoorsBG);
-						monstersWalkables.add(Coord.get(i, j));
+						floors.add(Coord.get(i, j));
 						continue;
 					}
 				} //$FALL-THROUGH$
@@ -373,7 +388,7 @@ public class Level<T> implements Serializable {
 				case GRASS:
 					backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
 					final Coord coord = Coord.get(i, j);
-					monstersWalkables.add(coord);
+					floors.add(coord);
 					final IMapCell.Floor stack = (IMapCell.Floor) map[i][j];
 					if (stack.getFireStatus() != null)
 						firePerlinAffectedCells.add(coord);
@@ -401,7 +416,7 @@ public class Level<T> implements Serializable {
 				case WATER: {
 					final boolean shallow = rms == RawMapSymbol.SHALLOW_WATER;
 					final Coord co = Coord.get(i, j);
-					(shallow ? monstersWalkables : waterbornMonstersWalkables).add(co);
+					(shallow ? floors : deepWaters).add(co);
 					backgroundColors[i][j] = colors.getWater(shallow, Layer.BG,
 							((IMapCell.Floor) map[i][j]).getLiquidOrPlant().i);
 					waterPerlinAffectedCells.add(co);
@@ -445,8 +460,9 @@ public class Level<T> implements Serializable {
 		grid.init(colorCenter, detail);
 
 		this.backgroundColors = levelInput.array;
-		this.monstersWalkables = new ArrayList<Coord>(128);
-		this.waterbornMonstersWalkables = new ArrayList<Coord>(64);
+		this.floors = new ArrayList<Coord>(128);
+		this.chasms = new ArrayList<Coord>(64);
+		this.deepWaters = new ArrayList<Coord>(64);
 		this.waterPerlinAffectedCells = new HashSet<Coord>(32);
 		this.firePerlinAffectedCells = new HashSet<Coord>(4);
 		this.perlinAffectedCells = new HashSet<>(48);
@@ -540,8 +556,7 @@ public class Level<T> implements Serializable {
 	 */
 	public boolean addAnimateElementAtRandomLocation(IAnimateElement ae, RNG detail, boolean dry) {
 		final boolean waterborn = ae.getMonsterKind().isWaterborn();
-		for (Coord c : detail
-				.getRandomStartIterable(waterborn ? waterbornMonstersWalkables : monstersWalkables)) {
+		for (Coord c : detail.getRandomStartIterable(waterborn ? deepWaters : floors)) {
 			if (addAnimateElementAt(ae, c, Direction.OUTWARDS, dry))
 				return true;
 		}
@@ -644,7 +659,7 @@ public class Level<T> implements Serializable {
 	 * @param moption
 	 * @return What happens for {@code e} to go {@code d}.
 	 */
-	public IMoveResolution canGo(IGame<?> game, IAnimateElement e, Direction d, RNG detail,
+	public IMoveResolution canGo(Game<?> game, IAnimateElement e, Direction d, RNG detail,
 			/* @Nullable */ MoveOption moption) {
 		final IMessages messages = game.getGlobal().messages;
 
@@ -703,8 +718,20 @@ public class Level<T> implements Serializable {
 		}
 
 		if (blocker == null) {
-			final IMapCell.Floor stackdest = (IMapCell.Floor) grid.map[dest.x][dest.y];
 			/* You pickup the destination's item (if any) */
+			ItemOrTrap picked = null;
+			final IMapCell mc = grid.map[dest.x][dest.y];
+			switch (mc.getKind()) {
+			case CHASM:
+				/* No item there */
+				break;
+			case FLOOR:
+				picked = ((IMapCell.Floor) mc).getOnFloor();
+				break;
+			case WALL:
+				Global.errLog(Tags.GAME, "Going to a WALL cell");
+				break;
+			}
 
 			final boolean pullOrPush = !dash && moption != null && !moption.hasSpecial()
 					&& moption.pullOrPush;
@@ -712,21 +739,31 @@ public class Level<T> implements Serializable {
 			if (pullOrPush && barrels == null) {
 				return new CannotMoveBarrelMoveResolution(pullOrPush);
 			} else
-				return new CanGoMoveResolution(stackdest.getOnFloor(), dest, 1 < done, barrels);
+				return new CanGoMoveResolution(picked, dest, 1 < done, barrels);
 		}
 
 		/* Code must be coherent with 'isMoveBlocking' */
 		switch (blocker.getKind()) {
 		case CHASM: {
-			final IMapCell.Floor stack = (IMapCell.Floor) blocker;
+			final IMapCell.Chasm stack = (IMapCell.Chasm) blocker;
 			final IAnimateElement walking = stack.getWalker();
 			/* We don't care about dashs */
 			if (walking == null) {
 				/* Can go if flying */
 				if (e.isFlying()) {
 					return new CanGoMoveResolution(null, dest, false);
-				} else
-					throw Utils.newImplementMeISE();
+				} else {
+					if (e.isPlayer()) {
+						if (game.diveIntoTheDepths) {
+							/* Clear */
+							game.diveIntoTheDepths = false;
+							return new DiveIntoDepthsMoveResolution(dest);
+						} else {
+							return ContentLessMoveResolution.DIVE_INTO_DEPTHS_QUESTION;
+						}
+					} else
+						return ContentLessMoveResolution.CANNOT_GO;
+				}
 			} else {
 				/* A regular attack */
 				return new BumpAnimateMoveResolution(walking);
@@ -834,7 +871,7 @@ public class Level<T> implements Serializable {
 			final Coord c = Coord.get(x, y);
 			/* If a chest, we need that: */
 			chests.remove(c);
-			monstersWalkables.add(c);
+			floors.add(c);
 			break;
 		}
 		grid.destroy(what, x, y);
@@ -995,7 +1032,7 @@ public class Level<T> implements Serializable {
 		if (visible || telepathyVisible || mc.getKind() == Kind.WALL) {
 			fgSym = mc.toDraw(grid.config, phantom);
 		} else {
-			final Object provider = ((IMapCell.Floor) mc).toDraw(phantom);
+			final Object provider = ((IMapCell.ChasmOrFloor) mc).toDraw(phantom);
 			if (provider instanceof IGridElement && provider instanceof IAnimateElement)
 				/* An animate element, not showing it */
 				fgSym = ' ';
@@ -1214,32 +1251,37 @@ public class Level<T> implements Serializable {
 	}
 
 	/**
-	 * @param waterborn
-	 *            Whether this map is for waterborn maps.
-	 * @return The A* search map
+	 * @return The A* search map for {@code mkind}
 	 */
-	public AStarSearch getAStarSearch(boolean waterborn) {
-		final SearchMaps smaps = initSearchMaps(waterborn);
+	public AStarSearch getAStarSearch(MKind mkind) {
+		final SearchMaps smaps = initSearchMaps(SearchMapsKind.of(mkind));
 		if (smaps.starSearch == null)
 			smaps.initStarSearch(this);
 		return smaps.starSearch;
 	}
 
 	/**
-	 * @param waterborn
-	 *            Whether this map is for waterborn maps.
-	 * @return The A* search map
+	 * @return The A* search map for {@code mkind}
 	 */
-	public DijkstraMap getDijkstraMap(boolean waterborn) {
-		final SearchMaps smaps = initSearchMaps(waterborn);
+	public DijkstraMap getDijkstraMap(MKind mkind) {
+		final SearchMaps smaps = initSearchMaps(SearchMapsKind.of(mkind));
 		if (smaps.dijsktraMap == null)
 			smaps.initDijkstraSearch(this);
 		return smaps.dijsktraMap;
 	}
 
-	public SearchMaps getSearchMaps(boolean waterborn) {
-		initSearchMaps(waterborn);
-		return waterborn ? waterbornMap : groundMap;
+	public SearchMaps getSearchMaps(MKind mkind) {
+		final SearchMapsKind smk = SearchMapsKind.of(mkind);
+		initSearchMaps(smk);
+		switch (smk) {
+		case CLASSICAL:
+			return groundMap;
+		case FLYING:
+			return flyersMap;
+		case WATERBORN:
+			return waterbornMap;
+		}
+		throw Utils.newUnmatchedISE(smk);
 	}
 
 	/**
@@ -1253,7 +1295,7 @@ public class Level<T> implements Serializable {
 	 * @return The walkables cells of this level.
 	 */
 	public List<Coord> getMonstersWalkables(boolean waterborne) {
-		return waterborne ? waterbornMonstersWalkables : monstersWalkables;
+		return waterborne ? deepWaters : floors;
 	}
 
 	public boolean hasPerlinAffectedCells() {
@@ -1466,6 +1508,9 @@ public class Level<T> implements Serializable {
 				}
 
 				switch (rms) {
+				case CHASM:
+					result[x][y] = new IMapCell.Chasm(null);
+					continue;
 				case DOOR:
 					result[x][y] = new IMapCell.Floor(new IDoorStatus.Impl(true, null));
 					continue;
@@ -1622,7 +1667,7 @@ public class Level<T> implements Serializable {
 
 		nextCorpse: while (i < nbCorpses) {
 			int frustration = 0;
-			final Iterator<Coord> it = stable.getRandomStartIterable(monstersWalkables).iterator();
+			final Iterator<Coord> it = stable.getRandomStartIterable(floors).iterator();
 			while (frustration < 32 && it.hasNext()) {
 				frustration++;
 				final Coord c = it.next();
@@ -1656,9 +1701,8 @@ public class Level<T> implements Serializable {
 	}
 
 	/**
-	 * This method mutes {@link #monstersWalkables} and
-	 * {@link #altarAffectedPerlinCells}. It requires {@link #chests} to be
-	 * initialized.
+	 * This method mutes {@link #floors} and {@link #altarAffectedPerlinCells}.
+	 * It requires {@link #chests} to be initialized.
 	 */
 	private void placeAltars(RNG stable, RNG detail, IGridConfiguration config,
 			EnumMap<AltarKind, Integer> map, GeneratedMap gmap) {
@@ -1735,7 +1779,7 @@ public class Level<T> implements Serializable {
 						final int x = center.x;
 						final int y = center.y;
 						nb -= 1;
-						monstersWalkables.remove(center);
+						floors.remove(center);
 						rawMap[x][y] = grid.config.getWall();
 						final IMapCell.Wall novel = new IMapCell.Wall(GridElements.createAltar(x, y, altar),
 								null);
@@ -1873,8 +1917,8 @@ public class Level<T> implements Serializable {
 				continue;
 
 			final MKind monsterKind = monster.getMonsterKind();
-			final List<Coord> possibleCells = monsterKind.isWaterborn() ? waterbornMonstersWalkables
-					: monstersWalkables;
+			final List<Coord> possibleCells = monsterKind.isWaterborn() ? deepWaters
+					: monsterKind.isFlying() ? (stable.nextBoolean() ? chasms : floors) : floors;
 			final boolean waterborn = monsterKind.isWaterborn();
 
 			final boolean dangerous = lg.isDangerous(depth, monster.getMonsterKind());
@@ -2053,19 +2097,22 @@ public class Level<T> implements Serializable {
 		}
 	}
 
-	private SearchMaps initSearchMaps(boolean waterborn) {
-		final SearchMaps target;
-		if (waterborn) {
+	private SearchMaps initSearchMaps(SearchMapsKind smk) {
+		switch (smk) {
+		case WATERBORN:
 			if (waterbornMap == null)
-				waterbornMap = new SearchMaps(true);
-			target = waterbornMap;
-		} else {
+				waterbornMap = new SearchMaps(smk);
+			return waterbornMap;
+		case FLYING:
+			if (flyersMap == null)
+				flyersMap = new SearchMaps(smk);
+			return flyersMap;
+		case CLASSICAL:
 			if (groundMap == null)
-				groundMap = new SearchMaps(false);
-			target = groundMap;
+				groundMap = new SearchMaps(smk);
+			return groundMap;
 		}
-		assert target != null;
-		return target;
+		throw Utils.newUnmatchedISE(smk);
 	}
 
 	private void contributeToTeamToCoords(IAnimateElement e) {
@@ -2175,8 +2222,8 @@ public class Level<T> implements Serializable {
 	 */
 	public static final class SearchMaps {
 
-		/** Whether {@code this} is for waterborn monsters */
-		public final boolean waterborn;
+		/** For which monsters {@code this} is */
+		public final SearchMapsKind kind;
 
 		/** Lazily allocated. Never visible as {@code null} outside Level. */
 		protected AStarSearch starSearch;
@@ -2184,8 +2231,8 @@ public class Level<T> implements Serializable {
 		/** Lazily allocated. Never visible as {@code null} outside Level. */
 		protected DijkstraMap dijsktraMap;
 
-		protected SearchMaps(boolean waterborn) {
-			this.waterborn = waterborn;
+		protected SearchMaps(SearchMapsKind kind) {
+			this.kind = kind;
 		}
 
 		public void changeDijkstraStairsStatus(Level<?> encloser, boolean makePassable) {
@@ -2200,11 +2247,11 @@ public class Level<T> implements Serializable {
 		}
 
 		protected void initStarSearch(Level<?> encloser) {
-			starSearch = RawMap.astarSearch(encloser.grid.config, encloser.rawMap, waterborn);
+			starSearch = RawMap.astarSearch(encloser.grid.config, encloser.rawMap, kind);
 		}
 
 		protected void initDijkstraSearch(Level<?> encloser) {
-			dijsktraMap = RawMap.dijkstraMap(encloser.grid.config, encloser.rawMap, waterborn);
+			dijsktraMap = RawMap.dijkstraMap(encloser.grid.config, encloser.rawMap, kind);
 		}
 
 		private void init(Level<?> encloser, boolean starOrDijkstra) {
@@ -2212,6 +2259,22 @@ public class Level<T> implements Serializable {
 				initStarSearch(encloser);
 			else
 				initDijkstraSearch(encloser);
+		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	static enum SearchMapsKind {
+		WATERBORN, FLYING, CLASSICAL;
+
+		static SearchMapsKind of(MKind mkind) {
+			if (mkind.isFlying())
+				return SearchMapsKind.FLYING;
+			else if (mkind.isWaterborn())
+				return SearchMapsKind.WATERBORN;
+			else
+				return SearchMapsKind.CLASSICAL;
 		}
 	}
 

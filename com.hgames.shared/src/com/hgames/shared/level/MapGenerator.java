@@ -139,6 +139,7 @@ public interface MapGenerator {
 					 */
 					rrf.addFloorCharacter(config.terpretni(rms));
 					continue;
+				case CHASM:
 				case DOOR:
 				case GRASS:
 				case SHALLOW_WATER:

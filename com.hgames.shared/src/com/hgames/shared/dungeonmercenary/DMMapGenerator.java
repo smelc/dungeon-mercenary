@@ -142,13 +142,11 @@ public class DMMapGenerator implements MapGenerator {
 					case GRASS:
 						map[x][y] = 0.0;
 						continue;
+					case CHASM:
 					case SHALLOW_WATER:
-						assert false : "Water should not have been generated yet";
-						map[x][y] = 0.0;
-						continue;
 					case WATER:
-						assert false : "Water should not have been generated yet";
-						map[x][y] = 1.0;
+						assert false : rms + " should not have been generated yet";
+						map[x][y] = 0.0;
 						continue;
 					case STAIR_DOWN:
 					case STAIR_UP:
@@ -180,48 +178,56 @@ public class DMMapGenerator implements MapGenerator {
 
 		final GeneratedMap gmap = new GeneratedMap(result, betweenStairs);
 
-		if (wp == 0)
+		final int[] chasms = getChasms(depth);
+
+		if (wp == 0 && chasms.length == 0)
 			return gmap;
 		/* else we'll mute gmap's char[][] */
 
-		/* Generate water */
-		final int islands = wp / 10;
-		final Splash spill = new Splash();
-		for (RawMapSymbol rms : RawMapSymbol.values()) {
-			/* If this switch's content changes, so should the assert below */
-			switch (rms) {
-			case DOOR:
-			case EMPTY:
-				/* Can spill water on */
-				continue;
-			case GRASS:
-			case SHALLOW_WATER:
-			case STAIR_DOWN:
-			case STAIR_UP:
-			case WALL:
-			case WATER:
-				/* cannot be spilled on */
-				spill.addImpassableChar(config.terpretni(rms));
-				continue;
+		if (0 < wp) {
+			/* Generate water */
+			final int islands = wp / 10;
+			final Splash spill = new Splash();
+			for (RawMapSymbol rms : RawMapSymbol.values()) {
+				switch (rms) {
+				case DOOR:
+				case EMPTY:
+					/*
+					 * If a case is added here, an assert below should change.
+					 */
+					/* Can spill water on */
+					continue;
+				case CHASM:
+				case GRASS:
+				case SHALLOW_WATER:
+				case STAIR_DOWN:
+				case STAIR_UP:
+				case WALL:
+				case WATER:
+					/* cannot be spilled on */
+					spill.addImpassableChar(config.terpretni(rms));
+					continue;
+				}
 			}
-		}
-		final char wall = config.getWall();
-		final char empty = config.getEmpty();
-		final char water = config.getWater();
-		final char shallowWater = config.getShallowWater();
-		final char door = config.getDoor();
-		/* Doors can be passed, otherwise spills cannot expand enough */
-		final int walkables = nonWallsCells(config, result);
-		final int totalVolume = (walkables * wp) / 100;
-		final int eachIslandVolume = totalVolume / islands;
-		final Set<Character> acceptable = new HashSet<Character>(1);
-		acceptable.add(config.getEmpty());
-		for (int i = 0; i < islands; i++) {
-			final Coord start = DungeonUtility.getRandomCell(stable, result, acceptable, 32);
-			if (start != null) {
+			final char wall = config.getWall();
+			final char empty = config.getEmpty();
+			final char water = config.getWater();
+			final char shallowWater = config.getShallowWater();
+			final char door = config.getDoor();
+			/* Doors can be passed, otherwise spills cannot expand enough */
+			final int walkables = nonWallsCells(config, result);
+			final int totalVolume = (walkables * wp) / 100;
+			final int eachIslandVolume = totalVolume / islands;
+			final Set<Character> acceptable = new HashSet<Character>(1);
+			acceptable.add(config.getEmpty());
+			for (int i = 0; i < islands; i++) {
+				final Coord start = DungeonUtility.getRandomCell(stable, result, acceptable, 32);
+				if (start == null)
+					continue;
 				final Collection<Coord> spilled = spill.spill(stable, result, start, eachIslandVolume);
 				// if (!spilled.isEmpty() && Global.DEBUG) {
-				// Global.log(SquidTags.GENERATION, "Generated spill of size " +
+				// Global.log(SquidTags.GENERATION, "Generated spill of size
+				// " +
 				// spilled.size()
 				// + " (requested " + eachIslandVolume + ")");
 				// }
@@ -255,6 +261,53 @@ public class DMMapGenerator implements MapGenerator {
 						}
 
 					}
+				}
+			}
+		}
+
+		if (0 < chasms.length) {
+			/* Generate chasms */
+			final Splash spill = new Splash();
+			spill.removeImpassableChar('#');
+			final char chasm = config.getChasm();
+			for (RawMapSymbol rms : RawMapSymbol.values()) {
+				switch (rms) {
+				case DOOR:
+				case EMPTY:
+				case CHASM:
+				case GRASS:
+				case WALL:
+					/* Can be replaced a chasm */
+					continue;
+				case SHALLOW_WATER:
+				case WATER:
+				case STAIR_DOWN:
+				case STAIR_UP:
+					/* Do not replace by a chasm */
+					spill.addImpassableChar(config.terpretni(rms));
+					continue;
+				}
+			}
+			final Set<Character> acceptable = new HashSet<Character>(1);
+			acceptable.add(config.getEmpty());
+			acceptable.add(config.getWall());
+			acceptable.add(config.getGrass());
+			for (int percent : chasms) {
+				if (percent <= 0)
+					/* Should not happen */
+					continue;
+				final int nbCells = width * height;
+				final Coord start = DungeonUtility.getRandomCell(stable, result, acceptable, 32);
+				if (start == null)
+					continue;
+				final List<Coord> spilt = spill.spill(stable, result, start, nbCells / percent);
+				final int bound = spilt.size();
+				for (int i = 0; i < bound; i++) {
+					final Coord c = spilt.get(i);
+					if (c.x == 0 || c.y == 0 || c.x == width - 1 || c.y == height - 1)
+						/* On the edge, do not touch */
+						continue;
+					result[c.x][c.y] = chasm;
 				}
 			}
 		}

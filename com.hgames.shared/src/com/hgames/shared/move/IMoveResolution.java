@@ -17,10 +17,13 @@ public interface IMoveResolution {
 	 * @author smelC
 	 */
 	public static enum Kind {
-		/**
-		 * If the move is authorized. It may require a confirmation.
-		 */
+		/** If the move is authorized. */
 		CAN_GO,
+		/**
+		 * If the move is unauthorized, for an unexplained reason (for monsters
+		 * only).
+		 */
+		CANNOT_GO,
 		/**
 		 * If a move is impossible, because the player/monster is bumping into a
 		 * barrel.
@@ -46,7 +49,11 @@ public interface IMoveResolution {
 		 */
 		BUMP_ANIMATE,
 		/** If a pull/push was requested, but it is impossible */
-		CANNOT_MOVE_BARREL;
+		CANNOT_MOVE_BARREL,
+		/** If the 'dive into depths' question must be asked */
+		DIVE_INTO_DEPTHS_QUESTION,
+		/** If the player chose 'dive into depths' */
+		DIVE_INTO_DEPTHS;
 	}
 
 }
