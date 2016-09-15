@@ -1,0 +1,209 @@
+package com.hgames.shared;
+
+import com.hgames.shared.Game.UnbuildableLevel;
+import com.hgames.shared.achievements.Achievement;
+import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.level.Level;
+import com.hgames.shared.level.Level.LevelInput;
+import com.hgames.shared.scheduling.MonsterTurnEvent;
+
+import squidpony.SquidTags;
+import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
+
+/**
+ * @author smelC
+ */
+class MoveResolutioner<T> {
+
+	final Game<T> game;
+
+	MoveResolutioner(Game<T> game) {
+		this.game = game;
+	}
+
+	TryMoveResult changeLevel_(IAnimateElement element, boolean down) {
+		final Global global = game.getGlobal();
+		final boolean player = element.isPlayer();
+		if (player) {
+			final Level<?> novel = changeLevel(down, element);
+			/* This call updates element's position */
+			/* Should be coherent with changeLevel0 */
+			final boolean put = novel.addAnimateElementAtOrFallback(element, down ? novel.start : novel.exit,
+					global.detailRNG, Direction.CARDINALS, false);
+			if (!put)
+				/* Should not happen, coz checked in changeLevel0 */
+				throw new IllegalStateException("Cannot place player: " + element + " in new level.");
+			return TryMoveResult.CONSUMED;
+		} else {
+			final Level<?> now = element.getLevel();
+			final int destDepth = now.depth + (down ? 1 : -1);
+			if (destDepth < Level.STARTING_DEPTH || Level.MAX_DEPTH < destDepth) {
+				Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName()
+						+ "::tryMove when about to change level");
+				return TryMoveResult.NOT_CONSUMED;
+			}
+			final Level<T> dest = game.depthToLevel.get(destDepth);
+			if (dest == null) {
+				Global.errLog(Tags.GAME,
+						"Unexpected state: monster " + element + " is trying to get to an uncreated level!");
+				return TryMoveResult.NOT_CONSUMED;
+			}
+			/* Location in current level */
+			final Coord c = element.toCoord();
+			final boolean put = dest.addAnimateElementAtOrFallback(element, down ? dest.start : dest.exit,
+					global.detailRNG, Direction.OUTWARDS, false);
+			if (put) {
+				assert element.getLevel() == dest;
+				/*
+				 * Cannot use 'element's location, that has been changed by
+				 * 'addAnimateElementAtOrFallback'.
+				 */
+				now.remove(element, false, c);
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GAME, element + " took a stair " + (down ? "down" : "up") + " (depth "
+							+ now.depth + "->" + dest.depth + ")");
+				if (!game.isBeingScheduled(dest))
+					return TryMoveResult.UNSCHEDULE_ME;
+			}
+			return put ? TryMoveResult.CONSUMED : TryMoveResult.NOT_CONSUMED;
+		}
+	}
+
+	/**
+	 * @param player
+	 * @return The new level
+	 */
+	private Level<?> changeLevel(boolean down, IAnimateElement player) {
+		int frustration = 0;
+		final int bound = 32;
+		while (frustration < bound) {
+			try {
+				return changeLevel0(down, player);
+			} catch (UnbuildableLevel e) {
+				Global.infoLog(SquidTags.GENERATION, "Skipping an invalid level: " + e.getLocalizedMessage());
+				frustration++;
+			}
+		}
+		throw Utils.newLevelBuildingFailure(bound);
+	}
+
+	/**
+	 * The {@link Game#colorCenter} {@link HColorCenter#getLevelColors()} method
+	 * must be working already.
+	 * 
+	 * <b>The caller is in charge of calling
+	 * {@link Level#addAnimateElementAtOrFallback(IAnimateElement, Coord, RNG, Direction[], boolean)}
+	 * .</b>
+	 * 
+	 * @param down
+	 * @param trigger
+	 *            The player triggering the level change.
+	 * @return The new level
+	 * @throws UnbuildableLevel
+	 */
+	private Level<T> changeLevel0(boolean down, IAnimateElement trigger) throws UnbuildableLevel {
+		assert trigger.isPlayer();
+
+		@SuppressWarnings("unchecked")
+		final Level<T> current = (Level<T>) trigger.getLevel();
+		final int depthNow = current.depth;
+
+		final int nextDepth = depthNow + (down ? 1 : -1);
+		assert Level.STARTING_DEPTH <= nextDepth && nextDepth <= Level.MAX_DEPTH;
+
+		final HColorCenter<T> colorCenter = game.colorCenter;
+
+		colorCenter.setLevelColors(game.lg.getGridColors(nextDepth));
+
+		final Level<T> next;
+
+		final Level<T> toReschedule;
+		final Level<T> existing = game.depthToLevel.get(nextDepth);
+		if (existing == null) {
+			/* Need to create a new level */
+			assert down;
+			final LevelInput<T> levelInput = game.buildLevelInput();
+
+			next = new Level<T>(levelInput, game.lg, game.stable, game.global.detailRNG, nextDepth,
+					SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT);
+			/* dry call */
+			if (!next.addAnimateElementAtOrFallback(trigger, down ? next.start : next.exit,
+					game.global.detailRNG, Direction.CARDINALS, true))
+				throw new UnbuildableLevel("Player cannot be placed");
+			toReschedule = null;
+		} else {
+			/* Level was existing already. Nothing to do. */
+			next = existing;
+			/* Holds, because the level was adjacent to 'current' */
+			assert game.toSchedule.contains(next);
+
+			if (down && nextDepth + 1 <= Level.MAX_DEPTH && game.depthToLevel.containsKey(nextDepth + 1))
+				toReschedule = game.depthToLevel.get(nextDepth + 1);
+			else if (!down && Level.STARTING_DEPTH <= depthNow - 2
+					&& game.depthToLevel.containsKey(depthNow - 2))
+				toReschedule = game.depthToLevel.get(depthNow - 2);
+			else
+				toReschedule = null;
+		}
+
+		if (next.needReinit())
+			next.reinit(game.buildLevelInput(), game.players, game.stable, game.global.detailRNG);
+		if (toReschedule != null && toReschedule.needReinit())
+			toReschedule.reinit(game.buildLevelInput(), game.players, game.stable, game.global.detailRNG);
+
+		/*
+		 * So that, if the players change the zoom level, then goes back to this
+		 * level; the layers get rebuilt.
+		 */
+		current.tini();
+
+		final Level<T> toUnschedule;
+		if (down) {
+			/* Remove previous level from 'toSchedule', if any */
+			if (Level.STARTING_DEPTH < depthNow) {
+				toUnschedule = game.depthToLevel.get(depthNow - 1);
+				if (toUnschedule == null)
+					Global.errLog(Tags.GAME, "Unexpected state: at depth " + depthNow
+							+ ", but there's no level at depth " + (depthNow - 1));
+			} else
+				toUnschedule = null;
+		} else {
+			/* Remove next level from 'toSchedule', if any */
+			if (depthNow < Level.MAX_DEPTH) {
+				toUnschedule = game.depthToLevel.get(depthNow + 1);
+			} else
+				toUnschedule = null;
+		}
+
+		current.remove(trigger, false,
+				/* valid coz 'trigger's position hasn't been changed yet */ null);
+
+		if (toUnschedule != null) {
+			game.toSchedule.remove(toUnschedule);
+			/*
+			 * One level away from the current level, so two levels away from
+			 * the next level.
+			 */
+			game.scheduler.strip(toUnschedule.getMonsters(), nextDepth);
+			/* Free some memory */
+			toUnschedule.tini();
+		}
+
+		game.writeInInfoPanel(game.global.messages.depth(nextDepth, game.extras.getScore()), null);
+		final Achievement a = com.hgames.shared.achievements.Achievement.getDepthReach(nextDepth);
+		if (a != null)
+			game.ac.recordAchievement(a);
+
+		game.todoAfterLevelCreation(next);
+		if (toReschedule != null) {
+			game.toSchedule.add(toReschedule);
+			game.scheduleMonsters(toReschedule.getMonsters());
+		}
+
+		return next;
+	}
+
+}
