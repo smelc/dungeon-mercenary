@@ -403,7 +403,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final Coord skeleton_c = skeleton.toCoord();
 			if (Boolean.TRUE.equals(level.visibleByPlayersFOV(skeleton_c))) {
 				final HColorCenter<T> hcc = game.getColorCenter();
-				final T color = hcc.getColor(skeleton);
+				final T color = hcc.getFGColor(skeleton);
 				if (color != null)
 					addAnimation(IAnimation.Sequence.createNineSparks(lvl, skeleton_c, hcc.toIColor(color),
 							global.detailRNG, 3, false));

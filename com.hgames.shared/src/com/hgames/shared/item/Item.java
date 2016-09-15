@@ -116,7 +116,7 @@ public interface Item extends IColorProvider, ItemOrTrap {
 
 		@Override
 		public <T> IColoredString<T> prettyDraw(HColorCenter<T> hcc) {
-			final T c = hcc.getColor(this);
+			final T c = hcc.getFGColor(this);
 			final IColoredString<T> result = new IColoredString.Impl<T>();
 			result.append(toDraw(), c);
 			return result;

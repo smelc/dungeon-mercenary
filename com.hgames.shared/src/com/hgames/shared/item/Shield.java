@@ -89,7 +89,7 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 		@Override
 		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
 			final IColoredString<IColor> result = IColoredString.Impl.create();
-			result.append(toDraw(), cc.toIColor(cc.getColor(this)));
+			result.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
 			result.append(" ", null);
 			final IRunic vanilla = runics == null ? null : runics.getVanillaRunic();
 			result.append(msg.someShieldKind(vanilla == null ? 0 : vanilla.getLevel(), shieldKind), null);

@@ -307,14 +307,16 @@ public interface IMapCell extends Serializable {
 
 		@Override
 		public boolean canPutWalker(boolean waterborn, boolean engraved) {
-			if (fireStatus != null)
-				return false;
-
 			if (engraved) {
 				if (getBelowFloor() != null)
 					/* A corpse alreay */
 					return false;
 			} else {
+				if (fireStatus != null)
+					return false;
+				if (barrelKind != null)
+					/* Redundant with below. Harmless. */
+					return false;
 				if (getWalker() != null)
 					return false;
 				if (getOnFloor() != null)
@@ -325,12 +327,13 @@ public interface IMapCell extends Serializable {
 			case CHASM:
 			case WALL:
 			case ALTAR:
-			case BARREL:
 			case CHEST:
 			case FORGE:
 			case STAIR_DOWN:
 			case STAIR_UP:
 				assert false;
+				return false;
+			case BARREL:
 				return false;
 			case DOOR:
 			case EMPTY:
@@ -549,6 +552,8 @@ public interface IMapCell extends Serializable {
 				if (lop == null)
 					return gc.getEmpty();
 				switch (lop.kind) {
+				case CHASM_NEIGHBOR:
+					return gc.getEmpty();
 				case GRAVAS:
 					return gc.getGravas();
 				case GRASS:
@@ -656,9 +661,8 @@ public interface IMapCell extends Serializable {
 				 * with a barrel.
 				 */
 				case GRASS:
-					/*
-					 * Those two behave exactly as empty, except for the symbol
-					 */
+					/* Those behave like empty, except for the symbol: */
+				case CHASM_NEIGHBOR:
 				case GRAVAS:
 				case TOMB:
 					return barrelKind == null ? AllTerrainKind.EMPTY : AllTerrainKind.BARREL;
@@ -923,14 +927,15 @@ public interface IMapCell extends Serializable {
 
 		@Override
 		public char toDraw(IGridConfiguration config, Item phantom) {
-			if (walker != null)
+			if (walker != null && !IAnimateElement.Util.isHidden(walker))
 				return walker.getSymbol();
-			return Constants.CHASM;
+			else
+				return Constants.CHASM;
 		}
 
 		@Override
 		public IColorProvider getFGColorProvider(Item phantom) {
-			return ChasmColorProvider.INSTANCE;
+			return walker == null ? ChasmColorProvider.INSTANCE : walker;
 		}
 
 		@Override

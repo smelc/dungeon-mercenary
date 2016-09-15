@@ -852,7 +852,7 @@ public final class GDXGame extends Game<Color> {
 		assert toAddTo == null != (orToAddTo == null);
 
 		final String str = String.valueOf(item.toDraw());
-		final Actor a = tcf.makeActor(str, colorCenter.getColor(item));
+		final Actor a = tcf.makeActor(str, colorCenter.getFGColor(item));
 		a.setPosition(srcx, srcy);
 		final float duration = AnimationsPerformer.DEFAULT_DURATION;
 		if (toAddTo == null)

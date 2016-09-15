@@ -125,7 +125,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	public <T> List<IColoredString<T>> describe(HColorCenter<T> hcc, Forge forge) {
 		final ColoredStringList<T> result = ColoredStringList.create();
 		final ForgeKind fk = forge.getForgeKind();
-		final T fkc = hcc.getColor(forge);
+		final T fkc = hcc.getFGColor(forge);
 		switch (fk) {
 		case DWARF_FORGE:
 			result.addText("This enormous forge is covered with ");

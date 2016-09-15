@@ -120,6 +120,7 @@ public class StepEffect implements Serializable {
 			game.writeInInfoPanel(msgs.youStepOnRubble(), null);
 			return;
 		}
+		case CHASM_NEIGHBOR:
 		case LAVA:
 		case MUD:
 		case TOMB:
@@ -203,6 +204,7 @@ public class StepEffect implements Serializable {
 				game.writeInInfoPanel(game.getGlobal().messages.theFloorIsCoveredWithLuxuousCarpets(), null);
 		} else {
 			switch (lop.kind) {
+			case CHASM_NEIGHBOR:
 			case GRASS:
 			case GRAVAS:
 			case LAVA:

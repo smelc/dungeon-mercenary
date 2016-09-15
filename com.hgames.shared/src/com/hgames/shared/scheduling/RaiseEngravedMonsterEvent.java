@@ -128,7 +128,7 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 					continue;
 				if (Boolean.TRUE.equals(level.visibleByPlayersFOV(done))) {
 					final HColorCenter<T> hcc = game.getColorCenter();
-					final T color = hcc.getColor(below);
+					final T color = hcc.getFGColor(below);
 					if (color != null)
 						/* Record animation */
 						game.addAnimation(new IAnimation.Tint(level, 1, done, hcc.toIColor(color), false));

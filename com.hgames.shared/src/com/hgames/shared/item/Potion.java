@@ -144,7 +144,7 @@ public interface Potion extends Item {
 		@Override
 		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
 			final IColoredString<IColor> buf = new IColoredString.Impl<IColor>();
-			buf.append(toDraw(), cc.toIColor(cc.getColor(this)));
+			buf.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
 			buf.append(" ", null);
 			buf.append(msg.xpotionsOf(getQuantity(), getPotionKind()), null);
 			return buf;

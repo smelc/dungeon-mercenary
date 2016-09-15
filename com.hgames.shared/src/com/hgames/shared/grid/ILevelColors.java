@@ -24,6 +24,8 @@ public interface ILevelColors<C> {
 
 	public C getChasm(Layer layer);
 
+	public C getChasmNeighborBG();
+
 	/**
 	 * There is no method for the foreground. It is taken from empty cells.
 	 * 
@@ -118,6 +120,7 @@ public interface ILevelColors<C> {
 
 		protected final C chasmBG;
 		protected final C chasmFG;
+		protected final C chasmNeighborBG;
 
 		/**
 		 * @param wallsFG
@@ -135,7 +138,8 @@ public interface ILevelColors<C> {
 		 */
 		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<C> grasses, Pair<C, C> healths,
 				List<C> deepWatersBG, List<C> deepWatersFG, List<C> shallowWatersBG, List<C> shallowWatersFG,
-				List<C> closedDoorsBG, C tomb, C torch, List<C> redCarpetBG, C chasmBG, C chasmFG) {
+				List<C> closedDoorsBG, C tomb, C torch, List<C> redCarpetBG, C chasmBG, C chasmFG,
+				C chasmNeighborBG) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.empty = empty;
@@ -151,6 +155,7 @@ public interface ILevelColors<C> {
 			this.redCarpetBG = redCarpetBG;
 			this.chasmBG = chasmBG;
 			this.chasmFG = chasmFG;
+			this.chasmNeighborBG = chasmNeighborBG;
 		}
 
 		@Override
@@ -162,6 +167,11 @@ public interface ILevelColors<C> {
 				return chasmFG;
 			}
 			throw Utils.newUnmatchedISE(layer);
+		}
+
+		@Override
+		public C getChasmNeighborBG() {
+			return chasmNeighborBG;
 		}
 
 		@Override
@@ -238,7 +248,8 @@ public interface ILevelColors<C> {
 					applyFilter(f, grasses), applyFilter(f, healths), applyFilter(f, deepWatersBG),
 					applyFilter(f, deepWatersFG), applyFilter(f, shallowWatersBG),
 					applyFilter(f, shallowWatersFG), applyFilter(f, closedDoorsBG), f.alter(tomb),
-					f.alter(torch), applyFilter(f, redCarpetBG), f.alter(chasmBG), f.alter(chasmFG));
+					f.alter(torch), applyFilter(f, redCarpetBG), f.alter(chasmBG), f.alter(chasmFG),
+					f.alter(chasmNeighborBG));
 		}
 
 		private List<C> applyFilter(EndoFilter<C> f, List<C> l) {
@@ -283,12 +294,17 @@ public interface ILevelColors<C> {
 
 		/* If a field is added, don't forget to complete 'mean' */
 
-		public IColor tombs = new IColor.Impl(65, 65, 65);
+		public IColor tombs = IColor.Impl.newUniformOpaque(65);
 
 		public IColor torches = new IColor.Impl(255, 0, 0);
 
-		public final IColor chasmBG = new IColor.Impl(0, 0, 0);
-		public final IColor chasmFG = new IColor.Impl(75, 75, 75);
+		public final IColor chasmBG = IColor.Impl.newUniformOpaque(0);
+
+		/* The default */
+		public IColor chasmFG = new IColor.Impl(161, 250, 237);
+
+		/* The default */
+		public IColor chasmNeighborBG = IColor.Impl.newUniformOpaque(24);
 
 		/**
 		 * A fresh empty builder.

@@ -13,7 +13,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Queue;
 import java.util.Set;
 
 import com.hgames.shared.Game;
@@ -83,7 +82,6 @@ import squidpony.squidgrid.LOS;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.Rectangle;
 import squidpony.squidmath.AStarSearch;
-import squidpony.squidmath.AStarSearch.SearchType;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
@@ -185,7 +183,7 @@ public class Level<T> implements Serializable {
 
 	/**
 	 * Computed by
-	 * {@link #createNewMonsterLessGrid(RNG, RNG, IGridConfiguration, double)}
+	 * {@link #createNewMonsterLessGrid(RNG, RNG, IGridConfiguration, GeneratedMap, double)}
 	 */
 	protected transient Set<Coord> waterPerlinAffectedCells = new HashSet<Coord>(32);
 
@@ -264,7 +262,7 @@ public class Level<T> implements Serializable {
 
 		this.rawMap = gmap.rawMap;
 
-		this.grid = createNewMonsterLessGrid(stable, detail, config, lg.getTorchDistribution(depth));
+		this.grid = createNewMonsterLessGrid(stable, detail, config, gmap, lg.getTorchDistribution(depth));
 
 		this.stepEffect = new StepEffect(this);
 
@@ -343,6 +341,7 @@ public class Level<T> implements Serializable {
 		final List<T> closedDoorsBG = colors.getClosedDoorsBG();
 
 		final T chasmBG = colors.getChasm(Layer.BG);
+		final T chasmNeighborBG = colors.getChasmNeighborBG();
 
 		final int nbColors = wallsBGColors.size();
 
@@ -386,12 +385,16 @@ public class Level<T> implements Serializable {
 				} //$FALL-THROUGH$
 				case EMPTY:
 				case GRASS:
-					backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
 					final Coord coord = Coord.get(i, j);
 					floors.add(coord);
-					final IMapCell.Floor stack = (IMapCell.Floor) map[i][j];
-					if (stack.getFireStatus() != null)
+					final IMapCell.Floor floor = (IMapCell.Floor) map[i][j];
+					if (floor.getFireStatus() != null)
 						firePerlinAffectedCells.add(coord);
+					final StackTerrain lop = floor.getLiquidOrPlant();
+					if (lop != null && lop.kind == StackTerrain.Kind.CHASM_NEIGHBOR)
+						backgroundColors[i][j] = chasmNeighborBG;
+					else
+						backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
 					continue;
 				case STAIR_DOWN:
 				case STAIR_UP:
@@ -1050,7 +1053,7 @@ public class Level<T> implements Serializable {
 			}
 		}
 		layers.symbols[x][y] = fgSym;
-		T symColor = colorCenter.getColor(icp);
+		T symColor = colorCenter.getFGColor(icp);
 		if (icp != null && icp.getColorProviderKind() == IColorProvider.Kind.FIRE) {
 			/* Apply perlin noise */
 			symColor = Utils.applyNoise(colorCenter, symColor, x, y, perlinCounter);
@@ -1133,6 +1136,7 @@ public class Level<T> implements Serializable {
 					} else {
 						/* Can be affected because of the liquid */
 						switch (lop.kind) {
+						case CHASM_NEIGHBOR:
 						case GRASS:
 						case GRAVAS:
 						case MUD:
@@ -1481,9 +1485,10 @@ public class Level<T> implements Serializable {
 	 * @param detail
 	 *            A rng that doesn't matter for stability, seed-wise.
 	 * @param config
+	 * @param gmap
 	 * @return A {@link Grid} corresponding to {@link #rawMap}.
 	 */
-	protected Grid createNewMonsterLessGrid(RNG rng, RNG detail, IGridConfiguration config,
+	protected Grid createNewMonsterLessGrid(RNG rng, RNG detail, IGridConfiguration config, GeneratedMap gmap,
 			double torchDistribution) {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
@@ -1550,6 +1555,50 @@ public class Level<T> implements Serializable {
 					continue;
 				}
 				throw Utils.newUnmatchedISE(rms);
+			}
+		}
+
+		if (gmap.chasms != null) {
+			/* Mark border of chasms */
+
+			/* A buffer shared between loop rolls */
+			List<Coord> border = null;
+
+			final char empty = config.getEmpty();
+
+			final int nbc = gmap.chasms.size();
+			for (int i = 0; i < nbc; i++) {
+				if (border != null)
+					/* Reset */
+					border.clear();
+				border = DungeonUtility.border(gmap.chasms.get(i), border);
+				final int bsz = border.size();
+				for (int j = 0; j < bsz; j++) {
+					final Coord c = border.get(j);
+					for (int d = 0; d < Direction.CARDINALS.length; d++) {
+						final Direction dir = Direction.CARDINALS[d];
+						final int x = c.x + dir.deltaX;
+						if (x < 0 || width <= x)
+							continue;
+						final int y = c.y + dir.deltaY;
+						if (y < 0 || height <= y)
+							continue;
+						final IMapCell mc = result[x][y];
+						switch (mc.getKind()) {
+						case CHASM:
+						case WALL:
+							continue;
+						case FLOOR:
+							final IMapCell.Floor floor = (IMapCell.Floor) mc;
+							floor.setDoorStatus(IDoorStatus.Impl.NO_DOOR);
+							floor.setStackTerrain(StackTerrain.CHASM_NEIGHBOR);
+							/* Update accordingly */
+							rawMap[x][y] = empty;
+							continue;
+						}
+						throw Utils.newUnmatchedISE(mc.getKind());
+					}
+				}
 			}
 		}
 
@@ -1631,28 +1680,6 @@ public class Level<T> implements Serializable {
 			final int corrected = (int) Math.ceil(Math.min(9, base + correction));
 			return fows.get(corrected);
 		}
-	}
-
-	@Deprecated
-	protected Set<Coord> getPathBetweenStairs() {
-		final double[][] map = grid.getAStarSearchMap();
-		/*
-		 * Yeah it's impassable for the player, but for path finding to work
-		 * below, we need this.
-		 */
-		final double ssave = map[start.x][start.y];
-		map[start.x][start.y] = grid.config.terpretni(RawMapSymbol.EMPTY);
-		final double esave = map[exit.x][exit.y];
-		map[exit.x][exit.y] = grid.config.terpretni(RawMapSymbol.EMPTY);
-
-		final Queue<Coord> path = new AStarSearch(map, SearchType.MANHATTAN).path(start.x, start.y, exit.x,
-				exit.y);
-		if (path == null)
-			throw new IllegalStateException("Cannot find path between stairs");
-
-		map[start.x][start.y] = ssave;
-		map[exit.x][exit.y] = esave;
-		return new HashSet<Coord>(path);
 	}
 
 	private void placeCorpses(LevelGenerator lg, RNG stable) {

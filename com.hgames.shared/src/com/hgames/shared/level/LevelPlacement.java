@@ -149,20 +149,29 @@ public class LevelPlacement {
 	/** This method mutes {@link Level#floors} */
 	void placeChests(int nbChests, ArrayList<Item> items, Set<Coord> pathBetweenStairs) {
 		final Iterator<Item> iit = items.iterator();
-		final Iterator<Coord> wit = stable.getRandomStartIterable(level.floors).iterator();
+		Iterator<Coord> wit = stable.getRandomStartIterable(level.floors).iterator();
 
 		nextChest: for (int i = 0; i < nbChests && wit.hasNext(); i++) {
 			while (wit.hasNext()) {
 				final Coord walkable = wit.next();
 				if (pathBetweenStairs.contains(walkable))
 					continue;
-				if (placeChest(walkable, iit))
-					/* Placed */
+				if (placeChest(walkable, iit)) {
+					/*
+					 * Placed. It shrinked level.floors, we must hereby recreate
+					 * the Iterator
+					 */
+					wit = stable.getRandomStartIterable(level.floors).iterator();
 					continue nextChest;
+				}
 			}
 		}
 	}
 
+	/**
+	 * This method makes {@link Level#floors} shrink when returning true and
+	 * makes {@link Level#chests} grow.
+	 */
 	private boolean placeChest(Coord walkable, Iterator<Item> items) {
 		final IMapCell mc = level.grid.map[walkable.x][walkable.y];
 		switch (mc.getTerrainKind()) {
@@ -595,6 +604,7 @@ public class LevelPlacement {
 				case SHALLOW_WATER:
 				case WATER:
 					return false;
+				case CHASM_NEIGHBOR:
 				case GRASS:
 				case GRAVAS:
 				case MUD:

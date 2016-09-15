@@ -112,12 +112,12 @@ public class LevelUtils {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			switch (stack.getTerrainKind()) {
-			case CHASM:
 			case EMPTY:
 			case GRASS:
 				return true;
 			case ALTAR:
 			case BARREL:
+			case CHASM:
 			case CHEST:
 			case DOOR:
 			case FORGE:

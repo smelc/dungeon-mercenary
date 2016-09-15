@@ -6,7 +6,6 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.LevelInput;
-import com.hgames.shared.scheduling.MonsterTurnEvent;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;

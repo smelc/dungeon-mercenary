@@ -31,7 +31,7 @@ public class GdxBombSolver<U> extends BombSolver<U> {
 		final HColorCenter<U> hcc = game.getColorCenter();
 		final float slideDuration = 0.25f;
 		final IAnimation animation = new IAnimation.Slide(planter.getLevel(), planter.toCoord(),
-				Constants.BOMB, hcc.toIColor(hcc.getColor(item)), where, slideDuration);
+				Constants.BOMB, hcc.toIColor(hcc.getFGColor(item)), where, slideDuration);
 		final GDXGame gdxGame = (GDXGame) game;
 		final Runnable r = new Runnable() {
 			@Override

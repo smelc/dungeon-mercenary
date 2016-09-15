@@ -47,7 +47,7 @@ public final class ForgePanel extends StuffPanel {
 
 		/* Order must be consistent with 'selectedButton' */
 		final ColoredStringList<Color> text = ColoredStringList.create();
-		text.addColoredText(String.valueOf(Constants.FORGE), hcc.getColor(forge));
+		text.addColoredText(String.valueOf(Constants.FORGE), hcc.getFGColor(forge));
 		text.addText(" ");
 		text.addText(messages.aForge(forge.getForgeKind()));
 		final int charges = forge.getMeltingCharges();

@@ -3,6 +3,7 @@ package com.hgames.shared.dungeonmercenary;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
@@ -224,7 +225,7 @@ public class DMMapGenerator implements MapGenerator {
 				final Coord start = DungeonUtility.getRandomCell(stable, result, acceptable, 32);
 				if (start == null)
 					continue;
-				final Collection<Coord> spilled = spill.spill(stable, result, start, eachIslandVolume);
+				final Collection<Coord> spilled = spill.spill(stable, result, start, eachIslandVolume, 0);
 				// if (!spilled.isEmpty() && Global.DEBUG) {
 				// Global.log(SquidTags.GENERATION, "Generated spill of size
 				// " +
@@ -270,24 +271,6 @@ public class DMMapGenerator implements MapGenerator {
 			final Splash spill = new Splash();
 			spill.removeImpassableChar('#');
 			final char chasm = config.getChasm();
-			for (RawMapSymbol rms : RawMapSymbol.values()) {
-				switch (rms) {
-				case DOOR:
-				case EMPTY:
-				case CHASM:
-				case GRASS:
-				case WALL:
-					/* Can be replaced a chasm */
-					continue;
-				case SHALLOW_WATER:
-				case WATER:
-				case STAIR_DOWN:
-				case STAIR_UP:
-					/* Do not replace by a chasm */
-					spill.addImpassableChar(config.terpretni(rms));
-					continue;
-				}
-			}
 			final Set<Character> acceptable = new HashSet<Character>(1);
 			acceptable.add(config.getEmpty());
 			acceptable.add(config.getWall());
@@ -300,15 +283,24 @@ public class DMMapGenerator implements MapGenerator {
 				final Coord start = DungeonUtility.getRandomCell(stable, result, acceptable, 32);
 				if (start == null)
 					continue;
-				final List<Coord> spilt = spill.spill(stable, result, start, nbCells / percent);
+				final float fp = percent;
+				final List<Coord> spilt = spill.spill(stable, result, start, Math.round(nbCells * (fp / 100)),
+						2);
 				final int bound = spilt.size();
-				for (int i = 0; i < bound; i++) {
-					final Coord c = spilt.get(i);
-					if (c.x == 0 || c.y == 0 || c.x == width - 1 || c.y == height - 1)
-						/* On the edge, do not touch */
+				if (bound == 0)
+					/* 'spilt' isn't mutable */
+					continue;
+				final Iterator<Coord> it = spilt.iterator();
+				while (it.hasNext()) {
+					final Coord c = it.next();
+					if (c.x == 0 || c.y == 0 || c.x == width - 1 || c.y == height - 1) {
+						it.remove();
+						/* On the edge, do not take */
 						continue;
+					}
 					result[c.x][c.y] = chasm;
 				}
+				gmap.addChasm(spilt);
 			}
 		}
 
@@ -384,7 +376,7 @@ public class DMMapGenerator implements MapGenerator {
 	@Override
 	public int[] getChasms(int depth) {
 		if (depth == Level.STARTING_DEPTH) {
-			final int[] result = { 30 };
+			final int[] result = { 20 };
 			return result;
 		} else {
 			if (stable.nextBoolean()) {

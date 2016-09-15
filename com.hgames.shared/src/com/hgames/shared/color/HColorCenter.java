@@ -81,7 +81,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 */
 	public List<IColoredString<T>> translate(Collection<? extends IColoredString<? extends IColor>> css);
 
-	public T getColor(/* @Nullable */IColorProvider icp);
+	public T getFGColor(/* @Nullable */IColorProvider icp);
 
 	/**
 	 * @return The level colors, or {@code null} if not yet initialized.
@@ -262,7 +262,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		@Override
-		public T getColor(/* @Nullable */IColorProvider icp) {
+		public T getFGColor(/* @Nullable */IColorProvider icp) {
 			if (icp == null)
 				return getWhite();
 
@@ -297,7 +297,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				final Bomb bomb = (Bomb) icp.toIColorProvider();
 				return get(bomb.getBombKind());
 			case CHASM:
-				return rat;
+				return levelColors.getChasm(Layer.FG);
 			case CHEST: {
 				final ChestColorProvider ccp = (ChestColorProvider) icp.toIColorProvider();
 				return ccp.opened ? inventoryBorderColor : item;
@@ -310,7 +310,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				float amean = 0;
 				final int nb = c.members.length;
 				for (int i = 0; i < nb; i++) {
-					final T sub = getColor(c.members[i]);
+					final T sub = getFGColor(c.members[i]);
 					rmean += getRed(sub);
 					gmean += getGreen(sub);
 					bmean += getBlue(sub);
@@ -357,6 +357,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case LIQUID_OR_PLANT: {
 				final StackTerrain lop = (StackTerrain) icp.toIColorProvider();
 				switch (lop.kind) {
+				case CHASM_NEIGHBOR:
+					return levelColors.getEmptyBG().get(0);
 				case GRAVAS:
 					return getWhite();
 				case GRASS:
@@ -493,7 +495,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					copyOf(igc.empty), copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.deepWatersBG),
 					copyOf(igc.deepWatersFG), copyOf(igc.getShallowWaters(Layer.BG)),
 					copyOf(igc.getShallowWaters(Layer.FG)), copyOf(igc.closedDoorsBG), get(igc.tombs),
-					get(igc.torches), copyOf(igc.redCarpetBG), get(igc.chasmBG), get(igc.chasmFG)));
+					get(igc.torches), copyOf(igc.redCarpetBG), get(igc.chasmBG), get(igc.chasmFG),
+					get(igc.chasmNeighborBG)));
 		}
 
 		@Override

@@ -308,7 +308,7 @@ public interface IWeapon extends Item, ItemWithRunics {
 		@Override
 		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
 			final IColoredString<IColor> result = new IColoredString.Impl<IColor>();
-			result.append(toDraw(), cc.toIColor(cc.getColor(this)));
+			result.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
 			result.append(" ", null);
 
 			result.append(Utils.capitalizeFirst(

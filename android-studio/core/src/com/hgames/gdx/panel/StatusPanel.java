@@ -345,7 +345,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			toDisplay.clear();
 			final BarrelRPE brpe = (BarrelRPE) e;
 			/* The barrels's symbol */
-			toDisplay.append(Constants.BARREL, hcc.getColor(BarrelColorProvider.of(brpe.t)));
+			toDisplay.append(Constants.BARREL, hcc.getFGColor(BarrelColorProvider.of(brpe.t)));
 			toDisplay.append(' ', null);
 			/* Some text */
 			toDisplay.append(game.getGlobal().messages.aBarrel(brpe.t), hcc.getWhite());
@@ -358,7 +358,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			final HColorCenter<Color> hcc = game.getColorCenter();
 			toDisplay.clear();
 			toDisplay.append(Constants.DOOR,
-					drpe.closed ? hcc.get(drpe.bgColor) : hcc.getColor(drpe.stack.getFGColorProvider(null)));
+					drpe.closed ? hcc.get(drpe.bgColor) : hcc.getFGColor(drpe.stack.getFGColorProvider(null)));
 			toDisplay.append(' ', null);
 			toDisplay.append(game.getGlobal().messages.aDoor(drpe.closed), null);
 			genericPut(batch, null, x, y, width, toDisplay);
@@ -429,13 +429,13 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			break;
 		case CHEST:
 			final ChestState cs = (ChestState) acf;
-			toDisplay.append(cs.getSymbol(), hcc.getColor(cs));
+			toDisplay.append(cs.getSymbol(), hcc.getFGColor(cs));
 			toDisplay.append(' ', null);
 			toDisplay.append(game.getGlobal().messages.aChest(cs.openedByPlayer()), white);
 			break;
 		case FORGE:
 			final Forge forge = (Forge) acf;
-			toDisplay.append(Constants.FORGE, hcc.getColor(forge));
+			toDisplay.append(Constants.FORGE, hcc.getFGColor(forge));
 			toDisplay.append(' ', null);
 			toDisplay.append(game.getGlobal().messages.aForge(forge.getForgeKind()), white);
 			break;
@@ -476,7 +476,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final Color fg = healths.snd;
 
 		toDisplay.clear();
-		toDisplay.append(ae.getSymbol(), hcc.getColor(ae));
+		toDisplay.append(ae.getSymbol(), hcc.getFGColor(ae));
 		final Color white = hcc.getWhite();
 		toDisplay.append(':', white);
 

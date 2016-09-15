@@ -59,9 +59,23 @@ public interface MapGenerator {
 
 		protected /* @Nullable */ List<Coord[]> grasses;
 
+		public List<List<Coord>> chasms;
+
 		public GeneratedMap(char[][] rawMap, Set<Coord> pathBetweenStairs) {
 			this.rawMap = rawMap;
 			this.pathBetweenStairs = pathBetweenStairs;
+		}
+
+		/**
+		 * @param chasm
+		 *            Coordinates of a chasm pool in {@link #rawMap}.
+		 */
+		public void addChasm(List<Coord> chasm) {
+			if (chasm == null)
+				return;
+			if (chasms == null)
+				chasms = new ArrayList<List<Coord>>();
+			chasms.add(chasm);
 		}
 
 		public static List<Rectangle> findRooms(char[][] rawMap, IGridConfiguration config) {

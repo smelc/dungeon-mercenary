@@ -78,6 +78,10 @@ public interface IColor extends Serializable {
 			this.alpha = alpha;
 		}
 
+		public static IColor newUniformOpaque(int i) {
+			return new Impl(i, i, i, 255);
+		}
+
 		public static IColor setAlpha(IColor c, int alpha) {
 			return new Impl(c.getRed(), c.getGreen(), c.getBlue(), alpha);
 		}

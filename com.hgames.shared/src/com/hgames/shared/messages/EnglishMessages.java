@@ -740,7 +740,7 @@ public class EnglishMessages implements IMessages {
 		final IColoredString<T> result = IColoredString.Impl.create();
 		result.append("This ", null);
 		final ForgeKind fk = forge.getForgeKind();
-		final T color = hcc.getColor(forge);
+		final T color = hcc.getFGColor(forge);
 		switch (fk) {
 		case DWARF_FORGE:
 			result.append("dwarf", color);

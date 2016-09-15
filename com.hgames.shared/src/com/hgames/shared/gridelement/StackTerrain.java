@@ -29,6 +29,8 @@ public class StackTerrain implements IColorProvider, Serializable {
 	 */
 	public final int i;
 
+	public static final StackTerrain CHASM_NEIGHBOR = new StackTerrain(Kind.CHASM_NEIGHBOR, 0);
+
 	public static final StackTerrain[] GRASSES;
 
 	public static final StackTerrain GRAVAS = new StackTerrain(Kind.GRAVAS, 0);
@@ -69,7 +71,20 @@ public class StackTerrain implements IColorProvider, Serializable {
 	 * @author smelC
 	 */
 	public static enum Kind {
-		GRASS, @SuppressWarnings("hiding") GRAVAS, LAVA, MUD, SHALLOW_WATER, @SuppressWarnings("hiding") TOMB, WATER;
+		/** Neighbor of {@link IMapCell.Chasm}. */
+		@SuppressWarnings("hiding") CHASM_NEIGHBOR,
+		/** Grass */
+		GRASS, @SuppressWarnings("hiding") GRAVAS,
+		/** Lava */
+		LAVA,
+		/** Lava */
+		MUD,
+		/** Shallow water */
+		SHALLOW_WATER,
+		/** A tomb */
+		@SuppressWarnings("hiding") TOMB,
+		/** Deep water */
+		WATER;
 	}
 
 }

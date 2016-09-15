@@ -561,7 +561,7 @@ public class PermanentInventoryPanel extends Actor {
 			} else {
 				if (!dry) {
 					final Color color = toDraw.equipped && equippedColor != null ? equippedColor
-							: hcc.getColor(toDraw.item);
+							: hcc.getFGColor(toDraw.item);
 					final String string = MARKUP.getMarkup(color) + toDraw.item.toDraw()
 							+ MARKUP.closeMarkup();
 					font.draw(batch, string, x, y);

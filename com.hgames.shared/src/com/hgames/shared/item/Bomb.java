@@ -177,7 +177,7 @@ public interface Bomb extends Item, BombOrBarrel, IAttacker {
 		@Override
 		public final <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
 			final IColoredString<IColor> result = new IColoredString.Impl<IColor>();
-			result.append(toDraw(), cc.toIColor(cc.getColor(this)));
+			result.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
 			result.append(" ", null);
 			result.append(Utils.capitalizeFirst(msg.someBombKind(bk)), null);
 			return result;
