@@ -2,6 +2,7 @@ package com.hgames.gdx.panel;
 
 import java.util.List;
 
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -46,6 +47,14 @@ public abstract class DescriptionPanel extends ConcreteTextPanel {
 
 				if (UIUtil.YMoveKind.of(keycode, vimShortcuts) == null) {
 					/* Not a scroll request */
+					final int kc = event.getKeyCode();
+					if (Keys.SHIFT_LEFT == kc || Keys.SHIFT_RIGHT == kc)
+						/*
+						 * Don't close the panel, this happens when opening it
+						 * with a capital letter.
+						 */
+						return false;
+
 					close();
 					return false;
 				} else
