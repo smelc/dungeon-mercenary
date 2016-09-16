@@ -249,10 +249,10 @@ public final class ItemActionPanel extends StuffPanel {
 				weaponOrShieldWieldProposal = true;
 				cursed = false;
 			}
-			result.add(IColoredString.Impl.create(msgs.presentWeaponOrShieldActionKind(first),
-					cursed ? hcc.getDisabledButtonColor() : c));
-			result.add(IColoredString.Impl
-					.create(msgs.presentWeaponOrShieldActionKind(WeaponOrShieldActionKind.DROP), c));
+			final Color buttonColor = cursed ? hcc.getDisabledButtonColor() : c;
+			result.add(IColoredString.Impl.create(msgs.presentWeaponOrShieldActionKind(first), buttonColor));
+			result.add(IColoredString.Impl.create(
+					msgs.presentWeaponOrShieldActionKind(WeaponOrShieldActionKind.DROP), buttonColor));
 			break;
 		}
 		case ARMOR: {

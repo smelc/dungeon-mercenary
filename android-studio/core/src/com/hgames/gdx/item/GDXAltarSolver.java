@@ -157,28 +157,25 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 
 				text.add(IColoredString.Impl.<IColor> create(msgs.cancel(), null));
 
-				final int nbb = text.size();
-
 				/* Display the list of weapons */
 				final InGameMenu cbp = new StuffPanel(text, gdxGame) {
 					@Override
 					protected void selectedButton(int i) {
+						if (i == 0)
+							/* The header */
+							return;
+						/* To skip the header */
 						final int j = i - 1;
-						if (0 <= j && j < nbb) {
+						if (0 <= j && j < keysl.size()) {
 							/* A weapon got selected */
 							final MenusManager mm = game.getMenusManager();
 							mm.closeAnyMenu();
 							final T iwr = keysl.get(j);
 							assert iwr != null;
 							solve1(iwr, weaponToCandidate.get(iwr));
-						} else if (j == nbb) {
+						} else {
 							/* The cancel button */
 							cancel();
-						} else {
-							Global.errLog(Tags.GAME,
-									getClass().getSimpleName()
-											+ " built from GDXAltarSoler: unexpected but harmless state (button index: "
-											+ i + ")");
 						}
 					}
 

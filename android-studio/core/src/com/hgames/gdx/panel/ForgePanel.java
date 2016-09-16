@@ -237,6 +237,8 @@ public final class ForgePanel extends StuffPanel {
 		final Iterator<ItemWithRunics> it = iwrs.listIterator();
 		while (it.hasNext()) {
 			final ItemWithRunics iwr = it.next();
+			if (iwr.isCursed())
+				continue;
 			switch (iwr.getIWRKind()) {
 			case ARMOR:
 			case SHIELD:

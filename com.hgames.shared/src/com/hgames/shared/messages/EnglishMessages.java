@@ -733,7 +733,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String noEligibleItemToMeltAtForge() {
-		return "You can only melt an item that at least one runic and that is metallic. You have no such item in your inventory.";
+		return "You can only melt an item that at least one runic, that is metallic, and that isn't cursed. You have no such item in your inventory.";
 	}
 
 	@Override
