@@ -16,7 +16,6 @@ import com.hgames.shared.item.Item.ItemCategory;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
-import com.hgames.shared.item.Weapons;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.level.Level;
 
