@@ -304,7 +304,7 @@ public interface ILevelColors<C> {
 		public IColor chasmFG = new IColor.Impl(161, 250, 237);
 
 		/* The default */
-		public IColor chasmNeighborBG = IColor.Impl.newUniformOpaque(24);
+		public IColor chasmNeighborBG = IColor.Impl.newUniformOpaque(18);
 
 		/**
 		 * A fresh empty builder.

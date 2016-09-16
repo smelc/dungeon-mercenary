@@ -270,11 +270,13 @@ public class DMMapGenerator implements MapGenerator {
 			/* Generate chasms */
 			final Splash spill = new Splash();
 			spill.removeImpassableChar('#');
+			final char empty = config.getEmpty();
 			final char chasm = config.getChasm();
 			final Set<Character> acceptable = new HashSet<Character>(1);
 			acceptable.add(config.getEmpty());
 			acceptable.add(config.getWall());
 			acceptable.add(config.getGrass());
+			int nbBrigdes = stable.nextInt(chasms.length + 1);
 			for (int percent : chasms) {
 				if (percent <= 0)
 					/* Should not happen */
@@ -293,9 +295,19 @@ public class DMMapGenerator implements MapGenerator {
 				final Iterator<Coord> it = spilt.iterator();
 				while (it.hasNext()) {
 					final Coord c = it.next();
-					if (c.x == 0 || c.y == 0 || c.x == width - 1 || c.y == height - 1) {
+					if (c.x <= 0 || c.y <= 0 || width - 1 <= c.x || height - 1 <= c.y) {
 						it.remove();
 						/* On the edge, do not take */
+						continue;
+					}
+					if (betweenStairs.contains(c)) {
+						/* Leave a bridge */
+						/*
+						 * Remove the door, if any; that would be weird on a
+						 * bridge
+						 */
+						result[c.x][c.y] = empty;
+						it.remove();
 						continue;
 					}
 					result[c.x][c.y] = chasm;
@@ -376,7 +388,7 @@ public class DMMapGenerator implements MapGenerator {
 	@Override
 	public int[] getChasms(int depth) {
 		if (depth == Level.STARTING_DEPTH) {
-			final int[] result = { 20 };
+			final int[] result = { 40 };
 			return result;
 		} else {
 			if (stable.nextBoolean()) {
@@ -486,12 +498,42 @@ public class DMMapGenerator implements MapGenerator {
 	}
 
 	private Coord generateStair(RNG stable, List<Coord> wallsNextToWalkable) {
-		for (Coord wall : stable.getRandomStartIterable(wallsNextToWalkable)) {
-			return Coord.get(wall.getX(), wall.getY());
-		}
+		for (Coord wall : stable.getRandomStartIterable(wallsNextToWalkable))
+			return wall;
 
-		// TODO CH throw InvalidLevelException
+		// FIXME CH throw InvalidLevelException
 		return null;
 	}
 
+	private static /* @Nullable */ Direction isBridgeStart(char[][] map, int x, int y, char chasm) {
+		if (thisDirAndFourAntiClockDirHave(map, x, y, Direction.RIGHT, chasm))
+			return Direction.UP;
+		else if (thisDirAndFourAntiClockDirHave(map, x, y, Direction.DOWN, chasm))
+			return Direction.RIGHT;
+		else if (thisDirAndFourAntiClockDirHave(map, x, y, Direction.UP, chasm))
+			return Direction.LEFT;
+		else if (thisDirAndFourAntiClockDirHave(map, x, y, Direction.LEFT, chasm))
+			return Direction.DOWN;
+		else
+			return null;
+	}
+
+	private static boolean thisDirAndFourAntiClockDirHave(char[][] map, int x, int y, Direction dir,
+			char chasm) {
+		if (map[x + dir.deltaX][y + dir.deltaY] != chasm)
+			return false;
+		dir = dir.counterClockwise();
+		if (map[x + dir.deltaX][y + dir.deltaY] != chasm)
+			return false;
+		dir = dir.counterClockwise();
+		if (map[x + dir.deltaX][y + dir.deltaY] != chasm)
+			return false;
+		dir = dir.counterClockwise();
+		if (map[x + dir.deltaX][y + dir.deltaY] != chasm)
+			return false;
+		dir = dir.counterClockwise();
+		if (map[x + dir.deltaX][y + dir.deltaY] != chasm)
+			return false;
+		return true;
+	}
 }
