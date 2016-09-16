@@ -22,10 +22,11 @@ import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.AltarSolver;
 import com.hgames.shared.item.IRunic;
-import com.hgames.shared.item.IRunics;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.ItemWithRunics;
+import com.hgames.shared.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.shared.item.StuffSolver;
 import com.hgames.shared.messages.IMessages;
 
@@ -57,11 +58,11 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 		// case PEACE:
 		// break;
 		case CHAOS:
-			/* Double the runic on an item + curse this item */
+			/* Add +3 to a runic on an item + curse this item */
 			new ChaosSolver(gdxGame, item, ae).solve();
 			return;
 		case WAR: {
-			/* Double a runic on an item */
+			/* Add +3 to a runic on an item, cut life by 33% */
 			new WarSolver(gdxGame, item, ae).solve();
 			return;
 		}
@@ -94,40 +95,17 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 			}
 			case 1: {
 				final T target = eligibles.get(0);
-				/* Is there a choice ? */
-				final List<IRunic> eligibler = new ArrayList<>();
-				for (IRunic r : target.getRunics().getOrderedRunics(true)) {
-					if (eligibleForWarOrChaos(r))
-						eligibler.add(r);
-				}
-				if (eligibler.isEmpty())
-					handleUnapplicable();
-				else {
-					final Map<T, List<IRunic>> weaponToCandidate = new LinkedHashMap<>(1);
-					weaponToCandidate.put(target, eligibler);
-					solve0(weaponToCandidate);
-				}
+				final Map<T, List<RunicKind>> weaponToCandidate = new LinkedHashMap<>(1);
+				weaponToCandidate.put(target, kindsOfPlusVanilla(target));
+				solve0(weaponToCandidate);
 				/* end 'case 1:' */
 				return;
 			}
 			default: {
-				final Map<T, List<IRunic>> weaponToCandidate = new LinkedHashMap<>(esz);
-				for (T eligible : eligibles) {
-					final List<IRunic> runics = eligible.getRunics().getOrderedRunics(true);
-					if (runics == null)
-						continue;
-					final List<IRunic> good = new ArrayList<>();
-					for (IRunic r : runics) {
-						if (eligibleForWarOrChaos(r))
-							good.add(r);
-					}
-					if (!good.isEmpty())
-						weaponToCandidate.put(eligible, good);
-				}
-				if (weaponToCandidate.isEmpty())
-					handleUnapplicable();
-				else
-					solve0(weaponToCandidate);
+				final Map<T, List<RunicKind>> weaponToCandidate = new LinkedHashMap<>(esz);
+				for (T eligible : eligibles)
+					weaponToCandidate.put(eligible, kindsOfPlusVanilla(eligible));
+				solve0(weaponToCandidate);
 				/* end 'case default:' */
 				return;
 			}
@@ -136,11 +114,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 
 		protected abstract List<T> eligible();
 
-		protected abstract AltarSolver<Color> buildCoreSolver(T t, IRunic runic);
-
-		protected boolean eligibleForWarOrChaos(IRunic runic) {
-			return 0 < runic.getLevel();
-		}
+		protected abstract AltarSolver<Color> buildCoreSolver(T t, RunicKind runicKind);
 
 		protected void handleUnapplicable() {
 			final IMessages msgs = gdxGame.getGlobal().messages;
@@ -155,7 +129,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 		 *            A map from items to runics they contain and that are
 		 *            applicable for the war/chaos altars.
 		 */
-		private void solve0(final Map<T, List<IRunic>> weaponToCandidate) {
+		private void solve0(final Map<T, List<RunicKind>> weaponToCandidate) {
 			final int sz = weaponToCandidate.size();
 			switch (sz) {
 			case 0:
@@ -163,13 +137,13 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 				return;
 			case 1:
 				/* Display the list of runics directly */
-				final Map.Entry<T, List<IRunic>> next = weaponToCandidate.entrySet().iterator().next();
+				final Map.Entry<T, List<RunicKind>> next = weaponToCandidate.entrySet().iterator().next();
 				solve1(next.getKey(), next.getValue());
 				return;
 			default: {
 				final List<IColoredString<IColor>> text = new ArrayList<>();
 				final IMessages msgs = gdxGame.getGlobal().messages;
-				text.add(IColoredString.Impl.<IColor> create(msgs.doubleRunicOf(true) + ':', null));
+				text.add(IColoredString.Impl.<IColor> create(msgs.addPlusThreeToRunicOf(true) + ':', null));
 
 				final HColorCenter<Color> hcc = gdxGame.getColorCenter();
 
@@ -242,7 +216,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 		 *            The runics of {@code weapon} that are applicable for a war
 		 *            altar.
 		 */
-		private void solve1(final T iwr, final List<IRunic> candidates) {
+		private void solve1(final T iwr, final List<RunicKind> candidates) {
 			final List<IColoredString<IColor>> text = new ArrayList<>();
 			final HColorCenter<Color> hcc = gdxGame.getColorCenter();
 			final Global global = gdxGame.getGlobal();
@@ -250,15 +224,18 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 			{
 				final IColoredString<IColor> first = IColoredString.Impl.create();
 				/* Header */
-				first.append(msgs.doubleRunicOf(false), null);
+				first.append(msgs.addPlusThreeToRunicOf(false), null);
 				first.append(" '", null);
 				first.append(iwr.presentInInventory(hcc, msgs));
 				first.append("':", null);
 				text.add(first);
 			}
 
-			for (IRunic candidate : candidates)
-				text.add(IRunic.Util.presentRunic(msgs, candidate));
+			final ItemWithRunicKind iwrk = iwr.getIWRKind();
+			for (RunicKind candidate : candidates) {
+				final String runicName = msgs.presentRunicKindForItem(candidate, iwrk);
+				text.add(IColoredString.Impl.create(Utils.capitalizeFirst(runicName), candidate.getColor()));
+			}
 
 			text.add(IColoredString.Impl.<IColor> create(msgs.cancel(), null));
 
@@ -306,10 +283,20 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 			mm.openMenuAtMapTopWhat(cpb, true, false);
 		}
 
-		private void solve2(T iwr, IRunic runic) {
-			buildCoreSolver(iwr, runic).solve();
+		private void solve2(T iwr, RunicKind runicKind) {
+			buildCoreSolver(iwr, runicKind).solve();
 			gdxGame.putStatusPanel(ae, true, false);
 			gdxGame.requestRendering();
+		}
+
+		private static List<RunicKind> kindsOfPlusVanilla(ItemWithRunics iwr) {
+			final List<IRunic> orderedRunics = iwr.getOrderedRunics(false);
+			final int nbor = orderedRunics.size();
+			final List<RunicKind> result = new ArrayList<RunicKind>(nbor + 1);
+			result.add(RunicKind.VANILLA);
+			for (int i = 0; i < nbor; i++)
+				result.add(orderedRunics.get(i).getRunicKind());
+			return result;
 		}
 
 	}
@@ -329,18 +316,16 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 			final Inventory inventory = ae.getInventory();
 			if (inventory != null) {
 				for (IWeapon w : inventory.getWeapons()) {
-					if (w == null)
+					if (w == null || !w.eligibleToReceiveRunics())
 						continue;
-					final IRunics runics = w.getRunics();
-					if (runics != null && runics.hasPositiveRunic())
-						eligibles.add(w);
+					eligibles.add(w);
 				}
 			}
 			return eligibles;
 		}
 
 		@Override
-		protected AltarSolver<Color> buildCoreSolver(IWeapon t, IRunic runic) {
+		protected AltarSolver<Color> buildCoreSolver(IWeapon t, RunicKind runic) {
 			return new AltarSolver.WarOrChaosAltarSolver<Color>(gdxGame, ae, altar, t, runic, true);
 		}
 
@@ -360,17 +345,15 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 			final List<ItemWithRunics> eligibles = new ArrayList<>();
 			final Inventory inventory = ae.getInventory();
 			for (ItemWithRunics w : inventory.getEquippedItems()) {
-				if (!w.eligibleToReceiveRunics() || w.isCursed())
+				if (w.isCursed() || !w.eligibleToReceiveRunics())
 					continue;
-				final IRunics runics = w.getRunics();
-				if (runics != null && runics.hasPositiveRunic())
-					eligibles.add(w);
+				eligibles.add(w);
 			}
 			return eligibles;
 		}
 
 		@Override
-		protected AltarSolver<Color> buildCoreSolver(ItemWithRunics t, IRunic runic) {
+		protected AltarSolver<Color> buildCoreSolver(ItemWithRunics t, RunicKind runic) {
 			return new AltarSolver.WarOrChaosAltarSolver<Color>(gdxGame, ae, altar, t, runic, false);
 		}
 

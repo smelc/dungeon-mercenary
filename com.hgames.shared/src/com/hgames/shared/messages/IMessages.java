@@ -22,6 +22,7 @@ import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
 import com.hgames.shared.item.ItemWithRunics;
+import com.hgames.shared.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
@@ -274,7 +275,7 @@ public interface IMessages {
 
 	public String aForge(ForgeKind fk);
 
-	public String doubleRunicOf(boolean a);
+	public String addPlusThreeToRunicOf(boolean a);
 
 	/**
 	 * @param ak
@@ -663,6 +664,8 @@ public interface IMessages {
 	 * @return The noun phrase representing {@code rkind}.
 	 */
 	public String presentRunicKind(RunicKind rkind);
+
+	public String presentRunicKindForItem(IRunic.RunicKind rkind, ItemWithRunicKind iwr);
 
 	/**
 	 * @param mkind

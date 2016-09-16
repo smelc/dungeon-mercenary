@@ -225,16 +225,16 @@ public interface Item extends IColorProvider, ItemOrTrap {
 		}
 
 		@Override
-		public final ItemWithRunics changeRunicKindLevel(RunicKind rk, int variation) {
-			if (runics == null)
-				/* Not in there */
-				return this;
-			else {
+		public final ItemWithRunics addToRunicKindLevel(RunicKind rk, int variation) {
+			if (runics == null) {
+				/* Create it */
+				final IRunic novel = new IRunic.Impl(variation, rk);
+				return setRunics(new IRunics.Impl(novel));
+			} else {
 				final IRunic runic = runics.getRunic(rk);
-				if (runic == null)
-					/* Not in there */
-					return this;
-				else
+				if (runic == null) {
+					return setRunics(runics.addToKind(rk, variation));
+				} else
 					return setRunics(runics.replaceRunicByKind(runic.enchant(variation)));
 			}
 		}

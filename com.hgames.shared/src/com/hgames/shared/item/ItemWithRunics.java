@@ -30,9 +30,10 @@ public interface ItemWithRunics extends Item {
 	/**
 	 * @param rk
 	 * @return A variant of {@code this} where the runic with kind {@code rk}
-	 *         (if any) has seen its level changed.
+	 *         (if any) has seen its level changed, by adding {@code variation}
+	 *         to it.
 	 */
-	public ItemWithRunics changeRunicKindLevel(RunicKind rk, int variation);
+	public ItemWithRunics addToRunicKindLevel(RunicKind rk, int variation);
 
 	/**
 	 * @return A variant of {@code this} where {@code runics} has been added. It

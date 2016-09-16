@@ -91,7 +91,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		switch (ak) {
 		case CHAOS:
 			buf.append("allow you to ", null);
-			buf.append("double one kind of runic ", POSITIVE);
+			buf.append("add +3 to one kind of runic ", POSITIVE);
 			buf.append("on an item of your choice", null);
 			buf.append(", but it would also ", null);
 			buf.append("permanently", NEGATIVE);
@@ -107,7 +107,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		// break;
 		case WAR:
 			buf.append("allow you to ", null);
-			buf.append("double one kind of runic", POSITIVE);
+			buf.append("add +3 to one kind of runic", POSITIVE);
 			buf.append(" on an offensive item of your choice", null);
 			buf.append("; but it would also ", null);
 			buf.append("immediately reduce", NEGATIVE);

@@ -33,6 +33,7 @@ import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
 import com.hgames.shared.item.ItemWithRunics;
+import com.hgames.shared.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
@@ -705,9 +706,9 @@ public class EnglishMessages implements IMessages {
 	public String aForge(ForgeKind fk) {
 		switch (fk) {
 		case DWARF_FORGE:
-			return "A dwarf forge";
+			return "A dwarven forge";
 		case ELF_FORGE:
-			return "An elf forge";
+			return "An elven forge";
 		case HUMAN_FORGE:
 			return "A human forge";
 		}
@@ -715,17 +716,17 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String doubleRunicOf(boolean a) {
-		return "Double " + (a ? "a " : "") + "runic of";
+	public String addPlusThreeToRunicOf(boolean a) {
+		return "Add +3 to " + (a ? "a " : "") + "runic of";
 	}
 
 	@Override
 	public String cannotActivateAltar(AltarKind ak) {
 		switch (ak) {
 		case WAR:
-			return "You need at least one offensive item with one positive runic (> 0) to activate an altar of war.";
+			return "You need at least one offensive item to activate an altar of war.";
 		case CHAOS:
-			return "You need at least one equipped uncursed item with one positive runic (> 0) to activate an altar of chaos.";
+			return "You need at least one equipped uncursed item to activate an altar of chaos.";
 		}
 		throw Utils.newUnmatchedISE(ak);
 	}
@@ -2211,6 +2212,32 @@ public class EnglishMessages implements IMessages {
 			return "vampirism";
 		case VANILLA:
 			return "boost";
+		}
+		throw Utils.newUnmatchedISE(rkind);
+	}
+
+	@Override
+	public String presentRunicKindForItem(IRunic.RunicKind rkind, ItemWithRunicKind iwr) {
+		switch (rkind) {
+		case DRAGON_SLAYING:
+		case FORCE:
+		case LIGHTNING:
+		case ORC_N_GOBS_SLAYING:
+		case PARALYSIS:
+		case POISON:
+		case QUIETUS:
+		case UNDEAD_SLAYING:
+		case VAMPIRISM:
+			return presentRunicKind(rkind);
+		case VANILLA:
+			switch (iwr) {
+			case ARMOR:
+			case SHIELD:
+				return "defense";
+			case WEAPON:
+				return "attack";
+			}
+			throw Utils.newUnmatchedISE(iwr);
 		}
 		throw Utils.newUnmatchedISE(rkind);
 	}

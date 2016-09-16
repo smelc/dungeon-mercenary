@@ -27,13 +27,13 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 		/** The item to boost. Must be a weapon if this a war solver. */
 		protected final ItemWithRunics iwr;
 
-		/** The runic to double. It belongs to {@link #iwr}. */
-		protected final IRunic runic;
+		/** The runic to add +3 to. */
+		protected final RunicKind runic;
 
 		protected boolean warOrChaos;
 
 		public WarOrChaosAltarSolver(Game<U> game, IAnimateElement ae, Altar item, ItemWithRunics w,
-				IRunic runic, boolean warOrChaos) {
+				RunicKind runic, boolean warOrChaos) {
 			super(game, ae, item);
 			this.iwr = w;
 			this.runic = runic;
@@ -44,8 +44,8 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 		public void solve() {
 			Global.infoLog(Tags.GAME, "Applying war altar on: " + iwr + " and " + runic);
 
-			final RunicKind rk = runic.getRunicKind();
-			ItemWithRunics novel = iwr.changeRunicKindLevel(rk, /* Double it */ runic.getLevel());
+			/* Add + 3 */
+			ItemWithRunics novel = iwr.addToRunicKindLevel(runic, 3);
 
 			if (novel != iwr) {
 				Global.infoLog(Tags.GAME, "Altar war solving: change weapon from " + iwr + " to " + novel);
@@ -70,7 +70,7 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 					inventory.replace(novel, novelnovel);
 				}
 				final Level<?> level = ae.getLevel();
-				game.addAnimation(new IAnimation.Nine(level, 1f, ae.toCoord(), rk.getColor(), false));
+				game.addAnimation(new IAnimation.Nine(level, 1f, ae.toCoord(), runic.getColor(), false));
 
 				final Global global = game.getGlobal();
 

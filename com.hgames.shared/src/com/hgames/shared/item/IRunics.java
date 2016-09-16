@@ -27,6 +27,14 @@ public interface IRunics extends Serializable {
 
 	/**
 	 * @param r
+	 * @param variation
+	 * @return A variant of {@code this} where the level of {@code r} has been
+	 *         changed by {@code variation}.
+	 */
+	public IRunics addToKind(RunicKind r, int variation);
+
+	/**
+	 * @param r
 	 * @return A variant of {@code this} where the runic with kind
 	 *         {@code r.getRunicKind()} has been replaced by {@code r}; or set
 	 *         if there is no such runic.
@@ -143,6 +151,14 @@ public interface IRunics extends Serializable {
 					novel.put(r, new IRunic.Impl(level, r));
 			}
 
+			return new Impl(novel);
+		}
+
+		@Override
+		public IRunics addToKind(RunicKind r, int variation) {
+			final int base = getLevel(r);
+			final EnumMap<RunicKind, IRunic> novel = new EnumMap<>(runics);
+			novel.put(r, new IRunic.Impl(base + variation, r));
 			return new Impl(novel);
 		}
 
