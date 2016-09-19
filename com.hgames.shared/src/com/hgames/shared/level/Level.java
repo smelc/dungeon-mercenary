@@ -1558,7 +1558,7 @@ public class Level<T> implements Serializable {
 			}
 		}
 
-		if (gmap.chasms != null) {
+		if (gmap.chasms != null && /* coz color is like empty BG for now */ Boolean.FALSE) {
 			/* Mark border of chasms */
 
 			/* A buffer shared between loop rolls */

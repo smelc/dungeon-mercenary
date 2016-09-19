@@ -496,7 +496,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					copyOf(igc.deepWatersFG), copyOf(igc.getShallowWaters(Layer.BG)),
 					copyOf(igc.getShallowWaters(Layer.FG)), copyOf(igc.closedDoorsBG), get(igc.tombs),
 					get(igc.torches), copyOf(igc.redCarpetBG), get(igc.chasmBG), get(igc.chasmFG),
-					get(igc.chasmNeighborBG)));
+					get(igc.getChasmNeighborBG())));
 		}
 
 		@Override

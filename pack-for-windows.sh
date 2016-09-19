@@ -24,8 +24,3 @@ run cp -L -r com.hgames.gdx.desktop $DEST/
 run cp -L -r com.hgames.shared $DEST/
 run cp -L -r SquidLib $DEST/
 run cp -L -r RegExodus $DEST/
-
-# for f in gdx*.jar
-# do
-	# run cp $f $DEST/
-# done

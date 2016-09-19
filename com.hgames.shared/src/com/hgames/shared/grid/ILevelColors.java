@@ -301,10 +301,7 @@ public interface ILevelColors<C> {
 		public final IColor chasmBG = IColor.Impl.newUniformOpaque(18);
 
 		/* The default */
-		public IColor chasmFG = new IColor.Impl(161, 250, 237);
-
-		/* The default */
-		public IColor chasmNeighborBG = IColor.Impl.newUniformOpaque(51);
+		public IColor chasmFG = IColor.Impl.newUniformOpaque(51);
 
 		/**
 		 * A fresh empty builder.
@@ -395,6 +392,10 @@ public interface ILevelColors<C> {
 				result.add(IColor.Impl.whiteify(src, 50));
 			}
 			return result;
+		}
+
+		public IColor getChasmNeighborBG() {
+			return empty.get(0);
 		}
 
 		protected IColor buildOpaque(int r, int g, int b) {
