@@ -298,13 +298,13 @@ public interface ILevelColors<C> {
 
 		public IColor torches = new IColor.Impl(255, 0, 0);
 
-		public final IColor chasmBG = IColor.Impl.newUniformOpaque(0);
+		public final IColor chasmBG = IColor.Impl.newUniformOpaque(18);
 
 		/* The default */
 		public IColor chasmFG = new IColor.Impl(161, 250, 237);
 
 		/* The default */
-		public IColor chasmNeighborBG = IColor.Impl.newUniformOpaque(18);
+		public IColor chasmNeighborBG = IColor.Impl.newUniformOpaque(51);
 
 		/**
 		 * A fresh empty builder.

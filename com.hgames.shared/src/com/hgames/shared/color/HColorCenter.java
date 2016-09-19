@@ -358,7 +358,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				final StackTerrain lop = (StackTerrain) icp.toIColorProvider();
 				switch (lop.kind) {
 				case CHASM_NEIGHBOR:
-					return levelColors.getEmptyBG().get(0);
+					return getWhite();
 				case GRAVAS:
 					return getWhite();
 				case GRASS:
