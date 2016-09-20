@@ -1,11 +1,16 @@
 package com.hgames.shared;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.LevelInput;
+import com.hgames.shared.persistent.Save;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
@@ -19,8 +24,21 @@ class MoveResolutioner<T> {
 
 	final Game<T> game;
 
-	MoveResolutioner(Game<T> game) {
+	/**
+	 * A map from uncreated depths, to the monsters that should be added to
+	 * these depths, when created. Used to handle monsters that fall from an
+	 * earlier level.
+	 */
+	private final Map<Integer, List<IAnimateElement>> toAddToNewDepth;
+
+	MoveResolutioner(Game<T> game, /* @Nullable */ Save<T> save) {
 		this.game = game;
+		/*
+		 * It should not be null when there's a Save, but this helps
+		 * transitioning
+		 */
+		final Map<Integer, List<IAnimateElement>> available = save == null ? null : save.toAddToNewDepth;
+		this.toAddToNewDepth = available == null ? new HashMap<Integer, List<IAnimateElement>>() : available;
 	}
 
 	TryMoveResult changeLevel_(IAnimateElement element, boolean down) {
@@ -69,6 +87,10 @@ class MoveResolutioner<T> {
 			}
 			return put ? TryMoveResult.CONSUMED : TryMoveResult.NOT_CONSUMED;
 		}
+	}
+
+	Map<Integer, List<IAnimateElement>> getToAddToNewDepth() {
+		return toAddToNewDepth;
 	}
 
 	/**

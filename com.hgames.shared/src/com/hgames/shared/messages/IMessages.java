@@ -446,6 +446,10 @@ public interface IMessages {
 
 	public String aFooArisesFromTheGround(IAnimateElement arising);
 
+	public String aFooFallsFromTheRoof(IAnimateElement animate, boolean dies);
+
+	public String theFooFallsIntoTheChasm(IAnimateElement animate);
+
 	/**
 	 * @param attacker
 	 * @param attacked

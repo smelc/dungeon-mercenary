@@ -88,6 +88,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		loop: while (i < bound) {
 			final IEvent e = b.events.get(i);
 			switch (e.getEventKind()) {
+			case NOP:
 			case BOMB_OR_BARREL_TICK:
 			case MONSTER_TURN:
 			case RAISE_ENGRAVED_MONSTER:
@@ -201,6 +202,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			case PLAYER_TURN:
 				return true;
 			case BOMB_OR_BARREL_TICK:
+			case NOP:
 			case MONSTER_TURN:
 			case RAISE_ENGRAVED_MONSTER:
 				return false;
@@ -269,10 +271,32 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		return toSchedule.listIterator();
 	}
 
+	/**
+	 * Do not call during an event.
+	 * 
+	 * @param aes
+	 * @param newDepth
+	 */
 	public void strip(Set<IAnimateElement> aes, int newDepth) {
 		final ListIterator<Bucket> it = toSchedule.listIterator();
 		while (it.hasNext())
 			it.next().strip(aes, newDepth);
+	}
+
+	/**
+	 * Removes the {@link MonsterTurnEvent} of {@code animate}, if any.
+	 * 
+	 * <p>
+	 * Contrary to {@link #strip(Set, int)}, this method is safe for being
+	 * called during an event.
+	 * </p>
+	 * 
+	 * @param animate
+	 */
+	public void strip(IAnimateElement animate) {
+		final ListIterator<Bucket> it = toSchedule.listIterator();
+		while (it.hasNext())
+			it.next().strip(animate);
 	}
 
 	/**
@@ -446,6 +470,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				final IEvent e = it.next();
 				switch (e.getEventKind()) {
 				case BOMB_OR_BARREL_TICK:
+				case NOP:
 				case PLAYER_TURN:
 				case RAISE_ENGRAVED_MONSTER:
 					continue;
@@ -475,12 +500,34 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			}
 		}
 
+		public void strip(IAnimateElement animate) {
+			ListIterator<IEvent> it = events.listIterator();
+			while (it.hasNext()) {
+				final IEvent e = it.next();
+				switch (e.getEventKind()) {
+				case BOMB_OR_BARREL_TICK:
+				case NOP:
+				case PLAYER_TURN:
+				case RAISE_ENGRAVED_MONSTER:
+					continue;
+				case MONSTER_TURN:
+					final MonsterTurnEvent<?> mte = (MonsterTurnEvent<?>) e;
+					if (mte.monster == animate) {
+						it.remove();
+						it.add(new NopEvent(mte.getDelay()));
+						return;
+					}
+				}
+			}
+		}
+
 		protected boolean hasPlayerTurnEvent() {
 			for (IEvent e : events) {
 				switch (e.getEventKind()) {
 				case PLAYER_TURN:
 					return true;
 				case BOMB_OR_BARREL_TICK:
+				case NOP:
 				case MONSTER_TURN:
 				case RAISE_ENGRAVED_MONSTER:
 					continue;

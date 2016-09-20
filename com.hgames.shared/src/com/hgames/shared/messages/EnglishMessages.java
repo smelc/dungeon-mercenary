@@ -1342,6 +1342,30 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String aFooFallsFromTheRoof(IAnimateElement animate, boolean dies) {
+		final StringBuilder result = new StringBuilder();
+		final String mkind = presentMonsterKind(animate.getMonsterKind());
+		result.append("A");
+		if (startsWithVowel(mkind))
+			result.append("n");
+		result.append(" " + mkind + " falls from the roof");
+		result.append(dies ? "," : "and");
+		result.append(" crashes on the ground");
+		if (dies)
+			result.append(", ending in a bloody pulp");
+		result.append("!");
+		return result.toString();
+	}
+
+	@Override
+	public String theFooFallsIntoTheChasm(IAnimateElement animate) {
+		final StringBuilder result = new StringBuilder();
+		final String mkind = presentMonsterKind(animate.getMonsterKind());
+		result.append("The " + mkind + " falls into the depths!");
+		return result.toString();
+	}
+
+	@Override
 	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimateElement attacker, boolean armorOrShield,
 			IAnimateElement attacked) {
 		final StringBuilder result = new StringBuilder();

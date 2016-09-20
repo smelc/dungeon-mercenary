@@ -102,6 +102,29 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 		run0();
 
+		/* If monster isn't flying and is on a chasm, make him fall */
+
+		final Level<?> finalLevel = monster.getLevel();
+		if (finalLevel != null) {
+			final Coord finalPosition = monster.toCoord();
+			final IMapCell mc = finalLevel.grid.map[finalPosition.x][finalPosition.y];
+			switch (mc.getKind()) {
+			case CHASM:
+				final MKind mk = monster.getMonsterKind();
+				if (!mk.isFlying()) {
+					/* Make him fall */
+					game.extras.fallToNextLevel(monster);
+				}
+				break;
+			case FLOOR:
+				/* Nothing to do */
+				break;
+			case WALL:
+				assert false;
+				break;
+			}
+		}
+
 		// final long end = System.nanoTime();
 		// System.out.println(
 		// monster.toString() + " played in " +

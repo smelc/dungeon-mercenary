@@ -118,7 +118,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		this.extras = new GameExtras<T>(this, save == null ? 0 : save.score,
 				save == null || save.killers == null ? new HashMap<IAnimateElement, IAttacker>()
 						: save.killers);
-		this.moveResolutioner = new MoveResolutioner<T>(this);
+		this.moveResolutioner = new MoveResolutioner<T>(this, save);
 
 		if (gi.global == null || gi.icf == null || gi.lg == null)
 			throw new NullPointerException();
@@ -860,7 +860,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	public Save<T> toSave() {
 		return new Save<T>(Global.VERSION, stable, scheduler, players, killLists, depthToLevel,
-				extras.getScore(), extras.getKillers());
+				extras.getScore(), extras.getKillers(), moveResolutioner.getToAddToNewDepth());
 	}
 
 	void todoAfterLevelCreation(Level<T> level) {
@@ -876,6 +876,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			if (!monster.isPlayer() && !monster.isDead())
 				scheduler.schedule(new MonsterTurnEvent<T>(this, monster));
 		}
+	}
+
+	/* @Nullable */ Level<?> getLevelAtDepth(int depth) {
+		return depthToLevel.get(depth);
 	}
 
 	protected void putRightPartInStatusPanel(IAnimateElement player) {
