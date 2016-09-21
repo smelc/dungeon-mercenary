@@ -150,6 +150,12 @@ class MoveResolutioner<T> {
 
 			next = new Level<T>(levelInput, game.lg, game.stable, game.global.detailRNG, nextDepth,
 					SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT);
+			/* Should not be null, but helps transitioning */
+			if (toAddToNewDepth != null) {
+				final Integer d = next.depth;
+				addMonsters(next, toAddToNewDepth.get(d));
+				toAddToNewDepth.remove(d);
+			}
 			/* dry call */
 			if (!next.addAnimateElementAtOrFallback(trigger, down ? next.start : next.exit,
 					game.global.detailRNG, Direction.CARDINALS, true))
@@ -225,6 +231,27 @@ class MoveResolutioner<T> {
 		}
 
 		return next;
+	}
+
+	private void addMonsters(Level<?> next, List<IAnimateElement> list) {
+		if (list == null)
+			return;
+		final int bound = list.size();
+		final RNG detail = game.getGlobal().detailRNG;
+		for (int i = 0; i < bound; i++) {
+			final IAnimateElement animate = list.get(i);
+			if (animate == null) {
+				Global.errLog(Tags.GAME, "Skipping a null element in "
+						+ MoveResolutioner.class.getSimpleName() + "::addMonsters");
+				continue;
+			}
+			final boolean placed = next.addAnimateElementAtOrFallback(animate, animate.toCoord(), detail,
+					Direction.OUTWARDS, false);
+			if (!placed) {
+				Global.infoLog(Tags.GAME, "Could not place monster that fall to depth " + next.depth + ": "
+						+ animate + ". About to forget him forever.");
+			}
+		}
 	}
 
 }
