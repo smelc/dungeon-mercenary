@@ -9,7 +9,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
  * @author smelC
  */
 public enum Team {
-	PLAYER, MONSTERS;
+	PLAYER, MONSTERS, NEUTRAL;
 
 	/**
 	 * @return The typical number of elements of this team in a level.
@@ -19,12 +19,41 @@ public enum Team {
 		case MONSTERS:
 			return 24;
 		case PLAYER:
+		case NEUTRAL:
 			return 1;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
 
 	public boolean adversaries(Team other) {
-		return this != other;
+		if (this == other)
+			return false;
+		switch (this) {
+		case MONSTERS:
+			switch (other) {
+			case MONSTERS:
+				assert false;
+				return false;
+			case NEUTRAL:
+				return false;
+			case PLAYER:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(other);
+		case NEUTRAL:
+			return false;
+		case PLAYER:
+			switch (other) {
+			case MONSTERS:
+				return true;
+			case NEUTRAL:
+				return false;
+			case PLAYER:
+				assert false;
+				return false;
+			}
+			throw Utils.newUnmatchedISE(other);
+		}
+		throw Utils.newUnmatchedISE(this);
 	}
 }

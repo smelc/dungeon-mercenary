@@ -43,6 +43,7 @@ import com.hgames.shared.item.ItemWithCoord;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.panel.IStatusPanel;
+import com.hgames.shared.team.Team;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
@@ -357,8 +358,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			final DoorRPE drpe = (DoorRPE) e;
 			final HColorCenter<Color> hcc = game.getColorCenter();
 			toDisplay.clear();
-			toDisplay.append(Constants.DOOR,
-					drpe.closed ? hcc.get(drpe.bgColor) : hcc.getFGColor(drpe.stack.getFGColorProvider(null)));
+			toDisplay.append(Constants.DOOR, drpe.closed ? hcc.get(drpe.bgColor)
+					: hcc.getFGColor(drpe.stack.getFGColorProvider(null)));
 			toDisplay.append(' ', null);
 			toDisplay.append(game.getGlobal().messages.aDoor(drpe.closed), null);
 			genericPut(batch, null, x, y, width, toDisplay);
@@ -481,7 +482,13 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		toDisplay.append(':', white);
 
 		final IMessages msgs = game.getGlobal().messages;
-		toDisplay.append(ae.isPlayer() ? msgs.health() : msgs.presentMonsterKind(ae.getMonsterKind()), white);
+		if (ae.isPlayer())
+			toDisplay.append(msgs.health(), white);
+		else {
+			toDisplay.append(msgs.presentMonsterKind(ae.getMonsterKind()), white);
+			if (ae.getTeam() == Team.NEUTRAL)
+				toDisplay.append(" (" + msgs.neutral() + ")", hcc.get(0, 0, 255));
+		}
 
 		putBar(batch, x, y, fg, bg, Math.max(0, ae.getHealth()), ae.getFullHealth(), toDisplay, width);
 	}

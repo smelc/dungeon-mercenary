@@ -124,6 +124,9 @@ public class DMLevelGenerator implements LevelGenerator {
 					/* A non-leader sleeping goblin */
 					result.add(mf.createMonster(MKind.GOBLIN, true));
 
+					/* A ghost */
+					result.add(mf.createMonster(MKind.WHITE_GHOST));
+
 					return result;
 				}
 			};
@@ -254,7 +257,8 @@ public class DMLevelGenerator implements LevelGenerator {
 		switch (mk) {
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
-			return true;
+			return depth < 6;
+		case WHITE_GHOST:
 		case BLACK_SPIDER:
 		case CHAOS_DOG:
 		case GOBLIN:

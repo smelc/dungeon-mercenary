@@ -16,9 +16,9 @@ import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.level.IQuest;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
-import com.hgames.shared.monster.MonsterAIState;
-import com.hgames.shared.player.PlayerAIState;
+import com.hgames.shared.monster.AI;
 import com.hgames.shared.scheduling.RaiseEngravedMonsterEvent;
+import com.hgames.shared.team.Team;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -159,11 +159,7 @@ public class StepEffect implements Serializable {
 
 		final boolean player = ae.isPlayer();
 		if (player) {
-			final PlayerAIState pas = (PlayerAIState) ae.getAIState();
 			final Coord aec = ae.toCoord();
-			if (aec.isAdjacent(cdest)) {
-				pas.recordMove(aec.toGoTo(cdest));
-			}
 
 			/* See if you can't wake up nearby monsters */
 			final int width = map.length;
@@ -284,8 +280,8 @@ public class StepEffect implements Serializable {
 
 		final Coord pc = player.toCoord();
 
-		final MonsterAIState mas = (MonsterAIState) monster.getAIState();
-		switch (mas.getState()) {
+		final AI ais = monster.getAIState();
+		switch (ais.getState()) {
 		case GUARDING:
 		case HUNTING:
 		case WANDERING:
@@ -304,13 +300,16 @@ public class StepEffect implements Serializable {
 		}
 
 		if (wakesUp == null)
-			throw Utils.newUnmatchedISE(mas.getState());
+			throw Utils.newUnmatchedISE(ais.getState());
 
 		if (!wakesUp)
 			/* Nothing to do */
 			return;
 
-		mas.setHunting(player, true);
+		if (monster.getTeam() == Team.NEUTRAL)
+			ais.setHunting(player, true);
+		else
+			ais.setWandering(null);
 		game.writeInInfoPanel(game.getGlobal().messages.wakesUp(monster), null);
 	}
 

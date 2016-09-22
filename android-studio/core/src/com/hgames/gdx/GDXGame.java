@@ -164,6 +164,7 @@ public final class GDXGame extends Game<Color> {
 		for (IAnimateElement player : getPlayers(false)) {
 			final Level<?> level = player.getLevel();
 			if (level != null) {
+				/* FIXME CH use pool */
 				final Set<IAnimateElement> set = new HashSet<>();
 				set.add(player);
 				level.computePlayersFOV(set);

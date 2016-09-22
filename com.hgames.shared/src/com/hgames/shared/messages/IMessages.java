@@ -115,6 +115,8 @@ public interface IMessages {
 
 	public String description();
 
+	public String neutral();
+
 	/**
 	 * @return The text for the "Quit" button
 	 */

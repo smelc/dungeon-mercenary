@@ -227,12 +227,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		case BUMP_ANIMATE:
 			final BumpAnimateMoveResolution bamr = (BumpAnimateMoveResolution) imr;
 			final IAnimateElement bumpedInto = bamr.getBumpedInto();
-			if (element.getTeam().equals(bumpedInto.getTeam())) {
+			final Team et = element.getTeam();
+			if (et.equals(bumpedInto.getTeam()) || et == Team.NEUTRAL) {
 				if (player)
 					writeInInfoPanel(global.messages.yourTeammateLikesThisCaress(), null);
 				/*
-				 * Because monsters should not bump into team members, tell
-				 * caller it did nothing in case of monsters too.
+				 * Because monsters should not bump into team members (or
+				 * neutrals), tell caller it did nothing in case of monsters
+				 * too.
 				 */
 				return TryMoveResult.NOT_CONSUMED;
 			} else {
@@ -263,7 +265,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imr;
 			final Coord src = element.toCoord();
 			final boolean move = !src.equals(bimr.dest);
-			if (bimr.w.ge.getInanimateKind() == InanimateKind.VANILLA) {
+			if (bimr.w == null || bimr.w.ge.getInanimateKind() == InanimateKind.VANILLA) {
 				if (player && bimr.message != null)
 					writeInInfoPanel(bimr.message, null);
 				if (move) {
@@ -604,13 +606,14 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				case URUK_HAI:
 					getAchievementsCenter().recordAchievement(Achievement.GIMLI);
 					break;
-				case BLUE_BABY_DRAGON:
+				case WHITE_GHOST:
 				case CHAOS_DOG:
+				case BLUE_BABY_DRAGON:
+				case GREEN_BABY_DRAGON:
 				case GOBLIN:
 				case GOBLIN_LEADER:
 				case GOBLIN_NECROMANCER:
 				case GOBLIN_NINJA:
-				case GREEN_BABY_DRAGON:
 				case KOBOLD:
 				case MUD_GOLEM:
 				case ORC:

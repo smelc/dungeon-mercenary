@@ -1,24 +1,27 @@
 package com.hgames.shared.monster;
 
+import java.io.Serializable;
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 
-import com.hgames.shared.AIState;
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.team.Team;
 
 import squidpony.squidmath.Coord;
 
 /**
- * The AI state of a monster.
+ * The """Artificial Intelligence""" of a monster.
  * 
  * @author smelC
  */
-public class MonsterAIState implements AIState {
+public class AI implements Serializable {
 
-	protected State state;
+	protected AIState state;
 
-	protected/* @Nullable */IAnimateElement target;
+	protected/* @Nullable */IAnimateElement hunted;
 
 	/**
 	 * The path to follow, it can be holy, meaning that two {@link Coord}s may
@@ -35,15 +38,16 @@ public class MonsterAIState implements AIState {
 
 	private static final long serialVersionUID = -6167162815894064460L;
 
-	public MonsterAIState(State state) {
+	public AI(AIState state) {
+		assert state != null;
 		this.state = state;
-		this.target = null;
+		this.hunted = null;
 	}
 
 	/**
 	 * @return The state of this monster.
 	 */
-	public MonsterAIState.State getState() {
+	public AI.AIState getState() {
 		return state;
 	}
 
@@ -51,7 +55,7 @@ public class MonsterAIState implements AIState {
 	 * @return The monster being targeted or {@code null} if none.
 	 */
 	public/* @Nullable */IAnimateElement getHunted() {
-		return target;
+		return hunted;
 	}
 
 	public/* @Nullable */Coord getGuarded() {
@@ -74,7 +78,7 @@ public class MonsterAIState implements AIState {
 
 	public boolean tooMuchFrustrated(boolean hunting) {
 		if (hunting) {
-			return target.getRace().getIntelligence().getMemory() < huntingFrustration;
+			return hunted.getRace().getIntelligence().getMemory() < huntingFrustration;
 		} else
 			return 3 < frustration;
 	}
@@ -185,8 +189,8 @@ public class MonsterAIState implements AIState {
 	}
 
 	public void setSleeping() {
-		this.state = State.SLEEPING;
-		this.target = null;
+		this.state = AIState.SLEEPING;
+		this.hunted = null;
 		this.path = null;
 		this.guarding = null;
 		this.frustration = 0;
@@ -198,7 +202,7 @@ public class MonsterAIState implements AIState {
 	 * 
 	 * <p>
 	 * This method can be called to change the monster's state to
-	 * {@link State#WANDERING}.
+	 * {@link AIState#WANDERING}.
 	 * </p>
 	 * 
 	 * @param path
@@ -206,8 +210,8 @@ public class MonsterAIState implements AIState {
 	 *            the next turn.
 	 */
 	public void setWandering(Collection<Coord> path) {
-		this.target = null;
-		this.state = State.WANDERING;
+		this.hunted = null;
+		this.state = AIState.WANDERING;
 		this.guarding = null;
 		this.frustration = 0;
 		this.huntingFrustration = 0;
@@ -227,18 +231,22 @@ public class MonsterAIState implements AIState {
 	 * @param hunted
 	 */
 	public void setHunting(IAnimateElement hunted, boolean changeState) {
+		if (hunted.getTeam() == Team.NEUTRAL) {
+			Global.errLog(Tags.AI, "A neutral monster shouldn't chosen as a hunting target. Recovering");
+			return;
+		}
 		if (changeState)
-			this.state = State.HUNTING;
-		this.target = hunted;
+			this.state = AIState.HUNTING;
+		this.hunted = hunted;
 		this.path = null;
 		this.frustration = 0;
 		this.huntingFrustration = 0;
 	}
 
 	public void setGuarding(Coord c) {
-		this.state = State.GUARDING;
+		this.state = AIState.GUARDING;
 		this.guarding = c;
-		this.target = null;
+		this.hunted = null;
 		this.path = null;
 		this.frustration = 0;
 		this.huntingFrustration = 0;
@@ -300,10 +308,10 @@ public class MonsterAIState implements AIState {
 	 * 
 	 * @author smelC
 	 */
-	public static enum State {
+	public static enum AIState {
 		/**
-		 * When in this state, {@link MonsterAIState#guarding} should not be
-		 * null. There can be a path to wander, as well a target.
+		 * When in this state, {@link AI#guarding} should not be null. There can
+		 * be a path to wander, as well a target.
 		 */
 		GUARDING, HUNTING, SLEEPING, WANDERING;
 	}

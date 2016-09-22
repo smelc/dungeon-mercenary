@@ -36,13 +36,14 @@ public interface IQuest {
 			switch (mkind) {
 			case BLACK_SPIDER:
 				break;
-			case BLUE_BABY_DRAGON:
 			case CHAOS_DOG:
+			case WHITE_GHOST:
+			case GREEN_BABY_DRAGON:
+			case BLUE_BABY_DRAGON:
 			case GOBLIN:
 			case GOBLIN_LEADER:
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_NINJA:
-			case GREEN_BABY_DRAGON:
 			case KOBOLD:
 			case MUD_GOLEM:
 			case ORC:

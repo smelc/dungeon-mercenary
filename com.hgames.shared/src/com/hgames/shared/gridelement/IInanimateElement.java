@@ -322,6 +322,7 @@ public interface IInanimateElement extends IGridElement {
 
 		public void addOpenedBy(Team team) {
 			switch (team) {
+			case NEUTRAL:
 			case MONSTERS:
 				return;
 			case PLAYER:

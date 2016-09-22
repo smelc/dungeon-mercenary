@@ -5,6 +5,8 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Weapons;
 import com.hgames.shared.monster.MKind;
+import com.hgames.shared.monster.AI;
+import com.hgames.shared.monster.AI.AIState;
 import com.hgames.shared.team.Team;
 
 /**
@@ -23,7 +25,8 @@ public class Players {
 	 */
 	public static IAnimateElement createPlayer(IRace race, String name, int x, int y, Team team) {
 		final IAnimateElement result = new IAnimateElement.Impl(race, name, MKind.PLAYER,
-				INITIAL_PLAYER_HEALTH, team, new PlayerAIState(), null);
+				INITIAL_PLAYER_HEALTH, team,
+				new AI(/* doesn't matter */ AIState.SLEEPING), null);
 		result.setXY(x, y);
 		result.setInventory(Players.createInitialPlayerInventory());
 		return result;

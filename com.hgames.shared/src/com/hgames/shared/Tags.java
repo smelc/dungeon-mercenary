@@ -9,6 +9,8 @@ public class Tags {
 
 	public static final String ACHIEVEMENTS = "achievements";
 
+	public static final String AI = "ai";
+
 	public static final String ANIMATIONS = "animations";
 
 	public static final String COMBAT = "combat";

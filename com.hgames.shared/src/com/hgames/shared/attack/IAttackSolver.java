@@ -6,21 +6,21 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.hgames.shared.AIState;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
 import com.hgames.shared.IRace.Intelligence;
-import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.MKind;
-import com.hgames.shared.monster.MonsterAIState;
+import com.hgames.shared.monster.AI;
+import com.hgames.shared.team.Team;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -229,43 +229,39 @@ public interface IAttackSolver<T> {
 			if (wounded.isDead())
 				addKill(wounded);
 			else {
-				final AIState aiState = wounded.getAIState();
-				if (aiState instanceof MonsterAIState) {
-					final MonsterAIState mas = (MonsterAIState) aiState;
-					final boolean sleeping = mas.getState() == MonsterAIState.State.SLEEPING;
-					if (sleeping) {
-						/* Monster wakes up */
-						addInfo(global.messages.wakesUp(wounded), null);
-					}
-					/*
-					 * Hitting a guarding monster can make him non-guarding (if
-					 * non SMART). In any case, it'll hunt the attacker (see
-					 * below).
-					 */
+				final AI woundedAI = wounded.getAIState();
+				final boolean sleeping = woundedAI.getState() == AI.AIState.SLEEPING;
+				if (sleeping) {
+					/* Monster wakes up */
+					addInfo(global.messages.wakesUp(wounded), null);
+				}
+				/*
+				 * Hitting a guarding monster can make him non-guarding (if non
+				 * SMART). In any case, it'll hunt the attacker (see below).
+				 */
 
-					switch (attacker.getAttackerKind()) {
-					case ANIMATE_ELEMENT:
-						final IAnimateElement attackerAE = (IAnimateElement) attacker;
-						/*
-						 * We need this conditional, because sometimes monsters
-						 * of the same team hit each other (bounce of Force
-						 * runic).
-						 */
-						if (!attackerAE.getTeam().equals(wounded.getRace()))
-							mas.setHunting(attackerAE,
-									/* change state? */
-									sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
-						break;
-					case BOMB:
-					case BARREL:
-						/* Cannot make 'wounded' attack the bomb/barrel.. */
-						break;
-					case POISON:
-						Global.log(Tags.GAME,
-								"Unexpected but harmless state: seeing POISON in IAttackerSolver::doDamages. Poison should be handled elsewhere.",
-								false);
-						break;
-					}
+				switch (attacker.getAttackerKind()) {
+				case ANIMATE_ELEMENT:
+					final IAnimateElement attackerAE = (IAnimateElement) attacker;
+					/*
+					 * We need this conditional, because sometimes monsters of
+					 * the same team hit each other (bounce of Force runic).
+					 */
+					if (!attackerAE.getTeam().equals(wounded.getRace())
+							&& attackerAE.getTeam() != Team.NEUTRAL)
+						woundedAI.setHunting(attackerAE,
+								/* change state? */
+								sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
+					break;
+				case BOMB:
+				case BARREL:
+					/* Cannot make 'wounded' attack the bomb/barrel.. */
+					break;
+				case POISON:
+					Global.log(Tags.GAME,
+							"Unexpected but harmless state: seeing POISON in IAttackerSolver::doDamages. Poison should be handled elsewhere.",
+							false);
+					break;
 				}
 			}
 			return finalDamage;

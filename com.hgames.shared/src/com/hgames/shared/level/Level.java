@@ -19,7 +19,6 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
-import com.hgames.shared.IRace;
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Strings;
@@ -49,7 +48,6 @@ import com.hgames.shared.gridelement.IMapCell.Kind;
 import com.hgames.shared.gridelement.ITorch;
 import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.gridelement.StepEffect;
-import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IItemGenerator;
@@ -61,7 +59,7 @@ import com.hgames.shared.level.MapGenerator.GeneratedMap;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
-import com.hgames.shared.monster.MonsterAIState;
+import com.hgames.shared.monster.AI;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpBarrelMoveResolution;
 import com.hgames.shared.move.BumpClosedDoorMoveResolution;
@@ -189,7 +187,7 @@ public class Level<T> implements Serializable {
 
 	/**
 	 * Computed by
-	 * {@link #placeMonsters(LevelPlacement, RNG, RNG, LevelGenerator, IItemGenerator, GeneratedMap)}
+	 * {@link LevelPlacement#placeMonsters(LevelGenerator, IItemGenerator, GeneratedMap)}
 	 * .
 	 */
 	protected transient Set<Coord> firePerlinAffectedCells = new HashSet<Coord>(4);
@@ -303,7 +301,7 @@ public class Level<T> implements Serializable {
 
 		placeAltars(stable, detail, config, lg.getAltars(), gmap);
 
-		this.monsters = placeMonsters(placement, stable, detail, lg, iig, gmap);
+		this.monsters = placement.placeMonsters(lg, iig, gmap);
 		placement.placeCemetery(levelInput.global, lg, gmap);
 
 		if (lg.placeStartingRack(depth))
@@ -666,6 +664,8 @@ public class Level<T> implements Serializable {
 			/* @Nullable */ MoveOption moption) {
 		final IMessages messages = game.getGlobal().messages;
 
+		final boolean player = e.isPlayer();
+
 		final boolean dash = moption != null && moption.dash
 				&& !e.getAttributes().hasEffect(TemporaryEffectKind.DASH_COOLDOWN);
 		final int dashd;
@@ -673,7 +673,7 @@ public class Level<T> implements Serializable {
 			final int base = e.getRace().getDashDistance();
 			final int result = base - MoveOption.dashMalus(e);
 			assert result <= base;
-			if (1 < base && result <= 1 && e.isPlayer()) {
+			if (1 < base && result <= 1 && player) {
 				/* Cannot dash because of malus, tell it */
 				game.writeInInfoPanel(messages.youCannotDashBecauseYourEquipmentIsTooHeavy(), null);
 			}
@@ -681,6 +681,8 @@ public class Level<T> implements Serializable {
 			dashd = result + 1;
 		} else
 			dashd = 1;
+
+		boolean impossibleDiagonal = false;
 
 		final Coord src = e.toCoord();
 		int done = 0;
@@ -696,6 +698,7 @@ public class Level<T> implements Serializable {
 			if (d.isDiagonal()) {
 				final Direction diagBlocker = grid.isDiagonalMoveStaticallyPossible(dest.x, dest.y, d);
 				if (diagBlocker != null) {
+					impossibleDiagonal = true;
 					final Coord cblocker = dest.translate(diagBlocker);
 					blocker = grid.map[cblocker.x][cblocker.y];
 					break;
@@ -756,7 +759,7 @@ public class Level<T> implements Serializable {
 				if (e.isFlying()) {
 					return new CanGoMoveResolution(null, dest, false);
 				} else {
-					if (e.isPlayer()) {
+					if (player) {
 						if (game.diveIntoTheDepths) {
 							/* Clear */
 							game.diveIntoTheDepths = false;
@@ -799,11 +802,21 @@ public class Level<T> implements Serializable {
 			final IMapCell.Wall w = (IMapCell.Wall) blocker;
 			if (done < 1) {
 				/* No dash */
-				if (w.hasItemOnRack())
+				if (player && w.hasItemOnRack())
 					return new BumpInanimateFilledRackMoveResolution(w);
-				else
-					return new BumpInanimateMoveResolution(w,
+				else {
+					final IMapCell.Wall notified;
+					if (player)
+						notified = w;
+					else
+						/*
+						 * So that a monster doesn't take a stair when blocked
+						 * by a stair, when trying an impossible diagonal move.
+						 */
+						notified = impossibleDiagonal ? null : w;
+					return new BumpInanimateMoveResolution(notified,
 							detail.getRandomElement(messages.bumpIntoWall()), dest);
+				}
 			} else {
 				final IMapCell.Floor sdest = (IMapCell.Floor) grid.map[dest.x][dest.y];
 				/*
@@ -1233,7 +1246,7 @@ public class Level<T> implements Serializable {
 			if (ae.isDead())
 				/* Dead monsters do not guard anything */
 				continue;
-			final MonsterAIState aiState = (MonsterAIState) ae.getAIState();
+			final AI aiState = ae.getAIState();
 			if (c.equals(aiState.getGuarded()))
 				return true;
 		}
@@ -1911,92 +1924,9 @@ public class Level<T> implements Serializable {
 	}
 
 	/**
-	 * When this method is called, players haven't been placed yet, but the
-	 * starting arch/incoming stairs have been. This method books rooms in
-	 * {@code gmap}.
-	 * 
-	 * @param lg
-	 * @param iig
-	 * @param gmap
-	 * @return Monsters that have been placed.
-	 */
-	private Set<IAnimateElement> placeMonsters(LevelPlacement placement, RNG stable, RNG detail,
-			LevelGenerator lg, IItemGenerator iig, GeneratedMap gmap) {
-		/* The longest sight distance, to be safe for all players */
-		final double sightDistance = IRace.ELF.getSightDistance();
-
-		final ZOIComputer zoi = new ZOIComputer(this, gmap);
-
-		final IMonsterGenerator monsterGenerator = lg.getMonsterGenerator(depth);
-		final Set<IAnimateElement> monstersToPut = new HashSet<>(
-				monsterGenerator.getMonsters(stable, lg.getNumberOfMonsters(depth)));
-		monsterGenerator.groupify(stable, monstersToPut);
-		assert LevelPlacement.disjointGroups(monstersToPut);
-		final Set<IAnimateElement> result = new HashSet<>(monstersToPut.size());
-		final int nbTodos = monstersToPut.size();
-		/*
-		 * I don't cache the grid's map, because it is muted within the loop.
-		 * Even if it should work, it would be brittle.
-		 */
-		nextMonster: for (IAnimateElement monster : monstersToPut) {
-			if (result.contains(monster))
-				/* Done already, happens if 'monster' is part of a group */
-				continue;
-
-			final MKind monsterKind = monster.getMonsterKind();
-			final List<Coord> possibleCells = monsterKind.isWaterborn() ? deepWaters
-					: monsterKind.isFlying() ? (stable.nextBoolean() ? chasms : floors) : floors;
-			final boolean waterborn = monsterKind.isWaterborn();
-
-			final boolean dangerous = lg.isDangerous(depth, monster.getMonsterKind());
-			if (dangerous) {
-				placement.placeDangerousMonster(iig, gmap, zoi, monster, result);
-				continue nextMonster;
-			}
-
-			for (Coord p : stable.getRandomStartIterable(possibleCells)) {
-				final IMapCell sge = grid.map[p.x][p.y];
-				if (!sge.canPutWalker(waterborn, false))
-					continue;
-
-				if (start != null && start.distance(p) <= sightDistance)
-					/*
-					 * Let's skip cells that are visible from the player's
-					 * initial location. We don't compute the FOV, just use a
-					 * distance.
-					 */
-					continue;
-
-				final IGroup group_ = monster.getGroup();
-				final boolean placed;
-				if (group_ == null) {
-					/* Single monster placement */
-					setWalkerOrEngraved(grid, p, monster, false, false);
-					result.add(monster);
-					placed = true;
-				} else {
-					placed = placement.placeMonstersGroup(lg, gmap, monster, group_, p, result);
-				}
-
-				if (placed)
-					continue nextMonster;
-				/* else loop on possible positions */
-			}
-			/* Loop on next monster */
-		}
-
-		if (result.size() < nbTodos) {
-			Global.logIfDebug(SquidTags.GENERATION,
-					"I had " + nbTodos + " monsters to put, but only " + result.size() + " have been put",
-					false);
-		}
-
-		return result;
-	}
-
-	/**
 	 * Prefer calling {@link #addWalkerAt(IAnimateElement, Coord, boolean)} if
-	 * {@code this} isn't initializing.
+	 * {@code this} isn't initializing. You should very likely call
+	 * {@link IMapCell#canPutWalker(boolean, boolean)} beforehand.
 	 * 
 	 * <p>
 	 * It is the caller's responsibility to fill {@link #monsters}.
@@ -2006,25 +1936,38 @@ public class Level<T> implements Serializable {
 	 *            Whether the monster is engraved.
 	 */
 	boolean setWalkerOrEngraved(Grid g, Coord p, IAnimateElement e, boolean engraved, boolean dry) {
-		final IMapCell sge = g.map[p.x][p.y];
-		if (sge.getKind() != Kind.FLOOR) {
-			Global.errLog(Tags.GAME, "Cannot place walker or engraved monster on non-stack cell");
+		final IMapCell mc = g.map[p.x][p.y];
+		switch (mc.getKind()) {
+		case CHASM:
+			if (engraved) {
+				if (!dry)
+					Global.errLog(Tags.GAME,
+							"Cannot place engraved monster on chasm. Please correct my caller.");
+				return false;
+			}
+			//$FALL-THROUGH$
+		case FLOOR:
+			if (!dry) {
+				e.setXY(p.x, p.y);
+				e.setLevel(this);
+				final IMapCell novel;
+				if (engraved) {
+					final IMapCell.Floor floor = (IMapCell.Floor) g.map[p.x][p.y];
+					novel = floor.add(null, null, e);
+				} else {
+					final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) g.map[p.x][p.y];
+					novel = cof.addWalker(e);
+				}
+				g.set(p.x, p.y, novel);
+				if (!engraved)
+					contributeToTeamToCoords(e);
+			}
+			return true;
+		case WALL:
+			Global.errLog(Tags.GAME, "Cannot place walker or engraved monster on wall");
 			return false;
 		}
-		if (!dry) {
-			e.setXY(p.x, p.y);
-			e.setLevel(this);
-			final IMapCell.Floor stack = (IMapCell.Floor) g.map[p.x][p.y];
-			final IMapCell novel;
-			if (engraved)
-				novel = stack.add(null, null, e);
-			else
-				novel = stack.addWalkerOrRider(e);
-			g.set(p.x, p.y, novel);
-			if (!engraved)
-				contributeToTeamToCoords(e);
-		}
-		return true;
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	/**

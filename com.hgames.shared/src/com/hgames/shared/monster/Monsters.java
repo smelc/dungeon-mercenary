@@ -11,7 +11,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.item.Inventories;
 import com.hgames.shared.item.Inventory;
-import com.hgames.shared.monster.MonsterAIState.State;
+import com.hgames.shared.monster.AI.AIState;
 import com.hgames.shared.team.Team;
 
 import squidpony.squidgrid.Direction;
@@ -108,13 +108,15 @@ public class Monsters {
 			this.global = global;
 		}
 
-		public IAnimateElement create(Team team, MKind mkind, MonsterAIState mas) {
+		public IAnimateElement create(Team team, MKind mkind, AI mas) {
 			switch (mkind) {
 			case GREEN_BABY_DRAGON:
 			case BLUE_BABY_DRAGON:
 				return newDragon(team, mas, mkind.toDragonColor(), true);
 			case CHAOS_DOG:
 				return newChaosDog(team, mas);
+			case WHITE_GHOST:
+				return newWhiteGhost(mas);
 			case GOBLIN:
 				return newGoblin(team, false, mas);
 			case GOBLIN_LEADER:
@@ -164,7 +166,7 @@ public class Monsters {
 		 * @param mas
 		 * @return A monster
 		 */
-		public IAnimateElement createMonster(MKind mkind, MonsterAIState mas) {
+		public IAnimateElement createMonster(MKind mkind, AI mas) {
 			return create(Team.MONSTERS, mkind, mas);
 		}
 
@@ -174,12 +176,11 @@ public class Monsters {
 		 * @return An element in the monster's team.
 		 */
 		public IAnimateElement createMonster(MKind mkind, boolean sleeping) {
-			return create(Team.MONSTERS, mkind,
-					new MonsterAIState(sleeping ? State.SLEEPING : State.WANDERING));
+			return create(Team.MONSTERS, mkind, new AI(sleeping ? AIState.SLEEPING : AIState.WANDERING));
 		}
 
 		/** @return A dragon at {@code (0,0)}. */
-		private IAnimateElement newDragon(Team team, MonsterAIState mas, DragonColor color, boolean baby) {
+		private IAnimateElement newDragon(Team team, AI mas, DragonColor color, boolean baby) {
 			final MKind mk = color.toMKind();
 			final Attributes attrs = new Attributes(mk, SpellBook.createDragonSpellBook(), false);
 			return build(IRace.DRAGON, team, color.toMKind(), BABY_DRAGON_HEALTH, mas, attrs,
@@ -187,26 +188,32 @@ public class Monsters {
 		}
 
 		/** @return A chaos dog at (0, 0). */
-		private IAnimateElement newChaosDog(Team team, MonsterAIState mas) {
+		private IAnimateElement newChaosDog(Team team, AI mas) {
 			return build(IRace.DOG, team, MKind.CHAOS_DOG, CHAOS_DOG_HEALTH, mas, null,
 					Inventories.KOBOLD_INVENTORY);
 		}
 
+		/** @return A ghost at (0, 0). */
+		private IAnimateElement newWhiteGhost(AI mas) {
+			return build(IRace.VANILLA_MONSTER, Team.NEUTRAL, MKind.WHITE_GHOST, 1, mas, null,
+					Inventories.KOBOLD_INVENTORY);
+		}
+
 		/** @return A goblin at (0, 0). */
-		private IAnimateElement newGoblin(Team team, boolean leader, MonsterAIState mas) {
+		private IAnimateElement newGoblin(Team team, boolean leader, AI mas) {
 			final MKind mk = leader ? MKind.GOBLIN_LEADER : MKind.GOBLIN;
 			return build(IRace.GOBLIN_OR_ORC, team, mk, GOBLIN_HEALTH, mas, null,
 					Inventories.GOBLIN_INVENTORY);
 		}
 
 		/** @return A goblin at (0, 0). */
-		private IAnimateElement newGoblinNinja(Team team, boolean leader, MonsterAIState mas) {
+		private IAnimateElement newGoblinNinja(Team team, boolean leader, AI mas) {
 			return build(IRace.GOBLIN_OR_ORC, team, MKind.GOBLIN_NINJA, GOBLIN_HEALTH, mas, null,
 					Inventories.GOBLIN_INVENTORY);
 		}
 
 		/** @return A goblin necromancer at (0, 0). */
-		private IAnimateElement newGoblinNecromancer(Team team, MonsterAIState mas) {
+		private IAnimateElement newGoblinNecromancer(Team team, AI mas) {
 			final MKind mkind = MKind.GOBLIN_NECROMANCER;
 			final Attributes attrs = new Attributes(mkind, SpellBook.createGoblinNecromancerSpellBook(),
 					/* clairvoyant */ true);
@@ -215,7 +222,7 @@ public class Monsters {
 		}
 
 		/** @return A golem at (0, 0). */
-		private IAnimateElement newGolem(Team team, GolemKind gk, MonsterAIState mas) {
+		private IAnimateElement newGolem(Team team, GolemKind gk, AI mas) {
 			MKind mk = null;
 			switch (gk) {
 			case MUD:
@@ -228,50 +235,50 @@ public class Monsters {
 		}
 
 		/** @return A kobold at (0, 0). */
-		private IAnimateElement newKobold(Team team, MonsterAIState mas) {
+		private IAnimateElement newKobold(Team team, AI mas) {
 			return build(IRace.VANILLA_MONSTER, team, MKind.KOBOLD, KOBOLD_HEALTH, mas, null,
 					Inventories.KOBOLD_INVENTORY);
 		}
 
 		/** @return An orc at (0, 0). */
-		private IAnimateElement newOrc(Team team, MonsterAIState mas) {
+		private IAnimateElement newOrc(Team team, AI mas) {
 			return build(IRace.GOBLIN_OR_ORC, team, MKind.ORC, ORC_HEALTH, mas, null,
 					Inventories.ORC_INVENTORY);
 		}
 
 		/** @return An orc shaman or witch at (0, 0). */
-		private IAnimateElement newOrcCaster(Team team, MonsterAIState mas, boolean shaman) {
+		private IAnimateElement newOrcCaster(Team team, AI mas, boolean shaman) {
 			final MKind mkind = shaman ? MKind.ORC_SHAMAN : MKind.ORC_WITCH;
 			final Attributes attrs = new Attributes(mkind, SpellBook.createOrcSpellBook(true), false);
 			return build(IRace.GOBLIN_OR_ORC, team, mkind, ORC_HEALTH, mas, attrs, Inventories.ORC_INVENTORY);
 		}
 
 		/** @return A rat at (0, 0). */
-		private IAnimateElement newRat(Team team, boolean leader, MonsterAIState mas) {
+		private IAnimateElement newRat(Team team, boolean leader, AI mas) {
 			final MKind mk = leader ? MKind.RAT_LEADER : MKind.RAT;
 			return build(IRace.RAT, team, mk, leader ? RAT_LEADER_HEALTH : RAT_HEALTH, mas, null,
 					Inventories.RAT_INVENTORY);
 		}
 
 		/** @return A skeleton at (0, 0). */
-		private IAnimateElement newSkeleton(Team team, MonsterAIState mas) {
+		private IAnimateElement newSkeleton(Team team, AI mas) {
 			return build(IRace.DUMB_UNDEAD, team, MKind.SKELETON, SKELETON_HEALTH, mas, null,
 					Inventories.SKELETON_INVENTORY);
 		}
 
 		/** @return A spider at (0, 0). */
-		private IAnimateElement newSpider(Team team, SpiderKind sk, MonsterAIState mas) {
+		private IAnimateElement newSpider(Team team, SpiderKind sk, AI mas) {
 			return build(IRace.VANILLA_MONSTER, team, sk.toMKind(), SPIDER_HEALTH, mas, null,
 					Inventories.SPIDER_INVENTORY);
 		}
 
 		/** @return An uruk hai at (0, 0). */
-		private IAnimateElement newUrukHai(Team team, MonsterAIState mas) {
+		private IAnimateElement newUrukHai(Team team, AI mas) {
 			return build(IRace.GOBLIN_OR_ORC, team, MKind.URUK_HAI, ORC_HEALTH, mas, null,
 					Inventories.URUK_HAI_INVENTORY);
 		}
 
-		private IAnimateElement build(IRace race, Team team, MKind mkind, int health, MonsterAIState mas,
+		private IAnimateElement build(IRace race, Team team, MKind mkind, int health, AI mas,
 				/* @Nullable */ Attributes attrs, Inventory inventory) {
 			final IAnimateElement ae = new IAnimateElement.Impl(race,
 					global.messages.presentMonsterKind(mkind), mkind, health, team, mas, attrs);

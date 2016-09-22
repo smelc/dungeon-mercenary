@@ -12,7 +12,7 @@ import com.hgames.shared.monster.IGuardable.GuardableKind;
  * @author smelC
  */
 public enum MKind {
-	CHAOS_DOG, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, MUD_GOLEM, KOBOLD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
+	CHAOS_DOG, WHITE_GHOST, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, MUD_GOLEM, KOBOLD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
 
 	/**
 	 * @return The symbol to display for this kind.
@@ -24,6 +24,7 @@ public enum MKind {
 			return 'đ'; // big dragon will be 'Đ'
 		case CHAOS_DOG:
 			return 'd';
+		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
@@ -72,6 +73,7 @@ public enum MKind {
 			throw Utils.newUnmatchedISE(gk);
 		case GOBLIN_NECROMANCER:
 			return gk == GuardableKind.CORPSE;
+		case WHITE_GHOST:
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
 		case GOBLIN_NINJA:
@@ -96,6 +98,7 @@ public enum MKind {
 	public boolean isNinja() {
 		switch (this) {
 		case CHAOS_DOG:
+		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
@@ -124,6 +127,7 @@ public enum MKind {
 	public boolean isMale() {
 		switch (this) {
 		case CHAOS_DOG:
+		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
@@ -152,6 +156,7 @@ public enum MKind {
 	public boolean isWaterborn() {
 		switch (this) {
 		case CHAOS_DOG:
+		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
@@ -183,6 +188,7 @@ public enum MKind {
 			return true;
 		case BLACK_SPIDER:
 		case CHAOS_DOG:
+		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
@@ -227,6 +233,8 @@ public enum MKind {
 		case URUK_HAI:
 		case WHITE_SPIDER:
 			return false;
+		case WHITE_GHOST:
+			return true;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
@@ -234,8 +242,9 @@ public enum MKind {
 	public GroupKind getGroupKind() {
 		switch (this) {
 		case BLACK_SPIDER:
-		case BLUE_BABY_DRAGON:
 		case CHAOS_DOG:
+		case WHITE_GHOST:
+		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
 		case KOBOLD:
 		case MUD_GOLEM:
@@ -269,6 +278,7 @@ public enum MKind {
 			return DragonColor.BLUE;
 		case BLACK_SPIDER:
 		case CHAOS_DOG:
+		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
@@ -293,6 +303,7 @@ public enum MKind {
 
 	public boolean hasThroat() {
 		switch (this) {
+		case WHITE_GHOST:
 		case BLACK_SPIDER:
 		case PINK_SPIDER:
 		case RAT:
@@ -317,5 +328,52 @@ public enum MKind {
 			return true;
 		}
 		throw Utils.newUnmatchedISE(this);
+	}
+
+	public /* @Nullable */ FMKind toFlyingKind() {
+		switch (this) {
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case CHAOS_DOG:
+		case GOBLIN:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GREEN_BABY_DRAGON:
+		case KOBOLD:
+		case MUD_GOLEM:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case SKELETON:
+		case URUK_HAI:
+		case WHITE_SPIDER:
+			return null;
+		case WHITE_GHOST:
+			return FMKind.WHITE_GHOST;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	/**
+	 * The enum of flying monsters.
+	 * 
+	 * @author smelC
+	 */
+	@SuppressWarnings("hiding")
+	public static enum FMKind {
+		WHITE_GHOST;
+
+		public boolean mustBeOnChasmInitially() {
+			switch (this) {
+			case WHITE_GHOST:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 }

@@ -164,6 +164,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		switch (monsterKind) {
 			case CHAOS_DOG:
 				return "Chaos Hunde";
+			case WHITE_GHOST:
+				/* TODO I (smelC) wrote this one */
+				return "Gheist";
 			case GOBLIN:
 				return presentMonsterKind(monsterKind) + "s";
 			case GOBLIN_LEADER:
@@ -230,6 +233,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		switch (mkind) {
 			case CHAOS_DOG:
 				return "Chaos Hund";
+			case WHITE_GHOST:
+				/* TODO I (smelC) wrote this one */
+				return "Gheist";
 			case GOBLIN:
 				return "Goblin";
 			case GOBLIN_LEADER:
@@ -756,7 +762,10 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			result.append(presentMonsterKind(kind));
 			result.append(SPACE);
 			switch (kind) {
-				case GOBLIN:
+			case WHITE_GHOST:
+				Global.errLog(Tags.GAME, "A ghost shouldn't attack");
+				//$FALL-THROUGH$
+			case GOBLIN:
 				case GOBLIN_LEADER:
 				case GOBLIN_NECROMANCER:
 					/* TODO Those two added by smelC */
@@ -2035,6 +2044,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case RAT_LEADER:
 				return Gender.FEMALE;
 			case SKELETON:
+			case WHITE_GHOST:
 				return Gender.NEUTER;
 			case BLACK_SPIDER:
 			case PINK_SPIDER:

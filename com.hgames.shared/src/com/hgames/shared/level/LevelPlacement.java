@@ -11,6 +11,7 @@ import java.util.ListIterator;
 import java.util.Set;
 
 import com.hgames.shared.Global;
+import com.hgames.shared.IRace;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
@@ -27,8 +28,10 @@ import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.IQuest.QuestKind;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
+import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
-import com.hgames.shared.monster.MonsterAIState;
+import com.hgames.shared.monster.MKind.FMKind;
+import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 
 import squidpony.SquidTags;
@@ -662,7 +665,7 @@ public class LevelPlacement {
 			/* Let's do it */
 			final Collection<IAnimateElement> monsters = new ArrayList<>(1);
 			monsters.add(dangerous);
-			final MonsterAIState mas = (MonsterAIState) dangerous.getAIState();
+			final AI mas = dangerous.getAIState();
 			/* Dangerous monsters are always sleeping */
 			mas.setSleeping();
 			placeWalkersIn(monsters, rectangle, acc);
@@ -798,7 +801,7 @@ public class LevelPlacement {
 			/* Half of the monsters of a camp are sleeping */
 			for (IAnimateElement member : members) {
 				if (stable.nextBoolean())
-					((MonsterAIState) member.getAIState()).setSleeping();
+					member.getAIState().setSleeping();
 			}
 			/* Book the room */
 			gmap.removeRectangleRoom(rectangle);
@@ -1084,6 +1087,98 @@ public class LevelPlacement {
 			}
 		}
 		throw Utils.newUnmatchedISE(sge.getTerrainKind());
+	}
+
+	/**
+	 * When this method is called, players haven't been placed yet, but the
+	 * starting arch/incoming stairs have been. This method books rooms in
+	 * {@code gmap}.
+	 * 
+	 * @param lg
+	 * @param iig
+	 * @param gmap
+	 * @return Monsters that have been placed.
+	 */
+	Set<IAnimateElement> placeMonsters(LevelGenerator lg, IItemGenerator iig, GeneratedMap gmap) {
+		/* The longest sight distance, to be safe for all players */
+		final double sightDistance = IRace.ELF.getSightDistance();
+
+		final ZOIComputer zoi = new ZOIComputer(level, gmap);
+
+		final IMonsterGenerator monsterGenerator = lg.getMonsterGenerator(level.depth);
+		final Set<IAnimateElement> monstersToPut = new HashSet<>(
+				monsterGenerator.getMonsters(stable, lg.getNumberOfMonsters(level.depth)));
+		monsterGenerator.groupify(stable, monstersToPut);
+		assert LevelPlacement.disjointGroups(monstersToPut);
+		final Set<IAnimateElement> result = new HashSet<>(monstersToPut.size());
+		final int nbTodos = monstersToPut.size();
+		/*
+		 * I don't cache the grid's map, because it is muted within the loop.
+		 * Even if it should work, it would be brittle.
+		 */
+		nextMonster: for (IAnimateElement monster : monstersToPut) {
+			if (result.contains(monster))
+				/* Done already, happens if 'monster' is part of a group */
+				continue;
+
+			final MKind monsterKind = monster.getMonsterKind();
+			final List<Coord> possibleCells;
+			final boolean waterborn = monsterKind.isWaterborn();
+			if (waterborn)
+				possibleCells = level.deepWaters;
+			else if (monsterKind.isFlying()) {
+				final FMKind fkind = monsterKind.toFlyingKind();
+				if (fkind != null && fkind.mustBeOnChasmInitially())
+					possibleCells = level.chasms;
+				else
+					possibleCells = stable.nextBoolean() ? level.chasms : level.floors;
+			} else
+				possibleCells = level.floors;
+
+			final boolean dangerous = lg.isDangerous(level.depth, monster.getMonsterKind());
+			if (dangerous) {
+				placeDangerousMonster(iig, gmap, zoi, monster, result);
+				continue nextMonster;
+			}
+
+			for (Coord p : stable.getRandomStartIterable(possibleCells)) {
+				final IMapCell sge = level.grid.map[p.x][p.y];
+				if (!sge.canPutWalker(waterborn, false))
+					continue;
+
+				if (level.start != null && level.start.distance(p) <= sightDistance)
+					/*
+					 * Let's skip cells that are visible from the player's
+					 * initial location. We don't compute the FOV, just use a
+					 * distance.
+					 */
+					continue;
+
+				final IGroup group_ = monster.getGroup();
+				final boolean placed;
+				if (group_ == null) {
+					/* Single monster placement */
+					level.setWalkerOrEngraved(level.grid, p, monster, false, false);
+					result.add(monster);
+					placed = true;
+				} else {
+					placed = placeMonstersGroup(lg, gmap, monster, group_, p, result);
+				}
+
+				if (placed)
+					continue nextMonster;
+				/* else loop on possible positions */
+			}
+			/* Loop on next monster */
+		}
+
+		if (result.size() < nbTodos) {
+			Global.logIfDebug(SquidTags.GENERATION,
+					"I had " + nbTodos + " monsters to put, but only " + result.size() + " have been put",
+					false);
+		}
+
+		return result;
 	}
 
 	static boolean disjointGroups(Set<IAnimateElement> monsters) {

@@ -300,6 +300,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String neutral() {
+		return "neutral";
+	}
+
+	@Override
 	public String quit() {
 		return "Quit";
 	}
@@ -436,6 +441,8 @@ public class EnglishMessages implements IMessages {
 		switch (mkind) {
 		case CHAOS_DOG:
 			return "chaos dog";
+		case WHITE_GHOST:
+			return "ghost";
 		case GOBLIN:
 			return "goblin";
 		case GOBLIN_LEADER:
@@ -1144,6 +1151,9 @@ public class EnglishMessages implements IMessages {
 			result.append(presentMonsterKind(attacker.getMonsterKind()));
 			result.append(" ");
 			switch (mkind) {
+			case WHITE_GHOST:
+				Global.errLog(Tags.COMBAT, "A " + mkind + " shouldn't attack");
+				//$FALL-THROUGH$
 			case GOBLIN:
 			case GOBLIN_LEADER:
 			case GOBLIN_NECROMANCER:

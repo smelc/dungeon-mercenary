@@ -605,6 +605,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		private T getAEColor(IAnimateElement ae) {
 			switch (ae.getMonsterKind()) {
+			case WHITE_GHOST:
+				return getWhite();
 			case CHAOS_DOG:
 				return chaos;
 			case GOBLIN:

@@ -30,7 +30,7 @@ import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
-import com.hgames.shared.monster.MonsterAIState;
+import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 import com.hgames.shared.scheduling.BombOrBarrelEvent;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
@@ -383,7 +383,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final MonstersFactory mf = new MonstersFactory(global);
 			/* The invoked skeleton receives the caster's team */
 			final IAnimateElement skeleton = mf.create(attacker.getTeam(), MKind.SKELETON,
-					new MonsterAIState(MonsterAIState.State.WANDERING));
+					new AI(AI.AIState.WANDERING));
 			/* Add the skeleton */
 			final boolean added = lvl.addAnimateElementAt(skeleton, pop, Direction.OUTWARDS, false);
 			if (!added) {

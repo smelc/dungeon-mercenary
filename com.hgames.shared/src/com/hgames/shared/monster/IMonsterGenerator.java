@@ -53,9 +53,9 @@ public interface IMonsterGenerator {
 			defaultGroupify(stable, monsters);
 		}
 
-		protected MonsterAIState createMAS(boolean sleeping) {
-			return new MonsterAIState(
-					sleeping ? MonsterAIState.State.SLEEPING : MonsterAIState.State.WANDERING);
+		protected AI createMAS(boolean sleeping) {
+			return new AI(
+					sleeping ? AI.AIState.SLEEPING : AI.AIState.WANDERING);
 		}
 
 		public static void defaultGroupify(RNG stable, Collection<IAnimateElement> monsters) {

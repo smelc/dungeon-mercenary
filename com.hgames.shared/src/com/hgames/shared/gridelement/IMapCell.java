@@ -347,26 +347,6 @@ public interface IMapCell extends Serializable {
 		}
 
 		/**
-		 * @param e
-		 * @return A variant of {@code this} where {@code e} has been added as a
-		 *         rider if there's a walker, else as a walker.
-		 */
-		public IMapCell addWalkerOrRider(IAnimateElement e) {
-			final IMapCell.Floor result;
-			assert !e.isDead() : "Adding a dead element as a walker or rider";
-			if (walker == null)
-				/* Add 'e' as walker */
-				result = new Floor(e, onFloor, below, lop, doorStatus, fireStatus);
-			else
-				throw new IllegalStateException("Trying to set two animates on the same location");
-			/* Copy content */
-			result.seenByPlayer |= seenByPlayer;
-			result.setBloodSpatterLevel(bloodSpatter);
-			result.setBarrelKind(barrelKind);
-			return result;
-		}
-
-		/**
 		 * @param walker
 		 * @param onFloor
 		 * @param below

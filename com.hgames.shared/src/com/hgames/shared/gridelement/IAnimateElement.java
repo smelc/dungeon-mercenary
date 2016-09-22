@@ -8,7 +8,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-import com.hgames.shared.AIState;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.InRightPartElement;
@@ -27,10 +26,12 @@ import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.TemporaryEffect;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.monster.MKind;
-import com.hgames.shared.monster.MonsterAIState;
 import com.hgames.shared.team.Team;
+
+import squidpony.squidmath.Coord;
 
 /**
  * An animate element, i.e. an element that can move. Animate elements are
@@ -63,6 +64,8 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	 */
 	public int getFullHealth();
 
+	public boolean isAt(Coord c);
+
 	/**
 	 * @return Whether {@code this} is dead.
 	 */
@@ -81,7 +84,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	/**
 	 * @return The AI state of {@code this}.
 	 */
-	public AIState getAIState();
+	public AI getAIState();
 
 	public MKind getMonsterKind();
 
@@ -217,7 +220,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 
 		protected Team team;
 
-		protected final AIState ais;
+		protected final AI ais;
 		protected final /* @Nullable */Attributes attrs;
 
 		protected/* @Nullable */IGroup group;
@@ -234,7 +237,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		 * @param health
 		 *            The element's starting (and maximum) health.
 		 */
-		public Impl(IRace race, String name, MKind mkind, int health, Team team, AIState ais,
+		public Impl(IRace race, String name, MKind mkind, int health, Team team, AI ais,
 				/* @Nullable */ Attributes attrs) {
 			this.race = race;
 			this.name = name;
@@ -370,6 +373,11 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		}
 
 		@Override
+		public boolean isAt(Coord c) {
+			return x == c.x && y == c.y;
+		}
+
+		@Override
 		public boolean isDead() {
 			return health <= 0;
 		}
@@ -419,7 +427,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		}
 
 		@Override
-		public AIState getAIState() {
+		public AI getAIState() {
 			return ais;
 		}
 
@@ -481,10 +489,27 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 
 		@Override
 		public String toString() {
-			return name + "(" + getSymbol() + ") at " + x + "," + y + " (" + health + "/" + fullHealth + ") "
-					+ "(depth: " + (level == null ? "?" : level.depth) + ")"
-					+ (ais instanceof MonsterAIState ? ("(" + ais.toString() + ")") : "") + " "
-					+ (Integer.toHexString(hashCode()));
+			final StringBuilder result = new StringBuilder();
+			result.append(name);
+			result.append("(");
+			result.append(getSymbol());
+			result.append(") at ");
+			result.append(x);
+			result.append(",");
+			result.append(y);
+			result.append(" [");
+			result.append(health);
+			result.append("/");
+			result.append(fullHealth);
+			result.append("]");
+			result.append(" at depth " + (level == null ? "?" : level.depth) + " ");
+			result.append(ais.toString());
+			result.append(" ");
+			final List<Coord> path = ais.getPath();
+			if (path != null)
+				result.append(" " + path.toString() + " ");
+			result.append(Integer.toHexString(hashCode()));
+			return result.toString();
 		}
 
 	}
