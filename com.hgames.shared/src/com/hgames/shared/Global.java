@@ -4,6 +4,7 @@ import com.hgames.shared.messages.EnglishMessages;
 import com.hgames.shared.messages.GermanMessages;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.messages.Language;
+import com.hgames.shared.pool.HPool;
 
 import squidpony.squidmath.RNG;
 
@@ -21,6 +22,8 @@ import squidpony.squidmath.RNG;
  * @author smelC
  */
 public class Global {
+
+	public final HPool pool;
 
 	public boolean omniscient;
 
@@ -57,7 +60,8 @@ public class Global {
 	 * 
 	 * <b>There should be at most one living instance at all times.</b>
 	 */
-	public Global(Language l, RNG detailRng) {
+	public Global(HPool pool, Language l, RNG detailRng) {
+		this.pool = pool;
 		this.omniscient = false;
 		this.detailRNG = detailRng;
 

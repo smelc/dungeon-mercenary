@@ -136,6 +136,39 @@ public class LevelUtils {
 		throw Utils.newUnmatchedISE(sge.getKind());
 	}
 
+	public static boolean onMapCellKind(IAnimateElement animate, IMapCell.Kind mck) {
+		Level<?> level = animate.getLevel();
+		assert level != null;
+		if (level == null) {
+			Global.errLog(Tags.GAME, "Witnessing a Level less monster: " + animate);
+			return false;
+		}
+		return level.grid.map[animate.getX()][animate.getY()].getKind() == mck;
+	}
+
+	public static boolean neighborTo(IAnimateElement animate, IMapCell.Kind mck) {
+		final Level<?> level = animate.getLevel();
+		if (level == null) {
+			Global.errLog(Tags.GAME, "Witnessing a Level less monster: " + animate);
+			return false;
+		}
+
+		final int width = level.grid.map.length;
+		final int height = width == 0 ? 0 : level.grid.map[0].length;
+
+		final int x = animate.getX();
+		final int y = animate.getY();
+		for (Direction d : Direction.OUTWARDS) {
+			final int dx = x + d.deltaX;
+			final int dy = y + d.deltaY;
+			if (dx < 0 || dy < 0 || width <= dx || height <= dy)
+				continue;
+			if (level.grid.map[dx][dy].getKind() == mck)
+				return true;
+		}
+		return false;
+	}
+
 	static /* @Nullable */ List<Coord> pullOrPush(Level<?> level, IAnimateElement ae, Direction d) {
 		final List<Coord> result = pullOrPush0(level, ae, d);
 		if (Global.DEBUG && result != null && !result.isEmpty()) {

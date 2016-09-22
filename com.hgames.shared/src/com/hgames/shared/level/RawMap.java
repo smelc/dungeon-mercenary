@@ -48,7 +48,6 @@ public class RawMap {
 	public static DijkstraMap dijkstraMap(IGridConfiguration config, char[][] map, SearchMapsKind smk) {
 		switch (smk) {
 		case CLASSICAL:
-			return new DijkstraMap(map, DijkstraMap.Measurement.CHEBYSHEV);
 		case FLYING:
 		case WATERBORN:
 			final int width = map.length;
@@ -71,8 +70,10 @@ public class RawMap {
 						weights[x][y] = dijkstraFlyingWeight(rms);
 						continue;
 					case CLASSICAL:
-						throw new IllegalStateException();
+						weights[x][y] = dijkstraClassicalWeight(rms);
+						continue;
 					}
+					throw Utils.newUnmatchedISE(smk);
 				}
 			}
 
@@ -135,6 +136,25 @@ public class RawMap {
 		case WATER:
 			/* passable */
 			return 0.1d;
+		}
+		throw Utils.newUnmatchedISE(rms);
+	}
+
+	private static double dijkstraClassicalWeight(RawMapSymbol rms) {
+		switch (rms) {
+		case DOOR:
+		case EMPTY:
+		case GRASS:
+		case SHALLOW_WATER:
+			/* Passable */
+			return DijkstraMap.FLOOR;
+		case CHASM:
+		case STAIR_DOWN:
+		case STAIR_UP:
+		case WALL:
+		case WATER:
+			/* Impassable */
+			return DijkstraMap.WALL;
 		}
 		throw Utils.newUnmatchedISE(rms);
 	}

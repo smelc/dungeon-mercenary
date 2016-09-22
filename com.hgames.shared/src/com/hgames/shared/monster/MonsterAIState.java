@@ -28,6 +28,7 @@ public class MonsterAIState implements AIState {
 	protected/* @Nullable */LinkedList<Coord> path;
 
 	protected int frustration = 0;
+	protected int huntingFrustration = 0;
 
 	/** Can be non-{@code null} when hunting */
 	protected/* @Nullable */Coord guarding;
@@ -57,16 +58,25 @@ public class MonsterAIState implements AIState {
 		return guarding;
 	}
 
-	public void resetFrustration() {
-		frustration = 0;
+	public void resetFrustration(boolean hunting) {
+		if (hunting)
+			huntingFrustration = 0;
+		else
+			frustration = 0;
 	}
 
-	public void incFrustation() {
-		frustration++;
+	public void incFrustation(boolean hunting) {
+		if (hunting)
+			huntingFrustration++;
+		else
+			frustration++;
 	}
 
-	public boolean tooMuchFrustrated() {
-		return 3 < frustration;
+	public boolean tooMuchFrustrated(boolean hunting) {
+		if (hunting) {
+			return target.getRace().getIntelligence().getMemory() < huntingFrustration;
+		} else
+			return 3 < frustration;
 	}
 
 	/**
@@ -178,8 +188,9 @@ public class MonsterAIState implements AIState {
 		this.state = State.SLEEPING;
 		this.target = null;
 		this.path = null;
-		this.frustration = 0;
 		this.guarding = null;
+		this.frustration = 0;
+		this.huntingFrustration = 0;
 	}
 
 	/**
@@ -199,6 +210,7 @@ public class MonsterAIState implements AIState {
 		this.state = State.WANDERING;
 		this.guarding = null;
 		this.frustration = 0;
+		this.huntingFrustration = 0;
 
 		if (path == null)
 			this.path = null;
@@ -220,6 +232,7 @@ public class MonsterAIState implements AIState {
 		this.target = hunted;
 		this.path = null;
 		this.frustration = 0;
+		this.huntingFrustration = 0;
 	}
 
 	public void setGuarding(Coord c) {
@@ -228,6 +241,7 @@ public class MonsterAIState implements AIState {
 		this.target = null;
 		this.path = null;
 		this.frustration = 0;
+		this.huntingFrustration = 0;
 	}
 
 	/**

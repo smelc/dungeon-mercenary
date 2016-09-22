@@ -19,21 +19,25 @@ public class Directions {
 	 *         3; the first element denoting the best direction, the two
 	 *         elements following denoting alternatives.
 	 */
-	public static Direction[] toGoTo(int startx, int starty, int targetx, int targety) {
+	public static Direction[] toGoTo(int startx, int starty, int targetx, int targety, Direction[] buf) {
 		if (startx == targetx) {
 			if (starty == targety)
 				return null;
 			else if (starty < targety) {
-				/* start is above target, but they are on the same vertical axis */
-				final Direction[] result = new Direction[3];
+				/*
+				 * start is above target, but they are on the same vertical axis
+				 */
+				final Direction[] result = buf == null || buf.length != 3 ? new Direction[3] : buf;
 				result[0] = Direction.DOWN;
 				result[1] = Direction.DOWN_LEFT;
 				result[2] = Direction.DOWN_RIGHT;
 				return result;
 			} else {
 				assert targety < starty;
-				/* start is below target, but they are on the same vertical axis */
-				final Direction[] result = new Direction[3];
+				/*
+				 * start is below target, but they are on the same vertical axis
+				 */
+				final Direction[] result = buf == null || buf.length != 3 ? new Direction[3] : buf;
 				result[0] = Direction.UP;
 				result[1] = Direction.UP_LEFT;
 				result[2] = Direction.UP_RIGHT;
@@ -47,7 +51,7 @@ public class Directions {
 					 * start and target are on the same horizontal axis, start
 					 * is on the left
 					 */
-					final Direction[] result = new Direction[3];
+					final Direction[] result = buf == null || buf.length != 3 ? new Direction[3] : buf;
 					result[0] = Direction.RIGHT;
 					result[1] = Direction.UP_RIGHT;
 					result[2] = Direction.DOWN_RIGHT;
@@ -58,7 +62,7 @@ public class Directions {
 					 * start and target are on the same horizontal axis, start
 					 * is on the right
 					 */
-					final Direction[] result = new Direction[3];
+					final Direction[] result = buf == null || buf.length != 3 ? new Direction[3] : buf;
 					result[0] = Direction.LEFT;
 					result[1] = Direction.UP_LEFT;
 					result[2] = Direction.DOWN_LEFT;
@@ -70,7 +74,7 @@ public class Directions {
 					final int xdiff = targetx - startx;
 					final int ydiff = targety - starty;
 					assert 0 < xdiff && 0 < ydiff;
-					final Direction[] result = new Direction[3];
+					final Direction[] result = buf == null || buf.length != 3 ? new Direction[3] : buf;
 					result[0] = Direction.DOWN_RIGHT;
 					if (ydiff < xdiff) {
 						/*
@@ -80,7 +84,9 @@ public class Directions {
 						result[1] = Direction.RIGHT;
 						result[2] = Direction.DOWN;
 					} else {
-						/* Y difference (i.e up/down) is the most important one */
+						/*
+						 * Y difference (i.e up/down) is the most important one
+						 */
 						result[1] = Direction.DOWN;
 						result[2] = Direction.RIGHT;
 						return result;
@@ -92,7 +98,7 @@ public class Directions {
 					final int xdiff = startx - targetx;
 					final int ydiff = targety - starty;
 					assert 0 < xdiff && 0 < ydiff;
-					final Direction[] result = new Direction[3];
+					final Direction[] result = buf == null || buf.length != 3 ? new Direction[3] : buf;
 					result[0] = Direction.DOWN_LEFT;
 					if (ydiff < xdiff) {
 						/*
@@ -102,7 +108,9 @@ public class Directions {
 						result[1] = Direction.LEFT;
 						result[2] = Direction.DOWN;
 					} else {
-						/* Y difference (i.e up/down) is the most important one */
+						/*
+						 * Y difference (i.e up/down) is the most important one
+						 */
 						result[1] = Direction.DOWN;
 						result[2] = Direction.LEFT;
 					}
@@ -116,7 +124,7 @@ public class Directions {
 					final int xdiff = targetx - startx;
 					final int ydiff = starty - targety;
 					assert 0 < xdiff && 0 < ydiff;
-					final Direction[] result = new Direction[3];
+					final Direction[] result = buf == null || buf.length != 3 ? new Direction[3] : buf;
 					result[0] = Direction.UP_RIGHT;
 					if (ydiff < xdiff) {
 						/*
@@ -126,7 +134,9 @@ public class Directions {
 						result[1] = Direction.RIGHT;
 						result[2] = Direction.UP;
 					} else {
-						/* Y difference (i.e up/down) is the most important one */
+						/*
+						 * Y difference (i.e up/down) is the most important one
+						 */
 						result[1] = Direction.UP;
 						result[2] = Direction.RIGHT;
 					}
@@ -137,7 +147,7 @@ public class Directions {
 					final int xdiff = startx - targetx;
 					final int ydiff = starty - targety;
 					assert 0 < xdiff && 0 < ydiff;
-					final Direction[] result = new Direction[3];
+					final Direction[] result = buf == null || buf.length != 3 ? new Direction[3] : buf;
 					result[0] = Direction.UP_LEFT;
 					if (ydiff < xdiff) {
 						/*
@@ -147,7 +157,9 @@ public class Directions {
 						result[1] = Direction.LEFT;
 						result[2] = Direction.UP;
 					} else {
-						/* Y difference (i.e up/down) is the most important one */
+						/*
+						 * Y difference (i.e up/down) is the most important one
+						 */
 						result[1] = Direction.UP;
 						result[2] = Direction.LEFT;
 					}

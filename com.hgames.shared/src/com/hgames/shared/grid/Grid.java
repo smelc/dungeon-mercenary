@@ -413,9 +413,17 @@ public class Grid implements Serializable {
 	/**
 	 * @return Whether {@code target} is visible from {@code start}.
 	 */
+	/* FIXME CH Rename me */
+	public boolean calculateLOS(IAnimateElement start, IAnimateElement target) {
+		return calculateLOS(!start.isPlayer(), start.getX(), start.getY(), target.getX(), target.getY());
+	}
+
+	/**
+	 * @return Whether {@code target} is visible from {@code start}.
+	 */
+	/* FIXME CH Rename me */
 	public boolean calculateLOS(IAnimateElement start, Coord target) {
-		final Coord c = start.toCoord();
-		return calculateLOS(!start.isPlayer(), c.x, c.y, target.x, target.y);
+		return calculateLOS(!start.isPlayer(), start.getX(), start.getY(), target.x, target.y);
 	}
 
 	/**
@@ -424,6 +432,7 @@ public class Grid implements Serializable {
 	 * @return Whether {@code (targetx, targety)} is visible from
 	 *         {@code (startx, starty)}.
 	 */
+	/* FIXME CH Rename me */
 	public boolean calculateLOS(boolean monster, int startx, int starty, int targetx, int targety) {
 		final double[][] resistanceMap = monster ? binaryResistanceMap : lightResistanceMap;
 		if (resistanceMap == null) {

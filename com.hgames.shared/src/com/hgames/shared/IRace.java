@@ -255,11 +255,11 @@ public interface IRace extends Serializable {
 		public int getMemory() {
 			switch (this) {
 			case DUMB:
-				return 6;
+				return 4;
 			case NORMAL:
-				return 9;
+				return 6;
 			case SMART:
-				return 12;
+				return 8;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

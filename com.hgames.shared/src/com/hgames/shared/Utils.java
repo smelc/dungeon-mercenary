@@ -21,6 +21,10 @@ import squidpony.squidmath.PerlinNoise;
  */
 public class Utils {
 
+	public static boolean isTrue(Boolean b) {
+		return b != null && b.booleanValue();
+	}
+
 	public static String plural(int sz) {
 		return sz == 1 ? "" : "s";
 	}
@@ -337,8 +341,8 @@ public class Utils {
 	 */
 	public static class CoordAndDistance {
 
-		public final Coord c;
-		public final double distance;
+		public Coord c;
+		public double distance;
 
 		public static final Comparator<CoordAndDistance> COMP = new Comparator<CoordAndDistance>() {
 			@Override

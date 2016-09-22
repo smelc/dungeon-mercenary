@@ -2275,10 +2275,18 @@ public class Level<T> implements Serializable {
 
 		protected void initStarSearch(Level<?> encloser) {
 			starSearch = RawMap.astarSearch(encloser.grid.config, encloser.rawMap, kind);
+			if (Global.DEBUG) {
+				Global.infoLog(Tags.GAME, "Initialized A* map for " + kind);
+				Global.infoLog(Tags.GAME, starSearch.toString());
+			}
 		}
 
 		protected void initDijkstraSearch(Level<?> encloser) {
 			dijsktraMap = RawMap.dijkstraMap(encloser.grid.config, encloser.rawMap, kind);
+			if (Global.DEBUG) {
+				Global.infoLog(Tags.GAME, "Initialized Dijkstra map for " + kind);
+				Global.infoLog(Tags.GAME, dijsktraMap.toString());
+			}
 		}
 
 		private void init(Level<?> encloser, boolean starOrDijkstra) {
@@ -2286,6 +2294,15 @@ public class Level<T> implements Serializable {
 				initStarSearch(encloser);
 			else
 				initDijkstraSearch(encloser);
+		}
+
+		@Override
+		public String toString() {
+			final StringBuilder result = new StringBuilder();
+			result.append(starSearch.toString());
+			result.append(System.getProperty("line.separator"));
+			result.append(dijsktraMap.toString());
+			return result.toString();
 		}
 	}
 

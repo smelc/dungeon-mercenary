@@ -1,9 +1,12 @@
 package com.hgames.shared.scheduling;
 
 import static com.hgames.shared.level.LevelUtils.hasLOS;
+import static com.hgames.shared.level.LevelUtils.neighborTo;
+import static com.hgames.shared.level.LevelUtils.onMapCellKind;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -33,7 +36,7 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MonsterAIState;
-import com.hgames.shared.monster.MonsterAIState.State;
+import com.hgames.shared.pool.HPool;
 import com.hgames.shared.team.Team;
 
 import squidpony.squidai.DijkstraMap;
@@ -245,6 +248,8 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			return;
 		final Queue<Coord> path = getAStarSearch(level).path(monster.getX(), monster.getY(), target.x,
 				target.y);
+		if (Global.DEBUG && path != null && !monster.isFlying())
+			checkPathIsOnFloorsOnly(true, new ArrayList<Coord>(path));
 		// assert pathAvoidWalls(level, path.toArray());
 		if (path == null || path.isEmpty()) {
 			/* Beuh, stuck */
@@ -258,22 +263,22 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	protected void tryGuarding(MonsterAIState mas) {
 		final boolean increaseFrustration = tryGuarding0(mas);
 		if (increaseFrustration) {
-			mas.incFrustation();
-			if (mas.tooMuchFrustrated())
+			mas.incFrustation(false);
+			if (mas.tooMuchFrustrated(false))
 				/* Stop guarding */
 				mas.setWandering(null);
 		} else
-			mas.resetFrustration();
+			mas.resetFrustration(false);
 	}
 
 	protected void tryWander(Level<?> level, MonsterAIState mas, boolean initial) {
 		final boolean increaseFrustation = followPath(level, mas, false);
 		if (increaseFrustation) {
-			mas.incFrustation();
-			if (mas.tooMuchFrustrated())
+			mas.incFrustation(false);
+			if (mas.tooMuchFrustrated(false))
 				mas.setWandering(null);
 		} else
-			mas.resetFrustration();
+			mas.resetFrustration(false);
 	}
 
 	/**
@@ -399,11 +404,31 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	protected void tryHunting(MonsterAIState mas) {
 		final boolean increaseFrustration = tryHunting0(mas, false);
 		if (increaseFrustration) {
-			mas.incFrustation();
-			if (mas.tooMuchFrustrated())
+			mas.incFrustation(false);
+			if (mas.tooMuchFrustrated(false))
 				mas.setWandering(null);
 		} else
-			mas.resetFrustration();
+			mas.resetFrustration(false);
+
+		final IAnimateElement hunted = mas.getHunted();
+		if (hunted != null) {
+			final Level<?> mine = monster.getLevel();
+			final Level<?> other = hunted.getLevel();
+			if (mine == other) {
+				if (!mine.grid.calculateLOS(monster, hunted))
+					mas.incFrustation(true);
+				if (monster.getRace().getIntelligence()
+						.getMemory() < (int) Math.floor(monster.toCoord().distance(hunted.toCoord()))) {
+					mas.incFrustation(true);
+				}
+				if (mas.tooMuchFrustrated(true))
+					mas.setWandering(null);
+			}
+		}
+		/*
+		 * else monster can be en route to the stair. Don't interfere with that.
+		 */
+
 	}
 
 	/**
@@ -465,6 +490,27 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			}
 		}
 
+		{
+			if (!monster.isFlying() && onMapCellKind(hunted, IMapCell.Kind.CHASM)) {
+				final LinkedList<Coord> path = mas.getPath();
+				if (path != null && !path.isEmpty() && !neighborTo(monster, IMapCell.Kind.CHASM))
+					/* I'm not on the chasm's edge; let's finish my path */
+					return goToOrHit(path.get(0), true);
+				else {
+					/*
+					 * Damn, my target is trying to flee from me by going over a
+					 * chasm
+					 */
+					final List<Coord> road = handleFlyingHuntedTargetWhileImNot(hunted);
+					if (road != null && !road.isEmpty()) {
+						mas.setPath(road);
+						return goToOrHit(road.get(0), true);
+					} else
+						return true;
+				}
+			}
+		}
+
 		final int preferredDistance = monster.getPreferredAttackDistance();
 
 		final List<Coord> path;
@@ -508,6 +554,53 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		/* Give path's ownership to 'mas' */
 		mas.setPath(path);
 		return goToOrHit(path.get(0), true);
+	}
+
+	private List<Coord> handleFlyingHuntedTargetWhileImNot(IAnimateElement hunted) {
+		/*
+		 * Let's try to find a walkable cell, that is the closest to the target;
+		 * and go there
+		 */
+		final Coord target = hunted.toCoord();
+		final Global global = game.getGlobal();
+		final HPool pool = global.pool;
+		final ArrayList<Coord> disc = pool.obtainALC();
+		final PriorityQueue<CoordAndDistance> queue = pool.obtainPQCAD();
+		try {
+			DungeonUtility.circle(monster.getX(), monster.getY(), 4, disc);
+			final int bound = disc.size();
+			for (int i = 0; i < bound; i++) {
+				final Coord inDisc = disc.get(i);
+				if (!canBeOn(inDisc.x, inDisc.y, true))
+					continue;
+				final CoordAndDistance cnd = pool.obtainCnD();
+				cnd.c = inDisc;
+				cnd.distance = inDisc.distance(target);
+				queue.add(cnd);
+			}
+			if (queue.isEmpty())
+				return null;
+			else {
+				final Coord whereToGo;
+				{
+					final CoordAndDistance cnd = queue.poll();
+					whereToGo = cnd.c;
+					/* Free first one */
+					pool.freeCnD(cnd);
+					while (!queue.isEmpty())
+						/* Free rest */
+						pool.freeCnD(queue.poll());
+				}
+				if (whereToGo.equals(monster.toCoord()))
+					/* Ideal position already */
+					return Collections.emptyList();
+				else
+					return findPathLarge(monster.getLevel(), whereToGo, -1, null);
+			}
+		} finally {
+			pool.freeALC(disc);
+			pool.freePQCAD(queue);
+		}
 	}
 
 	/**
@@ -557,6 +650,9 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	protected boolean tryMove(Direction d) {
+		if (!canBeOn(monster.getX() + d.deltaX, monster.getY() + d.deltaY, false))
+			/* Do not fall into a chasm if not flying */
+			return false;
 		final TryMoveResult res = game.tryMove(monster, d, null);
 		final Global global = game.getGlobal();
 		assert global != null;
@@ -609,19 +705,33 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		if (gtarget != null)
 			/* Take target from group */
 			return gtarget;
+		final boolean iFly = monster.isFlying();
 		final Intelligence intel = monster.getRace().getIntelligence();
+		final List<IAnimateElement> players = game.getPlayers(true);
 		switch (intel) {
 		case DUMB: {
-			final List<IAnimateElement> players = game.getPlayers(true);
-			return players.isEmpty() ? null : game.getGlobal().detailRNG.getRandomElement(players);
+			if (players.isEmpty())
+				return null;
+			final IAnimateElement target = game.getGlobal().detailRNG.getRandomElement(players);
+			if (!iFly && onMapCellKind(target, IMapCell.Kind.CHASM))
+				/* Do not start hunting a flying target, as I don't fly */
+				return null;
+			else
+				return target;
 		}
 		case NORMAL:
 		case SMART: {
 			final PriorityQueue<TargetAndDistance> queue = new PriorityQueue<TargetAndDistance>(1,
 					TargetAndDistance.COMP);
-			for (IAnimateElement player : game.getPlayers(true))
+			final int nbp = players.size();
+			for (int i = 0; i < nbp; i++) {
+				final IAnimateElement player = players.get(i);
+				if (!iFly && onMapCellKind(player, IMapCell.Kind.CHASM))
+					/* Do not start hunting a flying target, as I don't fly */
+					continue;
 				queue.add(new TargetAndDistance(player, start.distance(player.toCoord())));
-			final TargetAndDistance td = queue.poll();
+			}
+			final TargetAndDistance td = queue.isEmpty() ? null : queue.poll();
 			return td == null ? null : td.target;
 		}
 		}
@@ -629,6 +739,9 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	/**
+	 * @param length
+	 *            The bound on the returned path's size, or anything negative to
+	 *            use a default value.
 	 * @param measurement
 	 *            The measurement to use, or null to default to chebyshev.
 	 */
@@ -639,17 +752,22 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		final Team team = monster.getTeam();
 		final Set<Coord> enemies = level.getEnemiesOf(team);
 		final Set<Coord> allies = level.getTeamCoords(team);
-		final Set<Coord> impassable = new HashSet<Coord>(enemies.size() + allies.size());
-		impassable.addAll(enemies);
-		impassable.addAll(allies);
-		final DijkstraMap.Measurement save = dijkstraMap.measurement;
-		if (measurement != null)
-			dijkstraMap.measurement = measurement;
-		final List<Coord> path = dijkstraMap.findPathLarge(1, length == null ? 16 : length, impassable,
-				allies, monster.toCoord(), target);
-		/* Restore */
-		dijkstraMap.measurement = save;
-		return path;
+		final HPool pool = game.getGlobal().pool;
+		final HashSet<Coord> impassable = pool.obtainSC();
+		try {
+			impassable.addAll(enemies);
+			impassable.addAll(allies);
+			final DijkstraMap.Measurement save = dijkstraMap.measurement;
+			if (measurement != null)
+				dijkstraMap.measurement = measurement;
+			final List<Coord> path = dijkstraMap.findPathLarge(1, length == null ? 16 : length, impassable,
+					allies, monster.toCoord(), target);
+			/* Restore */
+			dijkstraMap.measurement = save;
+			return path;
+		} finally {
+			pool.freeSC(impassable);
+		}
 	}
 
 	protected List<Coord> findFleePath(Level<?> level, Coord fearSource) {
@@ -672,12 +790,20 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		assert target != null;
 		final Set<Coord> enemies = level.getEnemiesOf(team);
 		final Set<Coord> allies = level.getTeamCoords(team);
-		final Set<Coord> impassable = new HashSet<Coord>(enemies.size() + allies.size());
-		impassable.addAll(enemies);
-		impassable.addAll(allies);
-		final List<Coord> path = dMap.findAttackPath((int) Math.round(monster.getRace().getSightDistance()),
-				preferredRange, (LOS) null, impassable, allies, monster.toCoord(), target);
-		return path;
+		final HPool pool = game.getGlobal().pool;
+		final HashSet<Coord> impassable = pool.obtainSC();
+		try {
+			impassable.addAll(enemies);
+			impassable.addAll(allies);
+			final List<Coord> path = dMap.findAttackPath(
+					(int) Math.round(monster.getRace().getSightDistance()), preferredRange, (LOS) null,
+					impassable, allies, monster.toCoord(), target);
+			if (Global.DEBUG && !monster.isFlying())
+				checkPathIsOnFloorsOnly(false, path);
+			return path;
+		} finally {
+			pool.freeSC(impassable);
+		}
 	}
 
 	protected/* @Nullable */Collection<Coord> findGuardingPath(MonsterAIState mas) {
@@ -878,7 +1004,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			final AIState ais = member.getAIState();
 			if (ais instanceof MonsterAIState) {
 				final MonsterAIState mas = (MonsterAIState) ais;
-				final State mass = mas.getState();
+				final MonsterAIState.State mass = mas.getState();
 				if (mass == null)
 					continue;
 				switch (mass) {
@@ -908,7 +1034,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			final AIState ais = member.getAIState();
 			if (ais instanceof MonsterAIState) {
 				final MonsterAIState mas = (MonsterAIState) ais;
-				final State mass = mas.getState();
+				final MonsterAIState.State mass = mas.getState();
 				if (mass == null)
 					continue;
 				switch (mass) {
@@ -930,6 +1056,56 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		return null;
 	}
 
+	private boolean canBeOn(int x, int y, boolean checkWalker) {
+		final Level<?> level = monster.getLevel();
+		if (level == null)
+			return false;
+		if (x < 0 || y < 0)
+			return false;
+		final int width = level.grid.map.length;
+		if (width <= x)
+			return false;
+		final int height = width == 0 ? 0 : level.grid.map[0].length;
+		if (height <= y)
+			return false;
+		final IMapCell mc = level.grid.map[x][y];
+		switch (mc.getKind()) {
+		case CHASM:
+			if (!monster.isFlying())
+				return false;
+			//$FALL-THROUGH$
+		case FLOOR:
+			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+			return !checkWalker || cof.getWalker() == null;
+		case WALL:
+			return false;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	private void checkPathIsOnFloorsOnly(boolean wanderingOrHunting, List<Coord> path) {
+		if (path == null)
+			return;
+		final Level<?> level = monster.getLevel();
+		if (level == null)
+			return;
+		for (Coord c : path) {
+			if (c == null)
+				continue;
+			final IMapCell mc = level.grid.map[c.x][c.y];
+			switch (mc.getKind()) {
+			case CHASM:
+				Global.errLog(Tags.GAME, (wanderingOrHunting ? "Wandering" : "Hunting")
+						+ " coord is on a chasm for a walking monster: " + c + ": " + monster);
+				continue;
+			case FLOOR:
+			case WALL:
+				continue;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+	}
+
 	private static boolean oneOfThemIsAt(Iterable<? extends IAnimateElement> aes, Coord c) {
 		for (IAnimateElement ae : aes) {
 			if (ae.toCoord().equals(c))
@@ -938,6 +1114,9 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		return false;
 	}
 
+	private static final Direction[] EMPTY_DIRS = new Direction[0];
+	private static final Direction[] THREE_DIRS = new Direction[3];
+
 	/**
 	 * @return The directions (by order of bestness) for {@code e} to go to
 	 *         {@code next}.
@@ -945,10 +1124,16 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	private static Direction[] getDirection(IAnimateElement e, Coord next) {
 		final int startx = e.getX();
 		final int starty = e.getY();
-		Direction[] result = Directions.toGoTo(startx, starty, next.getX(), next.getY());
+		clearThreeDirs();
+		Direction[] result = Directions.toGoTo(startx, starty, next.getX(), next.getY(), THREE_DIRS);
 		if (result == null)
-			result = new Direction[0];
+			result = EMPTY_DIRS;
 		return result;
+	}
+
+	private static void clearThreeDirs() {
+		for (int i = 0; i < THREE_DIRS.length; i++)
+			THREE_DIRS[i] = null;
 	}
 
 	static class TargetAndDistance {
