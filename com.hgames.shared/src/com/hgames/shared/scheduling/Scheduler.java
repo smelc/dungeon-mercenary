@@ -15,6 +15,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.pool.HPool;
 import com.hgames.shared.scheduling.IEvent.EventKind;
 
 /**
@@ -25,6 +26,7 @@ import com.hgames.shared.scheduling.IEvent.EventKind;
  */
 public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
+	protected transient HPool pool;
 	protected int time = 0;
 
 	/** A list, ordered by increasing values of {@link Bucket#timestamp}. */
@@ -46,6 +48,10 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 */
 	public Scheduler() {
 		this.toSchedule = new LinkedList<>();
+	}
+
+	public void setPool(HPool pool) {
+		this.pool = pool;
 	}
 
 	/**
@@ -72,80 +78,86 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
 		final Bucket b = toSchedule.getFirst();
 
-		final int bound = b.events.size();
+		try {
+			final int bound = b.events.size();
 
-		if (bound == 0) {
-			/* Consume useless data (should not happen but hey) */
-			toSchedule.removeFirst();
-			playFirstBatchBeforePlayerTurn();
-			return;
-		}
-
-		int i = 0;
-
-		boolean interrupted = false;
-
-		loop: while (i < bound) {
-			final IEvent e = b.events.get(i);
-			switch (e.getEventKind()) {
-			case NOP:
-			case BOMB_OR_BARREL_TICK:
-			case MONSTER_TURN:
-			case RAISE_ENGRAVED_MONSTER:
-				run(e);
-				i++;
-				continue;
-			case PLAYER_TURN:
-				/* We stop executing */
-				interrupted = true;
-				break loop;
+			if (bound == 0) {
+				/* Consume useless data (should not happen but hey) */
+				final Bucket rmed = toSchedule.removeFirst();
+				assert rmed == b;
+				playFirstBatchBeforePlayerTurn();
+				return;
 			}
-			throw Utils.newUnmatchedISE(e.getEventKind());
-		}
 
-		final Bucket rmed = toSchedule.removeFirst();
-		assert rmed == b;
+			int i = 0;
 
-		if (0 < i) {
-			/*
-			 * Increase time to timestamp of bucket, because one member of that
-			 * bucket was executed (else nothing was done).
-			 */
-			time = b.timestamp;
-		}
+			boolean interrupted = false;
 
-		final List<IEvent> toReschedule;
+			loop: while (i < bound) {
+				final IEvent e = b.events.get(i);
+				switch (e.getEventKind()) {
+				case NOP:
+				case BOMB_OR_BARREL_TICK:
+				case MONSTER_TURN:
+				case RAISE_ENGRAVED_MONSTER:
+					run(e);
+					i++;
+					continue;
+				case PLAYER_TURN:
+					/* We stop executing */
+					interrupted = true;
+					break loop;
+				}
+				throw Utils.newUnmatchedISE(e.getEventKind());
+			}
 
-		if (interrupted) {
-			int x = i;
-			/*
-			 * Put in new bucket the player's turn on which we stopped, and
-			 * events after it that were in the same bucket.
-			 */
-			/* The player's turn */
-			final Bucket newFirst = new Bucket(time, b.events.get(x));
-			assert b.events.get(x).getEventKind() == EventKind.PLAYER_TURN;
-			x++;
-			/*
-			 * Add events after the player's turn, that were in the same bucket,
-			 * and that got chainted too.
-			 */
-			while (x < bound) {
-				newFirst.add(b.events.get(x));
+			final Bucket rmed = toSchedule.removeFirst();
+			assert rmed == b;
+
+			if (0 < i) {
+				/*
+				 * Increase time to timestamp of bucket, because one member of
+				 * that bucket was executed (else nothing was done).
+				 */
+				time = b.timestamp;
+				assert 0 <= time;
+			}
+
+			final List<IEvent> toReschedule;
+
+			if (interrupted) {
+				int x = i;
+				/*
+				 * Put in new bucket the player's turn on which we stopped, and
+				 * events after it that were in the same bucket.
+				 */
+				/* The player's turn */
+				final Bucket newFirst = getFreshBucket(time, b.events.get(x));
+				assert b.events.get(x).getEventKind() == EventKind.PLAYER_TURN;
 				x++;
+				/*
+				 * Add events after the player's turn, that were in the same
+				 * bucket, and that got chainted too.
+				 */
+				while (x < bound) {
+					newFirst.add(b.events.get(x));
+					x++;
+				}
+				toSchedule.addFirst(newFirst);
+				/* And then, reschedule events that were executed */
+				toReschedule = b.events.subList(0, i);
+			} else {
+				/* Then reschedule them all */
+				toReschedule = b.events;
 			}
-			toSchedule.addFirst(newFirst);
-			/* And then, reschedule events that were executed */
-			toReschedule = b.events.subList(0, i);
-		} else {
-			/* Then reschedule them all */
-			toReschedule = b.events;
+			/* Schedule events enqueued by the one we just executed */
+			scheduleAll(reentrantSchedules);
+			reentrantSchedules.clear();
+			/* Reschedule events just executed */
+			reschedule(toReschedule);
+		} finally {
+			pool.freeSchedulerBucket(b);
 		}
-		/* Schedule events enqueued by the one we just executed */
-		scheduleAll(reentrantSchedules);
-		reentrantSchedules.clear();
-		/* Reschedule events just executed */
-		reschedule(toReschedule);
 	}
 
 	/**
@@ -250,6 +262,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			toSchedule.removeFirst();
 			/* Hence increase time */
 			time = first.timestamp;
+			assert 0 <= time;
 			toReschedule = first.events.get(0);
 		} else {
 			/* Remove the player turn event */
@@ -330,18 +343,18 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			} else if (timestamp < next.timestamp) {
 				/* Add before */
 				it.previous();
-				it.add(new Bucket(timestamp, e));
+				it.add(getFreshBucket(timestamp, e));
 				it.next();
 				return;
 			}
 			/* else next.timestamp < timestamp, we continue */
 		}
 		/* Add last */
-		toSchedule.add(new Bucket(timestamp, e));
+		toSchedule.add(getFreshBucket(timestamp, e));
 	}
 
 	protected void reschedule(Iterable<? extends IEvent> es) {
-		if (es instanceof ArrayList) {
+		if (es instanceof List && (!(es instanceof LinkedList))) {
 			/* Avoid allocating the iterator */
 			final List<? extends IEvent> l = (List<? extends IEvent>) es;
 			final int bound = l.size();
@@ -375,6 +388,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		final Iterator<Bucket> it = toSchedule.iterator();
 		while (it.hasNext()) {
 			final Bucket next = it.next();
+			assert 0 <= next.timestamp;
 			if (prev == -1) {
 				prev = next.timestamp;
 				if (prev < time)
@@ -425,6 +439,14 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		return false;
 	}
 
+	private Scheduler.Bucket getFreshBucket(int timestamp, IEvent e) {
+		final Scheduler.Bucket bucket = pool.obtainSchedulerBucket();
+		assert bucket.getEvents().isEmpty();
+		bucket.timestamp = timestamp;
+		bucket.add(e);
+		return bucket;
+	}
+
 	@Override
 	public String toString() {
 		return "time:" + time + ", events:" + toSchedule.toString();
@@ -437,27 +459,25 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 */
 	public static class Bucket implements Serializable {
 
-		public final int timestamp;
+		public int timestamp;
 
 		/** The events to do */
-		final ArrayList<IEvent> events;
+		protected final ArrayList<IEvent> events;
 
 		private static final long serialVersionUID = -6490054557963874884L;
 
-		Bucket(int timestamp, IEvent event) {
-			this.timestamp = timestamp;
-			this.events = new ArrayList<>(1);
-			this.events.add(event);
+		/** DO NOT CALL DIRECTLY, obtain from the POOL */
+		public Bucket() {
+			this.timestamp = -1;
+			this.events = new ArrayList<IEvent>();
 		}
 
-		/**
-		 * @param events
-		 *            A reference forgotten by the caller.
-		 */
-		@SuppressWarnings("unused")
-		private Bucket(int timestamp, ArrayList<IEvent> events) {
-			this.timestamp = timestamp;
-			this.events = events;
+		public boolean isEmpty() {
+			return events == null || events.isEmpty();
+		}
+
+		public ArrayList<IEvent> getEvents() {
+			return events;
 		}
 
 		void add(IEvent e) {

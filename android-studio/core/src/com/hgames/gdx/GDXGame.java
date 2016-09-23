@@ -2,7 +2,6 @@ package com.hgames.gdx;
 
 import java.util.HashSet;
 import java.util.Queue;
-import java.util.Set;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
@@ -59,6 +58,7 @@ import com.hgames.shared.persistent.HPropertiesKeys;
 import com.hgames.shared.persistent.IPlatformHandler;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.player.IWinOrLose;
+import com.hgames.shared.pool.HPool;
 import com.hgames.shared.scheduling.IEvent;
 
 import squidpony.ColoredStringList;
@@ -164,10 +164,14 @@ public final class GDXGame extends Game<Color> {
 		for (IAnimateElement player : getPlayers(false)) {
 			final Level<?> level = player.getLevel();
 			if (level != null) {
-				/* FIXME CH use pool */
-				final Set<IAnimateElement> set = new HashSet<>();
-				set.add(player);
-				level.computePlayersFOV(set);
+				final HPool pool = global.pool;
+				final HashSet<IAnimateElement> set = pool.obtainSAE();
+				try {
+					set.add(player);
+					level.computePlayersFOV(set);
+				} finally {
+					pool.freeSAE(set);
+				}
 			}
 		}
 		/* else weird */

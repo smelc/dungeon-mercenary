@@ -123,6 +123,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		if (gi.global == null || gi.icf == null || gi.lg == null)
 			throw new NullPointerException();
 
+		scheduler.setPool(gi.global.pool);
+
 		this.sizeManager = new SizeManager(gi.screenSize, gi.desiredMapCellSize);
 
 		this.global = gi.global;

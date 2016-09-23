@@ -1,5 +1,6 @@
 package com.hgames.shared.grid;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.shared.Utils;
@@ -58,29 +59,32 @@ public class DrawOptions {
 	private static final IColor WATER_COLOR = new IColor.Impl(58, 178, 255, 125);
 	private static final IColor FIRE_COLOR = new IColor.Impl(255, 63, 0, 125);
 
+	private static final List<IColor> BUF = new ArrayList<IColor>();
+
 	public/* @Nullable */IColor getLighting(double perlinCounter) {
-		final List<IColor> colors = Utils.newArrayListWithCapacity(1);
+		BUF.clear();
+
 		if (infuriation != 0)
-			colors.add(TemporaryEffectKind.FURY.toColor(infuriation));
+			BUF.add(TemporaryEffectKind.FURY.toColor(infuriation));
 		if (paralysis != 0)
-			colors.add(TemporaryEffectKind.PARALYSIS.toColor(paralysis));
+			BUF.add(TemporaryEffectKind.PARALYSIS.toColor(paralysis));
 		if (poisoning != 0)
-			colors.add(TemporaryEffectKind.POISON.toColor(poisoning));
+			BUF.add(TemporaryEffectKind.POISON.toColor(poisoning));
 		if (inWater)
-			colors.add(WATER_COLOR);
+			BUF.add(WATER_COLOR);
 		if (onFire) {
 			/* Copied from SquidLib's DungeonUtility */
 			final float noise = Utils.getNoise(perlinCounter, pov.x, pov.y);
 			final int rgbnoise = Math.round(noise * 255);
-			colors.add(IColor.Impl.clampedAddition(FIRE_COLOR, rgbnoise, rgbnoise, rgbnoise, 0));
+			BUF.add(IColor.Impl.clampedAddition(FIRE_COLOR, rgbnoise, rgbnoise, rgbnoise, 0));
 		}
-		switch (colors.size()) {
+		switch (BUF.size()) {
 		case 0:
 			return null;
 		case 1:
-			return colors.get(0);
+			return BUF.get(0);
 		default:
-			return IColor.Impl.mean(colors);
+			return IColor.Impl.mean(BUF);
 		}
 	}
 

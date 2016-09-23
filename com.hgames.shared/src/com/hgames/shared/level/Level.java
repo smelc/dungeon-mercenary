@@ -57,9 +57,9 @@ import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
 import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
-import com.hgames.shared.monster.AI;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpBarrelMoveResolution;
 import com.hgames.shared.move.BumpClosedDoorMoveResolution;
@@ -901,7 +901,7 @@ public class Level<T> implements Serializable {
 
 	public/* @Nullable */Layers<T> getLayersToDrawFor(Game<T> game, DrawOptions opts, double perlinCounter) {
 		assert IAnimateElement.Util.allLiving(monsters);
-		assert LevelUtils.cachesAreCorrect(this, monsters, teamToCoords);
+		assert LevelUtils.cachesAreCorrect(this, game.getGlobal().pool, monsters, teamToCoords);
 
 		if (playersFOV == null) {
 			Global.infoLog(Tags.RENDER,
@@ -1338,10 +1338,12 @@ public class Level<T> implements Serializable {
 	 */
 	public Set<Coord> getEnemiesOf(Team team) {
 		assert teamToCoords.containsKey(team);
-		if (teamToCoords.size() == 2) {
+		final int ttcsz = teamToCoords.size();
+		if (ttcsz == 2 || (ttcsz == 3 && teamToCoords.containsKey(Team.NEUTRAL))) {
 			/* Yummy, there'll be little allocations */
 			for (Map.Entry<Team, ? extends Set<Coord>> entry : teamToCoords.entrySet()) {
-				if (!entry.getKey().equals(team))
+				final Team t = entry.getKey();
+				if (t != Team.NEUTRAL && !t.equals(team))
 					return Collections.unmodifiableSet(entry.getValue());
 			}
 			Global.errLog(Tags.GAME, "There's a bug in Level#getEnemiesOf(ITeam)");
@@ -1350,7 +1352,8 @@ public class Level<T> implements Serializable {
 			/* :-( */
 			final Set<Coord> result = new HashSet<>(32);
 			for (Map.Entry<Team, ? extends Set<Coord>> entry : teamToCoords.entrySet()) {
-				if (!entry.getKey().equals(team))
+				final Team t = entry.getKey();
+				if (t != Team.NEUTRAL && !t.equals(team))
 					result.addAll(entry.getValue());
 			}
 			return result;

@@ -1,6 +1,7 @@
 package com.hgames.gdx;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.PriorityQueue;
 
@@ -8,7 +9,9 @@ import com.badlogic.gdx.utils.Pool;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils.CoordAndDistance;
+import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.pool.HPool;
+import com.hgames.shared.scheduling.Scheduler;
 
 import squidpony.squidmath.Coord;
 
@@ -26,30 +29,31 @@ public class HPoolImpl implements HPool {
 		}
 	};
 
-	private final Pool<ArrayList<Coord>> alcPool = new Pool<ArrayList<Coord>>() {
-		@Override
-		protected ArrayList<Coord> newObject() {
-			if (Global.DEBUG)
-				Global.infoLog(Tags.MEMORY, "Allocating an ArrayList<Coord>");
-			return new ArrayList<Coord>();
-		}
-	};
+	private final ArrayListPool<Coord> alcPool = new ArrayListPool<Coord>(Coord.class);
+	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
+	private final HashSetPool<IAnimateElement> saePool = new HashSetPool<IAnimateElement>(
+			IAnimateElement.class);
 
-	private final Pool<HashSet<Coord>> scPool = new Pool<HashSet<Coord>>() {
-		@Override
-		protected HashSet<Coord> newObject() {
-			if (Global.DEBUG)
-				Global.infoLog(Tags.MEMORY, "Allocating an HashSet<Coord>");
-			return new HashSet<Coord>();
-		}
-	};
-
-	private final Pool<PriorityQueue<CoordAndDistance>> pqcadPool = new Pool<PriorityQueue<CoordAndDistance>>() {
+	private final CollectionPool<PriorityQueue<CoordAndDistance>> pqcadPool = new CollectionPool<PriorityQueue<CoordAndDistance>>() {
 		@Override
 		protected PriorityQueue<CoordAndDistance> newObject() {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.MEMORY, "Allocating a PriorityQueue<CoordAndDistance>");
 			return new PriorityQueue<CoordAndDistance>(1, CoordAndDistance.COMP);
+		}
+	};
+
+	private final Pool<Scheduler.Bucket> sbucketPool = new Pool<Scheduler.Bucket>() {
+		@Override
+		protected Scheduler.Bucket newObject() {
+			if (Global.DEBUG)
+				Global.infoLog(Tags.MEMORY, "Allocating a Scheduler.Bucket");
+			return new Scheduler.Bucket();
+		}
+
+		@Override
+		public void free(Scheduler.Bucket object) {
+			super.free(object);
 		}
 	};
 
@@ -73,8 +77,22 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public HashSet<IAnimateElement> obtainSAE() {
+		final HashSet<IAnimateElement> result = saePool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
 	public PriorityQueue<CoordAndDistance> obtainPQCAD() {
 		final PriorityQueue<CoordAndDistance> result = pqcadPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
+	public Scheduler.Bucket obtainSchedulerBucket() {
+		final Scheduler.Bucket result = sbucketPool.obtain();
 		assert result.isEmpty();
 		return result;
 	}
@@ -88,20 +106,83 @@ public class HPoolImpl implements HPool {
 
 	@Override
 	public void freeALC(ArrayList<Coord> o) {
-		o.clear();
 		alcPool.free(o);
 	}
 
 	@Override
 	public void freeSC(HashSet<Coord> o) {
-		o.clear();
 		scPool.free(o);
 	}
 
 	@Override
+	public void freeSAE(HashSet<IAnimateElement> o) {
+		saePool.free(o);
+	}
+
+	@Override
 	public void freePQCAD(PriorityQueue<CoordAndDistance> o) {
-		o.clear();
 		pqcadPool.free(o);
+	}
+
+	@Override
+	public void freeSchedulerBucket(Scheduler.Bucket o) {
+		o.timestamp = -1;
+		o.getEvents().clear();
+		sbucketPool.free(o);
+	}
+
+	/**
+	 * @author smelC
+	 * @param <T>
+	 */
+	private abstract class CollectionPool<T extends Collection<?>> extends Pool<T> {
+		@Override
+		public void free(T object) {
+			object.clear();
+			super.free(object);
+		}
+	}
+
+	/**
+	 * @author smelC
+	 * @param <T>
+	 */
+	private class HashSetPool<T> extends CollectionPool<HashSet<T>> {
+
+		private final Class<?> clazz;
+
+		HashSetPool(Class<?> clazz) {
+			this.clazz = clazz;
+		}
+
+		@Override
+		protected HashSet<T> newObject() {
+			if (Global.DEBUG)
+				Global.infoLog(Tags.MEMORY, "Allocating a HashSet<" + clazz.getSimpleName() + ">");
+			return new HashSet<T>();
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 * @param <T>
+	 */
+	private class ArrayListPool<T> extends CollectionPool<ArrayList<T>> {
+
+		private final Class<?> clazz;
+
+		ArrayListPool(Class<?> clazz) {
+			this.clazz = clazz;
+		}
+
+		@Override
+		protected ArrayList<T> newObject() {
+			if (Global.DEBUG)
+				Global.infoLog(Tags.MEMORY, "Allocating an ArrayList<" + clazz.getSimpleName() + ">");
+			return new ArrayList<T>();
+		}
+
 	}
 
 }

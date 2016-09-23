@@ -3,6 +3,7 @@ package com.hgames.shared.color;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
 /**
  * An interface for colors that know how to represent themselves in the 0
@@ -157,8 +158,8 @@ public interface IColor extends Serializable {
 			return nb == 0 ? null : new IColor.Impl(rs / nb, gs / nb, bs / nb, as / nb);
 		}
 
-		public static/* @Nullable */IColor mean(/* @Nullable */ Iterable<? extends IColor> it) {
-			if (it == null)
+		public static/* @Nullable */IColor mean(/* @Nullable */ List<? extends IColor> colors) {
+			if (colors == null)
 				return null;
 
 			int nb = 0;
@@ -168,7 +169,9 @@ public interface IColor extends Serializable {
 			int bs = 0;
 			int as = 0;
 
-			for (IColor c : it) {
+			final int bound = colors.size();
+			for (int i = 0; i < bound; i++) {
+				final IColor c = colors.get(i);
 				if (c != null) {
 					rs += c.getRed();
 					gs += c.getGreen();
