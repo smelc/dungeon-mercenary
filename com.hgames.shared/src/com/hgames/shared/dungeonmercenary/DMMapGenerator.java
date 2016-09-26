@@ -18,7 +18,6 @@ import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.MapGenerator;
-import com.hgames.shared.zone.Zone;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
@@ -28,6 +27,8 @@ import squidpony.squidgrid.mapping.DungeonGenerator;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.MixedGenerator;
 import squidpony.squidgrid.mapping.styled.TilesetType;
+import squidpony.squidgrid.zone.CoordPackerZone;
+import squidpony.squidgrid.zone.ListZone;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.AStarSearch.SearchType;
 import squidpony.squidmath.Coord;
@@ -322,10 +323,10 @@ public class DMMapGenerator implements MapGenerator {
 					final int nbs = seas.size();
 					for (int i = 0; i < nbs; i++) {
 						final short[] packed = seas.get(i);
-						gmap.addChasm(new Zone.CoordPackerZone(packed));
+						gmap.addChasm(new CoordPackerZone(packed));
 					}
 				} else
-					gmap.addChasm(new Zone.ListZone(spilt));
+					gmap.addChasm(new ListZone(spilt));
 			}
 		}
 

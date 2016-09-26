@@ -12,12 +12,12 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
-import com.hgames.shared.zone.Zone;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.mapping.Rectangle;
 import squidpony.squidgrid.mapping.RectangleRoomFinder;
 import squidpony.squidgrid.mapping.styled.TilesetType;
+import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.CoordPacker;
 

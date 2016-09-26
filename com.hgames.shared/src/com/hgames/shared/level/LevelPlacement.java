@@ -33,7 +33,6 @@ import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MKind.FMKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
-import com.hgames.shared.zone.Zone;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
@@ -41,6 +40,8 @@ import squidpony.squidgrid.iterator.SquidIterator;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.Rectangle;
+import squidpony.squidgrid.zone.ListZone;
+import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
@@ -1131,7 +1132,7 @@ public class LevelPlacement {
 			final boolean recordZone;
 			/* Possible zones where to put the monster, or null if none */
 			if (waterborn) {
-				possibleZones.add(new Zone.ListZone(level.deepWaters));
+				possibleZones.add(new ListZone(level.deepWaters));
 				recordZone = false;
 			} else if (monsterKind.isFlying()) {
 				final FMKind fkind = monsterKind.toFlyingKind();
@@ -1139,11 +1140,11 @@ public class LevelPlacement {
 					possibleZones.addAll(gmap.getChasms());
 					recordZone = true;
 				} else {
-					possibleZones.add(new Zone.ListZone(stable.nextBoolean() ? level.chasms : level.floors));
+					possibleZones.add(new ListZone(stable.nextBoolean() ? level.chasms : level.floors));
 					recordZone = false;
 				}
 			} else {
-				possibleZones.add(new Zone.ListZone(level.floors));
+				possibleZones.add(new ListZone(level.floors));
 				recordZone = false;
 			}
 

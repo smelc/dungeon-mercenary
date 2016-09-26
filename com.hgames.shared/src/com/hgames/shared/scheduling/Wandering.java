@@ -11,8 +11,8 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.AI;
-import com.hgames.shared.zone.Zone;
 
+import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 
 final class Wandering {

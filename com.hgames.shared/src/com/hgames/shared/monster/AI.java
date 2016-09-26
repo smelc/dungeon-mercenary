@@ -9,8 +9,8 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.team.Team;
-import com.hgames.shared.zone.Zone;
 
+import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 
 /**

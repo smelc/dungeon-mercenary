@@ -72,7 +72,6 @@ import com.hgames.shared.move.DiveIntoDepthsMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.team.Team;
-import com.hgames.shared.zone.Zone;
 
 import squidpony.SquidTags;
 import squidpony.squidai.DijkstraMap;
@@ -80,6 +79,7 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.LOS;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.Rectangle;
+import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
