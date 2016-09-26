@@ -28,11 +28,12 @@ import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.IQuest.QuestKind;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
+import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MKind.FMKind;
-import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
+import com.hgames.shared.zone.Zone;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
@@ -1116,58 +1117,81 @@ public class LevelPlacement {
 		 * I don't cache the grid's map, because it is muted within the loop.
 		 * Even if it should work, it would be brittle.
 		 */
+		/* Shared in between rolls */
+		final List<Zone> possibleZones = new ArrayList<Zone>();
 		nextMonster: for (IAnimateElement monster : monstersToPut) {
 			if (result.contains(monster))
 				/* Done already, happens if 'monster' is part of a group */
 				continue;
 
+			possibleZones.clear();
+
 			final MKind monsterKind = monster.getMonsterKind();
-			final List<Coord> possibleCells;
 			final boolean waterborn = monsterKind.isWaterborn();
-			if (waterborn)
-				possibleCells = level.deepWaters;
-			else if (monsterKind.isFlying()) {
+			final boolean recordZone;
+			/* Possible zones where to put the monster, or null if none */
+			if (waterborn) {
+				possibleZones.add(new Zone.ListZone(level.deepWaters));
+				recordZone = false;
+			} else if (monsterKind.isFlying()) {
 				final FMKind fkind = monsterKind.toFlyingKind();
-				if (fkind != null && fkind.mustBeOnChasmInitially())
-					possibleCells = level.chasms;
-				else
-					possibleCells = stable.nextBoolean() ? level.chasms : level.floors;
-			} else
-				possibleCells = level.floors;
+				if (fkind != null && fkind.mustBeOnChasmInitially()) {
+					possibleZones.addAll(gmap.getChasms());
+					recordZone = true;
+				} else {
+					possibleZones.add(new Zone.ListZone(stable.nextBoolean() ? level.chasms : level.floors));
+					recordZone = false;
+				}
+			} else {
+				possibleZones.add(new Zone.ListZone(level.floors));
+				recordZone = false;
+			}
 
 			final boolean dangerous = lg.isDangerous(level.depth, monster.getMonsterKind());
 			if (dangerous) {
+				/* Zones not yet supported for dangerous monsters */
 				placeDangerousMonster(iig, gmap, zoi, monster, result);
 				continue nextMonster;
 			}
 
-			for (Coord p : stable.getRandomStartIterable(possibleCells)) {
-				final IMapCell sge = level.grid.map[p.x][p.y];
-				if (!sge.canPutWalker(waterborn, false))
-					continue;
+			final int nbz = possibleZones.size();
+			for (int z = 0; z < nbz; z++) {
+				final Zone zone = possibleZones.get(z);
+				final List<Coord> cells = zone.getAll();
+				for (Coord p : stable.getRandomStartIterable(cells)) {
+					final IMapCell sge = level.grid.map[p.x][p.y];
+					if (!sge.canPutWalker(waterborn, false))
+						continue;
 
-				if (level.start != null && level.start.distance(p) <= sightDistance)
-					/*
-					 * Let's skip cells that are visible from the player's
-					 * initial location. We don't compute the FOV, just use a
-					 * distance.
-					 */
-					continue;
+					if (level.start != null && level.start.distance(p) <= sightDistance)
+						/*
+						 * Let's skip cells that are visible from the player's
+						 * initial location. We don't compute the FOV, just use
+						 * a distance.
+						 */
+						continue;
 
-				final IGroup group_ = monster.getGroup();
-				final boolean placed;
-				if (group_ == null) {
-					/* Single monster placement */
-					level.setWalkerOrEngraved(level.grid, p, monster, false, false);
-					result.add(monster);
-					placed = true;
-				} else {
-					placed = placeMonstersGroup(lg, gmap, monster, group_, p, result);
+					final IGroup group_ = monster.getGroup();
+					final boolean placed;
+					if (group_ == null) {
+						/* Single monster placement */
+						level.setWalkerOrEngraved(level.grid, p, monster, false, false);
+						if (recordZone)
+							monster.getAIState().setZone(zone);
+						result.add(monster);
+						placed = true;
+					} else {
+						placed = placeMonstersGroup(lg, gmap, monster, group_, p, result);
+						if (placed && recordZone) {
+							for (IAnimateElement member : group_.getMembers())
+								member.getAIState().setZone(zone);
+						}
+					}
+
+					if (placed)
+						continue nextMonster;
+					/* else loop on possible positions */
 				}
-
-				if (placed)
-					continue nextMonster;
-				/* else loop on possible positions */
 			}
 			/* Loop on next monster */
 		}

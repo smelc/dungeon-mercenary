@@ -18,6 +18,7 @@ import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.MapGenerator;
+import com.hgames.shared.zone.Zone;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
@@ -30,6 +31,7 @@ import squidpony.squidgrid.mapping.styled.TilesetType;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.AStarSearch.SearchType;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.CoordPacker;
 import squidpony.squidmath.RNG;
 
 /**
@@ -293,6 +295,7 @@ public class DMMapGenerator implements MapGenerator {
 					/* 'spilt' isn't mutable */
 					continue;
 				final Iterator<Coord> it = spilt.iterator();
+				boolean mayHaveBridge = false;
 				while (it.hasNext()) {
 					final Coord c = it.next();
 					if (c.x <= 0 || c.y <= 0 || width - 1 <= c.x || height - 1 <= c.y) {
@@ -308,11 +311,21 @@ public class DMMapGenerator implements MapGenerator {
 						 */
 						result[c.x][c.y] = empty;
 						it.remove();
+						mayHaveBridge |= true;
 						continue;
 					}
 					result[c.x][c.y] = chasm;
 				}
-				gmap.addChasm(spilt);
+				if (mayHaveBridge) {
+					/* Find the chasm's different parts */
+					final ArrayList<short[]> seas = CoordPacker.split(CoordPacker.packSeveral(spilt));
+					final int nbs = seas.size();
+					for (int i = 0; i < nbs; i++) {
+						final short[] packed = seas.get(i);
+						gmap.addChasm(new Zone.CoordPackerZone(packed));
+					}
+				} else
+					gmap.addChasm(new Zone.ListZone(spilt));
 			}
 		}
 

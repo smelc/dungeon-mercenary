@@ -1,6 +1,7 @@
 package com.hgames.shared.scheduling;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 
@@ -10,6 +11,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.AI;
+import com.hgames.shared.zone.Zone;
 
 import squidpony.squidmath.Coord;
 
@@ -61,8 +63,17 @@ final class Wandering {
 			return null;
 		final Coord gtarget = getWanderingTarget(mte.monster.getGroup());
 		if (gtarget == null) {
-			final boolean waterborn = mte.monster.getMonsterKind().isWaterborn();
-			return mte.game.getGlobal().detailRNG.getRandomElement(current.getMonstersWalkables(waterborn));
+			final AI ai = mte.monster.getAIState();
+			final Zone zone = ai.getZone();
+			final List<Coord> possibleCells;
+			if (zone == null) {
+				final boolean waterborn = mte.monster.getMonsterKind().isWaterborn();
+				possibleCells = current.getMonstersWalkables(waterborn);
+			} else {
+				/* Honor the zone */
+				possibleCells = zone.getAll();
+			}
+			return mte.game.getGlobal().detailRNG.getRandomElement(possibleCells);
 		} else
 			/* Take target from group */
 			return gtarget;

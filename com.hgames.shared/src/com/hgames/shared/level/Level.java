@@ -72,6 +72,7 @@ import com.hgames.shared.move.DiveIntoDepthsMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.team.Team;
+import com.hgames.shared.zone.Zone;
 
 import squidpony.SquidTags;
 import squidpony.squidai.DijkstraMap;
@@ -1574,7 +1575,7 @@ public class Level<T> implements Serializable {
 			}
 		}
 
-		if (gmap.chasms != null && /* coz color is like empty BG for now */ Boolean.FALSE) {
+		if (gmap.hasChasm() && /* coz color is like empty BG for now */ Boolean.FALSE) {
 			/* Mark border of chasms */
 
 			/* A buffer shared between loop rolls */
@@ -1582,12 +1583,13 @@ public class Level<T> implements Serializable {
 
 			final char empty = config.getEmpty();
 
-			final int nbc = gmap.chasms.size();
+			final List<Zone> gchasms = gmap.getChasms();
+			final int nbc = gchasms.size();
 			for (int i = 0; i < nbc; i++) {
 				if (border != null)
 					/* Reset */
 					border.clear();
-				border = DungeonUtility.border(gmap.chasms.get(i), border);
+				border = DungeonUtility.border(gchasms.get(i).getAll(), border);
 				final int bsz = border.size();
 				for (int j = 0; j < bsz; j++) {
 					final Coord c = border.get(j);

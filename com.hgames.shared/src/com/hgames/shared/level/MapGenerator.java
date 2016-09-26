@@ -12,6 +12,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
+import com.hgames.shared.zone.Zone;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.mapping.Rectangle;
@@ -59,7 +60,7 @@ public interface MapGenerator {
 
 		protected /* @Nullable */ List<Coord[]> grasses;
 
-		public List<List<Coord>> chasms;
+		private /* @Nullable */ List<Zone> chasms;
 
 		public GeneratedMap(char[][] rawMap, Set<Coord> pathBetweenStairs) {
 			this.rawMap = rawMap;
@@ -70,11 +71,11 @@ public interface MapGenerator {
 		 * @param chasm
 		 *            Coordinates of a chasm pool in {@link #rawMap}.
 		 */
-		public void addChasm(List<Coord> chasm) {
-			if (chasm == null)
+		public void addChasm(Zone chasm) {
+			if (chasm == null || chasm.isEmpty())
 				return;
 			if (chasms == null)
-				chasms = new ArrayList<List<Coord>>();
+				chasms = new ArrayList<Zone>();
 			chasms.add(chasm);
 		}
 
@@ -126,6 +127,21 @@ public interface MapGenerator {
 				return -1;
 			} else
 				return idx;
+		}
+
+		public boolean hasChasm() {
+			if (chasms == null)
+				return false;
+			final int nbc = chasms.size();
+			for (int i = 0; i < nbc; i++) {
+				if (!chasms.get(i).isEmpty())
+					return true;
+			}
+			return false;
+		}
+
+		public List<Zone> getChasms() {
+			return chasms;
 		}
 
 		public List<Coord[]> getGrasses(IGridConfiguration config) {

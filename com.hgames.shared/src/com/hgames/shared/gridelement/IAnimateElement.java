@@ -84,6 +84,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	/**
 	 * @return The AI state of {@code this}.
 	 */
+	/* FIXME CH RENAME ME */
 	public AI getAIState();
 
 	public MKind getMonsterKind();

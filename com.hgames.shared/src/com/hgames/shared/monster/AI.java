@@ -9,6 +9,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.team.Team;
+import com.hgames.shared.zone.Zone;
 
 import squidpony.squidmath.Coord;
 
@@ -22,6 +23,11 @@ public class AI implements Serializable {
 	protected AIState state;
 
 	protected/* @Nullable */IAnimateElement hunted;
+
+	/**
+	 * The zone where the associated animate should wander/hunt/etc. (if any)
+	 */
+	protected /* @Nullable */ Zone zone;
 
 	/**
 	 * The path to follow, it can be holy, meaning that two {@link Coord}s may
@@ -49,6 +55,10 @@ public class AI implements Serializable {
 	 */
 	public AI.AIState getState() {
 		return state;
+	}
+
+	public /* @Nullable */ Zone getZone() {
+		return zone;
 	}
 
 	/**
@@ -250,6 +260,10 @@ public class AI implements Serializable {
 		this.path = null;
 		this.frustration = 0;
 		this.huntingFrustration = 0;
+	}
+
+	public void setZone(/* @Nullable */ Zone zone) {
+		this.zone = zone;
 	}
 
 	/**
