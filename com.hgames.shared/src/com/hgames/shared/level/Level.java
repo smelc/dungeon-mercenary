@@ -216,6 +216,8 @@ public class Level<T> implements Serializable {
 	/** Fog of war for known but unseen elements */
 	public transient T knownUnseenFow;
 
+	public final LevelExtras<T> extras = new LevelExtras<T>(this);
+
 	public static final int STARTING_DEPTH = 1;
 
 	public static final int MAX_DEPTH = 10;

@@ -127,6 +127,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 */
 	public T getMessagesRedish();
 
+	public T getNeutral();
+
 	/**
 	 * @return A yellowish color.
 	 */
@@ -472,6 +474,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public T getMessagesRedish() {
 			return messagesRedish;
+		}
+
+		@Override
+		public T getNeutral() {
+			return get(0, 0, 255);
 		}
 
 		@Override

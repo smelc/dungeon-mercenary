@@ -242,6 +242,8 @@ public interface IMessages {
 
 	public String theFloorIsCoveredWithLuxuousCarpets();
 
+	public String theGhostWandersSilently();
+
 	/**
 	 * @param depth
 	 * @return The message shown when arriving at {@code depth}.

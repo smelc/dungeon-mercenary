@@ -24,6 +24,7 @@ import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
 import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.AllTerrainKind;
+import com.hgames.shared.gridelement.IMapCell.Kind;
 import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryAddResult;
@@ -943,21 +944,22 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					continue;
 				}
 				throw Utils.newUnmatchedISE(w.ge.getInanimateKind());
-			case CHASM: {
-				final IMapCell.Chasm stack = (IMapCell.Chasm) sge;
-				final IAnimateElement walker = stack.getWalker();
-				if (walker != null && walker != player) {
-					list.add(walker);
-				}
-				continue;
-			}
+			case CHASM:
 			case FLOOR:
-				final IMapCell.Floor stack = (IMapCell.Floor) sge;
-				final IAnimateElement walker = stack.getWalker();
+				final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) sge;
+				final IAnimateElement walker = cof.getWalker();
 				if (walker != null && walker != player) {
 					list.add(walker);
+					if (walker.getMonsterKind() == MKind.WHITE_GHOST && !current.extras.seenWhiteGhost) {
+						writeInInfoPanel(global.messages.theGhostWandersSilently(), colorCenter.getNeutral());
+						current.extras.seenWhiteGhost |= true;
+					}
 					continue;
 				}
+				if (sge.getKind() == Kind.CHASM)
+					/* Stop here */
+					continue;
+				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				if (stack.getTerrainKind() == AllTerrainKind.DOOR) {
 					list.add(new InRightPartElement.DoorRPE(stack,
 							colorCenter.toIColor(current.getBackgroundColor(c.x, c.y))));

@@ -487,7 +487,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		else {
 			toDisplay.append(msgs.presentMonsterKind(ae.getMonsterKind()), white);
 			if (ae.getTeam() == Team.NEUTRAL)
-				toDisplay.append(" (" + msgs.neutral() + ")", hcc.get(0, 0, 255));
+				toDisplay.append(" (" + msgs.neutral() + ")", hcc.getNeutral());
 		}
 
 		putBar(batch, x, y, fg, bg, Math.max(0, ae.getHealth()), ae.getFullHealth(), toDisplay, width);

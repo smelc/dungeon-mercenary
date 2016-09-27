@@ -518,6 +518,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String theGhostWandersSilently() {
+		return "A soft breeze passes by, as you see a ghost silently wandering above the chasm.";
+	}
+
+	@Override
 	public String youStartSwimming(boolean worriedAboutMetallicItems) {
 		return "You start swimming"
 				+ (worriedAboutMetallicItems ? " and worrying about metallic items in your pack" : "") + ".";
