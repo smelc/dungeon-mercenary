@@ -48,7 +48,6 @@ import squidpony.ColoredStringList;
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.gdx.ButtonsPanel;
 import squidpony.squidmath.Coord;
 
 /**
@@ -386,12 +385,6 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		layoutTextPanel(ctp, false, null);
 	}
 
-	/**
-	 * @param bp
-	 *            A {@link ButtonsPanel} on which
-	 *            {@link ButtonsPanel#putAll(boolean, boolean)} wasn't called
-	 *            yet.
-	 */
 	protected void layoutExtraButtonsPanelAtMapTopWhat(InGameMenu bp, boolean takeFocus, boolean left) {
 		panel = bp;
 		final ScrollPane scrollPane = bp.getScrollPane();

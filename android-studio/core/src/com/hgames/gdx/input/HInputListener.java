@@ -6,8 +6,6 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.shared.SizeManager;
 
-import squidpony.squidgrid.gui.gdx.GroupCombinedPanel;
-
 /**
  * An input listener that forwards to another listener, after translating
  * libgdx's input into squidlib coordinates.
@@ -181,32 +179,4 @@ public abstract class HInputListener extends InputListener {
 
 	}
 
-	/**
-	 * @author smelC
-	 */
-	public static class ForGroupCombinedPanel extends HInputListener {
-
-		protected final GroupCombinedPanel<?> gcp;
-
-		public ForGroupCombinedPanel(GroupCombinedPanel<?> gcp, InputListener delegate) {
-			super(delegate);
-			this.gcp = gcp;
-		}
-
-		@Override
-		protected int getCellWidth() {
-			return gcp.cellWidth();
-		}
-
-		@Override
-		protected int getCellHeight() {
-			return gcp.cellHeight();
-		}
-
-		@Override
-		protected int getVerticalNumberOfCells() {
-			return gcp.getGridHeight();
-		}
-
-	}
 }
