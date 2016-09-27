@@ -43,15 +43,13 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 
 	public ConcreteTextPanel(HAssetManager ham, int cellWidth, int cellHeight, HColorCenter<Color> hcc,
 			BitmapFont serifFont, boolean stretchVertically) {
-		super(new GDXMarkup(), null);
+		super(new GDXMarkup(), serifFont);
 
 		this.stretchVertically = stretchVertically;
 
 		this.backgroundColor = /* Done with a Texture */ null;
 		this.borderColor = hcc.getActionPanelBorderColor();
 		this.borderSize = cellWidth / 4;
-
-		setFont(serifFont);
 
 		installScrollPaneStyle(ham, scrollPane, cellWidth, cellHeight);
 	}

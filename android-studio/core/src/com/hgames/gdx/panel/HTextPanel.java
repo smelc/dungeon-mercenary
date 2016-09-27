@@ -95,7 +95,7 @@ public class HTextPanel<T extends Color> {
 	 */
 	public boolean vimShortcuts = true;
 
-	protected /* @Nullable */ IMarkup<T> markup;
+	protected final /* @Nullable */ IMarkup<T> markup;
 
 	protected BitmapFont font;
 
@@ -120,87 +120,36 @@ public class HTextPanel<T extends Color> {
 	 * @param markup
 	 *            An optional way to compute markup.
 	 * @param font
-	 *            The font to use. It can be set later using
-	 *            {@link #setFont(BitmapFont)}, but it MUST be set before
-	 *            drawing this panel.
+	 *            The font to use.
 	 */
-	public HTextPanel(/* @Nullable */IMarkup<T> markup, /* @Nullable */ BitmapFont font) {
+	public HTextPanel(/* @Nullable */IMarkup<T> markup, BitmapFont font) {
+		this.markup = markup;
+		this.font = font;
 		if (markup != null)
-			setMarkup(markup);
-		if (font != null)
-			setFont(font);
-		this.textActor = new Actor() {
+			font.getData().markupEnabled |= true;
+		this.textActor = new TextActor<T>(font) {
 			@Override
-			public void draw(Batch batch, float parentAlpha) {
-				final float tx = textActor.getX();
-				final float ty = textActor.getY();
-				final float twidth = textActor.getWidth();
-				final float theight = textActor.getHeight();
+			protected T getBackgroundColor() {
+				return HTextPanel.this.backgroundColor;
+			}
 
-				final float height = scrollPane.getHeight();
+			@Override
+			protected float getTextHeight() {
+				return HTextPanel.this.scrollPane.getHeight();
+			}
 
-				if (backgroundColor != null) {
-					batch.end();
+			@Override
+			protected float getScrollY() {
+				return HTextPanel.this.scrollPane.getScrollY();
+			}
 
-					if (backgroundColor.a < 1f)
-						Gdx.gl.glEnable(GL20.GL_BLEND);
-
-					final Matrix4 m = batch.getTransformMatrix();
-					final ShapeRenderer sr = getRenderer();
-					sr.setTransformMatrix(m);
-					sr.begin(ShapeType.Filled);
-					sr.setColor(backgroundColor);
-					UIUtil.drawRectangle(renderer, tx, ty, twidth, theight, ShapeType.Filled,
-							backgroundColor);
-					sr.end();
-
-					batch.begin();
-				}
-
-				if (HTextPanel.this.font == null)
-					throw new NullPointerException(
-							"The font should be set when drawing a " + getClass().getSimpleName());
-				if (HTextPanel.this.text == null)
-					throw new NullPointerException(
-							"The text should be set when drawing a " + getClass().getSimpleName());
-
-				float yscroll = scrollPane.getScrollY();
-
-				float hauteur = height;
-				final float destx = tx;
-				for (String toDisplay : getTypesetText()) {
-					final GlyphLayout glyph = HTextPanel.this.font.draw(batch, toDisplay, destx,
-							hauteur + yscroll, 0, toDisplay.length(), twidth, Align.left, /* wrap */ true);
-					hauteur -= glyph.height;
-				}
+			@Override
+			protected List<String> getTypesetText() {
+				return HTextPanel.this.getTypesetText();
 			}
 		};
 		this.scrollPane = new ScrollPane(textActor);
 		this.scrollPane.addListener(new ScrollPaneInputListener(scrollPane));
-	}
-
-	/**
-	 * @param m
-	 *            The markup to use.
-	 */
-	public void setMarkup(IMarkup<T> m) {
-		if (font != null)
-			font.getData().markupEnabled |= true;
-		this.markup = m;
-	}
-
-	/**
-	 * Sets the font to use. This method should be called once before
-	 * {@link #init(float, float, boolean, Collection)} if the font wasn't given
-	 * at creation-time.
-	 * 
-	 * @param font
-	 *            The font to use.
-	 */
-	public void setFont(BitmapFont font) {
-		this.font = font;
-		if (markup != null)
-			font.getData().markupEnabled |= true;
 	}
 
 	/**
