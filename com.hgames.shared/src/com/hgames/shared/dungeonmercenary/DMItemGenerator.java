@@ -35,9 +35,6 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	public Collection<Item> getItems(RNG stable) {
 		final List<Item> result = Utils.newArrayListWithCapacity(16);
 
-		for (int i = 0; i < 16; i++)
-			result.add(new IRunic.Impl(1, RunicKind.FORCE));
-
 		/*
 		 * There's always a potion of life at level 1, 50% chance at level 2,
 		 * then 33% chance
