@@ -1,8 +1,12 @@
 package com.hgames.gdx.input;
 
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Event;
+import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.utils.Array;
 
 import squidpony.squidgrid.gui.gdx.UIUtil;
 import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
@@ -15,10 +19,41 @@ import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 public class ScrollPaneInputListener extends InputListener {
 
 	protected final ScrollPane scrollPane;
+
 	protected final boolean vimShortcuts = true;
 
 	public ScrollPaneInputListener(ScrollPane scrollPane) {
+		this(scrollPane, null);
+	}
+
+	protected final /* @Nullable */ Actor sub;
+
+	@Override
+	public boolean handle(Event e) {
+		boolean res = super.handle(e);
+		if (!res && sub != null) {
+			final Array<EventListener> subListeners = sub.getListeners();
+			for (int i = 0; i < subListeners.size; i++) {
+				final EventListener subListener = subListeners.get(i);
+				if (subListener != null) {
+					res |= subListener.handle(e);
+					if (res)
+						return true;
+				}
+			}
+		}
+
+		return res;
+	}
+
+	/**
+	 * @param scrollPane
+	 * @param sub
+	 *            The actor to which to forward unrecognized events.
+	 */
+	public ScrollPaneInputListener(ScrollPane scrollPane, /* @Nullable */ Actor sub) {
 		this.scrollPane = scrollPane;
+		this.sub = sub;
 	}
 
 	@Override

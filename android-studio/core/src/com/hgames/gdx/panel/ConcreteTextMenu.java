@@ -81,7 +81,7 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 
 		this.hpb = hpb;
 
-		this.buttonsMarginColor = hcc.getButtonsMargin();
+		this.buttonsBorderColor = hcc.getButtonsMargin();
 		this.insideButtonBGColor = hcc.getButtonsInside();
 		this.shortcutCharacterColor = hcc.getShortcutColor();
 		this.focusColor = hcc.getFocusColor();
@@ -117,7 +117,7 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 		this.mainFontSize = cellSize;
 		super.setFont(hpb.serifFontForCellSize(cellSize));
 		this.helpFont = hpb.serifFontForCellSize(getHelpFontSize());
-		this.buttonMargin = getButtonMargin(cellSize);
+		this.buttonBorder = getButtonMargin(cellSize);
 	}
 
 	/**
@@ -129,7 +129,7 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 	 */
 	public void setMainFont(BitmapFont font, int cellSize) {
 		super.setFont(font);
-		this.buttonMargin = getButtonMargin(cellSize);
+		this.buttonBorder = getButtonMargin(cellSize);
 	}
 
 	public float getHelpOffset() {

@@ -1,6 +1,10 @@
 package com.hgames.shared;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
 
 /**
  * Utility methods regarding {@link Direction}.
@@ -8,6 +12,25 @@ import squidpony.squidgrid.Direction;
  * @author smelC
  */
 public class Directions {
+
+	/**
+	 * @param center
+	 * @param translations
+	 * @param result_
+	 *            Where to store the result, or null for this method to allocate
+	 *            a new list.
+	 * @return The translations of {@code center}.
+	 */
+	public static List<Coord> neighbors(Coord center, Direction[] translations,
+			/* @Nullable */ List<Coord> result_) {
+		final List<Coord> result = result_ == null ? new ArrayList<Coord>(translations.length) : result_;
+		for (int i = 0; i < translations.length; ++i) {
+			final Direction dir = translations[i];
+			if (dir != null)
+				result.add(center.translate(dir));
+		}
+		return result;
+	}
 
 	/**
 	 * @param startx

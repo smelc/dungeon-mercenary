@@ -249,7 +249,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 						}
 						if (done) {
 							/* Required before giving control back */
-							scheduler.safePlayBeforePlayerTurn();
+							scheduler.playBeforePlayerTurn();
 							// Maybe not, if he got killed by the barrel:
 							// assert scheduler.isPlayerTurnNext();
 						}
@@ -342,14 +342,14 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 					final IAnimateElement below = stack.getBelowFloor();
 					if (below == null || !below.isDead())
 						continue;
-					if (stack.canPutWalker(false, false)) {
+					if (stack.canPutAnimate(false, false, false)) {
 						/* Can place the skeleton at 'c' directly */
 						candidates.add(new CorpseAndPopLocationAndDistance(c, c, c.distance(target_c)));
 					} else {
 						for (Direction d : Direction.values()) {
 							final Coord adjacent_c = c.translate(d);
 							if (lvl.grid.isInGrid(adjacent_c)
-									&& map[adjacent_c.x][adjacent_c.y].canPutWalker(false, false)) {
+									&& map[adjacent_c.x][adjacent_c.y].canPutAnimate(false, false, false)) {
 								/* Found an adjacent cell */
 								/*
 								 * We record the distance w.r.t adjacent_c,

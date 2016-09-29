@@ -1,25 +1,43 @@
 package com.hgames.gdx.panel;
 
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 
 /**
  * @author smelC
  */
 public interface HPanel {
 
+	/**
+	 * @return The top-level {@link ScrollPane}.
+	 */
+	public ScrollPane getScrollPane();
+
 	public PanelKind getPanelKind();
 
 	public Actor getActor();
 
+	public float getBorderSize();
+
 	public boolean isActing();
+
+	/**
+	 * Draws the border. You have to call this method manually, because the
+	 * border can be outside the actor and hence should be drawn at the very
+	 * end, otherwise it can get overwritten by UI element.
+	 * 
+	 * @param batch
+	 */
+	public void drawBorder(Batch batch);
+
+	public void dispose();
 
 	/**
 	 * @author smelC
 	 */
 	public static enum PanelKind {
-		INVENTORY,
-		DROP,
-		OTHER
+		INVENTORY, DROP, OTHER
 	}
 
 }

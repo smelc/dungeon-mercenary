@@ -47,12 +47,14 @@ public interface IMapCell extends Serializable {
 
 	/**
 	 * @param engraved
-	 *            Whether the monster is going to be put "below"
-	 * @return Whether this cell is eligible to receive a walker. If
-	 *         {@code true}, guarantees this isn't a wall (among other things,
-	 *         see implem).
+	 *            Whether the animate is going to be put "below"
+	 * @param flying
+	 *            Whether the animate is flying now
+	 * @return Whether this cell is eligible to receive an
+	 *         {@link IAnimateElement}. If {@code true}, guarantees this isn't a
+	 *         wall (among other things, see implem).
 	 */
-	public boolean canPutWalker(boolean waterborn, boolean engraved);
+	public boolean canPutAnimate(boolean waterborn, boolean flying, boolean engraved);
 
 	public/* @Nullable */IGuardable getGuardable();
 
@@ -306,7 +308,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public boolean canPutWalker(boolean waterborn, boolean engraved) {
+		public boolean canPutAnimate(boolean waterborn, boolean flying, boolean engraved) {
 			if (engraved) {
 				if (getBelowFloor() != null)
 					/* A corpse alreay */
@@ -772,7 +774,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public final boolean canPutWalker(boolean waterborn, boolean engraved) {
+		public final boolean canPutAnimate(boolean waterborn, boolean flying, boolean engraved) {
 			return false;
 		}
 
@@ -919,8 +921,8 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public boolean canPutWalker(boolean waterborn, boolean engraved) {
-			if (waterborn || engraved)
+		public boolean canPutAnimate(boolean waterborn, boolean flying, boolean engraved) {
+			if (waterborn || !flying || engraved)
 				return false;
 			else
 				return walker == null;

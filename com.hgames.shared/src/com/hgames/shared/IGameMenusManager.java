@@ -74,6 +74,8 @@ public interface IGameMenusManager {
 	 */
 	public void openUnequipMenu(IAnimateElement ae, Item i);
 
+	public void openDiveIntoDepthsQuestion(IAnimateElement animate, Direction jumpingDir);
+
 	public boolean isDropMenuOpen();
 
 	/**

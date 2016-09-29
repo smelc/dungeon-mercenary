@@ -58,7 +58,7 @@ public final class ForgePanel extends StuffPanel {
 		text.addColoredTextOnNewLine(messages.description(), c);
 		text.addColoredTextOnNewLine(messages.cancel(), c);
 
-		addButtons(text);
+		setButtons(text);
 
 		this.alignments = Utils.uniformArrayList(Align.right, text.size());
 	}

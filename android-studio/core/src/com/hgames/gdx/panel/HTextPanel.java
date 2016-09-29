@@ -17,14 +17,15 @@ import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.Align;
+import com.hgames.gdx.actor.TextActor;
 import com.hgames.gdx.input.ScrollPaneInputListener;
+import com.hgames.shared.Utils;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextPanel;
 import squidpony.squidgrid.gui.gdx.UIUtil;
-import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
 
 /**
  * A panel to display some text using libgdx directly (i.e. without using
@@ -70,24 +71,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
  * 
  * @see ScrollPane
  */
-public class HTextPanel<T extends Color> {
-
-	/**
-	 * The color to use to paint the background (outside buttons) using
-	 * {@link ShapeRenderer}. Or {@code null} to disable background coloring.
-	 */
-	public /* @Nullable */ T backgroundColor;
-
-	/**
-	 * The color of the border around this panel, if any. If set, it'll be
-	 * rendered using {@link ShapeRenderer} and {@link #borderStyle}.
-	 */
-	public /* @Nullable */ T borderColor;
-
-	/** The size of the border, if any */
-	public float borderSize;
-
-	public CornerStyle borderStyle = CornerStyle.ROUNDED;
+public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 
 	/**
 	 * Whether to use 'j' to scroll down, and 'k' to scroll up. Serious
@@ -109,9 +93,6 @@ public class HTextPanel<T extends Color> {
 	 * it is bigger than {@link #scrollPane}.
 	 */
 	protected final Actor textActor;
-
-	/** Do not access directly, use {@link #getRenderer()} */
-	private /* @Nullable */ ShapeRenderer renderer;
 
 	/**
 	 * The text to display MUST be set later on with
@@ -212,7 +193,14 @@ public class HTextPanel<T extends Color> {
 	 * @param batch
 	 */
 	public void drawBorder(Batch batch) {
-		if (borderColor != null && 0 < borderSize) {
+		drawBorder(this, batch);
+	}
+
+	public static <T extends Color> void drawBorder(IPanelWithBorder<T> pwb, Batch batch) {
+		final T borderColor = pwb.getBorderColor();
+		final float borderSize = pwb.getBorderSize();
+		final ScrollPane scrollPane = pwb.getScrollPane();
+		if (borderColor != null && 0 < borderSize && scrollPane != null) {
 			final boolean reset = batch.isDrawing();
 			if (reset)
 				batch.end();
@@ -220,13 +208,13 @@ public class HTextPanel<T extends Color> {
 			if (borderColor.a < 1f)
 				Gdx.gl.glEnable(GL20.GL_BLEND);
 
-			final ShapeRenderer sr = getRenderer();
+			final ShapeRenderer sr = pwb.getRenderer();
 			final Matrix4 m = batch.getTransformMatrix();
 			sr.setTransformMatrix(m);
 			sr.begin(ShapeType.Filled);
 			sr.setColor(borderColor);
 			UIUtil.drawMarginsAround(sr, scrollPane.getX(), scrollPane.getY(), scrollPane.getWidth(),
-					scrollPane.getHeight() - 1, borderSize, borderColor, borderStyle, 1f, 1f);
+					scrollPane.getHeight() - 1, borderSize, borderColor, pwb.getBorderStyle(), 1f, 1f);
 			sr.end();
 
 			if (reset)
@@ -235,25 +223,17 @@ public class HTextPanel<T extends Color> {
 	}
 
 	/**
-	 * @return The text to draw, after applying {@link #present(IColoredString)}
-	 *         and {@link #applyMarkup(IColoredString)}.
+	 * @return The text to draw, after applying
+	 *         {@link #applyMarkup(IColoredString)}.
 	 */
 	public /* @Nullable */ List<String> getTypesetText() {
-		if (text == null)
-			return null;
-		final List<String> result = new ArrayList<>();
-		for (IColoredString<T> line : text) {
-			/* This code must be consistent with #draw in the custom Actor */
-			final IColoredString<T> tmp = present(line);
-			result.add(applyMarkup(tmp));
-		}
-
-		return result;
+		return Utils.applyMarkup(text, markup);
 	}
 
 	/**
 	 * @return The {@link ScrollPane} containing {@link #getTextActor()}.
 	 */
+	@Override
 	public ScrollPane getScrollPane() {
 		return scrollPane;
 	}
@@ -273,11 +253,6 @@ public class HTextPanel<T extends Color> {
 		return font;
 	}
 
-	public void dispose() {
-		if (renderer != null)
-			renderer.dispose();
-	}
-
 	/**
 	 * Callback done to do stuff according to whether y-scrolling is required
 	 * 
@@ -295,17 +270,6 @@ public class HTextPanel<T extends Color> {
 
 	/**
 	 * @param ics
-	 *            Text set when building {@code this}
-	 * @return The text to display to screen. If you wanna
-	 *         {@link squidpony.IColorCenter#filter(IColoredString) filter} your
-	 *         text , do it here.
-	 */
-	protected IColoredString<T> present(IColoredString<T> ics) {
-		return ics;
-	}
-
-	/**
-	 * @param ics
 	 * @return The text obtained after applying {@link #markup}.
 	 */
 	protected String applyMarkup(IColoredString<T> ics) {
@@ -317,15 +281,6 @@ public class HTextPanel<T extends Color> {
 	 */
 	protected ShapeRenderer buildRenderer() {
 		return new ShapeRenderer();
-	}
-
-	/**
-	 * @return The renderer to use.
-	 */
-	protected ShapeRenderer getRenderer() {
-		if (renderer == null)
-			renderer = buildRenderer();
-		return renderer;
 	}
 
 }

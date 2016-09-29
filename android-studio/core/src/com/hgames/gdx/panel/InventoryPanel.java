@@ -72,7 +72,7 @@ public class InventoryPanel extends InGameMenu {
 		 */
 		addUnbindable(game.getKeysInterpretation().getToggleInventory());
 
-		addButtons(buttonTexts);
+		setButtons(buttonTexts);
 
 		final HColorCenter<Color> cc = game.getColorCenter();
 		this.bgColor = cc.getInventoryBackgroundColor();

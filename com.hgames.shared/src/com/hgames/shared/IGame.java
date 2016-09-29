@@ -220,6 +220,7 @@ public interface IGame<T> {
 		public boolean locked = false;
 
 		/** Flag indicating last relevant answer to the 'dive into depths' question */
+		@Deprecated
 		public boolean diveIntoTheDepths = false;
 
 		public SkeletalGame(Scheduler scheduler, /* @Nullable */ Map<IAnimateElement, KillList> saved) {

@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Queue;
@@ -13,6 +14,7 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IMapCell;
 
 import squidpony.panel.IColoredString;
+import squidpony.panel.IMarkup;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.PerlinNoise;
 
@@ -62,40 +64,6 @@ public class Utils {
 	}
 
 	/**
-	 * @param iterable
-	 * @return {@code iterable}'s last element.
-	 * @throws NoSuchElementException
-	 *             If {@code iterable} is empty.
-	 */
-	public static <T> T getLast(Iterable<T> iterable) {
-		if (iterable instanceof List) {
-			/* Let's Avoid an allocation */
-			final List<T> l = (List<T>) iterable;
-			if (l.isEmpty())
-				throw new NoSuchElementException();
-			return l.get(l.size() - 1);
-		} else {
-			T prev = null;
-			for (T t : iterable)
-				prev = t;
-			return prev;
-		}
-	}
-
-	/**
-	 * @param iterator
-	 * @return {@code iterable}'s last element.
-	 * @throws NoSuchElementException
-	 *             If {@code iterable} is empty.
-	 */
-	public static <T> T getLast(Iterator<T> iterator) {
-		T prev = null;
-		while (iterator.hasNext())
-			prev = iterator.next();
-		return prev;
-	}
-
-	/**
 	 * @param it
 	 * @return An approximation of the size of {@code it}.
 	 */
@@ -104,6 +72,69 @@ public class Utils {
 			return ((Collection<?>) it).size();
 		else
 			return 8;
+	}
+
+	public static <T> boolean containsOnly(List<T> l, T elem) {
+		final int sz = l.size();
+		if (l instanceof LinkedList && 4 < sz) {
+			final Iterator<T> it = l.iterator();
+			while (it.hasNext()) {
+				if (it.next() != elem)
+					return false;
+			}
+		} else {
+			for (int i = 0; i < sz; i++) {
+				if (l.get(i) != elem)
+					return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Removes elements from {@code l}, starting at its last index, until
+	 * reaching {@code stopper}.
+	 * 
+	 * @param l
+	 * @param stopper
+	 * @return The number of elements removed.
+	 */
+	public static <T> int removeBackwardsUntil(List<T> l, T stopper) {
+		int lastIdx = l.size() - 1;
+		int rmed = 0;
+		while (0 <= lastIdx) {
+			final T last = l.get(lastIdx);
+			if (last != stopper) {
+				l.remove(lastIdx);
+				lastIdx--;
+				rmed++;
+			} else
+				break;
+		}
+		return rmed;
+	}
+
+	public static <T> int removeAfter(ArrayList<T> l, T stopper) {
+		final int fst = firstIndexNot(l, stopper);
+		int rmed = 0;
+		if (fst < 0)
+			/* Not found */
+			return rmed;
+		while (fst < l.size()) {
+			l.remove(fst);
+			rmed++;
+		}
+		return rmed;
+	}
+
+	public static int firstIndexNot(ArrayList<?> l, Object t) {
+		final int sz = l.size();
+		int i = 0;
+		for (; i < sz; i++) {
+			if (l.get(i) != t)
+				break;
+		}
+		return i == sz ? -1 : i;
 	}
 
 	public static <T> ArrayList<T> newArrayListWithCapacity(int c) {
@@ -254,6 +285,25 @@ public class Utils {
 
 		assert result.length() == ics.length();
 
+		return result;
+	}
+
+	public static <T> /* @Nullable */ List<String> applyMarkup(List<IColoredString<T>> text,
+			IMarkup<T> markup) {
+		if (text == null)
+			return null;
+
+		final int tsz = text.size();
+		final List<String> result = new ArrayList<>(tsz);
+		if (text instanceof LinkedList) {
+			for (IColoredString<T> ics : text)
+				result.add(markup == null ? ics.toString() : ics.presentWithMarkup(markup));
+		} else {
+			for (int i = 0; i < tsz; i++) {
+				final IColoredString<T> ics = text.get(i);
+				result.add(markup == null ? ics.toString() : ics.presentWithMarkup(markup));
+			}
+		}
 		return result;
 	}
 

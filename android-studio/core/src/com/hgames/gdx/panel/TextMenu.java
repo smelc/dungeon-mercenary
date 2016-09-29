@@ -20,6 +20,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.utils.SnapshotArray;
+import com.hgames.gdx.actor.HInMenuButton;
 import com.hgames.shared.Global;
 import com.hgames.shared.SquidLibCandidate;
 import com.hgames.shared.Tags;
@@ -135,26 +136,6 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 		// this.yMarginOffset = font == null ? 0 : font.getDescent();
 	}
 
-	public int addButton(IColoredString<T> ics) {
-		String xpadding = "";
-		if (0 <= xspacePadding) {
-			for (int i = 0; i < xspacePadding; i++)
-				xpadding += " ";
-		}
-		/* else #xspacePadding contains garbage */
-		final IColoredString<T> buf = IColoredString.Impl.create();
-		buf.append(xpadding, null);
-		buf.append(ics);
-		buf.append(xpadding, null);
-		this.buttons.add(buf);
-		return this.buttons.size() - 1;
-	}
-
-	public void addButtons(Iterable<? extends IColoredString<T>> icss) {
-		for (IColoredString<T> ics : icss)
-			addButton(ics);
-	}
-
 	public void setFont(BitmapFont font) {
 		this.font = font;
 	}
@@ -179,33 +160,47 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 			final int fbuttonIndex = buttonIndex;
 			/* This handles creation of bindings */
 			final String text = computeText(buttonIndex, button);
-			final TextButton a = new TextButton(text, new TextButtonStyle(null, null, null, font)) {
+			final TextButton a = new HInMenuButton<T>(button, text,
+					new TextButtonStyle(null, null, null, font), fbuttonIndex) {
+
 				@Override
-				public void draw(Batch batch, float parentAlpha) {
-					final Matrix4 m = batch.getTransformMatrix();
-					batch.end();
-					if (insideButtonBGColor != null) {
-						final ShapeRenderer sr = getRenderer();
-						sr.setTransformMatrix(m);
-						sr.begin(ShapeType.Filled);
-						sr.setColor(insideButtonBGColor);
-						/* Without the +1, there's a one pixel gap O_o */
-						UIUtil.drawRectangle(sr, getX(), getY(), getWidth(), getHeight() + 1,
-								ShapeType.Filled, insideButtonBGColor);
-						sr.end();
-					}
-					{
-						final T marginColor;
-						if (0 < buttonMargin) {
-							if (fbuttonIndex == focusIndex && focusColor != null)
-								marginColor = focusColor;
-							else
-								marginColor = buttonsMarginColor;
-							drawMarginsAroundButton(this, marginColor, m);
-						}
-					}
-					batch.begin();
-					super.draw(batch, parentAlpha);
+				public void recomputeText() {
+					/* Nothing to do */
+				}
+
+				@Override
+				protected T getInsideButtonBGColor() {
+					return TextMenu.this.insideButtonBGColor;
+				}
+
+				@Override
+				protected ShapeRenderer getRenderer() {
+					return TextMenu.this.getRenderer();
+				}
+
+				@Override
+				protected float getButtonMargin() {
+					return TextMenu.this.buttonBorder;
+				}
+
+				@Override
+				protected int getFocusIndex() {
+					return TextMenu.this.focusIndex;
+				}
+
+				@Override
+				protected T getFocusColor() {
+					return TextMenu.this.focusColor;
+				}
+
+				@Override
+				protected T getButtonsMarginColor() {
+					return TextMenu.this.buttonsBorderColor;
+				}
+
+				@Override
+				protected void drawMarginsAroundButton(T marginColor, Matrix4 transformMatrix) {
+					TextMenu.this.drawMarginsAroundButton(this, marginColor, transformMatrix);
 				}
 			};
 			/*
@@ -253,7 +248,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 
 			@Override
 			public boolean keyTyped(InputEvent event, char character) {
-				if (focusColor != null && buttonsMarginColor != null && 0 <= focusIndex) {
+				if (focusColor != null && buttonsBorderColor != null && 0 <= focusIndex) {
 					if (vimShortcuts) {
 						if (character == 'k')
 							handleDirection(UIUtil.YMoveKind.UP);
@@ -280,7 +275,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 			 * @return Whether something was done
 			 */
 			private boolean handleDirection(UIUtil.YMoveKind mk) {
-				if (focusColor != null && buttonsMarginColor != null && 0 <= focusIndex) {
+				if (focusColor != null && buttonsBorderColor != null && 0 <= focusIndex) {
 					int newFocus = -2;
 					switch (mk) {
 					case DOWN:
@@ -314,7 +309,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 								 * happens during stage.act() caused by a move.
 								 * If you do that, well, you're on your own.
 								 */
-								drawMarginsAroundButton(children.items[oldFocus], buttonsMarginColor, null);
+								drawMarginsAroundButton(children.items[oldFocus], buttonsBorderColor, null);
 								drawMarginsAroundButton(children.items[newFocus], focusColor, null);
 								displayChanged();
 								return true;
@@ -334,25 +329,6 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 		});
 
 		doLayout();
-	}
-
-	/**
-	 * This method must be called after {@link #prepare()}.
-	 * 
-	 * @param buttonIndex
-	 *            An index returned by {@link #addButton(IColoredString)}.
-	 * @param listener
-	 *            The listener to add
-	 */
-	public void addListener(int buttonIndex, EventListener listener) {
-		final SnapshotArray<Actor> children = this.group.getChildren();
-		if (children.size <= buttonIndex) {
-			Global.errLog(SquidTags.LAYOUT,
-					getClass().getSimpleName() + ": no such button index: " + buttonIndex);
-			return;
-		}
-		final Actor actor = children.items[buttonIndex];
-		actor.addListener(listener);
 	}
 
 	/**
@@ -459,14 +435,14 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 
 		final int nbb = buttons.size();
 		float requiredHeight = nbb * font.getLineHeight();
-		requiredHeight += buttonMargin * 2 * nbb;
+		requiredHeight += buttonBorder * 2 * nbb;
 
 		final float pad;
 		if (requiredHeight <= height)
 			/* Can display everything */
 			pad = (height - requiredHeight) / (nbb + 1);
 		else
-			pad = (buttonMargin * 2) + paddingWhenScrolling;
+			pad = (buttonBorder * 2) + paddingWhenScrolling;
 
 		group.padTop(pad);
 		group.space(pad);
@@ -479,77 +455,36 @@ public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
 		final ShapeRenderer sr = getRenderer();
 		if (transformMatrix != null)
 			sr.setTransformMatrix(transformMatrix);
-		UIUtil.drawMarginsAround(sr, a.getX(), a.getY(), a.getWidth(), a.getHeight(), buttonMargin, color,
+		UIUtil.drawMarginsAround(sr, a.getX(), a.getY(), a.getWidth(), a.getHeight(), buttonBorder, color,
 				cornerStyle, 1f, 1f);
-	}
-
-	protected boolean canBeShortcut(char c) {
-		final char lc = Character.toLowerCase(c);
-		if (unbindable != null && unbindable.contains(lc))
-			return false;
-		if (vimShortcuts && c == 'k' || c == 'j')
-			return false;
-		return Character.isLetter(lc) || Character.isDigit(lc);
-	}
-
-	/**
-	 * @param prev
-	 *            Whether the previous index must be searched, or the next one.
-	 * @return The index to use, or {@code -1} if not found.
-	 */
-	protected int findFocusIndex(boolean prev) {
-		int current = focusIndex;
-		final int nbb = buttons.size();
-		if (current < 0 || nbb <= current)
-			/* No current index */
-			return -1;
-		current = incrementIndex(current, prev);
-		while (current != focusIndex && 0 <= current && current < nbb) {
-			if (unbindable == null || !unbindable.contains(current))
-				return current;
-			current = incrementIndex(current, prev);
-		}
-		return -1;
-	}
-
-	/**
-	 * @param up
-	 *            Whether the first index must be searched, or the last one.
-	 * @return The index to use, or {@code -1} if not found.
-	 */
-	protected int findFullMoveFocusIndex(boolean up) {
-		final int nbb = buttons.size();
-		if (nbb == 0)
-			return -1;
-		int current = up ? 0 : nbb - 1;
-		final int inc = up ? 1 : -1;
-		while (0 <= current && current < nbb) {
-			if (unbindable == null || !unbindable.contains(current))
-				return current;
-			current += inc;
-		}
-		return -1;
 	}
 
 	protected ShapeRenderer buildRenderer() {
 		return new ShapeRenderer();
 	}
 
+	/**
+	 * This method must be called after {@link #prepare()}.
+	 * 
+	 * @param buttonIndex
+	 * @param listener
+	 *            The listener to add
+	 */
+	private void addListener(int buttonIndex, EventListener listener) {
+		final SnapshotArray<Actor> children = this.group.getChildren();
+		if (children.size <= buttonIndex) {
+			Global.errLog(SquidTags.LAYOUT,
+					getClass().getSimpleName() + ": no such button index: " + buttonIndex);
+			return;
+		}
+		final Actor actor = children.items[buttonIndex];
+		actor.addListener(listener);
+	}
+
 	private ShapeRenderer getRenderer() {
 		if (renderer == null)
 			renderer = buildRenderer();
 		return renderer;
-	}
-
-	/*
-	 * This method handles that arrow keys (hence the button with focus) can
-	 * loop through buttons.
-	 */
-	private int incrementIndex(int i, boolean prev) {
-		if (prev)
-			return i == 0 ? buttons.size() - 1 : i - 1;
-		else
-			return i == buttons.size() - 1 ? 0 : i + 1;
 	}
 
 }

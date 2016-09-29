@@ -103,11 +103,17 @@ public interface IMessages {
 
 	public String cancelThrow();
 
+	public String yes();
+
+	public String no();
+
 	public String activate();
 
 	public String drop();
 
 	public String melt();
+
+	public String diveIntoTheDepthsQuestion();
 
 	public String transmute();
 

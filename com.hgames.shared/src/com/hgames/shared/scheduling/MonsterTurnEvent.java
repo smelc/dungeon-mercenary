@@ -22,10 +22,10 @@ import com.hgames.shared.gridelement.IAnimateElement;
 import com.hgames.shared.gridelement.IAnimateElement.Attributes;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.level.Level;
-import com.hgames.shared.monster.IGuardable;
-import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.AI.AIState;
+import com.hgames.shared.monster.IGuardable;
+import com.hgames.shared.monster.MKind;
 import com.hgames.shared.pool.HPool;
 import com.hgames.shared.team.Team;
 
@@ -48,9 +48,6 @@ import squidpony.squidmath.RNG;
 public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 	public final IAnimateElement monster;
-
-	private Coord initialPosition;
-	private Level<?> initialLevel;
 
 	private boolean unschedule = false;
 
@@ -88,33 +85,17 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	@Override
 	public void run() {
 		// final long start = System.nanoTime();
-		initialPosition = monster.toCoord();
-		initialLevel = monster.getLevel();
+
+		/*
+		 * Can happen if monster was put on a chasm by something else (for
+		 * example by being pushed by a weapon of force)
+		 */
+		if (handlePossibleFall())
+			return;
 
 		run0();
 
-		/* If monster isn't flying and is on a chasm, make him fall */
-
-		final Level<?> finalLevel = monster.getLevel();
-		if (finalLevel != null) {
-			final Coord finalPosition = monster.toCoord();
-			final IMapCell mc = finalLevel.grid.map[finalPosition.x][finalPosition.y];
-			switch (mc.getKind()) {
-			case CHASM:
-				final MKind mk = monster.getMonsterKind();
-				if (!mk.isFlying()) {
-					/* Make him fall */
-					game.extras.fallToNextLevel(monster);
-				}
-				break;
-			case FLOOR:
-				/* Nothing to do */
-				break;
-			case WALL:
-				assert false;
-				break;
-			}
-		}
+		handlePossibleFall();
 
 		// final long end = System.nanoTime();
 		// System.out.println(
@@ -363,33 +344,14 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			/* Do not fall into a chasm if not flying */
 			return false;
 		final TryMoveResult res = game.tryMove(monster, d, null);
-		final Global global = game.getGlobal();
-		assert global != null;
 		switch (res) {
-		case CONSUMED: {
-			final Coord positionNow = monster.toCoord();
-			final Level<?> levelNow = monster.getLevel();
-			for (IAnimateElement player : game.getPlayers(false)) {
-				final Level<?> pLevel = player.getLevel();
-				if (initialLevel != pLevel && levelNow != pLevel)
-					continue;
-				if (pLevel == null)
-					continue;
-				final Boolean visibleByPlayersFOV = pLevel.visibleByPlayersFOV(initialPosition);
-				if (global.omniscient || (visibleByPlayersFOV == null || visibleByPlayersFOV)
-						|| pLevel.visibleByPlayersFOV(positionNow) || player.getAttributes().hasTelepathy()) {
-					game.putMapsForPlayers(true);
-					game.putStatusPanel(player, true, true);
-					break;
-				}
-			}
-			return true;
-		}
-		case NOT_CONSUMED:
-			return false;
 		case UNSCHEDULE_ME:
 			unschedule = true;
+			//$FALL-THROUGH$
+		case NOT_CONSUMED:
 			return false;
+		case CONSUMED:
+			return true;
 		}
 		throw Utils.newUnmatchedISE(res);
 	}
@@ -611,6 +573,36 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		}
+	}
+
+	/**
+	 * If monster isn't flying and is on a chasm, make him fall *
+	 * 
+	 * @return Whether the monster fall
+	 */
+	private boolean handlePossibleFall() {
+		final Level<?> level = monster.getLevel();
+		if (level != null) {
+			final Coord finalPosition = monster.toCoord();
+			final IMapCell mc = level.grid.map[finalPosition.x][finalPosition.y];
+			switch (mc.getKind()) {
+			case CHASM:
+				final MKind mk = monster.getMonsterKind();
+				if (!mk.isFlying()) {
+					/* Make him fall */
+					game.extras.makeMonsterFallToNextLevel(monster);
+					return true;
+				}
+				return false;
+			case FLOOR:
+				return false;
+			case WALL:
+				assert false;
+				return false;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		} else
+			return false;
 	}
 
 	@Override

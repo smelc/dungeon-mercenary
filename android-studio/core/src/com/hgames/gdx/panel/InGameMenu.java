@@ -2,7 +2,6 @@ package com.hgames.gdx.panel;
 
 import java.util.List;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -88,7 +87,12 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 	}
 
 	@Override
-	public void addButtons(List<IColoredString<Color>> text) {
+	public final float getBorderSize() {
+		return borderSize;
+	}
+
+	@Override
+	public void setButtons(List<IColoredString<Color>> text) {
 		if (!text.isEmpty() && focusIndex == -1)
 			/* The first button */
 			focusIndex = getDefaultFocusIndex(text);
@@ -103,7 +107,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 				this.alignments.set(0, Align.left);
 			break;
 		}
-		super.addButtons(text);
+		super.setButtons(text);
 	}
 
 	@Override
@@ -147,7 +151,8 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 
 	@Override
 	protected void contributeShortcut(IColoredString<Color> text, int buttonIndex) {
-		if (buttonIndex == buttons.size() - 1 && text.toString().equals(game.getGlobal().messages.cancel()))
+		if (buttonIndex == buttons.size() - 1 && text.toString().equals(game.getGlobal().messages.cancel())
+				&& unbindable != null)
 			this.unbindable.remove('c');
 
 		super.contributeShortcut(text, buttonIndex);
@@ -156,9 +161,4 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 	protected abstract void cancel();
 
 	protected abstract int getDefaultFocusIndex(List<IColoredString<Color>> text);
-
-	@Override
-	protected void displayChanged() {
-		Gdx.graphics.requestRendering();
-	}
 }

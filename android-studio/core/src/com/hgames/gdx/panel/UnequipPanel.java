@@ -1,6 +1,5 @@
 package com.hgames.gdx.panel;
 
-import java.util.HashSet;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
@@ -67,12 +66,11 @@ public class UnequipPanel extends InGameMenu {
 				text.add(hcc.translate(secondHand.presentInInventory(hcc, msgs)));
 		}
 
-		this.doNotBind = new HashSet<Integer>();
 		/* Do not bind header */
-		this.doNotBind.add(0);
+		addDoNotBind(0);
 		this.focusIndex = 1;
 
-		addButtons(text);
+		setButtons(text);
 	}
 
 	@Override

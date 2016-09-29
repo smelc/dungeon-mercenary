@@ -24,9 +24,11 @@ import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.ItemActionPanel;
 import com.hgames.gdx.panel.TightTextMenu;
 import com.hgames.gdx.panel.UnequipPanel;
+import com.hgames.gdx.panel.textandchoices.DiveIntoTheDepthsQuestionPanel;
 import com.hgames.gdx.screen.GameScreen.ScreenKind;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
+import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.achievements.Achievement;
@@ -205,6 +207,19 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		layoutTextPanel(tp, takeFocus, null);
 	}
 
+	@Override
+	public void openDiveIntoDepthsQuestion(IAnimateElement animate, Direction jumpingDir) {
+		if (panel != null) {
+			Global.errLog(SquidTags.LAYOUT,
+					"Unexpected state: adding a textpanel while there is only already. Recovering by removing the menu already there.");
+			closeAnyMenu();
+		}
+
+		final HPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel(game,
+				game.getSerifFont(SerifFontUser.TEXT_PANEL), animate, jumpingDir);
+		layoutTextPanel(yesOrNo, true, null);
+	}
+
 	public void showSuggestion(ColoredStringList<Color> text) {
 		if (game.extras.isLost()) {
 			Global.log(Tags.MENUS,
@@ -346,6 +361,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		game.stage.setKeyboardFocus(null);
 		game.stage.setScrollFocus(null);
 
+		panel.dispose();
+
 		panel = null;
 	}
 
@@ -365,18 +382,6 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		})));
 		/* Code reading this Action is in ConcreteTextPanel */
 		ctp.getScrollPane().addAction(fadeout);
-
-		// final List<IAnimateElement> players = game.getPlayers(true);
-		// final Direction dominant = LevelUtils.getDominantDirection(players);
-		// final Boolean layout;
-		// if (dominant == Direction.NONE)
-		// layout = null;
-		// else if (dominant.hasLeft())
-		// /* Layout at left */
-		// layout = false;
-		// else
-		// /* Layout at right */
-		// layout = true;
 
 		/*
 		 * 'null': Until I have all 9 directions implemented. Otherwise it looks
@@ -414,7 +419,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	 *            {@code null} for center, {@code true} for {@code left},
 	 *            {@code false} for {@code right}.
 	 */
-	protected void layoutTextPanel(ConcreteTextPanel tp, boolean takeFocus, Boolean centerOrLeftOrRight) {
+	protected void layoutTextPanel(HPanel tp, boolean takeFocus, Boolean centerOrLeftOrRight) {
 		final ScrollPane sp = tp.getScrollPane();
 		panel = tp;
 		Global.logIfDebug(SquidTags.LAYOUT,
@@ -438,15 +443,16 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		final float xpos;
 		{
 			final float xpos_;
+			final float borderSize = tp.getBorderSize();
 			if (centerOrLeftOrRight == null)
 				xpos_ = Math.max(0, center.x - (sp.getWidth() / 2));
 			else if (centerOrLeftOrRight) {
 				/* Left */
-				xpos_ = szm.getMapBottomLeft().x + (tp.borderSize == 0 ? szm.cellWidth : tp.borderSize);
+				xpos_ = szm.getMapBottomLeft().x + (borderSize == 0 ? szm.cellWidth : borderSize);
 			} else {
 				/* Right */
 				xpos_ = (szm.getMapBottomLeft().x + (szm.getVisibleHorizontalCellsOfMap() * szm.cellWidth))
-						- ((tp.borderSize == 0 ? szm.cellWidth : tp.borderSize) + sp.getWidth());
+						- ((borderSize == 0 ? szm.cellWidth : borderSize) + sp.getWidth());
 			}
 			/* Math.max is just a defense */
 			xpos = Math.max(0, xpos_);

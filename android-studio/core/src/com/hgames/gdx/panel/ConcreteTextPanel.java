@@ -1,6 +1,7 @@
 package com.hgames.gdx.panel;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
@@ -47,6 +48,7 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 
 		this.stretchVertically = stretchVertically;
 
+		/* CH: I believe the comment below is erroneous */
 		this.backgroundColor = /* Done with a Texture */ null;
 		this.borderColor = hcc.getActionPanelBorderColor();
 		this.borderSize = cellWidth / 4;
@@ -61,12 +63,17 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 
 	public void init(GDXGame game, List<IColoredString<Color>> text) {
 		final SizeManager szm = game.getSizeManager();
+		super.init(desiredWidth(szm), desiredMaxHeight(szm), stretchVertically, text);
+	}
 
-		final float mapHeight = szm.getVisibleVerticalCellsOfMap() * szm.cellHeight;
-		final float heightMult = szm.wide ? BIG_RATIO : SMALL_RATIO;
-		final float maxHeight = mapHeight * heightMult;
-
-		super.init(desiredWidth(game), maxHeight, stretchVertically, text);
+	@Override
+	/*
+	 * To forbid redefinition. You shouldn't call it, call the method above
+	 * instead.
+	 */
+	public final void init(float width, float maxHeight, boolean stretchVertically,
+			Collection<? extends IColoredString<Color>> text) {
+		super.init(width, maxHeight, stretchVertically, text);
 	}
 
 	@Override
@@ -87,6 +94,11 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 	@Override
 	public Actor getActor() {
 		return scrollPane;
+	}
+
+	@Override
+	public final float getBorderSize() {
+		return borderSize;
 	}
 
 	public void act(HColorCenter<Color> hcc) {
@@ -112,13 +124,17 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 		return scrollPane != null;
 	}
 
-	protected float desiredWidth(GDXGame game) {
-		final SizeManager szm = game.getSizeManager();
+	public static float desiredWidth(SizeManager szm) {
 		final float mapWidth = szm.getVisibleHorizontalCellsOfMap() * szm.cellWidth;
-
 		final float widthMult = szm.wide ? SMALL_RATIO : BIG_RATIO;
-
 		return mapWidth * widthMult;
+	}
+
+	public static float desiredMaxHeight(final SizeManager szm) {
+		final float mapHeight = szm.getVisibleVerticalCellsOfMap() * szm.cellHeight;
+		final float heightMult = szm.wide ? BIG_RATIO : SMALL_RATIO;
+		final float maxHeight = mapHeight * heightMult;
+		return maxHeight;
 	}
 
 	public static void installScrollPaneStyle(HAssetManager ham, ScrollPane scrollPane, int cellWidth,

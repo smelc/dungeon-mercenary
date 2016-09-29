@@ -111,7 +111,7 @@ public final class GameExtras<T> {
 		return killers;
 	}
 
-	public void fallToNextLevel(IAnimateElement animate) {
+	public void makeMonsterFallToNextLevel(IAnimateElement animate) {
 		final Level<?> current = animate.getLevel();
 		if (current == null) {
 			Global.errLog(Tags.GAME, "Element is levelless: " + animate + ". Cannot fall to next level");

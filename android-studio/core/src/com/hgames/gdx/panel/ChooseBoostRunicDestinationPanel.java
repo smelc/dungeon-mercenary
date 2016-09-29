@@ -1,7 +1,6 @@
 package com.hgames.gdx.panel;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -96,11 +95,10 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 
 		text.add(IColoredString.Impl.<Color> create(msgs.cancel(), null));
 
-		this.doNotBind = new HashSet<Integer>();
 		/* Do not bind header */
-		this.doNotBind.add(0);
+		addDoNotBind(0);
 
-		addButtons(text);
+		setButtons(text);
 
 		this.item = item;
 	}

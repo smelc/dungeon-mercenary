@@ -85,7 +85,7 @@ public abstract class AbstractMenuScreen extends AbstractScreen<Color> {
 		};
 		// menu.bgColor = hcc.getDefaultBackgroundColor();
 		final List<IColoredString<Color>> buttonsText = buildButtonsText(global.messages);
-		menu.addButtons(buttonsText);
+		menu.setButtons(buttonsText);
 		{
 			final int cellSize = AbstractMenuScreen.getCellSize(hpb, buttonsText, sizeManager, 0);
 			menu.setMainFont(cellSize);

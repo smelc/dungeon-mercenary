@@ -263,6 +263,16 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String yes() {
+		return "Yes";
+	}
+
+	@Override
+	public String no() {
+		return "No";
+	}
+
+	@Override
 	public String activate() {
 		return "Activate";
 	}
@@ -275,6 +285,11 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String melt() {
 		return "Melt";
+	}
+
+	@Override
+	public String diveIntoTheDepthsQuestion() {
+		return "Are you sure you want to jump into the dark pit? You can't see the bottom…";
 	}
 
 	@Override
@@ -519,7 +534,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String theGhostWandersSilently() {
-		return "A soft breeze passes by, as you see a ghost silently wandering above the chasm.";
+		return "A soft breeze passes by, as you see a ghost silently wandering above the dark pit.";
 	}
 
 	@Override
@@ -1376,7 +1391,7 @@ public class EnglishMessages implements IMessages {
 	public String theFooFallsIntoTheChasm(IAnimateElement animate) {
 		final StringBuilder result = new StringBuilder();
 		final String mkind = presentMonsterKind(animate.getMonsterKind());
-		result.append("The " + mkind + " falls into the depths!");
+		result.append("The " + mkind + " falls into the dark pit!");
 		return result.toString();
 	}
 

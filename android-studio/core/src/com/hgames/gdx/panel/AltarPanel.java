@@ -50,7 +50,7 @@ public final class AltarPanel extends StuffPanel {
 		text.add(IColoredString.Impl.create(messages.description(), c));
 		text.add(IColoredString.Impl.create(messages.cancel(), c));
 
-		addButtons(text);
+		setButtons(text);
 
 		this.alignments = Utils.uniformArrayList(Align.right, text.size());
 	}

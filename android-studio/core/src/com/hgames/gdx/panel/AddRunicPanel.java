@@ -64,7 +64,7 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 		/* Do not bind header */
 		this.doNotBind.add(0);
 
-		addButtons(text);
+		setButtons(text);
 	}
 
 	@Override

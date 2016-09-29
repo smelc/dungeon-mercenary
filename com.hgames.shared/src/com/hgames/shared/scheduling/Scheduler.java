@@ -57,15 +57,12 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	/**
 	 * Play all events before the player's turn.
 	 */
-	public void unsafePlayBeforePlayerTurn() {
-		playBeforePlayerTurn(true);
-	}
+	public void playBeforePlayerTurn() {
+		if (!hasPlayerTurnEvent())
+			return;
 
-	/**
-	 * Play all events before the player's turn.
-	 */
-	public void safePlayBeforePlayerTurn() {
-		playBeforePlayerTurn(false);
+		while (!isPlayerTurnNext())
+			playFirstBatchBeforePlayerTurn();
 	}
 
 	/**
@@ -417,18 +414,6 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		} finally {
 			executing &= false;
 		}
-	}
-
-	private void playBeforePlayerTurn(boolean log) {
-		if (!hasPlayerTurnEvent()) {
-			if (log)
-				Global.errLog(Tags.GAME,
-						"The scheduler has no player turn event, but was requested to run until it reaches it. Not doing it to avoid an infinite loop. This is a very serious bug.");
-			return;
-		}
-
-		while (!isPlayerTurnNext())
-			playFirstBatchBeforePlayerTurn();
 	}
 
 	private boolean hasPlayerTurnEvent() {

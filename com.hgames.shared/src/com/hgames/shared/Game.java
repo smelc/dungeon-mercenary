@@ -211,7 +211,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	@Override
 	public TryMoveResult tryMove(IAnimateElement element, Direction d, MoveOption moption) {
 		if (!toSchedule.contains(element.getLevel())) {
-			/* FIXME CH. This should be an assertion. */
 			Global.errLog(Tags.GAME,
 					"The level (depth " + element
 							.getLevel().depth + ") of the element being scheduled (" + element
@@ -362,7 +361,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				}
 				case STAIR_DOWN:
 				case STAIR_UP:
-					return moveResolutioner.changeLevel_(element, ik == InanimateKind.STAIR_DOWN);
+					return moveResolutioner.changeLevel_(element, ik == InanimateKind.STAIR_DOWN, null, 3);
 				case VANILLA:
 					/* Should not happen, 'if' above should have been entered */
 					return TryMoveResult.NOT_CONSUMED;
@@ -464,13 +463,24 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			return TryMoveResult.NOT_CONSUMED;
 		}
 		case DIVE_INTO_DEPTHS_QUESTION: {
-			/* FIXME Open question panel */
+			if (player) {
+				getMenusManager().openDiveIntoDepthsQuestion(element, d);
+			}
+			return TryMoveResult.NOT_CONSUMED;
 		}
 		case DIVE_INTO_DEPTHS: {
 			/* FIXME CODE ME */
 		}
 		}
 		throw Utils.newUnmatchedISE(imr.getKind());
+	}
+
+	public void jumpToNextLevel(IAnimateElement animate, Coord where) {
+		if (animate.isPlayer()) {
+			moveResolutioner.changeLevel_(animate, true, where, 3);
+			rightAfterPlayerTurn(animate);
+		} else
+			extras.makeMonsterFallToNextLevel(animate);
 	}
 
 	/**

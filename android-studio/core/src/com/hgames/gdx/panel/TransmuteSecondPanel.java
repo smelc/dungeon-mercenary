@@ -64,7 +64,7 @@ public class TransmuteSecondPanel extends StuffPanel {
 		}
 		text.addTextOnNewLine(messages.cancel());
 
-		addButtons(text);
+		setButtons(text);
 	}
 
 	@Override

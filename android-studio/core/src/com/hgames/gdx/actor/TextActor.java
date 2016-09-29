@@ -1,4 +1,4 @@
-package com.hgames.gdx.panel;
+package com.hgames.gdx.actor;
 
 import java.util.List;
 

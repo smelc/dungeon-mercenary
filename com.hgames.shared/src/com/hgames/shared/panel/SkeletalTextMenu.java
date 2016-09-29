@@ -1,10 +1,14 @@
 package com.hgames.shared.panel;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import com.hgames.shared.Utils;
+import com.hgames.shared.mutprimitive.MutableBoolean;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
@@ -15,7 +19,8 @@ import squidpony.panel.IMarkup;
  * @param <T>
  *            The type of color
  */
-public abstract class SkeletalTextMenu<T> {
+/* FIXME CH RENAME ME */
+public class SkeletalTextMenu<T> {
 
 	/**
 	 * The color to use to paint the background (outside buttons). Or
@@ -24,10 +29,10 @@ public abstract class SkeletalTextMenu<T> {
 	public /* @Nullable */ T bgColor;
 
 	/**
-	 * The margin to show around each button, in number of pixels. Do not set a
+	 * The border to show around each button, in number of pixels. Do not set a
 	 * negative value.
 	 */
-	public float buttonMargin;
+	public float buttonBorder;
 
 	/**
 	 * The color to use to paint the background of the inside of buttons, or
@@ -39,7 +44,7 @@ public abstract class SkeletalTextMenu<T> {
 	 * The color for the margin around buttons, or {@code null} to disable
 	 * painting.
 	 */
-	public /* @Nullable */ T buttonsMarginColor;
+	public /* @Nullable */ T buttonsBorderColor;
 
 	/**
 	 * The color to use to highlight shortcuts of buttons. Or {@code null} to
@@ -90,13 +95,18 @@ public abstract class SkeletalTextMenu<T> {
 	 * lowercase) while values are indexes of actors. Or {@code null} if
 	 * shortcuts are disabled.
 	 */
-	protected /* @Nullable */ Map<Character, Integer> shortcuts;
+	public /* @Nullable */ Map<Character, Integer> shortcuts;
 
-	protected final List<IColoredString<T>> buttons;
+	public boolean verticalMenu = true;
 
-	protected final /* @Nullable */ IMarkup<T> markup;
+	/** The inverse of {@link #shortcuts} BUT values aren't lowercase. */
+	protected /* @Nullable */ Map<Integer, Character> stuctrohs;
 
-	protected SkeletalTextMenu(/* @Nullable */ IMarkup<T> markup) {
+	protected List<IColoredString<T>> buttons;
+
+	public final /* @Nullable */ IMarkup<T> markup;
+
+	public SkeletalTextMenu(/* @Nullable */ IMarkup<T> markup) {
 		this.buttons = new ArrayList<>();
 		this.markup = markup;
 	}
@@ -113,4 +123,242 @@ public abstract class SkeletalTextMenu<T> {
 		this.unbindable.add(c);
 	}
 
+	public void setButtons(List<IColoredString<T>> text) {
+		final int sz = text == null ? 0 : text.size();
+		if (sz == 0)
+			return;
+
+		String xpadding = "";
+		if (0 <= xspacePadding) {
+			for (int i = 0; i < xspacePadding; i++)
+				xpadding += " ";
+		}
+
+		final boolean padding = 0 < xpadding.length();
+
+		for (int i = 0; i < sz; i++) {
+			final IColoredString<T> ics = text.get(i);
+			final IColoredString<T> toAdd;
+			if (padding) {
+				final IColoredString<T> buf = IColoredString.Impl.create();
+				buf.append(xpadding, null);
+				buf.append(ics);
+				buf.append(xpadding, null);
+				toAdd = buf;
+			} else
+				toAdd = ics;
+			buttons.add(toAdd);
+		}
+
+		final int bound = buttons.size();
+
+		for (int i = 0; i < bound; i++) {
+			final IColoredString<T> button = buttons.get(i);
+			contributeShortcut(button, i);
+		}
+	}
+
+	/**
+	 * @param ics
+	 * @return The text obtained after applying {@link #markup}.
+	 */
+	public String applyMarkup(IColoredString<T> ics) {
+		return markup == null ? ics.toString() : ics.presentWithMarkup(markup);
+	}
+
+	public List<IColoredString<T>> getButtons() {
+		return buttons;
+	}
+
+	/**
+	 * @param prev
+	 *            Whether the previous index must be searched, or the next one.
+	 * @return The index to use, or {@code -1} if not found.
+	 */
+	public int findFocusIndex(boolean prev) {
+		int current = focusIndex;
+		final int nbb = buttons.size();
+		if (current < 0 || nbb <= current)
+			/* No current index */
+			return -1;
+		current = incrementIndex(current, prev);
+		while (current != focusIndex && 0 <= current && current < nbb) {
+			if (unbindable == null || !unbindable.contains(current))
+				return current;
+			current = incrementIndex(current, prev);
+		}
+		return -1;
+	}
+
+	/**
+	 * @param prev
+	 *            Whether the previous index must be searched, or the next one.
+	 * @param cycle
+	 *            Where to record if the returned index was found by cycling
+	 *            over the list of buttons.
+	 * @return The index to use, or {@code -1} if not found.
+	 */
+	public int findFocusIndex(boolean prev, MutableBoolean cycle) {
+		int current = focusIndex;
+		if (current < 0)
+			/* No current index */
+			return -1;
+		final int nbb = buttons.size();
+		if (nbb <= current)
+			/* No current index */
+			return -1;
+		current = incrementIndex(current, prev, cycle);
+		while (current != focusIndex && 0 <= current && current < nbb) {
+			if ((unbindable == null || !unbindable.contains(current))
+					&& (doNotBind == null || !doNotBind.contains(current)))
+				return current;
+			current = incrementIndex(current, prev, cycle);
+		}
+		return -1;
+	}
+
+	/**
+	 * @param up
+	 *            Whether the first index must be searched, or the last one.
+	 * @return The index to use, or {@code -1} if not found.
+	 */
+	public int findFullMoveFocusIndex(boolean up) {
+		final int nbb = buttons.size();
+		if (nbb == 0)
+			return -1;
+		int current = up ? 0 : nbb - 1;
+		final int inc = up ? 1 : -1;
+		while (0 <= current && current < nbb) {
+			if (unbindable == null || !unbindable.contains(current))
+				return current;
+			current += inc;
+		}
+		return -1;
+	}
+
+	/**
+	 * @param ics
+	 *            Text set when building {@code this}
+	 * @param buttonIndex
+	 *            The index of {@code ics}' corresponding button in
+	 *            {@link #buttons}.
+	 * @return The text to display to screen.
+	 */
+	public IColoredString<T> presentButton(IColoredString<T> ics, int buttonIndex, boolean considerFocus) {
+		final IColoredString<T> in;
+		if (considerFocus && buttonIndex == focusIndex && focusColor != null) {
+			/* Set focus color */
+			in = IColoredString.Impl.create(ics.toString(), focusColor);
+		} else
+			in = ics;
+
+		IColoredString<T> result = in;
+
+		if (shortcuts != null && shortcuts.values().contains(buttonIndex) && shortcutCharacterColor != null) {
+			/* This button has a shortcut, let's show it with a color */
+			final Character character = stuctrohs.get(buttonIndex);
+			final int index = ics.toString().indexOf(character);
+			assert 0 <= index;
+			if (0 <= index) {
+				/* Make a defensive copy */
+				result = IColoredString.Impl.clone(result);
+				result = Utils.setColorAt(result, index, shortcutCharacterColor);
+			}
+			/* else should not happen */
+		}
+
+		return result;
+	}
+
+	protected boolean canBeShortcut(char c) {
+		final char lc = Character.toLowerCase(c);
+		if (unbindable != null && unbindable.contains(lc))
+			return false;
+		if (vimShortcuts && c == 'k' || c == 'j')
+			return false;
+		return Character.isLetter(lc) || Character.isDigit(lc);
+	}
+
+	/**
+	 * @param text
+	 * @param buttonIndex
+	 *            The index of the button for which the text is being built.
+	 */
+	protected void contributeShortcut(IColoredString<T> text, int buttonIndex) {
+		assert 0 <= buttonIndex && buttonIndex < buttons.size();
+		if (shortcutCharacterColor == null || (doNotBind != null && doNotBind.contains(buttonIndex)))
+			/*
+			 * Shortcuts are disabled or no shortcut should be put on this
+			 * button
+			 */
+			return;
+
+		if (shortcuts == null) {
+			shortcuts = new HashMap<>();
+			assert stuctrohs == null;
+			stuctrohs = new HashMap<>();
+		}
+
+		final Set<Character> boundAlready = shortcuts.keySet();
+
+		for (IColoredString.Bucket<T> bucket : text) {
+			final String s = bucket.getText();
+			final int len = s.length();
+			for (int i = 0; i < len; i++) {
+				final char root = s.charAt(i);
+				final char char_ = Character.toLowerCase(root);
+				if (boundAlready.contains(char_))
+					continue;
+				if (!canBeShortcut(char_))
+					continue;
+				if (vimShortcuts && ((verticalMenu && (char_ == 'j' || char_ == 'k'))
+						|| (!verticalMenu && (char_ == 'h' || char_ == 'l'))))
+					continue;
+				if (unbindable != null && (unbindable.contains(char_) || unbindable.contains(root)))
+					continue;
+				/* Can do */
+				shortcuts.put(char_, buttonIndex);
+				stuctrohs.put(buttonIndex, root);
+				return;
+			}
+		}
+
+		/* Could not be bound */
+	}
+
+	/*
+	 * This method handles that arrow keys (hence the button with focus) can
+	 * loop through buttons.
+	 */
+	private int incrementIndex(int i, boolean prev) {
+		if (prev)
+			return i == 0 ? buttons.size() - 1 : i - 1;
+		else
+			return i == buttons.size() - 1 ? 0 : i + 1;
+	}
+
+	/**
+	 * @param cycle
+	 *            Where to record if the returned index was found by cycling
+	 *            over the list of buttons.
+	 */
+	/*
+	 * This method handles that arrow keys (hence the button with focus) can
+	 * loop through buttons.
+	 */
+	private int incrementIndex(int i, boolean prev, MutableBoolean cycle) {
+		if (prev) {
+			if (i == 0) {
+				cycle.b |= true;
+				return buttons.size() - 1;
+			} else
+				return i - 1;
+		} else {
+			if (i == buttons.size() - 1) {
+				cycle.b |= true;
+				return 0;
+			} else
+				return i + 1;
+		}
+	}
 }

@@ -57,7 +57,7 @@ public class DropPanel extends StuffPanel {
 		addUnbindable(game.getKeysInterpretation().getToggleDropPanel());
 		InventoryPanel.addUnbindables(this);
 
-		addButtons(buttonsText);
+		setButtons(buttonsText);
 	}
 
 	@Override

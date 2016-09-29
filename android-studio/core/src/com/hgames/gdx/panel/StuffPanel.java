@@ -20,10 +20,10 @@ public abstract class StuffPanel extends InGameMenu {
 		super(game);
 
 		addDoNotBind(0);
-		this.buttonMargin = 0;
+		this.buttonBorder = 0;
 
 		if (buttonTexts != null)
-			addButtons(buttonTexts);
+			setButtons(buttonTexts);
 	}
 
 	protected StuffPanel(/* @Nullable */ List<? extends IColoredString<? extends IColor>> buttonTexts,

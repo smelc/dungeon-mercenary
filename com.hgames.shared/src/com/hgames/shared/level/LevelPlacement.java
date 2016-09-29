@@ -558,7 +558,7 @@ public class LevelPlacement {
 	 *            The group's size.
 	 * @return Whether a group can be placed around {@code p}.
 	 */
-	private boolean canPlaceGroupAround(Coord p, int nb, boolean waterborn) {
+	private boolean canPlaceGroupAround(Coord p, int nb, boolean waterborn, boolean flying) {
 		final int width = level.rawMap.length;
 		final int height = width == 0 ? 0 : level.rawMap[0].length;
 		int remains = nb;
@@ -571,7 +571,7 @@ public class LevelPlacement {
 			final Coord q = p.translate(dir);
 			if (q.x < 0 || q.y < 0 || width <= q.x || height <= q.y)
 				continue;
-			if (map[q.x][q.y].canPutWalker(waterborn, false))
+			if (map[q.x][q.y].canPutAnimate(waterborn, flying, false))
 				remains--;
 		}
 		return remains == 0;
@@ -655,6 +655,7 @@ public class LevelPlacement {
 			IAnimateElement dangerous, Collection<IAnimateElement> acc) {
 		final MKind mkind = dangerous.getMonsterKind();
 		final boolean waterborn = mkind.isWaterborn();
+		final boolean flying = dangerous.isFlying();
 		/* Place in a room that isn't on the mandatory path */
 		int inspected = 0;
 		for (Rectangle rectangle : stable.getRandomStartIterable(gmap.getRectangleRooms(level.grid.config))) {
@@ -662,7 +663,7 @@ public class LevelPlacement {
 			if (Rectangle.Utils.containsAny(rectangle, gmap.pathBetweenStairs))
 				/* Room is on mandatory path. Skip it. */
 				continue;
-			if (!canPlaceWalkersIn(1, Rectangle.Utils.cellsList(rectangle), waterborn))
+			if (!canPlaceWalkersIn(1, Rectangle.Utils.cellsList(rectangle), waterborn, flying))
 				continue;
 			/* Let's do it */
 			final Collection<IAnimateElement> monsters = new ArrayList<>(1);
@@ -701,6 +702,7 @@ public class LevelPlacement {
 		final Set<IAnimateElement> members = group_.getMembers();
 		final MKind mkind = monster.getMonsterKind();
 		final boolean waterborn = mkind.isWaterborn();
+		final boolean flying = monster.isFlying();
 
 		final boolean bustCampQuest = false;
 		/* FIXME CH Until fire is ready */
@@ -724,12 +726,12 @@ public class LevelPlacement {
 				return true;
 		}
 
-		if (!level.grid.map[candidate.x][candidate.y].canPutWalker(waterborn, false))
+		if (!level.grid.map[candidate.x][candidate.y].canPutAnimate(waterborn, flying, false))
 			/* Cannot place 'candidate' */
 			return false;
 
 		final int nbToPlaceAround = members.size() - 1;
-		if (!canPlaceGroupAround(candidate, nbToPlaceAround, waterborn))
+		if (!canPlaceGroupAround(candidate, nbToPlaceAround, waterborn, flying))
 			/* Cannot place group around */
 			return false;
 
@@ -754,7 +756,7 @@ public class LevelPlacement {
 				continue;
 			}
 			final Coord q = gi.next();
-			if (level.grid.map[q.x][q.y].canPutWalker(waterborn, false)) {
+			if (level.grid.map[q.x][q.y].canPutAnimate(waterborn, flying, false)) {
 				level.setWalkerOrEngraved(level.grid, q, member, false, false);
 				final boolean added_ = result.add(member);
 				assert added_ : "Monster got placed twice";
@@ -785,7 +787,13 @@ public class LevelPlacement {
 		final int nbMonsters = members.size();
 		if (nbMonsters == 0)
 			return false;
-		final boolean waterborn = members.iterator().next().getMonsterKind().isWaterborn();
+		final boolean waterborn;
+		final boolean flying;
+		{
+			final IAnimateElement fst = members.iterator().next();
+			waterborn = fst.getMonsterKind().isWaterborn();
+			flying = fst.isFlying();
+		}
 		/* Let's do a camp */
 		for (Rectangle rectangle : stable.getRandomStartIterable(gmap.getRectangleRooms(level.grid.config))) {
 			/* *2 to be able to place monsters not packed */
@@ -794,7 +802,7 @@ public class LevelPlacement {
 				/* Too small */
 				continue;
 			final List<Coord> cells = Rectangle.Utils.cellsList(rectangle);
-			if (!canPlaceWalkersIn(nbMonsters, cells, waterborn) || !canPutFire(cells))
+			if (!canPlaceWalkersIn(nbMonsters, cells, waterborn, flying) || !canPutFire(cells))
 				continue;
 			final List<Coord> shuffle = stable.shuffle(cells);
 			final Coord center = Rectangle.Utils.center(rectangle);
@@ -877,7 +885,7 @@ public class LevelPlacement {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
 				/* Valid cast, because grass cannot be on a wall */
 				final IMapCell.Floor s = (IMapCell.Floor) level.grid.map[c.x][c.y];
-				if (s.canPutWalker(false, true)) {
+				if (s.canPutAnimate(false, false, true)) {
 					final IAnimateElement fresh = mf.createMonster(MKind.SKELETON);
 					/*
 					 * It is important to place a living monster, because
@@ -938,7 +946,7 @@ public class LevelPlacement {
 		return nbMonsters == 0 || 0 < nbm;
 	}
 
-	private boolean canPlaceWalkersIn(int nb, List<Coord> cells, boolean waterborn) {
+	private boolean canPlaceWalkersIn(int nb, List<Coord> cells, boolean waterborn, boolean flying) {
 		final int csz = cells.size();
 		if (csz < nb)
 			/* Allocation less quick check */
@@ -949,7 +957,7 @@ public class LevelPlacement {
 			final Coord next = cells.get(i);
 			if (!DungeonUtility.inLevel(level.rawMap, next))
 				continue;
-			if (map[next.x][next.y].canPutWalker(waterborn, false))
+			if (map[next.x][next.y].canPutAnimate(waterborn, flying, false))
 				remains--;
 		}
 		return remains == 0;
@@ -968,7 +976,7 @@ public class LevelPlacement {
 				//$FALL-THROUGH$
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
-				if (stack.canPutWalker(false, false))
+				if (stack.canPutAnimate(false, flying, false))
 					return true;
 				continue;
 			case WALL:
@@ -1001,8 +1009,9 @@ public class LevelPlacement {
 		while (monsters.hasNext() && possibles.hasNext()) {
 			final IAnimateElement monster = monsters.next();
 			final boolean waterborn = monster.getMonsterKind().isWaterborn();
+			final boolean flying = monster.isFlying();
 			final Coord c = possibles.next();
-			if (level.grid.map[c.x][c.y].canPutWalker(waterborn, false)) {
+			if (level.grid.map[c.x][c.y].canPutAnimate(waterborn, flying, false)) {
 				level.setWalkerOrEngraved(level.grid, c, monster, false, false);
 				acc.add(monster);
 			}
@@ -1129,6 +1138,7 @@ public class LevelPlacement {
 
 			final MKind monsterKind = monster.getMonsterKind();
 			final boolean waterborn = monsterKind.isWaterborn();
+			final boolean flying = monster.isFlying();
 			final boolean recordZone;
 			/* Possible zones where to put the monster, or null if none */
 			if (waterborn) {
@@ -1161,7 +1171,7 @@ public class LevelPlacement {
 				final List<Coord> cells = zone.getAll();
 				for (Coord p : stable.getRandomStartIterable(cells)) {
 					final IMapCell sge = level.grid.map[p.x][p.y];
-					if (!sge.canPutWalker(waterborn, false))
+					if (!sge.canPutAnimate(waterborn, flying, false))
 						continue;
 
 					if (level.start != null && level.start.distance(p) <= sightDistance)

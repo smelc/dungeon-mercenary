@@ -1,5 +1,6 @@
 package com.hgames.shared;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ import com.hgames.shared.persistent.Save;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.Radius;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
@@ -41,15 +43,32 @@ class MoveResolutioner<T> {
 		this.toAddToNewDepth = available == null ? new HashMap<Integer, List<IAnimateElement>>() : available;
 	}
 
-	TryMoveResult changeLevel_(IAnimateElement element, boolean down) {
+	/**
+	 * @param where
+	 *            Where to (try to) set {@code element} in the new level or null
+	 *            to use the destination level's stair
+	 * @param radiusFallback
+	 *            Anything > 0 to try setting the element in a radius around the
+	 *            location where it is initially tried to be added.
+	 */
+	TryMoveResult changeLevel_(IAnimateElement element, boolean down, /* @Nullable */ Coord where,
+			int radiusFallback) {
 		final Global global = game.getGlobal();
 		final boolean player = element.isPlayer();
+		/* Location in current level */
+		final Coord c = element.toCoord();
+		final Collection<Coord> alts;
+		final Coord center = where == null ? c : where;
+		if (radiusFallback <= 0)
+			alts = Directions.neighbors(center, player ? Direction.CARDINALS : Direction.OUTWARDS, null);
+		else
+			alts = Radius.SPHERE.pointsInside(center, radiusFallback, true, radiusFallback, radiusFallback);
 		if (player) {
 			final Level<?> novel = changeLevel(down, element);
 			/* This call updates element's position */
 			/* Should be coherent with changeLevel0 */
 			final boolean put = novel.addAnimateElementAtOrFallback(element, down ? novel.start : novel.exit,
-					global.detailRNG, Direction.CARDINALS, false);
+					global.detailRNG, alts, false);
 			if (!put)
 				/* Should not happen, coz checked in changeLevel0 */
 				throw new IllegalStateException("Cannot place player: " + element + " in new level.");
@@ -68,10 +87,8 @@ class MoveResolutioner<T> {
 						"Unexpected state: monster " + element + " is trying to get to an uncreated level!");
 				return TryMoveResult.NOT_CONSUMED;
 			}
-			/* Location in current level */
-			final Coord c = element.toCoord();
 			final boolean put = dest.addAnimateElementAtOrFallback(element, down ? dest.start : dest.exit,
-					global.detailRNG, Direction.OUTWARDS, false);
+					global.detailRNG, alts, false);
 			if (put) {
 				assert element.getLevel() == dest;
 				/*

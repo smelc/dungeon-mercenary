@@ -53,7 +53,7 @@ public final class ItemActionPanel extends StuffPanel {
 		final Pair<List<IColoredString<Color>>, Pair<Boolean, Boolean>> pp = getButtonsTextFor(game, player,
 				item);
 
-		addButtons(pp.fst);
+		setButtons(pp.fst);
 
 		this.alignments = Utils.uniformArrayList(Align.right, pp.fst.size());
 

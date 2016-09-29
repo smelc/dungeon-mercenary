@@ -68,7 +68,6 @@ import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.CannotMoveBarrelMoveResolution;
 import com.hgames.shared.move.ContentLessMoveResolution;
-import com.hgames.shared.move.DiveIntoDepthsMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.team.Team;
@@ -501,6 +500,28 @@ public class Level<T> implements Serializable {
 
 	/**
 	 * @param alts
+	 *            The allowed coords besides {@code c}, before using the
+	 *            fallback.
+	 * @param dry
+	 *            {@code true} if this call should just check conditions.
+	 */
+	public boolean addAnimateElementAtOrFallback(IAnimateElement ae, Coord c, RNG detail,
+			/* @Nullable */ Collection<? extends Coord> alts, boolean dry) {
+		boolean put = addAnimateElementAt(ae, c, null, dry);
+		if (!put && alts != null) {
+			for (Coord alt : alts) {
+				put |= addAnimateElementAt(ae, alt, null, dry);
+				if (put)
+					break;
+			}
+		}
+		if (!put)
+			put |= addAnimateElementAtRandomLocation(ae, detail, dry);
+		return put;
+	}
+
+	/**
+	 * @param alts
 	 *            The allowed directions around {@code c}, before using the
 	 *            fallback.
 	 * @param dry
@@ -508,11 +529,10 @@ public class Level<T> implements Serializable {
 	 */
 	public boolean addAnimateElementAtOrFallback(IAnimateElement ae, Coord c, RNG detail, Direction[] alts,
 			boolean dry) {
-		final Boolean put = addAnimateElementAt(ae, c, alts, dry);
-		if (put != null && put)
-			return put;
-		else
-			return addAnimateElementAtRandomLocation(ae, detail, dry);
+		boolean put = addAnimateElementAt(ae, c, alts, dry);
+		if (!put)
+			put |= addAnimateElementAtRandomLocation(ae, detail, dry);
+		return put;
 	}
 
 	/**
@@ -534,7 +554,8 @@ public class Level<T> implements Serializable {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAt(IAnimateElement ae, Coord c, Direction[] alts, boolean dry) {
+	public boolean addAnimateElementAt(IAnimateElement ae, Coord c, /* @Nullable */ Direction[] alts,
+			boolean dry) {
 		/* Try 'c' exactly */
 		if (addWalkerAt(ae, c, dry))
 			return true;
@@ -542,8 +563,7 @@ public class Level<T> implements Serializable {
 		/* Try a cell close to 'c' */
 		if (alts != null) {
 			for (Direction alt : alts) {
-				final Coord d = c.translate(alt);
-				if (addWalkerAt(ae, d, dry))
+				if (alt != null && addWalkerAt(ae, c.translate(alt), dry))
 					return true;
 			}
 		}
@@ -687,30 +707,56 @@ public class Level<T> implements Serializable {
 
 		boolean impossibleDiagonal = false;
 
+		/*
+		 * If this list contains only CHASM blockers, and a dash is done, and
+		 * ends up on solid ground, then the blockers are ignored. That's what
+		 * allows to dash above a chasm.
+		 */
+		final ArrayList<MoveBlocker> blockersBuf = extras.getBlockersBuf();
+
 		final Coord src = e.toCoord();
 		int done = 0;
 		Coord dest = src;
 		IMapCell blocker = null;
-		while (done < dashd) {
+		loop: while (done < dashd) {
 			final Coord next = dest.translate(d);
 			final IMapCell sge = grid.map[next.x][next.y];
-			if (!Grids.isInGrid(rawMap, next.x, next.y) || isMoveBlocking(sge, moption)) {
+			if (!Grids.isInGrid(rawMap, next.x, next.y)) {
 				blocker = sge;
+				blockersBuf.add(MoveBlocker.OTHER);
 				break;
 			}
-			if (d.isDiagonal()) {
-				final Direction diagBlocker = grid.isDiagonalMoveStaticallyPossible(dest.x, dest.y, d);
-				if (diagBlocker != null) {
-					impossibleDiagonal = true;
-					final Coord cblocker = dest.translate(diagBlocker);
-					blocker = grid.map[cblocker.x][cblocker.y];
-					break;
+
+			final MoveBlocker mb = isMoveBlocking(e, sge, moption);
+			switch (mb) {
+			case OTHER:
+				blocker = sge;
+				blockersBuf.add(MoveBlocker.OTHER);
+				break loop;
+			case CHASM:
+				blocker = sge;
+				//$FALL-THROUGH$
+			case NONE:
+				if (d.isDiagonal()) {
+					final Direction diagBlocker = grid.isDiagonalMoveStaticallyPossible(dest.x, dest.y, d);
+					if (diagBlocker != null) {
+						impossibleDiagonal = true;
+						final Coord cblocker = dest.translate(diagBlocker);
+						blocker = grid.map[cblocker.x][cblocker.y];
+						blockersBuf.add(MoveBlocker.OTHER);
+						break loop;
+					}
 				}
+				/* No blocker: continue loop */
+				dest = next;
+				done++;
+				blockersBuf.add(mb == MoveBlocker.CHASM ? mb : MoveBlocker.NONE);
+				continue;
 			}
-			/* Continue */
-			dest = next;
-			done++;
+			throw Utils.newUnmatchedISE(mb);
 		}
+
+		assert blocker == null || !blockersBuf.isEmpty();
 
 		/*
 		 * It can be a dash even if done==1, in case you dash into a wall with
@@ -719,14 +765,50 @@ public class Level<T> implements Serializable {
 		 * below.
 		 */
 
-		if (1 < done) {
+		boolean dashAnim = 1 < done;
+
+		if (blocker != null) {
+			final int bbsz = blockersBuf.size();
+			if (2 <= bbsz && blockersBuf.get(0) == MoveBlocker.CHASM) {
+				int rmed = Utils.removeAfter(blockersBuf, MoveBlocker.CHASM);
+				if (0 < rmed) {
+					final Direction opposite = d.opposite();
+					while (1 < rmed) {
+						dest = dest.translate(opposite);
+						rmed--;
+					}
+					switch (grid.map[dest.x][dest.y].getKind()) {
+					case FLOOR:
+						if (isMoveBlocking(e, grid.map[dest.x][dest.y], moption) == MoveBlocker.NONE) {
+							/*
+							 * First blockers are chasms, and a floor cell is
+							 * reachable: can dash above chasm.
+							 */
+							blocker = null;
+							dashAnim = true;
+						}
+						break;
+					case CHASM:
+					case WALL:
+						dashAnim &= false;
+						assert false;
+						break;
+					}
+				} else
+					dashAnim &= false;
+			} else
+				dashAnim &= false;
+		}
+
+		if (dashAnim) {
 			assert dash;
 			final Coord last = dest.translate(d.opposite());
 			e.getAttributes().addTemporaryEffect(TemporaryEffectKind.DASH_COOLDOWN, -1);
 			game.addAnimation(new IAnimation.Force(this, -1f, null, src, last, false));
 		}
 
-		if (blocker == null) {
+		if (blocker == null || (Utils.containsOnly(blockersBuf, MoveBlocker.CHASM)
+				&& isMoveBlocking(e, grid.map[dest.x][dest.y], moption) == MoveBlocker.NONE)) {
 			/* You pickup the destination's item (if any) */
 			ItemOrTrap picked = null;
 			final IMapCell mc = grid.map[dest.x][dest.y];
@@ -762,16 +844,8 @@ public class Level<T> implements Serializable {
 				if (e.isFlying()) {
 					return new CanGoMoveResolution(null, dest, false);
 				} else {
-					if (player) {
-						if (game.diveIntoTheDepths) {
-							/* Clear */
-							game.diveIntoTheDepths = false;
-							return new DiveIntoDepthsMoveResolution(dest);
-						} else {
-							return ContentLessMoveResolution.DIVE_INTO_DEPTHS_QUESTION;
-						}
-					} else
-						return ContentLessMoveResolution.CANNOT_GO;
+					return player ? ContentLessMoveResolution.DIVE_INTO_DEPTHS_QUESTION
+							: ContentLessMoveResolution.CANNOT_GO;
 				}
 			} else {
 				/* A regular attack */
@@ -832,24 +906,36 @@ public class Level<T> implements Serializable {
 		throw Utils.newUnmatchedISE(blocker.getKind());
 	}
 
-	private boolean isMoveBlocking(IMapCell sge, /* @Nullable */ MoveOption moption) {
+	/**
+	 * @author smelC
+	 */
+	public static enum MoveBlocker {
+		NONE, CHASM, OTHER;
+	}
+
+	private MoveBlocker isMoveBlocking(IAnimateElement goer, IMapCell sge,
+			/* @Nullable */ MoveOption moption) {
 		/* Code must be coherent with 'canGo' */
 		switch (sge.getKind()) {
 		case CHASM:
 			final IMapCell.Chasm chasm = (IMapCell.Chasm) sge;
-			return chasm.getWalker() != null;
+			if (!goer.isFlying())
+				return MoveBlocker.CHASM;
+			if (chasm.getWalker() != null)
+				return MoveBlocker.OTHER;
+			return MoveBlocker.NONE;
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			if (stack.getWalker() != null)
-				return true;
+				return MoveBlocker.OTHER;
 			final IDoorStatus ids = stack.getDoorStatus();
 			if (ids != null && ids.requiresKey())
-				return true;
+				return MoveBlocker.OTHER;
 			if (stack.getBarrelKind() != null && (moption == null || !moption.pullOrPush))
-				return true;
-			return false;
+				return MoveBlocker.OTHER;
+			return MoveBlocker.NONE;
 		case WALL:
-			return true;
+			return MoveBlocker.OTHER;
 		}
 		throw Utils.newUnmatchedISE(sge.getKind());
 	}
@@ -1921,7 +2007,7 @@ public class Level<T> implements Serializable {
 		if (width <= c.x || height <= c.y)
 			return false;
 
-		if (map[c.x][c.y].canPutWalker(ae.getMonsterKind().isWaterborn(), false)) {
+		if (map[c.x][c.y].canPutAnimate(ae.getMonsterKind().isWaterborn(), ae.isFlying(), false)) {
 			setWalkerOrEngraved(grid, c, ae, false, dry);
 			if (!ae.isPlayer())
 				monsters.add(ae);
@@ -1933,7 +2019,7 @@ public class Level<T> implements Serializable {
 	/**
 	 * Prefer calling {@link #addWalkerAt(IAnimateElement, Coord, boolean)} if
 	 * {@code this} isn't initializing. You should very likely call
-	 * {@link IMapCell#canPutWalker(boolean, boolean)} beforehand.
+	 * {@link IMapCell#canPutAnimate(boolean, boolean, boolean)} beforehand.
 	 * 
 	 * <p>
 	 * It is the caller's responsibility to fill {@link #monsters}.

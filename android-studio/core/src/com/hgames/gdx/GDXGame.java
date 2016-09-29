@@ -27,10 +27,8 @@ import com.hgames.gdx.actor.HButton;
 import com.hgames.gdx.input.GameGestureListener;
 import com.hgames.gdx.input.HInputListener;
 import com.hgames.gdx.input.MapInputListener;
-import com.hgames.gdx.panel.HTextPanel;
 import com.hgames.gdx.panel.PermanentInventoryPanel;
 import com.hgames.gdx.panel.StatusPanel;
-import com.hgames.gdx.panel.TightTextMenu;
 import com.hgames.gdx.screen.GameScreen;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
@@ -238,15 +236,8 @@ public final class GDXGame extends Game<Color> {
 
 		stage.draw();
 
-		if (menus.panel != null) {
-			if (menus.panel instanceof HTextPanel<?>)
-				((HTextPanel<?>) menus.panel).drawBorder(stage.getBatch());
-			else if (menus.panel instanceof TightTextMenu<?>) {
-				((TightTextMenu<?>) menus.panel).drawBorder(stage.getBatch());
-			} else
-				Global.errLog(Tags.MENUS, "Unrecognized type in GDXGame::render(float): "
-						+ menus.panel.getClass().getSimpleName());
-		}
+		if (menus.panel != null)
+			menus.panel.drawBorder(stage.getBatch());
 
 		putMarginsWithinStage();
 	}
@@ -369,7 +360,7 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public void playUntilPlayerTurn(IAnimateElement player) {
 		if (!scheduler.isPlayerTurnNext())
-			scheduler.unsafePlayBeforePlayerTurn();
+			scheduler.playBeforePlayerTurn();
 		assert scheduler.isPlayerTurnNext();
 		ppt.doIt(player);
 		assert scheduler.isPlayerTurnNext();
