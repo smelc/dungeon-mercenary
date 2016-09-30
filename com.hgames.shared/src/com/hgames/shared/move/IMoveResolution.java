@@ -51,9 +51,7 @@ public interface IMoveResolution {
 		/** If a pull/push was requested, but it is impossible */
 		CANNOT_MOVE_BARREL,
 		/** If the 'dive into depths' question must be asked */
-		DIVE_INTO_DEPTHS_QUESTION,
-		/** If the player chose 'dive into depths' */
-		DIVE_INTO_DEPTHS;
+		DIVE_INTO_DEPTHS_QUESTION;
 	}
 
 }

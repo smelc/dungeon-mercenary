@@ -28,7 +28,7 @@ public interface InRightPartElement {
 	public static enum RightPartKind {
 		/** The kind identifying {@link Altar} */
 		ALTAR,
-		/** The kind identifying {@link IAnimateElement} */
+		/** The kind identifying {@link IAnimate} */
 		ANIMATE_ELEMENT,
 		/** The kind identifying {@link BarrelRPE} */
 		BARREL,

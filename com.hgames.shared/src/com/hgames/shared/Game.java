@@ -117,8 +117,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		this.ac = gi.ac;
 		this.ppt = new PrePlayerTurn<T>(this);
 		this.extras = new GameExtras<T>(this, save == null ? 0 : save.score,
-				save == null || save.killers == null ? new HashMap<IAnimate, IAttacker>()
-						: save.killers);
+				save == null || save.killers == null ? new HashMap<IAnimate, IAttacker>() : save.killers);
 		this.moveResolutioner = new MoveResolutioner<T>(this, save);
 
 		if (gi.global == null || gi.icf == null || gi.lg == null)
@@ -467,9 +466,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				getMenusManager().openDiveIntoDepthsQuestion(element, d);
 			}
 			return TryMoveResult.NOT_CONSUMED;
-		}
-		case DIVE_INTO_DEPTHS: {
-			/* FIXME CODE ME */
 		}
 		}
 		throw Utils.newUnmatchedISE(imr.getKind());
