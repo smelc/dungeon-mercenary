@@ -96,8 +96,8 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 		final IMapCell sge = level.grid.map[engravedLocation.x][engravedLocation.y];
 		switch (sge.getKind()) {
 		case FLOOR:
-			final IMapCell.Floor stack = (IMapCell.Floor) sge;
-			final IAnimate below = stack.getBelowFloor();
+			final IMapCell.Floor floor = (IMapCell.Floor) sge;
+			final IAnimate below = floor.getBelowFloor();
 			if (below == null || below.isDead())
 				/* Cannot do */
 				return;
@@ -116,7 +116,7 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 				/* Could not place the monster */
 				return;
 			/* Remove element from underground */
-			level.grid.set(engravedLocation.x, engravedLocation.y, stack.remove(false, false, true));
+			floor.remove(false, false, true);
 			/* Schedule the monster */
 			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, below));
 			/* Let's tell the player the raise of the monster, if he saws it */

@@ -20,7 +20,7 @@ import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
-import com.hgames.shared.gridelement.IInanimate.ChestState;
+import com.hgames.shared.gridelement.OnWall.ChestState;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.BarrelKind;
@@ -50,9 +50,9 @@ public interface IMapCell extends Serializable {
 	 *            Whether the animate is going to be put "below"
 	 * @param flying
 	 *            Whether the animate is flying now
-	 * @return Whether this cell is eligible to receive an
-	 *         {@link IAnimate}. If {@code true}, guarantees this isn't a
-	 *         wall (among other things, see implem).
+	 * @return Whether this cell is eligible to receive an {@link IAnimate}. If
+	 *         {@code true}, guarantees this isn't a wall (among other things,
+	 *         see implem).
 	 */
 	public boolean canPutAnimate(boolean waterborn, boolean flying, boolean engraved);
 
@@ -64,7 +64,7 @@ public interface IMapCell extends Serializable {
 	 * 
 	 * @return All elements at this cell.
 	 */
-	public Collection<IGridElement> getAllGridElements();
+	public Collection<IAnimate> getAllAnimates();
 
 	public boolean seenByPlayer();
 
@@ -168,6 +168,32 @@ public interface IMapCell extends Serializable {
 			this.seenByPlayer |= true;
 			return result;
 		}
+
+		/**
+		 * @param map
+		 * @param x
+		 *            Where {@code this} is.
+		 * @param y
+		 *            Where {@code this} is.
+		 * @param config
+		 *            How to interpret {@code map}'s symbols.
+		 * @param rmss
+		 * @return Whether {@code this} is adjacent to a cell whose type is in
+		 *         {@code rmss}.
+		 */
+		public final boolean isAdjacentTo(char[][] map, int x, int y, IGridConfiguration config,
+				EnumSet<RawMapSymbol> rmss) {
+			final int width = map.length;
+			final int height = width == 0 ? 0 : map[0].length;
+			for (Direction d : Direction.values()) {
+				final int adjacentx = x + d.deltaX;
+				final int adjacenty = y + d.deltaY;
+				if (0 <= adjacentx && adjacentx < width && 0 <= adjacenty && adjacenty < height
+						&& rmss.contains(config.interpret(map[adjacentx][adjacenty])))
+					return true;
+			}
+			return false;
+		}
 	}
 
 	/**
@@ -175,7 +201,7 @@ public interface IMapCell extends Serializable {
 	 */
 	abstract class ChasmOrFloor extends Skeleton {
 
-		protected final/* @Nullable */IAnimate walker;
+		protected /* @Nullable */IAnimate walker;
 
 		private static final long serialVersionUID = -4117234751314617417L;
 
@@ -198,21 +224,20 @@ public interface IMapCell extends Serializable {
 		 *            An element on {@code this}
 		 * @param kill
 		 *            {@code true} if {@code ae} is being killed.
-		 * @return The variant of {@code this}.
 		 */
-		public abstract IMapCell.ChasmOrFloor remove(IAnimate ae, boolean kill);
+		public abstract void remove(IAnimate ae, boolean kill);
 
-		public abstract IMapCell.ChasmOrFloor removeWalker();
+		public abstract void removeWalker();
 
-		public abstract IMapCell.ChasmOrFloor addWalker(IAnimate srcWalker);
+		public abstract void addWalker(IAnimate srcWalker);
 
 		/**
 		 * Callback done when an animate element stepped on this cell.
 		 */
 		public abstract void stepedOn();
 
-		/** @return Either an IGridElement or an ItemOrTrap */
-		public abstract Object toDraw(Item phantom);
+		/** Please avoid calling this method */
+		public abstract AnimateOrItemOrTrap toDraw(Item phantom);
 
 	}
 
@@ -226,8 +251,8 @@ public interface IMapCell extends Serializable {
 
 		protected /* @Nullable */ FireStatus fireStatus;
 
-		protected final/* @Nullable */ItemOrTrap onFloor;
-		protected final/* @Nullable */IAnimate below;
+		protected /* @Nullable */ItemOrTrap onFloor;
+		protected /* @Nullable */IAnimate below;
 
 		private /* @Nullable */StackTerrain lop;
 
@@ -297,8 +322,8 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public Collection<IGridElement> getAllGridElements() {
-			final List<IGridElement> result = new ArrayList<IGridElement>(getNbElements());
+		public Collection<IAnimate> getAllAnimates() {
+			final List<IAnimate> result = new ArrayList<IAnimate>();
 			if (walker != null)
 				result.add(walker);
 			if (below != null)
@@ -347,60 +372,28 @@ public interface IMapCell extends Serializable {
 			throw Utils.newUnmatchedISE(getTerrainKind());
 		}
 
-		/**
-		 * @param walker
-		 * @param onFloor
-		 * @param below
-		 * @return A variant of {@code this} where stuff has been added.
-		 */
-		public IMapCell.Floor add(IAnimate walker, ItemOrTrap onFloor, IAnimate below) {
-			final IAnimate w;
-			final ItemOrTrap o;
-			final IAnimate b;
+		public void add(IAnimate walker, ItemOrTrap onFloor, IAnimate below) {
+			if (this.walker != null && walker != null)
+				Global.errLog(Tags.GAME, "Cannot place two walkers on a single location. Ignoring new one");
+			else
+				this.walker = walker;
 
-			if (walker == null)
-				/* No change */
-				w = this.walker;
-			else {
-				if (this.walker != null)
-					throw new IllegalStateException("Cannot place two walkers on a single location");
-				/* Change */
-				w = walker;
-			}
+			if (this.onFloor != null && onFloor != null)
+				Global.errLog(Tags.GAME,
+						"Cannot place two item/traps on a single location. Ignoring new one");
+			else
+				this.onFloor = onFloor;
 
-			if (onFloor == null)
-				/* No change */
-				o = this.onFloor;
-			else {
-				if (this.onFloor != null)
-					throw new IllegalStateException(
-							"Cannot place two elements on the floor on a single location");
-				/* Change */
-				o = onFloor;
-			}
-
-			if (below == null)
-				/* No change */
-				b = this.below;
-			else {
-				if (this.below != null)
-					throw new IllegalStateException(
-							"Cannot place two elements at 'below' on a single location");
-				/* Change */
-				b = below;
-			}
-
-			final IMapCell.Floor result = new Floor(w, o, b, lop, doorStatus, fireStatus);
-			/* Copy content */
-			result.seenByPlayer |= seenByPlayer;
-			result.setBloodSpatterLevel(bloodSpatter);
-			result.setBarrelKind(barrelKind);
-			return result;
+			if (this.below != null && below != null)
+				Global.errLog(Tags.GAME,
+						"Cannot place two animates on a single location's 'below' area. Ignoring new one");
+			else
+				this.below = below;
 		}
 
 		@Override
-		public IMapCell.Floor addWalker(IAnimate walker) {
-			return add(walker, null, null);
+		public void addWalker(IAnimate walker) {
+			add(walker, null, null);
 		}
 
 		/**
@@ -410,32 +403,30 @@ public interface IMapCell extends Serializable {
 		 *            Whether to remove {@link #getOnFloor()}.
 		 * @param belowFloor
 		 *            Whether to remove {@link #getBelowFloor()}.
-		 * @return A variant of {@code this} where elements have been removed.
 		 */
-		public IMapCell.Floor remove(boolean walker, boolean onFloor, boolean belowFloor) {
-			final IMapCell.Floor result = new Floor(walker ? null : this.walker,
-					onFloor ? null : this.onFloor, belowFloor ? null : this.below, lop, doorStatus,
-					fireStatus);
-			/* Copy content */
-			result.setBloodSpatterLevel(bloodSpatter);
-			result.seenByPlayer |= seenByPlayer;
-			result.setBarrelKind(barrelKind);
-			return result;
+		public void remove(boolean walker, boolean onFloor, boolean belowFloor) {
+			if (walker)
+				this.walker = null;
+			if (onFloor)
+				this.onFloor = null;
+			if (belowFloor)
+				this.below = null;
 		}
 
 		@Override
-		public IMapCell.Floor remove(IAnimate ae, boolean kill) {
+		public void remove(IAnimate ae, boolean kill) {
 			assert ae == walker;
 			final boolean canBeEntombed = below == null;
 
-			final IMapCell.Floor result = remove(true, false, false);
+			remove(true, false, false);
 
-			return (canBeEntombed && kill) ? result.add(null, null, ae) : result;
+			if (canBeEntombed && kill)
+				add(null, null, ae);
 		}
 
 		@Override
-		public IMapCell.Floor removeWalker() {
-			return remove(true, false, false);
+		public void removeWalker() {
+			remove(true, false, false);
 		}
 
 		@Override
@@ -521,7 +512,7 @@ public interface IMapCell extends Serializable {
 
 		@Override
 		public char toDraw(IGridConfiguration gc, /* @Nullable */ Item phantom) {
-			final Object o = toDraw(phantom);
+			final AnimateOrItemOrTrap o = toDraw(phantom);
 			if (o == null) {
 				if (fireStatus != null)
 					/* On fire */
@@ -550,8 +541,8 @@ public interface IMapCell extends Serializable {
 					throw Utils.newImplementMeISE();
 				}
 				throw Utils.newUnmatchedISE(lop.kind);
-			} else if (o instanceof IGridElement) {
-				return ((IGridElement) o).getSymbol();
+			} else if (o.isAnimate()) {
+				return ((IAnimate) o).getSymbol();
 			} else if (o instanceof ItemOrTrap) {
 				if (doorStatus.isDoor() && doorStatus.requiresKey())
 					return Constants.DOOR;
@@ -570,7 +561,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public/* @Nullable */Object toDraw(Item phantom) {
+		public/* @Nullable */AnimateOrItemOrTrap toDraw(Item phantom) {
 			if (walker != null && !IAnimate.Util.isHidden(walker))
 				return walker;
 			else if (onFloor != null && onFloor != phantom)
@@ -585,7 +576,7 @@ public interface IMapCell extends Serializable {
 				/* A ninja! */
 				return walker;
 
-			final Object o = toDraw(phantom);
+			final AnimateOrItemOrTrap o = toDraw(phantom);
 			if (o == null) {
 				if (fireStatus != null)
 					return FireColorProvider.INSTANCE;
@@ -599,9 +590,8 @@ public interface IMapCell extends Serializable {
 				if (0 < bloodSpatter)
 					blood = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
 				return IColorProvider.Combination.of(normal, blood);
-			} else if (o instanceof IGridElement) {
-				final IGridElement ge = (IGridElement) o;
-				return ge;
+			} else if (o.isAnimate()) {
+				return (IAnimate) o;
 			} else if (o instanceof ItemOrTrap) {
 				return barrelKind == null ? (ItemOrTrap) o : BarrelColorProvider.of(barrelKind);
 			} else if (o instanceof IColorProvider) {
@@ -670,9 +660,6 @@ public interface IMapCell extends Serializable {
 			return result;
 		}
 
-		private void setBloodSpatterLevel(int i) {
-			bloodSpatter = i;
-		}
 	}
 
 	/**
@@ -680,14 +667,14 @@ public interface IMapCell extends Serializable {
 	 */
 	public final static class Wall extends Skeleton implements IMapCell {
 
-		public final IInanimate ge;
+		public final OnWall ge;
 		protected/* @Nullable */ITorch torch;
 
 		protected/* @Nullable */Item onRack;
 
 		private static final long serialVersionUID = 2734028008770593149L;
 
-		public Wall(IInanimate ge, /* @Nullable */ITorch torch) {
+		public Wall(OnWall ge, /* @Nullable */ITorch torch) {
 			this.ge = ge;
 			this.torch = torch;
 			this.onRack = null;
@@ -714,14 +701,6 @@ public interface IMapCell extends Serializable {
 
 		public void setTorch(/* @Nullable */ITorch t) {
 			torch = t;
-		}
-
-		public int getX() {
-			return ge.getX();
-		}
-
-		public int getY() {
-			return ge.getY();
 		}
 
 		public boolean hasLitTorch() {
@@ -762,14 +741,8 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public Collection<IGridElement> getAllGridElements() {
-			if (ge == null)
-				return Collections.emptyList();
-			else {
-				final List<IGridElement> result = new ArrayList<IGridElement>(1);
-				result.add(ge);
-				return result;
-			}
+		public Collection<IAnimate> getAllAnimates() {
+			return Collections.emptyList();
 		}
 
 		@Override
@@ -780,30 +753,6 @@ public interface IMapCell extends Serializable {
 		@Override
 		public void increaseBloodSpatter() {
 			ge.increaseBloodSpatter();
-		}
-
-		/**
-		 * @param map
-		 * @param config
-		 *            How to interpret {@code map}'s symbols.
-		 * @param rmss
-		 * @return Whether {@code this} is adjacent to a cell whose type is in
-		 *         {@code rmss}.
-		 */
-		public final boolean isAdjacentTo(char[][] map, IGridConfiguration config,
-				EnumSet<RawMapSymbol> rmss) {
-			final int x = getX();
-			final int y = getY();
-			final int width = map.length;
-			final int height = width == 0 ? 0 : map[0].length;
-			for (Direction d : Direction.values()) {
-				final int adjacentx = x + d.deltaX;
-				final int adjacenty = y + d.deltaY;
-				if (0 <= adjacentx && adjacentx < width && 0 <= adjacenty && adjacenty < height
-						&& rmss.contains(config.interpret(map[adjacentx][adjacenty])))
-					return true;
-			}
-			return false;
 		}
 
 		@Override
@@ -928,7 +877,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public Object toDraw(Item phantom) {
+		public AnimateOrItemOrTrap toDraw(Item phantom) {
 			return walker;
 		}
 
@@ -943,14 +892,11 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public Collection<IGridElement> getAllGridElements() {
+		public Collection<IAnimate> getAllAnimates() {
 			if (walker == null)
 				return Collections.emptyList();
-			else {
-				final List<IGridElement> result = new ArrayList<IGridElement>();
-				result.add(walker);
-				return result;
-			}
+			else
+				return Utils.newSingletonArrayList(walker);
 		}
 
 		@Override
@@ -979,22 +925,22 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public ChasmOrFloor remove(IAnimate ae, boolean kill) {
-			assert ae == walker;
-			return removeWalker();
+		public void remove(IAnimate ae, boolean kill) {
+			removeWalker();
 		}
 
 		@Override
-		public IMapCell.Chasm removeWalker() {
-			return walker == null ? this : new Chasm(null);
+		public void removeWalker() {
+			walker = null;
 		}
 
 		@Override
-		public IMapCell.Chasm addWalker(IAnimate walker_) {
-			if (walker != null) {
-				Global.errLog(Tags.GAME, "Adding an animate element to a chasm cell that already has one");
-			}
-			return new Chasm(walker_);
+		public void addWalker(IAnimate walker_) {
+			if (this.walker != null && walker_ != null)
+				Global.errLog(Tags.GAME,
+						"Adding an animate element to a chasm cell that already has one. Ignoring the new one");
+			else
+				this.walker = walker_;
 		}
 
 	}

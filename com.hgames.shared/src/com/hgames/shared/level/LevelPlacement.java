@@ -16,7 +16,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.ForgeKind;
-import com.hgames.shared.gridelement.GridElements;
+import com.hgames.shared.gridelement.Walls;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Wall;
@@ -131,7 +131,7 @@ public class LevelPlacement {
 			return false;
 		case WALL:
 			final IMapCell.Wall w = (IMapCell.Wall) level.grid.map[c.x][c.y];
-			if (!w.isAdjacentTo(level.rawMap, level.grid.config, adjacentMustTo))
+			if (!w.isAdjacentTo(level.rawMap, c.x, c.y, level.grid.config, adjacentMustTo))
 				return false;
 			if (!isReachableFromMove(c, true, false))
 				return false;
@@ -260,7 +260,7 @@ public class LevelPlacement {
 			item = null;
 
 		final IMapCell.Wall novel = new IMapCell.Wall(
-				GridElements.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item), null);
+				Walls.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item), null);
 		level.grid.set(x, y, novel);
 		level.chests.add(walkable);
 		Global.logIfDebug(SquidTags.GENERATION,
@@ -535,7 +535,7 @@ public class LevelPlacement {
 							continue;
 						case EMPTY:
 						case GRASS:
-							final IMapCell.Wall novel = new IMapCell.Wall(GridElements.createForge(x, y, fk),
+							final IMapCell.Wall novel = new IMapCell.Wall(Walls.createForge(fk),
 									null);
 							level.grid.set(x, y, novel);
 							return true;
@@ -651,8 +651,8 @@ public class LevelPlacement {
 	 *            Where to record the monster if placed.
 	 * @return Whether the monster could be placed
 	 */
-	boolean placeDangerousMonster(IItemGenerator iig, GeneratedMap gmap, ZOIComputer zoi,
-			IAnimate dangerous, Collection<IAnimate> acc) {
+	boolean placeDangerousMonster(IItemGenerator iig, GeneratedMap gmap, ZOIComputer zoi, IAnimate dangerous,
+			Collection<IAnimate> acc) {
 		final MKind mkind = dangerous.getMonsterKind();
 		final boolean waterborn = mkind.isWaterborn();
 		final boolean flying = dangerous.isFlying();
@@ -994,8 +994,7 @@ public class LevelPlacement {
 	 * @param acc
 	 *            Where to record monsters that have been placed.
 	 */
-	private void placeWalkersIn(Collection<IAnimate> group, Rectangle rectangle,
-			Collection<IAnimate> acc) {
+	private void placeWalkersIn(Collection<IAnimate> group, Rectangle rectangle, Collection<IAnimate> acc) {
 		final Iterator<Coord> places = stable.shuffle(Rectangle.Utils.cellsList(rectangle)).iterator();
 		final boolean allPut = placeWalkersIn(group, places, acc);
 		if (!allPut)
@@ -1087,10 +1086,10 @@ public class LevelPlacement {
 			return false;
 		case EMPTY:
 		case GRASS:
-			final IMapCell.Floor stack = (IMapCell.Floor) sge;
-			if (stack.getOnFloor() == null) {
-				final IMapCell.Floor novel = stack.add(null, item, null);
-				level.grid.set(c.x, c.y, novel);
+			final IMapCell.Floor floor = (IMapCell.Floor) sge;
+			if (floor.getOnFloor() == null) {
+				floor.add(null, item, null);
+				level.grid.update(c.x, c.y);
 				Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c, false);
 				return true;
 			} else {

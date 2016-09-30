@@ -13,8 +13,7 @@ import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.IGridElement;
-import com.hgames.shared.gridelement.IInanimate;
+import com.hgames.shared.gridelement.OnWall;
 import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
@@ -269,6 +268,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return getWhite();
 
 			switch (icp.getColorProviderKind()) {
+			case ANIMATE:
+				final IAnimate ae = (IAnimate) icp.toIColorProvider();
+				return getAEColor(ae);
 			case ALTAR:
 				final Altar altar = (Altar) icp.toIColorProvider();
 				final IColor base = altar.ak.toColor();
@@ -329,33 +331,25 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case FORGE: {
 				return get((Forge) icp.toIColorProvider());
 			}
-			case GRID_ELEMENT:
-				final IGridElement ge = (IGridElement) icp.toIColorProvider();
-				switch (ge.getKind()) {
-				case ANIMATE:
-					final IAnimate ae = (IAnimate) ge;
-					return getAEColor(ae);
-				case INANIMATE:
-					final IInanimate ie = (IInanimate) ge;
-					if (levelColors == null)
-						throw new IllegalStateException("The color center doesn't know the current level!");
-					switch (ie.getInanimateKind()) {
-					case ARCH:
-					case ESCAPE:
-					case STAIR_DOWN:
-					case STAIR_UP:
-						return getArchOrEscapeOrStairColor();
-					case ALTAR:
-						return get(((Altar) ie.getACF()).ak.toColor());
-					case FORGE:
-						return get((Forge) ie.getACF());
-					case CHEST:
-					case VANILLA:
-						return levelColors.getWalls(Layer.FG).get(ie.getForegroundColor());
-					}
-					throw Utils.newUnmatchedISE(ie.getInanimateKind());
+			case WALL:
+				final OnWall ie = (OnWall) icp.toIColorProvider();
+				if (levelColors == null)
+					throw new IllegalStateException("The color center doesn't know the current level!");
+				switch (ie.getInanimateKind()) {
+				case ARCH:
+				case ESCAPE:
+				case STAIR_DOWN:
+				case STAIR_UP:
+					return getArchOrEscapeOrStairColor();
+				case ALTAR:
+					return get(((Altar) ie.getACF()).ak.toColor());
+				case FORGE:
+					return get((Forge) ie.getACF());
+				case CHEST:
+				case VANILLA:
+					return levelColors.getWalls(Layer.FG).get(ie.getForegroundColor());
 				}
-				throw Utils.newUnmatchedISE(ge.getKind());
+				throw Utils.newUnmatchedISE(ie.getInanimateKind());
 			case LIQUID_OR_PLANT: {
 				final StackTerrain lop = (StackTerrain) icp.toIColorProvider();
 				switch (lop.kind) {

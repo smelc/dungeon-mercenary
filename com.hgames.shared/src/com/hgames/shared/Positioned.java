@@ -7,6 +7,10 @@ import squidpony.squidmath.Coord;
  */
 public interface Positioned {
 
+	public int getX();
+
+	public int getY();
+
 	/**
 	 * @return {@code this}' coordinates.
 	 */

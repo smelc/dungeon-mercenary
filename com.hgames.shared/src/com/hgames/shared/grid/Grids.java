@@ -194,9 +194,8 @@ public class Grids {
 					if (!w.hasLitTorch())
 						continue;
 
-					final double[][] fovMap = new FOV().calculateFOV(resistanceMap, w.getX(), w.getY(),
-							torchesRadius);
-							/* 'fovMap' indicates how much 'w' lits the level */
+					final double[][] fovMap = new FOV().calculateFOV(resistanceMap, x, y, torchesRadius);
+					/* 'fovMap' indicates how much 'w' lits the level */
 
 					/* Make 'fovMap' contribute to the result */
 

@@ -65,6 +65,16 @@ public final class Barrel implements BombOrBarrel {
 	}
 
 	@Override
+	public final int getX() {
+		return getPlantPosition().x;
+	}
+
+	@Override
+	public final int getY() {
+		return getPlantPosition().y;
+	}
+
+	@Override
 	public final Coord toCoord() {
 		return getPlantPosition();
 	}

@@ -49,6 +49,16 @@ public interface IAttacker extends Positioned, Serializable {
 		}
 
 		@Override
+		public final int getX() {
+			return c.x;
+		}
+
+		@Override
+		public final int getY() {
+			return c.y;
+		}
+
+		@Override
 		public Coord toCoord() {
 			return c;
 		}

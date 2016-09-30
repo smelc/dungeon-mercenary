@@ -163,13 +163,17 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 				final IMapCell[][] map = level.grid.map;
 				{
-					final IMapCell.Floor stack = (IMapCell.Floor) map[source.x][source.y];
-					if (bombOrBarrel.isBombOrIsBarrel())
-						/* Remove the bomb */
-						map[source.x][source.y] = stack.remove(false, true, false);
-					else {
-						/* Remove the barrel */
-						stack.setBarrelKind(null);
+					if (map[source.x][source.y].getKind() == IMapCell.Kind.FLOOR) {
+						final IMapCell.Floor floor = (IMapCell.Floor) map[source.x][source.y];
+						if (bombOrBarrel.isBombOrIsBarrel())
+							/* Remove the bomb */
+							floor.remove(false, true, false);
+						else {
+							/* Remove the barrel */
+							floor.setBarrelKind(null);
+						}
+					} else {
+						Global.errLog(Tags.GAME, "Cannot remove bomb from non-floor cell");
 					}
 				}
 

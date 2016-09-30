@@ -2,7 +2,7 @@ package com.hgames.shared.monster;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.gridelement.IInanimate.ChestState;
+import com.hgames.shared.gridelement.OnWall.ChestState;
 import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.monster.IGuardable.GuardableKind;
 

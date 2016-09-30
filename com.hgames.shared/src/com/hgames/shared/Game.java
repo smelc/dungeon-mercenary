@@ -19,9 +19,9 @@ import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.IInanimate.ChestState;
-import com.hgames.shared.gridelement.IInanimate.InanimateKind;
-import com.hgames.shared.gridelement.IInanimate.StairOrSpecialWithCoord;
+import com.hgames.shared.gridelement.OnWall.ChestState;
+import com.hgames.shared.gridelement.OnWall.InanimateKind;
+import com.hgames.shared.gridelement.OnWall.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.AllTerrainKind;
 import com.hgames.shared.gridelement.IMapCell.Kind;
@@ -103,7 +103,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	public final PrePlayerTurn<T> ppt;
 
 	protected transient /* @Nullable */ ThrowMode throwMode;
-	protected transient /* @Nullable */ MoveResolutioner<T> moveResolutioner;
+	public final transient /* @Nullable */ MoveResolutioner<T> moveResolutioner;
 
 	/**
 	 * @param gi
@@ -315,7 +315,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					final Level<?> current = element.getLevel();
 
 					if (item != null) {
-						final Coord chestc = bimr.w.ge.toCoord();
+						final Coord chestc = Coord.get(chestState.x, chestState.y);
 						final boolean pickedUp = pickup(element, item, chestc, false);
 						if (pickedUp) {
 							flyToInventory(current, chestc, item);
@@ -332,8 +332,6 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 					}
 
 					chestState.addOpenedBy(element.getTeam());
-					/* Update cache */
-					current.grid.set(bimr.w.getX(), bimr.w.getY(), bimr.w);
 					/* Turn is consumed if the chest got opened */
 					return wasOpened ? TryMoveResult.NOT_CONSUMED : TryMoveResult.CONSUMED;
 				}
@@ -405,7 +403,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 						if (done) {
 							final IMapCell.Floor stack = (IMapCell.Floor) current.grid.map[dest.x][dest.y];
 							assert stack.getOnFloor() == item;
-							current.grid.set(dest.x, dest.y, stack.remove(false, true, false));
+							stack.remove(false, true, false);
+							current.grid.update(dest.x, dest.y);
 							flyToInventory(current, dest, item);
 						}
 					}
@@ -476,7 +475,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			moveResolutioner.changeLevel_(animate, true, where, 3);
 			rightAfterPlayerTurn(animate);
 		} else
-			extras.makeMonsterFallToNextLevel(animate);
+			moveResolutioner.makeMonsterFallToNextLevel(animate);
 	}
 
 	/**

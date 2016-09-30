@@ -82,14 +82,14 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 				/* Do not drop on chasm */
 				continue;
 			case FLOOR:
-				final IMapCell.Floor stack = (IMapCell.Floor) sge;
-				if (stack.getOnFloor() != null)
+				final IMapCell.Floor floor = (IMapCell.Floor) sge;
+				if (floor.getOnFloor() != null)
 					continue;
 				/* Can do */
 				final Item removed = removeFromInventory();
 				game.flyFromInventory(level, item, now);
-				final IMapCell novel = stack.add(null, removed, null);
-				level.grid.set(x, y, novel);
+				floor.add(null, removed, null);
+				level.grid.update(x, y);
 				game.writeInInfoPanel(game.getGlobal().messages.youDrop(removed), null);
 				dropped |= true;
 				/*

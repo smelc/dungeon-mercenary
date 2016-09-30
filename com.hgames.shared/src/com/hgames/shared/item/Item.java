@@ -110,6 +110,11 @@ public interface Item extends IColorProvider, ItemOrTrap {
 		}
 
 		@Override
+		public final boolean isAnimate() {
+			return false;
+		}
+
+		@Override
 		public final Object toIColorProvider() {
 			return this;
 		}

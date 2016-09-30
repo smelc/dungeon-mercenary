@@ -38,10 +38,10 @@ import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Altar.AltarKind;
-import com.hgames.shared.gridelement.GridElements;
+import com.hgames.shared.gridelement.AnimateOrItemOrTrap;
+import com.hgames.shared.gridelement.Walls;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IDoorStatus;
-import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IKey;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Kind;
@@ -554,8 +554,7 @@ public class Level<T> implements Serializable {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAt(IAnimate ae, Coord c, /* @Nullable */ Direction[] alts,
-			boolean dry) {
+	public boolean addAnimateElementAt(IAnimate ae, Coord c, /* @Nullable */ Direction[] alts, boolean dry) {
 		/* Try 'c' exactly */
 		if (addWalkerAt(ae, c, dry))
 			return true;
@@ -913,8 +912,7 @@ public class Level<T> implements Serializable {
 		NONE, CHASM, OTHER;
 	}
 
-	private MoveBlocker isMoveBlocking(IAnimate goer, IMapCell sge,
-			/* @Nullable */ MoveOption moption) {
+	private MoveBlocker isMoveBlocking(IAnimate goer, IMapCell sge, /* @Nullable */ MoveOption moption) {
 		/* Code must be coherent with 'canGo' */
 		switch (sge.getKind()) {
 		case CHASM:
@@ -1137,9 +1135,9 @@ public class Level<T> implements Serializable {
 		if (visible || telepathyVisible || mc.getKind() == Kind.WALL) {
 			fgSym = mc.toDraw(grid.config, phantom);
 		} else {
-			final Object provider = ((IMapCell.ChasmOrFloor) mc).toDraw(phantom);
-			if (provider instanceof IGridElement && provider instanceof IAnimate)
-				/* An animate element, not showing it */
+			final AnimateOrItemOrTrap provider = ((IMapCell.ChasmOrFloor) mc).toDraw(phantom);
+			if (provider == null || provider.isAnimate())
+				/* If an animate element: not showing it */
 				fgSym = ' ';
 			else if (provider instanceof ItemOrTrap) {
 				final ItemOrTrap iot = (ItemOrTrap) provider;
@@ -1634,8 +1632,7 @@ public class Level<T> implements Serializable {
 				case STAIR_DOWN:
 				case WALL: {
 					final int colorIdx = detail.nextInt(szwc);
-					final IMapCell.Wall w = new IMapCell.Wall(GridElements.createWall(c, x, y, colorIdx),
-							null);
+					final IMapCell.Wall w = new IMapCell.Wall(Walls.createWall(c, colorIdx), null);
 					if (rms == RawMapSymbol.STAIR_UP) {
 						if (depth == STARTING_DEPTH)
 							w.setSpecialStair(false);
@@ -1648,7 +1645,7 @@ public class Level<T> implements Serializable {
 							w.setStair(false);
 					}
 					result[x][y] = w;
-					if (w.isAdjacentTo(rawMap, config, rmss))
+					if (w.isAdjacentTo(rawMap, x, y, config, rmss))
 						wallsEligibleForTorches.add(w);
 					continue;
 				}
@@ -1821,7 +1818,7 @@ public class Level<T> implements Serializable {
 				 * Required because the monster factory return monsters at (0,0)
 				 */
 				m.setXY(c.x, c.y);
-				grid.set(c.x, c.y, stack.add(null, null, m));
+				stack.add(null, null, m);
 				placeds++;
 				i++;
 				continue nextCorpse;
@@ -1914,9 +1911,7 @@ public class Level<T> implements Serializable {
 						nb -= 1;
 						floors.remove(center);
 						rawMap[x][y] = grid.config.getWall();
-						final IMapCell.Wall novel = new IMapCell.Wall(GridElements.createAltar(x, y, altar),
-								null);
-						grid.set(x, y, novel);
+						grid.set(x, y, new IMapCell.Wall(Walls.createAltar(altar), null));
 						Global.logIfDebug(SquidTags.GENERATION, "Placed altar: " + aapc, false);
 						altarAffectedPerlinCells.add(aapc);
 						perlinAffectedCells.addAll(aapc.getAffectedCells());
@@ -1991,8 +1986,7 @@ public class Level<T> implements Serializable {
 
 	/**
 	 * Prefer calling
-	 * {@link #addAnimateElementAt(IAnimate, Coord, Direction[], boolean)}
-	 * .
+	 * {@link #addAnimateElementAt(IAnimate, Coord, Direction[], boolean)} .
 	 * 
 	 * @return Whether {@code ae} could be added.
 	 */
@@ -2043,15 +2037,14 @@ public class Level<T> implements Serializable {
 			if (!dry) {
 				e.setXY(p.x, p.y);
 				e.setLevel(this);
-				final IMapCell novel;
 				if (engraved) {
 					final IMapCell.Floor floor = (IMapCell.Floor) g.map[p.x][p.y];
-					novel = floor.add(null, null, e);
+					floor.add(null, null, e);
 				} else {
 					final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) g.map[p.x][p.y];
-					novel = cof.addWalker(e);
+					cof.addWalker(e);
 				}
-				g.set(p.x, p.y, novel);
+				g.update(p.x, p.y);
 				if (!engraved)
 					contributeToTeamToCoords(e);
 			}

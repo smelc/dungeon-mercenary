@@ -64,8 +64,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 	 * @param <T>
 	 *            The type of colors.
 	 */
-	public static class Impl<T> extends IAttackSolver.Skeleton<T, IAnimate>
-			implements ISpellSolver<T> {
+	public static class Impl<T> extends IAttackSolver.Skeleton<T, IAnimate> implements ISpellSolver<T> {
 
 		protected final Game<T> game;
 
@@ -393,7 +392,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			/* Then remove the corpse */
 			final int x = poll.corpse.x;
 			final int y = poll.corpse.y;
-			lvl.grid.set(x, y, ((IMapCell.Floor) map[x][y]).remove(false, false, true));
+			((IMapCell.Floor) map[x][y]).remove(false, false, true);
 			/* Enqueue the skeleton's turn */
 			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, skeleton));
 			/* Then tell something, if incantation if visible */
@@ -417,8 +416,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 * @return The friend that is closest to {@link #attacked} and within
 		 *         cast distance.
 		 */
-		private/* @Nullable */IAnimate chooseTargetForDefensiveSpell(
-				/* @Nullable */TemporaryEffectKind tek) {
+		private/* @Nullable */IAnimate chooseTargetForDefensiveSpell(/* @Nullable */TemporaryEffectKind tek) {
 			final Level<?> l = attacker.getLevel();
 			if (l == null)
 				/* Should not happen */

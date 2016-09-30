@@ -12,10 +12,9 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.ILevelColors.Layer;
-import com.hgames.shared.gridelement.GridElements;
+import com.hgames.shared.gridelement.Walls;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IDoorStatus;
-import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.AllTerrainKind;
 import com.hgames.shared.gridelement.StackTerrain;
@@ -145,7 +144,7 @@ public class Grid implements Serializable {
 			for (int y = 0; y < height; y++) {
 				if (map[x][y] == null) {
 					final int colorIdx = detail.nextInt(szwc);
-					map[x][y] = new IMapCell.Wall(GridElements.createWall(wall, x, y, colorIdx), null);
+					map[x][y] = new IMapCell.Wall(Walls.createWall(wall, colorIdx), null);
 				}
 			}
 		}
@@ -259,20 +258,26 @@ public class Grid implements Serializable {
 	}
 
 	/**
-	 * Sets {@code sge} at (x,y) in {@link #map}.
-	 * 
-	 * @param x
-	 * @param y
-	 * @param sge
+	 * Sets {@code mc} as the new cell at {@code (x, y)}.
 	 */
-	public void set(int x, int y, IMapCell sge) {
-		assert allAtXY(x, y, sge.getAllGridElements()) : "Placing an element (within "
-				+ sge.getAllGridElements() + ") at (" + x + "," + y
-				+ "), but the element itself isn't at this position";
-		map[x][y] = sge;
-		binaryResistanceMap[x][y] = initBinaryResistance(sge);
-		lightResistanceMap[x][y] = computeLightResistance(x, y, sge);
-		aStarSearchMap[x][y] = initAStarSearchCell(sge);
+	public void set(int x, int y, IMapCell mc) {
+		if (!DungeonUtility.inLevel(map, x, y)) {
+			Global.errLog(Tags.GAME, "Cannot set new map cell at " + x + "," + y);
+			return;
+		}
+
+		map[x][y] = mc;
+		update(x, y);
+	}
+
+	/**
+	 * Update data related to cell {@code (x, y)}.
+	 */
+	public void update(int x, int y) {
+		final IMapCell mc = map[x][y];
+		binaryResistanceMap[x][y] = initBinaryResistance(mc);
+		lightResistanceMap[x][y] = computeLightResistance(x, y, mc);
+		aStarSearchMap[x][y] = initAStarSearchCell(mc);
 	}
 
 	/**
@@ -326,25 +331,19 @@ public class Grid implements Serializable {
 
 		assert srcWalker != null : "Invalid move: " + ge + " isn't at " + ge.toCoord();
 
-		final IMapCell.ChasmOrFloor newSrc;
-		final IMapCell.ChasmOrFloor newDest;
-
 		assert srcWalker == ge;
 		/* Remove walker */
-		newSrc = src.removeWalker();
+		src.removeWalker();
 		/* Add walker */
-		newDest = dest.addWalker(srcWalker);
+		dest.addWalker(srcWalker);
 
-		/* Do the changes */
-		map[xsrc][ysrc] = newSrc;
-		lightResistanceMap[xsrc][ysrc] = computeLightResistance(xsrc, ysrc, newSrc);
+		/* Update data according to change */
+		lightResistanceMap[xsrc][ysrc] = computeLightResistance(xsrc, ysrc, src);
 
 		ge.setXY(xdest, ydest);
 
-		assert newDest.getWalker() == ge;
-
-		map[xdest][ydest] = newDest;
-		lightResistanceMap[xdest][ydest] = computeLightResistance(xdest, ydest, newDest);
+		/* Update data according to change */
+		lightResistanceMap[xdest][ydest] = computeLightResistance(xdest, ydest, dest);
 
 		return true;
 	}
@@ -367,7 +366,7 @@ public class Grid implements Serializable {
 		switch (mc.getKind()) {
 		case CHASM:
 		case FLOOR:
-			map[x][y] = ((IMapCell.ChasmOrFloor) mc).remove(ae, kill);
+			((IMapCell.ChasmOrFloor) mc).remove(ae, kill);
 			return;
 		case WALL:
 			assert false;
@@ -386,14 +385,13 @@ public class Grid implements Serializable {
 			assert ids.isDoor();
 			now_.setDoorStatus(IDoorStatus.Impl.NO_DOOR);
 			/* To recompute stuff */
-			set(x, y, now_);
+			update(x, y);
 			if (doors != null)
 				doors.remove(Coord.get(x, y));
 			return;
 		case WALL:
-			/* This creates an empty stack */
-			final IMapCell.Floor novel = new IMapCell.Floor(StackTerrain.GRAVAS);
-			set(x, y, novel);
+			/* Create a fresh cell */
+			set(x, y, new IMapCell.Floor(StackTerrain.GRAVAS));
 			return;
 		}
 		throw Utils.newUnmatchedISE(what);
@@ -530,17 +528,18 @@ public class Grid implements Serializable {
 			return true;
 	}
 
-	private boolean allAtXY(int x, int y, Collection<IGridElement> allElements) {
-		for (IGridElement ge : allElements) {
+	@Override
+	public String toString() {
+		return Grids.printc(project());
+	}
+
+	@SuppressWarnings("unused")
+	private static boolean allAtXY(int x, int y, Collection<IAnimate> allElements) {
+		for (IAnimate ge : allElements) {
 			if (ge.getX() != x || ge.getY() != y)
 				return false;
 		}
 		return true;
-	}
-
-	@Override
-	public String toString() {
-		return Grids.printc(project());
 	}
 
 	private static double initBinaryResistance(IMapCell mc) {

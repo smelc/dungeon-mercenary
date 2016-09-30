@@ -590,7 +590,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 				final MKind mk = monster.getMonsterKind();
 				if (!mk.isFlying()) {
 					/* Make him fall */
-					game.extras.makeMonsterFallToNextLevel(monster);
+					game.moveResolutioner.makeMonsterFallToNextLevel(monster);
 					return true;
 				}
 				return false;

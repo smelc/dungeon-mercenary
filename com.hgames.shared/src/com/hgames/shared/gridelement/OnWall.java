@@ -13,6 +13,7 @@ import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.AltarOrChestOrForge.ACFKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
+import com.hgames.shared.monster.IGuardableProvider;
 import com.hgames.shared.team.Team;
 
 import squidpony.squidmath.Coord;
@@ -23,7 +24,12 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public interface IInanimate extends IGridElement {
+public interface OnWall extends IGuardableProvider, IColorProvider, Serializable {
+
+	/**
+	 * @return The symbol with which this element is drawn.
+	 */
+	public char getSymbol();
 
 	/**
 	 * @return The index of the color of this element, in the list returned by
@@ -74,12 +80,9 @@ public interface IInanimate extends IGridElement {
 	/**
 	 * @author smelC
 	 */
-	public static final class Impl extends IGridElement.Skeleton implements IInanimate {
+	public static final class Impl implements OnWall {
 
-		protected final String name;
 		protected char sym;
-		protected final int x;
-		protected final int y;
 		protected int fgColor;
 
 		protected int bloodSpatter = 0;
@@ -97,12 +100,8 @@ public interface IInanimate extends IGridElement {
 		 * @param acf
 		 *            The special, if any
 		 */
-		Impl(String name, char sym, int x, int y, boolean wallOrChest, int fgColor,
-				/* @Nullable */ AltarOrChestOrForge acf) {
-			this.name = name;
+		Impl(char sym, int fgColor, /* @Nullable */ AltarOrChestOrForge acf) {
 			this.sym = sym;
-			this.x = x;
-			this.y = y;
 			if (fgColor < 0 && acf == null)
 				throw new IllegalStateException(
 						"Index of color of InanimateElement cannot be negative if neither a chest nor an altar");
@@ -111,23 +110,8 @@ public interface IInanimate extends IGridElement {
 		}
 
 		@Override
-		public int getX() {
-			return x;
-		}
-
-		@Override
-		public int getY() {
-			return y;
-		}
-
-		@Override
 		public/* @Nullable */AltarOrChestOrForge getACF() {
 			return altarChestOrForge;
-		}
-
-		@Override
-		public final void setXY(int x, int y) {
-			throw new IllegalStateException("Cannot change the location of an inanimate element");
 		}
 
 		@Override
@@ -193,11 +177,6 @@ public interface IInanimate extends IGridElement {
 		}
 
 		@Override
-		public final boolean isPlayer() {
-			return false;
-		}
-
-		@Override
 		public char getSymbol() {
 			if (altarChestOrForge == null)
 				return sym;
@@ -233,7 +212,7 @@ public interface IInanimate extends IGridElement {
 			}
 
 			if (bloodSpatter == 0) {
-				return IColorProvider.Kind.GRID_ELEMENT;
+				return IColorProvider.Kind.WALL;
 			} else
 				return IColorProvider.Kind.BLOOD_SPATTER;
 		}
@@ -241,7 +220,7 @@ public interface IInanimate extends IGridElement {
 		@Override
 		public Object toIColorProvider() {
 			final IColorProvider.Kind cpk = getColorProviderKind();
-			if (cpk == IColorProvider.Kind.GRID_ELEMENT)
+			if (cpk == IColorProvider.Kind.WALL)
 				return this;
 
 			if (altarChestOrForge != null) {
@@ -277,18 +256,8 @@ public interface IInanimate extends IGridElement {
 		}
 
 		@Override
-		public final IGridElement.Kind getKind() {
-			return IGridElement.Kind.INANIMATE;
-		}
-
-		@Override
-		public String getName() {
-			return name;
-		}
-
-		@Override
 		public String toString() {
-			return name + "(" + sym + ") at (" + x + "," + y + ")";
+			return String.valueOf(sym);
 		}
 
 	}
@@ -298,6 +267,9 @@ public interface IInanimate extends IGridElement {
 	 */
 	public static final class ChestState
 			implements IGuardable, Serializable, IColorProvider, AltarOrChestOrForge {
+
+		public final int x;
+		public final int y;
 
 		protected final char empty;
 		protected final char filled;
@@ -310,7 +282,9 @@ public interface IInanimate extends IGridElement {
 
 		private static final long serialVersionUID = -9038915855256838938L;
 
-		public ChestState(char empty, char filled, /* @Nullable */Item item) {
+		public ChestState(int x, int y, char empty, char filled, /* @Nullable */Item item) {
+			this.x = x;
+			this.y = y;
 			this.item = item;
 			this.empty = empty;
 			this.filled = filled;

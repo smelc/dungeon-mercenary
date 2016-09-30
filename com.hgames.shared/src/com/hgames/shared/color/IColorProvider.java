@@ -2,6 +2,7 @@ package com.hgames.shared.color;
 
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Forge;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.item.Bomb;
 
@@ -30,6 +31,8 @@ public interface IColorProvider {
 	public static enum Kind {
 		/** The kind identifying {@link Altar}. */
 		ALTAR,
+		/** The kind identifying {@link IAnimate}. */
+		ANIMATE,
 		/** The kind identifying {@link BarrelColorProvider}. */
 		BARREL,
 		/** The kind identifying {@link IBloodSpatterColorProvider}. */
@@ -50,8 +53,6 @@ public interface IColorProvider {
 		LIQUID_OR_PLANT,
 		/** The kind identifying {@code FireColorProvider}. */
 		FIRE,
-		/** The kind identifying {@code IGridElement}. */
-		GRID_ELEMENT,
 		/** A kind identifying {@code Item} */
 		ITEM,
 		/** The kind identifying {@code IPotion}. */
@@ -59,7 +60,9 @@ public interface IColorProvider {
 		/** The kind identifying {@code IRunic}. */
 		RUNIC,
 		/** The kind identifying {@code ITorch}. */
-		TORCH;
+		TORCH,
+		/** The kind identifying {@code OnWall}. */
+		WALL;
 	}
 
 	/**

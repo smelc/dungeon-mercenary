@@ -1,5 +1,6 @@
 package com.hgames.shared;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -11,6 +12,7 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.LevelInput;
+import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.persistent.Save;
 
 import squidpony.SquidTags;
@@ -22,9 +24,9 @@ import squidpony.squidmath.RNG;
 /**
  * @author smelC
  */
-class MoveResolutioner<T> {
+public final class MoveResolutioner<T> {
 
-	final Game<T> game;
+	protected final Game<T> game;
 
 	/**
 	 * A map from uncreated depths, to the monsters that should be added to
@@ -41,6 +43,70 @@ class MoveResolutioner<T> {
 		 */
 		final Map<Integer, List<IAnimate>> available = save == null ? null : save.toAddToNewDepth;
 		this.toAddToNewDepth = available == null ? new HashMap<Integer, List<IAnimate>>() : available;
+	}
+
+	public void makeMonsterFallToNextLevel(IAnimate animate) {
+		final Level<?> current = animate.getLevel();
+		if (current == null) {
+			Global.errLog(Tags.GAME, "Element is levelless: " + animate + ". Cannot fall to next level");
+			return;
+		}
+
+		if (current.depth < Level.MAX_DEPTH) {
+			Global.infoLog(Tags.GAME, animate + " is falling from depth " + current.depth);
+			final Global global = game.getGlobal();
+			final IMessages messages = global.messages;
+			current.remove(animate, false, null);
+			final int targetDepth = current.depth + 1;
+			final Level<?> levelAtDepth = game.getLevelAtDepth(targetDepth);
+			if (levelAtDepth == null) {
+				Global.infoLog(Tags.GAME,
+						"As level " + targetDepth + " doesn't exist, recording it for the level's creation");
+				/* Need to record for future addition */
+				final Map<Integer, List<IAnimate>> map = game.moveResolutioner.getToAddToNewDepth();
+				if (map == null)
+					Global.errLog(Tags.GAME, "MoveResolutioner's map is null");
+				else {
+					List<IAnimate> list = map.get(targetDepth);
+					if (list == null) {
+						list = new ArrayList<IAnimate>(8);
+						map.put(targetDepth, list);
+					}
+					list.add(animate);
+				}
+				game.getScheduler().strip(animate);
+				/* Maybe write a message */
+				if (game.extras.visibleFromAPlayer(current, animate.toCoord()))
+					game.writeInInfoPanel(messages.theFooFallsIntoTheChasm(animate), null);
+			} else {
+				final Coord start = animate.toCoord();
+				final boolean added = levelAtDepth.addAnimateElementAtOrFallback(animate, start,
+						global.detailRNG, Direction.OUTWARDS, false);
+				final Coord end = animate.toCoord();
+				if (added) {
+					Global.infoLog(Tags.GAME, "Added " + animate + " to level " + targetDepth);
+					animate.setHealth(animate.getHealth() - FALL_DAMAGES);
+					final boolean dies = animate.isDead();
+					if (dies)
+						levelAtDepth.remove(animate, true, null);
+					/* Maybe write a message */
+					if (game.extras.visibleFromAPlayer(levelAtDepth, end)) {
+						/* Player sees it appearing */
+						game.writeInInfoPanel(messages.aFooFallsFromTheRoof(animate, dies), null);
+					} else if (game.extras.visibleFromAPlayer(current, start)) {
+						/* Player sees it falling */
+						game.writeInInfoPanel(messages.theFooFallsIntoTheChasm(animate), null);
+					}
+				} else {
+					if (Global.DEBUG)
+						Global.errLog(Tags.GAME, "Could not add falling monster to next level (" + targetDepth
+								+ "): " + animate + ". Just removed it.");
+				}
+			}
+		} else {
+			/* else: falling from the last level: dying */
+			current.remove(animate, true, null);
+		}
 	}
 
 	/**
@@ -270,5 +336,7 @@ class MoveResolutioner<T> {
 			}
 		}
 	}
+
+	private static final int FALL_DAMAGES = 10;
 
 }

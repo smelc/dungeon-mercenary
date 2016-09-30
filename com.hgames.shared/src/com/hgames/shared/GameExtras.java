@@ -7,9 +7,7 @@ import java.util.Map;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.level.Level;
-import com.hgames.shared.messages.IMessages;
 
-import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 
@@ -49,6 +47,22 @@ public final class GameExtras<T> {
 	public/* @Nullable */Coord absoluteToSquidMapViewPort(Coord c) {
 		final Level<?> current = game.getCurrentLevel();
 		return current == null ? null : current.absoluteToSquidMapViewPort(c);
+	}
+
+	/**
+	 * @param where
+	 * @param wherec
+	 * @return true if {@code wherec} is visible in {@code where}, by a player
+	 */
+	public boolean visibleFromAPlayer(Level<?> where, Coord wherec) {
+		for (IAnimate livingPlayer : game.getPlayers(true)) {
+			final Level<?> current = livingPlayer.getLevel();
+			if (current != where)
+				continue;
+			if (current.visibleByPlayersFOV(wherec))
+				return true;
+		}
+		return false;
 	}
 
 	public boolean isLost() {
@@ -111,70 +125,6 @@ public final class GameExtras<T> {
 		return killers;
 	}
 
-	public void makeMonsterFallToNextLevel(IAnimate animate) {
-		final Level<?> current = animate.getLevel();
-		if (current == null) {
-			Global.errLog(Tags.GAME, "Element is levelless: " + animate + ". Cannot fall to next level");
-			return;
-		}
-
-		if (current.depth < Level.MAX_DEPTH) {
-			Global.infoLog(Tags.GAME, animate + " is falling from depth " + current.depth);
-			final Global global = game.getGlobal();
-			final IMessages messages = global.messages;
-			current.remove(animate, false, null);
-			final int targetDepth = current.depth + 1;
-			final Level<?> levelAtDepth = game.getLevelAtDepth(targetDepth);
-			if (levelAtDepth == null) {
-				Global.infoLog(Tags.GAME,
-						"As level " + targetDepth + " doesn't exist, recording it for the level's creation");
-				/* Need to record for future addition */
-				final Map<Integer, List<IAnimate>> map = game.moveResolutioner.getToAddToNewDepth();
-				if (map == null)
-					Global.errLog(Tags.GAME, "MoveResolutioner's map is null");
-				else {
-					List<IAnimate> list = map.get(targetDepth);
-					if (list == null) {
-						list = new ArrayList<IAnimate>(8);
-						map.put(targetDepth, list);
-					}
-					list.add(animate);
-				}
-				game.getScheduler().strip(animate);
-				/* Maybe write a message */
-				if (visibleFromAPlayer(current, animate.toCoord()))
-					game.writeInInfoPanel(messages.theFooFallsIntoTheChasm(animate), null);
-			} else {
-				final Coord start = animate.toCoord();
-				final boolean added = levelAtDepth.addAnimateElementAtOrFallback(animate, start,
-						global.detailRNG, Direction.OUTWARDS, false);
-				final Coord end = animate.toCoord();
-				if (added) {
-					Global.infoLog(Tags.GAME, "Added " + animate + " to level " + targetDepth);
-					animate.setHealth(animate.getHealth() - fallDamages());
-					final boolean dies = animate.isDead();
-					if (dies)
-						levelAtDepth.remove(animate, true, null);
-					/* Maybe write a message */
-					if (visibleFromAPlayer(levelAtDepth, end)) {
-						/* Player sees it appearing */
-						game.writeInInfoPanel(messages.aFooFallsFromTheRoof(animate, dies), null);
-					} else if (visibleFromAPlayer(current, start)) {
-						/* Player sees it falling */
-						game.writeInInfoPanel(messages.theFooFallsIntoTheChasm(animate), null);
-					}
-				} else {
-					if (Global.DEBUG)
-						Global.errLog(Tags.GAME, "Could not add falling monster to next level (" + targetDepth
-								+ "): " + animate + ". Just removed it.");
-				}
-			}
-		} else {
-			/* else: falling from the last level: dying */
-			current.remove(animate, true, null);
-		}
-	}
-
 	List<InRightPartElement> getStatusRightBuffer() {
 		if (statusRightBuffer == null)
 			statusRightBuffer = new ArrayList<InRightPartElement>();
@@ -210,25 +160,5 @@ public final class GameExtras<T> {
 			/* Not in the viewport */
 			return;
 		layer[vp.x][vp.y] = new_;
-	}
-
-	/**
-	 * @param where
-	 * @param wherec
-	 * @return true if {@code wherec} is visible in {@code where}, by a player
-	 */
-	private boolean visibleFromAPlayer(Level<?> where, Coord wherec) {
-		for (IAnimate livingPlayer : game.getPlayers(true)) {
-			final Level<?> current = livingPlayer.getLevel();
-			if (current != where)
-				continue;
-			if (current.visibleByPlayersFOV(wherec))
-				return true;
-		}
-		return false;
-	}
-
-	private static int fallDamages() {
-		return 10;
 	}
 }

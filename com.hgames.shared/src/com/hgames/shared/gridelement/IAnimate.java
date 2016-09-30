@@ -28,6 +28,7 @@ import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.IGuardable;
+import com.hgames.shared.monster.IGuardableProvider;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.team.Team;
 
@@ -41,7 +42,18 @@ import squidpony.squidmath.Coord;
  * 
  * @see Inventory
  */
-public interface IAnimate extends IGridElement, InRightPartElement, IAttacker {
+public interface IAnimate
+		extends InRightPartElement, IAttacker, AnimateOrItemOrTrap, IColorProvider, IGuardableProvider {
+
+	/**
+	 * Sets {@code this}' coordinates.
+	 * 
+	 * @param x
+	 * @param y
+	 */
+	public void setXY(int x, int y);
+
+	public String getName();
 
 	/**
 	 * @return This' elements race.
@@ -64,6 +76,11 @@ public interface IAnimate extends IGridElement, InRightPartElement, IAttacker {
 	 */
 	public int getFullHealth();
 
+	/**
+	 * @return Whether this element is controlled by a player.
+	 */
+	public boolean isPlayer();
+
 	public boolean isAt(Coord c);
 
 	/**
@@ -72,6 +89,11 @@ public interface IAnimate extends IGridElement, InRightPartElement, IAttacker {
 	public boolean isDead();
 
 	public boolean isFlying();
+
+	/**
+	 * @return The symbol with which this element is drawn.
+	 */
+	public char getSymbol();
 
 	/** The level of this element. {@code null} only when initializing. */
 	public /* @Nullable */ Level<?> getLevel();
@@ -203,7 +225,7 @@ public interface IAnimate extends IGridElement, InRightPartElement, IAttacker {
 	/**
 	 * @author smelC
 	 */
-	public static final class Impl extends IGridElement.Skeleton implements IAnimate {
+	public static final class Impl implements IAnimate {
 
 		protected final IRace race;
 		protected String name;
@@ -347,6 +369,11 @@ public interface IAnimate extends IGridElement, InRightPartElement, IAttacker {
 		}
 
 		@Override
+		public final Coord toCoord() {
+			return Coord.get(getX(), getY());
+		}
+
+		@Override
 		public void setXY(int x, int y) {
 			this.x = x;
 			this.y = y;
@@ -373,7 +400,7 @@ public interface IAnimate extends IGridElement, InRightPartElement, IAttacker {
 		}
 
 		@Override
-		public boolean isAt(Coord c) {
+		public final boolean isAt(Coord c) {
 			return x == c.x && y == c.y;
 		}
 
@@ -385,6 +412,11 @@ public interface IAnimate extends IGridElement, InRightPartElement, IAttacker {
 		@Override
 		public boolean isFlying() {
 			return mkind.isFlying();
+		}
+
+		@Override
+		public final boolean isAnimate() {
+			return true;
 		}
 
 		@Override
@@ -453,18 +485,13 @@ public interface IAnimate extends IGridElement, InRightPartElement, IAttacker {
 		}
 
 		@Override
-		public Kind getKind() {
-			return Kind.ANIMATE;
-		}
-
-		@Override
 		public final AttackerKind getAttackerKind() {
 			return AttackerKind.ANIMATE_ELEMENT;
 		}
 
 		@Override
 		public final IColorProvider.Kind getColorProviderKind() {
-			return IColorProvider.Kind.GRID_ELEMENT;
+			return IColorProvider.Kind.ANIMATE;
 		}
 
 		@Override
@@ -474,7 +501,7 @@ public interface IAnimate extends IGridElement, InRightPartElement, IAttacker {
 
 		@Override
 		public/* @Nullable */IGuardable toIGuardable() {
-			return isDead() ? new IGuardable.GuardableCorpse() : null;
+			return isDead() ? IGuardable.GUARDABLE_CORPSE : null;
 		}
 
 		@Override

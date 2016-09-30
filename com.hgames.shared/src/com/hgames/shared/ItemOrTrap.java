@@ -3,11 +3,12 @@ package com.hgames.shared;
 import java.io.Serializable;
 
 import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.gridelement.AnimateOrItemOrTrap;
 
 /**
  * @author smelC
  */
-public interface ItemOrTrap extends IColorProvider, Serializable {
+public interface ItemOrTrap extends IColorProvider, AnimateOrItemOrTrap, Serializable {
 
 	public boolean isItem();
 
