@@ -6,7 +6,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.MudColors;
 import com.hgames.shared.gridelement.BombOrBarrel;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.item.Bomb.BombKind;
@@ -329,7 +329,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String comesFromTheStair(final IAnimateElement ae, final boolean down) {
+	public String comesFromTheStair(final IAnimate ae, final boolean down) {
 		if (ae.isPlayer()) {
 			return ae.getName() + " steigt die Treppe " + (down ? "herunter." : "herauf.");
 		} else {
@@ -558,7 +558,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String kills(final IAnimateElement dealer, final MKind killed) {
+	public String kills(final IAnimate dealer, final MKind killed) {
 		final String article = getArticle(getGender(killed), Case.NOMINATIVE);
 		final String monster = presentMonsterKind(killed);
 		final StringBuilder builder = new StringBuilder();
@@ -714,8 +714,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String dealtDamageWithTo(final IAnimateElement attacker, /* @Nullable */final IWeapon w,
-			final IAnimateElement attacked, final boolean kill) {
+	public String dealtDamageWithTo(final IAnimate attacker, /* @Nullable */final IWeapon w,
+			final IAnimate attacked, final boolean kill) {
 		final StringBuilder result = new StringBuilder();
 		if (attacker.isPlayer()) {
 			final MKind kind = attacked.getMonsterKind();
@@ -811,7 +811,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String disappearsIntoTheVoid(final IAnimateElement ae) {
+	public String disappearsIntoTheVoid(final IAnimate ae) {
 		if (ae.isPlayer()) {
 			return "Du verschwindest in die Leere!";
 		} else {
@@ -826,8 +826,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String landsABlowOnAndDisappearsIntoTheVoid(final IAnimateElement hit, final boolean armorOrShield,
-			final IAnimateElement dealer) {
+	public String landsABlowOnAndDisappearsIntoTheVoid(final IAnimate hit, final boolean armorOrShield,
+			final IAnimate dealer) {
 		final StringBuilder result = new StringBuilder();
 		final boolean isPlayer = hit.isPlayer();
 		if (isPlayer) {
@@ -863,7 +863,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String blownAwayByWeapon(final IAnimateElement pushed, final IAnimateElement pusher,
+	public String blownAwayByWeapon(final IAnimate pushed, final IAnimate pusher,
 			final IWeapon w) {
 		final StringBuilder result = new StringBuilder();
 		final MKind pusherKind = pusher.getMonsterKind();
@@ -894,7 +894,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String blownAwayByArmorOrShieldForce(final IAnimateElement pushed, final IAnimateElement defender,
+	public String blownAwayByArmorOrShieldForce(final IAnimate pushed, final IAnimate defender,
 			final Item i) {
 		final StringBuilder result = new StringBuilder();
 		final boolean isPlayerPushed = pushed.isPlayer();
@@ -937,7 +937,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String isHitByALightning(final IAnimateElement hit, final boolean dies) {
+	public String isHitByALightning(final IAnimate hit, final boolean dies) {
 		final MKind kind = hit.getMonsterKind();
 		final StringBuilder builder = new StringBuilder(
 				capitalize(getArticle(getGender(kind), Case.NOMINATIVE)));
@@ -949,8 +949,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String yourFooGlowsAsYouHitTheBlah(final IAnimateElement dealer, final IWeapon w,
-			final RunicKind weakness, final IAnimateElement hit) {
+	public String yourFooGlowsAsYouHitTheBlah(final IAnimate dealer, final IWeapon w,
+			final RunicKind weakness, final IAnimate hit) {
 		final WeaponKind weaponKind = w.getWeaponKind();
 		final Gender weaponGender = getGender(weaponKind);
 		final StringBuilder result = new StringBuilder();
@@ -983,8 +983,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(final IAnimateElement attacker,
-			final boolean armorOrShield, final IAnimateElement attacked) {
+	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(final IAnimate attacker,
+			final boolean armorOrShield, final IAnimate attacked) {
 		final StringBuilder result = new StringBuilder();
 		final boolean attackerIsPlayer = attacker.isPlayer();
 		if (attackerIsPlayer) {
@@ -1021,7 +1021,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theFooIsParalysed(final IAnimateElement ae) {
+	public String theFooIsParalysed(final IAnimate ae) {
 		if (ae.isPlayer()) {
 			return "Du bist paralysiert!";
 		} else {
@@ -1036,8 +1036,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theFooHitsTheAmorPieceOfAndGetsParalysed(final IAnimateElement ae,
-			final IAnimateElement defender, boolean armorOrShield) {
+	public String theFooHitsTheAmorPieceOfAndGetsParalysed(final IAnimate ae,
+			final IAnimate defender, boolean armorOrShield) {
 		/*
 		 * TODO. smelC: I added parameter 'armorOrShield' since this method's
 		 * writing.
@@ -1071,8 +1071,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(final IAnimateElement sucker, final IWeapon w,
-			final IAnimateElement sucked) {
+	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(final IAnimate sucker, final IWeapon w,
+			final IAnimate sucked) {
 		final StringBuilder result = new StringBuilder();
 		final MKind kindSucked = sucked.getMonsterKind();
 		final MKind kindSucker = sucker.getMonsterKind();
@@ -1117,8 +1117,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String feelHealthierAsFooDefenseBlocksABlow(final IAnimateElement sucker, final Item item,
-			final IAnimateElement sucked) {
+	public String feelHealthierAsFooDefenseBlocksABlow(final IAnimate sucker, final Item item,
+			final IAnimate sucked) {
 		// TODO
 		final StringBuilder result = new StringBuilder();
 		if (sucker.isPlayer()) {
@@ -1151,7 +1151,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theFooLooksSick(final IAnimateElement ae) {
+	public String theFooLooksSick(final IAnimate ae) {
 		if (ae.isPlayer()) {
 			return "Du fühlst dich krank.";
 		} else {
@@ -1166,8 +1166,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String fooIsUnaffectedByBlah(final IAnimateElement ae, final RunicKind rk, final Item item,
-			final IAnimateElement dealer) {
+	public String fooIsUnaffectedByBlah(final IAnimate ae, final RunicKind rk, final Item item,
+			final IAnimate dealer) {
 		// TODO
 		final StringBuilder result = new StringBuilder();
 		if (ae.isPlayer()) {
@@ -1219,7 +1219,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theFooDiesOfPoisoning(final IAnimateElement ae) {
+	public String theFooDiesOfPoisoning(final IAnimate ae) {
 		if (ae.isPlayer()) {
 			return "Du stirbst an Vergiftung…";
 		} else {
@@ -1235,7 +1235,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 
 
 	@Override
-	public String parry(final IAnimateElement parrier, final IAnimateElement attacker,
+	public String parry(final IAnimate parrier, final IAnimate attacker,
 			/* @Nullable */final IWeapon w) {
 		final StringBuilder builder = new StringBuilder();
 		final MKind monsterKind = attacker.getMonsterKind();
@@ -1273,7 +1273,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String wakesUp(final IAnimateElement ae) {
+	public String wakesUp(final IAnimate ae) {
 		final StringBuilder builder = new StringBuilder();
 		if (ae.isPlayer()) {
 			builder.append(ae.getName());
@@ -1288,7 +1288,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String wavesHisHandAndAFooAppear(final IAnimateElement caster, final MKind appear) {
+	public String wavesHisHandAndAFooAppear(final IAnimate caster, final MKind appear) {
 		final StringBuilder result = wavesHisHands(caster);
 		result.append(" und ");
 		result.append(single(getGender(appear), Case.ACCUSATIVE));
@@ -1299,8 +1299,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String wavesHisHandAndAFooBloodLustGetsDecupled(final IAnimateElement caster,
-			final IAnimateElement target) {
+	public String wavesHisHandAndAFooBloodLustGetsDecupled(final IAnimate caster,
+			final IAnimate target) {
 		final StringBuilder result = wavesHisHands(caster);
 		result.append(" und die Blutlust ");
 		if (target.isPlayer()) {
@@ -1323,8 +1323,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String wavesHisHandAndAShieldCoalesesAround(final IAnimateElement caster,
-			final IAnimateElement target) {
+	public String wavesHisHandAndAShieldCoalesesAround(final IAnimate caster,
+			final IAnimate target) {
 		final StringBuilder result = wavesHisHands(caster);
 		result.append(" und ein Schild verschmilzt mit ");
 		if (target.isPlayer()) {
@@ -1346,7 +1346,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theNinjaUnravelsHisHidingCloak(final IAnimateElement ae) {
+	public String theNinjaUnravelsHisHidingCloak(final IAnimate ae) {
 		final MKind kind = ae.getMonsterKind();
 		final Gender gender = getGender(kind);
 		final StringBuilder builder = new StringBuilder(capitalize(getArticle(gender, Case.NOMINATIVE)));
@@ -1358,7 +1358,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		return builder.toString();
 	}
 
-	private StringBuilder wavesHisHands(final IAnimateElement caster) {
+	private StringBuilder wavesHisHands(final IAnimate caster) {
 		final StringBuilder result = new StringBuilder();
 		if (caster.isPlayer()) {
 			result.append("Du winkst mit deiner Hand");
@@ -1483,7 +1483,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theDynamitesBlowKills(final IAnimateElement killed) {
+	public String theDynamitesBlowKills(final IAnimate killed) {
 		if (killed.isPlayer()) {
 			return "Die Explosion der Bombe tötet dich…";
 		} else {

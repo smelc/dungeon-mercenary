@@ -17,7 +17,7 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.ForgeKind;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.ArmorOrShield;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
@@ -208,7 +208,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	@Override
-	protected List<IColoredString<IColor>> describeArmor(IAnimateElement ae, IArmor a) {
+	protected List<IColoredString<IColor>> describeArmor(IAnimate ae, IArmor a) {
 		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
 		final ArmorKind ak = a.getArmorKind();
 		IColoredString<IColor> buf = IColoredString.Impl.create();
@@ -288,7 +288,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	@Override
-	protected List<IColoredString<IColor>> describeBomb(IAnimateElement ae, Bomb b) {
+	protected List<IColoredString<IColor>> describeBomb(IAnimate ae, Bomb b) {
 		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
 		IColoredString<IColor> buf = IColoredString.Impl.create();
 		final BombKind bk = b.getBombKind();
@@ -357,7 +357,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	@Override
-	protected List<IColoredString<IColor>> describePotion(IAnimateElement ae, Potion p) {
+	protected List<IColoredString<IColor>> describePotion(IAnimate ae, Potion p) {
 		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
 		final PotionKind pk = p.getPotionKind();
 		switch (pk) {
@@ -472,12 +472,12 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	@Override
-	protected List<IColoredString<IColor>> describeRunic(IAnimateElement ae, IRunic r) {
+	protected List<IColoredString<IColor>> describeRunic(IAnimate ae, IRunic r) {
 		return erd.describeRunic(ae, r);
 	}
 
 	@Override
-	protected List<IColoredString<IColor>> describeShield(IAnimateElement ae, Shield shield) {
+	protected List<IColoredString<IColor>> describeShield(IAnimate ae, Shield shield) {
 		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
 		final ShieldKind kind = shield.getShieldKind();
 		IColoredString<IColor> buf = IColoredString.Impl.<IColor> create();
@@ -551,7 +551,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	@Override
-	protected List<IColoredString<IColor>> describeWeapon(IAnimateElement ae, IWeapon w) {
+	protected List<IColoredString<IColor>> describeWeapon(IAnimate ae, IWeapon w) {
 		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
 		IColoredString<IColor> buf = IColoredString.Impl.create();
 		buf.append("This ", null);

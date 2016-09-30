@@ -18,8 +18,8 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.Utils.CoordAndDistance;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpellSolver;
-import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IAnimateElement.Attributes;
+import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.AI;
@@ -47,13 +47,13 @@ import squidpony.squidmath.RNG;
  */
 public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
-	public final IAnimateElement monster;
+	public final IAnimate monster;
 
 	private boolean unschedule = false;
 
 	private static final long serialVersionUID = -6172926692433671861L;
 
-	public MonsterTurnEvent(Game<T> game, IAnimateElement monster) {
+	public MonsterTurnEvent(Game<T> game, IAnimate monster) {
 		super(game);
 		this.monster = monster;
 	}
@@ -119,7 +119,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		 * We tick the monster's turn before its turn, like players (see
 		 * Game#prePlayerTurn)
 		 */
-		final boolean change = IAnimateElement.Util.tickTurn(monster);
+		final boolean change = IAnimate.Util.tickTurn(monster);
 		if (change) {
 			game.requestRendering();
 			if (monster.isDead()) {
@@ -131,11 +131,11 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			}
 		}
 
-		if (IAnimateElement.Util.isParalyzed(monster))
+		if (IAnimate.Util.isParalyzed(monster))
 			/* Easy */
 			return;
 
-		final AI mas = monster.getAIState();
+		final AI mas = monster.getAI();
 
 		switch (monster.getTeam()) {
 		case PLAYER:
@@ -170,7 +170,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 				/* Happens if guarding becomes uninteresting */
 				Wandering.startWander(this, level);
 			} else {
-				IAnimateElement hunted = mas.getHunted();
+				IAnimate hunted = mas.getHunted();
 				if (hunted == null)
 					hunted = Hunting.chooseFreshHuntingTarget(this, level);
 				if (hunted == null)
@@ -195,7 +195,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		}
 		case WANDERING: {
 			final boolean neutral = monster.getTeam() == Team.NEUTRAL;
-			final IAnimateElement hunted = neutral ? null : Hunting.chooseFreshHuntingTarget(this, level);
+			final IAnimate hunted = neutral ? null : Hunting.chooseFreshHuntingTarget(this, level);
 			if (hunted == null) {
 				/* Let's see if this monster could guard something */
 				final Coord g = neutral ? null : Guarding.chooseFreshGuardingTarget(this, level);
@@ -299,7 +299,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	 * @return Whether frustration must be increased.
 	 */
 	boolean goToOrHit(Coord next, boolean pollPath) {
-		final AI mas = monster.getAIState();
+		final AI mas = monster.getAI();
 		/*
 		 * We do not need to check whether diagonal movements are possible,
 		 * because if a diagonal move isn't possible, 'getDirection' returns the
@@ -319,7 +319,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	/**
 	 * @return Whether an attack could be done.
 	 */
-	boolean attackAtDistance(RNG stable, IAnimateElement target) {
+	boolean attackAtDistance(RNG stable, IAnimate target) {
 		/* Callers do this check, but we're defensive for future callers */
 		if (monster.getLevel() != target.getLevel())
 			return false;
@@ -617,7 +617,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	 * @return The directions (by order of bestness) for {@code e} to go to
 	 *         {@code next}.
 	 */
-	private static Direction[] getDirection(IAnimateElement e, Coord next) {
+	private static Direction[] getDirection(IAnimate e, Coord next) {
 		final int startx = e.getX();
 		final int starty = e.getY();
 		clearThreeDirs();
@@ -637,7 +637,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	static class TargetAndDistance {
-		final IAnimateElement target;
+		final IAnimate target;
 		final double distance;
 
 		static final Comparator<TargetAndDistance> COMP = new Comparator<TargetAndDistance>() {
@@ -647,7 +647,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			}
 		};
 
-		TargetAndDistance(IAnimateElement target, double distance) {
+		TargetAndDistance(IAnimate target, double distance) {
 			this.target = target;
 			this.distance = distance;
 		}

@@ -1,10 +1,10 @@
 package com.hgames.shared.team;
 
 import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 
 /**
- * Each {@link IAnimateElement} (be it a player or a monster) has a team.
+ * Each {@link IAnimate} (be it a player or a monster) has a team.
  * 
  * @author smelC
  */

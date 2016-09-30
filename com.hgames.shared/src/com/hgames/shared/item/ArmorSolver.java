@@ -4,7 +4,7 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.messages.IMessages;
 
@@ -17,7 +17,7 @@ public class ArmorSolver<U> extends ItemSolver<U, IArmor> {
 
 	protected final ArmorActionKind aak;
 
-	public ArmorSolver(Game<U> game, IAnimateElement ae, IArmor item, ArmorActionKind aak) {
+	public ArmorSolver(Game<U> game, IAnimate ae, IArmor item, ArmorActionKind aak) {
 		super(game, ae, item);
 		this.aak = aak;
 	}

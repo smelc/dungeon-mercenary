@@ -14,7 +14,7 @@ import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.ThrowMode;
 import com.hgames.shared.attack.IAttacker;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.player.IWinOrLose;
 
@@ -323,7 +323,7 @@ public class GameInputProcessor implements InputProcessor {
 					/* Disallowed move */
 					return;
 			}
-			final IAnimateElement thrower = game.getPlayerWhoseTurnIsNext();
+			final IAnimate thrower = game.getPlayerWhoseTurnIsNext();
 			final Queue<Coord> line = Bresenham.line2D(thrower.toCoord(), newEnd);
 			throwMode.set(thrower, line);
 			game.putMapsForPlayers(true);
@@ -338,13 +338,13 @@ public class GameInputProcessor implements InputProcessor {
 	 * @return Whether the command was handled
 	 */
 	private boolean handleLoosing() {
-		final List<IAnimateElement> players = game.getPlayers(false);
+		final List<IAnimate> players = game.getPlayers(false);
 		final IAttacker killer;
 		if (players.isEmpty()) {
 			Global.log(Tags.GAME, "Unexpected state: no player", true);
 			killer = null;
 		} else {
-			final IAnimateElement player = players.get(0);
+			final IAnimate player = players.get(0);
 			killer = game.extras.getKillers().get(player);
 		}
 		game.handleWinOrLose(new IWinOrLose.Lost(killer, game.extras.getScore()));

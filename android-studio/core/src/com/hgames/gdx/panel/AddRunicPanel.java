@@ -10,7 +10,7 @@ import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
@@ -35,7 +35,7 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 	 *            The player picking up {@code toPut}.
 	 * @param toPut
 	 */
-	public AddRunicPanel(GDXGame game, IAnimateElement player, IRunic toPut) {
+	public AddRunicPanel(GDXGame game, IAnimate player, IRunic toPut) {
 		super(game, player, toPut);
 
 		this.applicable = player.getInventory().getEligibleToRunicsItems();

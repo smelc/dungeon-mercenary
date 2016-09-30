@@ -4,7 +4,7 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Potion.PotionKind;
 
@@ -17,7 +17,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  */
 public final class DropSolver<T> extends ItemSolver<T, Item> {
-	public DropSolver(Game<T> game, IAnimateElement ae, Item item) {
+	public DropSolver(Game<T> game, IAnimate ae, Item item) {
 		super(game, ae, item);
 	}
 

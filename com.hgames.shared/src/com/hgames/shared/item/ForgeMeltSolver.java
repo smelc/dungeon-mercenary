@@ -8,7 +8,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Forge;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IRunic.RunicKind;
 
 /**
@@ -21,7 +21,7 @@ public final class ForgeMeltSolver<U> extends StuffSolver<U, Forge> {
 	protected final ItemWithRunics affected;
 	protected EnumMap<RunicKind, Integer> melt;
 
-	public ForgeMeltSolver(Game<U> game, IAnimateElement ae, Forge forge, ItemWithRunics item) {
+	public ForgeMeltSolver(Game<U> game, IAnimate ae, Forge forge, ItemWithRunics item) {
 		super(game, ae, forge);
 		this.affected = item;
 	}

@@ -9,7 +9,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.DropSolver;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
@@ -23,10 +23,10 @@ import squidpony.panel.IColoredString;
  */
 public class DropPanel extends StuffPanel {
 
-	private final IAnimateElement player;
+	private final IAnimate player;
 	private final List<Item> toDrop;
 
-	public DropPanel(GDXGame game, IAnimateElement player) {
+	public DropPanel(GDXGame game, IAnimate player) {
 		super(game, null);
 
 		this.player = player;

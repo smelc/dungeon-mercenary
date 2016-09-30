@@ -12,7 +12,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.ThrowMode;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.level.Level;
 
@@ -127,7 +127,7 @@ public class MapInputListener extends InputListener {
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) l.grid.map[x][y];
-				final IAnimateElement ae = stack.getWalker();
+				final IAnimate ae = stack.getWalker();
 				if (ae != null)
 					game.writeInInfoPanel(ae.toString(), null);
 				break;
@@ -148,7 +148,7 @@ public class MapInputListener extends InputListener {
 
 		if (!game.isPlayerTurn())
 			return;
-		final IAnimateElement player = game.getPlayerWhoseTurnIsNext();
+		final IAnimate player = game.getPlayerWhoseTurnIsNext();
 		final int px = player.getX();
 		final int py = player.getY();
 
@@ -199,7 +199,7 @@ public class MapInputListener extends InputListener {
 			return false;
 		}
 
-		final IAnimateElement thrower = game.getPlayerWhoseTurnIsNext();
+		final IAnimate thrower = game.getPlayerWhoseTurnIsNext();
 
 		final ThrowMode throwMode = game.getThrowMode();
 		assert throwMode != null;
@@ -215,7 +215,7 @@ public class MapInputListener extends InputListener {
 		return true;
 	}
 
-	private void touchUpOnPlayer(IAnimateElement player) {
+	private void touchUpOnPlayer(IAnimate player) {
 		/* Nothing done for now */
 	}
 

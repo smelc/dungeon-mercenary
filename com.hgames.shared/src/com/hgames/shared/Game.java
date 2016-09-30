@@ -18,10 +18,10 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Forge;
-import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IInanimateElement.ChestState;
-import com.hgames.shared.gridelement.IInanimateElement.InanimateKind;
-import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
+import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IInanimate.ChestState;
+import com.hgames.shared.gridelement.IInanimate.InanimateKind;
+import com.hgames.shared.gridelement.IInanimate.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.AllTerrainKind;
 import com.hgames.shared.gridelement.IMapCell.Kind;
@@ -90,8 +90,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected IStatusPanel statusPanel;
 
-	/** Members of this list can be {@link IAnimateElement#isDead() dead}. */
-	protected final List<IAnimateElement> players = new ArrayList<IAnimateElement>();
+	/** Members of this list can be {@link IAnimate#isDead() dead}. */
+	protected final List<IAnimate> players = new ArrayList<IAnimate>();
 
 	protected final Map<Integer, Level<T>> depthToLevel = new HashMap<Integer, Level<T>>();
 
@@ -117,7 +117,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		this.ac = gi.ac;
 		this.ppt = new PrePlayerTurn<T>(this);
 		this.extras = new GameExtras<T>(this, save == null ? 0 : save.score,
-				save == null || save.killers == null ? new HashMap<IAnimateElement, IAttacker>()
+				save == null || save.killers == null ? new HashMap<IAnimate, IAttacker>()
 						: save.killers);
 		this.moveResolutioner = new MoveResolutioner<T>(this, save);
 
@@ -143,7 +143,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		}
 
 		if (save == null) {
-			for (IAnimateElement player : players)
+			for (IAnimate player : players)
 				scheduler.schedule(buildPlayerTurnEvent(player));
 		} else
 			scheduler.reinit(this);
@@ -162,7 +162,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			 * Place the players next to the arch (first level)/upward stair
 			 * (next levels).
 			 */
-			for (IAnimateElement player : players) {
+			for (IAnimate player : players) {
 				/* This call updates 'player''s position */
 				final boolean put = first.addAnimateElementAtOrFallback(player, first.start, stable,
 						Direction.CARDINALS, false);
@@ -209,7 +209,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * {@code GDXGame.tryMove(element, d)} instead
 	 */
 	@Override
-	public TryMoveResult tryMove(IAnimateElement element, Direction d, MoveOption moption) {
+	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption) {
 		if (!toSchedule.contains(element.getLevel())) {
 			Global.errLog(Tags.GAME,
 					"The level (depth " + element
@@ -228,7 +228,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		switch (imr.getKind()) {
 		case BUMP_ANIMATE:
 			final BumpAnimateMoveResolution bamr = (BumpAnimateMoveResolution) imr;
-			final IAnimateElement bumpedInto = bamr.getBumpedInto();
+			final IAnimate bumpedInto = bamr.getBumpedInto();
 			final Team et = element.getTeam();
 			if (et.equals(bumpedInto.getTeam()) || et == Team.NEUTRAL) {
 				if (player)
@@ -475,7 +475,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		throw Utils.newUnmatchedISE(imr.getKind());
 	}
 
-	public void jumpToNextLevel(IAnimateElement animate, Coord where) {
+	public void jumpToNextLevel(IAnimate animate, Coord where) {
 		if (animate.isPlayer()) {
 			moveResolutioner.changeLevel_(animate, true, where, 3);
 			rightAfterPlayerTurn(animate);
@@ -565,7 +565,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			writeInInfoPanel(info);
 
 		/* Stuff not done by solvers */
-		for (IAnimateElement killed : ias.getKills()) {
+		for (IAnimate killed : ias.getKills()) {
 			level.remove(killed, true, null);
 
 			if (killed.isPlayer())
@@ -575,7 +575,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 			switch (attacker.getAttackerKind()) {
 			case ANIMATE_ELEMENT:
-				attackerIsPlayer = ((IAnimateElement) attacker).isPlayer();
+				attackerIsPlayer = ((IAnimate) attacker).isPlayer();
 				break;
 			case BARREL:
 				getAchievementsCenter().recordAchievement(Achievement.ITS_A_TRAP);
@@ -596,7 +596,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			if (attackerIsPlayer) {
 				/* Contribute to kill list */
 				/* Giving 'false': what if you just died ? */
-				final IAnimateElement player = getPlayers(false).get(0);
+				final IAnimate player = getPlayers(false).get(0);
 				KillList kl = killLists.get(player);
 				if (kl == null) {
 					kl = new KillList();
@@ -749,7 +749,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		if (margins)
 			putMargins();
 		putMapsForPlayers(true);
-		for (IAnimateElement player : players)
+		for (IAnimate player : players)
 			putStatusPanel(player, true, true);
 	}
 
@@ -772,7 +772,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 *            no pickup, something is written anyway.
 	 * @return Whether the item was picked
 	 */
-	private boolean pickup(IAnimateElement element, Item item, Coord where, boolean writePickup) {
+	private boolean pickup(IAnimate element, Item item, Coord where, boolean writePickup) {
 		final boolean player = element.isPlayer();
 		if (!player)
 			return false;
@@ -809,7 +809,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * @return The current players.
 	 */
 	@Override
-	public List<IAnimateElement> getPlayers(boolean liveOnly) {
+	public List<IAnimate> getPlayers(boolean liveOnly) {
 		if (liveOnly) {
 			final int bound = players.size();
 			int nbDead = 0;
@@ -824,8 +824,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				/* No allocation, yay */
 				return players;
 			else {
-				final List<IAnimateElement> result = new ArrayList<IAnimateElement>(bound - nbDead);
-				for (IAnimateElement player : players) {
+				final List<IAnimate> result = new ArrayList<IAnimate>(bound - nbDead);
+				for (IAnimate player : players) {
 					if (!player.isDead())
 						result.add(player);
 				}
@@ -887,8 +887,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			scheduleMonsters(level.getMonsters());
 	}
 
-	void scheduleMonsters(Iterable<? extends IAnimateElement> monsters) {
-		for (IAnimateElement monster : monsters) {
+	void scheduleMonsters(Iterable<? extends IAnimate> monsters) {
+		for (IAnimate monster : monsters) {
 			if (!monster.isPlayer() && !monster.isDead())
 				scheduler.schedule(new MonsterTurnEvent<T>(this, monster));
 		}
@@ -898,7 +898,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		return depthToLevel.get(depth);
 	}
 
-	protected void putRightPartInStatusPanel(IAnimateElement player) {
+	protected void putRightPartInStatusPanel(IAnimate player) {
 		@SuppressWarnings("unchecked")
 		final Level<T> current = (Level<T>) player.getLevel();
 		if (current == null)
@@ -957,7 +957,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) sge;
-				final IAnimateElement walker = cof.getWalker();
+				final IAnimate walker = cof.getWalker();
 				if (walker != null && walker != player) {
 					list.add(walker);
 					if (walker.getMonsterKind() == MKind.WHITE_GHOST && !current.extras.seenWhiteGhost) {
@@ -1017,7 +1017,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 * @param playerPart
 	 * @param monstersPart
 	 */
-	public abstract void putStatusPanel(IAnimateElement player, boolean playerPart, boolean monstersPart);
+	public abstract void putStatusPanel(IAnimate player, boolean playerPart, boolean monstersPart);
 
 	/**
 	 * This method is called during construction
@@ -1033,7 +1033,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected abstract IStatusPanel buildStatusPanel(int width, int height);
 
-	protected abstract IEvent buildPlayerTurnEvent(IAnimateElement player);
+	protected abstract IEvent buildPlayerTurnEvent(IAnimate player);
 
 	protected abstract T[][] buildFreshColorArray(int width, int height);
 

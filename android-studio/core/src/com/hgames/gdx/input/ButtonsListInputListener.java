@@ -8,7 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.mutprimitive.MutableBoolean;
-import com.hgames.shared.panel.SkeletalTextMenu;
+import com.hgames.shared.panel.SkeletalButtonsMenu;
 
 import squidpony.squidgrid.gui.gdx.UIUtil;
 
@@ -21,9 +21,9 @@ import squidpony.squidgrid.gui.gdx.UIUtil;
 public abstract class ButtonsListInputListener<T> extends InputListener {
 
 	protected final BitmapFont font;
-	protected final SkeletalTextMenu<T> helper;
+	protected final SkeletalButtonsMenu<T> helper;
 
-	public ButtonsListInputListener(BitmapFont font, SkeletalTextMenu<T> helper) {
+	public ButtonsListInputListener(BitmapFont font, SkeletalButtonsMenu<T> helper) {
 		this.font = font;
 		this.helper = helper;
 	}

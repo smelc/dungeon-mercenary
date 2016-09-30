@@ -5,7 +5,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.gridelement.Altar;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.level.Level;
 
@@ -15,7 +15,7 @@ import com.hgames.shared.level.Level;
  */
 public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 
-	public AltarSolver(Game<U> game, IAnimateElement ae, Altar item) {
+	public AltarSolver(Game<U> game, IAnimate ae, Altar item) {
 		super(game, ae, item);
 	}
 
@@ -32,7 +32,7 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 
 		protected boolean warOrChaos;
 
-		public WarOrChaosAltarSolver(Game<U> game, IAnimateElement ae, Altar item, ItemWithRunics w,
+		public WarOrChaosAltarSolver(Game<U> game, IAnimate ae, Altar item, ItemWithRunics w,
 				RunicKind runic, boolean warOrChaos) {
 			super(game, ae, item);
 			this.iwr = w;

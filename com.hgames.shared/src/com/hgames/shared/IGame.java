@@ -10,7 +10,7 @@ import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.ItemSolver;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.move.MoveOption;
@@ -58,12 +58,12 @@ public interface IGame<T> {
 	 *            Whether to filter away dead players.
 	 * @return The current players.
 	 */
-	public List<IAnimateElement> getPlayers(boolean liveOnly);
+	public List<IAnimate> getPlayers(boolean liveOnly);
 
 	/**
 	 * @return The player whose turn it is.
 	 */
-	public IAnimateElement getPlayerWhoseTurnIsNext();
+	public IAnimate getPlayerWhoseTurnIsNext();
 
 	public Scheduler getScheduler();
 
@@ -88,14 +88,14 @@ public interface IGame<T> {
 	 * 
 	 * @param player
 	 */
-	public void rightAfterPlayerTurn(IAnimateElement player);
+	public void rightAfterPlayerTurn(IAnimate player);
 
 	/**
 	 * What to do after scheduling impromptu events, after the player's turn.
 	 * 
 	 * @param player
 	 */
-	public void playUntilPlayerTurn(IAnimateElement player);
+	public void playUntilPlayerTurn(IAnimate player);
 
 	public IGameMenusManager getMenusManager();
 
@@ -116,7 +116,7 @@ public interface IGame<T> {
 	 * @param moption
 	 *            The move's option. {@code null} to denote none.
 	 */
-	public TryMoveResult tryMove(IAnimateElement element, Direction d, MoveOption moption);
+	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption);
 
 	/**
 	 * Do stuff that should be done after calling {@link IAttackSolver#solve()}
@@ -215,7 +215,7 @@ public interface IGame<T> {
 		protected final List<IAnimation> pendingAnimations = new ArrayList<IAnimation>();
 
 		/** Values in this map can be dead */
-		protected final Map<IAnimateElement, KillList> killLists = new HashMap<>();
+		protected final Map<IAnimate, KillList> killLists = new HashMap<>();
 
 		public boolean locked = false;
 
@@ -223,7 +223,7 @@ public interface IGame<T> {
 		@Deprecated
 		public boolean diveIntoTheDepths = false;
 
-		public SkeletalGame(Scheduler scheduler, /* @Nullable */ Map<IAnimateElement, KillList> saved) {
+		public SkeletalGame(Scheduler scheduler, /* @Nullable */ Map<IAnimate, KillList> saved) {
 			this.scheduler = scheduler;
 
 			if (saved != null)
@@ -232,8 +232,8 @@ public interface IGame<T> {
 
 		@Override
 		public void putMapsForPlayers(boolean fow, boolean perlin) {
-			final List<IAnimateElement> players = getPlayers(false);
-			final IAnimateElement fst = players.get(0);
+			final List<IAnimate> players = getPlayers(false);
+			final IAnimate fst = players.get(0);
 			putMaps(fow, DrawOptions.create(fst, perlin));
 		}
 

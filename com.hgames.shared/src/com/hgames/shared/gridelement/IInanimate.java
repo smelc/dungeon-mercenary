@@ -23,7 +23,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public interface IInanimateElement extends IGridElement {
+public interface IInanimate extends IGridElement {
 
 	/**
 	 * @return The index of the color of this element, in the list returned by
@@ -74,7 +74,7 @@ public interface IInanimateElement extends IGridElement {
 	/**
 	 * @author smelC
 	 */
-	public static final class Impl extends IGridElement.Skeleton implements IInanimateElement {
+	public static final class Impl extends IGridElement.Skeleton implements IInanimate {
 
 		protected final String name;
 		protected char sym;

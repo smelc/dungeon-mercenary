@@ -11,7 +11,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.InventoryItemDisplay;
@@ -28,7 +28,7 @@ import squidpony.panel.IColoredString;
 public class InventoryPanel extends InGameMenu {
 
 	/** The player whose inventory is being open */
-	protected final IAnimateElement player;
+	protected final IAnimate player;
 
 	protected final List<InventoryItemDisplay<Color>> content;
 
@@ -48,7 +48,7 @@ public class InventoryPanel extends InGameMenu {
 	 */
 	protected Boolean armorEquipProposal;
 
-	public InventoryPanel(GDXGame game, IAnimateElement player, int maxWidth, int maxHeight,
+	public InventoryPanel(GDXGame game, IAnimate player, int maxWidth, int maxHeight,
 			List<InventoryItemDisplay<Color>> content) {
 		super(game);
 

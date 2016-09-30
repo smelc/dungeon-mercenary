@@ -5,7 +5,7 @@ import com.hgames.shared.Game;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.item.BombSolver;
@@ -20,7 +20,7 @@ import squidpony.squidmath.Coord;
  */
 public class GdxBombSolver<U> extends BombSolver<U> {
 
-	public GdxBombSolver(Game<U> game, IAnimateElement planter, Bomb item, BombActionKind bak) {
+	public GdxBombSolver(Game<U> game, IAnimate planter, Bomb item, BombActionKind bak) {
 		super(game, planter, item, bak);
 	}
 

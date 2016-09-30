@@ -42,7 +42,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.highscores.HighScore;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemSolver;
@@ -146,7 +146,7 @@ public final class GDXGame extends Game<Color> {
 		initLayout();
 
 		/* This call requires the players to be created */
-		for (IAnimateElement player : players) {
+		for (IAnimate player : players) {
 			putStatusPanel(player, true, true);
 			if (save)
 				writeInInfoPanel(global.messages.welcomeBackToDepth(player.getLevel().depth), null);
@@ -159,11 +159,11 @@ public final class GDXGame extends Game<Color> {
 		 * Incude dead players, useful when player just got killed, and map is
 		 * updated after monster turn.
 		 */
-		for (IAnimateElement player : getPlayers(false)) {
+		for (IAnimate player : getPlayers(false)) {
 			final Level<?> level = player.getLevel();
 			if (level != null) {
 				final HPool pool = global.pool;
-				final HashSet<IAnimateElement> set = pool.obtainSAE();
+				final HashSet<IAnimate> set = pool.obtainSAE();
 				try {
 					set.add(player);
 					level.computePlayersFOV(set);
@@ -314,7 +314,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public TryMoveResult tryMove(IAnimateElement e, Direction d, MoveOption option) {
+	public TryMoveResult tryMove(IAnimate e, Direction d, MoveOption option) {
 		final boolean player = e.isPlayer();
 
 		if (player)
@@ -349,7 +349,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void rightAfterPlayerTurn(IAnimateElement player) {
+	public void rightAfterPlayerTurn(IAnimate player) {
 		if (player.isDead())
 			return;
 		/* If this code is changed, so should GdxBombSolver */
@@ -358,7 +358,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void playUntilPlayerTurn(IAnimateElement player) {
+	public void playUntilPlayerTurn(IAnimate player) {
 		if (!scheduler.isPlayerTurnNext())
 			scheduler.playBeforePlayerTurn();
 		assert scheduler.isPlayerTurnNext();
@@ -372,7 +372,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public IAnimateElement getPlayerWhoseTurnIsNext() {
+	public IAnimate getPlayerWhoseTurnIsNext() {
 		return scheduler.getPlayerWhoseTurnIsNext();
 	}
 
@@ -423,8 +423,8 @@ public final class GDXGame extends Game<Color> {
 			this.throwMode = new ThrowMode(solver);
 
 			/* Show throwing path */
-			final IAnimateElement player = getPlayerWhoseTurnIsNext();
-			final IAnimateElement closestEnemy = LevelUtils.findClosestEnemy(player,
+			final IAnimate player = getPlayerWhoseTurnIsNext();
+			final IAnimate closestEnemy = LevelUtils.findClosestEnemy(player,
 					(int) Math.round(player.getRace().getSightDistance()), true);
 			if (closestEnemy == null) {
 				throwMode.greyPathEnd = player.toCoord();
@@ -724,7 +724,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	protected IEvent buildPlayerTurnEvent(IAnimateElement player) {
+	protected IEvent buildPlayerTurnEvent(IAnimate player) {
 		return new GDXPlayerTurnEvent(this, player);
 	}
 
@@ -902,7 +902,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void putStatusPanel(IAnimateElement player, boolean playerPart, boolean monstersPart) {
+	public void putStatusPanel(IAnimate player, boolean playerPart, boolean monstersPart) {
 		if (playerPart)
 			statusPanel.putPlayerPart();
 		if (monstersPart)
@@ -976,7 +976,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	private void postProcessPanels() {
-		for (IAnimateElement player : getPlayers(true)) {
+		for (IAnimate player : getPlayers(true)) {
 			if (player.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM)) {
 				setColorFilter(ColorFilterKind.MONOCHROMATIC);
 				break;

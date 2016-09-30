@@ -4,7 +4,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeapon.WeaponKind;
@@ -23,14 +23,14 @@ import squidpony.squidmath.RNG;
  */
 public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 
-	private SwordSpecialAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked,
+	private SwordSpecialAttackSolver(IGame<T> game, IAnimate attacker, IAnimate attacked,
 			/* @Nullable */ MoveOption moption) {
 		super(game, attacker, attacked, true, moption, doHand(attacker, moption, true),
 				doHand(attacker, moption, false));
 	}
 
 	public static <T> /* @Nullable */ SwordSpecialAttackSolver<T> build(IGame<T> game,
-			IAnimateElement attacker, Direction moveDir, /* @Nullable */ MoveOption moption) {
+			IAnimate attacker, Direction moveDir, /* @Nullable */ MoveOption moption) {
 		if (moption == null)
 			return null;
 		final Coord attackerCoord = attacker.toCoord();
@@ -46,7 +46,7 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 		case FLOOR:
 			final Team attackerTeam = attacker.getTeam();
 			final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
-			final IAnimateElement walker = stack.getWalker();
+			final IAnimate walker = stack.getWalker();
 			if (walker == null || !walker.getTeam().adversaries(attackerTeam))
 				return null;
 			else
@@ -81,7 +81,7 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 		return base + extra;
 	}
 
-	private static boolean doHand(IAnimateElement attacker, MoveOption moption, boolean rightHand) {
+	private static boolean doHand(IAnimate attacker, MoveOption moption, boolean rightHand) {
 		final Inventory inventory = attacker.getInventory();
 		if (inventory == null)
 			return false;

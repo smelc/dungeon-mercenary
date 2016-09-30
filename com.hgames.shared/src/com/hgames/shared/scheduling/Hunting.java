@@ -16,7 +16,7 @@ import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.Utils.CoordAndDistance;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.level.Level;
@@ -29,7 +29,7 @@ import squidpony.squidmath.Coord;
 
 public class Hunting {
 
-	static void startHunting(MonsterTurnEvent<?> mte, Level<?> level, AI mas, IAnimateElement target) {
+	static void startHunting(MonsterTurnEvent<?> mte, Level<?> level, AI mas, IAnimate target) {
 		mas.setHunting(target, true);
 		tryHunting(mte, mas);
 	}
@@ -43,7 +43,7 @@ public class Hunting {
 		} else
 			mas.resetFrustration(false);
 
-		final IAnimateElement hunted = mas.getHunted();
+		final IAnimate hunted = mas.getHunted();
 		if (hunted != null) {
 			final Level<?> mine = mte.monster.getLevel();
 			final Level<?> other = hunted.getLevel();
@@ -76,7 +76,7 @@ public class Hunting {
 		}
 
 		final Coord mpos = mte.monster.toCoord();
-		final IAnimateElement hunted = mas.getHunted();
+		final IAnimate hunted = mas.getHunted();
 		if (hunted == null) {
 			/* Should not happen */
 			Global.errLog(Tags.AI,
@@ -189,8 +189,8 @@ public class Hunting {
 		return mte.goToOrHit(path.get(0), true);
 	}
 
-	static /* @Nullable */IAnimateElement chooseFreshHuntingTarget(MonsterTurnEvent<?> mte, Level<?> level) {
-		final IAnimateElement chosen = chooseFreshHuntingTarget0(mte, level);
+	static /* @Nullable */IAnimate chooseFreshHuntingTarget(MonsterTurnEvent<?> mte, Level<?> level) {
+		final IAnimate chosen = chooseFreshHuntingTarget0(mte, level);
 		if (chosen == null)
 			return null;
 		else
@@ -198,7 +198,7 @@ public class Hunting {
 	}
 
 	private static List<Coord> handleFlyingHuntedTargetWhileImNot(MonsterTurnEvent<?> mte,
-			IAnimateElement hunted) {
+			IAnimate hunted) {
 		/*
 		 * Let's try to find a walkable cell, that is the closest to the target;
 		 * and go there
@@ -245,21 +245,21 @@ public class Hunting {
 		}
 	}
 
-	private static /* @Nullable */IAnimateElement chooseFreshHuntingTarget0(MonsterTurnEvent<?> mte,
+	private static /* @Nullable */IAnimate chooseFreshHuntingTarget0(MonsterTurnEvent<?> mte,
 			Level<?> level) {
 		final Coord start = mte.monster.toCoord();
-		final IAnimateElement gtarget = getHuntingTarget(mte.monster.getGroup());
+		final IAnimate gtarget = getHuntingTarget(mte.monster.getGroup());
 		if (gtarget != null)
 			/* Take target from group */
 			return gtarget;
 		final boolean iFly = mte.monster.isFlying();
 		final Intelligence intel = mte.monster.getRace().getIntelligence();
-		final List<IAnimateElement> players = mte.game.getPlayers(true);
+		final List<IAnimate> players = mte.game.getPlayers(true);
 		switch (intel) {
 		case DUMB: {
 			if (players.isEmpty())
 				return null;
-			final IAnimateElement target = mte.game.getGlobal().detailRNG.getRandomElement(players);
+			final IAnimate target = mte.game.getGlobal().detailRNG.getRandomElement(players);
 			if (!iFly && onMapCellKind(target, IMapCell.Kind.CHASM))
 				/* Do not start hunting a flying target, as I don't fly */
 				return null;
@@ -272,7 +272,7 @@ public class Hunting {
 					TargetAndDistance.COMP);
 			final int nbp = players.size();
 			for (int i = 0; i < nbp; i++) {
-				final IAnimateElement player = players.get(i);
+				final IAnimate player = players.get(i);
 				if (!iFly && onMapCellKind(player, IMapCell.Kind.CHASM))
 					/* Do not start hunting a flying target, as I don't fly */
 					continue;
@@ -285,14 +285,14 @@ public class Hunting {
 		throw Utils.newUnmatchedISE(intel);
 	}
 
-	private static /* @Nullable */ IAnimateElement getHuntingTarget(/* @Nullable */ IGroup g) {
+	private static /* @Nullable */ IAnimate getHuntingTarget(/* @Nullable */ IGroup g) {
 		if (g == null)
 			return null;
-		final Set<IAnimateElement> members = g.getMembers();
-		for (IAnimateElement member : members) {
+		final Set<IAnimate> members = g.getMembers();
+		for (IAnimate member : members) {
 			if (member.isDead())
 				continue;
-			final AI mas = member.getAIState();
+			final AI mas = member.getAI();
 			final AI.AIState mass = mas.getState();
 			assert mass != null;
 			if (mass == null)
@@ -303,7 +303,7 @@ public class Hunting {
 			case SLEEPING:
 				continue;
 			case HUNTING:
-				final IAnimateElement hunted = mas.getHunted();
+				final IAnimate hunted = mas.getHunted();
 				if (hunted != null)
 					return hunted;
 				continue;

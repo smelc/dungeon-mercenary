@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.grid.Grid;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelUtils;
@@ -74,12 +74,12 @@ public class Guarding {
 	/**
 	 * @return Whether something was done
 	 */
-	static boolean tryHuntingWhenGuarding(MonsterTurnEvent<?> mte, IAnimateElement hunted) {
+	static boolean tryHuntingWhenGuarding(MonsterTurnEvent<?> mte, IAnimate hunted) {
 		/* Should I hunt or should I guard ? */
 		if (mte.monster.getLevel() != hunted.getLevel())
 			/* I should guard, since target is not in my level */
 			return false;
-		final AI mas = mte.monster.getAIState();
+		final AI mas = mte.monster.getAI();
 		final Coord guarded = mas.getGuarded();
 		final Coord me = mte.monster.toCoord();
 		final Coord target = hunted.toCoord();

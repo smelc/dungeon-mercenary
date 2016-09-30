@@ -17,7 +17,7 @@ import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.ForgeKind;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.IQuest.QuestKind;
@@ -105,9 +105,9 @@ public class DMLevelGenerator implements LevelGenerator {
 		if (Level.STARTING_DEPTH == depth)
 			return new IMonsterGenerator.Skeleton(mf) {
 				@Override
-				public Collection<IAnimateElement> getMonsters(RNG stable, int nb) {
+				public Collection<IAnimate> getMonsters(RNG stable, int nb) {
 					/* We don't want any surprise for the first level */
-					final List<IAnimateElement> result = new ArrayList<IAnimateElement>(8);
+					final List<IAnimate> result = new ArrayList<IAnimate>(8);
 
 					/* Three non sleeping rats and a sleeping rat */
 					for (int i = 0; i < 4; i++) {
@@ -137,7 +137,7 @@ public class DMLevelGenerator implements LevelGenerator {
 				/* Depth 3 */
 				final IMonsterGenerator snd = new IMonsterGenerator.SingleMonsterGenerator() {
 					@Override
-					protected IAnimateElement getMonster(RNG stable) {
+					protected IAnimate getMonster(RNG stable) {
 						final DragonColor dc = stable.getRandomElement(DragonColor.values());
 						/*
 						 * This baby dragon is always sleeping, because it is a

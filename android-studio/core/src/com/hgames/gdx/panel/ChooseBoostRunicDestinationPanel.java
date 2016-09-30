@@ -11,7 +11,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
@@ -37,7 +37,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 
 	protected final Map<Integer, IRunic.RunicKind> indexToBoost = new HashMap<Integer, IRunic.RunicKind>();
 
-	public ChooseBoostRunicDestinationPanel(GDXGame game, IAnimateElement player, ItemWithRunics item,
+	public ChooseBoostRunicDestinationPanel(GDXGame game, IAnimate player, ItemWithRunics item,
 			IRunic runic) {
 		super(game, player, runic);
 

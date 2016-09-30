@@ -9,7 +9,7 @@ import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.BombOrBarrel;
 import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.ForgeKind;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IArmor;
@@ -263,7 +263,7 @@ public interface IMessages {
 	 * @param down
 	 * @return Whether {@code ae} is going down the stairs, or up the stairs.
 	 */
-	public String comesFromTheStair(IAnimateElement ae, boolean down);
+	public String comesFromTheStair(IAnimate ae, boolean down);
 
 	/**
 	 * @param arch
@@ -386,9 +386,9 @@ public interface IMessages {
 
 	public String youWield(IWeapon item, boolean rightHand);
 
-	public String slitThroatOf(IAnimateElement attacker, IAnimateElement attacked);
+	public String slitThroatOf(IAnimate attacker, IAnimate attacked);
 
-	public String youRushOnTheFooAndDealADevastatingBlow(IAnimateElement attacked);
+	public String youRushOnTheFooAndDealADevastatingBlow(IAnimate attacked);
 
 	public String youPut(IArmor item);
 
@@ -398,7 +398,7 @@ public interface IMessages {
 
 	public String youCannotWield(IWeapon item);
 
-	public String kills(IAnimateElement dealer, MKind killed);
+	public String kills(IAnimate dealer, MKind killed);
 
 	public String youDie();
 
@@ -415,10 +415,10 @@ public interface IMessages {
 	 * @return A message of the form {@code attacker slices/cuts/hits attacked}
 	 *         and optionally {@code and kills him}.
 	 */
-	public String dealtDamageWithTo(IAnimateElement attacker, /* @Nullable */IWeapon w,
-			IAnimateElement attacked, boolean kill);
+	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */IWeapon w,
+			IAnimate attacked, boolean kill);
 
-	public String disappearsIntoTheVoid(IAnimateElement ae);
+	public String disappearsIntoTheVoid(IAnimate ae);
 
 	/**
 	 * @param hit
@@ -429,18 +429,18 @@ public interface IMessages {
 	 * @param dealer
 	 *            The defender with an armor or shield of quietus.
 	 */
-	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimateElement hit, boolean armorOrShield,
-			IAnimateElement dealer);
+	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimate hit, boolean armorOrShield,
+			IAnimate dealer);
 
-	public String blownAwayByWeapon(IAnimateElement pushed, IAnimateElement pusher, IWeapon w);
+	public String blownAwayByWeapon(IAnimate pushed, IAnimate pusher, IWeapon w);
 
 	/**
 	 * @param i
 	 *            An armor or shield, equipped with a runic of force.
 	 */
-	public String blownAwayByArmorOrShieldForce(IAnimateElement pushed, IAnimateElement defender, Item i);
+	public String blownAwayByArmorOrShieldForce(IAnimate pushed, IAnimate defender, Item i);
 
-	public String isHitByALightning(IAnimateElement hit, boolean dies);
+	public String isHitByALightning(IAnimate hit, boolean dies);
 
 	/**
 	 * @param dealer
@@ -451,14 +451,14 @@ public interface IMessages {
 	 *         {@code dealer}), equipped with a slaying runic, hit a monster
 	 *         affected by the runic.
 	 */
-	public String yourFooGlowsAsYouHitTheBlah(IAnimateElement dealer, IWeapon w, RunicKind weakness,
-			IAnimateElement hit);
+	public String yourFooGlowsAsYouHitTheBlah(IAnimate dealer, IWeapon w, RunicKind weakness,
+			IAnimate hit);
 
-	public String aFooArisesFromTheGround(IAnimateElement arising);
+	public String aFooArisesFromTheGround(IAnimate arising);
 
-	public String aFooFallsFromTheRoof(IAnimateElement animate, boolean dies);
+	public String aFooFallsFromTheRoof(IAnimate animate, boolean dies);
 
-	public String theFooFallsIntoTheChasm(IAnimateElement animate);
+	public String theFooFallsIntoTheChasm(IAnimate animate);
 
 	/**
 	 * @param attacker
@@ -467,14 +467,14 @@ public interface IMessages {
 	 *         weakness) hits {@code attacked}'s shield/armor, that is equipped
 	 *         with this runic.
 	 */
-	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimateElement attacker, boolean shieldOrArmor,
-			IAnimateElement attacked);
+	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimate attacker, boolean shieldOrArmor,
+			IAnimate attacked);
 
 	/**
 	 * @param ae
 	 * @return A string telling that {@code ae} is paralyzed
 	 */
-	public String theFooIsParalysed(IAnimateElement ae);
+	public String theFooIsParalysed(IAnimate ae);
 
 	/**
 	 * @param ae
@@ -483,24 +483,24 @@ public interface IMessages {
 	 *         lands a blow on {@code defender}'s shield, that has a runic of
 	 *         paralysis.
 	 */
-	public String theFooHitsTheAmorPieceOfAndGetsParalysed(IAnimateElement ae, IAnimateElement defender,
+	public String theFooHitsTheAmorPieceOfAndGetsParalysed(IAnimate ae, IAnimate defender,
 			boolean armorOrShield);
 
-	public String afraidOfYourSwingTheFooMustBackAway(IAnimateElement pushed);
+	public String afraidOfYourSwingTheFooMustBackAway(IAnimate pushed);
 
-	public String hitByDragonBreath(IAnimateElement hit, DragonColor color);
+	public String hitByDragonBreath(IAnimate hit, DragonColor color);
 
-	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimateElement sucker, IWeapon w,
-			IAnimateElement sucked);
+	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, IWeapon w,
+			IAnimate sucked);
 
 	/**
 	 * @param item
 	 *            A defensive item
 	 */
-	public String feelHealthierAsFooDefenseBlocksABlow(IAnimateElement sucker, Item item,
-			IAnimateElement sucked);
+	public String feelHealthierAsFooDefenseBlocksABlow(IAnimate sucker, Item item,
+			IAnimate sucked);
 
-	public String theFooLooksSick(IAnimateElement ae);
+	public String theFooLooksSick(IAnimate ae);
 
 	/**
 	 * @param ae
@@ -511,9 +511,9 @@ public interface IMessages {
 	 *            The element dealing the blow on {@code ae}
 	 * @return {@code ae} is unaffected by {@code rk} (that is on {@code item}).
 	 */
-	public String fooIsUnaffectedByBlah(IAnimateElement ae, RunicKind rk, Item item, IAnimateElement dealer);
+	public String fooIsUnaffectedByBlah(IAnimate ae, RunicKind rk, Item item, IAnimate dealer);
 
-	public String theFooDiesOfPoisoning(IAnimateElement ae);
+	public String theFooDiesOfPoisoning(IAnimate ae);
 
 	/**
 	 * @param dealer
@@ -530,7 +530,7 @@ public interface IMessages {
 	 *            with a force runic ({@code true} for an armor, {@code false}
 	 *            for a shield).
 	 */
-	public String crashesAgainstTheWall(IAnimateElement dealer, IAnimateElement blownAway,
+	public String crashesAgainstTheWall(IAnimate dealer, IAnimate blownAway,
 			boolean againstWall, boolean dies, Boolean weaponOrArmorOrShield);
 
 	/**
@@ -546,8 +546,8 @@ public interface IMessages {
 	 *            with a force runic ({@code true} for an armor, {@code false}
 	 *            for a shield).
 	 */
-	public String crashesAgainstThe(IAnimateElement dealer, IAnimateElement blownAway,
-			IAnimateElement crashedInto, boolean dies, boolean crashedIntoDies,
+	public String crashesAgainstThe(IAnimate dealer, IAnimate blownAway,
+			IAnimate crashedInto, boolean dies, boolean crashedIntoDies,
 			Boolean weaponOrArmorOrShield);
 
 	/**
@@ -557,11 +557,11 @@ public interface IMessages {
 	 * @return The message telling that {@code parrier} parried {@code attacker}
 	 *         's blow using its weapon {@code w}.
 	 */
-	public String parry(IAnimateElement parrier, IAnimateElement attacker, /* @Nullable */IWeapon w);
+	public String parry(IAnimate parrier, IAnimate attacker, /* @Nullable */IWeapon w);
 
-	public String wakesUp(IAnimateElement ae);
+	public String wakesUp(IAnimate ae);
 
-	public String wavesHisHandAndAFooAppear(IAnimateElement caster, MKind appear);
+	public String wavesHisHandAndAFooAppear(IAnimate caster, MKind appear);
 
 	/**
 	 * @param caster
@@ -569,7 +569,7 @@ public interface IMessages {
 	 * @return A message telling "the {@code caster} waves his hands and
 	 *         {@code target}'s energy is decupled".
 	 */
-	public String wavesHisHandAndAFooBloodLustGetsDecupled(IAnimateElement caster, IAnimateElement target);
+	public String wavesHisHandAndAFooBloodLustGetsDecupled(IAnimate caster, IAnimate target);
 
 	/**
 	 * @param caster
@@ -577,9 +577,9 @@ public interface IMessages {
 	 * @return A message telling "the {@code caster} waves his hands and a
 	 *         shield coalesces around {@code target}".
 	 */
-	public String wavesHisHandAndAShieldCoalesesAround(IAnimateElement caster, IAnimateElement target);
+	public String wavesHisHandAndAShieldCoalesesAround(IAnimate caster, IAnimate target);
 
-	public String theNinjaUnravelsHisHidingCloak(IAnimateElement ninja);
+	public String theNinjaUnravelsHisHidingCloak(IAnimate ninja);
 
 	public String inventoryIsFull();
 
@@ -628,7 +628,7 @@ public interface IMessages {
 
 	public String theBombOrBarrelGoesBOOM(BombOrBarrel b);
 
-	public String theDynamitesBlowKills(IAnimateElement killed);
+	public String theDynamitesBlowKills(IAnimate killed);
 
 	public String theDynamiteBlowsUp(boolean bombOrBarrel, DestroyKind what);
 

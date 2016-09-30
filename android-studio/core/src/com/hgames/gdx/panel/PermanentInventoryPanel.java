@@ -31,7 +31,7 @@ import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
@@ -69,7 +69,7 @@ public class PermanentInventoryPanel extends Actor {
 	/** The height of this panel, in pixel */
 	protected final int pixelsHeight;
 
-	protected final IAnimateElement element;
+	protected final IAnimate element;
 
 	/** The font with which to draw items */
 	public final BitmapFont font;
@@ -113,7 +113,7 @@ public class PermanentInventoryPanel extends Actor {
 	 * @param element
 	 *            The element whose inventory should be displayed.
 	 */
-	public PermanentInventoryPanel(GDXGame game, IAnimateElement element) {
+	public PermanentInventoryPanel(GDXGame game, IAnimate element) {
 		this.game = game;
 
 		final SizeManager szm = game.getSizeManager();

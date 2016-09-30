@@ -10,8 +10,8 @@ import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.attack.IAttacker.AttackerKind;
 import com.hgames.shared.attack.LightningSolver.LightningTrigger;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IAnimateElement.Attributes;
+import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
@@ -39,12 +39,12 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElement> {
+public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 
 	protected final IGame<T> game;
 	protected final /* @Nullable */ MoveOption moption;
 
-	protected final IAnimateElement attacked;
+	protected final IAnimate attacked;
 
 	/** Whether the first hand (the right one) must be done. */
 	protected final boolean doFirstHand;
@@ -69,13 +69,13 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 * @param attacker
 	 * @param attacked
 	 */
-	public ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked,
+	public ContactAttackSolver(IGame<T> game, IAnimate attacker, IAnimate attacked,
 			/* @Nullable */ MoveOption moption) {
 		this(game, attacker, attacked, true, moption, true, true);
 	}
 
 	@SuppressWarnings("unchecked")
-	protected ContactAttackSolver(IGame<T> game, IAnimateElement attacker, IAnimateElement attacked,
+	protected ContactAttackSolver(IGame<T> game, IAnimate attacker, IAnimate attacked,
 			boolean root, /* @Nullable */ MoveOption moption, boolean doFirstHand, boolean doSecondHand) {
 		super(game, (Level<T>) attacker.getLevel(), attacker);
 		assert attacker.getLevel() == attacked.getLevel();
@@ -296,7 +296,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		/* blood lust multiplier */
 		final int blbonus = 0 < attacked.getAttributes().getLevel(TemporaryEffectKind.BLOOD_LUST) ? 1 : 0;
 		/* paralysis multiplier: paralyzed enemies takes triple damages */
-		final int pbonus = IAnimateElement.Util.isParalyzed(attacked) ? 3 : 0;
+		final int pbonus = IAnimate.Util.isParalyzed(attacked) ? 3 : 0;
 		final int damageToDeal = (1 + fbonus + pbonus + blbonus) * base;
 
 		final int damageDealt;
@@ -428,8 +428,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 * @param first
 	 *            See {@link #hits(RNG, boolean)}.
 	 */
-	protected float getAccuracy(IAnimateElement hitter, /* @Nullable */IWeapon weapon, boolean first,
-			IAnimateElement hit) {
+	protected float getAccuracy(IAnimate hitter, /* @Nullable */IWeapon weapon, boolean first,
+			IAnimate hit) {
 		final int base = hitter.getRace().getAccuracy();
 
 		final int enchant;
@@ -488,12 +488,12 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			return w.getDamage().deal(detail);
 	}
 
-	protected/* @Nullable */IWeapon getFirstWeapon(IAnimateElement e) {
+	protected/* @Nullable */IWeapon getFirstWeapon(IAnimate e) {
 		final Inventory inventory = e.getInventory();
 		return inventory == null ? null : inventory.getFirstWieldedWeapon();
 	}
 
-	protected/* @Nullable */IWeapon getSecondWeapon(IAnimateElement e) {
+	protected/* @Nullable */IWeapon getSecondWeapon(IAnimate e) {
 		final Inventory inventory = e.getInventory();
 		if (inventory == null)
 			return null;
@@ -508,7 +508,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		}
 	}
 
-	protected int getShieldDefense(IAnimateElement e) {
+	protected int getShieldDefense(IAnimate e) {
 		final Inventory inventory = e.getInventory();
 		if (inventory == null)
 			return 0;
@@ -532,7 +532,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		}
 	}
 
-	protected int getArmorDefense(IAnimateElement e) {
+	protected int getArmorDefense(IAnimate e) {
 		final Inventory inventory = e.getInventory();
 		final IArmor armor = inventory == null ? null : inventory.getWornArmor();
 		if (armor == null)
@@ -542,7 +542,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		}
 	}
 
-	protected int getParryBonus(IAnimateElement e, boolean first) {
+	protected int getParryBonus(IAnimate e, boolean first) {
 		final Inventory inventory = e.getInventory();
 		if (inventory == null)
 			return 0;
@@ -562,7 +562,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		}
 	}
 
-	private int getSlayingHitBonus(IAnimateElement hitter, /* @Nullable */IWeapon w, IAnimateElement hit) {
+	private int getSlayingHitBonus(IAnimate hitter, /* @Nullable */IWeapon w, IAnimate hit) {
 		if (w == null)
 			return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();
@@ -573,7 +573,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 				: /* Each slaying level counts as 3 vanilla levels */ (r.getLevel() * 3);
 	}
 
-	private int getSlayingDamageBonus(IAnimateElement dealer, IWeapon w, IAnimateElement hit) {
+	private int getSlayingDamageBonus(IAnimate dealer, IWeapon w, IAnimate hit) {
 		if (w == null)
 			return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();
@@ -595,12 +595,12 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			return;
 
 		final boolean attack = trigger.isAttack();
-		final IAnimateElement hit = attack ? attacked : attacker;
+		final IAnimate hit = attack ? attacked : attacker;
 		if (hit.isDead() || hit.getRace().isImmuneTo(RunicKind.QUIETUS))
 			/* Nothing to do */
 			return;
 
-		final IAnimateElement dealer = attack ? attacker : attacked;
+		final IAnimate dealer = attack ? attacker : attacked;
 
 		/* Dividing by 2, because hey quietus is kickass */
 		final int probability = IRunic.Util.probability(RunicKind.QUIETUS, level);
@@ -655,8 +655,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 
 		final boolean attack = trigger.isAttack();
 		/* The one holding the vampirism blade or the vampirism shield/armor */
-		final IAnimateElement suckingAE = attack ? attacker : attacked;
-		final IAnimateElement suckedAE = attack ? attacked : attacker;
+		final IAnimate suckingAE = attack ? attacker : attacked;
+		final IAnimate suckedAE = attack ? attacked : attacker;
 
 		if (suckedAE.isDead())
 			return;
@@ -733,8 +733,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			return;
 
 		final boolean attack = trigger.isAttack();
-		final IAnimateElement hit = attack ? attacked : attacker;
-		final IAnimateElement dealer = attack ? attacker : attacked;
+		final IAnimate hit = attack ? attacked : attacker;
+		final IAnimate dealer = attack ? attacker : attacked;
 
 		if (hit.isDead() || hit.getRace().isImmuneTo(RunicKind.FORCE))
 			return;
@@ -752,7 +752,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			Coord cur = hit.toCoord();
 			final int mapWidth = map.length;
 			final int mapHeight = mapWidth == 0 ? 0 : map[0].length;
-			IAnimateElement crashedInto = null;
+			IAnimate crashedInto = null;
 			boolean againstWall = false;
 			loop: for (int i = 0; i < flyingDistance; i++) {
 				final Coord next = cur.translate(hitDirection);
@@ -831,11 +831,11 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 		if (level <= 0)
 			return;
 		final boolean attack = trigger.isAttack();
-		final IAnimateElement hit = attack ? attacked : attacker;
+		final IAnimate hit = attack ? attacked : attacker;
 		if (hit.isDead() || hit.getRace().isImmuneTo(RunicKind.PARALYSIS))
 			/* Nothing to do */
 			return;
-		final IAnimateElement dealer = attack ? attacker : attacked;
+		final IAnimate dealer = attack ? attacker : attacked;
 
 		final int roll = detail.nextInt(101);
 		if (roll <= IRunic.Util.probability(RunicKind.PARALYSIS, level)) {
@@ -865,7 +865,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	}
 
 	private void handlePoison(int level, RNG detail, Trigger trigger) {
-		final IAnimateElement hit = trigger.isAttack() ? attacked : attacker;
+		final IAnimate hit = trigger.isAttack() ? attacked : attacker;
 		final boolean affected = handlePoison(level, detail, hit, -1);
 		if (affected)
 			addInfo(game.getGlobal().messages.theFooLooksSick(hit), null);
@@ -881,7 +881,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 * @return Whether the effect triggered. It is up to you to display a
 	 *         message.
 	 */
-	public static boolean handlePoison(int level, RNG detail, IAnimateElement hit, int probability) {
+	public static boolean handlePoison(int level, RNG detail, IAnimate hit, int probability) {
 		if (level <= 0)
 			return false;
 
@@ -923,11 +923,11 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
-				final IAnimateElement walker = stack.getWalker();
+				final IAnimate walker = stack.getWalker();
 				if (walker == null || walker == attacked)
 					/* Nothing, or the target of the initial blow */
 					continue;
-				final IAnimateElement toAttack = walker;
+				final IAnimate toAttack = walker;
 				assert toAttack != null;
 				assert toAttack != attacked;
 				/* Giving 'false' avoids infinite recursion */
@@ -966,7 +966,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimateEl
 	 * @return Whether a special attack with a weapon of kind {@code wk} is
 	 *         being requested.
 	 */
-	public static boolean specialAttackRequested(/* @Nullable */ MoveOption moption, IAnimateElement attacker,
+	public static boolean specialAttackRequested(/* @Nullable */ MoveOption moption, IAnimate attacker,
 			WeaponKind wk) {
 		if (moption == null || (!moption.lspecial && !moption.rspecial))
 			/* Quick dispatch */

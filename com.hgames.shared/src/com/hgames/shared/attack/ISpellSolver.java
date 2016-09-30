@@ -22,8 +22,8 @@ import com.hgames.shared.attack.SpellBook.WizardLevel;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Barrel;
-import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IAnimateElement.Attributes;
+import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.BarrelKind;
@@ -64,12 +64,12 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 	 * @param <T>
 	 *            The type of colors.
 	 */
-	public static class Impl<T> extends IAttackSolver.Skeleton<T, IAnimateElement>
+	public static class Impl<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			implements ISpellSolver<T> {
 
 		protected final Game<T> game;
 
-		protected final IAnimateElement attacked;
+		protected final IAnimate attacked;
 
 		/** The spell to cast */
 		protected final ISpell spell;
@@ -79,7 +79,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		protected boolean wasCast = false;
 
 		@SuppressWarnings("unchecked")
-		public Impl(Game<T> game, IAnimateElement attacker, IAnimateElement attacked, ISpell spell) {
+		public Impl(Game<T> game, IAnimate attacker, IAnimate attacked, ISpell spell) {
 			super(game, (Level<T>) attacker.getLevel(), attacker);
 			assert attacker.getLevel() == attacked.getLevel();
 			this.game = game;
@@ -125,7 +125,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 * @return Whether the spell was cast.
 		 */
 		protected boolean solveBloodLust() {
-			final IAnimateElement chosen = genericSolveDefensiveSpell(new IColor.Impl(255, 0, 0),
+			final IAnimate chosen = genericSolveDefensiveSpell(new IColor.Impl(255, 0, 0),
 					TemporaryEffectKind.BLOOD_LUST);
 			if (chosen == null)
 				return false;
@@ -173,7 +173,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				case CHASM:
 				case FLOOR:
 					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
-					final IAnimateElement walker = stack.getWalker();
+					final IAnimate walker = stack.getWalker();
 					if (walker == null)
 						/* There cannot be a rider btw */
 						continue;
@@ -267,7 +267,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 * @return Whether the spell was cast.
 		 */
 		protected boolean solveProtection() {
-			final IAnimateElement chosen = genericSolveDefensiveSpell(new IColor.Impl(249, 176, 0),
+			final IAnimate chosen = genericSolveDefensiveSpell(new IColor.Impl(249, 176, 0),
 					TemporaryEffectKind.PROTECTION);
 			if (chosen == null)
 				return false;
@@ -281,9 +281,9 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 *            The effect to put on the target, if non-{@code null}.
 		 * @return The friend on which the spell was cast, if any.
 		 */
-		protected/* @Nullable */IAnimateElement genericSolveDefensiveSpell(IColor ic,
+		protected/* @Nullable */IAnimate genericSolveDefensiveSpell(IColor ic,
 				/* @Nullable */ TemporaryEffectKind tek) {
-			final IAnimateElement target = chooseTargetForDefensiveSpell(tek);
+			final IAnimate target = chooseTargetForDefensiveSpell(tek);
 			if (target == null)
 				return null;
 			else {
@@ -339,7 +339,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				switch (sge.getKind()) {
 				case FLOOR:
 					final IMapCell.Floor stack = (IMapCell.Floor) sge;
-					final IAnimateElement below = stack.getBelowFloor();
+					final IAnimate below = stack.getBelowFloor();
 					if (below == null || !below.isDead())
 						continue;
 					if (stack.canPutAnimate(false, false, false)) {
@@ -382,7 +382,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			/* First make the skeleton appear */
 			final MonstersFactory mf = new MonstersFactory(global);
 			/* The invoked skeleton receives the caster's team */
-			final IAnimateElement skeleton = mf.create(attacker.getTeam(), MKind.SKELETON,
+			final IAnimate skeleton = mf.create(attacker.getTeam(), MKind.SKELETON,
 					new AI(AI.AIState.WANDERING));
 			/* Add the skeleton */
 			final boolean added = lvl.addAnimateElementAt(skeleton, pop, Direction.OUTWARDS, false);
@@ -417,7 +417,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 * @return The friend that is closest to {@link #attacked} and within
 		 *         cast distance.
 		 */
-		private/* @Nullable */IAnimateElement chooseTargetForDefensiveSpell(
+		private/* @Nullable */IAnimate chooseTargetForDefensiveSpell(
 				/* @Nullable */TemporaryEffectKind tek) {
 			final Level<?> l = attacker.getLevel();
 			if (l == null)
@@ -441,7 +441,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				case CHASM:
 				case FLOOR:
 					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
-					final IAnimateElement walker = stack.getWalker();
+					final IAnimate walker = stack.getWalker();
 					if (walker == null)
 						continue;
 					if (!walker.getTeam().equals(mine))
@@ -472,7 +472,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
-				final IAnimateElement walker = stack.getWalker();
+				final IAnimate walker = stack.getWalker();
 				if (walker == null)
 					Global.errLog(Tags.GAME,
 							"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (2)");
@@ -485,7 +485,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			throw Utils.newUnmatchedISE(mc.getKind());
 		}
 
-		private void handleDragonBreathHit(DragonColor color, /* @Nullable */ IAnimateElement hit) {
+		private void handleDragonBreathHit(DragonColor color, /* @Nullable */ IAnimate hit) {
 			if (hit == null || hit == attacker)
 				return;
 			final int level = color.getRunicLevel();

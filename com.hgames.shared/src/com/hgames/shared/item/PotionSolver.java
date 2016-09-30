@@ -6,8 +6,8 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IAnimateElement.Attributes;
+import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
@@ -47,7 +47,7 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 	 * @return The full health that {@code ae} would have it he drinks a life
 	 *         potion
 	 */
-	public static int getLifePotionNextFullHealth(IAnimateElement ae) {
+	public static int getLifePotionNextFullHealth(IAnimate ae) {
 		final int nowFH = ae.getFullHealth();
 		final int increase = 10;
 		return nowFH + increase;
@@ -58,7 +58,7 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 	 * @return The life increase, in percents, if {@code ae} drinks a life
 	 *         potion.
 	 */
-	public static int getLifePotionPercentIncrease(IAnimateElement ae) {
+	public static int getLifePotionPercentIncrease(IAnimate ae) {
 		final int nowFH = ae.getFullHealth();
 		final int nextFH = getLifePotionNextFullHealth(ae);
 		final int increase = nextFH - nowFH;

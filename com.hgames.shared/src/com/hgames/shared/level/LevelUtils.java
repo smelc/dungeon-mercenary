@@ -10,7 +10,7 @@ import java.util.Set;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.pool.HPool;
 import com.hgames.shared.team.Team;
@@ -34,7 +34,7 @@ public class LevelUtils {
 	 *         {@code distance} and is {@code visible} (if set). Or {@code null}
 	 *         if not found.
 	 */
-	public static IAnimateElement findClosestEnemy(IAnimateElement element, int distance, boolean visible) {
+	public static IAnimate findClosestEnemy(IAnimate element, int distance, boolean visible) {
 		final Level<?> level = element.getLevel();
 		if (level == null) {
 			Global.errLog(Tags.GAME, "Requesting closest enemy of " + element + ", but it has no Level");
@@ -63,7 +63,7 @@ public class LevelUtils {
 				case CHASM:
 				case FLOOR:
 					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
-					final IAnimateElement walker = stack.getWalker();
+					final IAnimate walker = stack.getWalker();
 					if (walker != null)
 						return walker;
 					Global.errLog(Tags.GAME, "There should be an animate element at " + atMinDistance.x + ","
@@ -88,7 +88,7 @@ public class LevelUtils {
 	 * @param viewer
 	 * @param target
 	 */
-	public static boolean hasLOS(Level<?> level, IAnimateElement viewer, Coord target) {
+	public static boolean hasLOS(Level<?> level, IAnimate viewer, Coord target) {
 		assert level == viewer.getLevel();
 
 		if (viewer.isPlayer()) {
@@ -137,7 +137,7 @@ public class LevelUtils {
 		throw Utils.newUnmatchedISE(sge.getKind());
 	}
 
-	public static boolean onMapCellKind(IAnimateElement animate, IMapCell.Kind mck) {
+	public static boolean onMapCellKind(IAnimate animate, IMapCell.Kind mck) {
 		Level<?> level = animate.getLevel();
 		assert level != null;
 		if (level == null) {
@@ -147,7 +147,7 @@ public class LevelUtils {
 		return level.grid.map[animate.getX()][animate.getY()].getKind() == mck;
 	}
 
-	public static boolean neighborTo(IAnimateElement animate, IMapCell.Kind mck) {
+	public static boolean neighborTo(IAnimate animate, IMapCell.Kind mck) {
 		final Level<?> level = animate.getLevel();
 		if (level == null) {
 			Global.errLog(Tags.GAME, "Witnessing a Level less monster: " + animate);
@@ -170,7 +170,7 @@ public class LevelUtils {
 		return false;
 	}
 
-	static /* @Nullable */ List<Coord> pullOrPush(Level<?> level, IAnimateElement ae, Direction d) {
+	static /* @Nullable */ List<Coord> pullOrPush(Level<?> level, IAnimate ae, Direction d) {
 		final List<Coord> result = pullOrPush0(level, ae, d);
 		if (Global.DEBUG && result != null && !result.isEmpty()) {
 			final Coord first = result.get(0);
@@ -187,12 +187,12 @@ public class LevelUtils {
 		return result;
 	}
 
-	static <T> boolean cachesAreCorrect(Level<T> level, HPool pool, Set<IAnimateElement> actual0,
+	static <T> boolean cachesAreCorrect(Level<T> level, HPool pool, Set<IAnimate> actual0,
 			EnumMap<Team, HashSet<Coord>> actual1) {
 		final int width = level.grid.map.length;
 		final int height = width == 0 ? 0 : level.grid.map[0].length;
 
-		final HashSet<IAnimateElement> monsters = pool.obtainSAE();
+		final HashSet<IAnimate> monsters = pool.obtainSAE();
 		try {
 			final EnumMap<Team, HashSet<Coord>> teamToCoords = new EnumMap<Team, HashSet<Coord>>(Team.class);
 
@@ -248,7 +248,7 @@ public class LevelUtils {
 		}
 	}
 
-	private static/* @Nullable */ List<Coord> pullOrPush0(Level<?> level, IAnimateElement ae, Direction d) {
+	private static/* @Nullable */ List<Coord> pullOrPush0(Level<?> level, IAnimate ae, Direction d) {
 		/* Push has priority over pull, hence starting with push */
 		final Coord aec = ae.toCoord();
 		List<Coord> result = barrelsToTheOf(level, d, aec);
@@ -326,8 +326,8 @@ public class LevelUtils {
 		case CHASM:
 		case FLOOR:
 			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) sge;
-			final IAnimateElement walker = cof.getWalker();
-			final boolean wninja = walker != null && IAnimateElement.Util.isHidden(walker);
+			final IAnimate walker = cof.getWalker();
+			final boolean wninja = walker != null && IAnimate.Util.isHidden(walker);
 			return wninja;
 		case WALL:
 			assert false;
@@ -336,7 +336,7 @@ public class LevelUtils {
 		throw Utils.newUnmatchedISE(sge.getKind());
 	}
 
-	private static void cachesAreCorrect0(IAnimateElement walker, Set<IAnimateElement> monsters,
+	private static void cachesAreCorrect0(IAnimate walker, Set<IAnimate> monsters,
 			EnumMap<Team, HashSet<Coord>> teamToCoords) {
 		if (walker == null || walker.isDead())
 			return;

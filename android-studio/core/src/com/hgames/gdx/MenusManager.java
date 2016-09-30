@@ -37,7 +37,7 @@ import com.hgames.shared.achievements.AchievementsRecordingHandler;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Forge;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.highscores.HighScore;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Inventory;
@@ -69,7 +69,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
-	public void openAltarMenu(IAnimateElement player, Altar altar) {
+	public void openAltarMenu(IAnimate player, Altar altar) {
 		if (!altar.isActive()) {
 			Global.errLog(Tags.GAME, "Trying to open the altar menu on an inactive altar: " + altar
 					+ ". Not doing it. This is an harmless bug.");
@@ -84,7 +84,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
-	public void openDropMenu(IAnimateElement player) {
+	public void openDropMenu(IAnimate player) {
 		if (panel != null)
 			/* Weird */
 			return;
@@ -93,7 +93,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
-	public void openForgeMenu(IAnimateElement player, Forge forge) {
+	public void openForgeMenu(IAnimate player, Forge forge) {
 		if (panel != null)
 			/* Weird */
 			return;
@@ -102,7 +102,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
-	public void openInventory(IAnimateElement player) {
+	public void openInventory(IAnimate player) {
 		final Inventory inventory = player.getInventory();
 		if (inventory == null)
 			/* Nothing to do */
@@ -138,21 +138,21 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
-	public void openItemActionPanel(IAnimateElement player, Item item, boolean leftOrRight) {
+	public void openItemActionPanel(IAnimate player, Item item, boolean leftOrRight) {
 		closeAnyMenu();
 
 		openMenuAtMapTopWhat(new ItemActionPanel(game, player, item), true, leftOrRight);
 	}
 
 	@Override
-	public void openFirstRunicsMenu(IAnimateElement player, IRunic toPut) {
+	public void openFirstRunicsMenu(IAnimate player, IRunic toPut) {
 		closeAnyMenu();
 
 		layoutExtraButtonsPanelAtMapTopWhat(new AddRunicPanel(game, player, toPut), true, true);
 	}
 
 	@Override
-	public void openSecondRunicsMenu(IAnimateElement player, ItemWithRunics item, IRunic toPut) {
+	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut) {
 		closeAnyMenu();
 
 		layoutExtraButtonsPanelAtMapTopWhat(new ChooseBoostRunicDestinationPanel(game, player, item, toPut),
@@ -179,7 +179,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
-	public void openUnequipMenu(IAnimateElement ae, Item i) {
+	public void openUnequipMenu(IAnimate ae, Item i) {
 		if (panel != null)
 			/* Weird */
 			return;
@@ -208,7 +208,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
-	public void openDiveIntoDepthsQuestion(IAnimateElement animate, Direction jumpingDir) {
+	public void openDiveIntoDepthsQuestion(IAnimate animate, Direction jumpingDir) {
 		if (panel != null) {
 			Global.errLog(SquidTags.LAYOUT,
 					"Unexpected state: adding a textpanel while there is only already. Recovering by removing the menu already there.");
@@ -300,7 +300,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		if (isInventoryOpen())
 			return;
 
-		final IAnimateElement e = game.getPlayerWhoseTurnIsNext();
+		final IAnimate e = game.getPlayerWhoseTurnIsNext();
 		openInventory(e);
 		game.requestRendering();
 	}

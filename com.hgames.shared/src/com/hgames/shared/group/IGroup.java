@@ -8,7 +8,7 @@ import java.util.Iterator;
 import java.util.Set;
 
 import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 
 /**
  * A group of monsters. Groups should not be of size > 9, because it is
@@ -19,10 +19,10 @@ import com.hgames.shared.gridelement.IAnimateElement;
 public interface IGroup extends Serializable {
 
 	/**
-	 * @return The group's members. They can be {@link IAnimateElement#isDead()
+	 * @return The group's members. They can be {@link IAnimate#isDead()
 	 *         dead}.
 	 */
-	public Set<IAnimateElement> getMembers();
+	public Set<IAnimate> getMembers();
 
 	/**
 	 * @author smelC
@@ -87,18 +87,18 @@ public interface IGroup extends Serializable {
 	public static class Impl implements IGroup {
 
 		/** An immutable set */
-		protected final Set<IAnimateElement> members;
+		protected final Set<IAnimate> members;
 
 		private static final long serialVersionUID = 8715329029870372196L;
 
-		public Impl(Collection<? extends IAnimateElement> members) {
-			final Set<IAnimateElement> builder = new HashSet<>(members.size());
+		public Impl(Collection<? extends IAnimate> members) {
+			final Set<IAnimate> builder = new HashSet<>(members.size());
 			builder.addAll(members);
 			this.members = Collections.unmodifiableSet(builder);
 		}
 
 		@Override
-		public Set<IAnimateElement> getMembers() {
+		public Set<IAnimate> getMembers() {
 			return members;
 		}
 
@@ -106,7 +106,7 @@ public interface IGroup extends Serializable {
 		public String toString() {
 			final StringBuilder result = new StringBuilder();
 			result.append("(group size: " + members.size() + "){");
-			final Iterator<IAnimateElement> it = members.iterator();
+			final Iterator<IAnimate> it = members.iterator();
 			while (it.hasNext()) {
 				result.append(Integer.toHexString(it.next().hashCode()));
 				if (it.hasNext())

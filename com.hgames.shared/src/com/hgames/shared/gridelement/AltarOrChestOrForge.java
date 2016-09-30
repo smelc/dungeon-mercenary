@@ -1,7 +1,7 @@
 package com.hgames.shared.gridelement;
 
 import com.hgames.shared.InRightPartElement;
-import com.hgames.shared.gridelement.IInanimateElement.ChestState;
+import com.hgames.shared.gridelement.IInanimate.ChestState;
 
 /**
  * @author smelC

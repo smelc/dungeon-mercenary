@@ -1,7 +1,7 @@
 package com.hgames.shared.move;
 
 import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item.ItemCategory;
@@ -38,7 +38,7 @@ public class MoveOption {
 		return dash || lspecial || rspecial || pull ? new MoveOption(dash, lspecial, rspecial, pull) : null;
 	}
 
-	public static int dashMalus(IAnimateElement ae) {
+	public static int dashMalus(IAnimate ae) {
 		int result = 0;
 		final Inventory inventory = ae.getInventory();
 		if (inventory != null) {

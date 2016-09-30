@@ -6,7 +6,7 @@ import com.hgames.shared.Game;
 import com.hgames.shared.IRace;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.StepEffect;
 import com.hgames.shared.level.Level;
@@ -72,12 +72,12 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 	public void run() {
 		if (!doItNow) {
 			/* If player is close, write a message */
-			final List<IAnimateElement> players = game.getPlayers(true);
+			final List<IAnimate> players = game.getPlayers(true);
 			final int nbp = players.size();
 			for (Direction d : Direction.values()) {
 				final Coord c = engravedLocation.translate(d);
 				for (int i = 0; i < nbp; i++) {
-					final IAnimateElement player = players.get(i);
+					final IAnimate player = players.get(i);
 					if (player.getLevel() != level)
 						continue;
 					if (player.toCoord().equals(c)) {
@@ -97,7 +97,7 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 		switch (sge.getKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
-			final IAnimateElement below = stack.getBelowFloor();
+			final IAnimate below = stack.getBelowFloor();
 			if (below == null || below.isDead())
 				/* Cannot do */
 				return;
@@ -120,10 +120,10 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 			/* Schedule the monster */
 			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, below));
 			/* Let's tell the player the raise of the monster, if he saws it */
-			final List<IAnimateElement> players = game.getPlayers(true);
+			final List<IAnimate> players = game.getPlayers(true);
 			final int nbp = players.size();
 			for (int i = 0; i < nbp; i++) {
-				final IAnimateElement player = players.get(i);
+				final IAnimate player = players.get(i);
 				if (player.getLevel() != level)
 					continue;
 				if (Boolean.TRUE.equals(level.visibleByPlayersFOV(done))) {

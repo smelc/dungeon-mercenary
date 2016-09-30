@@ -7,7 +7,7 @@ import java.util.List;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.team.Team;
 
 import squidpony.squidgrid.zone.Zone;
@@ -22,7 +22,7 @@ public class AI implements Serializable {
 
 	protected AIState state;
 
-	protected/* @Nullable */IAnimateElement hunted;
+	protected/* @Nullable */IAnimate hunted;
 
 	/**
 	 * The zone where the associated animate should wander/hunt/etc. (if any)
@@ -64,7 +64,7 @@ public class AI implements Serializable {
 	/**
 	 * @return The monster being targeted or {@code null} if none.
 	 */
-	public/* @Nullable */IAnimateElement getHunted() {
+	public/* @Nullable */IAnimate getHunted() {
 		return hunted;
 	}
 
@@ -240,7 +240,7 @@ public class AI implements Serializable {
 	/**
 	 * @param hunted
 	 */
-	public void setHunting(IAnimateElement hunted, boolean changeState) {
+	public void setHunting(IAnimate hunted, boolean changeState) {
 		if (hunted.getTeam() == Team.NEUTRAL) {
 			Global.errLog(Tags.AI, "A neutral monster shouldn't chosen as a hunting target. Recovering");
 			return;
@@ -300,7 +300,7 @@ public class AI implements Serializable {
 			buf.append(" " + guarded.x + "," + guarded.y);
 			break;
 		case HUNTING:
-			final IAnimateElement hunted = getHunted();
+			final IAnimate hunted = getHunted();
 			if (hunted != null) {
 				final Coord coord = hunted.toCoord();
 				buf.append(" " + coord.x + "," + coord.y);

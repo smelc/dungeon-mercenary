@@ -9,7 +9,7 @@ import com.badlogic.gdx.utils.Pool;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils.CoordAndDistance;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.pool.HPool;
 import com.hgames.shared.scheduling.Scheduler;
 
@@ -31,8 +31,8 @@ public class HPoolImpl implements HPool {
 
 	private final ArrayListPool<Coord> alcPool = new ArrayListPool<Coord>(Coord.class);
 	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
-	private final HashSetPool<IAnimateElement> saePool = new HashSetPool<IAnimateElement>(
-			IAnimateElement.class);
+	private final HashSetPool<IAnimate> saePool = new HashSetPool<IAnimate>(
+			IAnimate.class);
 
 	private final CollectionPool<PriorityQueue<CoordAndDistance>> pqcadPool = new CollectionPool<PriorityQueue<CoordAndDistance>>() {
 		@Override
@@ -77,8 +77,8 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
-	public HashSet<IAnimateElement> obtainSAE() {
-		final HashSet<IAnimateElement> result = saePool.obtain();
+	public HashSet<IAnimate> obtainSAE() {
+		final HashSet<IAnimate> result = saePool.obtain();
 		assert result.isEmpty();
 		return result;
 	}
@@ -115,7 +115,7 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
-	public void freeSAE(HashSet<IAnimateElement> o) {
+	public void freeSAE(HashSet<IAnimate> o) {
 		saePool.free(o);
 	}
 

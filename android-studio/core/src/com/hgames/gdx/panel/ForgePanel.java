@@ -14,7 +14,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.Forge;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.ForgeMeltSolver;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
@@ -30,10 +30,10 @@ import squidpony.panel.IColoredString;
  */
 public final class ForgePanel extends StuffPanel {
 
-	protected final IAnimateElement player;
+	protected final IAnimate player;
 	protected final Forge forge;
 
-	public ForgePanel(GDXGame game, IAnimateElement player, Forge forge) {
+	public ForgePanel(GDXGame game, IAnimate player, Forge forge) {
 		super(game, null);
 		this.player = player;
 		this.forge = forge;
@@ -259,7 +259,7 @@ public final class ForgePanel extends StuffPanel {
 		return iwrs;
 	}
 
-	public static /* @Nullable */ EnumMap<RunicKind, Integer> getTransmutableRunics(IAnimateElement player) {
+	public static /* @Nullable */ EnumMap<RunicKind, Integer> getTransmutableRunics(IAnimate player) {
 		EnumMap<RunicKind, Integer> result = null;
 		final Inventory inventory = player.getInventory();
 		final EnumMap<RunicKind, Integer> runics = inventory.getRunics();

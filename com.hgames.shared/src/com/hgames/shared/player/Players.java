@@ -1,7 +1,7 @@
 package com.hgames.shared.player;
 
 import com.hgames.shared.IRace;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Weapons;
 import com.hgames.shared.monster.MKind;
@@ -23,8 +23,8 @@ public class Players {
 	 *            The player's initial location.
 	 * @return A player at (x,y) whose starting health is {@code health}.
 	 */
-	public static IAnimateElement createPlayer(IRace race, String name, int x, int y, Team team) {
-		final IAnimateElement result = new IAnimateElement.Impl(race, name, MKind.PLAYER,
+	public static IAnimate createPlayer(IRace race, String name, int x, int y, Team team) {
+		final IAnimate result = new IAnimate.Impl(race, name, MKind.PLAYER,
 				INITIAL_PLAYER_HEALTH, team,
 				new AI(/* doesn't matter */ AIState.SLEEPING), null);
 		result.setXY(x, y);

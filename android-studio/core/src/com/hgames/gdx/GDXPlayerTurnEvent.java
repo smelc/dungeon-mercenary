@@ -2,7 +2,7 @@ package com.hgames.gdx;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.shared.Game;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.scheduling.PlayerTurnEvent;
 
 /**
@@ -12,7 +12,7 @@ public class GDXPlayerTurnEvent extends PlayerTurnEvent<Color> {
 
 	private static final long serialVersionUID = 6780604861202749961L;
 
-	public GDXPlayerTurnEvent(Game<Color> game, IAnimateElement player) {
+	public GDXPlayerTurnEvent(Game<Color> game, IAnimate player) {
 		super(game, player);
 	}
 

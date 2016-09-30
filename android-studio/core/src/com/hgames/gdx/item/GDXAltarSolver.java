@@ -19,7 +19,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.AltarSolver;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -46,7 +46,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 
 	protected final GDXGame gdxGame;
 
-	public GDXAltarSolver(GDXGame game, IAnimateElement ae, Altar item) {
+	public GDXAltarSolver(GDXGame game, IAnimate ae, Altar item) {
 		super(game, ae, item);
 		this.gdxGame = game;
 	}
@@ -77,9 +77,9 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 
 		protected final GDXGame gdxGame;
 		protected final Altar altar;
-		protected final IAnimateElement ae;
+		protected final IAnimate ae;
 
-		protected AbstractSolver(GDXGame gdxGame, Altar altar, IAnimateElement ae) {
+		protected AbstractSolver(GDXGame gdxGame, Altar altar, IAnimate ae) {
 			this.gdxGame = gdxGame;
 			this.altar = altar;
 			this.ae = ae;
@@ -303,7 +303,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 	 */
 	protected final static class WarSolver extends AbstractSolver<IWeapon> {
 
-		protected WarSolver(GDXGame gdxGame, Altar altar, IAnimateElement ae) {
+		protected WarSolver(GDXGame gdxGame, Altar altar, IAnimate ae) {
 			super(gdxGame, altar, ae);
 		}
 
@@ -333,7 +333,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 	 */
 	protected final static class ChaosSolver extends AbstractSolver<ItemWithRunics> {
 
-		protected ChaosSolver(GDXGame gdxGame, Altar altar, IAnimateElement ae) {
+		protected ChaosSolver(GDXGame gdxGame, Altar altar, IAnimate ae) {
 			super(gdxGame, altar, ae);
 		}
 

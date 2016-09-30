@@ -32,7 +32,7 @@ import com.hgames.gdx.panel.IPanelWithBorder;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.panel.SkeletalTextMenu;
+import com.hgames.shared.panel.SkeletalButtonsMenu;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
@@ -49,7 +49,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 
 	protected BitmapFont font;
 
-	protected final SkeletalTextMenu<T> buttonsHelper;
+	protected final SkeletalButtonsMenu<T> buttonsHelper;
 
 	/** The text to display */
 	protected List<IColoredString<T>> text;
@@ -82,7 +82,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 	 *            The font to use.
 	 */
 	public HTextAndChoicesPanel(/* @Nullable */IMarkup<T> markup, BitmapFont font) {
-		this.buttonsHelper = new SkeletalTextMenu<T>(markup);
+		this.buttonsHelper = new SkeletalButtonsMenu<T>(markup);
 		this.buttonsHelper.verticalMenu = false;
 		this.font = font;
 		if (markup != null)

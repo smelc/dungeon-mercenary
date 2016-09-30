@@ -5,8 +5,8 @@ import java.util.List;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IAnimateElement.Attributes;
+import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.gridelement.IMapCell.AllTerrainKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
@@ -88,11 +88,11 @@ public class DrawOptions {
 		}
 	}
 
-	public static DrawOptions create(IAnimateElement ae, boolean perlin) {
+	public static DrawOptions create(IAnimate ae, boolean perlin) {
 		return create(ae.getLevel(), ae.toCoord(), ae, perlin);
 	}
 
-	public static DrawOptions create(Level<?> level, Coord c, IAnimateElement ae, boolean perlin) {
+	public static DrawOptions create(Level<?> level, Coord c, IAnimate ae, boolean perlin) {
 		final Attributes attrs = ae.getAttributes();
 		Boolean inWater = null;
 		final AllTerrainKind tk = level.grid.map[c.x][c.y].getTerrainKind();

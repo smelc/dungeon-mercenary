@@ -20,7 +20,7 @@ import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.animations.IAnimation.AnimationKind;
 import com.hgames.shared.animations.IAnimationsPerformer;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.level.Level;
@@ -300,7 +300,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	 * @param application
 	 *            A mutable collection.
 	 */
-	private void filterFOV(Collection<CoordNDouble> application, IAnimateElement viewer) {
+	private void filterFOV(Collection<CoordNDouble> application, IAnimate viewer) {
 		if (!viewer.isPlayer())
 			return;
 		final Level<?> l = viewer.getLevel();

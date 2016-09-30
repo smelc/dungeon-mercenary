@@ -13,7 +13,7 @@ import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.animations.IAnimation;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
@@ -79,11 +79,11 @@ public interface IAttackSolver<T> {
 	 * 
 	 * @return Elements killed during {@link #solve()}.
 	 */
-	public Set<IAnimateElement> getKills();
+	public Set<IAnimate> getKills();
 
 	@Deprecated
 	/* When this one is removed, so should addKill */
-	public boolean tellKill(IAnimateElement ae);
+	public boolean tellKill(IAnimate ae);
 
 	public void addSpatter(Spatter spatter);
 
@@ -91,9 +91,9 @@ public interface IAttackSolver<T> {
 
 	public void addInfo(IColoredString<T> info);
 
-	public void addKill(IAnimateElement kill);
+	public void addKill(IAnimate kill);
 
-	public void addDoNotTellKill(IAnimateElement kill);
+	public void addDoNotTellKill(IAnimate kill);
 
 	/**
 	 * Pours {@code this} into {@code receptacle}.
@@ -119,7 +119,7 @@ public interface IAttackSolver<T> {
 		/**
 		 * Elements killed by the call to {@link #solve()}. Lazily allocated.
 		 */
-		private/* @Nullable */Set<IAnimateElement> killeds;
+		private/* @Nullable */Set<IAnimate> killeds;
 
 		/** Lazily allocated */
 		private/* @Nullable */List<IAnimation> animations;
@@ -130,7 +130,7 @@ public interface IAttackSolver<T> {
 		/** The amount of blood spatter that this attack causes */
 		private/* @Nullable */List<Spatter> bloodSpatter;
 
-		protected final Set<IAnimateElement> doNotTellKill = new HashSet<IAnimateElement>();
+		protected final Set<IAnimate> doNotTellKill = new HashSet<IAnimate>();
 
 		/* brogue-style, but I'd like to implement a Sil-style */
 		public final static Boolean ARMOR_DECREASES_HIT_PROBABILITY = Boolean.TRUE;
@@ -172,7 +172,7 @@ public interface IAttackSolver<T> {
 		}
 
 		@Override
-		public Set<IAnimateElement> getKills() {
+		public Set<IAnimate> getKills() {
 			if (killeds == null)
 				return Collections.emptySet();
 			else
@@ -187,13 +187,13 @@ public interface IAttackSolver<T> {
 		 * 
 		 * @return The damage dealt.
 		 */
-		public int doDamages(IAttacker attacker, IAnimateElement wounded, int damage, boolean quietus) {
+		public int doDamages(IAttacker attacker, IAnimate wounded, int damage, boolean quietus) {
 			if (wounded.isDead())
 				/* Nothing to do */
 				return 0;
 			final int finalDamage;
 			{
-				final int woundedFury = IAnimateElement.Util.getFuryLevel(wounded);
+				final int woundedFury = IAnimate.Util.getFuryLevel(wounded);
 				final int correctedDamage = damage / (1 + woundedFury
 						+ (0 < wounded.getAttributes().getLevel(TemporaryEffectKind.PROTECTION) ? 1 : 0));
 				final Inventory inventory = wounded.getInventory();
@@ -210,8 +210,8 @@ public interface IAttackSolver<T> {
 			}
 			if (Global.DEBUG) {
 				if (wounded.isPlayer()) {
-					final MKind mkind = attacker instanceof IAnimateElement
-							? ((IAnimateElement) attacker).getMonsterKind() : null;
+					final MKind mkind = attacker instanceof IAnimate
+							? ((IAnimate) attacker).getMonsterKind() : null;
 					Global.infoLog(Tags.GAME,
 							"The " + (mkind == null ? attacker : mkind) + " attacks you, dealing " + damage
 									+ " damage "
@@ -229,7 +229,7 @@ public interface IAttackSolver<T> {
 			if (wounded.isDead())
 				addKill(wounded);
 			else {
-				final AI woundedAI = wounded.getAIState();
+				final AI woundedAI = wounded.getAI();
 				final boolean sleeping = woundedAI.getState() == AI.AIState.SLEEPING;
 				if (sleeping) {
 					/* Monster wakes up */
@@ -242,7 +242,7 @@ public interface IAttackSolver<T> {
 
 				switch (attacker.getAttackerKind()) {
 				case ANIMATE_ELEMENT:
-					final IAnimateElement attackerAE = (IAnimateElement) attacker;
+					final IAnimate attackerAE = (IAnimate) attacker;
 					/*
 					 * We need this conditional, because sometimes monsters of
 					 * the same team hit each other (bounce of Force runic).
@@ -277,7 +277,7 @@ public interface IAttackSolver<T> {
 
 		@SuppressWarnings("deprecation")
 		@Override
-		public boolean tellKill(IAnimateElement ae) {
+		public boolean tellKill(IAnimate ae) {
 			return !doNotTellKill.contains(ae);
 		}
 
@@ -289,10 +289,10 @@ public interface IAttackSolver<T> {
 				receptacle.addInfo(info);
 			for (Spatter sp : getSpatter())
 				receptacle.addSpatter(sp);
-			for (IAnimateElement kill : getKills())
+			for (IAnimate kill : getKills())
 				receptacle.addKill(kill);
 			if (doNotTellKill != null) {
-				for (IAnimateElement doNotTell : doNotTellKill)
+				for (IAnimate doNotTell : doNotTellKill)
 					receptacle.addDoNotTellKill(doNotTell);
 			}
 		}
@@ -319,14 +319,14 @@ public interface IAttackSolver<T> {
 		}
 
 		@Override
-		public void addKill(IAnimateElement ae) {
+		public void addKill(IAnimate ae) {
 			if (killeds == null)
-				killeds = new HashSet<IAnimateElement>(1);
+				killeds = new HashSet<IAnimate>(1);
 			killeds.add(ae);
 		}
 
 		@Override
-		public void addDoNotTellKill(IAnimateElement kill) {
+		public void addDoNotTellKill(IAnimate kill) {
 			doNotTellKill.add(kill);
 		}
 

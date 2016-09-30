@@ -14,7 +14,7 @@ import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Barrel;
 import com.hgames.shared.gridelement.BombOrBarrel;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor;
@@ -244,7 +244,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 					final int duration = bk.getEffectDuration();
 					final TemporaryEffectKind tek = bk.getTemporaryEffectKind();
 
-					final List<IAnimateElement> affecteds = new ArrayList<IAnimateElement>();
+					final List<IAnimate> affecteds = new ArrayList<IAnimate>();
 
 					for (Direction d : Direction.values()) {
 						final Coord close = source.translate(d);
@@ -255,7 +255,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						case CHASM:
 						case FLOOR:
 							final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) map[close.x][close.y];
-							final IAnimateElement walker = stack.getWalker();
+							final IAnimate walker = stack.getWalker();
 							if (walker != null)
 								affecteds.add(walker);
 							if (k == IMapCell.Kind.FLOOR)
@@ -267,7 +267,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						throw Utils.newUnmatchedISE(k);
 					}
 
-					for (IAnimateElement affected : affecteds) {
+					for (IAnimate affected : affecteds) {
 						affected.getAttributes().addTemporaryEffect(tek, duration);
 						if (!Boolean.TRUE.equals(level.visibleByPlayersFOV(affected.toCoord())))
 							/* Don't rat */
@@ -286,7 +286,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				}
 			}
 
-			private void doDynamiteDamages(/* @Nullable */ IAnimateElement element, int damages) {
+			private void doDynamiteDamages(/* @Nullable */ IAnimate element, int damages) {
 				if (element == null || element.isDead())
 					return;
 				doDamages(bombOrBarrel, element, damages, false);
@@ -300,7 +300,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 		switch (bombOrBarrel.getBombKind()) {
 		case DYNAMITE:
-			for (IAnimateElement killed : ias.getKills())
+			for (IAnimate killed : ias.getKills())
 				game.writeInInfoPanel(glo.messages.theDynamitesBlowKills(killed), null);
 			break;
 		case PARALYSIS:
@@ -309,7 +309,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 			break;
 		}
 
-		for (IAnimateElement player : game.getPlayers(true))
+		for (IAnimate player : game.getPlayers(true))
 			game.putStatusPanel(player, true, true);
 
 		/* Go on with barrels exploded by 'this' */

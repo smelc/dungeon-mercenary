@@ -14,7 +14,7 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.ForgeKind;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.ForgeTransmuteSolver;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -33,12 +33,12 @@ import squidpony.panel.IColoredString;
  */
 public class TransmuteSecondPanel extends StuffPanel {
 
-	protected final IAnimateElement player;
+	protected final IAnimate player;
 	protected final Forge forge;
 	protected final RunicKind src;
 	protected final List<RunicKind> images;
 
-	protected TransmuteSecondPanel(GDXGame game, IAnimateElement player, Forge forge, RunicKind toTransmute) {
+	protected TransmuteSecondPanel(GDXGame game, IAnimate player, Forge forge, RunicKind toTransmute) {
 		super(game, null);
 		this.player = player;
 		this.forge = forge;

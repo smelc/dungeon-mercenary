@@ -4,7 +4,7 @@ import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.animations.IAnimation;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.ItemWithRunics;
@@ -16,10 +16,10 @@ import com.hgames.shared.item.ItemWithRunics;
  */
 public abstract class AbstractAddRunicPanel extends InGameMenu {
 
-	protected final IAnimateElement player;
+	protected final IAnimate player;
 	protected final IRunic toPut;
 
-	protected AbstractAddRunicPanel(GDXGame game, IAnimateElement player, IRunic toPut) {
+	protected AbstractAddRunicPanel(GDXGame game, IAnimate player, IRunic toPut) {
 		super(game);
 
 		this.player = player;

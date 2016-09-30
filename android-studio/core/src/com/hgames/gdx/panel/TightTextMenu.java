@@ -20,7 +20,7 @@ import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.input.ButtonsListInputListener;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
-import com.hgames.shared.panel.SkeletalTextMenu;
+import com.hgames.shared.panel.SkeletalButtonsMenu;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
@@ -45,7 +45,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
  * @author smelC
  * @param <T>
  */
-public abstract class TightTextMenu<T extends Color> extends SkeletalTextMenu<T>
+public abstract class TightTextMenu<T extends Color> extends SkeletalButtonsMenu<T>
 		implements IPanelWithBorder<T> {
 
 	public /* @Nullable */ T borderColor;

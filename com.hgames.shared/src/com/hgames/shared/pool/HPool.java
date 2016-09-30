@@ -5,7 +5,7 @@ import java.util.HashSet;
 import java.util.PriorityQueue;
 
 import com.hgames.shared.Utils.CoordAndDistance;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.scheduling.Scheduler;
 
 import squidpony.squidmath.Coord;
@@ -21,7 +21,7 @@ public interface HPool {
 
 	public HashSet<Coord> obtainSC();
 
-	public HashSet<IAnimateElement> obtainSAE();
+	public HashSet<IAnimate> obtainSAE();
 
 	public PriorityQueue<CoordAndDistance> obtainPQCAD();
 
@@ -33,7 +33,7 @@ public interface HPool {
 
 	public void freeSC(HashSet<Coord> o);
 
-	public void freeSAE(HashSet<IAnimateElement> o);
+	public void freeSAE(HashSet<IAnimate> o);
 
 	public void freePQCAD(PriorityQueue<CoordAndDistance> o);
 

@@ -2,7 +2,7 @@ package com.hgames.shared.gridelement;
 
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.ILevelColors;
-import com.hgames.shared.gridelement.IInanimateElement.ChestState;
+import com.hgames.shared.gridelement.IInanimate.ChestState;
 import com.hgames.shared.item.Item;
 
 /**
@@ -25,8 +25,8 @@ public class GridElements {
 	 *            foreground layer.
 	 * @return A wall at (x, y).
 	 */
-	public static IInanimateElement createWall(char c, int x, int y, int fgColor) {
-		return new IInanimateElement.Impl("wall", c, x, y, true, fgColor, null);
+	public static IInanimate createWall(char c, int x, int y, int fgColor) {
+		return new IInanimate.Impl("wall", c, x, y, true, fgColor, null);
 	}
 
 	/**
@@ -40,9 +40,9 @@ public class GridElements {
 	 *            The item in this chest.
 	 * @return A chest at (x, y).
 	 */
-	public static IInanimateElement createChest(char empty, char filled, int x, int y,
+	public static IInanimate createChest(char empty, char filled, int x, int y,
 			/* @Nullable */Item item) {
-		return new IInanimateElement.Impl("chest", /* dumb value */ filled, x, y, false, -1,
+		return new IInanimate.Impl("chest", /* dumb value */ filled, x, y, false, -1,
 				new ChestState(empty, filled, item));
 	}
 
@@ -55,8 +55,8 @@ public class GridElements {
 	 *            The altar
 	 * @return An altar at (x, y).
 	 */
-	public static IInanimateElement createAltar(int x, int y, Altar a) {
-		return new IInanimateElement.Impl("altar", Constants.ALTAR, x, y, false, -1, a);
+	public static IInanimate createAltar(int x, int y, Altar a) {
+		return new IInanimate.Impl("altar", Constants.ALTAR, x, y, false, -1, a);
 	}
 
 	/**
@@ -67,8 +67,8 @@ public class GridElements {
 	 * @param fk
 	 * @return A forge at (x, y).
 	 */
-	public static IInanimateElement createForge(int x, int y, ForgeKind fk) {
-		return new IInanimateElement.Impl("forge", Constants.FORGE, x, y, false, -1, new Forge(fk));
+	public static IInanimate createForge(int x, int y, ForgeKind fk) {
+		return new IInanimate.Impl("forge", Constants.FORGE, x, y, false, -1, new Forge(fk));
 	}
 
 }

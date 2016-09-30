@@ -19,8 +19,7 @@ import squidpony.panel.IMarkup;
  * @param <T>
  *            The type of color
  */
-/* FIXME CH RENAME ME */
-public class SkeletalTextMenu<T> {
+public class SkeletalButtonsMenu<T> {
 
 	/**
 	 * The color to use to paint the background (outside buttons). Or
@@ -106,7 +105,7 @@ public class SkeletalTextMenu<T> {
 
 	public final /* @Nullable */ IMarkup<T> markup;
 
-	public SkeletalTextMenu(/* @Nullable */ IMarkup<T> markup) {
+	public SkeletalButtonsMenu(/* @Nullable */ IMarkup<T> markup) {
 		this.buttons = new ArrayList<>();
 		this.markup = markup;
 	}

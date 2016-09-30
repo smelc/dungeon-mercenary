@@ -8,7 +8,7 @@ import java.util.Map;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.technique.IAOE;
 
@@ -335,7 +335,7 @@ public interface IAnimation {
 	public static class Force extends Skeleton {
 
 		/** The element dealing the blow or {@code null} if unapplicable */
-		public final IAnimateElement viewer;
+		public final IAnimate viewer;
 
 		/** The starting position of the attacked monster */
 		public final Coord start;
@@ -348,7 +348,7 @@ public interface IAnimation {
 		 *            Can be negative to indicate that a default value must be
 		 *            used.
 		 */
-		public Force(Level<?> level, float duration, /* @Nullable */ IAnimateElement viewer, Coord start,
+		public Force(Level<?> level, float duration, /* @Nullable */ IAnimate viewer, Coord start,
 				Coord end, boolean filterWalls) {
 			super(level, AnimationKind.FORCE, duration, filterWalls);
 			this.viewer = viewer;

@@ -10,7 +10,7 @@ import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -25,17 +25,17 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElement> {
+public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 
 	/** The level of lightning */
 	protected final int lightningLevel;
 
-	protected final IAnimateElement attacked;
+	protected final IAnimate attacked;
 
 	protected final LightningTrigger trigger;
 
-	public LightningSolver(IGame<T> game, Level<T> level, IAnimateElement attacker, int lightningLevel,
-			IAnimateElement attacked, LightningTrigger trigger) {
+	public LightningSolver(IGame<T> game, Level<T> level, IAnimate attacker, int lightningLevel,
+			IAnimate attacked, LightningTrigger trigger) {
 		super(game, level, attacker);
 		this.attacked = attacked;
 		this.trigger = trigger;
@@ -49,12 +49,12 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElemen
 			return;
 
 		final boolean attack = trigger.isAttack();
-		final IAnimateElement aeHit = attack ? attacked : attacker;
+		final IAnimate aeHit = attack ? attacked : attacker;
 
 		if (aeHit.isDead() || aeHit.getRace().isImmuneTo(RunicKind.LIGHTNING))
 			return;
 
-		final IAnimateElement dealer = attack ? attacker : attacked;
+		final IAnimate dealer = attack ? attacker : attacked;
 
 		final Level<?> lvl = dealer.getLevel();
 		final IMessages messages = igame.getGlobal().messages;
@@ -71,19 +71,19 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElemen
 		int max = lightningLevel;
 		int roll = -1;
 
-		final Set<IAnimateElement> hit = new HashSet<>(2);
+		final Set<IAnimate> hit = new HashSet<>(2);
 
 		final int proba = getHitProbability();
 		while (roll < max && global.detailRNG.nextInt(101) <= proba) {
 			roll++;
 			/* Lightning triggers! */
-			IAnimateElement additional = null;
+			IAnimate additional = null;
 			if (hit.isEmpty()) {
 				/* First roll */
 				additional = aeHit;
 			} else {
 				/* Search for an element adjacent to an element already hit */
-				for (IAnimateElement hitAlready : hit) {
+				for (IAnimate hitAlready : hit) {
 					final Iterator<Coord> it = new SquidIterators.AroundCounterClockWise(width, height,
 							hitAlready.toCoord());
 					loop: while (it.hasNext()) {
@@ -94,7 +94,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimateElemen
 							continue;
 						case CHASM:
 						case FLOOR:
-							final IAnimateElement walker = ((IMapCell.ChasmOrFloor) mc).getWalker();
+							final IAnimate walker = ((IMapCell.ChasmOrFloor) mc).getWalker();
 							if (walker != null && !hit.contains(walker) && walker != dealer) {
 								additional = walker;
 								break loop;

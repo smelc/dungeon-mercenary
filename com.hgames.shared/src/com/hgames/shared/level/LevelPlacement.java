@@ -17,7 +17,7 @@ import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.ForgeKind;
 import com.hgames.shared.gridelement.GridElements;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Wall;
 import com.hgames.shared.gridelement.StackTerrain;
@@ -652,7 +652,7 @@ public class LevelPlacement {
 	 * @return Whether the monster could be placed
 	 */
 	boolean placeDangerousMonster(IItemGenerator iig, GeneratedMap gmap, ZOIComputer zoi,
-			IAnimateElement dangerous, Collection<IAnimateElement> acc) {
+			IAnimate dangerous, Collection<IAnimate> acc) {
 		final MKind mkind = dangerous.getMonsterKind();
 		final boolean waterborn = mkind.isWaterborn();
 		final boolean flying = dangerous.isFlying();
@@ -666,9 +666,9 @@ public class LevelPlacement {
 			if (!canPlaceWalkersIn(1, Rectangle.Utils.cellsList(rectangle), waterborn, flying))
 				continue;
 			/* Let's do it */
-			final Collection<IAnimateElement> monsters = new ArrayList<>(1);
+			final Collection<IAnimate> monsters = new ArrayList<>(1);
 			monsters.add(dangerous);
-			final AI mas = dangerous.getAIState();
+			final AI mas = dangerous.getAI();
 			/* Dangerous monsters are always sleeping */
 			mas.setSleeping();
 			placeWalkersIn(monsters, rectangle, acc);
@@ -697,9 +697,9 @@ public class LevelPlacement {
 	 *            Where to add monsters that have been placed
 	 * @return Whether 'monster' could be placed.
 	 */
-	boolean placeMonstersGroup(LevelGenerator lg, GeneratedMap gmap, IAnimateElement monster, IGroup group_,
-			Coord candidate, Collection<IAnimateElement> result) {
-		final Set<IAnimateElement> members = group_.getMembers();
+	boolean placeMonstersGroup(LevelGenerator lg, GeneratedMap gmap, IAnimate monster, IGroup group_,
+			Coord candidate, Collection<IAnimate> result) {
+		final Set<IAnimate> members = group_.getMembers();
 		final MKind mkind = monster.getMonsterKind();
 		final boolean waterborn = mkind.isWaterborn();
 		final boolean flying = monster.isFlying();
@@ -743,10 +743,10 @@ public class LevelPlacement {
 		/* Then place the rest of the group */
 		int placedsAround = 0;
 		final Iterator<Coord> gi = new SquidIterators.AroundCounterClockWise(width, height, candidate);
-		final List<IAnimateElement> membersl = new ArrayList<IAnimateElement>(members);
-		final ListIterator<IAnimateElement> mit = membersl.listIterator();
+		final List<IAnimate> membersl = new ArrayList<IAnimate>(members);
+		final ListIterator<IAnimate> mit = membersl.listIterator();
 		while (gi.hasNext() && mit.hasNext()) {
-			final IAnimateElement member = mit.next();
+			final IAnimate member = mit.next();
 			if (member == monster)
 				/* Placed already */
 				continue;
@@ -782,15 +782,15 @@ public class LevelPlacement {
 	 * @param acc
 	 *            Where to record placed monsters.
 	 */
-	private boolean placeFireCamp(IGroup group_, GeneratedMap gmap, Collection<IAnimateElement> acc) {
-		final Set<IAnimateElement> members = group_.getMembers();
+	private boolean placeFireCamp(IGroup group_, GeneratedMap gmap, Collection<IAnimate> acc) {
+		final Set<IAnimate> members = group_.getMembers();
 		final int nbMonsters = members.size();
 		if (nbMonsters == 0)
 			return false;
 		final boolean waterborn;
 		final boolean flying;
 		{
-			final IAnimateElement fst = members.iterator().next();
+			final IAnimate fst = members.iterator().next();
 			waterborn = fst.getMonsterKind().isWaterborn();
 			flying = fst.isFlying();
 		}
@@ -809,9 +809,9 @@ public class LevelPlacement {
 			placeFire(center, shuffle);
 			placeWalkersIn(members, shuffle.iterator(), acc);
 			/* Half of the monsters of a camp are sleeping */
-			for (IAnimateElement member : members) {
+			for (IAnimate member : members) {
 				if (stable.nextBoolean())
-					member.getAIState().setSleeping();
+					member.getAI().setSleeping();
 			}
 			/* Book the room */
 			gmap.removeRectangleRoom(rectangle);
@@ -886,7 +886,7 @@ public class LevelPlacement {
 				/* Valid cast, because grass cannot be on a wall */
 				final IMapCell.Floor s = (IMapCell.Floor) level.grid.map[c.x][c.y];
 				if (s.canPutAnimate(false, false, true)) {
-					final IAnimateElement fresh = mf.createMonster(MKind.SKELETON);
+					final IAnimate fresh = mf.createMonster(MKind.SKELETON);
 					/*
 					 * It is important to place a living monster, because
 					 * StepEffect and RaiseEngravedMonsterEvent relies on that
@@ -994,8 +994,8 @@ public class LevelPlacement {
 	 * @param acc
 	 *            Where to record monsters that have been placed.
 	 */
-	private void placeWalkersIn(Collection<IAnimateElement> group, Rectangle rectangle,
-			Collection<IAnimateElement> acc) {
+	private void placeWalkersIn(Collection<IAnimate> group, Rectangle rectangle,
+			Collection<IAnimate> acc) {
 		final Iterator<Coord> places = stable.shuffle(Rectangle.Utils.cellsList(rectangle)).iterator();
 		final boolean allPut = placeWalkersIn(group, places, acc);
 		if (!allPut)
@@ -1003,11 +1003,11 @@ public class LevelPlacement {
 					"Could not place all monsters of a Group into a Rectangle. This is a harmless bug.");
 	}
 
-	private boolean placeWalkersIn(Collection<IAnimateElement> group, Iterator<Coord> possibles,
-			Collection<IAnimateElement> acc) {
-		final Iterator<IAnimateElement> monsters = group.iterator();
+	private boolean placeWalkersIn(Collection<IAnimate> group, Iterator<Coord> possibles,
+			Collection<IAnimate> acc) {
+		final Iterator<IAnimate> monsters = group.iterator();
 		while (monsters.hasNext() && possibles.hasNext()) {
-			final IAnimateElement monster = monsters.next();
+			final IAnimate monster = monsters.next();
 			final boolean waterborn = monster.getMonsterKind().isWaterborn();
 			final boolean flying = monster.isFlying();
 			final Coord c = possibles.next();
@@ -1110,18 +1110,18 @@ public class LevelPlacement {
 	 * @param gmap
 	 * @return Monsters that have been placed.
 	 */
-	Set<IAnimateElement> placeMonsters(LevelGenerator lg, IItemGenerator iig, GeneratedMap gmap) {
+	Set<IAnimate> placeMonsters(LevelGenerator lg, IItemGenerator iig, GeneratedMap gmap) {
 		/* The longest sight distance, to be safe for all players */
 		final double sightDistance = IRace.ELF.getSightDistance();
 
 		final ZOIComputer zoi = new ZOIComputer(level, gmap);
 
 		final IMonsterGenerator monsterGenerator = lg.getMonsterGenerator(level.depth);
-		final Set<IAnimateElement> monstersToPut = new HashSet<>(
+		final Set<IAnimate> monstersToPut = new HashSet<>(
 				monsterGenerator.getMonsters(stable, lg.getNumberOfMonsters(level.depth)));
 		monsterGenerator.groupify(stable, monstersToPut);
 		assert LevelPlacement.disjointGroups(monstersToPut);
-		final Set<IAnimateElement> result = new HashSet<>(monstersToPut.size());
+		final Set<IAnimate> result = new HashSet<>(monstersToPut.size());
 		final int nbTodos = monstersToPut.size();
 		/*
 		 * I don't cache the grid's map, because it is muted within the loop.
@@ -1129,7 +1129,7 @@ public class LevelPlacement {
 		 */
 		/* Shared in between rolls */
 		final List<Zone> possibleZones = new ArrayList<Zone>();
-		nextMonster: for (IAnimateElement monster : monstersToPut) {
+		nextMonster: for (IAnimate monster : monstersToPut) {
 			if (result.contains(monster))
 				/* Done already, happens if 'monster' is part of a group */
 				continue;
@@ -1188,14 +1188,14 @@ public class LevelPlacement {
 						/* Single monster placement */
 						level.setWalkerOrEngraved(level.grid, p, monster, false, false);
 						if (recordZone)
-							monster.getAIState().setZone(zone);
+							monster.getAI().setZone(zone);
 						result.add(monster);
 						placed = true;
 					} else {
 						placed = placeMonstersGroup(lg, gmap, monster, group_, p, result);
 						if (placed && recordZone) {
-							for (IAnimateElement member : group_.getMembers())
-								member.getAIState().setZone(zone);
+							for (IAnimate member : group_.getMembers())
+								member.getAI().setZone(zone);
 						}
 					}
 
@@ -1216,16 +1216,16 @@ public class LevelPlacement {
 		return result;
 	}
 
-	static boolean disjointGroups(Set<IAnimateElement> monsters) {
+	static boolean disjointGroups(Set<IAnimate> monsters) {
 		final Set<IGroup> groups = new HashSet<>();
-		for (IAnimateElement monster : monsters) {
+		for (IAnimate monster : monsters) {
 			final IGroup group = monster.getGroup();
 			if (group != null)
 				groups.add(group);
 		}
-		final Set<IAnimateElement> inGroup = new HashSet<>();
+		final Set<IAnimate> inGroup = new HashSet<>();
 		for (IGroup g : groups) {
-			for (IAnimateElement ing : g.getMembers()) {
+			for (IAnimate ing : g.getMembers()) {
 				if (inGroup.contains(ing))
 					return false;
 				inGroup.add(ing);

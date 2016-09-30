@@ -2,7 +2,7 @@ package com.hgames.shared;
 
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Forge;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithRunics;
@@ -23,13 +23,13 @@ import squidpony.squidgrid.Direction;
  */
 public interface IGameMenusManager {
 
-	public void openAltarMenu(IAnimateElement player, Altar altar);
+	public void openAltarMenu(IAnimate player, Altar altar);
 
-	public void openDropMenu(IAnimateElement player);
+	public void openDropMenu(IAnimate player);
 
-	public void openForgeMenu(IAnimateElement player, Forge forge);
+	public void openForgeMenu(IAnimate player, Forge forge);
 
-	public void openInventory(IAnimateElement player);
+	public void openInventory(IAnimate player);
 
 	/**
 	 * @param player
@@ -38,7 +38,7 @@ public interface IGameMenusManager {
 	 *            Whether to layout the panel at the left or the right of the
 	 *            map.
 	 */
-	public void openItemActionPanel(IAnimateElement player, Item item, boolean leftOrRight);
+	public void openItemActionPanel(IAnimate player, Item item, boolean leftOrRight);
 
 	/**
 	 * @param player
@@ -46,7 +46,7 @@ public interface IGameMenusManager {
 	 * @param toPut
 	 *            The runic to put.
 	 */
-	public void openFirstRunicsMenu(IAnimateElement player, IRunic toPut);
+	public void openFirstRunicsMenu(IAnimate player, IRunic toPut);
 
 	/**
 	 * @param player
@@ -56,7 +56,7 @@ public interface IGameMenusManager {
 	 * @param toPut
 	 *            The runic to put.
 	 */
-	public void openSecondRunicsMenu(IAnimateElement player, ItemWithRunics item, IRunic toPut);
+	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut);
 
 	/**
 	 * @param d
@@ -72,9 +72,9 @@ public interface IGameMenusManager {
 	 *            The item that the player wanna wield, which requires him to
 	 *            unequipd something.
 	 */
-	public void openUnequipMenu(IAnimateElement ae, Item i);
+	public void openUnequipMenu(IAnimate ae, Item i);
 
-	public void openDiveIntoDepthsQuestion(IAnimateElement animate, Direction jumpingDir);
+	public void openDiveIntoDepthsQuestion(IAnimate animate, Direction jumpingDir);
 
 	public boolean isDropMenuOpen();
 

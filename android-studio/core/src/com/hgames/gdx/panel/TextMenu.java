@@ -24,7 +24,7 @@ import com.hgames.gdx.actor.HInMenuButton;
 import com.hgames.shared.Global;
 import com.hgames.shared.SquidLibCandidate;
 import com.hgames.shared.Tags;
-import com.hgames.shared.panel.SkeletalTextMenu;
+import com.hgames.shared.panel.SkeletalButtonsMenu;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
@@ -86,7 +86,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.CornerStyle;
  * @author smelC
  */
 @SquidLibCandidate
-public abstract class TextMenu<T extends Color> extends SkeletalTextMenu<T> {
+public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 
 	/**
 	 * Should be set before calling {@link #prepare()}. You should likely set

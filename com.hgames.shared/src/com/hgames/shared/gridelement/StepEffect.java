@@ -54,7 +54,7 @@ public class StepEffect implements Serializable {
 	 * @param cdest
 	 *            A valid move for {@code ae}.
 	 */
-	public void preMove(IGame<?> game, IAnimateElement ae, Coord cdest) {
+	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
 		final boolean player = ae.isPlayer();
 		if (!player)
 			return;
@@ -140,7 +140,7 @@ public class StepEffect implements Serializable {
 	 * @param cdest
 	 *            The move's destination.
 	 */
-	public <T> void postMove(IGame<T> game, IAnimateElement ae, Coord cdest) {
+	public <T> void postMove(IGame<T> game, IAnimate ae, Coord cdest) {
 		final IMapCell[][] map = level.grid.map;
 		final IMapCell sge = map[cdest.x][cdest.y];
 		switch (sge.getKind()) {
@@ -264,8 +264,8 @@ public class StepEffect implements Serializable {
 		}
 	}
 
-	private void handlePossibleWaking(IGame<?> game, IAnimateElement player,
-			/* @Nullable */ IAnimateElement monster) {
+	private void handlePossibleWaking(IGame<?> game, IAnimate player,
+			/* @Nullable */ IAnimate monster) {
 		assert player.isPlayer();
 
 		if (monster == null)
@@ -280,7 +280,7 @@ public class StepEffect implements Serializable {
 
 		final Coord pc = player.toCoord();
 
-		final AI ais = monster.getAIState();
+		final AI ais = monster.getAI();
 		switch (ais.getState()) {
 		case GUARDING:
 		case HUNTING:
@@ -349,7 +349,7 @@ public class StepEffect implements Serializable {
 		switch (sge.getKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) level.grid.map[c.x][c.y];
-			final IAnimateElement below = stack.getBelowFloor();
+			final IAnimate below = stack.getBelowFloor();
 			if (below == null || below.isDead())
 				return false;
 			if (!IQuest.QuestUtil.canBeWokenUpInCemetery(below.getMonsterKind()))

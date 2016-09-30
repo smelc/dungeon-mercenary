@@ -12,9 +12,9 @@ import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Forge;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IGridElement;
-import com.hgames.shared.gridelement.IInanimateElement;
+import com.hgames.shared.gridelement.IInanimate;
 import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
@@ -333,10 +333,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				final IGridElement ge = (IGridElement) icp.toIColorProvider();
 				switch (ge.getKind()) {
 				case ANIMATE:
-					final IAnimateElement ae = (IAnimateElement) ge;
+					final IAnimate ae = (IAnimate) ge;
 					return getAEColor(ae);
 				case INANIMATE:
-					final IInanimateElement ie = (IInanimateElement) ge;
+					final IInanimate ie = (IInanimate) ge;
 					if (levelColors == null)
 						throw new IllegalStateException("The color center doesn't know the current level!");
 					switch (ie.getInanimateKind()) {
@@ -610,7 +610,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			throw Utils.newUnmatchedISE(bk);
 		}
 
-		private T getAEColor(IAnimateElement ae) {
+		private T getAEColor(IAnimate ae) {
 			switch (ae.getMonsterKind()) {
 			case WHITE_GHOST:
 				return getWhite();

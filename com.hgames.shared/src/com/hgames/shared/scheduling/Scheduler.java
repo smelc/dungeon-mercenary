@@ -13,7 +13,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.pool.HPool;
 import com.hgames.shared.scheduling.IEvent.EventKind;
@@ -225,7 +225,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 * 
 	 * @return The player whose turn it is.
 	 */
-	public IAnimateElement getPlayerWhoseTurnIsNext() {
+	public IAnimate getPlayerWhoseTurnIsNext() {
 		if (toSchedule.isEmpty())
 			throw new IllegalStateException("It isn't the turn of a player");
 		final Bucket first = toSchedule.getFirst();
@@ -287,7 +287,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 * @param aes
 	 * @param newDepth
 	 */
-	public void strip(Set<IAnimateElement> aes, int newDepth) {
+	public void strip(Set<IAnimate> aes, int newDepth) {
 		final ListIterator<Bucket> it = toSchedule.listIterator();
 		while (it.hasNext())
 			it.next().strip(aes, newDepth);
@@ -303,7 +303,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 * 
 	 * @param animate
 	 */
-	public void strip(IAnimateElement animate) {
+	public void strip(IAnimate animate) {
 		final ListIterator<Bucket> it = toSchedule.listIterator();
 		while (it.hasNext())
 			it.next().strip(animate);
@@ -469,7 +469,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			events.add(e);
 		}
 
-		void strip(Set<IAnimateElement> monsters, int newDepth) {
+		void strip(Set<IAnimate> monsters, int newDepth) {
 			Iterator<IEvent> it = events.iterator();
 			while (it.hasNext()) {
 				final IEvent e = it.next();
@@ -505,7 +505,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			}
 		}
 
-		public void strip(IAnimateElement animate) {
+		public void strip(IAnimate animate) {
 			ListIterator<IEvent> it = events.listIterator();
 			while (it.hasNext()) {
 				final IEvent e = it.next();

@@ -1,23 +1,23 @@
 package com.hgames.shared.move;
 
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 
 /**
  * @author smelC
  */
 public final class BumpAnimateMoveResolution implements IMoveResolution {
 
-	protected final IAnimateElement bumpedInto;
+	protected final IAnimate bumpedInto;
 
 	/**
 	 * @param bumpedInto
 	 *            The element bumped into.jkb
 	 */
-	public BumpAnimateMoveResolution(IAnimateElement bumpedInto) {
+	public BumpAnimateMoveResolution(IAnimate bumpedInto) {
 		this.bumpedInto = bumpedInto;
 	}
 
-	public IAnimateElement getBumpedInto() {
+	public IAnimate getBumpedInto() {
 		return bumpedInto;
 	}
 

@@ -10,7 +10,7 @@ import java.util.Set;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
@@ -33,9 +33,9 @@ public interface IMonsterGenerator {
 	 *            The desired number of monsters
 	 * @return A collection of monsters, whose size is approximately {@code nb}.
 	 */
-	public Collection<IAnimateElement> getMonsters(RNG stable, int nb);
+	public Collection<IAnimate> getMonsters(RNG stable, int nb);
 
-	public void groupify(RNG stable, Collection<IAnimateElement> monsters);
+	public void groupify(RNG stable, Collection<IAnimate> monsters);
 
 	/**
 	 * @author smelC
@@ -49,7 +49,7 @@ public interface IMonsterGenerator {
 		}
 
 		@Override
-		public void groupify(RNG stable, Collection<IAnimateElement> monsters) {
+		public void groupify(RNG stable, Collection<IAnimate> monsters) {
 			defaultGroupify(stable, monsters);
 		}
 
@@ -58,9 +58,9 @@ public interface IMonsterGenerator {
 					sleeping ? AI.AIState.SLEEPING : AI.AIState.WANDERING);
 		}
 
-		public static void defaultGroupify(RNG stable, Collection<IAnimateElement> monsters) {
-			final EnumMap<GroupKind, Set<IAnimateElement>> kind2Candidates = new EnumMap<>(GroupKind.class);
-			for (IAnimateElement ae : monsters) {
+		public static void defaultGroupify(RNG stable, Collection<IAnimate> monsters) {
+			final EnumMap<GroupKind, Set<IAnimate>> kind2Candidates = new EnumMap<>(GroupKind.class);
+			for (IAnimate ae : monsters) {
 				if (ae.getGroup() != null)
 					/*
 					 * In a group already. This can happen when mixing
@@ -71,7 +71,7 @@ public interface IMonsterGenerator {
 				final GroupKind gk = mkind.getGroupKind();
 				if (gk == null)
 					continue;
-				Set<IAnimateElement> set = kind2Candidates.get(gk);
+				Set<IAnimate> set = kind2Candidates.get(gk);
 				if (set == null) {
 					set = new HashSet<>(4);
 					kind2Candidates.put(gk, set);
@@ -80,7 +80,7 @@ public interface IMonsterGenerator {
 				set.add(ae);
 			}
 			nextGroupKind: for (GroupKind key : kind2Candidates.keySet()) {
-				final Set<IAnimateElement> set = kind2Candidates.get(key);
+				final Set<IAnimate> set = kind2Candidates.get(key);
 				final int min = key.getMinSize();
 				final int max = key.getMaxSize();
 				final int proba = key.getProbability();
@@ -96,16 +96,16 @@ public interface IMonsterGenerator {
 					assert gsz <= sz;
 					assert min <= gsz;
 					assert gsz <= max;
-					final Set<IAnimateElement> sub = new HashSet<>(gsz);
-					final Iterator<IAnimateElement> it = set.iterator();
+					final Set<IAnimate> sub = new HashSet<>(gsz);
+					final Iterator<IAnimate> it = set.iterator();
 					int nb = 0;
 					while (it.hasNext() && nb < gsz) {
-						final IAnimateElement next = it.next();
+						final IAnimate next = it.next();
 						sub.add(next);
 						it.remove();
 					}
 					final IGroup group = new IGroup.Impl(sub);
-					for (IAnimateElement ae : sub)
+					for (IAnimate ae : sub)
 						ae.setGroup(group);
 					Global.logIfDebug(SquidTags.GENERATION,
 							"Created a " + key + " with " + sub.size() + " members: " + group, false);
@@ -134,7 +134,7 @@ public interface IMonsterGenerator {
 		}
 
 		@Override
-		public Collection<IAnimateElement> getMonsters(RNG stable, int nb) {
+		public Collection<IAnimate> getMonsters(RNG stable, int nb) {
 			if (distribution == null) {
 				/* See constructor for why this is done now */
 				final MKind[] mkinds = MKind.values();
@@ -159,11 +159,11 @@ public interface IMonsterGenerator {
 				assert !Utils.hasNull(distribution);
 			}
 
-			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(nb);
+			final List<IAnimate> result = new ArrayList<IAnimate>(nb);
 			for (int i = 0; i < nb; i++) {
 				final int n = stable.nextInt(distribution.length);
 				final MKind mkind = distribution[n];
-				final IAnimateElement ae = mf.create(Team.MONSTERS, mkind, createMAS(/* awake */ false));
+				final IAnimate ae = mf.create(Team.MONSTERS, mkind, createMAS(/* awake */ false));
 				result.add(ae);
 			}
 			return result;
@@ -217,18 +217,18 @@ public interface IMonsterGenerator {
 	public abstract class SingleMonsterGenerator implements IMonsterGenerator {
 
 		@Override
-		public final Collection<IAnimateElement> getMonsters(RNG stable, int nb) {
-			final List<IAnimateElement> result = new ArrayList<IAnimateElement>(1);
+		public final Collection<IAnimate> getMonsters(RNG stable, int nb) {
+			final List<IAnimate> result = new ArrayList<IAnimate>(1);
 			result.add(getMonster(stable));
 			return result;
 		}
 
 		@Override
-		public void groupify(RNG stable, Collection<IAnimateElement> monsters) {
+		public void groupify(RNG stable, Collection<IAnimate> monsters) {
 			/* Nothing to do: cannot groupify a single monster */
 		}
 
-		protected abstract IAnimateElement getMonster(RNG stable);
+		protected abstract IAnimate getMonster(RNG stable);
 
 	}
 
@@ -246,17 +246,17 @@ public interface IMonsterGenerator {
 		}
 
 		@Override
-		public Collection<IAnimateElement> getMonsters(RNG stable, int nb) {
-			final Collection<IAnimateElement> firsts = first.getMonsters(stable, nb);
-			final Collection<IAnimateElement> snds = second.getMonsters(stable, nb);
-			final Set<IAnimateElement> result = new HashSet<>(firsts.size() + snds.size());
+		public Collection<IAnimate> getMonsters(RNG stable, int nb) {
+			final Collection<IAnimate> firsts = first.getMonsters(stable, nb);
+			final Collection<IAnimate> snds = second.getMonsters(stable, nb);
+			final Set<IAnimate> result = new HashSet<>(firsts.size() + snds.size());
 			result.addAll(firsts);
 			result.addAll(snds);
 			return result;
 		}
 
 		@Override
-		public void groupify(RNG stable, Collection<IAnimateElement> monsters) {
+		public void groupify(RNG stable, Collection<IAnimate> monsters) {
 			IMonsterGenerator.Skeleton.defaultGroupify(stable, monsters);
 		}
 

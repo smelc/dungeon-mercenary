@@ -11,8 +11,8 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.attack.ContactAttackSolver.Trigger;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IAnimateElement.Attributes;
+import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
@@ -81,7 +81,7 @@ class ContactSpecialAttackSolver<T> {
 		}
 		case AXE:
 		case FALCHION: {
-			final List<IAnimateElement> toPush = toPush(true);
+			final List<IAnimate> toPush = toPush(true);
 			final Coord attackerCoord = cac.attacker.toCoord();
 			final Coord defenderCoord = cac.attacked.toCoord();
 			if (toPush != null && attackerCoord.isAdjacent(defenderCoord)) {
@@ -94,7 +94,7 @@ class ContactSpecialAttackSolver<T> {
 				final int nbp = toPush.size();
 				final LinkedList<IAnimation> animations = new LinkedList<IAnimation>();
 				for (int i = nbp - 1; 0 <= i; i--) {
-					final IAnimateElement pushed = toPush.get(i);
+					final IAnimate pushed = toPush.get(i);
 					final Coord pushedCoord = pushed.toCoord();
 					final boolean done = cac.level.move(cac.game, pushed,
 							pushedCoord.translate(pushDir).translate(pushDir));
@@ -185,8 +185,8 @@ class ContactSpecialAttackSolver<T> {
 	 *         reverse order in which to push them</b>, if {@code fill} is
 	 *         {@code true} (otherwise an empty list if returned).
 	 */
-	private /* @Nullable */ List<IAnimateElement> toPush(boolean fill) {
-		IAnimateElement toPush = cac.attacked;
+	private /* @Nullable */ List<IAnimate> toPush(boolean fill) {
+		IAnimate toPush = cac.attacked;
 		/*
 		 * It can be pushed back if there are two empty cells behind him, or if
 		 * the monster behind him can be pushed back too. We require two cells,
@@ -204,8 +204,8 @@ class ContactSpecialAttackSolver<T> {
 		final Direction pushdir = attackerCoord.toGoTo(defenderCoord);
 		/* Compute the first cell behind the line of monsters */
 		Coord firstFree = null;
-		final List<IAnimateElement> result = fill ? new ArrayList<IAnimateElement>()
-				: Collections.<IAnimateElement> emptyList();
+		final List<IAnimate> result = fill ? new ArrayList<IAnimate>()
+				: Collections.<IAnimate> emptyList();
 		search: while (toPush != null) {
 			final Coord destination = toPush.toCoord().translate(pushdir);
 			if (destination.x < 0 || destination.y < 0 || width <= destination.x || height <= destination.y)
@@ -215,7 +215,7 @@ class ContactSpecialAttackSolver<T> {
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
-				final IAnimateElement walker = stack.getWalker();
+				final IAnimate walker = stack.getWalker();
 				if (walker == null) {
 					if (fill)
 						result.add(toPush);
@@ -258,7 +258,7 @@ class ContactSpecialAttackSolver<T> {
 	 * @param right
 	 *            Whether this is for the right hand.
 	 */
-	static boolean specialRequested(MoveOption moption, IAnimateElement attacker, boolean right) {
+	static boolean specialRequested(MoveOption moption, IAnimate attacker, boolean right) {
 		if (moption == null)
 			return false;
 

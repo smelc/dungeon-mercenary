@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 
 import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
@@ -15,10 +15,10 @@ import squidpony.squidgrid.Direction;
  */
 public class DiveIntoTheDepthsQuestionPanel extends YesNoPanel {
 
-	protected final IAnimateElement jumper;
+	protected final IAnimate jumper;
 	protected final Direction jumpingDir;
 
-	public DiveIntoTheDepthsQuestionPanel(GDXGame game, BitmapFont font, IAnimateElement animate,
+	public DiveIntoTheDepthsQuestionPanel(GDXGame game, BitmapFont font, IAnimate animate,
 			Direction dir) {
 		super(game, font);
 

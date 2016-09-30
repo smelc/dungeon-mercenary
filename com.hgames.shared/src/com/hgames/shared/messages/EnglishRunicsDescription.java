@@ -8,7 +8,7 @@ import java.util.List;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.ArmorOrShield;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -34,7 +34,7 @@ public class EnglishRunicsDescription {
 		this.encloser = encloser;
 	}
 
-	protected List<IColoredString<IColor>> describeRunic(IAnimateElement ae, IRunic r) {
+	protected List<IColoredString<IColor>> describeRunic(IAnimate ae, IRunic r) {
 		final ColoredStringList<IColor> result = new ColoredStringList<>();
 		final RunicKind rk = r.getRunicKind();
 		result.addText("This runic of ");

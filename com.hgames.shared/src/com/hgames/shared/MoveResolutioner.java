@@ -8,7 +8,7 @@ import java.util.Map;
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.LevelInput;
 import com.hgames.shared.persistent.Save;
@@ -31,7 +31,7 @@ class MoveResolutioner<T> {
 	 * these depths, when created. Used to handle monsters that fall from an
 	 * earlier level.
 	 */
-	private final Map<Integer, List<IAnimateElement>> toAddToNewDepth;
+	private final Map<Integer, List<IAnimate>> toAddToNewDepth;
 
 	MoveResolutioner(Game<T> game, /* @Nullable */ Save<T> save) {
 		this.game = game;
@@ -39,8 +39,8 @@ class MoveResolutioner<T> {
 		 * It should not be null when there's a Save, but this helps
 		 * transitioning
 		 */
-		final Map<Integer, List<IAnimateElement>> available = save == null ? null : save.toAddToNewDepth;
-		this.toAddToNewDepth = available == null ? new HashMap<Integer, List<IAnimateElement>>() : available;
+		final Map<Integer, List<IAnimate>> available = save == null ? null : save.toAddToNewDepth;
+		this.toAddToNewDepth = available == null ? new HashMap<Integer, List<IAnimate>>() : available;
 	}
 
 	/**
@@ -51,7 +51,7 @@ class MoveResolutioner<T> {
 	 *            Anything > 0 to try setting the element in a radius around the
 	 *            location where it is initially tried to be added.
 	 */
-	TryMoveResult changeLevel_(IAnimateElement element, boolean down, /* @Nullable */ Coord where,
+	TryMoveResult changeLevel_(IAnimate element, boolean down, /* @Nullable */ Coord where,
 			int radiusFallback) {
 		final Global global = game.getGlobal();
 		final boolean player = element.isPlayer();
@@ -106,7 +106,7 @@ class MoveResolutioner<T> {
 		}
 	}
 
-	Map<Integer, List<IAnimateElement>> getToAddToNewDepth() {
+	Map<Integer, List<IAnimate>> getToAddToNewDepth() {
 		return toAddToNewDepth;
 	}
 
@@ -114,7 +114,7 @@ class MoveResolutioner<T> {
 	 * @param player
 	 * @return The new level
 	 */
-	private Level<?> changeLevel(boolean down, IAnimateElement player) {
+	private Level<?> changeLevel(boolean down, IAnimate player) {
 		int frustration = 0;
 		final int bound = 32;
 		while (frustration < bound) {
@@ -133,7 +133,7 @@ class MoveResolutioner<T> {
 	 * must be working already.
 	 * 
 	 * <b>The caller is in charge of calling
-	 * {@link Level#addAnimateElementAtOrFallback(IAnimateElement, Coord, RNG, Direction[], boolean)}
+	 * {@link Level#addAnimateElementAtOrFallback(IAnimate, Coord, RNG, Direction[], boolean)}
 	 * .</b>
 	 * 
 	 * @param down
@@ -142,7 +142,7 @@ class MoveResolutioner<T> {
 	 * @return The new level
 	 * @throws UnbuildableLevel
 	 */
-	private Level<T> changeLevel0(boolean down, IAnimateElement trigger) throws UnbuildableLevel {
+	private Level<T> changeLevel0(boolean down, IAnimate trigger) throws UnbuildableLevel {
 		assert trigger.isPlayer();
 
 		@SuppressWarnings("unchecked")
@@ -250,13 +250,13 @@ class MoveResolutioner<T> {
 		return next;
 	}
 
-	private void addMonsters(Level<?> next, List<IAnimateElement> list) {
+	private void addMonsters(Level<?> next, List<IAnimate> list) {
 		if (list == null)
 			return;
 		final int bound = list.size();
 		final RNG detail = game.getGlobal().detailRNG;
 		for (int i = 0; i < bound; i++) {
-			final IAnimateElement animate = list.get(i);
+			final IAnimate animate = list.get(i);
 			if (animate == null) {
 				Global.errLog(Tags.GAME, "Skipping a null element in "
 						+ MoveResolutioner.class.getSimpleName() + "::addMonsters");

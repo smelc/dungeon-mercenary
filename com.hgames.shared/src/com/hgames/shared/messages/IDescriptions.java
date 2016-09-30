@@ -8,7 +8,7 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.Forge;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
@@ -50,7 +50,7 @@ public interface IDescriptions {
 	 * @param i
 	 * @return The description of {@code i}
 	 */
-	public List<IColoredString<IColor>> describe(IAnimateElement ae, Item i);
+	public List<IColoredString<IColor>> describe(IAnimate ae, Item i);
 
 	/**
 	 * @author smelC
@@ -87,7 +87,7 @@ public interface IDescriptions {
 		}
 
 		@Override
-		public final List<IColoredString<IColor>> describe(IAnimateElement ae, Item i) {
+		public final List<IColoredString<IColor>> describe(IAnimate ae, Item i) {
 			/* This implementation, to force subclassers to split their code */
 			switch (i.getItemKind()) {
 			case ARMOR:
@@ -106,17 +106,17 @@ public interface IDescriptions {
 			throw Utils.newUnmatchedISE(i.getItemKind());
 		}
 
-		protected abstract List<IColoredString<IColor>> describeArmor(IAnimateElement ae, IArmor a);
+		protected abstract List<IColoredString<IColor>> describeArmor(IAnimate ae, IArmor a);
 
-		protected abstract List<IColoredString<IColor>> describeBomb(IAnimateElement ae, Bomb b);
+		protected abstract List<IColoredString<IColor>> describeBomb(IAnimate ae, Bomb b);
 
-		protected abstract List<IColoredString<IColor>> describePotion(IAnimateElement ae, Potion p);
+		protected abstract List<IColoredString<IColor>> describePotion(IAnimate ae, Potion p);
 
-		protected abstract List<IColoredString<IColor>> describeRunic(IAnimateElement ae, IRunic r);
+		protected abstract List<IColoredString<IColor>> describeRunic(IAnimate ae, IRunic r);
 
-		protected abstract List<IColoredString<IColor>> describeShield(IAnimateElement ae, Shield s);
+		protected abstract List<IColoredString<IColor>> describeShield(IAnimate ae, Shield s);
 
-		protected abstract List<IColoredString<IColor>> describeWeapon(IAnimateElement ae, IWeapon w);
+		protected abstract List<IColoredString<IColor>> describeWeapon(IAnimate ae, IWeapon w);
 
 	}
 

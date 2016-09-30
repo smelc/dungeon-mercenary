@@ -20,7 +20,7 @@ import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
-import com.hgames.shared.gridelement.IInanimateElement.ChestState;
+import com.hgames.shared.gridelement.IInanimate.ChestState;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.BarrelKind;
@@ -51,7 +51,7 @@ public interface IMapCell extends Serializable {
 	 * @param flying
 	 *            Whether the animate is flying now
 	 * @return Whether this cell is eligible to receive an
-	 *         {@link IAnimateElement}. If {@code true}, guarantees this isn't a
+	 *         {@link IAnimate}. If {@code true}, guarantees this isn't a
 	 *         wall (among other things, see implem).
 	 */
 	public boolean canPutAnimate(boolean waterborn, boolean flying, boolean engraved);
@@ -175,16 +175,15 @@ public interface IMapCell extends Serializable {
 	 */
 	abstract class ChasmOrFloor extends Skeleton {
 
-		/* FIXME Rename me to #animate */
-		protected final/* @Nullable */IAnimateElement walker;
+		protected final/* @Nullable */IAnimate walker;
 
 		private static final long serialVersionUID = -4117234751314617417L;
 
-		protected ChasmOrFloor(/* @Nullable */ IAnimateElement walker) {
-			this.walker = walker;
+		protected ChasmOrFloor(/* @Nullable */ IAnimate animate) {
+			this.walker = animate;
 		}
 
-		public final IAnimateElement getWalker() {
+		public final IAnimate getWalker() {
 			return walker;
 		}
 
@@ -201,11 +200,11 @@ public interface IMapCell extends Serializable {
 		 *            {@code true} if {@code ae} is being killed.
 		 * @return The variant of {@code this}.
 		 */
-		public abstract IMapCell.ChasmOrFloor remove(IAnimateElement ae, boolean kill);
+		public abstract IMapCell.ChasmOrFloor remove(IAnimate ae, boolean kill);
 
 		public abstract IMapCell.ChasmOrFloor removeWalker();
 
-		public abstract IMapCell.ChasmOrFloor addWalker(IAnimateElement srcWalker);
+		public abstract IMapCell.ChasmOrFloor addWalker(IAnimate srcWalker);
 
 		/**
 		 * Callback done when an animate element stepped on this cell.
@@ -228,7 +227,7 @@ public interface IMapCell extends Serializable {
 		protected /* @Nullable */ FireStatus fireStatus;
 
 		protected final/* @Nullable */ItemOrTrap onFloor;
-		protected final/* @Nullable */IAnimateElement below;
+		protected final/* @Nullable */IAnimate below;
 
 		private /* @Nullable */StackTerrain lop;
 
@@ -262,8 +261,8 @@ public interface IMapCell extends Serializable {
 		 * @param lop
 		 *            The liquid/plant filling this cell.
 		 */
-		private Floor(/* @Nullable */IAnimateElement walking, /* @Nullable */ ItemOrTrap onFloor,
-				/* @Nullable */IAnimateElement below, /* @Nullable */StackTerrain lop, IDoorStatus ids,
+		private Floor(/* @Nullable */IAnimate walking, /* @Nullable */ ItemOrTrap onFloor,
+				/* @Nullable */IAnimate below, /* @Nullable */StackTerrain lop, IDoorStatus ids,
 				/* @Nullable */ FireStatus fs) {
 			super(walking);
 			this.doorStatus = ids;
@@ -288,7 +287,7 @@ public interface IMapCell extends Serializable {
 		 *         creature is buried on this cell, this method returns
 		 *         something.
 		 */
-		public/* @Nullable */IAnimateElement getBelowFloor() {
+		public/* @Nullable */IAnimate getBelowFloor() {
 			return below;
 		}
 
@@ -354,10 +353,10 @@ public interface IMapCell extends Serializable {
 		 * @param below
 		 * @return A variant of {@code this} where stuff has been added.
 		 */
-		public IMapCell.Floor add(IAnimateElement walker, ItemOrTrap onFloor, IAnimateElement below) {
-			final IAnimateElement w;
+		public IMapCell.Floor add(IAnimate walker, ItemOrTrap onFloor, IAnimate below) {
+			final IAnimate w;
 			final ItemOrTrap o;
-			final IAnimateElement b;
+			final IAnimate b;
 
 			if (walker == null)
 				/* No change */
@@ -400,7 +399,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public IMapCell.Floor addWalker(IAnimateElement walker) {
+		public IMapCell.Floor addWalker(IAnimate walker) {
 			return add(walker, null, null);
 		}
 
@@ -425,7 +424,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public IMapCell.Floor remove(IAnimateElement ae, boolean kill) {
+		public IMapCell.Floor remove(IAnimate ae, boolean kill) {
 			assert ae == walker;
 			final boolean canBeEntombed = below == null;
 
@@ -572,7 +571,7 @@ public interface IMapCell extends Serializable {
 
 		@Override
 		public/* @Nullable */Object toDraw(Item phantom) {
-			if (walker != null && !IAnimateElement.Util.isHidden(walker))
+			if (walker != null && !IAnimate.Util.isHidden(walker))
 				return walker;
 			else if (onFloor != null && onFloor != phantom)
 				return onFloor;
@@ -582,7 +581,7 @@ public interface IMapCell extends Serializable {
 
 		@Override
 		public/* @Nullable */IColorProvider getFGColorProvider(/* @Nullable */ Item phantom) {
-			if (walker != null && IAnimateElement.Util.isHidden(walker))
+			if (walker != null && IAnimate.Util.isHidden(walker))
 				/* A ninja! */
 				return walker;
 
@@ -681,14 +680,14 @@ public interface IMapCell extends Serializable {
 	 */
 	public final static class Wall extends Skeleton implements IMapCell {
 
-		public final IInanimateElement ge;
+		public final IInanimate ge;
 		protected/* @Nullable */ITorch torch;
 
 		protected/* @Nullable */Item onRack;
 
 		private static final long serialVersionUID = 2734028008770593149L;
 
-		public Wall(IInanimateElement ge, /* @Nullable */ITorch torch) {
+		public Wall(IInanimate ge, /* @Nullable */ITorch torch) {
 			this.ge = ge;
 			this.torch = torch;
 			this.onRack = null;
@@ -903,13 +902,13 @@ public interface IMapCell extends Serializable {
 
 		private static final long serialVersionUID = -6755767215999066871L;
 
-		public Chasm(IAnimateElement walker) {
+		public Chasm(IAnimate walker) {
 			super(walker);
 		}
 
 		@Override
 		public char toDraw(IGridConfiguration config, Item phantom) {
-			if (walker != null && !IAnimateElement.Util.isHidden(walker))
+			if (walker != null && !IAnimate.Util.isHidden(walker))
 				return walker.getSymbol();
 			else
 				return Constants.CHASM;
@@ -980,7 +979,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public ChasmOrFloor remove(IAnimateElement ae, boolean kill) {
+		public ChasmOrFloor remove(IAnimate ae, boolean kill) {
 			assert ae == walker;
 			return removeWalker();
 		}
@@ -991,7 +990,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public IMapCell.Chasm addWalker(IAnimateElement walker_) {
+		public IMapCell.Chasm addWalker(IAnimate walker_) {
 			if (walker != null) {
 				Global.errLog(Tags.GAME, "Adding an animate element to a chasm cell that already has one");
 			}

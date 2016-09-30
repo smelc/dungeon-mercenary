@@ -1,7 +1,7 @@
 package com.hgames.shared.scheduling;
 
 import com.hgames.shared.Game;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 
 /**
  * The event corresponding to a player's turn.
@@ -10,14 +10,14 @@ import com.hgames.shared.gridelement.IAnimateElement;
  */
 public abstract class PlayerTurnEvent<T> extends IEvent.Skeleton<T> {
 
-	protected final IAnimateElement player;
+	protected final IAnimate player;
 
 	private static final long serialVersionUID = -842583274253642366L;
 
 	/**
 	 * @param player
 	 */
-	protected PlayerTurnEvent(Game<T> game, IAnimateElement player) {
+	protected PlayerTurnEvent(Game<T> game, IAnimate player) {
 		super(game);
 		this.player = player;
 	}
@@ -30,7 +30,7 @@ public abstract class PlayerTurnEvent<T> extends IEvent.Skeleton<T> {
 	/**
 	 * @return The player that {@code this} contains.
 	 */
-	public IAnimateElement getPlayer() {
+	public IAnimate getPlayer() {
 		return player;
 	}
 

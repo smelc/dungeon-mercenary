@@ -39,7 +39,7 @@ import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.GridElements;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IKey;
@@ -140,10 +140,10 @@ public class Level<T> implements Serializable {
 
 	/**
 	 * Non-engraved monsters living in this level. Members of this set should
-	 * NOT be {@link IAnimateElement#isDead() dead}. Doesn't contain players.
+	 * NOT be {@link IAnimate#isDead() dead}. Doesn't contain players.
 	 */
 	/* Please keep me private */
-	private final Set<IAnimateElement> monsters;
+	private final Set<IAnimate> monsters;
 
 	/** Contains shallow waters */
 	protected transient List<Coord> floors;
@@ -453,7 +453,7 @@ public class Level<T> implements Serializable {
 	 * deserialization, but also after the RSQS screen (see {@link Game}'s
 	 * constructor about that).
 	 */
-	public void reinit(LevelInput<T> levelInput, /* @Nullable */Collection<? extends IAnimateElement> players,
+	public void reinit(LevelInput<T> levelInput, /* @Nullable */Collection<? extends IAnimate> players,
 			RNG stable, RNG detail) {
 		this.colorCenter = levelInput.icf;
 		this.layers = levelInput.layers;
@@ -505,7 +505,7 @@ public class Level<T> implements Serializable {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAtOrFallback(IAnimateElement ae, Coord c, RNG detail,
+	public boolean addAnimateElementAtOrFallback(IAnimate ae, Coord c, RNG detail,
 			/* @Nullable */ Collection<? extends Coord> alts, boolean dry) {
 		boolean put = addAnimateElementAt(ae, c, null, dry);
 		if (!put && alts != null) {
@@ -527,7 +527,7 @@ public class Level<T> implements Serializable {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAtOrFallback(IAnimateElement ae, Coord c, RNG detail, Direction[] alts,
+	public boolean addAnimateElementAtOrFallback(IAnimate ae, Coord c, RNG detail, Direction[] alts,
 			boolean dry) {
 		boolean put = addAnimateElementAt(ae, c, alts, dry);
 		if (!put)
@@ -542,7 +542,7 @@ public class Level<T> implements Serializable {
 	 * 
 	 * <p>
 	 * If you're moving an element, prefer calling
-	 * {@link #move(IGame, IAnimateElement, Coord)}.
+	 * {@link #move(IGame, IAnimate, Coord)}.
 	 * </p>
 	 * 
 	 * @param ae
@@ -554,7 +554,7 @@ public class Level<T> implements Serializable {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAt(IAnimateElement ae, Coord c, /* @Nullable */ Direction[] alts,
+	public boolean addAnimateElementAt(IAnimate ae, Coord c, /* @Nullable */ Direction[] alts,
 			boolean dry) {
 		/* Try 'c' exactly */
 		if (addWalkerAt(ae, c, dry))
@@ -578,7 +578,7 @@ public class Level<T> implements Serializable {
 	 * @param ae
 	 * @return Whether {@code ae} could be added.
 	 */
-	public boolean addAnimateElementAtRandomLocation(IAnimateElement ae, RNG detail, boolean dry) {
+	public boolean addAnimateElementAtRandomLocation(IAnimate ae, RNG detail, boolean dry) {
 		final boolean waterborn = ae.getMonsterKind().isWaterborn();
 		for (Coord c : detail.getRandomStartIterable(waterborn ? deepWaters : floors)) {
 			if (addAnimateElementAt(ae, c, Direction.OUTWARDS, dry))
@@ -599,7 +599,7 @@ public class Level<T> implements Serializable {
 	 * @return Whether the move was done. It must be {@code true}, otherwise a
 	 *         crash was avoided.
 	 */
-	public boolean move(IGame<?> game, IAnimateElement ge, Coord cdest) {
+	public boolean move(IGame<?> game, IAnimate ge, Coord cdest) {
 		final Coord gec = ge.toCoord();
 
 		stepEffect.preMove(game, ge, cdest);
@@ -645,9 +645,9 @@ public class Level<T> implements Serializable {
 	 *            has been killed.
 	 * @param c
 	 *            The location of {@code ae} to consider, or {@code null} to use
-	 *            {@link IAnimateElement#toCoord()}.
+	 *            {@link IAnimate#toCoord()}.
 	 */
-	public void remove(IAnimateElement element, boolean kill, /* @Nullable */ Coord c) {
+	public void remove(IAnimate element, boolean kill, /* @Nullable */ Coord c) {
 		if (kill)
 			assert element.getHealth() <= 0;
 		final Coord c_ = c == null ? element.toCoord() : c;
@@ -683,7 +683,7 @@ public class Level<T> implements Serializable {
 	 * @param moption
 	 * @return What happens for {@code e} to go {@code d}.
 	 */
-	public IMoveResolution canGo(Game<?> game, IAnimateElement e, Direction d, RNG detail,
+	public IMoveResolution canGo(Game<?> game, IAnimate e, Direction d, RNG detail,
 			/* @Nullable */ MoveOption moption) {
 		final IMessages messages = game.getGlobal().messages;
 
@@ -837,7 +837,7 @@ public class Level<T> implements Serializable {
 		switch (blocker.getKind()) {
 		case CHASM: {
 			final IMapCell.Chasm stack = (IMapCell.Chasm) blocker;
-			final IAnimateElement walking = stack.getWalker();
+			final IAnimate walking = stack.getWalker();
 			/* We don't care about dashs */
 			if (walking == null) {
 				/* Can go if flying */
@@ -854,7 +854,7 @@ public class Level<T> implements Serializable {
 		}
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) blocker;
-			final IAnimateElement walking = stack.getWalker();
+			final IAnimate walking = stack.getWalker();
 			if (done < 1) {
 				/* No dash */
 				if (walking == null) {
@@ -913,7 +913,7 @@ public class Level<T> implements Serializable {
 		NONE, CHASM, OTHER;
 	}
 
-	private MoveBlocker isMoveBlocking(IAnimateElement goer, IMapCell sge,
+	private MoveBlocker isMoveBlocking(IAnimate goer, IMapCell sge,
 			/* @Nullable */ MoveOption moption) {
 		/* Code must be coherent with 'canGo' */
 		switch (sge.getKind()) {
@@ -989,7 +989,7 @@ public class Level<T> implements Serializable {
 	private Set<Coord> telepathyTriggers;
 
 	public/* @Nullable */Layers<T> getLayersToDrawFor(Game<T> game, DrawOptions opts, double perlinCounter) {
-		assert IAnimateElement.Util.allLiving(monsters);
+		assert IAnimate.Util.allLiving(monsters);
 		assert LevelUtils.cachesAreCorrect(this, game.getGlobal().pool, monsters, teamToCoords);
 
 		if (playersFOV == null) {
@@ -1113,8 +1113,8 @@ public class Level<T> implements Serializable {
 						: (1 + global.detailRNG.nextInt(tlights.size() - 1)));
 			/* else do not change it, otherwise it'd flicker */
 		} else {
-			if (icp instanceof IAnimateElement) {
-				final IColor luf = IAnimateElement.Util.getLightUnderFow((IAnimateElement) icp);
+			if (icp instanceof IAnimate) {
+				final IColor luf = IAnimate.Util.getLightUnderFow((IAnimate) icp);
 				layers.lightsUnderFow[x][y] = luf == null ? transparent : colorCenter.get(luf);
 			} else
 				layers.lightsUnderFow[x][y] = transparent;
@@ -1138,7 +1138,7 @@ public class Level<T> implements Serializable {
 			fgSym = mc.toDraw(grid.config, phantom);
 		} else {
 			final Object provider = ((IMapCell.ChasmOrFloor) mc).toDraw(phantom);
-			if (provider instanceof IGridElement && provider instanceof IAnimateElement)
+			if (provider instanceof IGridElement && provider instanceof IAnimate)
 				/* An animate element, not showing it */
 				fgSym = ' ';
 			else if (provider instanceof ItemOrTrap) {
@@ -1170,7 +1170,7 @@ public class Level<T> implements Serializable {
 	 * @param perlinCounter
 	 * @return Whether something was updated.
 	 */
-	public boolean updatePerlinSensitiveBGData(Global global, double perlinCounter, IAnimateElement player) {
+	public boolean updatePerlinSensitiveBGData(Global global, double perlinCounter, IAnimate player) {
 		if (layers == null || playersFOV == null)
 			/* Nothing to do or cannot do */
 			return false;
@@ -1331,11 +1331,11 @@ public class Level<T> implements Serializable {
 	 * @return Whether a monster is guarding {@code c} already.
 	 */
 	public boolean hasGuardian(Coord c) {
-		for (IAnimateElement ae : monsters) {
+		for (IAnimate ae : monsters) {
 			if (ae.isDead())
 				/* Dead monsters do not guard anything */
 				continue;
-			final AI aiState = ae.getAIState();
+			final AI aiState = ae.getAI();
 			if (c.equals(aiState.getGuarded()))
 				return true;
 		}
@@ -1348,11 +1348,11 @@ public class Level<T> implements Serializable {
 	 * @return {@code true} if {@code c} is known by a member of {@code players}
 	 *         . So either it is visible, or it was visible at some point.
 	 */
-	public boolean knownByPlayers(Collection<? extends IAnimateElement> players, Coord c) {
+	public boolean knownByPlayers(Collection<? extends IAnimate> players, Coord c) {
 		return grid.map[c.x][c.y].seenByPlayer();
 	}
 
-	public void computePlayersFOV(Collection<? extends IAnimateElement> players) {
+	public void computePlayersFOV(Collection<? extends IAnimate> players) {
 		playersFOV = fovOf(players);
 	}
 
@@ -1393,7 +1393,7 @@ public class Level<T> implements Serializable {
 	/**
 	 * @return This level's monsters. You should NOT modify it.
 	 */
-	public Set<IAnimateElement> getMonsters() {
+	public Set<IAnimate> getMonsters() {
 		return monsters;
 	}
 
@@ -1741,7 +1741,7 @@ public class Level<T> implements Serializable {
 	 * @param elements
 	 * @return The FOV of the union of members of {@code elements}.
 	 */
-	protected double[][] fovOf(Collection<? extends IAnimateElement> elements) {
+	protected double[][] fovOf(Collection<? extends IAnimate> elements) {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 		double[][] result = null;
@@ -1750,7 +1750,7 @@ public class Level<T> implements Serializable {
 		 * Because all members of a team see the same thing, we add the FOVs of
 		 * all members of 'player's.
 		 */
-		for (IAnimateElement player : elements) {
+		for (IAnimate player : elements) {
 			final int px = player.getX();
 			final int py = player.getY();
 			final double sightDistance = player.getRace().getSightDistance();
@@ -1812,10 +1812,10 @@ public class Level<T> implements Serializable {
 				final IMapCell.Floor stack = (IMapCell.Floor) map[c.x][c.y];
 				if (stack.getBelowFloor() != null)
 					continue;
-				final Collection<IAnimateElement> ms = img.getMonsters(stable, 1);
+				final Collection<IAnimate> ms = img.getMonsters(stable, 1);
 				if (ms.isEmpty())
 					continue;
-				final IAnimateElement m = ms.iterator().next();
+				final IAnimate m = ms.iterator().next();
 				m.kill();
 				/*
 				 * Required because the monster factory return monsters at (0,0)
@@ -1991,12 +1991,12 @@ public class Level<T> implements Serializable {
 
 	/**
 	 * Prefer calling
-	 * {@link #addAnimateElementAt(IAnimateElement, Coord, Direction[], boolean)}
+	 * {@link #addAnimateElementAt(IAnimate, Coord, Direction[], boolean)}
 	 * .
 	 * 
 	 * @return Whether {@code ae} could be added.
 	 */
-	private boolean addWalkerAt(IAnimateElement ae, Coord c, boolean dry) {
+	private boolean addWalkerAt(IAnimate ae, Coord c, boolean dry) {
 		if (c.x < 0 || c.y < 0)
 			return false;
 
@@ -2017,7 +2017,7 @@ public class Level<T> implements Serializable {
 	}
 
 	/**
-	 * Prefer calling {@link #addWalkerAt(IAnimateElement, Coord, boolean)} if
+	 * Prefer calling {@link #addWalkerAt(IAnimate, Coord, boolean)} if
 	 * {@code this} isn't initializing. You should very likely call
 	 * {@link IMapCell#canPutAnimate(boolean, boolean, boolean)} beforehand.
 	 * 
@@ -2028,7 +2028,7 @@ public class Level<T> implements Serializable {
 	 * @param engraved
 	 *            Whether the monster is engraved.
 	 */
-	boolean setWalkerOrEngraved(Grid g, Coord p, IAnimateElement e, boolean engraved, boolean dry) {
+	boolean setWalkerOrEngraved(Grid g, Coord p, IAnimate e, boolean engraved, boolean dry) {
 		final IMapCell mc = g.map[p.x][p.y];
 		switch (mc.getKind()) {
 		case CHASM:
@@ -2178,7 +2178,7 @@ public class Level<T> implements Serializable {
 		throw Utils.newUnmatchedISE(smk);
 	}
 
-	private void contributeToTeamToCoords(IAnimateElement e) {
+	private void contributeToTeamToCoords(IAnimate e) {
 		final Team team = e.getTeam();
 		HashSet<Coord> coords = teamToCoords.get(team);
 		if (coords == null) {

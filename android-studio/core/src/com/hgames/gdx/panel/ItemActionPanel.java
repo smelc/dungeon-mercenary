@@ -14,7 +14,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.ArmorSolver;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
@@ -40,12 +40,12 @@ import squidpony.panel.IColoredString;
  */
 public final class ItemActionPanel extends StuffPanel {
 
-	private final IAnimateElement player;
+	private final IAnimate player;
 	private final Item item;
 	final Boolean weaponOrShieldWieldProposal;
 	final Boolean armorEquipProposal;
 
-	public ItemActionPanel(GDXGame game, IAnimateElement player, Item item) {
+	public ItemActionPanel(GDXGame game, IAnimate player, Item item) {
 		super(game, null);
 		this.player = player;
 		this.item = item;
@@ -201,7 +201,7 @@ public final class ItemActionPanel extends StuffPanel {
 	 * @return The buttons for {@code item}.
 	 */
 	private static Pair<List<IColoredString<Color>>, Pair<Boolean, Boolean>> getButtonsTextFor(GDXGame game,
-			IAnimateElement player, Item item) {
+			IAnimate player, Item item) {
 		Boolean weaponOrShieldWieldProposal = null;
 		Boolean armorEquipProposal = null;
 

@@ -10,7 +10,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryEquipResult;
 import com.hgames.shared.item.Item;
@@ -27,7 +27,7 @@ import squidpony.squidmath.Coord;
  */
 public class UnequipPanel extends InGameMenu {
 
-	protected final IAnimateElement ae;
+	protected final IAnimate ae;
 	protected final Item toEquip;
 
 	protected final/* @Nullable */Item firstHand;
@@ -39,7 +39,7 @@ public class UnequipPanel extends InGameMenu {
 	 *            The player that must unequip something.
 	 * @param toEquip
 	 */
-	public UnequipPanel(GDXGame game, IAnimateElement ae, Item toEquip) {
+	public UnequipPanel(GDXGame game, IAnimate ae, Item toEquip) {
 		super(game);
 
 		this.ae = ae;

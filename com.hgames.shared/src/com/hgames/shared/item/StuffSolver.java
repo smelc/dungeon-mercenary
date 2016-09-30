@@ -1,7 +1,7 @@
 package com.hgames.shared.item;
 
 import com.hgames.shared.Game;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 
 /**
  * The super class of solvers for stuff (items mainly, altars too).
@@ -11,7 +11,7 @@ import com.hgames.shared.gridelement.IAnimateElement;
 public abstract class StuffSolver<U, T> {
 
 	protected final Game<U> game;
-	protected final IAnimateElement ae;
+	protected final IAnimate ae;
 
 	protected final T item;
 
@@ -21,7 +21,7 @@ public abstract class StuffSolver<U, T> {
 	 *            The element manipulating {@code item}.
 	 * @param item
 	 */
-	public StuffSolver(Game<U> game, IAnimateElement ae, T item) {
+	public StuffSolver(Game<U> game, IAnimate ae, T item) {
 		this.game = game;
 		this.ae = ae;
 		this.item = item;

@@ -14,7 +14,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.Altar;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -24,10 +24,10 @@ import squidpony.panel.IColoredString;
  */
 public final class AltarPanel extends StuffPanel {
 
-	protected final IAnimateElement player;
+	protected final IAnimate player;
 	protected final Altar altar;
 
-	public AltarPanel(GDXGame game, IAnimateElement player, Altar altar) {
+	public AltarPanel(GDXGame game, IAnimate player, Altar altar) {
 		super(game, null);
 
 		this.player = player;

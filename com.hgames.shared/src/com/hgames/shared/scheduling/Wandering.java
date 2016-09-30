@@ -7,7 +7,7 @@ import java.util.Set;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.AI;
@@ -39,14 +39,14 @@ final class Wandering {
 			/* Beuh, stuck */
 			return;
 		}
-		final AI mas = mte.monster.getAIState();
+		final AI mas = mte.monster.getAI();
 		mas.setWandering(path);
 
 		tryWander(mte, level);
 	}
 
 	static void tryWander(MonsterTurnEvent<?> mte, Level<?> level) {
-		final AI mas = mte.monster.getAIState();
+		final AI mas = mte.monster.getAI();
 		final boolean increaseFrustation = mte.followPath(level, mas, false);
 		if (increaseFrustation) {
 			mas.incFrustation(false);
@@ -63,7 +63,7 @@ final class Wandering {
 			return null;
 		final Coord gtarget = getWanderingTarget(mte.monster.getGroup());
 		if (gtarget == null) {
-			final AI ai = mte.monster.getAIState();
+			final AI ai = mte.monster.getAI();
 			final Zone zone = ai.getZone();
 			final List<Coord> possibleCells;
 			if (zone == null) {
@@ -82,11 +82,11 @@ final class Wandering {
 	private static /* @Nullable */ Coord getWanderingTarget(/* @Nullable */ IGroup g) {
 		if (g == null)
 			return null;
-		final Set<IAnimateElement> members = g.getMembers();
-		for (IAnimateElement member : members) {
+		final Set<IAnimate> members = g.getMembers();
+		for (IAnimate member : members) {
 			if (member.isDead())
 				continue;
-			final AI ai = member.getAIState();
+			final AI ai = member.getAI();
 			final AI.AIState ais = ai.getState();
 			assert ais != null;
 			if (ais == null)
@@ -109,8 +109,8 @@ final class Wandering {
 		return null;
 	}
 
-	private static boolean oneOfThemIsAt(Iterable<? extends IAnimateElement> aes, Coord c) {
-		for (IAnimateElement ae : aes) {
+	private static boolean oneOfThemIsAt(Iterable<? extends IAnimate> aes, Coord c) {
+		for (IAnimate ae : aes) {
 			if (ae.toCoord().equals(c))
 				return true;
 		}

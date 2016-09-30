@@ -34,10 +34,10 @@ import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.AltarOrChestOrForge;
 import com.hgames.shared.gridelement.Forge;
-import com.hgames.shared.gridelement.IAnimateElement;
-import com.hgames.shared.gridelement.IAnimateElement.Attributes.Effect;
-import com.hgames.shared.gridelement.IInanimateElement.ChestState;
-import com.hgames.shared.gridelement.IInanimateElement.StairOrSpecialWithCoord;
+import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IAnimate.Attributes.Effect;
+import com.hgames.shared.gridelement.IInanimate.ChestState;
+import com.hgames.shared.gridelement.IInanimate.StairOrSpecialWithCoord;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithCoord;
 import com.hgames.shared.level.Level;
@@ -60,7 +60,7 @@ import squidpony.squidmath.Coord;
 public class StatusPanel extends Actor implements IStatusPanel {
 
 	protected final GDXGame game;
-	protected final IAnimateElement player;
+	protected final IAnimate player;
 	protected final BitmapFont font;
 	/** The number of (map) cells that this panel spans */
 	protected final int cellsHeight;
@@ -72,7 +72,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	private final GDXMarkup markup = new GDXMarkup();
 
-	public StatusPanel(GDXGame game, IAnimateElement player) {
+	public StatusPanel(GDXGame game, IAnimate player) {
 		this.game = game;
 		this.player = player;
 
@@ -334,8 +334,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			putACF(batch, (AltarOrChestOrForge) e, null, x, y, width);
 			return;
 		case ANIMATE_ELEMENT:
-			final IAnimateElement ae = (IAnimateElement) e;
-			if (IAnimateElement.Util.isHidden(ae))
+			final IAnimate ae = (IAnimate) e;
+			if (IAnimate.Util.isHidden(ae))
 				Global.errLog(Tags.GAME,
 						"Showing an undiscovered (ninja I guess?) in the status panel. There's a bug.");
 			putHealthBar(batch, ae, x, y, width);
@@ -465,7 +465,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	/** A shared buffer */
 	private final IColoredString<Color> toDisplay = IColoredString.Impl.create();
 
-	private void putHealthBar(Batch batch, IAnimateElement ae, float x, float y, float width) {
+	private void putHealthBar(Batch batch, IAnimate ae, float x, float y, float width) {
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final/* @Nullable */ILevelColors<Color> levelColors = hcc.getLevelColors();
 		if (levelColors == null)

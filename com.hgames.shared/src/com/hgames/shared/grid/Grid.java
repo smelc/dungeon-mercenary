@@ -13,7 +13,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.GridElements;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IGridElement;
 import com.hgames.shared.gridelement.IMapCell;
@@ -283,7 +283,7 @@ public class Grid implements Serializable {
 	 * @return Whether the move could be done. It should always be {@code true},
 	 *         otherwise you're screwing up.
 	 */
-	public boolean move(IAnimateElement ge, Coord cdest) {
+	public boolean move(IAnimate ge, Coord cdest) {
 		final int xsrc = ge.getX();
 		final int ysrc = ge.getY();
 		final int xdest = cdest.x;
@@ -317,7 +317,7 @@ public class Grid implements Serializable {
 			dest = (IMapCell.ChasmOrFloor) dest_;
 		}
 
-		final IAnimateElement srcWalker = src.getWalker();
+		final IAnimate srcWalker = src.getWalker();
 		if (srcWalker == null) {
 			Global.log(Tags.GAME,
 					ge + " is supposed to be at " + xsrc + "," + ysrc + ", but I cannot find it!", true);
@@ -351,15 +351,15 @@ public class Grid implements Serializable {
 
 	/**
 	 * You should not call this method directly, call
-	 * {@link Level#remove(IAnimateElement, boolean, Coord)} instead.
+	 * {@link Level#remove(IAnimate, boolean, Coord)} instead.
 	 * 
 	 * @param ae
 	 * @param kill
 	 * @param c
 	 *            The location of {@code ae} to consider, or {@code null} to use
-	 *            {@link IAnimateElement#toCoord()}.
+	 *            {@link IAnimate#toCoord()}.
 	 */
-	public void remove(IAnimateElement ae, boolean kill, /* @Nullable */Coord c) {
+	public void remove(IAnimate ae, boolean kill, /* @Nullable */Coord c) {
 		final int x = c == null ? ae.getX() : c.x;
 		final int y = c == null ? ae.getY() : c.y;
 
@@ -413,16 +413,14 @@ public class Grid implements Serializable {
 	/**
 	 * @return Whether {@code target} is visible from {@code start}.
 	 */
-	/* FIXME CH Rename me */
-	public boolean calculateLOS(IAnimateElement start, IAnimateElement target) {
+	public boolean calculateLOS(IAnimate start, IAnimate target) {
 		return calculateLOS(!start.isPlayer(), start.getX(), start.getY(), target.getX(), target.getY());
 	}
 
 	/**
 	 * @return Whether {@code target} is visible from {@code start}.
 	 */
-	/* FIXME CH Rename me */
-	public boolean calculateLOS(IAnimateElement start, Coord target) {
+	public boolean calculateLOS(IAnimate start, Coord target) {
 		return calculateLOS(!start.isPlayer(), start.getX(), start.getY(), target.x, target.y);
 	}
 
@@ -432,7 +430,6 @@ public class Grid implements Serializable {
 	 * @return Whether {@code (targetx, targety)} is visible from
 	 *         {@code (startx, starty)}.
 	 */
-	/* FIXME CH Rename me */
 	public boolean calculateLOS(boolean monster, int startx, int starty, int targetx, int targety) {
 		final double[][] resistanceMap = monster ? binaryResistanceMap : lightResistanceMap;
 		if (resistanceMap == null) {

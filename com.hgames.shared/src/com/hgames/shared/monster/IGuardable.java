@@ -1,6 +1,6 @@
 package com.hgames.shared.monster;
 
-import com.hgames.shared.gridelement.IInanimateElement.ChestState;
+import com.hgames.shared.gridelement.IInanimate.ChestState;
 
 /**
  * @author smelC

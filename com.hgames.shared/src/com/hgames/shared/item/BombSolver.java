@@ -2,7 +2,7 @@ package com.hgames.shared.item;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.scheduling.BombOrBarrelEvent;
@@ -14,7 +14,7 @@ import squidpony.squidmath.Coord;
  */
 public abstract class BombSolver<U> extends ItemSolver<U, Bomb> {
 
-	protected final IAnimateElement planter;
+	protected final IAnimate planter;
 	protected final BombActionKind bak;
 
 	/**
@@ -24,7 +24,7 @@ public abstract class BombSolver<U> extends ItemSolver<U, Bomb> {
 	 * @param item
 	 * @param bak
 	 */
-	public BombSolver(Game<U> game, IAnimateElement planter, Bomb item, BombActionKind bak) {
+	public BombSolver(Game<U> game, IAnimate planter, Bomb item, BombActionKind bak) {
 		super(game, planter, item);
 		this.planter = planter;
 		this.bak = bak;

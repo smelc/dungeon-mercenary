@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.hgames.shared.attack.IAttacker;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.player.KillList;
 import com.hgames.shared.scheduling.Scheduler;
@@ -25,23 +25,23 @@ public final class Save<T> implements Serializable {
 
 	public final Scheduler scheduler;
 
-	public final List<IAnimateElement> players;
+	public final List<IAnimate> players;
 
-	public final Map<IAnimateElement, KillList> killLists;
+	public final Map<IAnimate, KillList> killLists;
 
 	public final Map<Integer, Level<T>> depthToLevel;
 
 	public final int score;
 
-	public final Map<IAnimateElement, IAttacker> killers;
+	public final Map<IAnimate, IAttacker> killers;
 
-	public final Map<Integer, List<IAnimateElement>> toAddToNewDepth;
+	public final Map<Integer, List<IAnimate>> toAddToNewDepth;
 
 	private static final long serialVersionUID = 65829460290901130L;
 
-	public Save(String version, RNG stable, Scheduler scheduler, List<IAnimateElement> players,
-			Map<IAnimateElement, KillList> killLists, Map<Integer, Level<T>> depthToLevel, int score,
-			Map<IAnimateElement, IAttacker> killers, Map<Integer, List<IAnimateElement>> toAddToNewDepth) {
+	public Save(String version, RNG stable, Scheduler scheduler, List<IAnimate> players,
+			Map<IAnimate, KillList> killLists, Map<Integer, Level<T>> depthToLevel, int score,
+			Map<IAnimate, IAttacker> killers, Map<Integer, List<IAnimate>> toAddToNewDepth) {
 		this.version = version;
 		this.stable = stable;
 		this.scheduler = scheduler;

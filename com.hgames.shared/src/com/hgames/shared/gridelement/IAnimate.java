@@ -41,7 +41,7 @@ import squidpony.squidmath.Coord;
  * 
  * @see Inventory
  */
-public interface IAnimateElement extends IGridElement, InRightPartElement, IAttacker {
+public interface IAnimate extends IGridElement, InRightPartElement, IAttacker {
 
 	/**
 	 * @return This' elements race.
@@ -84,8 +84,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	/**
 	 * @return The AI state of {@code this}.
 	 */
-	/* FIXME CH RENAME ME */
-	public AI getAIState();
+	public AI getAI();
 
 	public MKind getMonsterKind();
 
@@ -132,13 +131,13 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	public Attributes getAttributes();
 
 	/**
-	 * Utilities about {@link IAnimateElement}.
+	 * Utilities about {@link IAnimate}.
 	 * 
 	 * @author smelC
 	 */
 	public static class Util {
 
-		public static int getFuryLevel(IAnimateElement ae) {
+		public static int getFuryLevel(IAnimate ae) {
 			final Attributes attrs = ae.getAttributes();
 			if (attrs == null || attrs.effects == null)
 				return 0;
@@ -146,7 +145,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 				return attrs.getFuryLevel();
 		}
 
-		public static boolean isParalyzed(IAnimateElement ae) {
+		public static boolean isParalyzed(IAnimate ae) {
 			final Attributes attrs = ae.getAttributes();
 			if (attrs == null || attrs.effects == null)
 				return false;
@@ -154,7 +153,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 				return attrs.isParalyzed();
 		}
 
-		public static/* @Nullable */IColor getLightUnderFow(IAnimateElement ae) {
+		public static/* @Nullable */IColor getLightUnderFow(IAnimate ae) {
 			if (ae.isPlayer())
 				/* For the player, such lights are displayed above the fow */
 				return null;
@@ -171,7 +170,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		 * @param ae
 		 * @return {@code true} if something changed.
 		 */
-		public static boolean tickTurn(IAnimateElement ae) {
+		public static boolean tickTurn(IAnimate ae) {
 			final Attributes attrs = ae.getAttributes();
 			if (attrs != null) {
 				final int nbPoisoning = attrs.getPoisoningLevel();
@@ -187,12 +186,12 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 				return false;
 		}
 
-		public static boolean isHidden(IAnimateElement ae) {
+		public static boolean isHidden(IAnimate ae) {
 			return !ae.getAttributes().discovered;
 		}
 
-		public static boolean allLiving(Collection<? extends IAnimateElement> aes) {
-			for (IAnimateElement ae : aes) {
+		public static boolean allLiving(Collection<? extends IAnimate> aes) {
+			for (IAnimate ae : aes) {
 				if (ae.isDead())
 					return false;
 			}
@@ -204,7 +203,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 	/**
 	 * @author smelC
 	 */
-	public static final class Impl extends IGridElement.Skeleton implements IAnimateElement {
+	public static final class Impl extends IGridElement.Skeleton implements IAnimate {
 
 		protected final IRace race;
 		protected String name;
@@ -428,7 +427,7 @@ public interface IAnimateElement extends IGridElement, InRightPartElement, IAtta
 		}
 
 		@Override
-		public AI getAIState() {
+		public AI getAI() {
 			return ais;
 		}
 

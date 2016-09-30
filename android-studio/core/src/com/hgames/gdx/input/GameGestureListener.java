@@ -7,7 +7,7 @@ import com.badlogic.gdx.input.GestureDetector.GestureAdapter;
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.grid.DrawOptions;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.level.Level;
 
 import squidpony.SquidTags;
@@ -83,7 +83,7 @@ public class GameGestureListener extends GestureAdapter {
 
 	@Override
 	public boolean pan(float x, float y, float deltaX, float deltaY) {
-		final List<IAnimateElement> living = game.getPlayers(true);
+		final List<IAnimate> living = game.getPlayers(true);
 		if (living.isEmpty())
 			return false;
 
@@ -93,7 +93,7 @@ public class GameGestureListener extends GestureAdapter {
 
 		final SizeManager szm = game.getSizeManager();
 
-		final IAnimateElement ae = living.get(0);
+		final IAnimate ae = living.get(0);
 
 		if (panSession.lastPanMsTime == 0) {
 			/* Init session */
@@ -164,10 +164,10 @@ public class GameGestureListener extends GestureAdapter {
 			panSession.lastPanMsTime = 0;
 			panSession.lastPanStop = System.currentTimeMillis();
 
-			final List<IAnimateElement> living = game.getPlayers(true);
+			final List<IAnimate> living = game.getPlayers(true);
 			final Level<?> l = game.getCurrentLevel();
 			if (!living.isEmpty() && l != null) {
-				final IAnimateElement ae = living.get(0);
+				final IAnimate ae = living.get(0);
 				game.putMaps(true, DrawOptions.create(game.getCurrentLevel(),
 						Coord.get(panSession.initx, panSession.inity), ae, false));
 			}

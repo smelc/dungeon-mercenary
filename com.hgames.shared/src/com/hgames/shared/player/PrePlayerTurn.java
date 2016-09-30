@@ -8,7 +8,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.attack.IAttacker.AttackerKind;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
@@ -37,7 +37,7 @@ public class PrePlayerTurn<T> {
 		this.game = game;
 	}
 
-	public void doIt(IAnimateElement player) {
+	public void doIt(IAnimate player) {
 		/*
 		 * We need to update's the status panel of 'player' to display the
 		 * health of monsters that entered its FOV.
@@ -57,7 +57,7 @@ public class PrePlayerTurn<T> {
 		 * We tick the player's turn before its turn, like monsters (see
 		 * MonsterTurnEvent)
 		 */
-		final boolean change = IAnimateElement.Util.tickTurn(player);
+		final boolean change = IAnimate.Util.tickTurn(player);
 		final boolean dead = player.isDead();
 		if (change) {
 			if (dead) {
@@ -81,7 +81,7 @@ public class PrePlayerTurn<T> {
 			showSuggestion(player, suggestion);
 	}
 
-	protected void showSuggestion(IAnimateElement player, /* @Nullable */ Suggestion s) {
+	protected void showSuggestion(IAnimate player, /* @Nullable */ Suggestion s) {
 		if (s == null)
 			return;
 		final HColorCenter<T> hcc = game.getColorCenter();
@@ -124,7 +124,7 @@ public class PrePlayerTurn<T> {
 		game.showSuggestion(text);
 	}
 
-	private Suggestion suggestion(IAnimateElement player) {
+	private Suggestion suggestion(IAnimate player) {
 		final IPlatformHandler phandler = game.getPropertiesHandler();
 		final HProperties properties = phandler.getProperties();
 
@@ -159,7 +159,7 @@ public class PrePlayerTurn<T> {
 		return result;
 	}
 
-	private static Boolean inDangerOfNearbyMonsters(IAnimateElement player) {
+	private static Boolean inDangerOfNearbyMonsters(IAnimate player) {
 		final Level<?> level = player.getLevel();
 		if (level == null)
 			return null;
@@ -178,7 +178,7 @@ public class PrePlayerTurn<T> {
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
-				final IAnimateElement walker = stack.getWalker();
+				final IAnimate walker = stack.getWalker();
 				if (inDangerOfMonster(player, walker))
 					return true;
 				continue;
@@ -189,7 +189,7 @@ public class PrePlayerTurn<T> {
 		return false;
 	}
 
-	private static boolean inDangerOfMonster(IAnimateElement player, /* @Nullable */ IAnimateElement other) {
+	private static boolean inDangerOfMonster(IAnimate player, /* @Nullable */ IAnimate other) {
 		if (other == null)
 			return false;
 		if (!player.getTeam().adversaries(other.getTeam()))
@@ -205,7 +205,7 @@ public class PrePlayerTurn<T> {
 		return false;
 	}
 
-	private static boolean inDangerOfWeapon(IAnimateElement player, /* @Nullable */ IWeapon w) {
+	private static boolean inDangerOfWeapon(IAnimate player, /* @Nullable */ IWeapon w) {
 		if (w == null)
 			return false;
 		else {
@@ -213,7 +213,7 @@ public class PrePlayerTurn<T> {
 		}
 	}
 
-	private static boolean wields(IAnimateElement ae, WeaponKind wk) {
+	private static boolean wields(IAnimate ae, WeaponKind wk) {
 		final Inventory inventory = ae.getInventory();
 		if (inventory == null)
 			return false;
@@ -234,7 +234,7 @@ public class PrePlayerTurn<T> {
 	 * @return {@code null} if no health or life potion, {@code true} for life,
 	 *         {@code false} for health.
 	 */
-	private static Boolean hasLifeOrHealthPotion(IAnimateElement ae) {
+	private static Boolean hasLifeOrHealthPotion(IAnimate ae) {
 		final Inventory inventory = ae.getInventory();
 		if (inventory == null)
 			return null;
@@ -250,7 +250,7 @@ public class PrePlayerTurn<T> {
 	 * @return {@code null} if any alt works, {@code true} for right,
 	 *         {@code false} for left.
 	 */
-	private static Boolean getDaggerSpecialModifier(IAnimateElement player) {
+	private static Boolean getDaggerSpecialModifier(IAnimate player) {
 		final Inventory inventory = player.getInventory();
 		if (inventory == null)
 			/* Unexpected */
@@ -275,7 +275,7 @@ public class PrePlayerTurn<T> {
 		}
 	}
 
-	private static /* @Nullable */ Direction recommendedDashDirection(IAnimateElement player,
+	private static /* @Nullable */ Direction recommendedDashDirection(IAnimate player,
 			boolean cardinalOnly) {
 		/*
 		 * To propose a good dash, we only propose it if there's only one
@@ -286,7 +286,7 @@ public class PrePlayerTurn<T> {
 			return null;
 		final int width = level.grid.map.length;
 		final int height = width == 0 ? 0 : level.grid.map[0].length;
-		IAnimateElement closeEnemy = null;
+		IAnimate closeEnemy = null;
 		final Coord center = player.toCoord();
 		for (Direction dir : Direction.OUTWARDS) {
 			final Coord close = center.translate(dir);
@@ -297,7 +297,7 @@ public class PrePlayerTurn<T> {
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
-				final IAnimateElement walker = stack.getWalker();
+				final IAnimate walker = stack.getWalker();
 				if (walker == null)
 					continue;
 				if (closeEnemy != null)

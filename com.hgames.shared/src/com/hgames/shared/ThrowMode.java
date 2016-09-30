@@ -2,7 +2,7 @@ package com.hgames.shared;
 
 import java.util.Queue;
 
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.ItemSolver;
 import com.hgames.shared.level.Level;
@@ -36,7 +36,7 @@ public class ThrowMode {
 	 * @param fullPath
 	 *            The path, starting from the player.
 	 */
-	public void set(IAnimateElement thrower, Queue<Coord> fullPath) {
+	public void set(IAnimate thrower, Queue<Coord> fullPath) {
 		final int sz = fullPath.size();
 		switch (sz) {
 		case 0:
@@ -121,13 +121,13 @@ public class ThrowMode {
 		this.greyPathEnd = null;
 	}
 
-	private boolean blocker(Team throwerTeam, /* @Nullable */ IAnimateElement ae) {
+	private boolean blocker(Team throwerTeam, /* @Nullable */ IAnimate ae) {
 		if (ae == null)
 			return false;
 		if (throwerTeam.equals(ae.getTeam()))
 			return true;
 		else {
-			return !IAnimateElement.Util.isHidden(ae);
+			return !IAnimate.Util.isHidden(ae);
 		}
 	}
 

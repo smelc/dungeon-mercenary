@@ -3,11 +3,11 @@ package com.hgames.shared;
 import java.io.Serializable;
 import java.util.EnumSet;
 
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IRunic.RunicKind;
 
 /**
- * The race of an {@link IAnimateElement}.
+ * The race of an {@link IAnimate}.
  * 
  * @author smelC
  */

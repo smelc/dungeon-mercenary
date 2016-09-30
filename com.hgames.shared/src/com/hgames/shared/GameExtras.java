@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.hgames.shared.attack.IAttacker;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 
@@ -26,10 +26,10 @@ public final class GameExtras<T> {
 
 	/** A map keeping track of the manners in which the players were killed */
 
-	private Map<IAnimateElement, IAttacker> killers;
+	private Map<IAnimate, IAttacker> killers;
 	private /* @Nullable */ List<InRightPartElement> statusRightBuffer;
 
-	GameExtras(Game<T> game, int score, Map<IAnimateElement, IAttacker> killers) {
+	GameExtras(Game<T> game, int score, Map<IAnimate, IAttacker> killers) {
 		this.game = game;
 		this.score = score;
 		this.killers = killers;
@@ -57,7 +57,7 @@ public final class GameExtras<T> {
 		 */
 		final int bound = game.players.size();
 		for (int i = 0; i < bound; ++i) {
-			final IAnimateElement player = game.players.get(i);
+			final IAnimate player = game.players.get(i);
 			if (!player.isDead())
 				return false;
 		}
@@ -100,18 +100,18 @@ public final class GameExtras<T> {
 		this.score += i;
 	}
 
-	public void setKiller(IAnimateElement ae, IAttacker killer) {
+	public void setKiller(IAnimate ae, IAttacker killer) {
 		if (ae.isPlayer())
 			this.killers.put(ae, killer);
 		else
 			Global.log(Tags.COMBAT, "Not recording killer of non-monster. This is a harmless bug.", false);
 	}
 
-	public Map<IAnimateElement, IAttacker> getKillers() {
+	public Map<IAnimate, IAttacker> getKillers() {
 		return killers;
 	}
 
-	public void makeMonsterFallToNextLevel(IAnimateElement animate) {
+	public void makeMonsterFallToNextLevel(IAnimate animate) {
 		final Level<?> current = animate.getLevel();
 		if (current == null) {
 			Global.errLog(Tags.GAME, "Element is levelless: " + animate + ". Cannot fall to next level");
@@ -129,13 +129,13 @@ public final class GameExtras<T> {
 				Global.infoLog(Tags.GAME,
 						"As level " + targetDepth + " doesn't exist, recording it for the level's creation");
 				/* Need to record for future addition */
-				final Map<Integer, List<IAnimateElement>> map = game.moveResolutioner.getToAddToNewDepth();
+				final Map<Integer, List<IAnimate>> map = game.moveResolutioner.getToAddToNewDepth();
 				if (map == null)
 					Global.errLog(Tags.GAME, "MoveResolutioner's map is null");
 				else {
-					List<IAnimateElement> list = map.get(targetDepth);
+					List<IAnimate> list = map.get(targetDepth);
 					if (list == null) {
-						list = new ArrayList<IAnimateElement>(8);
+						list = new ArrayList<IAnimate>(8);
 						map.put(targetDepth, list);
 					}
 					list.add(animate);
@@ -218,7 +218,7 @@ public final class GameExtras<T> {
 	 * @return true if {@code wherec} is visible in {@code where}, by a player
 	 */
 	private boolean visibleFromAPlayer(Level<?> where, Coord wherec) {
-		for (IAnimateElement livingPlayer : game.getPlayers(true)) {
+		for (IAnimate livingPlayer : game.getPlayers(true)) {
 			final Level<?> current = livingPlayer.getLevel();
 			if (current != where)
 				continue;

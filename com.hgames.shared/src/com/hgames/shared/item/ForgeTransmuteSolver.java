@@ -5,7 +5,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.gridelement.IAnimateElement;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IRunic.RunicKind;
 
 /**
@@ -15,7 +15,7 @@ public final class ForgeTransmuteSolver<U> extends StuffSolver<U, RunicKind> {
 
 	protected final RunicKind out;
 
-	public ForgeTransmuteSolver(Game<U> game, IAnimateElement ae, RunicKind in, RunicKind out) {
+	public ForgeTransmuteSolver(Game<U> game, IAnimate ae, RunicKind in, RunicKind out) {
 		super(game, ae, in);
 		this.out = out;
 	}
