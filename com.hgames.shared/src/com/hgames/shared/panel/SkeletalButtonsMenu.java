@@ -273,7 +273,8 @@ public class SkeletalButtonsMenu<T> {
 		final char lc = Character.toLowerCase(c);
 		if (unbindable != null && unbindable.contains(lc))
 			return false;
-		if (vimShortcuts && c == 'k' || c == 'j')
+		if (vimShortcuts
+				&& (verticalMenu && (c == 'k' || c == 'j') || (!verticalMenu && (c == 'h' || c == 'l'))))
 			return false;
 		return Character.isLetter(lc) || Character.isDigit(lc);
 	}
@@ -297,6 +298,9 @@ public class SkeletalButtonsMenu<T> {
 			assert stuctrohs == null;
 			stuctrohs = new HashMap<>();
 		}
+		if (stuctrohs != null && stuctrohs.containsKey(buttonIndex))
+			/* Done already */
+			return;
 
 		final Set<Character> boundAlready = shortcuts.keySet();
 
@@ -309,11 +313,6 @@ public class SkeletalButtonsMenu<T> {
 				if (boundAlready.contains(char_))
 					continue;
 				if (!canBeShortcut(char_))
-					continue;
-				if (vimShortcuts && ((verticalMenu && (char_ == 'j' || char_ == 'k'))
-						|| (!verticalMenu && (char_ == 'h' || char_ == 'l'))))
-					continue;
-				if (unbindable != null && (unbindable.contains(char_) || unbindable.contains(root)))
 					continue;
 				/* Can do */
 				shortcuts.put(char_, buttonIndex);

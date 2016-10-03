@@ -1,7 +1,5 @@
 package com.hgames.gdx.panel;
 
-import java.util.HashMap;
-
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
@@ -159,7 +157,8 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 			buttonIndex++;
 			final int fbuttonIndex = buttonIndex;
 			/* This handles creation of bindings */
-			final String text = computeText(buttonIndex, button);
+			contributeShortcut(button, buttonIndex);
+			final String text = applyMarkup(presentButton(button, buttonIndex, true));
 			final TextButton a = new HInMenuButton<T>(button, text,
 					new TextButtonStyle(null, null, null, font), fbuttonIndex) {
 
@@ -369,59 +368,6 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 	 */
 	protected void displayChanged() {
 		/* Subclassers may override */
-	}
-
-	/**
-	 * @param buttonIndex
-	 * @param ics
-	 * @return The text, and the shortcut, if any.
-	 */
-	protected String computeText(int buttonIndex, IColoredString<T> ics) {
-		final String result;
-		if (markup == null || (doNotBind != null && doNotBind.contains(buttonIndex)))
-			/* Cannot/don't want a shortcut */
-			result = ics.toString();
-		else {
-			final IColoredString<T> todo;
-			if (shortcutCharacterColor != null) {
-				/* Can do shortcuts */
-				todo = IColoredString.Impl.create();
-				boolean done = false;
-				for (IColoredString.Bucket<T> bucket : ics) {
-					final String bucketText = bucket.getText();
-					final T bucketColor = bucket.getColor();
-					if (done)
-						/* Shortcut done in earlier bucket */
-						todo.append(bucketText, bucketColor);
-					else {
-						final int bound = bucketText.length();
-						for (int i = 0; i < bound; i++) {
-							final char c = bucketText.charAt(i);
-							final char lc = Character.toLowerCase(c);
-							if ((shortcuts != null && shortcuts.containsKey(lc)) || !canBeShortcut(lc) || done
-									|| (unbindable != null && unbindable.contains(lc)))
-								/*
-								 * Shortcut done earlier in this bucket or
-								 * should not be bound
-								 */
-								todo.append(c, bucketColor);
-							else {
-								/* should bind */
-								if (shortcuts == null)
-									shortcuts = new HashMap<>();
-								shortcuts.put(lc, buttonIndex);
-								todo.append(c, shortcutCharacterColor);
-								done = true;
-							}
-						}
-					}
-				}
-			} else
-				todo = ics;
-			result = todo.presentWithMarkup(markup);
-		}
-
-		return result;
 	}
 
 	protected void doLayout() {

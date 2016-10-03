@@ -13,6 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
 import com.hgames.shared.Global;
+import com.hgames.shared.MustRunnable;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -40,6 +41,12 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	protected final GDXGame game;
 
 	/**
+	 * Runnable related to animations that MUST be run, even if the Stage is
+	 * disposed or {@code this} is disposed etc.
+	 */
+	protected final List<MustRunnable> mustRun = new ArrayList<>();
+
+	/**
 	 * Actors in this list aren't animated by this class, but it keeps tracks of
 	 * them. These animations concern Actors other than {@link SquidPanel}.
 	 */
@@ -55,10 +62,27 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		this.mapViewPortDependent = new ArrayList<MoveToAction>();
 	}
 
+	public void addMustRun(MustRunnable mr) {
+		this.mustRun.add(mr);
+	}
+
 	@Override
 	public void perform(List<IAnimation> todos) {
 		if (game.mapLightsPanel == null)
 			return;
+
+		final int sz = mustRun.size();
+		if (0 < sz) {
+			/* Try to clean up, to avoid this list growing during the session */
+			final Iterator<MustRunnable> it = mustRun.iterator();
+			while (it.hasNext()) {
+				if (it.next().ranAlready()) {
+					Global.infoLog(Tags.ANIMATIONS,
+							"Removing a " + getClass().getSimpleName() + " that ran already");
+					it.remove();
+				}
+			}
+		}
 
 		final int nbas = todos.size();
 
@@ -122,11 +146,31 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		}
 	}
 
+	public void flushMustRunnable() {
+		final int bound = mustRun.size();
+		for (int i = 0; i < bound; i++) {
+			final MustRunnable r = mustRun.get(i);
+			if (!r.ranAlready()) {
+				Global.infoLog(Tags.INFOS, "Popping a must Runnable");
+				r.run();
+			}
+		}
+		mustRun.clear();
+	}
+
 	private void perform(IAnimation todo, float delay, float duration) {
 		if (todo == null) {
 			Global.errLog(Tags.ANIMATIONS,
 					"received a null " + IAnimation.class.getSimpleName() + " animation. Skipping it.");
 			return;
+		}
+
+		{
+			final Runnable post = todo.getPost();
+			if (post != null && post instanceof MustRunnable) {
+				Global.infoLog(Tags.INFOS, "Registering a must Runnable");
+				mustRun.add((MustRunnable) post);
+			}
 		}
 
 		Color tinter = null;

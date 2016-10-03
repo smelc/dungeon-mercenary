@@ -894,7 +894,7 @@ public class Level<T> implements Serializable {
 							detail.getRandomElement(messages.bumpIntoWall()), dest);
 				}
 			} else {
-				final IMapCell.Floor sdest = (IMapCell.Floor) grid.map[dest.x][dest.y];
+				final IMapCell.ChasmOrFloor sdest = (IMapCell.ChasmOrFloor) grid.map[dest.x][dest.y];
 				/*
 				 * You do not bump when a dash is stopped, but you pickup on the
 				 * last cell

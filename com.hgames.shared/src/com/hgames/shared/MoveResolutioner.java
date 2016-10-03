@@ -143,6 +143,13 @@ public final class MoveResolutioner<T> {
 					if (!put)
 						/* Should not happen, coz checked in changeLevel0 */
 						throw new IllegalStateException("Cannot place player: " + element + " in new level.");
+
+					game.writeInInfoPanel(game.global.messages.depth(novel.depth, game.extras.getScore()),
+							null);
+					final Achievement a = com.hgames.shared.achievements.Achievement
+							.getDepthReach(novel.depth);
+					if (a != null)
+						game.ac.recordAchievement(a);
 				}
 			};
 			throw new Game.PlayerChangeLevelException(r);
@@ -308,11 +315,6 @@ public final class MoveResolutioner<T> {
 			/* Free some memory */
 			toUnschedule.tini();
 		}
-
-		game.writeInInfoPanel(game.global.messages.depth(nextDepth, game.extras.getScore()), null);
-		final Achievement a = com.hgames.shared.achievements.Achievement.getDepthReach(nextDepth);
-		if (a != null)
-			game.ac.recordAchievement(a);
 
 		game.todoAfterLevelCreation(next);
 		if (toReschedule != null) {

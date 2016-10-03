@@ -35,6 +35,7 @@ import com.hgames.gdx.screen.GameScreen;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.KeysInterpretation;
+import com.hgames.shared.MustRunnable;
 import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
@@ -207,7 +208,6 @@ public final class GDXGame extends Game<Color> {
 		}
 
 		if (hasActiveAnimations()) {
-			System.out.println("acting");
 			menus.act();
 			stage.act();
 			if (gameScreen.isDisposed())
@@ -277,7 +277,7 @@ public final class GDXGame extends Game<Color> {
 		ipd.getAchievementsAndHighScoresCenter().recordHighScore(null, getHighScore(winOrLose, null));
 		ipd.destroyCurrentSave();
 
-		final float duration = 1.5f;
+		final float duration = 2.5f;
 
 		final Color color = winOrLose.isWin() ? colorCenter.getWhite() : colorCenter.getBlack();
 
@@ -336,14 +336,13 @@ public final class GDXGame extends Game<Color> {
 				Global.errLog(Tags.GAME, "Seeing a player change level during a monster turn!");
 				return TryMoveResult.NOT_CONSUMED;
 			} else {
-				final Runnable r = new Runnable() {
+				levelChangeFade(new MustRunnable() {
 					@Override
-					public void run() {
+					public void run0() {
 						exc.addPlayer.run();
 						rightAfterPlayerTurn(e);
 					}
-				};
-				levelChangeFade(r);
+				});
 				return TryMoveResult.CONSUMED;
 			}
 		}
@@ -504,7 +503,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void levelChangeFade(final Runnable switchToNextLevel) {
+	public void levelChangeFade(final MustRunnable switchToNextLevel) {
 		final Color c = colorCenter.getTransparent().cpy();
 		final UniformActor<Color> actor = new UniformActor<Color>(c, sizeManager.screenWidth,
 				sizeManager.screenHeight);
@@ -517,12 +516,8 @@ public final class GDXGame extends Game<Color> {
 		final float duration = 1f;
 		final AlphaAction fadein = Actions.fadeIn(duration);
 		final AlphaAction fadeout = Actions.fadeOut(duration);
-		actor.addAction(Actions.sequence(fadein, Actions.run(new Runnable() {
-			@Override
-			public void run() {
-				switchToNextLevel.run();
-			}
-		}), fadeout));
+		animationsPerformer.addMustRun(switchToNextLevel);
+		actor.addAction(Actions.sequence(fadein, Actions.run(switchToNextLevel), fadeout));
 		fadeout.setColor(c);
 		fadein.setColor(c);
 
@@ -604,8 +599,10 @@ public final class GDXGame extends Game<Color> {
 
 		/* Remove 'throw' mode if any */
 		extras.turnThrowModeOFF();
-		/* In case done during an animation */
+		/* In case during a nasty animation */
 		locked = false;
+
+		animationsPerformer.flushMustRunnable();
 
 		/* Cleanup existing state */
 		stage.dispose();

@@ -478,9 +478,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			try {
 				moveResolutioner.changeLevel_(animate, true, where, 3);
 			} catch (final PlayerChangeLevelException e) {
-				levelChangeFade(new Runnable() {
+				levelChangeFade(new MustRunnable() {
 					@Override
-					public void run() {
+					public void run0() {
 						e.addPlayer.run();
 						rightAfterPlayerTurn(animate);
 					}
@@ -760,7 +760,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			putStatusPanel(player, true, true);
 	}
 
-	public abstract void levelChangeFade(Runnable changeLevel);
+	public abstract void levelChangeFade(MustRunnable changeLevel);
 
 	public abstract void notifyOfMapViewPortChange(int deltax, int deltay);
 

@@ -236,6 +236,12 @@ public interface IMapCell extends Serializable {
 		 */
 		public abstract void stepedOn();
 
+		/**
+		 * @return The element on the floor, if any. For example traps and walls
+		 *         are there.
+		 */
+		public abstract /* @Nullable */ItemOrTrap getOnFloor();
+
 		/** Please avoid calling this method */
 		public abstract AnimateOrItemOrTrap toDraw(Item phantom);
 
@@ -303,6 +309,7 @@ public interface IMapCell extends Serializable {
 		 * @return The element on the floor, if any. For example traps and walls
 		 *         are there.
 		 */
+		@Override
 		public/* @Nullable */ItemOrTrap getOnFloor() {
 			return onFloor;
 		}
@@ -943,6 +950,10 @@ public interface IMapCell extends Serializable {
 				this.walker = walker_;
 		}
 
+		@Override
+		public final ItemOrTrap getOnFloor() {
+			return null;
+		}
 	}
 
 }

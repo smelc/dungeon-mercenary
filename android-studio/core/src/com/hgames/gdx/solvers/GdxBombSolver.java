@@ -2,6 +2,7 @@ package com.hgames.gdx.solvers;
 
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Game;
+import com.hgames.shared.MustRunnable;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
@@ -33,9 +34,9 @@ public class GdxBombSolver<U> extends BombSolver<U> {
 		final IAnimation animation = new IAnimation.Slide(planter.getLevel(), planter.toCoord(),
 				Constants.BOMB, hcc.toIColor(hcc.getFGColor(item)), where, slideDuration);
 		final GDXGame gdxGame = (GDXGame) game;
-		final Runnable r = new Runnable() {
+		final Runnable r = new MustRunnable() {
 			@Override
-			public void run() {
+			public void run0() {
 				@SuppressWarnings("unchecked")
 				final Level<U> level = (Level<U>) planter.getLevel();
 				final Scheduler scheduler = game.getScheduler();

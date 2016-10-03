@@ -134,6 +134,7 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 
 		scrollPane.setWidth(width);
 
+		textActor.setWidth(width);
 		textAndButtonsGroup.setWidth(width);
 
 		if (font == null)
