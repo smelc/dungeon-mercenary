@@ -158,6 +158,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 	public boolean hasFilter(/* @Nullable */ ColorFilterKind cfk);
 
+	public String print(T t);
+
 	/**
 	 * A skeletal implementation of {@link IColorCenter}. That's the type we
 	 * depend on.
@@ -545,6 +547,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return get(100, 100, 100, 255);
 			else
 				return super.greify(t, doAlpha);
+		}
+
+		@Override
+		public String print(T t) {
+			return getRed(t) + "," + getGreen(t) + "," + getBlue(t) + "," + getAlpha(t);
 		}
 
 		/**

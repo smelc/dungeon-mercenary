@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.hgames.shared.Game.PlayerChangeLevelException;
 import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.attack.IAttackSolver;
@@ -115,8 +116,10 @@ public interface IGame<T> {
 	 * @param d
 	 * @param moption
 	 *            The move's option. {@code null} to denote none.
+	 * @throws PlayerChangeLevelException
 	 */
-	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption);
+	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption)
+			throws PlayerChangeLevelException;
 
 	/**
 	 * Do stuff that should be done after calling {@link IAttackSolver#solve()}
@@ -219,9 +222,11 @@ public interface IGame<T> {
 
 		public boolean locked = false;
 
-		/** Flag indicating last relevant answer to the 'dive into depths' question */
-		@Deprecated
-		public boolean diveIntoTheDepths = false;
+		/**
+		 * The level to show, instead of the player's level when non-null. Used
+		 * when fadeing out a level
+		 */
+		protected Level<?> overriding;
 
 		public SkeletalGame(Scheduler scheduler, /* @Nullable */ Map<IAnimate, KillList> saved) {
 			this.scheduler = scheduler;
@@ -234,7 +239,7 @@ public interface IGame<T> {
 		public void putMapsForPlayers(boolean fow, boolean perlin) {
 			final List<IAnimate> players = getPlayers(false);
 			final IAnimate fst = players.get(0);
-			putMaps(fow, DrawOptions.create(fst, perlin));
+			putMaps(fow, DrawOptions.create(fst.getLevel(), fst.toCoord(), fst, perlin));
 		}
 
 		@Override

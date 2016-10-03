@@ -20,10 +20,12 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.gdx.actor.ConcreteHButton;
 import com.hgames.gdx.actor.HButton;
+import com.hgames.gdx.actor.UniformActor;
 import com.hgames.gdx.input.GameGestureListener;
 import com.hgames.gdx.input.HInputListener;
 import com.hgames.gdx.input.MapInputListener;
@@ -205,6 +207,7 @@ public final class GDXGame extends Game<Color> {
 		}
 
 		if (hasActiveAnimations()) {
+			System.out.println("acting");
 			menus.act();
 			stage.act();
 			if (gameScreen.isDisposed())
@@ -314,7 +317,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public TryMoveResult tryMove(IAnimate e, Direction d, MoveOption option) {
+	public TryMoveResult tryMove(final IAnimate e, Direction d, MoveOption option) {
 		final boolean player = e.isPlayer();
 
 		if (player)
@@ -325,12 +328,31 @@ public final class GDXGame extends Game<Color> {
 		 * example the 'add runics' menu).
 		 */
 
-		final TryMoveResult result = super.tryMove(e, d, option);
+		TryMoveResult result;
+		try {
+			result = super.tryMove(e, d, option);
+		} catch (final PlayerChangeLevelException exc) {
+			if (!player) {
+				Global.errLog(Tags.GAME, "Seeing a player change level during a monster turn!");
+				return TryMoveResult.NOT_CONSUMED;
+			} else {
+				final Runnable r = new Runnable() {
+					@Override
+					public void run() {
+						exc.addPlayer.run();
+						rightAfterPlayerTurn(e);
+					}
+				};
+				levelChangeFade(r);
+				return TryMoveResult.CONSUMED;
+			}
+		}
 
 		switch (result) {
 		case CONSUMED:
 			if (player)
 				/* This method checks if 'player' is dead */
+				/* Change the runnable above if changed */
 				rightAfterPlayerTurn(e);
 			/*
 			 * else if it's not a monster, the scheduler is affected differently
@@ -482,6 +504,44 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
+	public void levelChangeFade(final Runnable switchToNextLevel) {
+		final Color c = colorCenter.getTransparent().cpy();
+		final UniformActor<Color> actor = new UniformActor<Color>(c, sizeManager.screenWidth,
+				sizeManager.screenHeight);
+		Global.infoLog(Tags.ANIMATIONS, "Adding fadeout/fadein actor");
+		stage.addActor(actor);
+
+		Global.infoLog(Tags.ANIMATIONS, "Locking input for change level animation");
+		locked |= true;
+
+		final float duration = 1f;
+		final AlphaAction fadein = Actions.fadeIn(duration);
+		final AlphaAction fadeout = Actions.fadeOut(duration);
+		actor.addAction(Actions.sequence(fadein, Actions.run(new Runnable() {
+			@Override
+			public void run() {
+				switchToNextLevel.run();
+			}
+		}), fadeout));
+		fadeout.setColor(c);
+		fadein.setColor(c);
+
+		final Action recall = animationsPerformer.addGdxAnimatedActor(actor, null);
+
+		actor.addAction(Actions.delay(duration * 2, Actions.sequence(Actions.run(new Runnable() {
+			@Override
+			public void run() {
+				if (stage != null) {
+					Global.infoLog(Tags.ANIMATIONS, "Removed fadeout/fadein actor");
+					stage.getActors().removeValue(actor, true);
+				}
+				Global.infoLog(Tags.ANIMATIONS, "Unlocking input for change level animation");
+				locked = false;
+			}
+		}), recall)));
+	}
+
+	@Override
 	public boolean isKeyboardAvailable() {
 		return gameScreen.getIPlatformDependent().getPlatform().isKeyboardAvailable();
 	}
@@ -544,6 +604,8 @@ public final class GDXGame extends Game<Color> {
 
 		/* Remove 'throw' mode if any */
 		extras.turnThrowModeOFF();
+		/* In case done during an animation */
+		locked = false;
 
 		/* Cleanup existing state */
 		stage.dispose();
@@ -875,7 +937,7 @@ public final class GDXGame extends Game<Color> {
 		};
 		moveTo.setPosition(dstx, dsty);
 		moveTo.setDuration(duration);
-		final Action recall = animationsPerformer.addGdxAnimated(a,
+		final Action recall = animationsPerformer.addGdxAnimatedActor(a,
 				destIsMapViewPortDependent ? moveTo : null);
 		a.addAction(Actions.sequence(moveTo, recall));
 

@@ -2306,7 +2306,7 @@ public class Level<T> implements Serializable {
 			starSearch = RawMap.astarSearch(encloser.grid.config, encloser.rawMap, kind);
 			if (Global.DEBUG) {
 				Global.infoLog(Tags.GAME, "Initialized A* map for " + kind);
-				Global.infoLog(Tags.GAME, starSearch.toString());
+				// Global.infoLog(Tags.GAME, starSearch.toString());
 			}
 		}
 
@@ -2314,7 +2314,7 @@ public class Level<T> implements Serializable {
 			dijsktraMap = RawMap.dijkstraMap(encloser.grid.config, encloser.rawMap, kind);
 			if (Global.DEBUG) {
 				Global.infoLog(Tags.GAME, "Initialized Dijkstra map for " + kind);
-				Global.infoLog(Tags.GAME, dijsktraMap.toString());
+				// Global.infoLog(Tags.GAME, dijsktraMap.toString());
 			}
 		}
 

@@ -11,6 +11,7 @@ import java.util.Set;
 import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
 import com.hgames.shared.Game;
+import com.hgames.shared.Game.PlayerChangeLevelException;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.TryMoveResult;
@@ -343,17 +344,24 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		if (!canBeOn(monster.getX() + d.deltaX, monster.getY() + d.deltaY, false))
 			/* Do not fall into a chasm if not flying */
 			return false;
-		final TryMoveResult res = game.tryMove(monster, d, null);
-		switch (res) {
-		case UNSCHEDULE_ME:
-			unschedule = true;
-			//$FALL-THROUGH$
-		case NOT_CONSUMED:
+		TryMoveResult res;
+		try {
+			res = game.tryMove(monster, d, null);
+			switch (res) {
+			case UNSCHEDULE_ME:
+				unschedule = true;
+				//$FALL-THROUGH$
+			case NOT_CONSUMED:
+				return false;
+			case CONSUMED:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(res);
+		} catch (PlayerChangeLevelException e) {
+			Global.errLog(Tags.GAME, "Seeing a player change level during a monster turn!");
+			e.printStackTrace();
 			return false;
-		case CONSUMED:
-			return true;
 		}
-		throw Utils.newUnmatchedISE(res);
 	}
 
 	/**

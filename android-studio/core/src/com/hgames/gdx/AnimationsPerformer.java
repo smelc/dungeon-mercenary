@@ -89,7 +89,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	 *            The action to remove when recalling, or null if none.
 	 * @return The recalling action.
 	 */
-	public Action addGdxAnimated(final Actor a, final
+	public Action addGdxAnimatedActor(final Actor a, final
 			/* @Nullable */ MoveToAction moveTo) {
 		gdxAnimations.add(a);
 		if (moveTo != null)

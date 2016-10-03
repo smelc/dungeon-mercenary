@@ -19,12 +19,12 @@ import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.OnWall.ChestState;
-import com.hgames.shared.gridelement.OnWall.InanimateKind;
-import com.hgames.shared.gridelement.OnWall.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.AllTerrainKind;
 import com.hgames.shared.gridelement.IMapCell.Kind;
+import com.hgames.shared.gridelement.OnWall.ChestState;
+import com.hgames.shared.gridelement.OnWall.InanimateKind;
+import com.hgames.shared.gridelement.OnWall.StairOrSpecialWithCoord;
 import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryAddResult;
@@ -206,9 +206,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	/**
 	 * This method should not be called directly for a player, call
 	 * {@code GDXGame.tryMove(element, d)} instead
+	 * 
+	 * @throws PlayerChangeLevelException
 	 */
 	@Override
-	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption) {
+	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption)
+			throws PlayerChangeLevelException {
 		if (!toSchedule.contains(element.getLevel())) {
 			Global.errLog(Tags.GAME,
 					"The level (depth " + element
@@ -470,10 +473,19 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		throw Utils.newUnmatchedISE(imr.getKind());
 	}
 
-	public void jumpToNextLevel(IAnimate animate, Coord where) {
+	public void jumpToNextLevel(final IAnimate animate, Coord where) {
 		if (animate.isPlayer()) {
-			moveResolutioner.changeLevel_(animate, true, where, 3);
-			rightAfterPlayerTurn(animate);
+			try {
+				moveResolutioner.changeLevel_(animate, true, where, 3);
+			} catch (final PlayerChangeLevelException e) {
+				levelChangeFade(new Runnable() {
+					@Override
+					public void run() {
+						e.addPlayer.run();
+						rightAfterPlayerTurn(animate);
+					}
+				});
+			}
 		} else
 			moveResolutioner.makeMonsterFallToNextLevel(animate);
 	}
@@ -747,6 +759,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		for (IAnimate player : players)
 			putStatusPanel(player, true, true);
 	}
+
+	public abstract void levelChangeFade(Runnable changeLevel);
 
 	public abstract void notifyOfMapViewPortChange(int deltax, int deltay);
 
@@ -1167,6 +1181,21 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 		public UnbuildableLevel(String reason) {
 			super(reason);
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static class PlayerChangeLevelException extends Exception {
+
+		public final Runnable addPlayer;
+
+		private static final long serialVersionUID = 9165225036742237747L;
+
+		public PlayerChangeLevelException(Runnable addPlayer) {
+			this.addPlayer = addPlayer;
 		}
 
 	}

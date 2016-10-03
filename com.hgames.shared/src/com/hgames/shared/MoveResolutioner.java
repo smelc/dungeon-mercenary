@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.hgames.shared.Game.PlayerChangeLevelException;
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.color.HColorCenter;
@@ -116,9 +117,10 @@ public final class MoveResolutioner<T> {
 	 * @param radiusFallback
 	 *            Anything > 0 to try setting the element in a radius around the
 	 *            location where it is initially tried to be added.
+	 * @throws PlayerChangeLevelException
 	 */
-	TryMoveResult changeLevel_(IAnimate element, boolean down, /* @Nullable */ Coord where,
-			int radiusFallback) {
+	TryMoveResult changeLevel_(final IAnimate element, final boolean down, /* @Nullable */ Coord where,
+			int radiusFallback) throws PlayerChangeLevelException {
 		final Global global = game.getGlobal();
 		final boolean player = element.isPlayer();
 		/* Location in current level */
@@ -133,12 +135,17 @@ public final class MoveResolutioner<T> {
 			final Level<?> novel = changeLevel(down, element);
 			/* This call updates element's position */
 			/* Should be coherent with changeLevel0 */
-			final boolean put = novel.addAnimateElementAtOrFallback(element, down ? novel.start : novel.exit,
-					global.detailRNG, alts, false);
-			if (!put)
-				/* Should not happen, coz checked in changeLevel0 */
-				throw new IllegalStateException("Cannot place player: " + element + " in new level.");
-			return TryMoveResult.CONSUMED;
+			final Runnable r = new Runnable() {
+				@Override
+				public void run() {
+					final boolean put = novel.addAnimateElementAtOrFallback(element,
+							down ? novel.start : novel.exit, global.detailRNG, alts, false);
+					if (!put)
+						/* Should not happen, coz checked in changeLevel0 */
+						throw new IllegalStateException("Cannot place player: " + element + " in new level.");
+				}
+			};
+			throw new Game.PlayerChangeLevelException(r);
 		} else {
 			final Level<?> now = element.getLevel();
 			final int destDepth = now.depth + (down ? 1 : -1);

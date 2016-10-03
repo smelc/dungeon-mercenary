@@ -20,29 +20,44 @@ import squidpony.squidmath.Coord;
 public class DrawOptions {
 
 	/** The level to draw */
-	public final Level<?> level;
+	public Level<?> level;
 	/** The point of view */
-	public final Coord pov;
+	public Coord pov;
 	/** The team of {@link #pov} */
-	public final Team team;
+	public Team team;
 	/** The level of fury of {@link #pov}. {@code 0} if none. */
-	public final int infuriation;
+	public int infuriation;
 	/** The level of paralysis of {@link #pov}. {@code 0} if none. */
-	public final int paralysis;
+	public int paralysis;
 	/** The level of poisoning of {@link #pov}. {@code 0} if none. */
-	public final int poisoning;
+	public int poisoning;
 	/** Whether {@link #pov} is telepathic. */
-	public final boolean telepathic;
+	public boolean telepathic;
 	/** Whether {@link #pov} is on fire. */
-	public final boolean onFire;
+	public boolean onFire;
 
 	/** Whether drawing is solely required for a perlin update */
-	public final boolean perlin;
+	public boolean perlin;
 
 	/** Whether {@link #pov} is in (deep) water */
-	private final boolean inWater;
+	private boolean inWater;
 
-	private DrawOptions(Level<?> level, Coord pov, Team team, boolean perlin, int infuriation, int paralysis,
+	private static final DrawOptions INSTANCE = new DrawOptions();
+
+	private DrawOptions() {
+		this.level = null;
+		this.pov = null;
+		this.team = null;
+		this.infuriation = 0;
+		this.paralysis = 0;
+		this.poisoning = 0;
+		this.telepathic = false;
+		this.onFire = false;
+		this.perlin = false;
+		this.inWater = false;
+	}
+
+	private void update(Level<?> level, Coord pov, Team team, boolean perlin, int infuriation, int paralysis,
 			int poisoning, boolean telepathic, boolean inWater, boolean onFire) {
 		this.level = level;
 		this.pov = pov;
@@ -88,10 +103,6 @@ public class DrawOptions {
 		}
 	}
 
-	public static DrawOptions create(IAnimate ae, boolean perlin) {
-		return create(ae.getLevel(), ae.toCoord(), ae, perlin);
-	}
-
 	public static DrawOptions create(Level<?> level, Coord c, IAnimate ae, boolean perlin) {
 		final Attributes attrs = ae.getAttributes();
 		Boolean inWater = null;
@@ -118,7 +129,10 @@ public class DrawOptions {
 		if (inWater == null)
 			throw Utils.newUnmatchedISE(tk);
 		final boolean telepathic = ae.getAttributes().hasTelepathy();
-		return new DrawOptions(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(),
-				attrs.getParalysisLevel(), attrs.getPoisoningLevel(), telepathic, inWater, attrs.isOnFire());
+
+		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(), attrs.getParalysisLevel(),
+				attrs.getPoisoningLevel(), telepathic, inWater, attrs.isOnFire());
+
+		return INSTANCE;
 	}
 }
