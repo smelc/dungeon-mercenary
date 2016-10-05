@@ -4,8 +4,8 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.animations.IAnimation;
-import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.level.Level;
 

@@ -11,10 +11,23 @@ import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IMapCell.Wall;
+import com.hgames.shared.gridelement.wall.Altar;
+import com.hgames.shared.gridelement.wall.Chest;
+import com.hgames.shared.gridelement.wall.Forge;
+import com.hgames.shared.gridelement.wall.ItemOnRack;
+import com.hgames.shared.gridelement.wall.Stair;
+import com.hgames.shared.gridelement.wall.Stair.StairKind;
+import com.hgames.shared.gridelement.wall.VanillaWall;
+import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.InventoryAddResult;
+import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.LevelInput;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.persistent.Save;
+import com.hgames.shared.player.IWinOrLose;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
@@ -184,6 +197,129 @@ public final class MoveResolutioner<T> {
 			}
 			return put ? TryMoveResult.CONSUMED : TryMoveResult.NOT_CONSUMED;
 		}
+	}
+
+	TryMoveResult bumpIntoWall(IAnimate element, Wall wall) throws PlayerChangeLevelException {
+		final Wall.WallKind ik = wall.getWallKind();
+		final boolean player = element.isPlayer();
+		final Global global = game.getGlobal();
+		switch (ik) {
+		case ALTAR: {
+			if (player) {
+				final Altar altar = (Altar) wall;
+				if (altar.isActive()) {
+					final IGameMenusManager mm = game.getMenusManager();
+					mm.openAltarMenu(element, altar);
+				} else {
+					game.writeInInfoPanel(global.messages.bumpIntoAltar(altar), null);
+					return TryMoveResult.NOT_CONSUMED;
+				}
+			}
+			/*
+			 * else monster bumping into an altar, can happen as fallback of
+			 * pathfinding
+			 */
+			return TryMoveResult.NOT_CONSUMED;
+		}
+		case CHEST: {
+			if (!element.isPlayer())
+				/* Consume turn, yeah whatever; it is a monster */
+				return TryMoveResult.CONSUMED;
+			final Chest chestState = (Chest) wall;
+			assert chestState != null;
+			final/* @Nullable */Item item = chestState.getItem();
+			final boolean wasOpened = chestState.openedByPlayer();
+
+			final Level<?> current = element.getLevel();
+
+			if (item != null) {
+				final Coord chestc = Coord.get(chestState.x, chestState.y);
+				final boolean pickedUp = game.pickup(element, item, chestc, false);
+				if (pickedUp) {
+					game.flyToInventory(current, chestc, item);
+					chestState.removeItemFromChest();
+				}
+				game.writeInInfoPanel(wasOpened ? global.messages.youPickup(item)
+						: global.messages.slowlyOpenTheChestAndFind(item), null);
+				if (!wasOpened)
+					/* Opening a chest contributes to the score */
+					game.extras.incrementScore(1);
+			} else {
+				game.writeInInfoPanel(wasOpened ? global.messages.theChestIsEmpty()
+						: global.messages.slowlyOpenTheChestAndFind(item), null);
+			}
+
+			chestState.addOpenedBy(element.getTeam());
+			/* Turn is consumed if the chest got opened */
+			return wasOpened ? TryMoveResult.NOT_CONSUMED : TryMoveResult.CONSUMED;
+		}
+		case FORGE: {
+			if (player) {
+				final Forge forge = (Forge) wall;
+				final IGameMenusManager mm = game.getMenusManager();
+				mm.openForgeMenu(element, forge);
+			}
+			/*
+			 * else monster bumping into a forge, can happen as fallback of
+			 * pathfinding
+			 */
+			return TryMoveResult.NOT_CONSUMED;
+		}
+		case ITEM_ON_RACK: {
+			final ItemOnRack ior = (ItemOnRack) wall;
+			final Item item = ior.getItem();
+			final Inventory inventory = element.getInventory();
+			assert inventory != null;
+			final ItemKind itemKind = item.getItemKind();
+			if (item.shouldAutoPick()) {
+				if (inventory.acceptAdditional(itemKind)) {
+					final InventoryAddResult iar = inventory.add(item);
+					final Level<?> current = element.getLevel();
+					/* Remove the ItemOnRack instance */
+					current.grid.set(ior.x, ior.y, new VanillaWall(0));
+					if (element.isPlayer()) {
+						if (iar.equipped())
+							game.writeInInfoPanel(global.messages.youEquip(item, iar.rightHand()), null);
+						else
+							game.writeInInfoPanel(global.messages.pickUpOnRack(game.players.size() == 1,
+									element.getName(), item), null);
+					}
+					return TryMoveResult.CONSUMED;
+				} else {
+					game.writeInInfoPanel(global.messages.cannotPickup(itemKind, 2), null);
+					return TryMoveResult.NOT_CONSUMED;
+				}
+			} else
+				return TryMoveResult.NOT_CONSUMED;
+		}
+		case STAIR:
+			final Stair stair = (Stair) wall;
+			final StairKind stairKind = stair.getStairKind();
+			switch (stairKind) {
+			case ARCH:
+				if (player)
+					/* Haha you won't escape you fool */
+					game.writeInInfoPanel(global.messages.bumpIntoArch(), null);
+				return TryMoveResult.NOT_CONSUMED;
+			case ESCAPE: {
+				if (player) {
+					/* We've got a winner */
+					game.handleWinOrLose(new IWinOrLose.Win(game.extras.getScore()));
+					return TryMoveResult.CONSUMED;
+				} else
+					/* Monster bumping into the arch. Weird. */
+					return TryMoveResult.NOT_CONSUMED;
+			}
+			case DOWN:
+			case UP:
+				return changeLevel_(element, stairKind == StairKind.DOWN, null, 3);
+			}
+			throw Utils.newUnmatchedISE(stair.getStairKind());
+		case TORCH:
+		case VANILLA:
+			return TryMoveResult.NOT_CONSUMED;
+		}
+		throw Utils.newUnmatchedISE(ik);
 	}
 
 	Map<Integer, List<IAnimate>> getToAddToNewDepth() {

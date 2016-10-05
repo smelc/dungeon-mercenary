@@ -13,8 +13,8 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.gridelement.Altar;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;

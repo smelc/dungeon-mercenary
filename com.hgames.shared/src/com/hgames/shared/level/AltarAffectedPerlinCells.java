@@ -7,7 +7,7 @@ import java.util.Set;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.IGridConfiguration;
-import com.hgames.shared.gridelement.Altar;
+import com.hgames.shared.gridelement.wall.Altar;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;

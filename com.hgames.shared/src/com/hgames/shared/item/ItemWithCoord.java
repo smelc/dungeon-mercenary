@@ -18,7 +18,7 @@ public class ItemWithCoord extends TAndCoord<Item> implements InRightPartElement
 
 	@Override
 	public final RightPartKind getRightPartKind() {
-		return RightPartKind.ITEM_WITH_COORD;
+		return RightPartKind.ITEM_ON_RACK;
 	}
 
 }

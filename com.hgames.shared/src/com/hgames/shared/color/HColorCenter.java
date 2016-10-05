@@ -10,11 +10,11 @@ import com.hgames.shared.Pair;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
-import com.hgames.shared.gridelement.Altar;
-import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.OnWall;
 import com.hgames.shared.gridelement.StackTerrain;
+import com.hgames.shared.gridelement.wall.Altar;
+import com.hgames.shared.gridelement.wall.Forge;
+import com.hgames.shared.gridelement.wall.VanillaWall;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IRunic;
@@ -331,27 +331,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case FIRE:
 				return get(TemporaryEffectKind.FIRE_COLOR);
 			case FORGE: {
-				return get((Forge) icp.toIColorProvider());
+				return getForgeFG((Forge) icp.toIColorProvider());
 			}
-			case WALL:
-				final OnWall ie = (OnWall) icp.toIColorProvider();
-				if (levelColors == null)
-					throw new IllegalStateException("The color center doesn't know the current level!");
-				switch (ie.getInanimateKind()) {
-				case ARCH:
-				case ESCAPE:
-				case STAIR_DOWN:
-				case STAIR_UP:
-					return getArchOrEscapeOrStairColor();
-				case ALTAR:
-					return get(((Altar) ie.getACF()).ak.toColor());
-				case FORGE:
-					return get((Forge) ie.getACF());
-				case CHEST:
-				case VANILLA:
-					return levelColors.getWalls(Layer.FG).get(ie.getForegroundColor());
-				}
-				throw Utils.newUnmatchedISE(ie.getInanimateKind());
 			case LIQUID_OR_PLANT: {
 				final StackTerrain lop = (StackTerrain) icp.toIColorProvider();
 				switch (lop.kind) {
@@ -393,6 +374,21 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					return get(255, 0, 0);
 				else
 					return levelColors.getTorches();
+			case VANILLA_WALL:
+				final VanillaWall v = (VanillaWall) icp.toIColorProvider();
+				if (levelColors == null)
+					/* Should not happen */
+					return getWhite();
+				else {
+					final List<T> walls = levelColors.getWalls(Layer.FG);
+					final int idx = v.getForegroundColor();
+					if (0 <= idx && idx < walls.size())
+						return walls.get(idx);
+					else {
+						/* Should not happen */
+						return walls.get(0);
+					}
+				}
 			}
 			throw Utils.newUnmatchedISE(icp.getColorProviderKind());
 		}
@@ -588,7 +584,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.levelColors = ilc;
 		}
 
-		private T get(Forge forge) {
+		private T getForgeFG(Forge forge) {
 			switch (forge.getForgeKind()) {
 			case DWARF_FORGE:
 				return get(RunicKind.FORCE.getColor());

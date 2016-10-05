@@ -9,6 +9,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.hgames.shared.Global;
+import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -20,7 +21,6 @@ import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
-import com.hgames.shared.gridelement.OnWall.ChestState;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.BarrelKind;
@@ -92,7 +92,8 @@ public interface IMapCell extends Serializable {
 	 */
 	public /* @Nullable */ TelepathyTrigger telepathyTrigger();
 
-	public Kind getKind();
+	/* FIXME CH Rename me */
+	public IMapCell.Kind getKind();
 
 	public AllTerrainKind getTerrainKind();
 
@@ -617,8 +618,8 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public final Kind getKind() {
-			return Kind.FLOOR;
+		public final IMapCell.Kind getKind() {
+			return IMapCell.Kind.FLOOR;
 		}
 
 		/* Must be coherent with LevelUtils::acceptsBarrel */
@@ -672,83 +673,13 @@ public interface IMapCell extends Serializable {
 	/**
 	 * @author smelC
 	 */
-	public final static class Wall extends Skeleton implements IMapCell {
-
-		public final OnWall ge;
-		protected/* @Nullable */ITorch torch;
-
-		protected/* @Nullable */Item onRack;
+	public static abstract class Wall extends Skeleton
+			implements IMapCell, IColorProvider, Serializable, InRightPartElement {
 
 		private static final long serialVersionUID = 2734028008770593149L;
 
-		public Wall(OnWall ge, /* @Nullable */ITorch torch) {
-			this.ge = ge;
-			this.torch = torch;
-			this.onRack = null;
-		}
-
-		/**
-		 * Changes {@code this}'s symbol to be an arch (if {@code escape} is
-		 * {@code false}) or a capital pi.
-		 */
-		public void setSpecialStair(boolean escape) {
-			if (hasItemOnRack())
-				throw new IllegalStateException("Rack and arches/escape are incompatible");
-			ge.setSpecialStair(escape);
-		}
-
-		/**
-		 * Changes {@code this}'s symbol to be a stair.
-		 */
-		public void setStair(boolean upward) {
-			if (hasItemOnRack())
-				throw new IllegalStateException("Rack and stairs are incompatible");
-			ge.setStair(upward);
-		}
-
-		public void setTorch(/* @Nullable */ITorch t) {
-			torch = t;
-		}
-
-		public boolean hasLitTorch() {
-			return torch != null && torch.isLit();
-		}
-
-		public boolean hasItemOnRack() {
-			return onRack != null;
-		}
-
-		public/* @Nullable */Item getItemOnRack() {
-			return onRack;
-		}
-
-		public void replaceItemOnRack(Item i) {
-			onRack = i;
-		}
-
 		@Override
-		public char toDraw(IGridConfiguration gc, /* @Nullable */ Item phantom) {
-			return onRack == null ? ge.getSymbol() : onRack.toDraw();
-		}
-
-		@Override
-		public/* @Nullable */IColorProvider getFGColorProvider(/* @Nullable */ Item phantom) {
-			if (onRack == null || ((onRack != null) && onRack == phantom)) {
-				if (hasLitTorch())
-					return torch;
-				else
-					return ge;
-			} else
-				return onRack;
-		}
-
-		@Override
-		public/* @Nullable */IGuardable getGuardable() {
-			return ge.toIGuardable();
-		}
-
-		@Override
-		public Collection<IAnimate> getAllAnimates() {
+		public final Collection<IAnimate> getAllAnimates() {
 			return Collections.emptyList();
 		}
 
@@ -758,95 +689,38 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public void increaseBloodSpatter() {
-			ge.increaseBloodSpatter();
-		}
-
-		@Override
-		public AllTerrainKind getTerrainKind() {
-			switch (ge.getInanimateKind()) {
-			case ALTAR:
-				return AllTerrainKind.ALTAR;
-			case CHEST:
-				return AllTerrainKind.CHEST;
-			case ESCAPE:
-			case STAIR_DOWN:
-				return AllTerrainKind.STAIR_DOWN;
-			case FORGE:
-				return AllTerrainKind.FORGE;
-			case ARCH:
-			case STAIR_UP:
-				return AllTerrainKind.STAIR_UP;
-			case VANILLA:
-				return AllTerrainKind.WALL;
-			}
-			throw Utils.newUnmatchedISE(ge.getInanimateKind());
-		}
-
-		@Override
-		public /* @Nullable */ StackTerrain getLiquidOrPlant() {
+		public final /* @Nullable */ StackTerrain getLiquidOrPlant() {
 			return null;
 		}
 
 		@Override
-		public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
-			if (onRack != null) {
-				final IRunics runics = onRack.getRunics();
-				if (runics != null && !runics.isEmpty())
-					return TelepathyTrigger.RUNIC;
-			}
-
-			final AltarOrChestOrForge acf = ge.getACF();
-			if (acf == null)
-				return null;
-
-			switch (acf.getACFKind()) {
-			case ALTAR:
-			case FORGE:
-				return null;
-			case CHEST:
-				final ChestState cs = (ChestState) acf;
-				if (cs != null && cs.item != null) {
-					final IRunics runics = cs.item.getRunics();
-					if (runics != null && !runics.isEmpty())
-						return TelepathyTrigger.RUNIC;
-				}
-				return null;
-			}
-			throw Utils.newUnmatchedISE(acf.getACFKind());
+		public final IMapCell.Kind getKind() {
+			return IMapCell.Kind.WALL;
 		}
 
-		@Override
-		public final Kind getKind() {
-			return Kind.WALL;
-		}
+		public abstract Wall.WallKind getWallKind();
 
+		/**
+		 * @return The symbol with which this element is drawn.
+		 */
+		public abstract char getSymbol();
+
+		/* Convenience implementation */
 		protected boolean isVanilla() {
-			if (torch != null)
-				return false;
-			if (onRack != null)
-				return false;
-			if (seenByPlayer)
-				return false;
-			switch (ge.getInanimateKind()) {
-			case ALTAR:
-			case ARCH:
-			case CHEST:
-			case ESCAPE:
-			case FORGE:
-			case STAIR_DOWN:
-			case STAIR_UP:
-				return false;
-			case VANILLA:
-				return true;
-			}
-			throw Utils.newUnmatchedISE(ge.getInanimateKind());
+			return false;
 		}
 
 		@SuppressWarnings("unused")
 		@GwtIncompatible
 		private Object readResolve() throws ObjectStreamException {
 			return isVanilla() ? null : this;
+		}
+
+		/**
+		 * @author smelC
+		 */
+		public static enum WallKind {
+			ALTAR, CHEST, FORGE, ITEM_ON_RACK, STAIR, TORCH, VANILLA;
 		}
 
 	}
@@ -922,8 +796,8 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public Kind getKind() {
-			return Kind.CHASM;
+		public IMapCell.Kind getKind() {
+			return IMapCell.Kind.CHASM;
 		}
 
 		@Override

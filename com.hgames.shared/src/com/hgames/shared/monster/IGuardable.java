@@ -1,6 +1,6 @@
 package com.hgames.shared.monster;
 
-import com.hgames.shared.gridelement.OnWall.ChestState;
+import com.hgames.shared.gridelement.wall.Chest;
 
 /**
  * @author smelC
@@ -13,7 +13,7 @@ public interface IGuardable {
 	 * @author smelC
 	 */
 	public static enum GuardableKind {
-		/** The kind identifying {@link ChestState}. */
+		/** The kind identifying {@link Chest}. */
 		CHEST,
 		/** The kind identifying {@link GuardableCorpse} */
 		CORPSE,

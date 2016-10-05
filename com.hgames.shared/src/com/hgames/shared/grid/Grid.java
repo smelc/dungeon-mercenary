@@ -12,12 +12,12 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.ILevelColors.Layer;
-import com.hgames.shared.gridelement.Walls;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.AllTerrainKind;
 import com.hgames.shared.gridelement.StackTerrain;
+import com.hgames.shared.gridelement.wall.VanillaWall;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.DestroyKind;
 
@@ -134,7 +134,6 @@ public class Grid implements Serializable {
 		final int height = width == 0 ? 0 : map[0].length;
 
 		final int szwc = hcc.getLevelColors().getWalls(Layer.FG).size();
-		final char wall = config.getWall();
 
 		/*
 		 * We need to rebuild vanilla walls that were remove from the serialized
@@ -144,7 +143,7 @@ public class Grid implements Serializable {
 			for (int y = 0; y < height; y++) {
 				if (map[x][y] == null) {
 					final int colorIdx = detail.nextInt(szwc);
-					map[x][y] = new IMapCell.Wall(Walls.createWall(wall, colorIdx), null);
+					map[x][y] = new VanillaWall(colorIdx);
 				}
 			}
 		}
@@ -227,34 +226,6 @@ public class Grid implements Serializable {
 		if (staticallyBlocksDiagonalMove(check2))
 			return must2;
 		return null;
-	}
-
-	/**
-	 * @param x
-	 * @param y
-	 * @param what
-	 *            -1 for an upward stair, 0 for an arch, 1 for a downward stair,
-	 *            2 for the escape (win).
-	 */
-	public void set(int x, int y, int what) {
-		final IMapCell.Wall w = ((IMapCell.Wall) map[x][y]);
-		switch (what) {
-		case -1:
-			w.setStair(true);
-			break;
-		case 0:
-			w.setSpecialStair(false);
-			break;
-		case 1:
-			w.setStair(false);
-			break;
-		case 2:
-			w.setSpecialStair(true);
-			break;
-		default:
-			System.err.println("Unexpected state in Grid::set(int, int, int)");
-			break;
-		}
 	}
 
 	/**

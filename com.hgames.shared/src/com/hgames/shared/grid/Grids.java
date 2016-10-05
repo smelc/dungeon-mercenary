@@ -3,6 +3,8 @@ package com.hgames.shared.grid;
 import com.hgames.shared.Strings;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCell.Wall;
+import com.hgames.shared.gridelement.wall.Torch;
 
 import squidpony.squidgrid.FOV;
 import squidpony.squidmath.Coord;
@@ -191,7 +193,7 @@ public class Grids {
 					continue;
 				case WALL:
 					final IMapCell.Wall w = (IMapCell.Wall) mc;
-					if (!w.hasLitTorch())
+					if (w.getWallKind() == Wall.WallKind.TORCH && !((Torch) w).isLit())
 						continue;
 
 					final double[][] fovMap = new FOV().calculateFOV(resistanceMap, x, y, torchesRadius);

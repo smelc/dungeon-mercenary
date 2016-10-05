@@ -217,17 +217,16 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							continue;
 						case WALL:
 							final IMapCell.Wall wall = (IMapCell.Wall) map[close.x][close.y];
-							switch (wall.ge.getInanimateKind()) {
+							switch (wall.getWallKind()) {
 							case ALTAR:
-							case ARCH:
-							case ESCAPE:
 							case FORGE:
-							case STAIR_DOWN:
-							case STAIR_UP:
+							case STAIR:
 								/* Do not blow up those */
 								continue;
-							case VANILLA:
 							case CHEST:
+							case ITEM_ON_RACK:
+							case TORCH:
+							case VANILLA:
 								if (0 == close.x || 0 == close.y || width - 1 <= close.x
 										|| height - 1 <= close.y)
 									/* On the edge of the map */
@@ -237,7 +236,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 										bombOrBarrel.isBombOrIsBarrel(), DestroyKind.WALL), null);
 								continue;
 							}
-							throw Utils.newUnmatchedISE(wall.ge.getInanimateKind());
+							throw Utils.newUnmatchedISE(wall.getWallKind());
 						}
 						throw Utils.newUnmatchedISE(map[close.x][close.y].getKind());
 					}

@@ -1,9 +1,9 @@
 package com.hgames.shared.color;
 
-import com.hgames.shared.gridelement.Altar;
-import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.StackTerrain;
+import com.hgames.shared.gridelement.wall.Altar;
+import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.item.Bomb;
 
 import squidpony.IColorCenter;
@@ -53,16 +53,19 @@ public interface IColorProvider {
 		LIQUID_OR_PLANT,
 		/** The kind identifying {@code FireColorProvider}. */
 		FIRE,
-		/** A kind identifying {@code Item} */
+		/**
+		 * A kind that doesn't identify a single class, but tells that colors
+		 * must the one of {@code Item}s.
+		 */
 		ITEM,
 		/** The kind identifying {@code IPotion}. */
 		POTION,
 		/** The kind identifying {@code IRunic}. */
 		RUNIC,
-		/** The kind identifying {@code ITorch}. */
+		/** The kind identifying {@code Torch}. */
 		TORCH,
-		/** The kind identifying {@code OnWall}. */
-		WALL;
+		/** The kind identifying {@code Vanilla}. */
+		VANILLA_WALL
 	}
 
 	/**

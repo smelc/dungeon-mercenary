@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.hgames.shared.IGame.SkeletalGame;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.attack.ContactAttackSolver;
@@ -16,21 +17,15 @@ import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.attack.SwordSpecialAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
-import com.hgames.shared.gridelement.Altar;
-import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.AllTerrainKind;
 import com.hgames.shared.gridelement.IMapCell.Kind;
-import com.hgames.shared.gridelement.OnWall.ChestState;
-import com.hgames.shared.gridelement.OnWall.InanimateKind;
-import com.hgames.shared.gridelement.OnWall.StairOrSpecialWithCoord;
+import com.hgames.shared.gridelement.IMapCell.Wall;
 import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
-import com.hgames.shared.item.Item.ItemKind;
-import com.hgames.shared.item.ItemWithCoord;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
 import com.hgames.shared.level.Level.LevelInput;
@@ -68,7 +63,7 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public abstract class Game<T> extends IGame.SkeletalGame<T> {
+public abstract class Game<T> extends SkeletalGame<T> {
 
 	protected SizeManager sizeManager;
 
@@ -269,7 +264,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final BumpInanimateMoveResolution bimr = (BumpInanimateMoveResolution) imr;
 			final Coord src = element.toCoord();
 			final boolean move = !src.equals(bimr.dest);
-			if (bimr.w == null || bimr.w.ge.getInanimateKind() == InanimateKind.VANILLA) {
+			if (bimr.w == null || bimr.w.getWallKind() == Wall.WallKind.VANILLA) {
 				if (player && bimr.message != null)
 					writeInInfoPanel(bimr.message, null);
 				if (move) {
@@ -282,117 +277,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				return TryMoveResult.NOT_CONSUMED;
 			} else {
 				assert !move;
-				final InanimateKind ik = bimr.w.ge.getInanimateKind();
-				switch (ik) {
-				case ALTAR: {
-					if (player) {
-						final Altar altar = (Altar) bimr.w.ge.getACF();
-						if (altar.isActive()) {
-							final IGameMenusManager mm = getMenusManager();
-							mm.openAltarMenu(element, altar);
-						} else {
-							writeInInfoPanel(global.messages.bumpIntoAltar(altar), null);
-							return TryMoveResult.NOT_CONSUMED;
-						}
-					}
-					/*
-					 * else monster bumping into an altar, can happen as
-					 * fallback of pathfinding
-					 */
-					return TryMoveResult.NOT_CONSUMED;
-				}
-				case ARCH:
-					if (player)
-						/* Haha you won't escape you fool */
-						writeInInfoPanel(global.messages.bumpIntoArch(), null);
-					return TryMoveResult.NOT_CONSUMED;
-				case CHEST: {
-					if (!element.isPlayer())
-						/* Consume turn, yeah whatever; it is a monster */
-						return TryMoveResult.CONSUMED;
-					final ChestState chestState = (ChestState) bimr.w.ge.getACF();
-					assert chestState != null;
-					final/* @Nullable */Item item = chestState.getItem();
-					final boolean wasOpened = chestState.openedByPlayer();
-
-					final Level<?> current = element.getLevel();
-
-					if (item != null) {
-						final Coord chestc = Coord.get(chestState.x, chestState.y);
-						final boolean pickedUp = pickup(element, item, chestc, false);
-						if (pickedUp) {
-							flyToInventory(current, chestc, item);
-							bimr.w.ge.removeItemFromChest();
-						}
-						writeInInfoPanel(wasOpened ? global.messages.youPickup(item)
-								: global.messages.slowlyOpenTheChestAndFind(item), null);
-						if (!wasOpened)
-							/* Opening a chest contributes to the score */
-							extras.incrementScore(1);
-					} else {
-						writeInInfoPanel(wasOpened ? global.messages.theChestIsEmpty()
-								: global.messages.slowlyOpenTheChestAndFind(item), null);
-					}
-
-					chestState.addOpenedBy(element.getTeam());
-					/* Turn is consumed if the chest got opened */
-					return wasOpened ? TryMoveResult.NOT_CONSUMED : TryMoveResult.CONSUMED;
-				}
-				case ESCAPE: {
-					if (player) {
-						/* We've got a winner */
-						handleWinOrLose(new IWinOrLose.Win(extras.getScore()));
-						return TryMoveResult.CONSUMED;
-					} else
-						/* Monster bumping into the arch. Weird. */
-						return TryMoveResult.NOT_CONSUMED;
-				}
-				case FORGE: {
-					if (player) {
-						final Forge forge = (Forge) bimr.w.ge.getACF();
-						final IGameMenusManager mm = getMenusManager();
-						mm.openForgeMenu(element, forge);
-					}
-					/*
-					 * else monster bumping into a forge, can happen as fallback
-					 * of pathfinding
-					 */
-					return TryMoveResult.NOT_CONSUMED;
-				}
-				case STAIR_DOWN:
-				case STAIR_UP:
-					return moveResolutioner.changeLevel_(element, ik == InanimateKind.STAIR_DOWN, null, 3);
-				case VANILLA:
-					/* Should not happen, 'if' above should have been entered */
-					return TryMoveResult.NOT_CONSUMED;
-				}
-				throw Utils.newUnmatchedISE(ik);
+				return moveResolutioner.bumpIntoWall(element, bimr.w);
 			}
 		}
 		case BUMP_INANIMATE_FILLED_RACK: {
 			final BumpInanimateFilledRackMoveResolution bifrmr = (BumpInanimateFilledRackMoveResolution) imr;
-			final Item item = bifrmr.wall.getItemOnRack();
-			final Inventory inventory = element.getInventory();
-			assert inventory != null;
-			final ItemKind itemKind = item.getItemKind();
-			if (item.shouldAutoPick()) {
-				if (inventory.acceptAdditional(itemKind)) {
-					final InventoryAddResult iar = inventory.add(item);
-					bifrmr.wall.replaceItemOnRack(null);
-					if (element.isPlayer()) {
-						if (iar.equipped())
-							writeInInfoPanel(global.messages.youEquip(item, iar.rightHand()), null);
-						else
-							writeInInfoPanel(global.messages.pickUpOnRack(players.size() == 1,
-									element.getName(), item), null);
-					}
-					return TryMoveResult.CONSUMED;
-				} else {
-					writeInInfoPanel(global.messages.cannotPickup(itemKind, 2), null);
-					return TryMoveResult.NOT_CONSUMED;
-				}
-			} else
-				return TryMoveResult.NOT_CONSUMED;
+			return moveResolutioner.bumpIntoWall(element, bifrmr.wall);
 		}
 		case CAN_GO:
 			final CanGoMoveResolution cgmr = (CanGoMoveResolution) imr;
@@ -781,7 +671,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 *            no pickup, something is written anyway.
 	 * @return Whether the item was picked
 	 */
-	private boolean pickup(IAnimate element, Item item, Coord where, boolean writePickup) {
+	boolean pickup(IAnimate element, Item item, Coord where, boolean writePickup) {
 		final boolean player = element.isPlayer();
 		if (!player)
 			return false;
@@ -934,35 +824,20 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final IMapCell sge = map[c.x][c.y];
 			switch (sge.getKind()) {
 			case WALL:
-				/* An item on a rack maybe ? */
 				final IMapCell.Wall w = (IMapCell.Wall) sge;
-				final Item itemOnRack = w.getItemOnRack();
-				if (itemOnRack != null) {
-					list.add(new ItemWithCoord(itemOnRack, c));
-					continue;
-				}
-				switch (w.ge.getInanimateKind()) {
+				switch (w.getWallKind()) {
 				case ALTAR:
 				case CHEST:
 				case FORGE:
-					list.add(w.ge.getACF());
-					continue;
-				case ARCH:
-					list.add(new StairOrSpecialWithCoord(StairOrSpecialWithCoord.Kind.ARCH, c));
-					continue;
-				case ESCAPE:
-					list.add(new StairOrSpecialWithCoord(StairOrSpecialWithCoord.Kind.ESCAPE, c));
-					continue;
-				case STAIR_DOWN:
-					list.add(new StairOrSpecialWithCoord(StairOrSpecialWithCoord.Kind.STAIR_DOWN, c));
-					continue;
-				case STAIR_UP:
-					list.add(new StairOrSpecialWithCoord(StairOrSpecialWithCoord.Kind.STAIR_UP, c));
+				case ITEM_ON_RACK:
+				case STAIR:
+					list.add(w);
 					continue;
 				case VANILLA:
+				case TORCH:
 					continue;
 				}
-				throw Utils.newUnmatchedISE(w.ge.getInanimateKind());
+				throw Utils.newUnmatchedISE(w.getWallKind());
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) sge;
@@ -990,7 +865,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				}
 				final ItemOrTrap onFloor = stack.getOnFloor();
 				if (onFloor != null && onFloor.isItem()) {
-					list.add(new ItemWithCoord((Item) onFloor, c));
+					list.add((Item) onFloor);
 					continue;
 				}
 				continue;

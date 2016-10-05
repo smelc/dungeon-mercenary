@@ -1,4 +1,4 @@
-package com.hgames.shared.gridelement;
+package com.hgames.shared.gridelement.wall;
 
 import java.util.EnumSet;
 

@@ -13,15 +13,16 @@ import java.util.Set;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.Utils;
-import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
-import com.hgames.shared.gridelement.ForgeKind;
-import com.hgames.shared.gridelement.Walls;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Wall;
 import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.gridelement.StackTerrain.Kind;
+import com.hgames.shared.gridelement.wall.Chest;
+import com.hgames.shared.gridelement.wall.Forge;
+import com.hgames.shared.gridelement.wall.ForgeKind;
+import com.hgames.shared.gridelement.wall.ItemOnRack;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.item.IItemGenerator;
@@ -135,18 +136,35 @@ public class LevelPlacement {
 				return false;
 			if (!isReachableFromMove(c, true, false))
 				return false;
-			/* Can do */
-			if (!dry) {
-				if (w.hasLitTorch())
-					/* Remove the torch */
-					w.setTorch(null);
-				final Collection<Item> weapons = iig.getItemsForRack(stable, 1);
-				if (!weapons.isEmpty()) {
-					assert !w.hasItemOnRack();
-					w.replaceItemOnRack(Utils.getFirst(weapons));
+			switch (w.getWallKind()) {
+			case ALTAR:
+			case CHEST:
+			case FORGE:
+			case STAIR:
+			case ITEM_ON_RACK:
+				return false;
+			case VANILLA:
+			case TORCH:
+				/* Can do */
+				if (dry)
+					return true;
+				else {
+					final Collection<Item> weapons = iig.getItemsForRack(stable, 1);
+					if (weapons.isEmpty())
+						return false;
+					else {
+						final Item first = Utils.getFirst(weapons);
+						if (first == null)
+							return false;
+						else {
+							final IMapCell rack = new ItemOnRack(c.x, c.y, first);
+							level.grid.set(c.x, c.y, rack);
+							return true;
+						}
+					}
 				}
 			}
-			return true;
+			throw Utils.newUnmatchedISE(w.getWallKind());
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
@@ -259,8 +277,7 @@ public class LevelPlacement {
 		} else
 			item = null;
 
-		final IMapCell.Wall novel = new IMapCell.Wall(
-				Walls.createChest(Constants.CHEST_WHITE, Constants.CHEST_BLACK, x, y, item), null);
+		final IMapCell.Wall novel = new Chest(x, y, item);
 		level.grid.set(x, y, novel);
 		level.chests.add(walkable);
 		Global.logIfDebug(SquidTags.GENERATION,
@@ -501,14 +518,13 @@ public class LevelPlacement {
 				continue;
 			case WALL:
 				final Wall wall = (Wall) sge;
-				switch (wall.ge.getInanimateKind()) {
+				switch (wall.getWallKind()) {
 				case ALTAR:
-				case ARCH:
 				case CHEST:
-				case ESCAPE:
 				case FORGE:
-				case STAIR_DOWN:
-				case STAIR_UP:
+				case STAIR:
+				case ITEM_ON_RACK:
+				case TORCH:
 					continue;
 				case VANILLA:
 					/*
@@ -535,13 +551,15 @@ public class LevelPlacement {
 							continue;
 						case EMPTY:
 						case GRASS:
-							final IMapCell.Wall novel = new IMapCell.Wall(Walls.createForge(fk),
-									null);
+							final IMapCell.Wall novel = new Forge(fk);
 							level.grid.set(x, y, novel);
 							return true;
 						}
 						throw Utils.newUnmatchedISE(neighborge.getTerrainKind());
 					}
+					continue;
+				default:
+					break;
 				}
 				continue;
 			}

@@ -1,15 +1,18 @@
-package com.hgames.shared.gridelement;
-
-import java.io.Serializable;
+package com.hgames.shared.gridelement.wall;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.grid.Constants;
+import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.item.Item;
+import com.hgames.shared.monster.IGuardable;
 
 /**
  * @author smelC
  */
-public final class Forge implements AltarOrChestOrForge, Serializable, IColorProvider {
+public final class Forge extends IMapCell.Wall {
 
 	protected final ForgeKind fk;
 
@@ -43,8 +46,8 @@ public final class Forge implements AltarOrChestOrForge, Serializable, IColorPro
 	}
 
 	@Override
-	public final ACFKind getACFKind() {
-		return ACFKind.FORGE;
+	public final char getSymbol() {
+		return Constants.FORGE;
 	}
 
 	@Override
@@ -58,8 +61,43 @@ public final class Forge implements AltarOrChestOrForge, Serializable, IColorPro
 	}
 
 	@Override
+	public IColorProvider getFGColorProvider(Item phantom) {
+		return this;
+	}
+
+	@Override
+	public char toDraw(IGridConfiguration gc, Item phantom) {
+		return getSymbol();
+	}
+
+	@Override
+	public Wall.WallKind getWallKind() {
+		return Wall.WallKind.FORGE;
+	}
+
+	@Override
+	public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
+		return null;
+	}
+
+	@Override
 	public Object toIColorProvider() {
 		return this;
+	}
+
+	@Override
+	public IGuardable getGuardable() {
+		return null;
+	}
+
+	@Override
+	public void increaseBloodSpatter() {
+		/* Nothing tod */
+	}
+
+	@Override
+	public AllTerrainKind getTerrainKind() {
+		return AllTerrainKind.FORGE;
 	}
 
 }

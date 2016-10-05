@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 
+import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -20,7 +21,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public interface Item extends IColorProvider, ItemOrTrap {
+public interface Item extends IColorProvider, ItemOrTrap, InRightPartElement {
 
 	/**
 	 * @return The character representing this item.
@@ -117,6 +118,11 @@ public interface Item extends IColorProvider, ItemOrTrap {
 		@Override
 		public final Object toIColorProvider() {
 			return this;
+		}
+
+		@Override
+		public RightPartKind getRightPartKind() {
+			return RightPartKind.ITEM;
 		}
 
 		@Override

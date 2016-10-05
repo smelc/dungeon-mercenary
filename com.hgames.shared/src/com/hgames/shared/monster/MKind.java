@@ -2,7 +2,7 @@ package com.hgames.shared.monster;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.gridelement.OnWall.ChestState;
+import com.hgames.shared.gridelement.wall.Chest;
 import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.monster.IGuardable.GuardableKind;
 
@@ -66,7 +66,7 @@ public enum MKind {
 		case KOBOLD:
 			switch (gk) {
 			case CHEST:
-				return ((ChestState) guardable).getItem() != null;
+				return ((Chest) guardable).getItem() != null;
 			case CORPSE:
 				return false;
 			}

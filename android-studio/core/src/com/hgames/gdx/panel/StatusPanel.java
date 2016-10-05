@@ -31,15 +31,15 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.ILevelColors;
-import com.hgames.shared.gridelement.Altar;
-import com.hgames.shared.gridelement.AltarOrChestOrForge;
-import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IAnimate.Attributes.Effect;
-import com.hgames.shared.gridelement.OnWall.ChestState;
-import com.hgames.shared.gridelement.OnWall.StairOrSpecialWithCoord;
+import com.hgames.shared.gridelement.wall.Altar;
+import com.hgames.shared.gridelement.wall.Altar.AltarKind;
+import com.hgames.shared.gridelement.wall.Chest;
+import com.hgames.shared.gridelement.wall.Forge;
+import com.hgames.shared.gridelement.wall.ItemOnRack;
+import com.hgames.shared.gridelement.wall.Stair;
 import com.hgames.shared.item.Item;
-import com.hgames.shared.item.ItemWithCoord;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.panel.IStatusPanel;
@@ -327,11 +327,24 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			return;
 		}
 
+		final HColorCenter<Color> hcc = game.getColorCenter();
+
 		switch (e.getRightPartKind()) {
 		case ALTAR:
+			final Altar altar = (Altar) e;
+			final AltarKind ak = altar.ak;
+			putSymAndText(batch, Constants.ALTAR, hcc.get(ak.toColor()),
+					game.getGlobal().messages.anAltar(ak), hcc.getWhite(), x, y, width);
+			return;
 		case CHEST:
+			final Chest cs = (Chest) e;
+			putSymAndText(batch, cs.getSymbol(), hcc.getFGColor(cs),
+					game.getGlobal().messages.aChest(cs.openedByPlayer()), hcc.getWhite(), x, y, width);
+			return;
 		case FORGE:
-			putACF(batch, (AltarOrChestOrForge) e, null, x, y, width);
+			final Forge forge = (Forge) e;
+			putSymAndText(batch, forge.getSymbol(), hcc.getFGColor(forge),
+					game.getGlobal().messages.aForge(forge.getForgeKind()), hcc.getWhite(), x, y, width);
 			return;
 		case ANIMATE_ELEMENT:
 			final IAnimate ae = (IAnimate) e;
@@ -341,8 +354,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			putHealthBar(batch, ae, x, y, width);
 			return;
 		case BARREL: {
-			final HColorCenter<Color> hcc = game.getColorCenter();
-
 			toDisplay.clear();
 			final BarrelRPE brpe = (BarrelRPE) e;
 			/* The barrels's symbol */
@@ -356,7 +367,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 		case DOOR: {
 			final DoorRPE drpe = (DoorRPE) e;
-			final HColorCenter<Color> hcc = game.getColorCenter();
 			toDisplay.clear();
 			toDisplay.append(Constants.DOOR, drpe.closed ? hcc.get(drpe.bgColor)
 					: hcc.getFGColor(drpe.stack.getFGColorProvider(null)));
@@ -365,39 +375,52 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			genericPut(batch, null, x, y, width, toDisplay);
 			return;
 		}
-		case ITEM_WITH_COORD:
-			putItem(batch, ((ItemWithCoord) e).t, x, y, width);
+		case ITEM:
+			putItem(batch, (Item) e, x, y, width);
 			return;
-		case STAIR_OR_SPECIAL_WITH_COORD: {
-			final HColorCenter<Color> hcc = game.getColorCenter();
-			final StairOrSpecialWithCoord stairOrSpecial = ((StairOrSpecialWithCoord) e);
+		case ITEM_ON_RACK:
+			final Item item = ((ItemOnRack) e).getItem();
+			if (item != null)
+				putItem(batch, item, x, y, width);
+			return;
+		case STAIR: {
+			final Stair stair = (Stair) e;
 			toDisplay.clear();
-			toDisplay.append(stairOrSpecial.t.toChar(), hcc.getArchOrEscapeOrStairColor());
+			toDisplay.append(stair.getSymbol(), hcc.getArchOrEscapeOrStairColor());
 			toDisplay.append(' ', null);
 			String str = null;
 			final IMessages msgs = game.getGlobal().messages;
-			switch (stairOrSpecial.t) {
+			switch (stair.getStairKind()) {
 			case ARCH:
 				str = msgs.aSpecialStair(true);
 				break;
 			case ESCAPE:
 				str = msgs.aSpecialStair(false);
 				break;
-			case STAIR_DOWN:
+			case DOWN:
 				str = msgs.aStair(true);
 				break;
-			case STAIR_UP:
+			case UP:
 				str = msgs.aStair(false);
 				break;
 			}
 			if (str == null)
-				throw Utils.newUnmatchedISE(stairOrSpecial.t);
+				throw Utils.newUnmatchedISE(stair.getStairKind());
 			toDisplay.append(str, hcc.getWhite());
 			genericPut(batch, null, x, y, width, toDisplay);
 			return;
 		}
 		}
 		throw Utils.newUnmatchedISE(e.getRightPartKind());
+	}
+
+	private void putSymAndText(Batch batch, char sym, Color symColor, String text, Color textColor, float x,
+			float y, float width) {
+		toDisplay.clear();
+		toDisplay.append(sym, symColor);
+		toDisplay.append(' ', null);
+		toDisplay.append(text, textColor);
+		genericPut(batch, null, x, y, width, toDisplay);
 	}
 
 	private void putItem(Batch batch, Item item, float x, float y, float width) {
@@ -413,36 +436,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		final IColoredString<IColor> display = item.presentInInventory(hcc, messages);
 		genericPut(batch, null, x, y, width, hcc.translate(display));
-	}
-
-	private void putACF(Batch batch, AltarOrChestOrForge acf, /* @Nullable */Color bg, float x, float y,
-			float width) {
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		toDisplay.clear();
-		final Color white = hcc.getWhite();
-
-		switch (acf.getACFKind()) {
-		case ALTAR:
-			final Altar.AltarKind ak = ((Altar) acf).ak;
-			toDisplay.append(Constants.ALTAR, hcc.get(ak.toColor()));
-			toDisplay.append(' ', null);
-			toDisplay.append(game.getGlobal().messages.anAltar(ak), white);
-			break;
-		case CHEST:
-			final ChestState cs = (ChestState) acf;
-			toDisplay.append(cs.getSymbol(), hcc.getFGColor(cs));
-			toDisplay.append(' ', null);
-			toDisplay.append(game.getGlobal().messages.aChest(cs.openedByPlayer()), white);
-			break;
-		case FORGE:
-			final Forge forge = (Forge) acf;
-			toDisplay.append(Constants.FORGE, hcc.getFGColor(forge));
-			toDisplay.append(' ', null);
-			toDisplay.append(game.getGlobal().messages.aForge(forge.getForgeKind()), white);
-			break;
-		}
-
-		genericPut(batch, null, x, y, width, toDisplay);
 	}
 
 	/**

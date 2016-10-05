@@ -1,8 +1,8 @@
 package com.hgames.shared;
 
-import com.hgames.shared.gridelement.Altar;
-import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.wall.Altar;
+import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithRunics;

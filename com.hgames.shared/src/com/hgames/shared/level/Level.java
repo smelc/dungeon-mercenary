@@ -36,18 +36,22 @@ import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
-import com.hgames.shared.gridelement.Altar;
-import com.hgames.shared.gridelement.Altar.AltarKind;
 import com.hgames.shared.gridelement.AnimateOrItemOrTrap;
-import com.hgames.shared.gridelement.Walls;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IKey;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Kind;
-import com.hgames.shared.gridelement.ITorch;
+import com.hgames.shared.gridelement.IMapCell.Wall;
 import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.gridelement.StepEffect;
+import com.hgames.shared.gridelement.wall.Altar;
+import com.hgames.shared.gridelement.wall.Altar.AltarKind;
+import com.hgames.shared.gridelement.wall.ItemOnRack;
+import com.hgames.shared.gridelement.wall.Stair;
+import com.hgames.shared.gridelement.wall.Stair.StairKind;
+import com.hgames.shared.gridelement.wall.Torch;
+import com.hgames.shared.gridelement.wall.VanillaWall;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IItemGenerator;
@@ -878,8 +882,8 @@ public class Level<T> implements Serializable {
 			final IMapCell.Wall w = (IMapCell.Wall) blocker;
 			if (done < 1) {
 				/* No dash */
-				if (player && w.hasItemOnRack())
-					return new BumpInanimateFilledRackMoveResolution(w);
+				if (player && w.getWallKind() == Wall.WallKind.ITEM_ON_RACK)
+					return new BumpInanimateFilledRackMoveResolution((ItemOnRack) w);
 				else {
 					final IMapCell.Wall notified;
 					if (player)
@@ -1631,19 +1635,14 @@ public class Level<T> implements Serializable {
 				case STAIR_UP:
 				case STAIR_DOWN:
 				case WALL: {
-					final int colorIdx = detail.nextInt(szwc);
-					final IMapCell.Wall w = new IMapCell.Wall(Walls.createWall(c, colorIdx), null);
+					final StairKind sk;
 					if (rms == RawMapSymbol.STAIR_UP) {
-						if (depth == STARTING_DEPTH)
-							w.setSpecialStair(false);
-						else
-							w.setStair(true);
+						sk = depth == STARTING_DEPTH ? StairKind.ARCH : StairKind.UP;
 					} else if (rms == RawMapSymbol.STAIR_DOWN) {
-						if (depth == MAX_DEPTH)
-							w.setSpecialStair(true);
-						else
-							w.setStair(false);
-					}
+						sk = depth == MAX_DEPTH ? StairKind.ESCAPE : StairKind.DOWN;
+					} else
+						sk = null;
+					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextInt(szwc)) : new Stair(sk);
 					result[x][y] = w;
 					if (w.isAdjacentTo(rawMap, x, y, config, rmss))
 						wallsEligibleForTorches.add(w);
@@ -1714,20 +1713,21 @@ public class Level<T> implements Serializable {
 			nbTorchs--;
 
 			final IMapCell.Wall w = rng.getRandomElement(wallsEligibleForTorches);
-			switch (w.ge.getInanimateKind()) {
+			switch (w.getWallKind()) {
 			case ALTAR:
-			case ARCH:
 			case CHEST:
-			case ESCAPE:
 			case FORGE:
-			case STAIR_DOWN:
-			case STAIR_UP:
+			case STAIR:
+			case ITEM_ON_RACK:
+			case TORCH:
 				continue;
 			case VANILLA:
-				w.setTorch(new ITorch.Impl(true));
+				final IMapCell torch = new Torch(true);
+				Global.errLog(SquidTags.GENERATION, "Not placing a Torch. FIXME.");
+				// grid.set(x, y, torch);
 				continue;
 			}
-			throw Utils.newUnmatchedISE(w.ge.getInanimateKind());
+			throw Utils.newUnmatchedISE(w.getWallKind());
 		}
 
 		final Grid res = new Grid(colorCenter, detail, result, config, torchesRadius);
@@ -1911,7 +1911,7 @@ public class Level<T> implements Serializable {
 						nb -= 1;
 						floors.remove(center);
 						rawMap[x][y] = grid.config.getWall();
-						grid.set(x, y, new IMapCell.Wall(Walls.createAltar(altar), null));
+						grid.set(x, y, altar);
 						Global.logIfDebug(SquidTags.GENERATION, "Placed altar: " + aapc, false);
 						altarAffectedPerlinCells.add(aapc);
 						perlinAffectedCells.addAll(aapc.getAffectedCells());

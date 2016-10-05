@@ -1,14 +1,15 @@
 package com.hgames.shared;
 
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.Altar;
-import com.hgames.shared.gridelement.Forge;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IDoorStatus;
-import com.hgames.shared.gridelement.OnWall.ChestState;
-import com.hgames.shared.gridelement.OnWall.StairOrSpecialWithCoord;
 import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.item.ItemWithCoord;
+import com.hgames.shared.gridelement.wall.Altar;
+import com.hgames.shared.gridelement.wall.Chest;
+import com.hgames.shared.gridelement.wall.Forge;
+import com.hgames.shared.gridelement.wall.ItemOnRack;
+import com.hgames.shared.gridelement.wall.Stair;
+import com.hgames.shared.item.Item;
 import com.hgames.shared.level.BarrelKind;
 
 import squidpony.squidmath.Coord;
@@ -32,16 +33,18 @@ public interface InRightPartElement {
 		ANIMATE_ELEMENT,
 		/** The kind identifying {@link BarrelRPE} */
 		BARREL,
-		/** The kind identifying {@link ChestState} */
+		/** The kind identifying {@link Chest} */
 		CHEST,
 		/** The kind identifying {@link DoorRPE} */
 		DOOR,
 		/** The kind identifying {@link Forge} */
 		FORGE,
-		/** The kind identifying {@link ItemWithCoord} */
-		ITEM_WITH_COORD,
-		/** The kind identifying {@link StairOrSpecialWithCoord} */
-		STAIR_OR_SPECIAL_WITH_COORD;
+		/** The kind identifying {@link ItemOnRack} */
+		ITEM_ON_RACK,
+		/** The kind identifying {@link Item} */
+		ITEM,
+		/** The kind identifying {@link Stair} */
+		STAIR;
 	}
 
 	/**
