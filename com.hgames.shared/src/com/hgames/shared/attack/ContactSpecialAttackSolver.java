@@ -211,7 +211,7 @@ class ContactSpecialAttackSolver<T> {
 			if (destination.x < 0 || destination.y < 0 || width <= destination.x || height <= destination.y)
 				return null;
 			final IMapCell sge = cac.level.grid.map[destination.x][destination.y];
-			switch (sge.getKind()) {
+			switch (sge.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
@@ -231,7 +231,7 @@ class ContactSpecialAttackSolver<T> {
 				/* A wall blocks the push */
 				return null;
 			}
-			throw Utils.newUnmatchedISE(sge.getKind());
+			throw Utils.newUnmatchedISE(sge.getMapCellKind());
 		}
 
 		assert firstFree != null;
@@ -240,7 +240,7 @@ class ContactSpecialAttackSolver<T> {
 			/* Out of bounds */
 			return null;
 		final IMapCell sge = cac.level.grid.map[last.x][last.y];
-		switch (sge.getKind()) {
+		switch (sge.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:
 			final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
@@ -251,7 +251,7 @@ class ContactSpecialAttackSolver<T> {
 		case WALL:
 			return null;
 		}
-		throw Utils.newUnmatchedISE(sge.getKind());
+		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
 	/**

@@ -20,7 +20,7 @@ import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.AllTerrainKind;
-import com.hgames.shared.gridelement.IMapCell.Kind;
+import com.hgames.shared.gridelement.IMapCell.MapCellKind;
 import com.hgames.shared.gridelement.IMapCell.Wall;
 import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Inventory;
@@ -412,7 +412,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				break;
 			}
 			final IMapCell sge = current.grid.map[barrelc.x][barrelc.y];
-			switch (sge.getKind()) {
+			switch (sge.getMapCellKind()) {
 			case FLOOR:
 				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				if (!stack.hasBarrel()) {
@@ -441,11 +441,11 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				}
 			case CHASM:
 			case WALL:
-				Global.log(Tags.GAME, "Unexpectedly seeing a " + sge.getKind() + " in a list of barrels",
+				Global.log(Tags.GAME, "Unexpectedly seeing a " + sge.getMapCellKind() + " in a list of barrels",
 						true);
 				break loop;
 			}
-			throw Utils.newUnmatchedISE(sge.getKind());
+			throw Utils.newUnmatchedISE(sge.getMapCellKind());
 		}
 	}
 
@@ -822,7 +822,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			if (!current.grid.isInGrid(c))
 				continue;
 			final IMapCell sge = map[c.x][c.y];
-			switch (sge.getKind()) {
+			switch (sge.getMapCellKind()) {
 			case WALL:
 				final IMapCell.Wall w = (IMapCell.Wall) sge;
 				switch (w.getWallKind()) {
@@ -850,7 +850,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 					}
 					continue;
 				}
-				if (sge.getKind() == Kind.CHASM)
+				if (sge.getMapCellKind() == MapCellKind.CHASM)
 					/* Stop here */
 					continue;
 				final IMapCell.Floor stack = (IMapCell.Floor) sge;
@@ -870,7 +870,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				}
 				continue;
 			}
-			throw Utils.newUnmatchedISE(sge.getKind());
+			throw Utils.newUnmatchedISE(sge.getMapCellKind());
 		}
 		statusPanel.putRightPart(list);
 	}

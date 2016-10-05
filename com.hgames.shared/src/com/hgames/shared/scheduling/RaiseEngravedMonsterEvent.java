@@ -94,7 +94,7 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 			return;
 
 		final IMapCell sge = level.grid.map[engravedLocation.x][engravedLocation.y];
-		switch (sge.getKind()) {
+		switch (sge.getMapCellKind()) {
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) sge;
 			final IAnimate below = floor.getBelowFloor();

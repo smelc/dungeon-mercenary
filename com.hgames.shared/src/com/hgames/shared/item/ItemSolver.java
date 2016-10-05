@@ -74,7 +74,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			final int x = now.x;
 			final int y = now.y;
 			final IMapCell sge = map[x][y];
-			switch (sge.getKind()) {
+			switch (sge.getMapCellKind()) {
 			case WALL:
 				/* Do not put on rack for now. It'd be weird. */
 				continue;
@@ -163,7 +163,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 
 	protected boolean canDropAt(IMapCell[][] map, Coord c) {
 		final IMapCell sge = map[c.x][c.y];
-		switch (sge.getKind()) {
+		switch (sge.getMapCellKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			return stack.getOnFloor() == null;
@@ -171,7 +171,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		case WALL:
 			return false;
 		}
-		throw Utils.newUnmatchedISE(sge.getKind());
+		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
 }

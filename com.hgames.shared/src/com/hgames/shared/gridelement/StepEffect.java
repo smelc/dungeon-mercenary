@@ -62,7 +62,7 @@ public class StepEffect implements Serializable {
 		final IMapCell[][] map = level.grid.map;
 		final IMapCell sge = map[cdest.x][cdest.y];
 
-		switch (sge.getKind()) {
+		switch (sge.getMapCellKind()) {
 		case WALL:
 			/* Holds, because an element cannot be on a wall */
 			assert false;
@@ -143,7 +143,7 @@ public class StepEffect implements Serializable {
 	public <T> void postMove(IGame<T> game, IAnimate ae, Coord cdest) {
 		final IMapCell[][] map = level.grid.map;
 		final IMapCell sge = map[cdest.x][cdest.y];
-		switch (sge.getKind()) {
+		switch (sge.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:
 			break;
@@ -169,7 +169,7 @@ public class StepEffect implements Serializable {
 				final Coord next = nearby.next();
 				assert DungeonUtility.inLevel(map, next);
 				final IMapCell nearbySge = map[next.x][next.y];
-				switch (nearbySge.getKind()) {
+				switch (nearbySge.getMapCellKind()) {
 				case WALL:
 					continue;
 				case CHASM:
@@ -319,7 +319,7 @@ public class StepEffect implements Serializable {
 			if (!DungeonUtility.inLevel(level.grid.map, c_))
 				continue;
 			final IMapCell sge = level.grid.map[c_.x][c_.y];
-			switch (sge.getKind()) {
+			switch (sge.getMapCellKind()) {
 			case FLOOR:
 				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				final StackTerrain st = stack.getLiquidOrPlant();
@@ -330,7 +330,7 @@ public class StepEffect implements Serializable {
 			case WALL:
 				continue;
 			}
-			throw Utils.newUnmatchedISE(sge.getKind());
+			throw Utils.newUnmatchedISE(sge.getMapCellKind());
 		}
 		return false;
 	}
@@ -346,7 +346,7 @@ public class StepEffect implements Serializable {
 	public static <T> boolean wakeUpMonsterEngravedInCemetery(IGame<T> game, Level<?> level, Coord c,
 			boolean dryRun) {
 		final IMapCell sge = level.grid.map[c.x][c.y];
-		switch (sge.getKind()) {
+		switch (sge.getMapCellKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) level.grid.map[c.x][c.y];
 			final IAnimate below = stack.getBelowFloor();
@@ -361,6 +361,6 @@ public class StepEffect implements Serializable {
 		case WALL:
 			return false;
 		}
-		throw Utils.newUnmatchedISE(sge.getKind());
+		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 }

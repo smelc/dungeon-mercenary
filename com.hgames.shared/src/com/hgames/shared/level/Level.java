@@ -41,7 +41,7 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IKey;
 import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.gridelement.IMapCell.Kind;
+import com.hgames.shared.gridelement.IMapCell.MapCellKind;
 import com.hgames.shared.gridelement.IMapCell.Wall;
 import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.gridelement.StepEffect;
@@ -780,7 +780,7 @@ public class Level<T> implements Serializable {
 						dest = dest.translate(opposite);
 						rmed--;
 					}
-					switch (grid.map[dest.x][dest.y].getKind()) {
+					switch (grid.map[dest.x][dest.y].getMapCellKind()) {
 					case FLOOR:
 						if (isMoveBlocking(e, grid.map[dest.x][dest.y], moption) == MoveBlocker.NONE) {
 							/*
@@ -815,7 +815,7 @@ public class Level<T> implements Serializable {
 			/* You pickup the destination's item (if any) */
 			ItemOrTrap picked = null;
 			final IMapCell mc = grid.map[dest.x][dest.y];
-			switch (mc.getKind()) {
+			switch (mc.getMapCellKind()) {
 			case CHASM:
 				/* No item there */
 				break;
@@ -837,7 +837,7 @@ public class Level<T> implements Serializable {
 		}
 
 		/* Code must be coherent with 'isMoveBlocking' */
-		switch (blocker.getKind()) {
+		switch (blocker.getMapCellKind()) {
 		case CHASM: {
 			final IMapCell.Chasm stack = (IMapCell.Chasm) blocker;
 			final IAnimate walking = stack.getWalker();
@@ -906,7 +906,7 @@ public class Level<T> implements Serializable {
 				return new CanGoMoveResolution(sdest.getOnFloor(), dest, true);
 			}
 		}
-		throw Utils.newUnmatchedISE(blocker.getKind());
+		throw Utils.newUnmatchedISE(blocker.getMapCellKind());
 	}
 
 	/**
@@ -918,7 +918,7 @@ public class Level<T> implements Serializable {
 
 	private MoveBlocker isMoveBlocking(IAnimate goer, IMapCell sge, /* @Nullable */ MoveOption moption) {
 		/* Code must be coherent with 'canGo' */
-		switch (sge.getKind()) {
+		switch (sge.getMapCellKind()) {
 		case CHASM:
 			final IMapCell.Chasm chasm = (IMapCell.Chasm) sge;
 			if (!goer.isFlying())
@@ -939,7 +939,7 @@ public class Level<T> implements Serializable {
 		case WALL:
 			return MoveBlocker.OTHER;
 		}
-		throw Utils.newUnmatchedISE(sge.getKind());
+		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
 	/**
@@ -1136,7 +1136,7 @@ public class Level<T> implements Serializable {
 		 * up.
 		 */
 		final char fgSym;
-		if (visible || telepathyVisible || mc.getKind() == Kind.WALL) {
+		if (visible || telepathyVisible || mc.getMapCellKind() == MapCellKind.WALL) {
 			fgSym = mc.toDraw(grid.config, phantom);
 		} else {
 			final AnimateOrItemOrTrap provider = ((IMapCell.ChasmOrFloor) mc).toDraw(phantom);
@@ -1217,7 +1217,7 @@ public class Level<T> implements Serializable {
 					continue;
 				/* Assigned if something to do */
 				T base = null;
-				switch (map[mapx][mapy].getKind()) {
+				switch (map[mapx][mapy].getMapCellKind()) {
 				case CHASM:
 					/* Cannot contain perlin sensitive data */
 					break;
@@ -1686,7 +1686,7 @@ public class Level<T> implements Serializable {
 						if (y < 0 || height <= y)
 							continue;
 						final IMapCell mc = result[x][y];
-						switch (mc.getKind()) {
+						switch (mc.getMapCellKind()) {
 						case CHASM:
 						case WALL:
 							continue;
@@ -1698,7 +1698,7 @@ public class Level<T> implements Serializable {
 							rawMap[x][y] = empty;
 							continue;
 						}
-						throw Utils.newUnmatchedISE(mc.getKind());
+						throw Utils.newUnmatchedISE(mc.getMapCellKind());
 					}
 				}
 			}
@@ -1874,7 +1874,7 @@ public class Level<T> implements Serializable {
 						continue;
 					}
 
-					switch (sges[center.x][center.y].getKind()) {
+					switch (sges[center.x][center.y].getMapCellKind()) {
 					case FLOOR:
 						break;
 					case CHASM:
@@ -2024,7 +2024,7 @@ public class Level<T> implements Serializable {
 	 */
 	boolean setWalkerOrEngraved(Grid g, Coord p, IAnimate e, boolean engraved, boolean dry) {
 		final IMapCell mc = g.map[p.x][p.y];
-		switch (mc.getKind()) {
+		switch (mc.getMapCellKind()) {
 		case CHASM:
 			if (engraved) {
 				if (!dry)
@@ -2080,7 +2080,7 @@ public class Level<T> implements Serializable {
 			return;
 
 		final IMapCell mc = grid.map[x][y];
-		switch (mc.getKind()) {
+		switch (mc.getMapCellKind()) {
 		case FLOOR:
 			backgroundColors[x][y] = detail.getRandomElement(redCarpetBG);
 			return;

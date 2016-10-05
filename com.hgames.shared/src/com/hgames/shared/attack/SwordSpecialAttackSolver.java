@@ -41,7 +41,7 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 		if (level == null || !level.grid.isInGrid(defenderCoord))
 			return null;
 		final IMapCell sge = level.grid.map[defenderCoord.x][defenderCoord.y];
-		switch (sge.getKind()) {
+		switch (sge.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:
 			final Team attackerTeam = attacker.getTeam();
@@ -55,7 +55,7 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 		case WALL:
 			return null;
 		}
-		throw Utils.newUnmatchedISE(sge.getKind());
+		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
 	public static int getExtraSwordDamage(IWeapon w) {

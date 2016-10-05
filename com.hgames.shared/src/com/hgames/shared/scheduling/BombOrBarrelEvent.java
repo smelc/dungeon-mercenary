@@ -18,7 +18,7 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor;
-import com.hgames.shared.gridelement.IMapCell.Kind;
+import com.hgames.shared.gridelement.IMapCell.MapCellKind;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.BombSolver;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -112,7 +112,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				 */
 				final Coord c = bombOrBarrel.getPlantPosition();
 				final IMapCell sge = level.grid.map[c.x][c.y];
-				switch (sge.getKind()) {
+				switch (sge.getMapCellKind()) {
 				case FLOOR:
 					final Floor stack = (Floor) sge;
 					if (stack.getBarrelKind() != null)
@@ -125,7 +125,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 					Global.log(Tags.GAME, "Barrel is unexpectedly on a wall", true);
 					return;
 				}
-				throw Utils.newUnmatchedISE(sge.getKind());
+				throw Utils.newUnmatchedISE(sge.getMapCellKind());
 			}
 			/* Unreachable */
 		} else {
@@ -163,7 +163,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 				final IMapCell[][] map = level.grid.map;
 				{
-					if (map[source.x][source.y].getKind() == IMapCell.Kind.FLOOR) {
+					if (map[source.x][source.y].getMapCellKind() == IMapCell.MapCellKind.FLOOR) {
 						final IMapCell.Floor floor = (IMapCell.Floor) map[source.x][source.y];
 						if (bombOrBarrel.isBombOrIsBarrel())
 							/* Remove the bomb */
@@ -198,7 +198,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						if (!DungeonUtility.inLevel(map, close))
 							continue;
 						final int damages = d == Direction.NONE ? 50 : 35;
-						switch (map[close.x][close.y].getKind()) {
+						switch (map[close.x][close.y].getMapCellKind()) {
 						case CHASM:
 							final IMapCell.Chasm chasm = (IMapCell.Chasm) map[close.x][close.y];
 							doDynamiteDamages(chasm.getWalker(), damages);
@@ -238,7 +238,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							}
 							throw Utils.newUnmatchedISE(wall.getWallKind());
 						}
-						throw Utils.newUnmatchedISE(map[close.x][close.y].getKind());
+						throw Utils.newUnmatchedISE(map[close.x][close.y].getMapCellKind());
 					}
 					break;
 				}
@@ -253,7 +253,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						final Coord close = source.translate(d);
 						if (!DungeonUtility.inLevel(map, close))
 							continue;
-						final Kind k = map[close.x][close.y].getKind();
+						final MapCellKind k = map[close.x][close.y].getMapCellKind();
 						switch (k) {
 						case CHASM:
 						case FLOOR:
@@ -261,7 +261,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							final IAnimate walker = stack.getWalker();
 							if (walker != null)
 								affecteds.add(walker);
-							if (k == IMapCell.Kind.FLOOR)
+							if (k == IMapCell.MapCellKind.FLOOR)
 								handleBarrelInBlow(close, (IMapCell.Floor) stack, nexts);
 							continue;
 						case WALL:

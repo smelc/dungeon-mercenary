@@ -174,7 +174,7 @@ public class PrePlayerTurn<T> {
 				/* Out of bounds */
 				continue;
 			final IMapCell sge = level.grid.map[close.x][close.y];
-			switch (sge.getKind()) {
+			switch (sge.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
@@ -293,7 +293,7 @@ public class PrePlayerTurn<T> {
 			if (close.x < 0 || close.y < 0 || width <= close.x || height <= close.y)
 				continue;
 			final IMapCell sge = level.grid.map[close.x][close.y];
-			switch (sge.getKind()) {
+			switch (sge.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
@@ -308,7 +308,7 @@ public class PrePlayerTurn<T> {
 			case WALL:
 				continue;
 			}
-			throw Utils.newUnmatchedISE(sge.getKind());
+			throw Utils.newUnmatchedISE(sge.getMapCellKind());
 		}
 		if (closeEnemy == null)
 			/* No close enemy */
@@ -331,7 +331,7 @@ public class PrePlayerTurn<T> {
 			if (toCheck.x < 0 || toCheck.y < 0 || width <= toCheck.x || height <= toCheck.y)
 				return null;
 			final IMapCell sge = level.grid.map[toCheck.x][toCheck.y];
-			switch (sge.getKind()) {
+			switch (sge.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
@@ -342,7 +342,7 @@ public class PrePlayerTurn<T> {
 			case WALL:
 				return null;
 			}
-			throw Utils.newUnmatchedISE(sge.getKind());
+			throw Utils.newUnmatchedISE(sge.getMapCellKind());
 		}
 		return dashDir;
 	}

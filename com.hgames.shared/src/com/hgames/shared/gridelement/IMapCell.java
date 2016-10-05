@@ -92,15 +92,14 @@ public interface IMapCell extends Serializable {
 	 */
 	public /* @Nullable */ TelepathyTrigger telepathyTrigger();
 
-	/* FIXME CH Rename me */
-	public IMapCell.Kind getKind();
+	public MapCellKind getMapCellKind();
 
 	public AllTerrainKind getTerrainKind();
 
 	/**
 	 * @author smelC
 	 */
-	public static enum Kind {
+	public static enum MapCellKind {
 		WALL, FLOOR, CHASM;
 	}
 
@@ -618,8 +617,8 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public final IMapCell.Kind getKind() {
-			return IMapCell.Kind.FLOOR;
+		public final IMapCell.MapCellKind getMapCellKind() {
+			return IMapCell.MapCellKind.FLOOR;
 		}
 
 		/* Must be coherent with LevelUtils::acceptsBarrel */
@@ -694,8 +693,8 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public final IMapCell.Kind getKind() {
-			return IMapCell.Kind.WALL;
+		public final IMapCell.MapCellKind getMapCellKind() {
+			return IMapCell.MapCellKind.WALL;
 		}
 
 		public abstract Wall.WallKind getWallKind();
@@ -796,8 +795,8 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public IMapCell.Kind getKind() {
-			return IMapCell.Kind.CHASM;
+		public IMapCell.MapCellKind getMapCellKind() {
+			return IMapCell.MapCellKind.CHASM;
 		}
 
 		@Override

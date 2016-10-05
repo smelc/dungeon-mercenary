@@ -166,7 +166,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			 */
 			for (CoordNDouble covered : area) {
 				final IMapCell sge = map[covered.c.x][covered.c.y];
-				switch (sge.getKind()) {
+				switch (sge.getMapCellKind()) {
 				case WALL:
 					continue;
 				case CHASM:
@@ -181,14 +181,14 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 						return false;
 					continue;
 				}
-				throw Utils.newUnmatchedISE(sge.getKind());
+				throw Utils.newUnmatchedISE(sge.getMapCellKind());
 			}
 
 			/* Do the effect */
 			final DragonColor dragonColor = attacker.getMonsterKind().toDragonColor();
 			for (CoordNDouble covered : area) {
 				final IMapCell sge = map[covered.c.x][covered.c.y];
-				switch (sge.getKind()) {
+				switch (sge.getMapCellKind()) {
 				case WALL:
 					continue;
 				case CHASM:
@@ -197,7 +197,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 					handleDragonBreathHit(dragonColor, stack.getWalker());
 					continue;
 				}
-				throw Utils.newUnmatchedISE(sge.getKind());
+				throw Utils.newUnmatchedISE(sge.getMapCellKind());
 			}
 
 			/* Do the animation */
@@ -335,7 +335,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				final Coord c = it.next();
 				assert lvl.grid.isInGrid(c);
 				final IMapCell sge = map[c.x][c.y];
-				switch (sge.getKind()) {
+				switch (sge.getMapCellKind()) {
 				case FLOOR:
 					final IMapCell.Floor stack = (IMapCell.Floor) sge;
 					final IAnimate below = stack.getBelowFloor();
@@ -366,7 +366,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				case WALL:
 					continue;
 				}
-				Utils.newUnmatchedISE(sge.getKind());
+				Utils.newUnmatchedISE(sge.getMapCellKind());
 			}
 			if (candidates.isEmpty())
 				/* Cannot cast */
@@ -435,7 +435,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			while (it.hasNext()) {
 				final Coord next = it.next();
 				final IMapCell mc = map[next.x][next.y];
-				switch (mc.getKind()) {
+				switch (mc.getMapCellKind()) {
 				case CHASM:
 				case FLOOR:
 					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
@@ -457,7 +457,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				case WALL:
 					continue;
 				}
-				throw Utils.newUnmatchedISE(mc.getKind());
+				throw Utils.newUnmatchedISE(mc.getMapCellKind());
 			}
 			if (candidates.isEmpty())
 				return null;
@@ -466,7 +466,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 						+ (candidates.size() == 1 ? "" : "s") + " on which to cast " + spell.getSpellKind());
 			final CoordAndDistance fst = candidates.remove();
 			final IMapCell mc = map[fst.c.x][fst.c.y];
-			switch (mc.getKind()) {
+			switch (mc.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
@@ -480,7 +480,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 						"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (1)");
 				return null;
 			}
-			throw Utils.newUnmatchedISE(mc.getKind());
+			throw Utils.newUnmatchedISE(mc.getMapCellKind());
 		}
 
 		private void handleDragonBreathHit(DragonColor color, /* @Nullable */ IAnimate hit) {
@@ -518,7 +518,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		}
 
 		private /* @Nullable */ BarrelKind getBarrelKind(IMapCell sge) {
-			switch (sge.getKind()) {
+			switch (sge.getMapCellKind()) {
 			case FLOOR:
 				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				return stack.getBarrelKind();
@@ -526,7 +526,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			case WALL:
 				return null;
 			}
-			throw Utils.newUnmatchedISE(sge.getKind());
+			throw Utils.newUnmatchedISE(sge.getMapCellKind());
 		}
 
 	}

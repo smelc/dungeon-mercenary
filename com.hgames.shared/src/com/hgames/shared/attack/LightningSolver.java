@@ -89,7 +89,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 					loop: while (it.hasNext()) {
 						final Coord next = it.next();
 						final IMapCell mc = map[next.x][next.y];
-						switch (mc.getKind()) {
+						switch (mc.getMapCellKind()) {
 						case WALL:
 							continue;
 						case CHASM:

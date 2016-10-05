@@ -67,7 +67,7 @@ public class ThrowMode {
 					final Coord c = redPath[i];
 					assert DungeonUtility.inLevel(level.grid.map, c);
 					final IMapCell sge = level.grid.map[c.x][c.y];
-					switch (sge.getKind()) {
+					switch (sge.getMapCellKind()) {
 					case CHASM:
 						final IMapCell.ChasmOrFloor chasm = (IMapCell.ChasmOrFloor) sge;
 						if (blocker(throwerTeam, chasm.getWalker()))
@@ -86,7 +86,7 @@ public class ThrowMode {
 						/* We'll exit the loop right away */
 						continue;
 					}
-					throw Utils.newUnmatchedISE(sge.getKind());
+					throw Utils.newUnmatchedISE(sge.getMapCellKind());
 				}
 				if (0 <= blocker) {
 					/* Throwing path is blocked, strip its end */

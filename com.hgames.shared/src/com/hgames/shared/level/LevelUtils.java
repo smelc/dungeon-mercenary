@@ -59,7 +59,7 @@ public class LevelUtils {
 		else {
 			if (level.grid.isInGrid(atMinDistance)) {
 				final IMapCell sge = level.grid.map[atMinDistance.x][atMinDistance.y];
-				switch (sge.getKind()) {
+				switch (sge.getMapCellKind()) {
 				case CHASM:
 				case FLOOR:
 					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
@@ -74,7 +74,7 @@ public class LevelUtils {
 							+ atMinDistance.y + ", but there's a wall there.");
 					return null;
 				}
-				throw Utils.newUnmatchedISE(sge.getKind());
+				throw Utils.newUnmatchedISE(sge.getMapCellKind());
 			} else {
 				Global.errLog(Tags.GAME, "There should be an animate element at " + atMinDistance.x + ","
 						+ atMinDistance.y + ", but it Level-OOB.");
@@ -109,7 +109,7 @@ public class LevelUtils {
 
 	/* Must be coherent with Stack::getTerrainKind */
 	public static boolean acceptsBarrel(IMapCell sge) {
-		switch (sge.getKind()) {
+		switch (sge.getMapCellKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			switch (stack.getTerrainKind()) {
@@ -134,20 +134,20 @@ public class LevelUtils {
 		case WALL:
 			return false;
 		}
-		throw Utils.newUnmatchedISE(sge.getKind());
+		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
-	public static boolean onMapCellKind(IAnimate animate, IMapCell.Kind mck) {
+	public static boolean onMapCellKind(IAnimate animate, IMapCell.MapCellKind mck) {
 		Level<?> level = animate.getLevel();
 		assert level != null;
 		if (level == null) {
 			Global.errLog(Tags.GAME, "Witnessing a Level less monster: " + animate);
 			return false;
 		}
-		return level.grid.map[animate.getX()][animate.getY()].getKind() == mck;
+		return level.grid.map[animate.getX()][animate.getY()].getMapCellKind() == mck;
 	}
 
-	public static boolean neighborTo(IAnimate animate, IMapCell.Kind mck) {
+	public static boolean neighborTo(IAnimate animate, IMapCell.MapCellKind mck) {
 		final Level<?> level = animate.getLevel();
 		if (level == null) {
 			Global.errLog(Tags.GAME, "Witnessing a Level less monster: " + animate);
@@ -164,7 +164,7 @@ public class LevelUtils {
 			final int dy = y + d.deltaY;
 			if (dx < 0 || dy < 0 || width <= dx || height <= dy)
 				continue;
-			if (level.grid.map[dx][dy].getKind() == mck)
+			if (level.grid.map[dx][dy].getMapCellKind() == mck)
 				return true;
 		}
 		return false;
@@ -199,7 +199,7 @@ public class LevelUtils {
 			for (int x = 0; x < width; x++) {
 				for (int y = 0; y < height; y++) {
 					final IMapCell sge = level.grid.map[x][y];
-					switch (sge.getKind()) {
+					switch (sge.getMapCellKind()) {
 					case CHASM:
 					case FLOOR:
 						final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
@@ -208,7 +208,7 @@ public class LevelUtils {
 					case WALL:
 						continue;
 					}
-					throw Utils.newUnmatchedISE(sge.getKind());
+					throw Utils.newUnmatchedISE(sge.getMapCellKind());
 				}
 			}
 
@@ -287,7 +287,7 @@ public class LevelUtils {
 			if (!DungeonUtility.inLevel(level.grid.map, next))
 				break;
 			final IMapCell sge = level.grid.map[next.x][next.y];
-			switch (sge.getKind()) {
+			switch (sge.getMapCellKind()) {
 			case FLOOR:
 				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				switch (stack.getTerrainKind()) {
@@ -315,14 +315,14 @@ public class LevelUtils {
 			case WALL:
 				break loop;
 			}
-			throw Utils.newUnmatchedISE(sge.getKind());
+			throw Utils.newUnmatchedISE(sge.getMapCellKind());
 		}
 		return result;
 	}
 
 	private static boolean animateElementIsHidden(Level<?> level, Coord c) {
 		final IMapCell sge = level.grid.map[c.x][c.y];
-		switch (sge.getKind()) {
+		switch (sge.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:
 			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) sge;
@@ -333,7 +333,7 @@ public class LevelUtils {
 			assert false;
 			return false;
 		}
-		throw Utils.newUnmatchedISE(sge.getKind());
+		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
 	private static void cachesAreCorrect0(IAnimate walker, Set<IAnimate> monsters,

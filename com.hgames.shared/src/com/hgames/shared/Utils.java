@@ -164,7 +164,7 @@ public class Utils {
 	}
 
 	public static IllegalStateException newUnmatchedMapCellKind(IMapCell mc) {
-		return new IllegalStateException("Unmatched value: " + mc.getKind());
+		return new IllegalStateException("Unmatched value: " + mc.getMapCellKind());
 	}
 
 	public static IllegalStateException newBugComputationSize() {

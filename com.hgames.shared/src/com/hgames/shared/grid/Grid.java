@@ -268,7 +268,7 @@ public class Grid implements Serializable {
 		final IMapCell.ChasmOrFloor src;
 		{
 			final IMapCell src_ = map[xsrc][ysrc];
-			switch (src_.getKind()) {
+			switch (src_.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
 				break;
@@ -282,7 +282,7 @@ public class Grid implements Serializable {
 		final IMapCell.ChasmOrFloor dest;
 		{
 			final IMapCell dest_ = map[xdest][ydest];
-			switch (dest_.getKind()) {
+			switch (dest_.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
 				break;
@@ -334,7 +334,7 @@ public class Grid implements Serializable {
 		final int y = c == null ? ae.getY() : c.y;
 
 		final IMapCell mc = map[x][y];
-		switch (mc.getKind()) {
+		switch (mc.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:
 			((IMapCell.ChasmOrFloor) mc).remove(ae, kill);
@@ -487,7 +487,7 @@ public class Grid implements Serializable {
 	private boolean staticallyBlocksDiagonalMove(Coord c) {
 		if (Grids.isInGrid(map, c)) {
 			final IMapCell mc = map[c.x][c.y];
-			switch (mc.getKind()) {
+			switch (mc.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
 				return false;
@@ -514,7 +514,7 @@ public class Grid implements Serializable {
 	}
 
 	private static double initBinaryResistance(IMapCell mc) {
-		switch (mc.getKind()) {
+		switch (mc.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:
 			return 0.0;
@@ -525,7 +525,7 @@ public class Grid implements Serializable {
 	}
 
 	private static double initAStarSearchCell(IMapCell mc) {
-		switch (mc.getKind()) {
+		switch (mc.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:
 			return 0.0;

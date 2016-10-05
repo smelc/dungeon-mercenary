@@ -328,7 +328,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		while (it.hasNext()) {
 			final CoordNDouble cnd = it.next();
 			final IMapCell mc = map[cnd.c.x][cnd.c.y];
-			switch (mc.getKind()) {
+			switch (mc.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
 				continue;

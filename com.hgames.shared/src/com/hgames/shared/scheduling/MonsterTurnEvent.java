@@ -505,7 +505,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			if (!l.grid.isInGrid(x, y))
 				continue;
 			final IMapCell mc = map[x][y];
-			switch (mc.getKind()) {
+			switch (mc.getMapCellKind()) {
 			case WALL:
 				continue;
 			case CHASM:
@@ -546,7 +546,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		if (height <= y)
 			return false;
 		final IMapCell mc = level.grid.map[x][y];
-		switch (mc.getKind()) {
+		switch (mc.getMapCellKind()) {
 		case CHASM:
 			if (!monster.isFlying())
 				return false;
@@ -570,7 +570,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			if (c == null)
 				continue;
 			final IMapCell mc = level.grid.map[c.x][c.y];
-			switch (mc.getKind()) {
+			switch (mc.getMapCellKind()) {
 			case CHASM:
 				Global.errLog(Tags.AI, (wanderingOrHunting ? "Wandering" : "Hunting")
 						+ " coord is on a chasm for a walking monster: " + c + ": " + monster);
@@ -593,7 +593,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		if (level != null) {
 			final Coord finalPosition = monster.toCoord();
 			final IMapCell mc = level.grid.map[finalPosition.x][finalPosition.y];
-			switch (mc.getKind()) {
+			switch (mc.getMapCellKind()) {
 			case CHASM:
 				final MKind mk = monster.getMonsterKind();
 				if (!mk.isFlying()) {

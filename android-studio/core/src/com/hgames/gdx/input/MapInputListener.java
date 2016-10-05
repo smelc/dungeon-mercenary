@@ -123,7 +123,7 @@ public class MapInputListener extends InputListener {
 		}
 
 		if (Global.DEBUG) {
-			switch (l.grid.map[x][y].getKind()) {
+			switch (l.grid.map[x][y].getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) l.grid.map[x][y];

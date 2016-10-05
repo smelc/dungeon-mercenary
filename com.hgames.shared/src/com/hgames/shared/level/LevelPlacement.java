@@ -96,7 +96,7 @@ public class LevelPlacement {
 		outer: while (gi.hasNext()) {
 			final Coord next = gi.next();
 			final IMapCell mc = map[next.x][next.y];
-			switch (mc.getKind()) {
+			switch (mc.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
 				continue;
@@ -126,7 +126,7 @@ public class LevelPlacement {
 			return false;
 
 		final IMapCell mc = level.grid.map[c.x][c.y];
-		switch (mc.getKind()) {
+		switch (mc.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:
 			return false;
@@ -225,7 +225,7 @@ public class LevelPlacement {
 		 */
 		for (Direction d : Direction.CARDINALS) {
 			final Coord c = walkable.translate(d);
-			if (level.grid.isInGrid(c) && level.grid.map[c.x][c.y].getKind() == IMapCell.Kind.WALL) {
+			if (level.grid.isInGrid(c) && level.grid.map[c.x][c.y].getMapCellKind() == IMapCell.MapCellKind.WALL) {
 				for (Direction dir : Direction.values()) {
 					final Coord aroundChest = c.translate(dir);
 					if (level.grid.isInGrid(aroundChest)) {
@@ -428,7 +428,7 @@ public class LevelPlacement {
 		if (!DungeonUtility.inLevel(level.grid.map, c))
 			return false;
 		final IMapCell sge = level.grid.map[c.x][c.y];
-		switch (sge.getKind()) {
+		switch (sge.getMapCellKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			if (stack.getOnFloor() != null)
@@ -468,7 +468,7 @@ public class LevelPlacement {
 		case WALL:
 			return false;
 		}
-		throw Utils.newUnmatchedISE(sge.getKind());
+		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
 	void placeForges(LevelGenerator lg) {
@@ -512,7 +512,7 @@ public class LevelPlacement {
 				continue;
 			}
 
-			switch (sge.getKind()) {
+			switch (sge.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
 				continue;
@@ -563,7 +563,7 @@ public class LevelPlacement {
 				}
 				continue;
 			}
-			throw Utils.newUnmatchedISE(sge.getKind());
+			throw Utils.newUnmatchedISE(sge.getMapCellKind());
 		}
 
 		Global.log(SquidTags.GENERATION, "Could not place " + fk + " after " + bound + "trials.", false);
@@ -610,7 +610,7 @@ public class LevelPlacement {
 		if (!DungeonUtility.inLevel(map, x, y))
 			return false;
 		final IMapCell sge = map[x][y];
-		switch (sge.getKind()) {
+		switch (sge.getMapCellKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			if (stack.getDoorStatus().isDoor())
@@ -639,7 +639,7 @@ public class LevelPlacement {
 		case WALL:
 			return false;
 		}
-		throw Utils.newUnmatchedISE(sge.getKind());
+		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
 	private boolean placeFire(Coord desired, List<Coord> fallback) {
@@ -987,7 +987,7 @@ public class LevelPlacement {
 			if (!level.grid.isInGrid(close))
 				continue;
 			final IMapCell mc = level.grid.map[close.x][close.y];
-			switch (mc.getKind()) {
+			switch (mc.getMapCellKind()) {
 			case CHASM:
 				if (!flying)
 					return false;

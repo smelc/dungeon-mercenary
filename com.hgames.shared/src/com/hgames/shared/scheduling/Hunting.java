@@ -124,9 +124,9 @@ public class Hunting {
 		}
 
 		{
-			if (!mte.monster.isFlying() && onMapCellKind(hunted, IMapCell.Kind.CHASM)) {
+			if (!mte.monster.isFlying() && onMapCellKind(hunted, IMapCell.MapCellKind.CHASM)) {
 				final LinkedList<Coord> path = mas.getPath();
-				if (path != null && !path.isEmpty() && !neighborTo(mte.monster, IMapCell.Kind.CHASM))
+				if (path != null && !path.isEmpty() && !neighborTo(mte.monster, IMapCell.MapCellKind.CHASM))
 					/* I'm not on the chasm's edge; let's finish my path */
 					return mte.goToOrHit(path.get(0), true);
 				else {
@@ -260,7 +260,7 @@ public class Hunting {
 			if (players.isEmpty())
 				return null;
 			final IAnimate target = mte.game.getGlobal().detailRNG.getRandomElement(players);
-			if (!iFly && onMapCellKind(target, IMapCell.Kind.CHASM))
+			if (!iFly && onMapCellKind(target, IMapCell.MapCellKind.CHASM))
 				/* Do not start hunting a flying target, as I don't fly */
 				return null;
 			else
@@ -273,7 +273,7 @@ public class Hunting {
 			final int nbp = players.size();
 			for (int i = 0; i < nbp; i++) {
 				final IAnimate player = players.get(i);
-				if (!iFly && onMapCellKind(player, IMapCell.Kind.CHASM))
+				if (!iFly && onMapCellKind(player, IMapCell.MapCellKind.CHASM))
 					/* Do not start hunting a flying target, as I don't fly */
 					continue;
 				queue.add(new TargetAndDistance(player, start.distance(player.toCoord())));

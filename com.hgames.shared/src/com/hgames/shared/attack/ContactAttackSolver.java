@@ -760,7 +760,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 					/* Off grid */
 					break;
 				final IMapCell mc = map[next.x][next.y];
-				switch (mc.getKind()) {
+				switch (mc.getMapCellKind()) {
 				case CHASM:
 				case FLOOR:
 					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
@@ -919,7 +919,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 					|| (d.isDiagonal() && level.grid.isDiagonalMoveStaticallyPossible(c.x, c.y, d) != null))
 				continue;
 			final IMapCell sge = map[adjacent.x][adjacent.y];
-			switch (sge.getKind()) {
+			switch (sge.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
@@ -939,7 +939,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			case WALL:
 				continue;
 			}
-			throw Utils.newUnmatchedISE(sge.getKind());
+			throw Utils.newUnmatchedISE(sge.getMapCellKind());
 		}
 	}
 
