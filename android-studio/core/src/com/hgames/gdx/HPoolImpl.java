@@ -2,6 +2,7 @@ package com.hgames.gdx;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.PriorityQueue;
 
@@ -10,6 +11,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils.CoordAndDistance;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.pool.HPool;
 import com.hgames.shared.scheduling.Scheduler;
 
@@ -31,8 +33,8 @@ public class HPoolImpl implements HPool {
 
 	private final ArrayListPool<Coord> alcPool = new ArrayListPool<Coord>(Coord.class);
 	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
-	private final HashSetPool<IAnimate> saePool = new HashSetPool<IAnimate>(
-			IAnimate.class);
+	private final HashSetPool<IAnimate> saePool = new HashSetPool<IAnimate>(IAnimate.class);
+	private final EnumSetPool<FloorAttribute> sfaPool = new EnumSetPool<FloorAttribute>(FloorAttribute.class);
 
 	private final CollectionPool<PriorityQueue<CoordAndDistance>> pqcadPool = new CollectionPool<PriorityQueue<CoordAndDistance>>() {
 		@Override
@@ -84,6 +86,13 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public EnumSet<FloorAttribute> obtainSFA() {
+		final EnumSet<FloorAttribute> result = sfaPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
 	public PriorityQueue<CoordAndDistance> obtainPQCAD() {
 		final PriorityQueue<CoordAndDistance> result = pqcadPool.obtain();
 		assert result.isEmpty();
@@ -117,6 +126,11 @@ public class HPoolImpl implements HPool {
 	@Override
 	public void freeSAE(HashSet<IAnimate> o) {
 		saePool.free(o);
+	}
+
+	@Override
+	public void freeSFA(EnumSet<FloorAttribute> o) {
+		sfaPool.free(o);
 	}
 
 	@Override
@@ -160,6 +174,27 @@ public class HPoolImpl implements HPool {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.MEMORY, "Allocating a HashSet<" + clazz.getSimpleName() + ">");
 			return new HashSet<T>();
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 * @param <T>
+	 */
+	private class EnumSetPool<T extends Enum<T>> extends CollectionPool<EnumSet<T>> {
+
+		private final Class<T> clazz;
+
+		EnumSetPool(Class<T> clazz) {
+			this.clazz = clazz;
+		}
+
+		@Override
+		protected EnumSet<T> newObject() {
+			if (Global.DEBUG)
+				Global.infoLog(Tags.MEMORY, "Allocating a EnumSet<" + clazz.getSimpleName() + ">");
+			return EnumSet.noneOf(clazz);
 		}
 
 	}

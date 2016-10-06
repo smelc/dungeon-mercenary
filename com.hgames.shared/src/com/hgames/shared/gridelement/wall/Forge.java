@@ -95,9 +95,4 @@ public final class Forge extends IMapCell.Wall {
 		/* Nothing tod */
 	}
 
-	@Override
-	public AllTerrainKind getTerrainKind() {
-		return AllTerrainKind.FORGE;
-	}
-
 }

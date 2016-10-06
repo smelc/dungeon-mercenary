@@ -12,6 +12,8 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.shared.gridelement.FloorTerrain;
 import com.hgames.shared.pool.HPool;
 import com.hgames.shared.team.Team;
 
@@ -108,28 +110,40 @@ public class LevelUtils {
 	}
 
 	/* Must be coherent with Stack::getTerrainKind */
-	public static boolean acceptsBarrel(IMapCell sge) {
+	/* FIXME CH Check ME */
+	public static boolean acceptsBarrel(HPool pool, IMapCell sge) {
 		switch (sge.getMapCellKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
-			switch (stack.getTerrainKind()) {
-			case EMPTY:
-			case GRASS:
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (stack.hasAttribute(fa)) {
+					switch (fa) {
+					case BARREL:
+					case DOOR:
+					case ITEM:
+					case TRAP:
+						return false;
+					case ON_FIRE:
+						continue;
+					}
+				}
+			}
+			final FloorTerrain st = stack.getLiquidOrPlant();
+			if (st == null)
 				return true;
-			case ALTAR:
-			case BARREL:
-			case CHASM:
-			case CHEST:
-			case DOOR:
-			case FORGE:
+			switch (st.kind) {
+			case GRASS:
+			case CHASM_NEIGHBOR:
+				return true;
+			case GRAVAS:
+			case LAVA:
+			case MUD:
 			case SHALLOW_WATER:
-			case STAIR_DOWN:
-			case STAIR_UP:
-			case WALL:
+			case TOMB:
 			case WATER:
 				return false;
 			}
-			throw Utils.newUnmatchedISE(sge.getTerrainKind());
+			throw Utils.newUnmatchedISE(st.kind);
 		case CHASM:
 		case WALL:
 			return false;
@@ -170,8 +184,8 @@ public class LevelUtils {
 		return false;
 	}
 
-	static /* @Nullable */ List<Coord> pullOrPush(Level<?> level, IAnimate ae, Direction d) {
-		final List<Coord> result = pullOrPush0(level, ae, d);
+	static /* @Nullable */ List<Coord> pullOrPush(HPool pool, Level<?> level, IAnimate ae, Direction d) {
+		final List<Coord> result = pullOrPush0(pool, level, ae, d);
 		if (Global.DEBUG && result != null && !result.isEmpty()) {
 			final Coord first = result.get(0);
 			final Coord aec = ae.toCoord();
@@ -248,7 +262,8 @@ public class LevelUtils {
 		}
 	}
 
-	private static/* @Nullable */ List<Coord> pullOrPush0(Level<?> level, IAnimate ae, Direction d) {
+	private static/* @Nullable */ List<Coord> pullOrPush0(HPool pool, Level<?> level, IAnimate ae,
+			Direction d) {
 		/* Push has priority over pull, hence starting with push */
 		final Coord aec = ae.toCoord();
 		List<Coord> result = barrelsToTheOf(level, d, aec);
@@ -261,7 +276,7 @@ public class LevelUtils {
 			final Coord afterLast = last.translate(d);
 			if (!DungeonUtility.inLevel(level.grid.map, afterLast))
 				return null;
-			if (acceptsBarrel(level.grid.map[afterLast.x][afterLast.y]))
+			if (acceptsBarrel(pool, level.grid.map[afterLast.x][afterLast.y]))
 				return result;
 		}
 		result = barrelsToTheOf(level, d.opposite(), aec);
@@ -269,7 +284,7 @@ public class LevelUtils {
 			return null;
 		else {
 			/* Pulling, we need to check the cell where 'aec' is. */
-			return acceptsBarrel(level.grid.map[aec.x][aec.y]) ? result : null;
+			return acceptsBarrel(pool, level.grid.map[aec.x][aec.y]) ? result : null;
 		}
 	}
 
@@ -290,27 +305,13 @@ public class LevelUtils {
 			switch (sge.getMapCellKind()) {
 			case FLOOR:
 				final IMapCell.Floor stack = (IMapCell.Floor) sge;
-				switch (stack.getTerrainKind()) {
-				case BARREL:
+				if (stack.hasAttribute(FloorAttribute.BARREL)) {
 					if (result == null)
 						result = new LinkedList<Coord>();
 					result.add(next);
 					continue loop;
-				case ALTAR:
-				case CHASM:
-				case CHEST:
-				case DOOR:
-				case EMPTY:
-				case FORGE:
-				case GRASS:
-				case SHALLOW_WATER:
-				case STAIR_DOWN:
-				case STAIR_UP:
-				case WALL:
-				case WATER:
+				} else
 					break loop;
-				}
-				break;
 			case CHASM:
 			case WALL:
 				break loop;

@@ -81,11 +81,6 @@ public final class VanillaWall extends IMapCell.Wall {
 	}
 
 	@Override
-	public AllTerrainKind getTerrainKind() {
-		return AllTerrainKind.WALL;
-	}
-
-	@Override
 	protected boolean isVanilla() {
 		return bloodSpatter == 0;
 	}

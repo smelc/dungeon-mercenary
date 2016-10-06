@@ -7,7 +7,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IAnimate.Attributes;
-import com.hgames.shared.gridelement.IMapCell.AllTerrainKind;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.team.Team;
@@ -105,31 +105,9 @@ public class DrawOptions {
 
 	public static DrawOptions create(Level<?> level, Coord c, IAnimate ae, boolean perlin) {
 		final Attributes attrs = ae.getAttributes();
-		Boolean inWater = null;
-		final AllTerrainKind tk = level.grid.map[c.x][c.y].getTerrainKind();
-		switch (tk) {
-		case ALTAR:
-		case BARREL:
-		case CHASM:
-		case CHEST:
-		case DOOR:
-		case EMPTY:
-		case FORGE:
-		case GRASS:
-		case SHALLOW_WATER:
-		case STAIR_DOWN:
-		case STAIR_UP:
-		case WALL:
-			inWater = false;
-			break;
-		case WATER:
-			inWater = true;
-			break;
-		}
-		if (inWater == null)
-			throw Utils.newUnmatchedISE(tk);
+		final IMapCell mc = level.grid.map[c.x][c.y];
+		final boolean inWater = mc.isDeepWater();
 		final boolean telepathic = ae.getAttributes().hasTelepathy();
-
 		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(), attrs.getParalysisLevel(),
 				attrs.getPoisoningLevel(), telepathic, inWater, attrs.isOnFire());
 

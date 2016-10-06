@@ -228,7 +228,7 @@ public class Grids {
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
-				result[x][y] = Grid.computeLightResistance(config, map[x][y].getTerrainKind());
+				result[x][y] = Grid.computeLightResistance(map[x][y], 0);
 			}
 		}
 

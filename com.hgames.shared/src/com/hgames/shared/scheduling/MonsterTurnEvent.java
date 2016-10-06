@@ -21,7 +21,11 @@ import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpellSolver;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IAnimate.Attributes;
+import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCell.Floor;
+import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.shared.gridelement.IMapCell.MapCellKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.AI.AIState;
@@ -448,37 +452,47 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 				CoordAndDistance.COMP);
 		final IMapCell[][] map = level.grid.map;
 		final Coord mcoord = monster.toCoord();
-		for (Direction dir : Direction.OUTWARDS) {
+		nextDir: for (Direction dir : Direction.OUTWARDS) {
 			final Coord d = c.translate(dir);
 			if (!DungeonUtility.inLevel(map, d))
 				continue;
-			switch (map[d.x][d.y].getTerrainKind()) {
-			case ALTAR:
-			case BARREL:
-			case CHEST:
-			case FORGE:
+			final IMapCell mc = map[d.x][d.y];
+			switch (mc.getMapCellKind()) {
 			case WALL:
-			case STAIR_DOWN:
-			case STAIR_UP:
 				continue;
 			case CHASM:
 				if (!monster.isFlying())
 					continue;
 				//$FALL-THROUGH$
-			case WATER:
-				if (!deepWater)
+			case FLOOR:
+				if (dir.isDiagonal()
+						&& level.grid.isDiagonalMoveStaticallyPossible(d.x, d.y, dir.opposite()) != null)
 					continue;
-				//$FALL-THROUGH$
-			case EMPTY:
-			case DOOR:
-			case GRASS:
-			case SHALLOW_WATER:
-				if (!dir.isDiagonal()
-						|| level.grid.isDiagonalMoveStaticallyPossible(d.x, d.y, dir.opposite()) == null)
+				if (mc.getMapCellKind() == MapCellKind.FLOOR) {
+					/* Further checks are needed */
+					final Floor f = (Floor) mc;
+					for (FloorAttribute fa : FloorAttribute.values()) {
+						if (f.hasAttribute(fa)) {
+							switch (fa) {
+							case BARREL:
+							case ON_FIRE:
+							case ITEM:
+							case TRAP:
+								/* (TRAP) */
+								continue nextDir;
+							case DOOR:
+								final IDoorStatus ds = f.getDoorStatus();
+								if (ds.requiresKey())
+									continue nextDir;
+								continue;
+							}
+						}
+					}
 					candidates.add(new CoordAndDistance(d, d.distance(mcoord)));
+				}
 				continue;
 			}
-			throw Utils.newUnmatchedISE(map[d.x][d.y].getTerrainKind());
+			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 		return candidates.isEmpty() ? null : candidates.remove().c;
 	}

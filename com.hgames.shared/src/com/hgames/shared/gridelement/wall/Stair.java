@@ -75,19 +75,6 @@ public final class Stair extends Wall {
 		return null;
 	}
 
-	@Override
-	public AllTerrainKind getTerrainKind() {
-		switch (stairKind) {
-		case ARCH:
-		case UP:
-			return AllTerrainKind.STAIR_UP;
-		case DOWN:
-		case ESCAPE:
-			return AllTerrainKind.STAIR_DOWN;
-		}
-		throw Utils.newUnmatchedISE(stairKind);
-	}
-
 	public enum StairKind {
 		ARCH, DOWN, UP, ESCAPE
 	}

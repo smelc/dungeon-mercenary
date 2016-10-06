@@ -15,8 +15,9 @@ import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.gridelement.IMapCell.AllTerrainKind;
-import com.hgames.shared.gridelement.StackTerrain;
+import com.hgames.shared.gridelement.IMapCell.Floor;
+import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.shared.gridelement.FloorTerrain;
 import com.hgames.shared.gridelement.wall.VanillaWall;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.DestroyKind;
@@ -67,7 +68,11 @@ public class Grid implements Serializable {
 	/**
 	 * The resistance to light map, to compute the FOV. This map MUST be updated
 	 * when {@link #map} is. It is very likely that you should update this map
-	 * using {@link #computeLightResistance(int, int, IMapCell)}.
+	 * using {@link #computeLightResistance(IMapCell, int)}.
+	 * 
+	 * <p>
+	 * Blockers have 1.0, transparency is 0.0.
+	 * </p>
 	 */
 	protected transient double[][] lightResistanceMap;
 
@@ -101,28 +106,6 @@ public class Grid implements Serializable {
 		this.torchesRadius = torchesRadius;
 
 		init(hcc, detail);
-	}
-
-	public static double computeLightResistance(IGridConfiguration config, AllTerrainKind tk) {
-		switch (tk) {
-		case ALTAR:
-		case BARREL:
-		case CHEST:
-		case GRASS:
-			return Math.min(1.0, config.getDefaultLightResistance() * 1.5);
-		case DOOR:
-		case FORGE:
-		case WALL:
-		case STAIR_DOWN:
-		case STAIR_UP:
-			return 1.0;
-		case CHASM:
-		case EMPTY:
-		case SHALLOW_WATER:
-		case WATER:
-			return config.getDefaultLightResistance();
-		}
-		throw Utils.newUnmatchedISE(tk);
 	}
 
 	/**
@@ -159,28 +142,23 @@ public class Grid implements Serializable {
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final IMapCell mc = map[x][y];
-				switch (mc.getTerrainKind()) {
-				case ALTAR:
-				case BARREL:
+				switch (mc.getMapCellKind()) {
 				case CHASM:
-				case CHEST:
-				case EMPTY:
-				case GRASS:
-				case SHALLOW_WATER:
-				case WATER:
 					binaryResistanceMap[x][y] = 0.0;
 					break;
-				case DOOR:
-					doors.add(Coord.get(x, y));
-					//$FALL-THROUGH$
-				case FORGE:
-				case STAIR_DOWN:
-				case STAIR_UP:
 				case WALL:
 					binaryResistanceMap[x][y] = 1.0;
 					break;
+				case FLOOR:
+					final IMapCell.Floor floor = (IMapCell.Floor) mc;
+					if (floor.hasAttribute(FloorAttribute.DOOR)) {
+						doors.add(Coord.get(x, y));
+						binaryResistanceMap[x][y] = 1.0;
+					} else
+						binaryResistanceMap[x][y] = 0.0;
+					break;
 				}
-				lightResistanceMap[x][y] = computeLightResistance(x, y, mc);
+				lightResistanceMap[x][y] = computeLightResistance(mc, staticLighting[x][y]);
 				aStarSearchMap[x][y] = initAStarSearchCell(mc);
 			}
 		}
@@ -247,7 +225,7 @@ public class Grid implements Serializable {
 	public void update(int x, int y) {
 		final IMapCell mc = map[x][y];
 		binaryResistanceMap[x][y] = initBinaryResistance(mc);
-		lightResistanceMap[x][y] = computeLightResistance(x, y, mc);
+		lightResistanceMap[x][y] = computeLightResistance(mc, staticLighting[x][y]);
 		aStarSearchMap[x][y] = initAStarSearchCell(mc);
 	}
 
@@ -309,12 +287,12 @@ public class Grid implements Serializable {
 		dest.addWalker(srcWalker);
 
 		/* Update data according to change */
-		lightResistanceMap[xsrc][ysrc] = computeLightResistance(xsrc, ysrc, src);
+		lightResistanceMap[xsrc][ysrc] = computeLightResistance(src, staticLighting[xsrc][ysrc]);
 
 		ge.setXY(xdest, ydest);
 
 		/* Update data according to change */
-		lightResistanceMap[xdest][ydest] = computeLightResistance(xdest, ydest, dest);
+		lightResistanceMap[xdest][ydest] = computeLightResistance(dest, staticLighting[xdest][ydest]);
 
 		return true;
 	}
@@ -362,7 +340,7 @@ public class Grid implements Serializable {
 			return;
 		case WALL:
 			/* Create a fresh cell */
-			set(x, y, new IMapCell.Floor(StackTerrain.GRAVAS));
+			set(x, y, new IMapCell.Floor(FloorTerrain.GRAVAS));
 			return;
 		}
 		throw Utils.newUnmatchedISE(what);
@@ -448,29 +426,41 @@ public class Grid implements Serializable {
 		return getWidth() == 0 ? 0 : map[0].length;
 	}
 
-	protected double computeLightResistance(int x, int y, IMapCell sge) {
-		final double base = computeLightResistance(config, sge.getTerrainKind());
-
-		switch (sge.getTerrainKind()) {
-		case ALTAR:
-		case DOOR:
-		case CHEST:
-		case FORGE:
-		case STAIR_DOWN:
-		case STAIR_UP:
-		case WALL:
-			return base;
-		case BARREL:
+	/**
+	 * @param nbTorches
+	 *            The number of torches that lit {@code nbTorches}. 0 if
+	 *            unavailable.
+	 */
+	static double computeLightResistance(IMapCell mc, int nbTorches) {
+		switch (mc.getMapCellKind()) {
 		case CHASM:
-		case EMPTY:
-		case GRASS:
-		case SHALLOW_WATER:
-		case WATER:
-			/* This calculation is a key part of the vision of players! */
-			final double bonus = staticLighting[x][y] * 0.3;
-			return Math.max(0, base - bonus);
+			return 0.0;
+		case FLOOR:
+			final Floor f = (Floor) mc;
+			float result = 0.0f;
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (f.hasAttribute(fa)) {
+					switch (fa) {
+					case BARREL:
+						result += 0.5f;
+						continue;
+					case DOOR:
+						result += 0.95f;
+						continue;
+					case ITEM:
+					case ON_FIRE:
+					case TRAP:
+						continue;
+					}
+					throw Utils.newUnmatchedISE(fa);
+				}
+			}
+			/* This calculation is a key part of the vision of players. */
+			return Math.max(0, result - (nbTorches * 0.3));
+		case WALL:
+			return 1.0;
 		}
-		throw Utils.newUnmatchedISE(sge.getTerrainKind());
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	private char[][] project() {

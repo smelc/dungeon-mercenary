@@ -16,9 +16,11 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCell.Floor;
 import com.hgames.shared.gridelement.IMapCell.Wall;
-import com.hgames.shared.gridelement.StackTerrain;
-import com.hgames.shared.gridelement.StackTerrain.Kind;
+import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.shared.gridelement.FloorTerrain;
+import com.hgames.shared.gridelement.FloorTerrain.Kind;
 import com.hgames.shared.gridelement.wall.Chest;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.ForgeKind;
@@ -197,22 +199,31 @@ public class LevelPlacement {
 	 */
 	private boolean placeChest(Coord walkable, Iterator<Item> items) {
 		final IMapCell mc = level.grid.map[walkable.x][walkable.y];
-		switch (mc.getTerrainKind()) {
-		case ALTAR:
-		case BARREL:
+		switch (mc.getMapCellKind()) {
 		case CHASM:
-		case CHEST:
-		case DOOR:
-		case SHALLOW_WATER:
-		case STAIR_DOWN:
-		case STAIR_UP:
-		case WALL:
-		case WATER:
-		case FORGE:
 			return false;
-		case EMPTY:
-		case GRASS:
+		case FLOOR:
+			final Floor f = (Floor) mc;
+			if (f.hasAnyAttribute())
+				return false;
+			final FloorTerrain terrain = f.getLiquidOrPlant();
+			if (terrain != null) {
+				switch (terrain.kind) {
+				case CHASM_NEIGHBOR:
+				case GRAVAS:
+				case LAVA:
+				case MUD:
+				case SHALLOW_WATER:
+				case TOMB:
+				case WATER:
+					return false;
+				case GRASS:
+					break;
+				}
+			}
 			break;
+		case WALL:
+			return false;
 		}
 
 		int nbWalls = 0;
@@ -225,34 +236,44 @@ public class LevelPlacement {
 		 */
 		for (Direction d : Direction.CARDINALS) {
 			final Coord c = walkable.translate(d);
-			if (level.grid.isInGrid(c) && level.grid.map[c.x][c.y].getMapCellKind() == IMapCell.MapCellKind.WALL) {
+			if (level.grid.isInGrid(c)
+					&& level.grid.map[c.x][c.y].getMapCellKind() == IMapCell.MapCellKind.WALL) {
 				for (Direction dir : Direction.values()) {
 					final Coord aroundChest = c.translate(dir);
-					if (level.grid.isInGrid(aroundChest)) {
-						switch (level.grid.map[aroundChest.x][aroundChest.y].getTerrainKind()) {
-						case EMPTY:
-						case GRASS:
-							nbEmpties++;
-							continue;
-						case SHALLOW_WATER:
-							continue;
-						case ALTAR:
-						case BARREL:
-						case CHASM:
-						case CHEST:
-						case DOOR:
-						case FORGE:
-						case STAIR_DOWN:
-						case STAIR_UP:
+					if (!level.grid.isInGrid(aroundChest))
+						continue;
+					final IMapCell neighbor = level.grid.map[aroundChest.x][aroundChest.y];
+					switch (neighbor.getMapCellKind()) {
+					case CHASM:
+						/* Do not place chest next to those */
+						return false;
+					case FLOOR:
+						final Floor f = (Floor) neighbor;
+						if (f.hasAnyAttribute())
 							/* Do not place chest next to those */
 							return false;
-						case WALL:
+						final FloorTerrain terrain = f.getLiquidOrPlant();
+						if (terrain == null || terrain.kind == Kind.GRASS)
+							nbEmpties++;
+						continue;
+					case WALL:
+						final Wall w = (Wall) neighbor;
+						switch (w.getWallKind()) {
+						case ALTAR:
+						case CHEST:
+						case FORGE:
+						case ITEM_ON_RACK:
+						case STAIR:
+						case TORCH:
+							/* Do not place chest next to those */
+							return false;
+						case VANILLA:
 							nbWalls++;
 							continue;
-						case WATER:
-							continue;
 						}
+						throw Utils.newUnmatchedISE(w.getWallKind());
 					}
+					assert false;
 				}
 			}
 		}
@@ -434,41 +455,55 @@ public class LevelPlacement {
 			if (stack.getOnFloor() != null)
 				return false;
 			assert stack.getWalker() == null;
-			/*
-			 * stack.getBelowFloor() can be non-null because corpses are placed
-			 * before
-			 */
-			switch (stack.getTerrainKind()) {
-			case ALTAR:
-			case BARREL:
-			case CHASM:
-			case CHEST:
-			case DOOR:
-			case FORGE:
-			case SHALLOW_WATER:
-			case STAIR_DOWN:
-			case STAIR_UP:
-			case WALL:
-			case WATER:
-				return false;
-			case EMPTY:
-			case GRASS:
-				if (!dry) {
-					assert !stack.hasBarrel();
-					stack.setBarrelKind(bk);
-					level.floors.remove(c);
-					if (Global.DEBUG)
-						Global.log(SquidTags.GENERATION, "Placed a " + bk + " barrel at " + c.x + "," + c.y,
-								false);
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (stack.hasAttribute(fa)) {
+					switch (fa) {
+					case BARREL:
+					case DOOR:
+					case ITEM:
+					case ON_FIRE:
+						return false;
+					case TRAP:
+						continue;
+					}
+					throw Utils.newUnmatchedISE(fa);
 				}
-				return true;
 			}
-			throw Utils.newUnmatchedISE(stack.getTerrainKind());
+			if (isAcceptableForBarrelPlacement(stack.getLiquidOrPlant())) {
+				if (dry)
+					return true;
+				assert !stack.hasBarrel();
+				stack.setBarrelKind(bk);
+				level.floors.remove(c);
+				if (Global.DEBUG)
+					Global.log(SquidTags.GENERATION, "Placed a " + bk + " barrel at " + c.x + "," + c.y,
+							false);
+				return true;
+			} else
+				return false;
 		case CHASM:
 		case WALL:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());
+	}
+
+	private boolean isAcceptableForBarrelPlacement(FloorTerrain lop) {
+		if (lop == null)
+			return true;
+		switch (lop.kind) {
+		case CHASM_NEIGHBOR:
+		case GRASS:
+		case GRAVAS:
+		case MUD:
+			return true;
+		case LAVA:
+		case SHALLOW_WATER:
+		case TOMB:
+		case WATER:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(lop.kind);
 	}
 
 	void placeForges(LevelGenerator lg) {
@@ -531,31 +566,27 @@ public class LevelPlacement {
 					 * Now check that there's has an easily accessible neighbor
 					 * cell
 					 */
-					for (Direction d : Direction.OUTWARDS) {
+					for (Direction d : Direction.CARDINALS) {
 						final Coord neighborc = Coord.get(x, y).translate(d);
 						if (!DungeonUtility.inLevel(level.grid.map, neighborc))
 							continue;
 						final IMapCell neighborge = level.grid.map[neighborc.x][neighborc.y];
-						switch (neighborge.getTerrainKind()) {
-						case ALTAR:
-						case BARREL:
+						switch (neighborge.getMapCellKind()) {
 						case CHASM:
-						case CHEST:
-						case DOOR:
-						case FORGE:
-						case SHALLOW_WATER:
-						case STAIR_DOWN:
-						case STAIR_UP:
 						case WALL:
-						case WATER:
 							continue;
-						case EMPTY:
-						case GRASS:
-							final IMapCell.Wall novel = new Forge(fk);
-							level.grid.set(x, y, novel);
-							return true;
+						case FLOOR:
+							final Floor f = (Floor) neighborge;
+							if (f.hasAnyAttribute())
+								continue;
+							if (isAcceptableForgeNeighbor(f.getLiquidOrPlant())) {
+								final IMapCell.Wall novel = new Forge(fk);
+								level.grid.set(x, y, novel);
+								return true;
+							} else
+								continue;
 						}
-						throw Utils.newUnmatchedISE(neighborge.getTerrainKind());
+						throw Utils.newUnmatchedMapCellKind(neighborge);
 					}
 					continue;
 				default:
@@ -568,6 +599,24 @@ public class LevelPlacement {
 
 		Global.log(SquidTags.GENERATION, "Could not place " + fk + " after " + bound + "trials.", false);
 		return false;
+	}
+
+	private boolean isAcceptableForgeNeighbor(FloorTerrain lop) {
+		if (lop == null)
+			return true;
+		switch (lop.kind) {
+		case GRASS:
+		case GRAVAS:
+			return true;
+		case LAVA:
+		case CHASM_NEIGHBOR:
+		case MUD:
+		case SHALLOW_WATER:
+		case TOMB:
+		case WATER:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(lop.kind);
 	}
 
 	/**
@@ -619,7 +668,7 @@ public class LevelPlacement {
 				return false;
 			if (stack.getOnFloor() != null)
 				return false;
-			final StackTerrain lop = stack.getLiquidOrPlant();
+			final FloorTerrain lop = stack.getLiquidOrPlant();
 			if (lop != null) {
 				switch (lop.kind) {
 				case LAVA:
@@ -940,10 +989,10 @@ public class LevelPlacement {
 		nextTomb: while (0 < nbTombs) {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
 				final IMapCell.Floor s = (IMapCell.Floor) level.grid.map[c.x][c.y];
-				assert s.getStackTerrainKind() == Kind.GRASS;
+				assert s.getLiquidOrPlant() != null && s.getLiquidOrPlant().kind == Kind.GRASS;
 				/* 'true' or 'false' should not matter */
 				if (Utils.isAdjacent(tombs, c.x, c.y, true) == null) {
-					s.setStackTerrain(StackTerrain.TOMB);
+					s.setStackTerrain(FloorTerrain.TOMB);
 					tombs.add(c);
 					nbTombs--;
 					availables.remove(c);
@@ -1088,33 +1137,42 @@ public class LevelPlacement {
 	 */
 	private boolean placeItem(Coord c, Item item) {
 		final IMapCell[][] map = level.grid.map;
-		final IMapCell sge = map[c.x][c.y];
-		switch (sge.getTerrainKind()) {
-		case ALTAR:
-		case BARREL:
+		final IMapCell mc = map[c.x][c.y];
+		switch (mc.getMapCellKind()) {
 		case CHASM:
-		case CHEST:
-		case DOOR:
-		case FORGE:
-		case SHALLOW_WATER:
-		case STAIR_DOWN:
-		case STAIR_UP:
 		case WALL:
-		case WATER:
 			return false;
-		case EMPTY:
-		case GRASS:
-			final IMapCell.Floor floor = (IMapCell.Floor) sge;
-			if (floor.getOnFloor() == null) {
+		case FLOOR:
+			final Floor floor = (Floor) mc;
+			if (floor.getOnFloor() != null)
+				return false;
+			if (isAcceptableForItemPlacement(floor.getLiquidOrPlant())) {
 				floor.add(null, item, null);
 				level.grid.update(c.x, c.y);
 				Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c, false);
 				return true;
-			} else {
+			} else
 				return false;
-			}
 		}
-		throw Utils.newUnmatchedISE(sge.getTerrainKind());
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	private boolean isAcceptableForItemPlacement(FloorTerrain lop) {
+		if (lop == null)
+			return true;
+		switch (lop.kind) {
+		case GRASS:
+		case GRAVAS:
+		case CHASM_NEIGHBOR:
+		case MUD:
+			return true;
+		case LAVA:
+		case SHALLOW_WATER:
+		case TOMB:
+		case WATER:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(lop.kind);
 	}
 
 	/**

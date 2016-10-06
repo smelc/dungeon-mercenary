@@ -6,7 +6,7 @@ import java.util.Iterator;
 import com.hgames.shared.Game;
 import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.StackTerrain.Kind;
+import com.hgames.shared.gridelement.FloorTerrain.Kind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
@@ -77,14 +77,14 @@ public class StepEffect implements Serializable {
 			final Coord cnow = ae.toCoord();
 			if (player) {
 				final IMapCell.ChasmOrFloor now = (IMapCell.ChasmOrFloor) map[cnow.x][cnow.y];
-				final StackTerrain nlop = now.getLiquidOrPlant();
+				final FloorTerrain nlop = now.getLiquidOrPlant();
 				onShallowWaterBefore = nlop != null && nlop.kind == Kind.SHALLOW_WATER;
 				onWaterBefore = nlop != null && nlop.kind == Kind.WATER;
 				onRedCarpetBefore = level.isRedCarpet(cnow.x, cnow.y);
 			}
 		}
 
-		final StackTerrain lop = stack.getLiquidOrPlant();
+		final FloorTerrain lop = stack.getLiquidOrPlant();
 
 		if (lop == null)
 			return;
@@ -193,7 +193,7 @@ public class StepEffect implements Serializable {
 			}
 		}
 
-		final StackTerrain lop = stack.getLiquidOrPlant();
+		final FloorTerrain lop = stack.getLiquidOrPlant();
 
 		if (lop == null) {
 			if (player && !onRedCarpetBefore && level.isRedCarpet(cdest.x, cdest.y))
@@ -322,7 +322,7 @@ public class StepEffect implements Serializable {
 			switch (sge.getMapCellKind()) {
 			case FLOOR:
 				final IMapCell.Floor stack = (IMapCell.Floor) sge;
-				final StackTerrain st = stack.getLiquidOrPlant();
+				final FloorTerrain st = stack.getLiquidOrPlant();
 				if (st != null && st.kind == Kind.TOMB)
 					return true;
 				continue;

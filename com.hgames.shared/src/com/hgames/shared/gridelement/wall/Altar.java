@@ -97,11 +97,6 @@ public final class Altar extends IMapCell.Wall {
 	}
 
 	@Override
-	public AllTerrainKind getTerrainKind() {
-		return AllTerrainKind.ALTAR;
-	}
-
-	@Override
 	public String toString() {
 		return ak + " altar: " + (active ? "active" : "inactive");
 	}

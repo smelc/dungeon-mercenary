@@ -9,7 +9,7 @@ import java.util.List;
 import com.hgames.shared.Pair;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.StackTerrain;
+import com.hgames.shared.gridelement.FloorTerrain;
 
 /**
  * The colors within a level.
@@ -130,7 +130,7 @@ public interface ILevelColors<C> {
 		 * @param empty
 		 *            The foreground colors of empty, walkable cells.
 		 * @param grasses
-		 *            The colors of grasses (see {@link StackTerrain}).
+		 *            The colors of grasses (see {@link FloorTerrain}).
 		 * @param healths
 		 *            The colors for health bars.
 		 * @param deepWatersBG

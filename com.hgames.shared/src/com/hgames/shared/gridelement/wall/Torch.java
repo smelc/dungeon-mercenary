@@ -4,7 +4,6 @@ import com.hgames.shared.color.IColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.gridelement.IMapCell.Wall;
-import com.hgames.shared.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
 
@@ -80,11 +79,6 @@ public class Torch extends Wall {
 	@Override
 	public void increaseBloodSpatter() {
 		/* Nothing to do */
-	}
-
-	@Override
-	public AllTerrainKind getTerrainKind() {
-		return AllTerrainKind.WALL;
 	}
 
 }

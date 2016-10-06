@@ -13,7 +13,7 @@ import com.hgames.shared.color.IColorProvider;
  * 
  * @author smelC
  */
-public class StackTerrain implements IColorProvider, Serializable {
+public class FloorTerrain implements IColorProvider, Serializable {
 
 	public final Kind kind;
 
@@ -29,30 +29,30 @@ public class StackTerrain implements IColorProvider, Serializable {
 	 */
 	public final int i;
 
-	public static final StackTerrain CHASM_NEIGHBOR = new StackTerrain(Kind.CHASM_NEIGHBOR, 0);
+	public static final FloorTerrain CHASM_NEIGHBOR = new FloorTerrain(Kind.CHASM_NEIGHBOR, 0);
 
-	public static final StackTerrain[] GRASSES;
+	public static final FloorTerrain[] GRASSES;
 
-	public static final StackTerrain GRAVAS = new StackTerrain(Kind.GRAVAS, 0);
+	public static final FloorTerrain GRAVAS = new FloorTerrain(Kind.GRAVAS, 0);
 
-	public static final StackTerrain TOMB = new StackTerrain(Kind.TOMB, 0);
+	public static final FloorTerrain TOMB = new FloorTerrain(Kind.TOMB, 0);
 
-	public static final StackTerrain[] SHALLOW_WATERS = new StackTerrain[5];
-	public static final StackTerrain[] WATERS = new StackTerrain[SHALLOW_WATERS.length];
+	public static final FloorTerrain[] SHALLOW_WATERS = new FloorTerrain[5];
+	public static final FloorTerrain[] WATERS = new FloorTerrain[SHALLOW_WATERS.length];
 
 	private static final long serialVersionUID = -3727801529660622831L;
 
 	static {
-		GRASSES = new StackTerrain[10];
+		GRASSES = new FloorTerrain[10];
 		for (int i = 0; i < GRASSES.length; i++)
-			GRASSES[i] = new StackTerrain(Kind.GRASS, i);
+			GRASSES[i] = new FloorTerrain(Kind.GRASS, i);
 		for (int i = 0; i < SHALLOW_WATERS.length; i++)
-			SHALLOW_WATERS[i] = new StackTerrain(Kind.SHALLOW_WATER, i);
+			SHALLOW_WATERS[i] = new FloorTerrain(Kind.SHALLOW_WATER, i);
 		for (int i = 0; i < WATERS.length; i++)
-			WATERS[i] = new StackTerrain(Kind.WATER, i);
+			WATERS[i] = new FloorTerrain(Kind.WATER, i);
 	}
 
-	private StackTerrain(Kind kind, int i) {
+	private FloorTerrain(Kind kind, int i) {
 		this.kind = kind;
 		this.i = i;
 	}
@@ -84,6 +84,7 @@ public class StackTerrain implements IColorProvider, Serializable {
 		/** A tomb */
 		@SuppressWarnings("hiding") TOMB,
 		/** Deep water */
+		/* FIXME CH RENAME ME INTO DEEP_WATER */
 		WATER;
 	}
 

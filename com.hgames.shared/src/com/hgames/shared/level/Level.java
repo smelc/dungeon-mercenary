@@ -41,9 +41,10 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IKey;
 import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.gridelement.IMapCell.MapCellKind;
 import com.hgames.shared.gridelement.IMapCell.Wall;
-import com.hgames.shared.gridelement.StackTerrain;
+import com.hgames.shared.gridelement.FloorTerrain;
 import com.hgames.shared.gridelement.StepEffect;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Altar.AltarKind;
@@ -66,7 +67,6 @@ import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpBarrelMoveResolution;
-import com.hgames.shared.move.BumpClosedDoorMoveResolution;
 import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
 import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
@@ -394,8 +394,8 @@ public class Level<T> implements Serializable {
 					final IMapCell.Floor floor = (IMapCell.Floor) map[i][j];
 					if (floor.getFireStatus() != null)
 						firePerlinAffectedCells.add(coord);
-					final StackTerrain lop = floor.getLiquidOrPlant();
-					if (lop != null && lop.kind == StackTerrain.Kind.CHASM_NEIGHBOR)
+					final FloorTerrain lop = floor.getLiquidOrPlant();
+					if (lop != null && lop.kind == FloorTerrain.Kind.CHASM_NEIGHBOR)
 						backgroundColors[i][j] = chasmNeighborBG;
 					else
 						backgroundColors[i][j] = stable.getRandomElement(emptyBGColors);
@@ -829,7 +829,8 @@ public class Level<T> implements Serializable {
 
 			final boolean pullOrPush = !dash && moption != null && !moption.hasSpecial()
 					&& moption.pullOrPush;
-			final List<Coord> barrels = pullOrPush ? LevelUtils.pullOrPush(this, e, d) : null;
+			final List<Coord> barrels = pullOrPush ? LevelUtils.pullOrPush(game.getGlobal().pool, this, e, d)
+					: null;
 			if (pullOrPush && barrels == null) {
 				return new CannotMoveBarrelMoveResolution(pullOrPush);
 			} else
@@ -861,14 +862,24 @@ public class Level<T> implements Serializable {
 			if (done < 1) {
 				/* No dash */
 				if (walking == null) {
-					/* Can go if no closed door */
-					final IDoorStatus ds = stack.getDoorStatus();
-					if (ds.isDoor() && ds.requiresKey())
-						return new BumpClosedDoorMoveResolution();
-					if (stack.hasBarrel())
-						return new BumpBarrelMoveResolution(stack.getBarrelKind());
-					else
-						return new CanGoMoveResolution(stack.getOnFloor(), dest, false);
+					for (FloorAttribute fa : FloorAttribute.values()) {
+						switch (fa) {
+						case DOOR:
+							final IDoorStatus ds = stack.getDoorStatus();
+							if (ds.isDoor() && ds.requiresKey())
+								return ContentLessMoveResolution.BUMP_CLOSED_DOOR;
+							else
+								/* Not blocking */
+								continue;
+						case BARREL:
+							return new BumpBarrelMoveResolution(stack.getBarrelKind());
+						case ITEM:
+						case ON_FIRE:
+						case TRAP:
+							continue;
+						}
+					}
+					return new CanGoMoveResolution(stack.getOnFloor(), dest, false);
 				} else {
 					/* A regular attack */
 					return new BumpAnimateMoveResolution(walking);
@@ -930,11 +941,27 @@ public class Level<T> implements Serializable {
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
 			if (stack.getWalker() != null)
 				return MoveBlocker.OTHER;
-			final IDoorStatus ids = stack.getDoorStatus();
-			if (ids != null && ids.requiresKey())
-				return MoveBlocker.OTHER;
-			if (stack.getBarrelKind() != null && (moption == null || !moption.pullOrPush))
-				return MoveBlocker.OTHER;
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				switch (fa) {
+				case BARREL:
+					if (stack.hasAttribute(fa)) {
+						if (stack.getBarrelKind() != null && (moption == null || !moption.pullOrPush))
+							return MoveBlocker.OTHER;
+					}
+					continue;
+				case DOOR:
+					if (stack.hasAttribute(fa)) {
+						final IDoorStatus ids = stack.getDoorStatus();
+						if (ids.requiresKey())
+							return MoveBlocker.OTHER;
+					}
+					continue;
+				case ITEM:
+				case ON_FIRE:
+				case TRAP:
+					continue;
+				}
+			}
 			return MoveBlocker.NONE;
 		case WALL:
 			return MoveBlocker.OTHER;
@@ -1222,7 +1249,7 @@ public class Level<T> implements Serializable {
 					/* Cannot contain perlin sensitive data */
 					break;
 				case FLOOR:
-					final StackTerrain lop = ((IMapCell.Floor) map[mapx][mapy]).getLiquidOrPlant();
+					final FloorTerrain lop = ((IMapCell.Floor) map[mapx][mapy]).getLiquidOrPlant();
 					if (lop == null) {
 						/* Can be affected because of a nearby altar */
 						for (int i = 0; i < nbAAPC; i++) {
@@ -1252,8 +1279,8 @@ public class Level<T> implements Serializable {
 						case SHALLOW_WATER:
 						case WATER:
 							/* Perlin affected */
-							final boolean shallow = lop.kind == StackTerrain.Kind.SHALLOW_WATER;
-							if (lop.i < StackTerrain.WATERS.length) {
+							final boolean shallow = lop.kind == FloorTerrain.Kind.SHALLOW_WATER;
+							if (lop.i < FloorTerrain.WATERS.length) {
 								base = lcs.getWater(shallow, Layer.BG, lop.i);
 							} else {
 								Global.logIfDebug(Tags.RENDER,
@@ -1630,7 +1657,7 @@ public class Level<T> implements Serializable {
 					result[x][y] = new IMapCell.Floor(IDoorStatus.Impl.NO_DOOR);
 					continue;
 				case GRASS:
-					result[x][y] = new IMapCell.Floor(StackTerrain.GRASSES[0]);
+					result[x][y] = new IMapCell.Floor(FloorTerrain.GRASSES[0]);
 					continue;
 				case STAIR_UP:
 				case STAIR_DOWN:
@@ -1642,17 +1669,18 @@ public class Level<T> implements Serializable {
 						sk = depth == MAX_DEPTH ? StairKind.ESCAPE : StairKind.DOWN;
 					} else
 						sk = null;
-					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextInt(szwc)) : new Stair(sk);
+					final IMapCell.Wall w = sk == null ? new VanillaWall(detail.nextInt(szwc))
+							: new Stair(sk);
 					result[x][y] = w;
 					if (w.isAdjacentTo(rawMap, x, y, config, rmss))
 						wallsEligibleForTorches.add(w);
 					continue;
 				}
 				case SHALLOW_WATER:
-					result[x][y] = new IMapCell.Floor(detail.getRandomElement(StackTerrain.SHALLOW_WATERS));
+					result[x][y] = new IMapCell.Floor(detail.getRandomElement(FloorTerrain.SHALLOW_WATERS));
 					continue;
 				case WATER:
-					result[x][y] = new IMapCell.Floor(detail.getRandomElement(StackTerrain.WATERS));
+					result[x][y] = new IMapCell.Floor(detail.getRandomElement(FloorTerrain.WATERS));
 					continue;
 				}
 				throw Utils.newUnmatchedISE(rms);
@@ -1693,7 +1721,7 @@ public class Level<T> implements Serializable {
 						case FLOOR:
 							final IMapCell.Floor floor = (IMapCell.Floor) mc;
 							floor.setDoorStatus(IDoorStatus.Impl.NO_DOOR);
-							floor.setStackTerrain(StackTerrain.CHASM_NEIGHBOR);
+							floor.setStackTerrain(FloorTerrain.CHASM_NEIGHBOR);
 							/* Update accordingly */
 							rawMap[x][y] = empty;
 							continue;

@@ -1,11 +1,13 @@
 package com.hgames.shared.pool;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.PriorityQueue;
 
 import com.hgames.shared.Utils.CoordAndDistance;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.scheduling.Scheduler;
 
 import squidpony.squidmath.Coord;
@@ -23,6 +25,8 @@ public interface HPool {
 
 	public HashSet<IAnimate> obtainSAE();
 
+	public EnumSet<FloorAttribute> obtainSFA();
+
 	public PriorityQueue<CoordAndDistance> obtainPQCAD();
 
 	public Scheduler.Bucket obtainSchedulerBucket();
@@ -34,6 +38,8 @@ public interface HPool {
 	public void freeSC(HashSet<Coord> o);
 
 	public void freeSAE(HashSet<IAnimate> o);
+
+	public void freeSFA(EnumSet<FloorAttribute> o);
 
 	public void freePQCAD(PriorityQueue<CoordAndDistance> o);
 

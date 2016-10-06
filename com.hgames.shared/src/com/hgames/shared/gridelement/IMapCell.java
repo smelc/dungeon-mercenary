@@ -80,11 +80,7 @@ public interface IMapCell extends Serializable {
 	 */
 	public void increaseBloodSpatter();
 
-	/**
-	 * Prefer {@link #getTerrainKind()} if you don't need {@link StackTerrain}
-	 * 's content.
-	 */
-	public StackTerrain getLiquidOrPlant();
+	public FloorTerrain getLiquidOrPlant();
 
 	/**
 	 * @return Why this element triggers telepathy, if it does. This method
@@ -94,7 +90,7 @@ public interface IMapCell extends Serializable {
 
 	public MapCellKind getMapCellKind();
 
-	public AllTerrainKind getTerrainKind();
+	public boolean isDeepWater();
 
 	/**
 	 * @author smelC
@@ -194,6 +190,36 @@ public interface IMapCell extends Serializable {
 			}
 			return false;
 		}
+
+		@Override
+		public final boolean isDeepWater() {
+			switch (getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				return false;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) this;
+				final FloorTerrain lop = floor.getLiquidOrPlant();
+				if (lop == null)
+					return false;
+				else {
+					switch (lop.kind) {
+					case CHASM_NEIGHBOR:
+					case GRASS:
+					case GRAVAS:
+					case LAVA:
+					case MUD:
+					case SHALLOW_WATER:
+					case TOMB:
+						return false;
+					case WATER:
+						return true;
+					}
+					throw Utils.newUnmatchedISE(lop.kind);
+				}
+			}
+			throw Utils.newUnmatchedISE(getMapCellKind());
+		}
 	}
 
 	/**
@@ -255,16 +281,28 @@ public interface IMapCell extends Serializable {
 		/** Whether this is a door. */
 		protected IDoorStatus doorStatus;
 
+		/**
+		 * When this is implemented, do not forget to make a barrel explode when
+		 * on a cell on fire.
+		 */
 		protected /* @Nullable */ FireStatus fireStatus;
 
 		protected /* @Nullable */ItemOrTrap onFloor;
 		protected /* @Nullable */IAnimate below;
 
-		private /* @Nullable */StackTerrain lop;
+		private /* @Nullable */FloorTerrain lop;
 
 		protected /* @Nullable */ BarrelKind barrelKind;
 
 		protected int bloodSpatter = 0;
+
+		/*
+		 * If this enum is extended, all callers of 'hasAnyAttribute' should be
+		 * checked.
+		 */
+		public static enum FloorAttribute {
+			DOOR, ON_FIRE, BARREL, ITEM, TRAP
+		}
 
 		private static final long serialVersionUID = 1000071855593756546L;
 
@@ -279,7 +317,7 @@ public interface IMapCell extends Serializable {
 		 * An instance with some liquid, that hasn't been seen by any team, and
 		 * isn't a door.
 		 */
-		public Floor(StackTerrain lop) {
+		public Floor(FloorTerrain lop) {
 			this(null, null, null, lop, IDoorStatus.Impl.NO_DOOR, null);
 		}
 
@@ -293,7 +331,7 @@ public interface IMapCell extends Serializable {
 		 *            The liquid/plant filling this cell.
 		 */
 		private Floor(/* @Nullable */IAnimate walking, /* @Nullable */ ItemOrTrap onFloor,
-				/* @Nullable */IAnimate below, /* @Nullable */StackTerrain lop, IDoorStatus ids,
+				/* @Nullable */IAnimate below, /* @Nullable */FloorTerrain lop, IDoorStatus ids,
 				/* @Nullable */ FireStatus fs) {
 			super(walking);
 			this.doorStatus = ids;
@@ -323,6 +361,39 @@ public interface IMapCell extends Serializable {
 			return below;
 		}
 
+		public void addAttributes(EnumSet<FloorAttribute> s) {
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (hasAttribute(fa))
+					s.add(fa);
+			}
+		}
+
+		/**
+		 * <b>To use within a loop on {@code FloorAttribute#getValues()}.</b>
+		 */
+		public boolean hasAttribute(FloorAttribute attr) {
+			switch (attr) {
+			case BARREL:
+				return barrelKind != null;
+			case DOOR:
+				return doorStatus != null && doorStatus.isDoor();
+			case ITEM:
+				return onFloor != null && onFloor.isItem();
+			case ON_FIRE:
+				return fireStatus != null;
+			case TRAP:
+				return onFloor != null && onFloor.isTrap();
+			}
+			throw Utils.newUnmatchedISE(attr);
+		}
+
+		public boolean hasAnyAttribute() {
+			for (FloorAttribute fa : FloorAttribute.values())
+				if (hasAttribute(fa))
+					return true;
+			return false;
+		}
+
 		@Override
 		public/* @Nullable */IGuardable getGuardable() {
 			return below == null ? null : /* a corpse */ below.toIGuardable();
@@ -345,38 +416,27 @@ public interface IMapCell extends Serializable {
 					/* A corpse alreay */
 					return false;
 			} else {
-				if (fireStatus != null)
-					return false;
-				if (barrelKind != null)
-					/* Redundant with below. Harmless. */
-					return false;
 				if (getWalker() != null)
-					return false;
-				if (getOnFloor() != null)
 					return false;
 			}
 
-			switch (getTerrainKind()) {
-			case CHASM:
-			case WALL:
-			case ALTAR:
-			case CHEST:
-			case FORGE:
-			case STAIR_DOWN:
-			case STAIR_UP:
-				assert false;
-				return false;
-			case BARREL:
-				return false;
-			case DOOR:
-			case EMPTY:
-			case GRASS:
-			case SHALLOW_WATER:
-				return !waterborn;
-			case WATER:
-				return waterborn;
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (hasAttribute(fa)) {
+					switch (fa) {
+					case BARREL:
+					case DOOR:
+					case TRAP:
+						/* (TRAP) */
+						return false;
+					case ITEM:
+					case ON_FIRE:
+						continue;
+					}
+					throw Utils.newUnmatchedISE(fa);
+				}
 			}
-			throw Utils.newUnmatchedISE(getTerrainKind());
+
+			return true;
 		}
 
 		public void add(IAnimate walker, ItemOrTrap onFloor, IAnimate below) {
@@ -438,9 +498,9 @@ public interface IMapCell extends Serializable {
 
 		@Override
 		public void stepedOn() {
-			if (lop != null && lop.kind == StackTerrain.Kind.GRASS
-					&& lop.i != StackTerrain.GRASSES.length - 1)
-				lop = StackTerrain.GRASSES[lop.i + 1];
+			if (lop != null && lop.kind == FloorTerrain.Kind.GRASS
+					&& lop.i != FloorTerrain.GRASSES.length - 1)
+				lop = FloorTerrain.GRASSES[lop.i + 1];
 		}
 
 		public void setDoorStatus(IDoorStatus ids) {
@@ -455,7 +515,7 @@ public interface IMapCell extends Serializable {
 			return doorStatus;
 		}
 
-		public void setStackTerrain(StackTerrain st) {
+		public void setStackTerrain(FloorTerrain st) {
 			this.lop = st;
 		}
 
@@ -476,7 +536,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public /* @Nullable */StackTerrain getLiquidOrPlant() {
+		public /* @Nullable */FloorTerrain getLiquidOrPlant() {
 			return lop;
 		}
 
@@ -493,10 +553,6 @@ public interface IMapCell extends Serializable {
 					return TelepathyTrigger.RUNIC;
 			}
 			return null;
-		}
-
-		public StackTerrain.Kind getStackTerrainKind() {
-			return lop == null ? null : lop.kind;
 		}
 
 		/**
@@ -621,41 +677,6 @@ public interface IMapCell extends Serializable {
 			return IMapCell.MapCellKind.FLOOR;
 		}
 
-		/* Must be coherent with LevelUtils::acceptsBarrel */
-		@Override
-		public AllTerrainKind getTerrainKind() {
-			if (lop == null) {
-				if (doorStatus.isDoor())
-					return AllTerrainKind.DOOR;
-				else if (barrelKind != null)
-					return AllTerrainKind.BARREL;
-				else
-					return AllTerrainKind.EMPTY;
-			} else {
-				switch (lop.kind) {
-				/*
-				 * If there's grass, we can forget it if there's a barrel on
-				 * top. In particular, fire doesn't affect grass on a grass cell
-				 * with a barrel.
-				 */
-				case GRASS:
-					/* Those behave like empty, except for the symbol: */
-				case CHASM_NEIGHBOR:
-				case GRAVAS:
-				case TOMB:
-					return barrelKind == null ? AllTerrainKind.EMPTY : AllTerrainKind.BARREL;
-				case LAVA:
-				case MUD:
-					throw Utils.newImplementMeISE();
-				case SHALLOW_WATER:
-					return AllTerrainKind.SHALLOW_WATER;
-				case WATER:
-					return AllTerrainKind.WATER;
-				}
-				throw Utils.newUnmatchedISE(lop.kind);
-			}
-		}
-
 		protected int getNbElements() {
 			int result = 0;
 			if (walker != null)
@@ -688,7 +709,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public final /* @Nullable */ StackTerrain getLiquidOrPlant() {
+		public final /* @Nullable */ FloorTerrain getLiquidOrPlant() {
 			return null;
 		}
 
@@ -785,7 +806,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public StackTerrain getLiquidOrPlant() {
+		public FloorTerrain getLiquidOrPlant() {
 			return null;
 		}
 
@@ -797,11 +818,6 @@ public interface IMapCell extends Serializable {
 		@Override
 		public IMapCell.MapCellKind getMapCellKind() {
 			return IMapCell.MapCellKind.CHASM;
-		}
-
-		@Override
-		public AllTerrainKind getTerrainKind() {
-			return AllTerrainKind.CHASM;
 		}
 
 		@Override

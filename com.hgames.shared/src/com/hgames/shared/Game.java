@@ -19,7 +19,7 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.gridelement.IMapCell.AllTerrainKind;
+import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.gridelement.IMapCell.MapCellKind;
 import com.hgames.shared.gridelement.IMapCell.Wall;
 import com.hgames.shared.item.IWeapon.WeaponKind;
@@ -428,7 +428,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 						break loop;
 					}
 					final IMapCell destSGE = current.grid.map[barrelDest.x][barrelDest.y];
-					if (!LevelUtils.acceptsBarrel(destSGE)) {
+					if (!LevelUtils.acceptsBarrel(global.pool, destSGE)) {
 						Global.log(Tags.GAME,
 								"Barrel destination is invalid (2): " + barrelDest.x + "," + barrelDest.y,
 								true);
@@ -441,8 +441,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				}
 			case CHASM:
 			case WALL:
-				Global.log(Tags.GAME, "Unexpectedly seeing a " + sge.getMapCellKind() + " in a list of barrels",
-						true);
+				Global.log(Tags.GAME,
+						"Unexpectedly seeing a " + sge.getMapCellKind() + " in a list of barrels", true);
 				break loop;
 			}
 			throw Utils.newUnmatchedISE(sge.getMapCellKind());
@@ -854,7 +854,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 					/* Stop here */
 					continue;
 				final IMapCell.Floor stack = (IMapCell.Floor) sge;
-				if (stack.getTerrainKind() == AllTerrainKind.DOOR) {
+				if (stack.hasAttribute(FloorAttribute.DOOR)) {
 					list.add(new InRightPartElement.DoorRPE(stack,
 							colorCenter.toIColor(current.getBackgroundColor(c.x, c.y))));
 					continue;

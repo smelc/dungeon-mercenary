@@ -110,9 +110,4 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 	public void increaseBloodSpatter() {
 		/* Nothing to do */
 	}
-
-	@Override
-	public AllTerrainKind getTerrainKind() {
-		return AllTerrainKind.CHEST;
-	}
 }

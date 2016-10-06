@@ -85,12 +85,6 @@ public final class ItemOnRack extends IMapCell.Wall {
 		/* Nothing to do */
 	}
 
-	@Override
-	public AllTerrainKind getTerrainKind() {
-		/* FIXME CH Check ME */
-		return AllTerrainKind.WALL;
-	}
-
 	static /* @Nullable */ TelepathyTrigger telepathyTrigger(Item item) {
 		if (item == null || !item.eligibleToReceiveRunics())
 			return null;

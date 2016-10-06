@@ -11,7 +11,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.StackTerrain;
+import com.hgames.shared.gridelement.FloorTerrain;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.VanillaWall;
@@ -334,7 +334,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return getForgeFG((Forge) icp.toIColorProvider());
 			}
 			case LIQUID_OR_PLANT: {
-				final StackTerrain lop = (StackTerrain) icp.toIColorProvider();
+				final FloorTerrain lop = (FloorTerrain) icp.toIColorProvider();
 				switch (lop.kind) {
 				case CHASM_NEIGHBOR:
 					return getWhite();

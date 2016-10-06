@@ -1,7 +1,7 @@
 package com.hgames.shared.color;
 
+import com.hgames.shared.gridelement.FloorTerrain;
 import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.StackTerrain;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.item.Bomb;
@@ -49,7 +49,7 @@ public interface IColorProvider {
 		COMBINED,
 		/** The kind identifying {@link Forge}. */
 		FORGE,
-		/** The kind identifying {@link StackTerrain}. */
+		/** The kind identifying {@link FloorTerrain}. */
 		LIQUID_OR_PLANT,
 		/** The kind identifying {@code FireColorProvider}. */
 		FIRE,
