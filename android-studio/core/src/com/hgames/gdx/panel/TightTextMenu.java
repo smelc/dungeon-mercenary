@@ -375,11 +375,6 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalButtonsMenu
 		Gdx.graphics.requestRendering();
 	}
 
-	@Override
-	protected boolean canBeShortcut(char c) {
-		return Character.isLetter(c);
-	}
-
 	protected int getAlignment(int buttonIdx) {
 		if (alignments == null)
 			return Align.center;

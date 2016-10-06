@@ -99,7 +99,7 @@ public class SkeletalButtonsMenu<T> {
 	public boolean verticalMenu = true;
 
 	/** The inverse of {@link #shortcuts} BUT values aren't lowercase. */
-	protected /* @Nullable */ Map<Integer, Character> stuctrohs;
+	private /* @Nullable */ Map<Integer, Character> stuctrohs;
 
 	protected List<IColoredString<T>> buttons;
 

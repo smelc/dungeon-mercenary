@@ -15,6 +15,7 @@ public final class BarrelOnFloor implements IFloorFeature, Serializable {
 	private static final long serialVersionUID = 8128360701664076698L;
 
 	public BarrelOnFloor(BarrelKind bk) {
+		assert bk != null;
 		this.bk = bk;
 	}
 

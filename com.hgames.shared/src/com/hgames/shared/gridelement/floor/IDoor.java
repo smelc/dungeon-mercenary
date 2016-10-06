@@ -31,7 +31,7 @@ public interface IDoor extends IFloorFeature, Serializable {
 		private static final long serialVersionUID = 65495082344477697L;
 
 		public Impl(/* @Nullable */ IKey required) {
-			this.required = null;
+			this.required = required;
 		}
 
 		@Override

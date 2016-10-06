@@ -16,10 +16,9 @@ import com.hgames.shared.gridelement.BarrelAboutToBlow;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor;
-import com.hgames.shared.gridelement.IMapCell.MapCellKind;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.shared.gridelement.IMapCell.MapCellKind;
 import com.hgames.shared.gridelement.floor.BombOrBarrel;
-import com.hgames.shared.gridelement.floor.IDoor;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.BombSolver;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -343,7 +342,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 			 * The barrel is blown up, but doesn't trigger an explosion of its
 			 * own
 			 */
-			stack.setBarrelKind(null);
+			stack.removeBarrel();
 			return;
 		}
 		throw Utils.newUnmatchedISE(bk);

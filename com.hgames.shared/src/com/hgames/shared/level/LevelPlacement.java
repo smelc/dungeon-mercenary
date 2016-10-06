@@ -415,6 +415,7 @@ public class LevelPlacement {
 	 */
 	private boolean placeBarrelsIn(GeneratedMap gmap, Rectangle room, int howMany, BarrelKind bk, boolean dry,
 			Coord[] corners_) {
+		assert bk != null;
 		final Coord[] corners = Rectangle.Utils.getAll4Corners(room, corners_);
 		assert 4 <= corners.length;
 		for (int i = 0; i < 4; i++) {
@@ -464,6 +465,7 @@ public class LevelPlacement {
 
 	private boolean placeBarrelsAround(GeneratedMap gmap, Coord walkable, int howMany, BarrelKind bk,
 			boolean dry) {
+		assert bk != null;
 		if (level.waterPerlinAffectedCells == null) {
 			if (Global.DEBUG)
 				Global.errLog(SquidTags.GENERATION, "Perlin cells must be set before calling 'placeBarrels'");
@@ -483,14 +485,17 @@ public class LevelPlacement {
 		int dir = 0;
 		while (placeds < howMany && dir < BUFFER.length) {
 			final Direction d = BUFFER[dir];
-			placeds += placeBarrelAt(walkable.translate(d), bk, dry) ? 1 : 0;
+			placeds += placeBarrelAt(gmap, walkable.translate(d), bk, dry) ? 1 : 0;
 			dir++;
 		}
 		return placeds == howMany;
 	}
 
-	private boolean placeBarrelAt(Coord c, BarrelKind bk, boolean dry) {
+	private boolean placeBarrelAt(GeneratedMap gmap, Coord c, BarrelKind bk, boolean dry) {
+		assert bk != null;
 		if (!DungeonUtility.inLevel(level.grid.map, c))
+			return false;
+		if (gmap.pathBetweenStairs.contains(c))
 			return false;
 		final IMapCell sge = level.grid.map[c.x][c.y];
 		switch (sge.getMapCellKind()) {

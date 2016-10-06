@@ -519,6 +519,7 @@ public interface IMapCell extends Serializable {
 
 		public void setDoorStatus(IDoor ids) {
 			if (feature != null) {
+				/* Check there's no conflict */
 				switch (feature.getFloorFeatureKind()) {
 				case BARREL:
 					Global.errLog(Tags.GAME,
@@ -527,6 +528,7 @@ public interface IMapCell extends Serializable {
 				case DOOR:
 					break;
 				}
+				/* Continue intended */
 			}
 			this.feature = ids;
 		}
@@ -619,12 +621,13 @@ public interface IMapCell extends Serializable {
 		}
 
 		public void setBarrelKind(BarrelKind bk) {
+			assert bk != null;
 			if (feature == null)
-				this.feature = new BarrelOnFloor(bk);
+				this.feature = bk == null ? null : new BarrelOnFloor(bk);
 			else {
 				switch (feature.getFloorFeatureKind()) {
 				case BARREL:
-					this.feature = new BarrelOnFloor(bk);
+					this.feature = bk == null ? null : new BarrelOnFloor(bk);
 					return;
 				case DOOR:
 					Global.errLog(Tags.GAME,
