@@ -74,6 +74,7 @@ import com.hgames.shared.move.CannotMoveBarrelMoveResolution;
 import com.hgames.shared.move.ContentLessMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.move.MoveOption;
+import com.hgames.shared.pool.HPool;
 import com.hgames.shared.team.Team;
 
 import squidpony.SquidTags;
@@ -185,7 +186,7 @@ public class Level<T> implements Serializable {
 
 	/**
 	 * Computed by
-	 * {@link #createNewMonsterLessGrid(RNG, RNG, IGridConfiguration, GeneratedMap, double)}
+	 * {@link #createNewMonsterLessGrid(HPool, RNG, RNG, IGridConfiguration, GeneratedMap, double)}
 	 */
 	protected transient Set<Coord> waterPerlinAffectedCells = new HashSet<Coord>(32);
 
@@ -266,7 +267,8 @@ public class Level<T> implements Serializable {
 
 		this.rawMap = gmap.rawMap;
 
-		this.grid = createNewMonsterLessGrid(stable, detail, config, gmap, lg.getTorchDistribution(depth));
+		this.grid = createNewMonsterLessGrid(levelInput.global.pool, stable, detail, config, gmap,
+				lg.getTorchDistribution(depth));
 
 		this.stepEffect = new StepEffect(this);
 
@@ -1623,15 +1625,15 @@ public class Level<T> implements Serializable {
 	 * @param gmap
 	 * @return A {@link Grid} corresponding to {@link #rawMap}.
 	 */
-	protected Grid createNewMonsterLessGrid(RNG rng, RNG detail, IGridConfiguration config, GeneratedMap gmap,
-			double torchDistribution) {
+	protected Grid createNewMonsterLessGrid(HPool pool, RNG rng, RNG detail, IGridConfiguration config,
+			GeneratedMap gmap, double torchDistribution) {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 
 		final IMapCell[][] result = new IMapCell[width][height];
 		final int szwc = colorCenter.getLevelColors().getWalls(Layer.FG).size();
 
-		final List<IMapCell.Wall> wallsEligibleForTorches = new ArrayList<>(width * 4);
+		final ArrayList<Coord> wallsEligibleForTorches = pool.obtainALC();
 
 		final EnumSet<RawMapSymbol> rmss = EnumSet.noneOf(RawMapSymbol.class);
 		rmss.add(RawMapSymbol.EMPTY);
@@ -1674,7 +1676,7 @@ public class Level<T> implements Serializable {
 							: new Stair(sk);
 					result[x][y] = w;
 					if (w.isAdjacentTo(rawMap, x, y, config, rmss))
-						wallsEligibleForTorches.add(w);
+						wallsEligibleForTorches.add(Coord.get(x, y));
 					continue;
 				}
 				case SHALLOW_WATER:
@@ -1693,8 +1695,6 @@ public class Level<T> implements Serializable {
 
 			/* A buffer shared between loop rolls */
 			List<Coord> border = null;
-
-			final char empty = config.getEmpty();
 
 			final List<Zone> gchasms = gmap.getChasms();
 			final int nbc = gchasms.size();
@@ -1733,12 +1733,11 @@ public class Level<T> implements Serializable {
 		/* Place torches now */
 		double nbTorchs = wallsEligibleForTorches.size() * torchDistribution;
 
-		while (0 < nbTorchs)
-
-		{
+		while (0 < nbTorchs) {
 			nbTorchs--;
 
-			final IMapCell.Wall w = rng.getRandomElement(wallsEligibleForTorches);
+			final Coord cw = rng.getRandomElement(wallsEligibleForTorches);
+			final IMapCell.Wall w = (IMapCell.Wall) result[cw.x][cw.y];
 			switch (w.getWallKind()) {
 			case ALTAR:
 			case CHEST:
@@ -1748,13 +1747,13 @@ public class Level<T> implements Serializable {
 			case TORCH:
 				continue;
 			case VANILLA:
-				final IMapCell torch = new Torch(true);
-				Global.errLog(SquidTags.GENERATION, "Not placing a Torch. FIXME.");
-				// grid.set(x, y, torch);
+				result[cw.x][cw.y] = new Torch(true);
 				continue;
 			}
 			throw Utils.newUnmatchedISE(w.getWallKind());
 		}
+
+		pool.freeALC(wallsEligibleForTorches);
 
 		final Grid res = new Grid(colorCenter, detail, result, config, torchesRadius);
 		return res;
