@@ -2,7 +2,7 @@ package com.hgames.shared.gridelement.wall;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.gridelement.IMapCell;
@@ -56,12 +56,12 @@ public final class Forge extends IMapCell.Wall {
 	}
 
 	@Override
-	public IColorProvider.Kind getColorProviderKind() {
-		return IColorProvider.Kind.FORGE;
+	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+		return IFGColorProvider.FGColorProviderKind.FORGE;
 	}
 
 	@Override
-	public IColorProvider getFGColorProvider(Item phantom) {
+	public IFGColorProvider getFGColorProvider(Item phantom) {
 		return this;
 	}
 
@@ -81,7 +81,7 @@ public final class Forge extends IMapCell.Wall {
 	}
 
 	@Override
-	public Object toIColorProvider() {
+	public Object toFGColorProvider() {
 		return this;
 	}
 

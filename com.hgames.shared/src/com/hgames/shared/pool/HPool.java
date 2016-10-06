@@ -21,6 +21,8 @@ public interface HPool {
 
 	public ArrayList<Coord> obtainALC();
 
+	public ArrayList<IAnimate> obtainALA();
+
 	public HashSet<Coord> obtainSC();
 
 	public HashSet<IAnimate> obtainSAE();
@@ -34,6 +36,8 @@ public interface HPool {
 	public void freeCnD(CoordAndDistance o);
 
 	public void freeALC(ArrayList<Coord> o);
+
+	public void freeALA(ArrayList<IAnimate> o);
 
 	public void freeSC(HashSet<Coord> o);
 

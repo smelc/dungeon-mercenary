@@ -13,11 +13,10 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.shared.gridelement.FloorTerrain;
+import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.gridelement.wall.VanillaWall;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.DestroyKind;
@@ -68,7 +67,7 @@ public class Grid implements Serializable {
 	/**
 	 * The resistance to light map, to compute the FOV. This map MUST be updated
 	 * when {@link #map} is. It is very likely that you should update this map
-	 * using {@link #computeLightResistance(IMapCell, int)}.
+	 * using {@link #computeLightResistance(IGridConfiguration, IMapCell, int)}.
 	 * 
 	 * <p>
 	 * Blockers have 1.0, transparency is 0.0.
@@ -158,7 +157,7 @@ public class Grid implements Serializable {
 						binaryResistanceMap[x][y] = 0.0;
 					break;
 				}
-				lightResistanceMap[x][y] = computeLightResistance(mc, staticLighting[x][y]);
+				lightResistanceMap[x][y] = computeLightResistance(config, mc, staticLighting[x][y]);
 				aStarSearchMap[x][y] = initAStarSearchCell(mc);
 			}
 		}
@@ -225,7 +224,7 @@ public class Grid implements Serializable {
 	public void update(int x, int y) {
 		final IMapCell mc = map[x][y];
 		binaryResistanceMap[x][y] = initBinaryResistance(mc);
-		lightResistanceMap[x][y] = computeLightResistance(mc, staticLighting[x][y]);
+		lightResistanceMap[x][y] = computeLightResistance(config, mc, staticLighting[x][y]);
 		aStarSearchMap[x][y] = initAStarSearchCell(mc);
 	}
 
@@ -287,12 +286,12 @@ public class Grid implements Serializable {
 		dest.addWalker(srcWalker);
 
 		/* Update data according to change */
-		lightResistanceMap[xsrc][ysrc] = computeLightResistance(src, staticLighting[xsrc][ysrc]);
+		lightResistanceMap[xsrc][ysrc] = computeLightResistance(config, src, staticLighting[xsrc][ysrc]);
 
 		ge.setXY(xdest, ydest);
 
 		/* Update data according to change */
-		lightResistanceMap[xdest][ydest] = computeLightResistance(dest, staticLighting[xdest][ydest]);
+		lightResistanceMap[xdest][ydest] = computeLightResistance(config, dest, staticLighting[xdest][ydest]);
 
 		return true;
 	}
@@ -324,24 +323,49 @@ public class Grid implements Serializable {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	public void destroy(DestroyKind what, int x, int y) {
+	/**
+	 * @return Whether it was done. It must be true, otherwise you're screwing
+	 *         up.
+	 */
+	public boolean destroy(DestroyKind what, int x, int y) {
 		assert DungeonUtility.inLevel(map, x, y);
 		final IMapCell now = map[x][y];
 		switch (what) {
 		case DOOR:
-			final IMapCell.Floor now_ = (IMapCell.Floor) now;
-			final IDoorStatus ids = now_.getDoorStatus();
-			assert ids.isDoor();
-			now_.setDoorStatus(IDoorStatus.Impl.NO_DOOR);
-			/* To recompute stuff */
-			update(x, y);
-			if (doors != null)
-				doors.remove(Coord.get(x, y));
-			return;
+			switch (now.getMapCellKind()) {
+			case FLOOR:
+				final IMapCell.Floor now_ = (IMapCell.Floor) now;
+				if (now_.hasAttribute(FloorAttribute.DOOR)) {
+					now_.removeDoor();
+					/* To recompute stuff */
+					update(x, y);
+					if (doors != null)
+						doors.remove(Coord.get(x, y));
+					return true;
+				} else {
+					Global.errLog(Tags.GAME, "Supposed to destroy a door but cell has none.");
+					return false;
+				}
+			case CHASM:
+			case WALL:
+				Global.errLog(Tags.GAME, "Supposed to destroy a door but found a non-floor cell: "
+						+ now.getMapCellKind() + ". Not doing it.");
+				return false;
+			}
+			throw Utils.newUnmatchedMapCellKind(now);
 		case WALL:
-			/* Create a fresh cell */
-			set(x, y, new IMapCell.Floor(FloorTerrain.GRAVAS));
-			return;
+			switch (now.getMapCellKind()) {
+			case CHASM:
+			case FLOOR:
+				Global.errLog(Tags.GAME, "Supposed to destroy a wall but found a non-wall cell: "
+						+ now.getMapCellKind() + ". Not doing it.");
+				return false;
+			case WALL:
+				/* Create a fresh cell */
+				set(x, y, new IMapCell.Floor(FloorTerrain.GRAVAS));
+				return true;
+			}
+			throw Utils.newUnmatchedMapCellKind(now);
 		}
 		throw Utils.newUnmatchedISE(what);
 	}
@@ -431,21 +455,23 @@ public class Grid implements Serializable {
 	 *            The number of torches that lit {@code nbTorches}. 0 if
 	 *            unavailable.
 	 */
-	static double computeLightResistance(IMapCell mc, int nbTorches) {
+	static double computeLightResistance(IGridConfiguration config, IMapCell mc, int nbTorches) {
+		/* This calculation is a key part of the vision of players. */
+		double base = config.getDefaultLightResistance() - (nbTorches * 0.3);
 		switch (mc.getMapCellKind()) {
 		case CHASM:
-			return 0.0;
+			return Math.max(0, base);
 		case FLOOR:
 			final Floor f = (Floor) mc;
-			float result = 0.0f;
+			double result = base;
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				if (f.hasAttribute(fa)) {
 					switch (fa) {
 					case BARREL:
-						result += 0.5f;
+						result += 0.5;
 						continue;
 					case DOOR:
-						result += 0.95f;
+						result += 0.95;
 						continue;
 					case ITEM:
 					case ON_FIRE:
@@ -455,8 +481,7 @@ public class Grid implements Serializable {
 					throw Utils.newUnmatchedISE(fa);
 				}
 			}
-			/* This calculation is a key part of the vision of players. */
-			return Math.max(0, result - (nbTorches * 0.3));
+			return Math.max(0, result);
 		case WALL:
 			return 1.0;
 		}

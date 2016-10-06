@@ -21,7 +21,7 @@ import com.hgames.shared.attack.LightningSolver.LightningTrigger;
 import com.hgames.shared.attack.SpellBook.WizardLevel;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.Barrel;
+import com.hgames.shared.gridelement.BarrelAboutToBlow;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.gridelement.IMapCell;
@@ -242,7 +242,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 							final BarrelKind bk = getBarrelKind(sge);
 							if (bk != null) {
 								scheduler.execute(new BombOrBarrelEvent<T>(game, (Level<T>) level,
-										new Barrel(covered.c, bk)));
+										new BarrelAboutToBlow(covered.c, bk)));
 								done |= true;
 							}
 						}

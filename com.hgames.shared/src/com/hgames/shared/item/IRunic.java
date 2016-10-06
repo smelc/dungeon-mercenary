@@ -7,7 +7,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.messages.IMessages;
 
@@ -291,8 +291,8 @@ public interface IRunic extends Item {
 		}
 
 		@Override
-		public final IColorProvider.Kind getColorProviderKind() {
-			return IColorProvider.Kind.RUNIC;
+		public final IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+			return IFGColorProvider.FGColorProviderKind.RUNIC;
 		}
 
 		@Override

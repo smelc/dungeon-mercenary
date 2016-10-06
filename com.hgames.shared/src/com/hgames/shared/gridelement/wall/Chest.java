@@ -2,7 +2,7 @@ package com.hgames.shared.gridelement.wall;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.ChestColorProvider;
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.gridelement.IMapCell;
@@ -67,18 +67,18 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 	}
 
 	@Override
-	public IColorProvider.Kind getColorProviderKind() {
-		return IColorProvider.Kind.CHEST;
+	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+		return IFGColorProvider.FGColorProviderKind.CHEST;
 	}
 
 	@Override
-	public IColorProvider toIColorProvider() {
+	public IFGColorProvider toFGColorProvider() {
 		return openedByPlayer() ? ChestColorProvider.OPENED : ChestColorProvider.CLOSED;
 	}
 
 	@Override
-	public IColorProvider getFGColorProvider(Item phantom) {
-		return toIColorProvider();
+	public IFGColorProvider getFGColorProvider(Item phantom) {
+		return toFGColorProvider();
 	}
 
 	@Override

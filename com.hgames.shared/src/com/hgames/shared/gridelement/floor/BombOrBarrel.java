@@ -1,4 +1,4 @@
-package com.hgames.shared.gridelement;
+package com.hgames.shared.gridelement.floor;
 
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.item.Bomb.BombKind;

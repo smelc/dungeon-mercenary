@@ -28,7 +28,7 @@ import com.hgames.shared.Utils.Adjacency;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.grid.Grids;
@@ -36,16 +36,16 @@ import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
-import com.hgames.shared.gridelement.AnimateOrItemOrTrap;
 import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.IDoorStatus;
-import com.hgames.shared.gridelement.IKey;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.gridelement.IMapCell.MapCellKind;
 import com.hgames.shared.gridelement.IMapCell.Wall;
-import com.hgames.shared.gridelement.FloorTerrain;
 import com.hgames.shared.gridelement.StepEffect;
+import com.hgames.shared.gridelement.floor.AnimateOrItemOrTrap;
+import com.hgames.shared.gridelement.floor.FloorTerrain;
+import com.hgames.shared.gridelement.floor.IDoor;
+import com.hgames.shared.gridelement.floor.IKey;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Altar.AltarKind;
 import com.hgames.shared.gridelement.wall.ItemOnRack;
@@ -379,9 +379,7 @@ public class Level<T> implements Serializable {
 					 * constructor).
 					 */
 					final IMapCell.Floor stack = (IMapCell.Floor) map[i][j];
-					final IDoorStatus ids = stack.getDoorStatus();
-					assert ids.isDoor();
-					if (ids.requiresKey()) {
+					if (stack.hasDoor() && stack.getDoor().requiresKey()) {
 						backgroundColors[i][j] = stable.getRandomElement(closedDoorsBG);
 						floors.add(Coord.get(i, j));
 						continue;
@@ -457,8 +455,8 @@ public class Level<T> implements Serializable {
 	 * deserialization, but also after the RSQS screen (see {@link Game}'s
 	 * constructor about that).
 	 */
-	public void reinit(LevelInput<T> levelInput, /* @Nullable */Collection<? extends IAnimate> players,
-			RNG stable, RNG detail) {
+	public void reinit(LevelInput<T> levelInput, /* @Nullable */List<? extends IAnimate> players, RNG stable,
+			RNG detail) {
 		this.colorCenter = levelInput.icf;
 		this.layers = levelInput.layers;
 		this.knownUnseenFow = chooseKnownUnseenFow();
@@ -865,8 +863,7 @@ public class Level<T> implements Serializable {
 					for (FloorAttribute fa : FloorAttribute.values()) {
 						switch (fa) {
 						case DOOR:
-							final IDoorStatus ds = stack.getDoorStatus();
-							if (ds.isDoor() && ds.requiresKey())
+							if (stack.hasDoor() && stack.getDoor().requiresKey())
 								return ContentLessMoveResolution.BUMP_CLOSED_DOOR;
 							else
 								/* Not blocking */
@@ -951,7 +948,7 @@ public class Level<T> implements Serializable {
 					continue;
 				case DOOR:
 					if (stack.hasAttribute(fa)) {
-						final IDoorStatus ids = stack.getDoorStatus();
+						final IDoor ids = stack.getDoor();
 						if (ids.requiresKey())
 							return MoveBlocker.OTHER;
 					}
@@ -991,6 +988,11 @@ public class Level<T> implements Serializable {
 	}
 
 	public void destroy(RNG detail, DestroyKind what, int x, int y) {
+		final boolean done = grid.destroy(what, x, y);
+		if (!done)
+			/* Bad */
+			return;
+
 		rawMap[x][y] = grid.config.terpretni(RawMapSymbol.EMPTY);
 		{
 			final ILevelColors<T> levelColors = colorCenter.getLevelColors();
@@ -1008,7 +1010,6 @@ public class Level<T> implements Serializable {
 			floors.add(c);
 			break;
 		}
-		grid.destroy(what, x, y);
 	}
 
 	/*
@@ -1102,7 +1103,7 @@ public class Level<T> implements Serializable {
 						? Utils.isAdjacent(telepathyTriggers, mapx, mapy, true) : null;
 				final boolean telepathyVisible = adjacency != null;
 				if (visible || known || telepathyVisible) {
-					final/* @Nullable */IColorProvider icp = mc.getFGColorProvider(phantom);
+					final/* @Nullable */IFGColorProvider icp = mc.getFGColorProvider(phantom);
 					/* visible or known or telepathyVisible element */
 					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy])
 							: (telepathyVisible ? transparent : knownUnseenFow);
@@ -1132,7 +1133,7 @@ public class Level<T> implements Serializable {
 
 	}
 
-	private void setLightsUnderFow(IMapCell mc, IColorProvider icp, Global global, int x, int y,
+	private void setLightsUnderFow(IMapCell mc, IFGColorProvider icp, Global global, int x, int y,
 			boolean visible, boolean telepathyVisible, Adjacency adjacency, T transparent, DrawOptions opts) {
 		if (!visible && telepathyVisible) {
 			assert adjacency != null;
@@ -1150,7 +1151,7 @@ public class Level<T> implements Serializable {
 		}
 	}
 
-	private void setForeground(IMapCell mc, IColorProvider icp, int x, int y, boolean visible,
+	private void setForeground(IMapCell mc, IFGColorProvider icp, int x, int y, boolean visible,
 			boolean telepathyVisible, double perlinCounter) {
 		/*
 		 * That's the element to draw if the player is seeing it. If he doesn't,
@@ -1185,7 +1186,7 @@ public class Level<T> implements Serializable {
 		}
 		layers.symbols[x][y] = fgSym;
 		T symColor = colorCenter.getFGColor(icp);
-		if (icp != null && icp.getColorProviderKind() == IColorProvider.Kind.FIRE) {
+		if (icp != null && icp.getFGColorProviderKind() == IFGColorProvider.FGColorProviderKind.FIRE) {
 			/* Apply perlin noise */
 			symColor = Utils.applyNoise(colorCenter, symColor, x, y, perlinCounter);
 		}
@@ -1381,7 +1382,7 @@ public class Level<T> implements Serializable {
 		return grid.map[c.x][c.y].seenByPlayer();
 	}
 
-	public void computePlayersFOV(Collection<? extends IAnimate> players) {
+	public void computePlayersFOV(List<? extends IAnimate> players) {
 		playersFOV = fovOf(players);
 	}
 
@@ -1651,10 +1652,10 @@ public class Level<T> implements Serializable {
 					result[x][y] = new IMapCell.Chasm(null);
 					continue;
 				case DOOR:
-					result[x][y] = new IMapCell.Floor(new IDoorStatus.Impl(true, null));
+					result[x][y] = new IMapCell.Floor(new IDoor.Impl(null));
 					continue;
 				case EMPTY:
-					result[x][y] = new IMapCell.Floor(IDoorStatus.Impl.NO_DOOR);
+					result[x][y] = new IMapCell.Floor();
 					continue;
 				case GRASS:
 					result[x][y] = new IMapCell.Floor(FloorTerrain.GRASSES[0]);
@@ -1720,10 +1721,7 @@ public class Level<T> implements Serializable {
 							continue;
 						case FLOOR:
 							final IMapCell.Floor floor = (IMapCell.Floor) mc;
-							floor.setDoorStatus(IDoorStatus.Impl.NO_DOOR);
 							floor.setStackTerrain(FloorTerrain.CHASM_NEIGHBOR);
-							/* Update accordingly */
-							rawMap[x][y] = empty;
 							continue;
 						}
 						throw Utils.newUnmatchedISE(mc.getMapCellKind());
@@ -1766,7 +1764,7 @@ public class Level<T> implements Serializable {
 	 * @param elements
 	 * @return The FOV of the union of members of {@code elements}.
 	 */
-	protected double[][] fovOf(Collection<? extends IAnimate> elements) {
+	protected double[][] fovOf(List<? extends IAnimate> elements) {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 		double[][] result = null;
@@ -1775,7 +1773,9 @@ public class Level<T> implements Serializable {
 		 * Because all members of a team see the same thing, we add the FOVs of
 		 * all members of 'player's.
 		 */
-		for (IAnimate player : elements) {
+		final int nbe = elements.size();
+		for (int i = 0; i < nbe; i++) {
+			final IAnimate player = elements.get(i);
 			final int px = player.getX();
 			final int py = player.getY();
 			final double sightDistance = player.getRace().getSightDistance();
@@ -2003,12 +2003,14 @@ public class Level<T> implements Serializable {
 			if (pathBetweenStairs.contains(door))
 				continue;
 			final IMapCell.Floor stack = (IMapCell.Floor) sges[door.x][door.y];
-			final IDoorStatus ids = stack.getDoorStatus();
-			assert ids.isDoor() && !ids.requiresKey();
-			/* Do not keep track of the key for now */
-			stack.setDoorStatus(new IDoorStatus.Impl(true, new IKey.Impl()));
-			backgroundColors[door.x][door.y] = detail.getRandomElement(closedDoorsBG);
-			Global.logIfDebug(SquidTags.GENERATION, "Closed a door at " + door.x + "," + door.y, false);
+			if (stack.hasDoor()) {
+				/* Do not keep track of the key for now */
+				stack.setDoorStatus(new IDoor.Impl(new IKey.Impl()));
+				backgroundColors[door.x][door.y] = detail.getRandomElement(closedDoorsBG);
+				Global.logIfDebug(SquidTags.GENERATION, "Closed a door at " + door.x + "," + door.y, false);
+			} else {
+				Global.errLog(SquidTags.GENERATION, "Expected to find a door at " + door.x + "," + door.y);
+			}
 		}
 	}
 

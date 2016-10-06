@@ -19,8 +19,9 @@ import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.SpellBook;
 import com.hgames.shared.attack.SpellBook.WizardLevel;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
+import com.hgames.shared.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.TemporaryEffect;
@@ -43,7 +44,7 @@ import squidpony.squidmath.Coord;
  * @see Inventory
  */
 public interface IAnimate
-		extends InRightPartElement, IAttacker, AnimateOrItemOrTrap, IColorProvider, IGuardableProvider {
+		extends InRightPartElement, IAttacker, AnimateOrItemOrTrap, IFGColorProvider, IGuardableProvider {
 
 	/**
 	 * Sets {@code this}' coordinates.
@@ -490,12 +491,12 @@ public interface IAnimate
 		}
 
 		@Override
-		public final IColorProvider.Kind getColorProviderKind() {
-			return IColorProvider.Kind.ANIMATE;
+		public final IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+			return IFGColorProvider.FGColorProviderKind.ANIMATE;
 		}
 
 		@Override
-		public final Object toIColorProvider() {
+		public final Object toFGColorProvider() {
 			return this;
 		}
 

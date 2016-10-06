@@ -9,7 +9,7 @@ import java.util.List;
 import com.hgames.shared.Pair;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.FloorTerrain;
+import com.hgames.shared.gridelement.floor.FloorTerrain;
 
 /**
  * The colors within a level.

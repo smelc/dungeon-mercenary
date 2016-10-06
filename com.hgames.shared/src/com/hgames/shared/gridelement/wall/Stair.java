@@ -1,7 +1,7 @@
 package com.hgames.shared.gridelement.wall;
 
 import com.hgames.shared.Utils;
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.gridelement.IMapCell.Wall;
@@ -26,17 +26,17 @@ public final class Stair extends Wall {
 	}
 
 	@Override
-	public IColorProvider.Kind getColorProviderKind() {
-		return IColorProvider.Kind.ITEM;
+	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+		return IFGColorProvider.FGColorProviderKind.ITEM;
 	}
 
 	@Override
-	public Object toIColorProvider() {
+	public Object toFGColorProvider() {
 		return this;
 	}
 
 	@Override
-	public IColorProvider getFGColorProvider(Item phantom) {
+	public IFGColorProvider getFGColorProvider(Item phantom) {
 		return this;
 	}
 

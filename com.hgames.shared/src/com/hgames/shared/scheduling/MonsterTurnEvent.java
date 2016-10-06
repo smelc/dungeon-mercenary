@@ -21,7 +21,6 @@ import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpellSolver;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IAnimate.Attributes;
-import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
@@ -447,6 +446,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	 *         from which it is possible to move to {@code c}. The closest to
 	 *         the monster is being returned.
 	 */
+	/* FIXME CH Use Game::tryMove */
 	/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean deepWater) {
 		final Queue<CoordAndDistance> candidates = new PriorityQueue<CoordAndDistance>(1,
 				CoordAndDistance.COMP);
@@ -481,8 +481,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 								/* (TRAP) */
 								continue nextDir;
 							case DOOR:
-								final IDoorStatus ds = f.getDoorStatus();
-								if (ds.requiresKey())
+								if (f.getDoor().requiresKey())
 									continue nextDir;
 								continue;
 							}

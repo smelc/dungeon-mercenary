@@ -13,7 +13,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.shared.gridelement.FloorTerrain;
+import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.pool.HPool;
 import com.hgames.shared.team.Team;
 

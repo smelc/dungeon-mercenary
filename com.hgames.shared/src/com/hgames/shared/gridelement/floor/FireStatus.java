@@ -1,4 +1,4 @@
-package com.hgames.shared.gridelement;
+package com.hgames.shared.gridelement.floor;
 
 import java.io.Serializable;
 

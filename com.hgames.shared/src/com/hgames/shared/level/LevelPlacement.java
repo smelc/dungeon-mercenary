@@ -17,10 +17,10 @@ import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor;
-import com.hgames.shared.gridelement.IMapCell.Wall;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.shared.gridelement.FloorTerrain;
-import com.hgames.shared.gridelement.FloorTerrain.Kind;
+import com.hgames.shared.gridelement.IMapCell.Wall;
+import com.hgames.shared.gridelement.floor.FloorTerrain;
+import com.hgames.shared.gridelement.floor.FloorTerrain.Kind;
 import com.hgames.shared.gridelement.wall.Chest;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.ForgeKind;
@@ -83,20 +83,48 @@ public class LevelPlacement {
 			/* Cannot place rack */
 			return false;
 
-		final IMapCell[][] map = level.grid.map;
+		final EnumSet<RawMapSymbol> rmss = EnumSet.noneOf(RawMapSymbol.class);
+		for (RawMapSymbol rms : RawMapSymbol.values()) {
+			switch (rms) {
+			case EMPTY:
+			case GRASS:
+				rmss.add(rms);
+				continue;
+			case CHASM:
+			case DOOR:
+			case SHALLOW_WATER:
+			case STAIR_DOWN:
+			case STAIR_UP:
+			case WALL:
+			case WATER:
+				continue;
+			}
+			throw Utils.newUnmatchedISE(rms);
+		}
 
+		final IMapCell[][] map = level.grid.map;
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
-
-		final EnumSet<RawMapSymbol> rmss = EnumSet.noneOf(RawMapSymbol.class);
-		rmss.add(RawMapSymbol.EMPTY);
-		rmss.add(RawMapSymbol.GRASS);
-
-		final Coord[] candidates = new Coord[3];
-
 		final SquidIterator gi = new SquidIterators.VerticalUp(level.start, width, height);
-		outer: while (gi.hasNext()) {
-			final Coord next = gi.next();
+		int rackSize = 3;
+		while (0 < rackSize) {
+			if (placeStartingRack0(gi, iig, rmss, rackSize, true))
+				return true;
+			rackSize--;
+		}
+		return false;
+	}
+
+	private boolean placeStartingRack0(Iterator<Coord> it, IItemGenerator iig, EnumSet<RawMapSymbol> rmss,
+			int rackSize, boolean tryRight) {
+		if (rackSize == 0)
+			return false;
+		final Coord[] candidates = new Coord[rackSize];
+
+		final IMapCell[][] map = level.grid.map;
+
+		outer: while (it.hasNext()) {
+			final Coord next = it.next();
 			final IMapCell mc = map[next.x][next.y];
 			switch (mc.getMapCellKind()) {
 			case CHASM:
@@ -105,24 +133,37 @@ public class LevelPlacement {
 			case WALL:
 				/* We found the center of the (candidate) rack */
 				candidates[0] = next;
-				candidates[1] = next.translate(Direction.RIGHT);
-				candidates[2] = next.translate(Direction.LEFT);
-				for (int i = 0; i < 3; i++) {
-					if (!placeStartingRack0(candidates[i], true, rmss, iig))
+				if (1 < rackSize)
+					candidates[1] = next.translate(Direction.RIGHT);
+				if (2 < rackSize)
+					candidates[2] = next.translate(Direction.LEFT);
+				for (int i = 0; i < rackSize; i++) {
+					if (!placeStartingRack1(candidates[i], true, rmss, iig)) {
+						if (tryRight) {
+							if (placeStartingRack0(
+									new SquidIterators.Right(candidates[1].x, candidates[1].y, width, height),
+									iig, rmss, rackSize, false)) {
+								return true;
+							}
+						}
+
 						continue outer;
+					}
 				}
 				/* Can place */
-				for (int i = 0; i < 3; i++) {
-					boolean placed = placeStartingRack0(candidates[i], false, rmss, iig);
+				for (int i = 0; i < rackSize; i++) {
+					boolean placed = placeStartingRack1(candidates[i], false, rmss, iig);
 					assert placed;
 				}
 				return true;
 			}
 		}
+
 		return false;
+
 	}
 
-	private boolean placeStartingRack0(Coord c, boolean dry, EnumSet<RawMapSymbol> adjacentMustTo,
+	private boolean placeStartingRack1(Coord c, boolean dry, EnumSet<RawMapSymbol> adjacentMustTo,
 			IItemGenerator iig) {
 		if (!level.grid.isInGrid(c))
 			return false;
@@ -159,6 +200,9 @@ public class LevelPlacement {
 						if (first == null)
 							return false;
 						else {
+							if (Global.DEBUG)
+								Global.infoLog(SquidTags.GENERATION,
+										"Placed an item on rack: " + first + " (at " + c.x + "," + c.y + ")");
 							final IMapCell rack = new ItemOnRack(c.x, c.y, first);
 							level.grid.set(c.x, c.y, rack);
 							return true;
@@ -662,11 +706,11 @@ public class LevelPlacement {
 		switch (sge.getMapCellKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
-			if (stack.getDoorStatus().isDoor())
-				return false;
 			if (stack.getWalker() != null)
 				return false;
 			if (stack.getOnFloor() != null)
+				return false;
+			if (stack.hasAnyAttribute() || stack.hasAnyFeature())
 				return false;
 			final FloorTerrain lop = stack.getLiquidOrPlant();
 			if (lop != null) {
@@ -683,7 +727,7 @@ public class LevelPlacement {
 					break;
 				}
 			}
-			return stack.getFireStatus() == null;
+			return true;
 		case CHASM:
 		case WALL:
 			return false;

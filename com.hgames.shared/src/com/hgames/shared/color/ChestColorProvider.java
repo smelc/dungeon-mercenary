@@ -3,7 +3,7 @@ package com.hgames.shared.color;
 /**
  * @author smelC
  */
-public class ChestColorProvider implements IColorProvider {
+public class ChestColorProvider implements IFGColorProvider {
 
 	public final boolean opened;
 
@@ -12,16 +12,16 @@ public class ChestColorProvider implements IColorProvider {
 	}
 
 	@Override
-	public IColorProvider.Kind getColorProviderKind() {
-		return IColorProvider.Kind.CHEST;
+	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+		return IFGColorProvider.FGColorProviderKind.CHEST;
 	}
 
 	@Override
-	public Object toIColorProvider() {
+	public Object toFGColorProvider() {
 		return this;
 	}
 
-	public static final IColorProvider OPENED = new ChestColorProvider(true);
-	public static final IColorProvider CLOSED = new ChestColorProvider(false);
+	public static final IFGColorProvider OPENED = new ChestColorProvider(true);
+	public static final IFGColorProvider CLOSED = new ChestColorProvider(false);
 
 }

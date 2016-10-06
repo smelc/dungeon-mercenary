@@ -4,7 +4,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.gridelement.IMapCell;
@@ -62,18 +62,18 @@ public final class Altar extends IMapCell.Wall {
 	}
 
 	@Override
-	public IColorProvider.Kind getColorProviderKind() {
-		return IColorProvider.Kind.ALTAR;
+	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+		return IFGColorProvider.FGColorProviderKind.ALTAR;
 	}
 
 	@Override
-	public IColorProvider toIColorProvider() {
+	public IFGColorProvider toFGColorProvider() {
 		return this;
 	}
 
 	@Override
-	public IColorProvider getFGColorProvider(Item phantom) {
-		return toIColorProvider();
+	public IFGColorProvider getFGColorProvider(Item phantom) {
+		return toFGColorProvider();
 	}
 
 	@Override

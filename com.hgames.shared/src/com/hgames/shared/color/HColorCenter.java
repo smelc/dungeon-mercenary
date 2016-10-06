@@ -11,7 +11,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.FloorTerrain;
+import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.VanillaWall;
@@ -80,7 +80,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 */
 	public List<IColoredString<T>> translate(Collection<? extends IColoredString<? extends IColor>> css);
 
-	public T getFGColor(/* @Nullable */IColorProvider icp);
+	public T getFGColor(/* @Nullable */IFGColorProvider icp);
 
 	/**
 	 * @return The level colors, or {@code null} if not yet initialized.
@@ -265,20 +265,20 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		}
 
 		@Override
-		public T getFGColor(/* @Nullable */IColorProvider icp) {
+		public T getFGColor(/* @Nullable */IFGColorProvider icp) {
 			if (icp == null)
 				return getWhite();
 
-			switch (icp.getColorProviderKind()) {
+			switch (icp.getFGColorProviderKind()) {
 			case ANIMATE:
-				final IAnimate ae = (IAnimate) icp.toIColorProvider();
+				final IAnimate ae = (IAnimate) icp.toFGColorProvider();
 				return getAEColor(ae);
 			case ALTAR:
-				final Altar altar = (Altar) icp.toIColorProvider();
+				final Altar altar = (Altar) icp.toFGColorProvider();
 				final IColor base = altar.ak.toColor();
 				return get(altar.isActive() ? base : IColor.Impl.blackify(base, 50));
 			case BARREL:
-				final BarrelColorProvider barrelcp = (BarrelColorProvider) icp.toIColorProvider();
+				final BarrelColorProvider barrelcp = (BarrelColorProvider) icp.toFGColorProvider();
 				switch (barrelcp.barrelKind) {
 				case DYNAMITE:
 				case PARALYSIS:
@@ -289,7 +289,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				}
 				throw Utils.newUnmatchedISE(barrelcp.barrelKind);
 			case BLOOD_SPATTER:
-				final IBloodSpatterColorProvider bscp = (IBloodSpatterColorProvider) icp.toIColorProvider();
+				final IBloodSpatterColorProvider bscp = (IBloodSpatterColorProvider) icp.toFGColorProvider();
 				int level = bscp.getBloodSpatterLevel();
 				if (level == 0)
 					return getWhite();
@@ -300,16 +300,16 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					return get(255, 0, 0, 100 + level * 15);
 				}
 			case BOMB:
-				final Bomb bomb = (Bomb) icp.toIColorProvider();
+				final Bomb bomb = (Bomb) icp.toFGColorProvider();
 				return get(bomb.getBombKind());
 			case CHASM:
 				return levelColors.getChasm(Layer.FG);
 			case CHEST: {
-				final ChestColorProvider ccp = (ChestColorProvider) icp.toIColorProvider();
+				final ChestColorProvider ccp = (ChestColorProvider) icp.toFGColorProvider();
 				return ccp.opened ? inventoryBorderColor : item;
 			}
 			case COMBINED: {
-				final IColorProvider.Combination c = (IColorProvider.Combination) icp.toIColorProvider();
+				final IFGColorProvider.Combination c = (IFGColorProvider.Combination) icp.toFGColorProvider();
 				float rmean = 0;
 				float gmean = 0;
 				float bmean = 0;
@@ -331,10 +331,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case FIRE:
 				return get(TemporaryEffectKind.FIRE_COLOR);
 			case FORGE: {
-				return getForgeFG((Forge) icp.toIColorProvider());
+				return getForgeFG((Forge) icp.toFGColorProvider());
 			}
 			case LIQUID_OR_PLANT: {
-				final FloorTerrain lop = (FloorTerrain) icp.toIColorProvider();
+				final FloorTerrain lop = (FloorTerrain) icp.toFGColorProvider();
 				switch (lop.kind) {
 				case CHASM_NEIGHBOR:
 					return getWhite();
@@ -363,10 +363,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case ITEM:
 				return item;
 			case POTION:
-				final Potion p = (Potion) icp.toIColorProvider();
+				final Potion p = (Potion) icp.toFGColorProvider();
 				return p.getPotionKind().toColor(this);
 			case RUNIC:
-				final IRunic r = (IRunic) icp.toIColorProvider();
+				final IRunic r = (IRunic) icp.toFGColorProvider();
 				return get(r.getRunicKind().getColor());
 			case TORCH:
 				if (levelColors == null)
@@ -375,13 +375,17 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				else
 					return levelColors.getTorches();
 			case VANILLA_WALL:
-				final VanillaWall v = (VanillaWall) icp.toIColorProvider();
+				final Object cp = icp.toFGColorProvider();
+				final int idx;
+				if (cp instanceof VanillaWall) {
+					idx = ((VanillaWall) cp).getForegroundColor();
+				} else
+					idx = 0;
 				if (levelColors == null)
 					/* Should not happen */
 					return getWhite();
 				else {
 					final List<T> walls = levelColors.getWalls(Layer.FG);
-					final int idx = v.getForegroundColor();
 					if (0 <= idx && idx < walls.size())
 						return walls.get(idx);
 					else {
@@ -390,7 +394,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					}
 				}
 			}
-			throw Utils.newUnmatchedISE(icp.getColorProviderKind());
+			throw Utils.newUnmatchedISE(icp.getFGColorProviderKind());
 		}
 
 		@Override

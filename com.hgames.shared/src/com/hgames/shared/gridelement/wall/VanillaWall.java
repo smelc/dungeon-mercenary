@@ -1,6 +1,6 @@
 package com.hgames.shared.gridelement.wall;
 
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.gridelement.IMapCell;
@@ -30,12 +30,12 @@ public final class VanillaWall extends IMapCell.Wall {
 	}
 
 	@Override
-	public IColorProvider.Kind getColorProviderKind() {
-		return IColorProvider.Kind.VANILLA_WALL;
+	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+		return IFGColorProvider.FGColorProviderKind.VANILLA_WALL;
 	}
 
 	@Override
-	public Object toIColorProvider() {
+	public Object toFGColorProvider() {
 		return this;
 	}
 
@@ -50,7 +50,7 @@ public final class VanillaWall extends IMapCell.Wall {
 	}
 
 	@Override
-	public IColorProvider getFGColorProvider(Item phantom) {
+	public IFGColorProvider getFGColorProvider(Item phantom) {
 		return this;
 	}
 

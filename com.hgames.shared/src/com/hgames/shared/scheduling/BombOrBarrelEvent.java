@@ -12,13 +12,14 @@ import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.Barrel;
-import com.hgames.shared.gridelement.BombOrBarrel;
+import com.hgames.shared.gridelement.BarrelAboutToBlow;
 import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor;
 import com.hgames.shared.gridelement.IMapCell.MapCellKind;
+import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.shared.gridelement.floor.BombOrBarrel;
+import com.hgames.shared.gridelement.floor.IDoor;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.BombSolver;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -151,7 +152,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 	private void boom() {
 		/* Other barrels that explode because of 'this' */
-		final List<Barrel> nexts = new ArrayList<Barrel>();
+		final List<BarrelAboutToBlow> nexts = new ArrayList<BarrelAboutToBlow>();
 
 		final IAttackSolver<T> ias = new IAttackSolver.Skeleton<T, BombOrBarrel>(game, level, bombOrBarrel) {
 			@Override
@@ -206,8 +207,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						case FLOOR:
 							final IMapCell.Floor stack = (IMapCell.Floor) map[close.x][close.y];
 							doDynamiteDamages(stack.getWalker(), damages);
-							final IDoorStatus ids = stack.getDoorStatus();
-							if (ids.isDoor()) {
+							if (stack.hasAttribute(FloorAttribute.DOOR)) {
 								level.destroy(global.detailRNG, DestroyKind.DOOR, close.x, close.y);
 								game.writeInInfoPanel(global.messages.theDynamiteBlowsUp(
 										bombOrBarrel.isBombOrIsBarrel(), DestroyKind.DOOR), null);
@@ -316,7 +316,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 			game.putStatusPanel(player, true, true);
 
 		/* Go on with barrels exploded by 'this' */
-		for (Barrel next : nexts)
+		for (BarrelAboutToBlow next : nexts)
 			game.getScheduler().execute(new BombOrBarrelEvent<T>(game, level, next));
 	}
 
@@ -327,7 +327,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 	 * @param acc
 	 *            Where to record barrels that should explode.
 	 */
-	private void handleBarrelInBlow(Coord c, Floor stack, List<Barrel> acc) {
+	private void handleBarrelInBlow(Coord c, Floor stack, List<BarrelAboutToBlow> acc) {
 		final BarrelKind bk = stack.getBarrelKind();
 		if (bk == null)
 			return;
@@ -336,7 +336,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 		case PARALYSIS:
 		case POISON:
 			/* The barrel is blown up and triggers an explosion of its own */
-			acc.add(new Barrel(c, bk));
+			acc.add(new BarrelAboutToBlow(c, bk));
 			return;
 		case VANILLA:
 			/*

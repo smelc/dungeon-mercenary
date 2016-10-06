@@ -3,7 +3,7 @@ package com.hgames.shared.item;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -103,8 +103,8 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 		}
 
 		@Override
-		public IColorProvider.Kind getColorProviderKind() {
-			return IColorProvider.Kind.ITEM;
+		public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+			return IFGColorProvider.FGColorProviderKind.ITEM;
 		}
 
 		@Override

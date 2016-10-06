@@ -3,17 +3,17 @@ package com.hgames.shared.color;
 /**
  * @author smelC
  */
-public class ChasmColorProvider implements IColorProvider {
+public class ChasmColorProvider implements IFGColorProvider {
 
-	public static final IColorProvider INSTANCE = new ChasmColorProvider();
+	public static final IFGColorProvider INSTANCE = new ChasmColorProvider();
 
 	@Override
-	public final IColorProvider.Kind getColorProviderKind() {
-		return IColorProvider.Kind.CHASM;
+	public final IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+		return IFGColorProvider.FGColorProviderKind.CHASM;
 	}
 
 	@Override
-	public Object toIColorProvider() {
+	public Object toFGColorProvider() {
 		return this;
 	}
 

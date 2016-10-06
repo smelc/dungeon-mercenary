@@ -3,17 +3,17 @@ package com.hgames.shared.color;
 /**
  * @author smelC
  */
-public final class FireColorProvider implements IColorProvider {
+public final class FireColorProvider implements IFGColorProvider {
 
-	public static final IColorProvider INSTANCE = new FireColorProvider();
+	public static final IFGColorProvider INSTANCE = new FireColorProvider();
 
 	@Override
-	public IColorProvider.Kind getColorProviderKind() {
-		return IColorProvider.Kind.FIRE;
+	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+		return IFGColorProvider.FGColorProviderKind.FIRE;
 	}
 
 	@Override
-	public Object toIColorProvider() {
+	public Object toFGColorProvider() {
 		return this;
 	}
 

@@ -4,11 +4,12 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.gridelement.BombOrBarrel;
+import com.hgames.shared.gridelement.floor.BombOrBarrel;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.team.Team;
 
@@ -89,6 +90,22 @@ public interface Bomb extends Item, BombOrBarrel, IAttacker {
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
+
+		/**
+		 * @return The corresponding bomb kind, or {@code null} if none.
+		 */
+		public /* @Nullable */ BarrelKind toBarrelKind() {
+			switch (this) {
+			case DYNAMITE:
+				return BarrelKind.DYNAMITE;
+			case PARALYSIS:
+				return BarrelKind.PARALYSIS;
+			case POISON:
+				return BarrelKind.POISON;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
 	}
 
 	/**
@@ -170,8 +187,8 @@ public interface Bomb extends Item, BombOrBarrel, IAttacker {
 		}
 
 		@Override
-		public IColorProvider.Kind getColorProviderKind() {
-			return IColorProvider.Kind.BOMB;
+		public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+			return IFGColorProvider.FGColorProviderKind.BOMB;
 		}
 
 		@Override

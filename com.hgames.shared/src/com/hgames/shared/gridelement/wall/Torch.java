@@ -1,6 +1,6 @@
 package com.hgames.shared.gridelement.wall;
 
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.gridelement.IMapCell.Wall;
@@ -32,12 +32,12 @@ public class Torch extends Wall {
 	}
 
 	@Override
-	public IColorProvider.Kind getColorProviderKind() {
-		return IColorProvider.Kind.TORCH;
+	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+		return IFGColorProvider.FGColorProviderKind.TORCH;
 	}
 
 	@Override
-	public IColorProvider toIColorProvider() {
+	public IFGColorProvider toFGColorProvider() {
 		return this;
 	}
 
@@ -52,8 +52,8 @@ public class Torch extends Wall {
 	}
 
 	@Override
-	public IColorProvider getFGColorProvider(Item phantom) {
-		return toIColorProvider();
+	public IFGColorProvider getFGColorProvider(Item phantom) {
+		return toFGColorProvider();
 	}
 
 	@Override

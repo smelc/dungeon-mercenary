@@ -2,6 +2,7 @@ package com.hgames.shared.gridelement;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
+import com.hgames.shared.gridelement.floor.BombOrBarrel;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.team.Team;
@@ -11,14 +12,14 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public final class Barrel implements BombOrBarrel {
+public final class BarrelAboutToBlow implements BombOrBarrel {
 
 	protected final Coord position;
 	protected final BombKind bombKind;
 
 	private static final long serialVersionUID = 5897553897239962363L;
 
-	public Barrel(Coord position, BarrelKind barrelKind) {
+	public BarrelAboutToBlow(Coord position, BarrelKind barrelKind) {
 		this.position = position;
 		BombKind bk = barrelKind.toBombKind();
 		if (bk == null) {

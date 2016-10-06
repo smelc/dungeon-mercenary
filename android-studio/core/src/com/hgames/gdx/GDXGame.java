@@ -1,6 +1,6 @@
 package com.hgames.gdx;
 
-import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.Queue;
 
 import com.badlogic.gdx.Gdx;
@@ -166,12 +166,12 @@ public final class GDXGame extends Game<Color> {
 			final Level<?> level = player.getLevel();
 			if (level != null) {
 				final HPool pool = global.pool;
-				final HashSet<IAnimate> set = pool.obtainSAE();
+				final ArrayList<IAnimate> list = pool.obtainALA();
 				try {
-					set.add(player);
-					level.computePlayersFOV(set);
+					list.add(player);
+					level.computePlayersFOV(list);
 				} finally {
-					pool.freeSAE(set);
+					pool.freeALA(list);
 				}
 			}
 		}

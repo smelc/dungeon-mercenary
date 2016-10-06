@@ -10,7 +10,7 @@ import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.messages.IMessages;
 
@@ -21,7 +21,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public interface Item extends IColorProvider, ItemOrTrap, InRightPartElement {
+public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 
 	/**
 	 * @return The character representing this item.
@@ -96,8 +96,8 @@ public interface Item extends IColorProvider, ItemOrTrap, InRightPartElement {
 		private static final long serialVersionUID = 236909863554283759L;
 
 		@Override
-		public IColorProvider.Kind getColorProviderKind() {
-			return IColorProvider.Kind.ITEM;
+		public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+			return IFGColorProvider.FGColorProviderKind.ITEM;
 		}
 
 		@Override
@@ -116,7 +116,7 @@ public interface Item extends IColorProvider, ItemOrTrap, InRightPartElement {
 		}
 
 		@Override
-		public final Object toIColorProvider() {
+		public final Object toFGColorProvider() {
 			return this;
 		}
 

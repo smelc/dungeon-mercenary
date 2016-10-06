@@ -2,8 +2,8 @@ package com.hgames.shared;
 
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.IDoorStatus;
 import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.floor.IDoor;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Chest;
 import com.hgames.shared.gridelement.wall.Forge;
@@ -58,9 +58,12 @@ public interface InRightPartElement {
 
 		public DoorRPE(IMapCell.Floor stack, IColor bgColor) {
 			this.stack = stack;
-			final IDoorStatus ids = stack.getDoorStatus();
-			assert ids.isDoor();
-			this.closed = ids.requiresKey();
+			final IDoor door = stack.getDoor();
+			if (door == null) {
+				Global.errLog(Tags.GAME, "Expected a door");
+				this.closed = false;
+			} else
+				this.closed = door.requiresKey();
 			this.bgColor = bgColor;
 		}
 

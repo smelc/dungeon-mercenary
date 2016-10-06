@@ -1,8 +1,10 @@
-package com.hgames.shared.gridelement;
+package com.hgames.shared.gridelement.floor;
 
 import java.io.Serializable;
 
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
+import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCell.Floor;
 
 /**
  * Terrain that is on a {@link IMapCell.Floor}.
@@ -13,7 +15,7 @@ import com.hgames.shared.color.IColorProvider;
  * 
  * @author smelC
  */
-public class FloorTerrain implements IColorProvider, Serializable {
+public class FloorTerrain implements IFGColorProvider, Serializable {
 
 	public final Kind kind;
 
@@ -58,12 +60,12 @@ public class FloorTerrain implements IColorProvider, Serializable {
 	}
 
 	@Override
-	public IColorProvider.Kind getColorProviderKind() {
-		return IColorProvider.Kind.LIQUID_OR_PLANT;
+	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+		return IFGColorProvider.FGColorProviderKind.LIQUID_OR_PLANT;
 	}
 
 	@Override
-	public Object toIColorProvider() {
+	public Object toFGColorProvider() {
 		return this;
 	}
 

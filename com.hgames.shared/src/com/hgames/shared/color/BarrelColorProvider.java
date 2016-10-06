@@ -6,7 +6,7 @@ import com.hgames.shared.level.BarrelKind;
 /**
  * @author smelC
  */
-public class BarrelColorProvider implements IColorProvider {
+public class BarrelColorProvider implements IFGColorProvider {
 
 	public final BarrelKind barrelKind;
 
@@ -15,21 +15,21 @@ public class BarrelColorProvider implements IColorProvider {
 	}
 
 	@Override
-	public final IColorProvider.Kind getColorProviderKind() {
-		return IColorProvider.Kind.BARREL;
+	public final IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+		return IFGColorProvider.FGColorProviderKind.BARREL;
 	}
 
 	@Override
-	public Object toIColorProvider() {
+	public Object toFGColorProvider() {
 		return this;
 	}
 
-	private static final IColorProvider VANILLA_CP = new BarrelColorProvider(BarrelKind.VANILLA);
-	private static final IColorProvider DYNAMITE_CP = new BarrelColorProvider(BarrelKind.DYNAMITE);
-	private static final IColorProvider POISON_CP = new BarrelColorProvider(BarrelKind.POISON);
-	private static final IColorProvider PARALYSIS_CP = new BarrelColorProvider(BarrelKind.PARALYSIS);
+	private static final IFGColorProvider VANILLA_CP = new BarrelColorProvider(BarrelKind.VANILLA);
+	private static final IFGColorProvider DYNAMITE_CP = new BarrelColorProvider(BarrelKind.DYNAMITE);
+	private static final IFGColorProvider POISON_CP = new BarrelColorProvider(BarrelKind.POISON);
+	private static final IFGColorProvider PARALYSIS_CP = new BarrelColorProvider(BarrelKind.PARALYSIS);
 
-	public static IColorProvider of(BarrelKind bk) {
+	public static IFGColorProvider of(BarrelKind bk) {
 		switch (bk) {
 		case DYNAMITE:
 			return DYNAMITE_CP;

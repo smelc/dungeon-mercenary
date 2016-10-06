@@ -76,7 +76,7 @@ public class ThrowMode {
 						continue;
 					case FLOOR:
 						final IMapCell.Floor stack = (IMapCell.Floor) sge;
-						if (stack.getDoorStatus().isDoor() || stack.getBarrelKind() != null
+						if (stack.hasDoor() || stack.getBarrelKind() != null
 								|| blocker(throwerTeam, stack.getWalker()))
 							/* We'll exit the loop right away */
 							blocker = i;

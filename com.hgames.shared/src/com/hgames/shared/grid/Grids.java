@@ -193,7 +193,7 @@ public class Grids {
 					continue;
 				case WALL:
 					final IMapCell.Wall w = (IMapCell.Wall) mc;
-					if (w.getWallKind() == Wall.WallKind.TORCH && !((Torch) w).isLit())
+					if (w.getWallKind() != Wall.WallKind.TORCH || !((Torch) w).isLit())
 						continue;
 
 					final double[][] fovMap = new FOV().calculateFOV(resistanceMap, x, y, torchesRadius);
@@ -228,7 +228,7 @@ public class Grids {
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
-				result[x][y] = Grid.computeLightResistance(map[x][y], 0);
+				result[x][y] = Grid.computeLightResistance(config, map[x][y], 0);
 			}
 		}
 

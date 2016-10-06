@@ -13,14 +13,20 @@ import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.color.BarrelColorProvider;
 import com.hgames.shared.color.ChasmColorProvider;
 import com.hgames.shared.color.FireColorProvider;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
+import com.hgames.shared.gridelement.floor.AnimateOrItemOrTrap;
+import com.hgames.shared.gridelement.floor.BarrelOnFloor;
+import com.hgames.shared.gridelement.floor.FireStatus;
+import com.hgames.shared.gridelement.floor.FloorTerrain;
+import com.hgames.shared.gridelement.floor.IDoor;
+import com.hgames.shared.gridelement.floor.IFloorFeature;
+import com.hgames.shared.gridelement.floor.IFloorFeature.FloorFeatureKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.BarrelKind;
@@ -43,7 +49,7 @@ public interface IMapCell extends Serializable {
 	/**
 	 * @return The element from which the foreground color must be drawn
 	 */
-	public/* @Nullable */IColorProvider getFGColorProvider(/* @Nullable */ Item phantom);
+	public/* @Nullable */IFGColorProvider getFGColorProvider(/* @Nullable */ Item phantom);
 
 	/**
 	 * @param engraved
@@ -278,21 +284,13 @@ public interface IMapCell extends Serializable {
 	 */
 	public final class Floor extends ChasmOrFloor implements IMapCell {
 
-		/** Whether this is a door. */
-		protected IDoorStatus doorStatus;
+		protected /* @Nullable */ IFloorFeature feature;
 
-		/**
-		 * When this is implemented, do not forget to make a barrel explode when
-		 * on a cell on fire.
-		 */
 		protected /* @Nullable */ FireStatus fireStatus;
 
 		protected /* @Nullable */ItemOrTrap onFloor;
-		protected /* @Nullable */IAnimate below;
-
 		private /* @Nullable */FloorTerrain lop;
-
-		protected /* @Nullable */ BarrelKind barrelKind;
+		protected /* @Nullable */IAnimate below;
 
 		protected int bloodSpatter = 0;
 
@@ -307,10 +305,14 @@ public interface IMapCell extends Serializable {
 		private static final long serialVersionUID = 1000071855593756546L;
 
 		/**
-		 * An instance containing nothing, that hasn't been seen by any team.
+		 * A feature less, terrain less floor cell.
 		 */
-		public Floor(IDoorStatus ids) {
-			this(null, null, null, null, ids, null);
+		public Floor() {
+			this(null, null, null, null, null, null);
+		}
+
+		public Floor(/* @Nullable */ IFloorFeature feature) {
+			this(null, null, null, null, feature, null);
 		}
 
 		/**
@@ -318,7 +320,7 @@ public interface IMapCell extends Serializable {
 		 * isn't a door.
 		 */
 		public Floor(FloorTerrain lop) {
-			this(null, null, null, lop, IDoorStatus.Impl.NO_DOOR, null);
+			this(null, null, null, lop, null, null);
 		}
 
 		/**
@@ -331,10 +333,10 @@ public interface IMapCell extends Serializable {
 		 *            The liquid/plant filling this cell.
 		 */
 		private Floor(/* @Nullable */IAnimate walking, /* @Nullable */ ItemOrTrap onFloor,
-				/* @Nullable */IAnimate below, /* @Nullable */FloorTerrain lop, IDoorStatus ids,
-				/* @Nullable */ FireStatus fs) {
+				/* @Nullable */IAnimate below, /* @Nullable */FloorTerrain lop,
+				/* @Nullable */ IFloorFeature feature, /* @Nullable */ FireStatus fs) {
 			super(walking);
-			this.doorStatus = ids;
+			this.feature = feature;
 			this.fireStatus = fs;
 
 			this.onFloor = onFloor;
@@ -374,9 +376,9 @@ public interface IMapCell extends Serializable {
 		public boolean hasAttribute(FloorAttribute attr) {
 			switch (attr) {
 			case BARREL:
-				return barrelKind != null;
+				return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.BARREL;
 			case DOOR:
-				return doorStatus != null && doorStatus.isDoor();
+				return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.DOOR;
 			case ITEM:
 				return onFloor != null && onFloor.isItem();
 			case ON_FIRE:
@@ -392,6 +394,10 @@ public interface IMapCell extends Serializable {
 				if (hasAttribute(fa))
 					return true;
 			return false;
+		}
+
+		public boolean hasAnyFeature() {
+			return feature != null;
 		}
 
 		@Override
@@ -496,6 +502,14 @@ public interface IMapCell extends Serializable {
 			remove(true, false, false);
 		}
 
+		public void removeDoor() {
+			this.feature = null;
+		}
+
+		public void removeBarrel() {
+			this.feature = null;
+		}
+
 		@Override
 		public void stepedOn() {
 			if (lop != null && lop.kind == FloorTerrain.Kind.GRASS
@@ -503,16 +517,22 @@ public interface IMapCell extends Serializable {
 				lop = FloorTerrain.GRASSES[lop.i + 1];
 		}
 
-		public void setDoorStatus(IDoorStatus ids) {
-			assert !ids.isDoor() || barrelKind == null : "Doors and barrels should be exclusive";
-			this.doorStatus = ids;
+		public void setDoorStatus(IDoor ids) {
+			if (feature != null) {
+				switch (feature.getFloorFeatureKind()) {
+				case BARREL:
+					Global.errLog(Tags.GAME,
+							"Door and barrels should be exclusive. Not erasing the latter with the former");
+					return;
+				case DOOR:
+					break;
+				}
+			}
+			this.feature = ids;
 		}
 
-		/**
-		 * @return The status door-wise, of this cell.
-		 */
-		public IDoorStatus getDoorStatus() {
-			return doorStatus;
+		public /* @Nullable */ IFloorFeature getFloorFeature() {
+			return feature;
 		}
 
 		public void setStackTerrain(FloorTerrain st) {
@@ -556,21 +576,63 @@ public interface IMapCell extends Serializable {
 		}
 
 		/**
+		 * @return Whether {@link #getDoor()} returns something non null.
+		 */
+		public boolean hasDoor() {
+			return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.DOOR;
+		}
+
+		public /* @Nullable */ IDoor getDoor() {
+			if (feature == null)
+				return null;
+			else {
+				switch (feature.getFloorFeatureKind()) {
+				case BARREL:
+					return null;
+				case DOOR:
+					return (IDoor) feature;
+				}
+				throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
+			}
+		}
+
+		/**
 		 * @return Whether {@link #getBarrelKind()} returns something non-
 		 *         {@code null}.
 		 */
 		public boolean hasBarrel() {
-			return barrelKind != null;
+			return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.BARREL;
 		}
 
 		public /* @Nullable */ BarrelKind getBarrelKind() {
-			return barrelKind;
+			if (feature == null)
+				return null;
+			else {
+				switch (feature.getFloorFeatureKind()) {
+				case BARREL:
+					return ((BarrelOnFloor) feature).getBarrelKind();
+				case DOOR:
+					return null;
+				}
+				throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
+			}
 		}
 
 		public void setBarrelKind(BarrelKind bk) {
-			assert !doorStatus.isDoor() || bk == null : "Doors and barrels should be exclusive";
-			assert bk == null || walker == null : "Walkers/riders and barrels should be exclusive";
-			this.barrelKind = bk;
+			if (feature == null)
+				this.feature = new BarrelOnFloor(bk);
+			else {
+				switch (feature.getFloorFeatureKind()) {
+				case BARREL:
+					this.feature = new BarrelOnFloor(bk);
+					return;
+				case DOOR:
+					Global.errLog(Tags.GAME,
+							"Barrels and doors should be exclusive. Not erasing the latter with the former.");
+					return;
+				}
+				throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
+			}
 		}
 
 		@Override
@@ -580,37 +642,35 @@ public interface IMapCell extends Serializable {
 				if (fireStatus != null)
 					/* On fire */
 					return Constants.FIRE;
-				if (doorStatus.isDoor())
-					return Constants.DOOR;
-				if (barrelKind != null)
-					return Constants.BARREL;
+				if (feature != null)
+					return toDrawFeature();
 				if (lop == null)
 					return gc.getEmpty();
-				switch (lop.kind) {
-				case CHASM_NEIGHBOR:
-					return gc.getEmpty();
-				case GRAVAS:
-					return gc.getGravas();
-				case GRASS:
-					return gc.getGrass();
-				case WATER:
-					return gc.getWater();
-				case TOMB:
-					return Constants.TOMB;
-				case SHALLOW_WATER:
-					return gc.getEmpty();
-				case LAVA:
-				case MUD:
-					throw Utils.newImplementMeISE();
+				else {
+					switch (lop.kind) {
+					case CHASM_NEIGHBOR:
+						return gc.getEmpty();
+					case GRAVAS:
+						return gc.getGravas();
+					case GRASS:
+						return gc.getGrass();
+					case WATER:
+						return gc.getWater();
+					case TOMB:
+						return Constants.TOMB;
+					case SHALLOW_WATER:
+						return gc.getEmpty();
+					case LAVA:
+					case MUD:
+						throw Utils.newImplementMeISE();
+					}
+					throw Utils.newUnmatchedISE(lop.kind);
 				}
-				throw Utils.newUnmatchedISE(lop.kind);
 			} else if (o.isAnimate()) {
 				return ((IAnimate) o).getSymbol();
 			} else if (o instanceof ItemOrTrap) {
-				if (doorStatus.isDoor() && doorStatus.requiresKey())
-					return Constants.DOOR;
-				if (barrelKind != null)
-					return Constants.BARREL;
+				if (feature != null)
+					return toDrawFeature();
 				final ItemOrTrap iot = (ItemOrTrap) o;
 				if (iot.isItem()) {
 					final Item i = (Item) iot;
@@ -634,7 +694,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public/* @Nullable */IColorProvider getFGColorProvider(/* @Nullable */ Item phantom) {
+		public/* @Nullable */IFGColorProvider getFGColorProvider(/* @Nullable */ Item phantom) {
 			if (walker != null && IAnimate.Util.isHidden(walker))
 				/* A ninja! */
 				return walker;
@@ -643,22 +703,25 @@ public interface IMapCell extends Serializable {
 			if (o == null) {
 				if (fireStatus != null)
 					return FireColorProvider.INSTANCE;
-				IColorProvider normal = null;
-				IColorProvider blood = null;
 				/* #barrelKind has precedence over #lop */
-				if (barrelKind != null)
-					normal = BarrelColorProvider.of(barrelKind);
-				else if (lop != null)
+				if (feature != null)
+					return feature;
+				IFGColorProvider normal = null;
+				IFGColorProvider blood = null;
+				if (lop != null)
 					normal = lop;
 				if (0 < bloodSpatter)
 					blood = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
-				return IColorProvider.Combination.of(normal, blood);
+				return IFGColorProvider.Combination.of(normal, blood);
 			} else if (o.isAnimate()) {
 				return (IAnimate) o;
 			} else if (o instanceof ItemOrTrap) {
-				return barrelKind == null ? (ItemOrTrap) o : BarrelColorProvider.of(barrelKind);
-			} else if (o instanceof IColorProvider) {
-				return (IColorProvider) o;
+				if (feature != null)
+					return feature;
+				else
+					return (ItemOrTrap) o;
+			} else if (o instanceof IFGColorProvider) {
+				return (IFGColorProvider) o;
 			} else {
 				Global.errLog(Tags.RENDER,
 						"Unexpected case in " + getClass().getSimpleName() + ".getFGColorProvider");
@@ -688,13 +751,23 @@ public interface IMapCell extends Serializable {
 			return result;
 		}
 
+		private char toDrawFeature() {
+			switch (feature.getFloorFeatureKind()) {
+			case BARREL:
+				return Constants.BARREL;
+			case DOOR:
+				return Constants.DOOR;
+			}
+			throw Utils.newUnmatchedISE(feature.getFloorFeatureKind());
+		}
+
 	}
 
 	/**
 	 * @author smelC
 	 */
 	public static abstract class Wall extends Skeleton
-			implements IMapCell, IColorProvider, Serializable, InRightPartElement {
+			implements IMapCell, IFGColorProvider, Serializable, InRightPartElement {
 
 		private static final long serialVersionUID = 2734028008770593149L;
 
@@ -765,7 +838,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public IColorProvider getFGColorProvider(Item phantom) {
+		public IFGColorProvider getFGColorProvider(Item phantom) {
 			return walker == null ? ChasmColorProvider.INSTANCE : walker;
 		}
 

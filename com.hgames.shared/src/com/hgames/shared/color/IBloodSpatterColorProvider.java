@@ -3,7 +3,7 @@ package com.hgames.shared.color;
 /**
  * @author smelC
  */
-public interface IBloodSpatterColorProvider extends IColorProvider {
+public interface IBloodSpatterColorProvider extends IFGColorProvider {
 
 	/**
 	 * @return The quantity of blood. In-between {@code 0} (inclusive) and
@@ -33,12 +33,12 @@ public interface IBloodSpatterColorProvider extends IColorProvider {
 			}
 
 			@Override
-			public IColorProvider.Kind getColorProviderKind() {
-				return IColorProvider.Kind.BLOOD_SPATTER;
+			public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+				return IFGColorProvider.FGColorProviderKind.BLOOD_SPATTER;
 			}
 
 			@Override
-			public final Object toIColorProvider() {
+			public final Object toFGColorProvider() {
 				return this;
 			}
 

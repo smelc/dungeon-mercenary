@@ -1,7 +1,8 @@
 package com.hgames.shared.color;
 
-import com.hgames.shared.gridelement.FloorTerrain;
+import com.hgames.shared.gridelement.wall.VanillaWall;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.item.Bomb;
@@ -14,21 +15,21 @@ import squidpony.IColorCenter;
  * 
  * @author smelC
  */
-public interface IColorProvider {
+public interface IFGColorProvider {
 
-	public IColorProvider.Kind getColorProviderKind();
+	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind();
 
 	/**
 	 * @return The view of {@code this} that can be cast according to
-	 *         {@link #getColorProviderKind()}. Can be {@code this} but can be
+	 *         {@link #getFGColorProviderKind()}. Can be {@code this} but can be
 	 *         another object too.
 	 */
-	public Object toIColorProvider();
+	public Object toFGColorProvider();
 
 	/**
 	 * @author smelC
 	 */
-	public static enum Kind {
+	public static enum FGColorProviderKind {
 		/** The kind identifying {@link Altar}. */
 		ALTAR,
 		/** The kind identifying {@link IAnimate}. */
@@ -64,25 +65,28 @@ public interface IColorProvider {
 		RUNIC,
 		/** The kind identifying {@code Torch}. */
 		TORCH,
-		/** The kind identifying {@code Vanilla}. */
+		/**
+		 * The kind identifying {@code Vanilla} AND OTHER CLASSES (to which
+		 * {@link VanillaWall#getForegroundColor()} must be defaulted to 0.
+		 */
 		VANILLA_WALL
 	}
 
 	/**
 	 * @author smelC
 	 */
-	public static class Combination implements IColorProvider {
+	public static class Combination implements IFGColorProvider {
 
-		public final IColorProvider[] members;
+		public final IFGColorProvider[] members;
 
-		private Combination(IColorProvider icp1, IColorProvider icp2) {
+		private Combination(IFGColorProvider icp1, IFGColorProvider icp2) {
 			assert icp1 != null && icp2 != null;
-			this.members = new IColorProvider[2];
+			this.members = new IFGColorProvider[2];
 			members[0] = icp1;
 			members[1] = icp2;
 		}
 
-		public static IColorProvider of(IColorProvider lhs, IColorProvider rhs) {
+		public static IFGColorProvider of(IFGColorProvider lhs, IFGColorProvider rhs) {
 			if (lhs == null)
 				return rhs;
 			if (rhs == null)
@@ -91,12 +95,12 @@ public interface IColorProvider {
 		}
 
 		@Override
-		public IColorProvider.Kind getColorProviderKind() {
-			return IColorProvider.Kind.COMBINED;
+		public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+			return IFGColorProvider.FGColorProviderKind.COMBINED;
 		}
 
 		@Override
-		public Object toIColorProvider() {
+		public Object toFGColorProvider() {
 			return this;
 		}
 

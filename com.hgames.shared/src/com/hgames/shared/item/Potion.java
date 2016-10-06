@@ -3,7 +3,7 @@ package com.hgames.shared.item;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.color.IColorProvider;
+import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.IColorCenter;
@@ -117,8 +117,8 @@ public interface Potion extends Item {
 		}
 
 		@Override
-		public IColorProvider.Kind getColorProviderKind() {
-			return IColorProvider.Kind.POTION;
+		public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
+			return IFGColorProvider.FGColorProviderKind.POTION;
 		}
 
 		@Override

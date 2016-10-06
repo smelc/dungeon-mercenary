@@ -32,6 +32,7 @@ public class HPoolImpl implements HPool {
 	};
 
 	private final ArrayListPool<Coord> alcPool = new ArrayListPool<Coord>(Coord.class);
+	private final ArrayListPool<IAnimate> alaPool = new ArrayListPool<IAnimate>(IAnimate.class);
 	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
 	private final HashSetPool<IAnimate> saePool = new HashSetPool<IAnimate>(IAnimate.class);
 	private final EnumSetPool<FloorAttribute> sfaPool = new EnumSetPool<FloorAttribute>(FloorAttribute.class);
@@ -67,6 +68,13 @@ public class HPoolImpl implements HPool {
 	@Override
 	public ArrayList<Coord> obtainALC() {
 		final ArrayList<Coord> result = alcPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
+	public ArrayList<IAnimate> obtainALA() {
+		final ArrayList<IAnimate> result = alaPool.obtain();
 		assert result.isEmpty();
 		return result;
 	}
@@ -116,6 +124,11 @@ public class HPoolImpl implements HPool {
 	@Override
 	public void freeALC(ArrayList<Coord> o) {
 		alcPool.free(o);
+	}
+
+	@Override
+	public void freeALA(ArrayList<IAnimate> o) {
+		alaPool.free(o);
 	}
 
 	@Override
