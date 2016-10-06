@@ -51,8 +51,7 @@ public final class ItemOnRack extends IMapCell.Wall {
 
 	@Override
 	public IFGColorProvider getFGColorProvider(Item phantom) {
-		// TODO Auto-generated method stub
-		return null;
+		return this;
 	}
 
 	@Override
