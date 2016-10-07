@@ -590,6 +590,24 @@ public class Level<T> implements Serializable {
 		return false;
 	}
 
+	/** @return The number of barrel(s) placed */
+	public int addBarrels(/* @Nullable */ HPool pool, RNG stable, RNG detail,
+			List<? extends BarrelNCoord> barrels, /* @Nullable */ PlacementFallbackStrategy strategy,
+			boolean dry) {
+		final int bound = barrels.size();
+		int result = 0;
+		if (bound == 0)
+			return result;
+		/* FIXME CH Provide the mandatory path */
+		final LevelPlacement placement = new LevelPlacement(this, stable, detail);
+		for (int i = 0; i < bound; ++i) {
+			final BarrelNCoord bnc = barrels.get(i);
+			final boolean placed = placement.placeBarrel(pool, null, bnc.bk, bnc.c, strategy, dry);
+			result += (placed ? 1 : 0);
+		}
+		return result;
+	}
+
 	/**
 	 * Moves {@code ge} to {@code cdest} (that may not be adjacent). The move
 	 * must be valid already. Beware that this call can change {@code ae}'s

@@ -16,9 +16,9 @@ import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.floor.BombOrBarrel;
 import com.hgames.shared.gridelement.wall.Altar;
+import com.hgames.shared.gridelement.wall.Altar.AltarKind;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.ForgeKind;
-import com.hgames.shared.gridelement.wall.Altar.AltarKind;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.item.Bomb.BombKind;
@@ -40,7 +40,9 @@ import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.level.AddableToUncreatedLevel;
 import com.hgames.shared.level.BarrelKind;
+import com.hgames.shared.level.BarrelNCoord;
 import com.hgames.shared.level.Level.DestroyKind;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
@@ -1129,8 +1131,8 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */IWeapon w,
-			IAnimate attacked, boolean kill) {
+	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */IWeapon w, IAnimate attacked,
+			boolean kill) {
 		final StringBuilder result = new StringBuilder();
 		if (attacker.isPlayer()) {
 			result.append("You ");
@@ -1226,8 +1228,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimate hit, boolean armorOrShield,
-			IAnimate dealer) {
+	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimate hit, boolean armorOrShield, IAnimate dealer) {
 		final StringBuilder result = new StringBuilder();
 		final boolean s;
 		if (hit.isPlayer()) {
@@ -1332,8 +1333,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String yourFooGlowsAsYouHitTheBlah(IAnimate dealer, IWeapon w, RunicKind weakness,
-			IAnimate hit) {
+	public String yourFooGlowsAsYouHitTheBlah(IAnimate dealer, IWeapon w, RunicKind weakness, IAnimate hit) {
 		final StringBuilder result = new StringBuilder();
 		if (dealer.isPlayer())
 			result.append("Your ");
@@ -1388,10 +1388,28 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theFooFallsIntoTheChasm(IAnimate animate) {
+	public String theWhatFallsIntoTheChasm(AddableToUncreatedLevel addable) {
 		final StringBuilder result = new StringBuilder();
-		final String mkind = presentMonsterKind(animate.getMonsterKind());
-		result.append("The " + mkind + " falls into the dark pit!");
+		result.append("The ");
+		switch (addable.getAddableToUncreatedLevelKind()) {
+		case ANIMATE:
+			result.append(presentMonsterKind(((IAnimate) addable).getMonsterKind()));
+			break;
+		case BARREL:
+			final BarrelNCoord bnc = (BarrelNCoord) addable;
+			switch (bnc.bk) {
+			case DYNAMITE:
+			case PARALYSIS:
+			case POISON:
+				result.append(en_presentBarrelKind(bnc.bk));
+				result.append(" ");
+				break;
+			case VANILLA:
+				break;
+			}
+			result.append("barrel");
+		}
+		result.append(" falls into the dark pit!");
 		return result.toString();
 	}
 
@@ -1507,8 +1525,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, IWeapon w,
-			IAnimate sucked) {
+	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, IWeapon w, IAnimate sucked) {
 		final StringBuilder result = new StringBuilder();
 		if (sucker.isPlayer()) {
 			result.append("You feel healthier as your ");
@@ -1543,8 +1560,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String feelHealthierAsFooDefenseBlocksABlow(IAnimate sucker, Item item,
-			IAnimate sucked) {
+	public String feelHealthierAsFooDefenseBlocksABlow(IAnimate sucker, Item item, IAnimate sucked) {
 		final StringBuilder result = new StringBuilder();
 		if (sucker.isPlayer()) {
 			result.append("You feel healthier as ");
@@ -1655,8 +1671,8 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String crashesAgainstTheWall(IAnimate dealer, IAnimate blownAway,
-			boolean againstWall, boolean dies, Boolean weaponOrArmorOrShield) {
+	public String crashesAgainstTheWall(IAnimate dealer, IAnimate blownAway, boolean againstWall,
+			boolean dies, Boolean weaponOrArmorOrShield) {
 		final StringBuilder result = new StringBuilder();
 		if (weaponOrArmorOrShield == null) {
 			if (againstWall) {
@@ -1721,9 +1737,8 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String crashesAgainstThe(IAnimate dealer, IAnimate blownAway,
-			IAnimate crashedInto, boolean dies, boolean crashedIntoDies,
-			Boolean weaponOrArmorOrShield) {
+	public String crashesAgainstThe(IAnimate dealer, IAnimate blownAway, IAnimate crashedInto, boolean dies,
+			boolean crashedIntoDies, Boolean weaponOrArmorOrShield) {
 		final StringBuilder result = new StringBuilder();
 		if (weaponOrArmorOrShield == null) {
 			result.append("Blown away by ");

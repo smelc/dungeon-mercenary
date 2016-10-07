@@ -109,9 +109,8 @@ public class LevelUtils {
 			return level.grid.calculateLOS(viewer, target);
 	}
 
-	/* Must be coherent with Stack::getTerrainKind */
-	/* FIXME CH Check ME */
-	public static boolean acceptsBarrel(HPool pool, IMapCell sge) {
+	/** Guarantees that sge isn't a wall */
+	public static boolean acceptsBarrel(IMapCell sge) {
 		switch (sge.getMapCellKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
@@ -145,6 +144,8 @@ public class LevelUtils {
 			}
 			throw Utils.newUnmatchedISE(st.kind);
 		case CHASM:
+			/* Barrel will fall to next level */
+			return true;
 		case WALL:
 			return false;
 		}
@@ -262,6 +263,7 @@ public class LevelUtils {
 		}
 	}
 
+	/** @return The barrels pushed, if any */
 	private static/* @Nullable */ List<Coord> pullOrPush0(HPool pool, Level<?> level, IAnimate ae,
 			Direction d) {
 		/* Push has priority over pull, hence starting with push */
@@ -276,7 +278,7 @@ public class LevelUtils {
 			final Coord afterLast = last.translate(d);
 			if (!DungeonUtility.inLevel(level.grid.map, afterLast))
 				return null;
-			if (acceptsBarrel(pool, level.grid.map[afterLast.x][afterLast.y]))
+			if (acceptsBarrel(level.grid.map[afterLast.x][afterLast.y]))
 				return result;
 		}
 		result = barrelsToTheOf(level, d.opposite(), aec);
@@ -284,7 +286,7 @@ public class LevelUtils {
 			return null;
 		else {
 			/* Pulling, we need to check the cell where 'aec' is. */
-			return acceptsBarrel(pool, level.grid.map[aec.x][aec.y]) ? result : null;
+			return acceptsBarrel(level.grid.map[aec.x][aec.y]) ? result : null;
 		}
 	}
 

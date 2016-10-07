@@ -1,7 +1,6 @@
 package com.hgames.shared;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,15 +22,18 @@ import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
+import com.hgames.shared.level.AddableToUncreatedLevel;
+import com.hgames.shared.level.BarrelNCoord;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.LevelInput;
+import com.hgames.shared.level.PlacementFallbackStrategies;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.player.IWinOrLose;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.Radius;
+import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
@@ -47,7 +49,7 @@ public final class MoveResolutioner<T> {
 	 * these depths, when created. Used to handle monsters that fall from an
 	 * earlier level.
 	 */
-	private final Map<Integer, List<IAnimate>> toAddToNewDepth;
+	private final Map<Integer, List<AddableToUncreatedLevel>> toAddToNewDepth;
 
 	MoveResolutioner(Game<T> game, /* @Nullable */ Save<T> save) {
 		this.game = game;
@@ -55,8 +57,10 @@ public final class MoveResolutioner<T> {
 		 * It should not be null when there's a Save, but this helps
 		 * transitioning
 		 */
-		final Map<Integer, List<IAnimate>> available = save == null ? null : save.toAddToNewDepth;
-		this.toAddToNewDepth = available == null ? new HashMap<Integer, List<IAnimate>>() : available;
+		final Map<Integer, List<AddableToUncreatedLevel>> available = save == null ? null
+				: save.toAddToNewDepth;
+		this.toAddToNewDepth = available == null ? new HashMap<Integer, List<AddableToUncreatedLevel>>()
+				: available;
 	}
 
 	public void makeMonsterFallToNextLevel(IAnimate animate) {
@@ -76,22 +80,13 @@ public final class MoveResolutioner<T> {
 			if (levelAtDepth == null) {
 				Global.infoLog(Tags.GAME,
 						"As level " + targetDepth + " doesn't exist, recording it for the level's creation");
-				/* Need to record for future addition */
-				final Map<Integer, List<IAnimate>> map = game.moveResolutioner.getToAddToNewDepth();
-				if (map == null)
-					Global.errLog(Tags.GAME, "MoveResolutioner's map is null");
-				else {
-					List<IAnimate> list = map.get(targetDepth);
-					if (list == null) {
-						list = new ArrayList<IAnimate>(8);
-						map.put(targetDepth, list);
-					}
-					list.add(animate);
-				}
+				/* Record for future addition */
+				final Level<?> existing = addToNewDepth(targetDepth, animate);
+				assert existing == null;
 				game.getScheduler().strip(animate);
 				/* Maybe write a message */
 				if (game.extras.visibleFromAPlayer(current, animate.toCoord()))
-					game.writeInInfoPanel(messages.theFooFallsIntoTheChasm(animate), null);
+					game.writeInInfoPanel(messages.theWhatFallsIntoTheChasm(animate), null);
 			} else {
 				final Coord start = animate.toCoord();
 				final boolean added = levelAtDepth.addAnimateElementAtOrFallback(animate, start,
@@ -109,7 +104,7 @@ public final class MoveResolutioner<T> {
 						game.writeInInfoPanel(messages.aFooFallsFromTheRoof(animate, dies), null);
 					} else if (game.extras.visibleFromAPlayer(current, start)) {
 						/* Player sees it falling */
-						game.writeInInfoPanel(messages.theFooFallsIntoTheChasm(animate), null);
+						game.writeInInfoPanel(messages.theWhatFallsIntoTheChasm(animate), null);
 					}
 				} else {
 					if (Global.DEBUG)
@@ -138,12 +133,12 @@ public final class MoveResolutioner<T> {
 		final boolean player = element.isPlayer();
 		/* Location in current level */
 		final Coord c = element.toCoord();
-		final Collection<Coord> alts;
+		final List<Coord> alts;
 		final Coord center = where == null ? c : where;
 		if (radiusFallback <= 0)
 			alts = Directions.neighbors(center, player ? Direction.CARDINALS : Direction.OUTWARDS, null);
 		else
-			alts = Radius.SPHERE.pointsInside(center, radiusFallback, true, radiusFallback, radiusFallback);
+			alts = DungeonUtility.circle(center.x, center.y, radiusFallback, null);
 		if (player) {
 			final Level<?> novel = changeLevel(down, element);
 			/* This call updates element's position */
@@ -322,8 +317,32 @@ public final class MoveResolutioner<T> {
 		throw Utils.newUnmatchedISE(ik);
 	}
 
-	Map<Integer, List<IAnimate>> getToAddToNewDepth() {
+	Map<Integer, List<AddableToUncreatedLevel>> getToAddToNewDepth() {
 		return toAddToNewDepth;
+	}
+
+	/**
+	 * @return null if level at {@code depth} doesn't exist. Otherwise the
+	 *         existing level, to which you should add {@code addable} yourself.
+	 */
+	Level<?> addToNewDepth(int depth, AddableToUncreatedLevel addable) {
+		if (Level.MAX_DEPTH < depth)
+			/* Nothing to do, fall beyond last level */
+			return null;
+
+		final Level<?> existing = game.getLevelAtDepth(depth);
+		if (existing == null) {
+			List<AddableToUncreatedLevel> list = toAddToNewDepth.get(depth);
+			if (list == null) {
+				list = new ArrayList<AddableToUncreatedLevel>();
+				toAddToNewDepth.put(depth, list);
+			}
+			list.add(addable);
+			return null;
+		} else {
+			/* Caller should do some work */
+			return existing;
+		}
 	}
 
 	/**
@@ -386,7 +405,7 @@ public final class MoveResolutioner<T> {
 			/* Should not be null, but helps transitioning */
 			if (toAddToNewDepth != null) {
 				final Integer d = next.depth;
-				addMonsters(next, toAddToNewDepth.get(d));
+				addAddables(next, toAddToNewDepth.get(d));
 				toAddToNewDepth.remove(d);
 			}
 			/* dry call */
@@ -461,24 +480,52 @@ public final class MoveResolutioner<T> {
 		return next;
 	}
 
-	private void addMonsters(Level<?> next, List<IAnimate> list) {
+	private void addAddables(Level<?> next, List<AddableToUncreatedLevel> list) {
 		if (list == null)
 			return;
+
 		final int bound = list.size();
-		final RNG detail = game.getGlobal().detailRNG;
+		final Global global = game.getGlobal();
+		final RNG detail = global.detailRNG;
+		List<BarrelNCoord> buf = null;
+
 		for (int i = 0; i < bound; i++) {
-			final IAnimate animate = list.get(i);
-			if (animate == null) {
+			final AddableToUncreatedLevel addable = list.get(i);
+			if (addable == null) {
 				Global.errLog(Tags.GAME, "Skipping a null element in "
-						+ MoveResolutioner.class.getSimpleName() + "::addMonsters");
+						+ MoveResolutioner.class.getSimpleName() + "::addAddables");
 				continue;
 			}
-			final boolean placed = next.addAnimateElementAtOrFallback(animate, animate.toCoord(), detail,
-					Direction.OUTWARDS, false);
-			if (!placed) {
-				Global.infoLog(Tags.GAME, "Could not place monster that fall to depth " + next.depth + ": "
-						+ animate + ". About to forget him forever.");
+
+			switch (addable.getAddableToUncreatedLevelKind()) {
+			case ANIMATE: {
+				final IAnimate animate = (IAnimate) addable;
+				final boolean placed = next.addAnimateElementAtOrFallback(animate, animate.toCoord(), detail,
+						Direction.OUTWARDS, false);
+				if (!placed && Global.DEBUG)
+					Global.infoLog(Tags.GAME, "Could not place monster that fell to depth " + next.depth
+							+ ": " + animate + ". About to forget him forever.");
+				continue;
 			}
+			case BARREL:
+				final BarrelNCoord bnc = (BarrelNCoord) addable;
+				if (buf == null)
+					buf = new ArrayList<BarrelNCoord>(2);
+				/* Record for addition after the enclosing loop */
+				buf.add(bnc);
+				continue;
+			}
+			throw Utils.newUnmatchedISE(addable.getAddableToUncreatedLevelKind());
+		}
+
+		final int nbplaceds = next.addBarrels(global.pool, game.stable, detail, buf,
+				new PlacementFallbackStrategies.Radius(3), false);
+		final int diff = buf.size() - nbplaceds;
+		if (0 < diff && Global.DEBUG) {
+			Global.infoLog(SquidTags.GENERATION,
+					"Could not place " + diff + " (previously fallen) barrel" + (diff == 1 ? "" : "s")
+							+ " after generating the level. About to forget " + (diff == 1 ? "it" : "them")
+							+ " forever");
 		}
 	}
 

@@ -26,11 +26,13 @@ import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.level.BarrelNCoord;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
 import com.hgames.shared.level.Level.LevelInput;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.level.LevelUtils;
+import com.hgames.shared.level.PlacementFallbackStrategies;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpBarrelMoveResolution;
@@ -311,6 +313,15 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			final boolean pullOrPush = cgmr.pullOrPush != null && !cgmr.pullOrPush.isEmpty();
 			final boolean push = pullOrPush ? cgmr.pullOrPush.get(0).equals(dest) : false;
 			final boolean pull = pullOrPush ? !push : false;
+			if (pullOrPush)
+				/*
+				 * It must be done before the call to 'pullOrPushBarrels' as
+				 * this call can write 'the barrel falls into the dark pit'.
+				 * Hence it's better to write 'you push the barrel' before.
+				 */
+				writeInInfoPanel(
+						global.messages.youPullOrPushTheBarrels(pull ? true : false, cgmr.pullOrPush.size()),
+						null);
 			if (!pullOrPush || pull) {
 				/* Do the move first */
 				current.move(this, element, dest);
@@ -325,10 +336,6 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				/* Then do the move */
 				current.move(this, element, dest);
 			}
-			if (pullOrPush)
-				writeInInfoPanel(
-						global.messages.youPullOrPushTheBarrels(pull ? true : false, cgmr.pullOrPush.size()),
-						null);
 			if (cgmr.iot == null && !cgmr.dash
 					&& ContactAttackSolver.specialAttackRequested(moption, element, WeaponKind.SWORD)) {
 				/*
@@ -398,10 +405,11 @@ public abstract class Game<T> extends SkeletalGame<T> {
 
 		/*
 		 * If it's a push, we start pushing the last barrel (the pusher will be
-		 * moved afterwards).
+		 * moved afterwards). It is possible that a barrel falls through a
+		 * chasm.
 		 * 
 		 * If it's a pull, we start pulling the first barrel (the puller has
-		 * been moved already)
+		 * been moved already).
 		 */
 
 		final int nbb = barrels.size();
@@ -428,14 +436,33 @@ public abstract class Game<T> extends SkeletalGame<T> {
 						break loop;
 					}
 					final IMapCell destSGE = current.grid.map[barrelDest.x][barrelDest.y];
-					if (!LevelUtils.acceptsBarrel(global.pool, destSGE)) {
+					if (!LevelUtils.acceptsBarrel(destSGE)) {
 						Global.log(Tags.GAME,
 								"Barrel destination is invalid (2): " + barrelDest.x + "," + barrelDest.y,
 								true);
 						break loop;
 					}
-					((IMapCell.Floor) destSGE).setBarrelKind(stack.getBarrelKind());
-					stack.setBarrelKind(null);
+					switch (destSGE.getMapCellKind()) {
+					case WALL:
+						Global.errLog(Tags.GAME, "Unexpectedly seeing a wall as a barrel's destination");
+						break loop;
+					case CHASM:
+						final BarrelNCoord bnc = new BarrelNCoord(stack.getBarrelKind(), barrelDest);
+						final Level<?> existing = moveResolutioner.addToNewDepth(current.depth + 1, bnc);
+						if (existing != null) {
+							/* Add the fallen barrels to the next level right away */
+							final List<BarrelNCoord> bncs = Utils.newSingletonArrayList(bnc);
+							existing.addBarrels(global.pool, stable, global.detailRNG, bncs,
+									new PlacementFallbackStrategies.Radius(3), false);
+						}
+						stack.setBarrelKind(null);
+						writeInInfoPanel(global.messages.theWhatFallsIntoTheChasm(bnc), null);
+						break;
+					case FLOOR:
+						((IMapCell.Floor) destSGE).setBarrelKind(stack.getBarrelKind());
+						stack.setBarrelKind(null);
+						break;
+					}
 					i += pullOrPush ? 1 : -1;
 					continue loop;
 				}

@@ -26,6 +26,7 @@ import com.hgames.shared.group.IGroup;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.TemporaryEffect;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.level.AddableToUncreatedLevel;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.IGuardable;
@@ -43,8 +44,8 @@ import squidpony.squidmath.Coord;
  * 
  * @see Inventory
  */
-public interface IAnimate
-		extends InRightPartElement, IAttacker, AnimateOrItemOrTrap, IFGColorProvider, IGuardableProvider {
+public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOrTrap, IFGColorProvider,
+		IGuardableProvider, AddableToUncreatedLevel {
 
 	/**
 	 * Sets {@code this}' coordinates.
@@ -508,6 +509,11 @@ public interface IAnimate
 		@Override
 		public final RightPartKind getRightPartKind() {
 			return RightPartKind.ANIMATE_ELEMENT;
+		}
+
+		@Override
+		public final AddableToUncreatedLevelKind getAddableToUncreatedLevelKind() {
+			return AddableToUncreatedLevelKind.ANIMATE;
 		}
 
 		@Override

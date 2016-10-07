@@ -31,11 +31,13 @@ import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.IQuest.QuestKind;
 import com.hgames.shared.level.MapGenerator.GeneratedMap;
+import com.hgames.shared.level.PlacementFallbackStrategy.FallbackStrategyKind;
 import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.MKind.FMKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
+import com.hgames.shared.pool.HPool;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
@@ -400,6 +402,33 @@ public class LevelPlacement {
 					"Could not place " + missing + " barrel spot" + (missing == 1 ? "" : "s"), false);
 	}
 
+	boolean placeBarrel(/* @Nullable */ HPool pool, /* @Nullable */ Collection<Coord> mandatoryPath,
+			BarrelKind bk, Coord c, /* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
+		boolean placed = placeBarrelAt(mandatoryPath, c, bk, dry);
+		if (placed || strategy == null)
+			return true;
+		final FallbackStrategyKind fsk = strategy.getFSKind();
+		switch (fsk) {
+		case CARDINALS:
+		case OUTWARDS:
+			final Direction[] alts = fsk == FallbackStrategyKind.CARDINALS ? Direction.CARDINALS
+					: Direction.OUTWARDS;
+			for (int i = 0; i < alts.length && !placed; i++)
+				placed |= placeBarrelAt(mandatoryPath, c.translate(alts[i]), bk, dry);
+			return placed;
+		case RADIUS:
+			final ArrayList<Coord> circle = (ArrayList<Coord>) DungeonUtility.circle(c.x, c.y, 3,
+					pool == null ? null : pool.obtainALC());
+			final int bound = circle.size();
+			for (int i = 0; i < bound && !placed; i++)
+				placed |= placeBarrelAt(mandatoryPath, circle.get(i), bk, dry);
+			if (pool != null)
+				pool.freeALC(circle);
+			return placed;
+		}
+		throw Utils.newUnmatchedISE(fsk);
+	}
+
 	/**
 	 * @param gmap
 	 * @param room
@@ -485,17 +514,19 @@ public class LevelPlacement {
 		int dir = 0;
 		while (placeds < howMany && dir < BUFFER.length) {
 			final Direction d = BUFFER[dir];
-			placeds += placeBarrelAt(gmap, walkable.translate(d), bk, dry) ? 1 : 0;
+			placeds += placeBarrelAt(gmap.pathBetweenStairs, walkable.translate(d), bk, dry) ? 1 : 0;
 			dir++;
 		}
 		return placeds == howMany;
 	}
 
-	private boolean placeBarrelAt(GeneratedMap gmap, Coord c, BarrelKind bk, boolean dry) {
+	/** @return Whether the barrel could be placed */
+	private boolean placeBarrelAt(/* @Nullable */ Collection<Coord> mandatoryPath, Coord c, BarrelKind bk,
+			boolean dry) {
 		assert bk != null;
 		if (!DungeonUtility.inLevel(level.grid.map, c))
 			return false;
-		if (gmap.pathBetweenStairs.contains(c))
+		if (mandatoryPath != null && mandatoryPath.contains(c))
 			return false;
 		final IMapCell sge = level.grid.map[c.x][c.y];
 		switch (sge.getMapCellKind()) {

@@ -6,6 +6,7 @@ import java.util.Map;
 
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.level.AddableToUncreatedLevel;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.player.KillList;
 import com.hgames.shared.scheduling.Scheduler;
@@ -35,13 +36,13 @@ public final class Save<T> implements Serializable {
 
 	public final Map<IAnimate, IAttacker> killers;
 
-	public final Map<Integer, List<IAnimate>> toAddToNewDepth;
+	public final Map<Integer, List<AddableToUncreatedLevel>> toAddToNewDepth;
 
 	private static final long serialVersionUID = 65829460290901130L;
 
 	public Save(String version, RNG stable, Scheduler scheduler, List<IAnimate> players,
 			Map<IAnimate, KillList> killLists, Map<Integer, Level<T>> depthToLevel, int score,
-			Map<IAnimate, IAttacker> killers, Map<Integer, List<IAnimate>> toAddToNewDepth) {
+			Map<IAnimate, IAttacker> killers, Map<Integer, List<AddableToUncreatedLevel>> toAddToNewDepth) {
 		this.version = version;
 		this.stable = stable;
 		this.scheduler = scheduler;
