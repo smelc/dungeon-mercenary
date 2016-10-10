@@ -471,8 +471,7 @@ public class Grid implements Serializable {
 						result += 0.5;
 						continue;
 					case DOOR:
-						result += 0.95;
-						continue;
+						return 1.0;
 					case ITEM:
 					case ON_FIRE:
 					case TRAP:

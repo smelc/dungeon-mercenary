@@ -680,7 +680,8 @@ public class EnglishMessages implements IMessages {
 				return result.toString();
 			} else
 				result.append("!");
-		}
+		} else
+			result.append("You arrive at depth " + depth + ".");
 		if (depth == MudColors.START_DEPTH)
 			result.append(" The walls seem to be made of wattle and daub.");
 		if (!dies)

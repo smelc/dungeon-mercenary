@@ -154,8 +154,13 @@ public final class MoveResolutioner<T> {
 						/* Should not happen, coz checked in changeLevel0 */
 						throw new IllegalStateException("Cannot place player: " + element + " in new level.");
 					element.setHealth(element.getHealth() - FALL_DAMAGES);
-					game.writeInInfoPanel(game.global.messages.depth(novel.depth, game.extras.getScore(),
-							crash, element.isDead()), null);
+					game.writeInInfoPanel(
+							game.global.messages.depth(novel.depth, game.extras.getScore(), crash,
+									element.isDead()),
+							crash ? game.getColorCenter().getMessagesRedish() : null);
+					if (element.isDead())
+						/* Otherwise there's no update */
+						game.requestRendering();
 					final Achievement a = com.hgames.shared.achievements.Achievement
 							.getDepthReach(novel.depth);
 					if (a != null)
