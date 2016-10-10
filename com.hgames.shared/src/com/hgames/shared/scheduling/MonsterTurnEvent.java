@@ -344,7 +344,8 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	boolean tryMove(Direction d) {
-		if (!canBeOn(monster.getX() + d.deltaX, monster.getY() + d.deltaY, false))
+		if (!canBeOn(monster.getX() + d.deltaX, monster.getY() + d.deltaY, false,
+				isHuntingTargetOnAnotherLevel()))
 			/* Do not fall into a chasm if not flying */
 			return false;
 		TryMoveResult res;
@@ -496,6 +497,25 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		return candidates.isEmpty() ? null : candidates.remove().c;
 	}
 
+	boolean isHuntingTargetOnAnotherLevel() {
+		final AI ai = monster.getAI();
+		if (ai == null)
+			return false;
+		final AIState ais = ai.getState();
+		if (ais == null)
+			return false;
+		switch (ais) {
+		case GUARDING:
+		case SLEEPING:
+		case WANDERING:
+			return false;
+		case HUNTING:
+			final IAnimate hunted = ai.getHunted();
+			return hunted != null && monster.getLevel() != hunted.getLevel();
+		}
+		throw Utils.newUnmatchedISE(ais);
+	}
+
 	void doRandomMove() {
 		final Level<?> l = monster.getLevel();
 		if (l == null)
@@ -546,7 +566,11 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		return level.getDijkstraMap(monster.getMonsterKind());
 	}
 
-	boolean canBeOn(int x, int y, boolean checkWalker) {
+	/**
+	 * @param allowLevelChange
+	 *            Useful when hunting a target that moved to the next level
+	 */
+	boolean canBeOn(int x, int y, boolean checkWalker, boolean allowLevelChange) {
 		final Level<?> level = monster.getLevel();
 		if (level == null)
 			return false;
@@ -568,7 +592,22 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
 			return !checkWalker || cof.getWalker() == null;
 		case WALL:
-			return false;
+			if (allowLevelChange) {
+				final IMapCell.Wall wall = (IMapCell.Wall) mc;
+				switch (wall.getWallKind()) {
+				case ALTAR:
+				case CHEST:
+				case FORGE:
+				case ITEM_ON_RACK:
+				case TORCH:
+				case VANILLA:
+					return false;
+				case STAIR:
+					return true;
+				}
+				throw Utils.newUnmatchedISE(wall.getWallKind());
+			} else
+				return false;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}

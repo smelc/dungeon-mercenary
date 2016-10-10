@@ -197,8 +197,7 @@ public class Hunting {
 			return hasLOS(level, mte.monster, chosen.toCoord()) ? chosen : null;
 	}
 
-	private static List<Coord> handleFlyingHuntedTargetWhileImNot(MonsterTurnEvent<?> mte,
-			IAnimate hunted) {
+	private static List<Coord> handleFlyingHuntedTargetWhileImNot(MonsterTurnEvent<?> mte, IAnimate hunted) {
 		/*
 		 * Let's try to find a walkable cell, that is the closest to the target;
 		 * and go there
@@ -213,7 +212,7 @@ public class Hunting {
 			final int bound = disc.size();
 			for (int i = 0; i < bound; i++) {
 				final Coord inDisc = disc.get(i);
-				if (!mte.canBeOn(inDisc.x, inDisc.y, true))
+				if (!mte.canBeOn(inDisc.x, inDisc.y, true, mte.isHuntingTargetOnAnotherLevel()))
 					continue;
 				final CoordAndDistance cnd = pool.obtainCnD();
 				cnd.c = inDisc;
