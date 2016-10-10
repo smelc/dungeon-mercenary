@@ -671,12 +671,21 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String depth(int depth, int score) {
-		String base = "You arrive at depth " + depth + ".";
+	public String depth(int depth, int score, boolean crash, boolean dies) {
+		final StringBuilder result = new StringBuilder();
+		if (crash) {
+			result.append("You crash on depth " + depth + "'s floor");
+			if (dies) {
+				result.append(" and dies!");
+				return result.toString();
+			} else
+				result.append("!");
+		}
 		if (depth == MudColors.START_DEPTH)
-			base += " The walls seem to be made of wattle and daub.";
-		base += " Your score is currently " + score + ".";
-		return base;
+			result.append(" The walls seem to be made of wattle and daub.");
+		if (!dies)
+			result.append(" Your score is currently " + score + ".");
+		return result.toString();
 	}
 
 	@Override

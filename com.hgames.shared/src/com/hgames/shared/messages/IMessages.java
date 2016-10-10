@@ -253,9 +253,13 @@ public interface IMessages {
 
 	/**
 	 * @param depth
+	 * @param crash
+	 *            Whether this is a jump from the previous level.
+	 * @param dies
+	 *            Whether you die in the process.
 	 * @return The message shown when arriving at {@code depth}.
 	 */
-	public String depth(int depth, int score);
+	public String depth(int depth, int score, boolean crash, boolean dies);
 
 	public String welcomeBackToDepth(int depth);
 
@@ -416,8 +420,8 @@ public interface IMessages {
 	 * @return A message of the form {@code attacker slices/cuts/hits attacked}
 	 *         and optionally {@code and kills him}.
 	 */
-	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */IWeapon w,
-			IAnimate attacked, boolean kill);
+	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */IWeapon w, IAnimate attacked,
+			boolean kill);
 
 	public String disappearsIntoTheVoid(IAnimate ae);
 
@@ -430,8 +434,7 @@ public interface IMessages {
 	 * @param dealer
 	 *            The defender with an armor or shield of quietus.
 	 */
-	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimate hit, boolean armorOrShield,
-			IAnimate dealer);
+	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimate hit, boolean armorOrShield, IAnimate dealer);
 
 	public String blownAwayByWeapon(IAnimate pushed, IAnimate pusher, IWeapon w);
 
@@ -452,8 +455,7 @@ public interface IMessages {
 	 *         {@code dealer}), equipped with a slaying runic, hit a monster
 	 *         affected by the runic.
 	 */
-	public String yourFooGlowsAsYouHitTheBlah(IAnimate dealer, IWeapon w, RunicKind weakness,
-			IAnimate hit);
+	public String yourFooGlowsAsYouHitTheBlah(IAnimate dealer, IWeapon w, RunicKind weakness, IAnimate hit);
 
 	public String aFooArisesFromTheGround(IAnimate arising);
 
@@ -491,15 +493,13 @@ public interface IMessages {
 
 	public String hitByDragonBreath(IAnimate hit, DragonColor color);
 
-	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, IWeapon w,
-			IAnimate sucked);
+	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, IWeapon w, IAnimate sucked);
 
 	/**
 	 * @param item
 	 *            A defensive item
 	 */
-	public String feelHealthierAsFooDefenseBlocksABlow(IAnimate sucker, Item item,
-			IAnimate sucked);
+	public String feelHealthierAsFooDefenseBlocksABlow(IAnimate sucker, Item item, IAnimate sucked);
 
 	public String theFooLooksSick(IAnimate ae);
 
@@ -531,8 +531,8 @@ public interface IMessages {
 	 *            with a force runic ({@code true} for an armor, {@code false}
 	 *            for a shield).
 	 */
-	public String crashesAgainstTheWall(IAnimate dealer, IAnimate blownAway,
-			boolean againstWall, boolean dies, Boolean weaponOrArmorOrShield);
+	public String crashesAgainstTheWall(IAnimate dealer, IAnimate blownAway, boolean againstWall,
+			boolean dies, Boolean weaponOrArmorOrShield);
 
 	/**
 	 * @param dealer
@@ -547,9 +547,8 @@ public interface IMessages {
 	 *            with a force runic ({@code true} for an armor, {@code false}
 	 *            for a shield).
 	 */
-	public String crashesAgainstThe(IAnimate dealer, IAnimate blownAway,
-			IAnimate crashedInto, boolean dies, boolean crashedIntoDies,
-			Boolean weaponOrArmorOrShield);
+	public String crashesAgainstThe(IAnimate dealer, IAnimate blownAway, IAnimate crashedInto, boolean dies,
+			boolean crashedIntoDies, Boolean weaponOrArmorOrShield);
 
 	/**
 	 * @param parrier

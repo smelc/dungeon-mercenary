@@ -309,7 +309,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String depth(final int depth, int score) {
+	public String depth(final int depth, int score, boolean crash, boolean dies) {
 		final StringBuilder builder = new StringBuilder("Du erreichst Tiefe ");
 		builder.append(depth);
 		builder.append(DOT);
@@ -317,6 +317,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			builder.append(" Die Wände scheinen aus Zweigen und Lehm zu bestehen.");
 		}
 		// TODO Tell score
+		// TODO Use 'crash'
+		// TODO Use 'dies'
 		return builder.toString();
 	}
 

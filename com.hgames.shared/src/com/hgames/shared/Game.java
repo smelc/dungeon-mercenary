@@ -219,7 +219,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 
 		final boolean player = element.isPlayer();
 		if (element.getAttributes().isParalyzed()) {
-			assert player;
+			if (!player)
+				Global.errLog(Tags.AI, "Paralyzed monsters should not call this method");
 			return TryMoveResult.CONSUMED;
 		}
 		final IMoveResolution imr = element.getLevel().canGo(this, element, d, global.detailRNG, moption);
@@ -294,7 +295,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				if (cgmr.iot.isItem()) {
 					final Item item = (Item) cgmr.iot;
 					if (item.shouldAutoPick()) {
-						final boolean done = pickup(element, item, dest, true);
+						final boolean done = pickup(element, item, dest,
+								/* write pickup */ true);
 						if (done) {
 							final IMapCell.Floor stack = (IMapCell.Floor) current.grid.map[dest.x][dest.y];
 							assert stack.getOnFloor() == item;
@@ -373,7 +375,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	public void jumpToNextLevel(final IAnimate animate, Coord where) {
 		if (animate.isPlayer()) {
 			try {
-				moveResolutioner.changeLevel_(animate, true, where, 3);
+				moveResolutioner.changeLevel_(animate, true, where, true, 3);
 			} catch (final PlayerChangeLevelException e) {
 				levelChangeFade(new MustRunnable() {
 					@Override
@@ -450,7 +452,10 @@ public abstract class Game<T> extends SkeletalGame<T> {
 						final BarrelNCoord bnc = new BarrelNCoord(stack.getBarrelKind(), barrelDest);
 						final Level<?> existing = moveResolutioner.addToNewDepth(current.depth + 1, bnc);
 						if (existing != null) {
-							/* Add the fallen barrels to the next level right away */
+							/*
+							 * Add the fallen barrels to the next level right
+							 * away
+							 */
 							final List<BarrelNCoord> bncs = Utils.newSingletonArrayList(bnc);
 							existing.addBarrels(global.pool, stable, global.detailRNG, bncs,
 									new PlacementFallbackStrategies.Radius(3), false);

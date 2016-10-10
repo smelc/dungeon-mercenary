@@ -446,22 +446,29 @@ public interface IMapCell extends Serializable {
 		}
 
 		public void add(IAnimate walker, ItemOrTrap onFloor, IAnimate below) {
-			if (this.walker != null && walker != null)
-				Global.errLog(Tags.GAME, "Cannot place two walkers on a single location. Ignoring new one");
-			else
-				this.walker = walker;
+			if (walker != null) {
+				if (this.walker == null)
+					this.walker = walker;
+				else
+					Global.errLog(Tags.GAME,
+							"Cannot place two walkers on a single location. Ignoring new one");
+			}
 
-			if (this.onFloor != null && onFloor != null)
-				Global.errLog(Tags.GAME,
-						"Cannot place two item/traps on a single location. Ignoring new one");
-			else
-				this.onFloor = onFloor;
+			if (onFloor != null) {
+				if (this.onFloor == null)
+					this.onFloor = onFloor;
+				else
+					Global.errLog(Tags.GAME,
+							"Cannot place two item/traps on a single location. Ignoring new one");
+			}
 
-			if (this.below != null && below != null)
-				Global.errLog(Tags.GAME,
-						"Cannot place two animates on a single location's 'below' area. Ignoring new one");
-			else
-				this.below = below;
+			if (below != null) {
+				if (this.below == null)
+					this.below = below;
+				else
+					Global.errLog(Tags.GAME,
+							"Cannot place two animates on a single location's 'below' area. Ignoring new one");
+			}
 		}
 
 		@Override

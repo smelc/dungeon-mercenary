@@ -593,7 +593,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case DWARF_FORGE:
 				return get(RunicKind.FORCE.getColor());
 			case ELF_FORGE:
-				return get(RunicKind.DRAGON_SLAYING.getColor());
+				return get(RunicKind.ORC_N_GOBS_SLAYING.getColor());
 			case HUMAN_FORGE:
 				return item;
 			}

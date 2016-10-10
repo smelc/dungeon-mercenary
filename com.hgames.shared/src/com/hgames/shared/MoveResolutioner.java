@@ -122,13 +122,15 @@ public final class MoveResolutioner<T> {
 	 * @param where
 	 *            Where to (try to) set {@code element} in the new level or null
 	 *            to use the destination level's stair
+	 * @param crash
+	 *            Whether it's falling from the previous level.
 	 * @param radiusFallback
 	 *            Anything > 0 to try setting the element in a radius around the
 	 *            location where it is initially tried to be added.
 	 * @throws PlayerChangeLevelException
 	 */
 	TryMoveResult changeLevel_(final IAnimate element, final boolean down, /* @Nullable */ Coord where,
-			int radiusFallback) throws PlayerChangeLevelException {
+			final boolean crash, int radiusFallback) throws PlayerChangeLevelException {
 		final Global global = game.getGlobal();
 		final boolean player = element.isPlayer();
 		/* Location in current level */
@@ -151,9 +153,9 @@ public final class MoveResolutioner<T> {
 					if (!put)
 						/* Should not happen, coz checked in changeLevel0 */
 						throw new IllegalStateException("Cannot place player: " + element + " in new level.");
-
-					game.writeInInfoPanel(game.global.messages.depth(novel.depth, game.extras.getScore()),
-							null);
+					element.setHealth(element.getHealth() - FALL_DAMAGES);
+					game.writeInInfoPanel(game.global.messages.depth(novel.depth, game.extras.getScore(),
+							crash, element.isDead()), null);
 					final Achievement a = com.hgames.shared.achievements.Achievement
 							.getDepthReach(novel.depth);
 					if (a != null)
@@ -229,16 +231,20 @@ public final class MoveResolutioner<T> {
 
 			if (item != null) {
 				final Coord chestc = Coord.get(chestState.x, chestState.y);
-				final boolean pickedUp = game.pickup(element, item, chestc, false);
+				final boolean pickedUp = game.pickup(element, item, chestc,
+						/* don't write pickup, done here */false);
+				if (!wasOpened) {
+					game.writeInInfoPanel(global.messages.slowlyOpenTheChestAndFind(item), null);
+					/* Opening a chest contributes to the score */
+					game.extras.incrementScore(32);
+				}
 				if (pickedUp) {
 					game.flyToInventory(current, chestc, item);
 					chestState.removeItemFromChest();
-				}
-				game.writeInInfoPanel(wasOpened ? global.messages.youPickup(item)
-						: global.messages.slowlyOpenTheChestAndFind(item), null);
-				if (!wasOpened)
-					/* Opening a chest contributes to the score */
-					game.extras.incrementScore(1);
+					if (wasOpened)
+						game.writeInInfoPanel(global.messages.youPickup(item), null);
+				} else
+					game.writeInInfoPanel(global.messages.cannotPickup(item.getItemKind(), -1), null);
 			} else {
 				game.writeInInfoPanel(wasOpened ? global.messages.theChestIsEmpty()
 						: global.messages.slowlyOpenTheChestAndFind(item), null);
@@ -307,7 +313,7 @@ public final class MoveResolutioner<T> {
 			}
 			case DOWN:
 			case UP:
-				return changeLevel_(element, stairKind == StairKind.DOWN, null, 3);
+				return changeLevel_(element, stairKind == StairKind.DOWN, null, false, 3);
 			}
 			throw Utils.newUnmatchedISE(stair.getStairKind());
 		case TORCH:
