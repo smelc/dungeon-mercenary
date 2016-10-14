@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.SpriteDrawable;
 import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.TextureNameProvider;
 import com.hgames.shared.TextureNameProvider.ScrollBarKind;
 import com.hgames.shared.Utils;
@@ -30,6 +31,17 @@ public class HAssetManager extends AssetManager {
 	 */
 	public static enum TextureKind {
 		HSCROLL, HSCROLLKNOB, PANELBG, VSCROLL, VSCROLLKNOB,
+	}
+
+	public /* @Nullable */ String getTextMapFromAssets(String filename) {
+		try {
+			super.load(filename, String.class);
+			super.finishLoading();
+			return super.get(filename, String.class);
+		} catch (Throwable e) {
+			Global.log(Tags.CUSTOM_MAP, "Cannot load custom map: " + filename, e);
+			return null;
+		}
 	}
 
 	public Texture getTexture(TextureKind tk) {

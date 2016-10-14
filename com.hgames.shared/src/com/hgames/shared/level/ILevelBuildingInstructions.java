@@ -1,0 +1,69 @@
+package com.hgames.shared.level;
+
+import java.util.List;
+import java.util.Map;
+
+import com.hgames.shared.gridelement.wall.Altar.AltarKind;
+import com.hgames.shared.gridelement.wall.ForgeKind;
+import com.hgames.shared.level.MapGenerator.RawMap;
+import com.hgames.shared.monster.MKind;
+
+import squidpony.squidmath.Coord;
+
+/**
+ * @author smelC
+ */
+public interface ILevelBuildingInstructions {
+
+	public RawMap getRawMap();
+
+	public int getWidth();
+
+	public int getHeight();
+
+	/** @return null if altars must be auto generated */
+	public Map<Coord, AltarKind> getAltars();
+
+	/** @return null if monsters must be auto generated */
+	public Map<Coord, MKind> getAnimates();
+
+	/** @return null for both Boolean if chests must be auto generated */
+	public List<Coord> getChests(boolean openedOrClosed);
+
+	/** @return null if barrels must be auto generated */
+	public Map<Coord, BarrelKind> getBarrels();
+
+	/** @return null if forges must be auto generated */
+	public Map<Coord, ForgeKind> getForges();
+
+	/** @return null if tombs should be auto generated */
+	public List<Coord> getTombs();
+
+	/** @return null if torches should be auto generated */
+	public /* @Nullable */ List<Coord> getTorches();
+
+	public void dispose();
+
+	public boolean isDisposed();
+
+	/**
+	 * @author smelC
+	 */
+	public abstract class Skeleton implements ILevelBuildingInstructions {
+
+		@Override
+		public final int getWidth() {
+			final RawMap rawMap = getRawMap();
+			return rawMap.rawMap.length;
+		}
+
+		@Override
+		public final int getHeight() {
+			final RawMap rawMap = getRawMap();
+			final int width = rawMap.rawMap.length;
+			return width == 0 ? 0 : rawMap.rawMap[0].length;
+		}
+
+	}
+
+}

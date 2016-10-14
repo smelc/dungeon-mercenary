@@ -409,10 +409,9 @@ public final class MoveResolutioner<T> {
 		if (existing == null) {
 			/* Need to create a new level */
 			assert down;
-			final LevelInput<T> levelInput = game.buildLevelInput();
+			final LevelInput<T> levelInput = game.buildLevelInput(nextDepth);
 
-			next = new Level<T>(levelInput, game.lg, game.stable, game.global.detailRNG, nextDepth,
-					SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT);
+			next = new Level<T>(levelInput, game.lg, game.stable, game.global.detailRNG, nextDepth);
 			/* Should not be null, but helps transitioning */
 			if (toAddToNewDepth != null) {
 				final Integer d = next.depth;
@@ -440,9 +439,10 @@ public final class MoveResolutioner<T> {
 		}
 
 		if (next.needReinit())
-			next.reinit(game.buildLevelInput(), game.players, game.stable, game.global.detailRNG);
+			next.reinit(game.buildLevelInput(next.depth), game.players, game.stable, game.global.detailRNG);
 		if (toReschedule != null && toReschedule.needReinit())
-			toReschedule.reinit(game.buildLevelInput(), game.players, game.stable, game.global.detailRNG);
+			toReschedule.reinit(game.buildLevelInput(toReschedule.depth), game.players, game.stable,
+					game.global.detailRNG);
 
 		/*
 		 * So that, if the players change the zoom level, then goes back to this

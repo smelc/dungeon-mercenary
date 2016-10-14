@@ -10,14 +10,13 @@ import java.util.Set;
 
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
-import com.hgames.shared.SizeManager;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.MudColors;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.MapGenerator;
+import com.hgames.shared.level.Searchs;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
@@ -42,6 +41,9 @@ import squidpony.squidmath.RNG;
  */
 public class DMMapGenerator implements MapGenerator {
 
+	protected static final int DEFAULT_MAP_WIDTH = 60;
+	protected static final int DEFAULT_MAP_HEIGHT = 30;
+
 	protected final RNG stable;
 
 	public DMMapGenerator(RNG stable) {
@@ -49,9 +51,9 @@ public class DMMapGenerator implements MapGenerator {
 	}
 
 	@Override
-	public GeneratedMap getRawMap(IGridConfiguration config, int depth) throws UnbuildableLevel {
-		final int width = SizeManager.MAP_WIDTH;
-		final int height = SizeManager.MAP_HEIGHT;
+	public RawMap getRawMap(int depth) throws UnbuildableLevel {
+		final int width = DEFAULT_MAP_WIDTH;
+		final int height = DEFAULT_MAP_HEIGHT;
 		final DungeonGenerator dg = new DungeonGenerator(width, height);
 		final int wp = getWaterPercentage(depth);
 		/* nah SquidLib's generator for water sucks */
@@ -79,10 +81,12 @@ public class DMMapGenerator implements MapGenerator {
 		final List<Coord> validWallsForStairs = new ArrayList<Coord>(
 				(result.length * (result.length == 0 ? 0 : result[0].length)) / 8);
 		{
+			final char wall = RawMapSymbol.WALL.toSym();
+			final char empty = RawMapSymbol.EMPTY.toSym();
 			for (int i = 0; i < width; ++i) {
 				for (int j = 0; j < height; j++) {
 					final char c = result[i][j];
-					if (!config.isWall(c))
+					if (c != wall)
 						continue;
 					for (Direction d : Direction.CARDINALS) {
 						if (d == Direction.NONE)
@@ -92,7 +96,7 @@ public class DMMapGenerator implements MapGenerator {
 						if (!DungeonUtility.inLevel(result, closex, closey))
 							continue;
 						final char ch = result[closex][closey];
-						if (config.isEmpty(ch)) {
+						if (ch == empty) {
 							validWallsForStairs.add(Coord.get(i, j));
 							break;
 						}
@@ -106,7 +110,7 @@ public class DMMapGenerator implements MapGenerator {
 		{
 			final boolean arch = depth == Level.STARTING_DEPTH;
 			if (arch)
-				stairUp = generateStartingArch(config, result);
+				stairUp = generateStartingArch(result);
 			else
 				stairUp = generateStair(stable, validWallsForStairs);
 			if (stairUp == null)
@@ -122,56 +126,15 @@ public class DMMapGenerator implements MapGenerator {
 						+ (depth == Level.MAX_DEPTH ? "escape" : "downward stair") + " at " + stairDown);
 		}
 
-		result[stairUp.x][stairUp.y] = config.getRawStair(true);
-		result[stairDown.x][stairDown.y] = config.getRawStair(false);
+		result[stairUp.x][stairUp.y] = RawMapSymbol.STAIR_UP.toSym();
+		result[stairDown.x][stairDown.y] = RawMapSymbol.STAIR_DOWN.toSym();
 
 		final Set<Coord> betweenStairs;
 		{
-			final int w = result.length;
-			final int h = w == 0 ? 0 : result[0].length;
-			final double[][] map = new double[w][h];
-			for (int x = 0; x < w; x++) {
-				for (int y = 0; y < h; y++) {
-					final RawMapSymbol rms = config.interpret(result[x][y]);
-					if (rms == null) {
-						assert false;
-						/* In doubt */
-						map[x][y] = -1;
-						continue;
-					}
-
-					switch (rms) {
-					case DOOR:
-					case EMPTY:
-					case GRASS:
-						map[x][y] = 0.0;
-						continue;
-					case CHASM:
-					case SHALLOW_WATER:
-					case WATER:
-						assert false : rms + " should not have been generated yet";
-						map[x][y] = 0.0;
-						continue;
-					case STAIR_DOWN:
-					case STAIR_UP:
-						/*
-						 * Yeah it's impassable for the player, but for path
-						 * finding to work below, we need this.
-						 */
-						map[x][y] = 0.0;
-						continue;
-					case WALL:
-						/* Impassable */
-						map[x][y] = -1;
-						continue;
-					}
-					throw Utils.newUnmatchedISE(rms);
-				}
-			}
-
+			final double[][] map = Searchs.astarMapForStairsPath(result);
 			/*
 			 * Find a path in-between stairs, and make sure water don't spill on
-			 * that. If it does, turn it into shallow water.
+			 * that. If it does, turn it into shallow water (done below).
 			 */
 			final Queue<Coord> path = new AStarSearch(map, SearchType.MANHATTAN).path(stairUp.x, stairUp.y,
 					stairDown.x, stairDown.y);
@@ -180,7 +143,7 @@ public class DMMapGenerator implements MapGenerator {
 			betweenStairs = Utils.toHashSet(path);
 		}
 
-		final GeneratedMap gmap = new GeneratedMap(result, betweenStairs);
+		final RawMap gmap = new RawMap(result, betweenStairs);
 
 		final int[] chasms = getChasms(depth);
 
@@ -209,21 +172,21 @@ public class DMMapGenerator implements MapGenerator {
 				case WALL:
 				case WATER:
 					/* cannot be spilled on */
-					spill.addImpassableChar(config.terpretni(rms));
+					spill.addImpassableChar(rms.toSym());
 					continue;
 				}
 			}
-			final char wall = config.getWall();
-			final char empty = config.getEmpty();
-			final char water = config.getWater();
-			final char shallowWater = config.getShallowWater();
-			final char door = config.getDoor();
+			final char wall = RawMapSymbol.WALL.toSym();
+			final char empty = RawMapSymbol.EMPTY.toSym();
+			final char water = RawMapSymbol.WATER.toSym();
+			final char shallowWater = RawMapSymbol.SHALLOW_WATER.toSym();
+			final char door = RawMapSymbol.DOOR.toSym();
 			/* Doors can be passed, otherwise spills cannot expand enough */
-			final int walkables = nonWallsCells(config, result);
+			final int walkables = nonWallsCells(result);
 			final int totalVolume = (walkables * wp) / 100;
 			final int eachIslandVolume = totalVolume / islands;
 			final Set<Character> acceptable = new HashSet<Character>(1);
-			acceptable.add(config.getEmpty());
+			acceptable.add(RawMapSymbol.EMPTY.toSym());
 			for (int i = 0; i < islands; i++) {
 				final Coord start = DungeonUtility.getRandomCell(stable, result, acceptable, 32);
 				if (start == null)
@@ -273,12 +236,12 @@ public class DMMapGenerator implements MapGenerator {
 			/* Generate chasms */
 			final Splash spill = new Splash();
 			spill.removeImpassableChar('#');
-			final char empty = config.getEmpty();
-			final char chasm = config.getChasm();
+			final char empty = RawMapSymbol.EMPTY.toSym();
+			final char chasm = RawMapSymbol.CHASM.toSym();
 			final Set<Character> acceptable = new HashSet<Character>(1);
-			acceptable.add(config.getEmpty());
-			acceptable.add(config.getWall());
-			acceptable.add(config.getGrass());
+			acceptable.add(empty);
+			acceptable.add(RawMapSymbol.WALL.toSym());
+			acceptable.add(RawMapSymbol.GRASS.toSym());
 			int nbBrigdes = stable.nextInt(chasms.length + 1);
 			for (int percent : chasms) {
 				if (percent <= 0)
@@ -333,15 +296,16 @@ public class DMMapGenerator implements MapGenerator {
 		return gmap;
 	}
 
-	private static int nonWallsCells(IGridConfiguration config, char[][] raw) {
+	private static int nonWallsCells(char[][] raw) {
 		final int width = raw.length;
 		final int height = width == 0 ? 0 : raw[0].length;
 
 		int result = 0;
+		final char wall = RawMapSymbol.WALL.toSym();
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++)
-				if (!config.isWall(raw[x][y]))
+				if (raw[x][y] != wall)
 					result++;
 		}
 
@@ -490,18 +454,22 @@ public class DMMapGenerator implements MapGenerator {
 		}
 	}
 
-	private Coord generateStartingArch(IGridConfiguration config, char[][] rawMap) {
+	private Coord generateStartingArch(char[][] rawMap) {
 		final int width = rawMap.length;
 		final int height = width == 0 ? 0 : rawMap[0].length;
 		final SquidIterators.BottomLeftToTopRight it = new SquidIterators.BottomLeftToTopRight(width, height);
 
+		final char wall = RawMapSymbol.WALL.toSym();
+		final char deepWater = RawMapSymbol.WATER.toSym();
+		/* (TRAP) */
+
 		while (it.hasNext()) {
 			final Coord p = it.next();
 
-			if (it.hasAbove() && config.isWall(rawMap[p.x][p.y])) {
+			if (it.hasAbove() && wall == rawMap[p.x][p.y]) {
 				final Coord above = it.above();
 				final char above_ = rawMap[above.x][above.y];
-				if (!config.isWall(above_) && !config.isWater(above_) && !config.isTrap(above_)) {
+				if (above_ != wall && above_ != deepWater /* && (TRAP) */) {
 					return p;
 				}
 			}

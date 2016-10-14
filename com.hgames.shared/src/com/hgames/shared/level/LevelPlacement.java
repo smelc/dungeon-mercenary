@@ -8,10 +8,12 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Map;
 import java.util.Set;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.IAnimate;
@@ -21,6 +23,8 @@ import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.gridelement.IMapCell.Wall;
 import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.gridelement.floor.FloorTerrain.Kind;
+import com.hgames.shared.gridelement.wall.Altar;
+import com.hgames.shared.gridelement.wall.Altar.AltarKind;
 import com.hgames.shared.gridelement.wall.Chest;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.ForgeKind;
@@ -29,8 +33,9 @@ import com.hgames.shared.group.IGroup;
 import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.shared.level.IQuest.QuestKind;
-import com.hgames.shared.level.MapGenerator.GeneratedMap;
+import com.hgames.shared.level.MapGenerator.RawMap;
 import com.hgames.shared.level.PlacementFallbackStrategy.FallbackStrategyKind;
 import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.IMonsterGenerator;
@@ -58,6 +63,7 @@ import squidpony.squidmath.RNG;
 public class LevelPlacement {
 
 	protected final Level<?> level;
+	protected final /* @Nullable */ ILevelBuildingInstructions instructions;
 
 	protected final RNG stable;
 	protected final RNG detail;
@@ -65,10 +71,15 @@ public class LevelPlacement {
 	protected final int width;
 	protected final int height;
 
+	/** Do not access directly */
+	private /* @Nullable */ MonstersFactory monstersFactory;
+
 	protected static Direction[] BUFFER = new Direction[9];
 
-	LevelPlacement(Level<?> level, RNG stable, RNG detail) {
+	LevelPlacement(Level<?> level, /* @Nullable */ ILevelBuildingInstructions instructions, RNG stable,
+			RNG detail) {
 		this.level = level;
+		this.instructions = instructions;
 
 		this.stable = stable;
 		this.detail = detail;
@@ -81,6 +92,8 @@ public class LevelPlacement {
 	 * This method can remove torches.
 	 */
 	boolean placeStartingRack(LevelGenerator lg, RNG stable, IItemGenerator iig) {
+		/* Doesn't depend on #instructions */
+
 		if (level.start == null)
 			/* Cannot place rack */
 			return false;
@@ -177,7 +190,7 @@ public class LevelPlacement {
 			return false;
 		case WALL:
 			final IMapCell.Wall w = (IMapCell.Wall) level.grid.map[c.x][c.y];
-			if (!w.isAdjacentTo(level.rawMap, c.x, c.y, level.grid.config, adjacentMustTo))
+			if (!isAdjacentTo(level.rawMap, c.x, c.y, adjacentMustTo))
 				return false;
 			if (!isReachableFromMove(c, true, false))
 				return false;
@@ -217,25 +230,180 @@ public class LevelPlacement {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	/** This method mutes {@link Level#floors} */
-	void placeChests(int nbChests, ArrayList<Item> items, Set<Coord> pathBetweenStairs) {
-		final Iterator<Item> iit = items.iterator();
-		Iterator<Coord> wit = stable.getRandomStartIterable(level.floors).iterator();
+	/**
+	 * This method mutes {@link Level#floors} and
+	 * {@link Level#altarAffectedPerlinCells}. It requires {@link Level#chests}
+	 * to be initialized.
+	 */
+	void placeAltars(EnumMap<AltarKind, Integer> map, RawMap gmap) {
+		if (instructions != null && instructions.getAltars() != null) {
+			placeAltarsAsInstructed();
+			return;
+		}
 
-		nextChest: for (int i = 0; i < nbChests && wit.hasNext(); i++) {
-			while (wit.hasNext()) {
-				final Coord walkable = wit.next();
-				if (pathBetweenStairs.contains(walkable))
-					continue;
-				if (placeChest(walkable, iit)) {
-					/*
-					 * Placed. It shrinked level.floors, we must hereby recreate
-					 * the Iterator
-					 */
-					wit = stable.getRandomStartIterable(level.floors).iterator();
-					continue nextChest;
+		{
+			int nb = 0;
+			for (Integer i : map.values()) {
+				if (i != null)
+					nb += i;
+			}
+
+			if (nb == 0)
+				/* Nothing to do */
+				return;
+		}
+
+		final List<Rectangle> availables = gmap.getRectangleRooms();
+
+		/* Using only PatternKind.SQUARE. Others look bad */
+		// final PatternKind[] pks = PatternKind.values();
+		// final PatternKind[] shuffle = new PatternKind[pks.length];
+		final PatternKind pk = PatternKind.SQUARE;
+
+		final IMapCell[][] sges = level.grid.map;
+
+		for (Map.Entry<AltarKind, Integer> entry : map.entrySet()) {
+			Integer nb = entry.getValue();
+			if (nb == null || nb == 0)
+				continue;
+			final AltarKind ak = entry.getKey();
+			nextAltar: while (0 < nb && !availables.isEmpty()) {
+				for (Rectangle room : availables) {
+					final Coord center = Rectangle.Utils.center(room);
+
+					if (!DungeonUtility.inLevel(sges, center)) {
+						assert false;
+						continue;
+					}
+
+					if (gmap.pathBetweenStairs.contains(center))
+						continue;
+
+					if (placeAltar(center, pk, ak)) {
+						/* does 'availables'.remove(room): */
+						gmap.removeRectangleRoom(room);
+						nb -= 1;
+						continue nextAltar;
+					}
 				}
 			}
+			if (0 < nb)
+				Global.log(SquidTags.GENERATION,
+						"Could not place " + nb + " altar" + (nb == 1 ? "" : "s") + " of " + ak.toString(),
+						false);
+		}
+	}
+
+	private void placeAltarsAsInstructed() {
+		if (instructions == null)
+			return;
+
+		final Map<Coord, AltarKind> altars = instructions.getAltars();
+		for (Map.Entry<Coord, AltarKind> entry : altars.entrySet()) {
+			final Coord c = entry.getKey();
+			final AltarKind ak = entry.getValue();
+			final boolean placed = placeAltar(entry.getKey(), PatternKind.SQUARE, entry.getValue());
+			if (!placed)
+				Global.infoLog(Tags.CUSTOM_MAP,
+						"Cannot place " + ak + " altar in custom map at " + c.x + "," + c.y);
+		}
+	}
+
+	private boolean placeAltar(Coord center, PatternKind pk, AltarKind ak) {
+		assert DungeonUtility.inLevel(level.rawMap, center);
+		switch (RawMapSymbol.ofSym(level.rawMap[center.x][center.y])) {
+		case CHASM:
+		case DOOR:
+		case GRASS:
+		case SHALLOW_WATER:
+		case STAIR_DOWN:
+		case STAIR_UP:
+		case WALL:
+		case WATER:
+			return false;
+		case EMPTY:
+			break;
+		}
+		if (level.chests.contains(center))
+			return false;
+		if (!AltarAffectedPerlinCells.validForAltar(level.rawMap[center.x][center.y]))
+			return false;
+
+		final Altar altar = new Altar(ak);
+		final AltarAffectedPerlinCells aapc = new AltarAffectedPerlinCells(pk, center, altar);
+		if (!aapc.affectedsAreValidIn(level.rawMap))
+			/* Let's try another pattern */
+			return false;
+		for (AltarAffectedPerlinCells hereAlready : level.altarAffectedPerlinCells) {
+			final Set<Coord> cellsAffectedAlready = hereAlready.getAffectedCells();
+			for (Coord candidate : aapc.getAffectedCells())
+				if (cellsAffectedAlready.contains(candidate))
+					/*
+					 * Let's try another pattern. This cell is for another altar
+					 * already.
+					 */
+					return false;
+		}
+		/* We're good to go */
+		final int x = center.x;
+		final int y = center.y;
+		level.floors.remove(center);
+		level.rawMap[x][y] = RawMapSymbol.WALL.toSym();
+		level.grid.set(x, y, altar);
+		Global.logIfDebug(SquidTags.GENERATION, "Placed altar: " + aapc, false);
+		level.altarAffectedPerlinCells.add(aapc);
+		level.perlinAffectedCells.addAll(aapc.getAffectedCells());
+		return true;
+	}
+
+	/** This method mutes {@link Level#floors} */
+	void placeChests(int nbChests, ArrayList<Item> items, Set<Coord> pathBetweenStairs) {
+		final List<Coord> ochests = instructions == null ? null : instructions.getChests(true);
+		final List<Coord> cchests = instructions == null ? null : instructions.getChests(true);
+
+		final Iterator<Item> iit = items.iterator();
+
+		if (ochests == null && cchests == null) {
+			/* Chests must be auto generated */
+			Iterator<Coord> wit = stable.getRandomStartIterable(level.floors).iterator();
+
+			nextChest: for (int i = 0; i < nbChests && wit.hasNext(); i++) {
+				while (wit.hasNext()) {
+					final Coord walkable = wit.next();
+					if (pathBetweenStairs.contains(walkable))
+						continue;
+					if (placeChest(walkable, iit)) {
+						/*
+						 * Placed. It shrinked level.floors, we must hereby
+						 * recreate the Iterator
+						 */
+						wit = stable.getRandomStartIterable(level.floors).iterator();
+						continue nextChest;
+					}
+				}
+			}
+		} else {
+			placeChests0(ochests, true, iit);
+			placeChests0(ochests, false, iit);
+		}
+	}
+
+	private void placeChests0(/* @Nullable */ List<Coord> coords, boolean openedOrCloseds,
+			Iterator<Item> items) {
+		if (coords == null)
+			/* Nothing to do */
+			return;
+		final int nbc = coords.size();
+		for (int i = 0; i < nbc; i++) {
+			final Coord c = coords.get(i);
+			if (c == null)
+				/* Should not happen */
+				continue;
+			if (!DungeonUtility.inLevel(level.rawMap, c)) {
+				Global.errLog(Tags.CUSTOM_MAP, "Seeing an oob chest: " + c);
+				continue;
+			}
+			placeChest0(c, items);
 		}
 	}
 
@@ -330,9 +498,15 @@ public class LevelPlacement {
 		}
 
 		/* Found a spot */
-		final int x = walkable.x;
-		final int y = walkable.y;
-		level.floors.remove(walkable);
+		placeChest0(walkable, items);
+		return true;
+	}
+
+	void placeChest0(Coord c, Iterator<Item> items) {
+		final int x = c.x;
+		final int y = c.y;
+		/* Can do nothing when it's a custom map. It's OK. */
+		level.floors.remove(c);
 		level.rawMap[x][y] = level.grid.config.getWall();
 		final/* @Nullable */Item item;
 		if (items.hasNext()) {
@@ -346,20 +520,28 @@ public class LevelPlacement {
 
 		final IMapCell.Wall novel = new Chest(x, y, item);
 		level.grid.set(x, y, novel);
-		level.chests.add(walkable);
+		level.chests.add(c);
 		Global.logIfDebug(SquidTags.GENERATION,
 				"Placed a chest at " + x + "," + y + " containing " + (item == null ? "nothing" : item),
 				false);
-		return true;
 	}
 
 	/** This method mutes {@link Level#floors} */
-	void placeBarrels(LevelGenerator lg, int nbBarrelsSpots, GeneratedMap gmap) {
+	void placeBarrels(LevelGenerator lg, RawMap gmap) {
+		final Map<Coord, BarrelKind> barrels = instructions.getBarrels();
+		if (barrels != null) {
+			placeBarrelsAsInstructed(barrels);
+			return;
+		}
+
+		/* Auto generate barrels */
+
+		final int nbBarrelsSpots = lg.getNumberOfBarrelsSpots(level.depth);
 		if (nbBarrelsSpots == 0)
 			/* Nothing to do */
 			return;
 
-		final List<Rectangle> rooms = stable.shuffle(gmap.getRectangleRooms(level.grid.config));
+		final List<Rectangle> rooms = stable.shuffle(gmap.getRectangleRooms());
 		final int nbr = rooms.size();
 
 		int spotToPlace = 0;
@@ -402,6 +584,31 @@ public class LevelPlacement {
 					"Could not place " + missing + " barrel spot" + (missing == 1 ? "" : "s"), false);
 	}
 
+	private void placeBarrelsAsInstructed(Map<Coord, BarrelKind> barrels) {
+		if (barrels == null || barrels.isEmpty())
+			/* Nothing to do */
+			return;
+
+		for (Map.Entry<Coord, BarrelKind> entry : barrels.entrySet()) {
+			final Coord c = entry.getKey();
+			final BarrelKind bk = entry.getValue();
+			if (c == null || bk == null)
+				/* Should not happen */
+				continue;
+			final IMapCell mc = level.grid.map[c.x][c.y];
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				Global.errLog(Tags.CUSTOM_MAP, "Cannot place barrel on " + mc.getMapCellKind());
+				continue;
+			case FLOOR:
+				placeBarrelAt((IMapCell.Floor) mc, c, bk, false);
+				continue;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+	}
+
 	boolean placeBarrel(/* @Nullable */ HPool pool, /* @Nullable */ Collection<Coord> mandatoryPath,
 			BarrelKind bk, Coord c, /* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
 		boolean placed = placeBarrelAt(mandatoryPath, c, bk, dry);
@@ -442,7 +649,7 @@ public class LevelPlacement {
 	 *            A shared buffer of size 4.
 	 * @return {@code true} if the barrel spot could be placed
 	 */
-	private boolean placeBarrelsIn(GeneratedMap gmap, Rectangle room, int howMany, BarrelKind bk, boolean dry,
+	private boolean placeBarrelsIn(RawMap gmap, Rectangle room, int howMany, BarrelKind bk, boolean dry,
 			Coord[] corners_) {
 		assert bk != null;
 		final Coord[] corners = Rectangle.Utils.getAll4Corners(room, corners_);
@@ -492,8 +699,7 @@ public class LevelPlacement {
 			BUFFER[j] = BUFFER[j - 1].counterClockwise();
 	}
 
-	private boolean placeBarrelsAround(GeneratedMap gmap, Coord walkable, int howMany, BarrelKind bk,
-			boolean dry) {
+	private boolean placeBarrelsAround(RawMap gmap, Coord walkable, int howMany, BarrelKind bk, boolean dry) {
 		assert bk != null;
 		if (level.waterPerlinAffectedCells == null) {
 			if (Global.DEBUG)
@@ -549,23 +755,26 @@ public class LevelPlacement {
 					throw Utils.newUnmatchedISE(fa);
 				}
 			}
-			if (isAcceptableForBarrelPlacement(stack.getLiquidOrPlant())) {
-				if (dry)
-					return true;
-				assert !stack.hasBarrel();
-				stack.setBarrelKind(bk);
-				level.floors.remove(c);
-				if (Global.DEBUG)
-					Global.log(SquidTags.GENERATION, "Placed a " + bk + " barrel at " + c.x + "," + c.y,
-							false);
-				return true;
-			} else
-				return false;
+			return placeBarrelAt(stack, c, bk, dry);
 		case CHASM:
 		case WALL:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());
+	}
+
+	private boolean placeBarrelAt(IMapCell.Floor f, Coord c, BarrelKind bk, boolean dry) {
+		if (isAcceptableForBarrelPlacement(f.getLiquidOrPlant())) {
+			if (dry)
+				return true;
+			assert !f.hasBarrel();
+			f.setBarrelKind(bk);
+			level.floors.remove(c);
+			if (Global.DEBUG)
+				Global.log(SquidTags.GENERATION, "Placed a " + bk + " barrel at " + c.x + "," + c.y, false);
+			return true;
+		} else
+			return false;
 	}
 
 	private boolean isAcceptableForBarrelPlacement(FloorTerrain lop) {
@@ -587,6 +796,11 @@ public class LevelPlacement {
 	}
 
 	void placeForges(LevelGenerator lg) {
+		if (instructions != null && instructions.getForges() != null) {
+			placeForgesAsInstructed();
+			return;
+		}
+
 		final EnumMap<ForgeKind, Integer> forges = lg.getForges(level.depth);
 		int requested = 0;
 		int placed = 0;
@@ -596,7 +810,7 @@ public class LevelPlacement {
 				continue;
 			requested += nb;
 			while (1 <= nb) {
-				if (placeForge(lg, fk))
+				if (placeForge(fk))
 					placed += 1;
 				nb--;
 			}
@@ -607,7 +821,27 @@ public class LevelPlacement {
 		}
 	}
 
-	private boolean placeForge(LevelGenerator lg, ForgeKind fk) {
+	private void placeForgesAsInstructed() {
+		if (instructions == null)
+			return;
+		final Map<Coord, ForgeKind> forges = instructions.getForges();
+		if (forges == null || forges.isEmpty())
+			return;
+		for (Map.Entry<Coord, ForgeKind> entry : forges.entrySet()) {
+			final Coord c = entry.getKey();
+			final ForgeKind fk = entry.getValue();
+			if (c == null || fk == null || !DungeonUtility.inLevel(level.rawMap, c)) {
+				Global.infoLog(Tags.CUSTOM_MAP, "Unexpected case in forge placement in custom map creation");
+				continue;
+			}
+			if (!placeForge(c.x, c.y, fk)) {
+				Global.infoLog(Tags.CUSTOM_MAP, "Could not place forge at " + c.x + "," + c.y
+						+ ". Is a neighbor cell cardinally accessible ?");
+			}
+		}
+	}
+
+	private boolean placeForge(ForgeKind fk) {
 		int roll = 0;
 		final int width = level.grid.map.length;
 		final int length = width == 0 ? 0 : level.grid.map[0].length;
@@ -618,67 +852,64 @@ public class LevelPlacement {
 		while (roll < bound) {
 			roll++;
 
-			final int x = stable.nextInt(width);
-			final int y = stable.nextInt(length);
-
-			final IMapCell sge = level.grid.map[x][y];
-			if (sge == null) {
-				assert false;
-				continue;
-			}
-
-			switch (sge.getMapCellKind()) {
-			case CHASM:
-			case FLOOR:
-				continue;
-			case WALL:
-				final Wall wall = (Wall) sge;
-				switch (wall.getWallKind()) {
-				case ALTAR:
-				case CHEST:
-				case FORGE:
-				case STAIR:
-				case ITEM_ON_RACK:
-				case TORCH:
-					continue;
-				case VANILLA:
-					/*
-					 * Now check that there's has an easily accessible neighbor
-					 * cell
-					 */
-					for (Direction d : Direction.CARDINALS) {
-						final Coord neighborc = Coord.get(x, y).translate(d);
-						if (!DungeonUtility.inLevel(level.grid.map, neighborc))
-							continue;
-						final IMapCell neighborge = level.grid.map[neighborc.x][neighborc.y];
-						switch (neighborge.getMapCellKind()) {
-						case CHASM:
-						case WALL:
-							continue;
-						case FLOOR:
-							final Floor f = (Floor) neighborge;
-							if (f.hasAnyAttribute())
-								continue;
-							if (isAcceptableForgeNeighbor(f.getLiquidOrPlant())) {
-								final IMapCell.Wall novel = new Forge(fk);
-								level.grid.set(x, y, novel);
-								return true;
-							} else
-								continue;
-						}
-						throw Utils.newUnmatchedMapCellKind(neighborge);
-					}
-					continue;
-				default:
-					break;
-				}
-				continue;
-			}
-			throw Utils.newUnmatchedISE(sge.getMapCellKind());
+			final boolean placed = placeForge(stable.nextInt(width), stable.nextInt(length), fk);
+			if (placed)
+				return true;
 		}
 
 		Global.log(SquidTags.GENERATION, "Could not place " + fk + " after " + bound + "trials.", false);
 		return false;
+	}
+
+	private boolean placeForge(int x, int y, ForgeKind fk) {
+		final IMapCell sge = level.grid.map[x][y];
+		switch (sge.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			return false;
+		case WALL:
+			final Wall wall = (Wall) sge;
+			switch (wall.getWallKind()) {
+			case ALTAR:
+			case CHEST:
+			case FORGE:
+			case STAIR:
+			case ITEM_ON_RACK:
+			case TORCH:
+				return false;
+			case VANILLA:
+				/*
+				 * Now check that there's has an easily accessible neighbor cell
+				 */
+				for (Direction d : Direction.CARDINALS) {
+					final Coord neighborc = Coord.get(x, y).translate(d);
+					if (!DungeonUtility.inLevel(level.grid.map, neighborc))
+						continue;
+					final IMapCell neighborge = level.grid.map[neighborc.x][neighborc.y];
+					switch (neighborge.getMapCellKind()) {
+					case CHASM:
+					case WALL:
+						continue;
+					case FLOOR:
+						/* Found an acceptable neighbor */
+						final Floor f = (Floor) neighborge;
+						if (f.hasAnyAttribute())
+							continue;
+						if (isAcceptableForgeNeighbor(f.getLiquidOrPlant())) {
+							final IMapCell.Wall novel = new Forge(fk);
+							level.grid.set(x, y, novel);
+							return true;
+						} else
+							continue;
+						/* Inaccessible */
+					}
+					throw Utils.newUnmatchedMapCellKind(neighborge);
+				}
+				return false;
+			}
+			throw Utils.newUnmatchedISE(wall.getWallKind());
+		}
+		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
 	private boolean isAcceptableForgeNeighbor(FloorTerrain lop) {
@@ -798,14 +1029,14 @@ public class LevelPlacement {
 	 *            Where to record the monster if placed.
 	 * @return Whether the monster could be placed
 	 */
-	boolean placeDangerousMonster(IItemGenerator iig, GeneratedMap gmap, ZOIComputer zoi, IAnimate dangerous,
+	boolean placeDangerousMonster(IItemGenerator iig, RawMap gmap, ZOIComputer zoi, IAnimate dangerous,
 			Collection<IAnimate> acc) {
 		final MKind mkind = dangerous.getMonsterKind();
 		final boolean waterborn = mkind.isWaterborn();
 		final boolean flying = dangerous.isFlying();
 		/* Place in a room that isn't on the mandatory path */
 		int inspected = 0;
-		for (Rectangle rectangle : stable.getRandomStartIterable(gmap.getRectangleRooms(level.grid.config))) {
+		for (Rectangle rectangle : stable.getRandomStartIterable(gmap.getRectangleRooms())) {
 			inspected++;
 			if (Rectangle.Utils.containsAny(rectangle, gmap.pathBetweenStairs))
 				/* Room is on mandatory path. Skip it. */
@@ -844,7 +1075,7 @@ public class LevelPlacement {
 	 *            Where to add monsters that have been placed
 	 * @return Whether 'monster' could be placed.
 	 */
-	boolean placeMonstersGroup(LevelGenerator lg, GeneratedMap gmap, IAnimate monster, IGroup group_,
+	boolean placeMonstersGroup(LevelGenerator lg, RawMap gmap, IAnimate monster, IGroup group_,
 			Coord candidate, Collection<IAnimate> result) {
 		final Set<IAnimate> members = group_.getMembers();
 		final MKind mkind = monster.getMonsterKind();
@@ -929,7 +1160,7 @@ public class LevelPlacement {
 	 * @param acc
 	 *            Where to record placed monsters.
 	 */
-	private boolean placeFireCamp(IGroup group_, GeneratedMap gmap, Collection<IAnimate> acc) {
+	private boolean placeFireCamp(IGroup group_, RawMap gmap, Collection<IAnimate> acc) {
 		final Set<IAnimate> members = group_.getMembers();
 		final int nbMonsters = members.size();
 		if (nbMonsters == 0)
@@ -942,7 +1173,7 @@ public class LevelPlacement {
 			flying = fst.isFlying();
 		}
 		/* Let's do a camp */
-		for (Rectangle rectangle : stable.getRandomStartIterable(gmap.getRectangleRooms(level.grid.config))) {
+		for (Rectangle rectangle : stable.getRandomStartIterable(gmap.getRectangleRooms())) {
 			/* *2 to be able to place monsters not packed */
 			final int rsz = Rectangle.Utils.size(rectangle);
 			if (rsz < nbMonsters * 2)
@@ -972,7 +1203,12 @@ public class LevelPlacement {
 	}
 
 	/* We don't need to record monsters, because they are engraved */
-	void placeCemetery(Global global, LevelGenerator lg, GeneratedMap gmap) {
+	void placeCemetery(Global global, LevelGenerator lg, RawMap gmap) {
+		if (instructions != null && instructions.getTombs() != null) {
+			placeTombsAInstructed();
+			return;
+		}
+
 		final boolean doIt;
 		if (lg.forceOneQuest(level.depth, QuestKind.CEMETERY))
 			doIt = true;
@@ -994,7 +1230,7 @@ public class LevelPlacement {
 			return;
 		}
 
-		final MonstersFactory mf = new MonstersFactory(global);
+		final MonstersFactory mf = getMonstersFactory(global);
 
 		final int min = GroupKind.SKELETON_GROUP.getMinSize();
 		final int max = GroupKind.SKELETON_GROUP.getMaxSize();
@@ -1015,6 +1251,48 @@ public class LevelPlacement {
 
 		Global.infoLog(SquidTags.GENERATION, "Could not honor request to place a " + QuestKind.CEMETERY
 				+ " quest, because patchs of grasses where too small");
+	}
+
+	private void placeTombsAInstructed() {
+		if (instructions == null)
+			return;
+		final List<Coord> tombs = instructions.getTombs();
+		if (tombs == null || tombs.isEmpty())
+			return;
+		final int bound = tombs.size();
+		for (int i = 0; i < bound; i++) {
+			final Coord c = tombs.get(i);
+			if (!DungeonUtility.inLevel(level.rawMap, c)) {
+				/* Because should have been detected earlier */
+				Global.infoLog(Tags.CUSTOM_MAP,
+						"Cannot place tomb at " + c.x + "," + c.y + ". This is an internal bug.");
+				continue;
+			}
+			final IMapCell mc = level.grid.map[c.x][c.y];
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				/* Because should have been detected earlier */
+				Global.infoLog(Tags.CUSTOM_MAP,
+						"Cannot place tomb at " + c.x + "," + c.y + ". This is an internal bug.");
+				continue;
+			case FLOOR:
+				final IMapCell.Floor f = (IMapCell.Floor) mc;
+				if (f.hasAnyAttribute()) {
+					Global.infoLog(Tags.CUSTOM_MAP, "Not putting a tomb on a floor with a feature");
+					continue;
+				}
+				final FloorTerrain lop = f.getLiquidOrPlant();
+				if (f.getLiquidOrPlant() != null) {
+					Global.infoLog(Tags.CUSTOM_MAP, "Not putting a tomb on a floor with a lop: " + lop);
+					continue;
+				}
+				f.setStackTerrain(FloorTerrain.TOMB);
+				continue;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+
 	}
 
 	private boolean placeCemetery0(Coord[] grass, int nbMonsters, MonstersFactory mf) {
@@ -1265,7 +1543,11 @@ public class LevelPlacement {
 	 * @param gmap
 	 * @return Monsters that have been placed.
 	 */
-	Set<IAnimate> placeMonsters(LevelGenerator lg, IItemGenerator iig, GeneratedMap gmap) {
+	HashSet<IAnimate> placeMonsters(Global global, LevelGenerator lg, IItemGenerator iig, RawMap gmap) {
+		if (instructions != null && instructions.getAnimates() != null) {
+			return placeMonstersAsInstructed(global);
+		}
+
 		/* The longest sight distance, to be safe for all players */
 		final double sightDistance = IRace.ELF.getSightDistance();
 
@@ -1276,7 +1558,7 @@ public class LevelPlacement {
 				monsterGenerator.getMonsters(stable, lg.getNumberOfMonsters(level.depth)));
 		monsterGenerator.groupify(stable, monstersToPut);
 		assert LevelPlacement.disjointGroups(monstersToPut);
-		final Set<IAnimate> result = new HashSet<>(monstersToPut.size());
+		final HashSet<IAnimate> result = new HashSet<>(monstersToPut.size());
 		final int nbTodos = monstersToPut.size();
 		/*
 		 * I don't cache the grid's map, because it is muted within the loop.
@@ -1371,6 +1653,38 @@ public class LevelPlacement {
 		return result;
 	}
 
+	private HashSet<IAnimate> placeMonstersAsInstructed(Global global) {
+		if (instructions == null)
+			return new HashSet<IAnimate>();
+		final Map<Coord, MKind> animates = instructions.getAnimates();
+		if (animates == null)
+			return new HashSet<IAnimate>();
+		final HashSet<IAnimate> result = new HashSet<IAnimate>(animates.size());
+		final MonstersFactory mf = getMonstersFactory(global);
+		for (Map.Entry<Coord, MKind> entry : animates.entrySet()) {
+			final Coord c = entry.getKey();
+			final MKind mk = entry.getValue();
+			if (!DungeonUtility.inLevel(level.rawMap, c)) {
+				assert false;
+				continue;
+			}
+			final IMapCell mc = level.grid.map[c.x][c.y];
+			if (mc.canPutAnimate(mk.isWaterborn(), mk.isFlying(), false)) {
+				final IAnimate animate = mf.createMonster(mk);
+				final boolean added = level.setWalkerOrEngraved(level.grid, c, animate, false, false);
+				if (added)
+					result.add(animate);
+			}
+		}
+		return result;
+	}
+
+	private MonstersFactory getMonstersFactory(Global global) {
+		if (monstersFactory == null)
+			monstersFactory = new MonstersFactory(global);
+		return monstersFactory;
+	}
+
 	static boolean disjointGroups(Set<IAnimate> monsters) {
 		final Set<IGroup> groups = new HashSet<>();
 		for (IAnimate monster : monsters) {
@@ -1387,6 +1701,50 @@ public class LevelPlacement {
 			}
 		}
 		return true;
+	}
+
+	static boolean acceptTorches(IMapCell mc) {
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			return false;
+		case WALL:
+			final IMapCell.Wall w = (IMapCell.Wall) mc;
+			switch (w.getWallKind()) {
+			case ALTAR:
+			case CHEST:
+			case FORGE:
+			case STAIR:
+			case ITEM_ON_RACK:
+			case TORCH:
+				return false;
+			case VANILLA:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(w.getWallKind());
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	/**
+	 * @param rawMap
+	 * @param x
+	 * @param y
+	 * @param rmss
+	 * @return Whether {@code (x, y)} is adjacent to a cell whose type is in
+	 *         {@code rmss}.
+	 */
+	static final boolean isAdjacentTo(char[][] rawMap, int x, int y, EnumSet<RawMapSymbol> rmss) {
+		final int width = rawMap.length;
+		final int height = width == 0 ? 0 : rawMap[0].length;
+		for (Direction d : Direction.values()) {
+			final int adjacentx = x + d.deltaX;
+			final int adjacenty = y + d.deltaY;
+			if (0 <= adjacentx && adjacentx < width && 0 <= adjacenty && adjacenty < height
+					&& rmss.contains(RawMapSymbol.ofSym(rawMap[adjacentx][adjacenty])))
+				return true;
+		}
+		return false;
 	}
 
 }

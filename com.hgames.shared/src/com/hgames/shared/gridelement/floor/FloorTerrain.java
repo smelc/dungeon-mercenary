@@ -3,11 +3,9 @@ package com.hgames.shared.gridelement.floor;
 import java.io.Serializable;
 
 import com.hgames.shared.color.IFGColorProvider;
-import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.gridelement.IMapCell.Floor;
 
 /**
- * Terrain that is on a {@link IMapCell.Floor}.
+ * Terrain that is on a {@link com.hgames.shared.gridelement.IMapCell.Floor}.
  * 
  * <p>
  * Instances of this class are immutable.
@@ -73,7 +71,7 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 	 * @author smelC
 	 */
 	public static enum Kind {
-		/** Neighbor of {@link IMapCell.Chasm}. */
+		/** Neighbor of {@link com.hgames.shared.gridelement.IMapCell.Chasm}. */
 		@SuppressWarnings("hiding") CHASM_NEIGHBOR,
 		/** Grass */
 		GRASS, @SuppressWarnings("hiding") GRAVAS,

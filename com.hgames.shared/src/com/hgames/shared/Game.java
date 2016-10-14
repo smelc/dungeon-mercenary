@@ -16,6 +16,7 @@ import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.attack.SwordSpecialAttackSolver;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.dungeonmercenary.DMLevelGenerator;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
@@ -42,11 +43,13 @@ import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.panel.IStatusPanel;
+import com.hgames.shared.persistent.ITextMapInAssetsLoader;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.player.IWinOrLose;
 import com.hgames.shared.player.KillList;
 import com.hgames.shared.player.Players;
 import com.hgames.shared.player.PrePlayerTurn;
+import com.hgames.shared.pool.HPool;
 import com.hgames.shared.scheduling.IEvent;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
@@ -144,15 +147,18 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		} else
 			scheduler.reinit(this);
 
-		this.lg = gi.lg;
+		if (save == null)
+			this.lg = new DMLevelGenerator(gi.textMaploader, stable, this.global);
+		else {
+			this.lg = save.lg;
+			assert this.lg.isInitialized();
+		}
 
 		if (save == null) {
-			/* Creating a fresh game */
 			/* Create the first level */
 			colorCenter.setLevelColors(lg.getGridColors(Level.STARTING_DEPTH));
-			final LevelInput<T> li = buildLevelInput();
-			final Level<T> first = new Level<T>(li, lg, stable, global.detailRNG, Level.STARTING_DEPTH,
-					SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT);
+			final LevelInput<T> li = buildLevelInput(Level.STARTING_DEPTH);
+			final Level<T> first = new Level<T>(li, lg, stable, global.detailRNG, Level.STARTING_DEPTH);
 			todoAfterLevelCreation(first);
 			/*
 			 * Place the players next to the arch (first level)/upward stair
@@ -175,7 +181,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			 * screen, without any pending resize. If there are pending resizes,
 			 * we MUST do this.
 			 */
-			current.reinit(buildLevelInput(), players, stable, global.detailRNG);
+			current.reinit(buildLevelInput(current.depth), players, stable, global.detailRNG);
 			toSchedule.add(current);
 			/*
 			 * I prefer to reinitialize adjacent levels here, to have the
@@ -185,7 +191,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				/* Reinitialize previous level */
 				final Level<T> prev = this.depthToLevel.get(current.depth - 1);
 				if (prev != null) {
-					prev.reinit(buildLevelInput(), players, stable, global.detailRNG);
+					prev.reinit(buildLevelInput(prev.depth), players, stable, global.detailRNG);
 					toSchedule.add(prev);
 				}
 			}
@@ -193,7 +199,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				/* Reinitialize next level */
 				final Level<T> next = this.depthToLevel.get(current.depth + 1);
 				if (next != null) {
-					next.reinit(buildLevelInput(), players, stable, global.detailRNG);
+					next.reinit(buildLevelInput(next.depth), players, stable, global.detailRNG);
 					toSchedule.add(next);
 				}
 			}
@@ -806,7 +812,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	}
 
 	public Save<T> toSave() {
-		return new Save<T>(Global.VERSION, stable, scheduler, players, killLists, depthToLevel,
+		return new Save<T>(Global.VERSION, lg, stable, scheduler, players, killLists, depthToLevel,
 				extras.getScore(), extras.getKillers(), moveResolutioner.getToAddToNewDepth());
 	}
 
@@ -842,9 +848,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		 * Now collect non-monsters stuff in the player's vicinity.
 		 * getPlayers(false) <- to be safe.
 		 */
-		final Iterator<Coord> it = new SquidIterators.CenteredSquare(SizeManager.MAP_WIDTH,
-				SizeManager.MAP_HEIGHT, player.toCoord(),
-				(int) Math.floor(player.getRace().getSightDistance()));
+		final Iterator<Coord> it = new SquidIterators.CenteredSquare(current.width, current.height,
+				player.toCoord(), (int) Math.floor(player.getRace().getSightDistance()));
 		while (it.hasNext()) {
 			final Coord c = it.next();
 			if (current.visibleByPlayersFOV(c) != Boolean.TRUE)
@@ -907,9 +912,14 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		statusPanel.putRightPart(list);
 	}
 
-	protected LevelInput<T> buildLevelInput() {
+	/**
+	 * @param depth
+	 *            For which depth the data is
+	 */
+	protected LevelInput<T> buildLevelInput(int depth) {
+		final HPool pool = global.pool;
 		return new Level.LevelInput<T>(global, colorCenter, buildFreshLayers(),
-				buildFreshColorArray(SizeManager.MAP_WIDTH, SizeManager.MAP_HEIGHT));
+				buildFreshColorArray(lg.getMapSize(pool, depth, true), lg.getMapSize(pool, depth, false)));
 	}
 
 	/**
@@ -1014,17 +1024,20 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		public final int desiredMapCellSize;
 		public final HColorCenter<T> icf;
 		public final LevelGenerator lg;
+		public final ITextMapInAssetsLoader textMaploader;
 
 		public final AchievementsAndHighScoresCenter ac;
 
 		public GameInput(RNG stable, Global global, Coord screenSize, int desiredMapCellSize,
-				HColorCenter<T> icf, LevelGenerator lg, AchievementsAndHighScoresCenter ac) {
+				HColorCenter<T> icf, LevelGenerator lg, ITextMapInAssetsLoader textMaploader,
+				AchievementsAndHighScoresCenter ac) {
 			this.stable = stable;
 			this.global = global;
 			this.screenSize = screenSize;
 			this.desiredMapCellSize = desiredMapCellSize;
 			this.icf = icf;
 			this.lg = lg;
+			this.textMaploader = textMaploader;
 			this.ac = ac;
 		}
 

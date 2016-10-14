@@ -8,6 +8,7 @@ import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.level.AddableToUncreatedLevel;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.player.KillList;
 import com.hgames.shared.scheduling.Scheduler;
 
@@ -23,6 +24,8 @@ public final class Save<T> implements Serializable {
 	private final String version;
 
 	public final RNG stable;
+	
+	public final LevelGenerator lg;
 
 	public final Scheduler scheduler;
 
@@ -40,10 +43,11 @@ public final class Save<T> implements Serializable {
 
 	private static final long serialVersionUID = 65829460290901130L;
 
-	public Save(String version, RNG stable, Scheduler scheduler, List<IAnimate> players,
+	public Save(String version, LevelGenerator lg, RNG stable, Scheduler scheduler, List<IAnimate> players,
 			Map<IAnimate, KillList> killLists, Map<Integer, Level<T>> depthToLevel, int score,
 			Map<IAnimate, IAttacker> killers, Map<Integer, List<AddableToUncreatedLevel>> toAddToNewDepth) {
 		this.version = version;
+		this.lg = lg;
 		this.stable = stable;
 		this.scheduler = scheduler;
 		this.players = players;

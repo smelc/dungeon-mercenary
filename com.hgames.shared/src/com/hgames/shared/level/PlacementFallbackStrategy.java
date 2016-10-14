@@ -30,7 +30,7 @@ public interface PlacementFallbackStrategy {
 		OUTWARDS,
 		/**
 		 * The strategy to around the location, using a radius of some size.
-		 * Identifies class {@link RadiusFallbackStrategy}.
+		 * Identifies class {@link Radius}.
 		 */
 		RADIUS;
 	}

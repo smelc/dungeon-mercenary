@@ -1,17 +1,20 @@
 package com.hgames.shared.level;
 
+import java.io.Serializable;
 import java.util.EnumMap;
 
 import com.hgames.shared.Game.UnbuildableLevel;
+import com.hgames.shared.Global;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.ForgeKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.level.IQuest.QuestKind;
-import com.hgames.shared.level.MapGenerator.GeneratedMap;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
+import com.hgames.shared.persistent.ITextMapInAssetsLoader;
+import com.hgames.shared.pool.HPool;
 
 import squidpony.squidmath.RNG;
 
@@ -21,9 +24,16 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public interface LevelGenerator {
+public interface LevelGenerator extends Serializable {
 
-	public GeneratedMap getRawMap(RNG stable, IGridConfiguration config, int depth) throws UnbuildableLevel;
+	public void reinit(ITextMapInAssetsLoader textMaploader, RNG stable, Global global);
+
+	/** A debug-only method */
+	public boolean isInitialized();
+
+	public int getMapSize(HPool pool, int depth, boolean widthOrHeight);
+
+	public ILevelBuildingInstructions getRawMap(HPool pool, RNG stable, int depth) throws UnbuildableLevel;
 
 	/**
 	 * @param depth
@@ -72,8 +82,8 @@ public interface LevelGenerator {
 	/**
 	 * @param depth
 	 * @return The number of corpses initially buried in
-	 *         {@link com.hgames.shared.gridelement.IMapCell.Floor}
-	 *         's "below" location.
+	 *         {@link com.hgames.shared.gridelement.IMapCell.Floor} 's "below"
+	 *         location.
 	 */
 	public int getNumberOfCorpses(int depth);
 

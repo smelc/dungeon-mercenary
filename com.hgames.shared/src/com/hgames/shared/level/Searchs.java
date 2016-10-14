@@ -2,7 +2,6 @@ package com.hgames.shared.level;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
-import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.level.Level.SearchMapsKind;
 
@@ -13,15 +12,15 @@ import squidpony.squidmath.AStarSearch;
 /**
  * @author smelC
  */
-public class RawMap {
+public class Searchs {
 
-	public static AStarSearch astarSearch(IGridConfiguration config, char[][] map, SearchMapsKind smk) {
-		final int width = map.length;
-		final int height = width == 0 ? 0 : map[0].length;
+	public static AStarSearch astarSearch(char[][] rawMap, SearchMapsKind smk) {
+		final int width = rawMap.length;
+		final int height = width == 0 ? 0 : rawMap[0].length;
 		final double[][] weights = new double[width][height];
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
-				final RawMapSymbol rms = config.interpret(map[x][y]);
+				final RawMapSymbol rms = RawMapSymbol.ofSym(rawMap[x][y]);
 				if (rms == null) {
 					Global.errLog(SquidTags.GENERATION, "Unexpected state in Level::getAStarSearch");
 					weights[x][y] = 0d;
@@ -45,17 +44,17 @@ public class RawMap {
 		return new AStarSearch(weights, AStarSearch.SearchType.CHEBYSHEV);
 	}
 
-	public static DijkstraMap dijkstraMap(IGridConfiguration config, char[][] map, SearchMapsKind smk) {
+	public static DijkstraMap dijkstraMap(char[][] rawMap, SearchMapsKind smk) {
 		switch (smk) {
 		case CLASSICAL:
 		case FLYING:
 		case WATERBORN:
-			final int width = map.length;
-			final int height = width == 0 ? 0 : map[0].length;
+			final int width = rawMap.length;
+			final int height = width == 0 ? 0 : rawMap[0].length;
 			final double[][] weights = new double[width][height];
 			for (int x = 0; x < width; x++) {
 				for (int y = 0; y < height; y++) {
-					final RawMapSymbol rms = config.interpret(map[x][y]);
+					final RawMapSymbol rms = RawMapSymbol.ofSym(rawMap[x][y]);
 					if (rms == null) {
 						Global.errLog(SquidTags.GENERATION, "Unexpected state in Level::getAStarSearch");
 						weights[x][y] = 0d;
@@ -195,6 +194,48 @@ public class RawMap {
 			return DijkstraMap.FLOOR;
 		}
 		throw Utils.newUnmatchedISE(rms);
+	}
+
+	public static double[][] astarMapForStairsPath(char[][] rawMap) {
+		final int w = rawMap.length;
+		final int h = w == 0 ? 0 : rawMap[0].length;
+		final double[][] map = new double[w][h];
+		for (int x = 0; x < w; x++) {
+			for (int y = 0; y < h; y++) {
+				final RawMapSymbol rms = RawMapSymbol.ofSym(rawMap[x][y]);
+				if (rms == null) {
+					assert false;
+					/* In doubt */
+					map[x][y] = -1;
+					continue;
+				}
+	
+				switch (rms) {
+				case DOOR:
+				case EMPTY:
+				case GRASS:
+				case SHALLOW_WATER:
+					map[x][y] = 0.0;
+					continue;
+				case STAIR_DOWN:
+				case STAIR_UP:
+					/*
+					 * Yeah it's impassable for the player, but for path finding
+					 * to work below, we need this.
+					 */
+					map[x][y] = 0.0;
+					continue;
+				case CHASM:
+				case WALL:
+				case WATER:
+					/* Impassable */
+					map[x][y] = -1;
+					continue;
+				}
+				throw Utils.newUnmatchedISE(rms);
+			}
+		}
+		return map;
 	}
 
 }

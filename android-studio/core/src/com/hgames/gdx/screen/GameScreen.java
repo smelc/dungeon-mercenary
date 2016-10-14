@@ -19,6 +19,7 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.MKind;
+import com.hgames.shared.persistent.ITextMapInAssetsLoader;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.player.IWinOrLose;
 import com.hgames.shared.player.KillList;
@@ -68,9 +69,21 @@ public class GameScreen extends AbstractScreen<Color> {
 		super(si);
 
 		final RNG rng = save == null ? getIPlatformDependent().newRNG() : save.stable;
-		final LevelGenerator lg = new DMLevelGenerator(rng, global);
+		final ITextMapInAssetsLoader textMapInAssetsLoader = new ITextMapInAssetsLoader() {
+			@Override
+			public String getTextMapFromAssets(String filename) {
+				return getAssetManager().getTextMapFromAssets(filename);
+			}
+		};
+		final LevelGenerator lg;
+		if (save == null)
+			lg = new DMLevelGenerator(textMapInAssetsLoader, rng, global);
+		else {
+			lg = save.lg;
+			lg.reinit(textMapInAssetsLoader, rng, global);
+		}
 		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellWidth,
-				getColorCenter(), lg, si.ipd.getAchievementsAndHighScoresCenter());
+				getColorCenter(), lg, textMapInAssetsLoader, si.ipd.getAchievementsAndHighScoresCenter());
 		this.game = generateGame(gi, save);
 
 		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor", false);

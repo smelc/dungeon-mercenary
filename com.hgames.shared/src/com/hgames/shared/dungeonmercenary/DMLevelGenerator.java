@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.DarkEternalNightColors;
 import com.hgames.shared.color.GreyCastleGridColors;
@@ -14,20 +15,25 @@ import com.hgames.shared.color.MudColors;
 import com.hgames.shared.color.UndeadDesolationGridColors;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
+import com.hgames.shared.grid.TextMapParser;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.wall.Altar;
-import com.hgames.shared.gridelement.wall.ForgeKind;
 import com.hgames.shared.gridelement.wall.Altar.AltarKind;
+import com.hgames.shared.gridelement.wall.ForgeKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.level.BarrelKind;
+import com.hgames.shared.level.ILevelBuildingInstructions;
 import com.hgames.shared.level.IQuest.QuestKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
-import com.hgames.shared.level.MapGenerator.GeneratedMap;
+import com.hgames.shared.level.MapGenerator.RawMap;
+import com.hgames.shared.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
+import com.hgames.shared.persistent.ITextMapInAssetsLoader;
+import com.hgames.shared.pool.HPool;
 
 import squidpony.SquidTags;
 import squidpony.squidmath.RNG;
@@ -39,18 +45,68 @@ import squidpony.squidmath.RNG;
  */
 public class DMLevelGenerator implements LevelGenerator {
 
-	protected final RNG stable;
-
+	protected transient ITextMapInAssetsLoader assetLoader;
+	protected transient RNG stable;
 	protected transient MonstersFactory mf;
 
-	public DMLevelGenerator(RNG stable, Global g) {
+	protected boolean goblinBridgeAtDepth5;
+
+	protected transient ILevelBuildingInstructions solidBridgeMap;
+
+	private static final long serialVersionUID = -4368549907880766437L;
+
+	public DMLevelGenerator(ITextMapInAssetsLoader assetLoader, RNG stable, Global g) {
+		reinit(assetLoader, stable, g);
+		this.goblinBridgeAtDepth5 = true; // stable.nextInt(3) == 0;
+	}
+
+	/**
+	 * To call after deserialization
+	 * 
+	 * @param assetLoader
+	 */
+	@Override
+	public void reinit(ITextMapInAssetsLoader assetLoader, RNG stable, Global g) {
+		this.assetLoader = assetLoader;
 		this.stable = stable;
 		this.mf = new MonstersFactory(g);
 	}
 
 	@Override
-	public GeneratedMap getRawMap(RNG stable, IGridConfiguration config, int depth) throws UnbuildableLevel {
-		return new DMMapGenerator(stable).getRawMap(config, depth);
+	public boolean isInitialized() {
+		return assetLoader != null && stable != null && mf != null;
+	}
+
+	@Override
+	public int getMapSize(HPool pool, int depth, boolean widthOrHeight) {
+		if (depth == 5 && goblinBridgeAtDepth5) {
+			if (solidBridgeMap == null || solidBridgeMap.isDisposed()) {
+				loadSolidBridgeMap(pool);
+				if (solidBridgeMap == null) {
+					/* Fallback */
+					assert !goblinBridgeAtDepth5;
+					return getMapSize(pool, depth, widthOrHeight);
+				}
+			}
+			return widthOrHeight ? solidBridgeMap.getWidth() : solidBridgeMap.getHeight();
+		} else
+			return widthOrHeight ? DMMapGenerator.DEFAULT_MAP_WIDTH : DMMapGenerator.DEFAULT_MAP_HEIGHT;
+	}
+
+	@Override
+	public ILevelBuildingInstructions getRawMap(HPool pool, RNG stable, int depth) throws UnbuildableLevel {
+		if (depth == 5 && goblinBridgeAtDepth5) {
+			loadSolidBridgeMap(pool);
+			if (solidBridgeMap == null || solidBridgeMap.isDisposed()) {
+				/* Fallback */
+				assert !goblinBridgeAtDepth5;
+				return getRawMap(pool, stable, depth);
+			} else
+				return solidBridgeMap;
+		} else {
+			final RawMap rawMap = new DMMapGenerator(stable).getRawMap(depth);
+			return new MapOnlyLevelBuildingInstructions(rawMap);
+		}
 	}
 
 	@Override
@@ -328,6 +384,34 @@ public class DMLevelGenerator implements LevelGenerator {
 			break;
 		}
 		throw Utils.newUnmatchedISE(qk);
+	}
+
+	private void loadSolidBridgeMap(HPool pool) {
+		if (solidBridgeMap != null) {
+			Global.infoLog(Tags.CUSTOM_MAP,
+					"Requesting the same custom map twice. This should work, but is unexpected.");
+			if (!solidBridgeMap.isDisposed())
+				solidBridgeMap.dispose();
+			solidBridgeMap = null;
+		}
+
+		solidBridgeMap = loadCustomMap(assetLoader, pool, "solidbridge.hmap");
+		if (solidBridgeMap == null)
+			/* Could not load */
+			goblinBridgeAtDepth5 = false;
+	}
+
+	private static ILevelBuildingInstructions loadCustomMap(ITextMapInAssetsLoader assetLoader, HPool pool,
+			String filename) {
+		final String content = assetLoader.getTextMapFromAssets(filename);
+		final TextMapParser parser = new TextMapParser(pool, filename);
+		try {
+			return parser.parse(content);
+		} catch (Throwable e) {
+			Global.log(Tags.CUSTOM_MAP, "Could not load custom map: " + filename + ".", e);
+			Global.infoLog(SquidTags.GENERATION, "Defaulting to a generated map.");
+			return null;
+		}
 	}
 
 	private static enum ColorThemeKind {

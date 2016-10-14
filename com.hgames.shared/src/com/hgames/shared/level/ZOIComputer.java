@@ -8,7 +8,7 @@ import java.util.Set;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
-import com.hgames.shared.level.MapGenerator.GeneratedMap;
+import com.hgames.shared.level.MapGenerator.RawMap;
 
 import squidpony.SquidTags;
 import squidpony.squidai.ZOI;
@@ -27,11 +27,11 @@ class ZOIComputer {
 	protected final Level<?> level;
 
 	/** {@code null} when deserializing */
-	protected final /* @Nullable */ GeneratedMap gmap;
+	protected final /* @Nullable */ RawMap gmap;
 
 	protected /* @Nullable */ Map<Coord, short[]> centerToZOI;
 
-	ZOIComputer(Level<?> level, /* @Nullable */ GeneratedMap gmap) {
+	ZOIComputer(Level<?> level, /* @Nullable */ RawMap gmap) {
 		this.level = level;
 		this.gmap = gmap;
 	}
@@ -69,9 +69,9 @@ class ZOIComputer {
 	protected List<Coord> getCenters() {
 		final List<Rectangle> rooms;
 		if (gmap == null)
-			rooms = GeneratedMap.findRooms(level.rawMap, level.grid.config);
+			rooms = RawMap.findRooms(level.rawMap);
 		else
-			rooms = gmap.getRectangleRooms(level.grid.config);
+			rooms = gmap.getRectangleRooms();
 		final List<Coord> result = new ArrayList<>(rooms.size());
 		for (Rectangle r : rooms)
 			result.add(Rectangle.Utils.center(r));

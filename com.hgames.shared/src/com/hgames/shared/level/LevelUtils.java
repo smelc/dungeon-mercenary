@@ -10,6 +10,7 @@ import java.util.Set;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
@@ -17,6 +18,7 @@ import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.pool.HPool;
 import com.hgames.shared.team.Team;
 
+import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
@@ -261,6 +263,24 @@ public class LevelUtils {
 		} finally {
 			pool.freeSAE(monsters);
 		}
+	}
+
+	static boolean containsOnlyRawSymbols(char[][] rawMap) {
+		final int width = rawMap.length;
+		final int height = width == 0 ? 0 : rawMap[0].length;
+		final Set<Character> valids = RawMapSymbol.toChars();
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+				final char c = rawMap[x][y];
+				if (!valids.contains(c)) {
+					Global.errLog(SquidTags.GENERATION,
+							"Raw map contains a non-raw symbol at " + x + "," + y + ": " + c);
+					assert false;
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	/** @return The barrels pushed, if any */

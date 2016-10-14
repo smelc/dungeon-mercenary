@@ -19,7 +19,6 @@ import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
-import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.shared.gridelement.floor.BarrelOnFloor;
 import com.hgames.shared.gridelement.floor.FireStatus;
@@ -34,7 +33,6 @@ import com.hgames.shared.monster.IGuardable;
 import com.hgames.shared.team.Team;
 
 import squidpony.annotation.GwtIncompatible;
-import squidpony.squidgrid.Direction;
 
 /**
  * @author smelC
@@ -169,32 +167,6 @@ public interface IMapCell extends Serializable {
 			final boolean result = this.seenByPlayer;
 			this.seenByPlayer |= true;
 			return result;
-		}
-
-		/**
-		 * @param map
-		 * @param x
-		 *            Where {@code this} is.
-		 * @param y
-		 *            Where {@code this} is.
-		 * @param config
-		 *            How to interpret {@code map}'s symbols.
-		 * @param rmss
-		 * @return Whether {@code this} is adjacent to a cell whose type is in
-		 *         {@code rmss}.
-		 */
-		public final boolean isAdjacentTo(char[][] map, int x, int y, IGridConfiguration config,
-				EnumSet<RawMapSymbol> rmss) {
-			final int width = map.length;
-			final int height = width == 0 ? 0 : map[0].length;
-			for (Direction d : Direction.values()) {
-				final int adjacentx = x + d.deltaX;
-				final int adjacenty = y + d.deltaY;
-				if (0 <= adjacentx && adjacentx < width && 0 <= adjacenty && adjacenty < height
-						&& rmss.contains(config.interpret(map[adjacentx][adjacenty])))
-					return true;
-			}
-			return false;
 		}
 
 		@Override

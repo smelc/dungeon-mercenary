@@ -4,7 +4,6 @@ import java.util.Iterator;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
-import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimate;
@@ -62,8 +61,8 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 
 		final Coord aec = ae.toCoord();
 		boolean first = true;
-		final Iterator<Coord> it = new SquidIterators.AroundCounterClockWise(SizeManager.MAP_WIDTH,
-				SizeManager.MAP_HEIGHT, aec);
+		final Iterator<Coord> it = new SquidIterators.AroundCounterClockWise(map.length,
+				map.length == 0 ? 0 : map[0].length, aec);
 		while (first || it.hasNext()) {
 			final Coord now;
 			if (first) {

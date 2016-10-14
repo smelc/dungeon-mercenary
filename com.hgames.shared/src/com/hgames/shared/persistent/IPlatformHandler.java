@@ -9,6 +9,8 @@ public interface IPlatformHandler {
 
 	public HProperties getProperties();
 
+	public /*@Nullable*/ String getTextMapFromDisk(String filename);
+
 	/** The dual of {@link #getProperties()}. */
 	public void writePreferences(HProperties property);
 

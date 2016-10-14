@@ -46,13 +46,13 @@ public class SizeManager implements Serializable {
 	 * The width of the map. It may not be entirely visible (see
 	 * {@link #getFullScreenHorizontalCells()}).
 	 */
-	public static final int MAP_WIDTH = 60;
+	public static final int MIN_MAP_WIDTH = 8;
 
 	/**
 	 * The height of the map. It may not be entirely visible (see
 	 * {@link #getFullScreenVerticalCells()}).
 	 */
-	public static final int MAP_HEIGHT = 30;
+	public static final int MIN_MAP_HEIGHT = 8;
 
 	/** The maximum size of the info panel */
 	private static final int INFO_PANEL_MAX_HEIGHT = 4;
@@ -144,7 +144,8 @@ public class SizeManager implements Serializable {
 	public int getVisibleVerticalCellsOfMap() {
 		final int nbCells = getFullScreenVerticalCells();
 
-		return Math.min(nbCells - (getInfoPanelVerticallCells() + getStatusPanelVerticalCells()), MAP_HEIGHT);
+		return Math.min(nbCells - (getInfoPanelVerticallCells() + getStatusPanelVerticalCells()),
+				MIN_MAP_HEIGHT);
 	}
 
 	/**
@@ -152,7 +153,7 @@ public class SizeManager implements Serializable {
 	 *         now.
 	 */
 	public int getVisibleHorizontalCellsOfMap() {
-		return Math.max(0, Math.min(getFullScreenHorizontalCells() - getInventoryWidth(), MAP_WIDTH));
+		return Math.max(0, Math.min(getFullScreenHorizontalCells() - getInventoryWidth(), MIN_MAP_WIDTH));
 	}
 
 	/**

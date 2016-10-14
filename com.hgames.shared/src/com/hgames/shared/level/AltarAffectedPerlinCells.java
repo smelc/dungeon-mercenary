@@ -5,8 +5,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import com.hgames.shared.Utils;
-import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.wall.Altar;
 
 import squidpony.squidgrid.Direction;
@@ -45,12 +44,12 @@ public class AltarAffectedPerlinCells implements Serializable {
 			return Collections.emptySet();
 	}
 
-	public boolean affectedsAreValidIn(IGridConfiguration config, char[][] rawMap) {
+	public boolean affectedsAreValidIn(char[][] rawMap) {
 		for (Coord affected : getAffectedCells()) {
 			if (!DungeonUtility.inLevel(rawMap, affected))
 				return false;
 			final char c = rawMap[affected.x][affected.y];
-			if (!validForAltar(config, c))
+			if (!validForAltar(c))
 				return false;
 		}
 		return true;
@@ -68,21 +67,8 @@ public class AltarAffectedPerlinCells implements Serializable {
 		CROSS, SQUARE, X,
 	}
 
-	public static boolean validForAltar(IGridConfiguration config, char c) {
-		switch (config.interpret(c)) {
-		case EMPTY:
-			return true;
-		case CHASM:
-		case DOOR:
-		case GRASS:
-		case SHALLOW_WATER:
-		case STAIR_DOWN:
-		case STAIR_UP:
-		case WALL:
-		case WATER:
-			return false;
-		}
-		throw Utils.newUnmatchedISE(config.interpret(c));
+	public static boolean validForAltar(char rawMapSymbol) {
+		return RawMapSymbol.EMPTY.sym == rawMapSymbol;
 	}
 
 	private static Set<Coord> computeAffecteds(PatternKind pk, Coord center) {

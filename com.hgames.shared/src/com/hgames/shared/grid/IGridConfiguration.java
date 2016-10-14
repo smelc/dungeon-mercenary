@@ -1,8 +1,9 @@
 package com.hgames.shared.grid;
 
 import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Set;
 
-import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IMapCell;
 
 /**
@@ -61,21 +62,55 @@ public interface IGridConfiguration extends Serializable {
 	public double getDefaultLightResistance();
 
 	/**
-	 * @param c
-	 * @return The interpretation of {@code c}, if recognized.
-	 */
-	public /* @Nullable */ RawMapSymbol interpret(char c);
-
-	public /* @Nullable */ char terpretni(RawMapSymbol rms);
-
-	/**
 	 * @author smelC
 	 */
 	public static enum RawMapSymbol {
-		/*
-		 * If this enum is extended, so should the implementation of 'interpret'
-		 */
-		CHASM, EMPTY, DOOR, GRASS, SHALLOW_WATER, STAIR_DOWN, STAIR_UP, WALL, WATER;
+		/** The chasm symbol */
+		CHASM(Constants.CHASM),
+		/** The floor symbol */
+		/* FIXME CH Rename to floor */
+		EMPTY(Constants.DOT),
+		/** The door symbol */
+		DOOR(Constants.DOOR),
+		/** The grass symbol */
+		GRASS(Constants.GRASS),
+		/** The shallow water symbol */
+		SHALLOW_WATER(Constants.SHALLOW_WATER),
+		/** The stair down symbol */
+		STAIR_DOWN(Constants.STAIR_DOWN),
+		/** The stair up symbol */
+		STAIR_UP(Constants.STAIR_UP),
+		/** The wall symbol */
+		WALL(Constants.WALL),
+		/* FIXME CH Rename me to DEEP_WATER */
+		/** The deep water symbol */
+		WATER(Constants.WATER);
+
+		public final char sym;
+
+		private RawMapSymbol(char sym) {
+			this.sym = sym;
+		}
+
+		public char toSym() {
+			return sym;
+		}
+
+		public static /* @Nullable */ RawMapSymbol ofSym(char c) {
+			for (RawMapSymbol rms : RawMapSymbol.values()) {
+				if (rms.sym == c)
+					return rms;
+			}
+			return null;
+		}
+
+		public static Set<Character> toChars() {
+			final RawMapSymbol[] rmss = RawMapSymbol.values();
+			final Set<Character> result = new HashSet<Character>(rmss.length);
+			for (RawMapSymbol rms : rmss)
+				result.add(rms.toSym());
+			return result;
+		}
 	}
 
 	public static final IGridConfiguration DEFAULT_CONFIG = new DefaultGridConfiguration();
@@ -181,56 +216,6 @@ public interface IGridConfiguration extends Serializable {
 		public char getShallowWater() {
 			/* SquidLib's convention */
 			return Constants.SHALLOW_WATER;
-		}
-
-		@Override
-		public RawMapSymbol interpret(char c) {
-			/* Ordered by (kindof) likeliness */
-			if (isEmpty(c))
-				return RawMapSymbol.EMPTY;
-			else if (isWall(c))
-				return RawMapSymbol.WALL;
-			else if (isGrass(c))
-				return RawMapSymbol.GRASS;
-			else if (isShallowWater(c))
-				return RawMapSymbol.SHALLOW_WATER;
-			else if (isWater(c))
-				return RawMapSymbol.WATER;
-			else if (isChasm(c))
-				return RawMapSymbol.CHASM;
-			else if (isDoor(c) || Constants.SQUIDLIB_ADDITIONAL_DOOR == c)
-				return RawMapSymbol.DOOR;
-			else if (isRawStair(true, c))
-				return RawMapSymbol.STAIR_UP;
-			else if (isRawStair(false, c))
-				return RawMapSymbol.STAIR_DOWN;
-			else
-				return null;
-		}
-
-		@Override
-		public char terpretni(RawMapSymbol rms) {
-			switch (rms) {
-			case CHASM:
-				return getChasm();
-			case DOOR:
-				return getDoor();
-			case EMPTY:
-				return getEmpty();
-			case GRASS:
-				return getGrass();
-			case SHALLOW_WATER:
-				return getShallowWater();
-			case STAIR_DOWN:
-				return getRawStair(false);
-			case STAIR_UP:
-				return getRawStair(true);
-			case WALL:
-				return getWall();
-			case WATER:
-				return getWater();
-			}
-			throw Utils.newUnmatchedISE(rms);
 		}
 
 		@Override

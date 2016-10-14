@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 
 import com.hgames.shared.Game.UnbuildableLevel;
@@ -18,6 +19,8 @@ import squidpony.squidgrid.mapping.Rectangle;
 import squidpony.squidgrid.mapping.RectangleRoomFinder;
 import squidpony.squidgrid.mapping.styled.TilesetType;
 import squidpony.squidgrid.zone.Zone;
+import squidpony.squidmath.AStarSearch;
+import squidpony.squidmath.AStarSearch.SearchType;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.CoordPacker;
 
@@ -26,7 +29,7 @@ import squidpony.squidmath.CoordPacker;
  */
 public interface MapGenerator {
 
-	public GeneratedMap getRawMap(IGridConfiguration config, int depth) throws UnbuildableLevel;
+	public RawMap getRawMap(int depth) throws UnbuildableLevel;
 
 	public /* @Nullable */ TilesetType getTilesetType(int depth);
 
@@ -46,7 +49,7 @@ public interface MapGenerator {
 	/**
 	 * @author smelC
 	 */
-	public class GeneratedMap {
+	public class RawMap {
 
 		public final char[][] rawMap;
 
@@ -62,9 +65,28 @@ public interface MapGenerator {
 
 		private /* @Nullable */ List<Zone> chasms;
 
-		public GeneratedMap(char[][] rawMap, Set<Coord> pathBetweenStairs) {
+		public RawMap(char[][] rawMap, Set<Coord> pathBetweenStairs) {
 			this.rawMap = rawMap;
 			this.pathBetweenStairs = pathBetweenStairs;
+		}
+
+		/**
+		 * @throws Exception
+		 *             If no (player-walkable) path between stairs can be found.
+		 */
+		public RawMap(char[][] rawMap, Coord stairUp, Coord stairDown) throws Exception {
+			this.rawMap = rawMap;
+
+			final double[][] aStarMap = Searchs.astarMapForStairsPath(rawMap);
+			/*
+			 * Find a path in-between stairs, and make sure water don't spill on
+			 * that. If it does, turn it into shallow water.
+			 */
+			final Queue<Coord> path = new AStarSearch(aStarMap, SearchType.MANHATTAN).path(stairUp.x,
+					stairUp.y, stairDown.x, stairDown.y);
+			if (path == null)
+				throw new Exception("Cannot find path between stairs");
+			this.pathBetweenStairs = Utils.toHashSet(path);
 		}
 
 		/**
@@ -79,8 +101,8 @@ public interface MapGenerator {
 			chasms.add(chasm);
 		}
 
-		public static List<Rectangle> findRooms(char[][] rawMap, IGridConfiguration config) {
-			final RectangleRoomFinder rrf = buildRectangleRoomsFinder(rawMap, config);
+		public static List<Rectangle> findRooms(char[][] rawMap) {
+			final RectangleRoomFinder rrf = buildRectangleRoomsFinder(rawMap);
 			final List<Rectangle> rooms = rrf.findRectangles();
 			Collections.sort(rooms, Rectangle.Utils.SIZE_COMPARATOR);
 			final List<Rectangle> result = new ArrayList<>(rooms.size());
@@ -92,13 +114,12 @@ public interface MapGenerator {
 		}
 
 		/**
-		 * @param config
 		 * @return The rectangle rooms of this map. Generated on demand and then
 		 *         cached. A reference to this class' inner state is returned.
 		 */
-		public List<Rectangle> getRectangleRooms(IGridConfiguration config) {
+		public List<Rectangle> getRectangleRooms() {
 			if (rectangleRooms == null) {
-				rectangleRooms = findRooms(rawMap, config);
+				rectangleRooms = findRooms(rawMap);
 				final int nbr = rectangleRooms.size();
 				roomToIndex = new HashMap<Rectangle, Integer>(nbr);
 				for (int i = 0; i < nbr; i++)
@@ -148,7 +169,7 @@ public interface MapGenerator {
 			if (grasses == null) {
 				/* Need to compute it */
 				final ArrayList<short[]> islands = CoordPacker
-						.split(CoordPacker.pack(rawMap, config.terpretni(RawMapSymbol.GRASS)));
+						.split(CoordPacker.pack(rawMap, RawMapSymbol.GRASS.toSym()));
 				grasses = new ArrayList<>(islands.size());
 				/* Translate from short[] to Coord[] */
 				for (short[] island : islands)
@@ -158,8 +179,7 @@ public interface MapGenerator {
 			return grasses;
 		}
 
-		private static RectangleRoomFinder buildRectangleRoomsFinder(char[][] rawMap,
-				IGridConfiguration config) {
+		private static RectangleRoomFinder buildRectangleRoomsFinder(char[][] rawMap) {
 			final RectangleRoomFinder rrf = new RectangleRoomFinder(rawMap);
 			for (RawMapSymbol rms : RawMapSymbol.values()) {
 				switch (rms) {
@@ -167,7 +187,7 @@ public interface MapGenerator {
 					/*
 					 * Should be useless, because it is the default symbol ('.')
 					 */
-					rrf.addFloorCharacter(config.terpretni(rms));
+					rrf.addFloorCharacter(rms.toSym());
 					continue;
 				case CHASM:
 				case DOOR:
@@ -178,7 +198,7 @@ public interface MapGenerator {
 				case WALL:
 				case WATER:
 					/* Consider as wall for placing altars */
-					rrf.removeFloorCharacter(config.terpretni(rms));
+					rrf.removeFloorCharacter(rms.toSym());
 					continue;
 				}
 				throw Utils.newUnmatchedISE(rms);

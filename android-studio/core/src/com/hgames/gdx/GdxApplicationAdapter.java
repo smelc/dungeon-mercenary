@@ -4,6 +4,7 @@ import com.badlogic.gdx.Application.ApplicationType;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
+import com.badlogic.gdx.assets.loaders.resolvers.InternalFileHandleResolver;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.color.ColorCenter;
 import com.hgames.gdx.gamejolt.requests.AuthRequest;
@@ -48,6 +49,12 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	public GdxApplicationAdapter(PlatformDependent ipd, String[] commandLine) {
 		this.ipd = ipd;
 		this.assetManager = new HAssetManager();
+		this.assetManager.setLoader(String.class,
+				new TextFileAssetLoader(/*
+										 * the default, see
+										 * https://github.com/libgdx/libgdx/wiki
+										 * /Managing-your-assets#loading-assets
+										 */ new InternalFileHandleResolver()));
 
 		this.colorCenter = new ColorCenter(ipd.newRNG(), null);
 		this.desiredCellSize = -1;

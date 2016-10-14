@@ -15,6 +15,8 @@ public class Tags {
 
 	public static final String COMBAT = "combat";
 
+	public static final String CUSTOM_MAP = "custom_map";
+
 	public static final String DESCS = "descriptions";
 
 	public static final String GAME = "game";

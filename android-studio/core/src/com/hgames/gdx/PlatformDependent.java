@@ -96,6 +96,19 @@ public abstract class PlatformDependent implements IPlatformDependent {
 	}
 
 	@Override
+	public /* @Nullable */ String getTextMapFromDisk(String filename) {
+		final FileHandle fh = getHandle(filename);
+		if (fh == null || !fh.exists())
+			return null;
+		try {
+			return fh.readString("UTF-8");
+		} catch (Throwable e) {
+			Global.log(Tags.CUSTOM_MAP, "Cannot load map from disk", e);
+			return null;
+		}
+	}
+
+	@Override
 	public final void writePreferences(HProperties props) {
 		writeProperties(StoredFile.PREFERENCES, props);
 	}
@@ -178,29 +191,14 @@ public abstract class PlatformDependent implements IPlatformDependent {
 	protected abstract HProperties getEmptyProperties();
 
 	protected /* @Nullable */FileHandle getStoredFileHandle(StoredFile sf) {
-		if (Gdx.app == null) {
-			Global.log(Tags.LIFE_CYCLE, "Cannot retrieve file handle when Gdx.app is null", true);
-			return null;
-		}
-
-		switch (Gdx.app.getType()) {
-		case Android:
-			/* Application-private storage */
-			return Gdx.files.local(sf.getFilename());
-		case WebGL:
-			return Gdx.files.internal(sf.getFilename());
-		case Desktop:
-		case HeadlessDesktop:
-		case iOS:
-			/* Not sure for 'Applet' */
-		case Applet:
-			/* On the hard drive, in the user's home */
-			return Gdx.files.external(".hgames/" + gameAcronym + "/" + sf.getFilename());
-		}
-		throw Utils.newUnmatchedISE(Gdx.app.getType());
+		return getHandle(sf.getFilename());
 	}
 
 	protected/* @Nullable */FileHandle getSaveHandle() {
+		return getHandle(HPropertiesKeys.SAVE_FILE);
+	}
+
+	protected/* @Nullable */FileHandle getHandle(String filename) {
 		if (Gdx.app == null) {
 			Global.log(Tags.LIFE_CYCLE, "Cannot retrieve save handle when Gdx.app is null", true);
 			return null;
@@ -209,16 +207,16 @@ public abstract class PlatformDependent implements IPlatformDependent {
 		switch (Gdx.app.getType()) {
 		case Android:
 			/* Application-private storage */
-			return Gdx.files.local(HPropertiesKeys.SAVE_FILE);
+			return Gdx.files.local(filename);
 		case WebGL:
-			return Gdx.files.internal(HPropertiesKeys.SAVE_FILE);
+			return Gdx.files.internal(filename);
 		case Desktop:
 		case HeadlessDesktop:
 		case iOS:
 			/* Not sure for 'Applet' */
 		case Applet:
 			/* On the hard drive, in the user's home */
-			return Gdx.files.external(".hgames/" + gameAcronym + "/" + HPropertiesKeys.SAVE_FILE);
+			return Gdx.files.external(".hgames/" + gameAcronym + "/" + filename);
 		}
 		throw Utils.newUnmatchedISE(Gdx.app.getType());
 	}

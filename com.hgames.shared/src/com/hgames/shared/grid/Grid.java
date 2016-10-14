@@ -7,7 +7,6 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.hgames.shared.Global;
-import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -96,9 +95,6 @@ public class Grid implements Serializable {
 	 */
 	public Grid(HColorCenter<?> hcc, RNG detail, IMapCell[][] map, IGridConfiguration config,
 			double torchesRadius) {
-		assert map.length == SizeManager.MAP_WIDTH;
-		assert map[0].length == SizeManager.MAP_HEIGHT;
-
 		this.map = map;
 		this.config = config;
 
