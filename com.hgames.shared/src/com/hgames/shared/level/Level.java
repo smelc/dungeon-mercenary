@@ -322,6 +322,8 @@ public class Level<T> implements Serializable {
 
 		closeDoors(stable, detail, lg, gmap.pathBetweenStairs, placedItems);
 
+		placement.placeGravas();
+
 		/* For DijkstraMap and LOS */
 		final char wall = config.getWall();
 		rawMap[start.x][start.y] = wall;
@@ -1579,8 +1581,8 @@ public class Level<T> implements Serializable {
 			if (bl.y < c.y)
 				/* Outside the viewport: too much to the bottom */
 				return null;
-			final int hcells = szm.getVisibleHorizontalCellsOfMap();
-			final int vcells = szm.getVisibleVerticalCellsOfMap();
+			final int hcells = szm.getVisibleHorizontalCellsOfMap(width);
+			final int vcells = szm.getVisibleVerticalCellsOfMap(height);
 			final int xdiff = c.x - bl.x;
 			assert 0 <= xdiff;
 			if (hcells < xdiff)
@@ -1593,7 +1595,7 @@ public class Level<T> implements Serializable {
 			if (vcells < ydiff)
 				/* Outside the viewport: too high */
 				return null;
-			final Coord mbl = szm.getMapBottomLeft();
+			final Coord mbl = szm.getMapPixelsBottomLeft(width, height);
 			return Coord.get((xdiff * szm.cellWidth) + mbl.x,
 					((ydiff * szm.cellHeight) + mbl.y) - szm.cellHeight);
 		}

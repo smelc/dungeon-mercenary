@@ -79,7 +79,7 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public int getMapSize(HPool pool, int depth, boolean widthOrHeight) {
-		if (depth == 5 && goblinBridgeAtDepth5) {
+		if (isSolidbridge(depth)) {
 			if (solidBridgeMap == null || solidBridgeMap.isDisposed()) {
 				loadSolidBridgeMap(pool);
 				if (solidBridgeMap == null) {
@@ -95,7 +95,7 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public ILevelBuildingInstructions getRawMap(HPool pool, RNG stable, int depth) throws UnbuildableLevel {
-		if (depth == 5 && goblinBridgeAtDepth5) {
+		if (isSolidbridge(depth)) {
 			loadSolidBridgeMap(pool);
 			if (solidBridgeMap == null || solidBridgeMap.isDisposed()) {
 				/* Fallback */
@@ -107,6 +107,11 @@ public class DMLevelGenerator implements LevelGenerator {
 			final RawMap rawMap = new DMMapGenerator(stable).getRawMap(depth);
 			return new MapOnlyLevelBuildingInstructions(rawMap);
 		}
+	}
+
+	private boolean isSolidbridge(int depth) {
+		return true;
+		// return depth == 5 && goblinBridgeAtDepth5;
 	}
 
 	@Override

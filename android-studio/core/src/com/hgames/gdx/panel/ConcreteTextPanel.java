@@ -125,13 +125,13 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 	}
 
 	public static float desiredWidth(SizeManager szm) {
-		final float mapWidth = szm.getVisibleHorizontalCellsOfMap() * szm.cellWidth;
+		final float mapMaxWidth = szm.mapMaximumVisibleHorizontalPixels;
 		final float widthMult = szm.wide ? SMALL_RATIO : BIG_RATIO;
-		return mapWidth * widthMult;
+		return mapMaxWidth * widthMult;
 	}
 
 	public static float desiredMaxHeight(final SizeManager szm) {
-		final float mapHeight = szm.getVisibleVerticalCellsOfMap() * szm.cellHeight;
+		final float mapHeight = szm.mapMaximumVisibleVerticalPixels;
 		final float heightMult = szm.wide ? BIG_RATIO : SMALL_RATIO;
 		final float maxHeight = mapHeight * heightMult;
 		return maxHeight;

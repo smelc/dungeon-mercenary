@@ -55,6 +55,7 @@ import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.Team;
 
+import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
@@ -125,7 +126,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 
 		scheduler.setPool(gi.global.pool);
 
-		this.sizeManager = new SizeManager(gi.screenSize, gi.desiredMapCellSize);
+		this.sizeManager = new SizeManager(gi.screenSize.x, gi.screenSize.y, gi.desiredMapCellSize);
 
 		this.global = gi.global;
 		this.colorCenter = gi.icf;
@@ -644,9 +645,9 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		// System.out.println(Grids.printc(layers.symbols));
 		// }
 
-		assert hasVisibleMapSize(layers.bgColors);
-		assert hasVisibleMapSize(layers.fow);
-		assert hasVisibleMapSize(layers.symColors);
+		assert hasVisibleMapSize(current, layers.bgColors);
+		assert hasVisibleMapSize(current, layers.fow);
+		assert hasVisibleMapSize(current, layers.symColors);
 
 		/* Foreground map */
 		map.fg.put(layers.symbols, layers.symColors);
@@ -684,8 +685,9 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		if (margins)
 			putMargins();
 		putMapsForPlayers(true);
-		for (IAnimate player : players)
-			putStatusPanel(player, true, true);
+		final int nbp = players.size();
+		for (int i = 0; i < nbp; i++)
+			putStatusPanel(players.get(i), true, true);
 	}
 
 	public abstract void levelChangeFade(MustRunnable changeLevel);
@@ -918,8 +920,18 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	 */
 	protected LevelInput<T> buildLevelInput(int depth) {
 		final HPool pool = global.pool;
-		return new Level.LevelInput<T>(global, colorCenter, buildFreshLayers(),
-				buildFreshColorArray(lg.getMapSize(pool, depth, true), lg.getMapSize(pool, depth, false)));
+		final int width = lg.getMapSize(pool, depth, true);
+		final int height = lg.getMapSize(pool, depth, false);
+		return new Level.LevelInput<T>(global, colorCenter, buildFreshLayers(width, height),
+				buildFreshColorArray(width, height));
+	}
+
+	protected /* @Nullable */ Coord getMapPixelsBottomLeft() {
+		final Level<T> current = getCurrentLevel();
+		if (current == null)
+			return null;
+		else
+			return sizeManager.getMapPixelsBottomLeft(current.width, current.height);
 	}
 
 	/**
@@ -965,9 +977,15 @@ public abstract class Game<T> extends SkeletalGame<T> {
 
 	protected final void handleSizeManagerChange() {
 		for (Level<T> scheduled : toSchedule)
-			scheduled.setLayers(buildFreshLayers());
+			scheduled.setLayers(buildFreshLayers(scheduled.width, scheduled.height));
 
-		buildAllPanels();
+		final Level<T> current = getCurrentLevel();
+		if (current == null) {
+			Global.errLog(SquidTags.LAYOUT, "No current level when handling a size change. Likely bad...");
+			return;
+		}
+
+		buildAllPanels(current.width, current.depth);
 
 		/* 'true': Needed when the screen resizes itself */
 		putAll(true);
@@ -975,33 +993,35 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		Global.infoLog("Cell size: " + sizeManager.cellHeight, null);
 	}
 
-	protected void buildAllPanels() {
-		this.map = new Game.MapPanels<T>(buildMapPanel(MapPanels.Kind.BG), buildMapPanel(MapPanels.Kind.FG),
-				buildMapPanel(MapPanels.Kind.LIGHTS_UNDER_FOW), buildMapPanel(MapPanels.Kind.FOW),
-				buildMapPanel(MapPanels.Kind.LIGHTS));
+	protected void buildAllPanels(int levelWidth, int levelHeight) {
+		this.map = new Game.MapPanels<T>(buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.BG),
+				buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.FG),
+				buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.LIGHTS_UNDER_FOW),
+				buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.FOW),
+				buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.LIGHTS));
 		buildInfoPanel();
-		this.statusPanel = buildStatusPanel(sizeManager.getStatusPanelHorizontalCells(),
-				sizeManager.getStatusPanelVerticalCells());
+		this.statusPanel = buildStatusPanel(sizeManager.statusPanelHorizontalCells,
+				sizeManager.statusPanelVerticalCells);
 		statusPanel.putPlayerPart();
 		buildPermanentInventoryPanel();
 	}
 
-	private ISquidPanel<T> buildMapPanel(MapPanels.Kind k) {
-		return buildMapPanel(k, sizeManager.getVisibleHorizontalCellsOfMap(),
-				sizeManager.getVisibleVerticalCellsOfMap());
+	private ISquidPanel<T> buildMapPanel(int levelWidth, int levelHeight, MapPanels.Kind k) {
+		return buildMapPanel(k, sizeManager.getVisibleHorizontalCellsOfMap(levelWidth),
+				sizeManager.getVisibleVerticalCellsOfMap(levelHeight));
 	}
 
-	private Layers<T> buildFreshLayers() {
-		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
-		final int height = sizeManager.getVisibleVerticalCellsOfMap();
+	private Layers<T> buildFreshLayers(int levelWidth, int levelHeight) {
+		final int width = sizeManager.getVisibleHorizontalCellsOfMap(levelWidth);
+		final int height = sizeManager.getVisibleVerticalCellsOfMap(levelHeight);
 		return new Layers<T>(width, height, buildFreshColorArray(width, height),
 				buildFreshColorArray(width, height), buildFreshColorArray(width, height),
 				buildFreshColorArray(width, height), buildFreshColorArray(width, height));
 	}
 
-	private <U> boolean hasVisibleMapSize(U[][] objs) {
-		final int width = sizeManager.getVisibleHorizontalCellsOfMap();
-		final int height = sizeManager.getVisibleVerticalCellsOfMap();
+	private <U> boolean hasVisibleMapSize(Level<?> current, U[][] objs) {
+		final int width = sizeManager.getVisibleHorizontalCellsOfMap(current.width);
+		final int height = sizeManager.getVisibleVerticalCellsOfMap(current.height);
 
 		if (objs.length != width)
 			return false;

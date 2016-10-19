@@ -1,36 +1,35 @@
 package com.hgames.shared;
 
-import java.io.Serializable;
-
+import squidpony.SquidTags;
 import squidpony.squidmath.Coord;
 
 /**
- * The class that keeps tracks of all sizes (screen, maps, panels, etc.).
- * 
  * @author smelC
  */
-public class SizeManager implements Serializable {
+public class SizeManager {
 
-	/** In pixels */
+	/** TODO Rename me to screenPixelWidth */
 	public final int screenWidth;
-
-	/** In pixels */
+	/** TODO Rename me to screenPixelWidth */
 	public final int screenHeight;
 
-	/** Whether the layout is for a wide screen, or a tall screen */
-	public final boolean wide;
-
-	/** The width of cells in the map and the status panel */
+	/** TODO Rename me to cellPixelWidth */
 	public final int cellWidth;
-	/** The height of cells in the map and the status panel */
+	/** TODO Rename me to cellPixelHeight */
 	public final int cellHeight;
 
-	/** The margin that is all along painted black, on the left */
+	/** The total number of cells horizontally */
+	public final int horizontalCells;
+	/** The total number of cells vertically */
+	public final int verticalCells;
+
+	public final int pixelsWidth;
+	public final int pixelsHeight;
+
 	public final int leftMargin;
-	/** The margin that is all along painted black, on the right */
 	public final int rightMargin;
 
-	/** The margin that is all along painted black, at the top */
+	public final int botMargin;
 	public final int topMargin;
 
 	/** A map-wide margin, in between the status panel and the map panel */
@@ -39,291 +38,185 @@ public class SizeManager implements Serializable {
 	/** A map-wide margin, in between the map and the info panel. */
 	public final int mapInfoPanelMarginHeight;
 
-	/** The margin that is all along painted black, at the bottom */
-	public final int botMargin;
+	public boolean wide;
 
-	/**
-	 * The width of the map. It may not be entirely visible (see
-	 * {@link #getFullScreenHorizontalCells()}).
-	 */
-	public static final int MIN_MAP_WIDTH = 8;
+	public final int infoPanelHorizontalCells;
+	public final int infoPanelVerticalCells;
 
-	/**
-	 * The height of the map. It may not be entirely visible (see
-	 * {@link #getFullScreenVerticalCells()}).
-	 */
-	public static final int MIN_MAP_HEIGHT = 8;
+	public final int infoPanelPixelsWidth;
+	public final int infoPanelPixelsHeight;
 
-	/** The maximum size of the info panel */
-	private static final int INFO_PANEL_MAX_HEIGHT = 4;
+	public final int infoPanelBotLeftX;
+	public final int infoPanelBotLeftY;
 
-	private static final int MIN_MAP_CELL_SIZE = 12;
+	public final int statusPanelHorizontalCells;
+	public final int statusPanelVerticalCells;
 
-	private static final long serialVersionUID = -8873481519865783445L;
+	public final int statusPanelPixelsWidth;
+	public final int statusPanelPixelsHeight;
 
-	public SizeManager(Coord screenSize, int desiredMapCellSize) {
-		this(screenSize, desiredMapCellSize, 0);
+	public final int inventoryHorizontalCells;
+	public final int inventoryVerticalCells;
+
+	public final int inventoryPixelsWidth;
+	public final int inventoryPixelsHeight;
+
+	public final int inventoryPanelBotLeftX;
+	public final int inventoryPanelBotLeftY;
+
+	/** The maximum number of map cells (horizontally) that can be displayed */
+	public final int mapMaximumVisibleHorizontalCells;
+	/** The maximum number of map cells (vertically) that can be displayed */
+	public final int mapMaximumVisibleVerticalCells;
+
+	public final int mapMaximumVisibleHorizontalPixels;
+	public final int mapMaximumVisibleVerticalPixels;
+
+	public SizeManager(int screenPixelsWidth, int screenPixelsHeight, int cellSize) {
+		this.screenWidth = screenPixelsWidth;
+		this.screenHeight = screenPixelsHeight;
+
+		this.cellWidth = cellSize;
+		this.cellHeight = cellSize;
+
+		this.horizontalCells = screenPixelsWidth / cellWidth;
+		this.verticalCells = screenPixelsHeight / cellHeight;
+
+		this.pixelsWidth = this.horizontalCells * cellWidth;
+		this.pixelsHeight = this.verticalCells * cellHeight;
+
+		int horizontalPixelDiff = screenPixelsWidth - (horizontalCells * cellWidth);
+		this.leftMargin = getMargin(horizontalPixelDiff, true);
+		this.rightMargin = getMargin(horizontalPixelDiff, false);
+
+		int verticalPixelDiff = screenPixelsHeight - (verticalCells * cellHeight);
+		if (0 < verticalPixelDiff) {
+			this.statusPanelMapMarginHeight = 1;
+			verticalPixelDiff--;
+		} else
+			this.statusPanelMapMarginHeight = 0;
+		if (0 < verticalPixelDiff) {
+			this.mapInfoPanelMarginHeight = 1;
+			verticalPixelDiff--;
+		} else
+			this.mapInfoPanelMarginHeight = 0;
+
+		this.botMargin = getMargin(verticalPixelDiff, true);
+		this.topMargin = getMargin(verticalPixelDiff, false);
+
+		this.wide = screenPixelsWidth >= screenPixelsHeight;
+
+		this.infoPanelHorizontalCells = horizontalCells;
+		this.infoPanelVerticalCells = verticalCells / 8;
+
+		this.infoPanelPixelsWidth = infoPanelHorizontalCells * cellWidth;
+		this.infoPanelPixelsHeight = infoPanelVerticalCells * cellHeight;
+
+		this.infoPanelBotLeftX = leftMargin;
+		this.infoPanelBotLeftY = screenHeight - (topMargin + infoPanelPixelsHeight);
+		assert 0 <= infoPanelBotLeftY;
+
+		this.statusPanelHorizontalCells = horizontalCells;
+		this.statusPanelVerticalCells = this.infoPanelVerticalCells;
+
+		this.statusPanelPixelsWidth = statusPanelHorizontalCells * cellWidth;
+		this.statusPanelPixelsHeight = statusPanelVerticalCells * cellHeight;
+
+		this.inventoryHorizontalCells = horizontalCells / 8;
+		this.inventoryVerticalCells = verticalCells - (infoPanelVerticalCells + statusPanelVerticalCells);
+
+		this.inventoryPixelsWidth = inventoryHorizontalCells * cellWidth;
+		this.inventoryPixelsHeight = inventoryVerticalCells * cellHeight;
+
+		this.inventoryPanelBotLeftX = screenPixelsWidth - (inventoryPixelsWidth + rightMargin);
+		this.inventoryPanelBotLeftY = botMargin + (statusPanelVerticalCells * cellHeight)
+				+ statusPanelMapMarginHeight;
+
+		this.mapMaximumVisibleHorizontalCells = Math.max(0, horizontalCells - inventoryHorizontalCells);
+		this.mapMaximumVisibleVerticalCells = inventoryVerticalCells;
+
+		this.mapMaximumVisibleHorizontalPixels = mapMaximumVisibleHorizontalCells * cellWidth;
+		this.mapMaximumVisibleVerticalPixels = mapMaximumVisibleVerticalCells * cellHeight;
+
+		if (Global.DEBUG)
+			print();
+
+		assert leftMargin + mapMaximumVisibleHorizontalPixels + inventoryPixelsWidth
+				+ rightMargin == screenWidth;
+		assert leftMargin + infoPanelPixelsWidth + rightMargin == screenWidth;
+		assert leftMargin + statusPanelPixelsWidth + rightMargin == screenWidth;
+
+		assert botMargin + statusPanelPixelsHeight + statusPanelMapMarginHeight
+				+ mapMaximumVisibleVerticalPixels + mapInfoPanelMarginHeight + infoPanelPixelsHeight
+				+ topMargin == screenHeight;
 	}
 
-	private SizeManager(Coord screenSize, int desiredMapCellSize, int userCellSizeOffset) {
-		this.screenWidth = screenSize.x;
-		if (this.screenWidth < 0)
-			throw new IllegalStateException("Screen width should not be negative");
-		this.screenHeight = screenSize.y;
-		if (this.screenHeight < 0)
-			throw new IllegalStateException("Screen height should not be negative");
-
-		if (desiredMapCellSize < 0)
-			throw new IllegalStateException("Desired cell size should not be negative");
-
-		this.wide = screenHeight <= screenWidth;
-
-		this.cellWidth = determineCellWidth(screenSize, desiredMapCellSize);
-		/* Cells are always squares for now */
-		this.cellHeight = this.cellWidth;
-
-		int totalVerticalMargin = screenSize.y - (getAllElementsVerticallCells() * cellHeight);
-		if (totalVerticalMargin < 0)
-			throw new IllegalStateException("Computation of layout is wrong");
+	public Coord getMapPixelsBottomLeft(int mapWidthInCells, int mapHeightInCells) {
+		final int x;
 		{
-			if (totalVerticalMargin == 0) {
-				this.botMargin = 0;
-				this.topMargin = 0;
-				this.statusPanelMapMarginHeight = 0;
-				this.mapInfoPanelMarginHeight = 0;
-			} else if (totalVerticalMargin == 1) {
-				totalVerticalMargin = 0;
-				this.statusPanelMapMarginHeight = 1;
-				this.mapInfoPanelMarginHeight = 0;
-				this.botMargin = totalVerticalMargin / 2;
-				this.topMargin = Utils.isEven(totalVerticalMargin) ? totalVerticalMargin / 2
-						: (totalVerticalMargin / 2) + 1;
+			final int visibleHorizontalCellsOfMap = getVisibleHorizontalCellsOfMap(mapWidthInCells);
+			if (visibleHorizontalCellsOfMap <= mapWidthInCells) {
+				/* Cannot display the full map or can exactly */
+				x = leftMargin;
 			} else {
-				totalVerticalMargin -= 2;
-				this.statusPanelMapMarginHeight = 1;
-				this.mapInfoPanelMarginHeight = 1;
-				this.botMargin = totalVerticalMargin / 2;
-				this.topMargin = Utils.isEven(totalVerticalMargin) ? totalVerticalMargin / 2
-						: (totalVerticalMargin / 2) + 1;
+				final int horizontalCellDiff = visibleHorizontalCellsOfMap - mapWidthInCells;
+				assert 0 < horizontalCellDiff;
+				final int horizontalPixelDiff = horizontalCellDiff * cellWidth;
+				x = getMargin(horizontalPixelDiff, true);
 			}
 		}
 
-		final int totalHorizontalMargin = screenSize.x - (getAllElementsHorizontalCells() * cellWidth);
-		if (totalHorizontalMargin < 0)
-			throw new IllegalStateException("Computation of layout is wrong");
-		this.leftMargin = totalHorizontalMargin / 2;
-		this.rightMargin = Utils.isEven(totalHorizontalMargin) ? leftMargin : leftMargin + 1;
+		final int y;
+		{
+			final int visibleVerticalCellsOfMap = getVisibleVerticalCellsOfMap(mapHeightInCells);
+			if (visibleVerticalCellsOfMap <= mapHeightInCells) {
+				/* Cannot display the full map or can exactly */
+				y = botMargin + (statusPanelVerticalCells * cellHeight) + statusPanelMapMarginHeight;
+			} else {
+				final int verticalCellDiff = visibleVerticalCellsOfMap - mapHeightInCells;
+				assert 0 < verticalCellDiff;
+				final int verticalPixelDiff = verticalCellDiff * cellHeight;
+				y = getMargin(verticalPixelDiff, true);
+			}
+		}
 
-		assert getFullScreenHorizontalCells() * cellWidth <= screenWidth;
-		assert getFullScreenVerticalCells() * cellHeight <= screenHeight;
-
-		assert leftMargin + (getAllElementsHorizontalCells() * cellWidth) + rightMargin == screenWidth;
-		assert botMargin + statusPanelMapMarginHeight + (getAllElementsVerticallCells() * cellHeight)
-				+ mapInfoPanelMarginHeight + topMargin == screenHeight;
-
-		assert getAllElementsVerticallCells() == getVisibleVerticalCellsOfMap() + getInfoPanelVerticallCells()
-				+ getStatusPanelVerticalCells() : "Number of vertical cells: " + getFullScreenVerticalCells()
-						+ ". It differs from " + getVisibleVerticalCellsOfMap() + "+"
-						+ getInfoPanelVerticallCells() + "+" + getStatusPanelVerticalCells()
-						+ " (number of vertical map cells + info panel height + status panel height)";
-
-		assert leftMargin + ((getVisibleHorizontalCellsOfMap() + getInventoryWidth()) * cellWidth)
-				+ rightMargin == screenWidth;
-		assert botMargin + statusPanelMapMarginHeight
-				+ ((getVisibleVerticalCellsOfMap() + getInfoPanelVerticallCells()
-						+ getStatusPanelVerticalCells()) * cellHeight)
-				+ mapInfoPanelMarginHeight + topMargin == screenHeight;
-
-		// log();
+		return Coord.get(x, y);
 	}
 
-	/**
-	 * @return The number of cells of the maps that are visible vertically, now.
-	 */
-	/* If this method is changed, then so should be #getInfoPanelHeight() */
-	public int getVisibleVerticalCellsOfMap() {
-		final int nbCells = getFullScreenVerticalCells();
-
-		return Math.min(nbCells - (getInfoPanelVerticallCells() + getStatusPanelVerticalCells()),
-				MIN_MAP_HEIGHT);
+	public int getVisibleHorizontalCellsOfMap(int mapWidthInCells) {
+		return Math.min(mapMaximumVisibleHorizontalCells, mapWidthInCells);
 	}
 
-	/**
-	 * @return The number of cells of the maps that are visible horizontally,
-	 *         now.
-	 */
-	public int getVisibleHorizontalCellsOfMap() {
-		return Math.max(0, Math.min(getFullScreenHorizontalCells() - getInventoryWidth(), MIN_MAP_WIDTH));
+	public int getVisibleVerticalCellsOfMap(int mapHeightInCells) {
+		return Math.min(mapMaximumVisibleVerticalCells, mapHeightInCells);
 	}
 
-	/**
-	 * @return The map's bottom left location, in pixels. Margin aware.
-	 */
-	public Coord getMapBottomLeft() {
-		return Coord.get(leftMargin,
-				botMargin + (getStatusPanelVerticalCells() * cellHeight) + statusPanelMapMarginHeight);
-	}
-
-	/**
-	 * @return The number of cells (vertically) of the info panel.
-	 */
-	public int getInfoPanelVerticallCells() {
-		final int nbCells = getFullScreenVerticalCells();
-		if (nbCells <= 12)
-			return wide ? 1 : 2;
-		else if (nbCells <= 24)
-			return wide ? 2 : 3;
-		else
-			return wide ? 3 : INFO_PANEL_MAX_HEIGHT;
-	}
-
-	/**
-	 * @return The width (in pixels) of the info panel.
-	 */
-	public int getInfoPanelPixelsWidth() {
-		return getAllElementsPixelsWidth();
-	}
-
-	/**
-	 * @return The height (in pixels) of the info panel.
-	 */
-	public int getInfoPanelPixelsHeight() {
-		return getInfoPanelVerticallCells() * cellHeight;
-	}
-
-	/**
-	 * @return The bottom left location, in pixels, of the info panel. (0,0) is
-	 *         the bottom left. Margin-aware.
-	 */
 	public Coord getInfoPanelBottomLeft() {
-		final Coord mapLeft = getMapBottomLeft();
-		return mapLeft.translate(0, (getVisibleVerticalCellsOfMap() * cellHeight) + mapInfoPanelMarginHeight);
+		return Coord.get(infoPanelBotLeftX, infoPanelBotLeftY);
 	}
 
-	/**
-	 * @return The number of cells (vertically) of the status panel.
-	 */
-	public int getStatusPanelVerticalCells() {
-		final int nbCells = getFullScreenVerticalCells();
-		if (nbCells <= 12)
-			return wide ? 1 : 2;
-		else if (nbCells <= 24)
-			return wide ? 2 : 3;
-		else
-			return wide ? 3 : 4;
-	}
-
-	/**
-	 * @return The number of cells (horizontally) of the status panel.
-	 */
-	public int getStatusPanelHorizontalCells() {
-		return getVisibleHorizontalCellsOfMap();
-	}
-
-	/**
-	 * @return The bottom left location, in pixels, of the info panel. (0,0) is
-	 *         the bottom left. Margin-aware.
-	 */
 	public Coord getStatusPanelBottomLeft() {
 		return Coord.get(leftMargin, botMargin);
 	}
 
-	/**
-	 * @return The total number of cells, horizontally. Includes the map and
-	 *         every other elements.
-	 */
-	public int getFullScreenHorizontalCells() {
-		final double ratio = screenWidth / cellWidth;
-		return (int) Math.floor(ratio);
-	}
-
-	/**
-	 * @return The total number of cells, vertically. It is very dumb, it is
-	 *         just the screen's height divided by the cells height.
-	 */
-	public int getFullScreenVerticalCells() {
-		final double ratio = screenHeight / cellHeight;
-		return (int) Math.floor(ratio);
-	}
-
-	/**
-	 * @return The number of cells that UI elements span, vertically; given
-	 *         cells of size {@link #cellHeight}.
-	 */
-	public int getAllElementsVerticallCells() {
-		return getStatusPanelVerticalCells() + getVisibleVerticalCellsOfMap() + getInfoPanelVerticallCells();
-	}
-
-	/**
-	 * @return The number of cells that UI elements span.
-	 */
-	public int getAllElementsHorizontalCells() {
-		return getVisibleHorizontalCellsOfMap() + getInventoryWidth();
-	}
-
-	/**
-	 * @return The number of pixels that UI elements span, horizontally. That's
-	 *         the screen's width, minus the right and left margins.
-	 */
-	public int getAllElementsPixelsWidth() {
-		return screenWidth - (leftMargin + rightMargin);
-	}
-
-	/**
-	 * @return The number of pixels that UI elements span, vertically. That's
-	 *         the screen's height, minus the bottom and top margins.
-	 */
-	public int getAllElementsPixelsHeight() {
-		return screenHeight - (leftMargin + rightMargin);
-	}
-
-	public int getStatusPanelMapMarginHeight() {
-		return statusPanelMapMarginHeight;
-	}
-
-	/**
-	 * @return The width of the inventory, in number of map cells.
-	 */
-	public int getInventoryWidth() {
-		final int nb = getFullScreenHorizontalCells();
-		if (nb <= 4)
-			return 1;
-		else if (nb <= 8)
-			return 2;
-		else if (nb <= 12)
-			return 3;
-		else if (nb <= 16)
-			return 4;
-		else
-			return 5;
-	}
-
-	/**
-	 * @return The height of the inventory, in number of map cells.
-	 */
-	public int getInventoryHeight() {
-		return getVisibleVerticalCellsOfMap();
-	}
-
-	/**
-	 * @return The width of the inventory, in pixels. Recall that the inventory
-	 *         has no margin.
-	 */
+	/** FIXME CH INLINE */
 	public int getInventoryPixelsWidth() {
-		return getInventoryWidth() * cellWidth;
+		return inventoryPixelsWidth;
 	}
 
-	/**
-	 * @return The height of the inventory, in pixels. Recall that the inventory
-	 *         has no margin.
-	 */
+	/** FIXME CH INLINE */
 	public int getInventoryPixelsHeight() {
-		return getInventoryHeight() * cellHeight;
+		return inventoryPixelsHeight;
 	}
 
-	public Coord getInventoryBottomLeft() {
-		final Coord mapBottomLeft = getMapBottomLeft();
-		return mapBottomLeft.translate(getVisibleHorizontalCellsOfMap() * cellWidth, 0);
+	/** FIXME CH INLINE */
+	public int getAllElementsHorizontalCells() {
+		return horizontalCells;
+	}
+
+	/** FIXME CH INLINE */
+	public int getAllElementsVerticallCells() {
+		return verticalCells;
 	}
 
 	public Coord getPixelsCenter() {
@@ -335,39 +228,23 @@ public class SizeManager implements Serializable {
 	 *            Whether the user pressed {@code +}.
 	 */
 	public boolean acceptsCellSizeOffset(IGame<?> game, boolean plus) {
-		try {
-			final SizeManager novel = clone(plus);
-			return game.hasFontForCellOfSize(novel.cellHeight);
-		} catch (Throwable t) {
-			return false;
-		}
+		final SizeManager novel = clone(plus);
+		return game.hasFontForCellOfSize(novel.cellHeight);
 	}
 
+	/** FIXME CH MOVE ME */
 	public boolean acceptsCellSize(IGame<?> game, int cellSize) {
 		if (!Utils.isEven(cellSize))
 			return false;
-		try {
-			final SizeManager novel = new SizeManager(Coord.get(screenWidth, screenHeight), cellSize);
-			return game.hasFontForCellOfSize(novel.cellHeight);
-		} catch (Throwable t) {
-			return false;
-		}
+		return game.hasFontForCellOfSize(cellSize);
 	}
 
 	public SizeManager changeScreenSize(int width, int height) {
-		return new SizeManager(Coord.get(width, height), cellWidth);
+		return new SizeManager(width, height, cellWidth);
 	}
 
 	public SizeManager changeCellSize(int cellSize) {
-		return new SizeManager(Coord.get(screenWidth, screenHeight), cellSize);
-	}
-
-	public void log() {
-		System.out.println("Screen size: " + screenWidth + 'x' + screenHeight);
-		System.out.println("Displaying " + getFullScreenHorizontalCells() + " map cells horizontally and "
-				+ getFullScreenVerticalCells() + " map cells vertically");
-		System.out.println("Margins (in pixels): left:" + leftMargin + ", right:" + rightMargin + ", top:"
-				+ topMargin + ", bottom:" + botMargin);
+		return new SizeManager(screenWidth, screenHeight, cellSize);
 	}
 
 	/**
@@ -380,43 +257,28 @@ public class SizeManager implements Serializable {
 		 * increase the cell size
 		 */
 		final int off = Utils.isEven(cellWidth) ? 2 : 1;
-		return new SizeManager(Coord.get(screenWidth, screenHeight), cellWidth + (plus ? off : -off));
+		return new SizeManager(screenWidth, screenHeight, cellWidth + (plus ? off : -off));
 	}
 
-	private static int determineCellWidth(Coord screenSize, int desiredCellSize) {
-		int cellSize = desiredCellSize;
+	private void print() {
+		print("Screen width: " + screenWidth + ", screen height: " + screenHeight + ", cellWidth: "
+				+ cellWidth + ", cellHeight: " + cellHeight);
+		print("Horizontal cells: " + horizontalCells + ", vertical cells: " + verticalCells);
+		print("pixelsWidth: " + pixelsWidth + ", pixelsHeight: " + pixelsHeight);
+		print("leftMargin: " + leftMargin + ", rightMargin: " + rightMargin);
+		print("botMargin: " + botMargin + ", topMargin: " + topMargin);
+	}
 
-		if (fits(screenSize, cellSize))
-			return cellSize;
+	private void print(String s) {
+		Global.infoLog(SquidTags.LAYOUT, s);
+	}
+
+	private static int getMargin(int pixels, boolean bigOrSmall) {
+		if (pixels % 2 == 0)
+			return pixels / 2;
 		else {
-			/* Try to decrease cell size */
-			int current = Utils.isEven(desiredCellSize) ? desiredCellSize : desiredCellSize++;
-			while (MIN_MAP_CELL_SIZE <= current) {
-				current -= 2;
-				if (fits(screenSize, current))
-					break;
-			}
-			if (!fits(screenSize, current))
-				throw new IllegalStateException("Screen is too small: " + screenSize.x + "x" + screenSize.y);
-			return current;
+			final int div = pixels / 2;
+			return bigOrSmall ? (div + 1) : div;
 		}
-	}
-
-	/**
-	 * The most minimal high layout is the following (wide screen):
-	 * 
-	 * <p>
-	 * A line on the top for the info panel, 6 map cells, and a line at the
-	 * bottom for the health bar.
-	 * </p>
-	 * 
-	 * @param screenSize
-	 * @param mapCellSize
-	 * @return Whether {@code mapCellSize} fits the smallest layout for
-	 *         {@code screenSize}.
-	 */
-	/* We need at least 8 cells height */
-	private static boolean fits(Coord screenSize, int mapCellSize) {
-		return mapCellSize * 8 <= screenSize.y;
 	}
 }

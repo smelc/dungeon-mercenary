@@ -142,7 +142,14 @@ public final class GDXGame extends Game<Color> {
 	 *            Whether the game was loaded.
 	 */
 	public void go(boolean save) {
-		buildAllPanels();
+		final Level<Color> current = getCurrentLevel();
+		if (current == null) {
+			Global.errLog(SquidTags.LAYOUT,
+					"Cannot go, because current level isn't set. This is really really bad.");
+			return;
+		}
+
+		buildAllPanels(current.width, current.height);
 
 		putMapsForPlayers(true);
 
@@ -281,12 +288,13 @@ public final class GDXGame extends Game<Color> {
 
 		final Color color = winOrLose.isWin() ? colorCenter.getWhite() : colorCenter.getBlack();
 
-		final int hcells = sizeManager.getVisibleHorizontalCellsOfMap();
-		final int vcells = sizeManager.getVisibleVerticalCellsOfMap();
-		for (int x = 0; x < hcells; x++) {
-			for (int y = 0; y < vcells; y++)
-				mapLightsPanel.fade(x, y, color, duration);
-		}
+		// FIXME FIXME Do that with an extra actor.
+		// final int hcells = sizeManager.getVisibleHorizontalCellsOfMap();
+		// final int vcells = sizeManager.getVisibleVerticalCellsOfMap();
+		// for (int x = 0; x < hcells; x++) {
+		// for (int y = 0; y < vcells; y++)
+		// mapLightsPanel.fade(x, y, color, duration);
+		// }
 
 		mapBGPanel.addAction(Actions.delay(duration, Actions.run(new Runnable() {
 			@Override
@@ -296,6 +304,22 @@ public final class GDXGame extends Game<Color> {
 				gameScreen.dispose();
 			}
 		})));
+	}
+
+	public int getVisibleHorizontalCellsOfMap() {
+		Level<Color> current = getCurrentLevel();
+		if (current == null)
+			return -1;
+		else
+			return sizeManager.getVisibleHorizontalCellsOfMap(current.width);
+	}
+
+	public int getVisibleVerticalCellsOfMap() {
+		Level<Color> current = getCurrentLevel();
+		if (current == null)
+			return -1;
+		else
+			return sizeManager.getVisibleVerticalCellsOfMap(current.height);
 	}
 
 	public Stage getStage() {
@@ -629,9 +653,7 @@ public final class GDXGame extends Game<Color> {
 
 		super.handleSizeManagerChange();
 
-		initLayout();
-
-		putMapsForPlayers(true);
+		go(false);
 	}
 
 	/**
@@ -762,11 +784,11 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	protected void buildInfoPanel() {
-		final int panelPixelHeight = sizeManager.getInfoPanelPixelsHeight();
+		final int panelPixelHeight = sizeManager.infoPanelPixelsHeight;
 		infoPanel = new InfoPanel<Color>(this, new GDXMarkup(), colorCenter,
 				getSerifFont(SerifFontUser.INFO_PANEL), panelPixelHeight);
 		infoPanel.setHeight(panelPixelHeight);
-		infoPanel.setWidth(sizeManager.getInfoPanelPixelsWidth());
+		infoPanel.setWidth(sizeManager.infoPanelPixelsWidth);
 		final Coord bl = sizeManager.getInfoPanelBottomLeft();
 		infoPanel.setPosition(bl.x, bl.y);
 	}
@@ -806,13 +828,13 @@ public final class GDXGame extends Game<Color> {
 		if (0 < sizeManager.topMargin)
 			renderer.rect(0,
 					sizeManager.getInfoPanelBottomLeft().y
-							+ (sizeManager.getInfoPanelVerticallCells() * sizeManager.cellHeight),
+							+ (sizeManager.infoPanelVerticalCells * sizeManager.cellHeight),
 					sizeManager.screenWidth, sizeManager.topMargin);
 		if (0 < sizeManager.leftMargin)
 			renderer.rect(0, 0, sizeManager.leftMargin, sizeManager.screenHeight);
 		if (0 < sizeManager.rightMargin)
-			renderer.rect(sizeManager.leftMargin + sizeManager.getAllElementsPixelsWidth(), 0,
-					sizeManager.rightMargin, sizeManager.screenHeight);
+			renderer.rect(sizeManager.leftMargin + sizeManager.pixelsWidth, 0, sizeManager.rightMargin,
+					sizeManager.screenHeight);
 		renderer.end();
 	}
 
@@ -948,7 +970,9 @@ public final class GDXGame extends Game<Color> {
 			renderer.begin(ShapeType.Filled);
 		renderer.setColor(colorCenter.get(30, 30, 30));
 		if (0 < sizeManager.statusPanelMapMarginHeight)
-			renderer.rect(0, (sizeManager.getMapBottomLeft().y - sizeManager.statusPanelMapMarginHeight) + 1,
+			renderer.rect(0,
+					sizeManager.botMargin + sizeManager.statusPanelPixelsHeight
+							+ sizeManager.statusPanelMapMarginHeight + 1,
 					sizeManager.screenWidth, sizeManager.statusPanelMapMarginHeight);
 		if (0 < sizeManager.mapInfoPanelMarginHeight) {
 			final Coord bl = sizeManager.getInfoPanelBottomLeft();
@@ -985,9 +1009,20 @@ public final class GDXGame extends Game<Color> {
 		{
 			mapGroup = new Group();
 
-			/* At the bottom left */
-			final Coord mapBottomLeft = sizeManager.getMapBottomLeft();
-			mapGroup.setPosition(mapBottomLeft.x, mapBottomLeft.y);
+			final Coord mpl = getMapPixelsBottomLeft();
+			final int mx, my;
+			if (mpl == null) {
+				Global.errLog(SquidTags.LAYOUT,
+						"Using a default position for the map as I cannot determine it correctly.");
+				mx = sizeManager.leftMargin;
+				my = sizeManager.statusPanelVerticalCells * sizeManager.cellHeight;
+			} else {
+				mx = mpl.x;
+				my = mpl.y;
+			}
+			if (Global.DEBUG)
+				Global.infoLog(SquidTags.LAYOUT, "Setting mapGroup at " + mx + "," + my);
+			mapGroup.setPosition(mx, my);
 
 			mapGroup.addActorAt(0, mapBGPanel);
 			mapGroup.addActorAt(1, mapFGPanel);
@@ -1011,8 +1046,8 @@ public final class GDXGame extends Game<Color> {
 		}
 
 		{
-			final Coord ipbl = sizeManager.getInventoryBottomLeft();
-			inventoryPanel.setPosition(ipbl.x, ipbl.y);
+			inventoryPanel.setPosition(sizeManager.inventoryPanelBotLeftX,
+					sizeManager.inventoryPanelBotLeftY);
 			stage.addActor(inventoryPanel);
 		}
 
@@ -1062,7 +1097,7 @@ public final class GDXGame extends Game<Color> {
 	 *            The {@link TextCellFactory} to use, or {@code null} if none.
 	 * @return A freshly brewed panel.
 	 */
-	public SquidPanel buildSquidPanel(int panelWidth, int panelHeight, int cellWidth, int cellHeight,
+	private SquidPanel buildSquidPanel(int panelWidth, int panelHeight, int cellWidth, int cellHeight,
 			/* @Nullable */ TextCellFactory tcf) {
 		final int cw = cellWidth < 0 ? sizeManager.cellWidth : cellWidth;
 		final int ch = cellHeight < 0 ? sizeManager.cellHeight : cellHeight;

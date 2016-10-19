@@ -1,5 +1,6 @@
 package com.hgames.shared.level;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -44,6 +45,11 @@ public final class MapOnlyLevelBuildingInstructions extends ILevelBuildingInstru
 	@Override
 	public List<Coord> getChests(boolean openedOrClosed) {
 		return null;
+	}
+
+	@Override
+	public List<Coord> getGravas() {
+		return Collections.emptyList();
 	}
 
 	@Override

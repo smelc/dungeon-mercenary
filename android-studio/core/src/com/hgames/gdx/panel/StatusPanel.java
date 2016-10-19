@@ -78,8 +78,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		final SizeManager szm = game.getSizeManager();
 
-		this.cellsWidth = szm.getStatusPanelHorizontalCells();
-		this.cellsHeight = szm.getStatusPanelVerticalCells();
+		this.cellsWidth = szm.statusPanelHorizontalCells;
+		this.cellsHeight = szm.statusPanelVerticalCells;
 
 		setSize(cellsWidth * szm.cellWidth, cellsHeight * szm.cellHeight);
 

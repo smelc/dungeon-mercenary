@@ -118,11 +118,11 @@ public class PermanentInventoryPanel extends Actor {
 
 		final SizeManager szm = game.getSizeManager();
 
-		this.cellsWidth = szm.getInventoryWidth();
-		this.pixelsWidth = this.cellsWidth * szm.cellWidth;
+		this.cellsWidth = szm.inventoryHorizontalCells;
+		this.pixelsWidth = szm.inventoryPixelsWidth;
 
-		this.cellsHeight = szm.getInventoryHeight();
-		this.pixelsHeight = this.cellsHeight * szm.cellHeight;
+		this.cellsHeight = szm.inventoryVerticalCells;
+		this.pixelsHeight = szm.inventoryPixelsHeight;
 
 		setSize(pixelsWidth, pixelsHeight);
 

@@ -39,6 +39,12 @@ public interface ILevelBuildingInstructions {
 	/** @return null if tombs should be auto generated */
 	public List<Coord> getTombs();
 
+	/**
+	 * @return The gravas to generate. Should not be null (auto generation isn't
+	 *         supported).
+	 */
+	public List<Coord> getGravas();
+
 	/** @return null if torches should be auto generated */
 	public /* @Nullable */ List<Coord> getTorches();
 

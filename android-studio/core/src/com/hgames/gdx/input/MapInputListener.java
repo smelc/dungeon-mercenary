@@ -44,9 +44,9 @@ public class MapInputListener extends InputListener {
 
 		/*
 		 * FIXME CH Correct ? I believe the number of *MAPS* vcells is required
-		 * here
+		 * here FIXME FIXME
 		 */
-		final int vcells = szm.getFullScreenVerticalCells();
+		final int vcells = 8; // szm.getFullScreenVerticalCells();
 
 		return new HInputListener.Default(szm, new MapInputListener(g)) {
 			@Override

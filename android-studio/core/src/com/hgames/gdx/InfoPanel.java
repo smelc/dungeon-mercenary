@@ -113,8 +113,9 @@ public class InfoPanel<T extends Color> extends LinesPanel<T> {
 				final int y = MathUtils.round(gdxy / szm.cellHeight);
 				final int sentx = last.x + x;
 				/* last.y - ...: in Squid coordinates, a higher y is smaller */
-				final int senty = last.y - (szm.getVisibleVerticalCellsOfMap() + y);
-				mil.touchUp(event, sentx, senty, pointer, button);
+				// FIXME FIXME CH
+				//final int senty = last.y - (szm.getVisibleVerticalCellsOfMap() + y);
+				mil.touchUp(event, sentx, 0/*senty*/, pointer, button);
 			}
 		});
 	}
