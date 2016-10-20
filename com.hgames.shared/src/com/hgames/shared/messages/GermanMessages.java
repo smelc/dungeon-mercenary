@@ -590,7 +590,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String pickUpOnRack(final boolean you, final String name, final Item item) {
+	public String pickUpOnRackOrBookshelf(final boolean you, final String name, final Item item,
+			boolean rackOrBookshelf) {
+		// TODO Handle addition of 'rackOrBookshelf'.
 		return pickUp(you, name, item) + " vom Regal auf.";
 	}
 

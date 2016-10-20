@@ -49,14 +49,17 @@ public class DMLevelGenerator implements LevelGenerator {
 	protected transient RNG stable;
 	protected transient MonstersFactory mf;
 
+	protected boolean mastersOfficeAtDepth3;
 	protected boolean goblinBridgeAtDepth5;
 
+	protected transient ILevelBuildingInstructions masterOfficeMap;
 	protected transient ILevelBuildingInstructions solidBridgeMap;
 
 	private static final long serialVersionUID = -4368549907880766437L;
 
 	public DMLevelGenerator(ITextMapInAssetsLoader assetLoader, RNG stable, Global g) {
 		reinit(assetLoader, stable, g);
+		this.mastersOfficeAtDepth3 = true; // stable.nextInt(7) == 0;
 		this.goblinBridgeAtDepth5 = true; // stable.nextInt(3) == 0;
 	}
 
@@ -79,26 +82,30 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public int getMapSize(HPool pool, int depth, boolean widthOrHeight) {
-		if (isSolidbridge(depth)) {
-			if (solidBridgeMap == null || solidBridgeMap.isDisposed()) {
-				loadSolidBridgeMap(pool);
-				if (solidBridgeMap == null) {
-					/* Fallback */
-					assert !goblinBridgeAtDepth5;
-					return getMapSize(pool, depth, widthOrHeight);
-				}
-			}
-			return widthOrHeight ? solidBridgeMap.getWidth() : solidBridgeMap.getHeight();
-		} else
+		try {
+			final ILevelBuildingInstructions instructions = getRawMap(pool, stable, depth);
+			return widthOrHeight ? instructions.getWidth() : instructions.getHeight();
+		} catch (UnbuildableLevel e) {
 			return widthOrHeight ? DMMapGenerator.DEFAULT_MAP_WIDTH : DMMapGenerator.DEFAULT_MAP_HEIGHT;
+		}
 	}
 
 	@Override
 	public ILevelBuildingInstructions getRawMap(HPool pool, RNG stable, int depth) throws UnbuildableLevel {
-		if (isSolidbridge(depth)) {
+		if (shouldLoadMastersOffice(depth)) {
+			/* Load */
+			loadMasterOfficeMap(pool);
+			if (masterOfficeMap == null || masterOfficeMap.isDisposed()) {
+				/* Fallback, coz loading failed */
+				assert !mastersOfficeAtDepth3;
+				return getRawMap(pool, stable, depth);
+			} else
+				return masterOfficeMap;
+		} else if (shouldLoadSolidbridge(depth)) {
+			/* Load */
 			loadSolidBridgeMap(pool);
 			if (solidBridgeMap == null || solidBridgeMap.isDisposed()) {
-				/* Fallback */
+				/* Fallback, coz loading failed */
 				assert !goblinBridgeAtDepth5;
 				return getRawMap(pool, stable, depth);
 			} else
@@ -109,8 +116,13 @@ public class DMLevelGenerator implements LevelGenerator {
 		}
 	}
 
-	private boolean isSolidbridge(int depth) {
+	private boolean shouldLoadMastersOffice(int depth) {
 		return depth == 1;
+		// return depth == 5 && goblinBridgeAtDepth5;
+	}
+
+	private boolean shouldLoadSolidbridge(int depth) {
+		return depth == 2;
 		// return depth == 5 && goblinBridgeAtDepth5;
 	}
 
@@ -391,19 +403,41 @@ public class DMLevelGenerator implements LevelGenerator {
 		throw Utils.newUnmatchedISE(qk);
 	}
 
+	private void loadMasterOfficeMap(HPool pool) {
+		if (masterOfficeMap != null) {
+			if (masterOfficeMap.isDisposed()) {
+				logWitnessingDisposedCustomMap();
+				masterOfficeMap = null;
+			} else
+				/* Reuse #masterOfficeMap */
+				return;
+		}
+
+		masterOfficeMap = loadCustomMap(assetLoader, pool, "masteroffice.hmap");
+		if (masterOfficeMap == null)
+			/* Could not load */
+			mastersOfficeAtDepth3 = false;
+	}
+
 	private void loadSolidBridgeMap(HPool pool) {
 		if (solidBridgeMap != null) {
-			Global.infoLog(Tags.CUSTOM_MAP,
-					"Requesting the same custom map twice. This should work, but is unexpected.");
-			if (!solidBridgeMap.isDisposed())
-				solidBridgeMap.dispose();
-			solidBridgeMap = null;
+			if (solidBridgeMap.isDisposed()) {
+				logWitnessingDisposedCustomMap();
+				solidBridgeMap = null;
+			} else
+				/* Reuse #solidBridgeMap */
+				return;
 		}
 
 		solidBridgeMap = loadCustomMap(assetLoader, pool, "solidbridge.hmap");
 		if (solidBridgeMap == null)
 			/* Could not load */
 			goblinBridgeAtDepth5 = false;
+	}
+
+	private static void logWitnessingDisposedCustomMap() {
+		Global.infoLog(Tags.CUSTOM_MAP,
+				"Requesting the same custom map twice. This should work, but is unexpected.");
 	}
 
 	private static ILevelBuildingInstructions loadCustomMap(ITextMapInAssetsLoader assetLoader, HPool pool,

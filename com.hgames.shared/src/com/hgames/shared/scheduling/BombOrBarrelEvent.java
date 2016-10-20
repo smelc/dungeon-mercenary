@@ -222,6 +222,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							case STAIR:
 								/* Do not blow up those */
 								continue;
+							case BOOKSHELF:
 							case CHEST:
 							case ITEM_ON_RACK:
 							case TORCH:

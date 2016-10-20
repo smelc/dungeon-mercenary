@@ -22,6 +22,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.InRightPartElement.BarrelRPE;
 import com.hgames.shared.InRightPartElement.DoorRPE;
+import com.hgames.shared.InRightPartElement.RightPartKind;
 import com.hgames.shared.Pair;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
@@ -35,9 +36,10 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IAnimate.Attributes.Effect;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Altar.AltarKind;
+import com.hgames.shared.gridelement.wall.Bookshelf;
 import com.hgames.shared.gridelement.wall.Chest;
 import com.hgames.shared.gridelement.wall.Forge;
-import com.hgames.shared.gridelement.wall.ItemOnRack;
+import com.hgames.shared.gridelement.wall.ItemOnWall;
 import com.hgames.shared.gridelement.wall.Stair;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.Level;
@@ -371,10 +373,17 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case ITEM:
 			putItem(batch, (Item) e, x, y, width);
 			return;
+		case BOOKSHELF:
 		case ITEM_ON_RACK:
-			final Item item = ((ItemOnRack) e).getItem();
+			final Item item = ((ItemOnWall) e).getItem();
 			if (item != null)
 				putItem(batch, item, x, y, width);
+			else if (e.getRightPartKind() == RightPartKind.BOOKSHELF) {
+				final Bookshelf bs = (Bookshelf) e;
+				putSymAndText(batch, Constants.BOOKSHELF, hcc.getFGColor(bs),
+						game.getGlobal().messages.aBookshelf(), hcc.getWhite(), x, y, width);
+			}
+			/* else do nothing */
 			return;
 		case STAIR: {
 			final Stair stair = (Stair) e;
@@ -445,7 +454,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		drawRectangle(batch, bg == null ? game.getColorCenter().getBlack() : bg, x, y, width,
 				game.getSizeManager().cellHeight);
 
-		drawText(batch, x, y, width, display);
+		drawText(batch, x, y, width, display, Align.left);
 	}
 
 	/** A shared buffer */
@@ -482,7 +491,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	private void putBar(Batch batch, float x, float y, Color fg, Color bg, float current, float full,
 			IColoredString<Color> display, float width) {
 		putBarBG(batch, x, y, fg, bg, current, full, width);
-		drawText(batch, x, y, width, display);
+		drawText(batch, x, y, width, display, Align.center);
 	}
 
 	/**
@@ -530,12 +539,13 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * @param string
 	 *            What to draw
 	 */
-	private void drawText(Batch batch, float x, float y, float width, IColoredString<Color> string) {
+	private void drawText(Batch batch, float x, float y, float width, IColoredString<Color> string,
+			int align) {
 		final int cellHeight = game.getSizeManager().cellHeight;
 		final GlyphLayout glyph = Pools.obtain(GlyphLayout.class);
 		final String toDisplay = string.presentWithMarkup(markup);
-		glyph.setText(font, toDisplay, 0, toDisplay.length(), game.getColorCenter().getWhite(), width,
-				Align.center, /* do not wrap */ false, "…");
+		glyph.setText(font, toDisplay, 0, toDisplay.length(), game.getColorCenter().getWhite(), width, align,
+				/* do not wrap */ false, "…");
 		final float finaly = y + cellHeight - font.getDescent();
 		// System.out.println("Drawing " + string + " at " + x + "," + finaly);
 		font.draw(batch, glyph, x, finaly);

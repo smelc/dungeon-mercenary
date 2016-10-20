@@ -98,7 +98,7 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 
 	@Override
 	public TelepathyTrigger telepathyTrigger() {
-		return ItemOnRack.telepathyTrigger(item);
+		return ItemOnWall.telepathyTrigger(item);
 	}
 
 	@Override

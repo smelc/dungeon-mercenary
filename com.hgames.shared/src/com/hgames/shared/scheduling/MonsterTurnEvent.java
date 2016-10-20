@@ -596,6 +596,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 				final IMapCell.Wall wall = (IMapCell.Wall) mc;
 				switch (wall.getWallKind()) {
 				case ALTAR:
+				case BOOKSHELF:
 				case CHEST:
 				case FORGE:
 				case ITEM_ON_RACK:

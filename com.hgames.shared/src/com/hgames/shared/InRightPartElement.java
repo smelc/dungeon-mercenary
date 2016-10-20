@@ -5,6 +5,7 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.floor.IDoor;
 import com.hgames.shared.gridelement.wall.Altar;
+import com.hgames.shared.gridelement.wall.Bookshelf;
 import com.hgames.shared.gridelement.wall.Chest;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.ItemOnRack;
@@ -33,6 +34,8 @@ public interface InRightPartElement {
 		ANIMATE_ELEMENT,
 		/** The kind identifying {@link BarrelRPE} */
 		BARREL,
+		/** The kind identifying {@link Bookshelf} */
+		BOOKSHELF,
 		/** The kind identifying {@link Chest} */
 		CHEST,
 		/** The kind identifying {@link DoorRPE} */

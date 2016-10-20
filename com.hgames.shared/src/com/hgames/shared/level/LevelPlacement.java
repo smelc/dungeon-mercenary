@@ -25,6 +25,7 @@ import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.gridelement.floor.FloorTerrain.Kind;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Altar.AltarKind;
+import com.hgames.shared.gridelement.wall.Bookshelf;
 import com.hgames.shared.gridelement.wall.Chest;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.ForgeKind;
@@ -196,6 +197,7 @@ public class LevelPlacement {
 				return false;
 			switch (w.getWallKind()) {
 			case ALTAR:
+			case BOOKSHELF:
 			case CHEST:
 			case FORGE:
 			case STAIR:
@@ -474,6 +476,7 @@ public class LevelPlacement {
 						final Wall w = (Wall) neighbor;
 						switch (w.getWallKind()) {
 						case ALTAR:
+						case BOOKSHELF:
 						case CHEST:
 						case FORGE:
 						case ITEM_ON_RACK:
@@ -871,6 +874,7 @@ public class LevelPlacement {
 			final Wall wall = (Wall) sge;
 			switch (wall.getWallKind()) {
 			case ALTAR:
+			case BOOKSHELF:
 			case CHEST:
 			case FORGE:
 			case STAIR:
@@ -1724,9 +1728,60 @@ public class LevelPlacement {
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		}
-		if (dones != gravas.size())
+		if (dones != bound)
+			Global.infoLog(Tags.CUSTOM_MAP, "Could not honor placement of " + bound + ". Placed " + dones);
+	}
+
+	void placeBookshelfs() {
+		if (instructions == null)
+			return;
+		final List<Coord> bookshelfs = instructions.getBookshelfs();
+		if (bookshelfs == null)
+			return;
+		int dones = 0;
+		final int bound = bookshelfs.size();
+		for (int i = 0; i < bound; i++) {
+			final Coord c = bookshelfs.get(i);
+			if (c == null) {
+				Global.errLog(Tags.CUSTOM_MAP, "Skipping null bookshelf coord.");
+				continue;
+			}
+			if (!DungeonUtility.inLevel(level.rawMap, c)) {
+				Global.errLog(Tags.CUSTOM_MAP, "Skipping bookshelf grava: " + c);
+				continue;
+			}
+			final IMapCell mc = level.grid.map[c.x][c.y];
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case FLOOR:
+				Global.errLog(Tags.CUSTOM_MAP, "Skipping bookshelf on " + mc.getMapCellKind());
+				continue;
+			case WALL:
+				final IMapCell.Wall wall = (IMapCell.Wall) mc;
+				switch (wall.getWallKind()) {
+				case ALTAR:
+				case CHEST:
+				case FORGE:
+				case ITEM_ON_RACK:
+				case STAIR:
+				case TORCH:
+					Global.errLog(Tags.CUSTOM_MAP, "Skipping grava on " + wall.getWallKind());
+					continue;
+				case BOOKSHELF:
+					continue;
+				case VANILLA:
+					final IMapCell.Wall bookshelf = new Bookshelf(c.x, c.y, null);
+					level.grid.set(c.x, c.y, bookshelf);
+					dones++;
+					continue;
+				}
+				throw Utils.newUnmatchedISE(wall.getWallKind());
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+		if (dones != bound)
 			Global.infoLog(Tags.CUSTOM_MAP,
-					"Could not honor placement of " + gravas.size() + ". Placed " + dones);
+					"Could not honor placement of " + bound + ". Placed " + dones + ".");
 	}
 
 	static boolean disjointGroups(Set<IAnimate> monsters) {
@@ -1756,6 +1811,7 @@ public class LevelPlacement {
 			final IMapCell.Wall w = (IMapCell.Wall) mc;
 			switch (w.getWallKind()) {
 			case ALTAR:
+			case BOOKSHELF:
 			case CHEST:
 			case FORGE:
 			case STAIR:

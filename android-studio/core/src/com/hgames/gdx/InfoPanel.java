@@ -9,7 +9,6 @@ import com.hgames.gdx.input.MapInputListener;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.level.Level;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;

@@ -530,6 +530,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String theBookshelfIsEmpty() {
+		return "The bookshelf is empty. Who knows which arcane books it used to hold in the past ?";
+	}
+
+	@Override
 	public String theFloorIsCoveredWithLuxuousCarpets() {
 		return "The floor is covered with luxurious carpets.";
 	}
@@ -958,7 +963,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youPickup(Item item) {
-		final String result = pickUpOnRack(true, "", item);
+		final String result = pickUpOnRackOrBookshelf(true, "", item, true);
 		return result.replace(" on the rack", "");
 	}
 
@@ -1016,7 +1021,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String pickUpOnRack(boolean you, String name, Item item) {
+	public String pickUpOnRackOrBookshelf(boolean you, String name, Item item, boolean rackOrBookshelf) {
 		final int nbRunics = Item.Util.nbNonVanillaRunics(item);
 		final String runics;
 		if (nbRunics == 0 || !item.eligibleToReceiveRunics())
@@ -1025,7 +1030,7 @@ public class EnglishMessages implements IMessages {
 			runics = " (" + nbRunics + " runic" + (nbRunics == 1 ? "" : "s") + ")";
 		}
 		return (you ? "You" : name) + " pick" + (you ? "" : "s") + " up the " + getSimpleNounPhrase(item)
-				+ runics + " on the rack.";
+				+ runics + " on the " + (rackOrBookshelf ? "rack" : "bookshelf") + ".";
 	}
 
 	@Override
@@ -1049,11 +1054,6 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String aChest(boolean open) {
-		return open ? "An opened chest" : "A closed chest";
-	}
-
-	@Override
 	public String aBarrel(BarrelKind bk) {
 		switch (bk) {
 		case DYNAMITE:
@@ -1071,6 +1071,16 @@ public class EnglishMessages implements IMessages {
 			return "A barrel";
 		}
 		throw Utils.newUnmatchedISE(bk);
+	}
+
+	@Override
+	public String aBookshelf() {
+		return "A bookshelf";
+	}
+
+	@Override
+	public String aChest(boolean open) {
+		return open ? "An opened chest" : "A closed chest";
 	}
 
 	@Override

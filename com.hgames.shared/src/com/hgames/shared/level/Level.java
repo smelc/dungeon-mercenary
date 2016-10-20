@@ -44,7 +44,7 @@ import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.gridelement.floor.IDoor;
 import com.hgames.shared.gridelement.floor.IKey;
 import com.hgames.shared.gridelement.wall.Altar;
-import com.hgames.shared.gridelement.wall.ItemOnRack;
+import com.hgames.shared.gridelement.wall.ItemOnWall;
 import com.hgames.shared.gridelement.wall.Stair;
 import com.hgames.shared.gridelement.wall.Stair.StairKind;
 import com.hgames.shared.gridelement.wall.Torch;
@@ -90,7 +90,7 @@ import squidpony.squidmath.RNG;
  * 
  * @see Grid
  */
-public class Level<T> implements Serializable {
+public final class Level<T> implements Serializable {
 
 	protected transient HColorCenter<T> colorCenter;
 
@@ -211,7 +211,7 @@ public class Level<T> implements Serializable {
 	 * terms of {@link RawMap#getIndex(Rectangle)}) whose floor color is
 	 * "red carpet". Such rooms modify {@link #backgroundColors}.
 	 */
-	protected Set<Integer> redCarpetRooms = new HashSet<>();
+	Set<Integer> redCarpetRooms = new HashSet<>();
 
 	protected final StepEffect stepEffect;
 
@@ -323,6 +323,7 @@ public class Level<T> implements Serializable {
 		closeDoors(stable, detail, lg, gmap.pathBetweenStairs, placedItems);
 
 		placement.placeGravas();
+		placement.placeBookshelfs();
 
 		/* For DijkstraMap and LOS */
 		final char wall = config.getWall();
@@ -915,7 +916,7 @@ public class Level<T> implements Serializable {
 			if (done < 1) {
 				/* No dash */
 				if (player && w.getWallKind() == Wall.WallKind.ITEM_ON_RACK)
-					return new BumpInanimateFilledRackMoveResolution((ItemOnRack) w);
+					return new BumpInanimateFilledRackMoveResolution((ItemOnWall) w);
 				else {
 					final IMapCell.Wall notified;
 					if (player)

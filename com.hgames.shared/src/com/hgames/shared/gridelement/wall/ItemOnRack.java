@@ -3,32 +3,22 @@ package com.hgames.shared.gridelement.wall;
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
-import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
-import com.hgames.shared.monster.IGuardable;
 
 /**
+ * Contrary to BookShelf, {@link #item} should never be null.
+ * 
  * @author smelC
+ * 
+ * @see Bookshelf
  */
-public final class ItemOnRack extends IMapCell.Wall {
+public final class ItemOnRack extends ItemOnWall {
 
-	public final int x;
-	public final int y;
-	protected final Item item;
-
-	private static final long serialVersionUID = 3814847264651687787L;
+	private static final long serialVersionUID = 2507751149795956347L;
 
 	public ItemOnRack(int x, int y, Item item) {
+		super(x, y, item);
 		assert item != null;
-		this.x = x;
-		this.y = y;
-		this.item = item;
-	}
-
-	public Item getItem() {
-		assert item != null;
-		return item;
 	}
 
 	@Override
@@ -50,46 +40,24 @@ public final class ItemOnRack extends IMapCell.Wall {
 	}
 
 	@Override
-	public IFGColorProvider getFGColorProvider(Item phantom) {
-		return this;
-	}
-
-	@Override
-	public char toDraw(IGridConfiguration gc, Item phantom) {
-		return item.toDraw();
-	}
-
-	@Override
-	public final Wall.WallKind getWallKind() {
-		return Wall.WallKind.ITEM_ON_RACK;
-	}
-
-	@Override
-	public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
-		return ItemOnRack.telepathyTrigger(item);
-	}
-
-	@Override
 	public RightPartKind getRightPartKind() {
 		return RightPartKind.ITEM_ON_RACK;
 	}
 
 	@Override
-	public IGuardable getGuardable() {
-		return null;
+	public char toDraw(IGridConfiguration config, Item phantom) {
+		assert item != null;
+		return item == null ? Constants.WALL : (item == phantom ? Constants.WALL : item.toDraw());
 	}
 
 	@Override
-	public void increaseBloodSpatter() {
-		/* Nothing to do */
+	public IFGColorProvider getFGColorProvider(Item phantom) {
+		return this;
 	}
 
-	static /* @Nullable */ TelepathyTrigger telepathyTrigger(Item item) {
-		if (item == null || !item.eligibleToReceiveRunics())
-			return null;
-		else {
-			final IRunics runics = item.getRunics();
-			return runics != null && !runics.isEmpty() ? TelepathyTrigger.RUNIC : null;
-		}
+	@Override
+	public WallKind getWallKind() {
+		return WallKind.ITEM_ON_RACK;
 	}
+
 }

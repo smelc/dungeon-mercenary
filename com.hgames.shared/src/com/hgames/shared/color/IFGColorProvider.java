@@ -4,6 +4,7 @@ import com.hgames.shared.gridelement.wall.VanillaWall;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.gridelement.wall.Altar;
+import com.hgames.shared.gridelement.wall.Bookshelf;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.item.Bomb;
 
@@ -40,6 +41,8 @@ public interface IFGColorProvider {
 		BLOOD_SPATTER,
 		/** The kind identifying {@link Bomb}. */
 		BOMB,
+		/** The kind identifying {@link Bookshelf}. */
+		BOOKSHELF,
 		/** The kind identifying {@link ChasmColorProvider} */
 		CHASM,
 		/**

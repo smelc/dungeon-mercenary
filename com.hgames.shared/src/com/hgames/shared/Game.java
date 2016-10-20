@@ -854,6 +854,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		 */
 		final Iterator<Coord> it = new SquidIterators.CenteredSquare(current.width, current.height,
 				player.toCoord(), (int) Math.floor(player.getRace().getSightDistance()));
+		boolean bs = false;
 		while (it.hasNext()) {
 			final Coord c = it.next();
 			if (current.visibleByPlayersFOV(c) != Boolean.TRUE)
@@ -873,6 +874,13 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				case ITEM_ON_RACK:
 				case STAIR:
 					list.add(w);
+					continue;
+				case BOOKSHELF:
+					if (!bs) {
+						/* Put only one as they are numerous and boring */
+						list.add(w);
+						bs = true;
+					}
 					continue;
 				case VANILLA:
 				case TORCH:

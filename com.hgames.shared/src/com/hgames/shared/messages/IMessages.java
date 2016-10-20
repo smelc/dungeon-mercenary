@@ -247,6 +247,8 @@ public interface IMessages {
 
 	public String dashCoolDownAfterSpecialDaggerAttack();
 
+	public String theBookshelfIsEmpty();
+
 	public String theFloorIsCoveredWithLuxuousCarpets();
 
 	public String theGhostWandersSilently();
@@ -312,10 +314,11 @@ public interface IMessages {
 	 *            The name of the player picking up. To use only if {@code you}
 	 *            is {@code false}.
 	 * @param item
+	 * @param rackOrBookshelf
 	 * @return The message telling that {@code you/name} picks up {@code item}
-	 *         on a rack.
+	 *         on a rack/bookshelf.
 	 */
-	public String pickUpOnRack(boolean you, String name, Item item);
+	public String pickUpOnRackOrBookshelf(boolean you, String name, Item item, boolean rackOrBookshelf);
 
 	public String theChestIsEmpty();
 
@@ -327,13 +330,15 @@ public interface IMessages {
 	 */
 	public String slowlyOpenTheChestAndFind(/* @Nullable */Item item);
 
+	public String aBarrel(BarrelKind barrelKind);
+
+	public String aBookshelf();
+
 	/**
 	 * @param open
 	 * @return {@code An opened chest} or {@code A closed chest}.
 	 */
 	public String aChest(boolean open);
-
-	public String aBarrel(BarrelKind barrelKind);
 
 	public String youStepOnGrass();
 

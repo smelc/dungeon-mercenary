@@ -795,7 +795,7 @@ public interface IMapCell extends Serializable {
 		 * @author smelC
 		 */
 		public static enum WallKind {
-			ALTAR, CHEST, FORGE, ITEM_ON_RACK, STAIR, TORCH, VANILLA;
+			ALTAR, BOOKSHELF, CHEST, FORGE, ITEM_ON_RACK, STAIR, TORCH, VANILLA;
 		}
 
 	}

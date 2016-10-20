@@ -186,6 +186,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T throwEndColor;
 
 		protected final T item;
+		protected final T bookshelf;
 		protected final T vanillaBarrel;
 
 		protected final T leader;
@@ -213,6 +214,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.detail = detail;
 
 			this.item = get(255, 246, 0);
+			this.bookshelf = get(124, 60, 41);
 			this.vanillaBarrel = get(101, 57, 25);
 
 			this.telepathyLights = new ArrayList<T>(6);
@@ -302,6 +304,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case BOMB:
 				final Bomb bomb = (Bomb) icp.toFGColorProvider();
 				return get(bomb.getBombKind());
+			case BOOKSHELF:
+				return bookshelf;
 			case CHASM:
 				return levelColors.getChasm(Layer.FG);
 			case CHEST: {

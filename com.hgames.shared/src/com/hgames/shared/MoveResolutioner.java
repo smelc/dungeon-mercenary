@@ -12,10 +12,12 @@ import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell.Wall;
+import com.hgames.shared.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.shared.gridelement.wall.Altar;
+import com.hgames.shared.gridelement.wall.Bookshelf;
 import com.hgames.shared.gridelement.wall.Chest;
 import com.hgames.shared.gridelement.wall.Forge;
-import com.hgames.shared.gridelement.wall.ItemOnRack;
+import com.hgames.shared.gridelement.wall.ItemOnWall;
 import com.hgames.shared.gridelement.wall.Stair;
 import com.hgames.shared.gridelement.wall.Stair.StairKind;
 import com.hgames.shared.gridelement.wall.VanillaWall;
@@ -271,32 +273,45 @@ public final class MoveResolutioner<T> {
 			 */
 			return TryMoveResult.NOT_CONSUMED;
 		}
+		case BOOKSHELF:
 		case ITEM_ON_RACK: {
-			final ItemOnRack ior = (ItemOnRack) wall;
+			final ItemOnWall ior = (ItemOnWall) wall;
 			final Item item = ior.getItem();
 			final Inventory inventory = element.getInventory();
+			final boolean bookshelf = ik == WallKind.BOOKSHELF;
 			assert inventory != null;
-			final ItemKind itemKind = item.getItemKind();
-			if (item.shouldAutoPick()) {
+			if (item != null && item.shouldAutoPick()) {
+				final ItemKind itemKind = item.getItemKind();
 				if (inventory.acceptAdditional(itemKind)) {
 					final InventoryAddResult iar = inventory.add(item);
 					final Level<?> current = element.getLevel();
-					/* Remove the ItemOnRack instance */
-					current.grid.set(ior.x, ior.y, new VanillaWall(0));
+					if (bookshelf && /* should always be true */ior instanceof Bookshelf) {
+						/* Empty the shelf */
+						((Bookshelf) ior).removeItem();
+						current.grid.update(ior.x, ior.y);
+					} else {
+						assert !(ior instanceof Bookshelf);
+						/* Remove the ItemOnRack instance */
+						current.grid.set(ior.x, ior.y, new VanillaWall(0));
+					}
 					if (element.isPlayer()) {
 						if (iar.equipped())
 							game.writeInInfoPanel(global.messages.youEquip(item, iar.rightHand()), null);
-						else
-							game.writeInInfoPanel(global.messages.pickUpOnRack(game.players.size() == 1,
-									element.getName(), item), null);
+						else {
+							game.writeInInfoPanel(global.messages.pickUpOnRackOrBookshelf(
+									game.players.size() == 1, element.getName(), item, bookshelf), null);
+						}
 					}
 					return TryMoveResult.CONSUMED;
 				} else {
 					game.writeInInfoPanel(global.messages.cannotPickup(itemKind, 2), null);
 					return TryMoveResult.NOT_CONSUMED;
 				}
-			} else
+			} else {
+				if (bookshelf)
+					game.writeInInfoPanel(global.messages.theBookshelfIsEmpty(), null);
 				return TryMoveResult.NOT_CONSUMED;
+			}
 		}
 		case STAIR:
 			final Stair stair = (Stair) wall;
