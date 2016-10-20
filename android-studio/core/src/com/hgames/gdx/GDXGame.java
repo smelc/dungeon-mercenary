@@ -27,7 +27,7 @@ import com.hgames.gdx.actor.ConcreteHButton;
 import com.hgames.gdx.actor.HButton;
 import com.hgames.gdx.actor.UniformActor;
 import com.hgames.gdx.input.GameGestureListener;
-import com.hgames.gdx.input.HInputListener;
+import com.hgames.gdx.input.GameInputProcessor;
 import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.panel.PermanentInventoryPanel;
 import com.hgames.gdx.panel.StatusPanel;
@@ -100,7 +100,7 @@ public final class GDXGame extends Game<Color> {
 	/* @Nullable */
 	SquidPanel mapFowPanel;
 
-	protected Group mapGroup;
+	Group mapGroup;
 
 	@SuppressWarnings("hiding")
 	protected/* @Nullable */StatusPanel statusPanel;
@@ -288,22 +288,14 @@ public final class GDXGame extends Game<Color> {
 
 		final Color color = winOrLose.isWin() ? colorCenter.getWhite() : colorCenter.getBlack();
 
-		// FIXME FIXME Do that with an extra actor.
-		// final int hcells = sizeManager.getVisibleHorizontalCellsOfMap();
-		// final int vcells = sizeManager.getVisibleVerticalCellsOfMap();
-		// for (int x = 0; x < hcells; x++) {
-		// for (int y = 0; y < vcells; y++)
-		// mapLightsPanel.fade(x, y, color, duration);
-		// }
-
-		mapBGPanel.addAction(Actions.delay(duration, Actions.run(new Runnable() {
+		fade(color, new MustRunnable() {
 			@Override
-			public void run() {
+			protected void run0() {
 				gameScreen.wol = winOrLose;
 				gameScreen.next = winOrLose.isWin() ? GameScreen.ScreenKind.WIN : GameScreen.ScreenKind.LOSS;
 				gameScreen.dispose();
 			}
-		})));
+		}, false);
 	}
 
 	public int getVisibleHorizontalCellsOfMap() {
@@ -360,7 +352,7 @@ public final class GDXGame extends Game<Color> {
 				Global.errLog(Tags.GAME, "Seeing a player change level during a monster turn!");
 				return TryMoveResult.NOT_CONSUMED;
 			} else {
-				levelChangeFade(new MustRunnable() {
+				fadeChangeLevel(new MustRunnable() {
 					@Override
 					public void run0() {
 						exc.addPlayer.run();
@@ -527,37 +519,51 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void levelChangeFade(final MustRunnable switchToNextLevel) {
-		final Color c = colorCenter.getTransparent().cpy();
+	public void fadeChangeLevel(MustRunnable changeLevel) {
+		fade(colorCenter.getTransparent().cpy(), changeLevel, true);
+	}
+
+	@Override
+	public void fade(Color c, final MustRunnable whatToDoAfterFadeIn, final boolean fadeOut) {
 		final UniformActor<Color> actor = new UniformActor<Color>(c, sizeManager.screenWidth,
 				sizeManager.screenHeight);
 		Global.infoLog(Tags.ANIMATIONS, "Adding fadeout/fadein actor");
 		stage.addActor(actor);
 
-		Global.infoLog(Tags.ANIMATIONS, "Locking input for change level animation");
+		Global.infoLog(Tags.ANIMATIONS, "Locking input for screen-wide fading animation");
 		locked |= true;
 
 		final float duration = 1f;
 		final AlphaAction fadein = Actions.fadeIn(duration);
-		final AlphaAction fadeout = Actions.fadeOut(duration);
-		animationsPerformer.addMustRun(switchToNextLevel);
-		actor.addAction(Actions.sequence(fadein, Actions.run(switchToNextLevel), fadeout));
-		fadeout.setColor(c);
+		final AlphaAction fadeout = fadeOut ? Actions.fadeOut(duration) : null;
+		animationsPerformer.addMustRun(whatToDoAfterFadeIn);
+		{
+			final Action[] sequence = new Action[fadeOut ? 3 : 2];
+			int i = 0;
+			sequence[i++] = fadein;
+			sequence[i++] = Actions.run(whatToDoAfterFadeIn);
+			if (fadeOut)
+				sequence[i++] = fadeout;
+			actor.addAction(Actions.sequence(sequence));
+		}
+		if (fadeout != null)
+			fadeout.setColor(c);
 		fadein.setColor(c);
 
 		final Action recall = animationsPerformer.addGdxAnimatedActor(actor, null);
 
-		actor.addAction(Actions.delay(duration * 2, Actions.sequence(Actions.run(new Runnable() {
-			@Override
-			public void run() {
-				if (stage != null) {
-					Global.infoLog(Tags.ANIMATIONS, "Removed fadeout/fadein actor");
-					stage.getActors().removeValue(actor, true);
-				}
-				Global.infoLog(Tags.ANIMATIONS, "Unlocking input for change level animation");
-				locked = false;
-			}
-		}), recall)));
+		actor.addAction(Actions.delay(duration * (1 + (fadeOut ? 1 : 0)),
+				Actions.sequence(Actions.run(new Runnable() {
+					@Override
+					public void run() {
+						if (stage != null) {
+							Global.infoLog(Tags.ANIMATIONS, "Removed fadeout/fadein actor");
+							stage.getActors().removeValue(actor, true);
+						}
+						Global.infoLog(Tags.ANIMATIONS, "Unlocking input for screen-wide fading animation");
+						locked = false;
+					}
+				}), recall)));
 	}
 
 	@Override
@@ -721,6 +727,18 @@ public final class GDXGame extends Game<Color> {
 			return ham.getSerifFont((cellHeight * 4) / 3, false);
 		}
 		throw Utils.newUnmatchedISE(sfu);
+	}
+
+	public float getPosition(UIElement ui, boolean xOrY) {
+		switch (ui) {
+		case INFO_PANEL:
+			return infoPanel == null ? -1 : (xOrY ? infoPanel.getX() : infoPanel.getY());
+		case MAP:
+			return mapGroup == null ? -1 : (xOrY ? mapGroup.getX() : mapGroup.getY());
+		case STATUS_PANEL:
+			return statusPanel == null ? -1 : (xOrY ? statusPanel.getX() : statusPanel.getY());
+		}
+		throw Utils.newUnmatchedISE(ui);
 	}
 
 	public HPanelBuilder getPanelBuilder() {
@@ -898,8 +916,8 @@ public final class GDXGame extends Game<Color> {
 		 * mapBGPanel doesn't know its screen-position, its enclosing Group
 		 * does:
 		 */
-		float dstx = gdxDst.x - mapGroup.getX() + sizeManager.cellWidth / 4;
-		float dsty = gdxDst.y - mapGroup.getY() + sizeManager.cellHeight / 4;
+		float dstx = gdxDst.x - getPosition(UIElement.MAP, true) + sizeManager.cellWidth / 4;
+		float dsty = gdxDst.y - getPosition(UIElement.MAP, false) + sizeManager.cellHeight / 4;
 
 		final Vector2 gdxSrc = inventoryPanel.getGdxPosition(item);
 		if (gdxSrc == null) {
@@ -1005,7 +1023,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	private void initLayout() {
-		final HInputListener hip;
+		final MapInputListener mip;
 		{
 			mapGroup = new Group();
 
@@ -1030,8 +1048,8 @@ public final class GDXGame extends Game<Color> {
 			mapGroup.addActorAt(3, mapFowPanel);
 			mapGroup.addActorAt(4, mapLightsPanel);
 
-			hip = MapInputListener.create(this);
-			mapGroup.addListener(MapInputListener.create(this));
+			mip = new MapInputListener(this);
+			mapGroup.addListener(mip);
 
 			stage.addActor(mapGroup);
 		}
@@ -1040,7 +1058,7 @@ public final class GDXGame extends Game<Color> {
 			final Coord statusPanelBottomLeft = sizeManager.getStatusPanelBottomLeft();
 			statusPanel.setPosition(statusPanelBottomLeft.x, statusPanelBottomLeft.y);
 
-			statusPanel.setMapListener(hip.getDelegate());
+			statusPanel.setMapListener(mip);
 
 			stage.addActor(statusPanel);
 		}
@@ -1059,7 +1077,7 @@ public final class GDXGame extends Game<Color> {
 			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
 			infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
 
-			infoPanel.setMapListener(hip.getDelegate());
+			infoPanel.setMapListener(mip);
 
 			stage.addActor(infoPanel);
 		}
@@ -1108,4 +1126,7 @@ public final class GDXGame extends Game<Color> {
 		return buildSquidPanel(panelWidth, panelHeight, -1, -1, tcf);
 	}
 
+	public static enum UIElement {
+		INFO_PANEL, MAP, STATUS_PANEL
+	}
 }

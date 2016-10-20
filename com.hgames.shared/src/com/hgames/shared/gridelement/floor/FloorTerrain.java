@@ -49,7 +49,7 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 		for (int i = 0; i < SHALLOW_WATERS.length; i++)
 			SHALLOW_WATERS[i] = new FloorTerrain(Kind.SHALLOW_WATER, i);
 		for (int i = 0; i < WATERS.length; i++)
-			WATERS[i] = new FloorTerrain(Kind.WATER, i);
+			WATERS[i] = new FloorTerrain(Kind.DEEP_WATER, i);
 	}
 
 	private FloorTerrain(Kind kind, int i) {
@@ -84,8 +84,7 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 		/** A tomb */
 		@SuppressWarnings("hiding") TOMB,
 		/** Deep water */
-		/* FIXME CH RENAME ME INTO DEEP_WATER */
-		WATER;
+		DEEP_WATER;
 	}
 
 }

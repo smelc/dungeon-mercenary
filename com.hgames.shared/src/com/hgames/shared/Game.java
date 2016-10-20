@@ -384,7 +384,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			try {
 				moveResolutioner.changeLevel_(animate, true, where, true, 3);
 			} catch (final PlayerChangeLevelException e) {
-				levelChangeFade(new MustRunnable() {
+				fadeChangeLevel(new MustRunnable() {
 					@Override
 					public void run0() {
 						e.addPlayer.run();
@@ -690,7 +690,9 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			putStatusPanel(players.get(i), true, true);
 	}
 
-	public abstract void levelChangeFade(MustRunnable changeLevel);
+	public abstract void fadeChangeLevel(MustRunnable changeLevel);
+
+	public abstract void fade(T c, MustRunnable changeLevel, boolean fadeOut);
 
 	public abstract void notifyOfMapViewPortChange(int deltax, int deltay);
 

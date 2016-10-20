@@ -80,7 +80,7 @@ public class StepEffect implements Serializable {
 				final IMapCell.ChasmOrFloor now = (IMapCell.ChasmOrFloor) map[cnow.x][cnow.y];
 				final FloorTerrain nlop = now.getLiquidOrPlant();
 				onShallowWaterBefore = nlop != null && nlop.kind == Kind.SHALLOW_WATER;
-				onWaterBefore = nlop != null && nlop.kind == Kind.WATER;
+				onWaterBefore = nlop != null && nlop.kind == Kind.DEEP_WATER;
 				onRedCarpetBefore = level.isRedCarpet(cnow.x, cnow.y);
 			}
 		}
@@ -126,7 +126,7 @@ public class StepEffect implements Serializable {
 		case MUD:
 		case TOMB:
 		case SHALLOW_WATER:
-		case WATER:
+		case DEEP_WATER:
 			return;
 		}
 		throw Utils.newUnmatchedISE(lop.kind);
@@ -219,7 +219,7 @@ public class StepEffect implements Serializable {
 					 */
 					game.writeInInfoPanel(game.getGlobal().messages.youreInWaterUntilTheKnees(), null);
 				break;
-			case WATER:
+			case DEEP_WATER:
 				if (player) {
 					boolean hasMetallic = false;
 					final RNG stable = game.getStableRNG();

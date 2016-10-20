@@ -101,7 +101,7 @@ public class LevelPlacement {
 		final EnumSet<RawMapSymbol> rmss = EnumSet.noneOf(RawMapSymbol.class);
 		for (RawMapSymbol rms : RawMapSymbol.values()) {
 			switch (rms) {
-			case EMPTY:
+			case FLOOR:
 			case GRASS:
 				rmss.add(rms);
 				continue;
@@ -111,7 +111,7 @@ public class LevelPlacement {
 			case STAIR_DOWN:
 			case STAIR_UP:
 			case WALL:
-			case WATER:
+			case DEEP_WATER:
 				continue;
 			}
 			throw Utils.newUnmatchedISE(rms);
@@ -319,9 +319,9 @@ public class LevelPlacement {
 		case STAIR_DOWN:
 		case STAIR_UP:
 		case WALL:
-		case WATER:
+		case DEEP_WATER:
 			return false;
-		case EMPTY:
+		case FLOOR:
 			break;
 		}
 		if (level.chests.contains(center))
@@ -429,7 +429,7 @@ public class LevelPlacement {
 				case MUD:
 				case SHALLOW_WATER:
 				case TOMB:
-				case WATER:
+				case DEEP_WATER:
 					return false;
 				case GRASS:
 					break;
@@ -789,7 +789,7 @@ public class LevelPlacement {
 		case LAVA:
 		case SHALLOW_WATER:
 		case TOMB:
-		case WATER:
+		case DEEP_WATER:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(lop.kind);
@@ -924,7 +924,7 @@ public class LevelPlacement {
 		case MUD:
 		case SHALLOW_WATER:
 		case TOMB:
-		case WATER:
+		case DEEP_WATER:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(lop.kind);
@@ -985,7 +985,7 @@ public class LevelPlacement {
 				case LAVA:
 				case TOMB:
 				case SHALLOW_WATER:
-				case WATER:
+				case DEEP_WATER:
 					return false;
 				case CHASM_NEIGHBOR:
 				case GRASS:
@@ -1527,7 +1527,7 @@ public class LevelPlacement {
 		case LAVA:
 		case SHALLOW_WATER:
 		case TOMB:
-		case WATER:
+		case DEEP_WATER:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(lop.kind);

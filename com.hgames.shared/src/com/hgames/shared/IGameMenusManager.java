@@ -99,5 +99,6 @@ public interface IGameMenusManager {
 
 	public void closeUnequipMenu();
 
-	public void closeAnyMenu();
+	/** @return Whether a menu was closed */
+	public boolean closeAnyMenu();
 }

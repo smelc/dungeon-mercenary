@@ -183,7 +183,7 @@ public interface MapGenerator {
 			final RectangleRoomFinder rrf = new RectangleRoomFinder(rawMap);
 			for (RawMapSymbol rms : RawMapSymbol.values()) {
 				switch (rms) {
-				case EMPTY:
+				case FLOOR:
 					/*
 					 * Should be useless, because it is the default symbol ('.')
 					 */
@@ -196,7 +196,7 @@ public interface MapGenerator {
 				case STAIR_DOWN:
 				case STAIR_UP:
 				case WALL:
-				case WATER:
+				case DEEP_WATER:
 					/* Consider as wall for placing altars */
 					rrf.removeFloorCharacter(rms.toSym());
 					continue;

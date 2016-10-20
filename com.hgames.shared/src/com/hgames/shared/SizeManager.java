@@ -199,26 +199,6 @@ public class SizeManager {
 		return Coord.get(leftMargin, botMargin);
 	}
 
-	/** FIXME CH INLINE */
-	public int getInventoryPixelsWidth() {
-		return inventoryPixelsWidth;
-	}
-
-	/** FIXME CH INLINE */
-	public int getInventoryPixelsHeight() {
-		return inventoryPixelsHeight;
-	}
-
-	/** FIXME CH INLINE */
-	public int getAllElementsHorizontalCells() {
-		return horizontalCells;
-	}
-
-	/** FIXME CH INLINE */
-	public int getAllElementsVerticallCells() {
-		return verticalCells;
-	}
-
 	public Coord getPixelsCenter() {
 		return Coord.get(screenWidth / 2, screenHeight / 2);
 	}
@@ -230,13 +210,6 @@ public class SizeManager {
 	public boolean acceptsCellSizeOffset(IGame<?> game, boolean plus) {
 		final SizeManager novel = clone(plus);
 		return game.hasFontForCellOfSize(novel.cellHeight);
-	}
-
-	/** FIXME CH MOVE ME */
-	public boolean acceptsCellSize(IGame<?> game, int cellSize) {
-		if (!Utils.isEven(cellSize))
-			return false;
-		return game.hasFontForCellOfSize(cellSize);
 	}
 
 	public SizeManager changeScreenSize(int width, int height) {

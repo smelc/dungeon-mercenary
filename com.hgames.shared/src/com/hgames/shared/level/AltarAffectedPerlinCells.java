@@ -68,7 +68,7 @@ public class AltarAffectedPerlinCells implements Serializable {
 	}
 
 	public static boolean validForAltar(char rawMapSymbol) {
-		return RawMapSymbol.EMPTY.sym == rawMapSymbol;
+		return RawMapSymbol.FLOOR.sym == rawMapSymbol;
 	}
 
 	private static Set<Coord> computeAffecteds(PatternKind pk, Coord center) {

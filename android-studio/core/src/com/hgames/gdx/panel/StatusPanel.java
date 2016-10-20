@@ -15,10 +15,10 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Pools;
 import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.GDXGame.UIElement;
 import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Global;
-import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.InRightPartElement.BarrelRPE;
 import com.hgames.shared.InRightPartElement.DoorRPE;
@@ -188,11 +188,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * @param mil
 	 *            The {@link MapInputListener} in use.
 	 */
-	public void setMapListener(final InputListener mil) {
+	public void setMapListener(final MapInputListener mil) {
 		addListener(new InputListener() {
 
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				/* We wanna receive touchUp */
 				return mil.touchDown(event, x, y, pointer, button);
 			}
 
@@ -203,22 +204,14 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				 * was larger and the player clicked in its low area. Except for
 				 * the ON/OFF button.
 				 */
-				final Coord last = getLastBotLeftMapCellDrawn();
-				if (last == null)
-					/* Cannot do */
-					return;
-				final IGameMenusManager mm = game.getMenusManager();
-				if (mm.isSomeMenuOpen()) {
+				if (game.getMenusManager().closeAnyMenu())
 					/* Like unrecognized stuff in GameInputProcessor */
-					mm.closeAnyMenu();
 					return;
-				}
-				final SizeManager sizeManager = game.getSizeManager();
-				/* (gdxx,gdxy) is in libgdx coordinates, let's convert it */
-				final int x = MathUtils.floor(gdxx / sizeManager.cellWidth);
-				final int y = MathUtils.floor(gdxy / sizeManager.cellHeight);
-				/* last.y + y: in Squid coordinates, a lower y is larger */
-				mil.touchUp(event, last.x + x, last.y + y, pointer, button);
+				final float screenXPos = game.getPosition(UIElement.STATUS_PANEL, true);
+				final float screenYPos = game.getPosition(UIElement.STATUS_PANEL, false);
+				if (screenXPos < 0 || screenYPos < 0)
+					return;
+				mil.touchUpFromTheOutside(screenXPos, screenYPos, event, gdxx, gdxy, pointer, button);
 			}
 		});
 	}

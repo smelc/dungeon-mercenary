@@ -7,7 +7,6 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.gdx.GDXGame;
-import com.hgames.gdx.GameInputProcessor;
 import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
@@ -30,71 +29,12 @@ public class MapInputListener extends InputListener {
 
 	protected final GDXGame game;
 
-	private MapInputListener(GDXGame game) {
+	public MapInputListener(GDXGame game) {
 		this.game = game;
-	}
-
-	/**
-	 * @param g
-	 * @return An input listener that appropriately forwards to an instance of
-	 *         {@link MapInputListener}.
-	 */
-	public static HInputListener create(final GDXGame g) {
-		final SizeManager szm = g.getSizeManager();
-
-		/*
-		 * FIXME CH Correct ? I believe the number of *MAPS* vcells is required
-		 * here FIXME FIXME
-		 */
-		final int vcells = 8; // szm.getFullScreenVerticalCells();
-
-		return new HInputListener.Default(szm, new MapInputListener(g)) {
-			@Override
-			protected int getVerticalNumberOfCells() {
-				return vcells;
-			}
-
-			@Override
-			protected int translateX(float x) {
-				final Level<?> l = g.getCurrentLevel();
-				if (l == null)
-					/* Do not handle */
-					return -1;
-				final Coord lastBotCellMapDrawn = l.getLastBotLeftCellMapDrawn();
-				if (lastBotCellMapDrawn == null)
-					/* Do not handle */
-					return -1;
-				final int tx = super.translateX(x);
-				final int result = tx + lastBotCellMapDrawn.x;
-				/* Can be negative, meaning it should not be handled */
-				return result;
-			}
-
-			@Override
-			protected int translateY(float y) {
-				final Level<?> l = g.getCurrentLevel();
-				if (l == null)
-					/* Do not handle */
-					return -1;
-				final Coord lastBotCellMapDrawn = l.getLastBotLeftCellMapDrawn();
-				if (lastBotCellMapDrawn == null)
-					/* Do not handle */
-					return -1;
-				final int ty = MathUtils.ceil(y / getCellHeight());
-				final int result = lastBotCellMapDrawn.y - ty;
-				/* Can be negative, meaning it should not be handled */
-				return result;
-			}
-		};
 	}
 
 	@Override
 	public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-		/*
-		 * Beware that these receive coordinates that are not map relative,
-		 * because it is called from InfoPanel and StatusPanel InputListeners.
-		 * So you should not forward/use coordinates here.
-		 */
 		if (!game.isPlayerTurn() && !game.extras.isLost()) {
 			GameInputProcessor.handleNotPlayerTurn(game);
 			return false;
@@ -106,27 +46,23 @@ public class MapInputListener extends InputListener {
 
 	@Override
 	public void touchUp(InputEvent event, float fx, float fy, int pointer, int button) {
-		final Level<?> l = game.getCurrentLevel();
-		if (l == null)
+		final Level<?> current = game.getCurrentLevel();
+		if (!canTranslateXorY(current))
 			/* Cannot do anything */
 			return;
 
-		final int x = MathUtils.round(fx);
-		final int y = MathUtils.round(fy);
-		/* y can be negative when this is called from the info panel */
-		final boolean valid = DungeonUtility.inLevel(l.grid.map, x, y);
-		if (!valid) {
-			if (Global.DEBUG)
-				Global.infoLog(Tags.INPUT, "Seeing an invalid coordinate in " + getClass().getSimpleName()
-						+ "::touchUp: " + x + "," + y + "; but this is not a bug.");
-			return;
-		}
+		final int x = xToSquidMapCell(current, fx);
+		final int y = yToSquidMapCell(current, fy);
+		/*
+		 * Both x and y can be negative when this is called from the info or
+		 * status panel.
+		 */
 
-		if (Global.DEBUG) {
-			switch (l.grid.map[x][y].getMapCellKind()) {
+		if (Global.DEBUG && DungeonUtility.inLevel(current.grid.map, x, y)) {
+			switch (current.grid.map[x][y].getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
-				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) l.grid.map[x][y];
+				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) current.grid.map[x][y];
 				final IAnimate ae = stack.getWalker();
 				if (ae != null)
 					game.writeInInfoPanel(ae.toString(), null);
@@ -179,18 +115,18 @@ public class MapInputListener extends InputListener {
 	}
 
 	@Override
-	public boolean mouseMoved(InputEvent event, float x, float y) {
+	public boolean mouseMoved(InputEvent event, float fx, float fy) {
 		if (!game.extras.isInThrowMode())
 			return false;
 
-		final Level<?> l = game.getCurrentLevel();
-		if (l == null)
+		final Level<?> current = game.getCurrentLevel();
+		if (!canTranslateXorY(current))
 			return false;
 
-		final int ix = MathUtils.round(x);
-		final int iy = MathUtils.round(y);
+		final int x = xToSquidMapCell(current, fx);
+		final int y = yToSquidMapCell(current, fy);
 
-		if (!l.grid.isInGrid(ix, iy))
+		if (!current.grid.isInGrid(x, y))
 			/* Should not happen, but hey */
 			return false;
 
@@ -206,7 +142,7 @@ public class MapInputListener extends InputListener {
 		if (throwMode == null)
 			return false;
 
-		final Queue<Coord> line = Bresenham.line2D(thrower.toCoord(), Coord.get(ix, iy));
+		final Queue<Coord> line = Bresenham.line2D(thrower.toCoord(), Coord.get(x, y));
 
 		throwMode.set(thrower, line);
 		game.putMapsForPlayers(true);
@@ -215,8 +151,65 @@ public class MapInputListener extends InputListener {
 		return true;
 	}
 
+	/**
+	 * Simulates a touch down, whereas the event comes from another UI element
+	 * than the map
+	 * 
+	 * @param screenXPos
+	 *            The position of the caller, screen-wise.
+	 * @param screenYPos
+	 *            The position of the caller, screen-wise.
+	 */
+	public void touchUpFromTheOutside(float screenXPos, float screenYPos, InputEvent event, float fx,
+			float fy, int pointer, int button) {
+		final float mx = game.getPosition(GDXGame.UIElement.MAP, true);
+		if (mx < 0)
+			return;
+		final float my = game.getPosition(GDXGame.UIElement.MAP, true);
+		if (my < 0)
+			return;
+		final float simulatedx = (screenXPos - mx) + fx;
+		final float simulatedy = (screenYPos - my) + fy;
+		touchUp(event, simulatedx, simulatedy, pointer, button);
+	}
+
 	private void touchUpOnPlayer(IAnimate player) {
 		/* Nothing done for now */
+	}
+
+	private int xToSquidMapCell(Level<?> current, float x) {
+		assert canTranslateXorY(current);
+		final float gdxx = xToGdxMapCell(x);
+		final Coord lbt = current.getLastBotLeftCellMapDrawn();
+		assert lbt != null;
+		return MathUtils.floor(lbt.x + gdxx);
+	}
+
+	private int yToSquidMapCell(Level<?> current, float y) {
+		assert canTranslateXorY(current);
+		final float gdxy = yToGdxMapCell(y);
+		final SizeManager szm = game.getSizeManager();
+		final int vvcm = szm.getVisibleVerticalCellsOfMap(current.height);
+		final int up = MathUtils.floor(gdxy);
+		/*
+		 * libgdx's position is bottom-left relative. But in SquidLib, cells
+		 * coordinates are top-left relative. Hence:
+		 */
+		return vvcm - up - 1;
+	}
+
+	private float xToGdxMapCell(float x) {
+		final SizeManager szm = game.getSizeManager();
+		return x / szm.cellWidth;
+	}
+
+	private float yToGdxMapCell(float y) {
+		final SizeManager szm = game.getSizeManager();
+		return y / szm.cellHeight;
+	}
+
+	private static boolean canTranslateXorY(Level<?> current) {
+		return current != null && current.getLastBotLeftCellMapDrawn() != null;
 	}
 
 }

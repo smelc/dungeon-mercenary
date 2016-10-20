@@ -141,7 +141,7 @@ public class LevelUtils {
 			case MUD:
 			case SHALLOW_WATER:
 			case TOMB:
-			case WATER:
+			case DEEP_WATER:
 				return false;
 			}
 			throw Utils.newUnmatchedISE(st.kind);

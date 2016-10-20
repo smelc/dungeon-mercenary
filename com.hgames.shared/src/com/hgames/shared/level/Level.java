@@ -391,7 +391,7 @@ public class Level<T> implements Serializable {
 						continue;
 					}
 				} //$FALL-THROUGH$
-				case EMPTY:
+				case FLOOR:
 				case GRASS:
 					final Coord coord = Coord.get(i, j);
 					floors.add(coord);
@@ -424,7 +424,7 @@ public class Level<T> implements Serializable {
 					continue;
 				}
 				case SHALLOW_WATER:
-				case WATER: {
+				case DEEP_WATER: {
 					final boolean shallow = rms == RawMapSymbol.SHALLOW_WATER;
 					final Coord co = Coord.get(i, j);
 					(shallow ? floors : deepWaters).add(co);
@@ -1017,7 +1017,7 @@ public class Level<T> implements Serializable {
 			/* Bad */
 			return;
 
-		rawMap[x][y] = RawMapSymbol.EMPTY.toSym();
+		rawMap[x][y] = RawMapSymbol.FLOOR.toSym();
 		{
 			final ILevelColors<T> levelColors = colorCenter.getLevelColors();
 			if (levelColors != null)
@@ -1302,7 +1302,7 @@ public class Level<T> implements Serializable {
 						case LAVA:
 							throw Utils.newImplementMeISE();
 						case SHALLOW_WATER:
-						case WATER:
+						case DEEP_WATER:
 							/* Perlin affected */
 							final boolean shallow = lop.kind == FloorTerrain.Kind.SHALLOW_WATER;
 							if (lop.i < FloorTerrain.WATERS.length) {
@@ -1661,7 +1661,7 @@ public class Level<T> implements Serializable {
 		final ArrayList<Coord> wallsEligibleForTorches = genProcTorches ? pool.obtainALC() : null;
 
 		final EnumSet<RawMapSymbol> rmss = EnumSet.noneOf(RawMapSymbol.class);
-		rmss.add(RawMapSymbol.EMPTY);
+		rmss.add(RawMapSymbol.FLOOR);
 		rmss.add(RawMapSymbol.GRASS);
 
 		for (int x = 0; x < width; x++) {
@@ -1680,7 +1680,7 @@ public class Level<T> implements Serializable {
 				case DOOR:
 					result[x][y] = new IMapCell.Floor(new IDoor.Impl(null));
 					continue;
-				case EMPTY:
+				case FLOOR:
 					result[x][y] = new IMapCell.Floor();
 					continue;
 				case GRASS:
@@ -1706,7 +1706,7 @@ public class Level<T> implements Serializable {
 				case SHALLOW_WATER:
 					result[x][y] = new IMapCell.Floor(detail.getRandomElement(FloorTerrain.SHALLOW_WATERS));
 					continue;
-				case WATER:
+				case DEEP_WATER:
 					result[x][y] = new IMapCell.Floor(detail.getRandomElement(FloorTerrain.WATERS));
 					continue;
 				}

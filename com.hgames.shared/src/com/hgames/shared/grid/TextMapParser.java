@@ -201,7 +201,7 @@ public class TextMapParser {
 				 * flying and this cell is surrounded by chasms or flying
 				 * monsters.
 				 */
-				acc.cmap[x][y] = RawMapSymbol.EMPTY.toSym();
+				acc.cmap[x][y] = RawMapSymbol.FLOOR.toSym();
 				continue;
 			} else {
 				throw new ParsingException("Unrecognized character: " + c + " at "
@@ -251,7 +251,7 @@ public class TextMapParser {
 			if (rms == null)
 				continue;
 			assert rms == RawMapSymbol.GRASS;
-			assert RawMapSymbol.ofSym(acc.cmap[c.x][c.y]) == RawMapSymbol.EMPTY;
+			assert RawMapSymbol.ofSym(acc.cmap[c.x][c.y]) == RawMapSymbol.FLOOR;
 			acc.cmap[c.x][c.y] = rms.toSym();
 		}
 	}
@@ -275,10 +275,10 @@ public class TextMapParser {
 				/* Ignore */
 				continue;
 			case GRASS:
-			case EMPTY:
+			case FLOOR:
 				break;
 			case SHALLOW_WATER:
-			case WATER:
+			case DEEP_WATER:
 				if (!allowWater)
 					return null;
 			}
@@ -287,8 +287,8 @@ public class TextMapParser {
 			else if (prev != rms)
 				return null;
 		}
-		assert prev == null || prev == RawMapSymbol.GRASS || prev == RawMapSymbol.EMPTY;
-		return prev == RawMapSymbol.EMPTY ? null : prev;
+		assert prev == null || prev == RawMapSymbol.GRASS || prev == RawMapSymbol.FLOOR;
+		return prev == RawMapSymbol.FLOOR ? null : prev;
 	}
 
 	private boolean isChasmOrFlyingMosnter(int x, int y) {
@@ -398,7 +398,7 @@ public class TextMapParser {
 		case VANILLA_BARREL:
 			if (!dry) {
 				acc.addBarrel(x, y, barrelKindOf(c));
-				acc.cmap[x][y] = RawMapSymbol.EMPTY.toSym();
+				acc.cmap[x][y] = RawMapSymbol.FLOOR.toSym();
 			}
 			return true;
 		case GRAVAS:
@@ -413,7 +413,7 @@ public class TextMapParser {
 		case FLOOR1:
 		case FLOOR2:
 			if (!dry)
-				acc.cmap[x][y] = RawMapSymbol.EMPTY.toSym();
+				acc.cmap[x][y] = RawMapSymbol.FLOOR.toSym();
 			return true;
 		case GRASS:
 			if (!dry)
@@ -425,7 +425,7 @@ public class TextMapParser {
 			return true;
 		case DEEP_WATER:
 			if (!dry)
-				acc.cmap[x][y] = RawMapSymbol.WATER.toSym();
+				acc.cmap[x][y] = RawMapSymbol.DEEP_WATER.toSym();
 			return true;
 		default:
 			return false;

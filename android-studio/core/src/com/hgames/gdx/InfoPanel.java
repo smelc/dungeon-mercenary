@@ -2,13 +2,11 @@ package com.hgames.gdx;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.hgames.gdx.GDXGame.UIElement;
 import com.hgames.gdx.input.MapInputListener;
 import com.hgames.shared.Global;
-import com.hgames.shared.IGameMenusManager;
-import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.level.Level;
@@ -16,7 +14,6 @@ import com.hgames.shared.level.Level;
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.LinesPanel;
-import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
@@ -80,42 +77,24 @@ public class InfoPanel<T extends Color> extends LinesPanel<T> {
 	 * @param mil
 	 *            The {@link MapInputListener} in use.
 	 */
-	public void setMapListener(final InputListener mil) {
+	public void setMapListener(final MapInputListener mil) {
 		addListener(new InputListener() {
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				/* We wanna receive touchUp */
 				return mil.touchDown(event, x, y, pointer, button);
 			}
 
 			@Override
 			public void touchUp(InputEvent event, float gdxx, float gdxy, int pointer, int button) {
-				final Level<?> level = game.getCurrentLevel();
-				if (level == null)
-					/* Cannot do */
-					return;
-				final Coord last = level.getLastBotLeftCellMapDrawn();
-				if (last == null)
-					/* Cannot do */
-					return;
-				final IGameMenusManager mm = game.getMenusManager();
-				if (mm.isSomeMenuOpen()) {
+				if (game.getMenusManager().closeAnyMenu())
 					/* Like unrecognized stuff in GameInputProcessor */
-					mm.closeAnyMenu();
 					return;
-				}
-				final SizeManager szm = game.getSizeManager();
-				/*
-				 * We wanna forward to the map input listener, exactly as if it
-				 * was higher and the player clicked in its top area.
-				 */
-				/* (gdxx,gdxy) is in libgdx coordinates, let's convert it */
-				final int x = MathUtils.round(gdxx / szm.cellWidth);
-				final int y = MathUtils.round(gdxy / szm.cellHeight);
-				final int sentx = last.x + x;
-				/* last.y - ...: in Squid coordinates, a higher y is smaller */
-				// FIXME FIXME CH
-				//final int senty = last.y - (szm.getVisibleVerticalCellsOfMap() + y);
-				mil.touchUp(event, sentx, 0/*senty*/, pointer, button);
+				final float screenXPos = game.getPosition(UIElement.INFO_PANEL, true);
+				final float screenYPos = game.getPosition(UIElement.INFO_PANEL, false);
+				if (screenXPos < 0 || screenYPos < 0)
+					return;
+				mil.touchUpFromTheOutside(screenXPos, screenYPos, event, gdxx, gdxy, pointer, button);
 			}
 		});
 	}

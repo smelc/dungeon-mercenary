@@ -79,5 +79,5 @@ public class Constants {
 	public static final char WALL = '#';
 
 	/** As in squidlib. */
-	public static final char WATER = '~';
+	public static final char DEEP_WATER = '~';
 }

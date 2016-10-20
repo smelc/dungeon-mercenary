@@ -344,14 +344,14 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
-	public void closeAnyMenu() {
-		clearExtraPanel();
+	public boolean closeAnyMenu() {
+		return clearExtraPanel();
 	}
 
-	void clearExtraPanel() {
+	boolean clearExtraPanel() {
 		if (panel == null)
 			/* Nothing to do */
-			return;
+			return false;
 
 		final Array<Actor> actors = game.stage.getActors();
 
@@ -367,6 +367,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		panel.dispose();
 
 		panel = null;
+
+		return true;
 	}
 
 	protected void showFadingPanel(final ConcreteTextPanel ctp) {

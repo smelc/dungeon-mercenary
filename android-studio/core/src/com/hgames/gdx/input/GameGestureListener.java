@@ -71,7 +71,7 @@ public class GameGestureListener extends GestureAdapter {
 				"Cell size according to current zoom: " + cellSizeAccordingToCurrentZoom);
 
 		if (cellSizeNow != cellSizeAccordingToCurrentZoom) {
-			if (game.getSizeManager().acceptsCellSize(game, cellSizeAccordingToCurrentZoom)) {
+			if (game.acceptsCellSize(cellSizeAccordingToCurrentZoom)) {
 				Gdx.app.log(SquidTags.LAYOUT, "Changing cell size to " + cellSizeAccordingToCurrentZoom);
 				game.handleCellSize(cellSizeAccordingToCurrentZoom);
 			} else

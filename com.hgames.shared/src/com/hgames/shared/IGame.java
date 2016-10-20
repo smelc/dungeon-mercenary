@@ -189,6 +189,8 @@ public interface IGame<T> {
 	 */
 	public boolean hasFontForCellOfSize(int sz);
 
+	public boolean acceptsCellSize(int cellSize);
+
 	/**
 	 * @param solver
 	 *            The solver to call when the destination is chosen, if toggling
@@ -256,6 +258,11 @@ public interface IGame<T> {
 		@Override
 		public final Scheduler getScheduler() {
 			return scheduler;
+		}
+
+		@Override
+		public final boolean acceptsCellSize(int cellSize) {
+			return Utils.isEven(cellSize) && hasFontForCellOfSize(cellSize);
 		}
 
 		public/* @Nullable */KillList getKillList() {

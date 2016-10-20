@@ -82,7 +82,7 @@ public class DMMapGenerator implements MapGenerator {
 				(result.length * (result.length == 0 ? 0 : result[0].length)) / 8);
 		{
 			final char wall = RawMapSymbol.WALL.toSym();
-			final char empty = RawMapSymbol.EMPTY.toSym();
+			final char empty = RawMapSymbol.FLOOR.toSym();
 			for (int i = 0; i < width; ++i) {
 				for (int j = 0; j < height; j++) {
 					final char c = result[i][j];
@@ -112,13 +112,13 @@ public class DMMapGenerator implements MapGenerator {
 			if (arch)
 				stairUp = generateStartingArch(result);
 			else
-				stairUp = generateStair(stable, validWallsForStairs);
+				stairUp = generateStair(stable, validWallsForStairs, false);
 			if (stairUp == null)
 				throw new UnbuildableLevel("Cannot place " + (arch ? "starting arch" : "stair up"));
 			if (Global.DEBUG)
 				Global.infoLog(SquidTags.GENERATION,
 						"Generated " + (arch ? "arch" : "upward stair") + " at " + stairUp);
-			stairDown = generateStair(stable, validWallsForStairs);
+			stairDown = generateStair(stable, validWallsForStairs, true);
 			if (stairDown == null)
 				throw new UnbuildableLevel("Cannot place stair down");
 			if (Global.DEBUG)
@@ -158,7 +158,7 @@ public class DMMapGenerator implements MapGenerator {
 			for (RawMapSymbol rms : RawMapSymbol.values()) {
 				switch (rms) {
 				case DOOR:
-				case EMPTY:
+				case FLOOR:
 					/*
 					 * If a case is added here, an assert below should change.
 					 */
@@ -170,15 +170,15 @@ public class DMMapGenerator implements MapGenerator {
 				case STAIR_DOWN:
 				case STAIR_UP:
 				case WALL:
-				case WATER:
+				case DEEP_WATER:
 					/* cannot be spilled on */
 					spill.addImpassableChar(rms.toSym());
 					continue;
 				}
 			}
 			final char wall = RawMapSymbol.WALL.toSym();
-			final char empty = RawMapSymbol.EMPTY.toSym();
-			final char water = RawMapSymbol.WATER.toSym();
+			final char empty = RawMapSymbol.FLOOR.toSym();
+			final char water = RawMapSymbol.DEEP_WATER.toSym();
 			final char shallowWater = RawMapSymbol.SHALLOW_WATER.toSym();
 			final char door = RawMapSymbol.DOOR.toSym();
 			/* Doors can be passed, otherwise spills cannot expand enough */
@@ -186,7 +186,7 @@ public class DMMapGenerator implements MapGenerator {
 			final int totalVolume = (walkables * wp) / 100;
 			final int eachIslandVolume = totalVolume / islands;
 			final Set<Character> acceptable = new HashSet<Character>(1);
-			acceptable.add(RawMapSymbol.EMPTY.toSym());
+			acceptable.add(RawMapSymbol.FLOOR.toSym());
 			for (int i = 0; i < islands; i++) {
 				final Coord start = DungeonUtility.getRandomCell(stable, result, acceptable, 32);
 				if (start == null)
@@ -236,7 +236,7 @@ public class DMMapGenerator implements MapGenerator {
 			/* Generate chasms */
 			final Splash spill = new Splash();
 			spill.removeImpassableChar('#');
-			final char empty = RawMapSymbol.EMPTY.toSym();
+			final char empty = RawMapSymbol.FLOOR.toSym();
 			final char chasm = RawMapSymbol.CHASM.toSym();
 			final Set<Character> acceptable = new HashSet<Character>(1);
 			acceptable.add(empty);
@@ -460,7 +460,7 @@ public class DMMapGenerator implements MapGenerator {
 		final SquidIterators.BottomLeftToTopRight it = new SquidIterators.BottomLeftToTopRight(width, height);
 
 		final char wall = RawMapSymbol.WALL.toSym();
-		final char deepWater = RawMapSymbol.WATER.toSym();
+		final char deepWater = RawMapSymbol.DEEP_WATER.toSym();
 		/* (TRAP) */
 
 		while (it.hasNext()) {
@@ -479,12 +479,12 @@ public class DMMapGenerator implements MapGenerator {
 				"Can't place starting arch. Either the dunjeon generator is weird or the map is too small.");
 	}
 
-	private Coord generateStair(RNG stable, List<Coord> wallsNextToWalkable) {
+	private Coord generateStair(RNG stable, List<Coord> wallsNextToWalkable, boolean downOrUp)
+			throws UnbuildableLevel {
 		for (Coord wall : stable.getRandomStartIterable(wallsNextToWalkable))
 			return wall;
 
-		// FIXME CH throw InvalidLevelException
-		return null;
+		throw new UnbuildableLevel("Cannot place stair " + (downOrUp ? "down" : "up"));
 	}
 
 	private static /* @Nullable */ Direction isBridgeStart(char[][] map, int x, int y, char chasm) {

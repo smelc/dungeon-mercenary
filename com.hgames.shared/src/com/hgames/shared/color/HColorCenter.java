@@ -352,7 +352,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					}
 				case SHALLOW_WATER:
 					return levelColors.getWater(true, Layer.FG, lop.i);
-				case WATER:
+				case DEEP_WATER:
 					return levelColors.getWater(false, Layer.FG, lop.i);
 				case LAVA:
 				case MUD:

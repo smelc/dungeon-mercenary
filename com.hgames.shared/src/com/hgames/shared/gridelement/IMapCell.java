@@ -190,7 +190,7 @@ public interface IMapCell extends Serializable {
 					case SHALLOW_WATER:
 					case TOMB:
 						return false;
-					case WATER:
+					case DEEP_WATER:
 						return true;
 					}
 					throw Utils.newUnmatchedISE(lop.kind);
@@ -636,7 +636,7 @@ public interface IMapCell extends Serializable {
 						return gc.getGravas();
 					case GRASS:
 						return gc.getGrass();
-					case WATER:
+					case DEEP_WATER:
 						return gc.getWater();
 					case TOMB:
 						return Constants.TOMB;

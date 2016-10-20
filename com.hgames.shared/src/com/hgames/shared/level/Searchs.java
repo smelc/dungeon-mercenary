@@ -84,7 +84,7 @@ public class Searchs {
 	private static double aStarClassicalWeight(RawMapSymbol rms) {
 		switch (rms) {
 		case DOOR:
-		case EMPTY:
+		case FLOOR:
 		case GRASS:
 			return 0.1d;
 		case SHALLOW_WATER:
@@ -95,7 +95,7 @@ public class Searchs {
 		case WALL:
 			/* Impassable */
 			return -1d;
-		case WATER:
+		case DEEP_WATER:
 			/* Really don't like it */
 			return 10d;
 		}
@@ -106,10 +106,10 @@ public class Searchs {
 		switch (rms) {
 		case CHASM:
 		case DOOR:
-		case EMPTY:
+		case FLOOR:
 		case GRASS:
 		case SHALLOW_WATER:
-		case WATER:
+		case DEEP_WATER:
 			return 0.1d;
 		case STAIR_DOWN:
 		case STAIR_UP:
@@ -124,7 +124,7 @@ public class Searchs {
 		switch (rms) {
 		case CHASM:
 		case DOOR:
-		case EMPTY:
+		case FLOOR:
 		case GRASS:
 		case SHALLOW_WATER:
 		case STAIR_DOWN:
@@ -132,7 +132,7 @@ public class Searchs {
 		case WALL:
 			/* impassable */
 			return -1d;
-		case WATER:
+		case DEEP_WATER:
 			/* passable */
 			return 0.1d;
 		}
@@ -142,7 +142,7 @@ public class Searchs {
 	private static double dijkstraClassicalWeight(RawMapSymbol rms) {
 		switch (rms) {
 		case DOOR:
-		case EMPTY:
+		case FLOOR:
 		case GRASS:
 		case SHALLOW_WATER:
 			/* Passable */
@@ -151,7 +151,7 @@ public class Searchs {
 		case STAIR_DOWN:
 		case STAIR_UP:
 		case WALL:
-		case WATER:
+		case DEEP_WATER:
 			/* Impassable */
 			return DijkstraMap.WALL;
 		}
@@ -162,10 +162,10 @@ public class Searchs {
 		switch (rms) {
 		case CHASM:
 		case DOOR:
-		case EMPTY:
+		case FLOOR:
 		case GRASS:
 		case SHALLOW_WATER:
-		case WATER:
+		case DEEP_WATER:
 			/* Passable */
 			return DijkstraMap.FLOOR;
 		case STAIR_DOWN:
@@ -181,7 +181,7 @@ public class Searchs {
 		switch (rms) {
 		case CHASM:
 		case DOOR:
-		case EMPTY:
+		case FLOOR:
 		case GRASS:
 		case SHALLOW_WATER:
 		case STAIR_DOWN:
@@ -189,7 +189,7 @@ public class Searchs {
 		case WALL:
 			/* impassable */
 			return DijkstraMap.WALL;
-		case WATER:
+		case DEEP_WATER:
 			/* passable */
 			return DijkstraMap.FLOOR;
 		}
@@ -212,7 +212,7 @@ public class Searchs {
 	
 				switch (rms) {
 				case DOOR:
-				case EMPTY:
+				case FLOOR:
 				case GRASS:
 				case SHALLOW_WATER:
 					map[x][y] = 0.0;
@@ -227,7 +227,7 @@ public class Searchs {
 					continue;
 				case CHASM:
 				case WALL:
-				case WATER:
+				case DEEP_WATER:
 					/* Impassable */
 					map[x][y] = -1;
 					continue;

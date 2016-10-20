@@ -68,8 +68,7 @@ public interface IGridConfiguration extends Serializable {
 		/** The chasm symbol */
 		CHASM(Constants.CHASM),
 		/** The floor symbol */
-		/* FIXME CH Rename to floor */
-		EMPTY(Constants.DOT),
+		FLOOR(Constants.DOT),
 		/** The door symbol */
 		DOOR(Constants.DOOR),
 		/** The grass symbol */
@@ -82,9 +81,8 @@ public interface IGridConfiguration extends Serializable {
 		STAIR_UP(Constants.STAIR_UP),
 		/** The wall symbol */
 		WALL(Constants.WALL),
-		/* FIXME CH Rename me to DEEP_WATER */
 		/** The deep water symbol */
-		WATER(Constants.WATER);
+		DEEP_WATER(Constants.DEEP_WATER);
 
 		public final char sym;
 
@@ -209,7 +207,7 @@ public interface IGridConfiguration extends Serializable {
 		@Override
 		public char getWater() {
 			/* SquidLib's convention */
-			return Constants.WATER;
+			return Constants.DEEP_WATER;
 		}
 
 		@Override
