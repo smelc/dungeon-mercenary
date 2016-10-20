@@ -55,7 +55,6 @@ import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.Team;
 
-import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
@@ -985,24 +984,6 @@ public abstract class Game<T> extends SkeletalGame<T> {
 
 	protected abstract T[][] buildFreshColorArray(int width, int height);
 
-	protected final void handleSizeManagerChange() {
-		for (Level<T> scheduled : toSchedule)
-			scheduled.setLayers(buildFreshLayers(scheduled.width, scheduled.height));
-
-		final Level<T> current = getCurrentLevel();
-		if (current == null) {
-			Global.errLog(SquidTags.LAYOUT, "No current level when handling a size change. Likely bad...");
-			return;
-		}
-
-		buildAllPanels(current.width, current.depth);
-
-		/* 'true': Needed when the screen resizes itself */
-		putAll(true);
-
-		Global.infoLog("Cell size: " + sizeManager.cellPixelsHeight, null);
-	}
-
 	protected void buildAllPanels(int levelWidth, int levelHeight) {
 		this.map = new Game.MapPanels<T>(buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.BG),
 				buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.FG),
@@ -1016,17 +997,17 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		buildPermanentInventoryPanel();
 	}
 
-	private ISquidPanel<T> buildMapPanel(int levelWidth, int levelHeight, MapPanels.Kind k) {
-		return buildMapPanel(k, sizeManager.getVisibleHorizontalCellsOfMap(levelWidth),
-				sizeManager.getVisibleVerticalCellsOfMap(levelHeight));
-	}
-
-	private Layers<T> buildFreshLayers(int levelWidth, int levelHeight) {
+	protected Layers<T> buildFreshLayers(int levelWidth, int levelHeight) {
 		final int width = sizeManager.getVisibleHorizontalCellsOfMap(levelWidth);
 		final int height = sizeManager.getVisibleVerticalCellsOfMap(levelHeight);
 		return new Layers<T>(width, height, buildFreshColorArray(width, height),
 				buildFreshColorArray(width, height), buildFreshColorArray(width, height),
 				buildFreshColorArray(width, height), buildFreshColorArray(width, height));
+	}
+
+	private ISquidPanel<T> buildMapPanel(int levelWidth, int levelHeight, MapPanels.Kind k) {
+		return buildMapPanel(k, sizeManager.getVisibleHorizontalCellsOfMap(levelWidth),
+				sizeManager.getVisibleVerticalCellsOfMap(levelHeight));
 	}
 
 	private <U> boolean hasVisibleMapSize(Level<?> current, U[][] objs) {

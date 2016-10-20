@@ -156,7 +156,9 @@ public final class GDXGame extends Game<Color> {
 		initLayout();
 
 		/* This call requires the players to be created */
-		for (IAnimate player : players) {
+		final int nbp = players.size();
+		for (int i = 0; i < nbp; i++) {
+			final IAnimate player = players.get(i);
 			putStatusPanel(player, true, true);
 			if (save)
 				writeInInfoPanel(global.messages.welcomeBackToDepth(player.getLevel().depth), null);
@@ -654,12 +656,16 @@ public final class GDXGame extends Game<Color> {
 
 		gameScreen.setCellSize(sizeManager.cellPixelsHeight);
 
-		/* Build new state */
+		/* Build new stage */
 		stage = buildStage();
 
-		super.handleSizeManagerChange();
+		/* Rebuilds an put all panels */
+		for (Level<Color> scheduled : toSchedule)
+			scheduled.setLayers(buildFreshLayers(scheduled.width, scheduled.height));
 
 		go(false);
+
+		Global.infoLog(SquidTags.LAYOUT, "New cell size: " + sizeManager.cellPixelsHeight);
 	}
 
 	/**
