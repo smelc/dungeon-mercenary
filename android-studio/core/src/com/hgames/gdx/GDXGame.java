@@ -479,7 +479,7 @@ public final class GDXGame extends Game<Color> {
 			final IColoredString<Color> text = IColoredString.Impl
 					.<Color> create(global.messages.cancelThrow());
 
-			final int cellSize = sizeManager.cellHeight;
+			final int cellSize = sizeManager.cellPixelsHeight;
 			final HButton<Color> master = new ConcreteHButton(colorCenter, text, null, cellSize) {
 				@Override
 				protected void selected() {
@@ -492,7 +492,7 @@ public final class GDXGame extends Game<Color> {
 			final float width = master.getWidth();
 			final float height = master.getHeight();
 			final float ipy = infoPanel.getY();
-			master.setPosition((sizeManager.screenWidth - width) / 2,
+			master.setPosition((sizeManager.screenPixelsWidth - width) / 2,
 					ipy + (Math.max(0, infoPanel.getHeight() - height)));
 			stage.addActor(master);
 
@@ -525,8 +525,8 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	public void fade(Color c, final MustRunnable whatToDoAfterFadeIn, final boolean fadeOut) {
-		final UniformActor<Color> actor = new UniformActor<Color>(c, sizeManager.screenWidth,
-				sizeManager.screenHeight);
+		final UniformActor<Color> actor = new UniformActor<Color>(c, sizeManager.screenPixelsWidth,
+				sizeManager.screenPixelsHeight);
 		Global.infoLog(Tags.ANIMATIONS, "Adding fadeout/fadein actor");
 		stage.addActor(actor);
 
@@ -602,7 +602,7 @@ public final class GDXGame extends Game<Color> {
 			final IPlatformDependent ipd = gameScreen.getIPlatformDependent();
 			final HProperties preferences = ipd.getProperties();
 			preferences.setProperty(HPropertiesKeys.DESIRED_CELL_SIZE,
-					String.valueOf(sizeManager.cellHeight));
+					String.valueOf(sizeManager.cellPixelsHeight));
 			/* Write them */
 			ipd.writePreferences(preferences);
 		}
@@ -652,7 +652,7 @@ public final class GDXGame extends Game<Color> {
 		/* Change size */
 		sizeManager = novel;
 
-		gameScreen.setCellSize(sizeManager.cellHeight);
+		gameScreen.setCellSize(sizeManager.cellPixelsHeight);
 
 		/* Build new state */
 		stage = buildStage();
@@ -717,7 +717,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	public BitmapFont getSerifFont(SerifFontUser sfu) {
-		final int cellHeight = sizeManager.cellHeight;
+		final int cellHeight = sizeManager.cellPixelsHeight;
 		final HAssetManager ham = gameScreen.getAssetManager();
 		switch (sfu) {
 		case INFO_PANEL:
@@ -840,19 +840,19 @@ public final class GDXGame extends Game<Color> {
 		renderer.setColor(c);
 		renderer.begin(ShapeType.Filled);
 		if (0 < sizeManager.botMargin)
-			renderer.rect(0, 0, sizeManager.screenWidth, sizeManager.botMargin);
+			renderer.rect(0, 0, sizeManager.screenPixelsWidth, sizeManager.botMargin);
 		putMarginsWithinStage();
 		renderer.setColor(c);
 		if (0 < sizeManager.topMargin)
 			renderer.rect(0,
 					sizeManager.getInfoPanelBottomLeft().y
-							+ (sizeManager.infoPanelVerticalCells * sizeManager.cellHeight),
-					sizeManager.screenWidth, sizeManager.topMargin);
+							+ (sizeManager.infoPanelVerticalCells * sizeManager.cellPixelsHeight),
+					sizeManager.screenPixelsWidth, sizeManager.topMargin);
 		if (0 < sizeManager.leftMargin)
-			renderer.rect(0, 0, sizeManager.leftMargin, sizeManager.screenHeight);
+			renderer.rect(0, 0, sizeManager.leftMargin, sizeManager.screenPixelsHeight);
 		if (0 < sizeManager.rightMargin)
 			renderer.rect(sizeManager.leftMargin + sizeManager.pixelsWidth, 0, sizeManager.rightMargin,
-					sizeManager.screenHeight);
+					sizeManager.screenPixelsHeight);
 		renderer.end();
 	}
 
@@ -882,10 +882,10 @@ public final class GDXGame extends Game<Color> {
 			if (inventoryPanel != null) {
 				final Coord pcoord = inventoryPanel.setPhantom(item);
 				if (pcoord != null) {
-					destx = ix + (pcoord.x * sizeManager.cellWidth);
+					destx = ix + (pcoord.x * sizeManager.cellPixelsWidth);
 					desty = iy + inventoryPanel.getHeight()
 							- ((pcoord.y + 1 + (inventoryPanel.showsTitle() ? 1 : 0))
-									* sizeManager.cellHeight);
+									* sizeManager.cellPixelsHeight);
 				}
 			}
 			/* else should not happen */
@@ -916,8 +916,8 @@ public final class GDXGame extends Game<Color> {
 		 * mapBGPanel doesn't know its screen-position, its enclosing Group
 		 * does:
 		 */
-		float dstx = gdxDst.x - getPosition(UIElement.MAP, true) + sizeManager.cellWidth / 4;
-		float dsty = gdxDst.y - getPosition(UIElement.MAP, false) + sizeManager.cellHeight / 4;
+		float dstx = gdxDst.x - getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
+		float dsty = gdxDst.y - getPosition(UIElement.MAP, false) + sizeManager.cellPixelsHeight / 4;
 
 		final Vector2 gdxSrc = inventoryPanel.getGdxPosition(item);
 		if (gdxSrc == null) {
@@ -991,10 +991,10 @@ public final class GDXGame extends Game<Color> {
 			renderer.rect(0,
 					sizeManager.botMargin + sizeManager.statusPanelPixelsHeight
 							+ sizeManager.statusPanelMapMarginHeight + 1,
-					sizeManager.screenWidth, sizeManager.statusPanelMapMarginHeight);
+					sizeManager.screenPixelsWidth, sizeManager.statusPanelMapMarginHeight);
 		if (0 < sizeManager.mapInfoPanelMarginHeight) {
 			final Coord bl = sizeManager.getInfoPanelBottomLeft();
-			renderer.rect(0, (bl.y - sizeManager.mapInfoPanelMarginHeight) + 1, sizeManager.screenWidth,
+			renderer.rect(0, (bl.y - sizeManager.mapInfoPanelMarginHeight) + 1, sizeManager.screenPixelsWidth,
 					sizeManager.mapInfoPanelMarginHeight);
 		}
 		if (!drawing)
@@ -1033,7 +1033,7 @@ public final class GDXGame extends Game<Color> {
 				Global.errLog(SquidTags.LAYOUT,
 						"Using a default position for the map as I cannot determine it correctly.");
 				mx = sizeManager.leftMargin;
-				my = sizeManager.statusPanelVerticalCells * sizeManager.cellHeight;
+				my = sizeManager.statusPanelVerticalCells * sizeManager.cellPixelsHeight;
 			} else {
 				mx = mpl.x;
 				my = mpl.y;
@@ -1117,8 +1117,8 @@ public final class GDXGame extends Game<Color> {
 	 */
 	private SquidPanel buildSquidPanel(int panelWidth, int panelHeight, int cellWidth, int cellHeight,
 			/* @Nullable */ TextCellFactory tcf) {
-		final int cw = cellWidth < 0 ? sizeManager.cellWidth : cellWidth;
-		final int ch = cellHeight < 0 ? sizeManager.cellHeight : cellHeight;
+		final int cw = cellWidth < 0 ? sizeManager.cellPixelsWidth : cellWidth;
+		final int ch = cellHeight < 0 ? sizeManager.cellPixelsHeight : cellHeight;
 		return getPanelBuilder().buildByCells(panelWidth, panelHeight, cw, ch, tcf);
 	}
 

@@ -200,12 +200,12 @@ public class MapInputListener extends InputListener {
 
 	private float xToGdxMapCell(float x) {
 		final SizeManager szm = game.getSizeManager();
-		return x / szm.cellWidth;
+		return x / szm.cellPixelsWidth;
 	}
 
 	private float yToGdxMapCell(float y) {
 		final SizeManager szm = game.getSizeManager();
-		return y / szm.cellHeight;
+		return y / szm.cellPixelsHeight;
 	}
 
 	private static boolean canTranslateXorY(Level<?> current) {

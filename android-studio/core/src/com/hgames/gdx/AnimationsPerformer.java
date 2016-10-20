@@ -133,8 +133,8 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			return;
 		final int bound = mapViewPortDependent.size();
 		final SizeManager szm = game.getSizeManager();
-		final int pixelDeltaX = deltax * szm.cellWidth;
-		final int pixelDeltaY = deltay * szm.cellHeight;
+		final int pixelDeltaX = deltax * szm.cellPixelsWidth;
+		final int pixelDeltaY = deltay * szm.cellPixelsHeight;
 		for (int i = 0; i < bound; i++) {
 			final MoveToAction moveTo = mapViewPortDependent.get(i);
 			final float x = moveTo.getX();

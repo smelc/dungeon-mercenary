@@ -39,7 +39,7 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 
 	public ConcreteTextPanel(HAssetManager ham, SizeManager szm, HColorCenter<Color> hcc,
 			BitmapFont serifFont, boolean stretchVertically) {
-		this(ham, szm.cellWidth, szm.cellHeight, hcc, serifFont, stretchVertically);
+		this(ham, szm.cellPixelsWidth, szm.cellPixelsHeight, hcc, serifFont, stretchVertically);
 	}
 
 	public ConcreteTextPanel(HAssetManager ham, int cellWidth, int cellHeight, HColorCenter<Color> hcc,

@@ -1000,7 +1000,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		/* 'true': Needed when the screen resizes itself */
 		putAll(true);
 
-		Global.infoLog("Cell size: " + sizeManager.cellHeight, null);
+		Global.infoLog("Cell size: " + sizeManager.cellPixelsHeight, null);
 	}
 
 	protected void buildAllPanels(int levelWidth, int levelHeight) {

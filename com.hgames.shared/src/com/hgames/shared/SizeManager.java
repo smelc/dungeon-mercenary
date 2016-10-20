@@ -8,15 +8,11 @@ import squidpony.squidmath.Coord;
  */
 public class SizeManager {
 
-	/** TODO Rename me to screenPixelWidth */
-	public final int screenWidth;
-	/** TODO Rename me to screenPixelWidth */
-	public final int screenHeight;
+	public final int screenPixelsWidth;
+	public final int screenPixelsHeight;
 
-	/** TODO Rename me to cellPixelWidth */
-	public final int cellWidth;
-	/** TODO Rename me to cellPixelHeight */
-	public final int cellHeight;
+	public final int cellPixelsWidth;
+	public final int cellPixelsHeight;
 
 	/** The total number of cells horizontally */
 	public final int horizontalCells;
@@ -38,7 +34,7 @@ public class SizeManager {
 	/** A map-wide margin, in between the map and the info panel. */
 	public final int mapInfoPanelMarginHeight;
 
-	public boolean wide;
+	public final boolean wide;
 
 	public final int infoPanelHorizontalCells;
 	public final int infoPanelVerticalCells;
@@ -73,23 +69,23 @@ public class SizeManager {
 	public final int mapMaximumVisibleVerticalPixels;
 
 	public SizeManager(int screenPixelsWidth, int screenPixelsHeight, int cellSize) {
-		this.screenWidth = screenPixelsWidth;
-		this.screenHeight = screenPixelsHeight;
+		this.screenPixelsWidth = screenPixelsWidth;
+		this.screenPixelsHeight = screenPixelsHeight;
 
-		this.cellWidth = cellSize;
-		this.cellHeight = cellSize;
+		this.cellPixelsWidth = cellSize;
+		this.cellPixelsHeight = cellSize;
 
-		this.horizontalCells = screenPixelsWidth / cellWidth;
-		this.verticalCells = screenPixelsHeight / cellHeight;
+		this.horizontalCells = screenPixelsWidth / cellPixelsWidth;
+		this.verticalCells = screenPixelsHeight / cellPixelsHeight;
 
-		this.pixelsWidth = this.horizontalCells * cellWidth;
-		this.pixelsHeight = this.verticalCells * cellHeight;
+		this.pixelsWidth = this.horizontalCells * cellPixelsWidth;
+		this.pixelsHeight = this.verticalCells * cellPixelsHeight;
 
-		int horizontalPixelDiff = screenPixelsWidth - (horizontalCells * cellWidth);
+		int horizontalPixelDiff = screenPixelsWidth - (horizontalCells * cellPixelsWidth);
 		this.leftMargin = getMargin(horizontalPixelDiff, true);
 		this.rightMargin = getMargin(horizontalPixelDiff, false);
 
-		int verticalPixelDiff = screenPixelsHeight - (verticalCells * cellHeight);
+		int verticalPixelDiff = screenPixelsHeight - (verticalCells * cellPixelsHeight);
 		if (0 < verticalPixelDiff) {
 			this.statusPanelMapMarginHeight = 1;
 			verticalPixelDiff--;
@@ -109,46 +105,46 @@ public class SizeManager {
 		this.infoPanelHorizontalCells = horizontalCells;
 		this.infoPanelVerticalCells = verticalCells / 8;
 
-		this.infoPanelPixelsWidth = infoPanelHorizontalCells * cellWidth;
-		this.infoPanelPixelsHeight = infoPanelVerticalCells * cellHeight;
+		this.infoPanelPixelsWidth = infoPanelHorizontalCells * cellPixelsWidth;
+		this.infoPanelPixelsHeight = infoPanelVerticalCells * cellPixelsHeight;
 
 		this.infoPanelBotLeftX = leftMargin;
-		this.infoPanelBotLeftY = screenHeight - (topMargin + infoPanelPixelsHeight);
+		this.infoPanelBotLeftY = screenPixelsHeight - (topMargin + infoPanelPixelsHeight);
 		assert 0 <= infoPanelBotLeftY;
 
 		this.statusPanelHorizontalCells = horizontalCells;
 		this.statusPanelVerticalCells = this.infoPanelVerticalCells;
 
-		this.statusPanelPixelsWidth = statusPanelHorizontalCells * cellWidth;
-		this.statusPanelPixelsHeight = statusPanelVerticalCells * cellHeight;
+		this.statusPanelPixelsWidth = statusPanelHorizontalCells * cellPixelsWidth;
+		this.statusPanelPixelsHeight = statusPanelVerticalCells * cellPixelsHeight;
 
 		this.inventoryHorizontalCells = horizontalCells / 8;
 		this.inventoryVerticalCells = verticalCells - (infoPanelVerticalCells + statusPanelVerticalCells);
 
-		this.inventoryPixelsWidth = inventoryHorizontalCells * cellWidth;
-		this.inventoryPixelsHeight = inventoryVerticalCells * cellHeight;
+		this.inventoryPixelsWidth = inventoryHorizontalCells * cellPixelsWidth;
+		this.inventoryPixelsHeight = inventoryVerticalCells * cellPixelsHeight;
 
 		this.inventoryPanelBotLeftX = screenPixelsWidth - (inventoryPixelsWidth + rightMargin);
-		this.inventoryPanelBotLeftY = botMargin + (statusPanelVerticalCells * cellHeight)
+		this.inventoryPanelBotLeftY = botMargin + (statusPanelVerticalCells * cellPixelsHeight)
 				+ statusPanelMapMarginHeight;
 
 		this.mapMaximumVisibleHorizontalCells = Math.max(0, horizontalCells - inventoryHorizontalCells);
 		this.mapMaximumVisibleVerticalCells = inventoryVerticalCells;
 
-		this.mapMaximumVisibleHorizontalPixels = mapMaximumVisibleHorizontalCells * cellWidth;
-		this.mapMaximumVisibleVerticalPixels = mapMaximumVisibleVerticalCells * cellHeight;
+		this.mapMaximumVisibleHorizontalPixels = mapMaximumVisibleHorizontalCells * cellPixelsWidth;
+		this.mapMaximumVisibleVerticalPixels = mapMaximumVisibleVerticalCells * cellPixelsHeight;
 
 		if (Global.DEBUG)
 			print();
 
 		assert leftMargin + mapMaximumVisibleHorizontalPixels + inventoryPixelsWidth
-				+ rightMargin == screenWidth;
-		assert leftMargin + infoPanelPixelsWidth + rightMargin == screenWidth;
-		assert leftMargin + statusPanelPixelsWidth + rightMargin == screenWidth;
+				+ rightMargin == screenPixelsWidth;
+		assert leftMargin + infoPanelPixelsWidth + rightMargin == screenPixelsWidth;
+		assert leftMargin + statusPanelPixelsWidth + rightMargin == screenPixelsWidth;
 
 		assert botMargin + statusPanelPixelsHeight + statusPanelMapMarginHeight
 				+ mapMaximumVisibleVerticalPixels + mapInfoPanelMarginHeight + infoPanelPixelsHeight
-				+ topMargin == screenHeight;
+				+ topMargin == screenPixelsHeight;
 	}
 
 	public Coord getMapPixelsBottomLeft(int mapWidthInCells, int mapHeightInCells) {
@@ -161,7 +157,7 @@ public class SizeManager {
 			} else {
 				final int horizontalCellDiff = visibleHorizontalCellsOfMap - mapWidthInCells;
 				assert 0 < horizontalCellDiff;
-				final int horizontalPixelDiff = horizontalCellDiff * cellWidth;
+				final int horizontalPixelDiff = horizontalCellDiff * cellPixelsWidth;
 				x = getMargin(horizontalPixelDiff, true);
 			}
 		}
@@ -171,11 +167,11 @@ public class SizeManager {
 			final int visibleVerticalCellsOfMap = getVisibleVerticalCellsOfMap(mapHeightInCells);
 			if (visibleVerticalCellsOfMap <= mapHeightInCells) {
 				/* Cannot display the full map or can exactly */
-				y = botMargin + (statusPanelVerticalCells * cellHeight) + statusPanelMapMarginHeight;
+				y = botMargin + (statusPanelVerticalCells * cellPixelsHeight) + statusPanelMapMarginHeight;
 			} else {
 				final int verticalCellDiff = visibleVerticalCellsOfMap - mapHeightInCells;
 				assert 0 < verticalCellDiff;
-				final int verticalPixelDiff = verticalCellDiff * cellHeight;
+				final int verticalPixelDiff = verticalCellDiff * cellPixelsHeight;
 				y = getMargin(verticalPixelDiff, true);
 			}
 		}
@@ -200,7 +196,7 @@ public class SizeManager {
 	}
 
 	public Coord getPixelsCenter() {
-		return Coord.get(screenWidth / 2, screenHeight / 2);
+		return Coord.get(screenPixelsWidth / 2, screenPixelsHeight / 2);
 	}
 
 	/**
@@ -209,15 +205,15 @@ public class SizeManager {
 	 */
 	public boolean acceptsCellSizeOffset(IGame<?> game, boolean plus) {
 		final SizeManager novel = clone(plus);
-		return game.hasFontForCellOfSize(novel.cellHeight);
+		return game.hasFontForCellOfSize(novel.cellPixelsHeight);
 	}
 
 	public SizeManager changeScreenSize(int width, int height) {
-		return new SizeManager(width, height, cellWidth);
+		return new SizeManager(width, height, cellPixelsWidth);
 	}
 
 	public SizeManager changeCellSize(int cellSize) {
-		return new SizeManager(screenWidth, screenHeight, cellSize);
+		return new SizeManager(screenPixelsWidth, screenPixelsHeight, cellSize);
 	}
 
 	/**
@@ -229,13 +225,13 @@ public class SizeManager {
 		 * Pressing 'plus' means the user wants to see less cells, i.e. to
 		 * increase the cell size
 		 */
-		final int off = Utils.isEven(cellWidth) ? 2 : 1;
-		return new SizeManager(screenWidth, screenHeight, cellWidth + (plus ? off : -off));
+		final int off = Utils.isEven(cellPixelsWidth) ? 2 : 1;
+		return new SizeManager(screenPixelsWidth, screenPixelsHeight, cellPixelsWidth + (plus ? off : -off));
 	}
 
 	private void print() {
-		print("Screen width: " + screenWidth + ", screen height: " + screenHeight + ", cellWidth: "
-				+ cellWidth + ", cellHeight: " + cellHeight);
+		print("Screen width: " + screenPixelsWidth + ", screen height: " + screenPixelsHeight
+				+ ", cellWidth: " + cellPixelsWidth + ", cellHeight: " + cellPixelsHeight);
 		print("Horizontal cells: " + horizontalCells + ", vertical cells: " + verticalCells);
 		print("pixelsWidth: " + pixelsWidth + ", pixelsHeight: " + pixelsHeight);
 		print("leftMargin: " + leftMargin + ", rightMargin: " + rightMargin);

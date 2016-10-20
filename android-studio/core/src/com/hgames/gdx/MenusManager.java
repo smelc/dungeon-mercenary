@@ -406,8 +406,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		game.stage.addActor(scrollPane);
 
 		final SizeManager szm = game.getSizeManager();
-		final float maxWidth = szm.cellWidth * (vhcm - 2);
-		final float maxHeight = szm.cellHeight * (getVisibleVerticalCellsOfMap() - 2);
+		final float maxWidth = szm.cellPixelsWidth * (vhcm - 2);
+		final float maxHeight = szm.cellPixelsHeight * (getVisibleVerticalCellsOfMap() - 2);
 
 		bp.layout(maxWidth, maxHeight, false, false);
 
@@ -461,11 +461,11 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 				xpos_ = Math.max(0, center.x - (sp.getWidth() / 2));
 			else if (centerOrLeftOrRight) {
 				/* Left */
-				xpos_ = mbl.x + (borderSize == 0 ? szm.cellWidth : borderSize);
+				xpos_ = mbl.x + (borderSize == 0 ? szm.cellPixelsWidth : borderSize);
 			} else {
 				/* Right */
-				xpos_ = (mbl.x + (getVisibleHorizontalCellsOfMap() * szm.cellWidth))
-						- ((borderSize == 0 ? szm.cellWidth : borderSize) + sp.getWidth());
+				xpos_ = (mbl.x + (getVisibleHorizontalCellsOfMap() * szm.cellPixelsWidth))
+						- ((borderSize == 0 ? szm.cellPixelsWidth : borderSize) + sp.getWidth());
 			}
 			/* Math.max is just a defense */
 			xpos = Math.max(0, xpos_);
@@ -495,7 +495,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 		final int vvcm = getVisibleVerticalCellsOfMap();
 		if (left) {
-			final int maxPixelHeight = (vvcm - 1) * szm.cellHeight;
+			final int maxPixelHeight = (vvcm - 1) * szm.cellPixelsHeight;
 
 			/*
 			 * We want the inventory to be aligned in the map's top left corner
@@ -506,11 +506,11 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			if (ydiff < 0)
 				ydiff = 0;
 			final float yup = ydiff;
-			xpos = mapBottomLeft.x + szm.cellWidth;
+			xpos = mapBottomLeft.x + szm.cellPixelsWidth;
 			ypos = mapBottomLeft.y + yup;
 		} else {
-			final int x = mapBottomLeft.x + ((getVisibleHorizontalCellsOfMap() - 1) * szm.cellWidth);
-			final int y = mapBottomLeft.y + ((vvcm - 1) * szm.cellHeight);
+			final int x = mapBottomLeft.x + ((getVisibleHorizontalCellsOfMap() - 1) * szm.cellPixelsWidth);
+			final int y = mapBottomLeft.y + ((vvcm - 1) * szm.cellPixelsHeight);
 			xpos = x - pixelWidth;
 			/* the same */
 			ypos = y - pixelHeight;

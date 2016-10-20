@@ -126,7 +126,7 @@ public class PermanentInventoryPanel extends Actor {
 
 		setSize(pixelsWidth, pixelsHeight);
 
-		this.font = game.getPanelBuilder().serifFontForCellSize(szm.cellWidth);
+		this.font = game.getPanelBuilder().serifFontForCellSize(szm.cellPixelsWidth);
 
 		this.element = element;
 		this.equippedColor = null;
@@ -145,12 +145,12 @@ public class PermanentInventoryPanel extends Actor {
 			@Override
 			public void clicked(InputEvent event, float x, float y) {
 				final SizeManager szm = PermanentInventoryPanel.this.game.getSizeManager();
-				final int column = MathUtils.floor(x / szm.cellWidth);
+				final int column = MathUtils.floor(x / szm.cellPixelsWidth);
 				if (columns.size() <= column) {
 					Global.log(Tags.INVENTORY, "Seeing a too large column index: " + column, true);
 					return;
 				}
-				int itemIndex = (cellsHeight - (MathUtils.floor(y / szm.cellHeight))) - 1;
+				int itemIndex = (cellsHeight - (MathUtils.floor(y / szm.cellPixelsHeight))) - 1;
 				if (itemIndex < 0) {
 					if (Global.DEBUG)
 						Global.log(Tags.INVENTORY, "Seeing a negative item index: " + itemIndex, true);
@@ -198,11 +198,11 @@ public class PermanentInventoryPanel extends Actor {
 				/* Equality should work (see caller to Game#flyFromInventory) */
 				if (td.itemMatches(item)) {
 					final SizeManager szm = game.getSizeManager();
-					final float resx = x * szm.cellWidth;
+					final float resx = x * szm.cellPixelsWidth;
 					float resy = getHeight();
 					if (showsTitle())
-						resy -= szm.cellHeight;
-					resy -= (szm.cellHeight * y);
+						resy -= szm.cellPixelsHeight;
+					resy -= (szm.cellPixelsHeight * y);
 					return new Vector2(resx, resy);
 				}
 			}
@@ -538,8 +538,8 @@ public class PermanentInventoryPanel extends Actor {
 		final List<ToDraw> column = columns.get(index);
 		final int nbi = column.size();
 		final SizeManager szm = game.getSizeManager();
-		float y = getY() + (pixelsHeight - szm.cellHeight);
-		final float x = getX() + (index * szm.cellWidth);
+		float y = getY() + (pixelsHeight - szm.cellPixelsHeight);
+		final float x = getX() + (index * szm.cellPixelsWidth);
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		for (int i = 0; i < nbi; i++) {
 			final ToDraw toDraw = column.get(i);
@@ -567,7 +567,7 @@ public class PermanentInventoryPanel extends Actor {
 					font.draw(batch, string, x, y);
 				}
 			}
-			y -= szm.cellHeight;
+			y -= szm.cellPixelsHeight;
 			// Useless, the call in clearColumn suffices
 			// pool.free(toDraw);
 		}
@@ -618,8 +618,8 @@ public class PermanentInventoryPanel extends Actor {
 
 		final SizeManager szm = game.getSizeManager();
 		final BitmapFontData data = font.getData();
-		final float xpos = getX() + (szm.cellWidth / 2);
-		final float ypos = getY() + getHeight() - (szm.cellHeight * (showsTitle() ? 2 : 1));
+		final float xpos = getX() + (szm.cellPixelsWidth / 2);
+		final float ypos = getY() + getHeight() - (szm.cellPixelsHeight * (showsTitle() ? 2 : 1));
 
 		List<float[]> growingTodos = null;
 		List<float[]> shrinkingTodos = null;
@@ -656,9 +656,9 @@ public class PermanentInventoryPanel extends Actor {
 							shrinkingTodos = new ArrayList<float[]>();
 						target = shrinkingTodos;
 					}
-					final float curx = xpos + (x * szm.cellWidth)
+					final float curx = xpos + (x * szm.cellPixelsWidth)
 							- (data.getGlyph(td.item.toDraw()).width / 2);
-					final float cury = ypos - (y * szm.cellHeight);
+					final float cury = ypos - (y * szm.cellPixelsHeight);
 					final float[] pos = { curx, cury };
 					target.add(pos);
 					if (toConsume == 1 || toConsume == -1)
@@ -780,7 +780,7 @@ public class PermanentInventoryPanel extends Actor {
 			this.whiterColor = this.baseColor.cpy().mul(2f);
 			this.positions = positions;
 
-			final float small = szm.cellWidth * 0.8f;
+			final float small = szm.cellPixelsWidth * 0.8f;
 			final float big = small * 2f;
 
 			this.initialSize = grow ? small : big;

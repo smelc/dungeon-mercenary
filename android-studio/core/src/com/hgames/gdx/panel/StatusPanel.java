@@ -83,9 +83,9 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		this.cellsWidth = szm.statusPanelHorizontalCells;
 		this.cellsHeight = szm.statusPanelVerticalCells;
 
-		setSize(cellsWidth * szm.cellWidth, cellsHeight * szm.cellHeight);
+		setSize(cellsWidth * szm.cellPixelsWidth, cellsHeight * szm.cellPixelsHeight);
 
-		this.font = game.getPanelBuilder().serifFontForCellSize(szm.cellWidth);
+		this.font = game.getPanelBuilder().serifFontForCellSize(szm.cellPixelsWidth);
 
 		final Pixmap tmp = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
 		tmp.setColor(Color.WHITE);
@@ -118,7 +118,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		if (width == 0)
 			/* Defense */
 			return;
-		final int cellHeight = game.getSizeManager().cellHeight;
+		final int cellHeight = game.getSizeManager().cellPixelsHeight;
 		float y = getStartingY();
 		final float x = getX();
 		putHealthBar(batch, player, x, y, width);
@@ -241,7 +241,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			List<? extends InRightPartElement> monsters, int start, int end) {
 		assert start <= end;
 		final SizeManager szm = game.getSizeManager();
-		final int cellHeight = szm.cellHeight;
+		final int cellHeight = szm.cellPixelsHeight;
 		float y = getStartingY();
 		for (int i = start; i < end && 0 <= y; i++, y -= cellHeight) {
 			final InRightPartElement next = monsters.get(i);
@@ -256,15 +256,15 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	}
 
 	private float getStartingY() {
-		return getY() + getHeight() - game.getSizeManager().cellHeight;
+		return getY() + getHeight() - game.getSizeManager().cellPixelsHeight;
 	}
 
 	private int getMinimumColumnWidth() {
-		return game.getSizeManager().cellWidth * 3;
+		return game.getSizeManager().cellPixelsWidth * 3;
 	}
 
 	private int getMarginBetweenParts() {
-		return Math.max(getMarginBetweenColumns() * 2, game.getSizeManager().cellWidth / 2);
+		return Math.max(getMarginBetweenColumns() * 2, game.getSizeManager().cellPixelsWidth / 2);
 	}
 
 	private int getMarginBetweenColumns() {
@@ -431,7 +431,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		final HColorCenter<Color> hcc = game.getColorCenter();
 
-		final int cellHeight = game.getSizeManager().cellHeight;
+		final int cellHeight = game.getSizeManager().cellPixelsHeight;
 		drawRectangle(batch, hcc.getBlack(), x, y, width, cellHeight);
 
 		final IMessages messages = game.getGlobal().messages;
@@ -452,7 +452,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		/* Paint the background */
 		drawRectangle(batch, bg == null ? game.getColorCenter().getBlack() : bg, x, y, width,
-				game.getSizeManager().cellHeight);
+				game.getSizeManager().cellPixelsHeight);
 
 		drawText(batch, x, y, width, display, Align.left);
 	}
@@ -513,7 +513,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final SizeManager szm = game.getSizeManager();
 
 		/* foreground color (left) */
-		drawRectangle(batch, fg, x, y, width, szm.cellHeight);
+		drawRectangle(batch, fg, x, y, width, szm.cellPixelsHeight);
 
 		assert current <= full;
 
@@ -523,7 +523,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			assert fgEnd <= width;
 			if (fgEnd < width) {
 				/* Background (right) */
-				drawRectangle(batch, bg, x + fgEnd + 1, y, width - fgEnd, szm.cellHeight);
+				drawRectangle(batch, bg, x + fgEnd + 1, y, width - fgEnd, szm.cellPixelsHeight);
 			}
 		}
 	}
@@ -541,7 +541,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 */
 	private void drawText(Batch batch, float x, float y, float width, IColoredString<Color> string,
 			int align) {
-		final int cellHeight = game.getSizeManager().cellHeight;
+		final int cellHeight = game.getSizeManager().cellPixelsHeight;
 		final GlyphLayout glyph = Pools.obtain(GlyphLayout.class);
 		final String toDisplay = string.presentWithMarkup(markup);
 		glyph.setText(font, toDisplay, 0, toDisplay.length(), game.getColorCenter().getWhite(), width, align,

@@ -26,14 +26,14 @@ public abstract class ConcreteTextAndChoicesPanel extends HTextAndChoicesPanel<C
 		final SizeManager szm = game.getSizeManager();
 
 		this.borderColor = hcc.getActionPanelBorderColor();
-		this.borderSize = szm.cellWidth / 4;
+		this.borderSize = szm.cellPixelsWidth / 4;
 
 		this.buttonsHelper.shortcutCharacterColor = hcc.getShortcutColor();
 		this.buttonsHelper.focusColor = hcc.getFocusColor();
 		this.buttonsHelper.focusIndex = getDefaultFocusIndex();
 
-		ConcreteTextPanel.installScrollPaneStyle(game.gameScreen.getAssetManager(), scrollPane, szm.cellWidth,
-				szm.cellHeight);
+		ConcreteTextPanel.installScrollPaneStyle(game.gameScreen.getAssetManager(), scrollPane, szm.cellPixelsWidth,
+				szm.cellPixelsHeight);
 	}
 
 	public void init(SizeManager szm, boolean stretchVertically, List<? extends IColoredString<Color>> text,

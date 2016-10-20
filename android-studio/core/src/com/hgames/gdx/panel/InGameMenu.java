@@ -39,12 +39,12 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 
 		this.bgColor = getBackgroundColor(hcc);
 		this.borderColor = getBorderColor(hcc);
-		this.borderSize = szm.cellWidth / 4;
+		this.borderSize = szm.cellPixelsWidth / 4;
 		this.shortcutCharacterColor = hcc.getShortcutColor();
 		this.focusColor = hcc.getFocusColor();
 
 		final HAssetManager assetManager = game.gameScreen.getAssetManager();
-		ConcreteTextPanel.installScrollPaneStyle(assetManager, scrollPane, szm.cellWidth, szm.cellHeight);
+		ConcreteTextPanel.installScrollPaneStyle(assetManager, scrollPane, szm.cellPixelsWidth, szm.cellPixelsHeight);
 
 		/*
 		 * So that we can bind 'cancel' to it. It gets removed when computing

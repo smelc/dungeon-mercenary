@@ -60,7 +60,7 @@ public class GameGestureListener extends GestureAdapter {
 
 		Gdx.app.log(SquidTags.LAYOUT, "Cell size before zoom: " + cellSizeInitially);
 
-		final int cellSizeNow = game.getSizeManager().cellHeight;
+		final int cellSizeNow = game.getSizeManager().cellPixelsHeight;
 
 		Gdx.app.log(SquidTags.LAYOUT, "Cell size now: " + cellSizeNow);
 
@@ -114,7 +114,7 @@ public class GameGestureListener extends GestureAdapter {
 		// + panSession.deltay);
 
 		/* Using a third of the cell size, to allow a larger pan amplitude */
-		final int cellSize = szm.cellHeight / 3;
+		final int cellSize = szm.cellPixelsHeight / 3;
 
 		final int xoffset;
 		{
@@ -203,7 +203,7 @@ public class GameGestureListener extends GestureAdapter {
 			if (this.initialDistance != initialDistance) {
 				/* Really init */
 				this.initialDistance = initialDistance;
-				this.cellSizeInitially = game.getSizeManager().cellHeight;
+				this.cellSizeInitially = game.getSizeManager().cellPixelsHeight;
 				this.initialMsTime = System.currentTimeMillis();
 			}
 		}
