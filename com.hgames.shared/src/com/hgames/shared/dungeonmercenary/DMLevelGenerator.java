@@ -110,7 +110,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	private boolean isSolidbridge(int depth) {
-		return true;
+		return depth == 1;
 		// return depth == 5 && goblinBridgeAtDepth5;
 	}
 
@@ -158,7 +158,7 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public double getTorchesRadius() {
-		return 12;
+		return 3;
 	}
 
 	@Override

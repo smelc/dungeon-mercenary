@@ -150,7 +150,8 @@ public final class MoveResolutioner<T> {
 					if (!put)
 						/* Should not happen, coz checked in changeLevel0 */
 						throw new IllegalStateException("Cannot place player: " + element + " in new level.");
-					element.setHealth(element.getHealth() - FALL_DAMAGES);
+					if (crash)
+						element.setHealth(element.getHealth() - FALL_DAMAGES);
 					game.writeInInfoPanel(
 							game.global.messages.depth(novel.depth, game.extras.getScore(), crash,
 									element.isDead()),
@@ -183,6 +184,7 @@ public final class MoveResolutioner<T> {
 			final boolean put = dest.addAnimateElementAtOrFallback(element, down ? dest.start : dest.exit,
 					global.detailRNG, alts, false);
 			if (put) {
+				/* FIXME CH use 'crash' */
 				assert element.getLevel() == dest;
 				/*
 				 * Cannot use 'element's location, that has been changed by
