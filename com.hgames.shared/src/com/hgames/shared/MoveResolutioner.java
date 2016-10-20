@@ -1,6 +1,7 @@
 package com.hgames.shared;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -129,18 +130,12 @@ public final class MoveResolutioner<T> {
 	 *            location where it is initially tried to be added.
 	 * @throws PlayerChangeLevelException
 	 */
-	TryMoveResult changeLevel_(final IAnimate element, final boolean down, /* @Nullable */ Coord where,
-			final boolean crash, int radiusFallback) throws PlayerChangeLevelException {
+	TryMoveResult changeLevel_(final IAnimate element, final boolean down, final /* @Nullable */ Coord where,
+			final boolean crash, final int radiusFallback) throws PlayerChangeLevelException {
 		final Global global = game.getGlobal();
 		final boolean player = element.isPlayer();
 		/* Location in current level */
 		final Coord c = element.toCoord();
-		final List<Coord> alts;
-		final Coord center = where == null ? c : where;
-		if (radiusFallback <= 0)
-			alts = Directions.neighbors(center, player ? Direction.CARDINALS : Direction.OUTWARDS, null);
-		else
-			alts = DungeonUtility.circle(center.x, center.y, radiusFallback, null);
 		if (player) {
 			final Level<?> novel = changeLevel(down, element);
 			/* This call updates element's position */
@@ -148,6 +143,8 @@ public final class MoveResolutioner<T> {
 			final Runnable r = new Runnable() {
 				@Override
 				public void run() {
+					final List<Coord> alts = alternativePlacementCells(element, novel, where, radiusFallback,
+							down);
 					final boolean put = novel.addAnimateElementAtOrFallback(element,
 							down ? novel.start : novel.exit, global.detailRNG, alts, false);
 					if (!put)
@@ -182,6 +179,7 @@ public final class MoveResolutioner<T> {
 						"Unexpected state: monster " + element + " is trying to get to an uncreated level!");
 				return TryMoveResult.NOT_CONSUMED;
 			}
+			final List<Coord> alts = alternativePlacementCells(element, dest, where, radiusFallback, down);
 			final boolean put = dest.addAnimateElementAtOrFallback(element, down ? dest.start : dest.exit,
 					global.detailRNG, alts, false);
 			if (put) {
@@ -537,6 +535,32 @@ public final class MoveResolutioner<T> {
 					"Could not place " + diff + " (previously fallen) barrel" + (diff == 1 ? "" : "s")
 							+ " after generating the level. About to forget " + (diff == 1 ? "it" : "them")
 							+ " forever");
+		}
+	}
+
+	/**
+	 * @param animate
+	 * @param destination
+	 * @param where
+	 *            Where to place {@code animate}, or {@code null} to use
+	 *            {@code destination}'s stair.
+	 * @param radiusFallback
+	 *            How ot build the fallback.
+	 * @param downOrUp
+	 *            Whether {@code animate} is going down or up.
+	 * @return The cells where to place {@code animate} if it cannot be placed.
+	 */
+	private static List<Coord> alternativePlacementCells(IAnimate animate, Level<?> destination, Coord where,
+			int radiusFallback, boolean downOrUp) {
+		final Coord center = where == null ? (downOrUp ? destination.start : destination.exit) : where;
+		assert center != null;
+		if (radiusFallback <= 0)
+			return Directions.neighbors(center, animate.isPlayer() ? Direction.CARDINALS : Direction.OUTWARDS,
+					null);
+		else {
+			final List<Coord> circle = DungeonUtility.circle(center.x, center.y, radiusFallback, null);
+			Collections.sort(circle, Coords.comparatorForDistanceFrom(center, true));
+			return circle;
 		}
 	}
 
