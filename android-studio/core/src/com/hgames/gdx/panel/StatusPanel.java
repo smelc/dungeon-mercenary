@@ -72,6 +72,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	protected /* @Nullable */ List<? extends InRightPartElement> rightPart;
 
+	private InputListener currentIP;
+
 	private final GDXMarkup markup = new GDXMarkup();
 
 	public StatusPanel(GDXGame game, IAnimate player) {
@@ -191,8 +193,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 *            The {@link MapInputListener} in use.
 	 */
 	public void setMapListener(final MapInputListener mil) {
-		addListener(new InputListener() {
+		if (currentIP != null)
+			removeListener(currentIP);
 
+		currentIP = new InputListener() {
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
 				/* We wanna receive touchUp */
@@ -215,7 +219,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 					return;
 				mil.touchUpFromTheOutside(screenXPos, screenYPos, event, gdxx, gdxy, pointer, button);
 			}
-		});
+		};
+		addListener(currentIP);
 	}
 
 	/**

@@ -1,6 +1,7 @@
 package com.hgames.shared;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -42,7 +43,6 @@ import com.hgames.shared.move.BumpInanimateMoveResolution;
 import com.hgames.shared.move.CanGoMoveResolution;
 import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.move.MoveOption;
-import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.ITextMapInAssetsLoader;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.player.IWinOrLose;
@@ -55,6 +55,7 @@ import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.Team;
 
+import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.panel.ISquidPanel;
 import squidpony.squidgrid.Direction;
@@ -87,8 +88,6 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	protected final AchievementsAndHighScoresCenter ac;
 
 	protected MapPanels<T> map;
-
-	protected IStatusPanel statusPanel;
 
 	/** Members of this list can be {@link IAnimate#isDead() dead}. */
 	protected final List<IAnimate> players = new ArrayList<IAnimate>();
@@ -648,6 +647,15 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		assert hasVisibleMapSize(current, layers.fow);
 		assert hasVisibleMapSize(current, layers.symColors);
 
+		final int w = layers.getNumberOfHorizontalVisibleCells();
+		final int h = layers.getNumberOfVerticalVisibleCells();
+
+		if (map.fg.gridWidth() != w || map.fg.gridHeight() != h) {
+			Global.infoLog(SquidTags.LAYOUT, "Map panels need reallocating, because size of level changed.");
+			buildPanels(w, h, false);
+			buildGDXActors(false);
+		}
+
 		/* Foreground map */
 		map.fg.put(layers.symbols, layers.symColors);
 
@@ -838,11 +846,11 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		return depthToLevel.get(depth);
 	}
 
-	protected void putRightPartInStatusPanel(IAnimate player) {
+	protected List<InRightPartElement> getToPutInStatusPanelRightPart(IAnimate player) {
 		@SuppressWarnings("unchecked")
 		final Level<T> current = (Level<T>) player.getLevel();
 		if (current == null)
-			return;
+			return Collections.emptyList();
 
 		final List<InRightPartElement> list = extras.getStatusRightBuffer();
 		final IMapCell[][] map = current.grid.map;
@@ -920,7 +928,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			}
 			throw Utils.newUnmatchedISE(sge.getMapCellKind());
 		}
-		statusPanel.putRightPart(list);
+		return list;
 	}
 
 	/**
@@ -966,6 +974,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	 */
 	public abstract void putStatusPanel(IAnimate player, boolean playerPart, boolean monstersPart);
 
+	protected abstract void buildGDXActors(boolean nonMapPanels);
+
 	/**
 	 * This method is called during construction
 	 */
@@ -978,23 +988,23 @@ public abstract class Game<T> extends SkeletalGame<T> {
 
 	protected abstract void buildPermanentInventoryPanel();
 
-	protected abstract IStatusPanel buildStatusPanel(int width, int height);
+	protected abstract void buildStatusPanel(int width, int height);
 
 	protected abstract IEvent buildPlayerTurnEvent(IAnimate player);
 
 	protected abstract T[][] buildFreshColorArray(int width, int height);
 
-	protected void buildAllPanels(int levelWidth, int levelHeight) {
+	protected void buildPanels(int levelWidth, int levelHeight, boolean nonMapPanels) {
 		this.map = new Game.MapPanels<T>(buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.BG),
 				buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.FG),
 				buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.LIGHTS_UNDER_FOW),
 				buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.FOW),
 				buildMapPanel(levelWidth, levelHeight, MapPanels.Kind.LIGHTS));
-		buildInfoPanel();
-		this.statusPanel = buildStatusPanel(sizeManager.statusPanelHorizontalCells,
-				sizeManager.statusPanelVerticalCells);
-		statusPanel.putPlayerPart();
-		buildPermanentInventoryPanel();
+		if (nonMapPanels) {
+			buildInfoPanel();
+			buildStatusPanel(sizeManager.statusPanelHorizontalCells, sizeManager.statusPanelVerticalCells);
+			buildPermanentInventoryPanel();
+		}
 	}
 
 	protected Layers<T> buildFreshLayers(int levelWidth, int levelHeight) {

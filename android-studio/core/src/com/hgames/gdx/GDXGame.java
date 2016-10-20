@@ -53,7 +53,6 @@ import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelUtils;
 import com.hgames.shared.move.MoveOption;
-import com.hgames.shared.panel.IStatusPanel;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.HPropertiesKeys;
 import com.hgames.shared.persistent.IPlatformHandler;
@@ -102,7 +101,6 @@ public final class GDXGame extends Game<Color> {
 
 	Group mapGroup;
 
-	@SuppressWarnings("hiding")
 	protected/* @Nullable */StatusPanel statusPanel;
 
 	protected /* @Nullable */PermanentInventoryPanel inventoryPanel;
@@ -141,7 +139,7 @@ public final class GDXGame extends Game<Color> {
 	 * @param save
 	 *            Whether the game was loaded.
 	 */
-	public void go(boolean save) {
+	public void go(boolean save, boolean buildNonMapPanels) {
 		final Level<Color> current = getCurrentLevel();
 		if (current == null) {
 			Global.errLog(SquidTags.LAYOUT,
@@ -149,11 +147,11 @@ public final class GDXGame extends Game<Color> {
 			return;
 		}
 
-		buildAllPanels(current.width, current.height);
+		buildPanels(current.width, current.height, buildNonMapPanels);
 
 		putMapsForPlayers(true);
 
-		initLayout();
+		buildGDXActors(buildNonMapPanels);
 
 		/* This call requires the players to be created */
 		final int nbp = players.size();
@@ -168,7 +166,7 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public void putMapsForPlayers(boolean fow, boolean perlin) {
 		/*
-		 * Incude dead players, useful when player just got killed, and map is
+		 * Include dead players, useful when player just got killed, and map is
 		 * updated after monster turn.
 		 */
 		for (IAnimate player : getPlayers(false)) {
@@ -663,7 +661,7 @@ public final class GDXGame extends Game<Color> {
 		for (Level<Color> scheduled : toSchedule)
 			scheduled.setLayers(buildFreshLayers(scheduled.width, scheduled.height));
 
-		go(false);
+		go(false, false);
 
 		Global.infoLog(SquidTags.LAYOUT, "New cell size: " + sizeManager.cellPixelsHeight);
 	}
@@ -784,6 +782,73 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
+	protected void buildGDXActors(boolean nonMapPanels) {
+		if (mapGroup != null && stage != null)
+			stage.getActors().removeValue(mapGroup, true);
+
+		final MapInputListener mip;
+		{
+			mapGroup = new Group();
+
+			final Coord mpl = getMapPixelsBottomLeft();
+			final int mx, my;
+			if (mpl == null) {
+				Global.errLog(SquidTags.LAYOUT,
+						"Using a default position for the map as I cannot determine it correctly.");
+				mx = sizeManager.leftMargin;
+				my = sizeManager.statusPanelVerticalCells * sizeManager.cellPixelsHeight;
+			} else {
+				mx = mpl.x;
+				my = mpl.y;
+			}
+			if (Global.DEBUG)
+				Global.infoLog(SquidTags.LAYOUT, "Setting mapGroup at " + mx + "," + my);
+			mapGroup.setPosition(mx, my);
+
+			mapGroup.addActorAt(0, mapBGPanel);
+			mapGroup.addActorAt(1, mapFGPanel);
+			mapGroup.addActorAt(2, mapLightsPanelUnderFow);
+			mapGroup.addActorAt(3, mapFowPanel);
+			mapGroup.addActorAt(4, mapLightsPanel);
+
+			mip = new MapInputListener(this);
+			mapGroup.addListener(mip);
+
+			stage.addActor(mapGroup);
+		}
+
+		if (nonMapPanels) {
+			final Coord statusPanelBottomLeft = sizeManager.getStatusPanelBottomLeft();
+			statusPanel.setPosition(statusPanelBottomLeft.x, statusPanelBottomLeft.y);
+
+			stage.addActor(statusPanel);
+		}
+		statusPanel.setMapListener(mip);
+
+		if (nonMapPanels) {
+			inventoryPanel.setPosition(sizeManager.inventoryPanelBotLeftX,
+					sizeManager.inventoryPanelBotLeftY);
+			stage.addActor(inventoryPanel);
+		}
+
+		if (nonMapPanels) {
+			/*
+			 * Done last, to be consistent with toggleThrowMode; even if it
+			 * should not matter
+			 */
+			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
+			infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
+
+			stage.addActor(infoPanel);
+		}
+		infoPanel.setMapListener(mip);
+
+		requestRendering();
+
+		postProcessSquidPanels();
+	}
+
+	@Override
 	protected ISquidPanel<Color> buildMapPanel(MapPanels.Kind kind, int width, int height) {
 		final SquidPanel sp = buildSquidPanel(width, height, getAlreadyAllocatedTCF());
 		switch (kind) {
@@ -823,9 +888,8 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	protected IStatusPanel buildStatusPanel(int width, int height) {
+	protected void buildStatusPanel(int width, int height) {
 		statusPanel = new StatusPanel(this, getPlayers(false).get(0));
-		return statusPanel;
 	}
 
 	@Override
@@ -1013,7 +1077,7 @@ public final class GDXGame extends Game<Color> {
 		if (playerPart)
 			statusPanel.putPlayerPart();
 		if (monstersPart)
-			putRightPartInStatusPanel(player);
+			statusPanel.putRightPart(getToPutInStatusPanelRightPart(player));
 	}
 
 	private boolean hasActiveAnimations() {
@@ -1028,76 +1092,11 @@ public final class GDXGame extends Game<Color> {
 		return false;
 	}
 
-	private void initLayout() {
-		final MapInputListener mip;
-		{
-			mapGroup = new Group();
-
-			final Coord mpl = getMapPixelsBottomLeft();
-			final int mx, my;
-			if (mpl == null) {
-				Global.errLog(SquidTags.LAYOUT,
-						"Using a default position for the map as I cannot determine it correctly.");
-				mx = sizeManager.leftMargin;
-				my = sizeManager.statusPanelVerticalCells * sizeManager.cellPixelsHeight;
-			} else {
-				mx = mpl.x;
-				my = mpl.y;
-			}
-			if (Global.DEBUG)
-				Global.infoLog(SquidTags.LAYOUT, "Setting mapGroup at " + mx + "," + my);
-			mapGroup.setPosition(mx, my);
-
-			mapGroup.addActorAt(0, mapBGPanel);
-			mapGroup.addActorAt(1, mapFGPanel);
-			mapGroup.addActorAt(2, mapLightsPanelUnderFow);
-			mapGroup.addActorAt(3, mapFowPanel);
-			mapGroup.addActorAt(4, mapLightsPanel);
-
-			mip = new MapInputListener(this);
-			mapGroup.addListener(mip);
-
-			stage.addActor(mapGroup);
-		}
-
-		{
-			final Coord statusPanelBottomLeft = sizeManager.getStatusPanelBottomLeft();
-			statusPanel.setPosition(statusPanelBottomLeft.x, statusPanelBottomLeft.y);
-
-			statusPanel.setMapListener(mip);
-
-			stage.addActor(statusPanel);
-		}
-
-		{
-			inventoryPanel.setPosition(sizeManager.inventoryPanelBotLeftX,
-					sizeManager.inventoryPanelBotLeftY);
-			stage.addActor(inventoryPanel);
-		}
-
-		{
-			/*
-			 * Done last, to be consistent with toggleThrowMode; even if it
-			 * should not matter
-			 */
-			Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
-			infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
-
-			infoPanel.setMapListener(mip);
-
-			stage.addActor(infoPanel);
-		}
-
-		requestRendering();
-
-		postProcessPanels();
-	}
-
-	private void postProcessPanels() {
+	private void postProcessSquidPanels() {
 		for (IAnimate player : getPlayers(true)) {
 			if (player.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM)) {
 				setColorFilter(ColorFilterKind.MONOCHROMATIC);
-				break;
+				return;
 			}
 		}
 	}

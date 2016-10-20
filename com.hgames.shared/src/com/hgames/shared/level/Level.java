@@ -1787,8 +1787,6 @@ public final class Level<T> implements Serializable {
 	 * @return The FOV of the union of members of {@code elements}.
 	 */
 	protected double[][] fovOf(List<? extends IAnimate> elements) {
-		final int width = rawMap.length;
-		final int height = width == 0 ? 0 : rawMap[0].length;
 		double[][] result = null;
 
 		/*
@@ -1798,6 +1796,9 @@ public final class Level<T> implements Serializable {
 		final int nbe = elements.size();
 		for (int i = 0; i < nbe; i++) {
 			final IAnimate player = elements.get(i);
+			if (player.getLevel() != this)
+				/* Not in this level */
+				continue;
 			final int px = player.getX();
 			final int py = player.getY();
 			final double sightDistance = player.getRace().getSightDistance();
@@ -2351,19 +2352,17 @@ public final class Level<T> implements Serializable {
 		}
 
 		/**
-		 * @return The number of cells, horizontally. This is the whole map's
-		 *         width; not the viewport one.
+		 * @return The number of visible cells horizontally.
 		 */
 		public int getNumberOfHorizontalVisibleCells() {
 			return bgColors.length;
 		}
 
 		/**
-		 * @return The number of cells, vertically. This is the whole map's
-		 *         height; not the viewport one.
+		 * @return The number of visible cells vertically.
 		 */
 		public int getNumberOfVerticalVisibleCells() {
-			return bgColors[0].length;
+			return bgColors.length == 0 ? 0 : bgColors[0].length;
 		}
 
 		@Override
