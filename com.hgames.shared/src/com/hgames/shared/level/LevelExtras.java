@@ -30,4 +30,20 @@ public class LevelExtras<T> implements Serializable {
 		return blockersBuf;
 	}
 
+//	/**
+//	 * @param l
+//	 * @return true if {@code l} is of the form NONE+; OTHER
+//	 */
+//	boolean isNonePlusOther(ArrayList<MoveBlocker> l) {
+//		final int sz = l.size();
+//		if (sz <= 1)
+//			return false;
+//		else {
+//			boolean inOther = true;
+//			for (int i = 0; i < sz; i++) {
+//				final MoveBlocker mb = l.get(i);
+//			}
+//		}
+//	}
+
 }

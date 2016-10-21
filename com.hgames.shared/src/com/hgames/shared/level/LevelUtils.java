@@ -136,6 +136,7 @@ public class LevelUtils {
 			case GRASS:
 			case CHASM_NEIGHBOR:
 				return true;
+			case BENCH:
 			case GRAVAS:
 			case LAVA:
 			case MUD:

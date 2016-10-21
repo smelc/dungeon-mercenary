@@ -1100,6 +1100,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String movingPastThisBenchIsSlow() {
+		return "Moving past this bench is slow.";
+	}
+
+	@Override
 	public String someoneSteppedOnGrass(int level) {
 		if (level == 0)
 			return "Did someone step on this patch of grass earlier?";

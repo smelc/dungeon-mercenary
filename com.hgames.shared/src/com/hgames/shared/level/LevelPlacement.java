@@ -425,6 +425,7 @@ public class LevelPlacement {
 			final FloorTerrain terrain = f.getLiquidOrPlant();
 			if (terrain != null) {
 				switch (terrain.kind) {
+				case BENCH:
 				case CHASM_NEIGHBOR:
 				case GRAVAS:
 				case LAVA:
@@ -784,6 +785,7 @@ public class LevelPlacement {
 		if (lop == null)
 			return true;
 		switch (lop.kind) {
+		case BENCH:
 		case CHASM_NEIGHBOR:
 		case GRASS:
 		case GRAVAS:
@@ -923,6 +925,7 @@ public class LevelPlacement {
 		case GRASS:
 		case GRAVAS:
 			return true;
+		case BENCH:
 		case LAVA:
 		case CHASM_NEIGHBOR:
 		case MUD:
@@ -991,6 +994,7 @@ public class LevelPlacement {
 				case SHALLOW_WATER:
 				case DEEP_WATER:
 					return false;
+				case BENCH:
 				case CHASM_NEIGHBOR:
 				case GRASS:
 				case GRAVAS:
@@ -1523,6 +1527,7 @@ public class LevelPlacement {
 		if (lop == null)
 			return true;
 		switch (lop.kind) {
+		case BENCH:
 		case GRASS:
 		case GRAVAS:
 		case CHASM_NEIGHBOR:
@@ -1698,7 +1703,7 @@ public class LevelPlacement {
 			return;
 		final int bound = gravas.size();
 		int dones = 0;
-		for (int i = 0; i < bound; i++) {
+		nextCoord: for (int i = 0; i < bound; i++) {
 			final Coord c = gravas.get(i);
 			if (c == null) {
 				Global.errLog(Tags.CUSTOM_MAP, "Skipping null grava coord.");
@@ -1721,6 +1726,20 @@ public class LevelPlacement {
 					Global.infoLog(Tags.CUSTOM_MAP,
 							"Not replacing lop: " + lop + " by grava. This is unexpected.");
 					continue;
+				}
+				for (FloorAttribute fa : FloorAttribute.values()) {
+					switch (fa) {
+					case BARREL:
+					case ITEM:
+					case ON_FIRE:
+					case TRAP:
+						continue;
+					case DOOR:
+						if (floor.hasAttribute(fa)) {
+							Global.infoLog(Tags.CUSTOM_MAP, "Not placing grava on door. This is unexpected.");
+							continue nextCoord;
+						}
+					}
 				}
 				floor.setStackTerrain(FloorTerrain.GRAVAS);
 				dones++;
@@ -1747,7 +1766,7 @@ public class LevelPlacement {
 				continue;
 			}
 			if (!DungeonUtility.inLevel(level.rawMap, c)) {
-				Global.errLog(Tags.CUSTOM_MAP, "Skipping bookshelf grava: " + c);
+				Global.errLog(Tags.CUSTOM_MAP, "Skipping oob bookshelf : " + c);
 				continue;
 			}
 			final IMapCell mc = level.grid.map[c.x][c.y];
@@ -1781,7 +1800,65 @@ public class LevelPlacement {
 		}
 		if (dones != bound)
 			Global.infoLog(Tags.CUSTOM_MAP,
-					"Could not honor placement of " + bound + ". Placed " + dones + ".");
+					"Could not honor placement of " + bound + " bookshelfs. Placed " + dones + ".");
+	}
+
+	void placeBenchs() {
+		if (instructions == null)
+			return;
+		final List<Coord> benchs = instructions.getBenchs();
+		if (benchs == null)
+			return;
+		int dones = 0;
+		final int bound = benchs.size();
+		nextCoord: for (int i = 0; i < bound; i++) {
+			final Coord c = benchs.get(i);
+			if (c == null) {
+				Global.errLog(Tags.CUSTOM_MAP, "Skipping null bench coord.");
+				continue;
+			}
+			if (!DungeonUtility.inLevel(level.rawMap, c)) {
+				Global.errLog(Tags.CUSTOM_MAP, "Skipping oob bench: " + c);
+				continue;
+			}
+			final IMapCell mc = level.grid.map[c.x][c.y];
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				Global.errLog(Tags.CUSTOM_MAP, "Skipping bookshelf on " + mc.getMapCellKind());
+				continue;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				final FloorTerrain lop = floor.getLiquidOrPlant();
+				if (lop != null) {
+					Global.infoLog(Tags.CUSTOM_MAP,
+							"Not replacing lop: " + lop + " by bench. This is unexpected.");
+					continue;
+				}
+				for (FloorAttribute fa : FloorAttribute.values()) {
+					switch (fa) {
+					case ITEM:
+						continue;
+					case TRAP:
+					case ON_FIRE:
+					case BARREL:
+					case DOOR:
+						if (floor.hasAttribute(fa)) {
+							Global.infoLog(Tags.CUSTOM_MAP,
+									"Not placing grava on floor with " + fa + ". This is unexpected.");
+							continue nextCoord;
+						}
+					}
+				}
+				floor.setStackTerrain(FloorTerrain.BENCH);
+				dones++;
+				continue;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+		if (dones != bound)
+			Global.infoLog(Tags.CUSTOM_MAP,
+					"Could not honor placement of " + bound + " benchs. Placed " + dones + ".");
 	}
 
 	static boolean disjointGroups(Set<IAnimate> monsters) {

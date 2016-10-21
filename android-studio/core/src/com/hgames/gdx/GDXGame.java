@@ -595,7 +595,7 @@ public final class GDXGame extends Game<Color> {
 		/* Change size */
 		final SizeManager novel = sizeManager.clone(offset);
 
-		handleDisplayChange(novel);
+		handleWindowOrCellResize(novel);
 
 		/* Rewrite preferences */
 		{
@@ -613,17 +613,17 @@ public final class GDXGame extends Game<Color> {
 	 *            A valid size.
 	 */
 	public void handleCellSize(int cellSize) {
-		handleDisplayChange(sizeManager.changeCellSize(cellSize));
+		handleWindowOrCellResize(sizeManager.changeCellSize(cellSize));
 	}
 
 	public void handleResize(int width, int height) {
 		/* Required, otherwise margins get screwed up when resizing O_o */
 		renderer.dispose();
 		renderer = null;
-		handleDisplayChange(sizeManager.changeScreenSize(width, height));
+		handleWindowOrCellResize(sizeManager.changeScreenSize(width, height));
 	}
 
-	private void handleDisplayChange(SizeManager novel) {
+	private void handleWindowOrCellResize(SizeManager novel) {
 		/* To repaint everything black */
 		requestRendering();
 
@@ -661,7 +661,7 @@ public final class GDXGame extends Game<Color> {
 		for (Level<Color> scheduled : toSchedule)
 			scheduled.setLayers(buildFreshLayers(scheduled.width, scheduled.height));
 
-		go(false, false);
+		go(false, true);
 
 		Global.infoLog(SquidTags.LAYOUT, "New cell size: " + sizeManager.cellPixelsHeight);
 	}
@@ -933,8 +933,7 @@ public final class GDXGame extends Game<Color> {
 
 	@Override
 	protected void flyToInventory(Level<?> current, Coord src, Item item) {
-		/* else should not happen */
-		if (current == null || stage == null)
+		if (current == null || stage == null || inventoryPanel == null)
 			/* Should not happen */
 			return;
 

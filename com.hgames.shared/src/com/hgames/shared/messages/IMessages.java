@@ -346,6 +346,8 @@ public interface IMessages {
 
 	public String youPullOrPushTheBarrels(boolean pullOrPush, int nbBarrels);
 
+	public String movingPastThisBenchIsSlow();
+
 	/**
 	 * @param level
 	 *            A level in-between {@code 0} (inclusive) and {@code 2}

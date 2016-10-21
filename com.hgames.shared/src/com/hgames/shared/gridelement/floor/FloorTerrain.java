@@ -29,6 +29,8 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 	 */
 	public final int i;
 
+	public static final FloorTerrain BENCH = new FloorTerrain(Kind.BENCH, 0);
+
 	public static final FloorTerrain CHASM_NEIGHBOR = new FloorTerrain(Kind.CHASM_NEIGHBOR, 0);
 
 	public static final FloorTerrain[] GRASSES;
@@ -71,10 +73,14 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 	 * @author smelC
 	 */
 	public static enum Kind {
+		/** Benchs */
+		@SuppressWarnings("hiding") BENCH,
 		/** Neighbor of {@link com.hgames.shared.gridelement.IMapCell.Chasm}. */
 		@SuppressWarnings("hiding") CHASM_NEIGHBOR,
 		/** Grass */
-		GRASS, @SuppressWarnings("hiding") GRAVAS,
+		GRASS, 
+		/** Gravas */
+		@SuppressWarnings("hiding") GRAVAS,
 		/** Lava */
 		LAVA,
 		/** Lava */

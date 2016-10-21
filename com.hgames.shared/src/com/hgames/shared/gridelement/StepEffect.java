@@ -76,13 +76,12 @@ public class StepEffect implements Serializable {
 		final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 		{
 			final Coord cnow = ae.toCoord();
-			if (player) {
-				final IMapCell.ChasmOrFloor now = (IMapCell.ChasmOrFloor) map[cnow.x][cnow.y];
-				final FloorTerrain nlop = now.getLiquidOrPlant();
-				onShallowWaterBefore = nlop != null && nlop.kind == Kind.SHALLOW_WATER;
-				onWaterBefore = nlop != null && nlop.kind == Kind.DEEP_WATER;
-				onRedCarpetBefore = level.isRedCarpet(cnow.x, cnow.y);
-			}
+			assert player;
+			final IMapCell.ChasmOrFloor now = (IMapCell.ChasmOrFloor) map[cnow.x][cnow.y];
+			final FloorTerrain nlop = now.getLiquidOrPlant();
+			onShallowWaterBefore = nlop != null && nlop.kind == Kind.SHALLOW_WATER;
+			onWaterBefore = nlop != null && nlop.kind == Kind.DEEP_WATER;
+			onRedCarpetBefore = level.isRedCarpet(cnow.x, cnow.y);
 		}
 
 		final FloorTerrain lop = stack.getLiquidOrPlant();
@@ -91,6 +90,11 @@ public class StepEffect implements Serializable {
 			return;
 
 		switch (lop.kind) {
+		case BENCH: {
+			final IMessages msgs = game.getGlobal().messages;
+			game.writeInInfoPanel(msgs.movingPastThisBenchIsSlow(), null);
+			return;
+		}
 		case GRASS: {
 			if (1 < ae.getLevel().depth)
 				/* Not a noob: don't spam */
@@ -201,6 +205,7 @@ public class StepEffect implements Serializable {
 				game.writeInInfoPanel(game.getGlobal().messages.theFloorIsCoveredWithLuxuousCarpets(), null);
 		} else {
 			switch (lop.kind) {
+			case BENCH:
 			case CHASM_NEIGHBOR:
 			case GRASS:
 			case GRAVAS:
@@ -265,8 +270,7 @@ public class StepEffect implements Serializable {
 		}
 	}
 
-	private void handlePossibleWaking(IGame<?> game, IAnimate player,
-			/* @Nullable */ IAnimate monster) {
+	private void handlePossibleWaking(IGame<?> game, IAnimate player, /* @Nullable */ IAnimate monster) {
 		assert player.isPlayer();
 
 		if (monster == null)

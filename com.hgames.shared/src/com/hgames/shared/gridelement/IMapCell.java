@@ -182,6 +182,7 @@ public interface IMapCell extends Serializable {
 					return false;
 				else {
 					switch (lop.kind) {
+					case BENCH:
 					case CHASM_NEIGHBOR:
 					case GRASS:
 					case GRAVAS:
@@ -630,6 +631,8 @@ public interface IMapCell extends Serializable {
 					return gc.getEmpty();
 				else {
 					switch (lop.kind) {
+					case BENCH:
+						return Constants.BENCH;
 					case CHASM_NEIGHBOR:
 						return gc.getEmpty();
 					case GRAVAS:

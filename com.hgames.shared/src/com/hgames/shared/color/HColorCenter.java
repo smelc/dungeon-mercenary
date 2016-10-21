@@ -340,6 +340,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case LIQUID_OR_PLANT: {
 				final FloorTerrain lop = (FloorTerrain) icp.toFGColorProvider();
 				switch (lop.kind) {
+				case BENCH:
+					return bookshelf;
 				case CHASM_NEIGHBOR:
 					return getWhite();
 				case GRAVAS:

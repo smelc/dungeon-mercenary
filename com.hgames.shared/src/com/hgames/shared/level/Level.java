@@ -324,6 +324,7 @@ public final class Level<T> implements Serializable {
 
 		placement.placeGravas();
 		placement.placeBookshelfs();
+		placement.placeBenchs();
 
 		/* For DijkstraMap and LOS */
 		final char wall = config.getWall();
@@ -822,8 +823,7 @@ public final class Level<T> implements Serializable {
 					}
 				} else
 					dashAnim &= false;
-			} else
-				dashAnim &= false;
+			}
 		}
 
 		if (dashAnim) {
@@ -1287,6 +1287,7 @@ public final class Level<T> implements Serializable {
 					} else {
 						/* Can be affected because of the liquid */
 						switch (lop.kind) {
+						case BENCH:
 						case CHASM_NEIGHBOR:
 						case GRASS:
 						case GRAVAS:

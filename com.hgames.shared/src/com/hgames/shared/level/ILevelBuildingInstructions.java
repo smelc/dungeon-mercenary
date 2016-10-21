@@ -27,6 +27,9 @@ public interface ILevelBuildingInstructions {
 	/** @return null if monsters must be auto generated */
 	public Map<Coord, MKind> getAnimates();
 
+	/** @return null if benchs must be auto generated */
+	public List<Coord> getBenchs();
+
 	/** @return null if bookshelfs must be auto generated */
 	public List<Coord> getBookshelfs();
 

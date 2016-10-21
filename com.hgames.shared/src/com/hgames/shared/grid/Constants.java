@@ -17,6 +17,8 @@ public class Constants {
 
 	public static final char BARREL = 'Ū';
 
+	public static final char BENCH = '=';
+
 	/** Doesn't work */
 	public static final char BLOCK1 = '░';
 	public static final char BLOCK2 = '▒';

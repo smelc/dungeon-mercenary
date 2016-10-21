@@ -148,29 +148,25 @@ public class SizeManager {
 	}
 
 	public Coord getMapPixelsBottomLeft(int mapWidthInCells, int mapHeightInCells) {
-		final int x;
+		int x = leftMargin;
 		{
-			if (mapMaximumVisibleHorizontalCells <= mapWidthInCells) {
-				/* Cannot display the full map or can exactly */
-				x = leftMargin;
-			} else {
+			if (mapWidthInCells < mapMaximumVisibleHorizontalCells) {
+				/* Full map can be displayed, so we need to center it */
 				final int horizontalCellDiff = mapMaximumVisibleHorizontalCells - mapWidthInCells;
 				assert 0 < horizontalCellDiff;
 				final int horizontalPixelDiff = horizontalCellDiff * cellPixelsWidth;
-				x = getMargin(horizontalPixelDiff, true);
+				x += getMargin(horizontalPixelDiff, true);
 			}
 		}
 
-		final int y;
+		int y = botMargin + (statusPanelVerticalCells * cellPixelsHeight) + statusPanelMapMarginHeight;
 		{
-			if (mapMaximumVisibleVerticalCells <= mapHeightInCells) {
-				/* Cannot display the full map or can exactly */
-				y = botMargin + (statusPanelVerticalCells * cellPixelsHeight) + statusPanelMapMarginHeight;
-			} else {
+			if (mapHeightInCells < mapMaximumVisibleVerticalCells) {
+				/* Full map can be displayed, so we need to center it */
 				final int verticalCellDiff = mapMaximumVisibleVerticalCells - mapHeightInCells;
 				assert 0 < verticalCellDiff;
 				final int verticalPixelDiff = verticalCellDiff * cellPixelsHeight;
-				y = getMargin(verticalPixelDiff, true);
+				y += getMargin(verticalPixelDiff, true);
 			}
 		}
 

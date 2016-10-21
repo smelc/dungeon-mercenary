@@ -43,6 +43,12 @@ public final class MapOnlyLevelBuildingInstructions extends ILevelBuildingInstru
 	}
 
 	@Override
+	public List<Coord> getBenchs() {
+		/* Never auto generated */
+		return Collections.emptyList();
+	}
+
+	@Override
 	public List<Coord> getBookshelfs() {
 		/* Never auto generated */
 		return Collections.emptyList();
