@@ -256,10 +256,12 @@ public final class GDXGame extends Game<Color> {
 	 * Should only be called from {@link GameScreen}.
 	 */
 	public void dispose() {
+		if (renderer == null)
+			/* Disposed already (should not happen) */
+			return;
+
 		renderer.dispose();
-		/*
-		 * Should be useless, but to be safe against using a disposed instance
-		 */
+		// Should be useless, but to be safe against using a disposed instance
 		renderer = null;
 	}
 
@@ -286,7 +288,9 @@ public final class GDXGame extends Game<Color> {
 
 		final float duration = 2.5f;
 
-		final Color color = winOrLose.isWin() ? colorCenter.getWhite() : colorCenter.getBlack();
+		final Color color = (winOrLose.isWin() ? colorCenter.getWhite() : colorCenter.getBlack()).cpy();
+		/* Make transparent */
+		color.a = 0f;
 
 		fade(color, new MustRunnable() {
 			@Override
@@ -537,33 +541,35 @@ public final class GDXGame extends Game<Color> {
 		final AlphaAction fadein = Actions.fadeIn(duration);
 		final AlphaAction fadeout = fadeOut ? Actions.fadeOut(duration) : null;
 		animationsPerformer.addMustRun(whatToDoAfterFadeIn);
+		final Action[] sequence;
+		int nextIndex = 0;
 		{
-			final Action[] sequence = new Action[fadeOut ? 3 : 2];
-			int i = 0;
-			sequence[i++] = fadein;
-			sequence[i++] = Actions.run(whatToDoAfterFadeIn);
+			/* +2 for after this block */
+			sequence = new Action[(fadeOut ? 3 : 2) + 2];
+			sequence[nextIndex++] = fadein;
+			sequence[nextIndex++] = Actions.run(whatToDoAfterFadeIn);
 			if (fadeOut)
-				sequence[i++] = fadeout;
-			actor.addAction(Actions.sequence(sequence));
+				sequence[nextIndex++] = fadeout;
 		}
+		fadein.setColor(c);
 		if (fadeout != null)
 			fadeout.setColor(c);
-		fadein.setColor(c);
 
-		final Action recall = animationsPerformer.addGdxAnimatedActor(actor, null);
+		sequence[nextIndex++] = Actions.run(new Runnable() {
+			@Override
+			public void run() {
+				if (stage != null) {
+					Global.infoLog(Tags.ANIMATIONS, "Removed fadeout/fadein actor");
+					stage.getActors().removeValue(actor, true);
+				}
+				Global.infoLog(Tags.ANIMATIONS, "Unlocking input for screen-wide fading animation");
+				locked = false;
+			}
+		});
+		/* Action that will remove this action from the acting list */
+		sequence[nextIndex++] = animationsPerformer.addGdxAnimatedActor(actor, null);
 
-		actor.addAction(Actions.delay(duration * (1 + (fadeOut ? 1 : 0)),
-				Actions.sequence(Actions.run(new Runnable() {
-					@Override
-					public void run() {
-						if (stage != null) {
-							Global.infoLog(Tags.ANIMATIONS, "Removed fadeout/fadein actor");
-							stage.getActors().removeValue(actor, true);
-						}
-						Global.infoLog(Tags.ANIMATIONS, "Unlocking input for screen-wide fading animation");
-						locked = false;
-					}
-				}), recall)));
+		actor.addAction(Actions.sequence(sequence));
 	}
 
 	@Override
