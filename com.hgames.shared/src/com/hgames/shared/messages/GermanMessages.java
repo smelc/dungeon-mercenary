@@ -181,6 +181,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return presentMonsterKind(monsterKind);
 			case KOBOLD:
 				return presentMonsterKind(monsterKind) + E;
+			case KOBOLD_WIZARD:
+				// TODO
+				return super.plural(monsterKind);
 			case ORC:
 				return presentMonsterKind(monsterKind) + "s";
 			case ORC_SHAMAN:
@@ -251,6 +254,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Schlamm-Golem";
 			case KOBOLD:
 				return "Kobold";
+			case KOBOLD_WIZARD:
+				// TODO
+				return "Kobold Wizard";
 			case ORC:
 				return "Ork";
 			case ORC_SHAMAN:
@@ -376,7 +382,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case FEMALE:
 				nounMarker = " die ";
 				break;
-			case NEUTER:
+			case NEUTRAL:
 				nounMarker = " das ";
 				break;
 		}
@@ -785,6 +791,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 					result.append("schlägt");
 					break;
 				case KOBOLD:
+				case KOBOLD_WIZARD:
 				case ORC:
 				case ORC_SHAMAN:
 				case ORC_WITCH:
@@ -1124,34 +1131,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	public String feelHealthierAsFooDefenseBlocksABlow(final IAnimate sucker, final Item item,
 			final IAnimate sucked) {
 		// TODO
-		final StringBuilder result = new StringBuilder();
-		if (sucker.isPlayer()) {
-			result.append("You feel healthier as ");
-			if (sucked.isPlayer()) {
-				result.append(sucked.getName());
-			} else {
-				result.append("the ");
-				result.append(presentMonsterKind(sucked.getMonsterKind()));
-			}
-			result.append(" lands a blow on your ");
-			result.append(presentItemUsingType(item));
-		} else {
-			result.append("The ");
-			final MKind mkind = sucker.getMonsterKind();
-			result.append(presentMonsterKind(mkind));
-			result.append(" looks healthier as ");
-			if (sucked.isPlayer()) {
-				result.append("you land a blow on ");
-			} else {
-				result.append("the ");
-				result.append(presentMonsterKind(sucked.getMonsterKind()));
-				result.append("lands a blow on ");
-			}
-			result.append(mkind.isMale() ? "his" : "her");
-			result.append(SPACE);
-			result.append(presentItemUsingType(item));
-		}
-		return result.toString();
+		return super.feelHealthierAsFooDefenseBlocksABlow(sucker, item, sucked);
 	}
 
 	@Override
@@ -1327,7 +1307,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String wavesHisHandAndAShieldCoalesesAround(final IAnimate caster,
+	public String wavesHisHandAndAProtectiveHazeCoalesesAround(final IAnimate caster,
 			final IAnimate target) {
 		final StringBuilder result = wavesHisHands(caster);
 		result.append(" und ein Schild verschmilzt mit ");
@@ -1594,6 +1574,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(tek);
 	}
 
+	@SuppressWarnings("unused")
 	private final String presentItemUsingType(final Item ik) {
 		switch (ik.getItemKind()) {
 			case BOMB:
@@ -1879,7 +1860,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return c + E;
 			case MALE:
 				return c + ER;
-			case NEUTER:
+			case NEUTRAL:
 				return c + ES;
 		}
 		throw Utils.newUnmatchedISE(kind);
@@ -1935,10 +1916,6 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	 * enters...
 	 */
 
-	private static enum Gender {
-		FEMALE, MALE, NEUTER
-	}
-
 	private static enum Case {
 		ACCUSATIVE, DATIVE, GENITIVE, NOMINATIVE
 	}
@@ -1962,7 +1939,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 						return DER;
 				}
 				throw Utils.newUnmatchedISE(c);
-			case NEUTER:
+			case NEUTRAL:
 				if (Case.NOMINATIVE.equals(c) || Case.ACCUSATIVE.equals(c)) {
 					return DAS;
 				}
@@ -2036,6 +2013,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case BLUE_BABY_DRAGON:
 			case MUD_GOLEM:
 			case KOBOLD:
+			case KOBOLD_WIZARD:
 			case ORC:
 			case ORC_SHAMAN:
 				return Gender.MALE;
@@ -2049,7 +2027,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return Gender.FEMALE;
 			case SKELETON:
 			case WHITE_GHOST:
-				return Gender.NEUTER;
+				return Gender.NEUTRAL;
 			case BLACK_SPIDER:
 			case PINK_SPIDER:
 			case WHITE_SPIDER:
@@ -2079,7 +2057,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case DAGGER:
 				return Gender.MALE;
 			case FALCHION:
-				return Gender.NEUTER;
+				return Gender.NEUTRAL;
 			case GREAT_AXE:
 				return Gender.FEMALE;
 			case HAMMER:
@@ -2089,7 +2067,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case MONSTER_ONLY:
 				return Gender.FEMALE;
 			case SWORD:
-				return Gender.NEUTER;
+				return Gender.NEUTRAL;
 		}
 		throw Utils.newUnmatchedISE(kind);
 	}
@@ -2099,9 +2077,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case LIGHT_WOOD_SHIELD:
 				return Gender.MALE;
 			case MIDDLE_WOOD_SHIELD:
-				return Gender.NEUTER;
+				return Gender.NEUTRAL;
 			case HEAVY_METAL_SHIELD:
-				return Gender.NEUTER;
+				return Gender.NEUTRAL;
 		}
 		throw Utils.newUnmatchedISE(kind);
 	}
@@ -2116,7 +2094,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "sie";
 			case MALE:
 				return "ihn";
-			case NEUTER:
+			case NEUTRAL:
 				return ES;
 		}
 		throw Utils.newUnmatchedISE(g);
@@ -2152,7 +2130,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 						return ER;
 				}
 				throw Utils.newUnmatchedISE(c);
-			case NEUTER:
+			case NEUTRAL:
 				switch (c) {
 					case ACCUSATIVE:
 						return ES;
@@ -2194,7 +2172,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 						return EMPTY_STRING;
 				}
 				throw Utils.newUnmatchedISE(c);
-			case NEUTER:
+			case NEUTRAL:
 				switch (c) {
 					case ACCUSATIVE:
 						return EMPTY_STRING;

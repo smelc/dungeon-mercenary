@@ -271,7 +271,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			if (chosen == null)
 				return false;
 
-			addInfo(global.messages.wavesHisHandAndAShieldCoalesesAround(attacker, chosen), null);
+			addInfo(global.messages.wavesHisHandAndAProtectiveHazeCoalesesAround(attacker, chosen), null);
 			return true;
 		}
 

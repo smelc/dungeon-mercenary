@@ -129,6 +129,8 @@ public class Monsters {
 				return newGolem(team, GolemKind.MUD, mas);
 			case KOBOLD:
 				return newKobold(team, mas);
+			case KOBOLD_WIZARD:
+				return newKoboldWizard(team, mas);
 			case ORC:
 				return newOrc(team, mas);
 			case ORC_SHAMAN:
@@ -240,6 +242,12 @@ public class Monsters {
 					Inventories.KOBOLD_INVENTORY);
 		}
 
+		/** @return A kobold wizard at (0, 0). */
+		private IAnimate newKoboldWizard(Team team, AI mas) {
+			return build(IRace.VANILLA_MONSTER, team, MKind.KOBOLD_WIZARD, KOBOLD_HEALTH, mas, null,
+					Inventories.KOBOLD_INVENTORY);
+		}
+
 		/** @return An orc at (0, 0). */
 		private IAnimate newOrc(Team team, AI mas) {
 			return build(IRace.GOBLIN_OR_ORC, team, MKind.ORC, ORC_HEALTH, mas, null,
@@ -280,8 +288,8 @@ public class Monsters {
 
 		private IAnimate build(IRace race, Team team, MKind mkind, int health, AI mas,
 				/* @Nullable */ Attributes attrs, Inventory inventory) {
-			final IAnimate ae = new IAnimate.Impl(race,
-					global.messages.presentMonsterKind(mkind), mkind, health, team, mas, attrs);
+			final IAnimate ae = new IAnimate.Impl(race, global.messages.presentMonsterKind(mkind), mkind,
+					health, team, mas, attrs);
 			assert inventory != null;
 			ae.setInventory(inventory);
 			return ae;

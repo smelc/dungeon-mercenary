@@ -12,7 +12,7 @@ import com.hgames.shared.monster.IGuardable.GuardableKind;
  * @author smelC
  */
 public enum MKind {
-	CHAOS_DOG, WHITE_GHOST, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, MUD_GOLEM, KOBOLD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
+	CHAOS_DOG, WHITE_GHOST, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
 
 	/**
 	 * @return The symbol to display for this kind.
@@ -33,6 +33,7 @@ public enum MKind {
 		case MUD_GOLEM:
 			return 'G';
 		case KOBOLD:
+		case KOBOLD_WIZARD:
 			return 'k';
 		case ORC:
 		case ORC_SHAMAN:
@@ -64,6 +65,7 @@ public enum MKind {
 		case GOBLIN:
 		case GOBLIN_LEADER:
 		case KOBOLD:
+		case KOBOLD_WIZARD:
 			switch (gk) {
 			case CHEST:
 				return ((Chest) guardable).getItem() != null;
@@ -106,6 +108,7 @@ public enum MKind {
 		case BLUE_BABY_DRAGON:
 		case MUD_GOLEM:
 		case KOBOLD:
+		case KOBOLD_WIZARD:
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
@@ -120,35 +123,6 @@ public enum MKind {
 			return false;
 		case GOBLIN_NINJA:
 			return true;
-		}
-		throw Utils.newUnmatchedISE(this);
-	}
-
-	public boolean isMale() {
-		switch (this) {
-		case CHAOS_DOG:
-		case WHITE_GHOST:
-		case GOBLIN:
-		case GOBLIN_LEADER:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GREEN_BABY_DRAGON:
-		case BLUE_BABY_DRAGON:
-		case MUD_GOLEM:
-		case KOBOLD:
-		case ORC:
-		case ORC_SHAMAN:
-		case URUK_HAI:
-		case PLAYER:
-		case RAT:
-		case RAT_LEADER:
-		case SKELETON:
-			return true;
-		case ORC_WITCH:
-		case BLACK_SPIDER:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
-			return false;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
@@ -165,6 +139,7 @@ public enum MKind {
 		case BLUE_BABY_DRAGON:
 		case MUD_GOLEM:
 		case KOBOLD:
+		case KOBOLD_WIZARD:
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
@@ -194,6 +169,7 @@ public enum MKind {
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case KOBOLD:
+		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
 		case ORC:
 		case ORC_SHAMAN:
@@ -221,6 +197,7 @@ public enum MKind {
 		case GOBLIN_NINJA:
 		case GREEN_BABY_DRAGON:
 		case KOBOLD:
+		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
 		case ORC:
 		case ORC_SHAMAN:
@@ -247,6 +224,7 @@ public enum MKind {
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
 		case KOBOLD:
+		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
 		case PINK_SPIDER:
 		case PLAYER:
@@ -284,6 +262,7 @@ public enum MKind {
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case KOBOLD:
+		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
 		case ORC:
 		case ORC_SHAMAN:
@@ -318,6 +297,7 @@ public enum MKind {
 		case GOBLIN_NINJA:
 		case GREEN_BABY_DRAGON:
 		case KOBOLD:
+		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
 		case ORC:
 		case ORC_SHAMAN:
@@ -341,6 +321,7 @@ public enum MKind {
 		case GOBLIN_NINJA:
 		case GREEN_BABY_DRAGON:
 		case KOBOLD:
+		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
 		case ORC:
 		case ORC_SHAMAN:

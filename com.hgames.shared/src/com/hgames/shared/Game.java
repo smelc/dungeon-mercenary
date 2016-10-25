@@ -566,6 +566,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				case GOBLIN_NECROMANCER:
 				case GOBLIN_NINJA:
 				case KOBOLD:
+				case KOBOLD_WIZARD:
 				case MUD_GOLEM:
 				case ORC:
 				case ORC_SHAMAN:

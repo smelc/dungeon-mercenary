@@ -35,7 +35,6 @@ public interface IQuest {
 		public static boolean canBeWokenUpInCemetery(MKind mkind) {
 			switch (mkind) {
 			case BLACK_SPIDER:
-				break;
 			case CHAOS_DOG:
 			case WHITE_GHOST:
 			case GREEN_BABY_DRAGON:
@@ -45,6 +44,7 @@ public interface IQuest {
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_NINJA:
 			case KOBOLD:
+			case KOBOLD_WIZARD:
 			case MUD_GOLEM:
 			case ORC:
 			case ORC_SHAMAN:

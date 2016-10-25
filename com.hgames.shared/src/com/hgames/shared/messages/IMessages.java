@@ -584,7 +584,7 @@ public interface IMessages {
 	 * @return A message telling "the {@code caster} waves his hands and a
 	 *         shield coalesces around {@code target}".
 	 */
-	public String wavesHisHandAndAShieldCoalesesAround(IAnimate caster, IAnimate target);
+	public String wavesHisHandAndAProtectiveHazeCoalesesAround(IAnimate caster, IAnimate target);
 
 	public String theNinjaUnravelsHisHidingCloak(IAnimate ninja);
 
@@ -706,5 +706,14 @@ public interface IMessages {
 	public String presentArmorActionKind(ArmorActionKind aak);
 
 	public String presentEffectKind(TemporaryEffectKind tek);
+
+	/**
+	 * Enum that makes sense for many languages.
+	 * 
+	 * @author smelC
+	 */
+	static enum Gender {
+		FEMALE, MALE, NEUTRAL
+	}
 
 }

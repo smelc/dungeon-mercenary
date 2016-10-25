@@ -475,6 +475,8 @@ public class EnglishMessages implements IMessages {
 			return "mud golem";
 		case KOBOLD:
 			return "kobold";
+		case KOBOLD_WIZARD:
+			return "kobold wizard";
 		case ORC:
 			return "orc";
 		case ORC_SHAMAN:
@@ -1190,7 +1192,7 @@ public class EnglishMessages implements IMessages {
 
 			if (kill) {
 				result.append(" and kill ");
-				result.append(mkind.isMale() ? "him" : "her");
+				result.append(toComplementPronoun(getGender(mkind)));
 			}
 		} else {
 			result.append("The ");
@@ -1214,6 +1216,7 @@ public class EnglishMessages implements IMessages {
 				result.append("punches");
 				break;
 			case KOBOLD:
+			case KOBOLD_WIZARD:
 			case ORC:
 			case ORC_SHAMAN:
 			case ORC_WITCH:
@@ -1374,9 +1377,11 @@ public class EnglishMessages implements IMessages {
 		result.append(en_presentWeaponKind(w.getWeaponKind()));
 		result.append(" glows as ");
 		if (hit.isPlayer()) {
-			if (!dealer.isPlayer() && !dealer.getMonsterKind().isMale())
-				result.append('s');
-			result.append("he hits you");
+			if (dealer.isPlayer())
+				result.append(toSubjectPronoun(getGender(dealer.getMonsterKind())));
+			else
+				result.append(dealer.getName());
+			result.append(" hits you");
 		} else {
 			result.append("you hit the ");
 			result.append(presentMonsterKind(hit.getMonsterKind()));
@@ -1449,9 +1454,8 @@ public class EnglishMessages implements IMessages {
 			final MKind mk = attacker.getMonsterKind();
 			result.append(presentMonsterKind(mk));
 			result.append(" winces in pain as ");
-			if (!mk.isMale())
-				result.append('s');
-			result.append("he lands a blow on ");
+			result.append(toSubjectPronoun(getGender(mk)));
+			result.append(" lands a blow on ");
 		}
 		final String blocker = armorOrShield ? "armor" : "shield";
 		if (attacked.isPlayer()) {
@@ -1568,7 +1572,7 @@ public class EnglishMessages implements IMessages {
 			final MKind mkind = sucker.getMonsterKind();
 			result.append(presentMonsterKind(mkind));
 			result.append(" looks healthier as ");
-			result.append(mkind.isMale() ? "his" : "her");
+			result.append(toPossessive(getGender(mkind)));
 			result.append(" ");
 			result.append(en_presentWeaponKind(w.getWeaponKind()));
 			result.append(" sucks up ");
@@ -1609,7 +1613,7 @@ public class EnglishMessages implements IMessages {
 				result.append(presentMonsterKind(sucked.getMonsterKind()));
 				result.append("lands a blow on ");
 			}
-			result.append(mkind.isMale() ? "his" : "her");
+			result.append(toPossessive(getGender(mkind)));
 			result.append(" ");
 			result.append(en_presentItemUsingType(item));
 		}
@@ -1905,7 +1909,7 @@ public class EnglishMessages implements IMessages {
 		if (target.isPlayer())
 			result.append("your ");
 		else if (caster == target)
-			result.append(target.getMonsterKind().isMale() ? "his " : "her ");
+			result.append(toPossessive(getGender(target.getMonsterKind())));
 		else {
 			result.append("the ");
 			result.append(presentMonsterKind(target.getMonsterKind()));
@@ -1916,13 +1920,13 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String wavesHisHandAndAShieldCoalesesAround(IAnimate caster, IAnimate target) {
+	public String wavesHisHandAndAProtectiveHazeCoalesesAround(IAnimate caster, IAnimate target) {
 		final StringBuilder result = wavesHisHands(caster, false);
-		result.append(" and a shield coalesces around ");
+		result.append(" and a protective haze coalesces around ");
 		if (target.isPlayer())
 			result.append("you");
 		else if (caster == target)
-			result.append(target.getMonsterKind().isMale() ? "him " : "her");
+			result.append(toPossessive(getGender(target.getMonsterKind())));
 		else {
 			result.append("the");
 			result.append(presentMonsterKind(target.getMonsterKind()));
@@ -1945,7 +1949,7 @@ public class EnglishMessages implements IMessages {
 			final MKind mkind = caster.getMonsterKind();
 			result.append(presentMonsterKind(mkind));
 			result.append(" waves ");
-			result.append(mkind.isMale() ? "his" : "her");
+			result.append(toPossessive(getGender(mkind)));
 			result.append(" hands");
 		}
 		if (finalDot)
@@ -2518,4 +2522,70 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
+	private static final Gender getGender(final MKind kind) {
+		switch (kind) {
+		case CHAOS_DOG:
+		case GOBLIN:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GREEN_BABY_DRAGON:
+		case BLUE_BABY_DRAGON:
+		case MUD_GOLEM:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case ORC:
+		case ORC_SHAMAN:
+		case URUK_HAI:
+		case PLAYER:
+			return Gender.MALE;
+		case ORC_WITCH:
+		case BLACK_SPIDER:
+		case PINK_SPIDER:
+		case WHITE_SPIDER:
+			return Gender.FEMALE;
+		case SKELETON:
+		case WHITE_GHOST:
+		case RAT:
+		case RAT_LEADER:
+			return Gender.NEUTRAL;
+		}
+		throw Utils.newUnmatchedISE(kind);
+	}
+
+	private String toSubjectPronoun(Gender gender) {
+		switch (gender) {
+		case FEMALE:
+			return "she";
+		case MALE:
+			return "he";
+		case NEUTRAL:
+			return "it";
+		}
+		throw Utils.newUnmatchedISE(gender);
+	}
+
+	private String toComplementPronoun(Gender gender) {
+		switch (gender) {
+		case FEMALE:
+			return "her";
+		case MALE:
+			return "him";
+		case NEUTRAL:
+			return "it";
+		}
+		throw Utils.newUnmatchedISE(gender);
+	}
+
+	private String toPossessive(Gender gender) {
+		switch (gender) {
+		case FEMALE:
+			return "her";
+		case MALE:
+			return "his";
+		case NEUTRAL:
+			return "its";
+		}
+		throw Utils.newUnmatchedISE(gender);
+	}
 }

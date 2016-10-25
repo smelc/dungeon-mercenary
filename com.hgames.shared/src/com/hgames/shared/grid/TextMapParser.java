@@ -494,6 +494,8 @@ public class TextMapParser {
 			return 'G';
 		case KOBOLD:
 			return 'k';
+		case KOBOLD_WIZARD:
+			return 'ḱ';
 		case ORC:
 			return 'o';
 		case ORC_SHAMAN:

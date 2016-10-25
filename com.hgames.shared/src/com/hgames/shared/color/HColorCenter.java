@@ -190,6 +190,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T vanillaBarrel;
 
 		protected final T leader;
+		protected final T wizard;
 
 		protected final T chaos;
 		protected final T goblin;
@@ -236,6 +237,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.throwEndColor = get(255, 148, 0);
 
 			this.leader = get(163, 0, 0);
+			this.wizard = get(0, 0, 255);
 
 			this.chaos = get(97, 22, 22);
 			this.goblin = get(64, 202, 0);
@@ -639,6 +641,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return mudGolem;
 			case KOBOLD:
 				return kobold;
+			case KOBOLD_WIZARD:
+				return wizard;
 			case ORC:
 				return orc;
 			case ORC_SHAMAN:
