@@ -118,7 +118,7 @@ public interface IGame<T> {
 	 *            The move's option. {@code null} to denote none.
 	 * @throws PlayerChangeLevelException
 	 */
-	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption)
+	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption, boolean dry)
 			throws PlayerChangeLevelException;
 
 	/**

@@ -148,7 +148,8 @@ public class SizeManager {
 	}
 
 	public Coord getMapPixelsBottomLeft(int mapWidthInCells, int mapHeightInCells) {
-		int x = leftMargin;
+		final Coord base = getMapPixelsBottomLeftIfTakingWholeSpace();
+		int x = base.x;
 		{
 			if (mapWidthInCells < mapMaximumVisibleHorizontalCells) {
 				/* Full map can be displayed, so we need to center it */
@@ -159,7 +160,7 @@ public class SizeManager {
 			}
 		}
 
-		int y = botMargin + (statusPanelVerticalCells * cellPixelsHeight) + statusPanelMapMarginHeight;
+		int y = base.y;
 		{
 			if (mapHeightInCells < mapMaximumVisibleVerticalCells) {
 				/* Full map can be displayed, so we need to center it */
@@ -171,6 +172,11 @@ public class SizeManager {
 		}
 
 		return Coord.get(x, y);
+	}
+
+	public Coord getMapPixelsBottomLeftIfTakingWholeSpace() {
+		return Coord.get(leftMargin,
+				botMargin + (statusPanelVerticalCells * cellPixelsHeight) + statusPanelMapMarginHeight);
 	}
 
 	public int getVisibleHorizontalCellsOfMap(int mapWidthInCells) {

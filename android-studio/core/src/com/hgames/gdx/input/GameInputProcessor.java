@@ -334,7 +334,7 @@ public class GameInputProcessor implements InputProcessor {
 			game.putMapsForPlayers(true);
 			game.requestRendering();
 		} else {
-			game.tryMove(game.getPlayerWhoseTurnIsNext(), d, getMoveOption());
+			game.tryMove(game.getPlayerWhoseTurnIsNext(), d, getMoveOption(), false);
 			assert game.isPlayerTurn();
 		}
 	}

@@ -102,7 +102,7 @@ public class MapInputListener extends InputListener {
 			} else {
 				final Direction d = Direction.getDirection(x - px, y - py);
 				if (d != Direction.NONE)
-					game.tryMove(player, d, GameInputProcessor.getMoveOption());
+					game.tryMove(player, d, GameInputProcessor.getMoveOption(), false);
 				/* else should not happen */
 			}
 		}

@@ -44,7 +44,6 @@ import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithRunics;
-import com.hgames.shared.level.Level;
 import com.hgames.shared.player.IWinOrLose;
 
 import squidpony.ColoredStringList;
@@ -123,12 +122,10 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		for (InventoryItemDisplay<?> iid : content)
 			maxTextWidth = Math.max(iid.display.length(), maxTextWidth);
 
-		final int vhcm = getVisibleHorizontalCellsOfMap();
-		if (vhcm < 0)
-			return;
+		final SizeManager szm = game.getSizeManager();
 		/* -1 to always be able to put a margin */
-		final int maxWidth = Math.min(getVisibleHorizontalCellsOfMap() - 1, maxTextWidth);
-		final int maxHeight = Math.min(content.size(), getVisibleVerticalCellsOfMap() - 2);
+		final int maxWidth = Math.min(szm.mapMaximumVisibleHorizontalCells - 1, maxTextWidth);
+		final int maxHeight = Math.min(content.size(), szm.mapMaximumVisibleVerticalCells - 2);
 
 		final InventoryPanel inventoryPanel = new InventoryPanel(game, player, maxWidth, maxHeight, content);
 
@@ -396,18 +393,14 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	protected void layoutExtraButtonsPanelAtMapTopWhat(InGameMenu bp, boolean takeFocus, boolean left) {
-		final int vhcm = getVisibleHorizontalCellsOfMap();
-		if (vhcm < 0)
-			return;
-
 		panel = bp;
 		final ScrollPane scrollPane = bp.getScrollPane();
 		Global.infoLog(SquidTags.LAYOUT, "Adding actor: " + panel);
 		game.stage.addActor(scrollPane);
 
 		final SizeManager szm = game.getSizeManager();
-		final float maxWidth = szm.cellPixelsWidth * (vhcm - 2);
-		final float maxHeight = szm.cellPixelsHeight * (getVisibleVerticalCellsOfMap() - 2);
+		final float maxWidth = szm.cellPixelsWidth * (szm.mapMaximumVisibleHorizontalCells - 2);
+		final float maxHeight = szm.cellPixelsHeight * (szm.mapMaximumVisibleVerticalCells - 2);
 
 		bp.layout(maxWidth, maxHeight, false, false);
 
@@ -429,10 +422,6 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	 *            {@code false} for {@code right}.
 	 */
 	protected void layoutTextPanel(HPanel tp, boolean takeFocus, Boolean centerOrLeftOrRight) {
-		final Coord mbl = getMapPixelsBottomLeft();
-		if (mbl == null)
-			return;
-
 		final ScrollPane sp = tp.getScrollPane();
 		panel = tp;
 		Global.logIfDebug(SquidTags.LAYOUT,
@@ -450,6 +439,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		}
 
 		final SizeManager szm = game.getSizeManager();
+		final Coord mbl = szm.getMapPixelsBottomLeftIfTakingWholeSpace();
 
 		final Coord center = szm.getPixelsCenter();
 
@@ -464,7 +454,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 				xpos_ = mbl.x + (borderSize == 0 ? szm.cellPixelsWidth : borderSize);
 			} else {
 				/* Right */
-				xpos_ = (mbl.x + (getVisibleHorizontalCellsOfMap() * szm.cellPixelsWidth))
+				xpos_ = (mbl.x + (szm.mapMaximumVisibleHorizontalCells * szm.cellPixelsWidth))
 						- ((borderSize == 0 ? szm.cellPixelsWidth : borderSize) + sp.getWidth());
 			}
 			/* Math.max is just a defense */
@@ -483,7 +473,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		final float ypos;
 
 		final SizeManager szm = game.getSizeManager();
-		final Coord mapBottomLeft = getMapPixelsBottomLeft();
+		final Coord mapBottomLeft = szm.getMapPixelsBottomLeftIfTakingWholeSpace();
 		if (mapBottomLeft == null)
 			return;
 
@@ -493,7 +483,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 		Global.logIfDebug(Tags.MENUS, "Panel size: " + pixelWidth + "x" + pixelHeight, false);
 
-		final int vvcm = getVisibleVerticalCellsOfMap();
+		final int vvcm = szm.mapMaximumVisibleVerticalCells;
 		if (left) {
 			final int maxPixelHeight = (vvcm - 1) * szm.cellPixelsHeight;
 
@@ -509,7 +499,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			xpos = mapBottomLeft.x + szm.cellPixelsWidth;
 			ypos = mapBottomLeft.y + yup;
 		} else {
-			final int x = mapBottomLeft.x + ((getVisibleHorizontalCellsOfMap() - 1) * szm.cellPixelsWidth);
+			final int x = mapBottomLeft.x
+					+ ((szm.mapMaximumVisibleHorizontalCells - 1) * szm.cellPixelsWidth);
 			final int y = mapBottomLeft.y + ((vvcm - 1) * szm.cellPixelsHeight);
 			xpos = x - pixelWidth;
 			/* the same */
@@ -521,31 +512,6 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		/* The position set does not account for margins */
 		a.getScrollPane().setPosition(xpos, ypos);
 		a.getTextActor().setPosition(xpos, ypos);
-	}
-
-	private int getVisibleHorizontalCellsOfMap() {
-		final Level<Color> current = game.getCurrentLevel();
-		if (current == null)
-			return -1;
-		else
-			return game.getSizeManager().getVisibleHorizontalCellsOfMap(current.width);
-	}
-
-	private int getVisibleVerticalCellsOfMap() {
-		final Level<Color> current = game.getCurrentLevel();
-		if (current == null)
-			return -1;
-		else
-			return game.getSizeManager().getVisibleVerticalCellsOfMap(current.height);
-	}
-
-	private Coord getMapPixelsBottomLeft() {
-		final Level<Color> level = game.getCurrentLevel();
-		if (level == null)
-			return null;
-		else {
-			return game.getSizeManager().getMapPixelsBottomLeft(level.width, level.height);
-		}
 	}
 
 }

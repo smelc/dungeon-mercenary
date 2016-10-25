@@ -212,7 +212,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	 * @throws PlayerChangeLevelException
 	 */
 	@Override
-	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption)
+	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption, boolean dry)
 			throws PlayerChangeLevelException {
 		if (!toSchedule.contains(element.getLevel())) {
 			Global.errLog(Tags.GAME,
@@ -228,7 +228,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				Global.errLog(Tags.AI, "Paralyzed monsters should not call this method");
 			return TryMoveResult.CONSUMED;
 		}
-		final IMoveResolution imr = element.getLevel().canGo(this, element, d, global.detailRNG, moption);
+		final IMoveResolution imr = element.getLevel().canGo(this, element, d, global.detailRNG, moption,
+				dry);
 
 		switch (imr.getKind()) {
 		case BUMP_ANIMATE:
@@ -236,7 +237,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			final IAnimate bumpedInto = bamr.getBumpedInto();
 			final Team et = element.getTeam();
 			if (et.equals(bumpedInto.getTeam()) || et == Team.NEUTRAL) {
-				if (player)
+				if (player && !dry)
 					writeInInfoPanel(global.messages.yourTeammateLikesThisCaress(), null);
 				/*
 				 * Because monsters should not bump into team members (or
@@ -246,17 +247,20 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				return TryMoveResult.NOT_CONSUMED;
 			} else {
 				/* Else 'element' is attacking 'bumpedInto' */
-				/*
-				 * This call may move 'bumpedInto' (if 'element' has a weapon of
-				 * force for example).
-				 */
-				final IAttackSolver<T> ias = new ContactAttackSolver<T>(this, element, bumpedInto, moption);
-				ias.solve();
-				resolve(ias, false);
+				if (!dry) {
+					/*
+					 * This call may move 'bumpedInto' (if 'element' has a
+					 * weapon of force for example).
+					 */
+					final IAttackSolver<T> ias = new ContactAttackSolver<T>(this, element, bumpedInto,
+							moption);
+					ias.solve();
+					resolve(ias, false);
+				}
 				return TryMoveResult.CONSUMED;
 			}
 		case BUMP_BARREL: {
-			if (player) {
+			if (player && !dry) {
 				final boolean keyboardAvail = isKeyboardAvailable();
 				writeInInfoPanel(global.messages.youBumpIntoTheBarrel(
 						((BumpBarrelMoveResolution) imr).barrelKind, keyboardAvail), null);
@@ -264,7 +268,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			return TryMoveResult.NOT_CONSUMED;
 		}
 		case BUMP_CLOSED_DOOR: {
-			if (player)
+			if (player && !dry)
 				writeInInfoPanel(global.messages.youBumpIntoTheClosedDoor(), null);
 			return TryMoveResult.NOT_CONSUMED;
 		}
@@ -273,9 +277,9 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			final Coord src = element.toCoord();
 			final boolean move = !src.equals(bimr.dest);
 			if (bimr.w == null || bimr.w.getWallKind() == Wall.WallKind.VANILLA) {
-				if (player && bimr.message != null)
+				if (player && bimr.message != null && !dry)
 					writeInInfoPanel(bimr.message, null);
-				if (move) {
+				if (move && !dry) {
 					final Level<?> current = element.getLevel();
 					if (current == null)
 						Global.log(Tags.GAME, "Seeing a null Level during a move", true);
@@ -285,12 +289,12 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				return TryMoveResult.NOT_CONSUMED;
 			} else {
 				assert !move;
-				return moveResolutioner.bumpIntoWall(element, bimr.w);
+				return moveResolutioner.bumpIntoWall(element, bimr.w, dry);
 			}
 		}
 		case BUMP_INANIMATE_FILLED_RACK: {
 			final BumpInanimateFilledRackMoveResolution bifrmr = (BumpInanimateFilledRackMoveResolution) imr;
-			return moveResolutioner.bumpIntoWall(element, bifrmr.wall);
+			return moveResolutioner.bumpIntoWall(element, bifrmr.wall, dry);
 		}
 		case CAN_GO:
 			final CanGoMoveResolution cgmr = (CanGoMoveResolution) imr;
@@ -380,7 +384,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	public void jumpToNextLevel(final IAnimate animate, Coord where) {
 		if (animate.isPlayer()) {
 			try {
-				moveResolutioner.changeLevel_(animate, true, where, true, 3);
+				moveResolutioner.changeLevel_(animate, true, where, true, 3, false);
 			} catch (final PlayerChangeLevelException e) {
 				fadeChangeLevel(new MustRunnable() {
 					@Override

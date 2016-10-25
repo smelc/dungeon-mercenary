@@ -133,12 +133,15 @@ public final class MoveResolutioner<T> {
 	 * @throws PlayerChangeLevelException
 	 */
 	TryMoveResult changeLevel_(final IAnimate element, final boolean down, final /* @Nullable */ Coord where,
-			final boolean crash, final int radiusFallback) throws PlayerChangeLevelException {
+			final boolean crash, final int radiusFallback, boolean dry) throws PlayerChangeLevelException {
 		final Global global = game.getGlobal();
 		final boolean player = element.isPlayer();
 		/* Location in current level */
 		final Coord c = element.toCoord();
 		if (player) {
+			if (dry)
+				return TryMoveResult.CONSUMED;
+
 			final Level<?> novel = changeLevel(down, element);
 			/* This call updates element's position */
 			/* Should be coherent with changeLevel0 */
@@ -184,18 +187,20 @@ public final class MoveResolutioner<T> {
 			}
 			final List<Coord> alts = alternativePlacementCells(element, dest, where, radiusFallback, down);
 			final boolean put = dest.addAnimateElementAtOrFallback(element, down ? dest.start : dest.exit,
-					global.detailRNG, alts, false);
+					global.detailRNG, alts, dry);
 			if (put) {
 				/* FIXME CH use 'crash' */
-				assert element.getLevel() == dest;
-				/*
-				 * Cannot use 'element's location, that has been changed by
-				 * 'addAnimateElementAtOrFallback'.
-				 */
-				now.remove(element, false, c);
-				if (Global.DEBUG)
-					Global.infoLog(Tags.GAME, element + " took a stair " + (down ? "down" : "up") + " (depth "
-							+ now.depth + "->" + dest.depth + ")");
+				if (!dry) {
+					assert element.getLevel() == dest;
+					/*
+					 * Cannot use 'element's location, that has been changed by
+					 * 'addAnimateElementAtOrFallback'.
+					 */
+					now.remove(element, false, c);
+					if (Global.DEBUG)
+						Global.infoLog(Tags.GAME, element + " took a stair " + (down ? "down" : "up")
+								+ " (depth " + now.depth + "->" + dest.depth + ")");
+				}
 				if (!game.isBeingScheduled(dest))
 					return TryMoveResult.UNSCHEDULE_ME;
 			}
@@ -203,13 +208,13 @@ public final class MoveResolutioner<T> {
 		}
 	}
 
-	TryMoveResult bumpIntoWall(IAnimate element, Wall wall) throws PlayerChangeLevelException {
+	TryMoveResult bumpIntoWall(IAnimate element, Wall wall, boolean dry) throws PlayerChangeLevelException {
 		final Wall.WallKind ik = wall.getWallKind();
 		final boolean player = element.isPlayer();
 		final Global global = game.getGlobal();
 		switch (ik) {
 		case ALTAR: {
-			if (player) {
+			if (player && !dry) {
 				final Altar altar = (Altar) wall;
 				if (altar.isActive()) {
 					final IGameMenusManager mm = game.getMenusManager();
@@ -236,33 +241,36 @@ public final class MoveResolutioner<T> {
 
 			final Level<?> current = element.getLevel();
 
-			if (item != null) {
-				final Coord chestc = Coord.get(chestState.x, chestState.y);
-				final boolean pickedUp = game.pickup(element, item, chestc,
-						/* don't write pickup, done here */false);
-				if (!wasOpened) {
-					game.writeInInfoPanel(global.messages.slowlyOpenTheChestAndFind(item), null);
-					/* Opening a chest contributes to the score */
-					game.extras.incrementScore(32);
+			if (!dry) {
+				if (item != null) {
+					final Coord chestc = Coord.get(chestState.x, chestState.y);
+					final boolean pickedUp = game.pickup(element, item, chestc,
+							/* don't write pickup, done here */false);
+					if (!wasOpened) {
+						game.writeInInfoPanel(global.messages.slowlyOpenTheChestAndFind(item), null);
+						/* Opening a chest contributes to the score */
+						game.extras.incrementScore(32);
+					}
+					if (pickedUp) {
+						game.flyToInventory(current, chestc, item);
+						chestState.removeItemFromChest();
+						if (wasOpened)
+							game.writeInInfoPanel(global.messages.youPickup(item), null);
+					} else
+						game.writeInInfoPanel(global.messages.cannotPickup(item.getItemKind(), -1), null);
+				} else {
+					game.writeInInfoPanel(wasOpened ? global.messages.theChestIsEmpty()
+							: global.messages.slowlyOpenTheChestAndFind(item), null);
 				}
-				if (pickedUp) {
-					game.flyToInventory(current, chestc, item);
-					chestState.removeItemFromChest();
-					if (wasOpened)
-						game.writeInInfoPanel(global.messages.youPickup(item), null);
-				} else
-					game.writeInInfoPanel(global.messages.cannotPickup(item.getItemKind(), -1), null);
-			} else {
-				game.writeInInfoPanel(wasOpened ? global.messages.theChestIsEmpty()
-						: global.messages.slowlyOpenTheChestAndFind(item), null);
 			}
 
-			chestState.addOpenedBy(element.getTeam());
+			if (!dry)
+				chestState.addOpenedBy(element.getTeam());
 			/* Turn is consumed if the chest got opened */
 			return wasOpened ? TryMoveResult.NOT_CONSUMED : TryMoveResult.CONSUMED;
 		}
 		case FORGE: {
-			if (player) {
+			if (player && !dry) {
 				final Forge forge = (Forge) wall;
 				final IGameMenusManager mm = game.getMenusManager();
 				mm.openForgeMenu(element, forge);
@@ -283,32 +291,35 @@ public final class MoveResolutioner<T> {
 			if (item != null && item.shouldAutoPick()) {
 				final ItemKind itemKind = item.getItemKind();
 				if (inventory.acceptAdditional(itemKind)) {
-					final InventoryAddResult iar = inventory.add(item);
-					final Level<?> current = element.getLevel();
-					if (bookshelf && /* should always be true */ior instanceof Bookshelf) {
-						/* Empty the shelf */
-						((Bookshelf) ior).removeItem();
-						current.grid.update(ior.x, ior.y);
-					} else {
-						assert !(ior instanceof Bookshelf);
-						/* Remove the ItemOnRack instance */
-						current.grid.set(ior.x, ior.y, new VanillaWall(0));
-					}
-					if (element.isPlayer()) {
-						if (iar.equipped())
-							game.writeInInfoPanel(global.messages.youEquip(item, iar.rightHand()), null);
-						else {
-							game.writeInInfoPanel(global.messages.pickUpOnRackOrBookshelf(
-									game.players.size() == 1, element.getName(), item, bookshelf), null);
+					if (!dry) {
+						final InventoryAddResult iar = inventory.add(item);
+						final Level<?> current = element.getLevel();
+						if (bookshelf && /* should always be true */ior instanceof Bookshelf) {
+							/* Empty the shelf */
+							((Bookshelf) ior).removeItem();
+							current.grid.update(ior.x, ior.y);
+						} else {
+							assert !(ior instanceof Bookshelf);
+							/* Remove the ItemOnRack instance */
+							current.grid.set(ior.x, ior.y, new VanillaWall(0));
+						}
+						if (element.isPlayer()) {
+							if (iar.equipped())
+								game.writeInInfoPanel(global.messages.youEquip(item, iar.rightHand()), null);
+							else {
+								game.writeInInfoPanel(global.messages.pickUpOnRackOrBookshelf(
+										game.players.size() == 1, element.getName(), item, bookshelf), null);
+							}
 						}
 					}
 					return TryMoveResult.CONSUMED;
 				} else {
-					game.writeInInfoPanel(global.messages.cannotPickup(itemKind, 2), null);
+					if (!dry)
+						game.writeInInfoPanel(global.messages.cannotPickup(itemKind, 2), null);
 					return TryMoveResult.NOT_CONSUMED;
 				}
 			} else {
-				if (bookshelf)
+				if (bookshelf && !dry)
 					game.writeInInfoPanel(global.messages.theBookshelfIsEmpty(), null);
 				return TryMoveResult.NOT_CONSUMED;
 			}
@@ -318,14 +329,15 @@ public final class MoveResolutioner<T> {
 			final StairKind stairKind = stair.getStairKind();
 			switch (stairKind) {
 			case ARCH:
-				if (player)
+				if (player && !dry)
 					/* Haha you won't escape you fool */
 					game.writeInInfoPanel(global.messages.bumpIntoArch(), null);
 				return TryMoveResult.NOT_CONSUMED;
 			case ESCAPE: {
 				if (player) {
 					/* We've got a winner */
-					game.handleWinOrLose(new IWinOrLose.Win(game.extras.getScore()));
+					if (!dry)
+						game.handleWinOrLose(new IWinOrLose.Win(game.extras.getScore()));
 					return TryMoveResult.CONSUMED;
 				} else
 					/* Monster bumping into the arch. Weird. */
@@ -333,7 +345,7 @@ public final class MoveResolutioner<T> {
 			}
 			case DOWN:
 			case UP:
-				return changeLevel_(element, stairKind == StairKind.DOWN, null, false, 3);
+				return changeLevel_(element, stairKind == StairKind.DOWN, null, false, 3, dry);
 			}
 			throw Utils.newUnmatchedISE(stair.getStairKind());
 		case TORCH:

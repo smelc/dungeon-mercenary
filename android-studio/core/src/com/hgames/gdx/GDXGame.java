@@ -286,10 +286,8 @@ public final class GDXGame extends Game<Color> {
 		ipd.getAchievementsAndHighScoresCenter().recordHighScore(null, getHighScore(winOrLose, null));
 		ipd.destroyCurrentSave();
 
-		final float duration = 2.5f;
-
 		final Color color = (winOrLose.isWin() ? colorCenter.getWhite() : colorCenter.getBlack()).cpy();
-		/* Make transparent */
+		/* Make transparent, fadeout will make it opaque */
 		color.a = 0f;
 
 		fade(color, new MustRunnable() {
@@ -337,7 +335,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public TryMoveResult tryMove(final IAnimate e, Direction d, MoveOption option) {
+	public TryMoveResult tryMove(final IAnimate e, Direction d, MoveOption option, boolean dry) {
 		final boolean player = e.isPlayer();
 
 		if (player)
@@ -350,7 +348,7 @@ public final class GDXGame extends Game<Color> {
 
 		TryMoveResult result;
 		try {
-			result = super.tryMove(e, d, option);
+			result = super.tryMove(e, d, option, dry);
 		} catch (final PlayerChangeLevelException exc) {
 			if (!player) {
 				Global.errLog(Tags.GAME, "Seeing a player change level during a monster turn!");

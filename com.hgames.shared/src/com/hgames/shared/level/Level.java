@@ -711,7 +711,7 @@ public final class Level<T> implements Serializable {
 	 * @return What happens for {@code e} to go {@code d}.
 	 */
 	public IMoveResolution canGo(Game<?> game, IAnimate e, Direction d, RNG detail,
-			/* @Nullable */ MoveOption moption) {
+			/* @Nullable */ MoveOption moption, boolean dry) {
 		final IMessages messages = game.getGlobal().messages;
 
 		final boolean player = e.isPlayer();
@@ -723,7 +723,7 @@ public final class Level<T> implements Serializable {
 			final int base = e.getRace().getDashDistance();
 			final int result = base - MoveOption.dashMalus(e);
 			assert result <= base;
-			if (1 < base && result <= 1 && player) {
+			if (1 < base && result <= 1 && player && !dry) {
 				/* Cannot dash because of malus, tell it */
 				game.writeInInfoPanel(messages.youCannotDashBecauseYourEquipmentIsTooHeavy(), null);
 			}
@@ -826,7 +826,7 @@ public final class Level<T> implements Serializable {
 			}
 		}
 
-		if (dashAnim) {
+		if (dashAnim && !dry) {
 			assert dash;
 			final Coord last = dest.translate(d.opposite());
 			e.getAttributes().addTemporaryEffect(TemporaryEffectKind.DASH_COOLDOWN, -1);
