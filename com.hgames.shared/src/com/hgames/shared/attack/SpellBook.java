@@ -2,7 +2,6 @@ package com.hgames.shared.attack;
 
 import java.io.Serializable;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.EnumMap;
 
 import com.hgames.shared.Utils;
@@ -31,6 +30,14 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
+	public static SpellBook createKoboldWizardSpellBook() {
+		final SpellBook result = new SpellBook(WizardLevel.NOOB);
+//		result.addSpell(new ISpell.Impl(SpellKind.FIREBOLT));
+		result.addSpell(new ISpell.Impl(SpellKind.TELEPORTATION));
+		result.addSpell(new ISpell.Impl(SpellKind.SLOWNESS));
+		return result;
+	}
+
 	public static SpellBook createOrcSpellBook(boolean shamanOrWitch) {
 		final SpellBook result = new SpellBook(WizardLevel.NORMAL);
 		result.addSpell(new ISpell.Impl(SpellKind.BLOOD_LUST));
@@ -55,7 +62,7 @@ public class SpellBook implements Serializable {
 	}
 
 	public Collection<ISpell> getSpells() {
-		return Collections.unmodifiableCollection(spells.values());
+		return spells.values();
 	}
 
 	/**
@@ -106,6 +113,17 @@ public class SpellBook implements Serializable {
 
 		public int getDurationModifier() {
 			return getCooldownModifier();
+		}
+
+		public int getRadiusModifier() {
+			switch (this) {
+			case MASTER:
+				return 1;
+			case NOOB:
+			case NORMAL:
+				return 0;
+			}
+			throw Utils.newUnmatchedISE(this);
 		}
 	}
 

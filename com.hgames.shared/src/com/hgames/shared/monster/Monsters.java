@@ -184,7 +184,8 @@ public class Monsters {
 		/** @return A dragon at {@code (0,0)}. */
 		private IAnimate newDragon(Team team, AI mas, DragonColor color, boolean baby) {
 			final MKind mk = color.toMKind();
-			final Attributes attrs = new Attributes(mk, SpellBook.createDragonSpellBook(), false);
+			final Attributes attrs = new Attributes(mk, SpellBook.createDragonSpellBook(),
+					/* clairvoyant */true);
 			return build(IRace.DRAGON, team, color.toMKind(), BABY_DRAGON_HEALTH, mas, attrs,
 					Inventories.getDragonInventory(color));
 		}
@@ -244,7 +245,9 @@ public class Monsters {
 
 		/** @return A kobold wizard at (0, 0). */
 		private IAnimate newKoboldWizard(Team team, AI mas) {
-			return build(IRace.VANILLA_MONSTER, team, MKind.KOBOLD_WIZARD, KOBOLD_HEALTH, mas, null,
+			final MKind mkind = MKind.KOBOLD_WIZARD;
+			final Attributes attrs = new Attributes(mkind, SpellBook.createKoboldWizardSpellBook());
+			return build(IRace.VANILLA_MONSTER, team, mkind, KOBOLD_HEALTH, mas, attrs,
 					Inventories.KOBOLD_INVENTORY);
 		}
 
@@ -257,7 +260,7 @@ public class Monsters {
 		/** @return An orc shaman or witch at (0, 0). */
 		private IAnimate newOrcCaster(Team team, AI mas, boolean shaman) {
 			final MKind mkind = shaman ? MKind.ORC_SHAMAN : MKind.ORC_WITCH;
-			final Attributes attrs = new Attributes(mkind, SpellBook.createOrcSpellBook(true), false);
+			final Attributes attrs = new Attributes(mkind, SpellBook.createOrcSpellBook(true));
 			return build(IRace.GOBLIN_OR_ORC, team, mkind, ORC_HEALTH, mas, attrs, Inventories.ORC_INVENTORY);
 		}
 

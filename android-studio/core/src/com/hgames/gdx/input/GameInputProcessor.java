@@ -409,7 +409,7 @@ public class GameInputProcessor implements InputProcessor {
 	public static void handleNotPlayerTurn(Game<?> game) {
 		// Not an error since bomb throwing (see BombSolver)
 		Global.infoLog(Tags.INPUT,
-				"It isn't the player's turn when entering the input handler. This should only happen when starting the game and after throwing something.");
+				"It isn't the player's turn when entering the input handler. This should only happen when starting the game and when some animation is running.");
 		game.getScheduler().playBeforePlayerTurn();
 	}
 }

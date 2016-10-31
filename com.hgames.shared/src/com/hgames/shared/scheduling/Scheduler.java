@@ -481,10 +481,11 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 					continue;
 				case MONSTER_TURN:
 					final MonsterTurnEvent<?> mt = (MonsterTurnEvent<?>) e;
-					if (monsters.contains(mt.monster))
+					final IAnimate monster = mt.getMonster();
+					if (monsters.contains(monster))
 						it.remove();
 					else {
-						final Level<?> level = mt.monster.getLevel();
+						final Level<?> level = monster.getLevel();
 						if (level != null) {
 							final int d = level.depth;
 							if (d < newDepth - 1 || newDepth + 1 < d) {
@@ -496,7 +497,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 							}
 						} else
 							Global.errLog(Tags.GAME,
-									"Seeing a Level-less monster when stripping the Scheduler: " + mt.monster
+									"Seeing a Level-less monster when stripping the Scheduler: " + monster
 											+ ". This is a harmless bug.");
 					}
 					continue;
@@ -517,7 +518,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 					continue;
 				case MONSTER_TURN:
 					final MonsterTurnEvent<?> mte = (MonsterTurnEvent<?>) e;
-					if (mte.monster == animate) {
+					if (mte.getMonster() == animate) {
 						it.remove();
 						it.add(new NopEvent(mte.getDelay()));
 						return;

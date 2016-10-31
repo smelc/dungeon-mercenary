@@ -496,6 +496,18 @@ public interface IMessages {
 	public String theFooHitsTheAmorPieceOfAndGetsParalysed(IAnimate ae, IAnimate defender,
 			boolean armorOrShield);
 
+	/**
+	 * @param disappearance
+	 *            Whether this is the message for {@code animate} disappearing
+	 *            from its teleportation source, or for {@code animat} appearing
+	 *            at its teleporation destination.
+	 * @param disappearanceWasVisible
+	 *            Makes only sense if {@code disappearance} is false. It
+	 *            indicates if the disappearance was visible.
+	 */
+	public String theFooTeleportsInABlueHaze(IAnimate animate, boolean disappearance,
+			boolean disappearanceWasVisible);
+
 	public String afraidOfYourSwingTheFooMustBackAway(IAnimate pushed);
 
 	public String hitByDragonBreath(IAnimate hit, DragonColor color);
@@ -627,6 +639,8 @@ public interface IMessages {
 
 	public String youFeelThatYourWeaponAbsorbsYourVitalEnergy(WeaponKind wk);
 
+	public String youFeelThatYourEntiredBodyBecomeSlowerAsAPurpleHaze();
+
 	public String yourFooMergesWithYourBody(ItemWithRunics iwr);
 
 	public String youBecomePermanentlyTelepathic();
@@ -705,7 +719,7 @@ public interface IMessages {
 
 	public String presentArmorActionKind(ArmorActionKind aak);
 
-	public String presentEffectKind(TemporaryEffectKind tek);
+	public String presentEffectKind(TemporaryEffectKind tek, boolean pastPerfect);
 
 	/**
 	 * Enum that makes sense for many languages.

@@ -8,9 +8,7 @@ import com.hgames.shared.gridelement.IAnimate;
  * 
  * @author smelC
  */
-public abstract class PlayerTurnEvent<T> extends IEvent.Skeleton<T> {
-
-	protected final IAnimate player;
+public abstract class PlayerTurnEvent<T> extends TurnEvent<T> {
 
 	private static final long serialVersionUID = -842583274253642366L;
 
@@ -18,8 +16,7 @@ public abstract class PlayerTurnEvent<T> extends IEvent.Skeleton<T> {
 	 * @param player
 	 */
 	protected PlayerTurnEvent(Game<T> game, IAnimate player) {
-		super(game);
-		this.player = player;
+		super(game, player);
 	}
 
 	@Override
@@ -31,7 +28,7 @@ public abstract class PlayerTurnEvent<T> extends IEvent.Skeleton<T> {
 	 * @return The player that {@code this} contains.
 	 */
 	public IAnimate getPlayer() {
-		return player;
+		return animate;
 	}
 
 	@Override
@@ -46,10 +43,5 @@ public abstract class PlayerTurnEvent<T> extends IEvent.Skeleton<T> {
 	@Override
 	public/* @Nullable */IEvent next() {
 		throw new IllegalStateException("I'm a permenant event, next() should not be called");
-	}
-
-	@Override
-	public int getDelay() {
-		return player.getDelay();
 	}
 }

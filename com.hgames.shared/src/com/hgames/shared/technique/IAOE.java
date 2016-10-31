@@ -79,10 +79,10 @@ public interface IAOE {
 		}
 
 		@Override
-		public List<CoordNDouble> effect() {
+		public ArrayList<CoordNDouble> effect() {
 			final Queue<Coord> line = Bresenham.line2D(start, end);
 			final int nbc = line.size();
-			final List<CoordNDouble> result = Utils.newArrayListWithCapacity(nbc);
+			final ArrayList<CoordNDouble> result = Utils.newArrayListWithCapacity(nbc);
 			/* To go from 1.0 to 0.5 in the line */
 			final float off = 0.5f / nbc;
 			float now = 1.0f;

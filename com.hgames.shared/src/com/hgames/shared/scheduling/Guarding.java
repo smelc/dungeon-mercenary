@@ -33,7 +33,8 @@ public class Guarding {
 	}
 
 	static /* @Nullable */Coord chooseFreshGuardingTarget(MonsterTurnEvent<?> mte, Level<?> level) {
-		if (mte.monster.getRace().getIntelligence() == Intelligence.DUMB)
+		final IAnimate monster = mte.getMonster();
+		if (monster.getRace().getIntelligence() == Intelligence.DUMB)
 			/* Dumb monsters never guard anything */
 			return null;
 
@@ -42,9 +43,9 @@ public class Guarding {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 
-		final MKind mKind = mte.monster.getMonsterKind();
+		final MKind mKind = monster.getMonsterKind();
 
-		final Coord cm = mte.monster.toCoord();
+		final Coord cm = monster.toCoord();
 		/* Let's look around */
 		for (int xdiff = -GUARDING_DISTANCE; xdiff <= GUARDING_DISTANCE; xdiff++) {
 			for (int ydiff = -GUARDING_DISTANCE; ydiff <= GUARDING_DISTANCE; ydiff++) {
@@ -60,7 +61,7 @@ public class Guarding {
 				if (level.hasGuardian(xy))
 					/* Some other monster is guarding it */
 					continue;
-				if (!LevelUtils.hasLOS(level, mte.monster, xy))
+				if (!LevelUtils.hasLOS(level, monster, xy))
 					/* I don't see it :-( */
 					continue;
 				/* Hey I can guard it! */
@@ -71,17 +72,16 @@ public class Guarding {
 		return null;
 	}
 
-	/**
-	 * @return Whether something was done
-	 */
+	/** @return Whether something was done */
 	static boolean tryHuntingWhenGuarding(MonsterTurnEvent<?> mte, IAnimate hunted) {
+		final IAnimate monster = mte.getMonster();
 		/* Should I hunt or should I guard ? */
-		if (mte.monster.getLevel() != hunted.getLevel())
+		if (monster.getLevel() != hunted.getLevel())
 			/* I should guard, since target is not in my level */
 			return false;
-		final AI mas = mte.monster.getAI();
+		final AI mas = monster.getAI();
 		final Coord guarded = mas.getGuarded();
-		final Coord me = mte.monster.toCoord();
+		final Coord me = monster.toCoord();
 		final Coord target = hunted.toCoord();
 		final double guardedToMe = guarded.distance(me);
 		final double guardedToHunted = guarded.distance(target);
@@ -128,11 +128,11 @@ public class Guarding {
 			mte.doRandomMove();
 			return true;
 		}
-		return mte.followPath(mte.monster.getLevel(), mas, false);
+		return mte.followPath(mte.getMonster().getLevel(), mas, false);
 	}
 
 	private static/* @Nullable */Collection<Coord> findGuardingPath(MonsterTurnEvent<?> mte, AI mas) {
-		final Level<?> l = mte.monster.getLevel();
+		final Level<?> l = mte.getMonster().getLevel();
 		assert l != null;
 
 		final RNG stable = mte.game.getStableRNG();

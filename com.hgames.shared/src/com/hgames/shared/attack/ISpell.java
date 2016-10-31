@@ -30,7 +30,10 @@ public interface ISpell extends Serializable {
 	 */
 	public int getDuration(WizardLevel wl);
 
-	public boolean ready();
+	/** The spell's radius or anything negative if irrelevant */
+	public int getRadius(WizardLevel wl);
+
+	public boolean isReady();
 
 	/**
 	 * @return If something changed.
@@ -42,14 +45,17 @@ public interface ISpell extends Serializable {
 	 */
 	public enum SpellKind {
 		/** Fury without the decrease of damages taken */
-		BLOOD_LUST, DRAGON_BREATH, PROTECTION, RAISE_SKELETON;
+		BLOOD_LUST, DRAGON_BREATH, FIREBOLT, PROTECTION, RAISE_SKELETON, SLOWNESS, TELEPORTATION;
 
 		public int getCooldown() {
 			switch (this) {
-			case DRAGON_BREATH:
 			case BLOOD_LUST:
+			case DRAGON_BREATH:
+			case FIREBOLT:
 			case PROTECTION:
 			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
 				return 5;
 			}
 			throw Utils.newUnmatchedISE(this);
@@ -66,7 +72,11 @@ public interface ISpell extends Serializable {
 			case BLOOD_LUST:
 			case RAISE_SKELETON:
 				return 5;
+			case FIREBOLT:
+				return 6;
 			case PROTECTION:
+			case SLOWNESS:
+			case TELEPORTATION:
 				return 8;
 			}
 			throw Utils.newUnmatchedISE(this);
@@ -76,10 +86,29 @@ public interface ISpell extends Serializable {
 			switch (this) {
 			case BLOOD_LUST:
 			case PROTECTION:
+			case SLOWNESS:
 				return 5;
 			case DRAGON_BREATH:
+			case FIREBOLT:
 			case RAISE_SKELETON:
+			case TELEPORTATION:
 				throw new IllegalStateException("getDuration() should not be called on " + this);
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		/** The spell's radius or anything negative if irrelevant */
+		public int getRadius() {
+			switch (this) {
+			case BLOOD_LUST:
+			case DRAGON_BREATH:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+				return -1;
+			case FIREBOLT:
+				return 1;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
@@ -89,11 +118,14 @@ public interface ISpell extends Serializable {
 		 */
 		public boolean needLOS() {
 			switch (this) {
-			case DRAGON_BREATH:
 			case BLOOD_LUST:
+			case DRAGON_BREATH:
+			case FIREBOLT:
+			case SLOWNESS:
 				return true;
 			case PROTECTION:
 			case RAISE_SKELETON:
+			case TELEPORTATION:
 				return false;
 			}
 			throw Utils.newUnmatchedISE(this);
@@ -118,7 +150,7 @@ public interface ISpell extends Serializable {
 		}
 
 		@Override
-		public boolean ready() {
+		public boolean isReady() {
 			return cooldown == 0;
 		}
 
@@ -149,6 +181,11 @@ public interface ISpell extends Serializable {
 		}
 
 		@Override
+		public int getRadius(WizardLevel wl) {
+			return spellKind.getRadius() + wl.getRadiusModifier();
+		}
+
+		@Override
 		public SpellKind getSpellKind() {
 			return spellKind;
 		}
@@ -157,7 +194,7 @@ public interface ISpell extends Serializable {
 		public String toString() {
 			final StringBuilder buf = new StringBuilder();
 			buf.append(spellKind);
-			if (ready())
+			if (isReady())
 				buf.append(" (ready)");
 			else {
 				buf.append(" (");

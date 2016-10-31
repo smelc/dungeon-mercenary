@@ -63,6 +63,21 @@ public class Grids {
 	}
 
 	/**
+	 * @return Whether {@code x, y} is in a grid of {@code width} and
+	 *         {@code height}.
+	 */
+	public static <E> boolean isInGrid(int x, int y, int width, int height) {
+		if (x < 0 || y < 0)
+			return false;
+		if (width == 0)
+			return false;
+		if (width <= x)
+			return false;
+		return y < height;
+	}
+
+
+	/**
 	 * @return The closest variant of {@code c} that is within a map with the
 	 *         given sizes.
 	 */

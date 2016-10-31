@@ -15,7 +15,9 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IArmor;
+import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.MKind;
@@ -210,8 +212,8 @@ public interface IAttackSolver<T> {
 			}
 			if (Global.DEBUG) {
 				if (wounded.isPlayer()) {
-					final MKind mkind = attacker instanceof IAnimate
-							? ((IAnimate) attacker).getMonsterKind() : null;
+					final MKind mkind = attacker instanceof IAnimate ? ((IAnimate) attacker).getMonsterKind()
+							: null;
 					Global.infoLog(Tags.GAME,
 							"The " + (mkind == null ? attacker : mkind) + " attacks you, dealing " + damage
 									+ " damage "
@@ -350,6 +352,58 @@ public interface IAttackSolver<T> {
 			addSpatter(new Spatter(where, damages < 7 ? 1 : (damages / 7), d));
 		}
 
+		protected boolean isAttackerInDanger() {
+			switch (attacker.getAttackerKind()) {
+			case BARREL:
+			case BOMB:
+			case POISON:
+				return false;
+			case ANIMATE_ELEMENT:
+				break;
+			}
+
+			final IAnimate animate = (IAnimate) attacker;
+			final int health = animate.getHealth();
+			final int fullHealth = animate.getFullHealth();
+			if (health <= (fullHealth / 2))
+				return true;
+			final AI ai = animate.getAI();
+			switch (ai.getState()) {
+			case GUARDING:
+			case SLEEPING:
+			case WANDERING:
+				return true;
+			case HUNTING:
+				/* Is my target too strong for me ? */
+				final IAnimate hunted = ai.getHunted();
+				if (hunted == null)
+					return false;
+				final Inventory inventory = hunted.getInventory();
+				if (inventory == null)
+					return false;
+				if (canDoAtLeast(inventory.getFirstWieldedWeapon(), health))
+					return true;
+				if (canDoAtLeast(inventory.getSecondHand(), health))
+					return true;
+				return false;
+			}
+			throw Utils.newUnmatchedISE(ai.getState());
+		}
+
+		private boolean canDoAtLeast(/* @Nullable */ ItemWithRunics iwr, int health) {
+			if (iwr == null)
+				return false;
+			switch (iwr.getIWRKind()) {
+			case ARMOR:
+			case SHIELD:
+				return false;
+			case WEAPON:
+				final IWeapon w = (IWeapon) iwr;
+				/* Can I be killed in one swing of this weapon ? */
+				return w.getMinDamage() >= health;
+			}
+			throw Utils.newUnmatchedISE(iwr.getIWRKind());
+		}
 	}
 
 	/**

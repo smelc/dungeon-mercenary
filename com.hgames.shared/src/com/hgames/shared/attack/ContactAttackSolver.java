@@ -75,8 +75,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 	}
 
 	@SuppressWarnings("unchecked")
-	protected ContactAttackSolver(IGame<T> game, IAnimate attacker, IAnimate attacked,
-			boolean root, /* @Nullable */ MoveOption moption, boolean doFirstHand, boolean doSecondHand) {
+	protected ContactAttackSolver(IGame<T> game, IAnimate attacker, IAnimate attacked, boolean root,
+			/* @Nullable */ MoveOption moption, boolean doFirstHand, boolean doSecondHand) {
 		super(game, (Level<T>) attacker.getLevel(), attacker);
 		assert attacker.getLevel() == attacked.getLevel();
 		this.game = game;
@@ -428,8 +428,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 	 * @param first
 	 *            See {@link #hits(RNG, boolean)}.
 	 */
-	protected float getAccuracy(IAnimate hitter, /* @Nullable */IWeapon weapon, boolean first,
-			IAnimate hit) {
+	protected float getAccuracy(IAnimate hitter, /* @Nullable */IWeapon weapon, boolean first, IAnimate hit) {
 		final int base = hitter.getRace().getAccuracy();
 
 		final int enchant;
@@ -782,9 +781,10 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 				/* Force triggers! */
 				opponentPushedBack = true;
 
-				final T forceColor = game.getColorCenter().get(IRunic.RunicKind.FORCE.getColor());
+				final IColor forceIColor = IRunic.RunicKind.FORCE.getColor();
+				final T forceColor = game.getColorCenter().get(forceIColor);
 
-				addAnimation(new IAnimation.Force(lvl, 0f, dealer, hit.toCoord(), cur, false));
+				addAnimation(new IAnimation.Beam(lvl, 0f, hit.toCoord(), cur, false, forceIColor, false));
 
 				final int flightDamages = (againstWall || crashedInto != null)
 						? IRunic.Util.forceFlyingDamages(effectiveFlyingDistance) : 0;

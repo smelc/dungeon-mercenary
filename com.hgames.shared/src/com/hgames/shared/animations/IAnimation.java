@@ -8,7 +8,6 @@ import java.util.Map;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.technique.IAOE;
 
@@ -50,10 +49,12 @@ public interface IAnimation {
 	public static enum AnimationKind {
 		/** Kind corresponding to {@link IAnimation.Breath}. */
 		BREATH,
-		/** Kind corresponding to {@link IAnimation.Force}. */
-		FORCE,
+		/** Kind corresponding to {@link IAnimation.Beam}. */
+		BEAM,
 		/** Kind corresponding to {@link IAnimation.Nine}. */
 		NINE,
+		/** Kind corresponding to {@link IAnimation.Nop}. */
+		NOP,
 		/** Kind corresponding to {@link IAnimation.Sequence}. */
 		SEQUENCE,
 		/** Kind corresponding to {@link IAnimation.Slide}. */
@@ -332,10 +333,7 @@ public interface IAnimation {
 	 * 
 	 * @author smelC
 	 */
-	public static class Force extends Skeleton {
-
-		/** The element dealing the blow or {@code null} if unapplicable */
-		public final IAnimate viewer;
+	public static class Beam extends Skeleton {
 
 		/** The starting position of the attacked monster */
 		public final Coord start;
@@ -343,17 +341,22 @@ public interface IAnimation {
 		/** The end-position that the attacked monster reaches. */
 		public final Coord end;
 
+		public final boolean filterPlayersFOV;
+
+		public final IColor tinter;
+
 		/**
 		 * @param duration
 		 *            Can be negative to indicate that a default value must be
 		 *            used.
 		 */
-		public Force(Level<?> level, float duration, /* @Nullable */ IAnimate viewer, Coord start,
-				Coord end, boolean filterWalls) {
-			super(level, AnimationKind.FORCE, duration, filterWalls);
-			this.viewer = viewer;
+		public Beam(Level<?> level, float duration, Coord start, Coord end, boolean filterFOV, IColor tinter,
+				boolean filterWalls) {
+			super(level, AnimationKind.BEAM, duration, filterWalls);
 			this.start = start;
 			this.end = end;
+			this.filterPlayersFOV = filterFOV;
+			this.tinter = tinter;
 		}
 
 	}
@@ -393,6 +396,20 @@ public interface IAnimation {
 					result.add(new CoordNDouble(center.translate(d), f));
 			}
 			return result;
+		}
+
+	}
+
+	/**
+	 * An animation that does nothing, useful to carry a
+	 * {@link #setPost(Runnable) runnable}.
+	 * 
+	 * @author smelC
+	 */
+	public static final class Nop extends IAnimation.Skeleton {
+
+		public Nop(Level<?> level, float duration) {
+			super(level, AnimationKind.NOP, duration, true);
 		}
 
 	}

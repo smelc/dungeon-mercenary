@@ -9,6 +9,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Pair;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Potion.PotionKind;
@@ -98,7 +99,7 @@ public class TemporaryEffect implements Serializable {
 	 * @author smelC
 	 */
 	public static enum TemporaryEffectKind {
-		BLOOD_LUST, DASH_COOLDOWN, FURY, MONOCHROMATISM, ON_FIRE, PARALYSIS, PROTECTION, POISON, SPECIAL_ATTACK_COOLDOWN, TELEPATHY;
+		BLOOD_LUST, DASH_COOLDOWN, FURY, MONOCHROMATISM, ON_FIRE, PARALYSIS, PROTECTION, POISON, SPECIAL_ATTACK_COOLDOWN, SLOWNESS, TELEPATHY;
 
 		public int getDuration() {
 			switch (this) {
@@ -109,6 +110,8 @@ public class TemporaryEffect implements Serializable {
 			case DASH_COOLDOWN:
 			case SPECIAL_ATTACK_COOLDOWN:
 				return 5;
+			case SLOWNESS:
+				return SpellKind.SLOWNESS.getDuration();
 			case TELEPATHY:
 				return 50;
 			case BLOOD_LUST:
@@ -127,6 +130,7 @@ public class TemporaryEffect implements Serializable {
 			case PARALYSIS:
 			case POISON:
 			case MONOCHROMATISM:
+			case SLOWNESS:
 			case SPECIAL_ATTACK_COOLDOWN:
 				return true;
 			case BLOOD_LUST:
@@ -142,6 +146,7 @@ public class TemporaryEffect implements Serializable {
 		public static final IColor FIRE_COLOR = new IColor.Impl(255, 63, 0, 125);
 
 		private static final IColor MONOCHROMATISM_COLOR = new IColor.Impl(43, 43, 43);
+		private static final IColor SLOWNESS_COLOR = new IColor.Impl(255, 153, 200);
 
 		public /* @Nullable */ IColor toColor(int level) {
 			if (level == 0)
@@ -171,6 +176,9 @@ public class TemporaryEffect implements Serializable {
 				break;
 			case TELEPATHY:
 				base = PotionKind.TELEPATHY.toIColor();
+				break;
+			case SLOWNESS:
+				base = SLOWNESS_COLOR;
 				break;
 			case SPECIAL_ATTACK_COOLDOWN:
 				base = IColor.Impl.MESSAGES_REDISH;

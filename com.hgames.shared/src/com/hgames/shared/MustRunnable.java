@@ -7,6 +7,12 @@ public abstract class MustRunnable implements Runnable {
 
 	private boolean ran = false;
 
+	/**
+	 * Whether {@code this} is being executed in recovery mode, i.e. because
+	 * resizing happened.
+	 */
+	public boolean recovery = false;
+
 	@Override
 	public void run() {
 		if (ran) {

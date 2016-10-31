@@ -51,6 +51,7 @@ public interface IColor extends Serializable {
 		public static final IColor BLACK = new IColor.Impl(0, 0, 0);
 		public static final IColor RED = new IColor.Impl(255, 0, 0);
 		public static final IColor GREEN = new IColor.Impl(0, 255, 0);
+		public static final IColor BLUE = new IColor.Impl(0, 0, 255);
 		public static final IColor WHITE = new IColor.Impl(255, 255, 255);
 
 		public static final IColor MESSAGES_REDISH = new IColor.Impl(207, 56, 56);
@@ -132,6 +133,11 @@ public interface IColor extends Serializable {
 			for (IColor c : cs)
 				result.add(whiteify(c, amount));
 			return result;
+		}
+
+		public static/* @Nullable */IColor meanToWhite(IColor c, boolean changeAlpha) {
+			return new IColor.Impl((255 + c.getRed()) / 2, (255 + c.getGreen()) / 2, (255 + c.getBlue()) / 2,
+					changeAlpha ? (255 + c.getAlpha()) / 2 : c.getAlpha());
 		}
 
 		public static/* @Nullable */IColor mean(/* @Nullable */ IColor... cs) {

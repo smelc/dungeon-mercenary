@@ -16,6 +16,9 @@ import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.Utils.CoordAndDistance;
+import com.hgames.shared.attack.ISpell;
+import com.hgames.shared.attack.ISpell.SpellKind;
+import com.hgames.shared.attack.ISpellSolver;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.group.IGroup;
@@ -45,13 +48,14 @@ public class Hunting {
 
 		final IAnimate hunted = mas.getHunted();
 		if (hunted != null) {
-			final Level<?> mine = mte.monster.getLevel();
+			final IAnimate monster = mte.getMonster();
+			final Level<?> mine = monster.getLevel();
 			final Level<?> other = hunted.getLevel();
 			if (mine == other) {
-				if (!mine.grid.calculateLOS(mte.monster, hunted))
+				if (!mine.grid.calculateLOS(monster, hunted))
 					mas.incFrustation(true);
-				if (mte.monster.getRace().getIntelligence()
-						.getMemory() < (int) Math.floor(mte.monster.toCoord().distance(hunted.toCoord()))) {
+				if (monster.getRace().getIntelligence()
+						.getMemory() < (int) Math.floor(monster.toCoord().distance(hunted.toCoord()))) {
 					mas.incFrustation(true);
 				}
 				if (mas.tooMuchFrustrated(true))
@@ -64,18 +68,17 @@ public class Hunting {
 
 	}
 
-	/**
-	 * @return Whether frustration must be increased.
-	 */
-	static boolean tryHunting0(MonsterTurnEvent<?> mte, AI mas, boolean changeStateIfFailing) {
-		final Level<?> level = mte.monster.getLevel();
+	/** @return Whether frustration must be increased. */
+	static <T> boolean tryHunting0(MonsterTurnEvent<T> mte, AI mas, boolean changeStateIfFailing) {
+		final IAnimate monster = mte.getMonster();
+		final Level<?> level = monster.getLevel();
 		if (level == null) {
 			Global.errLog(Tags.AI, "Unexpecteds state in " + Hunting.class.getSimpleName()
 					+ "::tryHunting0: monster has no Level");
 			return false;
 		}
 
-		final Coord mpos = mte.monster.toCoord();
+		final Coord mpos = monster.toCoord();
 		final IAnimate hunted = mas.getHunted();
 		if (hunted == null) {
 			/* Should not happen */
@@ -93,7 +96,7 @@ public class Hunting {
 				return false;
 			}
 			if (level != hlevel) {
-				if (mte.monster.getMonsterKind().isWaterborn())
+				if (monster.getMonsterKind().isWaterborn())
 					/* Waterborn monsters do not take stairs */
 					return true;
 
@@ -121,12 +124,13 @@ public class Hunting {
 				final LinkedList<Coord> road = mas.getPath();
 				return road == null || road.isEmpty() ? true : mte.goToOrHit(road.getFirst(), true);
 			}
+			/* /handler that target might have left the level */
 		}
 
 		{
-			if (!mte.monster.isFlying() && onMapCellKind(hunted, IMapCell.MapCellKind.CHASM)) {
+			if (!monster.isFlying() && onMapCellKind(hunted, IMapCell.MapCellKind.CHASM)) {
 				final LinkedList<Coord> path = mas.getPath();
-				if (path != null && !path.isEmpty() && !neighborTo(mte.monster, IMapCell.MapCellKind.CHASM))
+				if (path != null && !path.isEmpty() && !neighborTo(monster, IMapCell.MapCellKind.CHASM))
 					/* I'm not on the chasm's edge; let's finish my path */
 					return mte.goToOrHit(path.get(0), true);
 				else {
@@ -144,13 +148,13 @@ public class Hunting {
 			}
 		}
 
-		final int preferredDistance = mte.monster.getPreferredAttackDistance();
+		final int preferredDistance = monster.getPreferredAttackDistance();
 
 		final List<Coord> path;
 
 		final Coord target = hunted.toCoord();
 		if (mpos.isAdjacent(target)) {
-			if (preferredDistance <= 1 || mte.monster.isMostlyContactFighter()) {
+			if (preferredDistance <= 1 || monster.isMostlyContactFighter()) {
 				/*
 				 * Let's hit 'target' or do the last move if blocked by a
 				 * diagonal obstacle
@@ -158,18 +162,26 @@ public class Hunting {
 				return mte.goToOrHit(target, false);
 			} else {
 				/* a ranged attacker close to its target: try to flee */
-				path = mte.findFleePath(level, target);
+
+				if (teleport(mte, hunted))
+					return false;
+
+				path = MonsterTurnEvent.findFleePath(monster, target);
 			}
 		} else {
 			final double distance = mpos.distance(target);
-			final boolean mostlyContactFighter = mte.monster.isMostlyContactFighter();
+			final boolean mostlyContactFighter = monster.isMostlyContactFighter();
 			if ((int) Math.ceil(distance) <= preferredDistance
 					&& mte.attackAtDistance(mte.game.getStableRNG(), hunted)) {
 				/* At a correct distance and could attack */
 				return false;
 			} else if (!mostlyContactFighter) {
 				/* Too close and not a contact fighter. Let's flee. */
-				path = mte.findFleePath(level, target);
+
+				if (teleport(mte, hunted))
+					return false;
+
+				path = MonsterTurnEvent.findFleePath(monster, target);
 			} else {
 				/*
 				 * Too far or at distance but could not attack and a contact
@@ -194,7 +206,7 @@ public class Hunting {
 		if (chosen == null)
 			return null;
 		else
-			return hasLOS(level, mte.monster, chosen.toCoord()) ? chosen : null;
+			return hasLOS(level, mte.getMonster(), chosen.toCoord()) ? chosen : null;
 	}
 
 	private static List<Coord> handleFlyingHuntedTargetWhileImNot(MonsterTurnEvent<?> mte, IAnimate hunted) {
@@ -208,7 +220,8 @@ public class Hunting {
 		final ArrayList<Coord> disc = pool.obtainALC();
 		final PriorityQueue<CoordAndDistance> queue = pool.obtainPQCAD();
 		try {
-			DungeonUtility.circle(mte.monster.getX(), mte.monster.getY(), 4, disc);
+			final IAnimate monster = mte.getMonster();
+			DungeonUtility.circle(monster.getX(), monster.getY(), 4, disc);
 			final int bound = disc.size();
 			for (int i = 0; i < bound; i++) {
 				final Coord inDisc = disc.get(i);
@@ -232,11 +245,11 @@ public class Hunting {
 						/* Free rest */
 						pool.freeCnD(queue.poll());
 				}
-				if (whereToGo.equals(mte.monster.toCoord()))
+				if (whereToGo.equals(monster.toCoord()))
 					/* Ideal position already */
 					return Collections.emptyList();
 				else
-					return mte.findPathLarge(mte.monster.getLevel(), whereToGo, -1, null);
+					return mte.findPathLarge(monster.getLevel(), whereToGo, -1, null);
 			}
 		} finally {
 			pool.freeALC(disc);
@@ -244,15 +257,35 @@ public class Hunting {
 		}
 	}
 
+	private static <T> boolean teleport(MonsterTurnEvent<T> mte, IAnimate hunted) {
+		if (hunted == null)
+			return false;
+		final IAnimate monster = mte.getMonster();
+		/* Try teleporting away if possible */
+		final ISpell teleportation = monster.getAttributes().getSpell(SpellKind.TELEPORTATION);
+		final boolean canTeleportAway = teleportation != null && teleportation.isReady();
+		if (canTeleportAway) {
+			final ISpellSolver<T> iss = new ISpellSolver.Impl<T>(mte.game, monster, hunted, teleportation);
+			iss.solve();
+			if (iss.wasCast()) {
+				mte.game.resolve(iss, true);
+				return true;
+			} else
+				return false;
+		} else
+			return false;
+	}
+
 	private static /* @Nullable */IAnimate chooseFreshHuntingTarget0(MonsterTurnEvent<?> mte,
 			Level<?> level) {
-		final Coord start = mte.monster.toCoord();
-		final IAnimate gtarget = getHuntingTarget(mte.monster.getGroup());
+		final IAnimate monster = mte.getMonster();
+		final Coord start = monster.toCoord();
+		final IAnimate gtarget = getHuntingTarget(monster.getGroup());
 		if (gtarget != null)
 			/* Take target from group */
 			return gtarget;
-		final boolean iFly = mte.monster.isFlying();
-		final Intelligence intel = mte.monster.getRace().getIntelligence();
+		final boolean iFly = monster.isFlying();
+		final Intelligence intel = monster.getRace().getIntelligence();
 		final List<IAnimate> players = mte.game.getPlayers(true);
 		switch (intel) {
 		case DUMB: {

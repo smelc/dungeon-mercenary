@@ -33,6 +33,7 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.gridelement.IAnimate.Attributes.Effect;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Altar.AltarKind;
@@ -42,6 +43,7 @@ import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.ItemOnWall;
 import com.hgames.shared.gridelement.wall.Stair;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.panel.IStatusPanel;
@@ -317,7 +319,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final Color fg = hcc.get(light);
 		final Color bg = hcc.get(heavy);
 		toDisplay.clear();
-		toDisplay.append(game.getGlobal().messages.presentEffectKind(next.tek), null);
+		toDisplay.append(game.getGlobal().messages.presentEffectKind(next.tek, false), null);
 		putBar(batch, x, y, fg, bg, next.remaining, next.duration, toDisplay, width);
 	}
 
@@ -486,8 +488,29 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			toDisplay.append(msgs.health(), white);
 		else {
 			toDisplay.append(msgs.presentMonsterKind(ae.getMonsterKind()), white);
-			if (ae.getTeam() == Team.NEUTRAL)
-				toDisplay.append(" (" + msgs.neutral() + ")", hcc.getNeutral());
+			final boolean anyEffect = shouldDisplayMonsterEffect(ae);
+			if (anyEffect) {
+				toDisplay.append(" (", white);
+				boolean some = false;
+				if (ae.getTeam() == Team.NEUTRAL) {
+					toDisplay.append(msgs.neutral(), hcc.getNeutral());
+					some = true;
+				}
+				final Attributes attrs = ae.getAttributes();
+				if (attrs != null) {
+					for (TemporaryEffectKind tek : TemporaryEffectKind.values()) {
+						final int level = attrs.getLevel(tek);
+						if (0 < level) {
+							if (some)
+								toDisplay.append(" ", null);
+							else
+								some = true;
+							toDisplay.append(msgs.presentEffectKind(tek, true), hcc.get(tek.toColor(level)));
+						}
+					}
+				}
+				toDisplay.append(")", white);
+			}
 		}
 
 		putBar(batch, x, y, fg, bg, Math.max(0, ae.getHealth()), ae.getFullHealth(), toDisplay, width);
@@ -564,5 +587,18 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		// width + "," + height);
 		batch.draw(texture, x, y, width, height);
 		batch.setColor(save);
+	}
+
+	private static boolean shouldDisplayMonsterEffect(IAnimate ae) {
+		if (ae.getTeam() == Team.NEUTRAL)
+			return true;
+		final Attributes attrs = ae.getAttributes();
+		if (attrs == null)
+			return false;
+		for (TemporaryEffectKind tek : TemporaryEffectKind.values()) {
+			if (0 < attrs.getLevel(tek))
+				return true;
+		}
+		return false;
 	}
 }

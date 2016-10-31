@@ -16,6 +16,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.attack.ISpell;
+import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.SpellBook;
 import com.hgames.shared.attack.SpellBook.WizardLevel;
 import com.hgames.shared.color.IColor;
@@ -312,7 +313,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 			final WizardLevel wl = attrs.spellBook.getLevel();
 
 			for (ISpell spell : attrs.spellBook.getSpells()) {
-				sum += spell.getCastDistance(wl);
+				sum += (spell.getCastDistance(wl) / 2);
 				nb++;
 			}
 
@@ -345,8 +346,11 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 					 */
 					return true;
 				case BLOOD_LUST:
+				case FIREBOLT:
 				case PROTECTION:
 				case RAISE_SKELETON:
+				case SLOWNESS:
+				case TELEPORTATION:
 					return false;
 				}
 				throw Utils.newUnmatchedISE(first.getSpellKind());
@@ -571,6 +575,10 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 		private static final long serialVersionUID = 8695496608895037935L;
 
+		public Attributes(MKind mkind, /* @Nullable */SpellBook sb) {
+			this(mkind, sb, false);
+		}
+
 		public Attributes(MKind mkind, /* @Nullable */SpellBook sb, boolean clairvoyant) {
 			this.spellBook = sb;
 			this.clairvoyant = clairvoyant;
@@ -654,6 +662,19 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 		public boolean isOnFire() {
 			return 0 < getLevel(TemporaryEffectKind.ON_FIRE);
+		}
+
+		public boolean hasSpellReady(SpellKind sk) {
+			if (spellBook == null)
+				return false;
+			else {
+				final ISpell spell = spellBook.getSpell(sk);
+				return spell != null && spell.isReady();
+			}
+		}
+
+		public ISpell getSpell(SpellKind sk) {
+			return spellBook == null ? null : spellBook.getSpell(sk);
 		}
 
 		public boolean hasEffect(TemporaryEffectKind tek) {

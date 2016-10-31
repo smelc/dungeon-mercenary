@@ -43,17 +43,14 @@ import squidpony.squidmath.RNG;
  * @param <T>
  *            The type of colors
  */
-public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
-
-	public final IAnimate monster;
+public class MonsterTurnEvent<T> extends TurnEvent<T> {
 
 	private boolean unschedule = false;
 
 	private static final long serialVersionUID = -6172926692433671861L;
 
 	public MonsterTurnEvent(Game<T> game, IAnimate monster) {
-		super(game);
-		this.monster = monster;
+		super(game, monster);
 	}
 
 	@Override
@@ -72,12 +69,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			Global.log(Tags.GAME, "Unscheduling " + this, true);
 			return null;
 		} else
-			return monster.isDead() ? null : duplicate();
-	}
-
-	@Override
-	public int getDelay() {
-		return monster.getDelay();
+			return animate.isDead() ? null : duplicate();
 	}
 
 	@Override
@@ -105,11 +97,11 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		// if (Global.DEBUG)
 		// Global.log(Tags.GAME, "Turn of " + monster);
 
-		if (monster.isDead())
+		if (animate.isDead())
 			/* Monster was killed since its last turn */
 			return;
 
-		final Level<?> level = monster.getLevel();
+		final Level<?> level = animate.getLevel();
 		if (level == null)
 			return;
 
@@ -117,25 +109,25 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		 * We tick the monster's turn before its turn, like players (see
 		 * Game#prePlayerTurn)
 		 */
-		final boolean change = IAnimate.Util.tickTurn(monster);
+		final boolean change = IAnimate.Util.tickTurn(animate);
 		if (change) {
 			game.requestRendering();
-			if (monster.isDead()) {
+			if (animate.isDead()) {
 				/* Required to make the monster disappear */
 				game.putMapsForPlayers(true);
-				game.writeInInfoPanel(game.getGlobal().messages.theFooDiesOfPoisoning(monster), null);
-				level.remove(monster, true, null);
+				game.writeInInfoPanel(game.getGlobal().messages.theFooDiesOfPoisoning(animate), null);
+				level.remove(animate, true, null);
 				return;
 			}
 		}
 
-		if (IAnimate.Util.isParalyzed(monster))
+		if (IAnimate.Util.isParalyzed(animate))
 			/* Easy */
 			return;
 
-		final AI mas = monster.getAI();
+		final AI mas = animate.getAI();
 
-		switch (monster.getTeam()) {
+		switch (animate.getTeam()) {
 		case PLAYER:
 			assert false;
 			break;
@@ -184,7 +176,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			return;
 		}
 		case HUNTING: {
-			if (monster.getTeam() == Team.NEUTRAL) {
+			if (animate.getTeam() == Team.NEUTRAL) {
 				Global.errLog(Tags.AI, "A neutral monster is hunting. Recovering..");
 				Wandering.startWander(this, level);
 			} else
@@ -192,7 +184,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			return;
 		}
 		case WANDERING: {
-			final boolean neutral = monster.getTeam() == Team.NEUTRAL;
+			final boolean neutral = animate.getTeam() == Team.NEUTRAL;
 			final IAnimate hunted = neutral ? null : Hunting.chooseFreshHuntingTarget(this, level);
 			if (hunted == null) {
 				/* Let's see if this monster could guard something */
@@ -200,7 +192,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 				if (g == null) {
 					/* Cannot hunt, cannot guard; let's keep wandering */
 					final Coord target = mas.getPathEnd();
-					if (target == null || monster.isAt(target))
+					if (target == null || animate.isAt(target))
 						/*
 						 * Monster has no target, or reached its existing
 						 * target. Choose a new one.
@@ -228,14 +220,18 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 	@Override
 	public MonsterTurnEvent<T> duplicate() {
-		return new MonsterTurnEvent<T>(game, monster);
+		return new MonsterTurnEvent<T>(game, animate);
+	}
+
+	IAnimate getMonster() {
+		return animate;
 	}
 
 	/**
 	 * @return Whether frustration must be increased.
 	 */
 	boolean followPath(Level<?> level, AI mas, boolean rec) {
-		final Coord start = monster.toCoord();
+		final Coord start = animate.toCoord();
 		Coord next = mas.peekPath();
 		if (next == null) // ||
 							// wallOrOccupied(level.grid.getMap()[next.x][next.y]))
@@ -259,7 +255,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 		assert Coords.isAdjacent(start, next);
 
-		final Direction[] ds = getDirection(monster, next);
+		final Direction[] ds = getDirection(animate, next);
 		/*
 		 * We do not need to check whether diagonal movements are possible,
 		 * because if a diagonal move isn't possible, 'ds' contains the
@@ -297,13 +293,13 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	 * @return Whether frustration must be increased.
 	 */
 	boolean goToOrHit(Coord next, boolean pollPath) {
-		final AI mas = monster.getAI();
+		final AI mas = animate.getAI();
 		/*
 		 * We do not need to check whether diagonal movements are possible,
 		 * because if a diagonal move isn't possible, 'getDirection' returns the
 		 * alternatives.
 		 */
-		for (Direction d : getDirection(monster, next)) {
+		for (Direction d : getDirection(animate, next)) {
 			if (tryMove(d)) {
 				if (pollPath)
 					mas.pollPath();
@@ -319,15 +315,15 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	 */
 	boolean attackAtDistance(RNG stable, IAnimate target) {
 		/* Callers do this check, but we're defensive for future callers */
-		if (monster.getLevel() != target.getLevel())
+		if (animate.getLevel() != target.getLevel())
 			return false;
 
-		final Attributes attrs = monster.getAttributes();
+		final Attributes attrs = animate.getAttributes();
 		if (attrs == null || attrs.spellBook == null)
 			return false;
 		for (ISpell spell : stable
 				.getRandomStartIterable(new ArrayList<ISpell>(attrs.spellBook.getSpells()))) {
-			final ISpellSolver<T> isa = new ISpellSolver.Impl<T>(game, monster, target, spell);
+			final ISpellSolver<T> isa = new ISpellSolver.Impl<T>(game, animate, target, spell);
 			isa.solve();
 			if (isa.wasCast()) {
 				game.resolve(isa, true);
@@ -338,13 +334,13 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	boolean tryMove(Direction d) {
-		if (!canBeOn(monster.getX() + d.deltaX, monster.getY() + d.deltaY, false,
+		if (!canBeOn(animate.getX() + d.deltaX, animate.getY() + d.deltaY, false,
 				isHuntingTargetOnAnotherLevel()))
 			/* Do not fall into a chasm if not flying */
 			return false;
 		TryMoveResult res;
 		try {
-			res = game.tryMove(monster, d, null, false);
+			res = game.tryMove(animate, d, null, false);
 			switch (res) {
 			case UNSCHEDULE_ME:
 				unschedule = true;
@@ -372,8 +368,8 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	List<Coord> findPathLarge(Level<?> level, Coord target, /* @Nullable */Integer length,
 			/* @Nullable */ DijkstraMap.Measurement measurement) {
 		assert level != null;
-		final DijkstraMap dijkstraMap = getDijkstraMap(level);
-		final Team team = monster.getTeam();
+		final DijkstraMap dijkstraMap = getDijkstraMap(animate, level);
+		final Team team = animate.getTeam();
 		final Set<Coord> enemies = level.getEnemiesOf(team);
 		final Set<Coord> allies = level.getTeamCoords(team);
 		final HPool pool = game.getGlobal().pool;
@@ -386,7 +382,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 				dijkstraMap.measurement = measurement;
 			assert DungeonUtility.inLevel(dijkstraMap.physicalMap, target.x, target.y);
 			final List<Coord> path = dijkstraMap.findPathLarge(1, length == null ? 16 : length, impassable,
-					allies, monster.toCoord(), target);
+					allies, animate.toCoord(), target);
 			/* Restore */
 			dijkstraMap.measurement = save;
 			return path;
@@ -395,23 +391,26 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		}
 	}
 
-	List<Coord> findFleePath(Level<?> level, Coord fearSource) {
-		final DijkstraMap dijkstraMap = getDijkstraMap(level);
-		final Team team = monster.getTeam();
+	public static /* @Nullable */ List<Coord> findFleePath(IAnimate animate, Coord fearSource) {
+		final Level<?> level = animate.getLevel();
+		if (level == null)
+			return null;
+		final DijkstraMap dijkstraMap = getDijkstraMap(animate, level);
+		final Team team = animate.getTeam();
 		final Set<Coord> enemies = level.getEnemiesOf(team);
 		final Set<Coord> allies = level.getTeamCoords(team);
 		final Set<Coord> impassable = new HashSet<Coord>(enemies.size() + allies.size());
 		impassable.addAll(enemies);
 		impassable.addAll(allies);
 		final List<Coord> path = dijkstraMap.findFleePathLarge(1, 6, 1.2, impassable, allies,
-				monster.toCoord(), fearSource);
+				animate.toCoord(), fearSource);
 		return path;
 	}
 
 	List<Coord> findAttackPath(Level<?> level, Coord target, int preferredRange,
 			/* @Nullable */ Integer length) {
-		final DijkstraMap dMap = getDijkstraMap(level);
-		final Team team = monster.getTeam();
+		final DijkstraMap dMap = getDijkstraMap(animate, level);
+		final Team team = animate.getTeam();
 		assert target != null;
 		final Set<Coord> enemies = level.getEnemiesOf(team);
 		final Set<Coord> allies = level.getTeamCoords(team);
@@ -421,9 +420,9 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			impassable.addAll(enemies);
 			impassable.addAll(allies);
 			final List<Coord> path = dMap.findAttackPath(
-					(int) Math.round(monster.getRace().getSightDistance()), preferredRange, (LOS) null,
-					impassable, allies, monster.toCoord(), target);
-			if (Global.DEBUG && !monster.isFlying())
+					(int) Math.round(animate.getRace().getSightDistance()), preferredRange, (LOS) null,
+					impassable, allies, animate.toCoord(), target);
+			if (Global.DEBUG && !animate.isFlying())
 				checkPathIsOnFloorsOnly(false, path);
 			return path;
 		} finally {
@@ -445,7 +444,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean deepWater) {
 		for (Direction d : Direction.OUTWARDS) {
 			try {
-				switch (game.tryMove(monster, d, null, true)) {
+				switch (game.tryMove(animate, d, null, true)) {
 				case CONSUMED:
 				case UNSCHEDULE_ME:
 					/* Not sure about this last one */
@@ -463,7 +462,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	boolean isHuntingTargetOnAnotherLevel() {
-		final AI ai = monster.getAI();
+		final AI ai = animate.getAI();
 		if (ai == null)
 			return false;
 		final AIState ais = ai.getState();
@@ -476,18 +475,18 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			return false;
 		case HUNTING:
 			final IAnimate hunted = ai.getHunted();
-			return hunted != null && monster.getLevel() != hunted.getLevel();
+			return hunted != null && animate.getLevel() != hunted.getLevel();
 		}
 		throw Utils.newUnmatchedISE(ais);
 	}
 
 	void doRandomMove() {
-		final Level<?> l = monster.getLevel();
+		final Level<?> l = animate.getLevel();
 		if (l == null)
 			return;
 
 		final IMapCell[][] map = l.grid.map;
-		final Coord base = monster.toCoord();
+		final Coord base = animate.toCoord();
 
 		final RNG stable = game.getStableRNG();
 		final Direction[] dirs = Direction.values();
@@ -507,7 +506,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			case WALL:
 				continue;
 			case CHASM:
-				if (!monster.isFlying())
+				if (!animate.isFlying())
 					continue;
 				//$FALL-THROUGH$
 			case FLOOR:
@@ -524,11 +523,11 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	AStarSearch getAStarSearch(Level<?> level) {
-		return level.getAStarSearch(monster.getMonsterKind());
+		return level.getAStarSearch(animate.getMonsterKind());
 	}
 
-	DijkstraMap getDijkstraMap(Level<?> level) {
-		return level.getDijkstraMap(monster.getMonsterKind());
+	static DijkstraMap getDijkstraMap(IAnimate animate, Level<?> level) {
+		return level.getDijkstraMap(animate.getMonsterKind());
 	}
 
 	/**
@@ -536,7 +535,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	 *            Useful when hunting a target that moved to the next level
 	 */
 	boolean canBeOn(int x, int y, boolean checkWalker, boolean allowLevelChange) {
-		final Level<?> level = monster.getLevel();
+		final Level<?> level = animate.getLevel();
 		if (level == null)
 			return false;
 		if (x < 0 || y < 0)
@@ -550,7 +549,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 		final IMapCell mc = level.grid.map[x][y];
 		switch (mc.getMapCellKind()) {
 		case CHASM:
-			if (!monster.isFlying())
+			if (!animate.isFlying())
 				return false;
 			//$FALL-THROUGH$
 		case FLOOR:
@@ -581,7 +580,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	void checkPathIsOnFloorsOnly(boolean wanderingOrHunting, List<Coord> path) {
 		if (path == null)
 			return;
-		final Level<?> level = monster.getLevel();
+		final Level<?> level = animate.getLevel();
 		if (level == null)
 			return;
 		for (Coord c : path) {
@@ -591,7 +590,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 			switch (mc.getMapCellKind()) {
 			case CHASM:
 				Global.errLog(Tags.AI, (wanderingOrHunting ? "Wandering" : "Hunting")
-						+ " coord is on a chasm for a walking monster: " + c + ": " + monster);
+						+ " coord is on a chasm for a walking monster: " + c + ": " + animate);
 				continue;
 			case FLOOR:
 			case WALL:
@@ -607,16 +606,16 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 	 * @return Whether the monster fall
 	 */
 	private boolean handlePossibleFall() {
-		final Level<?> level = monster.getLevel();
+		final Level<?> level = animate.getLevel();
 		if (level != null) {
-			final Coord finalPosition = monster.toCoord();
+			final Coord finalPosition = animate.toCoord();
 			final IMapCell mc = level.grid.map[finalPosition.x][finalPosition.y];
 			switch (mc.getMapCellKind()) {
 			case CHASM:
-				final MKind mk = monster.getMonsterKind();
+				final MKind mk = animate.getMonsterKind();
 				if (!mk.isFlying()) {
 					/* Make him fall */
-					game.moveResolutioner.makeMonsterFallToNextLevel(monster);
+					game.moveResolutioner.makeMonsterFallToNextLevel(animate);
 					return true;
 				}
 				return false;
@@ -633,7 +632,7 @@ public class MonsterTurnEvent<T> extends IEvent.Skeleton<T> {
 
 	@Override
 	public String toString() {
-		return "Turn of " + monster;
+		return "Turn of " + animate;
 	}
 
 	private static final Direction[] EMPTY_DIRS = new Direction[0];

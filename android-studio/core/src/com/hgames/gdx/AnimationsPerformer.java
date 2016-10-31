@@ -2,6 +2,7 @@ package com.hgames.gdx;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -21,9 +22,7 @@ import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.animations.IAnimation.AnimationKind;
 import com.hgames.shared.animations.IAnimationsPerformer;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.item.IRunic;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.technique.IAOE;
 import com.hgames.shared.technique.IAOE.CoordNDouble;
@@ -90,12 +89,18 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final IAnimation todo = todos.get(i);
 			float delay = 0f;
 			if (todo.getAnimationKind() == AnimationKind.SEQUENCE) {
-				for (IAnimation sub : ((IAnimation.Sequence) todo).getSubs()) {
+				final IAnimation.Sequence sequence = (IAnimation.Sequence) todo;
+				final List<IAnimation> subs = sequence.getSubs();
+				final int nbs = subs.size();
+				for (int j = 0; j < nbs; j++) {
+					final IAnimation sub = subs.get(j);
 					final float duration = clampDuration(sub.getDuration());
 					perform(sub, delay, duration);
 					delay += duration;
 				}
-
+				final /* @Nullable */ Runnable post = sequence.getPost();
+				if (post != null)
+					game.mapBGPanel.addAction(Actions.delay(delay, Actions.run(post)));
 			} else {
 				final float duration = clampDuration(todo.getDuration());
 				perform(todo, delay, duration);
@@ -203,13 +208,12 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			tinter = cc.get(b.color);
 			break;
 		}
-		case FORCE:
-			final IAnimation.Force f = (IAnimation.Force) todo;
-			tinter = cc.get(IRunic.RunicKind.FORCE.getColor());
-			/* A copy, to be mutable for #filterWalls */
+		case BEAM:
+			final IAnimation.Beam f = (IAnimation.Beam) todo;
+			tinter = cc.get(f.tinter);
 			application = new IAOE.BeamAOE(f.start, f.end).effect();
-			if (f.viewer != null)
-				filterFOV(application, f.viewer);
+			if (f.filterPlayersFOV)
+				filterPlayersFOV(application);
 			/*
 			 * I made a tentative to move the monster's symbol when force
 			 * triggers. This is not satisfying, because if the symbol is slided
@@ -223,6 +227,9 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final IAnimation.Nine nine = (IAnimation.Nine) todo;
 			tinter = cc.get(nine.tinter);
 			application = nine.effect();
+			break;
+		case NOP:
+			application = Collections.emptyList();
 			break;
 		case SEQUENCE:
 			System.err.println("AnimationsPerformer: This case should have been handled in the caller");
@@ -247,13 +254,17 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 
 		if (application == null)
 			/* Can't do */
+			/*
+			 * Do not leave on application.isEmpty(), as it is used by the NOP
+			 * animation
+			 */
 			return;
 
 		if (todo.filterWalls())
 			filterWalls(level, application);
 
 		/* Because we mute it below */
-		tinter = new Color(tinter.r, tinter.g, tinter.b, tinter.a);
+		tinter = tinter == null ? null : tinter.cpy();
 
 		final Map<CoordNDouble, CoordNDouble> absolute2Relative = toViewPort(application, viewPortWidth,
 				viewPortHeight);
@@ -286,25 +297,32 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			}
 		}
 
-		for (CoordNDouble abs : application) {
-			assert abs != null;
-			final CoordNDouble cnd = absolute2Relative.get(abs);
-			if (cnd == null)
-				continue;
-			final int x = cnd.c.x;
-			assert 0 <= x && x < viewPortWidth;
-			final int y = cnd.c.y;
-			assert 0 <= y && y < viewPortHeight;
-			final float extraDelay;
-			if (customDelay == null)
-				extraDelay = 0f;
-			else
-				/*
-				 * Using 'abs' here, because 'customDelay' is in terms of
-				 * 'applications' *keys*
-				 */
-				extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c) : 0f;
-			put(x, y, tinter, abs.d, delay + extraDelay, duration, lastToTerminate == abs ? post : null);
+		if (application.isEmpty()) {
+			/* Happens for IAnimation.Nop */
+			if (post != null)
+				game.mapBGPanel
+						.addAction(Actions.sequence(Actions.delay(delay + duration), Actions.run(post)));
+		} else {
+			for (CoordNDouble abs : application) {
+				assert abs != null;
+				final CoordNDouble cnd = absolute2Relative.get(abs);
+				if (cnd == null)
+					continue;
+				final int x = cnd.c.x;
+				assert 0 <= x && x < viewPortWidth;
+				final int y = cnd.c.y;
+				assert 0 <= y && y < viewPortHeight;
+				final float extraDelay;
+				if (customDelay == null)
+					extraDelay = 0f;
+				else
+					/*
+					 * Using 'abs' here, because 'customDelay' is in terms of
+					 * 'applications' *keys*
+					 */
+					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c) : 0f;
+				put(x, y, tinter, abs.d, delay + extraDelay, duration, lastToTerminate == abs ? post : null);
+			}
 		}
 	}
 
@@ -340,22 +358,17 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		}
 	}
 
-	/**
-	 * @param application
-	 *            A mutable collection.
-	 */
-	private void filterFOV(Collection<CoordNDouble> application, IAnimate viewer) {
-		if (!viewer.isPlayer())
+	private void filterPlayersFOV(Collection<CoordNDouble> application) {
+		final Level<?> level = game.getCurrentLevel();
+		if (level == null)
+			/* Cannot do */
 			return;
-		final Level<?> l = viewer.getLevel();
-		if (l != null) {
-			final Iterator<CoordNDouble> it = application.iterator();
-			while (it.hasNext()) {
-				final CoordNDouble cnd = it.next();
-				final Boolean b = l.visibleByPlayersFOV(cnd.c);
-				if (b != null && !b)
-					it.remove();
-			}
+		final Iterator<CoordNDouble> it = application.iterator();
+		while (it.hasNext()) {
+			final CoordNDouble cnd = it.next();
+			final Boolean b = level.visibleByPlayersFOV(cnd.c);
+			if (b != null && !b)
+				it.remove();
 		}
 	}
 

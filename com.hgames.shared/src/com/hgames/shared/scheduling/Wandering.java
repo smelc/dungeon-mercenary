@@ -19,7 +19,7 @@ final class Wandering {
 
 	static void startWander(MonsterTurnEvent<?> mte, Level<?> level) {
 		/* Take target from group, if any */
-		Coord target = getWanderingTarget(mte.monster.getGroup());
+		Coord target = getWanderingTarget(mte.getMonster().getGroup());
 		if (target == null)
 			target = chooseWanderingTarget(mte);
 		if (target == null)
@@ -30,23 +30,24 @@ final class Wandering {
 	static void startWander(MonsterTurnEvent<?> mte, Level<?> level, /* @Nullable */Coord target) {
 		if (target == null)
 			return;
-		final Queue<Coord> path = mte.getAStarSearch(level).path(mte.monster.getX(), mte.monster.getY(),
-				target.x, target.y);
-		if (Global.DEBUG && path != null && !mte.monster.isFlying())
+		final IAnimate monster = mte.getMonster();
+		final Queue<Coord> path = mte.getAStarSearch(level).path(monster.getX(), monster.getY(), target.x,
+				target.y);
+		if (Global.DEBUG && path != null && !monster.isFlying())
 			mte.checkPathIsOnFloorsOnly(true, new ArrayList<Coord>(path));
 		// assert pathAvoidWalls(level, path.toArray());
 		if (path == null || path.isEmpty()) {
 			/* Beuh, stuck */
 			return;
 		}
-		final AI mas = mte.monster.getAI();
+		final AI mas = monster.getAI();
 		mas.setWandering(path);
 
 		tryWander(mte, level);
 	}
 
 	static void tryWander(MonsterTurnEvent<?> mte, Level<?> level) {
-		final AI mas = mte.monster.getAI();
+		final AI mas = mte.getMonster().getAI();
 		final boolean increaseFrustation = mte.followPath(level, mas, false);
 		if (increaseFrustation) {
 			mas.incFrustation(false);
@@ -57,17 +58,18 @@ final class Wandering {
 	}
 
 	protected static /* @Nullable */Coord chooseWanderingTarget(MonsterTurnEvent<?> mte) {
-		final Level<?> current = mte.monster.getLevel();
+		final IAnimate monster = mte.getMonster();
+		final Level<?> current = monster.getLevel();
 		if (current == null)
 			/* Weird */
 			return null;
-		final Coord gtarget = getWanderingTarget(mte.monster.getGroup());
+		final Coord gtarget = getWanderingTarget(monster.getGroup());
 		if (gtarget == null) {
-			final AI ai = mte.monster.getAI();
+			final AI ai = monster.getAI();
 			final Zone zone = ai.getZone();
 			final List<Coord> possibleCells;
 			if (zone == null) {
-				final boolean waterborn = mte.monster.getMonsterKind().isWaterborn();
+				final boolean waterborn = monster.getMonsterKind().isWaterborn();
 				possibleCells = current.getMonstersWalkables(waterborn);
 			} else {
 				/* Honor the zone */

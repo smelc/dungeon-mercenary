@@ -52,6 +52,7 @@ import com.hgames.shared.gridelement.wall.VanillaWall;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IItemGenerator;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
@@ -830,7 +831,8 @@ public final class Level<T> implements Serializable {
 			assert dash;
 			final Coord last = dest.translate(d.opposite());
 			e.getAttributes().addTemporaryEffect(TemporaryEffectKind.DASH_COOLDOWN, -1);
-			game.addAnimation(new IAnimation.Force(this, -1f, null, src, last, false));
+			game.addAnimation(
+					new IAnimation.Beam(this, -1f, src, last, false, RunicKind.FORCE.getColor(), false));
 		}
 
 		if (blocker == null || (Utils.containsOnly(blockersBuf, MoveBlocker.CHASM)
@@ -1407,6 +1409,46 @@ public final class Level<T> implements Serializable {
 	}
 
 	/**
+	 * @param animates
+	 *            Animates that must be of the team.
+	 * @return The FOV of the union of members of {@code animates}.
+	 */
+	public double[][] fovOf(List<? extends IAnimate> animates) {
+		double[][] result = null;
+
+		/*
+		 * Because all members of a team see the same thing, we add the FOVs of
+		 * all members of 'player's.
+		 */
+		final int nbe = animates.size();
+		for (int i = 0; i < nbe; i++) {
+			final IAnimate player = animates.get(i);
+			if (player.getLevel() != this)
+				/* Not in this level */
+				continue;
+			final int px = player.getX();
+			final int py = player.getY();
+			final double sightDistance = player.getRace().getSightDistance();
+			final boolean monster = !player.isPlayer();
+			if (result == null)
+				/* First player */
+				result = grid.calculateFOV(monster, px, py, sightDistance, false);
+			else {
+				final double[][] nextFOV = grid.calculateFOV(monster, px, py, sightDistance, true);
+				for (int x = 0; x < width; x++) {
+					for (int y = 0; y < height; y++) {
+						final double sum = result[x][y] + nextFOV[x][y];
+						if (0.0 < sum)
+							result[x][y] = Math.min(1.0, sum);
+					}
+				}
+			}
+		}
+
+		return result;
+	}
+
+	/**
 	 * @return The A* search map for {@code mkind}
 	 */
 	public AStarSearch getAStarSearch(MKind mkind) {
@@ -1781,44 +1823,6 @@ public final class Level<T> implements Serializable {
 
 		final Grid res = new Grid(colorCenter, detail, result, config, torchesRadius);
 		return res;
-	}
-
-	/**
-	 * @param elements
-	 * @return The FOV of the union of members of {@code elements}.
-	 */
-	protected double[][] fovOf(List<? extends IAnimate> elements) {
-		double[][] result = null;
-
-		/*
-		 * Because all members of a team see the same thing, we add the FOVs of
-		 * all members of 'player's.
-		 */
-		final int nbe = elements.size();
-		for (int i = 0; i < nbe; i++) {
-			final IAnimate player = elements.get(i);
-			if (player.getLevel() != this)
-				/* Not in this level */
-				continue;
-			final int px = player.getX();
-			final int py = player.getY();
-			final double sightDistance = player.getRace().getSightDistance();
-			if (result == null)
-				/* First player */
-				result = grid.calculateFOV(px, py, sightDistance);
-			else {
-				final double[][] nextFOV = grid.calculateFOV(px, py, sightDistance);
-				for (int x = 0; x < width; x++) {
-					for (int y = 0; y < height; y++) {
-						final double sum = result[x][y] + nextFOV[x][y];
-						if (0.0 < sum)
-							result[x][y] = Math.min(1.0, sum);
-					}
-				}
-			}
-		}
-
-		return result;
 	}
 
 	protected T chooseFOW(int x, int y, double d) {

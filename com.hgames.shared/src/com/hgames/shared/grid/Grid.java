@@ -39,7 +39,7 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public class Grid implements Serializable {
+public final class Grid implements Serializable {
 
 	/** The main data structure */
 	public final IMapCell[][] map;
@@ -268,6 +268,7 @@ public class Grid implements Serializable {
 
 		final IAnimate srcWalker = src.getWalker();
 		if (srcWalker == null) {
+			/* FIXME TRY TO RECOVER WHEN HAPPENS (MOVE DURING A TELEPORTATION) */
 			Global.log(Tags.GAME,
 					ge + " is supposed to be at " + xsrc + "," + ysrc + ", but I cannot find it!", true);
 			return false;
@@ -366,15 +367,21 @@ public class Grid implements Serializable {
 		throw Utils.newUnmatchedISE(what);
 	}
 
+	private transient FOV fov;
+
 	/**
+	 * @param monster
+	 *            {@code true} if the FOV is for a monster.
 	 * @param x
 	 * @param y
 	 * @param sightDistance
 	 *            The distance to which to see.
 	 * @return The FOV from position {@code (x,y)}.
 	 */
-	public double[][] calculateFOV(int x, int y, double sightDistance) {
-		return new FOV().calculateFOV(lightResistanceMap, x, y, sightDistance);
+	public double[][] calculateFOV(boolean monster, int x, int y, double sightDistance, boolean forceReinit) {
+		if (fov == null || forceReinit)
+			fov = new FOV();
+		return fov.calculateFOV(monster ? binaryResistanceMap : lightResistanceMap, x, y, sightDistance);
 	}
 
 	/**

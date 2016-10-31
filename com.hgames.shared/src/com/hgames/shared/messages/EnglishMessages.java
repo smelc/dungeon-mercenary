@@ -1513,6 +1513,36 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String theFooTeleportsInABlueHaze(IAnimate animate, boolean disappearance,
+			boolean disappearanceWasVisible) {
+		final StringBuilder result = new StringBuilder();
+		final boolean player = animate.isPlayer();
+		if (disappearance) {
+			if (player)
+				result.append("You are");
+			else
+				result.append("The " + presentMonsterKind(animate.getMonsterKind()) + " is");
+			result.append(" enveloped in a blue haze and suddenly vanish");
+			if (!player)
+				result.append("es");
+		} else {
+			if (disappearanceWasVisible) {
+				result.append("… and ");
+				if (player)
+					result.append("you reappear");
+				else
+					result.append("reappears");
+				result.append(" in the middle of a fading blue mist");
+			} else {
+				result.append(player ? "You appear" : "The " + presentMonsterKind(animate.getMonsterKind()));
+				result.append(" appears out of a fading blue mist");
+			}
+		}
+		result.append("!");
+		return result.toString();
+	}
+
+	@Override
 	public String afraidOfYourSwingTheFooMustBackAway(IAnimate pushed) {
 		final StringBuilder result = new StringBuilder();
 		result.append("To avoid your fierce attack, ");
@@ -2033,6 +2063,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youFeelThatYourEntiredBodyBecomeSlowerAsAPurpleHaze() {
+		return "You feel that your entire body becomes slower as a purple haze coalesces around you.";
+	}
+
+	@Override
 	public String yourFooMergesWithYourBody(ItemWithRunics iwr) {
 		final StringBuilder result = new StringBuilder();
 		result.append("Your ");
@@ -2175,7 +2210,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String presentEffectKind(TemporaryEffectKind tek) {
+	public String presentEffectKind(TemporaryEffectKind tek, boolean pastPerfect) {
 		switch (tek) {
 		case BLOOD_LUST:
 			return "blood lust";
@@ -2186,17 +2221,19 @@ public class EnglishMessages implements IMessages {
 		case MONOCHROMATISM:
 			return "colorblind";
 		case PARALYSIS:
-			return "paralysis";
+			return pastPerfect ? "paralysed" : "paralysis";
 		case ON_FIRE:
 			return "burning";
 		case POISON:
-			return "poison";
+			return pastPerfect ? "poisoned" : "poison";
 		case PROTECTION:
-			return "protection";
+			return "shielded";
 		case SPECIAL_ATTACK_COOLDOWN:
 			return "special attack";
+		case SLOWNESS:
+			return pastPerfect ? "slowed" : "slowness";
 		case TELEPATHY:
-			return "telepathy";
+			return pastPerfect ? "telepathic" : "telepathy";
 		}
 		throw Utils.newUnmatchedISE(tek);
 	}
