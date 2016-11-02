@@ -504,7 +504,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 
 		/* Stuff not done by solvers */
 		for (IAnimate killed : ias.getKills()) {
-			level.remove(killed, true, null);
+			level.remove(killed, true, null, false);
 
 			if (killed.isPlayer())
 				extras.setKiller(killed, attacker);

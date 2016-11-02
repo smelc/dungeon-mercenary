@@ -268,7 +268,9 @@ public final class Grid implements Serializable {
 
 		final IAnimate srcWalker = src.getWalker();
 		if (srcWalker == null) {
-			/* FIXME TRY TO RECOVER WHEN HAPPENS (MOVE DURING A TELEPORTATION) */
+			/*
+			 * FIXME TRY TO RECOVER WHEN HAPPENS (MOVE DURING A TELEPORTATION)
+			 */
 			Global.log(Tags.GAME,
 					ge + " is supposed to be at " + xsrc + "," + ysrc + ", but I cannot find it!", true);
 			return false;
@@ -295,7 +297,7 @@ public final class Grid implements Serializable {
 
 	/**
 	 * You should not call this method directly, call
-	 * {@link Level#remove(IAnimate, boolean, Coord)} instead.
+	 * {@link Level#remove(IAnimate, boolean, Coord, boolean)} instead.
 	 * 
 	 * @param ae
 	 * @param kill
@@ -315,6 +317,7 @@ public final class Grid implements Serializable {
 			return;
 		case WALL:
 			assert false;
+			Global.errLog(Tags.GAME, "Trying to remove an animate element from a wall. Not doing it.");
 			return;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);

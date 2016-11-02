@@ -534,12 +534,14 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final IAnimation disappear = IAnimation.Sequence.createNineCircleGradient(level,
 					IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION, attacker.toCoord(), white, icolor,
 					false);
+			game.locked |= true; // (A)
 			disappear.setPost(new MustRunnable() {
 				@Override
 				protected void run0() {
 					if (attacker.getLevel() != level || level.extras.getWalkerAt(dest) != null) {
 						/* Something changed */
 						Global.infoLog(Tags.GAME, "Cancelling teleportation of " + attacker);
+						game.locked = false; // Matches (A)
 						return;
 					}
 					final IMessages messages = game.getGlobal().messages;
@@ -548,11 +550,26 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 					if (disappearanceVisible)
 						game.writeInInfoPanel(messages.theFooTeleportsInABlueHaze(attacker, true, true),
 								color);
-					level.remove(attacker, false, null);
+					/*
+					 * Recall that MonsterTurnEvent will take care of
+					 * unscheduling me
+					 */
+					level.remove(attacker, false, null, false);
 					game.putMapsForPlayers(false);
+					final boolean reappearitionVisibleFromPlayer = game.extras.visibleFromAPlayer(level,
+							dest);
 					final MustRunnable reappearition = new MustRunnable() {
 						@Override
 						protected void run0() {
+							try {
+								run1();
+							} finally {
+								if (reappearitionVisibleFromPlayer)
+									game.locked = false; // Matches (A)
+							}
+						}
+
+						protected void run1() {
 							if (attacker.getLevel() != level || level.extras.getWalkerAt(dest) != null)
 								/* Something changed */
 								return;
@@ -562,6 +579,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 								if (game.extras.visibleFromAPlayer(level, dest))
 									game.writeInInfoPanel(messages.theFooTeleportsInABlueHaze(attacker, false,
 											disappearanceVisible), color);
+								/* Reschedule */
+								game.getScheduler().schedule(new MonsterTurnEvent<T>(game, attacker));
 								game.putMapsForPlayers(false);
 							} else {
 								Global.infoLog(Tags.GAME,
@@ -571,12 +590,12 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 							}
 						}
 					};
-					final boolean reappearitionVisibleFromPlayer = game.extras.visibleFromAPlayer(level,
-							dest);
 					if (recovery) {
 						reappearition.recovery |= true;
 						reappearition.run();
 					} else {
+						if (!reappearitionVisibleFromPlayer)
+							game.locked = false; // Matches (A)
 						final IAnimation reappear = reappearitionVisibleFromPlayer
 								? IAnimation.Sequence.createNineCircleGradient(level,
 										IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION, dest, icolor, white,

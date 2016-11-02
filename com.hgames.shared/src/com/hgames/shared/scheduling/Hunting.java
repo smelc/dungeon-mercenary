@@ -268,6 +268,7 @@ public class Hunting {
 			final ISpellSolver<T> iss = new ISpellSolver.Impl<T>(mte.game, monster, hunted, teleportation);
 			iss.solve();
 			if (iss.wasCast()) {
+				mte.castTeleportation();
 				mte.game.resolve(iss, true);
 				return true;
 			} else

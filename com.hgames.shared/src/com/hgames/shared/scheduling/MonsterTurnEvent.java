@@ -15,6 +15,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.TryMoveResult;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell;
+import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.ISpellSolver;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IAnimate.Attributes;
@@ -66,7 +67,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 	@Override
 	public/* @Nullable */IEvent next() {
 		if (unschedule) {
-			Global.log(Tags.GAME, "Unscheduling " + this, true);
+			Global.infoLog(Tags.GAME, "Unscheduling " + this);
 			return null;
 		} else
 			return animate.isDead() ? null : duplicate();
@@ -116,7 +117,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 				/* Required to make the monster disappear */
 				game.putMapsForPlayers(true);
 				game.writeInInfoPanel(game.getGlobal().messages.theFooDiesOfPoisoning(animate), null);
-				level.remove(animate, true, null);
+				level.remove(animate, true, null, false);
 				return;
 			}
 		}
@@ -326,6 +327,9 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 			final ISpellSolver<T> isa = new ISpellSolver.Impl<T>(game, animate, target, spell);
 			isa.solve();
 			if (isa.wasCast()) {
+				final SpellKind sk = spell.getSpellKind();
+				if (sk == SpellKind.TELEPORTATION)
+					castTeleportation();
 				game.resolve(isa, true);
 				return true;
 			}
@@ -598,6 +602,10 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		}
+	}
+
+	void castTeleportation() {
+		unschedule = true;
 	}
 
 	/**

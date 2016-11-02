@@ -674,19 +674,21 @@ public final class Level<T> implements Serializable {
 	 * @param c
 	 *            The location of {@code ae} to consider, or {@code null} to use
 	 *            {@link IAnimate#toCoord()}.
+	 * @param recovery
+	 *            TODO
 	 */
-	public void remove(IAnimate element, boolean kill, /* @Nullable */ Coord c) {
+	public void remove(IAnimate element, boolean kill, /* @Nullable */ Coord c, boolean recovery) {
 		if (kill)
 			assert element.getHealth() <= 0;
 		final Coord c_ = c == null ? element.toCoord() : c;
 		final boolean rmed1 = teamToCoords.get(element.getTeam()).remove(c_);
-		if (!rmed1)
+		if (!rmed1 && !recovery)
 			Global.errLog(Tags.GAME,
 					"Monster's position (" + element + ") wasn't correctly in team cache at depth " + depth
 							+ " when being " + (kill ? "killed" : "removed"));
 		if (!element.isPlayer()) {
 			final boolean rmed2 = monsters.remove(element);
-			if (!rmed2)
+			if (!rmed2 && !recovery)
 				Global.errLog(Tags.GAME,
 						"Monster's position (" + element + ") wasn't correctly in the cache at depth " + depth
 								+ " when being " + (kill ? "killed" : "removed"));
@@ -701,6 +703,34 @@ public final class Level<T> implements Serializable {
 		}
 
 		grid.remove(element, kill, c_);
+	}
+
+	/** Remove {@code element}, without supposing its position */
+	private void recoveryRemoveWalker(IAnimate element) {
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+				final IMapCell mc = grid.map[x][y];
+				switch (mc.getMapCellKind()) {
+				case WALL:
+					continue;
+				case CHASM:
+				case FLOOR:
+					final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+					final IAnimate walker = cof.getWalker();
+					if (walker == element) {
+						Global.infoLog(Tags.GAME,
+								"Recovery removal of walking " + element + " at " + x + "," + y);
+						remove(walker, false, Coord.get(x, y), true);
+					}
+					/*
+					 * Do not quit, this is a recovery, maybe the element is at
+					 * multiple places
+					 */
+					continue;
+				}
+				throw Utils.newUnmatchedMapCellKind(mc);
+			}
+		}
 	}
 
 	/**
@@ -954,16 +984,19 @@ public final class Level<T> implements Serializable {
 	private MoveBlocker isMoveBlocking(IAnimate goer, IMapCell sge, /* @Nullable */ MoveOption moption) {
 		/* Code must be coherent with 'canGo' */
 		switch (sge.getMapCellKind()) {
-		case CHASM:
+		case CHASM: {
 			final IMapCell.Chasm chasm = (IMapCell.Chasm) sge;
 			if (!goer.isFlying())
 				return MoveBlocker.CHASM;
-			if (chasm.getWalker() != null)
+			final IAnimate walker = chasm.getWalker();
+			if (walker != null && handleBlockingWalker(walker))
 				return MoveBlocker.OTHER;
 			return MoveBlocker.NONE;
+		}
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
-			if (stack.getWalker() != null)
+			final IAnimate walker = stack.getWalker();
+			if (walker != null && handleBlockingWalker(walker))
 				return MoveBlocker.OTHER;
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				switch (fa) {
@@ -991,6 +1024,17 @@ public final class Level<T> implements Serializable {
 			return MoveBlocker.OTHER;
 		}
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());
+	}
+
+	/** @return Whether {@code walker} is really blocking */
+	private boolean handleBlockingWalker(IAnimate walker) {
+		if (walker.isDead()) {
+			Global.errLog(Tags.GAME, "Seeing a dead walker: " + walker
+					+ ". It should have been removed beforehand. Recovering, but this is a really bad bug. Please report me.");
+			recoveryRemoveWalker(walker);
+			return false;
+		} else
+			return true;
 	}
 
 	public void setLayers(Level.Layers<T> layers) {

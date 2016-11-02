@@ -64,7 +64,7 @@ public class PrePlayerTurn<T> {
 				final HColorCenter<T> hcc = game.getColorCenter();
 				game.writeInInfoPanel(global.messages.theFooDiesOfPoisoning(player), hcc.getMessagesRedish());
 				if (current != null)
-					current.remove(player, true, null);
+					current.remove(player, true, null, false);
 				game.extras.setKiller(player, new IAttacker.Impl(null, null, AttackerKind.POISON));
 			}
 			if (!dead && monochromatic

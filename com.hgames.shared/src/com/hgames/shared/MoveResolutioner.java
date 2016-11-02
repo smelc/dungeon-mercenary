@@ -77,7 +77,7 @@ public final class MoveResolutioner<T> {
 			Global.infoLog(Tags.GAME, animate + " is falling from depth " + current.depth);
 			final Global global = game.getGlobal();
 			final IMessages messages = global.messages;
-			current.remove(animate, false, null);
+			current.remove(animate, false, null, false);
 			final int targetDepth = current.depth + 1;
 			final Level<?> levelAtDepth = game.getLevelAtDepth(targetDepth);
 			if (levelAtDepth == null) {
@@ -100,7 +100,7 @@ public final class MoveResolutioner<T> {
 					animate.setHealth(animate.getHealth() - FALL_DAMAGES);
 					final boolean dies = animate.isDead();
 					if (dies)
-						levelAtDepth.remove(animate, true, null);
+						levelAtDepth.remove(animate, true, null, false);
 					/* Maybe write a message */
 					if (game.extras.visibleFromAPlayer(levelAtDepth, end)) {
 						/* Player sees it appearing */
@@ -117,7 +117,7 @@ public final class MoveResolutioner<T> {
 			}
 		} else {
 			/* else: falling from the last level: dying */
-			current.remove(animate, true, null);
+			current.remove(animate, true, null, false);
 		}
 	}
 
@@ -196,7 +196,7 @@ public final class MoveResolutioner<T> {
 					 * Cannot use 'element's location, that has been changed by
 					 * 'addAnimateElementAtOrFallback'.
 					 */
-					now.remove(element, false, c);
+					now.remove(element, false, c, false);
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GAME, element + " took a stair " + (down ? "down" : "up")
 								+ " (depth " + now.depth + "->" + dest.depth + ")");
@@ -496,7 +496,7 @@ public final class MoveResolutioner<T> {
 		}
 
 		current.remove(trigger, false,
-				/* valid coz 'trigger's position hasn't been changed yet */ null);
+				/* valid coz 'trigger's position hasn't been changed yet */ null, false);
 
 		if (toUnschedule != null) {
 			game.toSchedule.remove(toUnschedule);
