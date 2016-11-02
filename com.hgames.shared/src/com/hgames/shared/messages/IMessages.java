@@ -30,6 +30,7 @@ import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.AddableToUncreatedLevel;
 import com.hgames.shared.level.BarrelKind;
+import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.shared.level.Level.DestroyKind;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
@@ -262,6 +263,13 @@ public interface IMessages {
 	 * @return The message shown when arriving at {@code depth}.
 	 */
 	public String depth(int depth, int score, boolean crash, boolean dies);
+
+	/**
+	 * The message shown after {@link #depth(int, int, boolean, boolean)} for
+	 * {@link LevelKind}s different from {@link LevelKind#GENERATED} and
+	 * {@link LevelKind#UNKNOWN_HANDWRITTEN}.
+	 */
+	public /* @Nullable */ String welcome(LevelKind level);
 
 	public String welcomeBackToDepth(int depth);
 

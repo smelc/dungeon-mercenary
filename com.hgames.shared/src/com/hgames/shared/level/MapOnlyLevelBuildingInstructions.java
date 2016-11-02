@@ -80,6 +80,11 @@ public final class MapOnlyLevelBuildingInstructions extends ILevelBuildingInstru
 	}
 
 	@Override
+	public LevelKind getLevelKind() {
+		return LevelKind.GENERATED;
+	}
+
+	@Override
 	public void dispose() {
 		/* Nothing to do */
 	}

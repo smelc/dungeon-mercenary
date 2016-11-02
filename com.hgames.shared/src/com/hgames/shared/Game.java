@@ -35,6 +35,7 @@ import com.hgames.shared.level.Level.LevelInput;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.level.LevelUtils;
 import com.hgames.shared.level.PlacementFallbackStrategies;
+import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpBarrelMoveResolution;

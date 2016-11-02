@@ -56,6 +56,7 @@ import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.shared.level.MapGenerator.RawMap;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.AI;
@@ -122,6 +123,9 @@ public final class Level<T> implements Serializable {
 	public final int width;
 	/** The map's height. */
 	public final int height;
+
+	/** How this level was generated */
+	public final LevelKind levelKind;
 
 	/** The arch if the first level, otherwise the upward stair */
 	public Coord start;
@@ -261,6 +265,7 @@ public final class Level<T> implements Serializable {
 		final IGridConfiguration config = lg.getGridConfig(depth);
 
 		final ILevelBuildingInstructions instructions = lg.getRawMap(levelInput.global.pool, stable, depth);
+		this.levelKind = instructions.getLevelKind();
 		final RawMap gmap = instructions.getRawMap();
 
 		this.rawMap = gmap.rawMap;

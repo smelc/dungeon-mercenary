@@ -54,9 +54,18 @@ public interface ILevelBuildingInstructions {
 	/** @return null if torches should be auto generated */
 	public /* @Nullable */ List<Coord> getTorches();
 
+	public LevelKind getLevelKind();
+
 	public void dispose();
 
 	public boolean isDisposed();
+
+	/**
+	 * @author smelC
+	 */
+	public static enum LevelKind {
+		GENERATED, UNKNOWN_HANDWRITTEN, GOBLIN_BRIDGE, MASTER_OFFICE;
+	}
 
 	/**
 	 * @author smelC

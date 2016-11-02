@@ -157,10 +157,13 @@ public final class MoveResolutioner<T> {
 						throw new IllegalStateException("Cannot place player: " + element + " in new level.");
 					if (crash)
 						element.setHealth(element.getHealth() - FALL_DAMAGES);
+					final IMessages msgs = game.global.messages;
 					game.writeInInfoPanel(
-							game.global.messages.depth(novel.depth, game.extras.getScore(), crash,
-									element.isDead()),
+							msgs.depth(novel.depth, game.extras.getScore(), crash, element.isDead()),
 							crash ? game.getColorCenter().getMessagesRedish() : null);
+					final String extraWelcome = msgs.welcome(novel.levelKind);
+					if (extraWelcome != null)
+						game.writeInInfoPanel(extraWelcome, null);
 					if (element.isDead())
 						/* Otherwise there's no update */
 						game.requestRendering();

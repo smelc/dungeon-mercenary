@@ -14,6 +14,7 @@ import com.hgames.shared.gridelement.wall.ForgeKind;
 import com.hgames.shared.gridelement.wall.ItemOnWall;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.ILevelBuildingInstructions;
+import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.MapGenerator.RawMap;
 import com.hgames.shared.monster.MKind;
@@ -37,7 +38,7 @@ public class TextMapParser {
 	protected final /* @Nullable */ String filename;
 
 	/** Filled by {@link #parse(String)} */
-	protected final TextMap acc;
+	protected final TextMapBuildingInstructions acc;
 
 	protected final Map<Character, MKind> char2Mk;
 
@@ -90,8 +91,8 @@ public class TextMapParser {
 	protected static final char VANILLA_BARREL = 'Ū';
 
 	/**
-	 * Not encoded in {@link TextMap#cmap} as there's no {@link RawMapSymbol}
-	 * for this one.
+	 * Not encoded in {@link TextMapBuildingInstructions#cmap} as there's no
+	 * {@link RawMapSymbol} for this one.
 	 */
 	protected static final char TOMB = '†';
 
@@ -112,17 +113,23 @@ public class TextMapParser {
 		for (MKind mk : mks)
 			char2Mk.put(ofMKind(mk), mk);
 
-		this.acc = new TextMap(pool);
+		this.acc = new TextMapBuildingInstructions(pool);
 	}
 
 	/**
 	 * This method must be called at most once.
 	 * 
+	 * <p>
+	 * Do not forget to call
+	 * {@link TextMapBuildingInstructions#setLevelKind(LevelKind)} on the
+	 * result.
+	 * </p>
+	 * 
 	 * @throws ParsingException
 	 *             If the underlying map is erroneous. The exception's message
 	 *             is informative.
 	 */
-	public ILevelBuildingInstructions parse(String string) throws ParsingException {
+	public TextMapBuildingInstructions parse(String string) throws ParsingException {
 		if (string == null)
 			throw new ParsingException(buildErrMsg("Text map could not be loaded"));
 		if (string.isEmpty())
@@ -320,7 +327,8 @@ public class TextMapParser {
 	 * @param dry
 	 *            true if state should not be mutated.
 	 * @return Whether {@code c} is recognized. In that case, if {@code dry} is
-	 *         false, {@link TextMap#cmap} has been assigned.
+	 *         false, {@link TextMapBuildingInstructions#cmap} has been
+	 *         assigned.
 	 * @throws ParsingException
 	 */
 	private boolean parseMapCellWall(int x, int y, char c, boolean dry) throws ParsingException {
@@ -376,7 +384,8 @@ public class TextMapParser {
 
 	/**
 	 * @return Whether {@code c} was recognized as a chasm. In that case, if
-	 *         {@code dry} is false, {@link TextMap#cmap} has been assigned.
+	 *         {@code dry} is false, {@link TextMapBuildingInstructions#cmap}
+	 *         has been assigned.
 	 * @throws ParsingException
 	 */
 	/*
@@ -394,7 +403,8 @@ public class TextMapParser {
 
 	/**
 	 * @return Whether {@code c} was recognized as a floor. In that case, if
-	 *         {@code dry} is false, {@link TextMap#cmap} has been assigned.
+	 *         {@code dry} is false, {@link TextMapBuildingInstructions#cmap}
+	 *         has been assigned.
 	 * @throws ParsingException
 	 */
 	private boolean parseMapCellFloor(int x, int y, char c, boolean dry) throws ParsingException {
@@ -598,7 +608,7 @@ public class TextMapParser {
 	/**
 	 * @author smelC
 	 */
-	private final class TextMap extends ILevelBuildingInstructions.Skeleton {
+	public final class TextMapBuildingInstructions extends ILevelBuildingInstructions.Skeleton {
 
 		protected char[][] cmap;
 
@@ -630,9 +640,12 @@ public class TextMapParser {
 		protected Coord stairUp;
 		protected Coord stairDown;
 
+		/** A {@link LevelKind} (different from {@link LevelKind#GENERATED}). */
+		private LevelKind levelKind;
+
 		private boolean disposed = false;
 
-		protected TextMap(HPool pool) {
+		protected TextMapBuildingInstructions(HPool pool) {
 			this.benchs = pool.obtainALC();
 			this.bookshelfs = pool.obtainALC();
 			this.torches = pool.obtainALC();
@@ -698,6 +711,15 @@ public class TextMapParser {
 		@Override
 		public List<Coord> getTorches() {
 			return torches;
+		}
+
+		@Override
+		public LevelKind getLevelKind() {
+			return levelKind;
+		}
+
+		public void setLevelKind(LevelKind lk) {
+			levelKind = lk;
 		}
 
 		@Override

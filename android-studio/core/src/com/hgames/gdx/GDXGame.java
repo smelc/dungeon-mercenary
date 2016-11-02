@@ -52,6 +52,7 @@ import com.hgames.shared.item.ItemSolver;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelUtils;
+import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.persistent.HProperties;
 import com.hgames.shared.persistent.HPropertiesKeys;
@@ -138,8 +139,10 @@ public final class GDXGame extends Game<Color> {
 	/**
 	 * @param save
 	 *            Whether the game was loaded.
+	 * @param startup
+	 *            If the game is starting (nouvelle partie)
 	 */
-	public void go(boolean save, boolean buildNonMapPanels) {
+	public void go(boolean save, boolean startup, boolean buildNonMapPanels) {
 		final Level<Color> current = getCurrentLevel();
 		if (current == null) {
 			Global.errLog(SquidTags.LAYOUT,
@@ -159,7 +162,14 @@ public final class GDXGame extends Game<Color> {
 			final IAnimate player = players.get(i);
 			putStatusPanel(player, true, true);
 			if (save)
-				writeInInfoPanel(global.messages.welcomeBackToDepth(player.getLevel().depth), null);
+				writeInInfoPanel(global.messages.welcomeBackToDepth(current.depth), null);
+			if (startup) {
+				final IMessages msgs = global.messages;
+				writeInInfoPanel(msgs.depth(Level.STARTING_DEPTH, 0, false, false));
+				final String extraWelcome = msgs.welcome(current.levelKind);
+				if (extraWelcome != null)
+					writeInInfoPanel(extraWelcome);
+			}
 		}
 	}
 
@@ -665,7 +675,7 @@ public final class GDXGame extends Game<Color> {
 		for (Level<Color> scheduled : toSchedule)
 			scheduled.setLayers(buildFreshLayers(scheduled.width, scheduled.height));
 
-		go(false, true);
+		go(false, false, true);
 
 		Global.infoLog(SquidTags.LAYOUT, "New cell size: " + sizeManager.cellPixelsHeight);
 	}

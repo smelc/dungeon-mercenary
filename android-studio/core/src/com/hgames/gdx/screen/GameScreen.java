@@ -89,7 +89,7 @@ public class GameScreen extends AbstractScreen<Color> {
 		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor", false);
 		Gdx.input.setInputProcessor(game.inputProcessor);
 
-		game.go(save != null, true);
+		game.go(save != null, save == null, true);
 	}
 
 	private GDXGame generateGame(GameInput<Color> gi, /* @Nullable */ Save<Color> save) {

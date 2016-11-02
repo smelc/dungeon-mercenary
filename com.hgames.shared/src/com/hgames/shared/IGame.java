@@ -151,6 +151,8 @@ public interface IGame<T> {
 
 	public void highlight(Coord[] path, T color);
 
+	public void writeInInfoPanel(final String s);
+
 	/**
 	 * @param s
 	 * @param color
@@ -235,6 +237,11 @@ public interface IGame<T> {
 
 			if (saved != null)
 				killLists.putAll(saved);
+		}
+
+		@Override
+		public final void writeInInfoPanel(String s) {
+			writeInInfoPanel(s, null);
 		}
 
 		@Override

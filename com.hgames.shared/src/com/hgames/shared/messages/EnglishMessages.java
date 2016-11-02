@@ -43,6 +43,8 @@ import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.AddableToUncreatedLevel;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.BarrelNCoord;
+import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
+import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.DestroyKind;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
@@ -691,9 +693,22 @@ public class EnglishMessages implements IMessages {
 			result.append("You arrive at depth " + depth + ".");
 		if (depth == MudColors.START_DEPTH)
 			result.append(" The walls seem to be made of wattle and daub.");
-		if (!dies)
+		if (Level.STARTING_DEPTH < depth && !dies)
 			result.append(" Your score is currently " + score + ".");
 		return result.toString();
+	}
+
+	@Override
+	public String welcome(LevelKind level) {
+		switch (level) {
+		case GENERATED:
+		case UNKNOWN_HANDWRITTEN:
+		case GOBLIN_BRIDGE:
+			return null;
+		case MASTER_OFFICE:
+			return "You hear someone shout in the back: \"Who dare enter my office unannouced ?\"";
+		}
+		throw Utils.newUnmatchedISE(level);
 	}
 
 	@Override

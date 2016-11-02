@@ -16,6 +16,7 @@ import com.hgames.shared.color.UndeadDesolationGridColors;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.TextMapParser;
+import com.hgames.shared.grid.TextMapParser.TextMapBuildingInstructions;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Altar.AltarKind;
@@ -23,6 +24,7 @@ import com.hgames.shared.gridelement.wall.ForgeKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.ILevelBuildingInstructions;
+import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.shared.level.IQuest.QuestKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
@@ -414,7 +416,7 @@ public class DMLevelGenerator implements LevelGenerator {
 				return;
 		}
 
-		masterOfficeMap = loadCustomMap(assetLoader, pool, "masteroffice.hmap");
+		masterOfficeMap = loadCustomMap(assetLoader, pool, LevelKind.MASTER_OFFICE);
 		if (masterOfficeMap == null)
 			/* Could not load */
 			mastersOfficeAtDepth3 = false;
@@ -430,7 +432,7 @@ public class DMLevelGenerator implements LevelGenerator {
 				return;
 		}
 
-		solidBridgeMap = loadCustomMap(assetLoader, pool, "solidbridge.hmap");
+		solidBridgeMap = loadCustomMap(assetLoader, pool, LevelKind.GOBLIN_BRIDGE);
 		if (solidBridgeMap == null)
 			/* Could not load */
 			goblinBridgeAtDepth5 = false;
@@ -442,16 +444,38 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	private static ILevelBuildingInstructions loadCustomMap(ITextMapInAssetsLoader assetLoader, HPool pool,
-			String filename) {
+			LevelKind lkind) {
+		final String filename = toFilename(lkind);
+		if (filename == null) {
+			Global.infoLog(SquidTags.GENERATION, "Defaulting to a generated map.");
+			return null;
+		}
+
 		final String content = assetLoader.getTextMapFromAssets(filename);
 		final TextMapParser parser = new TextMapParser(pool, filename);
 		try {
-			return parser.parse(content);
+			final TextMapBuildingInstructions result = parser.parse(content);
+			result.setLevelKind(lkind);
+			return result;
 		} catch (Throwable e) {
 			Global.log(Tags.CUSTOM_MAP, "Could not load custom map: " + filename + ".", e);
 			Global.infoLog(SquidTags.GENERATION, "Defaulting to a generated map.");
 			return null;
 		}
+	}
+
+	private static String toFilename(LevelKind lkind) {
+		switch (lkind) {
+		case GOBLIN_BRIDGE:
+			return "solidbridge.hmap";
+		case MASTER_OFFICE:
+			return "masteroffice.hmap";
+		case GENERATED:
+		case UNKNOWN_HANDWRITTEN:
+			Global.errLog(Tags.CUSTOM_MAP, "Filename of a " + lkind + " map should not be requested.");
+			return null;
+		}
+		throw Utils.newUnmatchedISE(lkind);
 	}
 
 	private static enum ColorThemeKind {
