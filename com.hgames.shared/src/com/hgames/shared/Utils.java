@@ -127,6 +127,10 @@ public class Utils {
 		return rmed;
 	}
 
+	/**
+	 * @return The first index of {@code l} that doesn't contain {@code t}, or
+	 *         -1 if none.
+	 */
 	public static int firstIndexNot(ArrayList<?> l, Object t) {
 		final int sz = l.size();
 		int i = 0;

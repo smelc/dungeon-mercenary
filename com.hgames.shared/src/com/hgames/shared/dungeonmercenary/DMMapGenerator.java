@@ -81,11 +81,19 @@ public class DMMapGenerator implements MapGenerator {
 		final List<Coord> validWallsForStairs = new ArrayList<Coord>(
 				(result.length * (result.length == 0 ? 0 : result[0].length)) / 8);
 		{
+			/*
+			 * This loop computes valid walls for stairs and swaps SquidLib's
+			 * second symbol for doors.
+			 */
 			final char wall = RawMapSymbol.WALL.toSym();
 			final char empty = RawMapSymbol.FLOOR.toSym();
 			for (int i = 0; i < width; ++i) {
 				for (int j = 0; j < height; j++) {
 					final char c = result[i][j];
+					if (c == Constants.SQUIDLIB_ADDITIONAL_DOOR) {
+						result[i][j] = Constants.DOOR;
+						continue;
+					}
 					if (c != wall)
 						continue;
 					for (Direction d : Direction.CARDINALS) {
