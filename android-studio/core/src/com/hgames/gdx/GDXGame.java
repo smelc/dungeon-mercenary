@@ -776,6 +776,43 @@ public final class GDXGame extends Game<Color> {
 		Gdx.graphics.requestRendering();
 	}
 
+	@Override
+	public void flyToInventory(Level<?> current, Coord src, Item item) {
+		if (current == null || stage == null || inventoryPanel == null)
+			/* Should not happen */
+			return;
+
+		final Coord gdxSrc = current.absoluteToGdxViewPort(sizeManager, src);
+		if (gdxSrc == null)
+			/* Outside the screen */
+			return;
+
+		float destx = -1f;
+		float desty = -1f;
+		{
+			final float ix = inventoryPanel.getX();
+			final float iy = inventoryPanel.getY();
+
+			if (inventoryPanel != null) {
+				final Coord pcoord = inventoryPanel.setPhantom(item);
+				if (pcoord != null) {
+					destx = ix + (pcoord.x * sizeManager.cellPixelsWidth);
+					desty = iy + inventoryPanel.getHeight()
+							- ((pcoord.y + 1 + (inventoryPanel.showsTitle() ? 1 : 0))
+									* sizeManager.cellPixelsHeight);
+				}
+			}
+			/* else should not happen */
+			if (destx == -1)
+				destx = ix;
+			if (desty == -1)
+				desty = iy + (inventoryPanel.getHeight() / 2);
+		}
+
+		addInventoryPanelMoveAnimation(stage, null, item, gdxSrc.x, gdxSrc.y, destx,
+				desty + (inventoryPanel.font.getDescent() / 2), false, null);
+	}
+
 	/**
 	 * @param description
 	 *            The description for the high score, or {@code null} to let
@@ -943,43 +980,6 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	protected double getPerlinCounter() {
 		return perlinCounter;
-	}
-
-	@Override
-	protected void flyToInventory(Level<?> current, Coord src, Item item) {
-		if (current == null || stage == null || inventoryPanel == null)
-			/* Should not happen */
-			return;
-
-		final Coord gdxSrc = current.absoluteToGdxViewPort(sizeManager, src);
-		if (gdxSrc == null)
-			/* Outside the screen */
-			return;
-
-		float destx = -1f;
-		float desty = -1f;
-		{
-			final float ix = inventoryPanel.getX();
-			final float iy = inventoryPanel.getY();
-
-			if (inventoryPanel != null) {
-				final Coord pcoord = inventoryPanel.setPhantom(item);
-				if (pcoord != null) {
-					destx = ix + (pcoord.x * sizeManager.cellPixelsWidth);
-					desty = iy + inventoryPanel.getHeight()
-							- ((pcoord.y + 1 + (inventoryPanel.showsTitle() ? 1 : 0))
-									* sizeManager.cellPixelsHeight);
-				}
-			}
-			/* else should not happen */
-			if (destx == -1)
-				destx = ix;
-			if (desty == -1)
-				desty = iy + (inventoryPanel.getHeight() / 2);
-		}
-
-		addInventoryPanelMoveAnimation(stage, null, item, gdxSrc.x, gdxSrc.y, destx,
-				desty + (inventoryPanel.font.getDescent() / 2), false, null);
 	}
 
 	@Override

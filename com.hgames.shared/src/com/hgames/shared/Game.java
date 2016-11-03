@@ -301,7 +301,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			final CanGoMoveResolution cgmr = (CanGoMoveResolution) imr;
 			final Coord dest = cgmr.dest;
 			final Level<?> current = element.getLevel();
-			if (cgmr.iot != null) {
+			if (!dry && cgmr.iot != null) {
 				if (cgmr.iot.isItem()) {
 					final Item item = (Item) cgmr.iot;
 					if (item.shouldAutoPick()) {
@@ -325,7 +325,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			final boolean pullOrPush = cgmr.pullOrPush != null && !cgmr.pullOrPush.isEmpty();
 			final boolean push = pullOrPush ? cgmr.pullOrPush.get(0).equals(dest) : false;
 			final boolean pull = pullOrPush ? !push : false;
-			if (pullOrPush)
+			if (!dry && pullOrPush)
 				/*
 				 * It must be done before the call to 'pullOrPushBarrels' as
 				 * this call can write 'the barrel falls into the dark pit'.
@@ -334,21 +334,23 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				writeInInfoPanel(
 						global.messages.youPullOrPushTheBarrels(pull ? true : false, cgmr.pullOrPush.size()),
 						null);
-			if (!pullOrPush || pull) {
-				/* Do the move first */
-				current.move(this, element, dest);
-				if (pull) {
-					/* Then pull barrels */
-					pullOrPushBarrels(current, src, cgmr.pullOrPush, dest, true, d);
+			if (!dry) {
+				if (!pullOrPush || pull) {
+					/* Do the move first */
+					current.move(this, element, dest);
+					if (pull) {
+						/* Then pull barrels */
+						pullOrPushBarrels(current, src, cgmr.pullOrPush, dest, true, d);
+					}
+				} else {
+					assert push;
+					/* A push: Move barrels first */
+					pullOrPushBarrels(current, src, cgmr.pullOrPush, dest, false, d);
+					/* Then do the move */
+					current.move(this, element, dest);
 				}
-			} else {
-				assert push;
-				/* A push: Move barrels first */
-				pullOrPushBarrels(current, src, cgmr.pullOrPush, dest, false, d);
-				/* Then do the move */
-				current.move(this, element, dest);
 			}
-			if (cgmr.iot == null && !cgmr.dash
+			if (!dry && cgmr.iot == null && !cgmr.dash
 					&& ContactAttackSolver.specialAttackRequested(moption, element, WeaponKind.SWORD)) {
 				/*
 				 * Sword special attack requested. We handle it after
@@ -368,12 +370,12 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			return TryMoveResult.NOT_CONSUMED;
 		}
 		case CANNOT_MOVE_BARREL: {
-			if (player)
+			if (player && !dry)
 				writeInInfoPanel(global.messages.youCannotPullOrPushTheBarrels(), null);
 			return TryMoveResult.NOT_CONSUMED;
 		}
 		case DIVE_INTO_DEPTHS_QUESTION: {
-			if (player) {
+			if (player && !dry) {
 				final IGameMenusManager menusManager = getMenusManager();
 				if (element.getHealth() <= MoveResolutioner.FALL_DAMAGES)
 					menusManager.openYouCannotDiveIntoDepthsNotification();
@@ -718,6 +720,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	 */
 	public abstract void handleWinOrLose(IWinOrLose winOrLoose);
 
+	public abstract void flyToInventory(Level<?> current, Coord src, Item item);
+
 	/**
 	 * @param element
 	 *            The picker
@@ -969,8 +973,6 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	protected abstract double getPerlinCounter();
 
 	protected abstract void increasePerlinCounter(float delta);
-
-	protected abstract void flyToInventory(Level<?> current, Coord src, Item item);
 
 	public abstract void flyFromInventory(Level<?> current, Item item, Coord dst);
 

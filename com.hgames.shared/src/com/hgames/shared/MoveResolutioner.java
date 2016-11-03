@@ -315,6 +315,9 @@ public final class MoveResolutioner<T> {
 								game.writeInInfoPanel(global.messages.pickUpOnRackOrBookshelf(
 										game.players.size() == 1, element.getName(), item, bookshelf), null);
 							}
+							if (iar.added())
+								/* Record animation */
+								game.flyToInventory(current, Coord.get(ior.x, ior.y), item);
 						}
 					}
 					return TryMoveResult.CONSUMED;
