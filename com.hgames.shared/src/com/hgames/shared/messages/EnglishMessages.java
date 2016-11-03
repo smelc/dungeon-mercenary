@@ -277,6 +277,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String ok() {
+		return "OK";
+	}
+
+	@Override
 	public String activate() {
 		return "Activate";
 	}
@@ -294,6 +299,11 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String diveIntoTheDepthsQuestion() {
 		return "Are you sure you want to jump into the dark pit? You can't see the bottom…";
+	}
+
+	@Override
+	public String youCannotDiveIntoTheDepthsItWouldKillYou() {
+		return "Given your multiple wounds, you feel that jumping into the dark pit is too dangerous…";
 	}
 
 	@Override

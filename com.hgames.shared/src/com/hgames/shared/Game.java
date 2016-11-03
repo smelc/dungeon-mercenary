@@ -374,7 +374,11 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		}
 		case DIVE_INTO_DEPTHS_QUESTION: {
 			if (player) {
-				getMenusManager().openDiveIntoDepthsQuestion(element, d);
+				final IGameMenusManager menusManager = getMenusManager();
+				if (element.getHealth() <= MoveResolutioner.FALL_DAMAGES)
+					menusManager.openYouCannotDiveIntoDepthsNotification();
+				else
+					menusManager.openDiveIntoDepthsQuestion(element, d);
 			}
 			return TryMoveResult.NOT_CONSUMED;
 		}

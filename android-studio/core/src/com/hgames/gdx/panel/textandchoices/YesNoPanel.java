@@ -15,7 +15,11 @@ import squidpony.panel.IColoredString;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
 
 /**
+ * A panel with two buttons: yes and no.
+ * 
  * @author smelC
+ * 
+ * @see AffirmationPanel
  */
 public abstract class YesNoPanel extends ConcreteTextAndChoicesPanel {
 

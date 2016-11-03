@@ -25,6 +25,7 @@ import com.hgames.gdx.panel.ItemActionPanel;
 import com.hgames.gdx.panel.TightTextMenu;
 import com.hgames.gdx.panel.UnequipPanel;
 import com.hgames.gdx.panel.textandchoices.DiveIntoTheDepthsQuestionPanel;
+import com.hgames.gdx.panel.textandchoices.YouCannotDiveIntoTheDepthsPanel;
 import com.hgames.gdx.screen.GameScreen.ScreenKind;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
@@ -217,6 +218,19 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 		final HPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel(game,
 				game.getSerifFont(SerifFontUser.TEXT_PANEL), animate, jumpingDir);
+		layoutTextPanel(yesOrNo, true, null);
+	}
+
+	@Override
+	public void openYouCannotDiveIntoDepthsNotification() {
+		if (panel != null) {
+			Global.errLog(SquidTags.LAYOUT,
+					"Unexpected state: adding a textpanel while there is only already. Recovering by removing the menu already there.");
+			closeAnyMenu();
+		}
+
+		final HPanel yesOrNo = new YouCannotDiveIntoTheDepthsPanel(game,
+				game.getSerifFont(SerifFontUser.TEXT_PANEL));
 		layoutTextPanel(yesOrNo, true, null);
 	}
 

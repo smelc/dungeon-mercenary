@@ -109,6 +109,8 @@ public interface IMessages {
 
 	public String no();
 
+	public String ok();
+
 	public String activate();
 
 	public String drop();
@@ -116,6 +118,8 @@ public interface IMessages {
 	public String melt();
 
 	public String diveIntoTheDepthsQuestion();
+
+	public String youCannotDiveIntoTheDepthsItWouldKillYou();
 
 	public String transmute();
 

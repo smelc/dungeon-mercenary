@@ -54,6 +54,8 @@ public final class MoveResolutioner<T> {
 	 */
 	private final Map<Integer, List<AddableToUncreatedLevel>> toAddToNewDepth;
 
+	public static final int FALL_DAMAGES = 10;
+
 	MoveResolutioner(Game<T> game, /* @Nullable */ Save<T> save) {
 		this.game = game;
 		/*
@@ -595,7 +597,5 @@ public final class MoveResolutioner<T> {
 			return circle;
 		}
 	}
-
-	private static final int FALL_DAMAGES = 10;
 
 }
