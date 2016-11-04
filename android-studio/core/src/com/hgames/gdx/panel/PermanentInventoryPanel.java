@@ -46,6 +46,7 @@ import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Potions;
 import com.hgames.shared.item.Shield;
 
+import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidmath.Coord;
@@ -223,7 +224,7 @@ public class PermanentInventoryPanel extends Actor {
 		if (showTitle && !dry) {
 			/* Display title */
 			final GlyphLayout glyph = Pools.obtain(GlyphLayout.class);
-			final String title = game.getGlobal().messages.inventory();
+			final String title = showTitleBinding(game.getGlobal().messages.inventory());
 			glyph.setText(font, title, 0, title.length(), game.getColorCenter().getWhite(), pixelsWidth,
 					Align.center, /* do not wrap */ false, "…");
 			font.draw(batch, glyph, getX(), getY() + pixelsHeight);
@@ -600,6 +601,38 @@ public class PermanentInventoryPanel extends Actor {
 			return i == phantom;
 		}
 		throw Utils.newUnmatchedISE(iik);
+	}
+
+	private String typesetTitle = null;
+
+	private String showTitleBinding(String title) {
+		if (typesetTitle == null) {
+			/* Need to compute it */
+
+			final int idx = firstIndexOf(title, 'I');
+			if (idx < 0) {
+				typesetTitle = title;
+			} else {
+				final char c = title.charAt(idx);
+				assert c == 'i' || c == 'I';
+				/* Can show binding to 'i' */
+				final IColoredString<Color> ics = IColoredString.Impl.create();
+				if (0 < idx)
+					ics.append(title.substring(0, idx), null);
+				ics.append(c, game.getColorCenter().getShortcutColor());
+				if (idx != title.length() - 1)
+					/* Not the last one */
+					ics.append(title.substring(idx + 1), null);
+				typesetTitle = ics.presentWithMarkup(MARKUP);
+			}
+			assert typesetTitle != null;
+		}
+		return typesetTitle;
+	}
+
+	private static int firstIndexOf(String s, char high) {
+		final int idx = s.indexOf(high);
+		return 0 <= idx ? idx : s.indexOf(Character.toLowerCase(high));
 	}
 
 	private void doRunicsPopup() {
