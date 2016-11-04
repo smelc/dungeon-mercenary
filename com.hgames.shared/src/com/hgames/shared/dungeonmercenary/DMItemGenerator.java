@@ -66,8 +66,8 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 
 		if (Level.STARTING_DEPTH < depth) {
 			/* There's a runic at every level */
-			/* 4/7 chance boost, 3/7 branded */
-			final RunicKind rk = stable.nextInt(7) < 3 ? stable.getRandomElement(IRunic.Util.NON_VANILLAS)
+			/* 1/2 chance boost, 1/2 branded */
+			final RunicKind rk = stable.nextBoolean() ? stable.getRandomElement(IRunic.Util.NON_VANILLAS)
 					: RunicKind.VANILLA;
 			result.add(new IRunic.Impl(1, rk));
 		}
