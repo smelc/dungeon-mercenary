@@ -61,6 +61,7 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	public DMLevelGenerator(ITextMapInAssetsLoader assetLoader, RNG stable, Global g) {
 		reinit(assetLoader, stable, g);
+		// FIXME CH Change me
 		this.mastersOfficeAtDepth3 = true; // stable.nextInt(7) == 0;
 		this.goblinBridgeAtDepth5 = true; // stable.nextInt(3) == 0;
 	}
@@ -119,13 +120,11 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	private boolean shouldLoadMastersOffice(int depth) {
-		return depth == 1;
-		// return depth == 5 && goblinBridgeAtDepth5;
+		return depth == 3 && mastersOfficeAtDepth3;
 	}
 
 	private boolean shouldLoadSolidbridge(int depth) {
-		return depth == 2;
-		// return depth == 5 && goblinBridgeAtDepth5;
+		return depth == 5 && goblinBridgeAtDepth5;
 	}
 
 	@Override
@@ -277,7 +276,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		if (stable.nextBoolean())
 			return BarrelKind.VANILLA;
 		else
-			return BarrelKind.DYNAMITE; // stable.getRandomElement(BarrelKind.values());
+			return stable.getRandomElement(BarrelKind.values());
 	}
 
 	@Override
