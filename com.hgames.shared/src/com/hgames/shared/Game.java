@@ -35,7 +35,6 @@ import com.hgames.shared.level.Level.LevelInput;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.level.LevelUtils;
 import com.hgames.shared.level.PlacementFallbackStrategies;
-import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.move.BumpAnimateMoveResolution;
 import com.hgames.shared.move.BumpBarrelMoveResolution;
@@ -229,8 +228,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				Global.errLog(Tags.AI, "Paralyzed monsters should not call this method");
 			return TryMoveResult.CONSUMED;
 		}
-		final IMoveResolution imr = element.getLevel().canGo(this, element, d, global.detailRNG, moption,
-				dry);
+		final IMoveResolution imr = element.getLevel().canGo(this, element, d, moption, dry);
 
 		switch (imr.getKind()) {
 		case BUMP_ANIMATE:
@@ -281,11 +279,13 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				if (player && bimr.message != null && !dry)
 					writeInInfoPanel(bimr.message, null);
 				if (move && !dry) {
+					/* Happens when a dash bumps into a wall */
 					final Level<?> current = element.getLevel();
 					if (current == null)
 						Global.log(Tags.GAME, "Seeing a null Level during a move", true);
 					else
 						current.move(this, element, bimr.dest);
+					return TryMoveResult.CONSUMED;
 				}
 				return TryMoveResult.NOT_CONSUMED;
 			} else {

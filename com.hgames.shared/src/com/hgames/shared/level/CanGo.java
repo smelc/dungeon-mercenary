@@ -1,0 +1,352 @@
+package com.hgames.shared.level;
+
+import java.util.List;
+
+import com.hgames.shared.Game;
+import com.hgames.shared.Global;
+import com.hgames.shared.ItemOrTrap;
+import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
+import com.hgames.shared.animations.IAnimation;
+import com.hgames.shared.grid.Grids;
+import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.shared.gridelement.IMapCell.Wall;
+import com.hgames.shared.gridelement.floor.IDoor;
+import com.hgames.shared.gridelement.wall.ItemOnWall;
+import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.move.BumpAnimateMoveResolution;
+import com.hgames.shared.move.BumpBarrelMoveResolution;
+import com.hgames.shared.move.BumpInanimateFilledRackMoveResolution;
+import com.hgames.shared.move.BumpInanimateMoveResolution;
+import com.hgames.shared.move.CanGoMoveResolution;
+import com.hgames.shared.move.CannotMoveBarrelMoveResolution;
+import com.hgames.shared.move.ContentLessMoveResolution;
+import com.hgames.shared.move.IMoveResolution;
+import com.hgames.shared.move.MoveOption;
+
+import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
+
+class CanGo {
+
+	private final Level<?> level;
+
+	private IMapCell blocker;
+	private MoveBlocker mblocker;
+
+	private Coord dest;
+
+	CanGo(Level<?> level) {
+		this.level = level;
+	}
+
+	private void clear() {
+		blocker = null;
+		mblocker = null;
+		dest = null;
+	}
+
+	IMoveResolution canGo(Game<?> game, IAnimate animate, Direction dir, /* @Nullable */ MoveOption moption,
+			boolean dry) {
+		final IMessages msgs = game.getGlobal().messages;
+		final boolean player = animate.isPlayer();
+		int distance = 1;
+		{
+			final boolean dash = moption != null && moption.dash
+					&& !animate.getAttributes().hasEffect(TemporaryEffectKind.DASH_COOLDOWN);
+			if (dash) {
+				final int base = animate.getRace().getDashDistance();
+				final int result = base - MoveOption.dashMalus(animate);
+				distance += result;
+
+				if (1 < base && result <= 1 && player && !dry) {
+					/* Cannot dash because of malus, tell it */
+					game.writeInInfoPanel(msgs.youCannotDashBecauseYourEquipmentIsTooHeavy(), null);
+				}
+
+			}
+		}
+
+		final boolean pullOrPush = moption != null && moption.pullOrPush && !moption.hasSpecial();
+
+		final Coord src = animate.toCoord();
+		final boolean dash = 1 < distance;
+		try {
+			clear();
+			canGo(game, animate, dir, pullOrPush, distance, false, dry);
+			if (mblocker == null) {
+				assert blocker == null;
+				return noBlocker(game, animate, dir, pullOrPush, dash);
+			} else if (dash) {
+				/* There's a blocker */
+				/* Is the blocker a chasm ? If yes maybe one can dash above ? */
+
+				final IMapCell save_blocker = blocker;
+				final MoveBlocker save_mblocker = mblocker;
+				final Coord save_dest = dest;
+
+				switch (mblocker) {
+				case CHASM:
+					while (1 < distance) {
+						clear();
+						canGo(game, animate, dir, pullOrPush, distance, true, dry);
+						if (blocker == null)
+							return noBlocker(game, animate, dir, pullOrPush, dash);
+						distance--;
+					}
+					break;
+				case DIAGONAL:
+				case NONE:
+				case OTHER:
+					break;
+				}
+
+				/*
+				 * So that the dash above chasm trial doesn't disturb the result
+				 */
+				blocker = save_blocker;
+				mblocker = save_mblocker;
+				dest = save_dest;
+			}
+
+			return blocker(game, animate, dir, false);
+		} finally {
+			if (dash && !dest.equals(src) && !dest.isAdjacent(src)) {
+				final Coord last = dest.translate(dir.opposite());
+				animate.getAttributes().addTemporaryEffect(TemporaryEffectKind.DASH_COOLDOWN, -1);
+				game.addAnimation(
+						new IAnimation.Beam(level, -1f, src, last, false, RunicKind.FORCE.getColor(), false));
+			}
+
+		}
+	}
+
+	private void canGo(Game<?> game, IAnimate e, Direction d, boolean pullOrPush, int distance,
+			boolean ignoreChasmBlockersExceptTheDestination, boolean dry) {
+		final Coord src = e.toCoord();
+		int done = 0;
+		dest = src;
+		loop: while (done < distance) {
+			final Coord next = dest.translate(d);
+			final IMapCell sge = level.grid.map[next.x][next.y];
+			if (!Grids.isInGrid(level.rawMap, next.x, next.y)) {
+				blocker = sge;
+				mblocker = MoveBlocker.OTHER;
+				return;
+			}
+
+			final MoveBlocker mb = isMoveBlocking(e, sge, pullOrPush);
+			switch (mb) {
+			case DIAGONAL:
+				assert false;
+				Global.errLog(Tags.GAME, "Unexpected state: isMoveBlocking returns DIAGONAL");
+				//$FALL-THROUGH$
+			case OTHER:
+				blocker = sge;
+				mblocker = mb;
+				return;
+			case CHASM:
+				/* rhs: consider destination as blocking even if flag is set */
+				if (!ignoreChasmBlockersExceptTheDestination || done == distance - 1) {
+					blocker = sge;
+					mblocker = mb;
+					return;
+				}
+				//$FALL-THROUGH$
+			case NONE:
+				if (d.isDiagonal()) {
+					final Direction diagBlocker = level.grid.isDiagonalMoveStaticallyPossible(dest.x, dest.y,
+							d);
+					if (diagBlocker != null) {
+						final Coord cblocker = dest.translate(diagBlocker);
+						blocker = level.grid.map[cblocker.x][cblocker.y];
+						break loop;
+					}
+				}
+				/* No blocker: continue loop */
+				dest = next;
+				done++;
+				continue;
+			}
+			throw Utils.newUnmatchedISE(mb);
+		}
+	}
+
+	private IMoveResolution noBlocker(Game<?> game, IAnimate e, Direction dir, boolean pullOrPush,
+			boolean dash) {
+		ItemOrTrap picked = null;
+		final IMapCell mc = level.grid.map[dest.x][dest.y];
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+			/* No item there */
+			break;
+		case FLOOR:
+			picked = ((IMapCell.Floor) mc).getOnFloor();
+			break;
+		case WALL:
+			Global.errLog(Tags.GAME, "Going to a WALL cell");
+			break;
+		}
+
+		final List<Coord> barrels = pullOrPush ? LevelUtils.pullOrPush(game.getGlobal().pool, level, e, dir)
+				: null;
+		if (pullOrPush && barrels == null)
+			return new CannotMoveBarrelMoveResolution(pullOrPush);
+		else
+			return new CanGoMoveResolution(picked, dest, dash, barrels);
+	}
+
+	private IMoveResolution blocker(Game<?> game, IAnimate animate, Direction dir, boolean dash) {
+		final boolean player = animate.isPlayer();
+
+		/* Code must be coherent with 'isMoveBlocking' */
+		switch (blocker.getMapCellKind()) {
+		case CHASM: {
+			final IMapCell.Chasm stack = (IMapCell.Chasm) blocker;
+			final IAnimate walking = stack.getWalker();
+			/* We don't care about dashs */
+			if (walking == null) {
+				/* Can go if flying */
+				if (animate.isFlying()) {
+					return new CanGoMoveResolution(null, dest, false);
+				} else {
+					return player ? ContentLessMoveResolution.DIVE_INTO_DEPTHS_QUESTION
+							: ContentLessMoveResolution.CANNOT_GO;
+				}
+			} else {
+				/* A regular attack */
+				return new BumpAnimateMoveResolution(walking);
+			}
+		}
+		case FLOOR:
+			final IMapCell.Floor stack = (IMapCell.Floor) blocker;
+			final IAnimate walking = stack.getWalker();
+			if (dash) {
+				/* You do not attack at the end of a dash! */
+				/* But you pickup the cell's item, if any */
+				return new CanGoMoveResolution(stack.getOnFloor(), dest, true);
+			} else {
+				/* No dash */
+				if (walking == null) {
+					for (FloorAttribute fa : FloorAttribute.values()) {
+						switch (fa) {
+						case DOOR:
+							if (stack.hasDoor() && stack.getDoor().requiresKey())
+								return ContentLessMoveResolution.BUMP_CLOSED_DOOR;
+							else
+								/* Not blocking */
+								continue;
+						case BARREL:
+							return new BumpBarrelMoveResolution(stack.getBarrelKind());
+						case ITEM:
+						case ON_FIRE:
+						case TRAP:
+							continue;
+						}
+					}
+					return new CanGoMoveResolution(stack.getOnFloor(), dest, false);
+				} else {
+					/* A regular attack */
+					return new BumpAnimateMoveResolution(walking);
+				}
+			}
+		case WALL:
+			final IMapCell.Wall w = (IMapCell.Wall) blocker;
+			if (dash) {
+				final IMapCell.ChasmOrFloor sdest = (IMapCell.ChasmOrFloor) level.grid.map[dest.x][dest.y];
+				/*
+				 * You do not bump when a dash is stopped, but you pickup on the
+				 * last cell
+				 */
+				return new CanGoMoveResolution(sdest.getOnFloor(), dest, true);
+			} else {
+				/* No dash */
+				if (player && w.getWallKind() == Wall.WallKind.ITEM_ON_RACK)
+					return new BumpInanimateFilledRackMoveResolution((ItemOnWall) w);
+				else {
+					final IMapCell.Wall bumpedInto;
+					if (player)
+						bumpedInto = w;
+					else
+						/*
+						 * So that a monster doesn't take a stair when blocked
+						 * by a stair, when trying an impossible diagonal move.
+						 */
+						bumpedInto = mblocker == MoveBlocker.DIAGONAL ? null : w;
+					final Global global = game.getGlobal();
+					return new BumpInanimateMoveResolution(bumpedInto,
+							global.detailRNG.getRandomElement(global.messages.bumpIntoWall()), dest);
+				}
+			}
+		}
+		throw Utils.newUnmatchedISE(blocker.getMapCellKind());
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum MoveBlocker {
+		NONE, CHASM, DIAGONAL, OTHER;
+	}
+
+	/** Postcondition: doesn't return {@link MoveBlocker#DIAGONAL}. */
+	private MoveBlocker isMoveBlocking(IAnimate goer, IMapCell sge, boolean pullOrPush) {
+		/* Code must be coherent with 'canGo' */
+		switch (sge.getMapCellKind()) {
+		case CHASM: {
+			final IMapCell.Chasm chasm = (IMapCell.Chasm) sge;
+			if (!goer.isFlying())
+				return MoveBlocker.CHASM;
+			final IAnimate walker = chasm.getWalker();
+			if (walker != null && handleBlockingWalker(walker))
+				return MoveBlocker.OTHER;
+			return MoveBlocker.NONE;
+		}
+		case FLOOR:
+			final IMapCell.Floor stack = (IMapCell.Floor) sge;
+			final IAnimate walker = stack.getWalker();
+			if (walker != null && handleBlockingWalker(walker))
+				return MoveBlocker.OTHER;
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				switch (fa) {
+				case BARREL:
+					if (stack.hasAttribute(fa)) {
+						if (stack.getBarrelKind() != null && !pullOrPush)
+							return MoveBlocker.OTHER;
+					}
+					continue;
+				case DOOR:
+					if (stack.hasAttribute(fa)) {
+						final IDoor ids = stack.getDoor();
+						if (ids.requiresKey())
+							return MoveBlocker.OTHER;
+					}
+					continue;
+				case ITEM:
+				case ON_FIRE:
+				case TRAP:
+					continue;
+				}
+			}
+			return MoveBlocker.NONE;
+		case WALL:
+			return MoveBlocker.OTHER;
+		}
+		throw Utils.newUnmatchedISE(sge.getMapCellKind());
+	}
+
+	/** @return Whether {@code walker} is really blocking */
+	private boolean handleBlockingWalker(IAnimate walker) {
+		if (walker.isDead()) {
+			Global.errLog(Tags.GAME, "Seeing a dead walker: " + walker
+					+ ". It should have been removed beforehand. Recovering, but this is a really bad bug. Please report me.");
+			level.recoveryRemoveWalker(walker);
+			return false;
+		} else
+			return true;
+	}
+}

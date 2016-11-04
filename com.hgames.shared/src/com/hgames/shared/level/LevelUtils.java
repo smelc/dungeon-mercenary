@@ -111,7 +111,6 @@ public class LevelUtils {
 			return level.grid.calculateLOS(viewer, target);
 	}
 
-	/** Guarantees that sge isn't a wall */
 	public static boolean acceptsBarrel(IMapCell sge) {
 		switch (sge.getMapCellKind()) {
 		case FLOOR:
@@ -121,9 +120,9 @@ public class LevelUtils {
 					switch (fa) {
 					case BARREL:
 					case DOOR:
+						return false;
 					case ITEM:
 					case TRAP:
-						return false;
 					case ON_FIRE:
 						continue;
 					}
