@@ -2,7 +2,9 @@ package com.hgames.shared.level;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.group.IGroup.GroupKind;
+import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
+import com.hgames.shared.monster.Monsters.MonstersFactory;
 
 /**
  * @author smelC
@@ -10,7 +12,7 @@ import com.hgames.shared.monster.MKind;
 public interface IQuest {
 
 	public static enum QuestKind {
-		FIRECAMP, CEMETERY
+		FIRECAMP, CEMETERY, GOBLIN_KING, GOBLIN_QEEN
 	}
 
 	/**
@@ -33,33 +35,48 @@ public interface IQuest {
 		}
 
 		public static boolean canBeWokenUpInCemetery(MKind mkind) {
-			switch (mkind) {
-			case BLACK_SPIDER:
-			case CHAOS_DOG:
-			case WHITE_GHOST:
-			case GREEN_BABY_DRAGON:
-			case BLUE_BABY_DRAGON:
-			case GOBLIN:
-			case GOBLIN_LEADER:
-			case GOBLIN_NECROMANCER:
-			case GOBLIN_NINJA:
-			case KOBOLD:
-			case KOBOLD_WIZARD:
-			case MUD_GOLEM:
-			case ORC:
-			case ORC_SHAMAN:
-			case ORC_WITCH:
-			case PINK_SPIDER:
-			case PLAYER:
-			case RAT:
-			case RAT_LEADER:
-			case URUK_HAI:
-			case WHITE_SPIDER:
-				return false;
-			case SKELETON:
-				return true;
-			}
-			throw Utils.newUnmatchedISE(mkind);
+			return mkind == MKind.SKELETON;
+		}
+
+		public static IMonsterGenerator monsterGeneratorForGoblinQuest(MonstersFactory mf,
+				final boolean queenOrKing) {
+			return new IMonsterGenerator.ByNumber(mf) {
+				@Override
+				protected int getSize(MKind mkind, boolean min) {
+					switch (mkind) {
+					case GOBLIN:
+						return (min ? 3 : 5) + (queenOrKing ? 0 : 1);
+					case GOBLIN_KING:
+						return queenOrKing ? 0 : 1;
+					case GOBLIN_LEADER:
+					case GOBLIN_NECROMANCER:
+					case GOBLIN_NINJA:
+						return min ? 1 : (queenOrKing ? 1 : 2);
+					case GOBLIN_QUEEN:
+						return queenOrKing ? 1 : 0;
+					case BLACK_SPIDER:
+					case BLUE_BABY_DRAGON:
+					case CHAOS_DOG:
+					case GREEN_BABY_DRAGON:
+					case KOBOLD:
+					case KOBOLD_WIZARD:
+					case MUD_GOLEM:
+					case ORC:
+					case ORC_SHAMAN:
+					case ORC_WITCH:
+					case PINK_SPIDER:
+					case PLAYER:
+					case RAT:
+					case RAT_LEADER:
+					case SKELETON:
+					case URUK_HAI:
+					case WHITE_GHOST:
+					case WHITE_SPIDER:
+						return 0;
+					}
+					throw Utils.newUnmatchedISE(mkind);
+				}
+			};
 		}
 	}
 }

@@ -199,6 +199,10 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			return "61203";
 		case ITS_A_TRAP:
 			return "65476";
+		case GKING_SLAYER:
+			return "69283";
+		case GQUEEN_SLAYER:
+			return "69284";
 		case PERMANENTLY_TELEPATHIC:
 			return "61204";
 		}
@@ -239,6 +243,10 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			return Achievement.REACH_DEPTH_10;
 		else if (s.equals("65476"))
 			return Achievement.ITS_A_TRAP;
+		else if (s.equals("69283"))
+			return Achievement.GKING_SLAYER;
+		else if (s.equals("69284"))
+			return Achievement.GQUEEN_SLAYER;
 		Global.log(Tags.ACHIEVEMENTS, "GameJolt identifier isn't mapped to an achievement: " + s, true);
 		return null;
 	}

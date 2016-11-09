@@ -564,6 +564,12 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				case URUK_HAI:
 					getAchievementsCenter().recordAchievement(Achievement.GIMLI);
 					break;
+				case GOBLIN_KING:
+					getAchievementsCenter().recordAchievement(Achievement.GKING_SLAYER);
+					break;
+				case GOBLIN_QUEEN:
+					getAchievementsCenter().recordAchievement(Achievement.GQUEEN_SLAYER);
+					break;
 				case WHITE_GHOST:
 				case CHAOS_DOG:
 				case BLUE_BABY_DRAGON:

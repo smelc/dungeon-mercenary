@@ -26,6 +26,8 @@ public class Monsters {
 
 	private static final int CHAOS_DOG_HEALTH = 7;
 	private static final int GOBLIN_HEALTH = 15;
+	private static final int GOBLIN_KING_HEALTH = GOBLIN_HEALTH * 2;
+	private static final int GOBLIN_QUEEN_HEALTH = (GOBLIN_HEALTH + GOBLIN_KING_HEALTH) / 2;
 	private static final int KOBOLD_HEALTH = 7;
 	private static final int ORC_HEALTH = 30;
 	private static final int BABY_DRAGON_HEALTH = ORC_HEALTH;
@@ -119,12 +121,16 @@ public class Monsters {
 				return newWhiteGhost(mas);
 			case GOBLIN:
 				return newGoblin(team, false, mas);
+			case GOBLIN_KING:
+				return newGoblinKingOrQueen(team, true, mas);
 			case GOBLIN_LEADER:
 				return newGoblin(team, true, mas);
 			case GOBLIN_NECROMANCER:
 				return newGoblinNecromancer(team, mas);
 			case GOBLIN_NINJA:
 				return newGoblinNinja(team, false, mas);
+			case GOBLIN_QUEEN:
+				return newGoblinKingOrQueen(team, false, mas);
 			case MUD_GOLEM:
 				return newGolem(team, GolemKind.MUD, mas);
 			case KOBOLD:
@@ -206,6 +212,13 @@ public class Monsters {
 		private IAnimate newGoblin(Team team, boolean leader, AI mas) {
 			final MKind mk = leader ? MKind.GOBLIN_LEADER : MKind.GOBLIN;
 			return build(IRace.GOBLIN_OR_ORC, team, mk, GOBLIN_HEALTH, mas, null,
+					Inventories.GOBLIN_INVENTORY);
+		}
+
+		private IAnimate newGoblinKingOrQueen(Team team, boolean kingOrQueen, AI mas) {
+			final MKind mk = kingOrQueen ? MKind.GOBLIN_KING : MKind.GOBLIN_QUEEN;
+			return build(IRace.GOBLIN_OR_ORC, team, mk,
+					kingOrQueen ? GOBLIN_KING_HEALTH : GOBLIN_QUEEN_HEALTH, mas, null,
 					Inventories.GOBLIN_INVENTORY);
 		}
 

@@ -54,8 +54,7 @@ public interface IMonsterGenerator {
 		}
 
 		protected AI createMAS(boolean sleeping) {
-			return new AI(
-					sleeping ? AI.AIState.SLEEPING : AI.AIState.WANDERING);
+			return new AI(sleeping ? AI.AIState.SLEEPING : AI.AIState.WANDERING);
 		}
 
 		public static void defaultGroupify(RNG stable, Collection<IAnimate> monsters) {
@@ -259,6 +258,52 @@ public interface IMonsterGenerator {
 		public void groupify(RNG stable, Collection<IAnimate> monsters) {
 			IMonsterGenerator.Skeleton.defaultGroupify(stable, monsters);
 		}
+
+	}
+
+	/**
+	 * A generator that doesn't assign probabilities to monster kinds, but
+	 * generated groups of monsters, using a specified size for each monster
+	 * kind. This generator hence ignores the second argument of
+	 * {@link #getMonsters(RNG, int)}.
+	 * 
+	 * @author smelC
+	 */
+	public static abstract class ByNumber extends IMonsterGenerator.Skeleton {
+
+		protected ByNumber(MonstersFactory mf) {
+			super(mf);
+		}
+
+		@Override
+		public Collection<IAnimate> getMonsters(RNG stable, int __) {
+			final List<IAnimate> result = new ArrayList<>(16);
+			for (MKind mk : MKind.values()) {
+				final int min = getSize(mk, true);
+				final int max = getSize(mk, false);
+				if (max < min) {
+					Global.errLog(SquidTags.GENERATION, "Maximum size of group of " + mk + " (" + max
+							+ " is smaller than the minimum size (" + min);
+					continue;
+				}
+				if (max == 0)
+					/* No need to query the rng */
+					continue;
+				final int nb = stable.between(min, max + 1);
+				for (int i = 1; i <= nb; i++)
+					result.add(mf.createMonster(mk));
+			}
+			return result;
+		}
+
+		/**
+		 * @param min
+		 *            Whether the minimum (inclusive) number of monsters of
+		 *            {@code mkind} is requested, or the maximum (inclusive)
+		 *            number.
+		 * @return The number of monster of {@code mkind}.
+		 */
+		protected abstract int getSize(MKind mkind, boolean min);
 
 	}
 }

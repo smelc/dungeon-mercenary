@@ -174,7 +174,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case GOBLIN_NINJA:
 			case GREEN_BABY_DRAGON:
 			case BLUE_BABY_DRAGON:
-				/* TODO I (smelC) wrote this one */
+			case GOBLIN_KING:
+			case GOBLIN_QUEEN:
+				/* TODO I (smelC) wrote these ones */
 				return presentMonsterKind(monsterKind) + "s";
 			case MUD_GOLEM:
 				// same form as singular for all 4
@@ -249,6 +251,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Goblin Ninja";
 			case GREEN_BABY_DRAGON:
 			case BLUE_BABY_DRAGON:
+			case GOBLIN_KING:
+			case GOBLIN_QUEEN:
+				// TODO
 				return super.presentMonsterKind(mkind);
 			case MUD_GOLEM:
 				return "Schlamm-Golem";
@@ -778,6 +783,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case GOBLIN:
 				case GOBLIN_LEADER:
 				case GOBLIN_NECROMANCER:
+				case GOBLIN_QUEEN:
 					/* TODO Those two added by smelC */
 				case GREEN_BABY_DRAGON:
 				case BLUE_BABY_DRAGON:
@@ -809,6 +815,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 					result.append("sticht");
 					break;
 				case URUK_HAI:
+				case GOBLIN_KING:
 					result.append("schlägt");
 					break;
 			}
@@ -2011,6 +2018,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case GOBLIN_LEADER:
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_NINJA:
+			case GOBLIN_KING:
 			case GREEN_BABY_DRAGON:
 			case BLUE_BABY_DRAGON:
 			case MUD_GOLEM:
@@ -2020,6 +2028,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case ORC_SHAMAN:
 				return Gender.MALE;
 			case ORC_WITCH:
+			case GOBLIN_QUEEN:
 				return Gender.FEMALE;
 			case URUK_HAI:
 			case PLAYER:

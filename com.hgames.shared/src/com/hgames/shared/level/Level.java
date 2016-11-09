@@ -204,6 +204,12 @@ public final class Level<T> implements Serializable {
 	 */
 	Set<Integer> redCarpetRooms = new HashSet<>();
 
+	/**
+	 * Filled during level generation. It contains red carpet zones. Such rooms
+	 * modify {@link #backgroundColors}. Left to null if none.
+	 */
+	List<Zone> redCarpetZones = null;
+
 	protected final StepEffect stepEffect;
 
 	public transient Item phantom;
@@ -289,21 +295,18 @@ public final class Level<T> implements Serializable {
 
 		/*
 		 * This method must be called before 'placeMonsters' because it makes
-		 * #monstersWalkables shrink. This method mutes 'items'.
+		 * #floors shrink. This method mutes 'items'.
 		 */
 		placement.placeChests(lg.getNumberOfChests(depth), items, gmap.pathBetweenStairs);
 
-		/*
-		 * This method must be called before 'placeMonsters' because it makes
-		 * #monstersWalkables shrink. This method requires 'perlinAffectedCells'
-		 * to be set.
-		 */
+		/* This method requires 'perlinAffectedCells' to be set. */
 		placement.placeBarrels(lg, gmap);
 
 		placement.placeAltars(lg.getAltars(), gmap);
 
 		this.monsters = placement.placeMonsters(levelInput.global, lg, iig, gmap);
 		placement.placeCemetery(levelInput.global, lg, gmap);
+		placement.placeGoblinThroneRoom(levelInput.global.pool, lg, gmap, monsters);
 
 		if (lg.placeStartingRack(depth))
 			placement.placeStartingRack(lg, stable, iig);
@@ -488,6 +491,14 @@ public final class Level<T> implements Serializable {
 					putRedCarpet(zoi, detail, rooms.get(i));
 				else
 					Global.errLog(SquidTags.GENERATION, "Cannot find room #" + i + " again");
+			}
+		}
+
+		if (redCarpetZones != null) {
+			final int bound = redCarpetZones.size();
+			for (int i = 0; i < bound; i++) {
+				final Zone z = redCarpetZones.get(i);
+				putRedCarpet(detail, z);
 			}
 		}
 
@@ -698,8 +709,8 @@ public final class Level<T> implements Serializable {
 		grid.remove(element, kill, c_);
 	}
 
-	public IMoveResolution canGo(Game<?> game, IAnimate e, Direction d,
-			/* @Nullable */ MoveOption moption, boolean dry) {
+	public IMoveResolution canGo(Game<?> game, IAnimate e, Direction d, /* @Nullable */ MoveOption moption,
+			boolean dry) {
 		return canGo.canGo(game, e, d, moption, dry);
 	}
 
@@ -1774,6 +1785,28 @@ public final class Level<T> implements Serializable {
 		return true;
 	}
 
+	/**
+	 * @param z
+	 *            Where to put red carpet.
+	 * @return Whether the red carpet could be put.
+	 */
+	boolean putRedCarpet(RNG detail, Zone z) {
+		final ILevelColors<T> ilc = colorCenter.getLevelColors();
+		if (ilc == null)
+			return false;
+		final List<T> redCarpetBG = ilc.getRedCarpetBG();
+		if (redCarpetBG == null || redCarpetBG.isEmpty())
+			/* Cannot do */
+			return false;
+		final List<Coord> all = z.getAll();
+		final int bound = all.size();
+		for (int i = 0; i < bound; i++) {
+			final Coord c = all.get(i);
+			putRedCarpet(detail, c.x, c.y, redCarpetBG);
+		}
+		return true;
+	}
+
 	private void putRedCarpet(RNG detail, int x, int y, /* @Nullable */ List<T> redCarpetBG) {
 		if (redCarpetBG == null || redCarpetBG.isEmpty())
 			/* Cannot do */
@@ -1782,10 +1815,11 @@ public final class Level<T> implements Serializable {
 		final IMapCell mc = grid.map[x][y];
 		switch (mc.getMapCellKind()) {
 		case FLOOR:
+		case WALL:
+			/* Walls can be redcarpeted in goblin throne rooms */
 			backgroundColors[x][y] = detail.getRandomElement(redCarpetBG);
 			return;
 		case CHASM:
-		case WALL:
 			return;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);

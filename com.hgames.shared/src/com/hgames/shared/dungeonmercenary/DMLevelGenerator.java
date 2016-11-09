@@ -57,6 +57,8 @@ public class DMLevelGenerator implements LevelGenerator {
 	protected transient ILevelBuildingInstructions masterOfficeMap;
 	protected transient ILevelBuildingInstructions solidBridgeMap;
 
+	protected boolean goblinQuestDoneAlready;
+
 	private static final long serialVersionUID = -4368549907880766437L;
 
 	public DMLevelGenerator(ITextMapInAssetsLoader assetLoader, RNG stable, Global g) {
@@ -336,9 +338,11 @@ public class DMLevelGenerator implements LevelGenerator {
 		case BLACK_SPIDER:
 		case CHAOS_DOG:
 		case GOBLIN:
+		case GOBLIN_KING:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
@@ -364,6 +368,9 @@ public class DMLevelGenerator implements LevelGenerator {
 			return depth == 3;
 		case CEMETERY:
 			return depth == UndeadDesolationGridColors.START_DEPTH - 1;
+		case GOBLIN_KING:
+		case GOBLIN_QEEN:
+			return depth == 1;
 		}
 		throw Utils.newUnmatchedISE(qk);
 	}
@@ -399,8 +406,54 @@ public class DMLevelGenerator implements LevelGenerator {
 				return 4;
 			} else
 				return -1;
-		default:
-			break;
+		case GOBLIN_KING:
+			if (goblinQuestDoneAlready)
+				/* No more */
+				return -1;
+			else {
+				if (depth == UndeadDesolationGridColors.START_DEPTH - 1)
+					/* 25% */
+					return 4;
+				else if (depth == UndeadDesolationGridColors.START_DEPTH)
+					/* 33% */
+					return 3;
+				else if (depth == UndeadDesolationGridColors.START_DEPTH + 1)
+					/* 50% */
+					return 2;
+				else
+					return -1;
+			}
+		case GOBLIN_QEEN:
+			if (goblinQuestDoneAlready)
+				/* No more */
+				return -1;
+			else {
+				if (depth == UndeadDesolationGridColors.START_DEPTH - 2)
+					/* 25% */
+					return 4;
+				else if (depth == UndeadDesolationGridColors.START_DEPTH - 1)
+					/* 33% */
+					return 3;
+				else if (depth == UndeadDesolationGridColors.START_DEPTH)
+					/* 50% */
+					return 2;
+				else
+					return -1;
+			}
+		}
+		throw Utils.newUnmatchedISE(qk);
+	}
+
+	@Override
+	public void generatedQuestCallback(QuestKind qk) {
+		switch (qk) {
+		case CEMETERY:
+		case FIRECAMP:
+			return;
+		case GOBLIN_KING:
+		case GOBLIN_QEEN:
+			goblinQuestDoneAlready |= true;
+			return;
 		}
 		throw Utils.newUnmatchedISE(qk);
 	}

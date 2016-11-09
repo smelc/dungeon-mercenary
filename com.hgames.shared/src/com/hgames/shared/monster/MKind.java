@@ -12,7 +12,7 @@ import com.hgames.shared.monster.IGuardable.GuardableKind;
  * @author smelC
  */
 public enum MKind {
-	CHAOS_DOG, WHITE_GHOST, GOBLIN, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
+	CHAOS_DOG, WHITE_GHOST, GOBLIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
 
 	/**
 	 * @return The symbol to display for this kind.
@@ -26,9 +26,11 @@ public enum MKind {
 			return 'd';
 		case WHITE_GHOST:
 		case GOBLIN:
+		case GOBLIN_KING:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
 			return 'g';
 		case MUD_GOLEM:
 			return 'G';
@@ -79,6 +81,8 @@ public enum MKind {
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
 		case GOBLIN_NINJA:
+		case GOBLIN_KING:
+		case GOBLIN_QUEEN:
 		case MUD_GOLEM:
 		case ORC:
 		case ORC_SHAMAN:
@@ -98,33 +102,7 @@ public enum MKind {
 	}
 
 	public boolean isNinja() {
-		switch (this) {
-		case CHAOS_DOG:
-		case WHITE_GHOST:
-		case GOBLIN:
-		case GOBLIN_LEADER:
-		case GOBLIN_NECROMANCER:
-		case GREEN_BABY_DRAGON:
-		case BLUE_BABY_DRAGON:
-		case MUD_GOLEM:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case ORC:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case URUK_HAI:
-		case PLAYER:
-		case RAT:
-		case RAT_LEADER:
-		case SKELETON:
-		case BLACK_SPIDER:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
-			return false;
-		case GOBLIN_NINJA:
-			return true;
-		}
-		throw Utils.newUnmatchedISE(this);
+		return this == GOBLIN_NINJA;
 	}
 
 	public boolean isWaterborn() {
@@ -132,9 +110,11 @@ public enum MKind {
 		case CHAOS_DOG:
 		case WHITE_GHOST:
 		case GOBLIN:
+		case GOBLIN_KING:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
 		case MUD_GOLEM:
@@ -165,9 +145,11 @@ public enum MKind {
 		case CHAOS_DOG:
 		case WHITE_GHOST:
 		case GOBLIN:
+		case GOBLIN_KING:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
@@ -187,33 +169,7 @@ public enum MKind {
 	}
 
 	public boolean isFlying() {
-		switch (this) {
-		case BLACK_SPIDER:
-		case BLUE_BABY_DRAGON:
-		case CHAOS_DOG:
-		case GOBLIN:
-		case GOBLIN_LEADER:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GREEN_BABY_DRAGON:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case MUD_GOLEM:
-		case ORC:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case PINK_SPIDER:
-		case PLAYER:
-		case RAT:
-		case RAT_LEADER:
-		case SKELETON:
-		case URUK_HAI:
-		case WHITE_SPIDER:
-			return false;
-		case WHITE_GHOST:
-			return true;
-		}
-		throw Utils.newUnmatchedISE(this);
+		return toFlyingKind() != null;
 	}
 
 	public GroupKind getGroupKind() {
@@ -232,9 +188,11 @@ public enum MKind {
 		case WHITE_SPIDER:
 			return null;
 		case GOBLIN:
+		case GOBLIN_KING:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
 			return GroupKind.GOBLIN_GROUP;
 		case ORC:
 		case ORC_SHAMAN:
@@ -258,9 +216,11 @@ public enum MKind {
 		case CHAOS_DOG:
 		case WHITE_GHOST:
 		case GOBLIN:
+		case GOBLIN_KING:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
@@ -292,9 +252,11 @@ public enum MKind {
 		case BLUE_BABY_DRAGON:
 		case CHAOS_DOG:
 		case GOBLIN:
+		case GOBLIN_KING:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
 		case GREEN_BABY_DRAGON:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
@@ -316,9 +278,11 @@ public enum MKind {
 		case BLUE_BABY_DRAGON:
 		case CHAOS_DOG:
 		case GOBLIN:
+		case GOBLIN_KING:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
 		case GREEN_BABY_DRAGON:
 		case KOBOLD:
 		case KOBOLD_WIZARD:

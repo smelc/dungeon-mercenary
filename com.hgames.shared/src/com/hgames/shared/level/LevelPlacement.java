@@ -30,6 +30,7 @@ import com.hgames.shared.gridelement.wall.Chest;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.ForgeKind;
 import com.hgames.shared.gridelement.wall.ItemOnRack;
+import com.hgames.shared.gridelement.wall.VanillaWall;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.item.IItemGenerator;
@@ -530,7 +531,6 @@ public class LevelPlacement {
 				false);
 	}
 
-	/** This method mutes {@link Level#floors} */
 	void placeBarrels(LevelGenerator lg, RawMap gmap) {
 		final Map<Coord, BarrelKind> barrels = instructions.getBarrels();
 		if (barrels != null) {
@@ -773,7 +773,6 @@ public class LevelPlacement {
 				return true;
 			assert !f.hasBarrel();
 			f.setBarrelKind(bk);
-			level.floors.remove(c);
 			if (Global.DEBUG)
 				Global.log(SquidTags.GENERATION, "Placed a " + bk + " barrel at " + c.x + "," + c.y, false);
 			return true;
@@ -1213,7 +1212,7 @@ public class LevelPlacement {
 	/* We don't need to record monsters, because they are engraved */
 	void placeCemetery(Global global, LevelGenerator lg, RawMap gmap) {
 		if (instructions != null && instructions.getTombs() != null) {
-			placeTombsAInstructed();
+			placeTombsAsInstructed();
 			return;
 		}
 
@@ -1261,7 +1260,7 @@ public class LevelPlacement {
 				+ " quest, because patchs of grasses where too small");
 	}
 
-	private void placeTombsAInstructed() {
+	private void placeTombsAsInstructed() {
 		if (instructions == null)
 			return;
 		final List<Coord> tombs = instructions.getTombs();
@@ -1861,6 +1860,159 @@ public class LevelPlacement {
 					"Could not honor placement of " + bound + " benchs. Placed " + dones + ".");
 	}
 
+	/**
+	 * @param acc
+	 *            Where to record created monsters.
+	 */
+	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator lg, RawMap rmap, Collection<IAnimate> acc) {
+		final int d = level.depth;
+		final int queenProba = lg.questProbability(d, QuestKind.GOBLIN_QEEN);
+		final int kingProba = lg.questProbability(d, QuestKind.GOBLIN_KING);
+		final boolean queen = lg.forceOneQuest(d, QuestKind.GOBLIN_QEEN)
+				|| (0 < queenProba && stable.nextInt(queenProba) == 0);
+		final boolean king = queen ? false
+				: lg.forceOneQuest(d, QuestKind.GOBLIN_KING)
+						|| (0 < kingProba && stable.nextInt(kingProba) == 0);
+		assert queen != king;
+		if (!queen && !king)
+			/* Nothing to do */
+			return false;
+		assert !(queen && king);
+		final List<Rectangle> rectRooms = rmap.getRectangleRooms();
+		final int nbRectRooms = rectRooms.size();
+		if (nbRectRooms == 0)
+			/* Cannot do */
+			return false;
+		for (Rectangle rectRoom : rectRooms) {
+			final int width = rectRoom.getWidth();
+			if (width < 5)
+				continue;
+			final int height = rectRoom.getHeight();
+			if (height < 5)
+				continue;
+			if (buildGoblinThroneRoom(pool, rectRoom, acc, false)) {
+				/* Book the room */
+				rmap.removeRectangleRoom(rectRoom);
+				if (level.redCarpetZones == null)
+					level.redCarpetZones = new ArrayList<Zone>();
+				level.redCarpetZones.add(rectRoom);
+				level.putRedCarpet(detail, rectRoom);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private boolean buildGoblinThroneRoom(HPool pool, Rectangle room, Collection<IAnimate> acc, boolean dry) {
+		{
+			/* Place the pillars */
+			final Rectangle inside = Rectangle.Utils.shrink(room);
+			final Direction open = stable.getRandomElement(Direction.CARDINALS);
+			final ArrayList<Coord> buffer = pool.obtainALC();
+			final HashSet<Coord> pillars = pool.obtainSC();
+			try {
+				System.out.println("Throne room in " + room);
+				for (Direction dir : Direction.CARDINALS) {
+					if (dir.equals(open))
+						continue;
+					buffer.clear();
+					final List<Coord> border = Rectangle.Utils.getBorder(inside, dir, buffer);
+					System.out.println(dir + " border: " + border.toString());
+					makeHolyWall(pool, border, pillars, dry);
+				}
+				return true;
+			} finally {
+				pool.freeALC(buffer);
+				pool.freeSC(pillars);
+			}
+		}
+	}
+
+	/**
+	 * Creates a wall out of 1/2 element in {@code line}. Fills {@code acc} with
+	 * positions where a wall was created
+	 */
+	private void makeHolyWall(HPool pool, List<Coord> line, Collection<Coord> acc, boolean dry) {
+		final int len = line.size();
+		final boolean odd = len % 2 != 0;
+		if (odd) {
+			/* Easy, mark as follows: "xoxox" */
+			System.out.println("Placing " + line.toString());
+			for (int i = 0; i < len; i += 2) {
+				final Coord c = line.get(i);
+				if (makeWall(c, dry))
+					acc.add(c);
+			}
+		} else {
+			final int sz = line.size();
+			if (sz == 0)
+				return;
+			/* Mark as follows: "xoox" (4) */
+			/* Mark as follows: "xoxxox" (6) */
+			/* Mark as follows: "xoxooxox" (8) */
+			/* Mark as follows: "xoxoxxoxox" (10) */
+			/* Mark as follows: "xoxoxooxoxox" (12) */
+			final ArrayList<Coord> half = pool.obtainALC();
+			try {
+				/* Do left part of wall */
+				takeHalf(line, true, half);
+				if (!half.isEmpty() && half.size() % 2 == 0)
+					half.remove(half.size() - 1);
+				assert half.size() % 2 != 0;
+				makeHolyWall(pool, half, acc, dry);
+				half.clear();
+				/* Do right part of wall */
+				takeHalf(line, false, half);
+				if (!half.isEmpty() && half.size() % 2 == 0)
+					half.remove(0);
+				assert half.size() % 2 != 0;
+				makeHolyWall(pool, half, acc, dry);
+			} finally {
+				pool.freeALC(half);
+			}
+		}
+	}
+
+	private boolean makeWall(Coord c, boolean dry) {
+		if (!DungeonUtility.inLevel(level.grid.map, c))
+			return false;
+		final IMapCell mc = level.grid.map[c.x][c.y];
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+			if (cof.getWalker() != null)
+				return false;
+			else {
+				if (!dry) {
+					makeWall(c);
+					level.chasms.remove(c);
+				}
+				return true;
+			}
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (floor.getWalker() != null)
+				return false;
+			if (floor.hasAnyAttribute())
+				return false;
+			else {
+				if (!dry) {
+					makeWall(c);
+					level.floors.remove(c);
+				}
+				return true;
+			}
+		case WALL:
+			return false;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	private void makeWall(Coord c) {
+		level.grid.set(c.x, c.y, new VanillaWall(0));
+		level.rawMap[c.x][c.y] = RawMapSymbol.WALL.sym;
+	}
+
 	static boolean disjointGroups(Set<IAnimate> monsters) {
 		final Set<IGroup> groups = new HashSet<>();
 		for (IAnimate monster : monsters) {
@@ -1924,4 +2076,11 @@ public class LevelPlacement {
 		return false;
 	}
 
+	private static final <T> void takeHalf(List<T> l, boolean firstHalf, List<T> buf) {
+		final int len = l.size();
+		final int hlen = len / 2;
+		final int start = firstHalf ? 0 : (hlen + (hlen * 2 == len ? 0 : 1));
+		for (int i = 0; i < hlen; i++)
+			buf.add(l.get(i + start));
+	}
 }

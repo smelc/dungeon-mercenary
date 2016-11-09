@@ -203,6 +203,10 @@ public class EnglishMessages implements IMessages {
 			return "It's a Trap!";
 		case PERMANENTLY_TELEPATHIC:
 			return "Permanently Telepathic";
+		case GKING_SLAYER:
+			return "Goblin King Slayer";
+		case GQUEEN_SLAYER:
+			return "Goblin Queen Slayer";
 		case REACH_DEPTH_10:
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
@@ -232,6 +236,10 @@ public class EnglishMessages implements IMessages {
 			return "Kill a monster with a barrel's explosion";
 		case PERMANENTLY_TELEPATHIC:
 			return "Become permanently telepathic";
+		case GKING_SLAYER:
+			return "Kill a goblin king";
+		case GQUEEN_SLAYER:
+			return "Kill a goblin queen";
 		case REACH_DEPTH_10:
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
@@ -474,12 +482,16 @@ public class EnglishMessages implements IMessages {
 			return "ghost";
 		case GOBLIN:
 			return "goblin";
+		case GOBLIN_KING:
+			return "goblin king";
 		case GOBLIN_LEADER:
 			return "goblin leader";
 		case GOBLIN_NECROMANCER:
 			return "goblin necromancer";
 		case GOBLIN_NINJA:
 			return "goblin ninja";
+		case GOBLIN_QUEEN:
+			return "goblin queen";
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
 			return colorOf(mkind.toDragonColor().toRunic()) + " baby dragon";
@@ -616,6 +628,8 @@ public class EnglishMessages implements IMessages {
 			break;
 		case FRODO:
 		case GIMLI:
+		case GKING_SLAYER:
+		case GQUEEN_SLAYER:
 			result.append(brief, hcc.get(IDescriptions.Skeleton.POSITIVE));
 			break;
 		case PERMANENTLY_TELEPATHIC:
@@ -635,6 +649,12 @@ public class EnglishMessages implements IMessages {
 			break;
 		case GIMLI:
 			result.append(", because you killed an uruk-hai!", null);
+			break;
+		case GKING_SLAYER:
+			result.append(", because you killed the goblin king!", null);
+			break;
+		case GQUEEN_SLAYER:
+			result.append(", because you killed the goblin queen!", null);
 			break;
 		case ITS_A_TRAP:
 			result.append(", because you killed a monster with a barrel's explosion!", null);
@@ -1231,6 +1251,7 @@ public class EnglishMessages implements IMessages {
 			case GOBLIN:
 			case GOBLIN_LEADER:
 			case GOBLIN_NECROMANCER:
+			case GOBLIN_QUEEN:
 			case SKELETON:
 				result.append("cuts");
 				break;
@@ -1260,6 +1281,7 @@ public class EnglishMessages implements IMessages {
 			case WHITE_SPIDER:
 				result.append("stings");
 				break;
+			case GOBLIN_KING:
 			case URUK_HAI:
 				result.append("slams");
 				break;
@@ -2588,6 +2610,7 @@ public class EnglishMessages implements IMessages {
 		switch (kind) {
 		case CHAOS_DOG:
 		case GOBLIN:
+		case GOBLIN_KING:
 		case GOBLIN_LEADER:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
@@ -2601,6 +2624,7 @@ public class EnglishMessages implements IMessages {
 		case URUK_HAI:
 		case PLAYER:
 			return Gender.MALE;
+		case GOBLIN_QUEEN:
 		case ORC_WITCH:
 		case BLACK_SPIDER:
 		case PINK_SPIDER:

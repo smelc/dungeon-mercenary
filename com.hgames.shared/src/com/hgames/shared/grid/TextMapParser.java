@@ -500,6 +500,10 @@ public class TextMapParser {
 			return 'ǵ';
 		case WHITE_GHOST:
 			return 'ĝ';
+		case GOBLIN_KING:
+			return 'ǧ';
+		case GOBLIN_QUEEN:
+			return 'ğ';
 		case MUD_GOLEM:
 			return 'G';
 		case KOBOLD:

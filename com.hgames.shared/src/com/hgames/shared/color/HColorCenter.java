@@ -189,7 +189,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T bookshelf;
 		protected final T vanillaBarrel;
 
+		protected final T king;
 		protected final T leader;
+		protected final T queen;
 		protected final T wizard;
 
 		protected final T chaos;
@@ -237,7 +239,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.throwEndColor = get(255, 148, 0);
 
 			this.leader = get(163, 0, 0);
-			this.wizard = get(0, 0, 255);
+			this.king = get(0, 0, 255);
+			this.wizard = king;
+			/* Oh that is so cliché */
+			this.queen = get(218, 35, 183);
 
 			this.chaos = get(97, 22, 22);
 			this.goblin = get(64, 202, 0);
@@ -627,12 +632,16 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return chaos;
 			case GOBLIN:
 				return goblin;
+			case GOBLIN_KING:
+				return king;
 			case GOBLIN_LEADER:
 				return goblinLeader;
 			case GOBLIN_NECROMANCER:
 				return necromancer;
 			case GOBLIN_NINJA:
 				return ninja;
+			case GOBLIN_QUEEN:
+				return queen;
 			case GREEN_BABY_DRAGON:
 				return greenBabyDragon;
 			case BLUE_BABY_DRAGON:
