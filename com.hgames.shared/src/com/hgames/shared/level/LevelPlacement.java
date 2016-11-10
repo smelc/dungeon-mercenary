@@ -1056,7 +1056,8 @@ public class LevelPlacement {
 			final AI mas = dangerous.getAI();
 			/* Dangerous monsters are always sleeping */
 			mas.setSleeping();
-			placeWalkersIn(monsters, rectangle, acc);
+			final Iterator<Coord> places = stable.shuffle(rectangle.getAll()).iterator();
+			placeMonstersIn(monsters, places, acc);
 			level.putRedCarpet(zoi, detail, rectangle);
 			level.redCarpetRooms.add(gmap.getIndex(rectangle));
 			/* Book the room */
@@ -1192,7 +1193,10 @@ public class LevelPlacement {
 			final List<Coord> shuffle = stable.shuffle(cells);
 			final Coord center = Rectangle.Utils.center(rectangle);
 			placeFire(center, shuffle);
-			placeWalkersIn(members, shuffle.iterator(), acc);
+			final boolean allPut = placeMonstersIn(members, shuffle.iterator(), acc);
+			if (!allPut)
+				Global.infoLog(SquidTags.GENERATION,
+						"Could not place all monsters of a Group into a Rectangle. This is a harmless bug.");
 			/* Half of the monsters of a camp are sleeping */
 			for (IAnimate member : members) {
 				if (stable.nextBoolean())
@@ -1418,23 +1422,7 @@ public class LevelPlacement {
 		return false;
 	}
 
-	/**
-	 * This method must only be called when {@code group} can be placed in
-	 * {@code rectangle}. It is the caller's responsibility to book the room and
-	 * put red carpet.
-	 * 
-	 * @param acc
-	 *            Where to record monsters that have been placed.
-	 */
-	private void placeWalkersIn(Collection<IAnimate> group, Rectangle rectangle, Collection<IAnimate> acc) {
-		final Iterator<Coord> places = stable.shuffle(Rectangle.Utils.cellsList(rectangle)).iterator();
-		final boolean allPut = placeWalkersIn(group, places, acc);
-		if (!allPut)
-			Global.infoLog(SquidTags.GENERATION,
-					"Could not place all monsters of a Group into a Rectangle. This is a harmless bug.");
-	}
-
-	private boolean placeWalkersIn(Collection<IAnimate> group, Iterator<Coord> possibles,
+	private boolean placeMonstersIn(Collection<IAnimate> group, Iterator<Coord> possibles,
 			Collection<IAnimate> acc) {
 		final Iterator<IAnimate> monsters = group.iterator();
 		while (monsters.hasNext() && possibles.hasNext()) {
@@ -1864,7 +1852,7 @@ public class LevelPlacement {
 	 * @param acc
 	 *            Where to record created monsters.
 	 */
-	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator lg, RawMap rmap, Collection<IAnimate> acc) {
+	boolean placeGoblinThroneRoom(Global global, LevelGenerator lg, RawMap rmap, Collection<IAnimate> acc) {
 		final int d = level.depth;
 		final int queenProba = lg.questProbability(d, QuestKind.GOBLIN_QEEN);
 		final int kingProba = lg.questProbability(d, QuestKind.GOBLIN_KING);
@@ -1890,7 +1878,7 @@ public class LevelPlacement {
 			final int height = rectRoom.getHeight();
 			if (height < 5)
 				continue;
-			if (buildGoblinThroneRoom(pool, rectRoom, acc, false)) {
+			if (buildGoblinThroneRoom(global, rectRoom, queen, acc, false)) {
 				/* Book the room */
 				rmap.removeRectangleRoom(rectRoom);
 				if (level.redCarpetZones == null)
@@ -1903,7 +1891,9 @@ public class LevelPlacement {
 		return false;
 	}
 
-	private boolean buildGoblinThroneRoom(HPool pool, Rectangle room, Collection<IAnimate> acc, boolean dry) {
+	private boolean buildGoblinThroneRoom(Global global, Rectangle room, boolean queenOrKing,
+			Collection<IAnimate> acc, boolean dry) {
+		final HPool pool = global.pool;
 		{
 			/* Place the pillars */
 			final Rectangle inside = Rectangle.Utils.shrink(room);
@@ -1911,15 +1901,19 @@ public class LevelPlacement {
 			final ArrayList<Coord> buffer = pool.obtainALC();
 			final HashSet<Coord> pillars = pool.obtainSC();
 			try {
-				System.out.println("Throne room in " + room);
 				for (Direction dir : Direction.CARDINALS) {
 					if (dir.equals(open))
 						continue;
 					buffer.clear();
 					final List<Coord> border = Rectangle.Utils.getBorder(inside, dir, buffer);
-					System.out.println(dir + " border: " + border.toString());
 					makeHolyWall(pool, border, pillars, dry);
 				}
+				final MonstersFactory mf = new MonstersFactory(global);
+				final IMonsterGenerator img = IQuest.QuestUtil.monsterGeneratorForGoblinQuest(mf,
+						queenOrKing);
+				final Collection<IAnimate> monsters = img.getMonsters(stable,
+						/* doesn't matter */ 0);
+				img.groupify(stable, monsters);
 				return true;
 			} finally {
 				pool.freeALC(buffer);
@@ -1937,7 +1931,6 @@ public class LevelPlacement {
 		final boolean odd = len % 2 != 0;
 		if (odd) {
 			/* Easy, mark as follows: "xoxox" */
-			System.out.println("Placing " + line.toString());
 			for (int i = 0; i < len; i += 2) {
 				final Coord c = line.get(i);
 				if (makeWall(c, dry))
