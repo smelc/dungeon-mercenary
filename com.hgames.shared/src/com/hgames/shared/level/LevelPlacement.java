@@ -2,6 +2,8 @@ package com.hgames.shared.level;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -1909,11 +1911,41 @@ public class LevelPlacement {
 					makeHolyWall(pool, border, pillars, dry);
 				}
 				final MonstersFactory mf = new MonstersFactory(global);
-				final IMonsterGenerator img = IQuest.QuestUtil.monsterGeneratorForGoblinQuest(mf,
+				final IMonsterGenerator.ByNumber img = IQuest.QuestUtil.monsterGeneratorForGoblinQuest(mf,
 						queenOrKing);
-				final Collection<IAnimate> monsters = img.getMonsters(stable,
+				final List<IAnimate> monsters = img.getMonsters(stable,
 						/* doesn't matter */ 0);
 				img.groupify(stable, monsters);
+				/*
+				 * We want the king/queen to be first, because the first monster
+				 * has more chance to be put.
+				 */
+				Collections.sort(monsters, new Comparator<IAnimate>() {
+					@Override
+					public int compare(IAnimate o1, IAnimate o2) {
+						final MKind m1 = o1.getMonsterKind();
+						if (m1 == MKind.GOBLIN_KING || m1 == MKind.GOBLIN_QUEEN)
+							return -1;
+						final MKind m2 = o2.getMonsterKind();
+						if (m2 == MKind.GOBLIN_KING || m2 == MKind.GOBLIN_QUEEN)
+							return 1;
+						return 0;
+					}
+				});
+				final int nbb = monsters.size();
+				/* Tell monsters to stay in the throne room */
+				for (int i = 0; i < nbb; i++)
+					monsters.get(i).getAI().setZone(room);
+				final ArrayList<Coord> positions = pool.obtainALC();
+				try {
+					positions.addAll(room.getAll());
+					positions.removeAll(pillars);
+					placeMonstersIn(monsters, stable.shuffle(positions).iterator(), acc);
+				} finally {
+					pool.freeALC(positions);
+				}
+				if (Global.DEBUG)
+					Global.infoLog(SquidTags.GENERATION, "Placed a throne room in " + room);
 				return true;
 			} finally {
 				pool.freeALC(buffer);

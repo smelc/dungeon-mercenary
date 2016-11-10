@@ -276,8 +276,8 @@ public interface IMonsterGenerator {
 		}
 
 		@Override
-		public Collection<IAnimate> getMonsters(RNG stable, int __) {
-			final List<IAnimate> result = new ArrayList<>(16);
+		public ArrayList<IAnimate> getMonsters(RNG stable, int __) {
+			final ArrayList<IAnimate> result = new ArrayList<>(16);
 			for (MKind mk : MKind.values()) {
 				final int min = getSize(mk, true);
 				final int max = getSize(mk, false);

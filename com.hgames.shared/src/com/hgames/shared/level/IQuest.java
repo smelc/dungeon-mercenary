@@ -38,7 +38,7 @@ public interface IQuest {
 			return mkind == MKind.SKELETON;
 		}
 
-		public static IMonsterGenerator monsterGeneratorForGoblinQuest(MonstersFactory mf,
+		public static IMonsterGenerator.ByNumber monsterGeneratorForGoblinQuest(MonstersFactory mf,
 				final boolean queenOrKing) {
 			return new IMonsterGenerator.ByNumber(mf) {
 				@Override
