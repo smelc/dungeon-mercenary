@@ -163,6 +163,7 @@ class CanGo {
 							d);
 					if (diagBlocker != null) {
 						final Coord cblocker = dest.translate(diagBlocker);
+						mblocker = MoveBlocker.OTHER;
 						blocker = level.grid.map[cblocker.x][cblocker.y];
 						break loop;
 					}
