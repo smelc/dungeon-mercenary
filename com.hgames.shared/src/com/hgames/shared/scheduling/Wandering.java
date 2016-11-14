@@ -11,6 +11,7 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.group.IGroup;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.AI;
+import com.hgames.shared.team.Team;
 
 import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
@@ -64,21 +65,33 @@ final class Wandering {
 			/* Weird */
 			return null;
 		final Coord gtarget = getWanderingTarget(monster.getGroup());
-		if (gtarget == null) {
-			final AI ai = monster.getAI();
-			final Zone zone = ai.getZone();
-			final List<Coord> possibleCells;
-			if (zone == null) {
-				final boolean waterborn = monster.getMonsterKind().isWaterborn();
-				possibleCells = current.getMonstersWalkables(waterborn);
-			} else {
-				/* Honor the zone */
-				possibleCells = zone.getAll();
-			}
-			return mte.game.getGlobal().detailRNG.getRandomElement(possibleCells);
-		} else
+		if (gtarget != null)
 			/* Take target from group */
 			return gtarget;
+
+		final AI ai = monster.getAI();
+		final Zone zone = ai.getZone();
+		final Team team = monster.getTeam();
+		int frustration = 0;
+		final Global global = mte.game.getGlobal();
+		final boolean waterborn = monster.getMonsterKind().isWaterborn();
+		final List<Coord> possibleCells;
+		if (zone == null) {
+			possibleCells = current.getMonstersWalkables(waterborn);
+		} else {
+			/* Honor the zone */
+			possibleCells = zone.getAll();
+		}
+
+		while (frustration < 32) {
+			final Coord candidate = global.detailRNG.getRandomElement(possibleCells);
+			if (!current.extras.hasWalkerOfTeamAt(team, candidate.x, candidate.y))
+				return candidate;
+			frustration++;
+		}
+
+		/* Not found */
+		return null;
 	}
 
 	private static /* @Nullable */ Coord getWanderingTarget(/* @Nullable */ IGroup g) {

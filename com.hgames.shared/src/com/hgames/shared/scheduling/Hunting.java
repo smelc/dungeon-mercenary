@@ -26,6 +26,7 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.AI;
 import com.hgames.shared.pool.HPool;
 import com.hgames.shared.scheduling.MonsterTurnEvent.TargetAndDistance;
+import com.hgames.shared.team.Team;
 
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
@@ -280,6 +281,8 @@ public class Hunting {
 	private static /* @Nullable */IAnimate chooseFreshHuntingTarget0(MonsterTurnEvent<?> mte,
 			Level<?> level) {
 		final IAnimate monster = mte.getMonster();
+		if (monster.getTeam() != Team.MONSTERS)
+			Global.errLog(Tags.AI, "This AI code should only apply to monsters. Found: " + monster.getTeam());
 		final Coord start = monster.toCoord();
 		final IAnimate gtarget = getHuntingTarget(monster.getGroup());
 		if (gtarget != null)

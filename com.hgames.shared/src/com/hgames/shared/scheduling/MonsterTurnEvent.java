@@ -48,6 +48,8 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 
 	private boolean unschedule = false;
 
+	private static boolean debug = false;
+
 	private static final long serialVersionUID = -6172926692433671861L;
 
 	public MonsterTurnEvent(Game<T> game, IAnimate monster) {
@@ -75,7 +77,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 
 	@Override
 	public void run() {
-		// final long start = System.nanoTime();
+		final long start = debug ? System.currentTimeMillis() : 0;
 
 		/*
 		 * Can happen if monster was put on a chasm by something else (for
@@ -88,10 +90,10 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 
 		handlePossibleFall();
 
-		// final long end = System.nanoTime();
-		// System.out.println(
-		// monster.toString() + " played in " +
-		// TimeUnit.NANOSECONDS.toMillis(end - start) + "ms");
+		final long end = debug ? System.currentTimeMillis() : 0;
+		final long duration = end - start;
+		if (10 < duration)
+			System.out.println(animate.toString() + " played in " + duration + "ms");
 	}
 
 	private void run0() {
@@ -378,20 +380,31 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		final Set<Coord> allies = level.getTeamCoords(team);
 		final HPool pool = game.getGlobal().pool;
 		final HashSet<Coord> impassable = pool.obtainSC();
+		final HashSet<Coord> onlyPassable = pool.obtainSC();
 		try {
 			impassable.addAll(enemies);
-			impassable.addAll(allies);
+			onlyPassable.addAll(allies);
 			final DijkstraMap.Measurement save = dijkstraMap.measurement;
 			if (measurement != null)
 				dijkstraMap.measurement = measurement;
 			assert DungeonUtility.inLevel(dijkstraMap.physicalMap, target.x, target.y);
+			long begin = 0;
+			if (debug)
+				begin = System.currentTimeMillis();
 			final List<Coord> path = dijkstraMap.findPathLarge(1, length == null ? 16 : length, impassable,
 					allies, animate.toCoord(), target);
+			if (debug) {
+				long duration = System.currentTimeMillis() - begin;
+				if (10 < duration)
+					Global.infoLog(Tags.AI, "Found large path in " + duration + "ms (from "
+							+ animate.toCoord() + " to " + target + ")");
+			}
 			/* Restore */
 			dijkstraMap.measurement = save;
 			return path;
 		} finally {
 			pool.freeSC(impassable);
+			pool.freeSC(onlyPassable);
 		}
 	}
 
@@ -423,9 +436,16 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		try {
 			impassable.addAll(enemies);
 			impassable.addAll(allies);
+			long begin = 0;
+			if (debug)
+				begin = System.currentTimeMillis();
 			final List<Coord> path = dMap.findAttackPath(
 					(int) Math.round(animate.getRace().getSightDistance()), preferredRange, (LOS) null,
 					impassable, allies, animate.toCoord(), target);
+			if (debug) {
+				long duration = System.currentTimeMillis() - begin;
+				Global.infoLog(Tags.AI, "Found attack path in " + duration + "ms");
+			}
 			if (Global.DEBUG && !animate.isFlying())
 				checkPathIsOnFloorsOnly(false, path);
 			return path;

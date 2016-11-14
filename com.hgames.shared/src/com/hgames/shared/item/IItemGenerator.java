@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 
+import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Item.ItemCategory;
 import com.hgames.shared.item.Potion.PotionKind;
@@ -27,6 +28,8 @@ public interface IItemGenerator {
 	public /* @Nullable */Item getReward(RNG stable);
 
 	public Collection<Item> getItemsForRack(RNG stable, int nb);
+
+	public List<Item> getBookshelfInGoblinThroneRoom(RNG stable, int nb);
 
 	/**
 	 * A not-so-skeletal implemntation of {@link IItemGenerator}.
@@ -117,6 +120,10 @@ public interface IItemGenerator {
 		protected Potion getPotion(RNG stable) {
 			final PotionKind[] values = PotionKind.getRandomOnes();
 			return new Potion.Impl(stable.getRandomElement(values), 1);
+		}
+
+		protected Bomb getBomb(RNG stable) {
+			return new Bomb.Impl(stable.getRandomElement(BombKind.values()), null);
 		}
 
 		protected Collection<IRunic> getRunics(RNG stable, int nb) {

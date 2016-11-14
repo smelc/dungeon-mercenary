@@ -1,5 +1,6 @@
 package com.hgames.shared.dungeonmercenary;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
@@ -161,6 +162,31 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			}
 			if (additional != null)
 				result.add(additional);
+		}
+		return result;
+	}
+
+	@Override
+	public List<Item> getBookshelfInGoblinThroneRoom(RNG stable, int nb) {
+		final List<Item> result = new ArrayList<Item>(nb);
+		int i = 0;
+		while (i < nb) {
+			i++;
+			final int idx = stable.nextInt(3);
+			switch (idx) {
+			case 0:
+				result.add(getPotion(stable));
+				break;
+			case 1:
+				result.add(getBomb(stable));
+				break;
+			case 2:
+				result.add(getRunic(stable));
+				break;
+			default:
+				Global.errLog(SquidTags.GENERATION, "Unexpected index in " + getClass().getSimpleName()
+						+ "::getBookshelfInGoblinThroneRoom: " + idx);
+			}
 		}
 		return result;
 	}

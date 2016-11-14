@@ -1854,7 +1854,8 @@ public class LevelPlacement {
 	 * @param acc
 	 *            Where to record created monsters.
 	 */
-	boolean placeGoblinThroneRoom(Global global, LevelGenerator lg, RawMap rmap, Collection<IAnimate> acc) {
+	boolean placeGoblinThroneRoom(Global global, LevelGenerator lg, IItemGenerator ig, RawMap rmap,
+			Collection<IAnimate> acc) {
 		final int d = level.depth;
 		final int queenProba = lg.questProbability(d, QuestKind.GOBLIN_QEEN);
 		final int kingProba = lg.questProbability(d, QuestKind.GOBLIN_KING);
@@ -1880,7 +1881,7 @@ public class LevelPlacement {
 			final int height = rectRoom.getHeight();
 			if (height < 5)
 				continue;
-			if (buildGoblinThroneRoom(global, rectRoom, queen, acc, false)) {
+			if (buildGoblinThroneRoom(global, ig, rectRoom, queen, acc, false)) {
 				/* Book the room */
 				rmap.removeRectangleRoom(rectRoom);
 				if (level.redCarpetZones == null)
@@ -1893,8 +1894,8 @@ public class LevelPlacement {
 		return false;
 	}
 
-	private boolean buildGoblinThroneRoom(Global global, Rectangle room, boolean queenOrKing,
-			Collection<IAnimate> acc, boolean dry) {
+	private boolean buildGoblinThroneRoom(Global global, IItemGenerator iig, Rectangle room,
+			boolean queenOrKing, Collection<IAnimate> acc, boolean dry) {
 		final HPool pool = global.pool;
 		{
 			/* Place the pillars */
@@ -1903,12 +1904,31 @@ public class LevelPlacement {
 			final ArrayList<Coord> buffer = pool.obtainALC();
 			final HashSet<Coord> pillars = pool.obtainSC();
 			try {
+				boolean bookshelf = false;
+				final Iterator<Item> items = iig.getBookshelfInGoblinThroneRoom(stable, 3).iterator();
 				for (Direction dir : Direction.CARDINALS) {
 					if (dir.equals(open))
 						continue;
-					buffer.clear();
-					final List<Coord> border = Rectangle.Utils.getBorder(inside, dir, buffer);
-					makeHolyWall(pool, border, pillars, dry);
+
+					if (!bookshelf) {
+						buffer.clear();
+						final List<Coord> border = Rectangle.Utils.getBorder(room, dir, buffer);
+						if (2 <= border.size()) {
+							/*
+							 * Because the bookshelf is of size 2 or 3, do not
+							 * put its center on the edge of a border:
+							 */
+							border.remove(0);
+							border.remove(border.size() - 1);
+							bookshelf = placeBookshelf(pool, border, dir, items, dry);
+						}
+					}
+
+					{
+						buffer.clear();
+						final List<Coord> border = Rectangle.Utils.getBorder(inside, dir, buffer);
+						makeHolyWall(pool, border, pillars, dry);
+					}
 				}
 				final MonstersFactory mf = new MonstersFactory(global);
 				final IMonsterGenerator.ByNumber img = IQuest.QuestUtil.monsterGeneratorForGoblinQuest(mf,
@@ -1932,18 +1952,14 @@ public class LevelPlacement {
 						return 0;
 					}
 				});
+				final List<Coord> throneFloor = new ArrayList<Coord>(room.getAll());
+				throneFloor.removeAll(pillars);
+				final Zone throneFloorZone = new ListZone(throneFloor);
 				final int nbb = monsters.size();
 				/* Tell monsters to stay in the throne room */
 				for (int i = 0; i < nbb; i++)
-					monsters.get(i).getAI().setZone(room);
-				final ArrayList<Coord> positions = pool.obtainALC();
-				try {
-					positions.addAll(room.getAll());
-					positions.removeAll(pillars);
-					placeMonstersIn(monsters, stable.shuffle(positions).iterator(), acc);
-				} finally {
-					pool.freeALC(positions);
-				}
+					monsters.get(i).getAI().setZone(throneFloorZone);
+				placeMonstersIn(monsters, stable.shuffle(throneFloor).iterator(), acc);
 				if (Global.DEBUG)
 					Global.infoLog(SquidTags.GENERATION, "Placed a throne room in " + room);
 				return true;
@@ -2036,6 +2052,98 @@ public class LevelPlacement {
 	private void makeWall(Coord c) {
 		level.grid.set(c.x, c.y, new VanillaWall(0));
 		level.rawMap[c.x][c.y] = RawMapSymbol.WALL.sym;
+	}
+
+	/**
+	 * Place a bookshelf {@code dir} of line.
+	 * 
+	 * @return Whether the bookshelf was placed.
+	 */
+	private boolean placeBookshelf(HPool pool, List<Coord> border, Direction dir,
+			/* @Nullable */ Iterator<Item> items, boolean dry) {
+		final ArrayList<Coord> buf = pool.obtainALC();
+		try {
+			final List<Coord> shuffle = stable.shuffle(border, buf);
+			final int bound = shuffle.size();
+			for (int i = 0; i < bound; i++) {
+				final Coord center = shuffle.get(i);
+				final Coord dcenter = center.translate(dir);
+				if (placeBookshelfAround(dcenter, true, true, items, dry))
+					return true;
+				if (placeBookshelfAround(dcenter, false, true, items, dry))
+					return true;
+				if (placeBookshelfAround(dcenter, true, false, items, dry))
+					return true;
+			}
+			return false;
+		} finally {
+			pool.freeALC(buf);
+		}
+	}
+
+	private boolean placeBookshelfAround(Coord center, boolean left, boolean right,
+			/* @Nullable */ Iterator<Item> items, boolean dry) {
+		int ok = 0;
+		int expected = 1 + (left ? 1 : 0) + (right ? 1 : 0);
+		if (placeBookshelfAt(center, null, true))
+			ok++;
+		else
+			return false;
+		if (left) {
+			if (placeBookshelfAt(center.translate(Direction.LEFT), null, true))
+				ok++;
+			else
+				return false;
+		}
+		if (right) {
+			if (placeBookshelfAt(center.translate(Direction.RIGHT), null, true))
+				ok++;
+			else
+				return false;
+		}
+		assert ok == expected;
+		if (!dry) {
+			placeBookshelfAt(center, items != null && items.hasNext() ? items.next() : null, false);
+			if (left)
+				placeBookshelfAt(center.translate(Direction.LEFT),
+						items != null && items.hasNext() ? items.next() : null, false);
+			if (right)
+				placeBookshelfAt(center.translate(Direction.RIGHT),
+						items != null && items.hasNext() ? items.next() : null, false);
+		}
+		return true;
+	}
+
+	private boolean placeBookshelfAt(Coord c, /* @Nullable */ Item item, boolean dry) {
+		if (!DungeonUtility.inLevel(level.grid.map, c))
+			return false;
+
+		final IMapCell mc = level.grid.map[c.x][c.y];
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			return false;
+		case WALL:
+			final IMapCell.Wall wall = (IMapCell.Wall) mc;
+			switch (wall.getWallKind()) {
+			case ALTAR:
+			case BOOKSHELF:
+			case CHEST:
+			case FORGE:
+			case ITEM_ON_RACK:
+			case STAIR:
+			case TORCH:
+				return false;
+			case VANILLA:
+				if (!dry) {
+					final IMapCell.Wall bookshelf = new Bookshelf(c.x, c.y, item);
+					level.grid.set(c.x, c.y, bookshelf);
+				}
+				return true;
+			}
+			throw Utils.newUnmatchedISE(wall.getWallKind());
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	static boolean disjointGroups(Set<IAnimate> monsters) {
