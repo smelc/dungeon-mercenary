@@ -266,6 +266,9 @@ public final class Level<T> implements Serializable {
 		this.width = rawMap.length;
 		this.height = width == 0 ? 0 : rawMap[0].length;
 
+		assert levelInput.layers.getNumberOfHorizontalVisibleCells() <= width;
+		assert levelInput.layers.getNumberOfVerticalVisibleCells() <= height;
+
 		this.grid = createNewMonsterLessGrid(instructions, levelInput.global.pool, stable, detail, config,
 				gmap, lg.getTorchDistribution(depth));
 
@@ -809,7 +812,8 @@ public final class Level<T> implements Serializable {
 		final int leftX = computeLeftX(playerX);
 		final int topY = computeTopY(playerY);
 
-		assert 0 <= topY && topY + height <= height;
+		assert 0 <= leftX && leftX + width <= this.width;
+		assert 0 <= topY && topY + height <= this.height;
 
 		final Coord lblSave = lastBotLeftMapCellDrawn;
 		lastBotLeftMapCellDrawn = Coord.get(leftX, topY + height);
@@ -862,9 +866,9 @@ public final class Level<T> implements Serializable {
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final int mapx = x + leftX;
-				assert mapx < width;
+				assert mapx < this.width;
 				final int mapy = y + topY;
-				assert mapy < height;
+				assert mapy < this.height;
 				final boolean visible = 0 < playersFOV[mapx][mapy] || omniscient;
 				assert opts.team == Team.PLAYER;
 				final IMapCell mc = stackedElements[mapx][mapy];
@@ -1004,9 +1008,9 @@ public final class Level<T> implements Serializable {
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final int mapx = x + leftX;
-				assert mapx < width;
+				assert mapx < this.width;
 				final int mapy = y + topY;
-				assert mapy < height;
+				assert mapy < this.height;
 				final boolean visible = omniscient || 0.0 < playersFOV[mapx][mapy];
 				if (!visible)
 					continue;
@@ -1848,7 +1852,7 @@ public final class Level<T> implements Serializable {
 		if (r < 0)
 			return 0;
 		else {
-			if (width < r + w)
+			if (width <= r + w)
 				return width - w;
 			else
 				/* We're good to go */
@@ -1879,9 +1883,9 @@ public final class Level<T> implements Serializable {
 		if (r < 0)
 			return 0;
 		else {
-			if (height < r + h)
+			if (height <= r + h) {
 				return height - h;
-			else
+			} else
 				/* We're good to go */
 				return r;
 		}

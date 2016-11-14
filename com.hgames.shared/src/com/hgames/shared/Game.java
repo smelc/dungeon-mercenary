@@ -1026,8 +1026,10 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	}
 
 	protected Layers<T> buildFreshLayers(int levelWidth, int levelHeight) {
-		final int width = sizeManager.getVisibleHorizontalCellsOfMap(levelWidth);
-		final int height = sizeManager.getVisibleVerticalCellsOfMap(levelHeight);
+		final int maxWidth = sizeManager.getVisibleHorizontalCellsOfMap(levelWidth);
+		final int maxHeight = sizeManager.getVisibleVerticalCellsOfMap(levelHeight);
+		final int width = Math.min(levelWidth, maxWidth);
+		final int height = Math.min(levelHeight, maxHeight);
 		return new Layers<T>(width, height, buildFreshColorArray(width, height),
 				buildFreshColorArray(width, height), buildFreshColorArray(width, height),
 				buildFreshColorArray(width, height), buildFreshColorArray(width, height));

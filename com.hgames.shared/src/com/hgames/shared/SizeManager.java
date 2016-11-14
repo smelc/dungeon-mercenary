@@ -234,6 +234,8 @@ public class SizeManager {
 				+ ", cellWidth: " + cellPixelsWidth + ", cellHeight: " + cellPixelsHeight);
 		print("Horizontal cells: " + horizontalCells + ", vertical cells: " + verticalCells);
 		print("pixelsWidth: " + pixelsWidth + ", pixelsHeight: " + pixelsHeight);
+		print("map max width: " + mapMaximumVisibleHorizontalCells + ", map max height: "
+				+ mapMaximumVisibleVerticalCells);
 		print("leftMargin: " + leftMargin + ", rightMargin: " + rightMargin);
 		print("botMargin: " + botMargin + ", topMargin: " + topMargin);
 	}
