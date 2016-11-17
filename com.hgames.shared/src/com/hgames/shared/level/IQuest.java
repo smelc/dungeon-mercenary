@@ -12,7 +12,12 @@ import com.hgames.shared.monster.Monsters.MonstersFactory;
 public interface IQuest {
 
 	public static enum QuestKind {
-		FIRECAMP, CEMETERY, GOBLIN_KING, GOBLIN_QEEN
+		FIRECAMP, CEMETERY, GOBLIN_KING, GOBLIN_QUEEN,
+		/**
+		 * There's actually nothing to do in this, but we keep track of it; to
+		 * do it at most once
+		 */
+		ABANDONED_THRONE_ROOM
 	}
 
 	/**

@@ -153,7 +153,7 @@ public final class Level<T> implements Serializable {
 	 * 
 	 * It concerns non-engraved monsters.
 	 */
-	protected final EnumMap<Team, HashSet<Coord>> teamToCoords = new EnumMap<>(Team.class);
+	private final EnumMap<Team, HashSet<Coord>> teamToCoords = new EnumMap<>(Team.class);
 
 	/** Maps for non waterborn monsters. Lazily initialized. */
 	protected transient SearchMaps groundMap;
@@ -333,12 +333,14 @@ public final class Level<T> implements Serializable {
 		instructions.dispose();
 
 		assert LevelUtils.containsOnlyRawSymbols(rawMap);
+		assert invariant(levelInput.global);
 	}
 
 	private T chooseKnownUnseenFow() {
 		return colorCenter.get(0, 0, 0, 220);
 	}
 
+	/** This method sets {@link #exit} and {@link #start}. */
 	private void fillBGColorsAndWalkablesAndStairsAndPerlin(RNG stable) throws UnbuildableLevel {
 		final ILevelColors<T> colors = colorCenter.getLevelColors();
 
@@ -661,7 +663,6 @@ public final class Level<T> implements Serializable {
 			Global.errLog(Tags.GAME, "Monster's position (" + oldx + "," + oldy
 					+ ") wasn't correctly in depth " + depth + "'s cache when moving");
 		}
-
 		coords.add(Coord.get(newx, newy));
 
 		/* Can mute the inventory */
@@ -792,8 +793,7 @@ public final class Level<T> implements Serializable {
 	private Set<Coord> telepathyTriggers;
 
 	public/* @Nullable */Layers<T> getLayersToDrawFor(Game<T> game, DrawOptions opts, double perlinCounter) {
-		assert IAnimate.Util.allLiving(monsters);
-		assert LevelUtils.cachesAreCorrect(this, game.getGlobal().pool, monsters, teamToCoords);
+		assert invariant(game.getGlobal());
 
 		if (playersFOV == null) {
 			Global.infoLog(Tags.RENDER,
@@ -1259,10 +1259,8 @@ public final class Level<T> implements Serializable {
 	 *         {@code team}.
 	 */
 	public Set<Coord> getTeamCoords(Team team) {
-		Set<Coord> res = teamToCoords.get(team);
-		if (res == null)
-			res = Collections.<Coord> emptySet();
-		return res;
+		final Set<Coord> res = teamToCoords.get(team);
+		return res == null ? Collections.<Coord> emptySet() : res;
 	}
 
 	/**
@@ -1811,6 +1809,11 @@ public final class Level<T> implements Serializable {
 		return true;
 	}
 
+	boolean hasInCache(IAnimate e) {
+		final HashSet<Coord> set = teamToCoords.get(e.getTeam());
+		return set == null ? false : set.contains(e);
+	}
+
 	private void putRedCarpet(RNG detail, int x, int y, /* @Nullable */ List<T> redCarpetBG) {
 		if (redCarpetBG == null || redCarpetBG.isEmpty())
 			/* Cannot do */
@@ -1917,6 +1920,13 @@ public final class Level<T> implements Serializable {
 			teamToCoords.put(team, coords);
 		}
 		coords.add(Coord.get(e.getX(), e.getY()));
+	}
+
+	private boolean invariant(/* @Nullable */ Global global) {
+		assert IAnimate.Util.allLiving(monsters);
+		assert LevelUtils.allMonstersOnFloorsOrChasms(this, monsters);
+		assert LevelUtils.cachesAreCorrect(this, global == null ? null : global.pool, monsters, teamToCoords);
+		return true;
 	}
 
 	private static <T> List<T> computeFows(HColorCenter<T> hcc) {

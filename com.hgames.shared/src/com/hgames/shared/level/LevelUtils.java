@@ -1,5 +1,6 @@
 package com.hgames.shared.level;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -204,12 +205,40 @@ public class LevelUtils {
 		return result;
 	}
 
-	static <T> boolean cachesAreCorrect(Level<T> level, HPool pool, Set<IAnimate> actual0,
+	static boolean allMonstersOnFloorsOrChasms(Level<?> level, Collection<IAnimate> monsters) {
+		for (IAnimate monster : monsters) {
+			final Level<?> mlevel = monster.getLevel();
+			if (mlevel != level) {
+				Global.errLog(Tags.GAME, monster + " is found in level " + level.depth
+						+ ", but it believes being in level " + mlevel.depth);
+				return false;
+			}
+			final Coord c = monster.toCoord();
+			if (!DungeonUtility.inLevel(level.grid.map, c)) {
+				Global.errLog(Tags.GAME, monster + " is at an invalid coordinate in level " + level.depth
+						+ ": " + c.x + "," + c.y);
+				return false;
+			}
+			final IMapCell mc = level.grid.map[c.x][c.y];
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case FLOOR:
+				continue;
+			case WALL:
+				Global.errLog(Tags.GAME, monster + " is on a wall!");
+				return false;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+		return true;
+	}
+
+	static <T> boolean cachesAreCorrect(Level<T> level, /* Nullable */ HPool pool, Set<IAnimate> actual0,
 			EnumMap<Team, HashSet<Coord>> actual1) {
 		final int width = level.grid.map.length;
 		final int height = width == 0 ? 0 : level.grid.map[0].length;
 
-		final HashSet<IAnimate> monsters = pool.obtainSAE();
+		final HashSet<IAnimate> monsters = pool == null ? new HashSet<IAnimate>() : pool.obtainSAE();
 		try {
 			final EnumMap<Team, HashSet<Coord>> teamToCoords = new EnumMap<Team, HashSet<Coord>>(Team.class);
 
@@ -231,11 +260,15 @@ public class LevelUtils {
 
 			if (monsters.containsAll(actual0)) {
 				if (!actual0.containsAll(monsters)) {
-					Global.errLog(Tags.GAME, "Level#monsters misses some elements");
+					Global.errLog(Tags.GAME, "Level#monsters (actual0) misses some elements");
 					return false;
 				}
 			} else {
-				Global.errLog(Tags.GAME, "Level#monsters is too big");
+				Global.errLog(Tags.GAME, "Level#monsters (actual0) is too big");
+				for (IAnimate in0 : actual0) {
+					if (!monsters.contains(in0))
+						Global.errLog(Tags.GAME, "It contains " + in0 + ", which isn't in the level");
+				}
 				return false;
 			}
 
@@ -261,7 +294,8 @@ public class LevelUtils {
 
 			return true;
 		} finally {
-			pool.freeSAE(monsters);
+			if (pool != null)
+				pool.freeSAE(monsters);
 		}
 	}
 

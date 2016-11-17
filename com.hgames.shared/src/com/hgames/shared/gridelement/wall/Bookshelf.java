@@ -22,6 +22,10 @@ public final class Bookshelf extends ItemOnWall {
 		super(x, y, item);
 	}
 
+	public boolean hasItem() {
+		return item != null;
+	}
+
 	public void removeItem() {
 		if (item == null) {
 			Global.infoLog(Tags.GAME, "Trying to remove an item from a " + getClass().getSimpleName()

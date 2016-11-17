@@ -129,6 +129,8 @@ public interface LevelGenerator extends Serializable {
 	 */
 	public int questProbability(int depth, QuestKind qk);
 
+	public int numberDoneAlready(QuestKind qk);
+
 	/**
 	 * Callback done when {@code qk} was effectively generated.
 	 * 

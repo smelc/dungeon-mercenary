@@ -57,7 +57,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	protected transient ILevelBuildingInstructions masterOfficeMap;
 	protected transient ILevelBuildingInstructions solidBridgeMap;
 
-	protected boolean goblinQuestDoneAlready;
+	protected /* @Nullable */ EnumMap<QuestKind, Integer> numberDoneAlready;
 
 	private static final long serialVersionUID = -4368549907880766437L;
 
@@ -369,8 +369,10 @@ public class DMLevelGenerator implements LevelGenerator {
 		case CEMETERY:
 			return depth == UndeadDesolationGridColors.START_DEPTH - 1;
 		case GOBLIN_KING:
-		case GOBLIN_QEEN:
+		case GOBLIN_QUEEN:
 			return depth == 1;
+		case ABANDONED_THRONE_ROOM:
+			return false;
 		}
 		throw Utils.newUnmatchedISE(qk);
 	}
@@ -407,7 +409,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			} else
 				return -1;
 		case GOBLIN_KING:
-			if (goblinQuestDoneAlready)
+			if (0 < numberDoneAlready(QuestKind.GOBLIN_KING))
 				/* No more */
 				return -1;
 			else {
@@ -423,8 +425,8 @@ public class DMLevelGenerator implements LevelGenerator {
 				else
 					return -1;
 			}
-		case GOBLIN_QEEN:
-			if (goblinQuestDoneAlready)
+		case GOBLIN_QUEEN:
+			if (0 < numberDoneAlready(QuestKind.GOBLIN_QUEEN))
 				/* No more */
 				return -1;
 			else {
@@ -440,22 +442,25 @@ public class DMLevelGenerator implements LevelGenerator {
 				else
 					return -1;
 			}
+		case ABANDONED_THRONE_ROOM:
+			Global.errLog(SquidTags.GENERATION, "Probability of " + qk + " quest should not be requested");
+			return -1;
 		}
 		throw Utils.newUnmatchedISE(qk);
 	}
 
 	@Override
 	public void generatedQuestCallback(QuestKind qk) {
-		switch (qk) {
-		case CEMETERY:
-		case FIRECAMP:
-			return;
-		case GOBLIN_KING:
-		case GOBLIN_QEEN:
-			goblinQuestDoneAlready |= true;
-			return;
-		}
-		throw Utils.newUnmatchedISE(qk);
+		if (numberDoneAlready == null)
+			numberDoneAlready = new EnumMap<QuestKind, Integer>(QuestKind.class);
+		final Integer i = numberDoneAlready.get(qk);
+		numberDoneAlready.put(qk, i == null ? 1 : (i + 1));
+	}
+
+	@Override
+	public int numberDoneAlready(QuestKind qk) {
+		final Integer i = numberDoneAlready == null ? null : numberDoneAlready.get(qk);
+		return i == null ? 0 : i;
 	}
 
 	private void loadMasterOfficeMap(HPool pool) {

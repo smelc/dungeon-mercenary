@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 
+import com.hgames.shared.Global;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Item.ItemCategory;
@@ -12,6 +13,7 @@ import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.level.Level;
 
+import squidpony.SquidTags;
 import squidpony.squidmath.RNG;
 
 /**
@@ -46,13 +48,21 @@ public interface IItemGenerator {
 
 		@Override
 		public Item getReward(RNG stable) {
-			final Collection<Item> items = getItems(stable);
-			if (items.isEmpty())
-				return null;
-			else if (items instanceof List)
-				return stable.getRandomElement((List<Item>) items);
-			else
-				return stable.getRandomElement(items);
+			final int i = stable.nextInt(5);
+			switch (i) {
+			case 0:
+				return getWeapon(stable, null);
+			case 1:
+				return getShield(stable);
+			case 2:
+				return getArmor(stable);
+			case 3:
+			case 4:
+				return getRunic(stable);
+			}
+			Global.errLog(SquidTags.GENERATION,
+					"Unmatched index in IItemGenerator.Skeleton.getReward(RNG): " + i);
+			return null;
 		}
 
 		protected IWeapon getWeapon(RNG stable, /* @Nullable */EnumSet<ItemCategory> categories) {
