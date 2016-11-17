@@ -138,10 +138,6 @@ public class DMLevelGenerator implements LevelGenerator {
 	public ILevelColors.Builder getGridColors(int depth) {
 		if (depth <= 4)
 			return new GreyCastleGridColors();
-		/*
-		 * If this is changed, do not forget to change
-		 * UndeadDesolationGridColors.{START,END}_DEPTH
-		 */
 		else if (depth == 5)
 			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 1, new GreyCastleGridColors(),
 					1);
@@ -150,7 +146,7 @@ public class DMLevelGenerator implements LevelGenerator {
 					1);
 		else if (depth == 7)
 			return new UndeadDesolationGridColors();
-		else if (MudColors.START_DEPTH <= depth && depth <= MudColors.END_DEPTH)
+		else if (MudColors.START_DEPTH <= depth && depth < Level.MAX_DEPTH)
 			return new MudColors();
 		else if (Level.MAX_DEPTH == depth)
 			return new DarkEternalNightColors();
