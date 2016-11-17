@@ -918,7 +918,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			case FLOOR:
 				final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) sge;
 				final IAnimate walker = cof.getWalker();
-				if (walker != null && walker != player) {
+				if (walker != null && walker != player && !IAnimate.Util.isHidden(walker)) {
 					list.add(walker);
 					if (walker.getMonsterKind() == MKind.WHITE_GHOST && !current.extras.seenWhiteGhost) {
 						writeInInfoPanel(global.messages.theGhostWandersSilently(), colorCenter.getNeutral());
