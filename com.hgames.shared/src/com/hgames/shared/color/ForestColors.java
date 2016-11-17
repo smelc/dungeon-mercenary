@@ -17,7 +17,7 @@ public class ForestColors extends ILevelColors.Builder {
 		/* Walls backgrounds */
 		addWallBG(buildOpaque(54, 58, 11));
 		/* Empty cells background */
-		addEmpty(buildOpaque(110, 174, 25));
+		addFloorBG(buildOpaque(110, 174, 25));
 
 		// /* Walls foreground */
 		// // forest-trial-2

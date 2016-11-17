@@ -1,11 +1,12 @@
 package com.hgames.shared.color;
 
-import com.hgames.shared.gridelement.wall.VanillaWall;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.floor.FloorTerrain;
+import com.hgames.shared.gridelement.floor.IDoor;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Bookshelf;
 import com.hgames.shared.gridelement.wall.Forge;
+import com.hgames.shared.gridelement.wall.VanillaWall;
 import com.hgames.shared.item.Bomb;
 
 import squidpony.IColorCenter;
@@ -51,6 +52,8 @@ public interface IFGColorProvider {
 		CHEST,
 		/** The kind identifying {@link Combination}. */
 		COMBINED,
+		/** The kind identifying {@link IDoor}. */
+		DOOR,
 		/** The kind identifying {@link Forge}. */
 		FORGE,
 		/** The kind identifying {@link FloorTerrain}. */

@@ -21,7 +21,7 @@ public class UndeadDesolationGridColors extends ILevelColors.Builder {
 		/* Walls backgrounds */
 		addWallBG(buildOpaque(143, 143, 143));
 		/* Empty cells background */
-		addEmpty(buildOpaque(151, 151, 151));
+		addFloorBG(buildOpaque(151, 151, 151));
 		addClosedDoorBG(buildOpaque(95, 91, 210));
 	}
 

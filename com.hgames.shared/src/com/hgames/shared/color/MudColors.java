@@ -16,7 +16,7 @@ public class MudColors extends ILevelColors.Builder {
 		/* Walls backgrounds */
 		addWallBG(buildOpaque(96, 47, 43));
 		/* Empty cells background */
-		addEmpty(buildOpaque(139, 94, 90));
+		addFloorBG(buildOpaque(139, 94, 90));
 		/* Background of closed doors */
 		addClosedDoorBG(buildOpaque(95, 20, 20));
 

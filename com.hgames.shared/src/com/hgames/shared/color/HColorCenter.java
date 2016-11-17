@@ -339,6 +339,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				amean = amean / nb;
 				return get(Math.round(rmean), Math.round(gmean), Math.round(bmean), Math.round(amean));
 			}
+			case DOOR:
+				/* Lhs should not happen */
+				return levelColors == null ? getWhite() : levelColors.getDoorFG();
 			case FIRE:
 				return get(TemporaryEffectKind.FIRE_COLOR);
 			case FORGE: {
@@ -510,11 +513,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public void setLevelColors(ILevelColors.Builder igc) {
 			setLevelColors(new ILevelColors.Impl<T>(copyOf(igc.wallsFG), copyOf(igc.wallsBG),
-					copyOf(igc.empty), copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.deepWatersBG),
+					copyOf(igc.floorBG), copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.deepWatersBG),
 					copyOf(igc.deepWatersFG), copyOf(igc.getShallowWaters(Layer.BG)),
-					copyOf(igc.getShallowWaters(Layer.FG)), copyOf(igc.closedDoorsBG), get(igc.tombs),
-					get(igc.torches), copyOf(igc.redCarpetBG), get(igc.chasmBG), get(igc.chasmFG),
-					get(igc.getChasmNeighborBG())));
+					copyOf(igc.getShallowWaters(Layer.FG)), igc.doorsFG == null ? null : get(igc.doorsFG),
+					copyOf(igc.closedDoorsBG), get(igc.tombs), get(igc.torches), copyOf(igc.redCarpetBG),
+					get(igc.chasmBG), get(igc.chasmFG), get(igc.getChasmNeighborBG())));
 		}
 
 		@Override

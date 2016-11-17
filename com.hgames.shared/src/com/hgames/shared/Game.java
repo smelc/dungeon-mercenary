@@ -621,7 +621,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 					continue;
 				}
 				final Coord c = base.translate(fly);
-				level.grid.increaseBloodSpatter(c.x, c.y);
+				level.grid.increaseBloodSpatter(level.depth, c.x, c.y);
 			}
 		}
 

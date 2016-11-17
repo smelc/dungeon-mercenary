@@ -16,7 +16,7 @@ public class GreyCastleGridColors extends ILevelColors.Builder {
 		/* Walls backgrounds */
 		addWallBG(buildOpaque(43, 43, 43));
 		/* Empty cells background */
-		addEmpty(buildOpaque(51, 51, 51));
+		addFloorBG(buildOpaque(51, 51, 51));
 		/* Background of closed doors */
 		addClosedDoorBG(buildOpaque(66, 28, 28));
 		addRedCarpetBG(buildOpaque(57, 33, 33));

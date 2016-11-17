@@ -26,8 +26,10 @@ public interface ILevelColors<C> {
 
 	public C getChasmNeighborBG();
 
+	public C getDoorFG();
+
 	/**
-	 * There is no method for the foreground. It is taken from empty cells.
+	 * There is no method open doors, it is taken from empty cells.
 	 * 
 	 * @return The colors for closed doors.
 	 */
@@ -99,7 +101,7 @@ public interface ILevelColors<C> {
 
 		protected final List<C> wallsFG;
 		protected final List<C> wallsBG;
-		protected final List<C> empty;
+		protected final List<C> floorsBG;
 
 		protected final List<C> grasses;
 
@@ -109,6 +111,8 @@ public interface ILevelColors<C> {
 		protected final List<C> deepWatersFG;
 		protected final List<C> shallowWatersBG;
 		protected final List<C> shallowWatersFG;
+
+		protected final C doorsFG;
 
 		protected final List<C> closedDoorsBG;
 
@@ -127,7 +131,7 @@ public interface ILevelColors<C> {
 		 *            The foreground colors of walls.
 		 * @param wallsBG
 		 *            The background colors of walls.
-		 * @param empty
+		 * @param floorsBG
 		 *            The foreground colors of empty, walkable cells.
 		 * @param grasses
 		 *            The colors of grasses (see {@link FloorTerrain}).
@@ -136,19 +140,20 @@ public interface ILevelColors<C> {
 		 * @param deepWatersBG
 		 * @param deepWatersFG
 		 */
-		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> empty, List<C> grasses, Pair<C, C> healths,
+		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> floorsBG, List<C> grasses, Pair<C, C> healths,
 				List<C> deepWatersBG, List<C> deepWatersFG, List<C> shallowWatersBG, List<C> shallowWatersFG,
-				List<C> closedDoorsBG, C tomb, C torch, List<C> redCarpetBG, C chasmBG, C chasmFG,
-				C chasmNeighborBG) {
+				/* @Nullable */ C doorsFG, List<C> closedDoorsBG, C tomb, C torch, List<C> redCarpetBG,
+				C chasmBG, C chasmFG, C chasmNeighborBG) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
-			this.empty = empty;
+			this.floorsBG = floorsBG;
 			this.grasses = grasses;
 			this.healths = healths;
 			this.deepWatersBG = deepWatersBG;
 			this.deepWatersFG = deepWatersFG;
 			this.shallowWatersBG = shallowWatersBG;
 			this.shallowWatersFG = shallowWatersFG;
+			this.doorsFG = doorsFG == null ? wallsFG.get(0) : doorsFG;
 			this.closedDoorsBG = closedDoorsBG;
 			this.tomb = tomb;
 			this.torch = torch;
@@ -175,6 +180,11 @@ public interface ILevelColors<C> {
 		}
 
 		@Override
+		public C getDoorFG() {
+			return doorsFG;
+		}
+
+		@Override
 		public List<C> getClosedDoorsBG() {
 			return closedDoorsBG;
 		}
@@ -192,7 +202,7 @@ public interface ILevelColors<C> {
 
 		@Override
 		public List<C> getEmptyBG() {
-			return empty;
+			return floorsBG;
 		}
 
 		@Override
@@ -244,12 +254,12 @@ public interface ILevelColors<C> {
 
 		@Override
 		public ILevelColors<C> applyFilter(EndoFilter<C> f) {
-			return new Impl<C>(applyFilter(f, wallsFG), applyFilter(f, wallsBG), applyFilter(f, empty),
+			return new Impl<C>(applyFilter(f, wallsFG), applyFilter(f, wallsBG), applyFilter(f, floorsBG),
 					applyFilter(f, grasses), applyFilter(f, healths), applyFilter(f, deepWatersBG),
 					applyFilter(f, deepWatersFG), applyFilter(f, shallowWatersBG),
-					applyFilter(f, shallowWatersFG), applyFilter(f, closedDoorsBG), f.alter(tomb),
-					f.alter(torch), applyFilter(f, redCarpetBG), f.alter(chasmBG), f.alter(chasmFG),
-					f.alter(chasmNeighborBG));
+					applyFilter(f, shallowWatersFG), f.alter(doorsFG), applyFilter(f, closedDoorsBG),
+					f.alter(tomb), f.alter(torch), applyFilter(f, redCarpetBG), f.alter(chasmBG),
+					f.alter(chasmFG), f.alter(chasmNeighborBG));
 		}
 
 		private List<C> applyFilter(EndoFilter<C> f, List<C> l) {
@@ -273,13 +283,15 @@ public interface ILevelColors<C> {
 
 		public List<IColor> wallsFG;
 		public List<IColor> wallsBG;
-		public List<IColor> empty;
+		public List<IColor> floorBG;
 
 		/** The default: some pretty opaque grey */
 		public IColor inventoryBG = new IColor.Impl(50, 50, 50, 217);
 
 		/** The default: fully opaque strong grey */
 		public IColor inventoryMargin = new IColor.Impl(30, 30, 30);
+
+		public /* @Nullable */ IColor doorsFG;
 
 		public List<IColor> closedDoorsBG;
 
@@ -336,7 +348,7 @@ public interface ILevelColors<C> {
 			final Builder result = new Builder();
 			result.wallsFG = mean(l.wallsFG, lweight, r.wallsFG, rweight);
 			result.wallsBG = mean(l.wallsBG, lweight, r.wallsBG, rweight);
-			result.empty = mean(l.empty, lweight, r.empty, rweight);
+			result.floorBG = mean(l.floorBG, lweight, r.floorBG, rweight);
 			result.closedDoorsBG = mean(l.closedDoorsBG, lweight, r.closedDoorsBG, rweight);
 			result.redCarpetBG = mean(l.redCarpetBG, lweight, r.redCarpetBG, rweight);
 			return result;
@@ -354,10 +366,10 @@ public interface ILevelColors<C> {
 			wallsBG.add(c);
 		}
 
-		public void addEmpty(IColor c) {
-			if (empty == null)
-				empty = new ArrayList<>();
-			empty.add(c);
+		public void addFloorBG(IColor c) {
+			if (floorBG == null)
+				floorBG = new ArrayList<>();
+			floorBG.add(c);
 		}
 
 		public void addClosedDoorBG(IColor c) {
@@ -396,7 +408,7 @@ public interface ILevelColors<C> {
 		}
 
 		public IColor getChasmNeighborBG() {
-			return empty.get(0);
+			return floorBG.get(0);
 		}
 
 		protected int getShallowWaterLighter() {

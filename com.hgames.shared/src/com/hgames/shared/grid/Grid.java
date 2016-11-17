@@ -15,6 +15,7 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.shared.gridelement.IMapCell.MapCellKind;
 import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.gridelement.wall.VanillaWall;
 import com.hgames.shared.level.Level;
@@ -422,12 +423,16 @@ public final class Grid implements Serializable {
 	/**
 	 * {@code (x,y)} might not be valid.
 	 * 
+	 * @param depth
+	 *            The level's depth
 	 * @param x
 	 * @param y
 	 */
-	public void increaseBloodSpatter(int x, int y) {
-		if (0 <= x && x < map.length && 0 <= y && y < map[0].length)
-			map[x][y].increaseBloodSpatter();
+	public void increaseBloodSpatter(int depth, int x, int y) {
+		if (0 <= x && x < map.length && 0 <= y && y < map[0].length) {
+			if (depth != Level.MAX_DEPTH || map[x][y].getMapCellKind() != MapCellKind.WALL)
+				map[x][y].increaseBloodSpatter();
+		}
 	}
 
 	/**

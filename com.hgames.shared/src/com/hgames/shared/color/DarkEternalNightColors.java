@@ -17,7 +17,9 @@ public class DarkEternalNightColors extends ILevelColors.Builder {
 		/* Walls backgrounds */
 		addWallBG(black);
 		/* Empty cells background */
-		addEmpty(black);
+		addFloorBG(black);
+
+		doorsFG = IColor.Impl.WHITE;
 	}
 
 }

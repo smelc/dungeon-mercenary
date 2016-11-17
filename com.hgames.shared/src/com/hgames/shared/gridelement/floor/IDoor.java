@@ -51,7 +51,7 @@ public interface IDoor extends IFloorFeature, Serializable {
 
 		@Override
 		public FGColorProviderKind getFGColorProviderKind() {
-			return FGColorProviderKind.VANILLA_WALL;
+			return FGColorProviderKind.DOOR;
 		}
 
 		@Override
