@@ -20,6 +20,7 @@ import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.gridelement.floor.AnimateOrItemOrTrap;
+import com.hgames.shared.gridelement.floor.AnimateOrItemOrTrap.AITKind;
 import com.hgames.shared.gridelement.floor.BarrelOnFloor;
 import com.hgames.shared.gridelement.floor.FireStatus;
 import com.hgames.shared.gridelement.floor.FloorTerrain;
@@ -353,13 +354,38 @@ public interface IMapCell extends Serializable {
 			case DOOR:
 				return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.DOOR;
 			case ITEM:
-				return onFloor != null && onFloor.isItem();
+				return onFloor != null && onFloor.getAITKind() == AITKind.ITEM;
 			case ON_FIRE:
 				return fireStatus != null;
 			case TRAP:
-				return onFloor != null && onFloor.isTrap();
+				return onFloor != null && onFloor.getAITKind() == AITKind.TRAP;
 			}
 			throw Utils.newUnmatchedISE(attr);
+		}
+
+		public boolean hasThingThatCanMove(boolean considerEngraved) {
+			if (walker != null)
+				return true;
+			if (considerEngraved && below != null)
+				return true;
+			if (feature != null) {
+				switch (feature.getFloorFeatureKind()) {
+				case BARREL:
+					return true;
+				case DOOR:
+					break;
+				}
+			}
+			if (onFloor != null) {
+				switch (onFloor.getAITKind()) {
+				case ANIMATE:
+					return true;
+				case ITEM:
+				case TRAP:
+					break;
+				}
+			}
+			return false;
 		}
 
 		public boolean hasAnyAttribute() {
@@ -548,7 +574,7 @@ public interface IMapCell extends Serializable {
 				return TelepathyTrigger.BELOW;
 			if (walker != null && walker.triggersTelepathy())
 				return TelepathyTrigger.WALKER;
-			if (onFloor != null && onFloor.isItem()) {
+			if (onFloor != null && onFloor.getAITKind() == AITKind.ITEM) {
 				final Item i = (Item) onFloor;
 				final IRunics runics = i.getRunics();
 				if (runics != null && !runics.isEmpty())
@@ -600,8 +626,7 @@ public interface IMapCell extends Serializable {
 			}
 		}
 
-		public void setBarrelKind(BarrelKind bk) {
-			assert bk != null;
+		public void setBarrelKind(/* @Nullable */ BarrelKind bk) {
 			if (feature == null)
 				this.feature = bk == null ? null : new BarrelOnFloor(bk);
 			else {
@@ -651,20 +676,22 @@ public interface IMapCell extends Serializable {
 					}
 					throw Utils.newUnmatchedISE(lop.kind);
 				}
-			} else if (o.isAnimate()) {
-				return ((IAnimate) o).getSymbol();
-			} else if (o instanceof ItemOrTrap) {
-				if (feature != null)
-					return toDrawFeature();
-				final ItemOrTrap iot = (ItemOrTrap) o;
-				if (iot.isItem()) {
-					final Item i = (Item) iot;
-					return i.toDraw();
-				} else
-					throw Utils.newImplementMeISE();
 			} else {
-				Global.errLog(Tags.RENDER, "Unexpected case in " + getClass().getSimpleName() + ".toDraw");
-				return gc.getEmpty();
+				switch (o.getAITKind()) {
+				case ANIMATE:
+					return ((IAnimate) o).getSymbol();
+				case ITEM:
+				case TRAP:
+					if (feature != null)
+						return toDrawFeature();
+					final ItemOrTrap iot = (ItemOrTrap) o;
+					if (iot.getAITKind() == AITKind.ITEM) {
+						final Item i = (Item) iot;
+						return i.toDraw();
+					} else
+						throw Utils.newImplementMeISE();
+				}
+				throw Utils.newUnmatchedISE(o.getAITKind());
 			}
 		}
 
@@ -698,19 +725,15 @@ public interface IMapCell extends Serializable {
 				if (0 < bloodSpatter)
 					blood = IBloodSpatterColorProvider.Members.LEVELS[bloodSpatter];
 				return IFGColorProvider.Combination.of(normal, blood);
-			} else if (o.isAnimate()) {
-				return (IAnimate) o;
-			} else if (o instanceof ItemOrTrap) {
-				if (feature != null)
-					return feature;
-				else
-					return (ItemOrTrap) o;
-			} else if (o instanceof IFGColorProvider) {
-				return (IFGColorProvider) o;
 			} else {
-				Global.errLog(Tags.RENDER,
-						"Unexpected case in " + getClass().getSimpleName() + ".getFGColorProvider");
-				return null;
+				switch (o.getAITKind()) {
+				case ANIMATE:
+					return (IAnimate) o;
+				case ITEM:
+				case TRAP:
+					return feature == null ? (ItemOrTrap) o : feature;
+				}
+				throw Utils.newUnmatchedISE(o.getAITKind());
 			}
 		}
 

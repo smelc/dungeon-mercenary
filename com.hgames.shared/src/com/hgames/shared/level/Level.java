@@ -16,7 +16,6 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
-import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Strings;
 import com.hgames.shared.Tags;
@@ -929,33 +928,48 @@ public final class Level<T> implements Serializable {
 			boolean telepathyVisible, double perlinCounter) {
 		/*
 		 * That's the element to draw if the player is seeing it. If he doesn't,
-		 * we display if it is NOT a monster, as in brogue. Hence the rogue does
-		 * not remember the position of monsters under the fow, but he does for
-		 * items.
+		 * we display if it is something that doesn't move, like a wall, a door
+		 * , a tomb; etc. Hence the rogue does not remember the position of
+		 * monsters under the fow, but he does for items, doors, tombs, etc.
 		 * 
 		 * We don't need to change the color accordingly, because if the element
 		 * isn't visible, we use ' ' as the character hence the color won't show
 		 * up.
 		 */
-		final char fgSym;
+		/* Initialized only to make the compiler happy, final in essence */
+		char fgSym = ' ';
 		if (visible || telepathyVisible || mc.getMapCellKind() == MapCellKind.WALL) {
 			fgSym = mc.toDraw(grid.config, phantom);
 		} else {
-			final AnimateOrItemOrTrap provider = ((IMapCell.ChasmOrFloor) mc).toDraw(phantom);
-			if (provider == null || provider.isAnimate())
-				/* If an animate element: not showing it */
-				fgSym = ' ';
-			else if (provider instanceof ItemOrTrap) {
-				final ItemOrTrap iot = (ItemOrTrap) provider;
-				if (iot.isItem())
+			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+			final AnimateOrItemOrTrap provider = cof.toDraw(phantom);
+			if (provider == null) {
+				switch (cof.getMapCellKind()) {
+				case FLOOR:
+					final IMapCell.Floor f = (IMapCell.Floor) cof;
+					if (f.hasThingThatCanMove(false))
+						fgSym = ' ';
+					else
+						fgSym = mc.toDraw(grid.config, phantom);
+					break;
+				case WALL:
+					assert false;
+					//$FALL-THROUGH$
+				case CHASM:
+					fgSym = ' ';
+				}
+			} else {
+				switch (provider.getAITKind()) {
+				case ANIMATE:
+				case TRAP:
+					/* An animate element: not showing it */
+					fgSym = ' ';
+					break;
+				case ITEM:
 					/* Item under fow: visible */
 					fgSym = mc.toDraw(grid.config, phantom);
-				else
-					throw Utils.newImplementMeISE();
-			} else {
-				if (provider != null)
-					Global.errLog(Tags.GAME, "Unexpected state in Level.getLayersToDrawFor");
-				fgSym = ' ';
+					break;
+				}
 			}
 		}
 		layers.symbols[x][y] = fgSym;

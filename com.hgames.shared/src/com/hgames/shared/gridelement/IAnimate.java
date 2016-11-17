@@ -421,8 +421,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		}
 
 		@Override
-		public final boolean isAnimate() {
-			return true;
+		public final AITKind getAITKind() {
+			return AITKind.ANIMATE;
 		}
 
 		@Override

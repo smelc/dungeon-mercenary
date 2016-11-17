@@ -10,6 +10,12 @@ import com.hgames.shared.gridelement.IAnimate;
  */
 public interface AnimateOrItemOrTrap {
 
-	public boolean isAnimate();
+	public AITKind getAITKind();
+
+	public static enum AITKind {
+		ANIMATE,
+		ITEM,
+		TRAP
+	}
 
 }

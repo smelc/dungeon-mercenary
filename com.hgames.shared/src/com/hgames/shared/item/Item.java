@@ -101,17 +101,17 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 		}
 
 		@Override
+		public final AITKind getAITKind() {
+			return AITKind.ITEM;
+		}
+
+		@Override
 		public final boolean isItem() {
 			return true;
 		}
 
 		@Override
 		public final boolean isTrap() {
-			return false;
-		}
-
-		@Override
-		public final boolean isAnimate() {
 			return false;
 		}
 
