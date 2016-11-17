@@ -10,9 +10,6 @@ import com.hgames.shared.grid.ILevelColors;
  */
 public class GreyCastleGridColors extends ILevelColors.Builder {
 
-	public static final int START_DEPTH = 1;
-	public static final int END_DEPTH = 4;
-
 	public GreyCastleGridColors() {
 		/* Walls foreground */
 		addWallFG(buildOpaque(255, 255, 255));

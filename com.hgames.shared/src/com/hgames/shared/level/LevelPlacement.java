@@ -1872,20 +1872,15 @@ public class LevelPlacement {
 		final boolean king = queen ? false
 				: lg.forceOneQuest(d, QuestKind.GOBLIN_KING)
 						|| (0 < kingProba && stable.nextInt(kingProba) == 0);
-		assert queen != king;
 		final boolean mustBeAbandoned;
 		if (!queen && !king) {
-			if (queenProba <= 0 && kingProba <= 0)
-				/* Nothing to do */
+			if (0 < lg.numberDoneAlready(QuestKind.ABANDONED_THRONE_ROOM))
+				/* Done already */
 				return false;
-			else {
-				if (0 < lg.numberDoneAlready(QuestKind.ABANDONED_THRONE_ROOM))
-					/* Done already */
-					return false;
-				mustBeAbandoned = stable.nextBoolean();
-				if (!mustBeAbandoned)
-					return false;
-			}
+			mustBeAbandoned = lg.forceOneQuest(level.depth, QuestKind.ABANDONED_THRONE_ROOM)
+					|| stable.nextBoolean();
+			if (!mustBeAbandoned)
+				return false;
 		} else
 			mustBeAbandoned = false;
 		assert !(queen && king);

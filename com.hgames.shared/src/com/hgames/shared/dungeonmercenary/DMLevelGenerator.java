@@ -136,10 +136,6 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public ILevelColors.Builder getGridColors(int depth) {
-		/*
-		 * If this is changed, do not forget to change
-		 * GreyCastleGridColors.{START,END}_DEPTH
-		 */
 		if (depth <= 4)
 			return new GreyCastleGridColors();
 		/*
@@ -367,12 +363,12 @@ public class DMLevelGenerator implements LevelGenerator {
 		case FIRECAMP:
 			return depth == 3;
 		case CEMETERY:
-			return depth == UndeadDesolationGridColors.START_DEPTH - 1;
+			return depth == 4;
 		case GOBLIN_KING:
 		case GOBLIN_QUEEN:
-			return depth == 1;
-		case ABANDONED_THRONE_ROOM:
 			return false;
+		case ABANDONED_THRONE_ROOM:
+			return depth == 1;
 		}
 		throw Utils.newUnmatchedISE(qk);
 	}
@@ -385,66 +381,56 @@ public class DMLevelGenerator implements LevelGenerator {
 			 * Recall that this probability is already conditioned by the
 			 * probability of groups.
 			 */
-			switch (ColorThemeKind.of(depth)) {
-			case GREY_CASTLE:
-			case MUD:
-				/* 1/2 */
-				return 2;
-			case UNDEAD_DESOLATION:
-			case LAST_LEVEL:
-				/* None */
-				return -1;
-			}
-			throw Utils.newUnmatchedISE(ColorThemeKind.of(depth));
+			return 0;
 		case CEMETERY:
 			if (depth == 1)
 				/* 100%, but there'll be no monsters */
 				return 1;
-			else if (depth == UndeadDesolationGridColors.START_DEPTH - 1)
+			else if (depth == 4)
 				/* 100% */
 				return 1;
-			else if (depth <= UndeadDesolationGridColors.END_DEPTH) {
+			else if (depth <= 7)
 				/* 25% */
 				return 4;
-			} else
-				return -1;
+			else
+				return 0;
 		case GOBLIN_KING:
 			if (0 < numberDoneAlready(QuestKind.GOBLIN_KING))
 				/* No more */
-				return -1;
+				return 0;
 			else {
-				if (depth == UndeadDesolationGridColors.START_DEPTH - 1)
+				if (depth == 4)
 					/* 25% */
 					return 4;
-				else if (depth == UndeadDesolationGridColors.START_DEPTH)
+				else if (depth == 5)
 					/* 33% */
 					return 3;
-				else if (depth == UndeadDesolationGridColors.START_DEPTH + 1)
+				else if (depth == 6)
 					/* 50% */
 					return 2;
 				else
-					return -1;
+					return 0;
 			}
 		case GOBLIN_QUEEN:
 			if (0 < numberDoneAlready(QuestKind.GOBLIN_QUEEN))
 				/* No more */
-				return -1;
+				return 0;
 			else {
-				if (depth == UndeadDesolationGridColors.START_DEPTH - 2)
+				if (depth == 3)
 					/* 25% */
 					return 4;
-				else if (depth == UndeadDesolationGridColors.START_DEPTH - 1)
+				else if (depth == 4)
 					/* 33% */
 					return 3;
-				else if (depth == UndeadDesolationGridColors.START_DEPTH)
+				else if (depth == 5)
 					/* 50% */
 					return 2;
 				else
-					return -1;
+					return 0;
 			}
 		case ABANDONED_THRONE_ROOM:
 			Global.errLog(SquidTags.GENERATION, "Probability of " + qk + " quest should not be requested");
-			return -1;
+			return 0;
 		}
 		throw Utils.newUnmatchedISE(qk);
 	}
@@ -535,19 +521,4 @@ public class DMLevelGenerator implements LevelGenerator {
 		throw Utils.newUnmatchedISE(lkind);
 	}
 
-	private static enum ColorThemeKind {
-		GREY_CASTLE, UNDEAD_DESOLATION, MUD, LAST_LEVEL;
-
-		static ColorThemeKind of(int depth) {
-			if (depth <= GreyCastleGridColors.END_DEPTH)
-				return GREY_CASTLE;
-			else if (depth <= UndeadDesolationGridColors.END_DEPTH)
-				return UNDEAD_DESOLATION;
-			else if (depth <= MudColors.END_DEPTH)
-				return MUD;
-			else
-				return LAST_LEVEL;
-		}
-
-	}
 }
