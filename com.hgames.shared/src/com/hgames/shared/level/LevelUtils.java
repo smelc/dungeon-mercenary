@@ -133,6 +133,7 @@ public class LevelUtils {
 			if (st == null)
 				return true;
 			switch (st.kind) {
+			case HIGH_GRASS:
 			case GRASS:
 			case CHASM_NEIGHBOR:
 				return true;

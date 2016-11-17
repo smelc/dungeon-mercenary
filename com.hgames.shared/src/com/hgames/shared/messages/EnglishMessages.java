@@ -1131,8 +1131,13 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String youStepOnGrass() {
-		return "You step on short grass.";
+	public String crunchFoliage() {
+		return "Repeated walking on this square of foliage reduces it to a pulp of grass.";
+	}
+
+	@Override
+	public String youStepOnGrass(boolean high) {
+		return "You step on " + (high ? "tall" : "short") + " grass.";
 	}
 
 	@Override
@@ -1152,7 +1157,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String someoneSteppedOnGrass(int level) {
+	public String someoneSteppedOnGrass(boolean high, int level) {
 		if (level == 0)
 			return "Did someone step on this patch of grass earlier?";
 		else if (level == 1)

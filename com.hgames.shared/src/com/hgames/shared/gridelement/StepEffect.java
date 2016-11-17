@@ -6,6 +6,7 @@ import java.util.Iterator;
 import com.hgames.shared.Game;
 import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
+import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.gridelement.floor.FloorTerrain.Kind;
 import com.hgames.shared.item.IRunic;
@@ -95,7 +96,8 @@ public class StepEffect implements Serializable {
 			game.writeInInfoPanel(msgs.movingPastThisBenchIsSlow(), null);
 			return;
 		}
-		case GRASS: {
+		case GRASS:
+		case HIGH_GRASS: {
 			if (1 < ae.getLevel().depth)
 				/* Not a noob: don't spam */
 				return;
@@ -104,20 +106,31 @@ public class StepEffect implements Serializable {
 			final int i = lop.i;
 
 			final int level;
-			if (i == 0)
-				level = 0;
-			else if (1 <= i && i <= 3)
-				level = 1;
-			else if (4 <= i && i <= 6)
-				level = 2;
-			else if (7 <= i && i <= 9)
-				level = 3;
-			else
-				level = -1;
+			final boolean high = lop.kind == Kind.GRASS;
+			if (high) {
+				/* 'i' goes from 0 to 4 */
+				if (0 <= i && i < 4)
+					level = i;
+				else if (i == 4)
+					level = i - 1;
+				else
+					level = -1;
+			} else {
+				if (i == 0)
+					level = 0;
+				else if (1 <= i && i <= 3)
+					level = 1;
+				else if (4 <= i && i <= 6)
+					level = 2;
+				else if (7 <= i && i <= 9)
+					level = 3;
+				else
+					level = -1;
+			}
 			if (0 == level)
-				game.writeInInfoPanel(msgs.youStepOnGrass(), null);
+				game.writeInInfoPanel(msgs.youStepOnGrass(high), null);
 			else if (0 < level)
-				game.writeInInfoPanel(msgs.someoneSteppedOnGrass(level - 1), null);
+				game.writeInInfoPanel(msgs.someoneSteppedOnGrass(high, level - 1), null);
 			return;
 		}
 		case GRAVAS: {
@@ -148,9 +161,31 @@ public class StepEffect implements Serializable {
 	public <T> void postMove(IGame<T> game, IAnimate ae, Coord cdest) {
 		final IMapCell[][] map = level.grid.map;
 		final IMapCell sge = map[cdest.x][cdest.y];
+		final boolean player = ae.isPlayer();
 		switch (sge.getMapCellKind()) {
-		case CHASM:
 		case FLOOR:
+			final IMapCell.Floor f = (IMapCell.Floor) sge;
+			final FloorTerrain lop = f.getLiquidOrPlant();
+			if (lop != null) {
+				if (lop.kind == FloorTerrain.Kind.GRASS || lop.kind == FloorTerrain.Kind.HIGH_GRASS) {
+					/* Handle walking on grass */
+					final FloorTerrain[] all = lop.kind == FloorTerrain.Kind.GRASS ? FloorTerrain.GRASSES
+							: FloorTerrain.HIGH_GRASSES;
+					if (lop.i < all.length - 1)
+						/* Increase */
+						f.setStackTerrain(all[lop.i + 1]);
+					else if (lop.i == all.length - 1 && lop.kind == FloorTerrain.Kind.HIGH_GRASS) {
+						/* Turn high grass into grass */
+						f.setStackTerrain(FloorTerrain.GRASSES[FloorTerrain.GRASSES.length - 1]);
+						if (player) {
+							game.writeInInfoPanel(game.getGlobal().messages.crunchFoliage());
+							level.rawMap[cdest.x][cdest.y] = RawMapSymbol.HIGH_GRASS.sym;
+						}
+					}
+				}
+			}
+			break;
+		case CHASM:
 			break;
 		case WALL:
 			/* Because cannot step on a wall */
@@ -159,10 +194,6 @@ public class StepEffect implements Serializable {
 		}
 		final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 
-		/* Count stepping on grass, if any */
-		stack.stepedOn();
-
-		final boolean player = ae.isPlayer();
 		if (player) {
 			final Coord aec = ae.toCoord();
 
@@ -208,6 +239,7 @@ public class StepEffect implements Serializable {
 			case BENCH:
 			case CHASM_NEIGHBOR:
 			case GRASS:
+			case HIGH_GRASS:
 			case GRAVAS:
 			case LAVA:
 			case MUD:

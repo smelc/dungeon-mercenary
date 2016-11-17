@@ -11,6 +11,7 @@ import java.util.Set;
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
+import com.hgames.shared.color.ForestColors;
 import com.hgames.shared.color.MudColors;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
@@ -41,9 +42,6 @@ import squidpony.squidmath.RNG;
  */
 public class DMMapGenerator implements MapGenerator {
 
-	protected static final int DEFAULT_MAP_WIDTH = 60;
-	protected static final int DEFAULT_MAP_HEIGHT = 30;
-
 	protected final RNG stable;
 
 	public DMMapGenerator(RNG stable) {
@@ -52,8 +50,8 @@ public class DMMapGenerator implements MapGenerator {
 
 	@Override
 	public RawMap getRawMap(int depth) throws UnbuildableLevel {
-		final int width = DEFAULT_MAP_WIDTH;
-		final int height = DEFAULT_MAP_HEIGHT;
+		final int width = getSize(depth, true);
+		final int height = getSize(depth, false);
 		final DungeonGenerator dg = new DungeonGenerator(width, height);
 		final int wp = getWaterPercentage(depth);
 		/* nah SquidLib's generator for water sucks */
@@ -62,6 +60,7 @@ public class DMMapGenerator implements MapGenerator {
 		dg.addDoors(getDoorsPercentage(depth), true);
 		final char[][] baseMap;
 		if (4 <= depth && depth <= 7) {
+			/* Undead desolation */
 			if (Global.DEBUG)
 				Global.infoLog(SquidTags.GENERATION, "Using map generator for 4 <= depth <= 7");
 			final MixedGenerator mg = new MixedGenerator(width, height, stable);
@@ -173,6 +172,7 @@ public class DMMapGenerator implements MapGenerator {
 					/* Can spill water on */
 					continue;
 				case CHASM:
+				case HIGH_GRASS:
 				case GRASS:
 				case SHALLOW_WATER:
 				case STAIR_DOWN:
@@ -334,13 +334,13 @@ public class DMMapGenerator implements MapGenerator {
 
 	@Override
 	public int getWaterPercentage(int depth) {
-		if (Level.STARTING_DEPTH == depth)
+		if (Level.STARTING_DEPTH == depth) {
 			/*
 			 * There's always water at depth 1 to show how the rendering is so
 			 * kewwwl
 			 */
 			return 10;
-		else if (MudColors.START_DEPTH == depth) {
+		} else if (MudColors.START_DEPTH == depth) {
 			/* Always water, because it looks kewwwwl */
 			return 15;
 		} else if (Level.MAX_DEPTH == depth)
@@ -362,6 +362,11 @@ public class DMMapGenerator implements MapGenerator {
 	}
 
 	@Override
+	public int getHighGrassPercentage(int depth) {
+		return getGrassPercentage(depth);
+	}
+
+	@Override
 	public int getDoorsPercentage(int depth) {
 		int result = 50;
 		if (2 <= depth && depth <= 4)
@@ -376,6 +381,9 @@ public class DMMapGenerator implements MapGenerator {
 		if (depth == Level.STARTING_DEPTH) {
 			final int[] result = { 40 };
 			return result;
+		} else if (ForestColors.STARTING_DEPTH <= depth && depth <= ForestColors.END_DEPTH) {
+			/* No chasm in the forest */
+			return EMPTY;
 		} else {
 			if (stable.nextBoolean()) {
 				final int[] result = new int[stable.nextInt(3) + 1];
@@ -460,6 +468,13 @@ public class DMMapGenerator implements MapGenerator {
 					"Unexpected state in AMAMapGenerator#getWalledRoundRoomCarvers");
 			return 0;
 		}
+	}
+
+	static int getSize(int depth, boolean widthOrHeight) {
+		if (ForestColors.STARTING_DEPTH + 1 <= depth && depth <= ForestColors.END_DEPTH)
+			return 30;
+		else
+			return widthOrHeight ? 60 : 30;
 	}
 
 	private Coord generateStartingArch(char[][] rawMap) {

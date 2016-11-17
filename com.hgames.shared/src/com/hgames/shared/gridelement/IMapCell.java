@@ -187,6 +187,7 @@ public interface IMapCell extends Serializable {
 					case CHASM_NEIGHBOR:
 					case GRASS:
 					case GRAVAS:
+					case HIGH_GRASS:
 					case LAVA:
 					case MUD:
 					case SHALLOW_WATER:
@@ -236,11 +237,6 @@ public interface IMapCell extends Serializable {
 		public abstract void removeWalker();
 
 		public abstract void addWalker(IAnimate srcWalker);
-
-		/**
-		 * Callback done when an animate element stepped on this cell.
-		 */
-		public abstract void stepedOn();
 
 		/**
 		 * @return The element on the floor, if any. For example traps and walls
@@ -516,13 +512,6 @@ public interface IMapCell extends Serializable {
 			this.feature = null;
 		}
 
-		@Override
-		public void stepedOn() {
-			if (lop != null && lop.kind == FloorTerrain.Kind.GRASS
-					&& lop.i != FloorTerrain.GRASSES.length - 1)
-				lop = FloorTerrain.GRASSES[lop.i + 1];
-		}
-
 		public void setDoorStatus(IDoor ids) {
 			if (feature != null) {
 				/* Check there's no conflict */
@@ -664,6 +653,8 @@ public interface IMapCell extends Serializable {
 						return gc.getGravas();
 					case GRASS:
 						return gc.getGrass();
+					case HIGH_GRASS:
+						return gc.getHighGrass();
 					case DEEP_WATER:
 						return gc.getWater();
 					case TOMB:
@@ -866,11 +857,6 @@ public interface IMapCell extends Serializable {
 		@Override
 		public IGuardable getGuardable() {
 			return null;
-		}
-
-		@Override
-		public void stepedOn() {
-			/* Nothing done */
 		}
 
 		@Override

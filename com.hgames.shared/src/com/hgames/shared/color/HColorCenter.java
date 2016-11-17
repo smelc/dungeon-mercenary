@@ -355,6 +355,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					return getWhite();
 				case GRASS:
 					return levelColors.getGrass(lop.i);
+				case HIGH_GRASS:
+					return levelColors.getGrass(lop.i * 2);
 				case TOMB:
 					if (levelColors == null)
 						/* Should not happen */

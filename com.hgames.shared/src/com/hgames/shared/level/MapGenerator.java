@@ -37,6 +37,8 @@ public interface MapGenerator {
 
 	public int getGrassPercentage(int depth);
 
+	public int getHighGrassPercentage(int depth);
+
 	public int getDoorsPercentage(int depth);
 
 	/**
@@ -192,6 +194,7 @@ public interface MapGenerator {
 				case CHASM:
 				case DOOR:
 				case GRASS:
+				case HIGH_GRASS:
 				case SHALLOW_WATER:
 				case STAIR_DOWN:
 				case STAIR_UP:

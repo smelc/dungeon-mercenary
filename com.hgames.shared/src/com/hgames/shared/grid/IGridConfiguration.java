@@ -49,6 +49,8 @@ public interface IGridConfiguration extends Serializable {
 
 	public char getGrass();
 
+	public char getHighGrass();
+
 	public char getGravas();
 
 	public char getRawStair(boolean up);
@@ -73,6 +75,8 @@ public interface IGridConfiguration extends Serializable {
 		DOOR(Constants.DOOR),
 		/** The grass symbol */
 		GRASS(Constants.GRASS),
+		/** The high grass symbol */
+		HIGH_GRASS(Constants.HIGH_GRASS),
 		/** The shallow water symbol */
 		SHALLOW_WATER(Constants.SHALLOW_WATER),
 		/** The stair down symbol */
@@ -191,6 +195,11 @@ public interface IGridConfiguration extends Serializable {
 		@Override
 		public char getGravas() {
 			return Constants.GRAVAS;
+		}
+
+		@Override
+		public char getHighGrass() {
+			return Constants.HIGH_GRASS;
 		}
 
 		@Override

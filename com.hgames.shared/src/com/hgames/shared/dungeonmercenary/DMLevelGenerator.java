@@ -10,6 +10,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.DarkEternalNightColors;
+import com.hgames.shared.color.ForestColors;
 import com.hgames.shared.color.GreyCastleGridColors;
 import com.hgames.shared.color.MudColors;
 import com.hgames.shared.color.UndeadDesolationGridColors;
@@ -63,9 +64,10 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	public DMLevelGenerator(ITextMapInAssetsLoader assetLoader, RNG stable, Global g) {
 		reinit(assetLoader, stable, g);
-		// FIXME CH Change me
-		this.mastersOfficeAtDepth3 = true; // stable.nextInt(7) == 0;
-		this.goblinBridgeAtDepth5 = true; // stable.nextInt(3) == 0;
+		/* 1/4 chance */
+		this.mastersOfficeAtDepth3 = stable.nextInt(4) == 0;
+		/* 1/3 chance */
+		this.goblinBridgeAtDepth5 = stable.nextInt(3) == 0;
 	}
 
 	/**
@@ -91,7 +93,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			final ILevelBuildingInstructions instructions = getRawMap(pool, stable, depth);
 			return widthOrHeight ? instructions.getWidth() : instructions.getHeight();
 		} catch (UnbuildableLevel e) {
-			return widthOrHeight ? DMMapGenerator.DEFAULT_MAP_WIDTH : DMMapGenerator.DEFAULT_MAP_HEIGHT;
+			return DMMapGenerator.getSize(depth, widthOrHeight);
 		}
 	}
 
@@ -138,6 +140,9 @@ public class DMLevelGenerator implements LevelGenerator {
 	public ILevelColors.Builder getGridColors(int depth) {
 		if (depth <= 4)
 			return new GreyCastleGridColors();
+		/*
+		 * If you change below, change constants in UndeadDesolationGridColors
+		 */
 		else if (depth == 5)
 			return ILevelColors.Builder.mean(new UndeadDesolationGridColors(), 1, new GreyCastleGridColors(),
 					1);
@@ -146,8 +151,12 @@ public class DMLevelGenerator implements LevelGenerator {
 					1);
 		else if (depth == 7)
 			return new UndeadDesolationGridColors();
-		else if (MudColors.START_DEPTH <= depth && depth < Level.MAX_DEPTH)
+		else if (MudColors.START_DEPTH <= depth && depth <= MudColors.END_DEPTH)
 			return new MudColors();
+		else if (depth == MudColors.END_DEPTH + 1)
+			return ILevelColors.Builder.mean(new MudColors(), 1, new ForestColors(), 1);
+		else if (depth <= ForestColors.END_DEPTH)
+			return new ForestColors();
 		else if (Level.MAX_DEPTH == depth)
 			return new DarkEternalNightColors();
 		else {

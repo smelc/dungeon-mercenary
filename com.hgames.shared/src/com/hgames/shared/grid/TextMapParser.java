@@ -84,6 +84,7 @@ public class TextMapParser {
 	protected static final char DEEP_WATER = '~';
 	protected static final char GRASS = '"';
 	protected static final char GRAVAS = ';';
+	protected static final char HIGH_GRASS = 'ψ';
 
 	protected static final char DYNAMITE_BARREL = 'Ú';
 	protected static final char PARALYSIS_BARREL = 'Ų';
@@ -259,13 +260,15 @@ public class TextMapParser {
 			final RawMapSymbol rms = getSurroundingTerrainSymbolIfUniform(width, height, c, false);
 			if (rms == null)
 				continue;
-			assert rms == RawMapSymbol.GRASS;
 			assert RawMapSymbol.ofSym(acc.cmap[c.x][c.y]) == RawMapSymbol.FLOOR;
 			acc.cmap[c.x][c.y] = rms.toSym();
 		}
 	}
 
-	/** A terrain symbol, for now only {@link RawMapSymbol#GRASS} or null */
+	/**
+	 * A terrain symbol, for now only {@link RawMapSymbol#GRASS} or
+	 * {@link RawMapSymbol#HIGH_GRASS}, or null
+	 */
 	private /* @Nullable */ RawMapSymbol getSurroundingTerrainSymbolIfUniform(int width, int height, Coord c,
 			boolean allowWater) {
 		RawMapSymbol prev = null;
@@ -283,9 +286,12 @@ public class TextMapParser {
 			case STAIR_UP:
 				/* Ignore */
 				continue;
+				/* Those two can be returned */
 			case GRASS:
+			case HIGH_GRASS:
 			case FLOOR:
 				break;
+			/* Those two can be returned if 'allowWater' is true */
 			case SHALLOW_WATER:
 			case DEEP_WATER:
 				if (!allowWater)
@@ -296,7 +302,6 @@ public class TextMapParser {
 			else if (prev != rms)
 				return null;
 		}
-		assert prev == null || prev == RawMapSymbol.GRASS || prev == RawMapSymbol.FLOOR;
 		return prev == RawMapSymbol.FLOOR ? null : prev;
 	}
 

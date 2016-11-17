@@ -34,6 +34,7 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 	public static final FloorTerrain CHASM_NEIGHBOR = new FloorTerrain(Kind.CHASM_NEIGHBOR, 0);
 
 	public static final FloorTerrain[] GRASSES;
+	public static final FloorTerrain[] HIGH_GRASSES;
 
 	public static final FloorTerrain GRAVAS = new FloorTerrain(Kind.GRAVAS, 0);
 
@@ -48,6 +49,10 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 		GRASSES = new FloorTerrain[10];
 		for (int i = 0; i < GRASSES.length; i++)
 			GRASSES[i] = new FloorTerrain(Kind.GRASS, i);
+		/* Must be half the length of 'GRASSES' */
+		HIGH_GRASSES = new FloorTerrain[5];
+		for (int i = 0; i < HIGH_GRASSES.length; i++)
+			HIGH_GRASSES[i] = new FloorTerrain(Kind.HIGH_GRASS, i);
 		for (int i = 0; i < SHALLOW_WATERS.length; i++)
 			SHALLOW_WATERS[i] = new FloorTerrain(Kind.SHALLOW_WATER, i);
 		for (int i = 0; i < WATERS.length; i++)
@@ -81,6 +86,8 @@ public class FloorTerrain implements IFGColorProvider, Serializable {
 		GRASS, 
 		/** Gravas */
 		@SuppressWarnings("hiding") GRAVAS,
+		/** High grass */
+		HIGH_GRASS, 
 		/** Lava */
 		LAVA,
 		/** Lava */

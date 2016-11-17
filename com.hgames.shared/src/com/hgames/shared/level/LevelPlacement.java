@@ -108,6 +108,7 @@ public class LevelPlacement {
 			switch (rms) {
 			case FLOOR:
 			case GRASS:
+			case HIGH_GRASS:
 				rmss.add(rms);
 				continue;
 			case CHASM:
@@ -321,6 +322,7 @@ public class LevelPlacement {
 		case CHASM:
 		case DOOR:
 		case GRASS:
+		case HIGH_GRASS:
 		case SHALLOW_WATER:
 		case STAIR_DOWN:
 		case STAIR_UP:
@@ -438,6 +440,7 @@ public class LevelPlacement {
 				case TOMB:
 				case DEEP_WATER:
 					return false;
+				case HIGH_GRASS:
 				case GRASS:
 					break;
 				}
@@ -790,6 +793,7 @@ public class LevelPlacement {
 		case BENCH:
 		case CHASM_NEIGHBOR:
 		case GRASS:
+		case HIGH_GRASS:
 		case GRAVAS:
 		case MUD:
 			return true;
@@ -925,6 +929,7 @@ public class LevelPlacement {
 			return true;
 		switch (lop.kind) {
 		case GRASS:
+		case HIGH_GRASS:
 		case GRAVAS:
 			return true;
 		case BENCH:
@@ -1000,6 +1005,7 @@ public class LevelPlacement {
 				case CHASM_NEIGHBOR:
 				case GRASS:
 				case GRAVAS:
+				case HIGH_GRASS:
 				case MUD:
 					break;
 				}
@@ -1526,6 +1532,7 @@ public class LevelPlacement {
 		switch (lop.kind) {
 		case BENCH:
 		case GRASS:
+		case HIGH_GRASS:
 		case GRAVAS:
 		case CHASM_NEIGHBOR:
 		case MUD:

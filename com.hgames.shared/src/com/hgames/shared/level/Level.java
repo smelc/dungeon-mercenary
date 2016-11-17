@@ -93,7 +93,7 @@ public final class Level<T> implements Serializable {
 	 * walls (required for DijkstraMap and LOS).
 	 * </p>
 	 */
-	protected final char[][] rawMap;
+	public final char[][] rawMap;
 
 	/** The background colors in the map */
 	protected transient T[][] backgroundColors;
@@ -219,9 +219,9 @@ public final class Level<T> implements Serializable {
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
-	public static final int STARTING_DEPTH = 1;
+	public static final int STARTING_DEPTH = 9;
 
-	public static final int MAX_DEPTH = 10;
+	public static final int MAX_DEPTH = 14;
 
 	private static final int ALTAR_BG_WEIGHT = 20;
 
@@ -395,6 +395,7 @@ public final class Level<T> implements Serializable {
 				} //$FALL-THROUGH$
 				case FLOOR:
 				case GRASS:
+				case HIGH_GRASS:
 					final Coord coord = Coord.get(i, j);
 					floors.add(coord);
 					final IMapCell.Floor floor = (IMapCell.Floor) map[i][j];
@@ -1060,6 +1061,7 @@ public final class Level<T> implements Serializable {
 						case CHASM_NEIGHBOR:
 						case GRASS:
 						case GRAVAS:
+						case HIGH_GRASS:
 						case MUD:
 						case TOMB:
 							/* Not perlin affected */
@@ -1487,7 +1489,9 @@ public final class Level<T> implements Serializable {
 					result[x][y] = new IMapCell.Floor();
 					continue;
 				case GRASS:
-					result[x][y] = new IMapCell.Floor(FloorTerrain.GRASSES[0]);
+				case HIGH_GRASS:
+					result[x][y] = new IMapCell.Floor((rms == RawMapSymbol.GRASS ? FloorTerrain.GRASSES
+							: FloorTerrain.HIGH_GRASSES)[0]);
 					continue;
 				case STAIR_UP:
 				case STAIR_DOWN:

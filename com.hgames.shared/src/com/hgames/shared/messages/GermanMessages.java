@@ -663,7 +663,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String youStepOnGrass() {
+	public String youStepOnGrass(boolean high) {
+		// TODO Handle addition of 'high'
 		return "Du trittst auf kurzes Grass.";
 	}
 
@@ -673,7 +674,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String someoneSteppedOnGrass(final int level) {
+	public String someoneSteppedOnGrass(boolean high, final int level) {
+		// TODO Handle addition of 'high'
 		if (level == 0) {
 			return "Ist schon jemand auf disees Stück Grass getreten?";
 		} else if (level == 1) {

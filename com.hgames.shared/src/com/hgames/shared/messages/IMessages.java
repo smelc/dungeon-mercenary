@@ -352,7 +352,13 @@ public interface IMessages {
 	 */
 	public String aChest(boolean open);
 
-	public String youStepOnGrass();
+	public String crunchFoliage();
+
+	/**
+	 * @param high
+	 *            Whether this is high grass
+	 */
+	public String youStepOnGrass(boolean high);
 
 	public String youStepOnRubble();
 
@@ -361,13 +367,15 @@ public interface IMessages {
 	public String movingPastThisBenchIsSlow();
 
 	/**
+	 * @param high
+	 *            Whether this is high grass
 	 * @param level
 	 *            A level in-between {@code 0} (inclusive) and {@code 2}
 	 *            (inclusive). The greater the level the more the grass has been
 	 *            stepped on.
 	 * @return A message telling that the grass has been stepped on.
 	 */
-	public String someoneSteppedOnGrass(int level);
+	public String someoneSteppedOnGrass(boolean high, int level);
 
 	public IColoredString<IColor> putRunicOfOn(IRunic.RunicKind runic);
 

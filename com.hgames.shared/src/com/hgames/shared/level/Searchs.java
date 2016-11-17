@@ -86,6 +86,7 @@ public class Searchs {
 		case DOOR:
 		case FLOOR:
 		case GRASS:
+		case HIGH_GRASS:
 			return 0.1d;
 		case SHALLOW_WATER:
 			return 1d;
@@ -108,6 +109,7 @@ public class Searchs {
 		case DOOR:
 		case FLOOR:
 		case GRASS:
+		case HIGH_GRASS:
 		case SHALLOW_WATER:
 		case DEEP_WATER:
 			return 0.1d;
@@ -126,6 +128,7 @@ public class Searchs {
 		case DOOR:
 		case FLOOR:
 		case GRASS:
+		case HIGH_GRASS:
 		case SHALLOW_WATER:
 		case STAIR_DOWN:
 		case STAIR_UP:
@@ -144,6 +147,7 @@ public class Searchs {
 		case DOOR:
 		case FLOOR:
 		case GRASS:
+		case HIGH_GRASS:
 		case SHALLOW_WATER:
 			/* Passable */
 			return DijkstraMap.FLOOR;
@@ -164,6 +168,7 @@ public class Searchs {
 		case DOOR:
 		case FLOOR:
 		case GRASS:
+		case HIGH_GRASS:
 		case SHALLOW_WATER:
 		case DEEP_WATER:
 			/* Passable */
@@ -183,6 +188,7 @@ public class Searchs {
 		case DOOR:
 		case FLOOR:
 		case GRASS:
+		case HIGH_GRASS:
 		case SHALLOW_WATER:
 		case STAIR_DOWN:
 		case STAIR_UP:
@@ -209,11 +215,12 @@ public class Searchs {
 					map[x][y] = -1;
 					continue;
 				}
-	
+
 				switch (rms) {
 				case DOOR:
 				case FLOOR:
 				case GRASS:
+				case HIGH_GRASS:
 				case SHALLOW_WATER:
 					map[x][y] = 0.0;
 					continue;
