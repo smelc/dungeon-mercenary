@@ -150,13 +150,6 @@ class CanGo {
 				mblocker = mb;
 				return;
 			case CHASM:
-				/* rhs: consider destination as blocking even if flag is set */
-				if (!ignoreChasmBlockersExceptTheDestination || done == distance - 1) {
-					blocker = sge;
-					mblocker = mb;
-					return;
-				}
-				//$FALL-THROUGH$
 			case NONE:
 				if (d.isDiagonal()) {
 					final Direction diagBlocker = level.grid.isDiagonalMoveStaticallyPossible(dest.x, dest.y,
@@ -167,6 +160,13 @@ class CanGo {
 						blocker = level.grid.map[cblocker.x][cblocker.y];
 						break loop;
 					}
+				}
+				/* rhs: consider destination as blocking even if flag is set */
+				if (mb == MoveBlocker.CHASM
+						&& (!ignoreChasmBlockersExceptTheDestination || done == distance - 1)) {
+					blocker = sge;
+					mblocker = mb;
+					return;
 				}
 				/* No blocker: continue loop */
 				dest = next;
