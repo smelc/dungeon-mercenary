@@ -34,9 +34,16 @@ public class MudColors extends ILevelColors.Builder {
 		deepWatersBG.add(buildOpaque(107, 212, 210));
 
 		deepWatersFG.clear();
-		deepWatersFG.addAll(deepWatersBG);
+		deepWatersFG.add(buildOpaque(112, 255, 255));
+		deepWatersFG.add(buildOpaque(52, 220, 255));
+		deepWatersFG.add(buildOpaque(67, 253, 255));
+		deepWatersFG.add(buildOpaque(107, 212, 255));
 
 		torches = buildOpaque(220, 121, 0);
 	}
 
+	@Override
+	protected int getShallowWaterLighter() {
+		return super.getShallowWaterLighter() / 3;
+	}
 }

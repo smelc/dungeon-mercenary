@@ -12,12 +12,12 @@ public class ForestColors extends ILevelColors.Builder {
 
 	public ForestColors() {
 		/* Walls foreground */
-		// forest-trial-3
-		addWallFG(buildOpaque(93, 69, 43));
+		// forest-trial-4
+		addWallFG(buildOpaque(121, 145, 44));
 		/* Walls backgrounds */
 		addWallBG(buildOpaque(54, 58, 11));
 		/* Empty cells background */
-		addEmpty(buildOpaque(115, 126, 20));
+		addEmpty(buildOpaque(110, 174, 25));
 
 		// /* Walls foreground */
 		// // forest-trial-2

@@ -387,15 +387,20 @@ public interface ILevelColors<C> {
 
 			final int bound = source.size();
 			final List<IColor> result = new ArrayList<IColor>(bound);
+			final int lighter = getShallowWaterLighter();
 			for (int i = 0; i < bound; ++i) {
 				final IColor src = source.get(i);
-				result.add(IColor.Impl.whiteify(src, 50));
+				result.add(IColor.Impl.whiteify(src, lighter));
 			}
 			return result;
 		}
 
 		public IColor getChasmNeighborBG() {
 			return empty.get(0);
+		}
+
+		protected int getShallowWaterLighter() {
+			return 50;
 		}
 
 		protected IColor buildOpaque(int r, int g, int b) {
