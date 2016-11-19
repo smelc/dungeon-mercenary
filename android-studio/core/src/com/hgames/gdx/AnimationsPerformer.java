@@ -238,15 +238,20 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final IAnimation.Slide slide = (IAnimation.Slide) todo;
 			final Coord vpStart = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.start));
 			final Coord vpEnd = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.end));
-			game.mapFGPanel.slide(vpStart.x, vpStart.y, String.valueOf(slide.sym), cc.get(slide.color),
-					vpEnd.x, vpEnd.y, clampDuration(slide.getDuration()), todo.getPost());
+			final Color color = cc.get(slide.color);
+			final float clampedDuration = clampDuration(slide.getDuration());
+			final char sym = slide.sym;
+			if (slide.createLight) {
+				game.addProjectileAnimation(delay, vpStart, sym, vpEnd, color, clampedDuration, true,
+						todo.getPost());
+			} else
+				game.mapFGPanel.slide(vpStart.x, vpStart.y, String.valueOf(sym), color, vpEnd.x, vpEnd.y,
+						clampedDuration, todo.getPost());
 			return;
 		}
 		case TINT: {
 			final IAnimation.Tint t = (IAnimation.Tint) todo;
 			application = new IAOE.ExplosionAOE(t.target, Direction.NONE, 1).effect();
-			if (todo.filterWalls())
-				filterWalls(level, application);
 			tinter = cc.get(t.tint);
 			break;
 		}
@@ -260,8 +265,9 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			 */
 			return;
 
-		if (todo.filterWalls())
-			filterWalls(level, application);
+		final Boolean fw = todo.filterWalls();
+		if (fw == null || fw)
+			handleWalls(level, application, fw != null);
 
 		/* Because we mute it below */
 		tinter = tinter == null ? null : tinter.cpy();
@@ -337,8 +343,10 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	/**
 	 * @param application
 	 *            A mutable collection.
+	 * @param filterOrKeepOnly
+	 *            If true, filter walls out; if false keep only walls.
 	 */
-	private void filterWalls(Level<?> level, Collection<CoordNDouble> application) {
+	private void handleWalls(Level<?> level, Collection<CoordNDouble> application, boolean filterOrKeepOnly) {
 		if (level == null)
 			return;
 		final IMapCell[][] map = level.grid.map;
@@ -349,9 +357,12 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			switch (mc.getMapCellKind()) {
 			case CHASM:
 			case FLOOR:
+				if (!filterOrKeepOnly)
+					it.remove();
 				continue;
 			case WALL:
-				it.remove();
+				if (filterOrKeepOnly)
+					it.remove();
 				continue;
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);

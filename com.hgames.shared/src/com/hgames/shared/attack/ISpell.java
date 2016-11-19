@@ -130,6 +130,10 @@ public interface ISpell extends Serializable {
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
+
+		public static int getFireboltDamage() {
+			return 10;
+		}
 	}
 
 	/**

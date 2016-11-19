@@ -217,8 +217,10 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 		public static boolean allLiving(Collection<? extends IAnimate> aes) {
 			for (IAnimate ae : aes) {
-				if (ae.isDead())
+				if (ae.isDead()) {
+					Global.errLog(Tags.GAME, ae + " is unexpectedly dead");
 					return false;
+				}
 			}
 			return true;
 		}

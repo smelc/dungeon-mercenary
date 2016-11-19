@@ -1380,26 +1380,38 @@ public final class Level<T> implements Serializable {
 		if (bl == null)
 			return null;
 		else {
-			if (c.x < bl.x)
+			final int clampedX;
+			final int clampedY;
+			if (c.x < bl.x) {
 				/* Outside the viewport: too much to the left */
-				return null;
-			if (bl.y < c.y)
+				clampedX = bl.x;
+			} else
+				clampedX = c.x;
+			if (bl.y < c.y) {
 				/* Outside the viewport: too much to the bottom */
-				return null;
+				clampedY = bl.y;
+			} else
+				clampedY = c.y;
 			final int hcells = szm.getVisibleHorizontalCellsOfMap(width);
 			final int vcells = szm.getVisibleVerticalCellsOfMap(height);
-			final int xdiff = c.x - bl.x;
+			final int xdiff = clampedX - bl.x;
 			assert 0 <= xdiff;
-			if (hcells < xdiff)
+			if (hcells < xdiff) {
+				assert false;
 				/* Outside the viewport: too much to the right */
 				return null;
-			final int ydiff = bl.y - c.y;
-			if (ydiff < 0)
+			}
+			final int ydiff = bl.y - clampedY;
+			if (ydiff < 0) {
+				assert false;
 				/* Outside the viewport: too low */
 				return null;
-			if (vcells < ydiff)
+			}
+			if (vcells < ydiff) {
+				assert false;
 				/* Outside the viewport: too high */
 				return null;
+			}
 			final Coord mbl = szm.getMapPixelsBottomLeft(width, height);
 			return Coord.get((xdiff * szm.cellPixelsWidth) + mbl.x,
 					((ydiff * szm.cellPixelsHeight) + mbl.y) - szm.cellPixelsHeight);

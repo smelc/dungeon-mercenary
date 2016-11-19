@@ -1208,6 +1208,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String yourSkinBurnsAsYourHitByAFirebolt() {
+		return "Your skin burns as you are hit by a firebolt!";
+	}
+
+	@Override
 	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */IWeapon w, IAnimate attacked,
 			boolean kill) {
 		final StringBuilder result = new StringBuilder();

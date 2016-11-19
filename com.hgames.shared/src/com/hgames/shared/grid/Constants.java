@@ -70,6 +70,8 @@ public class Constants {
 	/** As in SquidLib. */
 	public static final char SHALLOW_WATER = ',';
 
+	public static final char SHIELD = '●';
+
 	public static final char SQUIDLIB_ADDITIONAL_DOOR = '/';
 
 	public static final char STAIR_UP = '<';

@@ -39,9 +39,9 @@ public interface IAnimation {
 	public void setPost(Runnable r);
 
 	/**
-	 * @return Whether the performer of this animation should filter walls.
+	 * @return If true, filter walls; if false not; if null only consider walls.
 	 */
-	public boolean filterWalls();
+	public Boolean filterWalls();
 
 	/**
 	 * @author smelC
@@ -71,7 +71,8 @@ public interface IAnimation {
 		protected final Level<?> level;
 		protected final AnimationKind kind;
 		protected final float duration;
-		protected final boolean filterWalls;
+		/* If true, filter walls; if false not; if null only consider walls */
+		protected final Boolean filterWalls;
 		protected Runnable post;
 
 		/**
@@ -82,8 +83,10 @@ public interface IAnimation {
 		 *            Can be negative to indicate that a default value must be
 		 *            used.
 		 * @param filterWalls
+		 *            If true, filter walls; if false not; if null only consider
+		 *            walls
 		 */
-		public Skeleton(Level<?> level, AnimationKind kind, float duration, boolean filterWalls) {
+		public Skeleton(Level<?> level, AnimationKind kind, float duration, Boolean filterWalls) {
 			this.level = level;
 			this.kind = kind;
 			this.duration = duration;
@@ -107,7 +110,7 @@ public interface IAnimation {
 		}
 
 		@Override
-		public boolean filterWalls() {
+		public Boolean filterWalls() {
 			return filterWalls;
 		}
 
@@ -304,8 +307,11 @@ public interface IAnimation {
 		 * @param duration
 		 *            Can be negative to indicate that a default value must be
 		 *            used.
+		 * @param filterWalls
+		 *            If true, filter walls; if false not; if null only consider
+		 *            walls
 		 */
-		public Tint(Level<?> level, float duration, Coord target, IColor tint, boolean filterWalls) {
+		public Tint(Level<?> level, float duration, Coord target, IColor tint, Boolean filterWalls) {
 			super(level, AnimationKind.TINT, duration, filterWalls);
 			this.target = target;
 			this.tint = tint;
@@ -449,19 +455,26 @@ public interface IAnimation {
 		public final IColor color;
 		public final Coord end;
 
+		/** Whether 'sym' create lights while moving */
+		public final boolean createLight;
+
 		/**
 		 * @param level
 		 *            The level where the animation takes place.
+		 * @param createLight
+		 *            Whether the symbol creates light while moving
 		 * @param duration
 		 *            Can be negative to indicate that a default value must be
 		 *            used.
 		 */
-		public Slide(Level<?> level, Coord start, char sym, IColor color, Coord end, float duration) {
+		public Slide(Level<?> level, Coord start, char sym, IColor color, Coord end, boolean createLight,
+				float duration) {
 			super(level, AnimationKind.SLIDE, duration, false);
 			this.start = start;
 			this.sym = sym;
 			this.color = color;
 			this.end = end;
+			this.createLight = createLight;
 		}
 
 	}

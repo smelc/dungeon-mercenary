@@ -392,6 +392,8 @@ public interface IMessages {
 
 	public String yourItemRusts(Item item);
 
+	public String yourSkinBurnsAsYourHitByAFirebolt();
+
 	public String yourTeammateLikesThisCaress();
 
 	public String youPickup(Item item);

@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.Set;
 
 import com.hgames.shared.Global;
@@ -402,6 +403,9 @@ public final class Grid implements Serializable {
 		return calculateLOS(!start.isPlayer(), start.getX(), start.getY(), target.x, target.y);
 	}
 
+	/** The last {@link LOS} used, to be able to retrieve its path */
+	private transient LOS lastLOS;
+
 	/**
 	 * @param monster
 	 *            Whether {@code (startx, starty)} is a monster.
@@ -417,7 +421,16 @@ public final class Grid implements Serializable {
 					true);
 			return monster ? false : true;
 		}
-		return new LOS().isReachable(resistanceMap, startx, starty, targetx, targety);
+		lastLOS = new LOS();
+		return lastLOS.isReachable(resistanceMap, startx, starty, targetx, targety);
+	}
+
+	/**
+	 * @return The last LOS calculated. Beware that this is a reference to
+	 *         {@link LOS}'s internal state. Or null if unavailable.
+	 */
+	public /* @Nullable */ LinkedList<Coord> getLastLOS() {
+		return lastLOS == null ? null : lastLOS.getLastPath();
 	}
 
 	/**
@@ -462,13 +475,16 @@ public final class Grid implements Serializable {
 	}
 
 	/**
+	 * @param config
+	 *            The configuration to use, or null for none.
 	 * @param nbTorches
 	 *            The number of torches that lit {@code nbTorches}. 0 if
 	 *            unavailable.
 	 */
-	static double computeLightResistance(IGridConfiguration config, IMapCell mc, int nbTorches) {
+	public static double computeLightResistance(/* @Nullable */ IGridConfiguration config, IMapCell mc,
+			int nbTorches) {
 		/* This calculation is a key part of the vision of players. */
-		double base = config.getDefaultLightResistance() - (nbTorches * 0.3);
+		double base = (config == null ? 0 : config.getDefaultLightResistance()) - (nbTorches * 0.3);
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 			return Math.max(0, base);
@@ -479,6 +495,7 @@ public final class Grid implements Serializable {
 				if (f.hasAttribute(fa)) {
 					switch (fa) {
 					case BARREL:
+						/* Use for beam-passness */
 						result += 0.5;
 						continue;
 					case DOOR:

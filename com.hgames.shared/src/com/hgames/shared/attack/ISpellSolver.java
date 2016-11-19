@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
@@ -22,6 +23,8 @@ import com.hgames.shared.attack.LightningSolver.LightningTrigger;
 import com.hgames.shared.attack.SpellBook.WizardLevel;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.grid.Constants;
+import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.BarrelAboutToBlow;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IAnimate.Attributes;
@@ -122,11 +125,30 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			case RAISE_SKELETON:
 				return solveRaiseSkeleton();
 			case FIREBOLT:
-				// chooseTargetForOffensiveSpell(sk,
-				// spell.getRadius(wizardLevel));
-				// /* FIXME CH */;
-				// throw Utils.newImplementMeISE();
-				return false;
+				final IAnimate target = chooseTargetForOffensiveSpell(sk, spell.getRadius(wizardLevel));
+				if (target == null)
+					return false;
+				final IColor offensiveColor = wizardLevel.toOffensiveColor();
+				final IAnimation a = new IAnimation.Slide(level, attacker.toCoord(), Constants.SHIELD,
+						offensiveColor, target.toCoord(), true, -1);
+				a.setPost(new MustRunnable() {
+					@Override
+					protected void run0() {
+						if (attacked.isPlayer())
+							game.writeInInfoPanel(
+									game.getGlobal().messages.yourSkinBurnsAsYourHitByAFirebolt(),
+									game.getColorCenter().get(offensiveColor));
+						attacked.setHealth(attacked.getHealth()
+								- (SpellKind.getFireboltDamage() + wizardLevel.getDamageModifier()));
+						if (attacked.isDead()) {
+							final Level<?> l = attacked.getLevel();
+							if (l != null)
+								l.remove(attacked, true, null, false);
+						}
+					}
+				});
+				addAnimation(a);
+				return true;
 			case SLOWNESS:
 				final TemporaryEffectKind tek = TemporaryEffectKind.SLOWNESS;
 				final IColor c = tek.toColor(1);
@@ -739,9 +761,56 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		private int priorityAsTargetForOffensiveSpell(SpellKind spell, IAnimate candidate) {
 			final Coord ac = attacker.toCoord();
 			final Coord cc = candidate.toCoord();
-			if (spell.needLOS() && !level.grid.calculateLOS(!attacker.isPlayer(), ac.x, ac.y, cc.x, cc.y))
-				/* Unacceptable */
-				return -1;
+			if (spell.needLOS()) {
+				final boolean hasLOS = level.grid.calculateLOS(!attacker.isPlayer(), ac.x, ac.y, cc.x, cc.y);
+				if (!hasLOS) {
+					/* Unacceptable */
+					return -1;
+				}
+				final LinkedList<Coord> lastLOS = level.grid.getLastLOS();
+				if (lastLOS == null) {
+					Global.errLog(Tags.GAME, "It seemed I had an LOS, but given path is null");
+					return -1;
+				}
+				final Iterator<Coord> it = lastLOS.iterator();
+				if (!it.hasNext()) {
+					Global.errLog(Tags.GAME, "It seemed I had an LOS, but given path is empty");
+					return -1;
+				}
+				final Coord first = it.next();
+				assert ac.equals(first);
+				while (it.hasNext()) {
+					final Coord next = it.next();
+					if (!it.hasNext()) {
+						if (!cc.equals(next)) {
+							Global.errLog(Tags.GAME,
+									"It seemed I had an LOS, but given path doesn't end at target");
+							return -1;
+						} else
+							/* We're done checking */
+							break;
+					}
+					if (!DungeonUtility.inLevel(level.grid.map, next)) {
+						Global.errLog(Tags.GAME, "valid LOS returns an OOB coord");
+						return -1;
+					}
+					final IMapCell mc = level.grid.map[next.x][next.y];
+					switch (mc.getMapCellKind()) {
+					case CHASM:
+					case FLOOR:
+						final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+						if (cof.getWalker() != null)
+							return -1;
+						if (blocksBeam(mc))
+							return -1;
+						continue;
+					case WALL:
+						Global.errLog(Tags.GAME, "valid LOS path includes a wall");
+						return -1;
+					}
+					throw Utils.newUnmatchedMapCellKind(mc);
+				}
+			}
 			return (int) Math.floor(ac.distance(cc));
 		}
 
@@ -777,6 +846,10 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 					return true;
 			}
 			return false;
+		}
+
+		private boolean blocksBeam(IMapCell mc) {
+			return 0.5 < Grid.computeLightResistance(level.grid.config, mc, 0);
 		}
 
 		private /* @Nullable */ BarrelKind getBarrelKind(IMapCell sge) {

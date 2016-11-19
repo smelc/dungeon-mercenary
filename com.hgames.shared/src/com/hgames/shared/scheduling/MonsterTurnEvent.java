@@ -419,7 +419,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		final Set<Coord> impassable = new HashSet<Coord>(enemies.size() + allies.size());
 		impassable.addAll(enemies);
 		impassable.addAll(allies);
-		final List<Coord> path = dijkstraMap.findFleePathLarge(1, 6, 1.2, impassable, allies,
+		final List<Coord> path = dijkstraMap.findFleePathLarge(1, 8, 1.2, impassable, allies,
 				animate.toCoord(), fearSource);
 		return path;
 	}
@@ -626,6 +626,14 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 
 	void castTeleportation() {
 		unschedule = true;
+	}
+
+	Direction findFleeDirection(IAnimate fledFrom) {
+		if (fledFrom == null)
+			/* Should not happen */
+			return Direction.NONE;
+		else
+			return Direction.toGoTo(fledFrom.toCoord(), animate.toCoord());
 	}
 
 	/**

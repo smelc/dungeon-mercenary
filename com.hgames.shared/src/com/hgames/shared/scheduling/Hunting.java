@@ -28,6 +28,7 @@ import com.hgames.shared.pool.HPool;
 import com.hgames.shared.scheduling.MonsterTurnEvent.TargetAndDistance;
 import com.hgames.shared.team.Team;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 
@@ -167,7 +168,21 @@ public class Hunting {
 				if (teleport(mte, hunted))
 					return false;
 
-				path = MonsterTurnEvent.findFleePath(monster, target);
+				final List<Coord> tentative = MonsterTurnEvent.findFleePath(monster, target);
+				if (tentative == null || tentative.isEmpty()) {
+					/* Try to recover */
+					final Direction dir = mte.findFleeDirection(hunted);
+					final Coord dest = mpos.translate(dir);
+					if (dir == Direction.NONE || !mte.canBeOn(dest.x, dest.y, true, true)) {
+						/* Fail nevertheless */
+						path = tentative;
+					} else {
+						/* Successful recovery */
+						path = new LinkedList<Coord>();
+						path.add(dest);
+					}
+				} else
+					path = tentative;
 			}
 		} else {
 			final double distance = mpos.distance(target);

@@ -6,6 +6,7 @@ import java.util.EnumMap;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell.SpellKind;
+import com.hgames.shared.color.IColor;
 
 /**
  * A collection of spells, for some {@link WizardLevel}.
@@ -32,7 +33,7 @@ public class SpellBook implements Serializable {
 
 	public static SpellBook createKoboldWizardSpellBook() {
 		final SpellBook result = new SpellBook(WizardLevel.NOOB);
-//		result.addSpell(new ISpell.Impl(SpellKind.FIREBOLT));
+		result.addSpell(new ISpell.Impl(SpellKind.FIREBOLT));
 		result.addSpell(new ISpell.Impl(SpellKind.TELEPORTATION));
 		result.addSpell(new ISpell.Impl(SpellKind.SLOWNESS));
 		return result;
@@ -122,6 +123,33 @@ public class SpellBook implements Serializable {
 			case NOOB:
 			case NORMAL:
 				return 0;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getDamageModifier() {
+			switch (this) {
+			case MASTER:
+				return 10;
+			case NOOB:
+				return 0;
+			case NORMAL:
+				return 5;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public IColor toOffensiveColor() {
+			switch (this) {
+			case MASTER:
+				/* Red */
+				return new IColor.Impl(238, 25, 60);
+			case NORMAL:
+				/* Orange */
+				return new IColor.Impl(238, 126, 25);
+			case NOOB:
+				/* Yellow */
+				return new IColor.Impl(238, 213, 25);
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

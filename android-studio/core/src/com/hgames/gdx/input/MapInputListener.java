@@ -51,8 +51,9 @@ public class MapInputListener extends InputListener {
 			/* Cannot do anything */
 			return;
 
-		final int x = xToSquidMapCell(current, fx);
-		final int y = yToSquidMapCell(current, fy);
+		final SizeManager szm = game.getSizeManager();
+		final int x = xToSquidMapCell(szm, current, fx);
+		final int y = yToSquidMapCell(szm, current, fy);
 		/*
 		 * Both x and y can be negative when this is called from the info or
 		 * status panel.
@@ -123,8 +124,10 @@ public class MapInputListener extends InputListener {
 		if (!canTranslateXorY(current))
 			return false;
 
-		final int x = xToSquidMapCell(current, fx);
-		final int y = yToSquidMapCell(current, fy);
+		final SizeManager szm = game.getSizeManager();
+
+		final int x = xToSquidMapCell(szm, current, fx);
+		final int y = yToSquidMapCell(szm, current, fy);
 
 		if (!current.grid.isInGrid(x, y))
 			/* Should not happen, but hey */
@@ -177,18 +180,17 @@ public class MapInputListener extends InputListener {
 		/* Nothing done for now */
 	}
 
-	private int xToSquidMapCell(Level<?> current, float x) {
+	public static int xToSquidMapCell(SizeManager szm, Level<?> current, float x) {
 		assert canTranslateXorY(current);
-		final float gdxx = xToGdxMapCell(x);
+		final float gdxx = xToGdxMapCell(szm, x);
 		final Coord lbt = current.getLastBotLeftCellMapDrawn();
 		assert lbt != null;
 		return MathUtils.floor(lbt.x + gdxx);
 	}
 
-	private int yToSquidMapCell(Level<?> current, float y) {
+	public static int yToSquidMapCell(SizeManager szm, Level<?> current, float y) {
 		assert canTranslateXorY(current);
-		final float gdxy = yToGdxMapCell(y);
-		final SizeManager szm = game.getSizeManager();
+		final float gdxy = yToGdxMapCell(szm, y);
 		final int vvcm = szm.getVisibleVerticalCellsOfMap(current.height);
 		final int up = MathUtils.floor(gdxy);
 		/*
@@ -198,17 +200,15 @@ public class MapInputListener extends InputListener {
 		return vvcm - up - 1;
 	}
 
-	private float xToGdxMapCell(float x) {
-		final SizeManager szm = game.getSizeManager();
+	public static float xToGdxMapCell(SizeManager szm, float x) {
 		return x / szm.cellPixelsWidth;
 	}
 
-	private float yToGdxMapCell(float y) {
-		final SizeManager szm = game.getSizeManager();
+	public static float yToGdxMapCell(SizeManager szm, float y) {
 		return y / szm.cellPixelsHeight;
 	}
 
-	private static boolean canTranslateXorY(Level<?> current) {
+	public static boolean canTranslateXorY(Level<?> current) {
 		return current != null && current.getLastBotLeftCellMapDrawn() != null;
 	}
 

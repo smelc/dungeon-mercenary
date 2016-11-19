@@ -1,7 +1,9 @@
 package com.hgames.gdx;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Queue;
+import java.util.Set;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
@@ -43,7 +45,9 @@ import com.hgames.shared.ThrowMode;
 import com.hgames.shared.TryMoveResult;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.highscores.HighScore;
@@ -990,7 +994,7 @@ public final class GDXGame extends Game<Color> {
 
 		final Coord gdxDst = current.absoluteToGdxViewPort(sizeManager, dst);
 		if (gdxDst == null)
-			/* Outside the screen */
+			/* Unavailable */
 			return;
 
 		/*
@@ -1017,6 +1021,106 @@ public final class GDXGame extends Game<Color> {
 
 		addInventoryPanelMoveAnimation(null, mapFowPanel, item, gdxSrc.x, gdxSrc.y, dstx, dsty, true,
 				current);
+	}
+
+	/**
+	 * @param src
+	 *            A level-wise coordinate
+	 * @param sym
+	 * @param dest
+	 *            A level-wise coordinate
+	 * @param color
+	 * @param duration
+	 */
+	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final Color color,
+			float duration, boolean destIsMapViewPortDependent, Runnable post) {
+		final Level<Color> current = getCurrentLevel();
+		if (current == null || mapBGPanel == null)
+			/* Should not happen */
+			return;
+
+		final TextCellFactory tcf = getAlreadyAllocatedTCF();
+		if (tcf == null)
+			return;
+
+		final Coord gdxSrc = current.absoluteToGdxViewPort(sizeManager, src);
+		if (gdxSrc == null) {
+			assert false;
+			return;
+		}
+		final Coord gdxDst = current.absoluteToGdxViewPort(sizeManager, dest);
+		if (gdxDst == null) {
+			assert false;
+			return;
+		}
+
+		/*
+		 * Because we add the actor to mapBGPanel, we need to take into account
+		 * its position; as the actor will be drawn w.r.t. its position. But
+		 * mapBGPanel doesn't know its screen-position, its enclosing Group
+		 * does:
+		 */
+		float srcx = gdxSrc.x - getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
+		float srcy = gdxSrc.y - getPosition(UIElement.MAP, false) + sizeManager.cellPixelsHeight / 4;
+
+		float dstx = gdxDst.x - getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
+		float dsty = gdxDst.y - getPosition(UIElement.MAP, false) + sizeManager.cellPixelsHeight / 4;
+
+		final String str = String.valueOf(sym);
+		final Actor a = tcf.makeActor(str, color);
+
+		a.setPosition(srcx, srcy);
+		mapBGPanel.addActor(a);
+		final IColor ic = colorCenter.toIColor(color);
+		final IColor tint = new IColor.Impl(ic.getRed(), ic.getGreen(), ic.getBlue(), 50);
+		final MoveToAction moveTo = new MoveToAction() {
+
+			private final Set<Coord> lit = new HashSet<Coord>();
+
+			@Override
+			protected void update(float percent) {
+				super.update(percent);
+
+				/* Those are pixels */
+				final Coord gdxCenter = Coord.get(MathUtils.round(target.getX()),
+						MathUtils.round(target.getY()));
+				if (!MapInputListener.canTranslateXorY(current))
+					return;
+				/* Translate to squid cells */
+				final Coord cellCenter = Coord.get(
+						MapInputListener.xToSquidMapCell(sizeManager, current, gdxCenter.x),
+						MapInputListener.yToSquidMapCell(sizeManager, current, gdxCenter.y));
+
+				for (Direction dir : Direction.OUTWARDS) {
+					final Coord around = cellCenter.translate(dir);
+					if (lit.add(around)) {
+						/* Cell wasn't lit yet */
+						addAnimation(new IAnimation.Tint(current, 0.2f, around, tint, null));
+					}
+				}
+			}
+		};
+		moveTo.setPosition(dstx, dsty);
+		moveTo.setDuration(duration);
+		final Action recall = animationsPerformer.addGdxAnimatedActor(a,
+				destIsMapViewPortDependent ? moveTo : null);
+		final Action[] sequence = new Action[3 + (0 < delay ? 1 : 0) + (post == null ? 0 : 1)];
+		int i = 0;
+		if (0 < delay)
+			sequence[i++] = Actions.delay(delay);
+		sequence[i++] = moveTo;
+		if (post != null)
+			sequence[i++] = Actions.run(post);
+		sequence[i++] = Actions.run(new Runnable() {
+			@Override
+			public void run() {
+				mapBGPanel.removeActor(a);
+				/* So that the actor disappears */
+				requestRendering();
+			}
+		});
+		sequence[i++] = recall;
+		a.addAction(Actions.sequence(sequence));
 	}
 
 	private void addInventoryPanelMoveAnimation(final /* @Nullable */ Stage toAddTo,
@@ -1047,7 +1151,7 @@ public final class GDXGame extends Game<Color> {
 				inventoryPanel.removePhantom();
 				if (phantomHolder != null) {
 					phantomHolder.phantom = null;
-					/* So that the phantom reappers */
+					/* So that the phantom reappears */
 					putMapsForPlayers(true);
 				}
 				super.end();
@@ -1060,7 +1164,6 @@ public final class GDXGame extends Game<Color> {
 		final Action recall = animationsPerformer.addGdxAnimatedActor(a,
 				destIsMapViewPortDependent ? moveTo : null);
 		a.addAction(Actions.sequence(moveTo, recall));
-
 	}
 
 	private void putMarginsWithinStage() {
