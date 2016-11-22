@@ -225,7 +225,6 @@ public final class GDXGame extends Game<Color> {
 			/* Do animations */
 			animationsPerformer.perform(pendingAnimations);
 			pendingAnimations.clear();
-			return;
 		}
 
 		if (hasActiveAnimations()) {
@@ -1070,7 +1069,8 @@ public final class GDXGame extends Game<Color> {
 		final Actor a = tcf.makeActor(str, color);
 
 		a.setPosition(srcx, srcy);
-		mapBGPanel.addActor(a);
+		final SquidPanel spTarget = mapBGPanel;
+		spTarget.addActor(a);
 		final IColor ic = colorCenter.toIColor(color);
 		final IColor tint = new IColor.Impl(ic.getRed(), ic.getGreen(), ic.getBlue(), 50);
 		final MoveToAction moveTo = new MoveToAction() {
@@ -1086,6 +1086,7 @@ public final class GDXGame extends Game<Color> {
 						MathUtils.round(target.getY()));
 				if (!MapInputListener.canTranslateXorY(current))
 					return;
+
 				/* Translate to squid cells */
 				final Coord cellCenter = Coord.get(
 						MapInputListener.xToSquidMapCell(sizeManager, current, gdxCenter.x),
@@ -1106,19 +1107,23 @@ public final class GDXGame extends Game<Color> {
 				destIsMapViewPortDependent ? moveTo : null);
 		final Action[] sequence = new Action[3 + (0 < delay ? 1 : 0) + (post == null ? 0 : 1)];
 		int i = 0;
+		locked |= true;
 		if (0 < delay)
 			sequence[i++] = Actions.delay(delay);
 		sequence[i++] = moveTo;
 		if (post != null)
 			sequence[i++] = Actions.run(post);
-		sequence[i++] = Actions.run(new Runnable() {
+		final MustRunnable mr = new MustRunnable() {
 			@Override
-			public void run() {
-				mapBGPanel.removeActor(a);
+			protected void run0() {
+				spTarget.removeActor(a);
 				/* So that the actor disappears */
 				requestRendering();
+				locked = false;
 			}
-		});
+		};
+		animationsPerformer.addMustRun(mr);
+		sequence[i++] = Actions.run(mr);
 		sequence[i++] = recall;
 		a.addAction(Actions.sequence(sequence));
 	}

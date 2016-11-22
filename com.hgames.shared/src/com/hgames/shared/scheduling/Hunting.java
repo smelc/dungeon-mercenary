@@ -187,12 +187,18 @@ public class Hunting {
 		} else {
 			final double distance = mpos.distance(target);
 			final boolean mostlyContactFighter = monster.isMostlyContactFighter();
-			if ((int) Math.ceil(distance) <= preferredDistance
-					&& mte.attackAtDistance(mte.game.getStableRNG(), hunted)) {
+			final int actualDistance = (int) Math.ceil(distance);
+			final boolean atOrBelowPreferredDistance = actualDistance <= preferredDistance;
+			if (atOrBelowPreferredDistance && mte.attackAtDistance(mte.game.getStableRNG(), hunted)) {
 				/* At a correct distance and could attack */
 				return false;
-			} else if (!mostlyContactFighter) {
-				/* Too close and not a contact fighter. Let's flee. */
+			}
+
+			if (!mostlyContactFighter && atOrBelowPreferredDistance) {
+				/*
+				 * Too close, could not attack, and not a contact fighter. Let's
+				 * flee.
+				 */
 
 				if (teleport(mte, hunted))
 					return false;
@@ -200,7 +206,7 @@ public class Hunting {
 				path = MonsterTurnEvent.findFleePath(monster, target);
 			} else {
 				/*
-				 * Too far or at distance but could not attack and a contact
+				 * Too far or at distance but could not attack, or a contact
 				 * fighter, let's find an attack path. We do not use a previous
 				 * result, since the target can move.
 				 */
