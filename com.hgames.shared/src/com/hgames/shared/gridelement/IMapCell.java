@@ -18,7 +18,6 @@ import com.hgames.shared.color.FireColorProvider;
 import com.hgames.shared.color.IBloodSpatterColorProvider;
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.shared.gridelement.floor.AnimateOrItemOrTrap.AITKind;
 import com.hgames.shared.gridelement.floor.BarrelOnFloor;
@@ -43,12 +42,12 @@ public interface IMapCell extends Serializable {
 	/**
 	 * @return The character to draw for this stack.
 	 */
-	public char toDraw(IGridConfiguration config, /* @Nullable */ Item phantom);
+	public char toDraw(CellDrawingConfiguration cdc);
 
 	/**
 	 * @return The element from which the foreground color must be drawn
 	 */
-	public/* @Nullable */IFGColorProvider getFGColorProvider(/* @Nullable */ Item phantom);
+	public/* @Nullable */IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc);
 
 	/**
 	 * @param engraved
@@ -243,9 +242,6 @@ public interface IMapCell extends Serializable {
 		 *         are there.
 		 */
 		public abstract /* @Nullable */ItemOrTrap getOnFloor();
-
-		/** Please avoid calling this method */
-		public abstract AnimateOrItemOrTrap toDraw(Item phantom);
 
 	}
 
@@ -633,8 +629,9 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public char toDraw(IGridConfiguration gc, /* @Nullable */ Item phantom) {
-			final AnimateOrItemOrTrap o = toDraw(phantom);
+		public char toDraw(CellDrawingConfiguration cdc) {
+			final AnimateOrItemOrTrap o = getAnimateOrItemOrTrapToDraw(cdc, false);
+
 			if (o == null) {
 				if (fireStatus != null)
 					/* On fire */
@@ -642,25 +639,25 @@ public interface IMapCell extends Serializable {
 				if (feature != null)
 					return toDrawFeature();
 				if (lop == null)
-					return gc.getEmpty();
+					return cdc.config.getEmpty();
 				else {
 					switch (lop.kind) {
 					case BENCH:
 						return Constants.BENCH;
 					case CHASM_NEIGHBOR:
-						return gc.getEmpty();
+						return cdc.config.getEmpty();
 					case GRAVAS:
-						return gc.getGravas();
+						return cdc.config.getGravas();
 					case GRASS:
-						return gc.getGrass();
+						return cdc.config.getGrass();
 					case HIGH_GRASS:
-						return gc.getHighGrass();
+						return cdc.config.getHighGrass();
 					case DEEP_WATER:
-						return gc.getWater();
+						return cdc.config.getWater();
 					case TOMB:
 						return Constants.TOMB;
 					case SHALLOW_WATER:
-						return gc.getEmpty();
+						return cdc.config.getEmpty();
 					case LAVA:
 					case MUD:
 						throw Utils.newImplementMeISE();
@@ -687,22 +684,9 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public/* @Nullable */AnimateOrItemOrTrap toDraw(Item phantom) {
-			if (walker != null && !IAnimate.Util.isHidden(walker))
-				return walker;
-			else if (onFloor != null && onFloor != phantom)
-				return onFloor;
-			else
-				return null;
-		}
+		public/* @Nullable */IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+			final AnimateOrItemOrTrap o = getAnimateOrItemOrTrapToDraw(cdc, true);
 
-		@Override
-		public/* @Nullable */IFGColorProvider getFGColorProvider(/* @Nullable */ Item phantom) {
-			if (walker != null && IAnimate.Util.isHidden(walker))
-				/* A ninja! */
-				return walker;
-
-			final AnimateOrItemOrTrap o = toDraw(phantom);
 			if (o == null) {
 				if (fireStatus != null)
 					return FireColorProvider.INSTANCE;
@@ -748,6 +732,16 @@ public interface IMapCell extends Serializable {
 			if (below != null)
 				result++;
 			return result;
+		}
+
+		private AnimateOrItemOrTrap getAnimateOrItemOrTrapToDraw(CellDrawingConfiguration cdc,
+				boolean color) {
+			if (walker != null && !cdc.ignoreWalker && (!IAnimate.Util.isHidden(walker) || color))
+				return walker;
+			else if (onFloor != null && onFloor != cdc.phantom)
+				return onFloor;
+			else
+				return null;
 		}
 
 		private char toDrawFeature() {
@@ -829,16 +823,16 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public char toDraw(IGridConfiguration config, Item phantom) {
-			if (walker != null && !IAnimate.Util.isHidden(walker))
+		public char toDraw(CellDrawingConfiguration cdc) {
+			if (!cdc.ignoreWalker && walker != null && !IAnimate.Util.isHidden(walker))
 				return walker.getSymbol();
 			else
 				return Constants.CHASM;
 		}
 
 		@Override
-		public IFGColorProvider getFGColorProvider(Item phantom) {
-			return walker == null ? ChasmColorProvider.INSTANCE : walker;
+		public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+			return walker == null || cdc.ignoreWalker ? ChasmColorProvider.INSTANCE : walker;
 		}
 
 		@Override
@@ -847,11 +841,6 @@ public interface IMapCell extends Serializable {
 				return false;
 			else
 				return walker == null;
-		}
-
-		@Override
-		public AnimateOrItemOrTrap toDraw(Item phantom) {
-			return walker;
 		}
 
 		@Override

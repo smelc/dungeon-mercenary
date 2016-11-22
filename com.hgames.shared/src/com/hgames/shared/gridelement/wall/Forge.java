@@ -4,9 +4,8 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.gridelement.CellDrawingConfiguration;
 import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
 
 /**
@@ -61,12 +60,12 @@ public final class Forge extends IMapCell.Wall {
 	}
 
 	@Override
-	public IFGColorProvider getFGColorProvider(Item phantom) {
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
 		return this;
 	}
 
 	@Override
-	public char toDraw(IGridConfiguration gc, Item phantom) {
+	public char toDraw(CellDrawingConfiguration cdc) {
 		return getSymbol();
 	}
 

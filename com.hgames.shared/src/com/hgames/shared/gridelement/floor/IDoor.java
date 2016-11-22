@@ -24,7 +24,7 @@ public interface IDoor extends IFloorFeature, Serializable {
 	/**
 	 * @author smelC
 	 */
-	public static class Impl implements IDoor {
+	public static final class Impl implements IDoor {
 
 		protected final IKey required;
 

@@ -370,8 +370,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case DOOR: {
 			final DoorRPE drpe = (DoorRPE) e;
 			toDisplay.clear();
-			toDisplay.append(Constants.DOOR, drpe.closed ? hcc.get(drpe.bgColor)
-					: hcc.getFGColor(drpe.stack.getFGColorProvider(null)));
+			toDisplay.append(Constants.DOOR, drpe.closed ? hcc.get(drpe.bgColor) : hcc.getFGColor(drpe.door));
 			toDisplay.append(' ', null);
 			toDisplay.append(game.getGlobal().messages.aDoor(drpe.closed), null);
 			genericPut(batch, null, x, y, width, toDisplay);

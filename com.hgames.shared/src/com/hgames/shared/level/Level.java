@@ -31,11 +31,11 @@ import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
+import com.hgames.shared.gridelement.CellDrawingConfiguration;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.MapCellKind;
 import com.hgames.shared.gridelement.StepEffect;
-import com.hgames.shared.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.gridelement.floor.IDoor;
 import com.hgames.shared.gridelement.floor.IKey;
@@ -790,7 +790,8 @@ public final class Level<T> implements Serializable {
 	 * A Set shared in-between calls to getLayersToDrawFor, as I suspect it's
 	 * the one causing performance problem on gwt with telepathy.
 	 */
-	private Set<Coord> telepathyTriggers;
+	private transient Set<Coord> telepathyTriggers;
+	private transient CellDrawingConfiguration cellDrawingConfiguration;
 
 	public/* @Nullable */Layers<T> getLayersToDrawFor(Game<T> game, DrawOptions opts, double perlinCounter) {
 		assert invariant(game.getGlobal());
@@ -863,6 +864,11 @@ public final class Level<T> implements Serializable {
 		 * else: we can leave #telepathyTriggers to null, code below handles it
 		 */
 
+		if (cellDrawingConfiguration == null)
+			cellDrawingConfiguration = new CellDrawingConfiguration();
+		cellDrawingConfiguration.config = grid.config;
+		cellDrawingConfiguration.phantom = phantom;
+
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
 				final int mapx = x + leftX;
@@ -877,13 +883,16 @@ public final class Level<T> implements Serializable {
 						? Utils.isAdjacent(telepathyTriggers, mapx, mapy, true) : null;
 				final boolean telepathyVisible = adjacency != null;
 				if (visible || known || telepathyVisible) {
-					final/* @Nullable */IFGColorProvider icp = mc.getFGColorProvider(phantom);
+					cellDrawingConfiguration.ignoreWalker = !(visible || telepathyVisible);
+					final/* @Nullable */IFGColorProvider icp = mc
+							.getFGColorProvider(cellDrawingConfiguration);
 					/* visible or known or telepathyVisible element */
 					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy])
 							: (telepathyVisible ? transparent : knownUnseenFow);
 					setLightsUnderFow(mc, icp, global, x, y, visible, telepathyVisible, adjacency,
 							transparent, opts);
-					setForeground(mc, icp, x, y, visible, telepathyVisible, perlinCounter);
+					setForeground(cellDrawingConfiguration, mc, icp, x, y, visible, telepathyVisible,
+							perlinCounter);
 					/* The background color */
 					layers.bgColors[x][y] = backgroundColors[mapx][mapy];
 					if (!omniscient) {
@@ -925,8 +934,8 @@ public final class Level<T> implements Serializable {
 		}
 	}
 
-	private void setForeground(IMapCell mc, IFGColorProvider icp, int x, int y, boolean visible,
-			boolean telepathyVisible, double perlinCounter) {
+	private void setForeground(CellDrawingConfiguration cdc, IMapCell mc, IFGColorProvider icp, int x, int y,
+			boolean visible, boolean telepathyVisible, double perlinCounter) {
 		/*
 		 * That's the element to draw if the player is seeing it. If he doesn't,
 		 * we display if it is something that doesn't move, like a wall, a door
@@ -937,41 +946,13 @@ public final class Level<T> implements Serializable {
 		 * isn't visible, we use ' ' as the character hence the color won't show
 		 * up.
 		 */
-		/* Initialized only to make the compiler happy, final in essence */
-		char fgSym = ' ';
+		final char fgSym;
 		if (visible || telepathyVisible || mc.getMapCellKind() == MapCellKind.WALL) {
-			fgSym = mc.toDraw(grid.config, phantom);
+			cdc.ignoreWalker &= false;
+			fgSym = mc.toDraw(cdc);
 		} else {
-			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
-			final AnimateOrItemOrTrap provider = cof.toDraw(phantom);
-			if (provider == null) {
-				switch (cof.getMapCellKind()) {
-				case FLOOR:
-					final IMapCell.Floor f = (IMapCell.Floor) cof;
-					if (f.hasThingThatCanMove(false))
-						fgSym = ' ';
-					else
-						fgSym = mc.toDraw(grid.config, phantom);
-					break;
-				case WALL:
-					assert false;
-					//$FALL-THROUGH$
-				case CHASM:
-					fgSym = ' ';
-				}
-			} else {
-				switch (provider.getAITKind()) {
-				case ANIMATE:
-				case TRAP:
-					/* An animate element: not showing it */
-					fgSym = ' ';
-					break;
-				case ITEM:
-					/* Item under fow: visible */
-					fgSym = mc.toDraw(grid.config, phantom);
-					break;
-				}
-			}
+			cdc.ignoreWalker |= true;
+			fgSym = mc.toDraw(cdc);
 		}
 		layers.symbols[x][y] = fgSym;
 		T symColor = colorCenter.getFGColor(icp);

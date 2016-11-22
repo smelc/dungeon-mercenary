@@ -931,7 +931,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 					continue;
 				final IMapCell.Floor stack = (IMapCell.Floor) sge;
 				if (stack.hasAttribute(FloorAttribute.DOOR)) {
-					list.add(new InRightPartElement.DoorRPE(stack,
+					list.add(new InRightPartElement.DoorRPE(stack.getDoor(),
 							colorCenter.toIColor(current.getBackgroundColor(c.x, c.y))));
 					continue;
 				}

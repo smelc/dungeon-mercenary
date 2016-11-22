@@ -4,7 +4,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.ChestColorProvider;
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.gridelement.CellDrawingConfiguration;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
@@ -77,7 +77,7 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 	}
 
 	@Override
-	public IFGColorProvider getFGColorProvider(Item phantom) {
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
 		return toFGColorProvider();
 	}
 
@@ -87,7 +87,7 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 	}
 
 	@Override
-	public char toDraw(IGridConfiguration gc, Item phantom) {
+	public char toDraw(CellDrawingConfiguration cdc) {
 		return getSymbol();
 	}
 

@@ -2,9 +2,8 @@ package com.hgames.shared.gridelement.wall;
 
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.gridelement.CellDrawingConfiguration;
 import com.hgames.shared.gridelement.IMapCell.Wall;
-import com.hgames.shared.item.Item;
 import com.hgames.shared.monster.IGuardable;
 
 /**
@@ -52,13 +51,13 @@ public class Torch extends Wall {
 	}
 
 	@Override
-	public IFGColorProvider getFGColorProvider(Item phantom) {
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
 		return toFGColorProvider();
 	}
 
 	@Override
-	public char toDraw(IGridConfiguration gc, Item phantom) {
-		return gc.getWall();
+	public char toDraw(CellDrawingConfiguration cdc) {
+		return cdc.config.getWall();
 	}
 
 	@Override

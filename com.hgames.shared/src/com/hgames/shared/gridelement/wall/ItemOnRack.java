@@ -2,7 +2,7 @@ package com.hgames.shared.gridelement.wall;
 
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.gridelement.CellDrawingConfiguration;
 import com.hgames.shared.item.Item;
 
 /**
@@ -23,8 +23,7 @@ public final class ItemOnRack extends ItemOnWall {
 
 	@Override
 	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
-		assert item != null;
-		return item == null ? FGColorProviderKind.VANILLA_WALL : FGColorProviderKind.ITEM;
+		return FGColorProviderKind.VANILLA_WALL;
 	}
 
 	@Override
@@ -45,13 +44,13 @@ public final class ItemOnRack extends ItemOnWall {
 	}
 
 	@Override
-	public char toDraw(IGridConfiguration config, Item phantom) {
+	public char toDraw(CellDrawingConfiguration cdc) {
 		assert item != null;
-		return item == null ? Constants.WALL : (item == phantom ? Constants.WALL : item.toDraw());
+		return item == null ? Constants.WALL : (item == cdc.phantom ? Constants.WALL : item.toDraw());
 	}
 
 	@Override
-	public IFGColorProvider getFGColorProvider(Item phantom) {
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
 		return this;
 	}
 

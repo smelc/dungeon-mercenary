@@ -19,6 +19,12 @@ import squidpony.IColorCenter;
  */
 public interface IFGColorProvider {
 
+	/**
+	 * @return The kind of {@code this} when interpreted as a color provider. It
+	 *         is NOT always related to the type returned by
+	 *         {@link #toFGColorProvider()} (it is related to when
+	 *         {@link #toFGColorProvider()} returns {@code this}).
+	 */
 	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind();
 
 	/**

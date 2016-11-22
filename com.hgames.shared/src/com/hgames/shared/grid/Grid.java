@@ -12,6 +12,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.ILevelColors.Layer;
+import com.hgames.shared.gridelement.CellDrawingConfiguration;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor;
@@ -519,9 +520,10 @@ public final class Grid implements Serializable {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 		final char[][] result = new char[width][height];
+		final CellDrawingConfiguration cdc = new CellDrawingConfiguration(config, false, null);
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++)
-				result[x][y] = map[x][y].toDraw(config, null);
+				result[x][y] = map[x][y].toDraw(cdc);
 		}
 		return result;
 	}

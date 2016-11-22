@@ -4,7 +4,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.grid.IGridConfiguration;
+import com.hgames.shared.gridelement.CellDrawingConfiguration;
 import com.hgames.shared.item.Item;
 
 /**
@@ -36,18 +36,18 @@ public final class Bookshelf extends ItemOnWall {
 	}
 
 	@Override
-	public char toDraw(IGridConfiguration config, Item phantom) {
-		return getSymbol();
+	public char toDraw(CellDrawingConfiguration cdc) {
+		return item == null || item == cdc.phantom ? Constants.BOOKSHELF : item.toDraw();
 	}
 
 	@Override
-	public IFGColorProvider getFGColorProvider(Item phantom) {
-		return item == null ? this : item;
+	public IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
+		return item == null || item == cdc.phantom ? this : item;
 	}
 
 	@Override
 	public FGColorProviderKind getFGColorProviderKind() {
-		return item == null ? FGColorProviderKind.BOOKSHELF : FGColorProviderKind.ITEM;
+		return FGColorProviderKind.BOOKSHELF;
 	}
 
 	@Override
