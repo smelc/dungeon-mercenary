@@ -530,9 +530,11 @@ public interface IMessages {
 	public String theFooTeleportsInABlueHaze(IAnimate animate, boolean disappearance,
 			boolean disappearanceWasVisible);
 
+	public String theFooLooksHealthier(IAnimate animate);
+
 	public String afraidOfYourSwingTheFooMustBackAway(IAnimate pushed);
 
-	public String hitByDragonBreath(IAnimate hit, DragonColor color);
+	public String hitByDragonBreath(IAnimate hit, boolean baby, DragonColor color);
 
 	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, IWeapon w, IAnimate sucked);
 

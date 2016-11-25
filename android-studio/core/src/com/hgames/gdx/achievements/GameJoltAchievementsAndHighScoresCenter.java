@@ -189,6 +189,14 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			return "61200";
 		case REACH_DEPTH_10:
 			return "61201";
+		case REACH_DEPTH_11:
+			return "70108";
+		case REACH_DEPTH_12:
+			return "70109";
+		case REACH_DEPTH_13:
+			return "70110";
+		case REACH_DEPTH_14:
+			return "70111";
 		case CHUCK_NORRIS:
 			return "60592";
 		case DWARF_DOOR_KNOCK:
@@ -203,6 +211,8 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			return "69283";
 		case GQUEEN_SLAYER:
 			return "69284";
+		case DRAGON_SLAYER:
+			return "70107";
 		case PERMANENTLY_TELEPATHIC:
 			return "61204";
 		}
@@ -241,12 +251,22 @@ public class GameJoltAchievementsAndHighScoresCenter implements AchievementsAndH
 			return Achievement.REACH_DEPTH_9;
 		else if (s.equals("61201"))
 			return Achievement.REACH_DEPTH_10;
+		else if (s.equals("70108"))
+			return Achievement.REACH_DEPTH_11;
+		else if (s.equals("70109"))
+			return Achievement.REACH_DEPTH_12;
+		else if (s.equals("70110"))
+			return Achievement.REACH_DEPTH_13;
+		else if (s.equals("70111"))
+			return Achievement.REACH_DEPTH_14;
 		else if (s.equals("65476"))
 			return Achievement.ITS_A_TRAP;
 		else if (s.equals("69283"))
 			return Achievement.GKING_SLAYER;
 		else if (s.equals("69284"))
 			return Achievement.GQUEEN_SLAYER;
+		else if (s.equals("70107"))
+			return Achievement.DRAGON_SLAYER;
 		Global.log(Tags.ACHIEVEMENTS, "GameJolt identifier isn't mapped to an achievement: " + s, true);
 		return null;
 	}

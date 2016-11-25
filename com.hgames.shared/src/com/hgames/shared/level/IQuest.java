@@ -31,6 +31,7 @@ public interface IQuest {
 			switch (gk) {
 			case GOBLIN_GROUP:
 			case ORC_GROUP:
+			case OGRE_GROUP:
 				return true;
 			case RAT_GROUP:
 			case SKELETON_GROUP:
@@ -66,6 +67,8 @@ public interface IQuest {
 					case KOBOLD:
 					case KOBOLD_WIZARD:
 					case MUD_GOLEM:
+					case OGRE:
+					case OGRE_SHAMAN:
 					case ORC:
 					case ORC_SHAMAN:
 					case ORC_WITCH:
@@ -77,6 +80,13 @@ public interface IQuest {
 					case URUK_HAI:
 					case WHITE_GHOST:
 					case WHITE_SPIDER:
+					case GREEN_DRAGON:
+					case BLUE_DRAGON:
+					case BLACK_DRAGON:
+					case RED_DRAGON:
+					case GOLD_DRAGON:
+					case TROLL:
+					case MOUNTAIN_TROLL:
 						return 0;
 					}
 					throw Utils.newUnmatchedISE(mkind);

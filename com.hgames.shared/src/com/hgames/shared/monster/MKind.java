@@ -12,7 +12,15 @@ import com.hgames.shared.monster.IGuardable.GuardableKind;
  * @author smelC
  */
 public enum MKind {
-	CHAOS_DOG, WHITE_GHOST, GOBLIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
+	CHAOS_DOG, WHITE_GHOST, GOBLIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, TROLL, MOUNTAIN_TROLL, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
+
+	private static final MKind[] BABY_DRAGON_KINDS;
+
+	static {
+		BABY_DRAGON_KINDS = new MKind[2];
+		BABY_DRAGON_KINDS[0] = BLUE_BABY_DRAGON;
+		BABY_DRAGON_KINDS[1] = GREEN_BABY_DRAGON;
+	}
 
 	/**
 	 * @return The symbol to display for this kind.
@@ -21,7 +29,13 @@ public enum MKind {
 		switch (this) {
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
-			return 'đ'; // big dragon will be 'Đ'
+			return 'đ';
+		case BLUE_DRAGON:
+		case GREEN_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
+			return 'Đ';
 		case CHAOS_DOG:
 			return 'd';
 		case WHITE_GHOST:
@@ -37,6 +51,9 @@ public enum MKind {
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 			return 'k';
+		case OGRE:
+		case OGRE_SHAMAN:
+			return 'O';
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
@@ -49,6 +66,9 @@ public enum MKind {
 			return 'r';
 		case SKELETON:
 			return 's';
+		case TROLL:
+		case MOUNTAIN_TROLL:
+			return 'T';
 		case BLACK_SPIDER:
 		case PINK_SPIDER:
 		case WHITE_SPIDER:
@@ -64,10 +84,16 @@ public enum MKind {
 		final GuardableKind gk = guardable.getGuardableKind();
 
 		switch (this) {
+		case BLUE_DRAGON:
+		case GREEN_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
 		case GOBLIN:
 		case GOBLIN_LEADER:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
+		case OGRE_SHAMAN:
 			switch (gk) {
 			case CHEST:
 				return ((Chest) guardable).getItem() != null;
@@ -84,6 +110,7 @@ public enum MKind {
 		case GOBLIN_KING:
 		case GOBLIN_QUEEN:
 		case MUD_GOLEM:
+		case OGRE:
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
@@ -93,6 +120,8 @@ public enum MKind {
 		case RAT:
 		case RAT_LEADER:
 		case SKELETON:
+		case TROLL:
+		case MOUNTAIN_TROLL:
 		case BLACK_SPIDER:
 		case PINK_SPIDER:
 		case WHITE_SPIDER:
@@ -117,9 +146,16 @@ public enum MKind {
 		case GOBLIN_QUEEN:
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case GREEN_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
 		case MUD_GOLEM:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
+		case OGRE:
+		case OGRE_SHAMAN:
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
@@ -128,6 +164,8 @@ public enum MKind {
 		case RAT:
 		case RAT_LEADER:
 		case SKELETON:
+		case TROLL:
+		case MOUNTAIN_TROLL:
 		case BLACK_SPIDER:
 		case PINK_SPIDER:
 		case WHITE_SPIDER:
@@ -137,35 +175,7 @@ public enum MKind {
 	}
 
 	public boolean isDragon() {
-		switch (this) {
-		case GREEN_BABY_DRAGON:
-		case BLUE_BABY_DRAGON:
-			return true;
-		case BLACK_SPIDER:
-		case CHAOS_DOG:
-		case WHITE_GHOST:
-		case GOBLIN:
-		case GOBLIN_KING:
-		case GOBLIN_LEADER:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case MUD_GOLEM:
-		case ORC:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case PINK_SPIDER:
-		case PLAYER:
-		case RAT:
-		case RAT_LEADER:
-		case SKELETON:
-		case URUK_HAI:
-		case WHITE_SPIDER:
-			return false;
-		}
-		throw Utils.newUnmatchedISE(this);
+		return toDragonColor() != null;
 	}
 
 	public boolean isFlying() {
@@ -179,12 +189,19 @@ public enum MKind {
 		case WHITE_GHOST:
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case GREEN_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
 		case PINK_SPIDER:
 		case PLAYER:
 		case SKELETON:
+		case TROLL:
+		case MOUNTAIN_TROLL:
 		case WHITE_SPIDER:
 			return null;
 		case GOBLIN:
@@ -194,6 +211,9 @@ public enum MKind {
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
 			return GroupKind.GOBLIN_GROUP;
+		case OGRE:
+		case OGRE_SHAMAN:
+			return GroupKind.OGRE_GROUP;
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
@@ -206,12 +226,21 @@ public enum MKind {
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	public DragonColor toDragonColor() {
+	/** @return null if it's not a dragon */
+	public /* @Nullable */ DragonColor toDragonColor() {
 		switch (this) {
 		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
 			return DragonColor.GREEN;
 		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
 			return DragonColor.BLUE;
+		case BLACK_DRAGON:
+			return DragonColor.BLACK;
+		case RED_DRAGON:
+			return DragonColor.RED;
+		case GOLD_DRAGON:
+			return DragonColor.GOLD;
 		case BLACK_SPIDER:
 		case CHAOS_DOG:
 		case WHITE_GHOST:
@@ -224,6 +253,8 @@ public enum MKind {
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
@@ -232,10 +263,11 @@ public enum MKind {
 		case RAT:
 		case RAT_LEADER:
 		case SKELETON:
+		case TROLL:
+		case MOUNTAIN_TROLL:
 		case URUK_HAI:
 		case WHITE_SPIDER:
-			throw new IllegalStateException(
-					"This monster: " + this + " isn't a dragon. Cannot retrieve its color");
+			return null;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
@@ -250,6 +282,12 @@ public enum MKind {
 		case WHITE_SPIDER:
 			return false;
 		case BLUE_BABY_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case GREEN_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
 		case CHAOS_DOG:
 		case GOBLIN:
 		case GOBLIN_KING:
@@ -257,15 +295,18 @@ public enum MKind {
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
-		case GREEN_BABY_DRAGON:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
 		case PLAYER:
 		case SKELETON:
+		case TROLL:
+		case MOUNTAIN_TROLL:
 		case URUK_HAI:
 			return true;
 		}
@@ -287,6 +328,8 @@ public enum MKind {
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
@@ -295,13 +338,29 @@ public enum MKind {
 		case RAT:
 		case RAT_LEADER:
 		case SKELETON:
+		case TROLL:
+		case MOUNTAIN_TROLL:
 		case URUK_HAI:
 		case WHITE_SPIDER:
 			return null;
 		case WHITE_GHOST:
 			return FMKind.WHITE_GHOST;
+		case BLUE_DRAGON:
+		case GREEN_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
+			return FMKind.DRAGON;
 		}
 		throw Utils.newUnmatchedISE(this);
+	}
+
+	public static boolean isBabyDragon(MKind mk) {
+		for (int i = 0; i < BABY_DRAGON_KINDS.length; i++) {
+			if (mk == BABY_DRAGON_KINDS[i])
+				return true;
+		}
+		return false;
 	}
 
 	/**
@@ -311,12 +370,14 @@ public enum MKind {
 	 */
 	@SuppressWarnings("hiding")
 	public static enum FMKind {
-		WHITE_GHOST;
+		WHITE_GHOST, DRAGON;
 
 		public boolean mustBeOnChasmInitially() {
 			switch (this) {
 			case WHITE_GHOST:
 				return true;
+			case DRAGON:
+				return false;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

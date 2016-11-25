@@ -133,10 +133,13 @@ public class Weapons {
 	 *            The runic's level
 	 * @return A parry less weapon with one runic
 	 */
-	public static IWeapon newSingleRunicMonsterNoParryWeapon(IWeaponDamage iwd, RunicKind kind, int level,
-			boolean isCursed) {
+	public static IWeapon newSingleRunicMonsterNoParryWeapon(IWeaponDamage iwd,
+			/* @Nullable */ RunicKind kind, int level, boolean isCursed) {
 		final IWeapon w = newRunicsLessMonsterNoParryWeapon(iwd, isCursed);
-		return (IWeapon) w.addRunics(new IRunics.Impl(new IRunic.Impl(level, kind)));
+		if (kind == null)
+			return w;
+		else
+			return (IWeapon) w.addRunics(new IRunics.Impl(new IRunic.Impl(level, kind)));
 	}
 
 }

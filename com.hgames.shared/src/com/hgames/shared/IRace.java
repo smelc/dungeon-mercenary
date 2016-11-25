@@ -73,17 +73,15 @@ public interface IRace extends Serializable {
 	public static final IRace ELF = new RaceBuilder("elf").setDelay(BASE_DELAY - 10)
 			.setSightDistance(BASE_SIGHT_DISTANCE + 2).setDashDistance(BASE_DASH_DISTANCE + 1)
 			.setIntelligence(Intelligence.SMART).build();
-	public static final IRace GOBLIN_OR_ORC = new RaceBuilder("goblin").setIntelligence(Intelligence.SMART)
+	public static final IRace GOBLIN_OR_ORC = new RaceBuilder("goblin")
 			.setWeakness(RunicKind.ORC_N_GOBS_SLAYING).build();
 	public static final IRace GOLEM = new RaceBuilder("golem").setDelay(BASE_DELAY * 2)
 			.setSightDistance(BASE_SIGHT_DISTANCE - 2).build();
 	public static final IRace HUMAN = new RaceBuilder("human").build();
-	public static final IRace OGRE = new RaceBuilder("ogre").setIntelligence(Intelligence.DUMB)
-			.setDelay(BASE_DELAY * 2).build();
+	public static final IRace OGRE = new RaceBuilder("ogre").setDelay(BASE_DELAY).build();
 	public static final IRace RAT = new RaceBuilder("rat").setIntelligence(Intelligence.DUMB).build();
-	// public static final IRace TROLL = new
-	// RaceBuilder("troll").setIntelligence(Intelligence.DUMB)
-	// .setWeakness(RunicKind.TROLL_SLAYING).build();
+	public static final IRace TROLL = new RaceBuilder("troll").setIntelligence(Intelligence.DUMB)
+			.setWeakness(RunicKind.ORC_N_GOBS_SLAYING).build();
 	/** The race for most monsters */
 	public static final IRace VANILLA_MONSTER = new RaceBuilder("vanilla monster").build();
 

@@ -1,12 +1,9 @@
 package com.hgames.shared.dungeonmercenary;
 
-import com.hgames.shared.Global;
-import com.hgames.shared.level.Level;
+import com.hgames.shared.Utils;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
-
-import squidpony.SquidTags;
 
 /**
  * The generator for depths starting at 2. The generator for depth 1 is
@@ -22,10 +19,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 
 	public DMMonsterGenerator(MonstersFactory mf, int depth) {
 		super(mf);
-		if (depth == Level.STARTING_DEPTH)
-			Global.errLog(SquidTags.GENERATION, "Unexpected depth for instance of "
-					+ DMMonsterGenerator.class.getSimpleName() + ": " + depth);
-		this.depth = depth == Level.STARTING_DEPTH ? 2 : depth;
+		this.depth = depth;
 	}
 
 	@Override
@@ -71,7 +65,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 				return 1;
 			else if (mkind == MKind.ORC)
 				return 2;
-			else if (mkind.isDragon())
+			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)
 				/*
 				 * Dragons are considered dangerous at this depth, hence on an
 				 * optional path
@@ -111,7 +105,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 				return 1;
 			else if (mkind == MKind.ORC_WITCH)
 				return 1;
-			else if (mkind.isDragon())
+			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)
 				/* It's still dangerous as this level, hence optional */
 				return 1;
 			else
@@ -148,15 +142,13 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 				return 4;
 			else if (mkind == MKind.URUK_HAI)
 				return 2;
-			else if (mkind == MKind.BLACK_SPIDER)
+			else if (mkind == MKind.BLACK_SPIDER || mkind == MKind.WHITE_SPIDER)
 				return 1;
-			else if (mkind == MKind.WHITE_SPIDER)
-				return 1;
-			else if (mkind.isDragon())
+			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)
 				return 1;
 			else
 				return 0;
-		default:
+		case 9:
 			if (mkind == MKind.GOBLIN)
 				return 1;
 			else if (mkind == MKind.GOBLIN_NINJA)
@@ -169,11 +161,145 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 				return 2;
 			else if (mkind == MKind.BLACK_SPIDER)
 				return 1;
-			else if (mkind.isDragon())
+			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)
 				return 2;
+			else
+				return 0;
+		case 10:
+			if (mkind == MKind.MUD_GOLEM)
+				return 2;
+			else if (mkind == MKind.ORC)
+				return 2;
+			else if (mkind == MKind.URUK_HAI)
+				return 2;
+			else if (mkind == MKind.BLACK_SPIDER)
+				return 1;
+			else if (mkind == MKind.OGRE)
+				return 2;
+			else if (mkind == MKind.OGRE_SHAMAN)
+				return 1;
+			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)
+				return 1;
+			else
+				return 0;
+		case 11:
+			if (mkind == MKind.MUD_GOLEM)
+				return 1;
+			else if (mkind == MKind.ORC)
+				return 2;
+			else if (mkind == MKind.URUK_HAI)
+				return 2;
+			else if (mkind == MKind.BLACK_SPIDER)
+				return 1;
+			else if (mkind == MKind.OGRE)
+				return 4;
+			else if (mkind == MKind.OGRE_SHAMAN)
+				return 2;
+			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)
+				return 1;
+			else if (mkind == MKind.TROLL)
+				/* Dangerous at this level */
+				return 1;
+			else
+				return 0;
+		case 12:
+			if (mkind == MKind.MUD_GOLEM)
+				return 1;
+			else if (mkind == MKind.KOBOLD_WIZARD)
+				return 1;
+			else if (mkind == MKind.ORC)
+				return 1;
+			else if (mkind == MKind.URUK_HAI)
+				return 1;
+			else if (mkind == MKind.BLACK_SPIDER)
+				return 1;
+			else if (mkind == MKind.OGRE)
+				return 4;
+			else if (mkind == MKind.OGRE_SHAMAN)
+				return 2;
+			/* See 'mustHave' also */
+			else
+				return 0;
+		case 13:
+			if (mkind == MKind.MUD_GOLEM)
+				return 1;
+			else if (mkind == MKind.KOBOLD_WIZARD)
+				return 1;
+			else if (mkind == MKind.URUK_HAI)
+				return 1;
+			else if (mkind == MKind.BLACK_SPIDER)
+				return 1;
+			else if (mkind == MKind.OGRE)
+				return 2;
+			else if (mkind == MKind.OGRE_SHAMAN)
+				return 2;
+			else if (mkind == MKind.TROLL)
+				return 2;
+			else if (mkind == MKind.MOUNTAIN_TROLL)
+				return 2;
+			else
+				return 0;
+		default:
+			if (mkind == MKind.KOBOLD_WIZARD)
+				return 1;
+			else if (mkind == MKind.ORC)
+				return 2;
+			else if (mkind == MKind.URUK_HAI)
+				return 2;
+			else if (mkind == MKind.BLACK_SPIDER)
+				return 1;
+			else if (mkind == MKind.OGRE)
+				return 4;
+			else if (mkind == MKind.OGRE_SHAMAN)
+				return 2;
+			else if (mkind == MKind.TROLL)
+				return 2;
+			else if (mkind == MKind.MOUNTAIN_TROLL)
+				return 3;
 			else
 				return 0;
 		}
 	}
 
+	@Override
+	protected int mustHave(MKind mkind) {
+		switch (mkind) {
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_DOG:
+		case GOBLIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case RED_DRAGON:
+		case SKELETON:
+		case TROLL:
+			return depth == 12 ? 1 : 0;
+		case MOUNTAIN_TROLL:
+		case URUK_HAI:
+		case WHITE_GHOST:
+		case WHITE_SPIDER:
+			return 0;
+		}
+		throw Utils.newUnmatchedISE(mkind);
+	}
 }

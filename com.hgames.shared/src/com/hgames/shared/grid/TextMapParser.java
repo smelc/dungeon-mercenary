@@ -495,6 +495,16 @@ public class TextMapParser {
 			return 'ḑ';
 		case GREEN_BABY_DRAGON:
 			return 'ḋ';
+		case GREEN_DRAGON:
+			return 'Ḋ';
+		case BLUE_DRAGON:
+			return 'Ḑ';
+		case BLACK_DRAGON:
+			return 'Ď';
+		case RED_DRAGON:
+			return 'Ḍ';
+		case GOLD_DRAGON:
+			return 'Đ';
 		case GOBLIN:
 			return 'g';
 		case GOBLIN_LEADER:
@@ -515,6 +525,10 @@ public class TextMapParser {
 			return 'k';
 		case KOBOLD_WIZARD:
 			return 'ḱ';
+		case OGRE:
+			return 'O';
+		case OGRE_SHAMAN:
+			return 'Ó';
 		case ORC:
 			return 'o';
 		case ORC_SHAMAN:
@@ -537,6 +551,10 @@ public class TextMapParser {
 			return 'r';
 		case RAT_LEADER:
 			return 'ŕ';
+		case TROLL:
+			return 'T';
+		case MOUNTAIN_TROLL:
+			return 'Ţ';
 		}
 		throw Utils.newUnmatchedISE(mkind);
 	}

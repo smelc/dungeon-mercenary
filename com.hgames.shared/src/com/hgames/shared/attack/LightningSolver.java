@@ -117,7 +117,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 			doDamages(dealer, aeHit, damages, true);
 			animations.add(new IAnimation.Tint(lvl, 0f, additional.toCoord(), c, false));
 			if (trigger == LightningTrigger.DRAGON_BREATH)
-				addInfo(messages.hitByDragonBreath(additional, attacker.getMonsterKind().toDragonColor()));
+				addInfo(messages.hitByDragonBreath(additional, false, attacker.getMonsterKind().toDragonColor()));
 			else
 				addInfo(IColoredString.Impl
 						.create(messages.isHitByALightning(additional, additional.isDead()), tc));

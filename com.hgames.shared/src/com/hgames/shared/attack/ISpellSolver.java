@@ -29,6 +29,8 @@ import com.hgames.shared.gridelement.BarrelAboutToBlow;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.group.IGroup.GroupKind;
+import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.Level;
@@ -124,8 +126,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				return solveProtection();
 			case RAISE_SKELETON:
 				return solveRaiseSkeleton();
-			case FIREBOLT:
-				final IAnimate target = chooseTargetForOffensiveSpell(sk, spell.getRadius(wizardLevel));
+			case FIREBOLT: {
+				final IAnimate target = chooseTargetForOffensiveSpell(spell.getRadius(wizardLevel));
 				if (target == null)
 					return false;
 				final IColor offensiveColor = wizardLevel.toOffensiveColor();
@@ -149,11 +151,22 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				});
 				addAnimation(a);
 				return true;
+			}
+			case HEALTH: {
+				final IColor icolor = PotionKind.HEALTH.toIColor();
+				final IAnimate target = genericSolveDefensiveBeamSpell(SpellKind.HEALTH, icolor, null,
+						attacker.getMonsterKind().getGroupKind());
+				if (target == null)
+					return false;
+				addInfo(game.getGlobal().messages.theFooLooksHealthier(target),
+						game.getColorCenter().get(icolor));
+				return true;
+			}
 			case SLOWNESS:
 				final TemporaryEffectKind tek = TemporaryEffectKind.SLOWNESS;
 				final IColor c = tek.toColor(1);
 				final IColor opaquec = IColor.Impl.setAlpha(c, 255);
-				final IAnimate affected = genericSolveOffensiveBeamSpell(sk, c, TemporaryEffectKind.SLOWNESS);
+				final IAnimate affected = genericSolveOffensiveBeamSpell(c, TemporaryEffectKind.SLOWNESS);
 				if (affected == null)
 					return false;
 				if (affected.isPlayer())
@@ -171,7 +184,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 */
 		protected boolean solveBloodLust() {
 			final IAnimate chosen = genericSolveDefensiveSpell(new IColor.Impl(255, 0, 0),
-					TemporaryEffectKind.BLOOD_LUST);
+					TemporaryEffectKind.BLOOD_LUST, attacker.getMonsterKind().getGroupKind());
 			if (chosen == null)
 				return false;
 
@@ -192,7 +205,20 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final Coord attackerc = attacker.toCoord();
 			final Coord attackedc = attacked.toCoord();
 
-			if (!level.grid.calculateLOS(true, attackerc.x, attackerc.y, attackedc.x, attackedc.y))
+			final MKind mkind = attacker.getMonsterKind();
+			final boolean baby = MKind.isBabyDragon(mkind);
+
+			{
+				final int breathDistance = SpellKind.DRAGON_BREATH.getCastDistance()
+						+ (baby ? 0 : SpellKind.CAST_DISTANCE_ADULT_DRAGON_MODIFIER);
+
+				if (breathDistance < Math.round(attackerc.distance(attackedc)))
+					/* Too far */
+					return false;
+			}
+
+			if (SpellKind.DRAGON_BREATH.needLOS()
+					&& !level.grid.calculateLOS(true, attackerc.x, attackerc.y, attackedc.x, attackedc.y))
 				/* No LOS */
 				return false;
 
@@ -218,15 +244,15 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			}
 
 			/* Do the effect */
-			final DragonColor dragonColor = attacker.getMonsterKind().toDragonColor();
+			final DragonColor dragonColor = mkind.toDragonColor();
 			for (CoordNDouble covered : area) {
 				final IAnimate walker = level.extras.getWalkerAt(covered.c.x, covered.c.y);
 				if (walker != null)
-					handleDragonBreathHit(dragonColor, walker);
+					handleDragonBreathHit(dragonColor, baby, walker);
 			}
 
 			/* Do the animation */
-			final IColor color = dragonColor.toRunic().getColor();
+			final IColor color = dragonColor.getColor();
 			final Map<Integer, List<Coord>> distance2Cells = new HashMap<>(4);
 			final HPool pool = game.getGlobal().pool;
 			final PriorityQueue<CoordAndDistance> candidates = pool.obtainPQCAD();
@@ -301,7 +327,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 */
 		protected boolean solveProtection() {
 			final IAnimate chosen = genericSolveDefensiveSpell(new IColor.Impl(249, 176, 0),
-					TemporaryEffectKind.PROTECTION);
+					TemporaryEffectKind.PROTECTION, attacker.getMonsterKind().getGroupKind());
 			if (chosen == null)
 				return false;
 
@@ -314,9 +340,31 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 *            The effect to put on the target, if non-{@code null}.
 		 * @return The enemy on which the spell was cast, if any.
 		 */
-		protected/* @Nullable */IAnimate genericSolveOffensiveBeamSpell(SpellKind sk, IColor ic,
+		protected/* @Nullable */IAnimate genericSolveDefensiveBeamSpell(SpellKind sk, IColor ic,
+				/* @Nullable */ TemporaryEffectKind tek, /* @Nullable */ GroupKind gk) {
+			final IAnimate target = chooseTargetForDefensiveSpell(tek, gk);
+			if (target == null)
+				return null;
+			else {
+				/* Record an animation */
+				final Coord acoord = attacker.toCoord();
+				final Coord tcoord = target.toCoord();
+				if (!acoord.isAdjacent(tcoord))
+					addAnimation(new IAnimation.Beam(level, 1, acoord, tcoord, true, ic, true));
+				if (tek != null)
+					target.getAttributes().addTemporaryEffect(tek, spell.getDuration(wizardLevel));
+				return target;
+			}
+		}
+
+		/**
+		 * @param tek
+		 *            The effect to put on the target, if non-{@code null}.
+		 * @return The enemy on which the spell was cast, if any.
+		 */
+		protected/* @Nullable */IAnimate genericSolveOffensiveBeamSpell(IColor ic,
 				/* @Nullable */ TemporaryEffectKind tek) {
-			final IAnimate target = chooseTargetForOffensiveSpell(sk, -1);
+			final IAnimate target = chooseTargetForOffensiveSpell(-1);
 			if (target == null)
 				return null;
 			else {
@@ -337,8 +385,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 * @return The friend on which the spell was cast, if any.
 		 */
 		protected/* @Nullable */IAnimate genericSolveDefensiveSpell(IColor ic,
-				/* @Nullable */ TemporaryEffectKind tek) {
-			final IAnimate target = chooseTargetForDefensiveSpell(tek);
+				/* @Nullable */ TemporaryEffectKind tek, /* @Nullable */ GroupKind gk) {
+			final IAnimate target = chooseTargetForDefensiveSpell(tek, gk);
 			if (target == null)
 				return null;
 			else {
@@ -635,10 +683,14 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		/**
 		 * @param tek
 		 *            The effect to put on the target, if non-{@code null}.
+		 * @param gk
+		 *            The group kind which the result should belong to, or null
+		 *            if irrelevant.
 		 * @return The friend that is closest to {@link #attacked} and within
 		 *         cast distance.
 		 */
-		private/* @Nullable */IAnimate chooseTargetForDefensiveSpell(/* @Nullable */TemporaryEffectKind tek) {
+		private/* @Nullable */IAnimate chooseTargetForDefensiveSpell(/* @Nullable */TemporaryEffectKind tek,
+				/* @Nullable */ GroupKind gk) {
 			final Level<?> l = attacker.getLevel();
 			if (l == null)
 				/* Should not happen */
@@ -667,6 +719,11 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 							continue;
 						if (!walker.getTeam().equals(mine))
 							continue;
+						if (gk != null) {
+							final GroupKind gk_ = walker.getMonsterKind().getGroupKind();
+							if (!gk.equals(gk_))
+								continue;
+						}
 						if (needLos && !l.grid.calculateLOS(!attacker.isPlayer(), caster.x, caster.y,
 								target_c.x, target_c.y))
 							continue;
@@ -712,12 +769,11 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		}
 
 		/**
-		 * @param spell
 		 * @param radius
 		 *            The radius of {@code spell} or anything negative if
 		 *            irrelevant.
 		 */
-		private IAnimate chooseTargetForOffensiveSpell(SpellKind spell, int radius) {
+		private IAnimate chooseTargetForOffensiveSpell(int radius) {
 			final Team atteam = attacker.getTeam();
 			final Set<Coord> enemies = level.getEnemiesOf(atteam);
 			final Iterator<Coord> it = enemies.iterator();
@@ -727,7 +783,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				while (it.hasNext()) {
 					final Coord next = it.next();
 					final IAnimate a = level.extras.getWalkerAt(next);
-					final int locprio = priorityAsTargetForOffensiveSpell(spell, a);
+					final int locprio = priorityAsTargetForOffensiveSpell(a);
 					if (locprio < 0)
 						/* Ruled out */
 						continue;
@@ -758,10 +814,14 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			}
 		}
 
-		private int priorityAsTargetForOffensiveSpell(SpellKind spell, IAnimate candidate) {
+		private int priorityAsTargetForOffensiveSpell(IAnimate candidate) {
+			final SpellKind kind = spell.getSpellKind();
 			final Coord ac = attacker.toCoord();
 			final Coord cc = candidate.toCoord();
-			if (spell.needLOS()) {
+			if (spell.getCastDistance(wizardLevel) < (int) Math.ceil(ac.distance(cc)))
+				/* Too far */
+				return -1;
+			if (kind.needLOS()) {
 				final boolean hasLOS = level.grid.calculateLOS(!attacker.isPlayer(), ac.x, ac.y, cc.x, cc.y);
 				if (!hasLOS) {
 					/* Unacceptable */
@@ -814,7 +874,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			return (int) Math.floor(ac.distance(cc));
 		}
 
-		private void handleDragonBreathHit(DragonColor color, /* @Nullable */ IAnimate hit) {
+		private void handleDragonBreathHit(DragonColor color, boolean baby, /* @Nullable */ IAnimate hit) {
 			if (hit == null || hit == attacker)
 				return;
 			final int level = color.getRunicLevel();
@@ -823,7 +883,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				final boolean affected = ContactAttackSolver.handlePoison(level, global.detailRNG, attacked,
 						/* hit proba */ 50);
 				if (affected)
-					addInfo(global.messages.hitByDragonBreath(attacked, color));
+					addInfo(global.messages.hitByDragonBreath(attacked, baby, color));
 				return;
 			case BLUE:
 				@SuppressWarnings("unchecked")
@@ -832,6 +892,10 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 						LightningTrigger.DRAGON_BREATH);
 				lsolver.solve();
 				lsolver.pourInto(this);
+				return;
+			case BLACK:
+			case GOLD:
+			case RED:
 				return;
 			}
 			throw Utils.newUnmatchedISE(color);

@@ -153,9 +153,10 @@ public class DMLevelGenerator implements LevelGenerator {
 			return new UndeadDesolationGridColors();
 		else if (MudColors.START_DEPTH <= depth && depth <= MudColors.END_DEPTH)
 			return new MudColors();
-		else if (depth == MudColors.END_DEPTH + 1)
+		else if (depth == MudColors.END_DEPTH + 1) {
+			assert depth == ForestColors.STARTING_DEPTH;
 			return ILevelColors.Builder.mean(new MudColors(), 1, new ForestColors(), 1);
-		else if (depth <= ForestColors.END_DEPTH)
+		} else if (depth <= ForestColors.END_DEPTH)
 			return new ForestColors();
 		else if (Level.MAX_DEPTH == depth)
 			return new DarkEternalNightColors();
@@ -178,8 +179,9 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
+	// Do not use Level.STARTING_DEPTH: handier when changing it for testing
 	public IMonsterGenerator getMonsterGenerator(int depth) {
-		if (Level.STARTING_DEPTH == depth)
+		if (1 == depth)
 			return new IMonsterGenerator.Skeleton(mf) {
 				@Override
 				public Collection<IAnimate> getMonsters(RNG stable, int nb) {
@@ -207,7 +209,7 @@ public class DMLevelGenerator implements LevelGenerator {
 					return result;
 				}
 			};
-		else if (depth <= Level.STARTING_DEPTH + 1 || depth <= Level.STARTING_DEPTH + 2) {
+		else if (depth <= 3) {
 			/* Depth 2 or 3 */
 			final IMonsterGenerator base = new DMMonsterGenerator(mf, depth);
 			if (depth == Level.STARTING_DEPTH + 2) {
@@ -222,7 +224,7 @@ public class DMLevelGenerator implements LevelGenerator {
 						 * takes care of placing dragons on optional paths (i.e.
 						 * not on the path between the stairs).
 						 */
-						return mf.createMonster(dc.toMKind(), true);
+						return mf.createMonster(dc.toMKind(true), true);
 					}
 				};
 				return new IMonsterGenerator.Union(base, snd);
@@ -335,6 +337,12 @@ public class DMLevelGenerator implements LevelGenerator {
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
 			return depth < 6;
+		case GREEN_DRAGON:
+		case BLUE_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
+			return depth < 18;
 		case WHITE_GHOST:
 		case BLACK_SPIDER:
 		case CHAOS_DOG:
@@ -347,9 +355,13 @@ public class DMLevelGenerator implements LevelGenerator {
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
 		case ORC:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
+		case TROLL:
+		case MOUNTAIN_TROLL:
 		case PINK_SPIDER:
 		case PLAYER:
 		case RAT:

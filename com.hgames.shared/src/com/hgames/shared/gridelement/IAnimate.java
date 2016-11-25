@@ -349,6 +349,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 					return true;
 				case BLOOD_LUST:
 				case FIREBOLT:
+				case HEALTH:
 				case PROTECTION:
 				case RAISE_SKELETON:
 				case SLOWNESS:

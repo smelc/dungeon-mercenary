@@ -59,7 +59,8 @@ public interface IRunic extends Item {
 		FORCE(new IColor.Impl(248, 144, 131)),
 		/** The kind to electrocute opponents */
 		LIGHTNING(new IColor.Impl(0, 252, 252)),
-		/** The kind to slay orc and goblins */
+		/** The kind to slay orc and goblins and trolls */
+		/* FIXME CH RENAME ME */
 		ORC_N_GOBS_SLAYING(new IColor.Impl(160, 213, 0)),
 		/** The kind to paralyze opponents */
 		PARALYSIS(new IColor.Impl(250, 7, 119)),

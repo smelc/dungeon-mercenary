@@ -197,17 +197,23 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T chaos;
 		protected final T goblin;
 		protected final T goblinLeader;
-		protected final T greenBabyDragon;
-		protected final T pinkBabyDragon;
+		protected final T greenDragon;
+		protected final T blueDragon;
+		protected final T blackDragon;
+		protected final T redDragon;
+		protected final T goldDragon;
 		protected final T mudGolem;
 		protected final T kobold;
 		protected final T necromancer;
 		protected final T ninja;
 		protected final T shaman;
+		protected final T ogre;
 		protected final T orc;
 		protected final T rat;
 		protected final T ratLeader;
 		protected final T skeleton;
+		protected final T troll;
+		protected final T moutainTroll;
 		protected final T pinkSpider;
 		protected final T urukHai;
 
@@ -247,16 +253,22 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.chaos = get(97, 22, 22);
 			this.goblin = get(64, 202, 0);
 			this.goblinLeader = leader;
-			this.greenBabyDragon = get(DragonColor.GREEN.toRunic().getColor());
-			this.pinkBabyDragon = get(DragonColor.BLUE.toRunic().getColor());
+			this.greenDragon = get(DragonColor.GREEN.getColor());
+			this.blueDragon = get(DragonColor.BLUE.getColor());
+			this.blackDragon = get(DragonColor.BLACK.getColor());
+			this.redDragon = get(DragonColor.RED.getColor());
+			this.goldDragon = get(DragonColor.GOLD.getColor());
 			this.mudGolem = get(101, 56, 56);
 			this.kobold = get(126, 85, 39);
 			this.necromancer = get(61, 0, 39);
 			this.ninja = get(221, 46, 46);
 			this.shaman = get(230, 166, 0);
+			this.ogre = get(150, 61, 61); // as in brogue
 			this.orc = get(160, 213, 0);
 			this.rat = getUniformNoAlpha(200);
 			this.skeleton = getUniformNoAlpha(255);
+			this.troll = get(27, 197, 0);
+			this.moutainTroll = get(16, 118, 0);
 			this.pinkSpider = get(255, 144, 218);
 			this.ratLeader = getUniformNoAlpha(150);
 			this.urukHai = get(82, 109, 0);
@@ -648,15 +660,26 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case GOBLIN_QUEEN:
 				return queen;
 			case GREEN_BABY_DRAGON:
-				return greenBabyDragon;
+			case GREEN_DRAGON:
+				return greenDragon;
 			case BLUE_BABY_DRAGON:
-				return pinkBabyDragon;
+			case BLUE_DRAGON:
+				return blueDragon;
+			case RED_DRAGON:
+				return redDragon;
+			case BLACK_DRAGON:
+				return blackDragon;
+			case GOLD_DRAGON:
+				return goldDragon;
 			case MUD_GOLEM:
 				return mudGolem;
 			case KOBOLD:
 				return kobold;
 			case KOBOLD_WIZARD:
+			case OGRE_SHAMAN:
 				return wizard;
+			case OGRE:
+				return ogre;
 			case ORC:
 				return orc;
 			case ORC_SHAMAN:
@@ -671,6 +694,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return ratLeader;
 			case SKELETON:
 				return skeleton;
+			case TROLL:
+				return troll;
+			case MOUNTAIN_TROLL:
+				return moutainTroll;
 			case BLACK_SPIDER:
 				return getBlack();
 			case PINK_SPIDER:

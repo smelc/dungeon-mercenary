@@ -570,6 +570,13 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				case GOBLIN_QUEEN:
 					getAchievementsCenter().recordAchievement(Achievement.GQUEEN_SLAYER);
 					break;
+				case GREEN_DRAGON:
+				case BLUE_DRAGON:
+				case BLACK_DRAGON:
+				case RED_DRAGON:
+				case GOLD_DRAGON:
+					getAchievementsCenter().recordAchievement(Achievement.DRAGON_SLAYER);
+					break;
 				case WHITE_GHOST:
 				case CHAOS_DOG:
 				case BLUE_BABY_DRAGON:
@@ -581,6 +588,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				case KOBOLD:
 				case KOBOLD_WIZARD:
 				case MUD_GOLEM:
+				case OGRE:
+				case OGRE_SHAMAN:
 				case ORC:
 				case ORC_SHAMAN:
 				case ORC_WITCH:
@@ -589,6 +598,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				case RAT:
 				case RAT_LEADER:
 				case SKELETON:
+				case TROLL:
+				case MOUNTAIN_TROLL:
 					break;
 				}
 			}

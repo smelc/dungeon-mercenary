@@ -673,7 +673,7 @@ public class LevelPlacement {
 				return true;
 			}
 		}
-		return false;
+		return true;
 	}
 
 	private void prepareDirectionsBuffer(int i) {
@@ -733,7 +733,8 @@ public class LevelPlacement {
 			placeds += placeBarrelAt(gmap.pathBetweenStairs, walkable.translate(d), bk, dry) ? 1 : 0;
 			dir++;
 		}
-		return placeds == howMany;
+		final boolean result = placeds == howMany;
+		return result;
 	}
 
 	/** @return Whether the barrel could be placed */
@@ -775,12 +776,13 @@ public class LevelPlacement {
 
 	private boolean placeBarrelAt(IMapCell.Floor f, Coord c, BarrelKind bk, boolean dry) {
 		if (isAcceptableForBarrelPlacement(f.getLiquidOrPlant())) {
-			if (dry)
-				return true;
-			assert !f.hasBarrel();
-			f.setBarrelKind(bk);
-			if (Global.DEBUG)
-				Global.log(SquidTags.GENERATION, "Placed a " + bk + " barrel at " + c.x + "," + c.y, false);
+			if (!dry) {
+				assert !f.hasBarrel();
+				f.setBarrelKind(bk);
+				if (Global.DEBUG)
+					Global.log(SquidTags.GENERATION, "Placed a " + bk + " barrel at " + c.x + "," + c.y,
+							false);
+			}
 			return true;
 		} else
 			return false;

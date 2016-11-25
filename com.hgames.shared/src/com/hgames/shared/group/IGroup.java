@@ -19,8 +19,7 @@ import com.hgames.shared.gridelement.IAnimate;
 public interface IGroup extends Serializable {
 
 	/**
-	 * @return The group's members. They can be {@link IAnimate#isDead()
-	 *         dead}.
+	 * @return The group's members. They can be {@link IAnimate#isDead() dead}.
 	 */
 	public Set<IAnimate> getMembers();
 
@@ -28,7 +27,7 @@ public interface IGroup extends Serializable {
 	 * @author smelC
 	 */
 	public static enum GroupKind {
-		GOBLIN_GROUP, ORC_GROUP, RAT_GROUP, SKELETON_GROUP;
+		GOBLIN_GROUP, OGRE_GROUP, ORC_GROUP, RAT_GROUP, SKELETON_GROUP;
 
 		/**
 		 * @return The minimum size of a group of this kind (inclusive)
@@ -38,6 +37,7 @@ public interface IGroup extends Serializable {
 			case GOBLIN_GROUP:
 			case RAT_GROUP:
 			case ORC_GROUP:
+			case OGRE_GROUP:
 				return 3;
 			case SKELETON_GROUP:
 				return 6;
@@ -53,6 +53,7 @@ public interface IGroup extends Serializable {
 			case GOBLIN_GROUP:
 			case RAT_GROUP:
 				return 9;
+			case OGRE_GROUP:
 			case ORC_GROUP:
 				return 6;
 			case SKELETON_GROUP:
@@ -65,10 +66,12 @@ public interface IGroup extends Serializable {
 		 * @return On how many to roll (excluded), and have a group at {@code 0}
 		 *         .
 		 */
+		/* FIXME CH This should likely be depth-dependent */
 		public int getProbability() {
 			switch (this) {
 			case GOBLIN_GROUP:
 			case RAT_GROUP:
+			case OGRE_GROUP:
 				/* 1/3 chance */
 				return 3;
 			case SKELETON_GROUP:

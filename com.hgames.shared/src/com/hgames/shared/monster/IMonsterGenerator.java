@@ -162,9 +162,23 @@ public interface IMonsterGenerator {
 			for (int i = 0; i < nb; i++) {
 				final int n = stable.nextInt(distribution.length);
 				final MKind mkind = distribution[n];
-				final IAnimate ae = mf.create(Team.MONSTERS, mkind, createMAS(/* awake */ false));
+				final IAnimate ae = mf.create(Team.MONSTERS, mkind,
+						createMAS(/* not sleeping */ false));
 				result.add(ae);
 			}
+
+			for (MKind mk : MKind.values()) {
+				if (mk == MKind.PLAYER)
+					continue;
+				final int n = mustHave(mk);
+				if (n == 0)
+					continue;
+				final boolean sleeping = n < 0;
+				final int m = Math.abs(n);
+				for (int i = 0; i < m; i++)
+					result.add(mf.create(Team.MONSTERS, mk, createMAS(sleeping)));
+			}
+
 			return result;
 		}
 
@@ -177,12 +191,23 @@ public interface IMonsterGenerator {
 		 */
 		protected abstract int likeliness(MKind mkind);
 
+		/**
+		 * The number of monsters of kind {@code mkind} that is ALWAYS added to
+		 * the result of {@link #getMonsters(RNG, int)}, independently of all
+		 * other things.
+		 * 
+		 * @param mkind
+		 * @return {@code 0} if no monster {@code mkind} must be put. Otherwise
+		 *         the number, if negative they'll be created asleep.
+		 */
+		protected abstract int mustHave(MKind mkind);
+
 	}
 
 	/**
 	 * @author smelC
 	 */
-	public class RuleThemAll extends AbstractRuleThemAll {
+	public abstract class RuleThemAll extends AbstractRuleThemAll {
 
 		protected EnumMap<MKind, Integer> weights;
 

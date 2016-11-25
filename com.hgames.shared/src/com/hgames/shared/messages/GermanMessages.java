@@ -174,8 +174,15 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case GOBLIN_NINJA:
 			case GREEN_BABY_DRAGON:
 			case BLUE_BABY_DRAGON:
+			case GREEN_DRAGON:
+			case BLUE_DRAGON:
+			case BLACK_DRAGON:
+			case RED_DRAGON:
+			case GOLD_DRAGON:
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:
+			case TROLL:
+			case MOUNTAIN_TROLL:
 				/* TODO I (smelC) wrote these ones */
 				return presentMonsterKind(monsterKind) + "s";
 			case MUD_GOLEM:
@@ -184,6 +191,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case KOBOLD:
 				return presentMonsterKind(monsterKind) + E;
 			case KOBOLD_WIZARD:
+			case OGRE:
+			case OGRE_SHAMAN:
 				// TODO
 				return super.plural(monsterKind);
 			case ORC:
@@ -253,15 +262,21 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case BLUE_BABY_DRAGON:
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:
-				// TODO
+			case KOBOLD_WIZARD:
+			case OGRE:
+			case OGRE_SHAMAN:
+			case GREEN_DRAGON:
+			case BLUE_DRAGON:
+			case BLACK_DRAGON:
+			case RED_DRAGON:
+			case GOLD_DRAGON:
+			case TROLL:
+			case MOUNTAIN_TROLL:
 				return super.presentMonsterKind(mkind);
 			case MUD_GOLEM:
 				return "Schlamm-Golem";
 			case KOBOLD:
 				return "Kobold";
-			case KOBOLD_WIZARD:
-				// TODO
-				return "Kobold Wizard";
 			case ORC:
 				return "Ork";
 			case ORC_SHAMAN:
@@ -818,6 +833,16 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 					break;
 				case URUK_HAI:
 				case GOBLIN_KING:
+					/* TODO Those two added by smelC */
+				case OGRE:
+				case OGRE_SHAMAN:
+				case GREEN_DRAGON:
+				case BLUE_DRAGON:
+				case BLACK_DRAGON:
+				case RED_DRAGON:
+				case GOLD_DRAGON:
+				case TROLL:
+				case MOUNTAIN_TROLL:
 					result.append("schlägt");
 					break;
 			}
@@ -2023,11 +2048,18 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case GOBLIN_KING:
 			case GREEN_BABY_DRAGON:
 			case BLUE_BABY_DRAGON:
+			case GREEN_DRAGON:
+			case BLUE_DRAGON:
+			case BLACK_DRAGON:
+			case RED_DRAGON:
+			case GOLD_DRAGON:
 			case MUD_GOLEM:
 			case KOBOLD:
 			case KOBOLD_WIZARD:
 			case ORC:
 			case ORC_SHAMAN:
+			case TROLL:
+			case MOUNTAIN_TROLL:
 				return Gender.MALE;
 			case ORC_WITCH:
 			case GOBLIN_QUEEN:
@@ -2039,7 +2071,10 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case RAT_LEADER:
 				return Gender.FEMALE;
 			case SKELETON:
+				/* Those three added by smelC */
 			case WHITE_GHOST:
+			case OGRE:
+			case OGRE_SHAMAN:
 				return Gender.NEUTRAL;
 			case BLACK_SPIDER:
 			case PINK_SPIDER:

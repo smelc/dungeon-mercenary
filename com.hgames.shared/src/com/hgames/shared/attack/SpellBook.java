@@ -7,6 +7,7 @@ import java.util.EnumMap;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.monster.DragonColor;
 
 /**
  * A collection of spells, for some {@link WizardLevel}.
@@ -39,6 +40,13 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
+	public static SpellBook createOgreShamanSpellBook() {
+		final SpellBook result = new SpellBook(WizardLevel.NORMAL);
+		result.addSpell(new ISpell.Impl(SpellKind.SLOWNESS));
+		result.addSpell(new ISpell.Impl(SpellKind.HEALTH));
+		return result;
+	}
+
 	public static SpellBook createOrcSpellBook(boolean shamanOrWitch) {
 		final SpellBook result = new SpellBook(WizardLevel.NORMAL);
 		result.addSpell(new ISpell.Impl(SpellKind.BLOOD_LUST));
@@ -48,9 +56,31 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
-	public static SpellBook createDragonSpellBook() {
-		final SpellBook result = new SpellBook(/* OK for babies */ WizardLevel.NORMAL);
+	public static SpellBook createDragonSpellBook(DragonColor color, boolean baby) {
+		final SpellBook result = new SpellBook(baby ? WizardLevel.NORMAL : WizardLevel.MASTER);
 		result.addSpell(new ISpell.Impl(SpellKind.DRAGON_BREATH));
+		if (!baby) {
+			switch (color) {
+			case BLUE:
+				result.addSpell(new ISpell.Impl(SpellKind.TELEPORTATION));
+				break;
+			case GREEN:
+				break;
+			case RED:
+			case BLACK:
+				result.addSpell(new ISpell.Impl(SpellKind.FIREBOLT));
+				break;
+			case GOLD:
+				/* Take all spells of other dragons */
+				for (DragonColor other : DragonColor.values()) {
+					if (other == DragonColor.GOLD)
+						/* Do not loop for eternity */
+						continue;
+					result.addSpells(createDragonSpellBook(other, baby).getSpells());
+				}
+				result.addSpell(new ISpell.Impl(SpellKind.SLOWNESS));
+			}
+		}
 		return result;
 	}
 
@@ -67,11 +97,28 @@ public class SpellBook implements Serializable {
 	}
 
 	/**
+	 * Adds {@code s} to {@code this} if this spell's kind isn't in there
+	 * already.
+	 * 
 	 * @param s
 	 * @return {@code this}.
 	 */
 	public SpellBook addSpell(ISpell s) {
-		spells.put(s.getSpellKind(), s);
+		final SpellKind sk = s.getSpellKind();
+		if (!spells.containsKey(sk))
+			spells.put(s.getSpellKind(), s);
+		return this;
+	}
+
+	/**
+	 * Add spells of {@code others} whose kind isn't in {@code this} already.
+	 * 
+	 * @param others
+	 * @return {@code this}.
+	 */
+	public SpellBook addSpells(Collection<ISpell> others) {
+		for (ISpell other : others)
+			addSpell(other);
 		return this;
 	}
 
@@ -109,11 +156,11 @@ public class SpellBook implements Serializable {
 		}
 
 		public int getCastDistanceModifier() {
-			return getCooldownModifier();
+			return -getCooldownModifier();
 		}
 
 		public int getDurationModifier() {
-			return getCooldownModifier();
+			return -getCooldownModifier();
 		}
 
 		public int getRadiusModifier() {

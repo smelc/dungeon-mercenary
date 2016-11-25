@@ -15,9 +15,9 @@ import com.hgames.shared.attack.SwordSpecialAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.wall.Altar.AltarKind;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.ForgeKind;
-import com.hgames.shared.gridelement.wall.Altar.AltarKind;
 import com.hgames.shared.item.ArmorOrShield;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
@@ -1007,11 +1007,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				break;
 			case ORC_N_GOBS:
 				buf.append("n ", null);
-				buf.append("orc or goblin", color);
+				buf.append("orc or goblin or troll", color);
 				break;
-			// case TROLL_SLAYING:
-			// buf.append("troll", color);
-			// break;
 			case UNDEAD:
 				buf.append("n ", null);
 				buf.append("undead", color);

@@ -45,13 +45,14 @@ public interface ISpell extends Serializable {
 	 */
 	public enum SpellKind {
 		/** Fury without the decrease of damages taken */
-		BLOOD_LUST, DRAGON_BREATH, FIREBOLT, PROTECTION, RAISE_SKELETON, SLOWNESS, TELEPORTATION;
+		BLOOD_LUST, DRAGON_BREATH, FIREBOLT, HEALTH, PROTECTION, RAISE_SKELETON, SLOWNESS, TELEPORTATION;
 
 		public int getCooldown() {
 			switch (this) {
 			case BLOOD_LUST:
 			case DRAGON_BREATH:
 			case FIREBOLT:
+			case HEALTH:
 			case PROTECTION:
 			case RAISE_SKELETON:
 			case SLOWNESS:
@@ -64,16 +65,14 @@ public interface ISpell extends Serializable {
 		public int getCastDistance() {
 			switch (this) {
 			case DRAGON_BREATH:
-				/*
-				 * This depends on the shape of the burst, defined in
-				 * Monsters.getDragonBreath
-				 */
-				return 3;
+				/* That's for a baby dragon */
+				return 4;
 			case BLOOD_LUST:
 			case RAISE_SKELETON:
 				return 5;
 			case FIREBOLT:
 				return 6;
+			case HEALTH:
 			case PROTECTION:
 			case SLOWNESS:
 			case TELEPORTATION:
@@ -82,6 +81,8 @@ public interface ISpell extends Serializable {
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		public static final int CAST_DISTANCE_ADULT_DRAGON_MODIFIER = 5;
+
 		public int getDuration() {
 			switch (this) {
 			case BLOOD_LUST:
@@ -89,6 +90,7 @@ public interface ISpell extends Serializable {
 			case SLOWNESS:
 				return 5;
 			case DRAGON_BREATH:
+			case HEALTH:
 			case FIREBOLT:
 			case RAISE_SKELETON:
 			case TELEPORTATION:
@@ -102,6 +104,7 @@ public interface ISpell extends Serializable {
 			switch (this) {
 			case BLOOD_LUST:
 			case DRAGON_BREATH:
+			case HEALTH:
 			case PROTECTION:
 			case RAISE_SKELETON:
 			case SLOWNESS:
@@ -121,6 +124,7 @@ public interface ISpell extends Serializable {
 			case BLOOD_LUST:
 			case DRAGON_BREATH:
 			case FIREBOLT:
+			case HEALTH:
 			case SLOWNESS:
 				return true;
 			case PROTECTION:

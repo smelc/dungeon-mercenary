@@ -26,7 +26,8 @@ public enum Achievement {
 	GKING_SLAYER,
 	/** Kill a goblin queen */
 	GQUEEN_SLAYER,
-	REACH_DEPTH_2, REACH_DEPTH_3, REACH_DEPTH_4, REACH_DEPTH_5, REACH_DEPTH_6, REACH_DEPTH_7, REACH_DEPTH_8, REACH_DEPTH_9, REACH_DEPTH_10;
+	/** Kill a dragon */
+	DRAGON_SLAYER, REACH_DEPTH_2, REACH_DEPTH_3, REACH_DEPTH_4, REACH_DEPTH_5, REACH_DEPTH_6, REACH_DEPTH_7, REACH_DEPTH_8, REACH_DEPTH_9, REACH_DEPTH_10, REACH_DEPTH_11, REACH_DEPTH_12, REACH_DEPTH_13, REACH_DEPTH_14;
 
 	public static Achievement getDepthReach(int nextDepth) {
 		switch (nextDepth) {
@@ -48,6 +49,14 @@ public enum Achievement {
 			return REACH_DEPTH_9;
 		case 10:
 			return REACH_DEPTH_10;
+		case 11:
+			return REACH_DEPTH_11;
+		case 12:
+			return REACH_DEPTH_12;
+		case 13:
+			return REACH_DEPTH_13;
+		case 14:
+			return REACH_DEPTH_14;
 		default:
 			return null;
 		}
@@ -73,7 +82,14 @@ public enum Achievement {
 		case REACH_DEPTH_8:
 		case REACH_DEPTH_9:
 		case REACH_DEPTH_10:
+		case REACH_DEPTH_11:
+		case REACH_DEPTH_12:
 			return AchievementDifficulty.SILVER;
+		case REACH_DEPTH_13:
+		case REACH_DEPTH_14:
+			return AchievementDifficulty.GOLD;
+		case DRAGON_SLAYER:
+			return AchievementDifficulty.PLATINUM;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
@@ -92,11 +108,10 @@ public enum Achievement {
 		case DWARF_DOOR_KNOCK:
 		case GKING_SLAYER:
 		case GQUEEN_SLAYER:
+		case DRAGON_SLAYER:
 			Global.log(Tags.ACHIEVEMENTS, "Unexpected state in " + getClass().getSimpleName() + "::depth()",
 					true);
 			return -1;
-		case REACH_DEPTH_10:
-			return 10;
 		case REACH_DEPTH_2:
 			return 2;
 		case REACH_DEPTH_3:
@@ -113,6 +128,16 @@ public enum Achievement {
 			return 8;
 		case REACH_DEPTH_9:
 			return 9;
+		case REACH_DEPTH_10:
+			return 10;
+		case REACH_DEPTH_11:
+			return 11;
+		case REACH_DEPTH_12:
+			return 12;
+		case REACH_DEPTH_13:
+			return 13;
+		case REACH_DEPTH_14:
+			return 14;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
@@ -132,8 +157,8 @@ public enum Achievement {
 		case ITS_A_TRAP:
 		case GKING_SLAYER:
 		case GQUEEN_SLAYER:
+		case DRAGON_SLAYER:
 		case PERMANENTLY_TELEPATHIC:
-		case REACH_DEPTH_10:
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
 		case REACH_DEPTH_4:
@@ -142,6 +167,11 @@ public enum Achievement {
 		case REACH_DEPTH_7:
 		case REACH_DEPTH_8:
 		case REACH_DEPTH_9:
+		case REACH_DEPTH_10:
+		case REACH_DEPTH_11:
+		case REACH_DEPTH_12:
+		case REACH_DEPTH_13:
+		case REACH_DEPTH_14:
 			return false;
 		}
 		throw Utils.newUnmatchedISE(this);

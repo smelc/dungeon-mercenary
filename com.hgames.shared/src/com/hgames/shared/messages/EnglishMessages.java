@@ -207,7 +207,8 @@ public class EnglishMessages implements IMessages {
 			return "Goblin King Slayer";
 		case GQUEEN_SLAYER:
 			return "Goblin Queen Slayer";
-		case REACH_DEPTH_10:
+		case DRAGON_SLAYER:
+			return "Dragon Slayer";
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
 		case REACH_DEPTH_4:
@@ -216,6 +217,11 @@ public class EnglishMessages implements IMessages {
 		case REACH_DEPTH_7:
 		case REACH_DEPTH_8:
 		case REACH_DEPTH_9:
+		case REACH_DEPTH_10:
+		case REACH_DEPTH_11:
+		case REACH_DEPTH_12:
+		case REACH_DEPTH_13:
+		case REACH_DEPTH_14:
 			return difficulty(a.getDifficulty()) + " Mercenary " + a.depth();
 		}
 		throw Utils.newUnmatchedISE(a);
@@ -240,7 +246,8 @@ public class EnglishMessages implements IMessages {
 			return "Kill a goblin king";
 		case GQUEEN_SLAYER:
 			return "Kill a goblin queen";
-		case REACH_DEPTH_10:
+		case DRAGON_SLAYER:
+			return "Kill an adult dragon";
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
 		case REACH_DEPTH_4:
@@ -249,6 +256,11 @@ public class EnglishMessages implements IMessages {
 		case REACH_DEPTH_7:
 		case REACH_DEPTH_8:
 		case REACH_DEPTH_9:
+		case REACH_DEPTH_10:
+		case REACH_DEPTH_11:
+		case REACH_DEPTH_12:
+		case REACH_DEPTH_13:
+		case REACH_DEPTH_14:
 			return "Reach the dungeon's depth " + a.depth();
 		}
 		throw Utils.newUnmatchedISE(a);
@@ -494,13 +506,23 @@ public class EnglishMessages implements IMessages {
 			return "goblin queen";
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
-			return colorOf(mkind.toDragonColor().toRunic()) + " baby dragon";
+			return colorOf(mkind.toDragonColor(), false) + " dragon";
+		case GREEN_DRAGON:
+		case BLUE_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
+			return colorOf(mkind.toDragonColor(), false) + " dragon";
 		case MUD_GOLEM:
 			return "mud golem";
 		case KOBOLD:
 			return "kobold";
 		case KOBOLD_WIZARD:
 			return "kobold wizard";
+		case OGRE:
+			return "ogre";
+		case OGRE_SHAMAN:
+			return "ogre shaman";
 		case ORC:
 			return "orc";
 		case ORC_SHAMAN:
@@ -517,6 +539,10 @@ public class EnglishMessages implements IMessages {
 			return "big rat";
 		case SKELETON:
 			return "skeleton";
+		case TROLL:
+			return "troll";
+		case MOUNTAIN_TROLL:
+			return "black troll";
 		case BLACK_SPIDER:
 			return "black spider";
 		case PINK_SPIDER:
@@ -615,7 +641,6 @@ public class EnglishMessages implements IMessages {
 		case DWARF_DOOR_KNOCK:
 		case CHUCK_NORRIS:
 		case ITS_A_TRAP:
-		case REACH_DEPTH_10:
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
 		case REACH_DEPTH_4:
@@ -624,12 +649,18 @@ public class EnglishMessages implements IMessages {
 		case REACH_DEPTH_7:
 		case REACH_DEPTH_8:
 		case REACH_DEPTH_9:
+		case REACH_DEPTH_10:
+		case REACH_DEPTH_11:
+		case REACH_DEPTH_12:
+		case REACH_DEPTH_13:
+		case REACH_DEPTH_14:
 			result.append(brief, hcc.getMessagesRedish());
 			break;
 		case FRODO:
 		case GIMLI:
 		case GKING_SLAYER:
 		case GQUEEN_SLAYER:
+		case DRAGON_SLAYER:
 			result.append(brief, hcc.get(IDescriptions.Skeleton.POSITIVE));
 			break;
 		case PERMANENTLY_TELEPATHIC:
@@ -656,13 +687,15 @@ public class EnglishMessages implements IMessages {
 		case GQUEEN_SLAYER:
 			result.append(", because you killed the goblin queen!", null);
 			break;
+		case DRAGON_SLAYER:
+			result.append(", because you killed a dragon!", null);
+			break;
 		case ITS_A_TRAP:
 			result.append(", because you killed a monster with a barrel's explosion!", null);
 			break;
 		case PERMANENTLY_TELEPATHIC:
 			result.append(", because you became permanently telepathic!", null);
 			break;
-		case REACH_DEPTH_10:
 		case REACH_DEPTH_2:
 		case REACH_DEPTH_3:
 		case REACH_DEPTH_4:
@@ -671,6 +704,11 @@ public class EnglishMessages implements IMessages {
 		case REACH_DEPTH_7:
 		case REACH_DEPTH_8:
 		case REACH_DEPTH_9:
+		case REACH_DEPTH_10:
+		case REACH_DEPTH_11:
+		case REACH_DEPTH_12:
+		case REACH_DEPTH_13:
+		case REACH_DEPTH_14:
 			break;
 		}
 		result.append(".", null);
@@ -1199,7 +1237,7 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String aHazeCoalescesAround(Item item, RunicKind runic) {
-		return "A " + colorOf(runic) + " haze coalesces around your " + getSimpleNounPhrase(item) + ".";
+		return "A " + colorOf(runic, true) + " haze coalesces around your " + getSimpleNounPhrase(item) + ".";
 	}
 
 	@Override
@@ -1282,6 +1320,11 @@ public class EnglishMessages implements IMessages {
 			case CHAOS_DOG:
 			case GREEN_BABY_DRAGON:
 			case BLUE_BABY_DRAGON:
+			case GREEN_DRAGON:
+			case BLUE_DRAGON:
+			case BLACK_DRAGON:
+			case RED_DRAGON:
+			case GOLD_DRAGON:
 			case RAT:
 			case RAT_LEADER:
 				result.append("bites");
@@ -1291,7 +1334,13 @@ public class EnglishMessages implements IMessages {
 			case WHITE_SPIDER:
 				result.append("stings");
 				break;
+			case OGRE:
+			case OGRE_SHAMAN:
+				result.append("batters");
+				break;
 			case GOBLIN_KING:
+			case TROLL:
+			case MOUNTAIN_TROLL:
 			case URUK_HAI:
 				result.append("slams");
 				break;
@@ -1600,6 +1649,19 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String theFooLooksHealthier(IAnimate animate) {
+		if (animate.isPlayer())
+			return "You feel better as some of your wounds heal.";
+		else {
+			final StringBuilder result = new StringBuilder();
+			result.append("The ");
+			result.append(presentMonsterKind(animate.getMonsterKind()));
+			result.append(" looks healthier as some of its wounds close up.");
+			return result.toString();
+		}
+	}
+
+	@Override
 	public String afraidOfYourSwingTheFooMustBackAway(IAnimate pushed) {
 		final StringBuilder result = new StringBuilder();
 		result.append("To avoid your fierce attack, ");
@@ -1614,30 +1676,37 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String hitByDragonBreath(IAnimate hit, DragonColor color) {
+	public String hitByDragonBreath(IAnimate hit, boolean baby, DragonColor color) {
+		final StringBuilder result = new StringBuilder();
+		final boolean player = hit.isPlayer();
+		if (player) {
+			result.append("As you're engulfed by the ");
+		} else {
+			result.append("The ");
+			result.append(presentMonsterKind(hit.getMonsterKind()));
+			result.append(" is engulfed by the ");
+		}
+		result.append(colorOf(color, false));
+		if (baby)
+			result.append("baby ");
+		result.append("'s dragon breath");
+		if (player)
+			result.append(player ? ", " : " and ");
 		switch (color) {
 		case GREEN:
-			if (hit.isPlayer())
-				return "As you're engulfed by the green dragon's breath, you feel sick.";
-			else {
-				final StringBuilder result = new StringBuilder();
-				result.append("The ");
-				result.append(presentMonsterKind(hit.getMonsterKind()));
-				result.append(" is engulfed by the green dragon's breath and starts looking sick");
-				return result.toString();
-			}
+			result.append(player ? "you feel sick" : "and starts looking sick");
+			break;
 		case BLUE:
-			if (hit.isPlayer())
-				return "As you're engulfed by the blue dragon's breath, you are electrocuted.";
-			else {
-				final StringBuilder result = new StringBuilder();
-				result.append("The ");
-				result.append(presentMonsterKind(hit.getMonsterKind()));
-				result.append(" is electrocuted when being engulfed by the blue dragon's breath");
-				return result.toString();
-			}
+			result.append(player ? "you are electrocuted" : " gets electrocuted");
+			break;
+		case BLACK:
+		case GOLD:
+		case RED:
+			result.append(player ? "you are burnt" : " gets burnt");
+			break;
 		}
-		throw Utils.newUnmatchedISE(color);
+		result.append(".");
+		return result.toString();
 	}
 
 	@Override
@@ -2151,7 +2220,7 @@ public class EnglishMessages implements IMessages {
 			return "KABOOM! The dynamite bomb explodes!";
 		case PARALYSIS:
 		case POISON:
-			return "With a " + colorOf(bk.getRunicKind()) + " smoke, the " + getSimpleBoBNounPhrase(b)
+			return "With a " + colorOf(bk.getRunicKind(), true) + " smoke, the " + getSimpleBoBNounPhrase(b)
 					+ " explodes!";
 		}
 		throw Utils.newUnmatchedISE(bk);
@@ -2549,10 +2618,10 @@ public class EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(ik);
 	}
 
-	private String colorOf(IRunic.RunicKind rKind) {
+	private String colorOf(IRunic.RunicKind rKind, boolean adjective) {
 		switch (rKind) {
 		case DRAGON_SLAYING:
-			return "golden";
+			return adjective ? "golden" : "gold";
 		case FORCE:
 			return "pink";
 		case LIGHTNING:
@@ -2575,6 +2644,21 @@ public class EnglishMessages implements IMessages {
 		// return "dark green";
 		}
 		throw Utils.newUnmatchedISE(rKind);
+	}
+
+	private String colorOf(DragonColor dragonColor, boolean adjective) {
+		switch (dragonColor) {
+		case BLACK:
+			return "black";
+		case BLUE:
+		case GREEN:
+			return colorOf(dragonColor.toRunic(), adjective);
+		case GOLD:
+			return colorOf(RunicKind.DRAGON_SLAYING, adjective);
+		case RED:
+			return "red";
+		}
+		throw Utils.newUnmatchedISE(dragonColor);
 	}
 
 	private boolean startsWithVowel(String s) {
@@ -2635,12 +2719,21 @@ public class EnglishMessages implements IMessages {
 		case PLAYER:
 			return Gender.MALE;
 		case GOBLIN_QUEEN:
+		case OGRE:
+		case OGRE_SHAMAN:
 		case ORC_WITCH:
 		case BLACK_SPIDER:
 		case PINK_SPIDER:
 		case WHITE_SPIDER:
 			return Gender.FEMALE;
+		case GREEN_DRAGON:
+		case BLUE_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
 		case SKELETON:
+		case TROLL:
+		case MOUNTAIN_TROLL:
 		case WHITE_GHOST:
 		case RAT:
 		case RAT_LEADER:

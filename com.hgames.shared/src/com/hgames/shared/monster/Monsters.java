@@ -1,8 +1,5 @@
 package com.hgames.shared.monster;
 
-import java.util.HashSet;
-import java.util.Set;
-
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.Utils;
@@ -13,9 +10,6 @@ import com.hgames.shared.item.Inventories;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.monster.AI.AIState;
 import com.hgames.shared.team.Team;
-
-import squidpony.squidgrid.Direction;
-import squidpony.squidmath.Coord;
 
 /**
  * Constants and helpers about monsters.
@@ -29,36 +23,16 @@ public class Monsters {
 	private static final int GOBLIN_KING_HEALTH = GOBLIN_HEALTH * 2;
 	private static final int GOBLIN_QUEEN_HEALTH = (GOBLIN_HEALTH + GOBLIN_KING_HEALTH) / 2;
 	private static final int KOBOLD_HEALTH = 7;
+	private static final int OGRE_HEALTH = 65;
 	private static final int ORC_HEALTH = 30;
+	private static final int GOLEM_HEALTH = ORC_HEALTH * 2;
 	private static final int BABY_DRAGON_HEALTH = ORC_HEALTH;
+	private static final int DRAGON_HEALTH = 150;
 	private static final int SKELETON_HEALTH = GOBLIN_HEALTH;
 	private static final int SPIDER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2;
 	private static final int RAT_HEALTH = 5;
 	private static final int RAT_LEADER_HEALTH = 7;
-	// private static final int TROLL_HEALTH = 65;
-
-	/**
-	 * @param dragon
-	 *            The dragon's position.
-	 * @return The dragon breath, oriented to the east.
-	 */
-	/*
-	 * It this is changed, so should SpellKind.DRAGON_BREATH.getCastDistance()
-	 */
-	public static Set<Coord> getDragonBreath(Coord dragon) {
-		final Set<Coord> result = new HashSet<Coord>(6);
-		Coord d = dragon.translate(Direction.RIGHT);
-		result.add(d);
-		d = d.translate(Direction.RIGHT);
-		result.add(d);
-		d = d.translate(Direction.RIGHT);
-		/* At the middle of the cross */
-		result.add(d);
-		result.add(d.translate(Direction.UP));
-		result.add(d.translate(Direction.DOWN));
-		result.add(d.translate(Direction.RIGHT));
-		return result;
-	}
+	private static final int TROLL_HEALTH = 65;
 
 	/**
 	 * @author smelC
@@ -115,6 +89,12 @@ public class Monsters {
 			case GREEN_BABY_DRAGON:
 			case BLUE_BABY_DRAGON:
 				return newDragon(team, mas, mkind.toDragonColor(), true);
+			case GREEN_DRAGON:
+			case BLUE_DRAGON:
+			case BLACK_DRAGON:
+			case RED_DRAGON:
+			case GOLD_DRAGON:
+				return newDragon(team, mas, mkind.toDragonColor(), false);
 			case CHAOS_DOG:
 				return newChaosDog(team, mas);
 			case WHITE_GHOST:
@@ -137,6 +117,10 @@ public class Monsters {
 				return newKobold(team, mas);
 			case KOBOLD_WIZARD:
 				return newKoboldWizard(team, mas);
+			case OGRE:
+				return newOgre(team, mas);
+			case OGRE_SHAMAN:
+				return newOgreShaman(team, mas);
 			case ORC:
 				return newOrc(team, mas);
 			case ORC_SHAMAN:
@@ -151,6 +135,10 @@ public class Monsters {
 				return newRat(team, true, mas);
 			case SKELETON:
 				return newSkeleton(team, mas);
+			case TROLL:
+				return newTroll(team, mas);
+			case MOUNTAIN_TROLL:
+				return newMoutainTroll(team, mas);
 			case BLACK_SPIDER:
 			case PINK_SPIDER:
 			case WHITE_SPIDER:
@@ -189,11 +177,11 @@ public class Monsters {
 
 		/** @return A dragon at {@code (0,0)}. */
 		private IAnimate newDragon(Team team, AI mas, DragonColor color, boolean baby) {
-			final MKind mk = color.toMKind();
-			final Attributes attrs = new Attributes(mk, SpellBook.createDragonSpellBook(),
+			final MKind mk = color.toMKind(baby);
+			final Attributes attrs = new Attributes(mk, SpellBook.createDragonSpellBook(color, baby),
 					/* clairvoyant */true);
-			return build(IRace.DRAGON, team, color.toMKind(), BABY_DRAGON_HEALTH, mas, attrs,
-					Inventories.getDragonInventory(color));
+			return build(IRace.DRAGON, team, mk, baby ? BABY_DRAGON_HEALTH : DRAGON_HEALTH, mas, attrs,
+					Inventories.getDragonInventory(color, baby));
 		}
 
 		/** @return A chaos dog at (0, 0). */
@@ -247,7 +235,7 @@ public class Monsters {
 			}
 			if (mk == null)
 				throw Utils.newUnmatchedISE(gk);
-			return build(IRace.GOLEM, team, mk, ORC_HEALTH * 2, mas, null, Inventories.MUD_GOLEM_INVENTORY);
+			return build(IRace.GOLEM, team, mk, GOLEM_HEALTH * 2, mas, null, Inventories.MUD_GOLEM_INVENTORY);
 		}
 
 		/** @return A kobold at (0, 0). */
@@ -262,6 +250,18 @@ public class Monsters {
 			final Attributes attrs = new Attributes(mkind, SpellBook.createKoboldWizardSpellBook());
 			return build(IRace.VANILLA_MONSTER, team, mkind, KOBOLD_HEALTH, mas, attrs,
 					Inventories.KOBOLD_INVENTORY);
+		}
+
+		/** @return An ogre at (0, 0). */
+		private IAnimate newOgre(Team team, AI mas) {
+			return build(IRace.OGRE, team, MKind.OGRE, OGRE_HEALTH, mas, null, Inventories.OGRE_INVENTORY);
+		}
+
+		/** @return An ogre shaman at (0, 0). */
+		private IAnimate newOgreShaman(Team team, AI mas) {
+			final MKind mkind = MKind.OGRE_SHAMAN;
+			final Attributes attrs = new Attributes(mkind, SpellBook.createOgreShamanSpellBook());
+			return build(IRace.OGRE, team, mkind, OGRE_HEALTH, mas, attrs, Inventories.OGRE_INVENTORY);
 		}
 
 		/** @return An orc at (0, 0). */
@@ -288,6 +288,18 @@ public class Monsters {
 		private IAnimate newSkeleton(Team team, AI mas) {
 			return build(IRace.DUMB_UNDEAD, team, MKind.SKELETON, SKELETON_HEALTH, mas, null,
 					Inventories.SKELETON_INVENTORY);
+		}
+
+		/** @return A troll at (0, 0). */
+		private IAnimate newTroll(Team team, AI mas) {
+			return build(IRace.TROLL, team, MKind.TROLL, TROLL_HEALTH, mas, null,
+					Inventories.TROLL_INVENTORY);
+		}
+
+		/** @return A mountain troll at (0, 0). */
+		private IAnimate newMoutainTroll(Team team, AI mas) {
+			return build(IRace.TROLL, team, MKind.MOUNTAIN_TROLL, TROLL_HEALTH, mas, null,
+					Inventories.MOUNTAIN_TROLL_INVENTORY);
 		}
 
 		/** @return A spider at (0, 0). */
