@@ -1,12 +1,21 @@
 package com.hgames.shared.player;
 
+import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.item.IArmor;
+import com.hgames.shared.item.IArmor.ArmorKind;
+import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.Potion;
+import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.item.Shield;
+import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.Weapons;
-import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.AI.AIState;
+import com.hgames.shared.monster.MKind;
 import com.hgames.shared.team.Team;
 
 /**
@@ -23,12 +32,27 @@ public class Players {
 	 *            The player's initial location.
 	 * @return A player at (x,y) whose starting health is {@code health}.
 	 */
-	public static IAnimate createPlayer(IRace race, String name, int x, int y, Team team) {
-		final IAnimate result = new IAnimate.Impl(race, name, MKind.PLAYER,
-				INITIAL_PLAYER_HEALTH, team,
+	public static IAnimate createPlayer(IRace race, String name, int x, int y, Team team, int depth) {
+		final IAnimate result = new IAnimate.Impl(race, name, MKind.PLAYER, INITIAL_PLAYER_HEALTH, team,
 				new AI(/* doesn't matter */ AIState.SLEEPING), null);
 		result.setXY(x, y);
-		result.setInventory(Players.createInitialPlayerInventory());
+		final Inventory inventory = Players.createInitialPlayerInventory();
+		result.setInventory(inventory);
+		if (1 < depth && Global.DEBUG) {
+			/*
+			 * Being created at depth > 1 and debug is ON. I'.e. I'm testing
+			 * stuff.
+			 */
+			inventory.add(Weapons.GREAT_AXE.deepClone());
+			inventory.add(new IArmor.Impl(ArmorKind.PLATE, null, false));
+			inventory.add(new Shield.Impl(ShieldKind.HEAVY_METAL_SHIELD, null, false));
+			result.setFullHealth(128);
+			result.setHealth(result.getFullHealth());
+			for (RunicKind rk : RunicKind.values())
+				inventory.add(new IRunic.Impl(1, rk));
+			for (PotionKind pk : PotionKind.values())
+				inventory.add(new Potion.Impl(pk, 1));
+		}
 		return result;
 	}
 

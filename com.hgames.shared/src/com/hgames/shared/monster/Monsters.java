@@ -177,6 +177,8 @@ public class Monsters {
 
 		/** @return A dragon at {@code (0,0)}. */
 		private IAnimate newDragon(Team team, AI mas, DragonColor color, boolean baby) {
+			/* Adult dragons are always sleeping */
+			mas.setSleeping();
 			final MKind mk = color.toMKind(baby);
 			final Attributes attrs = new Attributes(mk, SpellBook.createDragonSpellBook(color, baby),
 					/* clairvoyant */true);

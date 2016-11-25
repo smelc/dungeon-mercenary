@@ -363,7 +363,8 @@ public class DMMapGenerator implements MapGenerator {
 
 	@Override
 	public int getHighGrassPercentage(int depth) {
-		return getGrassPercentage(depth);
+		// Not coded for the moment
+		return 0;
 	}
 
 	@Override

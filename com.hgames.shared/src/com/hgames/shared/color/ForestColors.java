@@ -13,19 +13,19 @@ public class ForestColors extends ILevelColors.Builder {
 	public ForestColors() {
 		/* Walls foreground */
 		// forest-trial-4
-		addWallFG(buildOpaque(121, 145, 44));
-		/* Walls backgrounds */
-		addWallBG(buildOpaque(54, 58, 11));
-		/* Empty cells background */
-		addFloorBG(buildOpaque(110, 174, 25));
-
-		// /* Walls foreground */
-		// // forest-trial-2
-		// addWallFG(buildOpaque(93, 82, 43));
+		// addWallFG(buildOpaque(121, 145, 44));
 		// /* Walls backgrounds */
 		// addWallBG(buildOpaque(54, 58, 11));
 		// /* Empty cells background */
-		// addEmpty(buildOpaque(115, 126, 20));
+		// addFloorBG(buildOpaque(110, 174, 25));
+
+		// /* Walls foreground */
+		// forest-trial-2
+		addWallFG(buildOpaque(93, 82, 43));
+		/* Walls backgrounds */
+		addWallBG(buildOpaque(54, 58, 11));
+		/* Empty cells background */
+		addFloorBG(buildOpaque(115, 126, 20));
 
 		// forest-trial-1
 		/* Walls foreground */

@@ -264,6 +264,8 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 	@Override
 	protected int mustHave(MKind mkind) {
 		switch (mkind) {
+		case TROLL:
+			return depth == 12 ? 1 : 0;
 		case BLACK_DRAGON:
 		case BLACK_SPIDER:
 		case BLUE_BABY_DRAGON:
@@ -292,8 +294,6 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case RAT_LEADER:
 		case RED_DRAGON:
 		case SKELETON:
-		case TROLL:
-			return depth == 12 ? 1 : 0;
 		case MOUNTAIN_TROLL:
 		case URUK_HAI:
 		case WHITE_GHOST:

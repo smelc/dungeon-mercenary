@@ -132,7 +132,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 
 		{
 			if (save == null)
-				this.players.add(Players.createPlayer(IRace.HUMAN, "tchoubitchou", 0, 0, Team.PLAYER));
+				this.players.add(Players.createPlayer(IRace.HUMAN, "tchoubitchou", 0, 0, Team.PLAYER,
+						Level.STARTING_DEPTH));
 			else
 				this.players.addAll(save.players);
 
