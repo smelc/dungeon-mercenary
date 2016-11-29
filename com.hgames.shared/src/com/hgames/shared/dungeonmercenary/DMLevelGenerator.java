@@ -54,9 +54,11 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	protected boolean mastersOfficeAtDepth3;
 	protected boolean goblinBridgeAtDepth5;
+	protected boolean dragonsDenAtPenUltimateDepth = true;
 
 	protected transient ILevelBuildingInstructions masterOfficeMap;
 	protected transient ILevelBuildingInstructions solidBridgeMap;
+	protected transient ILevelBuildingInstructions dragonsDenMap;
 
 	protected /* @Nullable */ EnumMap<QuestKind, Integer> numberDoneAlready;
 
@@ -117,6 +119,15 @@ public class DMLevelGenerator implements LevelGenerator {
 				return getRawMap(pool, stable, depth);
 			} else
 				return solidBridgeMap;
+		} else if (depth == Level.MAX_DEPTH - 1 && dragonsDenAtPenUltimateDepth) {
+			/* Load */
+			loadDragonsDenMap(pool);
+			if (dragonsDenMap == null || dragonsDenMap.isDisposed()) {
+				/* Fallback, coz loading failed */
+				dragonsDenAtPenUltimateDepth = false;
+				return getRawMap(pool, stable, depth);
+			} else
+				return dragonsDenMap;
 		} else {
 			final RawMap rawMap = new DMMapGenerator(stable).getRawMap(depth);
 			return new MapOnlyLevelBuildingInstructions(rawMap);
@@ -158,6 +169,8 @@ public class DMLevelGenerator implements LevelGenerator {
 			return ILevelColors.Builder.mean(new MudColors(), 1, new ForestColors(), 1);
 		} else if (depth <= ForestColors.END_DEPTH)
 			return new ForestColors();
+		else if (depth == Level.MAX_DEPTH - 1)
+			return new GreyCastleGridColors();
 		else if (Level.MAX_DEPTH == depth)
 			return new DarkEternalNightColors();
 		else {
@@ -498,6 +511,22 @@ public class DMLevelGenerator implements LevelGenerator {
 			goblinBridgeAtDepth5 = false;
 	}
 
+	private void loadDragonsDenMap(HPool pool) {
+		if (dragonsDenMap != null) {
+			if (dragonsDenMap.isDisposed()) {
+				logWitnessingDisposedCustomMap();
+				dragonsDenMap = null;
+			} else
+				/* Reuse #dragonsDenMap */
+				return;
+		}
+
+		dragonsDenMap = loadCustomMap(assetLoader, pool, LevelKind.DRAGONS_DEN);
+		if (dragonsDenMap == null)
+			/* Could not load */
+			dragonsDenAtPenUltimateDepth = false;
+	}
+
 	private static void logWitnessingDisposedCustomMap() {
 		Global.infoLog(Tags.CUSTOM_MAP,
 				"Requesting the same custom map twice. This should work, but is unexpected.");
@@ -530,6 +559,8 @@ public class DMLevelGenerator implements LevelGenerator {
 			return "solidbridge.hmap";
 		case MASTER_OFFICE:
 			return "masteroffice.hmap";
+		case DRAGONS_DEN:
+			return "dragonsden.hmap";
 		case GENERATED:
 		case UNKNOWN_HANDWRITTEN:
 			Global.errLog(Tags.CUSTOM_MAP, "Filename of a " + lkind + " map should not be requested.");

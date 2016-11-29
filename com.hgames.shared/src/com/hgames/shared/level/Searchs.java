@@ -208,7 +208,9 @@ public class Searchs {
 		final double[][] map = new double[w][h];
 		for (int x = 0; x < w; x++) {
 			for (int y = 0; y < h; y++) {
-				final RawMapSymbol rms = RawMapSymbol.ofSym(rawMap[x][y]);
+				// Don't inline me, handy to debug
+				final char c = rawMap[x][y];
+				final RawMapSymbol rms = RawMapSymbol.ofSym(c);
 				if (rms == null) {
 					assert false;
 					/* In doubt */

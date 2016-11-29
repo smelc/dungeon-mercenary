@@ -64,7 +64,7 @@ public interface ILevelBuildingInstructions {
 	 * @author smelC
 	 */
 	public static enum LevelKind {
-		GENERATED, UNKNOWN_HANDWRITTEN, GOBLIN_BRIDGE, MASTER_OFFICE;
+		GENERATED, UNKNOWN_HANDWRITTEN, GOBLIN_BRIDGE, MASTER_OFFICE, DRAGONS_DEN;
 	}
 
 	/**

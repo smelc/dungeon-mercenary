@@ -260,7 +260,6 @@ public class TextMapParser {
 			final RawMapSymbol rms = getSurroundingTerrainSymbolIfUniform(width, height, c, false);
 			if (rms == null)
 				continue;
-			assert RawMapSymbol.ofSym(acc.cmap[c.x][c.y]) == RawMapSymbol.FLOOR;
 			acc.cmap[c.x][c.y] = rms.toSym();
 		}
 	}
@@ -863,6 +862,11 @@ public class TextMapParser {
 
 		private String present(Coord c) {
 			return c.x + "," + c.y;
+		}
+
+		@Override
+		public String toString() {
+			return Grids.printc(cmap);
 		}
 	}
 

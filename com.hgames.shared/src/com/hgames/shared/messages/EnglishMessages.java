@@ -775,6 +775,8 @@ public class EnglishMessages implements IMessages {
 			return null;
 		case MASTER_OFFICE:
 			return "You hear someone shout in the back: \"Who dare enter my office unannouced ?\"";
+		case DRAGONS_DEN:
+			return "Beuarh, this area has an obnoxious odour of burnt meat!";
 		}
 		throw Utils.newUnmatchedISE(level);
 	}
