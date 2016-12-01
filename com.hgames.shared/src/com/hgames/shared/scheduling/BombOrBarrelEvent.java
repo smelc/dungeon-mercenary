@@ -158,7 +158,15 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 		case CHASM:
 		case FLOOR:
 			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
-			return cof.getWalker() != null;
+			final IAnimate walker = cof.getWalker();
+			if (walker != null && !IAnimate.Util.isHidden(walker))
+				return true;
+			if (mc.getMapCellKind() == MapCellKind.CHASM)
+				return false;
+			else {
+				final IMapCell.Floor floor = (IMapCell.Floor) cof;
+				return floor.getBarrelKind() != null;
+			}
 		case WALL:
 			switch (bob.getBombKind()) {
 			case DYNAMITE:

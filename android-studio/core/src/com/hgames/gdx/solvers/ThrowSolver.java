@@ -27,7 +27,7 @@ abstract class ThrowSolver<U> {
 	}
 
 	void solve(final IAnimate thrower, Coord src, char thrownChar, IColor thrownStuffColor, Coord dst) {
-		final float slideDuration = 0.25f;
+		final float slideDuration = 0.5f;
 		final IAnimation animation;
 		{
 			final Level<?> level = thrower.getLevel();

@@ -121,7 +121,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	/** @return Whether something was done */
-	private static <T> boolean affect(Game<T> game, Potion potion, IMapCell cell, boolean dry) {
+	private static <T> boolean affect(Game<T> game, Potion potion, IMapCell cell, boolean may) {
 		switch (cell.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:
@@ -130,9 +130,12 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 			if (walker == null)
 				return false;
 			else {
-				if (!dry)
+				if (may) {
+					return !IAnimate.Util.isHidden(walker);
+				} else {
 					affect(game, potion, walker);
-				return true;
+					return true;
+				}
 			}
 		case WALL:
 			/* Walls are unaffected by potions */

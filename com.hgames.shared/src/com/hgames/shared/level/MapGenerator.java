@@ -164,7 +164,7 @@ public interface MapGenerator {
 		}
 
 		public List<Zone> getChasms() {
-			return chasms;
+			return chasms == null ? Collections.<Zone> emptyList() : chasms;
 		}
 
 		public List<Coord[]> getGrasses(IGridConfiguration config) {

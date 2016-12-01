@@ -1,6 +1,7 @@
 package com.hgames.shared.scheduling;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -387,7 +388,14 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 			final DijkstraMap.Measurement save = dijkstraMap.measurement;
 			if (measurement != null)
 				dijkstraMap.measurement = measurement;
-			assert DungeonUtility.inLevel(dijkstraMap.physicalMap, target.x, target.y);
+			if (!DungeonUtility.inLevel(dijkstraMap.physicalMap, target.x, target.y)) {
+				// FIXME CH Should be an assert. Breaks when monsters take
+				// stairs.
+				Global.errLog(Tags.AI,
+						"Invalid target: " + target.x + "," + target.y + " in physicalMap of size "
+								+ dijkstraMap.physicalMap.length + "," + dijkstraMap.physicalMap[0].length);
+				return Collections.<Coord> emptyList();
+			}
 			long begin = 0;
 			if (debug)
 				begin = System.currentTimeMillis();

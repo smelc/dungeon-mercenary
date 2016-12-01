@@ -326,7 +326,7 @@ public final class MoveResolutioner<T> {
 					return TryMoveResult.NOT_CONSUMED;
 				}
 			} else {
-				if (bookshelf && !dry)
+				if (bookshelf && player && !dry)
 					game.writeInInfoPanel(global.messages.theBookshelfIsEmpty(), null);
 				return TryMoveResult.NOT_CONSUMED;
 			}
