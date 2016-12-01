@@ -698,29 +698,32 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			map.fow.put(null, layers.fow);
 
 		if (throwMode != null) {
+			final T redc = colorCenter.getMessagesRedish();
 			final T orangec = colorCenter.getThrowEndColor();
+			final T pinkc = colorCenter.getThrowEffectAreaColor();
 			if (throwMode.orangePath != null) {
-				final T redc = colorCenter.getMessagesRedish();
 				final ArrayList<Coord> buf = global.pool.obtainALC();
 				try {
-					if (throwMode.throwEndPoint != null) {
-						/* Highlight affected area */
-						throwMode.getCoveredArea(current, buf);
-						final int bound = buf.size();
-						for (int i = 0; i < bound; i++)
-							extras.setMeanColorInLayer(layers.lightsUnderFow, buf.get(i), redc);
-					}
+					/* Highlight affected area */
+					throwMode.getCoveredArea(current, buf);
+					final int bound = buf.size();
+					for (int i = 0; i < bound; i++)
+						extras.setMeanColorInLayer(layers.lightsUnderFow, buf.get(i), pinkc);
 					for (Coord orangeCoord : throwMode.orangePath) {
-						if (!buf.contains(orangeCoord))
+						if (!buf.contains(orangeCoord) && !orangeCoord.equals(throwMode.impactPoint))
 							extras.setMeanColorInLayer(layers.lightsUnderFow, orangeCoord, orangec);
 					}
+					// Yes complicated. No way around that my friend.
+					if (throwMode.impactPoint != null && !buf.contains(throwMode.impactPoint)
+							&& !throwMode.impactPoint.equals(throwMode.userCursor))
+						extras.setMeanColorInLayer(layers.lightsUnderFow, throwMode.impactPoint, orangec);
 				} finally {
 					global.pool.freeALC(buf);
 				}
 			}
-			if (throwMode.orangePathEnd != null && throwMode.drawOrangePathEnd) {
-				extras.setMeanColorInLayer(layers.lightsUnderFow, throwMode.orangePathEnd, orangec);
-				extras.setColorInLayer(layers.fow, throwMode.orangePathEnd, colorCenter.getTransparent());
+			if (throwMode.userCursor != null) {
+				extras.setMeanColorInLayer(layers.lightsUnderFow, throwMode.userCursor, redc);
+				extras.setColorInLayer(layers.fow, throwMode.userCursor, colorCenter.getTransparent());
 			}
 		}
 

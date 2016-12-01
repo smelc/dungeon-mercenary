@@ -35,8 +35,6 @@ public class GameInputProcessor implements InputProcessor {
 	protected final GDXGame game;
 	protected final GDXKeysInterpretation ki;
 
-	protected final MapInputListener mip;
-
 	/**
 	 * @param game
 	 *            The master game
@@ -46,7 +44,6 @@ public class GameInputProcessor implements InputProcessor {
 	public GameInputProcessor(GDXGame game, GDXKeysInterpretation ki) {
 		this.game = game;
 		this.ki = ki;
-		this.mip = new MapInputListener(game);
 	}
 
 	@Override
@@ -318,13 +315,13 @@ public class GameInputProcessor implements InputProcessor {
 		if (game.extras.isInThrowMode()) {
 			final ThrowMode throwMode = game.getThrowMode();
 			assert throwMode != null;
-			if (throwMode.orangePathEnd == null) {
+			if (throwMode.userCursor == null) {
 				Global.errLog(Tags.INPUT,
 						"Cannot handle direction: " + d + ", because throwMode.orangePathEnd is null.");
 				/* Cannot do */
 				return;
 			}
-			final Coord newEnd = throwMode.orangePathEnd.translate(d);
+			final Coord newEnd = throwMode.userCursor.translate(d);
 			{
 				final Coord vp = game.extras.absoluteToSquidMapViewPort(newEnd);
 				if (!DungeonUtility.inLevel(game.getCurrentLevel().grid.map, vp))

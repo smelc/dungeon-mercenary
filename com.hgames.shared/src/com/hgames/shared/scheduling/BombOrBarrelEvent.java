@@ -187,17 +187,30 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 				final IMapCell[][] map = level.grid.map;
 				{
-					if (map[source.x][source.y].getMapCellKind() == IMapCell.MapCellKind.FLOOR) {
+					final IMapCell mc = map[source.x][source.y];
+					switch (mc.getMapCellKind()) {
+					case CHASM:
+					case FLOOR:
 						final IMapCell.Floor floor = (IMapCell.Floor) map[source.x][source.y];
 						if (bombOrBarrel.isBombOrIsBarrel())
 							/* Remove the bomb */
+							/*
+							 * It's okay for the bomb not be there when it's a
+							 * throw
+							 */
 							floor.remove(false, true, false);
 						else {
 							/* Remove the barrel */
+							assert floor.getBarrelKind() != null;
 							floor.setBarrelKind(null);
 						}
-					} else {
-						Global.errLog(Tags.GAME, "Cannot remove bomb from non-floor cell");
+						break;
+					case WALL:
+						/* Happens when throwing a bomb */
+						if (!bombOrBarrel.isBombOrIsBarrel())
+							Global.errLog(Tags.GAME,
+									"I've been requested to remove an exploding barrel from a wall.");
+						break;
 					}
 				}
 

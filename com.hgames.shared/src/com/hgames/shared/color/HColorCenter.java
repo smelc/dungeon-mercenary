@@ -123,6 +123,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 	public T getThrowEndColor();
 
+	public T getThrowEffectAreaColor();
+
 	/**
 	 * @return A red-like color, used in the info panel.
 	 */
@@ -185,9 +187,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T actionPanelBackgroundColor;
 
 		protected final T messagesRedish;
-		/* An orangeish color */
 		protected final T throwEndColor;
-		protected final T throwCoverAreaColor;
+		protected final T throwEffectAreaColor;
 
 		protected final T item;
 		protected final T bookshelf;
@@ -247,8 +248,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 			this.messagesRedish = get(IColor.Impl.MESSAGES_REDISH);
 			this.throwEndColor = get(255, 148, 0);
-			/* Slightly lighter than messagesRedish */
-			this.throwCoverAreaColor = get(205, 91, 91);
+			/* pink */
+			this.throwEffectAreaColor = get(194, 54, 158);
 
 			this.leader = get(163, 0, 0);
 			this.king = get(0, 0, 255);
@@ -501,6 +502,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public T getThrowEndColor() {
 			return throwEndColor;
+		}
+
+		@Override
+		public T getThrowEffectAreaColor() {
+			return throwEffectAreaColor;
 		}
 
 		@Override

@@ -1587,6 +1587,31 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String thePotionsFlaskUselessBreaksOnTheFloor(PotionKind pk) {
+		final StringBuilder result = new StringBuilder();
+		result.append("The ");
+		result.append(en_presentPotionKind(pk));
+		result.append(" potion's content uselessy spills on the floor.");
+		return result.toString();
+	}
+
+	@Override
+	public String thePotionSpillsOnTheFoo(IAnimate animate, PotionKind pk) {
+		final StringBuilder result = new StringBuilder();
+		result.append("As the ");
+		result.append(en_presentPotionKind(pk));
+		result.append("'s flask explodes, ");
+		if (animate.isPlayer())
+			result.append("you are");
+		else {
+			result.append(presentMonsterKind(animate.getMonsterKind()));
+			result.append("is");
+		}
+		result.append(" covered with its content!");
+		return result.toString();
+	}
+
+	@Override
 	public String theFooIsParalysed(IAnimate ae) {
 		if (ae.isPlayer())
 			return "You're paralyzed!";

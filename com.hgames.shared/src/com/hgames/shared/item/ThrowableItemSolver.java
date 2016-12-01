@@ -25,4 +25,8 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableItem> extends It
 	public abstract void doThrow(Coord where);
 
 	public abstract boolean mayAffect(IMapCell mc);
+
+	public IAnimate getThrower() {
+		return ae;
+	}
 }

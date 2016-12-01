@@ -12,6 +12,7 @@ import com.hgames.shared.gridelement.wall.Altar.AltarKind;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
@@ -75,7 +76,7 @@ public interface IDescriptions {
 		public static final IColor DURATION = new IColor.Impl(65, 84, 248);
 
 		/**
-		 * Used when displaying an armor amount. 
+		 * Used when displaying an armor amount.
 		 */
 		public static final IColor PROTECTION = DURATION;
 
@@ -85,7 +86,8 @@ public interface IDescriptions {
 			DIFFERENT_COLORS = new ArrayList<>();
 			DIFFERENT_COLORS.add(DAMAGE);
 			DIFFERENT_COLORS.add(PROTECTION);
-			DIFFERENT_COLORS.add(DURATION);
+			DIFFERENT_COLORS.add(POSITIVE);
+			DIFFERENT_COLORS.add(RunicKind.DRAGON_SLAYING.getColor());
 		}
 
 		@Override

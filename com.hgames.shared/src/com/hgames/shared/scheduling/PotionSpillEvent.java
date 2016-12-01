@@ -78,13 +78,19 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 	public void run() {
 		final Global global = game.getGlobal();
 		final RNG detail = global.detailRNG;
-		final IColor[] tinters = getTinters(potion.getPotionKind());
+		final PotionKind pk = potion.getPotionKind();
+		final IColor[] tinters = getTinters(pk);
 		final IAnimation animation = IAnimation.Sequence.createTenSparks(level, where, detail, true, tinters);
 		game.addAnimation(animation);
 
-		affect(where.x, where.y);
+		boolean someEffect = false;
+
+		someEffect |= affect(where.x, where.y);
 		for (Direction dir : Direction.OUTWARDS)
-			affect(where.x + dir.deltaX, where.y + dir.deltaY);
+			someEffect |= affect(where.x + dir.deltaX, where.y + dir.deltaY);
+
+		if (!someEffect)
+			game.writeInInfoPanel(global.messages.thePotionsFlaskUselessBreaksOnTheFloor(pk));
 
 		game.putAll(false);
 	}
@@ -101,16 +107,17 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 		return affect(game, potion, mc, true);
 	}
 
-	private void affect(int x, int y) {
+	/** @return Whether something was affected */
+	private boolean affect(int x, int y) {
 		if (level == null) {
 			Global.errLog(Tags.GAME,
 					"Seeing a null Level in " + getClass().getSimpleName() + "::affect(int, int)");
-			return;
+			return false;
 		}
 		final IMapCell[][] map = level.grid.map;
 		if (!DungeonUtility.inLevel(map, x, y))
-			return;
-		affect(game, potion, map[x][y], false);
+			return false;
+		return affect(game, potion, map[x][y], false);
 	}
 
 	/** @return Whether something was done */

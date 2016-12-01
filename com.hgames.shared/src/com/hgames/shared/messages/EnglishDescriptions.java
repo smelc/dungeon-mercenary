@@ -456,13 +456,14 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.addText("Throwing it would ");
 			buf.addColoredText("remove all effects", POSITIVE);
 			buf.addText(" of creatures spilt on (all possible effects are: ");
-			addTemporaryEffectList(buf, TemporaryEffectKind.getRemovedByNegationPotion(), true, false);
+			addTemporaryEffectList(buf, TemporaryEffectKind.getRemovedByNegationPotion(),
+					RunicKind.DRAGON_SLAYING.getColor(), false, false);
 			buf.addText(") as well as ");
 			buf.addColoredText("stripping them of all their spells", POSITIVE);
 			buf.addText(" (if any). Finally, all affected monsters animated purely by magic would ");
 			buf.addColoredText("immediately die", POSITIVE);
 			buf.addText(" (such monsters are: ");
-			addMKindList(buf, MKind.getAnimatedPurelyByMagic(), true, true);
+			addMKindList(buf, MKind.getAnimatedPurelyByMagic(), RunicKind.LIGHTNING.getColor(), false, true);
 			buf.addText(").");
 			result.addAll(buf);
 			break;
@@ -1272,65 +1273,88 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		return Math.round(totalDefense * ak.getDamageMultiplier() * 100);
 	}
 
+	/**
+	 * @param color
+	 *            Overrides {@code useRandomColors} if non-null
+	 */
 	void addTemporaryEffectList(ColoredStringList<IColor> buf, List<TemporaryEffectKind> mkinds,
-			boolean useRandomColors, boolean pastPerfect) {
+			/* @Nullable */ IColor color, boolean useRandomColors, boolean pastPerfect) {
 		final int sz = mkinds.size();
 		switch (sz) {
 		case 0:
 			return;
 		case 1:
 		case 2:
-			addTemporaryEffectKind(buf, mkinds.get(0), useRandomColors, pastPerfect);
+			addTemporaryEffectKind(buf, mkinds.get(0), color, useRandomColors, pastPerfect);
 			if (sz == 1)
 				return;
 			else {
 				buf.addText(" and ");
-				addTemporaryEffectKind(buf, mkinds.get(1), useRandomColors, pastPerfect);
+				addTemporaryEffectKind(buf, mkinds.get(1), color, useRandomColors, pastPerfect);
 				return;
 			}
 		default:
 			for (int i = 0; i < sz; i++) {
-				addTemporaryEffectKind(buf, mkinds.get(i), useRandomColors, pastPerfect);
-				buf.addText(i < sz - 1 ? ", " : " and ");
+				addTemporaryEffectKind(buf, mkinds.get(i), color, useRandomColors, pastPerfect);
+				if (i < sz - 2)
+					buf.addText(", ");
+				else if (i == sz - 2)
+					buf.addText(", and ");
 			}
 			return;
 		}
 	}
 
+	/**
+	 * @param color
+	 *            Overrides {@code useRandomColors} if non-null
+	 */
 	void addTemporaryEffectKind(ColoredStringList<IColor> buf, TemporaryEffectKind tek,
-			boolean useRandomColor, boolean pastPerfect) {
+			/* @Nullable */ IColor color, boolean useRandomColor, boolean pastPerfect) {
 		buf.addColoredText(messages.presentEffectKind(tek, pastPerfect),
-				useRandomColor ? getNextDifferentColor() : null);
+				color != null ? color : (useRandomColor ? getNextDifferentColor() : null));
 	}
 
-	void addMKindList(ColoredStringList<IColor> buf, List<MKind> mkinds, boolean useRandomColors,
-			boolean plural) {
+	/**
+	 * @param color
+	 *            Overrides {@code useRandomColors} if non-null
+	 */
+	void addMKindList(ColoredStringList<IColor> buf, List<MKind> mkinds, /* @Nullable */ IColor color,
+			boolean useRandomColors, boolean plural) {
 		final int sz = mkinds.size();
 		switch (sz) {
 		case 0:
 			return;
 		case 1:
 		case 2:
-			addMKind(buf, mkinds.get(0), useRandomColors, plural);
+			addMKind(buf, mkinds.get(0), color, useRandomColors, plural);
 			if (sz == 1)
 				return;
 			else {
 				buf.addText(" and ");
-				addMKind(buf, mkinds.get(1), useRandomColors, plural);
+				addMKind(buf, mkinds.get(1), color, useRandomColors, plural);
 				return;
 			}
 		default:
 			for (int i = 0; i < sz; i++) {
-				addMKind(buf, mkinds.get(i), useRandomColors, plural);
-				buf.addText(i < sz - 1 ? ", " : " and ");
+				addMKind(buf, mkinds.get(i), color, useRandomColors, plural);
+				if (i < sz - 2)
+					buf.addText(", ");
+				else if (i == sz - 2)
+					buf.addText(", and ");
 			}
 			return;
 		}
 	}
 
-	void addMKind(ColoredStringList<IColor> buf, MKind mkind, boolean useRandomColor, boolean plural) {
+	/**
+	 * @param color
+	 *            Overrides {@code useRandomColors} if non-null
+	 */
+	void addMKind(ColoredStringList<IColor> buf, MKind mkind, /* @Nullable */ IColor color,
+			boolean useRandomColor, boolean plural) {
 		buf.addColoredText(plural ? messages.plural(mkind) : messages.presentMonsterKind(mkind),
-				useRandomColor ? getNextDifferentColor() : null);
+				color != null ? color : (useRandomColor ? getNextDifferentColor() : null));
 	}
 
 }

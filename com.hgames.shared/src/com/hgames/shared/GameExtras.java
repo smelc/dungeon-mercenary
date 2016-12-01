@@ -99,8 +99,8 @@ public final class GameExtras<T> {
 			return;
 		}
 
-		if (throwMode.throwEndPoint != null) {
-			throwMode.solver.doThrow(throwMode.throwEndPoint);
+		if (throwMode.impactPoint != null) {
+			throwMode.solver.doThrow(throwMode.impactPoint);
 		}
 
 		turnThrowModeOFF();

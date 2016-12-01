@@ -123,12 +123,14 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	}
 
 	protected void drink() {
-		final PotionKind pk = item.getPotionKind();
-		if (!solveSpill)
-			ae.getInventory().removeOne(pk);
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GAME, "Solving drink of " + item + " on " + ae);
+		final PotionKind pk = item.getPotionKind();
 		final IMessages messages = game.getGlobal().messages;
+		if (solveSpill)
+			game.writeInInfoPanel(messages.thePotionSpillsOnTheFoo(ae, pk));
+		else
+			ae.getInventory().removeOne(pk);
 		switch (pk) {
 		case HEALTH:
 			ae.setHealth(ae.getFullHealth());
@@ -150,7 +152,8 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			if (player && !effect)
 				game.writeInInfoPanel(messages.thePotionHasNoEffect(), null);
 			if (effect && visibleByPlayers(ae))
-				game.writeInInfoPanel(messages.theFooSeemsToHaveForgottenSomething(ae), null);
+				game.writeInInfoPanel(messages.theFooSeemsToHaveForgottenSomething(ae),
+						PotionKind.NEGATION.toColor(game.getColorCenter()));
 			return;
 		}
 		case TELEPATHY: {

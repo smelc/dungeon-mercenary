@@ -479,7 +479,7 @@ public final class GDXGame extends Game<Color> {
 			final IAnimate closestEnemy = LevelUtils.findClosestEnemy(player,
 					(int) Math.round(player.getRace().getSightDistance()), true);
 			if (closestEnemy == null) {
-				throwMode.orangePathEnd = player.toCoord();
+				throwMode.userCursor = player.toCoord();
 			} else {
 				final Queue<Coord> line = Bresenham.line2D(player.toCoord(), closestEnemy.toCoord());
 				if (!line.isEmpty())

@@ -502,6 +502,10 @@ public interface IMessages {
 	public String theFooGrimacesAsHeHitsTheDefenseOfBlah(IAnimate attacker, boolean shieldOrArmor,
 			IAnimate attacked);
 
+	public String thePotionSpillsOnTheFoo(IAnimate animate, PotionKind pk);
+
+	public String thePotionsFlaskUselessBreaksOnTheFloor(PotionKind pk);
+
 	/**
 	 * @param ae
 	 * @return A string telling that {@code ae} is paralyzed
