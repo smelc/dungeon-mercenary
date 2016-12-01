@@ -5,8 +5,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import com.hgames.shared.color.IColor.MutableIColor;
-
 import squidpony.squidmath.RNG;
 
 /**

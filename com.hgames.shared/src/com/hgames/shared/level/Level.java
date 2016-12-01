@@ -1125,7 +1125,6 @@ public final class Level<T> implements Serializable {
 	 * @return {@code true} if {@code c} is visible by players (using the latest
 	 *         FOV), {@code false} if no; {@code null} if unknown.
 	 */
-	@Deprecated // Use LevelUtils.hasLOS
 	public Boolean visibleByPlayersFOV(Coord c) {
 		return visibleByPlayersFOV(c.x, c.y);
 	}
@@ -1138,7 +1137,6 @@ public final class Level<T> implements Serializable {
 	 * @return {@code true} if {@code (x, y)} is visible by players (using the
 	 *         latest FOV), {@code false} if no; {@code null} if unknown.
 	 */
-	@Deprecated // Use LevelUtils.hasLOS
 	public Boolean visibleByPlayersFOV(int x, int y) {
 		return playersFOV == null ? null
 				: (DungeonUtility.inLevel(playersFOV, x, y) ? 0 < playersFOV[x][y] : false);
