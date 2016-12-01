@@ -135,6 +135,23 @@ public interface ISpell extends Serializable {
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		public boolean isRemovedByNegationPotion() {
+			switch (this) {
+			case DRAGON_BREATH:
+				/* Because it is implemented as a spell, but it isn't one */
+				return false;
+			case BLOOD_LUST:
+			case FIREBOLT:
+			case HEALTH:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
 		public static int getFireboltDamage() {
 			return 10;
 		}

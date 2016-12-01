@@ -107,7 +107,7 @@ public class DrawOptions {
 		final Attributes attrs = ae.getAttributes();
 		final IMapCell mc = level.grid.map[c.x][c.y];
 		final boolean inWater = mc.isDeepWater();
-		final boolean telepathic = ae.getAttributes().hasTelepathy();
+		final boolean telepathic = ae.getAttributes().isTelepathic();
 		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(), attrs.getParalysisLevel(),
 				attrs.getPoisoningLevel(), telepathic, inWater, attrs.isOnFire());
 

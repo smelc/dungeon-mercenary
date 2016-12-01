@@ -43,6 +43,11 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		if (depth == Level.STARTING_DEPTH || (depth == Level.STARTING_DEPTH + 1 && stable.nextInt(2) == 0)
 				|| stable.nextInt(3) == 0) {
 			result.add(new Potion.Impl(PotionKind.LIFE, 1));
+			result.add(new Potion.Impl(PotionKind.NEGATION, 1));
+			result.add(new Potion.Impl(PotionKind.NEGATION, 1));
+			result.add(new Potion.Impl(PotionKind.NEGATION, 1));
+			result.add(new Potion.Impl(PotionKind.NEGATION, 1));
+			result.add(new Potion.Impl(PotionKind.NEGATION, 1));
 		}
 
 		if (depth == Level.STARTING_DEPTH) {

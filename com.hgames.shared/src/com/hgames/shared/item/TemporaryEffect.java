@@ -1,6 +1,7 @@
 package com.hgames.shared.item;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
@@ -143,8 +144,28 @@ public class TemporaryEffect implements Serializable {
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		public boolean isRemovedByNegationPotion() {
+			switch (this) {
+			case DASH_COOLDOWN:
+				return false;
+			case BLOOD_LUST:
+			case FURY:
+			case MONOCHROMATISM:
+			case ON_FIRE:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case SLOWNESS:
+			case SPECIAL_ATTACK_COOLDOWN:
+			case TELEPATHY:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
 		public static final IColor FIRE_COLOR = new IColor.Impl(255, 63, 0, 125);
 
+		private static final IColor PROTECTION_COLOR = new IColor.Impl(255, 168, 0);
 		private static final IColor MONOCHROMATISM_COLOR = new IColor.Impl(43, 43, 43);
 		private static final IColor SLOWNESS_COLOR = new IColor.Impl(255, 153, 200);
 
@@ -160,7 +181,8 @@ public class TemporaryEffect implements Serializable {
 				base = RunicKind.FORCE.getColor();
 				break;
 			case PROTECTION:
-				return null;
+				base = PROTECTION_COLOR;
+				break;
 			case FURY:
 				base = PotionKind.FURY.toIColor();
 				break;
@@ -191,6 +213,19 @@ public class TemporaryEffect implements Serializable {
 			final int opacity = Math.min(255, 50 + (level * 25));
 			return IColor.Impl.setAlpha(base, opacity);
 		}
+
+		/**
+		 * @return A list without doublons (not a to have allocation-less
+		 *         iteration).
+		 */
+		public static List<TemporaryEffectKind> getRemovedByNegationPotion() {
+			final List<TemporaryEffectKind> result = new ArrayList<TemporaryEffectKind>();
+			for (TemporaryEffectKind mk : TemporaryEffectKind.values())
+				if (mk.isRemovedByNegationPotion())
+					result.add(mk);
+			return result;
+		}
+
 	}
 
 }

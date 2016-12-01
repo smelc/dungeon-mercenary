@@ -37,6 +37,7 @@ import com.hgames.shared.item.PotionSolver;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.monster.MKind;
 import com.hgames.shared.move.MoveOption;
 
 import squidpony.ColoredStringList;
@@ -362,109 +363,126 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final PotionKind pk = p.getPotionKind();
 		switch (pk) {
 		case FURY: {
-			IColoredString<IColor> buf = IColoredString.Impl.create();
+			final ColoredStringList<IColor> buf = ColoredStringList.create();
 			final int furyLevel = ae.getAttributes().getFuryLevel();
-			buf.append("This potion of ", null);
-			buf.append(messages.en_presentPotionKind(pk), PotionKind.FURY.toIColor());
-			buf.append(
-					"'s recipe got lost in the mists of time. Legends say that it was known by the first barbarians that conquered this land. ",
-					null);
-			result.add(buf);
-			/* Jump a line */
-			result.add(IColoredString.Impl.<IColor> create());
-			buf = IColoredString.Impl.<IColor> create();
+			buf.addText("This potion of ");
+			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.FURY.toIColor());
+			buf.addText(
+					"'s recipe got lost in the mists of time. Legends say that it was known by the first barbarians that conquered this land. ");
+			buf.addEmptyLine();
 			switch (furyLevel) {
 			case 0:
-				buf.append("Drinking it would ", null);
-				buf.append("double the damage", DAMAGE);
-				buf.append(" you deal and ", null);
-				buf.append("half the damage", PROTECTION);
-				buf.append(" you receive", null);
+				buf.addText("Drinking it would ");
+				buf.addColoredText("double the damage", DAMAGE);
+				buf.addText(" you deal and ");
+				buf.addColoredText("half the damage", PROTECTION);
+				buf.addText(" you receive");
 				break;
 			case 1:
-				buf.append("Because you had one already, drinking it would ", null);
-				buf.append("triple the damage", DAMAGE);
-				buf.append(" you deal and bring ", null);
-				buf.append("the damage you receive ", null);
-				buf.append("down to a third", PROTECTION);
+				buf.addText("Because you had one already");
+				buf.addColoredText("triple the damage", DAMAGE);
+				buf.addText(" you deal and bring ");
+				buf.addText("the damage you receive ");
+				buf.addText("down to a third");
 				break;
 			default:
-				buf.append("You had ", null);
-				buf.appendInt(furyLevel, new IColor.Impl(255, 0, 0));
-				buf.append(" already! So drinking it would", null);
-				buf.append("multiply your damage by ", DAMAGE);
-				buf.appendInt(furyLevel + 1, null);
-				buf.append("X", DAMAGE);
-				buf.append("and ", null);
-				buf.append("reduce the damage", PROTECTION);
-				buf.append(" you receive by ", null);
-				buf.appendInt(furyLevel + 1, null);
-				buf.append("X", null);
+				buf.addText("You had ");
+				buf.addColoredText(String.valueOf(furyLevel), new IColor.Impl(255, 0, 0));
+				buf.addText(" already! So drinking it would");
+				buf.addColoredText("multiply your damage by ", DAMAGE);
+				buf.addText(String.valueOf(furyLevel + 1));
+				buf.addColoredText("X", DAMAGE);
+				buf.addText("and ");
+				buf.addColoredText("reduce the damage", PROTECTION);
+				buf.addText(" you receive by ");
+				buf.addText(String.valueOf(furyLevel + 1));
+				buf.addText("X");
 				break;
 			}
-			buf.append(", during ", null);
-			buf.appendInt(TemporaryEffectKind.FURY.getDuration(), DURATION);
-			buf.append(" turns.", null);
-			result.add(buf);
+			buf.addText(", during ");
+			buf.addColoredText(String.valueOf(TemporaryEffectKind.FURY.getDuration()), DURATION);
+			buf.addText(" turns.");
+			buf.addEmptyLine();
+			buf.addText("Throwing it would have the same effect on creatures spilt on.");
+			result.addAll(buf);
 			break;
 		}
 		case HEALTH: {
-			IColoredString<IColor> buf = IColoredString.Impl.create();
-			buf.append("Potions of ", null);
-			buf.append(messages.en_presentPotionKind(pk), PotionKind.HEALTH.toIColor());
-			buf.append(
-					" have saved countless lifes in history. Serious groups of mercenaries always feature (or detain..) a priest that knows how to brew them.",
-					null);
-			result.add(buf);
-			/* Jump a line */
-			result.add(IColoredString.Impl.<IColor> create());
-			buf = IColoredString.Impl.<IColor> create();
-			buf.append("Drinking it would ", null);
-			buf.append("restore your full health", POSITIVE);
-			buf.append(".", null);
-			result.add(buf);
+			final ColoredStringList<IColor> buf = ColoredStringList.create();
+			buf.addText("Potions of ");
+			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.HEALTH.toIColor());
+			buf.addText(
+					" have saved countless lifes in history. Serious groups of mercenaries always feature (or detain..) a priest that knows how to brew them.");
+			buf.addEmptyLine();
+			buf.addText("Drinking it would ");
+			buf.addColoredText("restore your full health", POSITIVE);
+			buf.addText(".");
+			buf.addEmptyLine();
+			buf.addText("Throwing it would have the same effect on creatures spilt on.");
 			break;
 		}
 		case LIFE: {
-			IColoredString<IColor> buf = IColoredString.Impl.create();
-			buf.append("This potion of ", null);
-			buf.append(messages.en_presentPotionKind(pk), PotionKind.LIFE.toIColor());
-			buf.append(
-					" is a precious gift, whose recipe comes from the northern tribes. It is usually brewed for kings and heroes before the most dangerous battles.",
-					null);
-			result.add(buf);
-			/* Jump a line */
-			result.add(IColoredString.Impl.<IColor> create());
-			buf = IColoredString.Impl.<IColor> create();
-			buf.append("Drinking it would ", null);
-			buf.append("permanently increase your full health", POSITIVE);
-			buf.append(" from ", null);
-			buf.appendInt(ae.getFullHealth(), PROTECTION);
-			buf.append(" to ", null);
-			buf.appendInt(PotionSolver.getLifePotionNextFullHealth(ae), PROTECTION);
-			buf.append(" (" + PotionSolver.getLifePotionPercentIncrease(ae) + "% increase) and would ", null);
-			buf.append("immediately restore your full health", POSITIVE);
-			buf.append(".", null);
-			result.add(buf);
+			final ColoredStringList<IColor> buf = ColoredStringList.create();
+			buf.addText("This potion of ");
+			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.LIFE.toIColor());
+			buf.addText(
+					" is a precious gift, whose recipe comes from the northern tribes. It is usually brewed for kings and heroes before the most dangerous battles.");
+			buf.addEmptyLine();
+			buf.addText("Drinking it would ");
+			buf.addColoredText("permanently increase your full health", POSITIVE);
+			buf.addText(" from ");
+			buf.addColoredText(String.valueOf(ae.getFullHealth()), PROTECTION);
+			buf.addText(" to ");
+			buf.addColoredText(String.valueOf(PotionSolver.getLifePotionNextFullHealth(ae)), PROTECTION);
+			buf.addText(" (" + PotionSolver.getLifePotionPercentIncrease(ae) + "% increase) and would ");
+			buf.addColoredText("immediately restore your full health", POSITIVE);
+			buf.addText(".");
+			buf.addEmptyLine();
+			buf.addText("Throwing it would have the same effect on creatures spilt on.");
+			result.addAll(buf);
+			break;
+		}
+		case NEGATION: {
+			final ColoredStringList<IColor> buf = ColoredStringList.create();
+			buf.addText("This potion of ");
+			final IColor c = PotionKind.NEGATION.toIColor();
+			buf.addColoredText(messages.en_presentPotionKind(pk), c);
+			buf.addText(" has first been brewed by dwarf tribes, when fighting chaos legions.");
+			buf.addEmptyLine();
+			buf.addText("Drinking it would");
+			buf.addColoredText(" remove all effects affecting you", c);
+			buf.addText(".");
+			buf.addEmptyLine();
+			buf.addText("Throwing it would ");
+			buf.addColoredText("remove all effects", POSITIVE);
+			buf.addText(" of creatures spilt on (all possible effects are: ");
+			addTemporaryEffectList(buf, TemporaryEffectKind.getRemovedByNegationPotion(), true, false);
+			buf.addText(") as well as ");
+			buf.addColoredText("stripping them of all their spells", POSITIVE);
+			buf.addText(" (if any). Finally, all affected monsters animated purely by magic would ");
+			buf.addColoredText("immediately die", POSITIVE);
+			buf.addText(" (such monsters are: ");
+			addMKindList(buf, MKind.getAnimatedPurelyByMagic(), true, true);
+			buf.addText(").");
+			result.addAll(buf);
 			break;
 		}
 		case TELEPATHY: {
-			IColoredString<IColor> buf = IColoredString.Impl.create();
-			buf.append("This potion of ", null);
-			buf.append(messages.en_presentPotionKind(pk), PotionKind.TELEPATHY.toIColor());
-			buf.append(
-					" is usually brewed by shamans and seers. Legends say that some tribes know how to make the effect of this potion permanent…",
-					null);
-			result.add(buf);
-			/* Jump a line */
-			result.add(IColoredString.Impl.<IColor> create());
-			buf = IColoredString.Impl.<IColor> create();
-			buf.append("Drinking it would make you ", null);
-			buf.append("aware of nearby creatures and magical items", POSITIVE);
-			buf.append(", beyond your usual field of view; during ", null);
-			buf.appendInt(TemporaryEffectKind.TELEPATHY.getDuration(), DURATION);
-			buf.append(" turns.", null);
-			result.add(buf);
+			final ColoredStringList<IColor> buf = ColoredStringList.create();
+			buf.addText("This potion of ");
+			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.TELEPATHY.toIColor());
+			buf.addText(
+					" is usually brewed by shamans and seers. Legends say that some tribes know how to make the effect of this potion permanent…");
+			buf.addEmptyLine();
+			buf.addText("Drinking it would make you ");
+			buf.addColoredText("aware of nearby creatures and magical items", POSITIVE);
+			buf.addText(", beyond your usual field of view; during ");
+			buf.addColoredText(String.valueOf(TemporaryEffectKind.TELEPATHY.getDuration()), DURATION);
+			buf.addText(" turns.");
+			buf.addEmptyLine();
+			result.addAll(buf);
+			buf.addText(
+					"Throwing it would make all creatures spilt on aware of creatures beyond their usual field of view.");
 			break;
 		}
 		}
@@ -1252,6 +1270,67 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	private int getDamagesReduction(final ArmorKind ak, int totalDefense) {
 		return Math.round(totalDefense * ak.getDamageMultiplier() * 100);
+	}
+
+	void addTemporaryEffectList(ColoredStringList<IColor> buf, List<TemporaryEffectKind> mkinds,
+			boolean useRandomColors, boolean pastPerfect) {
+		final int sz = mkinds.size();
+		switch (sz) {
+		case 0:
+			return;
+		case 1:
+		case 2:
+			addTemporaryEffectKind(buf, mkinds.get(0), useRandomColors, pastPerfect);
+			if (sz == 1)
+				return;
+			else {
+				buf.addText(" and ");
+				addTemporaryEffectKind(buf, mkinds.get(1), useRandomColors, pastPerfect);
+				return;
+			}
+		default:
+			for (int i = 0; i < sz; i++) {
+				addTemporaryEffectKind(buf, mkinds.get(i), useRandomColors, pastPerfect);
+				buf.addText(i < sz - 1 ? ", " : " and ");
+			}
+			return;
+		}
+	}
+
+	void addTemporaryEffectKind(ColoredStringList<IColor> buf, TemporaryEffectKind tek,
+			boolean useRandomColor, boolean pastPerfect) {
+		buf.addColoredText(messages.presentEffectKind(tek, pastPerfect),
+				useRandomColor ? getNextDifferentColor() : null);
+	}
+
+	void addMKindList(ColoredStringList<IColor> buf, List<MKind> mkinds, boolean useRandomColors,
+			boolean plural) {
+		final int sz = mkinds.size();
+		switch (sz) {
+		case 0:
+			return;
+		case 1:
+		case 2:
+			addMKind(buf, mkinds.get(0), useRandomColors, plural);
+			if (sz == 1)
+				return;
+			else {
+				buf.addText(" and ");
+				addMKind(buf, mkinds.get(1), useRandomColors, plural);
+				return;
+			}
+		default:
+			for (int i = 0; i < sz; i++) {
+				addMKind(buf, mkinds.get(i), useRandomColors, plural);
+				buf.addText(i < sz - 1 ? ", " : " and ");
+			}
+			return;
+		}
+	}
+
+	void addMKind(ColoredStringList<IColor> buf, MKind mkind, boolean useRandomColor, boolean plural) {
+		buf.addColoredText(plural ? messages.plural(mkind) : messages.presentMonsterKind(mkind),
+				useRandomColor ? getNextDifferentColor() : null);
 	}
 
 }

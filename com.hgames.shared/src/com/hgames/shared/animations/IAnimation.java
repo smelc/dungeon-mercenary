@@ -313,6 +313,7 @@ public interface IAnimation {
 		 */
 		public Tint(Level<?> level, float duration, Coord target, IColor tint, Boolean filterWalls) {
 			super(level, AnimationKind.TINT, duration, filterWalls);
+			assert tint != null;
 			this.target = target;
 			this.tint = tint;
 		}

@@ -6,7 +6,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
-import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
@@ -18,7 +17,6 @@ import com.hgames.shared.item.ItemSolver;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidmath.Coord;
 
 /**
  * Panel that proposes to unequip on of the item on the hand.
@@ -144,11 +142,6 @@ public class UnequipPanel extends InGameMenu {
 				@Override
 				public void solve() {
 					throw new IllegalStateException("I should not be called");
-				}
-
-				@Override
-				public void doThrow(Coord where) {
-					Global.log(Tags.GAME, "Unexpected state: anonymous ItemSolver::doThrow()", true);
 				}
 			};
 			/* This call closes all menus */

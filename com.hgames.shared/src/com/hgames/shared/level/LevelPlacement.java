@@ -1600,7 +1600,7 @@ public class LevelPlacement {
 				final FMKind fkind = monsterKind.toFlyingKind();
 				if (fkind != null && fkind.mustBeOnChasmInitially()) {
 					possibleZones.addAll(gmap.getChasms());
-					recordZone = true;
+					recordZone = !fkind.canLeaveInitialChasm();
 				} else {
 					possibleZones.add(new ListZone(stable.nextBoolean() ? level.chasms : level.floors));
 					recordZone = false;

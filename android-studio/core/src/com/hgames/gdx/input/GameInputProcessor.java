@@ -318,10 +318,13 @@ public class GameInputProcessor implements InputProcessor {
 		if (game.extras.isInThrowMode()) {
 			final ThrowMode throwMode = game.getThrowMode();
 			assert throwMode != null;
-			if (throwMode.greyPathEnd == null)
+			if (throwMode.orangePathEnd == null) {
+				Global.errLog(Tags.INPUT,
+						"Cannot handle direction: " + d + ", because throwMode.orangePathEnd is null.");
 				/* Cannot do */
 				return;
-			final Coord newEnd = throwMode.greyPathEnd.translate(d);
+			}
+			final Coord newEnd = throwMode.orangePathEnd.translate(d);
 			{
 				final Coord vp = game.extras.absoluteToSquidMapViewPort(newEnd);
 				if (!DungeonUtility.inLevel(game.getCurrentLevel().grid.map, vp))

@@ -41,6 +41,8 @@ public class Tags {
 
 	public static final String RENDER = "render";
 
+	public static final String SCHEDULING = "scheduling";
+
 	public static final String STATUS = "bottom panel";
 
 	public static final String STORAGE = "storage";

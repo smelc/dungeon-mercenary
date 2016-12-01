@@ -13,6 +13,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.gridelement.floor.FloorTerrain;
@@ -105,7 +106,8 @@ public class LevelUtils {
 		}
 
 		final double sightDistance = viewer.getRace().getSightDistance();
-		if (!viewer.getAttributes().clairvoyant && sightDistance < viewer.toCoord().distance(target))
+		final Attributes attrs = viewer.getAttributes();
+		if (!attrs.clairvoyant && sightDistance < viewer.toCoord().distance(target))
 			/* Too far */
 			return false;
 		else

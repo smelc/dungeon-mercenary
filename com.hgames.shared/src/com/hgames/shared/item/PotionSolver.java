@@ -7,10 +7,13 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.scheduling.PotionSpillEvent;
 
 import squidpony.squidmath.Coord;
 
@@ -18,14 +21,31 @@ import squidpony.squidmath.Coord;
  * What happens when something is done with a potion.
  * 
  * @author smelC
+ * 
+ * @param <U>
+ *            The type of color
  */
-public class PotionSolver<U> extends ItemSolver<U, Potion> {
+public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 
 	protected final PotionActionKind pak;
+	protected final boolean solveSpill;
 
-	public PotionSolver(Game<U> game, Potion potion, PotionActionKind pak) {
-		super(game, game.getPlayers(true).get(0), potion);
+	/**
+	 * This constructor should only be called directly when solving a spill
+	 * event (i.e. with solveSpill true).
+	 * 
+	 * @param game
+	 * @param actor
+	 *            The animate doing stuff with {@code potion}.
+	 * @param potion
+	 * @param pak
+	 *            The action being done.
+	 */
+	public PotionSolver(Game<U> game, IAnimate actor, Potion potion, PotionActionKind pak,
+			boolean solveSpill) {
+		super(game, actor, potion);
 		this.pak = pak;
+		this.solveSpill = solveSpill;
 	}
 
 	@Override
@@ -33,13 +53,26 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 		try {
 			solve0();
 		} finally {
-			game.getMenusManager().closeAnyMenu();
+			switch (pak) {
+			case DRINK:
+			case DROP:
+				if (ae.isPlayer())
+					game.getMenusManager().closeAnyMenu();
+				break;
+			case THROW:
+				break;
+			}
 		}
 	}
 
 	@Override
 	public void doThrow(Coord where) {
-		Global.log(Tags.GAME, "Potions should not be thrown for the moment. This is a bug.", true);
+		Global.errLog(Tags.GAME, "I should not be called, because I'm a non-throw potion solver");
+	}
+
+	@Override
+	public boolean mayAffect(IMapCell mc) {
+		return PotionSpillEvent.mayAffect(game, item, mc);
 	}
 
 	/**
@@ -69,9 +102,19 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 		switch (pak) {
 		case DRINK: {
 			drink();
+			if (!solveSpill) {
+				game.putStatusPanel(ae, true, true);
+				game.putMapsForPlayers(true);
+			}
+			/* otherwise it'll be done once globally */
 			return;
 		}
+		case THROW:
+			assert !solveSpill;
+			game.toggleThrowMode(this);
+			return;
 		case DROP: {
+			assert !solveSpill;
 			drop();
 			return;
 		}
@@ -81,29 +124,37 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 
 	protected void drink() {
 		final PotionKind pk = item.getPotionKind();
-		ae.getInventory().removeOne(pk);
+		if (!solveSpill)
+			ae.getInventory().removeOne(pk);
+		if (Global.DEBUG)
+			Global.infoLog(Tags.GAME, "Solving drink of " + item + " on " + ae);
+		final IMessages messages = game.getGlobal().messages;
 		switch (pk) {
 		case HEALTH:
 			ae.setHealth(ae.getFullHealth());
-			game.writeInInfoPanel(game.getGlobal().messages.yourWoundsInstantlyHeal(), null);
-			game.putStatusPanel(ae, true, false);
+			if (visibleByPlayers(ae))
+				game.writeInInfoPanel(messages.theFooLooksHealthier(ae), null);
 			return;
 		case FURY: {
 			final Attributes attrs = ae.getAttributes();
-			game.writeInInfoPanel(game.getGlobal().messages.forgettingAllYourWoundsYouEnterARagingFury(),
-					null);
+			if (visibleByPlayers(ae))
+				game.writeInInfoPanel(messages.forgettingAllHisWoundsTheFooEntersARagingFury(ae), null);
 			attrs.addTemporaryEffect(TemporaryEffectKind.FURY,
 					/* Use Fury.getDuration() */-1);
-			/* To show status bar of fury */
-			game.putStatusPanel(ae, true, false);
-			/* Required to put lights */
-			game.putMapsForPlayers(true);
+			return;
+		}
+		case NEGATION: {
+			final Attributes attrs = ae.getAttributes();
+			final boolean effect = attrs.applyNegation();
+			final boolean player = ae.isPlayer();
+			if (player && !effect)
+				game.writeInInfoPanel(messages.thePotionHasNoEffect(), null);
+			if (effect && visibleByPlayers(ae))
+				game.writeInInfoPanel(messages.theFooSeemsToHaveForgottenSomething(ae), null);
 			return;
 		}
 		case TELEPATHY: {
 			final Attributes attrs = ae.getAttributes();
-			final Global glo = game.getGlobal();
-			game.writeInInfoPanel(glo.messages.youFeelNearbyCreaturesAndMagic(), null);
 			attrs.addTemporaryEffect(TemporaryEffectKind.TELEPATHY,
 					/* Use Telepathy.getDuration() */-1);
 			final int level = attrs.getLevel(TemporaryEffectKind.TELEPATHY);
@@ -112,16 +163,12 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 				attrs.telepathic = true;
 				final HColorCenter<U> hcc = game.getColorCenter();
 				if (ae.isPlayer()) {
-					game.writeInInfoPanel(glo.messages.youBecomePermanentlyTelepathic(),
+					game.writeInInfoPanel(messages.youBecomePermanentlyTelepathic(),
 							hcc.get(PotionKind.TELEPATHY.toIColor()));
 					game.getAchievementsCenter().recordAchievement(Achievement.PERMANENTLY_TELEPATHIC);
 				}
 				attrs.removeEffects(TemporaryEffectKind.TELEPATHY);
 			}
-			/* To show status bar of telepathy */
-			game.putStatusPanel(ae, true, false);
-			/* Required to put lights */
-			game.putMapsForPlayers(true);
 			return;
 		}
 		case LIFE: {
@@ -129,8 +176,10 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 			final int pourcent = getLifePotionPercentIncrease(ae);
 			ae.setFullHealth(nfh);
 			ae.setHealth(nfh);
-			game.writeInInfoPanel(game.getGlobal().messages.yourHealthIncreasesFooPourcent(pourcent), null);
-			boolean updateAll = false;
+			if (ae.isPlayer())
+				game.writeInInfoPanel(messages.yourHealthIncreasesFooPourcent(pourcent), null);
+			else if (visibleByPlayers(ae))
+				game.writeInInfoPanel(messages.theFooLooksHealthier(ae), null);
 			for (TemporaryEffectKind tek : TemporaryEffectKind.values()) {
 				final Attributes attrs = ae.getAttributes();
 				if (tek.isRemovedByLifePotion() && attrs.hasEffect(tek)) {
@@ -151,18 +200,12 @@ public class PotionSolver<U> extends ItemSolver<U, Potion> {
 					case MONOCHROMATISM:
 						/* Extra stuff to do */
 						game.setColorFilter(null);
-						updateAll = true;
 						continue;
 					}
 
 					throw Utils.newUnmatchedISE(tek);
 				}
 			}
-			if (updateAll) {
-				game.putStatusPanel(ae, true, true);
-				game.putMapsForPlayers(true);
-			} else
-				game.putStatusPanel(ae, true, false);
 			return;
 		}
 		}

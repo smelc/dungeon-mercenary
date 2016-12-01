@@ -379,8 +379,12 @@ public class DMMapGenerator implements MapGenerator {
 
 	@Override
 	public int[] getChasms(int depth) {
-		if (depth == Level.STARTING_DEPTH) {
+		if (depth == 1) {
 			final int[] result = { 40 };
+			return result;
+		} else if (depth == 2) {
+			// For the chaos fairy
+			final int[] result = { 30 };
 			return result;
 		} else if (ForestColors.STARTING_DEPTH <= depth && depth <= ForestColors.END_DEPTH) {
 			/* No chasm in the forest */

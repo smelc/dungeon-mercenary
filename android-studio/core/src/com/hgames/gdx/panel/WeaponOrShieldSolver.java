@@ -14,8 +14,6 @@ import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
 import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.Shield;
 
-import squidpony.squidmath.Coord;
-
 /**
  * @author smelC
  */
@@ -26,11 +24,6 @@ final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Color> {
 	WeaponOrShieldSolver(GDXGame gdxGame, ItemWithRunics item, WeaponOrShieldActionKind wak) {
 		super(gdxGame, item, wak);
 		this.gdxGame = gdxGame;
-	}
-
-	@Override
-	public void doThrow(Coord where) {
-		Global.log(Tags.GAME, "Weapons and shield should not be thrown for the moment. This is a bug.", true);
 	}
 
 	@Override

@@ -1,14 +1,10 @@
 package com.hgames.shared.item;
 
 import com.hgames.shared.Game;
-import com.hgames.shared.Global;
-import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Potion.PotionKind;
-
-import squidpony.squidmath.Coord;
 
 /**
  * A solver to drop an item.
@@ -47,10 +43,5 @@ public final class DropSolver<T> extends ItemSolver<T, Item> {
 		}
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
-	}
-
-	@Override
-	public void doThrow(Coord where) {
-		Global.log(Tags.GAME, "Unexpected state: DropSolver::doThrow()", true);
 	}
 }

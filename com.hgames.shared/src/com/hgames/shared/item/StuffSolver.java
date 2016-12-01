@@ -2,6 +2,7 @@ package com.hgames.shared.item;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.level.Level;
 
 /**
  * The super class of solvers for stuff (items mainly, altars too).
@@ -27,8 +28,27 @@ public abstract class StuffSolver<U, T> {
 		this.item = item;
 	}
 
+	public final T getSource() {
+		return item;
+	}
+
 	/**
 	 * It is this method's responsibility to close menus.
 	 */
 	public abstract void solve();
+
+	protected boolean visibleByPlayers(IAnimate animate) {
+		if (animate.isPlayer())
+			return true;
+		else {
+			final Level<?> level = animate.getLevel();
+			if (level == null)
+				return false;
+			else {
+				final Boolean result = level.visibleByPlayersFOV(animate.getX(), animate.getY());
+				return result == null ? false : result;
+			}
+		}
+
+	}
 }

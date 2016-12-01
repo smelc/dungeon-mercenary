@@ -164,7 +164,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			}
 			case SLOWNESS:
 				final TemporaryEffectKind tek = TemporaryEffectKind.SLOWNESS;
-				final IColor c = tek.toColor(1);
+				final IColor c = tek.toColor(wizardLevelToColorIndex());
 				final IColor opaquec = IColor.Impl.setAlpha(c, 255);
 				final IAnimate affected = genericSolveOffensiveBeamSpell(c, TemporaryEffectKind.SLOWNESS);
 				if (affected == null)
@@ -331,7 +331,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			if (chosen == null)
 				return false;
 
-			addInfo(global.messages.wavesHisHandAndAProtectiveHazeCoalesesAround(attacker, chosen), null);
+			addInfo(global.messages.wavesHisHandAndAProtectiveHazeCoalesesAround(attacker, chosen), game
+					.getColorCenter().get(TemporaryEffectKind.PROTECTION.toColor(wizardLevelToColorIndex())));
 			return true;
 		}
 
@@ -733,6 +734,24 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 							 * twice.
 							 */
 							continue;
+						switch (spell.getSpellKind()) {
+						case DRAGON_BREATH:
+						case FIREBOLT:
+						case RAISE_SKELETON:
+						case SLOWNESS:
+						case TELEPORTATION:
+							Global.errLog(Tags.COMBAT, "Unexpected defensive spell: " + spell.getSpellKind());
+							continue;
+						case HEALTH:
+							if (walker.getFullHealth() == walker.getHealth())
+								/* Useless */
+								continue;
+							break;
+						case BLOOD_LUST:
+						case PROTECTION:
+							/* No filter */
+							break;
+						}
 						candidates.add(new CoordAndDistance(next, next.distance(target_c)));
 						continue;
 					case WALL:
@@ -926,6 +945,18 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				return null;
 			}
 			throw Utils.newUnmatchedISE(sge.getMapCellKind());
+		}
+
+		private int wizardLevelToColorIndex() {
+			switch (wizardLevel) {
+			case MASTER:
+				return 3;
+			case NORMAL:
+				return 2;
+			case NOOB:
+				return 1;
+			}
+			throw Utils.newUnmatchedISE(wizardLevel);
 		}
 	}
 

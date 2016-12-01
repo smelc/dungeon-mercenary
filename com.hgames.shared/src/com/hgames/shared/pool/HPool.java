@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.PriorityQueue;
 
 import com.hgames.shared.Utils.CoordAndDistance;
+import com.hgames.shared.color.IColor.MutableIColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.scheduling.Scheduler;
@@ -33,6 +34,8 @@ public interface HPool {
 
 	public Scheduler.Bucket obtainSchedulerBucket();
 
+	public MutableIColor obtainMColor();
+
 	public void freeCnD(CoordAndDistance o);
 
 	public void freeALC(ArrayList<Coord> o);
@@ -48,5 +51,7 @@ public interface HPool {
 	public void freePQCAD(PriorityQueue<CoordAndDistance> o);
 
 	public void freeSchedulerBucket(Scheduler.Bucket o);
+
+	public void freeMColor(MutableIColor c);
 
 }

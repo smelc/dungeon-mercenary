@@ -45,6 +45,8 @@ import squidpony.squidmath.RNG;
  * The level generator for {@code Dungeon Mercenary!}.
  * 
  * @author smelC
+ * 
+ * @see DMMapGenerator
  */
 public class DMLevelGenerator implements LevelGenerator {
 
@@ -359,6 +361,7 @@ public class DMLevelGenerator implements LevelGenerator {
 		case WHITE_GHOST:
 		case BLACK_SPIDER:
 		case CHAOS_DOG:
+		case CHAOS_FAIRY:
 		case GOBLIN:
 		case GOBLIN_KING:
 		case GOBLIN_LEADER:

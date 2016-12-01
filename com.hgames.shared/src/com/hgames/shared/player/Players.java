@@ -3,6 +3,8 @@ package com.hgames.shared.player;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorKind;
 import com.hgames.shared.item.IRunic;
@@ -52,6 +54,8 @@ public class Players {
 				inventory.add(new IRunic.Impl(1, rk));
 			for (PotionKind pk : PotionKind.values())
 				inventory.add(new Potion.Impl(pk, 1));
+			for (BombKind bk : BombKind.values())
+				inventory.add(new Bomb.Impl(bk, null));
 		}
 		return result;
 	}

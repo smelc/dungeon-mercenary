@@ -190,6 +190,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return presentMonsterKind(monsterKind);
 			case KOBOLD:
 				return presentMonsterKind(monsterKind) + E;
+			case CHAOS_FAIRY:
 			case KOBOLD_WIZARD:
 			case OGRE:
 			case OGRE_SHAMAN:
@@ -258,6 +259,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Goblin Totenbeschwörer";
 			case GOBLIN_NINJA:
 				return "Goblin Ninja";
+			case CHAOS_FAIRY:
 			case GREEN_BABY_DRAGON:
 			case BLUE_BABY_DRAGON:
 			case GOBLIN_KING:
@@ -819,6 +821,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				case ORC_SHAMAN:
 				case ORC_WITCH:
 				case PLAYER:
+					// Added by smelC
+				case CHAOS_FAIRY:
 					result.append("trifft");
 					break;
 				case CHAOS_DOG:
@@ -1450,22 +1454,12 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String yourWoundsInstantlyHeal() {
-		return "Deine Wunden verheilen augenblicklich.";
-	}
-
-	@Override
 	public String yourHealthIncreasesFooPourcent(final int percent) {
 		final StringBuilder result = new StringBuilder();
 		result.append("Deine Gesundheit erhöht sich um ");
 		result.append(percent);
 		result.append("%.");
 		return result.toString();
-	}
-
-	@Override
-	public String forgettingAllYourWoundsYouEnterARagingFury() {
-		return "Du vergisst alle deine Wunden und verfällst in blinde Rasesei.";
 	}
 
 	@Override
@@ -1694,6 +1688,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Rage";
 			case LIFE:
 				return "Leben";
+			case NEGATION:
+				// TODO smelC I wrote this one
+				return "Negatieren";
 			case TELEPATHY:
 				return "Telepathie";
 		}
@@ -1766,6 +1763,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		switch (pak) {
 			case DRINK:
 				return "Trinken";
+			case THROW:
+				return super.presentPotionActionKind(pak);
 			case DROP:
 				return "Fallen lassen";
 		}
@@ -2072,6 +2071,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return Gender.FEMALE;
 			case SKELETON:
 				/* Those three added by smelC */
+			case CHAOS_FAIRY:
 			case WHITE_GHOST:
 			case OGRE:
 			case OGRE_SHAMAN:

@@ -28,8 +28,6 @@ public class EnglishRunicsDescription {
 
 	protected final EnglishDescriptions encloser;
 
-	private int nextDifferentColorIndex = 0;
-
 	EnglishRunicsDescription(EnglishDescriptions encloser) {
 		this.encloser = encloser;
 	}
@@ -66,7 +64,7 @@ public class EnglishRunicsDescription {
 					if (!rVanilla) {
 						result.addText("Your ");
 						result.addColoredText(encloser.messages.en_presentItemUsingType(eligible),
-								getNextDifferentColor());
+								encloser.getNextDifferentColor());
 						if (inventory.isInHand(eligible))
 							result.addColoredText(" (equipped)", getEquippedColor());
 						result.addText(" is already enchanted with a runic of ");
@@ -177,7 +175,7 @@ public class EnglishRunicsDescription {
 	private void describeVanillaBoostOnItemThatHasIt(Inventory inventory, IColoredString<IColor> buf,
 			ItemWithRunics iwr, boolean singleParagraph) {
 		buf.append("If you put this boost runic on your ", RunicKind.VANILLA.getColor());
-		buf.append(encloser.messages.en_presentItemUsingType(iwr), getNextDifferentColor());
+		buf.append(encloser.messages.en_presentItemUsingType(iwr), encloser.getNextDifferentColor());
 		if (inventory.isInHand(iwr))
 			buf.append(" (equipped)", getEquippedColor());
 		final String prefix = ", it";
@@ -211,7 +209,8 @@ public class EnglishRunicsDescription {
 			result.addText("If you put this runic of ");
 			result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
 			result.addText(" on your ");
-			result.addColoredText(encloser.messages.en_presentItemUsingType(iwr), getNextDifferentColor());
+			result.addColoredText(encloser.messages.en_presentItemUsingType(iwr),
+					encloser.getNextDifferentColor());
 			if (inventory.isInHand(iwr))
 				result.addColoredText(" (equipped)", getEquippedColor());
 			result.addText(", it'll have ");
@@ -272,15 +271,6 @@ public class EnglishRunicsDescription {
 		}
 		result.addText(buf);
 		return result;
-	}
-
-	private IColor getNextDifferentColor() {
-		if (nextDifferentColorIndex == IDescriptions.Skeleton.DIFFERENT_COLORS.size() - 1)
-			/* Cycle */
-			nextDifferentColorIndex = 0;
-		else
-			nextDifferentColorIndex++;
-		return IDescriptions.Skeleton.DIFFERENT_COLORS.get(nextDifferentColorIndex);
 	}
 
 	private IColor getEquippedColor() {

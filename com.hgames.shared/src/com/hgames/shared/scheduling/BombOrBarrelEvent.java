@@ -36,6 +36,9 @@ import squidpony.squidmath.Coord;
  * 
  * @see BombSolver
  * @see BombOrBarrel
+ * 
+ * @param <T>
+ *            The parameter of {@link Game}, i.e. the type of colors.
  */
 public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
@@ -145,10 +148,31 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 	@Override
 	public IEvent duplicate() {
-		throw new IllegalStateException(
-				this + " isn't a permanent event. duplicate() shouldn't be called on it");
+		Global.errLog(Tags.SCHEDULING, getClass().getSimpleName()
+				+ " isn't a permanent event. duplicate() shouldn't be called on it");
+		return null;
 	}
 
+	public static boolean mayAffect(BombOrBarrel bob, IMapCell mc) {
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+			return cof.getWalker() != null;
+		case WALL:
+			switch (bob.getBombKind()) {
+			case DYNAMITE:
+				return true;
+			case PARALYSIS:
+			case POISON:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(bob.getBombKind());
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	/* If this method is modified, maybe 'mayAffect' should be too */
 	private void boom() {
 		/* Other barrels that explode because of 'this' */
 		final List<BarrelAboutToBlow> nexts = new ArrayList<BarrelAboutToBlow>();
@@ -312,8 +336,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 			break;
 		}
 
-		for (IAnimate player : game.getPlayers(true))
-			game.putStatusPanel(player, true, true);
+		game.putStatusPanelOfAllPlayers(true, true);
 
 		/* Go on with barrels exploded by 'this' */
 		for (BarrelAboutToBlow next : nexts)

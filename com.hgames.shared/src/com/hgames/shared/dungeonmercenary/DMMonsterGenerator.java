@@ -57,6 +57,8 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 				return 2;
 			else if (mkind == MKind.CHAOS_DOG)
 				return 3;
+			else if (mkind == MKind.CHAOS_FAIRY)
+				return 1;
 			else if (mkind == MKind.GOBLIN)
 				return 4;
 			else if (mkind == MKind.GOBLIN_NECROMANCER)
@@ -78,6 +80,8 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 				return 1;
 			else if (mkind == MKind.CHAOS_DOG)
 				return 2;
+			else if (mkind == MKind.CHAOS_FAIRY)
+				return 1;
 			else if (mkind == MKind.GOBLIN)
 				return 3;
 			else if (mkind == MKind.GOBLIN_NECROMANCER)
@@ -92,6 +96,8 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 				return 0;
 		case 6:
 			if (mkind == MKind.CHAOS_DOG)
+				return 1;
+			else if (mkind == MKind.CHAOS_FAIRY)
 				return 1;
 			else if (mkind == MKind.GOBLIN)
 				return 1;
@@ -113,6 +119,8 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case 7:
 			if (mkind == MKind.CHAOS_DOG)
 				return 1;
+			else if (mkind == MKind.CHAOS_FAIRY)
+				return 1;
 			else if (mkind == MKind.GOBLIN)
 				return 1;
 			else if (mkind == MKind.GOBLIN_NECROMANCER)
@@ -131,6 +139,8 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 				return 0;
 		case 8:
 			if (mkind == MKind.CHAOS_DOG)
+				return 1;
+			else if (mkind == MKind.CHAOS_FAIRY)
 				return 1;
 			else if (mkind == MKind.GOBLIN)
 				return 1;
@@ -266,6 +276,8 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		switch (mkind) {
 		case TROLL:
 			return depth == 12 ? 1 : 0;
+		case CHAOS_FAIRY:
+			return depth == 2 ? 1 : 0;
 		case BLACK_DRAGON:
 		case BLACK_SPIDER:
 		case BLUE_BABY_DRAGON:

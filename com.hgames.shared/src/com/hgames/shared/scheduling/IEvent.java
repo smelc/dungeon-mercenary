@@ -64,13 +64,18 @@ public interface IEvent extends Serializable {
 	 * @author smelC
 	 */
 	public static enum EventKind {
-		MONSTER_TURN, PLAYER_TURN, BOMB_OR_BARREL_TICK, RAISE_ENGRAVED_MONSTER, NOP
+		MONSTER_TURN, PLAYER_TURN, BOMB_OR_BARREL_TICK,
+		/** The kind corresponding to {@link PotionSpillEvent} */
+		POTION_SPILL, RAISE_ENGRAVED_MONSTER, NOP
 	}
 
 	/**
 	 * A skeletal implementation of {@link IEvent}.
 	 * 
 	 * @author smelC
+	 * 
+	 * @param <T>
+	 *            The parameter of {@link Game}, i.e. the type of colors.
 	 */
 	public static abstract class Skeleton<T> implements IEvent {
 

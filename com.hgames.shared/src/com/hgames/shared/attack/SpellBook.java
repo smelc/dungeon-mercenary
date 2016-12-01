@@ -32,6 +32,15 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
+	public static SpellBook createChaosFairySpellBook() {
+		final SpellBook result = new SpellBook(WizardLevel.NORMAL);
+		result.addSpell(new ISpell.Impl(SpellKind.HEALTH));
+		result.addSpell(new ISpell.Impl(SpellKind.PROTECTION));
+		result.addSpell(new ISpell.Impl(SpellKind.SLOWNESS));
+		result.addSpell(new ISpell.Impl(SpellKind.TELEPORTATION));
+		return result;
+	}
+
 	public static SpellBook createKoboldWizardSpellBook() {
 		final SpellBook result = new SpellBook(WizardLevel.NOOB);
 		result.addSpell(new ISpell.Impl(SpellKind.FIREBOLT));
@@ -96,6 +105,10 @@ public class SpellBook implements Serializable {
 		return spells.values();
 	}
 
+	public int getNbSpells() {
+		return spells.size();
+	}
+
 	/**
 	 * Adds {@code s} to {@code this} if this spell's kind isn't in there
 	 * already.
@@ -120,6 +133,13 @@ public class SpellBook implements Serializable {
 		for (ISpell other : others)
 			addSpell(other);
 		return this;
+	}
+
+	public void applyNegation() {
+		for (SpellKind sk : SpellKind.values()) {
+			if (sk.isRemovedByNegationPotion())
+				spells.remove(sk);
+		}
 	}
 
 	/**

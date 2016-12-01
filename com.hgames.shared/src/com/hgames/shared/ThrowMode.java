@@ -1,13 +1,15 @@
 package com.hgames.shared;
 
+import java.util.List;
 import java.util.Queue;
 
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.item.ItemSolver;
+import com.hgames.shared.item.ThrowableItemSolver;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.team.Team;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 
@@ -16,45 +18,56 @@ import squidpony.squidmath.Coord;
  */
 public class ThrowMode {
 
-	public /* @Nullable */ Coord[] redPath;
+	public /* @Nullable */ Coord[] orangePath;
 
 	/** Where the user moved the cursor */
-	public /* @Nullable */ Coord greyPathEnd;
+	public /* @Nullable */ Coord orangePathEnd;
 
-	/** The last member of {@link #redPath} that is reachable */
+	public boolean drawOrangePathEnd = false;
+
+	/* /!\ If you add a field, complete 'clear()' /!\ */
+
+	/**
+	 * The last member of {@link #orangePath} that is reachable. It is the
+	 * center of the throwing point. It cannot be a wall.
+	 */
 	public /* @Nullable */ Coord throwEndPoint;
 
 	/** The solver to call when the throwing destination has been chosen */
-	public final /* @Nullable */ ItemSolver<?, ?> solver;
+	public final /* @Nullable */ ThrowableItemSolver<?, ?> solver;
 
-	public ThrowMode(ItemSolver<?, ?> solver) {
+	public ThrowMode(ThrowableItemSolver<?, ?> solver) {
 		this.solver = solver;
 	}
 
 	/**
 	 * @param thrower
 	 * @param fullPath
-	 *            The path, starting from the player.
+	 *            The path, starting from the player. It is unfiltered (walls
+	 *            are in there).
 	 */
 	public void set(IAnimate thrower, Queue<Coord> fullPath) {
 		final int sz = fullPath.size();
 		switch (sz) {
 		case 0:
-			unset();
+			clear();
 			return;
 		case 1:
-			redPath = null;
-			greyPathEnd = fullPath.poll();
-			throwEndPoint = greyPathEnd;
+			orangePath = null;
+			orangePathEnd = fullPath.poll();
+			drawOrangePathEnd = true;
+			throwEndPoint = orangePathEnd;
 			return;
 		default: {
 			final int throwDistance = thrower.getRace().getThrowDistance();
 			/* Remove thrower */
 			final Coord first = fullPath.poll();
 			assert first.equals(thrower.toCoord());
-			/* Pour 'fullPath' into 'redPath', except the last element */
-			redPath = new Coord[Math.min(fullPath.size() - 1, throwDistance)];
-			Utils.pourInto(fullPath, redPath);
+			final boolean pathGotStripped = throwDistance < fullPath.size();
+			orangePath = new Coord[Math.min(fullPath.size(), throwDistance)];
+			/* Copy 'fullPath' to 'redPath' */
+			for (int i = 0; i < orangePath.length; i++)
+				orangePath[i] = fullPath.remove();
 			/*
 			 * Now delete the end of the path that is blocked by an impassable
 			 * element (if any).
@@ -63,8 +76,8 @@ public class ThrowMode {
 			if (level != null) {
 				int blocker = -1;
 				final Team throwerTeam = thrower.getTeam();
-				for (int i = 0; blocker < 0 && i < redPath.length; i++) {
-					final Coord c = redPath[i];
+				for (int i = 0; blocker < 0 && i < orangePath.length; i++) {
+					final Coord c = orangePath[i];
 					assert DungeonUtility.inLevel(level.grid.map, c);
 					final IMapCell sge = level.grid.map[c.x][c.y];
 					switch (sge.getMapCellKind()) {
@@ -72,14 +85,22 @@ public class ThrowMode {
 						final IMapCell.ChasmOrFloor chasm = (IMapCell.ChasmOrFloor) sge;
 						if (blocker(throwerTeam, chasm.getWalker()))
 							/* We'll exit the loop right away */
-							blocker = i;
+							/*
+							 * We set the blocker to be the next element, as we
+							 * want this blocker to be the throw's ending point.
+							 */
+							blocker = i + 1;
 						continue;
 					case FLOOR:
 						final IMapCell.Floor stack = (IMapCell.Floor) sge;
 						if (stack.hasDoor() || stack.getBarrelKind() != null
 								|| blocker(throwerTeam, stack.getWalker()))
 							/* We'll exit the loop right away */
-							blocker = i;
+							/*
+							 * We set the blocker to be the next element, as we
+							 * want this blocker to be the throw's ending point.
+							 */
+							blocker = i + 1;
 						continue;
 					case WALL:
 						blocker = i;
@@ -90,35 +111,83 @@ public class ThrowMode {
 				}
 				if (0 <= blocker) {
 					/* Throwing path is blocked, strip its end */
+					drawOrangePathEnd = true;
 					if (blocker < 1) {
-						redPath = null;
+						orangePath = null;
 						throwEndPoint = null;
+						drawOrangePathEnd = false;
 					} else {
-						throwEndPoint = redPath[blocker - 1];
-						final Coord[] newRedPath = new Coord[blocker];
-						for (int i = 0; i < blocker; i++)
-							newRedPath[i] = redPath[i];
-						redPath = newRedPath;
+						/*
+						 * 'blocker - 1' is what makes the index valid, despite
+						 * that we initialize blocker to 'i + 1' in the loop
+						 * above.
+						 */
+						throwEndPoint = orangePath[blocker - 1];
+						assert blocker <= orangePath.length;
+						final int bound = blocker == orangePath.length ? blocker - 1 : blocker;
+						final Coord[] newOrangePath = new Coord[bound];
+						for (int i = 0; i < bound; i++)
+							newOrangePath[i] = orangePath[i];
+						/* Must be done before changing #orangePath */
+						assignOrangePathEnd(fullPath);
+						// draw if path doesn't end on blocker
+						drawOrangePathEnd = !throwEndPoint.equals(orangePathEnd);
+						orangePath = newOrangePath;
 					}
-				} else
-					throwEndPoint = redPath.length == 0 ? null : redPath[redPath.length - 1];
+				} else {
+					/* No blocker */
+					throwEndPoint = orangePath.length == 0 ? null : orangePath[orangePath.length - 1];
+					orangePathEnd = throwEndPoint;
+					drawOrangePathEnd = pathGotStripped;
+					assignOrangePathEnd(fullPath);
+				}
 			}
 			/* else level is null: weird O_o */
-
-			while (fullPath.size() != 1)
-				fullPath.remove();
-			assert !fullPath.isEmpty();
-			/* Poll last element */
-			greyPathEnd = fullPath.isEmpty() ? null : fullPath.poll();
 			return;
 		}
 		}
 		/* Unreachable */
 	}
 
-	private void unset() {
-		this.redPath = null;
-		this.greyPathEnd = null;
+	private void assignOrangePathEnd(Queue<Coord> fullPath) {
+		if (fullPath.isEmpty()) {
+			if (orangePath != null && 0 < orangePath.length)
+				orangePathEnd = orangePath[orangePath.length - 1];
+		} else {
+			while (1 < fullPath.size())
+				fullPath.remove();
+			orangePathEnd = fullPath.poll();
+		}
+	}
+
+	public void getCoveredArea(Level<?> level, List<Coord> acc) {
+		if (level == null) {
+			Global.errLog(Tags.GAME,
+					"Receiving a null level in " + getClass().getSimpleName() + "::getCoveredArea");
+			return;
+		}
+		if (throwEndPoint == null)
+			/* Nothing to do */
+			return;
+
+		if (DungeonUtility.inLevel(level.grid.map, throwEndPoint)
+				&& solver.mayAffect(level.grid.map[throwEndPoint.x][throwEndPoint.y]))
+			acc.add(throwEndPoint);
+
+		for (Direction dir : Direction.OUTWARDS) {
+			final Coord c = throwEndPoint.translate(dir);
+			if (!DungeonUtility.inLevel(level.grid.map, c))
+				continue;
+			if (solver.mayAffect(level.grid.map[c.x][c.y]))
+				acc.add(c);
+		}
+	}
+
+	private void clear() {
+		this.orangePath = null;
+		this.orangePathEnd = null;
+		this.drawOrangePathEnd = false;
+		this.throwEndPoint = null;
 	}
 
 	private boolean blocker(Team throwerTeam, /* @Nullable */ IAnimate ae) {
@@ -126,9 +195,8 @@ public class ThrowMode {
 			return false;
 		if (throwerTeam.equals(ae.getTeam()))
 			return true;
-		else {
+		else
 			return !IAnimate.Util.isHidden(ae);
-		}
 	}
 
 }

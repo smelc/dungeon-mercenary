@@ -578,6 +578,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				case GOLD_DRAGON:
 					getAchievementsCenter().recordAchievement(Achievement.DRAGON_SLAYER);
 					break;
+				case CHAOS_FAIRY:
 				case WHITE_GHOST:
 				case CHAOS_DOG:
 				case BLUE_BABY_DRAGON:
@@ -697,15 +698,29 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			map.fow.put(null, layers.fow);
 
 		if (throwMode != null) {
-			if (throwMode.redPath != null) {
+			final T orangec = colorCenter.getThrowEndColor();
+			if (throwMode.orangePath != null) {
 				final T redc = colorCenter.getMessagesRedish();
-				for (Coord red : throwMode.redPath)
-					extras.setMeanColorInLayer(layers.lightsUnderFow, red, redc);
+				final ArrayList<Coord> buf = global.pool.obtainALC();
+				try {
+					if (throwMode.throwEndPoint != null) {
+						/* Highlight affected area */
+						throwMode.getCoveredArea(current, buf);
+						final int bound = buf.size();
+						for (int i = 0; i < bound; i++)
+							extras.setMeanColorInLayer(layers.lightsUnderFow, buf.get(i), redc);
+					}
+					for (Coord orangeCoord : throwMode.orangePath) {
+						if (!buf.contains(orangeCoord))
+							extras.setMeanColorInLayer(layers.lightsUnderFow, orangeCoord, orangec);
+					}
+				} finally {
+					global.pool.freeALC(buf);
+				}
 			}
-			if (throwMode.greyPathEnd != null) {
-				extras.setMeanColorInLayer(layers.lightsUnderFow, throwMode.greyPathEnd,
-						colorCenter.getThrowEndColor());
-				extras.setColorInLayer(layers.fow, throwMode.greyPathEnd, colorCenter.getTransparent());
+			if (throwMode.orangePathEnd != null && throwMode.drawOrangePathEnd) {
+				extras.setMeanColorInLayer(layers.lightsUnderFow, throwMode.orangePathEnd, orangec);
+				extras.setColorInLayer(layers.fow, throwMode.orangePathEnd, colorCenter.getTransparent());
 			}
 		}
 
@@ -722,9 +737,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		if (margins)
 			putMargins();
 		putMapsForPlayers(true);
-		final int nbp = players.size();
-		for (int i = 0; i < nbp; i++)
-			putStatusPanel(players.get(i), true, true);
+		putStatusPanelOfAllPlayers(true, true);
 	}
 
 	public abstract void fadeChangeLevel(MustRunnable changeLevel);
@@ -993,6 +1006,14 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	protected abstract void increasePerlinCounter(float delta);
 
 	public abstract void flyFromInventory(Level<?> current, Item item, Coord dst);
+
+	public void putStatusPanelOfAllPlayers(boolean playerPart, boolean monstersPart) {
+		final int nbp = players.size();
+		for (int i = 0; i < nbp; i++) {
+			final IAnimate animate = players.get(i);
+			putStatusPanel(animate, playerPart, monstersPart);
+		}
+	}
 
 	/**
 	 * Rewrites the requested parts of the status panel.

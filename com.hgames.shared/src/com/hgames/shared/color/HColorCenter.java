@@ -6,7 +6,9 @@ import java.util.Collections;
 import java.util.List;
 
 import com.hgames.shared.IGame.ColorFilterKind;
+import com.hgames.shared.Global;
 import com.hgames.shared.Pair;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
@@ -183,7 +185,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T actionPanelBackgroundColor;
 
 		protected final T messagesRedish;
+		/* An orangeish color */
 		protected final T throwEndColor;
+		protected final T throwCoverAreaColor;
 
 		protected final T item;
 		protected final T bookshelf;
@@ -243,6 +247,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 			this.messagesRedish = get(IColor.Impl.MESSAGES_REDISH);
 			this.throwEndColor = get(255, 148, 0);
+			/* Slightly lighter than messagesRedish */
+			this.throwCoverAreaColor = get(205, 91, 91);
 
 			this.leader = get(163, 0, 0);
 			this.king = get(0, 0, 255);
@@ -534,7 +540,13 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		@Override
 		public T get(IColor c) {
-			return get(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha());
+			if (c == null) {
+				Global.errLog(Tags.GAME,
+						getClass().getSimpleName() + ": receiving request to translate a null "
+								+ IColor.class.getSimpleName() + " to gdx's Color. Defaulting to white.");
+				return getWhite();
+			} else
+				return get(c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha());
 		}
 
 		@Override
@@ -643,8 +655,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		private T getAEColor(IAnimate ae) {
 			switch (ae.getMonsterKind()) {
-			case WHITE_GHOST:
-				return getWhite();
+			case CHAOS_FAIRY:
+				return wizard;
 			case CHAOS_DOG:
 				return chaos;
 			case GOBLIN:
@@ -706,6 +718,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return getWhite();
 			case URUK_HAI:
 				return urukHai;
+			case WHITE_GHOST:
+				return getWhite();
 			}
 			throw Utils.newUnmatchedISE(ae.getMonsterKind());
 		}

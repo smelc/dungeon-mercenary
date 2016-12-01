@@ -8,6 +8,7 @@ import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
 import com.hgames.gdx.solvers.GdxBombSolver;
+import com.hgames.gdx.solvers.GdxPotionSolver;
 import com.hgames.shared.Global;
 import com.hgames.shared.Pair;
 import com.hgames.shared.Tags;
@@ -28,7 +29,6 @@ import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
 import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
-import com.hgames.shared.item.PotionSolver;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -140,7 +140,7 @@ public final class ItemActionPanel extends StuffPanel {
 			return;
 		}
 		case POTION: {
-			new PotionSolver<Color>(game, (Potion) item, PotionActionKind.values()[i]).solve();
+			new GdxPotionSolver<Color>(game, player, (Potion) item, PotionActionKind.values()[i]).solve();
 			return;
 		}
 		case SHIELD:

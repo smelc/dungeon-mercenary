@@ -656,7 +656,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 			return 0 < getLevel(TemporaryEffectKind.BLOOD_LUST);
 		}
 
-		public boolean hasTelepathy() {
+		public boolean isTelepathic() {
 			if (telepathic)
 				return true;
 			else
@@ -726,6 +726,34 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 				}
 				return result;
 			}
+		}
+
+		public int getNbSpells() {
+			return spellBook == null ? 0 : spellBook.getNbSpells();
+		}
+
+		public boolean applyNegation() {
+			boolean hasEffect = false;
+			if (effects != null) {
+				for (TemporaryEffectKind tek : TemporaryEffectKind.values()) {
+					if (tek.isRemovedByNegationPotion()) {
+						effects.remove(tek);
+						hasEffect = true;
+					}
+				}
+			}
+			if (spellBook != null) {
+				final int before = spellBook.getNbSpells();
+				spellBook.applyNegation();
+				final int after = spellBook.getNbSpells();
+				hasEffect |= after < before;
+			}
+			return hasEffect;
+
+		}
+
+		public SpellBook getSpellBook() {
+			return spellBook;
 		}
 
 		/**

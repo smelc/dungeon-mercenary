@@ -97,6 +97,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				case BOMB_OR_BARREL_TICK:
 				case MONSTER_TURN:
 				case RAISE_ENGRAVED_MONSTER:
+				case POTION_SPILL:
 					run(e);
 					i++;
 					continue;
@@ -214,6 +215,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			case NOP:
 			case MONSTER_TURN:
 			case RAISE_ENGRAVED_MONSTER:
+			case POTION_SPILL:
 				return false;
 			}
 			throw Utils.newUnmatchedISE(ek);
@@ -478,6 +480,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				case NOP:
 				case PLAYER_TURN:
 				case RAISE_ENGRAVED_MONSTER:
+				case POTION_SPILL:
 					continue;
 				case MONSTER_TURN:
 					final MonsterTurnEvent<?> mt = (MonsterTurnEvent<?>) e;
@@ -515,6 +518,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				case NOP:
 				case PLAYER_TURN:
 				case RAISE_ENGRAVED_MONSTER:
+				case POTION_SPILL:
 					continue;
 				case MONSTER_TURN:
 					final MonsterTurnEvent<?> mte = (MonsterTurnEvent<?>) e;
@@ -536,6 +540,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				case NOP:
 				case MONSTER_TURN:
 				case RAISE_ENGRAVED_MONSTER:
+				case POTION_SPILL:
 					continue;
 				}
 				throw Utils.newUnmatchedISE(e.getEventKind());

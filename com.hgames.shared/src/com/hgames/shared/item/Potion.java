@@ -12,7 +12,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public interface Potion extends Item {
+public interface Potion extends Item, ThrowableItem {
 
 	public PotionKind getPotionKind();
 
@@ -29,7 +29,8 @@ public interface Potion extends Item {
 		/* If you add a kind, consider extending getRandomOnes() below */
 		/* Order is the one of presentation in the permanent inventory */
 		LIFE(new IColor.Impl(22, 205, 0)), HEALTH(new IColor.Impl(255, 0, 0)), TELEPATHY(
-				new IColor.Impl(25, 75, 215)), FURY(new IColor.Impl(94, 0, 73));
+				new IColor.Impl(25, 75, 215)), FURY(new IColor.Impl(94, 0, 73)), NEGATION(
+						new IColor.Impl(25, 75, 215));
 
 		private final IColor color;
 
@@ -45,6 +46,8 @@ public interface Potion extends Item {
 			case FURY:
 			case TELEPATHY:
 				return '♠';
+			case NEGATION:
+				return '♦';
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
@@ -76,7 +79,7 @@ public interface Potion extends Item {
 	 */
 	public static enum PotionActionKind {
 		/* This order is the one of the corresponding buttons */
-		DRINK, /* THROW, */ DROP
+		DRINK, THROW, DROP
 	}
 
 	/**
@@ -84,7 +87,7 @@ public interface Potion extends Item {
 	 * 
 	 * @author smelC
 	 */
-	static class Impl extends Item.Skeleton implements Potion {
+	static final class Impl extends Item.Skeleton implements Potion {
 
 		protected final PotionKind pKind;
 		protected int quantity;
@@ -114,6 +117,11 @@ public interface Potion extends Item {
 		@Override
 		public final Item.ItemKind getItemKind() {
 			return Item.ItemKind.POTION;
+		}
+
+		@Override
+		public TIKind getThrowableItemKind() {
+			return TIKind.POTION;
 		}
 
 		@Override

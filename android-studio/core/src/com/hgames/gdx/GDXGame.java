@@ -52,8 +52,8 @@ import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.highscores.HighScore;
 import com.hgames.shared.item.Item;
-import com.hgames.shared.item.ItemSolver;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.item.ThrowableItemSolver;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelUtils;
 import com.hgames.shared.messages.IMessages;
@@ -446,7 +446,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void toggleThrowMode(/* @Nullable */ ItemSolver<?, ?> solver) {
+	public void toggleThrowMode(/* @Nullable */ ThrowableItemSolver<?, ?> solver) {
 		final boolean goOrReturn = solver != null;
 		if (goOrReturn) {
 			if (gdxThrowMode != null) {
@@ -479,7 +479,7 @@ public final class GDXGame extends Game<Color> {
 			final IAnimate closestEnemy = LevelUtils.findClosestEnemy(player,
 					(int) Math.round(player.getRace().getSightDistance()), true);
 			if (closestEnemy == null) {
-				throwMode.greyPathEnd = player.toCoord();
+				throwMode.orangePathEnd = player.toCoord();
 			} else {
 				final Queue<Coord> line = Bresenham.line2D(player.toCoord(), closestEnemy.toCoord());
 				if (!line.isEmpty())

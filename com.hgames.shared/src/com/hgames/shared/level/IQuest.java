@@ -63,6 +63,7 @@ public interface IQuest {
 					case BLACK_SPIDER:
 					case BLUE_BABY_DRAGON:
 					case CHAOS_DOG:
+					case CHAOS_FAIRY:
 					case GREEN_BABY_DRAGON:
 					case KOBOLD:
 					case KOBOLD_WIZARD:

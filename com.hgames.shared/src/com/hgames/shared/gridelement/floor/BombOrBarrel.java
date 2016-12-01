@@ -24,6 +24,7 @@ public interface BombOrBarrel extends IAttacker {
 
 	public void tick();
 
+	/** @return The kind of {@code this}, never null */
 	public BombKind getBombKind();
 
 }

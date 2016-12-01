@@ -227,8 +227,14 @@ public class Hunting {
 		final IAnimate chosen = chooseFreshHuntingTarget0(mte, level);
 		if (chosen == null)
 			return null;
-		else
-			return hasLOS(level, mte.getMonster(), chosen.toCoord()) ? chosen : null;
+		else {
+			final IAnimate monster = mte.getMonster();
+			if (monster.getAttributes().isTelepathic())
+				return chosen;
+			if (hasLOS(level, monster, chosen.toCoord()))
+				return chosen;
+			return null;
+		}
 	}
 
 	private static List<Coord> handleFlyingHuntedTargetWhileImNot(MonsterTurnEvent<?> mte, IAnimate hunted) {
@@ -305,7 +311,7 @@ public class Hunting {
 		if (monster.getTeam() != Team.MONSTERS)
 			Global.errLog(Tags.AI, "This AI code should only apply to monsters. Found: " + monster.getTeam());
 		final Coord start = monster.toCoord();
-		final IAnimate gtarget = getHuntingTarget(monster.getGroup());
+		final IAnimate gtarget = getHuntingTargetFromGroup(monster.getGroup());
 		if (gtarget != null)
 			/* Take target from group */
 			return gtarget;
@@ -330,6 +336,8 @@ public class Hunting {
 			final int nbp = players.size();
 			for (int i = 0; i < nbp; i++) {
 				final IAnimate player = players.get(i);
+				if (player.isDead())
+					continue;
 				if (!iFly && onMapCellKind(player, IMapCell.MapCellKind.CHASM))
 					/* Do not start hunting a flying target, as I don't fly */
 					continue;
@@ -342,7 +350,7 @@ public class Hunting {
 		throw Utils.newUnmatchedISE(intel);
 	}
 
-	private static /* @Nullable */ IAnimate getHuntingTarget(/* @Nullable */ IGroup g) {
+	private static /* @Nullable */ IAnimate getHuntingTargetFromGroup(/* @Nullable */ IGroup g) {
 		if (g == null)
 			return null;
 		final Set<IAnimate> members = g.getMembers();

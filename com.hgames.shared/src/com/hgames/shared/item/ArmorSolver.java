@@ -8,8 +8,6 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IArmor.ArmorActionKind;
 import com.hgames.shared.messages.IMessages;
 
-import squidpony.squidmath.Coord;
-
 /**
  * @author smelC
  */
@@ -43,11 +41,6 @@ public class ArmorSolver<U> extends ItemSolver<U, IArmor> {
 		}
 		}
 		throw Utils.newUnmatchedISE(aak);
-	}
-
-	@Override
-	public void doThrow(Coord where) {
-		Global.log(Tags.GAME, "Armors should not be thrown for the moment. This is a bug.", true);
 	}
 
 	/**

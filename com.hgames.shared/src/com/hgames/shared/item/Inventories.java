@@ -19,6 +19,10 @@ public class Inventories {
 	public static final Inventory KOBOLD_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 4, 1), false));
 
+	/* 1 -> 2 damage */
+	public static final Inventory CHAOS_FAIRY_INVENTORY = newSingleWieldedWeaponInventory(
+			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(0, 2, 1), false));
+
 	/* 9 -> 13 */
 	public static final Inventory OGRE_INVENTORY = newSingleWieldedWeaponInventory(
 			Weapons.newRunicsLessMonsterNoParryWeapon(new IWeaponDamage.Dices(8, 5, 1), false));

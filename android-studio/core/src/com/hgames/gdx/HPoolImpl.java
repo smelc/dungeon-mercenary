@@ -10,6 +10,7 @@ import com.badlogic.gdx.utils.Pool;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils.CoordAndDistance;
+import com.hgames.shared.color.IColor.MutableIColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.pool.HPool;
@@ -53,10 +54,14 @@ public class HPoolImpl implements HPool {
 				Global.infoLog(Tags.MEMORY, "Allocating a Scheduler.Bucket");
 			return new Scheduler.Bucket();
 		}
+	};
 
+	private final Pool<MutableIColor> mutableIColorPool = new Pool<MutableIColor>() {
 		@Override
-		public void free(Scheduler.Bucket object) {
-			super.free(object);
+		protected MutableIColor newObject() {
+			if (Global.DEBUG)
+				Global.infoLog(Tags.MEMORY, "Allocating a MutableIColor");
+			return MutableIColor.create();
 		}
 	};
 
@@ -115,6 +120,13 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public MutableIColor obtainMColor() {
+		final MutableIColor result = mutableIColorPool.obtain();
+		assert result.is(0, 0, 0, 0);
+		return result;
+	}
+
+	@Override
 	public void freeCnD(CoordAndDistance o) {
 		o.c = null;
 		o.distance = 0;
@@ -156,6 +168,12 @@ public class HPoolImpl implements HPool {
 		o.timestamp = -1;
 		o.getEvents().clear();
 		sbucketPool.free(o);
+	}
+
+	@Override
+	public void freeMColor(MutableIColor c) {
+		c.clear();
+		mutableIColorPool.free(c);
 	}
 
 	/**

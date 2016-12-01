@@ -12,7 +12,7 @@ import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.item.ItemSolver;
+import com.hgames.shared.item.ThrowableItemSolver;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.persistent.IPlatformHandler;
@@ -198,7 +198,7 @@ public interface IGame<T> {
 	 *            The solver to call when the destination is chosen, if toggling
 	 *            the throw mode ON. Otherwise {@code null}.
 	 */
-	public void toggleThrowMode(ItemSolver<?, ?> solver);
+	public void toggleThrowMode(ThrowableItemSolver<?, ?> solver);
 
 	public boolean isKeyboardAvailable();
 

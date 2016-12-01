@@ -5,6 +5,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import com.hgames.shared.color.IColor.MutableIColor;
+
+import squidpony.squidmath.RNG;
+
 /**
  * An interface for colors that know how to represent themselves in the 0
  * (inclusive) 256 (exclusive) range.
@@ -39,7 +43,7 @@ public interface IColor extends Serializable {
 	 * 
 	 * @author smelC
 	 */
-	public static class Impl implements IColor {
+	public static final class Impl implements IColor {
 
 		protected final int red;
 		protected final int green;
@@ -78,6 +82,10 @@ public interface IColor extends Serializable {
 			this.green = green;
 			this.blue = blue;
 			this.alpha = alpha;
+		}
+
+		public Impl(IColor other) {
+			this(other.getRed(), other.getGreen(), other.getBlue(), other.getAlpha());
 		}
 
 		public static IColor newUniformOpaque(int i) {
@@ -261,5 +269,99 @@ public interface IColor extends Serializable {
 			return result.toString();
 		}
 
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static final class MutableIColor implements IColor {
+
+		private int red;
+		private int green;
+		private int blue;
+		private int alpha;
+
+		private static final long serialVersionUID = -8227613524523514863L;
+
+		private MutableIColor(int red, int green, int blue, int alpha) {
+			this.red = IColor.Impl.clampComponent(red);
+			this.green = IColor.Impl.clampComponent(green);
+			this.blue = IColor.Impl.clampComponent(blue);
+			this.alpha = IColor.Impl.clampComponent(alpha);
+		}
+
+		public static MutableIColor create() {
+			return new MutableIColor(0, 0, 0, 0);
+		}
+
+		public static MutableIColor create(IColor other) {
+			return new MutableIColor(other.getRed(), other.getGreen(), other.getBlue(), other.getAlpha());
+		}
+
+		public void clear() {
+			this.red = 0;
+			this.green = 0;
+			this.blue = 0;
+			this.alpha = 0;
+		}
+
+		public void set(int red, int green, int blue, int alpha) {
+			this.red = IColor.Impl.clampComponent(red);
+			this.green = IColor.Impl.clampComponent(green);
+			this.blue = IColor.Impl.clampComponent(blue);
+			this.alpha = IColor.Impl.clampComponent(alpha);
+		}
+
+		public void set(int red, int green, int blue) {
+			set(red, green, alpha, 255);
+		}
+
+		public void copy(IColor other) {
+			set(other.getRed(), other.getGreen(), other.getBlue(), other.getAlpha());
+		}
+
+		public void vary(RNG rng, int max, boolean varyAlpha) {
+			final int maxpp = max + 1;
+			red = IColor.Impl.clampComponent(red + ((rng.nextBoolean() ? 1 : -1) * rng.nextInt(maxpp)));
+			green = IColor.Impl.clampComponent(green + ((rng.nextBoolean() ? 1 : -1) * rng.nextInt(maxpp)));
+			blue = IColor.Impl.clampComponent(blue + ((rng.nextBoolean() ? 1 : -1) * rng.nextInt(maxpp)));
+			if (varyAlpha)
+				alpha = IColor.Impl
+						.clampComponent(alpha + ((rng.nextBoolean() ? 1 : -1) * rng.nextInt(maxpp)));
+		}
+
+		public boolean is(int red, int green, int blue, int alpha) {
+			if (this.red != red)
+				return false;
+			if (this.green != green)
+				return false;
+			if (this.blue != blue)
+				return false;
+			if (this.alpha != alpha)
+				return false;
+			return true;
+		}
+
+		@Override
+		public int getRed() {
+			return red;
+		}
+
+		@Override
+		public int getGreen() {
+			return green;
+		}
+
+		@Override
+		public int getBlue() {
+			return blue;
+		}
+
+		@Override
+		public int getAlpha() {
+			return alpha;
+		}
+
+		// FIXME CH Write a warning message in writeObject
 	}
 }

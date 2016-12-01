@@ -534,6 +534,8 @@ public interface IMessages {
 
 	public String afraidOfYourSwingTheFooMustBackAway(IAnimate pushed);
 
+	public String theFooSeemsToHaveForgottenSomething(IAnimate animate);
+
 	public String hitByDragonBreath(IAnimate hit, boolean baby, DragonColor color);
 
 	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, IWeapon w, IAnimate sucked);
@@ -645,14 +647,14 @@ public interface IMessages {
 
 	public String xpotionsOf(int quantity, PotionKind pKind);
 
-	public String yourWoundsInstantlyHeal();
+	public String thePotionHasNoEffect();
 
 	public String yourHealthIncreasesFooPourcent(int pourcent);
 
 	/**
-	 * @return The text displayed when a potion of fury is drunk.
+	 * @return The text displayed when a potion of fury affects {@code animate}.
 	 */
-	public String forgettingAllYourWoundsYouEnterARagingFury();
+	public String forgettingAllHisWoundsTheFooEntersARagingFury(IAnimate animate);
 
 	/**
 	 * @return The text displayed when a potion of telepathy is drunk.

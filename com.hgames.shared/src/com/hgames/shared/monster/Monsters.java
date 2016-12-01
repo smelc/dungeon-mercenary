@@ -19,6 +19,7 @@ import com.hgames.shared.team.Team;
 public class Monsters {
 
 	private static final int CHAOS_DOG_HEALTH = 7;
+	private static final int CHAOS_FAIRY_HEALTH = 2;
 	private static final int GOBLIN_HEALTH = 15;
 	private static final int GOBLIN_KING_HEALTH = GOBLIN_HEALTH * 2;
 	private static final int GOBLIN_QUEEN_HEALTH = (GOBLIN_HEALTH + GOBLIN_KING_HEALTH) / 2;
@@ -97,6 +98,8 @@ public class Monsters {
 				return newDragon(team, mas, mkind.toDragonColor(), false);
 			case CHAOS_DOG:
 				return newChaosDog(team, mas);
+			case CHAOS_FAIRY:
+				return newChaosFairy(team, mas);
 			case WHITE_GHOST:
 				return newWhiteGhost(mas);
 			case GOBLIN:
@@ -190,6 +193,15 @@ public class Monsters {
 		private IAnimate newChaosDog(Team team, AI mas) {
 			return build(IRace.DOG, team, MKind.CHAOS_DOG, CHAOS_DOG_HEALTH, mas, null,
 					Inventories.KOBOLD_INVENTORY);
+		}
+
+		/** @return A chaos fairy at (0, 0). */
+		private IAnimate newChaosFairy(Team team, AI mas) {
+			final MKind mkind = MKind.CHAOS_FAIRY;
+			final Attributes attrs = new Attributes(mkind, SpellBook.createChaosFairySpellBook(),
+					/* clairvoyant */ true);
+			return build(IRace.VANILLA_MONSTER, team, mkind, CHAOS_FAIRY_HEALTH, mas, attrs,
+					Inventories.CHAOS_FAIRY_INVENTORY);
 		}
 
 		/** @return A ghost at (0, 0). */

@@ -19,7 +19,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public interface Bomb extends Item, BombOrBarrel, IAttacker {
+public interface Bomb extends Item, ThrowableItem, BombOrBarrel, IAttacker {
 
 	/**
 	 * @param where
@@ -213,6 +213,11 @@ public interface Bomb extends Item, BombOrBarrel, IAttacker {
 		@Override
 		public final ItemKind getItemKind() {
 			return ItemKind.BOMB;
+		}
+
+		@Override
+		public final TIKind getThrowableItemKind() {
+			return TIKind.BOMB;
 		}
 
 		@Override

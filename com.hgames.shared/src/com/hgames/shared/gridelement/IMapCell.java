@@ -796,6 +796,7 @@ public interface IMapCell extends Serializable {
 			return false;
 		}
 
+		// FIXME CH Shouldn't this be writeObject ?
 		@SuppressWarnings("unused")
 		@GwtIncompatible
 		private Object readResolve() throws ObjectStreamException {

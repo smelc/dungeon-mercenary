@@ -1,5 +1,8 @@
 package com.hgames.shared.monster;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.wall.Chest;
@@ -12,7 +15,7 @@ import com.hgames.shared.monster.IGuardable.GuardableKind;
  * @author smelC
  */
 public enum MKind {
-	CHAOS_DOG, WHITE_GHOST, GOBLIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, TROLL, MOUNTAIN_TROLL, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
+	CHAOS_DOG, CHAOS_FAIRY, WHITE_GHOST, GOBLIN, GOBLIN_KING, GOBLIN_LEADER, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, GREEN_BABY_DRAGON, BLUE_BABY_DRAGON, GREEN_DRAGON, BLUE_DRAGON, RED_DRAGON, BLACK_DRAGON, GOLD_DRAGON, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, OGRE, OGRE_SHAMAN, ORC, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, RAT_LEADER, SKELETON, TROLL, MOUNTAIN_TROLL, BLACK_SPIDER, PINK_SPIDER, WHITE_SPIDER, URUK_HAI;
 
 	private static final MKind[] BABY_DRAGON_KINDS;
 
@@ -38,6 +41,8 @@ public enum MKind {
 			return 'Đ';
 		case CHAOS_DOG:
 			return 'd';
+		case CHAOS_FAIRY:
+			return 'f';
 		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_KING:
@@ -103,6 +108,7 @@ public enum MKind {
 			throw Utils.newUnmatchedISE(gk);
 		case GOBLIN_NECROMANCER:
 			return gk == GuardableKind.CORPSE;
+		case CHAOS_FAIRY:
 		case WHITE_GHOST:
 		case GREEN_BABY_DRAGON:
 		case BLUE_BABY_DRAGON:
@@ -137,6 +143,7 @@ public enum MKind {
 	public boolean isWaterborn() {
 		switch (this) {
 		case CHAOS_DOG:
+		case CHAOS_FAIRY:
 		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_KING:
@@ -182,10 +189,53 @@ public enum MKind {
 		return toFlyingKind() != null;
 	}
 
+	public boolean isAnimatedPurelyByMagic() {
+		switch (this) {
+		case WHITE_GHOST:
+		case SKELETON:
+		case MUD_GOLEM:
+			return true;
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_DOG:
+		case CHAOS_FAIRY:
+		case GOBLIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MOUNTAIN_TROLL:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case RED_DRAGON:
+		case TROLL:
+		case URUK_HAI:
+		case WHITE_SPIDER:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
 	public GroupKind getGroupKind() {
 		switch (this) {
 		case BLACK_SPIDER:
 		case CHAOS_DOG:
+		case CHAOS_FAIRY:
 		case WHITE_GHOST:
 		case BLUE_BABY_DRAGON:
 		case GREEN_BABY_DRAGON:
@@ -243,6 +293,7 @@ public enum MKind {
 			return DragonColor.GOLD;
 		case BLACK_SPIDER:
 		case CHAOS_DOG:
+		case CHAOS_FAIRY:
 		case WHITE_GHOST:
 		case GOBLIN:
 		case GOBLIN_KING:
@@ -289,6 +340,7 @@ public enum MKind {
 		case RED_DRAGON:
 		case GOLD_DRAGON:
 		case CHAOS_DOG:
+		case CHAOS_FAIRY:
 		case GOBLIN:
 		case GOBLIN_KING:
 		case GOBLIN_LEADER:
@@ -345,6 +397,8 @@ public enum MKind {
 			return null;
 		case WHITE_GHOST:
 			return FMKind.WHITE_GHOST;
+		case CHAOS_FAIRY:
+			return FMKind.CHAOS_FAIRY;
 		case BLUE_DRAGON:
 		case GREEN_DRAGON:
 		case BLACK_DRAGON:
@@ -364,20 +418,47 @@ public enum MKind {
 	}
 
 	/**
+	 * @return A list without doublons (not a to have allocation-less
+	 *         iteration).
+	 */
+	public static List<MKind> getAnimatedPurelyByMagic() {
+		final List<MKind> result = new ArrayList<MKind>();
+		for (MKind mk : MKind.values())
+			if (mk.isAnimatedPurelyByMagic())
+				result.add(mk);
+		return result;
+	}
+
+	/**
 	 * The enum of flying monsters.
 	 * 
 	 * @author smelC
 	 */
 	@SuppressWarnings("hiding")
 	public static enum FMKind {
-		WHITE_GHOST, DRAGON;
+		WHITE_GHOST, CHAOS_FAIRY, DRAGON;
 
 		public boolean mustBeOnChasmInitially() {
 			switch (this) {
 			case WHITE_GHOST:
+			case CHAOS_FAIRY:
 				return true;
 			case DRAGON:
 				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		/* Irrelevant if 'mustBeOnChasmInitially' returns false */
+		public boolean canLeaveInitialChasm() {
+			switch (this) {
+			case CHAOS_FAIRY:
+				return true;
+			case WHITE_GHOST:
+				return false;
+			case DRAGON:
+				/* Irrelevant */
+				return true;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

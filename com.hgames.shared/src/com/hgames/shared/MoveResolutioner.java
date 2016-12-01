@@ -237,8 +237,7 @@ public final class MoveResolutioner<T> {
 		}
 		case CHEST: {
 			if (!element.isPlayer())
-				/* Consume turn, yeah whatever; it is a monster */
-				return TryMoveResult.CONSUMED;
+				return TryMoveResult.NOT_CONSUMED;
 			final Chest chestState = (Chest) wall;
 			assert chestState != null;
 			final/* @Nullable */Item item = chestState.getItem();

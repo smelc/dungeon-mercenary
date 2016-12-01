@@ -11,8 +11,11 @@ import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
+ * 
+ * @param <U>
+ *            The type of color
  */
-public abstract class BombSolver<U> extends ItemSolver<U, Bomb> {
+public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 
 	protected final IAnimate planter;
 	protected final BombActionKind bak;
@@ -52,7 +55,7 @@ public abstract class BombSolver<U> extends ItemSolver<U, Bomb> {
 			}
 			return;
 		case THROW:
-			super.startThrow();
+			game.toggleThrowMode(this);
 			return;
 		case DROP:
 			super.drop();

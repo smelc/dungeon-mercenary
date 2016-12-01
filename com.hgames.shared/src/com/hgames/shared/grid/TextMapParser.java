@@ -490,6 +490,8 @@ public class TextMapParser {
 		switch (mkind) {
 		case CHAOS_DOG:
 			return 'd';
+		case CHAOS_FAIRY:
+			return 'f';
 		case BLUE_BABY_DRAGON:
 			return 'ḑ';
 		case GREEN_BABY_DRAGON:

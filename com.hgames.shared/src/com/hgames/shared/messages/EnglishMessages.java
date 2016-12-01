@@ -490,6 +490,8 @@ public class EnglishMessages implements IMessages {
 		switch (mkind) {
 		case CHAOS_DOG:
 			return "chaos dog";
+		case CHAOS_FAIRY:
+			return "chaos fairy";
 		case WHITE_GHOST:
 			return "ghost";
 		case GOBLIN:
@@ -776,7 +778,7 @@ public class EnglishMessages implements IMessages {
 		case MASTER_OFFICE:
 			return "You hear someone shout in the back: \"Who dare enter my office unannouced ?\"";
 		case DRAGONS_DEN:
-			return "Beuarh, this area has an obnoxious odour of burnt meat!";
+			return "You start to gag as you are overwhelmed by the smell of burnt and blackened flesh.";
 		}
 		throw Utils.newUnmatchedISE(level);
 	}
@@ -1319,6 +1321,9 @@ public class EnglishMessages implements IMessages {
 			case PLAYER:
 				result.append("hits");
 				break;
+			case CHAOS_FAIRY:
+				result.append("slaps");
+				break;
 			case CHAOS_DOG:
 			case GREEN_BABY_DRAGON:
 			case BLUE_BABY_DRAGON:
@@ -1653,7 +1658,7 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String theFooLooksHealthier(IAnimate animate) {
 		if (animate.isPlayer())
-			return "You feel better as some of your wounds heal.";
+			return "You feel better as your wounds heal.";
 		else {
 			final StringBuilder result = new StringBuilder();
 			result.append("The ");
@@ -1675,6 +1680,19 @@ public class EnglishMessages implements IMessages {
 		}
 		result.append(" must back away!");
 		return result.toString();
+	}
+
+	@Override
+	public String theFooSeemsToHaveForgottenSomething(IAnimate animate) {
+		if (animate.isPlayer())
+			return "You had something in your mind, but you can't remember what it was…";
+		else {
+			final StringBuilder result = new StringBuilder();
+			result.append("The ");
+			result.append(presentMonsterKind(animate.getMonsterKind()));
+			result.append(" seems disoriented for a second.");
+			return result.toString();
+		}
 	}
 
 	@Override
@@ -2157,8 +2175,8 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String yourWoundsInstantlyHeal() {
-		return "Your wounds instantly heal.";
+	public String thePotionHasNoEffect() {
+		return "The potion has no effect.";
 	}
 
 	@Override
@@ -2171,7 +2189,7 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String forgettingAllYourWoundsYouEnterARagingFury() {
+	public String forgettingAllHisWoundsTheFooEntersARagingFury(IAnimate animate) {
 		return "Forgetting all your wounds, you enter a raging fury.";
 	}
 
@@ -2444,6 +2462,8 @@ public class EnglishMessages implements IMessages {
 			return "fury";
 		case LIFE:
 			return "life";
+		case NEGATION:
+			return "negation";
 		case TELEPATHY:
 			return "telepathy";
 		}
@@ -2546,6 +2566,8 @@ public class EnglishMessages implements IMessages {
 		switch (pak) {
 		case DRINK:
 			return "Drink";
+		case THROW:
+			return "Throw";
 		case DROP:
 			return "Drop";
 		}
@@ -2720,6 +2742,7 @@ public class EnglishMessages implements IMessages {
 		case URUK_HAI:
 		case PLAYER:
 			return Gender.MALE;
+		case CHAOS_FAIRY:
 		case GOBLIN_QUEEN:
 		case OGRE:
 		case OGRE_SHAMAN:

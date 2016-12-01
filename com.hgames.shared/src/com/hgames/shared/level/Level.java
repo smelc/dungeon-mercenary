@@ -219,7 +219,7 @@ public final class Level<T> implements Serializable {
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
-	public static final int STARTING_DEPTH = 13;
+	public static final int STARTING_DEPTH = 2;
 
 	public static final int MAX_DEPTH = 14;
 
@@ -1122,10 +1122,16 @@ public final class Level<T> implements Serializable {
 	 *         FOV), {@code false} if no; {@code null} if unknown.
 	 */
 	public Boolean visibleByPlayersFOV(Coord c) {
-		if (playersFOV == null)
-			return null;
-		else
-			return 0 < playersFOV[c.x][c.y];
+		return visibleByPlayersFOV(c.x, c.y);
+	}
+
+	/**
+	 * @return {@code true} if {@code (x, y)} is visible by players (using the
+	 *         latest FOV), {@code false} if no; {@code null} if unknown.
+	 */
+	public Boolean visibleByPlayersFOV(int x, int y) {
+		return playersFOV == null ? null
+				: (DungeonUtility.inLevel(playersFOV, x, y) ? 0 < playersFOV[x][y] : false);
 	}
 
 	/**

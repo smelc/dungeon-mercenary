@@ -57,6 +57,8 @@ public interface IDescriptions {
 	 */
 	public static abstract class Skeleton implements IDescriptions {
 
+		private int nextDifferentColorIndex = 0;
+
 		/**
 		 * A redish color. It is used, among other things for all +X runics
 		 * levels and foo% (percents).
@@ -117,6 +119,15 @@ public interface IDescriptions {
 		protected abstract List<IColoredString<IColor>> describeShield(IAnimate ae, Shield s);
 
 		protected abstract List<IColoredString<IColor>> describeWeapon(IAnimate ae, IWeapon w);
+
+		protected IColor getNextDifferentColor() {
+			if (nextDifferentColorIndex == DIFFERENT_COLORS.size() - 1)
+				/* Cycle */
+				nextDifferentColorIndex = 0;
+			else
+				nextDifferentColorIndex++;
+			return DIFFERENT_COLORS.get(nextDifferentColorIndex);
+		}
 
 	}
 
