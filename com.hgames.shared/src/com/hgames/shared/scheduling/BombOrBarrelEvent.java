@@ -165,7 +165,29 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				return false;
 			else {
 				final IMapCell.Floor floor = (IMapCell.Floor) cof;
-				return floor.getBarrelKind() != null;
+				for (FloorAttribute fa : FloorAttribute.values()) {
+					if (floor.hasAttribute(fa)) {
+						switch (fa) {
+						case BARREL:
+							return true;
+						case DOOR:
+							switch (bob.getBombKind()) {
+							case DYNAMITE:
+								return true;
+							case PARALYSIS:
+							case POISON:
+								continue;
+							}
+							throw Utils.newUnmatchedISE(bob.getBombKind());
+						case ITEM:
+						case ON_FIRE:
+						case TRAP:
+							continue;
+						}
+						throw Utils.newUnmatchedISE(fa);
+					}
+				}
+				return false;
 			}
 		case WALL:
 			switch (bob.getBombKind()) {
