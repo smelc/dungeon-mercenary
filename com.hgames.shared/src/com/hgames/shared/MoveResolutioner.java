@@ -144,7 +144,15 @@ public final class MoveResolutioner<T> {
 			if (dry)
 				return TryMoveResult.CONSUMED;
 
-			final Level<?> novel = changeLevel(down, element);
+			final Level<?> novel;
+			try {
+				novel = changeLevel(down, element);
+			} catch (DeathByBeyondLastLevelException e) {
+				element.kill();
+				game.writeInInfoPanel(global.messages.youDieByFallingIntoTheAbyss(),
+						game.getColorCenter().getMessagesRedish());
+				return TryMoveResult.CONSUMED;
+			}
 			/* This call updates element's position */
 			/* Should be coherent with changeLevel0 */
 			final Runnable r = new Runnable() {
@@ -393,8 +401,9 @@ public final class MoveResolutioner<T> {
 	/**
 	 * @param player
 	 * @return The new level
+	 * @throws DeathByBeyondLastLevelException
 	 */
-	private Level<?> changeLevel(boolean down, IAnimate player) {
+	private Level<?> changeLevel(boolean down, IAnimate player) throws DeathByBeyondLastLevelException {
 		int frustration = 0;
 		final int bound = 32;
 		while (frustration < bound) {
@@ -421,8 +430,10 @@ public final class MoveResolutioner<T> {
 	 *            The player triggering the level change.
 	 * @return The new level
 	 * @throws UnbuildableLevel
+	 * @throws DeathByBeyondLastLevelException
 	 */
-	private Level<T> changeLevel0(boolean down, IAnimate trigger) throws UnbuildableLevel {
+	private Level<T> changeLevel0(boolean down, IAnimate trigger)
+			throws UnbuildableLevel, DeathByBeyondLastLevelException {
 		assert trigger.isPlayer();
 
 		@SuppressWarnings("unchecked")
@@ -430,6 +441,8 @@ public final class MoveResolutioner<T> {
 		final int depthNow = current.depth;
 
 		final int nextDepth = depthNow + (down ? 1 : -1);
+		if (Level.MAX_DEPTH < nextDepth)
+			throw new DeathByBeyondLastLevelException();
 		assert Level.STARTING_DEPTH <= nextDepth && nextDepth <= Level.MAX_DEPTH;
 
 		final HColorCenter<T> colorCenter = game.colorCenter;
@@ -598,6 +611,19 @@ public final class MoveResolutioner<T> {
 			Collections.sort(circle, Coords.comparatorForDistanceFrom(center, true));
 			return circle;
 		}
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private static class DeathByBeyondLastLevelException extends Exception {
+
+		private static final long serialVersionUID = 138883416670500492L;
+
+		private DeathByBeyondLastLevelException() {
+			super();
+		}
+
 	}
 
 }

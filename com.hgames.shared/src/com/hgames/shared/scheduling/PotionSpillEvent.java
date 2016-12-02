@@ -85,9 +85,9 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 
 		boolean someEffect = false;
 
-		someEffect |= affect(where.x, where.y);
+		someEffect |= affect(where.x, where.y, false);
 		for (Direction dir : Direction.OUTWARDS)
-			someEffect |= affect(where.x + dir.deltaX, where.y + dir.deltaY);
+			someEffect |= affect(where.x + dir.deltaX, where.y + dir.deltaY, false);
 
 		if (!someEffect)
 			game.writeInInfoPanel(global.messages.thePotionsFlaskUselessBreaksOnTheFloor(pk));
@@ -108,7 +108,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	/** @return Whether something was affected */
-	private boolean affect(int x, int y) {
+	private boolean affect(int x, int y, boolean may) {
 		if (level == null) {
 			Global.errLog(Tags.GAME,
 					"Seeing a null Level in " + getClass().getSimpleName() + "::affect(int, int)");
@@ -117,7 +117,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 		final IMapCell[][] map = level.grid.map;
 		if (!DungeonUtility.inLevel(map, x, y))
 			return false;
-		return affect(game, potion, map[x][y], false);
+		return affect(game, potion, map[x][y], may);
 	}
 
 	/** @return Whether something was done */
@@ -133,7 +133,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 				if (may) {
 					return !IAnimate.Util.isHidden(walker);
 				} else {
-					affect(game, potion, walker);
+					doEffect(game, potion, walker);
 					return true;
 				}
 			}
@@ -144,7 +144,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 		throw Utils.newUnmatchedMapCellKind(cell);
 	}
 
-	private static <T> void affect(Game<T> game, Potion potion, IAnimate walker) {
+	private static <T> void doEffect(Game<T> game, Potion potion, IAnimate walker) {
 		if (walker == null)
 			return;
 		final PotionSolver<T> solver = new PotionSolver<>(game, walker, potion, PotionActionKind.DRINK, true);

@@ -436,6 +436,8 @@ public interface IMessages {
 
 	public String youDie();
 
+	public String youDieByFallingIntoTheAbyss();
+
 	/**
 	 * @return The sentence shown when the player does its first kill.
 	 */

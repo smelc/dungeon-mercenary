@@ -1105,6 +1105,11 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String youDieByFallingIntoTheAbyss() {
+		return "You die by falling into the abyss…";
+	}
+
+	@Override
 	public String firstKill() {
 		return "You've spilled the first blood.";
 	}
