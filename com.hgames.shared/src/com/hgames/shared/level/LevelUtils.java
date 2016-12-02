@@ -236,6 +236,14 @@ public class LevelUtils {
 		return true;
 	}
 
+	/**
+	 * @param level
+	 * @param pool
+	 * @param actual0
+	 *            {@code Level.monsters}
+	 * @param actual1
+	 *            {@code Level.teamToCoords}
+	 */
 	static <T> boolean cachesAreCorrect(Level<T> level, /* Nullable */ HPool pool, Set<IAnimate> actual0,
 			EnumMap<Team, HashSet<Coord>> actual1) {
 		final int width = level.grid.map.length;
@@ -276,10 +284,12 @@ public class LevelUtils {
 			}
 
 			for (Team t : Team.values()) {
+				/* 'expected' is the set we recomputed */
 				Set<Coord> expected = teamToCoords.get(t);
 				// for null and empty set to equivalent
 				if (expected == null)
 					expected = Collections.<Coord> emptySet();
+				/* The set coming from Level#teamToCoords */
 				Set<Coord> actual = actual1.get(t);
 				if (actual == null)
 					actual = Collections.<Coord> emptySet();
@@ -291,6 +301,12 @@ public class LevelUtils {
 					}
 				} else {
 					Global.errLog(Tags.GAME, "Level#teamToCoords' image is too large for team " + t);
+					for (Coord inActual : actual) {
+						if (!expected.contains(inActual)) {
+							Global.errLog(Tags.GAME, "Level#teamToCoords contains " + inActual.x + ","
+									+ inActual.y + " but there's no monster there");
+						}
+					}
 					return false;
 				}
 			}

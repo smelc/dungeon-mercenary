@@ -12,6 +12,7 @@ import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.scheduling.PotionSpillEvent;
 
@@ -40,6 +41,8 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	 * @param potion
 	 * @param pak
 	 *            The action being done.
+	 * @param solveSpill
+	 *            true if potion is being thrown.
 	 */
 	public PotionSolver(Game<U> game, IAnimate actor, Potion potion, PotionActionKind pak,
 			boolean solveSpill) {
@@ -146,14 +149,26 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			return;
 		}
 		case NEGATION: {
-			final Attributes attrs = ae.getAttributes();
-			final boolean effect = attrs.applyNegation();
-			final boolean player = ae.isPlayer();
-			if (player && !effect)
-				game.writeInInfoPanel(messages.thePotionHasNoEffect(), null);
-			if (effect && visibleByPlayers(ae))
-				game.writeInInfoPanel(messages.theFooSeemsToHaveForgottenSomething(ae),
-						PotionKind.NEGATION.toColor(game.getColorCenter()));
+			if (ae.getMonsterKind().isAnimatedPurelyByMagic()) {
+				final Level<?> level = ae.getLevel();
+				ae.kill();
+				if (level == null)
+					Global.errLog(Tags.GAME, "Killing a level-less monster with a negation potion: " + ae);
+				else
+					level.remove(ae, true, null, false);
+				if (visibleByPlayers(ae))
+					game.writeInInfoPanel(messages.theFooIsKilledByTheNegationPotion(ae, !solveSpill),
+							PotionKind.NEGATION.toColor(game.getColorCenter()));
+			} else {
+				final Attributes attrs = ae.getAttributes();
+				final boolean effect = attrs.applyNegation();
+				final boolean player = ae.isPlayer();
+				if (player && !effect)
+					game.writeInInfoPanel(messages.thePotionHasNoEffect(), null);
+				if (effect && visibleByPlayers(ae))
+					game.writeInInfoPanel(messages.theFooSeemsToHaveForgottenSomething(ae),
+							PotionKind.NEGATION.toColor(game.getColorCenter()));
+			}
 			return;
 		}
 		case TELEPATHY: {

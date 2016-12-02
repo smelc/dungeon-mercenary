@@ -540,6 +540,8 @@ public interface IMessages {
 
 	public String theFooSeemsToHaveForgottenSomething(IAnimate animate);
 
+	public String theFooIsKilledByTheNegationPotion(IAnimate animate, boolean drinkOrSpill);
+
 	public String hitByDragonBreath(IAnimate hit, boolean baby, DragonColor color);
 
 	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, IWeapon w, IAnimate sucked);

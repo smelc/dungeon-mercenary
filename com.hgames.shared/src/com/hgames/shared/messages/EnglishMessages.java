@@ -1604,6 +1604,7 @@ public class EnglishMessages implements IMessages {
 		if (animate.isPlayer())
 			result.append("you are");
 		else {
+			result.append("the");
 			result.append(presentMonsterKind(animate.getMonsterKind()));
 			result.append("is");
 		}
@@ -1716,6 +1717,29 @@ public class EnglishMessages implements IMessages {
 			result.append("The ");
 			result.append(presentMonsterKind(animate.getMonsterKind()));
 			result.append(" seems disoriented for a second.");
+			return result.toString();
+		}
+	}
+
+	@Override
+	public String theFooIsKilledByTheNegationPotion(IAnimate animate, boolean drinkOrSpill) {
+		if (animate.isPlayer()) {
+			if (drinkOrSpill)
+				return "You drink the negation potion and dies…";
+			else
+				return "As the negation's potion flask explodes, you are covered with its content; and dies…";
+		} else {
+			final StringBuilder result = new StringBuilder();
+			final MKind mk = animate.getMonsterKind();
+			if (drinkOrSpill) {
+				result.append("The ");
+				result.append(presentMonsterKind(mk));
+				result.append(" drinks a negation potion and dies.");
+			} else {
+				result.append("As the negation's potion flask explodes, the ");
+				result.append(presentMonsterKind(mk));
+				result.append(" is covered with its content and vanishes.");
+			}
 			return result.toString();
 		}
 	}
