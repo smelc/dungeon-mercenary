@@ -36,6 +36,7 @@ public class Global {
 	public final RNG detailRNG;
 
 	public static final boolean DEBUG;
+	public static final boolean EXTRA_DEBUG;
 
 	public static final String VERSION = "16-09-15";
 
@@ -48,11 +49,22 @@ public class Global {
 	static {
 		boolean val;
 		try {
-			val = Boolean.valueOf(System.getProperty("com.hgames.shared.Global.debug"));
+			val = Boolean.valueOf(System.getProperty("com.hgames.shared.Global.extraDebug"));
 		} catch (NumberFormatException e) {
 			val = false;
 		}
-		DEBUG = val;
+		EXTRA_DEBUG = val;
+
+		if (val)
+			DEBUG = true;
+		else {
+			try {
+				val = Boolean.valueOf(System.getProperty("com.hgames.shared.Global.debug"));
+			} catch (NumberFormatException e) {
+				val = false;
+			}
+			DEBUG = val;
+		}
 	}
 
 	/**

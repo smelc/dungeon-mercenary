@@ -68,7 +68,7 @@ class ContactSpecialAttackSolver<T> {
 			if (0 < vampLevel)
 				cac.handleVampirism(vampLevel, global.detailRNG, Trigger.WEAPON, damages, w);
 			if (attrs.hasEffect(TemporaryEffectKind.DASH_COOLDOWN)) {
-				attrs.removeEffects(TemporaryEffectKind.DASH_COOLDOWN);
+				attrs.removeEffect(TemporaryEffectKind.DASH_COOLDOWN);
 				cac.addInfo(messages.dashCoolDownAfterSpecialDaggerAttack(),
 						hcc.get(RunicKind.FORCE.getColor()));
 			}

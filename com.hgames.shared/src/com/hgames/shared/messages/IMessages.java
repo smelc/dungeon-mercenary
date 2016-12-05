@@ -536,7 +536,11 @@ public interface IMessages {
 	public String theFooTeleportsInABlueHaze(IAnimate animate, boolean disappearance,
 			boolean disappearanceWasVisible);
 
-	public String theFooLooksHealthier(IAnimate animate);
+	/**
+	 * @param much
+	 *            True when a life potion is being drank
+	 */
+	public String theFooLooksHealthier(IAnimate animate, boolean much, boolean woundsClose);
 
 	public String afraidOfYourSwingTheFooMustBackAway(IAnimate pushed);
 
@@ -655,7 +659,7 @@ public interface IMessages {
 
 	public String xpotionsOf(int quantity, PotionKind pKind);
 
-	public String thePotionHasNoEffect();
+	public String thePotionHasNoEffect(IAnimate target);
 
 	public String yourHealthIncreasesFooPourcent(int pourcent);
 

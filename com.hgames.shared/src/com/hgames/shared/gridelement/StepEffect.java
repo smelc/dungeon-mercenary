@@ -4,7 +4,9 @@ import java.io.Serializable;
 import java.util.Iterator;
 
 import com.hgames.shared.Game;
+import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.floor.FloorTerrain;
@@ -391,8 +393,12 @@ public class StepEffect implements Serializable {
 				return false;
 			if (!IQuest.QuestUtil.canBeWokenUpInCemetery(below.getMonsterKind()))
 				return false;
-			if (!dryRun)
+			if (!dryRun) {
+				if (Global.EXTRA_DEBUG)
+					Global.infoLog(Tags.GAME,
+							"Enqueueing raise engraved monster event at " + c.x + "," + c.y);
 				game.getScheduler().schedule(new RaiseEngravedMonsterEvent<T>((Game<T>) game, level, c));
+			}
 			return true;
 		case CHASM:
 		case WALL:

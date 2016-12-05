@@ -300,14 +300,32 @@ public class LevelUtils {
 						return false;
 					}
 				} else {
-					Global.errLog(Tags.GAME, "Level#teamToCoords' image is too large for team " + t);
+					boolean realProblem = false;
 					for (Coord inActual : actual) {
 						if (!expected.contains(inActual)) {
+							final IMapCell ic = level.grid.map[inActual.x][inActual.y];
+							switch (ic.getMapCellKind()) {
+							case CHASM:
+							case FLOOR:
+								final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) ic;
+								/*
+								 * Handle that 'cachesAreCorrect0' only put
+								 * monsters, not players.
+								 */
+								if (cof.getWalker() == null || !cof.getWalker().isPlayer())
+									realProblem = true;
+								break;
+							case WALL:
+								break;
+							}
+						}
+						if (realProblem) {
+							Global.errLog(Tags.GAME, "Level#teamToCoords' image is too large for team " + t);
 							Global.errLog(Tags.GAME, "Level#teamToCoords contains " + inActual.x + ","
 									+ inActual.y + " but there's no monster there");
+							return false;
 						}
 					}
-					return false;
 				}
 			}
 

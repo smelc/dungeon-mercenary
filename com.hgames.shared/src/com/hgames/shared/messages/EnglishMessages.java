@@ -1605,13 +1605,13 @@ public class EnglishMessages implements IMessages {
 		final StringBuilder result = new StringBuilder();
 		result.append("As the ");
 		result.append(en_presentPotionKind(pk));
-		result.append("'s flask explodes, ");
+		result.append("'s flask breaks, ");
 		if (animate.isPlayer())
 			result.append("you are");
 		else {
-			result.append("the");
+			result.append("the ");
 			result.append(presentMonsterKind(animate.getMonsterKind()));
-			result.append("is");
+			result.append(" is");
 		}
 		result.append(" covered with its content!");
 		return result.toString();
@@ -1687,14 +1687,20 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String theFooLooksHealthier(IAnimate animate) {
+	public String theFooLooksHealthier(IAnimate animate, boolean much, boolean woundsClose) {
 		if (animate.isPlayer())
-			return "You feel better as your wounds heal.";
+			return "You feel better" + (woundsClose ? " as your wounds heal" : "") + ".";
 		else {
 			final StringBuilder result = new StringBuilder();
 			result.append("The ");
 			result.append(presentMonsterKind(animate.getMonsterKind()));
-			result.append(" looks healthier as some of its wounds close up.");
+			result.append(" looks ");
+			if (much)
+				result.append("much ");
+			result.append("healthier");
+			if (woundsClose)
+				result.append(" as some of its wounds close up");
+			result.append(".");
 			return result.toString();
 		}
 	}
@@ -1716,7 +1722,7 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String theFooSeemsToHaveForgottenSomething(IAnimate animate) {
 		if (animate.isPlayer())
-			return "You had something in your mind, but you can't remember what it was…";
+			return "You had something in mind, but you can't remember what it was…";
 		else {
 			final StringBuilder result = new StringBuilder();
 			result.append("The ");
@@ -2229,8 +2235,17 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String thePotionHasNoEffect() {
-		return "The potion has no effect.";
+	public String thePotionHasNoEffect(IAnimate target) {
+		final StringBuilder result = new StringBuilder();
+		result.append("The potion has no effect on ");
+		if (target.isPlayer())
+			result.append("you");
+		else {
+			result.append("the ");
+			result.append(presentMonsterKind(target.getMonsterKind()));
+		}
+		result.append(".");
+		return result.toString();
 	}
 
 	@Override

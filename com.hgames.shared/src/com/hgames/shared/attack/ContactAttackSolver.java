@@ -13,6 +13,7 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -125,22 +126,31 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 	@Override
 	public void solve() {
 		final RNG detail = game.getGlobal().detailRNG;
+		int nbHits = 0;
 		if (doFirstHand) {
-			final boolean hits = hits(detail, true);
-			if (hits)
+			final boolean fstHit = hits(detail, true);
+			if (fstHit) {
 				dealDamage(detail, getFirstWeapon(attacker), true, true);
+				nbHits++;
+			}
 		}
 
+		/* Test deadness, in case it got killed by the first attack */
 		if (doSecondHand && !opponentPushedBack && !attacked.isDead()) {
 			final IWeapon secondWeapon = getSecondWeapon(attacker);
 			if (secondWeapon != null) {
 				final boolean sndHit = hits(detail, false);
-				if (sndHit)
+				if (sndHit) {
 					dealDamage(detail, secondWeapon, false, true);
+					nbHits++;
+				}
 			}
 		}
-		/* else the attacked was killed by the first attack */
-		/* else if force triggered then the monster is not at contact anymore */
+
+		if (1 <= nbHits && attacker.getMonsterKind().getGroupKind() == GroupKind.OGRE_GROUP) {
+			final Attributes attrs = attacker.getAttributes();
+			attrs.addTemporaryEffect(TemporaryEffectKind.SLOWNESS, 1);
+		}
 
 		final IMessages msgs = game.getGlobal().messages;
 
@@ -181,11 +191,14 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			/* Attacked element is paralyzed: auto hit */
 			autoHits = true;
 		else if (!attackerAttrs.discovered) {
-			/* A ninja attacks you while being hidden: he automatically hits */
-			addInfo(IColoredString.Impl.create(global.messages.theNinjaUnravelsHisHidingCloak(attacker),
-					game.getColorCenter().getMessagesRedish()));
-			/* That discovers him */
-			attackerAttrs.discovered = true;
+			if (Boolean.TRUE
+					.equals(attacker.getLevel().visibleByPlayersFOV(attacker.getX(), attacker.getY()))) {
+				addInfo(IColoredString.Impl.create(global.messages.theNinjaUnravelsHisHidingCloak(attacker),
+						game.getColorCenter().getMessagesRedish()));
+				/* He gets discovered, as he is visible */
+				attackerAttrs.discovered = true;
+			}
+			/* A ninja attacks while being hidden: he automatically hits */
 			autoHits = true;
 		} else if (ContactSpecialAttackSolver.specialRequested(moption, attacker, first)
 				&& special.specialApplies(dealer)) {
@@ -252,7 +265,6 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			hits = autoHits;
 		}
 		return hits;
-
 	}
 
 	/**

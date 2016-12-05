@@ -5,6 +5,8 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
+import com.hgames.shared.attack.SpellBook;
+import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
@@ -136,9 +138,11 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			ae.getInventory().removeOne(pk);
 		switch (pk) {
 		case HEALTH:
-			ae.setHealth(ae.getFullHealth());
+			final int fullHealth = ae.getFullHealth();
+			final boolean hasEffect = ae.getHealth() < fullHealth;
+			ae.setHealth(fullHealth);
 			if (visibleByPlayers(ae))
-				game.writeInInfoPanel(messages.theFooLooksHealthier(ae), null);
+				game.writeInInfoPanel(messages.theFooLooksHealthier(ae, false, hasEffect), null);
 			return;
 		case FURY: {
 			final Attributes attrs = ae.getAttributes();
@@ -161,13 +165,31 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 							PotionKind.NEGATION.toColor(game.getColorCenter()));
 			} else {
 				final Attributes attrs = ae.getAttributes();
-				final boolean effect = attrs.applyNegation();
+				boolean tekEffect = false;
+				for (TemporaryEffectKind tek : TemporaryEffectKind.values()) {
+					if (tek.isRemovedByNegationPotion() && attrs.hasEffect(tek)) {
+						removeEffect(attrs, tek);
+						tekEffect |= true;
+					}
+				}
+				boolean spellEffect = false;
+				final SpellBook spellBook = attrs.getSpellBook();
+				if (spellBook != null) {
+					for (SpellKind sk : SpellKind.values()) {
+						if (sk.isRemovedByNegationPotion())
+							spellEffect |= spellBook.removeSpell(sk);
+					}
+				}
 				final boolean player = ae.isPlayer();
-				if (player && !effect)
-					game.writeInInfoPanel(messages.thePotionHasNoEffect(), null);
-				if (effect && visibleByPlayers(ae))
-					game.writeInInfoPanel(messages.theFooSeemsToHaveForgottenSomething(ae),
-							PotionKind.NEGATION.toColor(game.getColorCenter()));
+				if (player && !tekEffect && !spellEffect)
+					game.writeInInfoPanel(messages.thePotionHasNoEffect(ae), null);
+				if (visibleByPlayers(ae)) {
+					if (spellEffect)
+						game.writeInInfoPanel(messages.theFooSeemsToHaveForgottenSomething(ae),
+								PotionKind.NEGATION.toColor(game.getColorCenter()));
+					else if (!tekEffect)
+						game.writeInInfoPanel(messages.thePotionHasNoEffect(ae), null);
+				}
 			}
 			return;
 		}
@@ -185,44 +207,24 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 							hcc.get(PotionKind.TELEPATHY.toIColor()));
 					game.getAchievementsCenter().recordAchievement(Achievement.PERMANENTLY_TELEPATHIC);
 				}
-				attrs.removeEffects(TemporaryEffectKind.TELEPATHY);
+				attrs.removeEffect(TemporaryEffectKind.TELEPATHY);
 			}
 			return;
 		}
 		case LIFE: {
 			final int nfh = getLifePotionNextFullHealth(ae);
 			final int pourcent = getLifePotionPercentIncrease(ae);
+			final boolean atFullHealth = ae.getHealth() == ae.getFullHealth();
 			ae.setFullHealth(nfh);
 			ae.setHealth(nfh);
 			if (ae.isPlayer())
 				game.writeInInfoPanel(messages.yourHealthIncreasesFooPourcent(pourcent), null);
 			else if (visibleByPlayers(ae))
-				game.writeInInfoPanel(messages.theFooLooksHealthier(ae), null);
+				game.writeInInfoPanel(messages.theFooLooksHealthier(ae, true, !atFullHealth), null);
 			for (TemporaryEffectKind tek : TemporaryEffectKind.values()) {
 				final Attributes attrs = ae.getAttributes();
-				if (tek.isRemovedByLifePotion() && attrs.hasEffect(tek)) {
-					attrs.removeEffects(tek);
-
-					switch (tek) {
-					case BLOOD_LUST:
-					case DASH_COOLDOWN:
-					case ON_FIRE:
-					case FURY:
-					case PARALYSIS:
-					case POISON:
-					case PROTECTION:
-					case SLOWNESS:
-					case SPECIAL_ATTACK_COOLDOWN:
-					case TELEPATHY:
-						continue;
-					case MONOCHROMATISM:
-						/* Extra stuff to do */
-						game.setColorFilter(null);
-						continue;
-					}
-
-					throw Utils.newUnmatchedISE(tek);
-				}
+				if (tek.isRemovedByLifePotion())
+					removeEffect(attrs, tek);
 			}
 			return;
 		}
@@ -237,6 +239,31 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		ae.getInventory().removeOne(pk);
 		/* Drop only one on the floor */
 		return new Potion.Impl(pk, 1);
+	}
+
+	private void removeEffect(Attributes attrs, TemporaryEffectKind tek) {
+		if (!attrs.hasEffect(tek))
+			return;
+		attrs.removeEffect(tek);
+
+		switch (tek) {
+		case BLOOD_LUST:
+		case DASH_COOLDOWN:
+		case ON_FIRE:
+		case FURY:
+		case PARALYSIS:
+		case POISON:
+		case PROTECTION:
+		case SLOWNESS:
+		case SPECIAL_ATTACK_COOLDOWN:
+		case TELEPATHY:
+			return;
+		case MONOCHROMATISM:
+			/* Extra stuff to do */
+			game.setColorFilter(null);
+			return;
+		}
+		throw Utils.newUnmatchedISE(tek);
 	}
 
 }

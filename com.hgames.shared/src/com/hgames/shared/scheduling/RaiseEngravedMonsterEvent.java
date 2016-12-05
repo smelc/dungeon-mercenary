@@ -101,20 +101,14 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 			if (below == null || below.isDead())
 				/* Cannot do */
 				return;
-			Coord done = null;
-			/* Try center first */
-			if (level.addAnimateElementAt(below, engravedLocation, null, false))
-				done = engravedLocation;
-			for (Direction dir : Direction.values()) {
-				final Coord d = engravedLocation.translate(dir);
-				if (level.addAnimateElementAt(below, d, null, false)) {
-					done = d;
-					break;
-				}
-			}
-			if (done == null)
-				/* Could not place the monster */
-				return;
+			if (!level.addAnimateElementAt(below, engravedLocation, Direction.OUTWARDS, false))
+				break;
+			final Coord done = below.toCoord();
+			/*
+			 * 'done' may not be 'engravedLocation', if 'addAnimateElementAt'
+			 * used a fallback
+			 */
+			assert below.toCoord().equals(done);
 			/* Remove element from underground */
 			floor.remove(false, false, true);
 			/* Schedule the monster */

@@ -158,7 +158,11 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 						attacker.getMonsterKind().getGroupKind());
 				if (target == null)
 					return false;
-				addInfo(game.getGlobal().messages.theFooLooksHealthier(target),
+				/*
+				 * 'true': because 'genericSolveDefensiveBeamSpell' takes care
+				 * of selecting a wounded target.
+				 */
+				addInfo(game.getGlobal().messages.theFooLooksHealthier(target, false, true),
 						game.getColorCenter().get(icolor));
 				return true;
 			}

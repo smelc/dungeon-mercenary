@@ -135,11 +135,10 @@ public class SpellBook implements Serializable {
 		return this;
 	}
 
-	public void applyNegation() {
-		for (SpellKind sk : SpellKind.values()) {
-			if (sk.isRemovedByNegationPotion())
-				spells.remove(sk);
-		}
+	/** @return Whether the spell was removed */
+	public boolean removeSpell(SpellKind sk) {
+		final ISpell rmed = spells.remove(sk);
+		return rmed != null;
 	}
 
 	/**

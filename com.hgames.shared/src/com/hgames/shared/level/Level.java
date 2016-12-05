@@ -219,7 +219,7 @@ public final class Level<T> implements Serializable {
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
-	public static final int STARTING_DEPTH = 14;
+	public static final int STARTING_DEPTH = 10;
 
 	public static final int MAX_DEPTH = 14;
 
@@ -557,8 +557,8 @@ public final class Level<T> implements Serializable {
 
 	/**
 	 * This method places {@code ae} at {@code c}, or a cell adjacent to
-	 * {@code c}. {@code ae} can be a player or a monster. This method mutes
-	 * {@code ae}'s location if it returns {@code true}.
+	 * {@code c} (if alts is non-null). {@code ae} can be a player or a monster.
+	 * This method mutes {@code ae}'s location if it returns {@code true}.
 	 * 
 	 * <p>
 	 * If you're moving an element, prefer calling
@@ -664,6 +664,10 @@ public final class Level<T> implements Serializable {
 					+ ") wasn't correctly in depth " + depth + "'s cache when moving");
 		}
 		coords.add(Coord.get(newx, newy));
+
+		if (Global.EXTRA_DEBUG)
+			Global.infoLog(Tags.GAME,
+					"Moved " + ge + " from " + oldx + "," + oldy + " to " + newx + "," + newy);
 
 		/* Can mute the inventory */
 		stepEffect.postMove(game, ge, cdest);
@@ -1266,8 +1270,7 @@ public final class Level<T> implements Serializable {
 
 	/**
 	 * @param team
-	 * @return An unmodifiable view of the coordinates of members of
-	 *         {@code team}.
+	 * @return A view of the coordinates of members of {@code team}.
 	 */
 	public Set<Coord> getTeamCoords(Team team) {
 		final Set<Coord> res = teamToCoords.get(team);
@@ -1276,8 +1279,7 @@ public final class Level<T> implements Serializable {
 
 	/**
 	 * @param team
-	 * @return An unmodifiable set contains coordinates of all enemies of
-	 *         {@code team}.
+	 * @return An set containing all coordinates of all enemies of {@code team}.
 	 */
 	public Set<Coord> getEnemiesOf(Team team) {
 		assert teamToCoords.containsKey(team);
@@ -1287,7 +1289,7 @@ public final class Level<T> implements Serializable {
 			for (Map.Entry<Team, ? extends Set<Coord>> entry : teamToCoords.entrySet()) {
 				final Team t = entry.getKey();
 				if (t != Team.NEUTRAL && !t.equals(team))
-					return Collections.unmodifiableSet(entry.getValue());
+					return entry.getValue();
 			}
 			Global.errLog(Tags.GAME, "There's a bug in Level#getEnemiesOf(ITeam)");
 			return Collections.emptySet();
@@ -1943,8 +1945,10 @@ public final class Level<T> implements Serializable {
 		if (coords == null) {
 			coords = new HashSet<>(team.toLevelSize());
 			teamToCoords.put(team, coords);
+			if (Global.EXTRA_DEBUG)
+				Global.infoLog(Tags.GAME, "Recording " + e + " at " + e.getX() + "," + e.getY());
 		}
-		coords.add(Coord.get(e.getX(), e.getY()));
+		coords.add(e.toCoord());
 	}
 
 	private boolean invariant(/* @Nullable */ Global global) {
