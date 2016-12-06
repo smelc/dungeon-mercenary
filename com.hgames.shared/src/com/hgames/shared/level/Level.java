@@ -219,7 +219,7 @@ public final class Level<T> implements Serializable {
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
-	public static final int STARTING_DEPTH = 10;
+	public static final int STARTING_DEPTH = 11;
 
 	public static final int MAX_DEPTH = 14;
 
@@ -348,7 +348,7 @@ public final class Level<T> implements Serializable {
 		final int height = width == 0 ? 0 : map[0].length;
 
 		final List<T> wallsBGColors = colors.getWalls(Layer.BG);
-		final List<T> emptyBGColors = colors.getEmptyBG();
+		final List<T> emptyBGColors = colors.getFloorBG();
 
 		final List<T> closedDoorsBG = colors.getClosedDoorsBG();
 
@@ -775,7 +775,7 @@ public final class Level<T> implements Serializable {
 		{
 			final ILevelColors<T> levelColors = colorCenter.getLevelColors();
 			if (levelColors != null)
-				backgroundColors[x][y] = detail.getRandomElement(levelColors.getEmptyBG());
+				backgroundColors[x][y] = detail.getRandomElement(levelColors.getFloorBG());
 		}
 		/* else should not happen */
 		switch (what) {
@@ -985,7 +985,7 @@ public final class Level<T> implements Serializable {
 			return false;
 
 		/* We do not use #backgroundColors. It is too dark */
-		final IColor iemptyBG = colorCenter.toIColor(lcs.getEmptyBG().get(0));
+		final IColor iemptyBG = colorCenter.toIColor(lcs.getFloorBG().get(0));
 
 		final int width = layers.getNumberOfHorizontalVisibleCells();
 		final int height = layers.getNumberOfVerticalVisibleCells();

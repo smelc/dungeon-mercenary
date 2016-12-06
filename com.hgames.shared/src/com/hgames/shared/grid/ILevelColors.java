@@ -45,7 +45,7 @@ public interface ILevelColors<C> {
 	/**
 	 * @return The possible background colors of empty (walkable) cells.
 	 */
-	public List<C> getEmptyBG();
+	public List<C> getFloorBG();
 
 	/**
 	 * @return The possible background colors of red carpet cells
@@ -201,7 +201,7 @@ public interface ILevelColors<C> {
 		}
 
 		@Override
-		public List<C> getEmptyBG() {
+		public List<C> getFloorBG() {
 			return floorsBG;
 		}
 
