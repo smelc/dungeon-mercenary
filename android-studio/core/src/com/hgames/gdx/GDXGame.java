@@ -262,11 +262,13 @@ public final class GDXGame extends Game<Color> {
 		if (menus.panel != null)
 			menus.panel.drawBorder(stage.getBatch());
 
-		putMarginsWithinStage();
+		if (menus.panel == null || menus.panel.getPanelKind().shouldDrawInnerMargins())
+			putMarginsWithinStage();
 	}
 
 	/**
-	 * Should only be called from {@link GameScreen}.
+	 * Should only be called from {@link GameScreen}. If you're tempted to call
+	 * this method, you should call {@link GameScreen#goBackToStartupMenu()}.
 	 */
 	public void dispose() {
 		if (renderer == null)
@@ -821,7 +823,7 @@ public final class GDXGame extends Game<Color> {
 	 *            The description for the high score, or {@code null} to let
 	 *            this method compute it.
 	 */
-	HighScore getHighScore(IWinOrLose winOrLose, /* @Nullable */ String description) {
+	public HighScore getHighScore(IWinOrLose winOrLose, /* @Nullable */ String description) {
 		final IPlatformDependent ipd = gameScreen.getIPlatformDependent();
 		final int[] date = ipd.getDate();
 		final Level<Color> level = getCurrentLevel();

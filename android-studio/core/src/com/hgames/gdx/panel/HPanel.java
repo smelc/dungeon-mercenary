@@ -3,6 +3,7 @@ package com.hgames.gdx.panel;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.hgames.shared.Utils;
 
 /**
  * @author smelC
@@ -37,7 +38,19 @@ public interface HPanel {
 	 * @author smelC
 	 */
 	public static enum PanelKind {
-		INVENTORY, DROP, OTHER
+		INVENTORY, DROP, RESUME_SAVE_QUIT, OTHER;
+
+		public boolean shouldDrawInnerMargins() {
+			switch (this) {
+			case RESUME_SAVE_QUIT:
+				return false;
+			case DROP:
+			case INVENTORY:
+			case OTHER:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 
 }

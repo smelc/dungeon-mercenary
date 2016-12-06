@@ -44,7 +44,8 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		this.focusColor = hcc.getFocusColor();
 
 		final HAssetManager assetManager = game.gameScreen.getAssetManager();
-		ConcreteTextPanel.installScrollPaneStyle(assetManager, scrollPane, szm.cellPixelsWidth, szm.cellPixelsHeight);
+		ConcreteTextPanel.installScrollPaneStyle(assetManager, scrollPane, szm.cellPixelsWidth,
+				szm.cellPixelsHeight);
 
 		/*
 		 * So that we can bind 'cancel' to it. It gets removed when computing
@@ -99,6 +100,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		this.alignments = Utils.uniformArrayList(Align.right, text.size());
 		switch (getPanelKind()) {
 		case INVENTORY:
+		case RESUME_SAVE_QUIT:
 			break;
 		case DROP:
 		case OTHER:
@@ -131,6 +133,8 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		switch (getPanelKind()) {
 		case INVENTORY:
 			return hcc.getInventoryBackgroundColor();
+		case RESUME_SAVE_QUIT:
+			return hcc.getBlack();
 		case DROP:
 		case OTHER:
 			return hcc.getActionPanelBackgroundColor();
@@ -138,10 +142,12 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		throw Utils.newUnmatchedISE(getPanelKind());
 	}
 
-	protected Color getBorderColor(HColorCenter<Color> hcc) {
+	protected /* @Nullable */ Color getBorderColor(HColorCenter<Color> hcc) {
 		switch (getPanelKind()) {
 		case INVENTORY:
 			return hcc.getInventoryBorderColor();
+		case RESUME_SAVE_QUIT:
+			return null;
 		case DROP:
 		case OTHER:
 			return hcc.getActionPanelBorderColor();

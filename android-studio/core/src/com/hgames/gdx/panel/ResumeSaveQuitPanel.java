@@ -1,0 +1,127 @@
+package com.hgames.gdx.panel;
+
+import java.util.List;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.IPlatformDependent;
+import com.hgames.shared.Utils;
+import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.shared.highscores.HighScore;
+import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.player.IWinOrLose;
+
+import squidpony.SquidTags;
+import squidpony.panel.IColoredString;
+
+/**
+ * @author smelC
+ */
+public class ResumeSaveQuitPanel extends ConcreteHTextMenu {
+
+	private final GDXGame game;
+
+	public ResumeSaveQuitPanel(GDXGame game) {
+		super(game, game.getSizeManager().screenPixelsWidth, game.getSizeManager().screenPixelsHeight);
+		this.game = game;
+
+		setButtons(buildButtonsText(game.getGlobal().messages));
+
+		this.bgColor = game.getColorCenter().getBlack();
+		this.focusIndex = 0;
+	}
+
+	@Override
+	public ScrollPane getScrollPane() {
+		return scrollPane;
+	}
+
+	@Override
+	public PanelKind getPanelKind() {
+		return PanelKind.RESUME_SAVE_QUIT;
+	}
+
+	@Override
+	public Actor getActor() {
+		return scrollPane;
+	}
+
+	@Override
+	public float getBorderSize() {
+		return 0;
+	}
+
+	@Override
+	public boolean isActing() {
+		return false;
+	}
+
+	@Override
+	public void drawBorder(Batch batch) {
+		drawHelpTip(batch, game.getGlobal().messages, true);
+	}
+
+	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
+		final List<IColoredString<Color>> result = Utils.newArrayListWithCapacity(3);
+		final Color c = game.getColorCenter().getInGameMenusDefaultTextColor();
+		result.add(new IColoredString.Impl<Color>(msgs.resume(), c));
+		if (getIPlatformDependent().canSave()) {
+			result.add(new IColoredString.Impl<Color>(msgs.saveAndQuit(), c));
+			result.add(new IColoredString.Impl<Color>(msgs.quitWithoutSaving(), c));
+		} else
+			result.add(new IColoredString.Impl<Color>(msgs.quit(), c));
+		return result;
+	}
+
+	@Override
+	protected void selectedButton(int idx) {
+		final IPlatformDependent ipd = getIPlatformDependent();
+		if (idx == 0) {
+			/* Resume */
+			/* Delete this panel */
+			game.getMenusManager().closeResumeSaveQuitMenu();
+		} else if (idx == 1 && ipd.canSave()) {
+			/* Save, then quit */
+			ipd.save(game.toSave());
+			game.gameScreen.goBackToStartupMenu();
+			dispose();
+		} else if (idx == 1 || idx == 2) {
+			/*
+			 * If 'i == 1', then 'ipd.canSave()' does not hold, and panels had
+			 * only two buttons.
+			 */
+
+			final AchievementsAndHighScoresCenter center = game.getAchievementsCenter();
+			switch (center.getHighScoresSupport()) {
+			case LOCAL:
+			case LOCAL_AND_GLOBAL:
+				final HighScore hs = game.getHighScore(new IWinOrLose.Lost(null, game.extras.getScore()),
+						game.getGlobal().messages.fledTheDungeon() + ".");
+				center.recordHighScore(null, hs);
+				break;
+			case NONE:
+				break;
+			}
+
+			/* Quit without saving */
+			/* Destroy current save, if any */
+			ipd.destroyCurrentSave();
+			game.gameScreen.goBackToStartupMenu();
+		} else
+			Gdx.app.log(SquidTags.SCREEN, "Unexpected button index in Resume/Save/Quit screen: " + idx);
+	}
+
+	@Override
+	protected void cancel() {
+		/* 'resume' */
+		selectedButton(0);
+	}
+
+	private IPlatformDependent getIPlatformDependent() {
+		return game.gameScreen.getIPlatformDependent();
+	}
+}

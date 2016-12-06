@@ -17,7 +17,6 @@ import com.badlogic.gdx.utils.Pools;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.GDXGame.UIElement;
 import com.hgames.gdx.input.MapInputListener;
-import com.hgames.gdx.screen.ResumeSaveQuitScreen;
 import com.hgames.shared.Global;
 import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.InRightPartElement.BarrelRPE;
@@ -57,7 +56,7 @@ import squidpony.squidmath.Coord;
 /**
  * The panel that is below the map, that displays the player's information on
  * the left, and the monsters/items on the right. At the very left, it has the
- * ON/OFF button that brings the {@link ResumeSaveQuitScreen}.
+ * ON/OFF button that brings the {@link ResumeSaveQuitPanel}.
  * 
  * @author smelC
  */
