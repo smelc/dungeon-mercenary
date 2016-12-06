@@ -10,8 +10,10 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.HAssetManager;
+import com.hgames.shared.Global;
 import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 
@@ -99,8 +101,11 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 			focusIndex = getDefaultFocusIndex(text);
 		this.alignments = Utils.uniformArrayList(Align.right, text.size());
 		switch (getPanelKind()) {
+		case OTHER_NO_INNER_MARGIN:
+			Global.errLog(Tags.MENUS,
+					"Unexpected state in " + getClass().getSimpleName() + " in getBackgroundColor");
+			//$FALL-THROUGH$
 		case INVENTORY:
-		case RESUME_SAVE_QUIT:
 			break;
 		case DROP:
 		case OTHER:
@@ -133,7 +138,9 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		switch (getPanelKind()) {
 		case INVENTORY:
 			return hcc.getInventoryBackgroundColor();
-		case RESUME_SAVE_QUIT:
+		case OTHER_NO_INNER_MARGIN:
+			Global.errLog(Tags.MENUS,
+					"Unexpected state in " + getClass().getSimpleName() + " in getBackgroundColor");
 			return hcc.getBlack();
 		case DROP:
 		case OTHER:
@@ -146,7 +153,9 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		switch (getPanelKind()) {
 		case INVENTORY:
 			return hcc.getInventoryBorderColor();
-		case RESUME_SAVE_QUIT:
+		case OTHER_NO_INNER_MARGIN:
+			Global.errLog(Tags.MENUS,
+					"Unexpected state in " + getClass().getSimpleName() + " in getBorderColor");
 			return null;
 		case DROP:
 		case OTHER:

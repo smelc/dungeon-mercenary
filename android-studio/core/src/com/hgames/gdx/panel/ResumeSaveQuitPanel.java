@@ -42,7 +42,7 @@ public class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 
 	@Override
 	public PanelKind getPanelKind() {
-		return PanelKind.RESUME_SAVE_QUIT;
+		return PanelKind.OTHER_NO_INNER_MARGIN;
 	}
 
 	@Override
