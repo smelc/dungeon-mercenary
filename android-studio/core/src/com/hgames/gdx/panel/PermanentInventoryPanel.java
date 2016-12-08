@@ -351,6 +351,10 @@ public class PermanentInventoryPanel extends Actor {
 		return showTitle;
 	}
 
+	public void invalidateColoredText() {
+		typesetTitle = null;
+	}
+
 	/**
 	 * Callback done when {@code columns[x][y]} has been selected.
 	 */
@@ -619,7 +623,8 @@ public class PermanentInventoryPanel extends Actor {
 				final IColoredString<Color> ics = IColoredString.Impl.create();
 				if (0 < idx)
 					ics.append(title.substring(0, idx), null);
-				ics.append(c, game.getColorCenter().getShortcutColor());
+				final HColorCenter<Color> hcc = game.getColorCenter();
+				ics.append(c, hcc.filter(hcc.getShortcutColor()));
 				if (idx != title.length() - 1)
 					/* Not the last one */
 					ics.append(title.substring(idx + 1), null);

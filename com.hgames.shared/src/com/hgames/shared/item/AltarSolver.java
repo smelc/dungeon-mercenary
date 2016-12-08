@@ -32,8 +32,8 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 
 		protected boolean warOrChaos;
 
-		public WarOrChaosAltarSolver(Game<U> game, IAnimate ae, Altar item, ItemWithRunics w,
-				RunicKind runic, boolean warOrChaos) {
+		public WarOrChaosAltarSolver(Game<U> game, IAnimate ae, Altar item, ItemWithRunics w, RunicKind runic,
+				boolean warOrChaos) {
 			super(game, ae, item);
 			this.iwr = w;
 			this.runic = runic;
@@ -56,7 +56,7 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 					final int fh = ae.getFullHealth();
 					final int newFH = (int) Math.ceil(fh * 0.66f);
 					final int currentHealth = ae.getHealth();
-					if (currentHealth < newFH) {
+					if (newFH < currentHealth) {
 						ae.setHealth(newFH);
 						Global.infoLog(Tags.GAME,
 								"Altar war solving: reduced health from " + currentHealth + " to " + newFH);

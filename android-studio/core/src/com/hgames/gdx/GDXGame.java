@@ -740,6 +740,8 @@ public final class GDXGame extends Game<Color> {
 			mapFowPanel.setColorCenter(novel);
 		if (infoPanel != null)
 			infoPanel.setColorCenter(novel);
+		if (inventoryPanel != null)
+			inventoryPanel.invalidateColoredText();
 	}
 
 	public BitmapFont getSerifFont(SerifFontUser sfu) {

@@ -115,6 +115,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append("immediately reduce", NEGATIVE);
 			buf.append(" your full life by ", null);
 			buf.append("33%", NEGATIVE);
+			buf.append(".", null);
 			break;
 		}
 
