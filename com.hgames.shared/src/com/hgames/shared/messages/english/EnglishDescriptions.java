@@ -292,15 +292,13 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	@Override
 	protected List<IColoredString<IColor>> describeBomb(IAnimate ae, Bomb b) {
-		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
-		IColoredString<IColor> buf = IColoredString.Impl.create();
+		final ColoredStringList<IColor> result = ColoredStringList.create();
 		final BombKind bk = b.getBombKind();
-		buf.append("This kind of bomb ", null);
+		result.addText("This kind of bomb ");
 		switch (bk) {
 		case DYNAMITE: {
-			buf.append(
-					"was first invented by dwarfs to dig through moutains. Its explosive power makes it very dangerous. When it triggers, it seriously harms nearby creatures.",
-					null);
+			result.addText(
+					"was first invented by dwarfs to dig through moutains. Its explosive power makes it very dangerous. When it triggers, it seriously harms nearby creatures.");
 			break;
 		}
 		case PARALYSIS:
@@ -327,19 +325,16 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			if (inventors == null || verb == null)
 				throw Utils.newUnmatchedISE(bk);
 
-			buf.append("was " + inventors + ". When it triggers, it " + verb + " nearby creatures for ",
-					null);
-			buf.appendInt(duration, DURATION);
-			buf.append(" turn" + (duration == 1 ? "" : "s") + ".", null);
+			result.addText("was " + inventors + ". When it triggers, it " + verb + " nearby creatures for ");
+			result.addColoredText(String.valueOf(duration), DURATION);
+			result.addText(" turn" + (duration == 1 ? "" : "s") + ".");
 			break;
 		}
 
-		result.add(buf);
 		/* Jump a line */
-		result.add(IColoredString.Impl.<IColor> create());
-		buf = IColoredString.Impl.<IColor> create();
+		result.addEmptyLine();
 
-		buf.append("Like all bombs, this ", null);
+		result.addText("Like all bombs, this ");
 		IColor color = null;
 		switch (bk) {
 		case DYNAMITE:
@@ -352,10 +347,14 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		if (color == null)
 			throw Utils.newUnmatchedISE(bk);
-		buf.append(messages.en_presentBombKind(bk), color);
-		buf.append(" bomb takes ", null);
-		buf.appendInt(bk.getDelay(), DURATION);
-		buf.append(" turn" + (bk.getDelay() == 1 ? "" : "s") + " to trigger.", null);
+		result.addColoredText(messages.en_presentBombKind(bk), color);
+		result.addText(" bomb takes ");
+		result.addColoredText(String.valueOf(bk.getDelay()), DURATION);
+		result.addText(" turn" + (bk.getDelay() == 1 ? "" : "s") + " to trigger when ");
+		result.addColoredText("activated", getNextDifferentColor());
+		result.addText(" and explodes instantly when ");
+		result.addColoredText("thrown", getNextDifferentColor());
+		result.addText(".");
 		return result;
 	}
 

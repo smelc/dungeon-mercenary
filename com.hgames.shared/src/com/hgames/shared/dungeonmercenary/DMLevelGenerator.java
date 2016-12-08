@@ -31,7 +31,6 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.level.MapGenerator.RawMap;
 import com.hgames.shared.level.MapOnlyLevelBuildingInstructions;
-import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.IMonsterGenerator;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
@@ -232,14 +231,14 @@ public class DMLevelGenerator implements LevelGenerator {
 				final IMonsterGenerator snd = new IMonsterGenerator.SingleMonsterGenerator() {
 					@Override
 					protected IAnimate getMonster(RNG stable) {
-						final DragonColor dc = stable.getRandomElement(DragonColor.values());
+						final MKind mkind = stable.getRandomElement(MKind.BABY_DRAGON_KINDS);
 						/*
 						 * This baby dragon is always sleeping, because it is a
 						 * difficult monster at this level. In addition, Level
 						 * takes care of placing dragons on optional paths (i.e.
 						 * not on the path between the stairs).
 						 */
-						return mf.createMonster(dc.toMKind(true), true);
+						return mf.createMonster(mkind, true);
 					}
 				};
 				return new IMonsterGenerator.Union(base, snd);
