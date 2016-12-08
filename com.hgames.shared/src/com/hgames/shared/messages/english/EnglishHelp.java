@@ -37,8 +37,6 @@ import squidpony.panel.IColoredString;
  */
 public class EnglishHelp extends HelpSkeleton implements IHelp {
 
-	private static final IColor ITEMS_COLOR = IColor.Impl.RED;
-
 	@Override
 	public <T> List<IColoredString<IColor>> getHelp(HColorCenter<T> hcc) {
 		final ColoredStringList<IColor> result = ColoredStringList.create();
@@ -51,6 +49,8 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		addDungeonSymbols(hcc, result, colorIt);
 		result.addEmptyLine();
 		addItems(hcc, result, colorIt);
+		result.addEmptyLine();
+		addAdvancedMoves(hcc, result, colorIt);
 		return result;
 	}
 
@@ -71,10 +71,9 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addText("/");
 		result.addColoredText("zoom out", zc);
 		result.addText(") press ");
-		final IColor symc = colorIt.next();
-		result.addColoredText("+", symc);
+		result.addColoredText("+", KEY_COLOR);
 		result.addText(" or ");
-		result.addColoredText("-", symc);
+		result.addColoredText("-", KEY_COLOR);
 		result.addText(". ");
 		result.addText("Your goal is to reach the dungeon's exit located in depth " + Level.MAX_DEPTH + ".");
 	}
@@ -86,12 +85,14 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addText("The main menu is the ");
 		result.addColoredText("inventory", colorIt.next());
 		result.addText(" menu, which is toggled by pressing ");
-		result.addColoredText("i", colorIt.next());
+		result.addColoredText("i", KEY_COLOR);
 		result.addText(" or by clicking on 'Inventory' on the right of the screen.");
 		result.addTextOnNewLine("  ");
 		result.addText("The other menu is the ");
 		result.addColoredText("help/save/quit", colorIt.next());
-		result.addText(" menu which is opened by pressing Escape, or by scrolling down or up.");
+		result.addText(" menu which is opened by pressing ");
+		result.addColoredText("Escape", KEY_COLOR);
+		result.addText(", or by scrolling down or up.");
 		result.addTextOnNewLine("  ");
 		result.addText(
 				"In all menus, you can move the selection with arrows (and page up/down) and go back with Backspace or Escape.");
@@ -136,8 +137,10 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 				addExplanationDisplay(result, "An open chest containing an item", null, false,
 						Constants.CHEST_WHITE, hcc.toIColor(hcc.getFGColor(chest)), false);
 				chest.removeItemFromChest();
-				addExplanationDisplay(result, "An empty open chest", null, false, Constants.CHEST_WHITE,
-						hcc.toIColor(hcc.getFGColor(chest)), false);
+				result.addText("An empty open chest is depicted by ");
+				result.addColoredText(String.valueOf(Constants.CHEST_WHITE),
+						hcc.toIColor(hcc.getFGColor(chest)));
+				result.addText(" (i.e. a dark empty circle).");
 			}
 			{
 				startNewListItem(result);
@@ -194,8 +197,9 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 					return new BarrelOnFloor(kind);
 				}
 			}.doIt(result);
-			result.addText(
-					" represent barrels. Barrels can be pushed and pulled: press Ctrl while moving next to one. They may also explode when you throw stuff at them.");
+			result.addText(" represent barrels. Barrels can be pushed and pulled: press ");
+			result.addColoredText("Ctrl", MODIFIER_COLOR);
+			result.addText(" while moving next to one. They may also explode when you throw stuff at them.");
 		}
 
 		result.addEmptyLine();
@@ -209,6 +213,9 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addTextOnNewLine("  ");
 		final IColor item = hcc.toIColor(hcc.getMostItemColor());
 		addDisplayExplanation(result, Constants.WEAPON, item, "weapons", null, false);
+		result.addText("Some weapons have a special attack, that you trigger by pressing ");
+		result.addColoredText("Alt", MODIFIER_COLOR);
+		result.addText(" while doing a move.");
 		startNewListItem(result);
 		addDisplayExplanation(result, Constants.ARMOR, item, "armors", null, false);
 		startNewListItem(result);
@@ -248,10 +255,26 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		}
 		result.addEmptyLine();
 		result.addText("Interaction with items is done in the inventory menu, opened by pressing ");
-		result.addColoredText("i", colorIt.next());
+		result.addColoredText("i", KEY_COLOR);
 		result.addText(" or by pressing the 'Inventory' label on the right of the screen. ");
 		result.addText(
 				"An item's detailed description can be seen by selecting this item in the inventory and pressing 'Description'.");
+	}
+
+	private <T> void addAdvancedMoves(HColorCenter<T> hcc, ColoredStringList<IColor> result,
+			Iterator<IColor> colorIt) {
+		result.addColoredText("Advanced moves", ITEMS_COLOR);
+		result.addText(": ");
+		result.addTextOnNewLine("  ");
+		result.addText("You can ");
+		result.addColoredText("dash", colorIt.next());
+		result.addText(" i.e. move multiple cells at once, by pressing ");
+		result.addColoredText("Shift", MODIFIER_COLOR);
+		result.addText(" and doing a move.");
+		startNewListItem(result);
+		result.addText("You can jump in pits by moving into a pit's cell. The game will ask a confirmation.");
+		startNewListItem(result);
+		result.addText("You can swim through deep water, but your equipment won't like it.");
 	}
 
 	private void addExplanationDisplay(ColoredStringList<IColor> result, String what,

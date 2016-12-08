@@ -4,6 +4,7 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.IRunic.RunicKind;
 
 import squidpony.ColoredStringList;
 
@@ -11,6 +12,10 @@ import squidpony.ColoredStringList;
  * @author smelC
  */
 public abstract class HelpSkeleton implements IHelp {
+
+	protected static final IColor ITEMS_COLOR = IColor.Impl.RED;
+	protected static final IColor MODIFIER_COLOR = RunicKind.QUIETUS.getColor();
+	protected static final IColor KEY_COLOR = RunicKind.PARALYSIS.getColor();
 
 	/**
 	 * @author smelC
