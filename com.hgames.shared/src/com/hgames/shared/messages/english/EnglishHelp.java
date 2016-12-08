@@ -88,14 +88,18 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addColoredText("i", KEY_COLOR);
 		result.addText(" or by clicking on 'Inventory' on the right of the screen.");
 		result.addTextOnNewLine("  ");
-		result.addText("The other menu is the ");
+		result.addText("The other main menu is the ");
 		result.addColoredText("help/save/quit", colorIt.next());
 		result.addText(" menu which is opened by pressing ");
 		result.addColoredText("Escape", KEY_COLOR);
 		result.addText(", or by scrolling down or up.");
 		result.addTextOnNewLine("  ");
+		result.addText("The drop menu is toggled by pressing ");
+		result.addColoredText("d", KEY_COLOR);
+		result.addText(".");
+		result.addEmptyLine();
 		result.addText(
-				"In all menus, you can move the selection with arrows (and page up/down) and go back with Backspace or Escape.");
+				"  In all menus, you can move the selection with arrows (and page up/down) and go back with Backspace or Escape.");
 		result.addTextOnNewLine("  ");
 		result.addText(
 				"In all menus, shortcuts for entries are available, as highlighted by the letter with a different color.");

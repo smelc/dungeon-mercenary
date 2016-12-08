@@ -257,7 +257,12 @@ public interface IAttackSolver<T> {
 					break;
 				case BOMB:
 				case BARREL:
-					/* Cannot make 'wounded' attack the bomb/barrel.. */
+					/*
+					 * Cannot make 'wounded' attack the bomb/barrel.. but wake
+					 * it up nonetheless
+					 */
+					if (sleeping)
+						woundedAI.setWandering(null);
 					break;
 				case POISON:
 					Global.log(Tags.GAME,

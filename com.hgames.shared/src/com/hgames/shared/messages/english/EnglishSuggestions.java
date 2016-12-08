@@ -44,7 +44,7 @@ public class EnglishSuggestions implements ISuggestions {
 				"potion of " + msgs.en_presentPotionKind(lifeOrHealth ? PotionKind.LIFE : PotionKind.HEALTH),
 				color);
 		result.append(
-				" as soon as possible! To do that, open the inventory (press 'i' or click/tap on your character) and select the potion.",
+				" as soon as possible! To do that, open the inventory (press 'i' or click on 'Inventory' on the right) and select the potion.",
 				null);
 		return result;
 	}

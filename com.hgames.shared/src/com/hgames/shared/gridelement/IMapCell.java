@@ -486,12 +486,13 @@ public interface IMapCell extends Serializable {
 
 		@Override
 		public void remove(IAnimate ae, boolean kill) {
-			assert ae == walker;
+			final boolean present = ae == walker;
+			assert present || (kill && ae.isDead());
 			final boolean canBeEntombed = below == null;
 
 			remove(true, false, false);
 
-			if (canBeEntombed && kill)
+			if (canBeEntombed && present && kill)
 				add(null, null, ae);
 		}
 

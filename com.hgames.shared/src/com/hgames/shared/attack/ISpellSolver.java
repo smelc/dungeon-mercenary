@@ -900,7 +900,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		private void handleDragonBreathHit(DragonColor color, boolean baby, /* @Nullable */ IAnimate hit) {
 			if (hit == null || hit == attacker)
 				return;
-			final int level = color.getRunicLevel();
+			final int level = color.getRunicLevel(baby);
 			switch (color) {
 			case GREEN:
 				final boolean affected = ContactAttackSolver.handlePoison(level, global.detailRNG, attacked,

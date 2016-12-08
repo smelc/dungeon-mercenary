@@ -90,6 +90,14 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			}
 		}
 
+		if (depth == 9) {
+			/*
+			 * The first depth before ogre shamans. Give a potion of negation.
+			 * Otherwise it's quite difficult to handle them.
+			 */
+			result.add(new Potion.Impl(PotionKind.NEGATION, 1));
+		}
+
 		/* There's always a potion of health per level */
 		result.add(new Potion.Impl(PotionKind.HEALTH, 1));
 

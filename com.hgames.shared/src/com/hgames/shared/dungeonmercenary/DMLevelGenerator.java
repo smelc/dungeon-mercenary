@@ -67,8 +67,8 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	public DMLevelGenerator(ITextMapInAssetsLoader assetLoader, RNG stable, Global g) {
 		reinit(assetLoader, stable, g);
-		/* 1/4 chance */
-		this.mastersOfficeAtDepth3 = stable.nextInt(4) == 0;
+		/* 1/3 chance */
+		this.mastersOfficeAtDepth3 = stable.nextInt(3) == 0;
 		/* 1/3 chance */
 		this.goblinBridgeAtDepth5 = stable.nextInt(3) == 0;
 	}

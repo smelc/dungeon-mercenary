@@ -1398,15 +1398,15 @@ public final class Level<T> implements Serializable {
 				/* Outside the viewport: too much to the right */
 				return null;
 			}
-			final int ydiff = bl.y - clampedY;
+			int ydiff = bl.y - clampedY;
 			if (ydiff < 0) {
 				assert false;
 				/* Outside the viewport: too low */
 				return null;
 			}
 			if (vcells < ydiff) {
-				assert false;
-				/* Outside the viewport: too high */
+				/* Clamp again, because outside the viewport: too high */
+				ydiff = vcells;
 				return null;
 			}
 			final Coord mbl = szm.getMapPixelsBottomLeft(width, height);

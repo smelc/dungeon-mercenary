@@ -186,6 +186,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 				return 1;
 			else if (mkind == MKind.OGRE)
 				return 2;
+			/* First depth with this monster, used in DMItemGenerator */
 			else if (mkind == MKind.OGRE_SHAMAN)
 				return 1;
 			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)

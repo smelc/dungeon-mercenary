@@ -26,6 +26,7 @@ import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.DestroyKind;
+import com.hgames.shared.monster.AI.AIState;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -219,7 +220,6 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				{
 					final IMapCell mc = map[source.x][source.y];
 					switch (mc.getMapCellKind()) {
-					case CHASM:
 					case FLOOR:
 						final IMapCell.Floor floor = (IMapCell.Floor) map[source.x][source.y];
 						if (bombOrBarrel.isBombOrIsBarrel())
@@ -235,11 +235,13 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							floor.setBarrelKind(null);
 						}
 						break;
+					case CHASM:
 					case WALL:
 						/* Happens when throwing a bomb */
 						if (!bombOrBarrel.isBombOrIsBarrel())
 							Global.errLog(Tags.GAME,
-									"I've been requested to remove an exploding barrel from a wall.");
+									"I've been requested to remove an exploding barrel from a "
+											+ mc.getMapCellKind());
 						break;
 					}
 				}
@@ -342,6 +344,10 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						if (!Boolean.TRUE.equals(level.visibleByPlayersFOV(affected.toCoord())))
 							/* Don't rat */
 							continue;
+						if (affected.getAI().getState() == AIState.SLEEPING) {
+							/* Wake it up */
+							affected.getAI().setWandering(null);
+						}
 
 						/* Effect is visible */
 						if (bk == BombKind.POISON)
