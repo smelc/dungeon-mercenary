@@ -38,10 +38,11 @@ public interface HPanel {
 	 * @author smelC
 	 */
 	public static enum PanelKind {
-		INVENTORY, DROP, OTHER_NO_INNER_MARGIN, OTHER;
+		INVENTORY, DROP, HELP, OTHER_NO_INNER_MARGIN, OTHER;
 
 		public boolean shouldDrawInnerMargins() {
 			switch (this) {
+			case HELP:
 			case OTHER_NO_INNER_MARGIN:
 				return false;
 			case DROP:

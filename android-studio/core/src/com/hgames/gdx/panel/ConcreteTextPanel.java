@@ -68,8 +68,8 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 
 	@Override
 	/*
-	 * To forbid redefinition. You shouldn't call it, call the method above
-	 * instead.
+	 * To forbid redefinition. You shouldn't only call it if you're doing a
+	 * fullscreen panel.
 	 */
 	public final void init(float width, float maxHeight, boolean stretchVertically,
 			Collection<? extends IColoredString<Color>> text) {

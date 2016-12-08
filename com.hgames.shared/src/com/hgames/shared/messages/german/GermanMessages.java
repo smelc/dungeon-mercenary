@@ -1,4 +1,4 @@
-package com.hgames.shared.messages;
+package com.hgames.shared.messages.german;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
@@ -27,6 +27,10 @@ import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level.DestroyKind;
+import com.hgames.shared.messages.IDescriptions;
+import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.messages.english.EnglishDescriptions;
+import com.hgames.shared.messages.english.EnglishMessages;
 import com.hgames.shared.monster.MKind;
 
 import squidpony.panel.IColoredString;

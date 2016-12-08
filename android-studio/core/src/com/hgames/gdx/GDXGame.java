@@ -36,7 +36,6 @@ import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.gdx.screen.GameScreen;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
-import com.hgames.shared.KeysInterpretation;
 import com.hgames.shared.MustRunnable;
 import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
@@ -600,9 +599,13 @@ public final class GDXGame extends Game<Color> {
 		return menus;
 	}
 
+	private GDXKeysInterpretation keysInterpretation;
+
 	@Override
-	public KeysInterpretation getKeysInterpretation() {
-		return new GDXKeysInterpretation();
+	public GDXKeysInterpretation getKeysInterpretation() {
+		if (keysInterpretation == null)
+			keysInterpretation = new GDXKeysInterpretation();
+		return keysInterpretation;
 	}
 
 	@Override

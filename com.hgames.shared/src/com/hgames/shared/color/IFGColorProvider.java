@@ -5,6 +5,7 @@ import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.gridelement.floor.IDoor;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Bookshelf;
+import com.hgames.shared.gridelement.wall.Chest;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.VanillaWall;
 import com.hgames.shared.item.Bomb;
@@ -52,9 +53,7 @@ public interface IFGColorProvider {
 		BOOKSHELF,
 		/** The kind identifying {@link ChasmColorProvider} */
 		CHASM,
-		/**
-		 * The kind identifying {@link ChestColorProvider}.
-		 */
+		/** The kind identifying {@link Chest}. */
 		CHEST,
 		/** The kind identifying {@link Combination}. */
 		COMBINED,

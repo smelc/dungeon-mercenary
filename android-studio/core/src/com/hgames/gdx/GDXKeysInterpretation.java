@@ -72,4 +72,7 @@ public class GDXKeysInterpretation extends KeysInterpretation {
 		return c == '';
 	}
 
+	public boolean isHelp(char c) {
+		return c == '?';
+	}
 }

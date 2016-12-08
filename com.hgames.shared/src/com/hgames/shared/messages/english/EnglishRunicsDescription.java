@@ -1,4 +1,4 @@
-package com.hgames.shared.messages;
+package com.hgames.shared.messages.english;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,6 +16,8 @@ import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
+import com.hgames.shared.messages.IDescriptions;
+import com.hgames.shared.messages.IDescriptions.Skeleton;
 import com.hgames.shared.item.ItemWithRunics;
 
 import squidpony.ColoredStringList;

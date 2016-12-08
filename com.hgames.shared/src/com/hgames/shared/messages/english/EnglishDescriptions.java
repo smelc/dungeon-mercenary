@@ -1,4 +1,4 @@
-package com.hgames.shared.messages;
+package com.hgames.shared.messages.english;
 
 import static com.hgames.shared.attack.ContactAttackSolver.SWORD_SPECIAL_DAMAGE_PER_LEVEL;
 
@@ -37,6 +37,8 @@ import com.hgames.shared.item.PotionSolver;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.messages.IDescriptions;
+import com.hgames.shared.messages.IDescriptions.Skeleton;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.move.MoveOption;
 

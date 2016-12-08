@@ -122,7 +122,7 @@ public interface IDescriptions {
 
 		protected abstract List<IColoredString<IColor>> describeWeapon(IAnimate ae, IWeapon w);
 
-		protected IColor getNextDifferentColor() {
+		public IColor getNextDifferentColor() {
 			if (nextDifferentColorIndex == DIFFERENT_COLORS.size() - 1)
 				/* Cycle */
 				nextDifferentColorIndex = 0;

@@ -1,9 +1,10 @@
-package com.hgames.shared.messages;
+package com.hgames.shared.messages.english;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Platform;
 import com.hgames.shared.Tags;
 import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.messages.ISuggestions;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;

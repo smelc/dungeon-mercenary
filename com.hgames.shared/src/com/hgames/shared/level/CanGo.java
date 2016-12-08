@@ -63,7 +63,7 @@ class CanGo {
 				final int result = base - MoveOption.dashMalus(animate);
 				distance += result;
 
-				if (1 < base && result <= 1 && player && !dry) {
+				if (1 < base && result < 1 && player && !dry) {
 					/* Cannot dash because of malus, tell it */
 					game.writeInInfoPanel(msgs.youCannotDashBecauseYourEquipmentIsTooHeavy(), null);
 				}

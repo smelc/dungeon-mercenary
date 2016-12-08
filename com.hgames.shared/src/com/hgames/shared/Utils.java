@@ -159,6 +159,35 @@ public class Utils {
 		return result;
 	}
 
+	public static <T> Iterator<T> newCyclingIterator(final List<? extends T> list) {
+		return new Iterator<T>() {
+
+			int cur = 0;
+
+			@Override
+			public boolean hasNext() {
+				return !list.isEmpty();
+			}
+
+			@Override
+			public T next() {
+				if (list.isEmpty())
+					throw new NoSuchElementException();
+				final T result = list.get(cur);
+				cur++;
+				if (cur == list.size())
+					/* Reset */
+					cur = 0;
+				return result;
+			}
+
+			@Override
+			public void remove() {
+				list.remove(cur);
+			}
+		};
+	}
+
 	public static IllegalStateException newImplementMeISE() {
 		return new IllegalStateException("TODO Implement me");
 	}

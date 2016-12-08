@@ -1,4 +1,4 @@
-package com.hgames.shared.messages;
+package com.hgames.shared.messages.english;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +46,11 @@ import com.hgames.shared.level.BarrelNCoord;
 import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.DestroyKind;
+import com.hgames.shared.messages.IDescriptions;
+import com.hgames.shared.messages.IHelp;
+import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.messages.ISuggestions;
+import com.hgames.shared.messages.Language;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
 
@@ -62,10 +67,12 @@ public class EnglishMessages implements IMessages {
 
 	private final IDescriptions descs;
 	private final ISuggestions suggestions;
+	private final IHelp help;
 
 	public EnglishMessages() {
 		this.descs = new EnglishDescriptions(this);
 		this.suggestions = new EnglishSuggestions(this);
+		this.help = new EnglishHelp();
 	}
 
 	@Override
@@ -76,6 +83,11 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public ISuggestions getSuggestions() {
 		return suggestions;
+	}
+
+	@Override
+	public IHelp getHelp() {
+		return help;
 	}
 
 	@Override
@@ -361,6 +373,11 @@ public class EnglishMessages implements IMessages {
 	@Override
 	public String resume() {
 		return "Resume";
+	}
+
+	@Override
+	public String help() {
+		return "Help";
 	}
 
 	@Override

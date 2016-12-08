@@ -42,17 +42,16 @@ public class MoveOption {
 		int result = 0;
 		final Inventory inventory = ae.getInventory();
 		if (inventory != null) {
-			final ItemWithRunics first = inventory.getFirstHand();
-			if (first != null)
-				result += dashMalus(first);
-			final ItemWithRunics snd = inventory.getFirstHand();
-			if (first != null)
-				result += dashMalus(snd);
+			result += dashMalus(inventory.getFirstHand());
+			result += dashMalus(inventory.getSecondHand());
+			result += dashMalus(inventory.getWornArmor());
 		}
 		return result;
 	}
 
-	public static int dashMalus(ItemWithRunics iwr) {
+	public static int dashMalus(/* @Nullable */ ItemWithRunics iwr) {
+		if (iwr == null)
+			return 0;
 		switch (iwr.getIWRKind()) {
 		case ARMOR:
 			final IArmor a = (IArmor) iwr;

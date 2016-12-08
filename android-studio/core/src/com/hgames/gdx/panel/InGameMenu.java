@@ -101,6 +101,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 			focusIndex = getDefaultFocusIndex(text);
 		this.alignments = Utils.uniformArrayList(Align.right, text.size());
 		switch (getPanelKind()) {
+		case HELP:
 		case OTHER_NO_INNER_MARGIN:
 			Global.errLog(Tags.MENUS,
 					"Unexpected state in " + getClass().getSimpleName() + " in getBackgroundColor");
@@ -119,23 +120,19 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 
 	@Override
 	protected void yScrollingCallback() {
-		if (yScrolling) {
-			/* Remove border. They don't mix well with scrollbars. */
-			borderColor = null;
-			borderSize = 0;
-			borderStyle = null;
-			// scrollPane.getStyle().background.setRightWidth(-game.getSizeManager().cellWidth
-			// / 2);
-		} else {
+		if (!yScrolling) {
 			/* No margin required */
 			scrollPane.getStyle().background.setRightWidth(0f);
 		}
+		// else, in the past, we were removing the border all together
+		// because border+scrollbar looked bad. But now I find it nice :-)
 
 		super.yScrollingCallback();
 	}
 
 	protected Color getBackgroundColor(HColorCenter<Color> hcc) {
 		switch (getPanelKind()) {
+		case HELP:
 		case INVENTORY:
 			return hcc.getInventoryBackgroundColor();
 		case OTHER_NO_INNER_MARGIN:
@@ -153,6 +150,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		switch (getPanelKind()) {
 		case INVENTORY:
 			return hcc.getInventoryBorderColor();
+		case HELP:
 		case OTHER_NO_INNER_MARGIN:
 			Global.errLog(Tags.MENUS,
 					"Unexpected state in " + getClass().getSimpleName() + " in getBorderColor");

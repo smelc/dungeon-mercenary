@@ -5,8 +5,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
-import com.hgames.shared.IGame.ColorFilterKind;
 import com.hgames.shared.Global;
+import com.hgames.shared.IGame.ColorFilterKind;
 import com.hgames.shared.Pair;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -15,6 +15,7 @@ import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.gridelement.wall.Altar;
+import com.hgames.shared.gridelement.wall.Chest;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.VanillaWall;
 import com.hgames.shared.item.Bomb;
@@ -335,8 +336,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case CHASM:
 				return levelColors.getChasm(Layer.FG);
 			case CHEST: {
-				final ChestColorProvider ccp = (ChestColorProvider) icp.toFGColorProvider();
-				return ccp.opened ? inventoryBorderColor : item;
+				final Chest chest = (Chest) icp.toFGColorProvider();
+				return !chest.openedByPlayer() || chest.getItem() != null ? item : inventoryBorderColor;
 			}
 			case COMBINED: {
 				final IFGColorProvider.Combination c = (IFGColorProvider.Combination) icp.toFGColorProvider();

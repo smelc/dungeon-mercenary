@@ -10,6 +10,7 @@ import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.GDXKeysInterpretation;
+import com.hgames.gdx.MenusManager;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
@@ -170,6 +171,24 @@ public class GameInputProcessor implements InputProcessor {
 					mm.openDropMenu(game.getPlayers(false).get(0));
 					return true;
 				}
+			}
+		}
+
+		if (ki.isHelp(character)) {
+			final MenusManager mm = game.getMenusManager();
+			if (mm.isHelpMenuOpen()) {
+				/*
+				 * This code isn't used, because GameInputProcessor is chainted
+				 * when this panel is shown. But neverthless leaving it, in
+				 * case.
+				 */
+				assert false;
+				/* Close it */
+				mm.closeHelpTextPanel();
+				return true;
+			} else {
+				mm.openHelpTextPanel();
+				return true;
 			}
 		}
 

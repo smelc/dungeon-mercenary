@@ -1,14 +1,18 @@
 package com.hgames.gdx;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.hgames.gdx.panel.AddRunicPanel;
@@ -80,7 +84,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			/* Weird */
 			return;
 
-		layoutExtraButtonsPanelAtMapTopWhat(new AltarPanel(game, player, altar), true, true);
+		layoutInGameMenuAtMapTopWhat(new AltarPanel(game, player, altar), true, true);
 	}
 
 	@Override
@@ -89,7 +93,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			/* Weird */
 			return;
 
-		layoutExtraButtonsPanelAtMapTopWhat(new DropPanel(game, player), true, true);
+		layoutInGameMenuAtMapTopWhat(new DropPanel(game, player), true, true);
 	}
 
 	@Override
@@ -98,7 +102,33 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			/* Weird */
 			return;
 
-		layoutExtraButtonsPanelAtMapTopWhat(new ForgePanel(game, player, forge), true, true);
+		layoutInGameMenuAtMapTopWhat(new ForgePanel(game, player, forge), true, true);
+	}
+
+	public void openHelpTextPanel() {
+		closeAnyMenu();
+		final boolean stretchVertically = true;
+		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, stretchVertically);
+		ctp.borderSize = 0;
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		layoutFullScreenTextPanel(ctp, hcc.translate(game.getGlobal().messages.getHelp().getHelp(hcc)),
+				stretchVertically, true);
+		final Actor actor = ctp.getActor();
+		actor.addListener(new InputListener() {
+			@Override
+			public boolean keyDown(InputEvent event, int keycode) {
+				return true;
+			}
+
+			@Override
+			public boolean keyTyped(InputEvent event, char character) {
+				if (game.getKeysInterpretation().isHelp(character)) {
+					MenusManager.this.closeHelpTextPanel();
+					return true;
+				} else
+					return false;
+			}
+		});
 	}
 
 	@Override
@@ -134,7 +164,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		 * (margins included) We do not check the y coordinate, as we scroll if
 		 * the inventory is too high.
 		 */
-		layoutExtraButtonsPanelAtMapTopWhat(inventoryPanel, true, true);
+		layoutInGameMenuAtMapTopWhat(inventoryPanel, true, true);
 	}
 
 	@Override
@@ -148,19 +178,27 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	public void openFirstRunicsMenu(IAnimate player, IRunic toPut) {
 		closeAnyMenu();
 
-		layoutExtraButtonsPanelAtMapTopWhat(new AddRunicPanel(game, player, toPut), true, true);
+		layoutInGameMenuAtMapTopWhat(new AddRunicPanel(game, player, toPut), true, true);
 	}
 
 	@Override
 	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut) {
 		closeAnyMenu();
 
-		layoutExtraButtonsPanelAtMapTopWhat(new ChooseBoostRunicDestinationPanel(game, player, item, toPut),
-				true, true);
+		layoutInGameMenuAtMapTopWhat(new ChooseBoostRunicDestinationPanel(game, player, item, toPut), true,
+				true);
 	}
 
 	@Override
 	public void openResumeSaveQuitMenu(final Direction d) {
+		if (panel != null) {
+			/*
+			 * Happens, because we receive many time the scrolled event and also
+			 * because this event can be received from the help panel
+			 */
+			return;
+		}
+
 		final ResumeSaveQuitPanel panel = new ResumeSaveQuitPanel(game);
 		layoutFullScreenTextMenu(panel, true);
 	}
@@ -171,7 +209,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			/* Weird */
 			return;
 
-		layoutExtraButtonsPanelAtMapTopWhat(new UnequipPanel(game, ae, i), true, true);
+		layoutInGameMenuAtMapTopWhat(new UnequipPanel(game, ae, i), true, true);
 	}
 
 	public void openMenuAtMapTopWhat(InGameMenu bp, boolean takeFocus, boolean left) {
@@ -181,7 +219,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			closeAnyMenu();
 		}
 
-		layoutExtraButtonsPanelAtMapTopWhat(bp, takeFocus, left);
+		layoutInGameMenuAtMapTopWhat(bp, takeFocus, left);
 	}
 
 	public void openTextPanel(ConcreteTextPanel tp, boolean takeFocus) {
@@ -276,6 +314,10 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		return panel != null && panel.getPanelKind() == PanelKind.DROP;
 	}
 
+	public boolean isHelpMenuOpen() {
+		return panel != null && panel.getPanelKind() == PanelKind.HELP;
+	}
+
 	@Override
 	public boolean isInventoryOpen() {
 		return panel != null && panel.getPanelKind() == PanelKind.INVENTORY;
@@ -312,6 +354,10 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	@Override
 	public void closeDropMenu() {
+		clearExtraPanel();
+	}
+
+	public void closeHelpTextPanel() {
 		clearExtraPanel();
 	}
 
@@ -405,7 +451,9 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 		final SizeManager szm = game.getSizeManager();
 		menu.setMainFont(Math.min(HPanelBuilder.LARGEST_FONT_SZ, szm.cellPixelsWidth * 2));
-		menu.getGroup().align(Align.center);
+		final VerticalGroup group = menu.getGroup();
+		group.align(Align.center);
+		// group.setSize(szm.screenPixelsWidth, szm.screenPixelsHeight);
 		scrollPane.layout();
 		menu.prepare();
 
@@ -421,7 +469,29 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		game.requestRendering();
 	}
 
-	protected void layoutExtraButtonsPanelAtMapTopWhat(InGameMenu bp, boolean takeFocus, boolean left) {
+	protected void layoutFullScreenTextPanel(ConcreteTextPanel menu,
+			Collection<? extends IColoredString<Color>> text, boolean stretchVertically, boolean takeFocus) {
+		panel = menu;
+		final ScrollPane scrollPane = menu.getScrollPane();
+		Global.infoLog(SquidTags.LAYOUT, "Adding actor: " + panel);
+		game.stage.addActor(scrollPane);
+
+		final SizeManager szm = game.getSizeManager();
+		menu.init(szm.screenPixelsWidth, szm.screenPixelsHeight, stretchVertically, text);
+
+		if (takeFocus) {
+			Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName()
+					+ "] Giving stage keyboard/scroll focus to " + scrollPane, false);
+			game.stage.setKeyboardFocus(scrollPane);
+			game.stage.setScrollFocus(scrollPane);
+		}
+
+		scrollPane.setPosition(0, 0);
+
+		game.requestRendering();
+	}
+
+	protected void layoutInGameMenuAtMapTopWhat(InGameMenu bp, boolean takeFocus, boolean left) {
 		panel = bp;
 		final ScrollPane scrollPane = bp.getScrollPane();
 		Global.infoLog(SquidTags.LAYOUT, "Adding actor: " + panel);

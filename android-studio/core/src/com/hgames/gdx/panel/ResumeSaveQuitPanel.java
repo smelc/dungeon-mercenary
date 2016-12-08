@@ -69,6 +69,7 @@ public class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 		final List<IColoredString<Color>> result = Utils.newArrayListWithCapacity(3);
 		final Color c = game.getColorCenter().getInGameMenusDefaultTextColor();
 		result.add(new IColoredString.Impl<Color>(msgs.resume(), c));
+		result.add(new IColoredString.Impl<Color>(msgs.help(), c));
 		if (getIPlatformDependent().canSave()) {
 			result.add(new IColoredString.Impl<Color>(msgs.saveAndQuit(), c));
 			result.add(new IColoredString.Impl<Color>(msgs.quitWithoutSaving(), c));
@@ -84,14 +85,21 @@ public class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 			/* Resume */
 			/* Delete this panel */
 			game.getMenusManager().closeResumeSaveQuitMenu();
-		} else if (idx == 1 && ipd.canSave()) {
+			game.requestRendering();
+		} else if (idx == 1) {
+			/* Help */
+			/* Delete this panel */
+			game.getMenusManager().closeResumeSaveQuitMenu();
+			/* Open help panel */
+			game.getMenusManager().openHelpTextPanel();
+		} else if (idx == 2 && ipd.canSave()) {
 			/* Save, then quit */
 			ipd.save(game.toSave());
 			game.gameScreen.goBackToStartupMenu();
 			dispose();
-		} else if (idx == 1 || idx == 2) {
+		} else if (idx == 2 || idx == 3) {
 			/*
-			 * If 'i == 1', then 'ipd.canSave()' does not hold, and panels had
+			 * If 'i == 2', then 'ipd.canSave()' does not hold, and panels had
 			 * only two buttons.
 			 */
 

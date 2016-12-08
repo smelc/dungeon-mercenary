@@ -32,6 +32,7 @@ import com.hgames.shared.level.AddableToUncreatedLevel;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.shared.level.Level.DestroyKind;
+import com.hgames.shared.messages.english.EnglishMessages;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
 
@@ -50,6 +51,8 @@ public interface IMessages {
 	public IDescriptions getDescriptions();
 
 	public ISuggestions getSuggestions();
+
+	public IHelp getHelp();
 
 	/**
 	 * @return The text for the "New Game" button
@@ -129,15 +132,14 @@ public interface IMessages {
 
 	public String neutral();
 
-	/**
-	 * @return The text for the "Quit" button
-	 */
+	/** @return The text for the "Quit" button */
 	public String quit();
 
-	/**
-	 * @return The text for the "Resume" button.
-	 */
+	/** @return The text for the "Resume" button. */
 	public String resume();
+
+	/** @return The text for the "Help" button. */
+	public String help();
 
 	public String health();
 

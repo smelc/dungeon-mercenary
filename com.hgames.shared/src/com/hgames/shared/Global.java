@@ -1,9 +1,9 @@
 package com.hgames.shared;
 
-import com.hgames.shared.messages.EnglishMessages;
-import com.hgames.shared.messages.GermanMessages;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.messages.Language;
+import com.hgames.shared.messages.english.EnglishMessages;
+import com.hgames.shared.messages.german.GermanMessages;
 import com.hgames.shared.pool.HPool;
 
 import squidpony.squidmath.RNG;
