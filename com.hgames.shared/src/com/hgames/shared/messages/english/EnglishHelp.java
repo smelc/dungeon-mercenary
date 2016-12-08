@@ -34,12 +34,16 @@ import squidpony.panel.IColoredString;
  */
 public class EnglishHelp implements IHelp {
 
+	private static final IColor ITEMS_COLOR = IColor.Impl.RED;
+
 	@Override
 	public <T> List<IColoredString<IColor>> getHelp(HColorCenter<T> hcc) {
 		final ColoredStringList<IColor> result = ColoredStringList.create();
 		final Iterator<IColor> colorIt = Utils.newCyclingIterator(EnglishDescriptions.DIFFERENT_COLORS);
 		assert colorIt.hasNext();
 		addBasics(result, colorIt);
+		result.addEmptyLine();
+		addMenus(result, colorIt);
 		result.addEmptyLine();
 		addDungeonSymbols(hcc, result, colorIt);
 		result.addEmptyLine();
@@ -48,7 +52,7 @@ public class EnglishHelp implements IHelp {
 	}
 
 	private void addBasics(ColoredStringList<IColor> result, Iterator<IColor> colorIt) {
-		result.addColoredText("Basics", colorIt.next());
+		result.addColoredText("Basics", ITEMS_COLOR);
 		result.addText(": You are the " + Constants.AT + ". ");
 		result.addText("You move with the ");
 		result.addColoredText("arrow keys", colorIt.next());
@@ -72,9 +76,30 @@ public class EnglishHelp implements IHelp {
 		result.addText("Your goal is to reach the dungeon's exit located in depth " + Level.MAX_DEPTH + ".");
 	}
 
+	private void addMenus(ColoredStringList<IColor> result, Iterator<IColor> colorIt) {
+		result.addColoredText("Menus", ITEMS_COLOR);
+		result.addText(": ");
+		result.addTextOnNewLine("  ");
+		result.addText("The main menu is the ");
+		result.addColoredText("inventory", colorIt.next());
+		result.addText(" menu, which is toggled by pressing ");
+		result.addColoredText("i", colorIt.next());
+		result.addText(".");
+		result.addTextOnNewLine("  ");
+		result.addText("The other menu is the ");
+		result.addColoredText("help/save/quit", colorIt.next());
+		result.addText(" menu which is opened by pressing Escape, or by scrolling down or up.");
+		result.addTextOnNewLine("  ");
+		result.addText(
+				"In all menus, you can move the selection with arrows (and page up/down) and go back with Backspace or Escape.");
+		result.addTextOnNewLine("  ");
+		result.addText(
+				"In all menus, shortcuts for entries are available, as highlighted by the letter with a different color.");
+	}
+
 	private <T> void addDungeonSymbols(HColorCenter<T> hcc, ColoredStringList<IColor> result,
 			Iterator<IColor> colorIt) {
-		result.addColoredText("The dungeon", colorIt.next());
+		result.addColoredText("The dungeon", ITEMS_COLOR);
 		result.addText(": ");
 		result.addTextOnNewLine("  ");
 		final ILevelColors<T> levelColors = hcc.getLevelColors();
@@ -179,7 +204,7 @@ public class EnglishHelp implements IHelp {
 
 	private <T> void addItems(HColorCenter<T> hcc, ColoredStringList<IColor> result,
 			Iterator<IColor> colorIt) {
-		result.addColoredText("Items", colorIt.next());
+		result.addColoredText("Items", ITEMS_COLOR);
 		result.addText(": ");
 		result.addTextOnNewLine("  ");
 		final IColor item = hcc.toIColor(hcc.getMostItemColor());

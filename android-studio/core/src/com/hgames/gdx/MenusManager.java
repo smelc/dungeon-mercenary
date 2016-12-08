@@ -54,6 +54,7 @@ import squidpony.ColoredStringList;
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.gdx.UIUtil;
 import squidpony.squidmath.Coord;
 
 /**
@@ -115,19 +116,42 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 				stretchVertically, true);
 		final Actor actor = ctp.getActor();
 		actor.addListener(new InputListener() {
-			@Override
-			public boolean keyDown(InputEvent event, int keycode) {
-				return true;
-			}
 
 			@Override
-			public boolean keyTyped(InputEvent event, char character) {
-				if (game.getKeysInterpretation().isHelp(character)) {
-					MenusManager.this.closeHelpTextPanel();
+			public boolean keyUp(InputEvent event, int keycode) {
+				// Condition on '?' needed to avoid closing the panel when
+				// opening it..
+				if (UIUtil.YMoveKind.of(event.getKeyCode(), true) == null
+						&& !game.getKeysInterpretation().isHelp(event.getCharacter())) {
+					close();
 					return true;
 				} else
 					return false;
 			}
+
+			@Override
+			public boolean keyTyped(InputEvent event, char character) {
+				if (game.getKeysInterpretation().isHelp(character) && character != 'j' && character != 'k') {
+					close();
+					return true;
+				} else
+					return false;
+			}
+
+			@Override
+			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				return true;
+			}
+
+			@Override
+			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+				close();
+			}
+
+			protected void close() {
+				MenusManager.this.closeHelpTextPanel();
+			}
+
 		});
 	}
 
