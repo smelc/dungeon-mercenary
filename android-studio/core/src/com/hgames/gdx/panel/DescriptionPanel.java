@@ -19,7 +19,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil;
 public abstract class DescriptionPanel extends ConcreteTextPanel {
 
 	public DescriptionPanel(final GDXGame game, List<IColoredString<Color>> desc) {
-		super(game, false);
+		super(game, false, PanelKind.OTHER);
 
 		init(game, desc);
 

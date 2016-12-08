@@ -30,6 +30,7 @@ import squidpony.squidgrid.gui.gdx.TextPanel;
 public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 
 	public final boolean stretchVertically;
+	private final PanelKind panelKind;
 
 	/* The alpha to set, if acting. Or something negative if not acting. */
 	public float alpha = -1;
@@ -38,15 +39,16 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 	protected static final float SMALL_RATIO = 0.66f;
 
 	public ConcreteTextPanel(HAssetManager ham, SizeManager szm, HColorCenter<Color> hcc,
-			BitmapFont serifFont, boolean stretchVertically) {
-		this(ham, szm.cellPixelsWidth, szm.cellPixelsHeight, hcc, serifFont, stretchVertically);
+			BitmapFont serifFont, boolean stretchVertically, PanelKind pk) {
+		this(ham, szm.cellPixelsWidth, szm.cellPixelsHeight, hcc, serifFont, stretchVertically, pk);
 	}
 
 	public ConcreteTextPanel(HAssetManager ham, int cellWidth, int cellHeight, HColorCenter<Color> hcc,
-			BitmapFont serifFont, boolean stretchVertically) {
+			BitmapFont serifFont, boolean stretchVertically, PanelKind pk) {
 		super(new GDXMarkup(), serifFont);
 
 		this.stretchVertically = stretchVertically;
+		this.panelKind = pk;
 
 		/* CH: I believe the comment below is erroneous */
 		this.backgroundColor = /* Done with a Texture */ null;
@@ -56,9 +58,9 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 		installScrollPaneStyle(ham, scrollPane, cellWidth, cellHeight);
 	}
 
-	public ConcreteTextPanel(GDXGame game, boolean stretchVertically) {
+	public ConcreteTextPanel(GDXGame game, boolean stretchVertically, PanelKind pk) {
 		this(game.gameScreen.getAssetManager(), game.getSizeManager(), game.getColorCenter(),
-				game.getSerifFont(SerifFontUser.TEXT_PANEL), stretchVertically);
+				game.getSerifFont(SerifFontUser.TEXT_PANEL), stretchVertically, pk);
 	}
 
 	public void init(GDXGame game, List<IColoredString<Color>> text) {
@@ -87,8 +89,8 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 	}
 
 	@Override
-	public PanelKind getPanelKind() {
-		return PanelKind.OTHER;
+	public final PanelKind getPanelKind() {
+		return panelKind;
 	}
 
 	@Override

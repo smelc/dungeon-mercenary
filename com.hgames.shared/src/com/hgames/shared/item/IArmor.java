@@ -5,6 +5,7 @@ import java.util.List;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.grid.Constants;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.messages.IMessages;
 
@@ -113,7 +114,7 @@ public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 	 * 
 	 * @author smelC
 	 */
-	public static class Impl extends Item.SkeletonWithRunics implements IArmor {
+	public static final class Impl extends Item.SkeletonWithRunics implements IArmor {
 
 		protected final IArmor.ArmorKind ak;
 
@@ -153,7 +154,7 @@ public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 
 		@Override
 		public char toDraw() {
-			return ']';
+			return Constants.ARMOR;
 		}
 
 		@Override

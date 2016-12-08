@@ -7,19 +7,13 @@ import com.hgames.shared.color.HColorCenter;
 /**
  * @author smelC
  */
-public class SuggestionPanel extends ConcreteTextPanel {
+public final class SuggestionPanel extends ConcreteTextPanel {
 
 	public SuggestionPanel(GDXGame game) {
-		super(game, false);
+		super(game, false, PanelKind.OTHER);
 
 		final HColorCenter<Color> hcc = game.getColorCenter();
 
 		this.backgroundColor = hcc.getWhite();
 	}
-
-	// @Override
-	// protected float desiredWidth(GDXGame game) {
-	// final SizeManager szm = game.getSizeManager();
-	// return (szm.getVisibleHorizontalCellsOfMap() * szm.cellWidth) / 3;
-	// }
 }

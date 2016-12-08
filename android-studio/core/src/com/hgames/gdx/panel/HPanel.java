@@ -38,7 +38,22 @@ public interface HPanel {
 	 * @author smelC
 	 */
 	public static enum PanelKind {
-		INVENTORY, DROP, HELP, OTHER_NO_INNER_MARGIN, OTHER;
+		/** The kind identifying {@link InventoryPanel} */
+		INVENTORY,
+		/** The kind identifying {@link DropPanel} */
+		DROP,
+		/** The kind identifying the help panel */
+		HELP,
+		/**
+		 * To use if none of the others fit. It's the standard for panels
+		 * displayed fullscreen.
+		 */
+		OTHER_NO_INNER_MARGIN,
+		/**
+		 * To use if none of the others fit. It's the standard for panels
+		 * displayed on top of the map
+		 */
+		OTHER;
 
 		public boolean shouldDrawInnerMargins() {
 			switch (this) {

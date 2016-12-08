@@ -12,6 +12,8 @@ public class Constants {
 	/** Brogue-style */
 	public static final char ARCH = 'Ω';
 
+	public static final char ARMOR = ']';
+
 	/** Hey, no choice there! */
 	public static final char AT = '@';
 
@@ -85,6 +87,8 @@ public class Constants {
 
 	/** As in squidlib. */
 	public static final char WALL = '#';
+
+	public static final char WEAPON = '→';
 
 	/** As in squidlib. */
 	public static final char DEEP_WATER = '~';

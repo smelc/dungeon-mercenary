@@ -3,6 +3,7 @@ package com.hgames.shared.item;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.grid.Constants;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.messages.IMessages;
 
@@ -185,7 +186,7 @@ public interface IWeapon extends Item, ItemWithRunics {
 
 		@Override
 		public char toDraw() {
-			return '→';
+			return Constants.WEAPON;
 		}
 
 		@Override

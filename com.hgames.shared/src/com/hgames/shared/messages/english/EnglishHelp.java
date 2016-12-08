@@ -9,14 +9,19 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
+import com.hgames.shared.gridelement.floor.BarrelOnFloor;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Altar.AltarKind;
 import com.hgames.shared.gridelement.wall.Bookshelf;
 import com.hgames.shared.gridelement.wall.Chest;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.ForgeKind;
+import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.Bomb.BombKind;
+import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Potions;
+import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IHelp;
 import com.hgames.shared.team.Team;
@@ -37,6 +42,8 @@ public class EnglishHelp implements IHelp {
 		addBasics(result, colorIt);
 		result.addEmptyLine();
 		addDungeonSymbols(hcc, result, colorIt);
+		result.addEmptyLine();
+		addItems(hcc, result, colorIt);
 		return result;
 	}
 
@@ -72,7 +79,7 @@ public class EnglishHelp implements IHelp {
 		result.addTextOnNewLine("  ");
 		final ILevelColors<T> levelColors = hcc.getLevelColors();
 		{
-			addDisplayExplanation(result, "Walls", null, true, Constants.WALL,
+			addExplanationDisplay(result, "Walls", null, true, Constants.WALL,
 					levelColors == null ? null : hcc.toIColor(levelColors.getWalls(Layer.FG).get(0)), false);
 			startNewListItem(result);
 			result.addColoredText("Floors", null);
@@ -80,35 +87,35 @@ public class EnglishHelp implements IHelp {
 		}
 		{
 			startNewListItem(result);
-			addDisplayExplanation(result, "Grass", null, false, Constants.GRASS,
+			addExplanationDisplay(result, "Grass", null, false, Constants.GRASS,
 					levelColors == null ? null : hcc.toIColor(levelColors.getGrass(0)), false);
 		}
 		{
 			startNewListItem(result);
 			final IColor stairColor = hcc.toIColor(hcc.getArchOrEscapeOrStairColor());
-			addDisplayExplanation(result, "A stair down", null, false, Constants.STAIR_DOWN, stairColor,
+			addExplanationDisplay(result, "A stair down", null, false, Constants.STAIR_DOWN, stairColor,
 					false);
-			addDisplayExplanation(result, "A stair up", null, false, Constants.STAIR_UP, stairColor, false);
+			addExplanationDisplay(result, "A stair up", null, false, Constants.STAIR_UP, stairColor, false);
 		}
 		{
 			final Chest chest = new Chest(0, 0, Potions.getReadOnly(PotionKind.HEALTH));
 			{
 				startNewListItem(result);
-				addDisplayExplanation(result, "A closed chest", null, false, Constants.CHEST_BLACK,
+				addExplanationDisplay(result, "A closed chest", null, false, Constants.CHEST_BLACK,
 						hcc.toIColor(hcc.getFGColor(chest)), false);
 				startNewListItem(result);
 				chest.addOpenedBy(Team.PLAYER);
-				addDisplayExplanation(result, "An open chest containing an item", null, false,
+				addExplanationDisplay(result, "An open chest containing an item", null, false,
 						Constants.CHEST_WHITE, hcc.toIColor(hcc.getFGColor(chest)), false);
 				chest.removeItemFromChest();
-				addDisplayExplanation(result, "An empty open chest", null, false, Constants.CHEST_WHITE,
+				addExplanationDisplay(result, "An empty open chest", null, false, Constants.CHEST_WHITE,
 						hcc.toIColor(hcc.getFGColor(chest)), false);
 			}
 			{
 				startNewListItem(result);
 				final Bookshelf bookshelf = new Bookshelf(0, 0, null);
 				chest.addOpenedBy(Team.PLAYER);
-				addDisplayExplanation(result, "A bookshelf", null, false, Constants.BOOKSHELF,
+				addExplanationDisplay(result, "A bookshelf", null, false, Constants.BOOKSHELF,
 						hcc.toIColor(hcc.getFGColor(bookshelf)), false);
 			}
 		}
@@ -132,39 +139,97 @@ public class EnglishHelp implements IHelp {
 		}
 		{
 			startNewListItem(result);
-			final AltarKind[] aks = AltarKind.values();
-			for (int i = 0; i < aks.length; i++) {
-				final AltarKind ak = aks[i];
-				final Altar altar = new Altar(ak);
+			final AltarKind[] ks = AltarKind.values();
+			for (int i = 0; i < ks.length; i++) {
+				final AltarKind k = ks[i];
+				final Altar altar = new Altar(k);
 				result.addColoredText(String.valueOf(Constants.ALTAR), hcc.toIColor(hcc.getFGColor(altar)));
-				if (i < aks.length - 1)
-					result.addText(i < aks.length - 2 ? ", " : " and ");
+				if (i < ks.length - 1)
+					result.addText(i < ks.length - 2 ? ", " : " and ");
 			}
 			result.addText(" represent altars.");
 		}
 		{
 			startNewListItem(result);
-			final ForgeKind[] fks = ForgeKind.values();
-			for (int i = 0; i < fks.length; i++) {
-				final ForgeKind fk = fks[i];
-				final Forge forge = new Forge(fk);
+			final ForgeKind[] ks = ForgeKind.values();
+			for (int i = 0; i < ks.length; i++) {
+				final Forge forge = new Forge(ks[i]);
 				result.addColoredText(String.valueOf(Constants.FORGE), hcc.toIColor(hcc.getFGColor(forge)));
-				if (i < fks.length - 1)
-					result.addText(i < fks.length - 2 ? ", " : " and ");
+				if (i < ks.length - 1)
+					result.addText(i < ks.length - 2 ? ", " : " and ");
 			}
 			result.addText(" represent forges.");
+		}
+		{
+			startNewListItem(result);
+			final BarrelKind[] ks = BarrelKind.values();
+			for (int i = 0; i < ks.length; i++) {
+				final BarrelOnFloor barrel = new BarrelOnFloor(ks[i]);
+				result.addColoredText(String.valueOf(Constants.BARREL), hcc.toIColor(hcc.getFGColor(barrel)));
+				if (i < ks.length - 1)
+					result.addText(i < ks.length - 2 ? ", " : " and ");
+			}
+			result.addText(
+					" represent barrels. Barrels can be pushed and pulled: press Ctrl while moving next to one. They may also explode when you throw stuff at them.");
 		}
 
 		result.addEmptyLine();
 		result.addText("To interact with a stair, a chest, a bookshelf, an altar, or a forge; bump into it.");
 	}
 
-	private void addDisplayExplanation(ColoredStringList<IColor> result, String what,
+	private <T> void addItems(HColorCenter<T> hcc, ColoredStringList<IColor> result,
+			Iterator<IColor> colorIt) {
+		result.addColoredText("Items", colorIt.next());
+		result.addText(": ");
+		result.addTextOnNewLine("  ");
+		final IColor item = hcc.toIColor(hcc.getMostItemColor());
+		addDisplayExplanation(result, Constants.WEAPON, item, "weapons", null, false);
+		startNewListItem(result);
+		addDisplayExplanation(result, Constants.ARMOR, item, "armors", null, false);
+		startNewListItem(result);
+		addDisplayExplanation(result, Constants.SHIELD, item, "shields", null, false);
+		startNewListItem(result);
+		{
+			final PotionKind[] ks = PotionKind.values();
+			for (int i = 0; i < ks.length; i++) {
+				final Potion potion = Potions.getReadOnly(ks[i]);
+				result.addColoredText(String.valueOf(potion.toDraw()), hcc.toIColor(hcc.getFGColor(potion)));
+				if (i < ks.length - 1)
+					result.addText(i < ks.length - 2 ? ", " : " and ");
+			}
+			result.addText(
+					" represent potions. Potions can be drank or thrown at enemies. A thrown potion has the same effect on covered creatures as when drank.");
+		}
+		startNewListItem(result);
+		{
+			final BombKind[] ks = BombKind.values();
+			for (int i = 0; i < ks.length; i++) {
+				final Bomb bomb = Bomb.Impl.unplantedBomb(ks[i]);
+				result.addColoredText(String.valueOf(bomb.toDraw()), hcc.toIColor(hcc.getFGColor(bomb)));
+				if (i < ks.length - 1)
+					result.addText(i < ks.length - 2 ? ", " : " and ");
+			}
+			result.addText(
+					" represent bombs. Bombs can be activated (left on the floor with a timeout of 5 turns) or thrown at enemies.");
+		}
+	}
+
+	private void addExplanationDisplay(ColoredStringList<IColor> result, String what,
 			/* @Nullable */ IColor whatColor, boolean plural, char c, /* @Nullable */ IColor charColor,
 			boolean last) {
 		result.addColoredText(what, whatColor);
 		result.addText(" " + (plural ? "are" : "is") + " depicted by ");
 		result.addColoredText(String.valueOf(c), charColor);
+		result.addText(".");
+		if (!last)
+			result.addText(" ");
+	}
+
+	private void addDisplayExplanation(ColoredStringList<IColor> result, char c,
+			/* @Nullable */ IColor charColor, String what, /* @Nullable */ IColor whatColor, boolean last) {
+		result.addColoredText(String.valueOf(c), charColor);
+		result.addText(" represents ");
+		result.addColoredText(what, whatColor);
 		result.addText(".");
 		if (!last)
 			result.addText(" ");

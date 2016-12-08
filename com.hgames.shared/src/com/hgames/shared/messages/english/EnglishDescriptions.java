@@ -38,7 +38,6 @@ import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.messages.IDescriptions;
-import com.hgames.shared.messages.IDescriptions.Skeleton;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.move.MoveOption;
 

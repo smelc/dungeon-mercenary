@@ -108,7 +108,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	public void openHelpTextPanel() {
 		closeAnyMenu();
 		final boolean stretchVertically = true;
-		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, stretchVertically);
+		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, stretchVertically, PanelKind.HELP);
 		ctp.borderSize = 0;
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		layoutFullScreenTextPanel(ctp, hcc.translate(game.getGlobal().messages.getHelp().getHelp(hcc)),
@@ -270,7 +270,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		if (panel != null)
 			closeAnyMenu();
 
-		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, false);
+		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, false, PanelKind.OTHER);
 		ctp.backgroundColor = game.getColorCenter().getWhite();
 		ctp.init(game, text);
 
@@ -286,7 +286,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		if (panel != null)
 			closeAnyMenu();
 
-		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, false);
+		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, false, PanelKind.OTHER);
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		ctp.backgroundColor = hcc.getInventoryBackgroundColor();
 
