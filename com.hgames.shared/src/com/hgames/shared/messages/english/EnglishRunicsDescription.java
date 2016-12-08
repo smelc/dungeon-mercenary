@@ -113,7 +113,7 @@ public class EnglishRunicsDescription {
 		case VAMPIRISM:
 			return "was first crafted by necromancers.";
 		case DRAGON_SLAYING:
-		case ORC_N_GOBS_SLAYING:
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
 		case UNDEAD_SLAYING:
 			return "was first crafted by dwarf runic masters.";
 		case POISON:
@@ -138,7 +138,7 @@ public class EnglishRunicsDescription {
 				result.append("may trigger a lightning that can hit multiple adjacent enemies.");
 				break;
 			case DRAGON_SLAYING:
-			case ORC_N_GOBS_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case UNDEAD_SLAYING:
 				result.append("on a");
 				switch (rk.toSlayingKind()) {

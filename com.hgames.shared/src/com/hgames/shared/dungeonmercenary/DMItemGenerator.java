@@ -43,11 +43,6 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		if (depth == Level.STARTING_DEPTH || (depth == Level.STARTING_DEPTH + 1 && stable.nextInt(2) == 0)
 				|| stable.nextInt(3) == 0) {
 			result.add(new Potion.Impl(PotionKind.LIFE, 1));
-			result.add(new Potion.Impl(PotionKind.NEGATION, 1));
-			result.add(new Potion.Impl(PotionKind.NEGATION, 1));
-			result.add(new Potion.Impl(PotionKind.NEGATION, 1));
-			result.add(new Potion.Impl(PotionKind.NEGATION, 1));
-			result.add(new Potion.Impl(PotionKind.NEGATION, 1));
 		}
 
 		if (depth == Level.STARTING_DEPTH) {
@@ -66,7 +61,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			result.add(new IRunic.Impl(1, RunicKind.VANILLA));
 		} else {
 			if (stable.nextBoolean())
-				/* Throw in a bomb, because they are so kewwwwwwl */
+				/* Add a bomb in the mix, because they are so kewwwwwwl */
 				result.add(Bomb.Impl.unplantedBomb(stable.getRandomElement(BombKind.values())));
 		}
 

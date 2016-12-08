@@ -398,7 +398,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 				handleLightning(Item.Util.getLevel(blocker, RunicKind.LIGHTNING), detail, trigger);
 				continue;
 			case DRAGON_SLAYING:
-			case ORC_N_GOBS_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
 				// case TROLL_SLAYING:
 			case UNDEAD_SLAYING:
 				final RunicKind weakness = attacker.getRace().getWeakness();

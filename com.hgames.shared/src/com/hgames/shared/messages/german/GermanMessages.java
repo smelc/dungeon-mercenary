@@ -1236,7 +1236,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				break;
 			// case TROLL_SLAYING:
 			case UNDEAD_SLAYING:
-			case ORC_N_GOBS_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
 		    case DRAGON_SLAYING:
 				result.append("slaying");
 				break;
@@ -1714,7 +1714,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Kraft";
 			case LIGHTNING:
 				return "Blitzschlag";
-			case ORC_N_GOBS_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
 				return "Plünderertöter";
 			case PARALYSIS:
 				return "Paralysierung";
@@ -1875,7 +1875,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "weiß";
 			case UNDEAD_SLAYING:
 				return "grau";
-			case ORC_N_GOBS_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
 				return "grün";
 			case PARALYSIS:
 				return "pink";

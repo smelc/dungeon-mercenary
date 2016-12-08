@@ -1930,7 +1930,7 @@ public class EnglishMessages implements IMessages {
 			break;
 		// case TROLL_SLAYING:
 		case UNDEAD_SLAYING:
-		case ORC_N_GOBS_SLAYING:
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
 		case DRAGON_SLAYING:
 			result.append("slaying");
 			break;
@@ -2565,8 +2565,8 @@ public class EnglishMessages implements IMessages {
 			return "force";
 		case LIGHTNING:
 			return "lightning";
-		case ORC_N_GOBS_SLAYING:
-			return "orc 'n gobs slaying";
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
+			return "orc, gobs 'n trolls slaying";
 		case PARALYSIS:
 			return "paralysis";
 		case POISON:
@@ -2591,7 +2591,7 @@ public class EnglishMessages implements IMessages {
 		case DRAGON_SLAYING:
 		case FORCE:
 		case LIGHTNING:
-		case ORC_N_GOBS_SLAYING:
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
 		case PARALYSIS:
 		case POISON:
 		case QUIETUS:
@@ -2746,7 +2746,7 @@ public class EnglishMessages implements IMessages {
 			return "white";
 		case UNDEAD_SLAYING:
 			return "grey";
-		case ORC_N_GOBS_SLAYING:
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
 			return "green";
 		case PARALYSIS:
 			return "pink";

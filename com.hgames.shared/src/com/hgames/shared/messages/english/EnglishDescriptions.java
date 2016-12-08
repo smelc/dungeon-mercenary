@@ -958,7 +958,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case DRAGON_SLAYING:
 			// case TROLL_SLAYING:
 		case UNDEAD_SLAYING:
-		case ORC_N_GOBS_SLAYING:
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
 			describeSlaying(buf, nonVanilla, item, level, boostIntro);
 			break;
 		case VAMPIRISM:

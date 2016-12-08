@@ -60,8 +60,7 @@ public interface IRunic extends Item {
 		/** The kind to electrocute opponents */
 		LIGHTNING(new IColor.Impl(0, 252, 252)),
 		/** The kind to slay orc and goblins and trolls */
-		/* FIXME CH RENAME ME */
-		ORC_N_GOBS_SLAYING(new IColor.Impl(160, 213, 0)),
+		ORC_N_GOBS_N_TROLLS_SLAYING(new IColor.Impl(160, 213, 0)),
 		/** The kind to paralyze opponents */
 		PARALYSIS(new IColor.Impl(250, 7, 119)),
 		/** The kind to poison opponents */
@@ -87,7 +86,7 @@ public interface IRunic extends Item {
 			switch (this) {
 			case DRAGON_SLAYING:
 				return SlayingKind.DRAGON;
-			case ORC_N_GOBS_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
 				return SlayingKind.ORC_N_GOBS;
 			case UNDEAD_SLAYING:
 				return SlayingKind.UNDEAD;
@@ -106,7 +105,7 @@ public interface IRunic extends Item {
 		public boolean isSlaying() {
 			switch (this) {
 			case DRAGON_SLAYING:
-			case ORC_N_GOBS_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case UNDEAD_SLAYING:
 				return true;
 			case FORCE:
@@ -194,7 +193,7 @@ public interface IRunic extends Item {
 			case DRAGON_SLAYING:
 			case FORCE:
 			case LIGHTNING:
-			case ORC_N_GOBS_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case PARALYSIS:
 			case POISON:
 				// case TROLL_SLAYING:
