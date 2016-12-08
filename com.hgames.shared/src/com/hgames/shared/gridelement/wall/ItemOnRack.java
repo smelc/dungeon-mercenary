@@ -23,7 +23,7 @@ public final class ItemOnRack extends ItemOnWall {
 
 	@Override
 	public IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
-		return FGColorProviderKind.VANILLA_WALL;
+		return item == null ? FGColorProviderKind.VANILLA_WALL : IFGColorProvider.FGColorProviderKind.ITEM;
 	}
 
 	@Override
