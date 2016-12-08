@@ -172,7 +172,9 @@ public abstract class ConcreteTextMenu extends TextMenu<Color> {
 	}
 
 	@Override
-	protected void displayChanged() {
+	protected void displayChanged(int oldFocus, int newFocus) {
+		super.displayChanged(oldFocus, newFocus);
+
 		needsDrawing |= true;
 	}
 

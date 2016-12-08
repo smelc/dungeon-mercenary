@@ -17,6 +17,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.gdx.actor.HInMenuButton;
 import com.hgames.shared.Global;
@@ -153,7 +154,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 
 		int buttonIndex = -1;
 
-		for (IColoredString<T> button : buttons) {
+		for (final IColoredString<T> button : buttons) {
 			buttonIndex++;
 			final int fbuttonIndex = buttonIndex;
 			/* This handles creation of bindings */
@@ -164,7 +165,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 
 				@Override
 				public void recomputeText() {
-					/* Nothing to do */
+					setText(applyMarkup(presentButton(button, buttonIndex, true)));
 				}
 
 				@Override
@@ -310,7 +311,7 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 								 */
 								drawMarginsAroundButton(children.items[oldFocus], buttonsBorderColor, null);
 								drawMarginsAroundButton(children.items[newFocus], focusColor, null);
-								displayChanged();
+								displayChanged(oldFocus, newFocus);
 								return true;
 							} else {
 								Global.errLog(Tags.MENUS,
@@ -365,9 +366,24 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 	/**
 	 * A callback done when the menu needs to be redrawn, because the focused
 	 * button changed.
+	 * 
+	 * @param newFocus
+	 *            May be invalid
+	 * @param oldFocus
+	 *            May be invalid
 	 */
-	protected void displayChanged() {
-		/* Subclassers may override */
+	protected void displayChanged(int oldFocus, int newFocus) {
+		if (group == null)
+			return;
+		final Array<Actor> children = group.getChildren();
+		if (children == null)
+			return;
+		for (int i = 0; i < children.size; i++) {
+			if ((i == oldFocus || i == newFocus) && children.items[i] instanceof HInMenuButton<?>) {
+				final HInMenuButton<?> button = (HInMenuButton<?>) children.items[i];
+				button.recomputeText();
+			}
+		}
 	}
 
 	protected void doLayout() {
