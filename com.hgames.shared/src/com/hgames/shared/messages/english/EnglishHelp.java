@@ -18,11 +18,14 @@ import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.ForgeKind;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
-import com.hgames.shared.item.Potion;
+import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Potions;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.messages.HelpSkeleton;
 import com.hgames.shared.messages.IHelp;
 import com.hgames.shared.team.Team;
 
@@ -32,7 +35,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public class EnglishHelp implements IHelp {
+public class EnglishHelp extends HelpSkeleton implements IHelp {
 
 	private static final IColor ITEMS_COLOR = IColor.Impl.RED;
 
@@ -84,7 +87,7 @@ public class EnglishHelp implements IHelp {
 		result.addColoredText("inventory", colorIt.next());
 		result.addText(" menu, which is toggled by pressing ");
 		result.addColoredText("i", colorIt.next());
-		result.addText(".");
+		result.addText(" or by clicking on 'Inventory' on the right of the screen.");
 		result.addTextOnNewLine("  ");
 		result.addText("The other menu is the ");
 		result.addColoredText("help/save/quit", colorIt.next());
@@ -164,36 +167,33 @@ public class EnglishHelp implements IHelp {
 		}
 		{
 			startNewListItem(result);
-			final AltarKind[] ks = AltarKind.values();
-			for (int i = 0; i < ks.length; i++) {
-				final AltarKind k = ks[i];
-				final Altar altar = new Altar(k);
-				result.addColoredText(String.valueOf(Constants.ALTAR), hcc.toIColor(hcc.getFGColor(altar)));
-				if (i < ks.length - 1)
-					result.addText(i < ks.length - 2 ? ", " : " and ");
-			}
+			new ConstantSymPresenter<T, AltarKind, Altar>(hcc, AltarKind.values(), Constants.ALTAR) {
+				@Override
+				protected Altar ofKind(AltarKind kind) {
+					return new Altar(kind);
+				}
+			}.doIt(result);
 			result.addText(" represent altars.");
 		}
 		{
 			startNewListItem(result);
-			final ForgeKind[] ks = ForgeKind.values();
-			for (int i = 0; i < ks.length; i++) {
-				final Forge forge = new Forge(ks[i]);
-				result.addColoredText(String.valueOf(Constants.FORGE), hcc.toIColor(hcc.getFGColor(forge)));
-				if (i < ks.length - 1)
-					result.addText(i < ks.length - 2 ? ", " : " and ");
-			}
+			new ConstantSymPresenter<T, ForgeKind, Forge>(hcc, ForgeKind.values(), Constants.FORGE) {
+				@Override
+				protected Forge ofKind(ForgeKind kind) {
+					return new Forge(kind);
+				}
+			}.doIt(result);
 			result.addText(" represent forges.");
 		}
 		{
 			startNewListItem(result);
-			final BarrelKind[] ks = BarrelKind.values();
-			for (int i = 0; i < ks.length; i++) {
-				final BarrelOnFloor barrel = new BarrelOnFloor(ks[i]);
-				result.addColoredText(String.valueOf(Constants.BARREL), hcc.toIColor(hcc.getFGColor(barrel)));
-				if (i < ks.length - 1)
-					result.addText(i < ks.length - 2 ? ", " : " and ");
-			}
+			new ConstantSymPresenter<T, BarrelKind, BarrelOnFloor>(hcc, BarrelKind.values(),
+					Constants.BARREL) {
+				@Override
+				protected BarrelOnFloor ofKind(BarrelKind kind) {
+					return new BarrelOnFloor(kind);
+				}
+			}.doIt(result);
 			result.addText(
 					" represent barrels. Barrels can be pushed and pulled: press Ctrl while moving next to one. They may also explode when you throw stuff at them.");
 		}
@@ -215,28 +215,43 @@ public class EnglishHelp implements IHelp {
 		addDisplayExplanation(result, Constants.SHIELD, item, "shields", null, false);
 		startNewListItem(result);
 		{
-			final PotionKind[] ks = PotionKind.values();
-			for (int i = 0; i < ks.length; i++) {
-				final Potion potion = Potions.getReadOnly(ks[i]);
-				result.addColoredText(String.valueOf(potion.toDraw()), hcc.toIColor(hcc.getFGColor(potion)));
-				if (i < ks.length - 1)
-					result.addText(i < ks.length - 2 ? ", " : " and ");
-			}
+			new ItemsPresenter<T, RunicKind>(hcc, RunicKind.values()) {
+				@Override
+				protected Item ofKind(RunicKind kind) {
+					return new IRunic.Impl(1, kind);
+				}
+			}.doIt(result);
+			result.addText(
+					" represent runics. Runics are applied on weapons, armors, and shields; to boost them.");
+		}
+		startNewListItem(result);
+		{
+			new ItemsPresenter<T, PotionKind>(hcc, PotionKind.values()) {
+				@Override
+				protected Item ofKind(PotionKind kind) {
+					return Potions.getReadOnly(kind);
+				}
+			}.doIt(result);
 			result.addText(
 					" represent potions. Potions can be drank or thrown at enemies. A thrown potion has the same effect on covered creatures as when drank.");
 		}
 		startNewListItem(result);
 		{
-			final BombKind[] ks = BombKind.values();
-			for (int i = 0; i < ks.length; i++) {
-				final Bomb bomb = Bomb.Impl.unplantedBomb(ks[i]);
-				result.addColoredText(String.valueOf(bomb.toDraw()), hcc.toIColor(hcc.getFGColor(bomb)));
-				if (i < ks.length - 1)
-					result.addText(i < ks.length - 2 ? ", " : " and ");
-			}
+			new ItemsPresenter<T, BombKind>(hcc, BombKind.values()) {
+				@Override
+				protected Item ofKind(BombKind kind) {
+					return Bomb.Impl.unplantedBomb(kind);
+				}
+			}.doIt(result);
 			result.addText(
 					" represent bombs. Bombs can be activated (left on the floor with a timeout of 5 turns) or thrown at enemies.");
 		}
+		result.addEmptyLine();
+		result.addText("Interaction with items is done in the inventory menu, opened by pressing ");
+		result.addColoredText("i", colorIt.next());
+		result.addText(" or by pressing the 'Inventory' label on the right of the screen. ");
+		result.addText(
+				"An item's detailed description can be seen by selecting this item in the inventory and pressing 'Description'.");
 	}
 
 	private void addExplanationDisplay(ColoredStringList<IColor> result, String what,
@@ -263,5 +278,4 @@ public class EnglishHelp implements IHelp {
 	private void startNewListItem(ColoredStringList<?> buf) {
 		buf.addTextOnNewLine("  ");
 	}
-
 }

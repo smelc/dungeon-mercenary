@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.hgames.gdx.AnywhereInputProcessor;
 import com.hgames.gdx.HAssetManager;
 import com.hgames.gdx.panel.ConcreteTextPanel;
+import com.hgames.gdx.panel.HPanel.PanelKind;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
@@ -40,7 +41,8 @@ public abstract class TextScreen extends AbstractTextScreen<Color> {
 		if (ctp == null) {
 			final HAssetManager assetManager = getAssetManager();
 			ctp = new ConcreteTextPanel(assetManager, sizeManager.cellWidth, sizeManager.cellHeight,
-					getColorCenter(), assetManager.getSerifFont(sizeManager.cellHeight, true), true);
+					getColorCenter(), assetManager.getSerifFont(sizeManager.cellHeight, true), true,
+					PanelKind.OTHER_NO_INNER_MARGIN);
 
 			if (text == null) {
 				Gdx.app.log(SquidTags.SCREEN,

@@ -501,7 +501,9 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		game.stage.addActor(scrollPane);
 
 		final SizeManager szm = game.getSizeManager();
-		menu.init(szm.screenPixelsWidth, szm.screenPixelsHeight, stretchVertically, text);
+		final float vscrollbarWidth = ConcreteTextPanel.getScrollbarSize(scrollPane, false, true);
+		menu.init(Math.max(szm.screenPixelsWidth - vscrollbarWidth, 0), szm.screenPixelsHeight,
+				stretchVertically, text);
 
 		if (takeFocus) {
 			Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName()
