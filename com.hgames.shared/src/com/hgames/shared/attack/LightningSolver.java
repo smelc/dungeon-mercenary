@@ -144,8 +144,8 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 	 * @return The damage that lightning does.
 	 */
 	public static IWeaponDamage getLightningDamages(int level) {
-		/* The damages: 1 + level D4 */
-		return new IWeaponDamage.Dices(1, 4, level);
+		/* The damages: 1 + level D2 */
+		return new IWeaponDamage.Dices(1, 2, level);
 	}
 
 	/**
