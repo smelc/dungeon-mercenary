@@ -50,6 +50,7 @@ import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
+import com.hgames.shared.level.IQuest.QuestKind;
 import com.hgames.shared.level.MapGenerator.RawMap;
 import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.IMonsterGenerator;
@@ -307,8 +308,10 @@ public final class Level<T> implements Serializable {
 		placement.placeAltars(lg.getAltars(), gmap);
 
 		this.monsters = placement.placeMonsters(levelInput.global, lg, iig, gmap);
-		placement.placeCemetery(levelInput.global, lg, gmap);
-		placement.placeGoblinThroneRoom(levelInput.global, lg, iig, gmap, monsters);
+		if (levelKind.accepts(QuestKind.CEMETERY))
+			placement.placeCemetery(levelInput.global, lg, gmap);
+		if (levelKind.accepts(QuestKind.GOBLIN_KING) && levelKind.accepts(QuestKind.GOBLIN_QUEEN))
+			placement.placeGoblinThroneRoom(levelInput.global, lg, iig, gmap, monsters);
 
 		if (lg.placeStartingRack(depth))
 			placement.placeStartingRack(lg, stable, iig);

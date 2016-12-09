@@ -509,13 +509,19 @@ public class LevelPlacement {
 		}
 
 		/* Found a spot */
-		placeChest0(walkable, items);
-		return true;
+		return placeChest0(walkable, items);
 	}
 
-	void placeChest0(Coord c, Iterator<Item> items) {
+	boolean placeChest0(Coord c, Iterator<Item> items) {
 		final int x = c.x;
 		final int y = c.y;
+		final Set<IAnimate> monsters = level.getMonsters();
+		if (monsters != null && monsters.contains(c)) {
+			if (Global.DEBUG)
+				Global.infoLog(SquidTags.GENERATION,
+						"Not placing a chest at " + x + "," + y + " where there's a monster");
+			return false;
+		}
 		/* Can do nothing when it's a custom map. It's OK. */
 		level.floors.remove(c);
 		level.rawMap[x][y] = level.grid.config.getWall();
@@ -535,6 +541,7 @@ public class LevelPlacement {
 		Global.logIfDebug(SquidTags.GENERATION,
 				"Placed a chest at " + x + "," + y + " containing " + (item == null ? "nothing" : item),
 				false);
+		return true;
 	}
 
 	void placeBarrels(LevelGenerator lg, RawMap gmap) {
@@ -1990,7 +1997,11 @@ public class LevelPlacement {
 				for (Direction dir : Direction.OUTWARDS)
 					emptyBookshelfIfAnyAt(bookshelfCenter.translate(dir));
 			}
+			/* Locations where monsters are placed, null <==> empty */
+			final HashSet<Coord> forbiddenChestLocations;
 			if (abandonedRoom) {
+				forbiddenChestLocations = null;
+
 				/* Destroy some of the red carpet */
 				final ArrayList<Coord> shuffle = pool.obtainALC();
 				try {
@@ -2047,6 +2058,15 @@ public class LevelPlacement {
 				lg.generatedQuestCallback(queenOrKing ? QuestKind.GOBLIN_QUEEN : QuestKind.GOBLIN_KING);
 				if (Global.DEBUG)
 					Global.infoLog(SquidTags.GENERATION, "Placed a throne room in " + room);
+
+				forbiddenChestLocations = pool.obtainSC();
+				for (int i = 0; i < nbb; i++) {
+					final IAnimate monster = monsters.get(i);
+					if (acc.contains(monster)) {
+						/* Got placed */
+						forbiddenChestLocations.add(monster.toCoord());
+					}
+				}
 			}
 
 			{
@@ -2058,7 +2078,8 @@ public class LevelPlacement {
 				int placedChests = 0;
 				for (int i = 0; i < bound && placedChests < expectedNbChests; i++) {
 					final Coord floor = shuffle.get(i);
-					if (rmap.pathBetweenStairs.contains(floor))
+					if (rmap.pathBetweenStairs.contains(floor)
+							|| (forbiddenChestLocations != null && forbiddenChestLocations.contains(floor)))
 						continue;
 					final boolean put = putChestInThroneRoomAt(rmap, floor, toPutInChest);
 					if (put) {
@@ -2066,6 +2087,9 @@ public class LevelPlacement {
 						placedChests++;
 					}
 				}
+
+				if (forbiddenChestLocations != null)
+					pool.freeSC(forbiddenChestLocations);
 			}
 
 			return true;

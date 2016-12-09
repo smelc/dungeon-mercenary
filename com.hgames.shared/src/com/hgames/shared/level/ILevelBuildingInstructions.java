@@ -3,8 +3,10 @@ package com.hgames.shared.level;
 import java.util.List;
 import java.util.Map;
 
+import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.wall.Altar.AltarKind;
 import com.hgames.shared.gridelement.wall.ForgeKind;
+import com.hgames.shared.level.IQuest.QuestKind;
 import com.hgames.shared.level.MapGenerator.RawMap;
 import com.hgames.shared.monster.MKind;
 
@@ -65,6 +67,27 @@ public interface ILevelBuildingInstructions {
 	 */
 	public static enum LevelKind {
 		GENERATED, UNKNOWN_HANDWRITTEN, GOBLIN_BRIDGE, MASTER_OFFICE, DRAGONS_DEN;
+
+		public boolean accepts(QuestKind qk) {
+			switch (qk) {
+			case ABANDONED_THRONE_ROOM:
+			case CEMETERY:
+			case FIRECAMP:
+			case GOBLIN_KING:
+			case GOBLIN_QUEEN:
+				switch (this) {
+				case DRAGONS_DEN:
+				case GOBLIN_BRIDGE:
+				case MASTER_OFFICE:
+				case UNKNOWN_HANDWRITTEN:
+					return false;
+				case GENERATED:
+					return true;
+				}
+				throw Utils.newUnmatchedISE(this);
+			}
+			throw Utils.newUnmatchedISE(qk);
+		}
 	}
 
 	/**

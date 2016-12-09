@@ -228,7 +228,7 @@ public class LevelUtils {
 			case FLOOR:
 				continue;
 			case WALL:
-				Global.errLog(Tags.GAME, monster + " is on a wall!");
+				Global.errLog(Tags.GAME, monster + " is on a " + ((IMapCell.Wall) mc).getWallKind() + "!");
 				return false;
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);

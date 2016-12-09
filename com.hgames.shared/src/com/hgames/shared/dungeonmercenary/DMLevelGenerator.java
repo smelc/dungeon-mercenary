@@ -398,7 +398,7 @@ public class DMLevelGenerator implements LevelGenerator {
 			return depth == 4;
 		case GOBLIN_KING:
 		case GOBLIN_QUEEN:
-			return goblinBridgeAtDepth5 ? depth == 5 : false;
+			return false;
 		case ABANDONED_THRONE_ROOM:
 			return depth == 1;
 		}
