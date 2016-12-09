@@ -121,17 +121,26 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			public boolean keyUp(InputEvent event, int keycode) {
 				// Condition on '?' needed to avoid closing the panel when
 				// opening it..
-				if (UIUtil.YMoveKind.of(event.getKeyCode(), true) == null
-						&& !game.getKeysInterpretation().isHelp(event.getCharacter())) {
-					close();
-					return true;
-				} else
-					return false;
+				// FIXME CH, condition on 'h' is hack to avoid the panel
+				// to close when opened with the English shortcut
+				if (UIUtil.YMoveKind.of(event.getKeyCode(), true) == null) {
+					final char c = event.getCharacter();
+					if (!game.getKeysInterpretation().isHelp(c)) {
+						if (c != 'h') {
+							close();
+							return true;
+						}
+					}
+				}
+				return false;
 			}
 
 			@Override
 			public boolean keyTyped(InputEvent event, char character) {
-				if (game.getKeysInterpretation().isHelp(character) && character != 'j' && character != 'k') {
+				// FIXME CH, condition on 'h' is hack to avoid the panel
+				// to close when opened with the English shortcut
+				if (game.getKeysInterpretation().isHelp(character) && character != 'j' && character != 'k'
+						&& character != 'h') {
 					close();
 					return true;
 				} else

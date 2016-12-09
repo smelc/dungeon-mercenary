@@ -122,6 +122,7 @@ public class SkeletalButtonsMenu<T> {
 		this.unbindable.add(c);
 	}
 
+	/** This method contributes shortcuts */
 	public void setButtons(List<IColoredString<T>> text) {
 		final int sz = text == null ? 0 : text.size();
 		if (sz == 0)
