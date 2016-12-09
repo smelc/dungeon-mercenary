@@ -109,6 +109,10 @@ public class SpellBook implements Serializable {
 		return spells.size();
 	}
 
+	public boolean hasSpell(SpellKind sk) {
+		return spells.containsKey(sk);
+	}
+
 	/**
 	 * Adds {@code s} to {@code this} if this spell's kind isn't in there
 	 * already.

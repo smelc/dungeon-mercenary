@@ -13,7 +13,6 @@ import com.hgames.shared.IRace;
 import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.Pair;
 import com.hgames.shared.Tags;
-import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.SpellKind;
@@ -334,32 +333,13 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 				/* Not a spellcaster */
 				return true;
 
-			final Collection<ISpell> spells = attrs.spellBook.getSpells();
-			switch (spells.size()) {
-			case 0:
-				return true;
-			case 1:
-				final ISpell first = Utils.getFirst(spells);
-				switch (first.getSpellKind()) {
-				case DRAGON_BREATH:
-					/*
-					 * That was the point of this method: dragons have a spell
-					 * but are nonetheless mostly contact fighters.
-					 */
-					return true;
-				case BLOOD_LUST:
-				case FIREBOLT:
-				case HEALTH:
-				case PROTECTION:
-				case RAISE_SKELETON:
-				case SLOWNESS:
-				case TELEPORTATION:
-					return false;
-				}
-				throw Utils.newUnmatchedISE(first.getSpellKind());
-			default:
-				return false;
-			}
+			/*
+			 * That was the point of this method: dragons have a spell but are
+			 * nonetheless mostly contact fighters. Note that testing if the
+			 * book has multiple spells doesn't work, because adult dragons have
+			 * other spells than the BREATH.
+			 */
+			return attrs.spellBook.hasSpell(SpellKind.DRAGON_BREATH);
 		}
 
 		@Override
