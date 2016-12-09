@@ -159,13 +159,19 @@ public abstract class TextMenu<T extends Color> extends SkeletalButtonsMenu<T> {
 			final int fbuttonIndex = buttonIndex;
 			/* This handles creation of bindings */
 			contributeShortcut(button, buttonIndex);
-			final String text = applyMarkup(presentButton(button, buttonIndex, true));
+			/*
+			 * If highlighting isn't done with the border, do it with the
+			 * button's text
+			 */
+			final boolean considerFocusForText = buttonBorder == 0 || buttonsBorderColor == null;
+			final String text = presentButtonWithMarkup(button, buttonIndex, considerFocusForText);
 			final TextButton a = new HInMenuButton<T>(button, text,
 					new TextButtonStyle(null, null, null, font), fbuttonIndex) {
 
 				@Override
 				public void recomputeText() {
-					setText(applyMarkup(presentButton(button, buttonIndex, true)));
+					if (considerFocusForText)
+						setText(presentButtonWithMarkup(button, buttonIndex, true));
 				}
 
 				@Override

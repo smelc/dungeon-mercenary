@@ -13,8 +13,10 @@
     <selectedElements exportClassFiles="true" exportJavaFiles="false" exportOutputFolder="false">
         <file path="/com.hgames.gdx/assets/libertinage-50_1.png"/>
         <file path="/com.hgames.gdx/assets/font-50_3.png"/>
+        <javaElement handleIdentifier="=SquidLib/squidlib-util\/src\/main\/java&lt;squidpony.squidgrid.zone"/>
         <file path="/com.hgames.gdx/assets/font-48_0.png"/>
         <javaElement handleIdentifier="=SquidLib/squidlib-util\/src\/main\/java&lt;squidpony.squidgrid.mapping.styled"/>
+        <javaElement handleIdentifier="=com.hgames.shared/src&lt;com.hgames.shared.gridelement.wall"/>
         <file path="/com.hgames.gdx/assets/libertinage-14_0.png"/>
         <file path="/com.hgames.gdx/assets/libertinage-24_0.png"/>
         <javaElement handleIdentifier="=com.hgames.gdx/src&lt;com.hgames.gdx.achievements"/>
@@ -85,6 +87,7 @@
         <file path="/com.hgames.gdx/assets/font-32_1.png"/>
         <file path="/com.hgames.gdx/assets/libertinage-18.fnt"/>
         <file path="/com.hgames.gdx/assets/font-30_0.png"/>
+        <javaElement handleIdentifier="=com.hgames.shared/src&lt;com.hgames.shared.gridelement.floor"/>
         <file path="/com.hgames.gdx/assets/libertinage-48_2.png"/>
         <file path="/com.hgames.gdx/assets/font-14_0.png"/>
         <file path="/com.hgames.gdx/assets/font-50_4.png"/>
@@ -113,6 +116,7 @@
         <file path="/com.hgames.gdx/assets/font-10_0.png"/>
         <file path="/com.hgames.gdx/assets/font-46_2.png"/>
         <file path="/com.hgames.gdx/assets/libertinage-34_1.png"/>
+        <javaElement handleIdentifier="=com.hgames.shared/src&lt;com.hgames.shared.pool"/>
         <file path="/com.hgames.gdx/assets/libertinage-40_0.png"/>
         <file path="/com.hgames.gdx/assets/font-32.fnt"/>
         <file path="/com.hgames.gdx/assets/font-8.fnt"/>
@@ -130,6 +134,7 @@
         <file path="/com.hgames.gdx/assets/libertinage-44_1.png"/>
         <javaElement handleIdentifier="=com.hgames.shared/src&lt;com.hgames.shared.grid"/>
         <javaElement handleIdentifier="=com.hgames.shared/src&lt;com.hgames.shared.group"/>
+        <javaElement handleIdentifier="=com.hgames.shared/src&lt;com.hgames.shared.messages.german"/>
         <file path="/com.hgames.gdx/assets/font-44_3.png"/>
         <file path="/com.hgames.gdx/assets/font-16_0.png"/>
         <javaElement handleIdentifier="=com.hgames.shared/src&lt;com.hgames.shared.messages"/>
@@ -140,7 +145,9 @@
         <file path="/com.hgames.gdx/assets/libertinage-20_0.png"/>
         <javaElement handleIdentifier="=com.hgames.shared/src&lt;com.hgames.shared.gridelement"/>
         <file path="/com.hgames.gdx/assets/libertinage-12_0.png"/>
+        <javaElement handleIdentifier="=com.hgames.gdx/src&lt;com.hgames.gdx.panel.textandchoices"/>
         <file path="/com.hgames.gdx/assets/font-40.fnt"/>
+        <javaElement handleIdentifier="=com.hgames.shared/src&lt;com.hgames.shared.zone"/>
         <file path="/com.hgames.gdx/assets/libertinage-42_2.png"/>
         <file path="/com.hgames.gdx/assets/font-38_1.png"/>
         <file path="/com.hgames.gdx/assets/font-48_1.png"/>
@@ -164,6 +171,7 @@
         <javaElement handleIdentifier="=com.hgames.shared/src&lt;com.hgames.shared.achievements"/>
         <file path="/com.hgames.gdx/assets/font-44_1.png"/>
         <file path="/com.hgames.gdx/assets/panelbg.png"/>
+        <javaElement handleIdentifier="=com.hgames.shared/src&lt;com.hgames.shared.messages.english"/>
         <file path="/com.hgames.gdx/assets/font-28_1.png"/>
         <file path="/com.hgames.gdx/assets/libertinage-48_1.png"/>
         <javaElement handleIdentifier="=com.hgames.shared/src&lt;com.hgames.shared.highscores"/>
@@ -178,6 +186,7 @@
         <javaElement handleIdentifier="=SquidLib/squidlib-util\/src\/main\/java&lt;squidpony.panel"/>
         <file path="/com.hgames.gdx/assets/font-48.fnt"/>
         <file path="/com.hgames.gdx/assets/libertinage-16_0.png"/>
+        <javaElement handleIdentifier="=RegExodus/src\/main\/java&lt;regexodus.regex"/>
         <file path="/com.hgames.gdx/assets/libertinage-26_0.png"/>
         <file path="/com.hgames.gdx/assets/libertinage-32.fnt"/>
         <file path="/com.hgames.gdx/assets/font-28.fnt"/>

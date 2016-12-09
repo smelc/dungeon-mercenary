@@ -269,6 +269,18 @@ public class SkeletalButtonsMenu<T> {
 		return result;
 	}
 
+	/**
+	 * @param ics
+	 *            Text set when building {@code this}
+	 * @param buttonIndex
+	 *            The index of {@code ics}' corresponding button in
+	 *            {@link #buttons}.
+	 * @return The text to display to screen.
+	 */
+	public String presentButtonWithMarkup(IColoredString<T> ics, int buttonIndex, boolean considerFocus) {
+		return applyMarkup(presentButton(ics, buttonIndex, considerFocus));
+	}
+
 	protected boolean canBeShortcut(char c) {
 		final char lc = Character.toLowerCase(c);
 		if (unbindable != null && unbindable.contains(lc))
