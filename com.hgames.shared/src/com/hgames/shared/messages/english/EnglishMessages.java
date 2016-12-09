@@ -938,10 +938,14 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String youWield(IWeapon item, boolean rightHand) {
-		String result = "You wield the " + en_presentWeaponKind(item.getWeaponKind());
+		final WeaponKind wk = item.getWeaponKind();
+		String result = "You wield the " + en_presentWeaponKind(wk);
 		if (!rightHand)
 			result += " in your left hand";
-		result += ".";
+		if (0 < wk.getSpecialLikeness())
+			result += ". Its special attack (requested with Alt) could be handy.";
+		else
+			result += ".";
 		return result;
 	}
 

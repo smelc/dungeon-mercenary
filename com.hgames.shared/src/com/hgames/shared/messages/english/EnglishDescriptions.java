@@ -649,14 +649,14 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			if (0 < ContactAttackSolver.getSpecialLikeliness(w)) {
 				if (w.getWeaponKind() == WeaponKind.SWORD) {
 					buf.append(
-							"Its special attack always succeeds. To perform it, there must be one empty cell between you and your an opponent.",
+							"When you perform its special attack, it always succeeds. To perform it, there must be one empty cell between you and your an opponent.",
 							null);
 					buf.append("When you do, ", null);
 				} else {
-					buf.append("Its special attack has ", null);
+					buf.append("When you perform its special attack, it has ", null);
 					final int total = ContactAttackSolver.getSpecialLikeliness(w);
 					buf.append(total + "%", POSITIVE);
-					buf.append(" chance to trigger", null);
+					buf.append(" chance to succeed", null);
 					if (0 < vanillaLevel && 0 < w.getWeaponKind().getSpecialIncreasePerVanillaLevel()) {
 						buf.append(" (boost contributes ", null);
 						final int boostContribution = total - w.getWeaponKind().getSpecialLikeness();
