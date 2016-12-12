@@ -189,6 +189,48 @@ public enum MKind {
 		return toFlyingKind() != null;
 	}
 
+	public boolean canBleed() {
+		switch (this) {
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_DOG:
+		case GOBLIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MOUNTAIN_TROLL:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case RED_DRAGON:
+		case TROLL:
+		case URUK_HAI:
+		case WHITE_SPIDER:
+			return true;
+		case CHAOS_FAIRY:
+		case MUD_GOLEM:
+		case SKELETON:
+		case WHITE_GHOST:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
 	public boolean isAnimatedPurelyByMagic() {
 		switch (this) {
 		case WHITE_GHOST:

@@ -7,6 +7,7 @@ import java.util.List;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.monster.MKind;
 
 /**
  * @author smelC
@@ -175,6 +176,52 @@ public enum Achievement {
 			return false;
 		}
 		throw Utils.newUnmatchedISE(this);
+	}
+
+	public static /* @Nullable */ Achievement ofKill(MKind mk) {
+		switch (mk) {
+		case BLACK_SPIDER:
+		case WHITE_SPIDER:
+			return Achievement.FRODO;
+		case URUK_HAI:
+			return Achievement.GIMLI;
+		case GOBLIN_KING:
+			return Achievement.GKING_SLAYER;
+		case GOBLIN_QUEEN:
+			return Achievement.GQUEEN_SLAYER;
+		case GREEN_DRAGON:
+		case BLUE_DRAGON:
+		case BLACK_DRAGON:
+		case RED_DRAGON:
+		case GOLD_DRAGON:
+			return Achievement.DRAGON_SLAYER;
+		case CHAOS_FAIRY:
+		case WHITE_GHOST:
+		case CHAOS_DOG:
+		case BLUE_BABY_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GOBLIN:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case SKELETON:
+		case TROLL:
+		case MOUNTAIN_TROLL:
+			return null;
+		}
+		throw Utils.newUnmatchedISE(mk);
 	}
 
 	public static List<Achievement> byDifficulty() {

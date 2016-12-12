@@ -14,6 +14,7 @@ import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.IAttackSolver;
+import com.hgames.shared.attack.IAttackSolver.Spatter;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.attack.SwordSpecialAttackSolver;
 import com.hgames.shared.color.HColorCenter;
@@ -557,57 +558,16 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				/* Killing a monster contributes a point */
 				extras.incrementScore(1);
 
-				switch (killedKind) {
-				case BLACK_SPIDER:
-				case WHITE_SPIDER:
-					getAchievementsCenter().recordAchievement(Achievement.FRODO);
-					break;
-				case URUK_HAI:
-					getAchievementsCenter().recordAchievement(Achievement.GIMLI);
-					break;
-				case GOBLIN_KING:
-					getAchievementsCenter().recordAchievement(Achievement.GKING_SLAYER);
-					break;
-				case GOBLIN_QUEEN:
-					getAchievementsCenter().recordAchievement(Achievement.GQUEEN_SLAYER);
-					break;
-				case GREEN_DRAGON:
-				case BLUE_DRAGON:
-				case BLACK_DRAGON:
-				case RED_DRAGON:
-				case GOLD_DRAGON:
-					getAchievementsCenter().recordAchievement(Achievement.DRAGON_SLAYER);
-					break;
-				case CHAOS_FAIRY:
-				case WHITE_GHOST:
-				case CHAOS_DOG:
-				case BLUE_BABY_DRAGON:
-				case GREEN_BABY_DRAGON:
-				case GOBLIN:
-				case GOBLIN_LEADER:
-				case GOBLIN_NECROMANCER:
-				case GOBLIN_NINJA:
-				case KOBOLD:
-				case KOBOLD_WIZARD:
-				case MUD_GOLEM:
-				case OGRE:
-				case OGRE_SHAMAN:
-				case ORC:
-				case ORC_SHAMAN:
-				case ORC_WITCH:
-				case PINK_SPIDER:
-				case PLAYER:
-				case RAT:
-				case RAT_LEADER:
-				case SKELETON:
-				case TROLL:
-				case MOUNTAIN_TROLL:
-					break;
-				}
+				final Achievement achievement = Achievement.ofKill(killedKind);
+				if (achievement != null)
+					getAchievementsCenter().recordAchievement(achievement);
 			}
 		}
 
-		for (IAttackSolver.Spatter spatter : ias.getSpatter()) {
+		final List<Spatter> spatters = ias.getSpatter();
+		final int size = spatters.size();
+		for (int i = 0; i < size; ++i) {
+			final Spatter spatter = spatters.get(i);
 			final int q = spatter.quantity;
 			if (q == 0)
 				continue;
@@ -615,7 +575,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			if (d == null)
 				d = global.detailRNG.getRandomElement(Direction.values());
 			final Coord base = spatter.where;
-			for (int i = 0; i < q; i++) {
+			for (int j = 0; j < q; j++) {
 				Direction fly = null;
 				switch (global.detailRNG.nextInt(3)) {
 				case 0:

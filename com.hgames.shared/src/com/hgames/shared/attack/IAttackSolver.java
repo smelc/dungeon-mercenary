@@ -226,7 +226,7 @@ public interface IAttackSolver<T> {
 			final int after = before - finalDamage;
 			wounded.setHealth(after);
 			final Coord c = wounded.toCoord();
-			if (!quietus)
+			if (!quietus && wounded.getMonsterKind().canBleed())
 				contributeSpatter(c, finalDamage, Direction.toGoTo(attacker.toCoord(), c));
 			if (wounded.isDead())
 				addKill(wounded);
