@@ -95,6 +95,7 @@ public interface IGridConfiguration extends Serializable {
 			this.sym = sym;
 		}
 
+		// FIXME CH Rename me into 'getSym'
 		public char toSym() {
 			return sym;
 		}

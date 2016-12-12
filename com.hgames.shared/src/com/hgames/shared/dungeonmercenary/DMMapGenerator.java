@@ -80,10 +80,12 @@ public class DMMapGenerator implements MapGenerator {
 		/* Used to generate stairs */
 		final List<Coord> validWallsForStairs = new ArrayList<Coord>(
 				(result.length * (result.length == 0 ? 0 : result[0].length)) / 8);
+		final List<Coord> eastWestDoors = new ArrayList<Coord>(16);
+		final List<Coord> southNorthDoors = new ArrayList<Coord>(16);
 		{
 			/*
-			 * This loop computes valid walls for stairs and swaps SquidLib's
-			 * second symbol for doors.
+			 * This loop computes valid walls for stairs, swaps SquidLib's
+			 * second symbol for doors, and compute doors.
 			 */
 			final char wall = RawMapSymbol.WALL.toSym();
 			final char empty = RawMapSymbol.FLOOR.toSym();
@@ -91,7 +93,13 @@ public class DMMapGenerator implements MapGenerator {
 				for (int j = 0; j < height; j++) {
 					final char c = result[i][j];
 					if (c == Constants.SQUIDLIB_ADDITIONAL_DOOR) {
-						result[i][j] = Constants.DOOR;
+						final Coord coord = Coord.get(i, j);
+						if (c == Constants.SQUIDLIB_ADDITIONAL_DOOR) {
+							southNorthDoors.add(coord);
+							/* Change symbol */
+							result[i][j] = Constants.DOOR;
+						} else
+							eastWestDoors.add(coord);
 						continue;
 					}
 					if (c != wall)
@@ -297,6 +305,19 @@ public class DMMapGenerator implements MapGenerator {
 				} else
 					gmap.addChasm(new ListZone(spilt));
 			}
+		}
+
+		/*
+		 * Must be done after generating chasms, because chasms create useless
+		 * doors.
+		 */
+		{
+			int nbRemoveds = 0;
+			nbRemoveds += removeUselessDoors(gmap.rawMap, eastWestDoors, true);
+			nbRemoveds += removeUselessDoors(gmap.rawMap, southNorthDoors, false);
+			if (1 <= nbRemoveds)
+				Global.infoLog(SquidTags.GENERATION, "Removed " + nbRemoveds + " door"
+						+ (nbRemoveds == 1 ? "" : "s") + " during postprocessing.");
 		}
 
 		assert isAll(gmap.rawMap, betweenStairs, getAcceptableForPathBetweenStairs());
@@ -515,6 +536,121 @@ public class DMMapGenerator implements MapGenerator {
 		throw new UnbuildableLevel("Cannot place stair " + (downOrUp ? "down" : "up"));
 	}
 
+	/**
+	 * @param doors
+	 * @param eastWestOrNorthSouth
+	 * @return The number of doors removed.
+	 */
+	private int removeUselessDoors(char[][] rawMap, List<Coord> doors, boolean eastWestOrNorthSouth) {
+		/* The direction where there should be a wall */
+		final Direction blockingDir = eastWestOrNorthSouth ? Direction.UP : Direction.RIGHT;
+		final Direction goDir = eastWestOrNorthSouth ? Direction.RIGHT : Direction.UP;
+
+		int result = 0;
+
+		final int bound = doors.size();
+		for (int i = 0; i < bound; i++) {
+			final Coord door = doors.get(i);
+			if (shouldRemoveUselessDoor(rawMap, door, blockingDir, goDir)) {
+				final char neighbor1 = symbolAt(rawMap, door.translate(goDir));
+				final char neighbor2 = symbolAt(rawMap, door.translate(goDir.opposite()));
+				final char novel = neighbor1 == neighbor2 ? neighbor1 : RawMapSymbol.FLOOR.toSym();
+				rawMap[door.x][door.y] = novel;
+				if (Global.DEBUG)
+					Global.infoLog(SquidTags.GENERATION, "Removed door at " + door.x + "," + door.y);
+				result++;
+			}
+		}
+
+		return result;
+	}
+
+	private boolean shouldRemoveUselessDoor(char[][] rawMap, Coord door, Direction blockingDir,
+			Direction goDir) {
+		Coord neighbor = null;
+		{
+			neighbor = door.translate(blockingDir);
+			if (!DungeonUtility.inLevel(rawMap, neighbor))
+				/* A door should not be on the map's edge */
+				return true;
+			if (!acceptableDoorWall(RawMapSymbol.ofSym(rawMap[neighbor.x][neighbor.y])))
+				return true;
+		}
+		{
+			neighbor = door.translate(blockingDir.opposite());
+			if (!DungeonUtility.inLevel(rawMap, neighbor))
+				/* A door should not be on the map's edge */
+				return true;
+			if (!acceptableDoorWall(RawMapSymbol.ofSym(rawMap[neighbor.x][neighbor.y])))
+				return true;
+		}
+
+		{
+			neighbor = door.translate(goDir);
+			if (!DungeonUtility.inLevel(rawMap, neighbor))
+				/* A door should not be on the map's edge */
+				return true;
+			if (!acceptableDoorDestination(RawMapSymbol.ofSym(rawMap[neighbor.x][neighbor.y])))
+				return true;
+		}
+		{
+			neighbor = door.translate(goDir.opposite());
+			if (!DungeonUtility.inLevel(rawMap, neighbor))
+				/* A door should not be on the map's edge */
+				return true;
+			if (!acceptableDoorDestination(RawMapSymbol.ofSym(rawMap[neighbor.x][neighbor.y])))
+				return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * @return true if {@code rms} is an acceptable neighbor for a door, in the
+	 *         position where a wall is expected (north and south for east/west
+	 *         door).
+	 */
+	private boolean acceptableDoorWall(RawMapSymbol rms) {
+		switch (rms) {
+		case CHASM:
+		case DEEP_WATER:
+		case DOOR:
+		case FLOOR:
+		case GRASS:
+		case HIGH_GRASS:
+		case SHALLOW_WATER:
+		case STAIR_DOWN:
+		case STAIR_UP:
+			return false;
+		case WALL:
+			return true;
+		}
+		throw Utils.newUnmatchedISE(rms);
+	}
+
+	/**
+	 * @param rms
+	 * @return true if {@code rms} is an acceptable destination for a door, in
+	 *         the position where the door leads.
+	 */
+	private boolean acceptableDoorDestination(RawMapSymbol rms) {
+		switch (rms) {
+		case CHASM:
+		case DEEP_WATER:
+		case DOOR:
+		case STAIR_DOWN:
+		case STAIR_UP:
+		case WALL:
+			return false;
+		case FLOOR:
+		case GRASS:
+		case HIGH_GRASS:
+		case SHALLOW_WATER:
+			return true;
+		}
+		throw Utils.newUnmatchedISE(rms);
+	}
+
 	@SuppressWarnings("unused")
 	private static /* @Nullable */ Direction isBridgeStart(char[][] map, int x, int y, char chasm) {
 		if (thisDirAndFourAntiClockDirHave(map, x, y, Direction.RIGHT, chasm))
@@ -586,5 +722,9 @@ public class DMMapGenerator implements MapGenerator {
 		result.add(RawMapSymbol.STAIR_DOWN);
 		result.add(RawMapSymbol.STAIR_UP);
 		return result;
+	}
+
+	private static char symbolAt(char[][] rawMap, Coord c) {
+		return rawMap[c.x][c.y];
 	}
 }
