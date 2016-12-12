@@ -356,7 +356,7 @@ public class LevelPlacement {
 		final int x = center.x;
 		final int y = center.y;
 		level.floors.remove(center);
-		level.rawMap[x][y] = RawMapSymbol.WALL.toSym();
+		level.rawMap[x][y] = RawMapSymbol.WALL.getSym();
 		level.grid.set(x, y, altar);
 		Global.logIfDebug(SquidTags.GENERATION, "Placed altar: " + aapc, false);
 		level.altarAffectedPerlinCells.add(aapc);
@@ -2131,7 +2131,7 @@ public class LevelPlacement {
 			if (floor.hasAnyAttribute() || floor.hasAnyFeature())
 				return false;
 			level.floors.remove(c);
-			level.rawMap[c.x][c.y] = RawMapSymbol.WALL.toSym();
+			level.rawMap[c.x][c.y] = RawMapSymbol.WALL.getSym();
 			break;
 		case WALL:
 			final IMapCell.Wall wall = (IMapCell.Wall) mc;

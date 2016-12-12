@@ -87,8 +87,8 @@ public class DMMapGenerator implements MapGenerator {
 			 * This loop computes valid walls for stairs, swaps SquidLib's
 			 * second symbol for doors, and compute doors.
 			 */
-			final char wall = RawMapSymbol.WALL.toSym();
-			final char empty = RawMapSymbol.FLOOR.toSym();
+			final char wall = RawMapSymbol.WALL.getSym();
+			final char empty = RawMapSymbol.FLOOR.getSym();
 			for (int i = 0; i < width; ++i) {
 				for (int j = 0; j < height; j++) {
 					final char c = result[i][j];
@@ -142,8 +142,8 @@ public class DMMapGenerator implements MapGenerator {
 						+ (depth == Level.MAX_DEPTH ? "escape" : "downward stair") + " at " + stairDown);
 		}
 
-		result[stairUp.x][stairUp.y] = RawMapSymbol.STAIR_UP.toSym();
-		result[stairDown.x][stairDown.y] = RawMapSymbol.STAIR_DOWN.toSym();
+		result[stairUp.x][stairUp.y] = RawMapSymbol.STAIR_UP.getSym();
+		result[stairDown.x][stairDown.y] = RawMapSymbol.STAIR_DOWN.getSym();
 
 		final Set<Coord> betweenStairs;
 		{
@@ -185,21 +185,21 @@ public class DMMapGenerator implements MapGenerator {
 				case WALL:
 				case DEEP_WATER:
 					/* cannot be spilled on */
-					spill.addImpassableChar(rms.toSym());
+					spill.addImpassableChar(rms.getSym());
 					continue;
 				}
 			}
-			final char wall = RawMapSymbol.WALL.toSym();
-			final char empty = RawMapSymbol.FLOOR.toSym();
-			final char water = RawMapSymbol.DEEP_WATER.toSym();
-			final char shallowWater = RawMapSymbol.SHALLOW_WATER.toSym();
-			final char door = RawMapSymbol.DOOR.toSym();
+			final char wall = RawMapSymbol.WALL.getSym();
+			final char empty = RawMapSymbol.FLOOR.getSym();
+			final char water = RawMapSymbol.DEEP_WATER.getSym();
+			final char shallowWater = RawMapSymbol.SHALLOW_WATER.getSym();
+			final char door = RawMapSymbol.DOOR.getSym();
 			/* Doors can be passed, otherwise spills cannot expand enough */
 			final int walkables = nonWallsCells(result);
 			final int totalVolume = (walkables * wp) / 100;
 			final int eachIslandVolume = totalVolume / islands;
 			final Set<Character> acceptable = new HashSet<Character>(1);
-			acceptable.add(RawMapSymbol.FLOOR.toSym());
+			acceptable.add(RawMapSymbol.FLOOR.getSym());
 			for (int i = 0; i < islands; i++) {
 				final Coord start = DungeonUtility.getRandomCell(stable, result, acceptable, 32);
 				if (start == null)
@@ -249,12 +249,12 @@ public class DMMapGenerator implements MapGenerator {
 			/* Generate chasms */
 			final Splash spill = new Splash();
 			spill.removeImpassableChar('#');
-			final char empty = RawMapSymbol.FLOOR.toSym();
-			final char chasm = RawMapSymbol.CHASM.toSym();
+			final char empty = RawMapSymbol.FLOOR.getSym();
+			final char chasm = RawMapSymbol.CHASM.getSym();
 			final Set<Character> acceptable = new HashSet<Character>(1);
 			acceptable.add(empty);
-			acceptable.add(RawMapSymbol.WALL.toSym());
-			acceptable.add(RawMapSymbol.GRASS.toSym());
+			acceptable.add(RawMapSymbol.WALL.getSym());
+			acceptable.add(RawMapSymbol.GRASS.getSym());
 			@SuppressWarnings("unused")
 			int nbBrigdes = stable.nextInt(chasms.length + 1);
 			for (int percent : chasms) {
@@ -330,7 +330,7 @@ public class DMMapGenerator implements MapGenerator {
 		final int height = width == 0 ? 0 : raw[0].length;
 
 		int result = 0;
-		final char wall = RawMapSymbol.WALL.toSym();
+		final char wall = RawMapSymbol.WALL.getSym();
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++)
@@ -508,8 +508,8 @@ public class DMMapGenerator implements MapGenerator {
 		final int height = width == 0 ? 0 : rawMap[0].length;
 		final SquidIterators.BottomLeftToTopRight it = new SquidIterators.BottomLeftToTopRight(width, height);
 
-		final char wall = RawMapSymbol.WALL.toSym();
-		final char deepWater = RawMapSymbol.DEEP_WATER.toSym();
+		final char wall = RawMapSymbol.WALL.getSym();
+		final char deepWater = RawMapSymbol.DEEP_WATER.getSym();
 		/* (TRAP) */
 
 		while (it.hasNext()) {
@@ -554,7 +554,7 @@ public class DMMapGenerator implements MapGenerator {
 			if (shouldRemoveUselessDoor(rawMap, door, blockingDir, goDir)) {
 				final char neighbor1 = symbolAt(rawMap, door.translate(goDir));
 				final char neighbor2 = symbolAt(rawMap, door.translate(goDir.opposite()));
-				final char novel = neighbor1 == neighbor2 ? neighbor1 : RawMapSymbol.FLOOR.toSym();
+				final char novel = neighbor1 == neighbor2 ? neighbor1 : RawMapSymbol.FLOOR.getSym();
 				rawMap[door.x][door.y] = novel;
 				if (Global.DEBUG)
 					Global.infoLog(SquidTags.GENERATION, "Removed door at " + door.x + "," + door.y);
@@ -701,7 +701,7 @@ public class DMMapGenerator implements MapGenerator {
 			}
 			final char c = rawMap[next.x][next.y];
 			for (RawMapSymbol symbol : symbols) {
-				if (c == symbol.toSym()) {
+				if (c == symbol.getSym()) {
 					continue nextCoord;
 				}
 			}

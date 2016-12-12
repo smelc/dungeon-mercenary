@@ -211,7 +211,7 @@ public class TextMapParser {
 				 * flying and this cell is surrounded by chasms or flying
 				 * monsters.
 				 */
-				acc.cmap[x][y] = RawMapSymbol.FLOOR.toSym();
+				acc.cmap[x][y] = RawMapSymbol.FLOOR.getSym();
 				continue;
 			} else {
 				throw new ParsingException("Unrecognized character: " + c + " at "
@@ -244,7 +244,7 @@ public class TextMapParser {
 					continue nextMonster;
 			}
 			/* Turn into chasm */
-			acc.cmap[c.x][c.y] = RawMapSymbol.CHASM.toSym();
+			acc.cmap[c.x][c.y] = RawMapSymbol.CHASM.getSym();
 		}
 	}
 
@@ -260,7 +260,7 @@ public class TextMapParser {
 			final RawMapSymbol rms = getSurroundingTerrainSymbolIfUniform(width, height, c, false);
 			if (rms == null)
 				continue;
-			acc.cmap[c.x][c.y] = rms.toSym();
+			acc.cmap[c.x][c.y] = rms.getSym();
 		}
 	}
 
@@ -311,7 +311,7 @@ public class TextMapParser {
 				return true;
 		}
 
-		return acc.cmap[x][y] == RawMapSymbol.CHASM.toSym();
+		return acc.cmap[x][y] == RawMapSymbol.CHASM.getSym();
 	}
 
 	private boolean isOnlyWall(int y, String line) throws ParsingException {
@@ -399,7 +399,7 @@ public class TextMapParser {
 	private boolean parseMapCellChasm(int x, int y, char c, boolean dry) throws ParsingException {
 		if (c == CHASM) {
 			if (!dry)
-				acc.cmap[x][y] = RawMapSymbol.CHASM.toSym();
+				acc.cmap[x][y] = RawMapSymbol.CHASM.getSym();
 			return true;
 		} else
 			return false;
@@ -419,7 +419,7 @@ public class TextMapParser {
 		case VANILLA_BARREL:
 			if (!dry) {
 				acc.addBarrel(x, y, barrelKindOf(c));
-				acc.cmap[x][y] = RawMapSymbol.FLOOR.toSym();
+				acc.cmap[x][y] = RawMapSymbol.FLOOR.getSym();
 			}
 			return true;
 		case BENCH:
@@ -439,19 +439,19 @@ public class TextMapParser {
 		case FLOOR1:
 		case FLOOR2:
 			if (!dry)
-				acc.cmap[x][y] = RawMapSymbol.FLOOR.toSym();
+				acc.cmap[x][y] = RawMapSymbol.FLOOR.getSym();
 			return true;
 		case GRASS:
 			if (!dry)
-				acc.cmap[x][y] = RawMapSymbol.GRASS.toSym();
+				acc.cmap[x][y] = RawMapSymbol.GRASS.getSym();
 			return true;
 		case SHALLOW_WATER:
 			if (!dry)
-				acc.cmap[x][y] = RawMapSymbol.SHALLOW_WATER.toSym();
+				acc.cmap[x][y] = RawMapSymbol.SHALLOW_WATER.getSym();
 			return true;
 		case DEEP_WATER:
 			if (!dry)
-				acc.cmap[x][y] = RawMapSymbol.DEEP_WATER.toSym();
+				acc.cmap[x][y] = RawMapSymbol.DEEP_WATER.getSym();
 			return true;
 		default:
 			return false;

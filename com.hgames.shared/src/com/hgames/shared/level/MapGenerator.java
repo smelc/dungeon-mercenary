@@ -171,7 +171,7 @@ public interface MapGenerator {
 			if (grasses == null) {
 				/* Need to compute it */
 				final ArrayList<short[]> islands = CoordPacker
-						.split(CoordPacker.pack(rawMap, RawMapSymbol.GRASS.toSym()));
+						.split(CoordPacker.pack(rawMap, RawMapSymbol.GRASS.getSym()));
 				grasses = new ArrayList<>(islands.size());
 				/* Translate from short[] to Coord[] */
 				for (short[] island : islands)
@@ -189,7 +189,7 @@ public interface MapGenerator {
 					/*
 					 * Should be useless, because it is the default symbol ('.')
 					 */
-					rrf.addFloorCharacter(rms.toSym());
+					rrf.addFloorCharacter(rms.getSym());
 					continue;
 				case CHASM:
 				case DOOR:
@@ -201,7 +201,7 @@ public interface MapGenerator {
 				case WALL:
 				case DEEP_WATER:
 					/* Consider as wall for placing altars */
-					rrf.removeFloorCharacter(rms.toSym());
+					rrf.removeFloorCharacter(rms.getSym());
 					continue;
 				}
 				throw Utils.newUnmatchedISE(rms);

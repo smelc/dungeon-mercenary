@@ -95,8 +95,7 @@ public interface IGridConfiguration extends Serializable {
 			this.sym = sym;
 		}
 
-		// FIXME CH Rename me into 'getSym'
-		public char toSym() {
+		public char getSym() {
 			return sym;
 		}
 
@@ -130,7 +129,7 @@ public interface IGridConfiguration extends Serializable {
 			final RawMapSymbol[] rmss = RawMapSymbol.values();
 			final Set<Character> result = new HashSet<Character>(rmss.length);
 			for (RawMapSymbol rms : rmss)
-				result.add(rms.toSym());
+				result.add(rms.getSym());
 			return result;
 		}
 	}
