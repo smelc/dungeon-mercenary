@@ -2,6 +2,7 @@ package com.hgames.shared.dungeonmercenary;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -154,10 +155,6 @@ public class DMMapGenerator implements MapGenerator {
 
 		final int[] chasms = getChasms(depth);
 
-		if (wp == 0 && chasms.length == 0)
-			return gmap;
-		/* else we'll mute gmap's char[][] */
-
 		if (0 < wp) {
 			/* Generate water */
 			final int islands = wp / 10;
@@ -250,6 +247,7 @@ public class DMMapGenerator implements MapGenerator {
 			acceptable.add(empty);
 			acceptable.add(RawMapSymbol.WALL.toSym());
 			acceptable.add(RawMapSymbol.GRASS.toSym());
+			@SuppressWarnings("unused")
 			int nbBrigdes = stable.nextInt(chasms.length + 1);
 			for (int percent : chasms) {
 				if (percent <= 0)
@@ -300,6 +298,8 @@ public class DMMapGenerator implements MapGenerator {
 					gmap.addChasm(new ListZone(spilt));
 			}
 		}
+
+		assert isAll(gmap.rawMap, betweenStairs, getAcceptableForPathBetweenStairs());
 
 		return gmap;
 	}
@@ -515,6 +515,7 @@ public class DMMapGenerator implements MapGenerator {
 		throw new UnbuildableLevel("Cannot place stair " + (downOrUp ? "down" : "up"));
 	}
 
+	@SuppressWarnings("unused")
 	private static /* @Nullable */ Direction isBridgeStart(char[][] map, int x, int y, char chasm) {
 		if (thisDirAndFourAntiClockDirHave(map, x, y, Direction.RIGHT, chasm))
 			return Direction.UP;
@@ -545,5 +546,45 @@ public class DMMapGenerator implements MapGenerator {
 		if (map[x + dir.deltaX][y + dir.deltaY] != chasm)
 			return false;
 		return true;
+	}
+
+	/**
+	 * @param rawMap
+	 * @param path
+	 * @param symbols
+	 * @return true if {@code path} only consists of {@code symbols}
+	 */
+	private boolean isAll(char[][] rawMap, Collection<Coord> path, EnumSet<RawMapSymbol> symbols) {
+		final Iterator<Coord> it = path.iterator();
+
+		nextCoord: while (it.hasNext()) {
+			final Coord next = it.next();
+			if (!DungeonUtility.inLevel(rawMap, next)) {
+				Global.errLog(SquidTags.GENERATION, next.x + "," + next.y + " is oob");
+				return false;
+			}
+			final char c = rawMap[next.x][next.y];
+			for (RawMapSymbol symbol : symbols) {
+				if (c == symbol.toSym()) {
+					continue nextCoord;
+				}
+			}
+			Global.errLog(SquidTags.GENERATION, "Found '" + c + "' at " + next.x + "," + next.y
+					+ ", but only members of '" + symbols + "' were expected.");
+			return false;
+		}
+
+		return true;
+	}
+
+	private static EnumSet<RawMapSymbol> getAcceptableForPathBetweenStairs() {
+		final EnumSet<RawMapSymbol> result = EnumSet.noneOf(RawMapSymbol.class);
+		for (RawMapSymbol rms : RawMapSymbol.values()) {
+			if (rms.acceptableForPathBetweenStairs())
+				result.add(rms);
+		}
+		result.add(RawMapSymbol.STAIR_DOWN);
+		result.add(RawMapSymbol.STAIR_UP);
+		return result;
 	}
 }

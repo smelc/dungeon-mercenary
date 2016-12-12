@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IMapCell;
 
 /**
@@ -96,6 +97,24 @@ public interface IGridConfiguration extends Serializable {
 
 		public char toSym() {
 			return sym;
+		}
+
+		public boolean acceptableForPathBetweenStairs() {
+			switch (this) {
+			case CHASM:
+			case DEEP_WATER:
+			case STAIR_DOWN:
+			case STAIR_UP:
+			case WALL:
+				return false;
+			case DOOR:
+			case FLOOR:
+			case GRASS:
+			case HIGH_GRASS:
+			case SHALLOW_WATER:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
 		}
 
 		public static /* @Nullable */ RawMapSymbol ofSym(char c) {

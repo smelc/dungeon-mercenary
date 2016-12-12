@@ -310,7 +310,7 @@ public interface ILevelColors<C> {
 
 		public IColor torches = new IColor.Impl(255, 0, 0);
 
-		public final IColor chasmBG = IColor.Impl.newUniformOpaque(18);
+		public final IColor chasmBG = IColor.Impl.newUniformOpaque(14);
 
 		/* The default */
 		public IColor chasmFG = IColor.Impl.newUniformOpaque(51);

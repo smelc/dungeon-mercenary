@@ -97,7 +97,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append("on an item of your choice", null);
 			buf.append(", but it would also ", null);
 			buf.append("permanently", NEGATIVE);
-			buf.append(" bind this item to your hand. You would never be able to unequip it afterwards.",
+			buf.append(
+					" bind this item to your hand or body. You would never be able to unequip it afterwards.",
 					null);
 			break;
 		// case PEACE:
@@ -237,7 +238,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append("provides good protection", null);
 			break;
 		}
-		buf.append(".", null);
+		buf.append(". ", null);
 		final int totalDefense = a.getTotalDefense();
 		if (totalDefense <= 0) {
 			describeNoProtectionOrParry(buf, true);
