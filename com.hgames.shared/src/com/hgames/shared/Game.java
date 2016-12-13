@@ -30,9 +30,11 @@ import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.level.BarrelNCoord;
+import com.hgames.shared.level.ILevelBuildingInstructions;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.Layers;
 import com.hgames.shared.level.Level.LevelInput;
+import com.hgames.shared.level.Level.ReinitLevelInput;
 import com.hgames.shared.level.LevelGenerator;
 import com.hgames.shared.level.LevelUtils;
 import com.hgames.shared.level.PlacementFallbackStrategies;
@@ -50,7 +52,6 @@ import com.hgames.shared.player.IWinOrLose;
 import com.hgames.shared.player.KillList;
 import com.hgames.shared.player.Players;
 import com.hgames.shared.player.PrePlayerTurn;
-import com.hgames.shared.pool.HPool;
 import com.hgames.shared.scheduling.IEvent;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
@@ -182,7 +183,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			 * screen, without any pending resize. If there are pending resizes,
 			 * we MUST do this.
 			 */
-			current.reinit(buildLevelInput(current.depth), players, stable, global.detailRNG);
+			current.reinit(buildReinitLevelInput(current.depth, current.width, current.height), players,
+					stable, global.detailRNG);
 			toSchedule.add(current);
 			/*
 			 * I prefer to reinitialize adjacent levels here, to have the
@@ -943,12 +945,25 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	 * @param depth
 	 *            For which depth the data is
 	 */
-	protected LevelInput<T> buildLevelInput(int depth) {
-		final HPool pool = global.pool;
-		final int width = lg.getMapSize(pool, depth, true);
-		final int height = lg.getMapSize(pool, depth, false);
-		return new Level.LevelInput<T>(global, colorCenter, buildFreshLayers(width, height),
+	/* If this method is changed, change buildLevelInput too */
+	protected ReinitLevelInput<T> buildReinitLevelInput(int depth, int width, int height) {
+		return new Level.ReinitLevelInput<T>(global, colorCenter, buildFreshLayers(width, height),
 				buildFreshColorArray(width, height));
+	}
+
+	/**
+	 * @param depth
+	 *            For which depth the data is
+	 * @throws UnbuildableLevel
+	 */
+	/* If this method is changed, change buildReinitLevelInput too */
+	protected LevelInput<T> buildLevelInput(int depth) throws UnbuildableLevel {
+		final ILevelBuildingInstructions instructions = lg.getRawMap(global.pool, stable, depth);
+		final char[][] rawMap = instructions.getRawMap().rawMap;
+		final int width = rawMap.length;
+		final int height = width == 0 ? 0 : rawMap[0].length;
+		return new Level.LevelInput<T>(global, colorCenter, buildFreshLayers(width, height),
+				buildFreshColorArray(width, height), instructions);
 	}
 
 	protected /* @Nullable */ Coord getMapPixelsBottomLeft() {

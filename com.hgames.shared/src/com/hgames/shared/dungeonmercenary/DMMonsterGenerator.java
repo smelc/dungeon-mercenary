@@ -205,7 +205,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 			else if (mkind == MKind.OGRE)
 				return 4;
 			else if (mkind == MKind.OGRE_SHAMAN)
-				return 2;
+				return 1;
 			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)
 				return 1;
 			else if (mkind == MKind.TROLL)
@@ -227,7 +227,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 			else if (mkind == MKind.OGRE)
 				return 4;
 			else if (mkind == MKind.OGRE_SHAMAN)
-				return 2;
+				return 1;
 			/* See 'mustHave' also */
 			else
 				return 0;
@@ -243,7 +243,7 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 			else if (mkind == MKind.OGRE)
 				return 2;
 			else if (mkind == MKind.OGRE_SHAMAN)
-				return 2;
+				return 1;
 			else if (mkind == MKind.TROLL)
 				return 2;
 			else if (mkind == MKind.MOUNTAIN_TROLL)

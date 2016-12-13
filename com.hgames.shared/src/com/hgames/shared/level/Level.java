@@ -257,7 +257,9 @@ public final class Level<T> implements Serializable {
 
 		final IGridConfiguration config = lg.getGridConfig(depth);
 
-		final ILevelBuildingInstructions instructions = lg.getRawMap(levelInput.global.pool, stable, depth);
+		final ILevelBuildingInstructions instructions = levelInput.instructions;
+		if (instructions == null)
+			throw new UnbuildableLevel("Instructions are null. This is an internal bug.");
 		this.levelKind = instructions.getLevelKind();
 		final RawMap gmap = instructions.getRawMap();
 
@@ -467,8 +469,8 @@ public final class Level<T> implements Serializable {
 	 * deserialization, but also after the RSQS screen (see {@link Game}'s
 	 * constructor about that).
 	 */
-	public void reinit(LevelInput<T> levelInput, /* @Nullable */List<? extends IAnimate> players, RNG stable,
-			RNG detail) {
+	public void reinit(ReinitLevelInput<T> levelInput, /* @Nullable */List<? extends IAnimate> players,
+			RNG stable, RNG detail) {
 		this.colorCenter = levelInput.icf;
 		this.layers = levelInput.layers;
 		this.canGo = new CanGo(this);
@@ -2028,7 +2030,7 @@ public final class Level<T> implements Serializable {
 	 * 
 	 * @author smelC
 	 */
-	public static final class LevelInput<T> {
+	public static class ReinitLevelInput<T> {
 
 		public final Global global;
 
@@ -2042,11 +2044,32 @@ public final class Level<T> implements Serializable {
 		/** This array has the map's size */
 		public final T[][] array;
 
-		public LevelInput(Global global, HColorCenter<T> icf, Layers<T> layers, T[][] array) {
+		public ReinitLevelInput(Global global, HColorCenter<T> icf, Layers<T> layers, T[][] array) {
 			this.global = global;
 			this.icf = icf;
 			this.layers = layers;
 			this.array = array;
+		}
+
+	}
+
+	/**
+	 * A dumb container.
+	 * 
+	 * @author smelC
+	 */
+	public static final class LevelInput<T> extends ReinitLevelInput<T> {
+
+		public final ILevelBuildingInstructions instructions;
+
+		/**
+		 * @param instructions
+		 *            Can be null when reinitializing a level.
+		 */
+		public LevelInput(Global global, HColorCenter<T> icf, Layers<T> layers, T[][] array,
+				/* @Nullable */ ILevelBuildingInstructions instructions) {
+			super(global, icf, layers, array);
+			this.instructions = instructions;
 		}
 
 	}

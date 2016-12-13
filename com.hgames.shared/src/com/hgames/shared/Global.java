@@ -12,13 +12,10 @@ import squidpony.squidmath.RNG;
  * Stuff that is global to a game.
  * 
  * <p>
- * This class isn't {@link Serializable}. C'est fait exprès :-) Faut pas le
+ * This class isn't {@code Serializable}. C'est fait exprès :-) Faut pas le
  * changer..
  * </p>
  * 
- * @author smelC
- */
-/**
  * @author smelC
  */
 public class Global {
@@ -38,7 +35,7 @@ public class Global {
 	public static final boolean DEBUG;
 	public static final boolean EXTRA_DEBUG;
 
-	public static final String VERSION = "16-12-09";
+	public static final String VERSION = "16-12-13";
 
 	/**
 	 * This is usually a design faux pas to have a public non-final static

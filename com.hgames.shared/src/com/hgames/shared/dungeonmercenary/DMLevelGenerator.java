@@ -91,16 +91,6 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public int getMapSize(HPool pool, int depth, boolean widthOrHeight) {
-		try {
-			final ILevelBuildingInstructions instructions = getRawMap(pool, stable, depth);
-			return widthOrHeight ? instructions.getWidth() : instructions.getHeight();
-		} catch (UnbuildableLevel e) {
-			return DMMapGenerator.getSize(depth, widthOrHeight);
-		}
-	}
-
-	@Override
 	public ILevelBuildingInstructions getRawMap(HPool pool, RNG stable, int depth) throws UnbuildableLevel {
 		if (shouldLoadMastersOffice(depth)) {
 			/* Load */

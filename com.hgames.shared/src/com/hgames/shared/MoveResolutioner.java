@@ -486,10 +486,12 @@ public final class MoveResolutioner<T> {
 		}
 
 		if (next.needReinit())
-			next.reinit(game.buildLevelInput(next.depth), game.players, game.stable, game.global.detailRNG);
+			next.reinit(game.buildReinitLevelInput(next.depth, next.width, next.height), game.players,
+					game.stable, game.global.detailRNG);
 		if (toReschedule != null && toReschedule.needReinit())
-			toReschedule.reinit(game.buildLevelInput(toReschedule.depth), game.players, game.stable,
-					game.global.detailRNG);
+			toReschedule.reinit(
+					game.buildReinitLevelInput(toReschedule.depth, toReschedule.width, toReschedule.height),
+					game.players, game.stable, game.global.detailRNG);
 
 		/*
 		 * So that, if the players change the zoom level, then goes back to this
