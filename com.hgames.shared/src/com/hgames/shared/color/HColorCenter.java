@@ -337,7 +337,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return levelColors.getChasm(Layer.FG);
 			case CHEST: {
 				final Chest chest = (Chest) icp.toFGColorProvider();
-				return !chest.openedByPlayer() || chest.getItem() != null ? item : inventoryBorderColor;
+				return chest.openedByPlayer()
+						? /* not interesting anymore */ levelColors.getWalls(Layer.FG).get(0) : item;
 			}
 			case COMBINED: {
 				final IFGColorProvider.Combination c = (IFGColorProvider.Combination) icp.toFGColorProvider();

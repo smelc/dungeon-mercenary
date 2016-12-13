@@ -82,7 +82,7 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 
 	@Override
 	public char getSymbol() {
-		return (openedByPlayer && item == null) ? Constants.CHEST_WHITE : Constants.CHEST_BLACK;
+		return (!openedByPlayer || item != null) ? Constants.CHEST_FILLED : Constants.CHEST_EMPTY;
 	}
 
 	@Override

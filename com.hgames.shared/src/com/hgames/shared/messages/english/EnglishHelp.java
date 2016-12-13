@@ -134,17 +134,16 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 			final Chest chest = new Chest(0, 0, Potions.getReadOnly(PotionKind.HEALTH));
 			{
 				startNewListItem(result);
-				addExplanationDisplay(result, "A closed chest", null, false, Constants.CHEST_BLACK,
+				addExplanationDisplay(result, "A closed chest", null, false, chest.getSymbol(),
 						hcc.toIColor(hcc.getFGColor(chest)), false);
 				startNewListItem(result);
 				chest.addOpenedBy(Team.PLAYER);
 				addExplanationDisplay(result, "An open chest containing an item", null, false,
-						Constants.CHEST_WHITE, hcc.toIColor(hcc.getFGColor(chest)), false);
+						chest.getSymbol(), hcc.toIColor(hcc.getFGColor(chest)), false);
 				chest.removeItemFromChest();
 				result.addText("An empty open chest is depicted by ");
-				result.addColoredText(String.valueOf(Constants.CHEST_WHITE),
-						hcc.toIColor(hcc.getFGColor(chest)));
-				result.addText(" (i.e. a dark empty circle).");
+				result.addColoredText(String.valueOf(chest.getSymbol()), hcc.toIColor(hcc.getFGColor(chest)));
+				result.addText(" (i.e. an empty circle).");
 			}
 			{
 				startNewListItem(result);

@@ -40,10 +40,10 @@ public class Constants {
 	public static final char CDOT = '·';
 
 	/** Filled or unknown chest */
-	public static final char CHEST_BLACK = '©';// © ♛
+	public static final char CHEST_FILLED = '©';// © ♛
 
 	/** Empty and known chest */
-	public static final char CHEST_WHITE = 'o'; // o ♕
+	public static final char CHEST_EMPTY = 'o'; // o ♕
 
 	public static final char CORPSE = '%';
 

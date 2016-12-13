@@ -89,7 +89,7 @@ public class Inventory implements Serializable {
 		this.weapons = new IWeapon[nbWeapons];
 		this.armors = new IArmor[nbArmors];
 		this.shields = new Shield[nbShields];
-		this.maxNbPotions = nbPotions;
+		this.maxNbPotions = 1;
 		this.bombs = new Bomb[nbBombs];
 	}
 

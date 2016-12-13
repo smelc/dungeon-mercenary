@@ -249,7 +249,7 @@ public final class MoveResolutioner<T> {
 			final Chest chestState = (Chest) wall;
 			assert chestState != null;
 			final/* @Nullable */Item item = chestState.getItem();
-			final boolean wasOpened = chestState.openedByPlayer();
+			final boolean wasOpenedBefore = chestState.openedByPlayer();
 
 			final Level<?> current = element.getLevel();
 
@@ -258,7 +258,7 @@ public final class MoveResolutioner<T> {
 					final Coord chestc = Coord.get(chestState.x, chestState.y);
 					final boolean pickedUp = game.pickup(element, item, chestc,
 							/* don't write pickup, done here */false);
-					if (!wasOpened) {
+					if (!wasOpenedBefore) {
 						game.writeInInfoPanel(global.messages.slowlyOpenTheChestAndFind(item), null);
 						/* Opening a chest contributes to the score */
 						game.extras.incrementScore(32);
@@ -266,20 +266,21 @@ public final class MoveResolutioner<T> {
 					if (pickedUp) {
 						game.flyToInventory(current, chestc, item);
 						chestState.removeItemFromChest();
-						if (wasOpened)
+						if (wasOpenedBefore)
 							game.writeInInfoPanel(global.messages.youPickup(item), null);
 					} else
 						game.writeInInfoPanel(global.messages.cannotPickup(item.getItemKind(), -1), null);
 				} else {
-					game.writeInInfoPanel(wasOpened ? global.messages.theChestIsEmpty()
+					game.writeInInfoPanel(wasOpenedBefore ? global.messages.theChestIsEmpty()
 							: global.messages.slowlyOpenTheChestAndFind(item), null);
 				}
 			}
 
 			if (!dry)
 				chestState.addOpenedBy(element.getTeam());
-			/* Turn is consumed if the chest got opened */
-			return wasOpened ? TryMoveResult.NOT_CONSUMED : TryMoveResult.CONSUMED;
+			final boolean change = (!wasOpenedBefore && chestState.openedByPlayer())
+					|| (item != chestState.getItem());
+			return change ? TryMoveResult.CONSUMED : TryMoveResult.NOT_CONSUMED;
 		}
 		case FORGE: {
 			if (player && !dry) {

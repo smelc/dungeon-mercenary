@@ -515,12 +515,23 @@ public class LevelPlacement {
 	boolean placeChest0(Coord c, Iterator<Item> items) {
 		final int x = c.x;
 		final int y = c.y;
-		final Set<IAnimate> monsters = level.getMonsters();
-		if (monsters != null && monsters.contains(c)) {
-			if (Global.DEBUG)
-				Global.infoLog(SquidTags.GENERATION,
-						"Not placing a chest at " + x + "," + y + " where there's a monster");
-			return false;
+		{
+			/* Please avoid relying on these checks */
+			final IMapCell mc = level.grid.map[x][y];
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				return false;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				final IAnimate walker = floor.getWalker();
+				if (walker != null) {
+					Global.errLog(SquidTags.GENERATION,
+							"Not placing a chest at " + x + "," + y + " where there's an animate: " + walker);
+					return false;
+				}
+				break;
+			}
 		}
 		/* Can do nothing when it's a custom map. It's OK. */
 		level.floors.remove(c);
