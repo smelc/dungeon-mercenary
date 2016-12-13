@@ -220,7 +220,7 @@ public final class Level<T> implements Serializable {
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
-	public static final int STARTING_DEPTH = 6;
+	public static final int STARTING_DEPTH = 2;
 
 	public static final int MAX_DEPTH = 14;
 
@@ -1950,9 +1950,9 @@ public final class Level<T> implements Serializable {
 		if (coords == null) {
 			coords = new HashSet<>(team.toLevelSize());
 			teamToCoords.put(team, coords);
-			if (Global.EXTRA_DEBUG)
-				Global.infoLog(Tags.GAME, "Recording " + e + " at " + e.getX() + "," + e.getY());
 		}
+		if (Global.EXTRA_DEBUG)
+			Global.infoLog(Tags.GAME, "Recording " + e + " at " + e.getX() + "," + e.getY());
 		coords.add(e.toCoord());
 	}
 

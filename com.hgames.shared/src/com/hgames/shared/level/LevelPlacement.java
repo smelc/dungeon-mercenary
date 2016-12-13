@@ -515,24 +515,25 @@ public class LevelPlacement {
 	boolean placeChest0(Coord c, Iterator<Item> items) {
 		final int x = c.x;
 		final int y = c.y;
+
 		{
-			/* Please avoid relying on these checks */
 			final IMapCell mc = level.grid.map[x][y];
 			switch (mc.getMapCellKind()) {
 			case CHASM:
-			case WALL:
 				return false;
 			case FLOOR:
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				final IAnimate walker = floor.getWalker();
-				if (walker != null) {
-					Global.errLog(SquidTags.GENERATION,
-							"Not placing a chest at " + x + "," + y + " where there's an animate: " + walker);
+				if (floor.hasAnyAttribute() || floor.hasAnyFeature() || floor.getWalker() != null)
 					return false;
-				}
+				break;
+			case WALL:
+				final IMapCell.Wall wall = (IMapCell.Wall) mc;
+				if (wall.getWallKind() != IMapCell.Wall.WallKind.VANILLA)
+					return false;
 				break;
 			}
 		}
+
 		/* Can do nothing when it's a custom map. It's OK. */
 		level.floors.remove(c);
 		level.rawMap[x][y] = level.grid.config.getWall();
@@ -1954,6 +1955,8 @@ public class LevelPlacement {
 	private boolean buildGoblinThroneRoom(Global global, LevelGenerator lg, IItemGenerator iig, RawMap rmap,
 			Rectangle room, boolean queenOrKing, boolean mustBeAbandoned, ByRef<Zone> redCarpetZone,
 			Collection<IAnimate> acc) {
+		if (Global.DEBUG)
+			Global.infoLog(SquidTags.GENERATION, "Starting to generate a goblin throne room at " + room);
 		final HPool pool = global.pool;
 		final List<Coord> throneFloor = new ArrayList<Coord>(room.getAll());
 		/* Place the pillars */
@@ -2067,8 +2070,6 @@ public class LevelPlacement {
 					monsters.get(i).getAI().setZone(throneFloorZone);
 				placeMonstersIn(monsters, stable.shuffle(throneFloor).iterator(), acc);
 				lg.generatedQuestCallback(queenOrKing ? QuestKind.GOBLIN_QUEEN : QuestKind.GOBLIN_KING);
-				if (Global.DEBUG)
-					Global.infoLog(SquidTags.GENERATION, "Placed a throne room in " + room);
 
 				forbiddenChestLocations = pool.obtainSC();
 				for (int i = 0; i < nbb; i++) {
@@ -2103,6 +2104,10 @@ public class LevelPlacement {
 					pool.freeSC(forbiddenChestLocations);
 			}
 
+			if (Global.DEBUG)
+				Global.infoLog(SquidTags.GENERATION,
+						"Placed a" + (abandonedRoom ? "n abandoned" : "") + " goblin throne room in " + room);
+
 			return true;
 		} finally {
 			pool.freeALC(buffer);
@@ -2133,31 +2138,9 @@ public class LevelPlacement {
 			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 
-		final IMapCell mc = level.grid.map[c.x][c.y];
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-			return false;
-		case FLOOR:
-			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			if (floor.hasAnyAttribute() || floor.hasAnyFeature())
-				return false;
-			level.floors.remove(c);
-			level.rawMap[c.x][c.y] = RawMapSymbol.WALL.getSym();
-			break;
-		case WALL:
-			final IMapCell.Wall wall = (IMapCell.Wall) mc;
-			if (wall.getWallKind() != IMapCell.Wall.WallKind.VANILLA)
-				return false;
-			break;
-		}
-
-		final Chest chest = new Chest(c.x, c.y, item);
-		level.grid.set(c.x, c.y, chest);
-		level.chests.add(c);
-		Global.logIfDebug(SquidTags.GENERATION,
-				"Placed a chest at " + c.x + "," + c.y + " containing " + (item == null ? "nothing" : item),
-				false);
-		return true;
+		final List<Item> list = new ArrayList<>(1);
+		list.add(item);
+		return placeChest0(c, list.iterator());
 	}
 
 	/**
