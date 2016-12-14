@@ -40,7 +40,7 @@ then
 fi
 run mkdir $TRANSLATION_SRC
 run mkdir -p $TRANSLATION_SRC
-run cp com.hgames.shared/src/com/hgames/shared/messages/{I,English}Messages.java $TRANSLATION_SRC/.
+run cp com.hgames.shared/src/com/hgames/shared/messages/ -R $TRANSLATION_SRC/.
 run tar -czf www/$TRANSLATION_SRC.tgz $TRANSLATION_SRC
 run rm -R $TRANSLATION_SRC
 
