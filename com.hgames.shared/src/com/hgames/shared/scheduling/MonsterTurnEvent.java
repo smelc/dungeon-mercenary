@@ -117,10 +117,11 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		if (change) {
 			game.requestRendering();
 			if (animate.isDead()) {
+				/* Make Level invariants hold asap */
+				level.remove(animate, true, null, false);
 				/* Required to make the monster disappear */
 				game.putMapsForPlayers(true);
 				game.writeInInfoPanel(game.getGlobal().messages.theFooDiesOfPoisoning(animate), null);
-				level.remove(animate, true, null, false);
 				return;
 			}
 		}
