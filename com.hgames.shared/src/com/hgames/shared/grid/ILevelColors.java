@@ -1,9 +1,6 @@
 package com.hgames.shared.grid;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
 
 import com.hgames.shared.Pair;
@@ -29,11 +26,11 @@ public interface ILevelColors<C> {
 	public C getDoorFG();
 
 	/**
-	 * There is no method open doors, it is taken from empty cells.
-	 * 
 	 * @return The colors for closed doors.
 	 */
 	public List<C> getClosedDoorsBG();
+
+	public C getOpenDoorsBG();
 
 	/**
 	 * @param l
@@ -115,6 +112,7 @@ public interface ILevelColors<C> {
 		protected final C doorsFG;
 
 		protected final List<C> closedDoorsBG;
+		protected final C openDoorsBG;
 
 		protected final C tomb;
 
@@ -142,8 +140,8 @@ public interface ILevelColors<C> {
 		 */
 		public Impl(List<C> wallsFG, List<C> wallsBG, List<C> floorsBG, List<C> grasses, Pair<C, C> healths,
 				List<C> deepWatersBG, List<C> deepWatersFG, List<C> shallowWatersBG, List<C> shallowWatersFG,
-				/* @Nullable */ C doorsFG, List<C> closedDoorsBG, C tomb, C torch, List<C> redCarpetBG,
-				C chasmBG, C chasmFG, C chasmNeighborBG) {
+				/* @Nullable */ C doorsFG, /* @Nullable */ C openDoorsBG, List<C> closedDoorsBG, C tomb,
+				C torch, List<C> redCarpetBG, C chasmBG, C chasmFG, C chasmNeighborBG) {
 			this.wallsFG = wallsFG;
 			this.wallsBG = wallsBG;
 			this.floorsBG = floorsBG;
@@ -155,6 +153,7 @@ public interface ILevelColors<C> {
 			this.shallowWatersFG = shallowWatersFG;
 			this.doorsFG = doorsFG == null ? wallsFG.get(0) : doorsFG;
 			this.closedDoorsBG = closedDoorsBG;
+			this.openDoorsBG = openDoorsBG == null ? wallsBG.get(0) : openDoorsBG;
 			this.tomb = tomb;
 			this.torch = torch;
 			this.redCarpetBG = redCarpetBG;
@@ -187,6 +186,11 @@ public interface ILevelColors<C> {
 		@Override
 		public List<C> getClosedDoorsBG() {
 			return closedDoorsBG;
+		}
+
+		@Override
+		public C getOpenDoorsBG() {
+			return openDoorsBG;
 		}
 
 		@Override
@@ -257,9 +261,9 @@ public interface ILevelColors<C> {
 			return new Impl<C>(applyFilter(f, wallsFG), applyFilter(f, wallsBG), applyFilter(f, floorsBG),
 					applyFilter(f, grasses), applyFilter(f, healths), applyFilter(f, deepWatersBG),
 					applyFilter(f, deepWatersFG), applyFilter(f, shallowWatersBG),
-					applyFilter(f, shallowWatersFG), f.alter(doorsFG), applyFilter(f, closedDoorsBG),
-					f.alter(tomb), f.alter(torch), applyFilter(f, redCarpetBG), f.alter(chasmBG),
-					f.alter(chasmFG), f.alter(chasmNeighborBG));
+					applyFilter(f, shallowWatersFG), f.alter(doorsFG), f.alter(openDoorsBG),
+					applyFilter(f, closedDoorsBG), f.alter(tomb), f.alter(torch), applyFilter(f, redCarpetBG),
+					f.alter(chasmBG), f.alter(chasmFG), f.alter(chasmNeighborBG));
 		}
 
 		private List<C> applyFilter(EndoFilter<C> f, List<C> l) {
@@ -281,20 +285,27 @@ public interface ILevelColors<C> {
 	 */
 	public static class Builder {
 
+		/* /!\ If a field is added, don't forget to update 'mean' /!\ */
+
 		public List<IColor> wallsFG;
 		public List<IColor> wallsBG;
 		public List<IColor> floorBG;
 
 		/** The default: some pretty opaque grey */
-		public IColor inventoryBG = new IColor.Impl(50, 50, 50, 217);
+		public final IColor inventoryBG = new IColor.Impl(50, 50, 50, 217);
 
 		/** The default: fully opaque strong grey */
-		public IColor inventoryMargin = new IColor.Impl(30, 30, 30);
+		public final IColor inventoryMargin = new IColor.Impl(30, 30, 30);
 
 		/* Foreground of opened doors */
-		public /* @Nullable */ IColor doorsFG = new IColor.Impl(178, 153, 95); 
+		// Top image of http://imgur.com/a/1Fg4O
+		// new IColor.Impl(178, 153, 95);
+		public /* @Nullable */ IColor doorsFG = null;
+
+		/* /!\ If a field is added, don't forget to update 'mean' /!\ */
 
 		public List<IColor> closedDoorsBG;
+		private IColor openDoorsBG = null;
 
 		public final List<IColor> grasses;
 
@@ -302,6 +313,8 @@ public interface ILevelColors<C> {
 
 		public final List<IColor> deepWatersBG;
 		public final List<IColor> deepWatersFG;
+
+		/* /!\ If a field is added, don't forget to update 'mean' /!\ */
 
 		public List<IColor> redCarpetBG;
 
@@ -315,6 +328,8 @@ public interface ILevelColors<C> {
 
 		/* The default */
 		public IColor chasmFG = IColor.Impl.newUniformOpaque(51);
+
+		/* /!\ If a field is added, don't forget to update 'mean' /!\ */
 
 		/**
 		 * A fresh empty builder.
@@ -351,8 +366,21 @@ public interface ILevelColors<C> {
 			result.wallsBG = mean(l.wallsBG, lweight, r.wallsBG, rweight);
 			result.floorBG = mean(l.floorBG, lweight, r.floorBG, rweight);
 			result.closedDoorsBG = mean(l.closedDoorsBG, lweight, r.closedDoorsBG, rweight);
+			result.openDoorsBG = IColor.Impl.weightedMean(l.openDoorsBG, lweight, r.openDoorsBG, rweight);
+			clearAndMean(result.grasses, l.grasses, lweight, r.grasses, rweight);
 			result.redCarpetBG = mean(l.redCarpetBG, lweight, r.redCarpetBG, rweight);
+			clearAndMean(result.deepWatersBG, l.deepWatersBG, lweight, r.deepWatersBG, rweight);
+			clearAndMean(result.deepWatersFG, l.deepWatersFG, lweight, r.deepWatersFG, rweight);
+			result.tombs = IColor.Impl.weightedMean(l.tombs, lweight, r.tombs, rweight);
+			result.torches = IColor.Impl.weightedMean(l.torches, lweight, r.torches, rweight);
+			result.chasmFG = IColor.Impl.weightedMean(l.chasmFG, lweight, r.chasmFG, rweight);
 			return result;
+		}
+
+		private static void clearAndMean(List<IColor> acc, List<IColor> l, int lweight, List<IColor> r,
+				int rweight) {
+			acc.clear();
+			acc.addAll(mean(l, lweight, r, rweight));
 		}
 
 		public void addWallFG(IColor c) {
@@ -412,6 +440,10 @@ public interface ILevelColors<C> {
 			return floorBG.get(0);
 		}
 
+		public IColor getOpenDoorsBG() {
+			return openDoorsBG == null ? wallsBG.get(0) : openDoorsBG;
+		}
+
 		protected int getShallowWaterLighter() {
 			return 50;
 		}
@@ -423,21 +455,18 @@ public interface ILevelColors<C> {
 		private static final int start = 2;
 		private static final int increase = 5;
 
-		private static List<IColor> mean(Collection<IColor> l, int lweight, Collection<IColor> r,
-				int rweight) {
-			if (l == null || r == null)
-				return Collections.emptyList();
+		private static List<IColor> mean(List<IColor> l, int lweight, List<IColor> r, int rweight) {
+			if (l == null)
+				return r;
+			if (r == null)
+				return l;
 			final int lsz = l.size();
 			final int rsz = r.size();
 			final int bound = Math.min(lsz, rsz);
 			final List<IColor> result = Utils.newArrayListWithCapacity(bound);
-			final Iterator<IColor> lit = l.iterator();
-			final Iterator<IColor> rit = r.iterator();
 			for (int i = 0; i < bound; i++) {
-				assert lit.hasNext();
-				assert rit.hasNext();
-				final IColor lc = lit.next();
-				final IColor rc = rit.next();
+				final IColor lc = l.get(i);
+				final IColor rc = r.get(i);
 				result.add(IColor.Impl.weightedMean(lc, lweight, rc, rweight));
 			}
 			return result;

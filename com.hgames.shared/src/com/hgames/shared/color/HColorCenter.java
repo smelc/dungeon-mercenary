@@ -542,8 +542,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					copyOf(igc.floorBG), copyOf(igc.grasses), copyOf(igc.healths), copyOf(igc.deepWatersBG),
 					copyOf(igc.deepWatersFG), copyOf(igc.getShallowWaters(Layer.BG)),
 					copyOf(igc.getShallowWaters(Layer.FG)), igc.doorsFG == null ? null : get(igc.doorsFG),
-					copyOf(igc.closedDoorsBG), get(igc.tombs), get(igc.torches), copyOf(igc.redCarpetBG),
-					get(igc.chasmBG), get(igc.chasmFG), get(igc.getChasmNeighborBG())));
+					get(igc.getOpenDoorsBG()), copyOf(igc.closedDoorsBG), get(igc.tombs), get(igc.torches),
+					copyOf(igc.redCarpetBG), get(igc.chasmBG), get(igc.chasmFG),
+					get(igc.getChasmNeighborBG())));
 		}
 
 		@Override

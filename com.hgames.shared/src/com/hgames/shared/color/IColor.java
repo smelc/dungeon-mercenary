@@ -196,7 +196,12 @@ public interface IColor extends Serializable {
 			return nb == 0 ? null : new IColor.Impl(rs / nb, gs / nb, bs / nb, as / nb);
 		}
 
-		public static IColor weightedMean(IColor l, int lweight, IColor r, int rweight) {
+		public static IColor weightedMean(/* @Nullable */ IColor l, int lweight, /* @Nullable */ IColor r,
+				int rweight) {
+			if (l == null)
+				return r;
+			if (r == null)
+				return l;
 			final int sum = lweight + rweight;
 			final int red = ((l.getRed() * lweight) + (r.getRed() * rweight)) / sum;
 			final int green = ((l.getGreen() * lweight) + (r.getGreen() * rweight)) / sum;

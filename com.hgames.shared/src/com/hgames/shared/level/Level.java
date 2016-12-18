@@ -392,11 +392,13 @@ public final class Level<T> implements Serializable {
 					 * constructor).
 					 */
 					final IMapCell.Floor stack = (IMapCell.Floor) map[i][j];
-					if (stack.hasDoor() && stack.getDoor().requiresKey()) {
-						backgroundColors[i][j] = stable.getRandomElement(closedDoorsBG);
+					if (stack.hasDoor()) {
 						floors.add(Coord.get(i, j));
+						backgroundColors[i][j] = stack.getDoor().requiresKey()
+								? stable.getRandomElement(closedDoorsBG) : colors.getOpenDoorsBG();
 						continue;
-					}
+					} else
+						assert false;
 				} //$FALL-THROUGH$
 				case FLOOR:
 				case GRASS:
