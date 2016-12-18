@@ -45,6 +45,7 @@ import com.hgames.shared.TryMoveResult;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.animations.IAnimation;
+import com.hgames.shared.animations.IAnimationsPerformer;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.DrawOptions;
@@ -105,7 +106,7 @@ public final class GDXGame extends Game<Color> {
 
 	Group mapGroup;
 
-	protected/* @Nullable */StatusPanel statusPanel;
+	/* @Nullable */StatusPanel statusPanel;
 
 	protected /* @Nullable */PermanentInventoryPanel inventoryPanel;
 
@@ -219,12 +220,8 @@ public final class GDXGame extends Game<Color> {
 		Gdx.gl.glClearColor(0, 0, 0, 1);
 		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-		/* Special cases */
-		if (!pendingAnimations.isEmpty()) {
-			/* Do animations */
-			animationsPerformer.perform(pendingAnimations);
-			pendingAnimations.clear();
-		}
+		/* Do animations */
+		animationsPerformer.perform();
 
 		if (hasActiveAnimations()) {
 			menus.act();
@@ -342,6 +339,11 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public AchievementsAndHighScoresCenter getAchievementsCenter() {
 		return gameScreen.getIPlatformDependent().getAchievementsAndHighScoresCenter();
+	}
+
+	@Override
+	public IAnimationsPerformer getAnimationsPerformer() {
+		return animationsPerformer;
 	}
 
 	public PermanentInventoryPanel getPermanentInventoryPanel() {
@@ -1099,11 +1101,12 @@ public final class GDXGame extends Game<Color> {
 						MapInputListener.xToSquidMapCell(sizeManager, current, gdxCenter.x),
 						MapInputListener.yToSquidMapCell(sizeManager, current, gdxCenter.y));
 
+				final IAnimationsPerformer aperformer = getAnimationsPerformer();
 				for (Direction dir : Direction.OUTWARDS) {
 					final Coord around = cellCenter.translate(dir);
 					if (lit.add(around)) {
 						/* Cell wasn't lit yet */
-						addAnimation(new IAnimation.Tint(current, 0.2f, around, tint, null));
+						aperformer.enqueueAnimation(new IAnimation.Tint(current, 0.2f, around, tint, null));
 					}
 				}
 			}
@@ -1216,6 +1219,8 @@ public final class GDXGame extends Game<Color> {
 		if (menus.isActing() || animationsPerformer.isGdxAnimating())
 			return true;
 		if (inventoryPanel != null && inventoryPanel.isActing())
+			return true;
+		if (statusPanel != null && statusPanel.isActing())
 			return true;
 		return false;
 	}

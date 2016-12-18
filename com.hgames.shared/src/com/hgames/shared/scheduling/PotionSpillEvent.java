@@ -81,7 +81,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 		final PotionKind pk = potion.getPotionKind();
 		final IColor[] tinters = getTinters(pk);
 		final IAnimation animation = IAnimation.Sequence.createTenSparks(level, where, detail, true, tinters);
-		game.addAnimation(animation);
+		game.getAnimationsPerformer().enqueueAnimation(animation);
 
 		boolean someEffect = false;
 

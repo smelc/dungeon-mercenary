@@ -5,12 +5,14 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
-import com.hgames.shared.attack.SpellBook;
+import com.hgames.shared.animations.statuspanel.HealthPotionAnimation;
+import com.hgames.shared.animations.statuspanel.LifePotionAnimation;
 import com.hgames.shared.attack.ISpell.SpellKind;
+import com.hgames.shared.attack.SpellBook;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IAnimate.Attributes;
+import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
@@ -82,8 +84,8 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 
 	/**
 	 * @param ae
-	 * @return The full health that {@code ae} would have it he drinks a life
-	 *         potion
+	 * @return The full health that {@code ae} would have if he drinks a life
+	 *         potion.
 	 */
 	public static int getLifePotionNextFullHealth(IAnimate ae) {
 		final int nowFH = ae.getFullHealth();
@@ -138,11 +140,16 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			ae.getInventory().removeOne(pk);
 		switch (pk) {
 		case HEALTH:
+			final int currentHealth = ae.getHealth();
 			final int fullHealth = ae.getFullHealth();
-			final boolean hasEffect = ae.getHealth() < fullHealth;
+			final boolean hasEffect = currentHealth < fullHealth;
 			ae.setHealth(fullHealth);
-			if (visibleByPlayers(ae))
+			if (visibleByPlayers(ae)) {
 				game.writeInInfoPanel(messages.theFooLooksHealthier(ae, false, hasEffect), null);
+				if (hasEffect)
+					game.getAnimationsPerformer().enqueueStatusPanelAnimation(
+							new HealthPotionAnimation(ae, currentHealth, fullHealth));
+			}
 			return;
 		case FURY: {
 			final Attributes attrs = ae.getAttributes();
@@ -212,20 +219,33 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			return;
 		}
 		case LIFE: {
+			final int currentFH = ae.getFullHealth();
 			final int nfh = getLifePotionNextFullHealth(ae);
 			final int pourcent = getLifePotionPercentIncrease(ae);
-			final boolean atFullHealth = ae.getHealth() == ae.getFullHealth();
+			final boolean atFullHealth = ae.getHealth() == currentFH;
 			ae.setFullHealth(nfh);
 			ae.setHealth(nfh);
-			if (ae.isPlayer())
-				game.writeInInfoPanel(messages.yourHealthIncreasesFooPourcent(pourcent), null);
-			else if (visibleByPlayers(ae))
-				game.writeInInfoPanel(messages.theFooLooksHealthier(ae, true, !atFullHealth), null);
+
 			for (TemporaryEffectKind tek : TemporaryEffectKind.values()) {
 				final Attributes attrs = ae.getAttributes();
 				if (tek.isRemovedByLifePotion())
 					removeEffect(attrs, tek);
 			}
+
+			final boolean anim;
+			if (ae.isPlayer()) {
+				game.writeInInfoPanel(messages.yourHealthIncreasesFooPourcent(pourcent), null);
+				anim = true;
+			} else if (visibleByPlayers(ae)) {
+				game.writeInInfoPanel(messages.theFooLooksHealthier(ae, true, !atFullHealth), null);
+				anim = true;
+			} else
+				anim = false;
+
+			if (anim)
+				game.getAnimationsPerformer()
+						.enqueueStatusPanelAnimation(new LifePotionAnimation(ae, currentFH, nfh));
+
 			return;
 		}
 		}

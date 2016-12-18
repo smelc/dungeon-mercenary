@@ -677,11 +677,11 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 										false)
 								: new IAnimation.Nop(level, 0f);
 						reappear.setPost(reappearition);
-						game.addAnimation(reappear);
+						game.getAnimationsPerformer().enqueueAnimation(reappear);
 					}
 				}
 			});
-			game.addAnimation(disappear);
+			game.getAnimationsPerformer().enqueueAnimation(disappear);
 			return true;
 		}
 

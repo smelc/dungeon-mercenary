@@ -13,6 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
+import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.shared.Global;
 import com.hgames.shared.MustRunnable;
 import com.hgames.shared.SizeManager;
@@ -21,6 +22,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.animations.IAnimation.AnimationKind;
 import com.hgames.shared.animations.IAnimationsPerformer;
+import com.hgames.shared.animations.statuspanel.StatusPanelAnimation;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.level.Level;
@@ -38,6 +40,8 @@ import squidpony.squidmath.Coord;
 public class AnimationsPerformer implements IAnimationsPerformer {
 
 	protected final GDXGame game;
+
+	protected final List<IAnimation> toPerform = new ArrayList<IAnimation>();
 
 	/**
 	 * Runnable related to animations that MUST be run, even if the Stage is
@@ -66,7 +70,26 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	}
 
 	@Override
-	public void perform(List<IAnimation> todos) {
+	public void enqueueAnimation(IAnimation animation) {
+		this.toPerform.add(animation);
+	}
+
+	@Override
+	public void enqueueAllAnimations(List<IAnimation> animations) {
+		this.toPerform.addAll(animations);
+	}
+
+	@Override
+	public void enqueueStatusPanelAnimation(StatusPanelAnimation animation) {
+		final StatusPanel statusPanel = this.game.statusPanel;
+		if (statusPanel == null)
+			/* Cannot do */
+			return;
+		statusPanel.addAnimation(animation);
+	}
+
+	@Override
+	public void perform() {
 		if (game.mapLightsPanel == null)
 			return;
 
@@ -83,10 +106,10 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			}
 		}
 
-		final int nbas = todos.size();
+		final int nbas = toPerform.size();
 
 		for (int i = 0; i < nbas; i++) {
-			final IAnimation todo = todos.get(i);
+			final IAnimation todo = toPerform.get(i);
 			float delay = 0f;
 			if (todo.getAnimationKind() == AnimationKind.SEQUENCE) {
 				final IAnimation.Sequence sequence = (IAnimation.Sequence) todo;
@@ -106,6 +129,8 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				perform(todo, delay, duration);
 			}
 		}
+
+		toPerform.clear();
 	}
 
 	public boolean isGdxAnimating() {

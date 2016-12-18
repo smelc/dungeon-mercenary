@@ -9,10 +9,13 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pools;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.GDXGame.UIElement;
@@ -26,6 +29,9 @@ import com.hgames.shared.Pair;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.animations.statuspanel.HealthPotionAnimation;
+import com.hgames.shared.animations.statuspanel.LifePotionAnimation;
+import com.hgames.shared.animations.statuspanel.StatusPanelAnimation;
 import com.hgames.shared.color.BarrelColorProvider;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
@@ -42,6 +48,7 @@ import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.gridelement.wall.ItemOnWall;
 import com.hgames.shared.gridelement.wall.Stair;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
@@ -77,6 +84,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	private final GDXMarkup markup = new GDXMarkup();
 
+	private static final float HEALTH_BAR_ANIM_DURATION_SECONDS = 1.5f;
+
 	public StatusPanel(GDXGame game, IAnimate player) {
 		this.game = game;
 		this.player = player;
@@ -110,6 +119,17 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	@Override
 	public final void putPlayerPart() {
 		/* Nothing to do */
+	}
+
+	public void addAnimation(StatusPanelAnimation animation) {
+		addAction(new SPBarAction(HEALTH_BAR_ANIM_DURATION_SECONDS, animation));
+		game.requestRendering();
+		getHealtBarAnimation(null);
+	}
+
+	public boolean isActing() {
+		final Array<Action> actions = getActions();
+		return actions != null && 0 < actions.size;
 	}
 
 	public void dispose() {
@@ -511,13 +531,71 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			}
 		}
 
-		putBar(batch, x, y, fg, bg, Math.max(0, ae.getHealth()), ae.getFullHealth(), toDisplay, width);
+		final int aeh = Math.max(0, ae.getHealth());
+		final int aefh = Math.max(0, ae.getFullHealth());
+
+		final SPBarAction anim = getHealtBarAnimation(ae);
+		if (anim != null) {
+			final float percent = anim.percent;
+			switch (anim.animation.getKind()) {
+			case HEALTH_POTION:
+				final HealthPotionAnimation hpa = (HealthPotionAnimation) anim.animation;
+				/* Sanity checks */
+				if (hpa.healthBefore <= aefh && hpa.healthAfter <= aefh && hpa.healthBefore < hpa.healthAfter
+						&& 0 <= percent && percent <= 1 && 0 < hpa.healthAfter) {
+					/* Sounds good */
+					animateHealthOrLifePotion(batch, x, y, width, fg, bg, percent, hpa.healthBefore,
+							hpa.healthAfter, true);
+					return;
+				} else
+					Global.errLog(Tags.ANIMATIONS, "Unexpected state: " + hpa + " for " + ae);
+				/* Fallback to default */
+				break;
+			case LIFE_POTION:
+				final LifePotionAnimation lpa = (LifePotionAnimation) anim.animation;
+				if (lpa.fullHealthBefore < lpa.fullHealthAfter) {
+					/* Sounds good */
+					animateHealthOrLifePotion(batch, x, y, width, fg, bg, percent, lpa.fullHealthBefore,
+							lpa.fullHealthAfter, false);
+					return;
+				} else
+					Global.errLog(Tags.ANIMATIONS, "Unexpected state: " + lpa + " for " + ae);
+				/* Fallback to default */
+				break;
+			}
+		}
+
+		/* The default */
+		putBar(batch, x, y, fg, bg, aeh, aefh, toDisplay, width);
+	}
+
+	private void animateHealthOrLifePotion(Batch batch, float x, float y, float width, Color fg, Color bg,
+			float percent, int lowHP, int highHP, boolean healthOrLife) {
+		final float diff = highHP - lowHP;
+		assert 0 <= diff;
+		// This is the limit between the left and the right part
+		final float curHealthLimit = lowHP + (diff * percent);
+		assert curHealthLimit <= highHP;
+		final float leftWidthBase = width * (((float) lowHP) / ((float) highHP));
+		final float rightWidthBase = width - leftWidthBase;
+		final float leftWidth = leftWidthBase + (rightWidthBase * percent);
+		assert leftWidth <= width;
+		/* Left part (growing one) */
+		final float barRectangleHeight = getBarRectangleHeight();
+		drawRectangle(batch, fg, x, y, leftWidth, barRectangleHeight);
+		if (leftWidth < width) {
+			/* Right part (shrinking one) */
+			drawRectangle(batch, healthOrLife ? bg : game.getColorCenter().get(PotionKind.LIFE.toIColor()),
+					x + leftWidth, y, width - leftWidth, barRectangleHeight);
+		}
+		drawText(batch, x, y, width, toDisplay, Align.center);
 	}
 
 	private void putBar(Batch batch, float x, float y, Color fg, Color bg, float current, float full,
-			IColoredString<Color> display, float width) {
+			/* @Nullable */ IColoredString<Color> display, float width) {
 		putBarBG(batch, x, y, fg, bg, current, full, width);
-		drawText(batch, x, y, width, display, Align.center);
+		if (display != null)
+			drawText(batch, x, y, width, display, Align.center);
 	}
 
 	/**
@@ -536,10 +614,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 */
 	private void putBarBG(Batch batch, float x, float y, Color fg, Color bg, float current, float full,
 			float width) {
-		final SizeManager szm = game.getSizeManager();
+		final float barHeight = getBarRectangleHeight();
 
 		/* foreground color (left) */
-		drawRectangle(batch, fg, x, y, width, szm.cellPixelsHeight);
+		drawRectangle(batch, fg, x, y, width, barHeight);
 
 		assert current <= full;
 
@@ -549,7 +627,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			assert fgEnd <= width;
 			if (fgEnd < width) {
 				/* Background (right) */
-				drawRectangle(batch, bg, x + fgEnd + 1, y, width - fgEnd, szm.cellPixelsHeight);
+				drawRectangle(batch, bg, x + fgEnd + 1, y, width - fgEnd, barHeight);
 			}
 		}
 	}
@@ -587,6 +665,27 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		batch.setColor(save);
 	}
 
+	/**
+	 * @param animate
+	 * @return The first action concerning {@code animate} that concerns its
+	 *         health bar. Returning only the first one is correct, because
+	 *         there should never be more than 1 such action.
+	 */
+	private /* @Nullable */ SPBarAction getHealtBarAnimation(IAnimate animate) {
+		final Array<Action> actions = getActions();
+		if (actions == null)
+			return null;
+		for (int i = 0; i < actions.size; i++) {
+			final Action action = actions.get(i);
+			if (action instanceof SPBarAction) {
+				final SPBarAction spba = (SPBarAction) action;
+				if (spba.animation.getAnimate() == animate)
+					return spba;
+			}
+		}
+		return null;
+	}
+
 	private static boolean shouldDisplayMonsterEffect(IAnimate ae) {
 		if (ae.getTeam() == Team.NEUTRAL)
 			return true;
@@ -598,5 +697,29 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				return true;
 		}
 		return false;
+	}
+
+	private float getBarRectangleHeight() {
+		return game.getSizeManager().cellPixelsHeight;
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private static class SPBarAction extends TemporalAction {
+
+		protected final StatusPanelAnimation animation;
+		protected float percent = 0;
+
+		protected SPBarAction(float duration, StatusPanelAnimation animation) {
+			super(duration);
+			this.animation = animation;
+		}
+
+		@Override
+		protected void update(float percent) {
+			this.percent = percent;
+		}
+
 	}
 }

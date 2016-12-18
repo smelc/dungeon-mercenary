@@ -65,7 +65,7 @@ abstract class ThrowSolver<U> {
 			}
 		};
 		animation.setPost(r);
-		game.addAnimation(animation);
+		game.getAnimationsPerformer().enqueueAnimation(animation);
 		gdxGame.locked |= true;
 	}
 

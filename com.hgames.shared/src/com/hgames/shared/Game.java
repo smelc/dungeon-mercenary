@@ -508,7 +508,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		final Level<T> level = ias.getLevel();
 
 		/* Pour 'ias' animations into {@code this} */
-		pendingAnimations.addAll(ias.getAnimations());
+		getAnimationsPerformer().enqueueAllAnimations(ias.getAnimations());
 
 		for (IColoredString<T> info : ias.getInfos())
 			writeInInfoPanel(info);

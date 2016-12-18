@@ -57,6 +57,7 @@ public interface Potion extends Item, ThrowableItem {
 			return cc.get(c.getRed(), c.getGreen(), c.getBlue());
 		}
 
+		// FIXME CH Rename into getColor
 		public IColor toIColor() {
 			return color;
 		}

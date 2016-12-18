@@ -255,7 +255,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 						global.detailRNG, false, kindToTinters(bk));
 
 				/* Record animation */
-				game.addAnimation(animation);
+				game.getAnimationsPerformer().enqueueAnimation(animation);
 
 				switch (bk) {
 				case DYNAMITE: {

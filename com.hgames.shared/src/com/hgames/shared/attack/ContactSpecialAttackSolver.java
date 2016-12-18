@@ -107,7 +107,8 @@ class ContactSpecialAttackSolver<T> {
 				}
 				/* Special done correctly */
 				if (!animations.isEmpty())
-					cac.game.addAnimation(IAnimation.Sequence.create(cac.level, animations, false));
+					cac.game.getAnimationsPerformer()
+							.enqueueAnimation(IAnimation.Sequence.create(cac.level, animations, false));
 				return true;
 			} else {
 				Global.log(Tags.COMBAT,
@@ -204,8 +205,7 @@ class ContactSpecialAttackSolver<T> {
 		final Direction pushdir = attackerCoord.toGoTo(defenderCoord);
 		/* Compute the first cell behind the line of monsters */
 		Coord firstFree = null;
-		final List<IAnimate> result = fill ? new ArrayList<IAnimate>()
-				: Collections.<IAnimate> emptyList();
+		final List<IAnimate> result = fill ? new ArrayList<IAnimate>() : Collections.<IAnimate> emptyList();
 		search: while (toPush != null) {
 			final Coord destination = toPush.toCoord().translate(pushdir);
 			if (destination.x < 0 || destination.y < 0 || width <= destination.x || height <= destination.y)

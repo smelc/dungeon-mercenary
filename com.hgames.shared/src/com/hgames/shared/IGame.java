@@ -1,13 +1,12 @@
 package com.hgames.shared;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import com.hgames.shared.Game.PlayerChangeLevelException;
 import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
-import com.hgames.shared.animations.IAnimation;
+import com.hgames.shared.animations.IAnimationsPerformer;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
@@ -140,12 +139,7 @@ public interface IGame<T> {
 	 */
 	public void setColorFilter(/* @Nullable */ ColorFilterKind cfk);
 
-	/**
-	 * Enqueues an animation for processing.
-	 * 
-	 * @param animation
-	 */
-	public void addAnimation(/* @Nullable */ IAnimation animation);
+	public IAnimationsPerformer getAnimationsPerformer();
 
 	public void requestRendering();
 
@@ -219,8 +213,6 @@ public interface IGame<T> {
 
 		protected final Scheduler scheduler;
 
-		protected final List<IAnimation> pendingAnimations = new ArrayList<IAnimation>();
-
 		/** Values in this map can be dead */
 		protected final Map<IAnimate, KillList> killLists = new HashMap<>();
 
@@ -254,12 +246,6 @@ public interface IGame<T> {
 		@Override
 		public final void putMapsForPlayers(boolean fow) {
 			putMapsForPlayers(fow, false);
-		}
-
-		@Override
-		public void addAnimation(/* @Nullable */ IAnimation animation) {
-			if (animation != null)
-				this.pendingAnimations.add(animation);
 		}
 
 		@Override

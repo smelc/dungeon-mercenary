@@ -291,7 +291,8 @@ public interface ILevelColors<C> {
 		/** The default: fully opaque strong grey */
 		public IColor inventoryMargin = new IColor.Impl(30, 30, 30);
 
-		public /* @Nullable */ IColor doorsFG;
+		/* Foreground of opened doors */
+		public /* @Nullable */ IColor doorsFG = new IColor.Impl(178, 153, 95); 
 
 		public List<IColor> closedDoorsBG;
 

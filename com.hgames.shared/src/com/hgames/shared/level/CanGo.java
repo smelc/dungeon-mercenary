@@ -118,7 +118,7 @@ class CanGo {
 			if (dash && !dest.equals(src) && !dest.isAdjacent(src)) {
 				final Coord last = dest.translate(dir.opposite());
 				animate.getAttributes().addTemporaryEffect(TemporaryEffectKind.DASH_COOLDOWN, -1);
-				game.addAnimation(
+				game.getAnimationsPerformer().enqueueAnimation(
 						new IAnimation.Beam(level, -1f, src, last, false, RunicKind.FORCE.getColor(), false));
 			}
 

@@ -70,7 +70,8 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 					inventory.replace(novel, novelnovel);
 				}
 				final Level<?> level = ae.getLevel();
-				game.addAnimation(new IAnimation.Nine(level, 1f, ae.toCoord(), runic.getColor(), false));
+				game.getAnimationsPerformer().enqueueAnimation(
+						new IAnimation.Nine(level, 1f, ae.toCoord(), runic.getColor(), false));
 
 				final Global global = game.getGlobal();
 
