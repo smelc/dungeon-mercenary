@@ -27,10 +27,16 @@ import com.hgames.gdx.panel.HPanel;
 import com.hgames.gdx.panel.HPanel.PanelKind;
 import com.hgames.gdx.panel.InGameMenu;
 import com.hgames.gdx.panel.InventoryPanel;
-import com.hgames.gdx.panel.ItemActionPanel;
 import com.hgames.gdx.panel.ResumeSaveQuitPanel;
 import com.hgames.gdx.panel.TightTextMenu;
 import com.hgames.gdx.panel.UnequipPanel;
+import com.hgames.gdx.panel.itempanel.ArmorItemPanel;
+import com.hgames.gdx.panel.itempanel.BombItemPanel;
+import com.hgames.gdx.panel.itempanel.IRunicItemPanel;
+import com.hgames.gdx.panel.itempanel.ItemPanel;
+import com.hgames.gdx.panel.itempanel.PotionItemPanel;
+import com.hgames.gdx.panel.itempanel.ShieldItemPanel;
+import com.hgames.gdx.panel.itempanel.WeaponItemPanel;
 import com.hgames.gdx.panel.textandchoices.DiveIntoTheDepthsQuestionPanel;
 import com.hgames.gdx.panel.textandchoices.YouCannotDiveIntoTheDepthsPanel;
 import com.hgames.shared.Global;
@@ -38,17 +44,23 @@ import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
+import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.achievements.AchievementsRecordingHandler;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.wall.Altar;
 import com.hgames.shared.gridelement.wall.Forge;
+import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithRunics;
+import com.hgames.shared.item.Potion;
+import com.hgames.shared.item.Shield;
 
 import squidpony.ColoredStringList;
 import squidpony.SquidTags;
@@ -200,25 +212,27 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		layoutInGameMenuAtMapTopWhat(inventoryPanel, true, true);
 	}
 
-	@Override
-	public void openItemActionPanel(IAnimate player, Item item, boolean leftOrRight) {
+	public void openItemActionPanel(IAnimate player, Item item, boolean inventoryPanelRoot) {
 		closeAnyMenu();
 
-		openMenuAtMapTopWhat(new ItemActionPanel(game, player, item), true, leftOrRight);
+		final ItemPanel<?, ?> panel = createItemPanel(player, item, inventoryPanelRoot);
+		openMenuAtMapTopWhat(panel, /* take focus */ true, /* right */ false);
 	}
 
 	@Override
-	public void openFirstRunicsMenu(IAnimate player, IRunic toPut) {
+	public void openFirstRunicsMenu(IAnimate player, IRunic toPut, boolean inventoryPanelRoot) {
 		closeAnyMenu();
 
-		layoutInGameMenuAtMapTopWhat(new AddRunicPanel(game, player, toPut), true, true);
+		layoutInGameMenuAtMapTopWhat(new AddRunicPanel(game, player, toPut, inventoryPanelRoot), true, true);
 	}
 
 	@Override
-	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut) {
+	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut,
+			boolean inventoryPanelRoot) {
 		closeAnyMenu();
 
-		layoutInGameMenuAtMapTopWhat(new ChooseBoostRunicDestinationPanel(game, player, item, toPut), true,
+		layoutInGameMenuAtMapTopWhat(
+				new ChooseBoostRunicDestinationPanel(game, player, item, toPut, inventoryPanelRoot), true,
 				true);
 	}
 
@@ -646,6 +660,27 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		/* The position set does not account for margins */
 		a.getScrollPane().setPosition(xpos, ypos);
 		a.getTextActor().setPosition(xpos, ypos);
+	}
+
+	private ItemPanel<? extends Item, ?> createItemPanel(IAnimate player, Item item,
+			boolean openInventoryPanelOnCancel) {
+		switch (item.getItemKind()) {
+		case ARMOR:
+			return new ArmorItemPanel(game, player, (IArmor) item, openInventoryPanelOnCancel);
+		case BOMB:
+			return new BombItemPanel(game, player, (Bomb) item, openInventoryPanelOnCancel);
+		case POTION:
+			return new PotionItemPanel(game, player, (Potion) item, openInventoryPanelOnCancel);
+		case RUNIC:
+			return new IRunicItemPanel(game, player, (IRunic) item, openInventoryPanelOnCancel);
+		case SHIELD:
+			return new ShieldItemPanel(game, player, (Shield) item, openInventoryPanelOnCancel);
+		case SPELL:
+			break;
+		case WEAPON:
+			return new WeaponItemPanel(game, player, (IWeapon) item, openInventoryPanelOnCancel);
+		}
+		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
 }

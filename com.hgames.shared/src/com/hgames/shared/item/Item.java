@@ -1,5 +1,6 @@
 package com.hgames.shared.item;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -29,15 +30,19 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 	public char toDraw();
 
 	/**
-	 * @return {@link #toDraw()} with its color.
-	 */
-	public <T> IColoredString<T> prettyDraw(HColorCenter<T> hcc);
-
-	/**
+	 * If this method returns {@code false}, so should
+	 * {@link #eligibleToReceiveRune(RunicKind)}.
+	 * 
 	 * @return Whether this item can receive runics. If yes, it MUST be an
 	 *         instance of {@link ItemWithRunics}.
 	 */
 	public boolean eligibleToReceiveRunics();
+
+	/**
+	 * @return Whether this item can receive {@code rk}. If yes, it MUST be an
+	 *         instance of {@link ItemWithRunics}.
+	 */
+	public boolean eligibleToReceiveRune(RunicKind rk);
 
 	/**
 	 * @param msg
@@ -62,7 +67,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 	 * @author smelC
 	 */
 	public static enum ItemKind {
-		ARMOR, BOMB, POTION, RUNIC, SHIELD, WEAPON;
+		ARMOR, BOMB, POTION, RUNIC, SHIELD, SPELL, WEAPON;
 	}
 
 	/**
@@ -80,12 +85,10 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 	}
 
 	/**
-	 * Actions for shields and weapons.
-	 * 
 	 * @author smelC
 	 */
 	public static enum WeaponOrShieldActionKind {
-		WIELD, UNEQUIP, DROP;
+		WIELD, UNEQUIP, DROP
 	}
 
 	/**
@@ -123,14 +126,6 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 		@Override
 		public RightPartKind getRightPartKind() {
 			return RightPartKind.ITEM;
-		}
-
-		@Override
-		public <T> IColoredString<T> prettyDraw(HColorCenter<T> hcc) {
-			final T c = hcc.getFGColor(this);
-			final IColoredString<T> result = new IColoredString.Impl<T>();
-			result.append(toDraw(), c);
-			return result;
 		}
 
 		public int getVanillaLevel() {
@@ -188,6 +183,9 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 	}
 
 	/**
+	 * Skeletal implementation of {@link ItemWithRunics} for items that can
+	 * always receive all runics.
+	 * 
 	 * @author smelC
 	 */
 	public static abstract class SkeletonWithRunics extends Skeleton implements ItemWithRunics {
@@ -219,6 +217,11 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 
 		@Override
 		public final boolean eligibleToReceiveRunics() {
+			return true;
+		}
+
+		@Override
+		public final boolean eligibleToReceiveRune(RunicKind rk) {
 			return true;
 		}
 
@@ -294,6 +297,116 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 	/**
 	 * @author smelC
 	 */
+	public static abstract class SkeletonWithBoostRunics implements ItemWithRunics {
+
+		protected final int boost;
+		protected final boolean cursed;
+
+		protected transient List<IRunic> runics;
+		protected transient IRunics runics_;
+
+		private static final long serialVersionUID = 3037802070608207866L;
+
+		protected SkeletonWithBoostRunics(int boost, boolean cursed) {
+			this.boost = boost;
+			this.cursed = cursed;
+		}
+
+		@Override
+		public final int getLevel(RunicKind rk) {
+			return rk == RunicKind.VANILLA ? boost : 0;
+		}
+
+		@Override
+		public final boolean isItem() {
+			return true;
+		}
+
+		@Override
+		public final boolean isTrap() {
+			return false;
+		}
+
+		@Override
+		public final AITKind getAITKind() {
+			return AITKind.ITEM;
+		}
+
+		@Override
+		public final int getVanillaLevel() {
+			return boost;
+		}
+
+		@Override
+		public final List<IRunic> getOrderedRunics(boolean includeVanilla) {
+			if (boost == 0)
+				return Collections.emptyList();
+			else {
+				if (runics == null)
+					runics = buildRunics();
+				return runics;
+			}
+		}
+
+		private List<IRunic> buildRunics() {
+			final List<IRunic> result = new ArrayList<IRunic>(1);
+			runics.add(new IRunic.Impl(boost, RunicKind.VANILLA));
+			return result;
+		}
+
+		@Override
+		public final IRunics getRunics() {
+			if (boost == 0)
+				return null;
+			if (runics_ == null) {
+				if (runics == null)
+					runics = buildRunics();
+				runics_ = new IRunics.Impl(runics);
+			}
+			return runics_;
+		}
+
+		@Override
+		public final boolean isCursed() {
+			return cursed;
+		}
+
+		@Override
+		public final int nbRunics() {
+			/* Because vanilla doesn't count */
+			return 0;
+		}
+
+		@Override
+		public int hashCode() {
+			final int prime = 31;
+			int result = 1;
+			result = prime * result + boost;
+			result = prime * result + (cursed ? 1231 : 1237);
+			return result;
+		}
+
+		@Override
+		public boolean equals(Object obj) {
+			if (this == obj)
+				return true;
+			if (obj == null)
+				return false;
+			if (getClass() != obj.getClass())
+				return false;
+			SkeletonWithBoostRunics other = (SkeletonWithBoostRunics) obj;
+			if (boost != other.boost)
+				return false;
+			if (cursed != other.cursed)
+				return false;
+			return true;
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
 	public static class Util {
 
 		/**
@@ -307,6 +420,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 				return ((IWeapon) i).nbRunics();
 			case SHIELD:
 				return ((Shield) i).nbRunics();
+			case SPELL:
 			case BOMB:
 			case POTION:
 				return 0;
@@ -332,6 +446,22 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 				return 0;
 		}
 
+		private static final ItemKind[] ITEM_KIND_ORDER;
+
+		static {
+			final ItemKind[] values = ItemKind.values();
+			ITEM_KIND_ORDER = new ItemKind[values.length];
+			int i = 0;
+			ITEM_KIND_ORDER[i++] = ItemKind.WEAPON;
+			ITEM_KIND_ORDER[i++] = ItemKind.ARMOR;
+			ITEM_KIND_ORDER[i++] = ItemKind.SHIELD;
+			ITEM_KIND_ORDER[i++] = ItemKind.SPELL;
+			ITEM_KIND_ORDER[i++] = ItemKind.RUNIC;
+			ITEM_KIND_ORDER[i++] = ItemKind.POTION;
+			ITEM_KIND_ORDER[i++] = ItemKind.BOMB;
+			assert !Utils.hasNull(ITEM_KIND_ORDER);
+		}
+
 		public static Comparator<Item> getComparator(final Inventory inventory) {
 			return new Comparator<Item>() {
 				@Override
@@ -341,80 +471,9 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 							return -1;
 					} else if (inventory.isInHand(o2))
 						return 1;
-
-					/* Ordering: WEAPON, ARMOR, SHIELD, RUNIC, POTION, BOMB */
-
-					final ItemKind lk = o1.getItemKind();
-					final ItemKind rk = o2.getItemKind();
-					switch (lk) {
-					case WEAPON:
-						return -1;
-					case ARMOR:
-						switch (rk) {
-						case WEAPON:
-							return 1;
-						case ARMOR:
-							return 0;
-						case SHIELD:
-						case RUNIC:
-						case POTION:
-						case BOMB:
-							return -1;
-						}
-						throw Utils.newUnmatchedISE(rk);
-					case SHIELD:
-						switch (rk) {
-						case WEAPON:
-						case ARMOR:
-							return -1;
-						case SHIELD:
-							return 0;
-						case RUNIC:
-						case POTION:
-						case BOMB:
-							return 1;
-						}
-						throw Utils.newUnmatchedISE(rk);
-					case RUNIC:
-						switch (rk) {
-						case WEAPON:
-						case ARMOR:
-						case SHIELD:
-							return -1;
-						case RUNIC:
-							return 0;
-						case POTION:
-						case BOMB:
-							return 1;
-						}
-						throw Utils.newUnmatchedISE(rk);
-					case POTION:
-						switch (rk) {
-						case WEAPON:
-						case ARMOR:
-						case SHIELD:
-						case RUNIC:
-							return -1;
-						case POTION:
-							return 0;
-						case BOMB:
-							return 1;
-						}
-						throw Utils.newUnmatchedISE(rk);
-					case BOMB:
-						switch (rk) {
-						case WEAPON:
-						case ARMOR:
-						case SHIELD:
-						case RUNIC:
-						case POTION:
-							return -1;
-						case BOMB:
-							return 0;
-						}
-						throw Utils.newUnmatchedISE(rk);
-					}
-					throw Utils.newUnmatchedISE(lk);
+					final int i1 = Utils.indexOf(ITEM_KIND_ORDER, o1.getItemKind(), true);
+					final int i2 = Utils.indexOf(ITEM_KIND_ORDER, o2.getItemKind(), true);
+					return Integer.compare(i1, i2);
 				}
 			};
 		}

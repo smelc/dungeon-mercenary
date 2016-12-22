@@ -59,9 +59,9 @@ class ContactSpecialAttackSolver<T> {
 			final int damages = cac.attacked.getHealth();
 			cac.attacked.kill();
 			cac.addKill(cac.attacked);
-			final HColorCenter<T> hcc = cac.game.getColorCenter();
+			final HColorCenter<T> hcc = cac.igame.getColorCenter();
 			final T redish = hcc.getMessagesRedish();
-			final Global global = cac.game.getGlobal();
+			final Global global = cac.igame.getGlobal();
 			final IMessages messages = global.messages;
 			cac.addInfo(messages.slitThroatOf(cac.attacker, cac.attacked), redish);
 			final int vampLevel = w.getLevel(RunicKind.VAMPIRISM);
@@ -85,7 +85,7 @@ class ContactSpecialAttackSolver<T> {
 			final Coord attackerCoord = cac.attacker.toCoord();
 			final Coord defenderCoord = cac.attacked.toCoord();
 			if (toPush != null && attackerCoord.isAdjacent(defenderCoord)) {
-				final IMessages messages = cac.game.getGlobal().messages;
+				final IMessages messages = cac.igame.getGlobal().messages;
 				final Direction pushDir = attackerCoord.toGoTo(defenderCoord);
 				/*
 				 * Iterate over pushed monsters backward, to push first the
@@ -96,7 +96,7 @@ class ContactSpecialAttackSolver<T> {
 				for (int i = nbp - 1; 0 <= i; i--) {
 					final IAnimate pushed = toPush.get(i);
 					final Coord pushedCoord = pushed.toCoord();
-					final boolean done = cac.level.move(cac.game, pushed,
+					final boolean done = cac.level.move(cac.igame, pushed,
 							pushedCoord.translate(pushDir).translate(pushDir));
 					if (!done)
 						/* An error message was written already */
@@ -107,7 +107,7 @@ class ContactSpecialAttackSolver<T> {
 				}
 				/* Special done correctly */
 				if (!animations.isEmpty())
-					cac.game.getAnimationsPerformer()
+					cac.igame.getAnimationsPerformer()
 							.enqueueAnimation(IAnimation.Sequence.create(cac.level, animations, false));
 				return true;
 			} else {

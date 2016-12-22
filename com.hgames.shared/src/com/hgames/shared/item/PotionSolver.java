@@ -181,13 +181,13 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 				}
 				boolean spellEffect = false;
 				final SpellBook spellBook = attrs.getSpellBook();
+				final boolean player = ae.isPlayer();
 				if (spellBook != null) {
 					for (SpellKind sk : SpellKind.values()) {
-						if (sk.isRemovedByNegationPotion())
+						if (sk.isRemovedByNegationPotion(player))
 							spellEffect |= spellBook.removeSpell(sk);
 					}
 				}
-				final boolean player = ae.isPlayer();
 				if (player && !tekEffect && !spellEffect)
 					game.writeInInfoPanel(messages.thePotionHasNoEffect(ae), null);
 				if (visibleByPlayers(ae)) {

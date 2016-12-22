@@ -167,6 +167,13 @@ public interface IWeapon extends Item, ItemWithRunics {
 	}
 
 	/**
+	 * @author smelC
+	 */
+	public static enum WeaponActionKind {
+		WIELD, UNEQUIP, DROP;
+	}
+
+	/**
 	 * The base class of implementations of {@link IWeapon}.
 	 * 
 	 * @author smelC

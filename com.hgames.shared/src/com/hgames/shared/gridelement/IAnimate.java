@@ -17,7 +17,6 @@ import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.SpellBook;
-import com.hgames.shared.attack.SpellBook.WizardLevel;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
@@ -126,6 +125,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 * @param h
 	 *            The new health
 	 */
+	// FIXME CH Replace by calls to IAttackerSolver.Skeleton.dealDamages
+	// FIXME CH Or by Game#solveKill or ISolver.Skeleton#addKill
 	public void setHealth(int h);
 
 	/**
@@ -311,10 +312,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 			int sum = 0;
 			int nb = 0;
 
-			final WizardLevel wl = attrs.spellBook.getLevel();
-
 			for (ISpell spell : attrs.spellBook.getSpells()) {
-				sum += (spell.getCastDistance(wl) / 2);
+				sum += (spell.getCastDistance(this) / 2);
 				nb++;
 			}
 
@@ -434,7 +433,13 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 		@Override
 		public void setHealth(int h) {
-			this.health = h;
+			if (h <= fullHealth)
+				this.health = h;
+			else {
+				Global.errLog(Tags.GAME, "Trying to set " + this + "'s health to " + h
+						+ ", but its full health is " + fullHealth + ", hence clamping it.");
+				this.health = fullHealth;
+			}
 		}
 
 		@Override

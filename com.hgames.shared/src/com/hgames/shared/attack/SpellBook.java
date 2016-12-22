@@ -6,78 +6,76 @@ import java.util.EnumMap;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell.SpellKind;
-import com.hgames.shared.color.IColor;
 import com.hgames.shared.monster.DragonColor;
 
 /**
- * A collection of spells, for some {@link WizardLevel}.
+ * A collection of spells.
  * 
  * @author smelC
  */
 public class SpellBook implements Serializable {
 
-	protected final WizardLevel level;
 	protected final EnumMap<SpellKind, ISpell> spells;
 
 	private static final long serialVersionUID = 5490659963990944428L;
 
-	public SpellBook(WizardLevel wl) {
-		this.level = wl;
+	public SpellBook() {
 		this.spells = new EnumMap<SpellKind, ISpell>(SpellKind.class);
 	}
 
 	public static SpellBook createGoblinNecromancerSpellBook() {
-		final SpellBook result = new SpellBook(WizardLevel.NOOB);
-		result.addSpell(new ISpell.Impl(SpellKind.RAISE_SKELETON));
+		final SpellBook result = new SpellBook();
+		result.addSpell(ISpell.Impl.createMonsterSpell(4, SpellKind.RAISE_SKELETON));
 		return result;
 	}
 
 	public static SpellBook createChaosFairySpellBook() {
-		final SpellBook result = new SpellBook(WizardLevel.NORMAL);
-		result.addSpell(new ISpell.Impl(SpellKind.HEALTH));
-		result.addSpell(new ISpell.Impl(SpellKind.PROTECTION));
-		result.addSpell(new ISpell.Impl(SpellKind.SLOWNESS));
-		result.addSpell(new ISpell.Impl(SpellKind.TELEPORTATION));
+		final SpellBook result = new SpellBook();
+		result.addSpell(ISpell.Impl.createMonsterSpell(4, SpellKind.HEALTH));
+		result.addSpell(ISpell.Impl.createMonsterSpell(4, SpellKind.PROTECTION));
+		result.addSpell(ISpell.Impl.createMonsterSpell(4, SpellKind.SLOWNESS));
+		result.addSpell(ISpell.Impl.createMonsterSpell(4, SpellKind.TELEPORTATION));
 		return result;
 	}
 
 	public static SpellBook createKoboldWizardSpellBook() {
-		final SpellBook result = new SpellBook(WizardLevel.NOOB);
-		result.addSpell(new ISpell.Impl(SpellKind.FIREBOLT));
-		result.addSpell(new ISpell.Impl(SpellKind.TELEPORTATION));
-		result.addSpell(new ISpell.Impl(SpellKind.SLOWNESS));
+		final SpellBook result = new SpellBook();
+		result.addSpell(ISpell.Impl.createMonsterSpell(4, SpellKind.FIREBOLT));
+		result.addSpell(ISpell.Impl.createMonsterSpell(4, SpellKind.TELEPORTATION));
+		result.addSpell(ISpell.Impl.createMonsterSpell(4, SpellKind.SLOWNESS));
 		return result;
 	}
 
 	public static SpellBook createOgreShamanSpellBook() {
-		final SpellBook result = new SpellBook(WizardLevel.NORMAL);
-		result.addSpell(new ISpell.Impl(SpellKind.SLOWNESS));
-		result.addSpell(new ISpell.Impl(SpellKind.HEALTH));
+		final SpellBook result = new SpellBook();
+		result.addSpell(ISpell.Impl.createMonsterSpell(4, SpellKind.SLOWNESS));
+		result.addSpell(ISpell.Impl.createMonsterSpell(4, SpellKind.HEALTH));
 		return result;
 	}
 
 	public static SpellBook createOrcSpellBook(boolean shamanOrWitch) {
-		final SpellBook result = new SpellBook(WizardLevel.NORMAL);
-		result.addSpell(new ISpell.Impl(SpellKind.BLOOD_LUST));
+		final SpellBook result = new SpellBook();
+		result.addSpell(ISpell.Impl.createMonsterSpell(4, SpellKind.BLOOD_LUST));
 		if (!shamanOrWitch)
 			/* Witches have an additonal spell */
-			result.addSpell(new ISpell.Impl(SpellKind.PROTECTION));
+			result.addSpell(ISpell.Impl.createMonsterSpell(4, SpellKind.PROTECTION));
 		return result;
 	}
 
 	public static SpellBook createDragonSpellBook(DragonColor color, boolean baby) {
-		final SpellBook result = new SpellBook(baby ? WizardLevel.NORMAL : WizardLevel.MASTER);
-		result.addSpell(new ISpell.Impl(SpellKind.DRAGON_BREATH));
+		final SpellBook result = new SpellBook();
+		final int level = baby ? 0 : 4;
+		result.addSpell(ISpell.Impl.createMonsterSpell(level, SpellKind.DRAGON_BREATH));
 		if (!baby) {
 			switch (color) {
 			case BLUE:
-				result.addSpell(new ISpell.Impl(SpellKind.TELEPORTATION));
+				result.addSpell(ISpell.Impl.createMonsterSpell(level, SpellKind.TELEPORTATION));
 				break;
 			case GREEN:
 				break;
 			case RED:
 			case BLACK:
-				result.addSpell(new ISpell.Impl(SpellKind.FIREBOLT));
+				result.addSpell(ISpell.Impl.createMonsterSpell(level, SpellKind.FIREBOLT));
 				break;
 			case GOLD:
 				/* Take all spells of other dragons */
@@ -87,7 +85,7 @@ public class SpellBook implements Serializable {
 						continue;
 					result.addSpells(createDragonSpellBook(other, baby).getSpells());
 				}
-				result.addSpell(new ISpell.Impl(SpellKind.SLOWNESS));
+				result.addSpell(ISpell.Impl.createMonsterSpell(level, SpellKind.SLOWNESS));
 			}
 		}
 		return result;
@@ -95,10 +93,6 @@ public class SpellBook implements Serializable {
 
 	public/* @Nullable */ISpell getSpell(SpellKind sk) {
 		return spells.get(sk);
-	}
-
-	public WizardLevel getLevel() {
-		return level;
 	}
 
 	public Collection<ISpell> getSpells() {
@@ -157,13 +151,13 @@ public class SpellBook implements Serializable {
 
 	@Override
 	public String toString() {
-		return spells.toString() + " level:" + level.toString();
+		return spells.toString();
 	}
 
 	/**
 	 * @author smelC
 	 */
-	public static enum WizardLevel {
+	public static enum WizardLevelBlah {
 		NOOB, NORMAL, MASTER;
 
 		public int getCooldownModifier() {
@@ -209,20 +203,6 @@ public class SpellBook implements Serializable {
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public IColor toOffensiveColor() {
-			switch (this) {
-			case MASTER:
-				/* Red */
-				return new IColor.Impl(238, 25, 60);
-			case NORMAL:
-				/* Orange */
-				return new IColor.Impl(238, 126, 25);
-			case NOOB:
-				/* Yellow */
-				return new IColor.Impl(238, 213, 25);
-			}
-			throw Utils.newUnmatchedISE(this);
-		}
 	}
 
 }

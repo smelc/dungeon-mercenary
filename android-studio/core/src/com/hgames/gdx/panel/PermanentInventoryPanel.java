@@ -461,6 +461,10 @@ public class PermanentInventoryPanel extends Actor {
 			}
 			return true;
 		}
+		case SPELL : {
+			// FIXME CH
+			return true;
+		}
 		case WEAPON: {
 			final IWeapon[] weapons = inventory.getWeapons();
 			final ItemWithRunics firstHand = inventory.getFirstHand();
@@ -601,6 +605,7 @@ public class PermanentInventoryPanel extends Actor {
 			return ((IRunic) phantom).getRunicKind() == ((IRunic) i).getRunicKind();
 		case ARMOR:
 		case SHIELD:
+		case SPELL:
 		case WEAPON:
 			return i == phantom;
 		}
@@ -770,6 +775,7 @@ public class PermanentInventoryPanel extends Actor {
 			case ARMOR:
 			case SHIELD:
 			case WEAPON:
+			case SPELL:
 				return item.equals(other);
 			case BOMB: {
 				final Bomb here = (Bomb) item;

@@ -1,0 +1,144 @@
+package com.hgames.gdx.panel.itempanel;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.badlogic.gdx.graphics.Color;
+import com.hgames.gdx.GDXGame;
+import com.hgames.gdx.MenusManager;
+import com.hgames.gdx.panel.DescriptionPanel;
+import com.hgames.gdx.panel.StuffPanel;
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
+import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.color.IColor;
+import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.item.Item;
+import com.hgames.shared.messages.IMessages;
+
+import squidpony.panel.IColoredString;
+
+/**
+ * @author smelC
+ */
+public abstract class ItemPanel<T extends Item, U extends Enum<?>> extends StuffPanel {
+
+	protected final IAnimate player;
+	protected final T item;
+	/** This array may be a subset of U.values() */
+	protected final U[] actions;
+	protected final boolean reopenInventoryAtCancel;
+
+	protected ItemPanel(GDXGame game, IAnimate player, T item, U[] actions, boolean reopenInventoryAtCancel) {
+		super(game, null);
+
+		this.player = player;
+		this.item = item;
+		this.actions = actions;
+		this.reopenInventoryAtCancel = reopenInventoryAtCancel;
+
+		setButtons(computeButtonsText());
+	}
+
+	protected final List<IColoredString<Color>> computeButtonsText() {
+		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(4);
+
+		final IMessages msgs = game.getGlobal().messages;
+
+		/* Header */
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		result.add(hcc.translate(item.presentInInventory(hcc, msgs)));
+
+		for (U action : actions)
+			result.add(hcc.translate(buttonText(msgs, action)));
+
+		result.add(IColoredString.Impl.<Color> create(msgs.description(), null));
+		result.add(IColoredString.Impl.<Color> create(msgs.cancel(), null));
+
+		return result;
+	}
+
+	protected IColoredString<IColor> buttonText(IMessages msgs, U u) {
+		return IColoredString.Impl.create(buttonString(msgs, u), null);
+	}
+
+	protected abstract String buttonString(IMessages msgs, U u);
+
+	@Override
+	protected final int getDefaultFocusIndex(List<IColoredString<Color>> text) {
+		assert !text.isEmpty();
+		/* Skip header */
+		return text.isEmpty() ? -1 : 1;
+	}
+
+	@Override
+	protected final void selectedButton(int i) {
+		Global.infoLog(Tags.MENUS, "Selected button: " + buttons.get(i) + " (" + i + ")");
+		try {
+			final int tsz = buttons.size();
+			if (i == 0) {
+				/* Selected the item's description O_o */
+				Global.errLog(Tags.MENUS,
+						"Unexpected button index in " + getClass().getSimpleName() + ": " + i);
+				return;
+			} else if (i == tsz - 2) {
+				/* The description button */
+				final IMessages msgs = game.getGlobal().messages;
+				final List<IColoredString<IColor>> desc = msgs.getDescriptions().describe(player, item);
+				if (desc.isEmpty()) {
+					desc.add(IColoredString.Impl.<IColor> create("", null));
+					desc.add(IColoredString.Impl.<IColor> create("Sorry this item has no description yet :-(",
+							null));
+					desc.add(IColoredString.Impl.<IColor> create("", null));
+				}
+				DescriptionPanel.open(game, new DescriptionPanel(desc, game) {
+					@Override
+					protected void atClosing() {
+						/* Reopen item action dialog */
+						final MenusManager mm = game.getMenusManager();
+						mm.openItemActionPanel(player, item, reopenInventoryAtCancel);
+					}
+				});
+			} else if (i == tsz - 1) {
+				/* The cancel button */
+				cancel();
+			} else {
+				/* -1 to hide the header */
+				final int actionIndex = i - 1;
+				if (actionIndex < 0 || actions.length <= actionIndex) {
+					Global.errLog(Tags.MENUS,
+							"Unexpected action index in " + getClass().getSimpleName() + ": " + actionIndex);
+				} else
+					selectedButton(actions[actionIndex]);
+			}
+		} finally {
+			game.requestRendering();
+		}
+	}
+
+	protected abstract void selectedButton(U u);
+
+	protected abstract ItemPanel<T, U> recreate();
+
+	protected void openUnequidCursedDialog() {
+		final List<IColoredString<IColor>> text = new ArrayList<>(1);
+		text.add(IColoredString.Impl
+				.<IColor> create(game.getGlobal().messages.youCannotUnequipNorDrop(item, true), null));
+		DescriptionPanel.openWarning(game, new DescriptionPanel(text, game) {
+			@Override
+			protected void atClosing() {
+				final ItemPanel<T, U> fresh = ItemPanel.this.recreate();
+				game.getMenusManager().openMenuAtMapTopWhat(fresh, true, false);
+			}
+		});
+	}
+
+	@Override
+	protected final void cancel() {
+		final MenusManager mm = game.getMenusManager();
+		mm.closeAnyMenu();
+		if (reopenInventoryAtCancel)
+			mm.openInventory(player);
+	}
+
+}

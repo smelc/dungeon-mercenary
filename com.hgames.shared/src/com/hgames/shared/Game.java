@@ -514,94 +514,106 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			writeInInfoPanel(info);
 
 		/* Stuff not done by solvers */
-		for (IAnimate killed : ias.getKills()) {
-			level.remove(killed, true, null, false);
-
-			if (killed.isPlayer())
-				extras.setKiller(killed, attacker);
-
-			Boolean attackerIsPlayer = null;
-
-			switch (attacker.getAttackerKind()) {
-			case ANIMATE_ELEMENT:
-				attackerIsPlayer = ((IAnimate) attacker).isPlayer();
-				break;
-			case BARREL:
-				getAchievementsCenter().recordAchievement(Achievement.ITS_A_TRAP);
-				//$FALL-THROUGH$
-			case BOMB:
-				/* Because only the player can plant bombs for now */
-				attackerIsPlayer = true;
-				break;
-			case POISON:
-				Global.log(Tags.GAME, "Unexpected state: seeing a POISON attacker when resolving an "
-						+ ias.getClass().getSimpleName(), true);
-				attackerIsPlayer = false;
-				break;
-			}
-
-			assert attackerIsPlayer != null;
-
-			if (attackerIsPlayer) {
-				/* Contribute to kill list */
-				/* Giving 'false': what if you just died ? */
-				final IAnimate player = getPlayers(false).get(0);
-				KillList kl = killLists.get(player);
-				if (kl == null) {
-					kl = new KillList();
-					killLists.put(player, kl);
-					/* The first kill */
-					writeInInfoPanel(global.messages.firstKill(), colorCenter.getMessagesRedish());
-				}
-				final MKind killedKind = killed.getMonsterKind();
-
-				kl.add(killedKind);
-
-				/* Killing a monster contributes a point */
-				extras.incrementScore(1);
-
-				final Achievement achievement = Achievement.ofKill(killedKind);
-				if (achievement != null)
-					getAchievementsCenter().recordAchievement(achievement);
-			}
-		}
+		for (IAnimate killed : ias.getKills())
+			solveKill(attacker, killed);
 
 		final List<Spatter> spatters = ias.getSpatter();
 		final int size = spatters.size();
-		for (int i = 0; i < size; ++i) {
-			final Spatter spatter = spatters.get(i);
-			final int q = spatter.quantity;
-			if (q == 0)
-				continue;
-			Direction d = spatter.d;
-			if (d == null)
-				d = global.detailRNG.getRandomElement(Direction.values());
-			final Coord base = spatter.where;
-			for (int j = 0; j < q; j++) {
-				Direction fly = null;
-				switch (global.detailRNG.nextInt(3)) {
-				case 0:
-					fly = d;
-					break;
-				case 1:
-					fly = d.clockwise();
-					break;
-				case 2:
-					fly = d.counterClockwise();
-					break;
-				}
-				if (fly == null) {
-					/* Should not happen */
-					assert false;
-					continue;
-				}
-				final Coord c = base.translate(fly);
-				level.grid.increaseBloodSpatter(level.depth, c.x, c.y);
-			}
-		}
+		for (int i = 0; i < size; ++i)
+			solveSpatter(level, spatters.get(i));
 
 		if (putMaps)
 			putMapsForPlayers(true);
+	}
+
+	public void solveKill(IAttacker attacker, IAnimate killed) {
+		{
+			final Level<?> kl = killed.getLevel();
+			kl.remove(killed, true, null, false);
+		}
+
+		if (killed.isPlayer())
+			extras.setKiller(killed, attacker);
+
+		Boolean attackerIsPlayer = null;
+
+		switch (attacker.getAttackerKind()) {
+		case ANIMATE_ELEMENT:
+			attackerIsPlayer = ((IAnimate) attacker).isPlayer();
+			break;
+		case BARREL:
+			getAchievementsCenter().recordAchievement(Achievement.ITS_A_TRAP);
+			//$FALL-THROUGH$
+		case BOMB:
+			/* Because only the player can plant bombs for now */
+			attackerIsPlayer = true;
+			break;
+		case POISON:
+			Global.errLog(Tags.GAME, "Unexpected state: seeing a " + attacker.getAttackerKind() + " "
+					+ IAttacker.class.getSimpleName());
+			attackerIsPlayer = false;
+			break;
+		}
+
+		assert attackerIsPlayer != null;
+
+		if (attackerIsPlayer) {
+			/* Contribute to kill list */
+			/* Giving 'false': what if you just died ? */
+			final IAnimate player = getPlayers(false).get(0);
+			KillList kl = killLists.get(player);
+			if (kl == null) {
+				kl = new KillList();
+				killLists.put(player, kl);
+				/* The first kill */
+				writeInInfoPanel(global.messages.firstKill(), colorCenter.getMessagesRedish());
+			}
+			final MKind killedKind = killed.getMonsterKind();
+
+			kl.add(killedKind);
+
+			/* Killing a monster contributes a point */
+			extras.incrementScore(1);
+
+			final Achievement achievement = Achievement.ofKill(killedKind);
+			if (achievement != null)
+				getAchievementsCenter().recordAchievement(achievement);
+		}
+	}
+
+	public void solveSpatter(Level<?> level, Spatter spatter) {
+		if (level == null)
+			/* Cannot do */
+			return;
+
+		final int q = spatter.quantity;
+		if (q == 0)
+			return;
+		Direction d = spatter.d;
+		if (d == null)
+			d = global.detailRNG.getRandomElement(Direction.values());
+		final Coord base = spatter.where;
+		for (int j = 0; j < q; j++) {
+			Direction fly = null;
+			switch (global.detailRNG.nextInt(3)) {
+			case 0:
+				fly = d;
+				break;
+			case 1:
+				fly = d.clockwise();
+				break;
+			case 2:
+				fly = d.counterClockwise();
+				break;
+			}
+			if (fly == null) {
+				/* Should not happen */
+				assert false;
+				continue;
+			}
+			final Coord c = base.translate(fly);
+			level.grid.increaseBloodSpatter(level.depth, c.x, c.y);
+		}
 	}
 
 	/**

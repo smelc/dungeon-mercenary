@@ -71,6 +71,13 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 	/**
 	 * @author smelC
 	 */
+	public static enum ShieldActionKind {
+		WIELD, UNEQUIP, DROP;
+	}
+
+	/**
+	 * @author smelC
+	 */
 	public static class Impl extends Item.SkeletonWithRunics implements Shield {
 
 		protected final ShieldKind shieldKind;

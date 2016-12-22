@@ -33,20 +33,13 @@ public interface IGameMenusManager {
 
 	/**
 	 * @param player
-	 * @param item
-	 * @param leftOrRight
-	 *            Whether to layout the panel at the left or the right of the
-	 *            map.
-	 */
-	public void openItemActionPanel(IAnimate player, Item item, boolean leftOrRight);
-
-	/**
-	 * @param player
 	 *            The playing that took {@code toPut}.
 	 * @param toPut
 	 *            The runic to put.
+	 * @param inventoryPanelRoot
+	 *            Whether this panel is being opened from the inventory panel
 	 */
-	public void openFirstRunicsMenu(IAnimate player, IRunic toPut);
+	public void openFirstRunicsMenu(IAnimate player, IRunic toPut, boolean inventoryPanelRoot);
 
 	/**
 	 * @param player
@@ -56,7 +49,8 @@ public interface IGameMenusManager {
 	 * @param toPut
 	 *            The runic to put.
 	 */
-	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut);
+	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut,
+			boolean inventoryPanelRoot);
 
 	/**
 	 * @param d

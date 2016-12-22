@@ -3,6 +3,7 @@ package com.hgames.shared.messages.german;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.MudColors;
 import com.hgames.shared.gridelement.IAnimate;
@@ -451,9 +452,10 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case BOMB:
 			case POTION:
 			case RUNIC:
+			case SPELL:
 				/*
 				 * Should not happen, because runics cannot make it to the
-				 * inventory and potions/bombs cannot be equipped
+				 * inventory and potions/bombs/spells cannot be equipped
 				 */
 				return EMPTY_STRING;
 			case WEAPON:
@@ -474,11 +476,10 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				builder.append(" ab");
 				return builder.toString();
 			case BOMB:
-				return "You're not supposed to unequip a bomb. This is a bug.";
 			case POTION:
-				return "You're not supposed to unequip a potion. This is a bug.";
+			case SPELL:
 			case RUNIC:
-				return "You're not supposed to unequip a runic. This is a bug.";
+				return "You're not supposed to unequip a " + item.getItemKind() + ". This is a bug.";
 			case WEAPON:
 				final IWeapon w = (IWeapon) item;
 				final WeaponKind wk = w.getWeaponKind();
@@ -1192,59 +1193,6 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String fooIsUnaffectedByBlah(final IAnimate ae, final RunicKind rk, final Item item,
-			final IAnimate dealer) {
-		// TODO
-		final StringBuilder result = new StringBuilder();
-		if (ae.isPlayer()) {
-			result.append("You are unaffected by the ");
-			final MKind monster = dealer.getMonsterKind();
-			result.append(presentMonsterKind(monster));
-			result.append("'s ");
-		} else {
-			final MKind monster = ae.getMonsterKind();
-			result.append("The ");
-			result.append(presentMonsterKind(monster));
-			result.append(" isn't affected by your ");
-		}
-		switch (item.getItemKind()) {
-			case ARMOR:
-			case BOMB:
-			case POTION:
-			case RUNIC:
-			case SHIELD:
-				Global.errLog(Tags.INFOS, getClass().getSimpleName()
-						+ ".fooIsUnaffectedByBlah: Not expecting this item kind: " + item.getItemKind());
-				//$FALL-THROUGH$
-			case WEAPON:
-				result.append(getSimpleNounPhrase(item));
-				break;
-		}
-		result.append(" of ");
-		switch (rk) {
-			case VANILLA:
-				Global.errLog(Tags.INFOS,
-						getClass().getSimpleName() + ".fooIsUnaffectedByBlah: Not expecting a boost runic");
-				//$FALL-THROUGH$
-			case FORCE:
-			case LIGHTNING:
-			case PARALYSIS:
-			case POISON:
-			case QUIETUS:
-			case VAMPIRISM:
-				result.append(presentRunicKind(rk));
-				break;
-			// case TROLL_SLAYING:
-			case UNDEAD_SLAYING:
-			case ORC_N_GOBS_N_TROLLS_SLAYING:
-		    case DRAGON_SLAYING:
-				result.append("slaying");
-				break;
-		}
-		return result.toString();
-	}
-
-	@Override
 	public String theFooDiesOfPoisoning(final IAnimate ae) {
 		if (ae.isPlayer()) {
 			return "Du stirbst an Vergiftung…";
@@ -1608,25 +1556,6 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(tek);
 	}
 
-	@SuppressWarnings("unused")
-	private final String presentItemUsingType(final Item ik) {
-		switch (ik.getItemKind()) {
-			case BOMB:
-				return presentBombKind(((Bomb) ik).getBombKind());
-			case RUNIC:
-				return presentRunicKind(((IRunic) ik).getRunicKind());
-			case ARMOR:
-				return presentArmorKind(((IArmor) ik).getArmorKind());
-			case POTION:
-				return presentPotionKind(((Potion) ik).getPotionKind());
-			case WEAPON:
-				return presentWeaponKind(((IWeapon) ik).getWeaponKind());
-			case SHIELD:
-				return presentShieldKind(((Shield) ik).getShieldKind());
-		}
-		throw Utils.newUnmatchedISE(ik.getItemKind());
-	}
-
 	private static final String presentWeaponKind(final IWeapon.WeaponKind wkind) {
 		switch (wkind) {
 			case AXE:
@@ -1789,7 +1718,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String presentWeaponOrShieldActionKind(final WeaponOrShieldActionKind wak) {
+	public String presentWeaponOrShieldActionKind(final WeaponOrShieldActionKind wak, boolean weaponOrShield) {
+		// TODO Handle addition of parameter 'weaponOrShield'
 		switch (wak) {
 			case DROP:
 				return "Fallen lassen";
@@ -1826,6 +1756,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Rune";
 			case SHIELD:
 				return "Schild";
+			case SPELL:
+				return "Spell"; // FIXME CH
 			case ARMOR:
 				return "Rüstung";
 			case POTION:
@@ -1847,6 +1779,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Runen";
 			case SHIELD:
 				return "Schilder";
+			case SPELL:
+				return "Spell"; // TODO
 			case ARMOR:
 				return "Rüstungen";
 			case POTION:
@@ -1941,6 +1875,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return presentShieldKind(((Shield) item).getShieldKind());
 			case WEAPON:
 				return presentWeaponKind(((IWeapon) item).getWeaponKind());
+			case SPELL:
+				// TODO
+				return ((ISpell) item).getSpellKind().toString().toLowerCase() + " spell";
 			case POTION:
 				final Potion p = (Potion) item;
 				return fullPotionName(p.getPotionKind(), p.getQuantity());
@@ -2015,6 +1952,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return Gender.MALE;
 			case RUNIC:
 				return Gender.FEMALE;
+			case SPELL:
+				// TODO CH
+				return Gender.MALE;
 			case SHIELD:
 				return getGender(((Shield) item).getShieldKind());
 			case WEAPON:
@@ -2034,6 +1974,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case RUNIC:
 				return Gender.FEMALE;
 			case SHIELD:
+				return Gender.MALE;
+			case SPELL:
+				// TODO CH
 				return Gender.MALE;
 			case WEAPON:
 				return Gender.FEMALE;

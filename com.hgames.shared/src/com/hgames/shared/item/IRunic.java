@@ -5,6 +5,7 @@ import java.util.EnumMap;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IFGColorProvider;
@@ -87,7 +88,7 @@ public interface IRunic extends Item {
 			case DRAGON_SLAYING:
 				return SlayingKind.DRAGON;
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
-				return SlayingKind.ORC_N_GOBS;
+				return SlayingKind.ORC_N_GOBS_N_TROLLS;
 			case UNDEAD_SLAYING:
 				return SlayingKind.UNDEAD;
 			case FORCE:
@@ -100,6 +101,71 @@ public interface IRunic extends Item {
 				throw new IllegalStateException(this + " isn't a runic of slaying");
 			}
 			throw Utils.newUnmatchedISE(this);
+		}
+
+		/**
+		 * @return The corresponding spell kind, or null if it's a boost rune.
+		 */
+		public /* @Nullable */ SpellKind toSpellKind() {
+			switch (this) {
+			case DRAGON_SLAYING:
+				return SpellKind.DRAGON_SLAYING;
+			case FORCE:
+				return SpellKind.FORCE;
+			case LIGHTNING:
+				return SpellKind.LIGHTNING;
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+				return SpellKind.ORC_N_GOBS_N_TROLLS_SLAYING;
+			case PARALYSIS:
+				return SpellKind.PARALYSIS;
+			case POISON:
+				return SpellKind.POISON;
+			case QUIETUS:
+				return SpellKind.QUIETUS;
+			case UNDEAD_SLAYING:
+				return SpellKind.UNDEAD_SLAYING;
+			case VAMPIRISM:
+				return SpellKind.VAMPIRISM;
+			case VANILLA:
+				return null;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		/**
+		 * @return The runic kind corresponding to {@code sk}, or null if none.
+		 */
+		public static /* @Nullable */ RunicKind ofSpellKind(SpellKind sk) {
+			switch (sk) {
+			case DRAGON_SLAYING:
+				return RunicKind.DRAGON_SLAYING;
+			case FORCE:
+				return RunicKind.FORCE;
+			case LIGHTNING:
+				return RunicKind.LIGHTNING;
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+				return RunicKind.ORC_N_GOBS_N_TROLLS_SLAYING;
+			case PARALYSIS:
+				return RunicKind.PARALYSIS;
+			case POISON:
+				return RunicKind.POISON;
+			case QUIETUS:
+				return RunicKind.QUIETUS;
+			case UNDEAD_SLAYING:
+				return RunicKind.UNDEAD_SLAYING;
+			case VAMPIRISM:
+				return RunicKind.VAMPIRISM;
+			case BLOOD_LUST:
+			case DRAGON_BREATH:
+			case FIREBOLT:
+			case HEALTH:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+				return null;
+			}
+			throw Utils.newUnmatchedISE(sk);
 		}
 
 		public boolean isSlaying() {
@@ -125,7 +191,7 @@ public interface IRunic extends Item {
 	 * @author smelC
 	 */
 	public static enum SlayingKind {
-		DRAGON, ORC_N_GOBS, UNDEAD;
+		DRAGON, ORC_N_GOBS_N_TROLLS, UNDEAD;
 	}
 
 	/**
@@ -188,6 +254,7 @@ public interface IRunic extends Item {
 		 * @return The probability that {@code rk} triggers
 		 */
 		public static int probability(RunicKind rk, int level) {
+			// FIXME CH AUgment proba of lightning ?
 			int base = arithmeticProbability(level);
 			switch (rk) {
 			case DRAGON_SLAYING:
@@ -196,7 +263,6 @@ public interface IRunic extends Item {
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case PARALYSIS:
 			case POISON:
-				// case TROLL_SLAYING:
 			case UNDEAD_SLAYING:
 			case VAMPIRISM:
 				return base;
@@ -277,6 +343,11 @@ public interface IRunic extends Item {
 
 		@Override
 		public final boolean eligibleToReceiveRunics() {
+			return false;
+		}
+
+		@Override
+		public final boolean eligibleToReceiveRune(RunicKind rk) {
 			return false;
 		}
 

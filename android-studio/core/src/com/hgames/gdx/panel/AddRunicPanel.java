@@ -28,6 +28,7 @@ import squidpony.panel.IColoredString;
 public class AddRunicPanel extends AbstractAddRunicPanel {
 
 	protected final List<ItemWithRunics> applicable;
+	protected final boolean inventoryPanelRoot;
 
 	/**
 	 * @param game
@@ -35,10 +36,11 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 	 *            The player picking up {@code toPut}.
 	 * @param toPut
 	 */
-	public AddRunicPanel(GDXGame game, IAnimate player, IRunic toPut) {
+	public AddRunicPanel(GDXGame game, IAnimate player, IRunic toPut, boolean inventoryPanelRoot) {
 		super(game, player, toPut);
 
-		this.applicable = player.getInventory().getEligibleToRunicsItems();
+		this.applicable = player.getInventory().getItemsEligibleToRune(toPut.getRunicKind());
+		this.inventoryPanelRoot = inventoryPanelRoot;
 
 		final HColorCenter<Color> cc = game.getColorCenter();
 
@@ -105,7 +107,7 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 				game.requestRendering();
 				/* Effectively close this panel */
 				game.render(Gdx.app.getGraphics().getDeltaTime());
-				mm.openSecondRunicsMenu(player, item, toPut);
+				mm.openSecondRunicsMenu(player, item, toPut, inventoryPanelRoot);
 			}
 			/* else: animation got registered before, nothing more to do */
 		}
@@ -120,7 +122,7 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 
 	@Override
 	protected void cancel() {
-		game.getMenusManager().openMenuAtMapTopWhat(new ItemActionPanel(game, player, toPut), true, false);
+		game.getMenusManager().openItemActionPanel(player, toPut, inventoryPanelRoot);
 	}
 
 	protected boolean needToOpenChooseBoostRunicDestinationPanel(Item item) {

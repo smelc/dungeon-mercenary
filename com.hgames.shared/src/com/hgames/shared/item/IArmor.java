@@ -105,8 +105,20 @@ public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 	/**
 	 * @author smelC
 	 */
-	public static enum ArmorActionKind {
+	public static enum ArmorActionKind implements CurseAffectedAction {
 		EQUIP, UNEQUIP, DROP;
+
+		@Override
+		public boolean forbiddenWhenCursed() {
+			switch (this) {
+			case DROP:
+			case UNEQUIP:
+				return true;
+			case EQUIP:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 
 	/**

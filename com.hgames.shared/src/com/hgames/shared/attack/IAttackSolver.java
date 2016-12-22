@@ -401,6 +401,7 @@ public interface IAttackSolver<T> {
 			switch (iwr.getIWRKind()) {
 			case ARMOR:
 			case SHIELD:
+			case SPELL:
 				return false;
 			case WEAPON:
 				final IWeapon w = (IWeapon) iwr;

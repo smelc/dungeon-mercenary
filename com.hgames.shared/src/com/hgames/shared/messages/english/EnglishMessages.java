@@ -9,6 +9,10 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.achievements.Achievement.AchievementDifficulty;
 import com.hgames.shared.attack.IAttacker;
+import com.hgames.shared.attack.ISpell;
+import com.hgames.shared.attack.ISpell.BeamSpellKind;
+import com.hgames.shared.attack.ISpell.SpellActionKind;
+import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.MudColors;
@@ -51,6 +55,7 @@ import com.hgames.shared.messages.IHelp;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.messages.ISuggestions;
 import com.hgames.shared.messages.Language;
+import com.hgames.shared.messages.MessagesSkeleton;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
 
@@ -61,7 +66,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public class EnglishMessages implements IMessages {
+public class EnglishMessages extends MessagesSkeleton {
 
 	private static final String[] bumpedIntoWall = { "The stone is cold.", "This wall looks thick." };
 
@@ -1006,6 +1011,7 @@ public class EnglishMessages implements IMessages {
 		case BOMB:
 		case POTION:
 		case RUNIC:
+		case SPELL:
 			/*
 			 * Should not happen, because runics, potions, and bombs cannot be
 			 * equipped
@@ -1026,11 +1032,10 @@ public class EnglishMessages implements IMessages {
 		case SHIELD:
 			return "You remove the " + getSimpleNounPhrase(item) + ".";
 		case BOMB:
-			return "You're not supposed to unequip a bomb. This is a bug.";
 		case POTION:
-			return "You're not supposed to unequip a potion. This is a bug.";
 		case RUNIC:
-			return "You're not supposed to unequip a runic. This is a bug.";
+		case SPELL:
+			return "You're not supposed to unequip a " + item.getItemKind() + ". This is a bug.";
 		case WEAPON:
 			final IWeapon w = (IWeapon) item;
 			final WeaponKind wk = w.getWeaponKind();
@@ -1099,6 +1104,10 @@ public class EnglishMessages implements IMessages {
 		case POTION:
 			result = "You can neither unequip nor drop the potion of "
 					+ en_presentPotionKind(((Potion) item).getPotionKind());
+			break;
+		case SPELL:
+			result = "You can neither unequip nor drop this "
+					+ en_presentSpellKind(((ISpell) item).getSpellKind()) + " spell";
 			break;
 		case ARMOR:
 		case SHIELD:
@@ -1276,8 +1285,138 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String yourSkinBurnsAsYourHitByAFirebolt() {
-		return "Your skin burns as you are hit by a firebolt!";
+	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate a, boolean firebolt) {
+		final StringBuilder result = new StringBuilder();
+		if (a.isPlayer())
+			result.append("Your skin");
+		else {
+			result.append("The ");
+			result.append(presentMonsterKind(a.getMonsterKind()));
+			result.append("'s skin");
+		}
+		result.append(" burns as ");
+		if (a.isPlayer())
+			result.append("you're hit");
+		else {
+			switch (getGender(a.getMonsterKind())) {
+			case FEMALE:
+				result.append("she");
+				break;
+			case MALE:
+				result.append("he");
+				break;
+			case NEUTRAL:
+				result.append("it");
+				break;
+			}
+			result.append(" is hit");
+		}
+		result.append(" by the ");
+		result.append(firebolt ? "firebolt" : "projectile");
+		return result.toString();
+	}
+
+	@Override
+	public String theFooIsUnaffectedByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster) {
+		final StringBuilder result = new StringBuilder();
+		final boolean hitIsPlayer = hit.isPlayer();
+		if (hitIsPlayer)
+			result.append("You aren't");
+		else
+			result.append("The " + presentMonsterKind(hit.getMonsterKind()) + " isn't");
+		result.append(" affected by the ");
+		switch (bsk) {
+		case FORCE:
+			result.append("force");
+			break;
+		case LIGHTNING:
+			result.append("lightning");
+			break;
+		case PARALYSIS:
+			result.append("paralysing");
+			break;
+		case POISON:
+			result.append("poisonous");
+			break;
+		case QUIETUS:
+			result.append("quietus");
+			break;
+		case SLOWNESS:
+			result.append("slowing");
+			break;
+		case VAMPIRISM:
+			break;
+		}
+		result.append(" beam ");
+		if (caster.isPlayer())
+			result.append(" fired by the other player");
+		else
+			result.append(" fired by the " + presentMonsterKind(caster.getMonsterKind()));
+		result.append(".");
+		return result.toString();
+	}
+
+	@Override
+	public String theFooIsAffectedByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster) {
+		final StringBuilder result = new StringBuilder();
+		final boolean hitIsPlayer = hit.isPlayer();
+		if (hitIsPlayer)
+			result.append("You");
+		else
+			result.append("The " + presentMonsterKind(hit.getMonsterKind()));
+		switch (bsk) {
+		case FORCE:
+			result.append((hitIsPlayer ? "'re " : "is") + " pushed back");
+			break;
+		case LIGHTNING:
+			result.append((hitIsPlayer ? "'re " : "is") + " electrocuted");
+			break;
+		case PARALYSIS:
+			result.append((hitIsPlayer ? "'re " : "is") + " paralysed");
+			break;
+		case POISON:
+			result.append((hitIsPlayer ? "'re " : "is") + " poisoned");
+			break;
+		case QUIETUS:
+			result.append("disappear" + (hitIsPlayer ? "" : "s") + " into the void");
+			break;
+		case SLOWNESS:
+			result.append((hitIsPlayer ? "'re " : "is") + " slowed down");
+			break;
+		case VAMPIRISM:
+			if (hitIsPlayer)
+				result.append(" feel that your life is sucked out of you");
+			else
+				result.append("'s life is sucked out");
+			break;
+		}
+		result.append(" as ");
+		if (hitIsPlayer)
+			result.append("you're hit ");
+		else {
+			switch (getGender(hit.getMonsterKind())) {
+			case MALE:
+				result.append("he's");
+				break;
+			case FEMALE:
+				result.append("she's");
+				break;
+			case NEUTRAL:
+				result.append("it's");
+				break;
+			}
+			result.append(" hit ");
+		}
+
+		if (caster.isPlayer()) {
+			if (hitIsPlayer)
+				result.append(" by the other player's beam");
+			else
+				result.append(" by the beam you fired");
+		} else
+			result.append(" by the " + presentMonsterKind(caster.getMonsterKind()) + "'s beam");
+		result.append(".");
+		return result.toString();
 	}
 
 	@Override
@@ -1446,6 +1585,23 @@ public class EnglishMessages implements IMessages {
 				result.append("the " + presentMonsterKind(pusher.getMonsterKind()) + "'s hit");
 			}
 		}
+		result.append(".");
+		return result.toString();
+	}
+
+	@Override
+	public String blownAwayByForceBeam(IAnimate pushed, IAnimate pusher) {
+		final StringBuilder result = new StringBuilder();
+		if (pushed.isPlayer())
+			result.append("You are");
+		else
+			result.append("The " + presentMonsterKind(pushed.getMonsterKind()));
+		result.append(" is blown away by ");
+		if (pusher.isPlayer()) {
+			result.append(pushed.isPlayer() ? "the other player's" : "your");
+		} else
+			result.append("the " + presentMonsterKind(pusher.getMonsterKind()) + "'s");
+		result.append(" force beam");
 		result.append(".");
 		return result.toString();
 	}
@@ -1916,27 +2072,14 @@ public class EnglishMessages implements IMessages {
 			//$FALL-THROUGH$
 		case WEAPON:
 			result.append(getSimpleNounPhrase(item));
-			break;
-		}
-		result.append(" of ");
-		switch (rk) {
-		case VANILLA:
-			Global.errLog(Tags.INFOS,
-					getClass().getSimpleName() + ".fooIsUnaffectedByBlah: Not expecting a boost runic");
-			//$FALL-THROUGH$
-		case FORCE:
-		case LIGHTNING:
-		case PARALYSIS:
-		case POISON:
-		case QUIETUS:
-		case VAMPIRISM:
+			result.append(" of ");
 			result.append(presentRunicKind(rk));
 			break;
-		// case TROLL_SLAYING:
-		case UNDEAD_SLAYING:
-		case ORC_N_GOBS_N_TROLLS_SLAYING:
-		case DRAGON_SLAYING:
-			result.append("slaying");
+		case SPELL:
+			Global.errLog(Tags.INFOS, getClass().getSimpleName()
+					+ ".fooIsUnaffectedByBlah: Not expecting this item kind: " + item.getItemKind());
+			result.append(presentRunicKind(rk));
+			result.append(" spell");
 			break;
 		}
 		result.append(".");
@@ -1958,10 +2101,11 @@ public class EnglishMessages implements IMessages {
 
 	@Override
 	public String crashesAgainstTheWall(IAnimate dealer, IAnimate blownAway, boolean againstWall,
-			boolean dies, Boolean weaponOrArmorOrShield) {
-		final StringBuilder result = new StringBuilder();
-		if (weaponOrArmorOrShield == null) {
+			boolean dies, ItemWithRunics trigger) {
+		switch (trigger.getIWRKind()) {
+		case WEAPON: {
 			if (againstWall) {
+				final StringBuilder result = new StringBuilder();
 				result.append("Blown away by ");
 				if (dealer.isPlayer()) {
 					result.append("your hit");
@@ -1993,8 +2137,11 @@ public class EnglishMessages implements IMessages {
 					return "You're blown away by the " + presentMonsterKind(blownAway.getMonsterKind())
 							+ "'s blow.";
 			}
-		} else {
-			final String kind = weaponOrArmorOrShield ? "armor" : "shield";
+		}
+		case ARMOR:
+		case SHIELD: {
+			final StringBuilder result = new StringBuilder();
+			final String kind = trigger.getIWRKind() == ItemWithRunicKind.ARMOR ? "armor" : "shield";
 			if (blownAway.isPlayer()) {
 				result.append("You deal a blow on ");
 				if (dealer.isPlayer())
@@ -2002,14 +2149,14 @@ public class EnglishMessages implements IMessages {
 				else {
 					result.append("the " + presentMonsterKind(dealer.getMonsterKind()) + "'s " + kind + " ");
 				}
-				result.append(" and are suddenly sent back away");
+				result.append(" and suddenly back off");
 			} else {
 				result.append("The " + presentMonsterKind(blownAway.getMonsterKind()) + " deals a blow on ");
 				if (dealer.isPlayer())
 					result.append("your " + kind);
 				else
 					result.append("the " + presentMonsterKind(dealer.getMonsterKind()) + "'s " + kind);
-				result.append(" and is suddenly sent back away");
+				result.append(" and suddenly back off");
 			}
 			if (againstWall) {
 				if (dies)
@@ -2018,15 +2165,47 @@ public class EnglishMessages implements IMessages {
 					result.append(", hereby crashing into the wall!");
 			} else
 				result.append(".");
+			return result.toString();
 		}
-		return result.toString();
+		case SPELL: {
+			final StringBuilder result = new StringBuilder();
+			if (blownAway.isPlayer())
+				result.append("As you're hit by ");
+			else
+				result.append("As the " + presentMonsterKind(dealer.getMonsterKind()) + " is hit  by ");
+			if (dealer.isPlayer()) {
+				if (blownAway.isPlayer())
+					result.append("the other player's force beam");
+				else
+					result.append("your beam");
+			} else {
+				result.append(" the " + presentMonsterKind(dealer.getMonsterKind()) + "'s force beam");
+			}
+			result.append(", ");
+			if (blownAway.isPlayer())
+				result.append("you're suddenly pushed back");
+			else
+				result.append(
+						"the " + presentMonsterKind(blownAway.getMonsterKind()) + " is suddenly pushed back");
+			if (againstWall) {
+				if (dies)
+					result.append("; hereby ending as a bloody pulp against the wall!");
+				else
+					result.append("; hereby crashing into the wall!");
+			} else
+				result.append(".");
+			return result.toString();
+		}
+		}
+		throw Utils.newUnmatchedISE(trigger.getIWRKind());
 	}
 
 	@Override
 	public String crashesAgainstThe(IAnimate dealer, IAnimate blownAway, IAnimate crashedInto, boolean dies,
-			boolean crashedIntoDies, Boolean weaponOrArmorOrShield) {
+			boolean crashedIntoDies, ItemWithRunics trigger) {
 		final StringBuilder result = new StringBuilder();
-		if (weaponOrArmorOrShield == null) {
+		switch (trigger.getIWRKind()) {
+		case WEAPON: {
 			result.append("Blown away by ");
 			if (dealer.isPlayer()) {
 				result.append("your hit");
@@ -2037,11 +2216,10 @@ public class EnglishMessages implements IMessages {
 			}
 			result.append(", ");
 			if (blownAway.isPlayer()) {
-				result.append("you crash against ");
+				result.append("you crash against the ");
 				if (crashedInto.isPlayer())
-					result.append("him");
+					result.append("other player");
 				else {
-					result.append("the ");
 					result.append(presentMonsterKind(crashedInto.getMonsterKind()));
 					if (crashedIntoDies) {
 						if (dies)
@@ -2074,8 +2252,11 @@ public class EnglishMessages implements IMessages {
 				}
 			}
 			result.append("!");
-		} else {
-			final String kind = weaponOrArmorOrShield ? "armor" : "shield";
+			return result.toString();
+		}
+		case ARMOR:
+		case SHIELD: {
+			final String kind = trigger.getIWRKind() == ItemWithRunicKind.ARMOR ? "armor" : "shield";
 			if (blownAway.isPlayer()) {
 				result.append("You deal a blow on ");
 				if (dealer.isPlayer())
@@ -2083,32 +2264,64 @@ public class EnglishMessages implements IMessages {
 				else {
 					result.append("the " + presentMonsterKind(dealer.getMonsterKind()) + "'s " + kind + " ");
 				}
-				result.append(" and are suddenly sent back away, hereby crashing into ");
+				result.append(" and are suddenly pushed back, hereby crashing into ");
 			} else {
 				result.append("The " + presentMonsterKind(blownAway.getMonsterKind()) + " deals a blow on ");
 				if (dealer.isPlayer())
 					result.append("your " + kind);
 				else
 					result.append("the " + presentMonsterKind(dealer.getMonsterKind()) + "'s " + kind);
-				result.append(" and is suddenly sent back away, hereby crashing into ");
+				result.append(" and is suddenly pushed back, hereby crashing into ");
 			}
 			if (crashedInto.isPlayer())
-				result.append("him");
+				result.append("the other player");
 			else
 				result.append("the " + presentMonsterKind(crashedInto.getMonsterKind()));
 			result.append(".");
-			if (dies) {
-				result.append(" The impact kills ");
-				result.append(blownAway.isPlayer() ? "you"
-						: ("the " + presentMonsterKind(blownAway.getMonsterKind())));
-				if (crashedIntoDies) {
-					result.append(" and ");
-					result.append(crashedInto.isPlayer() ? "you"
-							: ("the " + presentMonsterKind(crashedInto.getMonsterKind())));
-				}
-				result.append("!");
-			}
+			// break intended
+			break;
 		}
+		case SPELL: {
+			if (blownAway.isPlayer())
+				result.append("As you're hit by ");
+			else
+				result.append("As the " + presentMonsterKind(dealer.getMonsterKind()) + " is hit  by ");
+			if (dealer.isPlayer()) {
+				if (blownAway.isPlayer())
+					result.append("the other player's force beam");
+				else
+					result.append("your beam");
+			} else {
+				result.append(" the " + presentMonsterKind(dealer.getMonsterKind()) + "'s force beam");
+			}
+			result.append(", ");
+			if (blownAway.isPlayer())
+				result.append("you're suddenly pushed back");
+			else
+				result.append(
+						"the " + presentMonsterKind(blownAway.getMonsterKind()) + " is suddenly pushed back");
+			result.append(", hereby crashing into ");
+			if (crashedInto.isPlayer())
+				result.append(blownAway.isPlayer() ? "the other player" : "you");
+			else
+				result.append("the " + presentMonsterKind(crashedInto.getMonsterKind()));
+			result.append(".");
+			return result.toString();
+		}
+		}
+
+		if (dies) {
+			result.append(" The impact kills ");
+			result.append(
+					blownAway.isPlayer() ? "you" : ("the " + presentMonsterKind(blownAway.getMonsterKind())));
+			if (crashedIntoDies) {
+				result.append(" and ");
+				result.append(crashedInto.isPlayer() ? (blownAway.isPlayer() ? "the other player" : "you")
+						: ("the " + presentMonsterKind(crashedInto.getMonsterKind())));
+			}
+			result.append("!");
+		}
+
 		return result.toString();
 	}
 
@@ -2433,6 +2646,24 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
+	public String someSpellKind(SpellKind sk, int level) {
+		final StringBuilder buf = new StringBuilder();
+		final String kind = en_presentSpellKind(sk);
+		buf.append('A');
+		if (0 == level && startsWithVowel(kind))
+			buf.append('n');
+		buf.append(' ');
+		if (0 != level) {
+			buf.append(level < 0 ? '-' : '+');
+			buf.append(Math.abs(level));
+		}
+		buf.append(' ');
+		buf.append(kind);
+		buf.append(" spell");
+		return buf.toString();
+	}
+
+	@Override
 	public String someBombKind(BombKind bk) {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
@@ -2484,6 +2715,8 @@ public class EnglishMessages implements IMessages {
 			return en_presentArmorKind(((IArmor) item).getArmorKind());
 		case POTION:
 			return en_presentPotionKind(((Potion) item).getPotionKind());
+		case SPELL:
+			return en_presentSpellKind(((ISpell) item).getSpellKind());
 		case WEAPON:
 			return en_presentWeaponKind(((IWeapon) item).getWeaponKind());
 		case SHIELD:
@@ -2498,6 +2731,8 @@ public class EnglishMessages implements IMessages {
 			return en_presentArmorKind(((IArmor) iwr).getArmorKind());
 		case SHIELD:
 			return en_presentShieldKind(((Shield) iwr).getShieldKind());
+		case SPELL:
+			return en_presentSpellKind(((ISpell) iwr).getSpellKind());
 		case WEAPON:
 			return en_presentWeaponKind(((IWeapon) iwr).getWeaponKind());
 		}
@@ -2542,6 +2777,38 @@ public class EnglishMessages implements IMessages {
 			return "splint mail";
 		}
 		throw Utils.newUnmatchedISE(akind);
+	}
+
+	String en_presentSpellKind(SpellKind wkind) {
+		switch (wkind) {
+		case BLOOD_LUST:
+			return "blood lust";
+		case DRAGON_BREATH:
+			return "dragon breath";
+		case FIREBOLT:
+			return "firebolt";
+		case HEALTH:
+			return "health";
+		case PROTECTION:
+			return "protection";
+		case SLOWNESS:
+			return "slowness";
+		case TELEPORTATION:
+			return "teleportation";
+		case RAISE_SKELETON:
+			return "raise skeleton";
+		case DRAGON_SLAYING:
+		case FORCE:
+		case LIGHTNING:
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
+		case PARALYSIS:
+		case POISON:
+		case QUIETUS:
+		case UNDEAD_SLAYING:
+		case VAMPIRISM:
+			return presentRunicKind(RunicKind.ofSpellKind(wkind));
+		}
+		throw Utils.newUnmatchedISE(wkind);
 	}
 
 	String en_presentPotionKind(PotionKind pKind) {
@@ -2604,6 +2871,9 @@ public class EnglishMessages implements IMessages {
 			return presentRunicKind(rkind);
 		case VANILLA:
 			switch (iwr) {
+			case SPELL:
+				assert false;
+				return "spell";
 			case ARMOR:
 			case SHIELD:
 				return "defense";
@@ -2689,14 +2959,25 @@ public class EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak) {
+	public String presentSpellActionKind(SpellActionKind a) {
+		switch (a) {
+		case CAST:
+			return "Cast";
+		case DROP:
+			return "Drop";
+		}
+		throw Utils.newUnmatchedISE(a);
+	}
+
+	@Override
+	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak, boolean weaponOrShield) {
 		switch (wak) {
 		case DROP:
 			return "Drop";
 		case UNEQUIP:
 			return "Unequip";
 		case WIELD:
-			return "Wield";
+			return weaponOrShield ? "Wield" : "Equip";
 		}
 		throw Utils.newUnmatchedISE(wak);
 	}
@@ -2722,6 +3003,8 @@ public class EnglishMessages implements IMessages {
 			return "runic";
 		case SHIELD:
 			return "shield";
+		case SPELL:
+			return "spell";
 		case ARMOR:
 			return "armor";
 		case POTION:
@@ -2802,6 +3085,8 @@ public class EnglishMessages implements IMessages {
 			return presentRunicKind(((IRunic) item).getRunicKind()) + " runic";
 		case SHIELD:
 			return en_presentShieldKind(((Shield) item).getShieldKind());
+		case SPELL:
+			return en_presentSpellKind(((ISpell) item).getSpellKind());
 		case WEAPON:
 			return en_presentWeaponKind(((IWeapon) item).getWeaponKind());
 		case POTION:

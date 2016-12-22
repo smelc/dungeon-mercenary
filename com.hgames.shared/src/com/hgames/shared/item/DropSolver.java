@@ -10,9 +10,12 @@ import com.hgames.shared.item.Potion.PotionKind;
  * A solver to drop an item.
  * 
  * @author smelC
+ * 
  * @param <T>
+ *            The type of color
  */
 public final class DropSolver<T> extends ItemSolver<T, Item> {
+
 	public DropSolver(Game<T> game, IAnimate ae, Item item) {
 		super(game, ae, item);
 	}
@@ -28,6 +31,7 @@ public final class DropSolver<T> extends ItemSolver<T, Item> {
 		case ARMOR:
 		case BOMB:
 		case SHIELD:
+		case SPELL:
 		case WEAPON:
 			return super.removeFromInventory();
 		case POTION: {

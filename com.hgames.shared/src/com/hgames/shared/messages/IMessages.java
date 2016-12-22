@@ -3,6 +3,9 @@ package com.hgames.shared.messages;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.achievements.Achievement.AchievementDifficulty;
 import com.hgames.shared.attack.IAttacker;
+import com.hgames.shared.attack.ISpell.BeamSpellKind;
+import com.hgames.shared.attack.ISpell.SpellActionKind;
+import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
@@ -44,6 +47,7 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  * 
+ * @see MessagesSkeleton
  * @see EnglishMessages
  */
 public interface IMessages {
@@ -394,7 +398,14 @@ public interface IMessages {
 
 	public String yourItemRusts(Item item);
 
-	public String yourSkinBurnsAsYourHitByAFirebolt();
+	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, boolean firebolt);
+
+	public String theFooIsAffectedOrNotByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster,
+			boolean affected);
+
+	public String theFooIsUnaffectedByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster);
+
+	public String theFooIsAffectedByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster);
 
 	public String yourTeammateLikesThisCaress();
 
@@ -470,6 +481,8 @@ public interface IMessages {
 	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimate hit, boolean armorOrShield, IAnimate dealer);
 
 	public String blownAwayByWeapon(IAnimate pushed, IAnimate pusher, IWeapon w);
+
+	public String blownAwayByForceBeam(IAnimate pushed, IAnimate pusher);
 
 	/**
 	 * @param i
@@ -584,30 +597,34 @@ public interface IMessages {
 	 *            Whether {@code blownAway} crashes against a wall
 	 * @param dies
 	 *            Whether {@code blownAway} dies.
-	 * @param weaponOrArmorOrShield
-	 *            Whether {@code dealer} wields a weapon of force ({@code null},
-	 *            or {@code blownAway} just dealt a blow on a defensive item
-	 *            with a force runic ({@code true} for an armor, {@code false}
-	 *            for a shield).
+	 * @param trigger
+	 *            The item causing {@code blownAway} to be pushed back. If it's
+	 *            a weapon, {@code blownAway} is receiving a blow; if it's an
+	 *            armor or shield, {@code blownAway} just dealt a blow on such
+	 *            an item equipped with force, or {@code blownAway} got hit by a
+	 *            force spell.
 	 */
 	public String crashesAgainstTheWall(IAnimate dealer, IAnimate blownAway, boolean againstWall,
-			boolean dies, Boolean weaponOrArmorOrShield);
+			boolean dies, ItemWithRunics trigger);
 
 	/**
 	 * @param dealer
 	 *            The element with the force runic
+	 * @param blownAway
+	 *            The element getting pushed away
 	 * @param dies
 	 *            Whether {@code blownAway} dies.
 	 * @param crashedIntoDies
 	 *            Whether {@code crashedInto} dies.
-	 * @param weaponOrArmorOrShield
-	 *            Whether {@code dealer} wields a weapon of force ({@code null},
-	 *            or {@code blownAway} just dealt a blow on a defensive item
-	 *            with a force runic ({@code true} for an armor, {@code false}
-	 *            for a shield).
+	 * @param trigger
+	 *            The item causing {@code blownAway} to be pushed back. If it's
+	 *            a weapon, {@code blownAway} is receiving a blow; if it's an
+	 *            armor or shield, {@code blownAway} just dealt a blow on such
+	 *            an item equipped with force, or {@code blownAway} got hit by a
+	 *            force spell.
 	 */
 	public String crashesAgainstThe(IAnimate dealer, IAnimate blownAway, IAnimate crashedInto, boolean dies,
-			boolean crashedIntoDies, Boolean weaponOrArmorOrShield);
+			boolean crashedIntoDies, ItemWithRunics trigger);
 
 	/**
 	 * @param parrier
@@ -721,6 +738,16 @@ public interface IMessages {
 	public String someShieldKind(int level, ShieldKind sKind);
 
 	/**
+	 * @param sk
+	 *            A spell kind, or null for a blank spell.
+	 * @param level
+	 *            The spell's level
+	 * @return A string of the form "A +x protection spell" or
+	 *         "A protection spell" if {@code level} is {@code 0}.
+	 */
+	public String someSpellKind(/* @Nullabl */ SpellKind sk, int level);
+
+	/**
 	 * @param kind
 	 * @return A string of the form "howMany foo runic(s)" where "foo"
 	 *         corresponds to {@code kind}.
@@ -755,7 +782,9 @@ public interface IMessages {
 
 	public String presentRunicActionKind(RunicActionKind rak);
 
-	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak);
+	public String presentSpellActionKind(SpellActionKind rak);
+
+	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak, boolean weaponOrShield);
 
 	public String presentArmorActionKind(ArmorActionKind aak);
 

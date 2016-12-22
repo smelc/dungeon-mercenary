@@ -4,6 +4,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IFGColorProvider;
+import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.IColorCenter;
@@ -107,6 +108,11 @@ public interface Potion extends Item, ThrowableItem {
 
 		@Override
 		public final boolean eligibleToReceiveRunics() {
+			return false;
+		}
+
+		@Override
+		public final boolean eligibleToReceiveRune(RunicKind rk) {
 			return false;
 		}
 

@@ -83,6 +83,10 @@ public class InventoryPanel extends InGameMenu {
 		menu.addUnbindable(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE).toDraw());
 		/* Because 'ρ' isn't very convenient to enter.. */
 		menu.addUnbindable(Constants.RUNIC);
+		menu.addUnbindable(Constants.BLANK_SPELL);
+		menu.addUnbindable(Constants.NON_GENERATED_SPELL);
+		menu.addUnbindable(Constants.NON_RUNE_SPELL);
+		menu.addUnbindable(Constants.RUNE_SPELL);
 	}
 
 	void selectedButton(Item item, boolean closeMe) {
@@ -96,6 +100,7 @@ public class InventoryPanel extends InGameMenu {
 		case ARMOR:
 		case RUNIC:
 		case SHIELD:
+		case SPELL:
 		case WEAPON:
 			used = item;
 			break;

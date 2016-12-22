@@ -7,6 +7,8 @@ import java.util.List;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.ISpell;
+import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IItemGenerator;
@@ -35,6 +37,11 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	@Override
 	public Collection<Item> getItems(RNG stable) {
 		final List<Item> result = Utils.newArrayListWithCapacity(16);
+
+		for (SpellKind sk : SpellKind.values()) {
+			if (sk.canBeGenerated())
+				result.add(new ISpell.Impl(0, sk, false));
+		}
 
 		/*
 		 * There's always a potion of life at level 1, 50% chance at level 2,

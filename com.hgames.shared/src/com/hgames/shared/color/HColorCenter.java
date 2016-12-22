@@ -10,6 +10,8 @@ import com.hgames.shared.IGame.ColorFilterKind;
 import com.hgames.shared.Pair;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.ISpell;
+import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.grid.ILevelColors.Layer;
 import com.hgames.shared.gridelement.IAnimate;
@@ -407,6 +409,16 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case RUNIC:
 				final IRunic r = (IRunic) icp.toFGColorProvider();
 				return get(r.getRunicKind().getColor());
+			case SPELL:
+				final ISpell s = (ISpell) icp.toFGColorProvider();
+				final SpellKind sk = s.getSpellKind();
+				if (sk == null)
+					/* Blank spell */
+					return item;
+				else {
+					final RunicKind rk = RunicKind.ofSpellKind(sk);
+					return rk == null ? item : get(rk.getColor());
+				}
 			case TORCH:
 				if (levelColors == null)
 					/* Should not happen */
@@ -561,18 +573,29 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public IColoredString<T> translate(IColoredString<? extends IColor> cs) {
 			final IColoredString<T> result = new IColoredString.Impl<T>();
-			for (IColoredString.Bucket<? extends IColor> fragment : cs) {
-				final IColor fcolor = fragment.getColor();
-				result.append(fragment.getText(), fcolor == null ? null : get(fcolor));
+			if (cs == null) {
+				Global.errLog(Tags.GAME, "Cannot translate null " + IColoredString.class.getSimpleName()
+						+ " in " + getClass().getSimpleName());
+			} else {
+				for (IColoredString.Bucket<? extends IColor> fragment : cs) {
+					final IColor fcolor = fragment.getColor();
+					result.append(fragment.getText(), fcolor == null ? null : get(fcolor));
+				}
 			}
 			return result;
 		}
 
 		@Override
 		public List<IColoredString<T>> translate(Collection<? extends IColoredString<? extends IColor>> css) {
-			final List<IColoredString<T>> result = new ArrayList<IColoredString<T>>(css.size());
-			for (IColoredString<? extends IColor> cs : css)
-				result.add(translate(cs));
+			final List<IColoredString<T>> result = new ArrayList<IColoredString<T>>(
+					css == null ? 0 : css.size());
+			if (css == null) {
+				Global.errLog(Tags.GAME, "Cannot translate null collection of "
+						+ IColoredString.class.getSimpleName() + " in " + getClass().getSimpleName());
+			} else {
+				for (IColoredString<? extends IColor> cs : css)
+					result.add(translate(cs));
+			}
 			return result;
 		}
 

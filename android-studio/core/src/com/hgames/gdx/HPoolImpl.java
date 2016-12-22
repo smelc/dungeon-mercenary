@@ -10,6 +10,7 @@ import com.badlogic.gdx.utils.Pool;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils.CoordAndDistance;
+import com.hgames.shared.attack.TargetChooser;
 import com.hgames.shared.color.IColor.MutableIColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
@@ -53,6 +54,15 @@ public class HPoolImpl implements HPool {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.MEMORY, "Allocating a Scheduler.Bucket");
 			return new Scheduler.Bucket();
+		}
+	};
+
+	private final Pool<TargetChooser> targetChooserPool = new Pool<TargetChooser>() {
+		@Override
+		protected TargetChooser newObject() {
+			if (Global.DEBUG)
+				Global.infoLog(Tags.MEMORY, "Allocating a TargetChooser");
+			return new TargetChooser();
 		}
 	};
 
@@ -120,6 +130,11 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public TargetChooser obtainTargetChooser() {
+		return targetChooserPool.obtain();
+	}
+
+	@Override
 	public MutableIColor obtainMColor() {
 		final MutableIColor result = mutableIColorPool.obtain();
 		assert result.is(0, 0, 0, 0);
@@ -168,6 +183,12 @@ public class HPoolImpl implements HPool {
 		o.timestamp = -1;
 		o.getEvents().clear();
 		sbucketPool.free(o);
+	}
+
+	@Override
+	public void freeTargetChooser(TargetChooser o) {
+		o.clear();
+		targetChooserPool.free(o);
 	}
 
 	@Override

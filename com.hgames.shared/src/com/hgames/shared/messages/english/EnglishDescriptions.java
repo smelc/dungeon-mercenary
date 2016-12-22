@@ -9,6 +9,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ContactAttackSolver;
+import com.hgames.shared.attack.ForceSolver;
 import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.attack.LightningSolver;
 import com.hgames.shared.attack.SwordSpecialAttackSolver;
@@ -31,6 +32,7 @@ import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.IWeaponDamage;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.ItemWithRunics;
+import com.hgames.shared.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.PotionSolver;
@@ -280,7 +282,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				/* Jump line */
 				result.add(IColoredString.Impl.<IColor> create());
 				buf = IColoredString.Impl.<IColor> create();
-				describeRunicsLikeliness(buf, ItemKind.ARMOR, a.getArmorKind().getRunicsLikeliness());
+				describeRunicsLikeliness(buf, ItemWithRunicKind.ARMOR,
+						a.getArmorKind().getRunicsLikeliness());
 				result.add(buf);
 
 			}
@@ -553,7 +556,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				/* Jump a line */
 				result.add(IColoredString.Impl.<IColor> create());
 				buf = IColoredString.Impl.<IColor> create();
-				describeRunicsLikeliness(buf, ItemKind.SHIELD, likeliness);
+				describeRunicsLikeliness(buf, ItemWithRunicKind.SHIELD, likeliness);
 				result.add(buf);
 			}
 		} else {
@@ -726,7 +729,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				/* Jump a line */
 				result.add(IColoredString.Impl.<IColor> create());
 				buf = IColoredString.Impl.<IColor> create();
-				describeRunicsLikeliness(buf, ItemKind.WEAPON, likeliness);
+				describeRunicsLikeliness(buf, ItemWithRunicKind.WEAPON, likeliness);
 				result.add(buf);
 			}
 		} else {
@@ -935,7 +938,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	void describeFancyRunic(ItemWithRunics item, IColoredString<IColor> buf, RunicKind nonVanilla, int level,
 			String boostIntro) {
-		final boolean attack = item.getIWRKind().isAttack();
+		final boolean attack = item.getIWRKind().isAttack(nonVanilla);
 		switch (nonVanilla) {
 		case FORCE: {
 			describeForce(buf, level, attack, boostIntro);
@@ -956,7 +959,6 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			break;
 		}
 		case DRAGON_SLAYING:
-			// case TROLL_SLAYING:
 		case UNDEAD_SLAYING:
 		case ORC_N_GOBS_N_TROLLS_SLAYING:
 			describeSlaying(buf, nonVanilla, item, level, boostIntro);
@@ -980,7 +982,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append(")", null);
 	}
 
-	private void describeRunicsLikeliness(IColoredString<IColor> buf, ItemKind item, int likeliness) {
+	private void describeRunicsLikeliness(IColoredString<IColor> buf, ItemWithRunicKind item,
+			int likeliness) {
 		switch (item) {
 		case ARMOR:
 			buf.append("Armors", null);
@@ -991,14 +994,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case WEAPON:
 			buf.append("Weapons", null);
 			break;
-		case BOMB:
-		case POTION:
-		case RUNIC:
-			/* Should not happen */
-			Global.errLog(Tags.GAME,
-					"Unexpected state in " + getClass().getSimpleName() + "::describeRunicsLikeliness");
+		case SPELL:
+			buf.append("Spell books", null);
 			break;
-
 		}
 		buf.append(" of this kind have a ", null);
 		buf.appendInt(likeliness, POSITIVE);
@@ -1017,7 +1015,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	private void describeSlaying(IColoredString<IColor> buf, RunicKind nonVanilla, ItemWithRunics item,
 			int level, String boostIntro) {
 		buf.append("if the ", null);
-		final boolean attackOrDefense = item.getIWRKind().isAttack();
+		final boolean attackOrDefense = item.getIWRKind().isAttack(nonVanilla);
 		buf.append(attackOrDefense ? "adversary" : "attacker", null);
 		buf.append(" is a", null);
 		final IColor color = nonVanilla.getColor();
@@ -1026,7 +1024,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			case DRAGON:
 				buf.append(" dragon", color);
 				break;
-			case ORC_N_GOBS:
+			case ORC_N_GOBS_N_TROLLS:
 				buf.append("n ", null);
 				buf.append("orc or goblin or troll", color);
 				break;
@@ -1132,9 +1130,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	private void describeForce(IColoredString<IColor> buf, final int level, boolean attack,
 			String boostIntro) {
 		buf.append("the " + (attack ? "adversary" : "attacker") + " is ", null);
-		buf.append("pushed back away", POSITIVE);
+		buf.append("pushed back ", POSITIVE);
 		buf.append(" to at most ", null);
-		final int distance = ContactAttackSolver.getForceFlyingDistance(level);
+		final int distance = ForceSolver.getForceFlyingDistance(level);
 		buf.appendInt(distance, DAMAGE);
 		buf.append(" cell", null);
 		if (1 < distance)
@@ -1143,7 +1141,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" (", null);
 			buf.append(boostIntro, null);
 			buf.append(" would increase the distance to ", null);
-			buf.appendInt(ContactAttackSolver.getForceFlyingDistance(level + 1), DAMAGE);
+			buf.appendInt(ForceSolver.getForceFlyingDistance(level + 1), DAMAGE);
 			buf.append(" cells)", null);
 		}
 	}

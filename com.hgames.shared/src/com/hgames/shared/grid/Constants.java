@@ -74,6 +74,13 @@ public class Constants {
 
 	public static final char SHIELD = '●';
 
+	// Reminds me of an empty set
+	public static final char BLANK_SPELL = 'Θ';
+	// Those should not show up
+	public static final char NON_GENERATED_SPELL = 'Δ';
+	public static final char NON_RUNE_SPELL = 'ξ';
+	public static final char RUNE_SPELL = 'ζ';
+
 	public static final char SQUIDLIB_ADDITIONAL_DOOR = '/';
 
 	public static final char STAIR_UP = '<';

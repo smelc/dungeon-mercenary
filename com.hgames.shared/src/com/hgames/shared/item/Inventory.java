@@ -10,6 +10,7 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Strings;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -35,7 +36,12 @@ public class Inventory implements Serializable {
 	/** The shields. The equipped one (if any) is in there. */
 	protected final Shield[] shields;
 
+	/** The spells. */
+	protected final ISpell[] spells;
+
 	protected final Bomb[] bombs;
+
+	/* /!\ If a field is added, complete method 'present' /!\ */
 
 	protected final int maxNbPotions;
 
@@ -81,7 +87,7 @@ public class Inventory implements Serializable {
 	 * @param nbBombs
 	 *            The maximum number of bombs that this inventory accepts.
 	 */
-	public Inventory(int nbWeapons, int nbArmors, int nbShields, int nbPotions, int nbBombs) {
+	public Inventory(int nbWeapons, int nbArmors, int nbShields, int nbSpells, int nbPotions, int nbBombs) {
 		/*
 		 * If a kind of item is added, SizeManager::getInventoryPanelWidth
 		 * should likely be updated.
@@ -89,6 +95,7 @@ public class Inventory implements Serializable {
 		this.weapons = new IWeapon[nbWeapons];
 		this.armors = new IArmor[nbArmors];
 		this.shields = new Shield[nbShields];
+		this.spells = new ISpell[nbSpells];
 		this.maxNbPotions = nbPotions;
 		this.bombs = new Bomb[nbBombs];
 	}
@@ -170,6 +177,10 @@ public class Inventory implements Serializable {
 		return firstHand == i || secondHand == i;
 	}
 
+	public boolean isWorn(IArmor a) {
+		return wornArmor == a;
+	}
+
 	public boolean wears(IArmor armor) {
 		return wornArmor == armor;
 	}
@@ -195,6 +206,20 @@ public class Inventory implements Serializable {
 		return result;
 	}
 
+	/**
+	 * @return A freshly brewed list.
+	 */
+	public List<ItemWithRunics> getItemsEligibleToRune(RunicKind rk) {
+		final List<ItemWithRunics> result = Utils.newArrayListWithCapacity(4);
+
+		for (Item item : getAll()) {
+			if (item.eligibleToReceiveRune(rk))
+				result.add((ItemWithRunics) item);
+		}
+
+		return result;
+	}
+
 	public boolean acceptAdditional(Item.ItemKind itemKind) {
 		switch (itemKind) {
 		case BOMB:
@@ -203,6 +228,8 @@ public class Inventory implements Serializable {
 			return true;
 		case WEAPON:
 			return contains(weapons, null);
+		case SPELL:
+			return contains(spells, null);
 		case POTION:
 			return getNbPotions() < maxNbPotions;
 		case ARMOR:
@@ -283,6 +310,11 @@ public class Inventory implements Serializable {
 				return new InventoryAddResult.Impl(true, false, false, false);
 			}
 		}
+		case SPELL: {
+			final ISpell s = (ISpell) item;
+			final boolean added = add(spells, s);
+			return new InventoryAddResult.Impl(added, false, false, false);
+		}
 		case ARMOR:
 			final IArmor a = (IArmor) item;
 			if (add(armors, a)) {
@@ -330,6 +362,9 @@ public class Inventory implements Serializable {
 			if (secondHand == inThere)
 				secondHand = novel;
 			return;
+		case SPELL:
+			substAll(spells, inThere, novel);
+			return;
 		case WEAPON:
 			substAll(weapons, inThere, novel);
 			if (firstHand == inThere)
@@ -373,13 +408,10 @@ public class Inventory implements Serializable {
 			return new InventoryEquipResult(false, false, false);
 		}
 		case BOMB:
-			Global.errLog(Tags.GAME, "Cannot equip a bomb");
-			return new InventoryEquipResult(false, false, false);
 		case POTION:
-			Global.errLog(Tags.GAME, "Cannot equip a potion");
-			return new InventoryEquipResult(false, false, false);
 		case RUNIC:
-			Global.errLog(Tags.GAME, "Cannot equip a runic");
+		case SPELL:
+			Global.errLog(Tags.GAME, "Cannot equip a " + i.getItemKind());
 			return new InventoryEquipResult(false, false, false);
 		case SHIELD: {
 			if (!contains(shields, i)) {
@@ -454,15 +486,6 @@ public class Inventory implements Serializable {
 				return true;
 			} else
 				return false;
-		case BOMB:
-			Global.errLog(Tags.GAME, "Cannot unequip a bomb");
-			return false;
-		case POTION:
-			Global.errLog(Tags.GAME, "Cannot unequip a potion");
-			return false;
-		case RUNIC:
-			Global.errLog(Tags.GAME, "Cannot unequip a runic");
-			return false;
 		case SHIELD: {
 			if (secondHand == equiped) {
 				secondHand = null;
@@ -484,6 +507,12 @@ public class Inventory implements Serializable {
 				secondHand = null;
 				return true;
 			}
+			return false;
+		case BOMB:
+		case POTION:
+		case RUNIC:
+		case SPELL:
+			Global.errLog(Tags.GAME, "Cannot unequip a " + equiped.getItemKind());
 			return false;
 		}
 		throw Utils.newUnmatchedISE(equiped.getItemKind());
@@ -552,6 +581,9 @@ public class Inventory implements Serializable {
 		case ARMOR:
 			target = armors;
 			break;
+		case SPELL:
+			target = spells;
+			break;
 		case WEAPON:
 			target = weapons;
 			break;
@@ -616,6 +648,8 @@ public class Inventory implements Serializable {
 			return false;
 		case SHIELD:
 			return !contains(shields, null);
+		case SPELL:
+			return !contains(spells, null);
 		case WEAPON:
 			return !contains(weapons, null);
 		}
@@ -650,6 +684,11 @@ public class Inventory implements Serializable {
 		for (Item a : shields) {
 			if (a != null && a != secondHand)
 				result.add(toDisplay(cc, msg, a));
+		}
+
+		for (ISpell s : spells) {
+			if (s != null)
+				result.add(toDisplay(cc, msg, s));
 		}
 
 		if (runics != null) {
@@ -760,6 +799,8 @@ public class Inventory implements Serializable {
 		}
 		case SHIELD:
 			return contains(shields, (Shield) i);
+		case SPELL:
+			return contains(spells, (ISpell) i);
 		case WEAPON:
 			return contains(weapons, (IWeapon) i);
 		}

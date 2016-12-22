@@ -142,6 +142,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		case ARMOR:
 		case BOMB:
 		case SHIELD:
+		case SPELL:
 		case WEAPON:
 			ae.getInventory().removeNonPotionNonRunic(item);
 			return item;

@@ -43,7 +43,7 @@ public class EnglishRunicsDescription {
 		final Inventory inventory = ae.getInventory();
 		/* Let's merge similar items: HashSet */
 		final List<ItemWithRunics> eligibles = new ArrayList<ItemWithRunics>(
-				new HashSet<>(inventory.getEligibleToRunicsItems()));
+				new HashSet<>(inventory.getItemsEligibleToRune(rk)));
 		/* Then put equipped items first */
 		Collections.sort(eligibles, Item.Util.getComparator(inventory));
 		final int nbe = eligibles.size();
@@ -145,7 +145,7 @@ public class EnglishRunicsDescription {
 				case DRAGON:
 					result.append(" dragon");
 					break;
-				case ORC_N_GOBS:
+				case ORC_N_GOBS_N_TROLLS:
 					result.append(" orc or goblin");
 					break;
 				case UNDEAD:

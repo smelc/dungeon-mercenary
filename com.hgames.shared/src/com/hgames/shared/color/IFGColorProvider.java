@@ -74,6 +74,8 @@ public interface IFGColorProvider {
 		POTION,
 		/** The kind identifying {@code IRunic}. */
 		RUNIC,
+		/** The kind identifying {@code ISpell}. */
+		SPELL,
 		/** The kind identifying {@code Torch}. */
 		TORCH,
 		/**

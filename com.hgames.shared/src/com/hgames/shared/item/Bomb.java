@@ -202,6 +202,11 @@ public interface Bomb extends Item, ThrowableItem, BombOrBarrel, IAttacker {
 		}
 
 		@Override
+		public final boolean eligibleToReceiveRune(RunicKind rk) {
+			return false;
+		}
+
+		@Override
 		public final <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
 			final IColoredString<IColor> result = new IColoredString.Impl<IColor>();
 			result.append(toDraw(), cc.toIColor(cc.getFGColor(this)));

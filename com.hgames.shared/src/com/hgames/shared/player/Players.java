@@ -61,7 +61,8 @@ public class Players {
 	}
 
 	protected static Inventory createInitialPlayerInventory() {
-		final Inventory inventory = new Inventory(4, 2, 2, 8, 4);
+		final Inventory inventory = new Inventory(/* Weapons */ 4, /* Armors */ 2, /* Shields */ 2,
+				/* Spells */ 8, /* Potions */ 8, /* Bombs */ 4);
 		inventory.add(Weapons.DAGGER.deepClone());
 		return inventory;
 	}

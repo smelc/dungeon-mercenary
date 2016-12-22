@@ -3,6 +3,7 @@ package com.hgames.shared.item;
 /**
  * @author smelC
  */
+// FIXME CH Rename me
 public interface ThrowableItem extends Item {
 
 	public TIKind getThrowableItemKind();
@@ -11,7 +12,7 @@ public interface ThrowableItem extends Item {
 	 * @author smelC
 	 */
 	public enum TIKind {
-		BOMB, POTION,
+		BOMB, POTION, SPELL,
 	}
 
 }

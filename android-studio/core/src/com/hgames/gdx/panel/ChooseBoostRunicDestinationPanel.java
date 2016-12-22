@@ -37,9 +37,12 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 
 	protected final Map<Integer, IRunic.RunicKind> indexToBoost = new HashMap<Integer, IRunic.RunicKind>();
 
-	public ChooseBoostRunicDestinationPanel(GDXGame game, IAnimate player, ItemWithRunics item,
-			IRunic runic) {
+	protected final boolean inventoryPanelRoot;
+
+	public ChooseBoostRunicDestinationPanel(GDXGame game, IAnimate player, ItemWithRunics item, IRunic runic,
+			boolean inventoryPanelRoot) {
 		super(game, player, runic);
+		this.inventoryPanelRoot = inventoryPanelRoot;
 
 		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(4);
 
@@ -56,8 +59,10 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 		case BOMB:
 		case POTION:
 		case RUNIC:
+		case SPELL:
 			/* Should not happen */
-			vanillaBoostText = "potion or runic or bomb should not be there";
+			Global.errLog(Tags.MENUS, item.getItemKind() + " should not be there");
+			vanillaBoostText = null;
 			break;
 		case ARMOR:
 		case SHIELD:
@@ -72,8 +77,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 			text.add(IColoredString.Impl.<Color> create(vanillaBoostText, null));
 			indexToBoost.put(i, IRunic.RunicKind.VANILLA);
 			i++;
-		} else
-			Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName());
+		}
 
 		final HColorCenter<Color> hcc = game.getColorCenter();
 
@@ -142,6 +146,6 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 		/* Close me */
 		mm.closeSecondRunicsMenu();
 		/* Go back to previous menu. */
-		mm.openFirstRunicsMenu(player, toPut);
+		mm.openFirstRunicsMenu(player, toPut, inventoryPanelRoot);
 	}
 }

@@ -285,6 +285,23 @@ public class Utils {
 		return false;
 	}
 
+	public static <T> int indexOf(T[] ts, T t, boolean useEgalEgal) {
+		for (int i = 0; i < ts.length; i++) {
+			if (t == null) {
+				if (ts[i] == null)
+					return i;
+			}
+			if (ts[i] == null)
+				continue;
+			if (useEgalEgal) {
+				if (ts[i] == t)
+					return i;
+			} else if (ts[i].equals(t))
+				return i;
+		}
+		return -1;
+	}
+
 	public static <T> IColoredString<T> setColorAt(IColoredString<T> ics, int idx, T color) {
 		final IColoredString<T> result = IColoredString.Impl.create();
 

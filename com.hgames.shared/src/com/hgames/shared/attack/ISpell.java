@@ -1,37 +1,53 @@
 package com.hgames.shared.attack;
 
 import java.io.Serializable;
+import java.util.List;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.attack.SpellBook.WizardLevel;
+import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.color.IColor;
+import com.hgames.shared.grid.Constants;
+import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.item.CurseAffectedAction;
+import com.hgames.shared.item.IRunic;
+import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.item.IRunics;
+import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemWithRunics;
+import com.hgames.shared.item.ThrowableItem;
+import com.hgames.shared.item.ThrowableItem.TIKind;
+import com.hgames.shared.messages.IMessages;
+
+import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
  */
-public interface ISpell extends Serializable {
+public interface ISpell extends Item, ItemWithRunics, ThrowableItem, Serializable {
 
 	public SpellKind getSpellKind();
 
-	/**
-	 * @param wl
-	 *            The level of the caster
-	 */
-	public void recordCast(WizardLevel wl);
+	/** @return The level showed to the user */
+	public int getDisplayedLevel();
 
-	public int getCastDistance(WizardLevel wl);
+	/** @return The level used to solve the spell */
+	public int getEffectiveLevel();
+
+	public void recordCast(IAnimate caster);
+
+	public int getCastDistance(IAnimate caster);
 
 	/**
-	 * @param wl
 	 * @return The duration of this spell
 	 * @throws IllegalStateException
 	 *             If {@link SpellKind#getDuration()} throws this exception
 	 */
-	public int getDuration(WizardLevel wl);
+	public int getDuration();
 
 	/** The spell's radius or anything negative if irrelevant */
-	public int getRadius(WizardLevel wl);
+	public int getRadius();
 
 	public boolean isReady();
 
@@ -40,12 +56,14 @@ public interface ISpell extends Serializable {
 	 */
 	public boolean tickTurn();
 
+	public IColor toOffensiveColor();
+
 	/**
 	 * @author smelC
 	 */
 	public enum SpellKind {
 		/** Fury without the decrease of damages taken */
-		BLOOD_LUST, DRAGON_BREATH, FIREBOLT, HEALTH, PROTECTION, RAISE_SKELETON, SLOWNESS, TELEPORTATION;
+		BLOOD_LUST, DRAGON_BREATH, DRAGON_SLAYING, FIREBOLT, FORCE, HEALTH, LIGHTNING, PARALYSIS, POISON, PROTECTION, ORC_N_GOBS_N_TROLLS_SLAYING, QUIETUS, RAISE_SKELETON, SLOWNESS, UNDEAD_SLAYING, TELEPORTATION, VAMPIRISM;
 
 		public int getCooldown() {
 			switch (this) {
@@ -57,43 +75,75 @@ public interface ISpell extends Serializable {
 			case RAISE_SKELETON:
 			case SLOWNESS:
 			case TELEPORTATION:
-				return 5;
+				return 5 + 4;
+			case VAMPIRISM:
+				return 5 + 4;
+			case DRAGON_SLAYING:
+			case FORCE:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case POISON:
+			case UNDEAD_SLAYING:
+				return 5 + 4;
+			case PARALYSIS:
+				return 10 + 4;
+			case QUIETUS:
+				return 20 + 4;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public int getCastDistance() {
+		/* FIXME CHECK ME for baby dragon + breath */
+		public int getCastDistance(boolean casterIsPlayer) {
+			if (casterIsPlayer)
+				return 4;
+
 			switch (this) {
 			case DRAGON_BREATH:
-				/* That's for a baby dragon */
 				return 4;
 			case BLOOD_LUST:
 			case RAISE_SKELETON:
-				return 5;
+				return 5 + 4;
 			case FIREBOLT:
-				return 6;
+			case DRAGON_SLAYING:
+			case FORCE:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case UNDEAD_SLAYING:
+				return 6 + 4;
 			case HEALTH:
 			case PROTECTION:
 			case SLOWNESS:
 			case TELEPORTATION:
-				return 8;
+			case VAMPIRISM:
+				return 8 + 4;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
-
-		public static final int CAST_DISTANCE_ADULT_DRAGON_MODIFIER = 5;
 
 		public int getDuration() {
 			switch (this) {
 			case BLOOD_LUST:
 			case PROTECTION:
 			case SLOWNESS:
+			case PARALYSIS:
+			case POISON:
 				return 5;
 			case DRAGON_BREATH:
 			case HEALTH:
 			case FIREBOLT:
 			case RAISE_SKELETON:
 			case TELEPORTATION:
+			case DRAGON_SLAYING:
+			case FORCE:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case QUIETUS:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
 				throw new IllegalStateException("getDuration() should not be called on " + this);
 			}
 			throw Utils.newUnmatchedISE(this);
@@ -109,8 +159,17 @@ public interface ISpell extends Serializable {
 			case RAISE_SKELETON:
 			case SLOWNESS:
 			case TELEPORTATION:
+			case FORCE:
+			case LIGHTNING:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case VAMPIRISM:
 				return -1;
 			case FIREBOLT:
+			case DRAGON_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case UNDEAD_SLAYING:
 				return 1;
 			}
 			throw Utils.newUnmatchedISE(this);
@@ -120,26 +179,17 @@ public interface ISpell extends Serializable {
 		 * @return Whether this spell needs a line of sight to be cast.
 		 */
 		public boolean needLOS() {
-			switch (this) {
-			case BLOOD_LUST:
-			case DRAGON_BREATH:
-			case FIREBOLT:
-			case HEALTH:
-			case SLOWNESS:
-				return true;
-			case PROTECTION:
-			case RAISE_SKELETON:
-			case TELEPORTATION:
-				return false;
-			}
-			throw Utils.newUnmatchedISE(this);
+			return toBeamSpellKind() != null || toProjectileSpellKind() != null;
 		}
 
-		public boolean isRemovedByNegationPotion() {
+		public boolean isRemovedByNegationPotion(boolean ownerIsPlayer) {
 			switch (this) {
 			case DRAGON_BREATH:
-				/* Because it is implemented as a spell, but it isn't one */
-				return false;
+				/*
+				 * Because it is implemented as a spell for monsters, but it
+				 * isn't one
+				 */
+				return ownerIsPlayer;
 			case BLOOD_LUST:
 			case FIREBOLT:
 			case HEALTH:
@@ -147,31 +197,366 @@ public interface ISpell extends Serializable {
 			case RAISE_SKELETON:
 			case SLOWNESS:
 			case TELEPORTATION:
+			case DRAGON_SLAYING:
+			case FORCE:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
 				return true;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public static int getFireboltDamage() {
-			return 10;
+		public BeamSpellKind toBeamSpellKind() {
+			switch (this) {
+			case DRAGON_BREATH:
+			case BLOOD_LUST:
+			case FIREBOLT:
+			case HEALTH:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case TELEPORTATION:
+			case DRAGON_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case UNDEAD_SLAYING:
+				return null;
+			case FORCE:
+				return BeamSpellKind.FORCE;
+			case LIGHTNING:
+				return BeamSpellKind.LIGHTNING;
+			case PARALYSIS:
+				return BeamSpellKind.PARALYSIS;
+			case POISON:
+				return BeamSpellKind.POISON;
+			case QUIETUS:
+				return BeamSpellKind.QUIETUS;
+			case SLOWNESS:
+				return BeamSpellKind.SLOWNESS;
+			case VAMPIRISM:
+				return BeamSpellKind.VAMPIRISM;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public ProjectileSpellKind toProjectileSpellKind() {
+			switch (this) {
+			case DRAGON_BREATH:
+			case BLOOD_LUST:
+			case HEALTH:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case TELEPORTATION:
+			case FORCE:
+			case LIGHTNING:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case SLOWNESS:
+			case VAMPIRISM:
+				return null;
+			case FIREBOLT:
+				return ProjectileSpellKind.FIREBOLT;
+			case DRAGON_SLAYING:
+				return ProjectileSpellKind.DRAGON_SLAYING;
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+				return ProjectileSpellKind.ORC_N_GOBS_N_TROLLS_SLAYING;
+			case UNDEAD_SLAYING:
+				return ProjectileSpellKind.UNDEAD_SLAYING;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean canBeGenerated() {
+			switch (this) {
+			case BLOOD_LUST:
+			case DRAGON_BREATH:
+				return false;
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case FORCE:
+			case HEALTH:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case QUIETUS:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public static int getHealthAmount(int level) {
+			return getFireboltOrSlayingDamage(true, level);
+		}
+
+		public static int getVampirismAmount(int level) {
+			return getFireboltOrSlayingDamage(true, level);
+		}
+
+		public static int getFireboltOrSlayingDamage(boolean firebolt, int level) {
+			return getFireboltOrSlayingDamage(firebolt) + (3 * level * (1 + (firebolt ? 0 : 3)));
+		}
+
+		private static int getFireboltOrSlayingDamage(boolean firebolt) {
+			return 10 * (1 + (firebolt ? 0 : 3));
 		}
 	}
 
 	/**
 	 * @author smelC
 	 */
-	public static class Impl implements ISpell {
+	public static enum BeamSpellKind {
+		FORCE, LIGHTNING, PARALYSIS, POISON, QUIETUS, SLOWNESS, VAMPIRISM;
 
-		protected final SpellKind spellKind;
+		public boolean isBeamUnstoppable() {
+			switch (this) {
+			case LIGHTNING:
+				return true;
+			case FORCE:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case SLOWNESS:
+			case VAMPIRISM:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public /* @Nullable */ RunicKind toRunicKind() {
+			switch (this) {
+			case FORCE:
+				return RunicKind.FORCE;
+			case LIGHTNING:
+				return RunicKind.LIGHTNING;
+			case PARALYSIS:
+				return RunicKind.PARALYSIS;
+			case POISON:
+				return RunicKind.POISON;
+			case QUIETUS:
+				return RunicKind.QUIETUS;
+			case VAMPIRISM:
+				return RunicKind.VAMPIRISM;
+			case SLOWNESS:
+				return null;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+	}
+
+	public static enum ProjectileSpellKind {
+		DRAGON_SLAYING, FIREBOLT, ORC_N_GOBS_N_TROLLS_SLAYING, UNDEAD_SLAYING;
+	}
+
+	public static enum SpellActionKind implements CurseAffectedAction {
+		CAST, DROP;
+
+		@Override
+		public boolean forbiddenWhenCursed() {
+			switch (this) {
+			case CAST:
+				return false;
+			case DROP:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static final class Impl extends Item.SkeletonWithBoostRunics implements ISpell {
+
+		// Null for a blank spell book
+		protected final /* @Nullable */ SpellKind spellKind;
 
 		private static final long serialVersionUID = -128994758663031937L;
 
 		/** The cooldown until which the spell can be used */
 		protected int cooldown;
 
-		public Impl(SpellKind spellKind) {
+		private static final IColor YELLOW_COLOR = new IColor.Impl(238, 213, 25);
+		private static final IColor ORANGE_COLOR = new IColor.Impl(238, 126, 25);
+		private static final IColor RED_COLOR = new IColor.Impl(238, 25, 60);
+
+		public Impl(int level, /* @Nullable */ SpellKind spellKind, boolean cursed) {
+			super(level, cursed);
 			this.spellKind = spellKind;
 			this.cooldown = 0;
+		}
+
+		public static ISpell createMonsterSpell(int level, SpellKind spellKind) {
+			return new Impl(0, spellKind, false);
+		}
+
+		@Override
+		public char toDraw() {
+			if (spellKind == null)
+				return Constants.BLANK_SPELL;
+			else {
+				switch (spellKind) {
+				case BLOOD_LUST:
+					return Constants.NON_GENERATED_SPELL;
+				case DRAGON_BREATH:
+				case RAISE_SKELETON:
+				case FIREBOLT:
+					// return 'ƒ';
+				case HEALTH:
+				case PROTECTION:
+				case SLOWNESS:
+				case TELEPORTATION:
+					return Constants.NON_RUNE_SPELL;
+				case DRAGON_SLAYING:
+				case FORCE:
+				case LIGHTNING:
+				case ORC_N_GOBS_N_TROLLS_SLAYING:
+				case PARALYSIS:
+				case POISON:
+				case QUIETUS:
+				case UNDEAD_SLAYING:
+				case VAMPIRISM:
+					return Constants.RUNE_SPELL;
+				}
+				throw Utils.newUnmatchedISE(spellKind);
+			}
+		}
+
+		@Override
+		public boolean eligibleToReceiveRunics() {
+			return true;
+		}
+
+		@Override
+		public boolean eligibleToReceiveRune(RunicKind rk) {
+			return rk == RunicKind.VANILLA || spellKind == null;
+		}
+
+		@Override
+		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
+			final IColoredString<IColor> result = IColoredString.Impl.create();
+			result.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
+			result.append(" ", null);
+			result.append(msg.someSpellKind(spellKind, getDisplayedLevel()), null);
+			return result;
+		}
+
+		@Override
+		public final ItemKind getItemKind() {
+			return ItemKind.SPELL;
+		}
+
+		@Override
+		public final boolean isMetallic() {
+			return false;
+		}
+
+		@Override
+		public boolean shouldAutoPick() {
+			return true;
+		}
+
+		@Override
+		public FGColorProviderKind getFGColorProviderKind() {
+			return FGColorProviderKind.SPELL;
+		}
+
+		@Override
+		public Object toFGColorProvider() {
+			return this;
+		}
+
+		@Override
+		public RightPartKind getRightPartKind() {
+			return RightPartKind.ITEM;
+		}
+
+		@Override
+		public ItemWithRunics addToRunicKindLevel(RunicKind rk, int variation) {
+			if (spellKind == null) {
+				if (variation < 0) {
+					Global.errLog(Tags.GAME,
+							"Unexpected runic variation in ISpell.Impl::addToRunicKindLevel: " + variation);
+					return this;
+				}
+				if (variation == 0)
+					return this;
+				else
+					return new Impl(variation, /* @Nullable */ rk.toSpellKind(), cursed);
+			} else {
+				if (rk == RunicKind.VANILLA)
+					return new Impl(boost + variation, spellKind, cursed);
+				else {
+					if (rk.toSpellKind() != spellKind) {
+						Global.errLog(Tags.GAME,
+								"Cannot boost a " + spellKind + " spell with a " + rk + " rune");
+						return this;
+					}
+					return new Impl(boost + variation, spellKind, cursed);
+				}
+			}
+		}
+
+		@Override
+		public ItemWithRunics addRunics(IRunics runics) {
+			final IRunic vanillaRunic = runics.getVanillaRunic();
+			final List<IRunic> nonVanillaRunics_ = runics.getNonVanillaRunics_();
+			if (vanillaRunic == null == nonVanillaRunics_.isEmpty()) {
+				Global.errLog(Tags.GAME, "Cannot boost a " + spellKind + " spell with: " + runics);
+				return this;
+			}
+			if (vanillaRunic == null) {
+				if (1 < nonVanillaRunics_.size()) {
+					Global.errLog(Tags.GAME, "Ignoring " + String.valueOf(nonVanillaRunics_.size() - 1)
+							+ " branded runes when boosting a " + spellKind + " spell");
+				}
+				final IRunic fst = nonVanillaRunics_.get(0);
+				return addToRunicKindLevel(fst.getRunicKind(), fst.getLevel());
+			} else {
+				return addToRunicKindLevel(RunicKind.VANILLA, vanillaRunic.getLevel());
+			}
+		}
+
+		@Override
+		public ISpell setRunics(IRunics runics) {
+			final IRunic vanillaRunic = runics.getVanillaRunic();
+			final List<IRunic> nonVanillaRunics_ = runics.getNonVanillaRunics_();
+			if (vanillaRunic == null == nonVanillaRunics_.isEmpty()) {
+				Global.errLog(Tags.GAME, "Cannot set " + runics + " in spell " + spellKind);
+				return this;
+			}
+			if (vanillaRunic == null) {
+				if (1 < nonVanillaRunics_.size()) {
+					Global.errLog(Tags.GAME, "Ignoring " + String.valueOf(nonVanillaRunics_.size() - 1)
+							+ " branded runes when boosting a " + spellKind + " spell");
+				}
+				final IRunic fst = nonVanillaRunics_.get(0);
+				return new Impl(fst.getLevel(), fst.getRunicKind().toSpellKind(), cursed);
+			} else {
+				return new Impl(vanillaRunic.getLevel(), null, cursed);
+			}
+		}
+
+		@Override
+		public ISpell curse() {
+			return new Impl(boost, spellKind, cursed);
+		}
+
+		@Override
+		public ItemWithRunicKind getIWRKind() {
+			// TODO Auto-generated method stub
+			return null;
 		}
 
 		@Override
@@ -189,30 +574,93 @@ public interface ISpell extends Serializable {
 		}
 
 		@Override
-		public void recordCast(WizardLevel wl) {
+		public void recordCast(IAnimate caster) {
 			if (0 < cooldown)
 				Global.errLog(Tags.GAME, "Casting a spell whose cooldown isn't finished: " + this);
-			this.cooldown = spellKind.getCooldown() + wl.getCooldownModifier();
+			this.cooldown = Math.max(0, spellKind.getCooldown() + getCooldownModifier());
 		}
 
 		@Override
-		public int getCastDistance(WizardLevel wl) {
-			return spellKind.getCastDistance() + wl.getCastDistanceModifier();
+		public int getCastDistance(IAnimate caster) {
+			return spellKind.getCastDistance(caster.isPlayer()) + getCastDistanceModifier();
 		}
 
 		@Override
-		public int getDuration(WizardLevel wl) {
-			return spellKind.getDuration() + wl.getDurationModifier();
+		public int getDuration() {
+			return spellKind.getDuration() + getDurationModifier();
 		}
 
 		@Override
-		public int getRadius(WizardLevel wl) {
-			return spellKind.getRadius() + wl.getRadiusModifier();
+		public int getRadius() {
+			return spellKind.getRadius() + getRadiusModifier();
+		}
+
+		@Override
+		public TIKind getThrowableItemKind() {
+			return TIKind.SPELL;
+		}
+
+		private int getCooldownModifier() {
+			return -boost;
+		}
+
+		private int getCastDistanceModifier() {
+			return boost;
+		}
+
+		private int getDurationModifier() {
+			return boost;
+		}
+
+		private int getRadiusModifier() {
+			return 0;
+		}
+
+		@Override
+		public IColor toOffensiveColor() {
+			if (boost <= 3)
+				return YELLOW_COLOR;
+			else if (boost <= 6)
+				return ORANGE_COLOR;
+			else
+				return RED_COLOR;
 		}
 
 		@Override
 		public SpellKind getSpellKind() {
 			return spellKind;
+		}
+
+		@Override
+		public int getDisplayedLevel() {
+			return boost;
+		}
+
+		@Override
+		public int getEffectiveLevel() {
+			return getDisplayedLevel() + 1;
+		}
+
+		@Override
+		public int hashCode() {
+			final int prime = 31;
+			int result = super.hashCode();
+			result = prime * result + ((spellKind == null) ? 0 : spellKind.hashCode());
+			return result;
+		}
+
+		@Override
+		public boolean equals(Object obj) {
+			if (this == obj)
+				return true;
+			if (!super.equals(obj))
+				return false;
+			if (getClass() != obj.getClass())
+				return false;
+			Impl other = (Impl) obj;
+			if (spellKind != other.spellKind)
+				return false;
+			return true;
 		}
 
 		@Override

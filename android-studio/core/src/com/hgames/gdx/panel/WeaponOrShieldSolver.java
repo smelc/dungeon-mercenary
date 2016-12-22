@@ -17,11 +17,11 @@ import com.hgames.shared.item.Shield;
 /**
  * @author smelC
  */
-final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Color> {
+public final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Color> {
 
 	protected final GDXGame gdxGame;
 
-	WeaponOrShieldSolver(GDXGame gdxGame, ItemWithRunics item, WeaponOrShieldActionKind wak) {
+	public WeaponOrShieldSolver(GDXGame gdxGame, ItemWithRunics item, WeaponOrShieldActionKind wak) {
 		super(gdxGame, item, wak);
 		this.gdxGame = gdxGame;
 	}
