@@ -61,7 +61,4 @@ public enum DragonColor {
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	public int getRunicLevel(boolean baby) {
-		return 3 * (baby ? 1 : 3);
-	}
 }

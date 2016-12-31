@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
@@ -104,6 +105,8 @@ public interface IDescriptions {
 				return describeRunic(ae, (IRunic) i);
 			case SHIELD:
 				return describeShield(ae, (Shield) i);
+			case SPELL:
+				return describeSpell(ae, (ISpell) i);
 			case WEAPON:
 				return describeWeapon(ae, (IWeapon) i);
 			}
@@ -119,6 +122,8 @@ public interface IDescriptions {
 		protected abstract List<IColoredString<IColor>> describeRunic(IAnimate ae, IRunic r);
 
 		protected abstract List<IColoredString<IColor>> describeShield(IAnimate ae, Shield s);
+
+		protected abstract List<IColoredString<IColor>> describeSpell(IAnimate ae, ISpell s);
 
 		protected abstract List<IColoredString<IColor>> describeWeapon(IAnimate ae, IWeapon w);
 

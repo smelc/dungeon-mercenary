@@ -2,11 +2,7 @@ package com.hgames.shared.gridelement;
 
 import java.io.ObjectStreamException;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.EnumSet;
-import java.util.List;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.InRightPartElement;
@@ -61,14 +57,6 @@ public interface IMapCell extends Serializable {
 	public boolean canPutAnimate(boolean waterborn, boolean flying, boolean engraved);
 
 	public/* @Nullable */IGuardable getGuardable();
-
-	/**
-	 * This method's result is not cached. You should try to avoid calling it
-	 * except for debugging purposes.
-	 * 
-	 * @return All elements at this cell.
-	 */
-	public Collection<IAnimate> getAllAnimates();
 
 	public boolean seenByPlayer();
 
@@ -256,6 +244,7 @@ public interface IMapCell extends Serializable {
 
 		protected /* @Nullable */ItemOrTrap onFloor;
 		private /* @Nullable */FloorTerrain lop;
+		// FIXME CH Rename me into 'buried'
 		protected /* @Nullable */IAnimate below;
 
 		protected int bloodSpatter = 0;
@@ -325,6 +314,7 @@ public interface IMapCell extends Serializable {
 		 *         creature is buried on this cell, this method returns
 		 *         something.
 		 */
+		// FIXME CH Rename me into 'getBuried()'
 		public/* @Nullable */IAnimate getBelowFloor() {
 			return below;
 		}
@@ -394,16 +384,6 @@ public interface IMapCell extends Serializable {
 		@Override
 		public/* @Nullable */IGuardable getGuardable() {
 			return below == null ? null : /* a corpse */ below.toIGuardable();
-		}
-
-		@Override
-		public Collection<IAnimate> getAllAnimates() {
-			final List<IAnimate> result = new ArrayList<IAnimate>();
-			if (walker != null)
-				result.add(walker);
-			if (below != null)
-				result.add(below);
-			return result;
 		}
 
 		@Override
@@ -668,7 +648,13 @@ public interface IMapCell extends Serializable {
 			} else {
 				switch (o.getAITKind()) {
 				case ANIMATE:
-					return ((IAnimate) o).getSymbol();
+					final IAnimate animate = (IAnimate) o;
+					if (animate == walker)
+						return animate.getSymbol();
+					else {
+						assert animate == below;
+						return Constants.CORPSE;
+					}
 				case ITEM:
 				case TRAP:
 					if (feature != null)
@@ -735,12 +721,18 @@ public interface IMapCell extends Serializable {
 			return result;
 		}
 
+		/**
+		 * @param color
+		 *            Whether the result is used for the color.
+		 */
 		private AnimateOrItemOrTrap getAnimateOrItemOrTrapToDraw(CellDrawingConfiguration cdc,
 				boolean color) {
 			if (walker != null && !cdc.ignoreWalker && (!IAnimate.Util.isHidden(walker) || color))
 				return walker;
 			else if (onFloor != null && onFloor != cdc.phantom)
 				return onFloor;
+			else if (cdc.showBurieds && below != null)
+				return below;
 			else
 				return null;
 		}
@@ -764,11 +756,6 @@ public interface IMapCell extends Serializable {
 			implements IMapCell, IFGColorProvider, Serializable, InRightPartElement {
 
 		private static final long serialVersionUID = 2734028008770593149L;
-
-		@Override
-		public final Collection<IAnimate> getAllAnimates() {
-			return Collections.emptyList();
-		}
 
 		@Override
 		public final boolean canPutAnimate(boolean waterborn, boolean flying, boolean engraved) {
@@ -848,14 +835,6 @@ public interface IMapCell extends Serializable {
 		@Override
 		public IGuardable getGuardable() {
 			return null;
-		}
-
-		@Override
-		public Collection<IAnimate> getAllAnimates() {
-			if (walker == null)
-				return Collections.emptyList();
-			else
-				return Utils.newSingletonArrayList(walker);
 		}
 
 		@Override

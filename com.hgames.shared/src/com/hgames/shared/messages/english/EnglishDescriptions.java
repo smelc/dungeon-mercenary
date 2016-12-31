@@ -11,6 +11,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ContactAttackSolver;
 import com.hgames.shared.attack.ForceSolver;
 import com.hgames.shared.attack.IAttackSolver;
+import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.LightningSolver;
 import com.hgames.shared.attack.SwordSpecialAttackSolver;
 import com.hgames.shared.color.HColorCenter;
@@ -53,10 +54,12 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	final EnglishMessages messages;
 	private final EnglishRunicsDescription erd;
+	private final EnglishSpellsDescription esd;
 
 	public EnglishDescriptions(EnglishMessages encloser) {
 		this.messages = encloser;
 		this.erd = new EnglishRunicsDescription(this);
+		this.esd = new EnglishSpellsDescription(this);
 	}
 
 	@Override
@@ -572,6 +575,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append("reduces your dash distance", NEGATIVE);
 			buf.append(" by " + MoveOption.dashMalus(iwr) + ".", null);
 		}
+	}
+
+	@Override
+	protected List<IColoredString<IColor>> describeSpell(IAnimate ae, ISpell s) {
+		return esd.describeSpell(ae, s);
 	}
 
 	@Override

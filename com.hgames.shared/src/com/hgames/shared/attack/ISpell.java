@@ -13,11 +13,12 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.CurseAffectedAction;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.item.IRunic.SlayingKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.ThrowableItem;
-import com.hgames.shared.item.ThrowableItem.TIKind;
+import com.hgames.shared.item.ThrowableItemSolver.ThrowableOrSpellTarget;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -307,8 +308,38 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableItem, Serializabl
 			return getFireboltOrSlayingDamage(firebolt) + (3 * level * (1 + (firebolt ? 0 : 3)));
 		}
 
+		public static int getVanillaBreathDamagae(int level) {
+			return getFireboltOrSlayingDamage(true, level);
+		}
+
 		private static int getFireboltOrSlayingDamage(boolean firebolt) {
 			return 10 * (1 + (firebolt ? 0 : 3));
+		}
+
+		public ThrowableOrSpellTarget getTargetKind() {
+			switch (this) {
+			case BLOOD_LUST:
+			case HEALTH:
+			case PROTECTION:
+				return ThrowableOrSpellTarget.ALLY_OR_ITSELF;
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case FORCE:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case QUIETUS:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return ThrowableOrSpellTarget.ENEMY;
+			case RAISE_SKELETON:
+				return ThrowableOrSpellTarget.BURIED;
+			}
+			throw Utils.newUnmatchedISE(this);
 		}
 	}
 
@@ -356,6 +387,20 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableItem, Serializabl
 
 	public static enum ProjectileSpellKind {
 		DRAGON_SLAYING, FIREBOLT, ORC_N_GOBS_N_TROLLS_SLAYING, UNDEAD_SLAYING;
+
+		public SlayingKind toSlayingKind() {
+			switch (this) {
+			case FIREBOLT:
+				return null;
+			case DRAGON_SLAYING:
+				return SlayingKind.DRAGON;
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+				return SlayingKind.ORC_N_GOBS_N_TROLLS;
+			case UNDEAD_SLAYING:
+				return SlayingKind.UNDEAD;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 
 	public static enum SpellActionKind implements CurseAffectedAction {

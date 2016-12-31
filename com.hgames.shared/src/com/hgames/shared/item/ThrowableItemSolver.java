@@ -26,7 +26,22 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableItem> extends It
 
 	public abstract boolean mayAffect(IMapCell mc);
 
+	public abstract boolean throwOrBeamIsOnlyStoppedByWalls();
+
+	/**
+	 * Use to determine the default target.
+	 */
+	public abstract ThrowableOrSpellTarget getTargetKind();
+
 	public IAnimate getThrower() {
 		return ae;
 	}
+
+	public enum ThrowableOrSpellTarget {
+		ENEMY,
+		ALLY,
+		ALLY_OR_ITSELF,
+		BURIED
+	}
+
 }

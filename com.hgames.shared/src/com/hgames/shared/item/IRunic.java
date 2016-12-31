@@ -83,7 +83,7 @@ public interface IRunic extends Item {
 			return color;
 		}
 
-		public SlayingKind toSlayingKind() {
+		public /* @Nullable */ SlayingKind toSlayingKind() {
 			switch (this) {
 			case DRAGON_SLAYING:
 				return SlayingKind.DRAGON;
@@ -98,7 +98,7 @@ public interface IRunic extends Item {
 			case QUIETUS:
 			case VAMPIRISM:
 			case VANILLA:
-				throw new IllegalStateException(this + " isn't a runic of slaying");
+				return null;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

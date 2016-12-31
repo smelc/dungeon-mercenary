@@ -28,12 +28,12 @@ public class ThrowMode {
 
 	/**
 	 * The last member of {@link #orangePath} that is reachable. It is the
-	 * center of the throwing point. It cannot be a wall.
+	 * center of the throwing point.
 	 */
 	public /* @Nullable */ Coord impactPoint;
 
 	/** The solver to call when the throwing destination has been chosen */
-	public final /* @Nullable */ ThrowableItemSolver<?, ?> solver;
+	public final ThrowableItemSolver<?, ?> solver;
 
 	public ThrowMode(ThrowableItemSolver<?, ?> solver) {
 		this.solver = solver;
@@ -69,6 +69,7 @@ public class ThrowMode {
 			 * Now delete the end of the path that is blocked by an impassable
 			 * element (if any).
 			 */
+			final boolean unstoppableBeam = solver.throwOrBeamIsOnlyStoppedByWalls();
 			final Level<?> level = thrower.getLevel();
 			if (level != null) {
 				int blocker = -1;
@@ -80,12 +81,16 @@ public class ThrowMode {
 					switch (sge.getMapCellKind()) {
 					case CHASM:
 						final IMapCell.ChasmOrFloor chasm = (IMapCell.ChasmOrFloor) sge;
+						if (unstoppableBeam)
+							continue;
 						if (blocker(throwerTeam, chasm.getWalker()))
 							/* We'll exit the loop right away */
 							blocker = i;
 						continue;
 					case FLOOR:
 						final IMapCell.Floor stack = (IMapCell.Floor) sge;
+						if (unstoppableBeam)
+							continue;
 						if (stack.hasDoor() || stack.getBarrelKind() != null
 								|| blocker(throwerTeam, stack.getWalker()))
 							/* We'll exit the loop right away */

@@ -201,7 +201,7 @@ public class TargetChooser {
 
 		/* Try to find another target */
 
-		final Set<Coord> enemies = level.getEnemiesOf(atteam);
+		final Set<Coord> enemies = level.getEnemiesOf(pool, atteam);
 		final Iterator<Coord> it = enemies.iterator();
 		final PriorityQueue<CoordAndDistance> candidates = pool.obtainPQCAD();
 		try {

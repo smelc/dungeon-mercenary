@@ -827,7 +827,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	}
 
 	@Override
-	public Global getGlobal() {
+	public final Global getGlobal() {
 		return global;
 	}
 
@@ -835,7 +835,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	 * @return A non-{@code null} reference if
 	 *         {@link GameExtras#isInThrowMode()} holds.
 	 */
-	public ThrowMode getThrowMode() {
+	@Override
+	public final ThrowMode getThrowMode() {
 		return throwMode;
 	}
 

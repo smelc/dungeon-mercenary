@@ -1285,7 +1285,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate a, boolean firebolt) {
+	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate a, Boolean firebolt) {
 		final StringBuilder result = new StringBuilder();
 		if (a.isPlayer())
 			result.append("Your skin");
@@ -1311,8 +1311,13 @@ public class EnglishMessages extends MessagesSkeleton {
 			}
 			result.append(" is hit");
 		}
-		result.append(" by the ");
-		result.append(firebolt ? "firebolt" : "projectile");
+		result.append(" by ");
+		if (firebolt == null)
+			result.append("a cone of burning fire");
+		else if (firebolt)
+			result.append("the firebolt");
+		else
+			result.append("the projectile");
 		return result.toString();
 	}
 
@@ -1933,7 +1938,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String hitByDragonBreath(IAnimate hit, boolean baby, DragonColor color) {
+	public String hitByDragonBreath(IAnimate hit, IAnimate caster, DragonColor color) {
 		final StringBuilder result = new StringBuilder();
 		final boolean player = hit.isPlayer();
 		if (player) {
@@ -1944,9 +1949,10 @@ public class EnglishMessages extends MessagesSkeleton {
 			result.append(" is engulfed by the ");
 		}
 		result.append(colorOf(color, false));
-		if (baby)
-			result.append("baby ");
-		result.append("'s dragon breath");
+		result.append("'s ");
+		if (caster.getMonsterKind().isDragon())
+			result.append("'dragon ");
+		result.append("breath");
 		if (player)
 			result.append(player ? ", " : " and ");
 		switch (color) {

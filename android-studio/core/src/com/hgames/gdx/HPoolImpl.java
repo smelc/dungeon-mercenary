@@ -16,6 +16,7 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.pool.HPool;
 import com.hgames.shared.scheduling.Scheduler;
+import com.hgames.shared.team.Team;
 
 import squidpony.squidmath.Coord;
 
@@ -38,6 +39,7 @@ public class HPoolImpl implements HPool {
 	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
 	private final HashSetPool<IAnimate> saePool = new HashSetPool<IAnimate>(IAnimate.class);
 	private final EnumSetPool<FloorAttribute> sfaPool = new EnumSetPool<FloorAttribute>(FloorAttribute.class);
+	private final EnumSetPool<Team> stPool = new EnumSetPool<Team>(Team.class);
 
 	private final CollectionPool<PriorityQueue<CoordAndDistance>> pqcadPool = new CollectionPool<PriorityQueue<CoordAndDistance>>() {
 		@Override
@@ -116,6 +118,13 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
+	public EnumSet<Team> obtainST() {
+		final EnumSet<Team> result = stPool.obtain();
+		assert result.isEmpty();
+		return result;
+	}
+
+	@Override
 	public PriorityQueue<CoordAndDistance> obtainPQCAD() {
 		final PriorityQueue<CoordAndDistance> result = pqcadPool.obtain();
 		assert result.isEmpty();
@@ -171,6 +180,11 @@ public class HPoolImpl implements HPool {
 	@Override
 	public void freeSFA(EnumSet<FloorAttribute> o) {
 		sfaPool.free(o);
+	}
+
+	@Override
+	public void freeST(EnumSet<Team> o) {
+		stPool.free(o);
 	}
 
 	@Override

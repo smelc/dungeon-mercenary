@@ -11,6 +11,7 @@ import com.hgames.shared.color.IColor.MutableIColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.scheduling.Scheduler;
+import com.hgames.shared.team.Team;
 
 import squidpony.squidmath.Coord;
 
@@ -31,6 +32,8 @@ public interface HPool {
 
 	public EnumSet<FloorAttribute> obtainSFA();
 
+	public EnumSet<Team> obtainST();
+
 	public PriorityQueue<CoordAndDistance> obtainPQCAD();
 
 	public Scheduler.Bucket obtainSchedulerBucket();
@@ -50,6 +53,8 @@ public interface HPool {
 	public void freeSAE(HashSet<IAnimate> o);
 
 	public void freeSFA(EnumSet<FloorAttribute> o);
+
+	public void freeST(EnumSet<Team> o);
 
 	public void freePQCAD(PriorityQueue<CoordAndDistance> o);
 

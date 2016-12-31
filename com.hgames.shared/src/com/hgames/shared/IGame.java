@@ -194,6 +194,12 @@ public interface IGame<T> {
 	 */
 	public void toggleThrowMode(ThrowableItemSolver<?, ?> solver);
 
+	public /* @Nullable */ ThrowMode getThrowMode();
+
+	/* public boolean isInThrowMode(); is in GameExtras */
+
+	public boolean shouldShowBurieds();
+
 	public boolean isKeyboardAvailable();
 
 	/**
@@ -240,7 +246,7 @@ public interface IGame<T> {
 		public void putMapsForPlayers(boolean fow, boolean perlin) {
 			final List<IAnimate> players = getPlayers(false);
 			final IAnimate fst = players.get(0);
-			putMaps(fow, DrawOptions.create(fst.getLevel(), fst.toCoord(), fst, perlin));
+			putMaps(fow, DrawOptions.create(fst.getLevel(), fst.toCoord(), fst, perlin, shouldShowBurieds()));
 		}
 
 		@Override
@@ -256,6 +262,24 @@ public interface IGame<T> {
 		@Override
 		public final boolean acceptsCellSize(int cellSize) {
 			return Utils.isEven(cellSize) && hasFontForCellOfSize(cellSize);
+		}
+
+		@Override
+		public final boolean shouldShowBurieds() {
+			final ThrowMode throwMode = getThrowMode();
+			if (throwMode == null)
+				return false;
+			else {
+				switch (throwMode.solver.getTargetKind()) {
+				case ALLY:
+				case ALLY_OR_ITSELF:
+				case ENEMY:
+					return false;
+				case BURIED:
+					return true;
+				}
+				throw Utils.newUnmatchedISE(throwMode.solver.getTargetKind());
+			}
 		}
 
 		public/* @Nullable */KillList getKillList() {

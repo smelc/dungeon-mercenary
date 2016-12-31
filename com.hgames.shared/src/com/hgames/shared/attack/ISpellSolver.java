@@ -78,8 +78,11 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 * The monster at {@link #target}, if any. When a monster casts a spell,
 		 * this is always non-null.
 		 */
-		protected final IAnimate attacked;
-		/** The cell chosen by the player */
+		protected final /* @Nullable */ IAnimate attacked;
+		/**
+		 * The cell chosen by the player or the coordinate of {@link #attacked}
+		 * if it was given at construction time.
+		 */
 		protected final Coord target;
 
 		/** The spell to cast */
@@ -92,9 +95,24 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		@SuppressWarnings("unchecked")
 		public Impl(Game<T> game, IAnimate attacker, Coord target, ISpell spell) {
 			super(game, (Level<T>) attacker.getLevel(), attacker);
+			assert target != null;
+			this.game = game;
+			this.attacked = attacker.getLevel().extras.getWalkerAt(target);
+			this.target = target;
+			this.spell = spell;
+		}
+
+		@SuppressWarnings("unchecked")
+		public Impl(Game<T> game, IAnimate attacker, IAnimate attacked, ISpell spell) {
+			super(game, (Level<T>) attacker.getLevel(), attacker);
+			assert attacked != null;
 			assert attacker.getLevel() == attacked.getLevel();
 			this.game = game;
 			this.attacked = attacked;
+			if (attacked == null)
+				Global.errLog(Tags.GAME, "This constructor of " + getClass().getSimpleName()
+						+ " doesn't expect 'attacked' to be null");
+			this.target = attacked == null ? null : attacked.toCoord();
 			this.spell = spell;
 		}
 
@@ -188,17 +206,10 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 * @return Whether the breath was done.
 		 */
 		protected boolean solveDragonBreath() {
-			if (!attacker.getMonsterKind().isDragon()) {
-				Global.errLog(Tags.GAME,
-						"Seeing a dragon breath performed by a " + attacker.getMonsterKind());
-				return false;
-			}
-
 			final Coord attackerc = attacker.toCoord();
 			final Coord attackedc = attacked.toCoord();
 
 			final MKind mkind = attacker.getMonsterKind();
-			final boolean baby = MKind.isBabyDragon(mkind);
 
 			{
 				final int breathDistance = spell.getCastDistance(attacker);
@@ -235,15 +246,16 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			}
 
 			/* Do the effect */
-			final DragonColor dragonColor = mkind.toDragonColor();
+			final /* @Nullable */ DragonColor dragonColor = mkind.toDragonColor();
+			final int spellLevel = spell.getEffectiveLevel();
 			for (CoordNDouble covered : area) {
 				final IAnimate walker = level.extras.getWalkerAt(covered.c.x, covered.c.y);
 				if (walker != null)
-					handleDragonBreathHit(dragonColor, baby, walker);
+					handleDragonBreathHit(attacker, dragonColor, spellLevel, walker);
 			}
 
 			/* Do the animation */
-			final IColor color = dragonColor.getColor();
+			final IColor color = dragonColor == null ? spell.toOffensiveColor() : dragonColor.getColor();
 			final Map<Integer, List<Coord>> distance2Cells = new HashMap<>(4);
 			final HPool pool = game.getGlobal().pool;
 			final PriorityQueue<CoordAndDistance> candidates = pool.obtainPQCAD();
@@ -325,22 +337,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			a.setPost(new MustRunnable() {
 				@Override
 				protected void run0() {
-					if (attacked.isDead())
-						/* Nothing to do */
-						return;
-					final Level<?> l = attacked.getLevel();
-					if (attacked.isPlayer() || (l != null
-							&& Boolean.TRUE.equals(l.visibleByPlayersFOV(attacked.toCoord())))) {
-						game.writeInInfoPanel(
-								game.getGlobal().messages
-										.theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(attacked,
-												slayingKind == null),
-								game.getColorCenter().get(offensiveColor));
-					}
-					attacked.setHealth(attacked.getHealth()
-							- (SpellKind.getFireboltOrSlayingDamage(firebolt, spell.getEffectiveLevel())));
-					if (attacked.isDead() && l != null)
-						l.remove(attacked, true, null, false);
+					handleFireboltOrSlayingOrVanillaBreathHit(slayingKind == null, offensiveColor);
 				}
 			});
 			addAnimation(a);
@@ -801,16 +798,20 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			}
 		}
 
-		private void handleDragonBreathHit(DragonColor color, boolean baby, /* @Nullable */ IAnimate hit) {
-			if (hit == null || hit == attacker)
+		/**
+		 * @param color
+		 *            Nullable when cast not by a dragon
+		 */
+		private void handleDragonBreathHit(IAnimate caster, /* @Nullable */ DragonColor color, int level,
+				/* @Nullable */ IAnimate hit) {
+			if (hit == null || hit == attacker || color == null)
 				return;
-			final int level = color.getRunicLevel(baby);
 			switch (color) {
 			case GREEN:
 				final boolean affected = ContactAttackSolver.handlePoison(level, global.detailRNG, attacked,
-						/* hit proba */ 50);
+						/* hit proba */ 100);
 				if (affected)
-					addInfo(global.messages.hitByDragonBreath(attacked, baby, color));
+					addInfo(global.messages.hitByDragonBreath(attacked, caster, color));
 				return;
 			case BLUE:
 				@SuppressWarnings("unchecked")
@@ -823,9 +824,40 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			case BLACK:
 			case GOLD:
 			case RED:
+				handleFireboltOrSlayingOrVanillaBreathHit(null,
+						color == null ? IColor.Impl.WHITE : color.getColor());
 				return;
 			}
 			throw Utils.newUnmatchedISE(color);
+		}
+
+		/**
+		 * @param fireboltOrSlayingOrBreath
+		 *            true for firebolt, false for a slaying projectile, null
+		 *            for a breath.
+		 */
+		private void handleFireboltOrSlayingOrVanillaBreathHit(Boolean fireboltOrSlayingOrBreath,
+				IColor textColor) {
+			if (attacked.isDead())
+				/* Got killed asynchronously!? */
+				return;
+			final Level<?> l = attacked.getLevel();
+			if (attacked.isPlayer()
+					|| (l != null && Boolean.TRUE.equals(l.visibleByPlayersFOV(attacked.toCoord())))) {
+				game.writeInInfoPanel(
+						game.getGlobal().messages.theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(
+								attacked, fireboltOrSlayingOrBreath == null),
+						game.getColorCenter().get(textColor));
+			}
+			final int damages;
+			final int effectiveLevel = spell.getEffectiveLevel();
+			if (fireboltOrSlayingOrBreath == null)
+				damages = SpellKind.getVanillaBreathDamagae(effectiveLevel);
+			else
+				damages = SpellKind.getFireboltOrSlayingDamage(fireboltOrSlayingOrBreath, effectiveLevel);
+			attacked.setHealth(attacked.getHealth() - damages);
+			if (attacked.isDead() && l != null)
+				l.remove(attacked, true, null, false);
 		}
 
 		private boolean coversBarrels(Collection<? extends CoordNDouble> cs) {

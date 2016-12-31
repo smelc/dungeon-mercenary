@@ -78,6 +78,9 @@ public class LevelExtras<T> implements Serializable {
 	}
 
 	public /* @Nullable */ IAnimate getWalkerAt(int x, int y) {
+		if (!DungeonUtility.inLevel(level.grid.map, x, y))
+			return null;
+
 		final IMapCell mc = level.grid.map[x][y];
 		switch (mc.getMapCellKind()) {
 		case CHASM:

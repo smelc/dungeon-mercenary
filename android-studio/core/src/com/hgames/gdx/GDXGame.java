@@ -479,12 +479,13 @@ public final class GDXGame extends Game<Color> {
 
 			/* Show throwing path */
 			final IAnimate player = getPlayerWhoseTurnIsNext();
-			final IAnimate closestEnemy = LevelUtils.findClosestEnemy(player,
-					(int) Math.round(player.getRace().getSightDistance()), true);
-			if (closestEnemy == null) {
+			final IAnimate closestTarget = LevelUtils.findClosest(getGlobal().pool, player,
+					(int) Math.round(player.getRace().getSightDistance()), solver.getTargetKind(), true);
+
+			if (closestTarget == null) {
 				throwMode.userCursor = player.toCoord();
 			} else {
-				final Queue<Coord> line = Bresenham.line2D(player.toCoord(), closestEnemy.toCoord());
+				final Queue<Coord> line = Bresenham.line2D(player.toCoord(), closestTarget.toCoord());
 				if (!line.isEmpty())
 					throwMode.set(player, line);
 			}

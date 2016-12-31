@@ -398,7 +398,11 @@ public interface IMessages {
 
 	public String yourItemRusts(Item item);
 
-	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, boolean firebolt);
+	/**
+	 * @param firebolt
+	 * 			true for firebolt, false for a slaying projectile, null for a breath.
+	 */
+	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, Boolean firebolt);
 
 	public String theFooIsAffectedOrNotByTheBeamFiredBy(IAnimate hit, BeamSpellKind bsk, IAnimate caster,
 			boolean affected);
@@ -563,7 +567,7 @@ public interface IMessages {
 
 	public String theFooIsKilledByTheNegationPotion(IAnimate animate, boolean drinkOrSpill);
 
-	public String hitByDragonBreath(IAnimate hit, boolean baby, DragonColor color);
+	public String hitByDragonBreath(IAnimate hit, IAnimate caster, DragonColor color);
 
 	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, IWeapon w, IAnimate sucked);
 

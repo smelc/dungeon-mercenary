@@ -1,5 +1,7 @@
 package com.hgames.shared.level;
 
+import static com.hgames.shared.gridelement.MCDirty.hasBuried;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -9,7 +11,6 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import com.hgames.shared.Game;
@@ -879,6 +880,7 @@ public final class Level<T> implements Serializable {
 			cellDrawingConfiguration = new CellDrawingConfiguration();
 		cellDrawingConfiguration.config = grid.config;
 		cellDrawingConfiguration.phantom = phantom;
+		cellDrawingConfiguration.showBurieds = opts.showBurieds;
 
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
@@ -893,13 +895,13 @@ public final class Level<T> implements Serializable {
 				final /* @Nullable */ Adjacency adjacency = telepathic
 						? Utils.isAdjacent(telepathyTriggers, mapx, mapy, true) : null;
 				final boolean telepathyVisible = adjacency != null;
-				if (visible || known || telepathyVisible) {
+				final boolean corpseVisible = opts.showBurieds && hasBuried(mc);
+				if (visible || known || telepathyVisible || corpseVisible) {
 					cellDrawingConfiguration.ignoreWalker = !(visible || telepathyVisible);
 					final/* @Nullable */IFGColorProvider icp = mc
 							.getFGColorProvider(cellDrawingConfiguration);
-					/* visible or known or telepathyVisible element */
 					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy])
-							: (telepathyVisible ? transparent : knownUnseenFow);
+							: ((telepathyVisible || corpseVisible) ? transparent : knownUnseenFow);
 					setLightsUnderFow(mc, icp, global, x, y, visible, telepathyVisible, adjacency,
 							transparent, opts);
 					setForeground(cellDrawingConfiguration, mc, icp, x, y, visible, telepathyVisible,
@@ -929,12 +931,17 @@ public final class Level<T> implements Serializable {
 
 	private void setLightsUnderFow(IMapCell mc, IFGColorProvider icp, Global global, int x, int y,
 			boolean visible, boolean telepathyVisible, Adjacency adjacency, T transparent, DrawOptions opts) {
-		if (!visible && telepathyVisible) {
+		if (!visible && (telepathyVisible || opts.showBurieds)) {
 			assert adjacency != null;
 			final List<T> tlights = colorCenter.getTelepathyLights();
-			if (!opts.perlin)
-				layers.lightsUnderFow[x][y] = tlights.get(adjacency == Adjacency.EXACT ? 0
-						: (1 + global.detailRNG.nextInt(tlights.size() - 1)));
+			if (!opts.perlin) {
+				final int tlightsIdx;
+				if (adjacency == Adjacency.EXACT || opts.showBurieds)
+					tlightsIdx = 0;
+				else
+					tlightsIdx = 1 + global.detailRNG.nextInt(tlights.size() - 1);
+				layers.lightsUnderFow[x][y] = tlights.get(tlightsIdx);
+			}
 			/* else do not change it, otherwise it'd flicker */
 		} else {
 			if (icp instanceof IAnimate) {
@@ -1286,30 +1293,57 @@ public final class Level<T> implements Serializable {
 
 	/**
 	 * @param team
-	 * @return An set containing all coordinates of all enemies of {@code team}.
+	 * @return A set containing all coordinates of all enemies/allies of
+	 *         {@code team}.
 	 */
-	public Set<Coord> getEnemiesOf(Team team) {
-		assert teamToCoords.containsKey(team);
-		final int ttcsz = teamToCoords.size();
-		if (ttcsz == 2 || (ttcsz == 3 && teamToCoords.containsKey(Team.NEUTRAL))) {
-			/* Yummy, there'll be little allocations */
-			for (Map.Entry<Team, ? extends Set<Coord>> entry : teamToCoords.entrySet()) {
-				final Team t = entry.getKey();
-				if (t != Team.NEUTRAL && !t.equals(team))
-					return entry.getValue();
+	/* This method is optimized, because it is called quite often */
+	public Set<Coord> getEnemiesOrAlliesOf(/* @Nullable */ HPool pool, Team team, boolean enemiesOrAllies,
+			boolean considerItselfAsAlly) {
+		final EnumSet<Team> toInclude = pool == null ? EnumSet.noneOf(Team.class) : pool.obtainST();
+		try {
+			assert toInclude.isEmpty();
+			/* Detect allocating strategy */
+			for (Team avail : teamToCoords.keySet()) {
+				if (avail.adversariesOrAllies(team, enemiesOrAllies, considerItselfAsAlly))
+					toInclude.add(avail);
 			}
-			Global.errLog(Tags.GAME, "There's a bug in Level#getEnemiesOf(ITeam)");
-			return Collections.emptySet();
-		} else {
-			/* :-( */
-			final Set<Coord> result = new HashSet<>(32);
-			for (Map.Entry<Team, ? extends Set<Coord>> entry : teamToCoords.entrySet()) {
-				final Team t = entry.getKey();
-				if (t != Team.NEUTRAL && !t.equals(team))
-					result.addAll(entry.getValue());
+
+			switch (toInclude.size()) {
+			case 0:
+				return Collections.emptySet();
+			case 1: {
+				/* No Set allocation, yummy */
+				for (Team avail : teamToCoords.keySet()) {
+					if (toInclude.contains(avail))
+						return teamToCoords.get(avail);
+				}
+				Global.errLog(Tags.GAME,
+						"Unexpected state in " + getClass().getSimpleName() + "::getEnemiesOf");
+				assert false;
+				return Collections.emptySet();
 			}
-			return result;
+			default: {
+				/* :-( */
+				final Set<Coord> result = new HashSet<Coord>();
+				for (Team avail : teamToCoords.keySet()) {
+					if (toInclude.contains(avail))
+						result.addAll(teamToCoords.get(avail));
+				}
+				return result;
+			}
+			}
+		} finally {
+			if (pool != null)
+				pool.freeST(toInclude);
 		}
+	}
+
+	public Set<Coord> getEnemiesOf(/* @Nullable */ HPool pool, Team t) {
+		return getEnemiesOrAlliesOf(pool, t, true, /* Irrelevant */ false);
+	}
+
+	public Set<Coord> getAlliesOf(/* @Nullable */ HPool pool, Team t, boolean considerItselfAsAlly) {
+		return getEnemiesOrAlliesOf(pool, t, false, considerItselfAsAlly);
 	}
 
 	/**

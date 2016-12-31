@@ -1,5 +1,6 @@
 package com.hgames.shared.level;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -17,6 +18,7 @@ import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.gridelement.floor.FloorTerrain;
+import com.hgames.shared.item.ThrowableItemSolver.ThrowableOrSpellTarget;
 import com.hgames.shared.pool.HPool;
 import com.hgames.shared.team.Team;
 
@@ -40,29 +42,40 @@ public class LevelUtils {
 	 *         {@code distance} and is {@code visible} (if set). Or {@code null}
 	 *         if not found.
 	 */
-	public static IAnimate findClosestEnemy(IAnimate element, int distance, boolean visible) {
+	public static IAnimate findClosest(HPool pool, IAnimate element, int distance,
+			ThrowableOrSpellTarget what, boolean visible) {
 		final Level<?> level = element.getLevel();
 		if (level == null) {
-			Global.errLog(Tags.GAME, "Requesting closest enemy of " + element + ", but it has no Level");
+			Global.errLog(Tags.GAME,
+					"Requesting closest " + what + " of " + element + ", but the latter has no Level");
 			return null;
 		}
-		final Coord ecoord = element.toCoord();
-		final Set<Coord> enemies = level.getEnemiesOf(element.getTeam());
-		double minDistance = Double.MAX_VALUE;
-		Coord atMinDistance = null;
-		for (Coord enemy : enemies) {
-			final double local = enemy.distance(ecoord);
-			if (visible && (!hasLOS(level, element, enemy) || animateElementIsHidden(level, enemy)))
-				continue;
-			if (local < minDistance) {
-				minDistance = local;
-				atMinDistance = enemy;
+		switch (what) {
+		case ALLY:
+		case ALLY_OR_ITSELF:
+		case ENEMY: {
+			final Coord ecoord = element.toCoord();
+			final Set<Coord> targets;
+			if (what == ThrowableOrSpellTarget.ENEMY)
+				targets = level.getEnemiesOf(pool, element.getTeam());
+			else
+				targets = level.getAlliesOf(pool, element.getTeam(),
+						what == ThrowableOrSpellTarget.ALLY_OR_ITSELF);
+			double minDistance = Double.MAX_VALUE;
+			Coord atMinDistance = null;
+			for (Coord target : targets) {
+				final double local = target.distance(ecoord);
+				if (visible && (!hasLOS(level, element, target)
+						|| (what == ThrowableOrSpellTarget.ENEMY && animateElementIsHidden(level, target))))
+					continue;
+				if (local < minDistance) {
+					minDistance = local;
+					atMinDistance = target;
+				}
 			}
-		}
-		if (atMinDistance == null)
-			/* Not found */
-			return null;
-		else {
+			if (atMinDistance == null)
+				/* Not found */
+				return null;
 			if (level.grid.isInGrid(atMinDistance)) {
 				final IMapCell sge = level.grid.map[atMinDistance.x][atMinDistance.y];
 				switch (sge.getMapCellKind()) {
@@ -83,10 +96,48 @@ public class LevelUtils {
 				throw Utils.newUnmatchedISE(sge.getMapCellKind());
 			} else {
 				Global.errLog(Tags.GAME, "There should be an animate element at " + atMinDistance.x + ","
-						+ atMinDistance.y + ", but it Level-OOB.");
+						+ atMinDistance.y + ", but it's Level-OOB.");
 				return null;
 			}
 		}
+		case BURIED:
+			final ArrayList<Coord> circle = pool.obtainALC();
+			try {
+				DungeonUtility.circle(element.getX(), element.getY(), distance, circle);
+				final int bound = circle.size();
+				final Coord ecoord = element.toCoord();
+				double minDistance = Double.MAX_VALUE;
+				IAnimate atMinDistance = null;
+				for (int i = 0; i < bound; i++) {
+					final Coord c = circle.get(i);
+					if (!DungeonUtility.inLevel(level.grid.map, c))
+						continue;
+					final IMapCell mc = level.grid.map[c.x][c.y];
+					switch (mc.getMapCellKind()) {
+					case CHASM:
+					case WALL:
+						continue;
+					case FLOOR:
+						final IMapCell.Floor floor = (IMapCell.Floor) mc;
+						final IAnimate buried = floor.getBelowFloor();
+						if (buried != null) {
+							assert buried.toCoord().equals(c);
+							final double local = c.distance(ecoord);
+							if (local < minDistance) {
+								minDistance = local;
+								atMinDistance = buried;
+							}
+						}
+						continue;
+					}
+					throw Utils.newUnmatchedMapCellKind(mc);
+				}
+				return atMinDistance;
+			} finally {
+				pool.freeALC(circle);
+			}
+		}
+		throw Utils.newUnmatchedISE(what);
 	}
 
 	/**

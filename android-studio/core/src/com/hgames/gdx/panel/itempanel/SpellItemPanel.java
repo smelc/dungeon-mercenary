@@ -5,7 +5,6 @@ import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.SpellActionKind;
-import com.hgames.shared.attack.ISpellSolver;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.DropSolver;
 import com.hgames.shared.messages.IMessages;
@@ -23,11 +22,11 @@ public class SpellItemPanel extends ItemWithRunicsPanel<ISpell, SpellActionKind>
 	protected void selectedButton0(SpellActionKind u) {
 		switch (u) {
 		case CAST:
-			final ISpellSolver<Color> solver = new ISpellSolver.Impl<>(game, player, attacked, item);
-			break;
+			game.toggleThrowMode(new SpellCastingSolver<>(game, player, item));
+			return;
 		case DROP:
 			new DropSolver<Color>(game, player, item).drop();
-			break;
+			return;
 		}
 		throw Utils.newUnmatchedISE(u);
 	}

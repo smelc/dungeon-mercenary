@@ -35,6 +35,8 @@ public class DrawOptions {
 	public boolean telepathic;
 	/** Whether {@link #pov} is on fire. */
 	public boolean onFire;
+	/** Whether buried corpses should be shown */
+	public boolean showBurieds;
 
 	/** Whether drawing is solely required for a perlin update */
 	public boolean perlin;
@@ -53,12 +55,13 @@ public class DrawOptions {
 		this.poisoning = 0;
 		this.telepathic = false;
 		this.onFire = false;
+		this.showBurieds = false;
 		this.perlin = false;
 		this.inWater = false;
 	}
 
 	private void update(Level<?> level, Coord pov, Team team, boolean perlin, int infuriation, int paralysis,
-			int poisoning, boolean telepathic, boolean inWater, boolean onFire) {
+			int poisoning, boolean telepathic, boolean inWater, boolean onFire, boolean showBurieds) {
 		this.level = level;
 		this.pov = pov;
 		this.team = team;
@@ -69,6 +72,7 @@ public class DrawOptions {
 		this.telepathic = telepathic;
 		this.inWater = inWater;
 		this.onFire = onFire;
+		this.showBurieds = showBurieds;
 	}
 
 	private static final IColor WATER_COLOR = new IColor.Impl(58, 178, 255, 125);
@@ -103,13 +107,14 @@ public class DrawOptions {
 		}
 	}
 
-	public static DrawOptions create(Level<?> level, Coord c, IAnimate ae, boolean perlin) {
+	public static DrawOptions create(Level<?> level, Coord c, IAnimate ae, boolean perlin,
+			boolean showBurieds) {
 		final Attributes attrs = ae.getAttributes();
 		final IMapCell mc = level.grid.map[c.x][c.y];
 		final boolean inWater = mc.isDeepWater();
 		final boolean telepathic = ae.getAttributes().isTelepathic();
 		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(), attrs.getParalysisLevel(),
-				attrs.getPoisoningLevel(), telepathic, inWater, attrs.isOnFire());
+				attrs.getPoisoningLevel(), telepathic, inWater, attrs.isOnFire(), showBurieds);
 
 		return INSTANCE;
 	}

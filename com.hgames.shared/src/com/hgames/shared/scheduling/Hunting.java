@@ -150,6 +150,7 @@ public class Hunting {
 			}
 		}
 
+		final HPool pool = mte.game.getGlobal().pool;
 		final int preferredDistance = monster.getPreferredAttackDistance();
 
 		final List<Coord> path;
@@ -168,7 +169,7 @@ public class Hunting {
 				if (teleport(mte, hunted))
 					return false;
 
-				final List<Coord> tentative = MonsterTurnEvent.findFleePath(monster, target);
+				final List<Coord> tentative = MonsterTurnEvent.findFleePath(pool, monster, target);
 				if (tentative == null || tentative.isEmpty()) {
 					/* Try to recover */
 					final Direction dir = mte.findFleeDirection(hunted);
@@ -203,7 +204,7 @@ public class Hunting {
 				if (teleport(mte, hunted))
 					return false;
 
-				path = MonsterTurnEvent.findFleePath(monster, target);
+				path = MonsterTurnEvent.findFleePath(pool, monster, target);
 			} else {
 				/*
 				 * Too far or at distance but could not attack, or a contact

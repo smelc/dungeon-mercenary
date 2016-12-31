@@ -78,8 +78,28 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	}
 
 	@Override
-	public boolean mayAffect(IMapCell mc) {
+	public final boolean mayAffect(IMapCell mc) {
 		return PotionSpillEvent.mayAffect(game, item, mc);
+	}
+
+	@Override
+	public final ThrowableOrSpellTarget getTargetKind() {
+		switch (item.getPotionKind()) {
+		case FURY:
+		case HEALTH:
+		case LIFE:
+		case TELEPATHY:
+			return ThrowableOrSpellTarget.ALLY_OR_ITSELF;
+		case NEGATION:
+			return ThrowableOrSpellTarget.ENEMY;
+		}
+		throw Utils.newUnmatchedISE(item.getPotionKind());
+	}
+
+	@Override
+	public final boolean throwOrBeamIsOnlyStoppedByWalls() {
+		/* Thrown potions are stopped by usual things (animates, barrels) */
+		return false;
 	}
 
 	/**

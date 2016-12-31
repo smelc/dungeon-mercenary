@@ -451,14 +451,6 @@ public enum MKind {
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	public static boolean isBabyDragon(MKind mk) {
-		for (int i = 0; i < BABY_DRAGON_KINDS.length; i++) {
-			if (mk == BABY_DRAGON_KINDS[i])
-				return true;
-		}
-		return false;
-	}
-
 	/**
 	 * @return A list without doublons (not a to have allocation-less
 	 *         iteration).

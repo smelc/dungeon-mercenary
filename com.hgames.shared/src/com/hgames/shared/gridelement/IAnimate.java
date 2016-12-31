@@ -409,10 +409,6 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 		@Override
 		public char getSymbol() {
-			/*
-			 * The isDead() conditional is only useful if Global.DEBUG is on,
-			 * when corpses are shown.
-			 */
 			return isDead() ? Constants.CORPSE : mkind.getSymbol();
 		}
 

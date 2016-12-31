@@ -378,9 +378,9 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		assert level != null;
 		final DijkstraMap dijkstraMap = getDijkstraMap(animate, level);
 		final Team team = animate.getTeam();
-		final Set<Coord> enemies = level.getEnemiesOf(team);
-		final Set<Coord> allies = level.getTeamCoords(team);
 		final HPool pool = game.getGlobal().pool;
+		final Set<Coord> enemies = level.getEnemiesOf(pool, team);
+		final Set<Coord> allies = level.getAlliesOf(pool, team, true);
 		final HashSet<Coord> impassable = pool.obtainSC();
 		final HashSet<Coord> onlyPassable = pool.obtainSC();
 		try {
@@ -417,14 +417,14 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		}
 	}
 
-	public static /* @Nullable */ List<Coord> findFleePath(IAnimate animate, Coord fearSource) {
+	public static /* @Nullable */ List<Coord> findFleePath(HPool pool, IAnimate animate, Coord fearSource) {
 		final Level<?> level = animate.getLevel();
 		if (level == null)
 			return null;
 		final DijkstraMap dijkstraMap = getDijkstraMap(animate, level);
 		final Team team = animate.getTeam();
-		final Set<Coord> enemies = level.getEnemiesOf(team);
-		final Set<Coord> allies = level.getTeamCoords(team);
+		final Set<Coord> enemies = level.getEnemiesOf(pool, team);
+		final Set<Coord> allies = level.getAlliesOf(pool, team, true);
 		final Set<Coord> impassable = new HashSet<Coord>(enemies.size() + allies.size());
 		impassable.addAll(enemies);
 		impassable.addAll(allies);
@@ -438,9 +438,9 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		final DijkstraMap dMap = getDijkstraMap(animate, level);
 		final Team team = animate.getTeam();
 		assert target != null;
-		final Set<Coord> enemies = level.getEnemiesOf(team);
-		final Set<Coord> allies = level.getTeamCoords(team);
 		final HPool pool = game.getGlobal().pool;
+		final Set<Coord> enemies = level.getEnemiesOf(pool, team);
+		final Set<Coord> allies = level.getAlliesOf(pool, team, true);
 		final HashSet<Coord> impassable = pool.obtainSC();
 		try {
 			impassable.addAll(enemies);

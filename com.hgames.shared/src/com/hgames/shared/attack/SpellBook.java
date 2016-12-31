@@ -65,7 +65,7 @@ public class SpellBook implements Serializable {
 	public static SpellBook createDragonSpellBook(DragonColor color, boolean baby) {
 		final SpellBook result = new SpellBook();
 		final int level = baby ? 0 : 4;
-		result.addSpell(ISpell.Impl.createMonsterSpell(level, SpellKind.DRAGON_BREATH));
+		result.addSpell(ISpell.Impl.createMonsterSpell(baby ? 3 : 9, SpellKind.DRAGON_BREATH));
 		if (!baby) {
 			switch (color) {
 			case BLUE:

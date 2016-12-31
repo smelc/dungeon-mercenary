@@ -520,7 +520,7 @@ public final class Grid implements Serializable {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 		final char[][] result = new char[width][height];
-		final CellDrawingConfiguration cdc = new CellDrawingConfiguration(config, false, null);
+		final CellDrawingConfiguration cdc = new CellDrawingConfiguration(config, false, null, true);
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++)
 				result[x][y] = map[x][y].toDraw(cdc);

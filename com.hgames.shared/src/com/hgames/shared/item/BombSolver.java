@@ -63,4 +63,16 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 		}
 		throw Utils.newUnmatchedISE(bak);
 	}
+
+	@Override
+	public final boolean throwOrBeamIsOnlyStoppedByWalls() {
+		/* Thrown potions are stopped by usual things (animates, barrels) */
+		return false;
+	}
+
+	@Override
+	public final ThrowableOrSpellTarget getTargetKind() {
+		return ThrowableOrSpellTarget.ENEMY;
+	}
+
 }
