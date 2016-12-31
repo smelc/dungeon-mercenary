@@ -226,7 +226,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 		}
 
 		@Override
-		public final int nbRunics() {
+		public final int nbBrandedRunics() {
 			return runics == null ? 0 : Utils.size(runics.getNonVanillaRunics());
 		}
 
@@ -372,7 +372,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 		}
 
 		@Override
-		public final int nbRunics() {
+		public final int nbBrandedRunics() {
 			/* Because vanilla doesn't count */
 			return 0;
 		}
@@ -414,12 +414,12 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 		 * @return The number of runics within {@code i} or {@code 0} if none or
 		 *         if it makes no sense for {@code i}.
 		 */
-		public static int nbNonVanillaRunics(Item i) {
+		public static int nbBrandedRunics(Item i) {
 			switch (i.getItemKind()) {
 			case WEAPON:
-				return ((IWeapon) i).nbRunics();
+				return ((IWeapon) i).nbBrandedRunics();
 			case SHIELD:
-				return ((Shield) i).nbRunics();
+				return ((Shield) i).nbBrandedRunics();
 			case SPELL:
 			case BOMB:
 			case POTION:
@@ -427,7 +427,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 			case RUNIC:
 				return ((IRunic) i).getLevel();
 			case ARMOR:
-				return ((IArmor) i).nbRunics();
+				return ((IArmor) i).nbBrandedRunics();
 			}
 			throw Utils.newUnmatchedISE(i.getItemKind());
 		}

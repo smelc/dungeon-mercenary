@@ -65,8 +65,7 @@ public interface ItemWithRunics extends Item {
 	 * @return The number of runics on {@code this}. Does not count the vanilla
 	 *         runic.
 	 */
-	// FIXME CH Rename me
-	public int nbRunics();
+	public int nbBrandedRunics();
 
 	public ItemWithRunicKind getIWRKind();
 

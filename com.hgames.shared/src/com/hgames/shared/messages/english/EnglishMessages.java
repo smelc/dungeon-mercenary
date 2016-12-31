@@ -688,7 +688,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			result.append(brief, hcc.get(IDescriptions.Skeleton.POSITIVE));
 			break;
 		case PERMANENTLY_TELEPATHIC:
-			result.append(brief, hcc.get(PotionKind.TELEPATHY.toIColor()));
+			result.append(brief, hcc.get(PotionKind.TELEPATHY.getIColor()));
 			break;
 		}
 		result.append("' achievement", null);
@@ -1146,7 +1146,7 @@ public class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String pickUpOnRackOrBookshelf(boolean you, String name, Item item, boolean rackOrBookshelf) {
-		final int nbRunics = Item.Util.nbNonVanillaRunics(item);
+		final int nbRunics = Item.Util.nbBrandedRunics(item);
 		final String runics;
 		if (nbRunics == 0 || !item.eligibleToReceiveRunics())
 			runics = "";

@@ -16,7 +16,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of item
  */
-public abstract class ThrowableItemSolver<U, T extends ThrowableItem> extends ItemSolver<U, T> {
+public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> extends ItemSolver<U, T> {
 
 	protected ThrowableItemSolver(Game<U> game, IAnimate ae, T item) {
 		super(game, ae, item);

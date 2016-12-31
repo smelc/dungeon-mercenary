@@ -244,8 +244,7 @@ public interface IMapCell extends Serializable {
 
 		protected /* @Nullable */ItemOrTrap onFloor;
 		private /* @Nullable */FloorTerrain lop;
-		// FIXME CH Rename me into 'buried'
-		protected /* @Nullable */IAnimate below;
+		protected /* @Nullable */IAnimate buried;
 
 		protected int bloodSpatter = 0;
 
@@ -295,7 +294,7 @@ public interface IMapCell extends Serializable {
 			this.fireStatus = fs;
 
 			this.onFloor = onFloor;
-			this.below = below;
+			this.buried = below;
 
 			this.lop = lop;
 		}
@@ -314,9 +313,8 @@ public interface IMapCell extends Serializable {
 		 *         creature is buried on this cell, this method returns
 		 *         something.
 		 */
-		// FIXME CH Rename me into 'getBuried()'
-		public/* @Nullable */IAnimate getBelowFloor() {
-			return below;
+		public/* @Nullable */IAnimate getBuried() {
+			return buried;
 		}
 
 		public void addAttributes(EnumSet<FloorAttribute> s) {
@@ -348,7 +346,7 @@ public interface IMapCell extends Serializable {
 		public boolean hasThingThatCanMove(boolean considerEngraved) {
 			if (walker != null)
 				return true;
-			if (considerEngraved && below != null)
+			if (considerEngraved && buried != null)
 				return true;
 			if (feature != null) {
 				switch (feature.getFloorFeatureKind()) {
@@ -383,13 +381,13 @@ public interface IMapCell extends Serializable {
 
 		@Override
 		public/* @Nullable */IGuardable getGuardable() {
-			return below == null ? null : /* a corpse */ below.toIGuardable();
+			return buried == null ? null : /* a corpse */ buried.toIGuardable();
 		}
 
 		@Override
 		public boolean canPutAnimate(boolean waterborn, boolean flying, boolean engraved) {
 			if (engraved) {
-				if (getBelowFloor() != null)
+				if (getBuried() != null)
 					/* A corpse alreay */
 					return false;
 			} else {
@@ -434,8 +432,8 @@ public interface IMapCell extends Serializable {
 			}
 
 			if (below != null) {
-				if (this.below == null)
-					this.below = below;
+				if (this.buried == null)
+					this.buried = below;
 				else
 					Global.errLog(Tags.GAME,
 							"Cannot place two animates on a single location's 'below' area. Ignoring new one");
@@ -453,7 +451,7 @@ public interface IMapCell extends Serializable {
 		 * @param onFloor
 		 *            Whether to remove {@link #getOnFloor()}.
 		 * @param belowFloor
-		 *            Whether to remove {@link #getBelowFloor()}.
+		 *            Whether to remove {@link #getBuried()}.
 		 */
 		public void remove(boolean walker, boolean onFloor, boolean belowFloor) {
 			if (walker)
@@ -461,14 +459,14 @@ public interface IMapCell extends Serializable {
 			if (onFloor)
 				this.onFloor = null;
 			if (belowFloor)
-				this.below = null;
+				this.buried = null;
 		}
 
 		@Override
 		public void remove(IAnimate ae, boolean kill) {
 			final boolean present = ae == walker;
 			assert present || (kill && ae.isDead());
-			final boolean canBeEntombed = below == null;
+			final boolean canBeEntombed = buried == null;
 
 			remove(true, false, false);
 
@@ -536,7 +534,7 @@ public interface IMapCell extends Serializable {
 
 		@Override
 		public /* @Nullable */ TelepathyTrigger telepathyTrigger() {
-			if (below != null && below.triggersTelepathy())
+			if (buried != null && buried.triggersTelepathy())
 				return TelepathyTrigger.BELOW;
 			if (walker != null && walker.triggersTelepathy())
 				return TelepathyTrigger.WALKER;
@@ -652,7 +650,7 @@ public interface IMapCell extends Serializable {
 					if (animate == walker)
 						return animate.getSymbol();
 					else {
-						assert animate == below;
+						assert animate == buried;
 						return Constants.CORPSE;
 					}
 				case ITEM:
@@ -716,7 +714,7 @@ public interface IMapCell extends Serializable {
 				result++;
 			if (onFloor != null)
 				result++;
-			if (below != null)
+			if (buried != null)
 				result++;
 			return result;
 		}
@@ -731,8 +729,8 @@ public interface IMapCell extends Serializable {
 				return walker;
 			else if (onFloor != null && onFloor != cdc.phantom)
 				return onFloor;
-			else if (cdc.showBurieds && below != null)
-				return below;
+			else if (cdc.showBurieds && buried != null)
+				return buried;
 			else
 				return null;
 		}

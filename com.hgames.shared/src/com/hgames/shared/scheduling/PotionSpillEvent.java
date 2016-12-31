@@ -163,7 +163,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 		}
 		final Global global = game.getGlobal();
 		final RNG detail = global.detailRNG;
-		final IColor base = pk.toIColor();
+		final IColor base = pk.getIColor();
 		for (int i = 0; i < result.length; i++) {
 			final MutableIColor c = MutableIColor.create(base);
 			c.vary(detail, 50, true);

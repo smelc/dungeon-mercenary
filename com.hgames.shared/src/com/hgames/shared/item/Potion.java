@@ -7,13 +7,12 @@ import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.messages.IMessages;
 
-import squidpony.IColorCenter;
 import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
  */
-public interface Potion extends Item, ThrowableItem {
+public interface Potion extends Item, ThrowableOrSpellItem {
 
 	public PotionKind getPotionKind();
 
@@ -53,13 +52,7 @@ public interface Potion extends Item, ThrowableItem {
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public <T> T toColor(IColorCenter<T> cc) {
-			final IColor c = toIColor();
-			return cc.get(c.getRed(), c.getGreen(), c.getBlue());
-		}
-
-		// FIXME CH Rename into getColor
-		public IColor toIColor() {
+		public IColor getIColor() {
 			return color;
 		}
 
@@ -67,9 +60,10 @@ public interface Potion extends Item, ThrowableItem {
 		 * @return The kind of potions that are generated really randomly.
 		 */
 		public static PotionKind[] getRandomOnes() {
-			final PotionKind[] result = new PotionKind[2];
+			final PotionKind[] result = new PotionKind[3];
 			result[0] = FURY;
 			result[1] = TELEPATHY;
+			result[2] = NEGATION;
 			return result;
 		}
 	}
@@ -127,8 +121,8 @@ public interface Potion extends Item, ThrowableItem {
 		}
 
 		@Override
-		public TIKind getThrowableItemKind() {
-			return TIKind.POTION;
+		public ToSIKind getThrowableItemKind() {
+			return ToSIKind.POTION;
 		}
 
 		@Override

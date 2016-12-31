@@ -236,7 +236,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 			this.telepathyLights = new ArrayList<T>(6);
 			{
-				final T base = get(PotionKind.TELEPATHY.toIColor());
+				final T base = get(PotionKind.TELEPATHY.getIColor());
 				final int abase = 100;
 				telepathyLights.add(setAlpha(base, abase));
 				for (int i = 1; i <= 5; i++)
@@ -405,7 +405,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return item;
 			case POTION:
 				final Potion p = (Potion) icp.toFGColorProvider();
-				return p.getPotionKind().toColor(this);
+				return this.get(p.getPotionKind().getIColor());
 			case RUNIC:
 				final IRunic r = (IRunic) icp.toFGColorProvider();
 				return get(r.getRunicKind().getColor());

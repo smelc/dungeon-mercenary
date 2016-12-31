@@ -345,7 +345,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		}
 
 		protected boolean solveHealth() {
-			final IColor icolor = PotionKind.HEALTH.toIColor();
+			final IColor icolor = PotionKind.HEALTH.getIColor();
 			final IAnimate target = genericSolveDefensiveSpell(icolor, null,
 					attacker.getMonsterKind().getGroupKind());
 			if (target == null)
@@ -444,7 +444,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				switch (sge.getMapCellKind()) {
 				case FLOOR:
 					final IMapCell.Floor stack = (IMapCell.Floor) sge;
-					final IAnimate below = stack.getBelowFloor();
+					final IAnimate below = stack.getBuried();
 					if (below == null || !below.isDead())
 						continue;
 					if (stack.canPutAnimate(false, false, false)) {

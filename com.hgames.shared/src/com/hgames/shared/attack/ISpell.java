@@ -17,7 +17,7 @@ import com.hgames.shared.item.IRunic.SlayingKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithRunics;
-import com.hgames.shared.item.ThrowableItem;
+import com.hgames.shared.item.ThrowableOrSpellItem;
 import com.hgames.shared.item.ThrowableItemSolver.ThrowableOrSpellTarget;
 import com.hgames.shared.messages.IMessages;
 
@@ -26,7 +26,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public interface ISpell extends Item, ItemWithRunics, ThrowableItem, Serializable {
+public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Serializable {
 
 	public SpellKind getSpellKind();
 
@@ -641,8 +641,8 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableItem, Serializabl
 		}
 
 		@Override
-		public TIKind getThrowableItemKind() {
-			return TIKind.SPELL;
+		public ToSIKind getThrowableItemKind() {
+			return ToSIKind.SPELL;
 		}
 
 		private int getCooldownModifier() {

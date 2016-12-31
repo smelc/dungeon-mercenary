@@ -17,7 +17,7 @@ public class MCDirty {
 			return false;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			return floor.getBelowFloor() != null;
+			return floor.getBuried() != null;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}

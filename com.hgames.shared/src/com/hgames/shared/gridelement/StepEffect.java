@@ -388,7 +388,7 @@ public class StepEffect implements Serializable {
 		switch (sge.getMapCellKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) level.grid.map[c.x][c.y];
-			final IAnimate below = stack.getBelowFloor();
+			final IAnimate below = stack.getBuried();
 			if (below == null || below.isDead())
 				return false;
 			if (!IQuest.QuestUtil.canBeWokenUpInCemetery(below.getMonsterKind()))

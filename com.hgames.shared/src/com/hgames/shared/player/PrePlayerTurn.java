@@ -103,7 +103,7 @@ public class PrePlayerTurn<T> {
 				Global.log(Tags.GAME, "Unexpected state when suggesting to drink a life or health pot", true);
 			} else {
 				text.add(suggestions.getLifeOrHealthSuggestion(lifeOrHealth,
-						(lifeOrHealth ? PotionKind.LIFE : PotionKind.HEALTH).toColor(hcc)));
+						hcc.get((lifeOrHealth ? PotionKind.LIFE : PotionKind.HEALTH).getIColor())));
 			}
 			break;
 		}

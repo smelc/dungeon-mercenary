@@ -640,7 +640,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		builder.append(getArticle(getGender(item), Case.ACCUSATIVE));
 		builder.append(SPACE);
 		builder.append(getSimpleNounPhrase(item));
-		final int nbRunics = Item.Util.nbNonVanillaRunics(item);
+		final int nbRunics = Item.Util.nbBrandedRunics(item);
 		if (nbRunics > 0) {
 			builder.append(" (");
 			builder.append(nbRunics);

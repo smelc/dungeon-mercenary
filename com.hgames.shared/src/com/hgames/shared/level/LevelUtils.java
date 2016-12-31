@@ -119,7 +119,7 @@ public class LevelUtils {
 						continue;
 					case FLOOR:
 						final IMapCell.Floor floor = (IMapCell.Floor) mc;
-						final IAnimate buried = floor.getBelowFloor();
+						final IAnimate buried = floor.getBuried();
 						if (buried != null) {
 							assert buried.toCoord().equals(c);
 							final double local = c.distance(ecoord);

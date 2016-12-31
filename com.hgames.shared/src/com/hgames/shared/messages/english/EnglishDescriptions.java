@@ -374,7 +374,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			final ColoredStringList<IColor> buf = ColoredStringList.create();
 			final int furyLevel = ae.getAttributes().getFuryLevel();
 			buf.addText("This potion of ");
-			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.FURY.toIColor());
+			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.FURY.getIColor());
 			buf.addText(
 					"'s recipe got lost in the mists of time. Legends say that it was known by the first barbarians that conquered this land. ");
 			buf.addEmptyLine();
@@ -418,7 +418,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case HEALTH: {
 			final ColoredStringList<IColor> buf = ColoredStringList.create();
 			buf.addText("Potions of ");
-			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.HEALTH.toIColor());
+			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.HEALTH.getIColor());
 			buf.addText(
 					" have saved countless lifes in history. Serious groups of mercenaries always feature (or detain..) a priest that knows how to brew them.");
 			buf.addEmptyLine();
@@ -432,7 +432,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case LIFE: {
 			final ColoredStringList<IColor> buf = ColoredStringList.create();
 			buf.addText("This potion of ");
-			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.LIFE.toIColor());
+			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.LIFE.getIColor());
 			buf.addText(
 					" is a precious gift, whose recipe comes from the northern tribes. It is usually brewed for kings and heroes before the most dangerous battles.");
 			buf.addEmptyLine();
@@ -453,7 +453,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case NEGATION: {
 			final ColoredStringList<IColor> buf = ColoredStringList.create();
 			buf.addText("This potion of ");
-			final IColor c = PotionKind.NEGATION.toIColor();
+			final IColor c = PotionKind.NEGATION.getIColor();
 			buf.addColoredText(messages.en_presentPotionKind(pk), c);
 			buf.addText(" has first been brewed by dwarf tribes, when fighting chaos legions.");
 			buf.addEmptyLine();
@@ -479,7 +479,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case TELEPATHY: {
 			final ColoredStringList<IColor> buf = ColoredStringList.create();
 			buf.addText("This potion of ");
-			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.TELEPATHY.toIColor());
+			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.TELEPATHY.getIColor());
 			buf.addText(
 					" is usually brewed by shamans and seers. Legends say that some tribes know how to make the effect of this potion permanent…");
 			buf.addEmptyLine();

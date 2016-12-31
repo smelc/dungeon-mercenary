@@ -125,7 +125,7 @@ class ContactSpecialAttackSolver<T> {
 			cac.dealDamage(cac.global.detailRNG, w, rightHand, false);
 			cac.addInfo(cac.global.messages.youRushOnTheFooAndDealADevastatingBlow(cac.attacked));
 			cac.addAnimation(new IAnimation.Tint(cac.level, -1, cac.attacked.toCoord(),
-					PotionKind.TELEPATHY.toIColor(), false));
+					PotionKind.TELEPATHY.getIColor(), false));
 			return true;
 		}
 		case GREAT_AXE:

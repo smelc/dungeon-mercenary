@@ -585,7 +585,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		drawRectangle(batch, fg, x, y, leftWidth, barRectangleHeight);
 		if (leftWidth < width) {
 			/* Right part (shrinking one) */
-			drawRectangle(batch, healthOrLife ? bg : game.getColorCenter().get(PotionKind.LIFE.toIColor()),
+			drawRectangle(batch, healthOrLife ? bg : game.getColorCenter().get(PotionKind.LIFE.getIColor()),
 					x + leftWidth, y, width - leftWidth, barRectangleHeight);
 		}
 		drawText(batch, x, y, width, toDisplay, Align.center);

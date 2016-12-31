@@ -1682,7 +1682,7 @@ public final class Level<T> implements Serializable {
 					continue;
 				}
 				final IMapCell.Floor stack = (IMapCell.Floor) map[c.x][c.y];
-				if (stack.getBelowFloor() != null)
+				if (stack.getBuried() != null)
 					continue;
 				final Collection<IAnimate> ms = img.getMonsters(stable, 1);
 				if (ms.isEmpty())

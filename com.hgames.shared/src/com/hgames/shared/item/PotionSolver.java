@@ -189,7 +189,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 					level.remove(ae, true, null, false);
 				if (visibleByPlayers(ae))
 					game.writeInInfoPanel(messages.theFooIsKilledByTheNegationPotion(ae, !solveSpill),
-							PotionKind.NEGATION.toColor(game.getColorCenter()));
+							game.getColorCenter().get(PotionKind.NEGATION.getIColor()));
 			} else {
 				final Attributes attrs = ae.getAttributes();
 				boolean tekEffect = false;
@@ -213,7 +213,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 				if (visibleByPlayers(ae)) {
 					if (spellEffect)
 						game.writeInInfoPanel(messages.theFooSeemsToHaveForgottenSomething(ae),
-								PotionKind.NEGATION.toColor(game.getColorCenter()));
+								game.getColorCenter().get(PotionKind.NEGATION.getIColor()));
 					else if (!tekEffect)
 						game.writeInInfoPanel(messages.thePotionHasNoEffect(ae), null);
 				}
@@ -231,7 +231,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 				final HColorCenter<U> hcc = game.getColorCenter();
 				if (ae.isPlayer()) {
 					game.writeInInfoPanel(messages.youBecomePermanentlyTelepathic(),
-							hcc.get(PotionKind.TELEPATHY.toIColor()));
+							hcc.get(PotionKind.TELEPATHY.getIColor()));
 					game.getAchievementsCenter().recordAchievement(Achievement.PERMANENTLY_TELEPATHIC);
 				}
 				attrs.removeEffect(TemporaryEffectKind.TELEPATHY);

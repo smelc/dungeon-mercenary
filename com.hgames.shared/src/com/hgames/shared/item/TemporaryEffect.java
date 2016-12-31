@@ -184,7 +184,7 @@ public class TemporaryEffect implements Serializable {
 				base = PROTECTION_COLOR;
 				break;
 			case FURY:
-				base = PotionKind.FURY.toIColor();
+				base = PotionKind.FURY.getIColor();
 				break;
 			case MONOCHROMATISM:
 				return MONOCHROMATISM_COLOR;
@@ -197,7 +197,7 @@ public class TemporaryEffect implements Serializable {
 				base = RunicKind.POISON.getColor();
 				break;
 			case TELEPATHY:
-				base = PotionKind.TELEPATHY.toIColor();
+				base = PotionKind.TELEPATHY.getIColor();
 				break;
 			case SLOWNESS:
 				base = SLOWNESS_COLOR;

@@ -48,7 +48,7 @@ public class SpellPreview {
 				return false;
 			case FLOOR:
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				if (floor.getBelowFloor() != null)
+				if (floor.getBuried() != null)
 					return true;
 				return false;
 			}
