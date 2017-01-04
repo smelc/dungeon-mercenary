@@ -1274,8 +1274,7 @@ public final class Level<T> implements Serializable {
 	/**
 	 * @return The walkables cells of this level.
 	 */
-	// FIXME CH Rename me into 'getWalkables'
-	public List<Coord> getMonstersWalkables(boolean waterborne) {
+	public List<Coord> getWalkables(boolean waterborne) {
 		return waterborne ? deepWaters : floors;
 	}
 

@@ -8,14 +8,12 @@ import com.hgames.shared.item.IRunic.RunicKind;
  * @author smelC
  */
 public enum DragonColor {
-	/* A poisonous one */
+	/** A poisonous one */
 	GREEN,
-	/* A force one */
-	BLUE,
-	/* FIXME CH DOCUMENT ME */
-	BLACK, RED, GOLD;
+	/** A lightning one */
+	BLUE, BLACK, RED, GOLD;
 
-	public MKind toMKind(boolean baby) {
+	public /* @Nullable */ MKind toMKind(boolean baby) {
 		switch (this) {
 		case GREEN:
 			return baby ? MKind.GREEN_BABY_DRAGON : MKind.GREEN_DRAGON;

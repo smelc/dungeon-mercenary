@@ -19,6 +19,7 @@ import com.hgames.shared.Utils.CoordAndDistance;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.ISpellSolver;
+import com.hgames.shared.attack.SpellSolver;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.group.IGroup;
@@ -294,7 +295,7 @@ public class Hunting {
 		final ISpell teleportation = monster.getAttributes().getSpell(SpellKind.TELEPORTATION);
 		final boolean canTeleportAway = teleportation != null && teleportation.isReady();
 		if (canTeleportAway) {
-			final ISpellSolver<T> iss = new ISpellSolver.Impl<T>(mte.game, monster, hunted, teleportation,
+			final ISpellSolver<T> iss = new SpellSolver<T>(mte.game, monster, hunted, teleportation,
 					null);
 			iss.solve();
 			if (iss.wasCast()) {

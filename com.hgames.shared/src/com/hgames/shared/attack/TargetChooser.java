@@ -26,6 +26,8 @@ import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 
 /**
+ * Target chooser (most code is for monsters).
+ * 
  * @author smelC
  */
 public class TargetChooser {
@@ -37,8 +39,7 @@ public class TargetChooser {
 	 * monster; otherwise the animate chosen by the player (can be an allied,
 	 * name 'attacked' is misleading).
 	 */
-	/* FIXME CH Rename me into 'target' */
-	protected IAnimate attacked;
+	protected IAnimate target;
 	protected ISpell spell;
 
 	public TargetChooser() {
@@ -48,13 +49,13 @@ public class TargetChooser {
 	public void init(Game<?> game, IAnimate attacker, IAnimate attacked, ISpell spell) {
 		this.game = game;
 		this.attacker = attacker;
-		this.attacked = attacked;
+		this.target = attacked;
 		this.spell = spell;
 	}
 
 	public void clear() {
 		attacker = null;
-		attacked = null;
+		target = null;
 		spell = null;
 	}
 
@@ -64,14 +65,14 @@ public class TargetChooser {
 	 * @param gk
 	 *            The group kind which the result should belong to, or null if
 	 *            irrelevant.
-	 * @return The friend that is closest to {@link #attacked} and within cast
+	 * @return The friend that is closest to {@link #target} and within cast
 	 *         distance.
 	 */
 	/* @Nullable */IAnimate chooseTargetForDefensiveSpell(/* @Nullable */TemporaryEffectKind tek,
 			/* @Nullable */ GroupKind gk) {
-		if (attacker.isPlayer() && attacked != null)
+		if (attacker.isPlayer() && target != null)
 			/* Because the player chose */
-			return attacked;
+			return target;
 		final Level<?> l = attacker.getLevel();
 		if (l == null)
 			/* Should not happen */
@@ -80,7 +81,7 @@ public class TargetChooser {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 		final Coord caster = attacker.toCoord();
-		final Coord target_c = attacked.toCoord();
+		final Coord target_c = target.toCoord();
 		final Iterator<Coord> it = new SquidIterators.CenteredSquare(width, height, caster,
 				spell.getCastDistance(attacker));
 		final boolean needLos = spell.getSpellKind().needLOS();
@@ -191,12 +192,12 @@ public class TargetChooser {
 			/* Cannot do */
 			return null;
 
-		if (attacked != null) {
+		if (target != null) {
 			if (attacker.isPlayer())
 				/* Target specified by player, take it */
-				return attacked;
-			if (!ruledOutByRadiusOrImmunity(rk, radius, attacked))
-				return attacked;
+				return target;
+			if (!ruledOutByRadiusOrImmunity(rk, radius, target))
+				return target;
 		}
 
 		/* Try to find another target */
@@ -233,20 +234,20 @@ public class TargetChooser {
 		}
 	}
 
-	private boolean ruledOutByRadiusOrImmunity(RunicKind rk, int radius, IAnimate target) {
+	private boolean ruledOutByRadiusOrImmunity(RunicKind rk, int radius, IAnimate animate) {
 		if (0 <= radius) {
 			/* Something to check */
-			final Level<?> level = target.getLevel();
+			final Level<?> level = animate.getLevel();
 			if (level != null) {
 				/* Can check */
 				final Team team = attacker.getTeam();
-				if (level.extras.hasWalkableMemberOfIn(game.getGlobal().pool, team, attacked.toCoord(), false,
+				if (level.extras.hasWalkableMemberOfIn(game.getGlobal().pool, team, target.toCoord(), false,
 						radius))
 					/* Do not hit ally */
 					return true;
 			}
 		}
-		if (rk != null && target.getRace().isImmuneTo(rk))
+		if (rk != null && animate.getRace().isImmuneTo(rk))
 			return true;
 
 		return false;

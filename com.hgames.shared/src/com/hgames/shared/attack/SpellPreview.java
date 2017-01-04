@@ -28,19 +28,18 @@ public class SpellPreview {
 		case HEALTH:
 		case PROTECTION:
 		case SLOWNESS:
-			/* walker, !door, !barrel */
-			return mayAffect(level, mc, true, false, false);
+			/* walker, !door, !barrel, !item */
+			return mayAffect(level, mc, true, false, false, false);
 		case TELEPORTATION:
-			/* walker, !door, !barrel */
-			// FIXME CH Allow to teleport a barrel/item
-			return mayAffect(level, mc, true, false, false);
+			/* walker, !door, item, item */
+			return mayAffect(level, mc, true, false, true, true);
 		case DRAGON_BREATH:
 		case FIREBOLT:
-			/* walker, door, barrel */
-			return mayAffect(level, mc, true, true, true);
+			/* walker, door, barrel, !item */
+			return mayAffect(level, mc, true, true, true, false);
 		case LIGHTNING:
-			/* walker, !door, barrel */
-			return mayAffect(level, mc, true, false, true);
+			/* walker, !door, barrel, !item */
+			return mayAffect(level, mc, true, false, true, false);
 		case RAISE_SKELETON: {
 			switch (mc.getMapCellKind()) {
 			case CHASM:
@@ -48,6 +47,9 @@ public class SpellPreview {
 				return false;
 			case FLOOR:
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				if (floor.getBarrelKind() != null || floor.getOnFloor() != null)
+					/* Because corpse isn't visible */
+					return false;
 				if (floor.getBuried() != null)
 					return true;
 				return false;
@@ -105,9 +107,12 @@ public class SpellPreview {
 	 * @param barrel
 	 *            If having a barrel at {@code mc} means the spell affects
 	 *            {@code mc}.
+	 * @param item
+	 *            If having an item at {@code mc} means the spell affects
+	 *            {@code mc}.
 	 */
 	private static boolean mayAffect(Level<?> level, IMapCell mc, boolean walker, boolean door,
-			boolean barrel) {
+			boolean barrel, boolean item) {
 		switch (mc.getMapCellKind()) {
 		case CHASM: {
 			final IMapCell.Chasm chasm = (IMapCell.Chasm) mc;
@@ -122,6 +127,8 @@ public class SpellPreview {
 			if (door && floor.hasDoor())
 				return true;
 			if (barrel && floor.hasBarrel())
+				return true;
+			if (item && floor.getOnFloor() != null && floor.getOnFloor().isItem())
 				return true;
 			return false;
 		}

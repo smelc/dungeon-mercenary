@@ -117,7 +117,7 @@ abstract class ThingTeleporter<T> {
 
 		@Override
 		protected final Iterable<Coord> getCandidateDestinations() {
-			return level.getMonstersWalkables(false);
+			return level.getWalkables(false);
 		}
 
 	}

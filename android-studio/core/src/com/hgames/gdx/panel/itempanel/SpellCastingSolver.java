@@ -7,6 +7,7 @@ import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.BeamSpellKind;
 import com.hgames.shared.attack.ISpellSolver;
 import com.hgames.shared.attack.SpellPreview;
+import com.hgames.shared.attack.SpellSolver;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.ThrowableItemSolver;
@@ -26,7 +27,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, ISpell> 
 
 	@Override
 	public final void doThrow(Coord[] beam, Coord where) {
-		final ISpellSolver<U> solver = new ISpellSolver.Impl<U>(game, ae, where, item, beam);
+		final ISpellSolver<U> solver = new SpellSolver<U>(game, ae, where, item, beam);
 		solver.solve();
 	}
 

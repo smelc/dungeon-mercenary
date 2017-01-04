@@ -18,6 +18,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.ISpellSolver;
+import com.hgames.shared.attack.SpellSolver;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.gridelement.IMapCell;
@@ -328,7 +329,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 			return false;
 		for (ISpell spell : stable
 				.getRandomStartIterable(new ArrayList<ISpell>(attrs.spellBook.getSpells()))) {
-			final ISpellSolver<T> isa = new ISpellSolver.Impl<T>(game, animate, target, spell, null);
+			final ISpellSolver<T> isa = new SpellSolver<T>(game, animate, target, spell, null);
 			isa.solve();
 			if (isa.wasCast()) {
 				final SpellKind sk = spell.getSpellKind();

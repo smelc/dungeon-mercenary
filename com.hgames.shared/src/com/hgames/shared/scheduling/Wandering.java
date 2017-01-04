@@ -77,7 +77,7 @@ final class Wandering {
 		final boolean waterborn = monster.getMonsterKind().isWaterborn();
 		final List<Coord> possibleCells;
 		if (zone == null) {
-			possibleCells = current.getMonstersWalkables(waterborn);
+			possibleCells = current.getWalkables(waterborn);
 		} else {
 			/* Honor the zone */
 			possibleCells = zone.getAll();
