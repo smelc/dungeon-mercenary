@@ -47,8 +47,12 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 	 */
 	public int getDuration();
 
+	public int getCooldown();
+
 	/** The spell's radius or anything negative if irrelevant */
 	public int getRadius();
+
+	public ISpell boost();
 
 	public boolean isReady();
 
@@ -65,6 +69,21 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 	public enum SpellKind {
 		/** Fury without the decrease of damages taken */
 		BLOOD_LUST, DRAGON_BREATH, DRAGON_SLAYING, FIREBOLT, FORCE, HEALTH, LIGHTNING, PARALYSIS, POISON, PROTECTION, ORC_N_GOBS_N_TROLLS_SLAYING, QUIETUS, RAISE_SKELETON, SLOWNESS, UNDEAD_SLAYING, TELEPORTATION, VAMPIRISM;
+
+		static {
+			for (SpellKind sk : SpellKind.values()) {
+				int nbVariation = 0;
+				if (sk.cooldownVaries())
+					nbVariation++;
+				if (sk.damageVaries())
+					nbVariation++;
+				if (sk.durationVaries())
+					nbVariation++;
+				if (nbVariation != 1)
+					Global.errLog(Tags.GAME,
+							"Unexpected number of boost variation for " + sk + ": " + nbVariation);
+			}
+		}
 
 		public int getCooldown() {
 			switch (this) {
@@ -146,6 +165,82 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			case UNDEAD_SLAYING:
 			case VAMPIRISM:
 				throw new IllegalStateException("getDuration() should not be called on " + this);
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean cooldownVaries() {
+			switch (this) {
+			case BLOOD_LUST:
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case FORCE:
+			case HEALTH:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return false;
+			case RAISE_SKELETON:
+			case QUIETUS:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean durationVaries() {
+			switch (this) {
+			case BLOOD_LUST:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case SLOWNESS:
+				return true;
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case FORCE:
+			case HEALTH:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case QUIETUS:
+			case RAISE_SKELETON:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return false;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean damageVaries() {
+			switch (this) {
+			case BLOOD_LUST:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case QUIETUS:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+				return false;
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+				/* Kind of for these last three */
+			case VAMPIRISM:
+			case FORCE:
+			case HEALTH:
+				return true;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
@@ -310,6 +405,16 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 
 		public static int getVanillaBreathDamagae(int level) {
 			return getFireboltOrSlayingDamage(true, level);
+		}
+
+		public static int getPoisonCumulativeDamage(int duration) {
+			int result = 0;
+			int i = duration;
+			while (0 < i) {
+				result += i;
+				i--;
+			}
+			return result;
 		}
 
 		private static int getFireboltOrSlayingDamage(boolean firebolt) {
@@ -528,7 +633,7 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 		}
 
 		@Override
-		public ItemWithRunics addToRunicKindLevel(RunicKind rk, int variation) {
+		public ISpell addToRunicKindLevel(RunicKind rk, int variation) {
 			if (spellKind == null) {
 				if (variation < 0) {
 					Global.errLog(Tags.GAME,
@@ -622,7 +727,7 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 		public void recordCast(IAnimate caster) {
 			if (0 < cooldown)
 				Global.errLog(Tags.GAME, "Casting a spell whose cooldown isn't finished: " + this);
-			this.cooldown = Math.max(0, spellKind.getCooldown() + getCooldownModifier());
+			this.cooldown = getCooldown();
 		}
 
 		@Override
@@ -636,8 +741,18 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 		}
 
 		@Override
+		public int getCooldown() {
+			return Math.max(0, spellKind.getCooldown() + getCooldownModifier());
+		}
+
+		@Override
 		public int getRadius() {
 			return spellKind.getRadius() + getRadiusModifier();
+		}
+
+		@Override
+		public ISpell boost() {
+			return addToRunicKindLevel(RunicKind.VANILLA, 1);
 		}
 
 		@Override
@@ -646,15 +761,15 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 		}
 
 		private int getCooldownModifier() {
-			return -boost;
+			return spellKind.cooldownVaries() ? -boost : 0;
 		}
 
 		private int getCastDistanceModifier() {
-			return boost;
+			return 0;
 		}
 
 		private int getDurationModifier() {
-			return boost;
+			return spellKind.durationVaries() ? boost : 0;
 		}
 
 		private int getRadiusModifier() {

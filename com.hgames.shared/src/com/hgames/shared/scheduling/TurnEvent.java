@@ -28,10 +28,20 @@ abstract class TurnEvent<T> extends Skeleton<T> {
 		int result = animate.getDelay();
 		final Attributes attrs = animate.getAttributes();
 		if (attrs != null) {
-			final int level = attrs.getLevel(TemporaryEffectKind.SLOWNESS);
-			result = result * (1 + level);
-			if (animate.getDelay() < result)
-				Global.infoLog(Tags.GAME, "Looks like " + animate + " is being slowed down");
+			int level = attrs.getLevel(TemporaryEffectKind.SLOWNESS);
+			if (1 <= level) {
+				if (1 < level) {
+					Global.errLog(Tags.GAME,
+							TemporaryEffectKind.SLOWNESS + " should not stack, but I'm seeing it " + level
+									+ " on " + animate + ". Correcting that.");
+					/* Correct */
+					level = 1;
+				}
+				/* Do it */
+				result = result * (1 + level);
+				if (Global.DEBUG)
+					Global.infoLog(Tags.GAME, "Looks like " + animate + " is being slowed down");
+			}
 		}
 		return result;
 	}

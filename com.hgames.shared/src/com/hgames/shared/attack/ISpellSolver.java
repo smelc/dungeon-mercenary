@@ -12,6 +12,7 @@ import java.util.Set;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
+import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.MustRunnable;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -28,6 +29,7 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.item.IWeaponDamage;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.BarrelKind;
@@ -85,6 +87,9 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		 */
 		protected final Coord target;
 
+		/** The spell's beam, or null if unavailable */
+		protected final /* @Nullable */ Coord[] beam;
+
 		/** The spell to cast */
 		protected final ISpell spell;
 
@@ -93,17 +98,18 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		protected boolean wasCast = false;
 
 		@SuppressWarnings("unchecked")
-		public Impl(Game<T> game, IAnimate attacker, Coord target, ISpell spell) {
+		public Impl(Game<T> game, IAnimate attacker, Coord target, ISpell spell, Coord[] beam) {
 			super(game, (Level<T>) attacker.getLevel(), attacker);
 			assert target != null;
 			this.game = game;
 			this.attacked = attacker.getLevel().extras.getWalkerAt(target);
 			this.target = target;
+			this.beam = beam;
 			this.spell = spell;
 		}
 
 		@SuppressWarnings("unchecked")
-		public Impl(Game<T> game, IAnimate attacker, IAnimate attacked, ISpell spell) {
+		public Impl(Game<T> game, IAnimate attacker, IAnimate attacked, ISpell spell, Coord[] beam) {
 			super(game, (Level<T>) attacker.getLevel(), attacker);
 			assert attacked != null;
 			assert attacker.getLevel() == attacked.getLevel();
@@ -113,6 +119,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				Global.errLog(Tags.GAME, "This constructor of " + getClass().getSimpleName()
 						+ " doesn't expect 'attacked' to be null");
 			this.target = attacked == null ? null : attacked.toCoord();
+			this.beam = beam;
 			this.spell = spell;
 		}
 
@@ -135,7 +142,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 		// FIXME CH Call me
 		public void dispose() {
 			if (targetChooser != null)
-				game.getGlobal().pool.freeTargetChooser(targetChooser);
+				global.pool.freeTargetChooser(targetChooser);
 		}
 
 		protected boolean solve0() {
@@ -165,16 +172,15 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				if (affected == null)
 					return false;
 				if (affected.isPlayer())
-					addInfo(game.getGlobal().messages.youFeelThatYourEntiredBodyBecomeSlowerAsAPurpleHaze(),
+					addInfo(global.messages.youFeelThatYourEntiredBodyBecomeSlowerAsAPurpleHaze(),
 							game.getColorCenter().get(opaquec));
 				return true;
 			case TELEPORTATION:
-				return solveTeleportation();
+				return attacker.isPlayer() ? solvePlayerTeleportation() : solveMonsterTeleportation();
 			case FORCE:
 				return solveForce();
 			case LIGHTNING:
-				throw Utils.newImplementMeISE();
-				// return solveLightning();
+				return solveLightning();
 			case PARALYSIS:
 				return genericSolveOffensiveBeamRunicSpell(BeamSpellKind.PARALYSIS, RunicKind.PARALYSIS,
 						TemporaryEffectKind.PARALYSIS);
@@ -257,7 +263,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			/* Do the animation */
 			final IColor color = dragonColor == null ? spell.toOffensiveColor() : dragonColor.getColor();
 			final Map<Integer, List<Coord>> distance2Cells = new HashMap<>(4);
-			final HPool pool = game.getGlobal().pool;
+			final HPool pool = global.pool;
 			final PriorityQueue<CoordAndDistance> candidates = pool.obtainPQCAD();
 			try {
 				for (CoordNDouble cnd : area) {
@@ -360,7 +366,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			target.setHealth(Math.min(currentHealth + SpellKind.getHealthAmount(spell.getEffectiveLevel()),
 					fullHealth));
 			assert target.getHealth() <= fullHealth;
-			addInfo(game.getGlobal().messages.theFooLooksHealthier(target, false, true),
+			addInfo(global.messages.theFooLooksHealthier(target, false, true),
 					game.getColorCenter().get(icolor));
 			return true;
 		}
@@ -383,6 +389,86 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				};
 				fsolver.pourInto(this);
 			}
+			return true;
+		}
+
+		/** @return Whether the spell did something */
+		protected boolean solveLightning() {
+			boolean result = false;
+			boolean doTarget = true;
+			if (beam != null) {
+				assert attacked == null || attacked.toCoord().equals(target);
+				for (Coord c : beam) {
+					result |= handleLightningBeamHit(c);
+					if (doTarget && c.equals(target))
+						doTarget = false;
+				}
+			}
+
+			if (doTarget && target != null)
+				result |= handleLightningBeamHit(target);
+
+			return result;
+		}
+
+		private boolean handleLightningBeamHit(Coord c) {
+			if (level.grid.isInGrid(c))
+				return handleLightningBeamHit(c, level.grid.getCellAt(c));
+			else {
+				Global.errLog(Tags.GAME, "Seeing an OOB coord when solving lightining: " + c);
+				return false;
+			}
+		}
+
+		/**
+		 * @param c
+		 *            Where {@code mc} is.
+		 * @param mc
+		 */
+		private boolean handleLightningBeamHit(Coord c, IMapCell mc) {
+			switch (mc.getMapCellKind()) {
+			case WALL:
+				return false;
+			case CHASM:
+				final IMapCell.Chasm chasm = ((IMapCell.Chasm) mc);
+				return handleLightningBeamHit(chasm.getWalker());
+			case FLOOR:
+				final IMapCell.Floor floor = ((IMapCell.Floor) mc);
+				/* Do the walker */
+				boolean effect = handleLightningBeamHit(floor.getWalker());
+				final BarrelKind bk = floor.getBarrelKind();
+				/* Do the barrel if any */
+				if (bk != null) {
+					final BombOrBarrelEvent<T> bob = new BombOrBarrelEvent<>(game, level,
+							new BarrelAboutToBlow(c, bk));
+					game.getScheduler().schedule(bob);
+					effect |= true;
+				}
+				return effect;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+
+		private boolean handleLightningBeamHit(/* @Nullable */ IAnimate animate) {
+			if (animate == null)
+				return false;
+			if (animate.isDead())
+				/* Nothing to do */
+				return false;
+			if (animate.getRace().isImmuneTo(RunicKind.LIGHTNING)) {
+				if (attacker.isPlayer())
+					addInfo(global.messages.theFooIsUnaffectedByTheBeamFiredBy(animate,
+							BeamSpellKind.LIGHTNING, attacker));
+				return false;
+			}
+			final IWeaponDamage dmg = LightningSolver.getLightningDamages(spell.getEffectiveLevel());
+			final int damages = dmg.deal(global.detailRNG);
+			animate.setHealth(animate.getHealth() - damages);
+			doDamages(attacker, animate, damages, false);
+			final boolean dies = animate.isDead();
+			addInfo(global.messages.isHitByALightning(animate, dies));
+			if (dies)
+				addDoNotTellKill(animate);
 			return true;
 		}
 
@@ -420,69 +506,96 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				}
 			}
 
-			final Level<?> lvl = attacker.getLevel();
-
-			final IMapCell[][] map = lvl.grid.map;
-			final int width = map.length;
-			final int height = width == 0 ? 0 : map[0].length;
-			final Queue<CorpseAndPopLocationAndDistance> candidates = new PriorityQueue<CorpseAndPopLocationAndDistance>(
-					1, CoordAndDistance.COMP);
 			final Coord attacker_c = attacker.toCoord();
-			final Coord target_c = attacked.toCoord();
+			/* From where the skeleton is taken */
+			final Coord taken;
 			/*
-			 * Choose square around the caster, because we need to honor the
-			 * casting distance. Below we'll choose the corpse that is closer to
-			 * the target, in the square around the caster.
+			 * Where the skeleton appears (either 'taken' or a cell adjacent to
+			 * it)
 			 */
-			final Iterator<Coord> it = new SquidIterators.CenteredSquare(width, height, attacker_c,
-					spell.getCastDistance(attacker));
-			/* Search where to cast the spell */
-			while (it.hasNext()) {
-				final Coord c = it.next();
-				assert lvl.grid.isInGrid(c);
-				final IMapCell sge = map[c.x][c.y];
-				switch (sge.getMapCellKind()) {
-				case FLOOR:
-					final IMapCell.Floor stack = (IMapCell.Floor) sge;
-					final IAnimate below = stack.getBuried();
-					if (below == null || !below.isDead())
-						continue;
-					if (stack.canPutAnimate(false, false, false)) {
-						/* Can place the skeleton at 'c' directly */
-						candidates.add(new CorpseAndPopLocationAndDistance(c, c, c.distance(target_c)));
-					} else {
-						for (Direction d : Direction.values()) {
-							final Coord adjacent_c = c.translate(d);
-							if (lvl.grid.isInGrid(adjacent_c)
-									&& map[adjacent_c.x][adjacent_c.y].canPutAnimate(false, false, false)) {
-								/* Found an adjacent cell */
-								/*
-								 * We record the distance w.r.t adjacent_c,
-								 * because that's where the skeleton will
-								 * appear.
-								 */
-								candidates.add(new CorpseAndPopLocationAndDistance(c, adjacent_c,
-										adjacent_c.distance(target_c)));
-								break;
-							}
-						}
-					}
-					continue;
+			final Coord appears;
+
+			if (attacker.isPlayer()) {
+				if (target == null || !level.grid.isInGrid(target))
+					return false;
+				final IMapCell mc = level.grid.getCellAt(target);
+				switch (mc.getMapCellKind()) {
 				case CHASM:
 				case WALL:
-					continue;
+					return false;
+				case FLOOR:
+					final IMapCell.Floor floor = (IMapCell.Floor) mc;
+					if (floor.getWalker() != null || floor.getBuried() == null)
+						/* Cannot raise a skeleton here */
+						return false;
+					break;
 				}
-				Utils.newUnmatchedISE(sge.getMapCellKind());
+				taken = target;
+				appears = target;
+			} else {
+				/* Let's choose for the monster */
+				final IMapCell[][] map = level.grid.map;
+				final int width = level.grid.getWidth();
+				final int height = level.grid.getHeight();
+				final Queue<CorpseAndPopLocationAndDistance> candidates = new PriorityQueue<CorpseAndPopLocationAndDistance>(
+						1, CoordAndDistance.COMP);
+				final Coord target_c = attacked.toCoord();
+				/*
+				 * Choose square around the caster, because we need to honor the
+				 * casting distance. Below we'll choose the corpse that is
+				 * closer to the target, in the square around the caster.
+				 */
+				final Iterator<Coord> it = new SquidIterators.CenteredSquare(width, height, attacker_c,
+						spell.getCastDistance(attacker));
+				/* Search where to cast the spell */
+				while (it.hasNext()) {
+					final Coord c = it.next();
+					assert level.grid.isInGrid(c);
+					final IMapCell sge = map[c.x][c.y];
+					switch (sge.getMapCellKind()) {
+					case FLOOR:
+						final IMapCell.Floor stack = (IMapCell.Floor) sge;
+						final IAnimate below = stack.getBuried();
+						if (below == null || !below.isDead())
+							continue;
+						if (stack.canPutAnimate(false, false, false)) {
+							/* Can place the skeleton at 'c' directly */
+							candidates.add(new CorpseAndPopLocationAndDistance(c, c, c.distance(target_c)));
+						} else {
+							for (Direction d : Direction.values()) {
+								final Coord adjacent_c = c.translate(d);
+								if (level.grid.isInGrid(adjacent_c) && map[adjacent_c.x][adjacent_c.y]
+										.canPutAnimate(false, false, false)) {
+									/* Found an adjacent cell */
+									/*
+									 * We record the distance w.r.t adjacent_c,
+									 * because that's where the skeleton will
+									 * appear.
+									 */
+									candidates.add(new CorpseAndPopLocationAndDistance(c, adjacent_c,
+											adjacent_c.distance(target_c)));
+									break;
+								}
+							}
+						}
+						continue;
+					case CHASM:
+					case WALL:
+						continue;
+					}
+					Utils.newUnmatchedISE(sge.getMapCellKind());
+				}
+				if (candidates.isEmpty())
+					/* Cannot cast */
+					return false;
+
+				final CorpseAndPopLocationAndDistance poll = candidates.poll();
+				taken = poll.c;
+				appears = poll.corpse;
 			}
-			if (candidates.isEmpty())
-				/* Cannot cast */
+
+			if (taken == null || appears == null)
 				return false;
-
-			/* We're ready, let's do it! */
-
-			final CorpseAndPopLocationAndDistance poll = candidates.poll();
-			/* Where the skeleton appears */
-			final Coord pop = poll.c;
 
 			/* First make the skeleton appear */
 			final MonstersFactory mf = new MonstersFactory(global);
@@ -490,15 +603,13 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final IAnimate skeleton = mf.create(attacker.getTeam(), MKind.SKELETON,
 					new AI(AI.AIState.WANDERING));
 			/* Add the skeleton */
-			final boolean added = lvl.addAnimateElementAt(skeleton, pop, Direction.OUTWARDS, false);
+			final boolean added = level.addAnimateElementAt(skeleton, appears, Direction.OUTWARDS, false);
 			if (!added) {
 				Global.infoLog(Tags.GAME, "Could not place monster when casting " + SpellKind.RAISE_SKELETON);
 				return false;
 			}
 			/* Then remove the corpse */
-			final int x = poll.corpse.x;
-			final int y = poll.corpse.y;
-			((IMapCell.Floor) map[x][y]).remove(false, false, true);
+			((IMapCell.Floor) level.grid.map[taken.x][taken.y]).remove(false, false, true);
 			/* Enqueue the skeleton's turn */
 			game.getScheduler().schedule(new MonsterTurnEvent<T>(game, skeleton));
 			/* Then tell something, if incantation if visible */
@@ -510,15 +621,13 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				final HColorCenter<T> hcc = game.getColorCenter();
 				final T color = hcc.getFGColor(skeleton);
 				if (color != null)
-					addAnimation(IAnimation.Sequence.createNineSparks(lvl, skeleton_c, hcc.toIColor(color),
+					addAnimation(IAnimation.Sequence.createNineSparks(level, skeleton_c, hcc.toIColor(color),
 							global.detailRNG, 3, false));
 			}
 			return true;
 		}
 
-		protected boolean solveTeleportation() {
-			if (attacker.isPlayer())
-				return false;
+		protected boolean solveMonsterTeleportation() {
 			final AI ai = attacker.getAI();
 			switch (ai.getState()) {
 			case GUARDING:
@@ -536,8 +645,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 				if (preferredDistance < actualDistance || !isAttackerInDanger())
 					/* I'm not in danger, I do not need to teleport */
 					return false;
-				final Global glo = game.getGlobal();
-				final HPool pool = glo.pool;
+				final HPool pool = global.pool;
 
 				final boolean waterborn = attacker.getMonsterKind().isWaterborn();
 				final boolean flying = attacker.isFlying();
@@ -578,7 +686,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 							continue;
 						final Coord dest = cnd.c;
 						pool.freeCnD(cnd);
-						if (teleportTo(dest))
+						if (teleport(attacker, dest))
 							return true;
 					}
 					return false;
@@ -593,12 +701,57 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			throw Utils.newUnmatchedISE(ai.getState());
 		}
 
+		private boolean solvePlayerTeleportation() {
+			if (target == null) {
+				Global.errLog(Tags.GAME,
+						"ISpellSolver.Impl::target should not be null when a player casts teleportation");
+				return false;
+			}
+			/* Teleport the thing/animate at #target */
+			final IAnimate teleported = level.extras.getWalkerAt(target);
+			if (teleported == null) {
+				/* Teleport an item or a barrel */
+				final IMapCell mc = level.grid.getCellAt(target);
+				if (mc == null)
+					return false;
+				switch (mc.getMapCellKind()) {
+				case CHASM:
+				case WALL:
+					return false;
+				case FLOOR:
+					final IMapCell.Floor src = (IMapCell.Floor) mc;
+					final BarrelKind bk = src.getBarrelKind();
+					if (bk != null) {
+						final ThingTeleporter.BarrelTeleporter barrelTeleporter = new ThingTeleporter.BarrelTeleporter(
+								game, level, this);
+						return barrelTeleporter.teleport(target) != null;
+					}
+					final ItemOrTrap onFloor = src.getOnFloor();
+					if (onFloor != null && onFloor.isItem()) {
+						final ThingTeleporter.ItemTeleporter itemTeleporter = new ThingTeleporter.ItemTeleporter(
+								game, level, this);
+						return itemTeleporter.teleport(target) != null;
+					}
+					return false;
+				}
+				throw Utils.newUnmatchedMapCellKind(mc);
+			} else {
+				final List<Coord> walkables = level
+						.getMonstersWalkables(teleported.getMonsterKind().isWaterborn());
+				for (Coord dest : global.detailRNG.getRandomStartIterable(walkables)) {
+					if (teleport(teleported, dest))
+						return true;
+				}
+				return false;
+			}
+		}
+
 		/** @return Whether the spell was cast. */
 		protected boolean solveQuietus() {
 			final RunicKind rk = RunicKind.QUIETUS;
 			final BeamSpellKind bsk = BeamSpellKind.QUIETUS;
 			final IAnimate target = genericSolveOffensiveBeamSpell(bsk, rk.getColor(), null);
-			if (target == null)
+			if (target == null || /* Dumb but hey */ target == attacker)
 				return false;
 
 			final boolean affected = !target.getRace().isImmuneTo(rk);
@@ -635,38 +788,38 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 
 		/**
 		 * We post the following: a teleport-disappear animation than runs and
-		 * make the attacker disappears at its end. This animation will also
+		 * make the teleported disappears at its end. This animation will also
 		 * post the reappearing part: an animation (at the destination) that
-		 * make the attacker reappars when it terminates.
+		 * make the teleported reappears when it terminates.
 		 */
-		private boolean teleportTo(final Coord dest) {
+		private boolean teleport(final IAnimate teleported, final Coord dest) {
 			final IColor white = IColor.Impl.WHITE;
 			final IColor icolor = IColor.Impl.BLUE;
 			final T color = game.getColorCenter().get(icolor);
 			final IAnimation disappear = IAnimation.Sequence.createNineCircleGradient(level,
-					IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION, attacker.toCoord(), white, icolor,
+					IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION, teleported.toCoord(), white, icolor,
 					false);
 			game.locked |= true; // (A)
 			disappear.setPost(new MustRunnable() {
 				@Override
 				protected void run0() {
-					if (attacker.getLevel() != level || level.extras.getWalkerAt(dest) != null) {
+					if (teleported.getLevel() != level || level.extras.getWalkerAt(dest) != null) {
 						/* Something changed */
-						Global.infoLog(Tags.GAME, "Cancelling teleportation of " + attacker);
+						Global.infoLog(Tags.GAME, "Cancelling teleportation of " + teleported);
 						game.locked = false; // Matches (A)
 						return;
 					}
-					final IMessages messages = game.getGlobal().messages;
+					final IMessages messages = global.messages;
 					final boolean disappearanceVisible = game.extras.visibleFromAPlayer(level,
-							attacker.toCoord());
+							teleported.toCoord());
 					if (disappearanceVisible)
-						game.writeInInfoPanel(messages.theFooTeleportsInABlueHaze(attacker, true, true),
+						game.writeInInfoPanel(messages.theFooTeleportsInABlueHaze(teleported, true, true),
 								color);
 					/*
 					 * Recall that MonsterTurnEvent will take care of
 					 * unscheduling me
 					 */
-					level.remove(attacker, false, null, false);
+					level.remove(teleported, false, null, false);
 					game.putMapsForPlayers(false);
 					final boolean reappearitionVisibleFromPlayer = game.extras.visibleFromAPlayer(level,
 							dest);
@@ -682,23 +835,36 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 						}
 
 						protected void run1() {
-							if (attacker.getLevel() != level || level.extras.getWalkerAt(dest) != null)
+							if (teleported.getLevel() != level || level.extras.getWalkerAt(dest) != null)
 								/* Something changed */
 								return;
-							final boolean added = level.addAnimateElementAt(attacker, dest,
+							final boolean added = level.addAnimateElementAt(teleported, dest,
 									Direction.OUTWARDS, false);
 							if (added) {
 								if (game.extras.visibleFromAPlayer(level, dest))
-									game.writeInInfoPanel(messages.theFooTeleportsInABlueHaze(attacker, false,
-											disappearanceVisible), color);
+									game.writeInInfoPanel(messages.theFooTeleportsInABlueHaze(teleported,
+											false, disappearanceVisible), color);
 								/* Reschedule */
-								game.getScheduler().schedule(new MonsterTurnEvent<T>(game, attacker));
+								if (!teleported.isPlayer())
+									game.getScheduler().schedule(new MonsterTurnEvent<T>(game, teleported));
 								game.putMapsForPlayers(false);
 							} else {
-								Global.infoLog(Tags.GAME,
-										"Cannot put " + attacker + " at its teleportation's destination ("
-												+ dest.x + "," + dest.y
-												+ "). It can happen but it should be rare.");
+								if (teleported.isPlayer()) {
+									/* Really place him */
+									final boolean added2 = level.addAnimateElementAtRandomLocation(teleported,
+											global.detailRNG, false);
+									if (!added2) {
+										/* This is really bad */
+										game.writeInInfoPanel(
+												"Your so badly miss your spell of teleportation that you die",
+												color);
+										teleported.kill();
+									}
+								} else
+									Global.infoLog(Tags.GAME,
+											"Cannot put " + teleported
+													+ " at its teleportation's destination (" + dest.x + ","
+													+ dest.y + "). It can happen but it should be rare.");
 							}
 						}
 					};
@@ -844,10 +1010,8 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 			final Level<?> l = attacked.getLevel();
 			if (attacked.isPlayer()
 					|| (l != null && Boolean.TRUE.equals(l.visibleByPlayersFOV(attacked.toCoord())))) {
-				game.writeInInfoPanel(
-						game.getGlobal().messages.theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(
-								attacked, fireboltOrSlayingOrBreath == null),
-						game.getColorCenter().get(textColor));
+				game.writeInInfoPanel(global.messages.theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(
+						attacked, fireboltOrSlayingOrBreath == null), game.getColorCenter().get(textColor));
 			}
 			final int damages;
 			final int effectiveLevel = spell.getEffectiveLevel();
@@ -895,7 +1059,7 @@ public interface ISpellSolver<T> extends IAttackSolver<T> {
 
 		private TargetChooser getTargetChooser() {
 			if (targetChooser == null)
-				targetChooser = game.getGlobal().pool.obtainTargetChooser();
+				targetChooser = global.pool.obtainTargetChooser();
 			return targetChooser;
 		}
 	}

@@ -1869,6 +1869,24 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theThingTeleportsInABlueHaze(boolean disappearance, Item item, BarrelKind bk) {
+		final StringBuilder builder = new StringBuilder();
+		builder.append("With a blue smoke, ");
+		builder.append(disappearance ? "the" : "a");
+		if (item == null) {
+			assert bk != null;
+			builder.append(en_presentBarrelKind(bk));
+		} else {
+			assert bk == null;
+			builder.append(en_presentItemUsingType(item));
+		}
+		builder.append(" ");
+		builder.append(disappearance ? "vanishes" : "appears");
+		builder.append(".");
+		return builder.toString();
+	}
+
+	@Override
 	public String theFooLooksHealthier(IAnimate animate, boolean much, boolean woundsClose) {
 		if (animate.isPlayer())
 			return "You feel better" + (woundsClose ? " as your wounds heal" : "") + ".";

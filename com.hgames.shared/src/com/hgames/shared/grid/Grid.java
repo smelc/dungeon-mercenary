@@ -467,6 +467,13 @@ public final class Grid implements Serializable {
 		return isInGrid(c.x, c.y);
 	}
 
+	public IMapCell getCellAt(Coord c) {
+		if (isInGrid(c))
+			return map[c.x][c.y];
+		else
+			return null;
+	}
+
 	public int getWidth() {
 		return map.length;
 	}

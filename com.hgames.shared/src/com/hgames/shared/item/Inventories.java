@@ -51,6 +51,7 @@ public class Inventories {
 	/* 10 -> 15 */
 	private static final IWeaponDamage TROLL_IWD = new IWeaponDamage.Dices(9, 6, 1);
 
+	/* 25 -> 50 */
 	private static final IWeaponDamage DRAGON_IWD = new IWeaponDamage.Dices(24, 26, 1);
 
 	/* 10 -> 15 */

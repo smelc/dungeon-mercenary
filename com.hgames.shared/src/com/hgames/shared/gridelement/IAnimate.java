@@ -198,11 +198,10 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		public static boolean tickTurn(IAnimate ae) {
 			final Attributes attrs = ae.getAttributes();
 			if (attrs != null) {
-				final int nbPoisoning = attrs.getPoisoningLevel();
+				final int damages = attrs.getPoisoningDuration();
 				final boolean wounded;
-				if (0 < nbPoisoning) {
-					/* Each poisoning level deals 1 point of damage per turn */
-					ae.setHealth(ae.getHealth() - nbPoisoning);
+				if (0 < damages) {
+					ae.setHealth(ae.getHealth() - damages);
 					wounded = true;
 				} else
 					wounded = false;
@@ -631,6 +630,24 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 		public int getPoisoningLevel() {
 			return getLevel(TemporaryEffectKind.POISON);
+		}
+
+		public int getPoisoningDuration() {
+			if (effects == null)
+				return 0;
+			else {
+				final TemporaryEffect te = effects.get(TemporaryEffectKind.POISON);
+				final List<Pair<Integer, Integer>> poisonings = te.getInProgress();
+				final int sz = poisonings.size();
+				if (sz == 0)
+					return 0;
+				else {
+					if (1 < sz)
+						Global.errLog(Tags.GAME,
+								"Seeing " + sz + " simultaneous poisonings. But poison shouldn't stack!");
+					return poisonings.get(0).fst;
+				}
+			}
 		}
 
 		public boolean hasBloodLust() {

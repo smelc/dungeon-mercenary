@@ -68,7 +68,25 @@ public class TemporaryEffect implements Serializable {
 	 */
 	public void addNewEffect(int duration) {
 		final int d = duration < 0 ? kind.getDuration() : duration;
-		this.inProgress.add(Pair.of(d, d));
+		if (kind.addingResetsDuration()) {
+			final int sz = inProgress.size();
+			if (sz == 0) {
+				inProgress.add(Pair.of(d, d));
+			} else {
+				final Pair<Integer, Integer> pair = inProgress.get(0);
+				if (1 < sz) {
+					Global.errLog(Tags.GAME, "Effect " + kind + " stacked " + sz
+							+ " times, whereas it isn't supposed to stack");
+				}
+				inProgress.clear();
+				final int oldDuration = pair.snd;
+				final int newDuration = d;
+				final int chosenDuration = Math.max(oldDuration, newDuration);
+				inProgress.add(Pair.of(chosenDuration, chosenDuration));
+			}
+		} else {
+			this.inProgress.add(Pair.of(d, d));
+		}
 	}
 
 	/**
@@ -159,6 +177,25 @@ public class TemporaryEffect implements Serializable {
 			case SPECIAL_ATTACK_COOLDOWN:
 			case TELEPATHY:
 				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public boolean addingResetsDuration() {
+			switch (this) {
+			case BLOOD_LUST:
+			case DASH_COOLDOWN:
+			case MONOCHROMATISM:
+			case ON_FIRE:
+			case PARALYSIS:
+			case POISON:
+			case SLOWNESS:
+			case SPECIAL_ATTACK_COOLDOWN:
+				return true;
+			case FURY:
+			case TELEPATHY:
+			case PROTECTION:
+				return false;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

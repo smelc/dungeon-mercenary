@@ -100,7 +100,7 @@ public final class GameExtras<T> {
 		}
 
 		if (throwMode.impactPoint != null) {
-			throwMode.solver.doThrow(throwMode.impactPoint);
+			throwMode.solver.doThrow(throwMode.completePath, throwMode.impactPoint);
 		}
 
 		turnThrowModeOFF();

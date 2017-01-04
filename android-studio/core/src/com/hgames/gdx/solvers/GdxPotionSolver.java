@@ -33,7 +33,7 @@ public class GdxPotionSolver<U> extends PotionSolver<U> {
 	}
 
 	@Override
-	public void doThrow(final Coord where) {
+	public void doThrow(Coord[] beam, final Coord where) {
 		removeFromInventory();
 		final ThrowSolver<U> subSolver = new ThrowSolver<U>(game) {
 			@SuppressWarnings("unchecked")

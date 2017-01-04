@@ -22,7 +22,14 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> ext
 		super(game, ae, item);
 	}
 
-	public abstract void doThrow(Coord where);
+	/**
+	 * @param beam
+	 *            The beam of the throw. It stops at {@code where} if
+	 *            {@link #throwOrBeamIsOnlyStoppedByWalls()} is {@code false},
+	 *            otherwise it is the full beam chosen by the user.
+	 * @param where
+	 */
+	public abstract void doThrow(Coord[] beam, Coord where);
 
 	public abstract boolean mayAffect(IMapCell mc);
 
@@ -38,10 +45,7 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> ext
 	}
 
 	public enum ThrowableOrSpellTarget {
-		ENEMY,
-		ALLY,
-		ALLY_OR_ITSELF,
-		BURIED
+		ENEMY, ALLY, ALLY_OR_ITSELF, BURIED
 	}
 
 }

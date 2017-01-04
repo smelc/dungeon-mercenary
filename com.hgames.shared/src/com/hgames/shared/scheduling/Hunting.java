@@ -294,7 +294,8 @@ public class Hunting {
 		final ISpell teleportation = monster.getAttributes().getSpell(SpellKind.TELEPORTATION);
 		final boolean canTeleportAway = teleportation != null && teleportation.isReady();
 		if (canTeleportAway) {
-			final ISpellSolver<T> iss = new ISpellSolver.Impl<T>(mte.game, monster, hunted, teleportation);
+			final ISpellSolver<T> iss = new ISpellSolver.Impl<T>(mte.game, monster, hunted, teleportation,
+					null);
 			iss.solve();
 			if (iss.wasCast()) {
 				mte.castTeleportation();

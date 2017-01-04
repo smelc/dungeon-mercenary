@@ -27,7 +27,7 @@ public class GdxBombSolver<U> extends BombSolver<U> {
 	}
 
 	@Override
-	public void doThrow(Coord where) {
+	public void doThrow(Coord[] beam, Coord where) {
 		item.activate(where, true);
 		removeFromInventory();
 		final ThrowSolver<U> subSolver = new ThrowSolver<U>(game) {

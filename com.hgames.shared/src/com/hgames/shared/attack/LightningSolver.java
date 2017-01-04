@@ -117,7 +117,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 			doDamages(dealer, aeHit, damages, true);
 			animations.add(new IAnimation.Tint(lvl, 0f, additional.toCoord(), c, false));
 			if (trigger == LightningTrigger.DRAGON_BREATH)
-				addInfo(messages.hitByDragonBreath(additional, false,
+				addInfo(messages.hitByDragonBreath(additional, attacker,
 						attacker.getMonsterKind().toDragonColor()));
 			else
 				addInfo(IColoredString.Impl
@@ -134,7 +134,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 		case WEAPON:
 			return IRunic.Util.probability(RunicKind.LIGHTNING, lightningLevel);
 		case DRAGON_BREATH:
-			return 50;
+			return 100;
 		}
 		throw Utils.newUnmatchedISE(trigger);
 	}

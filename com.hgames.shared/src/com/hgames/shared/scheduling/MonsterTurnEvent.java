@@ -328,7 +328,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 			return false;
 		for (ISpell spell : stable
 				.getRandomStartIterable(new ArrayList<ISpell>(attrs.spellBook.getSpells()))) {
-			final ISpellSolver<T> isa = new ISpellSolver.Impl<T>(game, animate, target, spell);
+			final ISpellSolver<T> isa = new ISpellSolver.Impl<T>(game, animate, target, spell, null);
 			isa.solve();
 			if (isa.wasCast()) {
 				final SpellKind sk = spell.getSpellKind();

@@ -400,7 +400,8 @@ public interface IMessages {
 
 	/**
 	 * @param firebolt
-	 * 			true for firebolt, false for a slaying projectile, null for a breath.
+	 *            true for firebolt, false for a slaying projectile, null for a
+	 *            breath.
 	 */
 	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate hit, Boolean firebolt);
 
@@ -546,14 +547,28 @@ public interface IMessages {
 	/**
 	 * @param disappearance
 	 *            Whether this is the message for {@code animate} disappearing
-	 *            from its teleportation source, or for {@code animat} appearing
-	 *            at its teleporation destination.
+	 *            from its teleportation source, or for {@code animate}
+	 *            appearing at its teleporation destination.
 	 * @param disappearanceWasVisible
 	 *            Makes only sense if {@code disappearance} is false. It
 	 *            indicates if the disappearance was visible.
 	 */
 	public String theFooTeleportsInABlueHaze(IAnimate animate, boolean disappearance,
 			boolean disappearanceWasVisible);
+
+	/**
+	 * Method called when an item or a barrel is teleported away by the player.
+	 * 
+	 * @param disappearance
+	 *            Whether this is the message for {@code item/bk} disappearing
+	 *            from its teleportation source, or for {@code item/bk}
+	 *            appearing at its teleporation destination.
+	 * @param item
+	 *            null if bk is non-null
+	 * @param bk
+	 *            null if item is non-null
+	 */
+	public String theThingTeleportsInABlueHaze(boolean disappearance, Item item, BarrelKind bk);
 
 	/**
 	 * @param much

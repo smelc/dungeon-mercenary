@@ -73,7 +73,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	}
 
 	@Override
-	public void doThrow(Coord where) {
+	public void doThrow(Coord[] beam, Coord where) {
 		Global.errLog(Tags.GAME, "I should not be called, because I'm a non-throw potion solver");
 	}
 

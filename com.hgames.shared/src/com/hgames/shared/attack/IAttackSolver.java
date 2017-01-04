@@ -91,6 +91,8 @@ public interface IAttackSolver<T> {
 
 	public void addAnimation(IAnimation a);
 
+	public void addInfo(String info);
+
 	public void addInfo(IColoredString<T> info);
 
 	public void addKill(IAnimate kill);
@@ -197,7 +199,7 @@ public interface IAttackSolver<T> {
 			{
 				final int woundedFury = IAnimate.Util.getFuryLevel(wounded);
 				final int correctedDamage = damage / (1 + woundedFury
-						+ (0 < wounded.getAttributes().getLevel(TemporaryEffectKind.PROTECTION) ? 1 : 0));
+						+ wounded.getAttributes().getLevel(TemporaryEffectKind.PROTECTION));
 				final Inventory inventory = wounded.getInventory();
 				final IArmor armor = inventory == null ? null : inventory.getWornArmor();
 				if (armor == null || quietus)
@@ -343,7 +345,8 @@ public interface IAttackSolver<T> {
 			infos.add(IColoredString.Impl.create(info, c));
 		}
 
-		protected void addInfo(String info) {
+		@Override
+		public void addInfo(String info) {
 			addInfo(info, null);
 		}
 

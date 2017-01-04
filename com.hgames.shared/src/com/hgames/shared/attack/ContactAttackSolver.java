@@ -514,18 +514,15 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		if (inventory == null)
 			return 0;
 		else {
-			final Item secondHand = inventory.getSecondHand();
+			final ItemWithRunics secondHand = inventory.getSecondHand();
 			if (secondHand == null)
 				return 0;
-			switch (secondHand.getItemKind()) {
+			switch (secondHand.getIWRKind()) {
 			case SHIELD: {
 				final Shield s = (Shield) secondHand;
 				return s.getTotalDefense() * /* important */ SHIELD_ARMOR_PARRY_MULTIPLIER;
 			}
 			case ARMOR:
-			case BOMB:
-			case POTION:
-			case RUNIC:
 			case SPELL:
 			case WEAPON:
 				return 0;

@@ -1123,15 +1123,26 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append(" turn", null);
 		if (1 < level)
 			buf.append('s', null);
-		buf.append(". Each ", null);
-		buf.append("poisoning", c);
-		buf.append(" deals 1 damage per turn", null);
+		buf.append(". When ", null);
+		buf.append("poisoned", c);
+		buf.append(
+				" the adversay suffers, every turn, as many damages as the remaining duration of the poison, i.e. with this runic it'll suffer a total of ",
+				null);
+		final int damage = ISpell.SpellKind.getPoisonCumulativeDamage(level);
+		buf.appendInt(damage, DAMAGE);
+		buf.append(" damage", null);
+		if (1 < damage)
+			buf.append("s", null);
+
 		if (boostIntro != null) {
 			buf.append(" (", null);
 			buf.append(boostIntro, null);
 			buf.append(" would increase the duration to ", null);
 			buf.appendInt(level + 1, DAMAGE);
-			buf.append(" turns)", null);
+			buf.append(" turns and damages to", null);
+			final int nextDamage = ISpell.SpellKind.getPoisonCumulativeDamage(level + 1);
+			buf.appendInt(nextDamage, DAMAGE);
+			buf.append(")", null);
 		}
 	}
 
@@ -1169,8 +1180,12 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append(" turn", null);
 		if (1 < duration)
 			buf.append('s', null);
+		buf.append(" (during those turns, enemies are ", null);
+		buf.append("automatically hit", POSITIVE);
+		buf.append(" and ", null);
+		buf.append("suffer thrice damages)", POSITIVE);
 		if (boostIntro != null) {
-			buf.append(" (", null);
+			buf.append("(", null);
 			buf.append(boostIntro, null);
 			buf.append(" would increase the duration to ", null);
 			buf.appendInt(IRunic.Util.getParalysisDuration(level + 1), DAMAGE);

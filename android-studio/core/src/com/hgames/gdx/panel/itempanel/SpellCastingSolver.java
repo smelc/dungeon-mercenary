@@ -25,8 +25,8 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, ISpell> 
 	}
 
 	@Override
-	public final void doThrow(Coord where) {
-		final ISpellSolver<U> solver = new ISpellSolver.Impl<U>(game, ae, where, item);
+	public final void doThrow(Coord[] beam, Coord where) {
+		final ISpellSolver<U> solver = new ISpellSolver.Impl<U>(game, ae, where, item, beam);
 		solver.solve();
 	}
 

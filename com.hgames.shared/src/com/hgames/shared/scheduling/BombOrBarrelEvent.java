@@ -76,6 +76,9 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 	/**
 	 * @param level
 	 *            The level where {@code bomb} is.
+	 * @param bomb
+	 *            Give an instance of {@link BarrelAboutToBlow} if you're
+	 *            blowing a barrel out of thin air.
 	 */
 	public BombOrBarrelEvent(Game<T> game, Level<T> level, BombOrBarrel bomb) {
 		super(game);
