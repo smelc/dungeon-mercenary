@@ -28,8 +28,8 @@ import com.hgames.shared.gridelement.BarrelAboutToBlow;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.group.IGroup.GroupKind;
-import com.hgames.shared.item.IWeaponDamage;
 import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.item.IWeaponDamage;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.BarrelKind;
@@ -150,8 +150,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		case HEALTH:
 			return solveHealth();
 		case SLOWNESS:
-			final TemporaryEffectKind tek = TemporaryEffectKind.SLOWNESS;
-			final IColor c = tek.toColor(spellLevelToColorLevel());
+			final IColor c = SpellKind.SLOWNESS.getIColor();
 			final IColor opaquec = IColor.Impl.setAlpha(c, 255);
 			final IAnimate affected = genericSolveOffensiveBeamSpell(BeamSpellKind.SLOWNESS, c,
 					TemporaryEffectKind.SLOWNESS);
@@ -718,8 +717,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		} else {
-			final List<Coord> walkables = level
-					.getWalkables(teleported.getMonsterKind().isWaterborn());
+			final List<Coord> walkables = level.getWalkables(teleported.getMonsterKind().isWaterborn());
 			for (Coord dest : global.detailRNG.getRandomStartIterable(walkables)) {
 				if (teleport(teleported, dest))
 					return true;
@@ -776,7 +774,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 */
 	private boolean teleport(final IAnimate teleported, final Coord dest) {
 		final IColor white = IColor.Impl.WHITE;
-		final IColor icolor = IColor.Impl.BLUE;
+		final IColor icolor = SpellKind.TELEPORTATION.getIColor();
 		final T color = game.getColorCenter().get(icolor);
 		final IAnimation disappear = IAnimation.Sequence.createNineCircleGradient(level,
 				IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION, teleported.toCoord(), white, icolor, false);

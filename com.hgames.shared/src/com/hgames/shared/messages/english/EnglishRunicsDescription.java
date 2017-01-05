@@ -5,8 +5,11 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 
+import com.hgames.shared.Global;
+import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttackSolver;
+import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.ArmorOrShield;
@@ -57,46 +60,55 @@ public class EnglishRunicsDescription {
 			for (ItemWithRunics eligible : eligibles) {
 				result.addEmptyLine();
 				final int rkLevel = eligible.getLevel(rk);
-				if (rkLevel == 0 || (/* Cursed */ rVanilla && rkLevel < 0)) {
-					/* 'eligible' could receive 'r', but has no 'r' for now */
-					result.addAllText(putOnItemWithoutIt(inventory, eligible, rk, singleParagraph));
-				} else {
-					/* 'eligible' has 'r' already. */
-					if (!rVanilla) {
-						result.addText("Your ");
-						result.addColoredText(encloser.messages.en_presentItemUsingType(eligible),
-								encloser.getNextDifferentColor());
-						if (inventory.isInHand(eligible))
-							result.addColoredText(" (equipped)", getEquippedColor());
-						result.addText(" is already enchanted with a runic of ");
-						result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
-						result.addText(" which has ");
-						result.addColoredText(String.valueOf(IRunic.Util.probability(rk, rkLevel)),
-								IDescriptions.Skeleton.DAMAGE);
-						result.addColoredText("%", IDescriptions.Skeleton.DAMAGE);
-						result.addText(" chance to trigger. When it triggers, ");
-					}
-					buf.clear();
-					if (rk == RunicKind.VANILLA) {
-						describeVanillaBoostOnItemThatHasIt(inventory, buf, eligible, singleParagraph);
-						buf.append('.', null);
-						result.addText(buf);
+				switch (eligible.getIWRKind()) {
+				case ARMOR:
+				case SHIELD:
+				case WEAPON:
+					if (rkLevel == 0 || (/* Cursed */ rVanilla && rkLevel < 0)) {
+						result.addAllText(putOnItemWithoutIt(inventory, eligible, rk, singleParagraph));
 					} else {
-						encloser.describeFancyRunic(eligible, buf, rk, rkLevel, "boosting it");
-						if (buf.toString().endsWith(")"))
-							buf.setLength(buf.length() - 1);
-						result.addText(buf);
-						result.addText(". Boosting it would increase its triggering probability from ");
+						/* 'eligible' has 'r' already. */
+						if (!rVanilla) {
+							result.addText("Your ");
+							result.addColoredText(encloser.messages.en_presentItemUsingType(eligible),
+									encloser.getNextDifferentColor());
+							if (inventory.isInHand(eligible))
+								result.addColoredText(" (equipped)", getEquippedColor());
+							result.addText(" is already enchanted with a runic of ");
+							result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
+							result.addText(" which has ");
+							result.addColoredText(String.valueOf(IRunic.Util.probability(rk, rkLevel)),
+									IDescriptions.Skeleton.DAMAGE);
+							result.addColoredText("%", IDescriptions.Skeleton.DAMAGE);
+							result.addText(" chance to trigger. When it triggers, ");
+						}
 						buf.clear();
-						encloser.addRunicHitProbability(buf, rk, rkLevel);
-						result.addText(buf);
-						result.addText(" to ");
-						buf.clear();
-						encloser.addRunicHitProbability(buf, rk, rkLevel + additionalLevel);
-						result.addText(buf);
-						result.addText(".");
+						if (rk == RunicKind.VANILLA) {
+							describeVanillaBoostOnItemThatHasIt(inventory, buf, eligible, singleParagraph);
+							buf.append('.', null);
+							result.addText(buf);
+						} else {
+							encloser.describeFancyRunic(eligible, buf, rk, rkLevel, "boosting it");
+							if (buf.toString().endsWith(")"))
+								buf.setLength(buf.length() - 1);
+							result.addText(buf);
+							result.addText(". Boosting it would increase its triggering probability from ");
+							buf.clear();
+							encloser.addRunicHitProbability(buf, rk, rkLevel);
+							result.addText(buf);
+							result.addText(" to ");
+							buf.clear();
+							encloser.addRunicHitProbability(buf, rk, rkLevel + additionalLevel);
+							result.addText(buf);
+							result.addText(".");
+						}
 					}
+					continue;
+				case SPELL:
+					result.addAllText(encloser.esd.describeBoost(ae, (ISpell) eligible, rk));
+					continue;
 				}
+				throw Utils.newUnmatchedISE(eligible.getIWRKind());
 			}
 		}
 		return result;
@@ -198,12 +210,19 @@ public class EnglishRunicsDescription {
 		case WEAPON:
 			encloser.describeWeaponVanillaBoost(prefix, (IWeapon) iwr, "will", buf);
 			return;
+		case SPELL:
+			Global.errLog(Tags.GAME, getClass().getSimpleName()
+					+ "::describeVanillaBoostOnItemThatHasIt: I shouldn't be there");
+			assert false;
+			return;
 		}
 		throw Utils.newUnmatchedISE(iwr.getIWRKind());
 	}
 
 	private ColoredStringList<IColor> putOnItemWithoutIt(Inventory inventory, ItemWithRunics iwr,
 			RunicKind rk, boolean singleParagraph) {
+		assert iwr.eligibleToReceiveRune(rk);
+
 		final ColoredStringList<IColor> result = new ColoredStringList<IColor>();
 		final boolean rkVanilla = rk == RunicKind.VANILLA;
 		if (!rkVanilla) {
@@ -263,6 +282,11 @@ public class EnglishRunicsDescription {
 				buf.append(". ", null);
 				encloser.describeWeaponVanillaBoost(w, buf, false);
 				buf.append(".", null);
+				break;
+			case SPELL:
+				Global.errLog(Tags.GAME, getClass().getSimpleName()
+						+ "::describeVanillaBoostOnItemThatHasIt: I shouldn't be there");
+				assert false;
 				break;
 			}
 		} else {

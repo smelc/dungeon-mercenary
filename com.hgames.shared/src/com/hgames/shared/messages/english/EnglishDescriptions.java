@@ -54,7 +54,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	final EnglishMessages messages;
 	private final EnglishRunicsDescription erd;
-	private final EnglishSpellsDescription esd;
+	final EnglishSpellsDescription esd;
 
 	public EnglishDescriptions(EnglishMessages encloser) {
 		this.messages = encloser;

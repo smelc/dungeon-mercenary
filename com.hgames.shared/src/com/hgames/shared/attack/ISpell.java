@@ -14,6 +14,8 @@ import com.hgames.shared.item.CurseAffectedAction;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunic.SlayingKind;
+import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithRunics;
@@ -55,6 +57,8 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 	public ISpell boost();
 
 	public boolean isReady();
+
+	public boolean isBlank();
 
 	/**
 	 * @return If something changed.
@@ -183,10 +187,10 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			case POISON:
 			case PROTECTION:
 			case SLOWNESS:
-			case TELEPORTATION:
 			case UNDEAD_SLAYING:
 			case VAMPIRISM:
 				return false;
+			case TELEPORTATION:
 			case RAISE_SKELETON:
 			case QUIETUS:
 				return true;
@@ -362,6 +366,37 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 				return ProjectileSpellKind.ORC_N_GOBS_N_TROLLS_SLAYING;
 			case UNDEAD_SLAYING:
 				return ProjectileSpellKind.UNDEAD_SLAYING;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public IColor getIColor() {
+			switch (this) {
+			case BLOOD_LUST:
+				return IColor.Impl.WHITE;
+			case DRAGON_BREATH:
+			case FIREBOLT:
+				return IColor.Impl.RED;
+			case HEALTH:
+				return PotionKind.HEALTH.getIColor();
+			case PROTECTION:
+				return TemporaryEffectKind.PROTECTION.toColor(1);
+			case SLOWNESS:
+				return TemporaryEffectKind.SLOWNESS.toColor(1);
+			case RAISE_SKELETON:
+				return RunicKind.ofSpellKind(SpellKind.UNDEAD_SLAYING).getColor();
+			case TELEPORTATION:
+				return IColor.Impl.BLUE;
+			case DRAGON_SLAYING:
+			case FORCE:
+			case PARALYSIS:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case UNDEAD_SLAYING:
+			case POISON:
+			case QUIETUS:
+			case VAMPIRISM:
+				return RunicKind.ofSpellKind(this).getColor();
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
@@ -705,13 +740,18 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 
 		@Override
 		public ItemWithRunicKind getIWRKind() {
-			// TODO Auto-generated method stub
-			return null;
+			return ItemWithRunicKind.SPELL;
 		}
 
 		@Override
 		public boolean isReady() {
 			return cooldown == 0;
+		}
+
+		@Override
+		public boolean isBlank() {
+			assert 0 <= boost;
+			return boost == 0;
 		}
 
 		@Override
