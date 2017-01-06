@@ -1,5 +1,6 @@
 package com.hgames.gdx.screen;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -189,7 +190,7 @@ public class GameScreen extends AbstractScreen<Color> {
 	 * black on it. But it looks bad.
 	 */
 	protected TextScreen newTextScreen(boolean lossOrWin, int score, /* @Nullable */Level<?> current) {
-		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(16);
+		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(16);
 		final IMessages messages = game.getGlobal().messages;
 
 		final KillList killList = game.getKillList();

@@ -7,10 +7,10 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.item.GDXAltarSolver;
+import com.hgames.lib.Lists;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Tags;
-import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimate;
@@ -52,7 +52,7 @@ public final class AltarPanel extends StuffPanel {
 
 		setButtons(text);
 
-		this.alignments = Utils.uniformArrayList(Align.right, text.size());
+		this.alignments = Lists.uniformArrayList(Align.right, text.size());
 	}
 
 	@Override

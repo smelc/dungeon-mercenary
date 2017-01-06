@@ -3,7 +3,7 @@ package com.hgames.shared.messages.english;
 import java.util.Iterator;
 import java.util.List;
 
-import com.hgames.shared.Utils;
+import com.hgames.lib.Lists;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
@@ -40,7 +40,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 	@Override
 	public <T> List<IColoredString<IColor>> getHelp(HColorCenter<T> hcc) {
 		final ColoredStringList<IColor> result = ColoredStringList.create();
-		final Iterator<IColor> colorIt = Utils.newCyclingIterator(EnglishDescriptions.DIFFERENT_COLORS);
+		final Iterator<IColor> colorIt = Lists.newCyclingIterator(EnglishDescriptions.DIFFERENT_COLORS);
 		assert colorIt.hasNext();
 		addBasics(result, colorIt);
 		result.addEmptyLine();

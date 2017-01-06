@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
+import com.hgames.lib.Lists;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -60,7 +61,7 @@ public final class ForgePanel extends StuffPanel {
 
 		setButtons(text);
 
-		this.alignments = Utils.uniformArrayList(Align.right, text.size());
+		this.alignments = Lists.uniformArrayList(Align.right, text.size());
 	}
 
 	@Override

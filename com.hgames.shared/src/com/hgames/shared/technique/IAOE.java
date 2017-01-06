@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 
-import com.hgames.shared.Utils;
-
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Bresenham;
 import squidpony.squidmath.Coord;
@@ -82,7 +80,7 @@ public interface IAOE {
 		public ArrayList<CoordNDouble> effect() {
 			final Queue<Coord> line = Bresenham.line2D(start, end);
 			final int nbc = line.size();
-			final ArrayList<CoordNDouble> result = Utils.newArrayListWithCapacity(nbc);
+			final ArrayList<CoordNDouble> result = new ArrayList<CoordNDouble>(nbc);
 			/* To go from 1.0 to 0.5 in the line */
 			final float off = 0.5f / nbc;
 			float now = 1.0f;

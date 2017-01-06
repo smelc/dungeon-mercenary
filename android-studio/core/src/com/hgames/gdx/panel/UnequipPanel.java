@@ -1,5 +1,6 @@
 package com.hgames.gdx.panel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
@@ -7,7 +8,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
 import com.hgames.shared.Tags;
-import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Inventory;
@@ -43,7 +43,7 @@ public class UnequipPanel extends InGameMenu {
 		this.ae = ae;
 		this.toEquip = toEquip;
 
-		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(3);
+		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(3);
 
 		final IMessages msgs = game.getGlobal().messages;
 		final HColorCenter<Color> hcc = game.getColorCenter();

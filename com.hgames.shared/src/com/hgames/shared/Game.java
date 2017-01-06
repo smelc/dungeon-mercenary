@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.hgames.lib.Lists;
 import com.hgames.shared.IGame.SkeletalGame;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
@@ -476,7 +477,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 							 * Add the fallen barrels to the next level right
 							 * away
 							 */
-							final List<BarrelNCoord> bncs = Utils.newSingletonArrayList(bnc);
+							final List<BarrelNCoord> bncs = Lists.newSingletonArrayList(bnc);
 							existing.addBarrels(global.pool, stable, global.detailRNG, bncs,
 									new PlacementFallbackStrategies.Radius(3), false);
 						}

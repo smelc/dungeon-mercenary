@@ -1,5 +1,6 @@
 package com.hgames.shared.item;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.shared.Utils;
@@ -93,7 +94,7 @@ public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 		}
 
 		public static List<IArmor.ArmorKind> getAll(ItemCategory category) {
-			final List<IArmor.ArmorKind> result = Utils.newArrayListWithCapacity(3);
+			final List<IArmor.ArmorKind> result = new ArrayList<ArmorKind>(3);
 			for (IArmor.ArmorKind ak : values()) {
 				if (ak.getItemCategory() == category)
 					result.add(ak);

@@ -309,7 +309,7 @@ public interface IAttackSolver<T> {
 		@Override
 		public void addSpatter(Spatter spatter) {
 			if (bloodSpatter == null)
-				bloodSpatter = Utils.newArrayListWithCapacity(1);
+				bloodSpatter = new ArrayList<Spatter>(1);
 			bloodSpatter.add(spatter);
 		}
 

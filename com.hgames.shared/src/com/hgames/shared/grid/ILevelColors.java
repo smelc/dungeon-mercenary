@@ -3,7 +3,7 @@ package com.hgames.shared.grid;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.hgames.shared.Pair;
+import com.hgames.lib.Pair;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.floor.FloorTerrain;
@@ -463,7 +463,7 @@ public interface ILevelColors<C> {
 			final int lsz = l.size();
 			final int rsz = r.size();
 			final int bound = Math.min(lsz, rsz);
-			final List<IColor> result = Utils.newArrayListWithCapacity(bound);
+			final List<IColor> result = new ArrayList<IColor>(bound);
 			for (int i = 0; i < bound; i++) {
 				final IColor lc = l.get(i);
 				final IColor rc = r.get(i);

@@ -6,7 +6,6 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.hgames.shared.Global;
-import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.item.Bomb;
@@ -36,7 +35,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 
 	@Override
 	public Collection<Item> getItems(RNG stable) {
-		final List<Item> result = Utils.newArrayListWithCapacity(16);
+		final List<Item> result = new ArrayList<Item>(16);
 
 		for (SpellKind sk : SpellKind.values()) {
 			if (sk.canBeGenerated())
@@ -146,7 +145,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 
 	@Override
 	public Collection<Item> getItemsForRack(RNG stable, int nb) {
-		final List<Item> result = Utils.newArrayListWithCapacity(nb);
+		final List<Item> result = new ArrayList<Item>(nb);
 		final ItemCategory category;
 		final int batch = Level.MAX_DEPTH / 3;
 		if (depth <= batch)

@@ -1,5 +1,6 @@
 package com.hgames.gdx.panel;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
@@ -8,7 +9,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Tags;
-import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IRunic;
@@ -47,7 +47,7 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 		/* The number of buttons */
 		final int nbb = 1 + applicable.size() + 1;
 
-		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(nbb);
+		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(nbb);
 
 		final IMessages msgs = game.getGlobal().messages;
 		{

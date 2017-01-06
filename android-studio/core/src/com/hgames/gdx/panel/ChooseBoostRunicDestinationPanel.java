@@ -1,5 +1,6 @@
 package com.hgames.gdx.panel;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,7 +10,6 @@ import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
-import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IRunic;
@@ -44,7 +44,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 		super(game, player, runic);
 		this.inventoryPanelRoot = inventoryPanelRoot;
 
-		final List<IColoredString<Color>> text = Utils.newArrayListWithCapacity(4);
+		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(4);
 
 		final IMessages msgs = game.getGlobal().messages;
 

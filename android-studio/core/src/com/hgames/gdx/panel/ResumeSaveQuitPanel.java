@@ -1,5 +1,6 @@
 package com.hgames.gdx.panel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.Gdx;
@@ -9,7 +10,6 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.IPlatformDependent;
-import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.shared.highscores.HighScore;
 import com.hgames.shared.messages.IMessages;
@@ -66,7 +66,7 @@ public class ResumeSaveQuitPanel extends ConcreteHTextMenu {
 	}
 
 	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
-		final List<IColoredString<Color>> result = Utils.newArrayListWithCapacity(3);
+		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(3);
 		final Color c = game.getColorCenter().getInGameMenusDefaultTextColor();
 		result.add(new IColoredString.Impl<Color>(msgs.resume(), c));
 		result.add(new IColoredString.Impl<Color>(msgs.help(), c));

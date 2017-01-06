@@ -5,9 +5,9 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+import com.hgames.lib.Pair;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGame.ColorFilterKind;
-import com.hgames.shared.Pair;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell;

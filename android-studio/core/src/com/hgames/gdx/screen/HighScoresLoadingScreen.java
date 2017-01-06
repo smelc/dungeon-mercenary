@@ -3,8 +3,8 @@ package com.hgames.gdx.screen;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.lib.Lists;
 import com.hgames.shared.Future;
-import com.hgames.shared.Utils;
 import com.hgames.shared.highscores.HighScores;
 import com.hgames.shared.messages.IMessages;
 
@@ -43,7 +43,7 @@ public class HighScoresLoadingScreen extends AbstractLoadingScreen<HighScores> {
 	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
 		final IColoredString<Color> result = IColoredString.Impl
 				.create(global.messages.waitingForHighScores(remainingWaitingTime));
-		return Utils.newSingletonArrayList(result);
+		return Lists.newSingletonArrayList(result);
 	}
 
 }

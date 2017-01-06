@@ -3,7 +3,7 @@ package com.hgames.gdx.screen;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.shared.Utils;
+import com.hgames.lib.Lists;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -25,7 +25,7 @@ public class CannotLoadHighScoresScreen extends TimeoutedMenuScreen {
 	@Override
 	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
 		final IColoredString<Color> ics = IColoredString.Impl.<Color> create(msgs.highScoresCannotBeLoaded());
-		return Utils.newSingletonArrayList(ics);
+		return Lists.newSingletonArrayList(ics);
 	}
 
 }

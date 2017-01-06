@@ -2803,6 +2803,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(akind);
 	}
 
+	/* FIXME CH Remove me, use the public one instead */
 	String en_presentSpellKind(SpellKind wkind) {
 		switch (wkind) {
 		case BLOOD_LUST:
@@ -2907,6 +2908,11 @@ public class EnglishMessages extends MessagesSkeleton {
 			throw Utils.newUnmatchedISE(iwr);
 		}
 		throw Utils.newUnmatchedISE(rkind);
+	}
+
+	@Override
+	public String presentSpellKind(SpellKind sk) {
+		return en_presentSpellKind(sk);
 	}
 
 	protected String en_presentBombKind(BombKind bkind) {

@@ -12,7 +12,8 @@ import java.util.ListIterator;
 import java.util.Map;
 import java.util.Set;
 
-import com.hgames.shared.ByRef;
+import com.hgames.lib.ByRef;
+import com.hgames.lib.Lists;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.Tags;
@@ -1114,7 +1115,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			/* Not large enough */
 			return false;
 
-		final List<Coord> availables = Utils.toArrayList(grass);
+		final List<Coord> availables = Lists.toArrayList(grass);
 
 		int nbm = 0;
 

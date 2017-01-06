@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.HAssetManager;
+import com.hgames.lib.Lists;
 import com.hgames.shared.Global;
 import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
@@ -99,7 +100,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		if (!text.isEmpty() && focusIndex == -1)
 			/* The first button */
 			focusIndex = getDefaultFocusIndex(text);
-		this.alignments = Utils.uniformArrayList(Align.right, text.size());
+		this.alignments = Lists.uniformArrayList(Align.right, text.size());
 		switch (getPanelKind()) {
 		case HELP:
 		case OTHER_NO_INNER_MARGIN:

@@ -30,7 +30,10 @@ import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.ISpell;
+import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.IArmor;
@@ -54,6 +57,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
+@SuppressWarnings("unused")
 public class PermanentInventoryPanel extends Actor {
 
 	protected final GDXGame game;
@@ -70,6 +74,7 @@ public class PermanentInventoryPanel extends Actor {
 	/** The height of this panel, in pixel */
 	protected final int pixelsHeight;
 
+	/** The animate to which the {@link Inventory} shown belongs */
 	protected final IAnimate element;
 
 	/** The font with which to draw items */
@@ -134,9 +139,8 @@ public class PermanentInventoryPanel extends Actor {
 
 		this.showTitle = 1 < this.cellsHeight;
 		this.columns = new ArrayList<List<ToDraw>>(cellsWidth);
-		final int columnHeight = getColumnHeight();
 		for (int i = 0; i < cellsWidth; i++)
-			this.columns.add(new ArrayList<ToDraw>(columnHeight));
+			this.columns.add(new ArrayList<ToDraw>());
 
 		game.getMenusManager().rootPanelIsTemporaryInventory = false;
 
@@ -307,12 +311,67 @@ public class PermanentInventoryPanel extends Actor {
 		for (int i = 0; i < y + 1; i++)
 			pdraw(batch, i, dry);
 
+		if (!dry)
+			drawSpells(batch);
+
 		/*
 		 * It is important not to free #columns now, because it is used by
 		 * listeners to know the panel's state.
 		 */
 
 		phantom = psave;
+	}
+
+	private void drawSpells(Batch batch) {
+		final ISpell[] spells = element.getInventory().getSpells();
+		final int nbs = getNbSpells();
+		if (nbs == 0)
+			/* Nothing to do */
+			return;
+		assert spells != null;
+		final int maxSpellsShown = getMaxSpellsShown();
+		int nbSpellsShown = Math.min(nbs, maxSpellsShown);
+		final boolean lastIsDot = maxSpellsShown < nbs;
+
+		final SizeManager szm = game.getSizeManager();
+		float y = getY() + nbSpellsShown * szm.cellPixelsHeight;
+		int si = 0;
+		int j = 0;
+		while (j < nbSpellsShown) {
+			ISpell spell = null;
+			/* Find spell to draw */
+			for (int i = si; i < spells.length; i++) {
+				spell = spells[i];
+				if (spell != null && !spell.isBlank()) {
+					/* For next time */
+					si = i + 1;
+					break;
+				}
+			}
+			if (spell == null || spell.isBlank()) {
+				assert false;
+				si++;
+				j++;
+				continue;
+			}
+			if (lastIsDot && j == maxSpellsShown - 1)
+				/* The last one */
+				font.draw(batch, "…", getX(), y);
+			else
+				drawSpell(batch, y, spell);
+			y -= szm.cellPixelsHeight;
+			j++;
+		}
+	}
+
+	private void drawSpell(Batch batch, float y, ISpell spell) {
+		assert !spell.isBlank();
+		final SpellKind sk = spell.getSpellKind();
+		assert sk != null;
+		final Color color = game.getColorCenter().get(sk.getIColor());
+		final String text = game.getGlobal().messages.presentSpellKind(sk);
+		final String string = MARKUP.getMarkup(color) + text + MARKUP.closeMarkup();
+		font.draw(batch, colorize(string, color), getX(), y);
 	}
 
 	/**
@@ -461,7 +520,7 @@ public class PermanentInventoryPanel extends Actor {
 			}
 			return true;
 		}
-		case SPELL : {
+		case SPELL: {
 			// FIXME CH
 			return true;
 		}
@@ -515,7 +574,7 @@ public class PermanentInventoryPanel extends Actor {
 			td.equipped = equipped;
 			final List<ToDraw> column = columns.get(idx);
 			column.add(td);
-			return column.size() < getColumnHeight();
+			return column.size() < getColumnHeight(false);
 		}
 	}
 
@@ -571,8 +630,7 @@ public class PermanentInventoryPanel extends Actor {
 				if (!dry) {
 					final Color color = toDraw.equipped && equippedColor != null ? equippedColor
 							: hcc.getFGColor(toDraw.item);
-					final String string = MARKUP.getMarkup(color) + toDraw.item.toDraw()
-							+ MARKUP.closeMarkup();
+					final String string = colorize(String.valueOf(toDraw.item.toDraw()), color);
 					font.draw(batch, string, x, y);
 				}
 			}
@@ -582,8 +640,32 @@ public class PermanentInventoryPanel extends Actor {
 		}
 	}
 
-	private int getColumnHeight() {
-		return cellsHeight - (showTitle ? 1 : 0);
+	private int getColumnHeight(boolean ignoreSpells) {
+		int result = cellsHeight;
+		if (showTitle)
+			result--;
+		if (!ignoreSpells) {
+			final int nbs = getNbSpells();
+			if (0 < nbs)
+				result -= Math.min(getMaxSpellsShown(), nbs);
+		}
+		return Math.max(0, result);
+	}
+
+	private int getMaxSpellsShown() {
+		return getColumnHeight(true) / 3;
+	}
+
+	private int getNbSpells() {
+		int result = 0;
+		final ISpell[] spells = element.getInventory().getSpells();
+		if (spells != null) {
+			for (ISpell spell : spells) {
+				if (spell != null && !spell.isBlank())
+					result++;
+			}
+		}
+		return result;
 	}
 
 	private boolean isPhantom(Item i) {
@@ -731,6 +813,10 @@ public class PermanentInventoryPanel extends Actor {
 				positions[i] = todos.get(i);
 			addAction(new PopUpOrDownAction(szm, hcc.getActionPanelBorderColor(), positions, up));
 		}
+	}
+
+	static String colorize(String text, Color color) {
+		return MARKUP.getMarkup(color) + text + MARKUP.closeMarkup();
 	}
 
 	/**

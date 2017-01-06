@@ -8,7 +8,6 @@ import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
-import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimate;
@@ -55,7 +54,7 @@ public class InventoryPanel extends InGameMenu {
 		this.content = new ArrayList<InventoryItemDisplay<Color>>(content);
 		this.player = player;
 
-		final List<IColoredString<Color>> buttonTexts = Utils.newArrayListWithCapacity(content.size());
+		final List<IColoredString<Color>> buttonTexts = new ArrayList<IColoredString<Color>>(content.size());
 		for (InventoryItemDisplay<Color> c : this.content)
 			buttonTexts.add(c.toColoredString());
 

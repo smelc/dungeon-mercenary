@@ -4,8 +4,8 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.lib.Lists;
 import com.hgames.shared.Future;
-import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.messages.IMessages;
 
@@ -35,7 +35,7 @@ public class AchievementsLoadingScreen extends AbstractLoadingScreen<EnumSet<Ach
 	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
 		final IColoredString<Color> result = IColoredString.Impl
 				.create(global.messages.waitingForAchievements(remainingWaitingTime));
-		return Utils.newSingletonArrayList(result);
+		return Lists.newSingletonArrayList(result);
 	}
 
 	@Override

@@ -6,7 +6,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import com.hgames.shared.Utils;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.technique.IAOE;
@@ -168,7 +167,7 @@ public interface IAnimation {
 		 */
 		public static IAnimation createNineSparks(Level<?> level, float duration, Coord center, IColor tinter,
 				RNG detail, int chance, boolean filterWalls) {
-			final List<Tint> subs = Utils.newArrayListWithCapacity(10);
+			final List<Tint> subs = new ArrayList<Tint>(10);
 
 			/* No delay for the first one */
 			subs.add(new Tint(level, 0f, center, tinter, filterWalls));
@@ -206,7 +205,7 @@ public interface IAnimation {
 		 */
 		public static IAnimation createNineCircle(Level<?> level, float duration, Coord center, IColor tinter,
 				boolean filterWalls) {
-			final List<Tint> subs = Utils.newArrayListWithCapacity(10);
+			final List<Tint> subs = new ArrayList<Tint>(10);
 
 			Direction dir = null;
 			while (true) {
@@ -234,7 +233,7 @@ public interface IAnimation {
 		 */
 		public static IAnimation createNineCircleGradient(Level<?> level, float duration, Coord center,
 				IColor start, IColor end, boolean filterWalls) {
-			final List<Tint> subs = Utils.newArrayListWithCapacity(10);
+			final List<Tint> subs = new ArrayList<Tint>(10);
 
 			final IColor[] tinters = IColor.Impl.gradient(start, end, 9);
 
@@ -268,7 +267,7 @@ public interface IAnimation {
 		 */
 		public static IAnimation createTenSparks(Level<?> level, float duration, Coord center, RNG detail,
 				boolean filterWalls, IColor... tinters) {
-			final List<Tint> subs = Utils.newArrayListWithCapacity(10);
+			final List<Tint> subs = new ArrayList<Tint>(10);
 
 			/* No delay for the first one */
 			subs.add(new Tint(level, 0f, center, detail.getRandomElement(tinters), filterWalls));

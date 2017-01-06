@@ -8,10 +8,10 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import com.hgames.lib.Pair;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.InRightPartElement;
-import com.hgames.shared.Pair;
 import com.hgames.shared.Tags;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.attack.ISpell;

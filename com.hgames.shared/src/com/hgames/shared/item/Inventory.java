@@ -37,7 +37,7 @@ public class Inventory implements Serializable {
 	protected final Shield[] shields;
 
 	/** The spells. */
-	protected final ISpell[] spells;
+	protected final /*@Nullable*/ ISpell[] spells;
 
 	protected final Bomb[] bombs;
 
@@ -95,7 +95,7 @@ public class Inventory implements Serializable {
 		this.weapons = new IWeapon[nbWeapons];
 		this.armors = new IArmor[nbArmors];
 		this.shields = new Shield[nbShields];
-		this.spells = new ISpell[nbSpells];
+		this.spells = nbSpells == 0 ? null : new ISpell[nbSpells];
 		this.maxNbPotions = nbPotions;
 		this.bombs = new Bomb[nbBombs];
 	}
@@ -153,6 +153,10 @@ public class Inventory implements Serializable {
 		return runics;
 	}
 
+	public /*@Nullable*/ ISpell[] getSpells() {
+		return spells;
+	}
+
 	public List<ItemWithRunics> getEquippedItems() {
 		final List<ItemWithRunics> result = new ArrayList<>(3);
 		if (firstHand != null)
@@ -196,7 +200,7 @@ public class Inventory implements Serializable {
 	 * @return A freshly brewed list.
 	 */
 	public List<ItemWithRunics> getEligibleToRunicsItems() {
-		final List<ItemWithRunics> result = Utils.newArrayListWithCapacity(4);
+		final List<ItemWithRunics> result = new ArrayList<ItemWithRunics>(4);
 
 		for (Item item : getAll()) {
 			if (item.eligibleToReceiveRunics())
@@ -210,7 +214,7 @@ public class Inventory implements Serializable {
 	 * @return A freshly brewed list.
 	 */
 	public List<ItemWithRunics> getItemsEligibleToRune(RunicKind rk) {
-		final List<ItemWithRunics> result = Utils.newArrayListWithCapacity(4);
+		final List<ItemWithRunics> result = new ArrayList<ItemWithRunics>(4);
 
 		for (Item item : getAll()) {
 			if (item.eligibleToReceiveRune(rk))
@@ -593,15 +597,12 @@ public class Inventory implements Serializable {
 					"Inventory::removeNonPotionNonRunic(Item) should not be called on: " + item);
 		}
 
-		if (target == null) {
-			System.out.println("Bug in Inventory::removeNonPotionNonRunic(Item)");
-			return;
-		}
-
-		for (int i = 0; i < target.length; i++) {
-			if (target[i] == item) {
-				target[i] = null;
-				break;
+		if (target != null) {
+			for (int i = 0; i < target.length; i++) {
+				if (target[i] == item) {
+					target[i] = null;
+					break;
+				}
 			}
 		}
 
@@ -686,9 +687,11 @@ public class Inventory implements Serializable {
 				result.add(toDisplay(cc, msg, a));
 		}
 
-		for (ISpell s : spells) {
-			if (s != null)
-				result.add(toDisplay(cc, msg, s));
+		if (spells != null) {
+			for (ISpell s : spells) {
+				if (s != null)
+					result.add(toDisplay(cc, msg, s));
+			}
 		}
 
 		if (runics != null) {
@@ -855,7 +858,9 @@ public class Inventory implements Serializable {
 	/**
 	 * @return {@code true} if {@code t} got added to {@code ts}.
 	 */
-	protected <T> boolean add(T[] ts, T t) {
+	protected <T> boolean add(/*@Nullable*/ T[] ts, T t) {
+		if (ts == null)
+			return false;
 		for (int i = 0; i < ts.length; i++) {
 			if (ts[i] == null) {
 				ts[i] = t;
@@ -865,7 +870,9 @@ public class Inventory implements Serializable {
 		return false;
 	}
 
-	private void substAll(Object[] os, Item inThere, Item novel) {
+	private void substAll(/*@Nullable*/ Object[] os, Item inThere, Item novel) {
+		if (os == null)
+			return;
 		for (int i = 0; i < os.length; i++) {
 			if (os[i] == inThere)
 				os[i] = novel;
@@ -873,6 +880,8 @@ public class Inventory implements Serializable {
 	}
 
 	protected static <E> boolean contains(E[] objs, E e) {
+		if (objs == null)
+			return false;
 		for (int i = 0; i < objs.length; i++) {
 			if (objs[i] == e)
 				return true;

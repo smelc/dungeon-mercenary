@@ -74,23 +74,6 @@ public class Utils {
 			return 8;
 	}
 
-	public static <T> boolean containsOnly(List<T> l, T elem) {
-		final int sz = l.size();
-		if (l instanceof LinkedList && 4 < sz) {
-			final Iterator<T> it = l.iterator();
-			while (it.hasNext()) {
-				if (it.next() != elem)
-					return false;
-			}
-		} else {
-			for (int i = 0; i < sz; i++) {
-				if (l.get(i) != elem)
-					return false;
-			}
-		}
-		return true;
-	}
-
 	/**
 	 * Removes elements from {@code l}, starting at its last index, until
 	 * reaching {@code stopper}.
@@ -141,53 +124,6 @@ public class Utils {
 		return i == sz ? -1 : i;
 	}
 
-	public static <T> ArrayList<T> newArrayListWithCapacity(int c) {
-		final ArrayList<T> l = new ArrayList<T>(c);
-		return l;
-	}
-
-	public static <T> ArrayList<T> newSingletonArrayList(/* @Nullable */T t) {
-		final ArrayList<T> result = new ArrayList<T>(1);
-		result.add(t);
-		return result;
-	}
-
-	public static <T> ArrayList<T> newArrayList(Iterator<? extends T> it) {
-		final ArrayList<T> result = new ArrayList<T>();
-		while (it.hasNext())
-			result.add(it.next());
-		return result;
-	}
-
-	public static <T> Iterator<T> newCyclingIterator(final List<? extends T> list) {
-		return new Iterator<T>() {
-
-			int cur = 0;
-
-			@Override
-			public boolean hasNext() {
-				return !list.isEmpty();
-			}
-
-			@Override
-			public T next() {
-				if (list.isEmpty())
-					throw new NoSuchElementException();
-				final T result = list.get(cur);
-				cur++;
-				if (cur == list.size())
-					/* Reset */
-					cur = 0;
-				return result;
-			}
-
-			@Override
-			public void remove() {
-				list.remove(cur);
-			}
-		};
-	}
-
 	public static IllegalStateException newImplementMeISE() {
 		return new IllegalStateException("TODO Implement me");
 	}
@@ -209,20 +145,6 @@ public class Utils {
 				"I've generated " + trials + " levels but they were all wrong in some way, giving up");
 	}
 
-	public static <T> ArrayList<T> toArrayList(Queue<T> q) {
-		final ArrayList<T> result = new ArrayList<T>(q.size());
-		while (!q.isEmpty())
-			result.add(q.remove());
-		return result;
-	}
-
-	public static <T> ArrayList<T> toArrayList(T[] q) {
-		final ArrayList<T> result = new ArrayList<T>(q.length);
-		for (int i = 0; i < q.length; i++)
-			result.add(q[i]);
-		return result;
-	}
-
 	public static <T> HashSet<T> toHashSet(Queue<T> q) {
 		final HashSet<T> result = new HashSet<T>(q.size());
 		while (!q.isEmpty())
@@ -234,21 +156,6 @@ public class Utils {
 		final HashSet<T> result = new HashSet<T>(q.length);
 		for (int i = 0; i < q.length; i++)
 			result.add(q[i]);
-		return result;
-	}
-
-	public static int[] toArray(List<Integer> l) {
-		final int[] result = new int[l.size()];
-		int j = 0;
-		for (int i : l)
-			result[j++] = i;
-		return result;
-	}
-
-	public static <E> ArrayList<E> uniformArrayList(E elem, int size) {
-		final ArrayList<E> result = new ArrayList<E>(size);
-		for (int i = 0; i < size; i++)
-			result.add(elem);
 		return result;
 	}
 

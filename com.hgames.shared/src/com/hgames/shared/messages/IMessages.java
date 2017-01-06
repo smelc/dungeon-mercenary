@@ -788,6 +788,8 @@ public interface IMessages {
 
 	public String presentRunicKindForItem(IRunic.RunicKind rkind, ItemWithRunicKind iwr);
 
+	public String presentSpellKind(SpellKind sk);
+
 	/**
 	 * @param mkind
 	 * @return The name of a monster, as a noun phrase. Examples include:

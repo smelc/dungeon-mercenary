@@ -2,6 +2,8 @@ package com.hgames.shared.player;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
+import com.hgames.shared.attack.ISpell;
+import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
@@ -56,6 +58,10 @@ public class Players {
 				inventory.add(new Potion.Impl(pk, 1));
 			for (BombKind bk : BombKind.values())
 				inventory.add(new Bomb.Impl(bk, null));
+			for (SpellKind sk : SpellKind.values()) {
+				if (sk.canBeGenerated())
+					inventory.add(new ISpell.Impl(5, sk, false));
+			}
 		}
 		return result;
 	}
