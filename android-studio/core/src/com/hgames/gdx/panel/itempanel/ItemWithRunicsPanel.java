@@ -26,11 +26,16 @@ public abstract class ItemWithRunicsPanel<T extends ItemWithRunics, U extends En
 	protected final IColoredString<IColor> buttonText(IMessages msgs, U u) {
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final IColor color;
-		if (item.isCursed() && u.forbiddenWhenCursed())
+		if (isDisabled(u))
 			color = hcc.toIColor(hcc.getDisabledButtonColor());
 		else
 			color = null;
 		return IColoredString.Impl.create(buttonString(msgs, u), color);
+	}
+
+	@Override
+	protected boolean isDisabled(U u) {
+		return item.isCursed() && u.forbiddenWhenCursed();
 	}
 
 	@Override

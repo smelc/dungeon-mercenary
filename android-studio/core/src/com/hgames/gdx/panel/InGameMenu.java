@@ -10,7 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.HAssetManager;
-import com.hgames.lib.Lists;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.shared.Global;
 import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;

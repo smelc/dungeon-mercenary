@@ -122,8 +122,8 @@ public interface IGame<T> {
 
 	/**
 	 * Do stuff that should be done after calling {@link IAttackSolver#solve()}
-	 * (info panel + blood spatter + kill list + score). This method is stand
-	 * alone, it is always valid to call it.
+	 * (animations + info panel + blood spatter + kill list + score). This
+	 * method is stand alone, it is always valid to call it.
 	 * 
 	 * @param ias
 	 * @param putMaps

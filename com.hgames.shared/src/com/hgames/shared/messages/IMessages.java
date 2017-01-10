@@ -128,6 +128,8 @@ public interface IMessages {
 
 	public String youCannotDiveIntoTheDepthsItWouldKillYou();
 
+	public IColoredString<IColor> youCannotCastThisSpellBecauseYouJustCastedIt(SpellKind sk, int cooldown);
+
 	public String transmute();
 
 	public <T> IColoredString<T> transmuteInto(HColorCenter<T> hcc, RunicKind rk);
@@ -397,6 +399,8 @@ public interface IMessages {
 	public String aHazeCoalescesAround(Item item, IRunic.RunicKind runic);
 
 	public String yourItemRusts(Item item);
+
+	public <T> IColoredString<T> yourSpellIsReady(HColorCenter<T> hcc, SpellKind sk);
 
 	/**
 	 * @param firebolt

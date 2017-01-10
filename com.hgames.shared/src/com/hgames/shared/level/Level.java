@@ -932,7 +932,7 @@ public final class Level<T> implements Serializable {
 	private void setLightsUnderFow(IMapCell mc, IFGColorProvider icp, Global global, int x, int y,
 			boolean visible, boolean telepathyVisible, Adjacency adjacency, T transparent, DrawOptions opts) {
 		if (!visible && (telepathyVisible || opts.showBurieds)) {
-			assert adjacency != null;
+			assert adjacency != null || opts.showBurieds;
 			final List<T> tlights = colorCenter.getTelepathyLights();
 			if (!opts.perlin) {
 				final int tlightsIdx;

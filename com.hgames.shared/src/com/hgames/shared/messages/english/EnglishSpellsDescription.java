@@ -474,7 +474,7 @@ public class EnglishSpellsDescription {
 				" is one of the first accomplishment in the never ending quest of power of necromancers.");
 		buf.addText(" When cast on a cell on which a corpse is buried (visible in the preview), ");
 		buf.addColoredText("an ally skeleton", POSITIVE);
-		buf.addText("will raise and be under your command!");
+		buf.addText(" will raise and be under your command!");
 		buf.addEmptyLine();
 		describeCooldownAndCooldownBoost(buf, spell);
 	}
@@ -572,17 +572,17 @@ public class EnglishSpellsDescription {
 
 	private void describeCooldownAndCooldownBoost(ColoredStringList<IColor> buf, ISpell spell) {
 		final SpellKind sk = spell.getSpellKind();
-		assert sk.durationVaries();
+		assert sk.cooldownVaries();
 		addBoostPrelude(buf, spell);
 		buf.addColoredText("decrease its cooldown time", POSITIVE);
-		final int cooldown = spell.getCooldown();
+		final int cooldown = spell.getFormalCooldown();
 		buf.addText(" from ");
 		buf.addColoredText(String.valueOf(cooldown), DURATION);
 		buf.addText(" turn");
 		if (1 < cooldown)
 			buf.addText("s");
 		buf.addText(" to ");
-		final int nextCooldown = spell.boost().getCooldown();
+		final int nextCooldown = spell.boost().getFormalCooldown();
 		buf.addColoredText(String.valueOf(nextCooldown), DURATION);
 		buf.addText(" turn");
 		if (1 < cooldown)
@@ -655,7 +655,7 @@ public class EnglishSpellsDescription {
 		buf.addText("Boosting this ");
 		addSpellLevel(buf, spell);
 		buf.addColoredText(encloser.messages.en_presentSpellKind(sk), sk.getIColor());
-		buf.addText("spell would ");
+		buf.addText(" spell would ");
 	}
 
 	private static void describeDamageRange(ColoredStringList<IColor> buf, int min, int max) {

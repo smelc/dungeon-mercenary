@@ -72,7 +72,13 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		final IMessages msgs = global.messages;
 
 		final int probability = getProbability(forceLevel);
-		final Direction hitDirection = dealer.toCoord().toGoTo(hit.toCoord());
+		final Coord dcoord = dealer.toCoord();
+		final Coord hcoord = hit.toCoord();
+		final Direction hitDirection;
+		if (dcoord.isAdjacent(hcoord))
+			hitDirection = dcoord.toGoTo(hcoord);
+		else
+			hitDirection = Direction.toGoTo(dcoord, hcoord);
 		final Level<?> lvl = dealer.getLevel();
 		final IMapCell[][] map = lvl.grid.map;
 		final RNG detail = global.detailRNG;

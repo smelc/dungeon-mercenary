@@ -371,6 +371,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					return 100;
 				}
 			};
+			fsolver.solve();
 			fsolver.pourInto(this);
 		}
 		return true;
@@ -446,9 +447,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return false;
 		}
 		final IWeaponDamage dmg = LightningSolver.getLightningDamages(spell.getEffectiveLevel());
-		final int damages = dmg.deal(global.detailRNG);
-		animate.setHealth(animate.getHealth() - damages);
-		doDamages(attacker, animate, damages, false);
+		doDamages(attacker, animate, dmg.deal(global.detailRNG), false);
 		final boolean dies = animate.isDead();
 		addInfo(global.messages.isHitByALightning(animate, dies));
 		if (dies)
@@ -1033,8 +1032,13 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	private TargetChooser getTargetChooser() {
-		if (targetChooser == null)
+		if (targetChooser == null) {
 			targetChooser = global.pool.obtainTargetChooser();
+			targetChooser.attacker = attacker;
+			targetChooser.game = game;
+			targetChooser.spell = spell;
+			targetChooser.target = attacked;
+		}
 		return targetChooser;
 	}
 }

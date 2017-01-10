@@ -40,20 +40,31 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?>> extends Stuff
 		setButtons(computeButtonsText());
 	}
 
-	protected final List<IColoredString<Color>> computeButtonsText() {
+	/* Call me exactly once */
+	private final List<IColoredString<Color>> computeButtonsText() {
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(4);
 
 		final IMessages msgs = game.getGlobal().messages;
 
 		/* Header */
 		final HColorCenter<Color> hcc = game.getColorCenter();
+		int idx = 0;
 		result.add(hcc.translate(item.presentInInventory(hcc, msgs)));
+		idx++;
 
-		for (U action : actions)
+		/* If this is changed, so should getDefaultFocusIndex */
+
+		for (U action : actions) {
 			result.add(hcc.translate(buttonText(msgs, action)));
+			if (isDisabled(action))
+				addDoNotBind(idx);
+			idx++;
+		}
 
 		result.add(IColoredString.Impl.<Color> create(msgs.description(), null));
+		idx++;
 		result.add(IColoredString.Impl.<Color> create(msgs.cancel(), null));
+		idx++;
 
 		return result;
 	}
@@ -66,9 +77,23 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?>> extends Stuff
 
 	@Override
 	protected final int getDefaultFocusIndex(List<IColoredString<Color>> text) {
-		assert !text.isEmpty();
+		assert 1 < text.size();
+		if (text.size() <= 1)
+			return -1;
 		/* Skip header */
-		return text.isEmpty() ? -1 : 1;
+		int result = 1;
+		/* Actions are at indexes 1, 2, 3, ... */
+		while (0 <= result - 1 && result - 1 < actions.length) {
+			final U u = actions[result - 1];
+			if (!isDisabled(u))
+				break;
+			result++;
+		}
+		return result;
+	}
+
+	protected boolean isDisabled(U u) {
+		return false;
 	}
 
 	@Override

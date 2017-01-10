@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.hgames.lib.ByRef;
-import com.hgames.lib.Lists;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.Tags;

@@ -196,6 +196,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		 * @return {@code true} if something changed.
 		 */
 		public static boolean tickTurn(IAnimate ae) {
+			boolean change = false;
+			change |= ae.getInventory().tickTurn();
 			final Attributes attrs = ae.getAttributes();
 			if (attrs != null) {
 				final int damages = attrs.getPoisoningDuration();
@@ -205,9 +207,9 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 					wounded = true;
 				} else
 					wounded = false;
-				return attrs.tickTurn() || wounded;
-			} else
-				return false;
+				change = attrs.tickTurn() || wounded;
+			}
+			return change;
 		}
 
 		public static boolean isHidden(IAnimate ae) {
@@ -637,15 +639,19 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 				return 0;
 			else {
 				final TemporaryEffect te = effects.get(TemporaryEffectKind.POISON);
-				final List<Pair<Integer, Integer>> poisonings = te.getInProgress();
-				final int sz = poisonings.size();
-				if (sz == 0)
+				if (te == null)
 					return 0;
 				else {
-					if (1 < sz)
-						Global.errLog(Tags.GAME,
-								"Seeing " + sz + " simultaneous poisonings. But poison shouldn't stack!");
-					return poisonings.get(0).fst;
+					final List<Pair<Integer, Integer>> poisonings = te.getInProgress();
+					final int sz = poisonings == null ? 0 : poisonings.size();
+					if (sz == 0)
+						return 0;
+					else {
+						if (1 < sz)
+							Global.errLog(Tags.GAME,
+									"Seeing " + sz + " simultaneous poisonings. But poison shouldn't stack!");
+						return poisonings.get(0).fst;
+					}
 				}
 			}
 		}

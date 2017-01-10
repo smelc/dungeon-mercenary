@@ -344,6 +344,17 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public IColoredString<IColor> youCannotCastThisSpellBecauseYouJustCastedIt(SpellKind sk, int cooldown) {
+		final IColoredString<IColor> result = IColoredString.Impl.create();
+		result.append("You cannot cannot this spell of ", null);
+		result.append(presentSpellKind(sk), sk.getIColor());
+		result.append(" yet. It will be available in ", null);
+		result.appendInt(cooldown, null);
+		result.append(" turn" + (cooldown != 1 ? "s" : "") + ".", null);
+		return result;
+	}
+
+	@Override
 	public String transmute() {
 		return "Transmute";
 	}
@@ -1285,6 +1296,15 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public <T> IColoredString<T> yourSpellIsReady(HColorCenter<T> hcc, SpellKind sk) {
+		final IColoredString<T> result = IColoredString.Impl.create();
+		result.append("Your spell of ", null);
+		result.append(presentSpellKind(sk), hcc.get(sk.getIColor()));
+		result.append(" is ready.", null);
+		return result;
+	}
+
+	@Override
 	public String theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(IAnimate a, Boolean firebolt) {
 		final StringBuilder result = new StringBuilder();
 		if (a.isPlayer())
@@ -1318,6 +1338,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			result.append("the firebolt");
 		else
 			result.append("the projectile");
+		result.append(".");
 		return result.toString();
 	}
 

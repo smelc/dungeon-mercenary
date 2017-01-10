@@ -29,6 +29,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, ISpell> 
 	public final void doThrow(Coord[] beam, Coord where) {
 		final ISpellSolver<U> solver = new SpellSolver<U>(game, ae, where, item, beam);
 		solver.solve();
+		game.resolve(solver, true);
 	}
 
 	@Override

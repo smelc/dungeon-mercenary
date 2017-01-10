@@ -37,7 +37,7 @@ public class Inventory implements Serializable {
 	protected final Shield[] shields;
 
 	/** The spells. */
-	protected final /*@Nullable*/ ISpell[] spells;
+	protected final /* @Nullable */ ISpell[] spells;
 
 	protected final Bomb[] bombs;
 
@@ -153,7 +153,7 @@ public class Inventory implements Serializable {
 		return runics;
 	}
 
-	public /*@Nullable*/ ISpell[] getSpells() {
+	public /* @Nullable */ ISpell[] getSpells() {
 		return spells;
 	}
 
@@ -657,6 +657,18 @@ public class Inventory implements Serializable {
 		throw Utils.newUnmatchedISE(ik);
 	}
 
+	/** @return Whether something changed */
+	public boolean tickTurn() {
+		boolean change = false;
+		if (spells != null) {
+			for (ISpell spell : spells) {
+				if (spell != null)
+					change |= spell.tickTurn();
+			}
+		}
+		return change;
+	}
+
 	public <T> List<InventoryItemDisplay<IColor>> present(HColorCenter<T> cc, IMessages msg) {
 		final List<InventoryItemDisplay<IColor>> result = new ArrayList<InventoryItemDisplay<IColor>>(size());
 
@@ -858,7 +870,7 @@ public class Inventory implements Serializable {
 	/**
 	 * @return {@code true} if {@code t} got added to {@code ts}.
 	 */
-	protected <T> boolean add(/*@Nullable*/ T[] ts, T t) {
+	protected <T> boolean add(/* @Nullable */ T[] ts, T t) {
 		if (ts == null)
 			return false;
 		for (int i = 0; i < ts.length; i++) {
@@ -870,7 +882,7 @@ public class Inventory implements Serializable {
 		return false;
 	}
 
-	private void substAll(/*@Nullable*/ Object[] os, Item inThere, Item novel) {
+	private void substAll(/* @Nullable */ Object[] os, Item inThere, Item novel) {
 		if (os == null)
 			return;
 		for (int i = 0; i < os.length; i++) {

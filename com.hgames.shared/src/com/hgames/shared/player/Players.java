@@ -40,13 +40,13 @@ public class Players {
 		final IAnimate result = new IAnimate.Impl(race, name, MKind.PLAYER, INITIAL_PLAYER_HEALTH, team,
 				new AI(/* doesn't matter */ AIState.SLEEPING), null);
 		result.setXY(x, y);
-		final Inventory inventory = Players.createInitialPlayerInventory();
+		/*
+		 * Being created at depth > 1 and debug is ON. I'.e. I'm testing stuff.
+		 */
+		final boolean hack = 1 < depth && Global.DEBUG;
+		final Inventory inventory = Players.createInitialPlayerInventory(hack);
 		result.setInventory(inventory);
-		if (1 < depth && Global.DEBUG) {
-			/*
-			 * Being created at depth > 1 and debug is ON. I'.e. I'm testing
-			 * stuff.
-			 */
+		if (hack) {
 			inventory.add(Weapons.GREAT_AXE.deepClone());
 			inventory.add(new IArmor.Impl(ArmorKind.PLATE, null, false));
 			inventory.add(new Shield.Impl(ShieldKind.HEAVY_METAL_SHIELD, null, false));
@@ -66,9 +66,10 @@ public class Players {
 		return result;
 	}
 
-	protected static Inventory createInitialPlayerInventory() {
+	protected static Inventory createInitialPlayerInventory(boolean hack) {
+		final int nbSpells = hack ? SpellKind.values().length + 6 : 6;
 		final Inventory inventory = new Inventory(/* Weapons */ 4, /* Armors */ 2, /* Shields */ 2,
-				/* Spells */ 8, /* Potions */ 8, /* Bombs */ 4);
+				/* Spells */ nbSpells, /* Potions */ 8, /* Bombs */ 4);
 		inventory.add(Weapons.DAGGER.deepClone());
 		return inventory;
 	}

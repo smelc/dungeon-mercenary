@@ -14,13 +14,13 @@ import com.hgames.shared.item.CurseAffectedAction;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunic.SlayingKind;
-import com.hgames.shared.item.Potion.PotionKind;
-import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithRunics;
-import com.hgames.shared.item.ThrowableOrSpellItem;
+import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.item.ThrowableItemSolver.ThrowableOrSpellTarget;
+import com.hgames.shared.item.ThrowableOrSpellItem;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -49,7 +49,11 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 	 */
 	public int getDuration();
 
-	public int getCooldown();
+	/** @return The cooldown that remains or 0 if the spell is ready */
+	public int getActualCooldown();
+
+	/** @return The cooldown to set when the spell is cast */
+	public int getFormalCooldown();
 
 	/** The spell's radius or anything negative if irrelevant */
 	public int getRadius();
@@ -232,13 +236,13 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			case QUIETUS:
 			case RAISE_SKELETON:
 			case SLOWNESS:
+			case TELEPORTATION:
 				return false;
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
 			case FIREBOLT:
 			case LIGHTNING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
-			case TELEPORTATION:
 			case UNDEAD_SLAYING:
 				/* Kind of for these last three */
 			case VAMPIRISM:
@@ -745,7 +749,7 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 
 		@Override
 		public boolean isReady() {
-			return cooldown == 0;
+			return cooldown <= 0;
 		}
 
 		@Override
@@ -767,7 +771,7 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 		public void recordCast(IAnimate caster) {
 			if (0 < cooldown)
 				Global.errLog(Tags.GAME, "Casting a spell whose cooldown isn't finished: " + this);
-			this.cooldown = getCooldown();
+			this.cooldown = getFormalCooldown();
 		}
 
 		@Override
@@ -781,7 +785,12 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 		}
 
 		@Override
-		public int getCooldown() {
+		public int getActualCooldown() {
+			return cooldown;
+		}
+
+		@Override
+		public int getFormalCooldown() {
 			return Math.max(0, spellKind.getCooldown() + getCooldownModifier());
 		}
 

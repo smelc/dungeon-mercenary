@@ -1,5 +1,8 @@
 package com.hgames.shared.player;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.Platform;
@@ -7,6 +10,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.attack.IAttacker.AttackerKind;
+import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
@@ -33,6 +37,8 @@ public class PrePlayerTurn<T> {
 
 	protected final Game<T> game;
 
+	private transient List<ISpell> cooldowning = null;
+
 	public PrePlayerTurn(Game<T> game) {
 		this.game = game;
 	}
@@ -53,6 +59,8 @@ public class PrePlayerTurn<T> {
 
 		final Global global = game.getGlobal();
 
+		fillCooldowning(player);
+
 		/*
 		 * We tick the player's turn before its turn, like monsters (see
 		 * MonsterTurnEvent)
@@ -60,17 +68,25 @@ public class PrePlayerTurn<T> {
 		final boolean change = IAnimate.Util.tickTurn(player);
 		final boolean dead = player.isDead();
 		if (change) {
+			final HColorCenter<T> hcc = game.getColorCenter();
 			if (dead) {
-				final HColorCenter<T> hcc = game.getColorCenter();
 				game.writeInInfoPanel(global.messages.theFooDiesOfPoisoning(player), hcc.getMessagesRedish());
 				if (current != null)
 					current.remove(player, true, null, false);
 				game.extras.setKiller(player, new IAttacker.Impl(null, null, AttackerKind.POISON));
 			}
-			if (!dead && monochromatic
-					&& !player.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM)) {
-				/* Monochromatism went OFF */
-				game.setColorFilter(null);
+			if (!dead) {
+				if (monochromatic && !player.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM)) {
+					/* Monochromatism went OFF */
+					game.setColorFilter(null);
+				}
+				final int nbc = cooldowning.size();
+				for (int i = 0; i < nbc; i++) {
+					final ISpell spell = cooldowning.get(i);
+					assert spell != null;
+					if (spell.isReady())
+						game.writeInInfoPanel(global.messages.yourSpellIsReady(hcc, spell.getSpellKind()));
+				}
 			}
 			/* in doubt */
 			game.requestRendering();
@@ -157,6 +173,21 @@ public class PrePlayerTurn<T> {
 		}
 
 		return result;
+	}
+
+	private void fillCooldowning(IAnimate player) {
+		final ISpell[] spells = player.getInventory().getSpells();
+		if (spells == null)
+			return;
+		if (cooldowning == null)
+			cooldowning = new ArrayList<ISpell>();
+		else
+			cooldowning.clear();
+		assert cooldowning != null;
+		for (ISpell spell : spells) {
+			if (spell != null && !spell.isReady())
+				cooldowning.add(spell);
+		}
 	}
 
 	private static Boolean inDangerOfNearbyMonsters(IAnimate player) {
@@ -275,8 +306,7 @@ public class PrePlayerTurn<T> {
 		}
 	}
 
-	private static /* @Nullable */ Direction recommendedDashDirection(IAnimate player,
-			boolean cardinalOnly) {
+	private static /* @Nullable */ Direction recommendedDashDirection(IAnimate player, boolean cardinalOnly) {
 		/*
 		 * To propose a good dash, we only propose it if there's only one
 		 * adjacent enemy. Then it's easy to propose the opposite move.

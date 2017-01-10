@@ -3,7 +3,7 @@ package com.hgames.shared.messages.english;
 import java.util.Iterator;
 import java.util.List;
 
-import com.hgames.lib.Lists;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;

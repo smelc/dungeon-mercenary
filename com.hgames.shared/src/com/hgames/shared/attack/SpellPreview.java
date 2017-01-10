@@ -82,10 +82,14 @@ public class SpellPreview {
 			case FLOOR:
 				final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
 				final IAnimate walker = cof.getWalker();
-				final RunicKind rk = RunicKind.ofSpellKind(sk);
-				assert rk != null;
-				assert rk.toSlayingKind() != null;
-				return walker.getRace().getWeakness().equals(rk);
+				if (walker != null) {
+					final RunicKind rk = RunicKind.ofSpellKind(sk);
+					assert rk != null;
+					assert rk.toSlayingKind() != null;
+					if (walker.getRace().getWeakness().equals(rk))
+						return true;
+				}
+				return false;
 			case WALL:
 				return false;
 			}

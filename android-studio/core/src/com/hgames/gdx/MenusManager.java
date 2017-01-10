@@ -36,6 +36,7 @@ import com.hgames.gdx.panel.itempanel.IRunicItemPanel;
 import com.hgames.gdx.panel.itempanel.ItemPanel;
 import com.hgames.gdx.panel.itempanel.PotionItemPanel;
 import com.hgames.gdx.panel.itempanel.ShieldItemPanel;
+import com.hgames.gdx.panel.itempanel.SpellItemPanel;
 import com.hgames.gdx.panel.itempanel.WeaponItemPanel;
 import com.hgames.gdx.panel.textandchoices.DiveIntoTheDepthsQuestionPanel;
 import com.hgames.gdx.panel.textandchoices.YouCannotDiveIntoTheDepthsPanel;
@@ -47,6 +48,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.achievements.AchievementsRecordingHandler;
+import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.wall.Altar;
@@ -676,7 +678,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		case SHIELD:
 			return new ShieldItemPanel(game, player, (Shield) item, openInventoryPanelOnCancel);
 		case SPELL:
-			break;
+			return new SpellItemPanel(game, player, (ISpell) item, openInventoryPanelOnCancel);
 		case WEAPON:
 			return new WeaponItemPanel(game, player, (IWeapon) item, openInventoryPanelOnCancel);
 		}

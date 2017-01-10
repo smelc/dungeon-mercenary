@@ -33,7 +33,6 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.IArmor;
@@ -52,6 +51,7 @@ import com.hgames.shared.item.Shield;
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
+import squidpony.squidgrid.gui.gdx.UIUtil;
 import squidpony.squidmath.Coord;
 
 /**
@@ -229,10 +229,8 @@ public class PermanentInventoryPanel extends Actor {
 			/* Display title */
 			final GlyphLayout glyph = Pools.obtain(GlyphLayout.class);
 			final String title = showTitleBinding(game.getGlobal().messages.inventory());
-			glyph.setText(font, title, 0, title.length(), game.getColorCenter().getWhite(), pixelsWidth,
-					Align.center, /* do not wrap */ false, "…");
-			font.draw(batch, glyph, getX(), getY() + pixelsHeight);
-			Pools.free(glyph);
+			UIUtil.drawPossiblyElipsedText(batch, font, title, game.getColorCenter().getWhite(), Align.center,
+					pixelsWidth, getX(), getY() + pixelsHeight);
 		}
 
 		clearColumns();
@@ -358,20 +356,56 @@ public class PermanentInventoryPanel extends Actor {
 				/* The last one */
 				font.draw(batch, "…", getX(), y);
 			else
-				drawSpell(batch, y, spell);
+				drawSpell(batch, y, spell, j);
 			y -= szm.cellPixelsHeight;
 			j++;
 		}
 	}
 
-	private void drawSpell(Batch batch, float y, ISpell spell) {
+	private IColoredString<Color> buf;
+
+	private void drawSpell(Batch batch, float y, ISpell spell, int spellIdx) {
 		assert !spell.isBlank();
 		final SpellKind sk = spell.getSpellKind();
 		assert sk != null;
-		final Color color = game.getColorCenter().get(sk.getIColor());
-		final String text = game.getGlobal().messages.presentSpellKind(sk);
-		final String string = MARKUP.getMarkup(color) + text + MARKUP.closeMarkup();
-		font.draw(batch, colorize(string, color), getX(), y);
+		final Color color;
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		final String name = game.getGlobal().messages.presentSpellKind(sk);
+		if (buf == null)
+			buf = IColoredString.Impl.create();
+		else
+			buf.clear();
+		if (spell.isReady()) {
+			color = hcc.getWhite();
+			/* Show shortcut */
+			buf.append(String.valueOf(spellIdx), hcc.getShortcutColor());
+			buf.append(" " + name, null);
+		} else {
+			/* Show cooldown time */
+			final String spellIdxString = String.valueOf(spellIdx);
+			final String toShow = spellIdxString + " " + name;
+			final int availableChars = toShow.length();
+			color = hcc.getDisabledButtonColor();
+			final int cooldown = spell.getActualCooldown();
+			final int formalCooldown = spell.getFormalCooldown();
+			final float ratio = ((float) cooldown) / ((float) formalCooldown);
+			assert ratio <= 1;
+			final int greyChars = MathUtils.floor(availableChars * ratio);
+			assert greyChars <= availableChars;
+			/* Show color from 0 to 'whiteChars' */
+			final Color grey = hcc.getDisabledButtonColor();
+			/* First char is always grey */
+			buf.append(toShow.charAt(0), grey);
+			final int whiteBound = greyChars + (greyChars < availableChars - 1 ? 1 : 0);
+			buf.append(toShow.substring(1, whiteBound), grey);
+			final int tsl = toShow.length();
+			if (whiteBound < tsl)
+				/* Show rest in white */
+				buf.append(toShow.substring(whiteBound, tsl), hcc.getWhite());
+		}
+		assert buf != null;
+		final String text = buf.presentWithMarkup(MARKUP);
+		UIUtil.drawPossiblyElipsedText(batch, font, text, color, Align.left, getWidth(), getX(), y);
 	}
 
 	/**

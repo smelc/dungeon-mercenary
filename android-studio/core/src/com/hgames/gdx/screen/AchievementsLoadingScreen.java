@@ -4,7 +4,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.lib.Lists;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.shared.Future;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.messages.IMessages;

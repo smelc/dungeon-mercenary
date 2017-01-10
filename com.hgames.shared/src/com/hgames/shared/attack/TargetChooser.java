@@ -32,6 +32,10 @@ import squidpony.squidmath.Coord;
  */
 public class TargetChooser {
 
+	/**
+	 * /!\ If a field is added, complete {@link SpellSolver#getChooseTarget}.
+	 */
+
 	protected Game<?> game;
 	protected IAnimate attacker;
 	/**
