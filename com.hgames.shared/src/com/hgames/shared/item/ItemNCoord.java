@@ -1,13 +1,13 @@
 package com.hgames.shared.item;
 
-import com.hgames.shared.level.AddableToUncreatedLevel;
+import com.hgames.shared.level.Movable;
 
 import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
  */
-public final class ItemNCoord implements AddableToUncreatedLevel {
+public final class ItemNCoord implements Movable {
 
 	public final Item item;
 	/** Where {@link #item} is */
@@ -36,8 +36,8 @@ public final class ItemNCoord implements AddableToUncreatedLevel {
 	}
 
 	@Override
-	public AddableToUncreatedLevelKind getAddableToUncreatedLevelKind() {
-		return AddableToUncreatedLevelKind.ITEM;
+	public MovableKind getMovableKind() {
+		return MovableKind.ITEM;
 	}
 
 	@Override

@@ -7,13 +7,21 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.ItemNCoord;
 
 /**
+ * Stuff that can be moved on the grid and that can fall to some next level.
+ * 
  * @author smelC
  */
-public interface AddableToUncreatedLevel extends Positioned, Serializable {
+public interface Movable extends Positioned, Serializable {
 
-	public AddableToUncreatedLevelKind getAddableToUncreatedLevelKind();
+	/**
+	 * @return The kind of {@code this}.
+	 */
+	public MovableKind getMovableKind();
 
-	public static enum AddableToUncreatedLevelKind {
+	/**
+	 * @author smelC
+	 */
+	public static enum MovableKind {
 		/** The kind identifying {@link IAnimate}. */
 		ANIMATE,
 		/** The kind identifying {@link BarrelNCoord}. */

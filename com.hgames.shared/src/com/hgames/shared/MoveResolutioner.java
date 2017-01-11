@@ -26,8 +26,8 @@ import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.ItemNCoord;
-import com.hgames.shared.level.AddableToUncreatedLevel;
-import com.hgames.shared.level.AddableToUncreatedLevel.AddableToUncreatedLevelKind;
+import com.hgames.shared.level.Movable;
+import com.hgames.shared.level.Movable.MovableKind;
 import com.hgames.shared.level.BarrelNCoord;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.LevelInput;
@@ -54,7 +54,7 @@ public final class MoveResolutioner<T> {
 	 * these depths, when created. Used to handle monsters that fall from an
 	 * earlier level.
 	 */
-	private final Map<Integer, List<AddableToUncreatedLevel>> toAddToNewDepth;
+	private final Map<Integer, List<Movable>> toAddToNewDepth;
 
 	public static final int FALL_DAMAGES = 10;
 
@@ -64,15 +64,15 @@ public final class MoveResolutioner<T> {
 		 * It should not be null when there's a Save, but this helps
 		 * transitioning
 		 */
-		final Map<Integer, List<AddableToUncreatedLevel>> available = save == null ? null
+		final Map<Integer, List<Movable>> available = save == null ? null
 				: save.toAddToNewDepth;
-		this.toAddToNewDepth = available == null ? new HashMap<Integer, List<AddableToUncreatedLevel>>()
+		this.toAddToNewDepth = available == null ? new HashMap<Integer, List<Movable>>()
 				: available;
 	}
 
 	/**
 	 * To make an element fall to the next level, use
-	 * {@link #makeFallToNextLevel(Level, AddableToUncreatedLevel, Coord, Coord)}
+	 * {@link #makeFallToNextLevel(Level, Movable, Coord, Coord)}
 	 * .
 	 * 
 	 * @param animate
@@ -149,11 +149,11 @@ public final class MoveResolutioner<T> {
 	 *            {@code fallingFrom}, or null.
 	 * @throws PlayerChangeLevelException
 	 */
-	public void makeFallToNextLevel(Level<?> fallingFrom, AddableToUncreatedLevel toAdd, Coord dest,
+	public void makeFallToNextLevel(Level<?> fallingFrom, Movable toAdd, Coord dest,
 			/* @Nullable */ Coord locationToRemoveFrom) throws PlayerChangeLevelException {
 		final boolean intoTheAbyss = fallingFrom.depth == Level.MAX_DEPTH;
 		Boolean kill_ = null;
-		switch (toAdd.getAddableToUncreatedLevelKind()) {
+		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
 			final IAnimate animate = (IAnimate) toAdd;
 			if (animate.isPlayer()) {
@@ -183,14 +183,14 @@ public final class MoveResolutioner<T> {
 		}
 
 		if (kill_ == null)
-			throw Utils.newUnmatchedISE(toAdd.getAddableToUncreatedLevelKind());
+			throw Utils.newUnmatchedISE(toAdd.getMovableKind());
 		final boolean kill = kill_;
 
 		if (!intoTheAbyss) {
 			final int destinationDepth = fallingFrom.depth + 1;
 			final Level<?> toAddTo = addToNewDepth(destinationDepth, toAdd);
 			if (toAddTo != null) {
-				assert toAdd.getAddableToUncreatedLevelKind() != AddableToUncreatedLevelKind.ANIMATE
+				assert toAdd.getMovableKind() != MovableKind.ANIMATE
 						|| !((IAnimate) toAdd).isPlayer();
 				addToLevelApproximatelyAt(dest, toAddTo, toAdd);
 			}
@@ -207,9 +207,9 @@ public final class MoveResolutioner<T> {
 
 	/** @return Whether {@code toAdd} got added */
 	private boolean addToLevelApproximatelyAt(Coord destination, Level<?> toAddTo,
-			AddableToUncreatedLevel toAdd) {
+			Movable toAdd) {
 		final RNG detail = game.getGlobal().detailRNG;
-		switch (toAdd.getAddableToUncreatedLevelKind()) {
+		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
 			final IAnimate animate = (IAnimate) toAdd;
 			assert !animate.isPlayer();
@@ -226,7 +226,7 @@ public final class MoveResolutioner<T> {
 			final ItemNCoord inc = (ItemNCoord) toAdd;
 			return toAddTo.extras.addItemCloseTo(game.getStableRNG(), detail, inc.item, destination, false);
 		}
-		throw Utils.newUnmatchedISE(toAdd.getAddableToUncreatedLevelKind());
+		throw Utils.newUnmatchedISE(toAdd.getMovableKind());
 	}
 
 	/**
@@ -477,7 +477,7 @@ public final class MoveResolutioner<T> {
 		throw Utils.newUnmatchedISE(ik);
 	}
 
-	Map<Integer, List<AddableToUncreatedLevel>> getToAddToNewDepth() {
+	Map<Integer, List<Movable>> getToAddToNewDepth() {
 		return toAddToNewDepth;
 	}
 
@@ -486,16 +486,16 @@ public final class MoveResolutioner<T> {
 	 *         caller has nothing to do). Otherwise the existing level, to which
 	 *         you should add {@code addable} yourself.
 	 */
-	Level<?> addToNewDepth(int depth, AddableToUncreatedLevel addable) {
+	Level<?> addToNewDepth(int depth, Movable addable) {
 		if (Level.MAX_DEPTH < depth)
 			/* Nothing to do, fall beyond last level */
 			return null;
 
 		final Level<?> existing = game.getLevelAtDepth(depth);
 		if (existing == null) {
-			List<AddableToUncreatedLevel> list = toAddToNewDepth.get(depth);
+			List<Movable> list = toAddToNewDepth.get(depth);
 			if (list == null) {
-				list = new ArrayList<AddableToUncreatedLevel>();
+				list = new ArrayList<Movable>();
 				toAddToNewDepth.put(depth, list);
 			}
 			list.add(addable);
@@ -648,7 +648,7 @@ public final class MoveResolutioner<T> {
 		return next;
 	}
 
-	private void addAddables(Level<?> next, List<AddableToUncreatedLevel> list) {
+	private void addAddables(Level<?> next, List<Movable> list) {
 		if (list == null)
 			return;
 
@@ -659,14 +659,14 @@ public final class MoveResolutioner<T> {
 		List<ItemNCoord> ibuf = null;
 
 		for (int i = 0; i < bound; i++) {
-			final AddableToUncreatedLevel addable = list.get(i);
+			final Movable addable = list.get(i);
 			if (addable == null) {
 				Global.errLog(Tags.GAME, "Skipping a null element in "
 						+ MoveResolutioner.class.getSimpleName() + "::addAddables");
 				continue;
 			}
 
-			switch (addable.getAddableToUncreatedLevelKind()) {
+			switch (addable.getMovableKind()) {
 			case ANIMATE: {
 				final IAnimate animate = (IAnimate) addable;
 				final boolean placed = next.addAnimateElementAtOrFallback(animate, animate.toCoord(), detail,
@@ -690,7 +690,7 @@ public final class MoveResolutioner<T> {
 				ibuf.add((ItemNCoord) addable);
 				continue;
 			}
-			throw Utils.newUnmatchedISE(addable.getAddableToUncreatedLevelKind());
+			throw Utils.newUnmatchedISE(addable.getMovableKind());
 		}
 
 		{

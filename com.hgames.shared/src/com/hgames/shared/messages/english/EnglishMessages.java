@@ -46,7 +46,7 @@ import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
-import com.hgames.shared.level.AddableToUncreatedLevel;
+import com.hgames.shared.level.Movable;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.BarrelNCoord;
 import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
@@ -1741,10 +1741,10 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theWhatFallsIntoTheChasm(AddableToUncreatedLevel addable) {
+	public String theWhatFallsIntoTheChasm(Movable addable) {
 		final StringBuilder result = new StringBuilder();
 		result.append("The ");
-		switch (addable.getAddableToUncreatedLevelKind()) {
+		switch (addable.getMovableKind()) {
 		case ANIMATE:
 			result.append(presentMonsterKind(((IAnimate) addable).getMonsterKind()));
 			break;

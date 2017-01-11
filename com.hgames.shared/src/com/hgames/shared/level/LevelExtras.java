@@ -146,14 +146,14 @@ public class LevelExtras<T> implements Serializable {
 	 *            because it is being killed. {@code false} otherwise.
 	 * @return Whether the removal was done.
 	 */
-	public boolean removeMovable(Coord c, AddableToUncreatedLevel rmed, boolean kill) {
+	public boolean removeMovable(Coord c, Movable rmed, boolean kill) {
 		if (!level.grid.isInGrid(c))
 			return false;
 		final IMapCell mc = level.grid.getCellAt(c);
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 			final IMapCell.Chasm chasm = (IMapCell.Chasm) mc;
-			switch (rmed.getAddableToUncreatedLevelKind()) {
+			switch (rmed.getMovableKind()) {
 			case ANIMATE:
 				final IAnimate a = (IAnimate) rmed;
 				if (chasm.getWalker() == a) {
@@ -166,10 +166,10 @@ public class LevelExtras<T> implements Serializable {
 				/* Barrel or item cannot be on a chasm */
 				return false;
 			}
-			throw Utils.newUnmatchedISE(rmed.getAddableToUncreatedLevelKind());
+			throw Utils.newUnmatchedISE(rmed.getMovableKind());
 		case FLOOR:
 			final Floor floor = (Floor) mc;
-			switch (rmed.getAddableToUncreatedLevelKind()) {
+			switch (rmed.getMovableKind()) {
 			case ANIMATE:
 				final IAnimate a = (IAnimate) rmed;
 				if (floor.getWalker() == a) {
@@ -192,7 +192,7 @@ public class LevelExtras<T> implements Serializable {
 				} else
 					return false;
 			}
-			throw Utils.newUnmatchedISE(rmed.getAddableToUncreatedLevelKind());
+			throw Utils.newUnmatchedISE(rmed.getMovableKind());
 		case WALL:
 			return false;
 		}

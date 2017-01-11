@@ -33,7 +33,7 @@ import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
-import com.hgames.shared.level.AddableToUncreatedLevel;
+import com.hgames.shared.level.Movable;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.shared.level.Level.DestroyKind;
@@ -518,7 +518,7 @@ public interface IMessages {
 
 	public String aFooFallsFromTheRoof(IAnimate animate, boolean dies);
 
-	public String theWhatFallsIntoTheChasm(AddableToUncreatedLevel addable);
+	public String theWhatFallsIntoTheChasm(Movable addable);
 
 	/**
 	 * @param attacker

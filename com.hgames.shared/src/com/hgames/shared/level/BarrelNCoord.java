@@ -5,7 +5,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public final class BarrelNCoord implements AddableToUncreatedLevel {
+public final class BarrelNCoord implements Movable {
 
 	public final BarrelKind bk;
 	public final Coord c;
@@ -18,8 +18,8 @@ public final class BarrelNCoord implements AddableToUncreatedLevel {
 	}
 
 	@Override
-	public final AddableToUncreatedLevelKind getAddableToUncreatedLevelKind() {
-		return AddableToUncreatedLevelKind.BARREL;
+	public final MovableKind getMovableKind() {
+		return MovableKind.BARREL;
 	}
 
 	@Override

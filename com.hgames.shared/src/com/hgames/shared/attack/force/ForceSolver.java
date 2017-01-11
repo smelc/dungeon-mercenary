@@ -22,7 +22,7 @@ import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemNCoord;
 import com.hgames.shared.item.ItemWithRunics;
-import com.hgames.shared.level.AddableToUncreatedLevel;
+import com.hgames.shared.level.Movable;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.BarrelNCoord;
 import com.hgames.shared.level.Level;
@@ -305,7 +305,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			return;
 		}
 
-		AddableToUncreatedLevel toAdd = null;
+		Movable toAdd = null;
 		switch (flyer.getKind()) {
 		case ANIMATE:
 			Global.errLog(Tags.GAME,
@@ -367,11 +367,11 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 	 * @param toAdd
 	 */
 	private boolean placeBarrelOrItemAt(LightLevelPlacement placement, Coord at,
-			AddableToUncreatedLevel toAdd) {
-		switch (toAdd.getAddableToUncreatedLevelKind()) {
+			Movable toAdd) {
+		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
 			Global.errLog(Tags.GAME,
-					"Not expecting a " + toAdd.getAddableToUncreatedLevelKind() + " kind here");
+					"Not expecting a " + toAdd.getMovableKind() + " kind here");
 			return false;
 		case BARREL:
 			final BarrelNCoord bnc = (BarrelNCoord) toAdd;
@@ -380,7 +380,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			final ItemNCoord inc = (ItemNCoord) toAdd;
 			return placement.placeItem(at, inc.item, false);
 		}
-		throw Utils.newUnmatchedISE(toAdd.getAddableToUncreatedLevelKind());
+		throw Utils.newUnmatchedISE(toAdd.getMovableKind());
 	}
 
 	private boolean triggerIsAttack() {
