@@ -7,12 +7,16 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.grid.Grids;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCell.Floor;
+import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemNCoord;
 import com.hgames.shared.pool.HPool;
 import com.hgames.shared.team.Team;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
@@ -97,4 +101,101 @@ public class LevelExtras<T> implements Serializable {
 		return w != null && w.getTeam().equals(team);
 	}
 
+	/**
+	 * @return Whether {@code animate} got added
+	 */
+	public boolean addAnimateCloseToOrAtRandomLocation(RNG detail, IAnimate animate, Coord where) {
+		boolean added = level.addAnimateElementAtOrFallback(animate, where, detail, Direction.OUTWARDS,
+				false);
+		if (!added)
+			added |= level.addAnimateElementAtRandomLocation(animate, detail, false);
+		return added;
+	}
+
+	public boolean addBarrelCloseTo(RNG stable, RNG detail, BarrelKind bk, Coord where, boolean dry) {
+		final LightLevelPlacement placement = new LightLevelPlacement(level, stable, detail);
+		boolean placed = placement.placeBarrel(null, where, bk, dry);
+		if (placed)
+			return true;
+		for (Direction d : Direction.OUTWARDS) {
+			placed |= placement.placeBarrel(null, where.translate(d), bk, dry);
+			if (placed)
+				break;
+		}
+		return placed;
+	}
+
+	public boolean addItemCloseTo(RNG stable, RNG detail, Item item, Coord destination, boolean dry) {
+		final LightLevelPlacement placement = new LightLevelPlacement(level, stable, detail);
+		boolean placed = placement.placeItem(destination, item, dry);
+		if (placed)
+			return true;
+		for (Direction d : Direction.OUTWARDS) {
+			placed |= placement.placeItem(destination.translate(d), item, dry);
+			if (placed)
+				break;
+		}
+		return placed;
+	}
+
+	/**
+	 * @param c
+	 * @param rmed
+	 * @param kill
+	 *            true if {@code rmed} is an {@link IAnimate} that is removed
+	 *            because it is being killed. {@code false} otherwise.
+	 * @return Whether the removal was done.
+	 */
+	public boolean removeMovable(Coord c, AddableToUncreatedLevel rmed, boolean kill) {
+		if (!level.grid.isInGrid(c))
+			return false;
+		final IMapCell mc = level.grid.getCellAt(c);
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+			final IMapCell.Chasm chasm = (IMapCell.Chasm) mc;
+			switch (rmed.getAddableToUncreatedLevelKind()) {
+			case ANIMATE:
+				final IAnimate a = (IAnimate) rmed;
+				if (chasm.getWalker() == a) {
+					chasm.remove(a, kill);
+					return true;
+				} else
+					return false;
+			case BARREL:
+			case ITEM:
+				/* Barrel or item cannot be on a chasm */
+				return false;
+			}
+			throw Utils.newUnmatchedISE(rmed.getAddableToUncreatedLevelKind());
+		case FLOOR:
+			final Floor floor = (Floor) mc;
+			switch (rmed.getAddableToUncreatedLevelKind()) {
+			case ANIMATE:
+				final IAnimate a = (IAnimate) rmed;
+				if (floor.getWalker() == a) {
+					floor.remove(a, kill);
+					return true;
+				} else
+					return false;
+			case BARREL:
+				final BarrelKind bk = ((BarrelNCoord) rmed).bk;
+				if (floor.getBarrelKind() == bk) {
+					floor.removeBarrel();
+					return true;
+				} else
+					return false;
+			case ITEM:
+				final Item item = ((ItemNCoord) rmed).item;
+				if (floor.getOnFloor() == item) {
+					floor.remove(false, true, false);
+					return true;
+				} else
+					return false;
+			}
+			throw Utils.newUnmatchedISE(rmed.getAddableToUncreatedLevelKind());
+		case WALL:
+			return false;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
 }

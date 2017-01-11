@@ -6,6 +6,8 @@ import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.attack.ISpell.BeamSpellKind;
 import com.hgames.shared.attack.ISpell.SpellActionKind;
 import com.hgames.shared.attack.ISpell.SpellKind;
+import com.hgames.shared.attack.force.ForceBlocker;
+import com.hgames.shared.attack.force.ForceBlocker.ForceBlockerKind;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
@@ -557,6 +559,7 @@ public interface IMessages {
 	 *            Makes only sense if {@code disappearance} is false. It
 	 *            indicates if the disappearance was visible.
 	 */
+	// FIXME CH Use AddableToUncreatedLevel
 	public String theFooTeleportsInABlueHaze(IAnimate animate, boolean disappearance,
 			boolean disappearanceWasVisible);
 
@@ -572,6 +575,7 @@ public interface IMessages {
 	 * @param bk
 	 *            null if item is non-null
 	 */
+	// FIXME CH Use AddableToUncreatedLevel
 	public String theThingTeleportsInABlueHaze(boolean disappearance, Item item, BarrelKind bk);
 
 	/**
@@ -616,8 +620,8 @@ public interface IMessages {
 	 *            The element with the force runic.
 	 * @param blownAway
 	 *            The element getting pushed away
-	 * @param againstWall
-	 *            Whether {@code blownAway} crashes against a wall
+	 * @param blocker
+	 *            Against what {@code blownAway} crashes. Cannot be {@link ForceBlockerKind#ANIMATE}.
 	 * @param dies
 	 *            Whether {@code blownAway} dies.
 	 * @param trigger
@@ -627,7 +631,7 @@ public interface IMessages {
 	 *            an item equipped with force, or {@code blownAway} got hit by a
 	 *            force spell.
 	 */
-	public String crashesAgainstTheWall(IAnimate dealer, IAnimate blownAway, boolean againstWall,
+	public String crashesAgainstTheWhat(IAnimate dealer, IAnimate blownAway, ForceBlocker blocker,
 			boolean dies, ItemWithRunics trigger);
 
 	/**

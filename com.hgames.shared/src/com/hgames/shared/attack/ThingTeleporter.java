@@ -30,7 +30,7 @@ abstract class ThingTeleporter<T> {
 		this.game = game;
 		this.level = level;
 		this.toPourInto = toPourInto;
-		this.placement = new LightLevelPlacement(level, game.getStableRNG(), game.getGlobal().detailRNG);
+		this.placement = new LightLevelPlacement(game, level);
 	}
 
 	/**
@@ -142,7 +142,7 @@ abstract class ThingTeleporter<T> {
 
 		@Override
 		protected boolean solve0(IMapCell.Floor src, Item t, Coord destCoord) {
-			if (placement.placeItem(destCoord, t)) {
+			if (placement.placeItem(destCoord, t, false)) {
 				src.remove(false, true, false);
 				return true;
 			} else

@@ -21,12 +21,15 @@ import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.attack.ISpell.BeamSpellKind;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.LightningSolver.LightningTrigger;
+import com.hgames.shared.attack.force.ForceSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.BarrelAboutToBlow;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCell.Floor;
+import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeaponDamage;
@@ -358,23 +361,100 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	/** @return Whether the spell was cast */
 	protected boolean solveForce() {
 		final RunicKind rk = RunicKind.FORCE;
-		final IAnimate target = getTargetChooser().chooseTargetForOffensiveSpell(rk, -1, false);
-		if (target == null)
+		final Coord targetCoord = getTargetChooser().chooseTargetForOffensiveSpell(rk, -1, false);
+		if (targetCoord == null && !attacker.isPlayer())
+			/* Monsters do not do useless casts */
 			return false;
-		final boolean affected = !target.getRace().isImmuneTo(rk);
-		if (affected) {
-			@SuppressWarnings("unchecked")
-			final ForceSolver<T> fsolver = new ForceSolver<T>(game, (Level<T>) attacker.getLevel(), attacker,
-					spell, attacked) {
-				@Override
-				protected int getProbability(int forceLevel) {
-					return 100;
-				}
-			};
-			fsolver.solve();
-			fsolver.pourInto(this);
+		final IAnimate walker = level.extras.getWalkerAt(targetCoord);
+		if (walker == null && !attacker.isPlayer()) {
+			assert false;
+			return false;
 		}
+		if (beam == null) {
+			assert false;
+			if (walker == null)
+				return false;
+			applyForceOn(walker);
+			return true;
+		} else {
+			boolean effect = false;
+			/*
+			 * Start by the end, because that maximizes the chances to push
+			 * things
+			 */
+			for (int i = beam.length - 1; 0 <= i; i--) {
+				final Coord c = beam[i];
+				applyForceOn(c);
+			}
+			return effect;
+		}
+	}
+
+	private boolean applyForceOn(Coord c) {
+		if (!level.grid.isInGrid(c))
+			return false;
+		final IMapCell mc = level.grid.getCellAt(c);
+		switch (mc.getMapCellKind()) {
+		case WALL:
+			return false;
+		case CHASM: {
+			final IAnimate walker = ((IMapCell.Chasm) mc).getWalker();
+			return applyForceOn(walker);
+		}
+		case FLOOR:
+			final Floor floor = (Floor) mc;
+			if (floor.hasWalker()) {
+				applyForceOn(floor.getWalker());
+				return true;
+			}
+			/* (FA-ORDER) we rely on Barrel being before Item */
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				switch (fa) {
+				case BARREL:
+				case ITEM:
+					final ForceSolver<T> fsolver = buildForceSolver(100, c);
+					fsolver.solve();
+					fsolver.pourInto(this);
+					return true;
+				case DOOR:
+				case ON_FIRE:
+				case TRAP:
+					continue;
+				}
+				throw Utils.newUnmatchedISE(fa);
+			}
+			return false;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	private boolean applyForceOn(/* @Nullable */ IAnimate walker) {
+		if (walker == null)
+			return false;
+
+		final boolean immune = walker.getRace().isImmuneTo(RunicKind.FORCE);
+		if (immune) {
+			if (attacker.isPlayer())
+				addInfo(game.getGlobal().messages.theFooIsUnaffectedByTheBeamFiredBy(walker,
+						BeamSpellKind.FORCE, attacker));
+			return false;
+		}
+
+		final ForceSolver<T> fsolver = buildForceSolver(100, walker.toCoord());
+		fsolver.solve();
+		fsolver.pourInto(this);
+
 		return true;
+	}
+
+	@SuppressWarnings("unchecked")
+	private ForceSolver<T> buildForceSolver(final int probability, final Coord affected) {
+		return new ForceSolver<T>(game, (Level<T>) attacker.getLevel(), attacker, spell, affected) {
+			@Override
+			protected int getProbability(int forceLevel) {
+				return probability;
+			}
+		};
 	}
 
 	/** @return Whether the spell did something */

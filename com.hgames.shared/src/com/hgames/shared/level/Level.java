@@ -1,5 +1,6 @@
 package com.hgames.shared.level;
 
+import com.hgames.shared.item.ItemNCoord;
 import static com.hgames.shared.gridelement.MCDirty.hasBuried;
 
 import java.io.Serializable;
@@ -322,7 +323,7 @@ public final class Level<T> implements Serializable {
 		/* Must be done after chests and starting rack */
 		placement.placeForges(lg);
 
-		final List<Item> placedItems = placement.placeItems(items);
+		final List<Item> placedItems = placement.placeItems(items, false);
 
 		closeDoors(stable, detail, lg, gmap.pathBetweenStairs, placedItems);
 
@@ -619,14 +620,30 @@ public final class Level<T> implements Serializable {
 			List<? extends BarrelNCoord> barrels, /* @Nullable */ PlacementFallbackStrategy strategy,
 			boolean dry) {
 		final int bound = barrels.size();
-		int result = 0;
 		if (bound == 0)
-			return result;
-		/* FIXME CH Provide the mandatory path */
+			return 0;
+		int result = 0;
+		/* TODO CH Provide the mandatory path */
 		final LevelPlacement placement = new LevelPlacement(this, null, stable, detail);
 		for (int i = 0; i < bound; ++i) {
 			final BarrelNCoord bnc = barrels.get(i);
 			final boolean placed = placement.placeBarrel(pool, null, bnc.bk, bnc.c, strategy, dry);
+			result += (placed ? 1 : 0);
+		}
+		return result;
+	}
+
+	/** @return The number of item(s) placed */
+	public int addItems(/* @Nullable */ HPool pool, RNG stable, RNG detail, List<? extends ItemNCoord> items,
+			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
+		final int bound = items.size();
+		if (bound == 0)
+			return 0;
+		int result = 0;
+		final LevelPlacement placement = new LevelPlacement(this, null, stable, detail);
+		for (int i = 0; i < bound; ++i) {
+			final ItemNCoord bnc = items.get(i);
+			final boolean placed = placement.placeItem(pool, bnc.item, bnc.coord, strategy, dry);
 			result += (placed ? 1 : 0);
 		}
 		return result;

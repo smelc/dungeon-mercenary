@@ -114,7 +114,8 @@ public interface IAttackSolver<T> {
 	 */
 	public static abstract class Skeleton<T, U extends IAttacker> implements IAttackSolver<T> {
 
-		protected final IGame<T> igame;
+		// FIXME CH Rename me into 'game'
+		protected final Game<T> igame;
 		protected final Level<T> level;
 		protected final Global global;
 
@@ -142,7 +143,7 @@ public interface IAttackSolver<T> {
 		/* FIXME CH Make it 5 for shields ? */
 		public static final int SHIELD_ARMOR_PARRY_MULTIPLIER = 4;
 
-		protected Skeleton(IGame<T> game, Level<T> level, U attacker) {
+		protected Skeleton(Game<T> game, Level<T> level, U attacker) {
 			this.igame = game;
 			this.level = level;
 			this.global = game.getGlobal();

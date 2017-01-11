@@ -483,7 +483,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			BarrelKind bk, Coord c, /* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
 		boolean placed = placeBarrel(mandatoryPath, c, bk, dry);
 		if (placed || strategy == null)
-			return true;
+			return placed;
 		final FallbackStrategyKind fsk = strategy.getFSKind();
 		switch (fsk) {
 		case CARDINALS:
@@ -863,7 +863,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			/* Book the room */
 			gmap.removeRectangleRoom(rectangle);
 			/* Put a reward in the room */
-			placeItem(iig.getReward(stable), Rectangle.Utils.cells(rectangle));
+			placeItem(iig.getReward(stable), Rectangle.Utils.cells(rectangle), false);
 			return true;
 		}
 		Global.logIfDebug(SquidTags.GENERATION, "Could not place dangerous monster: " + dangerous + " ("
@@ -1233,11 +1233,11 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            Where {@code item} can be placed.
 	 * @return Whether the item could be placed.
 	 */
-	private boolean placeItem(Item item, Iterator<Coord> possibilities) {
+	private boolean placeItem(Item item, Iterator<Coord> possibilities, boolean dry) {
 		if (item == null)
 			return false;
 		while (possibilities.hasNext()) {
-			if (placeItem(possibilities.next(), item))
+			if (placeItem(possibilities.next(), item, dry))
 				return true;
 		}
 		return false;
@@ -1247,7 +1247,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param items
 	 * @return The items that have been placed
 	 */
-	List<Item> placeItems(Collection<? extends Item> items) {
+	List<Item> placeItems(Collection<? extends Item> items, boolean dry) {
 		final List<Item> result = new ArrayList<>(items.size());
 
 		final Iterator<? extends Item> it = items.iterator();
@@ -1257,7 +1257,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				continue;
 			int frustration = 0;
 			while (frustration < 32) {
-				final boolean placed = placeItem(stable.getRandomElement(level.floors), item);
+				final boolean placed = placeItem(stable.getRandomElement(level.floors), item, dry);
 				if (placed) {
 					result.add(item);
 					continue nextItem;
@@ -1267,6 +1267,33 @@ public class LevelPlacement extends LightLevelPlacement {
 		}
 
 		return result;
+	}
+
+	boolean placeItem(/* @Nullable */ HPool pool, Item item, Coord c,
+			/* @Nullable */ PlacementFallbackStrategy strategy, boolean dry) {
+		boolean placed = placeItem(c, item, dry);
+		if (placed || strategy == null)
+			return placed;
+		final FallbackStrategyKind fsk = strategy.getFSKind();
+		switch (fsk) {
+		case CARDINALS:
+		case OUTWARDS:
+			final Direction[] alts = fsk == FallbackStrategyKind.CARDINALS ? Direction.CARDINALS
+					: Direction.OUTWARDS;
+			for (int i = 0; i < alts.length && !placed; i++)
+				placed |= placeItem(c.translate(alts[i]), item, dry);
+			return placed;
+		case RADIUS:
+			final ArrayList<Coord> circle = (ArrayList<Coord>) DungeonUtility.circle(c.x, c.y, 3,
+					pool == null ? null : pool.obtainALC());
+			final int bound = circle.size();
+			for (int i = 0; i < bound && !placed; i++)
+				placed |= placeItem(circle.get(i), item, dry);
+			if (pool != null)
+				pool.freeALC(circle);
+			return placed;
+		}
+		throw Utils.newUnmatchedISE(fsk);
 	}
 
 	/**

@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
+import com.hgames.shared.Game;
 import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
 import com.hgames.shared.animations.IAnimation;
@@ -34,7 +35,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 
 	protected final LightningTrigger trigger;
 
-	public LightningSolver(IGame<T> game, Level<T> level, IAnimate attacker, int lightningLevel,
+	public LightningSolver(Game<T> game, Level<T> level, IAnimate attacker, int lightningLevel,
 			IAnimate attacked, LightningTrigger trigger) {
 		super(game, level, attacker);
 		this.attacked = attacked;

@@ -47,6 +47,7 @@ public interface IItemGenerator {
 		}
 
 		@Override
+		// FIXME CH Change me
 		public Item getReward(RNG stable) {
 			final int i = stable.nextInt(5);
 			switch (i) {

@@ -25,7 +25,9 @@ import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
+import com.hgames.shared.item.ItemNCoord;
 import com.hgames.shared.level.AddableToUncreatedLevel;
+import com.hgames.shared.level.AddableToUncreatedLevel.AddableToUncreatedLevelKind;
 import com.hgames.shared.level.BarrelNCoord;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.LevelInput;
@@ -68,10 +70,22 @@ public final class MoveResolutioner<T> {
 				: available;
 	}
 
+	/**
+	 * To make an element fall to the next level, use
+	 * {@link #makeFallToNextLevel(Level, AddableToUncreatedLevel, Coord, Coord)}
+	 * .
+	 * 
+	 * @param animate
+	 */
 	public void makeMonsterFallToNextLevel(IAnimate animate) {
 		final Level<?> current = animate.getLevel();
 		if (current == null) {
-			Global.errLog(Tags.GAME, "Element is levelless: " + animate + ". Cannot fall to next level");
+			Global.errLog(Tags.GAME,
+					"Element is levelless: " + animate + ". Cannot make it fall to next level");
+			return;
+		}
+		if (animate.isPlayer()) {
+			Global.errLog(Tags.GAME, "Not expecting a player in makeMonsterFallToNextLevel. Not doing it.");
 			return;
 		}
 
@@ -121,6 +135,98 @@ public final class MoveResolutioner<T> {
 			/* else: falling from the last level: dying */
 			current.remove(animate, true, null, false);
 		}
+	}
+
+	/**
+	 * Note: the player can die during this method call.
+	 * 
+	 * @param fallingFrom
+	 * @param toAdd
+	 * @param dest
+	 *            Where {@code toAdd} must be added (approximately).
+	 * @param locationToRemoveFrom
+	 *            The location at which to remove {@code toAdd} from
+	 *            {@code fallingFrom}, or null.
+	 * @throws PlayerChangeLevelException
+	 */
+	public void makeFallToNextLevel(Level<?> fallingFrom, AddableToUncreatedLevel toAdd, Coord dest,
+			/* @Nullable */ Coord locationToRemoveFrom) throws PlayerChangeLevelException {
+		final boolean intoTheAbyss = fallingFrom.depth == Level.MAX_DEPTH;
+		Boolean kill_ = null;
+		switch (toAdd.getAddableToUncreatedLevelKind()) {
+		case ANIMATE:
+			final IAnimate animate = (IAnimate) toAdd;
+			if (animate.isPlayer()) {
+				final boolean deadBefore = animate.isDead();
+				assert !deadBefore;
+				if (deadBefore) {
+					if (locationToRemoveFrom != null)
+						fallingFrom.remove(animate, false, locationToRemoveFrom, true);
+					return;
+				}
+				changeLevel_(animate, true, dest, true, 3, false);
+				if (!deadBefore && animate.isDead()) {
+					assert intoTheAbyss;
+					return;
+				}
+				/* Because PlayerChangeLevelException should have been thrown */
+				assert false;
+				return;
+			}
+			/* else handled below */
+			kill_ = intoTheAbyss;
+			break;
+		case BARREL:
+		case ITEM:
+			kill_ = false;
+			break;
+		}
+
+		if (kill_ == null)
+			throw Utils.newUnmatchedISE(toAdd.getAddableToUncreatedLevelKind());
+		final boolean kill = kill_;
+
+		if (!intoTheAbyss) {
+			final int destinationDepth = fallingFrom.depth + 1;
+			final Level<?> toAddTo = addToNewDepth(destinationDepth, toAdd);
+			if (toAddTo != null) {
+				assert toAdd.getAddableToUncreatedLevelKind() != AddableToUncreatedLevelKind.ANIMATE
+						|| !((IAnimate) toAdd).isPlayer();
+				addToLevelApproximatelyAt(dest, toAddTo, toAdd);
+			}
+			/*
+			 * else the next level doesn't exist yet, the call to
+			 * 'addToNewDepth' recorded 'toAdd' for later addition.
+			 */
+		}
+		/* else falling from the last level, nothing to add */
+
+		if (locationToRemoveFrom != null)
+			fallingFrom.extras.removeMovable(locationToRemoveFrom, toAdd, kill);
+	}
+
+	/** @return Whether {@code toAdd} got added */
+	private boolean addToLevelApproximatelyAt(Coord destination, Level<?> toAddTo,
+			AddableToUncreatedLevel toAdd) {
+		final RNG detail = game.getGlobal().detailRNG;
+		switch (toAdd.getAddableToUncreatedLevelKind()) {
+		case ANIMATE:
+			final IAnimate animate = (IAnimate) toAdd;
+			assert !animate.isPlayer();
+			if (animate.isPlayer()) {
+				Global.errLog(Tags.GAME,
+						"A player should not be added to a new depth. The current depth must change.");
+				return false;
+			}
+			return toAddTo.extras.addAnimateCloseToOrAtRandomLocation(detail, animate, destination);
+		case BARREL:
+			final BarrelNCoord bnc = (BarrelNCoord) toAdd;
+			return toAddTo.extras.addBarrelCloseTo(game.getStableRNG(), detail, bnc.bk, destination, false);
+		case ITEM:
+			final ItemNCoord inc = (ItemNCoord) toAdd;
+			return toAddTo.extras.addItemCloseTo(game.getStableRNG(), detail, inc.item, destination, false);
+		}
+		throw Utils.newUnmatchedISE(toAdd.getAddableToUncreatedLevelKind());
 	}
 
 	/**
@@ -376,8 +482,9 @@ public final class MoveResolutioner<T> {
 	}
 
 	/**
-	 * @return null if level at {@code depth} doesn't exist. Otherwise the
-	 *         existing level, to which you should add {@code addable} yourself.
+	 * @return null if level at {@code depth} doesn't exist (in which case the
+	 *         caller has nothing to do). Otherwise the existing level, to which
+	 *         you should add {@code addable} yourself.
 	 */
 	Level<?> addToNewDepth(int depth, AddableToUncreatedLevel addable) {
 		if (Level.MAX_DEPTH < depth)
@@ -548,7 +655,8 @@ public final class MoveResolutioner<T> {
 		final int bound = list.size();
 		final Global global = game.getGlobal();
 		final RNG detail = global.detailRNG;
-		List<BarrelNCoord> buf = null;
+		List<BarrelNCoord> bbuf = null;
+		List<ItemNCoord> ibuf = null;
 
 		for (int i = 0; i < bound; i++) {
 			final AddableToUncreatedLevel addable = list.get(i);
@@ -568,25 +676,47 @@ public final class MoveResolutioner<T> {
 							+ ": " + animate + ". About to forget him forever.");
 				continue;
 			}
-			case BARREL:
-				final BarrelNCoord bnc = (BarrelNCoord) addable;
-				if (buf == null)
-					buf = new ArrayList<BarrelNCoord>(2);
+			case BARREL: {
+				if (bbuf == null)
+					bbuf = new ArrayList<BarrelNCoord>(2);
 				/* Record for addition after the enclosing loop */
-				buf.add(bnc);
+				bbuf.add((BarrelNCoord) addable);
+				continue;
+			}
+			case ITEM:
+				if (ibuf == null)
+					ibuf = new ArrayList<ItemNCoord>(2);
+				/* Record for addition after the enclosing loop */
+				ibuf.add((ItemNCoord) addable);
 				continue;
 			}
 			throw Utils.newUnmatchedISE(addable.getAddableToUncreatedLevelKind());
 		}
 
-		final int nbplaceds = next.addBarrels(global.pool, game.stable, detail, buf,
-				new PlacementFallbackStrategies.Radius(3), false);
-		final int diff = buf.size() - nbplaceds;
-		if (0 < diff && Global.DEBUG) {
-			Global.infoLog(SquidTags.GENERATION,
-					"Could not place " + diff + " (previously fallen) barrel" + (diff == 1 ? "" : "s")
-							+ " after generating the level. About to forget " + (diff == 1 ? "it" : "them")
-							+ " forever");
+		{
+			/* Place barrels */
+			final int nbplaceds = next.addBarrels(global.pool, game.stable, detail, bbuf,
+					new PlacementFallbackStrategies.Radius(3), false);
+			final int diff = bbuf.size() - nbplaceds;
+			if (0 < diff && Global.DEBUG) {
+				Global.infoLog(SquidTags.GENERATION,
+						"Could not place " + diff + " (previously fallen) barrel" + (diff == 1 ? "" : "s")
+								+ " after generating the level. About to forget "
+								+ (diff == 1 ? "it" : "them") + " forever");
+			}
+		}
+
+		{
+			/* Place items */
+			final int nbplaceds = next.addItems(global.pool, game.stable, detail, ibuf,
+					new PlacementFallbackStrategies.Radius(3), false);
+			final int diff = bbuf.size() - nbplaceds;
+			if (0 < diff && Global.DEBUG) {
+				Global.infoLog(SquidTags.GENERATION,
+						"Could not place " + diff + " (previously fallen) item" + (diff == 1 ? "" : "s")
+								+ " after generating the level. About to forget "
+								+ (diff == 1 ? "it" : "them") + " forever");
+			}
 		}
 	}
 

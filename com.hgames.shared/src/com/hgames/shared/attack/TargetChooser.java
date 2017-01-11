@@ -41,7 +41,7 @@ public class TargetChooser {
 	/**
 	 * The animate being chased by {@link #attacker}, if the latter is a
 	 * monster; otherwise the animate chosen by the player (can be an allied,
-	 * name 'attacked' is misleading).
+	 * name 'target' is misleading).
 	 */
 	protected IAnimate target;
 	protected ISpell spell;
@@ -186,7 +186,7 @@ public class TargetChooser {
 	 *            The radius of {@code spell} or anything negative if
 	 *            irrelevant.
 	 */
-	/* @Nullable */ IAnimate chooseTargetForOffensiveSpell(/* @Nullable */ RunicKind rk, int radius,
+	/* @Nullable */ Coord chooseTargetForOffensiveSpell(/* @Nullable */ RunicKind rk, int radius,
 			boolean unstoppableBeam) {
 		final HPool pool = game.getGlobal().pool;
 		final Team atteam = attacker.getTeam();
@@ -199,9 +199,9 @@ public class TargetChooser {
 		if (target != null) {
 			if (attacker.isPlayer())
 				/* Target specified by player, take it */
-				return target;
+				return target.toCoord();
 			if (!ruledOutByRadiusOrImmunity(rk, radius, target))
-				return target;
+				return target.toCoord();
 		}
 
 		/* Try to find another target */
@@ -231,7 +231,7 @@ public class TargetChooser {
 				/* Free the CoordAndDistance instances */
 				while (!candidates.isEmpty())
 					pool.freeCnD(candidates.poll());
-				return level.extras.getWalkerAt(fst.c);
+				return fst.c;
 			}
 		} finally {
 			pool.freePQCAD(candidates);

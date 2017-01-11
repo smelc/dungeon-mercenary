@@ -13,6 +13,8 @@ import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.BeamSpellKind;
 import com.hgames.shared.attack.ISpell.SpellActionKind;
 import com.hgames.shared.attack.ISpell.SpellKind;
+import com.hgames.shared.attack.force.ForceBlocker;
+import com.hgames.shared.attack.force.ForceBlocker.ForceBlockerKind;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.MudColors;
@@ -2145,11 +2147,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String crashesAgainstTheWall(IAnimate dealer, IAnimate blownAway, boolean againstWall,
+	public String crashesAgainstTheWhat(IAnimate dealer, IAnimate blownAway, ForceBlocker blocker,
 			boolean dies, ItemWithRunics trigger) {
 		switch (trigger.getIWRKind()) {
 		case WEAPON: {
-			if (againstWall) {
+			if (blocker != null) {
 				final StringBuilder result = new StringBuilder();
 				result.append("Blown away by ");
 				if (dealer.isPlayer()) {
@@ -2161,12 +2163,13 @@ public class EnglishMessages extends MessagesSkeleton {
 				}
 				result.append(", ");
 				if (blownAway.isPlayer()) {
-					result.append("you crash against the wall");
+					result.append("you crash against the ");
 				} else {
 					result.append("the ");
 					result.append(presentMonsterKind(blownAway.getMonsterKind()));
-					result.append(" crashes against the wall");
+					result.append(" crashes against the ");
 				}
+				addForceBlocker(result, blocker);
 				if (dies) {
 					result.append(" and die");
 					if (!blownAway.isPlayer())
@@ -2203,11 +2206,13 @@ public class EnglishMessages extends MessagesSkeleton {
 					result.append("the " + presentMonsterKind(dealer.getMonsterKind()) + "'s " + kind);
 				result.append(" and suddenly back off");
 			}
-			if (againstWall) {
+			if (blocker != null) {
 				if (dies)
-					result.append(", hereby ending as a bloody pulp against the wall!");
+					result.append(", hereby ending as a bloody pulp against the ");
 				else
-					result.append(", hereby crashing into the wall!");
+					result.append(", hereby crashing into the ");
+				addForceBlocker(result, blocker);
+				result.append("!");
 			} else
 				result.append(".");
 			return result.toString();
@@ -2232,17 +2237,36 @@ public class EnglishMessages extends MessagesSkeleton {
 			else
 				result.append(
 						"the " + presentMonsterKind(blownAway.getMonsterKind()) + " is suddenly pushed back");
-			if (againstWall) {
+			if (blocker != null) {
 				if (dies)
-					result.append("; hereby ending as a bloody pulp against the wall!");
+					result.append("; hereby ending as a bloody pulp against the ");
 				else
-					result.append("; hereby crashing into the wall!");
+					result.append("; hereby crashing into the ");
+				addForceBlocker(result, blocker);
+				result.append("!");
 			} else
 				result.append(".");
 			return result.toString();
 		}
 		}
 		throw Utils.newUnmatchedISE(trigger.getIWRKind());
+	}
+
+	private void addForceBlocker(StringBuilder buf, ForceBlocker blocker) {
+		switch (blocker.getKind()) {
+		case ANIMATE:
+			Global.errLog(Tags.INFOS,
+					"Unexpected " + ForceBlockerKind.class.getSimpleName() + ": " + blocker.getKind());
+			return;
+		case BARREL:
+			final BarrelKind bk = (BarrelKind) blocker.get();
+			buf.append(en_presentBarrelKind(bk) + " barrel");
+			return;
+		case WALL:
+			buf.append("wall");
+			return;
+		}
+		throw Utils.newUnmatchedISE(blocker.getKind());
 	}
 
 	@Override

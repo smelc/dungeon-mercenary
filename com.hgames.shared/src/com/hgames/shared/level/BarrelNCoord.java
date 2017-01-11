@@ -22,4 +22,23 @@ public final class BarrelNCoord implements AddableToUncreatedLevel {
 		return AddableToUncreatedLevelKind.BARREL;
 	}
 
+	@Override
+	public int getX() {
+		return c.x;
+	}
+
+	@Override
+	public int getY() {
+		return c.y;
+	}
+
+	@Override
+	public Coord toCoord() {
+		return c;
+	}
+
+	@Override
+	public final String toString() {
+		return bk + " at " + c.x + "," + c.y;
+	}
 }

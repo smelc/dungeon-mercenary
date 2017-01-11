@@ -5,6 +5,7 @@ import java.util.EnumSet;
 import java.util.Iterator;
 
 import com.hgames.shared.Global;
+import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
 import com.hgames.shared.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.shared.gridelement.IMapCell;
@@ -23,6 +24,10 @@ import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
 /**
+ * Lighter {@link LevelPlacement}. Methods that use a fallback (such as
+ * {@link PlacementFallbackStrategies}) are better placed in
+ * {@link LevelPlacement}.
+ * 
  * @author smelC
  */
 public class LightLevelPlacement {
@@ -34,6 +39,10 @@ public class LightLevelPlacement {
 
 	protected final int width;
 	protected final int height;
+
+	public LightLevelPlacement(IGame<?> game, Level<?> level) {
+		this(level, game.getStableRNG(), game.getGlobal().detailRNG);
+	}
 
 	public LightLevelPlacement(Level<?> level, RNG stable, RNG detail) {
 		this.level = level;
@@ -187,7 +196,11 @@ public class LightLevelPlacement {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	/** @return Whether the barrel could be placed */
+	/**
+	 * Also see {@link LevelExtras} and {@link LevelPlacement}.
+	 * 
+	 * @return Whether the barrel could be placed
+	 */
 	public boolean placeBarrel(/* @Nullable */ Collection<Coord> mandatoryPath, Coord c, BarrelKind bk,
 			boolean dry) {
 		assert bk != null;
@@ -259,9 +272,11 @@ public class LightLevelPlacement {
 	}
 
 	/**
+	 * Also see {@link LevelExtras} and {@link LevelPlacement}.
+	 * 
 	 * @return Whether the item could be placed.
 	 */
-	public boolean placeItem(Coord c, Item item) {
+	public boolean placeItem(Coord c, Item item, boolean dry) {
 		final IMapCell[][] map = level.grid.map;
 		final IMapCell mc = map[c.x][c.y];
 		switch (mc.getMapCellKind()) {
@@ -273,9 +288,11 @@ public class LightLevelPlacement {
 			if (floor.getOnFloor() != null)
 				return false;
 			if (isAcceptableForItemPlacement(floor.getLiquidOrPlant())) {
-				floor.add(null, item, null);
-				level.grid.update(c.x, c.y);
-				Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c, false);
+				if (!dry) {
+					floor.add(null, item, null);
+					level.grid.update(c.x, c.y);
+					Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c, false);
+				}
 				return true;
 			} else
 				return false;

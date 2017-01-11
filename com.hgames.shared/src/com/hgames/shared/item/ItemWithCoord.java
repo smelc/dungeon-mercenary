@@ -10,6 +10,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
+// FIXME CH Replace me by ItemNCoord
 public class ItemWithCoord extends TAndCoord<Item> implements InRightPartElement {
 
 	public ItemWithCoord(Item item, Coord coord) {

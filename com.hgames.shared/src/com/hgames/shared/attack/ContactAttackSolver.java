@@ -1,5 +1,6 @@
 package com.hgames.shared.attack;
 
+import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
 import com.hgames.shared.IGame.ColorFilterKind;
@@ -9,6 +10,7 @@ import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.attack.IAttacker.AttackerKind;
 import com.hgames.shared.attack.LightningSolver.LightningTrigger;
+import com.hgames.shared.attack.force.ForceSolver;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IAnimate.Attributes;
@@ -67,13 +69,13 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 	 * @param attacker
 	 * @param attacked
 	 */
-	public ContactAttackSolver(IGame<T> game, IAnimate attacker, IAnimate attacked,
+	public ContactAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked,
 			/* @Nullable */ MoveOption moption) {
 		this(game, attacker, attacked, true, moption, true, true);
 	}
 
 	@SuppressWarnings("unchecked")
-	protected ContactAttackSolver(IGame<T> game, IAnimate attacker, IAnimate attacked, boolean root,
+	protected ContactAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked, boolean root,
 			/* @Nullable */ MoveOption moption, boolean doFirstHand, boolean doSecondHand) {
 		super(game, (Level<T>) attacker.getLevel(), attacker);
 		assert attacker.getLevel() == attacked.getLevel();
@@ -729,7 +731,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 
 		@SuppressWarnings("unchecked")
 		final ForceSolver<T> fsolver = new ForceSolver<T>(igame, (Level<T>) attacker.getLevel(), attacker,
-				item, attacked) {
+				item, attacked.toCoord()) {
 			@Override
 			protected int getProbability(int forceLevel) {
 				return IRunic.Util.probability(RunicKind.FORCE, forceLevel);

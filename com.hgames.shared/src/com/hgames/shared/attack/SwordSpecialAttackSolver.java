@@ -1,5 +1,6 @@
 package com.hgames.shared.attack;
 
+import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGame;
 import com.hgames.shared.Tags;
@@ -23,13 +24,13 @@ import squidpony.squidmath.RNG;
  */
 public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 
-	private SwordSpecialAttackSolver(IGame<T> game, IAnimate attacker, IAnimate attacked,
+	private SwordSpecialAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked,
 			/* @Nullable */ MoveOption moption) {
 		super(game, attacker, attacked, true, moption, doHand(attacker, moption, true),
 				doHand(attacker, moption, false));
 	}
 
-	public static <T> /* @Nullable */ SwordSpecialAttackSolver<T> build(IGame<T> game,
+	public static <T> /* @Nullable */ SwordSpecialAttackSolver<T> build(Game<T> game,
 			IAnimate attacker, Direction moveDir, /* @Nullable */ MoveOption moption) {
 		if (moption == null)
 			return null;

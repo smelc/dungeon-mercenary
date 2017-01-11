@@ -10,10 +10,10 @@ import java.util.List;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
-import com.hgames.shared.attack.ForceSolver;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.ProjectileSpellKind;
 import com.hgames.shared.attack.ISpell.SpellKind;
+import com.hgames.shared.attack.force.ForceSolver;
 import com.hgames.shared.attack.LightningSolver;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;

@@ -203,6 +203,10 @@ public interface IMapCell extends Serializable {
 			this.walker = animate;
 		}
 
+		public final boolean hasWalker() {
+			return walker != null;
+		}
+
 		public final IAnimate getWalker() {
 			return walker;
 		}
@@ -253,6 +257,10 @@ public interface IMapCell extends Serializable {
 		 * checked.
 		 */
 		public static enum FloorAttribute {
+			/*
+			 * Don't change the order, we rely on Barrel being before Item (see
+			 * FA-ORDER).
+			 */
 			DOOR, ON_FIRE, BARREL, ITEM, TRAP
 		}
 
@@ -300,6 +308,9 @@ public interface IMapCell extends Serializable {
 		}
 
 		/**
+		 * If you want to check everything that's on the floor, better call
+		 * {@link #hasAttribute(FloorAttribute)}.
+		 * 
 		 * @return The element on the floor, if any. For example traps and walls
 		 *         are there.
 		 */

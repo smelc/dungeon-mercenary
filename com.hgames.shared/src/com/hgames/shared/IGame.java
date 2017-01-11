@@ -13,6 +13,7 @@ import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.ThrowableItemSolver;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.persistent.IPlatformHandler;
 import com.hgames.shared.player.KillList;
@@ -70,6 +71,8 @@ public interface IGame<T> {
 	public SizeManager getSizeManager();
 
 	public Global getGlobal();
+
+	public IMessages getMessages();
 
 	public IPlatformHandler getPropertiesHandler();
 
@@ -280,6 +283,11 @@ public interface IGame<T> {
 				}
 				throw Utils.newUnmatchedISE(throwMode.solver.getTargetKind());
 			}
+		}
+
+		@Override
+		public IMessages getMessages() {
+			return getGlobal().messages;
 		}
 
 		public/* @Nullable */KillList getKillList() {
