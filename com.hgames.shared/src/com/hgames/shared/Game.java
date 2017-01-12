@@ -1172,6 +1172,9 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	}
 
 	/**
+	 * Usually, the safe to handle this exception is to return asap, in order to
+	 * give control back to libgdx's main loop asap.
+	 * 
 	 * @author smelC
 	 */
 	public static class PlayerChangeLevelException extends Exception {

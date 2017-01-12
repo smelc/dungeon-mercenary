@@ -19,6 +19,8 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
+// XXX Maybe Movable could be used instead of T, or T extends Movable
+// to benefit of methods in LevelExtras.
 abstract class ThingTeleporter<T> {
 
 	protected final Game<?> game;

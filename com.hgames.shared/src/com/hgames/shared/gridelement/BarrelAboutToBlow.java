@@ -23,7 +23,13 @@ public final class BarrelAboutToBlow implements BombOrBarrel {
 		this.position = position;
 		BombKind bk = barrelKind.toBombKind();
 		if (bk == null) {
-			Global.log(Tags.GAME, "A vanilla barrel should not be enqueued for blowing up on its own", true);
+			/*
+			 * If you would like to explode a vanilla barrel, check
+			 * IAttackSolver.Skeleton::explodeOrRemoveBarrelAt.
+			 */
+			Global.log(Tags.GAME,
+					"A vanilla barrel should not be enqueued for blowing up on its own instead it should be removed from the grid",
+					true);
 			/* Defaulting */
 			bk = BombKind.DYNAMITE;
 		}

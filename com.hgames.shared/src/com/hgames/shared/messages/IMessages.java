@@ -733,6 +733,8 @@ public interface IMessages {
 
 	public String theBombOrBarrelGoesBOOM(BombOrBarrel b);
 
+	public String theBarrelBlowsUp();
+
 	public String theDynamitesBlowKills(IAnimate killed);
 
 	public String theDynamiteBlowsUp(boolean bombOrBarrel, DestroyKind what);

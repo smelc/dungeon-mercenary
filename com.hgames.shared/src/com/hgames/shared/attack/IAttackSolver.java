@@ -13,15 +13,20 @@ import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.animations.IAnimation;
+import com.hgames.shared.gridelement.BarrelAboutToBlow;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCell.Floor;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.Level;
-import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.AI;
+import com.hgames.shared.monster.MKind;
+import com.hgames.shared.scheduling.BombOrBarrelEvent;
 import com.hgames.shared.team.Team;
 
 import squidpony.panel.IColoredString;
@@ -397,6 +402,32 @@ public interface IAttackSolver<T> {
 				return false;
 			}
 			throw Utils.newUnmatchedISE(ai.getState());
+		}
+
+		protected void explodeBarrelAt(Level<T> level, Coord where, BarrelKind bk) {
+			if (bk.isExplosive())
+				/* May explode neary barrels */
+				igame.getScheduler()
+						.execute(new BombOrBarrelEvent<T>(igame, level, new BarrelAboutToBlow(where, bk)));
+			else {
+				final IMapCell mc = level.grid.getCellAt(where);
+				switch (mc.getMapCellKind()) {
+				case CHASM:
+				case WALL:
+					Global.infoLog(Tags.GAME, "Not exploding a barrel on a " + mc.getMapCellKind());
+					return;
+				case FLOOR:
+					final Floor floor = (Floor) mc;
+					if (floor.hasBarrel()) {
+						floor.removeBarrel();
+						igame.writeInInfoPanel(igame.getMessages().theBarrelBlowsUp());
+					} else
+						Global.infoLog(Tags.GAME, "I thought I would find a barrel at " + where.x + ","
+								+ where.y + ", but maybe it got blown up in a massive explosion ?");
+					return;
+				}
+				throw Utils.newUnmatchedMapCellKind(mc);
+			}
 		}
 
 		private boolean canDoAtLeast(/* @Nullable */ ItemWithRunics iwr, int health) {

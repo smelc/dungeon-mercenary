@@ -12,7 +12,6 @@ import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.force.Affected.AffectedKind;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.BarrelAboutToBlow;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
@@ -22,13 +21,13 @@ import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemNCoord;
 import com.hgames.shared.item.ItemWithRunics;
-import com.hgames.shared.level.Movable;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.BarrelNCoord;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LightLevelPlacement;
+import com.hgames.shared.level.Movable;
+import com.hgames.shared.level.Movable.MovableKind;
 import com.hgames.shared.messages.IMessages;
-import com.hgames.shared.scheduling.BombOrBarrelEvent;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -71,7 +70,35 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 	}
 
 	@Override
+	/** You should never call that */
 	public void solve() {
+		solve0(true);
+	}
+
+	/**
+	 * You should call that if applying this solver on something that isn't a
+	 * player
+	 */
+	public void solveOnNonPlayer() {
+		solve0(false);
+	}
+
+	private void solve0(boolean printWarning) {
+		if (printWarning)
+			Global.errLog(Tags.GAME, "Don't call " + getClass().getSimpleName()
+					+ "::solve, call fsolve instead. But I'll recover for you.");
+		try {
+			fsolve();
+		} catch (PlayerChangeLevelException e) {
+
+			Global.errLog(Tags.GAME, "Ignoring " + e + ". Let's pray for the best.");
+			e.printStackTrace();
+			return;
+		}
+	}
+
+	/** Safe API */
+	public void fsolve() throws PlayerChangeLevelException {
 		if (forceLevel == 0)
 			return;
 
@@ -170,19 +197,20 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 
 		assert blocker == null || blocker.getLocation() != null;
 
-		if (0 == effectiveFlyingDistance)
-			return;
-
 		/* Force triggers! */
 		final IColor forceIColor = IRunic.RunicKind.FORCE.getColor();
 		addAnimation(new IAnimation.Beam(lvl, 0f, hcoord, cur, false, forceIColor, false));
 
 		switch (affected.getKind()) {
 		case ANIMATE:
-			solveAnimateFlight(effectiveFlyingDistance, dealer, (IAnimate) affected.get(), blocker, cur);
+			if (0 < effectiveFlyingDistance)
+				solveAnimateFlight(effectiveFlyingDistance, dealer, (IAnimate) affected.get(), blocker, cur);
 			return;
-		case BARREL:
 		case ITEM:
+			if (0 == effectiveFlyingDistance)
+				return;
+			//$FALL-THROUGH$
+		case BARREL:
 			solveBarrelOrItemFlight(hcoord, effectiveFlyingDistance, dealer, affected, blocker, cur,
 					hitDirection);
 			return;
@@ -230,12 +258,22 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	/** Method called when an animate is pushed */
+	/**
+	 * Method called when an animate is pushed
+	 * 
+	 * @throws PlayerChangeLevelException
+	 */
 	private void solveAnimateFlight(int effectiveFlyingDistance, IAnimate dealer, IAnimate flyer,
-			/* @Nullable */ ForceBlocker blocker, Coord dest) {
+			/* @Nullable */ ForceBlocker blocker, Coord dest) throws PlayerChangeLevelException {
 		final IMessages msgs = global.messages;
 		final HColorCenter<T> hcc = igame.getColorCenter();
 		final T forceColor = hcc.get(RunicKind.FORCE.getColor());
+
+		/*
+		 * Note: a 0 force animate push doesn't explode the blocking barrel if
+		 * any. It'd be weird. We only do it for item and barrel pushing,
+		 * because only the player can do it; and it is fun.
+		 */
 
 		if (blocker != null && 0 < effectiveFlyingDistance) {
 			final int flightDamages = IRunic.Util.forceFlyingDamages(effectiveFlyingDistance);
@@ -254,19 +292,12 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				break;
 			case BARREL:
 				final BarrelKind bk = (BarrelKind) blocker.get();
-				switch (bk) {
-				case DYNAMITE:
-				case PARALYSIS:
-				case POISON:
+				if (bk.isExplosive()) {
+					/* An explosive barrel */
 					final Coord location = blocker.getLocation();
 					assert location != null;
-					if (location != null) {
-						igame.getScheduler().schedule(
-								new BombOrBarrelEvent<>(igame, level, new BarrelAboutToBlow(location, bk)));
-					}
-					break;
-				case VANILLA:
-					break;
+					if (location != null)
+						explodeBarrelAt(level, location, bk);
 				}
 				//$FALL-THROUGH$
 			case WALL:
@@ -274,6 +305,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				break;
 			}
 		} else {
+			// No blocker
 			switch (trigger.getIWRKind()) {
 			case ARMOR:
 			case SHIELD:
@@ -288,12 +320,31 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			}
 		}
 
-		if (!flyer.isDead())
-			// FIXME CH Handle possible player fall
-			level.move(igame, flyer, dest);
+		if (!flyer.isDead()) {
+			final Level<?> flevel = flyer.getLevel();
+			final IMapCell dmc = flevel.grid.getCellAt(dest);
+			switch (dmc.getMapCellKind()) {
+			case CHASM:
+				if (!flyer.isFlying()) {
+					/* Make it fall to the next level */
+					igame.moveResolutioner.makeFallToNextLevel(flevel, flyer, dest, flyer.toCoord());
+					/* Executes if it's a monster, in which case we're done */
+					return;
+				}
+				//$FALL-THROUGH$
+			case FLOOR:
+				level.move(igame, flyer, dest);
+				break;
+			case WALL:
+				Global.errLog(Tags.GAME, "Invalid animate destination : " + dmc);
+				break;
+			}
+		}
 	}
 
 	/**
+	 * @param effectiveFlyingDistance
+	 *            Can only be {@code 0} for {@link MovableKind#BARREL}.
 	 * @param src
 	 *            Where {@code flyer} is now.
 	 */
@@ -308,17 +359,32 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		Movable toAdd = null;
 		switch (flyer.getKind()) {
 		case ANIMATE:
+			assert 0 < effectiveFlyingDistance;
 			Global.errLog(Tags.GAME,
 					AffectedKind.ANIMATE + " should have been handled in solveAnimateFlight");
 			return;
 		case BARREL:
 			final BarrelKind bk = (BarrelKind) flyer.get();
+			if (0 == effectiveFlyingDistance) {
+				/* A blocked barrel is forced, it explodes if relevant */
+				if (bk.isExplosive()) {
+					assert src.equals(dest);
+					/* Make the barrel explode */
+					explodeBarrelAt(level, src, bk);
+					// No need to explode the nearby barrel if any
+					// It'll be done by the event
+					return;
+				}
+			}
 			toAdd = new BarrelNCoord(bk, src);
 			break;
 		case ITEM:
+			assert 0 < effectiveFlyingDistance;
 			toAdd = new ItemNCoord((Item) flyer.get(), src);
 			break;
 		}
+
+		assert 0 < effectiveFlyingDistance;
 
 		final IMapCell mc = level.grid.getCellAt(dest);
 		switch (mc.getMapCellKind()) {
@@ -334,7 +400,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				assert false;
 				Global.log(Tags.GAME, "Player should not change level when moving a barrel or item", e);
 			}
-			return;
+			break;
 		case FLOOR:
 			final LightLevelPlacement placement = new LightLevelPlacement(igame, level);
 			Coord finally_ = dest;
@@ -351,12 +417,25 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				finally_ = finally_.translate(flyingDirection.opposite());
 			}
 			Global.errLog(Tags.GAME, "Could not force-pushed barrel/item from " + src);
-			return;
+			break;
 		case WALL:
 			Global.errLog(Tags.GAME, "Invalid destination of force-pushed barrel/item: wall at " + dest);
-			return;
+			break;
 		}
-		throw Utils.newUnmatchedMapCellKind(mc);
+
+		if (blocker != null) {
+			switch (blocker.getKind()) {
+			case ANIMATE:
+			case WALL:
+				break;
+			case BARREL:
+				final BarrelKind bk = ((BarrelNCoord) blocker.get()).bk;
+				if (bk.isExplosive())
+					/* An explosive barrel blocks a force, it explodes */
+					explodeBarrelAt(level, src, bk);
+				break;
+			}
+		}
 	}
 
 	/**
@@ -366,12 +445,10 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 	 *            {@code toAdd}).
 	 * @param toAdd
 	 */
-	private boolean placeBarrelOrItemAt(LightLevelPlacement placement, Coord at,
-			Movable toAdd) {
+	private boolean placeBarrelOrItemAt(LightLevelPlacement placement, Coord at, Movable toAdd) {
 		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
-			Global.errLog(Tags.GAME,
-					"Not expecting a " + toAdd.getMovableKind() + " kind here");
+			Global.errLog(Tags.GAME, "Not expecting a " + toAdd.getMovableKind() + " kind here");
 			return false;
 		case BARREL:
 			final BarrelNCoord bnc = (BarrelNCoord) toAdd;

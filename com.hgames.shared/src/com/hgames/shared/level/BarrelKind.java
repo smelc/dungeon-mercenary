@@ -25,4 +25,8 @@ public enum BarrelKind {
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
+
+	public boolean isExplosive() {
+		return toBombKind() != null;
+	}
 }

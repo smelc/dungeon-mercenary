@@ -86,6 +86,7 @@ public final class GameExtras<T> {
 		game.toggleThrowMode(null);
 	}
 
+	/* The player can change level in this call */
 	public void resolveThrowMode() {
 		final ThrowMode throwMode = game.getThrowMode();
 		if (throwMode == null) {
@@ -100,6 +101,7 @@ public final class GameExtras<T> {
 		}
 
 		if (throwMode.impactPoint != null) {
+			/* The player can change level in this call */
 			throwMode.solver.doThrow(throwMode.completePath, throwMode.impactPoint);
 		}
 

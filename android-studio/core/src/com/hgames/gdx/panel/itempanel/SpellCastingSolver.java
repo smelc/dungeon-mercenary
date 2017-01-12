@@ -25,6 +25,11 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, ISpell> 
 		super(game, ae, item);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 * 
+	 * The player can change level in this call!
+	 */
 	@Override
 	public final void doThrow(Coord[] beam, Coord where) {
 		final ISpellSolver<U> solver = new SpellSolver<U>(game, ae, where, item, beam);

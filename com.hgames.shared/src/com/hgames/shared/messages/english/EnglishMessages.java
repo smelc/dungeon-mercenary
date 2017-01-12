@@ -38,6 +38,7 @@ import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
+import com.hgames.shared.item.ItemNCoord;
 import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.shared.item.Potion;
@@ -46,12 +47,12 @@ import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
-import com.hgames.shared.level.Movable;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.BarrelNCoord;
 import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.DestroyKind;
+import com.hgames.shared.level.Movable;
 import com.hgames.shared.messages.IDescriptions;
 import com.hgames.shared.messages.IHelp;
 import com.hgames.shared.messages.IMessages;
@@ -1748,6 +1749,10 @@ public class EnglishMessages extends MessagesSkeleton {
 		case ANIMATE:
 			result.append(presentMonsterKind(((IAnimate) addable).getMonsterKind()));
 			break;
+		case ITEM:
+			final ItemNCoord inc = (ItemNCoord) addable;
+			result.append(en_present(inc.item.getItemKind()));
+			break;
 		case BARREL:
 			final BarrelNCoord bnc = (BarrelNCoord) addable;
 			switch (bnc.bk) {
@@ -1899,9 +1904,10 @@ public class EnglishMessages extends MessagesSkeleton {
 		if (item == null) {
 			assert bk != null;
 			builder.append(en_presentBarrelKind(bk));
+			builder.append(" barrel");
 		} else {
 			assert bk == null;
-			builder.append(en_presentItemUsingType(item));
+			builder.append(getSimpleNounPhrase(item));
 		}
 		builder.append(" ");
 		builder.append(disappearance ? "vanishes" : "appears");
@@ -2619,6 +2625,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theBarrelBlowsUp() {
+		return "The barrel blows up!";
+	}
+
+	@Override
 	public String theDynamitesBlowKills(IAnimate killed) {
 		if (killed.isPlayer())
 			return "The dynamite bomb's explosion kills you…";
@@ -2774,6 +2785,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(tek);
 	}
 
+	/* You may be searching for getSimpleNounPhrase(Item) */
 	final String en_presentItemUsingType(Item item) {
 		switch (item.getItemKind()) {
 		case BOMB:
@@ -3070,6 +3082,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(aak);
 	}
 
+	/* You may be searching for getSimpleNounPhrase(Item) */
 	String en_present(Item.ItemKind ik) {
 		switch (ik) {
 		case BOMB:
