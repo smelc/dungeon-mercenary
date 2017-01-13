@@ -26,12 +26,13 @@ import com.hgames.shared.attack.force.ForceSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.gridelement.BarrelAboutToBlow;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.IMapCellAffector;
 import com.hgames.shared.gridelement.IMapCell.Chasm;
 import com.hgames.shared.gridelement.IMapCell.Floor;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeaponDamage;
@@ -45,7 +46,6 @@ import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
 import com.hgames.shared.monster.Monsters.MonstersFactory;
 import com.hgames.shared.pool.HPool;
-import com.hgames.shared.scheduling.BombOrBarrelEvent;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.technique.IAOE;
@@ -84,7 +84,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	/** The spell to cast */
 	protected final ISpell spell;
 
-	private TargetChooser targetChooser;
+	private MonsterTargetChooser targetChooser;
 
 	protected boolean wasCast = false;
 
@@ -208,7 +208,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IAnimate chosen = genericSolveDefensiveSpell(new IColor.Impl(255, 0, 0),
 				TemporaryEffectKind.BLOOD_LUST, attacker.getMonsterKind().getGroupKind());
 		if (chosen == null)
-			return false;
+			return attacker.isPlayer();
 
 		addInfo(global.messages.wavesHisHandAndAFooBloodLustGetsDecupled(attacker, chosen), null);
 		return true;
@@ -260,7 +260,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		for (CoordNDouble covered : area) {
 			final IAnimate walker = level.extras.getWalkerAt(covered.c.x, covered.c.y);
 			if (walker != null)
-				handleDragonBreathAnimateHit(attacker, dragonColor, spellLevel, walker);
+				handleDragonBreathAnimateHit(attacker, dragonColor, spellLevel, walker, false);
 		}
 
 		/* Do the animation */
@@ -327,18 +327,55 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	protected boolean solveFireboltOrSlaying(final /* @Nullable */ RunicKind slayingKind) {
-		final Coord targetCoord = getTargetChooser().chooseTargetForOffensiveSpell(slayingKind,
-				spell.getRadius(), false);
-		if (targetCoord == null)
+		final boolean player = attacker.isPlayer();
+		final Coord targetCoord = player ? target
+				: getTargetChooser().chooseTargetForOffensiveSpell(slayingKind, spell.getRadius(), false);
+		if (targetCoord == null && !player)
 			return false;
 		final boolean firebolt = slayingKind == null;
 		final IColor offensiveColor = firebolt ? spell.toOffensiveColor() : slayingKind.getColor();
-		final IAnimation a = new IAnimation.Slide(level, attacker.toCoord(), Constants.SHIELD, offensiveColor,
-				targetCoord, true, -1);
+		final IAnimation.Slide a = new IAnimation.Slide(level, attacker.toCoord(), Constants.SHIELD,
+				offensiveColor, targetCoord, true, -1);
+		a.affector = new IMapCellAffector() {
+			@Override
+			public void affect(IMapCell mc) {
+				switch (mc.getMapCellKind()) {
+				case CHASM:
+				case WALL:
+					return;
+				case FLOOR:
+					final Floor floor = (Floor) mc;
+					final FloorTerrain lop = floor.getLiquidOrPlant();
+					if (lop != null) {
+						switch (lop.kind) {
+						case GRASS:
+						case HIGH_GRASS:
+							/* Remove it */
+							floor.setStackTerrain(null);
+							break;
+						case BENCH:
+						case CHASM_NEIGHBOR:
+						case DEEP_WATER:
+						case GRAVAS:
+						case LAVA:
+						case MUD:
+						case SHALLOW_WATER:
+						case TOMB:
+							break;
+						}
+					}
+					if (floor.hasBarrel())
+						explodeBarrelAt(level, targetCoord, floor.getBarrelKind());
+					return;
+				}
+				throw Utils.newUnmatchedMapCellKind(mc);
+			}
+		};
 		a.setPost(new MustRunnable() {
 			@Override
 			protected void run0() {
-				handleFireboltOrSlayingOrVanillaBreathHit(slayingKind == null, offensiveColor, targetCoord);
+				handleFireboltOrSlayingOrVanillaBreathHit(slayingKind == null, offensiveColor, targetCoord,
+						true);
 			}
 		});
 		addAnimation(a);
@@ -350,7 +387,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IAnimate target = genericSolveDefensiveSpell(icolor, null,
 				attacker.getMonsterKind().getGroupKind());
 		if (target == null)
-			return false;
+			return attacker.isPlayer();
 		final int currentHealth = target.getHealth();
 		final int fullHealth = target.getFullHealth();
 		/*
@@ -371,12 +408,13 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 */
 	protected boolean solveForce() throws PlayerChangeLevelException {
 		final RunicKind rk = RunicKind.FORCE;
-		final Coord targetCoord = getTargetChooser().chooseTargetForOffensiveSpell(rk, -1, false);
-		if (targetCoord == null && !attacker.isPlayer())
-			/* Monsters do not do useless casts */
+		final boolean player = attacker.isPlayer();
+		final Coord targetCoord = player ? target
+				: getTargetChooser().chooseTargetForOffensiveSpell(rk, -1, false);
+		if (targetCoord == null)
 			return false;
 		final IAnimate walker = level.extras.getWalkerAt(targetCoord);
-		if (walker == null && !attacker.isPlayer()) {
+		if (walker == null && !player) {
 			assert false;
 			return false;
 		}
@@ -471,7 +509,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		};
 	}
 
-	/** @return Whether the spell did something */
+	/** @return Whether the spell was cast */
 	protected boolean solveLightning() {
 		boolean result = false;
 		boolean doTarget = true;
@@ -487,7 +525,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (doTarget && target != null)
 			result |= handleLightningBeamHit(target);
 
-		return result;
+		/* Because a player can cast a useless spell */
+		final boolean cast = attacker.isPlayer() ? true : result;
+		if (cast && target != null) {
+			final Coord start = attacker.toCoord();
+			addTintOrBeamAnimation(start, RunicKind.LIGHTNING.getColor(), target);
+		}
+
+		return cast;
 	}
 
 	private boolean handleLightningBeamHit(Coord c) {
@@ -517,7 +562,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			boolean effect = handleLightningBeamHit(floor.getWalker());
 			final BarrelKind bk = floor.getBarrelKind();
 			/* Do the barrel if any */
-			if (bk.isExplosive()) {
+			if (bk != null && bk.isExplosive()) {
 				explodeBarrelAt(level, c, bk);
 				effect |= true;
 			}
@@ -554,7 +599,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final IColor ic = tek.toColor(spellLevelToColorLevel());
 		final IAnimate chosen = genericSolveDefensiveSpell(ic, tek, attacker.getMonsterKind().getGroupKind());
 		if (chosen == null)
-			return false;
+			return attacker.isPlayer();
 
 		addInfo(global.messages.wavesHisHandAndAProtectiveHazeCoalesesAround(attacker, chosen),
 				game.getColorCenter().get(ic));
@@ -822,17 +867,24 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final RunicKind rk = RunicKind.QUIETUS;
 		final BeamSpellKind bsk = BeamSpellKind.QUIETUS;
 		final IAnimate target = genericSolveOffensiveBeamSpell(bsk, rk.getColor(), null);
-		if (target == null || /* Dumb but hey */ target == attacker)
+		final boolean player = attacker.isPlayer();
+		if (target == null && !attacker.isPlayer())
 			return false;
-
-		final boolean affected = !target.getRace().isImmuneTo(rk);
-		addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(target, bsk, attacker, affected));
+		if (target == attacker)
+			return false;
+		final boolean affected;
+		if (target == null)
+			affected = false;
+		else {
+			affected = !target.getRace().isImmuneTo(rk);
+			addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(target, bsk, attacker, affected));
+		}
 		if (affected) {
 			target.kill();
 			addKill(target);
 			addDoNotTellKill(target);
 		}
-		return true;
+		return affected || player;
 	}
 
 	/** @return Whether the spell was cast. */
@@ -960,7 +1012,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			TemporaryEffectKind tek) {
 		final IAnimate target = genericSolveOffensiveBeamSpell(bsk, rk.getColor(), tek);
 		if (target == null)
-			return false;
+			/* Because a player can cast a spell on a useless cell */
+			return attacker.isPlayer();
 		final boolean affected = !target.getRace().isImmuneTo(rk);
 		addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(target, bsk, attacker, affected));
 		return true;
@@ -973,42 +1026,43 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 */
 	protected/* @Nullable */IAnimate genericSolveDefensiveBeamSpell(BeamSpellKind bek, IColor ic,
 			/* @Nullable */ TemporaryEffectKind tek, /* @Nullable */ GroupKind gk) {
-		final IAnimate target = getTargetChooser().chooseTargetForDefensiveSpell(tek, gk);
-		if (target == null)
+		final boolean player = attacker.isPlayer();
+		final Coord tcoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek, gk);
+		final IAnimate walker = attacker.getLevel().extras.getWalkerAt(tcoord);
+		if (walker == null && !player)
+			/* Monster do not useless casts */
 			return null;
-		else {
-			/* Record an animation */
-			final Coord acoord = attacker.toCoord();
-			final Coord tcoord = target.toCoord();
-			if (!acoord.isAdjacent(tcoord))
-				addAnimation(new IAnimation.Beam(level, 1, acoord, tcoord, true, ic, true));
-			if (tek != null)
-				target.getAttributes().addTemporaryEffect(tek, spell.getDuration());
-			return target;
-		}
+		/* Record an animation */
+		final Coord acoord = attacker.toCoord();
+		addTintOrBeamAnimation(acoord, ic, tcoord);
+		if (walker != null && tek != null)
+			walker.getAttributes().addTemporaryEffect(tek, spell.getDuration());
+		return walker;
 	}
 
 	/**
 	 * @param tek
 	 *            The effect to put on the target, if non-{@code null}.
-	 * @return The enemy on which the spell was cast, if any.
+	 * @return The enemy on which the spell was cast, if any. Note that, the
+	 *         spell is being cast by a player, the spell is cast even if the
+	 *         enemy is null.
 	 */
-	protected/* @Nullable */IAnimate genericSolveOffensiveBeamSpell(BeamSpellKind bek, IColor ic,
+	protected/* @Nullable */IAnimate genericSolveOffensiveBeamSpell(BeamSpellKind bek, IColor color,
 			/* @Nullable */ TemporaryEffectKind tek) {
-		final IAnimate target = getTargetChooser().chooseTargetForOffensiveSpell(bek.toRunicKind(), -1,
-				bek.isBeamUnstoppable());
-		if (target == null)
+		final boolean player = attacker.isPlayer();
+		final Coord tcoord = player ? target
+				: getTargetChooser().chooseTargetForOffensiveSpell(bek.toRunicKind(), -1,
+						bek.isBeamUnstoppable());
+		if (tcoord == null && !attacker.isPlayer())
 			return null;
-		else {
-			/* Record an animation */
-			final Coord acoord = attacker.toCoord();
-			final Coord tcoord = target.toCoord();
-			if (!acoord.isAdjacent(tcoord))
-				addAnimation(new IAnimation.Beam(level, 1, acoord, tcoord, true, ic, true));
-			if (tek != null)
-				target.getAttributes().addTemporaryEffect(tek, spell.getDuration());
-			return target;
-		}
+		assert tcoord != null;
+		/* Record an animation */
+		final Coord acoord = attacker.toCoord();
+		addTintOrBeamAnimation(acoord, color, tcoord);
+		final IAnimate walker = attacker.getLevel().extras.getWalkerAt(tcoord);
+		if (walker != null && tek != null)
+			walker.getAttributes().addTemporaryEffect(tek, spell.getDuration());
+		return walker;
 	}
 
 	/**
@@ -1016,28 +1070,32 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 *            The effect to put on the target, if non-{@code null}.
 	 * @return The friend on which the spell was cast, if any.
 	 */
-	protected/* @Nullable */IAnimate genericSolveDefensiveSpell(IColor ic,
+	protected/* @Nullable */IAnimate genericSolveDefensiveSpell(IColor color,
 			/* @Nullable */ TemporaryEffectKind tek, /* @Nullable */ GroupKind gk) {
-		final IAnimate target = getTargetChooser().chooseTargetForDefensiveSpell(tek, gk);
-		if (target == null)
+		final boolean player = attacker.isPlayer();
+		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek, gk);
+		if (targetCoord == null && !attacker.isPlayer())
 			return null;
-		else {
-			/* Record an animation */
-			addAnimation(IAnimation.Sequence.createNineSparks(attacker.getLevel(), target.toCoord(), ic,
-					global.detailRNG, 3, false));
-			if (tek != null)
-				target.getAttributes().addTemporaryEffect(tek, spell.getDuration());
-			return target;
-		}
+		/* Record an animation */
+		final Level<?> level = attacker.getLevel();
+		addAnimation(
+				IAnimation.Sequence.createNineSparks(level, targetCoord, color, global.detailRNG, 3, false));
+		final IAnimate walker = level.extras.getWalkerAt(targetCoord);
+		if (walker != null && tek != null)
+			walker.getAttributes().addTemporaryEffect(tek, spell.getDuration());
+		return walker;
 	}
 
 	/**
 	 * @param color
 	 *            Nullable when cast not by a dragon
 	 */
-	/* No need for a method handling the hit of a Coord, it is done in solveDragonBreath */
+	/*
+	 * No need for a method handling the hit of a Coord, it is done in
+	 * solveDragonBreath
+	 */
 	private void handleDragonBreathAnimateHit(IAnimate caster, /* @Nullable */ DragonColor color, int level,
-			/* @Nullable */ IAnimate hit) {
+			/* @Nullable */ IAnimate hit, boolean async) {
 		if (hit == null || hit == attacker || color == null)
 			return;
 		switch (color) {
@@ -1058,7 +1116,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		case GOLD:
 		case RED:
 			handleFireboltOrSlayingOrVanillaBreathAnimateHit(null,
-					color == null ? IColor.Impl.WHITE : color.getColor(), hit);
+					color == null ? IColor.Impl.WHITE : color.getColor(), hit, async);
 			return;
 		}
 		throw Utils.newUnmatchedISE(color);
@@ -1070,7 +1128,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 *            breath.
 	 */
 	private void handleFireboltOrSlayingOrVanillaBreathHit(Boolean fireboltOrSlayingOrBreath,
-			IColor textColor, Coord targetCoord) {
+			IColor textColor, Coord targetCoord, boolean async) {
 		if (!level.grid.isInGrid(targetCoord))
 			return;
 		final IMapCell mc = level.grid.getCellAt(targetCoord);
@@ -1082,17 +1140,13 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		case CHASM:
 			final Chasm chasm = (Chasm) mc;
 			handleFireboltOrSlayingOrVanillaBreathAnimateHit(fireboltOrSlayingOrBreath, textColor,
-					chasm.getWalker());
+					chasm.getWalker(), async);
 			return;
 		case FLOOR:
 			final Floor floor = (Floor) mc;
 			if (floor.hasWalker()) {
 				handleFireboltOrSlayingOrVanillaBreathAnimateHit(fireboltOrSlayingOrBreath, textColor,
-						floor.getWalker());
-				return;
-			}
-			if (floor.hasBarrel()) {
-				explodeBarrelAt(level, targetCoord, floor.getBarrelKind());
+						floor.getWalker(), async);
 				return;
 			}
 			return;
@@ -1101,7 +1155,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	private void handleFireboltOrSlayingOrVanillaBreathAnimateHit(Boolean fireboltOrSlayingOrBreath,
-			IColor textColor, /* @Nullable */ IAnimate hit) {
+			IColor textColor, /* @Nullable */ IAnimate hit, boolean async) {
 		if (hit == null)
 			/* Nothing to do */
 			return;
@@ -1109,8 +1163,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			/* Got killed asynchronously!? */
 			return;
 		final Level<?> l = hit.getLevel();
+		final IAttackSolver.Skeleton<T, IAnimate> affected = async
+				? new NopAttackSolver<T, IAnimate>(igame, level, attacker) : this;
 		if (hit.isPlayer() || (l != null && Boolean.TRUE.equals(l.visibleByPlayersFOV(hit.toCoord())))) {
-			game.writeInInfoPanel(global.messages.theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(hit,
+			affected.addInfo(global.messages.theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(hit,
 					fireboltOrSlayingOrBreath == null), game.getColorCenter().get(textColor));
 		}
 		final int damages;
@@ -1119,9 +1175,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			damages = SpellKind.getVanillaBreathDamagae(effectiveLevel);
 		else
 			damages = SpellKind.getFireboltOrSlayingDamage(fireboltOrSlayingOrBreath, effectiveLevel);
-		hit.setHealth(hit.getHealth() - damages);
-		if (hit.isDead() && l != null)
-			l.remove(hit, true, null, false);
+		affected.doDamages(attacker, hit, damages, false);
+		if (async)
+			igame.resolve(affected, true);
 	}
 
 	private boolean coversBarrels(Collection<? extends CoordNDouble> cs) {
@@ -1133,6 +1189,18 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				return true;
 		}
 		return false;
+	}
+
+	private void addTintOrBeamAnimation(Coord start, IColor color, Coord end) {
+		final IAnimation animation;
+		if (start.equals(end))
+			animation = new IAnimation.Tint(level, -1, end, color, false);
+		else {
+			/* To avoid including the caster in the beam */
+			final Coord shiftedStart = start.translate(Direction.toGoTo(start, end));
+			animation = new IAnimation.Beam(level, -1, shiftedStart, end, true, color, true);
+		}
+		addAnimation(animation);
 	}
 
 	private /* @Nullable */ BarrelKind getBarrelKind(IMapCell sge) {
@@ -1157,7 +1225,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return 3;
 	}
 
-	private TargetChooser getTargetChooser() {
+	private MonsterTargetChooser getTargetChooser() {
 		if (targetChooser == null) {
 			targetChooser = global.pool.obtainTargetChooser();
 			targetChooser.attacker = attacker;

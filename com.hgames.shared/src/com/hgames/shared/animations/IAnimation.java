@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.gridelement.IMapCellAffector;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.technique.IAOE;
 
@@ -457,6 +458,9 @@ public interface IAnimation {
 
 		/** Whether 'sym' create lights while moving */
 		public final boolean createLight;
+
+		/** What to do on cells slided on */
+		public /* @Nullable */ IMapCellAffector affector;
 
 		/**
 		 * @param level

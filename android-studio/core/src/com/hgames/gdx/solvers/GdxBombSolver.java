@@ -12,6 +12,7 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.scheduling.BombOrBarrelEvent;
 import com.hgames.shared.scheduling.IEvent;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -20,7 +21,7 @@ import squidpony.squidmath.Coord;
  * @param <U>
  *            The type of color
  */
-public class GdxBombSolver<U> extends BombSolver<U> {
+public final class GdxBombSolver<U> extends BombSolver<U> {
 
 	public GdxBombSolver(Game<U> game, IAnimate planter, Bomb item, BombActionKind bak) {
 		super(game, planter, item, bak);
@@ -40,6 +41,11 @@ public class GdxBombSolver<U> extends BombSolver<U> {
 		final HColorCenter<U> hcc = game.getColorCenter();
 		subSolver.solve(planter, planter.toCoord(), Constants.BOMB, hcc.toIColor(hcc.getFGColor(item)),
 				where);
+	}
+
+	@Override
+	public final Direction[] getAffectedDirections() {
+		return Direction.OUTWARDS;
 	}
 
 	@Override

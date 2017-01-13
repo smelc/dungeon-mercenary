@@ -4,6 +4,7 @@ import com.hgames.shared.Game;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -34,6 +35,11 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> ext
 	public abstract boolean mayAffect(IMapCell mc);
 
 	public abstract boolean throwOrBeamIsOnlyStoppedByWalls();
+
+	/**
+	 * @return Directions affected around the impact point.
+	 */
+	public abstract /* @Nullable */ Direction[] getAffectedDirections();
 
 	/**
 	 * Use to determine the default target.

@@ -10,7 +10,7 @@ import com.badlogic.gdx.utils.Pool;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils.CoordAndDistance;
-import com.hgames.shared.attack.TargetChooser;
+import com.hgames.shared.attack.MonsterTargetChooser;
 import com.hgames.shared.color.IColor.MutableIColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
@@ -59,12 +59,12 @@ public class HPoolImpl implements HPool {
 		}
 	};
 
-	private final Pool<TargetChooser> targetChooserPool = new Pool<TargetChooser>() {
+	private final Pool<MonsterTargetChooser> targetChooserPool = new Pool<MonsterTargetChooser>() {
 		@Override
-		protected TargetChooser newObject() {
+		protected MonsterTargetChooser newObject() {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.MEMORY, "Allocating a TargetChooser");
-			return new TargetChooser();
+			return new MonsterTargetChooser();
 		}
 	};
 
@@ -139,7 +139,7 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
-	public TargetChooser obtainTargetChooser() {
+	public MonsterTargetChooser obtainTargetChooser() {
 		return targetChooserPool.obtain();
 	}
 
@@ -200,7 +200,7 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
-	public void freeTargetChooser(TargetChooser o) {
+	public void freeTargetChooser(MonsterTargetChooser o) {
 		o.clear();
 		targetChooserPool.free(o);
 	}

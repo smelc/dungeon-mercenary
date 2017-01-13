@@ -26,14 +26,14 @@ import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 
 /**
- * Target chooser (most code is for monsters).
+ * Target chooser. Should likely only be called by monsters.
  * 
  * @author smelC
  */
-public class TargetChooser {
+public final class MonsterTargetChooser {
 
 	/**
-	 * /!\ If a field is added, complete {@link SpellSolver#getChooseTarget}.
+	 * /!\ If a field is added, complete {@code SpellSolver#getTargetChooser()}.
 	 */
 
 	protected Game<?> game;
@@ -46,8 +46,8 @@ public class TargetChooser {
 	protected IAnimate target;
 	protected ISpell spell;
 
-	public TargetChooser() {
-
+	public MonsterTargetChooser() {
+		/* Nothing to do */
 	}
 
 	public void init(Game<?> game, IAnimate attacker, IAnimate attacked, ISpell spell) {
@@ -72,11 +72,12 @@ public class TargetChooser {
 	 * @return The friend that is closest to {@link #target} and within cast
 	 *         distance.
 	 */
-	/* @Nullable */IAnimate chooseTargetForDefensiveSpell(/* @Nullable */TemporaryEffectKind tek,
+	/* @Nullable */Coord chooseTargetForDefensiveSpell(/* @Nullable */TemporaryEffectKind tek,
 			/* @Nullable */ GroupKind gk) {
-		if (attacker.isPlayer() && target != null)
-			/* Because the player chose */
-			return target;
+		if (!checkAttackerIsntPlayer())
+			/* Fallback */
+			return target == null ? null : target.toCoord();
+
 		final Level<?> l = attacker.getLevel();
 		if (l == null)
 			/* Should not happen */
@@ -158,22 +159,7 @@ public class TargetChooser {
 				Global.infoLog(Tags.GAME, candidates.size() + " candidate"
 						+ (candidates.size() == 1 ? "" : "s") + " on which to cast " + spell.getSpellKind());
 			final CoordAndDistance fst = candidates.remove();
-			final IMapCell mc = map[fst.c.x][fst.c.y];
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-			case FLOOR:
-				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
-				final IAnimate walker = stack.getWalker();
-				if (walker == null)
-					Global.errLog(Tags.GAME,
-							"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (2)");
-				return walker;
-			case WALL:
-				Global.errLog(Tags.GAME,
-						"Unexpected state in ISpellSolver.Impl.chooseTargetForDefensiveSpell (1)");
-				return null;
-			}
-			throw Utils.newUnmatchedISE(mc.getMapCellKind());
+			return fst.c;
 		} finally {
 			pool.freePQCAD(candidates);
 		}
@@ -188,6 +174,10 @@ public class TargetChooser {
 	 */
 	/* @Nullable */ Coord chooseTargetForOffensiveSpell(/* @Nullable */ RunicKind rk, int radius,
 			boolean unstoppableBeam) {
+		if (!checkAttackerIsntPlayer())
+			/* Fallback */
+			return target == null ? null : target.toCoord();
+
 		final HPool pool = game.getGlobal().pool;
 		final Team atteam = attacker.getTeam();
 
@@ -196,13 +186,8 @@ public class TargetChooser {
 			/* Cannot do */
 			return null;
 
-		if (target != null) {
-			if (attacker.isPlayer())
-				/* Target specified by player, take it */
-				return target.toCoord();
-			if (!ruledOutByRadiusOrImmunity(rk, radius, target))
-				return target.toCoord();
-		}
+		if (target != null && !ruledOutByRadiusOrImmunity(rk, radius, target))
+			return target.toCoord();
 
 		/* Try to find another target */
 
@@ -326,6 +311,14 @@ public class TargetChooser {
 
 	private boolean blocksBeam(Level<?> level, IMapCell mc) {
 		return 0.5 < Grid.computeLightResistance(level.grid.config, mc, 0);
+	}
+
+	private boolean checkAttackerIsntPlayer() {
+		if (attacker.isPlayer()) {
+			Global.errLog(Tags.GAME, "Using " + getClass().getSimpleName() + " for a player: " + attacker);
+			return false;
+		} else
+			return true;
 	}
 
 }

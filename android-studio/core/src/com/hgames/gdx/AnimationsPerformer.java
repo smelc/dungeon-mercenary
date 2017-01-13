@@ -268,7 +268,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final char sym = slide.sym;
 			if (slide.createLight) {
 				game.addProjectileAnimation(delay, vpStart, sym, vpEnd, color, clampedDuration, true,
-						todo.getPost());
+						todo.getPost(), slide.affector);
 			} else
 				game.mapFGPanel.slide(vpStart.x, vpStart.y, String.valueOf(sym), color, vpEnd.x, vpEnd.y,
 						clampedDuration, todo.getPost());

@@ -6,7 +6,7 @@ import java.util.HashSet;
 import java.util.PriorityQueue;
 
 import com.hgames.shared.Utils.CoordAndDistance;
-import com.hgames.shared.attack.TargetChooser;
+import com.hgames.shared.attack.MonsterTargetChooser;
 import com.hgames.shared.color.IColor.MutableIColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
@@ -38,7 +38,7 @@ public interface HPool {
 
 	public Scheduler.Bucket obtainSchedulerBucket();
 
-	public TargetChooser obtainTargetChooser();
+	public MonsterTargetChooser obtainTargetChooser();
 
 	public MutableIColor obtainMColor();
 
@@ -60,7 +60,7 @@ public interface HPool {
 
 	public void freeSchedulerBucket(Scheduler.Bucket o);
 
-	public void freeTargetChooser(TargetChooser o);
+	public void freeTargetChooser(MonsterTargetChooser o);
 
 	public void freeMColor(MutableIColor c);
 

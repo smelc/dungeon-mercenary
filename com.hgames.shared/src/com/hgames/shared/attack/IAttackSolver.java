@@ -98,6 +98,8 @@ public interface IAttackSolver<T> {
 
 	public void addInfo(String info);
 
+	public void addInfo(String info, T color);
+
 	public void addInfo(IColoredString<T> info);
 
 	public void addKill(IAnimate kill);
@@ -345,7 +347,8 @@ public interface IAttackSolver<T> {
 			doNotTellKill.add(kill);
 		}
 
-		protected void addInfo(String info, T c) {
+		@Override
+		public void addInfo(String info, T c) {
 			if (infos == null)
 				infos = new ArrayList<IColoredString<T>>();
 			infos.add(IColoredString.Impl.create(info, c));

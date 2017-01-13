@@ -518,7 +518,7 @@ public interface IMapCell extends Serializable {
 			return feature;
 		}
 
-		public void setStackTerrain(FloorTerrain st) {
+		public void setStackTerrain(/* @Nullable */ FloorTerrain st) {
 			this.lop = st;
 		}
 

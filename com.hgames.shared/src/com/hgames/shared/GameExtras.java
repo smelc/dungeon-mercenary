@@ -6,6 +6,7 @@ import java.util.Map;
 
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.item.ThrowableItemSolver;
 import com.hgames.shared.level.Level;
 
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -94,7 +95,8 @@ public final class GameExtras<T> {
 			return;
 		}
 
-		if (throwMode.solver == null) {
+		final ThrowableItemSolver<?, ?> solver = throwMode.getSolver();
+		if (solver == null) {
 			assert false;
 			Global.log(Tags.GAME, "Avoiding an NPE on an empty solver when resolving the 'throw' mode", true);
 			return;
@@ -102,7 +104,7 @@ public final class GameExtras<T> {
 
 		if (throwMode.impactPoint != null) {
 			/* The player can change level in this call */
-			throwMode.solver.doThrow(throwMode.completePath, throwMode.impactPoint);
+			solver.doThrow(throwMode.completePath, throwMode.impactPoint);
 		}
 
 		turnThrowModeOFF();

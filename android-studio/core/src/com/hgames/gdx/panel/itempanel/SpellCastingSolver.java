@@ -12,6 +12,7 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.ThrowableItemSolver;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -56,6 +57,11 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, ISpell> 
 		 * barrels)
 		 */
 		return bsk == null ? false : bsk.isBeamUnstoppable();
+	}
+
+	@Override
+	public final /* @Nullable */ Direction[] getAffectedDirections() {
+		return null;
 	}
 
 	@Override

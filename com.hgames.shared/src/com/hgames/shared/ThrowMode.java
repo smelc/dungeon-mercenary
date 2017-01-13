@@ -129,6 +129,10 @@ public class ThrowMode {
 		/* Unreachable */
 	}
 
+	public final ThrowableItemSolver<?, ?> getSolver() {
+		return solver;
+	}
+
 	private void assignUserCursor() {
 		if (completePath != null)
 			userCursor = completePath[completePath.length - 1];
@@ -147,9 +151,13 @@ public class ThrowMode {
 		final IAnimate thrower = solver.getThrower();
 		addToCoveredArea(level, thrower, impactPoint, acc);
 
-		for (Direction dir : Direction.OUTWARDS) {
-			final Coord c = impactPoint.translate(dir);
-			addToCoveredArea(level, thrower, c, acc);
+		final Direction[] dirs = solver.getAffectedDirections();
+
+		if (dirs != null) {
+			for (Direction dir : dirs) {
+				final Coord c = impactPoint.translate(dir);
+				addToCoveredArea(level, thrower, c, acc);
+			}
 		}
 	}
 

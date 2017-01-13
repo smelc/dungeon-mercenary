@@ -50,6 +50,7 @@ import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IMapCellAffector;
 import com.hgames.shared.highscores.HighScore;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
@@ -1042,7 +1043,8 @@ public final class GDXGame extends Game<Color> {
 	 * @param duration
 	 */
 	public void addProjectileAnimation(float delay, Coord src, char sym, Coord dest, final Color color,
-			float duration, boolean destIsMapViewPortDependent, Runnable post) {
+			float duration, boolean destIsMapViewPortDependent, Runnable post, final /* @Nullable */
+			IMapCellAffector affector) {
 		final Level<Color> current = getCurrentLevel();
 		if (current == null || mapBGPanel == null)
 			/* Should not happen */
@@ -1086,6 +1088,7 @@ public final class GDXGame extends Game<Color> {
 		final MoveToAction moveTo = new MoveToAction() {
 
 			private final Set<Coord> lit = new HashSet<Coord>();
+			private final Set<Coord> affected = new HashSet<Coord>();
 
 			@Override
 			protected void update(float percent) {
@@ -1101,6 +1104,12 @@ public final class GDXGame extends Game<Color> {
 				final Coord cellCenter = Coord.get(
 						MapInputListener.xToSquidMapCell(sizeManager, current, gdxCenter.x),
 						MapInputListener.yToSquidMapCell(sizeManager, current, gdxCenter.y));
+
+				if (affector != null) {
+					final boolean added = affected.add(cellCenter);
+					if (added && current.grid.isInGrid(cellCenter))
+						affector.affect(current.grid.getCellAt(cellCenter));
+				}
 
 				final IAnimationsPerformer aperformer = getAnimationsPerformer();
 				for (Direction dir : Direction.OUTWARDS) {

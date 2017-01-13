@@ -267,7 +267,7 @@ public class EnglishSpellsDescription {
 		final int effectiveLevel = spell.getEffectiveLevel();
 		final int amount = SpellKind.getHealthAmount(effectiveLevel);
 		buf.addColoredText(String.valueOf(amount), PROTECTION);
-		buf.addText("hit point");
+		buf.addText(" hit point");
 		if (1 < amount)
 			buf.addText("s");
 		buf.addText(".");
@@ -276,7 +276,7 @@ public class EnglishSpellsDescription {
 		buf.addText("Boosting this spell would increase health restoration to ");
 		final int nextAmount = SpellKind.getHealthAmount(effectiveLevel);
 		buf.addColoredText(String.valueOf(nextAmount), PROTECTION);
-		buf.addText("hit point");
+		buf.addText(" hit point");
 		if (1 < amount)
 			buf.addText("s");
 		buf.addText(".");

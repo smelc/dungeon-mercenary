@@ -20,6 +20,7 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.scheduling.PotionSpillEvent;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -100,6 +101,11 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	public final boolean throwOrBeamIsOnlyStoppedByWalls() {
 		/* Thrown potions are stopped by usual things (animates, barrels) */
 		return false;
+	}
+
+	@Override
+	public final Direction[] getAffectedDirections() {
+		return Direction.OUTWARDS;
 	}
 
 	/**
