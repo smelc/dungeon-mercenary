@@ -1,6 +1,5 @@
 package com.hgames.shared.level;
 
-import com.hgames.shared.item.ItemNCoord;
 import static com.hgames.shared.gridelement.MCDirty.hasBuried;
 
 import java.io.Serializable;
@@ -51,6 +50,7 @@ import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IItemGenerator;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
+import com.hgames.shared.item.ItemNCoord;
 import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.shared.level.IQuest.QuestKind;
 import com.hgames.shared.level.MapGenerator.RawMap;
@@ -846,7 +846,7 @@ public final class Level<T> implements Serializable {
 		assert 0 <= topY && topY + height <= this.height;
 
 		final Coord lblSave = lastBotLeftMapCellDrawn;
-		lastBotLeftMapCellDrawn = Coord.get(leftX, topY + height);
+		lastBotLeftMapCellDrawn = Coord.get(leftX, (topY + height) - 1);
 
 		if (lblSave != null) {
 			/* When an element is shifted to the right, deltax > 0 */
@@ -1414,13 +1414,40 @@ public final class Level<T> implements Serializable {
 			return null;
 		else {
 			final int x = c.x - tl.x;
-			final int y = c.y - tl.y;
+			final int y = (c.y - tl.y) - 1;
 			return Coord.get(x, y);
 		}
 	}
 
 	/**
 	 * @param c
+	 * @param clamp
+	 *            Whether the result must be clamped if outside the map.
+	 * @return {@code c} in libgdx-coordinates i.e. where the bottom left cell
+	 *         is (0,0).
+	 */
+	public/* @Nullable */Coord absoluteToAbsoluteGdx(Coord c, boolean clamp) {
+		int resultx = c.x;
+		if (resultx < 0 || width <= resultx) {
+			if (clamp)
+				resultx = clampXCoordinate(resultx);
+			else
+				return null;
+		}
+		int resulty = (height - 1) - c.y;
+		if (resultx < 0 || height <= resulty) {
+			if (clamp)
+				resulty = clampYCoordinate(resulty);
+			else
+				return null;
+		}
+		return Coord.get(resultx, resulty);
+	}
+
+	/**
+	 * @param c
+	 * @param clamp
+	 *            If (@code c} should be clamped if outside the map.
 	 * @return The PIXELS-coordinate corresponding to the SQUID CELL {@code c},
 	 *         according to the portion of the map being shown now; in libgdx's
 	 *         coordinates ((0,0) is bottom left). It may be negative if it is
@@ -1430,47 +1457,49 @@ public final class Level<T> implements Serializable {
 	 *         Or {@code null} if unavailable.
 	 *         <p>
 	 */
-	public/* @Nullable */Coord absoluteToGdxViewPort(SizeManager szm, final Coord c) {
-		final Coord bl = getLastBotLeftCellMapDrawn();
-		if (bl == null)
+	public/* @Nullable */Coord absoluteToGdxViewPort(SizeManager szm, final Coord c, boolean clamp) {
+		Coord gdxc = absoluteToAbsoluteGdx(c, clamp);
+		if (gdxc == null)
 			return null;
-		else {
-			final int clampedX;
-			final int clampedY;
-			if (c.x < bl.x) {
-				/* Outside the viewport: too much to the left */
-				clampedX = bl.x;
-			} else
-				clampedX = c.x;
-			if (bl.y < c.y) {
-				/* Outside the viewport: too much to the bottom */
-				clampedY = bl.y;
-			} else
-				clampedY = c.y;
-			final int hcells = szm.getVisibleHorizontalCellsOfMap(width);
-			final int vcells = szm.getVisibleVerticalCellsOfMap(height);
-			final int xdiff = clampedX - bl.x;
-			assert 0 <= xdiff;
-			if (hcells < xdiff) {
-				assert false;
-				/* Outside the viewport: too much to the right */
+		final Coord gdxbl = absoluteToAbsoluteGdx(getLastBotLeftCellMapDrawn(), clamp);
+		if (gdxbl == null)
+			return null;
+
+		int resultx = gdxc.x - gdxbl.x;
+		if (resultx < 0 || width <= resultx) {
+			if (clamp)
+				resultx = clampXCoordinate(resultx);
+			else
 				return null;
-			}
-			int ydiff = bl.y - clampedY;
-			if (ydiff < 0) {
-				assert false;
-				/* Outside the viewport: too low */
-				return null;
-			}
-			if (vcells < ydiff) {
-				/* Clamp again, because outside the viewport: too high */
-				ydiff = vcells;
-				return null;
-			}
-			final Coord mbl = szm.getMapPixelsBottomLeft(width, height);
-			return Coord.get((xdiff * szm.cellPixelsWidth) + mbl.x,
-					((ydiff * szm.cellPixelsHeight) + mbl.y) - szm.cellPixelsHeight);
 		}
+
+		int resulty = gdxc.y - gdxbl.y;
+		if (resulty < 0 || width <= resulty) {
+			if (clamp)
+				resulty = clampYCoordinate(resulty);
+			else
+				return null;
+		}
+
+		return Coord.get(resultx * szm.cellPixelsWidth, resulty * szm.cellPixelsHeight);
+	}
+
+	protected int clampXCoordinate(int x) {
+		if (x < 0)
+			return 0;
+		else if (width <= x)
+			return width - 1;
+		else
+			return x;
+	}
+
+	protected int clampYCoordinate(int y) {
+		if (y < 0)
+			return 0;
+		else if (height <= y)
+			return height - 1;
+		else
+			return y;
 	}
 
 	@Override

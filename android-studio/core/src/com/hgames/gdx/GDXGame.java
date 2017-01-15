@@ -796,9 +796,10 @@ public final class GDXGame extends Game<Color> {
 			/* Should not happen */
 			return;
 
-		final Coord gdxSrc = current.absoluteToGdxViewPort(sizeManager, src);
+		/* Clamping should be useless, but it doesn't harm */
+		final Coord gdxSrc = current.absoluteToGdxViewPort(sizeManager, src, true);
 		if (gdxSrc == null)
-			/* Outside the screen */
+			/* Weird */
 			return;
 
 		float destx = -1f;
@@ -1002,9 +1003,10 @@ public final class GDXGame extends Game<Color> {
 			/* Should not happen */
 			return;
 
-		final Coord gdxDst = current.absoluteToGdxViewPort(sizeManager, dst);
+		/* Clamping should be useless, but it doesn't harm */
+		final Coord gdxDst = current.absoluteToGdxViewPort(sizeManager, dst, true);
 		if (gdxDst == null)
-			/* Unavailable */
+			/* Weird */
 			return;
 
 		/*
@@ -1054,28 +1056,24 @@ public final class GDXGame extends Game<Color> {
 		if (tcf == null)
 			return;
 
-		final Coord gdxSrc = current.absoluteToGdxViewPort(sizeManager, src);
-		if (gdxSrc == null) {
-			assert false;
+		final Coord gdxSrc = current.absoluteToGdxViewPort(sizeManager, src, true);
+		if (gdxSrc == null)
+			/* Weird */
 			return;
-		}
-		final Coord gdxDst = current.absoluteToGdxViewPort(sizeManager, dest);
-		if (gdxDst == null) {
-			assert false;
+		final Coord gdxDst = current.absoluteToGdxViewPort(sizeManager, dest, true);
+		if (gdxDst == null)
+			/* Weird */
 			return;
-		}
 
-		/*
-		 * Because we add the actor to mapBGPanel, we need to take into account
-		 * its position; as the actor will be drawn w.r.t. its position. But
-		 * mapBGPanel doesn't know its screen-position, its enclosing Group
-		 * does:
-		 */
-		float srcx = gdxSrc.x - getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
-		float srcy = gdxSrc.y - getPosition(UIElement.MAP, false) + sizeManager.cellPixelsHeight / 4;
+		float srcx = gdxSrc.x;
+		float srcy = gdxSrc.y;
 
-		float dstx = gdxDst.x - getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
-		float dsty = gdxDst.y - getPosition(UIElement.MAP, false) + sizeManager.cellPixelsHeight / 4;
+		float dstx = gdxDst.x;
+		float dsty = gdxDst.y;
+
+		if (Global.DEBUG)
+			Global.infoLog(Tags.GAME, "Projectile will fly from " + srcx + "," + srcy + " to "
+					+ dstx + "," + dsty);
 
 		final String str = String.valueOf(sym);
 		final Actor a = tcf.makeActor(str, color);

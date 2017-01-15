@@ -3174,7 +3174,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case SHIELD:
 			return en_presentShieldKind(((Shield) item).getShieldKind());
 		case SPELL:
-			return en_presentSpellKind(((ISpell) item).getSpellKind());
+			return en_presentSpellKind(((ISpell) item).getSpellKind()) + " spell";
 		case WEAPON:
 			return en_presentWeaponKind(((IWeapon) item).getWeaponKind());
 		case POTION:

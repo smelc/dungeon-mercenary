@@ -53,7 +53,7 @@ public class HPoolImpl implements HPool {
 	private final Pool<Scheduler.Bucket> sbucketPool = new Pool<Scheduler.Bucket>() {
 		@Override
 		protected Scheduler.Bucket newObject() {
-			if (Global.DEBUG)
+			if (Global.EXTRA_DEBUG)
 				Global.infoLog(Tags.MEMORY, "Allocating a Scheduler.Bucket");
 			return new Scheduler.Bucket();
 		}

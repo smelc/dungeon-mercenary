@@ -19,6 +19,7 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.Utils.CoordAndDistance;
 import com.hgames.shared.animations.IAnimation;
+import com.hgames.shared.animations.statuspanel.HealthPotionAnimation;
 import com.hgames.shared.attack.ISpell.BeamSpellKind;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.LightningSolver.LightningTrigger;
@@ -399,6 +400,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				Math.min(currentHealth + SpellKind.getHealthAmount(spell.getEffectiveLevel()), fullHealth));
 		assert target.getHealth() <= fullHealth;
 		addInfo(global.messages.theFooLooksHealthier(target, false, true), game.getColorCenter().get(icolor));
+		game.getAnimationsPerformer()
+				.enqueueStatusPanelAnimation(new HealthPotionAnimation(target, currentHealth, fullHealth));
 		return true;
 	}
 

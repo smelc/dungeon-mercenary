@@ -294,8 +294,16 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				}
 				return TryMoveResult.NOT_CONSUMED;
 			} else {
-				assert !move;
-				return moveResolutioner.bumpIntoWall(element, bimr.w, dry);
+				// 'move' can be true when Happens when dashing
+				final TryMoveResult result = moveResolutioner.bumpIntoWall(element, bimr.w, dry);
+				switch (result) {
+				case CONSUMED:
+				case UNSCHEDULE_ME:
+					return result;
+				case NOT_CONSUMED:
+					return move ? TryMoveResult.CONSUMED : TryMoveResult.NOT_CONSUMED;
+				}
+				throw Utils.newUnmatchedISE(result);
 			}
 		}
 		case BUMP_INANIMATE_FILLED_RACK: {

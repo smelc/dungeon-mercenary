@@ -207,7 +207,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 					wounded = true;
 				} else
 					wounded = false;
-				change = attrs.tickTurn() || wounded;
+				change |= wounded;
+				change |= attrs.tickTurn();
 			}
 			return change;
 		}

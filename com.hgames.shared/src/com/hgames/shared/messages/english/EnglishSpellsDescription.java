@@ -629,7 +629,7 @@ public class EnglishSpellsDescription {
 		addBoostPrelude(buf, spell);
 		buf.addColoredText("increase damage", POSITIVE);
 		if (1 < damage)
-			buf.addText("s");
+			buf.addColoredText("s", POSITIVE);
 		buf.addText(" to ");
 		buf.addColoredText(String.valueOf(nextDamage), DAMAGE);
 		buf.addText(".");

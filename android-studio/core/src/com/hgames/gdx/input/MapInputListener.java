@@ -197,7 +197,7 @@ public class MapInputListener extends InputListener {
 		 * libgdx's position is bottom-left relative. But in SquidLib, cells
 		 * coordinates are top-left relative. Hence:
 		 */
-		final int intermediate = vvcm - up - 1;
+		final int intermediate = vvcm - up;
 		final Coord lbt = current.getLastTopLeftCellMapDrawn();
 		return lbt.y + intermediate;
 	}

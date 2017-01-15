@@ -261,17 +261,18 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			return;
 		case SLIDE: {
 			final IAnimation.Slide slide = (IAnimation.Slide) todo;
-			final Coord vpStart = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.start));
-			final Coord vpEnd = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.end));
 			final Color color = cc.get(slide.color);
 			final float clampedDuration = clampDuration(slide.getDuration());
 			final char sym = slide.sym;
 			if (slide.createLight) {
-				game.addProjectileAnimation(delay, vpStart, sym, vpEnd, color, clampedDuration, true,
+				game.addProjectileAnimation(delay, slide.start, sym, slide.end, color, clampedDuration, true,
 						todo.getPost(), slide.affector);
-			} else
+			} else {
+				final Coord vpStart = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.start));
+				final Coord vpEnd = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.end));
 				game.mapFGPanel.slide(vpStart.x, vpStart.y, String.valueOf(sym), color, vpEnd.x, vpEnd.y,
 						clampedDuration, todo.getPost());
+			}
 			return;
 		}
 		case TINT: {
@@ -378,6 +379,8 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		final Iterator<CoordNDouble> it = application.iterator();
 		while (it.hasNext()) {
 			final CoordNDouble cnd = it.next();
+			if (!level.grid.isInGrid(cnd.c))
+				continue;
 			final IMapCell mc = map[cnd.c.x][cnd.c.y];
 			switch (mc.getMapCellKind()) {
 			case CHASM:
