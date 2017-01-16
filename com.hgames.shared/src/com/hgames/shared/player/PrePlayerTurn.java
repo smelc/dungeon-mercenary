@@ -44,6 +44,9 @@ public class PrePlayerTurn<T> {
 	}
 
 	public void doIt(IAnimate player) {
+		if (Global.DEBUG)
+			Global.infoLog(Tags.SCHEDULING, "Ticking turn of " + player);
+
 		/*
 		 * We need to update's the status panel of 'player' to display the
 		 * health of monsters that entered its FOV.

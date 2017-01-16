@@ -1015,8 +1015,8 @@ public final class GDXGame extends Game<Color> {
 		 * mapBGPanel doesn't know its screen-position, its enclosing Group
 		 * does:
 		 */
-		float dstx = gdxDst.x - getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
-		float dsty = gdxDst.y - getPosition(UIElement.MAP, false) + sizeManager.cellPixelsHeight / 4;
+		float dstx = gdxDst.x + getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
+		float dsty = gdxDst.y + getPosition(UIElement.MAP, false) + sizeManager.cellPixelsHeight / 4;
 
 		final Vector2 gdxSrc = inventoryPanel.getGdxPosition(item);
 		if (gdxSrc == null) {
@@ -1031,8 +1031,7 @@ public final class GDXGame extends Game<Color> {
 		inventoryPanel.setPhantom(item);
 		current.phantom = item;
 
-		addInventoryPanelMoveAnimation(null, mapFowPanel, item, gdxSrc.x, gdxSrc.y, dstx, dsty, true,
-				current);
+		addInventoryPanelMoveAnimation(stage, null, item, gdxSrc.x, gdxSrc.y, dstx, dsty, true, current);
 	}
 
 	/**
@@ -1072,8 +1071,8 @@ public final class GDXGame extends Game<Color> {
 		float dsty = gdxDst.y;
 
 		if (Global.DEBUG)
-			Global.infoLog(Tags.GAME, "Projectile will fly from " + srcx + "," + srcy + " to "
-					+ dstx + "," + dsty);
+			Global.infoLog(Tags.GAME,
+					"Projectile will fly from " + srcx + "," + srcy + " to " + dstx + "," + dsty);
 
 		final String str = String.valueOf(sym);
 		final Actor a = tcf.makeActor(str, color);
