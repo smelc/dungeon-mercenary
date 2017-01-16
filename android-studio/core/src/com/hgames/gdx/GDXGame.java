@@ -802,6 +802,13 @@ public final class GDXGame extends Game<Color> {
 			/* Weird */
 			return;
 
+		/*
+		 * We want the screen-relative position (since we add the Actor to the
+		 * Stage), so we need to add the position of the map group.
+		 */
+		final float srcx = gdxSrc.x + getPosition(UIElement.MAP, true) + sizeManager.cellPixelsWidth / 4;
+		final float srcy = gdxSrc.y + getPosition(UIElement.MAP, false) + sizeManager.cellPixelsWidth / 4;
+
 		float destx = -1f;
 		float desty = -1f;
 		{
@@ -824,7 +831,7 @@ public final class GDXGame extends Game<Color> {
 				desty = iy + (inventoryPanel.getHeight() / 2);
 		}
 
-		addInventoryPanelMoveAnimation(stage, null, item, gdxSrc.x, gdxSrc.y, destx,
+		addInventoryPanelMoveAnimation(stage, null, item, srcx, srcy, destx,
 				desty + (inventoryPanel.font.getDescent() / 2), false, null);
 	}
 
