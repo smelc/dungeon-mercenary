@@ -108,6 +108,24 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		return Direction.OUTWARDS;
 	}
 
+	@Override
+	public String getCancelMessage(IMessages msgs) {
+		return msgs.cancelThrow();
+	}
+
+	@Override
+	public boolean requiresConfirmationWhenCastOrThrownAtItself() {
+		switch (item.getPotionKind()) {
+		case FURY:
+		case HEALTH:
+		case LIFE:
+		case NEGATION:
+		case TELEPATHY:
+			return true;
+		}
+		throw Utils.newUnmatchedISE(item.getPotionKind());
+	}
+
 	/**
 	 * @param ae
 	 * @return The full health that {@code ae} would have if he drinks a life

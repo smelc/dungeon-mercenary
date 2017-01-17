@@ -430,6 +430,31 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		public boolean canBeCastOnItself() {
+			switch (this) {
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case QUIETUS:
+			case RAISE_SKELETON:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return false;
+			case BLOOD_LUST:
+			case FORCE:
+			case HEALTH:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case SLOWNESS:
+			case TELEPORTATION:
+				return true;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
 		public static int getHealthAmount(int level) {
 			return getFireboltOrSlayingDamage(true, level);
 		}

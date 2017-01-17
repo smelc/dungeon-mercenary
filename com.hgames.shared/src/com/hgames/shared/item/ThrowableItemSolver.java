@@ -3,6 +3,7 @@ package com.hgames.shared.item;
 import com.hgames.shared.Game;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.messages.IMessages;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -49,6 +50,10 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> ext
 	public IAnimate getThrower() {
 		return ae;
 	}
+
+	public abstract String getCancelMessage(IMessages msgs);
+
+	public abstract boolean requiresConfirmationWhenCastOrThrownAtItself();
 
 	public enum ThrowableOrSpellTarget {
 		ENEMY, ALLY, ALLY_OR_ITSELF, BURIED

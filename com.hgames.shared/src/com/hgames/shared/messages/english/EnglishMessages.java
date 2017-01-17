@@ -47,6 +47,7 @@ import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.item.ThrowableOrSpellItem;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.BarrelNCoord;
 import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
@@ -307,6 +308,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String cancelCast(SpellKind sk) {
+		return "Cancel " + presentSpellKind(sk);
+	}
+
+	@Override
 	public String yes() {
 		return "Yes";
 	}
@@ -339,6 +345,28 @@ public class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String diveIntoTheDepthsQuestion() {
 		return "Are you sure you want to jump into the dark pit? You can't see the bottom…";
+	}
+
+	@Override
+	public String areYouSureYouWantToThrowCastOnYourself(ThrowableOrSpellItem tosi) {
+		final StringBuilder result = new StringBuilder();
+		result.append("Are you sure you want to ");
+		switch (tosi.getThrowableItemKind()) {
+		case BOMB:
+			final Bomb bomb = (Bomb) tosi;
+			result.append("throw this " + en_presentBombKind(bomb.getBombKind()) + " bomb");
+			break;
+		case POTION:
+			final Potion potion = (Potion) tosi;
+			result.append("throw this " + en_presentPotionKind(potion.getPotionKind()) + " potion ");
+			break;
+		case SPELL:
+			final ISpell spell = (ISpell) tosi;
+			result.append("cast " + en_presentSpellKind(spell.getSpellKind()));
+			break;
+		}
+		result.append(" on yourself ?");
+		return result.toString();
 	}
 
 	@Override

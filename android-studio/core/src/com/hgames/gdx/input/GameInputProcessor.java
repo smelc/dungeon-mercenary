@@ -6,21 +6,26 @@ import java.util.Queue;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Input.Keys;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.GDXKeysInterpretation;
 import com.hgames.gdx.MenusManager;
+import com.hgames.gdx.panel.textandchoices.YesNoPanel;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
+import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.Tags;
 import com.hgames.shared.ThrowMode;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.item.ThrowableItemSolver;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.player.IWinOrLose;
 
+import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Bresenham;
@@ -89,8 +94,15 @@ public class GameInputProcessor implements InputProcessor {
 				}
 
 				if (Keys.ENTER == keycode && game.extras.isInThrowMode()) {
-					game.extras.resolveThrowMode();
-					return true;
+					final ThrowMode tw = game.getThrowMode();
+					assert tw.impactPoint != null;
+					if (tw.impactPoint != null
+							& tw.impactPoint.equals(game.getPlayerWhoseTurnIsNext().toCoord())) {
+						return resolveThrowModeOnCaster(game);
+					} else {
+						game.extras.resolveThrowMode();
+						return true;
+					}
 				}
 
 				if (Keys.NUMPAD_5 == keycode) {
@@ -429,5 +441,44 @@ public class GameInputProcessor implements InputProcessor {
 		Global.infoLog(Tags.INPUT,
 				"It isn't the player's turn when entering the input handler. This should only happen when starting the game and when some animation is running.");
 		game.getScheduler().playBeforePlayerTurn();
+	}
+
+	/** @return Whether it was handled */
+	public static boolean resolveThrowModeOnCaster(GDXGame game) {
+		final ThrowMode throwMode = game.getThrowMode();
+		final ThrowableItemSolver<?, ?> solver = throwMode == null ? null : throwMode.getSolver();
+		if (throwMode == null || solver == null) {
+			Global.errLog(Tags.GAME, "Unexpected state in " + GameInputProcessor.class.getSimpleName()
+					+ "::resolveThrowModeOnCaster");
+			return false;
+		}
+		if (solver.requiresConfirmationWhenCastOrThrownAtItself()) {
+			/* Ask confirmation */
+			final YesNoPanel panel = new YesNoPanel(game, game.getSerifFont(SerifFontUser.IN_GAME_MENU)) {
+				@Override
+				protected void yes() {
+					/* Close this menu */
+					game.getMenusManager().closeAnyMenu();
+					/* End throw mode */
+					game.extras.resolveThrowMode();
+				}
+
+				@Override
+				protected void no() {
+					/* Nothing to do */
+				}
+			};
+			final ColoredStringList<Color> text = ColoredStringList.create();
+			text.addText(
+					game.getGlobal().messages.areYouSureYouWantToThrowCastOnYourself(solver.getSource()));
+			panel.init(false, text);
+			game.getMenusManager().openMenuAtMapTopWhat(panel, true, null);
+		} else {
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GAME, "Solving throwing or casting of " + solver.getSource()
+						+ " on itself doesn't require a confirmation. Going on.");
+			game.extras.resolveThrowMode();
+		}
+		return true;
 	}
 }

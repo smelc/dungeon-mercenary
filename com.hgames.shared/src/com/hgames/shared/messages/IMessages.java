@@ -33,6 +33,7 @@ import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.shared.item.ThrowableOrSpellItem;
 import com.hgames.shared.level.Movable;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
@@ -113,6 +114,10 @@ public interface IMessages {
 	public String cancel();
 
 	public String cancelThrow();
+
+	public String areYouSureYouWantToThrowCastOnYourself(ThrowableOrSpellItem tosi);
+
+	public String cancelCast(SpellKind sk);
 
 	public String yes();
 

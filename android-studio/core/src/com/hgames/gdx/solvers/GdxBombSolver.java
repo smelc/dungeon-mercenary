@@ -1,6 +1,7 @@
 package com.hgames.gdx.solvers;
 
 import com.hgames.shared.Game;
+import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimate;
@@ -9,6 +10,7 @@ import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.item.BombSolver;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.scheduling.BombOrBarrelEvent;
 import com.hgames.shared.scheduling.IEvent;
 
@@ -53,4 +55,19 @@ public final class GdxBombSolver<U> extends BombSolver<U> {
 		return BombOrBarrelEvent.mayAffect(item, mc);
 	}
 
+	@Override
+	public String getCancelMessage(IMessages msgs) {
+		return msgs.cancelThrow();
+	}
+
+	@Override
+	public boolean requiresConfirmationWhenCastOrThrownAtItself() {
+		switch (item.getBombKind()) {
+		case DYNAMITE:
+		case PARALYSIS:
+		case POISON:
+			return true;
+		}
+		throw Utils.newUnmatchedISE(item.getBombKind());
+	}
 }

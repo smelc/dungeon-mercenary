@@ -271,6 +271,17 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		layoutInGameMenuAtMapTopWhat(bp, takeFocus, left);
 	}
 
+	/**
+	 * @param centerOrLeftOrRight
+	 *            {@code null} for center, {@code true} for {@code left},
+	 *            {@code false} for {@code right}.
+	 */
+	public void openMenuAtMapTopWhat(HPanel tp, boolean takeFocus, Boolean centerOrLeftOrRight) {
+		closeAnyMenu();
+
+		layoutTextPanel(tp, takeFocus, centerOrLeftOrRight);
+	}
+
 	public void openTextPanel(ConcreteTextPanel tp, boolean takeFocus) {
 		if (panel != null) {
 			Global.errLog(SquidTags.LAYOUT,
