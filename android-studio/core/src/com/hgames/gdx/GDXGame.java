@@ -485,6 +485,7 @@ public final class GDXGame extends Game<Color> {
 
 			if (closestTarget == null) {
 				throwMode.userCursor = player.toCoord();
+				throwMode.impactPoint = throwMode.userCursor;
 			} else {
 				final Queue<Coord> line = Bresenham.line2D(player.toCoord(), closestTarget.toCoord());
 				if (!line.isEmpty())
@@ -497,7 +498,7 @@ public final class GDXGame extends Game<Color> {
 			menus.closeAnyMenu();
 
 			final IColoredString<Color> text = IColoredString.Impl
-					.<Color> create(global.messages.cancelThrow());
+					.<Color> create(solver.getCancelMessage(getMessages()));
 
 			final int cellSize = sizeManager.cellPixelsHeight;
 			final HButton<Color> master = new ConcreteHButton(colorCenter, text, null, cellSize) {

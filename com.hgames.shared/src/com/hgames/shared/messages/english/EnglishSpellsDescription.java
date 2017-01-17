@@ -392,7 +392,7 @@ public class EnglishSpellsDescription {
 		buf.addColoredText("poison", sk.getIColor());
 		buf.addText(" is a particularly nasty spell that was created by chaos-imbued humanoid rats.");
 		buf.addText(" When cast, the target gets poisoned during ");
-		final int effectiveLevel = spell.getDuration();
+		final int effectiveLevel = spell.getEffectiveLevel();
 		buf.addColoredText(String.valueOf(effectiveLevel), DAMAGE);
 		buf.addText(" turn");
 		if (1 < effectiveLevel)
@@ -415,7 +415,7 @@ public class EnglishSpellsDescription {
 		buf.addText("Boosting this ");
 		buf.addColoredText("poison", sk.getIColor());
 		final int effectiveLevel = spell.getEffectiveLevel();
-		buf.addText("spell would increase the poisoning's duration to ");
+		buf.addText(" spell would increase the poisoning's duration to ");
 		buf.addColoredText(String.valueOf(effectiveLevel + 1), DAMAGE);
 		buf.addText(" turns, and it would increase the total damage to ");
 		final int nextDamage = ISpell.SpellKind.getPoisonCumulativeDamage(effectiveLevel + 1);

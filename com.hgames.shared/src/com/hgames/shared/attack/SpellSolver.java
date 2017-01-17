@@ -29,10 +29,10 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.gridelement.IMapCellAffector;
 import com.hgames.shared.gridelement.IMapCell.Chasm;
 import com.hgames.shared.gridelement.IMapCell.Floor;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.shared.gridelement.IMapCellAffector;
 import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -844,13 +844,21 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				if (bk != null) {
 					final ThingTeleporter.BarrelTeleporter barrelTeleporter = new ThingTeleporter.BarrelTeleporter(
 							game, level, this);
-					return barrelTeleporter.teleport(target) != null;
+					final boolean done = barrelTeleporter.teleport(target) != null;
+					if (done)
+						addAnimation(new IAnimation.Tint(level, -1, target,
+								SpellKind.TELEPORTATION.getIColor(), true));
+					return done;
 				}
 				final ItemOrTrap onFloor = src.getOnFloor();
 				if (onFloor != null && onFloor.isItem()) {
 					final ThingTeleporter.ItemTeleporter itemTeleporter = new ThingTeleporter.ItemTeleporter(
 							game, level, this);
-					return itemTeleporter.teleport(target) != null;
+					final boolean done = itemTeleporter.teleport(target) != null;
+					if (done)
+						addAnimation(new IAnimation.Tint(level, -1, target,
+								SpellKind.TELEPORTATION.getIColor(), true));
+					return done;
 				}
 				return false;
 			}

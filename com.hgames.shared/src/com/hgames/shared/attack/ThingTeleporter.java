@@ -119,7 +119,7 @@ abstract class ThingTeleporter<T> {
 
 		@Override
 		protected final Iterable<Coord> getCandidateDestinations() {
-			return level.getWalkables(false);
+			return game.getGlobal().detailRNG.getRandomStartIterable(level.getWalkables(false));
 		}
 
 	}
@@ -179,7 +179,7 @@ abstract class ThingTeleporter<T> {
 		@Override
 		protected boolean solve0(IMapCell.Floor src, BarrelKind bk, Coord destCoord) {
 			if (placement.placeBarrel(null, destCoord, bk, false)) {
-				src.remove(false, true, false);
+				src.removeBarrel();
 				return true;
 			} else
 				return false;
