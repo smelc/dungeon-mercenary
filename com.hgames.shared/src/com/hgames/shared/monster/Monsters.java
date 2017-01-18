@@ -1,6 +1,5 @@
 package com.hgames.shared.monster;
 
-import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.SpellBook;
@@ -79,10 +78,7 @@ public class Monsters {
 	 */
 	public static class MonstersFactory {
 
-		protected final Global global;
-
-		public MonstersFactory(Global global) {
-			this.global = global;
+		public MonstersFactory() {
 		}
 
 		public IAnimate create(Team team, MKind mkind, AI mas) {
@@ -330,8 +326,7 @@ public class Monsters {
 
 		private IAnimate build(IRace race, Team team, MKind mkind, int health, AI mas,
 				/* @Nullable */ Attributes attrs, Inventory inventory) {
-			final IAnimate ae = new IAnimate.Impl(race, global.messages.presentMonsterKind(mkind), mkind,
-					health, team, mas, attrs);
+			final IAnimate ae = new IAnimate.Impl(race, null, mkind, health, team, mas, attrs);
 			assert inventory != null;
 			ae.setInventory(inventory);
 			return ae;

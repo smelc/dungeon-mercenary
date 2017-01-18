@@ -151,7 +151,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			scheduler.reinit(this);
 
 		if (save == null)
-			this.lg = new DMLevelGenerator(gi.textMaploader, stable, this.global);
+			this.lg = new DMLevelGenerator(gi.textMaploader, stable);
 		else {
 			this.lg = save.lg;
 			assert this.lg.isInitialized();

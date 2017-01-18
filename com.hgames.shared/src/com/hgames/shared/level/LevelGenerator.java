@@ -4,7 +4,6 @@ import java.io.Serializable;
 import java.util.EnumMap;
 
 import com.hgames.shared.Game.UnbuildableLevel;
-import com.hgames.shared.Global;
 import com.hgames.shared.grid.IGridConfiguration;
 import com.hgames.shared.grid.ILevelColors;
 import com.hgames.shared.gridelement.wall.Altar;
@@ -26,7 +25,7 @@ import squidpony.squidmath.RNG;
  */
 public interface LevelGenerator extends Serializable {
 
-	public void reinit(ITextMapInAssetsLoader textMaploader, RNG stable, Global global);
+	public void reinit(ITextMapInAssetsLoader textMaploader, RNG stable);
 
 	/** A debug-only method */
 	public boolean isInitialized();

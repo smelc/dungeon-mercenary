@@ -8,60 +8,115 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 
 import com.hgames.shared.Utils;
+import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.LightningSolver;
 import com.hgames.shared.color.IColor;
-import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.dungeonmercenary.DMLevelGenerator;
+import com.hgames.shared.dungeonmercenary.DMMonsterGenerator;
+import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeaponDamage;
 import com.hgames.shared.item.Weapons;
+import com.hgames.shared.level.LevelGenerator;
+import com.hgames.shared.monster.Monsters.MonstersFactory;
+
+import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
  */
 public class Damages {
 
-	private static final int MAX_LEVEL = 10;
+	private static final int MAX_LEVEL = 13;
+
+	/**
+	 * The time to consider when computing damages. Give 1 for damages at a
+	 * given point in time.
+	 */
+	private static final int DURATION = SpellKind.QUIETUS.getCooldown();
+
+	private static final Boolean DO_SPELLS = Boolean.TRUE;
+	private static final Boolean DO_WEAPONS = Boolean.TRUE;
 
 	public static void main(String[] args) {
 		final List<DataFile> datas = new ArrayList<>();
-		for (SpellKind sk : SpellKind.values()) {
-			switch (sk) {
-			case BLOOD_LUST:
-			case FORCE:
-			case HEALTH:
-			case PARALYSIS:
-			case PROTECTION:
-			case RAISE_SKELETON:
-			case SLOWNESS:
-			case TELEPORTATION:
-				continue;
-			case DRAGON_BREATH:
-			case DRAGON_SLAYING:
-			case FIREBOLT:
-			case LIGHTNING:
-			case ORC_N_GOBS_N_TROLLS_SLAYING:
-			case POISON:
-			case QUIETUS:
-			case UNDEAD_SLAYING:
-			case VAMPIRISM:
-				final SpellDataProvider dprov = new SpellDataProvider(sk);
-				final DataFile d = generateData("instadamages", sk.name() + ".dat", dprov);
-				datas.add(d);
-				continue;
+		final String folder = "damages";
+		if (DO_SPELLS) {
+			boolean doneSlaying = false;
+			boolean doneFirebolt = false;
+			for (SpellKind sk : SpellKind.values()) {
+				switch (sk) {
+				case BLOOD_LUST:
+				case FORCE:
+				case HEALTH:
+				case PARALYSIS:
+				case PROTECTION:
+				case RAISE_SKELETON:
+				case SLOWNESS:
+				case TELEPORTATION:
+					continue;
+				case DRAGON_BREATH:
+					if (doneFirebolt)
+						continue;
+					//$FALL-THROUGH$
+				case FIREBOLT:
+					doneFirebolt = true;
+					//$FALL-THROUGH$
+				case DRAGON_SLAYING:
+				case ORC_N_GOBS_N_TROLLS_SLAYING:
+				case UNDEAD_SLAYING:
+					if (doneSlaying)
+						continue;
+					doneSlaying = true;
+					//$FALL-THROUGH$
+				case LIGHTNING:
+				case POISON:
+				case QUIETUS:
+				case VAMPIRISM:
+					final SpellDataProvider dprov = new SpellDataProvider(sk);
+					final DataFile d = generateData(folder, sk.name() + ".dat", dprov);
+					datas.add(d);
+					continue;
+				}
+				throw Utils.newUnmatchedISE(sk);
 			}
-			throw Utils.newUnmatchedISE(sk);
 		}
-		for (IWeapon weapon : Weapons.ALL_WIELDABLE_WEAPONS) {
-			final WeaponDataProvider wprov = new WeaponDataProvider(weapon);
-			final DataFile d = generateData("instadamages", weapon.getWeaponKind().name() + ".dat", wprov);
-			datas.add(d);
+		if (DO_WEAPONS) {
+			for (IWeapon weapon : Weapons.ALL_WIELDABLE_WEAPONS) {
+				final WeaponDataProvider wprov = new WeaponDataProvider(weapon);
+				final DataFile d = generateData(folder, weapon.getWeaponKind().name() + ".dat", wprov);
+				datas.add(d);
+			}
 		}
-		generateGnuplotScript("instadamages", datas, "Damages of a single spell casting/weapon blow", true);
+		String title;
+		if (DURATION == 1) {
+			title = "Damages of ";
+			if (DO_SPELLS)
+				title += "a single spell casting";
+			if (DO_WEAPONS) {
+				if (DO_SPELLS)
+					title += "/";
+				title += "weapon blow";
+			}
+		} else {
+			title = "Damages of ";
+			if (DO_SPELLS)
+				title += "spell casting";
+			if (DO_WEAPONS) {
+				if (DO_SPELLS)
+					title += "/";
+				title += "weapon blows";
+			}
+			title += " smoothed over " + DURATION + " turns";
+		}
+
+		generateGnuplotScript(folder, datas, title, true);
 	}
 
 	private static void generateGnuplotScript(String folder, List<DataFile> datas, String title,
@@ -78,7 +133,6 @@ public class Damages {
 		result.append(format("set title \"%s\"%n", title));
 		result.append(EOL);
 		result.append("set xlabel \"Level\"" + EOL);
-		result.append("set xtics nomirror rotate by -90" + EOL);
 		result.append("set grid xtics lt 0" + EOL);
 		result.append(EOL);
 		result.append("set ylabel \"Damages\"" + EOL);
@@ -127,10 +181,18 @@ public class Damages {
 	private static DataFile generateData(String folder, String filename, DataProvider dprov) {
 		final StringBuilder result = new StringBuilder();
 		boolean alwaysZero = true;
-		for (int i = 0; i < MAX_LEVEL; i++) {
-			final Integer damages = dprov.getDamages(i);
-			if (damages != 0)
+		for (int i = 1; i < MAX_LEVEL; i++) {
+			final Integer insta = dprov.getDamages(i);
+			if (insta != 0)
 				alwaysZero = false;
+			final int frequency = dprov.getCooldown(i);
+			final int damages;
+			if (DURATION == 1)
+				damages = insta;
+			else {
+				final float damageOverTime = (DURATION / frequency) * insta;
+				damages = Math.round(damageOverTime);
+			}
 			result.append(String.format("%d %d", i, damages));
 			if (i < MAX_LEVEL - 1)
 				result.append(String.format("%n"));
@@ -167,6 +229,8 @@ public class Damages {
 
 		public int getDamages(int level);
 
+		public int getCooldown(int level);
+
 		public IColor getColor();
 
 	}
@@ -200,7 +264,6 @@ public class Damages {
 			case PARALYSIS:
 			case POISON:
 			case PROTECTION:
-			case QUIETUS:
 			case RAISE_SKELETON:
 			case SLOWNESS:
 			case TELEPORTATION:
@@ -210,8 +273,36 @@ public class Damages {
 			case LIGHTNING:
 				final IWeaponDamage iwd = LightningSolver.getLightningDamages(level);
 				return (iwd.getMin() + iwd.getMax()) / 2;
+			case QUIETUS:
+				if (level == 0)
+					/*
+					 * Because MonsterGenerator of the first level is special,
+					 * the code below is wrong.
+					 */
+					return 5;
+				final RNG stable = new RNG();
+				final LevelGenerator lg = new DMLevelGenerator(null, stable);
+				final int depth = level + 1;
+				final DMMonsterGenerator dmm = new DMMonsterGenerator(new MonstersFactory(), depth);
+				final Collection<IAnimate> monsters = dmm.getMonsters(new RNG(),
+						lg.getNumberOfMonsters(depth));
+				int nb = monsters.size();
+				if (nb == 0) {
+					System.err.println("Seeing an empty list of monsters at depth " + depth + ". Weird.");
+					return 0;
+				}
+				int sum = 0;
+				for (IAnimate monster : monsters)
+					sum += monster.getFullHealth();
+				return sum / nb;
 			}
 			throw Utils.newUnmatchedISE(sk);
+		}
+
+		@Override
+		public int getCooldown(int level) {
+			final ISpell spell = new ISpell.Impl(level, sk, false);
+			return spell.getFormalCooldown();
 		}
 
 		@Override
@@ -240,6 +331,12 @@ public class Damages {
 		@Override
 		public int getDamages(int level) {
 			return level + (weapon.getMinDamage() + weapon.getMaxDamage()) / 2;
+		}
+
+		@Override
+		public int getCooldown(int level) {
+			/* Not giving 1, to account for hit probability */
+			return 4;
 		}
 
 		@Override

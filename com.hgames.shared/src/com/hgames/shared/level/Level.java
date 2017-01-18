@@ -185,7 +185,7 @@ public final class Level<T> implements Serializable {
 
 	/**
 	 * Computed by
-	 * {@link LevelPlacement#placeMonsters(Global, LevelGenerator, IItemGenerator, RawMap)}
+	 * {@link LevelPlacement#placeMonsters(LevelGenerator, IItemGenerator, RawMap)}
 	 * .
 	 */
 	protected transient Set<Coord> firePerlinAffectedCells = new HashSet<Coord>(4);
@@ -311,11 +311,11 @@ public final class Level<T> implements Serializable {
 
 		placement.placeAltars(lg.getAltars(), gmap);
 
-		this.monsters = placement.placeMonsters(levelInput.global, lg, iig, gmap);
+		this.monsters = placement.placeMonsters(lg, iig, gmap);
 		if (levelKind.accepts(QuestKind.CEMETERY))
-			placement.placeCemetery(levelInput.global, lg, gmap);
+			placement.placeCemetery(lg, gmap);
 		if (levelKind.accepts(QuestKind.GOBLIN_KING) && levelKind.accepts(QuestKind.GOBLIN_QUEEN))
-			placement.placeGoblinThroneRoom(levelInput.global, lg, iig, gmap, monsters);
+			placement.placeGoblinThroneRoom(levelInput.global.pool, lg, iig, gmap, monsters);
 
 		if (lg.placeStartingRack(depth))
 			placement.placeStartingRack(lg, stable, iig);

@@ -74,10 +74,10 @@ public class GameScreen extends AbstractScreen<Color> {
 		};
 		final LevelGenerator lg;
 		if (save == null)
-			lg = new DMLevelGenerator(textMapInAssetsLoader, rng, global);
+			lg = new DMLevelGenerator(textMapInAssetsLoader, rng);
 		else {
 			lg = save.lg;
-			lg.reinit(textMapInAssetsLoader, rng, global);
+			lg.reinit(textMapInAssetsLoader, rng);
 		}
 		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellWidth,
 				getColorCenter(), lg, textMapInAssetsLoader, si.ipd.getAchievementsAndHighScoresCenter());

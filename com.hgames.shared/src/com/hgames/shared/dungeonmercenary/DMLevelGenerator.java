@@ -65,8 +65,8 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	private static final long serialVersionUID = -4368549907880766437L;
 
-	public DMLevelGenerator(ITextMapInAssetsLoader assetLoader, RNG stable, Global g) {
-		reinit(assetLoader, stable, g);
+	public DMLevelGenerator(ITextMapInAssetsLoader assetLoader, RNG stable) {
+		reinit(assetLoader, stable);
 		/* 1/3 chance */
 		this.mastersOfficeAtDepth3 = stable.nextInt(3) == 0;
 		/* 1/3 chance */
@@ -79,10 +79,10 @@ public class DMLevelGenerator implements LevelGenerator {
 	 * @param assetLoader
 	 */
 	@Override
-	public void reinit(ITextMapInAssetsLoader assetLoader, RNG stable, Global g) {
+	public void reinit(ITextMapInAssetsLoader assetLoader, RNG stable) {
 		this.assetLoader = assetLoader;
 		this.stable = stable;
-		this.mf = new MonstersFactory(g);
+		this.mf = new MonstersFactory();
 	}
 
 	@Override

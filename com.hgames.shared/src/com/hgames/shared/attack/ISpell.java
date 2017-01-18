@@ -472,7 +472,7 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 				return 0;
 			case LIGHTNING:
 				return 0;
-				// return LightningSolver.getLightningDamages(level);
+			// return LightningSolver.getLightningDamages(level);
 			case DRAGON_BREATH:
 				return getVanillaBreathDamagae(level);
 			case DRAGON_SLAYING:
@@ -492,11 +492,11 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 		}
 
 		private static int getVampirismAmount(int level) {
-			return getFireboltOrSlayingDamage(true, level);
+			return (getFireboltOrSlayingDamage(true, level) / 3) * 2;
 		}
 
 		private static int getFireboltOrSlayingDamage(boolean firebolt, int level) {
-			return getFireboltOrSlayingDamage(firebolt) + (3 * level * (1 + (firebolt ? 0 : 3)));
+			return /* base */ 4 + /* boost */ ((level * 3) * (firebolt ? 1 : 2));
 		}
 
 		private static int getVanillaBreathDamagae(int level) {
@@ -511,10 +511,6 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 				i--;
 			}
 			return result;
-		}
-
-		private static int getFireboltOrSlayingDamage(boolean firebolt) {
-			return 10 * (1 + (firebolt ? 0 : 3));
 		}
 
 		public ThrowableOrSpellTarget getTargetKind() {

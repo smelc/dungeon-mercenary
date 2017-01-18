@@ -10,6 +10,7 @@ import com.hgames.shared.Game;
 import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
 import com.hgames.shared.animations.IAnimation;
+import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
@@ -145,8 +146,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 	 * @return The damage that lightning does.
 	 */
 	public static IWeaponDamage getLightningDamages(int level) {
-		/* The damages: 1 + level D2 */
-		return new IWeaponDamage.Dices(1, 2, level);
+		return new IWeaponDamage.Dices(1, SpellKind.getDamages(SpellKind.FIREBOLT, level) * 2, 1);
 	}
 
 	/**

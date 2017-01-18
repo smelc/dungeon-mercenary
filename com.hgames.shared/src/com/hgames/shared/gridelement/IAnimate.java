@@ -235,6 +235,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	public static final class Impl implements IAnimate {
 
 		protected final IRace race;
+		/* non-null iff a player */
 		protected String name;
 		/* Can be unfinalized for polymorphism */
 		protected final MKind mkind;
@@ -266,7 +267,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		 * @param health
 		 *            The element's starting (and maximum) health.
 		 */
-		public Impl(IRace race, String name, MKind mkind, int health, Team team, AI ais,
+		public Impl(IRace race, /* @Nullable */ String name, MKind mkind, int health, Team team, AI ais,
 				/* @Nullable */ Attributes attrs) {
 			this.race = race;
 			this.name = name;

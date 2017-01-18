@@ -1014,7 +1014,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	}
 
 	/* We don't need to record monsters, because they are engraved */
-	void placeCemetery(Global global, LevelGenerator lg, RawMap gmap) {
+	void placeCemetery(LevelGenerator lg, RawMap gmap) {
 		if (instructions != null && instructions.getTombs() != null) {
 			placeTombsAsInstructed();
 			return;
@@ -1041,7 +1041,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			return;
 		}
 
-		final MonstersFactory mf = getMonstersFactory(global);
+		final MonstersFactory mf = getMonstersFactory();
 
 		final int min = GroupKind.SKELETON_GROUP.getMinSize();
 		final int max = GroupKind.SKELETON_GROUP.getMaxSize();
@@ -1306,9 +1306,9 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param gmap
 	 * @return Monsters that have been placed.
 	 */
-	HashSet<IAnimate> placeMonsters(Global global, LevelGenerator lg, IItemGenerator iig, RawMap gmap) {
+	HashSet<IAnimate> placeMonsters(LevelGenerator lg, IItemGenerator iig, RawMap gmap) {
 		if (instructions != null && instructions.getAnimates() != null) {
-			return placeMonstersAsInstructed(global);
+			return placeMonstersAsInstructed();
 		}
 
 		/* The longest sight distance, to be safe for all players */
@@ -1416,14 +1416,14 @@ public class LevelPlacement extends LightLevelPlacement {
 		return result;
 	}
 
-	private HashSet<IAnimate> placeMonstersAsInstructed(Global global) {
+	private HashSet<IAnimate> placeMonstersAsInstructed() {
 		if (instructions == null)
 			return new HashSet<IAnimate>();
 		final Map<Coord, MKind> animates = instructions.getAnimates();
 		if (animates == null)
 			return new HashSet<IAnimate>();
 		final HashSet<IAnimate> result = new HashSet<IAnimate>(animates.size());
-		final MonstersFactory mf = getMonstersFactory(global);
+		final MonstersFactory mf = getMonstersFactory();
 		for (Map.Entry<Coord, MKind> entry : animates.entrySet()) {
 			final Coord c = entry.getKey();
 			final MKind mk = entry.getValue();
@@ -1442,9 +1442,9 @@ public class LevelPlacement extends LightLevelPlacement {
 		return result;
 	}
 
-	private MonstersFactory getMonstersFactory(Global global) {
+	private MonstersFactory getMonstersFactory() {
 		if (monstersFactory == null)
-			monstersFactory = new MonstersFactory(global);
+			monstersFactory = new MonstersFactory();
 		return monstersFactory;
 	}
 
@@ -1619,7 +1619,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param acc
 	 *            Where to record created monsters.
 	 */
-	boolean placeGoblinThroneRoom(Global global, LevelGenerator lg, IItemGenerator ig, RawMap rmap,
+	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator lg, IItemGenerator ig, RawMap rmap,
 			Collection<IAnimate> acc) {
 		final int d = level.depth;
 		final int queenProba = lg.questProbability(d, QuestKind.GOBLIN_QUEEN);
@@ -1656,7 +1656,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				continue;
 			/* The default */
 			redCarpetZone.set(rectRoom);
-			if (buildGoblinThroneRoom(global, lg, ig, rmap, rectRoom, queen, mustBeAbandoned, redCarpetZone,
+			if (buildGoblinThroneRoom(pool, lg, ig, rmap, rectRoom, queen, mustBeAbandoned, redCarpetZone,
 					acc)) {
 				/* Book the room */
 				rmap.removeRectangleRoom(rectRoom);
@@ -1681,12 +1681,11 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param acc
 	 *            Where to add created monsters.
 	 */
-	private boolean buildGoblinThroneRoom(Global global, LevelGenerator lg, IItemGenerator iig, RawMap rmap,
+	private boolean buildGoblinThroneRoom(HPool pool, LevelGenerator lg, IItemGenerator iig, RawMap rmap,
 			Rectangle room, boolean queenOrKing, boolean mustBeAbandoned, ByRef<Zone> redCarpetZone,
 			Collection<IAnimate> acc) {
 		if (Global.DEBUG)
 			Global.infoLog(SquidTags.GENERATION, "Starting to generate a goblin throne room at " + room);
-		final HPool pool = global.pool;
 		final List<Coord> throneFloor = new ArrayList<Coord>(room.getAll());
 		/* Place the pillars */
 		final Rectangle inside = Rectangle.Utils.shrink(room);
@@ -1770,7 +1769,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				}
 				lg.generatedQuestCallback(QuestKind.ABANDONED_THRONE_ROOM);
 			} else {
-				final MonstersFactory mf = new MonstersFactory(global);
+				final MonstersFactory mf = new MonstersFactory();
 				final IMonsterGenerator.ByNumber img = IQuest.QuestUtil.monsterGeneratorForGoblinQuest(mf,
 						queenOrKing);
 				final List<IAnimate> monsters = img.getMonsters(stable,
