@@ -49,6 +49,7 @@ import com.hgames.shared.monster.Monsters.MonstersFactory;
 import com.hgames.shared.pool.HPool;
 import com.hgames.shared.scheduling.MonsterTurnEvent;
 import com.hgames.shared.scheduling.Scheduler;
+import com.hgames.shared.team.Team;
 import com.hgames.shared.technique.IAOE;
 import com.hgames.shared.technique.IAOE.CoordNDouble;
 
@@ -721,7 +722,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		/* First make the skeleton appear */
 		final MonstersFactory mf = new MonstersFactory(global);
 		/* The invoked skeleton receives the caster's team */
-		final IAnimate skeleton = mf.create(attacker.getTeam(), MKind.SKELETON, new AI(AI.AIState.WANDERING));
+		final Team t = attacker.isPlayer() ? Team.PLAYER_ALLIES : attacker.getTeam();
+		final IAnimate skeleton = mf.create(t, MKind.SKELETON, new AI(AI.AIState.WANDERING));
 		/* Add the skeleton */
 		final boolean added = level.addAnimateElementAt(skeleton, appears, Direction.OUTWARDS, false);
 		if (!added) {
@@ -907,7 +909,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return false;
 		final boolean affected = !target.getRace().isImmuneTo(rk);
 		if (affected) {
-			final int maxSuckedOut = SpellKind.getVampirismAmount(spell.getEffectiveLevel());
+			final int maxSuckedOut = SpellKind.getDamages(SpellKind.VAMPIRISM, spell.getEffectiveLevel());
 			int actuallySuckedOut = target.getHealth();
 			if (maxSuckedOut < actuallySuckedOut)
 				actuallySuckedOut = maxSuckedOut;
@@ -1180,15 +1182,16 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			affected.addInfo(global.messages.theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(hit,
 					fireboltOrSlayingOrBreath == null), game.getColorCenter().get(textColor));
 		}
-		final int damages;
 		final int effectiveLevel = spell.getEffectiveLevel();
-		if (fireboltOrSlayingOrBreath == null)
-			damages = SpellKind.getVanillaBreathDamagae(effectiveLevel);
-		else
-			damages = SpellKind.getFireboltOrSlayingDamage(fireboltOrSlayingOrBreath, effectiveLevel);
+		final int damages = SpellKind.getDamages(
+				fireboltOrSlayingOrBreath == null ? SpellKind.DRAGON_BREATH
+						: (fireboltOrSlayingOrBreath ? SpellKind.FIREBOLT : SpellKind.DRAGON_SLAYING),
+				effectiveLevel);
 		affected.doDamages(attacker, hit, damages, false);
 		if (async)
 			igame.resolve(affected, true);
+		else
+			affected.pourInto(this);
 	}
 
 	private boolean coversBarrels(Collection<? extends CoordNDouble> cs) {

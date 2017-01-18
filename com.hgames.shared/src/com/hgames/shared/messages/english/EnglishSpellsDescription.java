@@ -13,8 +13,8 @@ import com.hgames.shared.Tags;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.ProjectileSpellKind;
 import com.hgames.shared.attack.ISpell.SpellKind;
-import com.hgames.shared.attack.force.ForceSolver;
 import com.hgames.shared.attack.LightningSolver;
+import com.hgames.shared.attack.force.ForceSolver;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -120,22 +120,14 @@ public class EnglishSpellsDescription {
 				Global.errLog(Tags.GAME, "Description of boost of " + sk
 						+ " should not be requested, as it shouldn't be player-usable");
 				break;
-			case DRAGON_BREATH: {
-				final int damage = SpellKind.getVanillaBreathDamagae(effectiveLevel);
-				final int nextDamage = SpellKind.getVanillaBreathDamagae(effectiveLevel + 1);
-				describeDamageAndDamageBoostShort(buf, spell, damage, nextDamage);
-				break;
-			}
+			case DRAGON_BREATH:
 			case FIREBOLT:
 			case DRAGON_SLAYING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case UNDEAD_SLAYING: {
 				assert sk.damageVaries();
-				final ProjectileSpellKind psk = spell.getSpellKind().toProjectileSpellKind();
-				assert psk != null;
-				final boolean firebolt = psk == ProjectileSpellKind.FIREBOLT;
-				final int damage = SpellKind.getFireboltOrSlayingDamage(firebolt, effectiveLevel);
-				final int nextDamage = SpellKind.getFireboltOrSlayingDamage(firebolt, effectiveLevel + 1);
+				final int damage = SpellKind.getDamages(sk, effectiveLevel);
+				final int nextDamage = SpellKind.getDamages(sk, effectiveLevel + 1);
 				describeDamageAndDamageBoostShort(buf, spell, damage, nextDamage);
 				break;
 			}
@@ -172,13 +164,13 @@ public class EnglishSpellsDescription {
 				buf.addColoredText("increase " + what, POSITIVE);
 				buf.addText(" from");
 				final int amount = health ? SpellKind.getHealthAmount(effectiveLevel)
-						: SpellKind.getVampirismAmount(effectiveLevel);
+						: SpellKind.getDamages(sk, effectiveLevel);
 				buf.addColoredText(String.valueOf(amount), POSITIVE);
 				buf.addText(" hit point");
 				if (1 < amount)
 					buf.addText("s");
 				final int nextAmount = health ? SpellKind.getHealthAmount(effectiveLevel + 1)
-						: SpellKind.getVampirismAmount(effectiveLevel + 1);
+						: SpellKind.getDamages(sk, effectiveLevel + 1);
 				buf.addText(" to ");
 				buf.addColoredText(String.valueOf(nextAmount), POSITIVE);
 				buf.addText(" hit point");
@@ -215,13 +207,13 @@ public class EnglishSpellsDescription {
 		buf.addColoredText("cone of burning fire", DAMAGE);
 		buf.addText(" is released, that deals ");
 		final int effectiveLevel = spell.getEffectiveLevel();
-		final int damage = SpellKind.getVanillaBreathDamagae(effectiveLevel);
+		final int damage = SpellKind.getDamages(SpellKind.DRAGON_BREATH, effectiveLevel);
 		buf.addColoredText(String.valueOf(damage), DAMAGE);
 		buf.addText(" damage");
 		if (1 < damage)
 			buf.addText("s");
 		buf.addEmptyLine();
-		final int nextDamage = SpellKind.getVanillaBreathDamagae(effectiveLevel + 1);
+		final int nextDamage = SpellKind.getDamages(SpellKind.DRAGON_BREATH, effectiveLevel + 1);
 		describeDamageBoost(buf, spell, damage, nextDamage);
 	}
 
@@ -377,15 +369,16 @@ public class EnglishSpellsDescription {
 			break;
 		}
 		buf.addEmptyLine();
-		final boolean firebolt = psk.toSlayingKind() == null;
 		final int effectiveLevel = spell.getEffectiveLevel();
-		final int damage = SpellKind.getFireboltOrSlayingDamage(firebolt, effectiveLevel);
-		final int nextDamage = SpellKind.getFireboltOrSlayingDamage(firebolt, effectiveLevel + 1);
+		final SpellKind sk = spell.getSpellKind();
+		final int damage = SpellKind.getDamages(sk, effectiveLevel);
+		final int nextDamage = SpellKind.getDamages(sk, effectiveLevel + 1);
 		describeDamageAndDamageBoost(buf, spell, damage, nextDamage);
 	}
 
 	private static void describePoison(ColoredStringList<IColor> buf, ISpell spell) {
 		final SpellKind sk = spell.getSpellKind();
+		assert sk == SpellKind.POISON;
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
@@ -399,7 +392,7 @@ public class EnglishSpellsDescription {
 			buf.addText("s");
 		buf.addText(
 				". Each turn, the target will suffer as many damages as the poison's remaining duration; for a total of ");
-		final int damage = ISpell.SpellKind.getPoisonCumulativeDamage(effectiveLevel);
+		final int damage = ISpell.SpellKind.getDamages(sk, effectiveLevel);
 		buf.addColoredText(String.valueOf(damage), DAMAGE);
 		buf.addText(" damage");
 		if (1 < damage)
@@ -418,7 +411,7 @@ public class EnglishSpellsDescription {
 		buf.addText(" spell would increase the poisoning's duration to ");
 		buf.addColoredText(String.valueOf(effectiveLevel + 1), DAMAGE);
 		buf.addText(" turns, and it would increase the total damage to ");
-		final int nextDamage = ISpell.SpellKind.getPoisonCumulativeDamage(effectiveLevel + 1);
+		final int nextDamage = ISpell.SpellKind.getDamages(sk, effectiveLevel + 1);
 		buf.addColoredText(String.valueOf(nextDamage), DAMAGE);
 		buf.addText(".");
 	}
@@ -524,7 +517,7 @@ public class EnglishSpellsDescription {
 		buf.addText(" is one the many spells of a necromancer's arsenal.");
 		buf.addText(" When cast, at most ");
 		final int effectiveLevel = spell.getEffectiveLevel();
-		final int damage = ISpell.SpellKind.getVampirismAmount(effectiveLevel);
+		final int damage = ISpell.SpellKind.getDamages(sk, effectiveLevel);
 		buf.addColoredText(String.valueOf(damage), POSITIVE);
 		buf.addText(" hit point");
 		if (1 < damage)
@@ -533,7 +526,7 @@ public class EnglishSpellsDescription {
 		buf.addEmptyLine();
 		addBoostPrelude(buf, spell);
 		buf.addText("increase the maximum amount of transferred hit points to ");
-		final int nextDamage = ISpell.SpellKind.getVampirismAmount(effectiveLevel + 1);
+		final int nextDamage = ISpell.SpellKind.getDamages(sk, effectiveLevel + 1);
 		buf.addColoredText(String.valueOf(nextDamage), POSITIVE);
 		buf.addText(".");
 	}

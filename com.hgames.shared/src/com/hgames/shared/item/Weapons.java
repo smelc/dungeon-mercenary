@@ -47,7 +47,7 @@ public class Weapons {
 	/**
 	 * Weapons that characters can wield.
 	 */
-	private static final List<IWeapon> ALL_WIELDABLE_WEAPONS;
+	public static final List<IWeapon> ALL_WIELDABLE_WEAPONS;
 
 	private static final List<IWeapon> ALL_LIGHT_WEAPONS;
 	private static final List<IWeapon> ALL_MIDDLE_WEAPONS;

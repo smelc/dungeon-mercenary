@@ -459,19 +459,51 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			return getFireboltOrSlayingDamage(true, level);
 		}
 
-		public static int getVampirismAmount(int level) {
+		public static int getDamages(SpellKind sk, int level) {
+			switch (sk) {
+			case BLOOD_LUST:
+			case FORCE:
+			case PARALYSIS:
+			case PROTECTION:
+			case QUIETUS:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+				return 0;
+			case LIGHTNING:
+				return 0;
+				// return LightningSolver.getLightningDamages(level);
+			case DRAGON_BREATH:
+				return getVanillaBreathDamagae(level);
+			case DRAGON_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case UNDEAD_SLAYING:
+				return getFireboltOrSlayingDamage(false, level);
+			case FIREBOLT:
+				return getFireboltOrSlayingDamage(true, level);
+			case HEALTH:
+				return getHealthAmount(level);
+			case POISON:
+				return getPoisonCumulativeDamage(level);
+			case VAMPIRISM:
+				return getVampirismAmount(level);
+			}
+			throw Utils.newUnmatchedISE(sk);
+		}
+
+		private static int getVampirismAmount(int level) {
 			return getFireboltOrSlayingDamage(true, level);
 		}
 
-		public static int getFireboltOrSlayingDamage(boolean firebolt, int level) {
+		private static int getFireboltOrSlayingDamage(boolean firebolt, int level) {
 			return getFireboltOrSlayingDamage(firebolt) + (3 * level * (1 + (firebolt ? 0 : 3)));
 		}
 
-		public static int getVanillaBreathDamagae(int level) {
+		private static int getVanillaBreathDamagae(int level) {
 			return getFireboltOrSlayingDamage(true, level);
 		}
 
-		public static int getPoisonCumulativeDamage(int duration) {
+		private static int getPoisonCumulativeDamage(int duration) {
 			int result = 0;
 			int i = duration;
 			while (0 < i) {

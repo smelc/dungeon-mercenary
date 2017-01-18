@@ -13,6 +13,7 @@ import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.LightningSolver;
 import com.hgames.shared.attack.SwordSpecialAttackSolver;
+import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.force.ForceSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
@@ -1128,7 +1129,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append(
 				" the adversay suffers, every turn, as many damages as the remaining duration of the poison, i.e. with this runic it'll suffer a total of ",
 				null);
-		final int damage = ISpell.SpellKind.getPoisonCumulativeDamage(level);
+		final int damage = ISpell.SpellKind.getDamages(SpellKind.POISON, level);
 		buf.appendInt(damage, DAMAGE);
 		buf.append(" damage", null);
 		if (1 < damage)
@@ -1140,7 +1141,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" would increase the duration to ", null);
 			buf.appendInt(level + 1, DAMAGE);
 			buf.append(" turns and damages to", null);
-			final int nextDamage = ISpell.SpellKind.getPoisonCumulativeDamage(level + 1);
+			final int nextDamage = ISpell.SpellKind.getDamages(SpellKind.POISON, level + 1);
 			buf.appendInt(nextDamage, DAMAGE);
 			buf.append(")", null);
 		}
