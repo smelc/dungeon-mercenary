@@ -688,7 +688,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				final ArrayList<Coord> buf = global.pool.obtainALC();
 				try {
 					/* Highlight affected area */
-					throwMode.getCoveredArea(current, buf);
+					throwMode.pourCoveredArea(current, buf);
 					final int bound = buf.size();
 					for (int i = 0; i < bound; i++)
 						extras.setMeanColorInLayer(layers.lightsUnderFow, buf.get(i), pinkc);

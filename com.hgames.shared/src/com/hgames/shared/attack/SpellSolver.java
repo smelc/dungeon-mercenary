@@ -227,7 +227,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		{
 			final int breathDistance = spell.getCastDistance(attacker);
 
-			if (breathDistance < Math.round(attackerc.distance(target)))
+			/* +1, to avoid counting caster's cell */
+			if (breathDistance + 1 < Math.floor(attackerc.distance(target)))
 				/* Too far */
 				return false;
 		}
@@ -237,6 +238,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			/* No LOS */
 			return false;
 
+		/* If this is changed, so should code in SpellCastingSolver */
 		final IAOE.BreathAOE aoe = new IAOE.BreathAOE(attackerc, target);
 		final Set<CoordNDouble> area = aoe.effect();
 
@@ -1109,30 +1111,35 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 */
 	private void handleDragonBreathAnimateHit(IAnimate caster, /* @Nullable */ DragonColor color, int level,
 			/* @Nullable */ IAnimate hit, boolean async) {
-		if (hit == null || hit == attacker || color == null)
+		if (hit == null || hit == attacker)
 			return;
-		switch (color) {
-		case GREEN:
-			final boolean affected = ContactAttackSolver.handlePoison(level, global.detailRNG, attacked,
-					/* hit proba */ 100);
-			if (affected)
-				addInfo(global.messages.hitByDragonBreath(attacked, caster, color));
-			return;
-		case BLUE:
-			@SuppressWarnings("unchecked")
-			final LightningSolver<T> lsolver = new LightningSolver<T>(game, (Level<T>) attacked.getLevel(),
-					attacker, level, attacked, LightningTrigger.DRAGON_BREATH);
-			lsolver.solve();
-			lsolver.pourInto(this);
-			return;
-		case BLACK:
-		case GOLD:
-		case RED:
-			handleFireboltOrSlayingOrVanillaBreathAnimateHit(null,
-					color == null ? IColor.Impl.WHITE : color.getColor(), hit, async);
-			return;
+		if (color == null) {
+			handleFireboltOrSlayingOrVanillaBreathAnimateHit(null, IColor.Impl.WHITE, hit, async);
+		} else {
+			switch (color) {
+			case GREEN:
+				final boolean affected = ContactAttackSolver.handlePoison(level, global.detailRNG, attacked,
+						/* hit proba */ 100);
+				if (affected)
+					addInfo(global.messages.hitByDragonBreath(attacked, caster, color));
+				return;
+			case BLUE:
+				@SuppressWarnings("unchecked")
+				final LightningSolver<T> lsolver = new LightningSolver<T>(game,
+						(Level<T>) attacked.getLevel(), attacker, level, attacked,
+						LightningTrigger.DRAGON_BREATH);
+				lsolver.solve();
+				lsolver.pourInto(this);
+				return;
+			case BLACK:
+			case GOLD:
+			case RED:
+				handleFireboltOrSlayingOrVanillaBreathAnimateHit(null,
+						color == null ? IColor.Impl.WHITE : color.getColor(), hit, async);
+				return;
+			}
+			throw Utils.newUnmatchedISE(color);
 		}
-		throw Utils.newUnmatchedISE(color);
 	}
 
 	/**
@@ -1180,7 +1187,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				? new NopAttackSolver<T, IAnimate>(igame, level, attacker) : this;
 		if (hit.isPlayer() || (l != null && Boolean.TRUE.equals(l.visibleByPlayersFOV(hit.toCoord())))) {
 			affected.addInfo(global.messages.theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(hit,
-					fireboltOrSlayingOrBreath == null), game.getColorCenter().get(textColor));
+					fireboltOrSlayingOrBreath), game.getColorCenter().get(textColor));
 		}
 		final int effectiveLevel = spell.getEffectiveLevel();
 		final int damages = SpellKind.getDamages(
@@ -1188,10 +1195,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 						: (fireboltOrSlayingOrBreath ? SpellKind.FIREBOLT : SpellKind.DRAGON_SLAYING),
 				effectiveLevel);
 		affected.doDamages(attacker, hit, damages, false);
-		if (async)
-			igame.resolve(affected, true);
-		else
+		if (async) {
 			affected.pourInto(this);
+			igame.resolve(affected, true);
+		} else
+			assert affected == this;
 	}
 
 	private boolean coversBarrels(Collection<? extends CoordNDouble> cs) {

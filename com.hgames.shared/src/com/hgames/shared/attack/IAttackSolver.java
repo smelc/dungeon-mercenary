@@ -102,6 +102,8 @@ public interface IAttackSolver<T> {
 
 	public void addInfo(IColoredString<T> info);
 
+	public void addInfos(List<? extends IColoredString<T>> others);
+
 	public void addKill(IAnimate kill);
 
 	public void addDoNotTellKill(IAnimate kill);
@@ -172,7 +174,7 @@ public interface IAttackSolver<T> {
 			if (animations == null)
 				return Collections.emptyList();
 			else
-				return Collections.unmodifiableList(animations);
+				return animations;
 		}
 
 		@Override
@@ -180,7 +182,7 @@ public interface IAttackSolver<T> {
 			if (infos == null)
 				return Collections.emptyList();
 			else
-				return Collections.unmodifiableList(infos);
+				return infos;
 		}
 
 		@Override
@@ -188,7 +190,7 @@ public interface IAttackSolver<T> {
 			if (killeds == null)
 				return Collections.emptySet();
 			else
-				return Collections.unmodifiableSet(killeds);
+				return killeds;
 		}
 
 		/**
@@ -299,7 +301,7 @@ public interface IAttackSolver<T> {
 		}
 
 		@Override
-		public void pourInto(IAttackSolver<T> receptacle) {
+		public final void pourInto(IAttackSolver<T> receptacle) {
 			for (IAnimation animation : getAnimations())
 				receptacle.addAnimation(animation);
 			for (IColoredString<T> info : getInfos())
@@ -315,48 +317,55 @@ public interface IAttackSolver<T> {
 		}
 
 		@Override
-		public void addSpatter(Spatter spatter) {
+		public final void addSpatter(Spatter spatter) {
 			if (bloodSpatter == null)
 				bloodSpatter = new ArrayList<Spatter>(1);
 			bloodSpatter.add(spatter);
 		}
 
 		@Override
-		public void addAnimation(IAnimation a) {
+		public final void addAnimation(IAnimation a) {
 			if (animations == null)
 				animations = new ArrayList<IAnimation>();
 			animations.add(a);
 		}
 
 		@Override
-		public void addInfo(IColoredString<T> info) {
+		public final void addInfo(IColoredString<T> info) {
 			if (infos == null)
 				infos = new ArrayList<IColoredString<T>>();
 			infos.add(info);
 		}
 
 		@Override
-		public void addKill(IAnimate ae) {
+		public final void addKill(IAnimate ae) {
 			if (killeds == null)
 				killeds = new HashSet<IAnimate>(1);
 			killeds.add(ae);
 		}
 
 		@Override
-		public void addDoNotTellKill(IAnimate kill) {
+		public final void addDoNotTellKill(IAnimate kill) {
 			doNotTellKill.add(kill);
 		}
 
 		@Override
-		public void addInfo(String info, T c) {
+		public final void addInfo(String info, T c) {
 			if (infos == null)
 				infos = new ArrayList<IColoredString<T>>();
 			infos.add(IColoredString.Impl.create(info, c));
 		}
 
 		@Override
-		public void addInfo(String info) {
+		public final void addInfo(String info) {
 			addInfo(info, null);
+		}
+
+		@Override
+		public final void addInfos(List<? extends IColoredString<T>> others) {
+			if (infos == null)
+				infos = new ArrayList<IColoredString<T>>(others.size());
+			infos.addAll(others);
 		}
 
 		/**

@@ -1,5 +1,7 @@
 package com.hgames.shared.item;
 
+import java.util.Set;
+
 import com.hgames.shared.Game;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
@@ -43,9 +45,22 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> ext
 	public abstract /* @Nullable */ Direction[] getAffectedDirections();
 
 	/**
+	 * @param impactPoint
+	 * @return The covered area, or {@code null} if
+	 *         {@link #getAffectedArea(Coord)} should be used.
+	 */
+	public /* @Nullable */ Set<Coord> getAffectedArea(Coord impactPoint) {
+		return null;
+	}
+
+	/**
 	 * Use to determine the default target.
 	 */
 	public abstract ThrowableOrSpellTarget getTargetKind();
+
+	public int getThrowDistance() {
+		return getThrower().getRace().getThrowDistance();
+	}
 
 	public IAnimate getThrower() {
 		return ae;

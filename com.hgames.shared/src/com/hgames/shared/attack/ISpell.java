@@ -408,8 +408,8 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 		public boolean canBeGenerated() {
 			switch (this) {
 			case BLOOD_LUST:
-			case DRAGON_BREATH:
 				return false;
+			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
 			case FIREBOLT:
 			case FORCE:

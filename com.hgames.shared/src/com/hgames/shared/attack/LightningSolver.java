@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.shared.Game;
-import com.hgames.shared.IGame;
 import com.hgames.shared.Utils;
 import com.hgames.shared.animations.IAnimation;
 import com.hgames.shared.attack.ISpell.SpellKind;

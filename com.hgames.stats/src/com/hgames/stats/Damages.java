@@ -16,10 +16,12 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.LightningSolver;
+import com.hgames.shared.attack.force.ForceSolver;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.dungeonmercenary.DMLevelGenerator;
 import com.hgames.shared.dungeonmercenary.DMMonsterGenerator;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.IWeaponDamage;
 import com.hgames.shared.item.Weapons;
@@ -39,21 +41,19 @@ public class Damages {
 	 * The time to consider when computing damages. Give 1 for damages at a
 	 * given point in time.
 	 */
-	private static final int DURATION = SpellKind.QUIETUS.getCooldown();
+	private static final int DURATION = 1; // SpellKind.QUIETUS.getCooldown();
 
 	private static final Boolean DO_SPELLS = Boolean.TRUE;
-	private static final Boolean DO_WEAPONS = Boolean.TRUE;
+	private static final Boolean DO_WEAPONS = Boolean.FALSE;
 
 	public static void main(String[] args) {
 		final List<DataFile> datas = new ArrayList<>();
 		final String folder = "damages";
 		if (DO_SPELLS) {
 			boolean doneSlaying = false;
-			boolean doneFirebolt = false;
 			for (SpellKind sk : SpellKind.values()) {
 				switch (sk) {
 				case BLOOD_LUST:
-				case FORCE:
 				case HEALTH:
 				case PARALYSIS:
 				case PROTECTION:
@@ -62,26 +62,25 @@ public class Damages {
 				case TELEPORTATION:
 					continue;
 				case DRAGON_BREATH:
-					if (doneFirebolt)
-						continue;
-					//$FALL-THROUGH$
+					/* Like firebolt */
+					continue;
 				case FIREBOLT:
-					doneFirebolt = true;
-					//$FALL-THROUGH$
+					doSpell(folder, sk, datas);
+					continue;
 				case DRAGON_SLAYING:
 				case ORC_N_GOBS_N_TROLLS_SLAYING:
 				case UNDEAD_SLAYING:
-					if (doneSlaying)
-						continue;
-					doneSlaying = true;
-					//$FALL-THROUGH$
+					if (!doneSlaying) {
+						doneSlaying = true;
+						doSpell(folder, sk, datas);
+					}
+					continue;
+				case FORCE:
 				case LIGHTNING:
 				case POISON:
 				case QUIETUS:
 				case VAMPIRISM:
-					final SpellDataProvider dprov = new SpellDataProvider(sk);
-					final DataFile d = generateData(folder, sk.name() + ".dat", dprov);
-					datas.add(d);
+					doSpell(folder, sk, datas);
 					continue;
 				}
 				throw Utils.newUnmatchedISE(sk);
@@ -178,6 +177,12 @@ public class Damages {
 		return c == 0 ? "00" : Integer.toHexString(c);
 	}
 
+	private static void doSpell(String folder, SpellKind sk, List<DataFile> datas) {
+		final SpellDataProvider dprov = new SpellDataProvider(sk);
+		final DataFile d = generateData(folder, sk.name() + ".dat", dprov);
+		datas.add(d);
+	}
+
 	private static DataFile generateData(String folder, String filename, DataProvider dprov) {
 		final StringBuilder result = new StringBuilder();
 		boolean alwaysZero = true;
@@ -258,7 +263,6 @@ public class Damages {
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
 			case FIREBOLT:
-			case FORCE:
 			case HEALTH:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case PARALYSIS:
@@ -270,6 +274,8 @@ public class Damages {
 			case UNDEAD_SLAYING:
 			case VAMPIRISM:
 				return SpellKind.getDamages(sk, level);
+			case FORCE:
+				return IRunic.Util.forceFlyingDamages(ForceSolver.getForceFlyingDistance(level));
 			case LIGHTNING:
 				final IWeaponDamage iwd = LightningSolver.getLightningDamages(level);
 				return (iwd.getMin() + iwd.getMax()) / 2;

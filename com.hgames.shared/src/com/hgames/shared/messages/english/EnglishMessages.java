@@ -2501,7 +2501,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		else if (caster == target)
 			result.append(toPossessive(getGender(target.getMonsterKind())));
 		else {
-			result.append("the");
+			result.append("the ");
 			result.append(presentMonsterKind(target.getMonsterKind()));
 		}
 		result.append(".");

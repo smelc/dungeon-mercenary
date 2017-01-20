@@ -2,6 +2,7 @@ package com.hgames.shared;
 
 import java.util.List;
 import java.util.Queue;
+import java.util.Set;
 
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
@@ -59,7 +60,7 @@ public class ThrowMode {
 			impactPoint = userCursor;
 			return;
 		default: {
-			final int throwDistance = thrower.getRace().getThrowDistance();
+			final int throwDistance = solver.getThrowDistance();
 			/* Remove thrower */
 			final Coord first = fullPath.poll();
 			assert first.equals(thrower.toCoord());
@@ -138,7 +139,7 @@ public class ThrowMode {
 			userCursor = completePath[completePath.length - 1];
 	}
 
-	public void getCoveredArea(Level<?> level, List<Coord> acc) {
+	public void pourCoveredArea(Level<?> level, List<Coord> acc) {
 		if (level == null) {
 			Global.errLog(Tags.GAME,
 					"Receiving a null level in " + getClass().getSimpleName() + "::getCoveredArea");
@@ -151,13 +152,20 @@ public class ThrowMode {
 		final IAnimate thrower = solver.getThrower();
 		addToCoveredArea(level, thrower, impactPoint, acc);
 
-		final Direction[] dirs = solver.getAffectedDirections();
+		final Set<Coord> area = solver.getAffectedArea(impactPoint);
+		if (area == null) {
+			/* Must use 'getAffectedDirections' */
+			final Direction[] dirs = solver.getAffectedDirections();
 
-		if (dirs != null) {
-			for (Direction dir : dirs) {
-				final Coord c = impactPoint.translate(dir);
-				addToCoveredArea(level, thrower, c, acc);
+			if (dirs != null) {
+				for (Direction dir : dirs) {
+					final Coord c = impactPoint.translate(dir);
+					addToCoveredArea(level, thrower, c, acc);
+				}
 			}
+		} else {
+			for (Coord c : area)
+				addToCoveredArea(level, thrower, c, acc);
 		}
 	}
 

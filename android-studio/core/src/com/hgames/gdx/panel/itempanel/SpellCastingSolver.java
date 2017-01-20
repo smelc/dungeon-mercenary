@@ -1,5 +1,8 @@
 package com.hgames.gdx.panel.itempanel;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
@@ -13,6 +16,8 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.item.ThrowableItemSolver;
 import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.technique.IAOE;
+import com.hgames.shared.technique.IAOE.CoordNDouble;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -64,6 +69,64 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, ISpell> 
 	@Override
 	public final /* @Nullable */ Direction[] getAffectedDirections() {
 		return null;
+	}
+
+	@Override
+	public Set<Coord> getAffectedArea(Coord impactPoint) {
+		switch (item.getSpellKind()) {
+		case DRAGON_BREATH: {
+			final IAOE.BreathAOE aoe = new IAOE.BreathAOE(ae.toCoord(), impactPoint);
+			final Set<CoordNDouble> area = aoe.effect();
+			final Set<Coord> result = new HashSet<Coord>(area.size());
+			for (CoordNDouble cnd : area)
+				result.add(cnd.c);
+			return result;
+		}
+		case BLOOD_LUST:
+		case DRAGON_SLAYING:
+		case FIREBOLT:
+		case FORCE:
+		case HEALTH:
+		case LIGHTNING:
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
+		case PARALYSIS:
+		case POISON:
+		case PROTECTION:
+		case QUIETUS:
+		case RAISE_SKELETON:
+		case SLOWNESS:
+		case TELEPORTATION:
+		case UNDEAD_SLAYING:
+		case VAMPIRISM:
+			return null;
+		}
+		throw Utils.newUnmatchedISE(item.getSpellKind());
+	}
+
+	@Override
+	public int getThrowDistance() {
+		switch (item.getSpellKind()) {
+		case DRAGON_BREATH:
+			return item.getCastDistance(ae);
+		case BLOOD_LUST:
+		case DRAGON_SLAYING:
+		case FIREBOLT:
+		case FORCE:
+		case HEALTH:
+		case LIGHTNING:
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
+		case PARALYSIS:
+		case POISON:
+		case PROTECTION:
+		case QUIETUS:
+		case RAISE_SKELETON:
+		case SLOWNESS:
+		case TELEPORTATION:
+		case UNDEAD_SLAYING:
+		case VAMPIRISM:
+			return ae.getRace().getThrowDistance();
+		}
+		throw Utils.newUnmatchedISE(item.getSpellKind());
 	}
 
 	@Override
