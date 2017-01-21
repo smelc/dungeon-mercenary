@@ -8,10 +8,9 @@
 	<classpathentry kind="src" path="squidlib-util/src/main/resources"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
 	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/SquidLib/junit-4.12.jar"/>
-	<classpathentry kind="lib" path="/com.hgames.gdx/gdx.jar" sourcepath="/com.hgames.gdx/gdx-sources.jar"/>
-	<classpathentry kind="lib" path="/com.hgames.gdx.desktop/gdx-backend-lwjgl.jar" sourcepath="/com.hgames.gdx.desktop/gdx-backend-lwjgl-sources.jar"/>
-	<classpathentry kind="lib" path="/com.hgames.gdx.desktop/gdx-backend-lwjgl-natives.jar"/>
-	<classpathentry kind="lib" path="/com.hgames.gdx.desktop/gdx-natives.jar"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/RegExodus"/>
+	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/gdx-1.9.4.jar"/>
+	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/gdx-platform-1.9.4.jar"/>
+	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/gdx-backend-lwjgl-1.9.4.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

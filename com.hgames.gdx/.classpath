@@ -9,7 +9,8 @@
 	</classpathentry>
 	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.shared"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/SquidLib"/>
-	<classpathentry kind="lib" path="gdx.jar" sourcepath="gdx-sources.jar"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.gdx.gamejolt"/>
+	<classpathentry exported="true" kind="lib" path="/home/churlin/PERSONNEL/hgames/gdx-1.9.4.jar"/>
+	<classpathentry kind="lib" path="/home/churlin/PERSONNEL/hgames/gdx-platform-1.9.4.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

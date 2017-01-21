@@ -49,12 +49,11 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	public GdxApplicationAdapter(PlatformDependent ipd, String[] commandLine) {
 		this.ipd = ipd;
 		this.assetManager = new HAssetManager();
-		this.assetManager.setLoader(String.class,
-				new TextFileAssetLoader(/*
-										 * the default, see
-										 * https://github.com/libgdx/libgdx/wiki
-										 * /Managing-your-assets#loading-assets
-										 */ new InternalFileHandleResolver()));
+		this.assetManager.setLoader(String.class, new TextFileAssetLoader(
+				/*
+				 * the default, see https://github.com/libgdx/libgdx/wiki
+				 * /Managing-your-assets#loading-assets
+				 */ new InternalFileHandleResolver()));
 
 		this.colorCenter = new ColorCenter(ipd.newRNG(), null);
 		this.desiredCellSize = -1;
@@ -189,8 +188,8 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 					/* Player wants fullscreen */
 					if (!Gdx.graphics.isFullscreen()) {
 						/* It's not fullscreen now, let's change that */
-						final DisplayMode dm = Gdx.graphics.getDesktopDisplayMode();
-						final boolean set = Gdx.graphics.setDisplayMode(dm.width, dm.height, true);
+						final DisplayMode dm = Gdx.graphics.getDisplayMode();
+						final boolean set = Gdx.graphics.setFullscreenMode(dm);
 						Global.infoLog(SquidTags.SCREEN,
 								set ? ("Changed display mode to fullscreen: " + dm.width + "x" + dm.height
 										+ " to honor preferences")
@@ -210,11 +209,11 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 							final int preferredHeight = Integer
 									.valueOf(properties.getProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT));
 							if (width != preferredWidth || height != preferredHeight) {
-								final DisplayMode dm = Gdx.graphics.getDesktopDisplayMode();
+								final DisplayMode dm = Gdx.graphics.getDisplayMode();
 								if (preferredWidth <= dm.width && preferredHeight <= dm.height) {
 									/* Can do it */
-									final boolean set = Gdx.graphics.setDisplayMode(preferredWidth,
-											preferredHeight, false);
+									final boolean set = Gdx.graphics.setWindowedMode(preferredWidth,
+											preferredHeight);
 									Global.infoLog(SquidTags.SCREEN,
 											(set ? ("Could not honor preferred window size (" + preferredWidth
 													+ "x" + preferredHeight + ")")

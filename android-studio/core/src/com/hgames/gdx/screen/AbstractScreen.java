@@ -89,11 +89,10 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 		case iOS:
 			return;
 		case Desktop: {
-			final DisplayMode dm = Gdx.graphics.getDesktopDisplayMode();
 			if (Gdx.graphics.isFullscreen())
-				switchToWindowedMode(dm);
+				switchToWindowedMode();
 			else
-				switchToFullScreen(dm);
+				switchToFullScreen();
 			return;
 		}
 		}
@@ -121,42 +120,30 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 
 	protected abstract AbstractScreen<T> getNextAfterResize();
 
-	/**
-	 * @param dm
-	 *            The mode now.
-	 */
-	private void switchToFullScreen(DisplayMode dm) {
-		final DisplayMode[] displayModes = Gdx.graphics.getDisplayModes();
-		if (displayModes.length == 0) {
-			Global.infoLog(SquidTags.SCREEN, "Cannot switch to fullscreen mode");
-			return;
-		}
+	private void switchToFullScreen() {
 		final IPlatformDependent ipd = getIPlatformDependent();
 		final HProperties prefs = ipd.getProperties();
 		/* Save size of windowed mode */
+		final DisplayMode dm = Gdx.graphics.getDisplayMode();
 		prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH, String.valueOf(dm.width));
 		prefs.setProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT, String.valueOf(dm.height));
 		/* Record that fullscreen is preferred */
 		prefs.setProperty(HPropertiesKeys.PREFER_FULLSCREEN, String.valueOf(true));
 		ipd.writePreferences(prefs);
-		final DisplayMode theOne = displayModes[0];
-		final boolean set = Gdx.graphics.setDisplayMode(theOne.width, theOne.height, true);
-		Global.infoLog(SquidTags.SCREEN, (set ? "Switched" : "Could not switch") + " to display mode: "
-				+ theOne.width + "x" + theOne.height + " (fullscreen)");
+		final boolean set = Gdx.graphics.setFullscreenMode(dm);
+		Global.infoLog(SquidTags.SCREEN, (set ? "Switched" : "Could not switch") + " display mode " + dm.width
+				+ "x" + dm.height + " to fullscreen");
 	}
 
-	/**
-	 * @param dm
-	 *            The mode now.
-	 */
-	private void switchToWindowedMode(DisplayMode dm) {
+	private void switchToWindowedMode() {
 		final IPlatformDependent ipd = getIPlatformDependent();
 		final HProperties prefs = ipd.getProperties();
+		final DisplayMode dm = Gdx.graphics.getDisplayMode();
 		final int width = PlatformDependent.getPreferredSize(prefs, true);
 		final int height = PlatformDependent.getPreferredSize(prefs, false);
 		final int finalw = width != -1 && width <= dm.width ? width : width / 2;
 		final int finalh = height != -1 && height <= dm.height ? height : height / 2;
-		final boolean set = Gdx.graphics.setDisplayMode(finalw, finalh, false);
+		final boolean set = Gdx.graphics.setWindowedMode(finalw, finalh);
 		if (finalw == width && finalh == height)
 			Global.infoLog(SquidTags.SCREEN, (set ? "Switched" : "Could not switch")
 					+ " to stored windowed mode: " + width + "x" + height);

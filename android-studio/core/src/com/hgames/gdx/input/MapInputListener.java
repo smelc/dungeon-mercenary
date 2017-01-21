@@ -3,23 +3,18 @@ package com.hgames.gdx.input;
 import java.util.Queue;
 
 import com.badlogic.gdx.Input.Buttons;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.gdx.GDXGame;
-import com.hgames.gdx.panel.textandchoices.YesNoPanel;
 import com.hgames.shared.Global;
-import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.ThrowMode;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.item.ThrowableItemSolver;
 import com.hgames.shared.level.Level;
 
-import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Bresenham;
