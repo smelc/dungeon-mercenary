@@ -29,6 +29,7 @@ com.hgames.gdx.html/src-gdx
 com.hgames.gdx.html/src-shared
 com.hgames.gdx.html/src-squidlib
 com.hgames.gdx.html/src-squidlib-util
+lwjgl*.jar
 photos/*
 gdx-*.jar
 brogue-*.pdf
