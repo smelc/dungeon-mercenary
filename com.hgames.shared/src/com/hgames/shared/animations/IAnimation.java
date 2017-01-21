@@ -144,6 +144,18 @@ public interface IAnimation {
 
 		public static final float DEFAULT_NINE_CIRCLE_DURATION = 0.12f;
 
+		public static IAnimation create(Level<?> level, IAnimation first, IAnimation second,
+				boolean filterWalls) {
+			final List<IAnimation> list = new ArrayList<IAnimation>(2);
+			if (first != null)
+				/* Defense */
+				list.add(first);
+			if (second != null)
+				/* Defense */
+				list.add(second);
+			return create(level, list, filterWalls);
+		}
+
 		/**
 		 * @param level
 		 * @param animations

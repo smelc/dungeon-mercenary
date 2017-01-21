@@ -864,7 +864,9 @@ public final class GDXGame extends Game<Color> {
 		{
 			mapGroup = new Group();
 
-			final Coord mpl = getMapPixelsBottomLeft();
+			final Level<?> currentLevel = getCurrentLevel();
+			final Coord mpl = currentLevel == null ? null
+					: sizeManager.getMapPixelsBottomLeft(currentLevel.width, currentLevel.height);
 			final int mx, my;
 			if (mpl == null) {
 				Global.errLog(SquidTags.LAYOUT,

@@ -172,7 +172,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final IColor c = SpellKind.SLOWNESS.getIColor();
 			final IColor opaquec = IColor.Impl.setAlpha(c, 255);
 			final IAnimate affected = genericSolveOffensiveBeamSpell(BeamSpellKind.SLOWNESS, c,
-					TemporaryEffectKind.SLOWNESS);
+					TemporaryEffectKind.SLOWNESS, true);
 			if (affected == null)
 				return false;
 			if (affected.isPlayer())
@@ -881,7 +881,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	protected boolean solveQuietus() {
 		final RunicKind rk = RunicKind.QUIETUS;
 		final BeamSpellKind bsk = BeamSpellKind.QUIETUS;
-		final IAnimate target = genericSolveOffensiveBeamSpell(bsk, rk.getColor(), null);
+		final IAnimate target = genericSolveOffensiveBeamSpell(bsk, rk.getColor(), null, true);
 		final boolean player = attacker.isPlayer();
 		if (target == null && !attacker.isPlayer())
 			return false;
@@ -906,7 +906,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	protected boolean solveVampirism() {
 		final RunicKind rk = RunicKind.VAMPIRISM;
 		final BeamSpellKind bsk = BeamSpellKind.VAMPIRISM;
-		final IAnimate target = genericSolveOffensiveBeamSpell(bsk, rk.getColor(), null);
+		final IColor color = rk.getColor();
+		final IAnimate target = genericSolveOffensiveBeamSpell(bsk, color, null, false);
 		if (target == null)
 			return false;
 		final boolean affected = !target.getRace().isImmuneTo(rk);
@@ -919,6 +920,24 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			target.setHealth(target.getHealth() - actuallySuckedOut);
 			if (target.isDead())
 				addKill(target);
+			final int ah = attacker.getHealth();
+			final int afh = attacker.getFullHealth();
+			final Coord start = attacker.toCoord();
+			final Coord end = target.toCoord();
+			final IAnimation returnAnim;
+			if (ah < afh) {
+				final int gained = Math.min(afh - ah, actuallySuckedOut);
+				returnAnim = buildTintOrBeamAnimation(end, color, start);
+				final int newh = ah + gained;
+				assert newh <= afh;
+				attacker.setHealth(newh);
+				game.getAnimationsPerformer()
+						.enqueueStatusPanelAnimation(new HealthPotionAnimation(target, ah, newh));
+			} else
+				returnAnim = null;
+			final IAnimation goAnim = buildTintOrBeamAnimation(start, color, end);
+			addAnimation(returnAnim == null ? goAnim
+					: IAnimation.Sequence.create(attacker.getLevel(), goAnim, returnAnim, true));
 		}
 		addInfo(global.messages.theFooIsAffectedOrNotByTheBeamFiredBy(target, bsk, attacker, affected));
 		return true;
@@ -1025,7 +1044,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	/** @return Whether the spell was cast. */
 	protected boolean genericSolveOffensiveBeamRunicSpell(BeamSpellKind bsk, RunicKind rk,
 			TemporaryEffectKind tek) {
-		final IAnimate target = genericSolveOffensiveBeamSpell(bsk, rk.getColor(), tek);
+		final IAnimate target = genericSolveOffensiveBeamSpell(bsk, rk.getColor(), tek, true);
 		if (target == null)
 			/* Because a player can cast a spell on a useless cell */
 			return attacker.isPlayer();
@@ -1063,7 +1082,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 *         enemy is null.
 	 */
 	protected/* @Nullable */IAnimate genericSolveOffensiveBeamSpell(BeamSpellKind bek, IColor color,
-			/* @Nullable */ TemporaryEffectKind tek) {
+			/* @Nullable */ TemporaryEffectKind tek, boolean addAnimation) {
 		final boolean player = attacker.isPlayer();
 		final Coord tcoord = player ? target
 				: getTargetChooser().chooseTargetForOffensiveSpell(bek.toRunicKind(), -1,
@@ -1214,6 +1233,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	private void addTintOrBeamAnimation(Coord start, IColor color, Coord end) {
+		addAnimation(buildTintOrBeamAnimation(start, color, end));
+	}
+
+	private IAnimation buildTintOrBeamAnimation(Coord start, IColor color, Coord end) {
 		final IAnimation animation;
 		if (start.equals(end))
 			animation = new IAnimation.Tint(level, -1, end, color, false);
@@ -1222,7 +1245,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final Coord shiftedStart = start.translate(Direction.toGoTo(start, end));
 			animation = new IAnimation.Beam(level, -1, shiftedStart, end, true, color, true);
 		}
-		addAnimation(animation);
+		return animation;
 	}
 
 	private /* @Nullable */ BarrelKind getBarrelKind(IMapCell sge) {

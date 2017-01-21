@@ -1405,9 +1405,12 @@ public class EnglishMessages extends MessagesSkeleton {
 			break;
 		}
 		result.append(" beam ");
-		if (caster.isPlayer())
-			result.append(" fired by the other player");
-		else
+		if (caster.isPlayer()) {
+			if (hitIsPlayer && caster != hit)
+				result.append(" fired by the other player");
+			else
+				result.append(" you fired");
+		} else
 			result.append(" fired by the " + presentMonsterKind(caster.getMonsterKind()));
 		result.append(".");
 		return result.toString();

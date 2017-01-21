@@ -690,11 +690,14 @@ public abstract class Game<T> extends SkeletalGame<T> {
 					/* Highlight affected area */
 					throwMode.pourCoveredArea(current, buf);
 					final int bound = buf.size();
-					for (int i = 0; i < bound; i++)
-						extras.setMeanColorInLayer(layers.lightsUnderFow, buf.get(i), pinkc);
+					for (int i = 0; i < bound; i++) {
+						final Coord c = buf.get(i);
+						extras.setMeanColorInLayer(layers.lightsUnderFow, c, pinkc);
+					}
 					for (Coord orangeCoord : throwMode.orangePath) {
-						if (!buf.contains(orangeCoord) && !orangeCoord.equals(throwMode.impactPoint))
+						if (!buf.contains(orangeCoord) && !orangeCoord.equals(throwMode.impactPoint)) {
 							extras.setMeanColorInLayer(layers.lightsUnderFow, orangeCoord, orangec);
+						}
 					}
 					// Yes complicated. No way around that my friend.
 					if (throwMode.impactPoint != null && !buf.contains(throwMode.impactPoint)
@@ -986,14 +989,6 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		final int height = width == 0 ? 0 : rawMap[0].length;
 		return new Level.LevelInput<T>(global, colorCenter, buildFreshLayers(width, height),
 				buildFreshColorArray(width, height), instructions);
-	}
-
-	protected /* @Nullable */ Coord getMapPixelsBottomLeft() {
-		final Level<T> current = getCurrentLevel();
-		if (current == null)
-			return null;
-		else
-			return sizeManager.getMapPixelsBottomLeft(current.width, current.height);
 	}
 
 	/**

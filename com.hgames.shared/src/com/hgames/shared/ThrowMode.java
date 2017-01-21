@@ -150,7 +150,8 @@ public class ThrowMode {
 			return;
 
 		final IAnimate thrower = solver.getThrower();
-		addToCoveredArea(level, thrower, impactPoint, acc);
+		/* false coz impact point is always shown anyway */
+		addToCoveredArea(level, thrower, impactPoint, true, acc);
 
 		final Set<Coord> area = solver.getAffectedArea(impactPoint);
 		if (area == null) {
@@ -160,21 +161,23 @@ public class ThrowMode {
 			if (dirs != null) {
 				for (Direction dir : dirs) {
 					final Coord c = impactPoint.translate(dir);
-					addToCoveredArea(level, thrower, c, acc);
+					addToCoveredArea(level, thrower, c, true, acc);
 				}
 			}
 		} else {
 			for (Coord c : area)
-				addToCoveredArea(level, thrower, c, acc);
+				/* 'false', because this is an area of effect spell */
+				addToCoveredArea(level, thrower, c, false, acc);
 		}
 	}
 
-	private void addToCoveredArea(final Level<?> level, IAnimate thrower, Coord c, List<Coord> acc) {
+	private void addToCoveredArea(final Level<?> level, IAnimate thrower, Coord c, boolean checkAffect,
+			List<Coord> acc) {
 		if (c.equals(userCursor))
 			return;
 		if (!DungeonUtility.inLevel(level.grid.map, c))
 			return;
-		if (!solver.mayAffect(level.grid.map[c.x][c.y]))
+		if (checkAffect && !solver.mayAffect(level.grid.map[c.x][c.y]))
 			return;
 		if (!LevelUtils.hasLOS(level, thrower, c))
 			return;
