@@ -413,6 +413,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String ally() {
+		return "ally";
+	}
+
+	@Override
 	public String quit() {
 		return "Quit";
 	}

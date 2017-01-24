@@ -53,7 +53,6 @@ import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.panel.IStatusPanel;
-import com.hgames.shared.team.Team;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
@@ -484,6 +483,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	/** A shared buffer */
 	private final IColoredString<Color> toDisplay = IColoredString.Impl.create();
+	private final IColoredString<Color> effects = IColoredString.Impl.create();
 
 	private void putHealthBar(Batch batch, IAnimate ae, float x, float y, float width) {
 		final HColorCenter<Color> hcc = game.getColorCenter();
@@ -504,32 +504,9 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final IMessages msgs = game.getGlobal().messages;
 		if (ae.isPlayer())
 			toDisplay.append(msgs.health(), white);
-		else {
+		else
 			toDisplay.append(msgs.presentMonsterKind(ae.getMonsterKind()), white);
-			final boolean anyEffect = shouldDisplayMonsterEffect(ae);
-			if (anyEffect) {
-				toDisplay.append(" (", white);
-				boolean some = false;
-				if (ae.getTeam() == Team.NEUTRAL) {
-					toDisplay.append(msgs.neutral(), hcc.getNeutral());
-					some = true;
-				}
-				final Attributes attrs = ae.getAttributes();
-				if (attrs != null) {
-					for (TemporaryEffectKind tek : TemporaryEffectKind.values()) {
-						final int level = attrs.getLevel(tek);
-						if (0 < level) {
-							if (some)
-								toDisplay.append(" ", null);
-							else
-								some = true;
-							toDisplay.append(msgs.presentEffectKind(tek, true), hcc.get(tek.toColor(level)));
-						}
-					}
-				}
-				toDisplay.append(")", white);
-			}
-		}
+		addEffects(ae);
 
 		final int aeh = Math.max(0, ae.getHealth());
 		final int aefh = Math.max(0, ae.getFullHealth());
@@ -567,6 +544,44 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		/* The default */
 		putBar(batch, x, y, fg, bg, aeh, aefh, toDisplay, width);
+	}
+
+	private void addEffects(IAnimate ae) {
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		effects.clear();
+
+		final Color white = hcc.getWhite();
+		final IMessages msgs = game.getMessages();
+
+		switch (ae.getTeam()) {
+		case MONSTERS:
+		case PLAYER:
+			break;
+		case NEUTRAL:
+			effects.append(msgs.neutral(), hcc.getNeutral());
+			break;
+		case PLAYER_ALLIES:
+			effects.append(msgs.ally(), hcc.getWhite());
+			break;
+		}
+
+		final Attributes attrs = ae.getAttributes();
+		if (attrs != null) {
+			for (TemporaryEffectKind tek : TemporaryEffectKind.values()) {
+				final int level = attrs.getLevel(tek);
+				if (0 < level) {
+					if (!effects.isEmpty())
+						effects.append(" ", null);
+					effects.append(msgs.presentEffectKind(tek, true), hcc.get(tek.toColor(level)));
+				}
+			}
+		}
+
+		if (!effects.isEmpty()) {
+			toDisplay.append(" (", white);
+			toDisplay.append(effects);
+			toDisplay.append(")", white);
+		}
 	}
 
 	private void animateHealthOrLifePotion(Batch batch, float x, float y, float width, Color fg, Color bg,
@@ -684,19 +699,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			}
 		}
 		return null;
-	}
-
-	private static boolean shouldDisplayMonsterEffect(IAnimate ae) {
-		if (ae.getTeam() == Team.NEUTRAL)
-			return true;
-		final Attributes attrs = ae.getAttributes();
-		if (attrs == null)
-			return false;
-		for (TemporaryEffectKind tek : TemporaryEffectKind.values()) {
-			if (0 < attrs.getLevel(tek))
-				return true;
-		}
-		return false;
 	}
 
 	private float getBarRectangleHeight() {

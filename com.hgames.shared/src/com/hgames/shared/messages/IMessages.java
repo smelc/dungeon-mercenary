@@ -145,6 +145,8 @@ public interface IMessages {
 
 	public String neutral();
 
+	public String ally();
+
 	/** @return The text for the "Quit" button */
 	public String quit();
 
