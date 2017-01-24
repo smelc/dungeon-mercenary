@@ -1,5 +1,6 @@
-eclipse.preferences.version=1
+#Mon Jan 23 15:17:35 CET 2017
 jarsExcludedFromWebInfLib=
+warSrcDir=webapp
 lastWarOutDir=/home/churlin/PERSONNEL/hgames/com.hgames.gdx.html/war
-warSrcDir=war/
+eclipse.preferences.version=1
 warSrcDirIsOutput=false

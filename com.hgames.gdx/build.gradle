@@ -1,0 +1,17 @@
+apply plugin: "java"
+apply plugin: "eclipse"
+
+sourceCompatibility = 1.7
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+
+sourceSets.main.java.srcDirs = [ "src/" ]
+
+eclipse.project {
+    name = "com.hgames.gdx"
+}
+
+dependencies {
+	compile "com.badlogicgames.gdx:gdx:$gdxVersion"
+	compile project(":com.hgames.gdx.gamejolt")
+	compile project(":com.hgames.shared")
+}

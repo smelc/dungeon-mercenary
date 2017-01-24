@@ -64,7 +64,7 @@ public class HtmlLauncher extends GwtApplication {
 	}
 
 	@Override
-	public ApplicationListener getApplicationListener() {
+	public ApplicationListener createApplicationListener() {
 		final PlatformDependent ipd = new HtmlPlatformDependent("dm");
 		setLoadingListener(new LoadingListener() {
 			@Override
@@ -216,7 +216,7 @@ public class HtmlLauncher extends GwtApplication {
 
 	private static class HtmlProperties implements HProperties {
 
-		private final Map<String, String> backup = new HashMap<>();
+		private final Map<String, String> backup = new HashMap<String, String>();
 
 		@Override
 		public boolean canBeSaved() {
