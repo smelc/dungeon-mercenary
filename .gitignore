@@ -24,6 +24,7 @@ com.hgames.gdx/build/
 com.hgames.gdx.desktop/hs_err_pid*
 com.hgames.gdx.desktop/dm*.jar
 com.hgames.gdx.desktop/jar-in-jar-loader.zip
+com.hgames.gdx.desktop/build/
 
 com.hgames.gdx.html/pack/
 com.hgames.gdx.html/html/
