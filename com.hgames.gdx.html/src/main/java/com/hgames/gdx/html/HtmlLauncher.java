@@ -1,4 +1,4 @@
-package com.hgames.gdx.html.client;
+package com.hgames.gdx.html;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -119,7 +119,7 @@ public class HtmlLauncher extends GwtApplication {
 	}-*/;
 
 	native void setupResizeHook() /*-{
-		var htmlLauncher_onWindowResize = $entry(@com.hgames.gdx.html.client.HtmlLauncher::handleResize());
+		var htmlLauncher_onWindowResize = $entry(@com.hgames.gdx.html.HtmlLauncher::handleResize());
 		$wnd.addEventListener('resize', htmlLauncher_onWindowResize, false);
 	}-*/;
 
