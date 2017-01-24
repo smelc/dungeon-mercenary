@@ -1,2 +1,0 @@
-include ':shared', ':squidlib-util', ':squidlib-gdx'
-include 'desktop', 'android', 'ios', 'html', 'core'
