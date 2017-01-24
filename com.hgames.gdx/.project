@@ -20,13 +20,6 @@
 		<nature>org.eclipse.jdt.core.javanature</nature>
 		<nature>org.eclipse.buildship.core.gradleprojectnature</nature>
 	</natures>
-	<linkedResources>
-		<link>
-			<name>src</name>
-			<type>2</type>
-			<location>/home/churlin/PERSONNEL/hgames/android-studio/core/src</location>
-		</link>
-	</linkedResources>
 	<filteredResources>
 		<filter>
 			<id>1485184491168</id>
