@@ -1,0 +1,25 @@
+include 'com.hgames.gdx.desktop'
+project(':com.hgames.gdx.desktop').projectDir = new File('../com.hgames.gdx.desktop')
+
+/* include 'android' */
+
+include 'com.hgames.gdx.html'
+project(':com.hgames.gdx.html').projectDir = new File('../com.hgames.gdx.html')
+
+include 'com.hgames.gdx'
+project(':com.hgames.gdx').projectDir = new File('../com.hgames.gdx')
+
+include 'com.hgames.shared'
+project(':com.hgames.shared').projectDir = new File('../com.hgames.shared')
+
+include 'com.hgames.lib'
+project(':com.hgames.lib').projectDir = new File('../com.hgames.lib')
+
+include 'com.hgames.gdx.gamejolt'
+project(':com.hgames.gdx.gamejolt').projectDir = new File('../com.hgames.gdx.gamejolt')
+
+include 'SquidLib'
+project(':SquidLib').projectDir = new File('../SquidLib')
+
+include 'RegExodus'
+project(':RegExodus').projectDir = new File('../RegExodus')
