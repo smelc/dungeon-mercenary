@@ -1,7 +1,7 @@
 apply plugin: "java"
 apply plugin: "jetty"
 
-sourceSets.main.java.srcDirs = [ "src/" ]
+sourceCompatibility = 1.6
 
 gwt {
     gwtVersion='2.8.0' // Should match the gwt version used for building the gwt backend
@@ -61,11 +61,3 @@ task addSource << {
 
 tasks.compileGwt.dependsOn(addSource)
 tasks.draftCompileGwt.dependsOn(addSource)
-
-sourceCompatibility = 1.6
-sourceSets.main.java.srcDirs = [ "src/" ]
-
-
-eclipse.project {
-    name = "com.hgames.gdx.html"
-}
