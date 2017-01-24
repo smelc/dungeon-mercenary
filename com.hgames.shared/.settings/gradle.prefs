@@ -1,0 +1,12 @@
+{
+  "1.0": {
+    "project_path": ":com.hgames.shared",
+    "project_dir": "/home/churlin/PERSONNEL/hgames/com.hgames.shared",
+    "connection_project_dir": "/home/churlin/PERSONNEL/hgames/gradle",
+    "connection_gradle_user_home": null,
+    "connection_gradle_distribution": "GRADLE_DISTRIBUTION(WRAPPER)",
+    "connection_java_home": null,
+    "connection_jvm_arguments": "",
+    "connection_arguments": ""
+  }
+}
