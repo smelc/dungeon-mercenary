@@ -21,15 +21,16 @@ public class Guarding {
 
 	final static int GUARDING_DISTANCE = 4;
 
-	static void tryGuarding(MonsterTurnEvent<?> mte, AI mas) {
+	/** @return Whether frustration reached its limit */
+	static boolean tryGuarding(MonsterTurnEvent<?> mte, AI mas) {
 		final boolean increaseFrustration = tryGuarding0(mte, mas);
 		if (increaseFrustration) {
 			mas.incFrustation(false);
-			if (mas.tooMuchFrustrated(false))
-				/* Stop guarding */
-				mas.setWandering(null);
-		} else
+			return mas.tooMuchFrustrated(false);
+		} else {
 			mas.resetFrustration(false);
+			return false;
+		}
 	}
 
 	static /* @Nullable */Coord chooseFreshGuardingTarget(MonsterTurnEvent<?> mte, Level<?> level) {
@@ -109,7 +110,7 @@ public class Guarding {
 			 * 'hunted' is closer to the guarded thing than me, let's hunt him!
 			 */
 			mas.setHunting(hunted, false);
-			final boolean frustrated = Hunting.tryHunting0(mte, mas, false);
+			final boolean frustrated = Hunting.huntTarget(mte, mas, false);
 			return !frustrated;
 		}
 	}

@@ -30,7 +30,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public final class MonsterTargetChooser {
+public final class MonsterSpellTargetChooser {
 
 	/**
 	 * /!\ If a field is added, complete {@code SpellSolver#getTargetChooser()}.
@@ -46,7 +46,7 @@ public final class MonsterTargetChooser {
 	protected IAnimate target;
 	protected ISpell spell;
 
-	public MonsterTargetChooser() {
+	public MonsterSpellTargetChooser() {
 		/* Nothing to do */
 	}
 

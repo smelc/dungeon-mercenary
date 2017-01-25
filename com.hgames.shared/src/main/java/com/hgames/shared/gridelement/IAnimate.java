@@ -250,7 +250,11 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 		protected Team team;
 
-		protected final AI ais;
+		/**
+		 * Used even for players. We record the (presumed) target of a player in
+		 * there, so that allies of players can use it.
+		 */
+		protected final AI ai;
 		protected final /* @Nullable */Attributes attrs;
 
 		protected/* @Nullable */IGroup group;
@@ -267,7 +271,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		 * @param health
 		 *            The element's starting (and maximum) health.
 		 */
-		public Impl(IRace race, /* @Nullable */ String name, MKind mkind, int health, Team team, AI ais,
+		public Impl(IRace race, /* @Nullable */ String name, MKind mkind, int health, Team team, AI ai,
 				/* @Nullable */ Attributes attrs) {
 			this.race = race;
 			this.name = name;
@@ -277,8 +281,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 			this.health = health;
 			this.fullHealth = health;
 			this.team = team;
-			assert ais != null;
-			this.ais = ais;
+			assert ai != null;
+			this.ai = ai;
 			this.attrs = attrs == null ? Attributes.newEmpty(mkind) : attrs;
 		}
 
@@ -453,7 +457,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 
 		@Override
 		public AI getAI() {
-			return ais;
+			return ai;
 		}
 
 		@Override
@@ -528,9 +532,9 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 			result.append(fullHealth);
 			result.append("]");
 			result.append(" at depth " + (level == null ? "?" : level.depth) + " ");
-			result.append(ais.toString());
+			result.append(ai.toString());
 			result.append(" ");
-			final List<Coord> path = ais.getPath();
+			final List<Coord> path = ai.getPath();
 			if (path != null)
 				result.append(" " + path.toString() + " ");
 			result.append(Integer.toHexString(hashCode()));

@@ -266,6 +266,11 @@ public interface IAttackSolver<T> {
 						woundedAI.setHunting(attackerAE,
 								/* change state? */
 								sleeping || wounded.getRace().getIntelligence() != Intelligence.SMART);
+					if (attackerAE.isPlayer() && wounded.getTeam() != Team.NEUTRAL) {
+						/* So that allies of players can use this information */
+						final AI ai = attackerAE.getAI();
+						ai.setHunting(wounded, true);
+					}
 					break;
 				case BOMB:
 				case BARREL:

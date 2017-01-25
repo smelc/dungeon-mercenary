@@ -86,7 +86,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	/** The spell to cast */
 	protected final ISpell spell;
 
-	private MonsterTargetChooser targetChooser;
+	private MonsterSpellTargetChooser targetChooser;
 
 	protected boolean wasCast = false;
 
@@ -1270,7 +1270,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return 3;
 	}
 
-	private MonsterTargetChooser getTargetChooser() {
+	private MonsterSpellTargetChooser getTargetChooser() {
 		if (targetChooser == null) {
 			targetChooser = global.pool.obtainTargetChooser();
 			targetChooser.attacker = attacker;

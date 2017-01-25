@@ -242,7 +242,7 @@ public class AI implements Serializable {
 	 */
 	public void setHunting(IAnimate hunted, boolean changeState) {
 		if (hunted.getTeam() == Team.NEUTRAL) {
-			Global.errLog(Tags.AI, "A neutral monster shouldn't chosen as a hunting target. Recovering");
+			Global.errLog(Tags.AI, "A neutral monster be shouldn't chosen as a hunting target. Recovering");
 			return;
 		}
 		if (changeState)

@@ -6,10 +6,11 @@ import java.util.HashSet;
 import java.util.PriorityQueue;
 
 import com.hgames.shared.Utils.CoordAndDistance;
-import com.hgames.shared.attack.MonsterTargetChooser;
+import com.hgames.shared.attack.MonsterSpellTargetChooser;
 import com.hgames.shared.color.IColor.MutableIColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.shared.scheduling.MonsterTurnEvent.TargetAndDistance;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.Team;
 
@@ -21,6 +22,8 @@ import squidpony.squidmath.Coord;
 public interface HPool {
 
 	public CoordAndDistance obtainCnD();
+
+	public TargetAndDistance obtainTnD();
 
 	public ArrayList<Coord> obtainALC();
 
@@ -38,11 +41,13 @@ public interface HPool {
 
 	public Scheduler.Bucket obtainSchedulerBucket();
 
-	public MonsterTargetChooser obtainTargetChooser();
+	public MonsterSpellTargetChooser obtainTargetChooser();
 
 	public MutableIColor obtainMColor();
 
 	public void freeCnD(CoordAndDistance o);
+
+	public void freeTnD(TargetAndDistance o);
 
 	public void freeALC(ArrayList<Coord> o);
 
@@ -60,7 +65,7 @@ public interface HPool {
 
 	public void freeSchedulerBucket(Scheduler.Bucket o);
 
-	public void freeTargetChooser(MonsterTargetChooser o);
+	public void freeTargetChooser(MonsterSpellTargetChooser o);
 
 	public void freeMColor(MutableIColor c);
 

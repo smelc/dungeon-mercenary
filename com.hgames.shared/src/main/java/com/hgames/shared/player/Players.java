@@ -38,7 +38,7 @@ public class Players {
 	 */
 	public static IAnimate createPlayer(IRace race, String name, int x, int y, Team team, int depth) {
 		final IAnimate result = new IAnimate.Impl(race, name, MKind.PLAYER, INITIAL_PLAYER_HEALTH, team,
-				new AI(/* doesn't matter */ AIState.SLEEPING), null);
+				new AI(AIState.WANDERING), null);
 		result.setXY(x, y);
 		/*
 		 * Being created at depth > 1 and debug is ON. I'.e. I'm testing stuff.

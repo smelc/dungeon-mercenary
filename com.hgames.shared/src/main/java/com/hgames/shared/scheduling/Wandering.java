@@ -44,18 +44,30 @@ final class Wandering {
 		final AI mas = monster.getAI();
 		mas.setWandering(path);
 
-		tryWander(mte, level);
+		tryWander(mte, level, true);
 	}
 
-	static void tryWander(MonsterTurnEvent<?> mte, Level<?> level) {
+	/** @return true if frustration peaked and nothing was done about it */
+	static boolean tryWander(MonsterTurnEvent<?> mte, Level<?> level,
+			boolean wanderAnywhereIfTooMuchFrustrated) {
 		final AI mas = mte.getMonster().getAI();
 		final boolean increaseFrustation = mte.followPath(level, mas, false);
 		if (increaseFrustation) {
 			mas.incFrustation(false);
-			if (mas.tooMuchFrustrated(false))
-				mas.setWandering(null);
-		} else
+			final boolean tooMuchFrustrated = mas.tooMuchFrustrated(false);
+			if (tooMuchFrustrated) {
+				if (wanderAnywhereIfTooMuchFrustrated) {
+					mas.setWandering(null);
+					/* Because solution was resolved */
+					return false;
+				} else
+					return true;
+			} else
+				return false;
+		} else {
 			mas.resetFrustration(false);
+			return false;
+		}
 	}
 
 	protected static /* @Nullable */Coord chooseWanderingTarget(MonsterTurnEvent<?> mte) {

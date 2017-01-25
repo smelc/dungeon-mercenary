@@ -33,7 +33,15 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 
+/**
+ * Methods implementing hunting of monsters.
+ * 
+ * @author smelC
+ */
 public class Hunting {
+
+	/** Do not access directly, use {@link Hunting#getTadQueue()} */
+	static private PriorityQueue<TargetAndDistance> tadQueue;
 
 	static void startHunting(MonsterTurnEvent<?> mte, Level<?> level, AI mas, IAnimate target) {
 		mas.setHunting(target, true);
@@ -41,7 +49,7 @@ public class Hunting {
 	}
 
 	static void tryHunting(MonsterTurnEvent<?> mte, AI mas) {
-		final boolean increaseFrustration = tryHunting0(mte, mas, false);
+		final boolean increaseFrustration = huntTarget(mte, mas, false);
 		if (increaseFrustration) {
 			mas.incFrustation(false);
 			if (mas.tooMuchFrustrated(false))
@@ -72,7 +80,7 @@ public class Hunting {
 	}
 
 	/** @return Whether frustration must be increased. */
-	static <T> boolean tryHunting0(MonsterTurnEvent<T> mte, AI mas, boolean changeStateIfFailing) {
+	static <T> boolean huntTarget(MonsterTurnEvent<T> mte, AI mas, boolean changeStateIfFailing) {
 		final IAnimate monster = mte.getMonster();
 		final Level<?> level = monster.getLevel();
 		if (level == null) {
@@ -295,8 +303,7 @@ public class Hunting {
 		final ISpell teleportation = monster.getAttributes().getSpell(SpellKind.TELEPORTATION);
 		final boolean canTeleportAway = teleportation != null && teleportation.isReady();
 		if (canTeleportAway) {
-			final ISpellSolver<T> iss = new SpellSolver<T>(mte.game, monster, hunted, teleportation,
-					null);
+			final ISpellSolver<T> iss = new SpellSolver<T>(mte.game, monster, hunted, teleportation, null);
 			iss.solve();
 			if (iss.wasCast()) {
 				mte.castTeleportation();
@@ -311,46 +318,68 @@ public class Hunting {
 	private static /* @Nullable */IAnimate chooseFreshHuntingTarget0(MonsterTurnEvent<?> mte,
 			Level<?> level) {
 		final IAnimate monster = mte.getMonster();
-		if (monster.getTeam() != Team.MONSTERS)
+		if (monster.getTeam() != Team.MONSTERS) {
 			Global.errLog(Tags.AI, "This AI code should only apply to monsters. Found: " + monster.getTeam());
+			return null;
+		}
 		final Coord start = monster.toCoord();
 		final IAnimate gtarget = getHuntingTargetFromGroup(monster.getGroup());
 		if (gtarget != null)
 			/* Take target from group */
 			return gtarget;
-		final boolean iFly = monster.isFlying();
 		final Intelligence intel = monster.getRace().getIntelligence();
 		final List<IAnimate> players = mte.game.getPlayers(true);
-		switch (intel) {
-		case DUMB: {
-			if (players.isEmpty())
-				return null;
-			final IAnimate target = mte.game.getGlobal().detailRNG.getRandomElement(players);
-			if (!iFly && onMapCellKind(target, IMapCell.MapCellKind.CHASM))
-				/* Do not start hunting a flying target, as I don't fly */
-				return null;
-			else
-				return target;
-		}
-		case NORMAL:
-		case SMART: {
-			final PriorityQueue<TargetAndDistance> queue = new PriorityQueue<TargetAndDistance>(1,
-					TargetAndDistance.COMP);
-			final int nbp = players.size();
-			for (int i = 0; i < nbp; i++) {
-				final IAnimate player = players.get(i);
-				if (player.isDead())
-					continue;
-				if (!iFly && onMapCellKind(player, IMapCell.MapCellKind.CHASM))
-					/* Do not start hunting a flying target, as I don't fly */
-					continue;
-				queue.add(new TargetAndDistance(player, start.distance(player.toCoord())));
+		switch (players.size()) {
+		case 0:
+			return null;
+		case 1:
+			/* Avoid allocating */
+			final IAnimate only = players.get(0);
+			return isValidTarget(monster, only) ? only : null;
+		default:
+			switch (intel) {
+			case DUMB: {
+				final IAnimate some = mte.game.getGlobal().detailRNG.getRandomElement(players);
+				return isValidTarget(monster, some) ? some : null;
 			}
-			final TargetAndDistance td = queue.isEmpty() ? null : queue.poll();
-			return td == null ? null : td.target;
+			case NORMAL:
+			case SMART: {
+				final PriorityQueue<TargetAndDistance> queue = getTadQueue();
+				final int nbp = players.size();
+				final HPool pool = mte.game.getGlobal().pool;
+				for (int i = 0; i < nbp; i++) {
+					final IAnimate player = players.get(i);
+					if (!isValidTarget(monster, player))
+						continue;
+					final TargetAndDistance tnd = pool.obtainTnD();
+					tnd.target = player;
+					tnd.distance = start.distance(player.toCoord());
+					queue.add(tnd);
+				}
+				final TargetAndDistance td = queue.isEmpty() ? null : queue.poll();
+				if (td == null) {
+					return null;
+				} else {
+					final IAnimate result = td.target;
+					pool.freeTnD(td);
+					while (!queue.isEmpty())
+						pool.freeTnD(queue.poll());
+					return result;
+				}
+			}
+			}
+			throw Utils.newUnmatchedISE(intel);
 		}
-		}
-		throw Utils.newUnmatchedISE(intel);
+	}
+
+	static boolean isValidTarget(IAnimate attacker, IAnimate target) {
+		if (target == null || target.isDead())
+			return false;
+		final boolean iFly = attacker.getMonsterKind().isFlying();
+		if (!iFly && onMapCellKind(target, IMapCell.MapCellKind.CHASM))
+			/* Do not start hunting a flying target, as I don't fly */
+			return false;
+		return true;
 	}
 
 	private static /* @Nullable */ IAnimate getHuntingTargetFromGroup(/* @Nullable */ IGroup g) {
@@ -378,6 +407,14 @@ public class Hunting {
 			}
 		}
 		return null;
+	}
+
+	private static PriorityQueue<TargetAndDistance> getTadQueue() {
+		if (tadQueue == null)
+			tadQueue = new PriorityQueue<TargetAndDistance>(1, TargetAndDistance.COMP);
+		else
+			tadQueue.clear();
+		return tadQueue;
 	}
 
 }

@@ -10,11 +10,12 @@ import com.badlogic.gdx.utils.Pool;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils.CoordAndDistance;
-import com.hgames.shared.attack.MonsterTargetChooser;
+import com.hgames.shared.attack.MonsterSpellTargetChooser;
 import com.hgames.shared.color.IColor.MutableIColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.pool.HPool;
+import com.hgames.shared.scheduling.MonsterTurnEvent.TargetAndDistance;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.Team;
 
@@ -29,8 +30,17 @@ public class HPoolImpl implements HPool {
 		@Override
 		protected CoordAndDistance newObject() {
 			if (Global.DEBUG)
-				Global.infoLog(Tags.MEMORY, "Allocating a CoordAndDistance");
+				Global.infoLog(Tags.MEMORY, "Allocating a " + CoordAndDistance.class.getSimpleName());
 			return new CoordAndDistance(null, 0);
+		}
+	};
+
+	private final Pool<TargetAndDistance> tadPool = new Pool<TargetAndDistance>() {
+		@Override
+		protected TargetAndDistance newObject() {
+			if (Global.DEBUG)
+				Global.infoLog(Tags.MEMORY, "Allocating a " + TargetAndDistance.class.getSimpleName());
+			return new TargetAndDistance(null, 0);
 		}
 	};
 
@@ -59,12 +69,12 @@ public class HPoolImpl implements HPool {
 		}
 	};
 
-	private final Pool<MonsterTargetChooser> targetChooserPool = new Pool<MonsterTargetChooser>() {
+	private final Pool<MonsterSpellTargetChooser> targetChooserPool = new Pool<MonsterSpellTargetChooser>() {
 		@Override
-		protected MonsterTargetChooser newObject() {
+		protected MonsterSpellTargetChooser newObject() {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.MEMORY, "Allocating a TargetChooser");
-			return new MonsterTargetChooser();
+			return new MonsterSpellTargetChooser();
 		}
 	};
 
@@ -80,6 +90,11 @@ public class HPoolImpl implements HPool {
 	@Override
 	public CoordAndDistance obtainCnD() {
 		return cadPool.obtain();
+	}
+
+	@Override
+	public TargetAndDistance obtainTnD() {
+		return tadPool.obtain();
 	}
 
 	@Override
@@ -139,7 +154,7 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
-	public MonsterTargetChooser obtainTargetChooser() {
+	public MonsterSpellTargetChooser obtainTargetChooser() {
 		return targetChooserPool.obtain();
 	}
 
@@ -155,6 +170,13 @@ public class HPoolImpl implements HPool {
 		o.c = null;
 		o.distance = 0;
 		cadPool.free(o);
+	}
+
+	@Override
+	public void freeTnD(TargetAndDistance o) {
+		o.target = null;
+		o.distance = 0;
+		tadPool.free(o);
 	}
 
 	@Override
@@ -200,7 +222,7 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
-	public void freeTargetChooser(MonsterTargetChooser o) {
+	public void freeTargetChooser(MonsterSpellTargetChooser o) {
 		o.clear();
 		targetChooserPool.free(o);
 	}

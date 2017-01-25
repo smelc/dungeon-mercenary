@@ -137,6 +137,9 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		case PLAYER:
 			assert false;
 			break;
+		case PLAYER_ALLIES:
+			Allies.run(this);
+			return;
 		case MONSTERS:
 			break;
 		case NEUTRAL:
@@ -169,10 +172,14 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 				IAnimate hunted = mas.getHunted();
 				if (hunted == null)
 					hunted = Hunting.chooseFreshHuntingTarget(this, level);
-				if (hunted == null)
+				if (hunted == null) {
 					/* Continue guarding */
-					Guarding.tryGuarding(this, mas);
-				else {
+					final boolean tooMuchFrustrated = Guarding.tryGuarding(this, mas);
+					if (tooMuchFrustrated) {
+						/* Stop guarding */
+						mas.setWandering(null);
+					}
+				} else {
 					if (!Guarding.tryHuntingWhenGuarding(this, hunted))
 						/* Looks like I should guard after all */
 						Guarding.tryGuarding(this, mas);
@@ -205,7 +212,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 						 */
 						Wandering.startWander(this, level);
 					else
-						Wandering.tryWander(this, level);
+						Wandering.tryWander(this, level, true);
 				} else {
 					/* Monster starts guarding g */
 					/* Let's reach 'g' first */
@@ -464,18 +471,18 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		}
 	}
 
-	/**
-	 * @param level
-	 *            The level to which {@code c} belongs.
-	 * @param c
-	 *            Some coordinate, that may be unwalkable (stair).
-	 * @param deepWater
-	 *            Whether deep water is acceptable
-	 * @return A coordinate adjacent to {@code c}, that can be walked on, and
-	 *         from which it is possible to move to {@code c}. The closest to
-	 *         the monster is being returned.
-	 */
-	/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean deepWater) {
+			/**
+			 * @param level
+			 *            The level to which {@code c} belongs.
+			 * @param c
+			 *            Some coordinate, that may be unwalkable (stair).
+			 * @param deepWater
+			 *            Whether deep water is acceptable
+			 * @return A coordinate adjacent to {@code c}, that can be walked
+			 *         on, and from which it is possible to move to {@code c}.
+			 *         The closest to the monster is being returned.
+			 */
+			/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean deepWater) {
 		for (Direction d : Direction.OUTWARDS) {
 			try {
 				switch (game.tryMove(animate, d, null, true)) {
@@ -707,9 +714,13 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		return 8;
 	}
 
-	static class TargetAndDistance {
-		final IAnimate target;
-		final double distance;
+	/**
+	 * @author smelC
+	 */
+	public static class TargetAndDistance {
+
+		public /* @Nullable */ IAnimate target;
+		public double distance;
 
 		static final Comparator<TargetAndDistance> COMP = new Comparator<TargetAndDistance>() {
 			@Override
@@ -718,7 +729,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 			}
 		};
 
-		TargetAndDistance(IAnimate target, double distance) {
+		public TargetAndDistance(/* @Nullable */ IAnimate target, double distance) {
 			this.target = target;
 			this.distance = distance;
 		}
