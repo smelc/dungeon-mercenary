@@ -1,4 +1,4 @@
-package com.hgames.shared.scheduling;
+package com.hgames.shared.ai;
 
 import java.util.Collection;
 import java.util.List;
@@ -19,10 +19,10 @@ import squidpony.squidmath.RNG;
 
 public class Guarding {
 
-	final static int GUARDING_DISTANCE = 4;
+	public final static int GUARDING_DISTANCE = 4;
 
 	/** @return Whether frustration reached its limit */
-	static boolean tryGuarding(MonsterTurnEvent<?> mte, AI mas) {
+	static <T> boolean tryGuarding(AIForAll<T> mte, AI mas) {
 		final boolean increaseFrustration = tryGuarding0(mte, mas);
 		if (increaseFrustration) {
 			mas.incFrustation(false);
@@ -33,8 +33,8 @@ public class Guarding {
 		}
 	}
 
-	static /* @Nullable */Coord chooseFreshGuardingTarget(MonsterTurnEvent<?> mte, Level<?> level) {
-		final IAnimate monster = mte.getMonster();
+	static <T> /* @Nullable */Coord chooseFreshGuardingTarget(AIForAll<T> mte, Level<?> level) {
+		final IAnimate monster = mte.getAnimate();
 		if (monster.getRace().getIntelligence() == Intelligence.DUMB)
 			/* Dumb monsters never guard anything */
 			return null;
@@ -74,8 +74,8 @@ public class Guarding {
 	}
 
 	/** @return Whether something was done */
-	static boolean tryHuntingWhenGuarding(MonsterTurnEvent<?> mte, IAnimate hunted) {
-		final IAnimate monster = mte.getMonster();
+	static <T> boolean tryHuntingWhenGuarding(AIForAll<T> mte, IAnimate hunted) {
+		final IAnimate monster = mte.getAnimate();
 		/* Should I hunt or should I guard ? */
 		if (monster.getLevel() != hunted.getLevel())
 			/* I should guard, since target is not in my level */
@@ -91,7 +91,7 @@ public class Guarding {
 			 * I'm closer to the guarded thing than my target, the guarded thing
 			 * is safe.
 			 */
-			if (mte.attackAtDistance(mte.game.getStableRNG(), hunted))
+			if (mte.attackAtDistance(mte.getGame().getStableRNG(), hunted))
 				/* I'm a spell caster, or range attacker; and I could attack */
 				return true;
 			else {
@@ -118,7 +118,7 @@ public class Guarding {
 	/**
 	 * @return Whether frustration should be increased
 	 */
-	private static boolean tryGuarding0(MonsterTurnEvent<?> mte, AI mas) {
+	private static <T> boolean tryGuarding0(AIForAll<T> mte, AI mas) {
 		assert mas.getGuarded() != null;
 		Coord peek = mas.peekPath();
 		if (peek == null || peek.isAdjacent(mas.getGuarded()))
@@ -129,11 +129,11 @@ public class Guarding {
 			mte.doRandomMove();
 			return true;
 		}
-		return mte.followPath(mte.getMonster().getLevel(), mas, false);
+		return mte.followPath(mte.getAnimate().getLevel(), mas, false);
 	}
 
-	private static/* @Nullable */Collection<Coord> findGuardingPath(MonsterTurnEvent<?> mte, AI mas) {
-		final Level<?> l = mte.getMonster().getLevel();
+	private static <T> /* @Nullable */Collection<Coord> findGuardingPath(AIForAll<T> mte, AI mas) {
+		final Level<?> l = mte.getAnimate().getLevel();
 		assert l != null;
 
 		final RNG stable = mte.game.getStableRNG();

@@ -1,4 +1,4 @@
-package com.hgames.shared.scheduling;
+package com.hgames.shared.ai;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,11 +16,14 @@ import com.hgames.shared.team.Team;
 import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 
-final class Wandering {
+/**
+ * @author smelC
+ */
+public final class Wandering {
 
-	static void startWander(MonsterTurnEvent<?> mte, Level<?> level) {
+	public static <T> void startWander(AIForAll<T> mte, Level<?> level) {
 		/* Take target from group, if any */
-		Coord target = getWanderingTarget(mte.getMonster().getGroup());
+		Coord target = getWanderingTarget(mte.getAnimate().getGroup());
 		if (target == null)
 			target = chooseWanderingTarget(mte);
 		if (target == null)
@@ -28,10 +31,10 @@ final class Wandering {
 		startWander(mte, level, target);
 	}
 
-	static void startWander(MonsterTurnEvent<?> mte, Level<?> level, /* @Nullable */Coord target) {
+	static <T> void startWander(AIForAll<?> mte, Level<?> level, /* @Nullable */Coord target) {
 		if (target == null)
 			return;
-		final IAnimate monster = mte.getMonster();
+		final IAnimate monster = mte.getAnimate();
 		final Queue<Coord> path = mte.getAStarSearch(level).path(monster.getX(), monster.getY(), target.x,
 				target.y);
 		if (Global.DEBUG && path != null && !monster.isFlying())
@@ -48,10 +51,9 @@ final class Wandering {
 	}
 
 	/** @return true if frustration peaked and nothing was done about it */
-	static boolean tryWander(MonsterTurnEvent<?> mte, Level<?> level,
-			boolean wanderAnywhereIfTooMuchFrustrated) {
-		final AI mas = mte.getMonster().getAI();
-		final boolean increaseFrustation = mte.followPath(level, mas, false);
+	static <T> boolean tryWander(AIForAll<T> ai, Level<?> level, boolean wanderAnywhereIfTooMuchFrustrated) {
+		final AI mas = ai.animate.getAI();
+		final boolean increaseFrustation = ai.followPath(level, mas, false);
 		if (increaseFrustation) {
 			mas.incFrustation(false);
 			final boolean tooMuchFrustrated = mas.tooMuchFrustrated(false);
@@ -70,8 +72,8 @@ final class Wandering {
 		}
 	}
 
-	protected static /* @Nullable */Coord chooseWanderingTarget(MonsterTurnEvent<?> mte) {
-		final IAnimate monster = mte.getMonster();
+	protected static /* @Nullable */Coord chooseWanderingTarget(AIForAll<?> mte) {
+		final IAnimate monster = mte.getAnimate();
 		final Level<?> current = monster.getLevel();
 		if (current == null)
 			/* Weird */
@@ -85,7 +87,7 @@ final class Wandering {
 		final Zone zone = ai.getZone();
 		final Team team = monster.getTeam();
 		int frustration = 0;
-		final Global global = mte.game.getGlobal();
+		final Global global = mte.getGame().getGlobal();
 		final boolean waterborn = monster.getMonsterKind().isWaterborn();
 		final List<Coord> possibleCells;
 		if (zone == null) {

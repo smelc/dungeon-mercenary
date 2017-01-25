@@ -1,4 +1,4 @@
-package com.hgames.shared.scheduling;
+package com.hgames.shared.ai;
 
 import static com.hgames.shared.level.LevelUtils.hasLOS;
 import static com.hgames.shared.level.LevelUtils.neighborTo;
@@ -11,11 +11,13 @@ import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Set;
 
+import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.Utils.CoordAndDistance;
+import com.hgames.shared.ai.MonstersAI.TargetAndDistance;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.ISpellSolver;
@@ -26,7 +28,6 @@ import com.hgames.shared.group.IGroup;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.monster.AI;
 import com.hgames.shared.pool.HPool;
-import com.hgames.shared.scheduling.MonsterTurnEvent.TargetAndDistance;
 import com.hgames.shared.team.Team;
 
 import squidpony.squidgrid.Direction;
@@ -43,12 +44,12 @@ public class Hunting {
 	/** Do not access directly, use {@link Hunting#getTadQueue()} */
 	static private PriorityQueue<TargetAndDistance> tadQueue;
 
-	static void startHunting(MonsterTurnEvent<?> mte, Level<?> level, AI mas, IAnimate target) {
+	public static <T> void startHunting(AIForAll<T> mte, Level<?> level, AI mas, IAnimate target) {
 		mas.setHunting(target, true);
 		tryHunting(mte, mas);
 	}
 
-	static void tryHunting(MonsterTurnEvent<?> mte, AI mas) {
+	static <T> void tryHunting(AIForAll<T> mte, AI mas) {
 		final boolean increaseFrustration = huntTarget(mte, mas, false);
 		if (increaseFrustration) {
 			mas.incFrustation(false);
@@ -59,7 +60,7 @@ public class Hunting {
 
 		final IAnimate hunted = mas.getHunted();
 		if (hunted != null) {
-			final IAnimate monster = mte.getMonster();
+			final IAnimate monster = mte.getAnimate();
 			final Level<?> mine = monster.getLevel();
 			final Level<?> other = hunted.getLevel();
 			if (mine == other) {
@@ -80,8 +81,8 @@ public class Hunting {
 	}
 
 	/** @return Whether frustration must be increased. */
-	static <T> boolean huntTarget(MonsterTurnEvent<T> mte, AI mas, boolean changeStateIfFailing) {
-		final IAnimate monster = mte.getMonster();
+	static <T> boolean huntTarget(AIForAll<T> mte, AI mas, boolean changeStateIfFailing) {
+		final IAnimate monster = mte.getAnimate();
 		final Level<?> level = monster.getLevel();
 		if (level == null) {
 			Global.errLog(Tags.AI, "Unexpecteds state in " + Hunting.class.getSimpleName()
@@ -178,7 +179,7 @@ public class Hunting {
 				if (teleport(mte, hunted))
 					return false;
 
-				final List<Coord> tentative = MonsterTurnEvent.findFleePath(pool, monster, target);
+				final List<Coord> tentative = AIForAll.findFleePath(pool, monster, target);
 				if (tentative == null || tentative.isEmpty()) {
 					/* Try to recover */
 					final Direction dir = mte.findFleeDirection(hunted);
@@ -213,7 +214,7 @@ public class Hunting {
 				if (teleport(mte, hunted))
 					return false;
 
-				path = MonsterTurnEvent.findFleePath(pool, monster, target);
+				path = AIForAll.findFleePath(pool, monster, target);
 			} else {
 				/*
 				 * Too far or at distance but could not attack, or a contact
@@ -233,12 +234,12 @@ public class Hunting {
 		return mte.goToOrHit(path.get(0), true);
 	}
 
-	static /* @Nullable */IAnimate chooseFreshHuntingTarget(MonsterTurnEvent<?> mte, Level<?> level) {
+	public static <T> /* @Nullable */IAnimate chooseFreshHuntingTarget(AIForAll<T> mte, Level<?> level) {
 		final IAnimate chosen = chooseFreshHuntingTarget0(mte, level);
 		if (chosen == null)
 			return null;
 		else {
-			final IAnimate monster = mte.getMonster();
+			final IAnimate monster = mte.getAnimate();
 			if (monster.getAttributes().isTelepathic())
 				return chosen;
 			if (hasLOS(level, monster, chosen.toCoord()))
@@ -247,7 +248,7 @@ public class Hunting {
 		}
 	}
 
-	private static List<Coord> handleFlyingHuntedTargetWhileImNot(MonsterTurnEvent<?> mte, IAnimate hunted) {
+	private static <T> List<Coord> handleFlyingHuntedTargetWhileImNot(AIForAll<T> mte, IAnimate hunted) {
 		/*
 		 * Let's try to find a walkable cell, that is the closest to the target;
 		 * and go there
@@ -258,7 +259,7 @@ public class Hunting {
 		final ArrayList<Coord> disc = pool.obtainALC();
 		final PriorityQueue<CoordAndDistance> queue = pool.obtainPQCAD();
 		try {
-			final IAnimate monster = mte.getMonster();
+			final IAnimate monster = mte.getAnimate();
 			DungeonUtility.circle(monster.getX(), monster.getY(), 4, disc);
 			final int bound = disc.size();
 			for (int i = 0; i < bound; i++) {
@@ -295,10 +296,10 @@ public class Hunting {
 		}
 	}
 
-	private static <T> boolean teleport(MonsterTurnEvent<T> mte, IAnimate hunted) {
+	private static <T> boolean teleport(AIForAll<T> mte, IAnimate hunted) {
 		if (hunted == null)
 			return false;
-		final IAnimate monster = mte.getMonster();
+		final IAnimate monster = mte.getAnimate();
 		/* Try teleporting away if possible */
 		final ISpell teleportation = monster.getAttributes().getSpell(SpellKind.TELEPORTATION);
 		final boolean canTeleportAway = teleportation != null && teleportation.isReady();
@@ -315,9 +316,8 @@ public class Hunting {
 			return false;
 	}
 
-	private static /* @Nullable */IAnimate chooseFreshHuntingTarget0(MonsterTurnEvent<?> mte,
-			Level<?> level) {
-		final IAnimate monster = mte.getMonster();
+	private static <T> /* @Nullable */IAnimate chooseFreshHuntingTarget0(AIForAll<T> mte, Level<?> level) {
+		final IAnimate monster = mte.getAnimate();
 		if (monster.getTeam() != Team.MONSTERS) {
 			Global.errLog(Tags.AI, "This AI code should only apply to monsters. Found: " + monster.getTeam());
 			return null;
@@ -328,7 +328,8 @@ public class Hunting {
 			/* Take target from group */
 			return gtarget;
 		final Intelligence intel = monster.getRace().getIntelligence();
-		final List<IAnimate> players = mte.game.getPlayers(true);
+		final Game<?> game = mte.getGame();
+		final List<IAnimate> players = game.getPlayers(true);
 		switch (players.size()) {
 		case 0:
 			return null;
@@ -339,14 +340,14 @@ public class Hunting {
 		default:
 			switch (intel) {
 			case DUMB: {
-				final IAnimate some = mte.game.getGlobal().detailRNG.getRandomElement(players);
+				final IAnimate some = game.getGlobal().detailRNG.getRandomElement(players);
 				return isValidTarget(monster, some) ? some : null;
 			}
 			case NORMAL:
 			case SMART: {
 				final PriorityQueue<TargetAndDistance> queue = getTadQueue();
 				final int nbp = players.size();
-				final HPool pool = mte.game.getGlobal().pool;
+				final HPool pool = game.getGlobal().pool;
 				for (int i = 0; i < nbp; i++) {
 					final IAnimate player = players.get(i);
 					if (!isValidTarget(monster, player))

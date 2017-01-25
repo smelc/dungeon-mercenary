@@ -15,7 +15,7 @@ import com.hgames.shared.color.IColor.MutableIColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.pool.HPool;
-import com.hgames.shared.scheduling.MonsterTurnEvent.TargetAndDistance;
+import com.hgames.shared.ai.MonstersAI.TargetAndDistance;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.Team;
 
