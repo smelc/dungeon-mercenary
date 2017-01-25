@@ -11,13 +11,13 @@ import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Set;
 
+import com.hgames.lib.collection.queue.DoublePriorityCell;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.Utils.CoordAndDistance;
-import com.hgames.shared.ai.MonstersAI.TargetAndDistance;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.ISpellSolver;
@@ -41,8 +41,7 @@ import squidpony.squidmath.Coord;
  */
 public class Hunting {
 
-	/** Do not access directly, use {@link Hunting#getTadQueue()} */
-	static private PriorityQueue<TargetAndDistance> tadQueue;
+	private static final DoublePriorityCell<IAnimate> PCELL = DoublePriorityCell.createEmpty();
 
 	public static <T> void startHunting(AIForAll<T> mte, Level<?> level, AI mas, IAnimate target) {
 		mas.setHunting(target, true);
@@ -330,47 +329,24 @@ public class Hunting {
 		final Intelligence intel = monster.getRace().getIntelligence();
 		final Game<?> game = mte.getGame();
 		final List<IAnimate> players = game.getPlayers(true);
-		switch (players.size()) {
-		case 0:
-			return null;
-		case 1:
-			/* Avoid allocating */
-			final IAnimate only = players.get(0);
-			return isValidTarget(monster, only) ? only : null;
-		default:
-			switch (intel) {
-			case DUMB: {
-				final IAnimate some = game.getGlobal().detailRNG.getRandomElement(players);
-				return isValidTarget(monster, some) ? some : null;
-			}
-			case NORMAL:
-			case SMART: {
-				final PriorityQueue<TargetAndDistance> queue = getTadQueue();
-				final int nbp = players.size();
-				final HPool pool = game.getGlobal().pool;
-				for (int i = 0; i < nbp; i++) {
-					final IAnimate player = players.get(i);
-					if (!isValidTarget(monster, player))
-						continue;
-					final TargetAndDistance tnd = pool.obtainTnD();
-					tnd.target = player;
-					tnd.distance = start.distance(player.toCoord());
-					queue.add(tnd);
-				}
-				final TargetAndDistance td = queue.isEmpty() ? null : queue.poll();
-				if (td == null) {
-					return null;
-				} else {
-					final IAnimate result = td.target;
-					pool.freeTnD(td);
-					while (!queue.isEmpty())
-						pool.freeTnD(queue.poll());
-					return result;
-				}
-			}
-			}
-			throw Utils.newUnmatchedISE(intel);
+		switch (intel) {
+		case DUMB: {
+			final IAnimate some = game.getGlobal().detailRNG.getRandomElement(players);
+			return isValidTarget(monster, some) ? some : null;
 		}
+		case NORMAL:
+		case SMART: {
+			PCELL.clear();
+			final int nbp = players.size();
+			for (int i = 0; i < nbp; i++) {
+				final IAnimate player = players.get(i);
+				if (isValidTarget(monster, player))
+					PCELL.union(player, start.distance(player.toCoord()));
+			}
+			return PCELL.get();
+		}
+		}
+		throw Utils.newUnmatchedISE(intel);
 	}
 
 	static boolean isValidTarget(IAnimate attacker, IAnimate target) {
@@ -408,14 +384,6 @@ public class Hunting {
 			}
 		}
 		return null;
-	}
-
-	private static PriorityQueue<TargetAndDistance> getTadQueue() {
-		if (tadQueue == null)
-			tadQueue = new PriorityQueue<TargetAndDistance>(1, TargetAndDistance.COMP);
-		else
-			tadQueue.clear();
-		return tadQueue;
 	}
 
 }
