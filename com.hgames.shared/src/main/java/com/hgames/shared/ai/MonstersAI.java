@@ -1,6 +1,5 @@
 package com.hgames.shared.ai;
 
-import java.util.Comparator;
 import java.util.List;
 
 import com.hgames.shared.Global;
@@ -131,27 +130,6 @@ public final class MonstersAI<T> extends AIForAll<T> {
 	@Override
 	public String toString() {
 		return "Turn of " + animate;
-	}
-
-	/**
-	 * @author smelC
-	 */
-	public static class TargetAndDistance {
-
-		public /* @Nullable */ IAnimate target;
-		public double distance;
-
-		static final Comparator<TargetAndDistance> COMP = new Comparator<TargetAndDistance>() {
-			@Override
-			public int compare(TargetAndDistance o1, TargetAndDistance o2) {
-				return Double.compare(o1.distance, o2.distance);
-			}
-		};
-
-		public TargetAndDistance(/* @Nullable */ IAnimate target, double distance) {
-			this.target = target;
-			this.distance = distance;
-		}
 	}
 
 }

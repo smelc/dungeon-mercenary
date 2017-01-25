@@ -6,7 +6,6 @@ import java.util.HashSet;
 import java.util.PriorityQueue;
 
 import com.hgames.shared.Utils.CoordAndDistance;
-import com.hgames.shared.ai.MonstersAI.TargetAndDistance;
 import com.hgames.shared.attack.MonsterSpellTargetChooser;
 import com.hgames.shared.color.IColor.MutableIColor;
 import com.hgames.shared.gridelement.IAnimate;
@@ -22,8 +21,6 @@ import squidpony.squidmath.Coord;
 public interface HPool {
 
 	public CoordAndDistance obtainCnD();
-
-	public TargetAndDistance obtainTnD();
 
 	public ArrayList<Coord> obtainALC();
 
@@ -46,8 +43,6 @@ public interface HPool {
 	public MutableIColor obtainMColor();
 
 	public void freeCnD(CoordAndDistance o);
-
-	public void freeTnD(TargetAndDistance o);
 
 	public void freeALC(ArrayList<Coord> o);
 

@@ -3,7 +3,6 @@ package com.hgames.shared.attack;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.PriorityQueue;
-import java.util.Set;
 
 import com.hgames.lib.collection.Union;
 import com.hgames.shared.Game;

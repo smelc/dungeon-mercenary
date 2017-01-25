@@ -39,6 +39,7 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 		switch (team) {
 		case NEUTRAL:
 		case MONSTERS:
+		case PLAYER_ALLIES:
 			return;
 		case PLAYER:
 			openedByPlayer |= true;

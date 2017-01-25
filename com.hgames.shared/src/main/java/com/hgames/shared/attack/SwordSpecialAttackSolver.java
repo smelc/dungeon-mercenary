@@ -2,7 +2,6 @@ package com.hgames.shared.attack;
 
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
-import com.hgames.shared.IGame;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimate;

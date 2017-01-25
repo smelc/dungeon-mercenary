@@ -15,7 +15,6 @@ import com.hgames.shared.color.IColor.MutableIColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.shared.pool.HPool;
-import com.hgames.shared.ai.MonstersAI.TargetAndDistance;
 import com.hgames.shared.scheduling.Scheduler;
 import com.hgames.shared.team.Team;
 
@@ -32,15 +31,6 @@ public class HPoolImpl implements HPool {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.MEMORY, "Allocating a " + CoordAndDistance.class.getSimpleName());
 			return new CoordAndDistance(null, 0);
-		}
-	};
-
-	private final Pool<TargetAndDistance> tadPool = new Pool<TargetAndDistance>() {
-		@Override
-		protected TargetAndDistance newObject() {
-			if (Global.DEBUG)
-				Global.infoLog(Tags.MEMORY, "Allocating a " + TargetAndDistance.class.getSimpleName());
-			return new TargetAndDistance(null, 0);
 		}
 	};
 
@@ -90,11 +80,6 @@ public class HPoolImpl implements HPool {
 	@Override
 	public CoordAndDistance obtainCnD() {
 		return cadPool.obtain();
-	}
-
-	@Override
-	public TargetAndDistance obtainTnD() {
-		return tadPool.obtain();
 	}
 
 	@Override
@@ -170,13 +155,6 @@ public class HPoolImpl implements HPool {
 		o.c = null;
 		o.distance = 0;
 		cadPool.free(o);
-	}
-
-	@Override
-	public void freeTnD(TargetAndDistance o) {
-		o.target = null;
-		o.distance = 0;
-		tadPool.free(o);
 	}
 
 	@Override
