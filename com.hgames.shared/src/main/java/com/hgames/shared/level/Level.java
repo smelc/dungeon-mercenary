@@ -13,6 +13,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
+import com.hgames.lib.collection.Union;
+import com.hgames.lib.collection.Unions;
 import com.hgames.shared.Game;
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
@@ -1314,7 +1316,7 @@ public final class Level<T> implements Serializable {
 	 *         {@code team}.
 	 */
 	/* This method is optimized, because it is called quite often */
-	public Set<Coord> getEnemiesOrAlliesOf(/* @Nullable */ HPool pool, Team team, boolean enemiesOrAllies,
+	public Union<Coord> getEnemiesOrAlliesOf(/* @Nullable */ HPool pool, Team team, boolean enemiesOrAllies,
 			boolean considerItselfAsAlly) {
 		final EnumSet<Team> toInclude = pool == null ? EnumSet.noneOf(Team.class) : pool.obtainST();
 		try {
@@ -1327,26 +1329,32 @@ public final class Level<T> implements Serializable {
 
 			switch (toInclude.size()) {
 			case 0:
-				return Collections.emptySet();
+				return Unions.getEmpty();
 			case 1: {
-				/* No Set allocation, yummy */
+				/* Less allocations, yummy */
 				for (Team avail : teamToCoords.keySet()) {
 					if (toInclude.contains(avail))
-						return teamToCoords.get(avail);
+						return Unions.ofOne(teamToCoords.get(avail));
 				}
 				Global.errLog(Tags.GAME,
-						"Unexpected state in " + getClass().getSimpleName() + "::getEnemiesOf");
+						"Unexpected state in " + getClass().getSimpleName() + "::getEnemiesOrAlliesOf");
 				assert false;
-				return Collections.emptySet();
+				return Unions.getEmpty();
 			}
 			default: {
-				/* :-( */
-				final Set<Coord> result = new HashSet<Coord>();
+				/* Lazily allocated */
+				List<Set<Coord>> sets = null;
 				for (Team avail : teamToCoords.keySet()) {
-					if (toInclude.contains(avail))
-						result.addAll(teamToCoords.get(avail));
+					if (toInclude.contains(avail)) {
+						final HashSet<Coord> set = teamToCoords.get(avail);
+						if (set != null && !set.isEmpty()) {
+							if (sets == null)
+								sets = new ArrayList<Set<Coord>>(2);
+							sets.add(set);
+						}
+					}
 				}
-				return result;
+				return sets == null ? Unions.<Coord> getEmpty() : Unions.ofLists(sets);
 			}
 			}
 		} finally {
@@ -1355,11 +1363,11 @@ public final class Level<T> implements Serializable {
 		}
 	}
 
-	public Set<Coord> getEnemiesOf(/* @Nullable */ HPool pool, Team t) {
+	public Union<Coord> getEnemiesOf(/* @Nullable */ HPool pool, Team t) {
 		return getEnemiesOrAlliesOf(pool, t, true, /* Irrelevant */ false);
 	}
 
-	public Set<Coord> getAlliesOf(/* @Nullable */ HPool pool, Team t, boolean considerItselfAsAlly) {
+	public Union<Coord> getAlliesOf(/* @Nullable */ HPool pool, Team t, boolean considerItselfAsAlly) {
 		return getEnemiesOrAlliesOf(pool, t, false, considerItselfAsAlly);
 	}
 

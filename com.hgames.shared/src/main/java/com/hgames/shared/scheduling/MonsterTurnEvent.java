@@ -5,8 +5,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
+import com.hgames.lib.collection.Unions;
 import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
 import com.hgames.shared.Game;
@@ -387,13 +387,11 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		final DijkstraMap dijkstraMap = getDijkstraMap(animate, level);
 		final Team team = animate.getTeam();
 		final HPool pool = game.getGlobal().pool;
-		final Set<Coord> enemies = level.getEnemiesOf(pool, team);
-		final Set<Coord> allies = level.getAlliesOf(pool, team, true);
 		final HashSet<Coord> impassable = pool.obtainSC();
 		final HashSet<Coord> onlyPassable = pool.obtainSC();
 		try {
-			impassable.addAll(enemies);
-			onlyPassable.addAll(allies);
+			Unions.pourInto(level.getEnemiesOf(pool, team), impassable);
+			Unions.pourInto(level.getAlliesOf(pool, team, true), onlyPassable);
 			final DijkstraMap.Measurement save = dijkstraMap.measurement;
 			if (measurement != null)
 				dijkstraMap.measurement = measurement;
@@ -409,7 +407,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 			if (debug)
 				begin = System.currentTimeMillis();
 			final List<Coord> path = dijkstraMap.findPathLarge(1, length == null ? 16 : length, impassable,
-					allies, animate.toCoord(), target);
+					onlyPassable, animate.toCoord(), target);
 			if (debug) {
 				long duration = System.currentTimeMillis() - begin;
 				if (10 < duration)
@@ -431,14 +429,18 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 			return null;
 		final DijkstraMap dijkstraMap = getDijkstraMap(animate, level);
 		final Team team = animate.getTeam();
-		final Set<Coord> enemies = level.getEnemiesOf(pool, team);
-		final Set<Coord> allies = level.getAlliesOf(pool, team, true);
-		final Set<Coord> impassable = new HashSet<Coord>(enemies.size() + allies.size());
-		impassable.addAll(enemies);
-		impassable.addAll(allies);
-		final List<Coord> path = dijkstraMap.findFleePathLarge(1, 8, 1.2, impassable, allies,
-				animate.toCoord(), fearSource);
-		return path;
+		final HashSet<Coord> impassable = pool.obtainSC();
+		final HashSet<Coord> onlyPassable = pool.obtainSC();
+		try {
+			Unions.pourInto(level.getEnemiesOf(pool, team), impassable);
+			Unions.pourInto(level.getAlliesOf(pool, team, true), onlyPassable);
+			final List<Coord> path = dijkstraMap.findFleePathLarge(1, 8, 1.2, impassable, onlyPassable,
+					animate.toCoord(), fearSource);
+			return path;
+		} finally {
+			pool.freeSC(impassable);
+			pool.freeSC(onlyPassable);
+		}
 	}
 
 	List<Coord> findAttackPath(Level<?> level, Coord target, int preferredRange,
@@ -447,18 +449,17 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 		final Team team = animate.getTeam();
 		assert target != null;
 		final HPool pool = game.getGlobal().pool;
-		final Set<Coord> enemies = level.getEnemiesOf(pool, team);
-		final Set<Coord> allies = level.getAlliesOf(pool, team, true);
 		final HashSet<Coord> impassable = pool.obtainSC();
+		final HashSet<Coord> onlyPassable = pool.obtainSC();
 		try {
-			impassable.addAll(enemies);
-			impassable.addAll(allies);
+			Unions.pourInto(level.getEnemiesOf(pool, team), impassable);
+			Unions.pourInto(level.getAlliesOf(pool, team, true), onlyPassable);
 			long begin = 0;
 			if (debug)
 				begin = System.currentTimeMillis();
 			final List<Coord> path = dMap.findAttackPath(
 					(int) Math.round(animate.getRace().getSightDistance()), preferredRange, (LOS) null,
-					impassable, allies, animate.toCoord(), target);
+					impassable, onlyPassable, animate.toCoord(), target);
 			if (debug) {
 				long duration = System.currentTimeMillis() - begin;
 				Global.infoLog(Tags.AI, "Found attack path in " + duration + "ms");
@@ -468,6 +469,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 			return path;
 		} finally {
 			pool.freeSC(impassable);
+			pool.freeSC(onlyPassable);
 		}
 	}
 

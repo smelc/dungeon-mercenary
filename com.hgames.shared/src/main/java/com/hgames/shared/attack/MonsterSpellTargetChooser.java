@@ -5,6 +5,7 @@ import java.util.LinkedList;
 import java.util.PriorityQueue;
 import java.util.Set;
 
+import com.hgames.lib.collection.Union;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
@@ -191,7 +192,7 @@ public final class MonsterSpellTargetChooser {
 
 		/* Try to find another target */
 
-		final Set<Coord> enemies = level.getEnemiesOf(pool, atteam);
+		final Union<Coord> enemies = level.getEnemiesOf(pool, atteam);
 		final Iterator<Coord> it = enemies.iterator();
 		final PriorityQueue<CoordAndDistance> candidates = pool.obtainPQCAD();
 		try {

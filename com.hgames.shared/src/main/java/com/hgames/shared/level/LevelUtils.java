@@ -9,6 +9,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 
+import com.hgames.lib.collection.Union;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -55,7 +56,7 @@ public class LevelUtils {
 		case ALLY_OR_ITSELF:
 		case ENEMY: {
 			final Coord ecoord = element.toCoord();
-			final Set<Coord> targets;
+			final Union<Coord> targets;
 			if (what == ThrowableOrSpellTarget.ENEMY)
 				targets = level.getEnemiesOf(pool, element.getTeam());
 			else
