@@ -7,9 +7,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
-import java.util.Queue;
 import java.util.Set;
 
+import com.hgames.lib.Pair;
+import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.shared.Game;
 import com.hgames.shared.Game.PlayerChangeLevelException;
 import com.hgames.shared.Global;
@@ -270,31 +271,16 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		/* Do the animation */
 		final IColor color = dragonColor == null ? spell.toOffensiveColor() : dragonColor.getColor();
 		final Map<Integer, List<Coord>> distance2Cells = new HashMap<>(4);
-		final HPool pool = global.pool;
-		final PriorityQueue<CoordAndDistance> candidates = pool.obtainPQCAD();
-		try {
-			for (CoordNDouble cnd : area) {
-				final Coord c = cnd.c;
-				final double dist = c.distance(attackerc);
-				final CoordAndDistance cnd2 = pool.obtainCnD();
-				cnd2.c = c;
-				cnd2.distance = dist;
-				candidates.add(cnd2);
+		for (CoordNDouble cnd : area) {
+			final Coord c = cnd.c;
+			final double dist = c.distance(attackerc);
+			final int d = (int) Math.floor(dist);
+			List<Coord> list = distance2Cells.get(d);
+			if (list == null) {
+				list = new ArrayList<Coord>();
+				distance2Cells.put(d, list);
 			}
-			while (!candidates.isEmpty()) {
-				final CoordAndDistance first = candidates.remove();
-				final int d = (int) Math.floor(first.distance);
-				List<Coord> list = distance2Cells.get(d);
-				if (list == null) {
-					list = new ArrayList<Coord>();
-					distance2Cells.put(d, list);
-				}
-				list.add(first.c);
-				pool.freeCnD(first);
-			}
-		} finally {
-			assert candidates.isEmpty();
-			pool.freePQCAD(candidates);
+			list.add(c);
 		}
 		final IAnimation anim = new IAnimation.Breath(level, distance2Cells, color, true);
 		if (coversBarrels(area)) {
@@ -616,18 +602,17 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 * @return Whether the spell was cast.
 	 */
 	protected boolean solveRaiseSkeleton() {
-		class CorpseAndPopLocationAndDistance extends CoordAndDistance {
-
-			/** Where the corpse is */
-			final Coord corpse;
+		@SuppressWarnings("serial")
+		class CorpseAndPopLocation extends Pair<Coord, Coord> {
 
 			/**
+			 * @param corpse
+			 *            Where is the corpse being "consumed"
 			 * @param pop
 			 *            Where the skeleton should appear.
 			 */
-			public CorpseAndPopLocationAndDistance(Coord corpse, Coord pop, double distance) {
-				super(pop, distance);
-				this.corpse = corpse;
+			CorpseAndPopLocation(Coord corpse, Coord pop) {
+				super(corpse, pop);
 			}
 		}
 
@@ -661,8 +646,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final IMapCell[][] map = level.grid.map;
 			final int width = level.grid.getWidth();
 			final int height = level.grid.getHeight();
-			final Queue<CorpseAndPopLocationAndDistance> candidates = new PriorityQueue<CorpseAndPopLocationAndDistance>(
-					1, CoordAndDistance.COMP);
+			final DoublePriorityCell<CorpseAndPopLocation> cell = DoublePriorityCell
+					.<CorpseAndPopLocation> createEmpty();
 			final Coord target_c = attacked.toCoord();
 			/*
 			 * Choose square around the caster, because we need to honor the
@@ -684,7 +669,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 						continue;
 					if (stack.canPutAnimate(false, false, false)) {
 						/* Can place the skeleton at 'c' directly */
-						candidates.add(new CorpseAndPopLocationAndDistance(c, c, c.distance(target_c)));
+						cell.union(new CorpseAndPopLocation(c, c), c.distance(target_c));
 					} else {
 						for (Direction d : Direction.values()) {
 							final Coord adjacent_c = c.translate(d);
@@ -696,8 +681,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 								 * because that's where the skeleton will
 								 * appear.
 								 */
-								candidates.add(new CorpseAndPopLocationAndDistance(c, adjacent_c,
-										adjacent_c.distance(target_c)));
+								cell.union(new CorpseAndPopLocation(c, adjacent_c),
+										adjacent_c.distance(target_c));
 								break;
 							}
 						}
@@ -709,13 +694,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				}
 				Utils.newUnmatchedISE(sge.getMapCellKind());
 			}
-			if (candidates.isEmpty())
-				/* Cannot cast */
+			final CorpseAndPopLocation poll = cell.get();
+			if (poll == null)
 				return false;
-
-			final CorpseAndPopLocationAndDistance poll = candidates.poll();
-			taken = poll.c;
-			appears = poll.corpse;
+			taken = poll.fst;
+			appears = poll.snd;
 		}
 
 		if (taken == null || appears == null)
@@ -775,6 +758,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final boolean flying = attacker.isFlying();
 
 			final ArrayList<Coord> circle = pool.obtainALC();
+			/* Cannot be replaced with a DoublePriorityCell */
 			final PriorityQueue<CoordAndDistance> queue = pool.obtainPQCAD();
 			try {
 				DungeonUtility.circle(attackerc.x, attackerc.y,

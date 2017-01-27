@@ -3,7 +3,7 @@ package com.hgames.shared.ai;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.hgames.lib.collection.queue.DoublePriorityCell;
+import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;

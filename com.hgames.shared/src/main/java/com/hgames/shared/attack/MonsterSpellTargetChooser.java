@@ -2,14 +2,14 @@ package com.hgames.shared.attack;
 
 import java.util.Iterator;
 import java.util.LinkedList;
-import java.util.PriorityQueue;
 
+import com.hgames.lib.choice.DoublePriorityCell;
+import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.Union;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.Utils.CoordAndDistance;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.grid.Grid;
 import com.hgames.shared.gridelement.IAnimate;
@@ -63,17 +63,22 @@ public final class MonsterSpellTargetChooser {
 		spell = null;
 	}
 
-	/**
-	 * @param tek
-	 *            The effect to put on the target, if non-{@code null}.
-	 * @param gk
-	 *            The group kind which the result should belong to, or null if
-	 *            irrelevant.
-	 * @return The friend that is closest to {@link #target} and within cast
-	 *         distance.
-	 */
-	/* @Nullable */Coord chooseTargetForDefensiveSpell(/* @Nullable */TemporaryEffectKind tek,
-			/* @Nullable */ GroupKind gk) {
+	/** Some cell */
+	private static final PriorityCell<Coord> PCELL = PriorityCell.<Coord> createEmpty();
+	/** Some cell */
+	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.<Coord> createEmpty();
+
+			/**
+			 * @param tek
+			 *            The effect to put on the target, if non-{@code null}.
+			 * @param gk
+			 *            The group kind which the result should belong to, or
+			 *            null if irrelevant.
+			 * @return The friend that is closest to {@link #target} and within
+			 *         cast distance.
+			 */
+			/* @Nullable */Coord chooseTargetForDefensiveSpell(/* @Nullable */TemporaryEffectKind tek,
+					/* @Nullable */ GroupKind gk) {
 		if (!checkAttackerIsntPlayer())
 			/* Fallback */
 			return target == null ? null : target.toCoord();
@@ -90,90 +95,80 @@ public final class MonsterSpellTargetChooser {
 		final Iterator<Coord> it = new SquidIterators.CenteredSquare(width, height, caster,
 				spell.getCastDistance(attacker));
 		final boolean needLos = spell.getSpellKind().needLOS();
-		final HPool pool = game.getGlobal().pool;
-		final PriorityQueue<CoordAndDistance> candidates = pool.obtainPQCAD();
-		try {
-			final Team mine = attacker.getTeam();
-			while (it.hasNext()) {
-				final Coord next = it.next();
-				final IMapCell mc = map[next.x][next.y];
-				switch (mc.getMapCellKind()) {
-				case CHASM:
-				case FLOOR:
-					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
-					final IAnimate walker = stack.getWalker();
-					if (walker == null)
-						continue;
-					if (!walker.getTeam().equals(mine))
-						continue;
-					if (gk != null) {
-						final GroupKind gk_ = walker.getMonsterKind().getGroupKind();
-						if (!gk.equals(gk_))
-							continue;
-					}
-					if (needLos && !l.grid.calculateLOS(!attacker.isPlayer(), caster.x, caster.y, target_c.x,
-							target_c.y))
-						continue;
-					if (tek != null && 0 < walker.getAttributes().getLevel(tek))
-						/*
-						 * Target has this effect already. Not doing it twice.
-						 */
-						continue;
-					switch (spell.getSpellKind()) {
-					case DRAGON_BREATH:
-					case FIREBOLT:
-					case RAISE_SKELETON:
-					case SLOWNESS:
-					case TELEPORTATION:
-					case DRAGON_SLAYING:
-					case FORCE:
-					case LIGHTNING:
-					case ORC_N_GOBS_N_TROLLS_SLAYING:
-					case PARALYSIS:
-					case POISON:
-					case QUIETUS:
-					case UNDEAD_SLAYING:
-					case VAMPIRISM:
-						Global.errLog(Tags.COMBAT, "Unexpected defensive spell: " + spell.getSpellKind());
-						continue;
-					case HEALTH:
-						if (walker.getFullHealth() == walker.getHealth())
-							/* Useless */
-							continue;
-						break;
-					case BLOOD_LUST:
-					case PROTECTION:
-						/* No filter */
-						break;
-					}
-					candidates.add(new CoordAndDistance(next, next.distance(target_c)));
+		final Team mine = attacker.getTeam();
+		DPCELL.clear();
+		while (it.hasNext()) {
+			final Coord next = it.next();
+			final IMapCell mc = map[next.x][next.y];
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case FLOOR:
+				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
+				final IAnimate walker = stack.getWalker();
+				if (walker == null)
 					continue;
-				case WALL:
+				if (!walker.getTeam().equals(mine))
 					continue;
+				if (gk != null) {
+					final GroupKind gk_ = walker.getMonsterKind().getGroupKind();
+					if (!gk.equals(gk_))
+						continue;
 				}
-				throw Utils.newUnmatchedISE(mc.getMapCellKind());
+				if (needLos && !l.grid.calculateLOS(!attacker.isPlayer(), caster.x, caster.y, target_c.x,
+						target_c.y))
+					continue;
+				if (tek != null && 0 < walker.getAttributes().getLevel(tek))
+					/* Target has this effect already. Not doing it twice. */
+					continue;
+				switch (spell.getSpellKind()) {
+				case DRAGON_BREATH:
+				case FIREBOLT:
+				case RAISE_SKELETON:
+				case SLOWNESS:
+				case TELEPORTATION:
+				case DRAGON_SLAYING:
+				case FORCE:
+				case LIGHTNING:
+				case ORC_N_GOBS_N_TROLLS_SLAYING:
+				case PARALYSIS:
+				case POISON:
+				case QUIETUS:
+				case UNDEAD_SLAYING:
+				case VAMPIRISM:
+					Global.errLog(Tags.COMBAT, "Unexpected defensive spell: " + spell.getSpellKind());
+					continue;
+				case HEALTH:
+					if (walker.getFullHealth() == walker.getHealth())
+						/* Useless */
+						continue;
+					break;
+				case BLOOD_LUST:
+				case PROTECTION:
+					/* No filter */
+					break;
+				}
+				DPCELL.union(next, next.distance(target_c));
+				continue;
+			case WALL:
+				continue;
 			}
-			if (candidates.isEmpty())
-				return null;
-			if (Global.DEBUG)
-				Global.infoLog(Tags.GAME, candidates.size() + " candidate"
-						+ (candidates.size() == 1 ? "" : "s") + " on which to cast " + spell.getSpellKind());
-			final CoordAndDistance fst = candidates.remove();
-			return fst.c;
-		} finally {
-			pool.freePQCAD(candidates);
+			throw Utils.newUnmatchedISE(mc.getMapCellKind());
 		}
+		final Coord best = DPCELL.get();
+		if (best == null)
+			return null;
+		return best;
 	}
 
-	/**
-	 * @param rk
-	 *            The runic corresponding to the spell if any.
-	 * @param radius
-	 *            The radius of {@code spell} or anything negative if
-	 *            irrelevant.
-	 */
-	/* @Nullable */ Coord chooseTargetForOffensiveSpell(/* @Nullable */ RunicKind rk, int radius,
-			boolean unstoppableBeam) {
+			/**
+			 * @param rk
+			 *            The runic corresponding to the spell if any.
+			 * @param radius
+			 *            The radius of {@code spell} or anything negative if
+			 *            irrelevant.
+			 */
+			/* @Nullable */ Coord chooseTargetForOffensiveSpell(/* @Nullable */ RunicKind rk, int radius,
+					boolean unstoppableBeam) {
 		if (!checkAttackerIsntPlayer())
 			/* Fallback */
 			return target == null ? null : target.toCoord();
@@ -193,34 +188,15 @@ public final class MonsterSpellTargetChooser {
 
 		final Union<Coord> enemies = level.getEnemiesOf(pool, atteam);
 		final Iterator<Coord> it = enemies.iterator();
-		final PriorityQueue<CoordAndDistance> candidates = pool.obtainPQCAD();
-		try {
-			while (it.hasNext()) {
-				final Coord next = it.next();
-				final IAnimate a = level.extras.getWalkerAt(next);
-				final int locprio = priorityAsTargetForOffensiveSpell(a);
-				if (locprio < 0)
-					/* Ruled out */
-					continue;
-				if (ruledOutByRadiusOrImmunity(rk, radius, a))
-					continue;
-				final CoordAndDistance cnd = pool.obtainCnD();
-				cnd.c = next;
-				cnd.distance = locprio;
-				candidates.add(cnd);
-			}
-			if (candidates.isEmpty())
-				return null;
-			else {
-				final CoordAndDistance fst = candidates.poll();
-				/* Free the CoordAndDistance instances */
-				while (!candidates.isEmpty())
-					pool.freeCnD(candidates.poll());
-				return fst.c;
-			}
-		} finally {
-			pool.freePQCAD(candidates);
+		PCELL.clear();
+		while (it.hasNext()) {
+			final Coord next = it.next();
+			final IAnimate a = level.extras.getWalkerAt(next);
+			final int locprio = priorityAsTargetForOffensiveSpell(a);
+			if (0 <= locprio && !ruledOutByRadiusOrImmunity(rk, radius, a))
+				PCELL.union(next, locprio);
 		}
+		return PCELL.get();
 	}
 
 	private boolean ruledOutByRadiusOrImmunity(RunicKind rk, int radius, IAnimate animate) {

@@ -8,16 +8,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.PriorityQueue;
 import java.util.Set;
 
-import com.hgames.lib.collection.queue.DoublePriorityCell;
+import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace.Intelligence;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.Utils.CoordAndDistance;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.attack.ISpellSolver;
@@ -41,7 +39,8 @@ import squidpony.squidmath.Coord;
  */
 public class Hunting {
 
-	private static final DoublePriorityCell<IAnimate> PCELL = DoublePriorityCell.createEmpty();
+	private static final DoublePriorityCell<Coord> PCELL = DoublePriorityCell.createEmpty();
+	private static final DoublePriorityCell<IAnimate> DPCELL = DoublePriorityCell.createEmpty();
 
 	public static <T> void startHunting(AIForAll<T> mte, Level<?> level, AI mas, IAnimate target) {
 		mas.setHunting(target, true);
@@ -256,7 +255,7 @@ public class Hunting {
 		final Global global = mte.game.getGlobal();
 		final HPool pool = global.pool;
 		final ArrayList<Coord> disc = pool.obtainALC();
-		final PriorityQueue<CoordAndDistance> queue = pool.obtainPQCAD();
+		PCELL.clear();
 		try {
 			final IAnimate monster = mte.getAnimate();
 			DungeonUtility.circle(monster.getX(), monster.getY(), 4, disc);
@@ -265,33 +264,18 @@ public class Hunting {
 				final Coord inDisc = disc.get(i);
 				if (!mte.canBeOn(inDisc.x, inDisc.y, true, mte.isHuntingTargetOnAnotherLevel()))
 					continue;
-				final CoordAndDistance cnd = pool.obtainCnD();
-				cnd.c = inDisc;
-				cnd.distance = inDisc.distance(target);
-				queue.add(cnd);
+				PCELL.union(inDisc, inDisc.distance(target));
 			}
-			if (queue.isEmpty())
+			final Coord whereToGo = PCELL.get();
+			if (whereToGo == null)
 				return null;
-			else {
-				final Coord whereToGo;
-				{
-					final CoordAndDistance cnd = queue.poll();
-					whereToGo = cnd.c;
-					/* Free first one */
-					pool.freeCnD(cnd);
-					while (!queue.isEmpty())
-						/* Free rest */
-						pool.freeCnD(queue.poll());
-				}
-				if (whereToGo.equals(monster.toCoord()))
-					/* Ideal position already */
-					return Collections.emptyList();
-				else
-					return mte.findPathLarge(monster.getLevel(), whereToGo, -1, null);
-			}
+			else if (whereToGo.equals(monster.toCoord()))
+				/* Ideal position already */
+				return Collections.emptyList();
+			else
+				return mte.findPathLarge(monster.getLevel(), whereToGo, -1, null);
 		} finally {
 			pool.freeALC(disc);
-			pool.freePQCAD(queue);
 		}
 	}
 
@@ -336,14 +320,14 @@ public class Hunting {
 		}
 		case NORMAL:
 		case SMART: {
-			PCELL.clear();
+			DPCELL.clear();
 			final int nbp = players.size();
 			for (int i = 0; i < nbp; i++) {
 				final IAnimate player = players.get(i);
 				if (isValidTarget(monster, player))
-					PCELL.union(player, start.distance(player.toCoord()));
+					DPCELL.union(player, start.distance(player.toCoord()));
 			}
-			return PCELL.get();
+			return DPCELL.get();
 		}
 		}
 		throw Utils.newUnmatchedISE(intel);
