@@ -8,6 +8,7 @@ import com.hgames.shared.grid.Grids;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.gridelement.IMapCell.Floor;
+import com.hgames.shared.gridelement.IMapCell.MapCellKind;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemNCoord;
 import com.hgames.shared.pool.HPool;
@@ -96,6 +97,16 @@ public class LevelExtras<T> implements Serializable {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
+	/**
+	 * Please don't go crazy on calling this method. It isn't good practice.
+	 */
+	public /* @Nullable */ MapCellKind getMapCellKindAt(int x, int y) {
+		if (!DungeonUtility.inLevel(level.grid.map, x, y))
+			return null;
+		else
+			return level.grid.map[x][y].getMapCellKind();
+	}
+
 	public boolean hasWalkerOfTeamAt(Team team, int x, int y) {
 		final IAnimate w = getWalkerAt(x, y);
 		return w != null && w.getTeam().equals(team);
@@ -104,11 +115,12 @@ public class LevelExtras<T> implements Serializable {
 	/**
 	 * @return Whether {@code animate} got added
 	 */
-	public boolean addAnimateCloseToOrAtRandomLocation(RNG detail, IAnimate animate, Coord where) {
-		boolean added = level.addAnimateElementAtOrFallback(animate, where, detail, Direction.OUTWARDS,
-				false);
+	public boolean addAnimateCloseToOrAtRandomLocation(boolean initial, RNG detail, IAnimate animate,
+			Coord where) {
+		boolean added = level.addAnimateElementAtOrFallback(initial, animate, where, detail,
+				Direction.OUTWARDS, false);
 		if (!added)
-			added |= level.addAnimateElementAtRandomLocation(animate, detail, false);
+			added |= level.addAnimateElementAtRandomLocation(initial, animate, detail, false);
 		return added;
 	}
 

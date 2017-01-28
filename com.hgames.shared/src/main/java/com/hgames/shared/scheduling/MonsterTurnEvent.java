@@ -4,6 +4,9 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.ai.AIForAll;
+import com.hgames.shared.ai.AlliesAI;
+import com.hgames.shared.ai.MonstersAI;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.level.Level;
@@ -104,6 +107,28 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 			/* Easy */
 			return;
 
+		AIForAll<T> ai = null;
+
+		switch (animate.getTeam()) {
+		case PLAYER:
+			Global.errLog(Tags.AI, "A player shouldn't use the monsters AI!");
+			assert false;
+			return;
+		case MONSTERS:
+		case NEUTRAL:
+			ai = new MonstersAI<T>(this);
+			break;
+		case PLAYER_ALLIES:
+			ai = new AlliesAI<T>(this);
+			break;
+		}
+
+		if (ai == null)
+			throw Utils.newUnmatchedISE(animate.getTeam());
+
+		ai.run();
+
+		unschedule = ai.getUnschedule();
 	}
 
 	@Override
@@ -118,6 +143,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 	public Game<T> getGame() {
 		return game;
 	}
+
 	/**
 	 * If monster isn't flying and is on a chasm, make him fall *
 	 * 

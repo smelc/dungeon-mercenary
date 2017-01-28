@@ -667,14 +667,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					final IAnimate below = stack.getBuried();
 					if (below == null || !below.isDead())
 						continue;
-					if (stack.canPutAnimate(false, false, false)) {
+					if (stack.canPutAnimate(false, false, false, false)) {
 						/* Can place the skeleton at 'c' directly */
 						cell.union(new CorpseAndPopLocation(c, c), c.distance(target_c));
 					} else {
 						for (Direction d : Direction.values()) {
 							final Coord adjacent_c = c.translate(d);
-							if (level.grid.isInGrid(adjacent_c)
-									&& map[adjacent_c.x][adjacent_c.y].canPutAnimate(false, false, false)) {
+							if (level.grid.isInGrid(adjacent_c) && map[adjacent_c.x][adjacent_c.y]
+									.canPutAnimate(false, false, false, false)) {
 								/* Found an adjacent cell */
 								/*
 								 * We record the distance w.r.t adjacent_c,
@@ -710,7 +710,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final Team t = attacker.isPlayer() ? Team.PLAYER_ALLIES : attacker.getTeam();
 		final IAnimate skeleton = mf.create(t, MKind.SKELETON, new AI(AI.AIState.WANDERING));
 		/* Add the skeleton */
-		final boolean added = level.addAnimateElementAt(skeleton, appears, Direction.OUTWARDS, false);
+		final boolean added = level.addAnimateElementAt(true, skeleton, appears, Direction.OUTWARDS, false);
 		if (!added) {
 			Global.infoLog(Tags.GAME, "Could not place monster when casting " + SpellKind.RAISE_SKELETON);
 			return false;
@@ -778,7 +778,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 						/* It'd get me closer! */
 						continue;
 					final IMapCell mc = level.grid.map[c.x][c.y];
-					if (!mc.canPutAnimate(waterborn, flying, false))
+					if (!mc.canPutAnimate(true, waterborn, flying, false))
 						continue;
 					final CoordAndDistance cnd = pool.obtainCnD();
 					cnd.c = c;
@@ -976,8 +976,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 						if (teleported.getLevel() != level || level.extras.getWalkerAt(dest) != null)
 							/* Something changed */
 							return;
-						final boolean added = level.addAnimateElementAt(teleported, dest, Direction.OUTWARDS,
-								false);
+						final boolean added = level.addAnimateElementAt(true, teleported, dest,
+								Direction.OUTWARDS, false);
 						if (added) {
 							if (game.extras.visibleFromAPlayer(level, dest))
 								game.writeInInfoPanel(messages.theFooTeleportsInABlueHaze(teleported, false,
@@ -989,8 +989,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 						} else {
 							if (teleported.isPlayer()) {
 								/* Really place him */
-								final boolean added2 = level.addAnimateElementAtRandomLocation(teleported,
-										global.detailRNG, false);
+								/* first 'false': maximize chances */
+								final boolean added2 = level.addAnimateElementAtRandomLocation(false,
+										teleported, global.detailRNG, false);
 								if (!added2) {
 									/* This is really bad */
 									game.writeInInfoPanel(

@@ -64,6 +64,17 @@ public class StepEffect implements Serializable {
 			return;
 
 		final IMapCell[][] map = level.grid.map;
+
+		{
+			final Coord cnow = ae.toCoord();
+			assert player;
+			final IMapCell.ChasmOrFloor now = (IMapCell.ChasmOrFloor) map[cnow.x][cnow.y];
+			final FloorTerrain nlop = now.getLiquidOrPlant();
+			onShallowWaterBefore = nlop != null && nlop.kind == Kind.SHALLOW_WATER;
+			onWaterBefore = nlop != null && nlop.kind == Kind.DEEP_WATER;
+			onRedCarpetBefore = level.isRedCarpet(cnow.x, cnow.y);
+		}
+
 		final IMapCell sge = map[cdest.x][cdest.y];
 
 		switch (sge.getMapCellKind()) {
@@ -75,18 +86,7 @@ public class StepEffect implements Serializable {
 		case FLOOR:
 			break;
 		}
-
 		final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
-		{
-			final Coord cnow = ae.toCoord();
-			assert player;
-			final IMapCell.ChasmOrFloor now = (IMapCell.ChasmOrFloor) map[cnow.x][cnow.y];
-			final FloorTerrain nlop = now.getLiquidOrPlant();
-			onShallowWaterBefore = nlop != null && nlop.kind == Kind.SHALLOW_WATER;
-			onWaterBefore = nlop != null && nlop.kind == Kind.DEEP_WATER;
-			onRedCarpetBefore = level.isRedCarpet(cnow.x, cnow.y);
-		}
-
 		final FloorTerrain lop = stack.getLiquidOrPlant();
 
 		if (lop == null)

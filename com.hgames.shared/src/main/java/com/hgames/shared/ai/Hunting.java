@@ -75,7 +75,6 @@ public class Hunting {
 		/*
 		 * else monster can be en route to the stair. Don't interfere with that.
 		 */
-
 	}
 
 	/** @return Whether frustration must be increased. */

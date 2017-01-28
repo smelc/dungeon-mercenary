@@ -11,6 +11,7 @@ import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.gridelement.IMapCell.MapCellKind;
 import com.hgames.shared.gridelement.IMapCell.Wall;
 import com.hgames.shared.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.shared.gridelement.wall.Altar;
@@ -26,13 +27,14 @@ import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.ItemNCoord;
-import com.hgames.shared.level.Movable;
-import com.hgames.shared.level.Movable.MovableKind;
 import com.hgames.shared.level.BarrelNCoord;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.LevelInput;
+import com.hgames.shared.level.Movable;
+import com.hgames.shared.level.Movable.MovableKind;
 import com.hgames.shared.level.PlacementFallbackStrategies;
 import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.persistent.Save;
 import com.hgames.shared.player.IWinOrLose;
 
@@ -64,16 +66,13 @@ public final class MoveResolutioner<T> {
 		 * It should not be null when there's a Save, but this helps
 		 * transitioning
 		 */
-		final Map<Integer, List<Movable>> available = save == null ? null
-				: save.toAddToNewDepth;
-		this.toAddToNewDepth = available == null ? new HashMap<Integer, List<Movable>>()
-				: available;
+		final Map<Integer, List<Movable>> available = save == null ? null : save.toAddToNewDepth;
+		this.toAddToNewDepth = available == null ? new HashMap<Integer, List<Movable>>() : available;
 	}
 
 	/**
 	 * To make an element fall to the next level, use
-	 * {@link #makeFallToNextLevel(Level, Movable, Coord, Coord)}
-	 * .
+	 * {@link #makeFallToNextLevel(Level, Movable, Coord, Coord)} .
 	 * 
 	 * @param animate
 	 */
@@ -108,7 +107,7 @@ public final class MoveResolutioner<T> {
 					game.writeInInfoPanel(messages.theWhatFallsIntoTheChasm(animate), null);
 			} else {
 				final Coord start = animate.toCoord();
-				final boolean added = levelAtDepth.addAnimateElementAtOrFallback(animate, start,
+				final boolean added = levelAtDepth.addAnimateElementAtOrFallback(true, animate, start,
 						global.detailRNG, Direction.OUTWARDS, false);
 				final Coord end = animate.toCoord();
 				if (added) {
@@ -190,9 +189,8 @@ public final class MoveResolutioner<T> {
 			final int destinationDepth = fallingFrom.depth + 1;
 			final Level<?> toAddTo = addToNewDepth(destinationDepth, toAdd);
 			if (toAddTo != null) {
-				assert toAdd.getMovableKind() != MovableKind.ANIMATE
-						|| !((IAnimate) toAdd).isPlayer();
-				addToLevelApproximatelyAt(dest, toAddTo, toAdd);
+				assert toAdd.getMovableKind() != MovableKind.ANIMATE || !((IAnimate) toAdd).isPlayer();
+				addToLevelApproximatelyAt(true, dest, toAddTo, toAdd);
 			}
 			/*
 			 * else the next level doesn't exist yet, the call to
@@ -205,8 +203,82 @@ public final class MoveResolutioner<T> {
 			fallingFrom.extras.removeMovable(locationToRemoveFrom, toAdd, kill);
 	}
 
+	/**
+	 * Swaps the positions of {@code a1} and {@code a2}.
+	 * 
+	 * @param a1
+	 * @param a2
+	 * @return Whether the swap could be done.
+	 */
+	public boolean swap(IAnimate a1, IAnimate a2, boolean dry) {
+		final Level<?> level = a1.getLevel();
+		if (level != a2.getLevel()) {
+			Global.errLog(Tags.GAME,
+					"Cannot swap animates that aren't in the same level (" + a1 + " and " + a2 + ")");
+			return false;
+		}
+
+		final Coord c1 = a1.toCoord();
+		final Coord c2 = a2.toCoord();
+
+		if (!level.grid.isInGrid(c1) || !level.grid.isInGrid(c2)) {
+			Global.errLog(Tags.GAME, "Seeing OOB coords in " + getClass().getSimpleName() + "::swap. Either "
+					+ c1 + " or " + c2);
+			return false;
+		}
+
+		/* Whether 'a1' would fall */
+		final boolean fall1 = !a1.isFlying()
+				&& level.extras.getMapCellKindAt(c2.x, c2.y) == MapCellKind.CHASM;
+		/* Whether 'a2' would fall */
+		final boolean fall2 = !a2.isFlying()
+				&& level.extras.getMapCellKindAt(c1.x, c1.y) == MapCellKind.CHASM;
+
+		if ((fall1 && a1.isPlayer()) || (fall2 && a2.isPlayer())) {
+			/*
+			 * A player would fall, we have to check that the whole team can
+			 * fall
+			 */
+			if (!allPlayersCanJump())
+				return false;
+		}
+
+		if (dry)
+			return true;
+
+		/* Make the place for a2 */
+		level.remove(a1, false, null, false);
+
+		final boolean added2 = level.addAnimateElementAt(false, a2, c1, null, /* dry */ true);
+		if (!added2) {
+			/* Rollback */
+			level.addAnimateElementAt(false, a1, c1, null, false);
+			return false;
+		}
+		final boolean done = level.move(game, a2, c1);
+		if (!done) {
+			/* Rollback */
+			level.addAnimateElementAt(false, a1, c1, null, false);
+			return false;
+		}
+
+		// TODO CH This doesn't make 'a1' trigger StepEffec
+
+		final boolean added1 = level.addAnimateElementAt(false, a1, c2, null, /* dry */ true);
+		if (!added1) {
+			/* Rollback */
+			level.addAnimateElementAt(false, a1, c1, null, false);
+			level.addAnimateElementAt(false, a2, c2, null, false);
+			return false;
+		}
+		final boolean added1_ = level.addAnimateElementAt(false, a1, c2, null, false);
+		assert added1_;
+
+		return true;
+	}
+
 	/** @return Whether {@code toAdd} got added */
-	private boolean addToLevelApproximatelyAt(Coord destination, Level<?> toAddTo,
+	private boolean addToLevelApproximatelyAt(boolean initial, Coord destination, Level<?> toAddTo,
 			Movable toAdd) {
 		final RNG detail = game.getGlobal().detailRNG;
 		switch (toAdd.getMovableKind()) {
@@ -218,7 +290,7 @@ public final class MoveResolutioner<T> {
 						"A player should not be added to a new depth. The current depth must change.");
 				return false;
 			}
-			return toAddTo.extras.addAnimateCloseToOrAtRandomLocation(detail, animate, destination);
+			return toAddTo.extras.addAnimateCloseToOrAtRandomLocation(initial, detail, animate, destination);
 		case BARREL:
 			final BarrelNCoord bnc = (BarrelNCoord) toAdd;
 			return toAddTo.extras.addBarrelCloseTo(game.getStableRNG(), detail, bnc.bk, destination, false);
@@ -266,7 +338,7 @@ public final class MoveResolutioner<T> {
 				public void run() {
 					final List<Coord> alts = alternativePlacementCells(element, novel, where, radiusFallback,
 							down);
-					final boolean put = novel.addAnimateElementAtOrFallback(element,
+					final boolean put = novel.addAnimateElementAtOrFallback(true, element,
 							down ? novel.start : novel.exit, global.detailRNG, alts, false);
 					if (!put)
 						/* Should not happen, coz checked in changeLevel0 */
@@ -305,8 +377,8 @@ public final class MoveResolutioner<T> {
 				return TryMoveResult.NOT_CONSUMED;
 			}
 			final List<Coord> alts = alternativePlacementCells(element, dest, where, radiusFallback, down);
-			final boolean put = dest.addAnimateElementAtOrFallback(element, down ? dest.start : dest.exit,
-					global.detailRNG, alts, dry);
+			final boolean put = dest.addAnimateElementAtOrFallback(true, element,
+					down ? dest.start : dest.exit, global.detailRNG, alts, dry);
 			if (put) {
 				/* FIXME CH use 'crash' */
 				if (!dry) {
@@ -530,7 +602,7 @@ public final class MoveResolutioner<T> {
 	 * must be working already.
 	 * 
 	 * <b>The caller is in charge of calling
-	 * {@link Level#addAnimateElementAtOrFallback(IAnimate, Coord, RNG, Direction[], boolean)}
+	 * {@link Level#addAnimateElementAtOrFallback(boolean, IAnimate, Coord, RNG, Direction[], boolean)}
 	 * .</b>
 	 * 
 	 * @param down
@@ -574,7 +646,7 @@ public final class MoveResolutioner<T> {
 				toAddToNewDepth.remove(d);
 			}
 			/* dry call */
-			if (!next.addAnimateElementAtOrFallback(trigger, down ? next.start : next.exit,
+			if (!next.addAnimateElementAtOrFallback(true, trigger, down ? next.start : next.exit,
 					game.global.detailRNG, Direction.CARDINALS, true))
 				throw new UnbuildableLevel("Player cannot be placed");
 			toReschedule = null;
@@ -648,6 +720,47 @@ public final class MoveResolutioner<T> {
 		return next;
 	}
 
+	/**
+	 * @return {@code true} if all living players are on or adjacent to a chasm.
+	 */
+	private boolean allPlayersCanJump() {
+		final List<IAnimate> players = game.getPlayers(true);
+		final int nbp = players.size();
+		nextPlayer: for (int i = 0; i < nbp; i++) {
+			final IAnimate player = players.get(i);
+			/* Level is the same for all players */
+			final Level<?> level = player.getLevel();
+			final Coord c = player.toCoord();
+			if (level.extras.getMapCellKindAt(c.x, c.y) == MapCellKind.CHASM)
+				/* On a chasm */
+				continue;
+			for (Direction outward : Direction.OUTWARDS) {
+				final IMoveResolution imr = level.canGo(game, player, outward, null, true);
+				switch (imr.getKind()) {
+				case BUMP_ANIMATE:
+				case BUMP_BARREL:
+				case BUMP_CLOSED_DOOR:
+				case BUMP_INANIMATE:
+				case BUMP_INANIMATE_FILLED_RACK:
+				case CANNOT_GO:
+				case CANNOT_MOVE_BARREL:
+					return false;
+				case DIVE_INTO_DEPTHS_QUESTION:
+					continue nextPlayer;
+				case CAN_GO:
+					if (level.extras.getMapCellKindAt(c.x + outward.deltaX,
+							c.y + outward.deltaY) == MapCellKind.CHASM)
+						continue nextPlayer;
+					return false;
+				}
+				throw Utils.newUnmatchedISE(imr.getKind());
+			}
+			/* Tried all directions */
+			return false;
+		}
+		return true;
+	}
+
 	private void addAddables(Level<?> next, List<Movable> list) {
 		if (list == null)
 			return;
@@ -669,8 +782,8 @@ public final class MoveResolutioner<T> {
 			switch (addable.getMovableKind()) {
 			case ANIMATE: {
 				final IAnimate animate = (IAnimate) addable;
-				final boolean placed = next.addAnimateElementAtOrFallback(animate, animate.toCoord(), detail,
-						Direction.OUTWARDS, false);
+				final boolean placed = next.addAnimateElementAtOrFallback(true, animate, animate.toCoord(),
+						detail, Direction.OUTWARDS, false);
 				if (!placed && Global.DEBUG)
 					Global.infoLog(Tags.GAME, "Could not place monster that fell to depth " + next.depth
 							+ ": " + animate + ". About to forget him forever.");

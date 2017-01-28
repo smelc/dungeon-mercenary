@@ -101,8 +101,9 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 			if (below == null || below.isDead())
 				/* Cannot do */
 				return;
-			if (!level.addAnimateElementAt(below, engravedLocation, Direction.OUTWARDS, false))
-				break;
+			if (!level.addAnimateElementAt(true, below, engravedLocation, Direction.OUTWARDS, false))
+				/* Cannot do */
+				return;
 			final Coord done = below.toCoord();
 			/*
 			 * 'done' may not be 'engravedLocation', if 'addAnimateElementAt'

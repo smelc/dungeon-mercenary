@@ -536,18 +536,18 @@ public final class Level<T> implements Serializable {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAtOrFallback(IAnimate ae, Coord c, RNG detail,
+	public boolean addAnimateElementAtOrFallback(boolean initial, IAnimate ae, Coord c, RNG detail,
 			/* @Nullable */ Collection<? extends Coord> alts, boolean dry) {
-		boolean put = addAnimateElementAt(ae, c, null, dry);
+		boolean put = addAnimateElementAt(initial, ae, c, null, dry);
 		if (!put && alts != null) {
 			for (Coord alt : alts) {
-				put |= addAnimateElementAt(ae, alt, null, dry);
+				put |= addAnimateElementAt(initial, ae, alt, null, dry);
 				if (put)
 					break;
 			}
 		}
 		if (!put)
-			put |= addAnimateElementAtRandomLocation(ae, detail, dry);
+			put |= addAnimateElementAtRandomLocation(initial, ae, detail, dry);
 		return put;
 	}
 
@@ -558,11 +558,11 @@ public final class Level<T> implements Serializable {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAtOrFallback(IAnimate ae, Coord c, RNG detail, Direction[] alts,
-			boolean dry) {
-		boolean put = addAnimateElementAt(ae, c, alts, dry);
+	public boolean addAnimateElementAtOrFallback(boolean initial, IAnimate ae, Coord c, RNG detail,
+			Direction[] alts, boolean dry) {
+		boolean put = addAnimateElementAt(initial, ae, c, alts, dry);
 		if (!put)
-			put |= addAnimateElementAtRandomLocation(ae, detail, dry);
+			put |= addAnimateElementAtRandomLocation(initial, ae, detail, dry);
 		return put;
 	}
 
@@ -585,15 +585,16 @@ public final class Level<T> implements Serializable {
 	 * @param dry
 	 *            {@code true} if this call should just check conditions.
 	 */
-	public boolean addAnimateElementAt(IAnimate ae, Coord c, /* @Nullable */ Direction[] alts, boolean dry) {
+	public boolean addAnimateElementAt(boolean initial, IAnimate ae, Coord c,
+			/* @Nullable */ Direction[] alts, boolean dry) {
 		/* Try 'c' exactly */
-		if (addWalkerAt(ae, c, dry))
+		if (addWalkerAt(initial, ae, c, dry))
 			return true;
 
 		/* Try a cell close to 'c' */
 		if (alts != null) {
 			for (Direction alt : alts) {
-				if (alt != null && addWalkerAt(ae, c.translate(alt), dry))
+				if (alt != null && addWalkerAt(initial, ae, c.translate(alt), dry))
 					return true;
 			}
 		}
@@ -608,10 +609,10 @@ public final class Level<T> implements Serializable {
 	 * @param ae
 	 * @return Whether {@code ae} could be added.
 	 */
-	public boolean addAnimateElementAtRandomLocation(IAnimate ae, RNG detail, boolean dry) {
+	public boolean addAnimateElementAtRandomLocation(boolean initial, IAnimate ae, RNG detail, boolean dry) {
 		final boolean waterborn = ae.getMonsterKind().isWaterborn();
 		for (Coord c : detail.getRandomStartIterable(waterborn ? deepWaters : floors)) {
-			if (addAnimateElementAt(ae, c, Direction.OUTWARDS, dry))
+			if (addAnimateElementAt(initial, ae, c, Direction.OUTWARDS, dry))
 				return true;
 		}
 		return false;
@@ -714,7 +715,6 @@ public final class Level<T> implements Serializable {
 	 *            The location of {@code ae} to consider, or {@code null} to use
 	 *            {@link IAnimate#toCoord()}.
 	 * @param recovery
-	 *            TODO
 	 */
 	public void remove(IAnimate element, boolean kill, /* @Nullable */ Coord c, boolean recovery) {
 		if (kill)
@@ -1821,11 +1821,12 @@ public final class Level<T> implements Serializable {
 
 	/**
 	 * Prefer calling
-	 * {@link #addAnimateElementAt(IAnimate, Coord, Direction[], boolean)} .
+	 * {@link #addAnimateElementAt(boolean, IAnimate, Coord, Direction[], boolean)}
+	 * .
 	 * 
 	 * @return Whether {@code ae} could be added.
 	 */
-	private boolean addWalkerAt(IAnimate ae, Coord c, boolean dry) {
+	private boolean addWalkerAt(boolean initial, IAnimate ae, Coord c, boolean dry) {
 		if (c.x < 0 || c.y < 0)
 			return false;
 
@@ -1836,7 +1837,7 @@ public final class Level<T> implements Serializable {
 		if (width <= c.x || height <= c.y)
 			return false;
 
-		if (map[c.x][c.y].canPutAnimate(ae.getMonsterKind().isWaterborn(), ae.isFlying(), false)) {
+		if (map[c.x][c.y].canPutAnimate(initial, ae.getMonsterKind().isWaterborn(), ae.isFlying(), false)) {
 			setWalkerOrEngraved(grid, c, ae, false, dry);
 			if (!ae.isPlayer())
 				monsters.add(ae);
@@ -1846,9 +1847,10 @@ public final class Level<T> implements Serializable {
 	}
 
 	/**
-	 * Prefer calling {@link #addWalkerAt(IAnimate, Coord, boolean)} if
+	 * Prefer calling {@link #addWalkerAt(boolean, IAnimate, Coord, boolean)} if
 	 * {@code this} isn't initializing. You should very likely call
-	 * {@link IMapCell#canPutAnimate(boolean, boolean, boolean)} beforehand.
+	 * {@link IMapCell#canPutAnimate(boolean, boolean, boolean, boolean)}
+	 * beforehand.
 	 * 
 	 * <p>
 	 * It is the caller's responsibility to fill {@link #monsters}.

@@ -46,6 +46,10 @@ public interface IMapCell extends Serializable {
 	public/* @Nullable */IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc);
 
 	/**
+	 * @param initial
+	 *            Whether this is initial placement. In this case conditions are
+	 *            tougher (cannot place a non flying monster on a chasm for
+	 *            example).
 	 * @param engraved
 	 *            Whether the animate is going to be put "below"
 	 * @param flying
@@ -54,7 +58,7 @@ public interface IMapCell extends Serializable {
 	 *         {@code true}, guarantees this isn't a wall (among other things,
 	 *         see implem).
 	 */
-	public boolean canPutAnimate(boolean waterborn, boolean flying, boolean engraved);
+	public boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying, boolean engraved);
 
 	public/* @Nullable */IGuardable getGuardable();
 
@@ -82,6 +86,7 @@ public interface IMapCell extends Serializable {
 
 	public MapCellKind getMapCellKind();
 
+	// FIXME CH Remove me
 	public boolean isDeepWater();
 
 	/**
@@ -396,7 +401,7 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public boolean canPutAnimate(boolean waterborn, boolean flying, boolean engraved) {
+		public boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying, boolean engraved) {
 			if (engraved) {
 				if (getBuried() != null)
 					/* A corpse alreay */
@@ -767,7 +772,8 @@ public interface IMapCell extends Serializable {
 		private static final long serialVersionUID = 2734028008770593149L;
 
 		@Override
-		public final boolean canPutAnimate(boolean waterborn, boolean flying, boolean engraved) {
+		public final boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying,
+				boolean engraved) {
 			return false;
 		}
 
@@ -834,11 +840,12 @@ public interface IMapCell extends Serializable {
 		}
 
 		@Override
-		public boolean canPutAnimate(boolean waterborn, boolean flying, boolean engraved) {
-			if (waterborn || !flying || engraved)
+		public boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying, boolean engraved) {
+			if (engraved)
 				return false;
-			else
-				return walker == null;
+			if (initial && (!flying || waterborn))
+				return false;
+			return walker == null;
 		}
 
 		@Override

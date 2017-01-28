@@ -1582,7 +1582,12 @@ public class EnglishMessages extends MessagesSkeleton {
 				result.append("slams");
 				break;
 			}
-			result.append(" you");
+			if (attacked.isPlayer())
+				result.append(" you");
+			else {
+				result.append(" the ");
+				result.append(presentMonsterKind(attacked.getMonsterKind()));
+			}
 			if (kill)
 				result.append(" to death");
 		}

@@ -16,5 +16,6 @@
 		</accessrules>
 	</classpathentry>
 	<classpathentry combineaccessrules="false" exported="true" kind="src" path="/com.hgames.lib"/>
+	<classpathentry combineaccessrules="false" exported="true" kind="src" path="/com.hgames.rhogue"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

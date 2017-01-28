@@ -43,10 +43,8 @@ import squidpony.squidmath.RNG;
  */
 public abstract class AIForAll<T> {
 
-	/* TODO CH Make me protected */
-	final IAnimate animate;
-	/* TODO CH Make me protected */
-	final Game<T> game;
+	protected final IAnimate animate;
+	protected final Game<T> game;
 
 	private boolean unschedule = false;
 
@@ -56,6 +54,8 @@ public abstract class AIForAll<T> {
 		this.animate = animate;
 		this.game = game;
 	}
+
+	public abstract void run();
 
 	public boolean getUnschedule() {
 		return unschedule;

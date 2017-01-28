@@ -157,7 +157,7 @@ public class LightLevelPlacement {
 			final IMapCell.Wall w = (IMapCell.Wall) level.grid.map[c.x][c.y];
 			if (!isAdjacentTo(level.rawMap, c.x, c.y, adjacentMustTo))
 				return false;
-			if (!isReachableFromMove(c, true, false))
+			if (!isReachableFromMove(true, c, true, false))
 				return false;
 			switch (w.getWallKind()) {
 			case ALTAR:
@@ -320,7 +320,7 @@ public class LightLevelPlacement {
 		throw Utils.newUnmatchedISE(lop.kind);
 	}
 
-	private boolean isReachableFromMove(Coord c, boolean cardinalOnly, boolean flying) {
+	private boolean isReachableFromMove(boolean initial, Coord c, boolean cardinalOnly, boolean flying) {
 		for (Direction d : cardinalOnly ? Direction.CARDINALS : Direction.DIAGONALS) {
 			final Coord close = c.translate(d);
 			if (!level.grid.isInGrid(close))
@@ -333,7 +333,7 @@ public class LightLevelPlacement {
 				//$FALL-THROUGH$
 			case FLOOR:
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
-				if (stack.canPutAnimate(false, flying, false))
+				if (stack.canPutAnimate(initial, false, flying, false))
 					return true;
 				continue;
 			case WALL:

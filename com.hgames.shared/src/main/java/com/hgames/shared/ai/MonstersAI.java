@@ -24,6 +24,7 @@ public final class MonstersAI<T> extends AIForAll<T> {
 		super(caller.getMonster(), caller.getGame());
 	}
 
+	@Override
 	public void run() {
 		final Level<?> level = animate.getLevel();
 		final AI mas = animate.getAI();

@@ -741,7 +741,9 @@ public class LevelPlacement extends LightLevelPlacement {
 	 *            The group's size.
 	 * @return Whether a group can be placed around {@code p}.
 	 */
-	private boolean canPlaceGroupAround(Coord p, int nb, boolean waterborn, boolean flying) {
+	private boolean canPlaceGroupAround(boolean initial, Coord p, int nb, boolean waterborn, boolean flying) {
+		if (9 < nb)
+			return false;
 		final int width = level.rawMap.length;
 		final int height = width == 0 ? 0 : level.rawMap[0].length;
 		int remains = nb;
@@ -754,7 +756,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			final Coord q = p.translate(dir);
 			if (q.x < 0 || q.y < 0 || width <= q.x || height <= q.y)
 				continue;
-			if (map[q.x][q.y].canPutAnimate(waterborn, flying, false))
+			if (map[q.x][q.y].canPutAnimate(initial, waterborn, flying, false))
 				remains--;
 		}
 		return remains == 0;
@@ -839,6 +841,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	boolean placeDangerousMonster(IItemGenerator iig, RawMap gmap, ZOIComputer zoi, IAnimate dangerous,
 			Collection<IAnimate> acc) {
 		final MKind mkind = dangerous.getMonsterKind();
+		final boolean initial = true;
 		final boolean waterborn = mkind.isWaterborn();
 		final boolean flying = dangerous.isFlying();
 		/* Place in a room that isn't on the mandatory path */
@@ -848,7 +851,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			if (Rectangle.Utils.containsAny(rectangle, gmap.pathBetweenStairs))
 				/* Room is on mandatory path. Skip it. */
 				continue;
-			if (!canPlaceWalkersIn(1, Rectangle.Utils.cellsList(rectangle), waterborn, flying))
+			if (!canPlaceWalkersIn(initial, 1, Rectangle.Utils.cellsList(rectangle), waterborn, flying))
 				continue;
 			/* Let's do it */
 			final Collection<IAnimate> monsters = new ArrayList<>(1);
@@ -857,7 +860,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			/* Dangerous monsters are always sleeping */
 			mas.setSleeping();
 			final Iterator<Coord> places = stable.shuffle(rectangle.getAll()).iterator();
-			placeMonstersIn(monsters, places, acc);
+			placeMonstersIn(initial, monsters, places, acc);
 			level.putRedCarpet(zoi, detail, rectangle);
 			level.redCarpetRooms.add(gmap.getIndex(rectangle));
 			/* Book the room */
@@ -912,12 +915,14 @@ public class LevelPlacement extends LightLevelPlacement {
 				return true;
 		}
 
-		if (!level.grid.map[candidate.x][candidate.y].canPutAnimate(waterborn, flying, false))
+		final boolean initial = true;
+
+		if (!level.grid.map[candidate.x][candidate.y].canPutAnimate(initial, waterborn, flying, false))
 			/* Cannot place 'candidate' */
 			return false;
 
 		final int nbToPlaceAround = members.size() - 1;
-		if (!canPlaceGroupAround(candidate, nbToPlaceAround, waterborn, flying))
+		if (!canPlaceGroupAround(initial, candidate, nbToPlaceAround, waterborn, flying))
 			/* Cannot place group around */
 			return false;
 
@@ -942,7 +947,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				continue;
 			}
 			final Coord q = gi.next();
-			if (level.grid.map[q.x][q.y].canPutAnimate(waterborn, flying, false)) {
+			if (level.grid.map[q.x][q.y].canPutAnimate(initial, waterborn, flying, false)) {
 				level.setWalkerOrEngraved(level.grid, q, member, false, false);
 				final boolean added_ = result.add(member);
 				assert added_ : "Monster got placed twice";
@@ -973,6 +978,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		final int nbMonsters = members.size();
 		if (nbMonsters == 0)
 			return false;
+		final boolean initial = true;
 		final boolean waterborn;
 		final boolean flying;
 		{
@@ -988,12 +994,12 @@ public class LevelPlacement extends LightLevelPlacement {
 				/* Too small */
 				continue;
 			final List<Coord> cells = Rectangle.Utils.cellsList(rectangle);
-			if (!canPlaceWalkersIn(nbMonsters, cells, waterborn, flying) || !canPutFire(cells))
+			if (!canPlaceWalkersIn(initial, nbMonsters, cells, waterborn, flying) || !canPutFire(cells))
 				continue;
 			final List<Coord> shuffle = stable.shuffle(cells);
 			final Coord center = Rectangle.Utils.center(rectangle);
 			placeFire(center, shuffle);
-			final boolean allPut = placeMonstersIn(members, shuffle.iterator(), acc);
+			final boolean allPut = placeMonstersIn(initial, members, shuffle.iterator(), acc);
 			if (!allPut)
 				Global.infoLog(SquidTags.GENERATION,
 						"Could not place all monsters of a Group into a Rectangle. This is a harmless bug.");
@@ -1116,6 +1122,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			return false;
 
 		final List<Coord> availables = Lists.toArrayList(grass);
+		final boolean initial = true;
 
 		int nbm = 0;
 
@@ -1125,7 +1132,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			for (Coord c : stable.getRandomStartIterable(availables)) {
 				/* Valid cast, because grass cannot be on a wall */
 				final IMapCell.Floor s = (IMapCell.Floor) level.grid.map[c.x][c.y];
-				if (s.canPutAnimate(false, false, true)) {
+				if (s.canPutAnimate(initial, false, false, true)) {
 					final IAnimate fresh = mf.createMonster(MKind.SKELETON);
 					/*
 					 * It is important to place a living monster, because
@@ -1186,7 +1193,8 @@ public class LevelPlacement extends LightLevelPlacement {
 		return nbMonsters == 0 || 0 < nbm;
 	}
 
-	private boolean canPlaceWalkersIn(int nb, List<Coord> cells, boolean waterborn, boolean flying) {
+	private boolean canPlaceWalkersIn(boolean initial, int nb, List<Coord> cells, boolean waterborn,
+			boolean flying) {
 		final int csz = cells.size();
 		if (csz < nb)
 			/* Allocation less quick check */
@@ -1197,13 +1205,13 @@ public class LevelPlacement extends LightLevelPlacement {
 			final Coord next = cells.get(i);
 			if (!DungeonUtility.inLevel(level.rawMap, next))
 				continue;
-			if (map[next.x][next.y].canPutAnimate(waterborn, flying, false))
+			if (map[next.x][next.y].canPutAnimate(initial, waterborn, flying, false))
 				remains--;
 		}
 		return remains == 0;
 	}
 
-	private boolean placeMonstersIn(Collection<IAnimate> group, Iterator<Coord> possibles,
+	private boolean placeMonstersIn(boolean initial, Collection<IAnimate> group, Iterator<Coord> possibles,
 			Collection<IAnimate> acc) {
 		final Iterator<IAnimate> monsters = group.iterator();
 		while (monsters.hasNext() && possibles.hasNext()) {
@@ -1211,7 +1219,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			final boolean waterborn = monster.getMonsterKind().isWaterborn();
 			final boolean flying = monster.isFlying();
 			final Coord c = possibles.next();
-			if (level.grid.map[c.x][c.y].canPutAnimate(waterborn, flying, false)) {
+			if (level.grid.map[c.x][c.y].canPutAnimate(initial, waterborn, flying, false)) {
 				assert !level.hasInCache(monster) : "Monster is being placed twice: " + monster;
 				final boolean placed = level.setWalkerOrEngraved(level.grid, c, monster, false, false);
 				assert placed;
@@ -1313,6 +1321,7 @@ public class LevelPlacement extends LightLevelPlacement {
 
 		/* The longest sight distance, to be safe for all players */
 		final double sightDistance = IRace.ELF.getSightDistance();
+		final boolean initial = true;
 
 		final ZOIComputer zoi = new ZOIComputer(level, gmap);
 
@@ -1371,7 +1380,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				final List<Coord> cells = zone.getAll();
 				for (Coord p : stable.getRandomStartIterable(cells)) {
 					final IMapCell sge = level.grid.map[p.x][p.y];
-					if (!sge.canPutAnimate(waterborn, flying, false))
+					if (!sge.canPutAnimate(initial, waterborn, flying, false))
 						continue;
 
 					if (level.start != null && level.start.distance(p) <= sightDistance)
@@ -1432,7 +1441,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				continue;
 			}
 			final IMapCell mc = level.grid.map[c.x][c.y];
-			if (mc.canPutAnimate(mk.isWaterborn(), mk.isFlying(), false)) {
+			if (mc.canPutAnimate(true, mk.isWaterborn(), mk.isFlying(), false)) {
 				final IAnimate animate = mf.createMonster(mk);
 				final boolean added = level.setWalkerOrEngraved(level.grid, c, animate, false, false);
 				if (added)
@@ -1796,7 +1805,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				/* Tell monsters to stay in the throne room */
 				for (int i = 0; i < nbb; i++)
 					monsters.get(i).getAI().setZone(throneFloorZone);
-				placeMonstersIn(monsters, stable.shuffle(throneFloor).iterator(), acc);
+				placeMonstersIn(true, monsters, stable.shuffle(throneFloor).iterator(), acc);
 				lg.generatedQuestCallback(queenOrKing ? QuestKind.GOBLIN_QUEEN : QuestKind.GOBLIN_KING);
 
 				forbiddenChestLocations = pool.obtainSC();

@@ -169,7 +169,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			 */
 			for (IAnimate player : players) {
 				/* This call updates 'player''s position */
-				final boolean put = first.addAnimateElementAtOrFallback(player, first.start, stable,
+				final boolean put = first.addAnimateElementAtOrFallback(true, player, first.start, stable,
 						Direction.CARDINALS, false);
 				if (!put)
 					throw new UnbuildableLevel("Cannot place player: " + player);
@@ -220,9 +220,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption, boolean dry)
 			throws PlayerChangeLevelException {
 		if (!toSchedule.contains(element.getLevel())) {
-			Global.errLog(Tags.GAME,
-					"The level (depth " + element
-							.getLevel().depth + ") of the element being scheduled (" + element
+			Global.errLog(Tags.GAME, "The level (depth " + element.getLevel().depth
+					+ ") of the element being scheduled (" + element
 					+ ") isn't marked as schedulable. This is a bug. Skipping this event and removing it asap.");
 			return TryMoveResult.UNSCHEDULE_ME;
 		}
@@ -240,7 +239,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			final BumpAnimateMoveResolution bamr = (BumpAnimateMoveResolution) imr;
 			final IAnimate bumpedInto = bamr.getBumpedInto();
 			final Team et = element.getTeam();
-			if (et.equals(bumpedInto.getTeam()) || et == Team.NEUTRAL) {
+			final Team bit = bumpedInto.getTeam();
+			if (et == bit || et == Team.NEUTRAL) {
 				if (player && !dry)
 					writeInInfoPanel(global.messages.yourTeammateLikesThisCaress(), null);
 				/*
@@ -250,18 +250,29 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				 */
 				return TryMoveResult.NOT_CONSUMED;
 			} else {
-				/* Else 'element' is attacking 'bumpedInto' */
-				if (!dry) {
-					/*
-					 * This call may move 'bumpedInto' (if 'element' has a
-					 * weapon of force for example).
-					 */
-					final IAttackSolver<T> ias = new ContactAttackSolver<T>(this, element, bumpedInto,
-							moption);
-					ias.solve();
-					resolve(ias, false);
+				final TryMoveResult tmr;
+				if (et.allies(bit, true)) {
+					/* Two allies bump into each other */
+					if (player) {
+						/* Swap positions */
+						final boolean done = moveResolutioner.swap(element, bumpedInto, dry);
+						tmr = done ? TryMoveResult.CONSUMED : TryMoveResult.NOT_CONSUMED;
+					} else
+						tmr = TryMoveResult.NOT_CONSUMED;
+				} else {
+					if (!dry) {
+						/*
+						 * This call may move 'bumpedInto' (if 'element' has a
+						 * weapon of force for example).
+						 */
+						final IAttackSolver<T> ias = new ContactAttackSolver<T>(this, element, bumpedInto,
+								moption);
+						ias.solve();
+						resolve(ias, false);
+					}
+					tmr = TryMoveResult.CONSUMED;
 				}
-				return TryMoveResult.CONSUMED;
+				return tmr;
 			}
 		case BUMP_BARREL: {
 			if (player && !dry) {
@@ -877,7 +888,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		}
 	}
 
-	/* @Nullable */ Level<?> getLevelAtDepth(int depth) {
+			/* @Nullable */ Level<?> getLevelAtDepth(int depth) {
 		return depthToLevel.get(depth);
 	}
 

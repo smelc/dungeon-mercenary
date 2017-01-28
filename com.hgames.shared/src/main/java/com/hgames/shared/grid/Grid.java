@@ -1,6 +1,5 @@
 package com.hgames.shared.grid;
 
-import java.io.Serializable;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -42,7 +41,7 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public final class Grid implements Serializable {
+public final class Grid implements com.hgames.rhogue.grid.Grid {
 
 	/** The main data structure */
 	public final IMapCell[][] map;
@@ -457,6 +456,7 @@ public final class Grid implements Serializable {
 		return staticLighting;
 	}
 
+	@Override
 	public boolean isInGrid(int x, int y) {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
@@ -474,10 +474,12 @@ public final class Grid implements Serializable {
 			return null;
 	}
 
+	@Override
 	public int getWidth() {
 		return map.length;
 	}
 
+	@Override
 	public int getHeight() {
 		return getWidth() == 0 ? 0 : map[0].length;
 	}
