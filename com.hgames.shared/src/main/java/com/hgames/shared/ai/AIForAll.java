@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.hgames.lib.collection.Unions;
 import com.hgames.rhogue.ai.SkeletalAI;
+import com.hgames.rhogue.level.ILevel;
 import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
 import com.hgames.shared.Game;
@@ -26,6 +27,7 @@ import com.hgames.shared.level.Level;
 import com.hgames.shared.level.LevelUtils;
 import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.AI.AIState;
+import com.hgames.shared.move.IMoveResolution;
 import com.hgames.shared.pool.HPool;
 import com.hgames.shared.team.Team;
 
@@ -230,7 +232,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
 	boolean tryMove(Direction d) {
 		if (!canBeOn(animate.getX() + d.deltaX, animate.getY() + d.deltaY, false,
-				isHuntingTargetOnAnotherLevel()))
+				isHuntingTargetOnAnotherLevel() || isFollowingPlayerToAnotherLevel()))
 			/* Do not fall into a chasm if not flying */
 			return false;
 		TryMoveResult res;
@@ -253,33 +255,34 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		}
 	}
 
-			/**
-			 * @param level
-			 *            The level to which {@code c} belongs.
-			 * @param c
-			 *            Some coordinate, that may be unwalkable (stair).
-			 * @param deepWater
-			 *            Whether deep water is acceptable
-			 * @return A coordinate adjacent to {@code c}, that can be walked
-			 *         on, and from which it is possible to move to {@code c}.
-			 *         The closest to the monster is being returned.
-			 */
-			/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean deepWater) {
+	/**
+	 * @param level
+	 *            The level to which {@code c} belongs.
+	 * @param c
+	 *            Some coordinate, that may be unwalkable (stair).
+	 * @param deepWater
+	 *            Whether deep water is acceptable
+	 * @return A coordinate adjacent to {@code c}, that can be walked
+	 *         on, and from which it is possible to move to {@code c}.
+	 *         The closest to the monster is being returned.
+	 */
+	/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean deepWater) {
 		for (Direction d : Direction.OUTWARDS) {
-			try {
-				switch (game.tryMove(animate, d, null, true)) {
-				case CONSUMED:
-				case UNSCHEDULE_ME:
-					/* Not sure about this last one */
-					return c.translate(d);
-				case NOT_CONSUMED:
-					continue;
-				}
-			} catch (PlayerChangeLevelException e) {
-				Global.errLog(Tags.GAME, "Monster should not trigger "
-						+ PlayerChangeLevelException.class.getSimpleName() + " exception");
+			final IMoveResolution imr = level.canGo(game, animate, d, null, true);
+			switch (imr.getKind()) {
+			case BUMP_ANIMATE:
+			case BUMP_BARREL:
+			case BUMP_CLOSED_DOOR:
+			case BUMP_INANIMATE:
+			case BUMP_INANIMATE_FILLED_RACK:
+			case CANNOT_GO:
+			case CANNOT_MOVE_BARREL:
+			case DIVE_INTO_DEPTHS_QUESTION:
 				continue;
+			case CAN_GO:
+				return c.translate(d);
 			}
+			throw Utils.newUnmatchedISE(imr.getKind());
 		}
 		return null;
 	}
@@ -327,24 +330,22 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		final Coord dest = findClosestWalkableToMoveTo(level, stairToTake, false);
 		if (dest == null)
 			return null;
-		final List<Coord> path = findPathLarge(level, dest,
-				(int) Math.ceil(animate.toCoord().distance(stairToTake)), null);
+		final List<Coord> path = findPathLarge(level, dest, (level.getWidth() + level.getHeight()) / 2, null);
 		if (path == null)
 			return null;
 		if (path.isEmpty() && !animate.toCoord().isAdjacent(stairToTake))
 			return null;
 		/* Because the stair cannot be walked on */
-		assert !path.get(path.size() - 1).equals(stairToTake);
+		assert path.isEmpty() || !path.get(path.size() - 1).equals(stairToTake);
 		path.add(stairToTake);
 		return path;
 	}
 
 	void doRandomMove() {
-		final Level<?> l = animate.getLevel();
-		if (l == null)
+		final ILevel<IMapCell> level = animate.getLevel();
+		if (level == null)
 			return;
 
-		final IMapCell[][] map = l.grid.map;
 		final Coord base = animate.toCoord();
 
 		final RNG stable = game.getStableRNG();
@@ -358,9 +359,9 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			final Coord dest = base.translate(d);
 			final int x = dest.x;
 			final int y = dest.y;
-			if (!l.grid.isInGrid(x, y))
+			final IMapCell mc = level.getMapCellAt(x, y);
+			if (mc == null)
 				continue;
-			final IMapCell mc = map[x][y];
 			switch (mc.getMapCellKind()) {
 			case WALL:
 				continue;
@@ -369,7 +370,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 					continue;
 				//$FALL-THROUGH$
 			case FLOOR:
-				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) map[x][y];
+				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
 				if (stack.getWalker() == null) {
 					/* Do the move */
 					tryMove(d);
@@ -390,18 +391,12 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	 *            Useful when hunting a target that moved to the next level
 	 */
 	boolean canBeOn(int x, int y, boolean checkWalker, boolean allowLevelChange) {
-		final Level<?> level = animate.getLevel();
+		final ILevel<IMapCell> level = animate.getLevel();
 		if (level == null)
 			return false;
-		if (x < 0 || y < 0)
+		final IMapCell mc = level.getMapCellAt(x, y);
+		if (mc == null)
 			return false;
-		final int width = level.grid.map.length;
-		if (width <= x)
-			return false;
-		final int height = width == 0 ? 0 : level.grid.map[0].length;
-		if (height <= y)
-			return false;
-		final IMapCell mc = level.grid.map[x][y];
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 			if (!animate.isFlying())
@@ -435,13 +430,15 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	void checkPathIsOnFloorsOnly(boolean wanderingOrHunting, List<Coord> path) {
 		if (path == null)
 			return;
-		final Level<?> level = animate.getLevel();
+		final ILevel<IMapCell> level = animate.getLevel();
 		if (level == null)
 			return;
 		for (Coord c : path) {
 			if (c == null)
 				continue;
-			final IMapCell mc = level.grid.map[c.x][c.y];
+			final IMapCell mc = level.getMapCellAt(c.x, c.y);
+			if (mc == null)
+				continue;
 			switch (mc.getMapCellKind()) {
 			case CHASM:
 				Global.errLog(Tags.AI, (wanderingOrHunting ? "Wandering" : "Hunting")
@@ -472,6 +469,32 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			return hunted != null && animate.getLevel() != hunted.getLevel();
 		}
 		throw Utils.newUnmatchedISE(ais);
+	}
+
+	private boolean isFollowingPlayerToAnotherLevel() {
+		switch (animate.getTeam()) {
+		case MONSTERS:
+		case NEUTRAL:
+		case PLAYER:
+			return false;
+		case PLAYER_ALLIES:
+			final AI ai = animate.getAI();
+			final AIState state = ai.getState();
+			switch (state) {
+			case GUARDING:
+			case HUNTING:
+			case SLEEPING:
+				return false;
+			case WANDERING:
+				final Coord end = ai.getPathEnd();
+				if (end == null)
+					return false;
+				final ILevel<?> level = animate.getLevel();
+				return level.getExits().contains(end);
+			}
+			return false;
+		}
+		throw Utils.newUnmatchedISE(animate.getTeam());
 	}
 
 	@Override

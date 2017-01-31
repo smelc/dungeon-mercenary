@@ -83,7 +83,7 @@ import squidpony.squidmath.RNG;
  * 
  * @see Grid
  */
-public final class Level<T> implements ILevel, Serializable {
+public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	protected transient HColorCenter<T> colorCenter;
 
@@ -1381,7 +1381,7 @@ public final class Level<T> implements ILevel, Serializable {
 	 * not be valid w.r.t to the map (view port too décalé).
 	 */
 	public/* @Nullable */Coord getLastTopLeftCellMapDrawn() {
-		if (lastBotLeftMapCellDrawn == null)
+		if (lastBotLeftMapCellDrawn == null || layers == null)
 			return null;
 		else
 			return Coord.get(lastBotLeftMapCellDrawn.x,
@@ -1497,6 +1497,24 @@ public final class Level<T> implements ILevel, Serializable {
 	@Override
 	public int getHeight() {
 		return height;
+	}
+
+	@Override
+	public IMapCell getMapCellAt(int x, int y) {
+		return grid.isInGrid(x, y) ? grid.map[x][y] : null;
+	}
+
+	private transient List<Coord> exits;
+
+	@Override
+	public List<Coord> getExits() {
+		if (exits == null) {
+			exits = new ArrayList<>(2);
+			exits.add(start);
+			exits.add(exit);
+		}
+		assert exits != null;
+		return exits;
 	}
 
 	protected int clampXCoordinate(int x) {

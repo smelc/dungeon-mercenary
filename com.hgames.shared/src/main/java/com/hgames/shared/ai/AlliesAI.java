@@ -254,9 +254,8 @@ public class AlliesAI<T> extends AIForAll<T> {
 				if (!player.isDead()) {
 					if (plevel == null)
 						plevel = player.getLevel();
-					if (plevel != null && plevel != level) {
+					if (plevel != null && plevel != level)
 						return pathToGetToStairToGetTo(plevel);
-					}
 					final double distance = me.distance(player.toCoord());
 					PCELL.union(player, distance);
 				}

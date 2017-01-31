@@ -87,6 +87,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	public char getSymbol();
 
 	/** The level of this element. {@code null} only when initializing. */
+	@Override
 	public /* @Nullable */ Level<?> getLevel();
 
 	/**

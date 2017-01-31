@@ -144,7 +144,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	 * @return The recalling action.
 	 */
 	public Action addGdxAnimatedActor(final Actor a, final
-			/* @Nullable */ MoveToAction moveTo) {
+	/* @Nullable */ MoveToAction moveTo) {
 		gdxAnimations.add(a);
 		if (moveTo != null)
 			mapViewPortDependent.add(moveTo);
@@ -424,6 +424,9 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 
 		for (CoordNDouble entry : application) {
 			final Coord relative = game.extras.absoluteToSquidMapViewPort(entry.c);
+			if (relative == null)
+				/* Unavailable */
+				continue;
 			if (relative.x < 0 || relative.y < 0)
 				/* Not visible */
 				continue;

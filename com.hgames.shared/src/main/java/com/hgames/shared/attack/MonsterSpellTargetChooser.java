@@ -18,7 +18,6 @@ import com.hgames.shared.group.IGroup.GroupKind;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
-import com.hgames.shared.pool.HPool;
 import com.hgames.shared.team.Team;
 
 import squidpony.squidgrid.iterator.SquidIterators;

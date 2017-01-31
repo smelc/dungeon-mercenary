@@ -554,8 +554,9 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final IMessages msgs = game.getMessages();
 
 		switch (ae.getTeam()) {
-		case MONSTERS:
 		case PLAYER:
+			return;
+		case MONSTERS:
 			break;
 		case NEUTRAL:
 			effects.append(msgs.neutral(), hcc.getNeutral());

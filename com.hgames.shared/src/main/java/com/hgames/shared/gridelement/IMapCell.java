@@ -33,7 +33,7 @@ import squidpony.annotation.GwtIncompatible;
 /**
  * @author smelC
  */
-public interface IMapCell extends Serializable {
+public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable {
 
 	/**
 	 * @return The character to draw for this stack.
@@ -61,8 +61,6 @@ public interface IMapCell extends Serializable {
 	public boolean canPutAnimate(boolean initial, boolean waterborn, boolean flying, boolean engraved);
 
 	public/* @Nullable */IGuardable getGuardable();
-
-	public boolean seenByPlayer();
 
 	/**
 	 * Records that this cell has been seen by players.
