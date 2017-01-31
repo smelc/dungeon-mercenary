@@ -58,10 +58,9 @@ public class LevelUtils {
 			final Coord ecoord = element.toCoord();
 			final Union<Coord> targets;
 			if (what == ThrowableOrSpellTarget.ENEMY)
-				targets = level.getEnemiesOf(pool, element.getTeam());
+				targets = level.getEnemiesOf(element.getTeam());
 			else
-				targets = level.getAlliesOf(pool, element.getTeam(),
-						what == ThrowableOrSpellTarget.ALLY_OR_ITSELF);
+				targets = level.getAlliesOf(element.getTeam(), what == ThrowableOrSpellTarget.ALLY_OR_ITSELF);
 			double minDistance = Double.MAX_VALUE;
 			Coord atMinDistance = null;
 			for (Coord target : targets) {

@@ -195,7 +195,7 @@ public class MapInputListener extends InputListener {
 	public static int yToSquidMapCell(SizeManager szm, Level<?> current, float y) {
 		assert canTranslateXorY(current);
 		final float gdxy = yToGdxMapCell(szm, y);
-		final int vvcm = szm.getVisibleVerticalCellsOfMap(current.height);
+		final int vvcm = szm.getVisibleVerticalCellsOfMap(current.getHeight());
 		final int up = MathUtils.floor(gdxy);
 		/*
 		 * libgdx's position is bottom-left relative. But in SquidLib, cells

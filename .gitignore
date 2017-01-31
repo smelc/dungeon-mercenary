@@ -5,6 +5,7 @@ BMFont
 
 SquidLib/
 com.hgames.gdx.gamejolt/
+com.hgames.rhogue/
 com.hgames.lib/
 
 RegExodus/
@@ -17,7 +18,6 @@ android-studio/squidlib-gdx/*
 android-studio/squidlib-util/*
 
 com.hgames.awt.andmyaxe/bin
-
 
 com.hgames.gdx/build/
 

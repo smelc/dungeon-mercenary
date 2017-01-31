@@ -44,7 +44,7 @@ import squidpony.squidmath.Coord;
  * @see Inventory
  */
 public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOrTrap, IFGColorProvider,
-		IGuardableProvider, Movable {
+		IGuardableProvider, Movable, com.hgames.rhogue.animate.IAnimate {
 
 	/**
 	 * Sets {@code this}' coordinates.
@@ -77,17 +77,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 */
 	public int getFullHealth();
 
-	/**
-	 * @return Whether this element is controlled by a player.
-	 */
-	public boolean isPlayer();
-
 	public boolean isAt(Coord c);
-
-	/**
-	 * @return Whether {@code this} is dead.
-	 */
-	public boolean isDead();
 
 	public boolean isFlying();
 

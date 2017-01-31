@@ -184,8 +184,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			 * screen, without any pending resize. If there are pending resizes,
 			 * we MUST do this.
 			 */
-			current.reinit(buildReinitLevelInput(current.depth, current.width, current.height), players,
-					stable, global.detailRNG);
+			current.reinit(buildReinitLevelInput(current.depth, current.getWidth(), current.getHeight()),
+					players, stable, global.detailRNG);
 			toSchedule.add(current);
 			/*
 			 * I prefer to reinitialize adjacent levels here, to have the
@@ -905,7 +905,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		 * Now collect non-monsters stuff in the player's vicinity.
 		 * getPlayers(false) <- to be safe.
 		 */
-		final Iterator<Coord> it = new SquidIterators.CenteredSquare(current.width, current.height,
+		final Iterator<Coord> it = new SquidIterators.CenteredSquare(current.getWidth(), current.getHeight(),
 				player.toCoord(), (int) Math.floor(player.getRace().getSightDistance()));
 		boolean bs = false;
 		while (it.hasNext()) {
@@ -1080,8 +1080,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	}
 
 	private <U> boolean hasVisibleMapSize(Level<?> current, U[][] objs) {
-		final int width = sizeManager.getVisibleHorizontalCellsOfMap(current.width);
-		final int height = sizeManager.getVisibleVerticalCellsOfMap(current.height);
+		final int width = sizeManager.getVisibleHorizontalCellsOfMap(current.getWidth());
+		final int height = sizeManager.getVisibleVerticalCellsOfMap(current.getHeight());
 
 		if (objs.length != width)
 			return false;

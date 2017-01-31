@@ -155,7 +155,7 @@ public final class GDXGame extends Game<Color> {
 			return;
 		}
 
-		buildPanels(current.width, current.height, buildNonMapPanels);
+		buildPanels(current.getWidth(), current.getHeight(), buildNonMapPanels);
 
 		putMapsForPlayers(true);
 
@@ -317,7 +317,7 @@ public final class GDXGame extends Game<Color> {
 		if (current == null)
 			return -1;
 		else
-			return sizeManager.getVisibleHorizontalCellsOfMap(current.width);
+			return sizeManager.getVisibleHorizontalCellsOfMap(current.getWidth());
 	}
 
 	public int getVisibleVerticalCellsOfMap() {
@@ -325,7 +325,7 @@ public final class GDXGame extends Game<Color> {
 		if (current == null)
 			return -1;
 		else
-			return sizeManager.getVisibleVerticalCellsOfMap(current.height);
+			return sizeManager.getVisibleVerticalCellsOfMap(current.getHeight());
 	}
 
 	public Stage getStage() {
@@ -686,7 +686,7 @@ public final class GDXGame extends Game<Color> {
 
 		/* Rebuilds an put all panels */
 		for (Level<Color> scheduled : toSchedule)
-			scheduled.setLayers(buildFreshLayers(scheduled.width, scheduled.height));
+			scheduled.setLayers(buildFreshLayers(scheduled.getWidth(), scheduled.getHeight()));
 
 		go(false, false, true);
 
@@ -866,7 +866,7 @@ public final class GDXGame extends Game<Color> {
 
 			final Level<?> currentLevel = getCurrentLevel();
 			final Coord mpl = currentLevel == null ? null
-					: sizeManager.getMapPixelsBottomLeft(currentLevel.width, currentLevel.height);
+					: sizeManager.getMapPixelsBottomLeft(currentLevel.getWidth(), currentLevel.getHeight());
 			final int mx, my;
 			if (mpl == null) {
 				Global.errLog(SquidTags.LAYOUT,

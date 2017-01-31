@@ -1,6 +1,5 @@
 package com.hgames.shared.ai;
 
-import static com.hgames.shared.level.LevelUtils.hasLOS;
 import static com.hgames.shared.level.LevelUtils.neighborTo;
 import static com.hgames.shared.level.LevelUtils.onMapCellKind;
 
@@ -113,20 +112,9 @@ public class Hunting {
 				final Coord stairToTake = level.depth < hlevel.depth
 						? /* target when down */ level.exit : level.start;
 				if (!stairToTake.equals(pathEnd)) {
-					/*
-					 * Need to compute the route. Not using DijkstraMap, because
-					 * stairs aren't walkable.
-					 */
-					final Coord dest = mte.findClosestWalkableToMoveTo(level, stairToTake, false);
-					if (dest == null)
+					final List<Coord> path = mte.findPathToStair(level, stairToTake);
+					if (path == null)
 						return true;
-					final List<Coord> path = mte.findPathLarge(level, dest,
-							(int) Math.ceil(mpos.distance(stairToTake)), null);
-					if (path == null || path.isEmpty())
-						return true;
-					/* Because the stair cannot be walked on */
-					assert !path.get(path.size() - 1).equals(stairToTake);
-					path.add(stairToTake);
 					mas.setPath(path);
 				}
 
@@ -239,7 +227,7 @@ public class Hunting {
 			final IAnimate monster = mte.getAnimate();
 			if (monster.getAttributes().isTelepathic())
 				return chosen;
-			if (hasLOS(level, monster, chosen.toCoord()))
+			if (mte.hasLOS(monster, chosen))
 				return chosen;
 			return null;
 		}

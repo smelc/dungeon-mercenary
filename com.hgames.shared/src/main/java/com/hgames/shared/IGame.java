@@ -52,6 +52,8 @@ public interface IGame<T> {
 	 */
 	public RNG getStableRNG();
 
+	public RNG getDetailRNG();
+
 	/**
 	 * This method is called at every gdx call to render(). It should be fast.
 	 * 
@@ -283,6 +285,11 @@ public interface IGame<T> {
 				}
 				throw Utils.newUnmatchedISE(throwMode.solver.getTargetKind());
 			}
+		}
+
+		@Override
+		public final RNG getDetailRNG() {
+			return getGlobal().detailRNG;
 		}
 
 		@Override

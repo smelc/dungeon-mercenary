@@ -173,7 +173,6 @@ public final class MonsterSpellTargetChooser {
 			/* Fallback */
 			return target == null ? null : target.toCoord();
 
-		final HPool pool = game.getGlobal().pool;
 		final Team atteam = attacker.getTeam();
 
 		final Level<?> level = attacker.getLevel();
@@ -186,7 +185,7 @@ public final class MonsterSpellTargetChooser {
 
 		/* Try to find another target */
 
-		final Union<Coord> enemies = level.getEnemiesOf(pool, atteam);
+		final Union<Coord> enemies = level.getEnemiesOf(atteam);
 		final Iterator<Coord> it = enemies.iterator();
 		PCELL.clear();
 		while (it.hasNext()) {

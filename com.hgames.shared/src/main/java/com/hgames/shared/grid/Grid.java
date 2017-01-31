@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Set;
 
+import com.hgames.rhogue.grid.SkeletalGrid;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -41,7 +42,7 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public final class Grid implements com.hgames.rhogue.grid.Grid {
+public final class Grid extends SkeletalGrid {
 
 	/** The main data structure */
 	public final IMapCell[][] map;
@@ -116,8 +117,8 @@ public final class Grid implements com.hgames.rhogue.grid.Grid {
 		final int szwc = hcc.getLevelColors().getWalls(Layer.FG).size();
 
 		/*
-		 * We need to rebuild vanilla walls that were remove from the serialized
-		 * form to reduce its size.
+		 * We need to rebuild vanilla walls that were removed from the
+		 * serialized form to reduce its size.
 		 */
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++) {
@@ -454,13 +455,6 @@ public final class Grid implements com.hgames.rhogue.grid.Grid {
 	 */
 	public int[][] getStaticLighting() {
 		return staticLighting;
-	}
-
-	@Override
-	public boolean isInGrid(int x, int y) {
-		final int width = map.length;
-		final int height = width == 0 ? 0 : map[0].length;
-		return 0 <= x && x < width && 0 <= y && y < height;
 	}
 
 	public boolean isInGrid(Coord c) {

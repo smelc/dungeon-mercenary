@@ -8,6 +8,7 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.gridelement.IMapCell;
+import com.hgames.shared.gridelement.floor.FloorTerrain;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.team.Team;
@@ -111,11 +112,42 @@ public class DrawOptions {
 			boolean showBurieds) {
 		final Attributes attrs = ae.getAttributes();
 		final IMapCell mc = level.grid.map[c.x][c.y];
-		final boolean inWater = mc.isDeepWater();
+		final boolean inWater = isDeepWater(mc);
 		final boolean telepathic = ae.getAttributes().isTelepathic();
 		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(), attrs.getParalysisLevel(),
 				attrs.getPoisoningLevel(), telepathic, inWater, attrs.isOnFire(), showBurieds);
 
 		return INSTANCE;
+	}
+
+	private static final boolean isDeepWater(IMapCell cell) {
+		switch (cell.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) cell;
+			final FloorTerrain lop = floor.getLiquidOrPlant();
+			if (lop == null)
+				return false;
+			else {
+				switch (lop.kind) {
+				case BENCH:
+				case CHASM_NEIGHBOR:
+				case GRASS:
+				case GRAVAS:
+				case HIGH_GRASS:
+				case LAVA:
+				case MUD:
+				case SHALLOW_WATER:
+				case TOMB:
+					return false;
+				case DEEP_WATER:
+					return true;
+				}
+				throw Utils.newUnmatchedISE(lop.kind);
+			}
+		}
+		throw Utils.newUnmatchedISE(cell.getMapCellKind());
 	}
 }

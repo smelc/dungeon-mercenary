@@ -86,9 +86,6 @@ public interface IMapCell extends Serializable {
 
 	public MapCellKind getMapCellKind();
 
-	// FIXME CH Remove me
-	public boolean isDeepWater();
-
 	/**
 	 * @author smelC
 	 */
@@ -162,37 +159,6 @@ public interface IMapCell extends Serializable {
 			return result;
 		}
 
-		@Override
-		public final boolean isDeepWater() {
-			switch (getMapCellKind()) {
-			case CHASM:
-			case WALL:
-				return false;
-			case FLOOR:
-				final IMapCell.Floor floor = (IMapCell.Floor) this;
-				final FloorTerrain lop = floor.getLiquidOrPlant();
-				if (lop == null)
-					return false;
-				else {
-					switch (lop.kind) {
-					case BENCH:
-					case CHASM_NEIGHBOR:
-					case GRASS:
-					case GRAVAS:
-					case HIGH_GRASS:
-					case LAVA:
-					case MUD:
-					case SHALLOW_WATER:
-					case TOMB:
-						return false;
-					case DEEP_WATER:
-						return true;
-					}
-					throw Utils.newUnmatchedISE(lop.kind);
-				}
-			}
-			throw Utils.newUnmatchedISE(getMapCellKind());
-		}
 	}
 
 	/**

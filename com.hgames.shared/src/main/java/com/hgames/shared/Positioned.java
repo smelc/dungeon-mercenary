@@ -5,11 +5,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public interface Positioned {
-
-	public int getX();
-
-	public int getY();
+public interface Positioned extends com.hgames.rhogue.grid.Positioned {
 
 	/**
 	 * @return {@code this}' coordinates.

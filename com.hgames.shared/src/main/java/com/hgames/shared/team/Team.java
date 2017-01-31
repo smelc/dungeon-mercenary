@@ -8,7 +8,7 @@ import com.hgames.shared.gridelement.IAnimate;
  * 
  * @author smelC
  */
-public enum Team {
+public enum Team implements com.hgames.rhogue.team.Team {
 	PLAYER, PLAYER_ALLIES, MONSTERS,
 	/** This team is neither the enemy nor ally of any other team */
 	NEUTRAL;
@@ -28,11 +28,11 @@ public enum Team {
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	/**
-	 * @param other
-	 * @return Whether {@code this} is an enemy of {@code other}.
-	 */
-	public boolean adversaries(Team other) {
+	@Override
+	public boolean adversaries(com.hgames.rhogue.team.Team other_) {
+		if (!(other_ instanceof Team))
+			return false;
+		final Team other = (Team) other_;
 		if (this == other)
 			return false;
 		switch (this) {
@@ -66,7 +66,11 @@ public enum Team {
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	public boolean allies(Team other, boolean considerItselfAsAlly) {
+	@Override
+	public boolean allies(com.hgames.rhogue.team.Team other_, boolean considerItselfAsAlly) {
+		if (!(other_ instanceof Team))
+			return false;
+		final Team other = (Team) other_;
 		if (considerItselfAsAlly && this == other)
 			return true;
 		else

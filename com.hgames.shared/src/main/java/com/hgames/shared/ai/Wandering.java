@@ -52,7 +52,7 @@ public final class Wandering {
 
 	/** @return true if frustration peaked and nothing was done about it */
 	static <T> boolean tryWander(AIForAll<T> ai, Level<?> level, boolean wanderAnywhereIfTooMuchFrustrated) {
-		final AI mas = ai.animate.getAI();
+		final AI mas = ai.getAnimate().getAI();
 		final boolean increaseFrustation = ai.followPath(level, mas, false);
 		if (increaseFrustation) {
 			mas.incFrustation(false);

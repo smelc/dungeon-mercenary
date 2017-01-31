@@ -227,6 +227,18 @@ public final class MoveResolutioner<T> {
 			return false;
 		}
 
+		if (c1.isAdjacent(c2)) {
+			final Direction d = c1.toGoTo(c2);
+			/* This check is c1/c2 symmetric */
+			if (d.isDiagonal() && level.grid.isDiagonalMoveStaticallyPossible(c1.x, c1.y, d) != null) {
+				if (!dry) {
+					final RNG detail = game.getDetailRNG();
+					game.writeInInfoPanel(detail.getRandomElement(game.getMessages().bumpIntoWall()));
+				}
+				return false;
+			}
+		}
+
 		/* Whether 'a1' would fall */
 		final boolean fall1 = !a1.isFlying()
 				&& level.extras.getMapCellKindAt(c2.x, c2.y) == MapCellKind.CHASM;
@@ -666,12 +678,11 @@ public final class MoveResolutioner<T> {
 		}
 
 		if (next.needReinit())
-			next.reinit(game.buildReinitLevelInput(next.depth, next.width, next.height), game.players,
-					game.stable, game.global.detailRNG);
-		if (toReschedule != null && toReschedule.needReinit())
-			toReschedule.reinit(
-					game.buildReinitLevelInput(toReschedule.depth, toReschedule.width, toReschedule.height),
+			next.reinit(game.buildReinitLevelInput(next.depth, next.getWidth(), next.getHeight()),
 					game.players, game.stable, game.global.detailRNG);
+		if (toReschedule != null && toReschedule.needReinit())
+			toReschedule.reinit(game.buildReinitLevelInput(toReschedule.depth, toReschedule.getWidth(),
+					toReschedule.getHeight()), game.players, game.stable, game.global.detailRNG);
 
 		/*
 		 * So that, if the players change the zoom level, then goes back to this

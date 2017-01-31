@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 
 import com.hgames.lib.collection.Unions;
+import com.hgames.rhogue.ai.SkeletalAI;
 import com.hgames.shared.Coords;
 import com.hgames.shared.Directions;
 import com.hgames.shared.Game;
@@ -22,6 +23,7 @@ import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IAnimate.Attributes;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.level.LevelUtils;
 import com.hgames.shared.monster.AI;
 import com.hgames.shared.monster.AI.AIState;
 import com.hgames.shared.pool.HPool;
@@ -41,9 +43,8 @@ import squidpony.squidmath.RNG;
  * @param <T>
  *            The type of colors
  */
-public abstract class AIForAll<T> {
+public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 
-	protected final IAnimate animate;
 	protected final Game<T> game;
 
 	private boolean unschedule = false;
@@ -51,7 +52,7 @@ public abstract class AIForAll<T> {
 	protected static boolean debug = false;
 
 	protected AIForAll(IAnimate animate, Game<T> game) {
-		this.animate = animate;
+		super(animate);
 		this.game = game;
 	}
 
@@ -72,7 +73,7 @@ public abstract class AIForAll<T> {
 	 * @param measurement
 	 *            The measurement to use, or null to default to chebyshev.
 	 */
-	public List<Coord> findPathLarge(Level<?> level, Coord target, /* @Nullable */Integer length,
+	public List<Coord> findPathLarge(Level<?> level, Coord target, /* @Nullable */int length,
 			/* @Nullable */ DijkstraMap.Measurement measurement) {
 		assert level != null;
 		final DijkstraMap dijkstraMap = getDijkstraMap(animate, level);
@@ -81,8 +82,8 @@ public abstract class AIForAll<T> {
 		final HashSet<Coord> impassable = pool.obtainSC();
 		final HashSet<Coord> onlyPassable = pool.obtainSC();
 		try {
-			Unions.pourInto(level.getEnemiesOf(pool, team), impassable);
-			Unions.pourInto(level.getAlliesOf(pool, team, true), onlyPassable);
+			Unions.pourInto(level.getEnemiesOf(team), impassable);
+			Unions.pourInto(level.getAlliesOf(team, true), onlyPassable);
 			final DijkstraMap.Measurement save = dijkstraMap.measurement;
 			if (measurement != null)
 				dijkstraMap.measurement = measurement;
@@ -97,7 +98,7 @@ public abstract class AIForAll<T> {
 			long begin = 0;
 			if (debug)
 				begin = System.currentTimeMillis();
-			final List<Coord> path = dijkstraMap.findPathLarge(1, length == null ? 16 : length, impassable,
+			final List<Coord> path = dijkstraMap.findPathLarge(1, length < 0 ? 16 : length, impassable,
 					onlyPassable, animate.toCoord(), target);
 			if (debug) {
 				long duration = System.currentTimeMillis() - begin;
@@ -135,10 +136,6 @@ public abstract class AIForAll<T> {
 		}
 
 		return true;
-	}
-
-	IAnimate getAnimate() {
-		return animate;
 	}
 
 	Game<T> getGame() {
@@ -188,7 +185,7 @@ public abstract class AIForAll<T> {
 
 		if (!Coords.isAdjacent(start, next)) {
 			/* The path has a hole */
-			final List<Coord> path = findPathLarge(level, next, null, null);
+			final List<Coord> path = findPathLarge(level, next, -1, null);
 			if (path == null || path.isEmpty())
 				return true;
 			final boolean useful = mas.addPathPrefix(path);
@@ -296,8 +293,8 @@ public abstract class AIForAll<T> {
 		final HashSet<Coord> impassable = pool.obtainSC();
 		final HashSet<Coord> onlyPassable = pool.obtainSC();
 		try {
-			Unions.pourInto(level.getEnemiesOf(pool, team), impassable);
-			Unions.pourInto(level.getAlliesOf(pool, team, true), onlyPassable);
+			Unions.pourInto(level.getEnemiesOf(team), impassable);
+			Unions.pourInto(level.getAlliesOf(team, true), onlyPassable);
 			long begin = 0;
 			if (debug)
 				begin = System.currentTimeMillis();
@@ -323,6 +320,23 @@ public abstract class AIForAll<T> {
 			return Direction.NONE;
 		else
 			return Direction.toGoTo(fledFrom.toCoord(), animate.toCoord());
+	}
+
+			/* @Nullable */ List<Coord> findPathToStair(Level<?> level, Coord stairToTake) {
+		/* Not using DijkstraMap, because stairs aren't walkable. */
+		final Coord dest = findClosestWalkableToMoveTo(level, stairToTake, false);
+		if (dest == null)
+			return null;
+		final List<Coord> path = findPathLarge(level, dest,
+				(int) Math.ceil(animate.toCoord().distance(stairToTake)), null);
+		if (path == null)
+			return null;
+		if (path.isEmpty() && !animate.toCoord().isAdjacent(stairToTake))
+			return null;
+		/* Because the stair cannot be walked on */
+		assert !path.get(path.size() - 1).equals(stairToTake);
+		path.add(stairToTake);
+		return path;
 	}
 
 	void doRandomMove() {
@@ -460,6 +474,14 @@ public abstract class AIForAll<T> {
 		throw Utils.newUnmatchedISE(ais);
 	}
 
+	@Override
+	public boolean hasLOS(IAnimate a1, IAnimate a2) {
+		final Level<?> level = a1.getLevel();
+		if (level == null || level != a2.getLevel())
+			return false;
+		return LevelUtils.hasLOS(level, a1, a2.toCoord());
+	}
+
 	public static /* @Nullable */ List<Coord> findFleePath(HPool pool, IAnimate animate, Coord fearSource) {
 		final Level<?> level = animate.getLevel();
 		if (level == null)
@@ -469,8 +491,8 @@ public abstract class AIForAll<T> {
 		final HashSet<Coord> impassable = pool.obtainSC();
 		final HashSet<Coord> onlyPassable = pool.obtainSC();
 		try {
-			Unions.pourInto(level.getEnemiesOf(pool, team), impassable);
-			Unions.pourInto(level.getAlliesOf(pool, team, true), onlyPassable);
+			Unions.pourInto(level.getEnemiesOf(team), impassable);
+			Unions.pourInto(level.getAlliesOf(team, true), onlyPassable);
 			final List<Coord> path = dijkstraMap.findFleePathLarge(1, 8, 1.2, impassable, onlyPassable,
 					animate.toCoord(), fearSource);
 			return path;

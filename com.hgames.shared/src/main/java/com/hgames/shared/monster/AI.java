@@ -240,13 +240,17 @@ public class AI implements Serializable {
 	/**
 	 * @param hunted
 	 */
-	public void setHunting(IAnimate hunted, boolean changeState) {
-		if (hunted.getTeam() == Team.NEUTRAL) {
+	public void setHunting(/* @Nullable */ IAnimate hunted, boolean changeState) {
+		if (hunted != null && hunted.getTeam() == Team.NEUTRAL) {
 			Global.errLog(Tags.AI, "A neutral monster be shouldn't chosen as a hunting target. Recovering");
 			return;
 		}
-		if (changeState)
-			this.state = AIState.HUNTING;
+		if (changeState) {
+			if (hunted == null)
+				Global.errLog(Tags.AI, "Hunting state should not be set when hunted target is null.");
+			else
+				this.state = AIState.HUNTING;
+		}
 		this.hunted = hunted;
 		this.path = null;
 		this.frustration = 0;

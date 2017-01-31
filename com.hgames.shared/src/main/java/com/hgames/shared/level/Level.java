@@ -15,6 +15,7 @@ import java.util.Set;
 
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
+import com.hgames.rhogue.level.ILevel;
 import com.hgames.shared.Game;
 import com.hgames.shared.Game.UnbuildableLevel;
 import com.hgames.shared.Global;
@@ -82,7 +83,7 @@ import squidpony.squidmath.RNG;
  * 
  * @see Grid
  */
-public final class Level<T> implements Serializable {
+public final class Level<T> implements ILevel, Serializable {
 
 	protected transient HColorCenter<T> colorCenter;
 
@@ -110,9 +111,9 @@ public final class Level<T> implements Serializable {
 	public final Grid grid;
 
 	/** The map's width. */
-	public final int width;
+	protected final int width;
 	/** The map's height. */
-	public final int height;
+	protected final int height;
 
 	/** How this level was generated */
 	public final LevelKind levelKind;
@@ -1316,59 +1317,55 @@ public final class Level<T> implements Serializable {
 	 *         {@code team}.
 	 */
 	/* This method is optimized, because it is called quite often */
-	public Union<Coord> getEnemiesOrAlliesOf(/* @Nullable */ HPool pool, Team team, boolean enemiesOrAllies,
+	public Union<Coord> getEnemiesOrAlliesOf(Team team, boolean enemiesOrAllies,
 			boolean considerItselfAsAlly) {
-		final EnumSet<Team> toInclude = pool == null ? EnumSet.noneOf(Team.class) : pool.obtainST();
-		try {
-			assert toInclude.isEmpty();
-			/* Detect allocating strategy */
-			for (Team avail : teamToCoords.keySet()) {
-				if (avail.adversariesOrAllies(team, enemiesOrAllies, considerItselfAsAlly))
-					toInclude.add(avail);
-			}
+		final EnumSet<Team> toInclude = EnumSet.noneOf(Team.class);
+		/* Detect allocating strategy */
+		for (Team avail : teamToCoords.keySet()) {
+			if (avail.adversariesOrAllies(team, enemiesOrAllies, considerItselfAsAlly))
+				toInclude.add(avail);
+		}
 
-			switch (toInclude.size()) {
-			case 0:
-				return Unions.getEmpty();
-			case 1: {
-				/* Less allocations, yummy */
-				for (Team avail : teamToCoords.keySet()) {
-					if (toInclude.contains(avail))
-						return Unions.ofOne(teamToCoords.get(avail));
-				}
-				Global.errLog(Tags.GAME,
-						"Unexpected state in " + getClass().getSimpleName() + "::getEnemiesOrAlliesOf");
-				assert false;
-				return Unions.getEmpty();
+		switch (toInclude.size()) {
+		case 0:
+			return Unions.getEmpty();
+		case 1: {
+			/* Less allocations, yummy */
+			for (Team avail : teamToCoords.keySet()) {
+				if (toInclude.contains(avail))
+					return Unions.ofOne(teamToCoords.get(avail));
 			}
-			default: {
-				/* Lazily allocated */
-				List<Set<Coord>> sets = null;
-				for (Team avail : teamToCoords.keySet()) {
-					if (toInclude.contains(avail)) {
-						final HashSet<Coord> set = teamToCoords.get(avail);
-						if (set != null && !set.isEmpty()) {
-							if (sets == null)
-								sets = new ArrayList<Set<Coord>>(2);
-							sets.add(set);
-						}
+			Global.errLog(Tags.GAME,
+					"Unexpected state in " + getClass().getSimpleName() + "::getEnemiesOrAlliesOf");
+			assert false;
+			return Unions.getEmpty();
+		}
+		default: {
+			/* Lazily allocated */
+			List<Set<Coord>> sets = null;
+			for (Team avail : teamToCoords.keySet()) {
+				if (toInclude.contains(avail)) {
+					final HashSet<Coord> set = teamToCoords.get(avail);
+					if (set != null && !set.isEmpty()) {
+						if (sets == null)
+							sets = new ArrayList<Set<Coord>>(2);
+						sets.add(set);
 					}
 				}
-				return sets == null ? Unions.<Coord> getEmpty() : Unions.ofLists(sets);
 			}
-			}
-		} finally {
-			if (pool != null)
-				pool.freeST(toInclude);
+			return sets == null ? Unions.<Coord> getEmpty() : Unions.ofLists(sets);
+		}
 		}
 	}
 
-	public Union<Coord> getEnemiesOf(/* @Nullable */ HPool pool, Team t) {
-		return getEnemiesOrAlliesOf(pool, t, true, /* Irrelevant */ false);
+	@Override
+	public Union<Coord> getEnemiesOf(com.hgames.rhogue.team.Team t) {
+		return getEnemiesOrAlliesOf((Team) t, true, /* Irrelevant */ false);
 	}
 
-	public Union<Coord> getAlliesOf(/* @Nullable */ HPool pool, Team t, boolean considerItselfAsAlly) {
-		return getEnemiesOrAlliesOf(pool, t, false, considerItselfAsAlly);
+	@Override
+	public Union<Coord> getAlliesOf(com.hgames.rhogue.team.Team t, boolean considerItselfAsAlly) {
+		return getEnemiesOrAlliesOf((Team) t, false, considerItselfAsAlly);
 	}
 
 	/**
@@ -1490,6 +1487,16 @@ public final class Level<T> implements Serializable {
 		}
 
 		return Coord.get(resultx * szm.cellPixelsWidth, resulty * szm.cellPixelsHeight);
+	}
+
+	@Override
+	public int getWidth() {
+		return width;
+	}
+
+	@Override
+	public int getHeight() {
+		return height;
 	}
 
 	protected int clampXCoordinate(int x) {
