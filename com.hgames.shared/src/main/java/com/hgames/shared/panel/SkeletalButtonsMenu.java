@@ -289,7 +289,7 @@ public class SkeletalButtonsMenu<T> {
 		if (vimShortcuts
 				&& (verticalMenu && (c == 'k' || c == 'j') || (!verticalMenu && (c == 'h' || c == 'l'))))
 			return false;
-		return Character.isLetter(lc) || Character.isDigit(lc);
+		return Character.isLetter(lc); // || Character.isDigit(lc);
 	}
 
 	/**

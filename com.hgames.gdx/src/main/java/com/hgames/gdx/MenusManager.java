@@ -18,6 +18,7 @@ import com.badlogic.gdx.utils.Array;
 import com.hgames.gdx.panel.AddRunicPanel;
 import com.hgames.gdx.panel.AltarPanel;
 import com.hgames.gdx.panel.CTPAlphaAction;
+import com.hgames.gdx.panel.CastPanel;
 import com.hgames.gdx.panel.ChooseBoostRunicDestinationPanel;
 import com.hgames.gdx.panel.ConcreteHTextMenu;
 import com.hgames.gdx.panel.ConcreteTextPanel;
@@ -103,12 +104,17 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
-	public void openDropMenu(IAnimate player) {
-		if (panel != null)
-			/* Weird */
-			return;
+	public void openCastMenu(IAnimate player) {
+		if (panel == null)
+			layoutInGameMenuAtMapTopWhat(new CastPanel(game, player), true, true);
+		/* else weird */
+	}
 
-		layoutInGameMenuAtMapTopWhat(new DropPanel(game, player), true, true);
+	@Override
+	public void openDropMenu(IAnimate player) {
+		if (panel == null)
+			layoutInGameMenuAtMapTopWhat(new DropPanel(game, player), true, true);
+		/* else weird */
 	}
 
 	@Override
@@ -370,6 +376,11 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
+	public boolean isCastMenuOpen() {
+		return panel != null && panel.getPanelKind() == PanelKind.CAST;
+	}
+
+	@Override
 	public boolean isDropMenuOpen() {
 		return panel != null && panel.getPanelKind() == PanelKind.DROP;
 	}
@@ -409,6 +420,11 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	@Override
 	public void closeAltarMenu() {
+		clearExtraPanel();
+	}
+
+	@Override
+	public void closeCastMenu() {
 		clearExtraPanel();
 	}
 

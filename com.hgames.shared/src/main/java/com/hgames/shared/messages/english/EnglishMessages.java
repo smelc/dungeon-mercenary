@@ -338,6 +338,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String cast() {
+		return "Cast";
+	}
+
+	@Override
 	public String melt() {
 		return "Melt";
 	}

@@ -21,7 +21,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public class DropPanel extends StuffPanel {
+public final class DropPanel extends StuffPanel {
 
 	private final IAnimate player;
 	private final List<Item> toDrop;
@@ -53,7 +53,7 @@ public class DropPanel extends StuffPanel {
 		 * Calls to 'addUnbindable' must be done before 'addButtons', as the
 		 * latter does bindings
 		 */
-		/* So that drop panel can be toggled */
+		/* So that panel can be toggled */
 		addUnbindable(game.getKeysInterpretation().getToggleDropPanel());
 		InventoryPanel.addUnbindables(this);
 
@@ -68,7 +68,6 @@ public class DropPanel extends StuffPanel {
 	@Override
 	protected void cancel() {
 		game.getMenusManager().closeDropMenu();
-
 	}
 
 	@Override

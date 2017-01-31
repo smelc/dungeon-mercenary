@@ -129,6 +129,8 @@ public interface IMessages {
 
 	public String drop();
 
+	public String cast();
+
 	public String melt();
 
 	public String diveIntoTheDepthsQuestion();

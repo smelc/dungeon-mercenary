@@ -177,6 +177,20 @@ public class GameInputProcessor implements InputProcessor {
 			}
 		}
 
+		if (ki.isToggleCastPanel(character) && (!someMenu || mm.isDropMenuOpen())) {
+			if (mm.isCastMenuOpen()) {
+				/* Close it */
+				mm.closeCastMenu();
+				game.requestRendering();
+				return true;
+			} else {
+				if (!lost) {
+					mm.openCastMenu(game.getPlayers(false).get(0));
+					return true;
+				}
+			}
+		}
+
 		if (ki.isToggleDropPanel(character) && (!someMenu || mm.isDropMenuOpen())) {
 			if (mm.isDropMenuOpen()) {
 				/* Close it */

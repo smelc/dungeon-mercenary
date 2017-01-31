@@ -25,6 +25,8 @@ public interface IGameMenusManager {
 
 	public void openAltarMenu(IAnimate player, Altar altar);
 
+	public void openCastMenu(IAnimate player);
+
 	public void openDropMenu(IAnimate player);
 
 	public void openForgeMenu(IAnimate player, Forge forge);
@@ -72,6 +74,8 @@ public interface IGameMenusManager {
 
 	public void openDiveIntoDepthsQuestion(IAnimate animate, Direction jumpingDir);
 
+	public boolean isCastMenuOpen();
+
 	public boolean isDropMenuOpen();
 
 	/**
@@ -82,6 +86,8 @@ public interface IGameMenusManager {
 	public boolean isSomeMenuOpen();
 
 	public void closeAltarMenu();
+
+	public void closeCastMenu();
 
 	public void closeDropMenu();
 

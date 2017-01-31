@@ -40,6 +40,8 @@ public interface HPanel {
 	public static enum PanelKind {
 		/** The kind identifying {@link InventoryPanel} */
 		INVENTORY,
+		/** The kind identifying {@link CastPanel} */
+		CAST,
 		/** The kind identifying {@link DropPanel} */
 		DROP,
 		/** The kind identifying the help panel */
@@ -60,6 +62,7 @@ public interface HPanel {
 			case HELP:
 			case OTHER_NO_INNER_MARGIN:
 				return false;
+			case CAST:
 			case DROP:
 			case INVENTORY:
 			case OTHER:

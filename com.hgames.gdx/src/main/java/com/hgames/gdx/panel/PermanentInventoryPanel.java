@@ -384,28 +384,30 @@ public class PermanentInventoryPanel extends Actor {
 			/* Show cooldown time */
 			final String spellIdxString = String.valueOf(spellIdx);
 			final String toShow = spellIdxString + " " + name;
-			final int availableChars = toShow.length();
+			appendCooldowningSpell(hcc, buf, spell, toShow);
 			color = hcc.getDisabledButtonColor();
-			final int cooldown = spell.getActualCooldown();
-			final int formalCooldown = spell.getFormalCooldown();
-			final float ratio = ((float) cooldown) / ((float) formalCooldown);
-			assert ratio <= 1;
-			final int greyChars = MathUtils.floor(availableChars * ratio);
-			assert greyChars <= availableChars;
-			/* Show color from 0 to 'whiteChars' */
-			final Color grey = hcc.getDisabledButtonColor();
-			/* First char is always grey */
-			buf.append(toShow.charAt(0), grey);
-			final int whiteBound = greyChars + (greyChars < availableChars - 1 ? 1 : 0);
-			buf.append(toShow.substring(1, whiteBound), grey);
-			final int tsl = toShow.length();
-			if (whiteBound < tsl)
-				/* Show rest in white */
-				buf.append(toShow.substring(whiteBound, tsl), hcc.getWhite());
 		}
 		assert buf != null;
 		final String text = buf.presentWithMarkup(MARKUP);
 		UIUtil.drawPossiblyElipsedText(batch, font, text, color, Align.left, getWidth(), getX(), y);
+	}
+
+	public static void appendCooldowningSpell(HColorCenter<Color> hcc, IColoredString<Color> acc, ISpell spell,
+			String toShow) {
+		final int availableChars = toShow.length();
+		final int cooldown = spell.getActualCooldown();
+		final int formalCooldown = spell.getFormalCooldown();
+		final float ratio = ((float) cooldown) / ((float) formalCooldown);
+		assert ratio <= 1;
+		final int greyChars = MathUtils.floor(availableChars * ratio);
+		final Color grey = hcc.getDisabledButtonColor();
+		acc.append(toShow.charAt(0), grey);
+		final int whiteBound = greyChars + (greyChars < availableChars - 1 ? 1 : 0);
+		acc.append(toShow.substring(1, whiteBound), grey);
+		final int tsl = toShow.length();
+		if (whiteBound < tsl)
+			/* Show rest in white */
+			acc.append(toShow.substring(whiteBound, tsl), hcc.getWhite());
 	}
 
 	/**

@@ -109,6 +109,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 			//$FALL-THROUGH$
 		case INVENTORY:
 			break;
+		case CAST:
 		case DROP:
 		case OTHER:
 			if (!this.alignments.isEmpty())
@@ -140,6 +141,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 			Global.errLog(Tags.MENUS,
 					"Unexpected state in " + getClass().getSimpleName() + " in getBackgroundColor");
 			return hcc.getBlack();
+		case CAST:
 		case DROP:
 		case OTHER:
 			return hcc.getActionPanelBackgroundColor();
@@ -156,6 +158,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 			Global.errLog(Tags.MENUS,
 					"Unexpected state in " + getClass().getSimpleName() + " in getBorderColor");
 			return null;
+		case CAST:
 		case DROP:
 		case OTHER:
 			return hcc.getActionPanelBorderColor();
