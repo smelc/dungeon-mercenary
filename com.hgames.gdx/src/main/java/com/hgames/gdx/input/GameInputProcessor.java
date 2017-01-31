@@ -6,8 +6,8 @@ import java.util.Queue;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Input.Keys;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.GDXKeysInterpretation;
@@ -15,7 +15,6 @@ import com.hgames.gdx.MenusManager;
 import com.hgames.gdx.panel.textandchoices.YesNoPanel;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
-import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.Tags;
 import com.hgames.shared.ThrowMode;
@@ -79,14 +78,19 @@ public class GameInputProcessor implements InputProcessor {
 
 		final boolean lost = game.extras.isLost();
 		if (game.isPlayerTurn()) {
-			if (!lost) {
-				final Stage stage = getStage();
-				if (stage != null) {
-					final boolean handled = stage.keyUp(keycode);
-					if (handled)
-						return true;
-				}
+			if (lost)
+				return false;
 
+			final boolean someMenu = game.getMenusManager().isSomeMenuOpen();
+
+			final Stage stage = getStage();
+			if (stage != null) {
+				final boolean handled = stage.keyUp(keycode);
+				if (handled)
+					return true;
+			}
+
+			if (!someMenu) {
 				final Direction d = getArrowDirection(keycode);
 				if (d != null) {
 					handleDirection(d);
@@ -142,8 +146,11 @@ public class GameInputProcessor implements InputProcessor {
 				return true;
 		}
 
+		final MenusManager mm = game.getMenusManager();
+		final boolean someMenu = mm.isSomeMenuOpen();
+
 		final Direction d = ki.getDirection(character);
-		if (!lost && d != null) {
+		if (!someMenu && !lost && d != null) {
 			/* Move, disallowed when 'lost' */
 			handleDirection(d);
 			return true;
@@ -157,8 +164,7 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 		}
 
-		if (ki.isToggleInventory(character)) {
-			final IGameMenusManager mm = game.getMenusManager();
+		if (ki.isToggleInventory(character) && (!someMenu || mm.isInventoryOpen())) {
 			if (mm.isInventoryOpen()) {
 				/* Close it */
 				mm.closeInventory();
@@ -171,8 +177,7 @@ public class GameInputProcessor implements InputProcessor {
 			}
 		}
 
-		if (ki.isToggleDropPanel(character)) {
-			final IGameMenusManager mm = game.getMenusManager();
+		if (ki.isToggleDropPanel(character) && (!someMenu || mm.isDropMenuOpen())) {
 			if (mm.isDropMenuOpen()) {
 				/* Close it */
 				mm.closeDropMenu();
@@ -186,8 +191,7 @@ public class GameInputProcessor implements InputProcessor {
 			}
 		}
 
-		if (ki.isHelp(character)) {
-			final MenusManager mm = game.getMenusManager();
+		if (ki.isHelp(character) && (!someMenu || mm.isHelpMenuOpen())) {
 			if (mm.isHelpMenuOpen()) {
 				/*
 				 * This code isn't used, because GameInputProcessor is chainted
@@ -204,7 +208,7 @@ public class GameInputProcessor implements InputProcessor {
 			}
 		}
 
-		if (Global.DEBUG && ki.isOmniscienceToggle(character)) {
+		if (Global.DEBUG && !someMenu && ki.isOmniscienceToggle(character)) {
 			/* Allowed when 'lost' */
 			final Global global = game.getGlobal();
 			global.omniscient = !global.omniscient;
@@ -214,7 +218,7 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 		}
 
-		if (!lost && ki.isWaiting(character)) {
+		if (!lost && !someMenu && ki.isWaiting(character)) {
 			/* Disallowed when 'lost' */
 			game.rightAfterPlayerTurn(game.getPlayers(false).get(0));
 			return true;
@@ -229,7 +233,6 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 		}
 
-		final IGameMenusManager mm = game.getMenusManager();
 		if (ki.isEscape(character) || ki.isBackSpace(character)) {
 			if (mm.isSomeMenuOpen()) {
 				mm.closeAnyMenu();
