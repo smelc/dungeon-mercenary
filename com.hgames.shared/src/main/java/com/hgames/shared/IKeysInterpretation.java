@@ -1,7 +1,5 @@
 package com.hgames.shared;
 
-
-
 import squidpony.squidgrid.Direction;
 
 /**
@@ -10,35 +8,38 @@ import squidpony.squidgrid.Direction;
  * build their implementations.
  * 
  * @author smelC
- * 
- * @param <T>
- *            The type of events to interpret.
  */
-public interface IKeysInterpretation<T> {
+public interface IKeysInterpretation {
+
+	public char getShortcut(Action s);
+
+	public /* @Nullable */ Action getAction(char c);
+
+	public boolean isBackSpace(char c);
+
+	public boolean isEscape(char c);
+
+	public boolean isHelp(char c);
 
 	/**
-	 * @param t
-	 * @return The direction to which {@code t} corresponds, or {@code null} if
-	 *         none.
+	 * @param c
+	 * @return {@code true} if this is a request to increase the font's size,
+	 *         {@code false} if it is a request to decrease the font's size, and
+	 *         {@code null} otherwise.
 	 */
-	public/*@Nullable*/Direction getDirection(T t);
+	public Boolean isOffset(char c);
 
 	/**
-	 * @param t
-	 * @return {@code true} if {@code t} is a request to toggle omniscience.
+	 * @param c
+	 *            A key typed.
+	 * @return The direction corresponding to {@code c}, if any.
 	 */
-	public boolean isOmniscienceToggle(T t);
+	public Direction getDirection(char c);
 
 	/**
-	 * @param t
-	 * @return {@code true} if {@code t} is a request to wait.
+	 * @author smelC
 	 */
-	public boolean isWaiting(T t);
-
-	/**
-	 * @param t
-	 * @return {@code true} if {@code t} is a request to open the inventory.
-	 */
-	public boolean isOpenInventory(T t);
-
+	public static enum Action {
+		WAIT, TOGGLE_OMNISCIENCE, TOGGLE_CAST_PANEL, TOGGLE_DROP_PANEL, TOGGLE_INVENTORY_PANEL;
+	}
 }

@@ -6,6 +6,7 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.shared.Global;
+import com.hgames.shared.IKeysInterpretation.Action;
 import com.hgames.shared.Tags;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
@@ -14,6 +15,7 @@ import com.hgames.shared.item.DropSolver;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.ui.ToggableMenu;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -54,7 +56,7 @@ public final class DropPanel extends StuffPanel {
 		 * latter does bindings
 		 */
 		/* So that panel can be toggled */
-		addUnbindable(game.getKeysInterpretation().getToggleDropPanel());
+		addUnbindable(game.getKeysInterpretation().getShortcut(Action.TOGGLE_DROP_PANEL));
 		InventoryPanel.addUnbindables(this);
 
 		setButtons(buttonsText);
@@ -67,7 +69,7 @@ public final class DropPanel extends StuffPanel {
 
 	@Override
 	protected void cancel() {
-		game.getMenusManager().closeDropMenu();
+		game.getMenusManager().closeToggableMenu(ToggableMenu.DROP);
 	}
 
 	@Override

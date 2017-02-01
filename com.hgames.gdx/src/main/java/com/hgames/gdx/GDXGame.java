@@ -36,6 +36,7 @@ import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.gdx.screen.GameScreen;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
+import com.hgames.shared.KeysInterpretation;
 import com.hgames.shared.MustRunnable;
 import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.SizeManager;
@@ -114,6 +115,7 @@ public final class GDXGame extends Game<Color> {
 	/** The panel backing the info area */
 	protected/* @Nullable */InfoPanel<Color> infoPanel;
 
+	private KeysInterpretation keysInterpretation;
 	public InputProcessor inputProcessor;
 
 	protected final MenusManager menus;
@@ -132,7 +134,7 @@ public final class GDXGame extends Game<Color> {
 
 		this.gameScreen = gameScreen;
 
-		final GameInputProcessor ip = new GameInputProcessor(this, new GDXKeysInterpretation());
+		final GameInputProcessor ip = new GameInputProcessor(this, getKeysInterpretation());
 		final GestureListener gl = new GameGestureListener(this);
 
 		this.inputProcessor = new InputMultiplexer(new AnywhereInputProcessor(gameScreen),
@@ -604,12 +606,10 @@ public final class GDXGame extends Game<Color> {
 		return menus;
 	}
 
-	private GDXKeysInterpretation keysInterpretation;
-
 	@Override
-	public GDXKeysInterpretation getKeysInterpretation() {
+	public KeysInterpretation getKeysInterpretation() {
 		if (keysInterpretation == null)
-			keysInterpretation = new GDXKeysInterpretation();
+			keysInterpretation = new KeysInterpretation();
 		return keysInterpretation;
 	}
 

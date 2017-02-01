@@ -165,4 +165,11 @@ public final class GameExtras<T> {
 			return;
 		layer[vp.x][vp.y] = new_;
 	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum ShortcutSuggestionKind {
+		DROP, CAST;
+	}
 }

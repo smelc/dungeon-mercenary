@@ -15,6 +15,7 @@ import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.ui.ToggableMenu;
 
 import squidpony.panel.IColoredString;
 
@@ -163,7 +164,7 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?>> extends Stuff
 		final MenusManager mm = game.getMenusManager();
 		mm.closeAnyMenu();
 		if (reopenInventoryAtCancel)
-			mm.openInventory(player);
+			mm.openToggableMenu(ToggableMenu.INVENTORY, player);
 	}
 
 }

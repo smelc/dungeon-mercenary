@@ -10,19 +10,22 @@ import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.gdx.GDXGame;
-import com.hgames.gdx.GDXKeysInterpretation;
 import com.hgames.gdx.MenusManager;
 import com.hgames.gdx.panel.textandchoices.YesNoPanel;
 import com.hgames.shared.Game;
 import com.hgames.shared.Global;
+import com.hgames.shared.IKeysInterpretation;
+import com.hgames.shared.IKeysInterpretation.Action;
 import com.hgames.shared.SerifFontUser;
 import com.hgames.shared.Tags;
 import com.hgames.shared.ThrowMode;
+import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.ThrowableItemSolver;
 import com.hgames.shared.move.MoveOption;
 import com.hgames.shared.player.IWinOrLose;
+import com.hgames.shared.ui.ToggableMenu;
 
 import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
@@ -38,7 +41,7 @@ import squidpony.squidmath.Coord;
 public class GameInputProcessor implements InputProcessor {
 
 	protected final GDXGame game;
-	protected final GDXKeysInterpretation ki;
+	protected final IKeysInterpretation ki;
 
 	/**
 	 * @param game
@@ -46,7 +49,7 @@ public class GameInputProcessor implements InputProcessor {
 	 * @param ki
 	 *            How to interpret key events.
 	 */
-	public GameInputProcessor(GDXGame game, GDXKeysInterpretation ki) {
+	public GameInputProcessor(GDXGame game, IKeysInterpretation ki) {
 		this.game = game;
 		this.ki = ki;
 	}
@@ -164,45 +167,22 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 		}
 
-		if (ki.isToggleInventory(character) && (!someMenu || mm.isInventoryOpen())) {
-			if (mm.isInventoryOpen()) {
-				/* Close it */
-				mm.closeInventory();
-				game.requestRendering();
-				return true;
-			} else {
-				/* Allowed when 'lost' */
-				mm.openInventory(game.getPlayers(false).get(0));
-				return true;
-			}
-		}
-
-		if (ki.isToggleCastPanel(character) && (!someMenu || mm.isDropMenuOpen())) {
-			if (mm.isCastMenuOpen()) {
-				/* Close it */
-				mm.closeCastMenu();
-				game.requestRendering();
-				return true;
-			} else {
-				if (!lost) {
-					mm.openCastMenu(game.getPlayers(false).get(0));
+		for (ToggableMenu tp : ToggableMenu.values()) {
+			switch (tp) {
+			case CAST:
+			case DROP: {
+				final boolean done = toggleMenu(tp, character, lost, true);
+				if (done)
 					return true;
-				}
+				continue;
 			}
-		}
-
-		if (ki.isToggleDropPanel(character) && (!someMenu || mm.isDropMenuOpen())) {
-			if (mm.isDropMenuOpen()) {
-				/* Close it */
-				mm.closeDropMenu();
-				game.requestRendering();
-				return true;
-			} else {
-				if (!lost) {
-					mm.openDropMenu(game.getPlayers(false).get(0));
+			case INVENTORY:
+				final boolean done = toggleMenu(tp, character, lost, false);
+				if (done)
 					return true;
-				}
+				continue;
 			}
+			throw Utils.newUnmatchedISE(tp);
 		}
 
 		if (ki.isHelp(character) && (!someMenu || mm.isHelpMenuOpen())) {
@@ -222,7 +202,7 @@ public class GameInputProcessor implements InputProcessor {
 			}
 		}
 
-		if (Global.DEBUG && !someMenu && ki.isOmniscienceToggle(character)) {
+		if (Global.DEBUG && !someMenu && ki.getAction(character) == Action.TOGGLE_OMNISCIENCE) {
 			/* Allowed when 'lost' */
 			final Global global = game.getGlobal();
 			global.omniscient = !global.omniscient;
@@ -232,7 +212,7 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 		}
 
-		if (!lost && !someMenu && ki.isWaiting(character)) {
+		if (!lost && !someMenu && ki.getAction(character) == Action.WAIT) {
 			/* Disallowed when 'lost' */
 			game.rightAfterPlayerTurn(game.getPlayers(false).get(0));
 			return true;
@@ -261,6 +241,25 @@ public class GameInputProcessor implements InputProcessor {
 
 		// /* Unrecognized */
 
+		return false;
+	}
+
+	private boolean toggleMenu(ToggableMenu tp, char character, boolean lost, boolean openOnlyWhenNotLost) {
+		final MenusManager mm = game.getMenusManager();
+		final boolean someMenu = mm.isSomeMenuOpen();
+		if (ki.getShortcut(tp.toAction()) == character && (!someMenu || mm.isToggableMenuOpen(tp))) {
+			if (mm.isToggableMenuOpen(tp)) {
+				/* Close it */
+				mm.closeToggableMenu(tp);
+				game.requestRendering();
+				return true;
+			} else {
+				if (!openOnlyWhenNotLost || !lost) {
+					mm.openToggableMenu(tp, game.getPlayers(false).get(0));
+					return true;
+				}
+			}
+		}
 		return false;
 	}
 

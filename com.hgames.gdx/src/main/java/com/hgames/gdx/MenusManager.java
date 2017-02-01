@@ -29,6 +29,7 @@ import com.hgames.gdx.panel.HPanel.PanelKind;
 import com.hgames.gdx.panel.InGameMenu;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.ResumeSaveQuitPanel;
+import com.hgames.gdx.panel.SuggestionPanel;
 import com.hgames.gdx.panel.TightTextMenu;
 import com.hgames.gdx.panel.UnequipPanel;
 import com.hgames.gdx.panel.itempanel.ArmorItemPanel;
@@ -64,6 +65,7 @@ import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Shield;
+import com.hgames.shared.ui.ToggableMenu;
 
 import squidpony.ColoredStringList;
 import squidpony.SquidTags;
@@ -101,20 +103,6 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			return;
 
 		layoutInGameMenuAtMapTopWhat(new AltarPanel(game, player, altar), true, true);
-	}
-
-	@Override
-	public void openCastMenu(IAnimate player) {
-		if (panel == null)
-			layoutInGameMenuAtMapTopWhat(new CastPanel(game, player), true, true);
-		/* else weird */
-	}
-
-	@Override
-	public void openDropMenu(IAnimate player) {
-		if (panel == null)
-			layoutInGameMenuAtMapTopWhat(new DropPanel(game, player), true, true);
-		/* else weird */
 	}
 
 	@Override
@@ -185,39 +173,55 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	@Override
-	public void openInventory(IAnimate player) {
-		final Inventory inventory = player.getInventory();
-		if (inventory == null)
-			/* Nothing to do */
+	public void openToggableMenu(ToggableMenu tp, IAnimate player) {
+		switch (tp) {
+		case CAST:
+			if (panel == null)
+				layoutInGameMenuAtMapTopWhat(new CastPanel(game, player), true, true);
+			/* else weird */
 			return;
+		case DROP:
+			if (panel == null)
+				layoutInGameMenuAtMapTopWhat(new DropPanel(game, player), true, true);
+			/* else weird */
+			return;
+		case INVENTORY:
+			final Inventory inventory = player.getInventory();
+			if (inventory == null)
+				/* Nothing to do */
+				return;
 
-		clearExtraPanel();
+			clearExtraPanel();
 
-		rootPanelIsTemporaryInventory = true;
+			rootPanelIsTemporaryInventory = true;
 
-		final HColorCenter<Color> colorCenter = game.getColorCenter();
-		final Global global = game.getGlobal();
+			final HColorCenter<Color> colorCenter = game.getColorCenter();
+			final Global global = game.getGlobal();
 
-		final List<InventoryItemDisplay<Color>> content = InventoryItemDisplay.transform(colorCenter,
-				inventory.present(colorCenter, global.messages));
+			final List<InventoryItemDisplay<Color>> content = InventoryItemDisplay.transform(colorCenter,
+					inventory.present(colorCenter, global.messages));
 
-		int maxTextWidth = 0;
-		for (InventoryItemDisplay<?> iid : content)
-			maxTextWidth = Math.max(iid.display.length(), maxTextWidth);
+			int maxTextWidth = 0;
+			for (InventoryItemDisplay<?> iid : content)
+				maxTextWidth = Math.max(iid.display.length(), maxTextWidth);
 
-		final SizeManager szm = game.getSizeManager();
-		/* -1 to always be able to put a margin */
-		final int maxWidth = Math.min(szm.mapMaximumVisibleHorizontalCells - 1, maxTextWidth);
-		final int maxHeight = Math.min(content.size(), szm.mapMaximumVisibleVerticalCells - 2);
+			final SizeManager szm = game.getSizeManager();
+			/* -1 to always be able to put a margin */
+			final int maxWidth = Math.min(szm.mapMaximumVisibleHorizontalCells - 1, maxTextWidth);
+			final int maxHeight = Math.min(content.size(), szm.mapMaximumVisibleVerticalCells - 2);
 
-		final InventoryPanel inventoryPanel = new InventoryPanel(game, player, maxWidth, maxHeight, content);
+			final InventoryPanel inventoryPanel = new InventoryPanel(game, player, maxWidth, maxHeight,
+					content);
 
-		/*
-		 * We want the inventory to be aligned in the map's top left corner
-		 * (margins included) We do not check the y coordinate, as we scroll if
-		 * the inventory is too high.
-		 */
-		layoutInGameMenuAtMapTopWhat(inventoryPanel, true, true);
+			/*
+			 * We want the inventory to be aligned in the map's top left corner
+			 * (margins included) We do not check the y coordinate, as we scroll
+			 * if the inventory is too high.
+			 */
+			layoutInGameMenuAtMapTopWhat(inventoryPanel, true, true);
+			return;
+		}
+		throw Utils.newUnmatchedISE(tp);
 	}
 
 	public void openItemActionPanel(IAnimate player, Item item, boolean inventoryPanelRoot) {
@@ -336,8 +340,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		if (panel != null)
 			closeAnyMenu();
 
-		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, false, PanelKind.OTHER);
-		ctp.backgroundColor = game.getColorCenter().getWhite();
+		final ConcreteTextPanel ctp = new SuggestionPanel(game);
 		ctp.init(game, text);
 
 		showFadingPanel(ctp);
@@ -375,23 +378,30 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		}
 	}
 
-	@Override
-	public boolean isCastMenuOpen() {
-		return panel != null && panel.getPanelKind() == PanelKind.CAST;
+	public void toggleMenu(ToggableMenu tp) {
+		if (isToggableMenuOpen(tp))
+			closeToggableMenu(tp);
+		else
+			openToggableMenu(tp, game.getPlayerWhoseTurnIsNext());
 	}
 
 	@Override
-	public boolean isDropMenuOpen() {
-		return panel != null && panel.getPanelKind() == PanelKind.DROP;
+	public boolean isToggableMenuOpen(ToggableMenu tp) {
+		if (panel == null)
+			return false;
+		switch (tp) {
+		case CAST:
+			return panel.getPanelKind() == PanelKind.CAST;
+		case DROP:
+			return panel.getPanelKind() == PanelKind.DROP;
+		case INVENTORY:
+			return panel.getPanelKind() == PanelKind.INVENTORY;
+		}
+		throw Utils.newUnmatchedISE(tp);
 	}
 
 	public boolean isHelpMenuOpen() {
 		return panel != null && panel.getPanelKind() == PanelKind.HELP;
-	}
-
-	@Override
-	public boolean isInventoryOpen() {
-		return panel != null && panel.getPanelKind() == PanelKind.INVENTORY;
 	}
 
 	@Override
@@ -406,30 +416,13 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		return panel != null && panel.isActing();
 	}
 
-	/**
-	 * Method that should only be called when the next event is a player turn.
-	 */
-	public void openInventory() {
-		if (isInventoryOpen())
-			return;
-
-		final IAnimate e = game.getPlayerWhoseTurnIsNext();
-		openInventory(e);
-		game.requestRendering();
+	@Override
+	public void closeToggableMenu(ToggableMenu tp) {
+		clearExtraPanel();
 	}
 
 	@Override
 	public void closeAltarMenu() {
-		clearExtraPanel();
-	}
-
-	@Override
-	public void closeCastMenu() {
-		clearExtraPanel();
-	}
-
-	@Override
-	public void closeDropMenu() {
 		clearExtraPanel();
 	}
 
@@ -439,11 +432,6 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	@Override
 	public void closeForgeMenu() {
-		clearExtraPanel();
-	}
-
-	@Override
-	public void closeInventory() {
 		clearExtraPanel();
 	}
 

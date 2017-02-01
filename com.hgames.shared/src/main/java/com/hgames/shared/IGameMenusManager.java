@@ -6,6 +6,7 @@ import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.ItemWithRunics;
+import com.hgames.shared.ui.ToggableMenu;
 
 import squidpony.squidgrid.Direction;
 
@@ -23,15 +24,11 @@ import squidpony.squidgrid.Direction;
  */
 public interface IGameMenusManager {
 
+	public void openToggableMenu(ToggableMenu tp, IAnimate player);
+
 	public void openAltarMenu(IAnimate player, Altar altar);
 
-	public void openCastMenu(IAnimate player);
-
-	public void openDropMenu(IAnimate player);
-
 	public void openForgeMenu(IAnimate player, Forge forge);
-
-	public void openInventory(IAnimate player);
 
 	/**
 	 * @param player
@@ -74,26 +71,15 @@ public interface IGameMenusManager {
 
 	public void openDiveIntoDepthsQuestion(IAnimate animate, Direction jumpingDir);
 
-	public boolean isCastMenuOpen();
-
-	public boolean isDropMenuOpen();
-
-	/**
-	 * @return {@code true} if the rogue's inventory is currently open.
-	 */
-	public boolean isInventoryOpen();
+	public boolean isToggableMenuOpen(ToggableMenu tp);
 
 	public boolean isSomeMenuOpen();
 
+	public void closeToggableMenu(ToggableMenu tp);
+
 	public void closeAltarMenu();
 
-	public void closeCastMenu();
-
-	public void closeDropMenu();
-
 	public void closeForgeMenu();
-
-	public void closeInventory();
 
 	public void closeFirstRunicsMenu();
 

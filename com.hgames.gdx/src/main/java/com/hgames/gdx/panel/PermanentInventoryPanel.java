@@ -45,6 +45,7 @@ import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.ui.ToggableMenu;
 import com.hgames.shared.item.Potions;
 import com.hgames.shared.item.Shield;
 
@@ -165,10 +166,7 @@ public class PermanentInventoryPanel extends Actor {
 					if (itemIndex == 0) {
 						/* The title has been selected: toggle the inventory */
 						final MenusManager mm = PermanentInventoryPanel.this.game.getMenusManager();
-						if (mm.isInventoryOpen())
-							mm.closeInventory();
-						else
-							mm.openInventory();
+						mm.toggleMenu(ToggableMenu.INVENTORY);
 						return;
 					}
 					itemIndex--;
@@ -392,8 +390,8 @@ public class PermanentInventoryPanel extends Actor {
 		UIUtil.drawPossiblyElipsedText(batch, font, text, color, Align.left, getWidth(), getX(), y);
 	}
 
-	public static void appendCooldowningSpell(HColorCenter<Color> hcc, IColoredString<Color> acc, ISpell spell,
-			String toShow) {
+	public static void appendCooldowningSpell(HColorCenter<Color> hcc, IColoredString<Color> acc,
+			ISpell spell, String toShow) {
 		final int availableChars = toShow.length();
 		final int cooldown = spell.getActualCooldown();
 		final int formalCooldown = spell.getFormalCooldown();

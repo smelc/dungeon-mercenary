@@ -1,53 +1,99 @@
 package com.hgames.shared;
 
+import squidpony.squidgrid.Direction;
+
 /**
  * How to interpret key. This class is partial, it is completed in UI-dependent
  * projects.
  * 
  * @author smelC
  */
-public abstract class KeysInterpretation {
-
-	protected char omniscienceToggle;
-	protected char waiting;
-	protected char openInventory;
+public class KeysInterpretation implements IKeysInterpretation {
 
 	public KeysInterpretation() {
-		this.omniscienceToggle = 'o';
-		this.waiting = 'z';
-		this.openInventory = 'i';
+		/* Nothing to do */
 	}
 
-	public boolean isOmniscienceToggle(char c) {
-		return omniscienceToggle == c;
+	@Override
+	public char getShortcut(Action s) {
+		switch (s) {
+		case TOGGLE_CAST_PANEL:
+			return 'c';
+		case TOGGLE_DROP_PANEL:
+			return 'd';
+		case TOGGLE_INVENTORY_PANEL:
+			return 'i';
+		case TOGGLE_OMNISCIENCE:
+			return 'o';
+		case WAIT:
+			return 'z';
+		}
+		throw Utils.newUnmatchedISE(s);
 	}
 
-	public boolean isToggleInventory(char c) {
-		return openInventory == c;
+	@Override
+	public /* @Nullable */ Action getAction(char c) {
+		for (Action action : Action.values()) {
+			if (getShortcut(action) == c)
+				return action;
+		}
+		return null;
 	}
 
-	public boolean isWaiting(char c) {
-		return waiting == c;
+	@Override
+	public boolean isEscape(char c) {
+		return c == '';
 	}
 
-	public boolean isToggleCastPanel(char c) {
-		return c == getToggleCastPanel();
+	@Override
+	public boolean isBackSpace(char c) {
+		return c == '';
 	}
 
-	public boolean isToggleDropPanel(char c) {
-		return c == getToggleDropPanel();
+	@Override
+	public boolean isHelp(char c) {
+		return c == '?';
 	}
 
-	public char getToggleInventory() {
-		return openInventory;
+	@Override
+	public Direction getDirection(char c) {
+		switch (c) {
+		case 'j':
+		case 'J':
+			return Direction.DOWN;
+		case 'k':
+		case 'K':
+			return Direction.UP;
+		case 'h':
+		case 'H':
+			return Direction.LEFT;
+		case 'l':
+		case 'L':
+			return Direction.RIGHT;
+		case 'b':
+		case 'B':
+			return Direction.DOWN_LEFT;
+		case 'n':
+		case 'N':
+			return Direction.DOWN_RIGHT;
+		case 'u':
+		case 'U':
+			return Direction.UP_RIGHT;
+		case 'y':
+		case 'Y':
+			return Direction.UP_LEFT;
+		default:
+			return null;
+		}
 	}
 
-	public char getToggleCastPanel() {
-		return 'c';
+	@Override
+	public/* @Nullable */Boolean isOffset(char c) {
+		if (c == '-')
+			return false;
+		else if (c == '+')
+			return true;
+		else
+			return null;
 	}
-
-	public char getToggleDropPanel() {
-		return 'd';
-	}
-
 }

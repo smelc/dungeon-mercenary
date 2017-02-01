@@ -7,12 +7,14 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
 import com.hgames.shared.Global;
+import com.hgames.shared.IKeysInterpretation.Action;
 import com.hgames.shared.Tags;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
+import com.hgames.shared.ui.ToggableMenu;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
@@ -69,7 +71,7 @@ public class InventoryPanel extends InGameMenu {
 		 * So that 'i' isn't bound by this panel, and can be used to toggle the
 		 * inventory.
 		 */
-		addUnbindable(game.getKeysInterpretation().getToggleInventory());
+		addUnbindable(game.getKeysInterpretation().getShortcut(Action.TOGGLE_INVENTORY_PANEL));
 
 		setButtons(buttonTexts);
 
@@ -91,7 +93,7 @@ public class InventoryPanel extends InGameMenu {
 	void selectedButton(Item item, boolean closeMe) {
 		final MenusManager mm = game.getMenusManager();
 		if (closeMe)
-			mm.closeInventory();
+			mm.closeToggableMenu(ToggableMenu.INVENTORY);
 
 		Item used = null;
 		switch (item.getItemKind()) {
@@ -116,7 +118,7 @@ public class InventoryPanel extends InGameMenu {
 		}
 
 		/* Close me */
-		mm.closeInventory();
+		mm.closeToggableMenu(ToggableMenu.INVENTORY);
 		/* Open next menu, to the right */
 		mm.openItemActionPanel(player, used, false);
 	}
@@ -152,7 +154,7 @@ public class InventoryPanel extends InGameMenu {
 
 	@Override
 	protected void cancel() {
-		game.getMenusManager().closeInventory();
+		game.getMenusManager().closeToggableMenu(ToggableMenu.INVENTORY);
 	}
 
 	@Override
