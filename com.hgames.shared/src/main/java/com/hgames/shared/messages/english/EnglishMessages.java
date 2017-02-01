@@ -62,6 +62,7 @@ import com.hgames.shared.messages.Language;
 import com.hgames.shared.messages.MessagesSkeleton;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
+import com.hgames.shared.ui.ToggableMenu;
 
 import squidpony.panel.IColoredString;
 
@@ -81,7 +82,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	public EnglishMessages() {
 		this.descs = new EnglishDescriptions(this);
 		this.suggestions = new EnglishSuggestions(this);
-		this.help = new EnglishHelp();
+		this.help = new EnglishHelp(this);
 	}
 
 	@Override
@@ -333,13 +334,18 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String drop() {
-		return "Drop";
-	}
-
-	@Override
-	public String cast() {
-		return "Cast";
+	public String getMenuName(ToggableMenu tm, boolean firstWord) {
+		switch (tm) {
+		case CAST:
+			return firstWord ? "Cast" : "cast";
+		case DROP:
+			return firstWord ? "Drop" : "drop";
+		case INVENTORY:
+			return firstWord ? "Inventory" : "inventory";
+		case THROW:
+			return firstWord ? "Throw" : "throw";
+		}
+		throw Utils.newUnmatchedISE(tm);
 	}
 
 	@Override

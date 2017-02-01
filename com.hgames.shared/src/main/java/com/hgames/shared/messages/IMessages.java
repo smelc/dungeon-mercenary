@@ -41,6 +41,7 @@ import com.hgames.shared.level.Level.DestroyKind;
 import com.hgames.shared.messages.english.EnglishMessages;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
+import com.hgames.shared.ui.ToggableMenu;
 
 import squidpony.panel.IColoredString;
 
@@ -127,9 +128,7 @@ public interface IMessages {
 
 	public String activate();
 
-	public String drop();
-
-	public String cast();
+	public String getMenuName(ToggableMenu tm, boolean firstWord);
 
 	public String melt();
 
@@ -630,7 +629,8 @@ public interface IMessages {
 	 * @param blownAway
 	 *            The element getting pushed away
 	 * @param blocker
-	 *            Against what {@code blownAway} crashes. Cannot be {@link ForceBlockerKind#ANIMATE}.
+	 *            Against what {@code blownAway} crashes. Cannot be
+	 *            {@link ForceBlockerKind#ANIMATE}.
 	 * @param dies
 	 *            Whether {@code blownAway} dies.
 	 * @param trigger

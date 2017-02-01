@@ -46,6 +46,8 @@ public interface HPanel {
 		DROP,
 		/** The kind identifying the help panel */
 		HELP,
+		/** The kind identifying {@link ThrowPanel} */
+		THROW,
 		/**
 		 * To use if none of the others fit. It's the standard for panels
 		 * displayed fullscreen.
@@ -65,6 +67,7 @@ public interface HPanel {
 			case CAST:
 			case DROP:
 			case INVENTORY:
+			case THROW:
 			case OTHER:
 				return true;
 			}

@@ -9,12 +9,10 @@ import com.hgames.gdx.panel.itempanel.SpellCastingSolver;
 import com.hgames.shared.Global;
 import com.hgames.shared.IKeysInterpretation.Action;
 import com.hgames.shared.Tags;
-import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.ui.ToggableMenu;
 
@@ -34,45 +32,32 @@ public final class CastPanel extends StuffPanel {
 
 		this.player = player;
 
-		final IMessages messages = game.getGlobal().messages;
+		final IMessages msgs = game.getGlobal().messages;
 		final HColorCenter<Color> hcc = game.getColorCenter();
 
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
 
-		buttonsText.addText(messages.cast() + ":");
-		final List<InventoryItemDisplay<IColor>> iids = player.getInventory().present(game.getColorCenter(),
-				messages);
-		final int nbi = iids.size();
-		this.spells = new ArrayList<ISpell>();
-		for (int i = 0, j = 1; i < nbi; i++) {
-			final InventoryItemDisplay<IColor> iid = iids.get(i);
-			switch (iid.item.getItemKind()) {
-			case ARMOR:
-			case BOMB:
-			case POTION:
-			case RUNIC:
-			case SHIELD:
-			case WEAPON:
-				continue;
-			case SPELL:
-				final ISpell spell = (ISpell) iid.item;
-				spells.add(spell);
+		buttonsText.addText(msgs.getMenuName(ToggableMenu.CAST, true) + ":");
+		final ISpell[] spells = player.getInventory().getSpells();
+		this.spells = new ArrayList<ISpell>(spells == null ? 0 : spells.length);
+		if (spells != null) {
+			for (int i = 0, j = 1; i < spells.length; i++) {
+				final ISpell spell = spells[i];
+				this.spells.add(spell);
+				final IColoredString<IColor> ics = spell.presentInInventory(hcc, msgs);
 				if (spell.isReady())
-					buttonsText.add(hcc.translate(iid.display));
+					buttonsText.add(hcc.translate(ics));
 				else {
-					final String toShow = iid.display.present();
+					final String toShow = ics.present();
 					final IColoredString<Color> buf = IColoredString.Impl.create();
 					PermanentInventoryPanel.appendCooldowningSpell(hcc, buf, spell, toShow);
 					buttonsText.add(buf);
 					addDoNotBind(j);
 				}
-				j++;
-				continue;
 			}
-			throw Utils.newUnmatchedISE(iid.item.getItemKind());
 		}
 
-		buttonsText.addTextOnNewLine(messages.cancel());
+		buttonsText.addTextOnNewLine(msgs.cancel());
 
 		/*
 		 * Calls to 'addUnbindable' must be done before 'addButtons', as the

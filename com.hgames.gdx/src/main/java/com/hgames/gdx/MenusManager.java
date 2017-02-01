@@ -30,6 +30,7 @@ import com.hgames.gdx.panel.InGameMenu;
 import com.hgames.gdx.panel.InventoryPanel;
 import com.hgames.gdx.panel.ResumeSaveQuitPanel;
 import com.hgames.gdx.panel.SuggestionPanel;
+import com.hgames.gdx.panel.ThrowPanel;
 import com.hgames.gdx.panel.TightTextMenu;
 import com.hgames.gdx.panel.UnequipPanel;
 import com.hgames.gdx.panel.itempanel.ArmorItemPanel;
@@ -120,7 +121,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, stretchVertically, PanelKind.HELP);
 		ctp.borderSize = 0;
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		layoutFullScreenTextPanel(ctp, hcc.translate(game.getGlobal().messages.getHelp().getHelp(hcc)),
+		layoutFullScreenTextPanel(ctp,
+				hcc.translate(game.getGlobal().messages.getHelp().getHelp(game.getKeysInterpretation(), hcc)),
 				stretchVertically, true);
 		final Actor actor = ctp.getActor();
 		actor.addListener(new InputListener() {
@@ -183,6 +185,11 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		case DROP:
 			if (panel == null)
 				layoutInGameMenuAtMapTopWhat(new DropPanel(game, player), true, true);
+			/* else weird */
+			return;
+		case THROW:
+			if (panel == null)
+				layoutInGameMenuAtMapTopWhat(new ThrowPanel(game, player), true, true);
 			/* else weird */
 			return;
 		case INVENTORY:
@@ -396,6 +403,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			return panel.getPanelKind() == PanelKind.DROP;
 		case INVENTORY:
 			return panel.getPanelKind() == PanelKind.INVENTORY;
+		case THROW:
+			return panel.getPanelKind() == PanelKind.THROW;
 		}
 		throw Utils.newUnmatchedISE(tp);
 	}

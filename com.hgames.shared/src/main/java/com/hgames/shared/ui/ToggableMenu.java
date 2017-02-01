@@ -7,7 +7,7 @@ import com.hgames.shared.Utils;
  * @author smelC
  */
 public enum ToggableMenu {
-	CAST, DROP, INVENTORY;
+	CAST, DROP, INVENTORY, THROW;
 
 	public IKeysInterpretation.Action toAction() {
 		switch (this) {
@@ -17,6 +17,8 @@ public enum ToggableMenu {
 			return IKeysInterpretation.Action.TOGGLE_DROP_PANEL;
 		case INVENTORY:
 			return IKeysInterpretation.Action.TOGGLE_INVENTORY_PANEL;
+		case THROW:
+			return IKeysInterpretation.Action.TOGGLE_THROW_PANEL;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}

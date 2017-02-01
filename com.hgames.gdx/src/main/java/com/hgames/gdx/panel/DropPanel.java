@@ -33,14 +33,14 @@ public final class DropPanel extends StuffPanel {
 
 		this.player = player;
 
-		final IMessages messages = game.getGlobal().messages;
+		final IMessages msgs = game.getGlobal().messages;
 		final HColorCenter<Color> hcc = game.getColorCenter();
 
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
 
-		buttonsText.addText(messages.drop() + ":");
+		buttonsText.addText(msgs.getMenuName(ToggableMenu.DROP, true) + ":");
 		final List<InventoryItemDisplay<IColor>> iids = player.getInventory().present(game.getColorCenter(),
-				messages);
+				msgs);
 		final int nbi = iids.size();
 		this.toDrop = new ArrayList<Item>(nbi);
 		for (int i = 0; i < nbi; i++) {
@@ -49,7 +49,7 @@ public final class DropPanel extends StuffPanel {
 			buttonsText.add(hcc.translate(iid.display));
 		}
 
-		buttonsText.addTextOnNewLine(messages.cancel());
+		buttonsText.addTextOnNewLine(msgs.cancel());
 
 		/*
 		 * Calls to 'addUnbindable' must be done before 'addButtons', as the

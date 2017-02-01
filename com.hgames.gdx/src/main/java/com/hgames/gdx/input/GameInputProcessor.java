@@ -170,7 +170,8 @@ public class GameInputProcessor implements InputProcessor {
 		for (ToggableMenu tp : ToggableMenu.values()) {
 			switch (tp) {
 			case CAST:
-			case DROP: {
+			case DROP:
+			case THROW: {
 				final boolean done = toggleMenu(tp, character, lost, true);
 				if (done)
 					return true;

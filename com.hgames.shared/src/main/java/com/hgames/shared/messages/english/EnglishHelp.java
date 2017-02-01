@@ -4,6 +4,8 @@ import java.util.Iterator;
 import java.util.List;
 
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.shared.IKeysInterpretation;
+import com.hgames.shared.IKeysInterpretation.Action;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
@@ -27,7 +29,9 @@ import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.HelpSkeleton;
 import com.hgames.shared.messages.IHelp;
+import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.team.Team;
+import com.hgames.shared.ui.ToggableMenu;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -37,14 +41,20 @@ import squidpony.panel.IColoredString;
  */
 public class EnglishHelp extends HelpSkeleton implements IHelp {
 
+	protected final IMessages msgs;
+
+	public EnglishHelp(IMessages msgs) {
+		this.msgs = msgs;
+	}
+
 	@Override
-	public <T> List<IColoredString<IColor>> getHelp(HColorCenter<T> hcc) {
+	public <T> List<IColoredString<IColor>> getHelp(IKeysInterpretation kinterp, HColorCenter<T> hcc) {
 		final ColoredStringList<IColor> result = ColoredStringList.create();
 		final Iterator<IColor> colorIt = Lists.newCyclingIterator(EnglishDescriptions.DIFFERENT_COLORS);
 		assert colorIt.hasNext();
 		addBasics(result, colorIt);
 		result.addEmptyLine();
-		addMenus(result, colorIt);
+		addMenus(kinterp, result, colorIt);
 		result.addEmptyLine();
 		addDungeonSymbols(hcc, result, colorIt);
 		result.addEmptyLine();
@@ -78,14 +88,15 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addText("Your goal is to reach the dungeon's exit located in depth " + Level.MAX_DEPTH + ".");
 	}
 
-	private void addMenus(ColoredStringList<IColor> result, Iterator<IColor> colorIt) {
+	private void addMenus(IKeysInterpretation kinterp, ColoredStringList<IColor> result,
+			Iterator<IColor> colorIt) {
 		result.addColoredText("Menus", ITEMS_COLOR);
 		result.addText(": ");
 		result.addTextOnNewLine("  ");
 		result.addText("The main menu is the ");
 		result.addColoredText("inventory", colorIt.next());
 		result.addText(" menu, which is toggled by pressing ");
-		result.addColoredText("i", KEY_COLOR);
+		result.addColoredText(String.valueOf(kinterp.getShortcut(Action.TOGGLE_INVENTORY_PANEL)), KEY_COLOR);
 		result.addText(" or by clicking on 'Inventory' on the right of the screen.");
 		result.addTextOnNewLine("  ");
 		result.addText("The other main menu is the ");
@@ -93,10 +104,17 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addText(" menu which is opened by pressing ");
 		result.addColoredText("Escape", KEY_COLOR);
 		result.addText(", or by scrolling down or up.");
-		result.addTextOnNewLine("  ");
-		result.addText("The drop menu is toggled by pressing ");
-		result.addColoredText("d", KEY_COLOR);
-		result.addText(".");
+		final ToggableMenu[] tms = ToggableMenu.values();
+		result.addTextOnNewLine(
+				"  There are " + String.valueOf(tms.length - 1) + " menus to bypass the inventory:");
+		for (ToggableMenu tm : tms) {
+			if (tm == ToggableMenu.INVENTORY)
+				continue;
+			result.addTextOnNewLine(
+					"    The " + msgs.getMenuName(tm, false) + " menu is toggled by pressing ");
+			result.addColoredText(String.valueOf(kinterp.getShortcut(tm.toAction())), KEY_COLOR);
+			result.addText(".");
+		}
 		result.addEmptyLine();
 		result.addText(
 				"  In all menus, you can move the selection with arrows (and page up/down) and go back with Backspace or Escape.");
