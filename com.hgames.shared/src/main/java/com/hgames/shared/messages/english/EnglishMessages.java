@@ -342,6 +342,8 @@ public class EnglishMessages extends MessagesSkeleton {
 			return firstWord ? "Drop" : "drop";
 		case INVENTORY:
 			return firstWord ? "Inventory" : "inventory";
+		case QUAFF:
+			return firstWord ? "Quaff" : "quaff";
 		case THROW:
 			return firstWord ? "Throw" : "throw";
 		}

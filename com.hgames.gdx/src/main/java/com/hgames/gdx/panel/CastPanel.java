@@ -43,6 +43,8 @@ public final class CastPanel extends StuffPanel {
 		if (spells != null) {
 			for (int i = 0, j = 1; i < spells.length; i++) {
 				final ISpell spell = spells[i];
+				if (spell == null)
+					continue;
 				this.spells.add(spell);
 				final IColoredString<IColor> ics = spell.presentInInventory(hcc, msgs);
 				if (spell.isReady())
@@ -54,6 +56,7 @@ public final class CastPanel extends StuffPanel {
 					buttonsText.add(buf);
 					addDoNotBind(j);
 				}
+				j++;
 			}
 		}
 

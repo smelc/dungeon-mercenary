@@ -111,6 +111,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 			break;
 		case CAST:
 		case DROP:
+		case QUAFF:
 		case THROW:
 		case OTHER:
 			if (!this.alignments.isEmpty())
@@ -144,6 +145,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 			return hcc.getBlack();
 		case CAST:
 		case DROP:
+		case QUAFF:
 		case THROW:
 		case OTHER:
 			return hcc.getActionPanelBackgroundColor();
@@ -162,6 +164,7 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 			return null;
 		case CAST:
 		case DROP:
+		case QUAFF:
 		case THROW:
 		case OTHER:
 			return hcc.getActionPanelBorderColor();

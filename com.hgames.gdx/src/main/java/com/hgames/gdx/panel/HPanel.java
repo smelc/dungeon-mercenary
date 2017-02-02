@@ -46,6 +46,8 @@ public interface HPanel {
 		DROP,
 		/** The kind identifying the help panel */
 		HELP,
+		/** The kind identifying {@link QuaffPanel} */
+		QUAFF,
 		/** The kind identifying {@link ThrowPanel} */
 		THROW,
 		/**
@@ -68,6 +70,7 @@ public interface HPanel {
 			case DROP:
 			case INVENTORY:
 			case THROW:
+			case QUAFF:
 			case OTHER:
 				return true;
 			}

@@ -28,6 +28,7 @@ import com.hgames.gdx.panel.HPanel;
 import com.hgames.gdx.panel.HPanel.PanelKind;
 import com.hgames.gdx.panel.InGameMenu;
 import com.hgames.gdx.panel.InventoryPanel;
+import com.hgames.gdx.panel.QuaffPanel;
 import com.hgames.gdx.panel.ResumeSaveQuitPanel;
 import com.hgames.gdx.panel.SuggestionPanel;
 import com.hgames.gdx.panel.ThrowPanel;
@@ -185,6 +186,11 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		case DROP:
 			if (panel == null)
 				layoutInGameMenuAtMapTopWhat(new DropPanel(game, player), true, true);
+			/* else weird */
+			return;
+		case QUAFF:
+			if (panel == null)
+				layoutInGameMenuAtMapTopWhat(new QuaffPanel(game, player), true, true);
 			/* else weird */
 			return;
 		case THROW:
@@ -403,6 +409,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			return panel.getPanelKind() == PanelKind.DROP;
 		case INVENTORY:
 			return panel.getPanelKind() == PanelKind.INVENTORY;
+		case QUAFF:
+			return panel.getPanelKind() == PanelKind.QUAFF;
 		case THROW:
 			return panel.getPanelKind() == PanelKind.THROW;
 		}

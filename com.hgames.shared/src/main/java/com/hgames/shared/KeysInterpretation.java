@@ -23,6 +23,8 @@ public class KeysInterpretation implements IKeysInterpretation {
 			return 'd';
 		case TOGGLE_INVENTORY_PANEL:
 			return 'i';
+		case TOGGLE_QUAFF_PANEL:
+			return 'q';
 		case TOGGLE_THROW_PANEL:
 			return 't';
 		case TOGGLE_OMNISCIENCE:
