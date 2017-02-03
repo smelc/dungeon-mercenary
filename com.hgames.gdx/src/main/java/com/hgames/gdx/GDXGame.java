@@ -335,7 +335,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public IPlatformHandler getPropertiesHandler() {
+	public IPlatformHandler getPlatformHandler() {
 		return gameScreen.getIPlatformDependent();
 	}
 

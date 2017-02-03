@@ -3,6 +3,7 @@ package com.hgames.shared.messages.english;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.hgames.shared.GameExtras.ShortcutSuggestionKind;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -348,6 +349,31 @@ public class EnglishMessages extends MessagesSkeleton {
 			return firstWord ? "Throw" : "throw";
 		}
 		throw Utils.newUnmatchedISE(tm);
+	}
+
+	@Override
+	public <T> IColoredString<T> toSaveKeyStrokesYouMayUse(HColorCenter<T> hcc, ShortcutSuggestionKind action,
+			char shortcut) {
+		final IColoredString<T> result = IColoredString.Impl.create();
+		result.append("To save keystrokes, you can use ", null);
+		result.append(String.valueOf(shortcut), hcc.getShortcutColor());
+		result.append(" to ", null);
+		switch (action) {
+		case CAST:
+			result.append("cast spells", null);
+			break;
+		case DROP:
+			result.append("drop items", null);
+			break;
+		case QUAFF:
+			result.append("quaff potions", null);
+			break;
+		case THROW:
+			result.append("throw potions", null);
+			break;
+		}
+		result.append(".", null);
+		return result;
 	}
 
 	@Override

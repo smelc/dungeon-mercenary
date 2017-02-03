@@ -248,12 +248,15 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			final Attributes attrs = ae.getAttributes();
 			attrs.addTemporaryEffect(TemporaryEffectKind.TELEPATHY,
 					/* Use Telepathy.getDuration() */-1);
+			final boolean player = ae.isPlayer();
+			if (player)
+				game.writeInInfoPanel(messages.youFeelNearbyCreaturesAndMagic());
 			final int level = attrs.getLevel(TemporaryEffectKind.TELEPATHY);
 			if (level == 3) {
 				/* Good for you :-) */
 				attrs.telepathic = true;
 				final HColorCenter<U> hcc = game.getColorCenter();
-				if (ae.isPlayer()) {
+				if (player) {
 					game.writeInInfoPanel(messages.youBecomePermanentlyTelepathic(),
 							hcc.get(PotionKind.TELEPATHY.getIColor()));
 					game.getAchievementsCenter().recordAchievement(Achievement.PERMANENTLY_TELEPATHIC);

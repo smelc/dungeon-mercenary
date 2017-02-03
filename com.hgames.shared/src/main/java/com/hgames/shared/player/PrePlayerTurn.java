@@ -128,7 +128,7 @@ public class PrePlayerTurn<T> {
 			if (dashDir == null) {
 				Global.log(Tags.GAME, "Unexpected state when suggesting a dash", true);
 			} else {
-				final Platform platform = game.getPropertiesHandler().getPlatform();
+				final Platform platform = game.getPlatformHandler().getPlatform();
 				text.add(suggestions.getDashSuggestion(dashDir, hcc.get(RunicKind.FORCE.getColor()),
 						platform));
 			}
@@ -141,7 +141,7 @@ public class PrePlayerTurn<T> {
 	}
 
 	private Suggestion suggestion(IAnimate player) {
-		final IPlatformHandler phandler = game.getPropertiesHandler();
+		final IPlatformHandler phandler = game.getPlatformHandler();
 		final HProperties properties = phandler.getProperties();
 
 		final Suggestion result;

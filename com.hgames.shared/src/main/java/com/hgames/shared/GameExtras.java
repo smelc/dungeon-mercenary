@@ -1,6 +1,7 @@
 package com.hgames.shared;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -8,6 +9,7 @@ import com.hgames.shared.attack.IAttacker;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.ThrowableItemSolver;
 import com.hgames.shared.level.Level;
+import com.hgames.shared.persistent.IPlatformHandler;
 
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
@@ -28,10 +30,25 @@ public final class GameExtras<T> {
 	private Map<IAnimate, IAttacker> killers;
 	private /* @Nullable */ List<InRightPartElement> statusRightBuffer;
 
+	/**
+	 * When a value of this map hits the number in
+	 * {@link #shortcutToNextSuggestion}, a message is shown, suggesting the use
+	 * of the shortcut. Value sin this map are always lower than in
+	 * {@link #shortcutToNextSuggestion}.
+	 */
+	private final EnumMap<ShortcutSuggestionKind, Integer> shortcutToActionCount;
+	private final EnumMap<ShortcutSuggestionKind, Integer> shortcutToNextSuggestion;
+
 	GameExtras(Game<T> game, int score, Map<IAnimate, IAttacker> killers) {
 		this.game = game;
 		this.score = score;
 		this.killers = killers;
+		this.shortcutToActionCount = new EnumMap<ShortcutSuggestionKind, Integer>(
+				ShortcutSuggestionKind.class);
+		this.shortcutToNextSuggestion = new EnumMap<ShortcutSuggestionKind, Integer>(
+				ShortcutSuggestionKind.class);
+		for (ShortcutSuggestionKind ssk : ShortcutSuggestionKind.values())
+			shortcutToNextSuggestion.put(ssk, 1);
 	}
 
 	/**
@@ -129,6 +146,23 @@ public final class GameExtras<T> {
 		return killers;
 	}
 
+	public void maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind ssk) {
+		Integer i = shortcutToActionCount.get(ssk);
+		if (i == null)
+			i = 0;
+		i++;
+		if (shortcutToNextSuggestion.get(ssk) <= i) {
+			/* Reset */
+			shortcutToActionCount.put(ssk, 0);
+			if (shouldSuggestShortcuts()) {
+				final KeysInterpretation kinterp = game.getKeysInterpretation();
+				final char shortcut = kinterp.getShortcut(ssk.toAction());
+				game.writeInInfoPanel(
+						game.getMessages().toSaveKeyStrokesYouMayUse(game.getColorCenter(), ssk, shortcut));
+			}
+		}
+	}
+
 	List<InRightPartElement> getStatusRightBuffer() {
 		if (statusRightBuffer == null)
 			statusRightBuffer = new ArrayList<InRightPartElement>();
@@ -166,10 +200,30 @@ public final class GameExtras<T> {
 		layer[vp.x][vp.y] = new_;
 	}
 
+	private boolean shouldSuggestShortcuts() {
+		final IPlatformHandler iph = game.getPlatformHandler();
+		final Platform platform = iph == null ? null : iph.getPlatform();
+		return platform == null ? false : platform.isKeyboardAvailable();
+	}
+
 	/**
 	 * @author smelC
 	 */
 	public static enum ShortcutSuggestionKind {
-		DROP, CAST;
+		CAST, DROP, QUAFF, THROW;
+
+		protected IKeysInterpretation.Action toAction() {
+			switch (this) {
+			case CAST:
+				return IKeysInterpretation.Action.TOGGLE_CAST_PANEL;
+			case DROP:
+				return IKeysInterpretation.Action.TOGGLE_DROP_PANEL;
+			case QUAFF:
+				return IKeysInterpretation.Action.TOGGLE_QUAFF_PANEL;
+			case THROW:
+				return IKeysInterpretation.Action.TOGGLE_THROW_PANEL;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 }

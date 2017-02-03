@@ -1,5 +1,6 @@
 package com.hgames.shared.messages;
 
+import com.hgames.shared.GameExtras.ShortcutSuggestionKind;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.achievements.Achievement.AchievementDifficulty;
 import com.hgames.shared.attack.IAttacker;
@@ -34,10 +35,10 @@ import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.item.ThrowableOrSpellItem;
-import com.hgames.shared.level.Movable;
 import com.hgames.shared.level.BarrelKind;
 import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.shared.level.Level.DestroyKind;
+import com.hgames.shared.level.Movable;
 import com.hgames.shared.messages.english.EnglishMessages;
 import com.hgames.shared.monster.DragonColor;
 import com.hgames.shared.monster.MKind;
@@ -129,6 +130,9 @@ public interface IMessages {
 	public String activate();
 
 	public String getMenuName(ToggableMenu tm, boolean firstWord);
+
+	public <T> IColoredString<T> toSaveKeyStrokesYouMayUse(HColorCenter<T> hcc,
+			ShortcutSuggestionKind action, char shortcut);
 
 	public String melt();
 

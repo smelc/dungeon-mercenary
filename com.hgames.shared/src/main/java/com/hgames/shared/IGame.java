@@ -76,7 +76,7 @@ public interface IGame<T> {
 
 	public IMessages getMessages();
 
-	public IPlatformHandler getPropertiesHandler();
+	public IPlatformHandler getPlatformHandler();
 
 	public AchievementsAndHighScoresCenter getAchievementsCenter();
 
