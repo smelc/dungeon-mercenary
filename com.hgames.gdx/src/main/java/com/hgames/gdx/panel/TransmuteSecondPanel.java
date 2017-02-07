@@ -18,6 +18,7 @@ import com.hgames.shared.gridelement.wall.ForgeKind;
 import com.hgames.shared.item.ForgeTransmuteSolver;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
+import com.hgames.shared.item.ItemPresenter;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.ColoredStringList;
@@ -55,12 +56,13 @@ public class TransmuteSecondPanel extends StuffPanel {
 		final IMessages messages = game.getGlobal().messages;
 		text.addText(messages.transmuteInto(hcc, toTransmute));
 		images = transmutableTo(fk, toTransmute);
+		final ItemPresenter<Color> ip = game.getItemPresenter();
 		for (RunicKind image : images) {
 			if (image == null)
 				/* Should not happen */
 				continue;
 			final IRunic item = IRunic.Util.getReadOnlyLevel1(image);
-			text.addTextOnNewLine(hcc.translate(item.presentInInventory(hcc, messages, 1)));
+			text.addTextOnNewLine(ip.present(item, 1));
 		}
 		text.addTextOnNewLine(messages.cancel());
 

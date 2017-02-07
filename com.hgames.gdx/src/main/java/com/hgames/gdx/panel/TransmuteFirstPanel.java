@@ -10,13 +10,13 @@ import com.hgames.gdx.MenusManager;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
-import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.wall.Forge;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemPresenter;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.ColoredStringList;
@@ -45,12 +45,11 @@ public final class TransmuteFirstPanel extends StuffPanel {
 
 		addUnbindable(Constants.RUNIC);
 
-		final HColorCenter<Color> hcc = game.getColorCenter();
-
 		final IMessages messages = game.getGlobal().messages;
 		final ColoredStringList<Color> text = ColoredStringList.create();
 		final EnumSet<RunicKind> added = EnumSet.noneOf(RunicKind.class);
 		text.addText(messages.transmute() + ":");
+		final ItemPresenter<Color> ip = game.getItemPresenter();
 		for (RunicKind rk : transmutableRunics.keySet()) {
 			int level = transmutableRunics.count(rk);
 			if (level < 1)
@@ -58,7 +57,7 @@ public final class TransmuteFirstPanel extends StuffPanel {
 			final Item i = IRunic.Util.getReadOnlyLevel1(rk);
 			while (1 <= level) {
 				if (added.add(rk)) {
-					text.addTextOnNewLine(hcc.translate(i.presentInInventory(hcc, messages, 1)));
+					text.addTextOnNewLine(ip.present(i, 1));
 					transmutable.add(rk);
 				}
 				level--;

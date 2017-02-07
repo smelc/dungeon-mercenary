@@ -3,26 +3,20 @@ package com.hgames.shared.item;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.Iterator;
 import java.util.List;
 
 import com.hgames.shared.InRightPartElement;
 import com.hgames.shared.ItemOrTrap;
 import com.hgames.shared.Utils;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.item.IRunic.RunicKind;
-import com.hgames.shared.messages.IMessages;
-
-import squidpony.panel.IColoredString;
 
 /**
  * The interface of items.
  * 
  * @author smelC
  */
-public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
+public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, com.hgames.rhogue.item.Item {
 
 	/**
 	 * @return The character representing this item.
@@ -43,15 +37,6 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 	 *         instance of {@link ItemWithRunics}.
 	 */
 	public boolean eligibleToReceiveRune(RunicKind rk);
-
-	/**
-	 * @param msg
-	 * @param count
-	 *            The number of instances of {@code this}. Only makes sense
-	 *            (i.e. is != 1) for stackable items.
-	 * @return The text to display to the user for this item in the inventory.
-	 */
-	public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg, int count);
 
 	/**
 	 * @return The kind of {@code this}. Allows to safely cast {@code this}.
@@ -153,35 +138,6 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 					return runics.getOrderedRunics(includeVanilla);
 			} else
 				return Collections.emptyList();
-		}
-
-		protected static void presentNonVanillaRunics(IMessages msgs, IColoredString<IColor> buf,
-				IRunics runics) {
-			if (runics == null)
-				return;
-			final Iterator<IRunic> it = runics.getNonVanillaRunics().iterator();
-			boolean first = true;
-			while (it.hasNext()) {
-				if (first) {
-					buf.append(" (", null);
-					first = false;
-				} else
-					buf.append(" ", null);
-				final IRunic r = it.next();
-				final int level = r.getLevel();
-
-				final IColor runicColor = r.getRunicKind().getColor();
-
-				if (level < 0)
-					buf.append('-', runicColor);
-				else if (0 < level)
-					buf.append('+', runicColor);
-
-				if (level != 0)
-					buf.appendInt(Math.abs(level), runicColor);
-				if (!it.hasNext())
-					buf.append(")", null);
-			}
 		}
 	}
 

@@ -39,8 +39,8 @@ public final class DropPanel extends StuffPanel {
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
 
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.DROP, true) + ":");
-		final List<InventoryItemDisplay<IColor>> iids = player.getInventory().present(game.getColorCenter(),
-				msgs);
+		final List<InventoryItemDisplay<IColor>> iids = player.getInventory()
+				.present(game.getItemPresenter());
 		final int nbi = iids.size();
 		this.toDrop = new ArrayList<Item>(nbi);
 		for (int i = 0; i < nbi; i++) {

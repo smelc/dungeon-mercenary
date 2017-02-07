@@ -8,12 +8,12 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
 import com.hgames.shared.Tags;
-import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.DropSolver;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryEquipResult;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemPresenter;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -45,23 +45,22 @@ public class UnequipPanel extends InGameMenu {
 
 		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(3);
 
-		final IMessages msgs = game.getGlobal().messages;
-		final HColorCenter<Color> hcc = game.getColorCenter();
-
 		final Inventory inventory = ae.getInventory();
 		if (inventory == null) {
 			/* should not happen */
 			firstHand = null;
 			secondHand = null;
 		} else {
+			final IMessages msgs = game.getGlobal().messages;
 			text.add(IColoredString.Impl.<Color> create(msgs.unequip(), null));
 			firstHand = inventory.getFirstHand();
+			final ItemPresenter<Color> ip = game.getItemPresenter();
 			if (firstHand != null)
-				text.add(hcc.translate(firstHand.presentInInventory(hcc, msgs, 1)));
+				text.add(ip.present(firstHand, 1));
 			/* else weird */
 			secondHand = inventory.getSecondHand();
 			if (secondHand != null)
-				text.add(hcc.translate(secondHand.presentInInventory(hcc, msgs, 1)));
+				text.add(ip.present(secondHand, 1));
 		}
 
 		/* Do not bind header */

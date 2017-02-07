@@ -654,7 +654,7 @@ public class Inventory implements Serializable {
 		return change;
 	}
 
-	public <T> List<InventoryItemDisplay<IColor>> present(HColorCenter<T> cc, IMessages msg) {
+	public <T> List<InventoryItemDisplay<IColor>> present(ItemPresenter<T> ip) {
 		final List<InventoryItemDisplay<IColor>> result = new ArrayList<InventoryItemDisplay<IColor>>(16);
 
 		/* Put worn items first */
@@ -662,32 +662,34 @@ public class Inventory implements Serializable {
 		final IColor wielded = new IColor.Impl(30, 30, 30);
 		final IColor cursed = IColor.Impl.RED;
 
+		final IMessages msg = ip.getMessages();
+
 		if (firstHand != null)
-			result.add(present(cc, msg, firstHand, msg.hand(true), wielded, cursed, 1));
+			result.add(present(ip, firstHand, msg.hand(true), wielded, cursed, 1));
 		if (secondHand != null)
-			result.add(present(cc, msg, secondHand, msg.hand(false), wielded, cursed, 1));
+			result.add(present(ip, secondHand, msg.hand(false), wielded, cursed, 1));
 		if (wornArmor != null)
-			result.add(present(cc, msg, wornArmor, msg.worn(), wielded, cursed, 1));
+			result.add(present(ip, wornArmor, msg.worn(), wielded, cursed, 1));
 
 		for (Item w : weapons) {
 			if (w != null && w != firstHand && w != secondHand)
-				result.add(toDisplay(cc, msg, w, 1));
+				result.add(toDisplay(ip, w, 1));
 		}
 
 		for (Item a : armors) {
 			if (a != null && a != wornArmor)
-				result.add(toDisplay(cc, msg, a, 1));
+				result.add(toDisplay(ip, a, 1));
 		}
 
 		for (Item a : shields) {
 			if (a != null && a != secondHand)
-				result.add(toDisplay(cc, msg, a, 1));
+				result.add(toDisplay(ip, a, 1));
 		}
 
 		if (spells != null) {
 			for (ISpell s : spells) {
 				if (s != null)
-					result.add(toDisplay(cc, msg, s, 1));
+					result.add(toDisplay(ip, s, 1));
 			}
 		}
 
@@ -697,7 +699,7 @@ public class Inventory implements Serializable {
 				final int q = runics == null ? 0 : runics.count(k);
 				if (0 < q) {
 					final Item i = q == 1 ? IRunic.Util.getReadOnlyLevel1(k) : new IRunic.Impl(q, k);
-					result.add(toDisplay(cc, msg, i, q));
+					result.add(toDisplay(ip, i, q));
 				}
 			}
 		}
@@ -709,7 +711,7 @@ public class Inventory implements Serializable {
 			for (BombKind k : BombKind.values()) {
 				final int c = count(k);
 				if (0 < c)
-					result.add(toDisplay(cc, msg, Bombs.getReadOnly(k), c));
+					result.add(toDisplay(ip, Bombs.getReadOnly(k), c));
 			}
 		}
 
@@ -718,11 +720,12 @@ public class Inventory implements Serializable {
 			for (PotionKind k : PotionKind.values()) {
 				final int c = count(k);
 				if (0 < c)
-					result.add(toDisplay(cc, msg, Potions.getReadOnly(k), c));
+					result.add(toDisplay(ip, Potions.getReadOnly(k), c));
 			}
 		}
 
 		if (result.isEmpty()) {
+			final HColorCenter<T> cc = ip.getColorCenter();
 			/* Put a place holder */
 			result.add(new InventoryItemDisplay<IColor>(null, new IColoredString.Impl<IColor>(
 					msg.emptyInventory(), cc.toIColor(cc.getInGameMenusDefaultTextColor()))));
@@ -731,12 +734,12 @@ public class Inventory implements Serializable {
 		return result;
 	}
 
-	private InventoryItemDisplay<IColor> present(HColorCenter<?> hcc, IMessages msgs, ItemWithRunics iwr,
-			String extra, IColor wielded, IColor cursed, int count) {
-		InventoryItemDisplay<IColor> d = toDisplay(hcc, msgs, iwr, count);
+	private InventoryItemDisplay<IColor> present(ItemPresenter<?> ip, ItemWithRunics iwr, String extra,
+			IColor wielded, IColor cursed, int count) {
+		InventoryItemDisplay<IColor> d = toDisplay(ip, iwr, count);
 		d = d.append(new IColoredString.Impl<IColor>(" (" + extra + ")", wielded));
 		if (iwr.isCursed())
-			d = d.append(IColoredString.Impl.create(" (" + msgs.cursed() + ")", cursed));
+			d = d.append(IColoredString.Impl.create(" (" + ip.getMessages().cursed() + ")", cursed));
 		return d;
 	}
 
@@ -845,8 +848,8 @@ public class Inventory implements Serializable {
 		return multiset == null ? 0 : multiset.size();
 	}
 
-	protected InventoryItemDisplay<IColor> toDisplay(HColorCenter<?> cc, IMessages msg, Item i, int count) {
-		return new InventoryItemDisplay<IColor>(i, i.presentInInventory(cc, msg, count));
+	protected InventoryItemDisplay<IColor> toDisplay(ItemPresenter<?> ip, Item i, int count) {
+		return new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, count));
 	}
 
 	/**

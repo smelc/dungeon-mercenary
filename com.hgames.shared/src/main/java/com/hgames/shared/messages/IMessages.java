@@ -55,7 +55,7 @@ import squidpony.panel.IColoredString;
  * @see MessagesSkeleton
  * @see EnglishMessages
  */
-public interface IMessages {
+public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public IDescriptions getDescriptions();
 

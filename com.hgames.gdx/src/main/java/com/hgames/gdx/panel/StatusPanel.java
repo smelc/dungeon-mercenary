@@ -458,10 +458,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final int cellHeight = game.getSizeManager().cellPixelsHeight;
 		drawRectangle(batch, hcc.getBlack(), x, y, width, cellHeight);
 
-		final IMessages messages = game.getGlobal().messages;
-
-		final IColoredString<IColor> display = item.presentInInventory(hcc, messages, 1);
-		genericPut(batch, null, x, y, width, hcc.translate(display));
+		final IColoredString<Color> display = game.getItemPresenter().present(item, 1);
+		genericPut(batch, null, x, y, width, display);
 	}
 
 	/**

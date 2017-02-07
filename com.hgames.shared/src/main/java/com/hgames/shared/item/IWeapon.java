@@ -1,13 +1,8 @@
 package com.hgames.shared.item;
 
 import com.hgames.shared.Utils;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.item.IRunic.RunicKind;
-import com.hgames.shared.messages.IMessages;
-
-import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
@@ -311,20 +306,6 @@ public interface IWeapon extends Item, ItemWithRunics {
 		@Override
 		public boolean isMetallic() {
 			return wk.isMetallic();
-		}
-
-		@Override
-		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg, int count) {
-			final IColoredString<IColor> result = new IColoredString.Impl<IColor>();
-			result.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
-			result.append(" ", null);
-
-			result.append(Utils.capitalizeFirst(
-					msg.someWeaponKind(Item.Util.getLevel(this, RunicKind.VANILLA), wk)), null);
-
-			presentNonVanillaRunics(msg, result, runics);
-
-			return result;
 		}
 
 		@Override

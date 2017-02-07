@@ -1,13 +1,8 @@
 package com.hgames.shared.item;
 
 import com.hgames.shared.Utils;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.messages.IMessages;
-
-import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
@@ -92,17 +87,6 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 		@Override
 		public char toDraw() {
 			return Constants.SHIELD;
-		}
-
-		@Override
-		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg, int count) {
-			final IColoredString<IColor> result = IColoredString.Impl.create();
-			result.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
-			result.append(" ", null);
-			final IRunic vanilla = runics == null ? null : runics.getVanillaRunic();
-			result.append(msg.someShieldKind(vanilla == null ? 0 : vanilla.getLevel(), shieldKind), null);
-			presentNonVanillaRunics(msg, result, runics);
-			return result;
 		}
 
 		@Override

@@ -2,18 +2,14 @@ package com.hgames.shared.item;
 
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.IAttacker;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.floor.BombOrBarrel;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.BarrelKind;
-import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.team.Team;
 
-import squidpony.panel.IColoredString;
 import squidpony.squidmath.Coord;
 
 /**
@@ -214,16 +210,6 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 		@Override
 		public final boolean eligibleToReceiveRune(RunicKind rk) {
 			return false;
-		}
-
-		@Override
-		public final <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
-				int count) {
-			final IColoredString<IColor> buf = new IColoredString.Impl<IColor>();
-			buf.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
-			buf.append(" ", null);
-			buf.append(msg.xBombsOf(count, getBombKind()), null);
-			return buf;
 		}
 
 		@Override

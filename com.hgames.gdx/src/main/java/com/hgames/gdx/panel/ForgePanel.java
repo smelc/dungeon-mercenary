@@ -21,6 +21,7 @@ import com.hgames.shared.item.ForgeMeltSolver;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.ItemPresenter;
 import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.messages.IMessages;
 
@@ -122,10 +123,10 @@ public final class ForgePanel extends StuffPanel {
 			};
 			DescriptionPanel.open(game, dp);
 		} else {
-			final HColorCenter<Color> hcc = game.getColorCenter();
 			text.addText(messages.melt() + ":");
+			final ItemPresenter<Color> ip = game.getItemPresenter();
 			for (int i = 0; i < nbm; i++)
-				text.add(hcc.translate(meltable.get(i).presentInInventory(hcc, messages, 1)));
+				text.add(ip.present(meltable.get(i), 1));
 			text.addTextOnNewLine(messages.cancel());
 			final StuffPanel sp = new StuffPanel(game, text) {
 				@Override

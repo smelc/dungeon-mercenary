@@ -2,13 +2,9 @@ package com.hgames.shared.item;
 
 import com.hgames.shared.GameExtras.ShortcutSuggestionKind;
 import com.hgames.shared.Utils;
-import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.item.IRunic.RunicKind;
-import com.hgames.shared.messages.IMessages;
-
-import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
@@ -148,15 +144,6 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 		@Override
 		public final boolean isMetallic() {
 			return false;
-		}
-
-		@Override
-		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg, int count) {
-			final IColoredString<IColor> buf = new IColoredString.Impl<IColor>();
-			buf.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
-			buf.append(" ", null);
-			buf.append(msg.xpotionsOf(count, getPotionKind()), null);
-			return buf;
 		}
 
 		@Override

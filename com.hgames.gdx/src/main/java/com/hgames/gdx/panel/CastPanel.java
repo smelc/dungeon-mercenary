@@ -13,6 +13,7 @@ import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.item.ItemPresenter;
 import com.hgames.shared.messages.IMessages;
 import com.hgames.shared.ui.ToggableMenu;
 
@@ -40,13 +41,14 @@ public final class CastPanel extends StuffPanel {
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.CAST, true) + ":");
 		final ISpell[] spells = player.getInventory().getSpells();
 		this.spells = new ArrayList<ISpell>(spells == null ? 0 : spells.length);
+		final ItemPresenter<Color> ip = game.getItemPresenter();
 		if (spells != null) {
 			for (int i = 0, j = 1; i < spells.length; i++) {
 				final ISpell spell = spells[i];
 				if (spell == null)
 					continue;
 				this.spells.add(spell);
-				final IColoredString<IColor> ics = spell.presentInInventory(hcc, msgs, 1);
+				final IColoredString<IColor> ics = ip.presentIColor(spell, 1);
 				if (spell.isReady())
 					buttonsText.add(hcc.translate(ics));
 				else {

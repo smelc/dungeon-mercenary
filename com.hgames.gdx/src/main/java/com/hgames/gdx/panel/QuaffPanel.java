@@ -10,8 +10,8 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.shared.Global;
 import com.hgames.shared.IKeysInterpretation.Action;
 import com.hgames.shared.Tags;
-import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.item.ItemPresenter;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
@@ -37,13 +37,13 @@ public final class QuaffPanel extends StuffPanel {
 		this.player = player;
 
 		final IMessages msgs = game.getGlobal().messages;
-		final HColorCenter<Color> hcc = game.getColorCenter();
 
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
 
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.QUAFF, true) + ":");
 		final /* @Nullable */ EnumMultiset<PotionKind> potions = player.getInventory().getPotions();
 		this.potions = new ArrayList<PotionKind>(potions == null ? 0 : potions.size());
+		final ItemPresenter<Color> ip = game.getItemPresenter();
 		for (PotionKind pk : PotionKind.values()) {
 			final int count = potions == null ? null : potions.count(pk);
 			if (count <= 0)
@@ -51,7 +51,7 @@ public final class QuaffPanel extends StuffPanel {
 			this.potions.add(pk);
 			final Potion stub = Potions.getReadOnly(pk);
 			/* 1: Because a potion is quaffed one at a time */
-			buttonsText.add(hcc.translate(stub.presentInInventory(hcc, msgs, 1)));
+			buttonsText.add(ip.present(stub, 1));
 		}
 
 		buttonsText.addTextOnNewLine(msgs.cancel());

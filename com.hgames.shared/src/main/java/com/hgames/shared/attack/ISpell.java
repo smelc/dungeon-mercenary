@@ -6,7 +6,6 @@ import java.util.List;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimate;
@@ -21,9 +20,6 @@ import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.item.ThrowableItemSolver.ThrowableOrSpellTarget;
 import com.hgames.shared.item.ThrowableOrSpellItem;
-import com.hgames.shared.messages.IMessages;
-
-import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
@@ -683,15 +679,6 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 		@Override
 		public boolean eligibleToReceiveRune(RunicKind rk) {
 			return rk == RunicKind.VANILLA || spellKind == null;
-		}
-
-		@Override
-		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg, int count) {
-			final IColoredString<IColor> result = IColoredString.Impl.create();
-			result.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
-			result.append(" ", null);
-			result.append(msg.someSpellKind(spellKind, getDisplayedLevel()), null);
-			return result;
 		}
 
 		@Override

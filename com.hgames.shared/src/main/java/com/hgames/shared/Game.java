@@ -30,6 +30,7 @@ import com.hgames.shared.item.IWeapon.WeaponKind;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryAddResult;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemPresenter;
 import com.hgames.shared.level.BarrelNCoord;
 import com.hgames.shared.level.ILevelBuildingInstructions;
 import com.hgames.shared.level.Level;
@@ -79,6 +80,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	protected HColorCenter<T> colorCenter;
 
 	protected final Global global;
+
+	protected final ItemPresenter<T> itemPresenter;
 
 	/**
 	 * The important RNG, the one that matters for stability of generation,
@@ -131,6 +134,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 
 		this.global = gi.global;
 		this.colorCenter = gi.icf;
+		this.itemPresenter = new ItemPresenter<T>(this);
 		this.stable = gi.stable;
 
 		{
@@ -792,8 +796,13 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	}
 
 	@Override
-	public HColorCenter<T> getColorCenter() {
+	public final HColorCenter<T> getColorCenter() {
 		return colorCenter;
+	}
+
+	@Override
+	public final ItemPresenter<T> getItemPresenter() {
+		return itemPresenter;
 	}
 
 	/**

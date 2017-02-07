@@ -4,13 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.shared.Utils;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
 import com.hgames.shared.grid.Constants;
-import com.hgames.shared.item.IRunic.RunicKind;
-import com.hgames.shared.messages.IMessages;
 
-import squidpony.panel.IColoredString;
 import squidpony.squidmath.RNG;
 
 /**
@@ -168,21 +163,6 @@ public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 		@Override
 		public char toDraw() {
 			return Constants.ARMOR;
-		}
-
-		@Override
-		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg, int count) {
-			final IColoredString<IColor> result = new IColoredString.Impl<IColor>();
-			result.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
-			result.append(" ", null);
-
-			result.append(
-					Utils.capitalizeFirst(msg.someArmorKind(Item.Util.getLevel(this, RunicKind.VANILLA), ak)),
-					null);
-
-			presentNonVanillaRunics(msg, result, runics);
-
-			return result;
 		}
 
 		@Override

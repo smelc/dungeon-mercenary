@@ -6,7 +6,6 @@ import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell.SpellKind;
-import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.color.IFGColorProvider;
 import com.hgames.shared.grid.Constants;
@@ -364,18 +363,6 @@ public interface IRunic extends Item {
 		@Override
 		public final IFGColorProvider.FGColorProviderKind getFGColorProviderKind() {
 			return IFGColorProvider.FGColorProviderKind.RUNIC;
-		}
-
-		@Override
-		public final <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
-				int count) {
-			/* Method used for the inventory and the status panel */
-			final IColoredString<IColor> buf = IColoredString.Impl.create();
-			final IColor c = kind.getColor();
-			buf.append(toDraw(), c);
-			buf.append(' ', null);
-			buf.append(msg.someRunic(level, kind), null);
-			return buf;
 		}
 
 		@Override

@@ -16,7 +16,6 @@ import com.hgames.shared.Global;
 import com.hgames.shared.IGameMenusManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
-import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.wall.Altar;
@@ -25,6 +24,7 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IWeapon;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.ItemPresenter;
 import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.shared.item.StuffSolver;
@@ -145,13 +145,12 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 				final IMessages msgs = gdxGame.getGlobal().messages;
 				text.add(IColoredString.Impl.<IColor> create(msgs.addPlusThreeToRunicOf(true) + ':', null));
 
-				final HColorCenter<Color> hcc = gdxGame.getColorCenter();
-
 				final Set<T> keys = weaponToCandidate.keySet();
 				final List<T> keysl = new ArrayList<>(keys.size());
 
+				final ItemPresenter<Color> ip = gdxGame.getItemPresenter();
 				for (T iwr : keys) {
-					text.add(iwr.presentInInventory(hcc, msgs, 1));
+					text.add(ip.presentIColor(iwr, 1));
 					keysl.add(iwr);
 				}
 
@@ -215,15 +214,14 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 		 */
 		private void solve1(final T iwr, final List<RunicKind> candidates) {
 			final List<IColoredString<IColor>> text = new ArrayList<>();
-			final HColorCenter<Color> hcc = gdxGame.getColorCenter();
-			final Global global = gdxGame.getGlobal();
-			final IMessages msgs = global.messages;
+			final IMessages msgs = gdxGame.getMessages();
 			{
 				final IColoredString<IColor> first = IColoredString.Impl.create();
 				/* Header */
 				first.append(msgs.addPlusThreeToRunicOf(false), null);
 				first.append(" '", null);
-				first.append(iwr.presentInInventory(hcc, msgs, 1));
+				final ItemPresenter<Color> ip = gdxGame.getItemPresenter();
+				first.append(ip.presentIColor(iwr, 1));
 				first.append("':", null);
 				text.add(first);
 			}

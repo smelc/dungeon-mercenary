@@ -15,6 +15,7 @@ import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.IRunics;
 import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemPresenter;
 import com.hgames.shared.item.ItemWithRunics;
 import com.hgames.shared.messages.IMessages;
 
@@ -54,10 +55,11 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 
 			/* Add header */
 			text.add(cc.translate(msgs.putRunicOfOn(toPut.getRunicKind())));
+			final ItemPresenter<Color> ip = game.getItemPresenter();
 
 			for (Item i : applicable)
 				/* Add eligible item */
-				text.add(cc.translate(i.presentInInventory(cc, msgs, 1)));
+				text.add(ip.present(i, 1));
 		}
 
 		text.add(IColoredString.Impl.<Color> create(msgs.cancel()));

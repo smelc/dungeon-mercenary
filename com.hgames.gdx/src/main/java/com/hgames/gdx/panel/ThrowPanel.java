@@ -10,13 +10,13 @@ import com.hgames.gdx.solvers.GdxPotionSolver;
 import com.hgames.shared.Global;
 import com.hgames.shared.IKeysInterpretation.Action;
 import com.hgames.shared.Tags;
-import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb;
-import com.hgames.shared.item.Bombs;
 import com.hgames.shared.item.Bomb.BombActionKind;
 import com.hgames.shared.item.Bomb.BombKind;
+import com.hgames.shared.item.Bombs;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.ItemPresenter;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionActionKind;
 import com.hgames.shared.item.Potion.PotionKind;
@@ -70,14 +70,13 @@ public final class ThrowPanel extends StuffPanel {
 		final Inventory inventory = player.getInventory();
 		if (inventory == null)
 			return;
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		final IMessages msgs = game.getMessages();
+		final ItemPresenter<Color> ip = game.getItemPresenter();
 		for (BombKind k : BombKind.values()) {
 			if (inventory.hasAtLeastOne(k)) {
 				final Bomb stub = Bombs.getReadOnly(k);
 				this.items.add(stub);
 				/* 1: Because a bomb is thrown one at a time */
-				buttonsText.add(hcc.translate(stub.presentInInventory(hcc, msgs, 1)));
+				buttonsText.add(ip.present(stub, 1));
 			}
 		}
 	}
@@ -87,14 +86,13 @@ public final class ThrowPanel extends StuffPanel {
 		final Inventory inventory = player.getInventory();
 		if (inventory == null)
 			return;
-		final HColorCenter<Color> hcc = game.getColorCenter();
-		final IMessages msgs = game.getMessages();
+		final ItemPresenter<Color> ip = game.getItemPresenter();
 		for (PotionKind k : PotionKind.values()) {
 			if (inventory.hasAtLeastOne(k)) {
 				final Potion stub = Potions.getReadOnly(k);
 				this.items.add(stub);
 				/* 1: Because a potion is thrown one at a time */
-				buttonsText.add(hcc.translate(stub.presentInInventory(hcc, msgs, 1)));
+				buttonsText.add(ip.present(stub, 1));
 			}
 		}
 	}

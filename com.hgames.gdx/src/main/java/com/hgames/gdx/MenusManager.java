@@ -209,10 +209,9 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			rootPanelIsTemporaryInventory = true;
 
 			final HColorCenter<Color> colorCenter = game.getColorCenter();
-			final Global global = game.getGlobal();
 
 			final List<InventoryItemDisplay<Color>> content = InventoryItemDisplay.transform(colorCenter,
-					inventory.present(colorCenter, global.messages));
+					inventory.present(game.getItemPresenter()));
 
 			int maxTextWidth = 0;
 			for (InventoryItemDisplay<?> iid : content)

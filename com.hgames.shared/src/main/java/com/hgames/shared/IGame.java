@@ -11,6 +11,7 @@ import com.hgames.shared.attack.IAttackSolver;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.DrawOptions;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.item.ItemPresenter;
 import com.hgames.shared.item.ThrowableItemSolver;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.messages.IMessages;
@@ -40,6 +41,8 @@ import squidpony.squidmath.RNG;
 public interface IGame<T> {
 
 	public HColorCenter<T> getColorCenter();
+
+	public ItemPresenter<T> getItemPresenter();
 
 	/**
 	 * @return The level of the player, or {@code null} if none.
