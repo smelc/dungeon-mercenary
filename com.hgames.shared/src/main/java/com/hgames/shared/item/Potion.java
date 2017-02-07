@@ -1,5 +1,6 @@
 package com.hgames.shared.item;
 
+import com.hgames.shared.GameExtras.ShortcutSuggestionKind;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
@@ -29,8 +30,8 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 		/* If you add a kind, consider extending getRandomOnes() below */
 		/* Order is the one of presentation in the permanent inventory */
 		LIFE(new IColor.Impl(22, 205, 0)), HEALTH(new IColor.Impl(255, 0, 0)), TELEPATHY(
-				new IColor.Impl(25, 75, 215)), FURY(new IColor.Impl(94, 0, 73)), NEGATION(
-						new IColor.Impl(25, 75, 215));
+				new IColor.Impl(25, 75, 215)), FURY(
+						new IColor.Impl(94, 0, 73)), NEGATION(new IColor.Impl(25, 75, 215));
 
 		private final IColor color;
 
@@ -75,7 +76,19 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 	 */
 	public static enum PotionActionKind {
 		/* This order is the one of the corresponding buttons */
-		DRINK, THROW, DROP
+		DRINK, THROW, DROP;
+
+		public ShortcutSuggestionKind toShortcutSuggestionKind() {
+			switch (this) {
+			case DRINK:
+				return ShortcutSuggestionKind.QUAFF;
+			case DROP:
+				return ShortcutSuggestionKind.DROP;
+			case THROW:
+				return ShortcutSuggestionKind.THROW;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 
 	/**

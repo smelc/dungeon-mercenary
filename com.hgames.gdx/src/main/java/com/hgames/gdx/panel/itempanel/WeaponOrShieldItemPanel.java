@@ -55,8 +55,11 @@ public abstract class WeaponOrShieldItemPanel<T extends ItemWithRunics>
 
 	@Override
 	protected final void selectedButton(WeaponOrShieldActionKind u) {
+		boolean shouldSuggestShortcuts = false;
 		switch (u) {
 		case DROP:
+			shouldSuggestShortcuts = true;
+			//$FALL-THROUGH$
 		case UNEQUIP:
 			if (item.isCursed()) {
 				/* Haha you won't escape */
@@ -65,7 +68,7 @@ public abstract class WeaponOrShieldItemPanel<T extends ItemWithRunics>
 			}
 			//$FALL-THROUGH$
 		case WIELD:
-			new WeaponOrShieldSolver(game, item, u).solve();
+			new WeaponOrShieldSolver(game, item, u, shouldSuggestShortcuts).solve();
 			return;
 		}
 		throw Utils.newUnmatchedISE(u);

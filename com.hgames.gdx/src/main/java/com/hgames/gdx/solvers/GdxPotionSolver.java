@@ -1,6 +1,7 @@
 package com.hgames.gdx.solvers;
 
 import com.hgames.shared.Game;
+import com.hgames.shared.GameExtras.ShortcutSuggestionKind;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Potion;
@@ -18,7 +19,7 @@ import squidpony.squidmath.Coord;
  * @param <U>
  *            The type of color
  */
-public class GdxPotionSolver<U> extends PotionSolver<U> {
+public final class GdxPotionSolver<U> extends PotionSolver<U> {
 
 	/**
 	 * @param game
@@ -27,13 +28,21 @@ public class GdxPotionSolver<U> extends PotionSolver<U> {
 	 * @param potion
 	 * @param pak
 	 *            The action being done.
+	 * @param shouldSuggestPanelShortcut
+	 *            Whether the shortcut toggling the throw/quaff panel may be
+	 *            suggested (i.e. give true if this panel is NOT used).
 	 */
-	public GdxPotionSolver(Game<U> game, IAnimate actor, Potion potion, PotionActionKind pak) {
-		super(game, actor, potion, pak, false);
+	public GdxPotionSolver(Game<U> game, IAnimate actor, Potion potion, PotionActionKind pak,
+			boolean shouldSuggestPanelShortcut) {
+		super(game, actor, potion, pak, false, shouldSuggestPanelShortcut);
 	}
 
 	@Override
 	public void doThrow(Coord[] beam, final Coord where) {
+		if (shouldSuggestPanelShortcut) {
+			assert pak == PotionActionKind.THROW;
+			game.extras.maybeSuggestPossibleUseOfShortcut(pak.toShortcutSuggestionKind());
+		}
 		removeFromInventory();
 		final ThrowSolver<U> subSolver = new ThrowSolver<U>(game) {
 			@SuppressWarnings("unchecked")

@@ -21,8 +21,9 @@ public final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Col
 
 	protected final GDXGame gdxGame;
 
-	public WeaponOrShieldSolver(GDXGame gdxGame, ItemWithRunics item, WeaponOrShieldActionKind wak) {
-		super(gdxGame, item, wak);
+	public WeaponOrShieldSolver(GDXGame gdxGame, ItemWithRunics item, WeaponOrShieldActionKind wak,
+			boolean shouldSuggestPanelShortcut) {
+		super(gdxGame, item, wak, shouldSuggestPanelShortcut);
 		this.gdxGame = gdxGame;
 	}
 

@@ -123,7 +123,7 @@ public final class CastPanel extends StuffPanel {
 	}
 
 	private void goIntoCastingMode(ISpell spell) {
-		game.toggleThrowMode(new SpellCastingSolver<>(game, player, spell));
+		game.toggleThrowMode(new SpellCastingSolver<Color>(game, player, spell, false));
 	}
 
 }

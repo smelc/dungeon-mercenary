@@ -1,6 +1,7 @@
 package com.hgames.gdx.solvers;
 
 import com.hgames.shared.Game;
+import com.hgames.shared.GameExtras.ShortcutSuggestionKind;
 import com.hgames.shared.Utils;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.grid.Constants;
@@ -25,12 +26,15 @@ import squidpony.squidmath.Coord;
  */
 public final class GdxBombSolver<U> extends BombSolver<U> {
 
-	public GdxBombSolver(Game<U> game, IAnimate planter, Bomb item, BombActionKind bak) {
-		super(game, planter, item, bak);
+	public GdxBombSolver(Game<U> game, IAnimate planter, Bomb item, BombActionKind bak,
+			boolean shouldSuggestPanelShortcut) {
+		super(game, planter, item, bak, shouldSuggestPanelShortcut);
 	}
 
 	@Override
 	public void doThrow(Coord[] beam, Coord where) {
+		if (shouldSuggestPanelShortcut)
+			game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.THROW);
 		item.activate(where, true);
 		removeFromInventory();
 		final ThrowSolver<U> subSolver = new ThrowSolver<U>(game) {

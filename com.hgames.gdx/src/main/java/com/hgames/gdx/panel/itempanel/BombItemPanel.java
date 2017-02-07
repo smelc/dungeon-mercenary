@@ -1,5 +1,6 @@
 package com.hgames.gdx.panel.itempanel;
 
+import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.solvers.GdxBombSolver;
 import com.hgames.shared.gridelement.IAnimate;
@@ -25,7 +26,7 @@ public class BombItemPanel extends ItemPanel<Bomb, BombActionKind> {
 
 	@Override
 	protected void selectedButton(BombActionKind u) {
-		new GdxBombSolver<>(game, player, item, u).solve();
+		new GdxBombSolver<Color>(game, player, item, u, true).solve();
 	}
 
 	@Override

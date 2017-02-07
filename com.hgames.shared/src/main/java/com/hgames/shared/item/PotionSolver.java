@@ -49,15 +49,29 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	 * @param solveSpill
 	 *            true if potion is being thrown.
 	 */
-	public PotionSolver(Game<U> game, IAnimate actor, Potion potion, PotionActionKind pak,
-			boolean solveSpill) {
-		super(game, actor, potion);
+	public PotionSolver(Game<U> game, IAnimate actor, Potion potion, PotionActionKind pak, boolean solveSpill,
+			boolean shouldSuggestPanelShortcut) {
+		super(game, actor, potion, shouldSuggestPanelShortcut);
 		this.pak = pak;
 		this.solveSpill = solveSpill;
 	}
 
 	@Override
 	public final void solve() {
+		switch (pak) {
+		case DRINK:
+		case DROP:
+			if (shouldSuggestPanelShortcut)
+				game.extras.maybeSuggestPossibleUseOfShortcut(pak.toShortcutSuggestionKind());
+			break;
+		case THROW:
+			/*
+			 * We'll build a ThrowSolver that will handle
+			 * 'shouldSuggestPanelShortcut' on its own.
+			 */
+			break;
+		}
+
 		try {
 			solve0();
 		} finally {

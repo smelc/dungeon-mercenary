@@ -15,8 +15,9 @@ public class ArmorSolver<U> extends ItemSolver<U, IArmor> {
 
 	protected final ArmorActionKind aak;
 
-	public ArmorSolver(Game<U> game, IAnimate ae, IArmor item, ArmorActionKind aak) {
-		super(game, ae, item);
+	public ArmorSolver(Game<U> game, IAnimate ae, IArmor item, ArmorActionKind aak,
+			boolean shouldSuggestPanelShortcut) {
+		super(game, ae, item, shouldSuggestPanelShortcut);
 		this.aak = aak;
 	}
 

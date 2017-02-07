@@ -29,7 +29,7 @@ public final class ArmorItemPanel extends ItemWithRunicsPanel<IArmor, ArmorActio
 
 	@Override
 	protected void selectedButton0(ArmorActionKind u) {
-		new ArmorSolver<Color>(game, player, item, u).solve();
+		new ArmorSolver<Color>(game, player, item, u, true).solve();
 	}
 
 	@Override

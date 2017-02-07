@@ -22,8 +22,8 @@ import squidpony.squidmath.Coord;
  */
 public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> extends ItemSolver<U, T> {
 
-	protected ThrowableItemSolver(Game<U> game, IAnimate ae, T item) {
-		super(game, ae, item);
+	protected ThrowableItemSolver(Game<U> game, IAnimate ae, T item, boolean shouldSuggestPanelShortcut) {
+		super(game, ae, item, shouldSuggestPanelShortcut);
 	}
 
 	/**

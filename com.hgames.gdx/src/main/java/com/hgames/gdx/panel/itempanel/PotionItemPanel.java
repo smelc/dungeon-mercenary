@@ -1,5 +1,6 @@
 package com.hgames.gdx.panel.itempanel;
 
+import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.solvers.GdxPotionSolver;
 import com.hgames.shared.gridelement.IAnimate;
@@ -25,7 +26,7 @@ public final class PotionItemPanel extends ItemPanel<Potion, PotionActionKind> {
 
 	@Override
 	protected void selectedButton(PotionActionKind u) {
-		new GdxPotionSolver<>(game, player, item, u).solve();
+		new GdxPotionSolver<Color>(game, player, item, u, true).solve();
 	}
 
 	@Override

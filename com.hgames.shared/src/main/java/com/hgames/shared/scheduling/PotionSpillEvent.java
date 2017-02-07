@@ -145,10 +145,9 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 	}
 
 	private static <T> void doEffect(Game<T> game, Potion potion, IAnimate walker) {
-		if (walker == null)
-			return;
-		final PotionSolver<T> solver = new PotionSolver<>(game, walker, potion, PotionActionKind.DRINK, true);
-		solver.solve();
+		if (walker != null) {
+			new PotionSolver<T>(game, walker, potion, PotionActionKind.DRINK, true, false).solve();
+		}
 	}
 
 	private static transient EnumMap<PotionKind, IColor[]> pk2Tinters;

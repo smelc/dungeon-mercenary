@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.hgames.shared.Game;
+import com.hgames.shared.GameExtras.ShortcutSuggestionKind;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -29,8 +30,16 @@ import squidpony.squidmath.Coord;
  */
 public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, ISpell> {
 
-	public SpellCastingSolver(Game<U> game, IAnimate ae, ISpell item) {
-		super(game, ae, item);
+	/**
+	 * @param game
+	 * @param ae
+	 * @param item
+	 * @param shouldSuggestPanelShortcut
+	 *            Whether the shortcut toggling the throw/quaff panel may be
+	 *            suggested (i.e. give true if this panel is NOT used).
+	 */
+	public SpellCastingSolver(Game<U> game, IAnimate ae, ISpell item, boolean shouldSuggestPanelShortcut) {
+		super(game, ae, item, shouldSuggestPanelShortcut);
 	}
 
 	/**
@@ -40,6 +49,8 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, ISpell> 
 	 */
 	@Override
 	public final void doThrow(Coord[] beam, Coord where) {
+		if (shouldSuggestPanelShortcut)
+			game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.CAST);
 		final ISpellSolver<U> solver = new SpellSolver<U>(game, ae, where, item, beam);
 		solver.solve();
 		game.resolve(solver, true);

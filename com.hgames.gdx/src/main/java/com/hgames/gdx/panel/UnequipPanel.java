@@ -10,10 +10,10 @@ import com.hgames.gdx.MenusManager;
 import com.hgames.shared.Tags;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
+import com.hgames.shared.item.DropSolver;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.InventoryEquipResult;
 import com.hgames.shared.item.Item;
-import com.hgames.shared.item.ItemSolver;
 import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
@@ -138,14 +138,9 @@ public class UnequipPanel extends InGameMenu {
 			canEquip = true;
 		else {
 			/* Weird, let's try to drop the item instead */
-			final ItemSolver<Color, Item> is = new ItemSolver<Color, Item>(game, ae, toEquip) {
-				@Override
-				public void solve() {
-					throw new IllegalStateException("I should not be called");
-				}
-			};
+			final DropSolver<Color> is = new DropSolver<Color>(game, ae, toEquip, false);
 			/* This call closes all menus */
-			is.drop();
+			is.solve();
 			final boolean dropped = is.didDrop();
 			canEquip = dropped;
 			if (dropped)

@@ -26,7 +26,7 @@ public class SpellItemPanel extends ItemWithRunicsPanel<ISpell, SpellActionKind>
 		switch (u) {
 		case CAST:
 			if (item.isReady())
-				game.toggleThrowMode(new SpellCastingSolver<>(game, player, item));
+				game.toggleThrowMode(new SpellCastingSolver<Color>(game, player, item, true));
 			else {
 				final int cooldown = item.getActualCooldown();
 				final HColorCenter<Color> hcc = game.getColorCenter();
@@ -37,7 +37,7 @@ public class SpellItemPanel extends ItemWithRunicsPanel<ISpell, SpellActionKind>
 			}
 			return;
 		case DROP:
-			new DropSolver<Color>(game, player, item).drop();
+			new DropSolver<Color>(game, player, item, true).drop();
 			return;
 		}
 		throw Utils.newUnmatchedISE(u);

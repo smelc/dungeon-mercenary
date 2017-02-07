@@ -16,8 +16,8 @@ import com.hgames.shared.item.Potion.PotionKind;
  */
 public final class DropSolver<T> extends ItemSolver<T, Item> {
 
-	public DropSolver(Game<T> game, IAnimate ae, Item item) {
-		super(game, ae, item);
+	public DropSolver(Game<T> game, IAnimate ae, Item item, boolean shouldSuggestPanelShortcut) {
+		super(game, ae, item, shouldSuggestPanelShortcut);
 	}
 
 	@Override

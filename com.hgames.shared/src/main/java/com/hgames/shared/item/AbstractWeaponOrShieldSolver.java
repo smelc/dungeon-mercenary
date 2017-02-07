@@ -1,6 +1,7 @@
 package com.hgames.shared.item;
 
 import com.hgames.shared.Game;
+import com.hgames.shared.GameExtras.ShortcutSuggestionKind;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -22,8 +23,9 @@ public abstract class AbstractWeaponOrShieldSolver<U> extends ItemSolver<U, Item
 	 *            A shield or a weapon.
 	 * @param wak
 	 */
-	protected AbstractWeaponOrShieldSolver(Game<U> game, ItemWithRunics item, WeaponOrShieldActionKind wak) {
-		super(game, game.getPlayers(true).get(0), item);
+	protected AbstractWeaponOrShieldSolver(Game<U> game, ItemWithRunics item, WeaponOrShieldActionKind wak,
+			boolean shouldSuggestPanelShortcut) {
+		super(game, game.getPlayers(true).get(0), item, shouldSuggestPanelShortcut);
 		this.wak = wak;
 	}
 
@@ -46,6 +48,8 @@ public abstract class AbstractWeaponOrShieldSolver<U> extends ItemSolver<U, Item
 		case DROP: {
 			/* This method closes all menus */
 			drop();
+			if (shouldSuggestPanelShortcut)
+				game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.DROP);
 			return;
 		}
 		}

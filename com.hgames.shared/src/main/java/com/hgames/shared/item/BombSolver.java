@@ -27,8 +27,9 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 	 * @param item
 	 * @param bak
 	 */
-	public BombSolver(Game<U> game, IAnimate planter, Bomb item, BombActionKind bak) {
-		super(game, planter, item);
+	public BombSolver(Game<U> game, IAnimate planter, Bomb item, BombActionKind bak,
+			boolean shouldSuggestPanelShortcut) {
+		super(game, planter, item, shouldSuggestPanelShortcut);
 		this.planter = planter;
 		this.bak = bak;
 	}
@@ -44,6 +45,8 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 				@SuppressWarnings("unchecked")
 				final Level<U> level = (Level<U>) planter.getLevel();
 				game.getScheduler().schedule(new BombOrBarrelEvent<U>(game, level, item));
+				/* To turn off possible suggestion of 'drop' shortcut */
+				shouldSuggestPanelShortcut = false;
 				super.drop();
 			} else {
 				/*

@@ -32,12 +32,12 @@ public class IRunicItemPanel extends ItemPanel<IRunic, RunicActionKind> {
 			 * This is also required because we remove only one level from the
 			 * player's inventory when applied.
 			 */
-			final IRunic toPut = new IRunic.Impl(1, item.getRunicKind());
+			final IRunic toPut = IRunic.Util.getReadOnlyLevel1(item.getRunicKind());
 			game.getMenusManager().openFirstRunicsMenu(player, toPut, reopenInventoryAtCancel);
 			return;
 		case DROP:
-			new DropSolver<Color>(game, player, item).solve();
-			break;
+			new DropSolver<Color>(game, player, item, true).solve();
+			return;
 		}
 		throw Utils.newUnmatchedISE(u);
 	}

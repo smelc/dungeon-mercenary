@@ -151,7 +151,11 @@ public final class GameExtras<T> {
 		if (i == null)
 			i = 0;
 		i++;
-		if (shortcutToNextSuggestion.get(ssk) <= i) {
+		final int bound = shortcutToNextSuggestion.get(ssk);
+		if (Global.DEBUG)
+			Global.infoLog(Tags.INPUT, "Count of " + ShortcutSuggestionKind.class.getSimpleName() + " is " + i
+					+ ". Bound for suggesting shorcut is at " + bound + ".");
+		if (bound <= i) {
 			/* Reset */
 			shortcutToActionCount.put(ssk, 0);
 			if (shouldSuggestShortcuts()) {
@@ -159,6 +163,11 @@ public final class GameExtras<T> {
 				final char shortcut = kinterp.getShortcut(ssk.toAction());
 				game.writeInInfoPanel(
 						game.getMessages().toSaveKeyStrokesYouMayUse(game.getColorCenter(), ssk, shortcut));
+				final int nextBound = bound * 2;
+				shortcutToNextSuggestion.put(ssk, nextBound);
+				if (Global.DEBUG)
+					Global.infoLog(Tags.INPUT,
+							"Increasing bound for suggesting shorcut from " + bound + " to " + nextBound);
 			}
 		}
 	}

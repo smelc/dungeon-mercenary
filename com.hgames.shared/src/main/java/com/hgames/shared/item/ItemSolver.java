@@ -6,6 +6,7 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
+import com.hgames.shared.GameExtras.ShortcutSuggestionKind;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.level.Level;
@@ -29,8 +30,11 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	/** Whether something was dropped */
 	protected boolean dropped = false;
 
-	protected ItemSolver(Game<U> game, IAnimate ae, T item) {
+	protected boolean shouldSuggestPanelShortcut;
+
+	protected ItemSolver(Game<U> game, IAnimate ae, T item, boolean shouldSuggestPanelShortcut) {
 		super(game, ae, item);
+		this.shouldSuggestPanelShortcut = shouldSuggestPanelShortcut;
 	}
 
 	/**
@@ -40,6 +44,8 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	public void drop() {
 		try {
 			drop0();
+			if (dropped && shouldSuggestPanelShortcut)
+				game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.DROP);
 		} finally {
 			game.getMenusManager().closeAnyMenu();
 		}

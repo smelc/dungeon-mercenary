@@ -110,7 +110,7 @@ public final class DropPanel extends StuffPanel {
 	 *            The index in {@link #toDrop}.
 	 */
 	private void drop(int jdx) {
-		new DropSolver<Color>(game, player, toDrop.get(jdx)).solve();
+		new DropSolver<Color>(game, player, toDrop.get(jdx), false).solve();
 	}
 
 }
