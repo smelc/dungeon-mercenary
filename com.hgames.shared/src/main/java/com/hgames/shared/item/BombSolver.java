@@ -4,7 +4,6 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb.BombActionKind;
-import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.scheduling.BombOrBarrelEvent;
 
@@ -42,13 +41,14 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 			final Coord where = ae.toCoord();
 			final Level<?> dst = planter.getLevel();
 			if (canDropAt(dst.grid.map, where)) {
-				final Bomb clone = item.deepClone();
+				final Bomb clone = (Bomb) toPutOnFloorWhenDropping();
 				clone.activate(where, false);
 				@SuppressWarnings("unchecked")
 				final Level<U> level = (Level<U>) planter.getLevel();
 				game.getScheduler().schedule(new BombOrBarrelEvent<U>(game, level, clone));
 				/* To turn off possible suggestion of 'drop' shortcut */
 				shouldSuggestPanelShortcut = false;
+				/* Will reuse 'clone' */
 				super.drop();
 			} else {
 				/*
@@ -78,15 +78,6 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 	@Override
 	public final ThrowableOrSpellTarget getTargetKind() {
 		return ThrowableOrSpellTarget.ENEMY;
-	}
-
-	@Override
-	/* Should be similar with DropSolver::removeFromInventory */
-	protected Bomb removeFromInventory() {
-		final BombKind k = item.getBombKind();
-		ae.getInventory().removeOne(k);
-		/* Drop only one on the floor */
-		return Bombs.getReadOnly(k);
 	}
 
 }

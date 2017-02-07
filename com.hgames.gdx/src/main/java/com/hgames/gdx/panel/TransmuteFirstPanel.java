@@ -1,13 +1,13 @@
 package com.hgames.gdx.panel;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.color.HColorCenter;
@@ -37,7 +37,7 @@ public final class TransmuteFirstPanel extends StuffPanel {
 	protected final List<RunicKind> transmutable;
 
 	public TransmuteFirstPanel(GDXGame game, IAnimate player, Forge forge,
-			EnumMap<RunicKind, Integer> transmutableRunics) {
+			EnumMultiset<RunicKind> transmutableRunics) {
 		super(game, null);
 		this.forge = forge;
 		this.player = player;
@@ -52,8 +52,8 @@ public final class TransmuteFirstPanel extends StuffPanel {
 		final EnumSet<RunicKind> added = EnumSet.noneOf(RunicKind.class);
 		text.addText(messages.transmute() + ":");
 		for (RunicKind rk : transmutableRunics.keySet()) {
-			Integer level = transmutableRunics.get(rk);
-			if (level == null || level < 1)
+			int level = transmutableRunics.count(rk);
+			if (level < 1)
 				continue;
 			final Item i = IRunic.Util.getReadOnlyLevel1(rk);
 			while (1 <= level) {

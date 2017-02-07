@@ -313,15 +313,6 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		throw Utils.newUnmatchedISE(item.getPotionKind());
 	}
 
-	@Override
-	/* Should be similar with DropSolver::removeFromInventory */
-	protected Potion removeFromInventory() {
-		final PotionKind pk = item.getPotionKind();
-		ae.getInventory().removeOne(pk);
-		/* Drop only one on the floor */
-		return new Potion.Impl(pk);
-	}
-
 	private void removeEffect(Attributes attrs, TemporaryEffectKind tek) {
 		if (!attrs.hasEffect(tek))
 			return;

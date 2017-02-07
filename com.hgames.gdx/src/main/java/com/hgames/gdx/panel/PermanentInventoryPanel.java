@@ -26,6 +26,7 @@ import com.badlogic.gdx.utils.Pool.Poolable;
 import com.badlogic.gdx.utils.Pools;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.shared.Global;
 import com.hgames.shared.SizeManager;
 import com.hgames.shared.Tags;
@@ -498,12 +499,12 @@ public class PermanentInventoryPanel extends Actor {
 			return true;
 		}
 		case BOMB: {
-			final EnumMap<BombKind, Integer> bombs = inventory.getBombs();
+			final EnumMultiset<BombKind> bombs = inventory.getBombs();
 			if (bombs == null)
 				return true;
 			for (BombKind k : BombKind.values()) {
-				final Integer nb = bombs.get(k);
-				if (nb == null || nb <= 0)
+				final int nb = bombs.count(k);
+				if (nb <= 0)
 					continue;
 				for (int i = 0; i < nb; i++) {
 					/* Must match ToDraw::itemMatches */
@@ -514,13 +515,13 @@ public class PermanentInventoryPanel extends Actor {
 			return true;
 		}
 		case POTION: {
-			final EnumMap<PotionKind, Integer> potions = inventory.getPotions();
+			final EnumMultiset<PotionKind> potions = inventory.getPotions();
 			if (potions == null)
 				return true;
 			/* Can iterate on the EnumMap, it has a constant key ordering */
 			for (PotionKind k : PotionKind.values()) {
-				final Integer nb = potions.get(k);
-				if (nb == null || nb == 0)
+				final int nb = potions.count(k);
+				if (nb <= 0)
 					continue;
 				for (int i = 0; i < nb; i++) {
 					/* Must match ToDraw::itemMatches */
@@ -531,12 +532,12 @@ public class PermanentInventoryPanel extends Actor {
 			return true;
 		}
 		case RUNIC: {
-			final EnumMap<RunicKind, Integer> runics = inventory.getRunics();
+			final EnumMultiset<RunicKind> runics = inventory.getRunics();
 			if (runics == null)
 				return true;
 			for (RunicKind k : RunicKind.values()) {
-				final Integer nb = runics.get(k);
-				if (nb == null || nb == 0)
+				final int nb = runics.count(k);
+				if (nb <= 0)
 					continue;
 				for (int i = 0; i < nb; i++) {
 					/* Must match ToDraw::itemMatches */

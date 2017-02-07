@@ -9,6 +9,7 @@ import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.shared.Global;
 import com.hgames.shared.Tags;
 import com.hgames.shared.Utils;
@@ -189,7 +190,7 @@ public final class ForgePanel extends StuffPanel {
 
 	private void handleTransmuteRequest() {
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		final EnumMap<RunicKind, Integer> transmutableRunics = getTransmutableRunics(player);
+		final EnumMultiset<RunicKind> transmutableRunics = getTransmutableRunics(player);
 		if (transmutableRunics == null || transmutableRunics.isEmpty()) {
 			final ColoredStringList<Color> text = ColoredStringList.create();
 			final IMessages messages = game.getGlobal().messages;
@@ -271,20 +272,20 @@ public final class ForgePanel extends StuffPanel {
 		return iwrs;
 	}
 
-	public static /* @Nullable */ EnumMap<RunicKind, Integer> getTransmutableRunics(IAnimate player) {
-		EnumMap<RunicKind, Integer> result = null;
+	public static /* @Nullable */ EnumMultiset<RunicKind> getTransmutableRunics(IAnimate player) {
+		EnumMultiset<RunicKind> result = null;
 		final Inventory inventory = player.getInventory();
-		final EnumMap<RunicKind, Integer> runics = inventory.getRunics();
+		final EnumMultiset<RunicKind> runics = inventory.getRunics();
 		if (runics != null) {
 			for (RunicKind key : runics.keySet()) {
 				if (key == null || key == RunicKind.VANILLA)
 					continue;
-				final Integer level = runics.get(key);
-				if (level == null || level < 0)
+				final int level = runics.count(key);
+				if (level <= 0)
 					continue;
 				if (result == null)
-					result = new EnumMap<RunicKind, Integer>(RunicKind.class);
-				result.put(key, level);
+					result = EnumMultiset.noneOf(RunicKind.class);
+				result.multiAdd(key, level);
 			}
 		}
 		return result;

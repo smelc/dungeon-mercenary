@@ -3,10 +3,8 @@ package com.hgames.shared.item;
 import java.util.Iterator;
 
 import com.hgames.shared.Game;
-import com.hgames.shared.Global;
-import com.hgames.shared.Tags;
-import com.hgames.shared.Utils;
 import com.hgames.shared.GameExtras.ShortcutSuggestionKind;
+import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.gridelement.IMapCell;
 import com.hgames.shared.level.Level;
@@ -85,11 +83,11 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 				if (floor.getOnFloor() != null)
 					continue;
 				/* Can do */
-				final Item removed = removeFromInventory();
+				removeFromInventory();
 				game.flyFromInventory(level, item, now);
-				floor.add(null, removed, null);
+				floor.add(null, toPutOnFloorWhenDropping(), null);
 				level.grid.update(x, y);
-				game.writeInInfoPanel(game.getGlobal().messages.youDrop(removed), null);
+				game.writeInInfoPanel(game.getGlobal().messages.youDrop(item), null);
 				dropped |= true;
 				/*
 				 * It is required to redraw the symbol when item isn't dropped
@@ -140,23 +138,47 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 
 	/**
 	 * Removes {@link #item} from {@code ae}'s inventory.
-	 * 
-	 * @return The item that should be put on the floor.
 	 */
-	protected Item removeFromInventory() {
+	protected final void removeFromInventory() {
+		final Inventory inventory = ae.getInventory();
 		switch (item.getItemKind()) {
 		case ARMOR:
 		case SHIELD:
 		case SPELL:
 		case WEAPON:
-			ae.getInventory().removeNonPotionNonBombNonRunic(item);
-			return item;
+			inventory.removeNonPotionNonBombNonRunic(item);
+			return;
 		case BOMB:
+			inventory.removeOne(((Bomb) item).getBombKind());
+			return;
 		case POTION:
+			inventory.removeOne(((Potion) item).getPotionKind());
+			return;
 		case RUNIC:
-			Global.errLog(Tags.GAME,
-					"Unexpected state " + getClass().getSimpleName() + ".removeFromInventory");
+			inventory.removeOne(((IRunic) item).getRunicKind());
+			return;
+		}
+		throw Utils.newUnmatchedISE(item.getItemKind());
+	}
+
+	private Item toPutOnFloorWhenDropping;
+
+	protected final Item toPutOnFloorWhenDropping() {
+		switch (item.getItemKind()) {
+		case ARMOR:
+		case SHIELD:
+		case SPELL:
+		case WEAPON:
 			return item;
+		case POTION:
+			return Potions.getReadOnly(((Potion) item).getPotionKind());
+		case RUNIC:
+			return IRunic.Util.getReadOnlyLevel1(((IRunic) item).getRunicKind());
+		case BOMB:
+			/* Trick required by BombSolver */
+			if (toPutOnFloorWhenDropping == null)
+				toPutOnFloorWhenDropping = new Bomb.Impl(((Bomb) item).getBombKind(), null);
+			return toPutOnFloorWhenDropping;
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
