@@ -57,11 +57,11 @@ public class UnequipPanel extends InGameMenu {
 			text.add(IColoredString.Impl.<Color> create(msgs.unequip(), null));
 			firstHand = inventory.getFirstHand();
 			if (firstHand != null)
-				text.add(hcc.translate(firstHand.presentInInventory(hcc, msgs)));
+				text.add(hcc.translate(firstHand.presentInInventory(hcc, msgs, 1)));
 			/* else weird */
 			secondHand = inventory.getSecondHand();
 			if (secondHand != null)
-				text.add(hcc.translate(secondHand.presentInInventory(hcc, msgs)));
+				text.add(hcc.translate(secondHand.presentInInventory(hcc, msgs, 1)));
 		}
 
 		/* Do not bind header */

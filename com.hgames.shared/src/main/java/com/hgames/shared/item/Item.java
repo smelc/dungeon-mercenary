@@ -46,9 +46,12 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement {
 
 	/**
 	 * @param msg
+	 * @param count
+	 *            The number of instances of {@code this}. Only makes sense
+	 *            (i.e. is != 1) for stackable items.
 	 * @return The text to display to the user for this item in the inventory.
 	 */
-	public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg);
+	public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg, int count);
 
 	/**
 	 * @return The kind of {@code this}. Allows to safely cast {@code this}.

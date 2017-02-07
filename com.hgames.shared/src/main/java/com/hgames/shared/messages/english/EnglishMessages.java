@@ -2616,11 +2616,21 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String xpotionsOf(int quantity, PotionKind pKind) {
-		if (quantity == 1)
-			return "A " + en_presentPotionKind(pKind) + " potion";
-		else
-			return quantity + " " + en_presentPotionKind(pKind) + " potions";
+	public String xpotionsOf(int count, PotionKind k) {
+		if (count == 1) {
+			final String s = en_presentPotionKind(k);
+			return (startsWithVowel(s) ? "An" : "A") + " " + s + " potion";
+		} else
+			return count + " " + en_presentPotionKind(k) + " potions";
+	}
+
+	@Override
+	public String xBombsOf(int count, BombKind k) {
+		if (count == 1) {
+			final String s = en_presentBombKind(k);
+			return (startsWithVowel(s) ? "An" : "A") + " " + s + " bomb";
+		} else
+			return count + " " + en_presentBombKind(k) + " bombs";
 	}
 
 	@Override
@@ -3258,9 +3268,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case WEAPON:
 			return en_presentWeaponKind(((IWeapon) item).getWeaponKind());
 		case POTION:
-			final Potion p = (Potion) item;
-			return en_presentPotionKind(((Potion) item).getPotionKind()) + " " + "potion"
-					+ (p.getQuantity() == 1 ? "" : "s");
+			return en_presentPotionKind(((Potion) item).getPotionKind()) + " " + "potion";
 		case ARMOR:
 			return en_presentArmorKind(((IArmor) item).getArmorKind());
 		}

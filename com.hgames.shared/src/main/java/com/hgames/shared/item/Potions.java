@@ -15,12 +15,12 @@ public class Potions {
 			PotionKind.class);
 
 	static {
-		for (PotionKind pk : PotionKind.values())
-			POTIONS.put(pk, new Potion.Impl(pk, 1));
+		for (PotionKind k : PotionKind.values())
+			POTIONS.put(k, new Potion.Impl(k));
 	}
 
-	public static Potion getReadOnly(PotionKind pk) {
-		return POTIONS.get(pk);
+	public static Potion getReadOnly(PotionKind k) {
+		return POTIONS.get(k);
 	}
 
 }

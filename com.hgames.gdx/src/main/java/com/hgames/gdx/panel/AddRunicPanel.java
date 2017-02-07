@@ -57,7 +57,7 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 
 			for (Item i : applicable)
 				/* Add eligible item */
-				text.add(cc.translate(i.presentInInventory(cc, msgs)));
+				text.add(cc.translate(i.presentInInventory(cc, msgs, 1)));
 		}
 
 		text.add(IColoredString.Impl.<Color> create(msgs.cancel()));

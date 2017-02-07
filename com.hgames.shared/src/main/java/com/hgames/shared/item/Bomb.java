@@ -207,12 +207,13 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 		}
 
 		@Override
-		public final <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
-			final IColoredString<IColor> result = new IColoredString.Impl<IColor>();
-			result.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
-			result.append(" ", null);
-			result.append(Utils.capitalizeFirst(msg.someBombKind(bk)), null);
-			return result;
+		public final <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
+				int count) {
+			final IColoredString<IColor> buf = new IColoredString.Impl<IColor>();
+			buf.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
+			buf.append(" ", null);
+			buf.append(msg.xBombsOf(count, getBombKind()), null);
+			return buf;
 		}
 
 		@Override

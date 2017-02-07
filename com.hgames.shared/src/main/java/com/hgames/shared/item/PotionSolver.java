@@ -319,7 +319,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		final PotionKind pk = item.getPotionKind();
 		ae.getInventory().removeOne(pk);
 		/* Drop only one on the floor */
-		return new Potion.Impl(pk, 1);
+		return new Potion.Impl(pk);
 	}
 
 	private void removeEffect(Attributes attrs, TemporaryEffectKind tek) {

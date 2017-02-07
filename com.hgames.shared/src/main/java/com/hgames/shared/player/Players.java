@@ -7,6 +7,7 @@ import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
+import com.hgames.shared.item.Bombs;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IArmor.ArmorKind;
 import com.hgames.shared.item.IRunic;
@@ -14,6 +15,7 @@ import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Inventory;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
+import com.hgames.shared.item.Potions;
 import com.hgames.shared.item.Shield;
 import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.Weapons;
@@ -54,10 +56,16 @@ public class Players {
 			result.setHealth(result.getFullHealth());
 			for (RunicKind rk : RunicKind.values())
 				inventory.add(new IRunic.Impl(1, rk));
-			for (PotionKind pk : PotionKind.values())
-				inventory.add(new Potion.Impl(pk, 1));
-			for (BombKind bk : BombKind.values())
-				inventory.add(new Bomb.Impl(bk, null));
+			for (PotionKind k : PotionKind.values()) {
+				final Potion p = Potions.getReadOnly(k);
+				inventory.add(p);
+				inventory.add(p);
+			}
+			for (BombKind k : BombKind.values()) {
+				final Bomb b = Bombs.getReadOnly(k);
+				inventory.add(b);
+				inventory.add(b);
+			}
 			for (SpellKind sk : SpellKind.values()) {
 				if (sk.canBeGenerated())
 					inventory.add(new ISpell.Impl(5, sk, false));

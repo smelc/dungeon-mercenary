@@ -50,7 +50,8 @@ public final class QuaffPanel extends StuffPanel {
 				continue;
 			this.potions.add(pk);
 			final Potion stub = Potions.getReadOnly(pk);
-			buttonsText.add(hcc.translate(stub.presentInInventory(hcc, msgs)));
+			/* 1: Because a potion is quaffed one at a time */
+			buttonsText.add(hcc.translate(stub.presentInInventory(hcc, msgs, 1)));
 		}
 
 		buttonsText.addTextOnNewLine(msgs.cancel());

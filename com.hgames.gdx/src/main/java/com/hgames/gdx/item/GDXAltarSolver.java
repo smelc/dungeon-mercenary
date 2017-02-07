@@ -151,7 +151,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 				final List<T> keysl = new ArrayList<>(keys.size());
 
 				for (T iwr : keys) {
-					text.add(iwr.presentInInventory(hcc, msgs));
+					text.add(iwr.presentInInventory(hcc, msgs, 1));
 					keysl.add(iwr);
 				}
 
@@ -223,7 +223,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 				/* Header */
 				first.append(msgs.addPlusThreeToRunicOf(false), null);
 				first.append(" '", null);
-				first.append(iwr.presentInInventory(hcc, msgs));
+				first.append(iwr.presentInInventory(hcc, msgs, 1));
 				first.append("':", null);
 				text.add(first);
 			}

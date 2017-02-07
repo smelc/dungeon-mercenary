@@ -124,7 +124,7 @@ public final class ForgePanel extends StuffPanel {
 			final HColorCenter<Color> hcc = game.getColorCenter();
 			text.addText(messages.melt() + ":");
 			for (int i = 0; i < nbm; i++)
-				text.add(hcc.translate(meltable.get(i).presentInInventory(hcc, messages)));
+				text.add(hcc.translate(meltable.get(i).presentInInventory(hcc, messages, 1)));
 			text.addTextOnNewLine(messages.cancel());
 			final StuffPanel sp = new StuffPanel(game, text) {
 				@Override

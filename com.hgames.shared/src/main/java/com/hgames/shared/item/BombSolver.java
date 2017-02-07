@@ -4,6 +4,7 @@ import com.hgames.shared.Game;
 import com.hgames.shared.Utils;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb.BombActionKind;
+import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.scheduling.BombOrBarrelEvent;
 
@@ -76,6 +77,15 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 	@Override
 	public final ThrowableOrSpellTarget getTargetKind() {
 		return ThrowableOrSpellTarget.ENEMY;
+	}
+
+	@Override
+	/* Should be similar with DropSolver::removeFromInventory */
+	protected Bomb removeFromInventory() {
+		final BombKind k = item.getBombKind();
+		ae.getInventory().removeOne(k);
+		/* Drop only one on the floor */
+		return Bombs.getReadOnly(k);
 	}
 
 }

@@ -46,7 +46,7 @@ public final class CastPanel extends StuffPanel {
 				if (spell == null)
 					continue;
 				this.spells.add(spell);
-				final IColoredString<IColor> ics = spell.presentInInventory(hcc, msgs);
+				final IColoredString<IColor> ics = spell.presentInInventory(hcc, msgs, 1);
 				if (spell.isReady())
 					buttonsText.add(hcc.translate(ics));
 				else {

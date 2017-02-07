@@ -14,10 +14,12 @@ import com.hgames.shared.grid.Constants;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb;
 import com.hgames.shared.item.Bomb.BombKind;
-import com.hgames.shared.ui.ToggableMenu;
+import com.hgames.shared.item.Bombs;
 import com.hgames.shared.item.InventoryItemDisplay;
 import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
+import com.hgames.shared.item.Potions;
+import com.hgames.shared.ui.ToggableMenu;
 
 import squidpony.panel.IColoredString;
 
@@ -97,7 +99,6 @@ public class InventoryPanel extends InGameMenu {
 
 		Item used = null;
 		switch (item.getItemKind()) {
-		case BOMB:
 		case ARMOR:
 		case RUNIC:
 		case SHIELD:
@@ -105,10 +106,13 @@ public class InventoryPanel extends InGameMenu {
 		case WEAPON:
 			used = item;
 			break;
+		case BOMB:
+			/* Because bombs are used one at a time */
+			used = Bombs.getReadOnly(((Bomb) item).getBombKind());
+			break;
 		case POTION:
 			/* Because potions are used one at a time */
-			/* Works because we don't identify potions with == */
-			used = new Potion.Impl(((Potion) item).getPotionKind(), 1);
+			used = Potions.getReadOnly(((Potion) item).getPotionKind());
 			break;
 		}
 		if (used == null) {

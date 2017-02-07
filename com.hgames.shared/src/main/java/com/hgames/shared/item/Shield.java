@@ -95,7 +95,7 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 		}
 
 		@Override
-		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
+		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg, int count) {
 			final IColoredString<IColor> result = IColoredString.Impl.create();
 			result.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
 			result.append(" ", null);

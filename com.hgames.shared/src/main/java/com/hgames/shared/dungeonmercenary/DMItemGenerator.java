@@ -48,7 +48,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		 */
 		if (depth == Level.STARTING_DEPTH || (depth == Level.STARTING_DEPTH + 1 && stable.nextInt(2) == 0)
 				|| stable.nextInt(3) == 0) {
-			result.add(new Potion.Impl(PotionKind.LIFE, 1));
+			result.add(new Potion.Impl(PotionKind.LIFE));
 		}
 
 		if (depth == Level.STARTING_DEPTH) {
@@ -59,7 +59,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			result.add(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE));
 
 			/* The same goes for telepathyyyyyyyyyy */
-			result.add(new Potion.Impl(PotionKind.TELEPATHY, 1));
+			result.add(new Potion.Impl(PotionKind.TELEPATHY));
 
 			/* There's always a fancy (i.e. non boost) runic at level 1 */
 			result.add(new IRunic.Impl(1, stable.getRandomElement(IRunic.Util.NON_VANILLAS)));
@@ -101,11 +101,11 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			 * The first depth before ogre shamans. Give a potion of negation.
 			 * Otherwise it's quite difficult to handle them.
 			 */
-			result.add(new Potion.Impl(PotionKind.NEGATION, 1));
+			result.add(new Potion.Impl(PotionKind.NEGATION));
 		}
 
 		/* There's always a potion of health per level */
-		result.add(new Potion.Impl(PotionKind.HEALTH, 1));
+		result.add(new Potion.Impl(PotionKind.HEALTH));
 
 		/* -2/+2 variation */
 		final int off = stable.nextInt(3);

@@ -58,7 +58,7 @@ public final class TransmuteFirstPanel extends StuffPanel {
 			final Item i = IRunic.Util.getReadOnlyLevel1(rk);
 			while (1 <= level) {
 				if (added.add(rk)) {
-					text.addTextOnNewLine(hcc.translate(i.presentInInventory(hcc, messages)));
+					text.addTextOnNewLine(hcc.translate(i.presentInInventory(hcc, messages, 1)));
 					transmutable.add(rk);
 				}
 				level--;

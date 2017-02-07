@@ -1880,7 +1880,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return ((ISpell) item).getSpellKind().toString().toLowerCase() + " spell";
 			case POTION:
 				final Potion p = (Potion) item;
-				return fullPotionName(p.getPotionKind(), p.getQuantity());
+				return fullPotionName(p.getPotionKind(), 1);
 			case ARMOR:
 				return presentArmorKind(((IArmor) item).getArmorKind());
 		}

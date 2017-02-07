@@ -265,7 +265,7 @@ public class StepEffect implements Serializable {
 					boolean rust = false;
 					final IMessages msgs = game.getGlobal().messages;
 					final Inventory inventory = ae.getInventory();
-					for (Item item : inventory.getAll()) {
+					for (Item item : inventory.getAll(false)) {
 						final boolean m = item.isMetallic();
 						if (m) {
 							hasMetallic |= true;

@@ -13,15 +13,10 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
+// FIXME CH Implement Potion with PotionKind
 public interface Potion extends Item, ThrowableOrSpellItem {
 
 	public PotionKind getPotionKind();
-
-	/**
-	 * @return The number of potions, in this... potion. Because potions can be
-	 *         stacked.
-	 */
-	public int getQuantity();
 
 	/**
 	 * @author smelC
@@ -98,19 +93,16 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 	 */
 	static final class Impl extends Item.Skeleton implements Potion {
 
-		protected final PotionKind pKind;
-		protected int quantity;
+		protected final PotionKind pkind;
 
 		private static final long serialVersionUID = -6498261302491843405L;
 
 		/**
-		 * @param pKind
+		 * @param kind
 		 *            The potion's kind
-		 * @param quantity
 		 */
-		public Impl(PotionKind pKind, int quantity) {
-			this.pKind = pKind;
-			this.quantity = quantity;
+		public Impl(PotionKind kind) {
+			this.pkind = kind;
 		}
 
 		@Override
@@ -145,17 +137,12 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 
 		@Override
 		public final PotionKind getPotionKind() {
-			return pKind;
+			return pkind;
 		}
 
 		@Override
 		public char toDraw() {
-			return pKind.toDraw();
-		}
-
-		@Override
-		public int getQuantity() {
-			return quantity;
+			return pkind.toDraw();
 		}
 
 		@Override
@@ -164,11 +151,11 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 		}
 
 		@Override
-		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
+		public <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg, int count) {
 			final IColoredString<IColor> buf = new IColoredString.Impl<IColor>();
 			buf.append(toDraw(), cc.toIColor(cc.getFGColor(this)));
 			buf.append(" ", null);
-			buf.append(msg.xpotionsOf(getQuantity(), getPotionKind()), null);
+			buf.append(msg.xpotionsOf(count, getPotionKind()), null);
 			return buf;
 		}
 
@@ -179,12 +166,7 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 
 		@Override
 		public String toString() {
-			final StringBuilder result = new StringBuilder();
-			result.append(pKind);
-			result.append(" (");
-			result.append(quantity);
-			result.append(")");
-			return result.toString();
+			return pkind.toString();
 		}
 	}
 }

@@ -460,7 +460,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		final IMessages messages = game.getGlobal().messages;
 
-		final IColoredString<IColor> display = item.presentInInventory(hcc, messages);
+		final IColoredString<IColor> display = item.presentInInventory(hcc, messages, 1);
 		genericPut(batch, null, x, y, width, hcc.translate(display));
 	}
 

@@ -35,6 +35,8 @@ import com.hgames.shared.attack.ISpell.SpellKind;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.gridelement.IAnimate;
 import com.hgames.shared.item.Bomb;
+import com.hgames.shared.item.Bomb.BombKind;
+import com.hgames.shared.item.Bombs;
 import com.hgames.shared.item.IArmor;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
@@ -496,13 +498,18 @@ public class PermanentInventoryPanel extends Actor {
 			return true;
 		}
 		case BOMB: {
-			final Bomb[] bombs = inventory.getBombs();
-			for (int i = 0; i < bombs.length; i++) {
-				final Bomb b = bombs[i];
-				if (b == null)
+			final EnumMap<BombKind, Integer> bombs = inventory.getBombs();
+			if (bombs == null)
+				return true;
+			for (BombKind k : BombKind.values()) {
+				final Integer nb = bombs.get(k);
+				if (nb == null || nb <= 0)
 					continue;
-				if (!addToColumn(idx, b, false))
-					return false;
+				for (int i = 0; i < nb; i++) {
+					/* Must match ToDraw::itemMatches */
+					if (!addToColumn(idx, Bombs.getReadOnly(k), false))
+						return false;
+				}
 			}
 			return true;
 		}
@@ -511,13 +518,13 @@ public class PermanentInventoryPanel extends Actor {
 			if (potions == null)
 				return true;
 			/* Can iterate on the EnumMap, it has a constant key ordering */
-			for (PotionKind pk : PotionKind.values()) {
-				final Integer nb = potions.get(pk);
+			for (PotionKind k : PotionKind.values()) {
+				final Integer nb = potions.get(k);
 				if (nb == null || nb == 0)
 					continue;
 				for (int i = 0; i < nb; i++) {
 					/* Must match ToDraw::itemMatches */
-					if (!addToColumn(idx, Potions.getReadOnly(pk), false))
+					if (!addToColumn(idx, Potions.getReadOnly(k), false))
 						return false;
 				}
 			}
@@ -527,14 +534,13 @@ public class PermanentInventoryPanel extends Actor {
 			final EnumMap<RunicKind, Integer> runics = inventory.getRunics();
 			if (runics == null)
 				return true;
-			/* Can iterate on the EnumMap, it has a constant key ordering */
-			for (RunicKind pk : RunicKind.values()) {
-				final Integer nb = runics.get(pk);
+			for (RunicKind k : RunicKind.values()) {
+				final Integer nb = runics.get(k);
 				if (nb == null || nb == 0)
 					continue;
 				for (int i = 0; i < nb; i++) {
 					/* Must match ToDraw::itemMatches */
-					if (!addToColumn(idx, IRunic.Util.getReadOnlyLevel1(pk), false))
+					if (!addToColumn(idx, IRunic.Util.getReadOnlyLevel1(k), false))
 						return false;
 				}
 			}

@@ -60,7 +60,7 @@ public class TransmuteSecondPanel extends StuffPanel {
 				/* Should not happen */
 				continue;
 			final IRunic item = IRunic.Util.getReadOnlyLevel1(image);
-			text.addTextOnNewLine(hcc.translate(item.presentInInventory(hcc, messages)));
+			text.addTextOnNewLine(hcc.translate(item.presentInInventory(hcc, messages, 1)));
 		}
 		text.addTextOnNewLine(messages.cancel());
 

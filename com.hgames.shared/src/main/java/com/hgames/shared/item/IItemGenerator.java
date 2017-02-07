@@ -130,7 +130,7 @@ public interface IItemGenerator {
 		 */
 		protected Potion getPotion(RNG stable) {
 			final PotionKind[] values = PotionKind.getRandomOnes();
-			return new Potion.Impl(stable.getRandomElement(values), 1);
+			return new Potion.Impl(stable.getRandomElement(values));
 		}
 
 		protected Bomb getBomb(RNG stable) {

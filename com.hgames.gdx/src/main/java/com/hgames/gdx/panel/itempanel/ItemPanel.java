@@ -50,7 +50,7 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?>> extends Stuff
 		/* Header */
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		int idx = 0;
-		result.add(hcc.translate(item.presentInInventory(hcc, msgs)));
+		result.add(hcc.translate(item.presentInInventory(hcc, msgs, 1)));
 		idx++;
 
 		/* If this is changed, so should getDefaultFocusIndex */

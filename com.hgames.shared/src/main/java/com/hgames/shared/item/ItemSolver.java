@@ -146,12 +146,12 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	protected Item removeFromInventory() {
 		switch (item.getItemKind()) {
 		case ARMOR:
-		case BOMB:
 		case SHIELD:
 		case SPELL:
 		case WEAPON:
-			ae.getInventory().removeNonPotionNonRunic(item);
+			ae.getInventory().removeNonPotionNonBombNonRunic(item);
 			return item;
+		case BOMB:
 		case POTION:
 		case RUNIC:
 			Global.errLog(Tags.GAME,

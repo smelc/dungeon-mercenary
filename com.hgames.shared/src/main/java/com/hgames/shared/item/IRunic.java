@@ -367,7 +367,8 @@ public interface IRunic extends Item {
 		}
 
 		@Override
-		public final <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg) {
+		public final <T> IColoredString<IColor> presentInInventory(HColorCenter<T> cc, IMessages msg,
+				int count) {
 			/* Method used for the inventory and the status panel */
 			final IColoredString<IColor> buf = IColoredString.Impl.create();
 			final IColor c = kind.getColor();

@@ -131,8 +131,8 @@ public interface IMessages {
 
 	public String getMenuName(ToggableMenu tm, boolean firstWord);
 
-	public <T> IColoredString<T> toSaveKeyStrokesYouMayUse(HColorCenter<T> hcc,
-			ShortcutSuggestionKind action, char shortcut);
+	public <T> IColoredString<T> toSaveKeyStrokesYouMayUse(HColorCenter<T> hcc, ShortcutSuggestionKind action,
+			char shortcut);
 
 	public String melt();
 
@@ -716,7 +716,9 @@ public interface IMessages {
 
 	public String emptyInventory();
 
-	public String xpotionsOf(int quantity, PotionKind pKind);
+	public String xpotionsOf(int count, PotionKind k);
+
+	public String xBombsOf(int count, BombKind k);
 
 	public String thePotionHasNoEffect(IAnimate target);
 

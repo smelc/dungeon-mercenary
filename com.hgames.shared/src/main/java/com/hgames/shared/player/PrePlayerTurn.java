@@ -270,9 +270,9 @@ public class PrePlayerTurn<T> {
 		if (inventory == null)
 			return null;
 		/* Prefer suggesting health over life, hence health first */
-		if (0 < inventory.numberOfPotions(PotionKind.HEALTH))
+		if (0 < inventory.count(PotionKind.HEALTH))
 			return false;
-		else if (0 < inventory.numberOfPotions(PotionKind.LIFE))
+		else if (0 < inventory.count(PotionKind.LIFE))
 			return true;
 		return null;
 	}

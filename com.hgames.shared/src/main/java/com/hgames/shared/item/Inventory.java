@@ -4,7 +4,6 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 import com.hgames.shared.Global;
 import com.hgames.shared.Strings;
@@ -13,6 +12,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.attack.ISpell;
 import com.hgames.shared.color.HColorCenter;
 import com.hgames.shared.color.IColor;
+import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Item.ItemKind;
 import com.hgames.shared.item.Potion.PotionKind;
@@ -39,7 +39,9 @@ public class Inventory implements Serializable {
 	/** The spells. */
 	protected final /* @Nullable */ ISpell[] spells;
 
-	protected final Bomb[] bombs;
+	protected final int maxNbBombs;
+
+	protected /* @Nullable */ EnumMap<BombKind, Integer> bombs;
 
 	/* /!\ If a field is added, complete method 'present' /!\ */
 
@@ -96,8 +98,8 @@ public class Inventory implements Serializable {
 		this.armors = new IArmor[nbArmors];
 		this.shields = new Shield[nbShields];
 		this.spells = nbSpells == 0 ? null : new ISpell[nbSpells];
+		this.maxNbBombs = nbBombs;
 		this.maxNbPotions = nbPotions;
-		this.bombs = new Bomb[nbBombs];
 	}
 
 	public/* @Nullable */IArmor getWornArmor() {
@@ -141,7 +143,7 @@ public class Inventory implements Serializable {
 		return shields;
 	}
 
-	public Bomb[] getBombs() {
+	public /* @Nullable */ EnumMap<BombKind, Integer> getBombs() {
 		return bombs;
 	}
 
@@ -189,20 +191,13 @@ public class Inventory implements Serializable {
 		return wornArmor == armor;
 	}
 
-	public int numberOfPotions(PotionKind pk) {
-		if (potions == null || !potions.containsKey(pk))
-			return 0;
-		else
-			return potions.get(pk);
-	}
-
 	/**
 	 * @return A freshly brewed list.
 	 */
 	public List<ItemWithRunics> getEligibleToRunicsItems() {
 		final List<ItemWithRunics> result = new ArrayList<ItemWithRunics>(4);
 
-		for (Item item : getAll()) {
+		for (Item item : getAll(true)) {
 			if (item.eligibleToReceiveRunics())
 				result.add((ItemWithRunics) item);
 		}
@@ -216,7 +211,7 @@ public class Inventory implements Serializable {
 	public List<ItemWithRunics> getItemsEligibleToRune(RunicKind rk) {
 		final List<ItemWithRunics> result = new ArrayList<ItemWithRunics>(4);
 
-		for (Item item : getAll()) {
+		for (Item item : getAll(true)) {
 			if (item.eligibleToReceiveRune(rk))
 				result.add((ItemWithRunics) item);
 		}
@@ -227,7 +222,7 @@ public class Inventory implements Serializable {
 	public boolean acceptAdditional(Item.ItemKind itemKind) {
 		switch (itemKind) {
 		case BOMB:
-			return contains(bombs, null);
+			return getNbBombs() < maxNbBombs;
 		case RUNIC:
 			return true;
 		case WEAPON:
@@ -253,9 +248,19 @@ public class Inventory implements Serializable {
 	public InventoryAddResult add(Item item) {
 		switch (item.getItemKind()) {
 		case BOMB: {
-			final Bomb b = (Bomb) item;
-			final boolean added = add(bombs, b);
-			return new InventoryAddResult.Impl(added, false, false, false);
+			if (atMax(ItemKind.BOMB))
+				return new InventoryAddResult.Impl(false, false, false, false);
+			else {
+				final BombKind k = ((Bomb) item).getBombKind();
+				if (bombs == null)
+					bombs = new EnumMap<BombKind, Integer>(BombKind.class);
+				Integer i = bombs.get(k);
+				if (i == null)
+					i = 0;
+				i++;
+				bombs.put(k, i);
+				return new InventoryAddResult.Impl(true, false, false, false);
+			}
 		}
 		case RUNIC: {
 			if (atMax(ItemKind.RUNIC))
@@ -523,25 +528,47 @@ public class Inventory implements Serializable {
 	}
 
 	/**
-	 * Removes an occurrence of {@code pk} from {@code this}, that must contain
+	 * Removes an occurrence of {@code k} from {@code this}, that must contain
 	 * it.
 	 * 
-	 * @param pk
+	 * @param k
 	 */
-	public void removeOne(PotionKind pk) {
-		Integer i = potions == null ? null : potions.get(pk);
+	public void removeOne(PotionKind k) {
+		Integer i = potions == null ? null : potions.get(k);
 		if (i == null || i <= 0) {
 			System.out.println("Unexpected state in Inventory::removeOne(PotionKind)");
 			if (i <= 0)
 				/* Cleanup */
-				potions.remove(pk);
+				potions.remove(k);
 			return;
 		}
 
 		if (i == 1)
-			potions.remove(pk);
+			potions.remove(k);
 		else
-			potions.put(pk, i - 1);
+			potions.put(k, i - 1);
+	}
+
+	/**
+	 * Removes an occurrence of {@code k} from {@code this}, that must contain
+	 * it.
+	 * 
+	 * @param k
+	 */
+	public void removeOne(BombKind k) {
+		Integer i = bombs == null ? null : bombs.get(k);
+		if (i == null || i <= 0) {
+			System.out.println("Unexpected state in Inventory::removeOne(BombKind)");
+			if (i <= 0)
+				/* Cleanup */
+				bombs.remove(k);
+			return;
+		}
+
+		if (i == 1)
+			bombs.remove(k);
+		else
+			bombs.put(k, i - 1);
 	}
 
 	/**
@@ -573,12 +600,9 @@ public class Inventory implements Serializable {
 	 * 
 	 * @param item
 	 */
-	public void removeNonPotionNonRunic(Item item) {
+	public void removeNonPotionNonBombNonRunic(Item item) {
 		Object[] target = null;
 		switch (item.getItemKind()) {
-		case BOMB:
-			target = bombs;
-			break;
 		case SHIELD:
 			target = shields;
 			break;
@@ -591,10 +615,12 @@ public class Inventory implements Serializable {
 		case WEAPON:
 			target = weapons;
 			break;
+		case BOMB:
 		case RUNIC:
 		case POTION:
-			throw new IllegalStateException(
+			Global.errLog(Tags.INVENTORY,
 					"Inventory::removeNonPotionNonRunic(Item) should not be called on: " + item);
+			return;
 		}
 
 		if (target != null) {
@@ -640,7 +666,7 @@ public class Inventory implements Serializable {
 	public boolean atMax(ItemKind ik) {
 		switch (ik) {
 		case BOMB:
-			return !contains(bombs, null);
+			return maxNbBombs <= getNbBombs();
 		case ARMOR:
 			return !contains(armors, null);
 		case POTION:
@@ -670,7 +696,7 @@ public class Inventory implements Serializable {
 	}
 
 	public <T> List<InventoryItemDisplay<IColor>> present(HColorCenter<T> cc, IMessages msg) {
-		final List<InventoryItemDisplay<IColor>> result = new ArrayList<InventoryItemDisplay<IColor>>(size());
+		final List<InventoryItemDisplay<IColor>> result = new ArrayList<InventoryItemDisplay<IColor>>(16);
 
 		/* Put worn items first */
 
@@ -678,57 +704,63 @@ public class Inventory implements Serializable {
 		final IColor cursed = IColor.Impl.RED;
 
 		if (firstHand != null)
-			result.add(present(cc, msg, firstHand, msg.hand(true), wielded, cursed));
+			result.add(present(cc, msg, firstHand, msg.hand(true), wielded, cursed, 1));
 		if (secondHand != null)
-			result.add(present(cc, msg, secondHand, msg.hand(false), wielded, cursed));
+			result.add(present(cc, msg, secondHand, msg.hand(false), wielded, cursed, 1));
 		if (wornArmor != null)
-			result.add(present(cc, msg, wornArmor, msg.worn(), wielded, cursed));
+			result.add(present(cc, msg, wornArmor, msg.worn(), wielded, cursed, 1));
 
 		for (Item w : weapons) {
 			if (w != null && w != firstHand && w != secondHand)
-				result.add(toDisplay(cc, msg, w));
+				result.add(toDisplay(cc, msg, w, 1));
 		}
 
 		for (Item a : armors) {
 			if (a != null && a != wornArmor)
-				result.add(toDisplay(cc, msg, a));
+				result.add(toDisplay(cc, msg, a, 1));
 		}
 
 		for (Item a : shields) {
 			if (a != null && a != secondHand)
-				result.add(toDisplay(cc, msg, a));
+				result.add(toDisplay(cc, msg, a, 1));
 		}
 
 		if (spells != null) {
 			for (ISpell s : spells) {
 				if (s != null)
-					result.add(toDisplay(cc, msg, s));
+					result.add(toDisplay(cc, msg, s, 1));
 			}
 		}
 
 		if (runics != null) {
-			for (Map.Entry<RunicKind, Integer> entry : runics.entrySet()) {
-				final Integer q = entry.getValue();
-				if (q == 0)
-					/* Should not happen */
-					continue;
-				result.add(toDisplay(cc, msg, new IRunic.Impl(q, entry.getKey())));
+			/* Done in this manner for stability of presentation */
+			for (RunicKind k : RunicKind.values()) {
+				final Integer q = runics == null ? 0 : runics.get(k);
+				if (q != null && 0 < q) {
+					final Item i = q == 1 ? IRunic.Util.getReadOnlyLevel1(k) : new IRunic.Impl(q, k);
+					result.add(toDisplay(cc, msg, i, q));
+				}
+			}
+		}
+
+		/* Bombs before potions, like in the throw panel */
+
+		if (bombs != null) {
+			/* Done in this manner for stability of presentation */
+			for (BombKind k : BombKind.values()) {
+				final int c = count(k);
+				if (0 < c)
+					result.add(toDisplay(cc, msg, Bombs.getReadOnly(k), c));
 			}
 		}
 
 		if (potions != null) {
-			for (Map.Entry<PotionKind, Integer> entry : potions.entrySet()) {
-				final Integer q = entry.getValue();
-				if (q == 0)
-					/* Should not happen */
-					continue;
-				result.add(toDisplay(cc, msg, new Potion.Impl(entry.getKey(), q)));
+			/* Done in this manner for stability of presentation */
+			for (PotionKind k : PotionKind.values()) {
+				final int c = count(k);
+				if (0 < c)
+					result.add(toDisplay(cc, msg, Potions.getReadOnly(k), c));
 			}
-		}
-
-		for (Item b : bombs) {
-			if (b != null)
-				result.add(toDisplay(cc, msg, b));
 		}
 
 		if (result.isEmpty()) {
@@ -741,15 +773,15 @@ public class Inventory implements Serializable {
 	}
 
 	private InventoryItemDisplay<IColor> present(HColorCenter<?> hcc, IMessages msgs, ItemWithRunics iwr,
-			String extra, IColor wielded, IColor cursed) {
-		InventoryItemDisplay<IColor> d = toDisplay(hcc, msgs, iwr);
+			String extra, IColor wielded, IColor cursed, int count) {
+		InventoryItemDisplay<IColor> d = toDisplay(hcc, msgs, iwr, count);
 		d = d.append(new IColoredString.Impl<IColor>(" (" + extra + ")", wielded));
 		if (iwr.isCursed())
 			d = d.append(IColoredString.Impl.create(" (" + msgs.cursed() + ")", cursed));
 		return d;
 	}
 
-	public List<Item> getAll() {
+	public List<Item> getAll(boolean onlyEligibleToRunics) {
 		final List<Item> result = new ArrayList<>();
 		/* This implementation, because we want 'worn' items first */
 		if (firstHand != null)
@@ -779,13 +811,24 @@ public class Inventory implements Serializable {
 				result.add(new IRunic.Impl(1, rKind));
 			}
 		}
-		if (potions != null) {
-			for (PotionKind pKind : potions.keySet()) {
-				final int quantity = potions.get(pKind);
-				if (quantity == 0)
-					/* Should not happen */
+		if (!onlyEligibleToRunics && bombs != null) {
+			for (BombKind k : bombs.keySet()) {
+				final int count = bombs.get(k);
+				if (count <= 0)
 					continue;
-				result.add(new Potion.Impl(pKind, quantity));
+				final Bomb i = Bombs.getReadOnly(k);
+				for (int j = 0; j < count; j++)
+					result.add(i);
+			}
+		}
+		if (!onlyEligibleToRunics && potions != null) {
+			for (PotionKind k : potions.keySet()) {
+				final int count = potions.get(k);
+				if (count <= 0)
+					continue;
+				final Potion i = Potions.getReadOnly(k);
+				for (int j = 0; j < count; j++)
+					result.add(i);
 			}
 		}
 		return result;
@@ -798,15 +841,10 @@ public class Inventory implements Serializable {
 		case ARMOR:
 			return contains(armors, (IArmor) i);
 		case BOMB:
-			return contains(bombs, (Bomb) i);
+			final Bomb b = (Bomb) i;
+			return hasAtLeastOne(b.getBombKind());
 		case POTION: {
-			if (potions == null)
-				return false;
-			else {
-				final Potion p = (Potion) i;
-				final Integer nb = potions.get(p.getPotionKind());
-				return nb != null && 0 < nb;
-			}
+			return hasAtLeastOne(((Potion) i).getPotionKind());
 		}
 		case RUNIC: {
 			Global.log(Tags.GAME, "Inventory::containsNonRunic should not be called on a runic", true);
@@ -829,42 +867,36 @@ public class Inventory implements Serializable {
 		return avail != null && level <= avail;
 	}
 
-	/**
-	 * @return The number of items in {@code this}.
-	 */
-	public int size() {
-		int result = 0;
-		for (Item i : weapons) {
-			if (i != null)
-				result++;
-		}
-		for (Item i : armors) {
-			if (i != null)
-				result++;
-		}
-		return result;
+	public boolean hasAtLeastOne(PotionKind k) {
+		return 1 <= count(k);
+	}
+
+	public boolean hasAtLeastOne(BombKind k) {
+		return 1 <= count(k);
+	}
+
+	public int count(PotionKind k) {
+		return potions == null || !potions.containsKey(k) ? 0 : potions.get(k);
+	}
+
+	protected int count(BombKind k) {
+		return bombs == null || !bombs.containsKey(k) ? 0 : bombs.get(k);
+	}
+
+	protected int getNbBombs() {
+		return count(bombs);
 	}
 
 	protected int getNbPotions() {
-		int result = 0;
-		if (potions != null) {
-			for (Integer v : potions.values())
-				result += v;
-		}
-		return result;
+		return count(potions);
 	}
 
 	protected int getNbRunics() {
-		int result = 0;
-		if (runics != null) {
-			for (Integer v : runics.values())
-				result += v;
-		}
-		return result;
+		return count(runics);
 	}
 
-	protected InventoryItemDisplay<IColor> toDisplay(HColorCenter<?> cc, IMessages msg, Item i) {
-		return new InventoryItemDisplay<IColor>(i, i.presentInInventory(cc, msg));
+	protected InventoryItemDisplay<IColor> toDisplay(HColorCenter<?> cc, IMessages msg, Item i, int count) {
+		return new InventoryItemDisplay<IColor>(i, i.presentInInventory(cc, msg, count));
 	}
 
 	/**
@@ -901,10 +933,21 @@ public class Inventory implements Serializable {
 		return false;
 	}
 
+	private static int count(EnumMap<?, Integer> map) {
+		int result = 0;
+		if (map != null) {
+			for (Integer v : map.values()) {
+				if (v != null)
+					result += v;
+			}
+		}
+		return result;
+	}
+
 	@Override
 	public String toString() {
 		final StringBuilder buf = new StringBuilder();
-		final List<Item> all = getAll();
+		final List<Item> all = getAll(false);
 		final int bound = all.size();
 		for (int i = 0; i < bound; i++) {
 			buf.append(all.get(i).toString());
