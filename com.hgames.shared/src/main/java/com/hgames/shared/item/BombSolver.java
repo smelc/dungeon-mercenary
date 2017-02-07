@@ -42,10 +42,11 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 			final Coord where = ae.toCoord();
 			final Level<?> dst = planter.getLevel();
 			if (canDropAt(dst.grid.map, where)) {
-				item.activate(where, false);
+				final Bomb clone = item.deepClone();
+				clone.activate(where, false);
 				@SuppressWarnings("unchecked")
 				final Level<U> level = (Level<U>) planter.getLevel();
-				game.getScheduler().schedule(new BombOrBarrelEvent<U>(game, level, item));
+				game.getScheduler().schedule(new BombOrBarrelEvent<U>(game, level, clone));
 				/* To turn off possible suggestion of 'drop' shortcut */
 				shouldSuggestPanelShortcut = false;
 				super.drop();

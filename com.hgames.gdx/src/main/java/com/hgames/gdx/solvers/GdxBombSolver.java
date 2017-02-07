@@ -35,17 +35,18 @@ public final class GdxBombSolver<U> extends BombSolver<U> {
 	public void doThrow(Coord[] beam, Coord where) {
 		if (shouldSuggestPanelShortcut)
 			game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.THROW);
-		item.activate(where, true);
+		final Bomb clone = item.deepClone();
+		clone.activate(where, true);
 		removeFromInventory();
 		final ThrowSolver<U> subSolver = new ThrowSolver<U>(game) {
 			@SuppressWarnings("unchecked")
 			@Override
 			protected IEvent buildEvent(Level<?> level) {
-				return new BombOrBarrelEvent<U>(game, (Level<U>) level, item);
+				return new BombOrBarrelEvent<U>(game, (Level<U>) level, clone);
 			}
 		};
 		final HColorCenter<U> hcc = game.getColorCenter();
-		subSolver.solve(planter, planter.toCoord(), Constants.BOMB, hcc.toIColor(hcc.getFGColor(item)),
+		subSolver.solve(planter, planter.toCoord(), Constants.BOMB, hcc.toIColor(hcc.getFGColor(clone)),
 				where);
 	}
 

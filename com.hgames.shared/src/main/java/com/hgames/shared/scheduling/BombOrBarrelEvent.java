@@ -21,6 +21,7 @@ import com.hgames.shared.gridelement.IMapCell.MapCellKind;
 import com.hgames.shared.gridelement.floor.BombOrBarrel;
 import com.hgames.shared.item.Bomb.BombKind;
 import com.hgames.shared.item.BombSolver;
+import com.hgames.shared.item.Bombs;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.shared.level.BarrelKind;
@@ -85,6 +86,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 		this.level = level;
 		this.bombOrBarrel = bomb;
 		this.delay = bomb.isBombOrIsBarrel() ? IRace.BASE_DELAY : 1;
+		assert bomb != Bombs.getReadOnly(bomb.getBombKind());
 	}
 
 	@Override

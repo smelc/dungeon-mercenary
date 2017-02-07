@@ -22,11 +22,16 @@ import squidpony.squidmath.Coord;
 public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacker {
 
 	/**
+	 * <b>Should only be called on freshly {@link #deepClone() deepcloned}
+	 * objects</b>.
+	 * 
 	 * @param where
 	 * @param throw_
 	 *            Whether the bomb is being thrown.
 	 */
 	public void activate(Coord where, boolean throw_);
+
+	public Bomb deepClone();
 
 	/**
 	 * @author smelC
@@ -148,6 +153,11 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 		public final void activate(Coord plantPosition, boolean throw_) {
 			this.plantPosition = plantPosition;
 			this.remaining = throw_ ? 0 : bk.getDelay();
+		}
+
+		@Override
+		public Bomb deepClone() {
+			return new Impl(bk, plantPosition);
 		}
 
 		@Override
