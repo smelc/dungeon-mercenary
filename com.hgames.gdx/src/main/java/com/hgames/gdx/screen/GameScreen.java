@@ -61,9 +61,14 @@ public class GameScreen extends AbstractScreen<Color> {
 	 * @param si
 	 * @param save
 	 *            The save to use if any.
+	 * @param clazz
+	 *            The class to use. Only null when {@code save} is not null.
 	 */
-	public GameScreen(ScreenInput<Color> si, /* @Nullable */Save<Color> save) {
+	public GameScreen(ScreenInput<Color> si, /* @Nullable */Save<Color> save,
+			/* @Nullable */ com.hgames.shared.player.Class clazz) {
 		super(si);
+
+		assert (save == null) != (clazz == null);
 
 		final RNG rng = save == null ? getIPlatformDependent().newRNG() : save.stable;
 		final ITextMapInAssetsLoader textMapInAssetsLoader = new ITextMapInAssetsLoader() {
@@ -80,7 +85,8 @@ public class GameScreen extends AbstractScreen<Color> {
 			lg.reinit(textMapInAssetsLoader, rng);
 		}
 		final GameInput<Color> gi = new GameInput<Color>(rng, global, si.screenSize, sizeManager.cellWidth,
-				getColorCenter(), lg, textMapInAssetsLoader, si.ipd.getAchievementsAndHighScoresCenter());
+				getColorCenter(), lg, textMapInAssetsLoader, si.ipd.getAchievementsAndHighScoresCenter(),
+				clazz);
 		this.game = generateGame(gi, save);
 
 		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor", false);

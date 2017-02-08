@@ -63,6 +63,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public IHelp getHelp();
 
+	public IClassesDescriptions getClassesDescriptions();
+
 	/**
 	 * @return The text for the "New Game" button
 	 */

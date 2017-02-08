@@ -22,6 +22,7 @@ import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.achievements.Achievement.AchievementDifficulty;
 
+import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 import squidpony.squidgrid.gui.gdx.UIUtil;
 import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 
@@ -49,9 +50,9 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 
 		final VerticalGroup all = new VerticalGroup();
 
-		final BitmapFont titleFont = getTitleFont();
-		final BitmapFont subtitleFont = getSubTitleFont();
-		final BitmapFont textFont = getTextFont();
+		final BitmapFont titleFont = HighScoresScreen.getTitleFont(this);
+		final BitmapFont subtitleFont = getSubTitleFont(this);
+		final BitmapFont textFont = HighScoresScreen.getTextFont(this);
 
 		final Color black = colorCenter.getBlack();
 		final Color grey = colorCenter.get(50, 50, 50);
@@ -65,13 +66,12 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 		// final float scrollbarWidth =
 		// ConcreteTextPanel.getScrollbarSize(scrollPane, false, true);
 
-		final float borderSize = sizeManager.cellHeight / 3;
+		final float borderSize = HighScoresScreen.getBorderSize(this);
 		all.padTop(borderSize);
 		all.space((borderSize * 2) + 4);
 		all.padBottom(borderSize);
 
-		// Code copied in HighScoresScreen
-		final float externalWidth = Math.max(0, sizeManager.screenWidth - (borderSize * 2));
+		final float externalWidth = HighScoresScreen.getExternalWidth(this, borderSize);
 		final float internalWidth = externalWidth;
 		final float textDescent = textFont.getDescent();
 
@@ -200,23 +200,6 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 		return new AchievementsScreen(toScreenInput(), achieveds);
 	}
 
-	/* Copied in HighScoresScreen */
-	private BitmapFont getTitleFont() {
-		final HAssetManager ham = getAssetManager();
-		return ham.getSerifFont((sizeManager.cellWidth * 3) / 2, false);
-	}
-
-	private BitmapFont getSubTitleFont() {
-		final HAssetManager ham = getAssetManager();
-		return ham.getSerifFont((sizeManager.cellWidth * 4) / 3, false);
-	}
-
-	/* Copied in HighScoresScreen */
-	private BitmapFont getTextFont() {
-		final HAssetManager ham = getAssetManager();
-		return ham.getSerifFont(sizeManager.cellWidth, true);
-	}
-
 	private Color toColor(AchievementDifficulty diff) {
 		switch (diff) {
 		case BRONZE:
@@ -229,6 +212,12 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 			return colorCenter.get(215, 215, 215);
 		}
 		throw Utils.newUnmatchedISE(diff);
+	}
+
+	static BitmapFont getSubTitleFont(AbstractScreen<?> caller) {
+		final HAssetManager ham = caller.getAssetManager();
+		final ScreenSizeManager szm = caller.getScreenSizeManager();
+		return ham.getSerifFont((szm.cellWidth * 4) / 3, false);
 	}
 
 }

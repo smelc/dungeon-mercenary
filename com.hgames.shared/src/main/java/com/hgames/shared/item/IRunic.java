@@ -191,6 +191,18 @@ public interface IRunic extends Item {
 	 */
 	public static enum SlayingKind {
 		DRAGON, ORC_N_GOBS_N_TROLLS, UNDEAD;
+
+		public RunicKind toRunicKind() {
+			switch (this) {
+			case DRAGON:
+				return RunicKind.DRAGON_SLAYING;
+			case ORC_N_GOBS_N_TROLLS:
+				return RunicKind.ORC_N_GOBS_N_TROLLS_SLAYING;
+			case UNDEAD:
+				return RunicKind.UNDEAD_SLAYING;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 
 	/**

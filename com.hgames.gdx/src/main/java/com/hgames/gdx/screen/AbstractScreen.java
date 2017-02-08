@@ -116,6 +116,10 @@ public abstract class AbstractScreen<T extends Color> extends AbstractSquidScree
 		return ipd;
 	}
 
+	ScreenSizeManager getScreenSizeManager() {
+		return sizeManager;
+	}
+
 	protected abstract/* @Nullable */AbstractScreen<T> getNext0();
 
 	protected abstract AbstractScreen<T> getNextAfterResize();

@@ -26,6 +26,7 @@ import com.hgames.shared.highscores.HighScores;
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
+import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 import squidpony.squidgrid.gui.gdx.UIUtil;
 import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 
@@ -61,19 +62,18 @@ public class HighScoresScreen extends AbstractScreen<Color> {
 		final VerticalGroup topLevel = new VerticalGroup();
 		final VerticalGroup allHS = new VerticalGroup();
 
-		final BitmapFont titleFont = getTitleFont();
-		final BitmapFont textFont = getTextFont();
+		final BitmapFont titleFont = getTitleFont(this);
+		final BitmapFont textFont = getTextFont(this);
 		textFont.getData().markupEnabled |= true;
 
 		scrollPane = new ScrollPane(topLevel);
 		ConcreteTextPanel.installScrollPaneStyle(getAssetManager(), scrollPane, sizeManager.cellWidth,
 				sizeManager.cellHeight);
 
-		// Code copied from AchievementsScreen
-		final float borderSize = sizeManager.cellHeight / 3;
+		final float borderSize = getBorderSize(this);
 		topLevel.padBottom(borderSize);
 
-		final float externalWidth = Math.max(0, sizeManager.screenWidth - (borderSize * 2));
+		final float externalWidth = getExternalWidth(this, borderSize);
 
 		// final float textDescent = textFont.getDescent();
 
@@ -202,16 +202,25 @@ public class HighScoresScreen extends AbstractScreen<Color> {
 		return new HighScoresScreen(toScreenInput(), scores);
 	}
 
-	/* Copied in AchievementsScreen */
-	private BitmapFont getTitleFont() {
-		final HAssetManager ham = getAssetManager();
-		return ham.getSerifFont((sizeManager.cellWidth * 3) / 2, false);
+	static BitmapFont getTitleFont(AbstractScreen<?> caller) {
+		final HAssetManager ham = caller.getAssetManager();
+		final ScreenSizeManager szm = caller.getScreenSizeManager();
+		return ham.getSerifFont((szm.cellWidth * 3) / 2, false);
 	}
 
-	/* Copied in AchievementsScreen */
-	private BitmapFont getTextFont() {
-		final HAssetManager ham = getAssetManager();
-		return ham.getSerifFont(sizeManager.cellWidth, true);
+	static BitmapFont getTextFont(AbstractScreen<?> caller) {
+		final HAssetManager ham = caller.getAssetManager();
+		final ScreenSizeManager szm = caller.getScreenSizeManager();
+		return ham.getSerifFont(szm.cellWidth, true);
 	}
 
+	static float getBorderSize(AbstractScreen<?> caller) {
+		final ScreenSizeManager szm = caller.getScreenSizeManager();
+		return szm.cellHeight / 3;
+	}
+
+	static float getExternalWidth(AbstractScreen<?> caller, float borderSize) {
+		final ScreenSizeManager szm = caller.getScreenSizeManager();
+		return Math.max(0, szm.screenWidth - (borderSize * 2));
+	}
 }

@@ -138,10 +138,12 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		this.stable = gi.stable;
 
 		{
-			if (save == null)
+			if (save == null) {
+				assert gi.clazz != null;
 				this.players.add(Players.createPlayer(IRace.HUMAN, "tchoubitchou", 0, 0, Team.PLAYER,
-						Level.STARTING_DEPTH));
-			else
+						Level.STARTING_DEPTH,
+						gi.clazz == null ? com.hgames.shared.player.Class.DEFAULT : gi.clazz));
+			} else
 				this.players.addAll(save.players);
 
 			if (this.players.isEmpty())
@@ -1116,10 +1118,12 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		public final ITextMapInAssetsLoader textMaploader;
 
 		public final AchievementsAndHighScoresCenter ac;
+		/** Null when loading a saved game */
+		public /* @Nullable */ final com.hgames.shared.player.Class clazz;
 
 		public GameInput(RNG stable, Global global, Coord screenSize, int desiredMapCellSize,
 				HColorCenter<T> icf, LevelGenerator lg, ITextMapInAssetsLoader textMaploader,
-				AchievementsAndHighScoresCenter ac) {
+				AchievementsAndHighScoresCenter ac, /* @Nullable */ com.hgames.shared.player.Class clazz) {
 			this.stable = stable;
 			this.global = global;
 			this.screenSize = screenSize;
@@ -1128,6 +1132,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			this.lg = lg;
 			this.textMaploader = textMaploader;
 			this.ac = ac;
+			this.clazz = clazz;
 		}
 
 	}

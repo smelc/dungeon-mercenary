@@ -55,6 +55,7 @@ import com.hgames.shared.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.shared.level.Level;
 import com.hgames.shared.level.Level.DestroyKind;
 import com.hgames.shared.level.Movable;
+import com.hgames.shared.messages.IClassesDescriptions;
 import com.hgames.shared.messages.IDescriptions;
 import com.hgames.shared.messages.IHelp;
 import com.hgames.shared.messages.IMessages;
@@ -79,11 +80,13 @@ public class EnglishMessages extends MessagesSkeleton {
 	private final IDescriptions descs;
 	private final ISuggestions suggestions;
 	private final IHelp help;
+	private final IClassesDescriptions classesDescs;
 
 	public EnglishMessages() {
 		this.descs = new EnglishDescriptions(this);
 		this.suggestions = new EnglishSuggestions(this);
 		this.help = new EnglishHelp(this);
+		this.classesDescs = new EnglishClassesDescriptions();
 	}
 
 	@Override
@@ -102,8 +105,13 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public IClassesDescriptions getClassesDescriptions() {
+		return classesDescs;
+	}
+
+	@Override
 	public String newGame() {
-		return "New  Game";
+		return "New Game";
 	}
 
 	@Override

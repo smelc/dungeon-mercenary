@@ -1,5 +1,8 @@
 package com.hgames.shared.player;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.hgames.shared.Global;
 import com.hgames.shared.IRace;
 import com.hgames.shared.attack.ISpell;
@@ -13,6 +16,7 @@ import com.hgames.shared.item.IArmor.ArmorKind;
 import com.hgames.shared.item.IRunic;
 import com.hgames.shared.item.IRunic.RunicKind;
 import com.hgames.shared.item.Inventory;
+import com.hgames.shared.item.Item;
 import com.hgames.shared.item.Potion;
 import com.hgames.shared.item.Potion.PotionKind;
 import com.hgames.shared.item.Potions;
@@ -38,7 +42,8 @@ public class Players {
 	 *            The player's initial location.
 	 * @return A player at (x,y) whose starting health is {@code health}.
 	 */
-	public static IAnimate createPlayer(IRace race, String name, int x, int y, Team team, int depth) {
+	public static IAnimate createPlayer(IRace race, String name, int x, int y, Team team, int depth,
+			Class clazz) {
 		final IAnimate result = new IAnimate.Impl(race, name, MKind.PLAYER, INITIAL_PLAYER_HEALTH, team,
 				new AI(AIState.WANDERING), null);
 		result.setXY(x, y);
@@ -46,7 +51,7 @@ public class Players {
 		 * Being created at depth > 1 and debug is ON. I'.e. I'm testing stuff.
 		 */
 		final boolean hack = 1 < depth && Global.DEBUG;
-		final Inventory inventory = Players.createInitialPlayerInventory(hack);
+		final Inventory inventory = Players.createInitialPlayerInventory(hack, clazz);
 		result.setInventory(inventory);
 		if (hack) {
 			inventory.add(Weapons.GREAT_AXE.deepClone());
@@ -74,11 +79,15 @@ public class Players {
 		return result;
 	}
 
-	protected static Inventory createInitialPlayerInventory(boolean hack) {
+	protected static Inventory createInitialPlayerInventory(boolean hack, Class clazz) {
 		final int nbSpells = hack ? SpellKind.values().length + 6 : 6;
 		final Inventory inventory = new Inventory(/* Weapons */ 4, /* Armors */ 2, /* Shields */ 2,
 				/* Spells */ nbSpells, /* Potions */ 8, /* Bombs */ 4);
-		inventory.add(Weapons.DAGGER.deepClone());
+		final List<Item> acc = new ArrayList<Item>(2);
+		clazz.addItems(acc);
+		final int nbi = acc.size();
+		for (int i = 0; i < nbi; i++)
+			inventory.add(acc.get(i));
 		return inventory;
 	}
 

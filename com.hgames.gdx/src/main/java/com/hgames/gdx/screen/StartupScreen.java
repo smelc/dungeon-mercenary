@@ -82,8 +82,12 @@ public class StartupScreen extends AbstractMenuScreen {
 			return new HighScoresLoadingScreen(si);
 		else if (credits)
 			return new CreditsScreen(si);
-		else
-			return new GameScreen(si, save);
+		else {
+			if (save == null)
+				return new GameScreen(si, save, com.hgames.shared.player.Class.DEFAULT);
+			else
+				return new GameScreen(si, save, null);
+		}
 	}
 
 	@Override
@@ -126,7 +130,10 @@ public class StartupScreen extends AbstractMenuScreen {
 		if (i == 0) {
 			if (loadSave)
 				loadGame();
-			/* This'll trigger the creation of a GameScreen */
+			/*
+			 * This'll trigger the creation of a GameScreen if a Save is
+			 * available, otherwise ClassChoosingScreen.
+			 */
 			dispose();
 		} else if (i == 1) {
 			options = true;
