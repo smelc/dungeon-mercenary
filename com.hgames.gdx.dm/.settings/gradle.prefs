@@ -1,8 +1,8 @@
 {
   "1.0": {
-    "project_path": ":com.hgames.gdx",
-    "project_dir": "/home/churlin/PERSONNEL/hgames/com.hgames.gdx",
-    "connection_project_dir": "/home/churlin/PERSONNEL/hgames/gradle",
+    "project_path": ":com.hgames.gdx.dm",
+    "project_dir": "/home/churlin/PERSONNEL/hgames/com.hgames.gdx.dm",
+    "connection_project_dir": "/home/churlin/PERSONNEL/hgames/gradle.dm",
     "connection_gradle_user_home": null,
     "connection_gradle_distribution": "GRADLE_DISTRIBUTION(WRAPPER)",
     "connection_java_home": null,
