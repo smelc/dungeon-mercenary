@@ -20,16 +20,20 @@ import squidpony.panel.IColoredString;
  */
 public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<Item, C> {
 
-	protected final IGame<C> game;
+	protected final HColorCenter<C> hcc;
+	protected final IMessages msgs;
 
 	public ItemPresenter(IGame<C> game) {
-		this.game = game;
+		this(game.getColorCenter(), game.getMessages());
+	}
+
+	public ItemPresenter(HColorCenter<C> hcc, IMessages msgs) {
+		this.hcc = hcc;
+		this.msgs = msgs;
 	}
 
 	public IColoredString<IColor> presentIColor(Item item, int count) {
 		final IColoredString<IColor> buf = new IColoredString.Impl<IColor>();
-		final HColorCenter<C> hcc = game.getColorCenter();
-		final IMessages msgs = game.getMessages();
 		buf.append(item.toDraw(), hcc.toIColor(hcc.getFGColor(item)));
 		buf.append(" ", null);
 
@@ -83,21 +87,23 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 
 	@Override
 	public IColoredString<C> present(Item item, int count) {
-		return game.getColorCenter().translate(presentIColor(item, count));
+		return hcc.translate(presentIColor(item, count));
 	}
 
 	/**
-	 * Please call this method scarcely.
+	 * Please call this method scarcely. It's solely here for historical
+	 * reasons.
 	 */
 	public HColorCenter<C> getColorCenter() {
-		return game.getColorCenter();
+		return hcc;
 	}
 
 	/**
-	 * Please call this method scarcely.
+	 * Please call this method scarcely. It's solely here for historical
+	 * reasons.
 	 */
 	public IMessages getMessages() {
-		return game.getMessages();
+		return msgs;
 	}
 
 	protected static void presentNonVanillaRunics(IMessages msgs, IColoredString<IColor> buf,

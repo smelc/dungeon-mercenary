@@ -13,9 +13,9 @@ import squidpony.ColoredStringList;
  */
 public abstract class HelpSkeleton implements IHelp {
 
-	protected static final IColor ITEMS_COLOR = IColor.Impl.RED;
-	protected static final IColor MODIFIER_COLOR = RunicKind.QUIETUS.getColor();
-	protected static final IColor KEY_COLOR = RunicKind.PARALYSIS.getColor();
+	public static final IColor ITEMS_COLOR = IColor.Impl.RED;
+	public static final IColor MODIFIER_COLOR = RunicKind.QUIETUS.getColor();
+	public static final IColor KEY_COLOR = RunicKind.PARALYSIS.getColor();
 
 	/**
 	 * @author smelC

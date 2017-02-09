@@ -84,7 +84,7 @@ public class StartupScreen extends AbstractMenuScreen {
 			return new CreditsScreen(si);
 		else {
 			if (save == null)
-				return new GameScreen(si, save, com.hgames.shared.player.Class.DEFAULT);
+				return new ClassChoosingScreen(si);
 			else
 				return new GameScreen(si, save, null);
 		}

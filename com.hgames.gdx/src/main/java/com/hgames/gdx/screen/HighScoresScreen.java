@@ -33,6 +33,7 @@ import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 /**
  * @author smelC
  */
+// FIXME Make a subtype of ScrollPaneScreen
 public class HighScoresScreen extends AbstractScreen<Color> {
 
 	/**

@@ -16,7 +16,7 @@ import com.hgames.shared.item.Shield.ShieldKind;
 import com.hgames.shared.item.Weapons;
 
 public enum Class {
-	ASSASSIN, BARBARIAN, CONJUROR_OF_CHEAP_TRICKS, DEFAULT, ELEMENTS_CONJUROR, FILTH_ASSASSIN, FILTH_MAGE, KNIGHT, OCCASIONAL_NECROMANCER, PURIST_NECROMANCER, PALADIN, PRIEST, SLAYER, SOUTHERN_KNIGHT, TOURIST;
+	ASSASSIN, BARBARIAN, CONJUROR_OF_CHEAP_TRICKS, OPTIMIST, ELEMENTS_CONJUROR, FILTH_ASSASSIN, FILTH_MAGE, KNIGHT, OCCASIONAL_NECROMANCER, PURIST_NECROMANCER, PALADIN, PRIEST, SLAYER, SOUTHERN_KNIGHT, TOURIST;
 
 	private static final int FILTH_POISON_LEVEL = 4;
 
@@ -43,7 +43,7 @@ public enum Class {
 			acc.add(new ISpell.Impl(1, SpellKind.FORCE, false));
 			acc.add(new ISpell.Impl(1, SpellKind.TELEPORTATION, false));
 			return;
-		case DEFAULT:
+		case OPTIMIST:
 			acc.add(Weapons.DAGGER.deepClone());
 			acc.add(new IArmor.Impl(ArmorKind.LEATHER, null, false));
 			return;

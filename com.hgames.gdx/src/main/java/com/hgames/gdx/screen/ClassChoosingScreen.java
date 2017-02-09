@@ -1,26 +1,38 @@
 package com.hgames.gdx.screen;
 
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
-import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
+import com.badlogic.gdx.utils.Align;
+import com.hgames.shared.achievements.Achievement.AchievementDifficulty;
+import com.hgames.shared.color.HColorCenter;
+import com.hgames.shared.item.Item;
+import com.hgames.shared.item.ItemPresenter;
+import com.hgames.shared.messages.IClassesDescriptions;
+import com.hgames.shared.messages.IMessages;
+import com.hgames.shared.player.Class;
 
+import squidpony.ColoredStringList;
+import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
 
 /**
  * @author smelC
  */
-public class ClassChoosingScreen extends AbstractScreen<Color> {
+public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 
 	protected /* @Nullable */ ScrollPane scrollPane;
 
-	protected com.hgames.shared.player.Class chosen = com.hgames.shared.player.Class.DEFAULT;
+	protected com.hgames.shared.player.Class chosen = com.hgames.shared.player.Class.OPTIMIST;
 
 	protected final IMarkup<Color> markup = new GDXMarkup();
 
@@ -29,15 +41,12 @@ public class ClassChoosingScreen extends AbstractScreen<Color> {
 	}
 
 	@Override
-	public void render(float delta) {
-		if (scrollPane != null) {
-			scrollPane.act(delta);
-			stage.draw();
-			return;
-		}
+	protected VerticalGroup getMaster() {
+		return new VerticalGroup();
+	}
 
-		final VerticalGroup all = new VerticalGroup();
-
+	@Override
+	protected void init(VerticalGroup all) {
 		final BitmapFont titleFont = HighScoresScreen.getTitleFont(this);
 		final BitmapFont subtitleFont = AchievementsScreen.getSubTitleFont(this);
 		final BitmapFont textFont = HighScoresScreen.getTextFont(this);
@@ -46,51 +55,80 @@ public class ClassChoosingScreen extends AbstractScreen<Color> {
 		final Color grey = colorCenter.get(50, 50, 50);
 		final Color white = colorCenter.getWhite();
 
+		final float borderSize = HighScoresScreen.getBorderSize(this);
+		final float externalWidth = HighScoresScreen.getExternalWidth(this, borderSize);
+
 		final VerticalGroup classg = new VerticalGroup();
-		addClasses(classg);
+		classg.align(Align.left);
+		addClasses(classg, titleFont, subtitleFont, textFont,
+				AchievementsScreen.toColor(colorCenter, AchievementDifficulty.PLATINUM), white, externalWidth,
+				borderSize);
 		all.addActor(classg);
+		all.align(Align.left);
 	}
 
-	private void addClasses(VerticalGroup group) {
+	@Override
+	protected EventListener getInputListener() {
+		return null;
+	}
+
+	private void addClasses(VerticalGroup group, BitmapFont titleFont, BitmapFont subtitleFont,
+			BitmapFont textFont, Color titleColor, Color textColor, float externalWidth, float borderSize) {
+		final IMessages msgs = global.messages;
+		final IClassesDescriptions classesDescs = msgs.getClassesDescriptions();
+		final float w = externalWidth - (borderSize * 2);
 		for (com.hgames.shared.player.Class clazz : com.hgames.shared.player.Class.values()) {
-			final VerticalGroup singleClazz = new VerticalGroup() {
+			final VerticalGroup singleClazz = new VerticalGroup();
+			final Label title = new Label(classesDescs.name(clazz, false),
+					new Label.LabelStyle(subtitleFont, titleColor));
+			title.setWidth(w);
+			singleClazz.addActor(title);
+			final Actor descActor = describeClass(classesDescs, clazz, textFont);
+			descActor.setWidth(w);
+			singleClazz.addActor(descActor);
 
-				@Override
-				public void draw(Batch batch, float parentAlpha) {
-					super.draw(batch, parentAlpha);
-
-//					final float x = getX();
-//					final float y = getY();
-//					final float topy = y + getHeight() - borderSize;
-//
-//					batch.end();
-//					final Matrix4 m = batch.getTransformMatrix();
-//					sr.setTransformMatrix(m);
-//					sr.begin(ShapeType.Filled);
-//					sr.setColor(black);
-//					sr.rect(x, y - borderSize + textDescent, internalWidth, 1);
-//					sr.rect(x, topy, internalWidth, 1);
-//					sr.end();
-//					batch.begin();
-				}
-			};
-			final boolean achieved = achieveds.contains(a);
-			final Label title = new Label(global.messages.achievementBrief(a),
-					new Label.LabelStyle(subtitleFont, achieved ? titleColor : grey));
-			title.setWidth(internalWidth - (borderSize * 2));
-			singleAchievement.addActor(title);
-			final boolean disclosed = achieved || !a.secret();
-			final Actor descActor = new Label(
-					disclosed ? global.messages.achievementDescription(a)
-							: global.messages.lockedAchievement(),
-					new Label.LabelStyle(textFont, achieved ? white : grey));
-			descActor.setWidth(internalWidth - (borderSize * 2));
-			singleAchievement.addActor(descActor);
-
-			singleAchievement.left();
-			singleAchievement.setWidth(internalWidth);
-			all.addActor(singleAchievement);
+			singleClazz.left();
+			singleClazz.setWidth(w);
+			group.addActor(singleClazz);
 		}
+	}
+
+	private Actor describeClass(IClassesDescriptions classesDescs, Class clazz, BitmapFont font) {
+		font.getData().markupEnabled |= true;
+
+		final ColoredStringList<Color> text = ColoredStringList.create();
+		final HColorCenter<Color> hcc = getColorCenter();
+		text.add(hcc.translate(classesDescs.describe(clazz)));
+
+		final List<Item> acc = new ArrayList<Item>(3);
+		clazz.addItems(acc);
+
+		final ItemPresenter<Color> ip = new ItemPresenter<>(hcc, global.messages);
+
+		if (!acc.isEmpty()) {
+			text.addTextOnNewLine(classesDescs.startWithTheFollowingEquipment(clazz) + ": ");
+			final Iterator<Item> it = acc.iterator();
+			while (it.hasNext())
+				text.addTextOnNewLine("  " + ip.present(it.next(), 1));
+		}
+
+		final String EOL = "\n"; // as expected by Label's wrapping
+
+		final StringBuilder builder = new StringBuilder();
+		final Iterator<IColoredString<Color>> it = text.iterator();
+		while (it.hasNext()) {
+			builder.append(it.next().presentWithMarkup(markup));
+			if (it.hasNext())
+				builder.append(EOL);
+		}
+
+		final Label label = new Label(builder.toString(), new Label.LabelStyle(font, null));
+		/*
+		 * This call invalidates the layout of the GUI hierarchy so it's
+		 * important to do it before registering the Label anywhere.
+		 */
+		label.setWrap(true);
+		return label;
 	}
 
 	@Override

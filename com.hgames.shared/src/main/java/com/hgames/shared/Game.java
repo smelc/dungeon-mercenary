@@ -142,7 +142,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				assert gi.clazz != null;
 				this.players.add(Players.createPlayer(IRace.HUMAN, "tchoubitchou", 0, 0, Team.PLAYER,
 						Level.STARTING_DEPTH,
-						gi.clazz == null ? com.hgames.shared.player.Class.DEFAULT : gi.clazz));
+						gi.clazz == null ? com.hgames.shared.player.Class.OPTIMIST : gi.clazz));
 			} else
 				this.players.addAll(save.players);
 

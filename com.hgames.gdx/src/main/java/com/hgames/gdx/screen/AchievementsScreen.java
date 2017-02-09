@@ -2,7 +2,6 @@ package com.hgames.gdx.screen;
 
 import java.util.EnumSet;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -13,15 +12,13 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.hgames.gdx.HAssetManager;
-import com.hgames.gdx.input.ScrollPaneInputListener;
-import com.hgames.gdx.panel.ConcreteTextPanel;
 import com.hgames.shared.Utils;
 import com.hgames.shared.achievements.Achievement;
 import com.hgames.shared.achievements.Achievement.AchievementDifficulty;
 
+import squidpony.IColorCenter;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 import squidpony.squidgrid.gui.gdx.UIUtil;
 import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
@@ -29,11 +26,9 @@ import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 /**
  * @author smelC
  */
-public class AchievementsScreen extends AbstractScreen<Color> {
+public class AchievementsScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 
 	protected final EnumSet<Achievement> achieveds;
-
-	protected /* @Nullable */ ScrollPane scrollPane;
 
 	public AchievementsScreen(AbstractScreen.ScreenInput<Color> si, EnumSet<Achievement> achieveds) {
 		super(si);
@@ -41,15 +36,12 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 	}
 
 	@Override
-	public void render(float delta) {
-		if (scrollPane != null) {
-			scrollPane.act(delta);
-			stage.draw();
-			return;
-		}
+	protected VerticalGroup getMaster() {
+		return new VerticalGroup();
+	}
 
-		final VerticalGroup all = new VerticalGroup();
-
+	@Override
+	protected void init(VerticalGroup all) {
 		final BitmapFont titleFont = HighScoresScreen.getTitleFont(this);
 		final BitmapFont subtitleFont = getSubTitleFont(this);
 		final BitmapFont textFont = HighScoresScreen.getTextFont(this);
@@ -60,9 +52,6 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 
 		final ShapeRenderer sr = new ShapeRenderer();
 
-		scrollPane = new ScrollPane(all);
-		ConcreteTextPanel.installScrollPaneStyle(getAssetManager(), scrollPane, sizeManager.cellWidth,
-				sizeManager.cellHeight);
 		// final float scrollbarWidth =
 		// ConcreteTextPanel.getScrollbarSize(scrollPane, false, true);
 
@@ -72,7 +61,6 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 		all.padBottom(borderSize);
 
 		final float externalWidth = HighScoresScreen.getExternalWidth(this, borderSize);
-		final float internalWidth = externalWidth;
 		final float textDescent = textFont.getDescent();
 
 		final EnumSet<AchievementDifficulty> seens = EnumSet.noneOf(AchievementDifficulty.class);
@@ -80,7 +68,7 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 		for (final Achievement a : Achievement.byDifficulty()) {
 			final AchievementDifficulty difficulty = a.getDifficulty();
 			final boolean added = seens.add(difficulty);
-			final Color titleColor = toColor(difficulty);
+			final Color titleColor = toColor(colorCenter, difficulty);
 			if (added) {
 				final EnumSet<Achievement> ofThisDifficulty = Achievement.ofDifficulty(difficulty);
 				final int total = ofThisDifficulty.size();
@@ -108,8 +96,8 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 					sr.setTransformMatrix(m);
 					sr.begin(ShapeType.Filled);
 					sr.setColor(black);
-					sr.rect(x, y - borderSize + textDescent, internalWidth, 1);
-					sr.rect(x, topy, internalWidth, 1);
+					sr.rect(x, y - borderSize + textDescent, externalWidth, 1);
+					sr.rect(x, topy, externalWidth, 1);
 					sr.end();
 					batch.begin();
 				}
@@ -117,32 +105,27 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 			final boolean achieved = achieveds.contains(a);
 			final Label title = new Label(global.messages.achievementBrief(a),
 					new Label.LabelStyle(subtitleFont, achieved ? titleColor : grey));
-			title.setWidth(internalWidth - (borderSize * 2));
+			title.setWidth(externalWidth - (borderSize * 2));
 			singleAchievement.addActor(title);
 			final boolean disclosed = achieved || !a.secret();
 			final Actor descActor = new Label(
 					disclosed ? global.messages.achievementDescription(a)
 							: global.messages.lockedAchievement(),
 					new Label.LabelStyle(textFont, achieved ? white : grey));
-			descActor.setWidth(internalWidth - (borderSize * 2));
+			descActor.setWidth(externalWidth - (borderSize * 2));
 			singleAchievement.addActor(descActor);
 
 			singleAchievement.left();
-			singleAchievement.setWidth(internalWidth);
+			singleAchievement.setWidth(externalWidth);
 			all.addActor(singleAchievement);
 		}
 
 		all.left();
-		all.setWidth(internalWidth);
+	}
 
-		/* 'max' is a defense */
-		scrollPane.setSize(externalWidth, sizeManager.screenHeight);
-		// all.setX(borderSize);
-		// scrollPane.setX(borderSize);
-		scrollPane.setForceScroll(false, true);
-		scrollPane.setFadeScrollBars(false);
-		scrollPane.addListener(new ScrollPaneInputListener(scrollPane));
-		scrollPane.addListener(new InputListener() {
+	@Override
+	protected InputListener getInputListener() {
+		return new InputListener() {
 
 			private boolean first = true;
 
@@ -178,16 +161,7 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 					return true;
 				}
 			}
-		});
-
-		stage = buildStage();
-		stage.addActor(scrollPane);
-
-		stage.setScrollFocus(scrollPane);
-		stage.setKeyboardFocus(scrollPane);
-
-		Gdx.input.setInputProcessor(stage);
-		Gdx.graphics.requestRendering();
+		};
 	}
 
 	@Override
@@ -200,7 +174,7 @@ public class AchievementsScreen extends AbstractScreen<Color> {
 		return new AchievementsScreen(toScreenInput(), achieveds);
 	}
 
-	private Color toColor(AchievementDifficulty diff) {
+	static Color toColor(IColorCenter<Color> colorCenter, AchievementDifficulty diff) {
 		switch (diff) {
 		case BRONZE:
 			return colorCenter.get(177, 108, 65);
