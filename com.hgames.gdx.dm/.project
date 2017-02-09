@@ -1,23 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
-	<name>com.hgames.gdx.html</name>
+	<name>com.hgames.gdx.dm</name>
 	<comment></comment>
 	<projects>
-		<project>com.hgames.gdx</project>
 	</projects>
 	<buildSpec>
 		<buildCommand>
 			<name>org.eclipse.jdt.core.javabuilder</name>
-			<arguments>
-			</arguments>
-		</buildCommand>
-		<buildCommand>
-			<name>com.google.gwt.eclipse.core.gwtProjectValidator</name>
-			<arguments>
-			</arguments>
-		</buildCommand>
-		<buildCommand>
-			<name>com.google.gdt.eclipse.core.webAppProjectValidator</name>
 			<arguments>
 			</arguments>
 		</buildCommand>
@@ -29,12 +18,11 @@
 	</buildSpec>
 	<natures>
 		<nature>org.eclipse.jdt.core.javanature</nature>
-		<nature>com.google.gwt.eclipse.core.gwtNature</nature>
 		<nature>org.eclipse.buildship.core.gradleprojectnature</nature>
 	</natures>
 	<filteredResources>
 		<filter>
-			<id>1485184491251</id>
+			<id>1485184491168</id>
 			<name></name>
 			<type>26</type>
 			<matcher>
@@ -43,7 +31,7 @@
 			</matcher>
 		</filter>
 		<filter>
-			<id>1485184491251</id>
+			<id>1485184491171</id>
 			<name></name>
 			<type>26</type>
 			<matcher>

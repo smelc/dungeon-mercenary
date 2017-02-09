@@ -17,7 +17,7 @@ allprojects {
 
     version = '1.0'
     ext {
-        appName = "hgames"
+        appName = "Dungeon Mercenary"
         gdxVersion = '1.9.3'
         roboVMVersion = '2.3.0'
         box2DLightsVersion = '1.4'
@@ -33,15 +33,15 @@ allprojects {
     }
 }
 
-project(":com.hgames.gdx") {
+project(":com.hgames.gdx.dm") {
     apply plugin: "java"
 }
 
-project(":com.hgames.gdx.desktop") {
+project(":com.hgames.gdx.desktop.dm") {
     apply plugin: "java"
 
     dependencies {
-        compile project(":com.hgames.gdx")
+        compile project(":com.hgames.gdx.dm")
         compile "com.badlogicgames.gdx:gdx-backend-lwjgl:$gdxVersion"
         compile "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
     }
@@ -54,7 +54,7 @@ project(":android") {
     configurations { natives }
 
     dependencies {
-        compile project(":com.hgames.gdx")
+        compile project(":com.hgames.gdx.dm")
         compile "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
         natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi"
         natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"
@@ -65,12 +65,12 @@ project(":android") {
 }
 */
 
-project(":com.hgames.gdx.html") {
+project(":com.hgames.gdx.html.dm") {
     apply plugin: "gwt"
     apply plugin: "war"
 
     dependencies {
-        compile project(":com.hgames.gdx")
+        compile project(":com.hgames.gdx.dm")
         compile "com.badlogicgames.gdx:gdx-backend-gwt:$gdxVersion"
         compile "com.badlogicgames.gdx:gdx:$gdxVersion:sources"
         compile "com.badlogicgames.gdx:gdx-backend-gwt:$gdxVersion:sources"

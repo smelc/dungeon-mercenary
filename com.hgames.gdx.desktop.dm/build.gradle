@@ -3,8 +3,8 @@ apply plugin: "eclipse"
 
 sourceCompatibility = 1.7
 
-project.ext.mainClassName = "com.hgames.gdx.desktop.DesktopLauncher"
-project.ext.assetsDir = new File("../com.hgames.gdx/assets");
+project.ext.mainClassName = "com.hgames.gdx.desktop.dm.DesktopLauncher"
+project.ext.assetsDir = new File("../com.hgames.gdx.dm/assets");
 
 task run(dependsOn: classes, type: JavaExec) {
     main = project.mainClassName
@@ -29,7 +29,7 @@ dist.dependsOn classes
 
 eclipse {
     project {
-        linkedResource name: 'assets', type: '2', location: 'PARENT-1-PROJECT_LOC/com.hgames.gdx/assets'
+        linkedResource name: 'assets', type: '2', location: 'PARENT-1-PROJECT_LOC/com.hgames.gdx.dm/assets'
     }
 }
 
