@@ -1,0 +1,286 @@
+package com.hgames.gdx.dm.panel;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.utils.Align;
+import com.hgames.core.dm.Utils;
+import com.hgames.gdx.dm.actor.TextActor;
+import com.hgames.gdx.dm.input.ScrollPaneInputListener;
+
+import squidpony.panel.IColoredString;
+import squidpony.panel.IMarkup;
+import squidpony.squidgrid.gui.gdx.SquidPanel;
+import squidpony.squidgrid.gui.gdx.TextPanel;
+import squidpony.squidgrid.gui.gdx.UIUtil;
+
+/**
+ * A panel to display some text using libgdx directly (i.e. without using
+ * {@link SquidPanel}) as in these examples (no scrolling first, then with a
+ * scroll bar):
+ * 
+ * <p>
+ * <ul>
+ * <li><img src="http://i.imgur.com/EqEXqlu.png"/></li>
+ * <li><img src="http://i.imgur.com/LYbxQZE.png"/></li>
+ * </ul>
+ * </p>
+ * 
+ * <p>
+ * It supports vertical scrolling, i.e. it'll put a vertical scrollbar if
+ * there's too much text to display. This class does a lot of stuff, you
+ * typically only have to provide the textures for the scrollbars and the scroll
+ * knobs (see example below).
+ * </p>
+ * 
+ * <p>
+ * A typical usage of this class is as follows:
+ * 
+ * <pre>
+ * final TextPanel<Color> tp = new TextPanel<>(new GDXMarkup(), font);
+ * tp.init(screenWidth, screenHeight, text); <- first 2 params: for fullscreen
+ * final ScrollPane sp = tp.getScrollPane();
+ * sp.setScrollPaneStyle(new ScrollPaneStyle(...)); <- set textures
+ * stage.addActor(sp);
+ * stage.setKeyboardFocus(sp);
+ * stage.setScrollFocus(sp);
+ * stage.draw();
+ * </pre>
+ * </p>
+ * 
+ * <p>
+ * In addition to what {@link ScrollPane} does (knobs, handling of the wheel);
+ * this class plugs scrolling with arrow keys (up, down, page up, page down) and
+ * vim shortcuts (j/k).
+ * </p>
+ * 
+ * @author smelC
+ * 
+ * @see ScrollPane
+ */
+public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
+
+	/**
+	 * Whether to use 'j' to scroll down, and 'k' to scroll up. Serious
+	 * roguelikes leave that to {@code true}.
+	 */
+	public boolean vimShortcuts = true;
+
+	protected final /* @Nullable */ IMarkup<T> markup;
+
+	protected BitmapFont font;
+
+	/** The text to display */
+	protected List<IColoredString<T>> text;
+
+	protected final ScrollPane scrollPane;
+
+	/**
+	 * The actor whose size is adjusted to the text. When scrolling is required,
+	 * it is bigger than {@link #scrollPane}.
+	 */
+	protected final Actor textActor;
+
+	/**
+	 * The text to display MUST be set later on with
+	 * {@link #init(float, float, boolean, Collection)}.
+	 * 
+	 * @param markup
+	 *            An optional way to compute markup.
+	 * @param font
+	 *            The font to use.
+	 */
+	public HTextPanel(/* @Nullable */IMarkup<T> markup, BitmapFont font) {
+		this.markup = markup;
+		this.font = font;
+		if (markup != null)
+			font.getData().markupEnabled |= true;
+		this.textActor = new TextActor<T>(font) {
+			@Override
+			protected T getBackgroundColor() {
+				return HTextPanel.this.backgroundColor;
+			}
+
+			@Override
+			protected float getTextHeight() {
+				return HTextPanel.this.scrollPane.getHeight();
+			}
+
+			@Override
+			protected float getScrollY() {
+				return HTextPanel.this.scrollPane.getScrollY();
+			}
+
+			@Override
+			protected List<String> getTypesetText() {
+				return HTextPanel.this.getTypesetText();
+			}
+		};
+		this.scrollPane = new ScrollPane(textActor);
+		this.scrollPane.addListener(new ScrollPaneInputListener(scrollPane));
+	}
+
+	/**
+	 * This method sets the sizes of {@link #scrollPane} and {@link #textActor}.
+	 * This method MUST be called before rendering.
+	 * 
+	 * @param maxHeight
+	 *            The maximum height that the scrollpane can take (equal or
+	 *            smaller than the height of the text actor).
+	 * @param width
+	 *            The width of the scrollpane and the text actor.
+	 * @param text
+	 */
+	public void init(float width, float maxHeight, boolean stretchVertically,
+			Collection<? extends IColoredString<T>> text) {
+		this.text = new ArrayList<>(text);
+
+		scrollPane.setWidth(width);
+		textActor.setWidth(width);
+
+		if (font == null)
+			throw new NullPointerException(
+					"The font should be set before calling " + TextPanel.class.getSimpleName() + "::init");
+
+		final BitmapFontCache cache = font.getCache();
+		final List<String> toDisplay = getTypesetText();
+		float totalTextHeight = -font.getDescent();
+		assert 0 <= totalTextHeight;
+		for (String s : toDisplay) {
+			cache.clear();
+			/*
+			 * This doesn't draw to screen, but does the typesetting computation
+			 */
+			final GlyphLayout layout = cache.addText(s, 0, 0, 0, s.length(), width, Align.left, true);
+			totalTextHeight += layout.height;
+		}
+		cache.clear();
+		final float textHeight;
+		if (totalTextHeight < maxHeight)
+			/*
+			 * If the text doesn't consume all height: if 'stretchVertically' is
+			 * set, make the text panel stretch; otherwise adjust it to the
+			 * text's height.
+			 */
+			textHeight = stretchVertically ? maxHeight : totalTextHeight;
+		else
+			textHeight = totalTextHeight;
+		textActor.setHeight(textHeight);
+		final boolean yscroll = maxHeight < textHeight;
+		scrollPane.setHeight(/* Maybe not the entire height */ Math.min(textHeight, maxHeight));
+
+		yScrollingCallback(yscroll);
+	}
+
+	/**
+	 * Draws the border. You have to call this method manually, because the
+	 * border is outside the actor and hence should be drawn at the very end,
+	 * otherwise it can get overwritten by UI element.
+	 * 
+	 * @param batch
+	 */
+	public void drawBorder(Batch batch) {
+		drawBorder(this, batch);
+	}
+
+	public static <T extends Color> void drawBorder(IPanelWithBorder<T> pwb, Batch batch) {
+		final T borderColor = pwb.getBorderColor();
+		final float borderSize = pwb.getBorderSize();
+		final ScrollPane scrollPane = pwb.getScrollPane();
+		if (borderColor != null && 0 < borderSize && scrollPane != null) {
+			final boolean reset = batch.isDrawing();
+			if (reset)
+				batch.end();
+
+			if (borderColor.a < 1f)
+				Gdx.gl.glEnable(GL20.GL_BLEND);
+
+			final ShapeRenderer sr = pwb.getRenderer();
+			final Matrix4 m = batch.getTransformMatrix();
+			sr.setTransformMatrix(m);
+			sr.begin(ShapeType.Filled);
+			sr.setColor(borderColor);
+			UIUtil.drawMarginsAround(sr, scrollPane.getX(), scrollPane.getY(), scrollPane.getWidth(),
+					scrollPane.getHeight() - 1, borderSize, borderColor, pwb.getBorderStyle(), 1f, 1f);
+			sr.end();
+
+			if (reset)
+				batch.begin();
+		}
+	}
+
+	/**
+	 * @return The text to draw, after applying
+	 *         {@link #applyMarkup(IColoredString)}.
+	 */
+	public /* @Nullable */ List<String> getTypesetText() {
+		return Utils.applyMarkup(text, markup);
+	}
+
+	/**
+	 * @return The {@link ScrollPane} containing {@link #getTextActor()}.
+	 */
+	@Override
+	public ScrollPane getScrollPane() {
+		return scrollPane;
+	}
+
+	/**
+	 * @return The {@link Actor} where the text is drawn. It may be bigger than
+	 *         {@link #getScrollPane()}.
+	 */
+	public Actor getTextActor() {
+		return textActor;
+	}
+
+	/**
+	 * @return The font used, if set.
+	 */
+	public /* @Nullable */ BitmapFont getFont() {
+		return font;
+	}
+
+	/**
+	 * Callback done to do stuff according to whether y-scrolling is required
+	 * 
+	 * @param required
+	 *            Whether y scrolling is required.
+	 */
+	protected void yScrollingCallback(boolean required) {
+		if (required) {
+			/* Disable borders, they don't mix well with scrollbars */
+			borderSize = 0;
+			scrollPane.setFadeScrollBars(false);
+			scrollPane.setForceScroll(false, true);
+		}
+	}
+
+	/**
+	 * @param ics
+	 * @return The text obtained after applying {@link #markup}.
+	 */
+	protected String applyMarkup(IColoredString<T> ics) {
+		return markup == null ? ics.toString() : ics.presentWithMarkup(markup);
+	}
+
+	/**
+	 * @return A fresh renderer.
+	 */
+	protected ShapeRenderer buildRenderer() {
+		return new ShapeRenderer();
+	}
+
+}

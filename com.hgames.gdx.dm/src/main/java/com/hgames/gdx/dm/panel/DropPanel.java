@@ -1,0 +1,116 @@
+package com.hgames.gdx.dm.panel;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.IKeysInterpretation.Action;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.color.IColor;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.DropSolver;
+import com.hgames.core.dm.item.InventoryItemDisplay;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.ui.ToggableMenu;
+import com.hgames.gdx.dm.GDXGame;
+
+import squidpony.ColoredStringList;
+import squidpony.panel.IColoredString;
+
+/**
+ * @author smelC
+ */
+public final class DropPanel extends StuffPanel {
+
+	private final IAnimate player;
+	private final List<Item> toDrop;
+
+	public DropPanel(GDXGame game, IAnimate player) {
+		super(game, null);
+
+		this.player = player;
+
+		final IMessages msgs = game.getGlobal().messages;
+		final HColorCenter<Color> hcc = game.getColorCenter();
+
+		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
+
+		buttonsText.addText(msgs.getMenuName(ToggableMenu.DROP, true) + ":");
+		final List<InventoryItemDisplay<IColor>> iids = player.getInventory()
+				.present(game.getItemPresenter());
+		final int nbi = iids.size();
+		this.toDrop = new ArrayList<Item>(nbi);
+		for (int i = 0; i < nbi; i++) {
+			final InventoryItemDisplay<IColor> iid = iids.get(i);
+			toDrop.add(iid.item);
+			buttonsText.add(hcc.translate(iid.display));
+		}
+
+		buttonsText.addTextOnNewLine(msgs.cancel());
+
+		/*
+		 * Calls to 'addUnbindable' must be done before 'addButtons', as the
+		 * latter does bindings
+		 */
+		/* So that panel can be toggled */
+		addUnbindable(game.getKeysInterpretation().getShortcut(Action.TOGGLE_DROP_PANEL));
+		InventoryPanel.addUnbindables(this);
+
+		setButtons(buttonsText);
+	}
+
+	@Override
+	public PanelKind getPanelKind() {
+		return PanelKind.DROP;
+	}
+
+	@Override
+	protected void cancel() {
+		game.getMenusManager().closeToggableMenu(ToggableMenu.DROP);
+	}
+
+	@Override
+	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
+		return 1;
+	}
+
+	@Override
+	protected void selectedButton(int index) {
+		if (index == 0) {
+			/* The header */
+			return;
+		}
+
+		final int tsz = toDrop.size();
+		final int jdx = index - 1;
+		if (jdx == tsz) {
+			/* The cancel button */
+			cancel();
+			return;
+		}
+
+		if (jdx < 0) {
+			Global.errLog(Tags.MENUS, "Unexpected index in drop menu: " + index);
+			return;
+		}
+
+		assert jdx < tsz;
+
+		/* Do the drop */
+		drop(jdx);
+		/* Close menu */
+		cancel();
+	}
+
+	/**
+	 * @param jdx
+	 *            The index in {@link #toDrop}.
+	 */
+	private void drop(int jdx) {
+		new DropSolver<Color>(game, player, toDrop.get(jdx), false).solve();
+	}
+
+}

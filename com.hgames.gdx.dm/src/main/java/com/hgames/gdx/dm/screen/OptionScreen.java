@@ -1,0 +1,88 @@
+package com.hgames.gdx.dm.screen;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.messages.Language;
+import com.hgames.core.dm.persistent.HProperties;
+import com.hgames.core.dm.persistent.HPropertiesKeys;
+import com.hgames.gdx.dm.IPlatformDependent;
+import com.hgames.gdx.dm.PlatformDependent;
+
+import squidpony.panel.IColoredString;
+
+/**
+ * The screen to display options.
+ * 
+ * @author smelC
+ */
+public class OptionScreen extends AbstractMenuScreen {
+
+	public OptionScreen(AbstractScreen.ScreenInput<Color> si) {
+		super(si);
+	}
+
+	@Override
+	protected List<IColoredString<Color>> buildButtonsText(IMessages msgs) {
+		/* Order is consistent with index in 'selectedButton' */
+		final Language[] languages = Language.values();
+		final List<IColoredString<Color>> result = new ArrayList<>(languages.length);
+		for (Language l : languages)
+			result.add(IColoredString.Impl.<Color> create(global.messages.language(l), null));
+		return result;
+	}
+
+	@Override
+	protected void selectedButton(int idx) {
+		/* Index is consistent with order in 'buildButtonsText' */
+		final Language l = Language.values()[idx];
+		global.setLanguage(l);
+		final IPlatformDependent ipd = getIPlatformDependent();
+		HProperties prefs = ipd.getProperties();
+		assert prefs != null;
+		prefs.setProperty(HPropertiesKeys.PREFERRED_LANGUAGE, l.name().toLowerCase());
+		ipd.writePreferences(prefs);
+		/* Will go back to startup screen */
+		OptionScreen.this.dispose();
+	}
+
+	@Override
+	protected void cancel() {
+		/* Will go back to startup screen */
+		OptionScreen.this.dispose();
+	}
+
+	@Override
+	protected AbstractScreen<Color> getNext0() {
+		return new StartupScreen(toScreenInput());
+	}
+
+	@Override
+	protected AbstractScreen<Color> getNextAfterResize() {
+		return new OptionScreen(toScreenInput());
+	}
+
+	@Override
+	protected void postPanelBuildHook() {
+		super.postPanelBuildHook();
+
+		final HProperties prefs = getIPlatformDependent().getProperties();
+		final Language now = PlatformDependent.getPreferredLanguage(prefs);
+
+		int i = 0;
+		for (Language l : Language.values()) {
+			if (l == now) {
+				menu.focusIndex = i;
+				break;
+			}
+			i++;
+		}
+	}
+
+	@Override
+	protected boolean showCancelInTip() {
+		return true;
+	}
+}

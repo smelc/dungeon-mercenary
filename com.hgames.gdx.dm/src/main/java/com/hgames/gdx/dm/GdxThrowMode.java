@@ -1,0 +1,18 @@
+package com.hgames.gdx.dm;
+
+import com.badlogic.gdx.scenes.scene2d.Actor;
+
+/**
+ * Data kept while in 'throw' mode.
+ * 
+ * @author smelC
+ */
+public class GdxThrowMode {
+
+	public final Actor cancelMenu;
+
+	GdxThrowMode(Actor cancelMenu) {
+		this.cancelMenu = cancelMenu;
+	}
+
+}

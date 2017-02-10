@@ -1,0 +1,111 @@
+package com.hgames.gdx.dm.panel;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+
+import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.wall.Forge;
+import com.hgames.core.dm.item.IRunic;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemPresenter;
+import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.messages.IMessages;
+import com.hgames.gdx.dm.GDXGame;
+import com.hgames.gdx.dm.MenusManager;
+import com.hgames.lib.collection.multiset.EnumMultiset;
+
+import squidpony.ColoredStringList;
+import squidpony.panel.IColoredString;
+
+/**
+ * Panel that presents all runics of the inventory that can be transmuted.
+ * 
+ * @author smelC
+ * 
+ * @see ForgePanel The panel opening this panel
+ * @see TransmuteSecondPanel The panel that this panel opens
+ */
+public final class TransmuteFirstPanel extends StuffPanel {
+
+	protected final Forge forge;
+	protected final IAnimate player;
+	protected final List<RunicKind> transmutable;
+
+	public TransmuteFirstPanel(GDXGame game, IAnimate player, Forge forge,
+			EnumMultiset<RunicKind> transmutableRunics) {
+		super(game, null);
+		this.forge = forge;
+		this.player = player;
+		this.transmutable = new ArrayList<RunicKind>();
+
+		addUnbindable(Constants.RUNIC);
+
+		final IMessages messages = game.getGlobal().messages;
+		final ColoredStringList<Color> text = ColoredStringList.create();
+		final EnumSet<RunicKind> added = EnumSet.noneOf(RunicKind.class);
+		text.addText(messages.transmute() + ":");
+		final ItemPresenter<Color> ip = game.getItemPresenter();
+		for (RunicKind rk : transmutableRunics.keySet()) {
+			int level = transmutableRunics.count(rk);
+			if (level < 1)
+				continue;
+			final Item i = IRunic.Util.getReadOnlyLevel1(rk);
+			while (1 <= level) {
+				if (added.add(rk)) {
+					text.addTextOnNewLine(ip.present(i, 1));
+					transmutable.add(rk);
+				}
+				level--;
+			}
+		}
+
+		text.addTextOnNewLine(messages.cancel());
+		setButtons(text);
+	}
+
+	@Override
+	protected void cancel() {
+		final MenusManager mm = game.getMenusManager();
+		/* Close me, reopen parent */
+		mm.closeAnyMenu();
+		mm.openForgeMenu(player, forge);
+	}
+
+	@Override
+	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
+		return 1;
+	}
+
+	@Override
+	protected void selectedButton(int index) {
+		if (index == 0)
+			/* The header, should not happen */
+			return;
+
+		final int j = index - 1;
+		final int tsz = transmutable.size();
+		if (j < 0 || tsz < j) {
+			Global.log(Tags.MENUS, "Invalid item index in transmute menu: " + index, true);
+			return;
+		}
+
+		if (j == tsz) {
+			/* The last button: cancel */
+			cancel();
+			return;
+		}
+
+		final RunicKind toTransmute = transmutable.get(j);
+		final MenusManager mm = game.getMenusManager();
+		mm.closeAnyMenu();
+
+		final TransmuteSecondPanel tsp = new TransmuteSecondPanel(game, player, forge, toTransmute);
+
+		mm.openMenuAtMapTopWhat(tsp, true, true);
+	}
+}

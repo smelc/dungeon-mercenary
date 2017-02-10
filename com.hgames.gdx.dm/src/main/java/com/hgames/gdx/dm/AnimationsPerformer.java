@@ -1,0 +1,468 @@
+package com.hgames.gdx.dm;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Action;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.MustRunnable;
+import com.hgames.core.dm.SizeManager;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.animations.IAnimation;
+import com.hgames.core.dm.animations.IAnimationsPerformer;
+import com.hgames.core.dm.animations.IAnimation.AnimationKind;
+import com.hgames.core.dm.animations.statuspanel.StatusPanelAnimation;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.technique.IAOE;
+import com.hgames.core.dm.technique.IAOE.CoordNDouble;
+import com.hgames.gdx.dm.panel.StatusPanel;
+
+import squidpony.IColorCenter;
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.gdx.SquidPanel;
+import squidpony.squidmath.Coord;
+
+/**
+ * @author smelC
+ */
+public class AnimationsPerformer implements IAnimationsPerformer {
+
+	protected final GDXGame game;
+
+	protected final List<IAnimation> toPerform = new ArrayList<IAnimation>();
+
+	/**
+	 * Runnable related to animations that MUST be run, even if the Stage is
+	 * disposed or {@code this} is disposed etc.
+	 */
+	protected final List<MustRunnable> mustRun = new ArrayList<>();
+
+	/**
+	 * Actors in this list aren't animated by this class, but it keeps tracks of
+	 * them. These animations concern Actors other than {@link SquidPanel}.
+	 */
+	protected final List<Actor> gdxAnimations;
+
+	protected final List<MoveToAction> mapViewPortDependent;
+
+	protected static final float DEFAULT_DURATION = 0.5f;
+
+	public AnimationsPerformer(GDXGame game) {
+		this.game = game;
+		this.gdxAnimations = new ArrayList<Actor>();
+		this.mapViewPortDependent = new ArrayList<MoveToAction>();
+	}
+
+	public void addMustRun(MustRunnable mr) {
+		this.mustRun.add(mr);
+	}
+
+	@Override
+	public void enqueueAnimation(IAnimation animation) {
+		this.toPerform.add(animation);
+	}
+
+	@Override
+	public void enqueueAllAnimations(List<IAnimation> animations) {
+		this.toPerform.addAll(animations);
+	}
+
+	@Override
+	public void enqueueStatusPanelAnimation(StatusPanelAnimation animation) {
+		final StatusPanel statusPanel = this.game.statusPanel;
+		if (statusPanel == null)
+			/* Cannot do */
+			return;
+		statusPanel.addAnimation(animation);
+	}
+
+	@Override
+	public void perform() {
+		if (game.mapLightsPanel == null)
+			return;
+
+		final int sz = mustRun.size();
+		if (0 < sz) {
+			/* Try to clean up, to avoid this list growing during the session */
+			final Iterator<MustRunnable> it = mustRun.iterator();
+			while (it.hasNext()) {
+				if (it.next().ranAlready()) {
+					Global.infoLog(Tags.ANIMATIONS,
+							"Removing a " + getClass().getSimpleName() + " that ran already");
+					it.remove();
+				}
+			}
+		}
+
+		final int nbas = toPerform.size();
+
+		for (int i = 0; i < nbas; i++) {
+			final IAnimation todo = toPerform.get(i);
+			float delay = 0f;
+			if (todo.getAnimationKind() == AnimationKind.SEQUENCE) {
+				final IAnimation.Sequence sequence = (IAnimation.Sequence) todo;
+				final List<IAnimation> subs = sequence.getSubs();
+				final int nbs = subs.size();
+				for (int j = 0; j < nbs; j++) {
+					final IAnimation sub = subs.get(j);
+					final float duration = clampDuration(sub.getDuration());
+					perform(sub, delay, duration);
+					delay += duration;
+				}
+				final /* @Nullable */ Runnable post = sequence.getPost();
+				if (post != null)
+					game.mapBGPanel.addAction(Actions.delay(delay, Actions.run(post)));
+			} else {
+				final float duration = clampDuration(todo.getDuration());
+				perform(todo, delay, duration);
+			}
+		}
+
+		toPerform.clear();
+	}
+
+	public boolean isGdxAnimating() {
+		return !gdxAnimations.isEmpty();
+	}
+
+	/**
+	 * @param a
+	 * @param moveTo
+	 *            The action to remove when recalling, or null if none.
+	 * @return The recalling action.
+	 */
+	public Action addGdxAnimatedActor(final Actor a, final
+	/* @Nullable */ MoveToAction moveTo) {
+		gdxAnimations.add(a);
+		if (moveTo != null)
+			mapViewPortDependent.add(moveTo);
+		return Actions.run(new Runnable() {
+			@Override
+			public void run() {
+				gdxAnimations.remove(a);
+				if (moveTo != null)
+					mapViewPortDependent.remove(moveTo);
+			}
+		});
+	}
+
+	public void handleMapViewPortChange(int deltax, int deltay) {
+		if (deltax == 0 && deltay == 0)
+			return;
+		final int bound = mapViewPortDependent.size();
+		final SizeManager szm = game.getSizeManager();
+		final int pixelDeltaX = deltax * szm.cellPixelsWidth;
+		final int pixelDeltaY = deltay * szm.cellPixelsHeight;
+		for (int i = 0; i < bound; i++) {
+			final MoveToAction moveTo = mapViewPortDependent.get(i);
+			final float x = moveTo.getX();
+			final float y = moveTo.getY();
+			final float newx = x + pixelDeltaX;
+			final float newy = y + pixelDeltaY;
+			moveTo.setX(newx);
+			moveTo.setY(newy);
+		}
+	}
+
+	public void flushMustRunnable() {
+		final int bound = mustRun.size();
+		for (int i = 0; i < bound; i++) {
+			final MustRunnable r = mustRun.get(i);
+			if (!r.ranAlready()) {
+				Global.infoLog(Tags.INFOS, "Popping a must Runnable");
+				r.run();
+			}
+		}
+		mustRun.clear();
+	}
+
+	private void perform(IAnimation todo, float delay, float duration) {
+		if (todo == null) {
+			Global.errLog(Tags.ANIMATIONS,
+					"received a null " + IAnimation.class.getSimpleName() + " animation. Skipping it.");
+			return;
+		}
+
+		{
+			final Runnable post = todo.getPost();
+			if (post != null && post instanceof MustRunnable) {
+				Global.infoLog(Tags.INFOS, "Registering a must Runnable");
+				mustRun.add((MustRunnable) post);
+			}
+		}
+
+		Color tinter = null;
+
+		final HColorCenter<Color> cc = game.getColorCenter();
+		final Level<?> level = todo.getLevel();
+
+		Collection<CoordNDouble> application = null;
+		/* An optional Map to specify extra delay for tinting a cell */
+		Map<Coord, Float> customDelay = null;
+
+		final int viewPortWidth = game.mapLightsPanel.gridWidth();
+		final int viewPortHeight = game.mapLightsPanel.gridHeight();
+
+		switch (todo.getAnimationKind()) {
+		case BREATH: {
+			final IAnimation.Breath b = (IAnimation.Breath) todo;
+			final int approxNbCells = b.distance2Cells.size() * 2;
+			application = new ArrayList<CoordNDouble>(approxNbCells);
+			customDelay = new HashMap<>(approxNbCells);
+			for (Map.Entry<Integer, List<Coord>> entry : b.distance2Cells.entrySet()) {
+				final int distance = entry.getKey();
+				final List<Coord> cs = entry.getValue();
+				for (Coord c : cs) {
+					final float cdelay = distance * 0.15f;
+					customDelay.put(c, cdelay);
+					application.add(new CoordNDouble(c, 1.0));
+				}
+			}
+			tinter = cc.get(b.color);
+			break;
+		}
+		case BEAM:
+			final IAnimation.Beam f = (IAnimation.Beam) todo;
+			tinter = cc.get(f.tinter);
+			application = new IAOE.BeamAOE(f.start, f.end).effect();
+			if (f.filterPlayersFOV)
+				filterPlayersFOV(application);
+			/*
+			 * I made a tentative to move the monster's symbol when force
+			 * triggers. This is not satisfying, because if the symbol is slided
+			 * to a FOW-covered area, the FOW isn't shown. Plus there's an
+			 * offset in the destination (is SquidPanel missing borders here ?)
+			 * plus the monster at the destination receives the grass' color (if
+			 * any).
+			 */
+			break;
+		case NINE:
+			final IAnimation.Nine nine = (IAnimation.Nine) todo;
+			tinter = cc.get(nine.tinter);
+			application = nine.effect();
+			break;
+		case NOP:
+			application = Collections.emptyList();
+			break;
+		case SEQUENCE:
+			System.err.println("AnimationsPerformer: This case should have been handled in the caller");
+			return;
+		case SLIDE: {
+			final IAnimation.Slide slide = (IAnimation.Slide) todo;
+			final Color color = cc.get(slide.color);
+			final float clampedDuration = clampDuration(slide.getDuration());
+			final char sym = slide.sym;
+			if (slide.createLight) {
+				game.addProjectileAnimation(delay, slide.start, sym, slide.end, color, clampedDuration, true,
+						todo.getPost(), slide.affector);
+			} else {
+				final Coord vpStart = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.start));
+				final Coord vpEnd = vpClamp(game.extras.absoluteToSquidMapViewPort(slide.end));
+				game.mapFGPanel.slide(vpStart.x, vpStart.y, String.valueOf(sym), color, vpEnd.x, vpEnd.y,
+						clampedDuration, todo.getPost());
+			}
+			return;
+		}
+		case TINT: {
+			final IAnimation.Tint t = (IAnimation.Tint) todo;
+			application = new IAOE.ExplosionAOE(t.target, Direction.NONE, 1).effect();
+			tinter = cc.get(t.tint);
+			break;
+		}
+		}
+
+		if (application == null)
+			/* Can't do */
+			/*
+			 * Do not leave on application.isEmpty(), as it is used by the NOP
+			 * animation
+			 */
+			return;
+
+		final Boolean fw = todo.filterWalls();
+		if (fw == null || fw)
+			handleWalls(level, application, fw != null);
+
+		/* Because we mute it below */
+		tinter = tinter == null ? null : tinter.cpy();
+
+		final Map<CoordNDouble, CoordNDouble> absolute2Relative = toViewPort(application, viewPortWidth,
+				viewPortHeight);
+
+		CoordNDouble lastToTerminate = null;
+
+		final Runnable post = todo.getPost();
+
+		if (post != null) {
+			float max = 0;
+			for (CoordNDouble abs : application) {
+				assert abs != null;
+				final CoordNDouble cnd = absolute2Relative.get(abs);
+				if (cnd == null)
+					continue;
+				final float extraDelay;
+				if (customDelay == null)
+					extraDelay = 0f;
+				else
+					/*
+					 * Using 'abs' here, because 'customDelay' is in terms of
+					 * 'applications' *keys*
+					 */
+					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c) : 0f;
+				final float endingTime = delay + extraDelay + duration;
+				if (max < endingTime) {
+					max = endingTime;
+					lastToTerminate = abs;
+				}
+			}
+		}
+
+		if (application.isEmpty()) {
+			/* Happens for IAnimation.Nop */
+			if (post != null)
+				game.mapBGPanel
+						.addAction(Actions.sequence(Actions.delay(delay + duration), Actions.run(post)));
+		} else {
+			for (CoordNDouble abs : application) {
+				assert abs != null;
+				final CoordNDouble cnd = absolute2Relative.get(abs);
+				if (cnd == null)
+					continue;
+				final int x = cnd.c.x;
+				assert 0 <= x && x < viewPortWidth;
+				final int y = cnd.c.y;
+				assert 0 <= y && y < viewPortHeight;
+				final float extraDelay;
+				if (customDelay == null)
+					extraDelay = 0f;
+				else
+					/*
+					 * Using 'abs' here, because 'customDelay' is in terms of
+					 * 'applications' *keys*
+					 */
+					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c) : 0f;
+				put(x, y, tinter, abs.d, delay + extraDelay, duration, lastToTerminate == abs ? post : null);
+			}
+		}
+	}
+
+	private void put(int x, int y, Color tinter, double strength, float delay, float duration,
+			/* @Nullable */ Runnable post) {
+		if (post == null)
+			game.mapBGPanel.tint(delay, x, y, tinter, duration);
+		else
+			game.mapBGPanel.tint(delay, x, y, tinter, duration, post);
+	}
+
+	/**
+	 * @param application
+	 *            A mutable collection.
+	 * @param filterOrKeepOnly
+	 *            If true, filter walls out; if false keep only walls.
+	 */
+	private void handleWalls(Level<?> level, Collection<CoordNDouble> application, boolean filterOrKeepOnly) {
+		if (level == null)
+			return;
+		final IMapCell[][] map = level.grid.map;
+		final Iterator<CoordNDouble> it = application.iterator();
+		while (it.hasNext()) {
+			final CoordNDouble cnd = it.next();
+			if (!level.grid.isInGrid(cnd.c))
+				continue;
+			final IMapCell mc = map[cnd.c.x][cnd.c.y];
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case FLOOR:
+				if (!filterOrKeepOnly)
+					it.remove();
+				continue;
+			case WALL:
+				if (filterOrKeepOnly)
+					it.remove();
+				continue;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+	}
+
+	private void filterPlayersFOV(Collection<CoordNDouble> application) {
+		final Level<?> level = game.getCurrentLevel();
+		if (level == null)
+			/* Cannot do */
+			return;
+		final Iterator<CoordNDouble> it = application.iterator();
+		while (it.hasNext()) {
+			final CoordNDouble cnd = it.next();
+			final Boolean b = level.visibleByPlayersFOV(cnd.c);
+			if (b != null && !b)
+				it.remove();
+		}
+	}
+
+	/**
+	 * @param viewPortHeight
+	 * @param viewPortWidth
+	 * @return {@code application} translated into the game's actual viewport.
+	 *         May be smaller than {@code application}.
+	 */
+	private Map<CoordNDouble, CoordNDouble> toViewPort(Collection<? extends CoordNDouble> application,
+			int viewPortWidth, int viewPortHeight) {
+		final Map<CoordNDouble, CoordNDouble> result = new HashMap<CoordNDouble, CoordNDouble>(
+				application.size());
+
+		for (CoordNDouble entry : application) {
+			final Coord relative = game.extras.absoluteToSquidMapViewPort(entry.c);
+			if (relative == null)
+				/* Unavailable */
+				continue;
+			if (relative.x < 0 || relative.y < 0)
+				/* Not visible */
+				continue;
+			if (viewPortWidth <= relative.x || viewPortHeight <= relative.y)
+				/* Not visible */
+				continue;
+			result.put(entry, new CoordNDouble(relative, entry.d));
+		}
+
+		return result;
+	}
+
+	@SuppressWarnings("unused")
+	private void resetLightsPanel() {
+		final int w = game.mapLightsPanel.gridWidth();
+		final int h = game.mapLightsPanel.gridHeight();
+
+		final IColorCenter<Color> cc = game.getColorCenter();
+
+		for (int x = 0; x < w; x++) {
+			for (int y = 0; y < h; y++)
+				game.mapLightsPanel.put(x, y, cc.getTransparent());
+		}
+	}
+
+	private float clampDuration(float duration) {
+		return duration <= 0f ? DEFAULT_DURATION : duration;
+	}
+
+	/**
+	 * @param c
+	 * @return Clamp {@code c} w.r.t. to the viewport.
+	 */
+	private Coord vpClamp(Coord c) {
+		final int clampedx = c.x < 0 ? 0 : Math.min(c.x, game.mapLightsPanel.gridWidth());
+		final int clampedy = c.y < 0 ? 0 : Math.min(c.y, game.mapLightsPanel.gridHeight());
+		return Coord.get(clampedx, clampedy);
+	}
+}

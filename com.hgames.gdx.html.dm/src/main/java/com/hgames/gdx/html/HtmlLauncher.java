@@ -23,8 +23,8 @@ import com.hgames.core.dm.highscores.HighScore;
 import com.hgames.core.dm.highscores.HighScores;
 import com.hgames.core.dm.persistent.HProperties;
 import com.hgames.core.dm.persistent.Save;
-import com.hgames.gdx.GdxApplicationAdapter;
-import com.hgames.gdx.PlatformDependent;
+import com.hgames.gdx.dm.GdxApplicationAdapter;
+import com.hgames.gdx.dm.PlatformDependent;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.GwtGdxGameJolt;
 

@@ -1,0 +1,197 @@
+package com.hgames.gdx.dm.screen;
+
+import java.util.EnumSet;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.achievements.Achievement;
+import com.hgames.core.dm.achievements.Achievement.AchievementDifficulty;
+import com.hgames.gdx.dm.HAssetManager;
+
+import squidpony.IColorCenter;
+import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
+import squidpony.squidgrid.gui.gdx.UIUtil;
+import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
+
+/**
+ * @author smelC
+ */
+public class AchievementsScreen extends ScrollPaneScreen<Color, VerticalGroup> {
+
+	protected final EnumSet<Achievement> achieveds;
+
+	public AchievementsScreen(AbstractScreen.ScreenInput<Color> si, EnumSet<Achievement> achieveds) {
+		super(si);
+		this.achieveds = achieveds;
+	}
+
+	@Override
+	protected VerticalGroup getMaster() {
+		return new VerticalGroup();
+	}
+
+	@Override
+	protected void init(VerticalGroup all) {
+		final BitmapFont titleFont = HighScoresScreen.getTitleFont(this);
+		final BitmapFont subtitleFont = getSubTitleFont(this);
+		final BitmapFont textFont = HighScoresScreen.getTextFont(this);
+
+		final Color black = colorCenter.getBlack();
+		final Color grey = colorCenter.get(50, 50, 50);
+		final Color white = colorCenter.getWhite();
+
+		final ShapeRenderer sr = new ShapeRenderer();
+
+		// final float scrollbarWidth =
+		// ConcreteTextPanel.getScrollbarSize(scrollPane, false, true);
+
+		final float borderSize = HighScoresScreen.getBorderSize(this);
+		all.padTop(borderSize);
+		all.space((borderSize * 2) + 4);
+		all.padBottom(borderSize);
+
+		final float externalWidth = HighScoresScreen.getExternalWidth(this, borderSize);
+		final float textDescent = textFont.getDescent();
+
+		final EnumSet<AchievementDifficulty> seens = EnumSet.noneOf(AchievementDifficulty.class);
+
+		for (final Achievement a : Achievement.byDifficulty()) {
+			final AchievementDifficulty difficulty = a.getDifficulty();
+			final boolean added = seens.add(difficulty);
+			final Color titleColor = toColor(colorCenter, difficulty);
+			if (added) {
+				final EnumSet<Achievement> ofThisDifficulty = Achievement.ofDifficulty(difficulty);
+				final int total = ofThisDifficulty.size();
+				ofThisDifficulty.retainAll(achieveds);
+				final int obtained = ofThisDifficulty.size();
+				/* The first achievement with this difficulty, put header */
+				final Label diffTitle = new Label(
+						global.messages.achievements(difficulty) + " (" + obtained + "/" + total + ")",
+						new Label.LabelStyle(titleFont, titleColor));
+				all.addActor(diffTitle);
+
+			}
+			final VerticalGroup singleAchievement = new VerticalGroup() {
+
+				@Override
+				public void draw(Batch batch, float parentAlpha) {
+					super.draw(batch, parentAlpha);
+
+					final float x = getX();
+					final float y = getY();
+					final float topy = y + getHeight() - borderSize;
+
+					batch.end();
+					final Matrix4 m = batch.getTransformMatrix();
+					sr.setTransformMatrix(m);
+					sr.begin(ShapeType.Filled);
+					sr.setColor(black);
+					sr.rect(x, y - borderSize + textDescent, externalWidth, 1);
+					sr.rect(x, topy, externalWidth, 1);
+					sr.end();
+					batch.begin();
+				}
+			};
+			final boolean achieved = achieveds.contains(a);
+			final Label title = new Label(global.messages.achievementBrief(a),
+					new Label.LabelStyle(subtitleFont, achieved ? titleColor : grey));
+			title.setWidth(externalWidth - (borderSize * 2));
+			singleAchievement.addActor(title);
+			final boolean disclosed = achieved || !a.secret();
+			final Actor descActor = new Label(
+					disclosed ? global.messages.achievementDescription(a)
+							: global.messages.lockedAchievement(),
+					new Label.LabelStyle(textFont, achieved ? white : grey));
+			descActor.setWidth(externalWidth - (borderSize * 2));
+			singleAchievement.addActor(descActor);
+
+			singleAchievement.left();
+			singleAchievement.setWidth(externalWidth);
+			all.addActor(singleAchievement);
+		}
+
+		all.left();
+	}
+
+	@Override
+	protected InputListener getInputListener() {
+		return new InputListener() {
+
+			private boolean first = true;
+
+			@Override
+			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				/* Wanna receive touchUp */
+				return true;
+			}
+
+			@Override
+			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+				dispose();
+			}
+
+			@Override
+			public boolean keyDown(InputEvent event, int keycode) {
+				/* Wanna receive keyUp */
+				return true;
+			}
+
+			@Override
+			public boolean keyUp(InputEvent event, int keycode) {
+				if (first) {
+					first = false;
+					return false;
+				}
+				final YMoveKind d = UIUtil.YMoveKind.of(keycode, true);
+				if (d != null)
+					/* Handled by ScrollPaneInputListener */
+					return false;
+				else {
+					dispose();
+					return true;
+				}
+			}
+		};
+	}
+
+	@Override
+	protected AbstractScreen<Color> getNext0() {
+		return new StartupScreen(toScreenInput());
+	}
+
+	@Override
+	protected AbstractScreen<Color> getNextAfterResize() {
+		return new AchievementsScreen(toScreenInput(), achieveds);
+	}
+
+	static Color toColor(IColorCenter<Color> colorCenter, AchievementDifficulty diff) {
+		switch (diff) {
+		case BRONZE:
+			return colorCenter.get(177, 108, 65);
+		case SILVER:
+			return colorCenter.get(179, 179, 179);
+		case GOLD:
+			return colorCenter.get(255, 191, 0);
+		case PLATINUM:
+			return colorCenter.get(215, 215, 215);
+		}
+		throw Utils.newUnmatchedISE(diff);
+	}
+
+	static BitmapFont getSubTitleFont(AbstractScreen<?> caller) {
+		final HAssetManager ham = caller.getAssetManager();
+		final ScreenSizeManager szm = caller.getScreenSizeManager();
+		return ham.getSerifFont((szm.cellWidth * 4) / 3, false);
+	}
+
+}

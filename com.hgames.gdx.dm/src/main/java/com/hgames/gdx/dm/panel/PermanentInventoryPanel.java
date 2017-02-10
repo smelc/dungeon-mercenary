@@ -1,0 +1,993 @@
+package com.hgames.gdx.dm.panel;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Set;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.BitmapFont.BitmapFontData;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Action;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.Pool;
+import com.badlogic.gdx.utils.Pool.Poolable;
+import com.badlogic.gdx.utils.Pools;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.SizeManager;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.attack.ISpell;
+import com.hgames.core.dm.attack.ISpell.SpellKind;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.Bomb;
+import com.hgames.core.dm.item.Bombs;
+import com.hgames.core.dm.item.IArmor;
+import com.hgames.core.dm.item.IRunic;
+import com.hgames.core.dm.item.IWeapon;
+import com.hgames.core.dm.item.Inventory;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.item.Potion;
+import com.hgames.core.dm.item.Potions;
+import com.hgames.core.dm.item.Shield;
+import com.hgames.core.dm.item.Bomb.BombKind;
+import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.Item.ItemKind;
+import com.hgames.core.dm.item.Potion.PotionKind;
+import com.hgames.core.dm.ui.ToggableMenu;
+import com.hgames.gdx.dm.GDXGame;
+import com.hgames.gdx.dm.MenusManager;
+import com.hgames.lib.collection.multiset.EnumMultiset;
+
+import squidpony.panel.IColoredString;
+import squidpony.panel.IMarkup;
+import squidpony.squidgrid.gui.gdx.GDXMarkup;
+import squidpony.squidgrid.gui.gdx.UIUtil;
+import squidpony.squidmath.Coord;
+
+/**
+ * @author smelC
+ */
+@SuppressWarnings("unused")
+public class PermanentInventoryPanel extends Actor {
+
+	protected final GDXGame game;
+
+	/** The width of this panel, in terms of cells */
+	protected final int cellsWidth;
+
+	/** The width of this panel, in pixel */
+	protected final int pixelsWidth;
+
+	/** The height of this panel, in terms of cells */
+	protected final int cellsHeight;
+
+	/** The height of this panel, in pixel */
+	protected final int pixelsHeight;
+
+	/** The animate to which the {@link Inventory} shown belongs */
+	protected final IAnimate element;
+
+	/** The font with which to draw items */
+	public final BitmapFont font;
+
+	/** An item thats book a cell, but isnt't displayed */
+	/*
+	 * We only support one phantom at a time. It would be too complex otherwise.
+	 */
+	private /* @Nullable */ Item phantom;
+
+	private /* @Nullable */EnumMap<RunicKind, Integer> runicsPopup;
+
+	/**
+	 * The phantom's position, computed during
+	 * {@link #draw(Batch, float, boolean)}. It is in terms of
+	 * {@code columns[x][y]}.
+	 */
+	private /* @Nullable */ Coord phantomPosition;
+
+	private final boolean showTitle;
+
+	private final Pool<ToDraw> pool = new Pool<ToDraw>() {
+		@Override
+		protected ToDraw newObject() {
+			return new ToDraw(null, null);
+		}
+	};
+
+	/**
+	 * The columns that are displayed. This list has a fixed size of
+	 * {@link #cellsWidth}, but the size of inner lists can vary.
+	 */
+	private final List<List<ToDraw>> columns;
+
+	private final /* Nullable */ Color equippedColor;
+
+	private static final IMarkup<Color> MARKUP = new GDXMarkup();
+
+	/**
+	 * @param game
+	 * @param element
+	 *            The element whose inventory should be displayed.
+	 */
+	public PermanentInventoryPanel(GDXGame game, IAnimate element) {
+		this.game = game;
+
+		final SizeManager szm = game.getSizeManager();
+
+		this.cellsWidth = szm.inventoryHorizontalCells;
+		this.pixelsWidth = szm.inventoryPixelsWidth;
+
+		this.cellsHeight = szm.inventoryVerticalCells;
+		this.pixelsHeight = szm.inventoryPixelsHeight;
+
+		setSize(pixelsWidth, pixelsHeight);
+
+		this.font = game.getPanelBuilder().serifFontForCellSize(szm.cellPixelsWidth);
+
+		this.element = element;
+		this.equippedColor = null;
+
+		this.showTitle = 1 < this.cellsHeight;
+		this.columns = new ArrayList<List<ToDraw>>(cellsWidth);
+		for (int i = 0; i < cellsWidth; i++)
+			this.columns.add(new ArrayList<ToDraw>());
+
+		game.getMenusManager().rootPanelIsTemporaryInventory = false;
+
+		font.getData().markupEnabled |= true;
+
+		addListener(new ClickListener() {
+			@Override
+			public void clicked(InputEvent event, float x, float y) {
+				final SizeManager szm = PermanentInventoryPanel.this.game.getSizeManager();
+				final int column = MathUtils.floor(x / szm.cellPixelsWidth);
+				if (columns.size() <= column) {
+					Global.log(Tags.INVENTORY, "Seeing a too large column index: " + column, true);
+					return;
+				}
+				int itemIndex = (cellsHeight - (MathUtils.floor(y / szm.cellPixelsHeight))) - 1;
+				if (itemIndex < 0) {
+					if (Global.DEBUG)
+						Global.log(Tags.INVENTORY, "Seeing a negative item index: " + itemIndex, true);
+					return;
+				}
+				if (showTitle) {
+					if (itemIndex == 0) {
+						/* The title has been selected: toggle the inventory */
+						final MenusManager mm = PermanentInventoryPanel.this.game.getMenusManager();
+						mm.toggleMenu(ToggableMenu.INVENTORY);
+						return;
+					}
+					itemIndex--;
+				}
+
+				if (Global.DEBUG)
+					Global.log(Tags.INVENTORY, "Coordinate in inventory: " + column + "," + itemIndex, false);
+
+				PermanentInventoryPanel.this.clicked(column, itemIndex);
+			}
+		});
+	}
+
+	@Override
+	public void draw(Batch batch, float parentAlpha) {
+		draw(batch, parentAlpha, false);
+
+		doRunicsPopup();
+	}
+
+	/**
+	 * @param item
+	 * @return The position of {@code item}, w.r.t. to {@code this}'s position.
+	 */
+	public /* @Nullable */ Vector2 getGdxPosition(Item item) {
+		final int xbound = columns.size();
+		for (int x = 0; x < xbound; x++) {
+			final List<ToDraw> column = columns.get(x);
+			final int ybound = column.size();
+			for (int y = 0; y < ybound; y++) {
+				final ToDraw td = column.get(y);
+				/* Equality should work (see caller to Game#flyFromInventory) */
+				if (td.itemMatches(item)) {
+					final SizeManager szm = game.getSizeManager();
+					final float resx = x * szm.cellPixelsWidth;
+					float resy = getHeight();
+					if (showsTitle())
+						resy -= szm.cellPixelsHeight;
+					resy -= (szm.cellPixelsHeight * y);
+					return new Vector2(resx, resy);
+				}
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * @param batch
+	 *            Can be null if {@code dry} holds.
+	 */
+	private void draw(/* @Nullable */ Batch batch, float parentAlpha, boolean dry) {
+		if (cellsWidth == 0)
+			return;
+
+		final Item psave = phantom;
+
+		if (showTitle && !dry) {
+			/* Display title */
+			final GlyphLayout glyph = Pools.obtain(GlyphLayout.class);
+			final String title = showTitleBinding(game.getGlobal().messages.inventory());
+			UIUtil.drawPossiblyElipsedText(batch, font, title, game.getColorCenter().getWhite(), Align.center,
+					pixelsWidth, getX(), getY() + pixelsHeight);
+		}
+
+		clearColumns();
+
+		int y = 0;
+
+		if (cellsWidth == 1) {
+			/* Display everything on one column */
+			addEquippedToColumn(y);
+			addToColumn(y, ItemKind.WEAPON);
+			addToColumn(y, ItemKind.ARMOR);
+			addToColumn(y, ItemKind.SHIELD);
+			addToColumn(y, ItemKind.RUNIC);
+			addToColumn(y, ItemKind.POTION);
+			addToColumn(y, ItemKind.BOMB);
+		} else if (cellsWidth == 2) {
+			/*
+			 * column #1: equipped stuff, then weapons, then armors, then shield
+			 */
+			/* column #2: runics, potions, bombs */
+			addEquippedToColumn(y);
+			addToColumn(y, ItemKind.WEAPON);
+			addToColumn(y, ItemKind.ARMOR);
+			addToColumn(y, ItemKind.SHIELD);
+			y++;
+			addToColumn(y, ItemKind.RUNIC);
+			addToColumn(y, ItemKind.POTION);
+			addToColumn(y, ItemKind.BOMB);
+		} else if (cellsWidth == 3) {
+			/* column #1: equipped stuff, then weapons */
+			/* column #2: armors, then shield */
+			/* column #3: runics, potions, bombs */
+			addEquippedToColumn(y);
+			addToColumn(y, ItemKind.WEAPON);
+			y++;
+			addToColumn(y, ItemKind.ARMOR);
+			addToColumn(y, ItemKind.SHIELD);
+			y++;
+			addToColumn(y, ItemKind.RUNIC);
+			addToColumn(y, ItemKind.POTION);
+			addToColumn(y, ItemKind.BOMB);
+		} else if (cellsWidth == 4) {
+			/* column #1: equipped stuff, then weapons */
+			/* column #2: armors, then shield */
+			/* column #3: runics, potions */
+			/* column #4: bombs */
+			addEquippedToColumn(y);
+			addToColumn(y, ItemKind.WEAPON);
+			y++;
+			addToColumn(y, ItemKind.ARMOR);
+			addToColumn(y, ItemKind.SHIELD);
+			y++;
+			addToColumn(y, ItemKind.RUNIC);
+			addToColumn(y, ItemKind.POTION);
+			y++;
+			addToColumn(y, ItemKind.BOMB);
+		} else {
+			/* column #1: equipped stuff, then weapons */
+			/* column #2: armors, then shield */
+			/* column #3: runics */
+			/* column #4: potions */
+			/* column #5: bombs */
+			addEquippedToColumn(0);
+			addToColumn(y, ItemKind.WEAPON);
+			y++;
+			addToColumn(y, ItemKind.ARMOR);
+			addToColumn(y, ItemKind.SHIELD);
+			y++;
+			addToColumn(y, ItemKind.RUNIC);
+			y++;
+			addToColumn(y, ItemKind.POTION);
+			y++;
+			addToColumn(y, ItemKind.BOMB);
+		}
+
+		for (int i = 0; i < y + 1; i++)
+			pdraw(batch, i, dry);
+
+		if (!dry)
+			drawSpells(batch);
+
+		/*
+		 * It is important not to free #columns now, because it is used by
+		 * listeners to know the panel's state.
+		 */
+
+		phantom = psave;
+	}
+
+	private void drawSpells(Batch batch) {
+		final ISpell[] spells = element.getInventory().getSpells();
+		final int nbs = getNbSpells();
+		if (nbs == 0)
+			/* Nothing to do */
+			return;
+		assert spells != null;
+		final int maxSpellsShown = getMaxSpellsShown();
+		int nbSpellsShown = Math.min(nbs, maxSpellsShown);
+		final boolean lastIsDot = maxSpellsShown < nbs;
+
+		final SizeManager szm = game.getSizeManager();
+		float y = getY() + nbSpellsShown * szm.cellPixelsHeight;
+		int si = 0;
+		int j = 0;
+		while (j < nbSpellsShown) {
+			ISpell spell = null;
+			/* Find spell to draw */
+			for (int i = si; i < spells.length; i++) {
+				spell = spells[i];
+				if (spell != null && !spell.isBlank()) {
+					/* For next time */
+					si = i + 1;
+					break;
+				}
+			}
+			if (spell == null || spell.isBlank()) {
+				assert false;
+				si++;
+				j++;
+				continue;
+			}
+			if (lastIsDot && j == maxSpellsShown - 1)
+				/* The last one */
+				font.draw(batch, "…", getX(), y);
+			else
+				drawSpell(batch, y, spell, j);
+			y -= szm.cellPixelsHeight;
+			j++;
+		}
+	}
+
+	private IColoredString<Color> buf;
+
+	private void drawSpell(Batch batch, float y, ISpell spell, int spellIdx) {
+		assert !spell.isBlank();
+		final SpellKind sk = spell.getSpellKind();
+		assert sk != null;
+		final Color color;
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		final String name = game.getGlobal().messages.presentSpellKind(sk);
+		if (buf == null)
+			buf = IColoredString.Impl.create();
+		else
+			buf.clear();
+		if (spell.isReady()) {
+			color = hcc.getWhite();
+			/* Show shortcut */
+			buf.append(String.valueOf(spellIdx), hcc.getShortcutColor());
+			buf.append(" " + name, null);
+		} else {
+			/* Show cooldown time */
+			final String spellIdxString = String.valueOf(spellIdx);
+			final String toShow = spellIdxString + " " + name;
+			appendCooldowningSpell(hcc, buf, spell, toShow);
+			color = hcc.getDisabledButtonColor();
+		}
+		assert buf != null;
+		final String text = buf.presentWithMarkup(MARKUP);
+		UIUtil.drawPossiblyElipsedText(batch, font, text, color, Align.left, getWidth(), getX(), y);
+	}
+
+	public static void appendCooldowningSpell(HColorCenter<Color> hcc, IColoredString<Color> acc,
+			ISpell spell, String toShow) {
+		final int availableChars = toShow.length();
+		final int cooldown = spell.getActualCooldown();
+		final int formalCooldown = spell.getFormalCooldown();
+		final float ratio = ((float) cooldown) / ((float) formalCooldown);
+		assert ratio <= 1;
+		final int greyChars = MathUtils.floor(availableChars * ratio);
+		final Color grey = hcc.getDisabledButtonColor();
+		acc.append(toShow.charAt(0), grey);
+		final int whiteBound = greyChars + (greyChars < availableChars - 1 ? 1 : 0);
+		acc.append(toShow.substring(1, whiteBound), grey);
+		final int tsl = toShow.length();
+		if (whiteBound < tsl)
+			/* Show rest in white */
+			acc.append(toShow.substring(whiteBound, tsl), hcc.getWhite());
+	}
+
+	/**
+	 * @param item
+	 * @return The phantom's position, in terms of {@code columns[x][y]}; if
+	 *         found.
+	 */
+	public /* @Nullable */ Coord setPhantom(Item item) {
+		phantom = item;
+		if (item == null)
+			return null;
+		draw(null, 1, true);
+		return phantomPosition;
+	}
+
+	public void removePhantom() {
+		phantom = null;
+	}
+
+	public void addRunicPopDown(RunicKind rk) {
+		final EnumMap<RunicKind, Integer> map = new EnumMap<RunicKind, Integer>(RunicKind.class);
+		map.put(rk, -1);
+		doRunicsPopup0(map);
+	}
+
+	public void queueRunicPopupAnimation(EnumMap<RunicKind, Integer> map) {
+		this.runicsPopup = map;
+	}
+
+	public boolean isActing() {
+		final Array<Action> actions = getActions();
+		return actions != null && 0 < actions.size;
+	}
+
+	public boolean showsTitle() {
+		return showTitle;
+	}
+
+	public void invalidateColoredText() {
+		typesetTitle = null;
+	}
+
+	/**
+	 * Callback done when {@code columns[x][y]} has been selected.
+	 */
+	protected void clicked(int x, int y) {
+		assert x < columns.size();
+		final List<ToDraw> column = columns.get(x);
+		if (column.size() <= y)
+			/* Nothing there */
+			return;
+		final ToDraw selected = column.get(y);
+		if (selected == null)
+			return;
+		if (selected.item == null) {
+			Global.log(Tags.INVENTORY, "Seeing a badly formed " + ToDraw.class.getSimpleName() + " instance: "
+					+ selected + ", skipping it.", true);
+		}
+		if (Global.DEBUG)
+			Global.log(Tags.INVENTORY, "Selected: " + selected.toString(), false);
+
+		final MenusManager mm = game.getMenusManager();
+		mm.closeAnyMenu();
+
+		mm.openItemActionPanel(game.getPlayers(false).get(0), selected.item, true);
+	}
+
+	/**
+	 * This method doesn't add equipped items.
+	 * 
+	 * @return Whether the column can still accept something.
+	 */
+	private boolean addToColumn(int idx, ItemKind kind) {
+		final Inventory inventory = element.getInventory();
+		switch (kind) {
+		case ARMOR: {
+			final IArmor[] armors = inventory.getArmors();
+			final IArmor worn = inventory.getWornArmor();
+			for (int i = 0; i < armors.length; i++) {
+				final IArmor a = armors[i];
+				if (a == null)
+					continue;
+				if (armors[i] != worn) {
+					if (!addToColumn(idx, a, false))
+						return false;
+				}
+			}
+			return true;
+		}
+		case BOMB: {
+			final EnumMultiset<BombKind> bombs = inventory.getBombs();
+			if (bombs == null)
+				return true;
+			for (BombKind k : BombKind.values()) {
+				final int nb = bombs.count(k);
+				if (nb <= 0)
+					continue;
+				for (int i = 0; i < nb; i++) {
+					/* Must match ToDraw::itemMatches */
+					if (!addToColumn(idx, Bombs.getReadOnly(k), false))
+						return false;
+				}
+			}
+			return true;
+		}
+		case POTION: {
+			final EnumMultiset<PotionKind> potions = inventory.getPotions();
+			if (potions == null)
+				return true;
+			/* Can iterate on the EnumMap, it has a constant key ordering */
+			for (PotionKind k : PotionKind.values()) {
+				final int nb = potions.count(k);
+				if (nb <= 0)
+					continue;
+				for (int i = 0; i < nb; i++) {
+					/* Must match ToDraw::itemMatches */
+					if (!addToColumn(idx, Potions.getReadOnly(k), false))
+						return false;
+				}
+			}
+			return true;
+		}
+		case RUNIC: {
+			final EnumMultiset<RunicKind> runics = inventory.getRunics();
+			if (runics == null)
+				return true;
+			for (RunicKind k : RunicKind.values()) {
+				final int nb = runics.count(k);
+				if (nb <= 0)
+					continue;
+				for (int i = 0; i < nb; i++) {
+					/* Must match ToDraw::itemMatches */
+					if (!addToColumn(idx, IRunic.Util.getReadOnlyLevel1(k), false))
+						return false;
+				}
+			}
+			return true;
+		}
+		case SHIELD: {
+			final Shield[] shields = inventory.getShields();
+			final ItemWithRunics firstHand = inventory.getSecondHand();
+			for (int i = 0; i < shields.length; i++) {
+				final Shield s = shields[i];
+				if (s == null)
+					continue;
+				if (shields[i] != firstHand) {
+					if (!addToColumn(idx, s, false))
+						return false;
+				}
+			}
+			return true;
+		}
+		case SPELL: {
+			// FIXME CH
+			return true;
+		}
+		case WEAPON: {
+			final IWeapon[] weapons = inventory.getWeapons();
+			final ItemWithRunics firstHand = inventory.getFirstHand();
+			final ItemWithRunics secondHand = inventory.getSecondHand();
+			for (int i = 0; i < weapons.length; i++) {
+				final IWeapon w = weapons[i];
+				if (w == null)
+					continue;
+				if (weapons[i] != firstHand && weapons[i] != secondHand) {
+					if (!addToColumn(idx, w, false))
+						return false;
+				}
+			}
+			return true;
+		}
+		}
+		throw Utils.newUnmatchedISE(kind);
+	}
+
+	/**
+	 * @return Whether the column can still accept something, if something was
+	 *         put.
+	 */
+	private boolean addEquippedToColumn(int idx) {
+		final Inventory inventory = element.getInventory();
+		if (!addToColumn(idx, inventory.getFirstHand(), true))
+			return false;
+		if (!addToColumn(idx, inventory.getSecondHand(), true))
+			return false;
+		if (!addToColumn(idx, inventory.getWornArmor(), true))
+			return false;
+		return true;
+	}
+
+	/**
+	 * @param i
+	 * @param equipped
+	 *            Whether {@code i} is equipped.
+	 * @return Whether the column can still accept something, if something was
+	 *         put.
+	 */
+	private boolean addToColumn(int idx, /* @Nullable */ Item i, boolean equipped) {
+		if (i == null)
+			return true;
+		else {
+			final ToDraw td = pool.obtain();
+			td.item = i;
+			td.equipped = equipped;
+			final List<ToDraw> column = columns.get(idx);
+			column.add(td);
+			return column.size() < getColumnHeight(false);
+		}
+	}
+
+	private void clearColumns() {
+		final int xbound = columns.size();
+		for (int x = 0; x < xbound; x++) {
+			final List<ToDraw> inner = columns.get(x);
+			final int ybound = inner.size();
+			for (int y = 0; y < ybound; y++) {
+				final ToDraw td = inner.get(y);
+				if (td != null) {
+					pool.free(td);
+				}
+			}
+			inner.clear();
+		}
+	}
+
+	/**
+	 * Display the content of {@code columns[index]}.
+	 * 
+	 * @param batch
+	 *            Can be null if {@code dry} holds.
+	 * @param index
+	 *            The column index.
+	 */
+	/* This name, to avoid overloading with the public draw */
+	private void pdraw(Batch batch, int index, boolean dry) {
+		final List<ToDraw> column = columns.get(index);
+		final int nbi = column.size();
+		final SizeManager szm = game.getSizeManager();
+		float y = getY() + (pixelsHeight - szm.cellPixelsHeight);
+		final float x = getX() + (index * szm.cellPixelsWidth);
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		for (int i = 0; i < nbi; i++) {
+			final ToDraw toDraw = column.get(i);
+			if (toDraw == null) {
+				Global.log(Tags.INVENTORY, "Seeing a null " + ToDraw.class.getSimpleName() + " instance: "
+						+ toDraw + ", skipping it.", true);
+				continue;
+			}
+			if (toDraw.item == null || toDraw.equipped == null) {
+				Global.log(Tags.INVENTORY,
+						"Seeing a badly formed " + ToDraw.class.getSimpleName() + " instance, skipping it.",
+						true);
+				continue;
+			}
+			if (isPhantom(toDraw.item)) {
+				/* Will be restored by caller before returning from draw */
+				phantom = null;
+				phantomPosition = Coord.get(index, i);
+			} else {
+				if (!dry) {
+					final Color color = toDraw.equipped && equippedColor != null ? equippedColor
+							: hcc.getFGColor(toDraw.item);
+					final String string = colorize(String.valueOf(toDraw.item.toDraw()), color);
+					font.draw(batch, string, x, y);
+				}
+			}
+			y -= szm.cellPixelsHeight;
+			// Useless, the call in clearColumn suffices
+			// pool.free(toDraw);
+		}
+	}
+
+	private int getColumnHeight(boolean ignoreSpells) {
+		int result = cellsHeight;
+		if (showTitle)
+			result--;
+		if (!ignoreSpells) {
+			final int nbs = getNbSpells();
+			if (0 < nbs)
+				result -= Math.min(getMaxSpellsShown(), nbs);
+		}
+		return Math.max(0, result);
+	}
+
+	private int getMaxSpellsShown() {
+		return getColumnHeight(true) / 3;
+	}
+
+	private int getNbSpells() {
+		int result = 0;
+		final ISpell[] spells = element.getInventory().getSpells();
+		if (spells != null) {
+			for (ISpell spell : spells) {
+				if (spell != null && !spell.isBlank())
+					result++;
+			}
+		}
+		return result;
+	}
+
+	private boolean isPhantom(Item i) {
+		if (phantom == null)
+			return false;
+		if (i == null)
+			return false;
+
+		final ItemKind iik = i.getItemKind();
+		final ItemKind pik = phantom.getItemKind();
+		if (iik != pik)
+			return false;
+		switch (iik) {
+		case BOMB:
+			return ((Bomb) phantom).getBombKind() == ((Bomb) i).getBombKind();
+		case POTION:
+			return ((Potion) phantom).getPotionKind() == ((Potion) i).getPotionKind();
+		case RUNIC:
+			return ((IRunic) phantom).getRunicKind() == ((IRunic) i).getRunicKind();
+		case ARMOR:
+		case SHIELD:
+		case SPELL:
+		case WEAPON:
+			return i == phantom;
+		}
+		throw Utils.newUnmatchedISE(iik);
+	}
+
+	private String typesetTitle = null;
+
+	private String showTitleBinding(String title) {
+		if (typesetTitle == null) {
+			/* Need to compute it */
+
+			final int idx = firstIndexOf(title, 'I');
+			if (idx < 0) {
+				typesetTitle = title;
+			} else {
+				final char c = title.charAt(idx);
+				assert c == 'i' || c == 'I';
+				/* Can show binding to 'i' */
+				final IColoredString<Color> ics = IColoredString.Impl.create();
+				if (0 < idx)
+					ics.append(title.substring(0, idx), null);
+				final HColorCenter<Color> hcc = game.getColorCenter();
+				ics.append(c, hcc.filter(hcc.getShortcutColor()));
+				if (idx != title.length() - 1)
+					/* Not the last one */
+					ics.append(title.substring(idx + 1), null);
+				typesetTitle = ics.presentWithMarkup(MARKUP);
+			}
+			assert typesetTitle != null;
+		}
+		return typesetTitle;
+	}
+
+	private static int firstIndexOf(String s, char high) {
+		final int idx = s.indexOf(high);
+		return 0 <= idx ? idx : s.indexOf(Character.toLowerCase(high));
+	}
+
+	private void doRunicsPopup() {
+		if (runicsPopup == null)
+			return;
+
+		try {
+			doRunicsPopup0(runicsPopup);
+		} finally {
+			runicsPopup = null;
+		}
+	}
+
+	private void doRunicsPopup0(EnumMap<RunicKind, Integer> map) {
+		final Set<RunicKind> popupDomain = map.keySet();
+
+		final SizeManager szm = game.getSizeManager();
+		final BitmapFontData data = font.getData();
+		final float xpos = getX() + (szm.cellPixelsWidth / 2);
+		final float ypos = getY() + getHeight() - (szm.cellPixelsHeight * (showsTitle() ? 2 : 1));
+
+		List<float[]> growingTodos = null;
+		List<float[]> shrinkingTodos = null;
+
+		final int xbound = columns.size();
+		for (int x = 0; x < xbound; ++x) {
+			final List<ToDraw> column = columns.get(x);
+			if (column == null)
+				continue;
+			final int ybound = column.size();
+			for (int y = 0; y < ybound; y++) {
+				final ToDraw td = column.get(y);
+				if (td == null || /* should not happen */ td.item == null)
+					continue;
+				if (td.item.getItemKind() == ItemKind.RUNIC) {
+					final IRunic available = ((IRunic) td.item);
+					final int availLevel = available.getLevel();
+					if (availLevel < 0)
+						continue;
+					final RunicKind availableRK = available.getRunicKind();
+					if (!popupDomain.contains(availableRK))
+						continue;
+					Integer toConsume = map.get(availableRK);
+					if (toConsume == null || toConsume == 0)
+						continue;
+					final List<float[]> target;
+					final boolean growing = 0 < toConsume;
+					if (growing) {
+						if (growingTodos == null)
+							growingTodos = new ArrayList<float[]>();
+						target = growingTodos;
+					} else {
+						if (shrinkingTodos == null)
+							shrinkingTodos = new ArrayList<float[]>();
+						target = shrinkingTodos;
+					}
+					final float curx = xpos + (x * szm.cellPixelsWidth)
+							- (data.getGlyph(td.item.toDraw()).width / 2);
+					final float cury = ypos - (y * szm.cellPixelsHeight);
+					final float[] pos = { curx, cury };
+					target.add(pos);
+					if (toConsume == 1 || toConsume == -1)
+						/* Done with popups for this runic */
+						map.remove(availableRK);
+					else {
+						/* Still some popups for this runic */
+						map.put(availableRK, toConsume + (growing ? -1 : 1));
+					}
+				}
+			}
+		}
+
+		addRunicsPopUpOrDownActions(growingTodos, true);
+		addRunicsPopUpOrDownActions(shrinkingTodos, false);
+	}
+
+	private void addRunicsPopUpOrDownActions(List<float[]> todos, boolean up) {
+		if (todos == null)
+			return;
+		final int sz = todos.size();
+		if (0 < sz) {
+			final SizeManager szm = game.getSizeManager();
+			final HColorCenter<Color> hcc = game.getColorCenter();
+			final float[][] positions = new float[sz][];
+			for (int i = 0; i < sz; i++)
+				positions[i] = todos.get(i);
+			addAction(new PopUpOrDownAction(szm, hcc.getActionPanelBorderColor(), positions, up));
+		}
+	}
+
+	static String colorize(String text, Color color) {
+		return MARKUP.getMarkup(color) + text + MARKUP.closeMarkup();
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private static class ToDraw implements Poolable {
+
+		private Item item;
+		private Boolean equipped;
+
+		protected ToDraw(Item item, Boolean equipped) {
+			if (Global.DEBUG)
+				Global.log(Tags.MEMORY, "Allocating an instance of " + getClass().getSimpleName(), false);
+			this.item = item;
+			this.equipped = equipped;
+		}
+
+		@Override
+		public void reset() {
+			this.item = null;
+			this.equipped = null;
+		}
+
+		@Override
+		public String toString() {
+			return getClass().getSimpleName() + "[item=" + toStr(item) + ",equipped=" + toStr(equipped) + "]";
+		}
+
+		/*
+		 * This method must match points commented with 'Must match
+		 * ToDraw::itemMatches'
+		 */
+		boolean itemMatches(Item other) {
+			if (item == null)
+				return other == null;
+			if (other == null)
+				return false;
+			final ItemKind ik = item.getItemKind();
+			if (ik != other.getItemKind())
+				return false;
+			switch (ik) {
+			case ARMOR:
+			case SHIELD:
+			case WEAPON:
+			case SPELL:
+				return item.equals(other);
+			case BOMB: {
+				final Bomb here = (Bomb) item;
+				final Bomb other_ = (Bomb) other;
+				return here.getBombKind() == other_.getBombKind();
+			}
+			case POTION: {
+				final Potion here = (Potion) item;
+				final Potion other_ = (Potion) other;
+				return here.getPotionKind() == other_.getPotionKind();
+			}
+			case RUNIC: {
+				final IRunic here = (IRunic) item;
+				final IRunic other_ = (IRunic) other;
+				return here.getRunicKind() == other_.getRunicKind();
+			}
+			}
+			throw Utils.newUnmatchedISE(ik);
+		}
+
+		private String toStr(Object o) {
+			return o == null ? "null" : o.toString();
+		}
+
+	}
+
+	/**
+	 * @author smelC
+	 */
+	private final class PopUpOrDownAction extends TemporalAction {
+
+		private final ShapeRenderer renderer;
+		private final Color baseColor;
+		private final Color whiterColor;
+		/** x,y positions of popups */
+		private final float[][] positions;
+
+		private final float initialSize;
+		private final float targetSize;
+
+		protected PopUpOrDownAction(SizeManager szm, Color color, float[][] positions, boolean grow) {
+			/* Duration, in seconds */
+			super(0.7f);
+			this.renderer = new ShapeRenderer();
+			this.baseColor = color.cpy();
+			this.whiterColor = this.baseColor.cpy().mul(2f);
+			this.positions = positions;
+
+			final float small = szm.cellPixelsWidth * 0.8f;
+			final float big = small * 2f;
+
+			this.initialSize = grow ? small : big;
+			this.targetSize = grow ? big : small;
+		}
+
+		@Override
+		protected void update(float percent) {
+			baseColor.a = percent;
+
+			renderer.begin(ShapeType.Line);
+
+			final float sizeDiff = targetSize - initialSize;
+			final float currentSize = initialSize + (sizeDiff * percent);
+
+			draw(baseColor, currentSize);
+			draw(whiterColor, currentSize + 1);
+
+			renderer.end();
+		}
+
+		private void draw(Color color, float size) {
+			renderer.setColor(color);
+
+			for (int i = 0; i < positions.length; i++) {
+				final float[] position = positions[i];
+				renderer.circle(position[0], position[1], size);
+			}
+		}
+
+		@Override
+		protected void end() {
+			renderer.dispose();
+			PermanentInventoryPanel.this.removeAction(this);
+		}
+
+	}
+
+}
