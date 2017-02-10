@@ -13,10 +13,10 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.achievements.Achievement;
+import com.hgames.core.dm.achievements.Achievement.AchievementDifficulty;
 import com.hgames.gdx.HAssetManager;
-import com.hgames.shared.Utils;
-import com.hgames.shared.achievements.Achievement;
-import com.hgames.shared.achievements.Achievement.AchievementDifficulty;
 
 import squidpony.IColorCenter;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;

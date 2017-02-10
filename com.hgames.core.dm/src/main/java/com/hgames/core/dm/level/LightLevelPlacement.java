@@ -1,0 +1,367 @@
+package com.hgames.core.dm.level;
+
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.Iterator;
+
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.IGame;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
+import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.dm.gridelement.floor.FloorTerrain;
+import com.hgames.core.dm.gridelement.wall.ItemOnRack;
+import com.hgames.core.dm.item.IItemGenerator;
+import com.hgames.core.dm.item.Item;
+
+import squidpony.SquidTags;
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.iterator.SquidIterator;
+import squidpony.squidgrid.iterator.SquidIterators;
+import squidpony.squidgrid.mapping.DungeonUtility;
+import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
+
+/**
+ * Lighter {@link LevelPlacement}. Methods that use a fallback (such as
+ * {@link PlacementFallbackStrategies}) are better placed in
+ * {@link LevelPlacement}.
+ * 
+ * @author smelC
+ */
+public class LightLevelPlacement {
+
+	protected final Level<?> level;
+
+	protected final RNG stable;
+	protected final RNG detail;
+
+	protected final int width;
+	protected final int height;
+
+	public LightLevelPlacement(IGame<?> game, Level<?> level) {
+		this(level, game.getStableRNG(), game.getGlobal().detailRNG);
+	}
+
+	public LightLevelPlacement(Level<?> level, RNG stable, RNG detail) {
+		this.level = level;
+
+		this.stable = stable;
+		this.detail = detail;
+
+		this.width = level.grid.map.length;
+		this.height = width == 0 ? 0 : level.grid.map[0].length;
+	}
+
+	/**
+	 * This method can remove torches.
+	 */
+	boolean placeStartingRack(LevelGenerator lg, RNG stable, IItemGenerator iig) {
+		if (level.start == null)
+			/* Cannot place rack */
+			return false;
+
+		final EnumSet<RawMapSymbol> rmss = EnumSet.noneOf(RawMapSymbol.class);
+		for (RawMapSymbol rms : RawMapSymbol.values()) {
+			switch (rms) {
+			case FLOOR:
+			case GRASS:
+			case HIGH_GRASS:
+				rmss.add(rms);
+				continue;
+			case CHASM:
+			case DOOR:
+			case SHALLOW_WATER:
+			case STAIR_DOWN:
+			case STAIR_UP:
+			case WALL:
+			case DEEP_WATER:
+				continue;
+			}
+			throw Utils.newUnmatchedISE(rms);
+		}
+
+		final IMapCell[][] map = level.grid.map;
+		final int width = map.length;
+		final int height = width == 0 ? 0 : map[0].length;
+		final SquidIterator gi = new SquidIterators.VerticalUp(level.start, width, height);
+		int rackSize = 3;
+		while (0 < rackSize) {
+			if (placeStartingRack0(gi, iig, rmss, rackSize, true))
+				return true;
+			rackSize--;
+		}
+		return false;
+	}
+
+	private boolean placeStartingRack0(Iterator<Coord> it, IItemGenerator iig, EnumSet<RawMapSymbol> rmss,
+			int rackSize, boolean tryRight) {
+		if (rackSize == 0)
+			return false;
+		final Coord[] candidates = new Coord[rackSize];
+
+		final IMapCell[][] map = level.grid.map;
+
+		outer: while (it.hasNext()) {
+			final Coord next = it.next();
+			final IMapCell mc = map[next.x][next.y];
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case FLOOR:
+				continue;
+			case WALL:
+				/* We found the center of the (candidate) rack */
+				candidates[0] = next;
+				if (1 < rackSize)
+					candidates[1] = next.translate(Direction.RIGHT);
+				if (2 < rackSize)
+					candidates[2] = next.translate(Direction.LEFT);
+				for (int i = 0; i < rackSize; i++) {
+					if (!placeStartingRack1(candidates[i], true, rmss, iig)) {
+						if (tryRight) {
+							if (placeStartingRack0(
+									new SquidIterators.Right(candidates[1].x, candidates[1].y, width, height),
+									iig, rmss, rackSize, false)) {
+								return true;
+							}
+						}
+
+						continue outer;
+					}
+				}
+				/* Can place */
+				for (int i = 0; i < rackSize; i++) {
+					boolean placed = placeStartingRack1(candidates[i], false, rmss, iig);
+					assert placed;
+				}
+				return true;
+			}
+		}
+
+		return false;
+
+	}
+
+	private boolean placeStartingRack1(Coord c, boolean dry, EnumSet<RawMapSymbol> adjacentMustTo,
+			IItemGenerator iig) {
+		if (!level.grid.isInGrid(c))
+			return false;
+
+		final IMapCell mc = level.grid.map[c.x][c.y];
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			return false;
+		case WALL:
+			final IMapCell.Wall w = (IMapCell.Wall) level.grid.map[c.x][c.y];
+			if (!isAdjacentTo(level.rawMap, c.x, c.y, adjacentMustTo))
+				return false;
+			if (!isReachableFromMove(true, c, true, false))
+				return false;
+			switch (w.getWallKind()) {
+			case ALTAR:
+			case BOOKSHELF:
+			case CHEST:
+			case FORGE:
+			case STAIR:
+			case ITEM_ON_RACK:
+				return false;
+			case VANILLA:
+			case TORCH:
+				/* Can do */
+				if (dry)
+					return true;
+				else {
+					final Collection<Item> weapons = iig.getItemsForRack(stable, 1);
+					if (weapons.isEmpty())
+						return false;
+					else {
+						final Item first = Utils.getFirst(weapons);
+						if (first == null)
+							return false;
+						else {
+							if (Global.DEBUG)
+								Global.infoLog(SquidTags.GENERATION,
+										"Placed an item on rack: " + first + " (at " + c.x + "," + c.y + ")");
+							final IMapCell rack = new ItemOnRack(c.x, c.y, first);
+							level.grid.set(c.x, c.y, rack);
+							return true;
+						}
+					}
+				}
+			}
+			throw Utils.newUnmatchedISE(w.getWallKind());
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	/**
+	 * Also see {@link LevelExtras} and {@link LevelPlacement}.
+	 * 
+	 * @return Whether the barrel could be placed
+	 */
+	public boolean placeBarrel(/* @Nullable */ Collection<Coord> mandatoryPath, Coord c, BarrelKind bk,
+			boolean dry) {
+		assert bk != null;
+		if (!DungeonUtility.inLevel(level.grid.map, c))
+			return false;
+		if (mandatoryPath != null && mandatoryPath.contains(c))
+			return false;
+		final IMapCell sge = level.grid.map[c.x][c.y];
+		switch (sge.getMapCellKind()) {
+		case FLOOR:
+			final IMapCell.Floor stack = (IMapCell.Floor) sge;
+			if (stack.getOnFloor() != null)
+				return false;
+			assert stack.getWalker() == null;
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (stack.hasAttribute(fa)) {
+					switch (fa) {
+					case BARREL:
+					case DOOR:
+					case ITEM:
+					case ON_FIRE:
+						return false;
+					case TRAP:
+						continue;
+					}
+					throw Utils.newUnmatchedISE(fa);
+				}
+			}
+			return placeBarrelAt(stack, c, bk, dry);
+		case CHASM:
+		case WALL:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(sge.getMapCellKind());
+	}
+
+	protected boolean placeBarrelAt(IMapCell.Floor f, Coord c, BarrelKind bk, boolean dry) {
+		if (isAcceptableForBarrelPlacement(f.getLiquidOrPlant())) {
+			if (!dry) {
+				assert !f.hasBarrel();
+				f.setBarrelKind(bk);
+				if (Global.DEBUG)
+					Global.log(SquidTags.GENERATION, "Placed a " + bk + " barrel at " + c.x + "," + c.y,
+							false);
+			}
+			return true;
+		} else
+			return false;
+	}
+
+	private boolean isAcceptableForBarrelPlacement(FloorTerrain lop) {
+		if (lop == null)
+			return true;
+		switch (lop.kind) {
+		case BENCH:
+		case CHASM_NEIGHBOR:
+		case GRASS:
+		case HIGH_GRASS:
+		case GRAVAS:
+		case MUD:
+			return true;
+		case LAVA:
+		case SHALLOW_WATER:
+		case TOMB:
+		case DEEP_WATER:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(lop.kind);
+	}
+
+	/**
+	 * Also see {@link LevelExtras} and {@link LevelPlacement}.
+	 * 
+	 * @return Whether the item could be placed.
+	 */
+	public boolean placeItem(Coord c, Item item, boolean dry) {
+		final IMapCell[][] map = level.grid.map;
+		final IMapCell mc = map[c.x][c.y];
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (floor.getOnFloor() != null)
+				return false;
+			if (isAcceptableForItemPlacement(floor.getLiquidOrPlant())) {
+				if (!dry) {
+					floor.add(null, item, null);
+					level.grid.update(c.x, c.y);
+					Global.logIfDebug(SquidTags.GENERATION, "Placed a " + item + " at " + c, false);
+				}
+				return true;
+			} else
+				return false;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	private boolean isAcceptableForItemPlacement(FloorTerrain lop) {
+		if (lop == null)
+			return true;
+		switch (lop.kind) {
+		case BENCH:
+		case GRASS:
+		case HIGH_GRASS:
+		case GRAVAS:
+		case CHASM_NEIGHBOR:
+		case MUD:
+			return true;
+		case LAVA:
+		case SHALLOW_WATER:
+		case TOMB:
+		case DEEP_WATER:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(lop.kind);
+	}
+
+	private boolean isReachableFromMove(boolean initial, Coord c, boolean cardinalOnly, boolean flying) {
+		for (Direction d : cardinalOnly ? Direction.CARDINALS : Direction.DIAGONALS) {
+			final Coord close = c.translate(d);
+			if (!level.grid.isInGrid(close))
+				continue;
+			final IMapCell mc = level.grid.map[close.x][close.y];
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+				if (!flying)
+					return false;
+				//$FALL-THROUGH$
+			case FLOOR:
+				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) mc;
+				if (stack.canPutAnimate(initial, false, flying, false))
+					return true;
+				continue;
+			case WALL:
+				continue;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * @param rawMap
+	 * @param x
+	 * @param y
+	 * @param rmss
+	 * @return Whether {@code (x, y)} is adjacent to a cell whose type is in
+	 *         {@code rmss}.
+	 */
+	static final boolean isAdjacentTo(char[][] rawMap, int x, int y, EnumSet<RawMapSymbol> rmss) {
+		final int width = rawMap.length;
+		final int height = width == 0 ? 0 : rawMap[0].length;
+		for (Direction d : Direction.values()) {
+			final int adjacentx = x + d.deltaX;
+			final int adjacenty = y + d.deltaY;
+			if (0 <= adjacentx && adjacentx < width && 0 <= adjacenty && adjacenty < height
+					&& rmss.contains(RawMapSymbol.ofSym(rawMap[adjacentx][adjacenty])))
+				return true;
+		}
+		return false;
+	}
+
+}

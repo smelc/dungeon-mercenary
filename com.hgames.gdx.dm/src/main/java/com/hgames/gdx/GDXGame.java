@@ -25,6 +25,39 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.hgames.core.dm.Game;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.KeysInterpretation;
+import com.hgames.core.dm.MustRunnable;
+import com.hgames.core.dm.SerifFontUser;
+import com.hgames.core.dm.SizeManager;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.ThrowMode;
+import com.hgames.core.dm.TryMoveResult;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.core.dm.animations.IAnimation;
+import com.hgames.core.dm.animations.IAnimationsPerformer;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.color.IColor;
+import com.hgames.core.dm.grid.DrawOptions;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.IMapCellAffector;
+import com.hgames.core.dm.highscores.HighScore;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ThrowableItemSolver;
+import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.level.LevelUtils;
+import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.move.MoveOption;
+import com.hgames.core.dm.persistent.HProperties;
+import com.hgames.core.dm.persistent.HPropertiesKeys;
+import com.hgames.core.dm.persistent.IPlatformHandler;
+import com.hgames.core.dm.persistent.Save;
+import com.hgames.core.dm.player.IWinOrLose;
+import com.hgames.core.dm.pool.HPool;
+import com.hgames.core.dm.scheduling.IEvent;
 import com.hgames.gdx.actor.ConcreteHButton;
 import com.hgames.gdx.actor.HButton;
 import com.hgames.gdx.actor.UniformActor;
@@ -34,39 +67,6 @@ import com.hgames.gdx.input.MapInputListener;
 import com.hgames.gdx.panel.PermanentInventoryPanel;
 import com.hgames.gdx.panel.StatusPanel;
 import com.hgames.gdx.screen.GameScreen;
-import com.hgames.shared.Game;
-import com.hgames.shared.Global;
-import com.hgames.shared.KeysInterpretation;
-import com.hgames.shared.MustRunnable;
-import com.hgames.shared.SerifFontUser;
-import com.hgames.shared.SizeManager;
-import com.hgames.shared.Tags;
-import com.hgames.shared.ThrowMode;
-import com.hgames.shared.TryMoveResult;
-import com.hgames.shared.Utils;
-import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
-import com.hgames.shared.animations.IAnimation;
-import com.hgames.shared.animations.IAnimationsPerformer;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
-import com.hgames.shared.grid.DrawOptions;
-import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.IMapCellAffector;
-import com.hgames.shared.highscores.HighScore;
-import com.hgames.shared.item.Item;
-import com.hgames.shared.item.TemporaryEffect.TemporaryEffectKind;
-import com.hgames.shared.item.ThrowableItemSolver;
-import com.hgames.shared.level.Level;
-import com.hgames.shared.level.LevelUtils;
-import com.hgames.shared.messages.IMessages;
-import com.hgames.shared.move.MoveOption;
-import com.hgames.shared.persistent.HProperties;
-import com.hgames.shared.persistent.HPropertiesKeys;
-import com.hgames.shared.persistent.IPlatformHandler;
-import com.hgames.shared.persistent.Save;
-import com.hgames.shared.player.IWinOrLose;
-import com.hgames.shared.pool.HPool;
-import com.hgames.shared.scheduling.IEvent;
 
 import squidpony.ColoredStringList;
 import squidpony.IFilter;
@@ -712,7 +712,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void setColorFilter(com.hgames.shared.IGame.ColorFilterKind cfk) {
+	public void setColorFilter(com.hgames.core.dm.IGame.ColorFilterKind cfk) {
 		final HColorCenter<Color> novel;
 		if (colorCenter.hasFilter(cfk))
 			/* Color center doesn't change */

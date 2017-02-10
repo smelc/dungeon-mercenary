@@ -2,14 +2,14 @@ package com.hgames.gdx.achievements;
 
 import java.util.EnumSet;
 
+import com.hgames.core.dm.Future;
+import com.hgames.core.dm.achievements.Achievement;
+import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.core.dm.achievements.AchievementsRecordingHandler;
+import com.hgames.core.dm.highscores.HighScore;
+import com.hgames.core.dm.highscores.HighScores;
+import com.hgames.core.dm.persistent.HProperties;
 import com.hgames.gdx.PlatformDependent;
-import com.hgames.shared.Future;
-import com.hgames.shared.achievements.Achievement;
-import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
-import com.hgames.shared.achievements.AchievementsRecordingHandler;
-import com.hgames.shared.highscores.HighScore;
-import com.hgames.shared.highscores.HighScores;
-import com.hgames.shared.persistent.HProperties;
 
 /**
  * @author smelC

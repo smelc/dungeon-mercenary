@@ -4,10 +4,10 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.hgames.core.dm.SizeManager;
+import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.panel.textandchoices.HTextAndChoicesPanel;
-import com.hgames.shared.SizeManager;
-import com.hgames.shared.color.HColorCenter;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;

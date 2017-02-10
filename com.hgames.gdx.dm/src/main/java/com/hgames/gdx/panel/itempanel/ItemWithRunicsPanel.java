@@ -1,13 +1,13 @@
 package com.hgames.gdx.panel.itempanel;
 
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.color.IColor;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.CurseAffectedAction;
+import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.GDXGame;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
-import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.item.CurseAffectedAction;
-import com.hgames.shared.item.ItemWithRunics;
-import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
 

@@ -1,12 +1,12 @@
 package com.hgames.gdx.panel.itempanel;
 
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.Bomb;
+import com.hgames.core.dm.item.Bomb.BombActionKind;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.solvers.GdxBombSolver;
-import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.item.Bomb;
-import com.hgames.shared.item.Bomb.BombActionKind;
-import com.hgames.shared.messages.IMessages;
 
 /**
  * The instantiation of {@link ItemPanel} for bombs.

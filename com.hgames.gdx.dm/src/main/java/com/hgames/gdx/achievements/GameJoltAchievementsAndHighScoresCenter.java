@@ -6,6 +6,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.hgames.core.dm.Future;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.achievements.Achievement;
+import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.core.dm.achievements.AchievementsRecordingHandler;
+import com.hgames.core.dm.highscores.HighScore;
+import com.hgames.core.dm.highscores.HighScores;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.IGdxGameJoltResponseListener;
 import com.hgames.gdx.gamejolt.answers.FetchScoresAnswer;
@@ -21,14 +29,6 @@ import com.hgames.gdx.gamejolt.requests.FetchScoresRequest;
 import com.hgames.gdx.gamejolt.requests.FetchTrophyRequest;
 import com.hgames.gdx.gamejolt.requests.OpenSessionRequest;
 import com.hgames.gdx.gamejolt.requests.PingSessionRequest;
-import com.hgames.shared.Future;
-import com.hgames.shared.Global;
-import com.hgames.shared.Tags;
-import com.hgames.shared.achievements.Achievement;
-import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
-import com.hgames.shared.achievements.AchievementsRecordingHandler;
-import com.hgames.shared.highscores.HighScore;
-import com.hgames.shared.highscores.HighScores;
 
 /**
  * @author smelC

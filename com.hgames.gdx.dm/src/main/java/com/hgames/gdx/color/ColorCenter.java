@@ -2,10 +2,10 @@ package com.hgames.gdx.color;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
-import com.hgames.shared.IGame.ColorFilterKind;
-import com.hgames.shared.Utils;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.grid.ILevelColors;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.IGame.ColorFilterKind;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.grid.ILevelColors;
 
 import squidpony.IFilter;
 import squidpony.squidmath.RNG;
@@ -49,7 +49,7 @@ public final class ColorCenter extends HColorCenter.Skeleton<Color> {
 	}
 
 	@Override
-	public Color set(Color base, com.hgames.shared.color.HColorCenter.Component c, float f) {
+	public Color set(Color base, com.hgames.core.dm.color.HColorCenter.Component c, float f) {
 		switch (c) {
 		case RED:
 			return get(MathUtils.round(f * 255f), getGreen(base), getBlue(base), getAlpha(base));

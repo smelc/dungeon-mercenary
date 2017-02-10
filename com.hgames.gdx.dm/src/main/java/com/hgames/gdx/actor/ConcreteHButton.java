@@ -2,8 +2,8 @@ package com.hgames.gdx.actor;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.gdx.panel.ConcreteTextMenu;
-import com.hgames.shared.color.HColorCenter;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;

@@ -1,9 +1,9 @@
 package com.hgames.gdx.panel;
 
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.HPanelBuilder;
-import com.hgames.shared.color.HColorCenter;
 
 /**
  * @author smelC

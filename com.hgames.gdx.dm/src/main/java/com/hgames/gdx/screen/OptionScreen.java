@@ -4,12 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.messages.Language;
+import com.hgames.core.dm.persistent.HProperties;
+import com.hgames.core.dm.persistent.HPropertiesKeys;
 import com.hgames.gdx.IPlatformDependent;
 import com.hgames.gdx.PlatformDependent;
-import com.hgames.shared.messages.IMessages;
-import com.hgames.shared.messages.Language;
-import com.hgames.shared.persistent.HProperties;
-import com.hgames.shared.persistent.HPropertiesKeys;
 
 import squidpony.panel.IColoredString;
 

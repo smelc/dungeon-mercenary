@@ -1,13 +1,13 @@
 package com.hgames.gdx.panel.itempanel;
 
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.DropSolver;
+import com.hgames.core.dm.item.IRunic;
+import com.hgames.core.dm.item.IRunic.RunicActionKind;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.GDXGame;
-import com.hgames.shared.Utils;
-import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.item.DropSolver;
-import com.hgames.shared.item.IRunic;
-import com.hgames.shared.item.IRunic.RunicActionKind;
-import com.hgames.shared.messages.IMessages;
 
 /**
  * @author smelC

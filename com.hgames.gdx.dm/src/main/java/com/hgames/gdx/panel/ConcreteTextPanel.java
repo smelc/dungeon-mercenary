@@ -10,13 +10,13 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
+import com.hgames.core.dm.SerifFontUser;
+import com.hgames.core.dm.SizeManager;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.color.HColorCenter.Component;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.HAssetManager;
 import com.hgames.gdx.HAssetManager.TextureKind;
-import com.hgames.shared.SerifFontUser;
-import com.hgames.shared.SizeManager;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.HColorCenter.Component;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;

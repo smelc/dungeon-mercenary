@@ -4,11 +4,11 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Vector2;
-import com.hgames.shared.IShapeDrawer;
-import com.hgames.shared.SizeManager;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.color.IColor;
-import com.hgames.shared.level.Level;
+import com.hgames.core.dm.IShapeDrawer;
+import com.hgames.core.dm.SizeManager;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.color.IColor;
+import com.hgames.core.dm.level.Level;
 
 import squidpony.squidmath.Coord;
 

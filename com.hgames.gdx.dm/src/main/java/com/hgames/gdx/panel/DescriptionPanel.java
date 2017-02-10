@@ -6,9 +6,9 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.hgames.core.dm.color.IColor;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
-import com.hgames.shared.color.IColor;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.gui.gdx.UIUtil;

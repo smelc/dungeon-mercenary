@@ -1,0 +1,203 @@
+package com.hgames.core.dm;
+
+import java.util.List;
+import java.util.Queue;
+import java.util.Set;
+
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.item.ThrowableItemSolver;
+import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.level.LevelUtils;
+import com.hgames.core.dm.team.Team;
+
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.mapping.DungeonUtility;
+import squidpony.squidmath.Coord;
+
+/**
+ * @author smelC
+ */
+public class ThrowMode {
+
+	public /* @Nullable */ Coord[] completePath;
+	public /* @Nullable */ Coord[] orangePath;
+
+	/** Where the user moved the cursor */
+	public /* @Nullable */ Coord userCursor;
+
+	/* /!\ If you add a field, complete 'clear()' /!\ */
+
+	/**
+	 * The last member of {@link #orangePath} that is reachable. It is the
+	 * center of the throwing point.
+	 */
+	public /* @Nullable */ Coord impactPoint;
+
+	/** The solver to call when the throwing destination has been chosen */
+	public final ThrowableItemSolver<?, ?> solver;
+
+	public ThrowMode(ThrowableItemSolver<?, ?> solver) {
+		this.solver = solver;
+	}
+
+	/**
+	 * @param thrower
+	 * @param fullPath
+	 *            The path, starting from the player. It is unfiltered (walls
+	 *            are in there).
+	 */
+	public void set(IAnimate thrower, Queue<Coord> fullPath) {
+		clear();
+		final int sz = fullPath.size();
+		switch (sz) {
+		case 0:
+			return;
+		case 1:
+			completePath = null;
+			orangePath = null;
+			userCursor = fullPath.poll();
+			impactPoint = userCursor;
+			return;
+		default: {
+			final int throwDistance = solver.getThrowDistance();
+			/* Remove thrower */
+			final Coord first = fullPath.poll();
+			assert first.equals(thrower.toCoord());
+			completePath = new Coord[fullPath.size()];
+			for (int i = 0; i < completePath.length; i++)
+				completePath[i] = fullPath.remove();
+			orangePath = new Coord[Math.min(completePath.length, throwDistance)];
+			/* Copy 'fullPath' to 'orangePath' */
+			for (int i = 0; i < orangePath.length; i++)
+				orangePath[i] = completePath[i];
+			/*
+			 * Now delete the end of the path that is blocked by an impassable
+			 * element (if any).
+			 */
+			final boolean unstoppableBeam = solver.throwOrBeamIsOnlyStoppedByWalls();
+			final Level<?> level = thrower.getLevel();
+			if (level == null)
+				/* Weird */
+				return;
+			int blocker = -1;
+			final Team throwerTeam = thrower.getTeam();
+			for (int i = 0; blocker < 0 && i < orangePath.length; i++) {
+				final Coord c = orangePath[i];
+				assert DungeonUtility.inLevel(level.grid.map, c);
+				final IMapCell sge = level.grid.map[c.x][c.y];
+				switch (sge.getMapCellKind()) {
+				case CHASM:
+					final IMapCell.ChasmOrFloor chasm = (IMapCell.ChasmOrFloor) sge;
+					if (unstoppableBeam)
+						continue;
+					if (blocker(throwerTeam, chasm.getWalker()))
+						/* We'll exit the loop right away */
+						blocker = i;
+					continue;
+				case FLOOR:
+					final IMapCell.Floor stack = (IMapCell.Floor) sge;
+					if (unstoppableBeam)
+						continue;
+					if (stack.hasDoor() || stack.getBarrelKind() != null
+							|| blocker(throwerTeam, stack.getWalker()))
+						/* We'll exit the loop right away */
+						blocker = i;
+					continue;
+				case WALL:
+					/* We'll exit the loop right away */
+					blocker = i;
+					continue;
+				}
+				throw Utils.newUnmatchedISE(sge.getMapCellKind());
+			}
+			if (0 <= blocker) {
+				/* Throwing path is blocked, strip its end */
+				impactPoint = orangePath[blocker];
+				assert blocker <= orangePath.length;
+				final Coord[] newOrangePath = new Coord[blocker];
+				for (int i = 0; i < blocker; i++)
+					newOrangePath[i] = orangePath[i];
+				orangePath = newOrangePath;
+			} else {
+				/* No blocker */
+				impactPoint = orangePath.length == 0 ? null : orangePath[orangePath.length - 1];
+			}
+			assignUserCursor();
+			return;
+		}
+		}
+		/* Unreachable */
+	}
+
+	public final ThrowableItemSolver<?, ?> getSolver() {
+		return solver;
+	}
+
+	private void assignUserCursor() {
+		if (completePath != null)
+			userCursor = completePath[completePath.length - 1];
+	}
+
+	public void pourCoveredArea(Level<?> level, List<Coord> acc) {
+		if (level == null) {
+			Global.errLog(Tags.GAME,
+					"Receiving a null level in " + getClass().getSimpleName() + "::getCoveredArea");
+			return;
+		}
+		if (impactPoint == null)
+			/* Nothing to do */
+			return;
+
+		final IAnimate thrower = solver.getThrower();
+		/* false coz impact point is always shown anyway */
+		addToCoveredArea(level, thrower, impactPoint, true, acc);
+
+		final Set<Coord> area = solver.getAffectedArea(impactPoint);
+		if (area == null) {
+			/* Must use 'getAffectedDirections' */
+			final Direction[] dirs = solver.getAffectedDirections();
+
+			if (dirs != null) {
+				for (Direction dir : dirs) {
+					final Coord c = impactPoint.translate(dir);
+					addToCoveredArea(level, thrower, c, true, acc);
+				}
+			}
+		} else {
+			for (Coord c : area)
+				/* 'false', because this is an area of effect spell */
+				addToCoveredArea(level, thrower, c, false, acc);
+		}
+	}
+
+	private void addToCoveredArea(final Level<?> level, IAnimate thrower, Coord c, boolean checkAffect,
+			List<Coord> acc) {
+		if (c.equals(userCursor))
+			return;
+		if (!DungeonUtility.inLevel(level.grid.map, c))
+			return;
+		if (checkAffect && !solver.mayAffect(level.grid.map[c.x][c.y]))
+			return;
+		if (!LevelUtils.hasLOS(level, thrower, c))
+			return;
+		acc.add(c);
+	}
+
+	private void clear() {
+		completePath = null;
+		orangePath = null;
+		userCursor = null;
+		impactPoint = null;
+	}
+
+	private boolean blocker(Team throwerTeam, /* @Nullable */ IAnimate ae) {
+		if (ae == null)
+			return false;
+		if (throwerTeam.allies(ae.getTeam(), true))
+			return true;
+		else
+			return !IAnimate.Util.isHidden(ae);
+	}
+
+}

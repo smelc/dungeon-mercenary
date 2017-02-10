@@ -2,17 +2,17 @@ package com.hgames.gdx.panel;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.IGameMenusManager;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.item.AbstractWeaponOrShieldSolver;
+import com.hgames.core.dm.item.IWeapon;
+import com.hgames.core.dm.item.Inventory;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.item.Shield;
+import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
 import com.hgames.gdx.GDXGame;
-import com.hgames.shared.Global;
-import com.hgames.shared.IGameMenusManager;
-import com.hgames.shared.Tags;
-import com.hgames.shared.item.AbstractWeaponOrShieldSolver;
-import com.hgames.shared.item.IWeapon;
-import com.hgames.shared.item.Inventory;
-import com.hgames.shared.item.Item;
-import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
-import com.hgames.shared.item.ItemWithRunics;
-import com.hgames.shared.item.Shield;
 
 /**
  * @author smelC

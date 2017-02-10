@@ -5,10 +5,10 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
-import com.hgames.shared.Global;
-import com.hgames.shared.Tags;
-import com.hgames.shared.mutprimitive.MutableBoolean;
-import com.hgames.shared.panel.SkeletalButtonsMenu;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.mutprimitive.MutableBoolean;
+import com.hgames.core.dm.panel.SkeletalButtonsMenu;
 
 import squidpony.squidgrid.gui.gdx.UIUtil;
 

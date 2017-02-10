@@ -5,16 +5,16 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.DropSolver;
+import com.hgames.core.dm.item.Inventory;
+import com.hgames.core.dm.item.InventoryEquipResult;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemPresenter;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
-import com.hgames.shared.Tags;
-import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.item.DropSolver;
-import com.hgames.shared.item.Inventory;
-import com.hgames.shared.item.InventoryEquipResult;
-import com.hgames.shared.item.Item;
-import com.hgames.shared.item.ItemPresenter;
-import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
 

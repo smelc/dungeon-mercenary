@@ -4,11 +4,11 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.gdx.GDXGame.UIElement;
 import com.hgames.gdx.input.MapInputListener;
-import com.hgames.shared.Global;
-import com.hgames.shared.Tags;
-import com.hgames.shared.color.HColorCenter;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;

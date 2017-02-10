@@ -4,22 +4,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.IKeysInterpretation.Action;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.Bomb;
+import com.hgames.core.dm.item.Bombs;
+import com.hgames.core.dm.item.InventoryItemDisplay;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.Potion;
+import com.hgames.core.dm.item.Potions;
+import com.hgames.core.dm.item.Bomb.BombKind;
+import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.MenusManager;
-import com.hgames.shared.Global;
-import com.hgames.shared.IKeysInterpretation.Action;
-import com.hgames.shared.Tags;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.grid.Constants;
-import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.item.Bomb;
-import com.hgames.shared.item.Bomb.BombKind;
-import com.hgames.shared.item.Bombs;
-import com.hgames.shared.item.InventoryItemDisplay;
-import com.hgames.shared.item.Item;
-import com.hgames.shared.item.Potion;
-import com.hgames.shared.item.Potions;
-import com.hgames.shared.ui.ToggableMenu;
 
 import squidpony.panel.IColoredString;
 

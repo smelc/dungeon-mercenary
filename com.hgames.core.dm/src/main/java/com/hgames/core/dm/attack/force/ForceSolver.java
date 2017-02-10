@@ -1,0 +1,482 @@
+package com.hgames.core.dm.attack.force;
+
+import com.hgames.core.dm.Game;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.Game.PlayerChangeLevelException;
+import com.hgames.core.dm.animations.IAnimation;
+import com.hgames.core.dm.attack.IAttackSolver;
+import com.hgames.core.dm.attack.ISpell;
+import com.hgames.core.dm.attack.ISpell.SpellKind;
+import com.hgames.core.dm.attack.force.Affected.AffectedKind;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.color.IColor;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.dm.item.IRunic;
+import com.hgames.core.dm.item.IWeapon;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemNCoord;
+import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.level.BarrelKind;
+import com.hgames.core.dm.level.BarrelNCoord;
+import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.level.LightLevelPlacement;
+import com.hgames.core.dm.level.Movable;
+import com.hgames.core.dm.level.Movable.MovableKind;
+import com.hgames.core.dm.messages.IMessages;
+
+import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
+
+/**
+ * @author smelC
+ */
+public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
+
+	/** The item causing force */
+	protected final ItemWithRunics trigger;
+	protected final Coord attacked;
+
+	protected final int forceLevel;
+
+	public ForceSolver(Game<T> game, Level<T> level, IAnimate attacker, ItemWithRunics trigger,
+			Coord attacked) {
+		super(game, level, attacker);
+		this.trigger = trigger;
+		this.attacked = attacked;
+
+		Integer forceLevel = null;
+		switch (trigger.getIWRKind()) {
+		case ARMOR:
+		case SHIELD:
+		case WEAPON:
+			forceLevel = trigger.getLevel(RunicKind.FORCE);
+			break;
+		case SPELL:
+			final ISpell s = (ISpell) trigger;
+			forceLevel = s.getSpellKind() == SpellKind.FORCE ? s.getEffectiveLevel() : 0;
+			break;
+		}
+		if (forceLevel == null)
+			throw Utils.newUnmatchedISE(trigger.getIWRKind());
+		this.forceLevel = forceLevel;
+		if (this.forceLevel <= 0)
+			Global.errLog(Tags.COMBAT, "Building a useless instance of " + getClass().getSimpleName());
+	}
+
+	@Override
+	/** You should never call that */
+	public void solve() {
+		solve0(true);
+	}
+
+	/**
+	 * You should call that if applying this solver on something that isn't a
+	 * player
+	 */
+	public void solveOnNonPlayer() {
+		solve0(false);
+	}
+
+	private void solve0(boolean printWarning) {
+		if (printWarning)
+			Global.errLog(Tags.GAME, "Don't call " + getClass().getSimpleName()
+					+ "::solve, call fsolve instead. But I'll recover for you.");
+		try {
+			fsolve();
+		} catch (PlayerChangeLevelException e) {
+
+			Global.errLog(Tags.GAME, "Ignoring " + e + ". Let's pray for the best.");
+			e.printStackTrace();
+			return;
+		}
+	}
+
+	/** Safe API */
+	public void fsolve() throws PlayerChangeLevelException {
+		if (forceLevel == 0)
+			return;
+
+		final Coord c = attacked;
+		if (!level.grid.isInGrid(attacked))
+			return;
+
+		final IMapCell cell = level.grid.getCellAt(c);
+		final Affected affected = getAffected(cell);
+
+		if (affected == null)
+			/* Nothing to do */
+			return;
+
+		IAnimate dealer = null;
+		switch (affected.getKind()) {
+		case ANIMATE:
+			final boolean attack = triggerIsAttack();
+			final IAnimate hitAnimate = (IAnimate) affected.get();
+			if (hitAnimate.isDead() || hitAnimate.getRace().isImmuneTo(RunicKind.FORCE))
+				/* Nothing to do */
+				return;
+			dealer = attack ? attacker : hitAnimate;
+			break;
+		case BARREL:
+		case ITEM:
+			dealer = attacker;
+			break;
+		}
+
+		if (dealer == null) {
+			assert false;
+			Global.errLog(Tags.GAME, "Seeing a null dealer in ForceSolver.");
+			return;
+		}
+
+		final RNG detail = global.detailRNG;
+
+		final int probability = getProbability(forceLevel);
+
+		if (probability < 100 && probability < detail.nextInt(101))
+			/* Doesn't trigger */
+			return;
+
+		final Coord dcoord = dealer.toCoord();
+		Coord hcoord = c;
+		final Direction hitDirection;
+		if (dcoord.isAdjacent(hcoord))
+			hitDirection = dcoord.toGoTo(hcoord);
+		else
+			hitDirection = Direction.toGoTo(dcoord, hcoord);
+		final Level<?> lvl = dealer.getLevel();
+		final IMapCell[][] map = lvl.grid.map;
+
+		final int flyingDistance = getForceFlyingDistance(forceLevel);
+
+		int effectiveFlyingDistance = 0;
+		Coord cur = hcoord;
+		final int mapWidth = map.length;
+		final int mapHeight = mapWidth == 0 ? 0 : map[0].length;
+		ForceBlocker blocker = null;
+		for (int i = 0; i < flyingDistance; i++) {
+			assert blocker == null;
+			final Coord next = cur.translate(hitDirection);
+			if (next.x < 0 || next.y < 0 || mapWidth <= next.x || mapHeight <= next.y)
+				/* Off grid */
+				break;
+			final IMapCell mc = map[next.x][next.y];
+			switch (mc.getMapCellKind()) {
+			case CHASM: {
+				final IMapCell.Chasm chasm = (IMapCell.Chasm) mc;
+				if (chasm.hasWalker())
+					blocker = ForceBlocker.get(chasm.getWalker());
+				break;
+			}
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				if (floor.hasWalker())
+					blocker = ForceBlocker.get(floor.getWalker());
+				else if (floor.hasBarrel())
+					blocker = ForceBlocker.get(floor.getBarrelKind());
+				break;
+			case WALL:
+				blocker = ForceBlocker.get((IMapCell.Wall) mc);
+				break;
+			}
+			if (blocker == null) {
+				/* 'mc' isn't a blocking cell */
+				cur = next;
+				effectiveFlyingDistance++;
+			} else {
+				blocker.location = next;
+				break;
+			}
+		}
+
+		assert blocker == null || blocker.getLocation() != null;
+
+		/* Force triggers! */
+		final IColor forceIColor = IRunic.RunicKind.FORCE.getColor();
+		addAnimation(new IAnimation.Beam(lvl, 0f, hcoord, cur, false, forceIColor, false));
+
+		switch (affected.getKind()) {
+		case ANIMATE:
+			if (0 < effectiveFlyingDistance)
+				solveAnimateFlight(effectiveFlyingDistance, dealer, (IAnimate) affected.get(), blocker, cur);
+			return;
+		case ITEM:
+			if (0 == effectiveFlyingDistance)
+				return;
+			//$FALL-THROUGH$
+		case BARREL:
+			solveBarrelOrItemFlight(hcoord, effectiveFlyingDistance, dealer, affected, blocker, cur,
+					hitDirection);
+			return;
+		}
+		throw Utils.newUnmatchedISE(affected.getKind());
+	}
+
+	protected abstract int getProbability(int forceLevel);
+
+	private Affected getAffected(IMapCell mc) {
+		switch (mc.getMapCellKind()) {
+		case CHASM: {
+			final IMapCell.Chasm chasm = (IMapCell.Chasm) mc;
+			final IAnimate walker = chasm.getWalker();
+			if (walker != null)
+				return Affected.get(walker);
+			return null;
+		}
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			final IAnimate walker = floor.getWalker();
+			if (walker != null)
+				return Affected.get(walker);
+			/* (FA-ORDER) we rely on Barrel being before Item */
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				switch (fa) {
+				case BARREL:
+					if (floor.hasAttribute(fa))
+						return Affected.get(floor.getBarrelKind());
+					continue;
+				case ITEM:
+					if (floor.hasAttribute(fa))
+						return Affected.get((Item) floor.getOnFloor());
+					continue;
+				case DOOR:
+				case ON_FIRE:
+				case TRAP:
+					continue;
+				}
+			}
+			return null;
+		case WALL:
+			return null;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	/**
+	 * Method called when an animate is pushed
+	 * 
+	 * @throws PlayerChangeLevelException
+	 */
+	private void solveAnimateFlight(int effectiveFlyingDistance, IAnimate dealer, IAnimate flyer,
+			/* @Nullable */ ForceBlocker blocker, Coord dest) throws PlayerChangeLevelException {
+		final IMessages msgs = global.messages;
+		final HColorCenter<T> hcc = igame.getColorCenter();
+		final T forceColor = hcc.get(RunicKind.FORCE.getColor());
+
+		/*
+		 * Note: a 0 force animate push doesn't explode the blocking barrel if
+		 * any. It'd be weird. We only do it for item and barrel pushing,
+		 * because only the player can do it; and it is fun.
+		 */
+
+		if (blocker != null && 0 < effectiveFlyingDistance) {
+			final int flightDamages = IRunic.Util.forceFlyingDamages(effectiveFlyingDistance);
+
+			doDamages(dealer, flyer, flightDamages, true);
+			final boolean dies = flyer.isDead();
+
+			switch (blocker.getKind()) {
+			case ANIMATE:
+				/* Do damages to blocker */
+				final IAnimate crashedInto = (IAnimate) blocker.get();
+				doDamages(flyer, crashedInto, flightDamages, true);
+				final boolean crashedIntoDies = crashedInto.isDead();
+				addInfo(msgs.crashesAgainstThe(dealer, flyer, crashedInto, dies, crashedIntoDies, trigger),
+						forceColor);
+				break;
+			case BARREL:
+				final BarrelKind bk = (BarrelKind) blocker.get();
+				if (bk.isExplosive()) {
+					/* An explosive barrel */
+					final Coord location = blocker.getLocation();
+					assert location != null;
+					if (location != null)
+						explodeBarrelAt(level, location, bk);
+				}
+				//$FALL-THROUGH$
+			case WALL:
+				addInfo(msgs.crashesAgainstTheWhat(dealer, flyer, blocker, dies, trigger), forceColor);
+				break;
+			}
+		} else {
+			// No blocker
+			switch (trigger.getIWRKind()) {
+			case ARMOR:
+			case SHIELD:
+				addInfo(msgs.blownAwayByArmorOrShieldForce(flyer, dealer, trigger), forceColor);
+				break;
+			case SPELL:
+				addInfo(msgs.blownAwayByForceBeam(flyer, dealer), forceColor);
+				break;
+			case WEAPON:
+				msgs.blownAwayByWeapon(flyer, dealer, (IWeapon) trigger);
+				break;
+			}
+		}
+
+		if (!flyer.isDead()) {
+			final Level<?> flevel = flyer.getLevel();
+			final IMapCell dmc = flevel.grid.getCellAt(dest);
+			switch (dmc.getMapCellKind()) {
+			case CHASM:
+				if (!flyer.isFlying()) {
+					/* Make it fall to the next level */
+					igame.moveResolutioner.makeFallToNextLevel(flevel, flyer, dest, flyer.toCoord());
+					/* Executes if it's a monster, in which case we're done */
+					return;
+				}
+				//$FALL-THROUGH$
+			case FLOOR:
+				level.move(igame, flyer, dest);
+				break;
+			case WALL:
+				Global.errLog(Tags.GAME, "Invalid animate destination : " + dmc);
+				break;
+			}
+		}
+	}
+
+	/**
+	 * @param effectiveFlyingDistance
+	 *            Can only be {@code 0} for {@link MovableKind#BARREL}.
+	 * @param src
+	 *            Where {@code flyer} is now.
+	 */
+	private void solveBarrelOrItemFlight(Coord src, int effectiveFlyingDistance, IAnimate dealer,
+			Affected flyer, /* @Nullable */ ForceBlocker blocker, Coord dest, Direction flyingDirection) {
+		if (!level.grid.isInGrid(dest)) {
+			Global.errLog(Tags.GAME,
+					"Seeing an oob coord in " + getClass().getSimpleName() + "::solveBarrelOrItemFlight");
+			return;
+		}
+
+		Movable toAdd = null;
+		switch (flyer.getKind()) {
+		case ANIMATE:
+			assert 0 < effectiveFlyingDistance;
+			Global.errLog(Tags.GAME,
+					AffectedKind.ANIMATE + " should have been handled in solveAnimateFlight");
+			return;
+		case BARREL:
+			final BarrelKind bk = (BarrelKind) flyer.get();
+			if (0 == effectiveFlyingDistance) {
+				/* A blocked barrel is forced, it explodes if relevant */
+				if (bk.isExplosive()) {
+					assert src.equals(dest);
+					/* Make the barrel explode */
+					explodeBarrelAt(level, src, bk);
+					// No need to explode the nearby barrel if any
+					// It'll be done by the event
+					return;
+				}
+			}
+			toAdd = new BarrelNCoord(bk, src);
+			break;
+		case ITEM:
+			assert 0 < effectiveFlyingDistance;
+			toAdd = new ItemNCoord((Item) flyer.get(), src);
+			break;
+		}
+
+		assert 0 < effectiveFlyingDistance;
+
+		final IMapCell mc = level.grid.getCellAt(dest);
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+			/*
+			 * Having a barrel or item on a chasm is impossible: it falls to the
+			 * next Level.
+			 */
+			try {
+				igame.moveResolutioner.makeFallToNextLevel(level, toAdd, dest, src);
+			} catch (PlayerChangeLevelException e) {
+				// Because of check on 'flyer.getKind()' above
+				assert false;
+				Global.log(Tags.GAME, "Player should not change level when moving a barrel or item", e);
+			}
+			break;
+		case FLOOR:
+			final LightLevelPlacement placement = new LightLevelPlacement(igame, level);
+			Coord finally_ = dest;
+			while (!finally_.equals(src)) {
+				final boolean placed = placeBarrelOrItemAt(placement, finally_, toAdd);
+				if (placed) {
+					if (Global.DEBUG)
+						Global.infoLog(Tags.GAME, "Moved " + toAdd + " from " + src + " to " + finally_);
+					final boolean rmed = level.extras.removeMovable(src, toAdd, false);
+					assert rmed;
+					return;
+				}
+				assert false;
+				finally_ = finally_.translate(flyingDirection.opposite());
+			}
+			Global.errLog(Tags.GAME, "Could not force-pushed barrel/item from " + src);
+			break;
+		case WALL:
+			Global.errLog(Tags.GAME, "Invalid destination of force-pushed barrel/item: wall at " + dest);
+			break;
+		}
+
+		if (blocker != null) {
+			switch (blocker.getKind()) {
+			case ANIMATE:
+			case WALL:
+				break;
+			case BARREL:
+				final BarrelKind bk = ((BarrelNCoord) blocker.get()).bk;
+				if (bk.isExplosive())
+					/* An explosive barrel blocks a force, it explodes */
+					explodeBarrelAt(level, src, bk);
+				break;
+			}
+		}
+	}
+
+	/**
+	 * @param placement
+	 * @param at
+	 *            The position to use (do not use the position within
+	 *            {@code toAdd}).
+	 * @param toAdd
+	 */
+	private boolean placeBarrelOrItemAt(LightLevelPlacement placement, Coord at, Movable toAdd) {
+		switch (toAdd.getMovableKind()) {
+		case ANIMATE:
+			Global.errLog(Tags.GAME, "Not expecting a " + toAdd.getMovableKind() + " kind here");
+			return false;
+		case BARREL:
+			final BarrelNCoord bnc = (BarrelNCoord) toAdd;
+			return placement.placeBarrel(null, at, bnc.bk, false);
+		case ITEM:
+			final ItemNCoord inc = (ItemNCoord) toAdd;
+			return placement.placeItem(at, inc.item, false);
+		}
+		throw Utils.newUnmatchedISE(toAdd.getMovableKind());
+	}
+
+	private boolean triggerIsAttack() {
+		switch (trigger.getIWRKind()) {
+		case ARMOR:
+		case SHIELD:
+			return false;
+		case SPELL:
+		case WEAPON:
+			return true;
+		}
+		throw Utils.newUnmatchedISE(trigger.getIWRKind());
+	}
+
+	/**
+	 * @param forceLevel
+	 * @return The distance to which a monster can be pushed back by force.
+	 */
+	public static int getForceFlyingDistance(int forceLevel) {
+		return forceLevel;
+	}
+}

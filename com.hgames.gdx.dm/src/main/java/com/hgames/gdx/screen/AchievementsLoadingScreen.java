@@ -4,10 +4,10 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.Future;
+import com.hgames.core.dm.achievements.Achievement;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.lib.collection.list.Lists;
-import com.hgames.shared.Future;
-import com.hgames.shared.achievements.Achievement;
-import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
 

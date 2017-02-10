@@ -1,15 +1,14 @@
 package com.hgames.gdx.solvers;
 
-import com.hgames.shared.Game;
-import com.hgames.shared.GameExtras.ShortcutSuggestionKind;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.item.Potion;
-import com.hgames.shared.item.Potion.PotionActionKind;
-import com.hgames.shared.item.PotionSolver;
-import com.hgames.shared.level.Level;
-import com.hgames.shared.scheduling.IEvent;
-import com.hgames.shared.scheduling.PotionSpillEvent;
+import com.hgames.core.dm.Game;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.Potion;
+import com.hgames.core.dm.item.Potion.PotionActionKind;
+import com.hgames.core.dm.item.PotionSolver;
+import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.scheduling.IEvent;
+import com.hgames.core.dm.scheduling.PotionSpillEvent;
 
 import squidpony.squidmath.Coord;
 

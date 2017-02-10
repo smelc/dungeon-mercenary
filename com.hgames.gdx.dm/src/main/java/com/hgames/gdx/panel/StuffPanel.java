@@ -3,8 +3,8 @@ package com.hgames.gdx.panel;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.color.IColor;
 import com.hgames.gdx.GDXGame;
-import com.hgames.shared.color.IColor;
 
 import squidpony.panel.IColoredString;
 

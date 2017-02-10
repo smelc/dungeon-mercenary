@@ -12,9 +12,9 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
 import com.hgames.gdx.panel.TextMenu;
-import com.hgames.shared.Global;
-import com.hgames.shared.Tags;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;

@@ -3,7 +3,7 @@ package com.hgames.gdx.panel;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
-import com.hgames.shared.Utils;
+import com.hgames.core.dm.Utils;
 
 /**
  * @author smelC

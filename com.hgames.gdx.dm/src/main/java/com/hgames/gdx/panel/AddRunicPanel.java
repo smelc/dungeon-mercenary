@@ -6,18 +6,18 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.IGameMenusManager;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.IRunic;
+import com.hgames.core.dm.item.IRunics;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemPresenter;
+import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.GDXGame;
-import com.hgames.shared.IGameMenusManager;
-import com.hgames.shared.Tags;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.item.IRunic;
-import com.hgames.shared.item.IRunic.RunicKind;
-import com.hgames.shared.item.IRunics;
-import com.hgames.shared.item.Item;
-import com.hgames.shared.item.ItemPresenter;
-import com.hgames.shared.item.ItemWithRunics;
-import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
 

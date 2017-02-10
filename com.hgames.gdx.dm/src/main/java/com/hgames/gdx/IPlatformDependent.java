@@ -1,10 +1,10 @@
 package com.hgames.gdx;
 
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.core.dm.persistent.IPlatformHandler;
+import com.hgames.core.dm.persistent.Save;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
-import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
-import com.hgames.shared.persistent.IPlatformHandler;
-import com.hgames.shared.persistent.Save;
 
 import squidpony.squidmath.RNG;
 

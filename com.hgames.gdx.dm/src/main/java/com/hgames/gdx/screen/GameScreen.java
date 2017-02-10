@@ -6,24 +6,24 @@ import java.util.Map;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.Game.GameInput;
+import com.hgames.core.dm.Game.UnbuildableLevel;
+import com.hgames.core.dm.color.IColor;
+import com.hgames.core.dm.dungeonmercenary.DMLevelGenerator;
+import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.level.LevelGenerator;
+import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.monster.MKind;
+import com.hgames.core.dm.persistent.ITextMapInAssetsLoader;
+import com.hgames.core.dm.persistent.Save;
+import com.hgames.core.dm.player.IWinOrLose;
+import com.hgames.core.dm.player.KillList;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.IPlatformDependent;
 import com.hgames.gdx.input.UniformInputProcessor;
-import com.hgames.shared.Game.GameInput;
-import com.hgames.shared.Game.UnbuildableLevel;
-import com.hgames.shared.Global;
-import com.hgames.shared.Tags;
-import com.hgames.shared.Utils;
-import com.hgames.shared.color.IColor;
-import com.hgames.shared.dungeonmercenary.DMLevelGenerator;
-import com.hgames.shared.level.Level;
-import com.hgames.shared.level.LevelGenerator;
-import com.hgames.shared.messages.IMessages;
-import com.hgames.shared.monster.MKind;
-import com.hgames.shared.persistent.ITextMapInAssetsLoader;
-import com.hgames.shared.persistent.Save;
-import com.hgames.shared.player.IWinOrLose;
-import com.hgames.shared.player.KillList;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
@@ -65,7 +65,7 @@ public class GameScreen extends AbstractScreen<Color> {
 	 *            The class to use. Only null when {@code save} is not null.
 	 */
 	public GameScreen(ScreenInput<Color> si, /* @Nullable */Save<Color> save,
-			/* @Nullable */ com.hgames.shared.player.Class clazz) {
+			/* @Nullable */ com.hgames.core.dm.player.Class clazz) {
 		super(si);
 
 		assert (save == null) != (clazz == null);

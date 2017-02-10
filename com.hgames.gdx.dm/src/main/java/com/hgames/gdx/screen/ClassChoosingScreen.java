@@ -12,13 +12,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.utils.Align;
-import com.hgames.shared.achievements.Achievement.AchievementDifficulty;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.item.Item;
-import com.hgames.shared.item.ItemPresenter;
-import com.hgames.shared.messages.IClassesDescriptions;
-import com.hgames.shared.messages.IMessages;
-import com.hgames.shared.player.Class;
+import com.hgames.core.dm.achievements.Achievement.AchievementDifficulty;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemPresenter;
+import com.hgames.core.dm.messages.IClassesDescriptions;
+import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.player.Class;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -32,7 +32,7 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 
 	protected /* @Nullable */ ScrollPane scrollPane;
 
-	protected com.hgames.shared.player.Class chosen = com.hgames.shared.player.Class.OPTIMIST;
+	protected com.hgames.core.dm.player.Class chosen = com.hgames.core.dm.player.Class.OPTIMIST;
 
 	protected final IMarkup<Color> markup = new GDXMarkup();
 
@@ -77,7 +77,7 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 		final IMessages msgs = global.messages;
 		final IClassesDescriptions classesDescs = msgs.getClassesDescriptions();
 		final float w = externalWidth - (borderSize * 2);
-		for (com.hgames.shared.player.Class clazz : com.hgames.shared.player.Class.values()) {
+		for (com.hgames.core.dm.player.Class clazz : com.hgames.core.dm.player.Class.values()) {
 			final VerticalGroup singleClazz = new VerticalGroup();
 			final Label title = new Label(classesDescs.name(clazz, false),
 					new Label.LabelStyle(subtitleFont, titleColor));

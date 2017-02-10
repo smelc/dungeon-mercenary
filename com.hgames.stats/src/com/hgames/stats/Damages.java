@@ -12,21 +12,21 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 
-import com.hgames.shared.Utils;
-import com.hgames.shared.attack.ISpell;
-import com.hgames.shared.attack.ISpell.SpellKind;
-import com.hgames.shared.attack.LightningSolver;
-import com.hgames.shared.attack.force.ForceSolver;
-import com.hgames.shared.color.IColor;
-import com.hgames.shared.dungeonmercenary.DMLevelGenerator;
-import com.hgames.shared.dungeonmercenary.DMMonsterGenerator;
-import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.item.IRunic;
-import com.hgames.shared.item.IWeapon;
-import com.hgames.shared.item.IWeaponDamage;
-import com.hgames.shared.item.Weapons;
-import com.hgames.shared.level.LevelGenerator;
-import com.hgames.shared.monster.Monsters.MonstersFactory;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.attack.ISpell;
+import com.hgames.core.dm.attack.LightningSolver;
+import com.hgames.core.dm.attack.ISpell.SpellKind;
+import com.hgames.core.dm.attack.force.ForceSolver;
+import com.hgames.core.dm.color.IColor;
+import com.hgames.core.dm.dungeonmercenary.DMLevelGenerator;
+import com.hgames.core.dm.dungeonmercenary.DMMonsterGenerator;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.IRunic;
+import com.hgames.core.dm.item.IWeapon;
+import com.hgames.core.dm.item.IWeaponDamage;
+import com.hgames.core.dm.item.Weapons;
+import com.hgames.core.dm.level.LevelGenerator;
+import com.hgames.core.dm.monster.Monsters.MonstersFactory;
 
 import squidpony.squidmath.RNG;
 

@@ -3,21 +3,21 @@ package com.hgames.gdx;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.GdxRuntimeException;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Platform;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.core.dm.highscores.HighScore;
+import com.hgames.core.dm.highscores.HighScores;
+import com.hgames.core.dm.messages.Language;
+import com.hgames.core.dm.persistent.HProperties;
+import com.hgames.core.dm.persistent.HPropertiesKeys;
 import com.hgames.gdx.achievements.DesktopAchievementsAndHighScoresCenter;
 import com.hgames.gdx.achievements.GameJoltAchievementsAndHighScoresCenter;
 import com.hgames.gdx.achievements.NopAchievementsAndHighScoresCenter;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.requests.CloseSessionRequest;
-import com.hgames.shared.Global;
-import com.hgames.shared.Platform;
-import com.hgames.shared.Tags;
-import com.hgames.shared.Utils;
-import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
-import com.hgames.shared.highscores.HighScore;
-import com.hgames.shared.highscores.HighScores;
-import com.hgames.shared.messages.Language;
-import com.hgames.shared.persistent.HProperties;
-import com.hgames.shared.persistent.HPropertiesKeys;
 
 /**
  * @author smelC

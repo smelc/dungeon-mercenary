@@ -5,17 +5,17 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.Align;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.IGameMenusManager;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.wall.Altar;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.item.GDXAltarSolver;
 import com.hgames.lib.collection.list.Lists;
-import com.hgames.shared.Global;
-import com.hgames.shared.IGameMenusManager;
-import com.hgames.shared.Tags;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.grid.Constants;
-import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.wall.Altar;
-import com.hgames.shared.messages.IMessages;
 
 import squidpony.panel.IColoredString;
 

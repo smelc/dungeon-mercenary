@@ -1,12 +1,12 @@
 package com.hgames.gdx.panel.itempanel;
 
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.ArmorSolver;
+import com.hgames.core.dm.item.IArmor;
+import com.hgames.core.dm.item.IArmor.ArmorActionKind;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.GDXGame;
-import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.item.ArmorSolver;
-import com.hgames.shared.item.IArmor;
-import com.hgames.shared.item.IArmor.ArmorActionKind;
-import com.hgames.shared.messages.IMessages;
 
 /**
  * @author smelC

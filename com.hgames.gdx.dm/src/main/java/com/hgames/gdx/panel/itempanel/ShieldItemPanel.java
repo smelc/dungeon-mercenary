@@ -1,9 +1,9 @@
 package com.hgames.gdx.panel.itempanel;
 
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.Shield;
+import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
 import com.hgames.gdx.GDXGame;
-import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.item.Item.WeaponOrShieldActionKind;
-import com.hgames.shared.item.Shield;
 
 /**
  * The instantiation of {@link ItemPanel} for shields.

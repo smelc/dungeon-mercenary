@@ -4,11 +4,11 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.panel.ConcreteTextAndChoicesPanel;
-import com.hgames.shared.Global;
-import com.hgames.shared.Tags;
-import com.hgames.shared.messages.IMessages;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;

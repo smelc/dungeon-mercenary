@@ -17,9 +17,9 @@ import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.Align;
+import com.hgames.core.dm.Utils;
 import com.hgames.gdx.actor.TextActor;
 import com.hgames.gdx.input.ScrollPaneInputListener;
-import com.hgames.shared.Utils;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;

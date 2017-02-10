@@ -1,13 +1,13 @@
 package com.hgames.gdx.panel;
 
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.animations.IAnimation;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.IRunic;
+import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.gdx.GDXGame;
-import com.hgames.shared.Global;
-import com.hgames.shared.Tags;
-import com.hgames.shared.animations.IAnimation;
-import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.item.IRunic;
-import com.hgames.shared.item.IRunic.RunicKind;
-import com.hgames.shared.item.ItemWithRunics;
 
 /**
  * Code that is shared among the two "add runics" panel (see subtypes).

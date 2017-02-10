@@ -1,19 +1,19 @@
 package com.hgames.gdx.solvers;
 
-import com.hgames.shared.Game;
-import com.hgames.shared.GameExtras.ShortcutSuggestionKind;
-import com.hgames.shared.Utils;
-import com.hgames.shared.color.HColorCenter;
-import com.hgames.shared.grid.Constants;
-import com.hgames.shared.gridelement.IAnimate;
-import com.hgames.shared.gridelement.IMapCell;
-import com.hgames.shared.item.Bomb;
-import com.hgames.shared.item.Bomb.BombActionKind;
-import com.hgames.shared.item.BombSolver;
-import com.hgames.shared.level.Level;
-import com.hgames.shared.messages.IMessages;
-import com.hgames.shared.scheduling.BombOrBarrelEvent;
-import com.hgames.shared.scheduling.IEvent;
+import com.hgames.core.dm.Game;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.GameExtras.ShortcutSuggestionKind;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.item.Bomb;
+import com.hgames.core.dm.item.BombSolver;
+import com.hgames.core.dm.item.Bomb.BombActionKind;
+import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.scheduling.BombOrBarrelEvent;
+import com.hgames.core.dm.scheduling.IEvent;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;

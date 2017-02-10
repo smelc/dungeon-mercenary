@@ -8,12 +8,12 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.core.dm.highscores.HighScore;
+import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.player.IWinOrLose;
 import com.hgames.gdx.GDXGame;
 import com.hgames.gdx.IPlatformDependent;
-import com.hgames.shared.achievements.AchievementsAndHighScoresCenter;
-import com.hgames.shared.highscores.HighScore;
-import com.hgames.shared.messages.IMessages;
-import com.hgames.shared.player.IWinOrLose;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;

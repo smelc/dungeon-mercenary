@@ -17,14 +17,14 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.GdxRuntimeException;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.highscores.HighScore;
+import com.hgames.core.dm.highscores.HighScores;
+import com.hgames.core.dm.persistent.HProperties;
+import com.hgames.core.dm.persistent.Save;
 import com.hgames.gdx.gamejolt.GdxGameJolt;
 import com.hgames.gdx.gamejolt.NonGwtGdxGameJolt;
-import com.hgames.shared.Global;
-import com.hgames.shared.Tags;
-import com.hgames.shared.highscores.HighScore;
-import com.hgames.shared.highscores.HighScores;
-import com.hgames.shared.persistent.HProperties;
-import com.hgames.shared.persistent.Save;
 
 import squidpony.squidmath.RNG;
 

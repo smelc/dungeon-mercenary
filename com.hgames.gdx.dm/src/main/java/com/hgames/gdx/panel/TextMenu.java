@@ -19,11 +19,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.SnapshotArray;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.SquidLibCandidate;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.panel.SkeletalButtonsMenu;
 import com.hgames.gdx.actor.HInMenuButton;
-import com.hgames.shared.Global;
-import com.hgames.shared.SquidLibCandidate;
-import com.hgames.shared.Tags;
-import com.hgames.shared.panel.SkeletalButtonsMenu;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
