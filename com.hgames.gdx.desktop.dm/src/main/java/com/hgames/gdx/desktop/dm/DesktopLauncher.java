@@ -1,4 +1,4 @@
-package com.hgames.gdx.desktop;
+package com.hgames.gdx.desktop.dm;
 
 import com.badlogic.gdx.Files.FileType;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplication;
