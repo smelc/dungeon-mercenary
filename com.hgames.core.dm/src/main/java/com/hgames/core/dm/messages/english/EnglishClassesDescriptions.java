@@ -25,8 +25,7 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 			result = "Barbarian";
 			break;
 		case CONJUROR_OF_CHEAP_TRICKS:
-			result = "Conjuror of cheap tricks";
-			break;
+			return "Conjuror" + (plural ? "s" : "") + " of cheap tricks";
 		case ELEMENTS_CONJUROR:
 			result = "Elements conjuror";
 			break;
@@ -80,7 +79,7 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 					"are specialists at instantly killing their enemies, thanks to their deadly enchanted daggers, and the daggers' special attacks (",
 					null);
 			result.append("Alt", HelpSkeleton.MODIFIER_COLOR);
-			result.append("+ move).", null);
+			result.append(" + move).", null);
 			break;
 		case BARBARIAN:
 			result.append("excel at pulverizing and massacring every race and species.", null);
@@ -133,7 +132,7 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 
 	@Override
 	public String startWithTheFollowingEquipment(Class clazz) {
-		return name(clazz, true) + " start with the following equipment";
+		return "They start with the following equipment";
 	}
 
 }

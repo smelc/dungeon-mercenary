@@ -6,8 +6,11 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.EventListener;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
@@ -19,9 +22,10 @@ import com.hgames.core.dm.item.ItemPresenter;
 import com.hgames.core.dm.messages.IClassesDescriptions;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.player.Class;
+import com.hgames.gdx.actor.ActorLiner;
+import com.hgames.gdx.actor.FixedWidthTextActor;
 
 import squidpony.ColoredStringList;
-import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
 
@@ -32,9 +36,12 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 
 	protected /* @Nullable */ ScrollPane scrollPane;
 
-	protected com.hgames.core.dm.player.Class chosen = com.hgames.core.dm.player.Class.OPTIMIST;
+	/** null <==> cancellation */
+	protected /* @Nullable */ com.hgames.core.dm.player.Class chosen = com.hgames.core.dm.player.Class.OPTIMIST;
 
 	protected final IMarkup<Color> markup = new GDXMarkup();
+
+	private ShapeRenderer renderer;
 
 	public ClassChoosingScreen(AbstractScreen.ScreenInput<Color> si) {
 		super(si);
@@ -58,6 +65,10 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 		final float borderSize = HighScoresScreen.getBorderSize(this);
 		final float externalWidth = HighScoresScreen.getExternalWidth(this, borderSize);
 
+		all.padTop(borderSize);
+		all.space((borderSize * 2) + 4);
+		all.padBottom(borderSize);
+
 		final VerticalGroup classg = new VerticalGroup();
 		classg.align(Align.left);
 		addClasses(classg, titleFont, subtitleFont, textFont,
@@ -69,12 +80,41 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 
 	@Override
 	protected EventListener getInputListener() {
-		return null;
+		return new InputListener() {
+			@Override
+			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				/* Wanna receive touchUp */
+				return true;
+			}
+
+			@Override
+			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+				dispose();
+			}
+
+			@Override
+			public boolean keyTyped(InputEvent event, char c) {
+				if (isEscapeOrBackspace(c)) {
+					chosen = null;
+					ClassChoosingScreen.this.dispose();
+					return true;
+				} else
+					return false;
+			}
+
+			private boolean isEscapeOrBackspace(char c) {
+				return c == '' || c == '';
+			}
+
+		};
 	}
 
 	private void addClasses(VerticalGroup group, BitmapFont titleFont, BitmapFont subtitleFont,
 			BitmapFont textFont, Color titleColor, Color textColor, float externalWidth, float borderSize) {
 		final IMessages msgs = global.messages;
+		if (renderer == null)
+			renderer = new ShapeRenderer();
+		final Color border = Color.WHITE;
 		final IClassesDescriptions classesDescs = msgs.getClassesDescriptions();
 		final float w = externalWidth - (borderSize * 2);
 		for (com.hgames.core.dm.player.Class clazz : com.hgames.core.dm.player.Class.values()) {
@@ -89,7 +129,10 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 
 			singleClazz.left();
 			singleClazz.setWidth(w);
-			group.addActor(singleClazz);
+
+			final Actor wrapper = new ActorLiner<VerticalGroup>(renderer, singleClazz,
+					Align.top | Align.bottom, 1, border);
+			group.addActor(wrapper);
 		}
 	}
 
@@ -106,34 +149,35 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 		final ItemPresenter<Color> ip = new ItemPresenter<>(hcc, global.messages);
 
 		if (!acc.isEmpty()) {
-			text.addTextOnNewLine(classesDescs.startWithTheFollowingEquipment(clazz) + ": ");
+			text.addText(" ");
+			text.addText(classesDescs.startWithTheFollowingEquipment(clazz) + ": ");
 			final Iterator<Item> it = acc.iterator();
-			while (it.hasNext())
-				text.addTextOnNewLine("  " + ip.present(it.next(), 1));
+			while (it.hasNext()) {
+				text.addTextOnNewLine("  ");
+				text.addText(ip.present(it.next(), 1));
+			}
+			// For padding. Required, otherwise looks bad :-(
+			text.addTextOnNewLine("");
 		}
 
-		final String EOL = "\n"; // as expected by Label's wrapping
+		final FixedWidthTextActor<Color> actor = new FixedWidthTextActor<Color>(font, text, markup);
+		return actor;
+	}
 
-		final StringBuilder builder = new StringBuilder();
-		final Iterator<IColoredString<Color>> it = text.iterator();
-		while (it.hasNext()) {
-			builder.append(it.next().presentWithMarkup(markup));
-			if (it.hasNext())
-				builder.append(EOL);
-		}
+	@Override
+	public void dispose() {
+		super.dispose();
 
-		final Label label = new Label(builder.toString(), new Label.LabelStyle(font, null));
-		/*
-		 * This call invalidates the layout of the GUI hierarchy so it's
-		 * important to do it before registering the Label anywhere.
-		 */
-		label.setWrap(true);
-		return label;
+		if (renderer != null && !renderer.isDrawing())
+			renderer.dispose();
 	}
 
 	@Override
 	protected AbstractScreen<Color> getNext0() {
-		return new GameScreen(toScreenInput(), null, chosen);
+		if (chosen == null)
+			return new StartupScreen(toScreenInput());
+		else
+			return new GameScreen(toScreenInput(), null, chosen);
 	}
 
 	@Override
