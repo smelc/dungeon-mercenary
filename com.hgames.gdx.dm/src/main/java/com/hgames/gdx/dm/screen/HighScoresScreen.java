@@ -59,7 +59,7 @@ public class HighScoresScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 		final BitmapFont textFont = getTextFont(this);
 		textFont.getData().markupEnabled |= true;
 
-		final float borderSize = getBorderSize(this);
+		final float borderSize = getPadSize(this);
 		topLevel.padBottom(borderSize);
 
 		final HColorCenter<Color> hcc = getColorCenter();
@@ -188,13 +188,8 @@ public class HighScoresScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 		return ham.getSerifFont(szm.cellWidth, true);
 	}
 
-	static float getBorderSize(AbstractScreen<?> caller) {
+	static float getPadSize(AbstractScreen<?> caller) {
 		final ScreenSizeManager szm = caller.getScreenSizeManager();
 		return szm.cellHeight / 3;
-	}
-
-	static float getExternalWidth(AbstractScreen<?> caller, float borderSize) {
-		final ScreenSizeManager szm = caller.getScreenSizeManager();
-		return Math.max(0, szm.screenWidth - (borderSize * 2));
 	}
 }

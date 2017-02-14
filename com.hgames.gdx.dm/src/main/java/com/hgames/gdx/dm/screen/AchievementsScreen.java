@@ -55,12 +55,12 @@ public class AchievementsScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 		// final float scrollbarWidth =
 		// ConcreteTextPanel.getScrollbarSize(scrollPane, false, true);
 
-		final float borderSize = HighScoresScreen.getBorderSize(this);
-		all.padTop(borderSize);
-		all.space((borderSize * 2) + 4);
-		all.padBottom(borderSize);
+		final float padSize = HighScoresScreen.getPadSize(this);
+		all.padTop(padSize);
+		all.space((padSize * 2) + 4);
+		all.padBottom(padSize);
 
-		final float externalWidth = HighScoresScreen.getExternalWidth(this, borderSize);
+		final float w = all.getWidth();
 		final float textDescent = textFont.getDescent();
 
 		final EnumSet<AchievementDifficulty> seens = EnumSet.noneOf(AchievementDifficulty.class);
@@ -89,15 +89,15 @@ public class AchievementsScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 
 					final float x = getX();
 					final float y = getY();
-					final float topy = y + getHeight() - borderSize;
+					final float topy = y + getHeight() - padSize;
 
 					batch.end();
 					final Matrix4 m = batch.getTransformMatrix();
 					sr.setTransformMatrix(m);
 					sr.begin(ShapeType.Filled);
 					sr.setColor(black);
-					sr.rect(x, y - borderSize + textDescent, externalWidth, 1);
-					sr.rect(x, topy, externalWidth, 1);
+					sr.rect(x, y - padSize + textDescent, w, 1);
+					sr.rect(x, topy, w, 1);
 					sr.end();
 					batch.begin();
 				}
@@ -105,18 +105,18 @@ public class AchievementsScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 			final boolean achieved = achieveds.contains(a);
 			final Label title = new Label(global.messages.achievementBrief(a),
 					new Label.LabelStyle(subtitleFont, achieved ? titleColor : grey));
-			title.setWidth(externalWidth - (borderSize * 2));
+			title.setWidth(w);
 			singleAchievement.addActor(title);
 			final boolean disclosed = achieved || !a.secret();
 			final Actor descActor = new Label(
 					disclosed ? global.messages.achievementDescription(a)
 							: global.messages.lockedAchievement(),
 					new Label.LabelStyle(textFont, achieved ? white : grey));
-			descActor.setWidth(externalWidth - (borderSize * 2));
+			descActor.setWidth(w);
 			singleAchievement.addActor(descActor);
 
 			singleAchievement.left();
-			singleAchievement.setWidth(externalWidth);
+			singleAchievement.setWidth(w);
 			all.addActor(singleAchievement);
 		}
 

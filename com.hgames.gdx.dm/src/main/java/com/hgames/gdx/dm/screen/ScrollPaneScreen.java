@@ -33,19 +33,20 @@ public abstract class ScrollPaneScreen<T extends Color, U extends Actor> extends
 		ConcreteTextPanel.installScrollPaneStyle(getAssetManager(), scrollPane, sizeManager.cellWidth,
 				sizeManager.cellHeight);
 
-		init(scrollPaneSlave);
-
-		final float borderSize = HighScoresScreen.getBorderSize(this);
-		final float externalWidth = HighScoresScreen.getExternalWidth(this, borderSize);
-		scrollPane.setSize(externalWidth, sizeManager.screenHeight);
+		scrollPane.setSize(sizeManager.screenWidth, sizeManager.screenHeight);
 		scrollPane.setForceScroll(false, true);
 		scrollPane.setFadeScrollBars(false);
+
+		// A bit of space is lost if there's no scrollbar. It's okay.
+		scrollPaneSlave.setWidth(Math.max(0,
+				sizeManager.screenWidth - ConcreteTextPanel.getScrollbarSize(scrollPane, false, true)));
+
+		init(scrollPaneSlave);
+
 		scrollPane.addListener(new ScrollPaneInputListener(scrollPane));
 		final EventListener el = getInputListener();
 		if (el != null)
 			scrollPane.addListener(el);
-
-		scrollPaneSlave.setWidth(externalWidth);
 
 		stage = buildStage();
 		stage.addActor(scrollPane);
@@ -59,6 +60,11 @@ public abstract class ScrollPaneScreen<T extends Color, U extends Actor> extends
 
 	protected abstract U getMaster();
 
+	/**
+	 * @param master
+	 *            The actor returned by {@link #getMaster()}. Its width has been
+	 *            set.
+	 */
 	protected abstract void init(U master);
 
 	protected abstract /* @Nullable */ EventListener getInputListener();

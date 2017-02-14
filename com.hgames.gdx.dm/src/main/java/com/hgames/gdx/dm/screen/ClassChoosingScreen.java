@@ -60,7 +60,7 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 	private final BitmapFont titleFont;
 	private final BitmapFont subtitleFont;
 	private final BitmapFont textFont;
-	private final float borderSize;
+	private final float padSize;
 
 	private final Color titleColor;
 	private final Color borderColor;
@@ -77,7 +77,7 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 		this.titleFont = HighScoresScreen.getTitleFont(this);
 		this.subtitleFont = AchievementsScreen.getSubTitleFont(this);
 		this.textFont = HighScoresScreen.getTextFont(this);
-		this.borderSize = HighScoresScreen.getBorderSize(this);
+		this.padSize = HighScoresScreen.getPadSize(this);
 
 		this.classesDescs = global.messages.getClassesDescriptions();
 
@@ -93,16 +93,12 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 
 	@Override
 	protected void init(VerticalGroup all) {
-		final float externalWidth = HighScoresScreen.getExternalWidth(this, borderSize);
+		all.padTop(padSize);
+		all.space((padSize * 2) + 4);
+		all.padBottom(padSize);
 
-		all.padTop(borderSize);
-		all.space((borderSize * 2) + 4);
-		all.padBottom(borderSize);
-
-		final VerticalGroup classg = new VerticalGroup();
-		classg.align(Align.left);
-		addClasses(classg, externalWidth);
-		all.addActor(classg);
+		all.align(Align.left);
+		addClasses(all);
 		all.align(Align.left);
 	}
 
@@ -145,10 +141,10 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 		};
 	}
 
-	private void addClasses(VerticalGroup group, float externalWidth) {
+	private void addClasses(VerticalGroup group) {
 		if (renderer == null)
 			renderer = new ShapeRenderer();
-		final float w = externalWidth - (borderSize * 2);
+		final float w = group.getWidth();
 		for (final Class clazz : com.hgames.core.dm.player.Class.values()) {
 			final boolean greify = false;
 			final boolean go = false;
@@ -227,7 +223,7 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 		if (go) {
 			final Actor button = new Label("Go!", new Label.LabelStyle(titleFont, borderColor));
 			final ActorBorderer<?> goWrapper = new ActorBorderer<Actor>(renderer, button, CornerStyle.ROUNDED,
-					borderSize, getColorCenter().getActionPanelBorderColor());
+					padSize, getColorCenter().getActionPanelBorderColor());
 			goWrapper.addListener(new InputListener() {
 				@Override
 				public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
@@ -244,8 +240,8 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 			});
 			goWrapper.yoffset = textFont.getDescent();
 			final Container<?> goPadder = new Container<Actor>(goWrapper);
-			goPadder.padLeft(borderSize);
-			goPadder.padRight(borderSize);
+			goPadder.padLeft(padSize);
+			goPadder.padRight(padSize);
 
 			final float clazzWidth = Math.max(0, width - goPadder.getPrefWidth());
 			final Actor clazzActor = buildClassDescriptionActor(clazz, grey, clazzWidth);
