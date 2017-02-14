@@ -63,19 +63,10 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 				game.getSerifFont(SerifFontUser.TEXT_PANEL), stretchVertically, pk);
 	}
 
-	public void init(GDXGame game, List<IColoredString<Color>> text) {
+	public void init(GDXGame game, Collection<? extends IColoredString<Color>> text, boolean fullScreen) {
 		final SizeManager szm = game.getSizeManager();
-		super.init(desiredWidth(szm), desiredMaxHeight(szm), stretchVertically, text);
-	}
-
-	@Override
-	/*
-	 * To forbid redefinition. You shouldn't only call it if you're doing a
-	 * fullscreen panel.
-	 */
-	public final void init(float width, float maxHeight, boolean stretchVertically,
-			Collection<? extends IColoredString<Color>> text) {
-		super.init(width, maxHeight, stretchVertically, text);
+		super.init(fullScreen ? szm.screenPixelsWidth : desiredWidth(szm),
+				fullScreen ? szm.screenPixelsHeight : desiredMaxHeight(szm), stretchVertically, text);
 	}
 
 	@Override

@@ -49,6 +49,7 @@ import com.hgames.gdx.dm.panel.ConcreteTextPanel;
 import com.hgames.gdx.dm.panel.DropPanel;
 import com.hgames.gdx.dm.panel.ForgePanel;
 import com.hgames.gdx.dm.panel.HPanel;
+import com.hgames.gdx.dm.panel.HPanel.PanelKind;
 import com.hgames.gdx.dm.panel.InGameMenu;
 import com.hgames.gdx.dm.panel.InventoryPanel;
 import com.hgames.gdx.dm.panel.QuaffPanel;
@@ -57,7 +58,6 @@ import com.hgames.gdx.dm.panel.SuggestionPanel;
 import com.hgames.gdx.dm.panel.ThrowPanel;
 import com.hgames.gdx.dm.panel.TightTextMenu;
 import com.hgames.gdx.dm.panel.UnequipPanel;
-import com.hgames.gdx.dm.panel.HPanel.PanelKind;
 import com.hgames.gdx.dm.panel.itempanel.ArmorItemPanel;
 import com.hgames.gdx.dm.panel.itempanel.BombItemPanel;
 import com.hgames.gdx.dm.panel.itempanel.IRunicItemPanel;
@@ -118,13 +118,12 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 
 	public void openHelpTextPanel() {
 		closeAnyMenu();
-		final boolean stretchVertically = true;
-		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, stretchVertically, PanelKind.HELP);
+		final ConcreteTextPanel ctp = new ConcreteTextPanel(game, true, PanelKind.HELP);
 		ctp.borderSize = 0;
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		layoutFullScreenTextPanel(ctp,
 				hcc.translate(game.getGlobal().messages.getHelp().getHelp(game.getKeysInterpretation(), hcc)),
-				stretchVertically, true);
+				true);
 		final Actor actor = ctp.getActor();
 		actor.addListener(new InputListener() {
 
@@ -353,7 +352,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			closeAnyMenu();
 
 		final ConcreteTextPanel ctp = new SuggestionPanel(game);
-		ctp.init(game, text);
+		ctp.init(game, text, false);
 
 		showFadingPanel(ctp);
 	}
@@ -377,7 +376,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		ics.replaceColor(null, hcc.getWhite());
 		icss.add(ics);
 
-		ctp.init(game, icss);
+		ctp.init(game, icss, false);
 
 		showFadingPanel(ctp);
 	}
@@ -550,16 +549,13 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	}
 
 	protected void layoutFullScreenTextPanel(ConcreteTextPanel menu,
-			Collection<? extends IColoredString<Color>> text, boolean stretchVertically, boolean takeFocus) {
+			Collection<? extends IColoredString<Color>> text, boolean takeFocus) {
 		panel = menu;
 		final ScrollPane scrollPane = menu.getScrollPane();
 		Global.infoLog(SquidTags.LAYOUT, "Adding actor: " + panel);
 		game.stage.addActor(scrollPane);
 
-		final SizeManager szm = game.getSizeManager();
-		final float vscrollbarWidth = ConcreteTextPanel.getScrollbarSize(scrollPane, false, true);
-		menu.init(Math.max(szm.screenPixelsWidth - vscrollbarWidth, 0), szm.screenPixelsHeight,
-				stretchVertically, text);
+		menu.init(game, text, true);
 
 		if (takeFocus) {
 			Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName()

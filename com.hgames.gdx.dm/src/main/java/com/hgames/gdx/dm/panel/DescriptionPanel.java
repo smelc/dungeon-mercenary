@@ -21,7 +21,7 @@ public abstract class DescriptionPanel extends ConcreteTextPanel {
 	public DescriptionPanel(final GDXGame game, List<IColoredString<Color>> desc) {
 		super(game, false, PanelKind.OTHER);
 
-		init(game, desc);
+		init(game, desc, false);
 
 		scrollPane.addListener(new InputListener() {
 
