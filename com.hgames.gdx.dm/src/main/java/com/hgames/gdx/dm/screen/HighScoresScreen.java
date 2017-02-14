@@ -4,14 +4,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
@@ -20,8 +19,6 @@ import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.highscores.HighScore;
 import com.hgames.core.dm.highscores.HighScores;
 import com.hgames.gdx.dm.HAssetManager;
-import com.hgames.gdx.dm.input.ScrollPaneInputListener;
-import com.hgames.gdx.dm.panel.ConcreteTextPanel;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
@@ -33,16 +30,13 @@ import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 /**
  * @author smelC
  */
-// FIXME Make a subtype of ScrollPaneScreen
-public class HighScoresScreen extends AbstractScreen<Color> {
+public class HighScoresScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 
 	/**
 	 * {@code null} should not happen, because we only show this screen if a
 	 * Future can indeed be given a List, but being safe below.
 	 */
 	private final /* @Nullable */ HighScores scores;
-
-	protected /* @Nullable */ ScrollPane scrollPane;
 
 	protected final IMarkup<Color> markup = new GDXMarkup();
 
@@ -52,31 +46,21 @@ public class HighScoresScreen extends AbstractScreen<Color> {
 	}
 
 	@Override
-	public void render(float delta) {
-		if (scrollPane != null) {
-			scrollPane.act(delta);
-			stage.draw();
-			return;
-		}
+	protected VerticalGroup getMaster() {
+		return new VerticalGroup();
+	}
 
+	@Override
+	public void init(VerticalGroup topLevel) {
 		/* Contains the title and 'allHS' */
-		final VerticalGroup topLevel = new VerticalGroup();
 		final VerticalGroup allHS = new VerticalGroup();
 
 		final BitmapFont titleFont = getTitleFont(this);
 		final BitmapFont textFont = getTextFont(this);
 		textFont.getData().markupEnabled |= true;
 
-		scrollPane = new ScrollPane(topLevel);
-		ConcreteTextPanel.installScrollPaneStyle(getAssetManager(), scrollPane, sizeManager.cellWidth,
-				sizeManager.cellHeight);
-
 		final float borderSize = getBorderSize(this);
 		topLevel.padBottom(borderSize);
-
-		final float externalWidth = getExternalWidth(this, borderSize);
-
-		// final float textDescent = textFont.getDescent();
 
 		final HColorCenter<Color> hcc = getColorCenter();
 		final Color white = hcc.getWhite();
@@ -105,13 +89,11 @@ public class HighScoresScreen extends AbstractScreen<Color> {
 		topLevel.left();
 		topLevel.space(borderSize * 2);
 		allHS.left();
+	}
 
-		/* 'max' is a defense */
-		scrollPane.setSize(externalWidth, sizeManager.screenHeight);
-		scrollPane.setForceScroll(false, true);
-		scrollPane.setFadeScrollBars(false);
-		scrollPane.addListener(new ScrollPaneInputListener(scrollPane));
-		scrollPane.addListener(new InputListener() {
+	@Override
+	protected EventListener getInputListener() {
+		return new InputListener() {
 
 			private boolean first = true;
 
@@ -147,16 +129,7 @@ public class HighScoresScreen extends AbstractScreen<Color> {
 					return true;
 				}
 			}
-		});
-
-		stage = buildStage();
-		stage.addActor(scrollPane);
-
-		stage.setScrollFocus(scrollPane);
-		stage.setKeyboardFocus(scrollPane);
-
-		Gdx.input.setInputProcessor(stage);
-		Gdx.graphics.requestRendering();
+		};
 	}
 
 	private Actor toActor(BitmapFont font, HighScore highScore, Color normal, Color highlight) {
