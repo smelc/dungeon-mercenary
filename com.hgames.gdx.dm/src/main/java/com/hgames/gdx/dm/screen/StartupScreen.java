@@ -18,6 +18,8 @@ import squidpony.panel.IColoredString;
  * The startup screen, shown when the game is launched.
  * 
  * @author smelC
+ * 
+ * @see ClassChoosingScreen
  */
 public class StartupScreen extends AbstractMenuScreen {
 

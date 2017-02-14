@@ -58,6 +58,7 @@ import com.hgames.core.dm.persistent.Save;
 import com.hgames.core.dm.player.IWinOrLose;
 import com.hgames.core.dm.pool.HPool;
 import com.hgames.core.dm.scheduling.IEvent;
+import com.hgames.gdx.Disposables;
 import com.hgames.gdx.dm.actor.ConcreteHButton;
 import com.hgames.gdx.dm.actor.HButton;
 import com.hgames.gdx.dm.actor.UniformActor;
@@ -274,8 +275,8 @@ public final class GDXGame extends Game<Color> {
 			/* Disposed already (should not happen) */
 			return;
 
-		renderer.dispose();
-		// Should be useless, but to be safe against using a disposed instance
+		Disposables.safeDisposeRenderer(renderer);
+		// To avoid disposing twice
 		renderer = null;
 	}
 

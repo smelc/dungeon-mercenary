@@ -33,6 +33,8 @@ import squidpony.squidmath.RNG;
  * The screen encompassing an instance of {@link GDXGame}.
  * 
  * @author smelC
+ * 
+ * @see ClassChoosingScreen
  */
 public class GameScreen extends AbstractScreen<Color> {
 
