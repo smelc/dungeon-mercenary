@@ -149,7 +149,9 @@ public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 		this.text = new ArrayList<>(text);
 
 		scrollPane.setWidth(width);
-		textActor.setWidth(width);
+		final float taWidth = Math.max(0,
+				width - ConcreteTextPanel.getScrollbarSize(scrollPane, false, true));
+		textActor.setWidth(taWidth);
 
 		if (font == null)
 			throw new NullPointerException(
@@ -164,7 +166,7 @@ public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 			/*
 			 * This doesn't draw to screen, but does the typesetting computation
 			 */
-			final GlyphLayout layout = cache.addText(s, 0, 0, 0, s.length(), width, Align.left, true);
+			final GlyphLayout layout = cache.addText(s, 0, 0, 0, s.length(), taWidth, Align.left, true);
 			totalTextHeight += layout.height;
 		}
 		cache.clear();

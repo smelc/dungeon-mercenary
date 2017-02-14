@@ -79,16 +79,6 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 	}
 
 	@Override
-	protected void yScrollingCallback(boolean required) {
-		super.yScrollingCallback(required);
-
-		if (!required) {
-			/* No margin required */
-			scrollPane.getStyle().background.setRightWidth(0f);
-		}
-	}
-
-	@Override
 	public final PanelKind getPanelKind() {
 		return panelKind;
 	}
@@ -183,8 +173,7 @@ public class ConcreteTextPanel extends HTextPanel<Color> implements HPanel {
 			drawable.setMinWidth(cellWidth / 4);
 			break;
 		case PANELBG:
-			/* Reset to 0 in init if yscrolling isn't required */
-			drawable.setRightWidth(-(cellWidth / 2));
+			drawable.setRightWidth(0);
 			break;
 		case VSCROLL:
 		case VSCROLLKNOB:
