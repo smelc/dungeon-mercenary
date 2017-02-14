@@ -3,22 +3,27 @@ package com.hgames.gdx.dm.screen;
 import java.util.EnumSet;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
-import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
+import com.badlogic.gdx.utils.Align;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.achievements.Achievement.AchievementDifficulty;
+import com.hgames.gdx.Disposables;
+import com.hgames.gdx.actor.ActorLiner;
+import com.hgames.gdx.actor.FixedWidthTextActor;
 import com.hgames.gdx.dm.HAssetManager;
 
+import squidpony.ColoredStringList;
 import squidpony.IColorCenter;
+import squidpony.panel.IMarkup;
+import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 import squidpony.squidgrid.gui.gdx.UIUtil;
 import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
@@ -29,6 +34,8 @@ import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 public class AchievementsScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 
 	protected final EnumSet<Achievement> achieveds;
+	protected final IMarkup<Color> markup = new GDXMarkup();
+	private /* @Nullable */ ShapeRenderer renderer;
 
 	public AchievementsScreen(AbstractScreen.ScreenInput<Color> si, EnumSet<Achievement> achieveds) {
 		super(si);
@@ -50,10 +57,7 @@ public class AchievementsScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 		final Color grey = colorCenter.get(50, 50, 50);
 		final Color white = colorCenter.getWhite();
 
-		final ShapeRenderer sr = new ShapeRenderer();
-
-		// final float scrollbarWidth =
-		// ConcreteTextPanel.getScrollbarSize(scrollPane, false, true);
+		renderer = new ShapeRenderer();
 
 		final float padSize = HighScoresScreen.getPadSize(this);
 		all.padTop(padSize);
@@ -81,43 +85,30 @@ public class AchievementsScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 				all.addActor(diffTitle);
 
 			}
-			final VerticalGroup singleAchievement = new VerticalGroup() {
-
-				@Override
-				public void draw(Batch batch, float parentAlpha) {
-					super.draw(batch, parentAlpha);
-
-					final float x = getX();
-					final float y = getY();
-					final float topy = y + getHeight() - padSize;
-
-					batch.end();
-					final Matrix4 m = batch.getTransformMatrix();
-					sr.setTransformMatrix(m);
-					sr.begin(ShapeType.Filled);
-					sr.setColor(black);
-					sr.rect(x, y - padSize + textDescent, w, 1);
-					sr.rect(x, topy, w, 1);
-					sr.end();
-					batch.begin();
-				}
-			};
+			final VerticalGroup singleAchievement = new VerticalGroup();
 			final boolean achieved = achieveds.contains(a);
 			final Label title = new Label(global.messages.achievementBrief(a),
 					new Label.LabelStyle(subtitleFont, achieved ? titleColor : grey));
 			title.setWidth(w);
 			singleAchievement.addActor(title);
 			final boolean disclosed = achieved || !a.secret();
-			final Actor descActor = new Label(
-					disclosed ? global.messages.achievementDescription(a)
-							: global.messages.lockedAchievement(),
-					new Label.LabelStyle(textFont, achieved ? white : grey));
+			final ColoredStringList<Color> text = ColoredStringList.create(1);
+			text.addColoredText(disclosed ? global.messages.achievementDescription(a)
+					: global.messages.lockedAchievement(), achieved ? white : grey);
+			final Actor descActor = new FixedWidthTextActor<>(textFont, text, markup);
 			descActor.setWidth(w);
 			singleAchievement.addActor(descActor);
 
 			singleAchievement.left();
 			singleAchievement.setWidth(w);
-			all.addActor(singleAchievement);
+
+			final Container<?> padder = new Container<Actor>(singleAchievement);
+			padder.padTop(textDescent);
+			padder.padBottom(-textDescent + padSize);
+
+			final ActorLiner<Actor> liner = new ActorLiner<Actor>(renderer, padder, Align.top | Align.bottom,
+					1, black);
+			all.addActor(liner);
 		}
 
 		all.left();
@@ -172,6 +163,14 @@ public class AchievementsScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 	@Override
 	protected AbstractScreen<Color> getNextAfterResize() {
 		return new AchievementsScreen(toScreenInput(), achieveds);
+	}
+
+	@Override
+	public void dispose() {
+		super.dispose();
+
+		Disposables.safeDisposeRenderer(renderer);
+		renderer = null;
 	}
 
 	static Color toColor(IColorCenter<Color> colorCenter, AchievementDifficulty diff) {

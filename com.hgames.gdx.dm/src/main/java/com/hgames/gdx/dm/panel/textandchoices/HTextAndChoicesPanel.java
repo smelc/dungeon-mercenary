@@ -88,6 +88,9 @@ public abstract class HTextAndChoicesPanel<T extends Color> extends IPanelWithBo
 		if (markup != null)
 			font.getData().markupEnabled |= true;
 		this.textAndButtonsGroup = new Group();
+		// February 14th 2017: I think this would be better if
+		// done with FixedWidthTextActor. Think about it
+		// when writing a new panel like this one.
 		this.textActor = new TextActor<T>(font) {
 			@Override
 			protected T getBackgroundColor() {

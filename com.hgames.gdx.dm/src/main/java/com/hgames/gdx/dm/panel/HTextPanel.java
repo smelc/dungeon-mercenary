@@ -108,6 +108,9 @@ public class HTextPanel<T extends Color> extends IPanelWithBorder.Skeleton<T> {
 		this.font = font;
 		if (markup != null)
 			font.getData().markupEnabled |= true;
+		// February 14th 2017: I think this would be better if
+		// done with FixedWidthTextActor. Think about it
+		// when writing a new panel like this one.
 		this.textActor = new TextActor<T>(font) {
 			@Override
 			protected T getBackgroundColor() {
