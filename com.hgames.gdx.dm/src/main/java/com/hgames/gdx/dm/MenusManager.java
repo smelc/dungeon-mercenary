@@ -583,7 +583,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		final float maxWidth = szm.cellPixelsWidth * (szm.mapMaximumVisibleHorizontalCells - 2);
 		final float maxHeight = szm.cellPixelsHeight * (szm.mapMaximumVisibleVerticalCells - 2);
 
-		bp.layout(maxWidth, maxHeight, false, false);
+		bp.layout(maxWidth, maxHeight, false);
 
 		if (takeFocus) {
 			Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName()

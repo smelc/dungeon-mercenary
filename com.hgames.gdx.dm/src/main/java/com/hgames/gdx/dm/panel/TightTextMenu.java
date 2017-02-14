@@ -78,7 +78,7 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalButtonsMenu
 
 	/**
 	 * The text to display MUST be set later on with
-	 * {@link #layout(float, float, boolean, boolean)}.
+	 * {@link #layout(float, float, boolean)}.
 	 * 
 	 * @param markup
 	 *            An optional way to compute markup.
@@ -88,6 +88,7 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalButtonsMenu
 	 */
 	public TightTextMenu(/* @Nullable */IMarkup<T> markup, final BitmapFont font) {
 		super(markup);
+		this.xspacePadding = 1;
 		if (font == null)
 			throw new NullPointerException(
 					"Font should not be null when building a " + getClass().getSimpleName());
@@ -228,17 +229,12 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalButtonsMenu
 	 * @param maxHeight
 	 *            The maximum height that the scrollpane can take (equal or
 	 *            smaller than the height of the text actor).
-	 * @param stretchHorizontally
-	 *            Whether the {@link ScrollPane} must be extended to
-	 *            {@code maxWidth} if the text's width is less than
-	 *            {@code maxWidth}.
 	 * @param stretchVertically
 	 *            Whether the {@link ScrollPane} must be extended to
 	 *            {@code maxHeight} if the text's height is less than
 	 *            {@code maxHeight}.
 	 */
-	public void layout(float maxWidth, float maxHeight, boolean stretchHorizontally,
-			boolean stretchVertically) {
+	public void layout(float maxWidth, float maxHeight, boolean stretchVertically) {
 		if (font == null)
 			throw new NullPointerException(
 					"The font should be set before calling " + getClass().getSimpleName() + "::init");
@@ -259,18 +255,9 @@ public abstract class TightTextMenu<T extends Color> extends SkeletalButtonsMenu
 				buttonIdx++;
 			}
 
-			final float scrollPaneWidth;
-
-			if (textWidth < maxWidth)
-				/*
-				 * Make the ScrollPane stretch if text doesn't consume entire
-				 * width
-				 */
-				scrollPaneWidth = stretchHorizontally ? maxWidth : textWidth;
-			else
-				scrollPaneWidth = maxWidth;
-
-			textActor.setWidth(textWidth);
+			final float scrollPaneWidth = Math.min(maxWidth, textWidth);
+			textActor.setWidth(
+					Math.max(0, textWidth - ConcreteTextPanel.getScrollbarSize(scrollPane, false, true)));
 			scrollPane.setWidth(scrollPaneWidth);
 		}
 

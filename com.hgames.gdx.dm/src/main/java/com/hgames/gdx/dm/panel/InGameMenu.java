@@ -35,8 +35,6 @@ public abstract class InGameMenu extends TightTextMenu<Color> implements HPanel 
 		super(new GDXMarkup(), game.getSerifFont(SerifFontUser.IN_GAME_MENU));
 		this.game = game;
 
-		this.xspacePadding = 0;
-
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final SizeManager szm = game.getSizeManager();
 
