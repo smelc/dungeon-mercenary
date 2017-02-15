@@ -292,7 +292,7 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 			final Iterator<Item> it = acc.iterator();
 			while (it.hasNext()) {
 				text.addTextOnNewLine("  ");
-				text.addText(ip.present(it.next(), 1));
+				text.addText(hcc.translate(ip.present(it.next(), 1, 1)));
 			}
 			// For padding. Required, otherwise looks bad :-(
 			text.addTextOnNewLine("");

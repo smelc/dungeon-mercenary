@@ -33,9 +33,31 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 	}
 
 	public IColoredString<IColor> presentIColor(Item item, int count) {
+		return present(item, count, 0);
+	}
+
+	@Override
+	public IColoredString<C> present(Item item, int count) {
+		return hcc.translate(presentIColor(item, count));
+	}
+
+	/**
+	 * @param item
+	 * @param count
+	 *            The number of instances of {@code item} to consider (greater
+	 *            than 1 only for stackable items).
+	 * @param verbosity
+	 *            A flag indicating how much information much be displayed. 0
+	 *            means the shortest information, 1 means more, etc.
+	 *            Implementation-dependent.
+	 * @return A description of {@code item}.
+	 */
+	public IColoredString<IColor> present(Item item, int count, int verbosity) {
 		final IColoredString<IColor> buf = new IColoredString.Impl<IColor>();
 		buf.append(item.toDraw(), hcc.toIColor(hcc.getFGColor(item)));
 		buf.append(" ", null);
+
+		final boolean long_ = 0 < verbosity;
 
 		switch (item.getItemKind()) {
 		case ARMOR: {
@@ -44,7 +66,7 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 					Utils.capitalizeFirst(
 							msgs.someArmorKind(Item.Util.getLevel(a, RunicKind.VANILLA), a.getArmorKind())),
 					null);
-			presentNonVanillaRunics(msgs, buf, a.getRunics());
+			presentNonVanillaRunics(msgs, buf, a.getRunics(), long_);
 			break;
 		}
 		case BOMB: {
@@ -67,7 +89,7 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 			final Shield s = (Shield) item;
 			final int vanillaLevel = Item.Util.getLevel(item, RunicKind.VANILLA);
 			buf.append(msgs.someShieldKind(vanillaLevel, s.getShieldKind()), null);
-			presentNonVanillaRunics(msgs, buf, s.getRunics());
+			presentNonVanillaRunics(msgs, buf, s.getRunics(), long_);
 			break;
 		}
 		case SPELL:
@@ -79,15 +101,10 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 			buf.append(Utils.capitalizeFirst(
 					msgs.someWeaponKind(Item.Util.getLevel(item, RunicKind.VANILLA), w.getWeaponKind())),
 					null);
-			presentNonVanillaRunics(msgs, buf, w.getRunics());
+			presentNonVanillaRunics(msgs, buf, w.getRunics(), long_);
 			break;
 		}
 		return buf;
-	}
-
-	@Override
-	public IColoredString<C> present(Item item, int count) {
-		return hcc.translate(presentIColor(item, count));
 	}
 
 	/**
@@ -106,8 +123,8 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 		return msgs;
 	}
 
-	protected static void presentNonVanillaRunics(IMessages msgs, IColoredString<IColor> buf,
-			IRunics runics) {
+	protected static void presentNonVanillaRunics(IMessages msgs, IColoredString<IColor> buf, IRunics runics,
+			boolean long_) {
 		if (runics == null)
 			return;
 		final Iterator<IRunic> it = runics.getNonVanillaRunics().iterator();
@@ -121,15 +138,18 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 			final IRunic r = it.next();
 			final int level = r.getLevel();
 
-			final IColor runicColor = r.getRunicKind().getColor();
+			final RunicKind rk = r.getRunicKind();
+			final IColor runicColor = rk.getColor();
 
 			if (level < 0)
-				buf.append('-', runicColor);
+				buf.append('-', long_ ? null : runicColor);
 			else if (0 < level)
-				buf.append('+', runicColor);
+				buf.append('+', long_ ? null : runicColor);
 
 			if (level != 0)
-				buf.appendInt(Math.abs(level), runicColor);
+				buf.appendInt(Math.abs(level), long_ ? null : runicColor);
+			if (long_)
+				buf.append(" " + msgs.presentRunicKind(rk), runicColor);
 			if (!it.hasNext())
 				buf.append(")", null);
 		}
