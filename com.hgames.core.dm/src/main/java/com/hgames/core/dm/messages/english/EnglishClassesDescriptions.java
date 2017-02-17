@@ -15,6 +15,19 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 	}
 
 	@Override
+	public String introductionTitle() {
+		return "Choose your class below";
+	}
+
+	@Override
+	public String introductionText() {
+		final StringBuilder result = new StringBuilder();
+		result.append(
+				"In Dungeon Mercenary, choosing a class gives you specific starting equipment. Use that to test a particular combination of items! Or if you prefer to let fate decide for you, select class 'Optimist'…");
+		return result.toString();
+	}
+
+	@Override
 	public String name(Class clazz, boolean plural) {
 		String result = null;
 		switch (clazz) {

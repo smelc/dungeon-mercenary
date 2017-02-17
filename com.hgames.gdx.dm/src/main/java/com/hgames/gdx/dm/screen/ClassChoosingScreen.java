@@ -19,6 +19,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.VerticalGroup;
+import com.badlogic.gdx.scenes.scene2d.ui.Widget;
+import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
@@ -27,6 +29,7 @@ import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemPresenter;
 import com.hgames.core.dm.messages.IClassesDescriptions;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.player.Class;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.actor.ActorBorderer;
@@ -97,6 +100,8 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 		all.space((padSize * 2) + 4);
 		all.padBottom(padSize);
 
+		addIntro(all);
+
 		all.align(Align.left);
 		addClasses(all);
 		all.align(Align.left);
@@ -141,21 +146,44 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 		};
 	}
 
-	private void addClasses(VerticalGroup group) {
+	private void addIntro(WidgetGroup parent) {
+		final IMessages msgs = global.messages;
+		final IClassesDescriptions cDescs = msgs.getClassesDescriptions();
+		// Registering FixedWidthTextActor directly into 'parent' doesn't work.
+		// Why ?
+		final VerticalGroup intermediate = new VerticalGroup();
+		final float w = parent.getWidth();
+		intermediate.setWidth(w);
+		intermediate.left();
+		{
+			final Color gold = AchievementsScreen.toColor(colorCenter, AchievementDifficulty.GOLD);
+			final Label title = new Label(cDescs.introductionTitle(), new Label.LabelStyle(titleFont, gold));
+			intermediate.addActor(title);
+		}
+		{
+			final Widget then = new FixedWidthTextActor<Color>(textFont, cDescs.introductionText(),
+					Color.WHITE, markup);
+			then.setWidth(w);
+			intermediate.addActor(then);
+		}
+		parent.addActor(intermediate);
+	}
+
+	private void addClasses(WidgetGroup parent) {
 		if (renderer == null)
 			renderer = new ShapeRenderer();
-		final float w = group.getWidth();
+		final float w = parent.getWidth();
 		for (final Class clazz : com.hgames.core.dm.player.Class.values()) {
 			final boolean greify = false;
 			final boolean go = false;
 			final Actor lined = buildClassActor(clazz, greify, go, w);
-			final ActorLiner<?> wrapper = buildClassActorWrapper(group, clazz, lined, greify, w);
+			final ActorLiner<?> wrapper = buildClassActorWrapper(parent, clazz, lined, greify, w);
 			classToActor.put(clazz, wrapper);
-			group.addActor(wrapper);
+			parent.addActor(wrapper);
 		}
 	}
 
-	private ActorLiner<?> buildClassActorWrapper(final VerticalGroup group, final Class clazz,
+	private ActorLiner<?> buildClassActorWrapper(final WidgetGroup parent, final Class clazz,
 			Actor classActor, boolean greify, final float width) {
 		final ActorLiner<?> wrapper = new ActorLiner<Actor>(renderer, classActor, Align.top | Align.bottom, 1,
 				greify ? grey : borderColor);
@@ -203,13 +231,13 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 
 			private void setActorForClass(Class c, boolean greify_, boolean go_) {
 				final Actor toRemove = classToActor.get(c);
-				final ActorLiner<?> novel = buildClassActorWrapper(group, c,
+				final ActorLiner<?> novel = buildClassActorWrapper(parent, c,
 						buildClassActor(c, greify_, go_, width), greify_, width);
 				if (toRemove == null)
-					group.addActor(novel);
+					parent.addActor(novel);
 				else {
-					group.addActorAfter(toRemove, novel);
-					group.removeActor(toRemove);
+					parent.addActorAfter(toRemove, novel);
+					parent.removeActor(toRemove);
 				}
 				classToActor.put(c, novel);
 			}

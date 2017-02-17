@@ -10,6 +10,10 @@ import squidpony.panel.IColoredString;
  */
 public interface IClassesDescriptions {
 
+	public String introductionTitle();
+
+	public String introductionText();
+
 	public String name(Class clazz, boolean plural);
 
 	public IColoredString<IColor> describe(Class clazz);
