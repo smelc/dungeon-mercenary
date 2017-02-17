@@ -149,24 +149,20 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 	private void addIntro(WidgetGroup parent) {
 		final IMessages msgs = global.messages;
 		final IClassesDescriptions cDescs = msgs.getClassesDescriptions();
-		// Registering FixedWidthTextActor directly into 'parent' doesn't work.
-		// Why ?
-		final VerticalGroup intermediate = new VerticalGroup();
 		final float w = parent.getWidth();
-		intermediate.setWidth(w);
-		intermediate.left();
 		{
 			final Color gold = AchievementsScreen.toColor(colorCenter, AchievementDifficulty.GOLD);
-			final Label title = new Label(cDescs.introductionTitle(), new Label.LabelStyle(titleFont, gold));
-			intermediate.addActor(title);
+			final Widget title = new FixedWidthTextActor<Color>(titleFont, cDescs.introductionTitle(), gold,
+					markup);
+			title.setWidth(w);
+			parent.addActor(title);
 		}
 		{
 			final Widget then = new FixedWidthTextActor<Color>(textFont, cDescs.introductionText(),
 					Color.WHITE, markup);
 			then.setWidth(w);
-			intermediate.addActor(then);
+			parent.addActor(then);
 		}
-		parent.addActor(intermediate);
 	}
 
 	private void addClasses(WidgetGroup parent) {
