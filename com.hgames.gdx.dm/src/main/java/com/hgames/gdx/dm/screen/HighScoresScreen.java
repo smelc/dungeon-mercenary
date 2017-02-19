@@ -18,6 +18,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.highscores.HighScore;
 import com.hgames.core.dm.highscores.HighScores;
+import com.hgames.gdx.actor.FixedWidthTextActor;
 import com.hgames.gdx.dm.HAssetManager;
 
 import squidpony.panel.IColoredString;
@@ -72,6 +73,8 @@ public class HighScoresScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 		topLevel.addActor(diffTitle);
 		topLevel.addActor(allHS);
 
+		final float w = topLevel.getWidth();
+
 		/* High scores */
 		final List<HighScore> highScores = scores == null ? Collections.<HighScore> emptyList()
 				: scores.getHighScores();
@@ -81,7 +84,8 @@ public class HighScoresScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 			allHS.addActor(noHS);
 		} else {
 			for (HighScore highScore : highScores) {
-				final Actor a = toActor(textFont, highScore, white, highlight);
+				final FixedWidthTextActor<?> a = toActor(textFont, highScore, white, highlight);
+				a.setWidth(w);
 				allHS.addActor(a);
 			}
 		}
@@ -132,7 +136,8 @@ public class HighScoresScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 		};
 	}
 
-	private Actor toActor(BitmapFont font, HighScore highScore, Color normal, Color highlight) {
+	private FixedWidthTextActor<?> toActor(BitmapFont font, HighScore highScore, Color normal,
+			Color highlight) {
 		final IColoredString<Color> text = IColoredString.Impl.create();
 		final String spacing = "   ";
 		text.append("#", normal);
@@ -163,7 +168,7 @@ public class HighScoresScreen extends ScrollPaneScreen<Color, VerticalGroup> {
 		final String desc = highScore.getDescription();
 		if (desc != null)
 			text.append(spacing + desc, normal);
-		return new Label(text.presentWithMarkup(markup), new Label.LabelStyle(font, normal));
+		return new FixedWidthTextActor<Color>(font, text, markup);
 	}
 
 	@Override
