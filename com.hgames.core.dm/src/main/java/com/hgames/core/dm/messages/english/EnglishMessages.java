@@ -3,10 +3,10 @@ package com.hgames.core.dm.messages.english;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.hgames.core.dm.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.dm.attack.IAttacker;
@@ -22,38 +22,38 @@ import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
 import com.hgames.core.dm.gridelement.wall.Altar;
+import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
-import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.item.Bomb;
-import com.hgames.core.dm.item.IArmor;
-import com.hgames.core.dm.item.IRunic;
-import com.hgames.core.dm.item.IWeapon;
-import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.ItemNCoord;
-import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.Potion;
-import com.hgames.core.dm.item.Shield;
-import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.item.Bomb.BombActionKind;
 import com.hgames.core.dm.item.Bomb.BombKind;
+import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.IArmor.ArmorActionKind;
+import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicActionKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.IWeapon;
 import com.hgames.core.dm.item.IWeapon.WeaponKind;
+import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Item.ItemKind;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
+import com.hgames.core.dm.item.ItemNCoord;
+import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
+import com.hgames.core.dm.item.Potion;
 import com.hgames.core.dm.item.Potion.PotionActionKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
+import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.Shield.ShieldKind;
 import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.BarrelNCoord;
-import com.hgames.core.dm.level.Level;
-import com.hgames.core.dm.level.Movable;
 import com.hgames.core.dm.level.ILevelBuildingInstructions.LevelKind;
+import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Level.DestroyKind;
+import com.hgames.core.dm.level.Movable;
 import com.hgames.core.dm.messages.IClassesDescriptions;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.messages.IHelp;
@@ -360,11 +360,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public <T> IColoredString<T> toSaveKeyStrokesYouMayUse(HColorCenter<T> hcc, ShortcutSuggestionKind action,
-			char shortcut) {
-		final IColoredString<T> result = IColoredString.Impl.create();
+	public IColoredString<IColor> toSaveKeyStrokesYouMayUse(IColor shortcutColor,
+			ShortcutSuggestionKind action, char shortcut) {
+		final IColoredString<IColor> result = IColoredString.Impl.create();
 		result.append("To save keystrokes, you can use ", null);
-		result.append(String.valueOf(shortcut), hcc.getShortcutColor());
+		result.append(String.valueOf(shortcut), shortcutColor);
 		result.append(" to ", null);
 		switch (action) {
 		case CAST:
@@ -846,16 +846,16 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public <T> IColoredString<T> youTransmute(HColorCenter<T> hcc, RunicKind in, RunicKind out) {
-		final IColoredString<T> result = IColoredString.Impl.create();
+	public IColoredString<IColor> youTransmute(RunicKind in, RunicKind out) {
+		final IColoredString<IColor> result = IColoredString.Impl.create();
 		result.append("You transmute the ", null);
-		result.append(presentRunicKind(in), hcc.get(in.getColor()));
+		result.append(presentRunicKind(in), in.getColor());
 		result.append(" runic into a", null);
 		final String out_ = presentRunicKind(out);
 		if (startsWithVowel(out_))
 			result.append("n", null);
 		result.append(" ", null);
-		result.append(out_, hcc.get(out.getColor()));
+		result.append(out_, out.getColor());
 		result.append(" runic.", null);
 		return result;
 	}
@@ -1379,10 +1379,10 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public <T> IColoredString<T> yourSpellIsReady(HColorCenter<T> hcc, SpellKind sk) {
-		final IColoredString<T> result = IColoredString.Impl.create();
+	public IColoredString<IColor> yourSpellIsReady(SpellKind sk) {
+		final IColoredString<IColor> result = IColoredString.Impl.create();
 		result.append("Your spell of ", null);
-		result.append(presentSpellKind(sk), hcc.get(sk.getIColor()));
+		result.append(presentSpellKind(sk), sk.getIColor());
 		result.append(" is ready.", null);
 		return result;
 	}

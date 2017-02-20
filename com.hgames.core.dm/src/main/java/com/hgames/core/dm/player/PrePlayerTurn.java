@@ -69,7 +69,6 @@ public class PrePlayerTurn<T> {
 		final boolean change = IAnimate.Util.tickTurn(player);
 		final boolean dead = player.isDead();
 		if (change) {
-			final HColorCenter<T> hcc = game.getColorCenter();
 			if (dead) {
 				game.getMessageService().write(global.messages.theFooDiesOfPoisoning(player),
 						Colors.MESSAGES_REDISH);
@@ -87,7 +86,8 @@ public class PrePlayerTurn<T> {
 					final ISpell spell = cooldowning.get(i);
 					assert spell != null;
 					if (spell.isReady())
-						game.writeInInfoPanel(global.messages.yourSpellIsReady(hcc, spell.getSpellKind()));
+						game.getMessageService()
+								.write(global.messages.yourSpellIsReady(spell.getSpellKind()));
 				}
 			}
 			/* in doubt */

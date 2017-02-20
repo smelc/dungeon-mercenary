@@ -58,6 +58,7 @@ import com.hgames.core.dm.scheduling.MonsterTurnEvent;
 import com.hgames.core.dm.scheduling.Scheduler;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
@@ -529,8 +530,9 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		/* Pour 'ias' animations into {@code this} */
 		getAnimationsPerformer().enqueueAllAnimations(ias.getAnimations());
 
+		final IMessageService ms = getMessageService();
 		for (IColoredString<T> info : ias.getInfos())
-			writeInInfoPanel(info);
+			ms.write(info);
 
 		/* Stuff not done by solvers */
 		for (IAnimate killed : ias.getKills())

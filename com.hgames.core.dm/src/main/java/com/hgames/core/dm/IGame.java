@@ -21,7 +21,6 @@ import com.hgames.core.dm.player.KillList;
 import com.hgames.core.dm.scheduling.Scheduler;
 
 import squidpony.ColoredStringList;
-import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
@@ -152,8 +151,6 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>> {
 	public void requestRendering();
 
 	public void highlight(Coord[] path, T color);
-
-	public void writeInInfoPanel(IColoredString<T> cs);
 
 	/**
 	 * @param fow

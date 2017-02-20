@@ -441,18 +441,6 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void writeInInfoPanel(IColoredString<Color> cs) {
-		if (this.infoPanel == null) {
-			Global.infoLog(Tags.GAME, "Cannot write message: '" + cs.present()
-					+ "', because I'm initializing. This is not a bug.");
-			return;
-		}
-
-		this.infoPanel.addFirst(cs);
-		requestRendering();
-	}
-
-	@Override
 	public void toggleThrowMode(/* @Nullable */ ThrowableItemSolver<?, ?> solver) {
 		final boolean goOrReturn = solver != null;
 		if (goOrReturn) {

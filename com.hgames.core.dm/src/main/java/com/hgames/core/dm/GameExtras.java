@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.hgames.core.dm.attack.IAttacker;
+import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.level.Level;
@@ -161,8 +162,9 @@ public final class GameExtras<T> {
 			if (shouldSuggestShortcuts()) {
 				final KeysInterpretation kinterp = game.getKeysInterpretation();
 				final char shortcut = kinterp.getShortcut(ssk.toAction());
-				game.writeInInfoPanel(
-						game.getMessages().toSaveKeyStrokesYouMayUse(game.getColorCenter(), ssk, shortcut));
+				final HColorCenter<T> hcc = game.getColorCenter();
+				game.getMessageService().write(game.getMessages()
+						.toSaveKeyStrokesYouMayUse(hcc.toIColor(hcc.getShortcutColor()), ssk, shortcut));
 				final int nextBound = bound * 2;
 				shortcutToNextSuggestion.put(ssk, nextBound);
 				if (Global.DEBUG)

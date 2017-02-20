@@ -3,6 +3,7 @@ package com.hgames.core.dm.gridelement;
 import java.io.Serializable;
 import java.util.Iterator;
 
+import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IGame;
@@ -24,7 +25,6 @@ import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.scheduling.RaiseEngravedMonsterEvent;
 import com.hgames.core.dm.team.Team;
 
-import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -282,10 +282,8 @@ public class StepEffect implements Serializable {
 								inventory.replace(iwr, novel);
 								rust |= true;
 								if (player) {
-									final IColoredString<T> cs = IColoredString.Impl.create(
-											msgs.yourItemRusts(item),
-											game.getColorCenter().getMessagesRedish());
-									game.writeInInfoPanel(cs);
+									game.getMessageService().write(msgs.yourItemRusts(item),
+											Colors.MESSAGES_REDISH);
 								}
 							}
 						}

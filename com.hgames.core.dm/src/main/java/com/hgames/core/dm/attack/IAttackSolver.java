@@ -35,8 +35,8 @@ import squidpony.squidmath.Coord;
 
 /**
  * How to resolve an attack. Remember that you should not use
- * {@link IGame#writeInInfoPanel(IColoredString)} methods in implementations,
- * but rely on {@link #addInfo(IColoredString)} instead.
+ * {@link IGame#getMessageService()} methods in implementations, but rely on
+ * {@link #addInfo(IColoredString)} instead.
  * 
  * <p>
  * After calling {@link #solve()}, you should very likely call

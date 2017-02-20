@@ -15,29 +15,29 @@ import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
-import com.hgames.core.dm.item.IArmor;
-import com.hgames.core.dm.item.IRunic;
-import com.hgames.core.dm.item.IWeapon;
-import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.Shield;
-import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.item.Bomb.BombActionKind;
 import com.hgames.core.dm.item.Bomb.BombKind;
+import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.IArmor.ArmorActionKind;
+import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicActionKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.IWeapon;
 import com.hgames.core.dm.item.IWeapon.WeaponKind;
+import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
+import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.dm.item.Potion.PotionActionKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
+import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.Shield.ShieldKind;
 import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.level.BarrelKind;
-import com.hgames.core.dm.level.Movable;
 import com.hgames.core.dm.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.dm.level.Level.DestroyKind;
+import com.hgames.core.dm.level.Movable;
 import com.hgames.core.dm.messages.english.EnglishMessages;
 import com.hgames.core.dm.monster.DragonColor;
 import com.hgames.core.dm.monster.MKind;
@@ -133,8 +133,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String getMenuName(ToggableMenu tm, boolean firstWord);
 
-	public <T> IColoredString<T> toSaveKeyStrokesYouMayUse(HColorCenter<T> hcc, ShortcutSuggestionKind action,
-			char shortcut);
+	public IColoredString<IColor> toSaveKeyStrokesYouMayUse(IColor shortcutColor,
+			ShortcutSuggestionKind action, char shortcut);
 
 	public String melt();
 
@@ -272,7 +272,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youBatterYourOnTheForgeAndExtract(ItemWithRunics iwr, int nbRunics);
 
-	public <T> IColoredString<T> youTransmute(HColorCenter<T> hcc, RunicKind in, RunicKind out);
+	public IColoredString<IColor> youTransmute(RunicKind in, RunicKind out);
 
 	public String dashCoolDownAfterSpecialDaggerAttack();
 
@@ -416,7 +416,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String yourItemRusts(Item item);
 
-	public <T> IColoredString<T> yourSpellIsReady(HColorCenter<T> hcc, SpellKind sk);
+	public IColoredString<IColor> yourSpellIsReady(SpellKind sk);
 
 	/**
 	 * @param firebolt

@@ -36,8 +36,7 @@ public final class ForgeTransmuteSolver<U> extends StuffSolver<U, RunicKind> {
 		final InventoryAddResult res = inventory.add(IRunic.Util.getReadOnlyLevel1(out));
 		assert res.added();
 
-		final HColorCenter<U> hcc = game.getColorCenter();
-		game.writeInInfoPanel(game.getGlobal().messages.youTransmute(hcc, item, out));
+		game.getMessageService().write(game.getGlobal().messages.youTransmute(item, out));
 
 		game.getAnimationsPerformer()
 				.enqueueAnimation(IAnimation.Sequence.createNineCircleGradient(ae.getLevel(),
