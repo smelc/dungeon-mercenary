@@ -61,6 +61,7 @@ import com.hgames.gdx.Disposables;
 import com.hgames.gdx.dm.actor.ConcreteHButton;
 import com.hgames.gdx.dm.actor.HButton;
 import com.hgames.gdx.dm.actor.UniformActor;
+import com.hgames.gdx.dm.game.MessageService;
 import com.hgames.gdx.dm.input.GameGestureListener;
 import com.hgames.gdx.dm.input.GameInputProcessor;
 import com.hgames.gdx.dm.input.MapInputListener;
@@ -69,6 +70,8 @@ import com.hgames.gdx.dm.panel.StatusPanel;
 import com.hgames.gdx.dm.screen.GameScreen;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.game.ILevelService;
+import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.ColoredStringList;
 import squidpony.IFilter;
@@ -116,6 +119,7 @@ public final class GDXGame extends Game<Color> {
 
 	/** The panel backing the info area */
 	protected/* @Nullable */InfoPanel<Color> infoPanel;
+	protected final IMessageService messageService;
 
 	private KeysInterpretation keysInterpretation;
 	public InputProcessor inputProcessor;
@@ -143,6 +147,7 @@ public final class GDXGame extends Game<Color> {
 				new GestureDetector(gl), ip);
 
 		this.menus = new MenusManager(this);
+		this.messageService = new MessageService(this);
 	}
 
 	/**
@@ -174,10 +179,10 @@ public final class GDXGame extends Game<Color> {
 				writeInInfoPanel(global.messages.welcomeBackToDepth(current.depth), null);
 			if (startup) {
 				final IMessages msgs = global.messages;
-				writeInInfoPanel(msgs.depth(Level.STARTING_DEPTH, 0, false, false));
+				getMessageService().write(msgs.depth(Level.STARTING_DEPTH, 0, false, false));
 				final String extraWelcome = msgs.welcome(current.levelKind);
 				if (extraWelcome != null)
-					writeInInfoPanel(extraWelcome);
+					getMessageService().write(extraWelcome);
 			}
 		}
 	}
@@ -855,6 +860,21 @@ public final class GDXGame extends Game<Color> {
 			desc = description;
 		return new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1, desc,
 				null);
+	}
+
+	@Override
+	public ILevelService<Level<Color>> getLevelService() {
+		throw Utils.newImplementMeISE();
+	}
+
+	@Override
+	public IMessageService getMessageService() {
+		return messageService;
+	}
+
+	/** No caller to this method should be added */
+	public /* @Nullable */ InfoPanel<Color> getInfoPanel() {
+		return infoPanel;
 	}
 
 	@Override

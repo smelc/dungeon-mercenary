@@ -180,7 +180,7 @@ public class StepEffect implements Serializable {
 						/* Turn high grass into grass */
 						f.setStackTerrain(FloorTerrain.GRASSES[FloorTerrain.GRASSES.length - 1]);
 						if (player) {
-							game.writeInInfoPanel(game.getGlobal().messages.crunchFoliage());
+							game.getMessageService().write(game.getGlobal().messages.crunchFoliage());
 							level.rawMap[cdest.x][cdest.y] = RawMapSymbol.HIGH_GRASS.sym;
 						}
 					}

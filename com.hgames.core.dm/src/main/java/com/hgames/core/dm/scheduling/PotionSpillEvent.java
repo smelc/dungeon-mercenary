@@ -91,7 +91,7 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 			someEffect |= affect(where.x + dir.deltaX, where.y + dir.deltaY, false);
 
 		if (!someEffect)
-			game.writeInInfoPanel(global.messages.thePotionsFlaskUselessBreaksOnTheFloor(pk));
+			game.getMessageService().write(global.messages.thePotionsFlaskUselessBreaksOnTheFloor(pk));
 
 		game.putAll(false);
 	}

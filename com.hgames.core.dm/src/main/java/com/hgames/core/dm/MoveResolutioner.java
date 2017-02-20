@@ -233,7 +233,7 @@ public final class MoveResolutioner<T> {
 			if (d.isDiagonal() && level.grid.isDiagonalMoveStaticallyPossible(c1.x, c1.y, d) != null) {
 				if (!dry) {
 					final RNG detail = game.getDetailRNG();
-					game.writeInInfoPanel(detail.getRandomElement(game.getMessages().bumpIntoWall()));
+					game.getMessageService().write(detail.getRandomElement(game.getMessages().bumpIntoWall()));
 				}
 				return false;
 			}

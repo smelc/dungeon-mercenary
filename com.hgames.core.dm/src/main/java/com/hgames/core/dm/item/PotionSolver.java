@@ -193,7 +193,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		final PotionKind pk = item.getPotionKind();
 		final IMessages messages = game.getGlobal().messages;
 		if (solveSpill)
-			game.writeInInfoPanel(messages.thePotionSpillsOnTheFoo(ae, pk));
+			game.getMessageService().write(messages.thePotionSpillsOnTheFoo(ae, pk));
 		else
 			ae.getInventory().removeOne(pk);
 		switch (pk) {
@@ -264,7 +264,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 					/* Use Telepathy.getDuration() */-1);
 			final boolean player = ae.isPlayer();
 			if (player)
-				game.writeInInfoPanel(messages.youFeelNearbyCreaturesAndMagic());
+				game.getMessageService().write(messages.youFeelNearbyCreaturesAndMagic());
 			final int level = attrs.getLevel(TemporaryEffectKind.TELEPATHY);
 			if (level == 3) {
 				/* Good for you :-) */

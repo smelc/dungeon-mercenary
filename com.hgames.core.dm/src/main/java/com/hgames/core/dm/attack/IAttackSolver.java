@@ -437,7 +437,7 @@ public interface IAttackSolver<T> {
 					final Floor floor = (Floor) mc;
 					if (floor.hasBarrel()) {
 						floor.removeBarrel();
-						igame.writeInInfoPanel(igame.getMessages().theBarrelBlowsUp());
+						igame.getMessageService().write(igame.getMessages().theBarrelBlowsUp());
 					} else
 						Global.infoLog(Tags.GAME, "I thought I would find a barrel at " + where.x + ","
 								+ where.y + ", but maybe it got blown up in a massive explosion ?");
