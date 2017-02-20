@@ -258,7 +258,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.throwEffectAreaColor = get(194, 54, 158);
 
 			this.leader = get(163, 0, 0);
-			this.king = get(0, 0, 255);
+			this.king = get(PotionKind.TELEPATHY.getIColor());
 			this.wizard = king;
 			/* Oh that is so cliché */
 			this.queen = get(218, 35, 183);

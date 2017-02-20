@@ -179,8 +179,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			if (affected == null)
 				return false;
 			if (affected.isPlayer())
-				addInfo(global.messages.youFeelThatYourEntiredBodyBecomeSlowerAsAPurpleHaze(),
-						game.getColorCenter().get(opaquec));
+				addInfo(global.messages.youFeelThatYourEntiredBodyBecomeSlowerAsAPurpleHaze(), opaquec);
 			return true;
 		case TELEPORTATION:
 			return attacker.isPlayer() ? solvePlayerTeleportation() : solveMonsterTeleportation();
@@ -390,7 +389,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		target.setHealth(
 				Math.min(currentHealth + SpellKind.getHealthAmount(spell.getEffectiveLevel()), fullHealth));
 		assert target.getHealth() <= fullHealth;
-		addInfo(global.messages.theFooLooksHealthier(target, false, true), game.getColorCenter().get(icolor));
+		addInfo(global.messages.theFooLooksHealthier(target, false, true), icolor);
 		game.getAnimationsPerformer()
 				.enqueueStatusPanelAnimation(new HealthPotionAnimation(target, currentHealth, fullHealth));
 		return true;
@@ -595,8 +594,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (chosen == null)
 			return attacker.isPlayer();
 
-		addInfo(global.messages.wavesHisHandAndAProtectiveHazeCoalesesAround(attacker, chosen),
-				game.getColorCenter().get(ic));
+		addInfo(global.messages.wavesHisHandAndAProtectiveHazeCoalesesAround(attacker, chosen), ic);
 		return true;
 	}
 
@@ -1193,7 +1191,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				? new NopAttackSolver<T, IAnimate>(igame, level, attacker) : this;
 		if (hit.isPlayer() || (l != null && Boolean.TRUE.equals(l.visibleByPlayersFOV(hit.toCoord())))) {
 			affected.addInfo(global.messages.theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(hit,
-					fireboltOrSlayingOrBreath), game.getColorCenter().get(textColor));
+					fireboltOrSlayingOrBreath), textColor);
 		}
 		final int effectiveLevel = spell.getEffectiveLevel();
 		final int damages = SpellKind.getDamages(

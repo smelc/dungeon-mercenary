@@ -9,9 +9,9 @@ import java.util.Set;
 import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IGame;
+import com.hgames.core.dm.IRace.Intelligence;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.IRace.Intelligence;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.gridelement.BarrelAboutToBlow;
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -28,6 +28,7 @@ import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.scheduling.BombOrBarrelEvent;
 import com.hgames.core.dm.team.Team;
+import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -79,7 +80,7 @@ public interface IAttackSolver<T> {
 	 * 
 	 * @return What to write on the info panel.
 	 */
-	public List<IColoredString<T>> getInfos();
+	public List<IColoredString<IColor>> getInfos();
 
 	/**
 	 * This method MUST be called after {@link #solve()}.
@@ -98,11 +99,11 @@ public interface IAttackSolver<T> {
 
 	public void addInfo(String info);
 
-	public void addInfo(String info, T color);
+	public void addInfo(String info, IColor color);
 
-	public void addInfo(IColoredString<T> info);
+	public void addInfo(IColoredString<IColor> info);
 
-	public void addInfos(List<? extends IColoredString<T>> others);
+	public void addInfos(List<? extends IColoredString<IColor>> others);
 
 	public void addKill(IAnimate kill);
 
@@ -139,7 +140,7 @@ public interface IAttackSolver<T> {
 		private/* @Nullable */List<IAnimation> animations;
 
 		/** Lazily allocated */
-		private/* @Nullable */List<IColoredString<T>> infos;
+		private/* @Nullable */List<IColoredString<IColor>> infos;
 
 		/** The amount of blood spatter that this attack causes */
 		private/* @Nullable */List<Spatter> bloodSpatter;
@@ -178,7 +179,7 @@ public interface IAttackSolver<T> {
 		}
 
 		@Override
-		public List<IColoredString<T>> getInfos() {
+		public List<IColoredString<IColor>> getInfos() {
 			if (infos == null)
 				return Collections.emptyList();
 			else
@@ -247,7 +248,7 @@ public interface IAttackSolver<T> {
 				final boolean sleeping = woundedAI.getState() == AI.AIState.SLEEPING;
 				if (sleeping) {
 					/* Monster wakes up */
-					addInfo(global.messages.wakesUp(wounded), null);
+					addInfo(global.messages.wakesUp(wounded));
 				}
 				/*
 				 * Hitting a guarding monster can make him non-guarding (if non
@@ -309,7 +310,7 @@ public interface IAttackSolver<T> {
 		public final void pourInto(IAttackSolver<T> receptacle) {
 			for (IAnimation animation : getAnimations())
 				receptacle.addAnimation(animation);
-			for (IColoredString<T> info : getInfos())
+			for (IColoredString<IColor> info : getInfos())
 				receptacle.addInfo(info);
 			for (Spatter sp : getSpatter())
 				receptacle.addSpatter(sp);
@@ -336,9 +337,9 @@ public interface IAttackSolver<T> {
 		}
 
 		@Override
-		public final void addInfo(IColoredString<T> info) {
+		public final void addInfo(IColoredString<IColor> info) {
 			if (infos == null)
-				infos = new ArrayList<IColoredString<T>>();
+				infos = new ArrayList<IColoredString<IColor>>();
 			infos.add(info);
 		}
 
@@ -355,9 +356,9 @@ public interface IAttackSolver<T> {
 		}
 
 		@Override
-		public final void addInfo(String info, T c) {
+		public final void addInfo(String info, IColor c) {
 			if (infos == null)
-				infos = new ArrayList<IColoredString<T>>();
+				infos = new ArrayList<IColoredString<IColor>>();
 			infos.add(IColoredString.Impl.create(info, c));
 		}
 
@@ -367,9 +368,9 @@ public interface IAttackSolver<T> {
 		}
 
 		@Override
-		public final void addInfos(List<? extends IColoredString<T>> others) {
+		public final void addInfos(List<? extends IColoredString<IColor>> others) {
 			if (infos == null)
-				infos = new ArrayList<IColoredString<T>>(others.size());
+				infos = new ArrayList<IColoredString<IColor>>(others.size());
 			infos.addAll(others);
 		}
 

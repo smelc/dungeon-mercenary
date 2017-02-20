@@ -58,6 +58,7 @@ import com.hgames.core.dm.scheduling.MonsterTurnEvent;
 import com.hgames.core.dm.scheduling.Scheduler;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.SquidTags;
@@ -525,13 +526,13 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	public void resolve(IAttackSolver<T> ias, boolean putMaps) {
 		final IAttacker attacker = ias.getAttacker();
 
-		final Level<T> level = ias.getLevel();
+		final Level<?> level = ias.getLevel();
 
 		/* Pour 'ias' animations into {@code this} */
 		getAnimationsPerformer().enqueueAllAnimations(ias.getAnimations());
 
 		final IMessageService ms = getMessageService();
-		for (IColoredString<T> info : ias.getInfos())
+		for (IColoredString<IColor> info : ias.getInfos())
 			ms.write(info);
 
 		/* Stuff not done by solvers */

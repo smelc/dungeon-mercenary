@@ -1,25 +1,24 @@
 package com.hgames.core.dm.attack.force;
 
 import com.hgames.core.dm.Game;
+import com.hgames.core.dm.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.force.Affected.AffectedKind;
-import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.item.IRunic;
+import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IWeapon;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemNCoord;
 import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.BarrelNCoord;
 import com.hgames.core.dm.level.Level;
@@ -266,8 +265,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 	private void solveAnimateFlight(int effectiveFlyingDistance, IAnimate dealer, IAnimate flyer,
 			/* @Nullable */ ForceBlocker blocker, Coord dest) throws PlayerChangeLevelException {
 		final IMessages msgs = global.messages;
-		final HColorCenter<T> hcc = igame.getColorCenter();
-		final T forceColor = hcc.get(RunicKind.FORCE.getColor());
+		final IColor forceColor = RunicKind.FORCE.getColor();
 
 		/*
 		 * Note: a 0 force animate push doesn't explode the blocking barrel if

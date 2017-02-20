@@ -61,7 +61,6 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 		final IMessages messages = igame.getGlobal().messages;
 
 		final IColor c = IRunic.RunicKind.LIGHTNING.getColor();
-		final T tc = igame.getColorCenter().get(c);
 
 		final IMapCell[][] map = lvl.grid.map;
 		final int width = map.length;
@@ -122,7 +121,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 						attacker.getMonsterKind().toDragonColor()));
 			else
 				addInfo(IColoredString.Impl
-						.create(messages.isHitByALightning(additional, additional.isDead()), tc));
+						.create(messages.isHitByALightning(additional, additional.isDead()), c));
 		}
 
 		addAnimation(IAnimation.Sequence.create(lvl, animations, false));

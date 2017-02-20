@@ -1,5 +1,6 @@
 package com.hgames.core.dm.attack;
 
+import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
@@ -146,8 +147,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 
 		if (attacked.isDead()) {
 			if (attacked.isPlayer())
-				addInfo(IColoredString.Impl.create(msgs.youDie(),
-						igame.getColorCenter().getMessagesRedish()));
+				addInfo(msgs.youDie(), Colors.MESSAGES_REDISH);
 			/* else do nothing, it is done by the caller */
 		}
 
@@ -184,8 +184,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		else if (!attackerAttrs.discovered) {
 			if (Boolean.TRUE
 					.equals(attacker.getLevel().visibleByPlayersFOV(attacker.getX(), attacker.getY()))) {
-				addInfo(IColoredString.Impl.create(global.messages.theNinjaUnravelsHisHidingCloak(attacker),
-						igame.getColorCenter().getMessagesRedish()));
+				addInfo(global.messages.theNinjaUnravelsHisHidingCloak(attacker), Colors.MESSAGES_REDISH);
 				/* He gets discovered, as he is visible */
 				attackerAttrs.discovered = true;
 			}
@@ -312,8 +311,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 				igame.getAchievementsCenter().recordAchievement(Achievement.CHUCK_NORRIS);
 			if (sbonus == 0) {
 				if (tellDamages)
-					addInfo(IColoredString.Impl
-							.<T> create(msgs.dealtDamageWithTo(attacker, w, attacked, kill), null));
+					addInfo(msgs.dealtDamageWithTo(attacker, w, attacked, kill));
 				/*
 				 * Handle black spider business, after the
 				 * "The spider stings you message"; so that
@@ -613,9 +611,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			doNotTellKill.add(hit);
 
 			final Global global = igame.getGlobal();
-			final T color = igame.getColorCenter().get(IRunic.RunicKind.QUIETUS.getColor());
+			final IColor color = IRunic.RunicKind.QUIETUS.getColor();
 
-			IColoredString<T> msg = null;
+			IColoredString<IColor> msg = null;
 
 			switch (trigger) {
 			case ARMOR:
@@ -694,12 +692,11 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		suckingAE.setHealth(Math.min(fh, h + effectivelySucked));
 
 		final IColor root = RunicKind.VAMPIRISM.getColor();
-		final T color = igame.getColorCenter().get(root);
 		if (attack)
 			addInfo(msgs.feelHealthierAsFooWeaponSucksUpTheBlahLife(suckingAE, (IWeapon) item, suckedAE),
-					color);
+					root);
 		else
-			addInfo(msgs.feelHealthierAsFooDefenseBlocksABlow(suckingAE, item, suckedAE), color);
+			addInfo(msgs.feelHealthierAsFooDefenseBlocksABlow(suckingAE, item, suckedAE), root);
 		addAnimation(IAnimation.Sequence.createNineSparks(attacker.getLevel(), suckingAE.toCoord(), root,
 				detail, Math.max(0, 9 - level), false));
 	}

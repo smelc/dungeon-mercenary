@@ -87,7 +87,15 @@ public final class CastPanel extends StuffPanel {
 
 	@Override
 	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
-		return 1;
+		final int sz = spells.size();
+		for (int i = 0; i < sz; i++) {
+			final ISpell spell = spells.get(i);
+			if (spell != null && spell.isReady())
+				/* +1: skip header */
+				return i + 1;
+		}
+		/* Cancel */
+		return text.size() - 1;
 	}
 
 	@Override
@@ -113,7 +121,6 @@ public final class CastPanel extends StuffPanel {
 		assert jdx < tsz;
 		final ISpell spell = spells.get(jdx);
 		if (!spell.isReady()) {
-			Global.errLog(Tags.MENUS, "Non-ready spell (" + spell + ") should not be bound");
 			return;
 		}
 
