@@ -104,7 +104,7 @@ public final class MoveResolutioner<T> {
 				game.getScheduler().strip(animate);
 				/* Maybe write a message */
 				if (game.extras.visibleFromAPlayer(current, animate.toCoord()))
-					game.writeInInfoPanel(messages.theWhatFallsIntoTheChasm(animate), null);
+					game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate));
 			} else {
 				final Coord start = animate.toCoord();
 				final boolean added = levelAtDepth.addAnimateElementAtOrFallback(true, animate, start,
@@ -119,10 +119,10 @@ public final class MoveResolutioner<T> {
 					/* Maybe write a message */
 					if (game.extras.visibleFromAPlayer(levelAtDepth, end)) {
 						/* Player sees it appearing */
-						game.writeInInfoPanel(messages.aFooFallsFromTheRoof(animate, dies), null);
+						game.getMessageService().write(messages.aFooFallsFromTheRoof(animate, dies));
 					} else if (game.extras.visibleFromAPlayer(current, start)) {
 						/* Player sees it falling */
-						game.writeInInfoPanel(messages.theWhatFallsIntoTheChasm(animate), null);
+						game.getMessageService().write(messages.theWhatFallsIntoTheChasm(animate));
 					}
 				} else {
 					if (Global.DEBUG)
@@ -364,7 +364,7 @@ public final class MoveResolutioner<T> {
 							crash ? Colors.MESSAGES_REDISH : null);
 					final String extraWelcome = msgs.welcome(novel.levelKind);
 					if (extraWelcome != null)
-						game.writeInInfoPanel(extraWelcome, null);
+						game.getMessageService().write(extraWelcome);
 					if (element.isDead())
 						/* Otherwise there's no update */
 						game.requestRendering();
@@ -424,7 +424,7 @@ public final class MoveResolutioner<T> {
 					final IGameMenusManager mm = game.getMenusManager();
 					mm.openAltarMenu(element, altar);
 				} else {
-					game.writeInInfoPanel(global.messages.bumpIntoAltar(altar), null);
+					game.getMessageService().write(global.messages.bumpIntoAltar(altar));
 					return TryMoveResult.NOT_CONSUMED;
 				}
 			}
@@ -450,7 +450,7 @@ public final class MoveResolutioner<T> {
 					final boolean pickedUp = game.pickup(element, item, chestc,
 							/* don't write pickup, done here */false);
 					if (!wasOpenedBefore) {
-						game.writeInInfoPanel(global.messages.slowlyOpenTheChestAndFind(item), null);
+						game.getMessageService().write(global.messages.slowlyOpenTheChestAndFind(item));
 						/* Opening a chest contributes to the score */
 						game.extras.incrementScore(32);
 					}
@@ -458,12 +458,12 @@ public final class MoveResolutioner<T> {
 						game.flyToInventory(current, chestc, item);
 						chestState.removeItemFromChest();
 						if (wasOpenedBefore)
-							game.writeInInfoPanel(global.messages.youPickup(item), null);
+							game.getMessageService().write(global.messages.youPickup(item));
 					} else
-						game.writeInInfoPanel(global.messages.cannotPickup(item.getItemKind(), -1), null);
+						game.getMessageService().write(global.messages.cannotPickup(item.getItemKind(), -1));
 				} else {
-					game.writeInInfoPanel(wasOpenedBefore ? global.messages.theChestIsEmpty()
-							: global.messages.slowlyOpenTheChestAndFind(item), null);
+					game.getMessageService().write(wasOpenedBefore ? global.messages.theChestIsEmpty()
+					: global.messages.slowlyOpenTheChestAndFind(item));
 				}
 			}
 
@@ -509,10 +509,10 @@ public final class MoveResolutioner<T> {
 						}
 						if (element.isPlayer()) {
 							if (iar.equipped())
-								game.writeInInfoPanel(global.messages.youEquip(item, iar.rightHand()), null);
+								game.getMessageService().write(global.messages.youEquip(item, iar.rightHand()));
 							else {
-								game.writeInInfoPanel(global.messages.pickUpOnRackOrBookshelf(
-										game.players.size() == 1, element.getName(), item, bookshelf), null);
+								game.getMessageService().write(global.messages.pickUpOnRackOrBookshelf(
+								game.players.size() == 1, element.getName(), item, bookshelf));
 							}
 							if (iar.added())
 								/* Record animation */
@@ -522,12 +522,12 @@ public final class MoveResolutioner<T> {
 					return TryMoveResult.CONSUMED;
 				} else {
 					if (!dry)
-						game.writeInInfoPanel(global.messages.cannotPickup(itemKind, 2), null);
+						game.getMessageService().write(global.messages.cannotPickup(itemKind, 2));
 					return TryMoveResult.NOT_CONSUMED;
 				}
 			} else {
 				if (bookshelf && player && !dry)
-					game.writeInInfoPanel(global.messages.theBookshelfIsEmpty(), null);
+					game.getMessageService().write(global.messages.theBookshelfIsEmpty());
 				return TryMoveResult.NOT_CONSUMED;
 			}
 		}
@@ -537,8 +537,7 @@ public final class MoveResolutioner<T> {
 			switch (stairKind) {
 			case ARCH:
 				if (player && !dry)
-					/* Haha you won't escape you fool */
-					game.writeInInfoPanel(global.messages.bumpIntoArch(), null);
+					game.getMessageService().write(global.messages.bumpIntoArch());
 				return TryMoveResult.NOT_CONSUMED;
 			case ESCAPE: {
 				if (player) {

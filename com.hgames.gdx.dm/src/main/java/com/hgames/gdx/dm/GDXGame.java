@@ -175,7 +175,7 @@ public final class GDXGame extends Game<Color> {
 			final IAnimate player = players.get(i);
 			putStatusPanel(player, true, true);
 			if (save)
-				writeInInfoPanel(global.messages.welcomeBackToDepth(current.depth), null);
+				getMessageService().write(global.messages.welcomeBackToDepth(current.depth));
 			if (startup) {
 				final IMessages msgs = global.messages;
 				getMessageService().write(msgs.depth(Level.STARTING_DEPTH, 0, false, false));

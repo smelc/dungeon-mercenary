@@ -15,6 +15,7 @@ import com.hgames.core.dm.item.ItemPresenter;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
+import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.panel.IColoredString;
 
@@ -132,6 +133,7 @@ public class UnequipPanel extends InGameMenu {
 		final boolean canEquip;
 
 		final IMessages msgs = game.getGlobal().messages;
+		final IMessageService ms = game.getMessageService();
 
 		if (unequiped)
 			canEquip = true;
@@ -142,19 +144,12 @@ public class UnequipPanel extends InGameMenu {
 			is.solve();
 			final boolean dropped = is.didDrop();
 			canEquip = dropped;
-			if (dropped)
-				game.writeInInfoPanel(msgs.youDrop(toEquip), null);
-			else
-				/* Sorry can't do */
-				game.writeInInfoPanel(msgs.youCannotUnequipNorDrop(toEquip, false), null);
+			ms.write(dropped ? msgs.youDrop(toEquip) : msgs.youCannotUnequipNorDrop(toEquip, false));
 		}
 
 		if (canEquip) {
 			final InventoryEquipResult res = inventory.equip(toEquip);
-			if (res.equipped)
-				game.writeInInfoPanel(msgs.youEquip(toEquip, res.rightHand), null);
-			else
-				game.writeInInfoPanel(msgs.youCannotEquip(toEquip), null);
+			ms.write(res.equipped ? msgs.youEquip(toEquip, res.rightHand) : msgs.youCannotEquip(toEquip));
 		}
 	}
 

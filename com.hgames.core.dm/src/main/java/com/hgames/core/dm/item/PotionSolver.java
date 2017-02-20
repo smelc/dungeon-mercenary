@@ -202,7 +202,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			final boolean hasEffect = currentHealth < fullHealth;
 			ae.setHealth(fullHealth);
 			if (visibleByPlayers(ae)) {
-				game.writeInInfoPanel(messages.theFooLooksHealthier(ae, false, hasEffect), null);
+				game.getMessageService().write(messages.theFooLooksHealthier(ae, false, hasEffect));
 				if (hasEffect)
 					game.getAnimationsPerformer().enqueueStatusPanelAnimation(
 							new HealthPotionAnimation(ae, currentHealth, fullHealth));
@@ -211,7 +211,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		case FURY: {
 			final Attributes attrs = ae.getAttributes();
 			if (visibleByPlayers(ae))
-				game.writeInInfoPanel(messages.forgettingAllHisWoundsTheFooEntersARagingFury(ae), null);
+				game.getMessageService().write(messages.forgettingAllHisWoundsTheFooEntersARagingFury(ae));
 			attrs.addTemporaryEffect(TemporaryEffectKind.FURY,
 					/* Use Fury.getDuration() */-1);
 			return;
@@ -247,13 +247,13 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 					}
 				}
 				if (player && !tekEffect && !spellEffect)
-					game.writeInInfoPanel(messages.thePotionHasNoEffect(ae), null);
+					game.getMessageService().write(messages.thePotionHasNoEffect(ae));
 				if (visibleByPlayers(ae)) {
 					if (spellEffect)
 						game.getMessageService().write(messages.theFooSeemsToHaveForgottenSomething(ae),
 								PotionKind.NEGATION.getIColor());
 					else if (!tekEffect)
-						game.writeInInfoPanel(messages.thePotionHasNoEffect(ae), null);
+						game.getMessageService().write(messages.thePotionHasNoEffect(ae));
 				}
 			}
 			return;
@@ -294,10 +294,10 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 
 			final boolean anim;
 			if (ae.isPlayer()) {
-				game.writeInInfoPanel(messages.yourHealthIncreasesFooPourcent(pourcent), null);
+				game.getMessageService().write(messages.yourHealthIncreasesFooPourcent(pourcent));
 				anim = true;
 			} else if (visibleByPlayers(ae)) {
-				game.writeInInfoPanel(messages.theFooLooksHealthier(ae, true, !atFullHealth), null);
+				game.getMessageService().write(messages.theFooLooksHealthier(ae, true, !atFullHealth));
 				anim = true;
 			} else
 				anim = false;

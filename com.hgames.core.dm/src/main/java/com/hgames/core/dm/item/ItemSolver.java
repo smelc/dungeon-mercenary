@@ -87,7 +87,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 				game.flyFromInventory(level, item, now);
 				floor.add(null, toPutOnFloorWhenDropping(), null);
 				level.grid.update(x, y);
-				game.writeInInfoPanel(game.getGlobal().messages.youDrop(item), null);
+				game.getMessageService().write(game.getGlobal().messages.youDrop(item));
 				dropped |= true;
 				/*
 				 * It is required to redraw the symbol when item isn't dropped
@@ -103,7 +103,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		}
 
 		/* Cannot drop */
-		game.writeInInfoPanel(game.getGlobal().messages.cannotDrop(item.getItemKind(), false), null);
+		game.getMessageService().write(game.getGlobal().messages.cannotDrop(item.getItemKind(), false));
 	}
 
 	/**
@@ -125,14 +125,14 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		 * inventory that is getting closed
 		 */
 		if (inventory == null) {
-			game.writeInInfoPanel(msgs.youCannotUnequip(item), null);
+			game.getMessageService().write(msgs.youCannotUnequip(item));
 			return;
 		}
 		final boolean unequipped = inventory.unequip(item);
 		if (unequipped)
-			game.writeInInfoPanel(msgs.youUnequip(item), null);
+			game.getMessageService().write(msgs.youUnequip(item));
 		else
-			game.writeInInfoPanel(msgs.youCannotUnequip(item), null);
+			game.getMessageService().write(msgs.youCannotUnequip(item));
 		game.getMenusManager().closeAnyMenu();
 	}
 

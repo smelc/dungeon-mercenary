@@ -42,7 +42,7 @@ public abstract class AbstractAddRunicPanel extends InGameMenu {
 		final boolean rmed = player.getInventory().removeOne(toRemove);
 		if (rmed) {
 			final Global global = game.getGlobal();
-			game.writeInInfoPanel(global.messages.aHazeCoalescesAround(item, anim), null);
+			game.getMessageService().write(global.messages.aHazeCoalescesAround(item, anim));
 			game.getAnimationsPerformer().enqueueAnimation(IAnimation.Sequence.createAllNineSparks(
 					player.getLevel(), player.toCoord(), anim.getColor(), global.detailRNG, false));
 			game.getPermanentInventoryPanel().addRunicPopDown(toRemove);

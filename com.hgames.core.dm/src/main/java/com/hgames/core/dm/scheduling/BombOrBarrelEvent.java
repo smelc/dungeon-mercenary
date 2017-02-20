@@ -220,7 +220,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				final Coord source = attacker.toCoord();
 
 				/* Describe */
-				game.writeInInfoPanel(global.messages.theBombOrBarrelGoesBOOM(bombOrBarrel), null);
+				game.getMessageService().write(global.messages.theBombOrBarrelGoesBOOM(bombOrBarrel));
 
 				final IMapCell[][] map = level.grid.map;
 				{
@@ -283,8 +283,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 							doDynamiteDamages(stack.getWalker(), damages);
 							if (stack.hasAttribute(FloorAttribute.DOOR)) {
 								level.destroy(global.detailRNG, DestroyKind.DOOR, close.x, close.y);
-								game.writeInInfoPanel(global.messages.theDynamiteBlowsUp(
-										bombOrBarrel.isBombOrIsBarrel(), DestroyKind.DOOR), null);
+								game.getMessageService().write(global.messages.theDynamiteBlowsUp(
+								bombOrBarrel.isBombOrIsBarrel(), DestroyKind.DOOR));
 								game.getAchievementsCenter().recordAchievement(Achievement.DWARF_DOOR_KNOCK);
 							}
 							handleBarrelInBlow(close, stack, nexts);
@@ -307,8 +307,8 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 									/* On the edge of the map */
 									continue;
 								level.destroy(global.detailRNG, DestroyKind.WALL, close.x, close.y);
-								game.writeInInfoPanel(global.messages.theDynamiteBlowsUp(
-										bombOrBarrel.isBombOrIsBarrel(), DestroyKind.WALL), null);
+								game.getMessageService().write(global.messages.theDynamiteBlowsUp(
+								bombOrBarrel.isBombOrIsBarrel(), DestroyKind.WALL));
 								continue;
 							}
 							throw Utils.newUnmatchedISE(wall.getWallKind());
@@ -357,9 +357,9 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 
 						/* Effect is visible */
 						if (bk == BombKind.POISON)
-							game.writeInInfoPanel(global.messages.theFooLooksSick(affected), null);
+							game.getMessageService().write(global.messages.theFooLooksSick(affected));
 						else if (bk == BombKind.PARALYSIS)
-							game.writeInInfoPanel(global.messages.theFooIsParalysed(affected), null);
+							game.getMessageService().write(global.messages.theFooIsParalysed(affected));
 						else
 							throw Utils.newUnmatchedISE(bk);
 					}
@@ -383,7 +383,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 		switch (bombOrBarrel.getBombKind()) {
 		case DYNAMITE:
 			for (IAnimate killed : ias.getKills())
-				game.writeInInfoPanel(glo.messages.theDynamitesBlowKills(killed), null);
+				game.getMessageService().write(glo.messages.theDynamitesBlowKills(killed));
 			break;
 		case PARALYSIS:
 		case POISON:

@@ -102,7 +102,7 @@ public final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Col
 			msg = game.getGlobal().messages.youWield((IWeapon) item, rightHand);
 		else
 			msg = game.getGlobal().messages.youStrapOnYourArm((Shield) item, rightHand);
-		game.writeInInfoPanel(msg, null);
+		game.getMessageService().write(msg);
 		inventory.equip(item);
 	}
 }

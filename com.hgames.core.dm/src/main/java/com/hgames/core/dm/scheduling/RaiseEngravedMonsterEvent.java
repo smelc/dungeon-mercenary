@@ -81,8 +81,7 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 					if (player.getLevel() != level)
 						continue;
 					if (player.toCoord().equals(c)) {
-						game.writeInInfoPanel(
-								game.getGlobal().messages.youFeelThatSomethingIsMovingUnderground(), null);
+						game.getMessageService().write(game.getGlobal().messages.youFeelThatSomethingIsMovingUnderground());
 						return;
 					}
 				}
@@ -128,7 +127,7 @@ public class RaiseEngravedMonsterEvent<T> extends Skeleton<T> {
 						/* Record animation */
 						game.getAnimationsPerformer().enqueueAnimation(
 								new IAnimation.Tint(level, 1, done, hcc.toIColor(color), false));
-					game.writeInInfoPanel(game.getGlobal().messages.aFooArisesFromTheGround(below), null);
+					game.getMessageService().write(game.getGlobal().messages.aFooArisesFromTheGround(below));
 					break;
 				}
 			}

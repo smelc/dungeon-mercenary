@@ -54,7 +54,7 @@ public class ArmorSolver<U> extends ItemSolver<U, IArmor> {
 		final Inventory inventory = ae.getInventory();
 		if (inventory == null) {
 			/* Should not happen */
-			game.writeInInfoPanel(msgs.youCannotEquip(item), null);
+			game.getMessageService().write(msgs.youCannotEquip(item));
 			return;
 		}
 
@@ -68,6 +68,6 @@ public class ArmorSolver<U> extends ItemSolver<U, IArmor> {
 
 		final InventoryEquipResult res = inventory.equip(item);
 		if (res.equipped)
-			game.writeInInfoPanel(msgs.youPut(item), null);
+			game.getMessageService().write(msgs.youPut(item));
 	}
 }

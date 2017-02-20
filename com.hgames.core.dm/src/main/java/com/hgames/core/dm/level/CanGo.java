@@ -65,7 +65,7 @@ class CanGo {
 
 				if (1 < base && result < 1 && player && !dry) {
 					/* Cannot dash because of malus, tell it */
-					game.writeInInfoPanel(msgs.youCannotDashBecauseYourEquipmentIsTooHeavy(), null);
+					game.getMessageService().write(msgs.youCannotDashBecauseYourEquipmentIsTooHeavy());
 				}
 
 			}

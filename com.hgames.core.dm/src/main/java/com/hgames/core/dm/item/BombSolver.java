@@ -56,7 +56,7 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 				 * don't want to drop some undefined place around him (as we do
 				 * for classical dropping).
 				 */
-				game.writeInInfoPanel(game.getGlobal().messages.cannotDrop(item.getItemKind(), true), null);
+				game.getMessageService().write(game.getGlobal().messages.cannotDrop(item.getItemKind(), true));
 			}
 			return;
 		case THROW:

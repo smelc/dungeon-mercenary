@@ -78,10 +78,10 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 				level.deactivateAltar(global.detailRNG, item);
 
 				if (warOrChaos)
-					game.writeInInfoPanel(global.messages.youFeelThatYourWeaponAbsorbsYourVitalEnergy(
-							((IWeapon) iwr).getWeaponKind()), null);
+					game.getMessageService().write(global.messages.youFeelThatYourWeaponAbsorbsYourVitalEnergy(
+					((IWeapon) iwr).getWeaponKind()));
 				else
-					game.writeInInfoPanel(global.messages.yourFooMergesWithYourBody(novel), null);
+					game.getMessageService().write(global.messages.yourFooMergesWithYourBody(novel));
 
 				game.getMenusManager().closeAnyMenu();
 			} else {

@@ -58,7 +58,6 @@ import com.hgames.core.dm.scheduling.MonsterTurnEvent;
 import com.hgames.core.dm.scheduling.Scheduler;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.collection.list.Lists;
-import com.hgames.lib.color.IColor;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
@@ -249,7 +248,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			final Team bit = bumpedInto.getTeam();
 			if (et == bit || et == Team.NEUTRAL) {
 				if (player && !dry)
-					writeInInfoPanel(global.messages.yourTeammateLikesThisCaress(), null);
+					getMessageService().write(global.messages.yourTeammateLikesThisCaress());
 				/*
 				 * Because monsters should not bump into team members (or
 				 * neutrals), tell caller it did nothing in case of monsters
@@ -284,14 +283,14 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		case BUMP_BARREL: {
 			if (player && !dry) {
 				final boolean keyboardAvail = isKeyboardAvailable();
-				writeInInfoPanel(global.messages.youBumpIntoTheBarrel(
-						((BumpBarrelMoveResolution) imr).barrelKind, keyboardAvail), null);
+				getMessageService().write(global.messages.youBumpIntoTheBarrel(
+				((BumpBarrelMoveResolution) imr).barrelKind, keyboardAvail));
 			}
 			return TryMoveResult.NOT_CONSUMED;
 		}
 		case BUMP_CLOSED_DOOR: {
 			if (player && !dry)
-				writeInInfoPanel(global.messages.youBumpIntoTheClosedDoor(), null);
+				getMessageService().write(global.messages.youBumpIntoTheClosedDoor());
 			return TryMoveResult.NOT_CONSUMED;
 		}
 		case BUMP_INANIMATE: {
@@ -300,7 +299,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			final boolean move = !src.equals(bimr.dest);
 			if (bimr.w == null || bimr.w.getWallKind() == Wall.WallKind.VANILLA) {
 				if (player && bimr.message != null && !dry)
-					writeInInfoPanel(bimr.message, null);
+					getMessageService().write(bimr.message);
 				if (move && !dry) {
 					/* Happens when a dash bumps into a wall */
 					final Level<?> current = element.getLevel();
@@ -357,14 +356,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			final boolean push = pullOrPush ? cgmr.pullOrPush.get(0).equals(dest) : false;
 			final boolean pull = pullOrPush ? !push : false;
 			if (!dry && pullOrPush)
-				/*
-				 * It must be done before the call to 'pullOrPushBarrels' as
-				 * this call can write 'the barrel falls into the dark pit'.
-				 * Hence it's better to write 'you push the barrel' before.
-				 */
-				writeInInfoPanel(
-						global.messages.youPullOrPushTheBarrels(pull ? true : false, cgmr.pullOrPush.size()),
-						null);
+				getMessageService().write(global.messages.youPullOrPushTheBarrels(pull ? true : false, cgmr.pullOrPush.size()));
 			if (!dry) {
 				if (!pullOrPush || pull) {
 					/* Do the move first */
@@ -402,7 +394,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		}
 		case CANNOT_MOVE_BARREL: {
 			if (player && !dry)
-				writeInInfoPanel(global.messages.youCannotPullOrPushTheBarrels(), null);
+				getMessageService().write(global.messages.youCannotPullOrPushTheBarrels());
 			return TryMoveResult.NOT_CONSUMED;
 		}
 		case DIVE_INTO_DEPTHS_QUESTION: {
@@ -508,7 +500,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 									new PlacementFallbackStrategies.Radius(3), false);
 						}
 						stack.setBarrelKind(null);
-						writeInInfoPanel(global.messages.theWhatFallsIntoTheChasm(bnc), null);
+						getMessageService().write(global.messages.theWhatFallsIntoTheChasm(bnc));
 						break;
 					case FLOOR:
 						((IMapCell.Floor) destSGE).setBarrelKind(stack.getBarrelKind());
@@ -783,17 +775,13 @@ public abstract class Game<T> extends SkeletalGame<T> {
 			/* Effectively pick up */
 			final InventoryAddResult iar = inventory.add(item);
 			if (writePickup)
-				writeInInfoPanel(iar.equipped() ? global.messages.youEquip(item, iar.rightHand())
-						: global.messages.youPickup(item), null);
+				getMessageService().write(iar.equipped() ? global.messages.youEquip(item, iar.rightHand())
+				: global.messages.youPickup(item));
 			return true;
 		} else {
 			final boolean atMax = inventory.atMax(ik);
 			if (player)
-				/*
-				 * Imprecise w.r.t. 'atMax', but will work with our current
-				 * Inventory player settings.
-				 */
-				writeInInfoPanel(global.messages.cannotPickup(ik, atMax ? 2 : 0), null);
+				getMessageService().write(global.messages.cannotPickup(ik, atMax ? 2 : 0));
 			return false;
 		}
 	}
@@ -1044,10 +1032,6 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	 * @param monstersPart
 	 */
 	public abstract void putStatusPanel(IAnimate player, boolean playerPart, boolean monstersPart);
-
-	public void writeInInfoPanel(String s, /* @Nullable */IColor color) {
-		getMessageService().write(s, color);
-	}
 
 	protected abstract void buildGDXActors(boolean nonMapPanels);
 

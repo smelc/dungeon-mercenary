@@ -66,7 +66,7 @@ public class MapInputListener extends InputListener {
 				final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) current.grid.map[x][y];
 				final IAnimate ae = stack.getWalker();
 				if (ae != null)
-					game.writeInInfoPanel(ae.toString(), null);
+					game.getMessageService().write(ae.toString());
 				break;
 			case WALL:
 				break;

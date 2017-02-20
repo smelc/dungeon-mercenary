@@ -46,7 +46,7 @@ public final class ForgeMeltSolver<U> extends StuffSolver<U, Forge> {
 		if (0 < nb) {
 			inventory.removeNonPotionNonBombNonRunic(affected);
 			final Global global = game.getGlobal();
-			game.writeInInfoPanel(global.messages.youBatterYourOnTheForgeAndExtract(affected, nb), null);
+			game.getMessageService().write(global.messages.youBatterYourOnTheForgeAndExtract(affected, nb));
 			IAnimation.Sequence.createTenSparks(ae.getLevel(), ae.toCoord(), global.detailRNG, false,
 					getTinters());
 			item.consumeOneMeltingCharge();

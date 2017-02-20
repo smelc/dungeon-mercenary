@@ -98,7 +98,7 @@ public class MonsterTurnEvent<T> extends TurnEvent<T> {
 				level.remove(animate, true, null, false);
 				/* Required to make the monster disappear */
 				game.putMapsForPlayers(true);
-				game.writeInInfoPanel(game.getGlobal().messages.theFooDiesOfPoisoning(animate), null);
+				game.getMessageService().write(game.getGlobal().messages.theFooDiesOfPoisoning(animate));
 				return;
 			}
 		}
