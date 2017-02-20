@@ -137,7 +137,7 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>> {
 	 *            Whether {@link #putMapsForPlayers(boolean)} should be called
 	 *            after {@link IAttackSolver#solve()}.
 	 */
-	public void resolve(IAttackSolver<T> ias, boolean putMaps);
+	public void resolve(IAttackSolver ias, boolean putMaps);
 
 	/**
 	 * Sets a color filter or {@code null} to remove the existing one.

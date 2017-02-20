@@ -69,8 +69,6 @@ import squidpony.squidmath.Coord;
  */
 public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implements ISpellSolver<T> {
 
-	protected final Game<T> game;
-
 	/**
 	 * The monster at {@link #target}, if any. When a monster casts a spell,
 	 * this is always non-null.
@@ -93,23 +91,19 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	protected boolean wasCast = false;
 
-	@SuppressWarnings("unchecked")
 	public SpellSolver(Game<T> game, IAnimate attacker, Coord target, ISpell spell, Coord[] beam) {
-		super(game, (Level<T>) attacker.getLevel(), attacker);
+		super(game, attacker.getLevel(), attacker);
 		assert target != null;
-		this.game = game;
 		this.attacked = attacker.getLevel().extras.getWalkerAt(target);
 		this.target = target;
 		this.beam = beam;
 		this.spell = spell;
 	}
 
-	@SuppressWarnings("unchecked")
 	public SpellSolver(Game<T> game, IAnimate attacker, IAnimate attacked, ISpell spell, Coord[] beam) {
-		super(game, (Level<T>) attacker.getLevel(), attacker);
+		super(game, attacker.getLevel(), attacker);
 		assert attacked != null;
 		assert attacker.getLevel() == attacked.getLevel();
-		this.game = game;
 		this.attacked = attacked;
 		if (attacked == null)
 			Global.errLog(Tags.GAME, "This constructor of " + getClass().getSimpleName()
@@ -287,7 +281,6 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (coversBarrels(area)) {
 			game.locked = true;
 			final Runnable destroyBarrels = new MustRunnable() {
-				@SuppressWarnings("unchecked")
 				@Override
 				public void run0() {
 					final Scheduler scheduler = game.getScheduler();
@@ -297,7 +290,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 						final IMapCell sge = map[covered.c.x][covered.c.y];
 						final BarrelKind bk = getBarrelKind(sge);
 						if (bk != null) {
-							explodeBarrelAt((Level<T>) level, covered.c, bk);
+							explodeBarrelAt(level, covered.c, bk);
 							done |= true;
 						}
 					}
@@ -1128,10 +1121,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					addInfo(global.messages.hitByDragonBreath(attacked, caster, color));
 				return;
 			case BLUE:
-				@SuppressWarnings("unchecked")
-				final LightningSolver<T> lsolver = new LightningSolver<T>(game,
-						(Level<T>) attacked.getLevel(), attacker, level, attacked,
-						LightningTrigger.DRAGON_BREATH);
+				final IAttackSolver lsolver = new LightningSolver<T>(game, attacked.getLevel(), attacker,
+						level, attacked, LightningTrigger.DRAGON_BREATH);
 				lsolver.solve();
 				lsolver.pourInto(this);
 				return;
@@ -1188,7 +1179,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return;
 		final Level<?> l = hit.getLevel();
 		final IAttackSolver.Skeleton<T, IAnimate> affected = async
-				? new NopAttackSolver<T, IAnimate>(igame, level, attacker) : this;
+				? new NopAttackSolver<T, IAnimate>(game, level, attacker) : this;
 		if (hit.isPlayer() || (l != null && Boolean.TRUE.equals(l.visibleByPlayersFOV(hit.toCoord())))) {
 			affected.addInfo(global.messages.theFooSkinBurnsAsHesHitByFireboltOrSlayingProjectile(hit,
 					fireboltOrSlayingOrBreath), textColor);
@@ -1201,7 +1192,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		affected.doDamages(attacker, hit, damages, false);
 		if (async) {
 			affected.pourInto(this);
-			igame.resolve(affected, true);
+			game.resolve(affected, true);
 		} else
 			assert affected == this;
 	}

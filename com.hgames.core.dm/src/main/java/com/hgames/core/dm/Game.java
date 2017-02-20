@@ -273,7 +273,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 						 * This call may move 'bumpedInto' (if 'element' has a
 						 * weapon of force for example).
 						 */
-						final IAttackSolver<T> ias = new ContactAttackSolver<T>(this, element, bumpedInto,
+						final IAttackSolver ias = new ContactAttackSolver<T>(this, element, bumpedInto,
 								moption);
 						ias.solve();
 						resolve(ias, false);
@@ -523,7 +523,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	}
 
 	@Override
-	public void resolve(IAttackSolver<T> ias, boolean putMaps) {
+	public void resolve(IAttackSolver ias, boolean putMaps) {
 		final IAttacker attacker = ias.getAttacker();
 
 		final Level<?> level = ias.getLevel();

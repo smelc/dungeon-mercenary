@@ -74,10 +74,9 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		this(game, attacker, attacked, true, moption, true, true);
 	}
 
-	@SuppressWarnings("unchecked")
 	protected ContactAttackSolver(Game<T> game, IAnimate attacker, IAnimate attacked, boolean root,
 			/* @Nullable */ MoveOption moption, boolean doFirstHand, boolean doSecondHand) {
-		super(game, (Level<T>) attacker.getLevel(), attacker);
+		super(game, attacker.getLevel(), attacker);
 		assert attacker.getLevel() == attacked.getLevel();
 		this.moption = moption;
 		this.attacked = attacked;
@@ -115,7 +114,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 
 	@Override
 	public void solve() {
-		final RNG detail = igame.getGlobal().detailRNG;
+		final RNG detail = game.getGlobal().detailRNG;
 		int nbHits = 0;
 		if (doFirstHand) {
 			final boolean fstHit = hits(detail, true);
@@ -143,7 +142,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			attrs.addTemporaryEffect(TemporaryEffectKind.SLOWNESS, 1);
 		}
 
-		final IMessages msgs = igame.getGlobal().messages;
+		final IMessages msgs = game.getMessages();
 
 		if (attacked.isDead()) {
 			if (attacked.isPlayer())
@@ -219,7 +218,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			assert finalHitProbability <= twoParryNShieldHitP;
 			assert twoParryNShieldHitP <= twoParryHitP;
 			assert twoParryHitP <= oneParryHitP;
-			final IMessages messages = igame.getGlobal().messages;
+			final IMessages messages = game.getMessages();
 			if (Global.DEBUG) {
 				if (attacked.isPlayer())
 					Global.infoLog(Tags.GAME,
@@ -279,7 +278,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			/* No need to tell the kill message, quietus did it */
 			return;
 
-		final IMessages msgs = igame.getGlobal().messages;
+		final IMessages msgs = game.getMessages();
 
 		final int base;
 		final int sbonus;
@@ -308,7 +307,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			damageDealt = doDamages(attacker, attacked, damageToDeal, false);
 			final boolean kill = attacked.isDead();
 			if (kill && w == null && attacker.isPlayer())
-				igame.getAchievementsCenter().recordAchievement(Achievement.CHUCK_NORRIS);
+				game.getAchievementsCenter().recordAchievement(Achievement.CHUCK_NORRIS);
 			if (sbonus == 0) {
 				if (tellDamages)
 					addInfo(msgs.dealtDamageWithTo(attacker, w, attacked, kill));
@@ -321,7 +320,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 						&& attacker.getAttackerKind() == AttackerKind.ANIMATE_ELEMENT) {
 					if (attacker.getMonsterKind() == MKind.BLACK_SPIDER) {
 						attacked.getAttributes().addTemporaryEffect(TemporaryEffectKind.MONOCHROMATISM, -1);
-						igame.setColorFilter(ColorFilterKind.MONOCHROMATIC);
+						game.setColorFilter(ColorFilterKind.MONOCHROMATIC);
 						addInfo(global.messages.youBecomeColorblind());
 					}
 				}
@@ -402,7 +401,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 					final int damages = Math.round(multiplier * base);
 					if (0 < damages) {
 						doDamages(attacked, attacker, damages, true);
-						addInfo(igame.getGlobal().messages.theFooGrimacesAsHeHitsTheDefenseOfBlah(attacker,
+						addInfo(game.getMessages().theFooGrimacesAsHeHitsTheDefenseOfBlah(attacker,
 								armorOrShield, attacked), null);
 					}
 				}
@@ -581,7 +580,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		final IRunic r = w.getRunicOfKind(weakness);
 		final int level = r == null ? 0 : r.getLevel();
 		if (0 < level) {
-			addInfo(igame.getGlobal().messages.yourFooGlowsAsYouHitTheBlah(dealer, w, weakness, hit), null);
+			addInfo(game.getMessages().yourFooGlowsAsYouHitTheBlah(dealer, w, weakness, hit), null);
 			return getSlayingDamageIncrease(w, level);
 		} else
 			return 0;
@@ -610,7 +609,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			/* The quietus message will suffice */
 			doNotTellKill.add(hit);
 
-			final Global global = igame.getGlobal();
+			final Global global = game.getGlobal();
 			final IColor color = IRunic.RunicKind.QUIETUS.getColor();
 
 			IColoredString<IColor> msg = null;
@@ -680,7 +679,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			/* Doesn't trigger */
 			return;
 
-		final IMessages msgs = igame.getGlobal().messages;
+		final IMessages msgs = game.getMessages();
 		if (suckedAE.getRace().isImmuneTo(RunicKind.VAMPIRISM)) {
 			if (attack)
 				addInfo(msgs.fooIsUnaffectedByBlah(suckedAE, RunicKind.VAMPIRISM, item, suckingAE));
@@ -706,8 +705,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			/* Nothing to do */
 			return;
 
-		final LightningSolver<T> lsolver = new LightningSolver<T>(igame, getLevel(), attacker, level,
-				attacked, trigger.toLightningTrigger());
+		final LightningSolver<T> lsolver = new LightningSolver<T>(game, getLevel(), attacker, level, attacked,
+				trigger.toLightningTrigger());
 		lsolver.solve();
 		lsolver.pourInto(this);
 	}
@@ -726,7 +725,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			return;
 
 		@SuppressWarnings("unchecked")
-		final ForceSolver<T> fsolver = new ForceSolver<T>(igame, (Level<T>) attacker.getLevel(), attacker,
+		final ForceSolver<T> fsolver = new ForceSolver<T>(game, (Level<T>) attacker.getLevel(), attacker,
 				item, attacked.toCoord()) {
 			@Override
 			protected int getProbability(int forceLevel) {
@@ -753,7 +752,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			/* Paralysis triggers! */
 			hit.getAttributes().addTemporaryEffect(TemporaryEffectKind.PARALYSIS,
 					IRunic.Util.getParalysisDuration(level));
-			final IMessages msgs = igame.getGlobal().messages;
+			final IMessages msgs = game.getMessages();
 			if (attack)
 				addInfo(msgs.theFooIsParalysed(hit), null);
 			else {
@@ -779,7 +778,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		final IAnimate hit = trigger.isAttack() ? attacked : attacker;
 		final boolean affected = handlePoison(level, detail, hit, -1);
 		if (affected)
-			addInfo(igame.getGlobal().messages.theFooLooksSick(hit), null);
+			addInfo(game.getMessages().theFooLooksSick(hit), null);
 	}
 
 	/**
@@ -842,7 +841,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 				assert toAttack != null;
 				assert toAttack != attacked;
 				/* Giving 'false' avoids infinite recursion */
-				final IAttackSolver<T> ias = new ContactAttackSolver<T>(igame, attacker, toAttack, false,
+				final IAttackSolver ias = new ContactAttackSolver<T>(game, attacker, toAttack, false,
 						moption, doFirstHand, doSecondHand);
 				ias.solve();
 				ias.pourInto(this);

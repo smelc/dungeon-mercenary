@@ -45,16 +45,13 @@ import squidpony.squidmath.Coord;
  * </p>
  * 
  * @author smelC
- * 
- * @param <T>
- *            The type of colors
  */
-public interface IAttackSolver<T> {
+public interface IAttackSolver {
 
 	public IAttacker getAttacker();
 
 	/** The level where {@code this} is happening */
-	public Level<T> getLevel();
+	public Level<?> getLevel();
 
 	/**
 	 * Resolves the attack.
@@ -89,10 +86,6 @@ public interface IAttackSolver<T> {
 	 */
 	public Set<IAnimate> getKills();
 
-	@Deprecated
-	/* When this one is removed, so should addKill */
-	public boolean tellKill(IAnimate ae);
-
 	public void addSpatter(Spatter spatter);
 
 	public void addAnimation(IAnimation a);
@@ -114,7 +107,7 @@ public interface IAttackSolver<T> {
 	 * 
 	 * @param receptacle
 	 */
-	public void pourInto(IAttackSolver<T> receptacle);
+	public void pourInto(IAttackSolver receptacle);
 
 	/**
 	 * @author smelC
@@ -122,11 +115,10 @@ public interface IAttackSolver<T> {
 	 * @param <T>
 	 *            The type of colors.
 	 */
-	public static abstract class Skeleton<T, U extends IAttacker> implements IAttackSolver<T> {
+	public static abstract class Skeleton<T, U extends IAttacker> implements IAttackSolver {
 
-		// FIXME CH Rename me into 'game'
-		protected final Game<T> igame;
-		protected final Level<T> level;
+		protected final Game<T> game;
+		protected final Level<?> level;
 		protected final Global global;
 
 		protected final U attacker;
@@ -153,8 +145,8 @@ public interface IAttackSolver<T> {
 		/* FIXME CH Make it 5 for shields ? */
 		public static final int SHIELD_ARMOR_PARRY_MULTIPLIER = 4;
 
-		protected Skeleton(Game<T> game, Level<T> level, U attacker) {
-			this.igame = game;
+		protected Skeleton(Game<T> game, Level<?> level, U attacker) {
+			this.game = game;
 			this.level = level;
 			this.global = game.getGlobal();
 			this.attacker = attacker;
@@ -166,7 +158,7 @@ public interface IAttackSolver<T> {
 		}
 
 		@Override
-		public Level<T> getLevel() {
+		public Level<?> getLevel() {
 			return level;
 		}
 
@@ -300,14 +292,8 @@ public interface IAttackSolver<T> {
 				return Collections.unmodifiableList(bloodSpatter);
 		}
 
-		@SuppressWarnings("deprecation")
 		@Override
-		public boolean tellKill(IAnimate ae) {
-			return !doNotTellKill.contains(ae);
-		}
-
-		@Override
-		public final void pourInto(IAttackSolver<T> receptacle) {
+		public final void pourInto(IAttackSolver receptacle) {
 			for (IAnimation animation : getAnimations())
 				receptacle.addAnimation(animation);
 			for (IColoredString<IColor> info : getInfos())
@@ -422,11 +408,11 @@ public interface IAttackSolver<T> {
 			throw Utils.newUnmatchedISE(ai.getState());
 		}
 
-		protected void explodeBarrelAt(Level<T> level, Coord where, BarrelKind bk) {
+		protected void explodeBarrelAt(Level<?> level, Coord where, BarrelKind bk) {
 			if (bk.isExplosive())
 				/* May explode neary barrels */
-				igame.getScheduler()
-						.execute(new BombOrBarrelEvent<T>(igame, level, new BarrelAboutToBlow(where, bk)));
+				game.getScheduler()
+						.execute(new BombOrBarrelEvent<T>(game, level, new BarrelAboutToBlow(where, bk)));
 			else {
 				final IMapCell mc = level.grid.getCellAt(where);
 				switch (mc.getMapCellKind()) {
@@ -438,7 +424,7 @@ public interface IAttackSolver<T> {
 					final Floor floor = (Floor) mc;
 					if (floor.hasBarrel()) {
 						floor.removeBarrel();
-						igame.getMessageService().write(igame.getMessages().theBarrelBlowsUp());
+						game.getMessageService().write(game.getMessages().theBarrelBlowsUp());
 					} else
 						Global.infoLog(Tags.GAME, "I thought I would find a barrel at " + where.x + ","
 								+ where.y + ", but maybe it got blown up in a massive explosion ?");

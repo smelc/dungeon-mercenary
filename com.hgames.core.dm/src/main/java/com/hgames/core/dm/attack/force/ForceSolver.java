@@ -325,13 +325,13 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			case CHASM:
 				if (!flyer.isFlying()) {
 					/* Make it fall to the next level */
-					igame.moveResolutioner.makeFallToNextLevel(flevel, flyer, dest, flyer.toCoord());
+					game.moveResolutioner.makeFallToNextLevel(flevel, flyer, dest, flyer.toCoord());
 					/* Executes if it's a monster, in which case we're done */
 					return;
 				}
 				//$FALL-THROUGH$
 			case FLOOR:
-				level.move(igame, flyer, dest);
+				level.move(game, flyer, dest);
 				break;
 			case WALL:
 				Global.errLog(Tags.GAME, "Invalid animate destination : " + dmc);
@@ -392,7 +392,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			 * next Level.
 			 */
 			try {
-				igame.moveResolutioner.makeFallToNextLevel(level, toAdd, dest, src);
+				game.moveResolutioner.makeFallToNextLevel(level, toAdd, dest, src);
 			} catch (PlayerChangeLevelException e) {
 				// Because of check on 'flyer.getKind()' above
 				assert false;
@@ -400,7 +400,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			}
 			break;
 		case FLOOR:
-			final LightLevelPlacement placement = new LightLevelPlacement(igame, level);
+			final LightLevelPlacement placement = new LightLevelPlacement(game, level);
 			Coord finally_ = dest;
 			while (!finally_.equals(src)) {
 				final boolean placed = placeBarrelOrItemAt(placement, finally_, toAdd);

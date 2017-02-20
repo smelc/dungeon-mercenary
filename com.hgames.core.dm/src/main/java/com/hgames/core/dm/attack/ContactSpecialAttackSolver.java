@@ -5,22 +5,23 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
+import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.attack.ContactAttackSolver.Trigger;
-import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IAnimate.Attributes;
-import com.hgames.core.dm.item.IWeapon;
+import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.IWeapon;
 import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.move.MoveOption;
+import com.hgames.lib.color.IColor;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -59,9 +60,8 @@ class ContactSpecialAttackSolver<T> {
 			final int damages = cac.attacked.getHealth();
 			cac.attacked.kill();
 			cac.addKill(cac.attacked);
-			final HColorCenter<T> hcc = cac.igame.getColorCenter();
-			final T redish = hcc.getMessagesRedish();
-			final Global global = cac.igame.getGlobal();
+			final IColor redish = Colors.MESSAGES_REDISH;
+			final Global global = cac.game.getGlobal();
 			final IMessages messages = global.messages;
 			cac.addInfo(messages.slitThroatOf(cac.attacker, cac.attacked), redish);
 			final int vampLevel = w.getLevel(RunicKind.VAMPIRISM);
@@ -69,14 +69,13 @@ class ContactSpecialAttackSolver<T> {
 				cac.handleVampirism(vampLevel, global.detailRNG, Trigger.WEAPON, damages, w);
 			if (attrs.hasEffect(TemporaryEffectKind.DASH_COOLDOWN)) {
 				attrs.removeEffect(TemporaryEffectKind.DASH_COOLDOWN);
-				cac.addInfo(messages.dashCoolDownAfterSpecialDaggerAttack(),
-						hcc.get(RunicKind.FORCE.getColor()));
+				cac.addInfo(messages.dashCoolDownAfterSpecialDaggerAttack(), RunicKind.FORCE.getColor());
 			}
 			/* Previous message will suffice */
 			cac.doNotTellKill.add(cac.attacked);
 			/* Record animation */
-			cac.addAnimation(new IAnimation.Tint(cac.attacked.getLevel(), 1, cac.attacked.toCoord(),
-					hcc.toIColor(redish), false));
+			cac.addAnimation(
+					new IAnimation.Tint(cac.attacked.getLevel(), 1, cac.attacked.toCoord(), redish, false));
 			return true;
 		}
 		case AXE:
@@ -85,7 +84,7 @@ class ContactSpecialAttackSolver<T> {
 			final Coord attackerCoord = cac.attacker.toCoord();
 			final Coord defenderCoord = cac.attacked.toCoord();
 			if (toPush != null && attackerCoord.isAdjacent(defenderCoord)) {
-				final IMessages messages = cac.igame.getGlobal().messages;
+				final IMessages messages = cac.game.getGlobal().messages;
 				final Direction pushDir = attackerCoord.toGoTo(defenderCoord);
 				/*
 				 * Iterate over pushed monsters backward, to push first the
@@ -96,7 +95,7 @@ class ContactSpecialAttackSolver<T> {
 				for (int i = nbp - 1; 0 <= i; i--) {
 					final IAnimate pushed = toPush.get(i);
 					final Coord pushedCoord = pushed.toCoord();
-					final boolean done = cac.level.move(cac.igame, pushed,
+					final boolean done = cac.level.move(cac.game, pushed,
 							pushedCoord.translate(pushDir).translate(pushDir));
 					if (!done)
 						/* An error message was written already */
@@ -107,7 +106,7 @@ class ContactSpecialAttackSolver<T> {
 				}
 				/* Special done correctly */
 				if (!animations.isEmpty())
-					cac.igame.getAnimationsPerformer()
+					cac.game.getAnimationsPerformer()
 							.enqueueAnimation(IAnimation.Sequence.create(cac.level, animations, false));
 				return true;
 			} else {

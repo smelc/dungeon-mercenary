@@ -39,10 +39,9 @@ public final class GdxBombSolver<U> extends BombSolver<U> {
 		clone.activate(where, true);
 		removeFromInventory();
 		final ThrowSolver<U> subSolver = new ThrowSolver<U>(game) {
-			@SuppressWarnings("unchecked")
 			@Override
 			protected IEvent buildEvent(Level<?> level) {
-				return new BombOrBarrelEvent<U>(game, (Level<U>) level, clone);
+				return new BombOrBarrelEvent<U>(game, level, clone);
 			}
 		};
 		final HColorCenter<U> hcc = game.getColorCenter();

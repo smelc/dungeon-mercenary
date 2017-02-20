@@ -26,7 +26,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
+public final class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 
 	/** The level of lightning */
 	protected final int lightningLevel;
@@ -35,7 +35,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 
 	protected final LightningTrigger trigger;
 
-	public LightningSolver(Game<T> game, Level<T> level, IAnimate attacker, int lightningLevel,
+	public LightningSolver(Game<T> game, Level<?> level, IAnimate attacker, int lightningLevel,
 			IAnimate attacked, LightningTrigger trigger) {
 		super(game, level, attacker);
 		this.attacked = attacked;
@@ -58,7 +58,7 @@ public class LightningSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> {
 		final IAnimate dealer = attack ? attacker : attacked;
 
 		final Level<?> lvl = dealer.getLevel();
-		final IMessages messages = igame.getGlobal().messages;
+		final IMessages messages = game.getGlobal().messages;
 
 		final IColor c = IRunic.RunicKind.LIGHTNING.getColor();
 

@@ -6,7 +6,7 @@ package com.hgames.core.dm.attack;
  * @param <T>
  *            The type of colors.
  */
-public interface ISpellSolver<T> extends IAttackSolver<T> {
+public interface ISpellSolver<T> extends IAttackSolver {
 
 	/**
 	 * This method should only be called after {@link #solve()}.

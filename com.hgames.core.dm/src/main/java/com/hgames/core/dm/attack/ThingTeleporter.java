@@ -25,10 +25,10 @@ abstract class ThingTeleporter<T> {
 
 	protected final Game<?> game;
 	protected final Level<?> level;
-	protected final IAttackSolver<?> toPourInto;
+	protected final IAttackSolver toPourInto;
 	protected final LightLevelPlacement placement;
 
-	protected ThingTeleporter(Game<?> game, Level<?> level, IAttackSolver<?> toPourInto) {
+	protected ThingTeleporter(Game<?> game, Level<?> level, IAttackSolver toPourInto) {
 		this.game = game;
 		this.level = level;
 		this.toPourInto = toPourInto;
@@ -84,7 +84,7 @@ abstract class ThingTeleporter<T> {
 	 */
 	static abstract class FloorTeleporter<T> extends ThingTeleporter<T> {
 
-		protected FloorTeleporter(Game<?> game, Level<?> level, IAttackSolver<?> toPourInto) {
+		protected FloorTeleporter(Game<?> game, Level<?> level, IAttackSolver toPourInto) {
 			super(game, level, toPourInto);
 		}
 
@@ -129,7 +129,7 @@ abstract class ThingTeleporter<T> {
 	 */
 	static final class ItemTeleporter extends FloorTeleporter<Item> {
 
-		ItemTeleporter(Game<?> game, Level<?> level, IAttackSolver<?> toPourInto) {
+		ItemTeleporter(Game<?> game, Level<?> level, IAttackSolver toPourInto) {
 			super(game, level, toPourInto);
 		}
 
@@ -167,7 +167,7 @@ abstract class ThingTeleporter<T> {
 	 */
 	static final class BarrelTeleporter extends FloorTeleporter<BarrelKind> {
 
-		BarrelTeleporter(Game<?> game, Level<?> level, IAttackSolver<?> toPourInto) {
+		BarrelTeleporter(Game<?> game, Level<?> level, IAttackSolver toPourInto) {
 			super(game, level, toPourInto);
 		}
 
