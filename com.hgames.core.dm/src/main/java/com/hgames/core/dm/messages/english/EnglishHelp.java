@@ -6,7 +6,6 @@ import java.util.List;
 import com.hgames.core.dm.IKeysInterpretation;
 import com.hgames.core.dm.IKeysInterpretation.Action;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.grid.ILevelColors;
 import com.hgames.core.dm.grid.ILevelColors.Layer;
@@ -32,6 +31,7 @@ import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.team.Team;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.color.IColor;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;

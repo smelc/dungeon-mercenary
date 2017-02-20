@@ -11,7 +11,6 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.attack.IAttackSolver;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.BarrelAboutToBlow;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
@@ -28,6 +27,8 @@ import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Level.DestroyKind;
 import com.hgames.core.dm.monster.AI.AIState;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -55,21 +56,21 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 	protected static final IColor[] POISON_TINTERS = new IColor[4];
 
 	static {
-		DYNAMITE_TINTERS[0] = new IColor.Impl(255, 0, 0);
-		DYNAMITE_TINTERS[1] = new IColor.Impl(245, 164, 0);
-		DYNAMITE_TINTERS[2] = new IColor.Impl(255, 130, 40);
-		DYNAMITE_TINTERS[3] = new IColor.Impl(233, 214, 0);
-		DYNAMITE_TINTERS[4] = new IColor.Impl(217, 36, 15);
+		DYNAMITE_TINTERS[0] = new ImmutableIColor(255, 0, 0);
+		DYNAMITE_TINTERS[1] = new ImmutableIColor(245, 164, 0);
+		DYNAMITE_TINTERS[2] = new ImmutableIColor(255, 130, 40);
+		DYNAMITE_TINTERS[3] = new ImmutableIColor(233, 214, 0);
+		DYNAMITE_TINTERS[4] = new ImmutableIColor(217, 36, 15);
 
 		PARALYSIS_TINTERS[0] = RunicKind.PARALYSIS.getColor();
-		PARALYSIS_TINTERS[1] = new IColor.Impl(181, 0, 83);
-		PARALYSIS_TINTERS[2] = new IColor.Impl(255, 47, 143);
-		PARALYSIS_TINTERS[3] = new IColor.Impl(182, 48, 110);
+		PARALYSIS_TINTERS[1] = new ImmutableIColor(181, 0, 83);
+		PARALYSIS_TINTERS[2] = new ImmutableIColor(255, 47, 143);
+		PARALYSIS_TINTERS[3] = new ImmutableIColor(182, 48, 110);
 
 		POISON_TINTERS[0] = RunicKind.POISON.getColor();
-		POISON_TINTERS[1] = new IColor.Impl(118, 251, 88);
-		POISON_TINTERS[2] = new IColor.Impl(59, 238, 18);
-		POISON_TINTERS[3] = new IColor.Impl(39, 122, 20);
+		POISON_TINTERS[1] = new ImmutableIColor(118, 251, 88);
+		POISON_TINTERS[2] = new ImmutableIColor(59, 238, 18);
+		POISON_TINTERS[3] = new ImmutableIColor(39, 122, 20);
 	}
 
 	private static final long serialVersionUID = -6468983844183761523L;

@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
@@ -29,6 +30,8 @@ import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.monster.DragonColor;
 import com.hgames.lib.Pair;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.IColorCenter;
 import squidpony.IFilter;
@@ -249,7 +252,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.actionPanelBorderColor = get(IDescriptions.Skeleton.DAMAGE);
 			this.actionPanelBackgroundColor = get(35, 35, 35, 230);
 
-			this.messagesRedish = get(IColor.Impl.MESSAGES_REDISH);
+			this.messagesRedish = get(Colors.MESSAGES_REDISH);
 			this.throwEndColor = get(255, 148, 0);
 			/* pink */
 			this.throwEffectAreaColor = get(194, 54, 158);
@@ -286,7 +289,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 		@Override
 		public IColor toIColor(T t) {
-			return new IColor.Impl(getRed(t), getGreen(t), getBlue(t), getAlpha(t));
+			return new ImmutableIColor(getRed(t), getGreen(t), getBlue(t), getAlpha(t));
 		}
 
 		@Override
@@ -307,7 +310,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case ALTAR:
 				final Altar altar = (Altar) icp.toFGColorProvider();
 				final IColor base = altar.ak.toColor();
-				return get(altar.isActive() ? base : IColor.Impl.blackify(base, 50));
+				return get(altar.isActive() ? base : ImmutableIColor.blackify(base, 50));
 			case BARREL:
 				final BarrelColorProvider barrelcp = (BarrelColorProvider) icp.toFGColorProvider();
 				switch (barrelcp.barrelKind) {

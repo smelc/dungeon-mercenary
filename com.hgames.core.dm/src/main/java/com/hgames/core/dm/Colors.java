@@ -1,0 +1,32 @@
+package com.hgames.core.dm;
+
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
+
+import squidpony.squidmath.RNG;
+
+/**
+ * @author smelC
+ */
+public class Colors {
+
+	public static final IColor MESSAGES_REDISH = new ImmutableIColor(207, 56, 56);
+
+	public static IColor vary(RNG rng, IColor color, int max, boolean varyAlpha) {
+		final int maxpp = max + 1;
+		final int red = com.hgames.lib.color.Colors
+				.clampComponent(color.getRed() + ((rng.nextBoolean() ? 1 : -1) * rng.nextInt(maxpp)));
+		final int green = com.hgames.lib.color.Colors
+				.clampComponent(color.getGreen() + ((rng.nextBoolean() ? 1 : -1) * rng.nextInt(maxpp)));
+		final int blue = com.hgames.lib.color.Colors
+				.clampComponent(color.getBlue() + ((rng.nextBoolean() ? 1 : -1) * rng.nextInt(maxpp)));
+		final int alpha;
+		if (varyAlpha)
+			alpha = com.hgames.lib.color.Colors
+					.clampComponent(color.getAlpha() + ((rng.nextBoolean() ? 1 : -1) * rng.nextInt(maxpp)));
+		else
+			alpha = color.getAlpha();
+		return new ImmutableIColor(red, green, blue, alpha);
+	}
+
+}

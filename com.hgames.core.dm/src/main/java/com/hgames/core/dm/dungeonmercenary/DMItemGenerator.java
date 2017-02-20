@@ -6,18 +6,16 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.hgames.core.dm.Global;
-import com.hgames.core.dm.attack.ISpell;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.item.Bomb;
+import com.hgames.core.dm.item.Bomb.BombKind;
 import com.hgames.core.dm.item.IItemGenerator;
 import com.hgames.core.dm.item.IRunic;
-import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.Potion;
-import com.hgames.core.dm.item.Shield;
-import com.hgames.core.dm.item.Bomb.BombKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Item.ItemCategory;
+import com.hgames.core.dm.item.Potion;
 import com.hgames.core.dm.item.Potion.PotionKind;
+import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.Shield.ShieldKind;
 import com.hgames.core.dm.level.Level;
 
@@ -36,11 +34,6 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	@Override
 	public Collection<Item> getItems(RNG stable) {
 		final List<Item> result = new ArrayList<Item>(16);
-
-		for (SpellKind sk : SpellKind.values()) {
-			if (sk.canBeGenerated())
-				result.add(new ISpell.Impl(0, sk, false));
-		}
 
 		/*
 		 * There's always a potion of life at level 1, 50% chance at level 2,

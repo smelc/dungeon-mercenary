@@ -39,7 +39,6 @@ import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.animations.IAnimationsPerformer;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.grid.DrawOptions;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
@@ -68,6 +67,8 @@ import com.hgames.gdx.dm.input.MapInputListener;
 import com.hgames.gdx.dm.panel.PermanentInventoryPanel;
 import com.hgames.gdx.dm.panel.StatusPanel;
 import com.hgames.gdx.dm.screen.GameScreen;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.ColoredStringList;
 import squidpony.IFilter;
@@ -1092,7 +1093,7 @@ public final class GDXGame extends Game<Color> {
 		final SquidPanel spTarget = mapBGPanel;
 		spTarget.addActor(a);
 		final IColor ic = colorCenter.toIColor(color);
-		final IColor tint = new IColor.Impl(ic.getRed(), ic.getGreen(), ic.getBlue(), 50);
+		final IColor tint = new ImmutableIColor(ic.getRed(), ic.getGreen(), ic.getBlue(), 50);
 		final MoveToAction moveTo = new MoveToAction() {
 
 			private final Set<Coord> lit = new HashSet<Coord>();

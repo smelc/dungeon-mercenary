@@ -3,13 +3,13 @@ package com.hgames.gdx.dm.panel.itempanel;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.panel.WeaponOrShieldSolver;
+import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
 

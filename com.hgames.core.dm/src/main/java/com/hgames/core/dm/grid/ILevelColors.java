@@ -4,9 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.lib.Pair;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 /**
  * The colors within a level.
@@ -292,10 +293,10 @@ public interface ILevelColors<C> {
 		public List<IColor> floorBG;
 
 		/** The default: some pretty opaque grey */
-		public final IColor inventoryBG = new IColor.Impl(50, 50, 50, 217);
+		public final IColor inventoryBG = new ImmutableIColor(50, 50, 50, 217);
 
 		/** The default: fully opaque strong grey */
-		public final IColor inventoryMargin = new IColor.Impl(30, 30, 30);
+		public final IColor inventoryMargin = new ImmutableIColor(30, 30, 30);
 
 		/* Foreground of opened doors */
 		// Top image of http://imgur.com/a/1Fg4O
@@ -320,14 +321,14 @@ public interface ILevelColors<C> {
 
 		/* If a field is added, don't forget to complete 'mean' */
 
-		public IColor tombs = IColor.Impl.newUniformOpaque(65);
+		public IColor tombs = ImmutableIColor.newUniformOpaque(65);
 
-		public IColor torches = new IColor.Impl(255, 0, 0);
+		public IColor torches = new ImmutableIColor(255, 0, 0);
 
-		public final IColor chasmBG = IColor.Impl.newUniformOpaque(14);
+		public final IColor chasmBG = ImmutableIColor.newUniformOpaque(14);
 
 		/* The default */
-		public IColor chasmFG = IColor.Impl.newUniformOpaque(51);
+		public IColor chasmFG = ImmutableIColor.newUniformOpaque(51);
 
 		/* /!\ If a field is added, don't forget to update 'mean' /!\ */
 
@@ -336,24 +337,24 @@ public interface ILevelColors<C> {
 		 */
 		public Builder() {
 			grasses = new ArrayList<IColor>(8);
-			grasses.add(new IColor.Impl(90, 227, 0));
-			grasses.add(new IColor.Impl(80, 201, 0));
-			grasses.add(new IColor.Impl(74, 185, 0));
-			grasses.add(new IColor.Impl(62, 156, 0));
-			grasses.add(new IColor.Impl(50, 125, 0));
-			grasses.add(new IColor.Impl(40, 99, 0));
-			grasses.add(new IColor.Impl(32, 79, 0));
+			grasses.add(new ImmutableIColor(90, 227, 0));
+			grasses.add(new ImmutableIColor(80, 201, 0));
+			grasses.add(new ImmutableIColor(74, 185, 0));
+			grasses.add(new ImmutableIColor(62, 156, 0));
+			grasses.add(new ImmutableIColor(50, 125, 0));
+			grasses.add(new ImmutableIColor(40, 99, 0));
+			grasses.add(new ImmutableIColor(32, 79, 0));
 
-			final IColor remaining = new IColor.Impl(100, 20, 20);
-			final IColor full = new IColor.Impl(200, 40, 40);
+			final IColor remaining = new ImmutableIColor(100, 20, 20);
+			final IColor full = new ImmutableIColor(200, 40, 40);
 			healths = Pair.of(remaining, full);
 
 			this.deepWatersBG = new ArrayList<IColor>(5);
-			deepWatersBG.add(new IColor.Impl(28, 43, 137));
-			deepWatersBG.add(new IColor.Impl(45, 66, 153));
-			deepWatersBG.add(new IColor.Impl(48, 58, 147));
-			deepWatersBG.add(new IColor.Impl(17, 38, 112));
-			deepWatersBG.add(new IColor.Impl(30, 35, 135));
+			deepWatersBG.add(new ImmutableIColor(28, 43, 137));
+			deepWatersBG.add(new ImmutableIColor(45, 66, 153));
+			deepWatersBG.add(new ImmutableIColor(48, 58, 147));
+			deepWatersBG.add(new ImmutableIColor(17, 38, 112));
+			deepWatersBG.add(new ImmutableIColor(30, 35, 135));
 
 			this.deepWatersFG = new ArrayList<IColor>(deepWatersBG);
 
@@ -366,14 +367,14 @@ public interface ILevelColors<C> {
 			result.wallsBG = mean(l.wallsBG, lweight, r.wallsBG, rweight);
 			result.floorBG = mean(l.floorBG, lweight, r.floorBG, rweight);
 			result.closedDoorsBG = mean(l.closedDoorsBG, lweight, r.closedDoorsBG, rweight);
-			result.openDoorsBG = IColor.Impl.weightedMean(l.openDoorsBG, lweight, r.openDoorsBG, rweight);
+			result.openDoorsBG = ImmutableIColor.weightedMean(l.openDoorsBG, lweight, r.openDoorsBG, rweight);
 			clearAndMean(result.grasses, l.grasses, lweight, r.grasses, rweight);
 			result.redCarpetBG = mean(l.redCarpetBG, lweight, r.redCarpetBG, rweight);
 			clearAndMean(result.deepWatersBG, l.deepWatersBG, lweight, r.deepWatersBG, rweight);
 			clearAndMean(result.deepWatersFG, l.deepWatersFG, lweight, r.deepWatersFG, rweight);
-			result.tombs = IColor.Impl.weightedMean(l.tombs, lweight, r.tombs, rweight);
-			result.torches = IColor.Impl.weightedMean(l.torches, lweight, r.torches, rweight);
-			result.chasmFG = IColor.Impl.weightedMean(l.chasmFG, lweight, r.chasmFG, rweight);
+			result.tombs = ImmutableIColor.weightedMean(l.tombs, lweight, r.tombs, rweight);
+			result.torches = ImmutableIColor.weightedMean(l.torches, lweight, r.torches, rweight);
+			result.chasmFG = ImmutableIColor.weightedMean(l.chasmFG, lweight, r.chasmFG, rweight);
 			return result;
 		}
 
@@ -431,7 +432,7 @@ public interface ILevelColors<C> {
 			final int lighter = getShallowWaterLighter();
 			for (int i = 0; i < bound; ++i) {
 				final IColor src = source.get(i);
-				result.add(IColor.Impl.whiteify(src, lighter));
+				result.add(ImmutableIColor.whiteify(src, lighter));
 			}
 			return result;
 		}
@@ -449,7 +450,7 @@ public interface ILevelColors<C> {
 		}
 
 		protected IColor buildOpaque(int r, int g, int b) {
-			return new IColor.Impl(r, g, b, 255);
+			return new ImmutableIColor(r, g, b, 255);
 		}
 
 		private static final int start = 2;
@@ -467,17 +468,17 @@ public interface ILevelColors<C> {
 			for (int i = 0; i < bound; i++) {
 				final IColor lc = l.get(i);
 				final IColor rc = r.get(i);
-				result.add(IColor.Impl.weightedMean(lc, lweight, rc, rweight));
+				result.add(ImmutableIColor.weightedMean(lc, lweight, rc, rweight));
 			}
 			return result;
 		}
 
 		public static List<IColor> computeLights(IColor stem) {
 			final List<IColor> result = new ArrayList<>(10);
-			IColor prev = IColor.Impl.setAlpha(stem, start);
+			IColor prev = ImmutableIColor.setAlpha(stem, start);
 			result.add(prev);
 			for (int i = 1; i < 10; i++) {
-				final IColor next = IColor.Impl.addAlpha(prev, increase);
+				final IColor next = ImmutableIColor.addAlpha(prev, increase);
 				result.add(next);
 				prev = next;
 			}

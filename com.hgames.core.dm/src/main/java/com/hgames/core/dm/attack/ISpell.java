@@ -6,7 +6,6 @@ import java.util.List;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.CurseAffectedAction;
@@ -20,6 +19,9 @@ import com.hgames.core.dm.item.IRunic.SlayingKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.item.ThrowableItemSolver.ThrowableOrSpellTarget;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 /**
  * @author smelC
@@ -370,13 +372,15 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		private static final IColor TELEPORTATION_COLOR = new ImmutableIColor(0, 180, 255);
+
 		public IColor getIColor() {
 			switch (this) {
 			case BLOOD_LUST:
-				return IColor.Impl.WHITE;
+				return Colors.WHITE;
 			case DRAGON_BREATH:
 			case FIREBOLT:
-				return IColor.Impl.RED;
+				return Colors.RED;
 			case HEALTH:
 				return PotionKind.HEALTH.getIColor();
 			case PROTECTION:
@@ -386,7 +390,7 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			case RAISE_SKELETON:
 				return RunicKind.ofSpellKind(SpellKind.UNDEAD_SLAYING).getColor();
 			case TELEPORTATION:
-				return IColor.Impl.BLUE;
+				return TELEPORTATION_COLOR;
 			case DRAGON_SLAYING:
 			case FORCE:
 			case PARALYSIS:
@@ -625,9 +629,9 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 		/** The cooldown until which the spell can be used */
 		protected int cooldown;
 
-		private static final IColor YELLOW_COLOR = new IColor.Impl(238, 213, 25);
-		private static final IColor ORANGE_COLOR = new IColor.Impl(238, 126, 25);
-		private static final IColor RED_COLOR = new IColor.Impl(238, 25, 60);
+		private static final IColor YELLOW_COLOR = new ImmutableIColor(238, 213, 25);
+		private static final IColor ORANGE_COLOR = new ImmutableIColor(238, 126, 25);
+		private static final IColor RED_COLOR = new ImmutableIColor(238, 25, 60);
 
 		public Impl(int level, /* @Nullable */ SpellKind spellKind, boolean cursed) {
 			super(level, cursed);

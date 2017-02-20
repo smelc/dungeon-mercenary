@@ -16,7 +16,6 @@ import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.SpellBook;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.floor.AnimateOrItemOrTrap;
@@ -32,6 +31,8 @@ import com.hgames.core.dm.monster.IGuardableProvider;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.Pair;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.squidmath.Coord;
 
@@ -178,7 +179,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 				final IColor paralysisLight = TemporaryEffectKind.PARALYSIS
 						.toColor(attrs.getParalysisLevel());
 				final IColor poisonLight = TemporaryEffectKind.POISON.toColor(attrs.getPoisoningLevel());
-				return IColor.Impl.mean(paralysisLight, poisonLight);
+				return ImmutableIColor.mean(paralysisLight, poisonLight);
 			}
 		}
 

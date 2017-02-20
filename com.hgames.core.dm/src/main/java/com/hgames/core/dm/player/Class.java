@@ -16,7 +16,7 @@ import com.hgames.core.dm.item.IRunic.SlayingKind;
 import com.hgames.core.dm.item.Shield.ShieldKind;
 
 public enum Class {
-	ASSASSIN, BARBARIAN, CONJUROR_OF_CHEAP_TRICKS, OPTIMIST, ELEMENTS_CONJUROR, FILTH_ASSASSIN, FILTH_MAGE, KNIGHT, OCCASIONAL_NECROMANCER, PURIST_NECROMANCER, PALADIN, PRIEST, SLAYER, SOUTHERN_KNIGHT, TOURIST;
+	ASSASSIN, BARBARIAN, CONJUROR_OF_CHEAP_TRICKS, OPTIMIST, ELEMENTS_CONJUROR, FILTH_ASSASSIN, FILTH_MAGE, KNIGHT, UNDEAD_COMMANDER, NECROMANCER, PALADIN, PRIEST, SLAYER, SOUTHERN_KNIGHT, TOURIST;
 
 	private static final int FILTH_POISON_LEVEL = 4;
 
@@ -40,6 +40,7 @@ public enum Class {
 			acc.add(Weapons.AXE.deepClone());
 			return;
 		case CONJUROR_OF_CHEAP_TRICKS:
+			TOURIST.addItems(acc);
 			acc.add(new ISpell.Impl(1, SpellKind.FORCE, false));
 			acc.add(new ISpell.Impl(1, SpellKind.TELEPORTATION, false));
 			return;
@@ -66,7 +67,7 @@ public enum Class {
 			acc.add(Weapons.SWORD.deepClone());
 			acc.add(new IArmor.Impl(ArmorKind.BANDED_MAIL, null, false));
 			return;
-		case OCCASIONAL_NECROMANCER:
+		case UNDEAD_COMMANDER:
 			TOURIST.addItems(acc);
 			acc.add(new ISpell.Impl(1, SpellKind.RAISE_SKELETON, false));
 			acc.add(new ISpell.Impl(1, SpellKind.PROTECTION, false));
@@ -76,7 +77,7 @@ public enum Class {
 			acc.add(new ISpell.Impl(1, SpellKind.HEALTH, false));
 			acc.add(new ISpell.Impl(1, SpellKind.PROTECTION, false));
 			return;
-		case PURIST_NECROMANCER:
+		case NECROMANCER:
 			TOURIST.addItems(acc);
 			acc.add(new ISpell.Impl(1, SpellKind.RAISE_SKELETON, false));
 			acc.add(new ISpell.Impl(1, SpellKind.VAMPIRISM, false));
@@ -84,7 +85,8 @@ public enum Class {
 		case PALADIN:
 			acc.add(Weapons.SWORD.deepClone());
 			acc.add(new IArmor.Impl(ArmorKind.LEATHER, null, false));
-			acc.add(new Shield.Impl(ShieldKind.LIGHT_WOOD_SHIELD, null, false));
+			final Shield shield = new Shield.Impl(ShieldKind.LIGHT_WOOD_SHIELD, null, false);
+			acc.add(shield.addToRunicKindLevel(RunicKind.PARALYSIS, 3));
 			return;
 		case SLAYER: {
 			IWeapon w = Weapons.SWORD.deepClone();

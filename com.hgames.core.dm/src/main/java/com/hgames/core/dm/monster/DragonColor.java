@@ -1,8 +1,9 @@
 package com.hgames.core.dm.monster;
 
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
 
 /**
  * @author smelC
@@ -32,7 +33,7 @@ public enum DragonColor {
 	public IColor getColor() {
 		switch (this) {
 		case BLACK:
-			return IColor.Impl.BLACK;
+			return Colors.BLACK;
 		case BLUE:
 			return RunicKind.LIGHTNING.getColor();
 		case GOLD:

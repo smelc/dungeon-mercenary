@@ -10,12 +10,12 @@ import java.util.PriorityQueue;
 import java.util.Set;
 
 import com.hgames.core.dm.Game;
+import com.hgames.core.dm.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.MustRunnable;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.Utils.CoordAndDistance;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
@@ -24,18 +24,17 @@ import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.dm.attack.force.ForceSolver;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
-import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.gridelement.IMapCell.Chasm;
 import com.hgames.core.dm.gridelement.IMapCell.Floor;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.group.IGroup.GroupKind;
-import com.hgames.core.dm.item.IWeaponDamage;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.IWeaponDamage;
 import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.level.BarrelKind;
@@ -53,6 +52,9 @@ import com.hgames.core.dm.technique.IAOE;
 import com.hgames.core.dm.technique.IAOE.CoordNDouble;
 import com.hgames.lib.Pair;
 import com.hgames.lib.choice.DoublePriorityCell;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterators;
@@ -171,7 +173,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return solveHealth();
 		case SLOWNESS:
 			final IColor c = SpellKind.SLOWNESS.getIColor();
-			final IColor opaquec = IColor.Impl.setAlpha(c, 255);
+			final IColor opaquec = ImmutableIColor.setAlpha(c, 255);
 			final IAnimate affected = genericSolveOffensiveBeamSpell(BeamSpellKind.SLOWNESS, c,
 					TemporaryEffectKind.SLOWNESS, true);
 			if (affected == null)
@@ -208,7 +210,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 * @return Whether the spell was cast.
 	 */
 	protected boolean solveBloodLust() {
-		final IAnimate chosen = genericSolveDefensiveSpell(new IColor.Impl(255, 0, 0),
+		final IAnimate chosen = genericSolveDefensiveSpell(new ImmutableIColor(255, 0, 0),
 				TemporaryEffectKind.BLOOD_LUST, attacker.getMonsterKind().getGroupKind());
 		if (chosen == null)
 			return attacker.isPlayer();
@@ -934,7 +936,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 * teleported reappears when it terminates.
 	 */
 	private boolean teleport(final IAnimate teleported, final Coord dest) {
-		final IColor white = IColor.Impl.WHITE;
+		final IColor white = Colors.WHITE;
 		final IColor icolor = SpellKind.TELEPORTATION.getIColor();
 		final T color = game.getColorCenter().get(icolor);
 		final IAnimation disappear = IAnimation.Sequence.createNineCircleGradient(level,
@@ -1118,7 +1120,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		if (hit == null || hit == attacker)
 			return;
 		if (color == null) {
-			handleFireboltOrSlayingOrVanillaBreathAnimateHit(null, IColor.Impl.WHITE, hit, async);
+			handleFireboltOrSlayingOrVanillaBreathAnimateHit(null, Colors.WHITE, hit, async);
 		} else {
 			switch (color) {
 			case GREEN:
@@ -1139,7 +1141,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			case GOLD:
 			case RED:
 				handleFireboltOrSlayingOrVanillaBreathAnimateHit(null,
-						color == null ? IColor.Impl.WHITE : color.getColor(), hit, async);
+						color == null ? Colors.WHITE : color.getColor(), hit, async);
 				return;
 			}
 			throw Utils.newUnmatchedISE(color);

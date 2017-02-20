@@ -6,9 +6,9 @@ import com.hgames.core.dm.IGame;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.messages.IMessages;
+import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
 
@@ -94,7 +94,7 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 		}
 		case SPELL:
 			final ISpell s = (ISpell) item;
-			buf.append(msgs.someSpellKind(s.getSpellKind(), s.getDisplayedLevel()), null);
+			buf.append(msgs.someSpellKind(s.getSpellKind(), s.getDisplayedLevel(), 0 < verbosity));
 			break;
 		case WEAPON:
 			final IWeapon w = (IWeapon) item;

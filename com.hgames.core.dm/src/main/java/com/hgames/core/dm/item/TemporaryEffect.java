@@ -6,14 +6,16 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
 
+import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.lib.Pair;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 /**
  * A temporary effect. This class handles temporary effects that stack, but,
@@ -200,11 +202,11 @@ public class TemporaryEffect implements Serializable {
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public static final IColor FIRE_COLOR = new IColor.Impl(255, 63, 0, 125);
+		public static final IColor FIRE_COLOR = new ImmutableIColor(255, 63, 0, 125);
 
-		private static final IColor PROTECTION_COLOR = new IColor.Impl(255, 168, 0);
-		private static final IColor MONOCHROMATISM_COLOR = new IColor.Impl(43, 43, 43);
-		private static final IColor SLOWNESS_COLOR = new IColor.Impl(255, 153, 200);
+		private static final IColor PROTECTION_COLOR = new ImmutableIColor(255, 168, 0);
+		private static final IColor MONOCHROMATISM_COLOR = new ImmutableIColor(43, 43, 43);
+		private static final IColor SLOWNESS_COLOR = new ImmutableIColor(255, 153, 200);
 
 		public /* @Nullable */ IColor toColor(int level) {
 			if (level == 0)
@@ -240,7 +242,7 @@ public class TemporaryEffect implements Serializable {
 				base = SLOWNESS_COLOR;
 				break;
 			case SPECIAL_ATTACK_COOLDOWN:
-				base = IColor.Impl.MESSAGES_REDISH;
+				base = Colors.MESSAGES_REDISH;
 				break;
 			}
 
@@ -248,7 +250,7 @@ public class TemporaryEffect implements Serializable {
 				throw Utils.newUnmatchedISE(this);
 
 			final int opacity = Math.min(255, 50 + (level * 25));
-			return IColor.Impl.setAlpha(base, opacity);
+			return ImmutableIColor.setAlpha(base, opacity);
 		}
 
 		/**

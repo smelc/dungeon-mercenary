@@ -17,7 +17,6 @@ import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.LightningSolver;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.force.ForceSolver;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.dungeonmercenary.DMLevelGenerator;
 import com.hgames.core.dm.dungeonmercenary.DMMonsterGenerator;
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -27,6 +26,8 @@ import com.hgames.core.dm.item.IWeaponDamage;
 import com.hgames.core.dm.item.Weapons;
 import com.hgames.core.dm.level.LevelGenerator;
 import com.hgames.core.dm.monster.Monsters.MonstersFactory;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.squidmath.RNG;
 
@@ -349,7 +350,7 @@ public class Damages {
 		public IColor getColor() {
 			// final RunicKind[] rks = RunicKind.values();
 			// return rks[weapon.getWeaponKind().ordinal()].getColor();
-			return new IColor.Impl(0, 0, 0);
+			return new ImmutableIColor(0, 0, 0);
 		}
 
 	}

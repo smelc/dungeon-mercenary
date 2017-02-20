@@ -10,7 +10,6 @@ import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.force.ForceBlocker;
 import com.hgames.core.dm.attack.force.ForceBlocker.ForceBlockerKind;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
 import com.hgames.core.dm.gridelement.wall.Altar;
@@ -43,6 +42,7 @@ import com.hgames.core.dm.messages.english.EnglishMessages;
 import com.hgames.core.dm.monster.DragonColor;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.ui.ToggableMenu;
+import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
 
@@ -788,10 +788,11 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *            A spell kind, or null for a blank spell.
 	 * @param level
 	 *            The spell's level
+	 * @param colorSpell
 	 * @return A string of the form "A +x protection spell" or
 	 *         "A protection spell" if {@code level} is {@code 0}.
 	 */
-	public String someSpellKind(/* @Nullabl */ SpellKind sk, int level);
+	public IColoredString<IColor> someSpellKind(/* @Nullabl */ SpellKind sk, int level, boolean colorSpell);
 
 	/**
 	 * @param kind

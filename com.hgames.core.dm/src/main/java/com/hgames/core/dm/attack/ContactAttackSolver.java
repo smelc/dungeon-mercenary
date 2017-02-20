@@ -10,7 +10,6 @@ import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.attack.IAttacker.AttackerKind;
 import com.hgames.core.dm.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.dm.attack.force.ForceSolver;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IAnimate.Attributes;
@@ -30,6 +29,7 @@ import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.move.MoveOption;
+import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;

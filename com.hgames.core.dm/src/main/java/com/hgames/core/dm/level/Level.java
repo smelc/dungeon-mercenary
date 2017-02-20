@@ -23,7 +23,6 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.Game.UnbuildableLevel;
 import com.hgames.core.dm.Utils.Adjacency;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.DrawOptions;
 import com.hgames.core.dm.grid.Grid;
@@ -63,6 +62,8 @@ import com.hgames.core.dm.pool.HPool;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.level.ILevel;
 
 import squidpony.SquidTags;
@@ -225,7 +226,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
-	public static final int STARTING_DEPTH = 2;
+	public static final int STARTING_DEPTH = 1;
 
 	public static final int MAX_DEPTH = 14;
 
@@ -1065,7 +1066,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 							final AltarAffectedPerlinCells aapc = altarAffectedPerlinCells.get(i);
 							if (aapc.altar.isActive()) {
 								if (aapc.getAffectedCells().contains(c)) {
-									base = colorCenter.get(IColor.Impl.weightedMean(iemptyBG, ALTAR_BG_WEIGHT,
+									base = colorCenter.get(ImmutableIColor.weightedMean(iemptyBG, ALTAR_BG_WEIGHT,
 											aapc.altar.ak.toColor(), 1));
 									break;
 								}
@@ -1107,7 +1108,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 						final AltarAffectedPerlinCells aapc = altarAffectedPerlinCells.get(i);
 						if (aapc.altar.isActive()) {
 							if (c.equals(aapc.center)) {
-								base = colorCenter.get(IColor.Impl.weightedMean(iemptyBG, ALTAR_BG_WEIGHT,
+								base = colorCenter.get(ImmutableIColor.weightedMean(iemptyBG, ALTAR_BG_WEIGHT,
 										aapc.altar.ak.toColor(), 1));
 								break;
 							}

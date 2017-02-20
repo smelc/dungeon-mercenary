@@ -6,7 +6,6 @@ import java.util.List;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
@@ -18,6 +17,8 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Potion;
 import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.panel.IColoredString;
 
@@ -65,16 +66,16 @@ public interface IDescriptions {
 		 * A redish color. It is used, among other things for all +X runics
 		 * levels and foo% (percents).
 		 */
-		public static final IColor DAMAGE = new IColor.Impl(252, 38, 35);
+		public static final IColor DAMAGE = new ImmutableIColor(252, 38, 35);
 
 		/** A redish color */
 		public static final IColor NEGATIVE = DAMAGE;
 
 		/** Some greenish color. */
-		public static final IColor POSITIVE = new IColor.Impl(40, 198, 26);
+		public static final IColor POSITIVE = new ImmutableIColor(40, 198, 26);
 
 		/** Some blueish color */
-		public static final IColor DURATION = new IColor.Impl(65, 84, 248);
+		public static final IColor DURATION = new ImmutableIColor(65, 84, 248);
 
 		/**
 		 * Used when displaying an armor amount.

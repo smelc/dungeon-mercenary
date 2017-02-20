@@ -6,10 +6,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.technique.IAOE;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -192,7 +193,7 @@ public interface IAnimation {
 					final int off = detail.nextInt(26);
 					final int noise = (neg ? -1 : 1) * off;
 					subs.add(new Tint(level, duration, center.translate(d),
-							IColor.Impl.whiteify(tinter, 50 + noise), filterWalls));
+							ImmutableIColor.whiteify(tinter, 50 + noise), filterWalls));
 				}
 			}
 			assert subs.size() <= 10;
@@ -248,7 +249,7 @@ public interface IAnimation {
 				IColor start, IColor end, boolean filterWalls) {
 			final List<Tint> subs = new ArrayList<Tint>(10);
 
-			final IColor[] tinters = IColor.Impl.gradient(start, end, 9);
+			final IColor[] tinters = ImmutableIColor.gradient(start, end, 9);
 
 			Direction dir = null;
 			int i = 0;

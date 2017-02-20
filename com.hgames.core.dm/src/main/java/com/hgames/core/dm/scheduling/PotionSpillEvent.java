@@ -2,20 +2,21 @@ package com.hgames.core.dm.scheduling;
 
 import java.util.EnumMap;
 
+import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.IAnimation;
-import com.hgames.core.dm.color.IColor;
-import com.hgames.core.dm.color.IColor.MutableIColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.Potion;
-import com.hgames.core.dm.item.PotionSolver;
 import com.hgames.core.dm.item.Potion.PotionActionKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
+import com.hgames.core.dm.item.PotionSolver;
 import com.hgames.core.dm.level.Level;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -164,9 +165,8 @@ public final class PotionSpillEvent<T> extends IEvent.Skeleton<T> {
 		final RNG detail = global.detailRNG;
 		final IColor base = pk.getIColor();
 		for (int i = 0; i < result.length; i++) {
-			final MutableIColor c = MutableIColor.create(base);
-			c.vary(detail, 50, true);
-			result[i] = new IColor.Impl(c);
+			final ImmutableIColor c = new ImmutableIColor(base);
+			result[i] = Colors.vary(detail, c, 50, true);
 		}
 		return result;
 	}

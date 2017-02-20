@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IAnimate.Attributes;
@@ -12,6 +11,8 @@ import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.team.Team;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.squidmath.Coord;
 
@@ -76,8 +77,8 @@ public class DrawOptions {
 		this.showBurieds = showBurieds;
 	}
 
-	private static final IColor WATER_COLOR = new IColor.Impl(58, 178, 255, 125);
-	private static final IColor FIRE_COLOR = new IColor.Impl(255, 63, 0, 125);
+	private static final IColor WATER_COLOR = new ImmutableIColor(58, 178, 255, 125);
+	private static final IColor FIRE_COLOR = new ImmutableIColor(255, 63, 0, 125);
 
 	private static final List<IColor> BUF = new ArrayList<IColor>();
 
@@ -96,7 +97,7 @@ public class DrawOptions {
 			/* Copied from SquidLib's DungeonUtility */
 			final float noise = Utils.getNoise(perlinCounter, pov.x, pov.y);
 			final int rgbnoise = Math.round(noise * 255);
-			BUF.add(IColor.Impl.clampedAddition(FIRE_COLOR, rgbnoise, rgbnoise, rgbnoise, 0));
+			BUF.add(ImmutableIColor.clampedAddition(FIRE_COLOR, rgbnoise, rgbnoise, rgbnoise, 0));
 		}
 		switch (BUF.size()) {
 		case 0:
@@ -104,7 +105,7 @@ public class DrawOptions {
 		case 1:
 			return BUF.get(0);
 		default:
-			return IColor.Impl.mean(BUF);
+			return ImmutableIColor.mean(BUF);
 		}
 	}
 

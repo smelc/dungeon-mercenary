@@ -4,7 +4,6 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.color.MudColors;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
@@ -33,6 +32,7 @@ import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.messages.english.EnglishDescriptions;
 import com.hgames.core.dm.messages.english.EnglishMessages;
 import com.hgames.core.dm.monster.MKind;
+import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
 

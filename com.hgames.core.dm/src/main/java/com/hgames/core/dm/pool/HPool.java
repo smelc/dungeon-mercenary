@@ -7,7 +7,6 @@ import java.util.PriorityQueue;
 
 import com.hgames.core.dm.Utils.CoordAndDistance;
 import com.hgames.core.dm.attack.MonsterSpellTargetChooser;
-import com.hgames.core.dm.color.IColor.MutableIColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.scheduling.Scheduler;
@@ -40,8 +39,6 @@ public interface HPool {
 
 	public MonsterSpellTargetChooser obtainTargetChooser();
 
-	public MutableIColor obtainMColor();
-
 	public void freeCnD(CoordAndDistance o);
 
 	public void freeALC(ArrayList<Coord> o);
@@ -61,7 +58,5 @@ public interface HPool {
 	public void freeSchedulerBucket(Scheduler.Bucket o);
 
 	public void freeTargetChooser(MonsterSpellTargetChooser o);
-
-	public void freeMColor(MutableIColor c);
 
 }

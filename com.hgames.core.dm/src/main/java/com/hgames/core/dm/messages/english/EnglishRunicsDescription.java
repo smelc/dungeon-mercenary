@@ -10,7 +10,6 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.attack.ISpell;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ArmorOrShield;
 import com.hgames.core.dm.item.IRunic;
@@ -21,6 +20,7 @@ import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemKind;
 import com.hgames.core.dm.messages.IDescriptions;
+import com.hgames.lib.color.IColor;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;

@@ -1,7 +1,7 @@
 package com.hgames.core.dm.messages;
 
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.player.Class;
+import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
 

@@ -5,7 +5,7 @@ import java.util.Collection;
 
 import com.hgames.core.dm.IColoredStringProvider;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
+import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
 

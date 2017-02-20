@@ -3,12 +3,12 @@ package com.hgames.gdx.dm.solvers;
 import com.hgames.core.dm.Game;
 import com.hgames.core.dm.MustRunnable;
 import com.hgames.core.dm.animations.IAnimation;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.scheduling.IEvent;
 import com.hgames.core.dm.scheduling.Scheduler;
 import com.hgames.gdx.dm.GDXGame;
+import com.hgames.lib.color.IColor;
 
 import squidpony.squidmath.Coord;
 

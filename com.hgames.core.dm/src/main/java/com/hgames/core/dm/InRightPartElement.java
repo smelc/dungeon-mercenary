@@ -1,6 +1,5 @@
 package com.hgames.core.dm;
 
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.floor.IDoor;
 import com.hgames.core.dm.gridelement.wall.Altar;
@@ -11,6 +10,7 @@ import com.hgames.core.dm.gridelement.wall.ItemOnRack;
 import com.hgames.core.dm.gridelement.wall.Stair;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.level.BarrelKind;
+import com.hgames.lib.color.IColor;
 
 import squidpony.squidmath.Coord;
 

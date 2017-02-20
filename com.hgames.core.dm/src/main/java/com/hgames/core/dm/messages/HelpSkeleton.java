@@ -1,10 +1,11 @@
 package com.hgames.core.dm.messages;
 
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.color.IFGColorProvider;
-import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.Item;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
 
 import squidpony.ColoredStringList;
 
@@ -13,7 +14,7 @@ import squidpony.ColoredStringList;
  */
 public abstract class HelpSkeleton implements IHelp {
 
-	public static final IColor ITEMS_COLOR = IColor.Impl.RED;
+	public static final IColor ITEMS_COLOR = Colors.RED;
 	public static final IColor MODIFIER_COLOR = RunicKind.QUIETUS.getColor();
 	public static final IColor KEY_COLOR = RunicKind.PARALYSIS.getColor();
 

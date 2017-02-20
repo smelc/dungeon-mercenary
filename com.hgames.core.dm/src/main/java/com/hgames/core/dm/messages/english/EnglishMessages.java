@@ -17,7 +17,6 @@ import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.force.ForceBlocker;
 import com.hgames.core.dm.attack.force.ForceBlocker.ForceBlockerKind;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.color.MudColors;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -65,6 +64,7 @@ import com.hgames.core.dm.messages.MessagesSkeleton;
 import com.hgames.core.dm.monster.DragonColor;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.ui.ToggableMenu;
+import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
 
@@ -2824,8 +2824,8 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String someSpellKind(SpellKind sk, int level) {
-		final StringBuilder buf = new StringBuilder();
+	public IColoredString<IColor> someSpellKind(SpellKind sk, int level, boolean colorSpell) {
+		final IColoredString<IColor> buf = IColoredString.Impl.create();
 		final String kind = en_presentSpellKind(sk);
 		buf.append('A');
 		if (0 == level && startsWithVowel(kind))
@@ -2833,12 +2833,12 @@ public class EnglishMessages extends MessagesSkeleton {
 		buf.append(' ');
 		if (0 != level) {
 			buf.append(level < 0 ? '-' : '+');
-			buf.append(Math.abs(level));
+			buf.appendInt(Math.abs(level), null);
 		}
 		buf.append(' ');
-		buf.append(kind);
+		buf.append(kind, colorSpell ? sk.getIColor() : null);
 		buf.append(" spell");
-		return buf.toString();
+		return buf;
 	}
 
 	@Override

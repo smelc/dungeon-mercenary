@@ -3,13 +3,15 @@ package com.hgames.core.dm.gridelement.wall;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.CellDrawingConfiguration;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.monster.IGuardable;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 /**
  * @author smelC
@@ -110,11 +112,11 @@ public final class Altar extends IMapCell.Wall {
 			switch (this) {
 			case CHAOS:
 				/* Purple */
-				return new IColor.Impl(136, 44, 113);
+				return new ImmutableIColor(136, 44, 113);
 			// case PEACE:
 			// return IColor.Impl.WHITE;
 			case WAR:
-				return IColor.Impl.RED;
+				return Colors.RED;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

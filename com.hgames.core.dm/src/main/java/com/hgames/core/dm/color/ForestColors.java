@@ -1,6 +1,7 @@
 package com.hgames.core.dm.color;
 
 import com.hgames.core.dm.grid.ILevelColors;
+import com.hgames.lib.color.ImmutableIColor;
 
 /**
  * @author smelC
@@ -24,9 +25,9 @@ public class ForestColors extends ILevelColors.Builder {
 		addRedCarpetBG(buildOpaque(159, 126, 76));
 
 		deepWatersBG.clear();
-		deepWatersBG.add(new IColor.Impl(53, 142, 198));
-		deepWatersBG.add(new IColor.Impl(76, 140, 181));
-		deepWatersBG.add(new IColor.Impl(81, 131, 163));
+		deepWatersBG.add(new ImmutableIColor(53, 142, 198));
+		deepWatersBG.add(new ImmutableIColor(76, 140, 181));
+		deepWatersBG.add(new ImmutableIColor(81, 131, 163));
 
 		deepWatersFG.clear();
 		deepWatersFG.addAll(deepWatersBG);

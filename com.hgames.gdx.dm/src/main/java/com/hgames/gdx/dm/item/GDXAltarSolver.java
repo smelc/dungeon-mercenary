@@ -11,7 +11,6 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IGameMenusManager;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.item.AltarSolver;
@@ -29,6 +28,7 @@ import com.hgames.gdx.dm.MenusManager;
 import com.hgames.gdx.dm.panel.DescriptionPanel;
 import com.hgames.gdx.dm.panel.InGameMenu;
 import com.hgames.gdx.dm.panel.StuffPanel;
+import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
 

@@ -10,13 +10,15 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.item.Bomb.BombKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.panel.IColoredString;
 
@@ -659,8 +661,8 @@ public class Inventory implements Serializable {
 
 		/* Put worn items first */
 
-		final IColor wielded = new IColor.Impl(30, 30, 30);
-		final IColor cursed = IColor.Impl.RED;
+		final IColor wielded = new ImmutableIColor(30, 30, 30);
+		final IColor cursed = Colors.RED;
 
 		final IMessages msg = ip.getMessages();
 

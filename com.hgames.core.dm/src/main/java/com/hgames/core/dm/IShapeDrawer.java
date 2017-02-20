@@ -1,6 +1,6 @@
 package com.hgames.core.dm;
 
-import com.hgames.core.dm.color.IColor;
+import com.hgames.lib.color.IColor;
 
 /**
  * @author smelC

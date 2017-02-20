@@ -6,10 +6,10 @@ import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.animations.IAnimation;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.lib.color.IColor;
 
 /**
  * @author smelC

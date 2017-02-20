@@ -1,10 +1,10 @@
 package com.hgames.core.dm.messages.english;
 
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.messages.HelpSkeleton;
 import com.hgames.core.dm.messages.IClassesDescriptions;
 import com.hgames.core.dm.player.Class;
+import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
 
@@ -38,21 +38,21 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 			result = "Barbarian";
 			break;
 		case CONJUROR_OF_CHEAP_TRICKS:
-			return "Conjuror" + (plural ? "s" : "") + " of cheap tricks";
+			return "Conjuror" + (plural ? "s" : "") + " of Cheap Tricks";
 		case ELEMENTS_CONJUROR:
-			result = "Elements conjuror";
+			result = "Elements Conjuror";
 			break;
 		case FILTH_ASSASSIN:
-			result = "Filth assasin";
+			result = "Filth Assasin";
 			break;
 		case FILTH_MAGE:
-			result = "Filth mage";
+			result = "Filth Mage";
 			break;
 		case KNIGHT:
 			result = "Knight";
 			break;
-		case OCCASIONAL_NECROMANCER:
-			result = "Occasional necromancer";
+		case UNDEAD_COMMANDER:
+			result = "Undead Commander";
 			break;
 		case OPTIMIST:
 			result = "Optimist";
@@ -63,14 +63,14 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 		case PRIEST:
 			result = "Priest";
 			break;
-		case PURIST_NECROMANCER:
-			result = "Purist necromancer";
+		case NECROMANCER:
+			result = "Necromancer";
 			break;
 		case SLAYER:
 			result = "Slayer";
 			break;
 		case SOUTHERN_KNIGHT:
-			result = "Southern knight";
+			result = "Southern Knight";
 			break;
 		case TOURIST:
 			result = "Tourist";
@@ -118,21 +118,38 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 					null);
 			break;
 		case KNIGHT:
+			result.append("are well protected melee fighters. They use their sword's special attack (", null);
+			result.append("Alt", HelpSkeleton.MODIFIER_COLOR);
+			result.append(" + move) to kill enemies from a distance.", null);
 			break;
-		case OCCASIONAL_NECROMANCER:
+		case UNDEAD_COMMANDER:
+			result.append("excel at raising a large undead army at their service.", null);
 			break;
 		case OPTIMIST:
 			result.append("don't worry, they are confident they'll find loot early in the dungeon.", null);
 			break;
 		case PALADIN:
+			result.append("are very well protected melee fighters. They use their sword's special attack (",
+					null);
+			result.append("Alt", HelpSkeleton.MODIFIER_COLOR);
+			result.append(
+					" + move) to kill enemies from a distance and use their shield to paralyze enemies.",
+					null);
 			break;
 		case PRIEST:
+			result.append("master the art of healing themselves and others.", null);
 			break;
-		case PURIST_NECROMANCER:
+		case NECROMANCER:
+			result.append("both good undead commanders and 1 one 1 fighters.", null);
 			break;
 		case SLAYER:
+			result.append("excel at hunting down monsters.", null);
 			break;
 		case SOUTHERN_KNIGHT:
+			result.append("are well protected melee fighters. They use their falchion's special attack (",
+					null);
+			result.append("Alt", HelpSkeleton.MODIFIER_COLOR);
+			result.append(" + move) to force enemies to back up.", null);
 			break;
 		case TOURIST:
 			result.append(

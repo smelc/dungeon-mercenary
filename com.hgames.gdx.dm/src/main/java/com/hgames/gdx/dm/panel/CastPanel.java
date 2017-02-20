@@ -9,13 +9,13 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.IKeysInterpretation.Action;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ItemPresenter;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.panel.itempanel.SpellCastingSolver;
+import com.hgames.lib.color.IColor;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;

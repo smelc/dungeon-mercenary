@@ -30,7 +30,6 @@ import com.hgames.core.dm.animations.statuspanel.LifePotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.StatusPanelAnimation;
 import com.hgames.core.dm.color.BarrelColorProvider;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.grid.ILevelColors;
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -53,6 +52,8 @@ import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.GDXGame.UIElement;
 import com.hgames.gdx.dm.input.MapInputListener;
 import com.hgames.lib.Pair;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
@@ -331,8 +332,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 *            In pixels
 	 */
 	private void putPlayerEffect(Batch batch, Effect next, float x, float y, float width) {
-		final IColor light = IColor.Impl.setAlpha(next.tek.toColor(1), 255);
-		final IColor heavy = IColor.Impl.blackify(light, 50);
+		final IColor light = ImmutableIColor.setAlpha(next.tek.toColor(1), 255);
+		final IColor heavy = ImmutableIColor.blackify(light, 50);
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final Color fg = hcc.get(light);
 		final Color bg = hcc.get(heavy);

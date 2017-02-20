@@ -2,9 +2,10 @@ package com.hgames.core.dm.item;
 
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.GameExtras.ShortcutSuggestionKind;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 /**
  * @author smelC
@@ -20,9 +21,9 @@ public interface Potion extends Item, ThrowableOrSpellItem {
 	public static enum PotionKind {
 		/* If you add a kind, consider extending getRandomOnes() below */
 		/* Order is the one of presentation in the permanent inventory */
-		LIFE(new IColor.Impl(22, 205, 0)), HEALTH(new IColor.Impl(255, 0, 0)), TELEPATHY(
-				new IColor.Impl(25, 75, 215)), FURY(
-						new IColor.Impl(94, 0, 73)), NEGATION(new IColor.Impl(25, 75, 215));
+		LIFE(new ImmutableIColor(22, 205, 0)), HEALTH(new ImmutableIColor(255, 0, 0)), TELEPATHY(
+				new ImmutableIColor(25, 75, 215)), FURY(
+						new ImmutableIColor(94, 0, 73)), NEGATION(new ImmutableIColor(25, 75, 215));
 
 		private final IColor color;
 

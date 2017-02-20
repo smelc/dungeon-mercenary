@@ -11,7 +11,6 @@ import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.force.Affected.AffectedKind;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
@@ -28,6 +27,7 @@ import com.hgames.core.dm.level.LightLevelPlacement;
 import com.hgames.core.dm.level.Movable;
 import com.hgames.core.dm.level.Movable.MovableKind;
 import com.hgames.core.dm.messages.IMessages;
+import com.hgames.lib.color.IColor;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;

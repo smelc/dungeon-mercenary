@@ -333,7 +333,7 @@ public class PermanentInventoryPanel extends Actor {
 		final boolean lastIsDot = maxSpellsShown < nbs;
 
 		final SizeManager szm = game.getSizeManager();
-		float y = getY() + nbSpellsShown * szm.cellPixelsHeight;
+		float y = getY() + (nbSpellsShown * szm.cellPixelsHeight) - font.getData().descent;
 		int si = 0;
 		int j = 0;
 		while (j < nbSpellsShown) {

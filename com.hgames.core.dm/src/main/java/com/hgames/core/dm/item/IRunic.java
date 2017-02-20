@@ -6,10 +6,11 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.messages.IMessages;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.panel.IColoredString;
 
@@ -52,25 +53,25 @@ public interface IRunic extends Item {
 	 */
 	public static enum RunicKind {
 		/** The kind that just increases the damages */
-		VANILLA(new IColor.Impl(255, 255, 255)),
+		VANILLA(new ImmutableIColor(255, 255, 255)),
 		/** The kind to slay dragons */
-		DRAGON_SLAYING(new IColor.Impl(240, 214, 2)),
+		DRAGON_SLAYING(new ImmutableIColor(240, 214, 2)),
 		/** The kind to push back opponents */
-		FORCE(new IColor.Impl(248, 144, 131)),
+		FORCE(new ImmutableIColor(248, 144, 131)),
 		/** The kind to electrocute opponents */
-		LIGHTNING(new IColor.Impl(0, 252, 252)),
+		LIGHTNING(new ImmutableIColor(0, 252, 252)),
 		/** The kind to slay orc and goblins and trolls */
-		ORC_N_GOBS_N_TROLLS_SLAYING(new IColor.Impl(160, 213, 0)),
+		ORC_N_GOBS_N_TROLLS_SLAYING(new ImmutableIColor(160, 213, 0)),
 		/** The kind to paralyze opponents */
-		PARALYSIS(new IColor.Impl(250, 7, 119)),
+		PARALYSIS(new ImmutableIColor(250, 7, 119)),
 		/** The kind to poison opponents */
-		POISON(new IColor.Impl(26, 140, 0)), /* TROLL_SLAYING, */
+		POISON(new ImmutableIColor(26, 140, 0)), /* TROLL_SLAYING, */
 		/** The kind to instantly kill */
-		QUIETUS(new IColor.Impl(140, 0, 63)),
+		QUIETUS(new ImmutableIColor(140, 0, 63)),
 		/** The kind to slay undeads */
-		UNDEAD_SLAYING(new IColor.Impl(181, 181, 181)),
+		UNDEAD_SLAYING(new ImmutableIColor(181, 181, 181)),
 		/** The kind to suck life of opponents */
-		VAMPIRISM(new IColor.Impl(255, 0, 0));
+		VAMPIRISM(new ImmutableIColor(255, 0, 0));
 
 		private final IColor color;
 

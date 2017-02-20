@@ -11,7 +11,6 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.Game.GameInput;
 import com.hgames.core.dm.Game.UnbuildableLevel;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.dungeonmercenary.DMLevelGenerator;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LevelGenerator;
@@ -24,6 +23,7 @@ import com.hgames.core.dm.player.KillList;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.IPlatformDependent;
 import com.hgames.gdx.dm.input.UniformInputProcessor;
+import com.hgames.lib.color.IColor;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;

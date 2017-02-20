@@ -16,7 +16,6 @@ import com.hgames.core.dm.attack.SwordSpecialAttackSolver;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.force.ForceSolver;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
@@ -44,6 +43,8 @@ import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.move.MoveOption;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
@@ -396,7 +397,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				break;
 			default:
 				buf.addText("You had ");
-				buf.addColoredText(String.valueOf(furyLevel), new IColor.Impl(255, 0, 0));
+				buf.addColoredText(String.valueOf(furyLevel), new ImmutableIColor(255, 0, 0));
 				buf.addText(" already! So drinking it would");
 				buf.addColoredText("multiply your damage by ", DAMAGE);
 				buf.addText(String.valueOf(furyLevel + 1));

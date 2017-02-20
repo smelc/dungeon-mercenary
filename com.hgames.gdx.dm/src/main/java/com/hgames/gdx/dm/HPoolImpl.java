@@ -11,7 +11,6 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils.CoordAndDistance;
 import com.hgames.core.dm.attack.MonsterSpellTargetChooser;
-import com.hgames.core.dm.color.IColor.MutableIColor;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.pool.HPool;
@@ -65,15 +64,6 @@ public class HPoolImpl implements HPool {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.MEMORY, "Allocating a TargetChooser");
 			return new MonsterSpellTargetChooser();
-		}
-	};
-
-	private final Pool<MutableIColor> mutableIColorPool = new Pool<MutableIColor>() {
-		@Override
-		protected MutableIColor newObject() {
-			if (Global.DEBUG)
-				Global.infoLog(Tags.MEMORY, "Allocating a MutableIColor");
-			return MutableIColor.create();
 		}
 	};
 
@@ -144,13 +134,6 @@ public class HPoolImpl implements HPool {
 	}
 
 	@Override
-	public MutableIColor obtainMColor() {
-		final MutableIColor result = mutableIColorPool.obtain();
-		assert result.is(0, 0, 0, 0);
-		return result;
-	}
-
-	@Override
 	public void freeCnD(CoordAndDistance o) {
 		o.c = null;
 		o.distance = 0;
@@ -203,12 +186,6 @@ public class HPoolImpl implements HPool {
 	public void freeTargetChooser(MonsterSpellTargetChooser o) {
 		o.clear();
 		targetChooserPool.free(o);
-	}
-
-	@Override
-	public void freeMColor(MutableIColor c) {
-		c.clear();
-		mutableIColorPool.free(c);
 	}
 
 	/**

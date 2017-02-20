@@ -192,6 +192,10 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 
 			@Override
 			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+				if (ClassChoosingScreen.this.isDisposed())
+					/* Needed because received after Go! was hit */
+					return;
+
 				if (button != Buttons.LEFT)
 					return;
 
@@ -258,14 +262,15 @@ public final class ClassChoosingScreen extends ScrollPaneScreen<Color, VerticalG
 				@Override
 				public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
 					Global.infoLog(Tags.MENUS, "Go! button selected on " + clazz);
-					if (button == Buttons.LEFT)
+					if (button == Buttons.LEFT) {
 						ClassChoosingScreen.this.dispose();
+					}
 				}
 			});
 			goWrapper.yoffset = textFont.getDescent();
 			final Container<?> goPadder = new Container<Actor>(goWrapper);
 			goPadder.padLeft(padSize);
-			goPadder.padRight(padSize);
+			goPadder.padRight(padSize * 2);
 
 			final float clazzWidth = Math.max(0, width - goPadder.getPrefWidth());
 			final Actor clazzActor = buildClassDescriptionActor(clazz, grey, clazzWidth);
