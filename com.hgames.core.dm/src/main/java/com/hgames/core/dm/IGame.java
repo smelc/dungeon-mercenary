@@ -153,13 +153,6 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>> {
 
 	public void highlight(Coord[] path, T color);
 
-	/**
-	 * @param s
-	 * @param color
-	 *            The color to use, or {@code null} to use the default.
-	 */
-	public void writeInInfoPanel(final String s, final/* @Nullable */T color);
-
 	public void writeInInfoPanel(IColoredString<T> cs);
 
 	/**

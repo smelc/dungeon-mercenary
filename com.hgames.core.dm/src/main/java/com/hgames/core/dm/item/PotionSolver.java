@@ -7,12 +7,11 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.LifePotionAnimation;
-import com.hgames.core.dm.attack.SpellBook;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
-import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.attack.SpellBook;
 import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IAnimate.Attributes;
+import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.Potion.PotionActionKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
@@ -226,8 +225,9 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 				else
 					level.remove(ae, true, null, false);
 				if (visibleByPlayers(ae))
-					game.writeInInfoPanel(messages.theFooIsKilledByTheNegationPotion(ae, !solveSpill),
-							game.getColorCenter().get(PotionKind.NEGATION.getIColor()));
+					game.getMessageService().write(
+							messages.theFooIsKilledByTheNegationPotion(ae, !solveSpill),
+							PotionKind.NEGATION.getIColor());
 			} else {
 				final Attributes attrs = ae.getAttributes();
 				boolean tekEffect = false;
@@ -250,8 +250,8 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 					game.writeInInfoPanel(messages.thePotionHasNoEffect(ae), null);
 				if (visibleByPlayers(ae)) {
 					if (spellEffect)
-						game.writeInInfoPanel(messages.theFooSeemsToHaveForgottenSomething(ae),
-								game.getColorCenter().get(PotionKind.NEGATION.getIColor()));
+						game.getMessageService().write(messages.theFooSeemsToHaveForgottenSomething(ae),
+								PotionKind.NEGATION.getIColor());
 					else if (!tekEffect)
 						game.writeInInfoPanel(messages.thePotionHasNoEffect(ae), null);
 				}
@@ -269,10 +269,9 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			if (level == 3) {
 				/* Good for you :-) */
 				attrs.telepathic = true;
-				final HColorCenter<U> hcc = game.getColorCenter();
 				if (player) {
-					game.writeInInfoPanel(messages.youBecomePermanentlyTelepathic(),
-							hcc.get(PotionKind.TELEPATHY.getIColor()));
+					game.getMessageService().write(messages.youBecomePermanentlyTelepathic(),
+							PotionKind.TELEPATHY.getIColor());
 					game.getAchievementsCenter().recordAchievement(Achievement.PERMANENTLY_TELEPATHIC);
 				}
 				attrs.removeEffect(TemporaryEffectKind.TELEPATHY);

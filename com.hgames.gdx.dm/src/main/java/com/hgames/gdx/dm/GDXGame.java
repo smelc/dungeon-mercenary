@@ -44,8 +44,8 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.highscores.HighScore;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
+import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LevelUtils;
 import com.hgames.core.dm.messages.IMessages;
@@ -71,7 +71,6 @@ import com.hgames.gdx.dm.screen.GameScreen;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.game.ILevelService;
-import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.ColoredStringList;
 import squidpony.IFilter;
@@ -119,7 +118,7 @@ public final class GDXGame extends Game<Color> {
 
 	/** The panel backing the info area */
 	protected/* @Nullable */InfoPanel<Color> infoPanel;
-	protected final IMessageService messageService;
+	protected final MessageService messageService;
 
 	private KeysInterpretation keysInterpretation;
 	public InputProcessor inputProcessor;
@@ -439,11 +438,6 @@ public final class GDXGame extends Game<Color> {
 	@Override
 	public IAnimate getPlayerWhoseTurnIsNext() {
 		return scheduler.getPlayerWhoseTurnIsNext();
-	}
-
-	@Override
-	public void writeInInfoPanel(String s, /* @Nullable */Color color) {
-		writeInInfoPanel(IColoredString.Impl.create(s, color));
 	}
 
 	@Override
@@ -868,7 +862,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public IMessageService getMessageService() {
+	public MessageService getMessageService() {
 		return messageService;
 	}
 

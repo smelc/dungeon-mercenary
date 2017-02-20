@@ -38,6 +38,10 @@ public class MessageService implements IMessageService {
 			write0(IColoredString.Impl.create(text, hcc.get(color)));
 	}
 
+	public void write(String text, Color color) {
+		write0(IColoredString.Impl.create(text, color));
+	}
+
 	@Override
 	public void write(IColoredString<IColor> text) {
 		if (text != null) {

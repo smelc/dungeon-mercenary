@@ -12,11 +12,11 @@ import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain.Kind;
 import com.hgames.core.dm.item.IRunic;
+import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunics;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.level.IQuest;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
@@ -95,7 +95,7 @@ public class StepEffect implements Serializable {
 		switch (lop.kind) {
 		case BENCH: {
 			final IMessages msgs = game.getGlobal().messages;
-			game.writeInInfoPanel(msgs.movingPastThisBenchIsSlow(), null);
+			game.getMessageService().write(msgs.movingPastThisBenchIsSlow());
 			return;
 		}
 		case GRASS:
@@ -130,14 +130,14 @@ public class StepEffect implements Serializable {
 					level = -1;
 			}
 			if (0 == level)
-				game.writeInInfoPanel(msgs.youStepOnGrass(high), null);
+				game.getMessageService().write(msgs.youStepOnGrass(high));
 			else if (0 < level)
-				game.writeInInfoPanel(msgs.someoneSteppedOnGrass(high, level - 1), null);
+				game.getMessageService().write(msgs.someoneSteppedOnGrass(high, level - 1));
 			return;
 		}
 		case GRAVAS: {
 			final IMessages msgs = game.getGlobal().messages;
-			game.writeInInfoPanel(msgs.youStepOnRubble(), null);
+			game.getMessageService().write(msgs.youStepOnRubble());
 			return;
 		}
 		case CHASM_NEIGHBOR:
@@ -235,7 +235,8 @@ public class StepEffect implements Serializable {
 
 		if (lop == null) {
 			if (player && !onRedCarpetBefore && level.isRedCarpet(cdest.x, cdest.y))
-				game.writeInInfoPanel(game.getGlobal().messages.theFloorIsCoveredWithLuxuousCarpets(), null);
+				game.getMessageService()
+						.write(game.getGlobal().messages.theFloorIsCoveredWithLuxuousCarpets());
 		} else {
 			switch (lop.kind) {
 			case BENCH:
@@ -256,7 +257,7 @@ public class StepEffect implements Serializable {
 					/*
 					 * Not on shallow water before and on shallow water now
 					 */
-					game.writeInInfoPanel(game.getGlobal().messages.youreInWaterUntilTheKnees(), null);
+					game.getMessageService().write(game.getGlobal().messages.youreInWaterUntilTheKnees());
 				break;
 			case DEEP_WATER:
 				if (player) {
@@ -296,7 +297,7 @@ public class StepEffect implements Serializable {
 						 * If 'rust' is set, an item rusted already; no need to
 						 * tell the warning
 						 */
-						game.writeInInfoPanel(msgs.youStartSwimming(hasMetallic && !rust), null);
+						game.getMessageService().write(msgs.youStartSwimming(hasMetallic && !rust));
 					}
 				}
 				break;
@@ -349,7 +350,7 @@ public class StepEffect implements Serializable {
 			ais.setHunting(player, true);
 		else
 			ais.setWandering(null);
-		game.writeInInfoPanel(game.getGlobal().messages.wakesUp(monster), null);
+		game.getMessageService().write(game.getGlobal().messages.wakesUp(monster));
 	}
 
 	private boolean adjacentToTomb(Coord c) {

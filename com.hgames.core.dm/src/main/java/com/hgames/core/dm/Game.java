@@ -14,31 +14,31 @@ import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.dm.attack.ContactAttackSolver;
 import com.hgames.core.dm.attack.IAttackSolver;
+import com.hgames.core.dm.attack.IAttackSolver.Spatter;
 import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.attack.SwordSpecialAttackSolver;
-import com.hgames.core.dm.attack.IAttackSolver.Spatter;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.dungeonmercenary.DMLevelGenerator;
 import com.hgames.core.dm.grid.DrawOptions;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.dm.gridelement.IMapCell.Wall;
-import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.dm.item.IWeapon.WeaponKind;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.InventoryAddResult;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemPresenter;
-import com.hgames.core.dm.item.IWeapon.WeaponKind;
 import com.hgames.core.dm.level.BarrelNCoord;
 import com.hgames.core.dm.level.ILevelBuildingInstructions;
 import com.hgames.core.dm.level.Level;
-import com.hgames.core.dm.level.LevelGenerator;
-import com.hgames.core.dm.level.LevelUtils;
-import com.hgames.core.dm.level.PlacementFallbackStrategies;
 import com.hgames.core.dm.level.Level.Layers;
 import com.hgames.core.dm.level.Level.LevelInput;
 import com.hgames.core.dm.level.Level.ReinitLevelInput;
+import com.hgames.core.dm.level.LevelGenerator;
+import com.hgames.core.dm.level.LevelUtils;
+import com.hgames.core.dm.level.PlacementFallbackStrategies;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.move.BumpAnimateMoveResolution;
 import com.hgames.core.dm.move.BumpBarrelMoveResolution;
@@ -58,6 +58,7 @@ import com.hgames.core.dm.scheduling.MonsterTurnEvent;
 import com.hgames.core.dm.scheduling.Scheduler;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.color.IColor;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
@@ -592,7 +593,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				kl = new KillList();
 				killLists.put(player, kl);
 				/* The first kill */
-				writeInInfoPanel(global.messages.firstKill(), colorCenter.getMessagesRedish());
+				getMessageService().write(global.messages.firstKill(), Colors.MESSAGES_REDISH);
 			}
 			final MKind killedKind = killed.getMonsterKind();
 
@@ -879,6 +880,7 @@ public abstract class Game<T> extends SkeletalGame<T> {
 		return toSchedule.contains(level);
 	}
 
+	@Override
 	public Save<T> toSave() {
 		return new Save<T>(Global.VERSION, lg, stable, scheduler, players, killLists, depthToLevel,
 				extras.getScore(), extras.getKillers(), moveResolutioner.getToAddToNewDepth());
@@ -958,7 +960,8 @@ public abstract class Game<T> extends SkeletalGame<T> {
 				if (walker != null && walker != player && !IAnimate.Util.isHidden(walker)) {
 					list.add(walker);
 					if (walker.getMonsterKind() == MKind.WHITE_GHOST && !current.extras.seenWhiteGhost) {
-						writeInInfoPanel(global.messages.theGhostWandersSilently(), colorCenter.getNeutral());
+						getMessageService().write(global.messages.theGhostWandersSilently(),
+								colorCenter.toIColor(colorCenter.getNeutral()));
 						current.extras.seenWhiteGhost |= true;
 					}
 					continue;
@@ -1041,6 +1044,10 @@ public abstract class Game<T> extends SkeletalGame<T> {
 	 * @param monstersPart
 	 */
 	public abstract void putStatusPanel(IAnimate player, boolean playerPart, boolean monstersPart);
+
+	public void writeInInfoPanel(String s, /* @Nullable */IColor color) {
+		getMessageService().write(s, color);
+	}
 
 	protected abstract void buildGDXActors(boolean nonMapPanels);
 

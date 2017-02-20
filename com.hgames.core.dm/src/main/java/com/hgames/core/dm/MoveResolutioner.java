@@ -233,7 +233,8 @@ public final class MoveResolutioner<T> {
 			if (d.isDiagonal() && level.grid.isDiagonalMoveStaticallyPossible(c1.x, c1.y, d) != null) {
 				if (!dry) {
 					final RNG detail = game.getDetailRNG();
-					game.getMessageService().write(detail.getRandomElement(game.getMessages().bumpIntoWall()));
+					game.getMessageService()
+							.write(detail.getRandomElement(game.getMessages().bumpIntoWall()));
 				}
 				return false;
 			}
@@ -339,8 +340,8 @@ public final class MoveResolutioner<T> {
 				novel = changeLevel(down, element);
 			} catch (DeathByBeyondLastLevelException e) {
 				element.kill();
-				game.writeInInfoPanel(global.messages.youDieByFallingIntoTheAbyss(),
-						game.getColorCenter().getMessagesRedish());
+				game.getMessageService().write(global.messages.youDieByFallingIntoTheAbyss(),
+						Colors.MESSAGES_REDISH);
 				return TryMoveResult.CONSUMED;
 			}
 			/* This call updates element's position */
@@ -358,9 +359,9 @@ public final class MoveResolutioner<T> {
 					if (crash)
 						element.setHealth(element.getHealth() - FALL_DAMAGES);
 					final IMessages msgs = game.global.messages;
-					game.writeInInfoPanel(
+					game.getMessageService().write(
 							msgs.depth(novel.depth, game.extras.getScore(), crash, element.isDead()),
-							crash ? game.getColorCenter().getMessagesRedish() : null);
+							crash ? Colors.MESSAGES_REDISH : null);
 					final String extraWelcome = msgs.welcome(novel.levelKind);
 					if (extraWelcome != null)
 						game.writeInInfoPanel(extraWelcome, null);

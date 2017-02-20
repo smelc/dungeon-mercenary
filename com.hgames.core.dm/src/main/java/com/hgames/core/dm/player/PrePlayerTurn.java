@@ -3,6 +3,7 @@ package com.hgames.core.dm.player;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Platform;
@@ -70,7 +71,8 @@ public class PrePlayerTurn<T> {
 		if (change) {
 			final HColorCenter<T> hcc = game.getColorCenter();
 			if (dead) {
-				game.writeInInfoPanel(global.messages.theFooDiesOfPoisoning(player), hcc.getMessagesRedish());
+				game.getMessageService().write(global.messages.theFooDiesOfPoisoning(player),
+						Colors.MESSAGES_REDISH);
 				if (current != null)
 					current.remove(player, true, null, false);
 				game.extras.setKiller(player, new IAttacker.Impl(null, null, AttackerKind.POISON));

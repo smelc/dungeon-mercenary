@@ -938,7 +938,6 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	private boolean teleport(final IAnimate teleported, final Coord dest) {
 		final IColor white = Colors.WHITE;
 		final IColor icolor = SpellKind.TELEPORTATION.getIColor();
-		final T color = game.getColorCenter().get(icolor);
 		final IAnimation disappear = IAnimation.Sequence.createNineCircleGradient(level,
 				IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION, teleported.toCoord(), white, icolor, false);
 		game.locked |= true; // (A)
@@ -955,7 +954,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				final boolean disappearanceVisible = game.extras.visibleFromAPlayer(level,
 						teleported.toCoord());
 				if (disappearanceVisible)
-					game.writeInInfoPanel(messages.theFooTeleportsInABlueHaze(teleported, true, true), color);
+					game.getMessageService()
+							.write(messages.theFooTeleportsInABlueHaze(teleported, true, true), icolor);
 				/*
 				 * Recall that MonsterTurnEvent will take care of unscheduling
 				 * me
@@ -982,8 +982,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 								Direction.OUTWARDS, false);
 						if (added) {
 							if (game.extras.visibleFromAPlayer(level, dest))
-								game.writeInInfoPanel(messages.theFooTeleportsInABlueHaze(teleported, false,
-										disappearanceVisible), color);
+								game.getMessageService().write(messages.theFooTeleportsInABlueHaze(teleported,
+										false, disappearanceVisible), icolor);
 							/* Reschedule */
 							if (!teleported.isPlayer())
 								game.getScheduler().schedule(new MonsterTurnEvent<T>(game, teleported));
@@ -996,9 +996,9 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 										teleported, global.detailRNG, false);
 								if (!added2) {
 									/* This is really bad */
-									game.writeInInfoPanel(
+									game.getMessageService().write(
 											"Your so badly miss your spell of teleportation that you die",
-											color);
+											icolor);
 									teleported.kill();
 								}
 							} else
