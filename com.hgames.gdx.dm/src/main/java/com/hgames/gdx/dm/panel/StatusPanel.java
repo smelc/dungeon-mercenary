@@ -544,7 +544,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 
 		final Attributes attrs = ae.getAttributes();
-		final IEffect<EffectKind> protection = attrs.getLastingEffect(EffectKind.PROTECTION);
+		final IEffect protection = attrs.getLastingEffect(EffectKind.PROTECTION);
 		if (protection != null && validProtection(protection)) {
 			/* Put protection on the right */
 			/* Valid cast by 'validProtection' */
@@ -729,7 +729,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		return game.getSizeManager().cellPixelsHeight;
 	}
 
-	private static boolean validProtection(IEffect<EffectKind> e) {
+	private static boolean validProtection(IEffect e) {
 		if (e instanceof ProtectionEffect) {
 			final ProtectionEffect pe = (ProtectionEffect) e;
 			return 0 < pe.getAbsorb();

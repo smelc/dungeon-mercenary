@@ -37,7 +37,7 @@ public final class Attributes implements Serializable {
 	/** Whether player is permanently telepathic */
 	public boolean telepathic = false;
 
-	public/* @Nullable */EnumMap<EffectKind, IEffect<EffectKind>> effects;
+	public/* @Nullable */EnumMap<EffectKind, IEffect> effects;
 
 	private static final long serialVersionUID = 8695496608895037935L;
 
@@ -69,7 +69,7 @@ public final class Attributes implements Serializable {
 			final Iterator<EffectKind> it = effects.keySet().iterator();
 			while (it.hasNext()) {
 				final EffectKind k = it.next();
-				final IEffect<EffectKind> e = effects.get(k);
+				final IEffect e = effects.get(k);
 				final EffectCategory c = k.getCategory();
 				switch (c) {
 				case LASTING:
@@ -102,7 +102,7 @@ public final class Attributes implements Serializable {
 			return;
 		case TEMPORARY:
 			if (effects == null)
-				effects = new EnumMap<EffectKind, IEffect<EffectKind>>(EffectKind.class);
+				effects = new EnumMap<EffectKind, IEffect>(EffectKind.class);
 			Effect te = (Effect) effects.get(k);
 			if (te == null) {
 				te = new Effect(k, duration);
@@ -131,7 +131,7 @@ public final class Attributes implements Serializable {
 	 */
 	public void addToProtectionEffect(int absorb) {
 		final EffectKind key = EffectKind.PROTECTION;
-		IEffect<?> inThere = effects == null ? null : effects.get(key);
+		IEffect inThere = effects == null ? null : effects.get(key);
 		if (inThere != null) {
 			if (!(inThere instanceof ProtectionEffect)) {
 				Utils.logUnexpectedType(Tags.GAME, inThere, ProtectionEffect.class);
@@ -159,7 +159,7 @@ public final class Attributes implements Serializable {
 		}
 		final ProtectionEffect fresh = new ProtectionEffect(absorb);
 		if (effects == null)
-			effects = new EnumMap<EffectKind, IEffect<EffectKind>>(EffectKind.class);
+			effects = new EnumMap<EffectKind, IEffect>(EffectKind.class);
 		effects.put(key, fresh);
 	}
 
@@ -176,7 +176,7 @@ public final class Attributes implements Serializable {
 		if (effects == null)
 			return 0;
 		else {
-			final IEffect<EffectKind> e = effects.get(tek);
+			final IEffect e = effects.get(tek);
 			if (e == null)
 				return 0;
 			else {
@@ -282,7 +282,7 @@ public final class Attributes implements Serializable {
 		else {
 			List<TemporaryEffect> result = null;
 			for (EffectKind k : effects.keySet()) {
-				final IEffect<EffectKind> value = effects.get(k);
+				final IEffect value = effects.get(k);
 				if (value == null)
 					/* Should not happen */
 					continue;
@@ -322,7 +322,7 @@ public final class Attributes implements Serializable {
 			if (effects == null)
 				return null;
 			else {
-				final IEffect<EffectKind> e = effects.get(tek);
+				final IEffect e = effects.get(tek);
 				if (e == null)
 					return null;
 				else {
@@ -345,7 +345,7 @@ public final class Attributes implements Serializable {
 	 * This method works for temporary effects to, despite its name; hence this
 	 * code:
 	 */
-	public IEffect<EffectKind> getLastingEffect(EffectKind k) {
+	public IEffect getLastingEffect(EffectKind k) {
 		return effects == null ? null : effects.get(k);
 	}
 

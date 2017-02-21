@@ -7,7 +7,7 @@ import com.hgames.rhogue.effect.IEffect;
 /**
  * @author smelC
  */
-public final class ProtectionEffect implements IEffect<EffectKind> {
+public final class ProtectionEffect implements IEffect {
 
 	/** The damages that this effect can absorb */
 	protected int absorb;
@@ -32,11 +32,6 @@ public final class ProtectionEffect implements IEffect<EffectKind> {
 	@Override
 	public boolean shouldBeRemoved() {
 		return absorb <= 0;
-	}
-
-	@Override
-	public EffectKind getKind() {
-		return EffectKind.PROTECTION;
 	}
 
 	@Override

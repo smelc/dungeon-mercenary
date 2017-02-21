@@ -16,9 +16,10 @@ import com.hgames.rhogue.effect.IEffect;
  * 
  * @author smelC
  */
-public class Effect implements IEffect<EffectKind>, Serializable {
+public class Effect implements IEffect, Serializable {
 
-	protected final EffectKind kind;
+	/* Do not expose me, clients shouldn't need me */
+	private final EffectKind kind;
 
 	/** First int is the remaining turns, second int is the initial duration */
 	protected final List<Pair<Integer, Integer>> inProgress;
@@ -116,11 +117,6 @@ public class Effect implements IEffect<EffectKind>, Serializable {
 				return false;
 		}
 		return true;
-	}
-
-	@Override
-	public EffectKind getKind() {
-		return kind;
 	}
 
 }
