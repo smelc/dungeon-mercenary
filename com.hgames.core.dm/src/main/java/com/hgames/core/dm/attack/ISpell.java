@@ -6,6 +6,7 @@ import java.util.List;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.CurseAffectedAction;
@@ -17,7 +18,6 @@ import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunic.SlayingKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.item.ThrowableItemSolver.ThrowableOrSpellTarget;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
@@ -384,9 +384,9 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			case HEALTH:
 				return PotionKind.HEALTH.getIColor();
 			case PROTECTION:
-				return TemporaryEffectKind.PROTECTION.toColor(1);
+				return EffectKind.PROTECTION.toColor(1);
 			case SLOWNESS:
-				return TemporaryEffectKind.SLOWNESS.toColor(1);
+				return EffectKind.SLOWNESS.toColor(1);
 			case RAISE_SKELETON:
 				return RunicKind.ofSpellKind(SpellKind.UNDEAD_SLAYING).getColor();
 			case TELEPORTATION:

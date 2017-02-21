@@ -2,10 +2,10 @@ package com.hgames.core.dm.scheduling;
 
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IAnimate.Attributes;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.scheduling.IEvent.Skeleton;
 
 /**
@@ -28,11 +28,11 @@ abstract class TurnEvent<T> extends Skeleton<T> {
 		int result = animate.getDelay();
 		final Attributes attrs = animate.getAttributes();
 		if (attrs != null) {
-			int level = attrs.getLevel(TemporaryEffectKind.SLOWNESS);
+			int level = attrs.getLevel(EffectKind.SLOWNESS);
 			if (1 <= level) {
 				if (1 < level) {
 					Global.errLog(Tags.GAME,
-							TemporaryEffectKind.SLOWNESS + " should not stack, but I'm seeing it " + level
+							EffectKind.SLOWNESS + " should not stack, but I'm seeing it " + level
 									+ " on " + animate + ". Correcting that.");
 					/* Correct */
 					level = 1;

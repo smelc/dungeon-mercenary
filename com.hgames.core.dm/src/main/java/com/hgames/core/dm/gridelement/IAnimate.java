@@ -18,14 +18,14 @@ import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.SpellBook;
 import com.hgames.core.dm.color.IFGColorProvider;
+import com.hgames.core.dm.effect.Effect;
 import com.hgames.core.dm.effect.EffectCategory;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.effect.ProtectionEffect;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.core.dm.group.IGroup;
 import com.hgames.core.dm.item.Inventory;
-import com.hgames.core.dm.item.TemporaryEffect;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Movable;
 import com.hgames.core.dm.monster.AI;
@@ -180,9 +180,9 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 				return null;
 			else {
 				final Attributes attrs = ae.getAttributes();
-				final IColor paralysisLight = TemporaryEffectKind.PARALYSIS
+				final IColor paralysisLight = EffectKind.PARALYSIS
 						.toColor(attrs.getParalysisLevel());
-				final IColor poisonLight = TemporaryEffectKind.POISON.toColor(attrs.getPoisoningLevel());
+				final IColor poisonLight = EffectKind.POISON.toColor(attrs.getPoisoningLevel());
 				return ImmutableIColor.mean(paralysisLight, poisonLight);
 			}
 		}
@@ -544,7 +544,6 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 * 
 	 * @author smelC
 	 */
-	// FIXME Extract to own class
 	public static final class Attributes implements Serializable {
 
 		public final/* @Nullable */SpellBook spellBook;
@@ -559,7 +558,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		/** Whether player is seeing a monochromoatic fashion */
 		public boolean monochromatic = false;
 
-		public/* @Nullable */EnumMap<TemporaryEffectKind, IEffect<TemporaryEffectKind>> effects;
+		public/* @Nullable */EnumMap<EffectKind, IEffect<EffectKind>> effects;
 
 		private static final long serialVersionUID = 8695496608895037935L;
 
@@ -588,10 +587,10 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 			if (spellBook != null)
 				change |= spellBook.tickTurn();
 			if (effects != null && !effects.isEmpty()) {
-				final Iterator<TemporaryEffectKind> it = effects.keySet().iterator();
+				final Iterator<EffectKind> it = effects.keySet().iterator();
 				while (it.hasNext()) {
-					final TemporaryEffectKind k = it.next();
-					final IEffect<TemporaryEffectKind> e = effects.get(k);
+					final EffectKind k = it.next();
+					final IEffect<EffectKind> e = effects.get(k);
 					final EffectCategory c = k.getCategory();
 					switch (c) {
 					case LASTING:
@@ -601,7 +600,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 						}
 						continue;
 					case TEMPORARY:
-						final TemporaryEffect te = (TemporaryEffect) e;
+						final Effect te = (Effect) e;
 						change |= te.tickTurn();
 						continue;
 					}
@@ -615,9 +614,9 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		 * @param tek
 		 * @param duration
 		 *            The duration to use, or something negative if
-		 *            {@link TemporaryEffectKind#getDuration()} must be used.
+		 *            {@link EffectKind#getDuration()} must be used.
 		 */
-		public void addTemporaryEffect(TemporaryEffectKind tek, int duration) {
+		public void addTemporaryEffect(EffectKind tek, int duration) {
 			switch (tek.getCategory()) {
 			case LASTING:
 				Global.errLog(Tags.GAME, "Cannot add a lasting effect with addTemporaryEffect");
@@ -626,11 +625,11 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 				break;
 			}
 			if (effects == null)
-				effects = new EnumMap<TemporaryEffectKind, IEffect<TemporaryEffectKind>>(
-						TemporaryEffectKind.class);
-			TemporaryEffect te = (TemporaryEffect) effects.get(tek);
+				effects = new EnumMap<EffectKind, IEffect<EffectKind>>(
+						EffectKind.class);
+			Effect te = (Effect) effects.get(tek);
 			if (te == null) {
-				te = new TemporaryEffect(tek, duration);
+				te = new Effect(tek, duration);
 				effects.put(tek, te);
 			} else
 				te.addNewEffect(duration);
@@ -641,7 +640,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		 *            A possibly negative value
 		 */
 		public void addToProtectionEffect(int absorb) {
-			final TemporaryEffectKind key = TemporaryEffectKind.PROTECTION;
+			final EffectKind key = EffectKind.PROTECTION;
 			IEffect<?> inThere = effects.get(key);
 			if (inThere != null) {
 				if (!(inThere instanceof ProtectionEffect)) {
@@ -676,19 +675,19 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		}
 
 		public int getFuryLevel() {
-			final TemporaryEffect te = getTemporaryEffect(TemporaryEffectKind.FURY);
+			final Effect te = getTemporaryEffect(EffectKind.FURY);
 			return te == null ? 0 : te.nbActive();
 		}
 
 		public boolean isParalyzed() {
-			return 0 < getLevel(TemporaryEffectKind.PARALYSIS);
+			return 0 < getLevel(EffectKind.PARALYSIS);
 		}
 
-		public int getLevel(TemporaryEffectKind tek) {
+		public int getLevel(EffectKind tek) {
 			if (effects == null)
 				return 0;
 			else {
-				final IEffect<TemporaryEffectKind> e = effects.get(tek);
+				final IEffect<EffectKind> e = effects.get(tek);
 				if (e == null)
 					return 0;
 				else {
@@ -696,7 +695,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 					case LASTING:
 						return e.shouldBeRemoved() ? 0 : 1;
 					case TEMPORARY:
-						final TemporaryEffect te = (TemporaryEffect) e;
+						final Effect te = (Effect) e;
 						return te == null ? 0 : te.nbActive();
 					}
 					throw Utils.newUnmatchedISE(e.getKind().getCategory());
@@ -705,15 +704,15 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		}
 
 		public int getParalysisLevel() {
-			return getLevel(TemporaryEffectKind.PARALYSIS);
+			return getLevel(EffectKind.PARALYSIS);
 		}
 
 		public int getPoisoningLevel() {
-			return getLevel(TemporaryEffectKind.POISON);
+			return getLevel(EffectKind.POISON);
 		}
 
 		public int getPoisoningDuration() {
-			final TemporaryEffect te = getTemporaryEffect(TemporaryEffectKind.POISON);
+			final Effect te = getTemporaryEffect(EffectKind.POISON);
 			if (te == null)
 				return 0;
 			else {
@@ -731,18 +730,18 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		}
 
 		public boolean hasBloodLust() {
-			return 0 < getLevel(TemporaryEffectKind.BLOOD_LUST);
+			return 0 < getLevel(EffectKind.BLOOD_LUST);
 		}
 
 		public boolean isTelepathic() {
 			if (telepathic)
 				return true;
 			else
-				return 0 < getLevel(TemporaryEffectKind.TELEPATHY);
+				return 0 < getLevel(EffectKind.TELEPATHY);
 		}
 
 		public boolean isOnFire() {
-			return 0 < getLevel(TemporaryEffectKind.ON_FIRE);
+			return 0 < getLevel(EffectKind.ON_FIRE);
 		}
 
 		public boolean hasSpellReady(SpellKind sk) {
@@ -758,12 +757,12 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 			return spellBook == null ? null : spellBook.getSpell(sk);
 		}
 
-		public boolean hasEffect(TemporaryEffectKind tek) {
+		public boolean hasEffect(EffectKind tek) {
 			return 0 < getLevel(tek);
 		}
 
-		public boolean justAdded(TemporaryEffectKind tek) {
-			final TemporaryEffect te = getTemporaryEffect(tek);
+		public boolean justAdded(EffectKind tek) {
+			final Effect te = getTemporaryEffect(tek);
 			final List<Pair<Integer, Integer>> inProgress = te.getInProgress();
 			final int sz = inProgress.size();
 			if (sz == 0)
@@ -782,33 +781,33 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 			this.effects = null;
 		}
 
-		public void removeEffect(TemporaryEffectKind tek) {
+		public void removeEffect(EffectKind tek) {
 			if (effects == null)
 				return;
 			effects.remove(tek);
 		}
 
-		public final List<Effect> toEffects() {
+		public final List<EffectForUI> toEffects() {
 			if (effects == null)
 				return Collections.emptyList();
 			else {
-				List<Effect> result = null;
-				for (IEffect<TemporaryEffectKind> value : effects.values()) {
-					final TemporaryEffectKind k = value.getKind();
+				List<EffectForUI> result = null;
+				for (IEffect<EffectKind> value : effects.values()) {
+					final EffectKind k = value.getKind();
 					switch (k.getCategory()) {
 					case LASTING:
 						continue;
 					case TEMPORARY:
-						final TemporaryEffect e = (TemporaryEffect) value;
+						final Effect e = (Effect) value;
 						if (result == null)
-							result = new ArrayList<Effect>();
+							result = new ArrayList<EffectForUI>();
 						for (Pair<Integer, Integer> pair : e.getInProgress())
-							result.add(new Effect(k, pair.fst, pair.snd));
+							result.add(new EffectForUI(k, pair.fst, pair.snd));
 						continue;
 					}
 					throw Utils.newUnmatchedISE(k.getCategory());
 				}
-				return result == null ? Collections.<Effect> emptyList() : result;
+				return result == null ? Collections.<EffectForUI> emptyList() : result;
 			}
 		}
 
@@ -820,29 +819,29 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 			return spellBook;
 		}
 
-		private /* @Nullable */ TemporaryEffect getTemporaryEffect(TemporaryEffectKind tek) {
+		private /* @Nullable */ Effect getTemporaryEffect(EffectKind tek) {
 			switch (tek.getCategory()) {
 			case LASTING:
 				Global.errLog(Tags.GAME,
-						"Instances of " + TemporaryEffect.class
+						"Instances of " + Effect.class
 								+ " should not be retrieved via getTemporaryEffect("
-								+ TemporaryEffectKind.class.getSimpleName() + ")");
+								+ EffectKind.class.getSimpleName() + ")");
 				return null;
 			case TEMPORARY:
 				if (effects == null)
 					return null;
 				else {
-					final IEffect<TemporaryEffectKind> e = effects.get(tek);
+					final IEffect<EffectKind> e = effects.get(tek);
 					if (e == null)
 						return null;
 					else {
-						if (e instanceof TemporaryEffect) {
-							return (TemporaryEffect) e;
+						if (e instanceof Effect) {
+							return (Effect) e;
 						} else {
 							Global.errLog(Tags.GAME,
 									"Seeing an instance of " + e.getClass().getSimpleName() + " attached to "
 											+ tek + ", whereas an instance of "
-											+ TemporaryEffect.class.getSimpleName() + " is expected");
+											+ Effect.class.getSimpleName() + " is expected");
 							return null;
 						}
 					}
@@ -854,13 +853,13 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		/**
 		 * @author smelC
 		 */
-		public class Effect {
+		public class EffectForUI {
 
-			public final TemporaryEffectKind tek;
+			public final EffectKind tek;
 			public final int remaining;
 			public final int duration;
 
-			public Effect(TemporaryEffectKind tek, int remaining, int duration) {
+			public EffectForUI(EffectKind tek, int remaining, int duration) {
 				this.tek = tek;
 				this.remaining = remaining;
 				assert remaining <= duration;

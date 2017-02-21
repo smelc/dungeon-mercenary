@@ -5,6 +5,7 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.MudColors;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
 import com.hgames.core.dm.item.Bomb;
@@ -25,7 +26,6 @@ import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.dm.item.Potion.PotionActionKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.core.dm.item.Shield.ShieldKind;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.level.Level.DestroyKind;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.messages.IMessages;
@@ -1530,7 +1530,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String presentTemporaryEffectKind(final TemporaryEffectKind tek, boolean pastPerfect) {
+	public String presentTemporaryEffectKind(final EffectKind tek, boolean pastPerfect) {
 		// TODO Handle pastPerfect (as well as case passed to super.)
 		switch (tek) {
 			case BLOOD_LUST:

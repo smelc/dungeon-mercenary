@@ -7,13 +7,13 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.grid.Grid;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.group.IGroup.GroupKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.choice.DoublePriorityCell;
@@ -76,7 +76,7 @@ public final class MonsterSpellTargetChooser {
 			 * @return The friend that is closest to {@link #target} and within
 			 *         cast distance.
 			 */
-			/* @Nullable */Coord chooseTargetForDefensiveSpell(/* @Nullable */TemporaryEffectKind tek,
+			/* @Nullable */Coord chooseTargetForDefensiveSpell(/* @Nullable */EffectKind tek,
 					/* @Nullable */ GroupKind gk) {
 		if (!checkAttackerIsntPlayer())
 			/* Fallback */

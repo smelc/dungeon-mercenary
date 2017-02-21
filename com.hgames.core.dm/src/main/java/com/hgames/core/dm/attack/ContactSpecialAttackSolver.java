@@ -11,13 +11,13 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.attack.ContactAttackSolver.Trigger;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IAnimate.Attributes;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IWeapon;
 import com.hgames.core.dm.item.Potion.PotionKind;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.move.MoveOption;
@@ -51,8 +51,8 @@ class ContactSpecialAttackSolver<T> {
 		/*
 		 * This condition avoids having it multiple times when swinging an axe
 		 */
-		if (!attrs.hasEffect(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN))
-			attrs.addTemporaryEffect(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN, -1);
+		if (!attrs.hasEffect(EffectKind.SPECIAL_ATTACK_COOLDOWN))
+			attrs.addTemporaryEffect(EffectKind.SPECIAL_ATTACK_COOLDOWN, -1);
 
 		/* The special capacity triggers */
 		switch (w.getWeaponKind()) {
@@ -67,8 +67,8 @@ class ContactSpecialAttackSolver<T> {
 			final int vampLevel = w.getLevel(RunicKind.VAMPIRISM);
 			if (0 < vampLevel)
 				cac.handleVampirism(vampLevel, global.detailRNG, Trigger.WEAPON, damages, w);
-			if (attrs.hasEffect(TemporaryEffectKind.DASH_COOLDOWN)) {
-				attrs.removeEffect(TemporaryEffectKind.DASH_COOLDOWN);
+			if (attrs.hasEffect(EffectKind.DASH_COOLDOWN)) {
+				attrs.removeEffect(EffectKind.DASH_COOLDOWN);
 				cac.addInfo(messages.dashCoolDownAfterSpecialDaggerAttack(), RunicKind.FORCE.getColor());
 			}
 			/* Previous message will suffice */
@@ -147,8 +147,8 @@ class ContactSpecialAttackSolver<T> {
 			 * The right-hand side allows the effect of an axe to work in
 			 * recursive solvers
 			 */
-			if (attrs.hasEffect(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN)
-					&& !attrs.justAdded(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN))
+			if (attrs.hasEffect(EffectKind.SPECIAL_ATTACK_COOLDOWN)
+					&& !attrs.justAdded(EffectKind.SPECIAL_ATTACK_COOLDOWN))
 				return false;
 
 			switch (w.getWeaponKind()) {

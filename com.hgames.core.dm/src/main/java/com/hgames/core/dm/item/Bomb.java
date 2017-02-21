@@ -3,10 +3,10 @@ package com.hgames.core.dm.item;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.color.IFGColorProvider;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.team.Team;
 
@@ -67,15 +67,15 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 		 *             If {@code this} has no corresponding temporary effect
 		 *             kind.
 		 */
-		public TemporaryEffectKind getTemporaryEffectKind() {
+		public EffectKind getTemporaryEffectKind() {
 			switch (this) {
 			case DYNAMITE:
 				throw new IllegalStateException("The " + this + " bomb has no corresponding "
-						+ TemporaryEffectKind.class.getSimpleName());
+						+ EffectKind.class.getSimpleName());
 			case PARALYSIS:
-				return TemporaryEffectKind.PARALYSIS;
+				return EffectKind.PARALYSIS;
 			case POISON:
-				return TemporaryEffectKind.POISON;
+				return EffectKind.POISON;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

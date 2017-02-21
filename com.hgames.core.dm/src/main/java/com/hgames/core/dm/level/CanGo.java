@@ -7,6 +7,7 @@ import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.IAnimation;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.grid.Grids;
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -16,7 +17,6 @@ import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.gridelement.floor.IDoor;
 import com.hgames.core.dm.gridelement.wall.ItemOnWall;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.move.BumpAnimateMoveResolution;
 import com.hgames.core.dm.move.BumpBarrelMoveResolution;
@@ -57,7 +57,7 @@ class CanGo {
 		int distance = 1;
 		{
 			final boolean dash = moption != null && moption.dash
-					&& !animate.getAttributes().hasEffect(TemporaryEffectKind.DASH_COOLDOWN);
+					&& !animate.getAttributes().hasEffect(EffectKind.DASH_COOLDOWN);
 			if (dash) {
 				final int base = animate.getRace().getDashDistance();
 				final int result = base - MoveOption.dashMalus(animate);
@@ -117,7 +117,7 @@ class CanGo {
 		} finally {
 			if (dash && !dest.equals(src) && !dest.isAdjacent(src)) {
 				final Coord last = dest.translate(dir.opposite());
-				animate.getAttributes().addTemporaryEffect(TemporaryEffectKind.DASH_COOLDOWN, -1);
+				animate.getAttributes().addTemporaryEffect(EffectKind.DASH_COOLDOWN, -1);
 				game.getAnimationsPerformer().enqueueAnimation(
 						new IAnimation.Beam(level, -1f, src, last, false, RunicKind.FORCE.getColor(), false));
 			}

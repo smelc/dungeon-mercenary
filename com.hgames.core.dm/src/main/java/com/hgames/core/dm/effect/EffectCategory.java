@@ -6,7 +6,7 @@ package com.hgames.core.dm.effect;
 public enum EffectCategory {
 	/**
 	 * Guarantees that associated effect is an instance of
-	 * {@link com.hgames.core.dm.item.TemporaryEffect}.
+	 * {@link com.hgames.core.dm.effect.Effect}.
 	 */
 	TEMPORARY, LASTING
 }

@@ -39,13 +39,13 @@ import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.animations.IAnimationsPerformer;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.grid.DrawOptions;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.highscores.HighScore;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LevelUtils;
@@ -1253,7 +1253,7 @@ public final class GDXGame extends Game<Color> {
 
 	private void postProcessSquidPanels() {
 		for (IAnimate player : getPlayers(true)) {
-			if (player.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM)) {
+			if (player.getAttributes().hasEffect(EffectKind.MONOCHROMATISM)) {
 				setColorFilter(ColorFilterKind.MONOCHROMATIC);
 				return;
 			}

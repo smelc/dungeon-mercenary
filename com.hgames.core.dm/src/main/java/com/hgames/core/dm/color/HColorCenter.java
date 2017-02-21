@@ -11,6 +11,7 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.IGame.ColorFilterKind;
 import com.hgames.core.dm.grid.ILevelColors;
 import com.hgames.core.dm.grid.ILevelColors.Layer;
@@ -26,7 +27,6 @@ import com.hgames.core.dm.item.Potion;
 import com.hgames.core.dm.item.Bomb.BombKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.monster.DragonColor;
 import com.hgames.lib.Pair;
@@ -369,7 +369,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				/* Lhs should not happen */
 				return levelColors == null ? getWhite() : levelColors.getDoorFG();
 			case FIRE:
-				return get(TemporaryEffectKind.FIRE_COLOR);
+				return get(EffectKind.FIRE_COLOR);
 			case FORGE: {
 				return getForgeFG((Forge) icp.toFGColorProvider());
 			}

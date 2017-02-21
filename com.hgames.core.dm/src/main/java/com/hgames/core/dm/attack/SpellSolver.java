@@ -22,6 +22,7 @@ import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.dm.attack.force.ForceSolver;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.grid.Constants;
@@ -36,7 +37,6 @@ import com.hgames.core.dm.group.IGroup.GroupKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IWeaponDamage;
 import com.hgames.core.dm.item.Potion.PotionKind;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
@@ -169,7 +169,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final IColor c = SpellKind.SLOWNESS.getIColor();
 			final IColor opaquec = ImmutableIColor.setAlpha(c, 255);
 			final IAnimate affected = genericSolveOffensiveBeamSpell(BeamSpellKind.SLOWNESS, c,
-					TemporaryEffectKind.SLOWNESS, true);
+					EffectKind.SLOWNESS, true);
 			if (affected == null)
 				return false;
 			if (affected.isPlayer())
@@ -187,10 +187,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return solveLightning();
 		case PARALYSIS:
 			return genericSolveOffensiveBeamRunicSpell(BeamSpellKind.PARALYSIS, RunicKind.PARALYSIS,
-					TemporaryEffectKind.PARALYSIS);
+					EffectKind.PARALYSIS);
 		case POISON:
 			return genericSolveOffensiveBeamRunicSpell(BeamSpellKind.POISON, RunicKind.POISON,
-					TemporaryEffectKind.POISON);
+					EffectKind.POISON);
 		case QUIETUS:
 			return solveQuietus();
 		case VAMPIRISM:
@@ -204,7 +204,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 */
 	protected boolean solveBloodLust() {
 		final IAnimate chosen = genericSolveDefensiveSpell(new ImmutableIColor(255, 0, 0),
-				TemporaryEffectKind.BLOOD_LUST, attacker.getMonsterKind().getGroupKind());
+				EffectKind.BLOOD_LUST, attacker.getMonsterKind().getGroupKind());
 		if (chosen == null)
 			return attacker.isPlayer();
 
@@ -581,7 +581,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	/** @return Whether the spell was cast. */
 	protected boolean solveProtection() {
 		// new IColor.Impl(249, 176, 0)
-		final TemporaryEffectKind tek = TemporaryEffectKind.PROTECTION;
+		final EffectKind tek = EffectKind.PROTECTION;
 		final IColor ic = tek.toColor(spellLevelToColorLevel());
 		final IAnimate chosen = genericSolveDefensiveSpell(ic, tek, attacker.getMonsterKind().getGroupKind());
 		if (chosen == null)
@@ -1021,7 +1021,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	/** @return Whether the spell was cast. */
 	protected boolean genericSolveOffensiveBeamRunicSpell(BeamSpellKind bsk, RunicKind rk,
-			TemporaryEffectKind tek) {
+			EffectKind tek) {
 		final IAnimate target = genericSolveOffensiveBeamSpell(bsk, rk.getColor(), tek, true);
 		if (target == null)
 			/* Because a player can cast a spell on a useless cell */
@@ -1037,7 +1037,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 * @return The enemy on which the spell was cast, if any.
 	 */
 	protected/* @Nullable */IAnimate genericSolveDefensiveBeamSpell(BeamSpellKind bek, IColor ic,
-			/* @Nullable */ TemporaryEffectKind tek, /* @Nullable */ GroupKind gk) {
+			/* @Nullable */ EffectKind tek, /* @Nullable */ GroupKind gk) {
 		final boolean player = attacker.isPlayer();
 		final Coord tcoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek, gk);
 		final IAnimate walker = attacker.getLevel().extras.getWalkerAt(tcoord);
@@ -1060,7 +1060,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 *         enemy is null.
 	 */
 	protected/* @Nullable */IAnimate genericSolveOffensiveBeamSpell(BeamSpellKind bek, IColor color,
-			/* @Nullable */ TemporaryEffectKind tek, boolean addAnimation) {
+			/* @Nullable */ EffectKind tek, boolean addAnimation) {
 		final boolean player = attacker.isPlayer();
 		final Coord tcoord = player ? target
 				: getTargetChooser().chooseTargetForOffensiveSpell(bek.toRunicKind(), -1,
@@ -1083,7 +1083,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 * @return The friend on which the spell was cast, if any.
 	 */
 	protected/* @Nullable */IAnimate genericSolveDefensiveSpell(IColor color,
-			/* @Nullable */ TemporaryEffectKind tek, /* @Nullable */ GroupKind gk) {
+			/* @Nullable */ EffectKind tek, /* @Nullable */ GroupKind gk) {
 		final boolean player = attacker.isPlayer();
 		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek, gk);
 		if (targetCoord == null && !attacker.isPlayer())

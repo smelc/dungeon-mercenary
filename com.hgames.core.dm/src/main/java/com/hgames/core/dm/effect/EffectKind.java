@@ -1,0 +1,182 @@
+package com.hgames.core.dm.effect;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.hgames.core.dm.Colors;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.attack.ISpell.SpellKind;
+import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.Potion.PotionKind;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
+
+/**
+ * @author smelC
+ */
+public enum EffectKind {
+	BLOOD_LUST, DASH_COOLDOWN, FURY, MONOCHROMATISM, ON_FIRE, PARALYSIS, PROTECTION, POISON, SPECIAL_ATTACK_COOLDOWN, SLOWNESS, TELEPATHY;
+
+	public EffectCategory getCategory() {
+		switch (this) {
+		case PROTECTION:
+			return EffectCategory.LASTING;
+		case BLOOD_LUST:
+		case DASH_COOLDOWN:
+		case FURY:
+		case MONOCHROMATISM:
+		case ON_FIRE:
+		case PARALYSIS:
+		case POISON:
+		case SLOWNESS:
+		case SPECIAL_ATTACK_COOLDOWN:
+		case TELEPATHY:
+			return EffectCategory.TEMPORARY;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public int getDuration() {
+		switch (this) {
+		case FURY:
+			return 10;
+		case MONOCHROMATISM:
+			return 20;
+		case DASH_COOLDOWN:
+		case SPECIAL_ATTACK_COOLDOWN:
+			return 5;
+		case SLOWNESS:
+			return SpellKind.SLOWNESS.getDuration();
+		case TELEPATHY:
+			return 50;
+		case BLOOD_LUST:
+		case ON_FIRE:
+		case PROTECTION:
+		case PARALYSIS:
+		case POISON:
+			throw new IllegalStateException("getDuration() should not be called on " + this);
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public boolean isRemovedByLifePotion() {
+		switch (this) {
+		case DASH_COOLDOWN:
+		case PARALYSIS:
+		case POISON:
+		case MONOCHROMATISM:
+		case SLOWNESS:
+		case SPECIAL_ATTACK_COOLDOWN:
+			return true;
+		case BLOOD_LUST:
+		case FURY:
+		case TELEPATHY:
+		case ON_FIRE:
+		case PROTECTION:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public boolean isRemovedByNegationPotion() {
+		switch (this) {
+		case DASH_COOLDOWN:
+			return false;
+		case BLOOD_LUST:
+		case FURY:
+		case MONOCHROMATISM:
+		case ON_FIRE:
+		case PARALYSIS:
+		case POISON:
+		case PROTECTION:
+		case SLOWNESS:
+		case SPECIAL_ATTACK_COOLDOWN:
+		case TELEPATHY:
+			return true;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public boolean addingResetsDuration() {
+		switch (this) {
+		case BLOOD_LUST:
+		case DASH_COOLDOWN:
+		case MONOCHROMATISM:
+		case ON_FIRE:
+		case PARALYSIS:
+		case POISON:
+		case SLOWNESS:
+		case SPECIAL_ATTACK_COOLDOWN:
+			return true;
+		case FURY:
+		case TELEPATHY:
+		case PROTECTION:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
+	public /* @Nullable */ IColor toColor(int level) {
+		if (level == 0)
+			return null;
+
+		IColor base = null;
+
+		switch (this) {
+		case BLOOD_LUST:
+		case DASH_COOLDOWN:
+			base = RunicKind.FORCE.getColor();
+			break;
+		case PROTECTION:
+			base = PROTECTION_COLOR;
+			break;
+		case FURY:
+			base = PotionKind.FURY.getIColor();
+			break;
+		case MONOCHROMATISM:
+			return MONOCHROMATISM_COLOR;
+		case ON_FIRE:
+			return FIRE_COLOR;
+		case PARALYSIS:
+			base = RunicKind.PARALYSIS.getColor();
+			break;
+		case POISON:
+			base = RunicKind.POISON.getColor();
+			break;
+		case TELEPATHY:
+			base = PotionKind.TELEPATHY.getIColor();
+			break;
+		case SLOWNESS:
+			base = SLOWNESS_COLOR;
+			break;
+		case SPECIAL_ATTACK_COOLDOWN:
+			base = Colors.MESSAGES_REDISH;
+			break;
+		}
+
+		if (base == null)
+			throw Utils.newUnmatchedISE(this);
+
+		final int opacity = Math.min(255, 50 + (level * 25));
+		return ImmutableIColor.setAlpha(base, opacity);
+	}
+
+	/**
+	 * @return A list without doublons (not a to have allocation-less
+	 *         iteration).
+	 */
+	public static List<EffectKind> getRemovedByNegationPotion() {
+		final List<EffectKind> result = new ArrayList<EffectKind>();
+		for (EffectKind mk : EffectKind.values())
+			if (mk.isRemovedByNegationPotion())
+				result.add(mk);
+		return result;
+	}
+
+	public static final IColor FIRE_COLOR = new ImmutableIColor(255, 63, 0, 125);
+
+	private static final IColor PROTECTION_COLOR = new ImmutableIColor(255, 168, 0);
+	private static final IColor MONOCHROMATISM_COLOR = new ImmutableIColor(43, 43, 43);
+	private static final IColor SLOWNESS_COLOR = new ImmutableIColor(255, 153, 200);
+
+}

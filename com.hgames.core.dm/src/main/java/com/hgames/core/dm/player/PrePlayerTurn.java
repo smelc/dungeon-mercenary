@@ -12,6 +12,7 @@ import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.IAttacker.AttackerKind;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
@@ -20,7 +21,6 @@ import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IWeapon.WeaponKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.ISuggestions;
 import com.hgames.core.dm.persistent.HProperties;
@@ -56,7 +56,7 @@ public class PrePlayerTurn<T> {
 		game.putStatusPanel(player, true, true);
 		game.requestRendering();
 
-		final boolean monochromatic = player.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM);
+		final boolean monochromatic = player.getAttributes().hasEffect(EffectKind.MONOCHROMATISM);
 
 		final Global global = game.getGlobal();
 
@@ -77,7 +77,7 @@ public class PrePlayerTurn<T> {
 				game.extras.setKiller(player, new IAttacker.Impl(null, null, AttackerKind.POISON));
 			}
 			if (!dead) {
-				if (monochromatic && !player.getAttributes().hasEffect(TemporaryEffectKind.MONOCHROMATISM)) {
+				if (monochromatic && !player.getAttributes().hasEffect(EffectKind.MONOCHROMATISM)) {
 					/* Monochromatism went OFF */
 					game.setColorFilter(null);
 				}
@@ -150,13 +150,13 @@ public class PrePlayerTurn<T> {
 
 		if (Boolean.TRUE.equals(inDangerOfNearbyMonsters(player))) {
 			if (wields(player, WeaponKind.DAGGER)
-					&& !player.getAttributes().hasEffect(TemporaryEffectKind.SPECIAL_ATTACK_COOLDOWN)
+					&& !player.getAttributes().hasEffect(EffectKind.SPECIAL_ATTACK_COOLDOWN)
 					&& !properties.containsKey(Suggestion.USE_DAGGER_SPECIAL_ATTACK.toPropertyKey())) {
 				result = Suggestion.USE_DAGGER_SPECIAL_ATTACK;
 			} else if (hasLifeOrHealthPotion(player) != null
 					&& !properties.containsKey(Suggestion.DRINK_LIFE_OR_HEALTH.toPropertyKey())) {
 				result = Suggestion.DRINK_LIFE_OR_HEALTH;
-			} else if (!player.getAttributes().hasEffect(TemporaryEffectKind.DASH_COOLDOWN)
+			} else if (!player.getAttributes().hasEffect(EffectKind.DASH_COOLDOWN)
 					&& !properties.containsKey(Suggestion.DO_A_DASH_MOVE.toPropertyKey())
 					&& recommendedDashDirection(player, true) != null) {
 				/*

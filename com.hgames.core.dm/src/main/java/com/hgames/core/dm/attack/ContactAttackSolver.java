@@ -9,6 +9,7 @@ import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.attack.IAttacker.AttackerKind;
 import com.hgames.core.dm.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.dm.attack.force.ForceSolver;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.IGame.ColorFilterKind;
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -25,7 +26,6 @@ import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IWeapon.WeaponKind;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.monster.MKind;
@@ -139,7 +139,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 
 		if (1 <= nbHits && attacker.getMonsterKind().getGroupKind() == GroupKind.OGRE_GROUP) {
 			final Attributes attrs = attacker.getAttributes();
-			attrs.addTemporaryEffect(TemporaryEffectKind.SLOWNESS, 1);
+			attrs.addTemporaryEffect(EffectKind.SLOWNESS, 1);
 		}
 
 		final IMessages msgs = game.getMessages();
@@ -295,7 +295,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		/* If this is changed, so should fury's description */
 		final int fbonus = attacker.getAttributes().getFuryLevel();
 		/* blood lust multiplier */
-		final int blbonus = 0 < attacked.getAttributes().getLevel(TemporaryEffectKind.BLOOD_LUST) ? 1 : 0;
+		final int blbonus = 0 < attacked.getAttributes().getLevel(EffectKind.BLOOD_LUST) ? 1 : 0;
 		/* paralysis multiplier: paralyzed enemies takes triple damages */
 		final int pbonus = IAnimate.Util.isParalyzed(attacked) ? 3 : 0;
 		final int damageToDeal = (1 + fbonus + pbonus + blbonus) * base;
@@ -319,7 +319,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 				if (0 < damageDealt && attacked.isPlayer()
 						&& attacker.getAttackerKind() == AttackerKind.ANIMATE_ELEMENT) {
 					if (attacker.getMonsterKind() == MKind.BLACK_SPIDER) {
-						attacked.getAttributes().addTemporaryEffect(TemporaryEffectKind.MONOCHROMATISM, -1);
+						attacked.getAttributes().addTemporaryEffect(EffectKind.MONOCHROMATISM, -1);
 						game.setColorFilter(ColorFilterKind.MONOCHROMATIC);
 						addInfo(global.messages.youBecomeColorblind());
 					}
@@ -750,7 +750,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		final int roll = detail.nextInt(101);
 		if (roll <= IRunic.Util.probability(RunicKind.PARALYSIS, level)) {
 			/* Paralysis triggers! */
-			hit.getAttributes().addTemporaryEffect(TemporaryEffectKind.PARALYSIS,
+			hit.getAttributes().addTemporaryEffect(EffectKind.PARALYSIS,
 					IRunic.Util.getParalysisDuration(level));
 			final IMessages msgs = game.getMessages();
 			if (attack)
@@ -802,7 +802,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		final int proba = 0 <= probability ? probability : IRunic.Util.probability(RunicKind.POISON, level);
 		final int roll = detail.nextInt(101);
 		if (roll <= proba) {
-			hit.getAttributes().addTemporaryEffect(TemporaryEffectKind.POISON, level);
+			hit.getAttributes().addTemporaryEffect(EffectKind.POISON, level);
 			return true;
 		} else
 			return false;

@@ -10,6 +10,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.attack.IAttackSolver;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.BarrelAboutToBlow;
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -22,7 +23,6 @@ import com.hgames.core.dm.item.BombSolver;
 import com.hgames.core.dm.item.Bombs;
 import com.hgames.core.dm.item.Bomb.BombKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Level.DestroyKind;
@@ -320,7 +320,7 @@ public final class BombOrBarrelEvent<T> extends IEvent.Skeleton<T> {
 				case POISON:
 				case PARALYSIS:
 					final int duration = bk.getEffectDuration();
-					final TemporaryEffectKind tek = bk.getTemporaryEffectKind();
+					final EffectKind tek = bk.getTemporaryEffectKind();
 
 					final List<IAnimate> affecteds = new ArrayList<IAnimate>();
 

@@ -9,12 +9,12 @@ import com.hgames.core.dm.animations.statuspanel.LifePotionAnimation;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.attack.SpellBook;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IAnimate.Attributes;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.Potion.PotionActionKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.scheduling.PotionSpillEvent;
@@ -212,7 +212,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			final Attributes attrs = ae.getAttributes();
 			if (visibleByPlayers(ae))
 				game.getMessageService().write(messages.forgettingAllHisWoundsTheFooEntersARagingFury(ae));
-			attrs.addTemporaryEffect(TemporaryEffectKind.FURY,
+			attrs.addTemporaryEffect(EffectKind.FURY,
 					/* Use Fury.getDuration() */-1);
 			return;
 		}
@@ -231,7 +231,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			} else {
 				final Attributes attrs = ae.getAttributes();
 				boolean tekEffect = false;
-				for (TemporaryEffectKind tek : TemporaryEffectKind.values()) {
+				for (EffectKind tek : EffectKind.values()) {
 					if (tek.isRemovedByNegationPotion() && attrs.hasEffect(tek)) {
 						removeEffect(attrs, tek);
 						tekEffect |= true;
@@ -260,12 +260,12 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		}
 		case TELEPATHY: {
 			final Attributes attrs = ae.getAttributes();
-			attrs.addTemporaryEffect(TemporaryEffectKind.TELEPATHY,
+			attrs.addTemporaryEffect(EffectKind.TELEPATHY,
 					/* Use Telepathy.getDuration() */-1);
 			final boolean player = ae.isPlayer();
 			if (player)
 				game.getMessageService().write(messages.youFeelNearbyCreaturesAndMagic());
-			final int level = attrs.getLevel(TemporaryEffectKind.TELEPATHY);
+			final int level = attrs.getLevel(EffectKind.TELEPATHY);
 			if (level == 3) {
 				/* Good for you :-) */
 				attrs.telepathic = true;
@@ -274,7 +274,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 							PotionKind.TELEPATHY.getIColor());
 					game.getAchievementsCenter().recordAchievement(Achievement.PERMANENTLY_TELEPATHIC);
 				}
-				attrs.removeEffect(TemporaryEffectKind.TELEPATHY);
+				attrs.removeEffect(EffectKind.TELEPATHY);
 			}
 			return;
 		}
@@ -286,7 +286,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 			ae.setFullHealth(nfh);
 			ae.setHealth(nfh);
 
-			for (TemporaryEffectKind tek : TemporaryEffectKind.values()) {
+			for (EffectKind tek : EffectKind.values()) {
 				final Attributes attrs = ae.getAttributes();
 				if (tek.isRemovedByLifePotion())
 					removeEffect(attrs, tek);
@@ -312,7 +312,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		throw Utils.newUnmatchedISE(item.getPotionKind());
 	}
 
-	private void removeEffect(Attributes attrs, TemporaryEffectKind tek) {
+	private void removeEffect(Attributes attrs, EffectKind tek) {
 		if (!attrs.hasEffect(tek))
 			return;
 		attrs.removeEffect(tek);

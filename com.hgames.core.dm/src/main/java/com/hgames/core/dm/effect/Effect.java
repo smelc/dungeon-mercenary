@@ -1,0 +1,126 @@
+package com.hgames.core.dm.effect;
+
+import java.io.Serializable;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.ListIterator;
+
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
+import com.hgames.lib.Pair;
+import com.hgames.rhogue.effect.IEffect;
+
+/**
+ * A temporary effect. This class handles temporary effects that stack, but,
+ * contrary to brogue, the stacked effects keep their own durations.
+ * 
+ * @author smelC
+ */
+public class Effect implements IEffect<EffectKind>, Serializable {
+
+	protected final EffectKind kind;
+
+	/** First int is the remaining turns, second int is the initial duration */
+	protected final List<Pair<Integer, Integer>> inProgress;
+
+	private static final long serialVersionUID = 2530324338275279071L;
+
+	/**
+	 * @param kind
+	 * @param duration
+	 *            The duration to use, or something negative if
+	 *            {@link EffectKind#getDuration()} must be used.
+	 */
+	public Effect(EffectKind kind, int duration) {
+		this.kind = kind;
+		this.inProgress = new LinkedList<>();
+		final int nbTurns = duration < 0 ? kind.getDuration() : duration;
+		if (0 < nbTurns)
+			this.inProgress.add(Pair.of(nbTurns, nbTurns));
+	}
+
+	/**
+	 * @return Whether something changed.
+	 */
+	public boolean tickTurn() {
+		final ListIterator<Pair<Integer, Integer>> it = inProgress.listIterator();
+		boolean change = false;
+		while (it.hasNext()) {
+			change |= true;
+			final Pair<Integer, Integer> next = it.next();
+			it.remove();
+			if (1 < next.fst)
+				it.add(Pair.of(next.fst - 1, next.snd));
+		}
+		assert !inProgress.contains(0);
+		return change;
+	}
+
+	/**
+	 * @param duration
+	 *            The duration to use, or something negative if
+	 *            {@link EffectKind#getDuration()} must be used.
+	 */
+	public void addNewEffect(int duration) {
+		final int d = duration < 0 ? kind.getDuration() : duration;
+		if (kind.addingResetsDuration()) {
+			final int sz = inProgress.size();
+			if (sz == 0) {
+				inProgress.add(Pair.of(d, d));
+			} else {
+				final Pair<Integer, Integer> pair = inProgress.get(0);
+				if (1 < sz) {
+					Global.errLog(Tags.GAME, "Effect " + kind + " stacked " + sz
+							+ " times, whereas it isn't supposed to stack");
+				}
+				inProgress.clear();
+				final int oldDuration = pair.snd;
+				final int newDuration = d;
+				final int chosenDuration = Math.max(oldDuration, newDuration);
+				inProgress.add(Pair.of(chosenDuration, chosenDuration));
+			}
+		} else {
+			this.inProgress.add(Pair.of(d, d));
+		}
+	}
+
+	/**
+	 * @return The number of effects active now in {@code this}.
+	 */
+	public int nbActive() {
+		int result = 0;
+		for (Pair<Integer, Integer> p : inProgress) {
+			if (p.fst <= 0)
+				Global.errLog(Tags.GAME, "Harmless but unexpected state in " + getClass().getSimpleName());
+			else
+				result++;
+		}
+		return result;
+	}
+
+	/**
+	 * @return A list that should not be modified by the caller.
+	 */
+	public List<Pair<Integer, Integer>> getInProgress() {
+		return inProgress;
+	}
+
+	@Override
+	public boolean shouldBeRemoved() {
+		if (inProgress == null || inProgress.isEmpty())
+			return true;
+		final int sz = inProgress.size();
+		for (int i = 0; i < sz; i++) {
+			final Pair<Integer, Integer> pair = inProgress.get(i);
+			if (pair != null && 0 < pair.fst)
+				return false;
+		}
+		return true;
+	}
+
+	@Override
+	public EffectKind getKind() {
+		return kind;
+	}
+
+}

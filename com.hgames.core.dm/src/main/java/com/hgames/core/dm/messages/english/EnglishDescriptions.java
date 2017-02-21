@@ -16,6 +16,7 @@ import com.hgames.core.dm.attack.SwordSpecialAttackSolver;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.force.ForceSolver;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
@@ -39,7 +40,6 @@ import com.hgames.core.dm.item.Item.ItemKind;
 import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.core.dm.item.Shield.ShieldKind;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.move.MoveOption;
@@ -410,7 +410,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				break;
 			}
 			buf.addText(", during ");
-			buf.addColoredText(String.valueOf(TemporaryEffectKind.FURY.getDuration()), DURATION);
+			buf.addColoredText(String.valueOf(EffectKind.FURY.getDuration()), DURATION);
 			buf.addText(" turns.");
 			buf.addEmptyLine();
 			buf.addText("Throwing it would have the same effect on creatures spilt on.");
@@ -466,7 +466,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.addText("Throwing it would ");
 			buf.addColoredText("remove all effects", POSITIVE);
 			buf.addText(" of creatures spilt on (all possible effects are: ");
-			addTemporaryEffectList(buf, TemporaryEffectKind.getRemovedByNegationPotion(),
+			addTemporaryEffectList(buf, EffectKind.getRemovedByNegationPotion(),
 					RunicKind.DRAGON_SLAYING.getColor(), false, false);
 			buf.addText(") as well as ");
 			buf.addColoredText("stripping them of all their spells", POSITIVE);
@@ -488,7 +488,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.addText("Drinking it would make you ");
 			buf.addColoredText("aware of nearby creatures and magical items", POSITIVE);
 			buf.addText(", beyond your usual field of view; during ");
-			buf.addColoredText(String.valueOf(TemporaryEffectKind.TELEPATHY.getDuration()), DURATION);
+			buf.addColoredText(String.valueOf(EffectKind.TELEPATHY.getDuration()), DURATION);
 			buf.addText(" turns.");
 			buf.addEmptyLine();
 			result.addAll(buf);
@@ -1302,7 +1302,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	 * @param color
 	 *            Overrides {@code useRandomColors} if non-null
 	 */
-	void addTemporaryEffectList(ColoredStringList<IColor> buf, List<TemporaryEffectKind> mkinds,
+	void addTemporaryEffectList(ColoredStringList<IColor> buf, List<EffectKind> mkinds,
 			/* @Nullable */ IColor color, boolean useRandomColors, boolean pastPerfect) {
 		final int sz = mkinds.size();
 		switch (sz) {
@@ -1334,7 +1334,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	 * @param color
 	 *            Overrides {@code useRandomColors} if non-null
 	 */
-	void addTemporaryEffectKind(ColoredStringList<IColor> buf, TemporaryEffectKind tek,
+	void addTemporaryEffectKind(ColoredStringList<IColor> buf, EffectKind tek,
 			/* @Nullable */ IColor color, boolean useRandomColor, boolean pastPerfect) {
 		buf.addColoredText(messages.presentTemporaryEffectKind(tek, pastPerfect),
 				color != null ? color : (useRandomColor ? getNextDifferentColor() : null));

@@ -17,6 +17,7 @@ import com.hgames.core.dm.attack.force.ForceBlocker;
 import com.hgames.core.dm.attack.force.ForceBlocker.ForceBlockerKind;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.color.MudColors;
+import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -46,7 +47,6 @@ import com.hgames.core.dm.item.Potion.PotionActionKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.Shield.ShieldKind;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.BarrelNCoord;
@@ -2859,7 +2859,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String presentTemporaryEffectKind(TemporaryEffectKind k, boolean pastPerfect) {
+	public String presentTemporaryEffectKind(EffectKind k, boolean pastPerfect) {
 		switch (k) {
 		case BLOOD_LUST:
 			return "blood lust";

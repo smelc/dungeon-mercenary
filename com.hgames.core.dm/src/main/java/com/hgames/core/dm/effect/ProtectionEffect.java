@@ -2,13 +2,12 @@ package com.hgames.core.dm.effect;
 
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind;
 import com.hgames.rhogue.effect.IEffect;
 
 /**
  * @author smelC
  */
-public final class ProtectionEffect implements IEffect<TemporaryEffectKind> {
+public final class ProtectionEffect implements IEffect<EffectKind> {
 
 	/** The damages that this effect can absorb */
 	protected int absorb;
@@ -36,8 +35,8 @@ public final class ProtectionEffect implements IEffect<TemporaryEffectKind> {
 	}
 
 	@Override
-	public TemporaryEffectKind getKind() {
-		return TemporaryEffectKind.PROTECTION;
+	public EffectKind getKind() {
+		return EffectKind.PROTECTION;
 	}
 
 	@Override
