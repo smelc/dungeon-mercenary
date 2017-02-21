@@ -179,24 +179,28 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 		}
 
-		for (ToggableMenu tp : ToggableMenu.values()) {
-			switch (tp) {
-			case CAST:
-			case DROP:
-			case QUAFF:
-			case THROW: {
-				final boolean done = toggleMenu(tp, character, lost, true);
-				if (done)
-					return true;
-				continue;
+		final boolean throwMode = game.extras.isInThrowMode();
+
+		if (!throwMode) {
+			for (ToggableMenu tp : ToggableMenu.values()) {
+				switch (tp) {
+				case CAST:
+				case DROP:
+				case QUAFF:
+				case THROW: {
+					final boolean done = toggleMenu(tp, character, lost, true);
+					if (done)
+						return true;
+					continue;
+				}
+				case INVENTORY:
+					final boolean done = toggleMenu(tp, character, lost, false);
+					if (done)
+						return true;
+					continue;
+				}
+				throw Utils.newUnmatchedISE(tp);
 			}
-			case INVENTORY:
-				final boolean done = toggleMenu(tp, character, lost, false);
-				if (done)
-					return true;
-				continue;
-			}
-			throw Utils.newUnmatchedISE(tp);
 		}
 
 		if (ki.isHelp(character) && (!someMenu || mm.isHelpMenuOpen())) {
