@@ -19,12 +19,12 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pools;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.InRightPartElement;
-import com.hgames.core.dm.SizeManager;
-import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.InRightPartElement.BarrelRPE;
 import com.hgames.core.dm.InRightPartElement.DoorRPE;
 import com.hgames.core.dm.InRightPartElement.RightPartKind;
+import com.hgames.core.dm.SizeManager;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.LifePotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.StatusPanelAnimation;
@@ -33,16 +33,15 @@ import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.grid.ILevelColors;
+import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.gridelement.IAnimate.Attributes;
-import com.hgames.core.dm.gridelement.IAnimate.Attributes.EffectForUI;
 import com.hgames.core.dm.gridelement.wall.Altar;
+import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.gridelement.wall.Bookshelf;
 import com.hgames.core.dm.gridelement.wall.Chest;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ItemOnWall;
 import com.hgames.core.dm.gridelement.wall.Stair;
-import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.core.dm.level.Level;
@@ -150,7 +149,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		if (cellsHeight == 1)
 			return;
 
-		final List<EffectForUI> effects = player.getAttributes().toEffects();
+		final List<Attributes.EffectForUI> effects = player.getAttributes().toEffects();
 		final int bound = effects.size();
 
 		for (int i = 0; i < bound && i + 1 < cellsHeight && 0 <= y; i++, y -= cellHeight)
@@ -331,7 +330,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * @param y
 	 *            In pixels
 	 */
-	private void putPlayerEffect(Batch batch, EffectForUI next, float x, float y, float width) {
+	private void putPlayerEffect(Batch batch, Attributes.EffectForUI next, float x, float y, float width) {
 		final IColor light = ImmutableIColor.setAlpha(next.tek.toColor(1), 255);
 		final IColor heavy = ImmutableIColor.blackify(light, 50);
 		final HColorCenter<Color> hcc = game.getColorCenter();

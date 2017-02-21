@@ -5,9 +5,9 @@ import java.util.List;
 
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.effect.EffectKind;
+import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
-import com.hgames.core.dm.gridelement.IAnimate.Attributes;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.team.Team;

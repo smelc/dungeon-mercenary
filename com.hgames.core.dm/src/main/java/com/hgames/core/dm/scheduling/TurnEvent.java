@@ -4,8 +4,8 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.gridelement.IAnimate.Attributes;
 import com.hgames.core.dm.scheduling.IEvent.Skeleton;
 
 /**
