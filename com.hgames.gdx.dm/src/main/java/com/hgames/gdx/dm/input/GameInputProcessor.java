@@ -26,6 +26,7 @@ import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
 import com.hgames.gdx.dm.panel.textandchoices.YesNoPanel;
+import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
@@ -59,7 +60,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (locked())
 			return false;
 
-		if (!game.isPlayerTurn() && !game.extras.isLost()) {
+		if (!game.getPlayerService().isPlayerTurn() && !game.extras.isLost()) {
 			handleNotPlayerTurn(game);
 			return false;
 		}
@@ -80,7 +81,8 @@ public class GameInputProcessor implements InputProcessor {
 			return false;
 
 		final boolean lost = game.extras.isLost();
-		if (game.isPlayerTurn()) {
+		final IPlayerService<IAnimate> ps = game.getPlayerService();
+		if (ps.isPlayerTurn()) {
 			if (lost)
 				return false;
 
@@ -104,7 +106,7 @@ public class GameInputProcessor implements InputProcessor {
 					final ThrowMode tw = game.getThrowMode();
 					assert tw.impactPoint != null;
 					if (tw.impactPoint != null
-							& tw.impactPoint.equals(game.getPlayerWhoseTurnIsNext().toCoord())) {
+							& tw.impactPoint.equals(ps.getPlayerWhoseTurnItIs().toCoord())) {
 						return resolveThrowModeOnCaster(game);
 					} else {
 						game.extras.resolveThrowMode();
@@ -137,7 +139,7 @@ public class GameInputProcessor implements InputProcessor {
 
 		final boolean lost = game.extras.isLost();
 
-		if (!game.isPlayerTurn() && !lost) {
+		if (!game.getPlayerService().isPlayerTurn() && !lost) {
 			handleNotPlayerTurn(game);
 			return false;
 		}
@@ -157,6 +159,11 @@ public class GameInputProcessor implements InputProcessor {
 			/* Move, disallowed when 'lost' */
 			handleDirection(d);
 			return true;
+		}
+
+		if (!someMenu && !lost && Character.isDigit(character)) {
+			if (handleSpellShortcut(character))
+				return true;
 		}
 
 		final Boolean offset = ki.isOffset(character);
@@ -301,7 +308,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (locked())
 			return false;
 
-		if (!game.isPlayerTurn() && !game.extras.isLost()) {
+		if (!game.getPlayerService().isPlayerTurn() && !game.extras.isLost()) {
 			handleNotPlayerTurn(game);
 			return false;
 		}
@@ -327,7 +334,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (locked())
 			return false;
 
-		if (!game.isPlayerTurn()) {
+		if (!game.getPlayerService().isPlayerTurn()) {
 			handleNotPlayerTurn(game);
 			return false;
 		}
@@ -357,6 +364,21 @@ public class GameInputProcessor implements InputProcessor {
 		return stage;
 	}
 
+	private boolean handleSpellShortcut(char character) {
+		if (!Character.isDigit(character))
+			return false;
+		final int nb = Character.getNumericValue(character);
+
+		assert game.getPlayerService().isPlayerTurn();
+
+		/* Code must be consistent with PermanentInventoryPanel::drawSpells */
+		game.getPlayerService().getPlayerWhoseTurnItIs();
+
+		/* FIXME CH continue me */
+
+		return true;
+	}
+
 	private void handleDirection(Direction d) {
 		if (d == Direction.NONE)
 			return;
@@ -377,13 +399,13 @@ public class GameInputProcessor implements InputProcessor {
 					/* Disallowed move */
 					return;
 			}
-			final IAnimate thrower = game.getPlayerWhoseTurnIsNext();
+			final IAnimate thrower = game.getPlayerService().getPlayerWhoseTurnItIs();
 			final Queue<Coord> line = Bresenham.line2D(thrower.toCoord(), newEnd);
 			throwMode.set(thrower, line);
 			game.putMapsForPlayers(true);
 			game.requestRendering();
 		} else {
-			game.tryMove(game.getPlayerWhoseTurnIsNext(), d, getMoveOption(), false);
+			game.tryMove(game.getPlayerService().getPlayerWhoseTurnItIs(), d, getMoveOption(), false);
 		}
 	}
 

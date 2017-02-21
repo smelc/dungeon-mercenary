@@ -61,7 +61,8 @@ public enum Class {
 		}
 		case FILTH_MAGE:
 			TOURIST.addItems(acc);
-			acc.add(new ISpell.Impl(FILTH_POISON_LEVEL, SpellKind.POISON, false));
+			/* Because spells start at +1 */
+			acc.add(new ISpell.Impl(FILTH_POISON_LEVEL - 1, SpellKind.POISON, false));
 			return;
 		case KNIGHT:
 			acc.add(Weapons.SWORD.deepClone());

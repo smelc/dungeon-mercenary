@@ -14,6 +14,7 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.level.Level;
 import com.hgames.gdx.dm.GDXGame;
+import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -35,7 +36,7 @@ public class MapInputListener extends InputListener {
 
 	@Override
 	public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-		if (!game.isPlayerTurn() && !game.extras.isLost()) {
+		if (!game.getPlayerService().isPlayerTurn() && !game.extras.isLost()) {
 			GameInputProcessor.handleNotPlayerTurn(game);
 			return false;
 		}
@@ -78,14 +79,13 @@ public class MapInputListener extends InputListener {
 		 * do the appropriate move
 		 */
 
-		if (!game.isPlayerTurn()) {
+		final IPlayerService<IAnimate> ps = game.getPlayerService();
+		if (!ps.isPlayerTurn()) {
 			Global.infoLog(Tags.INPUT, "Not handling map touch up while it's not the player's turn");
 			return;
 		}
 
-		if (!game.isPlayerTurn())
-			return;
-		final IAnimate player = game.getPlayerWhoseTurnIsNext();
+		final IAnimate player = ps.getPlayerWhoseTurnItIs();
 		final int px = player.getX();
 		final int py = player.getY();
 
@@ -133,12 +133,11 @@ public class MapInputListener extends InputListener {
 			/* Should not happen, but hey */
 			return false;
 
-		if (!game.isPlayerTurn()) {
-			assert false;
+		final IPlayerService<IAnimate> ps = game.getPlayerService();
+		if (!ps.isPlayerTurn())
 			return false;
-		}
 
-		final IAnimate thrower = game.getPlayerWhoseTurnIsNext();
+		final IAnimate thrower = ps.getPlayerWhoseTurnItIs();
 
 		final ThrowMode throwMode = game.getThrowMode();
 		assert throwMode != null;

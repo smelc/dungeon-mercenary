@@ -332,6 +332,10 @@ public class PermanentInventoryPanel extends Actor {
 		int nbSpellsShown = Math.min(nbs, maxSpellsShown);
 		final boolean lastIsDot = maxSpellsShown < nbs;
 
+		/*
+		 * Code must be consistent with GameInputProcessor::handleSpellShortcut
+		 */
+
 		final SizeManager szm = game.getSizeManager();
 		float y = getY() + (nbSpellsShown * szm.cellPixelsHeight) - font.getData().descent;
 		int si = 0;

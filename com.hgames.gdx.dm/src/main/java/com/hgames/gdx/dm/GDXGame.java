@@ -71,6 +71,7 @@ import com.hgames.gdx.dm.screen.GameScreen;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.game.ILevelService;
+import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.ColoredStringList;
 import squidpony.IFilter;
@@ -431,16 +432,6 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public boolean isPlayerTurn() {
-		return scheduler.isPlayerTurnNext();
-	}
-
-	@Override
-	public IAnimate getPlayerWhoseTurnIsNext() {
-		return scheduler.getPlayerWhoseTurnIsNext();
-	}
-
-	@Override
 	public void toggleThrowMode(/* @Nullable */ ThrowableItemSolver<?, ?> solver) {
 		final boolean goOrReturn = solver != null;
 		if (goOrReturn) {
@@ -454,7 +445,9 @@ public final class GDXGame extends Game<Color> {
 				Global.log(Tags.GAME, "gdxThrowMode <-> throwMode mismatch", true);
 		}
 
-		if (goOrReturn && !isPlayerTurn()) {
+		final IPlayerService<IAnimate> ps = getPlayerService();
+
+		if (goOrReturn && !ps.isPlayerTurn()) {
 			Global.log(Tags.GAME,
 					"Requiring to go into 'throw' mode, but it isn't the turn of a player! Not doing it.",
 					true);
@@ -470,7 +463,9 @@ public final class GDXGame extends Game<Color> {
 			this.throwMode = new ThrowMode(solver);
 
 			/* Show throwing path */
-			final IAnimate player = getPlayerWhoseTurnIsNext();
+			/* Checked above */
+			assert ps.isPlayerTurn();
+			final IAnimate player = ps.getPlayerWhoseTurnItIs();
 			final IAnimate closestTarget = LevelUtils.findClosest(getGlobal().pool, player,
 					(int) Math.round(player.getRace().getSightDistance()), solver.getTargetKind(), true);
 

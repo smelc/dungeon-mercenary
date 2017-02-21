@@ -9,6 +9,7 @@ import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.dm.animations.IAnimationsPerformer;
 import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.PlayerService;
 import com.hgames.core.dm.grid.DrawOptions;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ItemPresenter;
@@ -19,6 +20,7 @@ import com.hgames.core.dm.move.MoveOption;
 import com.hgames.core.dm.persistent.IPlatformHandler;
 import com.hgames.core.dm.player.KillList;
 import com.hgames.core.dm.scheduling.Scheduler;
+import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.ColoredStringList;
 import squidpony.squidgrid.Direction;
@@ -37,7 +39,7 @@ import squidpony.squidmath.RNG;
  * @param <T>
  *            The type of color.
  */
-public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>> {
+public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimate> {
 
 	public HColorCenter<T> getColorCenter();
 
@@ -65,11 +67,6 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>> {
 	 */
 	public List<IAnimate> getPlayers(boolean liveOnly);
 
-	/**
-	 * @return The player whose turn it is.
-	 */
-	public IAnimate getPlayerWhoseTurnIsNext();
-
 	public Scheduler getScheduler();
 
 	public SizeManager getSizeManager();
@@ -81,11 +78,6 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>> {
 	public IPlatformHandler getPlatformHandler();
 
 	public AchievementsAndHighScoresCenter getAchievementsCenter();
-
-	/**
-	 * @return {@code true} if it's the player's turn now.
-	 */
-	public boolean isPlayerTurn();
 
 	public boolean isBeingScheduled(Level<?> level);
 
@@ -226,11 +218,15 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>> {
 		 */
 		protected Level<?> overriding;
 
+		private final IPlayerService<IAnimate> playerService;
+
 		public SkeletalGame(Scheduler scheduler, /* @Nullable */ Map<IAnimate, KillList> saved) {
 			this.scheduler = scheduler;
 
 			if (saved != null)
 				killLists.putAll(saved);
+
+			this.playerService = new PlayerService(this);
 		}
 
 		@Override
@@ -281,6 +277,11 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>> {
 		@Override
 		public IMessages getMessages() {
 			return getGlobal().messages;
+		}
+
+		@Override
+		public final IPlayerService<IAnimate> getPlayerService() {
+			return playerService;
 		}
 
 		public/* @Nullable */KillList getKillList() {

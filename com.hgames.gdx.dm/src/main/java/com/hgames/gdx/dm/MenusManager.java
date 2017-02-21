@@ -393,7 +393,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		if (isToggableMenuOpen(tp))
 			closeToggableMenu(tp);
 		else
-			openToggableMenu(tp, game.getPlayerWhoseTurnIsNext());
+			openToggableMenu(tp, game.getPlayerService().getPlayerWhoseTurnItIs());
 	}
 
 	@Override
