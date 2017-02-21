@@ -28,6 +28,9 @@ public class AlliesAI<T> extends AIForAll<T> {
 
 	private static final DoublePriorityCell<IAnimate> PCELL = DoublePriorityCell.createEmpty();
 
+	/* Not final to ease hot swapping */
+	private static Boolean DEBUG = Boolean.FALSE;
+
 	public AlliesAI(MonsterTurnEvent<T> mte) {
 		super(mte.getMonster(), mte.getGame());
 	}
@@ -96,21 +99,38 @@ public class AlliesAI<T> extends AIForAll<T> {
 			List<Coord> path = ai.getPath();
 			if (path != null && !path.isEmpty()) {
 				/* Continue wandering */
-				Wandering.tryWander(this, level, false);
-				/* There's nothing we can do if it failed */
+				final boolean peakFrustration = Wandering.tryWander(this, level, false);
+				if (DEBUG) {
+					Global.infoLog(Tags.AI, animate.toString() + " tried to wander"
+							+ (peakFrustration ? " (and its frustration is peaking)" : ""));
+				}
+				if (peakFrustration) {
+					path = pathToGetCloseToPlayer();
+					if (path != null && !path.isEmpty()) {
+						if (DEBUG)
+							Global.infoLog(Tags.AI, "but a new path: " + path + " was obtained");
+						ai.setPath(path);
+						Wandering.tryWander(this, level, false);
+					} else {
+						if (DEBUG)
+							Global.infoLog(Tags.AI, "and nothing could be done about it");
+					}
+				}
 				return;
 			} else {
 				/* Get new path */
 				path = pathToGetCloseToPlayer();
-				if (path == null)
+				if (path == null || path.isEmpty()) {
+					if (DEBUG)
+						Global.infoLog(Tags.AI, animate.toString() + " could not obtain a new path");
 					/* Cannot do */
 					return;
-				else if (!path.isEmpty()) {
-					ai.setPath(path);
-					Wandering.tryWander(this, level, false);
 				} else {
-					assert path.isEmpty();
-					/* Nothing to do */
+					ai.setPath(path);
+					if (DEBUG)
+						Global.infoLog(Tags.AI,
+								animate.toString() + " obtained a new path and is about to wander");
+					Wandering.tryWander(this, level, false);
 				}
 				return;
 			}
@@ -279,7 +299,7 @@ public class AlliesAI<T> extends AIForAll<T> {
 	 *            Where {@link #getAnimate()} should go.
 	 * @return null if there's a problem, otherwise a path.
 	 */
-	private List<Coord> pathToGetToStairToGetTo(Level<?> target) {
+	private /* @Nullable */ List<Coord> pathToGetToStairToGetTo(Level<?> target) {
 		final Level<?> level = animate.getLevel();
 		if (level == null)
 			return null;
@@ -288,7 +308,14 @@ public class AlliesAI<T> extends AIForAll<T> {
 		if (whereToGo == null)
 			/* Should not happen */
 			return null;
-		return findPathToStair(level, whereToGo);
+		final List<Coord> pathToStair = findPathToStair(level, whereToGo);
+		if (DEBUG) {
+			if (pathToStair != null && !pathToStair.isEmpty())
+				Global.infoLog(Tags.AI, animate + " obtained a path to the stair: " + pathToStair);
+			else
+				Global.infoLog(Tags.AI, animate + " could not find a path to the stair");
+		}
+		return pathToStair;
 	}
 
 	/**
@@ -304,7 +331,7 @@ public class AlliesAI<T> extends AIForAll<T> {
 		if (animate.getRace().getSightDistance() < result)
 			/* Too far */
 			return -1;
-		if (!hasLOS(enemy, enemy))
+		if (!hasLOS(animate, enemy))
 			return -1;
 		return Math.max(0, result - (isTargetOfPlayer ? 3 : 0));
 	}

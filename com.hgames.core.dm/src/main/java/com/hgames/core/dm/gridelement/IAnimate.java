@@ -511,8 +511,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		@Override
 		public String toString() {
 			final StringBuilder result = new StringBuilder();
-			result.append(name);
-			result.append("(");
+			result.append(getMonsterKind());
+			result.append(" (");
 			result.append(getSymbol());
 			result.append(") at ");
 			result.append(x);

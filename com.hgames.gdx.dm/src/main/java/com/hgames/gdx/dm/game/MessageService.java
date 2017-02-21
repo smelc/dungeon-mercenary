@@ -32,7 +32,7 @@ public class MessageService implements IMessageService {
 	@Override
 	public void write(String text, IColor color) {
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		if (hcc == null)
+		if (hcc == null || color == null)
 			write(text);
 		else
 			write0(IColoredString.Impl.create(text, hcc.get(color)));
