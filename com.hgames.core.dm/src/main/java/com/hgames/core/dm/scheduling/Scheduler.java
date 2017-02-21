@@ -8,11 +8,11 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Set;
 
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IRace;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.pool.HPool;

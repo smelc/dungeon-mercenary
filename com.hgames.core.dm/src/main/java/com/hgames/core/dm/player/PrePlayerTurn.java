@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.dm.Colors;
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Platform;
 import com.hgames.core.dm.Tags;
@@ -13,6 +12,7 @@ import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.IAttacker.AttackerKind;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.IWeapon;

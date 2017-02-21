@@ -1,6 +1,6 @@
 package com.hgames.core.dm.scheduling;
 
-import com.hgames.core.dm.Game;
+import com.hgames.core.dm.game.Game;
 
 /**
  * A placeholder event, because it is safer to replace an event that deleting

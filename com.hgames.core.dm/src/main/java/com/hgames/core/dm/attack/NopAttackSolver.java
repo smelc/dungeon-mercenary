@@ -1,6 +1,6 @@
 package com.hgames.core.dm.attack;
 
-import com.hgames.core.dm.Game;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.level.Level;
 
 /**

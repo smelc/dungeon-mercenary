@@ -2,11 +2,11 @@ package com.hgames.core.dm.attack;
 
 import java.util.Iterator;
 
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.level.BarrelKind;

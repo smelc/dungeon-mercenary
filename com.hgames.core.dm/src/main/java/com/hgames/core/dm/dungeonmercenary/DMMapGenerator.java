@@ -11,9 +11,9 @@ import java.util.Set;
 
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.Game.UnbuildableLevel;
 import com.hgames.core.dm.color.ForestColors;
 import com.hgames.core.dm.color.MudColors;
+import com.hgames.core.dm.game.Game.UnbuildableLevel;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.level.Level;

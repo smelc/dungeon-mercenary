@@ -1,9 +1,9 @@
 package com.hgames.gdx.dm.solvers;
 
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;

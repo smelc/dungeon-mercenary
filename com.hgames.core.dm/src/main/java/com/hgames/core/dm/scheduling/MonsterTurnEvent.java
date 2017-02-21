@@ -1,12 +1,12 @@
 package com.hgames.core.dm.scheduling;
 
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.ai.AIForAll;
 import com.hgames.core.dm.ai.AlliesAI;
 import com.hgames.core.dm.ai.MonstersAI;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.level.Level;

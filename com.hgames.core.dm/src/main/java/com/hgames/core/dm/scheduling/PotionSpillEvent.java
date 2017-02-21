@@ -3,11 +3,11 @@ package com.hgames.core.dm.scheduling;
 import java.util.EnumMap;
 
 import com.hgames.core.dm.Colors;
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.IAnimation;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.Potion;

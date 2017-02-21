@@ -1,4 +1,4 @@
-package com.hgames.core.dm;
+package com.hgames.core.dm.game;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,6 +9,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.hgames.core.dm.Colors;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.IGameMenusManager;
+import com.hgames.core.dm.IRace;
+import com.hgames.core.dm.InRightPartElement;
+import com.hgames.core.dm.ItemOrTrap;
+import com.hgames.core.dm.MustRunnable;
+import com.hgames.core.dm.SizeManager;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.ThrowMode;
+import com.hgames.core.dm.TryMoveResult;
+import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.dm.attack.ContactAttackSolver;
@@ -18,7 +30,6 @@ import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.attack.SwordSpecialAttackSolver;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.dungeonmercenary.DMLevelGenerator;
-import com.hgames.core.dm.game.IGame.SkeletalGame;
 import com.hgames.core.dm.grid.DrawOptions;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
@@ -75,7 +86,7 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public abstract class Game<T> extends SkeletalGame<T> {
+public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	protected SizeManager sizeManager;
 

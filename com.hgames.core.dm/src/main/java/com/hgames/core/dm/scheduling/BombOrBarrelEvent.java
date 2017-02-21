@@ -3,7 +3,6 @@ package com.hgames.core.dm.scheduling;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IRace;
 import com.hgames.core.dm.Tags;
@@ -11,6 +10,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.attack.IAttackSolver;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.BarrelAboutToBlow;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;

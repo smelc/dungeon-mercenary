@@ -2,7 +2,7 @@ package com.hgames.core.dm.item;
 
 import java.util.Set;
 
-import com.hgames.core.dm.Game;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.messages.IMessages;

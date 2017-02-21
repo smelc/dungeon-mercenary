@@ -1,9 +1,9 @@
 package com.hgames.core.dm.item;
 
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.animations.IAnimation;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.item.IRunic.RunicKind;

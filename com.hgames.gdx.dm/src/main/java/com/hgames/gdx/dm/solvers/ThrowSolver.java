@@ -1,8 +1,8 @@
 package com.hgames.gdx.dm.solvers;
 
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.MustRunnable;
 import com.hgames.core.dm.animations.IAnimation;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.scheduling.IEvent;

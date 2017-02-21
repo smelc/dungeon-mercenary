@@ -3,7 +3,6 @@ package com.hgames.core.dm.messages.english;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.hgames.core.dm.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
@@ -18,6 +17,7 @@ import com.hgames.core.dm.attack.force.ForceBlocker;
 import com.hgames.core.dm.attack.force.ForceBlocker.ForceBlockerKind;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.color.MudColors;
+import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.floor.BombOrBarrel;

@@ -2,7 +2,7 @@ package com.hgames.core.dm.scheduling;
 
 import java.io.Serializable;
 
-import com.hgames.core.dm.Game;
+import com.hgames.core.dm.game.Game;
 
 /**
  * An event, scheduled by {@link Scheduler}.

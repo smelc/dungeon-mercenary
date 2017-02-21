@@ -1,7 +1,5 @@
 package com.hgames.core.dm.attack.force;
 
-import com.hgames.core.dm.Game;
-import com.hgames.core.dm.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
@@ -10,6 +8,8 @@ import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.force.Affected.AffectedKind;
+import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.game.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;

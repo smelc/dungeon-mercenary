@@ -1,10 +1,18 @@
-package com.hgames.core.dm;
+package com.hgames.core.dm.game;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.IKeysInterpretation;
+import com.hgames.core.dm.InRightPartElement;
+import com.hgames.core.dm.KeysInterpretation;
+import com.hgames.core.dm.Platform;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.ThrowMode;
+import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;

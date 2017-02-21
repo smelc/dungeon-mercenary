@@ -9,7 +9,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
@@ -18,6 +17,7 @@ import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.ISpellSolver;
 import com.hgames.core.dm.attack.SpellSolver;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.group.IGroup;

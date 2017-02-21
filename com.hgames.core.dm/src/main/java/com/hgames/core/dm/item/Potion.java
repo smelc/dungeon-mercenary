@@ -1,8 +1,8 @@
 package com.hgames.core.dm.item;
 
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.color.IFGColorProvider;
+import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;

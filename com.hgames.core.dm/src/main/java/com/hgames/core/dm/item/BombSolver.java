@@ -1,7 +1,7 @@
 package com.hgames.core.dm.item;
 
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.Bomb.BombActionKind;
 import com.hgames.core.dm.level.Level;

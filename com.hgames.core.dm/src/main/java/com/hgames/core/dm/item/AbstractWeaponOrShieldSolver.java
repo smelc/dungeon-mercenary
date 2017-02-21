@@ -1,10 +1,10 @@
 package com.hgames.core.dm.item;
 
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.GameExtras.ShortcutSuggestionKind;
+import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
 
 /**

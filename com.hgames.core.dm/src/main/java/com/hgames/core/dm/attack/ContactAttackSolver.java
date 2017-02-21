@@ -1,7 +1,6 @@
 package com.hgames.core.dm.attack;
 
 import com.hgames.core.dm.Colors;
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
@@ -10,6 +9,7 @@ import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.attack.IAttacker.AttackerKind;
 import com.hgames.core.dm.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.dm.attack.force.ForceSolver;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.IGame.ColorFilterKind;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;

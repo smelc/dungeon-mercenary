@@ -3,7 +3,7 @@ package com.hgames.core.dm.level;
 import java.io.Serializable;
 import java.util.EnumMap;
 
-import com.hgames.core.dm.Game.UnbuildableLevel;
+import com.hgames.core.dm.game.Game.UnbuildableLevel;
 import com.hgames.core.dm.grid.IGridConfiguration;
 import com.hgames.core.dm.grid.ILevelColors;
 import com.hgames.core.dm.gridelement.wall.Altar;

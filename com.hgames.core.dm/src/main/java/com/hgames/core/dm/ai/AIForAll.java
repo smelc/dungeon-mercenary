@@ -7,16 +7,16 @@ import java.util.List;
 
 import com.hgames.core.dm.Coords;
 import com.hgames.core.dm.Directions;
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.TryMoveResult;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.ISpellSolver;
 import com.hgames.core.dm.attack.SpellSolver;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
+import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.game.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IAnimate.Attributes;

@@ -1,6 +1,5 @@
 package com.hgames.core.dm.messages;
 
-import com.hgames.core.dm.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.dm.attack.IAttacker;
@@ -10,6 +9,7 @@ import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.force.ForceBlocker;
 import com.hgames.core.dm.attack.force.ForceBlocker.ForceBlockerKind;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
 import com.hgames.core.dm.gridelement.wall.Altar;

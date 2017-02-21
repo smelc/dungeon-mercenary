@@ -9,8 +9,6 @@ import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Set;
 
-import com.hgames.core.dm.Game;
-import com.hgames.core.dm.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.MustRunnable;
@@ -24,6 +22,8 @@ import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.dm.attack.force.ForceSolver;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.game.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;

@@ -1,4 +1,4 @@
-package com.hgames.core.dm;
+package com.hgames.core.dm.game;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -6,10 +6,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.hgames.core.dm.Game.PlayerChangeLevelException;
-import com.hgames.core.dm.Game.UnbuildableLevel;
+import com.hgames.core.dm.Colors;
+import com.hgames.core.dm.Coords;
+import com.hgames.core.dm.Directions;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.IGameMenusManager;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.TryMoveResult;
+import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.Game.PlayerChangeLevelException;
+import com.hgames.core.dm.game.Game.UnbuildableLevel;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.dm.gridelement.IMapCell.Wall;
@@ -20,19 +28,19 @@ import com.hgames.core.dm.gridelement.wall.Chest;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ItemOnWall;
 import com.hgames.core.dm.gridelement.wall.Stair;
-import com.hgames.core.dm.gridelement.wall.VanillaWall;
 import com.hgames.core.dm.gridelement.wall.Stair.StairKind;
+import com.hgames.core.dm.gridelement.wall.VanillaWall;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.InventoryAddResult;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.ItemNCoord;
 import com.hgames.core.dm.item.Item.ItemKind;
+import com.hgames.core.dm.item.ItemNCoord;
 import com.hgames.core.dm.level.BarrelNCoord;
 import com.hgames.core.dm.level.Level;
-import com.hgames.core.dm.level.Movable;
-import com.hgames.core.dm.level.PlacementFallbackStrategies;
 import com.hgames.core.dm.level.Level.LevelInput;
+import com.hgames.core.dm.level.Movable;
 import com.hgames.core.dm.level.Movable.MovableKind;
+import com.hgames.core.dm.level.PlacementFallbackStrategies;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.move.IMoveResolution;
 import com.hgames.core.dm.persistent.Save;
@@ -463,7 +471,7 @@ public final class MoveResolutioner<T> {
 						game.getMessageService().write(global.messages.cannotPickup(item.getItemKind(), -1));
 				} else {
 					game.getMessageService().write(wasOpenedBefore ? global.messages.theChestIsEmpty()
-					: global.messages.slowlyOpenTheChestAndFind(item));
+							: global.messages.slowlyOpenTheChestAndFind(item));
 				}
 			}
 
@@ -509,10 +517,11 @@ public final class MoveResolutioner<T> {
 						}
 						if (element.isPlayer()) {
 							if (iar.equipped())
-								game.getMessageService().write(global.messages.youEquip(item, iar.rightHand()));
+								game.getMessageService()
+										.write(global.messages.youEquip(item, iar.rightHand()));
 							else {
 								game.getMessageService().write(global.messages.pickUpOnRackOrBookshelf(
-								game.players.size() == 1, element.getName(), item, bookshelf));
+										game.players.size() == 1, element.getName(), item, bookshelf));
 							}
 							if (iar.added())
 								/* Record animation */

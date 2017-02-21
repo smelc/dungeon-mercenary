@@ -2,10 +2,10 @@ package com.hgames.core.dm.scheduling;
 
 import java.util.List;
 
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.IRace;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.StepEffect;

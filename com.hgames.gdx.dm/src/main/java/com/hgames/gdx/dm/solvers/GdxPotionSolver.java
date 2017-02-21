@@ -1,7 +1,7 @@
 package com.hgames.gdx.dm.solvers;
 
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.Potion;
 import com.hgames.core.dm.item.Potion.PotionActionKind;

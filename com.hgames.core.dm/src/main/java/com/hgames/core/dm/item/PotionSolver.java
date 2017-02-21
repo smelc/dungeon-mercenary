@@ -1,6 +1,5 @@
 package com.hgames.core.dm.item;
 
-import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
@@ -8,6 +7,7 @@ import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.LifePotionAnimation;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.attack.SpellBook;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IAnimate.Attributes;

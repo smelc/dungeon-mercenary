@@ -1,7 +1,7 @@
 package com.hgames.gdx.dm;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.dm.Game;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.scheduling.PlayerTurnEvent;
 
