@@ -27,7 +27,7 @@ public class SpellItemPanel extends ItemWithRunicsPanel<ISpell, SpellActionKind>
 			else {
 				final int cooldown = item.getActualCooldown();
 				game.getMessageService().write(game.getGlobal().messages
-						.youCannotCastThisSpellBecauseYouJustCastedIt(item.getSpellKind(), cooldown));
+						.youCannotCastThisSpellYet(item.getSpellKind(), cooldown));
 				game.extras.turnThrowModeOFF();
 			}
 			return;

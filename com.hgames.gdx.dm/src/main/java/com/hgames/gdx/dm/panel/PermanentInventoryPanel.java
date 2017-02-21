@@ -33,20 +33,20 @@ import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.Bomb;
+import com.hgames.core.dm.item.Bomb.BombKind;
 import com.hgames.core.dm.item.Bombs;
 import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.IRunic;
+import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IWeapon;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.Item.ItemKind;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.Potion;
+import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.core.dm.item.Potions;
 import com.hgames.core.dm.item.Shield;
-import com.hgames.core.dm.item.Bomb.BombKind;
-import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.Item.ItemKind;
-import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
@@ -113,6 +113,9 @@ public class PermanentInventoryPanel extends Actor {
 	 * {@link #cellsWidth}, but the size of inner lists can vary.
 	 */
 	private final List<List<ToDraw>> columns;
+
+	/** Spell at index {@code i} should be bound to shortcut i */
+	private /* @Nullable */ ISpell[] spellBindings;
 
 	private final /* Nullable */ Color equippedColor;
 
@@ -214,6 +217,25 @@ public class PermanentInventoryPanel extends Actor {
 			}
 		}
 		return null;
+	}
+
+	public /* @Nullable */ ISpell getSpellBoundBy(int i) {
+		if (spellBindings == null || spellBindings.length <= i)
+			return null;
+		else
+			return spellBindings[i];
+	}
+
+	public int getSpellBinding(ISpell spell) {
+		if (spellBindings == null)
+			return -1;
+		else {
+			for (int i = 0; i < spellBindings.length; i++) {
+				if (spellBindings[i] == spell)
+					return i;
+			}
+			return -1;
+		}
 	}
 
 	/**
@@ -332,14 +354,11 @@ public class PermanentInventoryPanel extends Actor {
 		int nbSpellsShown = Math.min(nbs, maxSpellsShown);
 		final boolean lastIsDot = maxSpellsShown < nbs;
 
-		/*
-		 * Code must be consistent with GameInputProcessor::handleSpellShortcut
-		 */
-
 		final SizeManager szm = game.getSizeManager();
 		float y = getY() + (nbSpellsShown * szm.cellPixelsHeight) - font.getData().descent;
 		int si = 0;
 		int j = 0;
+		clearSpellBindings();
 		while (j < nbSpellsShown) {
 			ISpell spell = null;
 			/* Find spell to draw */
@@ -360,8 +379,10 @@ public class PermanentInventoryPanel extends Actor {
 			if (lastIsDot && j == maxSpellsShown - 1)
 				/* The last one */
 				font.draw(batch, "…", getX(), y);
-			else
+			else {
+				setSpellBinding(j, spell);
 				drawSpell(batch, y, spell, j);
+			}
 			y -= szm.cellPixelsHeight;
 			j++;
 		}
@@ -395,6 +416,29 @@ public class PermanentInventoryPanel extends Actor {
 		assert buf != null;
 		final String text = buf.presentWithMarkup(MARKUP);
 		UIUtil.drawPossiblyElipsedText(batch, font, text, color, Align.left, getWidth(), getX(), y);
+	}
+
+	private void clearSpellBindings() {
+		if (spellBindings != null) {
+			for (int i = 0; i < spellBindings.length; i++) {
+				spellBindings[i] = null;
+			}
+		}
+	}
+
+	private void setSpellBinding(int i, ISpell spell) {
+		final int reqLen = i + 1;
+		if (spellBindings == null)
+			spellBindings = new ISpell[reqLen];
+		if (spellBindings.length < reqLen) {
+			/* Enlarge it */
+			final ISpell[] save = spellBindings;
+			spellBindings = new ISpell[reqLen];
+			for (int j = 0; j < save.length; j++)
+				spellBindings[j] = save[j];
+		}
+		assert i < spellBindings.length;
+		spellBindings[i] = spell;
 	}
 
 	public static void appendCooldowningSpell(HColorCenter<Color> hcc, IColoredString<Color> acc,

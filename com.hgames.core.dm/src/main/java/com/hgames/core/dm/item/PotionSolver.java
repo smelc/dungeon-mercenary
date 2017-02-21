@@ -61,7 +61,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		case DRINK:
 		case DROP:
 			if (shouldSuggestPanelShortcut)
-				game.extras.maybeSuggestPossibleUseOfShortcut(pak.toShortcutSuggestionKind());
+				game.extras.maybeSuggestPossibleUseOfShortcut(pak.toShortcutSuggestionKind(), item);
 			break;
 		case THROW:
 			/*

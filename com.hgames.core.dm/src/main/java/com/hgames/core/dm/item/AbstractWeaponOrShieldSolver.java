@@ -49,7 +49,7 @@ public abstract class AbstractWeaponOrShieldSolver<U> extends ItemSolver<U, Item
 			/* This method closes all menus */
 			drop();
 			if (shouldSuggestPanelShortcut)
-				game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.DROP);
+				game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.DROP, item);
 			return;
 		}
 		}

@@ -8,14 +8,15 @@ import java.util.Map;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IKeysInterpretation;
 import com.hgames.core.dm.InRightPartElement;
-import com.hgames.core.dm.KeysInterpretation;
 import com.hgames.core.dm.Platform;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.ThrowMode;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
+import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.persistent.IPlatformHandler;
@@ -155,7 +156,12 @@ public final class GameExtras<T> {
 		return killers;
 	}
 
-	public void maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind ssk) {
+	/**
+	 * @param ssk
+	 * @param item
+	 *            The item being used.
+	 */
+	public void maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind ssk, Item item) {
 		Integer i = shortcutToActionCount.get(ssk);
 		if (i == null)
 			i = 0;
@@ -168,8 +174,7 @@ public final class GameExtras<T> {
 			/* Reset */
 			shortcutToActionCount.put(ssk, 0);
 			if (shouldSuggestShortcuts()) {
-				final KeysInterpretation kinterp = game.getKeysInterpretation();
-				final char shortcut = kinterp.getShortcut(ssk.toAction());
+				final char shortcut = getShortcut(ssk, item);
 				final HColorCenter<T> hcc = game.getColorCenter();
 				game.getMessageService().write(game.getMessages()
 						.toSaveKeyStrokesYouMayUse(hcc.toIColor(hcc.getShortcutColor()), ssk, shortcut));
@@ -180,6 +185,34 @@ public final class GameExtras<T> {
 							"Increasing bound for suggesting shorcut from " + bound + " to " + nextBound);
 			}
 		}
+	}
+
+	private char getShortcut(ShortcutSuggestionKind ssk, Item item) {
+		switch (item.getItemKind()) {
+		case ARMOR:
+		case BOMB:
+		case POTION:
+		case RUNIC:
+		case SHIELD:
+		case WEAPON:
+			return getShortcut(ssk);
+		case SPELL:
+			switch (ssk) {
+			case CAST:
+				final char c = game.getSpellCastingShortcut((ISpell) item);
+				return c == 'x' ? getShortcut(ssk) : c;
+			case DROP:
+			case QUAFF:
+			case THROW:
+				return getShortcut(ssk);
+			}
+			throw Utils.newUnmatchedISE(ssk);
+		}
+		throw Utils.newUnmatchedISE(item.getItemKind());
+	}
+
+	private char getShortcut(ShortcutSuggestionKind ssk) {
+		return game.getKeysInterpretation().getShortcut(ssk.toAction());
 	}
 
 	List<InRightPartElement> getStatusRightBuffer() {

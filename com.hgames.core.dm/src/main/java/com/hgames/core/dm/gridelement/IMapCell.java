@@ -15,12 +15,12 @@ import com.hgames.core.dm.color.IBloodSpatterColorProvider;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.floor.AnimateOrItemOrTrap;
+import com.hgames.core.dm.gridelement.floor.AnimateOrItemOrTrap.AITKind;
 import com.hgames.core.dm.gridelement.floor.BarrelOnFloor;
 import com.hgames.core.dm.gridelement.floor.FireStatus;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.gridelement.floor.IDoor;
 import com.hgames.core.dm.gridelement.floor.IFloorFeature;
-import com.hgames.core.dm.gridelement.floor.AnimateOrItemOrTrap.AITKind;
 import com.hgames.core.dm.gridelement.floor.IFloorFeature.FloorFeatureKind;
 import com.hgames.core.dm.item.IRunics;
 import com.hgames.core.dm.item.Item;
@@ -378,10 +378,12 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				if (hasAttribute(fa)) {
 					switch (fa) {
-					case BARREL:
 					case DOOR:
 					case TRAP:
-						/* (TRAP) */
+						if (initial)
+							return false;
+						continue;
+					case BARREL:
 						return false;
 					case ITEM:
 					case ON_FIRE:

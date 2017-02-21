@@ -50,7 +50,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, ISpell> 
 	@Override
 	public final void doThrow(Coord[] beam, Coord where) {
 		if (shouldSuggestPanelShortcut)
-			game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.CAST);
+			game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.CAST, item);
 		final ISpellSolver<U> solver = new SpellSolver<U>(game, ae, where, item, beam);
 		solver.solve();
 		game.resolve(solver, true);

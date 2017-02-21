@@ -43,7 +43,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		try {
 			drop0();
 			if (dropped && shouldSuggestPanelShortcut)
-				game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.DROP);
+				game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.DROP, item);
 		} finally {
 			game.getMenusManager().closeAnyMenu();
 		}

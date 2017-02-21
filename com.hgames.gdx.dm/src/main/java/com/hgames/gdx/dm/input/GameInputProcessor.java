@@ -11,20 +11,25 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IKeysInterpretation;
+import com.hgames.core.dm.IKeysInterpretation.Action;
 import com.hgames.core.dm.SerifFontUser;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.ThrowMode;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.IKeysInterpretation.Action;
 import com.hgames.core.dm.attack.IAttacker;
+import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ThrowableItemSolver;
+import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.move.MoveOption;
 import com.hgames.core.dm.player.IWinOrLose;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
+import com.hgames.gdx.dm.game.MessageService;
+import com.hgames.gdx.dm.panel.PermanentInventoryPanel;
+import com.hgames.gdx.dm.panel.itempanel.SpellCastingSolver;
 import com.hgames.gdx.dm.panel.textandchoices.YesNoPanel;
 import com.hgames.rhogue.game.IPlayerService;
 
@@ -368,14 +373,27 @@ public class GameInputProcessor implements InputProcessor {
 		if (!Character.isDigit(character))
 			return false;
 		final int nb = Character.getNumericValue(character);
+		if (game.extras.isInThrowMode())
+			return false;
+		final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
+		if (pip == null)
+			return false;
+		final ISpell spell = pip.getSpellBoundBy(nb);
+		if (spell == null)
+			return false;
+		if (!spell.isReady()) {
+			final MessageService ms = game.getMessageService();
+			final IMessages msgs = game.getMessages();
+			ms.write(msgs.youCannotCastThisSpellYet(spell.getSpellKind(), spell.getActualCooldown()));
+			return true;
+		}
 
-		assert game.getPlayerService().isPlayerTurn();
+		final IPlayerService<IAnimate> ps = game.getPlayerService();
+		/* By caller */
+		assert ps.isPlayerTurn();
+		final IAnimate player = ps.getPlayerWhoseTurnItIs();
 
-		/* Code must be consistent with PermanentInventoryPanel::drawSpells */
-		game.getPlayerService().getPlayerWhoseTurnItIs();
-
-		/* FIXME CH continue me */
-
+		game.toggleThrowMode(new SpellCastingSolver<>(game, player, spell, false));
 		return true;
 	}
 

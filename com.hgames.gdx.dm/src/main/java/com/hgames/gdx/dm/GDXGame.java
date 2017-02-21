@@ -37,6 +37,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.animations.IAnimationsPerformer;
+import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.grid.DrawOptions;
@@ -595,6 +596,15 @@ public final class GDXGame extends Game<Color> {
 		if (keysInterpretation == null)
 			keysInterpretation = new KeysInterpretation();
 		return keysInterpretation;
+	}
+
+	@Override
+	public char getSpellCastingShortcut(ISpell s) {
+		final PermanentInventoryPanel pip = getPermanentInventoryPanel();
+		if (pip == null)
+			return 'x';
+		final int i = pip.getSpellBinding(s);
+		return i < 0 ? 'x' : Integer.toString(i).charAt(0);
 	}
 
 	@Override

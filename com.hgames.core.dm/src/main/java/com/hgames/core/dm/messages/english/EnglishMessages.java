@@ -368,7 +368,11 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append(" to ", null);
 		switch (action) {
 		case CAST:
-			result.append("cast spells", null);
+			if (Character.isDigit(shortcut))
+				/* Dirty */
+				result.append("cast this spell", null);
+			else
+				result.append("cast spells", null);
 			break;
 		case DROP:
 			result.append("drop items", null);
@@ -422,7 +426,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public IColoredString<IColor> youCannotCastThisSpellBecauseYouJustCastedIt(SpellKind sk, int cooldown) {
+	public IColoredString<IColor> youCannotCastThisSpellYet(SpellKind sk, int cooldown) {
 		final IColoredString<IColor> result = IColoredString.Impl.create();
 		result.append("You cannot cannot this spell of ", null);
 		result.append(presentSpellKind(sk), sk.getIColor());

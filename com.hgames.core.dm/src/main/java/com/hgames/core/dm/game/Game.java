@@ -27,6 +27,7 @@ import com.hgames.core.dm.attack.ContactAttackSolver;
 import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.attack.IAttackSolver.Spatter;
 import com.hgames.core.dm.attack.IAttacker;
+import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.SwordSpecialAttackSolver;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.dungeonmercenary.DMLevelGenerator;
@@ -296,8 +297,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		case BUMP_BARREL: {
 			if (player && !dry) {
 				final boolean keyboardAvail = isKeyboardAvailable();
-				getMessageService().write(global.messages.youBumpIntoTheBarrel(
-				((BumpBarrelMoveResolution) imr).barrelKind, keyboardAvail));
+				getMessageService().write(global.messages
+						.youBumpIntoTheBarrel(((BumpBarrelMoveResolution) imr).barrelKind, keyboardAvail));
 			}
 			return TryMoveResult.NOT_CONSUMED;
 		}
@@ -369,7 +370,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final boolean push = pullOrPush ? cgmr.pullOrPush.get(0).equals(dest) : false;
 			final boolean pull = pullOrPush ? !push : false;
 			if (!dry && pullOrPush)
-				getMessageService().write(global.messages.youPullOrPushTheBarrels(pull ? true : false, cgmr.pullOrPush.size()));
+				getMessageService().write(
+						global.messages.youPullOrPushTheBarrels(pull ? true : false, cgmr.pullOrPush.size()));
 			if (!dry) {
 				if (!pullOrPush || pull) {
 					/* Do the move first */
@@ -790,7 +792,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final InventoryAddResult iar = inventory.add(item);
 			if (writePickup)
 				getMessageService().write(iar.equipped() ? global.messages.youEquip(item, iar.rightHand())
-				: global.messages.youPickup(item));
+						: global.messages.youPickup(item));
 			return true;
 		} else {
 			final boolean atMax = inventory.atMax(ik);
@@ -876,6 +878,9 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	public final ThrowMode getThrowMode() {
 		return throwMode;
 	}
+
+	/** @return 'x' if there's no binding */
+	public abstract char getSpellCastingShortcut(ISpell spell);
 
 	@Override
 	public boolean isBeingScheduled(Level<?> level) {

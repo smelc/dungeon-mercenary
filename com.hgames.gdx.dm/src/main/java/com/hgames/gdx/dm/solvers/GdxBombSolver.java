@@ -34,7 +34,7 @@ public final class GdxBombSolver<U> extends BombSolver<U> {
 	@Override
 	public void doThrow(Coord[] beam, Coord where) {
 		if (shouldSuggestPanelShortcut)
-			game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.THROW);
+			game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.THROW, item);
 		final Bomb clone = item.deepClone();
 		clone.activate(where, true);
 		removeFromInventory();
