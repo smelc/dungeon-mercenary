@@ -8,11 +8,11 @@ import java.util.Set;
 
 import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
-import com.hgames.core.dm.IGame;
 import com.hgames.core.dm.IRace.Intelligence;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.IAnimation;
+import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.gridelement.BarrelAboutToBlow;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;

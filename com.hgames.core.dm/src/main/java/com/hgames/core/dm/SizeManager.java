@@ -1,5 +1,7 @@
 package com.hgames.core.dm;
 
+import com.hgames.core.dm.game.IGame;
+
 import squidpony.SquidTags;
 import squidpony.squidmath.Coord;
 

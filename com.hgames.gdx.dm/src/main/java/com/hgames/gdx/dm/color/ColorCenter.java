@@ -3,8 +3,8 @@ package com.hgames.gdx.dm.color;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.IGame.ColorFilterKind;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.IGame.ColorFilterKind;
 import com.hgames.core.dm.grid.ILevelColors;
 
 import squidpony.IFilter;

@@ -15,7 +15,6 @@ import java.util.Set;
 
 import com.hgames.core.dm.Game;
 import com.hgames.core.dm.Global;
-import com.hgames.core.dm.IGame;
 import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Strings;
 import com.hgames.core.dm.Tags;
@@ -24,6 +23,7 @@ import com.hgames.core.dm.Game.UnbuildableLevel;
 import com.hgames.core.dm.Utils.Adjacency;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.color.IFGColorProvider;
+import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.grid.DrawOptions;
 import com.hgames.core.dm.grid.Grid;
 import com.hgames.core.dm.grid.Grids;

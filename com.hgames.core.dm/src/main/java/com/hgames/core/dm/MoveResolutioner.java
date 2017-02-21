@@ -717,7 +717,7 @@ public final class MoveResolutioner<T> {
 			 * One level away from the current level, so two levels away from
 			 * the next level.
 			 */
-			game.scheduler.strip(toUnschedule.getMonsters(), nextDepth);
+			game.getScheduler().strip(toUnschedule.getMonsters(), nextDepth);
 			/* Free some memory */
 			toUnschedule.tini();
 		}

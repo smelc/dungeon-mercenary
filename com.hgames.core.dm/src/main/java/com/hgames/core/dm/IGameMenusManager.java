@@ -1,5 +1,6 @@
 package com.hgames.core.dm;
 
+import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Forge;

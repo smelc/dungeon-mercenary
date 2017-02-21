@@ -1,6 +1,5 @@
 package com.hgames.core.dm.game;
 
-import com.hgames.core.dm.IGame;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.scheduling.Scheduler;
 import com.hgames.rhogue.game.IPlayerService;

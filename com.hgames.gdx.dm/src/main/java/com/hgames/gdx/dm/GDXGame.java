@@ -696,7 +696,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void setColorFilter(com.hgames.core.dm.IGame.ColorFilterKind cfk) {
+	public void setColorFilter(com.hgames.core.dm.game.IGame.ColorFilterKind cfk) {
 		final HColorCenter<Color> novel;
 		if (colorCenter.hasFilter(cfk))
 			/* Color center doesn't change */

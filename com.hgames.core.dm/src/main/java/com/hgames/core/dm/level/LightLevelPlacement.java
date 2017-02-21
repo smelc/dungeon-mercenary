@@ -5,8 +5,8 @@ import java.util.EnumSet;
 import java.util.Iterator;
 
 import com.hgames.core.dm.Global;
-import com.hgames.core.dm.IGame;
 import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;

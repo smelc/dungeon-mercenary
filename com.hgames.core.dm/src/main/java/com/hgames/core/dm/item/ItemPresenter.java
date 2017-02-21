@@ -2,10 +2,10 @@ package com.hgames.core.dm.item;
 
 import java.util.Iterator;
 
-import com.hgames.core.dm.IGame;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.lib.color.IColor;
