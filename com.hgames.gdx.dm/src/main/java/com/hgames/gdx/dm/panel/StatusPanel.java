@@ -31,6 +31,7 @@ import com.hgames.core.dm.animations.statuspanel.StatusPanelAnimation;
 import com.hgames.core.dm.color.BarrelColorProvider;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
+import com.hgames.core.dm.effect.ProtectionEffect;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.grid.ILevelColors;
 import com.hgames.core.dm.gridelement.Attributes;
@@ -53,6 +54,7 @@ import com.hgames.gdx.dm.input.MapInputListener;
 import com.hgames.lib.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.effect.IEffect;
 
 import squidpony.SquidTags;
 import squidpony.panel.IColoredString;
@@ -149,7 +151,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		if (cellsHeight == 1)
 			return;
 
-		final List<Attributes.EffectForUI> effects = player.getAttributes().toEffects();
+		final List<Attributes.TemporaryEffect> effects = player.getAttributes().toTemporaryEffects();
 		final int bound = effects.size();
 
 		for (int i = 0; i < bound && i + 1 < cellsHeight && 0 <= y; i++, y -= cellHeight)
@@ -330,14 +332,15 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * @param y
 	 *            In pixels
 	 */
-	private void putPlayerEffect(Batch batch, Attributes.EffectForUI next, float x, float y, float width) {
+	private void putPlayerEffect(Batch batch, Attributes.TemporaryEffect next, float x, float y,
+			float width) {
 		final IColor light = ImmutableIColor.setAlpha(next.tek.toColor(1), 255);
 		final IColor heavy = ImmutableIColor.blackify(light, 50);
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final Color fg = hcc.get(light);
 		final Color bg = hcc.get(heavy);
 		toDisplay.clear();
-		toDisplay.append(game.getGlobal().messages.presentTemporaryEffectKind(next.tek, false), null);
+		toDisplay.append(game.getGlobal().messages.presentEffectKind(next.tek, false), null);
 		putBar(batch, x, y, fg, bg, next.remaining, next.duration, toDisplay, width);
 	}
 
@@ -540,6 +543,27 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			}
 		}
 
+		final Attributes attrs = ae.getAttributes();
+		final IEffect<EffectKind> protection = attrs.getLastingEffect(EffectKind.PROTECTION);
+		if (protection != null && validProtection(protection)) {
+			/* Put protection on the right */
+			/* Valid cast by 'validProtection' */
+			final ProtectionEffect e = (ProtectionEffect) protection;
+			final int absorb = e.getAbsorb();
+			/* Valid by 'validProtection' */
+			assert 0 < absorb;
+			final float healthWidth = (width / (aefh + absorb)) * aefh;
+			assert healthWidth <= width;
+			final float protectionWidth = width - healthWidth;
+			assert protectionWidth <= width;
+			putBar(batch, x, y, fg, bg, aeh, aefh, toDisplay, healthWidth);
+			toDisplay.clear();
+			toDisplay.append(msgs.presentEffectKind(EffectKind.PROTECTION, false));
+			final Color pfg = hcc.get(EffectKind.PROTECTION.toColor(1));
+			putBar(batch, x + healthWidth, y, pfg, pfg, absorb, absorb, toDisplay, protectionWidth);
+			return;
+		}
+
 		/* The default */
 		putBar(batch, x, y, fg, bg, aeh, aefh, toDisplay, width);
 	}
@@ -571,7 +595,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				if (0 < level) {
 					if (!effects.isEmpty())
 						effects.append(" ", null);
-					effects.append(msgs.presentTemporaryEffectKind(tek, true), hcc.get(tek.toColor(level)));
+					effects.append(msgs.presentEffectKind(tek, true), hcc.get(tek.toColor(level)));
 				}
 			}
 		}
@@ -619,6 +643,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 *            The y-position.
 	 * @param fg
 	 * @param bg
+	 *            The background color. Only used if current < full;
 	 * @param current
 	 *            The value of the effect being considered, now.
 	 * @param full
@@ -635,7 +660,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		assert current <= full;
 
-		if (current != full) {
+		if (current < full) {
 			final float f = width / full;
 			final float fgEnd = f * current;
 			assert fgEnd <= width;
@@ -702,6 +727,16 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	private float getBarRectangleHeight() {
 		return game.getSizeManager().cellPixelsHeight;
+	}
+
+	private static boolean validProtection(IEffect<EffectKind> e) {
+		if (e instanceof ProtectionEffect) {
+			final ProtectionEffect pe = (ProtectionEffect) e;
+			return 0 < pe.getAbsorb();
+		} else {
+			Utils.logUnexpectedType(Tags.GAME, e, ProtectionEffect.class);
+			return false;
+		}
 	}
 
 	/**

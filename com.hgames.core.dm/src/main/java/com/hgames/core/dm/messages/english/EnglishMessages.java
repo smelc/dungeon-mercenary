@@ -2859,7 +2859,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String presentTemporaryEffectKind(EffectKind k, boolean pastPerfect) {
+	public String presentEffectKind(EffectKind k, boolean pastPerfect) {
 		switch (k) {
 		case BLOOD_LUST:
 			return "blood lust";

@@ -1530,7 +1530,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String presentTemporaryEffectKind(final EffectKind tek, boolean pastPerfect) {
+	public String presentEffectKind(final EffectKind tek, boolean pastPerfect) {
 		// TODO Handle pastPerfect (as well as case passed to super.)
 		switch (tek) {
 			case BLOOD_LUST:
@@ -1543,7 +1543,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case ON_FIRE:
 			case SPECIAL_ATTACK_COOLDOWN:
 			case SLOWNESS:
-				return super.presentTemporaryEffectKind(tek, pastPerfect);
+				return super.presentEffectKind(tek, pastPerfect);
 			case PARALYSIS:
 				return "Paralysierung";
 			case POISON:

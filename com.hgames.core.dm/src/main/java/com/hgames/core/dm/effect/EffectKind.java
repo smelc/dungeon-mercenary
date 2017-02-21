@@ -98,6 +98,10 @@ public enum EffectKind {
 	}
 
 	public boolean addingResetsDuration() {
+		return !stacks();
+	}
+
+	public boolean stacks() {
 		switch (this) {
 		case BLOOD_LUST:
 		case DASH_COOLDOWN:
@@ -105,17 +109,21 @@ public enum EffectKind {
 		case ON_FIRE:
 		case PARALYSIS:
 		case POISON:
+		case PROTECTION:
 		case SLOWNESS:
 		case SPECIAL_ATTACK_COOLDOWN:
-			return true;
+			return false;
 		case FURY:
 		case TELEPATHY:
-		case PROTECTION:
-			return false;
+			return true;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
 
+	/**
+	 * @param level
+	 *            {@code 0} denotes the absence of the effect.
+	 */
 	public /* @Nullable */ IColor toColor(int level) {
 		if (level == 0)
 			return null;
@@ -128,8 +136,7 @@ public enum EffectKind {
 			base = RunicKind.FORCE.getColor();
 			break;
 		case PROTECTION:
-			base = PROTECTION_COLOR;
-			break;
+			return PROTECTION_COLOR;
 		case FURY:
 			base = PotionKind.FURY.getIColor();
 			break;
@@ -157,8 +164,11 @@ public enum EffectKind {
 		if (base == null)
 			throw Utils.newUnmatchedISE(this);
 
-		final int opacity = Math.min(255, 50 + (level * 25));
-		return ImmutableIColor.setAlpha(base, opacity);
+		if (stacks()) {
+			final int opacity = Math.min(255, 50 + (level * 25));
+			return ImmutableIColor.setAlpha(base, opacity);
+		} else
+			return base;
 	}
 
 	/**

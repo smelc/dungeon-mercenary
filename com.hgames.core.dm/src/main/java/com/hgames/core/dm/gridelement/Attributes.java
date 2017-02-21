@@ -11,8 +11,8 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell;
-import com.hgames.core.dm.attack.SpellBook;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
+import com.hgames.core.dm.attack.SpellBook;
 import com.hgames.core.dm.effect.Effect;
 import com.hgames.core.dm.effect.EffectCategory;
 import com.hgames.core.dm.effect.EffectKind;
@@ -36,9 +36,6 @@ public final class Attributes implements Serializable {
 
 	/** Whether player is permanently telepathic */
 	public boolean telepathic = false;
-
-	/** Whether player is seeing a monochromoatic fashion */
-	public boolean monochromatic = false;
 
 	public/* @Nullable */EnumMap<EffectKind, IEffect<EffectKind>> effects;
 
@@ -93,28 +90,39 @@ public final class Attributes implements Serializable {
 	}
 
 	/**
-	 * @param tek
+	 * @param k
 	 * @param duration
 	 *            The duration to use, or something negative if
 	 *            {@link EffectKind#getDuration()} must be used.
 	 */
-	public void addTemporaryEffect(EffectKind tek, int duration) {
-		switch (tek.getCategory()) {
+	public void addTemporaryEffect(EffectKind k, int duration) {
+		switch (k.getCategory()) {
 		case LASTING:
-			Global.errLog(Tags.GAME, "Cannot add a lasting effect with addTemporaryEffect");
+			Global.errLog(Tags.GAME, "Cannot add a lasting effect via Attributes::addTemporaryEffect");
 			return;
 		case TEMPORARY:
-			break;
+			if (effects == null)
+				effects = new EnumMap<EffectKind, IEffect<EffectKind>>(EffectKind.class);
+			Effect te = (Effect) effects.get(k);
+			if (te == null) {
+				te = new Effect(k, duration);
+				effects.put(k, te);
+			} else
+				te.addNewEffect(duration);
+			return;
 		}
-		if (effects == null)
-			effects = new EnumMap<EffectKind, IEffect<EffectKind>>(
-					EffectKind.class);
-		Effect te = (Effect) effects.get(tek);
-		if (te == null) {
-			te = new Effect(tek, duration);
-			effects.put(tek, te);
-		} else
-			te.addNewEffect(duration);
+		throw Utils.newUnmatchedISE(k.getCategory());
+	}
+
+	public void addLastingEffect(EffectKind k) {
+		switch (k.getCategory()) {
+		case LASTING:
+			return;
+		case TEMPORARY:
+			Global.errLog(Tags.GAME, "Cannot add a temporary effect via Attributes::addLastingEffect");
+			return;
+		}
+		throw Utils.newUnmatchedISE(k.getCategory());
 	}
 
 	/**
@@ -123,13 +131,10 @@ public final class Attributes implements Serializable {
 	 */
 	public void addToProtectionEffect(int absorb) {
 		final EffectKind key = EffectKind.PROTECTION;
-		IEffect<?> inThere = effects.get(key);
+		IEffect<?> inThere = effects == null ? null : effects.get(key);
 		if (inThere != null) {
 			if (!(inThere instanceof ProtectionEffect)) {
-				Global.errLog(Tags.GAME,
-						"Seeing an instance of " + inThere.getClass().getSimpleName() + " associated to "
-								+ key + ", whereas " + ProtectionEffect.class.getSimpleName()
-								+ " is expected. Recovering.");
+				Utils.logUnexpectedType(Tags.GAME, inThere, ProtectionEffect.class);
 				/* Recover */
 				inThere = null;
 			}
@@ -153,6 +158,8 @@ public final class Attributes implements Serializable {
 			return;
 		}
 		final ProtectionEffect fresh = new ProtectionEffect(absorb);
+		if (effects == null)
+			effects = new EnumMap<EffectKind, IEffect<EffectKind>>(EffectKind.class);
 		effects.put(key, fresh);
 	}
 
@@ -173,14 +180,14 @@ public final class Attributes implements Serializable {
 			if (e == null)
 				return 0;
 			else {
-				switch (e.getKind().getCategory()) {
+				switch (tek.getCategory()) {
 				case LASTING:
 					return e.shouldBeRemoved() ? 0 : 1;
 				case TEMPORARY:
 					final Effect te = (Effect) e;
 					return te == null ? 0 : te.nbActive();
 				}
-				throw Utils.newUnmatchedISE(e.getKind().getCategory());
+				throw Utils.newUnmatchedISE(tek.getCategory());
 			}
 		}
 	}
@@ -269,27 +276,30 @@ public final class Attributes implements Serializable {
 		effects.remove(tek);
 	}
 
-	public final List<EffectForUI> toEffects() {
+	public final List<TemporaryEffect> toTemporaryEffects() {
 		if (effects == null)
 			return Collections.emptyList();
 		else {
-			List<EffectForUI> result = null;
-			for (IEffect<EffectKind> value : effects.values()) {
-				final EffectKind k = value.getKind();
+			List<TemporaryEffect> result = null;
+			for (EffectKind k : effects.keySet()) {
+				final IEffect<EffectKind> value = effects.get(k);
+				if (value == null)
+					/* Should not happen */
+					continue;
 				switch (k.getCategory()) {
 				case LASTING:
 					continue;
 				case TEMPORARY:
 					final Effect e = (Effect) value;
 					if (result == null)
-						result = new ArrayList<EffectForUI>();
+						result = new ArrayList<TemporaryEffect>();
 					for (Pair<Integer, Integer> pair : e.getInProgress())
-						result.add(new EffectForUI(k, pair.fst, pair.snd));
+						result.add(new TemporaryEffect(k, pair.fst, pair.snd));
 					continue;
 				}
 				throw Utils.newUnmatchedISE(k.getCategory());
 			}
-			return result == null ? Collections.<EffectForUI> emptyList() : result;
+			return result == null ? Collections.<TemporaryEffect> emptyList() : result;
 		}
 	}
 
@@ -301,12 +311,11 @@ public final class Attributes implements Serializable {
 		return spellBook;
 	}
 
-	private /* @Nullable */ Effect getTemporaryEffect(EffectKind tek) {
+	public /* @Nullable */ Effect getTemporaryEffect(EffectKind tek) {
 		switch (tek.getCategory()) {
 		case LASTING:
 			Global.errLog(Tags.GAME,
-					"Instances of " + Effect.class
-							+ " should not be retrieved via getTemporaryEffect("
+					"Instances of " + Effect.class + " should not be retrieved via getTemporaryEffect("
 							+ EffectKind.class.getSimpleName() + ")");
 			return null;
 		case TEMPORARY:
@@ -322,8 +331,8 @@ public final class Attributes implements Serializable {
 					} else {
 						Global.errLog(Tags.GAME,
 								"Seeing an instance of " + e.getClass().getSimpleName() + " attached to "
-										+ tek + ", whereas an instance of "
-										+ Effect.class.getSimpleName() + " is expected");
+										+ tek + ", whereas an instance of " + Effect.class.getSimpleName()
+										+ " is expected");
 						return null;
 					}
 				}
@@ -332,16 +341,24 @@ public final class Attributes implements Serializable {
 		throw Utils.newUnmatchedISE(tek.getCategory());
 	}
 
+	/*
+	 * This method works for temporary effects to, despite its name; hence this
+	 * code:
+	 */
+	public IEffect<EffectKind> getLastingEffect(EffectKind k) {
+		return effects == null ? null : effects.get(k);
+	}
+
 	/**
 	 * @author smelC
 	 */
-	public class EffectForUI {
+	public class TemporaryEffect {
 
 		public final EffectKind tek;
 		public final int remaining;
 		public final int duration;
 
-		public EffectForUI(EffectKind tek, int remaining, int duration) {
+		public TemporaryEffect(EffectKind tek, int remaining, int duration) {
 			this.tek = tek;
 			this.remaining = remaining;
 			assert remaining <= duration;

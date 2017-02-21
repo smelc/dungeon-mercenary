@@ -270,7 +270,7 @@ public class EnglishSpellsDescription {
 		final int nextAmount = SpellKind.getHealthAmount(effectiveLevel);
 		buf.addColoredText(String.valueOf(nextAmount), PROTECTION);
 		buf.addText(" hit point");
-		if (1 < amount)
+		if (1 < nextAmount)
 			buf.addText("s");
 		buf.addText(".");
 	}
@@ -423,23 +423,29 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
-		buf.addColoredText("protection", sk.getIColor());
-		buf.addText(" was first mastered by elvish mages and was later on learnt by human wizards.");
+		final IColor ic = sk.getIColor();
+		buf.addColoredText("protection", ic);
+		buf.addText(" was first mastered by elvish mages and was later on learnt by human priests.");
 		buf.addText(" When cast, the target gets ");
-		buf.addColoredText("protected", POSITIVE);
-		buf.addText(" during ");
-		final int duration = spell.getDuration();
-		buf.addColoredText(String.valueOf(duration), DURATION);
-		buf.addText(" turn");
-		if (1 < duration)
+		buf.addColoredText("surrounded by a shielding haze", POSITIVE);
+		buf.addText(" that will ");
+		buf.addColoredText("absorb", POSITIVE);
+		buf.addText(" ");
+		final int effectiveLevel = spell.getEffectiveLevel();
+		final int amount = SpellKind.getProtectionAmount(effectiveLevel);
+		buf.addColoredText(String.valueOf(amount), PROTECTION);
+		buf.addText(" damage");
+		if (1 < amount)
 			buf.addText("s");
-		buf.addText(". When protected once, damages suffered are ");
-		buf.addColoredText("reduced by 50%", POSITIVE);
-		buf.addText("; when protected twice, damages suffered are ");
-		buf.addColoredText("reduced by 33%", POSITIVE);
-		buf.addText("; etc.");
+		buf.addText(".");
 		buf.addEmptyLine();
-		describeDurationBoost(buf, spell);
+		buf.addText("Boosting this spell would increase damage absorption to ");
+		final int nextAmount = SpellKind.getProtectionAmount(effectiveLevel + 1);
+		buf.addColoredText(String.valueOf(nextAmount), PROTECTION);
+		buf.addText(" damage");
+		if (1 < nextAmount)
+			buf.addText("s");
+		buf.addText(".");
 	}
 
 	private void describeQuietus(ColoredStringList<IColor> buf, ISpell spell) {

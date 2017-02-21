@@ -97,7 +97,6 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			case DRAGON_BREATH:
 			case FIREBOLT:
 			case HEALTH:
-			case PROTECTION:
 			case RAISE_SKELETON:
 			case SLOWNESS:
 			case TELEPORTATION:
@@ -113,6 +112,9 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 				return 5 + 4;
 			case PARALYSIS:
 				return 10 + 4;
+			case PROTECTION:
+				/* Because it stacks, it's pretty powerful */
+				return 14 + 4;
 			case QUIETUS:
 				return 20 + 4;
 			}
@@ -205,7 +207,6 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			case BLOOD_LUST:
 			case PARALYSIS:
 			case POISON:
-			case PROTECTION:
 			case SLOWNESS:
 				return true;
 			case DRAGON_BREATH:
@@ -215,6 +216,7 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			case HEALTH:
 			case LIGHTNING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PROTECTION:
 			case QUIETUS:
 			case RAISE_SKELETON:
 			case TELEPORTATION:
@@ -230,7 +232,6 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			case BLOOD_LUST:
 			case PARALYSIS:
 			case POISON:
-			case PROTECTION:
 			case QUIETUS:
 			case RAISE_SKELETON:
 			case SLOWNESS:
@@ -242,10 +243,11 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			case LIGHTNING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
 			case UNDEAD_SLAYING:
-				/* Kind of for these last three */
-			case VAMPIRISM:
+				/* Kind of for these last four */
 			case FORCE:
 			case HEALTH:
+			case PROTECTION:
+			case VAMPIRISM:
 				return true;
 			}
 			throw Utils.newUnmatchedISE(this);
@@ -455,6 +457,10 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		public static int getProtectionAmount(int level) {
+			return Math.max(0, getFireboltOrSlayingDamage(true, level) - 3);
+		}
+
 		public static int getHealthAmount(int level) {
 			return getFireboltOrSlayingDamage(true, level);
 		}
@@ -464,7 +470,6 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			case BLOOD_LUST:
 			case FORCE:
 			case PARALYSIS:
-			case PROTECTION:
 			case QUIETUS:
 			case RAISE_SKELETON:
 			case SLOWNESS:
@@ -485,6 +490,8 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 				return getHealthAmount(level);
 			case POISON:
 				return getPoisonCumulativeDamage(level);
+			case PROTECTION:
+				return getProtectionAmount(level);
 			case VAMPIRISM:
 				return getVampirismAmount(level);
 			}

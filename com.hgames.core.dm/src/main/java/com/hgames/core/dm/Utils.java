@@ -145,6 +145,11 @@ public class Utils {
 				"I've generated " + trials + " levels but they were all wrong in some way, giving up");
 	}
 
+	public static void logUnexpectedType(String tag, Object o, Class<?> expected) {
+		Global.errLog(Tags.GAME, "Received an instance of " + o.getClass().getSimpleName()
+				+ ", whereas an instance of " + expected.getSimpleName() + " was expected");
+	}
+
 	public static <T> HashSet<T> toHashSet(Queue<T> q) {
 		final HashSet<T> result = new HashSet<T>(q.size());
 		while (!q.isEmpty())

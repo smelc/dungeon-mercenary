@@ -26,6 +26,7 @@ import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Chasm;
@@ -580,13 +581,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	/** @return Whether the spell was cast. */
 	protected boolean solveProtection() {
-		// new IColor.Impl(249, 176, 0)
 		final EffectKind tek = EffectKind.PROTECTION;
 		final IColor ic = tek.toColor(spellLevelToColorLevel());
-		final IAnimate chosen = genericSolveDefensiveSpell(ic, tek, attacker.getMonsterKind().getGroupKind());
+		final IAnimate chosen = genericSolveDefensiveSpell(ic, null,
+				attacker.getMonsterKind().getGroupKind());
 		if (chosen == null)
 			return attacker.isPlayer();
-
+		chosen.getAttributes()
+				.addToProtectionEffect(SpellKind.getProtectionAmount(spell.getEffectiveLevel()));
 		addInfo(global.messages.wavesHisHandAndAProtectiveHazeCoalesesAround(attacker, chosen), ic);
 		return true;
 	}
@@ -1020,8 +1022,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	}
 
 	/** @return Whether the spell was cast. */
-	protected boolean genericSolveOffensiveBeamRunicSpell(BeamSpellKind bsk, RunicKind rk,
-			EffectKind tek) {
+	protected boolean genericSolveOffensiveBeamRunicSpell(BeamSpellKind bsk, RunicKind rk, EffectKind tek) {
 		final IAnimate target = genericSolveOffensiveBeamSpell(bsk, rk.getColor(), tek, true);
 		if (target == null)
 			/* Because a player can cast a spell on a useless cell */
@@ -1082,8 +1083,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 *            The effect to put on the target, if non-{@code null}.
 	 * @return The friend on which the spell was cast, if any.
 	 */
-	protected/* @Nullable */IAnimate genericSolveDefensiveSpell(IColor color,
-			/* @Nullable */ EffectKind tek, /* @Nullable */ GroupKind gk) {
+	protected/* @Nullable */IAnimate genericSolveDefensiveSpell(IColor color, /* @Nullable */ EffectKind tek,
+			/* @Nullable */ GroupKind gk) {
 		final boolean player = attacker.isPlayer();
 		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek, gk);
 		if (targetCoord == null && !attacker.isPlayer())
@@ -1093,8 +1094,18 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		addAnimation(
 				IAnimation.Sequence.createNineSparks(level, targetCoord, color, global.detailRNG, 3, false));
 		final IAnimate walker = level.extras.getWalkerAt(targetCoord);
-		if (walker != null && tek != null)
-			walker.getAttributes().addTemporaryEffect(tek, spell.getDuration());
+		if (walker != null && tek != null) {
+			final Attributes attrs = walker.getAttributes();
+			switch (tek.getCategory()) {
+			case LASTING:
+				Global.errLog(Tags.COMBAT,
+						"Cannot add a lasting effect (" + tek + ") via genericSolveDefensiveSpell");
+				break;
+			case TEMPORARY:
+				attrs.addTemporaryEffect(tek, spell.getDuration());
+				break;
+			}
+		}
 		return walker;
 	}
 

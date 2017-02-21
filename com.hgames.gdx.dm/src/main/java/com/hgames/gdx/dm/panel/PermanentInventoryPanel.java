@@ -9,7 +9,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.BitmapFont.BitmapFontData;
-import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
@@ -23,7 +22,6 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
 import com.badlogic.gdx.utils.Pool.Poolable;
-import com.badlogic.gdx.utils.Pools;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Tags;
@@ -61,7 +59,6 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-@SuppressWarnings("unused")
 public class PermanentInventoryPanel extends Actor {
 
 	protected final GDXGame game;
@@ -250,7 +247,6 @@ public class PermanentInventoryPanel extends Actor {
 
 		if (showTitle && !dry) {
 			/* Display title */
-			final GlyphLayout glyph = Pools.obtain(GlyphLayout.class);
 			final String title = showTitleBinding(game.getGlobal().messages.inventory());
 			UIUtil.drawPossiblyElipsedText(batch, font, title, game.getColorCenter().getWhite(), Align.center,
 					pixelsWidth, getX(), getY() + pixelsHeight);

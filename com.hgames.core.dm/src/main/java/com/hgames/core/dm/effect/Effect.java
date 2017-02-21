@@ -63,7 +63,9 @@ public class Effect implements IEffect<EffectKind>, Serializable {
 	 */
 	public void addNewEffect(int duration) {
 		final int d = duration < 0 ? kind.getDuration() : duration;
-		if (kind.addingResetsDuration()) {
+		if (kind.stacks()) {
+			inProgress.add(Pair.of(d, d));
+		} else {
 			final int sz = inProgress.size();
 			if (sz == 0) {
 				inProgress.add(Pair.of(d, d));
@@ -79,8 +81,6 @@ public class Effect implements IEffect<EffectKind>, Serializable {
 				final int chosenDuration = Math.max(oldDuration, newDuration);
 				inProgress.add(Pair.of(chosenDuration, chosenDuration));
 			}
-		} else {
-			this.inProgress.add(Pair.of(d, d));
 		}
 	}
 
