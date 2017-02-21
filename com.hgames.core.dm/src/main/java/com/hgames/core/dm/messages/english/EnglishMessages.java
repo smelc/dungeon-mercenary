@@ -2859,8 +2859,8 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String presentEffectKind(TemporaryEffectKind tek, boolean pastPerfect) {
-		switch (tek) {
+	public String presentTemporaryEffectKind(TemporaryEffectKind k, boolean pastPerfect) {
+		switch (k) {
 		case BLOOD_LUST:
 			return "blood lust";
 		case DASH_COOLDOWN:
@@ -2884,7 +2884,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case TELEPATHY:
 			return pastPerfect ? "telepathic" : "telepathy";
 		}
-		throw Utils.newUnmatchedISE(tek);
+		throw Utils.newUnmatchedISE(k);
 	}
 
 	/* You may be searching for getSimpleNounPhrase(Item) */

@@ -837,7 +837,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String presentArmorActionKind(ArmorActionKind aak);
 
-	public String presentEffectKind(TemporaryEffectKind tek, boolean pastPerfect);
+	public String presentTemporaryEffectKind(TemporaryEffectKind k, boolean pastPerfect);
 
 	/**
 	 * Enum that makes sense for many languages.

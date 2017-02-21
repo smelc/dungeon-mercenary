@@ -11,6 +11,7 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
+import com.hgames.core.dm.effect.EffectCategory;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.lib.Pair;
@@ -23,7 +24,10 @@ import com.hgames.lib.color.ImmutableIColor;
  * 
  * @author smelC
  */
-public class TemporaryEffect implements Serializable {
+// FIXME Move me to 'effect' package
+public class TemporaryEffect implements
+		com.hgames.rhogue.effect.IEffect<com.hgames.core.dm.item.TemporaryEffect.TemporaryEffectKind>,
+		Serializable {
 
 	protected final TemporaryEffectKind kind;
 
@@ -112,6 +116,20 @@ public class TemporaryEffect implements Serializable {
 		return inProgress;
 	}
 
+	@Override
+	public boolean shouldBeRemoved() {
+		if (inProgress == null || inProgress.isEmpty())
+			return true;
+		final int sz = inProgress.size();
+		for (int i = 0; i < sz; i++) {
+			final Pair<Integer, Integer> pair = inProgress.get(i);
+			if (pair != null && 0 < pair.fst)
+				return false;
+		}
+		return true;
+	}
+
+	@Override
 	public TemporaryEffectKind getKind() {
 		return kind;
 	}
@@ -119,8 +137,28 @@ public class TemporaryEffect implements Serializable {
 	/**
 	 * @author smelC
 	 */
+	// FIXME Rename into EffectKind and move to 'effect' package
 	public static enum TemporaryEffectKind {
 		BLOOD_LUST, DASH_COOLDOWN, FURY, MONOCHROMATISM, ON_FIRE, PARALYSIS, PROTECTION, POISON, SPECIAL_ATTACK_COOLDOWN, SLOWNESS, TELEPATHY;
+
+		public EffectCategory getCategory() {
+			switch (this) {
+			case PROTECTION:
+				return EffectCategory.LASTING;
+			case BLOOD_LUST:
+			case DASH_COOLDOWN:
+			case FURY:
+			case MONOCHROMATISM:
+			case ON_FIRE:
+			case PARALYSIS:
+			case POISON:
+			case SLOWNESS:
+			case SPECIAL_ATTACK_COOLDOWN:
+			case TELEPATHY:
+				return EffectCategory.TEMPORARY;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 
 		public int getDuration() {
 			switch (this) {

@@ -1336,7 +1336,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	 */
 	void addTemporaryEffectKind(ColoredStringList<IColor> buf, TemporaryEffectKind tek,
 			/* @Nullable */ IColor color, boolean useRandomColor, boolean pastPerfect) {
-		buf.addColoredText(messages.presentEffectKind(tek, pastPerfect),
+		buf.addColoredText(messages.presentTemporaryEffectKind(tek, pastPerfect),
 				color != null ? color : (useRandomColor ? getNextDifferentColor() : null));
 	}
 

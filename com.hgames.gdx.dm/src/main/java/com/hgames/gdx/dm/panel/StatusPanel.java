@@ -338,7 +338,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final Color fg = hcc.get(light);
 		final Color bg = hcc.get(heavy);
 		toDisplay.clear();
-		toDisplay.append(game.getGlobal().messages.presentEffectKind(next.tek, false), null);
+		toDisplay.append(game.getGlobal().messages.presentTemporaryEffectKind(next.tek, false), null);
 		putBar(batch, x, y, fg, bg, next.remaining, next.duration, toDisplay, width);
 	}
 
@@ -572,7 +572,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				if (0 < level) {
 					if (!effects.isEmpty())
 						effects.append(" ", null);
-					effects.append(msgs.presentEffectKind(tek, true), hcc.get(tek.toColor(level)));
+					effects.append(msgs.presentTemporaryEffectKind(tek, true), hcc.get(tek.toColor(level)));
 				}
 			}
 		}

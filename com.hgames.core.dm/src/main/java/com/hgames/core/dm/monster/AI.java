@@ -297,7 +297,7 @@ public class AI implements Serializable {
 
 	@Override
 	public String toString() {
-		final StringBuilder buf = new StringBuilder("ai: " + state.toString().toLowerCase());
+		final StringBuilder buf = new StringBuilder(state.toString().toLowerCase());
 		switch (state) {
 		case GUARDING:
 			final Coord guarded = getGuarded();
