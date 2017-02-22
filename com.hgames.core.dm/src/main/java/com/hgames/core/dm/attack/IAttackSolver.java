@@ -11,6 +11,9 @@ import com.hgames.core.dm.IRace.Intelligence;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.IAnimation;
+import com.hgames.core.dm.attack.IAttacker.AttackerKind;
+import com.hgames.core.dm.effect.EffectKind;
+import com.hgames.core.dm.effect.ProtectionEffect;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.gridelement.Attributes;
@@ -25,7 +28,6 @@ import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.monster.AI;
-import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.scheduling.BombOrBarrelEvent;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.color.IColor;
@@ -194,17 +196,12 @@ public interface IAttackSolver {
 		 * 
 		 * @return The damage dealt.
 		 */
-		public int doDamages(IAttacker attacker, IAnimate wounded, int damage, boolean quietus) {
+		public int doDamages(IAttacker attacker, IAnimate wounded, int damage_, boolean quietus) {
 			if (wounded.isDead())
 				/* Nothing to do */
 				return 0;
-			final int afterProtectionDamage;
-			if (quietus)
-				afterProtectionDamage = damage;
-			else {
-				final Attributes attrs = wounded.getAttributes();
-			}
-
+			final int afterProtectionDamage = handleProtection(wounded, damage_, quietus);
+			final int damage = afterProtectionDamage;
 			final int finalDamage;
 			{
 				final int woundedFury = IAnimate.Util.getFuryLevel(wounded);
@@ -222,16 +219,17 @@ public interface IAttackSolver {
 				}
 			}
 			if (Global.DEBUG) {
-				if (wounded.isPlayer()) {
-					final MKind mkind = attacker instanceof IAnimate ? ((IAnimate) attacker).getMonsterKind()
-							: null;
-					Global.infoLog(Tags.GAME,
-							"The " + (mkind == null ? attacker : mkind) + " attacks you, dealing " + damage
-									+ " damage "
-									+ (finalDamage == damage ? "" : "(reduced to " + finalDamage + ")"));
-				} else
-					Global.infoLog(Tags.GAME, "You deal " + damage + " damage" + (damage == 1 ? "" : "s")
-							+ (finalDamage == damage ? "" : " (reduced to " + finalDamage + ")"));
+				final String dealer = attacker.getAttackerKind() == AttackerKind.ANIMATE_ELEMENT
+						? ((IAnimate) attacker).getMonsterKind().toString() : attacker.toString();
+				final StringBuilder desc = new StringBuilder();
+				desc.append(dealer + " deals " + damage_ + (damage_ == 1 ? "" : "s"));
+				if (afterProtectionDamage < damage_)
+					desc.append(" (protection: -" + (damage_ - afterProtectionDamage) + ")");
+				if (finalDamage < damage)
+					desc.append(" (fury/armor: -" + (damage - finalDamage) + ")");
+				if (finalDamage < damage_)
+					desc.append(", finally: " + finalDamage);
+				Global.infoLog(Tags.COMBAT, desc.toString());
 			}
 			final int before = wounded.getHealth();
 			final int after = before - finalDamage;
@@ -288,6 +286,37 @@ public interface IAttackSolver {
 				}
 			}
 			return finalDamage;
+		}
+
+		/** @return The resulting damage */
+		private int handleProtection(IAnimate wounded, int damage, boolean quietus) {
+			if (damage == 0)
+				return damage;
+			if (quietus)
+				/* Protection doesn't protect from quietus */
+				return damage;
+			final Attributes attrs = wounded.getAttributes();
+			final ProtectionEffect pe = attrs.getProtectionEffect();
+			final int canAbsorb = pe == null ? 0 : pe.getAbsorb();
+			if (canAbsorb <= 0) {
+				/* Cleanup */
+				attrs.removeEffect(EffectKind.PROTECTION);
+				/* No change */
+				return damage;
+			} else {
+				final int absorb = Math.min(damage, canAbsorb);
+				assert 0 < absorb;
+				final boolean vanishes = absorb == canAbsorb;
+				if (vanishes) {
+					attrs.removeEffect(EffectKind.PROTECTION);
+				} else {
+					/* Consume some of the effect */
+					pe.addToAbsorb(-absorb);
+					assert 0 < pe.getAbsorb();
+				}
+				game.getMessageService().write(global.messages.protectionProtects(wounded, absorb, vanishes));
+				return damage - absorb;
+			}
 		}
 
 		@Override

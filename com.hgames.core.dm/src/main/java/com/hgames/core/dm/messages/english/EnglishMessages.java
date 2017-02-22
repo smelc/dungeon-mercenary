@@ -2573,6 +2573,25 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String protectionProtects(IAnimate wounded, int absorbed, boolean vanishes) {
+		final StringBuilder result = new StringBuilder();
+		if (wounded.isPlayer())
+			result.append("Your ");
+		else {
+			result.append("The ");
+			final String mk = presentMonsterKind(wounded.getMonsterKind());
+			result.append(mk);
+			result.append(mk.endsWith("s") ? "'" : "'s");
+			result.append(" ");
+		}
+		result.append("protective haze absorbs some damages");
+		if (vanishes)
+			result.append(" and vanishes");
+		result.append(".");
+		return result.toString();
+	}
+
+	@Override
 	public String theNinjaUnravelsHisHidingCloak(IAnimate ae) {
 		return "The " + presentMonsterKind(ae.getMonsterKind()) + " unravels his hiding cloak!";
 	}

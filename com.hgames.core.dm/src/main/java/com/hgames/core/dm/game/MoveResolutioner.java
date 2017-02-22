@@ -120,7 +120,8 @@ public final class MoveResolutioner<T> {
 				final Coord end = animate.toCoord();
 				if (added) {
 					Global.infoLog(Tags.GAME, "Added " + animate + " to level " + targetDepth);
-					animate.setHealth(animate.getHealth() - FALL_DAMAGES);
+					/* true: protection protects from fall damages */
+					animate.dealDamage(FALL_DAMAGES, true);
 					final boolean dies = animate.isDead();
 					if (dies)
 						levelAtDepth.remove(animate, true, null, false);
@@ -365,7 +366,8 @@ public final class MoveResolutioner<T> {
 						/* Should not happen, coz checked in changeLevel0 */
 						throw new IllegalStateException("Cannot place player: " + element + " in new level.");
 					if (crash)
-						element.setHealth(element.getHealth() - FALL_DAMAGES);
+						/* true: protection protects from fall damages */
+						element.dealDamage(FALL_DAMAGES, true);
 					final IMessages msgs = game.global.messages;
 					game.getMessageService().write(
 							msgs.depth(novel.depth, game.extras.getScore(), crash, element.isDead()),

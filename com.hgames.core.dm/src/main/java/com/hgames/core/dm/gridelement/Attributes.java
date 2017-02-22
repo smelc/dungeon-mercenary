@@ -218,6 +218,20 @@ public final class Attributes implements Serializable {
 		}
 	}
 
+	public /* @Nullable */ ProtectionEffect getProtectionEffect() {
+		if (effects == null)
+			return null;
+		final IEffect effect = effects.get(EffectKind.PROTECTION);
+		if (effect == null)
+			return null;
+		if (!(effect instanceof ProtectionEffect)) {
+			Utils.logUnexpectedType(Tags.GAME, effect, ProtectionEffect.class);
+			return null;
+		}
+
+		return (ProtectionEffect) effect;
+	}
+
 	public boolean hasBloodLust() {
 		return 0 < getLevel(EffectKind.BLOOD_LUST);
 	}

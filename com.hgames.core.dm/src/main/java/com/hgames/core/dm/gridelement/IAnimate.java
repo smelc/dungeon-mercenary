@@ -12,6 +12,7 @@ import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.effect.EffectKind;
+import com.hgames.core.dm.effect.ProtectionEffect;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.core.dm.group.IGroup;
@@ -66,6 +67,12 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	public int getHealth();
 
 	/**
+	 * @return The sum of this animate's health and the amount that its
+	 *         protection aura can absorb, if any.
+	 */
+	public int getHealthAndProtection();
+
+	/**
 	 * @return The maximum health that {@code this} can have.
 	 */
 	public int getFullHealth();
@@ -106,12 +113,23 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	public void setFullHealth(int fh);
 
 	/**
+	 * Prefer using {@link #dealDamage(int, boolean)}.
+	 * 
 	 * @param h
 	 *            The new health
 	 */
-	// FIXME CH Replace by calls to IAttackerSolver.Skeleton.dealDamages
-	// FIXME CH Or by Game#solveKill or ISolver.Skeleton#addKill
 	public void setHealth(int h);
+
+	/**
+	 * Prefer using
+	 * {@link com.hgames.core.dm.attack.IAttackSolver.Skeleton#doDamages(IAttacker, IAnimate, int, boolean)}
+	 * . This method does not log the effect of protection (which is intended,
+	 * just note it).
+	 * 
+	 * @param amount
+	 * @param useProtectionIfAny
+	 */
+	public void dealDamage(int amount, boolean useProtectionIfAny);
 
 	/**
 	 * @param group
@@ -168,8 +186,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 				return null;
 			else {
 				final Attributes attrs = ae.getAttributes();
-				final IColor paralysisLight = EffectKind.PARALYSIS
-						.toColor(attrs.getParalysisLevel());
+				final IColor paralysisLight = EffectKind.PARALYSIS.toColor(attrs.getParalysisLevel());
 				final IColor poisonLight = EffectKind.POISON.toColor(attrs.getPoisoningLevel());
 				return ImmutableIColor.mean(paralysisLight, poisonLight);
 			}
@@ -187,7 +204,12 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 				final int damages = attrs.getPoisoningDuration();
 				final boolean wounded;
 				if (0 < damages) {
-					ae.setHealth(ae.getHealth() - damages);
+					/*
+					 * true: protection protects against poisoning. Why ?
+					 * Because it's good for the gameplay (it'll save your life
+					 * if you think about it).
+					 */
+					ae.dealDamage(damages, true);
 					wounded = true;
 				} else
 					wounded = false;
@@ -374,6 +396,13 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		}
 
 		@Override
+		public int getHealthAndProtection() {
+			final ProtectionEffect pe = attrs.getProtectionEffect();
+			// Math.max is a defense
+			return getHealth() + (pe == null ? 0 : Math.max(0, pe.getAbsorb()));
+		}
+
+		@Override
 		public int getFullHealth() {
 			return fullHealth;
 		}
@@ -426,6 +455,24 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 				Global.errLog(Tags.GAME, "Trying to set " + this + "'s health to " + h
 						+ ", but its full health is " + fullHealth + ", hence clamping it.");
 				this.health = fullHealth;
+			}
+		}
+
+		@Override
+		public void dealDamage(int amount, boolean useProtectionIfAny) {
+			if (amount < 0)
+				Global.errLog(Tags.COMBAT,
+						"Dealing a negative amount of damages: " + amount + ". Weird, but doing it.");
+			final ProtectionEffect pe = useProtectionIfAny ? attrs.getProtectionEffect() : null;
+			if (pe == null)
+				this.health -= amount;
+			else {
+				final int absorb = pe.getAbsorb();
+				final int reduction = Math.min(amount, absorb);
+				pe.addToAbsorb(-reduction);
+				if (pe.shouldBeRemoved())
+					attrs.removeEffect(EffectKind.PROTECTION);
+				this.health -= (amount - reduction);
 			}
 		}
 

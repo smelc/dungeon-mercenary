@@ -697,6 +697,16 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String wavesHisHandAndAProtectiveHazeCoalesesAround(IAnimate caster, IAnimate target);
 
+	/**
+	 * @param wounded
+	 *            The animate whose protection haze is being hit.
+	 * @param absorbed
+	 *            The amount of damage absorbed
+	 * @param vanishes
+	 *            Whether {@code absorbed} brings protection to 0.
+	 */
+	public String protectionProtects(IAnimate wounded, int absorbed, boolean vanishes);
+
 	public String theNinjaUnravelsHisHidingCloak(IAnimate ninja);
 
 	public String inventoryIsFull();

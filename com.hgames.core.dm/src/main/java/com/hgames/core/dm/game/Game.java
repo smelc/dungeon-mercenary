@@ -415,7 +415,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		case DIVE_INTO_DEPTHS_QUESTION: {
 			if (player && !dry) {
 				final IGameMenusManager menusManager = getMenusManager();
-				if (element.getHealth() <= MoveResolutioner.FALL_DAMAGES)
+				if (element.getHealthAndProtection() <= MoveResolutioner.FALL_DAMAGES)
 					menusManager.openYouCannotDiveIntoDepthsNotification();
 				else
 					menusManager.openDiveIntoDepthsQuestion(element, d);

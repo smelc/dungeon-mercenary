@@ -896,7 +896,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			if (maxSuckedOut < actuallySuckedOut)
 				actuallySuckedOut = maxSuckedOut;
 			assert actuallySuckedOut <= target.getHealth();
-			target.setHealth(target.getHealth() - actuallySuckedOut);
+			/* false: Protection doesn't protect against vampirism */
+			target.dealDamage(actuallySuckedOut, false);
 			if (target.isDead())
 				addKill(target);
 			final int ah = attacker.getHealth();

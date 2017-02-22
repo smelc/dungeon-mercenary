@@ -146,7 +146,7 @@ public class Utils {
 	}
 
 	public static void logUnexpectedType(String tag, Object o, Class<?> expected) {
-		Global.errLog(Tags.GAME, "Received an instance of " + o.getClass().getSimpleName()
+		Global.errLog(tag, "Received an instance of " + o.getClass().getSimpleName()
 				+ ", whereas an instance of " + expected.getSimpleName() + " was expected");
 	}
 

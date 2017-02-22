@@ -96,7 +96,6 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			case BLOOD_LUST:
 			case DRAGON_BREATH:
 			case FIREBOLT:
-			case HEALTH:
 			case RAISE_SKELETON:
 			case SLOWNESS:
 			case TELEPORTATION:
@@ -112,8 +111,10 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 				return 5 + 4;
 			case PARALYSIS:
 				return 10 + 4;
+			case HEALTH:
+				/* Because waiting would make health too strong */
 			case PROTECTION:
-				/* Because it stacks, it's pretty powerful */
+				/* Because protection stacks, it's pretty powerful */
 				return 14 + 4;
 			case QUIETUS:
 				return 20 + 4;
