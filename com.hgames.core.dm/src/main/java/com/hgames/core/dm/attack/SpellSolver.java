@@ -205,7 +205,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 */
 	protected boolean solveBloodLust() {
 		final IAnimate chosen = genericSolveDefensiveSpell(new ImmutableIColor(255, 0, 0),
-				EffectKind.BLOOD_LUST, attacker.getMonsterKind().getGroupKind());
+				EffectKind.BLOOD_LUST, attacker.getMonsterKind().getGroupKind(), true);
 		if (chosen == null)
 			return attacker.isPlayer();
 
@@ -370,7 +370,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	protected boolean solveHealth() {
 		final IColor icolor = PotionKind.HEALTH.getIColor();
 		final IAnimate target = genericSolveDefensiveSpell(icolor, null,
-				attacker.getMonsterKind().getGroupKind());
+				attacker.getMonsterKind().getGroupKind(), true);
 		if (target == null)
 			return attacker.isPlayer();
 		final int currentHealth = target.getHealth();
@@ -583,13 +583,18 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	protected boolean solveProtection() {
 		final EffectKind tek = EffectKind.PROTECTION;
 		final IColor ic = tek.toColor(spellLevelToColorLevel());
-		final IAnimate chosen = genericSolveDefensiveSpell(ic, null,
-				attacker.getMonsterKind().getGroupKind());
+		final IAnimate chosen = genericSolveDefensiveSpell(ic, null, attacker.getMonsterKind().getGroupKind(),
+				false);
 		if (chosen == null)
 			return attacker.isPlayer();
-		chosen.getAttributes()
-				.addToProtectionEffect(SpellKind.getProtectionAmount(spell.getEffectiveLevel()));
-		addInfo(global.messages.wavesHisHandAndAProtectiveHazeCoalesesAround(attacker, chosen), ic);
+		if (MonsterSpellTargetChooser.protectionWouldBeUseless(chosen))
+			addInfo(global.messages.wavesHisHandButProtectionFails(attacker, chosen));
+		else {
+			chosen.getAttributes()
+					.addToProtectionEffect(SpellKind.getProtectionAmount(spell.getEffectiveLevel()));
+			addInfo(global.messages.wavesHisHandAndAProtectiveHazeCoalesesAround(attacker, chosen), ic);
+			addNineSparksAnimation(level, chosen.toCoord(), ic);
+		}
 		return true;
 	}
 
@@ -1085,15 +1090,15 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 * @return The friend on which the spell was cast, if any.
 	 */
 	protected/* @Nullable */IAnimate genericSolveDefensiveSpell(IColor color, /* @Nullable */ EffectKind tek,
-			/* @Nullable */ GroupKind gk) {
+			/* @Nullable */ GroupKind gk, boolean addAnim) {
 		final boolean player = attacker.isPlayer();
 		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek, gk);
 		if (targetCoord == null && !attacker.isPlayer())
 			return null;
-		/* Record an animation */
 		final Level<?> level = attacker.getLevel();
-		addAnimation(
-				IAnimation.Sequence.createNineSparks(level, targetCoord, color, global.detailRNG, 3, false));
+		if (addAnim)
+			/* Record an animation */
+			addNineSparksAnimation(level, targetCoord, color);
 		final IAnimate walker = level.extras.getWalkerAt(targetCoord);
 		if (walker != null && tek != null) {
 			final Attributes attrs = walker.getAttributes();
@@ -1218,6 +1223,12 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				return true;
 		}
 		return false;
+	}
+
+	private void addNineSparksAnimation(Level<?> level, Coord coord, IColor color) {
+		if (level != null)
+			addAnimation(
+					IAnimation.Sequence.createNineSparks(level, coord, color, global.detailRNG, 3, false));
 	}
 
 	private void addTintOrBeamAnimation(Coord start, IColor color, Coord end) {

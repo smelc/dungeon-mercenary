@@ -2573,6 +2573,19 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String wavesHisHandButProtectionFails(IAnimate caster, IAnimate target) {
+		final StringBuilder result = wavesHisHands(caster, false);
+		result.append(", but nothing happens as the air around ");
+		if (target.isPlayer())
+			result.append("you");
+		else {
+			result.append(toComplementPronoun(getGender(target.getMonsterKind())));
+		}
+		result.append(" is saturated with protection magic already.");
+		return result.toString();
+	}
+
+	@Override
 	public String protectionProtects(IAnimate wounded, int absorbed, boolean vanishes) {
 		final StringBuilder result = new StringBuilder();
 		if (wounded.isPlayer())

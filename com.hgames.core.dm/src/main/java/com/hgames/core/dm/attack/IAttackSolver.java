@@ -222,7 +222,7 @@ public interface IAttackSolver {
 				final String dealer = attacker.getAttackerKind() == AttackerKind.ANIMATE_ELEMENT
 						? ((IAnimate) attacker).getMonsterKind().toString() : attacker.toString();
 				final StringBuilder desc = new StringBuilder();
-				desc.append(dealer + " deals " + damage_ + (damage_ == 1 ? "" : "s"));
+				desc.append(dealer + " deals " + damage_ + " damage" + (damage_ == 1 ? "" : "s"));
 				if (afterProtectionDamage < damage_)
 					desc.append(" (protection: -" + (damage_ - afterProtectionDamage) + ")");
 				if (finalDamage < damage)

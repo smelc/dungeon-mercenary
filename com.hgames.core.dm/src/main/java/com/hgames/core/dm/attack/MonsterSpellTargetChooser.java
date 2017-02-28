@@ -8,8 +8,10 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.effect.EffectKind;
+import com.hgames.core.dm.effect.ProtectionEffect;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.grid.Grid;
+import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.group.IGroup.GroupKind;
@@ -141,8 +143,11 @@ public final class MonsterSpellTargetChooser {
 						/* Useless */
 						continue;
 					break;
-				case BLOOD_LUST:
 				case PROTECTION:
+					if (protectionWouldBeUseless(walker))
+						continue;
+					break;
+				case BLOOD_LUST:
 					/* No filter */
 					break;
 				}
@@ -295,4 +300,9 @@ public final class MonsterSpellTargetChooser {
 			return true;
 	}
 
+	static boolean protectionWouldBeUseless(IAnimate animate) {
+		final Attributes attrs = animate.getAttributes();
+		final ProtectionEffect pe = attrs.getProtectionEffect();
+		return pe != null && ((animate.getFullHealth() / 2) < pe.getAbsorb());
+	}
 }

@@ -697,6 +697,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String wavesHisHandAndAProtectiveHazeCoalesesAround(IAnimate caster, IAnimate target);
 
+	public String wavesHisHandButProtectionFails(IAnimate caster, IAnimate target);
+
 	/**
 	 * @param wounded
 	 *            The animate whose protection haze is being hit.

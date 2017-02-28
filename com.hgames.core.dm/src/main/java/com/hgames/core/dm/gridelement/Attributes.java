@@ -228,7 +228,6 @@ public final class Attributes implements Serializable {
 			Utils.logUnexpectedType(Tags.GAME, effect, ProtectionEffect.class);
 			return null;
 		}
-
 		return (ProtectionEffect) effect;
 	}
 

@@ -497,18 +497,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final Color bg = healths.fst;
 		final Color fg = healths.snd;
 
-		toDisplay.clear();
-		toDisplay.append(ae.getSymbol(), hcc.getFGColor(ae));
-		final Color white = hcc.getWhite();
-		toDisplay.append(':', white);
-
-		final IMessages msgs = game.getGlobal().messages;
-		if (ae.isPlayer())
-			toDisplay.append(msgs.health(), white);
-		else
-			toDisplay.append(msgs.presentMonsterKind(ae.getMonsterKind()), white);
-		addEffects(ae);
-
 		final int aeh = Math.max(0, ae.getHealth());
 		final int aefh = Math.max(0, ae.getFullHealth());
 
@@ -545,7 +533,23 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		final float protectionWidth = drawProtection(batch, ae, x, y, width, aefh);
 		assert protectionWidth <= width;
+		prepareDisplayOfAnimateText(ae);
 		putBar(batch, x, y, fg, bg, aeh, aefh, toDisplay, width - protectionWidth);
+	}
+
+	private void prepareDisplayOfAnimateText(IAnimate ae) {
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		toDisplay.clear();
+		toDisplay.append(ae.getSymbol(), hcc.getFGColor(ae));
+		final Color white = hcc.getWhite();
+		toDisplay.append(':', white);
+
+		final IMessages msgs = game.getGlobal().messages;
+		if (ae.isPlayer())
+			toDisplay.append(msgs.health(), white);
+		else
+			toDisplay.append(msgs.presentMonsterKind(ae.getMonsterKind()), white);
+		addEffects(ae);
 	}
 
 	/**
@@ -638,6 +642,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			drawRectangle(batch, healthOrLife ? bg : game.getColorCenter().get(PotionKind.LIFE.getIColor()),
 					x + leftWidth, y, width - leftWidth, barRectangleHeight);
 		}
+		prepareDisplayOfAnimateText(ae);
 		drawText(batch, x, y, width, toDisplay, Align.center);
 	}
 
