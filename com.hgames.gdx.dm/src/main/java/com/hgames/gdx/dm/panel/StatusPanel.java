@@ -522,7 +522,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				if (hpa.healthBefore <= aefh && hpa.healthAfter <= aefh && hpa.healthBefore < hpa.healthAfter
 						&& 0 <= percent && percent <= 1 && 0 < hpa.healthAfter) {
 					/* Sounds good */
-					animateHealthOrLifePotion(batch, x, y, width, fg, bg, percent, hpa.healthBefore,
+					animateHealthOrLifePotion(batch, ae, x, y, width, fg, bg, percent, hpa.healthBefore,
 							hpa.healthAfter, true);
 					return;
 				} else
@@ -533,7 +533,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				final LifePotionAnimation lpa = (LifePotionAnimation) anim.animation;
 				if (lpa.fullHealthBefore < lpa.fullHealthAfter) {
 					/* Sounds good */
-					animateHealthOrLifePotion(batch, x, y, width, fg, bg, percent, lpa.fullHealthBefore,
+					animateHealthOrLifePotion(batch, ae, x, y, width, fg, bg, percent, lpa.fullHealthBefore,
 							lpa.fullHealthAfter, false);
 					return;
 				} else
@@ -543,29 +543,37 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			}
 		}
 
+		final float protectionWidth = drawProtection(batch, ae, x, y, width, aefh);
+		assert protectionWidth <= width;
+		putBar(batch, x, y, fg, bg, aeh, aefh, toDisplay, width - protectionWidth);
+	}
+
+	/**
+	 * @param ae
+	 * @return The width consumed by protection.
+	 */
+	private float drawProtection(Batch batch, IAnimate ae, float x, float y, float width, int aefh) {
 		final Attributes attrs = ae.getAttributes();
 		final IEffect protection = attrs.getLastingEffect(EffectKind.PROTECTION);
-		if (protection != null && validProtection(protection)) {
-			/* Put protection on the right */
-			/* Valid cast by 'validProtection' */
-			final ProtectionEffect e = (ProtectionEffect) protection;
-			final int absorb = e.getAbsorb();
-			/* Valid by 'validProtection' */
-			assert 0 < absorb;
-			final float healthWidth = (width / (aefh + absorb)) * aefh;
-			assert healthWidth <= width;
-			final float protectionWidth = width - healthWidth;
-			assert protectionWidth <= width;
-			putBar(batch, x, y, fg, bg, aeh, aefh, toDisplay, healthWidth);
-			toDisplay.clear();
-			toDisplay.append(msgs.presentEffectKind(EffectKind.PROTECTION, false));
-			final Color pfg = hcc.get(EffectKind.PROTECTION.toColor(1));
-			putBar(batch, x + healthWidth, y, pfg, pfg, absorb, absorb, toDisplay, protectionWidth);
-			return;
-		}
-
-		/* The default */
-		putBar(batch, x, y, fg, bg, aeh, aefh, toDisplay, width);
+		if (protection == null || !validProtection(protection))
+			return 0.0f;
+		/* Put protection on the right */
+		/* Valid cast by 'validProtection' */
+		final ProtectionEffect e = (ProtectionEffect) protection;
+		final int absorb = e.getAbsorb();
+		/* Valid by 'validProtection' */
+		assert 0 < absorb;
+		final float untouchedWidth = (width / (aefh + absorb)) * aefh;
+		assert untouchedWidth <= width;
+		final float protectionWidth = width - untouchedWidth;
+		assert protectionWidth <= width;
+		toDisplay.clear();
+		final IMessages msgs = game.getMessages();
+		toDisplay.append(msgs.presentEffectKind(EffectKind.PROTECTION, false));
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		final Color pfg = hcc.get(EffectKind.PROTECTION.toColor(1));
+		putBar(batch, x + untouchedWidth, y, pfg, pfg, absorb, absorb, toDisplay, protectionWidth);
+		return protectionWidth;
 	}
 
 	private void addEffects(IAnimate ae) {
@@ -607,8 +615,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 	}
 
-	private void animateHealthOrLifePotion(Batch batch, float x, float y, float width, Color fg, Color bg,
-			float percent, int lowHP, int highHP, boolean healthOrLife) {
+	private void animateHealthOrLifePotion(Batch batch, IAnimate ae, float x, float y, float width_, Color fg,
+			Color bg, float percent, int lowHP, int highHP, boolean healthOrLife) {
+		final float protectionWidth = drawProtection(batch, ae, x, y, width_, highHP);
+		assert protectionWidth <= width_;
+		final float width = width_ - protectionWidth;
+
 		final float diff = highHP - lowHP;
 		assert 0 <= diff;
 		// This is the limit between the left and the right part

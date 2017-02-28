@@ -43,7 +43,7 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 			result = "Elements Conjuror";
 			break;
 		case FILTH_ASSASSIN:
-			result = "Filth Assasin";
+			result = "Filth Assassin";
 			break;
 		case FILTH_MAGE:
 			result = "Filth Mage";
