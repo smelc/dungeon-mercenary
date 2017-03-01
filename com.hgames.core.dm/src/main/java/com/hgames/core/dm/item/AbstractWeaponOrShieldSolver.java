@@ -6,10 +6,10 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 
 /**
- * What happens when an action is done with a {@link IWeapon} or {@link Shield}
+ * What happens when an action is done with a {@link Weapon} or {@link Shield}
  * from the inventory.
  * 
  * @author smelC

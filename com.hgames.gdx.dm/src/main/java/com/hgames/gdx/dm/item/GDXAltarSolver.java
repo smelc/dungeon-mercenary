@@ -21,7 +21,7 @@ import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.StuffSolver;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
@@ -299,18 +299,18 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 	/**
 	 * @author smelC
 	 */
-	protected final static class WarSolver extends AbstractSolver<IWeapon> {
+	protected final static class WarSolver extends AbstractSolver<Weapon> {
 
 		protected WarSolver(GDXGame gdxGame, Altar altar, IAnimate ae) {
 			super(gdxGame, altar, ae);
 		}
 
 		@Override
-		protected List<IWeapon> eligible() {
-			final List<IWeapon> eligibles = new ArrayList<>();
+		protected List<Weapon> eligible() {
+			final List<Weapon> eligibles = new ArrayList<>();
 			final Inventory inventory = ae.getInventory();
 			if (inventory != null) {
-				for (IWeapon w : inventory.getWeapons()) {
+				for (Weapon w : inventory.getWeapons()) {
 					if (w == null || !w.eligibleToReceiveRunics())
 						continue;
 					eligibles.add(w);
@@ -320,7 +320,7 @@ public class GDXAltarSolver extends StuffSolver<Color, Altar> {
 		}
 
 		@Override
-		protected AltarSolver<Color> buildCoreSolver(IWeapon t, RunicKind runic) {
+		protected AltarSolver<Color> buildCoreSolver(Weapon t, RunicKind runic) {
 			return new AltarSolver.WarOrChaosAltarSolver<Color>(gdxGame, ae, altar, t, runic, true);
 		}
 

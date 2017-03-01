@@ -37,9 +37,9 @@ import com.hgames.core.dm.item.Shield.ShieldKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.PotionSolver;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.IWeaponDamage;
-import com.hgames.core.dm.item.weapon.IWeapon.WeaponKind;
+import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.move.MoveOption;
@@ -584,7 +584,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	@Override
-	protected List<IColoredString<IColor>> describeWeapon(IAnimate ae, IWeapon w) {
+	protected List<IColoredString<IColor>> describeWeapon(IAnimate ae, Weapon w) {
 		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
 		IColoredString<IColor> buf = IColoredString.Impl.create();
 		buf.append("This ", null);
@@ -801,7 +801,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 	}
 
-	void describeParry(IColoredString<IColor> buf, IWeapon w, boolean describeBoost) {
+	void describeParry(IColoredString<IColor> buf, Weapon w, boolean describeBoost) {
 		final int vanillaLevel = w.getVanillaLevel();
 		final int td = w.getTotalDefense();
 		final int parry = w.getParry();
@@ -819,15 +819,15 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append('%', PROTECTION);
 	}
 
-	void describeWeaponVanillaBoost(IWeapon w, IColoredString<IColor> buf, boolean thisOrIt) {
+	void describeWeaponVanillaBoost(Weapon w, IColoredString<IColor> buf, boolean thisOrIt) {
 		describeWeaponVanillaBoost("Boosting " + (thisOrIt ? "this" : "it"), w, "would", buf);
 	}
 
-	void describeWeaponVanillaBoost(String prefix, IWeapon w, String verb, IColoredString<IColor> buf) {
+	void describeWeaponVanillaBoost(String prefix, Weapon w, String verb, IColoredString<IColor> buf) {
 		final int totalDefense = w.getTotalDefense();
 		final int nextMin;
 		{
-			final IWeapon clone = w.deepClone().addToRunicKindLevel(RunicKind.VANILLA, 1);
+			final Weapon clone = w.deepClone().addToRunicKindLevel(RunicKind.VANILLA, 1);
 			nextMin = clone.getMinDamage();
 		}
 		final int min = w.getMinDamage();
@@ -1045,7 +1045,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			Global.errLog(Tags.DESCS,
 					"Unexpected runic in EnglishDescriptions::describeSlaying: " + nonVanilla);
 		if (attackOrDefense) {
-			final IWeapon w = (IWeapon) item;
+			final Weapon w = (Weapon) item;
 			buf.append(", this weapon gets a ", null);
 			buf.append("+", DAMAGE);
 			buf.appendInt(Math.round(ContactAttackSolver.getSlayingDamageIncrease(w, level)), DAMAGE);

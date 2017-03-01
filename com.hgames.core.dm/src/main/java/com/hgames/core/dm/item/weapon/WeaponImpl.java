@@ -8,11 +8,11 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
 
 /**
- * The basic implementation of {@link IWeapon}.
+ * The basic implementation of {@link Weapon}.
  * 
  * @author smelC
  */
-public class WeaponImpl extends Item.SkeletonWithRunics implements IWeapon {
+public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 
 	protected final WeaponKind wk;
 	protected final int parry;
@@ -20,7 +20,7 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements IWeapon {
 
 	private static final long serialVersionUID = 6257000317314851659L;
 
-	public WeaponImpl(IWeapon.WeaponKind wk, IWeaponDamage iwd, int parry, /* @Nullable */ IRunics runics,
+	public WeaponImpl(Weapon.WeaponKind wk, IWeaponDamage iwd, int parry, /* @Nullable */ IRunics runics,
 			boolean isCursed) {
 		super(runics, isCursed);
 		this.wk = wk;
@@ -91,7 +91,7 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements IWeapon {
 	}
 
 	@Override
-	public IWeapon addToRunicKindLevel(RunicKind rk, int variation) {
+	public Weapon addToRunicKindLevel(RunicKind rk, int variation) {
 		if (rk == null || variation == 0)
 			return this;
 		else {
@@ -117,12 +117,12 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements IWeapon {
 	}
 
 	@Override
-	public final IWeapon.WeaponKind getWeaponKind() {
+	public final Weapon.WeaponKind getWeaponKind() {
 		return wk;
 	}
 
 	@Override
-	public IWeapon deepClone() {
+	public Weapon deepClone() {
 		return new WeaponImpl(wk, iwd, parry, runics, isCursed);
 	}
 

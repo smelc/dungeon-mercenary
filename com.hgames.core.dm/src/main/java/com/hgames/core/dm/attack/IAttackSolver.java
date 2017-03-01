@@ -24,7 +24,7 @@ import com.hgames.core.dm.gridelement.IMapCell.Floor;
 import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.monster.AI;
@@ -478,7 +478,7 @@ public interface IAttackSolver {
 			case SPELL:
 				return false;
 			case WEAPON:
-				final IWeapon w = (IWeapon) iwr;
+				final Weapon w = (Weapon) iwr;
 				/* Can I be killed in one swing of this weapon ? */
 				return w.getMinDamage() >= health;
 			}

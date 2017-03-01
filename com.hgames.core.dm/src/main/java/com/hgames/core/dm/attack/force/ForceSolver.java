@@ -15,7 +15,7 @@ import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemNCoord;
 import com.hgames.core.dm.item.ItemWithRunics;
@@ -313,7 +313,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				addInfo(msgs.blownAwayByForceBeam(flyer, dealer), forceColor);
 				break;
 			case WEAPON:
-				msgs.blownAwayByWeapon(flyer, dealer, (IWeapon) trigger);
+				msgs.blownAwayByWeapon(flyer, dealer, (Weapon) trigger);
 				break;
 			}
 		}

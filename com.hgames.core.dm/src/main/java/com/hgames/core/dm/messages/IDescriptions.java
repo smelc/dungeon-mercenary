@@ -16,7 +16,7 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 
@@ -109,7 +109,7 @@ public interface IDescriptions {
 			case SPELL:
 				return describeSpell(ae, (ISpell) i);
 			case WEAPON:
-				return describeWeapon(ae, (IWeapon) i);
+				return describeWeapon(ae, (Weapon) i);
 			}
 			throw Utils.newUnmatchedISE(i.getItemKind());
 		}
@@ -126,7 +126,7 @@ public interface IDescriptions {
 
 		protected abstract List<IColoredString<IColor>> describeSpell(IAnimate ae, ISpell s);
 
-		protected abstract List<IColoredString<IColor>> describeWeapon(IAnimate ae, IWeapon w);
+		protected abstract List<IColoredString<IColor>> describeWeapon(IAnimate ae, Weapon w);
 
 		public IColor getNextDifferentColor() {
 			if (nextDifferentColorIndex == DIFFERENT_COLORS.size() - 1)

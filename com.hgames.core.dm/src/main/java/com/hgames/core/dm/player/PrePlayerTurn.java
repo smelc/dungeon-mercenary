@@ -19,8 +19,8 @@ import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
-import com.hgames.core.dm.item.weapon.IWeapon.WeaponKind;
+import com.hgames.core.dm.item.weapon.Weapon;
+import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.ISuggestions;
 import com.hgames.core.dm.persistent.HProperties;
@@ -238,7 +238,7 @@ public class PrePlayerTurn<T> {
 		return false;
 	}
 
-	private static boolean inDangerOfWeapon(IAnimate player, /* @Nullable */ IWeapon w) {
+	private static boolean inDangerOfWeapon(IAnimate player, /* @Nullable */ Weapon w) {
 		if (w == null)
 			return false;
 		else {
@@ -251,12 +251,12 @@ public class PrePlayerTurn<T> {
 		if (inventory == null)
 			return false;
 		{
-			final IWeapon right = inventory.getFirstWieldedWeapon();
+			final Weapon right = inventory.getFirstWieldedWeapon();
 			if (right != null && wk == right.getWeaponKind())
 				return true;
 		}
 		{
-			final IWeapon left = inventory.getSecondWieldedWeapon();
+			final Weapon left = inventory.getSecondWieldedWeapon();
 			if (left != null && wk == left.getWeaponKind())
 				return true;
 		}
@@ -288,8 +288,8 @@ public class PrePlayerTurn<T> {
 		if (inventory == null)
 			/* Unexpected */
 			return null;
-		final IWeapon first = inventory.getFirstWieldedWeapon();
-		final IWeapon secondHand = inventory.getSecondWieldedWeapon();
+		final Weapon first = inventory.getFirstWieldedWeapon();
+		final Weapon secondHand = inventory.getSecondWieldedWeapon();
 		if (first == null || secondHand == null)
 			/* Any alt will work */
 			return null;

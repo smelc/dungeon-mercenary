@@ -10,7 +10,7 @@ import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
 /**
@@ -360,7 +360,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 		public static int nbBrandedRunics(Item i) {
 			switch (i.getItemKind()) {
 			case WEAPON:
-				return ((IWeapon) i).nbBrandedRunics();
+				return ((Weapon) i).nbBrandedRunics();
 			case SHIELD:
 				return ((Shield) i).nbBrandedRunics();
 			case SPELL:

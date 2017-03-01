@@ -11,7 +11,7 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.gdx.dm.GDXGame;
 
 /**
@@ -93,13 +93,13 @@ public final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Col
 	}
 
 	protected boolean forWeapon() {
-		return item instanceof IWeapon;
+		return item instanceof Weapon;
 	}
 
 	private void equip(Inventory inventory, boolean rightHand) {
 		final String msg;
 		if (forWeapon())
-			msg = game.getGlobal().messages.youWield((IWeapon) item, rightHand);
+			msg = game.getGlobal().messages.youWield((Weapon) item, rightHand);
 		else
 			msg = game.getGlobal().messages.youStrapOnYourArm((Shield) item, rightHand);
 		game.getMessageService().write(msg);

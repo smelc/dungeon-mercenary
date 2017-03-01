@@ -7,8 +7,8 @@ import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.Inventory;
-import com.hgames.core.dm.item.weapon.IWeapon;
-import com.hgames.core.dm.item.weapon.IWeapon.WeaponKind;
+import com.hgames.core.dm.item.weapon.Weapon;
+import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.move.MoveOption;
 import com.hgames.core.dm.team.Team;
@@ -58,7 +58,7 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
-	public static int getExtraSwordDamage(IWeapon w) {
+	public static int getExtraSwordDamage(Weapon w) {
 		final int vanillaLevel = w.getVanillaLevel();
 		final int totalLevel = 1 + (vanillaLevel < 0 ? /* sum==0 */ -1 : vanillaLevel);
 		assert 0 <= totalLevel;
@@ -66,7 +66,7 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 	}
 
 	@Override
-	protected int getBaseDamage(RNG detail, IWeapon w) {
+	protected int getBaseDamage(RNG detail, Weapon w) {
 		final int base = super.getBaseDamage(detail, w);
 		final int extra;
 		if (w.getWeaponKind() == WeaponKind.SWORD) {
@@ -85,7 +85,7 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 		final Inventory inventory = attacker.getInventory();
 		if (inventory == null)
 			return false;
-		final IWeapon w = rightHand ? inventory.getFirstWieldedWeapon() : inventory.getSecondWieldedWeapon();
+		final Weapon w = rightHand ? inventory.getFirstWieldedWeapon() : inventory.getSecondWieldedWeapon();
 		if (w == null || w.getWeaponKind() != WeaponKind.SWORD)
 			return false;
 		return ContactSpecialAttackSolver.specialRequested(moption, attacker, rightHand);

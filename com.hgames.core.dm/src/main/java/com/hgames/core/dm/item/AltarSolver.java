@@ -7,7 +7,7 @@ import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.level.Level;
 
 /**
@@ -80,7 +80,7 @@ public abstract class AltarSolver<U> extends StuffSolver<U, Altar> {
 
 				if (warOrChaos)
 					game.getMessageService().write(global.messages.youFeelThatYourWeaponAbsorbsYourVitalEnergy(
-					((IWeapon) iwr).getWeaponKind()));
+					((Weapon) iwr).getWeaponKind()));
 				else
 					game.getMessageService().write(global.messages.yourFooMergesWithYourBody(novel));
 

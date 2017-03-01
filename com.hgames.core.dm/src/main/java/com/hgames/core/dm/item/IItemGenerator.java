@@ -12,7 +12,7 @@ import com.hgames.core.dm.item.Shield.ShieldKind;
 import com.hgames.core.dm.item.potion.PotionImpl;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.level.Level;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -70,13 +70,13 @@ public interface IItemGenerator {
 			return null;
 		}
 
-		protected IWeapon getWeapon(RNG stable, /* @Nullable */EnumSet<ItemCategory> categories) {
-			final IWeapon.ItemCategory got = stable.getRandomElement(categories == null
+		protected Weapon getWeapon(RNG stable, /* @Nullable */EnumSet<ItemCategory> categories) {
+			final Weapon.ItemCategory got = stable.getRandomElement(categories == null
 					? ItemCategory.values() : categories.toArray(new ItemCategory[categories.size()]));
-			final IWeapon result = Weapons.getRandom(stable, got);
+			final Weapon result = Weapons.getRandom(stable, got);
 			final EnumMultiset<RunicKind> runics = getRunics0(stable,
 					result.getWeaponKind().getRunicsLikeliness());
-			return (IWeapon) Item.Util.addRunics(result, runics);
+			return (Weapon) Item.Util.addRunics(result, runics);
 		}
 
 		protected IArmor getArmor(RNG stable) {

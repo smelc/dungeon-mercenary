@@ -31,8 +31,8 @@ import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.Shield.ShieldKind;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
-import com.hgames.core.dm.item.weapon.IWeapon.WeaponKind;
+import com.hgames.core.dm.item.weapon.Weapon;
+import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.ILevelBuildingInstructions.LevelKind;
@@ -266,7 +266,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youCannotPullOrPushTheBarrels();
 
-	public String youMissYourSpecialAttack(IWeapon w);
+	public String youMissYourSpecialAttack(Weapon w);
 
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a);
 
@@ -456,7 +456,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String youCannotUnequipNorDrop(Item i, boolean cursed);
 
-	public String youWield(IWeapon item, boolean rightHand);
+	public String youWield(Weapon item, boolean rightHand);
 
 	public String slitThroatOf(IAnimate attacker, IAnimate attacked);
 
@@ -468,7 +468,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youEquip(Item item, boolean rightHand);
 
-	public String youCannotWield(IWeapon item);
+	public String youCannotWield(Weapon item);
 
 	public String kills(IAnimate dealer, MKind killed);
 
@@ -489,7 +489,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A message of the form {@code attacker slices/cuts/hits attacked}
 	 *         and optionally {@code and kills him}.
 	 */
-	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */IWeapon w, IAnimate attacked,
+	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */Weapon w, IAnimate attacked,
 			boolean kill);
 
 	public String disappearsIntoTheVoid(IAnimate ae);
@@ -505,7 +505,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimate hit, boolean armorOrShield, IAnimate dealer);
 
-	public String blownAwayByWeapon(IAnimate pushed, IAnimate pusher, IWeapon w);
+	public String blownAwayByWeapon(IAnimate pushed, IAnimate pusher, Weapon w);
 
 	public String blownAwayByForceBeam(IAnimate pushed, IAnimate pusher);
 
@@ -526,7 +526,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *         {@code dealer}), equipped with a slaying runic, hit a monster
 	 *         affected by the runic.
 	 */
-	public String yourFooGlowsAsYouHitTheBlah(IAnimate dealer, IWeapon w, RunicKind weakness, IAnimate hit);
+	public String yourFooGlowsAsYouHitTheBlah(IAnimate dealer, Weapon w, RunicKind weakness, IAnimate hit);
 
 	public String aFooArisesFromTheGround(IAnimate arising);
 
@@ -606,7 +606,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String hitByDragonBreath(IAnimate hit, IAnimate caster, DragonColor color);
 
-	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, IWeapon w, IAnimate sucked);
+	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, Weapon w, IAnimate sucked);
 
 	/**
 	 * @param item
@@ -675,7 +675,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return The message telling that {@code parrier} parried {@code attacker}
 	 *         's blow using its weapon {@code w}.
 	 */
-	public String parry(IAnimate parrier, IAnimate attacker, /* @Nullable */IWeapon w);
+	public String parry(IAnimate parrier, IAnimate attacker, /* @Nullable */Weapon w);
 
 	public String wakesUp(IAnimate ae);
 
@@ -775,7 +775,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A string of the form "A +x axe" or "An axe" if {@code level} is
 	 *         {@code 0}.
 	 */
-	public String someWeaponKind(int level, IWeapon.WeaponKind wkind);
+	public String someWeaponKind(int level, Weapon.WeaponKind wkind);
 
 	/**
 	 * @param level

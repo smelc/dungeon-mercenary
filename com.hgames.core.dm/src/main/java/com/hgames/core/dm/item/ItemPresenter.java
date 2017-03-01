@@ -8,7 +8,7 @@ import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.lib.color.IColor;
 
@@ -99,7 +99,7 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 			buf.append(msgs.someSpellKind(s.getSpellKind(), s.getDisplayedLevel(), 0 < verbosity));
 			break;
 		case WEAPON:
-			final IWeapon w = (IWeapon) item;
+			final Weapon w = (Weapon) item;
 			buf.append(Utils.capitalizeFirst(
 					msgs.someWeaponKind(Item.Util.getLevel(item, RunicKind.VANILLA), w.getWeaponKind())),
 					null);

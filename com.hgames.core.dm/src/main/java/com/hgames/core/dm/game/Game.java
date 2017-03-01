@@ -41,7 +41,7 @@ import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.InventoryAddResult;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemPresenter;
-import com.hgames.core.dm.item.weapon.IWeapon.WeaponKind;
+import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.level.BarrelNCoord;
 import com.hgames.core.dm.level.ILevelBuildingInstructions;
 import com.hgames.core.dm.level.Level;

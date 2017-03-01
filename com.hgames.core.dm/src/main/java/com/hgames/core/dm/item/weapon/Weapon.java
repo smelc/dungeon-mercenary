@@ -11,7 +11,7 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
 /**
  * @author smelC
  */
-public interface IWeapon extends Item, ItemWithRunics {
+public interface Weapon extends Item, ItemWithRunics {
 
 	/**
 	 * @return The parry value of this weapon. Does not include the vanilla
@@ -48,11 +48,11 @@ public interface IWeapon extends Item, ItemWithRunics {
 	public/* @Nullable */IRunic getRunicOfKind(IRunic.RunicKind rk);
 
 	@Override
-	public IWeapon addToRunicKindLevel(/* @Nullable */ RunicKind rk, int variation);
+	public Weapon addToRunicKindLevel(/* @Nullable */ RunicKind rk, int variation);
 
-	public IWeapon.WeaponKind getWeaponKind();
+	public Weapon.WeaponKind getWeaponKind();
 
-	public IWeapon deepClone();
+	public Weapon deepClone();
 
 	/**
 	 * The various kinds of weapons.
@@ -176,24 +176,24 @@ public interface IWeapon extends Item, ItemWithRunics {
 	}
 
 	/**
-	 * The base class of implementations of {@link IWeapon}.
+	 * The base class of implementations of {@link Weapon}.
 	 * 
 	 * @author smelC
 	 */
-	public static abstract class Skeleton extends Item.SkeletonWithRunics implements IWeapon {
+	public static abstract class Skeleton extends Item.SkeletonWithRunics implements Weapon {
 
-		protected final IWeapon.WeaponKind wk;
+		protected final Weapon.WeaponKind wk;
 
 		private static final long serialVersionUID = 6757923914514849832L;
 
-		protected Skeleton(IWeapon.WeaponKind wk, /* @Nullable */ IRunics runics, boolean isCursed) {
+		protected Skeleton(Weapon.WeaponKind wk, /* @Nullable */ IRunics runics, boolean isCursed) {
 			super(runics, isCursed);
 			if (wk == null)
 				throw new NullPointerException();
 			this.wk = wk;
 		}
 
-		protected Skeleton(IWeapon.WeaponKind wk, boolean isCursed,
+		protected Skeleton(Weapon.WeaponKind wk, boolean isCursed,
 				/* @Nullable */ EnumMultiset<RunicKind> runics) {
 			super(runics, isCursed);
 			if (wk == null)
@@ -217,7 +217,7 @@ public interface IWeapon extends Item, ItemWithRunics {
 				return false;
 			if (getClass() != obj.getClass())
 				return false;
-			final IWeapon.Skeleton other = (IWeapon.Skeleton) obj;
+			final Weapon.Skeleton other = (Weapon.Skeleton) obj;
 			if (wk != other.wk)
 				return false;
 			return true;

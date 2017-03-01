@@ -17,7 +17,7 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.move.MoveOption;
@@ -43,7 +43,7 @@ class ContactSpecialAttackSolver<T> {
 	 * @param w
 	 * @return Whether {@code w}'s special attack was done.
 	 */
-	boolean applySpecial(IWeapon w, boolean rightHand) {
+	boolean applySpecial(Weapon w, boolean rightHand) {
 		if (!specialApplies(w))
 			return false;
 
@@ -138,7 +138,7 @@ class ContactSpecialAttackSolver<T> {
 	}
 
 	/* Must be coherent with 'ContactAttackSolver::hasSpecial' */
-	boolean specialApplies(/* @Nullable */IWeapon w) {
+	boolean specialApplies(/* @Nullable */Weapon w) {
 		if (w == null)
 			return false;
 		else {

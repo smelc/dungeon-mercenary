@@ -24,8 +24,8 @@ import com.hgames.core.dm.item.Shield.ShieldKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
-import com.hgames.core.dm.item.weapon.IWeapon.WeaponKind;
+import com.hgames.core.dm.item.weapon.Weapon;
+import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.level.Level.DestroyKind;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.messages.IMessages;
@@ -400,7 +400,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String youWield(final IWeapon item, final boolean rightHand) {
+	public String youWield(final Weapon item, final boolean rightHand) {
 		String nounMarker = EMPTY_STRING;
 		switch (getGender(item.getWeaponKind())) {
 			case MALE:
@@ -459,7 +459,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				 */
 				return EMPTY_STRING;
 			case WEAPON:
-				return youWield((IWeapon) item, rightHand);
+				return youWield((Weapon) item, rightHand);
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
@@ -481,7 +481,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case RUNIC:
 				return "You're not supposed to unequip a " + item.getItemKind() + ". This is a bug.";
 			case WEAPON:
-				final IWeapon w = (IWeapon) item;
+				final Weapon w = (Weapon) item;
 				final WeaponKind wk = w.getWeaponKind();
 				switch (wk) {
 					case DAGGER:
@@ -527,7 +527,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String youCannotWield(final IWeapon i) {
+	public String youCannotWield(final Weapon i) {
 		final StringBuilder builder = new StringBuilder("Du kannst ");
 		builder.append(getArticle(getGender(i), Case.NOMINATIVE));
 		builder.append(SPACE);
@@ -753,7 +753,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String dealtDamageWithTo(final IAnimate attacker, /* @Nullable */final IWeapon w,
+	public String dealtDamageWithTo(final IAnimate attacker, /* @Nullable */final Weapon w,
 			final IAnimate attacked, final boolean kill) {
 		final StringBuilder result = new StringBuilder();
 		if (attacker.isPlayer()) {
@@ -918,7 +918,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 
 	@Override
 	public String blownAwayByWeapon(final IAnimate pushed, final IAnimate pusher,
-			final IWeapon w) {
+			final Weapon w) {
 		final StringBuilder result = new StringBuilder();
 		final MKind pusherKind = pusher.getMonsterKind();
 		final boolean pusherIsPlayer = pusher.isPlayer();
@@ -1003,7 +1003,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String yourFooGlowsAsYouHitTheBlah(final IAnimate dealer, final IWeapon w,
+	public String yourFooGlowsAsYouHitTheBlah(final IAnimate dealer, final Weapon w,
 			final RunicKind weakness, final IAnimate hit) {
 		final WeaponKind weaponKind = w.getWeaponKind();
 		final Gender weaponGender = getGender(weaponKind);
@@ -1125,7 +1125,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(final IAnimate sucker, final IWeapon w,
+	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(final IAnimate sucker, final Weapon w,
 			final IAnimate sucked) {
 		final StringBuilder result = new StringBuilder();
 		final MKind kindSucked = sucked.getMonsterKind();
@@ -1210,7 +1210,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 
 	@Override
 	public String parry(final IAnimate parrier, final IAnimate attacker,
-			/* @Nullable */final IWeapon w) {
+			/* @Nullable */final Weapon w) {
 		final StringBuilder builder = new StringBuilder();
 		final MKind monsterKind = attacker.getMonsterKind();
 		final Gender gender = getGender(monsterKind);
@@ -1474,7 +1474,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String someWeaponKind(final int enchantLevel, final IWeapon.WeaponKind wkind) {
+	public String someWeaponKind(final int enchantLevel, final Weapon.WeaponKind wkind) {
 		final Gender gender = getGender(wkind);
 		final StringBuilder result = new StringBuilder(capitalize(single(gender, Case.NOMINATIVE)));
 		final String end = presentWeaponKind(wkind);
@@ -1556,7 +1556,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(tek);
 	}
 
-	private static final String presentWeaponKind(final IWeapon.WeaponKind wkind) {
+	private static final String presentWeaponKind(final Weapon.WeaponKind wkind) {
 		switch (wkind) {
 			case AXE:
 				return "Axt";
@@ -1874,7 +1874,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case SHIELD:
 				return presentShieldKind(((Shield) item).getShieldKind());
 			case WEAPON:
-				return presentWeaponKind(((IWeapon) item).getWeaponKind());
+				return presentWeaponKind(((Weapon) item).getWeaponKind());
 			case SPELL:
 				// TODO
 				return ((ISpell) item).getSpellKind().toString().toLowerCase() + " spell";
@@ -1958,7 +1958,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 			case SHIELD:
 				return getGender(((Shield) item).getShieldKind());
 			case WEAPON:
-				return getGender(((IWeapon) item).getWeaponKind());
+				return getGender(((Weapon) item).getWeaponKind());
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
@@ -2045,7 +2045,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(kind);
 	}
 
-	private static final Gender getGender(final IWeapon.WeaponKind kind) {
+	private static final Gender getGender(final Weapon.WeaponKind kind) {
 		switch (kind) {
 			case AXE:
 				return Gender.FEMALE;

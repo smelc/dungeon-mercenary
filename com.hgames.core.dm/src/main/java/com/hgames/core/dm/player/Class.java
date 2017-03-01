@@ -12,7 +12,7 @@ import com.hgames.core.dm.item.IRunic.SlayingKind;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.Shield.ShieldKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapons;
 
 public enum Class {
@@ -28,10 +28,10 @@ public enum Class {
 	public void addItems(List<Item> acc) {
 		switch (this) {
 		case ASSASSIN: {
-			IWeapon w1 = Weapons.DAGGER.deepClone();
+			Weapon w1 = Weapons.DAGGER.deepClone();
 			w1 = w1.addToRunicKindLevel(RunicKind.QUIETUS, 1);
 			acc.add(w1);
-			IWeapon w2 = Weapons.DAGGER.deepClone();
+			Weapon w2 = Weapons.DAGGER.deepClone();
 			w2 = w2.addToRunicKindLevel(RunicKind.PARALYSIS, 1);
 			acc.add(w2);
 			return;
@@ -54,7 +54,7 @@ public enum Class {
 			acc.add(new ISpell.Impl(1, SpellKind.LIGHTNING, false));
 			return;
 		case FILTH_ASSASSIN: {
-			IWeapon w = Weapons.DAGGER.deepClone();
+			Weapon w = Weapons.DAGGER.deepClone();
 			w = w.addToRunicKindLevel(RunicKind.POISON, FILTH_POISON_LEVEL);
 			acc.add(w);
 			return;
@@ -90,7 +90,7 @@ public enum Class {
 			acc.add(shield.addToRunicKindLevel(RunicKind.PARALYSIS, 3));
 			return;
 		case SLAYER: {
-			IWeapon w = Weapons.SWORD.deepClone();
+			Weapon w = Weapons.SWORD.deepClone();
 			for (SlayingKind sk : SlayingKind.values())
 				w = w.addToRunicKindLevel(sk.toRunicKind(), 1);
 			acc.add(w);

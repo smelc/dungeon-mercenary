@@ -18,7 +18,7 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.lib.color.IColor;
 
@@ -208,7 +208,7 @@ public class EnglishRunicsDescription {
 			}
 			return;
 		case WEAPON:
-			encloser.describeWeaponVanillaBoost(prefix, (IWeapon) iwr, "will", buf);
+			encloser.describeWeaponVanillaBoost(prefix, (Weapon) iwr, "will", buf);
 			return;
 		case SPELL:
 			Global.errLog(Tags.GAME, getClass().getSimpleName()
@@ -269,7 +269,7 @@ public class EnglishRunicsDescription {
 				break;
 			case WEAPON:
 				buf.append("deals ", null);
-				final IWeapon w = (IWeapon) iwr;
+				final Weapon w = (Weapon) iwr;
 				final int min = w.getMinDamage();
 				final int max = w.getMaxDamage();
 				encloser.addRange(buf, min, max);

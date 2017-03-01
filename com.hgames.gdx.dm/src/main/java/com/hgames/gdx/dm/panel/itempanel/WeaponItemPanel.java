@@ -2,7 +2,7 @@ package com.hgames.gdx.dm.panel.itempanel;
 
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.gdx.dm.GDXGame;
 
 /**
@@ -10,13 +10,13 @@ import com.hgames.gdx.dm.GDXGame;
  * 
  * @author smelC
  */
-public final class WeaponItemPanel extends WeaponOrShieldItemPanel<IWeapon> {
+public final class WeaponItemPanel extends WeaponOrShieldItemPanel<Weapon> {
 
-	public WeaponItemPanel(GDXGame game, IAnimate player, IWeapon item, boolean reopenInventoryAtCancel) {
+	public WeaponItemPanel(GDXGame game, IAnimate player, Weapon item, boolean reopenInventoryAtCancel) {
 		super(game, player, item, reopenInventoryAtCancel);
 	}
 
-	private WeaponItemPanel(GDXGame game, IAnimate player, IWeapon item, WeaponOrShieldActionKind[] actions,
+	private WeaponItemPanel(GDXGame game, IAnimate player, Weapon item, WeaponOrShieldActionKind[] actions,
 			boolean reopenInventoryAtCancel) {
 		super(game, player, item, actions, reopenInventoryAtCancel);
 	}

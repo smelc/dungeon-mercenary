@@ -21,7 +21,7 @@ import com.hgames.core.dm.dungeonmercenary.DMLevelGenerator;
 import com.hgames.core.dm.dungeonmercenary.DMMonsterGenerator;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.IRunic;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.IWeaponDamage;
 import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.level.LevelGenerator;
@@ -88,7 +88,7 @@ public class Damages {
 			}
 		}
 		if (DO_WEAPONS) {
-			for (IWeapon weapon : Weapons.ALL_WIELDABLE_WEAPONS) {
+			for (Weapon weapon : Weapons.ALL_WIELDABLE_WEAPONS) {
 				final WeaponDataProvider wprov = new WeaponDataProvider(weapon);
 				final DataFile d = generateData(folder, weapon.getWeaponKind().name() + ".dat", wprov);
 				datas.add(d);
@@ -324,9 +324,9 @@ public class Damages {
 	 */
 	private static class WeaponDataProvider implements DataProvider {
 
-		private final IWeapon weapon;
+		private final Weapon weapon;
 
-		protected WeaponDataProvider(IWeapon weapon) {
+		protected WeaponDataProvider(Weapon weapon) {
 			this.weapon = weapon;
 		}
 

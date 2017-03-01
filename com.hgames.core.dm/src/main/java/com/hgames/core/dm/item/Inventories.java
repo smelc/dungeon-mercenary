@@ -2,7 +2,7 @@ package com.hgames.core.dm.item;
 
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.IWeaponDamage;
 import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.monster.DragonColor;
@@ -75,7 +75,7 @@ public class Inventories {
 	public static final Inventory RED_DRAGON_INVENTORY = buildDragonInventory(DragonColor.RED, false);
 	public static final Inventory GOLD_DRAGON_INVENTORY = buildDragonInventory(DragonColor.GOLD, false);
 
-	private static Inventory newSingleWieldedWeaponInventory(/* @Nullable */IWeapon weapon) {
+	private static Inventory newSingleWieldedWeaponInventory(/* @Nullable */Weapon weapon) {
 		final Inventory inventory = new Inventory(1, 0, 0, 0, 0, 0);
 		/* This makes it wielded */
 		final InventoryAddResult iar = inventory.add(weapon);

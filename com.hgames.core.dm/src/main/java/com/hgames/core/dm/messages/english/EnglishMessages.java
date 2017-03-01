@@ -45,8 +45,8 @@ import com.hgames.core.dm.item.Shield.ShieldKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
-import com.hgames.core.dm.item.weapon.IWeapon.WeaponKind;
+import com.hgames.core.dm.item.weapon.Weapon;
+import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.BarrelNCoord;
@@ -750,7 +750,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youMissYourSpecialAttack(IWeapon w) {
+	public String youMissYourSpecialAttack(Weapon w) {
 		return "You miss your " + en_presentWeaponKind(w.getWeaponKind()) + "'s special attack.";
 	}
 
@@ -1040,7 +1040,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youWield(IWeapon item, boolean rightHand) {
+	public String youWield(Weapon item, boolean rightHand) {
 		final WeaponKind wk = item.getWeaponKind();
 		String result = "You wield the " + en_presentWeaponKind(wk);
 		if (!rightHand)
@@ -1118,7 +1118,7 @@ public class EnglishMessages extends MessagesSkeleton {
 					"Unexpected state. Seeing a " + item.getItemKind() + " in EnglishMessages::youEquip");
 			return "";
 		case WEAPON:
-			return youWield((IWeapon) item, rightHand);
+			return youWield((Weapon) item, rightHand);
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
@@ -1135,7 +1135,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case SPELL:
 			return "You're not supposed to unequip a " + item.getItemKind() + ". This is a bug.";
 		case WEAPON:
-			final IWeapon w = (IWeapon) item;
+			final Weapon w = (Weapon) item;
 			final WeaponKind wk = w.getWeaponKind();
 			switch (wk) {
 			case DAGGER:
@@ -1170,7 +1170,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youCannotWield(IWeapon item) {
+	public String youCannotWield(Weapon item) {
 		return "You cannot wield the " + en_presentWeaponKind(item.getWeaponKind()) + ".";
 	}
 
@@ -1536,7 +1536,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */IWeapon w, IAnimate attacked,
+	public String dealtDamageWithTo(IAnimate attacker, /* @Nullable */Weapon w, IAnimate attacked,
 			boolean kill) {
 		final StringBuilder result = new StringBuilder();
 		if (attacker.isPlayer()) {
@@ -1686,7 +1686,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String blownAwayByWeapon(IAnimate pushed, IAnimate pusher, IWeapon w) {
+	public String blownAwayByWeapon(IAnimate pushed, IAnimate pusher, Weapon w) {
 		final StringBuilder result = new StringBuilder();
 		if (pushed.isPlayer()) {
 			result.append("You are blown away by ");
@@ -1777,7 +1777,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String yourFooGlowsAsYouHitTheBlah(IAnimate dealer, IWeapon w, RunicKind weakness, IAnimate hit) {
+	public String yourFooGlowsAsYouHitTheBlah(IAnimate dealer, Weapon w, RunicKind weakness, IAnimate hit) {
 		final StringBuilder result = new StringBuilder();
 		if (dealer.isPlayer())
 			result.append("Your ");
@@ -2112,7 +2112,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, IWeapon w, IAnimate sucked) {
+	public String feelHealthierAsFooWeaponSucksUpTheBlahLife(IAnimate sucker, Weapon w, IAnimate sucked) {
 		final StringBuilder result = new StringBuilder();
 		if (sucker.isPlayer()) {
 			result.append("You feel healthier as your ");
@@ -2493,7 +2493,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String parry(IAnimate parrier, IAnimate attacker, /* @Nullable */IWeapon w) {
+	public String parry(IAnimate parrier, IAnimate attacker, /* @Nullable */Weapon w) {
 		if (parrier.isPlayer()) {
 			final StringBuilder builder = new StringBuilder("You parry ");
 			if (attacker.isPlayer())
@@ -2785,7 +2785,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String someWeaponKind(int enchantLevel, IWeapon.WeaponKind wkind) {
+	public String someWeaponKind(int enchantLevel, Weapon.WeaponKind wkind) {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
 		final String end = en_presentWeaponKind(wkind);
@@ -2933,7 +2933,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case SPELL:
 			return en_presentSpellKind(((ISpell) item).getSpellKind());
 		case WEAPON:
-			return en_presentWeaponKind(((IWeapon) item).getWeaponKind());
+			return en_presentWeaponKind(((Weapon) item).getWeaponKind());
 		case SHIELD:
 			return en_presentShieldKind(((Shield) item).getShieldKind());
 		}
@@ -2949,12 +2949,12 @@ public class EnglishMessages extends MessagesSkeleton {
 		case SPELL:
 			return en_presentSpellKind(((ISpell) iwr).getSpellKind());
 		case WEAPON:
-			return en_presentWeaponKind(((IWeapon) iwr).getWeaponKind());
+			return en_presentWeaponKind(((Weapon) iwr).getWeaponKind());
 		}
 		throw Utils.newUnmatchedISE(iwr.getIWRKind());
 	}
 
-	String en_presentWeaponKind(IWeapon.WeaponKind wkind) {
+	String en_presentWeaponKind(Weapon.WeaponKind wkind) {
 		switch (wkind) {
 		case AXE:
 			return "small axe";
@@ -3310,7 +3310,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case SPELL:
 			return en_presentSpellKind(((ISpell) item).getSpellKind()) + " spell";
 		case WEAPON:
-			return en_presentWeaponKind(((IWeapon) item).getWeaponKind());
+			return en_presentWeaponKind(((Weapon) item).getWeaponKind());
 		case POTION:
 			return en_presentPotionKind(((Potion) item).getPotionKind()) + " " + "potion";
 		case ARMOR:

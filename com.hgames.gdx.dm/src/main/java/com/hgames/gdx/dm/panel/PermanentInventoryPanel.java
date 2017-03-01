@@ -42,7 +42,7 @@ import com.hgames.core.dm.item.Item.ItemKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.ui.ToggableMenu;
@@ -610,11 +610,11 @@ public class PermanentInventoryPanel extends Actor {
 			return true;
 		}
 		case WEAPON: {
-			final IWeapon[] weapons = inventory.getWeapons();
+			final Weapon[] weapons = inventory.getWeapons();
 			final ItemWithRunics firstHand = inventory.getFirstHand();
 			final ItemWithRunics secondHand = inventory.getSecondHand();
 			for (int i = 0; i < weapons.length; i++) {
-				final IWeapon w = weapons[i];
+				final Weapon w = weapons[i];
 				if (w == null)
 					continue;
 				if (weapons[i] != firstHand && weapons[i] != secondHand) {

@@ -16,7 +16,7 @@ import com.hgames.core.dm.item.Item.ItemKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.Colors;
@@ -33,7 +33,7 @@ import squidpony.panel.IColoredString;
 public class Inventory implements Serializable {
 
 	/** The weapons. The wielded ones (if any) are in there. */
-	protected final IWeapon[] weapons;
+	protected final Weapon[] weapons;
 
 	/** The armors. The worn one (if any) is in there. */
 	protected final IArmor[] armors;
@@ -60,7 +60,7 @@ public class Inventory implements Serializable {
 	 * If non-{@code null}, it belongs to {@link #weapons}. This hand is
 	 * sometimes referred as the 'right' hand.
 	 */
-	protected/* @Nullable */IWeapon firstHand;
+	protected/* @Nullable */Weapon firstHand;
 
 	/**
 	 * If non-{@code null}, and if a weapon, it belongs to {@link #weapons}. If
@@ -97,7 +97,7 @@ public class Inventory implements Serializable {
 		 * If a kind of item is added, SizeManager::getInventoryPanelWidth
 		 * should likely be updated.
 		 */
-		this.weapons = new IWeapon[nbWeapons];
+		this.weapons = new Weapon[nbWeapons];
 		this.armors = new IArmor[nbArmors];
 		this.shields = new Shield[nbShields];
 		this.spells = nbSpells == 0 ? null : new ISpell[nbSpells];
@@ -112,7 +112,7 @@ public class Inventory implements Serializable {
 	/**
 	 * @return The stuff in the right hand.
 	 */
-	public/* @Nullable */IWeapon getFirstHand() {
+	public/* @Nullable */Weapon getFirstHand() {
 		return firstHand;
 	}
 
@@ -123,18 +123,18 @@ public class Inventory implements Serializable {
 		return secondHand;
 	}
 
-	public/* @Nullable */IWeapon getFirstWieldedWeapon() {
+	public/* @Nullable */Weapon getFirstWieldedWeapon() {
 		return firstHand;
 	}
 
-	public/* @Nullable */IWeapon getSecondWieldedWeapon() {
-		return secondHand instanceof IWeapon ? (IWeapon) secondHand : null;
+	public/* @Nullable */Weapon getSecondWieldedWeapon() {
+		return secondHand instanceof Weapon ? (Weapon) secondHand : null;
 	}
 
 	/**
 	 * @return All weapons in {@code this}. Can contain null.
 	 */
-	public IWeapon[] getWeapons() {
+	public Weapon[] getWeapons() {
 		return weapons;
 	}
 
@@ -273,7 +273,7 @@ public class Inventory implements Serializable {
 			}
 		}
 		case WEAPON:
-			final IWeapon w = (IWeapon) item;
+			final Weapon w = (Weapon) item;
 			if (add(weapons, w)) {
 				if (firstHand == null) {
 					/* Automatically equip it */
@@ -368,7 +368,7 @@ public class Inventory implements Serializable {
 		case WEAPON:
 			substAll(weapons, inThere, novel);
 			if (firstHand == inThere)
-				firstHand = (IWeapon) novel;
+				firstHand = (Weapon) novel;
 			if (secondHand == inThere)
 				secondHand = novel;
 			return;
@@ -425,9 +425,9 @@ public class Inventory implements Serializable {
 				return new InventoryEquipResult(false, false, false);
 			}
 
-			if (firstHand == null && secondHand instanceof IWeapon) {
+			if (firstHand == null && secondHand instanceof Weapon) {
 				/* Switch weapon from left hand to right hand if possible */
-				firstHand = (IWeapon) secondHand;
+				firstHand = (Weapon) secondHand;
 				secondHand = null;
 			}
 
@@ -452,7 +452,7 @@ public class Inventory implements Serializable {
 			}
 
 			if (firstHand == null) {
-				firstHand = (IWeapon) i;
+				firstHand = (Weapon) i;
 				return new InventoryEquipResult(true, true, false);
 			}
 
@@ -498,7 +498,7 @@ public class Inventory implements Serializable {
 				firstHand = null;
 				if (secondHand != null && secondHand.getItemKind() == Item.ItemKind.WEAPON) {
 					/* Take second hand weapon in first hand */
-					firstHand = (IWeapon) secondHand;
+					firstHand = (Weapon) secondHand;
 					secondHand = null;
 				}
 				return true;
@@ -602,7 +602,7 @@ public class Inventory implements Serializable {
 			firstHand = null;
 			if (secondHand != null && secondHand.getItemKind() == Item.ItemKind.WEAPON) {
 				/* Switch left-hand weapon to right hand */
-				firstHand = (IWeapon) secondHand;
+				firstHand = (Weapon) secondHand;
 				secondHand = null;
 			}
 		} else if (secondHand == item) {
@@ -823,7 +823,7 @@ public class Inventory implements Serializable {
 		case SPELL:
 			return contains(spells, (ISpell) i);
 		case WEAPON:
-			return contains(weapons, (IWeapon) i);
+			return contains(weapons, (Weapon) i);
 		}
 		throw Utils.newUnmatchedISE(i.getItemKind());
 	}

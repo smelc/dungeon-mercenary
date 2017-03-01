@@ -37,7 +37,7 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.panel.AddRunicPanel;
 import com.hgames.gdx.dm.panel.AltarPanel;
@@ -707,7 +707,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		case SPELL:
 			return new SpellItemPanel(game, player, (ISpell) item, openInventoryPanelOnCancel);
 		case WEAPON:
-			return new WeaponItemPanel(game, player, (IWeapon) item, openInventoryPanelOnCancel);
+			return new WeaponItemPanel(game, player, (Weapon) item, openInventoryPanelOnCancel);
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
