@@ -8,6 +8,7 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemCategory;
 import com.hgames.core.dm.item.armor.Armor;
+import com.hgames.core.dm.item.armor.ArmorImpl;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.PotionImpl;
@@ -114,7 +115,7 @@ public interface IItemGenerator {
 
 			final Armor.ArmorKind ak = stable.getRandomElement(Armor.ArmorKind.getAll(got));
 			final EnumMultiset<RunicKind> runics = getRunics0(stable, ak.getRunicsLikeliness());
-			return new Armor.Impl(ak, IRunics.Impl.of(runics), false);
+			return new ArmorImpl(ak, IRunics.Impl.of(runics), false);
 		}
 
 		protected Shield getShield(RNG stable) {

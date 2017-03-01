@@ -5,8 +5,8 @@ import java.util.List;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunic.SlayingKind;
-import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.armor.Armor.ArmorKind;
+import com.hgames.core.dm.item.armor.ArmorImpl;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
@@ -47,7 +47,7 @@ public enum Class {
 			return;
 		case OPTIMIST:
 			acc.add(Weapons.DAGGER.deepClone());
-			acc.add(new Armor.Impl(ArmorKind.LEATHER, null, false));
+			acc.add(new ArmorImpl(ArmorKind.LEATHER, null, false));
 			return;
 		case ELEMENTS_CONJUROR:
 			TOURIST.addItems(acc);
@@ -67,7 +67,7 @@ public enum Class {
 			return;
 		case KNIGHT:
 			acc.add(Weapons.SWORD.deepClone());
-			acc.add(new Armor.Impl(ArmorKind.BANDED_MAIL, null, false));
+			acc.add(new ArmorImpl(ArmorKind.BANDED_MAIL, null, false));
 			return;
 		case UNDEAD_COMMANDER:
 			TOURIST.addItems(acc);
@@ -86,7 +86,7 @@ public enum Class {
 			return;
 		case PALADIN:
 			acc.add(Weapons.SWORD.deepClone());
-			acc.add(new Armor.Impl(ArmorKind.LEATHER, null, false));
+			acc.add(new ArmorImpl(ArmorKind.LEATHER, null, false));
 			final Shield shield = new ShieldImpl(ShieldKind.LIGHT_WOOD_SHIELD, null, false);
 			acc.add(shield.addToRunicKindLevel(RunicKind.PARALYSIS, 3));
 			return;
@@ -99,7 +99,7 @@ public enum Class {
 		}
 		case SOUTHERN_KNIGHT:
 			acc.add(Weapons.FALCHION.deepClone());
-			acc.add(new Armor.Impl(ArmorKind.BANDED_MAIL, null, false));
+			acc.add(new ArmorImpl(ArmorKind.BANDED_MAIL, null, false));
 			return;
 		case TOURIST:
 			acc.add(Weapons.DAGGER.deepClone());
