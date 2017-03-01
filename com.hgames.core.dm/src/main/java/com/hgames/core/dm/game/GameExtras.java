@@ -13,11 +13,11 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.ThrowMode;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ThrowableItemSolver;
+import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.persistent.IPlatformHandler;
 
@@ -199,7 +199,7 @@ public final class GameExtras<T> {
 		case SPELL:
 			switch (ssk) {
 			case CAST:
-				final char c = game.getSpellCastingShortcut((ISpell) item);
+				final char c = game.getSpellCastingShortcut((Spell) item);
 				return c == 'x' ? getShortcut(ssk) : c;
 			case DROP:
 			case QUAFF:

@@ -17,10 +17,10 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.ThrowMode;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ThrowableItemSolver;
+import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.move.MoveOption;
 import com.hgames.core.dm.player.IWinOrLose;
@@ -382,7 +382,7 @@ public class GameInputProcessor implements InputProcessor {
 		final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
 		if (pip == null)
 			return false;
-		final ISpell spell = pip.getSpellBoundBy(nb);
+		final Spell spell = pip.getSpellBoundBy(nb);
 		if (spell == null)
 			return false;
 		if (!spell.isReady()) {

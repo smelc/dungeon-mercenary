@@ -11,15 +11,15 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.TryMoveResult;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.ISpellSolver;
 import com.hgames.core.dm.attack.SpellSolver;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LevelUtils;
 import com.hgames.core.dm.monster.AI;
@@ -155,8 +155,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		final Attributes attrs = animate.getAttributes();
 		if (attrs == null || attrs.spellBook == null)
 			return false;
-		for (ISpell spell : stable
-				.getRandomStartIterable(new ArrayList<ISpell>(attrs.spellBook.getSpells()))) {
+		for (Spell spell : stable
+				.getRandomStartIterable(new ArrayList<Spell>(attrs.spellBook.getSpells()))) {
 			final ISpellSolver<T> isa = new SpellSolver<T>(game, animate, target, spell, null);
 			isa.solve();
 			if (isa.wasCast()) {

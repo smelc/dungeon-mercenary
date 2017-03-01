@@ -6,7 +6,6 @@ import java.util.LinkedList;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.effect.ProtectionEffect;
 import com.hgames.core.dm.game.Game;
@@ -16,6 +15,8 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.group.IGroup.GroupKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.choice.DoublePriorityCell;
@@ -45,13 +46,13 @@ public final class MonsterSpellTargetChooser {
 	 * name 'target' is misleading).
 	 */
 	protected IAnimate target;
-	protected ISpell spell;
+	protected Spell spell;
 
 	public MonsterSpellTargetChooser() {
 		/* Nothing to do */
 	}
 
-	public void init(Game<?> game, IAnimate attacker, IAnimate attacked, ISpell spell) {
+	public void init(Game<?> game, IAnimate attacker, IAnimate attacked, Spell spell) {
 		this.game = game;
 		this.attacker = attacker;
 		this.target = attacked;

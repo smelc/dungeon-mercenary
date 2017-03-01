@@ -3,7 +3,6 @@ package com.hgames.core.dm.messages.german;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.MudColors;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -24,6 +23,7 @@ import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
+import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.level.Level.DestroyKind;
@@ -1877,7 +1877,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return presentWeaponKind(((Weapon) item).getWeaponKind());
 			case SPELL:
 				// TODO
-				return ((ISpell) item).getSpellKind().toString().toLowerCase() + " spell";
+				return ((Spell) item).getSpellKind().toString().toLowerCase() + " spell";
 			case POTION:
 				final Potion p = (Potion) item;
 				return fullPotionName(p.getPotionKind(), 1);

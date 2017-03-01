@@ -26,8 +26,6 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.attack.ISpell;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.IArmor;
@@ -43,6 +41,8 @@ import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.shield.Shield;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.ui.ToggableMenu;
@@ -112,7 +112,7 @@ public class PermanentInventoryPanel extends Actor {
 	private final List<List<ToDraw>> columns;
 
 	/** Spell at index {@code i} should be bound to shortcut i */
-	private /* @Nullable */ ISpell[] spellBindings;
+	private /* @Nullable */ Spell[] spellBindings;
 
 	private final /* Nullable */ Color equippedColor;
 
@@ -216,14 +216,14 @@ public class PermanentInventoryPanel extends Actor {
 		return null;
 	}
 
-	public /* @Nullable */ ISpell getSpellBoundBy(int i) {
+	public /* @Nullable */ Spell getSpellBoundBy(int i) {
 		if (spellBindings == null || spellBindings.length <= i)
 			return null;
 		else
 			return spellBindings[i];
 	}
 
-	public int getSpellBinding(ISpell spell) {
+	public int getSpellBinding(Spell spell) {
 		if (spellBindings == null)
 			return -1;
 		else {
@@ -340,7 +340,7 @@ public class PermanentInventoryPanel extends Actor {
 	}
 
 	private void drawSpells(Batch batch) {
-		final ISpell[] spells = element.getInventory().getSpells();
+		final Spell[] spells = element.getInventory().getSpells();
 		final int nbs = getNbSpells();
 		if (nbs == 0)
 			/* Nothing to do */
@@ -356,7 +356,7 @@ public class PermanentInventoryPanel extends Actor {
 		int j = 0;
 		clearSpellBindings();
 		while (j < nbSpellsShown) {
-			ISpell spell = null;
+			Spell spell = null;
 			/* Find spell to draw */
 			for (int i = si; i < spells.length; i++) {
 				spell = spells[i];
@@ -386,7 +386,7 @@ public class PermanentInventoryPanel extends Actor {
 
 	private IColoredString<Color> buf;
 
-	private void drawSpell(Batch batch, float y, ISpell spell, int spellIdx) {
+	private void drawSpell(Batch batch, float y, Spell spell, int spellIdx) {
 		assert !spell.isBlank();
 		final SpellKind sk = spell.getSpellKind();
 		assert sk != null;
@@ -422,14 +422,14 @@ public class PermanentInventoryPanel extends Actor {
 		}
 	}
 
-	private void setSpellBinding(int i, ISpell spell) {
+	private void setSpellBinding(int i, Spell spell) {
 		final int reqLen = i + 1;
 		if (spellBindings == null)
-			spellBindings = new ISpell[reqLen];
+			spellBindings = new Spell[reqLen];
 		if (spellBindings.length < reqLen) {
 			/* Enlarge it */
-			final ISpell[] save = spellBindings;
-			spellBindings = new ISpell[reqLen];
+			final Spell[] save = spellBindings;
+			spellBindings = new Spell[reqLen];
 			for (int j = 0; j < save.length; j++)
 				spellBindings[j] = save[j];
 		}
@@ -438,7 +438,7 @@ public class PermanentInventoryPanel extends Actor {
 	}
 
 	public static void appendCooldowningSpell(HColorCenter<Color> hcc, IColoredString<Color> acc,
-			ISpell spell, String toShow) {
+			Spell spell, String toShow) {
 		final int availableChars = toShow.length();
 		final int cooldown = spell.getActualCooldown();
 		final int formalCooldown = spell.getFormalCooldown();
@@ -743,9 +743,9 @@ public class PermanentInventoryPanel extends Actor {
 
 	private int getNbSpells() {
 		int result = 0;
-		final ISpell[] spells = element.getInventory().getSpells();
+		final Spell[] spells = element.getInventory().getSpells();
 		if (spells != null) {
-			for (ISpell spell : spells) {
+			for (Spell spell : spells) {
 				if (spell != null && !spell.isBlank())
 					result++;
 			}

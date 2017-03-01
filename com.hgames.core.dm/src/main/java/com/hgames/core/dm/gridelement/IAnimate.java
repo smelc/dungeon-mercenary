@@ -8,8 +8,6 @@ import com.hgames.core.dm.IRace;
 import com.hgames.core.dm.InRightPartElement;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.attack.IAttacker;
-import com.hgames.core.dm.attack.ISpell;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.effect.ProtectionEffect;
@@ -17,6 +15,8 @@ import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.core.dm.group.IGroup;
 import com.hgames.core.dm.item.Inventory;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Movable;
 import com.hgames.core.dm.monster.AI;
@@ -325,7 +325,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 			int sum = 0;
 			int nb = 0;
 
-			for (ISpell spell : attrs.spellBook.getSpells()) {
+			for (Spell spell : attrs.spellBook.getSpells()) {
 				sum += (spell.getCastDistance(this) / 2);
 				nb++;
 			}

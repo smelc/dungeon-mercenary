@@ -37,7 +37,6 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.animations.IAnimationsPerformer;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
@@ -47,6 +46,7 @@ import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.highscores.HighScore;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ThrowableItemSolver;
+import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LevelUtils;
 import com.hgames.core.dm.messages.IMessages;
@@ -599,7 +599,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public char getSpellCastingShortcut(ISpell s) {
+	public char getSpellCastingShortcut(Spell s) {
 		final PermanentInventoryPanel pip = getPermanentInventoryPanel();
 		if (pip == null)
 			return 'x';

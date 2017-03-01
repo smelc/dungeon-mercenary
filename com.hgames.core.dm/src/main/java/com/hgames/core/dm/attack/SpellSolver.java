@@ -17,8 +17,6 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.Utils.CoordAndDistance;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
-import com.hgames.core.dm.attack.ISpell.BeamSpellKind;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.dm.attack.force.ForceSolver;
 import com.hgames.core.dm.color.HColorCenter;
@@ -37,6 +35,9 @@ import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.group.IGroup.GroupKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.BeamSpellKind;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.weapon.IWeaponDamage;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.Level;
@@ -86,13 +87,13 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	protected final /* @Nullable */ Coord[] beam;
 
 	/** The spell to cast */
-	protected final ISpell spell;
+	protected final Spell spell;
 
 	private MonsterSpellTargetChooser targetChooser;
 
 	protected boolean wasCast = false;
 
-	public SpellSolver(Game<T> game, IAnimate attacker, Coord target, ISpell spell, Coord[] beam) {
+	public SpellSolver(Game<T> game, IAnimate attacker, Coord target, Spell spell, Coord[] beam) {
 		super(game, attacker.getLevel(), attacker);
 		assert target != null;
 		this.attacked = attacker.getLevel().extras.getWalkerAt(target);
@@ -101,7 +102,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		this.spell = spell;
 	}
 
-	public SpellSolver(Game<T> game, IAnimate attacker, IAnimate attacked, ISpell spell, Coord[] beam) {
+	public SpellSolver(Game<T> game, IAnimate attacker, IAnimate attacked, Spell spell, Coord[] beam) {
 		super(game, attacker.getLevel(), attacker);
 		assert attacked != null;
 		assert attacker.getLevel() == attacked.getLevel();

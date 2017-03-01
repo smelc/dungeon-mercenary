@@ -1,10 +1,11 @@
 package com.hgames.core.dm.attack;
 
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
 
 /**
@@ -12,7 +13,7 @@ import com.hgames.core.dm.level.Level;
  */
 public class SpellPreview {
 
-	public static boolean mayAffect(ISpell spell, IAnimate caster, IMapCell mc) {
+	public static boolean mayAffect(Spell spell, IAnimate caster, IMapCell mc) {
 		final SpellKind sk = spell.getSpellKind();
 		if (sk == null)
 			/* A blank spell, should not happen but why not */

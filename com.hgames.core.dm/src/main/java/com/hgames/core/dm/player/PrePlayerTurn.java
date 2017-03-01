@@ -9,7 +9,6 @@ import com.hgames.core.dm.Platform;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.IAttacker.AttackerKind;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
@@ -19,6 +18,7 @@ import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.level.Level;
@@ -38,7 +38,7 @@ public class PrePlayerTurn<T> {
 
 	protected final Game<T> game;
 
-	private transient List<ISpell> cooldowning = null;
+	private transient List<Spell> cooldowning = null;
 
 	public PrePlayerTurn(Game<T> game) {
 		this.game = game;
@@ -83,7 +83,7 @@ public class PrePlayerTurn<T> {
 				}
 				final int nbc = cooldowning.size();
 				for (int i = 0; i < nbc; i++) {
-					final ISpell spell = cooldowning.get(i);
+					final Spell spell = cooldowning.get(i);
 					assert spell != null;
 					if (spell.isReady())
 						game.getMessageService()
@@ -178,15 +178,15 @@ public class PrePlayerTurn<T> {
 	}
 
 	private void fillCooldowning(IAnimate player) {
-		final ISpell[] spells = player.getInventory().getSpells();
+		final Spell[] spells = player.getInventory().getSpells();
 		if (spells == null)
 			return;
 		if (cooldowning == null)
-			cooldowning = new ArrayList<ISpell>();
+			cooldowning = new ArrayList<Spell>();
 		else
 			cooldowning.clear();
 		assert cooldowning != null;
-		for (ISpell spell : spells) {
+		for (Spell spell : spells) {
 			if (spell != null && !spell.isReady())
 				cooldowning.add(spell);
 		}

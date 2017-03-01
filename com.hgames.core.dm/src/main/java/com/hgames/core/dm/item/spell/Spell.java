@@ -1,4 +1,4 @@
-package com.hgames.core.dm.attack;
+package com.hgames.core.dm.item.spell;
 
 import java.io.Serializable;
 
@@ -23,7 +23,7 @@ import com.hgames.lib.color.ImmutableIColor;
 /**
  * @author smelC
  */
-public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Serializable {
+public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Serializable {
 
 	public SpellKind getSpellKind();
 
@@ -53,7 +53,7 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 	/** The spell's radius or anything negative if irrelevant */
 	public int getRadius();
 
-	public ISpell boost();
+	public Spell boost();
 
 	public boolean isReady();
 
@@ -624,7 +624,7 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 	/**
 	 * @author smelC
 	 */
-	public static final class Impl extends Item.SkeletonWithBoostRunics implements ISpell {
+	public static final class Impl extends Item.SkeletonWithBoostRunics implements Spell {
 
 		// Null for a blank spell book
 		protected final /* @Nullable */ SpellKind spellKind;
@@ -644,7 +644,7 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 			this.cooldown = 0;
 		}
 
-		public static ISpell createMonsterSpell(int level, SpellKind spellKind) {
+		public static Spell createMonsterSpell(int level, SpellKind spellKind) {
 			return new Impl(0, spellKind, false);
 		}
 
@@ -722,7 +722,7 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 		}
 
 		@Override
-		public ISpell addToRunicKindLevel(RunicKind rk, int variation) {
+		public Spell addToRunicKindLevel(RunicKind rk, int variation) {
 			if (spellKind == null) {
 				if (variation < 0) {
 					Global.errLog(Tags.GAME,
@@ -748,7 +748,7 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 		}
 
 		@Override
-		public ISpell curse() {
+		public Spell curse() {
 			return new Impl(boost, spellKind, cursed);
 		}
 
@@ -810,7 +810,7 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 		}
 
 		@Override
-		public ISpell boost() {
+		public Spell boost() {
 			return addToRunicKindLevel(RunicKind.VANILLA, 1);
 		}
 

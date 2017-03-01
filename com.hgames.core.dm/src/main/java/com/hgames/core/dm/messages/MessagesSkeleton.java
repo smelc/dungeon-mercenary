@@ -1,7 +1,7 @@
 package com.hgames.core.dm.messages;
 
-import com.hgames.core.dm.attack.ISpell.BeamSpellKind;
 import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.spell.Spell.BeamSpellKind;
 
 /**
  * Helper skeletal implementation of {@link IMessages}.

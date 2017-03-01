@@ -8,7 +8,6 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Strings;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemKind;
@@ -19,6 +18,7 @@ import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.shield.Shield;
+import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -45,7 +45,7 @@ public class Inventory implements Serializable {
 	protected final Shield[] shields;
 
 	/** The spells. */
-	protected final /* @Nullable */ ISpell[] spells;
+	protected final /* @Nullable */ Spell[] spells;
 
 	protected final int maxNbBombs;
 
@@ -103,7 +103,7 @@ public class Inventory implements Serializable {
 		this.weapons = new Weapon[nbWeapons];
 		this.armors = new IArmor[nbArmors];
 		this.shields = new Shield[nbShields];
-		this.spells = nbSpells == 0 ? null : new ISpell[nbSpells];
+		this.spells = nbSpells == 0 ? null : new Spell[nbSpells];
 		this.maxNbBombs = nbBombs;
 		this.maxNbPotions = nbPotions;
 	}
@@ -161,7 +161,7 @@ public class Inventory implements Serializable {
 		return runics;
 	}
 
-	public /* @Nullable */ ISpell[] getSpells() {
+	public /* @Nullable */ Spell[] getSpells() {
 		return spells;
 	}
 
@@ -314,7 +314,7 @@ public class Inventory implements Serializable {
 			}
 		}
 		case SPELL: {
-			final ISpell s = (ISpell) item;
+			final Spell s = (Spell) item;
 			final boolean added = add(spells, s);
 			return new InventoryAddResult.Impl(added, false, false, false);
 		}
@@ -654,7 +654,7 @@ public class Inventory implements Serializable {
 	public boolean tickTurn() {
 		boolean change = false;
 		if (spells != null) {
-			for (ISpell spell : spells) {
+			for (Spell spell : spells) {
 				if (spell != null)
 					change |= spell.tickTurn();
 			}
@@ -695,7 +695,7 @@ public class Inventory implements Serializable {
 		}
 
 		if (spells != null) {
-			for (ISpell s : spells) {
+			for (Spell s : spells) {
 				if (s != null)
 					result.add(toDisplay(ip, s, 1));
 			}
@@ -824,7 +824,7 @@ public class Inventory implements Serializable {
 		case SHIELD:
 			return contains(shields, (Shield) i);
 		case SPELL:
-			return contains(spells, (ISpell) i);
+			return contains(spells, (Spell) i);
 		case WEAPON:
 			return contains(weapons, (Weapon) i);
 		}

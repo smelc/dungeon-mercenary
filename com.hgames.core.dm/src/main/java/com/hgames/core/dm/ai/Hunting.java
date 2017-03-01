@@ -13,14 +13,14 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.IRace.Intelligence;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.ISpellSolver;
 import com.hgames.core.dm.attack.SpellSolver;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.group.IGroup;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.pool.HPool;
@@ -271,7 +271,7 @@ public class Hunting {
 			return false;
 		final IAnimate monster = mte.getAnimate();
 		/* Try teleporting away if possible */
-		final ISpell teleportation = monster.getAttributes().getSpell(SpellKind.TELEPORTATION);
+		final Spell teleportation = monster.getAttributes().getSpell(SpellKind.TELEPORTATION);
 		final boolean canTeleportAway = teleportation != null && teleportation.isReady();
 		if (canTeleportAway) {
 			final ISpellSolver<T> iss = new SpellSolver<T>(mte.game, monster, hunted, teleportation, null);

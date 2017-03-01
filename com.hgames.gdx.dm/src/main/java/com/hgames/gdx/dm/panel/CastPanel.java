@@ -7,10 +7,10 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.IKeysInterpretation.Action;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ItemPresenter;
+import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
@@ -26,7 +26,7 @@ import squidpony.panel.IColoredString;
 public final class CastPanel extends StuffPanel {
 
 	private final IAnimate player;
-	private final List<ISpell> spells;
+	private final List<Spell> spells;
 
 	public CastPanel(GDXGame game, IAnimate player) {
 		super(game, null);
@@ -39,12 +39,12 @@ public final class CastPanel extends StuffPanel {
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
 
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.CAST, true) + ":");
-		final ISpell[] spells = player.getInventory().getSpells();
-		this.spells = new ArrayList<ISpell>(spells == null ? 0 : spells.length);
+		final Spell[] spells = player.getInventory().getSpells();
+		this.spells = new ArrayList<Spell>(spells == null ? 0 : spells.length);
 		final ItemPresenter<Color> ip = game.getItemPresenter();
 		if (spells != null) {
 			for (int i = 0, j = 1; i < spells.length; i++) {
-				final ISpell spell = spells[i];
+				final Spell spell = spells[i];
 				if (spell == null)
 					continue;
 				this.spells.add(spell);
@@ -89,7 +89,7 @@ public final class CastPanel extends StuffPanel {
 	protected int getDefaultFocusIndex(List<IColoredString<Color>> text) {
 		final int sz = spells.size();
 		for (int i = 0; i < sz; i++) {
-			final ISpell spell = spells.get(i);
+			final Spell spell = spells.get(i);
 			if (spell != null && spell.isReady())
 				/* +1: skip header */
 				return i + 1;
@@ -119,7 +119,7 @@ public final class CastPanel extends StuffPanel {
 		}
 
 		assert jdx < tsz;
-		final ISpell spell = spells.get(jdx);
+		final Spell spell = spells.get(jdx);
 		if (!spell.isReady()) {
 			return;
 		}
@@ -131,7 +131,7 @@ public final class CastPanel extends StuffPanel {
 		cancel();
 	}
 
-	private void goIntoCastingMode(ISpell spell) {
+	private void goIntoCastingMode(Spell spell) {
 		game.toggleThrowMode(new SpellCastingSolver<Color>(game, player, spell, false));
 	}
 

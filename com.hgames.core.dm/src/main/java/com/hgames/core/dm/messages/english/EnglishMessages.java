@@ -9,10 +9,6 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.dm.attack.IAttacker;
-import com.hgames.core.dm.attack.ISpell;
-import com.hgames.core.dm.attack.ISpell.BeamSpellKind;
-import com.hgames.core.dm.attack.ISpell.SpellActionKind;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.force.ForceBlocker;
 import com.hgames.core.dm.attack.force.ForceBlocker.ForceBlockerKind;
 import com.hgames.core.dm.color.HColorCenter;
@@ -45,6 +41,10 @@ import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.BeamSpellKind;
+import com.hgames.core.dm.item.spell.Spell.SpellActionKind;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
@@ -412,7 +412,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			result.append("throw this " + en_presentPotionKind(potion.getPotionKind()) + " potion ");
 			break;
 		case SPELL:
-			final ISpell spell = (ISpell) tosi;
+			final Spell spell = (Spell) tosi;
 			result.append("cast " + en_presentSpellKind(spell.getSpellKind()));
 			break;
 		}
@@ -1205,7 +1205,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			break;
 		case SPELL:
 			result = "You can neither unequip nor drop this "
-					+ en_presentSpellKind(((ISpell) item).getSpellKind()) + " spell";
+					+ en_presentSpellKind(((Spell) item).getSpellKind()) + " spell";
 			break;
 		case ARMOR:
 		case SHIELD:
@@ -2931,7 +2931,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case POTION:
 			return en_presentPotionKind(((Potion) item).getPotionKind());
 		case SPELL:
-			return en_presentSpellKind(((ISpell) item).getSpellKind());
+			return en_presentSpellKind(((Spell) item).getSpellKind());
 		case WEAPON:
 			return en_presentWeaponKind(((Weapon) item).getWeaponKind());
 		case SHIELD:
@@ -2947,7 +2947,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case SHIELD:
 			return en_presentShieldKind(((Shield) iwr).getShieldKind());
 		case SPELL:
-			return en_presentSpellKind(((ISpell) iwr).getSpellKind());
+			return en_presentSpellKind(((Spell) iwr).getSpellKind());
 		case WEAPON:
 			return en_presentWeaponKind(((Weapon) iwr).getWeaponKind());
 		}
@@ -3308,7 +3308,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case SHIELD:
 			return en_presentShieldKind(((Shield) item).getShieldKind());
 		case SPELL:
-			return en_presentSpellKind(((ISpell) item).getSpellKind()) + " spell";
+			return en_presentSpellKind(((Spell) item).getSpellKind()) + " spell";
 		case WEAPON:
 			return en_presentWeaponKind(((Weapon) item).getWeaponKind());
 		case POTION:

@@ -23,7 +23,6 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.achievements.AchievementsRecordingHandler;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Altar;
@@ -37,6 +36,7 @@ import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.shield.Shield;
+import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.panel.AddRunicPanel;
@@ -705,7 +705,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 		case SHIELD:
 			return new ShieldItemPanel(game, player, (Shield) item, openInventoryPanelOnCancel);
 		case SPELL:
-			return new SpellItemPanel(game, player, (ISpell) item, openInventoryPanelOnCancel);
+			return new SpellItemPanel(game, player, (Spell) item, openInventoryPanelOnCancel);
 		case WEAPON:
 			return new WeaponItemPanel(game, player, (Weapon) item, openInventoryPanelOnCancel);
 		}

@@ -10,10 +10,8 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ContactAttackSolver;
 import com.hgames.core.dm.attack.IAttackSolver;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.LightningSolver;
 import com.hgames.core.dm.attack.SwordSpecialAttackSolver;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.force.ForceSolver;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
@@ -37,6 +35,8 @@ import com.hgames.core.dm.item.potion.PotionSolver;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.IWeaponDamage;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
@@ -579,7 +579,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	@Override
-	protected List<IColoredString<IColor>> describeSpell(IAnimate ae, ISpell s) {
+	protected List<IColoredString<IColor>> describeSpell(IAnimate ae, Spell s) {
 		return esd.describeSpell(ae, s);
 	}
 
@@ -1128,7 +1128,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append(
 				" the adversay suffers, every turn, as many damages as the remaining duration of the poison, i.e. with this runic it'll suffer a total of ",
 				null);
-		final int damage = ISpell.SpellKind.getDamages(SpellKind.POISON, level);
+		final int damage = Spell.SpellKind.getDamages(SpellKind.POISON, level);
 		buf.appendInt(damage, DAMAGE);
 		buf.append(" damage", null);
 		if (1 < damage)
@@ -1140,7 +1140,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" would increase the duration to ", null);
 			buf.appendInt(level + 1, DAMAGE);
 			buf.append(" turns and damages to", null);
-			final int nextDamage = ISpell.SpellKind.getDamages(SpellKind.POISON, level + 1);
+			final int nextDamage = Spell.SpellKind.getDamages(SpellKind.POISON, level + 1);
 			buf.appendInt(nextDamage, DAMAGE);
 			buf.append(")", null);
 		}

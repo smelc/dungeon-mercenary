@@ -3,14 +3,14 @@ package com.hgames.core.dm.player;
 import java.util.List;
 
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.attack.ISpell;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.IArmor.ArmorKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunic.SlayingKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.shield.ShieldImpl;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.weapon.Weapon;
@@ -42,8 +42,8 @@ public enum Class {
 			return;
 		case CONJUROR_OF_CHEAP_TRICKS:
 			TOURIST.addItems(acc);
-			acc.add(new ISpell.Impl(1, SpellKind.FORCE, false));
-			acc.add(new ISpell.Impl(1, SpellKind.TELEPORTATION, false));
+			acc.add(new Spell.Impl(1, SpellKind.FORCE, false));
+			acc.add(new Spell.Impl(1, SpellKind.TELEPORTATION, false));
 			return;
 		case OPTIMIST:
 			acc.add(Weapons.DAGGER.deepClone());
@@ -51,8 +51,8 @@ public enum Class {
 			return;
 		case ELEMENTS_CONJUROR:
 			TOURIST.addItems(acc);
-			acc.add(new ISpell.Impl(1, SpellKind.FIREBOLT, false));
-			acc.add(new ISpell.Impl(1, SpellKind.LIGHTNING, false));
+			acc.add(new Spell.Impl(1, SpellKind.FIREBOLT, false));
+			acc.add(new Spell.Impl(1, SpellKind.LIGHTNING, false));
 			return;
 		case FILTH_ASSASSIN: {
 			Weapon w = Weapons.DAGGER.deepClone();
@@ -63,7 +63,7 @@ public enum Class {
 		case FILTH_MAGE:
 			TOURIST.addItems(acc);
 			/* Because spells start at +1 */
-			acc.add(new ISpell.Impl(FILTH_POISON_LEVEL - 1, SpellKind.POISON, false));
+			acc.add(new Spell.Impl(FILTH_POISON_LEVEL - 1, SpellKind.POISON, false));
 			return;
 		case KNIGHT:
 			acc.add(Weapons.SWORD.deepClone());
@@ -71,18 +71,18 @@ public enum Class {
 			return;
 		case UNDEAD_COMMANDER:
 			TOURIST.addItems(acc);
-			acc.add(new ISpell.Impl(1, SpellKind.RAISE_SKELETON, false));
-			acc.add(new ISpell.Impl(1, SpellKind.PROTECTION, false));
+			acc.add(new Spell.Impl(1, SpellKind.RAISE_SKELETON, false));
+			acc.add(new Spell.Impl(1, SpellKind.PROTECTION, false));
 			return;
 		case PRIEST:
 			TOURIST.addItems(acc);
-			acc.add(new ISpell.Impl(1, SpellKind.HEALTH, false));
-			acc.add(new ISpell.Impl(1, SpellKind.PROTECTION, false));
+			acc.add(new Spell.Impl(1, SpellKind.HEALTH, false));
+			acc.add(new Spell.Impl(1, SpellKind.PROTECTION, false));
 			return;
 		case NECROMANCER:
 			TOURIST.addItems(acc);
-			acc.add(new ISpell.Impl(1, SpellKind.RAISE_SKELETON, false));
-			acc.add(new ISpell.Impl(1, SpellKind.VAMPIRISM, false));
+			acc.add(new Spell.Impl(1, SpellKind.RAISE_SKELETON, false));
+			acc.add(new Spell.Impl(1, SpellKind.VAMPIRISM, false));
 			return;
 		case PALADIN:
 			acc.add(Weapons.SWORD.deepClone());

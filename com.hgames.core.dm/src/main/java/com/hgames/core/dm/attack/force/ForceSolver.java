@@ -5,8 +5,6 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.attack.IAttackSolver;
-import com.hgames.core.dm.attack.ISpell;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.force.Affected.AffectedKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.Game.PlayerChangeLevelException;
@@ -15,6 +13,8 @@ import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemNCoord;
@@ -57,7 +57,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			forceLevel = trigger.getLevel(RunicKind.FORCE);
 			break;
 		case SPELL:
-			final ISpell s = (ISpell) trigger;
+			final Spell s = (Spell) trigger;
 			forceLevel = s.getSpellKind() == SpellKind.FORCE ? s.getEffectiveLevel() : 0;
 			break;
 		}

@@ -9,8 +9,6 @@ import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.attack.ISpell;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.IGame.ColorFilterKind;
 import com.hgames.core.dm.grid.ILevelColors;
@@ -27,6 +25,8 @@ import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.monster.DragonColor;
 import com.hgames.lib.Pair;
@@ -413,7 +413,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				final IRunic r = (IRunic) icp.toFGColorProvider();
 				return get(r.getRunicKind().getColor());
 			case SPELL:
-				final ISpell s = (ISpell) icp.toFGColorProvider();
+				final Spell s = (Spell) icp.toFGColorProvider();
 				final SpellKind sk = s.getSpellKind();
 				if (sk == null)
 					/* Blank spell */

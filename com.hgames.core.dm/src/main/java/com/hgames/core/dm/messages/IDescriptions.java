@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Forge;
@@ -16,6 +15,7 @@ import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.shield.Shield;
+import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -107,7 +107,7 @@ public interface IDescriptions {
 			case SHIELD:
 				return describeShield(ae, (Shield) i);
 			case SPELL:
-				return describeSpell(ae, (ISpell) i);
+				return describeSpell(ae, (Spell) i);
 			case WEAPON:
 				return describeWeapon(ae, (Weapon) i);
 			}
@@ -124,7 +124,7 @@ public interface IDescriptions {
 
 		protected abstract List<IColoredString<IColor>> describeShield(IAnimate ae, Shield s);
 
-		protected abstract List<IColoredString<IColor>> describeSpell(IAnimate ae, ISpell s);
+		protected abstract List<IColoredString<IColor>> describeSpell(IAnimate ae, Spell s);
 
 		protected abstract List<IColoredString<IColor>> describeWeapon(IAnimate ae, Weapon w);
 

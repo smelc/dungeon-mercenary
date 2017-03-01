@@ -6,16 +6,16 @@ import java.util.Set;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.ISpellSolver;
 import com.hgames.core.dm.attack.SpellPreview;
 import com.hgames.core.dm.attack.SpellSolver;
-import com.hgames.core.dm.attack.ISpell.BeamSpellKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.ThrowableItemSolver;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.technique.IAOE;
 import com.hgames.core.dm.technique.IAOE.CoordNDouble;
@@ -28,7 +28,7 @@ import squidpony.squidmath.Coord;
  * @param <U>
  *            The type of colors
  */
-public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, ISpell> {
+public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 
 	/**
 	 * @param game
@@ -38,7 +38,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, ISpell> 
 	 *            Whether the shortcut toggling the throw/quaff panel may be
 	 *            suggested (i.e. give true if this panel is NOT used).
 	 */
-	public SpellCastingSolver(Game<U> game, IAnimate ae, ISpell item, boolean shouldSuggestPanelShortcut) {
+	public SpellCastingSolver(Game<U> game, IAnimate ae, Spell item, boolean shouldSuggestPanelShortcut) {
 		super(game, ae, item, shouldSuggestPanelShortcut);
 	}
 

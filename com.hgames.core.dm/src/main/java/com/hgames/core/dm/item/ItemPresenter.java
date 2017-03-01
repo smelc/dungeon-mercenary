@@ -3,13 +3,13 @@ package com.hgames.core.dm.item;
 import java.util.Iterator;
 
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.shield.Shield;
+import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.lib.color.IColor;
@@ -97,7 +97,7 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 			break;
 		}
 		case SPELL:
-			final ISpell s = (ISpell) item;
+			final Spell s = (Spell) item;
 			buf.append(msgs.someSpellKind(s.getSpellKind(), s.getDisplayedLevel(), 0 < verbosity));
 			break;
 		case WEAPON:

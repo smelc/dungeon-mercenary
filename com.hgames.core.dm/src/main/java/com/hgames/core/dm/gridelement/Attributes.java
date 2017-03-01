@@ -10,13 +10,13 @@ import java.util.List;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.attack.ISpell;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.attack.SpellBook;
 import com.hgames.core.dm.effect.Effect;
 import com.hgames.core.dm.effect.EffectCategory;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.effect.ProtectionEffect;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.lib.Pair;
 import com.hgames.rhogue.effect.IEffect;
@@ -250,12 +250,12 @@ public final class Attributes implements Serializable {
 		if (spellBook == null)
 			return false;
 		else {
-			final ISpell spell = spellBook.getSpell(sk);
+			final Spell spell = spellBook.getSpell(sk);
 			return spell != null && spell.isReady();
 		}
 	}
 
-	public ISpell getSpell(SpellKind sk) {
+	public Spell getSpell(SpellKind sk) {
 		return spellBook == null ? null : spellBook.getSpell(sk);
 	}
 

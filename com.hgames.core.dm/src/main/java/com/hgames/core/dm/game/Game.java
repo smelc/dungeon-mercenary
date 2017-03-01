@@ -27,7 +27,6 @@ import com.hgames.core.dm.attack.ContactAttackSolver;
 import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.attack.IAttackSolver.Spatter;
 import com.hgames.core.dm.attack.IAttacker;
-import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.SwordSpecialAttackSolver;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.dungeonmercenary.DMLevelGenerator;
@@ -41,6 +40,7 @@ import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.InventoryAddResult;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemPresenter;
+import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.level.BarrelNCoord;
 import com.hgames.core.dm.level.ILevelBuildingInstructions;
@@ -880,7 +880,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	}
 
 	/** @return 'x' if there's no binding */
-	public abstract char getSpellCastingShortcut(ISpell spell);
+	public abstract char getSpellCastingShortcut(Spell spell);
 
 	@Override
 	public boolean isBeingScheduled(Level<?> level) {

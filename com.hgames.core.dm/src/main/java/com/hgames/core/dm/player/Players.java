@@ -5,8 +5,6 @@ import java.util.List;
 
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IRace;
-import com.hgames.core.dm.attack.ISpell;
-import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.IRunic;
@@ -21,6 +19,8 @@ import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.shield.ShieldImpl;
 import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.monster.AI;
@@ -73,7 +73,7 @@ public class Players {
 			}
 			for (SpellKind sk : SpellKind.values()) {
 				if (sk.canBeGenerated())
-					inventory.add(new ISpell.Impl(5, sk, false));
+					inventory.add(new Spell.Impl(5, sk, false));
 			}
 		}
 		return result;
