@@ -37,7 +37,7 @@ import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.group.IGroup.GroupKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.IWeaponDamage;
+import com.hgames.core.dm.item.weapon.IWeaponDamage;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;

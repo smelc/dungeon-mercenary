@@ -6,12 +6,12 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IGameMenusManager;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.item.AbstractWeaponOrShieldSolver;
-import com.hgames.core.dm.item.IWeapon;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
+import com.hgames.core.dm.item.weapon.IWeapon;
 import com.hgames.gdx.dm.GDXGame;
 
 /**

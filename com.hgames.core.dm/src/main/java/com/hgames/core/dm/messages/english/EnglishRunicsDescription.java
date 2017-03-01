@@ -13,12 +13,12 @@ import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ArmorOrShield;
 import com.hgames.core.dm.item.IRunic;
-import com.hgames.core.dm.item.IWeapon;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemKind;
+import com.hgames.core.dm.item.weapon.IWeapon;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.lib.color.IColor;
 

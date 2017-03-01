@@ -10,6 +10,7 @@ import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.weapon.IWeapon;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
 /**

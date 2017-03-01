@@ -1,4 +1,4 @@
-package com.hgames.core.dm.item;
+package com.hgames.core.dm.item.weapon;
 
 import java.util.ArrayList;
 import java.util.Collections;

@@ -1,8 +1,12 @@
-package com.hgames.core.dm.item;
+package com.hgames.core.dm.item.weapon;
 
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.IRunics;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
 /**
@@ -199,21 +203,6 @@ public interface IWeapon extends Item, ItemWithRunics {
 		}
 
 		@Override
-		public char toDraw() {
-			return Constants.WEAPON;
-		}
-
-		@Override
-		public final ItemWithRunicKind getIWRKind() {
-			return ItemWithRunicKind.WEAPON;
-		}
-
-		@Override
-		public final IWeapon.WeaponKind getWeaponKind() {
-			return wk;
-		}
-
-		@Override
 		public int hashCode() {
 			final int prime = 31;
 			int result = super.hashCode();
@@ -242,8 +231,9 @@ public interface IWeapon extends Item, ItemWithRunics {
 	 * 
 	 * @author smelC
 	 */
-	public static class Impl extends IWeapon.Skeleton {
+	public static class Impl extends Item.SkeletonWithRunics implements IWeapon {
 
+		protected final WeaponKind wk;
 		protected final int parry;
 		protected final IWeaponDamage iwd;
 
@@ -251,7 +241,8 @@ public interface IWeapon extends Item, ItemWithRunics {
 
 		public Impl(IWeapon.WeaponKind wk, IWeaponDamage iwd, int parry, /* @Nullable */ IRunics runics,
 				boolean isCursed) {
-			super(wk, runics, isCursed);
+			super(runics, isCursed);
+			this.wk = wk;
 			assert iwd != null;
 			this.iwd = iwd;
 			this.parry = parry;
@@ -335,8 +326,54 @@ public interface IWeapon extends Item, ItemWithRunics {
 		}
 
 		@Override
+		public char toDraw() {
+			return Constants.WEAPON;
+		}
+
+		@Override
+		public final ItemWithRunicKind getIWRKind() {
+			return ItemWithRunicKind.WEAPON;
+		}
+
+		@Override
+		public final IWeapon.WeaponKind getWeaponKind() {
+			return wk;
+		}
+
+		@Override
 		public IWeapon deepClone() {
 			return new Impl(wk, iwd, parry, runics, isCursed);
+		}
+
+		@Override
+		public int hashCode() {
+			final int prime = 31;
+			int result = super.hashCode();
+			result = prime * result + ((iwd == null) ? 0 : iwd.hashCode());
+			result = prime * result + parry;
+			result = prime * result + ((wk == null) ? 0 : wk.hashCode());
+			return result;
+		}
+
+		@Override
+		public boolean equals(Object obj) {
+			if (this == obj)
+				return true;
+			if (!super.equals(obj))
+				return false;
+			if (getClass() != obj.getClass())
+				return false;
+			Impl other = (Impl) obj;
+			if (iwd == null) {
+				if (other.iwd != null)
+					return false;
+			} else if (!iwd.equals(other.iwd))
+				return false;
+			if (parry != other.parry)
+				return false;
+			if (wk != other.wk)
+				return false;
+			return true;
 		}
 
 		@Override

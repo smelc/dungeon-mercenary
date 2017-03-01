@@ -6,6 +6,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
+import com.hgames.core.dm.item.weapon.IWeapon;
 
 /**
  * What happens when an action is done with a {@link IWeapon} or {@link Shield}

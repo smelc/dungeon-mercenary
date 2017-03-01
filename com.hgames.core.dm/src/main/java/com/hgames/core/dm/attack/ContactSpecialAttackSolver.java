@@ -17,7 +17,7 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.IWeapon;
+import com.hgames.core.dm.item.weapon.IWeapon;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.move.MoveOption;

@@ -8,6 +8,7 @@ import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.potion.Potion;
+import com.hgames.core.dm.item.weapon.IWeapon;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.lib.color.IColor;
 

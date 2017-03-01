@@ -12,6 +12,8 @@ import com.hgames.core.dm.item.Shield.ShieldKind;
 import com.hgames.core.dm.item.potion.PotionImpl;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.level.Level;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 

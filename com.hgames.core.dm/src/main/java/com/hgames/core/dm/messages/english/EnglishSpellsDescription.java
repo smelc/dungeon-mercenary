@@ -18,7 +18,7 @@ import com.hgames.core.dm.attack.force.ForceSolver;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.IWeaponDamage;
+import com.hgames.core.dm.item.weapon.IWeaponDamage;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;

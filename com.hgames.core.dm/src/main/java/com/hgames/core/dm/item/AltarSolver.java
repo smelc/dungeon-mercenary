@@ -7,6 +7,7 @@ import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.weapon.IWeapon;
 import com.hgames.core.dm.level.Level;
 
 /**

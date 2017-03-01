@@ -15,7 +15,7 @@ import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.IWeapon;
+import com.hgames.core.dm.item.weapon.IWeapon;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemNCoord;
 import com.hgames.core.dm.item.ItemWithRunics;

@@ -1,4 +1,4 @@
-package com.hgames.core.dm.item;
+package com.hgames.core.dm.item.weapon;
 
 import java.io.Serializable;
 
@@ -24,6 +24,12 @@ public interface IWeaponDamage extends Serializable {
 	 * @return The maximum that {@link #deal(RNG)} can return.
 	 */
 	public int getMax();
+
+	@Override
+	public int hashCode();
+
+	@Override
+	public boolean equals(Object obj);
 
 	/**
 	 * @author smelC
@@ -62,6 +68,34 @@ public interface IWeaponDamage extends Serializable {
 		@Override
 		public int getMax() {
 			return base + (numbers * faces);
+		}
+
+		@Override
+		public int hashCode() {
+			final int prime = 31;
+			int result = 1;
+			result = prime * result + base;
+			result = prime * result + faces;
+			result = prime * result + numbers;
+			return result;
+		}
+
+		@Override
+		public boolean equals(Object obj) {
+			if (this == obj)
+				return true;
+			if (obj == null)
+				return false;
+			if (getClass() != obj.getClass())
+				return false;
+			Dices other = (Dices) obj;
+			if (base != other.base)
+				return false;
+			if (faces != other.faces)
+				return false;
+			if (numbers != other.numbers)
+				return false;
+			return true;
 		}
 
 		@Override

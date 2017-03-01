@@ -16,6 +16,7 @@ import com.hgames.core.dm.item.Item.ItemKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.weapon.IWeapon;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.Colors;

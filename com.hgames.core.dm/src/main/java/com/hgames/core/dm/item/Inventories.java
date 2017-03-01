@@ -2,6 +2,9 @@ package com.hgames.core.dm.item;
 
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.weapon.IWeapon;
+import com.hgames.core.dm.item.weapon.IWeaponDamage;
+import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.monster.DragonColor;
 
 /**
