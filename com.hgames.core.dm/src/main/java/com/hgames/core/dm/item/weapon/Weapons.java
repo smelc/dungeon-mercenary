@@ -23,25 +23,25 @@ public class Weapons {
 	 * #ALL_WIELDABLE_WEAPONS
 	 */
 	/** Damages: 6 + 1D3 = 7-9, parry: -1 */
-	public static final IWeapon AXE = new IWeapon.Impl(IWeapon.WeaponKind.AXE,
+	public static final IWeapon AXE = new WeaponImpl(IWeapon.WeaponKind.AXE,
 			new IWeaponDamage.Dices(6, 3, 1), -1, null, false);
 	/** Damages: 2 + 1D2 = 3-4, parry: 0 */
-	public static final IWeapon DAGGER = new IWeapon.Impl(IWeapon.WeaponKind.DAGGER,
+	public static final IWeapon DAGGER = new WeaponImpl(IWeapon.WeaponKind.DAGGER,
 			new IWeaponDamage.Dices(2, 2, 1), 0, null, false);
 	/** Damages: 6 + 1D3 = 7-9, parry: -1 */
-	public static final IWeapon FALCHION = new IWeapon.Impl(IWeapon.WeaponKind.FALCHION,
+	public static final IWeapon FALCHION = new WeaponImpl(IWeapon.WeaponKind.FALCHION,
 			new IWeaponDamage.Dices(1, 6, 1), 0, null, false);
 	/** Damages: 11 + 1D5 = 12-17, parry: -2 */
-	public static final IWeapon GREAT_AXE = new IWeapon.Impl(IWeapon.WeaponKind.GREAT_AXE,
+	public static final IWeapon GREAT_AXE = new WeaponImpl(IWeapon.WeaponKind.GREAT_AXE,
 			new IWeaponDamage.Dices(11, 5, 1), -2, null, false);
 	/** Damages: 12 + 1D8 = 13-20, parry: 0 */
-	public static final IWeapon HAMMER = new IWeapon.Impl(IWeapon.WeaponKind.HAMMER,
+	public static final IWeapon HAMMER = new WeaponImpl(IWeapon.WeaponKind.HAMMER,
 			new IWeaponDamage.Dices(12, 8, 1), 0, null, false);
 	/** Damages: 14 + 1D10 = 15-24, parry: 0 */
-	public static final IWeapon WARHAMMER = new IWeapon.Impl(IWeapon.WeaponKind.WARHAMMER,
+	public static final IWeapon WARHAMMER = new WeaponImpl(IWeapon.WeaponKind.WARHAMMER,
 			new IWeaponDamage.Dices(14, 10, 1), 0, null, false);
 	/** Damages: 5 + 1D3 = 6-8, parry: 1 */
-	public static final IWeapon SWORD = new IWeapon.Impl(IWeapon.WeaponKind.SWORD,
+	public static final IWeapon SWORD = new WeaponImpl(IWeapon.WeaponKind.SWORD,
 			new IWeaponDamage.Dices(6, 3, 1), 1, null, false);
 
 	/**
@@ -122,7 +122,7 @@ public class Weapons {
 	 * @return A runics less, parry less weapon.
 	 */
 	public static IWeapon newRunicsLessMonsterNoParryWeapon(IWeaponDamage iwd, boolean isCursed) {
-		return new IWeapon.Impl(IWeapon.WeaponKind.MONSTER_ONLY, iwd, 0, null, isCursed);
+		return new WeaponImpl(IWeapon.WeaponKind.MONSTER_ONLY, iwd, 0, null, isCursed);
 	}
 
 	/**
