@@ -18,6 +18,7 @@ import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.lib.collection.multiset.EnumMultiset;

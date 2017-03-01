@@ -5,8 +5,8 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.Item.ItemCategory;
+import com.hgames.core.dm.item.shield.Shield;
 
 /**
  * @author smelC

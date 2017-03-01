@@ -1,8 +1,8 @@
 package com.hgames.gdx.dm.panel.itempanel;
 
 import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
+import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.gdx.dm.GDXGame;
 
 /**

@@ -9,9 +9,9 @@ import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.IArmor.ArmorKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunic.SlayingKind;
+import com.hgames.core.dm.item.shield.Shield;
+import com.hgames.core.dm.item.shield.Shield.ShieldKind;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.Shield;
-import com.hgames.core.dm.item.Shield.ShieldKind;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapons;
 
