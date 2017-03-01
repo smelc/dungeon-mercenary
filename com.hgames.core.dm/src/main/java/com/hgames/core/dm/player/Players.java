@@ -19,8 +19,8 @@ import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
-import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
+import com.hgames.core.dm.item.spell.SpellImpl;
 import com.hgames.core.dm.item.shield.ShieldImpl;
 import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.monster.AI;
@@ -73,7 +73,7 @@ public class Players {
 			}
 			for (SpellKind sk : SpellKind.values()) {
 				if (sk.canBeGenerated())
-					inventory.add(new Spell.Impl(5, sk, false));
+					inventory.add(new SpellImpl(5, sk, false));
 			}
 		}
 		return result;

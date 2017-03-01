@@ -21,6 +21,7 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
+import com.hgames.core.dm.item.spell.SpellImpl;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.IWeaponDamage;
 import com.hgames.core.dm.item.weapon.Weapons;
@@ -308,7 +309,7 @@ public class Damages {
 
 		@Override
 		public int getCooldown(int level) {
-			final Spell spell = new Spell.Impl(level, sk, false);
+			final Spell spell = new SpellImpl(level, sk, false);
 			return spell.getFormalCooldown();
 		}
 
