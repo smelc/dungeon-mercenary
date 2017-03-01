@@ -1,8 +1,8 @@
-package com.hgames.core.dm.item;
+package com.hgames.core.dm.item.potion;
 
 import java.util.EnumMap;
 
-import com.hgames.core.dm.item.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion.PotionKind;
 
 /**
  * Constant potions, with quantity 1; to save kittens.
@@ -16,7 +16,7 @@ public class Potions {
 
 	static {
 		for (PotionKind k : PotionKind.values())
-			POTIONS.put(k, new Potion.Impl(k));
+			POTIONS.put(k, new PotionImpl(k));
 	}
 
 	public static Potion getReadOnly(PotionKind k) {

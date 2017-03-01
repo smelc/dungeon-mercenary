@@ -8,8 +8,10 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.item.Bomb.BombKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemCategory;
-import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.core.dm.item.Shield.ShieldKind;
+import com.hgames.core.dm.item.potion.PotionImpl;
+import com.hgames.core.dm.item.potion.Potion;
+import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
@@ -130,7 +132,7 @@ public interface IItemGenerator {
 		 */
 		protected Potion getPotion(RNG stable) {
 			final PotionKind[] values = PotionKind.getRandomOnes();
-			return new Potion.Impl(stable.getRandomElement(values));
+			return new PotionImpl(stable.getRandomElement(values));
 		}
 
 		protected Bomb getBomb(RNG stable) {

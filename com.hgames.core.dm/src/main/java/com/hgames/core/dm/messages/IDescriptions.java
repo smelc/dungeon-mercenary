@@ -14,9 +14,9 @@ import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IWeapon;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.Potion;
 import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 

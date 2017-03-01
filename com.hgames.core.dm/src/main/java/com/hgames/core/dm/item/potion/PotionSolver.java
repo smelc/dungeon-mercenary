@@ -1,4 +1,4 @@
-package com.hgames.core.dm.item;
+package com.hgames.core.dm.item.potion;
 
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
@@ -7,14 +7,15 @@ import com.hgames.core.dm.achievements.Achievement;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.LifePotionAnimation;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
-import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.attack.SpellBook;
 import com.hgames.core.dm.effect.EffectKind;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
-import com.hgames.core.dm.item.Potion.PotionActionKind;
-import com.hgames.core.dm.item.Potion.PotionKind;
+import com.hgames.core.dm.item.ThrowableItemSolver;
+import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
+import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.scheduling.PotionSpillEvent;

@@ -7,7 +7,7 @@ import com.hgames.core.dm.Colors;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 

@@ -3,7 +3,7 @@ package com.hgames.core.dm.messages.english;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Platform;
 import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.item.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.messages.ISuggestions;
 
 import squidpony.panel.IColoredString;

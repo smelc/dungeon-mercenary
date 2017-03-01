@@ -44,7 +44,7 @@ import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ItemOnWall;
 import com.hgames.core.dm.gridelement.wall.Stair;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.panel.IStatusPanel;

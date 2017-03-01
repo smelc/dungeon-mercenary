@@ -20,7 +20,7 @@ import com.hgames.core.dm.item.IWeapon;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IWeapon.WeaponKind;
-import com.hgames.core.dm.item.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.ISuggestions;
 import com.hgames.core.dm.persistent.HProperties;
