@@ -1,18 +1,23 @@
-package com.hgames.core.dm.item;
+package com.hgames.core.dm.item.armor;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.item.ArmorOrShield;
+import com.hgames.core.dm.item.CurseAffectedAction;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.IRunics;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemWithRunics;
 
 import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
  */
-public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
+public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 
 	public ArmorKind getArmorKind();
 
@@ -71,7 +76,7 @@ public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 			return Math.max(0, result);
 		}
 
-		public IArmor.ArmorKind getRandom(RNG rng, ItemCategory category) {
+		public Armor.ArmorKind getRandom(RNG rng, ItemCategory category) {
 			return rng.getRandomElement(getAll(category));
 		}
 
@@ -89,9 +94,9 @@ public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public static List<IArmor.ArmorKind> getAll(ItemCategory category) {
-			final List<IArmor.ArmorKind> result = new ArrayList<ArmorKind>(3);
-			for (IArmor.ArmorKind ak : values()) {
+		public static List<Armor.ArmorKind> getAll(ItemCategory category) {
+			final List<Armor.ArmorKind> result = new ArrayList<ArmorKind>(3);
+			for (Armor.ArmorKind ak : values()) {
 				if (ak.getItemCategory() == category)
 					result.add(ak);
 			}
@@ -119,13 +124,13 @@ public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 	}
 
 	/**
-	 * The default implementation of {@link IArmor}.
+	 * The default implementation of {@link Armor}.
 	 * 
 	 * @author smelC
 	 */
-	public static final class Impl extends Item.SkeletonWithRunics implements IArmor {
+	public static final class Impl extends Item.SkeletonWithRunics implements Armor {
 
-		protected final IArmor.ArmorKind ak;
+		protected final Armor.ArmorKind ak;
 
 		private static final long serialVersionUID = 8889054894741181685L;
 
@@ -134,7 +139,7 @@ public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 		 *            The kind of this armor.
 		 * @param runics
 		 */
-		public Impl(IArmor.ArmorKind ak, /* @Nullable */IRunics runics, boolean cursed) {
+		public Impl(Armor.ArmorKind ak, /* @Nullable */IRunics runics, boolean cursed) {
 			super(runics, cursed);
 			if (ak == null)
 				throw new NullPointerException("Armor kind should not be null");
@@ -152,12 +157,12 @@ public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 		}
 
 		@Override
-		public final IArmor.ArmorKind getArmorKind() {
+		public final Armor.ArmorKind getArmorKind() {
 			return ak;
 		}
 
 		@Override
-		public IArmor addToRunicKindLevel(/* @Nullable */ RunicKind rk, int variation) {
+		public Armor addToRunicKindLevel(/* @Nullable */ RunicKind rk, int variation) {
 			if (rk == null || variation == 0)
 				return this;
 			else
@@ -187,7 +192,7 @@ public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 		}
 
 		@Override
-		public final IArmor curse() {
+		public final Armor curse() {
 			return new Impl(ak, runics, true);
 		}
 

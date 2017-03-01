@@ -11,6 +11,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemKind;
+import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
@@ -39,7 +40,7 @@ public class Inventory implements Serializable {
 	protected final Weapon[] weapons;
 
 	/** The armors. The worn one (if any) is in there. */
-	protected final IArmor[] armors;
+	protected final Armor[] armors;
 
 	/** The shields. The equipped one (if any) is in there. */
 	protected final Shield[] shields;
@@ -76,7 +77,7 @@ public class Inventory implements Serializable {
 	 */
 	protected/* @Nullable */ItemWithRunics secondHand;
 
-	protected/* @Nullable */IArmor wornArmor;
+	protected/* @Nullable */Armor wornArmor;
 
 	private static final long serialVersionUID = 8481599471328715125L;
 
@@ -101,14 +102,14 @@ public class Inventory implements Serializable {
 		 * should likely be updated.
 		 */
 		this.weapons = new Weapon[nbWeapons];
-		this.armors = new IArmor[nbArmors];
+		this.armors = new Armor[nbArmors];
 		this.shields = new Shield[nbShields];
 		this.spells = nbSpells == 0 ? null : new Spell[nbSpells];
 		this.maxNbBombs = nbBombs;
 		this.maxNbPotions = nbPotions;
 	}
 
-	public/* @Nullable */IArmor getWornArmor() {
+	public/* @Nullable */Armor getWornArmor() {
 		return wornArmor;
 	}
 
@@ -141,7 +142,7 @@ public class Inventory implements Serializable {
 		return weapons;
 	}
 
-	public IArmor[] getArmors() {
+	public Armor[] getArmors() {
 		return armors;
 	}
 
@@ -189,11 +190,11 @@ public class Inventory implements Serializable {
 		return firstHand == i || secondHand == i;
 	}
 
-	public boolean isWorn(IArmor a) {
+	public boolean isWorn(Armor a) {
 		return wornArmor == a;
 	}
 
-	public boolean wears(IArmor armor) {
+	public boolean wears(Armor armor) {
 		return wornArmor == armor;
 	}
 
@@ -319,7 +320,7 @@ public class Inventory implements Serializable {
 			return new InventoryAddResult.Impl(added, false, false, false);
 		}
 		case ARMOR:
-			final IArmor a = (IArmor) item;
+			final Armor a = (Armor) item;
 			if (add(armors, a)) {
 				final boolean equip = wornArmor == null;
 				if (equip) {
@@ -358,7 +359,7 @@ public class Inventory implements Serializable {
 		case ARMOR:
 			substAll(armors, inThere, novel);
 			if (wornArmor == inThere)
-				wornArmor = (IArmor) novel;
+				wornArmor = (Armor) novel;
 			return;
 		case SHIELD:
 			substAll(shields, inThere, novel);
@@ -403,7 +404,7 @@ public class Inventory implements Serializable {
 			}
 
 			if (wornArmor == null) {
-				wornArmor = (IArmor) i;
+				wornArmor = (Armor) i;
 				return new InventoryEquipResult(true, false, false);
 			}
 
@@ -810,7 +811,7 @@ public class Inventory implements Serializable {
 			return false;
 		switch (i.getItemKind()) {
 		case ARMOR:
-			return contains(armors, (IArmor) i);
+			return contains(armors, (Armor) i);
 		case BOMB:
 			final Bomb b = (Bomb) i;
 			return hasAtLeastOne(b.getBombKind());

@@ -16,13 +16,13 @@ import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.group.IGroup.GroupKind;
-import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunics;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
@@ -531,7 +531,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 
 	protected int getArmorDefense(IAnimate e) {
 		final Inventory inventory = e.getInventory();
-		final IArmor armor = inventory == null ? null : inventory.getWornArmor();
+		final Armor armor = inventory == null ? null : inventory.getWornArmor();
 		if (armor == null)
 			return 0;
 		else {

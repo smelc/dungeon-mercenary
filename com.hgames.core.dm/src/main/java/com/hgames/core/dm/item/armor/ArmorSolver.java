@@ -1,21 +1,24 @@
-package com.hgames.core.dm.item;
+package com.hgames.core.dm.item.armor;
 
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.item.IArmor.ArmorActionKind;
+import com.hgames.core.dm.item.Inventory;
+import com.hgames.core.dm.item.InventoryEquipResult;
+import com.hgames.core.dm.item.ItemSolver;
+import com.hgames.core.dm.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.dm.messages.IMessages;
 
 /**
  * @author smelC
  */
-public class ArmorSolver<U> extends ItemSolver<U, IArmor> {
+public class ArmorSolver<U> extends ItemSolver<U, Armor> {
 
 	protected final ArmorActionKind aak;
 
-	public ArmorSolver(Game<U> game, IAnimate ae, IArmor item, ArmorActionKind aak,
+	public ArmorSolver(Game<U> game, IAnimate ae, Armor item, ArmorActionKind aak,
 			boolean shouldSuggestPanelShortcut) {
 		super(game, ae, item, shouldSuggestPanelShortcut);
 		this.aak = aak;
@@ -58,7 +61,7 @@ public class ArmorSolver<U> extends ItemSolver<U, IArmor> {
 			return;
 		}
 
-		final IArmor worn = inventory.getWornArmor();
+		final Armor worn = inventory.getWornArmor();
 		if (worn != null) {
 			/* Need to remove the existing armor */
 			final boolean unequipped = inventory.unequip(worn);

@@ -20,14 +20,14 @@ import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
 import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.item.ArmorOrShield;
-import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunics;
 import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.IArmor.ArmorKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemKind;
 import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
+import com.hgames.core.dm.item.armor.Armor;
+import com.hgames.core.dm.item.armor.Armor.ArmorKind;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
@@ -219,7 +219,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	@Override
-	protected List<IColoredString<IColor>> describeArmor(IAnimate ae, IArmor a) {
+	protected List<IColoredString<IColor>> describeArmor(IAnimate ae, Armor a) {
 		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
 		final ArmorKind ak = a.getArmorKind();
 		IColoredString<IColor> buf = IColoredString.Impl.create();
@@ -254,7 +254,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			describeProtection(buf, a, true);
 			buf.append(".", null);
 		}
-		final int nextTD = ((IArmor) a.addToRunicKindLevel(RunicKind.VANILLA, 1)).getTotalDefense();
+		final int nextTD = ((Armor) a.addToRunicKindLevel(RunicKind.VANILLA, 1)).getTotalDefense();
 		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
 			buf.append(" ", null);
 			describeArmorOrShieldHitProbaFromDefenseBoost(buf, totalDefense, nextTD, a, true);

@@ -7,14 +7,14 @@ import com.hgames.core.dm.color.MudColors;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
-import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.IArmor.ArmorActionKind;
-import com.hgames.core.dm.item.IArmor.ArmorKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemKind;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
+import com.hgames.core.dm.item.armor.Armor;
+import com.hgames.core.dm.item.armor.Armor.ArmorActionKind;
+import com.hgames.core.dm.item.armor.Armor.ArmorKind;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
@@ -422,7 +422,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String youPut(final IArmor item) {
+	public String youPut(final Armor item) {
 		final StringBuilder builder = new StringBuilder("Du legst dir ");
 		builder.append(getArticle(getGender(item), Case.ACCUSATIVE));
 		builder.append(SPACE);
@@ -446,7 +446,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	public String youEquip(final Item item, final boolean rightHand) {
 		switch (item.getItemKind()) {
 			case ARMOR:
-				return youPut((IArmor) item);
+				return youPut((Armor) item);
 			case SHIELD:
 				return youStrapOnYourArm((Shield) item, rightHand);
 			case BOMB:
@@ -1489,7 +1489,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	}
 
 	@Override
-	public String someArmorKind(final int level, final IArmor.ArmorKind akind) {
+	public String someArmorKind(final int level, final Armor.ArmorKind akind) {
 		final Gender gender = getGender(akind);
 		final StringBuilder result = new StringBuilder(capitalize(single(gender, Case.NOMINATIVE)));
 		final String end = presentArmorKind(akind);
@@ -1578,7 +1578,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		throw Utils.newUnmatchedISE(wkind);
 	}
 
-	final String presentArmorKind(final IArmor.ArmorKind akind) {
+	final String presentArmorKind(final Armor.ArmorKind akind) {
 		switch (akind) {
 			case BANDED_MAIL:
 				return "Bänderpanzer";
@@ -1882,7 +1882,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				final Potion p = (Potion) item;
 				return fullPotionName(p.getPotionKind(), 1);
 			case ARMOR:
-				return presentArmorKind(((IArmor) item).getArmorKind());
+				return presentArmorKind(((Armor) item).getArmorKind());
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
@@ -1945,7 +1945,7 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	private static final Gender getGender(final Item item) {
 		switch (item.getItemKind()) {
 			case ARMOR:
-				return getGender(((IArmor) item).getArmorKind());
+				return getGender(((Armor) item).getArmorKind());
 			case BOMB:
 				return Gender.FEMALE;
 			case POTION:

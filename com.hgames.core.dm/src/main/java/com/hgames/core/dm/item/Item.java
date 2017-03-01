@@ -10,6 +10,7 @@ import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -371,7 +372,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 			case RUNIC:
 				return ((IRunic) i).getLevel();
 			case ARMOR:
-				return ((IArmor) i).nbBrandedRunics();
+				return ((Armor) i).nbBrandedRunics();
 			}
 			throw Utils.newUnmatchedISE(i.getItemKind());
 		}

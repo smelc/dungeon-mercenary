@@ -13,8 +13,6 @@ import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
-import com.hgames.core.dm.item.IArmor;
-import com.hgames.core.dm.item.IArmor.ArmorActionKind;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicActionKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
@@ -22,6 +20,8 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
+import com.hgames.core.dm.item.armor.Armor;
+import com.hgames.core.dm.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.dm.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
@@ -462,7 +462,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youRushOnTheFooAndDealADevastatingBlow(IAnimate attacked);
 
-	public String youPut(IArmor item);
+	public String youPut(Armor item);
 
 	public String youStrapOnYourArm(Shield s, boolean rightHand);
 
@@ -784,7 +784,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @return A string of the form "A +x chain mail" or "A chain mail" if
 	 *         {@code level} is {@code 0}.
 	 */
-	public String someArmorKind(int level, IArmor.ArmorKind akind);
+	public String someArmorKind(int level, Armor.ArmorKind akind);
 
 	/**
 	 * @param level

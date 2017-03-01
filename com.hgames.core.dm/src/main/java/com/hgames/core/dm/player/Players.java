@@ -6,12 +6,12 @@ import java.util.List;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IRace;
 import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.IArmor.ArmorKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.armor.Armor;
+import com.hgames.core.dm.item.armor.Armor.ArmorKind;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
@@ -55,7 +55,7 @@ public class Players {
 		result.setInventory(inventory);
 		if (hack) {
 			inventory.add(Weapons.GREAT_AXE.deepClone());
-			inventory.add(new IArmor.Impl(ArmorKind.PLATE, null, false));
+			inventory.add(new Armor.Impl(ArmorKind.PLATE, null, false));
 			inventory.add(new ShieldImpl(ShieldKind.HEAVY_METAL_SHIELD, null, false));
 			result.setFullHealth(128);
 			result.setHealth(result.getFullHealth());

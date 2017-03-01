@@ -8,10 +8,10 @@ import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
-import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.shield.Shield;
@@ -97,7 +97,7 @@ public interface IDescriptions {
 			/* This implementation, to force subclassers to split their code */
 			switch (i.getItemKind()) {
 			case ARMOR:
-				return describeArmor(ae, (IArmor) i);
+				return describeArmor(ae, (Armor) i);
 			case BOMB:
 				return describeBomb(ae, (Bomb) i);
 			case POTION:
@@ -114,7 +114,7 @@ public interface IDescriptions {
 			throw Utils.newUnmatchedISE(i.getItemKind());
 		}
 
-		protected abstract List<IColoredString<IColor>> describeArmor(IAnimate ae, IArmor a);
+		protected abstract List<IColoredString<IColor>> describeArmor(IAnimate ae, Armor a);
 
 		protected abstract List<IColoredString<IColor>> describeBomb(IAnimate ae, Bomb b);
 

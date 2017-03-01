@@ -2,10 +2,10 @@ package com.hgames.core.dm.move;
 
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.Item.ItemCategory;
+import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.shield.Shield;
 
 /**
@@ -54,7 +54,7 @@ public class MoveOption {
 			return 0;
 		switch (iwr.getIWRKind()) {
 		case ARMOR:
-			final IArmor a = (IArmor) iwr;
+			final Armor a = (Armor) iwr;
 			return a.getArmorKind().getItemCategory() == ItemCategory.HEAVY ? 1 : 0;
 		case SHIELD:
 			final Shield s = (Shield) iwr;

@@ -28,12 +28,12 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Item.ItemKind;
+import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
@@ -529,10 +529,10 @@ public class PermanentInventoryPanel extends Actor {
 		final Inventory inventory = element.getInventory();
 		switch (kind) {
 		case ARMOR: {
-			final IArmor[] armors = inventory.getArmors();
-			final IArmor worn = inventory.getWornArmor();
+			final Armor[] armors = inventory.getArmors();
+			final Armor worn = inventory.getWornArmor();
 			for (int i = 0; i < armors.length; i++) {
-				final IArmor a = armors[i];
+				final Armor a = armors[i];
 				if (a == null)
 					continue;
 				if (armors[i] != worn) {

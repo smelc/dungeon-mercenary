@@ -22,8 +22,6 @@ import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
-import com.hgames.core.dm.item.IArmor;
-import com.hgames.core.dm.item.IArmor.ArmorActionKind;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicActionKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
@@ -33,6 +31,8 @@ import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.dm.item.ItemNCoord;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
+import com.hgames.core.dm.item.armor.Armor;
+import com.hgames.core.dm.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
@@ -1087,7 +1087,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youPut(IArmor item) {
+	public String youPut(Armor item) {
 		return "You put the " + en_presentArmorKind(item.getArmorKind()) + " on.";
 	}
 
@@ -1103,7 +1103,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	public String youEquip(Item item, boolean rightHand) {
 		switch (item.getItemKind()) {
 		case ARMOR:
-			return youPut((IArmor) item);
+			return youPut((Armor) item);
 		case SHIELD:
 			return youStrapOnYourArm((Shield) item, rightHand);
 		case BOMB:
@@ -2804,7 +2804,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String someArmorKind(int level, IArmor.ArmorKind akind) {
+	public String someArmorKind(int level, Armor.ArmorKind akind) {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
 		final String end = en_presentArmorKind(akind);
@@ -2927,7 +2927,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case RUNIC:
 			return presentRunicKind(((IRunic) item).getRunicKind());
 		case ARMOR:
-			return en_presentArmorKind(((IArmor) item).getArmorKind());
+			return en_presentArmorKind(((Armor) item).getArmorKind());
 		case POTION:
 			return en_presentPotionKind(((Potion) item).getPotionKind());
 		case SPELL:
@@ -2943,7 +2943,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	String en_presentItemKind(ItemWithRunics iwr) {
 		switch (iwr.getIWRKind()) {
 		case ARMOR:
-			return en_presentArmorKind(((IArmor) iwr).getArmorKind());
+			return en_presentArmorKind(((Armor) iwr).getArmorKind());
 		case SHIELD:
 			return en_presentShieldKind(((Shield) iwr).getShieldKind());
 		case SPELL:
@@ -2976,7 +2976,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(wkind);
 	}
 
-	protected String en_presentArmorKind(IArmor.ArmorKind akind) {
+	protected String en_presentArmorKind(Armor.ArmorKind akind) {
 		switch (akind) {
 		case BANDED_MAIL:
 			return "banded mail";
@@ -3314,7 +3314,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case POTION:
 			return en_presentPotionKind(((Potion) item).getPotionKind()) + " " + "potion";
 		case ARMOR:
-			return en_presentArmorKind(((IArmor) item).getArmorKind());
+			return en_presentArmorKind(((Armor) item).getArmorKind());
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}

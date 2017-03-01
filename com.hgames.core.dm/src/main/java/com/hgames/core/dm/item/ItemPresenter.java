@@ -6,6 +6,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.shield.Shield;
@@ -65,7 +66,7 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 
 		switch (item.getItemKind()) {
 		case ARMOR: {
-			final IArmor a = (IArmor) item;
+			final Armor a = (Armor) item;
 			buf.append(
 					Utils.capitalizeFirst(
 							msgs.someArmorKind(Item.Util.getLevel(a, RunicKind.VANILLA), a.getArmorKind())),

@@ -27,12 +27,12 @@ import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Forge;
-import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.InventoryItemDisplay;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.shield.Shield;
@@ -695,7 +695,7 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			boolean openInventoryPanelOnCancel) {
 		switch (item.getItemKind()) {
 		case ARMOR:
-			return new ArmorItemPanel(game, player, (IArmor) item, openInventoryPanelOnCancel);
+			return new ArmorItemPanel(game, player, (Armor) item, openInventoryPanelOnCancel);
 		case BOMB:
 			return new BombItemPanel(game, player, (Bomb) item, openInventoryPanelOnCancel);
 		case POTION:

@@ -21,9 +21,9 @@ import com.hgames.core.dm.gridelement.BarrelAboutToBlow;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor;
-import com.hgames.core.dm.item.IArmor;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.Level;
@@ -207,7 +207,7 @@ public interface IAttackSolver {
 				final int woundedFury = IAnimate.Util.getFuryLevel(wounded);
 				final int correctedDamage = damage / (1 + woundedFury);
 				final Inventory inventory = wounded.getInventory();
-				final IArmor armor = inventory == null ? null : inventory.getWornArmor();
+				final Armor armor = inventory == null ? null : inventory.getWornArmor();
 				if (armor == null || quietus)
 					finalDamage = correctedDamage;
 				else {
