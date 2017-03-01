@@ -20,8 +20,8 @@ import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
+import com.hgames.core.dm.item.shield.ShieldImpl;
 import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.monster.MKind;
@@ -56,7 +56,7 @@ public class Players {
 		if (hack) {
 			inventory.add(Weapons.GREAT_AXE.deepClone());
 			inventory.add(new IArmor.Impl(ArmorKind.PLATE, null, false));
-			inventory.add(new Shield.Impl(ShieldKind.HEAVY_METAL_SHIELD, null, false));
+			inventory.add(new ShieldImpl(ShieldKind.HEAVY_METAL_SHIELD, null, false));
 			result.setFullHealth(128);
 			result.setHealth(result.getFullHealth());
 			for (RunicKind rk : RunicKind.values())

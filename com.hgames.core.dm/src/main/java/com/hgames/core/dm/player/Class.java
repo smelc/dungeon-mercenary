@@ -11,6 +11,7 @@ import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunic.SlayingKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
+import com.hgames.core.dm.item.shield.ShieldImpl;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapons;
@@ -86,7 +87,7 @@ public enum Class {
 		case PALADIN:
 			acc.add(Weapons.SWORD.deepClone());
 			acc.add(new IArmor.Impl(ArmorKind.LEATHER, null, false));
-			final Shield shield = new Shield.Impl(ShieldKind.LIGHT_WOOD_SHIELD, null, false);
+			final Shield shield = new ShieldImpl(ShieldKind.LIGHT_WOOD_SHIELD, null, false);
 			acc.add(shield.addToRunicKindLevel(RunicKind.PARALYSIS, 3));
 			return;
 		case SLAYER: {

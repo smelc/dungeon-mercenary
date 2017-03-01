@@ -18,6 +18,7 @@ import com.hgames.core.dm.item.potion.PotionImpl;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
+import com.hgames.core.dm.item.shield.ShieldImpl;
 import com.hgames.core.dm.level.Level;
 
 import squidpony.SquidTags;
@@ -83,7 +84,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 				if (stable.nextBoolean())
 					result.add(getWeapon(stable, middle));
 				else {
-					final Shield shield = new Shield.Impl(ShieldKind.MIDDLE_WOOD_SHIELD,
+					final Shield shield = new ShieldImpl(ShieldKind.MIDDLE_WOOD_SHIELD,
 							IRunics.Impl.of(
 									getRunics0(stable, ShieldKind.MIDDLE_WOOD_SHIELD.getRunicsLikeliness())),
 							false);

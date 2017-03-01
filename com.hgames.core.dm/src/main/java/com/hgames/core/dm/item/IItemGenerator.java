@@ -14,6 +14,7 @@ import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
+import com.hgames.core.dm.item.shield.ShieldImpl;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.level.Level;
@@ -126,7 +127,7 @@ public interface IItemGenerator {
 				final float lowChance = bucket * lowSize;
 				sk = (roll <= 33 + lowChance) ? ShieldKind.LIGHT_WOOD_SHIELD : ShieldKind.HEAVY_METAL_SHIELD;
 			}
-			return new Shield.Impl(sk, IRunics.Impl.of(getRunics0(stable, sk.getRunicsLikeliness())), false);
+			return new ShieldImpl(sk, IRunics.Impl.of(getRunics0(stable, sk.getRunicsLikeliness())), false);
 		}
 
 		/**
