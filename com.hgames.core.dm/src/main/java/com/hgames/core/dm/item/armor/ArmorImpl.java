@@ -1,10 +1,9 @@
 package com.hgames.core.dm.item.armor;
 
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunics;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
 
 /**
  * The default implementation of {@link Armor}.
