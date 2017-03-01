@@ -6,14 +6,14 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.attack.ISpell.SpellKind;
 import com.hgames.core.dm.item.IArmor;
-import com.hgames.core.dm.item.IWeapon;
-import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.Shield;
-import com.hgames.core.dm.item.Weapons;
 import com.hgames.core.dm.item.IArmor.ArmorKind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunic.SlayingKind;
+import com.hgames.core.dm.item.IWeapon;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.Shield.ShieldKind;
+import com.hgames.core.dm.item.Weapons;
 
 public enum Class {
 	ASSASSIN, BARBARIAN, CONJUROR_OF_CHEAP_TRICKS, OPTIMIST, ELEMENTS_CONJUROR, FILTH_ASSASSIN, FILTH_MAGE, KNIGHT, UNDEAD_COMMANDER, NECROMANCER, PALADIN, PRIEST, SLAYER, SOUTHERN_KNIGHT, TOURIST;
@@ -29,10 +29,10 @@ public enum Class {
 		switch (this) {
 		case ASSASSIN: {
 			IWeapon w1 = Weapons.DAGGER.deepClone();
-			w1 = (IWeapon) w1.addToRunicKindLevel(RunicKind.QUIETUS, 1);
+			w1 = w1.addToRunicKindLevel(RunicKind.QUIETUS, 1);
 			acc.add(w1);
 			IWeapon w2 = Weapons.DAGGER.deepClone();
-			w2 = (IWeapon) w2.addToRunicKindLevel(RunicKind.PARALYSIS, 1);
+			w2 = w2.addToRunicKindLevel(RunicKind.PARALYSIS, 1);
 			acc.add(w2);
 			return;
 		}
@@ -55,7 +55,7 @@ public enum Class {
 			return;
 		case FILTH_ASSASSIN: {
 			IWeapon w = Weapons.DAGGER.deepClone();
-			w = (IWeapon) w.addToRunicKindLevel(RunicKind.POISON, FILTH_POISON_LEVEL);
+			w = w.addToRunicKindLevel(RunicKind.POISON, FILTH_POISON_LEVEL);
 			acc.add(w);
 			return;
 		}
@@ -92,7 +92,7 @@ public enum Class {
 		case SLAYER: {
 			IWeapon w = Weapons.SWORD.deepClone();
 			for (SlayingKind sk : SlayingKind.values())
-				w = (IWeapon) w.addToRunicKindLevel(sk.toRunicKind(), 1);
+				w = w.addToRunicKindLevel(sk.toRunicKind(), 1);
 			acc.add(w);
 			return;
 		}

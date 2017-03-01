@@ -10,6 +10,7 @@ import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 
 /**
  * The interface of items.
@@ -154,8 +155,13 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 
 		private static final long serialVersionUID = 3186191358438892433L;
 
-		protected SkeletonWithRunics(IRunics runics, boolean isCursed) {
+		protected SkeletonWithRunics(/* @Nullable */ IRunics runics, boolean isCursed) {
 			this.runics = runics;
+			this.isCursed = isCursed;
+		}
+
+		protected SkeletonWithRunics(/* @Nullable */ EnumMultiset<RunicKind> runics, boolean isCursed) {
+			this.runics = IRunics.Impl.of(runics);
 			this.isCursed = isCursed;
 		}
 
@@ -187,29 +193,6 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 		@Override
 		public final int nbBrandedRunics() {
 			return runics == null ? 0 : Utils.size(runics.getNonVanillaRunics());
-		}
-
-		@Override
-		public final ItemWithRunics addRunics(IRunics r) {
-			if (runics == null)
-				return setRunics(r);
-			else
-				return setRunics(runics.addRunics(r));
-		}
-
-		@Override
-		public final ItemWithRunics addToRunicKindLevel(RunicKind rk, int variation) {
-			if (runics == null) {
-				/* Create it */
-				final IRunic novel = new IRunic.Impl(variation, rk);
-				return setRunics(new IRunics.Impl(novel));
-			} else {
-				final IRunic runic = runics.getRunic(rk);
-				if (runic == null) {
-					return setRunics(runics.addToKind(rk, variation));
-				} else
-					return setRunics(runics.replaceRunicByKind(runic.enchant(variation)));
-			}
 		}
 
 		@Override
@@ -403,6 +386,18 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 				return ((ItemWithRunics) i).getLevel(rk);
 			else
 				return 0;
+		}
+
+		public static ItemWithRunics addRunics(ItemWithRunics iwr, EnumMultiset<RunicKind> toAdd) {
+			if (iwr == null || toAdd == null)
+				return iwr;
+			ItemWithRunics result = iwr;
+			for (RunicKind rk : RunicKind.values()) {
+				int count = toAdd.count(rk);
+				if (count != 0)
+					result = result.addToRunicKindLevel(rk, count);
+			}
+			return result;
 		}
 
 		private static final ItemKind[] ITEM_KIND_ORDER;

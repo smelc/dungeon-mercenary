@@ -11,6 +11,7 @@ import java.util.NoSuchElementException;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 
 /**
  * @author smelC
@@ -99,7 +100,7 @@ public interface IRunics extends Serializable {
 		 *            kind (in which case the runics are summed).
 		 */
 		public Impl(Collection<? extends IRunic> runics) {
-			this.runics = new EnumMap<>(RunicKind.class);
+			this.runics = new EnumMap<RunicKind, IRunic>(RunicKind.class);
 
 			for (IRunic toPut : runics) {
 				if (toPut == null) {
@@ -115,6 +116,31 @@ public interface IRunics extends Serializable {
 					/* Update entry */
 					this.runics.put(k, new IRunic.Impl(toPut.getLevel() + inThere.getLevel(), k));
 
+			}
+		}
+
+		public Impl(EnumMultiset<RunicKind> mset) {
+			this.runics = mset == null ? null : new EnumMap<RunicKind, IRunic>(RunicKind.class);
+			if (mset != null) {
+				for (RunicKind kind : RunicKind.values()) {
+					final int count = mset.count(kind);
+					if (count != 0)
+						this.runics.put(kind, new IRunic.Impl(count, kind));
+				}
+			}
+		}
+
+		public static /* @Nullable */ IRunics of(EnumMultiset<RunicKind> mset) {
+			return mset == null ? null : new Impl(mset);
+		}
+
+		public static /* @Nullable */ IRunics of(RunicKind rk, int level) {
+			if (rk == null || level == 0)
+				return null;
+			else {
+				final EnumMap<RunicKind, IRunic> runics = new EnumMap<RunicKind, IRunic>(RunicKind.class);
+				runics.put(rk, new IRunic.Impl(level, rk));
+				return new Impl(runics);
 			}
 		}
 

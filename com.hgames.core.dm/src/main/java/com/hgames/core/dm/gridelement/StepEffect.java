@@ -12,9 +12,7 @@ import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain.Kind;
-import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.IRunics;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
@@ -277,8 +275,7 @@ public class StepEffect implements Serializable {
 								 * eligibleToReceiveRunics
 								 */
 								final ItemWithRunics iwr = (ItemWithRunics) item;
-								final ItemWithRunics novel = iwr
-										.addRunics(new IRunics.Impl(new IRunic.Impl(-1, RunicKind.VANILLA)));
+								final ItemWithRunics novel = iwr.addToRunicKindLevel(RunicKind.VANILLA, -1);
 								inventory.replace(iwr, novel);
 								rust |= true;
 								if (player) {

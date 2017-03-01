@@ -1,7 +1,6 @@
 package com.hgames.core.dm.attack;
 
 import java.io.Serializable;
-import java.util.List;
 
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
@@ -10,15 +9,13 @@ import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.CurseAffectedAction;
-import com.hgames.core.dm.item.IRunic;
-import com.hgames.core.dm.item.IRunics;
-import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunic.SlayingKind;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.core.dm.item.ThrowableItemSolver.ThrowableOrSpellTarget;
+import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -690,6 +687,7 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 
 		@Override
 		public boolean eligibleToReceiveRune(RunicKind rk) {
+			// FIXME CH Accept any runic
 			return rk == RunicKind.VANILLA || spellKind == null;
 		}
 
@@ -746,46 +744,6 @@ public interface ISpell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seri
 					}
 					return new Impl(boost + variation, spellKind, cursed);
 				}
-			}
-		}
-
-		@Override
-		public ItemWithRunics addRunics(IRunics runics) {
-			final IRunic vanillaRunic = runics.getVanillaRunic();
-			final List<IRunic> nonVanillaRunics_ = runics.getNonVanillaRunics_();
-			if (vanillaRunic == null == nonVanillaRunics_.isEmpty()) {
-				Global.errLog(Tags.GAME, "Cannot boost a " + spellKind + " spell with: " + runics);
-				return this;
-			}
-			if (vanillaRunic == null) {
-				if (1 < nonVanillaRunics_.size()) {
-					Global.errLog(Tags.GAME, "Ignoring " + String.valueOf(nonVanillaRunics_.size() - 1)
-							+ " branded runes when boosting a " + spellKind + " spell");
-				}
-				final IRunic fst = nonVanillaRunics_.get(0);
-				return addToRunicKindLevel(fst.getRunicKind(), fst.getLevel());
-			} else {
-				return addToRunicKindLevel(RunicKind.VANILLA, vanillaRunic.getLevel());
-			}
-		}
-
-		@Override
-		public ISpell setRunics(IRunics runics) {
-			final IRunic vanillaRunic = runics.getVanillaRunic();
-			final List<IRunic> nonVanillaRunics_ = runics.getNonVanillaRunics_();
-			if (vanillaRunic == null == nonVanillaRunics_.isEmpty()) {
-				Global.errLog(Tags.GAME, "Cannot set " + runics + " in spell " + spellKind);
-				return this;
-			}
-			if (vanillaRunic == null) {
-				if (1 < nonVanillaRunics_.size()) {
-					Global.errLog(Tags.GAME, "Ignoring " + String.valueOf(nonVanillaRunics_.size() - 1)
-							+ " branded runes when boosting a " + spellKind + " spell");
-				}
-				final IRunic fst = nonVanillaRunics_.get(0);
-				return new Impl(fst.getLevel(), fst.getRunicKind().toSpellKind(), cursed);
-			} else {
-				return new Impl(vanillaRunic.getLevel(), null, cursed);
 			}
 		}
 

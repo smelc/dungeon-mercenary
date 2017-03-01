@@ -122,7 +122,7 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 				Global.errLog(Tags.GAME, "Unexpected state when button " + i + " has been selected in "
 						+ getClass().getSimpleName());
 			else {
-				final ItemWithRunics pimped = item.addRunics(new IRunics.Impl(new IRunic.Impl(1, rk)));
+				final ItemWithRunics pimped = item.addToRunicKindLevel(rk, 1);
 				addRunics(item, pimped, rk, toPut.getRunicKind());
 			}
 

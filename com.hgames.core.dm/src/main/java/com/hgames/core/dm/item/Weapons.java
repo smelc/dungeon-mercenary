@@ -136,10 +136,7 @@ public class Weapons {
 	public static IWeapon newSingleRunicMonsterNoParryWeapon(IWeaponDamage iwd,
 			/* @Nullable */ RunicKind kind, int level, boolean isCursed) {
 		final IWeapon w = newRunicsLessMonsterNoParryWeapon(iwd, isCursed);
-		if (kind == null)
-			return w;
-		else
-			return (IWeapon) w.addRunics(new IRunics.Impl(new IRunic.Impl(level, kind)));
+		return kind == null ? w : w.addToRunicKindLevel(kind, level);
 	}
 
 }

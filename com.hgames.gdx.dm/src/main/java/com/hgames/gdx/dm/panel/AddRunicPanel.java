@@ -96,7 +96,7 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 					openSnd = true;
 				else {
 					final RunicKind tprk = toPut.getRunicKind();
-					addRunics(item, item.addRunics(new IRunics.Impl(toPut)), tprk, tprk);
+					addRunics(item, item.addToRunicKindLevel(tprk, toPut.getLevel()), tprk, tprk);
 				}
 			}
 			/* else weird */

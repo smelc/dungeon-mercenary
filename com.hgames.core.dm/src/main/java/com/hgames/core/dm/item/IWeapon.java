@@ -3,6 +3,7 @@ package com.hgames.core.dm.item;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 
 /**
  * @author smelC
@@ -42,6 +43,9 @@ public interface IWeapon extends Item, ItemWithRunics {
 	 *         none.
 	 */
 	public/* @Nullable */IRunic getRunicOfKind(IRunic.RunicKind rk);
+
+	@Override
+	public IWeapon addToRunicKindLevel(/* @Nullable */ RunicKind rk, int variation);
 
 	public IWeapon.WeaponKind getWeaponKind();
 
@@ -186,6 +190,14 @@ public interface IWeapon extends Item, ItemWithRunics {
 			this.wk = wk;
 		}
 
+		protected Skeleton(IWeapon.WeaponKind wk, boolean isCursed,
+				/* @Nullable */ EnumMultiset<RunicKind> runics) {
+			super(runics, isCursed);
+			if (wk == null)
+				throw new NullPointerException();
+			this.wk = wk;
+		}
+
 		@Override
 		public char toDraw() {
 			return Constants.WEAPON;
@@ -237,13 +249,6 @@ public interface IWeapon extends Item, ItemWithRunics {
 
 		private static final long serialVersionUID = 6257000317314851659L;
 
-		/**
-		 * A runics less weapon.
-		 * 
-		 * @param wk
-		 * @param iwd
-		 * @param parry
-		 */
 		public Impl(IWeapon.WeaponKind wk, IWeaponDamage iwd, int parry, /* @Nullable */ IRunics runics,
 				boolean isCursed) {
 			super(wk, runics, isCursed);
@@ -314,8 +319,14 @@ public interface IWeapon extends Item, ItemWithRunics {
 		}
 
 		@Override
-		public ItemWithRunics setRunics(/* @Nullable */ IRunics runics) {
-			return new Impl(wk, iwd, parry, runics, isCursed);
+		public IWeapon addToRunicKindLevel(RunicKind rk, int variation) {
+			if (rk == null || variation == 0)
+				return this;
+			else {
+				return new Impl(wk, iwd, parry,
+						runics == null ? IRunics.Impl.of(rk, variation) : runics.addToKind(rk, variation),
+						isCursed);
+			}
 		}
 
 		@Override

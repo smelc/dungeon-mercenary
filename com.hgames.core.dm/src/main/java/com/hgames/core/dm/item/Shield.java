@@ -3,6 +3,7 @@ package com.hgames.core.dm.item;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.item.IRunic.RunicKind;
 
 /**
  * @author smelC
@@ -90,6 +91,16 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 		}
 
 		@Override
+		public ItemWithRunics addToRunicKindLevel(RunicKind rk, int variation) {
+			if (variation == 0 || rk == null)
+				return this;
+			else
+				return new Shield.Impl(shieldKind,
+						runics == null ? IRunics.Impl.of(rk, variation) : runics.addToKind(rk, variation),
+						isCursed);
+		}
+
+		@Override
 		public final ItemWithRunicKind getIWRKind() {
 			return ItemWithRunicKind.SHIELD;
 		}
@@ -127,11 +138,6 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 		@Override
 		public Shield curse() {
 			return isCursed ? this : new Impl(shieldKind, runics, true);
-		}
-
-		@Override
-		public Shield setRunics(/* @Nullable */ IRunics r) {
-			return new Impl(shieldKind, r, isCursed);
 		}
 
 		@Override

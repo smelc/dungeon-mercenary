@@ -254,8 +254,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			describeProtection(buf, a, true);
 			buf.append(".", null);
 		}
-		final int nextTD = ((IArmor) a.addRunics(new IRunics.Impl(new IRunic.Impl(1, RunicKind.VANILLA))))
-				.getTotalDefense();
+		final int nextTD = ((IArmor) a.addToRunicKindLevel(RunicKind.VANILLA, 1)).getTotalDefense();
 		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
 			buf.append(" ", null);
 			describeArmorOrShieldHitProbaFromDefenseBoost(buf, totalDefense, nextTD, a, true);
@@ -828,8 +827,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		final int totalDefense = w.getTotalDefense();
 		final int nextMin;
 		{
-			final IWeapon clone = (IWeapon) w.deepClone()
-					.addRunics(new IRunics.Impl(new IRunic.Impl(1, RunicKind.VANILLA)));
+			final IWeapon clone = w.deepClone().addToRunicKindLevel(RunicKind.VANILLA, 1);
 			nextMin = clone.getMinDamage();
 		}
 		final int min = w.getMinDamage();
@@ -1224,8 +1222,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	static int nextDefense(ArmorOrShield aos) {
-		return ((ArmorOrShield) aos.addRunics(new IRunics.Impl(new IRunic.Impl(1, RunicKind.VANILLA))))
-				.getTotalDefense();
+		return ((ArmorOrShield) aos.addToRunicKindLevel(RunicKind.VANILLA, 1)).getTotalDefense();
 	}
 
 	void describeArmorOrShieldHitProbaFromDefenseBoost(IColoredString<IColor> buf, int totalDefense, int next,
@@ -1334,8 +1331,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	 * @param color
 	 *            Overrides {@code useRandomColors} if non-null
 	 */
-	void addTemporaryEffectKind(ColoredStringList<IColor> buf, EffectKind tek,
-			/* @Nullable */ IColor color, boolean useRandomColor, boolean pastPerfect) {
+	void addTemporaryEffectKind(ColoredStringList<IColor> buf, EffectKind tek, /* @Nullable */ IColor color,
+			boolean useRandomColor, boolean pastPerfect) {
 		buf.addColoredText(messages.presentEffectKind(tek, pastPerfect),
 				color != null ? color : (useRandomColor ? getNextDifferentColor() : null));
 	}

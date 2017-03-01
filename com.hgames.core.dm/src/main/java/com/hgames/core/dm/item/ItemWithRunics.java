@@ -33,23 +33,7 @@ public interface ItemWithRunics extends Item {
 	 *         (if any) has seen its level changed, by adding {@code variation}
 	 *         to it.
 	 */
-	public ItemWithRunics addToRunicKindLevel(RunicKind rk, int variation);
-
-	/**
-	 * @return A variant of {@code this} where {@code runics} has been added. It
-	 *         is of the same item kind as {@code this}.
-	 * @throws IllegalStateException
-	 *             If this item cannot receive runics (i.e. if
-	 *             {@link #eligibleToReceiveRunics()} doesn't hold.
-	 */
-	public ItemWithRunics addRunics(IRunics runics);
-
-	/**
-	 * @param runics
-	 * @return A variant of {@code this} where {@code runics} have been set.
-	 *         Give null to remove all runics.
-	 */
-	public ItemWithRunics setRunics(/* @Nullable */ IRunics runics);
+	public ItemWithRunics addToRunicKindLevel(/* @Nullable */ RunicKind rk, int variation);
 
 	/**
 	 * @return A variant of this item that is cursed.

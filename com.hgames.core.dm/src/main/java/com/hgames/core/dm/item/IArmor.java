@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.item.IRunic.RunicKind;
 
 import squidpony.squidmath.RNG;
 
@@ -156,6 +157,16 @@ public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 		}
 
 		@Override
+		public IArmor addToRunicKindLevel(/* @Nullable */ RunicKind rk, int variation) {
+			if (rk == null || variation == 0)
+				return this;
+			else
+				return new Impl(ak,
+						runics == null ? IRunics.Impl.of(rk, variation) : runics.addToKind(rk, variation),
+						isCursed);
+		}
+
+		@Override
 		public boolean isMetallic() {
 			return ak.isMetallic();
 		}
@@ -178,11 +189,6 @@ public interface IArmor extends Item, ItemWithRunics, ArmorOrShield {
 		@Override
 		public final IArmor curse() {
 			return new Impl(ak, runics, true);
-		}
-
-		@Override
-		public ItemWithRunics setRunics(/* @Nullable */ IRunics rs) {
-			return new Impl(ak, rs, isCursed);
 		}
 
 		@Override

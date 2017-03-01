@@ -1,6 +1,5 @@
 package com.hgames.core.dm.item;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
@@ -12,6 +11,7 @@ import com.hgames.core.dm.item.Item.ItemCategory;
 import com.hgames.core.dm.item.Potion.PotionKind;
 import com.hgames.core.dm.item.Shield.ShieldKind;
 import com.hgames.core.dm.level.Level;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 
 import squidpony.SquidTags;
 import squidpony.squidmath.RNG;
@@ -70,8 +70,9 @@ public interface IItemGenerator {
 			final IWeapon.ItemCategory got = stable.getRandomElement(categories == null
 					? ItemCategory.values() : categories.toArray(new ItemCategory[categories.size()]));
 			final IWeapon result = Weapons.getRandom(stable, got);
-			final IRunics runics = getRunics0(stable, result.getWeaponKind().getRunicsLikeliness());
-			return runics == null ? result : (IWeapon) result.addRunics(runics);
+			final EnumMultiset<RunicKind> runics = getRunics0(stable,
+					result.getWeaponKind().getRunicsLikeliness());
+			return (IWeapon) Item.Util.addRunics(result, runics);
 		}
 
 		protected IArmor getArmor(RNG stable) {
@@ -104,9 +105,8 @@ public interface IItemGenerator {
 				got = high;
 
 			final IArmor.ArmorKind ak = stable.getRandomElement(IArmor.ArmorKind.getAll(got));
-			final IRunics runics = getRunics0(stable, ak.getRunicsLikeliness());
-			final IArmor result = new IArmor.Impl(ak, runics, false);
-			return runics == null ? result : (IArmor) result.addRunics(runics);
+			final EnumMultiset<RunicKind> runics = getRunics0(stable, ak.getRunicsLikeliness());
+			return new IArmor.Impl(ak, IRunics.Impl.of(runics), false);
 		}
 
 		protected Shield getShield(RNG stable) {
@@ -120,7 +120,7 @@ public interface IItemGenerator {
 				final float lowChance = bucket * lowSize;
 				sk = (roll <= 33 + lowChance) ? ShieldKind.LIGHT_WOOD_SHIELD : ShieldKind.HEAVY_METAL_SHIELD;
 			}
-			return new Shield.Impl(sk, getRunics0(stable, sk.getRunicsLikeliness()), false);
+			return new Shield.Impl(sk, IRunics.Impl.of(getRunics0(stable, sk.getRunicsLikeliness())), false);
 		}
 
 		/**
@@ -137,11 +137,13 @@ public interface IItemGenerator {
 			return new Bomb.Impl(stable.getRandomElement(BombKind.values()), null);
 		}
 
-		protected Collection<IRunic> getRunics(RNG stable, int nb) {
-			final List<IRunic> result = new ArrayList<IRunic>(nb);
-			for (int i = 0; i < nb; i++)
-				result.add(new IRunic.Impl(1, stable.nextBoolean() ? RunicKind.VANILLA
-						: stable.getRandomElement(IRunic.Util.NON_VANILLAS)));
+		protected EnumMultiset<RunicKind> getRunics(RNG stable, int nb) {
+			final EnumMultiset<RunicKind> result = EnumMultiset.noneOf(RunicKind.class);
+			for (int i = 0; i < nb; i++) {
+				final RunicKind kind = stable.nextBoolean() ? RunicKind.VANILLA
+						: stable.getRandomElement(IRunic.Util.NON_VANILLAS);
+				result.add(kind);
+			}
 			return result;
 		}
 
@@ -150,7 +152,7 @@ public interface IItemGenerator {
 					: stable.getRandomElement(IRunic.Util.NON_VANILLAS));
 		}
 
-		protected /* @Nullable */IRunics getRunics0(RNG stable, int likeliness) {
+		protected /* @Nullable */EnumMultiset<RunicKind> getRunics0(RNG stable, int likeliness) {
 			int ceil = 101;
 			int i = 0;
 			// if (Global.DEBUG)
@@ -169,7 +171,7 @@ public interface IItemGenerator {
 				// if (Global.DEBUG)
 				// Global.log(SquidTags.GENERATION, "Roll: " + roll);
 			}
-			return i == 0 ? null : new IRunics.Impl(getRunics(stable, i));
+			return i == 0 ? null : getRunics(stable, i);
 		}
 
 	}
