@@ -8,7 +8,7 @@ import com.hgames.core.dm.gridelement.wall.Bookshelf;
 import com.hgames.core.dm.gridelement.wall.Chest;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.VanillaWall;
-import com.hgames.core.dm.item.Bomb;
+import com.hgames.core.dm.item.bomb.Bomb;
 
 import squidpony.IColorCenter;
 

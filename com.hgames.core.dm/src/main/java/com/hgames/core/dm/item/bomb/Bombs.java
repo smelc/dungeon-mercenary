@@ -1,8 +1,8 @@
-package com.hgames.core.dm.item;
+package com.hgames.core.dm.item.bomb;
 
 import java.util.EnumMap;
 
-import com.hgames.core.dm.item.Bomb.BombKind;
+import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 
 /**
  * Constant unplanted bombs, with quantity 1; to save kittens.

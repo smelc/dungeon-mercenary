@@ -7,6 +7,7 @@ import com.hgames.core.dm.attack.ISpell;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.messages.IMessages;

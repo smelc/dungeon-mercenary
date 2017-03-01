@@ -1,7 +1,7 @@
 package com.hgames.core.dm.gridelement.floor;
 
 import com.hgames.core.dm.attack.IAttacker;
-import com.hgames.core.dm.item.Bomb.BombKind;
+import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 
 import squidpony.squidmath.Coord;
 

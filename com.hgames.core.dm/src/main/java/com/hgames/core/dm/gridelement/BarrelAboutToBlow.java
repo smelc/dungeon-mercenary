@@ -3,7 +3,7 @@ package com.hgames.core.dm.gridelement;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
-import com.hgames.core.dm.item.Bomb.BombKind;
+import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.team.Team;
 

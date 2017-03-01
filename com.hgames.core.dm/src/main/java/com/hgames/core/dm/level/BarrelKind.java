@@ -1,7 +1,7 @@
 package com.hgames.core.dm.level;
 
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.item.Bomb.BombKind;
+import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 
 /**
  * @author smelC

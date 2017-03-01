@@ -1,4 +1,4 @@
-package com.hgames.core.dm.item;
+package com.hgames.core.dm.item.bomb;
 
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
@@ -7,6 +7,9 @@ import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.IRunics;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.team.Team;
 

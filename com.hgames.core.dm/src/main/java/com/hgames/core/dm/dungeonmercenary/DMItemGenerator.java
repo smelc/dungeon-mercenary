@@ -6,8 +6,6 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.hgames.core.dm.Global;
-import com.hgames.core.dm.item.Bomb;
-import com.hgames.core.dm.item.Bomb.BombKind;
 import com.hgames.core.dm.item.IItemGenerator;
 import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicKind;
@@ -16,6 +14,8 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Item.ItemCategory;
 import com.hgames.core.dm.item.Shield;
 import com.hgames.core.dm.item.Shield.ShieldKind;
+import com.hgames.core.dm.item.bomb.Bomb;
+import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.PotionImpl;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.level.Level;
