@@ -39,6 +39,8 @@ import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.ring.Ring;
+import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
 import com.hgames.core.dm.item.spell.Spell;
@@ -1100,10 +1102,22 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String youPutOnYourFinger(Ring r, boolean rightHand) {
+		final StringBuilder result = new StringBuilder("You put ");
+		result.append(getSimpleNounPhrase(r));
+		result.append(" on your ");
+		result.append(rightHand ? "right" : "left");
+		result.append(" hand");
+		return result.toString();
+	}
+
+	@Override
 	public String youEquip(Item item, boolean rightHand) {
 		switch (item.getItemKind()) {
 		case ARMOR:
 			return youPut((Armor) item);
+		case RING:
+			return youPutOnYourFinger((Ring) item, rightHand);
 		case SHIELD:
 			return youStrapOnYourArm((Shield) item, rightHand);
 		case BOMB:
@@ -1128,6 +1142,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		switch (item.getItemKind()) {
 		case ARMOR:
 		case SHIELD:
+		case RING:
 			return "You remove the " + getSimpleNounPhrase(item) + ".";
 		case BOMB:
 		case POTION:
@@ -1196,22 +1211,13 @@ public class EnglishMessages extends MessagesSkeleton {
 			 */
 			break;
 		case BOMB:
-			result = "You can neither unequip nor drop this "
-					+ en_presentBombKind(((Bomb) item).getBombKind());
-			break;
+		case RING:
 		case POTION:
-			result = "You can neither unequip nor drop the potion of "
-					+ en_presentPotionKind(((Potion) item).getPotionKind());
-			break;
 		case SPELL:
-			result = "You can neither unequip nor drop this "
-					+ en_presentSpellKind(((Spell) item).getSpellKind()) + " spell";
-			break;
 		case ARMOR:
 		case SHIELD:
 		case WEAPON:
-			result = "You can neither unequip nor drop the " + en_presentItemUsingType(item);
-			break;
+			result = "You can neither unequip nor drop this " + getSimpleNounPhrase(item);
 		}
 		if (cursed)
 			result += ", because it is cursed";
@@ -2210,6 +2216,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case ARMOR:
 		case BOMB:
 		case POTION:
+		case RING:
 		case RUNIC:
 		case SHIELD:
 			Global.errLog(Tags.INFOS, getClass().getSimpleName()
@@ -2248,6 +2255,10 @@ public class EnglishMessages extends MessagesSkeleton {
 	public String crashesAgainstTheWhat(IAnimate dealer, IAnimate blownAway, ForceBlocker blocker,
 			boolean dies, ItemWithRunics trigger) {
 		switch (trigger.getIWRKind()) {
+		case RING: {
+			Global.errLog(Tags.GAME, "Unexpected force trigger: " + trigger);
+			return "";
+		}
 		case WEAPON: {
 			if (blocker != null) {
 				final StringBuilder result = new StringBuilder();
@@ -2372,6 +2383,10 @@ public class EnglishMessages extends MessagesSkeleton {
 			boolean crashedIntoDies, ItemWithRunics trigger) {
 		final StringBuilder result = new StringBuilder();
 		switch (trigger.getIWRKind()) {
+		case RING: {
+			Global.errLog(Tags.GAME, "Unexpected force trigger: " + trigger);
+			return "";
+		}
 		case WEAPON: {
 			result.append("Blown away by ");
 			if (dealer.isPlayer()) {
@@ -2823,10 +2838,30 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String someShieldKind(int level, ShieldKind sKind) {
+	public String someShieldKind(int level, ShieldKind k) {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
-		final String end = en_presentShieldKind(sKind);
+		final String end = en_presentShieldKind(k);
+		if (level == 0) {
+			if (startsWithVowel(end))
+				result.append('n');
+			result.append(' ');
+		} else {
+			result.append(" ");
+			result.append(level < 0 ? '-' : '+');
+			result.append(Math.abs(level));
+			result.append(' ');
+		}
+		result.append(end);
+		return result.toString();
+	}
+
+	@Override
+	public String someRingKind(int level, RingKind k) {
+		final StringBuilder result = new StringBuilder();
+		result.append("A");
+		final String end = en_presentRingKind(k);
+		// FIXME MISS RING SUFFIX ?
 		if (level == 0) {
 			if (startsWithVowel(end))
 				result.append('n');
@@ -2924,6 +2959,8 @@ public class EnglishMessages extends MessagesSkeleton {
 		switch (item.getItemKind()) {
 		case BOMB:
 			return en_presentBombKind(((Bomb) item).getBombKind());
+		case RING:
+			return en_presentRingKind(((Ring) item).getRingKind());
 		case RUNIC:
 			return presentRunicKind(((IRunic) item).getRunicKind());
 		case ARMOR:
@@ -2944,6 +2981,8 @@ public class EnglishMessages extends MessagesSkeleton {
 		switch (iwr.getIWRKind()) {
 		case ARMOR:
 			return en_presentArmorKind(((Armor) iwr).getArmorKind());
+		case RING:
+			return en_presentRingKind(((Ring) iwr).getRingKind());
 		case SHIELD:
 			return en_presentShieldKind(((Shield) iwr).getShieldKind());
 		case SPELL:
@@ -3087,6 +3126,9 @@ public class EnglishMessages extends MessagesSkeleton {
 			return presentRunicKind(rkind);
 		case VANILLA:
 			switch (iwr) {
+			case RING:
+				// TODO Is that correct ?
+				return "boost";
 			case SPELL:
 				assert false;
 				return "spell";
@@ -3140,6 +3182,19 @@ public class EnglishMessages extends MessagesSkeleton {
 			return "kite shield";
 		}
 		throw Utils.newUnmatchedISE(sk);
+	}
+
+	private String en_presentRingKind(RingKind k) {
+		switch (k) {
+		case AWARENESS:
+		case DEXTERITY:
+		case STRENGTH:
+		case TOUGHNESS:
+		case VISION:
+		case WISDOM:
+			return k.name().toLowerCase();
+		}
+		throw Utils.newUnmatchedISE(k);
 	}
 
 	@Override
@@ -3221,6 +3276,8 @@ public class EnglishMessages extends MessagesSkeleton {
 		switch (ik) {
 		case BOMB:
 			return "bomb";
+		case RING:
+			return "ring";
 		case RUNIC:
 			return "runic";
 		case SHIELD:
@@ -3303,6 +3360,8 @@ public class EnglishMessages extends MessagesSkeleton {
 		switch (item.getItemKind()) {
 		case BOMB:
 			return getSimpleBoBNounPhrase((Bomb) item);
+		case RING:
+			return en_presentRingKind(((Ring) item).getRingKind()) + " ring";
 		case RUNIC:
 			return presentRunicKind(((IRunic) item).getRunicKind()) + " runic";
 		case SHIELD:

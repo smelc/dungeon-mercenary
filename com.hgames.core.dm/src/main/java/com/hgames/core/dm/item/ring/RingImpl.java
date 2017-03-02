@@ -1,0 +1,87 @@
+package com.hgames.core.dm.item.ring;
+
+import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.Item.SkeletonWithBoostRunics;
+import com.hgames.core.dm.item.ItemWithRunics;
+
+/**
+ * @author smelC
+ */
+public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
+
+	protected final RingKind kind;
+
+	private static final long serialVersionUID = 8860610442951274563L;
+
+	public RingImpl(RingKind kind, int boost, boolean cursed) {
+		super(boost, cursed);
+		this.kind = kind;
+	}
+
+	@Override
+	public Ring addToRunicKindLevel(/* @Nullable */ RunicKind rk, int variation) {
+		return rk == null ? this : new RingImpl(kind, boost + variation, cursed);
+	}
+
+	@Override
+	public ItemWithRunics curse() {
+		return cursed ? this : new RingImpl(kind, boost, true);
+	}
+
+	@Override
+	public ItemWithRunicKind getIWRKind() {
+		return ItemWithRunicKind.RING;
+	}
+
+	@Override
+	public char toDraw() {
+		return Constants.CHEST_FILLED;
+	}
+
+	@Override
+	public boolean eligibleToReceiveRunics() {
+		return true;
+	}
+
+	@Override
+	public boolean eligibleToReceiveRune(RunicKind rk) {
+		return true;
+	}
+
+	@Override
+	public ItemKind getItemKind() {
+		return ItemKind.RING;
+	}
+
+	@Override
+	public boolean isMetallic() {
+		return true;
+	}
+
+	@Override
+	public boolean shouldAutoPick() {
+		return true;
+	}
+
+	@Override
+	public FGColorProviderKind getFGColorProviderKind() {
+		return FGColorProviderKind.RING;
+	}
+
+	@Override
+	public Object toFGColorProvider() {
+		return this;
+	}
+
+	@Override
+	public RightPartKind getRightPartKind() {
+		return RightPartKind.ITEM;
+	}
+
+	@Override
+	public RingKind getRingKind() {
+		return kind;
+	}
+
+}

@@ -72,6 +72,8 @@ public interface IFGColorProvider {
 		ITEM,
 		/** The kind identifying {@code IPotion}. */
 		POTION,
+		/** The kind identifying {@code Ring}. */
+		RING,
 		/** The kind identifying {@code IRunic}. */
 		RUNIC,
 		/** The kind identifying {@code ISpell}. */

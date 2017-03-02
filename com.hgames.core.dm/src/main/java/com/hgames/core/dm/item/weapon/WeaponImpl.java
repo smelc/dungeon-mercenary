@@ -92,7 +92,7 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 
 	@Override
 	public Weapon addToRunicKindLevel(RunicKind rk, int variation) {
-		if (rk == null || variation == 0)
+		if (variation == 0)
 			return this;
 		else {
 			return new WeaponImpl(wk, iwd, parry,

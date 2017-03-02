@@ -28,7 +28,7 @@ public class ShieldImpl extends Item.SkeletonWithRunics implements Shield {
 
 	@Override
 	public ItemWithRunics addToRunicKindLevel(RunicKind rk, int variation) {
-		if (variation == 0 || rk == null)
+		if (variation == 0)
 			return this;
 		else
 			return new ShieldImpl(shieldKind,

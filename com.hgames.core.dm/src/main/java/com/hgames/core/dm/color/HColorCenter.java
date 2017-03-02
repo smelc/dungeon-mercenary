@@ -409,6 +409,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case POTION:
 				final Potion p = (Potion) icp.toFGColorProvider();
 				return this.get(p.getPotionKind().getIColor());
+			case RING:
+				return messagesRedish;
 			case RUNIC:
 				final IRunic r = (IRunic) icp.toFGColorProvider();
 				return get(r.getRunicKind().getColor());

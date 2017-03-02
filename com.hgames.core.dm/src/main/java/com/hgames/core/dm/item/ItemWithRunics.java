@@ -2,6 +2,8 @@ package com.hgames.core.dm.item;
 
 import java.util.List;
 
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 
@@ -33,7 +35,7 @@ public interface ItemWithRunics extends Item {
 	 *         (if any) has seen its level changed, by adding {@code variation}
 	 *         to it.
 	 */
-	public ItemWithRunics addToRunicKindLevel(/* @Nullable */ RunicKind rk, int variation);
+	public ItemWithRunics addToRunicKindLevel(RunicKind rk, int variation);
 
 	/**
 	 * @return A variant of this item that is cursed.
@@ -65,7 +67,7 @@ public interface ItemWithRunics extends Item {
 	 * @author smelC
 	 */
 	public static enum ItemWithRunicKind {
-		ARMOR, SHIELD, SPELL, WEAPON;
+		ARMOR, RING, SHIELD, SPELL, WEAPON;
 
 		public ItemKind toItemKind() {
 			switch (this) {
@@ -73,6 +75,8 @@ public interface ItemWithRunics extends Item {
 				return ItemKind.ARMOR;
 			case SHIELD:
 				return ItemKind.SHIELD;
+			case RING:
+				return ItemKind.RING;
 			case SPELL:
 				return ItemKind.SPELL;
 			case WEAPON:
@@ -84,6 +88,9 @@ public interface ItemWithRunics extends Item {
 
 		public boolean isAttack(RunicKind nonBoost) {
 			switch (this) {
+			case RING:
+				Global.errLog(Tags.GAME, "isAttack should not be called on a " + this);
+				return false;
 			case ARMOR:
 			case SHIELD:
 				return false;

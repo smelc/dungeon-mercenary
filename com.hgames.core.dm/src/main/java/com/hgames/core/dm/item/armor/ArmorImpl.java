@@ -44,8 +44,8 @@ public final class ArmorImpl extends Item.SkeletonWithRunics implements Armor {
 	}
 
 	@Override
-	public Armor addToRunicKindLevel(/* @Nullable */ RunicKind rk, int variation) {
-		if (rk == null || variation == 0)
+	public Armor addToRunicKindLevel(RunicKind rk, int variation) {
+		if (variation == 0)
 			return this;
 		else
 			return new ArmorImpl(ak,

@@ -59,7 +59,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 	 * @author smelC
 	 */
 	public static enum ItemKind {
-		ARMOR, BOMB, POTION, RUNIC, SHIELD, SPELL, WEAPON;
+		ARMOR, BOMB, POTION, RING, RUNIC, SHIELD, SPELL, WEAPON;
 	}
 
 	/**
@@ -365,9 +365,10 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 				return ((Weapon) i).nbBrandedRunics();
 			case SHIELD:
 				return ((Shield) i).nbBrandedRunics();
-			case SPELL:
 			case BOMB:
 			case POTION:
+			case RING:
+			case SPELL:
 				return 0;
 			case RUNIC:
 				return ((IRunic) i).getLevel();

@@ -9,6 +9,7 @@ import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.potion.Potion;
+import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
@@ -82,6 +83,15 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 		case POTION: {
 			final Potion p = (Potion) item;
 			buf.append(msgs.xpotionsOf(count, p.getPotionKind()), null);
+			break;
+		}
+		case RING: {
+			final Ring r = (Ring) item;
+			buf.append(
+					Utils.capitalizeFirst(
+							msgs.someArmorKind(Item.Util.getLevel(a, RunicKind.VANILLA), a.getArmorKind())),
+					null);
+			presentNonVanillaRunics(msgs, buf, a.getRunics(), long_);
 			break;
 		}
 		case RUNIC: {

@@ -121,14 +121,13 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 			if (variation == 0)
 				return this;
 			else
-				return new SpellImpl(variation, /* @Nullable */ rk.toSpellKind(), cursed);
+				return new SpellImpl(variation, rk.toSpellKind(), cursed);
 		} else {
 			if (rk == RunicKind.VANILLA)
 				return new SpellImpl(boost + variation, spellKind, cursed);
 			else {
 				if (rk.toSpellKind() != spellKind) {
-					Global.errLog(Tags.GAME,
-							"Cannot boost a " + spellKind + " spell with a " + rk + " rune");
+					Global.errLog(Tags.GAME, "Cannot boost a " + spellKind + " spell with a " + rk + " rune");
 					return this;
 				}
 				return new SpellImpl(boost + variation, spellKind, cursed);

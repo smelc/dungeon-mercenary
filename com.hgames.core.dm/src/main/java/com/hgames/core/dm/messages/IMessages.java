@@ -26,6 +26,8 @@ import com.hgames.core.dm.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.ring.Ring;
+import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
 import com.hgames.core.dm.item.spell.Spell.BeamSpellKind;
@@ -466,6 +468,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youStrapOnYourArm(Shield s, boolean rightHand);
 
+	public String youPutOnYourFinger(Ring r, boolean rightHand);
+
 	public String youEquip(Item item, boolean rightHand);
 
 	public String youCannotWield(Weapon item);
@@ -794,6 +798,15 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *         {@code level} is {@code 0}.
 	 */
 	public String someShieldKind(int level, ShieldKind sKind);
+
+	/**
+	 * @param level
+	 *            A boost level (can be 0).
+	 * @param sKind
+	 * @return A string of the form "A +x wisdom ring" or "A wisdom ring" if
+	 *         {@code level} is {@code 0}.
+	 */
+	public String someRingKind(int level, RingKind k);
 
 	/**
 	 * @param sk

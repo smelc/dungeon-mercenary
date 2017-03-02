@@ -21,6 +21,7 @@ import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
 import com.hgames.core.dm.item.spell.Spell;
@@ -447,6 +448,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 		switch (item.getItemKind()) {
 			case ARMOR:
 				return youPut((Armor) item);
+			case RING:
+				return super.youEquip(item, rightHand);
 			case SHIELD:
 				return youStrapOnYourArm((Shield) item, rightHand);
 			case BOMB:
@@ -467,6 +470,8 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 	@Override
 	public String youUnequip(final Item item) {
 		switch (item.getItemKind()) {
+		    case RING:
+			    return super.youUnequip(item);
 			case ARMOR:
 			case SHIELD:
 				final StringBuilder builder = new StringBuilder("Du legst ");
@@ -1756,8 +1761,10 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Rune";
 			case SHIELD:
 				return "Schild";
+			case RING:
+				return "ring"; // FIXME CH
 			case SPELL:
-				return "Spell"; // FIXME CH
+				return "spell"; // FIXME CH
 			case ARMOR:
 				return "Rüstung";
 			case POTION:
@@ -1779,8 +1786,10 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return "Runen";
 			case SHIELD:
 				return "Schilder";
+			case RING:
+				return "ring"; // TODO
 			case SPELL:
-				return "Spell"; // TODO
+				return "spell"; // TODO
 			case ARMOR:
 				return "Rüstungen";
 			case POTION:
@@ -1875,6 +1884,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return presentShieldKind(((Shield) item).getShieldKind());
 			case WEAPON:
 				return presentWeaponKind(((Weapon) item).getWeaponKind());
+			case RING:
+				// TODO
+				return ((Ring) item).getRingKind().name().toLowerCase() + " ring";
 			case SPELL:
 				// TODO
 				return ((Spell) item).getSpellKind().toString().toLowerCase() + " spell";
@@ -1952,8 +1964,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return Gender.MALE;
 			case RUNIC:
 				return Gender.FEMALE;
+			case RING:
 			case SPELL:
-				// TODO CH
+				// TODO
 				return Gender.MALE;
 			case SHIELD:
 				return getGender(((Shield) item).getShieldKind());
@@ -1975,8 +1988,9 @@ public class GermanMessages extends EnglishMessages implements IMessages {
 				return Gender.FEMALE;
 			case SHIELD:
 				return Gender.MALE;
+			case RING:
 			case SPELL:
-				// TODO CH
+				// TODO
 				return Gender.MALE;
 			case WEAPON:
 				return Gender.FEMALE;

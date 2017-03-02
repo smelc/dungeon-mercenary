@@ -58,10 +58,12 @@ public class ChooseBoostRunicDestinationPanel extends AbstractAddRunicPanel {
 		switch (item.getItemKind()) {
 		case BOMB:
 		case POTION:
+		case RING:
 		case RUNIC:
 		case SPELL:
 			/* Should not happen */
-			Global.errLog(Tags.MENUS, item.getItemKind() + " should not be there");
+			Global.errLog(Tags.MENUS,
+					getClass().getSimpleName() + ": " + item.getItemKind() + " should not be there");
 			vanillaBoostText = null;
 			break;
 		case ARMOR:

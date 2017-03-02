@@ -192,6 +192,7 @@ public final class GameExtras<T> {
 		case ARMOR:
 		case BOMB:
 		case POTION:
+		case RING:
 		case RUNIC:
 		case SHIELD:
 		case WEAPON:

@@ -100,6 +100,7 @@ public class InventoryPanel extends InGameMenu {
 		Item used = null;
 		switch (item.getItemKind()) {
 		case ARMOR:
+		case RING:
 		case RUNIC:
 		case SHIELD:
 		case SPELL:
