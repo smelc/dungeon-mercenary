@@ -89,9 +89,8 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 			final Ring r = (Ring) item;
 			buf.append(
 					Utils.capitalizeFirst(
-							msgs.someArmorKind(Item.Util.getLevel(a, RunicKind.VANILLA), a.getArmorKind())),
+							msgs.someRingKind(Item.Util.getLevel(r, RunicKind.VANILLA), r.getRingKind())),
 					null);
-			presentNonVanillaRunics(msgs, buf, a.getRunics(), long_);
 			break;
 		}
 		case RUNIC: {

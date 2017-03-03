@@ -521,6 +521,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 				return s.getTotalDefense() * /* important */ SHIELD_ARMOR_PARRY_MULTIPLIER;
 			}
 			case ARMOR:
+			case RING:
 			case SPELL:
 			case WEAPON:
 				return 0;
@@ -841,8 +842,8 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 				assert toAttack != null;
 				assert toAttack != attacked;
 				/* Giving 'false' avoids infinite recursion */
-				final IAttackSolver ias = new ContactAttackSolver<T>(game, attacker, toAttack, false,
-						moption, doFirstHand, doSecondHand);
+				final IAttackSolver ias = new ContactAttackSolver<T>(game, attacker, toAttack, false, moption,
+						doFirstHand, doSecondHand);
 				ias.solve();
 				ias.pourInto(this);
 				continue;
@@ -860,6 +861,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 
 		switch (iwr.getIWRKind()) {
 		case ARMOR:
+		case RING:
 		case SHIELD:
 		case SPELL:
 			return false;

@@ -254,6 +254,7 @@ public final class ForgePanel extends StuffPanel {
 				it.remove();
 				continue;
 			case ARMOR:
+			case RING:
 			case SHIELD:
 			case WEAPON:
 				if (!iwr.isMetallic()) {

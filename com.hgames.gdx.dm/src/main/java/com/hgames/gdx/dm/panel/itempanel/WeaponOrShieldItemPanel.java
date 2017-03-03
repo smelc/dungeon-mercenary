@@ -21,7 +21,7 @@ public abstract class WeaponOrShieldItemPanel<T extends ItemWithRunics>
 
 	protected WeaponOrShieldItemPanel(GDXGame game, IAnimate player, T item,
 			boolean reopenInventoryAtCancel) {
-		this(game, player, item, actions(!player.getInventory().isInHand(item)), reopenInventoryAtCancel);
+		this(game, player, item, actions(!player.getInventory().isEquipped(item)), reopenInventoryAtCancel);
 	}
 
 	protected WeaponOrShieldItemPanel(GDXGame game, IAnimate player, T item,

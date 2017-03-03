@@ -413,6 +413,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 			ITEM_KIND_ORDER[i++] = ItemKind.WEAPON;
 			ITEM_KIND_ORDER[i++] = ItemKind.ARMOR;
 			ITEM_KIND_ORDER[i++] = ItemKind.SHIELD;
+			ITEM_KIND_ORDER[i++] = ItemKind.RING;
 			ITEM_KIND_ORDER[i++] = ItemKind.SPELL;
 			ITEM_KIND_ORDER[i++] = ItemKind.RUNIC;
 			ITEM_KIND_ORDER[i++] = ItemKind.POTION;
@@ -424,10 +425,10 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 			return new Comparator<Item>() {
 				@Override
 				public int compare(Item o1, Item o2) {
-					if (inventory.isInHand(o1)) {
-						if (!inventory.isInHand(o2))
+					if (inventory.isEquipped(o1)) {
+						if (!inventory.isEquipped(o2))
 							return -1;
-					} else if (inventory.isInHand(o2))
+					} else if (inventory.isEquipped(o2))
 						return 1;
 					final int i1 = Utils.indexOf(ITEM_KIND_ORDER, o1.getItemKind(), true);
 					final int i2 = Utils.indexOf(ITEM_KIND_ORDER, o2.getItemKind(), true);

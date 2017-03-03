@@ -72,7 +72,7 @@ public class EnglishRunicsDescription {
 							result.addText("Your ");
 							result.addColoredText(encloser.messages.en_presentItemUsingType(eligible),
 									encloser.getNextDifferentColor());
-							if (inventory.isInHand(eligible))
+							if (inventory.isEquipped(eligible))
 								result.addColoredText(" (equipped)", getEquippedColor());
 							result.addText(" is already enchanted with a runic of ");
 							result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
@@ -189,7 +189,7 @@ public class EnglishRunicsDescription {
 			ItemWithRunics iwr, boolean singleParagraph) {
 		buf.append("If you put this boost runic on your ", RunicKind.VANILLA.getColor());
 		buf.append(encloser.messages.en_presentItemUsingType(iwr), encloser.getNextDifferentColor());
-		if (inventory.isInHand(iwr))
+		if (inventory.isEquipped(iwr))
 			buf.append(" (equipped)", getEquippedColor());
 		final String prefix = ", it";
 		switch (iwr.getIWRKind()) {
@@ -231,7 +231,7 @@ public class EnglishRunicsDescription {
 			result.addText(" on your ");
 			result.addColoredText(encloser.messages.en_presentItemUsingType(iwr),
 					encloser.getNextDifferentColor());
-			if (inventory.isInHand(iwr))
+			if (inventory.isEquipped(iwr))
 				result.addColoredText(" (equipped)", getEquippedColor());
 			result.addText(", it'll have ");
 			result.addColoredText(String.valueOf(IRunic.Util.probability(rk, 1)),
@@ -247,7 +247,7 @@ public class EnglishRunicsDescription {
 		if (rk == RunicKind.VANILLA) {
 			buf.append("Your ", null);
 			buf.append(encloser.messages.en_presentItemUsingType(iwr), null);
-			if (inventory.isInHand(iwr))
+			if (inventory.isEquipped(iwr))
 				buf.append(" (equipped)", getEquippedColor());
 			buf.append(" ", null);
 			switch (iwr.getIWRKind()) {

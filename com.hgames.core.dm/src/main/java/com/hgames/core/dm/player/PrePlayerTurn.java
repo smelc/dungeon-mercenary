@@ -15,8 +15,8 @@ import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
-import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
@@ -178,7 +178,7 @@ public class PrePlayerTurn<T> {
 	}
 
 	private void fillCooldowning(IAnimate player) {
-		final Spell[] spells = player.getInventory().getSpells();
+		final List<Spell> spells = player.getInventory().getSpells();
 		if (spells == null)
 			return;
 		if (cooldowning == null)

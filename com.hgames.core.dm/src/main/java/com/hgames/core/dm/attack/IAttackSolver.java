@@ -474,6 +474,7 @@ public interface IAttackSolver {
 				return false;
 			switch (iwr.getIWRKind()) {
 			case ARMOR:
+			case RING:
 			case SHIELD:
 			case SPELL:
 				return false;

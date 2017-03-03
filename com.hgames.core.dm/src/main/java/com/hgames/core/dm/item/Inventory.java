@@ -11,14 +11,15 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemKind;
+import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.bomb.Bomb;
-import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
+import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.potion.Potion;
+import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.ring.Ring;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
@@ -27,6 +28,9 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
+import com.hgames.rhogue.inventory.BoundedList;
+import com.hgames.rhogue.inventory.InventoryPart;
+import com.hgames.rhogue.inventory.StackableInventoryPart;
 
 import squidpony.panel.IColoredString;
 
@@ -37,32 +41,20 @@ import squidpony.panel.IColoredString;
  */
 public class Inventory implements Serializable {
 
-	/** The weapons. The wielded ones (if any) are in there. */
-	protected final Weapon[] weapons;
-
-	/** The armors. The worn one (if any) is in there. */
-	protected final Armor[] armors;
-
-	/** The shields. The equipped one (if any) is in there. */
-	protected final Shield[] shields;
-
-	/** The ring. The equipped ones (if any) is in there. */
-	protected final Ring[] rings;
-
-	/** The spells. */
-	protected final /* @Nullable */ Spell[] spells;
-
-	protected final int maxNbBombs;
-
-	protected /* @Nullable */ EnumMultiset<BombKind> bombs;
+	/** Weapons. The wielded ones (if any) are in there. */
+	protected final BoundedList<Weapon> weapons;
+	/** Armors. The worn one (if any) is in there. */
+	protected final BoundedList<Armor> armors;
+	/** Shields. The equipped one (if any) is in there. */
+	protected final BoundedList<Shield> shields;
+	/** Rings. The equipped ones (if any) is in there. */
+	protected final BoundedList<Ring> rings;
+	protected final BoundedList<Spell> spells;
+	protected final StackableInventoryPart<BombKind> bombs;
+	protected final StackableInventoryPart<PotionKind> potions;
+	protected final StackableInventoryPart<RunicKind> runics;
 
 	/* /!\ If a field is added, complete method 'present' /!\ */
-
-	protected final int maxNbPotions;
-
-	protected/* @Nullable */EnumMultiset<PotionKind> potions;
-
-	protected/* @Nullable */EnumMultiset<RunicKind> runics;
 
 	/**
 	 * If non-{@code null}, it belongs to {@link #weapons}. This hand is
@@ -107,21 +99,28 @@ public class Inventory implements Serializable {
 	 *            The maximum number of rings that this inventory accepts.
 	 * @param nbFingers
 	 *            The maximum number of rings that this character can put.
+	 * @param nbRunics
+	 *            The maximum number of runics that this inventory accepts or
+	 *            anything negative for being unbounded.
 	 */
 	public Inventory(int nbWeapons, int nbArmors, int nbShields, int nbSpells, int nbPotions, int nbBombs,
-			int nbRings, int nbFingers) {
+			int nbRings, int nbFingers, int nbRunics) {
 		/*
 		 * If a kind of item is added, SizeManager::getInventoryPanelWidth
 		 * should likely be updated.
 		 */
-		this.weapons = new Weapon[nbWeapons];
-		this.armors = new Armor[nbArmors];
-		this.shields = new Shield[nbShields];
-		this.rings = new Ring[nbRings];
-		this.spells = nbSpells == 0 ? null : new Spell[nbSpells];
-		this.maxNbBombs = nbBombs;
-		this.maxNbPotions = nbPotions;
+		this.weapons = nbWeapons == 0 ? IMMUT_EMPTY_WEAPONS : new BoundedList<Weapon>(nbWeapons);
+		this.armors = nbArmors == 0 ? IMMUT_EMPTY_ARMORS : new BoundedList<Armor>(nbArmors);
+		this.shields = nbShields == 0 ? IMMUT_EMPTY_SHIELDS : new BoundedList<Shield>(nbShields);
 		this.nbFingers = nbFingers;
+		this.rings = nbRings == 0 ? IMMUT_EMPTY_RINGS : new BoundedList<Ring>(nbRings);
+		this.spells = nbSpells == 0 ? IMMUT_EMPTY_SPELLS : new BoundedList<Spell>(nbSpells);
+		this.bombs = nbBombs == 0 ? IMMUT_EMPTY_BOMBS
+				: new StackableInventoryPart<BombKind>(BombKind.class, nbBombs);
+		this.potions = nbPotions == 0 ? IMMUT_EMPTY_POTIONS
+				: new StackableInventoryPart<PotionKind>(PotionKind.class, nbPotions);
+		this.runics = nbRunics == 0 ? IMMUT_EMPTY_RUNICS
+				: new StackableInventoryPart<RunicKind>(RunicKind.class, nbRunics);
 	}
 
 	public/* @Nullable */Armor getWornArmor() {
@@ -153,19 +152,19 @@ public class Inventory implements Serializable {
 	/**
 	 * @return All weapons in {@code this}. Can contain null.
 	 */
-	public Weapon[] getWeapons() {
+	public BoundedList<Weapon> getWeapons() {
 		return weapons;
 	}
 
-	public Armor[] getArmors() {
+	public BoundedList<Armor> getArmors() {
 		return armors;
 	}
 
-	public Shield[] getShields() {
+	public BoundedList<Shield> getShields() {
 		return shields;
 	}
 
-	public Ring[] getRings() {
+	public BoundedList<Ring> getRings() {
 		return rings;
 	}
 
@@ -181,7 +180,7 @@ public class Inventory implements Serializable {
 		return runics;
 	}
 
-	public /* @Nullable */ Spell[] getSpells() {
+	public /* @Nullable */ BoundedList<Spell> getSpells() {
 		return spells;
 	}
 
@@ -219,16 +218,12 @@ public class Inventory implements Serializable {
 			return contains(wornRings, null);
 	}
 
-	public boolean isInHand(Item i) {
-		return firstHand == i || secondHand == i || contains(wornRings, i);
+	public boolean isEquipped(Item i) {
+		return firstHand == i || secondHand == i || wornArmor == i || contains(wornRings, i);
 	}
 
 	public boolean isWorn(Armor a) {
 		return wornArmor == a;
-	}
-
-	public boolean wears(Armor armor) {
-		return wornArmor == armor;
 	}
 
 	/**
@@ -243,6 +238,22 @@ public class Inventory implements Serializable {
 		}
 
 		return result;
+	}
+
+	public List<? extends ItemWithRunics> getItemOfKind(ItemWithRunicKind iwr) {
+		switch (iwr) {
+		case ARMOR:
+			return armors;
+		case RING:
+			return rings;
+		case SHIELD:
+			return shields;
+		case SPELL:
+			return spells;
+		case WEAPON:
+			return weapons;
+		}
+		throw Utils.newUnmatchedISE(iwr);
 	}
 
 	/**
@@ -260,25 +271,11 @@ public class Inventory implements Serializable {
 	}
 
 	public boolean acceptAdditional(Item.ItemKind itemKind) {
-		switch (itemKind) {
-		case BOMB:
-			return count(StackableItem.BOMB) < maxNbBombs;
-		case RING:
-			return wornRings == null ? 0 < nbFingers : contains(wornRings, null);
-		case RUNIC:
-			return true;
-		case WEAPON:
-			return contains(weapons, null);
-		case SPELL:
-			return contains(spells, null);
-		case POTION:
-			return count(StackableItem.POTION) < maxNbPotions;
-		case ARMOR:
-			return contains(armors, null);
-		case SHIELD:
-			return contains(shields, null);
-		}
-		throw Utils.newUnmatchedISE(itemKind);
+		return !getPart(itemKind).atMax();
+	}
+
+	public boolean atMax(Item.ItemKind itemKind) {
+		return getPart(itemKind).atMax();
 	}
 
 	/**
@@ -288,119 +285,104 @@ public class Inventory implements Serializable {
 	 * @result What was done.
 	 */
 	public InventoryAddResult add(Item item) {
+		final ItemKind ik = item.getItemKind();
+		if (getPart(ik).atMax())
+			return new InventoryAddResult.Impl(false, false, false, false);
+
 		switch (item.getItemKind()) {
 		case BOMB: {
-			if (atMax(ItemKind.BOMB))
-				return new InventoryAddResult.Impl(false, false, false, false);
-			else {
-				final BombKind k = ((Bomb) item).getBombKind();
-				if (bombs == null)
-					bombs = EnumMultiset.noneOf(BombKind.class);
-				bombs.add(k);
-				return new InventoryAddResult.Impl(true, false, false, false);
-			}
+			final BombKind k = ((Bomb) item).getBombKind();
+			final boolean added = bombs.add(k);
+			assert added;
+			return new InventoryAddResult.Impl(added, false, false, false);
 		}
 		case RING: {
-			if (add(rings, item)) {
-				if (wornRings == null)
-					wornRings = new Ring[nbFingers];
-				int equipped = -1;
-				for (int i = 0; i < wornRings.length; i++) {
-					if (wornRings[i] == null) {
-						wornRings[i] = (Ring) item;
-						equipped = i;
-						break;
-					}
+			final Ring ring = (Ring) item;
+			final boolean added = rings.add(ring);
+			assert added;
+			if (wornRings == null)
+				wornRings = new Ring[nbFingers];
+			int equipped = -1;
+			for (int i = 0; i < wornRings.length; i++) {
+				if (wornRings[i] == null) {
+					wornRings[i] = (Ring) item;
+					equipped = i;
+					break;
 				}
-				if (0 < equipped) {
-					final boolean right = isRightHandRingIndex(equipped);
-					return new InventoryAddResult.Impl(true, true, right, !right);
-				} else
-					return new InventoryAddResult.Impl(true, false, false, false);
+			}
+			if (0 < equipped) {
+				final boolean right = isRightHandRingIndex(equipped);
+				return new InventoryAddResult.Impl(true, true, right, !right);
 			} else
-				return new InventoryAddResult.Impl(false, false, false, false);
+				return new InventoryAddResult.Impl(true, false, false, false);
 		}
 		case RUNIC: {
-			if (atMax(ItemKind.RUNIC))
-				return new InventoryAddResult.Impl(false, false, false, false);
-			else {
-				final RunicKind k = ((IRunic) item).getRunicKind();
-				if (runics == null)
-					runics = EnumMultiset.noneOf(RunicKind.class);
-				runics.add(k);
-				return new InventoryAddResult.Impl(true, false, false, false);
-			}
+			final RunicKind k = ((IRunic) item).getRunicKind();
+			final boolean added = runics.add(k);
+			assert added;
+			return new InventoryAddResult.Impl(added, false, false, false);
 		}
-		case WEAPON:
+		case WEAPON: {
 			final Weapon w = (Weapon) item;
-			if (add(weapons, w)) {
-				if (firstHand == null) {
-					/* Automatically equip it */
-					if (firstHand == item) {
-						Global.errLog(Tags.GAME, "Item got duplicated: " + item + ".");
-						return new InventoryAddResult.Impl(true, false, false, false);
-					} else {
-						firstHand = w;
-						/* Added and equipped on right hand */
-						return new InventoryAddResult.Impl(true, true, true, false);
-					}
-				} else if (secondHand == null) {
-					if (secondHand == item) {
-						Global.errLog(Tags.GAME, "Item got duplicated: " + item + ".");
-						return new InventoryAddResult.Impl(true, false, false, false);
-					} else {
-						secondHand = w;
-						/* Added and equipped on left hand */
-						return new InventoryAddResult.Impl(true, true, false, true);
-					}
-				} else
-					/* Added, but not equipped */
+			final boolean added = weapons.add(w);
+			assert added;
+			if (firstHand == null) {
+				/* Automatically equip it */
+				if (firstHand == item) {
+					Global.errLog(Tags.GAME, "Item got duplicated: " + item + ".");
 					return new InventoryAddResult.Impl(true, false, false, false);
+				} else {
+					firstHand = w;
+					/* Added and equipped on right hand */
+					return new InventoryAddResult.Impl(true, true, true, false);
+				}
+			} else if (secondHand == null) {
+				if (secondHand == item) {
+					Global.errLog(Tags.GAME, "Item got duplicated: " + item + ".");
+					return new InventoryAddResult.Impl(true, false, false, false);
+				} else {
+					secondHand = w;
+					/* Added and equipped on left hand */
+					return new InventoryAddResult.Impl(true, true, false, true);
+				}
 			} else
-				return new InventoryAddResult.Impl(false, false, false, false);
-		case POTION: {
-			if (atMax(ItemKind.POTION))
-				return new InventoryAddResult.Impl(false, false, false, false);
-			else {
-				final PotionKind k = ((Potion) item).getPotionKind();
-				if (potions == null)
-					potions = EnumMultiset.noneOf(PotionKind.class);
-				potions.add(k);
+				/* Added, but not equipped */
 				return new InventoryAddResult.Impl(true, false, false, false);
-			}
+		}
+		case POTION: {
+			final PotionKind k = ((Potion) item).getPotionKind();
+			final boolean added = potions.add(k);
+			assert added;
+			return new InventoryAddResult.Impl(added, false, false, false);
 		}
 		case SPELL: {
 			final Spell s = (Spell) item;
-			final boolean added = add(spells, s);
+			final boolean added = spells.add(s);
 			return new InventoryAddResult.Impl(added, false, false, false);
 		}
-		case ARMOR:
+		case ARMOR: {
 			final Armor a = (Armor) item;
-			if (add(armors, a)) {
-				final boolean equip = wornArmor == null;
-				if (equip) {
-					/* Automatically equip it */
-					wornArmor = a;
-				}
-				return new InventoryAddResult.Impl(true, equip, false, false);
-			} else {
-				Global.infoLog(Tags.GAME, "This inventory cannot receive an additional armor");
-				return new InventoryAddResult.Impl(false, false, false, false);
+			final boolean added = armors.add(a);
+			final boolean equip = wornArmor == null;
+			if (equip) {
+				/* Automatically equip it */
+				wornArmor = a;
 			}
-		case SHIELD:
-			if (add(shields, (Shield) item)) {
-				final boolean equip = secondHand == null;
-				if (equip) {
-					/* Equip automatically */
-					secondHand = (ItemWithRunics) item;
-				}
-				return new InventoryAddResult.Impl(true, equip, false, false);
-			} else {
-				Global.infoLog(Tags.GAME, "This inventory cannot receive an additional shield");
-				return new InventoryAddResult.Impl(true, true, false, false);
+			return new InventoryAddResult.Impl(added, equip, false, false);
+		}
+		case SHIELD: {
+			final Shield s = (Shield) item;
+			final boolean added = shields.add(s);
+			final boolean equip = secondHand == null;
+			if (equip) {
+				/* Equip automatically */
+				secondHand = (ItemWithRunics) item;
 			}
+			return new InventoryAddResult.Impl(added, equip, false, false);
+		}
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
+
 	}
 
 	/**
@@ -410,26 +392,32 @@ public class Inventory implements Serializable {
 	 * @param novel
 	 */
 	public void replace(ItemWithRunics inThere, ItemWithRunics novel) {
+		final ItemKind ik = inThere.getItemKind();
+		if (ik != novel.getItemKind()) {
+			Global.errLog(Tags.INVENTORY, "Cannot replace a " + ik + " by " + novel.getItemKind());
+			return;
+		}
+
 		switch (inThere.getIWRKind()) {
 		case ARMOR:
-			substAll(armors, inThere, novel);
+			armors.replace((Armor) inThere, (Armor) novel);
 			if (wornArmor == inThere)
 				wornArmor = (Armor) novel;
 			return;
 		case RING:
-			substAll(rings, inThere, novel);
+			rings.replace((Ring) inThere, (Ring) novel);
 			substAll(wornRings, inThere, novel);
 			return;
 		case SHIELD:
-			substAll(shields, inThere, novel);
+			shields.replace((Shield) inThere, (Shield) novel);
 			if (secondHand == inThere)
 				secondHand = novel;
 			return;
 		case SPELL:
-			substAll(spells, inThere, novel);
+			spells.replace((Spell) inThere, (Spell) novel);
 			return;
 		case WEAPON:
-			substAll(weapons, inThere, novel);
+			weapons.replace((Weapon) inThere, (Weapon) novel);
 			if (firstHand == inThere)
 				firstHand = (Weapon) novel;
 			if (secondHand == inThere)
@@ -452,18 +440,19 @@ public class Inventory implements Serializable {
 	public InventoryEquipResult equip(Item i) {
 		switch (i.getItemKind()) {
 		case ARMOR: {
-			if (!contains(armors, i)) {
+			final Armor a = (Armor) i;
+			if (!armors.has(a)) {
 				Global.errLog(Tags.GAME, "Cannot equip an armor you don't have!");
 				return new InventoryEquipResult(false, false, false);
 			}
 
-			if (wornArmor == i) {
+			if (wornArmor == a) {
 				Global.errLog(Tags.GAME, "Trying to equip an armor you wear already");
 				return new InventoryEquipResult(false, false, false);
 			}
 
 			if (wornArmor == null) {
-				wornArmor = (Armor) i;
+				wornArmor = a;
 				return new InventoryEquipResult(true, false, false);
 			}
 
@@ -471,7 +460,8 @@ public class Inventory implements Serializable {
 			return new InventoryEquipResult(false, false, false);
 		}
 		case RING: {
-			if (!contains(rings, i)) {
+			final Ring r = (Ring) i;
+			if (!rings.has(r)) {
 				Global.errLog(Tags.GAME, "Cannot equip a ring you don't have!");
 				return new InventoryEquipResult(false, false, false);
 			}
@@ -479,7 +469,7 @@ public class Inventory implements Serializable {
 				wornRings = new Ring[nbFingers];
 			for (int j = 0; j < wornRings.length; j++) {
 				if (wornRings[j] == null) {
-					wornRings[j] = (Ring) i;
+					wornRings[j] = r;
 					final boolean right = isRightHandRingIndex(j);
 					return new InventoryEquipResult(true, right, !right);
 				}
@@ -493,7 +483,8 @@ public class Inventory implements Serializable {
 			Global.errLog(Tags.GAME, "Cannot equip a " + i.getItemKind());
 			return new InventoryEquipResult(false, false, false);
 		case SHIELD: {
-			if (!contains(shields, i)) {
+			final Shield s = (Shield) i;
+			if (!shields.has(s)) {
 				Global.errLog(Tags.GAME, "Cannot equip a shield you don't have!");
 				return new InventoryEquipResult(false, false, false);
 			}
@@ -511,7 +502,7 @@ public class Inventory implements Serializable {
 			}
 
 			if (secondHand == null) {
-				secondHand = (ItemWithRunics) i;
+				secondHand = s;
 				return new InventoryEquipResult(false, false, true);
 			} else {
 				Global.errLog(Tags.GAME, "Cannot equip a shield while left hand holds something");
@@ -519,24 +510,25 @@ public class Inventory implements Serializable {
 			}
 		}
 		case WEAPON: {
-			if (!contains(weapons, i)) {
+			final Weapon w = (Weapon) i;
+			if (!weapons.has(w)) {
 				Global.errLog(Tags.GAME, "Cannot equip a weapon you don't have!");
 				return new InventoryEquipResult(false, false, false);
 			}
 
-			if (firstHand == i || secondHand == i) {
+			if (firstHand == w || secondHand == w) {
 				/* You have it already */
 				Global.errLog(Tags.GAME, "Trying to wield a weapon you wield already");
 				return new InventoryEquipResult(false, false, false);
 			}
 
 			if (firstHand == null) {
-				firstHand = (Weapon) i;
+				firstHand = w;
 				return new InventoryEquipResult(true, true, false);
 			}
 
 			if (secondHand == null) {
-				secondHand = (ItemWithRunics) i;
+				secondHand = w;
 				return new InventoryEquipResult(true, false, true);
 			}
 
@@ -656,22 +648,22 @@ public class Inventory implements Serializable {
 	 * @param item
 	 */
 	public void removeNonPotionNonBombNonRunic(Item item) {
-		Object[] target = null;
-		switch (item.getItemKind()) {
+		final ItemKind ik = item.getItemKind();
+		switch (ik) {
 		case RING:
-			target = rings;
+			rings.delete((Ring) item);
 			break;
 		case SHIELD:
-			target = shields;
+			shields.delete((Shield) item);
 			break;
 		case ARMOR:
-			target = armors;
+			armors.delete((Armor) item);
 			break;
 		case SPELL:
-			target = spells;
+			spells.delete((Spell) item);
 			break;
 		case WEAPON:
-			target = weapons;
+			weapons.delete((Weapon) item);
 			break;
 		case BOMB:
 		case RUNIC:
@@ -679,15 +671,6 @@ public class Inventory implements Serializable {
 			Global.errLog(Tags.INVENTORY,
 					"Inventory::removeNonPotionNonRunic(Item) should not be called on: " + item);
 			return;
-		}
-
-		if (target != null) {
-			for (int i = 0; i < target.length; i++) {
-				if (target[i] == item) {
-					target[i] = null;
-					break;
-				}
-			}
 		}
 
 		if (firstHand == item) {
@@ -724,33 +707,8 @@ public class Inventory implements Serializable {
 		} else if (level == 0) {
 			/* Nothing to do */
 			return;
-		} else {
-			if (runics == null)
-				runics = EnumMultiset.noneOf(RunicKind.class);
+		} else
 			runics.multiAdd(rk, level);
-		}
-	}
-
-	public boolean atMax(ItemKind ik) {
-		switch (ik) {
-		case BOMB:
-			return maxNbBombs <= count(StackableItem.BOMB);
-		case ARMOR:
-			return !contains(armors, null);
-		case POTION:
-			return maxNbPotions <= count(StackableItem.POTION);
-		case RING:
-			return !contains(rings, null);
-		case RUNIC:
-			return false;
-		case SHIELD:
-			return !contains(shields, null);
-		case SPELL:
-			return !contains(spells, null);
-		case WEAPON:
-			return !contains(weapons, null);
-		}
-		throw Utils.newUnmatchedISE(ik);
 	}
 
 	/** @return Whether something changed */
@@ -882,21 +840,16 @@ public class Inventory implements Serializable {
 					result.add(r);
 			}
 		}
-		for (int i = 0; i < weapons.length; i++) {
-			if (weapons[i] != null && !isInHand(weapons[i]))
-				result.add(weapons[i]);
-		}
-		for (int i = 0; i < armors.length; i++) {
-			if (armors[i] != null && armors[i] != wornArmor)
-				result.add(armors[i]);
-		}
-		for (int i = 0; i < shields.length; i++) {
-			if (shields[i] != null && !isInHand(shields[i]))
-				result.add(shields[i]);
-		}
-		for (int i = 0; i < rings.length; i++) {
-			if (rings[i] != null && !isInHand(rings[i]))
-				result.add(rings[i]);
+		final List<Item> tmp = new ArrayList<>();
+		weapons.pourInto(tmp);
+		armors.pourInto(tmp);
+		shields.pourInto(tmp);
+		rings.pourInto(tmp);
+		final int bound = tmp.size();
+		for (int i = 0; i < bound; i++) {
+			final Item item = tmp.get(i);
+			if (!isEquipped(item))
+				result.add(item);
 		}
 		if (runics != null) {
 			for (RunicKind k : runics.keySet()) {
@@ -908,24 +861,28 @@ public class Inventory implements Serializable {
 					result.add(i);
 			}
 		}
-		if (!onlyEligibleToRunics && bombs != null) {
+		if (!onlyEligibleToRunics) {
 			for (BombKind k : bombs.keySet()) {
-				final int count = bombs.count(k);
+				int count = bombs.count(k);
 				if (count <= 0)
 					continue;
 				final Bomb i = Bombs.getReadOnly(k);
-				for (int j = 0; j < count; j++)
+				while (0 < count) {
 					result.add(i);
+					count--;
+				}
 			}
 		}
-		if (!onlyEligibleToRunics && potions != null) {
+		if (!onlyEligibleToRunics) {
 			for (PotionKind k : potions.keySet()) {
-				final int count = potions.count(k);
+				int count = potions.count(k);
 				if (count <= 0)
 					continue;
 				final Potion i = Potions.getReadOnly(k);
-				for (int j = 0; j < count; j++)
+				while (0 < count) {
 					result.add(i);
+					count--;
+				}
 			}
 		}
 		return result;
@@ -936,25 +893,22 @@ public class Inventory implements Serializable {
 			return false;
 		switch (i.getItemKind()) {
 		case ARMOR:
-			return contains(armors, (Armor) i);
+			return armors.has((Armor) i);
 		case BOMB:
-			final Bomb b = (Bomb) i;
-			return hasAtLeastOne(b.getBombKind());
-		case POTION: {
+			return hasAtLeastOne(((Bomb) i).getBombKind());
+		case POTION:
 			return hasAtLeastOne(((Potion) i).getPotionKind());
-		}
 		case RING:
-			return contains(rings, i);
-		case RUNIC: {
+			return rings.has((Ring) i);
+		case RUNIC:
 			Global.log(Tags.GAME, "Inventory::containsNonRunic should not be called on a runic", true);
 			return false;
-		}
 		case SHIELD:
-			return contains(shields, i);
+			return shields.has((Shield) i);
 		case SPELL:
-			return contains(spells, i);
+			return spells.has((Spell) i);
 		case WEAPON:
-			return contains(weapons, i);
+			return weapons.has((Weapon) i);
 		}
 		throw Utils.newUnmatchedISE(i.getItemKind());
 	}
@@ -986,25 +940,6 @@ public class Inventory implements Serializable {
 
 	protected InventoryItemDisplay<IColor> toDisplay(ItemPresenter<?> ip, Item i, int count) {
 		return new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, count));
-	}
-
-	/**
-	 * @return {@code true} if {@code t} got added to {@code ts}.
-	 */
-	protected <T> boolean add(/* @Nullable */ T[] ts, T t) {
-		return 0 <= iadd(ts, t);
-	}
-
-	protected <T> int iadd(/* @Nullable */ T[] ts, T t) {
-		if (ts == null)
-			return -1;
-		for (int i = 0; i < ts.length; i++) {
-			if (ts[i] == null) {
-				ts[i] = t;
-				return i;
-			}
-		}
-		return -1;
 	}
 
 	private void substAll(/* @Nullable */ Object[] os, Item inThere, Item novel) {
@@ -1042,6 +977,28 @@ public class Inventory implements Serializable {
 		throw Utils.newUnmatchedISE(si);
 	}
 
+	private /* @Nullable */ InventoryPart<?> getPart(ItemKind k) {
+		switch (k) {
+		case ARMOR:
+			return armors;
+		case BOMB:
+			return bombs;
+		case POTION:
+			return potions;
+		case RING:
+			return rings;
+		case RUNIC:
+			return runics;
+		case SHIELD:
+			return shields;
+		case SPELL:
+			return spells;
+		case WEAPON:
+			return weapons;
+		}
+		throw Utils.newUnmatchedISE(k);
+	}
+
 	@Override
 	public String toString() {
 		final StringBuilder buf = new StringBuilder();
@@ -1059,4 +1016,15 @@ public class Inventory implements Serializable {
 		BOMB, POTION, RUNIC;
 	}
 
+	private static final BoundedList<Weapon> IMMUT_EMPTY_WEAPONS = new BoundedList<Weapon>(0);
+	private static final BoundedList<Armor> IMMUT_EMPTY_ARMORS = new BoundedList<Armor>(0);
+	private static final BoundedList<Shield> IMMUT_EMPTY_SHIELDS = new BoundedList<Shield>(0);
+	private static final BoundedList<Spell> IMMUT_EMPTY_SPELLS = new BoundedList<Spell>(0);
+	private static final BoundedList<Ring> IMMUT_EMPTY_RINGS = new BoundedList<Ring>(0);
+	private static final StackableInventoryPart<BombKind> IMMUT_EMPTY_BOMBS = new StackableInventoryPart<BombKind>(
+			BombKind.class, 0);
+	private static final StackableInventoryPart<PotionKind> IMMUT_EMPTY_POTIONS = new StackableInventoryPart<PotionKind>(
+			PotionKind.class, 0);
+	private static final StackableInventoryPart<RunicKind> IMMUT_EMPTY_RUNICS = new StackableInventoryPart<RunicKind>(
+			RunicKind.class, 0);
 }

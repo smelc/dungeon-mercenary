@@ -76,8 +76,7 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 
 	@Override
 	public boolean eligibleToReceiveRune(RunicKind rk) {
-		// FIXME CH Accept any runic
-		return rk == RunicKind.VANILLA || spellKind == null;
+		return rk == RunicKind.VANILLA || (spellKind == null && rk.toSpellKind() != null);
 	}
 
 	@Override

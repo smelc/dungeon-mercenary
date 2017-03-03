@@ -802,7 +802,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	/**
 	 * @param level
 	 *            A boost level (can be 0).
-	 * @param sKind
+	 * @param k
 	 * @return A string of the form "A +x wisdom ring" or "A wisdom ring" if
 	 *         {@code level} is {@code 0}.
 	 */

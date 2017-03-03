@@ -76,7 +76,7 @@ public class Inventories {
 	public static final Inventory GOLD_DRAGON_INVENTORY = buildDragonInventory(DragonColor.GOLD, false);
 
 	private static Inventory newSingleWieldedWeaponInventory(/* @Nullable */Weapon weapon) {
-		final Inventory inventory = new Inventory(1, 0, 0, 0, 0, 0);
+		final Inventory inventory = new Inventory(1, 0, 0, 0, 0, 0, 0, 0, 0);
 		/* This makes it wielded */
 		final InventoryAddResult iar = inventory.add(weapon);
 		assert iar.added() && iar.equipped();

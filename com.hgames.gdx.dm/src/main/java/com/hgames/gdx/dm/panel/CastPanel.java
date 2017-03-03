@@ -39,14 +39,17 @@ public final class CastPanel extends StuffPanel {
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
 
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.CAST, true) + ":");
-		final Spell[] spells = player.getInventory().getSpells();
-		this.spells = new ArrayList<Spell>(spells == null ? 0 : spells.length);
+		final List<Spell> spells = player.getInventory().getSpells();
+		final int nbp = spells.size();
+		this.spells = new ArrayList<Spell>(nbp);
 		final ItemPresenter<Color> ip = game.getItemPresenter();
 		if (spells != null) {
-			for (int i = 0, j = 1; i < spells.length; i++) {
-				final Spell spell = spells[i];
-				if (spell == null)
+			for (int i = 0, j = 1; i < nbp; i++) {
+				final Spell spell = spells.get(i);
+				if (spell == null) {
+					assert false;
 					continue;
+				}
 				this.spells.add(spell);
 				final IColoredString<IColor> ics = ip.presentIColor(spell, 1);
 				if (spell.isReady())

@@ -86,6 +86,26 @@ public interface ItemWithRunics extends Item {
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		public static /* @Nullable */ ItemWithRunicKind ofItemKind(ItemKind k) {
+			switch (k) {
+			case ARMOR:
+				return ItemWithRunicKind.ARMOR;
+			case RING:
+				return ItemWithRunicKind.RING;
+			case SHIELD:
+				return SHIELD;
+			case SPELL:
+				return ItemWithRunicKind.SPELL;
+			case WEAPON:
+				return ItemWithRunicKind.WEAPON;
+			case BOMB:
+			case POTION:
+			case RUNIC:
+				return null;
+			}
+			throw Utils.newUnmatchedISE(k);
+		}
+
 		public boolean isAttack(RunicKind nonBoost) {
 			switch (this) {
 			case RING:

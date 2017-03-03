@@ -60,6 +60,10 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			final Spell s = (Spell) trigger;
 			forceLevel = s.getSpellKind() == SpellKind.FORCE ? s.getEffectiveLevel() : 0;
 			break;
+		case RING:
+			Global.errLog(Tags.GAME, "Ring " + trigger + " shouldn't be a trigger of force");
+			forceLevel = 0;
+			break;
 		}
 		if (forceLevel == null)
 			throw Utils.newUnmatchedISE(trigger.getIWRKind());
@@ -305,6 +309,9 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 		} else {
 			// No blocker
 			switch (trigger.getIWRKind()) {
+			case RING:
+				assert false;
+				break;
 			case ARMOR:
 			case SHIELD:
 				addInfo(msgs.blownAwayByArmorOrShieldForce(flyer, dealer, trigger), forceColor);
@@ -460,6 +467,9 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 
 	private boolean triggerIsAttack() {
 		switch (trigger.getIWRKind()) {
+		case RING:
+			assert false;
+			return false;
 		case ARMOR:
 		case SHIELD:
 			return false;

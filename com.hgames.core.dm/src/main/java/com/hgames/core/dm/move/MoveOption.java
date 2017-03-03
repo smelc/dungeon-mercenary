@@ -59,6 +59,7 @@ public class MoveOption {
 		case SHIELD:
 			final Shield s = (Shield) iwr;
 			return s.getShieldKind().getItemCategory() == ItemCategory.HEAVY ? 1 : 0;
+		case RING:
 		case SPELL:
 		case WEAPON:
 			return 0;

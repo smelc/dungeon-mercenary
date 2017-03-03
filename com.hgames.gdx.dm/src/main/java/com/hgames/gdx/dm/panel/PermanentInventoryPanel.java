@@ -33,18 +33,16 @@ import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Item.ItemKind;
-import com.hgames.core.dm.item.armor.Armor;
+import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.dm.item.bomb.Bomb;
-import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
+import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
-import com.hgames.core.dm.item.shield.Shield;
+import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
-import com.hgames.core.dm.item.weapon.Weapon;
-import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
@@ -340,7 +338,7 @@ public class PermanentInventoryPanel extends Actor {
 	}
 
 	private void drawSpells(Batch batch) {
-		final Spell[] spells = element.getInventory().getSpells();
+		final List<Spell> spells = element.getInventory().getSpells();
 		final int nbs = getNbSpells();
 		if (nbs == 0)
 			/* Nothing to do */
@@ -358,8 +356,9 @@ public class PermanentInventoryPanel extends Actor {
 		while (j < nbSpellsShown) {
 			Spell spell = null;
 			/* Find spell to draw */
-			for (int i = si; i < spells.length; i++) {
-				spell = spells[i];
+			final int nb = spells.size();
+			for (int i = si; i < nb; i++) {
+				spell = spells.get(i);
 				if (spell != null && !spell.isBlank()) {
 					/* For next time */
 					si = i + 1;
@@ -437,8 +436,8 @@ public class PermanentInventoryPanel extends Actor {
 		spellBindings[i] = spell;
 	}
 
-	public static void appendCooldowningSpell(HColorCenter<Color> hcc, IColoredString<Color> acc,
-			Spell spell, String toShow) {
+	public static void appendCooldowningSpell(HColorCenter<Color> hcc, IColoredString<Color> acc, Spell spell,
+			String toShow) {
 		final int availableChars = toShow.length();
 		final int cooldown = spell.getActualCooldown();
 		final int formalCooldown = spell.getFormalCooldown();
@@ -528,15 +527,21 @@ public class PermanentInventoryPanel extends Actor {
 	private boolean addToColumn(int idx, ItemKind kind) {
 		final Inventory inventory = element.getInventory();
 		switch (kind) {
-		case ARMOR: {
-			final Armor[] armors = inventory.getArmors();
-			final Armor worn = inventory.getWornArmor();
-			for (int i = 0; i < armors.length; i++) {
-				final Armor a = armors[i];
-				if (a == null)
+		case ARMOR:
+		case SHIELD:
+		case WEAPON:
+		case RING: {
+			final List<? extends ItemWithRunics> items = inventory
+					.getItemOfKind(ItemWithRunicKind.ofItemKind(kind));
+			final int nb = items.size();
+			for (int i = 0; i < nb; i++) {
+				final Item item = items.get(i);
+				if (item == null) {
+					assert false;
 					continue;
-				if (armors[i] != worn) {
-					if (!addToColumn(idx, a, false))
+				}
+				if (!inventory.isEquipped(item)) {
+					if (!addToColumn(idx, item, false))
 						return false;
 				}
 			}
@@ -591,41 +596,13 @@ public class PermanentInventoryPanel extends Actor {
 			}
 			return true;
 		}
-		case SHIELD: {
-			final Shield[] shields = inventory.getShields();
-			final ItemWithRunics firstHand = inventory.getSecondHand();
-			for (int i = 0; i < shields.length; i++) {
-				final Shield s = shields[i];
-				if (s == null)
-					continue;
-				if (shields[i] != firstHand) {
-					if (!addToColumn(idx, s, false))
-						return false;
-				}
-			}
-			return true;
-		}
 		case SPELL: {
 			// FIXME CH
 			return true;
 		}
-		case WEAPON: {
-			final Weapon[] weapons = inventory.getWeapons();
-			final ItemWithRunics firstHand = inventory.getFirstHand();
-			final ItemWithRunics secondHand = inventory.getSecondHand();
-			for (int i = 0; i < weapons.length; i++) {
-				final Weapon w = weapons[i];
-				if (w == null)
-					continue;
-				if (weapons[i] != firstHand && weapons[i] != secondHand) {
-					if (!addToColumn(idx, w, false))
-						return false;
-				}
-			}
-			return true;
-		}
 		}
 		throw Utils.newUnmatchedISE(kind);
+
 	}
 
 	/**
@@ -743,12 +720,13 @@ public class PermanentInventoryPanel extends Actor {
 
 	private int getNbSpells() {
 		int result = 0;
-		final Spell[] spells = element.getInventory().getSpells();
-		if (spells != null) {
-			for (Spell spell : spells) {
-				if (spell != null && !spell.isBlank())
-					result++;
-			}
+		final List<Spell> spells = element.getInventory().getSpells();
+		final int nb = spells.size();
+		for (int i = 0; i < nb; i++) {
+			final Spell spell = spells.get(i);
+			assert spell != null;
+			if (spell != null && !spell.isBlank())
+				result++;
 		}
 		return result;
 	}
@@ -771,6 +749,7 @@ public class PermanentInventoryPanel extends Actor {
 		case RUNIC:
 			return ((IRunic) phantom).getRunicKind() == ((IRunic) i).getRunicKind();
 		case ARMOR:
+		case RING:
 		case SHIELD:
 		case SPELL:
 		case WEAPON:
@@ -944,9 +923,10 @@ public class PermanentInventoryPanel extends Actor {
 				return false;
 			switch (ik) {
 			case ARMOR:
+			case RING:
 			case SHIELD:
-			case WEAPON:
 			case SPELL:
+			case WEAPON:
 				return item.equals(other);
 			case BOMB: {
 				final Bomb here = (Bomb) item;

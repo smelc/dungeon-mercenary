@@ -521,7 +521,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			desc = "circular wood";
 			break;
 		}
-		if (ae.getInventory().isInHand(shield)) {
+		if (ae.getInventory().isEquipped(shield)) {
 			buf.append("You firmly hold this ", null);
 			buf.append(desc, POSITIVE);
 			buf.append(" shield", POSITIVE);
