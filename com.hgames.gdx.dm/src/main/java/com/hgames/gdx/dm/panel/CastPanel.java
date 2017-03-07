@@ -51,6 +51,7 @@ public final class CastPanel extends StuffPanel {
 					continue;
 				}
 				this.spells.add(spell);
+				addUnbindable(spell.toDraw());
 				final IColoredString<IColor> ics = ip.presentIColor(spell, 1);
 				if (spell.isReady())
 					buttonsText.add(hcc.translate(ics));
@@ -73,7 +74,6 @@ public final class CastPanel extends StuffPanel {
 		 */
 		/* So that panel can be toggled */
 		addUnbindable(game.getKeysInterpretation().getShortcut(Action.TOGGLE_CAST_PANEL));
-		InventoryPanel.addUnbindables(this);
 
 		setButtons(buttonsText);
 	}

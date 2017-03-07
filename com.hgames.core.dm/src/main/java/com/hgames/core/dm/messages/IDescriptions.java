@@ -14,6 +14,7 @@ import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.potion.Potion;
+import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
@@ -102,6 +103,8 @@ public interface IDescriptions {
 				return describeBomb(ae, (Bomb) i);
 			case POTION:
 				return describePotion(ae, (Potion) i);
+			case RING:
+				return describeRing(ae, (Ring) i);
 			case RUNIC:
 				return describeRunic(ae, (IRunic) i);
 			case SHIELD:
@@ -119,6 +122,8 @@ public interface IDescriptions {
 		protected abstract List<IColoredString<IColor>> describeBomb(IAnimate ae, Bomb b);
 
 		protected abstract List<IColoredString<IColor>> describePotion(IAnimate ae, Potion p);
+
+		protected abstract List<IColoredString<IColor>> describeRing(IAnimate ae, Ring r);
 
 		protected abstract List<IColoredString<IColor>> describeRunic(IAnimate ae, IRunic r);
 

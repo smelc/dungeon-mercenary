@@ -203,7 +203,7 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText(
-				"dragon breath spell is a gift of venerable dragons to humanity. Dragons first taught it to elvish mages during the Great Battle against chaos legions.");
+				"dragon breath spell is a gift of venerable dragons to humanity. Dragons first taught it to elvish mages during the High Pass battle against chaos legions.");
 		buf.addText(" When cast, a whirling ");
 		buf.addColoredText("cone of burning fire", DAMAGE);
 		buf.addText(" is released, that deals ");

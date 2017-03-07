@@ -3185,7 +3185,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(sk);
 	}
 
-	private String en_presentRingKind(RingKind k) {
+	String en_presentRingKind(RingKind k) {
 		switch (k) {
 		case AWARENESS:
 		case DEXTERITY:

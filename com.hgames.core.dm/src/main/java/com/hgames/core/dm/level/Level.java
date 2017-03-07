@@ -1,7 +1,5 @@
 package com.hgames.core.dm.level;
 
-import static com.hgames.core.dm.gridelement.MCDirty.hasBuried;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -18,36 +16,32 @@ import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Strings;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.Utils.Adjacency;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.game.Game;
-import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.game.Game.UnbuildableLevel;
+import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.grid.DrawOptions;
 import com.hgames.core.dm.grid.Grid;
 import com.hgames.core.dm.grid.Grids;
 import com.hgames.core.dm.grid.IGridConfiguration;
-import com.hgames.core.dm.grid.ILevelColors;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
+import com.hgames.core.dm.grid.ILevelColors;
 import com.hgames.core.dm.grid.ILevelColors.Layer;
-import com.hgames.core.dm.gridelement.CellDrawingConfiguration;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.StepEffect;
-import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.gridelement.floor.IDoor;
 import com.hgames.core.dm.gridelement.floor.IKey;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Stair;
+import com.hgames.core.dm.gridelement.wall.Stair.StairKind;
 import com.hgames.core.dm.gridelement.wall.Torch;
 import com.hgames.core.dm.gridelement.wall.VanillaWall;
-import com.hgames.core.dm.gridelement.wall.Stair.StairKind;
 import com.hgames.core.dm.item.IItemGenerator;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.ItemNCoord;
 import com.hgames.core.dm.item.Item.ItemKind;
+import com.hgames.core.dm.item.ItemNCoord;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.level.ILevelBuildingInstructions.LevelKind;
@@ -173,9 +167,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	/** The last result of the computation of the player's fov */
 	protected transient/* @Nullable */double[][] playersFOV;
 
-	/** Fogs of war, by decreasing darkness */
-	protected transient List<T> fows;
-
 	/**
 	 * Filled in {@link LevelPlacement#placeChests(int, ArrayList, Set)}
 	 */
@@ -220,9 +211,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	public transient Item phantom;
 
-	/** Fog of war for known but unseen elements */
-	public transient T knownUnseenFow;
-
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
@@ -256,10 +244,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.depth = depth;
 		this.layers = levelInput.layers;
 		this.torchesRadius = lg.getTorchesRadius();
-
-		this.knownUnseenFow = chooseKnownUnseenFow();
-
-		this.fows = computeFows(colorCenter);
 
 		final IGridConfiguration config = lg.getGridConfig(depth);
 
@@ -344,10 +328,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		assert LevelUtils.containsOnlyRawSymbols(rawMap);
 		assert invariant(levelInput.global);
-	}
-
-	private T chooseKnownUnseenFow() {
-		return colorCenter.get(0, 0, 0, 220);
 	}
 
 	/** This method sets {@link #exit} and {@link #start}. */
@@ -482,8 +462,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.colorCenter = levelInput.icf;
 		this.layers = levelInput.layers;
 		this.canGo = new CanGo(this);
-		this.knownUnseenFow = chooseKnownUnseenFow();
-		this.fows = computeFows(colorCenter);
 
 		grid.init(colorCenter, detail);
 
@@ -819,187 +797,15 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 	}
 
-	/*
-	 * A Set shared in-between calls to getLayersToDrawFor, as I suspect it's
-	 * the one causing performance problem on gwt with telepathy.
-	 */
-	private transient Set<Coord> telepathyTriggers;
-	private transient CellDrawingConfiguration cellDrawingConfiguration;
+	private transient LayersDrawer<T> ldrawer;
 
 	public/* @Nullable */Layers<T> getLayersToDrawFor(Game<T> game, DrawOptions opts, double perlinCounter) {
 		assert invariant(game.getGlobal());
 
-		if (playersFOV == null) {
-			Global.infoLog(Tags.RENDER,
-					"Cannot put layers when FOV hasn't been computed yet. This is not a bug.");
-			/* Sorry cannot do */
-			return null;
-		}
+		if (ldrawer == null)
+			ldrawer = new LayersDrawer<T>(this);
 
-		final int width = layers.getNumberOfHorizontalVisibleCells();
-		final int height = layers.getNumberOfVerticalVisibleCells();
-
-		final int playerX = opts.pov.x;
-		final int playerY = opts.pov.y;
-
-		/* The most topLeft cell that is drawn */
-		final int leftX = computeLeftX(playerX);
-		final int topY = computeTopY(playerY);
-
-		assert 0 <= leftX && leftX + width <= this.width;
-		assert 0 <= topY && topY + height <= this.height;
-
-		final Coord lblSave = lastBotLeftMapCellDrawn;
-		lastBotLeftMapCellDrawn = Coord.get(leftX, (topY + height) - 1);
-
-		if (lblSave != null) {
-			/* When an element is shifted to the right, deltax > 0 */
-			final int deltax = lblSave.x - lastBotLeftMapCellDrawn.x;
-			/* When an element is shifted to the top, deltay > 0 */
-			final int deltay = lastBotLeftMapCellDrawn.y - lblSave.y;
-			if (deltax != 0 || deltay != 0)
-				game.notifyOfMapViewPortChange(deltax, deltay);
-		}
-
-		final IMapCell[][] stackedElements = grid.map;
-
-		final Global global = game.getGlobal();
-
-		final boolean omniscient = global.omniscient;
-		final boolean telepathic = opts.telepathic;
-
-		final T transparent = colorCenter.getTransparent();
-
-		T light;
-		{
-			/* @Nullable */
-			IColor c = opts.getLighting(perlinCounter);
-			light = c == null ? transparent : colorCenter.get(c);
-		}
-
-		if (telepathyTriggers != null)
-			/* Reset */
-			telepathyTriggers.clear();
-
-		if (telepathic) {
-			if (telepathyTriggers == null)
-				telepathyTriggers = new HashSet<>(16);
-			for (int x = 0; x < width; x++) {
-				for (int y = 0; y < height; y++) {
-					final int mapx = x + leftX;
-					final int mapy = y + topY;
-					if (stackedElements[mapx][mapy].telepathyTrigger() != null)
-						telepathyTriggers.add(Coord.get(mapx, mapy));
-				}
-			}
-		}
-		/*
-		 * else: we can leave #telepathyTriggers to null, code below handles it
-		 */
-
-		if (cellDrawingConfiguration == null)
-			cellDrawingConfiguration = new CellDrawingConfiguration();
-		cellDrawingConfiguration.config = grid.config;
-		cellDrawingConfiguration.phantom = phantom;
-		cellDrawingConfiguration.showBurieds = opts.showBurieds;
-
-		for (int x = 0; x < width; x++) {
-			for (int y = 0; y < height; y++) {
-				final int mapx = x + leftX;
-				assert mapx < this.width;
-				final int mapy = y + topY;
-				assert mapy < this.height;
-				final boolean visible = 0 < playersFOV[mapx][mapy] || omniscient;
-				assert opts.team == Team.PLAYER;
-				final IMapCell mc = stackedElements[mapx][mapy];
-				final boolean known = mc.seenByPlayer();
-				final /* @Nullable */ Adjacency adjacency = telepathic
-						? Utils.isAdjacent(telepathyTriggers, mapx, mapy, true) : null;
-				final boolean telepathyVisible = adjacency != null;
-				final boolean corpseVisible = opts.showBurieds && hasBuried(mc);
-				if (visible || known || telepathyVisible || corpseVisible) {
-					cellDrawingConfiguration.ignoreWalker = !(visible || telepathyVisible);
-					final/* @Nullable */IFGColorProvider icp = mc
-							.getFGColorProvider(cellDrawingConfiguration);
-					layers.fow[x][y] = visible ? chooseFOW(x, y, playersFOV[mapx][mapy])
-							: ((telepathyVisible || corpseVisible) ? transparent : knownUnseenFow);
-					setLightsUnderFow(mc, icp, global, x, y, visible, telepathyVisible, adjacency,
-							transparent, opts);
-					setForeground(cellDrawingConfiguration, mc, icp, x, y, visible, telepathyVisible,
-							perlinCounter);
-					/* The background color */
-					layers.bgColors[x][y] = backgroundColors[mapx][mapy];
-					if (!omniscient) {
-						final boolean beforehand = stackedElements[mapx][mapy].recordSeenByPlayer();
-						if (!beforehand)
-							game.extras.incrementScore(1);
-					}
-				} else {
-					/* neither known nor seen element */
-					layers.bgColors[x][y] = colorCenter.getBlack();
-					layers.symColors[x][y] = colorCenter.getBlack();
-					layers.symbols[x][y] = ' ';
-					layers.lightsUnderFow[x][y] = transparent;
-					layers.fow[x][y] = transparent;
-				}
-				layers.lights[x][y] = light;
-			}
-		}
-
-		return layers;
-
-	}
-
-	private void setLightsUnderFow(IMapCell mc, IFGColorProvider icp, Global global, int x, int y,
-			boolean visible, boolean telepathyVisible, Adjacency adjacency, T transparent, DrawOptions opts) {
-		if (!visible && (telepathyVisible || opts.showBurieds)) {
-			assert adjacency != null || opts.showBurieds;
-			final List<T> tlights = colorCenter.getTelepathyLights();
-			if (!opts.perlin) {
-				final int tlightsIdx;
-				if (adjacency == Adjacency.EXACT || opts.showBurieds)
-					tlightsIdx = 0;
-				else
-					tlightsIdx = 1 + global.detailRNG.nextInt(tlights.size() - 1);
-				layers.lightsUnderFow[x][y] = tlights.get(tlightsIdx);
-			}
-			/* else do not change it, otherwise it'd flicker */
-		} else {
-			if (icp instanceof IAnimate) {
-				final IColor luf = IAnimate.Util.getLightUnderFow((IAnimate) icp);
-				layers.lightsUnderFow[x][y] = luf == null ? transparent : colorCenter.get(luf);
-			} else
-				layers.lightsUnderFow[x][y] = transparent;
-		}
-	}
-
-	private void setForeground(CellDrawingConfiguration cdc, IMapCell mc, IFGColorProvider icp, int x, int y,
-			boolean visible, boolean telepathyVisible, double perlinCounter) {
-		/*
-		 * That's the element to draw if the player is seeing it. If he doesn't,
-		 * we display if it is something that doesn't move, like a wall, a door
-		 * , a tomb; etc. Hence the rogue does not remember the position of
-		 * monsters under the fow, but he does for items, doors, tombs, etc.
-		 * 
-		 * We don't need to change the color accordingly, because if the element
-		 * isn't visible, we use ' ' as the character hence the color won't show
-		 * up.
-		 */
-		final char fgSym;
-		if (visible || telepathyVisible || mc.getMapCellKind() == MapCellKind.WALL) {
-			cdc.ignoreWalker &= false;
-			fgSym = mc.toDraw(cdc);
-		} else {
-			cdc.ignoreWalker |= true;
-			fgSym = mc.toDraw(cdc);
-		}
-		layers.symbols[x][y] = fgSym;
-		T symColor = colorCenter.getFGColor(icp);
-		if (icp != null && icp.getFGColorProviderKind() == IFGColorProvider.FGColorProviderKind.FIRE) {
-			/* Apply perlin noise */
-			symColor = Utils.applyNoise(colorCenter, symColor, x, y, perlinCounter);
-		}
-		layers.symColors[x][y] = symColor;
+		return ldrawer.getLayersToDrawFor(game, opts, perlinCounter);
 	}
 
 	/**
@@ -1066,8 +872,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 							final AltarAffectedPerlinCells aapc = altarAffectedPerlinCells.get(i);
 							if (aapc.altar.isActive()) {
 								if (aapc.getAffectedCells().contains(c)) {
-									base = colorCenter.get(ImmutableIColor.weightedMean(iemptyBG, ALTAR_BG_WEIGHT,
-											aapc.altar.ak.toColor(), 1));
+									base = colorCenter.get(ImmutableIColor.weightedMean(iemptyBG,
+											ALTAR_BG_WEIGHT, aapc.altar.ak.toColor(), 1));
 									break;
 								}
 							} else
@@ -1724,22 +1530,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		return res;
 	}
 
-	protected T chooseFOW(int x, int y, double d) {
-		assert 0 <= d && d <= 1.0;
-		if (d == 0.0)
-			/* No fog of war */
-			return colorCenter.getTransparent();
-		else {
-			final int base = (int) Math.ceil(d * 10) - 1;
-			final int[][] staticLights = grid.getStaticLighting();
-			/* This computation is a key part of the vision */
-			final int staticLight = staticLights[x][y] * 3;
-			final double correction = staticLight;
-			final int corrected = (int) Math.ceil(Math.min(9, base + correction));
-			return fows.get(corrected);
-		}
-	}
-
 	private void placeCorpses(LevelGenerator lg, RNG stable) {
 		final int nbCorpses = lg.getNumberOfCorpses(depth);
 
@@ -1987,7 +1777,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            The X-coordinate of the player for which maps are being put.
 	 * @return The leftmost X-coordinate to draw.
 	 */
-	private int computeLeftX(int playerX) {
+	int computeLeftX(int playerX) {
 		final int w = layers.getNumberOfHorizontalVisibleCells();
 
 		final int r;
@@ -2018,7 +1808,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            The Y-coordinate of the player for which maps are being put.
 	 * @return The topmost Y-coordinate to draw.
 	 */
-	private int computeTopY(int playerY) {
+	int computeTopY(int playerY) {
 		final int h = layers.getNumberOfVerticalVisibleCells();
 
 		final int r;
@@ -2079,24 +1869,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		assert LevelUtils.allMonstersOnFloorsOrChasms(this, monsters);
 		assert LevelUtils.cachesAreCorrect(this, global == null ? null : global.pool, monsters, teamToCoords);
 		return true;
-	}
-
-	private static <T> List<T> computeFows(HColorCenter<T> hcc) {
-		final List<T> result = new ArrayList<T>(10);
-		{
-			final int decrease = 20;
-			final int r = 0;
-			final int g = 0;
-			final int b = 0;
-			T prev = hcc.get(r, g, b, 200);
-			result.add(prev);
-			for (int i = 1; i < 10; i++) {
-				final T next = hcc.get(r, g, b, hcc.getAlpha(prev) - decrease);
-				result.add(next);
-				prev = next;
-			}
-		}
-		return result;
 	}
 
 	/**

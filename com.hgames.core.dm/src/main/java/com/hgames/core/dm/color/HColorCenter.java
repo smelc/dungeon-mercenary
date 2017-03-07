@@ -25,6 +25,7 @@ import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.messages.IDescriptions;
@@ -271,7 +272,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.blackDragon = get(DragonColor.BLACK.getColor());
 			this.redDragon = get(DragonColor.RED.getColor());
 			this.goldDragon = get(DragonColor.GOLD.getColor());
-			this.mudGolem = get(101, 56, 56);
+			this.mudGolem = get(Colors.MUD_GOLEM);
 			this.kobold = get(126, 85, 39);
 			this.necromancer = get(61, 0, 39);
 			this.ninja = get(221, 46, 46);
@@ -410,7 +411,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				final Potion p = (Potion) icp.toFGColorProvider();
 				return this.get(p.getPotionKind().getIColor());
 			case RING:
-				return messagesRedish;
+				final Ring ring = (Ring) icp.toFGColorProvider();
+				return get(ring.getRingKind().getColor());
 			case RUNIC:
 				final IRunic r = (IRunic) icp.toFGColorProvider();
 				return get(r.getRunicKind().getColor());

@@ -40,7 +40,7 @@ import squidpony.panel.IColoredString;
  * 
  * @see Inventories
  */
-public class Inventory implements Serializable {
+public final class Inventory implements Serializable {
 
 	/** Weapons. The wielded ones (if any) are in there. */
 	protected final BoundedList<Weapon> weapons;
@@ -961,32 +961,28 @@ public class Inventory implements Serializable {
 	}
 
 	public int getStrength() {
+		return getSum(RingKind.STRENGTH);
+	}
+
+	public int getAwareness() {
+		return getSum(RingKind.AWARENESS);
+	}
+
+	protected InventoryItemDisplay<IColor> toDisplay(ItemPresenter<?> ip, Item i, int count) {
+		return new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, count));
+	}
+
+	private int getSum(RingKind k) {
 		if (wornRings == null)
 			return 0;
 		else {
 			int result = 0;
 			for (Ring ring : wornRings) {
-				if (ring == null)
-					continue;
-				switch (ring.getRingKind()) {
-				case STRENGTH:
+				if (ring != null && ring.getRingKind() == k)
 					result += ring.getVanillaLevel();
-					continue;
-				case AWARENESS:
-				case DEXTERITY:
-				case TOUGHNESS:
-				case VISION:
-				case WISDOM:
-					continue;
-				}
-				throw Utils.newUnmatchedISE(ring.getRingKind());
 			}
 			return result;
 		}
-	}
-
-	protected InventoryItemDisplay<IColor> toDisplay(ItemPresenter<?> ip, Item i, int count) {
-		return new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, count));
 	}
 
 	private void substAll(/* @Nullable */ Object[] os, Item inThere, Item novel) {

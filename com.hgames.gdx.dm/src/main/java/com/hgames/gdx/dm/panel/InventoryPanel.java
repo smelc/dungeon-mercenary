@@ -5,16 +5,14 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.IKeysInterpretation.Action;
+import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.color.HColorCenter;
-import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.InventoryItemDisplay;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bombs;
-import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.ui.ToggableMenu;
@@ -68,7 +66,7 @@ public class InventoryPanel extends InGameMenu {
 		 * Calls to 'addUnbindable' must be done before 'addButtons', as the
 		 * latter does bindings
 		 */
-		addUnbindables(this);
+		addUnbindables_(this, content);
 		/*
 		 * So that 'i' isn't bound by this panel, and can be used to toggle the
 		 * inventory.
@@ -81,15 +79,27 @@ public class InventoryPanel extends InGameMenu {
 		this.bgColor = cc.getInventoryBackgroundColor();
 	}
 
-	public static void addUnbindables(TightTextMenu<?> menu) {
-		/* Because 'ǿ' isn't very convenient to enter.. */
-		menu.addUnbindable(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE).toDraw());
-		/* Because 'ρ' isn't very convenient to enter.. */
-		menu.addUnbindable(Constants.RUNIC);
-		menu.addUnbindable(Constants.BLANK_SPELL);
-		menu.addUnbindable(Constants.NON_GENERATED_SPELL);
-		menu.addUnbindable(Constants.NON_RUNE_SPELL);
-		menu.addUnbindable(Constants.RUNE_SPELL);
+	public static void addUnbindables(TightTextMenu<?> menu, List<? extends Item> displayed) {
+		if (displayed == null)
+			return;
+		final int nb = displayed.size();
+		for (int i = 0; i < nb; i++) {
+			final Item item = displayed.get(i);
+			if (item != null)
+				menu.addUnbindable(item.toDraw());
+		}
+	}
+
+	public static void addUnbindables_(TightTextMenu<?> menu,
+			List<? extends InventoryItemDisplay<?>> displayed) {
+		if (displayed == null)
+			return;
+		final int nb = displayed.size();
+		for (int i = 0; i < nb; i++) {
+			final InventoryItemDisplay<?> item = displayed.get(i);
+			if (item != null)
+				menu.addUnbindable(item.item.toDraw());
+		}
 	}
 
 	void selectedButton(Item item, boolean closeMe) {

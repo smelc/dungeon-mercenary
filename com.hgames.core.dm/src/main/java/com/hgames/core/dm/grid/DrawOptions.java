@@ -9,6 +9,7 @@ import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
+import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.color.IColor;
@@ -33,6 +34,8 @@ public class DrawOptions {
 	public int paralysis;
 	/** The level of poisoning of {@link #pov}. {@code 0} if none. */
 	public int poisoning;
+	/** The level of awareness of {@link #pov}. {@code 0} if none. */
+	public int awareness;
 	/** Whether {@link #pov} is telepathic. */
 	public boolean telepathic;
 	/** Whether {@link #pov} is on fire. */
@@ -55,6 +58,7 @@ public class DrawOptions {
 		this.infuriation = 0;
 		this.paralysis = 0;
 		this.poisoning = 0;
+		this.awareness = 0;
 		this.telepathic = false;
 		this.onFire = false;
 		this.showBurieds = false;
@@ -63,7 +67,8 @@ public class DrawOptions {
 	}
 
 	private void update(Level<?> level, Coord pov, Team team, boolean perlin, int infuriation, int paralysis,
-			int poisoning, boolean telepathic, boolean inWater, boolean onFire, boolean showBurieds) {
+			int poisoning, int awareness, boolean telepathic, boolean inWater, boolean onFire,
+			boolean showBurieds) {
 		this.level = level;
 		this.pov = pov;
 		this.team = team;
@@ -71,6 +76,7 @@ public class DrawOptions {
 		this.infuriation = infuriation;
 		this.paralysis = paralysis;
 		this.poisoning = poisoning;
+		this.awareness = awareness;
 		this.telepathic = telepathic;
 		this.inWater = inWater;
 		this.onFire = onFire;
@@ -114,9 +120,11 @@ public class DrawOptions {
 		final Attributes attrs = ae.getAttributes();
 		final IMapCell mc = level.grid.map[c.x][c.y];
 		final boolean inWater = isDeepWater(mc);
+		final Inventory inventory = ae.getInventory();
 		final boolean telepathic = ae.getAttributes().isTelepathic();
 		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(), attrs.getParalysisLevel(),
-				attrs.getPoisoningLevel(), telepathic, inWater, attrs.isOnFire(), showBurieds);
+				attrs.getPoisoningLevel(), inventory.getAwareness(), telepathic, inWater, attrs.isOnFire(),
+				showBurieds);
 
 		return INSTANCE;
 	}

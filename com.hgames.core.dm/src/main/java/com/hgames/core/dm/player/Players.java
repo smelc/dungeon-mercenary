@@ -87,7 +87,7 @@ public class Players {
 				/* Spells */ nbSpells, /* Potions */ 8, /* Bombs */ 4, /* Rings */ 16, /* Fingers */ 2,
 				/* Runics */ -1);
 		inventory.add(new RingImpl(RingKind.STRENGTH, 1, false));
-		inventory.add(new RingImpl(RingKind.STRENGTH, 2, false));
+		inventory.add(new RingImpl(RingKind.AWARENESS, 16, false));
 		final List<Item> acc = new ArrayList<Item>(2);
 		clazz.addItems(acc);
 		final int nbi = acc.size();

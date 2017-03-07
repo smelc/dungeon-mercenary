@@ -11,6 +11,10 @@ import squidpony.squidmath.Coord;
  */
 public class Coords {
 
+	public static double distance(int x1, int y1, int x2, int y2) {
+		return Math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
+	}
+
 	public static boolean isAdjacent(Coord c1, Coord c2) {
 		switch (Math.abs(c1.x - c2.x)) {
 		case 0:

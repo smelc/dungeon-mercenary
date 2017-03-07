@@ -34,6 +34,7 @@ import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.potion.PotionSolver;
+import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
@@ -501,6 +502,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 		}
 		return result;
+	}
+
+	@Override
+	protected List<IColoredString<IColor>> describeRing(IAnimate ae, Ring r) {
+		return erid.describeRing(ae, r);
 	}
 
 	@Override

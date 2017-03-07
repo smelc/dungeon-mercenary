@@ -1,0 +1,289 @@
+package com.hgames.core.dm.level;
+
+import static com.hgames.core.dm.gridelement.MCDirty.hasBuried;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import com.hgames.core.dm.Colors;
+import com.hgames.core.dm.Coords;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.Utils.Adjacency;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.color.IFGColorProvider;
+import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.grid.DrawOptions;
+import com.hgames.core.dm.gridelement.CellDrawingConfiguration;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
+import com.hgames.core.dm.level.Level.Layers;
+import com.hgames.core.dm.team.Team;
+import com.hgames.lib.color.IColor;
+
+import squidpony.squidmath.Coord;
+
+class LayersDrawer<T> {
+
+	protected final Level<T> level;
+
+	/** Fogs of war, by decreasing darkness */
+	protected transient List<T> fows;
+
+	/*
+	 * A Set shared in-between calls to getLayersToDrawFor, as I suspect it's
+	 * the one causing performance problem on gwt with telepathy.
+	 */
+	private transient Set<Coord> telepathyTriggers;
+	private transient CellDrawingConfiguration cellDrawingConfiguration;
+
+	LayersDrawer(Level<T> level) {
+		this.level = level;
+	}
+
+	/**
+	 * @return maybe null
+	 */
+	Layers<T> getLayersToDrawFor(Game<T> game, DrawOptions opts, double perlinCounter) {
+		final Level.Layers<T> layers = level.layers;
+
+		if (level.playersFOV == null) {
+			Global.infoLog(Tags.RENDER,
+					"Cannot put layers when FOV hasn't been computed yet. This is not a bug.");
+			/* Sorry cannot do */
+			return null;
+		}
+
+		final HColorCenter<T> colorCenter = level.colorCenter;
+
+		if (fows == null)
+			fows = computeFows(level.colorCenter);
+
+		final int width = layers.getNumberOfHorizontalVisibleCells();
+		final int height = layers.getNumberOfVerticalVisibleCells();
+
+		final int playerX = opts.pov.x;
+		final int playerY = opts.pov.y;
+
+		/* The most topLeft cell that is drawn */
+		final int leftX = level.computeLeftX(playerX);
+		final int topY = level.computeTopY(playerY);
+
+		assert 0 <= leftX && leftX + width <= level.width;
+		assert 0 <= topY && topY + height <= level.height;
+
+		final Coord lblSave = level.lastBotLeftMapCellDrawn;
+		level.lastBotLeftMapCellDrawn = Coord.get(leftX, (topY + height) - 1);
+
+		if (lblSave != null) {
+			/* When an element is shifted to the right, deltax > 0 */
+			final int deltax = lblSave.x - level.lastBotLeftMapCellDrawn.x;
+			/* When an element is shifted to the top, deltay > 0 */
+			final int deltay = level.lastBotLeftMapCellDrawn.y - lblSave.y;
+			if (deltax != 0 || deltay != 0)
+				game.notifyOfMapViewPortChange(deltax, deltay);
+		}
+
+		final IMapCell[][] stackedElements = level.grid.map;
+
+		final Global global = game.getGlobal();
+
+		final boolean omniscient = global.omniscient;
+		final boolean telepathic = opts.telepathic;
+		final boolean aware = 0 < opts.awareness;
+
+		final T transparent = colorCenter.getTransparent();
+		final T knownUnseenFow = colorCenter.get(0, 0, 0, 220);
+		final T black = colorCenter.getBlack();
+
+		T light;
+		{
+			/* @Nullable */
+			IColor c = opts.getLighting(perlinCounter);
+			light = c == null ? transparent : colorCenter.get(c);
+		}
+
+		if (telepathyTriggers != null)
+			telepathyTriggers.clear();
+
+		if (telepathic) {
+			telepathyTriggers = new HashSet<>(16);
+			for (int x = 0; x < width; x++) {
+				for (int y = 0; y < height; y++) {
+					final int mapx = x + leftX;
+					final int mapy = y + topY;
+					if (stackedElements[mapx][mapy].telepathyTrigger() != null)
+						telepathyTriggers.add(Coord.get(mapx, mapy));
+				}
+			}
+		}
+
+		if (cellDrawingConfiguration == null)
+			cellDrawingConfiguration = new CellDrawingConfiguration();
+		cellDrawingConfiguration.config = level.grid.config;
+		cellDrawingConfiguration.phantom = level.phantom;
+		cellDrawingConfiguration.showBurieds = opts.showBurieds;
+
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < height; y++) {
+				cellDrawingConfiguration.ignoreWalker = false;
+				final int mapx = x + leftX;
+				assert mapx < level.width;
+				final int mapy = y + topY;
+				assert mapy < level.height;
+				final boolean visible = 0 < level.playersFOV[mapx][mapy] || omniscient;
+				assert opts.team == Team.PLAYER;
+				final IMapCell mc = stackedElements[mapx][mapy];
+				final boolean known = mc.seenByPlayer();
+				final /* @Nullable */ Adjacency adjacency = telepathic
+						? Utils.isAdjacent(telepathyTriggers, mapx, mapy, true) : null;
+				final boolean telepathyVisible = adjacency != null;
+				final boolean corpseVisible = opts.showBurieds && hasBuried(mc);
+				final/* @Nullable */IFGColorProvider icp = mc.getFGColorProvider(cellDrawingConfiguration);
+				final boolean awareVisible;
+				if (aware && icp instanceof IAnimate) {
+					final IAnimate a = (IAnimate) icp;
+					awareVisible = Coords.distance(a.getX(), a.getY(), opts.pov.x,
+							opts.pov.y) <= opts.awareness;
+				} else
+					awareVisible = false;
+				if (visible || known || telepathyVisible || awareVisible || corpseVisible) {
+					cellDrawingConfiguration.ignoreWalker = !(visible || telepathyVisible);
+					layers.fow[x][y] = visible ? chooseFOW(x, y, level.playersFOV[mapx][mapy])
+							: ((telepathyVisible || corpseVisible || awareVisible) ? transparent
+									: knownUnseenFow);
+					setLightsUnderFow(mc, icp, global, x, y, visible, telepathyVisible, awareVisible,
+							adjacency, transparent, opts);
+					setForeground(cellDrawingConfiguration, mc, icp, x, y, visible, telepathyVisible,
+							perlinCounter);
+					/* The background color */
+					layers.bgColors[x][y] = level.backgroundColors[mapx][mapy];
+					if (!omniscient && visible || known || telepathyVisible) {
+						final boolean beforehand = stackedElements[mapx][mapy].recordSeenByPlayer();
+						if (!beforehand)
+							game.extras.incrementScore(1);
+					}
+				} else {
+					/* neither known nor seen element */
+					layers.bgColors[x][y] = black;
+					layers.symColors[x][y] = black;
+					layers.symbols[x][y] = ' ';
+					boolean laware = aware && icp instanceof IAnimate;
+					if (laware) {
+						final double dist = Coords.distance(x, y, opts.pov.x, opts.pov.y);
+						laware &= dist <= opts.awareness;
+						layers.lightsUnderFow[x][y] = laware ? getAwarenessColor(false) : transparent;
+					} else
+						layers.lightsUnderFow[x][y] = transparent;
+					layers.fow[x][y] = transparent;
+				}
+				layers.lights[x][y] = light;
+			}
+		}
+
+		return layers;
+	}
+
+	private void setLightsUnderFow(IMapCell mc, IFGColorProvider icp, Global global, int x, int y,
+			boolean visible, boolean telepathyVisible, boolean awareVisible, Adjacency adjacency,
+			T transparent, DrawOptions opts) {
+		if (!visible && (telepathyVisible || opts.showBurieds || awareVisible)) {
+			assert adjacency != null || opts.showBurieds || awareVisible;
+			if (!opts.perlin) {
+				if (!telepathyVisible && awareVisible) {
+					level.layers.lightsUnderFow[x][y] = getAwarenessColor(true);
+				} else {
+					final List<T> tlights = level.colorCenter.getTelepathyLights();
+					final int tlightsIdx;
+					if (adjacency == Adjacency.EXACT || opts.showBurieds)
+						tlightsIdx = 0;
+					else
+						tlightsIdx = 1 + global.detailRNG.nextInt(tlights.size() - 1);
+					level.layers.lightsUnderFow[x][y] = tlights.get(tlightsIdx);
+				}
+			}
+			/* else do not change it, otherwise it'd flicker */
+		} else {
+			if (icp instanceof IAnimate) {
+				final IColor luf = IAnimate.Util.getLightUnderFow((IAnimate) icp);
+				level.layers.lightsUnderFow[x][y] = luf == null ? transparent : level.colorCenter.get(luf);
+			} else
+				level.layers.lightsUnderFow[x][y] = transparent;
+		}
+	}
+
+	private void setForeground(CellDrawingConfiguration cdc, IMapCell mc, IFGColorProvider icp, int x, int y,
+			boolean visible, boolean telepathyVisible, double perlinCounter) {
+		/*
+		 * That's the element to draw if the player is seeing it. If he doesn't,
+		 * we display if it is something that doesn't move, like a wall, a door
+		 * , a tomb; etc. Hence the rogue does not remember the position of
+		 * monsters under the fow, but he does for items, doors, tombs, etc.
+		 * 
+		 * We don't need to change the color accordingly, because if the element
+		 * isn't visible, we use ' ' as the character hence the color won't show
+		 * up.
+		 */
+		final char fgSym;
+		if (visible || telepathyVisible || mc.getMapCellKind() == MapCellKind.WALL) {
+			cdc.ignoreWalker &= false;
+			fgSym = mc.toDraw(cdc);
+		} else {
+			cdc.ignoreWalker |= true;
+			fgSym = mc.toDraw(cdc);
+		}
+		level.layers.symbols[x][y] = fgSym;
+		T symColor = level.colorCenter.getFGColor(icp);
+		if (icp != null && icp.getFGColorProviderKind() == IFGColorProvider.FGColorProviderKind.FIRE) {
+			/* Apply perlin noise */
+			symColor = Utils.applyNoise(level.colorCenter, symColor, x, y, perlinCounter);
+		}
+		level.layers.symColors[x][y] = symColor;
+	}
+
+	protected T chooseFOW(int x, int y, double d) {
+		assert 0 <= d && d <= 1.0;
+		if (d == 0.0)
+			/* No fog of war */
+			return level.colorCenter.getTransparent();
+		else {
+			final int base = (int) Math.ceil(d * 10) - 1;
+			final int[][] staticLights = level.grid.getStaticLighting();
+			/* This computation is a key part of the vision */
+			final int staticLight = staticLights[x][y] * 3;
+			final double correction = staticLight;
+			final int corrected = (int) Math.ceil(Math.min(9, base + correction));
+			return fows.get(corrected);
+		}
+	}
+
+	private T getAwarenessColor(boolean underFow) {
+		final int r = Colors.MESSAGES_REDISH.getRed();
+		final int g = Colors.MESSAGES_REDISH.getGreen();
+		final int b = Colors.MESSAGES_REDISH.getBlue();
+		final int a = Colors.MESSAGES_REDISH.getAlpha();
+		return level.colorCenter.get(r, g, b, underFow ? a : 75);
+	}
+
+	private static <T> List<T> computeFows(HColorCenter<T> hcc) {
+		final List<T> result = new ArrayList<T>(10);
+		{
+			final int decrease = 20;
+			final int r = 0;
+			final int g = 0;
+			final int b = 0;
+			T prev = hcc.get(r, g, b, 200);
+			result.add(prev);
+			for (int i = 1; i < 10; i++) {
+				final T next = hcc.get(r, g, b, hcc.getAlpha(prev) - decrease);
+				result.add(next);
+				prev = next;
+			}
+		}
+		return result;
+	}
+}

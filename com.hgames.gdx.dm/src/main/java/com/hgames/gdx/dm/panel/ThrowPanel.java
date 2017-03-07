@@ -60,7 +60,7 @@ public final class ThrowPanel extends StuffPanel {
 		 */
 		/* So that panel can be toggled */
 		addUnbindable(game.getKeysInterpretation().getShortcut(Action.TOGGLE_THROW_PANEL));
-		InventoryPanel.addUnbindables(this);
+		InventoryPanel.addUnbindables(this, items);
 
 		setButtons(buttonsText);
 	}

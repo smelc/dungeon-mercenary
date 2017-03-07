@@ -52,6 +52,7 @@ public final class QuaffPanel extends StuffPanel {
 			final Potion stub = Potions.getReadOnly(pk);
 			/* 1: Because a potion is quaffed one at a time */
 			buttonsText.add(ip.present(stub, 1));
+			addUnbindable(stub.toDraw());
 		}
 
 		buttonsText.addTextOnNewLine(msgs.cancel());
@@ -62,7 +63,6 @@ public final class QuaffPanel extends StuffPanel {
 		 */
 		/* So that panel can be toggled */
 		addUnbindable(game.getKeysInterpretation().getShortcut(Action.TOGGLE_QUAFF_PANEL));
-		InventoryPanel.addUnbindables(this);
 
 		setButtons(buttonsText);
 	}

@@ -1,5 +1,11 @@
 package com.hgames.core.dm.item.ring;
 
+import com.hgames.core.dm.Colors;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.lib.color.IColor;
+
 /**
  * @author smelC
  */
@@ -15,5 +21,23 @@ public enum RingKind {
 	/** Ring that increases your distance of vision */
 	VISION,
 	/** Ring that decreases your cooldown time */
-	WISDOM,
+	WISDOM;
+
+	public IColor getColor() {
+		switch (this) {
+		case AWARENESS:
+			return RunicKind.FORCE.getColor();
+		case DEXTERITY:
+			return RunicKind.DRAGON_SLAYING.getColor();
+		case STRENGTH:
+			return Colors.MESSAGES_REDISH;
+		case TOUGHNESS:
+			return Colors.MUD_GOLEM;
+		case VISION:
+			return PotionKind.TELEPATHY.getIColor();
+		case WISDOM:
+			return RunicKind.LIGHTNING.getColor();
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
 }
