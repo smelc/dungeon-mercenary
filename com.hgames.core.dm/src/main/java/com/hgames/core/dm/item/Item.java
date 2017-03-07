@@ -247,7 +247,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 		protected final int boost;
 		protected final boolean cursed;
 
-		protected transient List<IRunic> runics;
+		protected transient /*@Nullable*/ List<IRunic> runics;
 		protected transient IRunics runics_;
 
 		private static final long serialVersionUID = 3037802070608207866L;
@@ -295,7 +295,7 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 
 		private List<IRunic> buildRunics() {
 			final List<IRunic> result = new ArrayList<IRunic>(1);
-			runics.add(new IRunic.Impl(boost, RunicKind.VANILLA));
+			result.add(new IRunic.Impl(boost, RunicKind.VANILLA));
 			return result;
 		}
 

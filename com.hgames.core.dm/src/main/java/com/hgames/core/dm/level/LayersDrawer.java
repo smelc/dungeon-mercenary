@@ -24,6 +24,7 @@ import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.dm.level.Level.Layers;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.color.IColor;
+import com.hgames.lib.color.ImmutableIColor;
 
 import squidpony.squidmath.Coord;
 
@@ -33,6 +34,8 @@ class LayersDrawer<T> {
 
 	/** Fogs of war, by decreasing darkness */
 	protected transient List<T> fows;
+
+	protected transient List<T> awareColors;
 
 	/*
 	 * A Set shared in-between calls to getLayersToDrawFor, as I suspect it's
@@ -144,22 +147,23 @@ class LayersDrawer<T> {
 				final boolean telepathyVisible = adjacency != null;
 				final boolean corpseVisible = opts.showBurieds && hasBuried(mc);
 				final/* @Nullable */IFGColorProvider icp = mc.getFGColorProvider(cellDrawingConfiguration);
-				final boolean awareVisible;
-				if (aware && icp instanceof IAnimate) {
+				boolean awareVisible = aware && icp instanceof IAnimate;
+				final double awareDist;
+				if (awareVisible) {
 					final IAnimate a = (IAnimate) icp;
-					awareVisible = Coords.distance(a.getX(), a.getY(), opts.pov.x,
-							opts.pov.y) <= opts.awareness;
+					awareDist = Coords.distance(a.getX(), a.getY(), opts.pov.x, opts.pov.y);
+					awareVisible &= awareDist <= opts.awareness;
 				} else
-					awareVisible = false;
+					awareDist = -1;
 				if (visible || known || telepathyVisible || awareVisible || corpseVisible) {
 					cellDrawingConfiguration.ignoreWalker = !(visible || telepathyVisible);
 					layers.fow[x][y] = visible ? chooseFOW(x, y, level.playersFOV[mapx][mapy])
 							: ((telepathyVisible || corpseVisible || awareVisible) ? transparent
 									: knownUnseenFow);
-					setLightsUnderFow(mc, icp, global, x, y, visible, telepathyVisible, awareVisible,
-							adjacency, transparent, opts);
+					setLightsUnderFow(mc, icp, global, x, y, visible, telepathyVisible, awareDist, adjacency,
+							transparent, opts);
 					setForeground(cellDrawingConfiguration, mc, icp, x, y, visible, telepathyVisible,
-							perlinCounter);
+							awareVisible, perlinCounter);
 					/* The background color */
 					layers.bgColors[x][y] = level.backgroundColors[mapx][mapy];
 					if (!omniscient && visible || known || telepathyVisible) {
@@ -172,13 +176,8 @@ class LayersDrawer<T> {
 					layers.bgColors[x][y] = black;
 					layers.symColors[x][y] = black;
 					layers.symbols[x][y] = ' ';
-					boolean laware = aware && icp instanceof IAnimate;
-					if (laware) {
-						final double dist = Coords.distance(x, y, opts.pov.x, opts.pov.y);
-						laware &= dist <= opts.awareness;
-						layers.lightsUnderFow[x][y] = laware ? getAwarenessColor(false) : transparent;
-					} else
-						layers.lightsUnderFow[x][y] = transparent;
+					layers.lightsUnderFow[x][y] = awareVisible ? getAwarenessColor(awareDist, opts.awareness)
+							: transparent;
 					layers.fow[x][y] = transparent;
 				}
 				layers.lights[x][y] = light;
@@ -189,13 +188,14 @@ class LayersDrawer<T> {
 	}
 
 	private void setLightsUnderFow(IMapCell mc, IFGColorProvider icp, Global global, int x, int y,
-			boolean visible, boolean telepathyVisible, boolean awareVisible, Adjacency adjacency,
-			T transparent, DrawOptions opts) {
+			boolean visible, boolean telepathyVisible, double awareDist, Adjacency adjacency, T transparent,
+			DrawOptions opts) {
+		final boolean awareVisible = 0 <= awareDist;
 		if (!visible && (telepathyVisible || opts.showBurieds || awareVisible)) {
 			assert adjacency != null || opts.showBurieds || awareVisible;
 			if (!opts.perlin) {
 				if (!telepathyVisible && awareVisible) {
-					level.layers.lightsUnderFow[x][y] = getAwarenessColor(true);
+					level.layers.lightsUnderFow[x][y] = getAwarenessColor(awareDist, opts.awareness);
 				} else {
 					final List<T> tlights = level.colorCenter.getTelepathyLights();
 					final int tlightsIdx;
@@ -217,7 +217,7 @@ class LayersDrawer<T> {
 	}
 
 	private void setForeground(CellDrawingConfiguration cdc, IMapCell mc, IFGColorProvider icp, int x, int y,
-			boolean visible, boolean telepathyVisible, double perlinCounter) {
+			boolean visible, boolean telepathyVisible, boolean awareVisible, double perlinCounter) {
 		/*
 		 * That's the element to draw if the player is seeing it. If he doesn't,
 		 * we display if it is something that doesn't move, like a wall, a door
@@ -229,9 +229,11 @@ class LayersDrawer<T> {
 		 * up.
 		 */
 		final char fgSym;
-		if (visible || telepathyVisible || mc.getMapCellKind() == MapCellKind.WALL) {
+		if (visible || telepathyVisible || (mc.getMapCellKind() == MapCellKind.WALL && !awareVisible)) {
 			cdc.ignoreWalker &= false;
 			fgSym = mc.toDraw(cdc);
+		} else if (awareVisible) {
+			fgSym = ' ';
 		} else {
 			cdc.ignoreWalker |= true;
 			fgSym = mc.toDraw(cdc);
@@ -261,12 +263,25 @@ class LayersDrawer<T> {
 		}
 	}
 
-	private T getAwarenessColor(boolean underFow) {
-		final int r = Colors.MESSAGES_REDISH.getRed();
-		final int g = Colors.MESSAGES_REDISH.getGreen();
-		final int b = Colors.MESSAGES_REDISH.getBlue();
-		final int a = Colors.MESSAGES_REDISH.getAlpha();
-		return level.colorCenter.get(r, g, b, underFow ? a : 75);
+	private T getAwarenessColor(double d_, int awareness) {
+		assert 0 < awareness;
+		assert 0 <= d_;
+		final int desiredSize = 10 + awareness;
+		if (awareColors == null || awareColors.size() != desiredSize) {
+			final int r = Colors.MESSAGES_REDISH.getRed();
+			final int g = Colors.MESSAGES_REDISH.getGreen();
+			final int b = Colors.MESSAGES_REDISH.getBlue();
+			final IColor start = new ImmutableIColor(r, g, b, 200);
+			final IColor end = new ImmutableIColor(r, g, b, 50);
+			final IColor[] gradient = ImmutableIColor.gradient(start, end, desiredSize);
+			awareColors = new ArrayList<T>(gradient.length);
+			for (int i = 0; i < gradient.length; i++)
+				awareColors.add(level.colorCenter.get(gradient[i]));
+		}
+		final int idx = (int) Math.floor(d_);
+		final int jdx = idx < desiredSize ? idx : desiredSize - 1;
+		return awareColors.get(jdx);
+
 	}
 
 	private static <T> List<T> computeFows(HColorCenter<T> hcc) {
