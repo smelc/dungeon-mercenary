@@ -434,9 +434,9 @@ public interface IAttackSolver {
 				final Inventory inventory = hunted.getInventory();
 				if (inventory == null)
 					return false;
-				if (canDoAtLeast(inventory.getFirstWieldedWeapon(), health))
+				if (canDoAtLeast(inventory, inventory.getFirstWieldedWeapon(), health))
 					return true;
-				if (canDoAtLeast(inventory.getSecondHand(), health))
+				if (canDoAtLeast(inventory, inventory.getSecondHand(), health))
 					return true;
 				return false;
 			}
@@ -469,7 +469,7 @@ public interface IAttackSolver {
 			}
 		}
 
-		private boolean canDoAtLeast(/* @Nullable */ ItemWithRunics iwr, int health) {
+		private boolean canDoAtLeast(Inventory wielder, /* @Nullable */ ItemWithRunics iwr, int health) {
 			if (iwr == null)
 				return false;
 			switch (iwr.getIWRKind()) {
@@ -481,7 +481,7 @@ public interface IAttackSolver {
 			case WEAPON:
 				final Weapon w = (Weapon) iwr;
 				/* Can I be killed in one swing of this weapon ? */
-				return w.getMinDamage() >= health;
+				return w.getMinDamage(wielder.getStrength()) >= health;
 			}
 			throw Utils.newUnmatchedISE(iwr.getIWRKind());
 		}

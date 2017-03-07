@@ -146,6 +146,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		final Inventory inventory = ae.getInventory();
 		switch (item.getItemKind()) {
 		case ARMOR:
+		case RING:
 		case SHIELD:
 		case SPELL:
 		case WEAPON:
@@ -169,6 +170,7 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	protected final Item toPutOnFloorWhenDropping() {
 		switch (item.getItemKind()) {
 		case ARMOR:
+		case RING:
 		case SHIELD:
 		case SPELL:
 		case WEAPON:

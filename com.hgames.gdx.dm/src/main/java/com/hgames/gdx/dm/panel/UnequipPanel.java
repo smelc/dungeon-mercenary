@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.DropSolver;
@@ -12,6 +13,7 @@ import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.InventoryEquipResult;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemPresenter;
+import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
@@ -29,8 +31,7 @@ public class UnequipPanel extends InGameMenu {
 	protected final IAnimate ae;
 	protected final Item toEquip;
 
-	protected final/* @Nullable */Item firstHand;
-	protected final/* @Nullable */Item secondHand;
+	protected final List<Item> toUnequip;
 
 	/**
 	 * @param game
@@ -43,25 +44,47 @@ public class UnequipPanel extends InGameMenu {
 
 		this.ae = ae;
 		this.toEquip = toEquip;
+		this.toUnequip = new ArrayList<Item>(2);
 
 		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(3);
 
 		final Inventory inventory = ae.getInventory();
-		if (inventory == null) {
-			/* should not happen */
-			firstHand = null;
-			secondHand = null;
-		} else {
-			final IMessages msgs = game.getGlobal().messages;
-			text.add(IColoredString.Impl.<Color> create(msgs.unequip(), null));
-			firstHand = inventory.getFirstHand();
-			final ItemPresenter<Color> ip = game.getItemPresenter();
-			if (firstHand != null)
-				text.add(ip.present(firstHand, 1));
+		final IMessages msgs = game.getGlobal().messages;
+		text.add(IColoredString.Impl.<Color> create(msgs.unequip(), null));
+		switch (toEquip.getItemKind()) {
+		case ARMOR:
+		case BOMB:
+		case POTION:
+		case RUNIC:
+		case SPELL:
+			Global.errLog(Tags.MENUS, "Unexpected item triggering unequip menu: " + toEquip);
+			break;
+		case RING:
+			final Ring[] wornRings = inventory.getWornRings();
+			if (wornRings != null) {
+				for (Ring wornRing : wornRings) {
+					if (wornRing != null)
+						toUnequip.add(wornRing);
+				}
+			}
 			/* else weird */
-			secondHand = inventory.getSecondHand();
-			if (secondHand != null)
+			break;
+		case SHIELD:
+		case WEAPON: {
+			final Item firstHand = inventory.getFirstHand();
+			final ItemPresenter<Color> ip = game.getItemPresenter();
+			if (firstHand != null) {
+				text.add(ip.present(firstHand, 1));
+				toUnequip.add(firstHand);
+			}
+			/* else weird */
+			final Item secondHand = inventory.getSecondHand();
+			if (secondHand != null) {
 				text.add(ip.present(secondHand, 1));
+				toUnequip.add(secondHand);
+			}
+			break;
+		}
 		}
 
 		/* Do not bind header */
@@ -76,15 +99,12 @@ public class UnequipPanel extends InGameMenu {
 		if (i == 0) {
 			/* The header has been selected, do nothing */
 			return;
-		} else if (i == 1)
-			unequip(ae.getInventory().getFirstHand());
-		else if (i == 2)
-			unequip(ae.getInventory().getSecondHand());
+		} else if (i < toUnequip.size())
+			unequip(toUnequip.get(i));
 		else {
 			/* Weird */
 			Gdx.app.log(Tags.MENUS, "unexpected button index in unequip menu: " + i);
 		}
-
 	}
 
 	@Override

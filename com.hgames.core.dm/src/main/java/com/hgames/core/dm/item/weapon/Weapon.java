@@ -28,7 +28,7 @@ public interface Weapon extends Item, ItemWithRunics {
 	public int getTotalDefense();
 
 	/**
-	 * Deprecated: use {@link #getMinDamage()} and {@link #getMaxDamage()}
+	 * Deprecated: use {@link #getMinDamage(int)} and {@link #getMaxDamage(int)}
 	 * instead.
 	 * 
 	 * @return The damage that this weapon deals, runics excluded.
@@ -36,9 +36,17 @@ public interface Weapon extends Item, ItemWithRunics {
 	@Deprecated
 	public IWeaponDamage getDamage();
 
-	public int getMinDamage();
+	/**
+	 * @param strength
+	 *            The bonus given by rings of strength (if any)
+	 */
+	public int getMinDamage(int strength);
 
-	public int getMaxDamage();
+	/**
+	 * @param strength
+	 *            The bonus given by rings of strength (if any)
+	 */
+	public int getMaxDamage(int strength);
 
 	/**
 	 * @param rk

@@ -228,22 +228,14 @@ public class PrePlayerTurn<T> {
 		if (!player.getTeam().adversaries(other.getTeam()))
 			/* Looks like we're friends after all! */
 			return false;
-		final Inventory inventory = other.getInventory();
-		if (inventory == null)
-			return false;
-		if (inDangerOfWeapon(player, inventory.getFirstWieldedWeapon()))
-			return true;
-		if (inDangerOfWeapon(player, inventory.getSecondWieldedWeapon()))
-			return true;
-		return false;
-	}
-
-	private static boolean inDangerOfWeapon(IAnimate player, /* @Nullable */ Weapon w) {
-		if (w == null)
-			return false;
-		else {
-			return player.getHealth() <= w.getMaxDamage();
-		}
+		final Inventory oinventory = other.getInventory();
+		final int ostrength = oinventory.getStrength();
+		int min = 0;
+		final Weapon fst = oinventory.getFirstWieldedWeapon();
+		min += (fst == null ? 1 : fst.getMinDamage(ostrength));
+		final Weapon snd = oinventory.getFirstWieldedWeapon();
+		min += (snd == null ? 1 : snd.getMinDamage(ostrength));
+		return player.getHealth() <= min;
 	}
 
 	private static boolean wields(IAnimate ae, WeaponKind wk) {

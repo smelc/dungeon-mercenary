@@ -27,6 +27,7 @@ import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.ring.Ring;
+import com.hgames.core.dm.item.ring.RingActionKind;
 import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
@@ -860,7 +861,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak, boolean weaponOrShield);
 
-	public String presentArmorActionKind(ArmorActionKind aak);
+	public String presentArmorActionKind(ArmorActionKind k);
+
+	public String presentRingActionKind(RingActionKind k);
 
 	public String presentEffectKind(EffectKind k, boolean pastPerfect);
 

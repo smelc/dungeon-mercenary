@@ -36,8 +36,8 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 	}
 
 	@Override
-	public int getMinDamage() {
-		final int min = iwd.getMin();
+	public int getMinDamage(int strength) {
+		final int min = iwd.getMin() + strength;
 		final int boost = getVanillaLevel();
 		if (boost < 0)
 			return Math.max(1, (min + boost));
@@ -46,8 +46,8 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 	}
 
 	@Override
-	public int getMaxDamage() {
-		final int max = iwd.getMax();
+	public int getMaxDamage(int strength) {
+		final int max = iwd.getMax() + strength;
 		final int boost = getVanillaLevel();
 		if (boost < 0)
 			return Math.max(1, (max + boost));

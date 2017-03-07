@@ -31,6 +31,7 @@ import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.dm.item.ItemNCoord;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
+import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.dm.item.bomb.Bomb;
@@ -40,6 +41,7 @@ import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.ring.Ring;
+import com.hgames.core.dm.item.ring.RingActionKind;
 import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
@@ -49,7 +51,6 @@ import com.hgames.core.dm.item.spell.Spell.SpellActionKind;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
-import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.BarrelNCoord;
 import com.hgames.core.dm.level.ILevelBuildingInstructions.LevelKind;
@@ -1103,11 +1104,11 @@ public class EnglishMessages extends MessagesSkeleton {
 
 	@Override
 	public String youPutOnYourFinger(Ring r, boolean rightHand) {
-		final StringBuilder result = new StringBuilder("You put ");
+		final StringBuilder result = new StringBuilder("You put the ");
 		result.append(getSimpleNounPhrase(r));
 		result.append(" on your ");
 		result.append(rightHand ? "right" : "left");
-		result.append(" hand");
+		result.append(" hand.");
 		return result.toString();
 	}
 
@@ -2861,7 +2862,6 @@ public class EnglishMessages extends MessagesSkeleton {
 		final StringBuilder result = new StringBuilder();
 		result.append("A");
 		final String end = en_presentRingKind(k);
-		// FIXME MISS RING SUFFIX ?
 		if (level == 0) {
 			if (startsWithVowel(end))
 				result.append('n');
@@ -2873,6 +2873,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			result.append(' ');
 		}
 		result.append(end);
+		result.append(" ring");
 		return result.toString();
 	}
 
@@ -3259,8 +3260,8 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String presentArmorActionKind(ArmorActionKind aak) {
-		switch (aak) {
+	public String presentArmorActionKind(ArmorActionKind k) {
+		switch (k) {
 		case DROP:
 			return "Drop";
 		case EQUIP:
@@ -3268,7 +3269,20 @@ public class EnglishMessages extends MessagesSkeleton {
 		case UNEQUIP:
 			return "Unequip";
 		}
-		throw Utils.newUnmatchedISE(aak);
+		throw Utils.newUnmatchedISE(k);
+	}
+
+	@Override
+	public String presentRingActionKind(RingActionKind k) {
+		switch (k) {
+		case DROP:
+			return "Drop";
+		case EQUIP:
+			return "Equip";
+		case UNEQUIP:
+			return "Unequip";
+		}
+		throw Utils.newUnmatchedISE(k);
 	}
 
 	/* You may be searching for getSimpleNounPhrase(Item) */

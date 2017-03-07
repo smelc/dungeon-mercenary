@@ -291,6 +291,7 @@ public class EnglishSpellsDescription {
 		buf.addText(" spell deals ");
 		final int effectiveLevel = spell.getEffectiveLevel();
 		final IWeaponDamage damage = LightningSolver.getLightningDamages(effectiveLevel);
+		/* Ring not taken into account: intended */
 		describeDamageRange(buf, damage.getMin(), damage.getMax());
 		buf.addText(".");
 		buf.addEmptyLine();

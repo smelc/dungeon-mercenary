@@ -1,4 +1,4 @@
-package com.hgames.gdx.dm.panel;
+package com.hgames.gdx.dm.solvers;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -17,11 +17,11 @@ import com.hgames.gdx.dm.GDXGame;
 /**
  * @author smelC
  */
-public final class WeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Color> {
+public final class GdxWeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<Color> {
 
 	protected final GDXGame gdxGame;
 
-	public WeaponOrShieldSolver(GDXGame gdxGame, ItemWithRunics item, WeaponOrShieldActionKind wak,
+	public GdxWeaponOrShieldSolver(GDXGame gdxGame, ItemWithRunics item, WeaponOrShieldActionKind wak,
 			boolean shouldSuggestPanelShortcut) {
 		super(gdxGame, item, wak, shouldSuggestPanelShortcut);
 		this.gdxGame = gdxGame;

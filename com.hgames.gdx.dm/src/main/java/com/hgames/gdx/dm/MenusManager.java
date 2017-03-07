@@ -35,6 +35,7 @@ import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.potion.Potion;
+import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
@@ -63,6 +64,7 @@ import com.hgames.gdx.dm.panel.itempanel.BombItemPanel;
 import com.hgames.gdx.dm.panel.itempanel.IRunicItemPanel;
 import com.hgames.gdx.dm.panel.itempanel.ItemPanel;
 import com.hgames.gdx.dm.panel.itempanel.PotionItemPanel;
+import com.hgames.gdx.dm.panel.itempanel.RingItemPanel;
 import com.hgames.gdx.dm.panel.itempanel.ShieldItemPanel;
 import com.hgames.gdx.dm.panel.itempanel.SpellItemPanel;
 import com.hgames.gdx.dm.panel.itempanel.WeaponItemPanel;
@@ -700,6 +702,8 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 			return new BombItemPanel(game, player, (Bomb) item, openInventoryPanelOnCancel);
 		case POTION:
 			return new PotionItemPanel(game, player, (Potion) item, openInventoryPanelOnCancel);
+		case RING:
+			return new RingItemPanel(game, player, (Ring) item, openInventoryPanelOnCancel);
 		case RUNIC:
 			return new IRunicItemPanel(game, player, (IRunic) item, openInventoryPanelOnCancel);
 		case SHIELD:

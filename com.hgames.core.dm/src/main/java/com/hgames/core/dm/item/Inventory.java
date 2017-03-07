@@ -20,6 +20,7 @@ import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.ring.Ring;
+import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
@@ -149,6 +150,10 @@ public class Inventory implements Serializable {
 		return secondHand instanceof Weapon ? (Weapon) secondHand : null;
 	}
 
+	public /* @Nullable */ Ring[] getWornRings() {
+		return wornRings;
+	}
+
 	/**
 	 * @return All weapons in {@code this}. Can contain null.
 	 */
@@ -224,6 +229,23 @@ public class Inventory implements Serializable {
 
 	public boolean isWorn(Armor a) {
 		return wornArmor == a;
+	}
+
+	public boolean isOnFinger(Ring r) {
+		return wornRings != null && contains(wornRings, r);
+	}
+
+	public int getNbWornRings(RingKind k) {
+		if (wornRings == null)
+			return 0;
+		else {
+			int result = 0;
+			for (Ring r : wornRings) {
+				if (r != null && r.getRingKind() == k)
+					result++;
+			}
+			return result;
+		}
 	}
 
 	/**
@@ -936,6 +958,31 @@ public class Inventory implements Serializable {
 	public int count(StackableItem si) {
 		final EnumMultiset<?> multiset = getMultiset(si);
 		return multiset == null ? 0 : multiset.size();
+	}
+
+	public int getStrength() {
+		if (wornRings == null)
+			return 0;
+		else {
+			int result = 0;
+			for (Ring ring : wornRings) {
+				if (ring == null)
+					continue;
+				switch (ring.getRingKind()) {
+				case STRENGTH:
+					result += ring.getVanillaLevel();
+					continue;
+				case AWARENESS:
+				case DEXTERITY:
+				case TOUGHNESS:
+				case VISION:
+				case WISDOM:
+					continue;
+				}
+				throw Utils.newUnmatchedISE(ring.getRingKind());
+			}
+			return result;
+		}
 	}
 
 	protected InventoryItemDisplay<IColor> toDisplay(ItemPresenter<?> ip, Item i, int count) {

@@ -8,7 +8,7 @@ import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
-import com.hgames.gdx.dm.panel.WeaponOrShieldSolver;
+import com.hgames.gdx.dm.solvers.GdxWeaponOrShieldSolver;
 import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
@@ -21,7 +21,7 @@ public abstract class WeaponOrShieldItemPanel<T extends ItemWithRunics>
 
 	protected WeaponOrShieldItemPanel(GDXGame game, IAnimate player, T item,
 			boolean reopenInventoryAtCancel) {
-		this(game, player, item, actions(!player.getInventory().isEquipped(item)), reopenInventoryAtCancel);
+		this(game, player, item, actions(player.getInventory().isEquipped(item)), reopenInventoryAtCancel);
 	}
 
 	protected WeaponOrShieldItemPanel(GDXGame game, IAnimate player, T item,
@@ -68,7 +68,7 @@ public abstract class WeaponOrShieldItemPanel<T extends ItemWithRunics>
 			}
 			//$FALL-THROUGH$
 		case WIELD:
-			new WeaponOrShieldSolver(game, item, u, shouldSuggestShortcuts).solve();
+			new GdxWeaponOrShieldSolver(game, item, u, shouldSuggestShortcuts).solve();
 			return;
 		}
 		throw Utils.newUnmatchedISE(u);

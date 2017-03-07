@@ -36,7 +36,7 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 
 	@Override
 	public char toDraw() {
-		return Constants.CHEST_FILLED;
+		return 'o';
 	}
 
 	@Override
@@ -82,6 +82,28 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 	@Override
 	public RingKind getRingKind() {
 		return kind;
+	}
+
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = super.hashCode();
+		result = prime * result + ((kind == null) ? 0 : kind.hashCode());
+		return result;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (!super.equals(obj))
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		RingImpl other = (RingImpl) obj;
+		if (kind != other.kind)
+			return false;
+		return true;
 	}
 
 }

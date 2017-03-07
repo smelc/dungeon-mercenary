@@ -16,29 +16,31 @@ import com.hgames.core.dm.attack.force.ForceSolver;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
-import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.item.ArmorOrShield;
 import com.hgames.core.dm.item.IRunic;
-import com.hgames.core.dm.item.IRunics;
-import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.IRunics;
+import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item.ItemKind;
+import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
 import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.armor.Armor.ArmorKind;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.PotionSolver;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.PotionSolver;
+import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
-import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.IWeaponDamage;
+import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.messages.IDescriptions;
 import com.hgames.core.dm.monster.MKind;
@@ -56,11 +58,13 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	final EnglishMessages messages;
 	private final EnglishRunicsDescription erd;
+	final EnglishRingsDescription erid;
 	final EnglishSpellsDescription esd;
 
 	public EnglishDescriptions(EnglishMessages encloser) {
 		this.messages = encloser;
 		this.erd = new EnglishRunicsDescription(this);
+		this.erid = new EnglishRingsDescription(this);
 		this.esd = new EnglishSpellsDescription(this);
 	}
 
@@ -631,18 +635,29 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		{
 			final int bonus = w.getVanillaLevel();
 			buf.append(" It deals ", null);
-			final int min = w.getMinDamage();
-			describeDamage(buf, min, w.getMaxDamage());
-			if (0 != vanillaLevel) {
+			final Inventory inventory = ae.getInventory();
+			final int strength = inventory.getStrength();
+			final int min = w.getMinDamage(strength);
+			describeDamage(buf, min, w.getMaxDamage(strength));
+			if (0 != vanillaLevel || 0 < strength) {
 				buf.append(" (", null);
-				if (0 < vanillaLevel) {
-					buf.append("boost contributes ", null);
-					buf.append('+', DAMAGE);
-				} else {
-					buf.append("malus contributes ", null);
-					/* '-' get printed by 'appendInt' */
+				if (0 != vanillaLevel) {
+					if (0 < vanillaLevel) {
+						buf.append("boost contributes ", null);
+						buf.append('+', DAMAGE);
+					} else {
+						buf.append("malus contributes ", null);
+						/* '-' get printed by 'appendInt' */
+					}
+					buf.appendInt(bonus, DAMAGE);
 				}
-				buf.appendInt(bonus, DAMAGE);
+				if (0 < strength) {
+					final int nb = inventory.getNbWornRings(RingKind.STRENGTH);
+					buf.append("ring" + (nb == 1 ? "" : "s") + " of strength contribute"
+							+ (nb == 1 ? "s" : "") + " ");
+					buf.append('+', DAMAGE);
+					buf.appendInt(strength, DAMAGE);
+				}
 				buf.append(")", null);
 			}
 			buf.append(".", null);
@@ -721,7 +736,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				}
 				buf.append(" ", null);
 			}
-			describeWeaponVanillaBoost(w, buf, true);
+			describeWeaponVanillaBoost(inventory, w, buf, true);
 			buf.append(".", null);
 		}
 		if (w.isCursed()) {
@@ -819,18 +834,21 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append('%', PROTECTION);
 	}
 
-	void describeWeaponVanillaBoost(Weapon w, IColoredString<IColor> buf, boolean thisOrIt) {
-		describeWeaponVanillaBoost("Boosting " + (thisOrIt ? "this" : "it"), w, "would", buf);
+	void describeWeaponVanillaBoost(Inventory inventory, Weapon w, IColoredString<IColor> buf,
+			boolean thisOrIt) {
+		describeWeaponVanillaBoost(inventory, "Boosting " + (thisOrIt ? "this" : "it"), w, "would", buf);
 	}
 
-	void describeWeaponVanillaBoost(String prefix, Weapon w, String verb, IColoredString<IColor> buf) {
+	void describeWeaponVanillaBoost(Inventory inventory, String prefix, Weapon w, String verb,
+			IColoredString<IColor> buf) {
 		final int totalDefense = w.getTotalDefense();
+		final int strength = inventory.getStrength();
 		final int nextMin;
 		{
 			final Weapon clone = w.deepClone().addToRunicKindLevel(RunicKind.VANILLA, 1);
-			nextMin = clone.getMinDamage();
+			nextMin = clone.getMinDamage(strength);
 		}
-		final int min = w.getMinDamage();
+		final int min = w.getMinDamage(strength);
 		final WeaponKind wk = w.getWeaponKind();
 		final int vanillaLevel = w.getVanillaLevel();
 		final boolean special = 0 < wk.getSpecialIncreasePerVanillaLevel()
@@ -996,6 +1014,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case ARMOR:
 			buf.append("Armors", null);
 			break;
+		case RING:
+			buf.append("Rings", null);
+			break;
 		case SHIELD:
 			buf.append("Shields", null);
 			break;
@@ -1096,7 +1117,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append("the " + (attack ? "adversary" : "attacker") + " is ", null);
 		buf.append("hit by a lightning", POSITIVE);
 		buf.append(" that deals ", null);
-		describeDamage(buf, LightningSolver.getLightningDamages(level));
+		IWeaponDamage iwd = LightningSolver.getLightningDamages(level);
+		describeDamage(buf, iwd.getMin(), iwd.getMax());
 		if (1 < level) {
 			buf.append(" and propagates to at most ", null);
 			buf.appendInt(level, DAMAGE);
@@ -1106,7 +1128,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" (", null);
 			buf.append(boostIntro, null);
 			buf.append(" would increase the damage to ", null);
-			addRange(buf, LightningSolver.getLightningDamages(level + 1));
+			addRingLessRange(buf, LightningSolver.getLightningDamages(level + 1));
 			buf.append(" and would make propagation hit at most ", null);
 			buf.appendInt(level + 1, DAMAGE);
 			buf.append(" enemies)", null);
@@ -1193,10 +1215,6 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 	}
 
-	private void describeDamage(IColoredString<IColor> buf, IWeaponDamage iwd) {
-		describeDamage(buf, iwd.getMin(), iwd.getMax());
-	}
-
 	private void describeDamage(IColoredString<IColor> buf, int min, int max) {
 		if (min == max) {
 			buf.append("exactly ", null);
@@ -1262,7 +1280,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append('%', DAMAGE);
 	}
 
-	private void addRange(IColoredString<IColor> buf, IWeaponDamage iwd) {
+	private void addRingLessRange(IColoredString<IColor> buf, IWeaponDamage iwd) {
 		final int min = iwd.getMin();
 		final int max = iwd.getMax();
 		if (max < min)

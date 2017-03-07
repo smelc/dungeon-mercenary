@@ -17,11 +17,11 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.group.IGroup.GroupKind;
 import com.hgames.core.dm.item.IRunic;
+import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunics;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.weapon.Weapon;
@@ -288,7 +288,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			/* slaying bonus */
 			sbonus = w == null ? 0 : getSlayingDamageBonus(attacker, w, attacked);
 			assert 0 <= sbonus;
-			base = Math.max(1, getBaseDamage(detail, w) + vbonus + sbonus);
+			base = Math.max(1, getDamage(detail, w) + vbonus + sbonus);
 		}
 
 		/* fury bonus */
@@ -397,7 +397,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 					 * level.
 					 */
 					final float multiplier = Item.Util.getLevel(blocker, now) * SLAYING_DEFENSE_MULTIPLIER;
-					final int base = getBaseDamage(detail, w);
+					final int base = getDamage(detail, w);
 					final int damages = Math.round(multiplier * base);
 					if (0 < damages) {
 						doDamages(attacked, attacker, damages, true);
@@ -478,8 +478,14 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		}
 	}
 
+	protected int getDamage(RNG detail, /* @Nullable */ Weapon w) {
+		final int base = getRingLessDamage(detail, w);
+		final Inventory inventory = attacker.getInventory();
+		return base + (inventory == null ? 0 : inventory.getStrength());
+	}
+
 	@SuppressWarnings("deprecation")
-	protected int getBaseDamage(RNG detail, /* @Nullable */Weapon w) {
+	protected int getRingLessDamage(RNG detail, /* @Nullable */Weapon w) {
 		if (w == null)
 			/* Fists: 1-2 */
 			return 1 + (detail.nextBoolean() ? 0 : 1);

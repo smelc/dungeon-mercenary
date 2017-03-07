@@ -7,25 +7,27 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IRace;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.IRunic;
+import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.armor.Armor.ArmorKind;
 import com.hgames.core.dm.item.armor.ArmorImpl;
 import com.hgames.core.dm.item.bomb.Bomb;
-import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
+import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potions;
+import com.hgames.core.dm.item.ring.RingImpl;
+import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
+import com.hgames.core.dm.item.shield.ShieldImpl;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.spell.SpellImpl;
-import com.hgames.core.dm.item.shield.ShieldImpl;
 import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.monster.AI;
-import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.monster.AI.AIState;
+import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.team.Team;
 
 /**
@@ -84,6 +86,8 @@ public class Players {
 		final Inventory inventory = new Inventory(/* Weapons */ 4, /* Armors */ 2, /* Shields */ 2,
 				/* Spells */ nbSpells, /* Potions */ 8, /* Bombs */ 4, /* Rings */ 16, /* Fingers */ 2,
 				/* Runics */ -1);
+		inventory.add(new RingImpl(RingKind.STRENGTH, 1, false));
+		inventory.add(new RingImpl(RingKind.STRENGTH, 2, false));
 		final List<Item> acc = new ArrayList<Item>(2);
 		clazz.addItems(acc);
 		final int nbi = acc.size();

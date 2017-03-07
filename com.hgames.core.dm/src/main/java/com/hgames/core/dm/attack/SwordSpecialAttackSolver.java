@@ -29,8 +29,8 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 				doHand(attacker, moption, false));
 	}
 
-	public static <T> /* @Nullable */ SwordSpecialAttackSolver<T> build(Game<T> game,
-			IAnimate attacker, Direction moveDir, /* @Nullable */ MoveOption moption) {
+	public static <T> /* @Nullable */ SwordSpecialAttackSolver<T> build(Game<T> game, IAnimate attacker,
+			Direction moveDir, /* @Nullable */ MoveOption moption) {
 		if (moption == null)
 			return null;
 		final Coord attackerCoord = attacker.toCoord();
@@ -66,8 +66,8 @@ public class SwordSpecialAttackSolver<T> extends ContactAttackSolver<T> {
 	}
 
 	@Override
-	protected int getBaseDamage(RNG detail, Weapon w) {
-		final int base = super.getBaseDamage(detail, w);
+	protected int getDamage(RNG detail, Weapon w) {
+		final int base = super.getDamage(detail, w);
 		final int extra;
 		if (w.getWeaponKind() == WeaponKind.SWORD) {
 			extra = getExtraSwordDamage(w);

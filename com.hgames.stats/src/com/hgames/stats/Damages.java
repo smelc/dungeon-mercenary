@@ -338,7 +338,7 @@ public class Damages {
 
 		@Override
 		public int getDamages(int level) {
-			return level + (weapon.getMinDamage() + weapon.getMaxDamage()) / 2;
+			return level + (weapon.getMinDamage(0) + weapon.getMaxDamage(0)) / 2;
 		}
 
 		@Override

@@ -12,11 +12,12 @@ import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ArmorOrShield;
 import com.hgames.core.dm.item.IRunic;
+import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemKind;
+import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.messages.IDescriptions;
@@ -103,6 +104,9 @@ public class EnglishRunicsDescription {
 							result.addText(".");
 						}
 					}
+					continue;
+				case RING:
+					result.addAllText(encloser.erid.describeBoost(ae, (Ring) eligible));
 					continue;
 				case SPELL:
 					result.addAllText(encloser.esd.describeBoost(ae, (Spell) eligible, rk));
@@ -208,11 +212,14 @@ public class EnglishRunicsDescription {
 			}
 			return;
 		case WEAPON:
-			encloser.describeWeaponVanillaBoost(prefix, (Weapon) iwr, "will", buf);
+			encloser.describeWeaponVanillaBoost(inventory, prefix, (Weapon) iwr, "will", buf);
 			return;
+		case RING:
 		case SPELL:
-			Global.errLog(Tags.GAME, getClass().getSimpleName()
-					+ "::describeVanillaBoostOnItemThatHasIt: I shouldn't be there");
+			Global.errLog(Tags.GAME,
+					getClass().getSimpleName()
+							+ "::describeVanillaBoostOnItemThatHasIt: I shouldn't be there (case "
+							+ iwr.getIWRKind() + ")");
 			assert false;
 			return;
 		}
@@ -270,8 +277,9 @@ public class EnglishRunicsDescription {
 			case WEAPON:
 				buf.append("deals ", null);
 				final Weapon w = (Weapon) iwr;
-				final int min = w.getMinDamage();
-				final int max = w.getMaxDamage();
+				final int strength = inventory.getStrength();
+				final int min = w.getMinDamage(strength);
+				final int max = w.getMaxDamage(strength);
 				encloser.addRange(buf, min, max);
 				buf.append(" damage" + (1 < max ? "s" : "s"), null);
 				final int td = w.getTotalDefense();
@@ -280,12 +288,15 @@ public class EnglishRunicsDescription {
 					encloser.describeParry(buf, w, false);
 				}
 				buf.append(". ", null);
-				encloser.describeWeaponVanillaBoost(w, buf, false);
+				encloser.describeWeaponVanillaBoost(inventory, w, buf, false);
 				buf.append(".", null);
 				break;
+			case RING:
 			case SPELL:
-				Global.errLog(Tags.GAME, getClass().getSimpleName()
-						+ "::describeVanillaBoostOnItemThatHasIt: I shouldn't be there");
+				Global.errLog(Tags.GAME,
+						getClass().getSimpleName()
+								+ "::describeVanillaBoostOnItemThatHasIt: I shouldn't be called on a "
+								+ iwr.getIWRKind());
 				assert false;
 				break;
 			}
