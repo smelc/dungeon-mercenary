@@ -83,7 +83,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 	 */
 	protected final Coord target;
 
-	/** The spell's beam, or null if unavailable */
+	/** The spell's beam, or null if unavailable (spell cast on itself) */
 	protected final /* @Nullable */ Coord[] beam;
 
 	/** The spell to cast */
@@ -93,7 +93,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 
 	protected boolean wasCast = false;
 
-	public SpellSolver(Game<T> game, IAnimate attacker, Coord target, Spell spell, Coord[] beam) {
+	public SpellSolver(Game<T> game, IAnimate attacker, Coord target, Spell spell,
+			/* @Nullable */ Coord[] beam) {
 		super(game, attacker.getLevel(), attacker);
 		assert target != null;
 		this.attacked = attacker.getLevel().extras.getWalkerAt(target);
@@ -102,7 +103,8 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		this.spell = spell;
 	}
 
-	public SpellSolver(Game<T> game, IAnimate attacker, IAnimate attacked, Spell spell, Coord[] beam) {
+	public SpellSolver(Game<T> game, IAnimate attacker, IAnimate attacked, Spell spell,
+			/* @Nullable */ Coord[] beam) {
 		super(game, attacker.getLevel(), attacker);
 		assert attacked != null;
 		assert attacker.getLevel() == attacked.getLevel();
@@ -407,7 +409,6 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			return false;
 		}
 		if (beam == null) {
-			assert false;
 			if (walker == null)
 				return false;
 			applyForceOn(walker);

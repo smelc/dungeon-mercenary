@@ -146,15 +146,32 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 			/* Doesn't trigger */
 			return;
 
+		final Level<?> lvl = dealer.getLevel();
+		final IMapCell[][] map = lvl.grid.map;
 		final Coord dcoord = dealer.toCoord();
 		Coord hcoord = c;
+		/* Can be Direction.NONE */
 		final Direction hitDirection;
 		if (dcoord.isAdjacent(hcoord))
 			hitDirection = dcoord.toGoTo(hcoord);
-		else
+		else if (dcoord.equals(hcoord)) {
+			/* Force cast on itself. Take a random non-blocking direction. */
+			final Direction[] outwards = new Direction[Direction.OUTWARDS.length];
+			game.getDetailRNG().shuffle(Direction.OUTWARDS, outwards);
+			Direction chosen = null;
+			for (Direction d : outwards) {
+				final Coord close = dcoord.translate(d);
+				if (!lvl.grid.isInGrid(close))
+					continue;
+				final IMapCell mc = map[close.x][close.y];
+				if (ForceBlocker.getBlocker(mc) == null) {
+					chosen = d;
+					break;
+				}
+			}
+			hitDirection = chosen == null ? Direction.NONE : chosen;
+		} else
 			hitDirection = Direction.toGoTo(dcoord, hcoord);
-		final Level<?> lvl = dealer.getLevel();
-		final IMapCell[][] map = lvl.grid.map;
 
 		final int flyingDistance = getForceFlyingDistance(forceLevel);
 
@@ -170,24 +187,7 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 				/* Off grid */
 				break;
 			final IMapCell mc = map[next.x][next.y];
-			switch (mc.getMapCellKind()) {
-			case CHASM: {
-				final IMapCell.Chasm chasm = (IMapCell.Chasm) mc;
-				if (chasm.hasWalker())
-					blocker = ForceBlocker.get(chasm.getWalker());
-				break;
-			}
-			case FLOOR:
-				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				if (floor.hasWalker())
-					blocker = ForceBlocker.get(floor.getWalker());
-				else if (floor.hasBarrel())
-					blocker = ForceBlocker.get(floor.getBarrelKind());
-				break;
-			case WALL:
-				blocker = ForceBlocker.get((IMapCell.Wall) mc);
-				break;
-			}
+			blocker = ForceBlocker.getBlocker(mc);
 			if (blocker == null) {
 				/* 'mc' isn't a blocking cell */
 				cur = next;

@@ -52,7 +52,8 @@ public interface LevelGenerator extends Serializable {
 
 	/**
 	 * @param depth
-	 * @return How to generate items in a level at {@code depth}.
+	 * @return How to generate items in a level at {@code depth}. {@code depth}
+	 *         may be ignored (global generator).
 	 */
 	public IItemGenerator getItemGenerator(int depth);
 

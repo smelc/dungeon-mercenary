@@ -173,7 +173,7 @@ public class LightLevelPlacement {
 				if (dry)
 					return true;
 				else {
-					final Collection<Item> weapons = iig.getItemsForRack(stable, 1);
+					final Collection<Item> weapons = iig.getItemsForRack(stable, level.depth, 1);
 					if (weapons.isEmpty())
 						return false;
 					else {

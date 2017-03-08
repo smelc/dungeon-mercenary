@@ -34,9 +34,7 @@ public enum Class {
 			Weapon w1 = Weapons.DAGGER.deepClone();
 			w1 = w1.addToRunicKindLevel(RunicKind.QUIETUS, 1);
 			acc.add(w1);
-			Weapon w2 = Weapons.DAGGER.deepClone();
-			w2 = w2.addToRunicKindLevel(RunicKind.PARALYSIS, 1);
-			acc.add(w2);
+			acc.add(new RingImpl(RingKind.DEXTERITY, 1, false));
 			return;
 		}
 		case BARBARIAN:

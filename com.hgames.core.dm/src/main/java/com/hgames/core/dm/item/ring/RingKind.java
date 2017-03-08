@@ -45,6 +45,19 @@ public enum RingKind {
 		throw Utils.newUnmatchedISE(this);
 	}
 
+	public int getBoostProbability() {
+		switch (this) {
+		case AWARENESS:
+		case VISION:
+			return 66;
+		case DEXTERITY:
+		case STRENGTH:
+		case TOUGHNESS:
+			return 33;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
 	public static int getAwarenessIncrease(Ring r) {
 		return r.getVanillaLevel() * AWARENESS_MULTIPLIER;
 	}

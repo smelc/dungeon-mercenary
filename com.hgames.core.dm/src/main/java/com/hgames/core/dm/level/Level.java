@@ -284,7 +284,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		placeCorpses(lg, stable);
 
-		final ArrayList<Item> items = new ArrayList<Item>(iig.getItems(stable));
+		final ArrayList<Item> items = new ArrayList<Item>(iig.getItems(stable, depth));
 
 		final LevelPlacement placement = new LevelPlacement(this, instructions, stable, detail);
 

@@ -1,5 +1,9 @@
 package com.hgames.core.dm.item;
 
+import com.hgames.core.dm.item.spell.SpellImpl;
+
+import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
@@ -12,11 +16,16 @@ import com.hgames.core.dm.item.armor.ArmorImpl;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.PotionImpl;
+import com.hgames.core.dm.item.ring.Ring;
+import com.hgames.core.dm.item.ring.RingImpl;
+import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
 import com.hgames.core.dm.item.shield.ShieldImpl;
+import com.hgames.core.dm.item.spell.Spell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.level.Level;
@@ -34,38 +43,37 @@ public interface IItemGenerator {
 	 * @param stable
 	 * @return The requested number of items. May not be honored.
 	 */
-	public Collection<Item> getItems(RNG stable);
+	public Collection<Item> getItems(RNG stable, int depth);
 
-	public /* @Nullable */Item getReward(RNG stable);
+	public /* @Nullable */Item getReward(RNG stable, int depth);
 
-	public Collection<Item> getItemsForRack(RNG stable, int nb);
+	public Collection<Item> getItemsForRack(RNG stable, int depth, int nb);
 
-	public List<Item> getBookshelfInGoblinThroneRoom(RNG stable, int nb);
+	public List<Item> getBookshelfInGoblinThroneRoom(RNG stable, int depth, int nb);
 
 	/**
 	 * A not-so-skeletal implemntation of {@link IItemGenerator}.
 	 * 
 	 * @author smelC
 	 */
-	public static abstract class Skeleton implements IItemGenerator {
+	public static abstract class Skeleton implements IItemGenerator, Serializable {
 
-		protected final int depth;
+		private static final long serialVersionUID = -2130000830789123775L;
 
-		protected Skeleton(int depth) {
-			this.depth = depth;
+		protected Skeleton() {
 		}
 
 		@Override
 		// FIXME CH Change me
-		public Item getReward(RNG stable) {
+		public Item getReward(RNG stable, int depth) {
 			final int i = stable.nextInt(5);
 			switch (i) {
 			case 0:
 				return getWeapon(stable, null);
 			case 1:
-				return getShield(stable);
+				return getShield(stable, depth);
 			case 2:
-				return getArmor(stable);
+				return getArmor(stable, depth);
 			case 3:
 			case 4:
 				return getRunic(stable);
@@ -76,15 +84,15 @@ public interface IItemGenerator {
 		}
 
 		protected Weapon getWeapon(RNG stable, /* @Nullable */EnumSet<ItemCategory> categories) {
-			final Weapon.ItemCategory got = stable.getRandomElement(categories == null
-					? ItemCategory.values() : categories.toArray(new ItemCategory[categories.size()]));
+			final Weapon.ItemCategory got = stable.getRandomElement(categories == null ? ItemCategory.values()
+					: categories.toArray(new ItemCategory[categories.size()]));
 			final Weapon result = Weapons.getRandom(stable, got);
 			final EnumMultiset<RunicKind> runics = getRunics0(stable,
 					result.getWeaponKind().getRunicsLikeliness());
 			return (Weapon) Item.Util.addRunics(result, runics);
 		}
 
-		protected Armor getArmor(RNG stable) {
+		protected Armor getArmor(RNG stable, int depth) {
 			final ItemCategory low;
 			final ItemCategory high;
 			/*
@@ -118,7 +126,7 @@ public interface IItemGenerator {
 			return new ArmorImpl(ak, IRunics.Impl.of(runics), false);
 		}
 
-		protected Shield getShield(RNG stable) {
+		protected Shield getShield(RNG stable, int depth) {
 			final int roll = stable.nextInt(101);
 			final ShieldKind sk;
 			if (roll <= 33)
@@ -130,6 +138,31 @@ public interface IItemGenerator {
 				sk = (roll <= 33 + lowChance) ? ShieldKind.LIGHT_WOOD_SHIELD : ShieldKind.HEAVY_METAL_SHIELD;
 			}
 			return new ShieldImpl(sk, IRunics.Impl.of(getRunics0(stable, sk.getRunicsLikeliness())), false);
+		}
+
+		protected Spell getSpell(RNG stable) {
+			/* k==null <==> blank spell */
+			SpellKind k = stable.nextBoolean() ? null : stable.getRandomElement(SpellKind.values());
+			int frustration = 0;
+			while (k != null && !k.canBeGenerated() && frustration < 32) {
+				k = stable.getRandomElement(SpellKind.values());
+				frustration++;
+			}
+			if (k != null && !k.canBeGenerated()) {
+				final List<SpellKind> possibles = new ArrayList<SpellKind>();
+				for (SpellKind sk : SpellKind.values()) {
+					if (sk.canBeGenerated())
+						possibles.add(sk);
+				}
+				k = stable.getRandomElement(possibles);
+			}
+			return new SpellImpl(getNbRunics(stable, k == null ? 0 : k.getBoostProbability()), k, false);
+		}
+
+		protected Ring getRing(RNG stable) {
+			final RingKind k = stable.getRandomElement(RingKind.values());
+			int nbr = getNbRunics(stable, k.getBoostProbability());
+			return new RingImpl(k, Math.max(1, nbr), false);
 		}
 
 		/**
@@ -162,6 +195,10 @@ public interface IItemGenerator {
 		}
 
 		protected /* @Nullable */EnumMultiset<RunicKind> getRunics0(RNG stable, int likeliness) {
+			return getRunics(stable, getNbRunics(stable, likeliness));
+		}
+
+		private int getNbRunics(RNG stable, int likeliness) {
 			int ceil = 101;
 			int i = 0;
 			// if (Global.DEBUG)
@@ -171,7 +208,7 @@ public interface IItemGenerator {
 			// if (Global.DEBUG)
 			// Global.log(SquidTags.GENERATION, "Roll: " + roll);
 			while (roll <= likeliness) {
-				ceil *= 10;
+				ceil *= 2;
 				i++;
 				// if (Global.DEBUG)
 				// Global.log(SquidTags.GENERATION, "Chance to have a runic: " +
@@ -180,7 +217,7 @@ public interface IItemGenerator {
 				// if (Global.DEBUG)
 				// Global.log(SquidTags.GENERATION, "Roll: " + roll);
 			}
-			return i == 0 ? null : getRunics(stable, i);
+			return i;
 		}
 
 	}

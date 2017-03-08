@@ -238,9 +238,13 @@ public class DMLevelGenerator implements LevelGenerator {
 			return new DMMonsterGenerator(mf, depth);
 	}
 
+	private IItemGenerator iig;
+
 	@Override
 	public IItemGenerator getItemGenerator(int depth) {
-		return new DMItemGenerator(depth);
+		if (iig == null)
+			iig = new DMItemGenerator(false);
+		return iig;
 	}
 
 	@Override
@@ -332,7 +336,8 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public boolean placeStartingRack(int depth) {
-		return depth == Level.STARTING_DEPTH;
+		// If this change, change getItemGenerator's implementation
+		return false;
 	}
 
 	@Override

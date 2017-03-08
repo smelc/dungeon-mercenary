@@ -1,5 +1,6 @@
 package com.hgames.core.dm.attack.force;
 
+import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.level.BarrelKind;
@@ -32,6 +33,29 @@ public class ForceBlocker {
 
 	public Object get() {
 		return obj;
+	}
+
+	static ForceBlocker getBlocker(IMapCell mc) {
+		switch (mc.getMapCellKind()) {
+		case CHASM: {
+			final IMapCell.Chasm chasm = (IMapCell.Chasm) mc;
+			if (chasm.hasWalker())
+				return ForceBlocker.get(chasm.getWalker());
+			else
+				return null;
+		}
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (floor.hasWalker())
+				return ForceBlocker.get(floor.getWalker());
+			else if (floor.hasBarrel())
+				return ForceBlocker.get(floor.getBarrelKind());
+			else
+				return null;
+		case WALL:
+			return ForceBlocker.get((IMapCell.Wall) mc);
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	private static transient ForceBlocker instance;

@@ -866,7 +866,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			/* Book the room */
 			gmap.removeRectangleRoom(rectangle);
 			/* Put a reward in the room */
-			placeItem(iig.getReward(stable), Rectangle.Utils.cells(rectangle), false);
+			placeItem(iig.getReward(stable, level.depth), Rectangle.Utils.cells(rectangle), false);
 			return true;
 		}
 		Global.logIfDebug(SquidTags.GENERATION, "Could not place dangerous monster: " + dangerous + " ("
@@ -1704,8 +1704,8 @@ public class LevelPlacement extends LightLevelPlacement {
 		try {
 			Coord bookshelfCenter = null;
 			final Iterator<Item> items = mustBeAbandoned ? null
-					: iig.getBookshelfInGoblinThroneRoom(stable, 1 + (stable.nextBoolean() ? 1 : 0))
-							.iterator();
+					: iig.getBookshelfInGoblinThroneRoom(stable, level.depth,
+							1 + (stable.nextBoolean() ? 1 : 0)).iterator();
 			for (Direction dir : Direction.CARDINALS) {
 				if (dir.equals(open))
 					continue;
@@ -1823,7 +1823,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				final List<Coord> shuffle = stable.shuffle(throneFloor);
 				final int bound = shuffle.size();
 				final int expectedNbChests = stable.nextInt(3) + 1;
-				Item toPutInChest = abandonedRoom ? null : iig.getReward(stable);
+				Item toPutInChest = abandonedRoom ? null : iig.getReward(stable, level.depth);
 				int placedChests = 0;
 				for (int i = 0; i < bound && placedChests < expectedNbChests; i++) {
 					final Coord floor = shuffle.get(i);

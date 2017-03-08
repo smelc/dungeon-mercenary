@@ -542,6 +542,31 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 			}
 			throw Utils.newUnmatchedISE(this);
 		}
+
+		public int getBoostProbability() {
+			switch (this) {
+			case BLOOD_LUST:
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case FORCE:
+			case HEALTH:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case POISON:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case TELEPORTATION:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return 66;
+			case PARALYSIS:
+			case QUIETUS:
+				return 33;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
 	}
 
 	/**

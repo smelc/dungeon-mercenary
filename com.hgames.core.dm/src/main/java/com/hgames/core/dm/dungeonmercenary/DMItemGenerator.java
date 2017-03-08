@@ -29,12 +29,18 @@ import squidpony.squidmath.RNG;
  */
 final class DMItemGenerator extends IItemGenerator.Skeleton {
 
-	public DMItemGenerator(int depth) {
-		super(depth);
+	private final boolean isRackPossible;
+	private int nbWeaponsSoFar;
+
+	private static final long serialVersionUID = 5431980914744645907L;
+
+	public DMItemGenerator(boolean isRackPossible) {
+		this.isRackPossible = isRackPossible;
+		this.nbWeaponsSoFar = 0;
 	}
 
 	@Override
-	public Collection<Item> getItems(RNG stable) {
+	public Collection<Item> getItems(RNG stable, int depth) {
 		final List<Item> result = new ArrayList<Item>(16);
 
 		/*
@@ -60,7 +66,18 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			result.add(new IRunic.Impl(1, stable.getRandomElement(IRunic.Util.NON_VANILLAS)));
 			/* There's always a boost runic at level 1 */
 			result.add(new IRunic.Impl(1, RunicKind.VANILLA));
+
+			if (!isRackPossible && stable.nextBoolean()) {
+				result.add(getWeapon(stable, EnumSet.of(ItemCategory.LIGHT)));
+				nbWeaponsSoFar++;
+			}
 		} else {
+			if (depth == Level.STARTING_DEPTH + 1 && !isRackPossible && nbWeaponsSoFar == 0) {
+				/* So that you have a chance to make it */
+				result.add(getWeapon(stable, EnumSet.of(ItemCategory.LIGHT)));
+				nbWeaponsSoFar++;
+			}
+
 			if (stable.nextBoolean())
 				/* Add a bomb in the mix, because they are so kewwwwwwl */
 				result.add(Bomb.Impl.unplantedBomb(stable.getRandomElement(BombKind.values())));
@@ -81,9 +98,10 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			 */
 			final EnumSet<ItemCategory> middle = EnumSet.of(ItemCategory.MIDDLE);
 			if (stable.nextBoolean()) {
-				if (stable.nextBoolean())
+				if (stable.nextBoolean()) {
 					result.add(getWeapon(stable, middle));
-				else {
+					nbWeaponsSoFar++;
+				} else {
 					final Shield shield = new ShieldImpl(ShieldKind.MIDDLE_WOOD_SHIELD,
 							IRunics.Impl.of(
 									getRunics0(stable, ShieldKind.MIDDLE_WOOD_SHIELD.getRunicsLikeliness())),
@@ -111,15 +129,16 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 
 		for (int i = 0; i < nbItems; i++) {
 			Item next = null;
-			switch (stable.nextInt(7)) {
+			switch (stable.nextInt(9)) {
 			case 0:
 				next = getWeapon(stable, null);
+				nbWeaponsSoFar += (next == null ? 0 : 1);
 				break;
 			case 1:
-				next = getArmor(stable);
+				next = getArmor(stable, depth);
 				break;
 			case 2:
-				next = getShield(stable);
+				next = getShield(stable, depth);
 				break;
 			case 3:
 			case 4:
@@ -128,6 +147,12 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			case 5:
 			case 6:
 				next = getPotion(stable);
+				break;
+			case 7:
+				next = getRing(stable);
+				break;
+			case 8:
+				next = getSpell(stable);
 				break;
 			default:
 				Global.errLog(SquidTags.GENERATION,
@@ -141,7 +166,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	@Override
-	public Collection<Item> getItemsForRack(RNG stable, int nb) {
+	public Collection<Item> getItemsForRack(RNG stable, int depth, int nb) {
 		final List<Item> result = new ArrayList<Item>(nb);
 		final ItemCategory category;
 		final int batch = Level.MAX_DEPTH / 3;
@@ -157,14 +182,16 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			case 0:
 			case 1:
 				additional = getWeapon(stable, EnumSet.of(category));
+				if (additional != null)
+					nbWeaponsSoFar++;
 				break;
 			case 2:
 				/* armor */
-				additional = getArmor(stable);
+				additional = getArmor(stable, depth);
 				break;
 			case 3:
 				/* shield */
-				additional = getShield(stable);
+				additional = getShield(stable, depth);
 				break;
 			default:
 				Global.errLog(SquidTags.GENERATION,
@@ -178,12 +205,12 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	@Override
-	public List<Item> getBookshelfInGoblinThroneRoom(RNG stable, int nb) {
+	public List<Item> getBookshelfInGoblinThroneRoom(RNG stable, int depth, int nb) {
 		final List<Item> result = new ArrayList<Item>(nb);
 		int i = 0;
 		while (i < nb) {
 			i++;
-			final int idx = stable.nextInt(3);
+			final int idx = stable.nextInt(4);
 			switch (idx) {
 			case 0:
 				result.add(getPotion(stable));
@@ -193,6 +220,9 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 				break;
 			case 2:
 				result.add(getRunic(stable));
+				break;
+			case 3:
+				result.add(getRing(stable));
 				break;
 			default:
 				Global.errLog(SquidTags.GENERATION, "Unexpected index in " + getClass().getSimpleName()
