@@ -3192,7 +3192,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case STRENGTH:
 		case TOUGHNESS:
 		case VISION:
-		case WISDOM:
+			// case WISDOM:
 			return k.name().toLowerCase();
 		}
 		throw Utils.newUnmatchedISE(k);

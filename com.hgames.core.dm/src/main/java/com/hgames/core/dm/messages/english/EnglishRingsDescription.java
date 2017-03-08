@@ -1,5 +1,6 @@
 package com.hgames.core.dm.messages.english;
 
+import static com.hgames.core.dm.messages.IDescriptions.Skeleton.DAMAGE;
 import java.util.List;
 
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -23,10 +24,10 @@ class EnglishRingsDescription {
 
 	List<IColoredString<IColor>> describeRing(IAnimate ae, Ring r) {
 		final ColoredStringList<IColor> result = ColoredStringList.create();
-		result.addText("This ring of ");
+		result.addText("Rings of ");
 		final RingKind rk = r.getRingKind();
 		result.addColoredText(encloser.messages.en_presentRingKind(rk), rk.getColor());
-		result.addText(" was ");
+		result.addText(" were ");
 		switch (rk) {
 		case AWARENESS:
 			result.addText(
@@ -48,11 +49,18 @@ class EnglishRingsDescription {
 			result.addText(
 					"first forged by elf mages living across the sea. They later shared it with forest elves in the new world.");
 			break;
-		case WISDOM:
-			result.addText(
-					"first forged by a reunion of the various guilds of elf mages. Later, the recipe was stolen by spies of chaos legions and was spread both to the new and the old world.");
-			break;
+		// case WISDOM:
+		// result.addText(
+		// "first forged by a reunion of the various guilds of elf mages.
+		// Later, the recipe was stolen by spies of chaos legions and was
+		// spread both to the new and the old world.");
+		// break;
 		}
+		result.addEmptyLine();
+		result.addText("This ");
+		addRingLevel(result, r);
+		result.addColoredText(encloser.messages.en_presentRingKind(rk), rk.getColor());
+		result.addText(" ring ");
 		return result;
 	}
 
@@ -61,4 +69,12 @@ class EnglishRingsDescription {
 		return null;
 	}
 
+	private static void addRingLevel(ColoredStringList<IColor> buf, Ring r) {
+		final int level = r.getVanillaLevel();
+		if (0 < level) {
+			buf.addColoredText("+", DAMAGE);
+			buf.addColoredText(String.valueOf(level), DAMAGE);
+			buf.addText(" ");
+		}
+	}
 }

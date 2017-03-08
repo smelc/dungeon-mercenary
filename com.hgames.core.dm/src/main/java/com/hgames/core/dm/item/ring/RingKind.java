@@ -19,14 +19,18 @@ public enum RingKind {
 	/** Ring that increases your damages */
 	STRENGTH,
 	/** Ring that increases your distance of vision */
-	VISION,
-	/** Ring that decreases your cooldown time */
-	WISDOM;
+	VISION;
+	/*
+	 * This one is too complex to balance for now. Let's wait until I have
+	 * experience with spells.
+	 */
+	// /** Ring that decreases your cooldown time */
+	// WISDOM;
 
 	public IColor getColor() {
 		switch (this) {
 		case AWARENESS:
-			return RunicKind.FORCE.getColor();
+			return RunicKind.VANILLA.getColor();
 		case DEXTERITY:
 			return RunicKind.DRAGON_SLAYING.getColor();
 		case STRENGTH:
@@ -35,9 +39,12 @@ public enum RingKind {
 			return Colors.MUD_GOLEM;
 		case VISION:
 			return PotionKind.TELEPATHY.getIColor();
-		case WISDOM:
-			return RunicKind.LIGHTNING.getColor();
+		// case WISDOM:
+		// return RunicKind.LIGHTNING.getColor();
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
+
+	/** The number of cells to which awareness extends per level */
+	public static final int AWARENESS_MULTIPLIER = 3;
 }

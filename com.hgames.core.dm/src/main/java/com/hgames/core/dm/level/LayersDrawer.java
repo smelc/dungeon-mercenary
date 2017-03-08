@@ -266,20 +266,19 @@ class LayersDrawer<T> {
 	private T getAwarenessColor(double d_, int awareness) {
 		assert 0 < awareness;
 		assert 0 <= d_;
-		final int desiredSize = 10 + awareness;
-		if (awareColors == null || awareColors.size() != desiredSize) {
+		if (awareColors == null || awareColors.size() != awareness) {
 			final int r = Colors.MESSAGES_REDISH.getRed();
 			final int g = Colors.MESSAGES_REDISH.getGreen();
 			final int b = Colors.MESSAGES_REDISH.getBlue();
-			final IColor start = new ImmutableIColor(r, g, b, 200);
-			final IColor end = new ImmutableIColor(r, g, b, 50);
-			final IColor[] gradient = ImmutableIColor.gradient(start, end, desiredSize);
+			final IColor start = new ImmutableIColor(r, g, b, 240);
+			final IColor end = new ImmutableIColor(r, g, b, 100);
+			final IColor[] gradient = ImmutableIColor.gradient(start, end, awareness);
 			awareColors = new ArrayList<T>(gradient.length);
 			for (int i = 0; i < gradient.length; i++)
 				awareColors.add(level.colorCenter.get(gradient[i]));
 		}
 		final int idx = (int) Math.floor(d_);
-		final int jdx = idx < desiredSize ? idx : desiredSize - 1;
+		final int jdx = idx < awareness ? idx : awareness - 1;
 		return awareColors.get(jdx);
 
 	}

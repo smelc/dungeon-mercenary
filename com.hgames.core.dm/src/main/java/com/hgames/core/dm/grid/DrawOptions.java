@@ -10,6 +10,7 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.item.Inventory;
+import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.color.IColor;
@@ -34,7 +35,9 @@ public class DrawOptions {
 	public int paralysis;
 	/** The level of poisoning of {@link #pov}. {@code 0} if none. */
 	public int poisoning;
-	/** The level of awareness of {@link #pov}. {@code 0} if none. */
+	/**
+	 * The distance up to which awareness of {@link #pov} applies, or 0 if none.
+	 */
 	public int awareness;
 	/** Whether {@link #pov} is telepathic. */
 	public boolean telepathic;
@@ -122,10 +125,12 @@ public class DrawOptions {
 		final boolean inWater = isDeepWater(mc);
 		final Inventory inventory = ae.getInventory();
 		final boolean telepathic = ae.getAttributes().isTelepathic();
+		final int awareness = inventory.getAwareness();
+		final int aware = awareness == 0 ? 0
+				: (awareness * RingKind.AWARENESS_MULTIPLIER)
+						+ (int) Math.floor(ae.getRace().getSightDistance());
 		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(), attrs.getParalysisLevel(),
-				attrs.getPoisoningLevel(), inventory.getAwareness(), telepathic, inWater, attrs.isOnFire(),
-				showBurieds);
-
+				attrs.getPoisoningLevel(), aware, telepathic, inWater, attrs.isOnFire(), showBurieds);
 		return INSTANCE;
 	}
 
