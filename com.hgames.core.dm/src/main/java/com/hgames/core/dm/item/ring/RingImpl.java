@@ -1,6 +1,5 @@
 package com.hgames.core.dm.item.ring;
 
-import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.SkeletonWithBoostRunics;
 import com.hgames.core.dm.item.ItemWithRunics;
@@ -17,6 +16,11 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 	public RingImpl(RingKind kind, int boost, boolean cursed) {
 		super(boost, cursed);
 		this.kind = kind;
+	}
+
+	@Override
+	public Ring enchant(int amount) {
+		return amount == 0 ? this : new RingImpl(kind, boost + amount, cursed);
 	}
 
 	@Override

@@ -7,6 +7,8 @@ import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunic.SlayingKind;
 import com.hgames.core.dm.item.armor.Armor.ArmorKind;
 import com.hgames.core.dm.item.armor.ArmorImpl;
+import com.hgames.core.dm.item.ring.RingImpl;
+import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
@@ -44,6 +46,7 @@ public enum Class {
 			TOURIST.addItems(acc);
 			acc.add(new SpellImpl(1, SpellKind.FORCE, false));
 			acc.add(new SpellImpl(1, SpellKind.TELEPORTATION, false));
+			acc.add(new RingImpl(RingKind.AWARENESS, 2, false));
 			return;
 		case OPTIMIST:
 			acc.add(Weapons.DAGGER.deepClone());
@@ -95,6 +98,7 @@ public enum Class {
 			for (SlayingKind sk : SlayingKind.values())
 				w = w.addToRunicKindLevel(sk.toRunicKind(), 1);
 			acc.add(w);
+			acc.add(new RingImpl(RingKind.STRENGTH, 1, false));
 			return;
 		}
 		case SOUTHERN_KNIGHT:

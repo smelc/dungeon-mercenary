@@ -7,6 +7,8 @@ import com.hgames.core.dm.item.ItemWithRunics;
  */
 public interface Ring extends ItemWithRunics {
 
+	public Ring enchant(int amount);
+
 	public RingKind getRingKind();
 
 }

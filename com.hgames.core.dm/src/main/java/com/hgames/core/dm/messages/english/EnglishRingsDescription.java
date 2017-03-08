@@ -1,5 +1,6 @@
 package com.hgames.core.dm.messages.english;
 
+import static com.hgames.core.dm.messages.IDescriptions.Skeleton.POSITIVE;
 import static com.hgames.core.dm.messages.IDescriptions.Skeleton.DAMAGE;
 import java.util.List;
 
@@ -61,12 +62,50 @@ class EnglishRingsDescription {
 		addRingLevel(result, r);
 		result.addColoredText(encloser.messages.en_presentRingKind(rk), rk.getColor());
 		result.addText(" ring ");
+		switch (rk) {
+		case AWARENESS: {
+			result.addText("makes you ");
+			result.addColoredText("aware", POSITIVE);
+			result.addText(" of nearby creatures ");
+			final int level = RingKind.getAwarenessIncrease(r);
+			result.addColoredText(String.valueOf(level), POSITIVE);
+			result.addColoredText(" cell" + (level == 1 ? "" : "s"), POSITIVE);
+			result.addText(" farther away than your vision distance.");
+			break;
+		}
+		}
+		result.addText(" ");
+		result.addAllText(describeBoost(ae, r, false, false));
 		return result;
 	}
 
 	ColoredStringList<IColor> describeBoost(IAnimate ae, Ring ring) {
-		// FIXME CH
-		return null;
+		return describeBoost(ae, ring, true, true);
+	}
+
+	ColoredStringList<IColor> describeBoost(IAnimate ae, Ring ring, boolean verbose, boolean yourOrIt) {
+		final ColoredStringList<IColor> result = ColoredStringList.create();
+		result.addText("Boosting ");
+		result.addText(yourOrIt ? "your" : "it");
+		result.addText(" ");
+		final RingKind k = ring.getRingKind();
+		if (verbose && yourOrIt) {
+			addRingLevel(result, ring);
+			result.addColoredText(encloser.messages.en_presentRingKind(k), k.getColor());
+			result.addText(" ring ");
+		}
+		result.addText("would ");
+		switch (k) {
+		case AWARENESS:
+			result.addColoredText("increase the distance", POSITIVE);
+			result.addText(" by which you're aware of nearby creatures by ");
+			final int increase = RingKind.AWARENESS_MULTIPLIER;
+			result.addColoredText(String.valueOf(increase), POSITIVE);
+			result.addColoredText(" cells", POSITIVE);
+			result.addText(".");
+			break;
+		}
+		return result;
 	}
 
 	private static void addRingLevel(ColoredStringList<IColor> buf, Ring r) {

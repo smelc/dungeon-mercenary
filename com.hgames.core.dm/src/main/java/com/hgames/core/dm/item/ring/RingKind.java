@@ -14,7 +14,7 @@ public enum RingKind {
 	AWARENESS,
 	/** Ring that increases your changes of doing successful special attacks */
 	DEXTERITY,
-	/** Ring that increases your life */
+	/** Ring that decreases the damages you take */
 	TOUGHNESS,
 	/** Ring that increases your damages */
 	STRENGTH,
@@ -43,6 +43,10 @@ public enum RingKind {
 		// return RunicKind.LIGHTNING.getColor();
 		}
 		throw Utils.newUnmatchedISE(this);
+	}
+
+	public static int getAwarenessIncrease(Ring r) {
+		return r.getVanillaLevel() * AWARENESS_MULTIPLIER;
 	}
 
 	/** The number of cells to which awareness extends per level */
