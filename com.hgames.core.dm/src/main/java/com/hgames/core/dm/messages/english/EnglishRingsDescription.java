@@ -73,6 +73,18 @@ class EnglishRingsDescription {
 			result.addText(" farther away than your vision distance.");
 			break;
 		}
+		case STRENGTH: {
+			result.addText("adds");
+			result.addText(" ");
+			final int strength = r.getStrengthDamageBonus();
+			result.addColoredText(String.valueOf(strength), POSITIVE);
+			result.addText(" ");
+			result.addColoredText("damage", POSITIVE);
+			result.addText(" to every ");
+			result.addColoredText("melee attack", POSITIVE);
+			result.addText(".");
+			break;
+		}
 		}
 		result.addText(" ");
 		result.addAllText(describeBoost(ae, r, false, false));
@@ -104,6 +116,15 @@ class EnglishRingsDescription {
 			result.addColoredText(" cells", POSITIVE);
 			result.addText(".");
 			break;
+		case STRENGTH:
+			result.addText("add ");
+			final int strength = ring.enchant(1).getStrengthDamageBonus();
+			result.addColoredText(String.valueOf(strength), POSITIVE);
+			result.addText(" ");
+			result.addColoredText("damage", POSITIVE);
+			result.addText(" to every ");
+			result.addColoredText("melee attack", POSITIVE);
+			result.addText(".");
 		}
 		return result;
 	}

@@ -9,6 +9,8 @@ public interface Ring extends ItemWithRunics {
 
 	public Ring enchant(int amount);
 
+	public int getStrengthDamageBonus();
+
 	public RingKind getRingKind();
 
 }

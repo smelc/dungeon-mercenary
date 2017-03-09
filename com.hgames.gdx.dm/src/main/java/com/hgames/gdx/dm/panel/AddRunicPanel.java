@@ -68,6 +68,8 @@ public class AddRunicPanel extends AbstractAddRunicPanel {
 		/* Do not bind header */
 		this.doNotBind.add(0);
 
+		InventoryPanel.addUnbindables(this, applicable);
+
 		setButtons(text);
 	}
 

@@ -1721,12 +1721,17 @@ public class EnglishMessages extends MessagesSkeleton {
 	public String blownAwayByForceBeam(IAnimate pushed, IAnimate pusher) {
 		final StringBuilder result = new StringBuilder();
 		if (pushed.isPlayer())
-			result.append("You are");
-		else
+			result.append("You are blown away");
+		else {
 			result.append("The " + presentMonsterKind(pushed.getMonsterKind()));
-		result.append(" is blown away by ");
+			result.append(" is blown away");
+		}
+		result.append(" by ");
 		if (pusher.isPlayer()) {
-			result.append(pushed.isPlayer() ? "the other player's" : "your");
+			if (pushed.isPlayer())
+				result.append(pushed == pusher ? "your" : "the other player's");
+			else
+				result.append("your");
 		} else
 			result.append("the " + presentMonsterKind(pusher.getMonsterKind()) + "'s");
 		result.append(" force beam");
@@ -2000,6 +2005,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		final StringBuilder builder = new StringBuilder();
 		builder.append("With a blue smoke, ");
 		builder.append(disappearance ? "the" : "a");
+		builder.append(" ");
 		if (item == null) {
 			assert bk != null;
 			builder.append(en_presentBarrelKind(bk));

@@ -24,6 +24,11 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 	}
 
 	@Override
+	public int getStrengthDamageBonus() {
+		return getLevel(RunicKind.VANILLA);
+	}
+
+	@Override
 	public Ring addToRunicKindLevel(/* @Nullable */ RunicKind rk, int variation) {
 		return rk == null ? this : new RingImpl(kind, boost + variation, cursed);
 	}

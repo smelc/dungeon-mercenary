@@ -143,7 +143,7 @@ public interface IAnimation {
 
 		public static final float DEFAULT_NINE_SPARKS_DURATION = 0.15f;
 
-		public static final float DEFAULT_NINE_CIRCLE_DURATION = 0.12f;
+		public static final float DEFAULT_NINE_CIRCLE_DURATION = 0.09f;
 
 		public static IAnimation create(Level<?> level, IAnimation first, IAnimation second,
 				boolean filterWalls) {

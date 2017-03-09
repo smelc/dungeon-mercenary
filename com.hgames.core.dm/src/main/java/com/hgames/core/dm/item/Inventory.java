@@ -866,6 +866,7 @@ public final class Inventory implements Serializable {
 		weapons.pourInto(tmp);
 		armors.pourInto(tmp);
 		shields.pourInto(tmp);
+		spells.pourInto(tmp);
 		rings.pourInto(tmp);
 		final int bound = tmp.size();
 		for (int i = 0; i < bound; i++) {

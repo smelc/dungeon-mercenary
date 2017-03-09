@@ -998,7 +998,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 								if (!added2) {
 									/* This is really bad */
 									game.getMessageService().write(
-											"Your so badly miss your spell of teleportation that you die",
+											"You so badly miss your spell of teleportation that you die",
 											icolor);
 									teleported.kill();
 								}
