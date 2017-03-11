@@ -9,8 +9,12 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.IMapCell.Floor;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.dm.gridelement.IMapCell.Wall;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
+import com.hgames.core.dm.gridelement.wall.Forge;
+import com.hgames.core.dm.gridelement.wall.ForgeKind;
 import com.hgames.core.dm.gridelement.wall.ItemOnRack;
 import com.hgames.core.dm.item.IItemGenerator;
 import com.hgames.core.dm.item.Item;
@@ -341,6 +345,102 @@ public class LightLevelPlacement {
 			}
 		}
 		return false;
+	}
+
+	public boolean placeForge(ForgeKind fk, /* @Nullable */ Integer nbCharges, boolean dry) {
+		int roll = 0;
+		for (Coord cell : getForgePlacementIterable()) {
+			final boolean placed = placeForge(cell.x, cell.y, fk, nbCharges, dry);
+			if (placed)
+				return true;
+			roll++;
+		}
+
+		Global.log(SquidTags.GENERATION, "Could not place " + fk + " after " + roll + "trials.", false);
+		return false;
+	}
+
+	public Iterable<Coord> getForgePlacementIterable() {
+		return stable.getRandomCellsIterable(width, height, 64);
+	}
+
+	/**
+	 * @param nbCharges
+	 *            The number of charges, or null to use {@code fk}.
+	 */
+	public boolean placeForge(int x, int y, ForgeKind fk, Integer nbCharges, boolean dry) {
+		final IMapCell sge = level.grid.map[x][y];
+		switch (sge.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			return false;
+		case WALL:
+			final Wall wall = (Wall) sge;
+			switch (wall.getWallKind()) {
+			case ALTAR:
+			case BOOKSHELF:
+			case CHEST:
+			case FORGE:
+			case STAIR:
+			case ITEM_ON_RACK:
+			case TORCH:
+				return false;
+			case VANILLA:
+				/*
+				 * Now check that there's has an easily accessible neighbor cell
+				 */
+				for (Direction d : Direction.CARDINALS) {
+					final Coord neighborc = Coord.get(x, y).translate(d);
+					if (!DungeonUtility.inLevel(level.grid.map, neighborc))
+						continue;
+					final IMapCell neighborge = level.grid.map[neighborc.x][neighborc.y];
+					switch (neighborge.getMapCellKind()) {
+					case CHASM:
+					case WALL:
+						continue;
+					case FLOOR:
+						/* Found an acceptable neighbor */
+						final Floor f = (Floor) neighborge;
+						if (f.hasAnyAttribute())
+							continue;
+						if (isAcceptableForgeNeighbor(f.getLiquidOrPlant())) {
+							if (!dry) {
+								final IMapCell.Wall novel = new Forge(fk, nbCharges);
+								level.grid.set(x, y, novel);
+								level.rawMap[x][y] = RawMapSymbol.WALL.getSym();
+							}
+							return true;
+						} else
+							continue;
+						/* Inaccessible */
+					}
+					throw Utils.newUnmatchedMapCellKind(neighborge);
+				}
+				return false;
+			}
+			throw Utils.newUnmatchedISE(wall.getWallKind());
+		}
+		throw Utils.newUnmatchedISE(sge.getMapCellKind());
+	}
+
+	private boolean isAcceptableForgeNeighbor(FloorTerrain lop) {
+		if (lop == null)
+			return true;
+		switch (lop.kind) {
+		case GRASS:
+		case HIGH_GRASS:
+		case GRAVAS:
+			return true;
+		case BENCH:
+		case LAVA:
+		case CHASM_NEIGHBOR:
+		case MUD:
+		case SHALLOW_WATER:
+		case TOMB:
+		case DEEP_WATER:
+			return false;
+		}
+		throw Utils.newUnmatchedISE(lop.kind);
 	}
 
 	/**

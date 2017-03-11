@@ -19,6 +19,9 @@ import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
 import com.hgames.core.dm.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.dm.attack.force.ForceSolver;
+import com.hgames.core.dm.attack.teleportation.BarrelTeleporter;
+import com.hgames.core.dm.attack.teleportation.ItemTeleporter;
+import com.hgames.core.dm.attack.teleportation.WallTeleporter;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.Game;
@@ -820,37 +823,40 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		/* Teleport the thing/animate at #target */
 		final IAnimate teleported = level.extras.getWalkerAt(target);
 		if (teleported == null) {
-			/* Teleport an item or a barrel */
+			/* Teleport an item, a barrel, or a wall */
 			final IMapCell mc = level.grid.getCellAt(target);
 			if (mc == null)
 				return false;
 			switch (mc.getMapCellKind()) {
 			case CHASM:
-			case WALL:
 				return false;
-			case FLOOR:
+			case WALL: {
+				final WallTeleporter wallTeleporter = new WallTeleporter(game, level, this);
+				final boolean done = wallTeleporter.teleport(target) != null;
+				if (done)
+					addTeleportationAnimation(target);
+				return done;
+			}
+			case FLOOR: {
 				final IMapCell.Floor src = (IMapCell.Floor) mc;
 				final BarrelKind bk = src.getBarrelKind();
 				if (bk != null) {
-					final ThingTeleporter.BarrelTeleporter barrelTeleporter = new ThingTeleporter.BarrelTeleporter(
-							game, level, this);
+					final BarrelTeleporter barrelTeleporter = new BarrelTeleporter(game, level, this);
 					final boolean done = barrelTeleporter.teleport(target) != null;
 					if (done)
-						addAnimation(new IAnimation.Tint(level, -1, target,
-								SpellKind.TELEPORTATION.getIColor(), true));
+						addTeleportationAnimation(target);
 					return done;
 				}
 				final ItemOrTrap onFloor = src.getOnFloor();
 				if (onFloor != null && onFloor.isItem()) {
-					final ThingTeleporter.ItemTeleporter itemTeleporter = new ThingTeleporter.ItemTeleporter(
-							game, level, this);
+					final ItemTeleporter itemTeleporter = new ItemTeleporter(game, level, this);
 					final boolean done = itemTeleporter.teleport(target) != null;
 					if (done)
-						addAnimation(new IAnimation.Tint(level, -1, target,
-								SpellKind.TELEPORTATION.getIColor(), true));
+						addTeleportationAnimation(target);
 					return done;
 				}
 				return false;
+			}
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		} else {
@@ -861,6 +867,10 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			}
 			return false;
 		}
+	}
+
+	private void addTeleportationAnimation(Coord c) {
+		addAnimation(new IAnimation.Tint(level, -1, c, SpellKind.TELEPORTATION.getIColor(), false));
 	}
 
 	/** @return Whether the spell was cast. */

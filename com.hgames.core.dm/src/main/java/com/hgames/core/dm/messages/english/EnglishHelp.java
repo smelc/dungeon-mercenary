@@ -204,7 +204,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 			new ConstantSymPresenter<T, ForgeKind, Forge>(hcc, ForgeKind.values(), Constants.FORGE) {
 				@Override
 				protected Forge ofKind(ForgeKind kind) {
-					return new Forge(kind);
+					return new Forge(kind, null);
 				}
 			}.doIt(result);
 			result.addText(" represent forges.");

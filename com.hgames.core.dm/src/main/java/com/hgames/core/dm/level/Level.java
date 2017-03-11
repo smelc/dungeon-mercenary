@@ -168,11 +168,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	protected transient/* @Nullable */double[][] playersFOV;
 
 	/**
-	 * Filled in {@link LevelPlacement#placeChests(int, ArrayList, Set)}
-	 */
-	protected final List<Coord> chests = new ArrayList<Coord>();
-
-	/**
 	 * Computed by
 	 * {@link #createNewMonsterLessGrid(ILevelBuildingInstructions, HPool, RNG, RNG, IGridConfiguration, RawMap, double)}
 	 */
@@ -789,10 +784,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		case DOOR:
 			break;
 		case WALL:
-			final Coord c = Coord.get(x, y);
-			/* If a chest, we need that: */
-			chests.remove(c);
-			floors.add(c);
+			/* FIXME CH If it's an altar, update the corresponding data */
+			floors.add(Coord.get(x, y));
 			break;
 		}
 	}

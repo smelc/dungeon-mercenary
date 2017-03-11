@@ -23,10 +23,12 @@ public final class Forge extends IMapCell.Wall {
 	 * A fresh, charged, forge.
 	 * 
 	 * @param fk
+	 * @param nbCharges
+	 *            The number of charges, or null to use {@code fk}.
 	 */
-	public Forge(ForgeKind fk) {
+	public Forge(ForgeKind fk, /* @Nullable */ Integer nbCharges) {
 		this.fk = fk;
-		this.meltingCharges = fk.getMeltingCharges();
+		this.meltingCharges = nbCharges == null ? fk.getMeltingCharges() : nbCharges;
 	}
 
 	public ForgeKind getForgeKind() {

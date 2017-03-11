@@ -20,17 +20,16 @@ import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor;
-import com.hgames.core.dm.gridelement.IMapCell.Wall;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.dm.gridelement.IMapCell.Wall;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain.Kind;
 import com.hgames.core.dm.gridelement.wall.Altar;
+import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.gridelement.wall.Bookshelf;
 import com.hgames.core.dm.gridelement.wall.Chest;
-import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
 import com.hgames.core.dm.gridelement.wall.VanillaWall;
-import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.group.IGroup;
 import com.hgames.core.dm.group.IGroup.GroupKind;
 import com.hgames.core.dm.item.IItemGenerator;
@@ -173,8 +172,17 @@ public class LevelPlacement extends LightLevelPlacement {
 		case FLOOR:
 			break;
 		}
-		if (level.chests.contains(center))
+		final IMapCell mc = level.grid.map[center.x][center.y];
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
 			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (floor.hasAnyAttribute() || floor.hasAnyFeature())
+				return false;
+			break;
+		}
 		if (!AltarAffectedPerlinCells.validForAltar(level.rawMap[center.x][center.y]))
 			return false;
 
@@ -390,7 +398,6 @@ public class LevelPlacement extends LightLevelPlacement {
 
 		final IMapCell.Wall novel = new Chest(x, y, item);
 		level.grid.set(x, y, novel);
-		level.chests.add(c);
 		Global.logIfDebug(SquidTags.GENERATION,
 				"Placed a chest at " + x + "," + y + " containing " + (item == null ? "nothing" : item),
 				false);
@@ -612,7 +619,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				continue;
 			requested += nb;
 			while (1 <= nb) {
-				if (placeForge(fk))
+				if (placeForge(fk, null, false))
 					placed += 1;
 				nb--;
 			}
@@ -636,103 +643,11 @@ public class LevelPlacement extends LightLevelPlacement {
 				Global.infoLog(Tags.CUSTOM_MAP, "Unexpected case in forge placement in custom map creation");
 				continue;
 			}
-			if (!placeForge(c.x, c.y, fk)) {
+			if (!placeForge(c.x, c.y, fk, null, false)) {
 				Global.infoLog(Tags.CUSTOM_MAP, "Could not place forge at " + c.x + "," + c.y
 						+ ". Is a neighbor cell cardinally accessible ?");
 			}
 		}
-	}
-
-	private boolean placeForge(ForgeKind fk) {
-		int roll = 0;
-		final int width = level.grid.map.length;
-		final int length = width == 0 ? 0 : level.grid.map[0].length;
-		if (width == 0 || length == 0)
-			return false;
-		final int bound = 64;
-
-		while (roll < bound) {
-			roll++;
-
-			final boolean placed = placeForge(stable.nextInt(width), stable.nextInt(length), fk);
-			if (placed)
-				return true;
-		}
-
-		Global.log(SquidTags.GENERATION, "Could not place " + fk + " after " + bound + "trials.", false);
-		return false;
-	}
-
-	private boolean placeForge(int x, int y, ForgeKind fk) {
-		final IMapCell sge = level.grid.map[x][y];
-		switch (sge.getMapCellKind()) {
-		case CHASM:
-		case FLOOR:
-			return false;
-		case WALL:
-			final Wall wall = (Wall) sge;
-			switch (wall.getWallKind()) {
-			case ALTAR:
-			case BOOKSHELF:
-			case CHEST:
-			case FORGE:
-			case STAIR:
-			case ITEM_ON_RACK:
-			case TORCH:
-				return false;
-			case VANILLA:
-				/*
-				 * Now check that there's has an easily accessible neighbor cell
-				 */
-				for (Direction d : Direction.CARDINALS) {
-					final Coord neighborc = Coord.get(x, y).translate(d);
-					if (!DungeonUtility.inLevel(level.grid.map, neighborc))
-						continue;
-					final IMapCell neighborge = level.grid.map[neighborc.x][neighborc.y];
-					switch (neighborge.getMapCellKind()) {
-					case CHASM:
-					case WALL:
-						continue;
-					case FLOOR:
-						/* Found an acceptable neighbor */
-						final Floor f = (Floor) neighborge;
-						if (f.hasAnyAttribute())
-							continue;
-						if (isAcceptableForgeNeighbor(f.getLiquidOrPlant())) {
-							final IMapCell.Wall novel = new Forge(fk);
-							level.grid.set(x, y, novel);
-							return true;
-						} else
-							continue;
-						/* Inaccessible */
-					}
-					throw Utils.newUnmatchedMapCellKind(neighborge);
-				}
-				return false;
-			}
-			throw Utils.newUnmatchedISE(wall.getWallKind());
-		}
-		throw Utils.newUnmatchedISE(sge.getMapCellKind());
-	}
-
-	private boolean isAcceptableForgeNeighbor(FloorTerrain lop) {
-		if (lop == null)
-			return true;
-		switch (lop.kind) {
-		case GRASS:
-		case HIGH_GRASS:
-		case GRAVAS:
-			return true;
-		case BENCH:
-		case LAVA:
-		case CHASM_NEIGHBOR:
-		case MUD:
-		case SHALLOW_WATER:
-		case TOMB:
-		case DEEP_WATER:
-			return false;
-		}
-		throw Utils.newUnmatchedISE(lop.kind);
 	}
 
 	/**
