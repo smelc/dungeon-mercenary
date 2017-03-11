@@ -89,10 +89,10 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 		switch (clazz) {
 		case ASSASSIN:
 			result.append(
-					"are specialists at instantly killing their enemies, thanks to their deadly enchanted daggers, and the daggers' special attacks (",
+					"are specialists at instantly killing their enemies, thanks to their deadly enchanted dagger, the daggers' special attacks (",
 					null);
 			result.append("Alt", HelpSkeleton.MODIFIER_COLOR);
-			result.append(" + move).", null);
+			result.append(" + move), and their increased dexterity.", null);
 			break;
 		case BARBARIAN:
 			result.append("excel at pulverizing and massacring every race and species.", null);

@@ -2,6 +2,9 @@ package com.hgames.core.dm.item.ring;
 
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.SkeletonWithBoostRunics;
+import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.item.ItemWithRunics;
 
 /**
@@ -12,6 +15,9 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 	protected final RingKind kind;
 
 	private static final long serialVersionUID = 8860610442951274563L;
+
+	public static final int DEXTERITY_SPECIAL_BONUS_PER_LEVEL = WeaponKind.DAGGER
+			.getSpecialIncreasePerVanillaLevel();
 
 	public RingImpl(RingKind kind, int boost, boolean cursed) {
 		super(boost, cursed);
@@ -25,7 +31,18 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 
 	@Override
 	public int getStrengthDamageBonus() {
+		if (kind != RingKind.STRENGTH)
+			Global.errLog(Tags.GAME, "Calling getStrengthDamageBonus on a " + kind + " ring (expected "
+					+ RingKind.STRENGTH + ")");
 		return getLevel(RunicKind.VANILLA);
+	}
+
+	@Override
+	public int getSpecialAttackSuccessBonus() {
+		if (kind != RingKind.DEXTERITY)
+			Global.errLog(Tags.GAME, "Calling getSpecialAttackSuccessBonus on a " + kind + " ring (expected "
+					+ RingKind.DEXTERITY + ")");
+		return getLevel(RunicKind.VANILLA) * DEXTERITY_SPECIAL_BONUS_PER_LEVEL;
 	}
 
 	@Override

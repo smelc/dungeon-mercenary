@@ -1,7 +1,8 @@
 package com.hgames.core.dm.messages.english;
 
-import static com.hgames.core.dm.messages.IDescriptions.Skeleton.POSITIVE;
 import static com.hgames.core.dm.messages.IDescriptions.Skeleton.DAMAGE;
+import static com.hgames.core.dm.messages.IDescriptions.Skeleton.POSITIVE;
+
 import java.util.List;
 
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -73,6 +74,15 @@ class EnglishRingsDescription {
 			result.addText(" farther away than your vision distance.");
 			break;
 		}
+		case DEXTERITY: {
+			result.addText("increases your chances of success when performing a ");
+			result.addColoredText("special attack", POSITIVE);
+			result.addText(" by ");
+			final int dex = r.getSpecialAttackSuccessBonus();
+			addPercentage(result, dex, POSITIVE);
+			result.addText(".");
+			break;
+		}
 		case STRENGTH: {
 			result.addText("adds");
 			result.addText(" ");
@@ -116,6 +126,20 @@ class EnglishRingsDescription {
 			result.addColoredText(" cells", POSITIVE);
 			result.addText(".");
 			break;
+		case DEXTERITY: {
+			result.addText("increase your chances ");
+			if (verbose) {
+				result.addText("of success when performing a ");
+				result.addColoredText("special attack", POSITIVE);
+				result.addText(" from ");
+				addPercentage(result, ring.getSpecialAttackSuccessBonus(), POSITIVE);
+				result.addText(" ");
+			}
+			result.addText("to ");
+			addPercentage(result, ring.enchant(1).getSpecialAttackSuccessBonus(), POSITIVE);
+			result.addText(".");
+			break;
+		}
 		case STRENGTH:
 			result.addText("add ");
 			final int strength = ring.enchant(1).getStrengthDamageBonus();
@@ -136,5 +160,10 @@ class EnglishRingsDescription {
 			buf.addColoredText(String.valueOf(level), DAMAGE);
 			buf.addText(" ");
 		}
+	}
+
+	private static void addPercentage(ColoredStringList<IColor> buf, int percent, IColor color) {
+		buf.addColoredText(String.valueOf(percent), color);
+		buf.addColoredText("%", color);
 	}
 }

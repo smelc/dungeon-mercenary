@@ -680,7 +680,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append(".", null);
 			}
 			buf.append(" ", null);
-			if (0 < ContactAttackSolver.getSpecialLikeliness(w)) {
+			if (0 < ContactAttackSolver.getSpecialLikeliness(inventory, w)) {
 				if (w.getWeaponKind() == WeaponKind.SWORD) {
 					buf.append(
 							"When you perform its special attack, it always succeeds. To perform it, there must be one empty cell between you and your an opponent.",
@@ -688,13 +688,23 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					buf.append("When you do, ", null);
 				} else {
 					buf.append("When you perform its special attack, it has ", null);
-					final int total = ContactAttackSolver.getSpecialLikeliness(w);
+					final int total = ContactAttackSolver.getSpecialLikeliness(inventory, w);
 					buf.append(total + "%", POSITIVE);
 					buf.append(" chance to succeed", null);
-					if (0 < vanillaLevel && 0 < w.getWeaponKind().getSpecialIncreasePerVanillaLevel()) {
+					final int boostContribution = ContactAttackSolver
+							.getSpecialLikelinessBoostContribution(w);
+					if (0 < boostContribution) {
 						buf.append(" (boost contributes ", null);
-						final int boostContribution = total - w.getWeaponKind().getSpecialLikeness();
 						buf.append(boostContribution + "%", POSITIVE);
+						buf.append(")", null);
+					}
+					final int dexterityContribution = ContactAttackSolver
+							.getSpecialLikelinessDexterityContribution(inventory);
+					if (0 < dexterityContribution) {
+						final int dexCount = inventory.countWorn(RingKind.DEXTERITY);
+						buf.append(" (dexterity ring" + (dexCount == 1 ? "" : "s"), null);
+						buf.append(" contribute" + (dexCount == 1 ? "s" : "") + " ", null);
+						buf.append(dexterityContribution + "%", POSITIVE);
 						buf.append(")", null);
 					}
 					buf.append(".", null);
@@ -842,7 +852,10 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	void describeWeaponVanillaBoost(Inventory inventory, Weapon w, IColoredString<IColor> buf,
 			boolean thisOrIt) {
-		describeWeaponVanillaBoost(inventory, "Boosting " + (thisOrIt ? "this" : "it"), w, "would", buf);
+		describeWeaponVanillaBoost(inventory,
+				"Boosting "
+						+ (thisOrIt ? ("this " + messages.en_presentWeaponKind(w.getWeaponKind())) : "it"),
+				w, "would", buf);
 	}
 
 	void describeWeaponVanillaBoost(Inventory inventory, String prefix, Weapon w, String verb,

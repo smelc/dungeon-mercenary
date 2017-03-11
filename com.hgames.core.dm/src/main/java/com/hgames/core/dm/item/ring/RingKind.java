@@ -32,7 +32,7 @@ public enum RingKind {
 		case AWARENESS:
 			return RunicKind.VANILLA.getColor();
 		case DEXTERITY:
-			return RunicKind.DRAGON_SLAYING.getColor();
+			return PotionKind.LIFE.getIColor();
 		case STRENGTH:
 			return Colors.MESSAGES_REDISH;
 		case TOUGHNESS:

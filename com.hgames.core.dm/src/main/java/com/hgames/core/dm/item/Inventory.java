@@ -235,6 +235,23 @@ public final class Inventory implements Serializable {
 		return wornRings != null && contains(wornRings, r);
 	}
 
+	/**
+	 * @param r
+	 * @return null if not on hand, true for first hand, false for second hand.
+	 */
+	public Boolean onHand(Ring r) {
+		if (wornRings == null)
+			return null;
+		else {
+			for (int i = 0; i < wornRings.length; i++) {
+				final Ring worn = wornRings[i];
+				if (r == worn)
+					return isRightHandRingIndex(i);
+			}
+			return null;
+		}
+	}
+
 	public int getNbWornRings(RingKind k) {
 		if (wornRings == null)
 			return 0;
@@ -961,12 +978,29 @@ public final class Inventory implements Serializable {
 		return multiset == null ? 0 : multiset.size();
 	}
 
+	public int countWorn(RingKind rk) {
+		if (wornRings == null)
+			return 0;
+		else {
+			int result = 0;
+			for (Ring r : wornRings) {
+				if (r != null && r.getRingKind() == rk)
+					result++;
+			}
+			return result;
+		}
+	}
+
 	public int getStrength() {
 		return getSum(RingKind.STRENGTH);
 	}
 
 	public int getAwareness() {
 		return getSum(RingKind.AWARENESS);
+	}
+
+	public int getDexterity() {
+		return getSum(RingKind.DEXTERITY);
 	}
 
 	protected InventoryItemDisplay<IColor> toDisplay(ItemPresenter<?> ip, Item i, int count) {

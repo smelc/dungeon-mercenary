@@ -23,6 +23,8 @@ import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.armor.Armor;
+import com.hgames.core.dm.item.ring.Ring;
+import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
@@ -191,7 +193,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			autoHits = true;
 		} else if (ContactSpecialAttackSolver.specialRequested(moption, attacker, first)
 				&& special.specialApplies(dealer)) {
-			if (detail.nextInt(101) <= getSpecialLikeliness(dealer)) {
+			if (detail.nextInt(101) <= getSpecialLikeliness(attacker.getInventory(), dealer)) {
 				special.applySpecial(dealer, first);
 				/* No further damage must be dealt */
 				return false;
@@ -464,18 +466,33 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 		return diff - 1;
 	}
 
-	public static int getSpecialLikeliness(/* @Nullable */ Weapon w) {
+	public static int getSpecialLikeliness(Inventory dealer, /* @Nullable */ Weapon w) {
 		if (w == null)
 			/* Fists */
 			return 0;
 		else {
 			final WeaponKind wk = w.getWeaponKind();
-			final int vanilla = w.getVanillaLevel();
 			int result = wk.getSpecialLikeness();
-			if (0 < vanilla)
-				result += vanilla * wk.getSpecialIncreasePerVanillaLevel();
+			result += getSpecialLikelinessBoostContribution(w);
+			result += getSpecialLikelinessDexterityContribution(dealer);
 			return Math.min(result, 100);
 		}
+	}
+
+	public static int getSpecialLikelinessBoostContribution(/* @Nullable */ Weapon w) {
+		return w == null ? 0 : w.getVanillaLevel() * w.getWeaponKind().getSpecialIncreasePerVanillaLevel();
+	}
+
+	public static int getSpecialLikelinessDexterityContribution(Inventory dealer) {
+		int result = 0;
+		final Ring[] rings = dealer.getWornRings();
+		if (rings != null) {
+			for (Ring ring : rings) {
+				if (ring != null && ring.getRingKind() == RingKind.DEXTERITY)
+					result += ring.getSpecialAttackSuccessBonus();
+			}
+		}
+		return result;
 	}
 
 	protected int getDamage(RNG detail, /* @Nullable */ Weapon w) {

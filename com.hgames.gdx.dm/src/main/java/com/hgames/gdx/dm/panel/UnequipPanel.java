@@ -62,9 +62,12 @@ public class UnequipPanel extends InGameMenu {
 		case RING:
 			final Ring[] wornRings = inventory.getWornRings();
 			if (wornRings != null) {
+				final ItemPresenter<Color> ip = game.getItemPresenter();
 				for (Ring wornRing : wornRings) {
-					if (wornRing != null)
+					if (wornRing != null) {
+						text.add(ip.present(wornRing, 1));
 						toUnequip.add(wornRing);
+					}
 				}
 			}
 			/* else weird */
@@ -87,6 +90,7 @@ public class UnequipPanel extends InGameMenu {
 		}
 		}
 
+		InventoryPanel.addUnbindables(this, toUnequip);
 		/* Do not bind header */
 		addDoNotBind(0);
 		this.focusIndex = 1;

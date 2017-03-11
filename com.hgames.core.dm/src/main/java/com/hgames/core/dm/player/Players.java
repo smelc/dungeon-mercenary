@@ -87,6 +87,7 @@ public class Players {
 				/* Spells */ nbSpells, /* Potions */ 8, /* Bombs */ 4, /* Rings */ 16, /* Fingers */ 2,
 				/* Runics */ -1);
 		inventory.add(new RingImpl(RingKind.STRENGTH, 1, false));
+		inventory.add(new RingImpl(RingKind.DEXTERITY, 1, false));
 		inventory.add(new IRunic.Impl(1, RunicKind.VANILLA));
 		final List<Item> acc = new ArrayList<Item>(2);
 		clazz.addItems(acc);

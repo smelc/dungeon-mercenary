@@ -11,6 +11,8 @@ public interface Ring extends ItemWithRunics {
 
 	public int getStrengthDamageBonus();
 
+	public int getSpecialAttackSuccessBonus();
+
 	public RingKind getRingKind();
 
 }
