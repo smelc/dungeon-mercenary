@@ -355,10 +355,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return false;
 		}
 
-		public boolean hasAnyFeature() {
-			return feature != null;
-		}
-
 		@Override
 		public/* @Nullable */IGuardable getGuardable() {
 			return buried == null ? null : /* a corpse */ buried.toIGuardable();
@@ -483,10 +479,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				/* Continue intended */
 			}
 			this.feature = ids;
-		}
-
-		public /* @Nullable */ IFloorFeature getFloorFeature() {
-			return feature;
 		}
 
 		public void setStackTerrain(/* @Nullable */ FloorTerrain st) {

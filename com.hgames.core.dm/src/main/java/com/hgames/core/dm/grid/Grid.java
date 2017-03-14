@@ -170,6 +170,62 @@ public final class Grid extends SkeletalGrid {
 	}
 
 	/**
+	 * @param c
+	 * @param allowDiagonals
+	 * @return A cell adjacent to {@code c}, that is a passable floor.
+	 */
+	public Coord findClosestWalkableToGoTo(Coord c, boolean allowDiagonals) {
+		final Direction[] dirs = allowDiagonals ? Direction.OUTWARDS : Direction.CARDINALS;
+		nextDir: for (Direction d : dirs) {
+			final int x = c.x + d.deltaX;
+			final int y = c.y + d.deltaY;
+			if (!isInGrid(x, y))
+				continue;
+			final IMapCell mc = map[x][y];
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				continue;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				for (FloorAttribute fa : FloorAttribute.values()) {
+					if (floor.hasAttribute(fa)) {
+						switch (fa) {
+						case ITEM:
+							continue;
+						case BARREL:
+						case DOOR:
+						case ON_FIRE:
+						case TRAP:
+							continue nextDir;
+						}
+					}
+				}
+				final FloorTerrain lop = floor.getLiquidOrPlant();
+				if (lop != null) {
+					switch (lop.kind) {
+					case BENCH:
+					case CHASM_NEIGHBOR:
+					case DEEP_WATER:
+					case TOMB:
+					case LAVA:
+						continue nextDir;
+					case GRASS:
+					case GRAVAS:
+					case HIGH_GRASS:
+					case MUD:
+					case SHALLOW_WATER:
+						break;
+					}
+				}
+				return Coord.get(x, y);
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+		return null;
+	}
+
+	/**
 	 * @return An immutable view of the doors in this grid.
 	 */
 	public Set<Coord> getDoors() {
@@ -365,7 +421,8 @@ public final class Grid extends SkeletalGrid {
 				return false;
 			case WALL:
 				/* Create a fresh cell */
-				set(x, y, new IMapCell.Floor(FloorTerrain.GRAVAS));
+				final boolean onEdge = x == getWidth() - 1 || y == getHeight() - 1;
+				set(x, y, onEdge ? new VanillaWall(0) : new IMapCell.Floor(FloorTerrain.GRAVAS));
 				return true;
 			}
 			throw Utils.newUnmatchedMapCellKind(now);

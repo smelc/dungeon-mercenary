@@ -12,12 +12,18 @@ import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.gridelement.IMapCell.Wall;
+import com.hgames.core.dm.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
 import com.hgames.core.dm.gridelement.wall.ItemOnRack;
+import com.hgames.core.dm.gridelement.wall.Stair;
+import com.hgames.core.dm.gridelement.wall.Stair.StairKind;
 import com.hgames.core.dm.item.IItemGenerator;
 import com.hgames.core.dm.item.Item;
+import com.hgames.lib.collection.iterable.Iterables;
+import com.hgames.rhogue.generation.ForwardingBoundedIterator;
+import com.hgames.rhogue.generation.RandomStartMapIterator;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
@@ -347,9 +353,87 @@ public class LightLevelPlacement {
 		return false;
 	}
 
+	public boolean placeStair(int x, int y, boolean upOrDown, boolean dry) {
+		if (!level.grid.isInGrid(x, y))
+			return false;
+		final IMapCell where = level.getMapCellAt(x, y);
+		switch (where.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			return false;
+		case WALL:
+			final IMapCell.Wall wall = (IMapCell.Wall) where;
+			if (wall.getWallKind() != WallKind.VANILLA)
+				return false;
+			break;
+		}
+		boolean cardinallyAccessible = false;
+		for (Direction d : Direction.OUTWARDS) {
+			final int cx = x + d.deltaX;
+			final int cy = y + d.deltaY;
+			if (!level.grid.isInGrid(cx, cy))
+				/* It is ok, a stair can be on the map's edge */
+				continue;
+			final IMapCell neighbor = level.getMapCellAt(cx, cy);
+			switch (neighbor.getMapCellKind()) {
+			case CHASM:
+				continue;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) neighbor;
+				final boolean cardinal = d.isCardinal();
+				if (!cardinallyAccessible && cardinal) {
+					for (FloorAttribute fa : FloorAttribute.values()) {
+						switch (fa) {
+						case BARREL:
+						case DOOR:
+						case ON_FIRE:
+						case TRAP:
+							if (floor.hasAttribute(fa))
+								return false;
+							continue;
+						case ITEM:
+							cardinallyAccessible = true;
+							continue;
+						}
+						throw Utils.newUnmatchedISE(fa);
+					}
+				}
+				continue;
+			case WALL:
+				continue;
+			}
+			throw Utils.newUnmatchedMapCellKind(neighbor);
+		}
+
+		if (!cardinallyAccessible)
+			return false;
+
+		final Coord other = upOrDown ? level.exit : level.start;
+		if (!level.hasPathBetweenWalls(x, y, other.x, other.y))
+			return false;
+
+		if (!dry) {
+			final Coord chosen = Coord.get(x, y);
+			if (upOrDown)
+				level.start = chosen;
+			else
+				level.exit = chosen;
+			if (Global.DEBUG)
+				Global.infoLog(SquidTags.GENERATION,
+						"Placing " + (upOrDown ? "up" : "down") + " stair at " + chosen);
+			level.grid.set(chosen.x, chosen.y, new Stair(StairKind.of(upOrDown, level.depth)));
+		}
+
+		return true;
+	}
+
+	public Iterable<Coord> getStairPlacementIterable(boolean upOrDown, int bound) {
+		return getRandomStartMapIterator(bound);
+	}
+
 	public boolean placeForge(ForgeKind fk, /* @Nullable */ Integer nbCharges, boolean dry) {
 		int roll = 0;
-		for (Coord cell : getForgePlacementIterable()) {
+		for (Coord cell : getForgePlacementIterable(64)) {
 			final boolean placed = placeForge(cell.x, cell.y, fk, nbCharges, dry);
 			if (placed)
 				return true;
@@ -360,8 +444,15 @@ public class LightLevelPlacement {
 		return false;
 	}
 
-	public Iterable<Coord> getForgePlacementIterable() {
-		return stable.getRandomCellsIterable(width, height, 64);
+	public Iterable<Coord> getForgePlacementIterable(final int bound) {
+		return getRandomStartMapIterator(bound);
+	}
+
+	private Iterable<Coord> getRandomStartMapIterator(final int bound) {
+		final int xstart = stable.nextInt(width);
+		final int ystart = stable.nextInt(height);
+		return Iterables.ofIterator(new ForwardingBoundedIterator<Coord>(
+				new RandomStartMapIterator(xstart, ystart, width, height), bound));
 	}
 
 	/**

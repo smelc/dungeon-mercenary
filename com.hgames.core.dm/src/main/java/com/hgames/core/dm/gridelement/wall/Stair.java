@@ -5,6 +5,7 @@ import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.CellDrawingConfiguration;
 import com.hgames.core.dm.gridelement.IMapCell.Wall;
+import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.monster.IGuardable;
 
 /**
@@ -74,8 +75,18 @@ public final class Stair extends Wall {
 		return null;
 	}
 
+	/**
+	 * @author smelC
+	 */
 	public enum StairKind {
-		ARCH, DOWN, UP, ESCAPE
+		ARCH, DOWN, UP, ESCAPE;
+
+		public static StairKind of(boolean upOrDown, int depth) {
+			if (upOrDown)
+				return depth == Level.STARTING_DEPTH ? ARCH : UP;
+			else
+				return depth == Level.MAX_DEPTH - 1 ? ESCAPE : DOWN;
+		}
 	}
 
 	@Override

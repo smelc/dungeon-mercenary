@@ -104,6 +104,7 @@ public class DMMapGenerator implements MapGenerator {
 					}
 					if (c != wall)
 						continue;
+					/* This code must be consistent with LightLevelPlacement::placeStair */
 					for (Direction d : Direction.CARDINALS) {
 						if (d == Direction.NONE)
 							continue;

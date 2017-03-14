@@ -155,8 +155,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		final Attributes attrs = animate.getAttributes();
 		if (attrs == null || attrs.spellBook == null)
 			return false;
-		for (Spell spell : stable
-				.getRandomStartIterable(new ArrayList<Spell>(attrs.spellBook.getSpells()))) {
+		for (Spell spell : stable.getRandomStartIterable(new ArrayList<Spell>(attrs.spellBook.getSpells()))) {
 			final ISpellSolver<T> isa = new SpellSolver<T>(game, animate, target, spell, null);
 			isa.solve();
 			if (isa.wasCast()) {
@@ -255,18 +254,18 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 		}
 	}
 
-	/**
-	 * @param level
-	 *            The level to which {@code c} belongs.
-	 * @param c
-	 *            Some coordinate, that may be unwalkable (stair).
-	 * @param deepWater
-	 *            Whether deep water is acceptable
-	 * @return A coordinate adjacent to {@code c}, that can be walked
-	 *         on, and from which it is possible to move to {@code c}.
-	 *         The closest to the monster is being returned.
-	 */
-	/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean deepWater) {
+			/**
+			 * @param level
+			 *            The level to which {@code c} belongs.
+			 * @param c
+			 *            Some coordinate, that may be unwalkable (stair).
+			 * @param deepWater
+			 *            Whether deep water is acceptable
+			 * @return A coordinate adjacent to {@code c}, that can be walked
+			 *         on, and from which it is possible to move to {@code c}.
+			 *         The closest to the monster is being returned.
+			 */
+			/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean deepWater) {
 		for (Direction d : Direction.OUTWARDS) {
 			final IMoveResolution imr = level.canGo(game, animate, d, null, true);
 			switch (imr.getKind()) {
@@ -326,7 +325,7 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	}
 
 			/* @Nullable */ List<Coord> findPathToStair(Level<?> level, Coord stairToTake) {
-		/* Not using DijkstraMap, because stairs aren't walkable. */
+		/* Not using A*, because stairs aren't walkable. */
 		final Coord dest = findClosestWalkableToMoveTo(level, stairToTake, false);
 		if (dest == null)
 			return null;

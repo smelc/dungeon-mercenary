@@ -1024,14 +1024,18 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					reappearition.recovery |= true;
 					reappearition.run();
 				} else {
-					if (!reappearitionVisibleFromPlayer)
+					if (reappearitionVisibleFromPlayer) {
+						final IAnimation reappear = reappearitionVisibleFromPlayer ? IAnimation.Sequence
+								.createNineCircleGradient(level, IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION,
+										dest, icolor, white, false)
+								: new IAnimation.Nop(level, 0f);
+								reappear.setPost(reappearition);
+								game.getAnimationsPerformer().enqueueAnimation(reappear);
+					}
+					else  {
 						game.locked = false; // Matches (A)
-					final IAnimation reappear = reappearitionVisibleFromPlayer ? IAnimation.Sequence
-							.createNineCircleGradient(level, IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION,
-									dest, icolor, white, false)
-							: new IAnimation.Nop(level, 0f);
-					reappear.setPost(reappearition);
-					game.getAnimationsPerformer().enqueueAnimation(reappear);
+						reappearition.run();
+					}
 				}
 			}
 		});

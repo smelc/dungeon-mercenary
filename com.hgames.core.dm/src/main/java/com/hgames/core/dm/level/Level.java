@@ -767,7 +767,18 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		WALL, DOOR;
 	}
 
+	/**
+	 * If you destroy a stair, it is YOUR responsibility to update
+	 * {@link #start} or {@link #exit}.
+	 * 
+	 * @param detail
+	 * @param what
+	 * @param x
+	 * @param y
+	 */
 	public void destroy(RNG detail, DestroyKind what, int x, int y) {
+		/* Must be retrieved before the call to 'grid.destroy' */
+		final IMapCell mc = grid.map[x][y];
 		final boolean done = grid.destroy(what, x, y);
 		if (!done)
 			/* Bad */
@@ -782,12 +793,28 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		/* else should not happen */
 		switch (what) {
 		case DOOR:
-			break;
+			return;
 		case WALL:
-			/* FIXME CH If it's an altar, update the corresponding data */
-			floors.add(Coord.get(x, y));
-			break;
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case FLOOR:
+				Global.errLog(Tags.GAME, "Level::destroy was expecting a wall at " + x + "," + y
+						+ ", but it's a " + mc.getMapCellKind() + ". Not destroying it.");
+				return;
+			case WALL:
+				final IMapCell.Wall wall = (IMapCell.Wall) mc;
+				switch (wall.getWallKind()) {
+				case STAIR:
+				case FORGE:
+				case VANILLA:
+					break;
+				}
+				floors.add(Coord.get(x, y));
+				return;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
 		}
+		throw Utils.newUnmatchedISE(what);
 	}
 
 	private transient LayersDrawer<T> ldrawer;
@@ -1085,6 +1112,22 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/**
+	 * @return true if there's a path between (xstart, ystart) and (xend, yend),
+	 *         that can be walls. This method handles that these cells aren't
+	 *         walkable.
+	 */
+	public boolean hasPathBetweenWalls(int xstart, int ystart, int xend, int yend) {
+		final Coord altStart = grid.findClosestWalkableToGoTo(Coord.get(xstart, ystart), false);
+		if (altStart == null)
+			return false;
+		final Coord altDest = grid.findClosestWalkableToGoTo(Coord.get(xend, yend), false);
+		if (altDest == null)
+			return false;
+		final AStarSearch astar = getAStarSearch(MKind.PLAYER);
+		return astar.path(altStart, altDest) != null;
+	}
+
+	/**
 	 * @return This level's monsters. You should NOT modify it.
 	 */
 	public Set<IAnimate> getMonsters() {
@@ -1315,6 +1358,15 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		}
 		assert exits != null;
 		return exits;
+	}
+
+	public Boolean isStartOrExit(Coord c) {
+		if (c.equals(start))
+			return true;
+		else if (c.equals(exit))
+			return false;
+		else
+			return null;
 	}
 
 	protected int clampXCoordinate(int x) {

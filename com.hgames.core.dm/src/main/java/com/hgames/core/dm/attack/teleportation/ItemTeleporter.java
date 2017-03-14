@@ -39,7 +39,7 @@ public final class ItemTeleporter extends ThingTeleporter.FloorTeleporter<Item> 
 
 	@Override
 	protected void addTeleportationInfo(Coord src, Item item, Coord dest) {
-		final IMessages messages = game.getGlobal().messages;
+		final IMessages messages = game.getMessages();
 		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(src)))
 			toPourInto.addInfo(messages.theThingTeleportsInABlueHaze(true, item, null));
 		if (Boolean.TRUE.equals(level.visibleByPlayersFOV(dest)))

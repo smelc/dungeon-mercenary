@@ -79,8 +79,7 @@ public class LevelPlacement extends LightLevelPlacement {
 
 	/**
 	 * This method mutes {@link Level#floors} and
-	 * {@link Level#altarAffectedPerlinCells}. It requires {@link Level#chests}
-	 * to be initialized.
+	 * {@link Level#altarAffectedPerlinCells}.
 	 */
 	void placeAltars(EnumMap<AltarKind, Integer> map, RawMap gmap) {
 		if (instructions != null && instructions.getAltars() != null) {
@@ -179,7 +178,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			return false;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			if (floor.hasAnyAttribute() || floor.hasAnyFeature())
+			if (floor.hasAnyAttribute())
 				return false;
 			break;
 		}
@@ -265,8 +264,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	}
 
 	/**
-	 * This method makes {@link Level#floors} shrink when returning true and
-	 * makes {@link Level#chests} grow.
+	 * This method makes {@link Level#floors} shrink when returning true.
 	 */
 	private boolean placeChest(Coord walkable, Iterator<Item> items) {
 		final IMapCell mc = level.grid.map[walkable.x][walkable.y];
@@ -372,7 +370,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				return false;
 			case FLOOR:
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				if (floor.hasAnyAttribute() || floor.hasAnyFeature() || floor.getWalker() != null)
+				if (floor.hasAnyAttribute() || floor.getWalker() != null)
 					return false;
 				break;
 			case WALL:
@@ -699,7 +697,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				return false;
 			if (stack.getOnFloor() != null)
 				return false;
-			if (stack.hasAnyAttribute() || stack.hasAnyFeature())
+			if (stack.hasAnyAttribute())
 				return false;
 			final FloorTerrain lop = stack.getLiquidOrPlant();
 			if (lop != null) {
@@ -1783,7 +1781,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				if (rmap.pathBetweenStairs.contains(d))
 					return false;
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				if (floor.hasAnyAttribute() || floor.hasAnyFeature() || floor.getWalker() != null)
+				if (floor.hasAnyAttribute() || floor.getWalker() != null)
 					return false;
 				continue;
 			}

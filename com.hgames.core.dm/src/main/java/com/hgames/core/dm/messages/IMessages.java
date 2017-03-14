@@ -9,6 +9,7 @@ import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Forge;
@@ -20,6 +21,7 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.ItemWithRunics.ItemWithRunicKind;
+import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.armor.Armor.ArmorActionKind;
 import com.hgames.core.dm.item.bomb.Bomb.BombActionKind;
@@ -36,7 +38,6 @@ import com.hgames.core.dm.item.spell.Spell.SpellActionKind;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
-import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.dm.level.Level.DestroyKind;
@@ -598,6 +599,16 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String theThingTeleportsInABlueHaze(boolean disappearance, Item item, BarrelKind bk);
 
 	/**
+	 * Method called when a wall is teleported away by the player.
+	 * 
+	 * @param disappearance
+	 *            Whether this is the message for {@code k} disappearing from
+	 *            its teleportation source, or for {@code k} appearing at its
+	 *            teleporation destination.
+	 */
+	public String theWallTeleportsInABlueHaze(boolean disappearance, WallKind k);
+
+	/**
 	 * @param much
 	 *            True when a life potion is being drank
 	 */
@@ -740,6 +751,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String xBombsOf(int count, BombKind k);
 
 	public String thePotionHasNoEffect(IAnimate target);
+
+	public String theSpellHasNoEffect(IAnimate caster, SpellKind k);
 
 	public String yourHealthIncreasesFooPourcent(int pourcent);
 

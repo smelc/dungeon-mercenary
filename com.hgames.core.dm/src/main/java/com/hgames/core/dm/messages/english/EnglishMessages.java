@@ -17,6 +17,7 @@ import com.hgames.core.dm.effect.EffectKind;
 import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.dm.gridelement.floor.BombOrBarrel;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
@@ -2001,19 +2002,61 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theThingTeleportsInABlueHaze(boolean disappearance, Item item, BarrelKind bk) {
+	public String theThingTeleportsInABlueHaze(boolean disappearance, Item item, BarrelKind k) {
 		final StringBuilder builder = new StringBuilder();
 		builder.append("With a blue smoke, ");
 		builder.append(disappearance ? "the" : "a");
 		builder.append(" ");
 		if (item == null) {
-			assert bk != null;
-			builder.append(en_presentBarrelKind(bk));
+			assert k != null;
+			builder.append(en_presentBarrelKind(k));
 			builder.append(" barrel");
 		} else {
-			assert bk == null;
+			assert k == null;
 			builder.append(getSimpleNounPhrase(item));
 		}
+		builder.append(" ");
+		builder.append(disappearance ? "vanishes" : "appears");
+		builder.append(".");
+		return builder.toString();
+	}
+
+	@Override
+	public String theWallTeleportsInABlueHaze(boolean disappearance, WallKind k) {
+		final StringBuilder builder = new StringBuilder();
+		builder.append("With a blue smoke, ");
+		builder.append(disappearance ? "the" : "a");
+		String toAdd = "";
+		switch (k) {
+		case ALTAR:
+			toAdd = "altar";
+			break;
+		case BOOKSHELF:
+			toAdd = "bookshelf";
+			break;
+		case CHEST:
+			toAdd = "chest";
+			break;
+		case FORGE:
+			toAdd = "forge";
+			break;
+		case ITEM_ON_RACK:
+			toAdd = "rack";
+			break;
+		case STAIR:
+			toAdd = "stair";
+			break;
+		case TORCH:
+			toAdd = "torch";
+			break;
+		case VANILLA:
+			toAdd = "wall";
+			break;
+		}
+		if (startsWithVowel(toAdd) && !disappearance)
+			builder.append('n');
+		builder.append(" ");
+		builder.append(toAdd);
 		builder.append(" ");
 		builder.append(disappearance ? "vanishes" : "appears");
 		builder.append(".");
@@ -2710,6 +2753,22 @@ public class EnglishMessages extends MessagesSkeleton {
 			result.append(presentMonsterKind(target.getMonsterKind()));
 		}
 		result.append(".");
+		return result.toString();
+	}
+
+	@Override
+	public String theSpellHasNoEffect(IAnimate caster, SpellKind k) {
+		final StringBuilder result = new StringBuilder();
+		if (caster.isPlayer())
+			result.append("Your spell");
+		else {
+			result.append("The ");
+			result.append(presentMonsterKind(caster.getMonsterKind()));
+			result.append("'s spell");
+		}
+		result.append(" of ");
+		result.append(en_presentSpellKind(k));
+		result.append(" has no effect.");
 		return result.toString();
 	}
 

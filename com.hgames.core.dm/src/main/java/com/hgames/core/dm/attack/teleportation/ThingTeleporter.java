@@ -6,10 +6,14 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttackSolver;
+import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LightLevelPlacement;
+import com.hgames.rhogue.game.IMessageService;
 
 import squidpony.squidmath.Coord;
 
@@ -43,7 +47,7 @@ abstract class ThingTeleporter<T> {
 		final T t = extractFromTeleportationSource(from);
 		if (t == null)
 			return null;
-		final Iterator<Coord> candidates = getCandidateDestinations(t).iterator();
+		final Iterator<Coord> candidates = getCandidateDestinations(c, t).iterator();
 		int frustration = 0;
 		while (frustration < 64 && candidates.hasNext()) {
 			final Coord next = candidates.next();
@@ -59,6 +63,7 @@ abstract class ThingTeleporter<T> {
 			}
 			frustration++;
 		}
+		addTeleportationFailure(c);
 		return null;
 	}
 
@@ -71,9 +76,31 @@ abstract class ThingTeleporter<T> {
 
 	protected abstract boolean solve(IMapCell src, T atSrc, Coord srcCoord, Coord destCoord, IMapCell dest);
 
-	protected abstract Iterable<Coord> getCandidateDestinations(T t);
+	protected abstract Iterable<Coord> getCandidateDestinations(Coord src, T atSrc);
 
+	/**
+	 * Method called when {@code t} (at {@code src}) is successfully teleported
+	 * to {@code dest}.
+	 */
 	protected abstract void addTeleportationInfo(Coord src, T t, Coord dest);
+
+	/**
+	 * Method called when the thing at {@code src} could not be teleported.
+	 */
+	protected void addTeleportationFailure(Coord src) {
+		final IAttacker attacker = toPourInto.getAttacker();
+		switch (attacker.getAttackerKind()) {
+		case ANIMATE_ELEMENT:
+			final IMessageService ms = game.getMessageService();
+			ms.write(game.getMessages().theSpellHasNoEffect((IAnimate) attacker, SpellKind.TELEPORTATION));
+			return;
+		case BARREL:
+		case BOMB:
+		case POISON:
+			return;
+		}
+		throw Utils.newUnmatchedISE(attacker.getAttackerKind());
+	}
 
 	/**
 	 * @author smelC
@@ -115,7 +142,7 @@ abstract class ThingTeleporter<T> {
 		protected abstract boolean solve0(IMapCell.Floor src, T t, Coord destCoord);
 
 		@Override
-		protected final Iterable<Coord> getCandidateDestinations(T t) {
+		protected final Iterable<Coord> getCandidateDestinations(Coord __, T t) {
 			return game.getGlobal().detailRNG.getRandomStartIterable(level.getWalkables(false));
 		}
 
