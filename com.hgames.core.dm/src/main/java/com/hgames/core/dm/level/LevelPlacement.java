@@ -1935,38 +1935,6 @@ public class LevelPlacement extends LightLevelPlacement {
 		return true;
 	}
 
-	private boolean placeBookshelfAt(Coord c, /* @Nullable */ Item item, boolean dry) {
-		if (!DungeonUtility.inLevel(level.grid.map, c))
-			return false;
-
-		final IMapCell mc = level.grid.map[c.x][c.y];
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case FLOOR:
-			return false;
-		case WALL:
-			final IMapCell.Wall wall = (IMapCell.Wall) mc;
-			switch (wall.getWallKind()) {
-			case ALTAR:
-			case BOOKSHELF:
-			case CHEST:
-			case FORGE:
-			case ITEM_ON_RACK:
-			case STAIR:
-			case TORCH:
-				return false;
-			case VANILLA:
-				if (!dry) {
-					final IMapCell.Wall bookshelf = new Bookshelf(c.x, c.y, item);
-					level.grid.set(c.x, c.y, bookshelf);
-				}
-				return true;
-			}
-			throw Utils.newUnmatchedISE(wall.getWallKind());
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
-	}
-
 	private boolean emptyBookshelfIfAnyAt(Coord c) {
 		if (!DungeonUtility.inLevel(level.grid.map, c))
 			return false;

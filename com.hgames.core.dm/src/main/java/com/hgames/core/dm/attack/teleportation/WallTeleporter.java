@@ -8,6 +8,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.wall.Bookshelf;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Level.DestroyKind;
@@ -40,15 +41,16 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 
 	@Override
 	protected Iterable<Coord> getCandidateDestinations(Coord srcCoord, IMapCell.Wall atSrc) {
+		final LightLevelPlacement llp = new LightLevelPlacement(game, level);
 		switch (atSrc.getWallKind()) {
 		case ALTAR:
 			break;
 		case BOOKSHELF:
-			break;
+			return llp.getBookshelfPlacementIterable(128);
 		case CHEST:
 			break;
 		case FORGE:
-			return new LightLevelPlacement(game, level).getForgePlacementIterable(128);
+			return llp.getForgePlacementIterable(128);
 		case ITEM_ON_RACK:
 			break;
 		case STAIR:
@@ -60,7 +62,7 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 								+ ") is neither entry nor exit of the level");
 				return Collections.emptyList();
 			}
-			return new LightLevelPlacement(game, level).getStairPlacementIterable(upOrDown, 256);
+			return llp.getStairPlacementIterable(upOrDown, 256);
 		case TORCH:
 			break;
 		case VANILLA:
@@ -75,8 +77,13 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 		switch (src.getWallKind()) {
 		case ALTAR:
 			break;
-		case BOOKSHELF:
-			break;
+		case BOOKSHELF: {
+			final Bookshelf bs = (Bookshelf) src;
+			final boolean placed = placement.placeBookshelf(destCoord.x, destCoord.y, bs.getItem(), false);
+			if (placed)
+				destroyWall(srcCoord);
+			return placed;
+		}
 		case CHEST:
 			break;
 		case FORGE: {
