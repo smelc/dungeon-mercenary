@@ -67,12 +67,6 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 				return 1;
 			else if (mkind == MKind.ORC)
 				return 2;
-			else if (mkind == MKind.BLUE_BABY_DRAGON || mkind == MKind.GREEN_BABY_DRAGON)
-				/*
-				 * Dragons are considered dangerous at this depth, hence on an
-				 * optional path
-				 */
-				return 1;
 			else
 				return 0;
 		case 5:
@@ -279,9 +273,15 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 			return depth == 12 ? 1 : 0;
 		case CHAOS_FAIRY:
 			return depth == 2 ? 1 : 0;
+		case BLUE_BABY_DRAGON:
+		case GREEN_BABY_DRAGON:
+			/*
+			 * Dragons are considered dangerous at this depth, hence on an
+			 * optional path
+			 */
+			return depth == 3 ? 1 : 0;
 		case BLACK_DRAGON:
 		case BLACK_SPIDER:
-		case BLUE_BABY_DRAGON:
 		case BLUE_DRAGON:
 		case CHAOS_DOG:
 		case GOBLIN:
@@ -291,7 +291,6 @@ public class DMMonsterGenerator extends IMonsterGenerator.AbstractRuleThemAll {
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
 		case GOLD_DRAGON:
-		case GREEN_BABY_DRAGON:
 		case GREEN_DRAGON:
 		case KOBOLD:
 		case KOBOLD_WIZARD:

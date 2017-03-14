@@ -55,7 +55,7 @@ public class Players {
 		final boolean hack = 1 < depth && Global.DEBUG;
 		final Inventory inventory = Players.createInitialPlayerInventory(hack, clazz);
 		result.setInventory(inventory);
-		if (hack) {
+		if (Boolean.FALSE) {
 			inventory.add(Weapons.GREAT_AXE.deepClone());
 			inventory.add(new ArmorImpl(ArmorKind.PLATE, null, false));
 			inventory.add(new ShieldImpl(ShieldKind.HEAVY_METAL_SHIELD, null, false));
@@ -77,6 +77,8 @@ public class Players {
 				if (sk.canBeGenerated())
 					inventory.add(new SpellImpl(5, sk, false));
 			}
+			for (RingKind rk : RingKind.values())
+				inventory.add(new RingImpl(rk, 1, false));
 		}
 		return result;
 	}
@@ -86,9 +88,6 @@ public class Players {
 		final Inventory inventory = new Inventory(/* Weapons */ 4, /* Armors */ 2, /* Shields */ 2,
 				/* Spells */ nbSpells, /* Potions */ 8, /* Bombs */ 4, /* Rings */ 16, /* Fingers */ 2,
 				/* Runics */ -1);
-		inventory.add(new RingImpl(RingKind.STRENGTH, 1, false));
-		inventory.add(new RingImpl(RingKind.DEXTERITY, 1, false));
-		inventory.add(new IRunic.Impl(1, RunicKind.VANILLA));
 		final List<Item> acc = new ArrayList<Item>(2);
 		clazz.addItems(acc);
 		final int nbi = acc.size();

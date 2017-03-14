@@ -775,7 +775,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			final Iterator<Coord> places = stable.shuffle(rectangle.getAll()).iterator();
 			placeMonstersIn(initial, monsters, places, acc);
 			level.putRedCarpet(zoi, detail, rectangle);
-			level.redCarpetRooms.add(gmap.getIndex(rectangle));
+			addRedCarpetZone(rectangle);
 			/* Book the room */
 			gmap.removeRectangleRoom(rectangle);
 			/* Put a reward in the room */
@@ -1586,9 +1586,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				if (redCarpet == null) {
 					Global.errLog(SquidTags.GENERATION, "Red carpet zone of gobling throne room is null.");
 				} else {
-					if (level.redCarpetZones == null)
-						level.redCarpetZones = new ArrayList<Zone>();
-					level.redCarpetZones.add(redCarpet);
+					addRedCarpetZone(redCarpet);
 					level.putRedCarpet(detail, redCarpet);
 				}
 				return true;
@@ -1999,6 +1997,12 @@ public class LevelPlacement extends LightLevelPlacement {
 			throw Utils.newUnmatchedISE(wall.getWallKind());
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	private void addRedCarpetZone(Zone z) {
+		if (level.redCarpetZones == null)
+			level.redCarpetZones = new ArrayList<Zone>();
+		level.redCarpetZones.add(z);
 	}
 
 	static boolean disjointGroups(Set<IAnimate> monsters) {

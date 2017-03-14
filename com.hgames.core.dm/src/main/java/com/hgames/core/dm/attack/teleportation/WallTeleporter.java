@@ -79,16 +79,17 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 			break;
 		case CHEST:
 			break;
-		case FORGE:
+		case FORGE: {
 			final Forge forge = (Forge) src;
 			final boolean placed = placement.placeForge(forge.getForgeKind(), forge.getMeltingCharges(),
 					false);
 			if (placed)
 				destroyWall(srcCoord);
 			return placed;
+		}
 		case ITEM_ON_RACK:
 			break;
-		case STAIR:
+		case STAIR: {
 			final boolean upOrDown = level.isStartOrExit(srcCoord);
 			final boolean works = placement.placeStair(destCoord.x, destCoord.y, upOrDown, true);
 			if (works) {
@@ -103,6 +104,7 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 					Global.infoLog(SquidTags.GENERATION, "Destroying stair at " + srcCoord);
 			}
 			return works;
+		}
 		case TORCH:
 			break;
 		case VANILLA:

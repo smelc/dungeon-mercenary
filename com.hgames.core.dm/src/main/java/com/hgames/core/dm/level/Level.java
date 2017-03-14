@@ -190,13 +190,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	protected transient Set<Coord> perlinAffectedCells = new HashSet<Coord>(48);
 
 	/**
-	 * Filled during level generation. It contains the indexes of rooms (in
-	 * terms of {@link RawMap#getIndex(Rectangle)}) whose floor color is
-	 * "red carpet". Such rooms modify {@link #backgroundColors}.
-	 */
-	Set<Integer> redCarpetRooms = new HashSet<>();
-
-	/**
 	 * Filled during level generation. It contains red carpet zones. Such rooms
 	 * modify {@link #backgroundColors}. Left to null if none.
 	 */
@@ -471,18 +464,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			fillBGColorsAndWalkablesAndStairsAndPerlin(stable);
 		} catch (UnbuildableLevel e) {
 			throw new IllegalStateException("Unbuildable saved level. This should not happen!", e);
-		}
-
-		if (!redCarpetRooms.isEmpty()) {
-			final List<Rectangle> rooms = RawMap.findRooms(rawMap);
-			final int nbr = rooms.size();
-			final ZOIComputer zoi = new ZOIComputer(this, null);
-			for (Integer i : redCarpetRooms) {
-				if (i < nbr)
-					putRedCarpet(zoi, detail, rooms.get(i));
-				else
-					Global.errLog(SquidTags.GENERATION, "Cannot find room #" + i + " again");
-			}
 		}
 
 		if (redCarpetZones != null) {
@@ -784,13 +765,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			/* Bad */
 			return;
 
-		rawMap[x][y] = RawMapSymbol.FLOOR.getSym();
-		{
-			final ILevelColors<T> levelColors = colorCenter.getLevelColors();
-			if (levelColors != null)
-				backgroundColors[x][y] = detail.getRandomElement(levelColors.getFloorBG());
-		}
-		/* else should not happen */
 		switch (what) {
 		case DOOR:
 			return;
@@ -809,7 +783,14 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				case VANILLA:
 					break;
 				}
-				floors.add(Coord.get(x, y));
+				final boolean onEdge = grid.isOnEdge(x, y);
+				rawMap[x][y] = (onEdge ? RawMapSymbol.WALL : RawMapSymbol.FLOOR).getSym();
+				if (!onEdge) {
+					final ILevelColors<T> levelColors = colorCenter.getLevelColors();
+					if (levelColors != null)
+						backgroundColors[x][y] = detail.getRandomElement(levelColors.getFloorBG());
+					floors.add(Coord.get(x, y));
+				}
 				return;
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);

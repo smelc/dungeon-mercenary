@@ -383,6 +383,9 @@ public final class Grid extends SkeletalGrid {
 	}
 
 	/**
+	 * Don't call this method directly, call
+	 * {@link Level#destroy(RNG, DestroyKind, int, int)} instead.
+	 * 
 	 * @return Whether it was done. It must be true, otherwise you're screwing
 	 *         up.
 	 */
@@ -421,8 +424,7 @@ public final class Grid extends SkeletalGrid {
 				return false;
 			case WALL:
 				/* Create a fresh cell */
-				final boolean onEdge = x == getWidth() - 1 || y == getHeight() - 1;
-				set(x, y, onEdge ? new VanillaWall(0) : new IMapCell.Floor(FloorTerrain.GRAVAS));
+				set(x, y, isOnEdge(x, y) ? new VanillaWall(0) : new IMapCell.Floor(FloorTerrain.GRAVAS));
 				return true;
 			}
 			throw Utils.newUnmatchedMapCellKind(now);
@@ -516,6 +518,10 @@ public final class Grid extends SkeletalGrid {
 
 	public boolean isInGrid(Coord c) {
 		return isInGrid(c.x, c.y);
+	}
+
+	public boolean isOnEdge(int x, int y) {
+		return x == 0 || x == getWidth() - 1 || y == 0 || y == getHeight() - 1;
 	}
 
 	public IMapCell getCellAt(Coord c) {
