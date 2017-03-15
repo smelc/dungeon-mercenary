@@ -1,10 +1,16 @@
 package com.hgames.core.dm.level;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Iterator;
+import java.util.List;
+import java.util.Queue;
+import java.util.Set;
 
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
@@ -14,6 +20,8 @@ import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.gridelement.IMapCell.Wall;
 import com.hgames.core.dm.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
+import com.hgames.core.dm.gridelement.wall.Altar;
+import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.gridelement.wall.Bookshelf;
 import com.hgames.core.dm.gridelement.wall.Chest;
 import com.hgames.core.dm.gridelement.wall.Forge;
@@ -23,6 +31,7 @@ import com.hgames.core.dm.gridelement.wall.Stair;
 import com.hgames.core.dm.gridelement.wall.Stair.StairKind;
 import com.hgames.core.dm.item.IItemGenerator;
 import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.level.MapGenerator.RawMap;
 import com.hgames.lib.collection.iterable.Iterables;
 import com.hgames.rhogue.generation.ForwardingBoundedIterator;
 import com.hgames.rhogue.generation.RandomStartMapIterator;
@@ -32,6 +41,7 @@ import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.iterator.SquidIterator;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
+import squidpony.squidgrid.mapping.Rectangle;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
@@ -355,6 +365,87 @@ public class LightLevelPlacement {
 		return false;
 	}
 
+	/** Don't go crazy on this method. */
+	public List<Coord> getAltarsPlacementIterable(AltarAffectedPerlinCells.PatternKind pk, int bound) {
+		final Queue<Coord> mandatoryPath = level.getPathBetweenWalls(level.start.x, level.start.y,
+				level.exit.x, level.exit.y);
+		if (mandatoryPath == null) {
+			Global.errLog(Tags.GAME, "Path between stairs cannot be found");
+			assert false;
+			return Collections.emptyList();
+		}
+		final Set<Coord> mPathSet = Utils.toHashSet(mandatoryPath);
+		final RawMap gmap = new RawMap(level.rawMap, mPathSet);
+
+		List<Coord> result = null;
+
+		int i = 0;
+
+		for (Rectangle room : gmap.getRectangleRooms()) {
+			if (bound <= i)
+				break;
+			i++;
+
+			final Coord center = Rectangle.Utils.center(room);
+			if (isValidAltarCenter(gmap, pk, center)) {
+				if (result == null)
+					result = new ArrayList<Coord>();
+				result.add(center);
+			}
+		}
+
+		return result == null ? Collections.<Coord> emptyList() : result;
+	}
+
+	protected boolean isValidAltarCenter(RawMap gmap, AltarAffectedPerlinCells.PatternKind pk, Coord center) {
+		if (!level.grid.isInGrid(center)) {
+			assert false;
+			return false;
+		}
+
+		if (gmap.pathBetweenStairs.contains(center))
+			return false;
+
+		return placeAltar(center, pk, /* doesn't matter */ AltarKind.CHAOS,
+				/* doesn't matter */ false, true);
+	}
+
+	public boolean placeAltar(Coord center, AltarAffectedPerlinCells.PatternKind pk, AltarKind ak,
+			boolean active, boolean dry) {
+		if (!isValidAltarCenterOrNeighbor(center, true))
+			return false;
+		for (Direction out : Direction.OUTWARDS) {
+			final Coord neighbor = center.translate(out);
+			if (!isValidAltarCenterOrNeighbor(neighbor, false))
+				return false;
+		}
+
+		final Altar altar = new Altar(ak, active);
+		final AltarAffectedPerlinCells aapc = new AltarAffectedPerlinCells(pk, center, altar);
+		for (AltarAffectedPerlinCells hereAlready : level.altarAffectedPerlinCells) {
+			final Set<Coord> cellsAffectedAlready = hereAlready.getAffectedCells();
+			for (Coord candidate : aapc.getAffectedCells())
+				if (cellsAffectedAlready.contains(candidate))
+					/*
+					 * Let's try another pattern. This cell is for another altar
+					 * already.
+					 */
+					return false;
+		}
+		/* We're good to go */
+		if (!dry) {
+			final int x = center.x;
+			final int y = center.y;
+			level.floors.remove(center);
+			level.rawMap[x][y] = RawMapSymbol.WALL.getSym();
+			level.grid.set(x, y, altar);
+			Global.logIfDebug(SquidTags.GENERATION, "Placed altar: " + aapc, false);
+			level.altarAffectedPerlinCells.add(aapc);
+			level.perlinAffectedCells.addAll(aapc.getAffectedCells());
+		}
+		return true;
+	}
+
 	public Iterable<Coord> getBookshelfPlacementIterable(final int bound) {
 		return getRandomStartMapIterator(bound);
 	}
@@ -523,7 +614,7 @@ public class LightLevelPlacement {
 			return false;
 
 		final Coord other = upOrDown ? level.exit : level.start;
-		if (!level.hasPathBetweenWalls(x, y, other.x, other.y))
+		if (level.getPathBetweenWalls(x, y, other.x, other.y) == null)
 			return false;
 
 		if (!dry) {
@@ -641,6 +732,43 @@ public class LightLevelPlacement {
 			return true;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	private boolean isValidAltarCenterOrNeighbor(Coord c, boolean centerOrNeighbor) {
+		if (!DungeonUtility.inLevel(level.rawMap, c))
+			return false;
+		final IMapCell mc = level.grid.map[c.x][c.y];
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (floor.hasAnyAttribute())
+				return false;
+			final FloorTerrain lop = floor.getLiquidOrPlant();
+			if (lop != null) {
+				if (centerOrNeighbor)
+					return false;
+				else {
+					switch (lop.kind) {
+					case BENCH:
+					case CHASM_NEIGHBOR:
+					case DEEP_WATER:
+					case LAVA:
+					case MUD:
+					case SHALLOW_WATER:
+					case TOMB:
+						return false;
+					case GRASS:
+					case HIGH_GRASS:
+					case GRAVAS:
+						break;
+					}
+				}
+			}
+		}
+		return true;
 	}
 
 	private boolean isAcceptableForgeNeighbor(FloorTerrain lop) {

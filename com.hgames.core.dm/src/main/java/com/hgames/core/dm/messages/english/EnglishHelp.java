@@ -194,7 +194,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 			new ConstantSymPresenter<T, AltarKind, Altar>(hcc, AltarKind.values(), Constants.ALTAR) {
 				@Override
 				protected Altar ofKind(AltarKind kind) {
-					return new Altar(kind);
+					return new Altar(kind, true);
 				}
 			}.doIt(result);
 			result.addText(" represent altars.");

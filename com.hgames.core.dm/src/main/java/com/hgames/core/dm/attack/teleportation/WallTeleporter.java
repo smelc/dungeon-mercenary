@@ -8,12 +8,14 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Bookshelf;
 import com.hgames.core.dm.gridelement.wall.Chest;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Level.DestroyKind;
 import com.hgames.core.dm.level.LightLevelPlacement;
+import com.hgames.core.dm.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.core.dm.messages.IMessages;
 
 import squidpony.SquidTags;
@@ -45,7 +47,7 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 		final LightLevelPlacement llp = new LightLevelPlacement(game, level);
 		switch (atSrc.getWallKind()) {
 		case ALTAR:
-			break;
+			return llp.getAltarsPlacementIterable(PatternKind.SQUARE, 16);
 		case BOOKSHELF:
 			return llp.getBookshelfPlacementIterable(128);
 		case CHEST:
@@ -76,8 +78,14 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 	protected boolean solve(IMapCell __, IMapCell.Wall src, Coord srcCoord, Coord destCoord, IMapCell dest) {
 		final LightLevelPlacement placement = new LightLevelPlacement(game, level);
 		switch (src.getWallKind()) {
-		case ALTAR:
-			break;
+		case ALTAR: {
+			final Altar a = (Altar) src;
+			final boolean placed = placement.placeAltar(destCoord, PatternKind.SQUARE, a.ak, a.isActive(),
+					false);
+			if (placed)
+				destroyWall(srcCoord);
+			return placed;
+		}
 		case BOOKSHELF: {
 			final Bookshelf bs = (Bookshelf) src;
 			final boolean placed = placement.placeBookshelf(destCoord.x, destCoord.y, bs.getItem(), false);

@@ -22,7 +22,6 @@ import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain.Kind;
-import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.gridelement.wall.Bookshelf;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
@@ -103,8 +102,6 @@ public class LevelPlacement extends LightLevelPlacement {
 		// final PatternKind[] shuffle = new PatternKind[pks.length];
 		final PatternKind pk = PatternKind.SQUARE;
 
-		final IMapCell[][] sges = level.grid.map;
-
 		for (Map.Entry<AltarKind, Integer> entry : map.entrySet()) {
 			Integer nb = entry.getValue();
 			if (nb == null || nb == 0)
@@ -114,15 +111,9 @@ public class LevelPlacement extends LightLevelPlacement {
 				for (Rectangle room : availables) {
 					final Coord center = Rectangle.Utils.center(room);
 
-					if (!DungeonUtility.inLevel(sges, center)) {
-						assert false;
-						continue;
-					}
-
-					if (gmap.pathBetweenStairs.contains(center))
-						continue;
-
-					if (placeAltar(center, pk, ak)) {
+					if (isValidAltarCenter(gmap, pk, center)) {
+						final boolean placed = placeAltar(center, pk, ak, true, false);
+						assert placed;
 						/* does 'availables'.remove(room): */
 						gmap.removeRectangleRoom(room);
 						nb -= 1;
@@ -145,68 +136,12 @@ public class LevelPlacement extends LightLevelPlacement {
 		for (Map.Entry<Coord, AltarKind> entry : altars.entrySet()) {
 			final Coord c = entry.getKey();
 			final AltarKind ak = entry.getValue();
-			final boolean placed = placeAltar(entry.getKey(), PatternKind.SQUARE, entry.getValue());
+			final boolean placed = placeAltar(entry.getKey(), PatternKind.SQUARE, entry.getValue(), true,
+					false);
 			if (!placed)
 				Global.infoLog(Tags.CUSTOM_MAP,
 						"Cannot place " + ak + " altar in custom map at " + c.x + "," + c.y);
 		}
-	}
-
-	private boolean placeAltar(Coord center, PatternKind pk, AltarKind ak) {
-		assert DungeonUtility.inLevel(level.rawMap, center);
-		switch (RawMapSymbol.ofSym(level.rawMap[center.x][center.y])) {
-		case CHASM:
-		case DOOR:
-		case GRASS:
-		case HIGH_GRASS:
-		case SHALLOW_WATER:
-		case STAIR_DOWN:
-		case STAIR_UP:
-		case WALL:
-		case DEEP_WATER:
-			return false;
-		case FLOOR:
-			break;
-		}
-		final IMapCell mc = level.grid.map[center.x][center.y];
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case WALL:
-			return false;
-		case FLOOR:
-			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			if (floor.hasAnyAttribute())
-				return false;
-			break;
-		}
-		if (!AltarAffectedPerlinCells.validForAltar(level.rawMap[center.x][center.y]))
-			return false;
-
-		final Altar altar = new Altar(ak);
-		final AltarAffectedPerlinCells aapc = new AltarAffectedPerlinCells(pk, center, altar);
-		if (!aapc.affectedsAreValidIn(level.rawMap))
-			/* Let's try another pattern */
-			return false;
-		for (AltarAffectedPerlinCells hereAlready : level.altarAffectedPerlinCells) {
-			final Set<Coord> cellsAffectedAlready = hereAlready.getAffectedCells();
-			for (Coord candidate : aapc.getAffectedCells())
-				if (cellsAffectedAlready.contains(candidate))
-					/*
-					 * Let's try another pattern. This cell is for another altar
-					 * already.
-					 */
-					return false;
-		}
-		/* We're good to go */
-		final int x = center.x;
-		final int y = center.y;
-		level.floors.remove(center);
-		level.rawMap[x][y] = RawMapSymbol.WALL.getSym();
-		level.grid.set(x, y, altar);
-		Global.logIfDebug(SquidTags.GENERATION, "Placed altar: " + aapc, false);
-		level.altarAffectedPerlinCells.add(aapc);
-		level.perlinAffectedCells.addAll(aapc.getAffectedCells());
-		return true;
 	}
 
 	/** This method mutes {@link Level#floors} */

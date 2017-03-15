@@ -24,13 +24,8 @@ public final class Altar extends IMapCell.Wall {
 
 	private static final long serialVersionUID = 2061821055473517309L;
 
-	/**
-	 * An active altar.
-	 * 
-	 * @param ak
-	 */
-	public Altar(AltarKind ak) {
-		this.active = true;
+	public Altar(AltarKind ak, boolean active) {
+		this.active = active;
 		this.ak = ak;
 	}
 

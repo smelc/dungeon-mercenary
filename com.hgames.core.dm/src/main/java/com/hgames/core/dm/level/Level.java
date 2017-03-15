@@ -9,6 +9,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Queue;
 import java.util.Set;
 
 import com.hgames.core.dm.Global;
@@ -181,7 +182,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	protected transient Set<Coord> firePerlinAffectedCells = new HashSet<Coord>(4);
 
 	/** Filled in {@code placeAltars} */
-	protected final List<AltarAffectedPerlinCells> altarAffectedPerlinCells = new ArrayList<>(2);
+	final List<AltarAffectedPerlinCells> altarAffectedPerlinCells = new ArrayList<>(2);
 
 	/**
 	 * Filled in positions where {@link #waterPerlinAffectedCells} and
@@ -778,6 +779,22 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			case WALL:
 				final IMapCell.Wall wall = (IMapCell.Wall) mc;
 				switch (wall.getWallKind()) {
+				case ALTAR:
+					if (altarAffectedPerlinCells != null) {
+						final Iterator<AltarAffectedPerlinCells> it = altarAffectedPerlinCells.iterator();
+						Coord target = Coord.get(x, y);
+						while (it.hasNext()) {
+							if (it.next().center.equals(target)) {
+								if (Global.DEBUG)
+									Global.infoLog(SquidTags.GENERATION, "Removed altar at " + target);
+								it.remove();
+								break;
+							}
+						}
+					}
+					break;
+				case BOOKSHELF:
+				case CHEST:
 				case STAIR:
 				case FORGE:
 				case VANILLA:
@@ -1093,19 +1110,19 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/**
-	 * @return true if there's a path between (xstart, ystart) and (xend, yend),
-	 *         that can be walls. This method handles that these cells aren't
+	 * @return The path between (xstart, ystart) and (xend, yend), that can be
+	 *         walls; if any. This method handles that these cells aren't
 	 *         walkable.
 	 */
-	public boolean hasPathBetweenWalls(int xstart, int ystart, int xend, int yend) {
+	public /* @Nullable */ Queue<Coord> getPathBetweenWalls(int xstart, int ystart, int xend, int yend) {
 		final Coord altStart = grid.findClosestWalkableToGoTo(Coord.get(xstart, ystart), false);
 		if (altStart == null)
-			return false;
+			return null;
 		final Coord altDest = grid.findClosestWalkableToGoTo(Coord.get(xend, yend), false);
 		if (altDest == null)
-			return false;
+			return null;
 		final AStarSearch astar = getAStarSearch(MKind.PLAYER);
-		return astar.path(altStart, altDest) != null;
+		return astar.path(altStart, altDest);
 	}
 
 	/**
