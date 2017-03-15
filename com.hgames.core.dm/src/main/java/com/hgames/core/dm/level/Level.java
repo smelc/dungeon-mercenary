@@ -227,6 +227,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 *            A depth greater than {@link #STARTING_DEPTH}.
 	 * @throws UnbuildableLevel
 	 */
+	@SuppressWarnings("deprecation")
 	public Level(LevelInput<T> levelInput, LevelGenerator lg, RNG stable, RNG detail, int depth)
 			throws UnbuildableLevel {
 		this.colorCenter = levelInput.icf;
@@ -795,6 +796,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					break;
 				case BOOKSHELF:
 				case CHEST:
+				case ITEM_ON_RACK:
 				case STAIR:
 				case FORGE:
 				case VANILLA:

@@ -79,6 +79,7 @@ public class LightLevelPlacement {
 	/**
 	 * This method can remove torches.
 	 */
+	@Deprecated
 	boolean placeStartingRack(LevelGenerator lg, RNG stable, IItemGenerator iig) {
 		if (level.start == null)
 			/* Cannot place rack */
@@ -117,6 +118,7 @@ public class LightLevelPlacement {
 		return false;
 	}
 
+	@Deprecated
 	private boolean placeStartingRack0(Iterator<Coord> it, IItemGenerator iig, EnumSet<RawMapSymbol> rmss,
 			int rackSize, boolean tryRight) {
 		if (rackSize == 0)
@@ -162,9 +164,9 @@ public class LightLevelPlacement {
 		}
 
 		return false;
-
 	}
 
+	@Deprecated
 	private boolean placeStartingRack1(Coord c, boolean dry, EnumSet<RawMapSymbol> adjacentMustTo,
 			IItemGenerator iig) {
 		if (!level.grid.isInGrid(c))
@@ -397,19 +399,6 @@ public class LightLevelPlacement {
 		return result == null ? Collections.<Coord> emptyList() : result;
 	}
 
-	protected boolean isValidAltarCenter(RawMap gmap, AltarAffectedPerlinCells.PatternKind pk, Coord center) {
-		if (!level.grid.isInGrid(center)) {
-			assert false;
-			return false;
-		}
-
-		if (gmap.pathBetweenStairs.contains(center))
-			return false;
-
-		return placeAltar(center, pk, /* doesn't matter */ AltarKind.CHAOS,
-				/* doesn't matter */ false, true);
-	}
-
 	public boolean placeAltar(Coord center, AltarAffectedPerlinCells.PatternKind pk, AltarKind ak,
 			boolean active, boolean dry) {
 		if (!isValidAltarCenterOrNeighbor(center, true))
@@ -557,40 +546,6 @@ public class LightLevelPlacement {
 		return placeChest0(walkable.x, walkable.y, item, dry);
 	}
 
-	protected boolean placeChest0(int x, int y, /* @Nullable */ Item item, boolean dry) {
-		{
-			final IMapCell mc = level.grid.map[x][y];
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-				return false;
-			case FLOOR:
-				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				if (floor.hasAnyAttribute() || floor.getWalker() != null)
-					return false;
-				break;
-			case WALL:
-				final IMapCell.Wall wall = (IMapCell.Wall) mc;
-				if (wall.getWallKind() != IMapCell.Wall.WallKind.VANILLA)
-					return false;
-				break;
-			}
-		}
-
-		if (!dry) {
-			/* Can do nothing when it's a custom map. It's OK. */
-			level.floors.remove(Coord.get(x, y));
-			level.rawMap[x][y] = level.grid.config.getWall();
-
-			final IMapCell.Wall novel = new Chest(x, y, item);
-			level.grid.set(x, y, novel);
-			Global.logIfDebug(SquidTags.GENERATION,
-					"Placed a chest at " + x + "," + y + " containing " + (item == null ? "nothing" : item),
-					false);
-		}
-
-		return true;
-	}
-
 	public Iterable<Coord> getStairPlacementIterable(boolean upOrDown, int bound) {
 		return getRandomStartMapIterator(bound);
 	}
@@ -708,6 +663,66 @@ public class LightLevelPlacement {
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
 
+	public Iterable<Coord> getItemOnRackPlacementIterable(final int bound) {
+		return getRandomStartMapIterator(bound);
+	}
+
+	public boolean placeItemOnRack(int x, int y, /* @Nullable */ Item item, boolean center, boolean dry) {
+		final Coord c = Coord.get(x, y);
+		if (!isValidItemOnRack(c))
+			return false;
+		if (center) {
+			final Boolean verticalOrHorizontal;
+			if (isValidItemOnRack(c.translate(Direction.UP))
+					&& isValidItemOnRack(c.translate(Direction.DOWN)))
+				verticalOrHorizontal = true;
+			else if (isValidItemOnRack(c.translate(Direction.RIGHT))
+					&& isValidItemOnRack(c.translate(Direction.LEFT)))
+				verticalOrHorizontal = false;
+			else
+				verticalOrHorizontal = null;
+			if (verticalOrHorizontal == null)
+				return false;
+		}
+		if (!dry) {
+			final ItemOnRack itemOnRack = new ItemOnRack(x, y, item);
+			if (Global.DEBUG)
+				Global.infoLog(SquidTags.GENERATION, "Placing a rack at " + x + "," + y);
+			level.grid.set(x, y, itemOnRack);
+		}
+		return true;
+	}
+
+	protected boolean isValidItemOnRack(Coord c) {
+		final IMapCell mc = level.grid.getCellAt(c);
+		if (mc == null)
+			return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			return false;
+		case WALL:
+			final IMapCell.Wall wall = (IMapCell.Wall) mc;
+			if (wall.getWallKind() != WallKind.VANILLA)
+				return false;
+			return isCardinallyAccessibleAndObstaclesFree(c.x, c.y);
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	protected boolean isValidAltarCenter(RawMap gmap, AltarAffectedPerlinCells.PatternKind pk, Coord center) {
+		if (!level.grid.isInGrid(center)) {
+			assert false;
+			return false;
+		}
+
+		if (gmap.pathBetweenStairs.contains(center))
+			return false;
+
+		return placeAltar(center, pk, /* doesn't matter */ AltarKind.CHAOS,
+				/* doesn't matter */ false, true);
+	}
+
 	protected boolean placeBookshelfAt(Coord c, /* @Nullable */ Item item, boolean dry) {
 		return placeBookshelfAt(c.x, c.y, item, dry);
 	}
@@ -732,6 +747,40 @@ public class LightLevelPlacement {
 			return true;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	protected boolean placeChest0(int x, int y, /* @Nullable */ Item item, boolean dry) {
+		{
+			final IMapCell mc = level.grid.map[x][y];
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+				return false;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				if (floor.hasAnyAttribute() || floor.getWalker() != null)
+					return false;
+				break;
+			case WALL:
+				final IMapCell.Wall wall = (IMapCell.Wall) mc;
+				if (wall.getWallKind() != IMapCell.Wall.WallKind.VANILLA)
+					return false;
+				break;
+			}
+		}
+
+		if (!dry) {
+			/* Can do nothing when it's a custom map. It's OK. */
+			level.floors.remove(Coord.get(x, y));
+			level.rawMap[x][y] = level.grid.config.getWall();
+
+			final IMapCell.Wall novel = new Chest(x, y, item);
+			level.grid.set(x, y, novel);
+			Global.logIfDebug(SquidTags.GENERATION,
+					"Placed a chest at " + x + "," + y + " containing " + (item == null ? "nothing" : item),
+					false);
+		}
+
+		return true;
 	}
 
 	private boolean isValidAltarCenterOrNeighbor(Coord c, boolean centerOrNeighbor) {

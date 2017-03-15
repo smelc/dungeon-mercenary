@@ -12,6 +12,7 @@ import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Bookshelf;
 import com.hgames.core.dm.gridelement.wall.Chest;
 import com.hgames.core.dm.gridelement.wall.Forge;
+import com.hgames.core.dm.gridelement.wall.ItemOnRack;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Level.DestroyKind;
 import com.hgames.core.dm.level.LightLevelPlacement;
@@ -55,7 +56,7 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 		case FORGE:
 			return llp.getForgePlacementIterable(128);
 		case ITEM_ON_RACK:
-			break;
+			return llp.getItemOnRackPlacementIterable(128);
 		case STAIR:
 			final Boolean upOrDown = level.isStartOrExit(srcCoord);
 			if (upOrDown == null) {
@@ -108,8 +109,14 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 				destroyWall(srcCoord);
 			return placed;
 		}
-		case ITEM_ON_RACK:
-			break;
+		case ITEM_ON_RACK: {
+			final ItemOnRack itemOnRack = (ItemOnRack) src;
+			final boolean placed = placement.placeItemOnRack(destCoord.x, destCoord.y, itemOnRack.getItem(),
+					false, false);
+			if (placed)
+				destroyWall(srcCoord);
+			return placed;
+		}
 		case STAIR: {
 			final boolean upOrDown = level.isStartOrExit(srcCoord);
 			final boolean works = placement.placeStair(destCoord.x, destCoord.y, upOrDown, true);
