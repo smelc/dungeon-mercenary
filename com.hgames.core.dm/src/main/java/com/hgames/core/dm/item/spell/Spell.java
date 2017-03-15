@@ -24,7 +24,10 @@ import com.hgames.lib.color.ImmutableIColor;
  */
 public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Serializable {
 
-	public SpellKind getSpellKind();
+	/**
+	 * @return The spell's kind or null for a blank spell.
+	 */
+	public /*@Nullable*/ SpellKind getSpellKind();
 
 	/** @return The level showed to the user */
 	public int getDisplayedLevel();

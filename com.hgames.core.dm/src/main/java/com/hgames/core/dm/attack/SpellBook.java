@@ -118,8 +118,10 @@ public class SpellBook implements Serializable {
 	 */
 	public SpellBook addSpell(Spell s) {
 		final SpellKind sk = s.getSpellKind();
-		if (!spells.containsKey(sk))
-			spells.put(s.getSpellKind(), s);
+		if (sk != null) {
+			if (!spells.containsKey(sk))
+				spells.put(s.getSpellKind(), s);
+		}
 		return this;
 	}
 

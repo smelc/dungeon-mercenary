@@ -57,6 +57,9 @@ public final class MonsterSpellTargetChooser {
 		this.attacker = attacker;
 		this.target = attacked;
 		this.spell = spell;
+		if (spell.isBlank())
+			Global.errLog(Tags.GAME,
+					"Building an instance of " + getClass().getSimpleName() + " for a blank spell");
 	}
 
 	public void clear() {
@@ -84,6 +87,9 @@ public final class MonsterSpellTargetChooser {
 		if (!checkAttackerIsntPlayer())
 			/* Fallback */
 			return target == null ? null : target.toCoord();
+		if (spell.isBlank())
+			/* Defense */
+			return null;
 
 		final Level<?> l = attacker.getLevel();
 		if (l == null)
@@ -177,6 +183,9 @@ public final class MonsterSpellTargetChooser {
 		if (!checkAttackerIsntPlayer())
 			/* Fallback */
 			return target == null ? null : target.toCoord();
+		if (spell.isBlank())
+			/* Defense */
+			return null;
 
 		final Team atteam = attacker.getTeam();
 
@@ -228,6 +237,10 @@ public final class MonsterSpellTargetChooser {
 	 */
 	private int priorityAsTargetForOffensiveSpell(IAnimate candidate) {
 		final SpellKind kind = spell.getSpellKind();
+		if (kind == null) {
+			assert false;
+			return -1;
+		}
 		final Coord ac = attacker.toCoord();
 		final Coord cc = candidate.toCoord();
 		if (spell.getCastDistance(attacker) < (int) Math.ceil(ac.distance(cc)))

@@ -9,6 +9,7 @@ import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.wall.Bookshelf;
+import com.hgames.core.dm.gridelement.wall.Chest;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Level.DestroyKind;
@@ -48,7 +49,7 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 		case BOOKSHELF:
 			return llp.getBookshelfPlacementIterable(128);
 		case CHEST:
-			break;
+			return llp.getChestPlacementIterable(512);
 		case FORGE:
 			return llp.getForgePlacementIterable(128);
 		case ITEM_ON_RACK:
@@ -84,8 +85,13 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 				destroyWall(srcCoord);
 			return placed;
 		}
-		case CHEST:
-			break;
+		case CHEST: {
+			final Chest chest = (Chest) src;
+			final boolean placed = placement.placeChest(destCoord, chest.getItem(), false);
+			if (placed)
+				destroyWall(srcCoord);
+			return placed;
+		}
 		case FORGE: {
 			final Forge forge = (Forge) src;
 			final boolean placed = placement.placeForge(forge.getForgeKind(), forge.getMeltingCharges(),

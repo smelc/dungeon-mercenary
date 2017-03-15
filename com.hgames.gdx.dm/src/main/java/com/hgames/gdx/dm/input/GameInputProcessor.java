@@ -383,7 +383,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (pip == null)
 			return false;
 		final Spell spell = pip.getSpellBoundBy(nb);
-		if (spell == null)
+		if (spell == null || spell.isBlank())
 			return false;
 		if (!spell.isReady()) {
 			final MessageService ms = game.getMessageService();

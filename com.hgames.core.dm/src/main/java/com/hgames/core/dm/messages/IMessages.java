@@ -146,7 +146,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youCannotDiveIntoTheDepthsItWouldKillYou();
 
-	public IColoredString<IColor> youCannotCastThisSpellYet(SpellKind sk, int cooldown);
+	public IColoredString<IColor> youCannotCastThisSpellYet(/* @Nullable */ SpellKind sk, int cooldown);
 
 	public String transmute();
 

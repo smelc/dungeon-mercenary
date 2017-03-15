@@ -1,5 +1,6 @@
 package com.hgames.gdx.dm.panel.itempanel;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -16,6 +17,7 @@ import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.BeamSpellKind;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.technique.IAOE;
 import com.hgames.core.dm.technique.IAOE.CoordNDouble;
@@ -69,7 +71,9 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 
 	@Override
 	public final boolean throwOrBeamIsOnlyStoppedByWalls() {
-		final BeamSpellKind bsk = item.getSpellKind().toBeamSpellKind();
+		final SpellKind sk = item.getSpellKind();
+		assert sk != null;
+		final BeamSpellKind bsk = sk == null ? null : sk.toBeamSpellKind();
 		/*
 		 * If not a beam spell, it is stopped by usual things (animates,
 		 * barrels)
@@ -84,6 +88,11 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 
 	@Override
 	public Set<Coord> getAffectedArea(Coord impactPoint) {
+		if (item.isBlank()) {
+			Global.errLog(Tags.GAME, "A blank spell should not be cast");
+			return Collections.emptySet();
+		}
+
 		switch (item.getSpellKind()) {
 		case DRAGON_BREATH: {
 			final IAOE.BreathAOE aoe = new IAOE.BreathAOE(ae.toCoord(), impactPoint);
@@ -116,6 +125,11 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 
 	@Override
 	public int getThrowDistance() {
+		if (item.isBlank()) {
+			Global.errLog(Tags.GAME, "A blank spell should not be cast");
+			return 0;
+		}
+
 		switch (item.getSpellKind()) {
 		case DRAGON_BREATH:
 			return item.getCastDistance(ae);

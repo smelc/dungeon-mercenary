@@ -19,6 +19,7 @@ import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
 import com.hgames.core.dm.item.shield.ShieldImpl;
+import com.hgames.core.dm.item.spell.SpellImpl;
 import com.hgames.core.dm.level.Level;
 
 import squidpony.SquidTags;
@@ -72,10 +73,15 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 				nbWeaponsSoFar++;
 			}
 		} else {
-			if (depth == Level.STARTING_DEPTH + 1 && !isRackPossible && nbWeaponsSoFar == 0) {
-				/* So that you have a chance to make it */
-				result.add(getWeapon(stable, EnumSet.of(ItemCategory.LIGHT)));
-				nbWeaponsSoFar++;
+			if (depth == Level.STARTING_DEPTH + 1) {
+				if (!isRackPossible && nbWeaponsSoFar == 0) {
+					/* So that you have a chance to make it */
+					result.add(getWeapon(stable, EnumSet.of(ItemCategory.LIGHT)));
+					nbWeaponsSoFar++;
+				}
+
+				/* There's always a blank spell at level 2 */
+				result.add(new SpellImpl(0, null, false));
 			}
 
 			if (stable.nextBoolean())

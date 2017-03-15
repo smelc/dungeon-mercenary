@@ -85,9 +85,11 @@ public class PrePlayerTurn<T> {
 				for (int i = 0; i < nbc; i++) {
 					final Spell spell = cooldowning.get(i);
 					assert spell != null;
-					if (spell.isReady())
+					if (spell.isReady()) {
+						assert !spell.isBlank();
 						game.getMessageService()
 								.write(global.messages.yourSpellIsReady(spell.getSpellKind()));
+					}
 				}
 			}
 			/* in doubt */

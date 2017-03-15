@@ -22,12 +22,12 @@ public class SpellItemPanel extends ItemWithRunicsPanel<Spell, SpellActionKind> 
 	protected void selectedButton0(SpellActionKind u) {
 		switch (u) {
 		case CAST:
-			if (item.isReady())
+			if (!item.isBlank() && item.isReady())
 				game.toggleThrowMode(new SpellCastingSolver<Color>(game, player, item, true));
 			else {
 				final int cooldown = item.getActualCooldown();
-				game.getMessageService().write(game.getGlobal().messages
-						.youCannotCastThisSpellYet(item.getSpellKind(), cooldown));
+				game.getMessageService().write(
+						game.getGlobal().messages.youCannotCastThisSpellYet(item.getSpellKind(), cooldown));
 				game.extras.turnThrowModeOFF();
 			}
 			return;
@@ -44,7 +44,7 @@ public class SpellItemPanel extends ItemWithRunicsPanel<Spell, SpellActionKind> 
 			return true;
 		switch (u) {
 		case CAST:
-			return !item.isReady();
+			return item.isBlank() || !item.isReady();
 		case DROP:
 			/* Because of super.isDisabled */
 			assert !item.isCursed();

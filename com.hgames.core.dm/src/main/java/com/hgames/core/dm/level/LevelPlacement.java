@@ -19,15 +19,12 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
-import com.hgames.core.dm.gridelement.IMapCell.Floor;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.core.dm.gridelement.IMapCell.Wall;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain.Kind;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.gridelement.wall.Bookshelf;
-import com.hgames.core.dm.gridelement.wall.Chest;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
 import com.hgames.core.dm.gridelement.wall.VanillaWall;
 import com.hgames.core.dm.group.IGroup;
@@ -217,7 +214,7 @@ public class LevelPlacement extends LightLevelPlacement {
 		final List<Coord> ochests = instructions == null ? null : instructions.getChests(true);
 		final List<Coord> cchests = instructions == null ? null : instructions.getChests(true);
 
-		final Iterator<Item> iit = items.iterator();
+		final ListIterator<Item> iit = items.listIterator();
 
 		if (ochests == null && cchests == null) {
 			/* Chests must be auto generated */
@@ -228,13 +225,19 @@ public class LevelPlacement extends LightLevelPlacement {
 					final Coord walkable = wit.next();
 					if (pathBetweenStairs.contains(walkable))
 						continue;
-					if (placeChest(walkable, iit)) {
+					final boolean send = iit.hasNext();
+					if (placeChest(walkable, send ? iit.next() : null, false)) {
+						if (send)
+							iit.remove();
 						/*
 						 * Placed. It shrinked level.floors, we must hereby
 						 * recreate the Iterator
 						 */
 						wit = stable.getRandomStartIterable(level.floors).iterator();
 						continue nextChest;
+					} else {
+						if (send)
+							iit.previous();
 					}
 				}
 			}
@@ -245,7 +248,7 @@ public class LevelPlacement extends LightLevelPlacement {
 	}
 
 	private void placeChests0(/* @Nullable */ List<Coord> coords, boolean openedOrCloseds,
-			Iterator<Item> items) {
+			ListIterator<Item> items) {
 		if (coords == null)
 			/* Nothing to do */
 			return;
@@ -259,147 +262,15 @@ public class LevelPlacement extends LightLevelPlacement {
 				Global.errLog(Tags.CUSTOM_MAP, "Seeing an oob chest: " + c);
 				continue;
 			}
-			placeChest0(c, items);
-		}
-	}
-
-	/**
-	 * This method makes {@link Level#floors} shrink when returning true.
-	 */
-	private boolean placeChest(Coord walkable, Iterator<Item> items) {
-		final IMapCell mc = level.grid.map[walkable.x][walkable.y];
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-			return false;
-		case FLOOR:
-			final Floor f = (Floor) mc;
-			if (f.hasAnyAttribute())
-				return false;
-			final FloorTerrain terrain = f.getLiquidOrPlant();
-			if (terrain != null) {
-				switch (terrain.kind) {
-				case BENCH:
-				case CHASM_NEIGHBOR:
-				case GRAVAS:
-				case LAVA:
-				case MUD:
-				case SHALLOW_WATER:
-				case TOMB:
-				case DEEP_WATER:
-					return false;
-				case HIGH_GRASS:
-				case GRASS:
-					break;
-				}
-			}
-			break;
-		case WALL:
-			return false;
-		}
-
-		int nbWalls = 0;
-		int nbEmpties = 0;
-
-		/* Chests are placed closed to walls */
-		/*
-		 * This double loop is a bit weird (how could I come up with that
-		 * seriously ?), but it works well. Do not change it carelessly.
-		 */
-		for (Direction d : Direction.CARDINALS) {
-			final Coord c = walkable.translate(d);
-			if (level.grid.isInGrid(c)
-					&& level.grid.map[c.x][c.y].getMapCellKind() == IMapCell.MapCellKind.WALL) {
-				for (Direction dir : Direction.values()) {
-					final Coord aroundChest = c.translate(dir);
-					if (!level.grid.isInGrid(aroundChest))
-						continue;
-					final IMapCell neighbor = level.grid.map[aroundChest.x][aroundChest.y];
-					switch (neighbor.getMapCellKind()) {
-					case CHASM:
-						/* Do not place chest next to those */
-						return false;
-					case FLOOR:
-						final Floor f = (Floor) neighbor;
-						if (f.hasAnyAttribute())
-							/* Do not place chest next to those */
-							return false;
-						final FloorTerrain terrain = f.getLiquidOrPlant();
-						if (terrain == null || terrain.kind == Kind.GRASS)
-							nbEmpties++;
-						continue;
-					case WALL:
-						final Wall w = (Wall) neighbor;
-						switch (w.getWallKind()) {
-						case ALTAR:
-						case BOOKSHELF:
-						case CHEST:
-						case FORGE:
-						case ITEM_ON_RACK:
-						case STAIR:
-						case TORCH:
-							/* Do not place chest next to those */
-							return false;
-						case VANILLA:
-							nbWalls++;
-							continue;
-						}
-						throw Utils.newUnmatchedISE(w.getWallKind());
-					}
-					assert false;
-				}
+			final boolean send = items.hasNext();
+			final boolean placed = placeChest0(c.x, c.y, send ? items.next() : null, false);
+			if (send) {
+				if (placed)
+					items.remove();
+				else
+					items.previous();
 			}
 		}
-
-		if (3 < nbWalls || nbEmpties <= 4) {
-			/* We might block some path */
-			return false;
-		}
-
-		/* Found a spot */
-		return placeChest0(walkable, items);
-	}
-
-	boolean placeChest0(Coord c, Iterator<Item> items) {
-		final int x = c.x;
-		final int y = c.y;
-
-		{
-			final IMapCell mc = level.grid.map[x][y];
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-				return false;
-			case FLOOR:
-				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				if (floor.hasAnyAttribute() || floor.getWalker() != null)
-					return false;
-				break;
-			case WALL:
-				final IMapCell.Wall wall = (IMapCell.Wall) mc;
-				if (wall.getWallKind() != IMapCell.Wall.WallKind.VANILLA)
-					return false;
-				break;
-			}
-		}
-
-		/* Can do nothing when it's a custom map. It's OK. */
-		level.floors.remove(c);
-		level.rawMap[x][y] = level.grid.config.getWall();
-		final/* @Nullable */Item item;
-		if (items.hasNext()) {
-			if (Level.WhatDepth.triggers(stable, level.depth)) {
-				item = items.next();
-				items.remove();
-			} else
-				item = null;
-		} else
-			item = null;
-
-		final IMapCell.Wall novel = new Chest(x, y, item);
-		level.grid.set(x, y, novel);
-		Global.logIfDebug(SquidTags.GENERATION,
-				"Placed a chest at " + x + "," + y + " containing " + (item == null ? "nothing" : item),
-				false);
-		return true;
 	}
 
 	void placeBarrels(LevelGenerator lg, RawMap gmap) {
@@ -1785,10 +1656,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		}
-
-		final List<Item> list = new ArrayList<>(1);
-		list.add(item);
-		return placeChest0(c, list.iterator());
+		return placeChest0(c.x, c.y, item, false);
 	}
 
 	/**

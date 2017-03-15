@@ -395,8 +395,8 @@ public final class MoveResolutioner<T> {
 			}
 			final Level<T> dest = game.depthToLevel.get(destDepth);
 			if (dest == null) {
-				Global.errLog(Tags.GAME,
-						"Unexpected state: monster " + element + " is trying to get to an uncreated level!");
+				Global.logIfDebug(Tags.GAME,
+						"monster " + element + " is trying to get to an uncreated level!", false);
 				return TryMoveResult.NOT_CONSUMED;
 			}
 			final List<Coord> alts = alternativePlacementCells(element, dest, where, radiusFallback, down);

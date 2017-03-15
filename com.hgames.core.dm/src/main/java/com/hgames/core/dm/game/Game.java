@@ -967,8 +967,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				if (walker != null && walker != player && !IAnimate.Util.isHidden(walker)) {
 					list.add(walker);
 					if (walker.getMonsterKind() == MKind.WHITE_GHOST && !current.extras.seenWhiteGhost) {
-						getMessageService().write(global.messages.theGhostWandersSilently(),
-								colorCenter.toIColor(colorCenter.getNeutral()));
+						getMessageService().write(global.messages.theGhostWandersSilently());
 						current.extras.seenWhiteGhost |= true;
 					}
 					continue;

@@ -146,7 +146,7 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 
 	@Override
 	public boolean isReady() {
-		return cooldown <= 0;
+		return !isBlank() && cooldown <= 0;
 	}
 
 	@Override

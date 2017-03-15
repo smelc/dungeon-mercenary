@@ -119,7 +119,7 @@ public class SkeletalButtonsMenu<T> {
 	public void addUnbindable(char c) {
 		if (this.unbindable == null)
 			this.unbindable = new HashSet<>();
-		this.unbindable.add(c);
+		this.unbindable.add(Character.toLowerCase(c));
 	}
 
 	/** This method contributes shortcuts */

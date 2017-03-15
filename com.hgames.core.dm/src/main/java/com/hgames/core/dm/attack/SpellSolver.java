@@ -156,6 +156,11 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		}
 
 		final SpellKind sk = spell.getSpellKind();
+		if (sk == null) {
+			assert false;
+			return false;
+		}
+
 		switch (sk) {
 		case DRAGON_BREATH:
 			return solveDragonBreath();
@@ -1025,14 +1030,14 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 					reappearition.run();
 				} else {
 					if (reappearitionVisibleFromPlayer) {
-						final IAnimation reappear = reappearitionVisibleFromPlayer ? IAnimation.Sequence
-								.createNineCircleGradient(level, IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION,
-										dest, icolor, white, false)
+						final IAnimation reappear = reappearitionVisibleFromPlayer
+								? IAnimation.Sequence.createNineCircleGradient(level,
+										IAnimation.Sequence.DEFAULT_NINE_CIRCLE_DURATION, dest, icolor, white,
+										false)
 								: new IAnimation.Nop(level, 0f);
-								reappear.setPost(reappearition);
-								game.getAnimationsPerformer().enqueueAnimation(reappear);
-					}
-					else  {
+						reappear.setPost(reappearition);
+						game.getAnimationsPerformer().enqueueAnimation(reappear);
+					} else {
 						game.locked = false; // Matches (A)
 						reappearition.run();
 					}

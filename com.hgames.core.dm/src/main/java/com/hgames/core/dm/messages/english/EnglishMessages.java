@@ -432,11 +432,15 @@ public class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public IColoredString<IColor> youCannotCastThisSpellYet(SpellKind sk, int cooldown) {
 		final IColoredString<IColor> result = IColoredString.Impl.create();
-		result.append("You cannot cannot this spell of ", null);
-		result.append(presentSpellKind(sk), sk.getIColor());
-		result.append(" yet. It will be available in ", null);
-		result.appendInt(cooldown, null);
-		result.append(" turn" + (cooldown != 1 ? "s" : "") + ".", null);
+		if (sk == null)
+			result.append("A blank spell cannot be cast.", null);
+		else {
+			result.append("You cannot cannot this spell of ", null);
+			result.append(presentSpellKind(sk), sk.getIColor());
+			result.append(" yet. It will be available in ", null);
+			result.appendInt(cooldown, null);
+			result.append(" turn" + (cooldown != 1 ? "s" : "") + ".", null);
+		}
 		return result;
 	}
 
@@ -2961,7 +2965,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public IColoredString<IColor> someSpellKind(SpellKind sk, int level, boolean colorSpell) {
+	public IColoredString<IColor> someSpellKind(/* @Nullable */ SpellKind sk, int level, boolean colorSpell) {
 		final IColoredString<IColor> buf = IColoredString.Impl.create();
 		final String kind = en_presentSpellKind(sk);
 		buf.append('A');
@@ -3099,8 +3103,10 @@ public class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(akind);
 	}
 
-	/* FIXME CH Remove me, use the public one instead */
-	String en_presentSpellKind(SpellKind wkind) {
+	String en_presentSpellKind(/* @Nullable */ SpellKind wkind) {
+		if (wkind == null)
+			return "blank";
+
 		switch (wkind) {
 		case BLOOD_LUST:
 			return "blood lust";
@@ -3445,8 +3451,9 @@ public class EnglishMessages extends MessagesSkeleton {
 			return presentRunicKind(((IRunic) item).getRunicKind()) + " runic";
 		case SHIELD:
 			return en_presentShieldKind(((Shield) item).getShieldKind());
-		case SPELL:
+		case SPELL: {
 			return en_presentSpellKind(((Spell) item).getSpellKind()) + " spell";
+		}
 		case WEAPON:
 			return en_presentWeaponKind(((Weapon) item).getWeaponKind());
 		case POTION:
