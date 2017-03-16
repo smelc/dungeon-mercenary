@@ -29,6 +29,7 @@ import com.hgames.core.dm.gridelement.wall.ForgeKind;
 import com.hgames.core.dm.gridelement.wall.ItemOnRack;
 import com.hgames.core.dm.gridelement.wall.Stair;
 import com.hgames.core.dm.gridelement.wall.Stair.StairKind;
+import com.hgames.core.dm.gridelement.wall.Torch;
 import com.hgames.core.dm.item.IItemGenerator;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.level.MapGenerator.RawMap;
@@ -693,6 +694,63 @@ public class LightLevelPlacement {
 		return true;
 	}
 
+	public Iterable<Coord> getTorchPlacementIterable(final int bound) {
+		return getRandomStartMapIterator(bound);
+	}
+
+	public boolean placeTorch(int x, int y, boolean isLit, boolean dry) {
+		final IMapCell mc = level.getMapCellAt(x, y);
+		if (mc == null)
+			return false;
+		if (!acceptTorch(mc))
+			return false;
+
+		/* Not all neighbors must be water, nor walls, nor waters */
+		for (Direction dir : Direction.CARDINALS) {
+			final IMapCell mc_ = level.getMapCellAt(x + dir.deltaX, y + dir.deltaY);
+			if (mc_ == null)
+				continue;
+			switch (mc_.getMapCellKind()) {
+			case WALL:
+			case CHASM:
+				continue;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) mc_;
+				final FloorTerrain lop = floor.getLiquidOrPlant();
+				if (lop == null) {
+					if (!dry)
+						placeTorch(x, y, isLit);
+					return true;
+				} else {
+					switch (lop.kind) {
+					case SHALLOW_WATER:
+					case DEEP_WATER:
+						continue;
+					case CHASM_NEIGHBOR:
+					case BENCH:
+					case GRASS:
+					case GRAVAS:
+					case HIGH_GRASS:
+					case LAVA:
+					case MUD:
+					case TOMB: {
+						if (!dry)
+							placeTorch(x, y, isLit);
+						return true;
+					}
+					}
+					throw Utils.newUnmatchedISE(lop.kind);
+				}
+			}
+			throw Utils.newUnmatchedMapCellKind(mc_);
+		}
+		return false;
+	}
+
+	protected void placeTorch(int x, int y, boolean isLit) {
+		level.grid.set(x, y, new Torch(isLit));
+	}
+
 	protected boolean isValidItemOnRack(Coord c) {
 		final IMapCell mc = level.grid.getCellAt(c);
 		if (mc == null)
@@ -887,6 +945,18 @@ public class LightLevelPlacement {
 		final int ystart = stable.nextInt(height);
 		return Iterables.ofIterator(new ForwardingBoundedIterator<Coord>(
 				new RandomStartMapIterator(xstart, ystart, width, height), bound));
+	}
+
+	public static boolean acceptTorch(IMapCell mc) {
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			return false;
+		case WALL:
+			final IMapCell.Wall w = (IMapCell.Wall) mc;
+			return w.getWallKind() == WallKind.VANILLA;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	/**

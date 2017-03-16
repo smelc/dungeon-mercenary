@@ -796,9 +796,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					break;
 				case BOOKSHELF:
 				case CHEST:
+				case FORGE:
 				case ITEM_ON_RACK:
 				case STAIR:
-				case FORGE:
+				case TORCH:
 				case VANILLA:
 					break;
 				}
@@ -1551,7 +1552,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				nbTorchs--;
 
 				final Coord cw = rng.getRandomElement(wallsEligibleForTorches);
-				if (LevelPlacement.acceptTorches(result[cw.x][cw.y]))
+				if (LevelPlacement.acceptTorch(result[cw.x][cw.y]))
 					result[cw.x][cw.y] = new Torch(true);
 			}
 
@@ -1564,7 +1565,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			final int nbTorchs = torches.size();
 			for (int i = 0; i < nbTorchs; i++) {
 				final Coord c = torches.get(i);
-				if (LevelPlacement.acceptTorches(result[c.x][c.y]))
+				if (LevelPlacement.acceptTorch(result[c.x][c.y]))
 					result[c.x][c.y] = new Torch(true);
 				else
 					Global.infoLog(Tags.CUSTOM_MAP, "Invalid torch position in text map. Skipping it.");

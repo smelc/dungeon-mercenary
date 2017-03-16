@@ -1794,30 +1794,6 @@ public class LevelPlacement extends LightLevelPlacement {
 		return true;
 	}
 
-	static boolean acceptTorches(IMapCell mc) {
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case FLOOR:
-			return false;
-		case WALL:
-			final IMapCell.Wall w = (IMapCell.Wall) mc;
-			switch (w.getWallKind()) {
-			case ALTAR:
-			case BOOKSHELF:
-			case CHEST:
-			case FORGE:
-			case STAIR:
-			case ITEM_ON_RACK:
-			case TORCH:
-				return false;
-			case VANILLA:
-				return true;
-			}
-			throw Utils.newUnmatchedISE(w.getWallKind());
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
-	}
-
 	private static final <T> void takeHalf(List<T> l, boolean firstHalf, List<T> buf) {
 		final int len = l.size();
 		final int hlen = len / 2;

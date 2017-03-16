@@ -13,10 +13,11 @@ import com.hgames.core.dm.gridelement.wall.Bookshelf;
 import com.hgames.core.dm.gridelement.wall.Chest;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ItemOnRack;
+import com.hgames.core.dm.gridelement.wall.Torch;
+import com.hgames.core.dm.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Level.DestroyKind;
 import com.hgames.core.dm.level.LightLevelPlacement;
-import com.hgames.core.dm.level.AltarAffectedPerlinCells.PatternKind;
 import com.hgames.core.dm.messages.IMessages;
 
 import squidpony.SquidTags;
@@ -68,7 +69,7 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 			}
 			return llp.getStairPlacementIterable(upOrDown, 256);
 		case TORCH:
-			break;
+			return llp.getTorchPlacementIterable(128);
 		case VANILLA:
 			break;
 		}
@@ -133,8 +134,13 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 			}
 			return works;
 		}
-		case TORCH:
-			break;
+		case TORCH: {
+			final Torch torch = (Torch) src;
+			final boolean placed = placement.placeTorch(destCoord.x, destCoord.y, torch.isLit(), false);
+			if (placed)
+				destroyWall(srcCoord);
+			return placed;
+		}
 		case VANILLA:
 			break;
 		}
