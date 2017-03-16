@@ -12,8 +12,11 @@ import java.util.Set;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
+import com.hgames.core.dm.grid.ILevelColors.Layer;
+import com.hgames.core.dm.grid.ILevelColors;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
@@ -30,6 +33,7 @@ import com.hgames.core.dm.gridelement.wall.ItemOnRack;
 import com.hgames.core.dm.gridelement.wall.Stair;
 import com.hgames.core.dm.gridelement.wall.Stair.StairKind;
 import com.hgames.core.dm.gridelement.wall.Torch;
+import com.hgames.core.dm.gridelement.wall.VanillaWall;
 import com.hgames.core.dm.item.IItemGenerator;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.level.MapGenerator.RawMap;
@@ -745,6 +749,63 @@ public class LightLevelPlacement {
 			throw Utils.newUnmatchedMapCellKind(mc_);
 		}
 		return false;
+	}
+
+	public Iterable<Coord> getVanillaWallPlacementIterable() {
+		return level.floors == null ? level.floors : getRandomStartMapIterator(128);
+	}
+
+	public boolean placeVanillaWall(Collection<Coord> mandatoryPath, /* @Nullable */ RNG detail, int x, int y,
+			boolean dry) {
+		final IMapCell mc = level.getMapCellAt(x, y);
+		if (mc == null)
+			return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (floor.hasAnyAttribute())
+				return false;
+			final FloorTerrain lop = floor.getLiquidOrPlant();
+			if (lop != null) {
+				switch (lop.kind) {
+				case DEEP_WATER:
+				case LAVA:
+				case SHALLOW_WATER:
+					return false;
+				case BENCH:
+				case CHASM_NEIGHBOR:
+				case GRASS:
+				case GRAVAS:
+				case HIGH_GRASS:
+				case MUD:
+				case TOMB:
+					break;
+				}
+			}
+			final Coord c = Coord.get(x, y);
+			if (mandatoryPath.contains(c))
+				return false;
+			if (!dry) {
+				if (level.floors != null)
+					level.floors.remove(c);
+				final HColorCenter<?> hcc = level.colorCenter;
+				final ILevelColors<?> ilc = hcc == null ? null : hcc.getLevelColors();
+				final int color;
+				if (ilc == null || detail == null)
+					color = 0;
+				else {
+					final List<?> walls = ilc.getWalls(Layer.FG);
+					color = walls == null ? 0 : detail.nextInt(walls.size());
+				}
+				level.rawMap[x][y] = RawMapSymbol.WALL.getSym();
+				level.grid.set(x, y, new VanillaWall(color));
+			}
+			return true;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	protected void placeTorch(int x, int y, boolean isLit) {

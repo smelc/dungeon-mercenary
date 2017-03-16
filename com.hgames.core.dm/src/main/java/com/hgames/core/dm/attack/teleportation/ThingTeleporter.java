@@ -44,7 +44,7 @@ abstract class ThingTeleporter<T> {
 		if (!level.grid.isInGrid(c))
 			return null;
 		final IMapCell from = level.grid.getCellAt(c);
-		final T t = extractFromTeleportationSource(from);
+		final T t = extractFromTeleportationSource(c, from);
 		if (t == null)
 			return null;
 		final Iterator<Coord> candidates = getCandidateDestinations(c, t).iterator();
@@ -68,11 +68,13 @@ abstract class ThingTeleporter<T> {
 	}
 
 	/**
-	 * @param from
-	 *            Data extract from from.
-	 * @return true if {@code from} is of type {@code U}
+	 * @param src
+	 *            Where {@code atSrc} is.
+	 * @param atSrc
+	 *            The source cell.
+	 * @return What to teleport if possible, null otherwise.
 	 */
-	protected abstract T extractFromTeleportationSource(IMapCell from);
+	protected abstract /* @Nullable */ T extractFromTeleportationSource(Coord src, IMapCell atSrc);
 
 	protected abstract boolean solve(IMapCell src, T atSrc, Coord srcCoord, Coord destCoord, IMapCell dest);
 
@@ -113,7 +115,7 @@ abstract class ThingTeleporter<T> {
 		}
 
 		@Override
-		protected final T extractFromTeleportationSource(IMapCell from) {
+		protected final T extractFromTeleportationSource(Coord __, IMapCell from) {
 			switch (from.getMapCellKind()) {
 			case CHASM:
 			case WALL:

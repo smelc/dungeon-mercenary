@@ -754,6 +754,11 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 * If you destroy a stair, it is YOUR responsibility to update
 	 * {@link #start} or {@link #exit}.
 	 * 
+	 * <p>
+	 * This method doesn't destroy a wall that is on the map's edge. It replaces
+	 * it with a vanilla wall.
+	 * </p>
+	 * 
 	 * @param detail
 	 * @param what
 	 * @param x

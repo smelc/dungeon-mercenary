@@ -1,6 +1,8 @@
 package com.hgames.core.dm.attack.teleportation;
 
 import java.util.Collections;
+import java.util.Queue;
+import java.util.Set;
 
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
@@ -8,6 +10,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttackSolver;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.Bookshelf;
 import com.hgames.core.dm.gridelement.wall.Chest;
@@ -33,15 +36,22 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 	}
 
 	@Override
-	protected IMapCell.Wall extractFromTeleportationSource(IMapCell from) {
-		switch (from.getMapCellKind()) {
+	protected IMapCell.Wall extractFromTeleportationSource(Coord src, IMapCell atSrc) {
+		switch (atSrc.getMapCellKind()) {
 		case CHASM:
 		case FLOOR:
 			return null;
 		case WALL:
-			return (IMapCell.Wall) from;
+			final IMapCell.Wall wall = (IMapCell.Wall) atSrc;
+			if (wall.getWallKind() != WallKind.VANILLA)
+				return wall;
+			/*
+			 * We don't allow to teleport vanilla walls on edges of the map. It
+			 * would allow to duplicate walls.
+			 */
+			return level.grid.isOnEdge(src.x, src.y) ? null : wall;
 		}
-		throw Utils.newUnmatchedMapCellKind(from);
+		throw Utils.newUnmatchedMapCellKind(atSrc);
 	}
 
 	@Override
@@ -71,10 +81,12 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 		case TORCH:
 			return llp.getTorchPlacementIterable(128);
 		case VANILLA:
-			break;
+			return llp.getVanillaWallPlacementIterable();
 		}
 		throw Utils.newUnmatchedISE(atSrc.getWallKind());
 	}
+
+	private Set<Coord> mandatoryPath = null;
 
 	@Override
 	protected boolean solve(IMapCell __, IMapCell.Wall src, Coord srcCoord, Coord destCoord, IMapCell dest) {
@@ -138,11 +150,31 @@ public class WallTeleporter extends ThingTeleporter<IMapCell.Wall> {
 			final Torch torch = (Torch) src;
 			final boolean placed = placement.placeTorch(destCoord.x, destCoord.y, torch.isLit(), false);
 			if (placed)
+				/*
+				 * As this call doesn't destroy the wall if on the map's edge,
+				 * we created a wall. But it's harmless, since the torch was
+				 * moved so you cannot create an infinite number of walls
+				 * easily.
+				 */
 				destroyWall(srcCoord);
 			return placed;
 		}
-		case VANILLA:
-			break;
+		case VANILLA: {
+			if (mandatoryPath == null) {
+				final Queue<Coord> path = level.getPathBetweenWalls(level.start.x, level.start.y,
+						level.exit.x, level.exit.y);
+				if (path == null) {
+					assert false;
+					return false;
+				}
+				mandatoryPath = Utils.toHashSet(path);
+			}
+			final boolean placed = placement.placeVanillaWall(mandatoryPath, game.getDetailRNG(), destCoord.x,
+					destCoord.y, false);
+			if (placed)
+				destroyWall(srcCoord);
+			return placed;
+		}
 		}
 		throw Utils.newUnmatchedMapCellKind(src);
 	}

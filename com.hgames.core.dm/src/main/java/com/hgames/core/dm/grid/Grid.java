@@ -384,7 +384,9 @@ public final class Grid extends SkeletalGrid {
 
 	/**
 	 * Don't call this method directly, call
-	 * {@link Level#destroy(RNG, DestroyKind, int, int)} instead.
+	 * {@link Level#destroy(RNG, DestroyKind, int, int)} instead. This method
+	 * doesn't destroy a wall that is on the map's edge. It replaces it with a
+	 * vanilla wall.
 	 * 
 	 * @return Whether it was done. It must be true, otherwise you're screwing
 	 *         up.
