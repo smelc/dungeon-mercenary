@@ -97,6 +97,10 @@ public class Global {
 		log(Tags.INFOS, "Set language to " + l.name(), false);
 	}
 
+	public HPool getPool() {
+		return pool;
+	}
+
 	/**
 	 * Method calling {@code Gdx.app.log(String, String)} if possible.
 	 * 

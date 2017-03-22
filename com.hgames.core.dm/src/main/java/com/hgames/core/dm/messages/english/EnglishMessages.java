@@ -430,6 +430,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String youWait() {
+		return "You wait";
+	}
+
+	@Override
 	public IColoredString<IColor> youCannotCastThisSpellYet(SpellKind sk, int cooldown) {
 		final IColoredString<IColor> result = IColoredString.Impl.create();
 		if (sk == null)
@@ -870,6 +875,17 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append(out_, out.getColor());
 		result.append(" runic.", null);
 		return result;
+	}
+
+	@Override
+	public String asYouStepInsideTheRoomTheDoorsTurnIntoWalls(int doorsTurned) {
+		assert 0 < doorsTurned;
+		final StringBuilder result = new StringBuilder();
+		result.append("As you walk into the room, the door");
+		if (1 < doorsTurned)
+			result.append("s");
+		result.append(" transform into walls!");
+		return result.toString();
 	}
 
 	@Override

@@ -17,6 +17,7 @@ import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.level.IQuest;
+import com.hgames.core.dm.level.IStepEffect;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.monster.AI;
@@ -34,7 +35,7 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public class StepEffect implements Serializable {
+public final class StepEffect implements Serializable, IStepEffect {
 
 	protected final Level<?> level;
 
@@ -48,14 +49,7 @@ public class StepEffect implements Serializable {
 		this.level = level;
 	}
 
-	/**
-	 * Callback done right before {@code ae} moves to {@code cdest}.
-	 * 
-	 * @param game
-	 * @param ae
-	 * @param cdest
-	 *            A valid move for {@code ae}.
-	 */
+	@Override
 	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
 		final boolean player = ae.isPlayer();
 		if (!player)
@@ -149,16 +143,8 @@ public class StepEffect implements Serializable {
 		throw Utils.newUnmatchedISE(lop.kind);
 	}
 
-	/**
-	 * Callback done right after {@code ae} move. Beware that this call can
-	 * change {@code ae}'s inventory.
-	 * 
-	 * @param game
-	 * @param ae
-	 * @param cdest
-	 *            The move's destination.
-	 */
-	public <T> void postMove(IGame<T> game, IAnimate ae, Coord cdest) {
+	@Override
+	public void postMove(IGame<?> game, IAnimate ae, Coord cdest) {
 		final IMapCell[][] map = level.grid.map;
 		final IMapCell sge = map[cdest.x][cdest.y];
 		final boolean player = ae.isPlayer();
@@ -298,6 +284,11 @@ public class StepEffect implements Serializable {
 				break;
 			}
 		}
+	}
+
+	@Override
+	public boolean shouldBeRemoved() {
+		return false;
 	}
 
 	private void handlePossibleWaking(IGame<?> game, IAnimate player, /* @Nullable */ IAnimate monster) {

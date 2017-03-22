@@ -31,11 +31,15 @@ import com.hgames.core.dm.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.core.dm.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.dm.level.IQuest.QuestKind;
 import com.hgames.core.dm.level.MapGenerator.RawMap;
+import com.hgames.core.dm.level.specialroom.SpecialRoomCreator;
+import com.hgames.core.dm.level.specialroom.SpecialRoomKind;
+import com.hgames.core.dm.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
 import com.hgames.core.dm.monster.IMonsterGenerator;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.monster.Monsters.MonstersFactory;
 import com.hgames.core.dm.persistent.ITextMapInAssetsLoader;
 import com.hgames.core.dm.pool.HPool;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 
 import squidpony.SquidTags;
 import squidpony.squidmath.RNG;
@@ -56,6 +60,9 @@ public class DMLevelGenerator implements LevelGenerator {
 	protected boolean mastersOfficeAtDepth3;
 	protected boolean goblinBridgeAtDepth5;
 	protected boolean dragonsDenAtPenUltimateDepth = true;
+
+	protected final EnumMultiset<SpecialRoomKind> specialRoomHistory = EnumMultiset
+			.noneOf(SpecialRoomKind.class);
 
 	protected transient ILevelBuildingInstructions masterOfficeMap;
 	protected transient ILevelBuildingInstructions solidBridgeMap;
@@ -474,6 +481,19 @@ public class DMLevelGenerator implements LevelGenerator {
 	public int numberDoneAlready(QuestKind qk) {
 		final Integer i = numberDoneAlready == null ? null : numberDoneAlready.get(qk);
 		return i == null ? 0 : i;
+	}
+
+	@Override
+	public EnumMultiset<SpecialRoomKind> getSpecialRoomHistory() {
+		return specialRoomHistory;
+	}
+
+	@Override
+	public List<SpecialRoomCreator> getSpecialRoomCreators() {
+		final List<SpecialRoomCreator> result = new ArrayList<SpecialRoomCreator>();
+		if (!specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP) && stable.nextInt(8) == 0)
+			result.add(new ClosingRoomTrapCreator());
+		return result;
 	}
 
 	private void loadMasterOfficeMap(HPool pool) {

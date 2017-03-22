@@ -55,7 +55,7 @@ public final class CastPanel extends StuffPanel {
 				final IColoredString<IColor> ics = ip.presentIColor(spell, 1);
 				if (spell.isReady())
 					buttonsText.add(hcc.translate(ics));
-				else {
+				else if (!spell.isBlank()) {
 					final String toShow = ics.present();
 					final IColoredString<Color> buf = IColoredString.Impl.create();
 					PermanentInventoryPanel.appendCooldowningSpell(hcc, buf, spell, toShow);

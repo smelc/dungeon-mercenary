@@ -81,7 +81,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 				}
 
 				/* There's always a blank spell at level 2 */
-				result.add(new SpellImpl(0, null, false));
+				result.add(SpellImpl.newSpellForItemPlacement(null));
 			}
 
 			if (stable.nextBoolean())

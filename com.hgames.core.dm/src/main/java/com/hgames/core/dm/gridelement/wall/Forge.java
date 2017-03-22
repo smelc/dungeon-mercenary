@@ -4,6 +4,7 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.CellDrawingConfiguration;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.monster.IGuardable;
@@ -94,6 +95,11 @@ public final class Forge extends IMapCell.Wall {
 	@Override
 	public void increaseBloodSpatter() {
 		/* Nothing tod */
+	}
+
+	@Override
+	public RawMapSymbol toRawMapSymbol() {
+		return RawMapSymbol.WALL;
 	}
 
 }

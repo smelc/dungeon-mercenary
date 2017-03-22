@@ -2,6 +2,7 @@ package com.hgames.core.dm.gridelement.wall;
 
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.CellDrawingConfiguration;
 import com.hgames.core.dm.gridelement.IMapCell.Wall;
 import com.hgames.core.dm.monster.IGuardable;
@@ -9,7 +10,7 @@ import com.hgames.core.dm.monster.IGuardable;
 /**
  * @author smelC
  */
-public class Torch extends Wall {
+public final class Torch extends Wall {
 
 	protected boolean isLit;
 
@@ -80,4 +81,8 @@ public class Torch extends Wall {
 		/* Nothing to do */
 	}
 
+	@Override
+	public RawMapSymbol toRawMapSymbol() {
+		return RawMapSymbol.WALL;
+	}
 }

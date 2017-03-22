@@ -2,6 +2,7 @@ package com.hgames.core.dm.gridelement.wall;
 
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.CellDrawingConfiguration;
 import com.hgames.core.dm.item.Item;
 
@@ -57,6 +58,11 @@ public final class ItemOnRack extends ItemOnWall {
 	@Override
 	public WallKind getWallKind() {
 		return WallKind.ITEM_ON_RACK;
+	}
+
+	@Override
+	public RawMapSymbol toRawMapSymbol() {
+		return RawMapSymbol.WALL;
 	}
 
 }

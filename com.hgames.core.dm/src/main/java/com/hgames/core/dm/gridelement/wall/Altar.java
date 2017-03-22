@@ -5,6 +5,7 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.CellDrawingConfiguration;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.level.Level;
@@ -90,6 +91,11 @@ public final class Altar extends IMapCell.Wall {
 	@Override
 	public void increaseBloodSpatter() {
 		/* Nothing to do */
+	}
+
+	@Override
+	public RawMapSymbol toRawMapSymbol() {
+		return RawMapSymbol.WALL;
 	}
 
 	@Override

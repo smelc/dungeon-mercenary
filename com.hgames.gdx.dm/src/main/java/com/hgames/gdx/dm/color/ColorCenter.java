@@ -2,10 +2,14 @@ package com.hgames.gdx.dm.color;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.game.IGame.ColorFilterKind;
 import com.hgames.core.dm.grid.ILevelColors;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
 
 import squidpony.IFilter;
 import squidpony.squidmath.RNG;
@@ -106,6 +110,20 @@ public final class ColorCenter extends HColorCenter.Skeleton<Color> {
 				return filter instanceof squidpony.squidgrid.gui.gdx.Filters.GrayscaleFilter;
 			}
 			throw Utils.newUnmatchedISE(cfk);
+		}
+	}
+
+	@Override
+	public IColor unsafeToIColor(Object o) {
+		if (o instanceof IColor)
+			return (IColor) o;
+		else if (o instanceof Color)
+			return toIColor((Color) o);
+		else {
+			Global.errLog(Tags.RENDER,
+					"Cannot convert instance of " + (o == null ? "null" : o.getClass().getSimpleName())
+							+ " to " + IColor.class.getSimpleName());
+			return Colors.WHITE;
 		}
 	}
 

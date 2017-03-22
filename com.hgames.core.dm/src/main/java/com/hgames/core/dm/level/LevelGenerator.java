@@ -2,6 +2,7 @@ package com.hgames.core.dm.level;
 
 import java.io.Serializable;
 import java.util.EnumMap;
+import java.util.List;
 
 import com.hgames.core.dm.game.Game.UnbuildableLevel;
 import com.hgames.core.dm.grid.IGridConfiguration;
@@ -10,10 +11,13 @@ import com.hgames.core.dm.gridelement.wall.Altar;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
 import com.hgames.core.dm.item.IItemGenerator;
 import com.hgames.core.dm.level.IQuest.QuestKind;
+import com.hgames.core.dm.level.specialroom.SpecialRoomCreator;
+import com.hgames.core.dm.level.specialroom.SpecialRoomKind;
 import com.hgames.core.dm.monster.IMonsterGenerator;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.persistent.ITextMapInAssetsLoader;
 import com.hgames.core.dm.pool.HPool;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 
 import squidpony.squidmath.RNG;
 
@@ -135,5 +139,9 @@ public interface LevelGenerator extends Serializable {
 	 * @param qk
 	 */
 	public void generatedQuestCallback(QuestKind qk);
+
+	public EnumMultiset<SpecialRoomKind> getSpecialRoomHistory();
+
+	public List<SpecialRoomCreator> getSpecialRoomCreators();
 
 }

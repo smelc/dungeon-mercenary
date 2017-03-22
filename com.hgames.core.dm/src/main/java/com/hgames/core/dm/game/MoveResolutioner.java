@@ -515,7 +515,7 @@ public final class MoveResolutioner<T> {
 						} else {
 							assert !(ior instanceof Bookshelf);
 							/* Remove the ItemOnRack instance */
-							current.grid.set(ior.x, ior.y, new VanillaWall(0));
+							current.set(ior.x, ior.y, new VanillaWall(0), false, false);
 						}
 						if (element.isPlayer()) {
 							if (iar.equipped())

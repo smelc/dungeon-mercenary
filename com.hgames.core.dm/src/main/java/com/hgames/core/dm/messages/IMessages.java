@@ -146,6 +146,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youCannotDiveIntoTheDepthsItWouldKillYou();
 
+	public String youWait();
+
 	public IColoredString<IColor> youCannotCastThisSpellYet(/* @Nullable */ SpellKind sk, int cooldown);
 
 	public String transmute();
@@ -277,6 +279,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String youBatterYourOnTheForgeAndExtract(ItemWithRunics iwr, int nbRunics);
 
 	public IColoredString<IColor> youTransmute(RunicKind in, RunicKind out);
+
+	public String asYouStepInsideTheRoomTheDoorsTurnIntoWalls(int doorsTurned);
 
 	public String dashCoolDownAfterSpecialDaggerAttack();
 

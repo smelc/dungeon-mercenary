@@ -14,6 +14,7 @@ import com.hgames.core.dm.color.FireColorProvider;
 import com.hgames.core.dm.color.IBloodSpatterColorProvider;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.core.dm.gridelement.floor.AnimateOrItemOrTrap.AITKind;
 import com.hgames.core.dm.gridelement.floor.BarrelOnFloor;
@@ -83,6 +84,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 	public /* @Nullable */ TelepathyTrigger telepathyTrigger();
 
 	public MapCellKind getMapCellKind();
+
+	public RawMapSymbol toRawMapSymbol();
 
 	/**
 	 * @author smelC
@@ -682,6 +685,32 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return IMapCell.MapCellKind.FLOOR;
 		}
 
+		@Override
+		public RawMapSymbol toRawMapSymbol() {
+			if (hasAttribute(FloorAttribute.DOOR))
+				return RawMapSymbol.DOOR;
+			if (lop != null) {
+				switch (lop.kind) {
+				case DEEP_WATER:
+					return RawMapSymbol.DEEP_WATER;
+				case SHALLOW_WATER:
+					return RawMapSymbol.SHALLOW_WATER;
+				case GRASS:
+					return RawMapSymbol.GRASS;
+				case HIGH_GRASS:
+					return RawMapSymbol.HIGH_GRASS;
+				case LAVA:
+				case MUD:
+				case TOMB:
+				case BENCH:
+				case CHASM_NEIGHBOR:
+				case GRAVAS:
+					break;
+				}
+			}
+			return RawMapSymbol.FLOOR;
+		}
+
 		protected int getNbElements() {
 			int result = 0;
 			if (walker != null)
@@ -853,6 +882,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		@Override
 		public final ItemOrTrap getOnFloor() {
 			return null;
+		}
+
+		@Override
+		public RawMapSymbol toRawMapSymbol() {
+			return RawMapSymbol.CHASM;
 		}
 	}
 

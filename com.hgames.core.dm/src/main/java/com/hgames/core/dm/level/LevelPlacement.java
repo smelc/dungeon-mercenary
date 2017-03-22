@@ -16,7 +16,6 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IRace;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
-import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
@@ -581,7 +580,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			final Iterator<Coord> places = stable.shuffle(rectangle.getAll()).iterator();
 			placeMonstersIn(initial, monsters, places, acc);
 			level.putRedCarpet(zoi, detail, rectangle);
-			addRedCarpetZone(rectangle);
+			level.addRedCarpetZone(rectangle, null);
 			/* Book the room */
 			gmap.removeRectangleRoom(rectangle);
 			/* Put a reward in the room */
@@ -1031,9 +1030,12 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param lg
 	 * @param iig
 	 * @param gmap
+	 * @param inamovible
+	 *            Where to record monsters that should not be moved afterwards.
 	 * @return Monsters that have been placed.
 	 */
-	HashSet<IAnimate> placeMonsters(LevelGenerator lg, IItemGenerator iig, RawMap gmap) {
+	HashSet<IAnimate> placeMonsters(LevelGenerator lg, IItemGenerator iig, RawMap gmap,
+			Collection<IAnimate> inamovible) {
 		if (instructions != null && instructions.getAnimates() != null) {
 			return placeMonstersAsInstructed();
 		}
@@ -1089,7 +1091,9 @@ public class LevelPlacement extends LightLevelPlacement {
 			final boolean dangerous = lg.isDangerous(level.depth, monster.getMonsterKind());
 			if (dangerous) {
 				/* Zones not yet supported for dangerous monsters */
-				placeDangerousMonster(iig, gmap, zoi, monster, result);
+				final boolean dplaced = placeDangerousMonster(iig, gmap, zoi, monster, result);
+				if (dplaced)
+					inamovible.add(monster);
 				continue nextMonster;
 			}
 
@@ -1266,13 +1270,14 @@ public class LevelPlacement extends LightLevelPlacement {
 				case ITEM_ON_RACK:
 				case STAIR:
 				case TORCH:
-					Global.errLog(Tags.CUSTOM_MAP, "Skipping grava on " + wall.getWallKind());
+					Global.errLog(Tags.CUSTOM_MAP, "Skipping bookshelf on " + wall.getWallKind());
 					continue;
 				case BOOKSHELF:
 					continue;
 				case VANILLA:
 					final IMapCell.Wall bookshelf = new Bookshelf(c.x, c.y, null);
-					level.grid.set(c.x, c.y, bookshelf);
+					assert !level.floors.contains(c);
+					level.set(c.x, c.y, bookshelf, false, false);
 					dones++;
 					continue;
 				}
@@ -1389,12 +1394,10 @@ public class LevelPlacement extends LightLevelPlacement {
 				/* Book the room */
 				rmap.removeRectangleRoom(rectRoom);
 				final Zone redCarpet = redCarpetZone.get();
-				if (redCarpet == null) {
+				if (redCarpet == null)
 					Global.errLog(SquidTags.GENERATION, "Red carpet zone of gobling throne room is null.");
-				} else {
-					addRedCarpetZone(redCarpet);
-					level.putRedCarpet(detail, redCarpet);
-				}
+				else
+					level.addRedCarpetZone(redCarpet, detail);
 				return true;
 			}
 		}
@@ -1644,12 +1647,13 @@ public class LevelPlacement extends LightLevelPlacement {
 		final IMapCell mc = level.grid.map[c.x][c.y];
 		switch (mc.getMapCellKind()) {
 		case CHASM:
+			assert false;
 			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
 			if (cof.getWalker() != null)
 				return false;
 			else {
 				if (!dry) {
-					makeWall(c);
+					level.set(c.x, c.y, new VanillaWall(0), false, true);
 					level.chasms.remove(c);
 				}
 				return true;
@@ -1661,21 +1665,14 @@ public class LevelPlacement extends LightLevelPlacement {
 			if (floor.hasAnyAttribute())
 				return false;
 			else {
-				if (!dry) {
-					makeWall(c);
-					level.floors.remove(c);
-				}
+				if (!dry)
+					level.set(c.x, c.y, new VanillaWall(0), true, true);
 				return true;
 			}
 		case WALL:
 			return false;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
-	}
-
-	private void makeWall(Coord c) {
-		level.grid.set(c.x, c.y, new VanillaWall(0));
-		level.rawMap[c.x][c.y] = RawMapSymbol.WALL.sym;
 	}
 
 	/**
@@ -1768,12 +1765,6 @@ public class LevelPlacement extends LightLevelPlacement {
 			throw Utils.newUnmatchedISE(wall.getWallKind());
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
-	}
-
-	private void addRedCarpetZone(Zone z) {
-		if (level.redCarpetZones == null)
-			level.redCarpetZones = new ArrayList<Zone>();
-		level.redCarpetZones.add(z);
 	}
 
 	static boolean disjointGroups(Set<IAnimate> monsters) {

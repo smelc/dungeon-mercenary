@@ -261,16 +261,21 @@ public final class Grid extends SkeletalGrid {
 	}
 
 	/**
+	 * Avoid calling this method. Prefer
+	 * {@link Level#set(int, int, IMapCell, boolean, boolean)} that'll update
+	 * the raw map too.
+	 * 
 	 * Sets {@code mc} as the new cell at {@code (x, y)}.
 	 */
-	public void set(int x, int y, IMapCell mc) {
-		if (!DungeonUtility.inLevel(map, x, y)) {
+	public boolean set(int x, int y, IMapCell mc) {
+		if (DungeonUtility.inLevel(map, x, y)) {
+			map[x][y] = mc;
+			update(x, y);
+			return true;
+		} else {
 			Global.errLog(Tags.GAME, "Cannot set new map cell at " + x + "," + y);
-			return;
+			return false;
 		}
-
-		map[x][y] = mc;
-		update(x, y);
 	}
 
 	/**

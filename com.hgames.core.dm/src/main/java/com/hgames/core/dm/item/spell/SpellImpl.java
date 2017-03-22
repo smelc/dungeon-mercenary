@@ -33,6 +33,10 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 		this.cooldown = 0;
 	}
 
+	public static Spell newSpellForItemPlacement(/* @Nullable */ SpellKind spellKind) {
+		return new SpellImpl(0, spellKind, false);
+	}
+
 	public static Spell createMonsterSpell(int level, SpellKind spellKind) {
 		return new SpellImpl(0, spellKind, false);
 	}
@@ -188,6 +192,10 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 
 	@Override
 	public int getFormalCooldown() {
+		if (spellKind == null) {
+			Global.errLog(Tags.GAME, "getFormalCooldown should not be called on a blank spell");
+			return 0;
+		}
 		return Math.max(0, spellKind.getCooldown() + getCooldownModifier());
 	}
 

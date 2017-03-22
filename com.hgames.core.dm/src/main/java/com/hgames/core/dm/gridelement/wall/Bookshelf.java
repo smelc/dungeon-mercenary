@@ -4,6 +4,7 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.CellDrawingConfiguration;
 import com.hgames.core.dm.item.Item;
 
@@ -68,6 +69,11 @@ public final class Bookshelf extends ItemOnWall {
 	@Override
 	public char getSymbol() {
 		return item == null ? Constants.BOOKSHELF : item.toDraw();
+	}
+
+	@Override
+	public RawMapSymbol toRawMapSymbol() {
+		return RawMapSymbol.WALL;
 	}
 
 }

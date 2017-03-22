@@ -232,6 +232,7 @@ public class GameInputProcessor implements InputProcessor {
 
 		if (!lost && !someMenu && ki.getAction(character) == Action.WAIT) {
 			/* Disallowed when 'lost' */
+			game.getMessageService().write(game.getMessages().youWait());
 			game.rightAfterPlayerTurn(game.getPlayers(false).get(0));
 			return true;
 		}

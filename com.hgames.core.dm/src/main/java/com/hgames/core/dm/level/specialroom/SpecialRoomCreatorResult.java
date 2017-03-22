@@ -1,0 +1,49 @@
+package com.hgames.core.dm.level.specialroom;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import com.hgames.core.dm.level.IStepEffect;
+
+import squidpony.squidgrid.zone.Zone;
+
+/**
+ * @author smelC
+ */
+public class SpecialRoomCreatorResult {
+
+	protected final Zone zone;
+	protected final /* @Nullable */ IStepEffect stepEffect;
+	private List<Zone> redCarpetZones;
+
+	/**
+	 * @param zone
+	 *            The zone used.
+	 * @param stepEffect
+	 *            The step effect to install in the Level, or null if none.
+	 */
+	public SpecialRoomCreatorResult(Zone zone, IStepEffect stepEffect) {
+		this.zone = zone;
+		this.stepEffect = stepEffect;
+	}
+
+	public Zone getZone() {
+		return zone;
+	}
+
+	public List<Zone> getRedCarpetZones() {
+		return redCarpetZones == null ? Collections.<Zone> emptyList() : redCarpetZones;
+	}
+
+	public /* @Nullable */ IStepEffect getStepEffect() {
+		return stepEffect;
+	}
+
+	void addRedCarpetZone(Zone redCarpet) {
+		if (redCarpetZones == null)
+			redCarpetZones = new ArrayList<Zone>();
+		redCarpetZones.add(redCarpet);
+	}
+
+}

@@ -2,6 +2,7 @@ package com.hgames.core.dm.level;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -48,6 +49,10 @@ import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.dm.level.IQuest.QuestKind;
 import com.hgames.core.dm.level.MapGenerator.RawMap;
+import com.hgames.core.dm.level.specialroom.SpecialRoomCreator;
+import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorInput;
+import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorResult;
+import com.hgames.core.dm.level.specialroom.SpecialRoomKind;
 import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.monster.IMonsterGenerator;
 import com.hgames.core.dm.monster.MKind;
@@ -57,6 +62,8 @@ import com.hgames.core.dm.pool.HPool;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.collection.Union;
 import com.hgames.lib.collection.Unions;
+import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.level.ILevel;
@@ -176,7 +183,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	/**
 	 * Computed by
-	 * {@link LevelPlacement#placeMonsters(LevelGenerator, IItemGenerator, RawMap)}
+	 * {@link LevelPlacement#placeMonsters(LevelGenerator, IItemGenerator, RawMap, Collection)}
 	 * .
 	 */
 	protected transient Set<Coord> firePerlinAffectedCells = new HashSet<Coord>(4);
@@ -196,7 +203,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 */
 	List<Zone> redCarpetZones = null;
 
-	protected final StepEffect stepEffect;
+	protected final List<IStepEffect> stepEffects;
 
 	public transient Item phantom;
 
@@ -254,7 +261,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.grid = createNewMonsterLessGrid(instructions, levelInput.global.pool, stable, detail, config,
 				gmap, lg.getTorchDistribution(depth));
 
-		this.stepEffect = new StepEffect(this);
+		this.stepEffects = new ArrayList<IStepEffect>();
+
+		stepEffects.add(new StepEffect(this));
 
 		{
 			this.backgroundColors = levelInput.array;
@@ -278,10 +287,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		final LevelPlacement placement = new LevelPlacement(this, instructions, stable, detail);
 
-		/*
-		 * This method must be called before 'placeMonsters' because it makes
-		 * #floors shrink. This method mutes 'items'.
-		 */
+		/* This method mutes 'items' and #floors */
 		placement.placeChests(lg.getNumberOfChests(depth), items, gmap.pathBetweenStairs);
 
 		/* This method requires 'perlinAffectedCells' to be set. */
@@ -289,17 +295,51 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		placement.placeAltars(lg.getAltars(), gmap);
 
-		this.monsters = placement.placeMonsters(lg, iig, gmap);
+		final HPool pool = levelInput.global.getPool();
+
+		/* Monsters that cannot be moved after being placed */
+		final Set<IAnimate> inamovible = pool.obtainSAE();
+
+		this.monsters = placement.placeMonsters(lg, iig, gmap, inamovible);
+
 		if (levelKind.accepts(QuestKind.CEMETERY))
 			placement.placeCemetery(lg, gmap);
-		if (levelKind.accepts(QuestKind.GOBLIN_KING) && levelKind.accepts(QuestKind.GOBLIN_QUEEN))
-			placement.placeGoblinThroneRoom(levelInput.global.pool, lg, iig, gmap, monsters);
+		if (levelKind.accepts(QuestKind.GOBLIN_KING) && levelKind.accepts(QuestKind.GOBLIN_QUEEN)) {
+			final ArrayList<IAnimate> acc = pool.obtainALA();
+			placement.placeGoblinThroneRoom(pool, lg, iig, gmap, acc);
+			inamovible.addAll(acc);
+			monsters.addAll(acc);
+			pool.freeALA(acc);
+		}
 
 		if (lg.placeStartingRack(depth))
 			placement.placeStartingRack(lg, stable, iig);
 
-		/* Must be done after chests and starting rack */
 		placement.placeForges(lg);
+
+		final List<SpecialRoomCreator> srcreators = lg.getSpecialRoomCreators();
+		if (!srcreators.isEmpty()) {
+			final ZOIComputer zoi = new ZOIComputer(this, gmap);
+			final List<Zone> availables = zoi.getSpecialRooms();
+			final EnumMultiset<SpecialRoomKind> shistory = lg.getSpecialRoomHistory();
+			final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(stable, detail, shistory, this,
+					gmap.pathBetweenStairs, availables);
+			for (SpecialRoomCreator srcreator : lg.getSpecialRoomCreators()) {
+				final SpecialRoomCreatorResult created = srcreator.create(input);
+				if (created != null) {
+					if (Global.DEBUG)
+						Global.infoLog(SquidTags.GENERATION, "Creating a special room: "
+								+ srcreator.getSpecialRoomKind() + " (at " + created.getZone() + ")");
+					addRedCarpetZones(created.getRedCarpetZones(), detail);
+					final IStepEffect ise = created.getStepEffect();
+					if (ise != null)
+						stepEffects.add(ise);
+					if (availables.isEmpty())
+						/* Cannot add additional rooms */
+						break;
+				}
+			}
+		}
 
 		final List<Item> placedItems = placement.placeItems(items, false);
 
@@ -354,6 +394,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 					backgroundColors[i][j] = colorCenter.getBlack();
 					continue;
 				}
+
+				// This code must be consistent with IMapCell::toRawMapSymbol
 
 				switch (rms) {
 				case CHASM: {
@@ -576,6 +618,75 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		return false;
 	}
 
+	/**
+	 * Moves {@code ge} to {@code cdest} (that may not be adjacent). The move
+	 * must be valid already. Beware that this call can change {@code ae}'s
+	 * inventory.
+	 * 
+	 * @param game
+	 * @param ge
+	 * @param cdest
+	 *            The destination
+	 * @return Whether the move was done. It must be {@code true}, otherwise a
+	 *         crash was avoided.
+	 */
+	public boolean move(IGame<?> game, IAnimate ge, Coord cdest) {
+		final Coord gec = ge.toCoord();
+
+		final int nbse = stepEffects.size();
+		for (int i = 0; i < nbse; i++)
+			stepEffects.get(i).preMove(game, ge, cdest);
+
+		final int oldx = gec.x;
+		final int oldy = gec.y;
+		final boolean done = grid.move(ge, cdest);
+		if (!done)
+			/* Very bad */
+			return false;
+		final int newx = ge.getX();
+		assert newx == cdest.x;
+		final int newy = ge.getY();
+		assert newy == cdest.y;
+
+		final Team team = ge.getTeam();
+		HashSet<Coord> coords = teamToCoords.get(team);
+		if (coords == null) {
+			coords = new HashSet<>(team.toLevelSize());
+			teamToCoords.put(team, coords);
+		}
+		final boolean rmed = coords.remove(Coord.get(oldx, oldy));
+		if (!rmed && Global.DEBUG) {
+			Global.errLog(Tags.GAME, "Monster's position (" + oldx + "," + oldy
+					+ ") wasn't correctly in depth " + depth + "'s cache when moving");
+		}
+		coords.add(Coord.get(newx, newy));
+
+		if (Global.EXTRA_DEBUG)
+			Global.infoLog(Tags.GAME,
+					"Moved " + ge + " from " + oldx + "," + oldy + " to " + newx + "," + newy);
+
+		{
+			BitSet toRemove = null;
+			for (int i = 0; i < nbse; i++) {
+				final IStepEffect stepEffect = stepEffects.get(i);
+				/* Can mute the inventory */
+				stepEffect.postMove(game, ge, cdest);
+				if (stepEffect.shouldBeRemoved()) {
+					if (toRemove == null)
+						toRemove = new BitSet(nbse);
+					toRemove.set(i);
+					if (Global.DEBUG)
+						Global.infoLog(Tags.GAME, "Scheduling an instance of "
+								+ stepEffect.getClass().getSimpleName() + " for removal");
+				}
+			}
+			if (toRemove != null)
+				Lists.remove(stepEffects, toRemove);
+		}
+
+		return true;
+	}
+
 	/** @return The number of barrel(s) placed */
 	public int addBarrels(/* @Nullable */ HPool pool, RNG stable, RNG detail,
 			List<? extends BarrelNCoord> barrels, /* @Nullable */ PlacementFallbackStrategy strategy,
@@ -608,57 +719,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			result += (placed ? 1 : 0);
 		}
 		return result;
-	}
-
-	/**
-	 * Moves {@code ge} to {@code cdest} (that may not be adjacent). The move
-	 * must be valid already. Beware that this call can change {@code ae}'s
-	 * inventory.
-	 * 
-	 * @param game
-	 * @param ge
-	 * @param cdest
-	 *            The destination
-	 * @return Whether the move was done. It must be {@code true}, otherwise a
-	 *         crash was avoided.
-	 */
-	public boolean move(IGame<?> game, IAnimate ge, Coord cdest) {
-		final Coord gec = ge.toCoord();
-
-		stepEffect.preMove(game, ge, cdest);
-
-		final int oldx = gec.x;
-		final int oldy = gec.y;
-		final boolean done = grid.move(ge, cdest);
-		if (!done)
-			/* Very bad */
-			return false;
-		final int newx = ge.getX();
-		assert newx == cdest.x;
-		final int newy = ge.getY();
-		assert newy == cdest.y;
-
-		final Team team = ge.getTeam();
-		HashSet<Coord> coords = teamToCoords.get(team);
-		if (coords == null) {
-			coords = new HashSet<>(team.toLevelSize());
-			teamToCoords.put(team, coords);
-		}
-		final boolean rmed = coords.remove(Coord.get(oldx, oldy));
-		if (!rmed && Global.DEBUG) {
-			Global.errLog(Tags.GAME, "Monster's position (" + oldx + "," + oldy
-					+ ") wasn't correctly in depth " + depth + "'s cache when moving");
-		}
-		coords.add(Coord.get(newx, newy));
-
-		if (Global.EXTRA_DEBUG)
-			Global.infoLog(Tags.GAME,
-					"Moved " + ge + " from " + oldx + "," + oldy + " to " + newx + "," + newy);
-
-		/* Can mute the inventory */
-		stepEffect.postMove(game, ge, cdest);
-
-		return true;
 	}
 
 	/**
@@ -733,6 +793,54 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				throw Utils.newUnmatchedMapCellKind(mc);
 			}
 		}
+	}
+
+	/** <b>Doesn't update {@link #chasms}.</b> */
+	public void set(int x, int y, IMapCell mc, boolean updateRawMap, boolean shouldUpdateFloors) {
+		Boolean floorBefore = null;
+		switch (grid.map[x][y].getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			floorBefore = false;
+			break;
+		case FLOOR:
+			floorBefore = true;
+			break;
+		}
+
+		final boolean done = grid.set(x, y, mc);
+		if (done) {
+			if (updateRawMap)
+				rawMap[x][y] = mc.toRawMapSymbol().getSym();
+			else
+				assert rawMap[x][y] == mc.toRawMapSymbol().getSym();
+		}
+		if (shouldUpdateFloors) {
+			Boolean floorAfter = null;
+			switch (mc.getMapCellKind()) {
+			case FLOOR:
+				floorAfter = true;
+				break;
+			case CHASM:
+			case WALL:
+				floorAfter = false;
+				break;
+			}
+			if (floorBefore == null || floorAfter == null)
+				throw new IllegalStateException();
+			if (floorBefore != floorAfter) {
+				/* There's a change */
+				final Coord c = Coord.get(x, y);
+				if (floorAfter) {
+					assert !floors.contains(c);
+					floors.add(c);
+				} else {
+					// May do nothing when it's a custom map, it's okay
+					floors.remove(c);
+				}
+			}
+		}
+		// else we could check stuff
 	}
 
 	public void setLayers(Level.Layers<T> layers) {
@@ -1375,24 +1483,6 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			return null;
 	}
 
-	protected int clampXCoordinate(int x) {
-		if (x < 0)
-			return 0;
-		else if (width <= x)
-			return width - 1;
-		else
-			return x;
-	}
-
-	protected int clampYCoordinate(int y) {
-		if (y < 0)
-			return 0;
-		else if (height <= y)
-			return height - 1;
-		else
-			return y;
-	}
-
 	@Override
 	public String toString() {
 		if (grid == null)
@@ -1773,7 +1863,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (redCarpetBG == null || redCarpetBG.isEmpty())
 			/* Cannot do */
 			return false;
-		for (Coord c : zoi.getZOI(Rectangle.Utils.center(r)))
+		for (Coord c : zoi.getRedCarpetZOI(Rectangle.Utils.center(r)))
 			putRedCarpet(detail, c.x, c.y, redCarpetBG);
 		return true;
 	}
@@ -1800,27 +1890,41 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		return true;
 	}
 
+	/**
+	 * @param z
+	 * @param putIt
+	 *            Non-null to put the red carpet at the same time as recording
+	 *            it. It must be the detail RNG.
+	 */
+	void addRedCarpetZone(Zone z, /* @Nullable */ RNG putIt) {
+		if (redCarpetZones == null)
+			redCarpetZones = new ArrayList<Zone>();
+		redCarpetZones.add(z);
+		if (putIt != null)
+			putRedCarpet(putIt, z);
+	}
+
+	/**
+	 * @param zones
+	 * @param putIt
+	 *            Non-null to put the red carpet at the same time as recording
+	 *            it. It must be the detail RNG.
+	 */
+	void addRedCarpetZones(List<Zone> zones, /* @Nullbale */ RNG putIt) {
+		if (zones == null || zones.isEmpty())
+			return;
+		if (redCarpetZones == null)
+			redCarpetZones = new ArrayList<Zone>();
+		redCarpetZones.addAll(zones);
+		if (putIt != null) {
+			for (Zone zone : zones)
+				putRedCarpet(putIt, zone);
+		}
+	}
+
 	boolean hasInCache(IAnimate e) {
 		final HashSet<Coord> set = teamToCoords.get(e.getTeam());
 		return set == null ? false : set.contains(e);
-	}
-
-	private void putRedCarpet(RNG detail, int x, int y, /* @Nullable */ List<T> redCarpetBG) {
-		if (redCarpetBG == null || redCarpetBG.isEmpty())
-			/* Cannot do */
-			return;
-
-		final IMapCell mc = grid.map[x][y];
-		switch (mc.getMapCellKind()) {
-		case FLOOR:
-		case WALL:
-			/* Walls can be redcarpeted in goblin throne rooms */
-			backgroundColors[x][y] = detail.getRandomElement(redCarpetBG);
-			return;
-		case CHASM:
-			return;
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	/**
@@ -1883,6 +1987,42 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				/* We're good to go */
 				return r;
 		}
+	}
+
+	protected int clampXCoordinate(int x) {
+		if (x < 0)
+			return 0;
+		else if (width <= x)
+			return width - 1;
+		else
+			return x;
+	}
+
+	protected int clampYCoordinate(int y) {
+		if (y < 0)
+			return 0;
+		else if (height <= y)
+			return height - 1;
+		else
+			return y;
+	}
+
+	private void putRedCarpet(RNG detail, int x, int y, /* @Nullable */ List<T> redCarpetBG) {
+		if (redCarpetBG == null || redCarpetBG.isEmpty())
+			/* Cannot do */
+			return;
+
+		final IMapCell mc = grid.map[x][y];
+		switch (mc.getMapCellKind()) {
+		case FLOOR:
+		case WALL:
+			/* Walls can be redcarpeted in goblin throne rooms */
+			backgroundColors[x][y] = detail.getRandomElement(redCarpetBG);
+			return;
+		case CHASM:
+			return;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	private SearchMaps initSearchMaps(SearchMapsKind smk) {

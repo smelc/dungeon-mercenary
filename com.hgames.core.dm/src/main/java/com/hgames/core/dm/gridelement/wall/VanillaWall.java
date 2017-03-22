@@ -3,6 +3,7 @@ package com.hgames.core.dm.gridelement.wall;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.grid.ILevelColors;
+import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.CellDrawingConfiguration;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.monster.IGuardable;
@@ -84,6 +85,11 @@ public final class VanillaWall extends IMapCell.Wall {
 	public void increaseBloodSpatter() {
 		if (bloodSpatter < 10)
 			bloodSpatter++;
+	}
+
+	@Override
+	public RawMapSymbol toRawMapSymbol() {
+		return RawMapSymbol.WALL;
 	}
 
 	@Override

@@ -61,6 +61,14 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	public IColor toIColor(T t);
 
 	/**
+	 * Prefer {@link #toIColor(Object)}.
+	 * 
+	 * @param o
+	 * @return The color corresponding to {@code o}.
+	 */
+	public IColor unsafeToIColor(Object o);
+
+	/**
 	 * @param base
 	 * @param amount
 	 *            A float in-between -1 and 1.

@@ -3,6 +3,7 @@ package com.hgames.core.dm.gridelement.wall;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.CellDrawingConfiguration;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.Item;
@@ -110,4 +111,10 @@ public final class Chest extends IMapCell.Wall implements IGuardable {
 	public void increaseBloodSpatter() {
 		/* Nothing to do */
 	}
+
+	@Override
+	public RawMapSymbol toRawMapSymbol() {
+		return RawMapSymbol.WALL;
+	}
+
 }

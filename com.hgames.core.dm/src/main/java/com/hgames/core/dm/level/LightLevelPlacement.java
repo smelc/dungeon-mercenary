@@ -15,8 +15,8 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
-import com.hgames.core.dm.grid.ILevelColors.Layer;
 import com.hgames.core.dm.grid.ILevelColors;
+import com.hgames.core.dm.grid.ILevelColors.Layer;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
@@ -47,6 +47,7 @@ import squidpony.squidgrid.iterator.SquidIterator;
 import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidgrid.mapping.Rectangle;
+import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
 
@@ -214,7 +215,8 @@ public class LightLevelPlacement {
 								Global.infoLog(SquidTags.GENERATION,
 										"Placed an item on rack: " + first + " (at " + c.x + "," + c.y + ")");
 							final IMapCell rack = new ItemOnRack(c.x, c.y, first);
-							level.grid.set(c.x, c.y, rack);
+							assert !level.floors.contains(c);
+							level.set(c.x, c.y, rack, false, false);
 							return true;
 						}
 					}
@@ -329,6 +331,14 @@ public class LightLevelPlacement {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
+	public /* @Nullable */ Coord placeItem(Zone zone, Item item, boolean dry) {
+		for (Coord c : zone) {
+			if (placeItem(c, item, dry))
+				return c;
+		}
+		return null;
+	}
+
 	private boolean isAcceptableForItemPlacement(FloorTerrain lop) {
 		if (lop == null)
 			return true;
@@ -428,11 +438,7 @@ public class LightLevelPlacement {
 		}
 		/* We're good to go */
 		if (!dry) {
-			final int x = center.x;
-			final int y = center.y;
-			level.floors.remove(center);
-			level.rawMap[x][y] = RawMapSymbol.WALL.getSym();
-			level.grid.set(x, y, altar);
+			level.set(center.x, center.y, altar, true, true);
 			Global.logIfDebug(SquidTags.GENERATION, "Placed altar: " + aapc, false);
 			level.altarAffectedPerlinCells.add(aapc);
 			level.perlinAffectedCells.addAll(aapc.getAffectedCells());
@@ -586,7 +592,8 @@ public class LightLevelPlacement {
 			if (Global.DEBUG)
 				Global.infoLog(SquidTags.GENERATION,
 						"Placing " + (upOrDown ? "up" : "down") + " stair at " + chosen);
-			level.grid.set(chosen.x, chosen.y, new Stair(StairKind.of(upOrDown, level.depth)));
+			assert !level.floors.contains(chosen);
+			level.set(chosen.x, chosen.y, new Stair(StairKind.of(upOrDown, level.depth)), false, false);
 		}
 
 		return true;
@@ -635,7 +642,7 @@ public class LightLevelPlacement {
 				 * Now check that there's has an easily accessible neighbor cell
 				 */
 				for (Direction d : Direction.CARDINALS) {
-					final Coord neighborc = Coord.get(x, y).translate(d);
+					final Coord neighborc = Coord.get(x + d.deltaX, y + d.deltaY);
 					if (!DungeonUtility.inLevel(level.grid.map, neighborc))
 						continue;
 					final IMapCell neighborge = level.grid.map[neighborc.x][neighborc.y];
@@ -651,8 +658,9 @@ public class LightLevelPlacement {
 						if (isAcceptableForgeNeighbor(f.getLiquidOrPlant())) {
 							if (!dry) {
 								final IMapCell.Wall novel = new Forge(fk, nbCharges);
-								level.grid.set(x, y, novel);
-								level.rawMap[x][y] = RawMapSymbol.WALL.getSym();
+								final Coord c = Coord.get(x, y);
+								assert !level.floors.contains(c);
+								level.set(x, y, novel, false, false);
 							}
 							return true;
 						} else
@@ -693,7 +701,8 @@ public class LightLevelPlacement {
 			final ItemOnRack itemOnRack = new ItemOnRack(x, y, item);
 			if (Global.DEBUG)
 				Global.infoLog(SquidTags.GENERATION, "Placing a rack at " + x + "," + y);
-			level.grid.set(x, y, itemOnRack);
+			assert !level.floors.contains(c);
+			level.set(x, y, itemOnRack, false, false);
 		}
 		return true;
 	}
@@ -800,8 +809,7 @@ public class LightLevelPlacement {
 					final List<?> walls = ilc.getWalls(Layer.FG);
 					color = walls == null ? 0 : detail.nextInt(walls.size());
 				}
-				level.rawMap[x][y] = RawMapSymbol.WALL.getSym();
-				level.grid.set(x, y, new VanillaWall(color));
+				level.set(x, y, new VanillaWall(color), true, true);
 			}
 			return true;
 		}
@@ -809,7 +817,8 @@ public class LightLevelPlacement {
 	}
 
 	protected void placeTorch(int x, int y, boolean isLit) {
-		level.grid.set(x, y, new Torch(isLit));
+		assert !level.floors.contains(Coord.get(x, y));
+		level.set(x, y, new Torch(isLit), false, false);
 	}
 
 	protected boolean isValidItemOnRack(Coord c) {
@@ -861,7 +870,9 @@ public class LightLevelPlacement {
 				return false;
 			if (!dry) {
 				final IMapCell.Wall bookshelf = new Bookshelf(x, y, item);
-				level.grid.set(x, y, bookshelf);
+				final Coord c = Coord.get(x, y);
+				assert !level.floors.contains(c);
+				level.set(x, y, bookshelf, false, false);
 			}
 			return true;
 		}
@@ -888,12 +899,9 @@ public class LightLevelPlacement {
 		}
 
 		if (!dry) {
-			/* Can do nothing when it's a custom map. It's OK. */
-			level.floors.remove(Coord.get(x, y));
-			level.rawMap[x][y] = level.grid.config.getWall();
-
 			final IMapCell.Wall novel = new Chest(x, y, item);
-			level.grid.set(x, y, novel);
+			/* Floor may not be removed when it's a custom map. It's OK. */
+			level.set(x, y, novel, true, true);
 			Global.logIfDebug(SquidTags.GENERATION,
 					"Placed a chest at " + x + "," + y + " containing " + (item == null ? "nothing" : item),
 					false);

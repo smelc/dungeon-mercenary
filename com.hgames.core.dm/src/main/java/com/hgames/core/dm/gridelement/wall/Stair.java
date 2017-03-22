@@ -3,6 +3,7 @@ package com.hgames.core.dm.gridelement.wall;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.grid.Constants;
+import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.CellDrawingConfiguration;
 import com.hgames.core.dm.gridelement.IMapCell.Wall;
 import com.hgames.core.dm.level.Level;
@@ -97,6 +98,19 @@ public final class Stair extends Wall {
 	@Override
 	public void increaseBloodSpatter() {
 		/* Nothing to do */
+	}
+
+	@Override
+	public RawMapSymbol toRawMapSymbol() {
+		switch (stairKind) {
+		case ARCH:
+		case UP:
+			return RawMapSymbol.STAIR_UP;
+		case DOWN:
+		case ESCAPE:
+			return RawMapSymbol.STAIR_DOWN;
+		}
+		throw Utils.newUnmatchedISE(stairKind);
 	}
 
 }

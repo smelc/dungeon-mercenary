@@ -436,8 +436,16 @@ public class PermanentInventoryPanel extends Actor {
 		spellBindings[i] = spell;
 	}
 
+	/**
+	 * @param spell
+	 *            A non-blank spell.
+	 */
 	public static void appendCooldowningSpell(HColorCenter<Color> hcc, IColoredString<Color> acc, Spell spell,
 			String toShow) {
+		if (spell.isBlank()) {
+			assert false;
+			return;
+		}
 		final int availableChars = toShow.length();
 		final int cooldown = spell.getActualCooldown();
 		final int formalCooldown = spell.getFormalCooldown();
