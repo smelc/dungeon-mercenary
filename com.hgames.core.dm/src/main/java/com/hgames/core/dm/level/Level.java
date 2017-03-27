@@ -204,7 +204,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	 */
 	List<Zone> redCarpetZones = null;
 
-	protected final List<IStepEffect> stepEffects;
+	protected final List<IEventHandler> stepEffects;
 
 	public transient Item phantom;
 
@@ -262,7 +262,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		this.grid = createNewMonsterLessGrid(instructions, levelInput.global.pool, stable, detail, config,
 				gmap, lg.getTorchDistribution(depth));
 
-		this.stepEffects = new ArrayList<IStepEffect>();
+		this.stepEffects = new ArrayList<IEventHandler>();
 
 		stepEffects.add(new StepEffect(this));
 
@@ -344,7 +344,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 						Global.infoLog(SquidTags.GENERATION, "Creating a special room: "
 								+ srcreator.getSpecialRoomKind() + " (at " + created.getZone() + ")");
 					addRedCarpetZones(created.getRedCarpetZones(), detail);
-					final IStepEffect ise = created.getStepEffect();
+					final IEventHandler ise = created.getStepEffect();
 					if (ise != null)
 						stepEffects.add(ise);
 					if (availables.isEmpty())
@@ -681,7 +681,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		{
 			BitSet toRemove = null;
 			for (int i = 0; i < nbse; i++) {
-				final IStepEffect stepEffect = stepEffects.get(i);
+				final IEventHandler stepEffect = stepEffects.get(i);
 				/* Can mute the inventory */
 				stepEffect.postMove(game, ge, cdest);
 				if (stepEffect.shouldBeRemoved()) {
@@ -1360,6 +1360,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 	public T getBackgroundColor(int x, int y) {
 		return backgroundColors[x][y];
+	}
+
+	public List<IEventHandler> getEventHandlers() {
+		return stepEffects;
 	}
 
 	public boolean isRedCarpet(int x, int y) {

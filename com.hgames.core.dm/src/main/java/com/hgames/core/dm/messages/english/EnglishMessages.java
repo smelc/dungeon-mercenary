@@ -891,6 +891,20 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String asYouPickupTheTheOtherItemsVanish(Item pickedUp, int howManyVanish) {
+		final StringBuilder result = new StringBuilder();
+		result.append("As you pick up the ");
+		result.append(getSimpleNounPhrase(pickedUp));
+		result.append(", the other item");
+		if (1 < howManyVanish)
+			result.append("s");
+		result.append(" ");
+		result.append(1 == howManyVanish ? "vanishes" : "vanish");
+		result.append(".");
+		return result.toString();
+	}
+
+	@Override
 	public String dashCoolDownAfterSpecialDaggerAttack() {
 		return "The assassin's guild would be proud of you... You can dash right away again!";
 	}

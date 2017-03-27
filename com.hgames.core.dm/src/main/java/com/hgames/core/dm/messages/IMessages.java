@@ -282,6 +282,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String asYouStepInsideTheRoomTheDoorsTurnIntoWalls(int doorsTurned);
 
+	public String asYouPickupTheTheOtherItemsVanish(Item pickedUp, int howManyVanish);
+
 	public String dashCoolDownAfterSpecialDaggerAttack();
 
 	public String theBookshelfIsEmpty();

@@ -53,6 +53,17 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			result.add(new PotionImpl(PotionKind.LIFE));
 		}
 
+		/* There's always a potion of health per level */
+		result.add(new PotionImpl(PotionKind.HEALTH));
+
+		if (Level.STARTING_DEPTH < depth) {
+			/* There's a runic at every level */
+			/* 1/2 chance boost, 1/2 branded */
+			final RunicKind rk = stable.nextBoolean() ? stable.getRandomElement(IRunic.Util.NON_VANILLAS)
+					: RunicKind.VANILLA;
+			result.add(new IRunic.Impl(1, rk));
+		}
+
 		if (depth == Level.STARTING_DEPTH) {
 			/*
 			 * There'a always a dynamite bomb at level 1, because bombs are so
@@ -89,14 +100,6 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 				result.add(Bomb.Impl.unplantedBomb(stable.getRandomElement(BombKind.values())));
 		}
 
-		if (Level.STARTING_DEPTH < depth) {
-			/* There's a runic at every level */
-			/* 1/2 chance boost, 1/2 branded */
-			final RunicKind rk = stable.nextBoolean() ? stable.getRandomElement(IRunic.Util.NON_VANILLAS)
-					: RunicKind.VANILLA;
-			result.add(new IRunic.Impl(1, rk));
-		}
-
 		if (6 <= depth && depth <= 7) {
 			/*
 			 * We need to give the player some decent stuff, otherwise there's
@@ -125,45 +128,13 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 			result.add(new PotionImpl(PotionKind.NEGATION));
 		}
 
-		/* There's always a potion of health per level */
-		result.add(new PotionImpl(PotionKind.HEALTH));
-
 		/* -2/+2 variation */
 		final int off = stable.nextInt(3);
 		/* nb items: 5 + [-2,+2] */
 		final int nbItems = stable.nextInt(5 + (stable.nextBoolean() ? -off : off));
 
 		for (int i = 0; i < nbItems; i++) {
-			Item next = null;
-			switch (stable.nextInt(9)) {
-			case 0:
-				next = getWeapon(stable, null);
-				nbWeaponsSoFar += (next == null ? 0 : 1);
-				break;
-			case 1:
-				next = getArmor(stable, depth);
-				break;
-			case 2:
-				next = getShield(stable, depth);
-				break;
-			case 3:
-			case 4:
-				next = Bomb.Impl.unplantedBomb(stable.getRandomElement(BombKind.values()));
-				break;
-			case 5:
-			case 6:
-				next = getPotion(stable);
-				break;
-			case 7:
-				next = getRing(stable);
-				break;
-			case 8:
-				next = getSpell(stable);
-				break;
-			default:
-				Global.errLog(SquidTags.GENERATION,
-						"Unexpected state in " + getClass().getSimpleName() + "::getItems(RNG)");
-			}
+			final Item next = getRandom(stable, depth);
 			if (next != null)
 				result.add(next);
 		}

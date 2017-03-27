@@ -16,8 +16,8 @@ import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.level.IEventHandler;
 import com.hgames.core.dm.level.IQuest;
-import com.hgames.core.dm.level.IStepEffect;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.monster.AI;
@@ -35,7 +35,7 @@ import squidpony.squidmath.RNG;
  * 
  * @author smelC
  */
-public final class StepEffect implements Serializable, IStepEffect {
+public final class StepEffect implements Serializable, IEventHandler {
 
 	protected final Level<?> level;
 
@@ -284,6 +284,11 @@ public final class StepEffect implements Serializable, IStepEffect {
 				break;
 			}
 		}
+	}
+
+	@Override
+	public void pickup(Game<?> game, Level<?> level, IAnimate animate, Item pickedUp, Coord where) {
+		/* Nothing done */
 	}
 
 	@Override

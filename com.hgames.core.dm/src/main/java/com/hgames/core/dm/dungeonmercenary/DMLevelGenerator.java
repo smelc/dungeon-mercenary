@@ -493,7 +493,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	public List<SpecialRoomCreator> getSpecialRoomCreators() {
 		final List<SpecialRoomCreator> result = new ArrayList<SpecialRoomCreator>();
 		result.add(new TreasureChoiceRoomCreator());
-//		if (!specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP) && stable.nextInt(8) == 0)
+		if (!specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP) && stable.nextInt(8) == 0)
 			result.add(new ClosingRoomTrapCreator());
 		return result;
 	}

@@ -1,7 +1,5 @@
 package com.hgames.core.dm.item;
 
-import com.hgames.core.dm.item.spell.SpellImpl;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -15,17 +13,18 @@ import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.armor.ArmorImpl;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
+import com.hgames.core.dm.item.potion.Potion;
+import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.potion.PotionImpl;
 import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.ring.RingImpl;
 import com.hgames.core.dm.item.ring.RingKind;
-import com.hgames.core.dm.item.potion.Potion;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
 import com.hgames.core.dm.item.shield.ShieldImpl;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
+import com.hgames.core.dm.item.spell.SpellImpl;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.item.weapon.Weapons;
 import com.hgames.core.dm.level.Level;
@@ -50,6 +49,8 @@ public interface IItemGenerator {
 	 *         </p>
 	 */
 	public List<Item> getItems(RNG stable, int depth);
+
+	public Item getRandom(RNG stable, int depth);
 
 	public /* @Nullable */Item getReward(RNG stable, int depth);
 
@@ -86,6 +87,32 @@ public interface IItemGenerator {
 			}
 			Global.errLog(SquidTags.GENERATION,
 					"Unmatched index in IItemGenerator.Skeleton.getReward(RNG): " + i);
+			return null;
+		}
+
+		@Override
+		public Item getRandom(RNG stable, int depth) {
+			switch (stable.nextInt(9)) {
+			case 0:
+				return getWeapon(stable, null);
+			case 1:
+				return getArmor(stable, depth);
+			case 2:
+				return getShield(stable, depth);
+			case 3:
+			case 4:
+				return Bomb.Impl.unplantedBomb(stable.getRandomElement(BombKind.values()));
+			case 5:
+			case 6:
+				return getPotion(stable);
+			case 7:
+				return getRing(stable);
+			case 8:
+				return getSpell(stable);
+			default:
+				Global.errLog(SquidTags.GENERATION,
+						"Unexpected state in " + getClass().getSimpleName() + "::getItems(RNG)");
+			}
 			return null;
 		}
 

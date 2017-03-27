@@ -43,6 +43,7 @@ import com.hgames.core.dm.item.ItemPresenter;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.level.BarrelNCoord;
+import com.hgames.core.dm.level.IEventHandler;
 import com.hgames.core.dm.level.ILevelBuildingInstructions;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Level.Layers;
@@ -352,11 +353,19 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 						final boolean done = pickup(element, item, dest,
 								/* write pickup */ true);
 						if (done) {
-							final IMapCell.Floor stack = (IMapCell.Floor) current.grid.map[dest.x][dest.y];
-							assert stack.getOnFloor() == item;
-							stack.remove(false, true, false);
-							current.grid.update(dest.x, dest.y);
-							flyToInventory(current, dest, item);
+							{
+								final List<IEventHandler> ehs = current.getEventHandlers();
+								final int sz = ehs.size();
+								for (int i = 0; i < sz; i++)
+									ehs.get(i).pickup(this, current, element, item, dest);
+							}
+							{
+								final IMapCell.Floor stack = (IMapCell.Floor) current.grid.map[dest.x][dest.y];
+								assert stack.getOnFloor() == item;
+								stack.remove(false, true, false);
+								current.grid.update(dest.x, dest.y);
+								flyToInventory(current, dest, item);
+							}
 						}
 					}
 				} else {

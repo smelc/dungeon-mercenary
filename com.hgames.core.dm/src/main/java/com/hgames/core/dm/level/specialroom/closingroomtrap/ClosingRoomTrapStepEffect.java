@@ -10,6 +10,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.animations.IAnimationsPerformer;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.grid.ILevelColors;
 import com.hgames.core.dm.grid.ILevelColors.Layer;
@@ -17,7 +18,8 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.gridelement.wall.VanillaWall;
-import com.hgames.core.dm.level.IStepEffect;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.level.IEventHandler;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.Level.DestroyKind;
 import com.hgames.core.dm.messages.IMessages;
@@ -33,7 +35,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-final class ClosingRoomTrapStepEffect implements IStepEffect {
+final class ClosingRoomTrapStepEffect implements IEventHandler {
 
 	private static final long serialVersionUID = 8737343558602569460L;
 
@@ -77,6 +79,11 @@ final class ClosingRoomTrapStepEffect implements IStepEffect {
 			now = false;
 		if (!now && activated && !zone.contains(cdest))
 			left = true;
+	}
+
+	@Override
+	public void pickup(Game<?> game, Level<?> level, IAnimate animate, Item pickedUp, Coord where) {
+		/* Nothing done */
 	}
 
 	@Override

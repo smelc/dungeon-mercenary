@@ -428,6 +428,11 @@ public interface IAnimation {
 	 */
 	public static final class Nop extends IAnimation.Skeleton {
 
+		/**
+		 * @param duration
+		 *            Can be negative to indicate that a default value must be
+		 *            used.
+		 */
 		public Nop(Level<?> level, float duration) {
 			super(level, AnimationKind.NOP, duration, true);
 		}

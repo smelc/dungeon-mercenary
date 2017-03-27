@@ -10,7 +10,11 @@ import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.dm.item.IItemGenerator;
+import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.level.IEventHandler;
 import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.level.LightLevelPlacement;
 import com.hgames.core.dm.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorResult;
@@ -57,25 +61,40 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 
 	@Override
 	protected SpecialRoomCreatorResult create(SpecialRoomCreatorInput input, Zone candidate) {
-		// if (!input.isWallDoorEncircled(candidate))
-		// return null;
-		final List<? extends Zone> centers = findItemsZones(input.getStableRNG(), input.getPool(),
-				input.getLevel(), candidate);
+		final RNG stable = input.getStableRNG();
+		final List<DirectionsZone> centers = findItemsZones(stable, input.getPool(), input.getLevel(),
+				candidate);
 		if (centers == null) {
 			if (Global.DEBUG)
 				Global.infoLog(SquidTags.GENERATION, "Could not place a " + getSpecialRoomKind() + " zone");
 			return null;
 		}
-		final SpecialRoomCreatorResult result = new SpecialRoomCreatorResult(candidate, null);
+		final int nbz = centers.size();
+		final Level<?> level = input.getLevel();
+		final LightLevelPlacement placement = input.getPlacement();
+		final IItemGenerator iig = input.getItemGenerator();
+		final Set<Coord> ccenters = new HashSet<Coord>(nbz);
+		for (int i = 0; i < nbz; i++) {
+			final boolean fst = i == 0;
+			final Item item = fst ? input.getItem(false, true) : iig.getRandom(stable, level.depth);
+			final Coord c = centers.get(i).getCenter();
+			ccenters.add(c);
+			final boolean placed = placement.placeItem(c, item, false);
+			/* Effectively remove item */
+			if (placed && fst)
+				input.getItem(false, false);
+		}
+		final IEventHandler handler = new TreasureChoiceRoomStepEffect(ccenters);
+		final SpecialRoomCreatorResult result = new SpecialRoomCreatorResult(candidate, handler);
 		result.addRedCarpetZones(centers);
 		return result;
 	}
 
-	private /* @Nullable */ List<Zone> findItemsZones(RNG stable, HPool pool, Level<?> level,
+	private /* @Nullable */ List<DirectionsZone> findItemsZones(RNG stable, HPool pool, Level<?> level,
 			Zone candidate) {
 		final Direction[] dirs = new Direction[3];
 		fillWithAllExceptOne(stable, dirs, Direction.DIAGONALS);
-		List<Zone> result = findItemsZones0(pool, level, candidate, dirs);
+		List<DirectionsZone> result = findItemsZones0(pool, level, candidate, dirs);
 		if (!acceptableItemsZones(result)) {
 			fillWithAllExceptOne(stable, dirs, Direction.CARDINALS);
 			result = findItemsZones0(pool, level, candidate, dirs);
@@ -83,9 +102,9 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 		return acceptableItemsZones(result) ? result : null;
 	}
 
-	private /* @Nullable */ List<Zone> findItemsZones0(HPool pool, Level<?> level, Zone candidate,
+	private /* @Nullable */ List<DirectionsZone> findItemsZones0(HPool pool, Level<?> level, Zone candidate,
 			Direction[] dirs) {
-		final List<Zone> result = new ArrayList<Zone>();
+		final List<DirectionsZone> result = new ArrayList<DirectionsZone>();
 		final HashSet<Coord> buffer = pool.obtainSC();
 		try {
 			nextDir: for (Direction dir : dirs) {
@@ -93,7 +112,7 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 				for (Coord inCorner : corner) {
 					if (!acceptableCenter(level, inCorner))
 						continue;
-					final Zone zone = circleAroundItem(level, inCorner);
+					final DirectionsZone zone = circleAroundItem(level, inCorner);
 					if (zone != null && !Zones.anyIntersectsWith(result, zone)) {
 						result.add(zone);
 						continue nextDir;
@@ -106,7 +125,7 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 		return result;
 	}
 
-	private static Zone circleAroundItem(Level<?> level, Coord inCorner) {
+	private static DirectionsZone circleAroundItem(Level<?> level, Coord inCorner) {
 		final EnumSet<Direction> dirs = EnumSet.noneOf(Direction.class);
 		for (Direction out : Direction.OUTWARDS) {
 			final Coord c = inCorner.translate(out);
@@ -148,7 +167,7 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 		return true;
 	}
 
-	private static boolean acceptableItemsZones(List<Zone> zones) {
+	private static boolean acceptableItemsZones(List<? extends Zone> zones) {
 		return zones != null && 2 <= zones.size();
 	}
 

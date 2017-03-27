@@ -2,15 +2,17 @@ package com.hgames.core.dm.level;
 
 import java.io.Serializable;
 
+import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.Item;
 
 import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
  */
-public interface IStepEffect extends Serializable {
+public interface IEventHandler extends Serializable {
 
 	/**
 	 * Callback done right before {@code ae} moves to {@code cdest}.
@@ -32,6 +34,13 @@ public interface IStepEffect extends Serializable {
 	 *            The move's destination.
 	 */
 	public void postMove(IGame<?> game, IAnimate ae, Coord cdest);
+
+	/**
+	 * @param animate
+	 * @param pickedUp
+	 * @param where
+	 */
+	public void pickup(Game<?> game, Level<?> level, IAnimate animate, Item pickedUp, Coord where);
 
 	/**
 	 * This method is called after {@link #postMove(IGame, IAnimate, Coord)}.

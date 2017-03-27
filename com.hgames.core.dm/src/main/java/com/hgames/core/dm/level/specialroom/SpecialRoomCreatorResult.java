@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import com.hgames.core.dm.level.IStepEffect;
+import com.hgames.core.dm.level.IEventHandler;
 
 import squidpony.squidgrid.zone.Zone;
 
@@ -14,7 +14,7 @@ import squidpony.squidgrid.zone.Zone;
 public class SpecialRoomCreatorResult {
 
 	protected final Zone zone;
-	protected final /* @Nullable */ IStepEffect stepEffect;
+	protected final /* @Nullable */ IEventHandler stepEffect;
 	private List<Zone> redCarpetZones;
 
 	/**
@@ -23,7 +23,7 @@ public class SpecialRoomCreatorResult {
 	 * @param stepEffect
 	 *            The step effect to install in the Level, or null if none.
 	 */
-	public SpecialRoomCreatorResult(Zone zone, /* @Nullable */ IStepEffect stepEffect) {
+	public SpecialRoomCreatorResult(Zone zone, /* @Nullable */ IEventHandler stepEffect) {
 		this.zone = zone;
 		this.stepEffect = stepEffect;
 	}
@@ -50,7 +50,7 @@ public class SpecialRoomCreatorResult {
 		return redCarpetZones == null ? Collections.<Zone> emptyList() : redCarpetZones;
 	}
 
-	public /* @Nullable */ IStepEffect getStepEffect() {
+	public /* @Nullable */ IEventHandler getStepEffect() {
 		return stepEffect;
 	}
 

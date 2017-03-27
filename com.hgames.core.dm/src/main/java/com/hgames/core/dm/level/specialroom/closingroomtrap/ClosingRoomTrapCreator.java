@@ -9,7 +9,7 @@ import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.spell.SpellImpl;
-import com.hgames.core.dm.level.IStepEffect;
+import com.hgames.core.dm.level.IEventHandler;
 import com.hgames.core.dm.level.LightLevelPlacement;
 import com.hgames.core.dm.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorInput;
@@ -63,7 +63,7 @@ public class ClosingRoomTrapCreator extends AbstractSpecialRoomCreator {
 		if (!placed)
 			/* Could not place escape items */
 			return null;
-		final IStepEffect stepEffect = new ClosingRoomTrapStepEffect(candidate);
+		final IEventHandler stepEffect = new ClosingRoomTrapStepEffect(candidate);
 		return new SpecialRoomCreatorResult(candidate, stepEffect);
 	}
 

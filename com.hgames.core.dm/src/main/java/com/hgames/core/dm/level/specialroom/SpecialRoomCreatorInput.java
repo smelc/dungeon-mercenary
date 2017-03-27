@@ -29,7 +29,6 @@ public final class SpecialRoomCreatorInput {
 	private final HPool pool;
 
 	/** The item generator for the level */
-	@SuppressWarnings("unused")
 	private final IItemGenerator iig;
 	private final RNG stable;
 	private final RNG detail;
@@ -74,6 +73,10 @@ public final class SpecialRoomCreatorInput {
 	 */
 	public final List<Zone> getAvailables() {
 		return availables;
+	}
+
+	public IItemGenerator getItemGenerator() {
+		return iig;
 	}
 
 	public Level<?> getLevel() {
