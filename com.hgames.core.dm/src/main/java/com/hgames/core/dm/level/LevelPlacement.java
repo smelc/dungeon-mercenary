@@ -143,8 +143,13 @@ public class LevelPlacement extends LightLevelPlacement {
 		}
 	}
 
-	/** This method mutes {@link Level#floors} */
-	void placeChests(int nbChests, ArrayList<Item> items, Set<Coord> pathBetweenStairs) {
+	/**
+	 * This method mutes {@link Level#floors}
+	 * 
+	 * @param items
+	 *            A mutable list.
+	 */
+	void placeChests(int nbChests, List<Item> items, Set<Coord> pathBetweenStairs) {
 		final List<Coord> ochests = instructions == null ? null : instructions.getChests(true);
 		final List<Coord> cchests = instructions == null ? null : instructions.getChests(true);
 

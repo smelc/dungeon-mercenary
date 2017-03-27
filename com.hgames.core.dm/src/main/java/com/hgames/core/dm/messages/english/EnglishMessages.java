@@ -884,7 +884,9 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append("As you walk into the room, the door");
 		if (1 < doorsTurned)
 			result.append("s");
-		result.append(" transform into walls!");
+		result.append(" transform" + (doorsTurned == 1 ? "s" : "") + " into ");
+		result.append(doorsTurned == 1 ? "a wall" : "walls");
+		result.append("!");
 		return result.toString();
 	}
 
@@ -2991,8 +2993,8 @@ public class EnglishMessages extends MessagesSkeleton {
 		if (0 != level) {
 			buf.append(level < 0 ? '-' : '+');
 			buf.appendInt(Math.abs(level), null);
+			buf.append(' ');
 		}
-		buf.append(' ');
 		buf.append(kind, colorSpell ? sk.getIColor() : null);
 		buf.append(" spell");
 		return buf;

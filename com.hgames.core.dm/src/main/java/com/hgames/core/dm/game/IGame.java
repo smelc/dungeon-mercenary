@@ -196,6 +196,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 
 	public boolean isKeyboardAvailable();
 
+	public void setInputLocking(boolean val);
+
 	/**
 	 * @author smelC
 	 */
@@ -292,6 +294,11 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 
 		public/* @Nullable */KillList getKillList() {
 			return killLists.isEmpty() ? null : killLists.values().iterator().next();
+		}
+
+		@Override
+		public final void setInputLocking(boolean val) {
+			locked = val;
 		}
 	}
 }

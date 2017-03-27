@@ -104,8 +104,11 @@ final class ClosingRoomTrapStepEffect implements IStepEffect {
 						continue;
 					case FLOOR:
 						final IMapCell.Floor floor = (IMapCell.Floor) mc;
-						if (floor.hasAttribute(FloorAttribute.DOOR))
+						if (floor.hasAttribute(FloorAttribute.DOOR)) {
+							if (floor.hasWalker())
+								return false;
 							affectedDoors.add(neighbor);
+						}
 						continue;
 					}
 					throw Utils.newUnmatchedMapCellKind(mc);
@@ -127,8 +130,13 @@ final class ClosingRoomTrapStepEffect implements IStepEffect {
 					tint = Colors.WHITE;
 				else
 					tint = hcc.unsafeToIColor(ilc.getWalls(Layer.FG).get(0));
+				game.setInputLocking(true); // Matched by (A)
 				for (final Coord affectedDoor : affectedDoors) {
 					final IAnimation anim = new IAnimation.Tint(level, -1, affectedDoor, tint, false);
+					// We could do a single animation for putting the maps and
+					// turning
+					// input locking off. But this works and is fine even if
+					// redundant.
 					anim.setPost(new MustRunnable() {
 						@Override
 						protected void run0() {
@@ -150,8 +158,17 @@ final class ClosingRoomTrapStepEffect implements IStepEffect {
 											"Expected a door at " + affectedDoor + ", but it's okay");
 									return;
 								}
+								if (floor.hasWalker()) {
+									assert false;
+									Global.infoLog(Tags.GAME,
+											"Not replacing door by wall when there's a walker on it");
+									/* Unexpected */
+									return;
+								}
 								level.destroy(game.getDetailRNG(), DestroyKind.DOOR, x, y);
 								level.set(x, y, new VanillaWall(0), true, true);
+								game.putMapsForPlayers(true);
+								game.setInputLocking(false); // (A)
 								return;
 							}
 						}

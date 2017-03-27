@@ -23,7 +23,7 @@ public class SpecialRoomCreatorResult {
 	 * @param stepEffect
 	 *            The step effect to install in the Level, or null if none.
 	 */
-	public SpecialRoomCreatorResult(Zone zone, IStepEffect stepEffect) {
+	public SpecialRoomCreatorResult(Zone zone, /* @Nullable */ IStepEffect stepEffect) {
 		this.zone = zone;
 		this.stepEffect = stepEffect;
 	}
@@ -32,18 +32,26 @@ public class SpecialRoomCreatorResult {
 		return zone;
 	}
 
+	public void addRedCarpetZone(Zone redCarpet) {
+		if (redCarpetZones == null)
+			redCarpetZones = new ArrayList<Zone>();
+		redCarpetZones.add(redCarpet);
+	}
+
+	public void addRedCarpetZones(List<? extends Zone> redCarpets) {
+		if (redCarpets.isEmpty())
+			return;
+		if (redCarpetZones == null)
+			redCarpetZones = new ArrayList<Zone>();
+		redCarpetZones.addAll(redCarpets);
+	}
+
 	public List<Zone> getRedCarpetZones() {
 		return redCarpetZones == null ? Collections.<Zone> emptyList() : redCarpetZones;
 	}
 
 	public /* @Nullable */ IStepEffect getStepEffect() {
 		return stepEffect;
-	}
-
-	void addRedCarpetZone(Zone redCarpet) {
-		if (redCarpetZones == null)
-			redCarpetZones = new ArrayList<Zone>();
-		redCarpetZones.add(redCarpet);
 	}
 
 }

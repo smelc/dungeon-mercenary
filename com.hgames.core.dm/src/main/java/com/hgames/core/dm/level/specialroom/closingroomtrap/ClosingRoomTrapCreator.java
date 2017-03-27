@@ -1,6 +1,12 @@
 package com.hgames.core.dm.level.specialroom.closingroomtrap;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
 import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.bomb.Bomb;
+import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.spell.SpellImpl;
 import com.hgames.core.dm.level.IStepEffect;
@@ -9,9 +15,12 @@ import com.hgames.core.dm.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.dm.level.specialroom.SpecialRoomKind;
+import com.hgames.lib.collection.Collections;
+import com.hgames.lib.collection.list.Lists;
 
 import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
@@ -45,28 +54,31 @@ public class ClosingRoomTrapCreator extends AbstractSpecialRoomCreator {
 
 	@Override
 	protected SpecialRoomCreatorResult create(SpecialRoomCreatorInput input, Zone candidate) {
+		if (!input.isWallDoorEncircled(candidate))
+			return null;
 		final LightLevelPlacement placement = input.getPlacement();
-		final Item escape = getEscapeItem(input);
-		final Coord placedAt = placement.placeItem(candidate, escape, false);
-		if (placedAt == null)
-			/* Could not place escape spell */
+		final Set<Coord> encirclingDoors = input.getEncirclingDoors(candidate);
+		final List<Item> escapeItems = getEscapeItem(input, encirclingDoors);
+		final boolean placed = placement.placeItems(input.getPool(), candidate, escapeItems, false);
+		if (!placed)
+			/* Could not place escape items */
 			return null;
 		final IStepEffect stepEffect = new ClosingRoomTrapStepEffect(candidate);
 		return new SpecialRoomCreatorResult(candidate, stepEffect);
 	}
 
-	private Item getEscapeItem(SpecialRoomCreatorInput input) {
-		// final RNG stable = input.getStableRNG();
-		// if (stable.nextBoolean())
-		return SpellImpl.newSpellForItemPlacement(SpellKind.TELEPORTATION);
-		// else
-		// /*
-		// * Returning one bomb even if multiple doors are closed is safe,
-		// * because we take care that the room's external border isn't on the
-		// * mandatory path. -> tartelette because we have to extract doors
-		// again.
-		// */
-		// return Bomb.Impl.unplantedBomb(BombKind.DYNAMITE);
+	private List<Item> getEscapeItem(SpecialRoomCreatorInput input, Set<Coord> encirclingDoors) {
+		final RNG stable = input.getStableRNG();
+		final int nbDoors = encirclingDoors.size();
+		if (nbDoors <= 2 && stable.nextBoolean()
+				&& !Collections.containsAny(input.getPathBetweenStairs(), encirclingDoors)) {
+			final List<Item> result = new ArrayList<Item>(nbDoors);
+			for (int i = 0; i < nbDoors; i++)
+				result.add(Bomb.Impl.unplantedBomb(BombKind.DYNAMITE));
+			return result;
+		} else
+			return Lists.<Item> newSingletonArrayList(
+					SpellImpl.newSpellForItemPlacement(SpellKind.TELEPORTATION));
 	}
 
 }

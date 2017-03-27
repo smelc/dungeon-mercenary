@@ -34,6 +34,7 @@ import com.hgames.core.dm.level.MapGenerator.RawMap;
 import com.hgames.core.dm.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.dm.level.specialroom.SpecialRoomKind;
 import com.hgames.core.dm.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
+import com.hgames.core.dm.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
 import com.hgames.core.dm.monster.IMonsterGenerator;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.monster.Monsters.MonstersFactory;
@@ -491,7 +492,8 @@ public class DMLevelGenerator implements LevelGenerator {
 	@Override
 	public List<SpecialRoomCreator> getSpecialRoomCreators() {
 		final List<SpecialRoomCreator> result = new ArrayList<SpecialRoomCreator>();
-		if (!specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP) && stable.nextInt(8) == 0)
+		result.add(new TreasureChoiceRoomCreator());
+//		if (!specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP) && stable.nextInt(8) == 0)
 			result.add(new ClosingRoomTrapCreator());
 		return result;
 	}

@@ -41,9 +41,15 @@ public interface IItemGenerator {
 
 	/**
 	 * @param stable
-	 * @return The requested number of items. May not be honored.
+	 * @return The requested number of items. May not be honored. Most important
+	 *         items are in the first positions (in other words: items that
+	 *         should be placed no matter what). Optional items are last.
+	 * 
+	 *         <p>
+	 *         The returned list is fresh if non empty, and mutable.
+	 *         </p>
 	 */
-	public Collection<Item> getItems(RNG stable, int depth);
+	public List<Item> getItems(RNG stable, int depth);
 
 	public /* @Nullable */Item getReward(RNG stable, int depth);
 
@@ -156,7 +162,14 @@ public interface IItemGenerator {
 				}
 				k = stable.getRandomElement(possibles);
 			}
-			return new SpellImpl(getNbRunics(stable, k == null ? 0 : k.getBoostProbability()), k, false);
+			final int boost;
+			if (k == null)
+				boost = 0;
+			else {
+				// Because branded spells are always generated +1
+				boost = getNbRunics(stable, k.getBoostProbability()) + 1;
+			}
+			return new SpellImpl(boost, k, false);
 		}
 
 		protected Ring getRing(RNG stable) {

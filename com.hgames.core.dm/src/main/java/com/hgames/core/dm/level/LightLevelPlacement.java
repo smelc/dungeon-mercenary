@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Queue;
@@ -37,6 +38,7 @@ import com.hgames.core.dm.gridelement.wall.VanillaWall;
 import com.hgames.core.dm.item.IItemGenerator;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.level.MapGenerator.RawMap;
+import com.hgames.core.dm.pool.HPool;
 import com.hgames.lib.collection.iterable.Iterables;
 import com.hgames.rhogue.generation.ForwardingBoundedIterator;
 import com.hgames.rhogue.generation.RandomStartMapIterator;
@@ -337,6 +339,32 @@ public class LightLevelPlacement {
 				return c;
 		}
 		return null;
+	}
+
+	/** @return Whether the items could be placed. */
+	public boolean placeItems(/* @Nullable */ HPool pool, Zone zone, List<Item> items, boolean dry) {
+		/*
+		 * If 'dry' is false, no need to keep track of consumed spots, the Level
+		 * does it
+		 */
+		final HashSet<Coord> consumeds = dry ? (pool == null ? new HashSet<Coord>() : pool.obtainSC()) : null;
+		final int nbi = items.size();
+		nextItem: for (int i = 0; i < nbi; i++) {
+			final Item item = items.get(i);
+			for (Coord c : zone) {
+				if (consumeds != null && consumeds.contains(c))
+					continue;
+				if (placeItem(c, item, dry)) {
+					if (consumeds != null)
+						consumeds.add(c);
+					continue nextItem;
+				}
+			}
+			return false;
+		}
+		if (pool != null && consumeds != null)
+			pool.freeSC(consumeds);
+		return true;
 	}
 
 	private boolean isAcceptableForItemPlacement(FloorTerrain lop) {

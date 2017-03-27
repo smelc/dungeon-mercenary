@@ -34,7 +34,7 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 	}
 
 	public static Spell newSpellForItemPlacement(/* @Nullable */ SpellKind spellKind) {
-		return new SpellImpl(0, spellKind, false);
+		return new SpellImpl(spellKind == null ? 0 : 1, spellKind, false);
 	}
 
 	public static Spell createMonsterSpell(int level, SpellKind spellKind) {

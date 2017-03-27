@@ -20,7 +20,6 @@ import com.hgames.core.dm.item.spell.Spell.ProjectileSpellKind;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.weapon.IWeaponDamage;
 import com.hgames.core.dm.messages.IDescriptions;
-import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 
 import squidpony.ColoredStringList;
@@ -525,9 +524,10 @@ public class EnglishSpellsDescription {
 		buf.addText("This ");
 		addSpellLevel(buf, spell);
 		buf.addText("spell of ");
-		buf.addColoredText("teleportation", sk.getIColor());
+		final IColor c = sk.getIColor();
+		buf.addColoredText("teleportation", c);
 		buf.addText(" is a versatile spell, that allows to ");
-		buf.addColoredText("teleport", Colors.BLUE);
+		buf.addColoredText("teleport", c);
 		buf.addText(" the caster, an ally, an opponent, or a thing.");
 		buf.addText(" The affected element is teleported away to a random location in the current level.");
 		buf.addEmptyLine();

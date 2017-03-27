@@ -67,6 +67,7 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.level.ILevel;
+import com.hgames.rhogue.zone.Zones;
 
 import squidpony.SquidTags;
 import squidpony.squidai.DijkstraMap;
@@ -283,7 +284,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		placeCorpses(lg, stable);
 
-		final ArrayList<Item> items = new ArrayList<Item>(iig.getItems(stable, depth));
+		final List<Item> items = iig.getItems(stable, depth);
 
 		final LevelPlacement placement = new LevelPlacement(this, instructions, stable, detail);
 
@@ -300,6 +301,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		/* Monsters that cannot be moved after being placed */
 		final Set<IAnimate> inamovible = pool.obtainSAE();
 
+		// 'iig' is used to place rewards close to dangerous monsters
 		this.monsters = placement.placeMonsters(lg, iig, gmap, inamovible);
 
 		if (levelKind.accepts(QuestKind.CEMETERY))
@@ -321,9 +323,20 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		if (!srcreators.isEmpty()) {
 			final ZOIComputer zoi = new ZOIComputer(this, gmap);
 			final List<Zone> availables = zoi.getSpecialRooms();
+			final Iterator<Zone> ait = availables.iterator();
+			while (ait.hasNext()) {
+				final Zone next = ait.next();
+				if (Zones.isAdjacentTo(next, start) || Zones.isAdjacentTo(next, exit)) {
+					if (Global.DEBUG)
+						Global.infoLog(SquidTags.GENERATION,
+								"Removed zone from candidates because it is adjacent to start (" + start
+										+ ") or exit (" + exit + ")");
+					ait.remove();
+				}
+			}
 			final EnumMultiset<SpecialRoomKind> shistory = lg.getSpecialRoomHistory();
-			final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(stable, detail, shistory, this,
-					gmap.pathBetweenStairs, availables);
+			final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, iig, stable, detail,
+					shistory, this, gmap.pathBetweenStairs, availables, items);
 			for (SpecialRoomCreator srcreator : lg.getSpecialRoomCreators()) {
 				final SpecialRoomCreatorResult created = srcreator.create(input);
 				if (created != null) {

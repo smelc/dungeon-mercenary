@@ -1,0 +1,187 @@
+package com.hgames.core.dm.level.specialroom.treasurechoiceroom;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import com.hgames.core.dm.Global;
+import com.hgames.core.dm.MustRunnable;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.animations.IAnimation;
+import com.hgames.core.dm.animations.IAnimationsPerformer;
+import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.game.IGame;
+import com.hgames.core.dm.grid.ILevelColors;
+import com.hgames.core.dm.grid.ILevelColors.Layer;
+import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.dm.gridelement.wall.VanillaWall;
+import com.hgames.core.dm.level.IStepEffect;
+import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.level.Level.DestroyKind;
+import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.pool.HPool;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.zone.Zones;
+
+import squidpony.squidgrid.zone.Zone;
+import squidpony.squidmath.Coord;
+
+/**
+ * @author smelC
+ */
+final class TreasureChoiceRoomStepEffect implements IStepEffect {
+
+	private static final long serialVersionUID = 8737343558602569460L;
+
+	private boolean activated;
+	private boolean left;
+
+	private final Zone zone;
+	/**
+	 * Doors adjacent to {@link #zone}, that are replaced by walls when the trap
+	 * activates
+	 */
+	private transient Set<Coord> doors;
+
+	TreasureChoiceRoomStepEffect(Zone zone) {
+		this.activated = false;
+		this.left = false;
+		this.zone = zone;
+	}
+
+	@Override
+	public void preMove(IGame<?> game, IAnimate ae, Coord cdest) {
+		/* Nothing to do */
+	}
+
+	@Override
+	public void postMove(IGame<?> game, IAnimate ae, Coord cdest) {
+		if (!ae.isPlayer())
+			return;
+		final Level<?> level = ae.getLevel();
+		if (level == null)
+			return;
+		final boolean now;
+		final HPool pool = game.getGlobal().getPool();
+		if (!activated && activate(pool, game, level, cdest, true)) {
+			assert doors == null;
+			activate(pool, game, level, cdest, false);
+			activated = true;
+			now = true;
+			assert doors != null;
+		} else
+			now = false;
+		if (!now && activated && !zone.contains(cdest))
+			left = true;
+	}
+
+	@Override
+	public boolean shouldBeRemoved() {
+		assert !left || activated;
+		return activated && left;
+	}
+
+	private boolean activate(HPool pool, final IGame<?> game, final Level<?> level, Coord cdest,
+			boolean dry) {
+		assert !activated;
+		if (!zone.contains(cdest))
+			return false;
+		final HashSet<Coord> affectedDoors = pool.obtainSC();
+		try {
+			final HashSet<Coord> border = pool.obtainSC();
+			try {
+				for (Coord neighbor : Zones.externalBorder(zone, border)) {
+					final IMapCell mc = level.getMapCellAt(neighbor.x, neighbor.y);
+					if (mc == null)
+						continue;
+					switch (mc.getMapCellKind()) {
+					case CHASM:
+					case WALL:
+						continue;
+					case FLOOR:
+						final IMapCell.Floor floor = (IMapCell.Floor) mc;
+						if (floor.hasAttribute(FloorAttribute.DOOR)) {
+							if (floor.hasWalker())
+								return false;
+							affectedDoors.add(neighbor);
+						}
+						continue;
+					}
+					throw Utils.newUnmatchedMapCellKind(mc);
+				}
+			} finally {
+				pool.freeSC(border);
+			}
+			final int doorsTurned = affectedDoors.size();
+			final boolean result = 0 < doorsTurned;
+			if (result && !dry) {
+				final IMessageService ms = game.getMessageService();
+				final IMessages msgs = game.getMessages();
+				ms.write(msgs.asYouStepInsideTheRoomTheDoorsTurnIntoWalls(doorsTurned));
+				final IAnimationsPerformer animator = game.getAnimationsPerformer();
+				final IColor tint;
+				final HColorCenter<?> hcc = game.getColorCenter();
+				final ILevelColors<?> ilc = hcc.getLevelColors();
+				if (ilc == null)
+					tint = Colors.WHITE;
+				else
+					tint = hcc.unsafeToIColor(ilc.getWalls(Layer.FG).get(0));
+				game.setInputLocking(true); // Matched by (A)
+				for (final Coord affectedDoor : affectedDoors) {
+					final IAnimation anim = new IAnimation.Tint(level, -1, affectedDoor, tint, false);
+					// We could do a single animation for putting the maps and
+					// turning
+					// input locking off. But this works and is fine even if
+					// redundant.
+					anim.setPost(new MustRunnable() {
+						@Override
+						protected void run0() {
+							final int x = affectedDoor.x;
+							final int y = affectedDoor.y;
+							final IMapCell mc = level.getMapCellAt(x, y);
+							if (mc == null)
+								return;
+							switch (mc.getMapCellKind()) {
+							case CHASM:
+							case WALL:
+								Global.infoLog(Tags.GAME,
+										"Expected a floor at " + affectedDoor + ", but it's okay");
+								return;
+							case FLOOR:
+								final IMapCell.Floor floor = (IMapCell.Floor) mc;
+								if (!floor.hasAttribute(FloorAttribute.DOOR)) {
+									Global.infoLog(Tags.GAME,
+											"Expected a door at " + affectedDoor + ", but it's okay");
+									return;
+								}
+								if (floor.hasWalker()) {
+									assert false;
+									Global.infoLog(Tags.GAME,
+											"Not replacing door by wall when there's a walker on it");
+									/* Unexpected */
+									return;
+								}
+								level.destroy(game.getDetailRNG(), DestroyKind.DOOR, x, y);
+								level.set(x, y, new VanillaWall(0), true, true);
+								game.putMapsForPlayers(true);
+								game.setInputLocking(false); // (A)
+								return;
+							}
+						}
+					});
+					animator.enqueueAnimation(anim);
+				}
+			}
+			return result;
+		} finally {
+			if (!dry)
+				doors = new HashSet<Coord>(affectedDoors);
+			pool.freeSC(affectedDoors);
+		}
+	}
+
+}

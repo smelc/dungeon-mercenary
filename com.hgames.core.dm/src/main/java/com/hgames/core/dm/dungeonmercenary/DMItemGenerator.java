@@ -41,7 +41,7 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	}
 
 	@Override
-	public Collection<Item> getItems(RNG stable, int depth) {
+	public List<Item> getItems(RNG stable, int depth) {
 		final List<Item> result = new ArrayList<Item>(16);
 
 		/*
