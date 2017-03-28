@@ -1,12 +1,12 @@
 package com.hgames.core.dm.level.specialroom.treasurechoiceroom;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
@@ -23,8 +23,8 @@ import com.hgames.core.dm.pool.HPool;
 import com.hgames.rhogue.zone.DirectionsZone;
 import com.hgames.rhogue.zone.Zones;
 
-import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.zone.ListZone;
 import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.RNG;
@@ -36,7 +36,7 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 
 	@Override
 	public int minRoomSize() {
-		return 9;
+		return 6;
 	}
 
 	@Override
@@ -62,34 +62,56 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 	@Override
 	protected SpecialRoomCreatorResult create(SpecialRoomCreatorInput input, Zone candidate) {
 		final RNG stable = input.getStableRNG();
-		final List<DirectionsZone> centers = findItemsZones(stable, input.getPool(), input.getLevel(),
-				candidate);
-		if (centers == null) {
-			if (Global.DEBUG)
-				Global.infoLog(SquidTags.GENERATION, "Could not place a " + getSpecialRoomKind() + " zone");
-			return null;
-		}
-		final int nbz = centers.size();
 		final Level<?> level = input.getLevel();
 		final LightLevelPlacement placement = input.getPlacement();
+		final Set<Coord> ccenters;
+		{
+			ccenters = new HashSet<Coord>();
+			findItemsLocations(stable, placement, level, candidate, ccenters);
+			if (ccenters.isEmpty())
+				/* Failure */
+				return null;
+		}
 		final IItemGenerator iig = input.getItemGenerator();
-		final Set<Coord> ccenters = new HashSet<Coord>(nbz);
-		for (int i = 0; i < nbz; i++) {
+		int i = -1;
+		for (Coord center : ccenters) {
+			i++;
 			final boolean fst = i == 0;
 			final Item item = fst ? input.getItem(false, true) : iig.getRandom(stable, level.depth);
-			final Coord c = centers.get(i).getCenter();
-			ccenters.add(c);
-			final boolean placed = placement.placeItem(c, item, false);
+			final boolean placed = placement.placeItem(center, item, false);
+			assert placed;
 			/* Effectively remove item */
 			if (placed && fst)
 				input.getItem(false, false);
 		}
 		final IEventHandler handler = new TreasureChoiceRoomStepEffect(ccenters);
 		final SpecialRoomCreatorResult result = new SpecialRoomCreatorResult(candidate, handler);
-		result.addRedCarpetZones(centers);
+		result.addRedCarpetZone(buildRedCarpetZone(candidate, ccenters));
 		return result;
 	}
 
+	private void findItemsLocations(RNG stable, LightLevelPlacement placement, Level<?> level, Zone candidate,
+			Set<Coord> buffer) {
+		final ArrayList<Coord> shuffle = new ArrayList<Coord>(candidate.size());
+		stable.shuffle(candidate.getAll(), shuffle);
+		final int sz = shuffle.size();
+		assert sz == candidate.size();
+		final int howManyItems = getHowManyItems(stable, candidate);
+		for (int i = 0; i < sz; i++) {
+			final Coord c = shuffle.get(i);
+			assert !buffer.contains(c);
+			if (placement.placeItem(c, null, true) && !hasAdjacent(buffer, c) && !cardinalToDoor(level, c)) {
+				buffer.add(c);
+				if (buffer.size() == howManyItems)
+					/* Success */
+					return;
+			}
+		}
+		/* Failure */
+		buffer.clear();
+	}
+
+	@SuppressWarnings("unused")
 	private /* @Nullable */ List<DirectionsZone> findItemsZones(RNG stable, HPool pool, Level<?> level,
 			Zone candidate) {
 		final Direction[] dirs = new Direction[3];
@@ -123,6 +145,44 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 			pool.freeSC(buffer);
 		}
 		return result;
+	}
+
+	private static boolean cardinalToDoor(Level<?> level, Coord c) {
+		for (Direction dir : Direction.CARDINALS) {
+			final IMapCell mc = level.getMapCellAt(c.x + dir.deltaX, c.y + dir.deltaY);
+			if (mc == null)
+				continue;
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				continue;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				if (floor.hasAttribute(FloorAttribute.DOOR))
+					return false;
+				continue;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+		return false;
+	}
+
+	private static Zone buildRedCarpetZone(Zone candidate, Set<Coord> items) {
+		final List<Coord> all = candidate.getAll();
+		final int nba = all.size();
+		final List<Coord> redCarpet = new ArrayList<Coord>(Math.max(0, nba - items.size()));
+		for (int i = 0; i < nba; i++) {
+			final Coord c = all.get(i);
+			if (!items.contains(c))
+				redCarpet.add(c);
+		}
+		return new ListZone(redCarpet);
+	}
+
+	private static int getHowManyItems(RNG stable, Zone candidate) {
+		final int sz = candidate.size();
+		final int base = sz <= 10 ? 1 : (sz <= 20 ? 2 : 3);
+		return base + stable.nextInt(3);
 	}
 
 	private static DirectionsZone circleAroundItem(Level<?> level, Coord inCorner) {
@@ -183,5 +243,13 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 				buf[i - 1] = avail[i];
 		}
 		assert !Utils.hasNull(buf);
+	}
+
+	private static boolean hasAdjacent(Collection<Coord> collection, Coord c) {
+		for (Coord d : collection) {
+			if (d.isAdjacent(c))
+				return true;
+		}
+		return false;
 	}
 }

@@ -25,13 +25,13 @@ import squidpony.squidmath.Coord;
  */
 final class TreasureChoiceRoomStepEffect implements IEventHandler {
 
-	private final Set<Coord> centers;
+	private final Set<Coord> whereItemsAre;
 	private boolean toRemove;
 
 	private static final long serialVersionUID = 8737343558602569460L;
 
 	TreasureChoiceRoomStepEffect(Set<Coord> centers) {
-		this.centers = centers;
+		this.whereItemsAre = centers;
 		this.toRemove = false;
 	}
 
@@ -52,23 +52,23 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 			assert false;
 			return;
 		}
-		if (!centers.contains(where))
+		if (!whereItemsAre.contains(where))
 			return;
 
 		final IAnimationsPerformer ap = game.getAnimationsPerformer();
 		int howMany = 0;
 		int howManyVisible = 0;
-		for (final Coord center : centers) {
-			if (center.equals(where))
+		for (final Coord whereAnItemIs : whereItemsAre) {
+			if (whereAnItemIs.equals(where))
 				continue;
 			howMany++;
-			if (level.visibleByPlayersFOV(center))
+			if (level.visibleByPlayersFOV(whereAnItemIs))
 				howManyVisible++;
-			final IAnimation tint = new IAnimation.Tint(level, -1, center, Colors.WHITE, true);
+			final IAnimation tint = new IAnimation.Tint(level, -1, whereAnItemIs, Colors.WHITE, true);
 			tint.setPost(new MustRunnable() {
 				@Override
 				protected void run0() {
-					final IMapCell mc = level.getMapCellAt(center.x, center.y);
+					final IMapCell mc = level.getMapCellAt(whereAnItemIs.x, whereAnItemIs.y);
 					switch (mc.getMapCellKind()) {
 					case CHASM:
 					case WALL:
@@ -91,6 +91,7 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 				@Override
 				protected void run0() {
 					game.setInputLocking(false);
+					game.putMapsForPlayers(true);
 				}
 			});
 			ap.enqueueAnimation(animation);

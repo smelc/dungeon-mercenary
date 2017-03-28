@@ -329,8 +329,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				if (Zones.isAdjacentTo(next, start) || Zones.isAdjacentTo(next, exit)) {
 					if (Global.DEBUG)
 						Global.infoLog(SquidTags.GENERATION,
-								"Removed zone from candidates because it is adjacent to start (" + start
-										+ ") or exit (" + exit + ")");
+								"Removed zone (" + next + ") from candidates because it is adjacent to start "
+										+ start + " or exit " + exit);
 					ait.remove();
 				}
 			}

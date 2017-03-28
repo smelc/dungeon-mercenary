@@ -307,9 +307,13 @@ public class LightLevelPlacement {
 	/**
 	 * Also see {@link LevelExtras} and {@link LevelPlacement}.
 	 * 
+	 * @param item
+	 *            The item to put, or {@code null} (only allowed if {@code dry}
+	 *            holds).
 	 * @return Whether the item could be placed.
 	 */
-	public boolean placeItem(Coord c, Item item, boolean dry) {
+	public boolean placeItem(Coord c, /* @Nullable */ Item item, boolean dry) {
+		assert item != null || dry;
 		final IMapCell[][] map = level.grid.map;
 		final IMapCell mc = map[c.x][c.y];
 		switch (mc.getMapCellKind()) {
@@ -333,7 +337,13 @@ public class LightLevelPlacement {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	public /* @Nullable */ Coord placeItem(Zone zone, Item item, boolean dry) {
+	/**
+	 * @param item
+	 *            The item to put, or {@code null} (only allowed if {@code dry}
+	 *            holds).
+	 * @return Whether the item could be placed.
+	 */
+	public /* @Nullable */ Coord placeItem(Zone zone, /* @Nullable */ Item item, boolean dry) {
 		for (Coord c : zone) {
 			if (placeItem(c, item, dry))
 				return c;
