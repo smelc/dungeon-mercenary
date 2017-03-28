@@ -18,6 +18,7 @@ import com.hgames.core.dm.messages.IMessages;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.game.IMessageService;
 
+import squidpony.squidgrid.zone.Zone;
 import squidpony.squidmath.Coord;
 
 /**
@@ -25,12 +26,15 @@ import squidpony.squidmath.Coord;
  */
 final class TreasureChoiceRoomStepEffect implements IEventHandler {
 
+	private final Zone redCarpet;
 	private final Set<Coord> whereItemsAre;
+	private boolean entered = false;
 	private boolean toRemove;
 
 	private static final long serialVersionUID = 8737343558602569460L;
 
-	TreasureChoiceRoomStepEffect(Set<Coord> centers) {
+	TreasureChoiceRoomStepEffect(Zone redCarpet, Set<Coord> centers) {
+		this.redCarpet = redCarpet;
 		this.whereItemsAre = centers;
 		this.toRemove = false;
 	}
@@ -42,7 +46,12 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 
 	@Override
 	public void postMove(IGame<?> game, IAnimate ae, Coord cdest) {
-		/* Nothing to do */
+		if (!entered && redCarpet.contains(cdest)) {
+			final IMessageService ms = game.getMessageService();
+			final IMessages msgs = game.getMessages();
+			ms.write(msgs.youEnterWhatSeemsToBeAnOldTreasureRoom());
+			entered = true;
+		}
 	}
 
 	@Override
@@ -75,8 +84,10 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 						return;
 					case FLOOR:
 						final IMapCell.Floor floor = (IMapCell.Floor) mc;
-						if (floor.hasAttribute(FloorAttribute.ITEM))
+						if (floor.hasAttribute(FloorAttribute.ITEM)) {
 							floor.remove(false, true, false);
+							game.putMapsForPlayers(true);
+						}
 						return;
 					}
 					throw Utils.newUnmatchedMapCellKind(mc);
@@ -91,7 +102,6 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 				@Override
 				protected void run0() {
 					game.setInputLocking(false);
-					game.putMapsForPlayers(true);
 				}
 			});
 			ap.enqueueAnimation(animation);

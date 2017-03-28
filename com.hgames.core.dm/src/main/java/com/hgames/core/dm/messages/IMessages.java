@@ -272,6 +272,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youCannotPullOrPushTheBarrels();
 
+	public String youEnterWhatSeemsToBeAnOldTreasureRoom();
+
 	public String youMissYourSpecialAttack(Weapon w);
 
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a);

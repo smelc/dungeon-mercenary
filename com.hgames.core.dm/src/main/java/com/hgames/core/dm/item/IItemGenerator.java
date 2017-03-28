@@ -7,8 +7,10 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Item.ItemCategory;
+import com.hgames.core.dm.item.Item.ItemKind;
 import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.armor.ArmorImpl;
 import com.hgames.core.dm.item.bomb.Bomb;
@@ -51,6 +53,8 @@ public interface IItemGenerator {
 	public List<Item> getItems(RNG stable, int depth);
 
 	public Item getRandom(RNG stable, int depth);
+
+	public List<Item> getTreasureRooms(RNG stable, int nb, int depth);
 
 	public /* @Nullable */Item getReward(RNG stable, int depth);
 
@@ -114,6 +118,70 @@ public interface IItemGenerator {
 						"Unexpected state in " + getClass().getSimpleName() + "::getItems(RNG)");
 			}
 			return null;
+		}
+
+		@Override
+		public List<Item> getTreasureRooms(RNG stable, int nb, int depth) {
+			EnumSet<ItemKind> authorizeds = null;
+			switch (stable.nextInt(6)) {
+			case 0:
+				/* A spell room */
+				authorizeds = EnumSet.of(ItemKind.SPELL);
+				break;
+			case 1:
+				/* A warrior room */
+				authorizeds = EnumSet.noneOf(ItemKind.class);
+				authorizeds.add(ItemKind.WEAPON);
+				authorizeds.add(ItemKind.ARMOR);
+				authorizeds.add(ItemKind.SPELL);
+				break;
+			case 2:
+				/* A bomb room */
+				authorizeds = EnumSet.of(ItemKind.BOMB);
+				break;
+			default:
+				/* Mix */
+				authorizeds = EnumSet.allOf(ItemKind.class);
+				/* Remove consumables */
+				authorizeds.remove(ItemKind.POTION);
+				authorizeds.remove(ItemKind.BOMB);
+				break;
+			}
+			final List<Item> result = new ArrayList<Item>(nb);
+			for (int i = 0; i < nb; i++)
+				result.add(getTreasureRoom(stable, depth, authorizeds));
+			return result;
+		}
+
+		private Item getTreasureRoom(RNG stable, int depth, EnumSet<ItemKind> authorizeds) {
+			final ItemKind ik;
+			if (authorizeds == null)
+				ik = stable.getRandomElement(ItemKind.values());
+			else
+				ik = stable.getRandomElement(authorizeds);
+			return getRandom(stable, ik, depth);
+		}
+
+		protected Item getRandom(RNG stable, ItemKind kind, int depth) {
+			switch (kind) {
+			case WEAPON:
+				return getWeapon(stable, null);
+			case ARMOR:
+				return getArmor(stable, depth);
+			case SHIELD:
+				return getShield(stable, depth);
+			case BOMB:
+				return Bomb.Impl.unplantedBomb(stable.getRandomElement(BombKind.values()));
+			case POTION:
+				return getPotion(stable);
+			case RING:
+				return getRing(stable);
+			case SPELL:
+				return getSpell(stable);
+			case RUNIC:
+				return getRunic(stable);
+			}
+			throw Utils.newUnmatchedISE(kind);
 		}
 
 		protected Weapon getWeapon(RNG stable, /* @Nullable */EnumSet<ItemCategory> categories) {

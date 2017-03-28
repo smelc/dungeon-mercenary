@@ -763,6 +763,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String youEnterWhatSeemsToBeAnOldTreasureRoom() {
+		return "You enter what seems to be an old treasure vault.";
+	}
+
+	@Override
 	public String youMissYourSpecialAttack(Weapon w) {
 		return "You miss your " + en_presentWeaponKind(w.getWeaponKind()) + "'s special attack.";
 	}

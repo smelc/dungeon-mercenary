@@ -72,22 +72,45 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 				/* Failure */
 				return null;
 		}
+		final int nbc = ccenters.size();
+		final List<Item> items = new ArrayList<Item>(nbc);
+		// items.add(input.getItem(false, true));
 		final IItemGenerator iig = input.getItemGenerator();
+		if (0 < nbc)
+			items.addAll(iig.getTreasureRooms(stable, nbc, level.depth));
 		int i = -1;
 		for (Coord center : ccenters) {
 			i++;
-			final boolean fst = i == 0;
-			final Item item = fst ? input.getItem(false, true) : iig.getRandom(stable, level.depth);
-			final boolean placed = placement.placeItem(center, item, false);
+			// final boolean fst = i == 0;
+			final Item item = items.get(i);
+			final boolean placed = putItem(level, placement, center, item);
 			assert placed;
 			/* Effectively remove item */
-			if (placed && fst)
-				input.getItem(false, false);
+			// if (placed && fst)
+			// input.getItem(false, false);
 		}
-		final IEventHandler handler = new TreasureChoiceRoomStepEffect(ccenters);
+		final Zone redCarpet = buildRedCarpetZone(candidate, ccenters);
+		final IEventHandler handler = new TreasureChoiceRoomStepEffect(redCarpet, ccenters);
 		final SpecialRoomCreatorResult result = new SpecialRoomCreatorResult(candidate, handler);
-		result.addRedCarpetZone(buildRedCarpetZone(candidate, ccenters));
+		result.addRedCarpetZone(redCarpet);
 		return result;
+	}
+
+	private boolean putItem(Level<?> level, LightLevelPlacement placement, Coord c, Item item) {
+		final IMapCell mc = level.getMapCellAt(c.x, c.y);
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			assert false;
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (floor.hasAttribute(FloorAttribute.BARREL))
+				floor.removeBarrel();
+			final boolean placed = placement.placeItem(c, item, false);
+			return placed;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	private void findItemsLocations(RNG stable, LightLevelPlacement placement, Level<?> level, Zone candidate,
@@ -159,7 +182,7 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 			case FLOOR:
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
 				if (floor.hasAttribute(FloorAttribute.DOOR))
-					return false;
+					return true;
 				continue;
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
