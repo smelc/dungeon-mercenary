@@ -100,4 +100,9 @@ public class KeysInterpretation implements IKeysInterpretation {
 		else
 			return null;
 	}
+
+	@Override
+	public boolean isExplore(char c) {
+		return c == 'x';
+	}
 }

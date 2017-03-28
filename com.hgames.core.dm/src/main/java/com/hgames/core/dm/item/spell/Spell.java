@@ -3,6 +3,8 @@ package com.hgames.core.dm.item.spell;
 import java.io.Serializable;
 
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.PathChoosingSolver;
+import com.hgames.core.dm.PathChoosingSolver.ThrowableOrSpellTarget;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.effect.EffectKind;
@@ -12,7 +14,6 @@ import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunic.SlayingKind;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.ThrowableItemSolver.ThrowableOrSpellTarget;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.lib.color.Colors;
@@ -520,12 +521,12 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 			return result;
 		}
 
-		public ThrowableOrSpellTarget getTargetKind() {
+		public PathChoosingSolver.ThrowableOrSpellTarget getTargetKind() {
 			switch (this) {
 			case BLOOD_LUST:
 			case HEALTH:
 			case PROTECTION:
-				return ThrowableOrSpellTarget.ALLY_OR_ITSELF;
+				return PathChoosingSolver.ThrowableOrSpellTarget.ALLY_OR_ITSELF;
 			case DRAGON_BREATH:
 			case DRAGON_SLAYING:
 			case FIREBOLT:
@@ -539,9 +540,9 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 			case TELEPORTATION:
 			case UNDEAD_SLAYING:
 			case VAMPIRISM:
-				return ThrowableOrSpellTarget.ENEMY;
+				return PathChoosingSolver.ThrowableOrSpellTarget.ENEMY;
 			case RAISE_SKELETON:
-				return ThrowableOrSpellTarget.BURIED;
+				return PathChoosingSolver.ThrowableOrSpellTarget.BURIED;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

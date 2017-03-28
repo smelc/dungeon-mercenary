@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IKeysInterpretation;
 import com.hgames.core.dm.IKeysInterpretation.Action;
+import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.SerifFontUser;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.ThrowMode;
@@ -19,7 +20,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.item.ThrowableItemSolver;
+import com.hgames.core.dm.item.ThrowableOrSpellItem;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.move.MoveOption;
@@ -28,6 +29,7 @@ import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
 import com.hgames.gdx.dm.game.MessageService;
+import com.hgames.gdx.dm.panel.DescriptionSolver;
 import com.hgames.gdx.dm.panel.PermanentInventoryPanel;
 import com.hgames.gdx.dm.panel.itempanel.SpellCastingSolver;
 import com.hgames.gdx.dm.panel.textandchoices.YesNoPanel;
@@ -101,15 +103,14 @@ public class GameInputProcessor implements InputProcessor {
 			}
 
 			if (!someMenu) {
+				final ThrowMode tw = game.getThrowMode();
 				final Direction d = getArrowDirection(keycode);
 				if (d != null) {
 					handleDirection(d);
 					return true;
 				}
 
-				if (Keys.ENTER == keycode && game.extras.isInThrowMode()) {
-					final ThrowMode tw = game.getThrowMode();
-					assert tw.impactPoint != null;
+				if (tw != null && Keys.ENTER == keycode) {
 					if (tw.impactPoint != null
 							& tw.impactPoint.equals(ps.getPlayerWhoseTurnItIs().toCoord())) {
 						return resolveThrowModeOnCaster(game);
@@ -200,6 +201,11 @@ public class GameInputProcessor implements InputProcessor {
 					continue;
 				}
 				throw Utils.newUnmatchedISE(tp);
+			}
+
+			if (ki.isExplore(character) && !someMenu) {
+				game.toggleThrowMode(new DescriptionSolver(game, game.getPlayers(false).get(0)));
+				return true;
 			}
 		}
 
@@ -509,13 +515,14 @@ public class GameInputProcessor implements InputProcessor {
 	/** @return Whether it was handled */
 	public static boolean resolveThrowModeOnCaster(GDXGame game) {
 		final ThrowMode throwMode = game.getThrowMode();
-		final ThrowableItemSolver<?, ?> solver = throwMode == null ? null : throwMode.getSolver();
+		final PathChoosingSolver solver = throwMode == null ? null : throwMode.getSolver();
 		if (throwMode == null || solver == null) {
 			Global.errLog(Tags.GAME, "Unexpected state in " + GameInputProcessor.class.getSimpleName()
 					+ "::resolveThrowModeOnCaster");
 			return false;
 		}
-		if (solver.requiresConfirmationWhenCastOrThrownAtItself()) {
+		final Object source = solver.getSource();
+		if (solver.requiresConfirmationWhenCastOrThrownAtItself() && source instanceof ThrowableOrSpellItem) {
 			/* Ask confirmation */
 			final YesNoPanel panel = new YesNoPanel(game, game.getSerifFont(SerifFontUser.IN_GAME_MENU)) {
 				@Override
@@ -532,13 +539,13 @@ public class GameInputProcessor implements InputProcessor {
 				}
 			};
 			final ColoredStringList<Color> text = ColoredStringList.create();
-			text.addText(
-					game.getGlobal().messages.areYouSureYouWantToThrowCastOnYourself(solver.getSource()));
+			text.addText(game.getGlobal().messages
+					.areYouSureYouWantToThrowCastOnYourself((ThrowableOrSpellItem) source));
 			panel.init(false, text);
 			game.getMenusManager().openMenuAtMapTopWhat(panel, true, null);
 		} else {
 			if (Global.DEBUG)
-				Global.infoLog(Tags.GAME, "Solving throwing or casting of " + solver.getSource()
+				Global.infoLog(Tags.GAME, "Solving throwing or casting of " + source
 						+ " on itself doesn't require a confirmation. Going on.");
 			game.extras.resolveThrowMode();
 		}

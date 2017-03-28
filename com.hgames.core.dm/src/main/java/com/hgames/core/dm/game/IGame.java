@@ -7,6 +7,7 @@ import java.util.Map;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IGameMenusManager;
 import com.hgames.core.dm.KeysInterpretation;
+import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.ThrowMode;
 import com.hgames.core.dm.TryMoveResult;
@@ -19,7 +20,6 @@ import com.hgames.core.dm.game.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.grid.DrawOptions;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ItemPresenter;
-import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.move.MoveOption;
@@ -186,7 +186,7 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	 *            The solver to call when the destination is chosen, if toggling
 	 *            the throw mode ON. Otherwise {@code null}.
 	 */
-	public void toggleThrowMode(ThrowableItemSolver<?, ?> solver);
+	public void toggleThrowMode(/* @Nullable */ PathChoosingSolver solver);
 
 	public /* @Nullable */ ThrowMode getThrowMode();
 
@@ -262,10 +262,12 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 		@Override
 		public final boolean shouldShowBurieds() {
 			final ThrowMode throwMode = getThrowMode();
-			if (throwMode == null)
+			final PathChoosingSolver solver = throwMode == null ? null : throwMode.getSolver();
+			if (solver == null)
 				return false;
 			else {
-				switch (throwMode.solver.getTargetKind()) {
+				switch (solver.getTargetKind()) {
+				case DESCRIPTIBLE:
 				case ALLY:
 				case ALLY_OR_ITSELF:
 				case ENEMY:
@@ -273,7 +275,7 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 				case BURIED:
 					return true;
 				}
-				throw Utils.newUnmatchedISE(throwMode.solver.getTargetKind());
+				throw Utils.newUnmatchedISE(solver.getTargetKind());
 			}
 		}
 

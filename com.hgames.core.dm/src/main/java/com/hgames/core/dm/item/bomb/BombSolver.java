@@ -1,5 +1,6 @@
 package com.hgames.core.dm.item.bomb;
 
+import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
@@ -77,8 +78,8 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 	}
 
 	@Override
-	public final ThrowableOrSpellTarget getTargetKind() {
-		return ThrowableOrSpellTarget.ENEMY;
+	public final PathChoosingSolver.ThrowableOrSpellTarget getTargetKind() {
+		return PathChoosingSolver.ThrowableOrSpellTarget.ENEMY;
 	}
 
 }

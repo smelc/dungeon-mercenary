@@ -18,7 +18,8 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class ThrowMode {
+// FIXME CH Rename me into 'PathChoosingMode'
+public final class ThrowMode {
 
 	public /* @Nullable */ Coord[] completePath;
 	public /* @Nullable */ Coord[] orangePath;
@@ -35,9 +36,9 @@ public class ThrowMode {
 	public /* @Nullable */ Coord impactPoint;
 
 	/** The solver to call when the throwing destination has been chosen */
-	public final ThrowableItemSolver<?, ?> solver;
+	private final PathChoosingSolver solver;
 
-	public ThrowMode(ThrowableItemSolver<?, ?> solver) {
+	public ThrowMode(PathChoosingSolver solver) {
 		this.solver = solver;
 	}
 
@@ -130,7 +131,7 @@ public class ThrowMode {
 		/* Unreachable */
 	}
 
-	public final ThrowableItemSolver<?, ?> getSolver() {
+	public final PathChoosingSolver getSolver() {
 		return solver;
 	}
 
@@ -153,21 +154,24 @@ public class ThrowMode {
 		/* false coz impact point is always shown anyway */
 		addToCoveredArea(level, thrower, impactPoint, true, acc);
 
-		final Set<Coord> area = solver.getAffectedArea(impactPoint);
-		if (area == null) {
-			/* Must use 'getAffectedDirections' */
-			final Direction[] dirs = solver.getAffectedDirections();
+		if (solver instanceof ThrowableItemSolver) {
+			final ThrowableItemSolver<?, ?> tis = (ThrowableItemSolver<?, ?>) solver;
+			final Set<Coord> area = tis.getAffectedArea(impactPoint);
+			if (area == null) {
+				/* Must use 'getAffectedDirections' */
+				final Direction[] dirs = tis.getAffectedDirections();
 
-			if (dirs != null) {
-				for (Direction dir : dirs) {
-					final Coord c = impactPoint.translate(dir);
-					addToCoveredArea(level, thrower, c, true, acc);
+				if (dirs != null) {
+					for (Direction dir : dirs) {
+						final Coord c = impactPoint.translate(dir);
+						addToCoveredArea(level, thrower, c, true, acc);
+					}
 				}
+			} else {
+				for (Coord c : area)
+					/* 'false', because this is an area of effect spell */
+					addToCoveredArea(level, thrower, c, false, acc);
 			}
-		} else {
-			for (Coord c : area)
-				/* 'false', because this is an area of effect spell */
-				addToCoveredArea(level, thrower, c, false, acc);
 		}
 	}
 

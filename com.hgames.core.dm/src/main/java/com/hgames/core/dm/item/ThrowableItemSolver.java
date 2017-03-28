@@ -4,8 +4,6 @@ import java.util.Set;
 
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.gridelement.IMapCell;
-import com.hgames.core.dm.messages.IMessages;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -20,7 +18,8 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of item
  */
-public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> extends ItemSolver<U, T> {
+public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> extends ItemSolver<U, T>
+		implements com.hgames.core.dm.PathChoosingSolver {
 
 	protected ThrowableItemSolver(Game<U> game, IAnimate ae, T item, boolean shouldSuggestPanelShortcut) {
 		super(game, ae, item, shouldSuggestPanelShortcut);
@@ -33,11 +32,8 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> ext
 	 *            otherwise it is the full beam chosen by the user.
 	 * @param where
 	 */
+	@Override
 	public abstract void doThrow(Coord[] beam, Coord where);
-
-	public abstract boolean mayAffect(IMapCell mc);
-
-	public abstract boolean throwOrBeamIsOnlyStoppedByWalls();
 
 	/**
 	 * @return Directions affected around the impact point.
@@ -55,25 +51,19 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> ext
 		return null;
 	}
 
-	/**
-	 * Use to determine the default target.
-	 */
-	public abstract ThrowableOrSpellTarget getTargetKind();
-
+	@Override
 	public int getThrowDistance() {
 		return getThrower().getRace().getThrowDistance();
 	}
 
-	public IAnimate getThrower() {
+	@Override
+	public final IAnimate getThrower() {
 		return ae;
 	}
 
-	public abstract String getCancelMessage(IMessages msgs);
-
-	public abstract boolean requiresConfirmationWhenCastOrThrownAtItself();
-
-	public enum ThrowableOrSpellTarget {
-		ENEMY, ALLY, ALLY_OR_ITSELF, BURIED
+	@Override
+	public boolean mayRequireConfirmation() {
+		return true;
 	}
 
 }

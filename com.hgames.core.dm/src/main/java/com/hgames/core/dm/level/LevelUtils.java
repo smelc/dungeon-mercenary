@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.ItemOrTrap;
+import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
@@ -18,7 +20,6 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
-import com.hgames.core.dm.item.ThrowableItemSolver.ThrowableOrSpellTarget;
 import com.hgames.core.dm.pool.HPool;
 import com.hgames.core.dm.team.Team;
 import com.hgames.lib.collection.Union;
@@ -39,12 +40,12 @@ public class LevelUtils {
 	 * @param visible
 	 *            Whether the returned element must be visible from
 	 *            {@code element}.
-	 * @return The closest enemy of {@code element}, that is within
-	 *         {@code distance} and is {@code visible} (if set). Or {@code null}
-	 *         if not found.
+	 * @return The closest interesting thing w.r.t {@code element}, that is
+	 *         within {@code distance} and is {@code visible} (if set). Or
+	 *         {@code null} if not found.
 	 */
-	public static IAnimate findClosest(HPool pool, IAnimate element, int distance,
-			ThrowableOrSpellTarget what, boolean visible) {
+	public static Coord findClosest(HPool pool, IAnimate element, int distance,
+			PathChoosingSolver.ThrowableOrSpellTarget what, boolean visible) {
 		final Level<?> level = element.getLevel();
 		if (level == null) {
 			Global.errLog(Tags.GAME,
@@ -57,16 +58,18 @@ public class LevelUtils {
 		case ENEMY: {
 			final Coord ecoord = element.toCoord();
 			final Union<Coord> targets;
-			if (what == ThrowableOrSpellTarget.ENEMY)
+			if (what == PathChoosingSolver.ThrowableOrSpellTarget.ENEMY)
 				targets = level.getEnemiesOf(element.getTeam());
 			else
-				targets = level.getAlliesOf(element.getTeam(), what == ThrowableOrSpellTarget.ALLY_OR_ITSELF);
+				targets = level.getAlliesOf(element.getTeam(),
+						what == PathChoosingSolver.ThrowableOrSpellTarget.ALLY_OR_ITSELF);
 			double minDistance = Double.MAX_VALUE;
 			Coord atMinDistance = null;
 			for (Coord target : targets) {
 				final double local = target.distance(ecoord);
 				if (visible && (!hasLOS(level, element, target)
-						|| (what == ThrowableOrSpellTarget.ENEMY && animateElementIsHidden(level, target))))
+						|| (what == PathChoosingSolver.ThrowableOrSpellTarget.ENEMY
+								&& animateElementIsHidden(level, target))))
 					continue;
 				if (local < minDistance) {
 					minDistance = local;
@@ -84,7 +87,7 @@ public class LevelUtils {
 					final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
 					final IAnimate walker = stack.getWalker();
 					if (walker != null)
-						return walker;
+						return walker.toCoord();
 					Global.errLog(Tags.GAME, "There should be an animate element at " + atMinDistance.x + ","
 							+ atMinDistance.y + ", but there's no one there.");
 					return null;
@@ -100,7 +103,7 @@ public class LevelUtils {
 				return null;
 			}
 		}
-		case BURIED:
+		case BURIED: {
 			final ArrayList<Coord> circle = pool.obtainALC();
 			try {
 				DungeonUtility.circle(element.getX(), element.getY(), distance, circle);
@@ -132,10 +135,39 @@ public class LevelUtils {
 					}
 					throw Utils.newUnmatchedMapCellKind(mc);
 				}
+				return atMinDistance.toCoord();
+			} finally {
+				pool.freeALC(circle);
+			}
+		}
+		case DESCRIPTIBLE: {
+			final ArrayList<Coord> circle = pool.obtainALC();
+			try {
+				DungeonUtility.circle(element.getX(), element.getY(), distance, circle);
+				final int bound = circle.size();
+				final Coord ecoord = element.toCoord();
+				double minDistance = Double.MAX_VALUE;
+				Coord atMinDistance = null;
+				for (int i = 0; i < bound; i++) {
+					final Coord c = circle.get(i);
+					if (!DungeonUtility.inLevel(level.grid.map, c))
+						continue;
+					if (visible && !hasLOS(level, element, c))
+						continue;
+					final IMapCell mc = level.grid.map[c.x][c.y];
+					if (getToDescribe(mc) != null) {
+						final double local = c.distance(ecoord);
+						if (local < minDistance) {
+							minDistance = local;
+							atMinDistance = c;
+						}
+					}
+				}
 				return atMinDistance;
 			} finally {
 				pool.freeALC(circle);
 			}
+		}
 		}
 		throw Utils.newUnmatchedISE(what);
 	}
@@ -240,6 +272,30 @@ public class LevelUtils {
 				return true;
 		}
 		return false;
+	}
+
+	public static /* @Nullable */ Object getToDescribe(IMapCell mc) {
+		switch (mc.getMapCellKind()) {
+		case CHASM: {
+			final IMapCell.Chasm chasm = (IMapCell.Chasm) mc;
+			final IAnimate walker = chasm.getWalker();
+			if (descriptible(walker))
+				return walker;
+			return null;
+		}
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			final IAnimate walker = floor.getWalker();
+			if (descriptible(walker))
+				return walker;
+			final ItemOrTrap onFloor = floor.getOnFloor();
+			if (onFloor != null && onFloor.isItem())
+				return onFloor;
+			return null;
+		case WALL:
+			return null;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	static /* @Nullable */ List<Coord> pullOrPush(HPool pool, Level<?> level, IAnimate ae, Direction d) {
@@ -479,6 +535,10 @@ public class LevelUtils {
 			return false;
 		}
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());
+	}
+
+	private static boolean descriptible(IAnimate walker) {
+		return walker != null && !walker.isPlayer();
 	}
 
 	private static void cachesAreCorrect0(IAnimate walker, Set<IAnimate> monsters,

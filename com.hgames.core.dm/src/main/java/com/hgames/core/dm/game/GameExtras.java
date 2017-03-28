@@ -8,6 +8,7 @@ import java.util.Map;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IKeysInterpretation;
 import com.hgames.core.dm.InRightPartElement;
+import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.Platform;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.ThrowMode;
@@ -16,7 +17,6 @@ import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.persistent.IPlatformHandler;
@@ -122,7 +122,7 @@ public final class GameExtras<T> {
 			return;
 		}
 
-		final ThrowableItemSolver<?, ?> solver = throwMode.getSolver();
+		final PathChoosingSolver solver = throwMode.getSolver();
 		if (solver == null) {
 			assert false;
 			Global.log(Tags.GAME, "Avoiding an NPE on an empty solver when resolving the 'throw' mode", true);

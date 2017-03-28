@@ -28,6 +28,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.KeysInterpretation;
 import com.hgames.core.dm.MustRunnable;
+import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.SerifFontUser;
 import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Tags;
@@ -45,7 +46,6 @@ import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCellAffector;
 import com.hgames.core.dm.highscores.HighScore;
 import com.hgames.core.dm.item.Item;
-import com.hgames.core.dm.item.ThrowableItemSolver;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LevelUtils;
@@ -433,7 +433,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void toggleThrowMode(/* @Nullable */ ThrowableItemSolver<?, ?> solver) {
+	public void toggleThrowMode(/* @Nullable */ PathChoosingSolver solver) {
 		final boolean goOrReturn = solver != null;
 		if (goOrReturn) {
 			if (gdxThrowMode != null) {
@@ -467,14 +467,14 @@ public final class GDXGame extends Game<Color> {
 			/* Checked above */
 			assert ps.isPlayerTurn();
 			final IAnimate player = ps.getPlayerWhoseTurnItIs();
-			final IAnimate closestTarget = LevelUtils.findClosest(getGlobal().pool, player,
+			final Coord closestTarget = LevelUtils.findClosest(getGlobal().pool, player,
 					(int) Math.round(player.getRace().getSightDistance()), solver.getTargetKind(), true);
 
 			if (closestTarget == null) {
 				throwMode.userCursor = player.toCoord();
 				throwMode.impactPoint = throwMode.userCursor;
 			} else {
-				final Queue<Coord> line = Bresenham.line2D(player.toCoord(), closestTarget.toCoord());
+				final Queue<Coord> line = Bresenham.line2D(player.toCoord(), closestTarget);
 				if (!line.isEmpty())
 					throwMode.set(player, line);
 			}

@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.ISpellSolver;
@@ -155,7 +156,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 	}
 
 	@Override
-	public final ThrowableOrSpellTarget getTargetKind() {
+	public final PathChoosingSolver.ThrowableOrSpellTarget getTargetKind() {
 		return item.getSpellKind().getTargetKind();
 	}
 

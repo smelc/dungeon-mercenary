@@ -1,6 +1,7 @@
 package com.hgames.core.dm.item.potion;
 
 import com.hgames.core.dm.Global;
+import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
@@ -98,15 +99,15 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	}
 
 	@Override
-	public final ThrowableOrSpellTarget getTargetKind() {
+	public final PathChoosingSolver.ThrowableOrSpellTarget getTargetKind() {
 		switch (item.getPotionKind()) {
 		case FURY:
 		case HEALTH:
 		case LIFE:
 		case TELEPATHY:
-			return ThrowableOrSpellTarget.ALLY_OR_ITSELF;
+			return PathChoosingSolver.ThrowableOrSpellTarget.ALLY_OR_ITSELF;
 		case NEGATION:
-			return ThrowableOrSpellTarget.ENEMY;
+			return PathChoosingSolver.ThrowableOrSpellTarget.ENEMY;
 		}
 		throw Utils.newUnmatchedISE(item.getPotionKind());
 	}

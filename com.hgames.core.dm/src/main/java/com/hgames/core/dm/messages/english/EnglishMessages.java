@@ -327,6 +327,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String cancelDescriptionMode() {
+		return "Cancel description mode";
+	}
+
+	@Override
 	public String yes() {
 		return "Yes";
 	}

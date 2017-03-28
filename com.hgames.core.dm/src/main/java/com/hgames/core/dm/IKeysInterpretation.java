@@ -36,6 +36,8 @@ public interface IKeysInterpretation {
 	 */
 	public Direction getDirection(char c);
 
+	public boolean isExplore(char c);
+
 	/**
 	 * @author smelC
 	 */

@@ -127,6 +127,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String cancelCast(SpellKind sk);
 
+	public String cancelDescriptionMode();
+
 	public String yes();
 
 	public String no();
