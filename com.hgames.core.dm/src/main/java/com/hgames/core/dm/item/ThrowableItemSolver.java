@@ -62,6 +62,11 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> ext
 	}
 
 	@Override
+	public final boolean showPath() {
+		return true;
+	}
+
+	@Override
 	public boolean mayRequireConfirmation() {
 		return true;
 	}

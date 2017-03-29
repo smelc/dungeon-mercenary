@@ -327,8 +327,8 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String cancelDescriptionMode() {
-		return "Cancel description mode";
+	public String cancelExploreMode() {
+		return "Cancel explore mode";
 	}
 
 	@Override
@@ -776,7 +776,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		result.append("You enter what seems to be an old treasure vault.");
 		if (tellDescribeShortcut != null) {
 			result.append(" Press '" + tellDescribeShortcut
-					+ "' to see the items' details or hover over them with the mouse.");
+					+ "' to see the items' details (and Enter to select) or hover over them with the mouse.");
 		}
 		return result.toString();
 	}

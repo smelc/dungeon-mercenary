@@ -29,7 +29,8 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		this.doer = doer;
 	}
 
-	public static ExplorePanel createExplorePanel(GDXGame game, IAnimate doer, IMapCell mc, Coord where) {
+	public static ExplorePanel createExplorePanel(GDXGame game, IAnimate doer, IMapCell mc, Coord where,
+			boolean turnThrowModeOffAtClosing) {
 		final Object affected = LevelUtils.getToDescribe(mc);
 		if (affected == null)
 			return null;
@@ -38,7 +39,7 @@ public final class DescriptionSolver implements PathChoosingSolver {
 			final IDescriptions descs = msgs.getDescriptions();
 			final Item item = (Item) affected;
 			final List<IColoredString<IColor>> text = descs.describe(doer, item);
-			return new ExplorePanel(text, game, where);
+			return new ExplorePanel(text, game, where, turnThrowModeOffAtClosing);
 		} else {
 			return null;
 		}
@@ -52,7 +53,7 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		final IMapCell mc = level.getMapCellAt(where.x, where.y);
 		if (mc == null)
 			return;
-		final ExplorePanel xpanel = createExplorePanel(game, doer, mc, where);
+		final ExplorePanel xpanel = createExplorePanel(game, doer, mc, where, true);
 		if (xpanel != null)
 			DescriptionPanel.open(game, xpanel);
 	}
@@ -63,8 +64,13 @@ public final class DescriptionSolver implements PathChoosingSolver {
 	}
 
 	@Override
-	public IAnimate getDoer() {
+	public final IAnimate getDoer() {
 		return doer;
+	}
+
+	@Override
+	public final boolean showPath() {
+		return true;
 	}
 
 	@Override
@@ -99,15 +105,17 @@ public final class DescriptionSolver implements PathChoosingSolver {
 
 	@Override
 	public String getCancelMessage(IMessages msgs) {
-		return msgs.cancelDescriptionMode();
+		return msgs.cancelExploreMode();
 	}
 
 	/**
 	 * @author smelC
 	 */
-	public static class ExplorePanel extends DescriptionPanel.CloseAllMenusAtDisposalDescriptionPanel {
+	public static class ExplorePanel extends DescriptionPanel {
 
+		protected final GDXGame game;
 		protected final Coord where;
+		private final boolean turnThrowModeOffAtClosing;
 
 		/**
 		 * @param desc
@@ -115,14 +123,22 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		 * @param where
 		 *            What the description describes.
 		 */
-		public ExplorePanel(List<? extends IColoredString<? extends IColor>> desc, GDXGame game,
-				Coord where) {
+		public ExplorePanel(List<? extends IColoredString<? extends IColor>> desc, GDXGame game, Coord where,
+				boolean turnThrowModeOffAtClosing) {
 			super(desc, game);
+			this.game = game;
 			this.where = where;
+			this.turnThrowModeOffAtClosing = turnThrowModeOffAtClosing;
 		}
 
 		public Coord getWhere() {
 			return where;
+		}
+
+		@Override
+		protected void atClosing() {
+			if (turnThrowModeOffAtClosing)
+				game.extras.turnThrowModeOFF();
 		}
 
 	}

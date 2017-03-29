@@ -22,6 +22,9 @@ public interface PathChoosingSolver {
 
 	public int getMaxDistance();
 
+	/** @return Whether the path to the target should be shown. */
+	public boolean showPath();
+
 	/**
 	 * Use to determine the default target.
 	 */

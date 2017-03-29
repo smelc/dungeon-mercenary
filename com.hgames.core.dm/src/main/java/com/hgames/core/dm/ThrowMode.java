@@ -135,6 +135,10 @@ public final class ThrowMode {
 		return solver;
 	}
 
+	public final boolean showPath() {
+		return solver != null && solver.showPath();
+	}
+
 	private void assignUserCursor() {
 		if (completePath != null)
 			userCursor = completePath[completePath.length - 1];

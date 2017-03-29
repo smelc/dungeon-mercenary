@@ -720,7 +720,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			final T redc = colorCenter.getMessagesRedish();
 			final T orangec = colorCenter.getThrowEndColor();
 			final T pinkc = colorCenter.getThrowEffectAreaColor();
-			if (throwMode.orangePath != null) {
+			if (throwMode.orangePath != null && throwMode.showPath()) {
 				final ArrayList<Coord> buf = global.pool.obtainALC();
 				try {
 					/* Highlight affected area */

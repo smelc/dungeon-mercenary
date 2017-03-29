@@ -174,7 +174,7 @@ public class MapInputListener extends InputListener {
 			}
 			if (visible) {
 				final ExplorePanel xpanel = DescriptionSolver.createExplorePanel(game, doer, mc,
-						Coord.get(x, y));
+						Coord.get(x, y), false);
 				if (xpanel == null)
 					return false;
 				else {
