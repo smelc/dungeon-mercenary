@@ -187,6 +187,16 @@ public final class GameExtras<T> {
 		}
 	}
 
+	public boolean wasNeverSuggestedSoFar(ShortcutSuggestionKind ssk) {
+		final Integer count = shortcutToActionCount.get(ssk);
+		return count == null || count < 1;
+	}
+
+	public void recordSuggestion(ShortcutSuggestionKind ssk) {
+		final Integer inThere = shortcutToActionCount.get(ssk);
+		shortcutToActionCount.put(ssk, inThere == null ? 1 : inThere + 1);
+	}
+
 	private char getShortcut(ShortcutSuggestionKind ssk, Item item) {
 		switch (item.getItemKind()) {
 		case ARMOR:
@@ -202,6 +212,9 @@ public final class GameExtras<T> {
 			case CAST:
 				final char c = game.getSpellCastingShortcut((Spell) item);
 				return c == 'x' ? getShortcut(ssk) : c;
+			case DESCRIBE:
+				assert false;
+				//$FALL-THROUGH$
 			case DROP:
 			case QUAFF:
 			case THROW:
@@ -263,12 +276,14 @@ public final class GameExtras<T> {
 	 * @author smelC
 	 */
 	public static enum ShortcutSuggestionKind {
-		CAST, DROP, QUAFF, THROW;
+		CAST, DROP, QUAFF, THROW, DESCRIBE;
 
-		protected IKeysInterpretation.Action toAction() {
+		public IKeysInterpretation.Action toAction() {
 			switch (this) {
 			case CAST:
 				return IKeysInterpretation.Action.TOGGLE_CAST_PANEL;
+			case DESCRIBE:
+				return IKeysInterpretation.Action.GO_IN_DESCRIPTION_MODE;
 			case DROP:
 				return IKeysInterpretation.Action.TOGGLE_DROP_PANEL;
 			case QUAFF:

@@ -392,6 +392,9 @@ public class EnglishMessages extends MessagesSkeleton {
 		case THROW:
 			result.append("throw potions", null);
 			break;
+		case DESCRIBE:
+			result.append("enter description mode", null);
+			break;
 		}
 		result.append(".", null);
 		return result;
@@ -768,8 +771,14 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youEnterWhatSeemsToBeAnOldTreasureRoom() {
-		return "You enter what seems to be an old treasure vault.";
+	public String youEnterWhatSeemsToBeAnOldTreasureVault(/* @Nullable */ Character tellDescribeShortcut) {
+		final StringBuilder result = new StringBuilder();
+		result.append("You enter what seems to be an old treasure vault.");
+		if (tellDescribeShortcut != null) {
+			result.append(" Press '" + tellDescribeShortcut
+					+ "' to see the items' details or hover over them with the mouse.");
+		}
+		return result.toString();
 	}
 
 	@Override

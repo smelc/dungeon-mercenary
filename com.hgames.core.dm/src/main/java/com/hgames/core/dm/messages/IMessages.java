@@ -274,7 +274,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youCannotPullOrPushTheBarrels();
 
-	public String youEnterWhatSeemsToBeAnOldTreasureRoom();
+	public String youEnterWhatSeemsToBeAnOldTreasureVault(/* @Nullable */ Character tellDescribeShortcut);
 
 	public String youMissYourSpecialAttack(Weapon w);
 

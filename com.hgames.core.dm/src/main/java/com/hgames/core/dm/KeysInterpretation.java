@@ -17,6 +17,8 @@ public class KeysInterpretation implements IKeysInterpretation {
 	@Override
 	public char getShortcut(Action s) {
 		switch (s) {
+		case GO_IN_DESCRIPTION_MODE:
+			return getExplore();
 		case TOGGLE_CAST_PANEL:
 			return 'c';
 		case TOGGLE_DROP_PANEL:
@@ -103,6 +105,10 @@ public class KeysInterpretation implements IKeysInterpretation {
 
 	@Override
 	public boolean isExplore(char c) {
-		return c == 'x';
+		return c == getExplore();
+	}
+
+	protected char getExplore() {
+		return 'x';
 	}
 }

@@ -118,6 +118,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	/** The level of the players, and the levels before and after them */
 	protected final Set<Level<T>> toSchedule = new HashSet<Level<T>>();
 
+	// FIXME CH Make me protected
 	public final transient GameExtras<T> extras;
 
 	public final PrePlayerTurn<T> ppt;
@@ -886,6 +887,11 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	@Override
 	public final ThrowMode getThrowMode() {
 		return throwMode;
+	}
+
+	@Override
+	public GameExtras<T> getExtras() {
+		return extras;
 	}
 
 	/** @return 'x' if there's no binding */

@@ -2,11 +2,14 @@ package com.hgames.core.dm.level.specialroom.treasurechoiceroom;
 
 import java.util.Set;
 
+import com.hgames.core.dm.IKeysInterpretation;
 import com.hgames.core.dm.MustRunnable;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.animations.IAnimationsPerformer;
 import com.hgames.core.dm.game.Game;
+import com.hgames.core.dm.game.GameExtras;
+import com.hgames.core.dm.game.GameExtras.ShortcutSuggestionKind;
 import com.hgames.core.dm.game.IGame;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
@@ -49,7 +52,19 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 		if (!entered && redCarpet.contains(cdest)) {
 			final IMessageService ms = game.getMessageService();
 			final IMessages msgs = game.getMessages();
-			ms.write(msgs.youEnterWhatSeemsToBeAnOldTreasureRoom());
+			final GameExtras<?> extras = game.getExtras();
+			final ShortcutSuggestionKind ssk = ShortcutSuggestionKind.DESCRIBE;
+			final boolean shouldSuggestShortcut = extras.wasNeverSuggestedSoFar(ssk);
+			final Character shortcut;
+			if (shouldSuggestShortcut) {
+				final IKeysInterpretation ki = game.getKeysInterpretation();
+				shortcut = ki.getShortcut(ssk.toAction());
+			} else {
+				shortcut = null;
+			}
+			ms.write(msgs.youEnterWhatSeemsToBeAnOldTreasureVault(shortcut));
+			if (shortcut != null)
+				extras.recordSuggestion(ssk);
 			entered = true;
 		}
 	}

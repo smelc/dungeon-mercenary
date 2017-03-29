@@ -4,7 +4,6 @@ import java.io.Serializable;
 
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.PathChoosingSolver;
-import com.hgames.core.dm.PathChoosingSolver.ThrowableOrSpellTarget;
 import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.effect.EffectKind;
@@ -14,8 +13,8 @@ import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunic.SlayingKind;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
+import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;

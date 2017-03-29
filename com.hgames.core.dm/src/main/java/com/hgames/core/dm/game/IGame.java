@@ -85,6 +85,8 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 
 	public AchievementsAndHighScoresCenter getAchievementsCenter();
 
+	public GameExtras<T> getExtras();
+
 	public boolean isBeingScheduled(Level<?> level);
 
 	/**
