@@ -129,7 +129,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 	}
 
 	@Override
-	public boolean requiresConfirmationWhenCastOrThrownAtItself() {
+	public boolean requiresConfirmationWhenAppliedAtItself() {
 		switch (item.getPotionKind()) {
 		case FURY:
 		case HEALTH:

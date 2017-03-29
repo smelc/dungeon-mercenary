@@ -522,7 +522,7 @@ public class GameInputProcessor implements InputProcessor {
 			return false;
 		}
 		final Object source = solver.getSource();
-		if (solver.requiresConfirmationWhenCastOrThrownAtItself() && source instanceof ThrowableOrSpellItem) {
+		if (solver.requiresConfirmationWhenAppliedAtItself() && source instanceof ThrowableOrSpellItem) {
 			/* Ask confirmation */
 			final YesNoPanel panel = new YesNoPanel(game, game.getSerifFont(SerifFontUser.IN_GAME_MENU)) {
 				@Override

@@ -63,12 +63,12 @@ public final class DescriptionSolver implements PathChoosingSolver {
 	}
 
 	@Override
-	public IAnimate getThrower() {
+	public IAnimate getDoer() {
 		return doer;
 	}
 
 	@Override
-	public int getThrowDistance() {
+	public int getMaxDistance() {
 		return Integer.MAX_VALUE;
 	}
 
@@ -78,7 +78,7 @@ public final class DescriptionSolver implements PathChoosingSolver {
 	}
 
 	@Override
-	public final boolean requiresConfirmationWhenCastOrThrownAtItself() {
+	public final boolean requiresConfirmationWhenAppliedAtItself() {
 		return mayRequireConfirmation();
 	}
 

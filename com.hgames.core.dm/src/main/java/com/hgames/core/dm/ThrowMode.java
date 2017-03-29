@@ -61,7 +61,7 @@ public final class ThrowMode {
 			impactPoint = userCursor;
 			return;
 		default: {
-			final int throwDistance = solver.getThrowDistance();
+			final int throwDistance = solver.getMaxDistance();
 			/* Remove thrower */
 			final Coord first = fullPath.poll();
 			assert first.equals(thrower.toCoord());
@@ -150,7 +150,7 @@ public final class ThrowMode {
 			/* Nothing to do */
 			return;
 
-		final IAnimate thrower = solver.getThrower();
+		final IAnimate thrower = solver.getDoer();
 		/* false coz impact point is always shown anyway */
 		addToCoveredArea(level, thrower, impactPoint, true, acc);
 

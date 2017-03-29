@@ -65,7 +65,7 @@ public final class GdxBombSolver<U> extends BombSolver<U> {
 	}
 
 	@Override
-	public boolean requiresConfirmationWhenCastOrThrownAtItself() {
+	public boolean requiresConfirmationWhenAppliedAtItself() {
 		switch (item.getBombKind()) {
 		case DYNAMITE:
 		case PARALYSIS:

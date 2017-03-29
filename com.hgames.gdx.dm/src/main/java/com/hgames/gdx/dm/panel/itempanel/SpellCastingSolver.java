@@ -125,7 +125,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 	}
 
 	@Override
-	public int getThrowDistance() {
+	public int getMaxDistance() {
 		if (item.isBlank()) {
 			Global.errLog(Tags.GAME, "A blank spell should not be cast");
 			return 0;
@@ -166,7 +166,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 	}
 
 	@Override
-	public boolean requiresConfirmationWhenCastOrThrownAtItself() {
+	public boolean requiresConfirmationWhenAppliedAtItself() {
 		switch (item.getSpellKind()) {
 		case DRAGON_BREATH:
 		case FIREBOLT:

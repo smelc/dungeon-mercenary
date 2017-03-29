@@ -52,12 +52,12 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> ext
 	}
 
 	@Override
-	public int getThrowDistance() {
-		return getThrower().getRace().getThrowDistance();
+	public int getMaxDistance() {
+		return getDoer().getRace().getThrowDistance();
 	}
 
 	@Override
-	public final IAnimate getThrower() {
+	public final IAnimate getDoer() {
 		return ae;
 	}
 

@@ -18,11 +18,9 @@ public interface PathChoosingSolver {
 
 	public abstract boolean mayAffect(IMapCell mc);
 
-	// FIXME CH Rename me into getDoer()
-	public IAnimate getThrower();
+	public IAnimate getDoer();
 
-	// FIXME CH Rename me into getMaxDistance()
-	public int getThrowDistance();
+	public int getMaxDistance();
 
 	/**
 	 * Use to determine the default target.
@@ -31,8 +29,7 @@ public interface PathChoosingSolver {
 
 	public boolean throwOrBeamIsOnlyStoppedByWalls();
 
-	// FIXME CH Rename me
-	public abstract boolean requiresConfirmationWhenCastOrThrownAtItself();
+	public abstract boolean requiresConfirmationWhenAppliedAtItself();
 
 	public abstract boolean mayRequireConfirmation();
 
