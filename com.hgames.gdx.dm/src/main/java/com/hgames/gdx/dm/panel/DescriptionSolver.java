@@ -2,9 +2,15 @@ package com.hgames.gdx.dm.panel;
 
 import java.util.List;
 
+import com.badlogic.gdx.graphics.Color;
+import com.hgames.core.dm.Global;
 import com.hgames.core.dm.PathChoosingSolver;
+import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.wall.Altar;
+import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LevelUtils;
@@ -34,15 +40,25 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		final Object affected = LevelUtils.getToDescribe(mc);
 		if (affected == null)
 			return null;
+		final IMessages msgs = game.getMessages();
+		final IDescriptions descs = msgs.getDescriptions();
+		final List<IColoredString<Color>> text;
+		final HColorCenter<Color> hcc = game.getColorCenter();
 		if (affected instanceof Item) {
-			final IMessages msgs = game.getMessages();
-			final IDescriptions descs = msgs.getDescriptions();
 			final Item item = (Item) affected;
-			final List<IColoredString<IColor>> text = descs.describe(doer, item);
-			return new ExplorePanel(text, game, where, turnThrowModeOffAtClosing);
+			text = hcc.translate(descs.describe(doer, item));
+		} else if (affected instanceof Forge) {
+			final Forge forge = (Forge) affected;
+			text = descs.describe(game.getColorCenter(), forge);
+		} else if (affected instanceof Altar) {
+			final Altar altar = (Altar) affected;
+			text = hcc.translate(descs.describe(altar.ak));
 		} else {
-			return null;
+			Global.infoLog(Tags.GAME, "Unhandled type in " + DescriptionSolver.class.getSimpleName()
+					+ "::createExplorePanel:" + affected.getClass().getSimpleName());
+			text = null;
 		}
+		return text == null ? null : new ExplorePanel(game, text, where, turnThrowModeOffAtClosing);
 	}
 
 	@Override
@@ -126,6 +142,14 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		public ExplorePanel(List<? extends IColoredString<? extends IColor>> desc, GDXGame game, Coord where,
 				boolean turnThrowModeOffAtClosing) {
 			super(desc, game);
+			this.game = game;
+			this.where = where;
+			this.turnThrowModeOffAtClosing = turnThrowModeOffAtClosing;
+		}
+
+		public ExplorePanel(GDXGame game, List<IColoredString<Color>> desc, Coord where,
+				boolean turnThrowModeOffAtClosing) {
+			super(game, desc);
 			this.game = game;
 			this.where = where;
 			this.turnThrowModeOffAtClosing = turnThrowModeOffAtClosing;

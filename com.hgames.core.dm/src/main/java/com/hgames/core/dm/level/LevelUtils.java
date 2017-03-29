@@ -274,6 +274,7 @@ public class LevelUtils {
 		return false;
 	}
 
+	// Code must be consistent with DescriptionSolver::createExplorePanel
 	public static /* @Nullable */ Object getToDescribe(IMapCell mc) {
 		switch (mc.getMapCellKind()) {
 		case CHASM: {
@@ -293,7 +294,20 @@ public class LevelUtils {
 				return onFloor;
 			return null;
 		case WALL:
-			return null;
+			final IMapCell.Wall wall = (IMapCell.Wall) mc;
+			switch (wall.getWallKind()) {
+			case ALTAR:
+			case FORGE:
+				return wall;
+			case BOOKSHELF:
+			case CHEST:
+			case ITEM_ON_RACK:
+			case STAIR:
+			case TORCH:
+			case VANILLA:
+				return null;
+			}
+			throw Utils.newUnmatchedISE(wall.getWallKind());
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
