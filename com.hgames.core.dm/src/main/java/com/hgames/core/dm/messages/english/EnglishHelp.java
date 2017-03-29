@@ -1,5 +1,6 @@
 package com.hgames.core.dm.messages.english;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
@@ -11,18 +12,22 @@ import com.hgames.core.dm.grid.ILevelColors;
 import com.hgames.core.dm.grid.ILevelColors.Layer;
 import com.hgames.core.dm.gridelement.floor.BarrelOnFloor;
 import com.hgames.core.dm.gridelement.wall.Altar;
+import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.gridelement.wall.Bookshelf;
 import com.hgames.core.dm.gridelement.wall.Chest;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.gridelement.wall.ForgeKind;
-import com.hgames.core.dm.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.dm.item.IRunic;
-import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
-import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.Potions;
+import com.hgames.core.dm.item.ring.RingImpl;
+import com.hgames.core.dm.item.ring.RingKind;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
+import com.hgames.core.dm.item.spell.SpellImpl;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.HelpSkeleton;
@@ -69,7 +74,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addText(": You are the " + Constants.AT + ". ");
 		result.addText("You move with the ");
 		result.addColoredText("arrow keys", colorIt.next());
-		result.addText(" (numpad works too) or the vim keys. ");
+		result.addText(" (numpad works too) or the vim keys or you can click where you want to go. ");
 		result.addText("To ");
 		result.addColoredText(" fight a monster", null); // colorIt.next());
 		result.addText(" move towards him (bump into him). ");
@@ -121,6 +126,20 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 		result.addTextOnNewLine("  ");
 		result.addText(
 				"In all menus, shortcuts for entries are available, as highlighted by the letter with a different color.");
+		result.addEmptyLine();
+		result.addText("  The ");
+		result.addColoredText("explore", colorIt.next());
+		result.addText(" mode is toggled by pressing ");
+		result.addColoredText(String.valueOf(kinterp.getShortcut(Action.GO_IN_DESCRIPTION_MODE)), KEY_COLOR);
+		result.addText(". In this mode, pressing ");
+		result.addColoredText("Enter", KEY_COLOR);
+		result.addText(
+				" opens a description of the element under the cursor (works for all items and some walls).");
+		result.addText("You can also ");
+		result.addColoredText("hover", colorIt.next());
+		result.addText(" over elements ");
+		result.addColoredText("with the mouse", colorIt.next());
+		result.addText(" to see their description.");
 	}
 
 	private <T> void addDungeonSymbols(HColorCenter<T> hcc, ColoredStringList<IColor> result,
@@ -140,6 +159,11 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 			startNewListItem(result);
 			addExplanationDisplay(result, "Grass", null, false, Constants.GRASS,
 					levelColors == null ? null : hcc.toIColor(levelColors.getGrass(0)), false);
+		}
+		{
+			startNewListItem(result);
+			addExplanationDisplay(result, "Tombs", null, true, Constants.TOMB,
+					levelColors == null ? null : hcc.toIColor(levelColors.getTombs()), false);
 		}
 		{
 			startNewListItem(result);
@@ -250,7 +274,7 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 				}
 			}.doIt(result);
 			result.addText(
-					" represent runics. Runics are applied on weapons, armors, and shields; to boost them.");
+					" represent runics. Runics are applied on weapons, armors, shields, rings, and spells; to boost them.");
 		}
 		startNewListItem(result);
 		{
@@ -273,6 +297,43 @@ public class EnglishHelp extends HelpSkeleton implements IHelp {
 			}.doIt(result);
 			result.addText(
 					" represent bombs. Bombs can be activated (left on the floor with a timeout of 5 turns) or thrown at enemies.");
+		}
+		startNewListItem(result);
+		{
+			new ItemsPresenter<T, RingKind>(hcc, RingKind.values()) {
+				@Override
+				protected Item ofKind(RingKind kind) {
+					return new RingImpl(kind, 0, false);
+				}
+			}.doIt(result);
+			result.addText(" represent rings.");
+		}
+		startNewListItem(result);
+		result.addColoredText(String.valueOf(Constants.BLANK_SPELL), item);
+		result.addText(" represents a blank spell.");
+		{
+			final List<SpellKind> others = new ArrayList<SpellKind>();
+			boolean runicSpellAdded = false;
+			for (SpellKind sk : SpellKind.values()) {
+				if (!sk.canBeGenerated())
+					continue;
+				final RunicKind rk = RunicKind.ofSpellKind(sk);
+				if (rk == null) {
+					if (!runicSpellAdded) {
+						others.add(sk);
+						runicSpellAdded = true;
+					}
+				} else
+					others.add(sk);
+			}
+			result.addText(" ");
+			new ItemsPresenter<T, SpellKind>(hcc, others.toArray(new SpellKind[others.size()])) {
+				@Override
+				protected Item ofKind(SpellKind kind) {
+					return SpellImpl.newSpellForItemPlacement(kind);
+				}
+			}.doIt(result);
+			result.addText(" represent branded spells.");
 		}
 		result.addEmptyLine();
 		result.addText("Interaction with items is done in the inventory menu, opened by pressing ");
