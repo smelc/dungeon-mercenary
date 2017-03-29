@@ -47,6 +47,7 @@ import com.hgames.gdx.dm.panel.CastPanel;
 import com.hgames.gdx.dm.panel.ChooseBoostRunicDestinationPanel;
 import com.hgames.gdx.dm.panel.ConcreteHTextMenu;
 import com.hgames.gdx.dm.panel.ConcreteTextPanel;
+import com.hgames.gdx.dm.panel.DescriptionSolver.ExplorePanel;
 import com.hgames.gdx.dm.panel.DropPanel;
 import com.hgames.gdx.dm.panel.ForgePanel;
 import com.hgames.gdx.dm.panel.HPanel;
@@ -431,6 +432,15 @@ public class MenusManager implements IGameMenusManager, AchievementsRecordingHan
 	 */
 	public boolean isActing() {
 		return panel != null && panel.isActing();
+	}
+
+	public /* @Nullable */ Coord getExploredCoordinate() {
+		if (panel == null)
+			return null;
+		if (!(panel instanceof ExplorePanel))
+			return null;
+		final ExplorePanel ep = (ExplorePanel) panel;
+		return ep.getWhere();
 	}
 
 	@Override

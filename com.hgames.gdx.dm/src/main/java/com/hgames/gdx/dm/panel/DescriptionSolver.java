@@ -2,9 +2,7 @@ package com.hgames.gdx.dm.panel;
 
 import java.util.List;
 
-import com.hgames.core.dm.Global;
 import com.hgames.core.dm.PathChoosingSolver;
-import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.item.Item;
@@ -31,6 +29,21 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		this.doer = doer;
 	}
 
+	public static ExplorePanel createExplorePanel(GDXGame game, IAnimate doer, IMapCell mc, Coord where) {
+		final Object affected = LevelUtils.getToDescribe(mc);
+		if (affected == null)
+			return null;
+		if (affected instanceof Item) {
+			final IMessages msgs = game.getMessages();
+			final IDescriptions descs = msgs.getDescriptions();
+			final Item item = (Item) affected;
+			final List<IColoredString<IColor>> text = descs.describe(doer, item);
+			return new ExplorePanel(text, game, where);
+		} else {
+			return null;
+		}
+	}
+
 	@Override
 	public void doThrow(Coord[] beam, Coord where) {
 		final Level<?> level = doer.getLevel();
@@ -39,21 +52,9 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		final IMapCell mc = level.getMapCellAt(where.x, where.y);
 		if (mc == null)
 			return;
-		final Object affected = LevelUtils.getToDescribe(mc);
-		if (affected == null)
-			return;
-		if (affected instanceof Item) {
-			final IMessages msgs = game.getMessages();
-			final IDescriptions descs = msgs.getDescriptions();
-			final Item item = (Item) affected;
-			final List<IColoredString<IColor>> text = descs.describe(doer, item);
-			final DescriptionPanel panel = new DescriptionPanel.CloseAllMenusAtDisposalDescriptionPanel(text,
-					game);
-			DescriptionPanel.open(game, panel);
-		} else {
-			Global.infoLog(Tags.GAME, "Unhandled type in " + getClass().getSimpleName() + ": "
-					+ affected.getClass().getSimpleName());
-		}
+		final ExplorePanel xpanel = createExplorePanel(game, doer, mc, where);
+		if (xpanel != null)
+			DescriptionPanel.open(game, xpanel);
 	}
 
 	@Override
@@ -101,4 +102,28 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		return msgs.cancelDescriptionMode();
 	}
 
+	/**
+	 * @author smelC
+	 */
+	public static class ExplorePanel extends DescriptionPanel.CloseAllMenusAtDisposalDescriptionPanel {
+
+		protected final Coord where;
+
+		/**
+		 * @param desc
+		 * @param game
+		 * @param where
+		 *            What the description describes.
+		 */
+		public ExplorePanel(List<? extends IColoredString<? extends IColor>> desc, GDXGame game,
+				Coord where) {
+			super(desc, game);
+			this.where = where;
+		}
+
+		public Coord getWhere() {
+			return where;
+		}
+
+	}
 }

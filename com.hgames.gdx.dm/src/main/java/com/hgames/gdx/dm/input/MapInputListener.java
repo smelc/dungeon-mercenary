@@ -13,7 +13,12 @@ import com.hgames.core.dm.ThrowMode;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.level.Level;
+import com.hgames.core.dm.level.LevelUtils;
 import com.hgames.gdx.dm.GDXGame;
+import com.hgames.gdx.dm.MenusManager;
+import com.hgames.gdx.dm.panel.DescriptionPanel;
+import com.hgames.gdx.dm.panel.DescriptionSolver;
+import com.hgames.gdx.dm.panel.DescriptionSolver.ExplorePanel;
 import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.squidgrid.Direction;
@@ -117,9 +122,6 @@ public class MapInputListener extends InputListener {
 
 	@Override
 	public boolean mouseMoved(InputEvent event, float fx, float fy) {
-		if (!game.extras.isInThrowMode())
-			return false;
-
 		final Level<?> current = game.getCurrentLevel();
 		if (!canTranslateXorY(current))
 			return false;
@@ -129,28 +131,59 @@ public class MapInputListener extends InputListener {
 		final int x = xToSquidMapCell(szm, current, fx);
 		final int y = yToSquidMapCell(szm, current, fy);
 
-		if (!current.grid.isInGrid(x, y))
+		final IMapCell mc = current.getMapCellAt(x, y);
+
+		if (mc == null)
 			/* Should not happen, but hey */
 			return false;
 
 		final IPlayerService<IAnimate> ps = game.getPlayerService();
 		if (!ps.isPlayerTurn())
 			return false;
+		final IAnimate doer = ps.getPlayerWhoseTurnItIs();
+		if (game.extras.isInThrowMode()) {
+			final ThrowMode throwMode = game.getThrowMode();
+			assert throwMode != null;
+			if (throwMode == null)
+				return false;
 
-		final IAnimate thrower = ps.getPlayerWhoseTurnItIs();
+			final Queue<Coord> line = Bresenham.line2D(doer.toCoord(), Coord.get(x, y));
 
-		final ThrowMode throwMode = game.getThrowMode();
-		assert throwMode != null;
-		if (throwMode == null)
+			throwMode.set(doer, line);
+			game.putMapsForPlayers(true);
+			game.requestRendering();
+
+			return true;
+		} else {
+			final MenusManager mm = game.getMenusManager();
+			final Coord displayed = mm.getExploredCoordinate();
+			if (displayed != null && (displayed.x != x || displayed.y != y)) {
+				if (mm.isSomeMenuOpen()) {
+					mm.closeAnyMenu();
+					game.requestRendering();
+				}
+			}
+			final Object toDescribe = LevelUtils.getToDescribe(mc);
+			final boolean visible;
+			if (toDescribe == null)
+				visible = false;
+			else {
+				final Level<?> level = doer.getLevel();
+				visible = level == null ? false
+						: (game.getGlobal().omniscient || level.visibleByPlayersFOV(x, y));
+			}
+			if (visible) {
+				final ExplorePanel xpanel = DescriptionSolver.createExplorePanel(game, doer, mc,
+						Coord.get(x, y));
+				if (xpanel == null)
+					return false;
+				else {
+					DescriptionPanel.open(game, xpanel);
+					return true;
+				}
+			}
 			return false;
-
-		final Queue<Coord> line = Bresenham.line2D(thrower.toCoord(), Coord.get(x, y));
-
-		throwMode.set(thrower, line);
-		game.putMapsForPlayers(true);
-		game.requestRendering();
-
-		return true;
+		}
 	}
 
 	/**
