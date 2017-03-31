@@ -13,6 +13,8 @@ public interface Ring extends ItemWithRunics {
 
 	public int getSpecialAttackSuccessBonus();
 
+	public int getVisionDistancenBonus();
+
 	public RingKind getRingKind();
 
 }

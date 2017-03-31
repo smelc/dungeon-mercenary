@@ -103,8 +103,8 @@ public class UnequipPanel extends InGameMenu {
 		if (i == 0) {
 			/* The header has been selected, do nothing */
 			return;
-		} else if (i < toUnequip.size())
-			unequip(toUnequip.get(i));
+		} else if (i <= toUnequip.size())
+			unequip(toUnequip.get(i - 1));
 		else {
 			/* Weird */
 			Gdx.app.log(Tags.MENUS, "unexpected button index in unequip menu: " + i);

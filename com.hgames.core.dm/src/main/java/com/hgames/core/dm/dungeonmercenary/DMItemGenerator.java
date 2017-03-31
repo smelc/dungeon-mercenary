@@ -16,6 +16,8 @@ import com.hgames.core.dm.item.bomb.Bomb;
 import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.potion.PotionImpl;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.ring.RingImpl;
+import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.shield.Shield.ShieldKind;
 import com.hgames.core.dm.item.shield.ShieldImpl;
@@ -43,6 +45,10 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	@Override
 	public List<Item> getItems(RNG stable, int depth) {
 		final List<Item> result = new ArrayList<Item>(16);
+
+		for (RingKind rk : RingKind.values()) {
+			result.add(new RingImpl(rk, 1, false));
+		}
 
 		/*
 		 * There's always a potion of life at level 1, 50% chance at level 2,

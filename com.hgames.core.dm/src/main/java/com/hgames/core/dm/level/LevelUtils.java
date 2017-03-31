@@ -188,7 +188,7 @@ public class LevelUtils {
 			/* Fallback */
 		}
 
-		final double sightDistance = viewer.getRace().getSightDistance();
+		final double sightDistance = viewer.getSightDistance();
 		final Attributes attrs = viewer.getAttributes();
 		if (!attrs.clairvoyant && sightDistance < viewer.toCoord().distance(target))
 			/* Too far */

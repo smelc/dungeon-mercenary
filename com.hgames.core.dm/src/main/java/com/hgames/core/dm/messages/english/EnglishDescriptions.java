@@ -658,7 +658,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					buf.appendInt(bonus, DAMAGE);
 				}
 				if (0 < strength) {
-					final int nb = inventory.getNbWornRings(RingKind.STRENGTH);
+					final int nb = inventory.countWorn(RingKind.STRENGTH);
 					buf.append("ring" + (nb == 1 ? "" : "s") + " of strength contribute"
 							+ (nb == 1 ? "s" : "") + " ");
 					buf.append('+', DAMAGE);

@@ -47,7 +47,7 @@ class EnglishRingsDescription {
 			result.addText(
 					"first forged by dwarf rune masters. Legends say they first shared it with humans when fighting together at the Great Mountain battle.");
 			break;
-		case VISION:
+		case SIGHT:
 			result.addText(
 					"first forged by elf mages living across the sea. They later shared it with forest elves in the new world.");
 			break;
@@ -81,6 +81,13 @@ class EnglishRingsDescription {
 			final int dex = r.getSpecialAttackSuccessBonus();
 			addPercentage(result, dex, POSITIVE);
 			result.addText(".");
+			break;
+		}
+		case SIGHT: {
+			result.addText("increases your sight distance ");
+			final int vis = r.getVisionDistancenBonus();
+			addNbCells(result, vis);
+			result.addText(" (this distance is also your throwing distance and your casting distance).");
 			break;
 		}
 		case STRENGTH: {
@@ -123,7 +130,9 @@ class EnglishRingsDescription {
 			result.addText(" by which you're aware of nearby creatures by ");
 			final int increase = RingKind.AWARENESS_MULTIPLIER;
 			result.addColoredText(String.valueOf(increase), POSITIVE);
-			result.addColoredText(" cells", POSITIVE);
+			result.addColoredText(" cell", POSITIVE);
+			if (increase != 1)
+				result.addColoredText("s", POSITIVE);
 			result.addText(".");
 			break;
 		case DEXTERITY: {
@@ -140,7 +149,14 @@ class EnglishRingsDescription {
 			result.addText(".");
 			break;
 		}
-		case STRENGTH:
+		case SIGHT: {
+			final int next = ring.enchant(1).getVisionDistancenBonus();
+			result.addText("increase your sight distance by ");
+			addNbCells(result, next);
+			result.addText(".");
+			break;
+		}
+		case STRENGTH: {
 			result.addText("add ");
 			final int strength = ring.enchant(1).getStrengthDamageBonus();
 			result.addColoredText(String.valueOf(strength), POSITIVE);
@@ -149,6 +165,8 @@ class EnglishRingsDescription {
 			result.addText(" to every ");
 			result.addColoredText("melee attack", POSITIVE);
 			result.addText(".");
+			break;
+		}
 		}
 		return result;
 	}
@@ -159,6 +177,16 @@ class EnglishRingsDescription {
 			buf.addColoredText("+", DAMAGE);
 			buf.addColoredText(String.valueOf(level), DAMAGE);
 			buf.addText(" ");
+		}
+	}
+
+	private static void addNbCells(ColoredStringList<IColor> buf, int i) {
+		if (0 < i) {
+			buf.addColoredText(String.valueOf(i), DAMAGE);
+			buf.addText(" ");
+			buf.addColoredText("cell", DAMAGE);
+			if (i != 1)
+				buf.addColoredText("s", DAMAGE);
 		}
 	}
 

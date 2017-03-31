@@ -150,7 +150,7 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 		case TELEPORTATION:
 		case UNDEAD_SLAYING:
 		case VAMPIRISM:
-			return ae.getRace().getThrowDistance();
+			return ae.getThrowCastDistance();
 		}
 		throw Utils.newUnmatchedISE(item.getSpellKind());
 	}

@@ -934,14 +934,13 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			return Collections.emptyList();
 
 		final List<InRightPartElement> list = extras.getStatusRightBuffer();
-		final IMapCell[][] map = current.grid.map;
 
 		/*
 		 * Now collect non-monsters stuff in the player's vicinity.
 		 * getPlayers(false) <- to be safe.
 		 */
 		final Iterator<Coord> it = new SquidIterators.CenteredSquare(current.getWidth(), current.getHeight(),
-				player.toCoord(), (int) Math.floor(player.getRace().getSightDistance()));
+				player.toCoord(), (int) Math.floor(player.getSightDistance()));
 		boolean bs = false;
 		while (it.hasNext()) {
 			final Coord c = it.next();
@@ -951,7 +950,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 			assert current.grid.isInGrid(c);
 			if (!current.grid.isInGrid(c))
 				continue;
-			final IMapCell sge = map[c.x][c.y];
+			final IMapCell sge = current.getMapCellAt(c.x, c.y);
 			switch (sge.getMapCellKind()) {
 			case WALL:
 				final IMapCell.Wall w = (IMapCell.Wall) sge;

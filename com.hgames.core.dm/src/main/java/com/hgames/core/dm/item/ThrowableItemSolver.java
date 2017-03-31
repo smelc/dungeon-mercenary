@@ -53,7 +53,7 @@ public abstract class ThrowableItemSolver<U, T extends ThrowableOrSpellItem> ext
 
 	@Override
 	public int getMaxDistance() {
-		return getDoer().getRace().getThrowDistance();
+		return getDoer().getThrowCastDistance();
 	}
 
 	@Override

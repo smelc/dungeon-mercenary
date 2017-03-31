@@ -127,8 +127,7 @@ public class DrawOptions {
 		final boolean telepathic = ae.getAttributes().isTelepathic();
 		final int awareness = inventory.getAwareness();
 		final int aware = awareness == 0 ? 0
-				: (awareness * RingKind.AWARENESS_MULTIPLIER)
-						+ (int) Math.floor(ae.getRace().getSightDistance());
+				: (awareness * RingKind.AWARENESS_MULTIPLIER) + (int) Math.floor(ae.getSightDistance());
 		INSTANCE.update(level, c, ae.getTeam(), perlin, attrs.getFuryLevel(), attrs.getParalysisLevel(),
 				attrs.getPoisoningLevel(), aware, telepathic, inWater, attrs.isOnFire(), showBurieds);
 		return INSTANCE;

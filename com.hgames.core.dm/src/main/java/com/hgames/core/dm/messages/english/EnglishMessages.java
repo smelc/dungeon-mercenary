@@ -3313,7 +3313,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		case DEXTERITY:
 		case STRENGTH:
 		case TOUGHNESS:
-		case VISION:
+		case SIGHT:
 			// case WISDOM:
 			return k.name().toLowerCase();
 		}

@@ -59,6 +59,7 @@ public enum Class {
 			Weapon w = Weapons.DAGGER.deepClone();
 			w = w.addToRunicKindLevel(RunicKind.POISON, FILTH_POISON_LEVEL);
 			acc.add(w);
+			acc.add(new RingImpl(RingKind.SIGHT, 1, false));
 			return;
 		}
 		case FILTH_MAGE:

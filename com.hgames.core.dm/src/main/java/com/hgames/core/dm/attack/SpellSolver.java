@@ -772,9 +772,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 			final PriorityQueue<CoordAndDistance> queue = pool.obtainPQCAD();
 			try {
 				DungeonUtility.circle(attackerc.x, attackerc.y,
-						Math.min((int) Math.floor(attacker.getRace().getSightDistance()),
-								spell.getCastDistance(attacker)),
-						circle);
+						Math.min(attacker.getThrowCastDistance(), spell.getCastDistance(attacker)), circle);
 				if (circle == null)
 					/* Cannot do */
 					return false;

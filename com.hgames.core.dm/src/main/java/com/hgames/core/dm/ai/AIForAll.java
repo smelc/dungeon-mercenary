@@ -300,9 +300,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			long begin = 0;
 			if (debug)
 				begin = System.currentTimeMillis();
-			final List<Coord> path = dMap.findAttackPath(
-					(int) Math.round(animate.getRace().getSightDistance()), preferredRange, (LOS) null,
-					impassable, onlyPassable, animate.toCoord(), target);
+			final List<Coord> path = dMap.findAttackPath((int) Math.round(animate.getSightDistance()),
+					preferredRange, (LOS) null, impassable, onlyPassable, animate.toCoord(), target);
 			if (debug) {
 				long duration = System.currentTimeMillis() - begin;
 				Global.infoLog(Tags.AI, "Found attack path in " + duration + "ms");

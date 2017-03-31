@@ -252,19 +252,6 @@ public final class Inventory implements Serializable {
 		}
 	}
 
-	public int getNbWornRings(RingKind k) {
-		if (wornRings == null)
-			return 0;
-		else {
-			int result = 0;
-			for (Ring r : wornRings) {
-				if (r != null && r.getRingKind() == k)
-					result++;
-			}
-			return result;
-		}
-	}
-
 	/**
 	 * @return A freshly brewed list.
 	 */
@@ -999,8 +986,8 @@ public final class Inventory implements Serializable {
 		return getSum(RingKind.AWARENESS);
 	}
 
-	public int getDexterity() {
-		return getSum(RingKind.DEXTERITY);
+	public int getSight() {
+		return getSum(RingKind.SIGHT);
 	}
 
 	protected InventoryItemDisplay<IColor> toDisplay(ItemPresenter<?> ip, Item i, int count) {

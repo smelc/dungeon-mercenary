@@ -1045,7 +1045,10 @@ public class LevelPlacement extends LightLevelPlacement {
 			return placeMonstersAsInstructed();
 		}
 
-		/* The longest sight distance, to be safe for all players */
+		/*
+		 * The longest sight distance, to be safe for all players (sight rings
+		 * being ignored)
+		 */
 		final double sightDistance = IRace.ELF.getSightDistance();
 		final boolean initial = true;
 

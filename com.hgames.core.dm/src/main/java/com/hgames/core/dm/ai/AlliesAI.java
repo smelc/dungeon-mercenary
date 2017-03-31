@@ -328,7 +328,7 @@ public class AlliesAI<T> extends AIForAll<T> {
 	 */
 	private double huntingPriority(IAnimate enemy, boolean isTargetOfPlayer) {
 		final double result = animate.toCoord().distance(enemy.toCoord());
-		if (animate.getRace().getSightDistance() < result)
+		if (animate.getSightDistance() < result)
 			/* Too far */
 			return -1;
 		if (!hasLOS(animate, enemy))

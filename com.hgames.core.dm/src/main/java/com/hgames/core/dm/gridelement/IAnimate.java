@@ -15,6 +15,7 @@ import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.core.dm.group.IGroup;
 import com.hgames.core.dm.item.Inventory;
+import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
@@ -60,6 +61,13 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	 *         means a faster player.
 	 */
 	public int getDelay();
+
+	/**
+	 * @return The sigh distance, sight rings being considered.
+	 */
+	public double getSightDistance();
+
+	public int getThrowCastDistance();
 
 	/**
 	 * @return This element's health.
@@ -357,6 +365,17 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 		@Override
 		public int getDelay() {
 			return race.getDelay() + delayModifier;
+		}
+
+		@Override
+		public double getSightDistance() {
+			final double base = race.getSightDistance();
+			return base + (inventory == null ? 0 : (inventory.getSight() * RingKind.SIGHT_MULTIPLIER));
+		}
+
+		@Override
+		public final int getThrowCastDistance() {
+			return (int) Math.ceil(getSightDistance());
 		}
 
 		@Override

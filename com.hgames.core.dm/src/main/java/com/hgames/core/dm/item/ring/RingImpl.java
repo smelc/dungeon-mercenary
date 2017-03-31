@@ -16,6 +16,7 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 
 	private static final long serialVersionUID = 8860610442951274563L;
 
+	// See also RingKind for constants like this
 	public static final int DEXTERITY_SPECIAL_BONUS_PER_LEVEL = WeaponKind.DAGGER
 			.getSpecialIncreasePerVanillaLevel();
 
@@ -43,6 +44,14 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 			Global.errLog(Tags.GAME, "Calling getSpecialAttackSuccessBonus on a " + kind + " ring (expected "
 					+ RingKind.DEXTERITY + ")");
 		return getLevel(RunicKind.VANILLA) * DEXTERITY_SPECIAL_BONUS_PER_LEVEL;
+	}
+
+	@Override
+	public int getVisionDistancenBonus() {
+		if (kind != RingKind.SIGHT)
+			Global.errLog(Tags.GAME, "Calling getVisionDistancenBonus on a " + kind + " ring (expected "
+					+ RingKind.SIGHT + ")");
+		return getLevel(RunicKind.VANILLA);
 	}
 
 	@Override

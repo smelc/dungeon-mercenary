@@ -1184,7 +1184,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 				continue;
 			final int px = player.getX();
 			final int py = player.getY();
-			final double sightDistance = player.getRace().getSightDistance();
+			final double sightDistance = player.getSightDistance();
 			final boolean monster = !player.isPlayer();
 			if (result == null)
 				/* First player */

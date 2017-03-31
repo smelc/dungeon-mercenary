@@ -19,7 +19,7 @@ public enum RingKind {
 	/** Ring that increases your damages */
 	STRENGTH,
 	/** Ring that increases your distance of vision */
-	VISION;
+	SIGHT;
 	/*
 	 * This one is too complex to balance for now. Let's wait until I have
 	 * experience with spells.
@@ -37,7 +37,7 @@ public enum RingKind {
 			return Colors.MESSAGES_REDISH;
 		case TOUGHNESS:
 			return Colors.MUD_GOLEM;
-		case VISION:
+		case SIGHT:
 			return PotionKind.TELEPATHY.getIColor();
 		// case WISDOM:
 		// return RunicKind.LIGHTNING.getColor();
@@ -48,7 +48,7 @@ public enum RingKind {
 	public int getBoostProbability() {
 		switch (this) {
 		case AWARENESS:
-		case VISION:
+		case SIGHT:
 			return 66;
 		case DEXTERITY:
 		case STRENGTH:
@@ -64,4 +64,8 @@ public enum RingKind {
 
 	/** The number of cells to which awareness extends per level */
 	public static final int AWARENESS_MULTIPLIER = 3;
+
+	/** The number of cells to which sight extends per level */
+	public static final int SIGHT_MULTIPLIER = 1;
+
 }
