@@ -258,6 +258,7 @@ public class PermanentInventoryPanel extends Actor {
 			/* Display everything on one column */
 			addEquippedToColumn(y);
 			addToColumn(y, ItemKind.WEAPON);
+			addToColumn(y, ItemKind.RING);
 			addToColumn(y, ItemKind.ARMOR);
 			addToColumn(y, ItemKind.SHIELD);
 			addToColumn(y, ItemKind.RUNIC);
@@ -265,11 +266,12 @@ public class PermanentInventoryPanel extends Actor {
 			addToColumn(y, ItemKind.BOMB);
 		} else if (cellsWidth == 2) {
 			/*
-			 * column #1: equipped stuff, then weapons, then armors, then shield
+			 * column #1: equipped stuff, then weapons, then armors, then shield, then rings
 			 */
 			/* column #2: runics, potions, bombs */
 			addEquippedToColumn(y);
 			addToColumn(y, ItemKind.WEAPON);
+			addToColumn(y, ItemKind.RING);
 			addToColumn(y, ItemKind.ARMOR);
 			addToColumn(y, ItemKind.SHIELD);
 			y++;
@@ -277,11 +279,12 @@ public class PermanentInventoryPanel extends Actor {
 			addToColumn(y, ItemKind.POTION);
 			addToColumn(y, ItemKind.BOMB);
 		} else if (cellsWidth == 3) {
-			/* column #1: equipped stuff, then weapons */
+			/* column #1: equipped stuff, then weapons, then rings */
 			/* column #2: armors, then shield */
 			/* column #3: runics, potions, bombs */
 			addEquippedToColumn(y);
 			addToColumn(y, ItemKind.WEAPON);
+			addToColumn(y, ItemKind.RING);
 			y++;
 			addToColumn(y, ItemKind.ARMOR);
 			addToColumn(y, ItemKind.SHIELD);
@@ -290,12 +293,13 @@ public class PermanentInventoryPanel extends Actor {
 			addToColumn(y, ItemKind.POTION);
 			addToColumn(y, ItemKind.BOMB);
 		} else if (cellsWidth == 4) {
-			/* column #1: equipped stuff, then weapons */
+			/* column #1: equipped stuff, then weapons, then rings */
 			/* column #2: armors, then shield */
 			/* column #3: runics, potions */
 			/* column #4: bombs */
 			addEquippedToColumn(y);
 			addToColumn(y, ItemKind.WEAPON);
+			addToColumn(y, ItemKind.RING);
 			y++;
 			addToColumn(y, ItemKind.ARMOR);
 			addToColumn(y, ItemKind.SHIELD);
@@ -305,13 +309,14 @@ public class PermanentInventoryPanel extends Actor {
 			y++;
 			addToColumn(y, ItemKind.BOMB);
 		} else {
-			/* column #1: equipped stuff, then weapons */
+			/* column #1: equipped stuff, then weapons, then rings */
 			/* column #2: armors, then shield */
 			/* column #3: runics */
 			/* column #4: potions */
 			/* column #5: bombs */
 			addEquippedToColumn(0);
 			addToColumn(y, ItemKind.WEAPON);
+			addToColumn(y, ItemKind.RING);
 			y++;
 			addToColumn(y, ItemKind.ARMOR);
 			addToColumn(y, ItemKind.SHIELD);
