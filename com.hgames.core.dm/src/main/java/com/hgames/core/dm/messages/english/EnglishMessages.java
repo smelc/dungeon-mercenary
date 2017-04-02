@@ -490,6 +490,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String sleeping() {
+		return "sleeping";
+	}
+
+	@Override
 	public String quit() {
 		return "Quit";
 	}

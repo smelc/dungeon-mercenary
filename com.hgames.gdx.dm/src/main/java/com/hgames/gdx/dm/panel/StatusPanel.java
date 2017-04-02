@@ -47,6 +47,8 @@ import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.messages.IMessages;
+import com.hgames.core.dm.monster.AI;
+import com.hgames.core.dm.monster.AI.AIState;
 import com.hgames.core.dm.panel.IStatusPanel;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.GDXGame.UIElement;
@@ -587,15 +589,25 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final Color white = hcc.getWhite();
 		final IMessages msgs = game.getMessages();
 
+		if (!ae.isPlayer()) {
+			final AI ai = ae.getAI();
+			if (ai != null && ai.getState() == AIState.SLEEPING)
+				effects.append(msgs.sleeping());
+		}
+
 		switch (ae.getTeam()) {
 		case PLAYER:
 			return;
 		case MONSTERS:
 			break;
 		case NEUTRAL:
+			if (!effects.isEmpty())
+				effects.append(" ", null);
 			effects.append(msgs.neutral(), hcc.getNeutral());
 			break;
 		case PLAYER_ALLIES:
+			if (!effects.isEmpty())
+				effects.append(" ", null);
 			effects.append(msgs.ally(), hcc.getWhite());
 			break;
 		}
