@@ -70,6 +70,7 @@ public enum Class {
 		case KNIGHT:
 			acc.add(Weapons.SWORD.deepClone());
 			acc.add(new ArmorImpl(ArmorKind.BANDED_MAIL, null, false));
+			acc.add(new RingImpl(RingKind.TOUGHNESS, 1, false));
 			return;
 		case UNDEAD_COMMANDER:
 			TOURIST.addItems(acc);
@@ -89,7 +90,7 @@ public enum Class {
 		case PALADIN:
 			acc.add(Weapons.SWORD.deepClone());
 			acc.add(new ArmorImpl(ArmorKind.LEATHER, null, false));
-			final Shield shield = new ShieldImpl(ShieldKind.LIGHT_WOOD_SHIELD, null, false);
+			final Shield shield = new ShieldImpl(ShieldKind.MIDDLE_WOOD_SHIELD, null, false);
 			acc.add(shield.addToRunicKindLevel(RunicKind.PARALYSIS, 3));
 			return;
 		case SLAYER: {
@@ -103,6 +104,7 @@ public enum Class {
 		case SOUTHERN_KNIGHT:
 			acc.add(Weapons.FALCHION.deepClone());
 			acc.add(new ArmorImpl(ArmorKind.BANDED_MAIL, null, false));
+			acc.add(new RingImpl(RingKind.TOUGHNESS, 1, false));
 			return;
 		case TOURIST:
 			acc.add(Weapons.DAGGER.deepClone());

@@ -1,6 +1,5 @@
 package com.hgames.core.dm.messages.english;
 
-import static com.hgames.core.dm.messages.IDescriptions.Skeleton.DAMAGE;
 import static com.hgames.core.dm.messages.IDescriptions.Skeleton.POSITIVE;
 
 import java.util.List;
@@ -102,6 +101,19 @@ class EnglishRingsDescription {
 			result.addText(".");
 			break;
 		}
+		case TOUGHNESS: {
+			result.addText("reduces");
+			result.addText(" ");
+			result.addColoredText("every damage", POSITIVE);
+			result.addText(" you take by ");
+			final int reduc = r.getToughnessDamageReduction();
+			result.addColoredText(String.valueOf(reduc), POSITIVE);
+			result.addText(" hit point");
+			if (1 < reduc)
+				result.addText("s");
+			result.addText(".");
+			break;
+		}
 		}
 		result.addText(" ");
 		result.addAllText(describeBoost(ae, r, false, false));
@@ -167,6 +179,19 @@ class EnglishRingsDescription {
 			result.addText(".");
 			break;
 		}
+		case TOUGHNESS: {
+			result.addText("reduce");
+			result.addText(" ");
+			result.addColoredText("every damage", POSITIVE);
+			result.addText(" you take by ");
+			final int reduc = ring.enchant(1).getToughnessDamageReduction();
+			result.addColoredText(String.valueOf(reduc), POSITIVE);
+			result.addText(" hit point");
+			if (1 < reduc)
+				result.addText("s");
+			result.addText(".");
+			break;
+		}
 		}
 		return result;
 	}
@@ -174,19 +199,19 @@ class EnglishRingsDescription {
 	private static void addRingLevel(ColoredStringList<IColor> buf, Ring r) {
 		final int level = r.getVanillaLevel();
 		if (0 < level) {
-			buf.addColoredText("+", DAMAGE);
-			buf.addColoredText(String.valueOf(level), DAMAGE);
+			buf.addColoredText("+", POSITIVE);
+			buf.addColoredText(String.valueOf(level), POSITIVE);
 			buf.addText(" ");
 		}
 	}
 
 	private static void addNbCells(ColoredStringList<IColor> buf, int i) {
 		if (0 < i) {
-			buf.addColoredText(String.valueOf(i), DAMAGE);
+			buf.addColoredText(String.valueOf(i), POSITIVE);
 			buf.addText(" ");
-			buf.addColoredText("cell", DAMAGE);
+			buf.addColoredText("cell", POSITIVE);
 			if (i != 1)
-				buf.addColoredText("s", DAMAGE);
+				buf.addColoredText("s", POSITIVE);
 		}
 	}
 

@@ -68,4 +68,7 @@ public enum RingKind {
 	/** The number of cells to which sight extends per level */
 	public static final int SIGHT_MULTIPLIER = 1;
 
+	/** The number of hit points that toughness saves per hit per level */
+	public static final int TOUGHNESS_MULTIPLIER = 1;
+
 }

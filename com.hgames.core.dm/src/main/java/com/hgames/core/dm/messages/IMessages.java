@@ -430,6 +430,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String yourItemRusts(Item item);
 
+	public String yourRingOfToughnessProtectsYou(int reduction, int howManyRings);
+
 	public IColoredString<IColor> yourSpellIsReady(SpellKind sk);
 
 	/**

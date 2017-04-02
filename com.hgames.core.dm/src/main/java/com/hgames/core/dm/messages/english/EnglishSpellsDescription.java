@@ -99,18 +99,18 @@ public class EnglishSpellsDescription {
 			buf.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
 			buf.addText(" rune on this ");
 			addSpellLevel(buf, spell);
-			buf.addText("blank spell would");
+			buf.addText("blank spell would ");
 			if (rk == RunicKind.VANILLA) {
-				buf.addText("turn it into a ");
+				buf.addText("make it a ");
 				addSpellLevel(buf, spell.boost());
 				buf.addText(
 						"blank spell, which would still be unusable; but which would be more powerful once turned into a non-blank spell.");
 			} else {
-				buf.addText("turn this spell into a ");
+				buf.addText("turn it into a ");
 				addSpellLevel(buf, spell);
-				final SpellKind sk = spell.getSpellKind();
-				assert sk == null;
-				buf.addColoredText(encloser.messages.en_presentSpellKind(sk), null);
+				final SpellKind sk = rk.toSpellKind();
+				assert sk != null;
+				buf.addColoredText(encloser.messages.en_presentSpellKind(sk), sk.getIColor());
 				buf.addText(" spell.");
 			}
 		} else {

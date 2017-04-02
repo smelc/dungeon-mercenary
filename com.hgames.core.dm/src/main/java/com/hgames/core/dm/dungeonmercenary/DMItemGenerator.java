@@ -46,10 +46,6 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 	public List<Item> getItems(RNG stable, int depth) {
 		final List<Item> result = new ArrayList<Item>(16);
 
-		for (RingKind rk : RingKind.values()) {
-			result.add(new RingImpl(rk, 1, false));
-		}
-
 		/*
 		 * There's always a potion of life at level 1, 50% chance at level 2,
 		 * then 33% chance
@@ -57,6 +53,9 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		if (depth == Level.STARTING_DEPTH || (depth == Level.STARTING_DEPTH + 1 && stable.nextInt(2) == 0)
 				|| stable.nextInt(3) == 0) {
 			result.add(new PotionImpl(PotionKind.LIFE));
+			for (RingKind rk : RingKind.values()) {
+				result.add(new RingImpl(rk, 5, false));
+			}
 		}
 
 		/* There's always a potion of health per level */

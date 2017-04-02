@@ -24,6 +24,7 @@ import com.hgames.core.dm.gridelement.IMapCell.Floor;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.armor.Armor;
+import com.hgames.core.dm.item.ring.RingKind;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.core.dm.level.BarrelKind;
 import com.hgames.core.dm.level.Level;
@@ -201,7 +202,8 @@ public interface IAttackSolver {
 				/* Nothing to do */
 				return 0;
 			final int afterProtectionDamage = handleProtection(wounded, damage_, quietus);
-			final int damage = afterProtectionDamage;
+			final int afterToughnessDamage = handleToughness(wounded, afterProtectionDamage, quietus);
+			final int damage = afterToughnessDamage;
 			final int finalDamage;
 			{
 				final int woundedFury = IAnimate.Util.getFuryLevel(wounded);
@@ -225,6 +227,8 @@ public interface IAttackSolver {
 				desc.append(dealer + " deals " + damage_ + " damage" + (damage_ == 1 ? "" : "s"));
 				if (afterProtectionDamage < damage_)
 					desc.append(" (protection: -" + (damage_ - afterProtectionDamage) + ")");
+				if (afterToughnessDamage < afterProtectionDamage)
+					desc.append(" (toughness: -" + (afterProtectionDamage - afterToughnessDamage) + ")");
 				if (finalDamage < damage)
 					desc.append(" (fury/armor: -" + (damage - finalDamage) + ")");
 				if (finalDamage < damage_)
@@ -314,9 +318,30 @@ public interface IAttackSolver {
 					pe.addToAbsorb(-absorb);
 					assert 0 < pe.getAbsorb();
 				}
-				game.getMessageService().write(global.messages.protectionProtects(wounded, absorb, vanishes));
+				game.getMessageService()
+						.write(game.getMessages().protectionProtects(wounded, absorb, vanishes));
 				return damage - absorb;
 			}
+		}
+
+		/** @return The resulting damage */
+		private int handleToughness(IAnimate wounded, int damage, boolean quietus) {
+			if (damage == 0)
+				return damage;
+			if (quietus)
+				/* Toughness doesn't protect from quietus */
+				return damage;
+			final Inventory inventory = wounded.getInventory();
+			if (inventory == null)
+				return damage;
+			final int reduction = inventory.getToughness() * RingKind.TOUGHNESS_MULTIPLIER;
+			if (0 < reduction) {
+				final int howMany = inventory.countWorn(RingKind.TOUGHNESS);
+				game.getMessageService()
+						.write(game.getMessages().yourRingOfToughnessProtectsYou(reduction, howMany));
+				return Math.max(0, damage - reduction);
+			} else
+				return damage;
 		}
 
 		@Override

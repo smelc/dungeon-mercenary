@@ -131,8 +131,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 	/**
 	 * Prefer using
 	 * {@link com.hgames.core.dm.attack.IAttackSolver.Skeleton#doDamages(IAttacker, IAnimate, int, boolean)}
-	 * . This method does not log the effect of protection (which is intended,
-	 * just note it).
+	 * . This method does not log to the info panel the effect of protection
+	 * (which is intended, just note it).
 	 * 
 	 * @param amount
 	 * @param useProtectionIfAny

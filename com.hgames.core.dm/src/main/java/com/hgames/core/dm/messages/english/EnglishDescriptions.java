@@ -1180,7 +1180,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(boostIntro, null);
 			buf.append(" would increase the duration to ", null);
 			buf.appendInt(level + 1, DAMAGE);
-			buf.append(" turns and damages to", null);
+			buf.append(" turns and damages to ", null);
 			final int nextDamage = Spell.SpellKind.getDamages(SpellKind.POISON, level + 1);
 			buf.appendInt(nextDamage, DAMAGE);
 			buf.append(")", null);

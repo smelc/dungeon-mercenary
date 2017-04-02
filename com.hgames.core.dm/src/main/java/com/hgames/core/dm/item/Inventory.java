@@ -990,6 +990,10 @@ public final class Inventory implements Serializable {
 		return getSum(RingKind.SIGHT);
 	}
 
+	public int getToughness() {
+		return getSum(RingKind.TOUGHNESS);
+	}
+
 	protected InventoryItemDisplay<IColor> toDisplay(ItemPresenter<?> ip, Item i, int count) {
 		return new InventoryItemDisplay<IColor>(i, ip.presentIColor(i, count));
 	}

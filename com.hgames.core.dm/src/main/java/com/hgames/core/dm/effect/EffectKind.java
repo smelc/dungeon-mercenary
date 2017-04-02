@@ -164,11 +164,8 @@ public enum EffectKind {
 		if (base == null)
 			throw Utils.newUnmatchedISE(this);
 
-		if (stacks()) {
-			final int opacity = Math.min(255, 50 + (level * 25));
-			return ImmutableIColor.setAlpha(base, opacity);
-		} else
-			return base;
+		final int opacity = Math.min(255, 50 + ((stacks() ? level : 1) * 25));
+		return ImmutableIColor.setAlpha(base, opacity);
 	}
 
 	/**

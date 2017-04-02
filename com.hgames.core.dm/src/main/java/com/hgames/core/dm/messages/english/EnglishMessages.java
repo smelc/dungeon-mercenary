@@ -1446,6 +1446,20 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String yourRingOfToughnessProtectsYou(int reduction, int howManyRings) {
+		assert 0 < reduction && 1 <= howManyRings;
+		final StringBuilder result = new StringBuilder();
+		result.append("Your ring");
+		if (reduction == 1 || howManyRings == 1) {
+			result.append(" of toughness absorbs");
+		} else {
+			result.append("s of toughness absorb");
+		}
+		result.append(" some of the damage.");
+		return result.toString();
+	}
+
+	@Override
 	public IColoredString<IColor> yourSpellIsReady(SpellKind sk) {
 		final IColoredString<IColor> result = IColoredString.Impl.create();
 		result.append("Your spell of ", null);
