@@ -15,7 +15,7 @@ public interface Ring extends ItemWithRunics {
 
 	public int getToughnessDamageReduction();
 
-	public int getVisionDistancenBonus();
+	public int getVisionDistanceBonus();
 
 	public RingKind getRingKind();
 

@@ -84,7 +84,7 @@ class EnglishRingsDescription {
 		}
 		case SIGHT: {
 			result.addText("increases your sight distance ");
-			final int vis = r.getVisionDistancenBonus();
+			final int vis = r.getVisionDistanceBonus();
 			addNbCells(result, vis);
 			result.addText(" (this distance is also your throwing distance and your casting distance).");
 			break;
@@ -162,7 +162,7 @@ class EnglishRingsDescription {
 			break;
 		}
 		case SIGHT: {
-			final int next = ring.enchant(1).getVisionDistancenBonus();
+			final int next = ring.enchant(1).getVisionDistanceBonus();
 			result.addText("increase your sight distance by ");
 			addNbCells(result, next);
 			result.addText(".");

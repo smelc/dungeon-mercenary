@@ -55,7 +55,7 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 	}
 
 	@Override
-	public int getVisionDistancenBonus() {
+	public int getVisionDistanceBonus() {
 		if (kind != RingKind.SIGHT)
 			Global.errLog(Tags.GAME, "Calling getVisionDistancenBonus on a " + kind + " ring (expected "
 					+ RingKind.SIGHT + ")");
