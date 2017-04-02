@@ -53,9 +53,6 @@ final class DMItemGenerator extends IItemGenerator.Skeleton {
 		if (depth == Level.STARTING_DEPTH || (depth == Level.STARTING_DEPTH + 1 && stable.nextInt(2) == 0)
 				|| stable.nextInt(3) == 0) {
 			result.add(new PotionImpl(PotionKind.LIFE));
-			for (RingKind rk : RingKind.values()) {
-				result.add(new RingImpl(rk, 5, false));
-			}
 		}
 
 		/* There's always a potion of health per level */

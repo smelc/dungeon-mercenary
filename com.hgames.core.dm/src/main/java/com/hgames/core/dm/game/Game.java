@@ -156,8 +156,8 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 		{
 			if (save == null) {
 				assert gi.clazz != null;
-				this.players.add(Players.createPlayer(IRace.HUMAN, "tchoubitchou", 0, 0, Team.PLAYER,
-						Level.STARTING_DEPTH,
+				this.players.add(Players.createPlayer(this.stable, IRace.HUMAN, "tchoubitchou", 0, 0,
+						Team.PLAYER, Level.STARTING_DEPTH,
 						gi.clazz == null ? com.hgames.core.dm.player.Class.OPTIMIST : gi.clazz));
 			} else
 				this.players.addAll(save.players);

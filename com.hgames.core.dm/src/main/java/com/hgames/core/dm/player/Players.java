@@ -10,6 +10,7 @@ import com.hgames.core.dm.item.IRunic;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.Item.ItemCategory;
 import com.hgames.core.dm.item.armor.Armor.ArmorKind;
 import com.hgames.core.dm.item.armor.ArmorImpl;
 import com.hgames.core.dm.item.bomb.Bomb;
@@ -17,6 +18,7 @@ import com.hgames.core.dm.item.bomb.Bomb.BombKind;
 import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
+import com.hgames.core.dm.item.potion.PotionImpl;
 import com.hgames.core.dm.item.potion.Potions;
 import com.hgames.core.dm.item.ring.RingImpl;
 import com.hgames.core.dm.item.ring.RingKind;
@@ -25,10 +27,13 @@ import com.hgames.core.dm.item.shield.ShieldImpl;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.item.spell.SpellImpl;
 import com.hgames.core.dm.item.weapon.Weapons;
+import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.monster.AI.AIState;
 import com.hgames.core.dm.monster.MKind;
 import com.hgames.core.dm.team.Team;
+
+import squidpony.squidmath.RNG;
 
 /**
  * @author smelC
@@ -44,8 +49,8 @@ public class Players {
 	 *            The player's initial location.
 	 * @return A player at (x,y) whose starting health is {@code health}.
 	 */
-	public static IAnimate createPlayer(IRace race, String name, int x, int y, Team team, int depth,
-			Class clazz) {
+	public static IAnimate createPlayer(RNG stable, IRace race, String name, int x, int y, Team team,
+			int depth, Class clazz) {
 		final IAnimate result = new IAnimate.Impl(race, name, MKind.PLAYER, INITIAL_PLAYER_HEALTH, team,
 				new AI(AIState.WANDERING), null);
 		result.setXY(x, y);
@@ -53,7 +58,7 @@ public class Players {
 		 * Being created at depth > 1 and debug is ON. I'.e. I'm testing stuff.
 		 */
 		final boolean hack = 1 < depth && Global.DEBUG;
-		final Inventory inventory = Players.createInitialPlayerInventory(hack, clazz);
+		final Inventory inventory = Players.createInitialPlayerInventory(stable, hack, clazz, depth);
 		result.setInventory(inventory);
 		inventory.add(new SpellImpl(0, null, false));
 		if (Boolean.FALSE) {
@@ -84,8 +89,9 @@ public class Players {
 		return result;
 	}
 
-	protected static Inventory createInitialPlayerInventory(boolean hack, Class clazz) {
-		final int nbSpells = hack ? SpellKind.values().length + 6 : 6;
+	protected static Inventory createInitialPlayerInventory(RNG stable, boolean hack, Class clazz,
+			int depth) {
+		final int nbSpells = 6;
 		final Inventory inventory = new Inventory(/* Weapons */ 4, /* Armors */ 2, /* Shields */ 2,
 				/* Spells */ nbSpells, /* Potions */ 8, /* Bombs */ 4, /* Rings */ 16, /* Fingers */ 2,
 				/* Runics */ -1);
@@ -94,6 +100,39 @@ public class Players {
 		final int nbi = acc.size();
 		for (int i = 0; i < nbi; i++)
 			inventory.add(acc.get(i));
+		if (hack) {
+			/* Simulate progression */
+			for (int i = 0; i < depth; i++) {
+				inventory.add(new IRunic.Impl(1, RunicKind.VANILLA));
+				if (stable.nextInt(3) == 0)
+					inventory.add(new PotionImpl(PotionKind.LIFE));
+			}
+			final int tier = Level.MAX_DEPTH / 3;
+			ShieldKind sk = null;
+			ArmorKind ak = null;
+			ItemCategory ic = null;
+			inventory.add(new PotionImpl(PotionKind.HEALTH));
+			if (tier <= depth && depth <= tier * 2) {
+				sk = ShieldKind.MIDDLE_WOOD_SHIELD;
+				ak = ArmorKind.BANDED_MAIL;
+				ic = ItemCategory.MIDDLE;
+				inventory.add(new RingImpl(stable.getRandomElement(RingKind.values()), 3, false));
+				inventory.add(new PotionImpl(PotionKind.HEALTH));
+			} else if (tier * 2 <= depth) {
+				sk = ShieldKind.HEAVY_METAL_SHIELD;
+				ak = ArmorKind.PLATE;
+				ic = ItemCategory.HEAVY;
+				inventory.add(new RingImpl(stable.getRandomElement(RingKind.values()), 5, false));
+				inventory.add(new PotionImpl(PotionKind.HEALTH));
+				inventory.add(new PotionImpl(PotionKind.HEALTH));
+			}
+			if (sk != null)
+				inventory.add(new ShieldImpl(sk, null, false));
+			if (ak != null)
+				inventory.add(new ArmorImpl(ak, null, false));
+			if (ic != null)
+				inventory.add(Weapons.getRandom(stable, ic).deepClone());
+		}
 		return inventory;
 	}
 

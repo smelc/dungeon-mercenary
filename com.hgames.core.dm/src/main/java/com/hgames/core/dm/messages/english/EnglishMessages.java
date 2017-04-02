@@ -878,7 +878,7 @@ public class EnglishMessages extends MessagesSkeleton {
 	public String youBatterYourOnTheForgeAndExtract(ItemWithRunics iwr, int nbRunics) {
 		final StringBuilder result = new StringBuilder();
 		result.append("You batter your ");
-		result.append(en_presentItemKind(iwr));
+		result.append(getSimpleNounPhrase(iwr));
 		result.append(", melt it, and extract ");
 		result.append(nbRunics);
 		result.append(" runic" + (nbRunics == 1 ? "" : "s"));
@@ -3492,11 +3492,11 @@ public class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(dragonColor);
 	}
 
-	private boolean startsWithVowel(String s) {
+	static boolean startsWithVowel(String s) {
 		return !s.isEmpty() && isVowel(s.charAt(0));
 	}
 
-	private boolean isVowel(char c) {
+	static boolean isVowel(char c) {
 		return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'y';
 	}
 

@@ -97,7 +97,7 @@ public class EnglishSpellsDescription {
 		if (spell.isBlank()) {
 			buf.addText("Putting this ");
 			buf.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
-			buf.addText(" rune on this ");
+			buf.addText(" rune on your ");
 			addSpellLevel(buf, spell);
 			buf.addText("blank spell would ");
 			if (rk == RunicKind.VANILLA) {
@@ -106,11 +106,15 @@ public class EnglishSpellsDescription {
 				buf.addText(
 						"blank spell, which would still be unusable; but which would be more powerful once turned into a non-blank spell.");
 			} else {
-				buf.addText("turn it into a ");
-				addSpellLevel(buf, spell);
+				buf.addText("turn it into a");
+				final boolean added = addSpellLevel(buf, spell);
 				final SpellKind sk = rk.toSpellKind();
 				assert sk != null;
-				buf.addColoredText(encloser.messages.en_presentSpellKind(sk), sk.getIColor());
+				final String spellDesc = encloser.messages.en_presentSpellKind(sk);
+				if (!added && EnglishMessages.startsWithVowel(spellDesc))
+					buf.addText("n");
+				buf.addText(" ");
+				buf.addColoredText(spellDesc, sk.getIColor());
 				buf.addText(" spell.");
 			}
 		} else {
@@ -702,16 +706,19 @@ public class EnglishSpellsDescription {
 		}
 	}
 
-	private static void addSpellLevel(ColoredStringList<IColor> buf, Spell s) {
-		addSpellLevel(buf, s.getDisplayedLevel());
+	private static boolean addSpellLevel(ColoredStringList<IColor> buf, Spell s) {
+		return addSpellLevel(buf, s.getDisplayedLevel());
 	}
 
-	private static void addSpellLevel(ColoredStringList<IColor> buf, int displayedLevel) {
+	/** @return Whether something was added */
+	private static boolean addSpellLevel(ColoredStringList<IColor> buf, int displayedLevel) {
 		if (0 < displayedLevel) {
 			buf.addColoredText("+", DAMAGE);
 			buf.addColoredText(String.valueOf(displayedLevel), DAMAGE);
 			buf.addText(" ");
-		}
+			return true;
+		} else
+			return false;
 	}
 
 }

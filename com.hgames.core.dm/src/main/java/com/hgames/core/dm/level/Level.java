@@ -211,7 +211,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	public final LevelExtras<T> extras = new LevelExtras<T>(this);
 	private transient CanGo canGo = new CanGo(this);
 
-	public static final int STARTING_DEPTH = 1;
+	public static final int STARTING_DEPTH = 11;
 
 	public static final int MAX_DEPTH = 14;
 

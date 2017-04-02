@@ -120,6 +120,26 @@ public enum EffectKind {
 		throw Utils.newUnmatchedISE(this);
 	}
 
+	public /* @Nullable */ RunicKind toRunicKind() {
+		switch (this) {
+		case PARALYSIS:
+			return RunicKind.PARALYSIS;
+		case POISON:
+			return RunicKind.POISON;
+		case BLOOD_LUST:
+		case DASH_COOLDOWN:
+		case FURY:
+		case MONOCHROMATISM:
+		case ON_FIRE:
+		case PROTECTION:
+		case SLOWNESS:
+		case SPECIAL_ATTACK_COOLDOWN:
+		case TELEPATHY:
+			return null;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
 	/**
 	 * @param level
 	 *            {@code 0} denotes the absence of the effect.

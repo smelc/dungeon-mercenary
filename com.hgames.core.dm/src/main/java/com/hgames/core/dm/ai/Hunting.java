@@ -177,6 +177,12 @@ public class Hunting {
 						path = new LinkedList<Coord>();
 						path.add(dest);
 					}
+				} else if (tentative.get(0).isAdjacent(target)) {
+					/*
+					 * The flee path leaves me adjacent to the target after the
+					 * first step. Let's hit the target instead of following it.
+					 */
+					return mte.goToOrHit(target, false);
 				} else
 					path = tentative;
 			}

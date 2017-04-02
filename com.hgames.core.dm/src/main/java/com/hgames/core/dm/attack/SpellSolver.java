@@ -1098,9 +1098,18 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 		final Coord acoord = attacker.toCoord();
 		addTintOrBeamAnimation(acoord, color, tcoord);
 		final IAnimate walker = attacker.getLevel().extras.getWalkerAt(tcoord);
-		if (walker != null && tek != null)
+		if (walker != null && !immuneTo(walker, tek))
 			walker.getAttributes().addTemporaryEffect(tek, spell.getDuration());
 		return walker;
+	}
+
+	private boolean immuneTo(IAnimate animate, EffectKind tek) {
+		if (animate == null || tek == null)
+			return false;
+		final RunicKind rk = tek.toRunicKind();
+		if (rk == null)
+			return false;
+		return animate.getRace().isImmuneTo(rk);
 	}
 
 	/**

@@ -341,6 +341,23 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			result.addText("was " + inventors + ". When it triggers, it " + verb + " nearby creatures for ");
 			result.addColoredText(String.valueOf(duration), DURATION);
 			result.addText(" turn" + (duration == 1 ? "" : "s") + ".");
+			switch (bk) {
+			case DYNAMITE:
+				/* We shouldn't be here */
+				break;
+			case PARALYSIS:
+				break;
+			case POISON:
+				result.addText(
+						" Each turn, the target will suffer as many damages as the poison's remaining duration; for a total of ");
+				final int damage = Spell.SpellKind.getDamages(SpellKind.POISON, duration);
+				result.addColoredText(String.valueOf(damage), DAMAGE);
+				result.addText(" damage");
+				if (1 < damage)
+					result.addText("s");
+				result.addText(".");
+				break;
+			}
 			break;
 		}
 
