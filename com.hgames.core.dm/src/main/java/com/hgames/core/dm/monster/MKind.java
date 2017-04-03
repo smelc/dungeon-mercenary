@@ -407,6 +407,49 @@ public enum MKind {
 		throw Utils.newUnmatchedISE(this);
 	}
 
+	public int getRegeneration() {
+		switch (this) {
+		case TROLL:
+			return 1;
+		case MOUNTAIN_TROLL:
+			return 2;
+		case BLACK_DRAGON:
+		case BLACK_SPIDER:
+		case BLUE_BABY_DRAGON:
+		case BLUE_DRAGON:
+		case CHAOS_DOG:
+		case CHAOS_FAIRY:
+		case GOBLIN:
+		case GOBLIN_KING:
+		case GOBLIN_LEADER:
+		case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA:
+		case GOBLIN_QUEEN:
+		case GOLD_DRAGON:
+		case GREEN_BABY_DRAGON:
+		case GREEN_DRAGON:
+		case KOBOLD:
+		case KOBOLD_WIZARD:
+		case MUD_GOLEM:
+		case OGRE:
+		case OGRE_SHAMAN:
+		case ORC:
+		case ORC_SHAMAN:
+		case ORC_WITCH:
+		case PINK_SPIDER:
+		case PLAYER:
+		case RAT:
+		case RAT_LEADER:
+		case RED_DRAGON:
+		case SKELETON:
+		case URUK_HAI:
+		case WHITE_GHOST:
+		case WHITE_SPIDER:
+			return 0;
+		}
+		throw Utils.newUnmatchedISE(this);
+	}
+
 	public /* @Nullable */ FMKind toFlyingKind() {
 		switch (this) {
 		case BLACK_SPIDER:

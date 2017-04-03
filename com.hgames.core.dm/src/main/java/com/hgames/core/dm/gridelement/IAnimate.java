@@ -224,6 +224,13 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 				change |= wounded;
 				change |= attrs.tickTurn();
 			}
+			final int regen = ae.getMonsterKind().getRegeneration();
+			if (0 < regen) {
+				final int fh = ae.getFullHealth();
+				final int h = ae.getHealth();
+				if (h < fh)
+					ae.setHealth(Math.max(fh, h + regen));
+			}
 			return change;
 		}
 
