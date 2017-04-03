@@ -428,8 +428,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 						backgroundColors[i][j] = stack.getDoor().requiresKey()
 								? stable.getRandomElement(closedDoorsBG) : colors.getOpenDoorsBG();
 						continue;
-					} else
-						assert false;
+					} else {
+						Global.errLog(SquidTags.GENERATION, "Expected a door at " + i + "," + j
+								+ ", but there's none. Working around it, but it's a bug.");
+					}
 				} //$FALL-THROUGH$
 				case FLOOR:
 				case GRASS:

@@ -209,20 +209,18 @@ public class Monsters {
 		/** @return A goblin at (0, 0). */
 		private IAnimate newGoblin(Team team, boolean leader, AI mas) {
 			final MKind mk = leader ? MKind.GOBLIN_LEADER : MKind.GOBLIN;
-			return build(IRace.GOBLIN_OR_ORC, team, mk, GOBLIN_HEALTH, mas, null,
-					Inventories.GOBLIN_INVENTORY);
+			return build(IRace.GOBLIN, team, mk, GOBLIN_HEALTH, mas, null, Inventories.GOBLIN_INVENTORY);
 		}
 
 		private IAnimate newGoblinKingOrQueen(Team team, boolean kingOrQueen, AI mas) {
 			final MKind mk = kingOrQueen ? MKind.GOBLIN_KING : MKind.GOBLIN_QUEEN;
-			return build(IRace.GOBLIN_OR_ORC, team, mk,
-					kingOrQueen ? GOBLIN_KING_HEALTH : GOBLIN_QUEEN_HEALTH, mas, null,
-					Inventories.GOBLIN_INVENTORY);
+			return build(IRace.GOBLIN, team, mk, kingOrQueen ? GOBLIN_KING_HEALTH : GOBLIN_QUEEN_HEALTH, mas,
+					null, Inventories.GOBLIN_INVENTORY);
 		}
 
 		/** @return A goblin at (0, 0). */
 		private IAnimate newGoblinNinja(Team team, boolean leader, AI mas) {
-			return build(IRace.GOBLIN_OR_ORC, team, MKind.GOBLIN_NINJA, GOBLIN_HEALTH, mas, null,
+			return build(IRace.GOBLIN, team, MKind.GOBLIN_NINJA, GOBLIN_HEALTH, mas, null,
 					Inventories.GOBLIN_INVENTORY);
 		}
 
@@ -231,8 +229,7 @@ public class Monsters {
 			final MKind mkind = MKind.GOBLIN_NECROMANCER;
 			final Attributes attrs = new Attributes(mkind, SpellBook.createGoblinNecromancerSpellBook(),
 					/* clairvoyant */ true);
-			return build(IRace.GOBLIN_OR_ORC, team, mkind, GOBLIN_HEALTH, mas, attrs,
-					Inventories.GOBLIN_INVENTORY);
+			return build(IRace.GOBLIN, team, mkind, GOBLIN_HEALTH, mas, attrs, Inventories.GOBLIN_INVENTORY);
 		}
 
 		/** @return A golem at (0, 0). */
@@ -250,7 +247,7 @@ public class Monsters {
 
 		/** @return A kobold at (0, 0). */
 		private IAnimate newKobold(Team team, AI mas) {
-			return build(IRace.VANILLA_MONSTER, team, MKind.KOBOLD, KOBOLD_HEALTH, mas, null,
+			return build(IRace.KOBOLD, team, MKind.KOBOLD, KOBOLD_HEALTH, mas, null,
 					Inventories.KOBOLD_INVENTORY);
 		}
 
@@ -258,8 +255,7 @@ public class Monsters {
 		private IAnimate newKoboldWizard(Team team, AI mas) {
 			final MKind mkind = MKind.KOBOLD_WIZARD;
 			final Attributes attrs = new Attributes(mkind, SpellBook.createKoboldWizardSpellBook());
-			return build(IRace.VANILLA_MONSTER, team, mkind, KOBOLD_HEALTH, mas, attrs,
-					Inventories.KOBOLD_INVENTORY);
+			return build(IRace.KOBOLD, team, mkind, KOBOLD_HEALTH, mas, attrs, Inventories.KOBOLD_INVENTORY);
 		}
 
 		/** @return An ogre at (0, 0). */
@@ -276,15 +272,14 @@ public class Monsters {
 
 		/** @return An orc at (0, 0). */
 		private IAnimate newOrc(Team team, AI mas) {
-			return build(IRace.GOBLIN_OR_ORC, team, MKind.ORC, ORC_HEALTH, mas, null,
-					Inventories.ORC_INVENTORY);
+			return build(IRace.ORC, team, MKind.ORC, ORC_HEALTH, mas, null, Inventories.ORC_INVENTORY);
 		}
 
 		/** @return An orc shaman or witch at (0, 0). */
 		private IAnimate newOrcCaster(Team team, AI mas, boolean shaman) {
 			final MKind mkind = shaman ? MKind.ORC_SHAMAN : MKind.ORC_WITCH;
 			final Attributes attrs = new Attributes(mkind, SpellBook.createOrcSpellBook(true));
-			return build(IRace.GOBLIN_OR_ORC, team, mkind, ORC_HEALTH, mas, attrs, Inventories.ORC_INVENTORY);
+			return build(IRace.ORC, team, mkind, ORC_HEALTH, mas, attrs, Inventories.ORC_INVENTORY);
 		}
 
 		/** @return A rat at (0, 0). */
@@ -314,13 +309,13 @@ public class Monsters {
 
 		/** @return A spider at (0, 0). */
 		private IAnimate newSpider(Team team, SpiderKind sk, AI mas) {
-			return build(IRace.VANILLA_MONSTER, team, sk.toMKind(), SPIDER_HEALTH, mas, null,
+			return build(IRace.SPIDER, team, sk.toMKind(), SPIDER_HEALTH, mas, null,
 					Inventories.SPIDER_INVENTORY);
 		}
 
 		/** @return An uruk hai at (0, 0). */
 		private IAnimate newUrukHai(Team team, AI mas) {
-			return build(IRace.GOBLIN_OR_ORC, team, MKind.URUK_HAI, ORC_HEALTH, mas, null,
+			return build(IRace.ORC, team, MKind.URUK_HAI, ORC_HEALTH, mas, null,
 					Inventories.URUK_HAI_INVENTORY);
 		}
 

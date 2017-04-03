@@ -623,7 +623,6 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 
 		final IAnimate dealer = attack ? attacker : attacked;
 
-		/* Dividing by 2, because hey quietus is kickass */
 		final int probability = IRunic.Util.probability(RunicKind.QUIETUS, level);
 		if (detail.nextInt(101) <= probability) {
 			/* Quietus triggers! */
