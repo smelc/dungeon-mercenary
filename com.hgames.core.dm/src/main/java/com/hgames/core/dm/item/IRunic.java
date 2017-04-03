@@ -283,6 +283,7 @@ public interface IRunic extends Item {
 				Global.errLog(Tags.COMBAT, "Probability of boost runic should not be requested");
 				return 0;
 			case QUIETUS:
+				/* Dividing by 2, because hey quietus is kickass */
 				return base / 2;
 			}
 			throw Utils.newUnmatchedISE(rk);

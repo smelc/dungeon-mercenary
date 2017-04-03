@@ -592,7 +592,11 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		if (!ae.isPlayer()) {
 			final AI ai = ae.getAI();
 			if (ai != null && ai.getState() == AIState.SLEEPING)
-				effects.append(msgs.sleeping());
+				addEffect(msgs.sleeping(), null);
+		}
+
+		if (0 < ae.getMonsterKind().getRegeneration()) {
+			addEffect(msgs.regenerates(), null);
 		}
 
 		switch (ae.getTeam()) {
@@ -601,14 +605,10 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		case MONSTERS:
 			break;
 		case NEUTRAL:
-			if (!effects.isEmpty())
-				effects.append(" ", null);
-			effects.append(msgs.neutral(), hcc.getNeutral());
+			addEffect(msgs.neutral(), hcc.getNeutral());
 			break;
 		case PLAYER_ALLIES:
-			if (!effects.isEmpty())
-				effects.append(" ", null);
-			effects.append(msgs.ally(), hcc.getWhite());
+			addEffect(msgs.ally(), hcc.getWhite());
 			break;
 		}
 
@@ -616,11 +616,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		if (attrs != null) {
 			for (EffectKind tek : EffectKind.values()) {
 				final int level = attrs.getLevel(tek);
-				if (0 < level) {
-					if (!effects.isEmpty())
-						effects.append(" ", null);
-					effects.append(msgs.presentEffectKind(tek, true), hcc.get(tek.toColor(level)));
-				}
+				if (0 < level)
+					addEffect(msgs.presentEffectKind(tek, true), hcc.get(tek.toColor(level)));
 			}
 		}
 
@@ -629,6 +626,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			toDisplay.append(effects);
 			toDisplay.append(")", white);
 		}
+	}
+
+	private void addEffect(String text, /*@Nullable*/ Color color) {
+		if (!effects.isEmpty())
+			effects.append(" ", null);
+		effects.append(text, color);
 	}
 
 	private void animateHealthOrLifePotion(Batch batch, IAnimate ae, float x, float y, float width_, Color fg,

@@ -26,7 +26,7 @@ import squidpony.panel.IColoredString;
  */
 public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<Item, C> {
 
-	protected final HColorCenter<C> hcc;
+	protected HColorCenter<C> hcc;
 	protected final IMessages msgs;
 
 	public ItemPresenter(IGame<C> game) {
@@ -127,6 +127,10 @@ public class ItemPresenter<C> implements com.hgames.rhogue.item.ItemPresenter<It
 	 */
 	public HColorCenter<C> getColorCenter() {
 		return hcc;
+	}
+
+	public void setColorCenter(HColorCenter<C> hcc) {
+		this.hcc = hcc;
 	}
 
 	/**

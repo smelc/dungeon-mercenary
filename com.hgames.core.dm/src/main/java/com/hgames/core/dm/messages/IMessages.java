@@ -164,6 +164,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String sleeping();
 
+	public String regenerates();
+
 	/** @return The text for the "Quit" button */
 	public String quit();
 

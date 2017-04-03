@@ -495,6 +495,11 @@ public class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String regenerates() {
+		return "regenerates";
+	}
+
+	@Override
 	public String quit() {
 		return "Quit";
 	}
