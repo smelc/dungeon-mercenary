@@ -49,6 +49,8 @@ final class TreasureChoiceRoomStepEffect implements IEventHandler {
 
 	@Override
 	public void postMove(IGame<?> game, IAnimate ae, Coord cdest) {
+		if (!ae.isPlayer())
+			return;
 		if (!entered && redCarpet.contains(cdest)) {
 			final IMessageService ms = game.getMessageService();
 			final IMessages msgs = game.getMessages();

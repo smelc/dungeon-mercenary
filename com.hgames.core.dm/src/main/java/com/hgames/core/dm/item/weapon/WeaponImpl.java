@@ -61,12 +61,6 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 	}
 
 	@Override
-	public int getVanillaLevel() {
-		final IRunic r = getRunicOfKind(RunicKind.VANILLA);
-		return r == null ? 0 : r.getLevel();
-	}
-
-	@Override
 	public int getParry() {
 		return parry;
 	}
@@ -165,7 +159,7 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 	@Override
 	public String toString() {
 		final String parrys = parry == 0 ? "" : ("[" + parry + "]");
-		return "(" + iwd + ")" + parrys + (runics == null ? "" : (" " + runics))
+		return wk + " (" + iwd + ")" + parrys + (runics == null ? "" : (" " + runics))
 				+ (isCursed ? " (cursed)" : "");
 	}
 }

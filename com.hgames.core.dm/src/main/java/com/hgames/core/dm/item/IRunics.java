@@ -338,13 +338,24 @@ public interface IRunics extends Serializable {
 
 		@Override
 		public String toString() {
-			switch (runics.size()) {
-			case 0:
+			if (isEmpty())
 				return "{}";
-			case 1:
-				return "{" + runics.values().iterator().next().toString() + "}";
-			default:
-				return runics.toString();
+			else {
+				final StringBuilder result = new StringBuilder();
+				result.append("{");
+				boolean fst = true;
+				for (RunicKind rk : RunicKind.values()) {
+					final int level = getLevel(rk);
+					if (level != 0) {
+						if (fst)
+							fst = false;
+						else
+							result.append(" ");
+						result.append(rk + ":" + level);
+					}
+				}
+				result.append("}");
+				return result.toString();
 			}
 		}
 

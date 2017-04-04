@@ -118,11 +118,6 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 	}
 
 	@Override
-	public Object toFGColorProvider() {
-		return this;
-	}
-
-	@Override
 	public RightPartKind getRightPartKind() {
 		return RightPartKind.ITEM;
 	}
@@ -154,4 +149,8 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 		return true;
 	}
 
+	@Override
+	public String toString() {
+		return (boost == 0 ? "" : "+" + boost + " ") + kind;
+	}
 }

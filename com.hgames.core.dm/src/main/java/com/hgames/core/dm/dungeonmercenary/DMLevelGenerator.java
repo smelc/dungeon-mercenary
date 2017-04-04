@@ -251,7 +251,7 @@ public class DMLevelGenerator implements LevelGenerator {
 	@Override
 	public IItemGenerator getItemGenerator(int depth) {
 		if (iig == null)
-			iig = new DMItemGenerator(false);
+			iig = new DMItemGenerator();
 		return iig;
 	}
 
@@ -344,7 +344,6 @@ public class DMLevelGenerator implements LevelGenerator {
 
 	@Override
 	public boolean placeStartingRack(int depth) {
-		// If this change, change getItemGenerator's implementation
 		return false;
 	}
 
@@ -490,9 +489,10 @@ public class DMLevelGenerator implements LevelGenerator {
 	}
 
 	@Override
-	public List<SpecialRoomCreator> getSpecialRoomCreators() {
+	public List<SpecialRoomCreator> getSpecialRoomCreators(int depth) {
 		final List<SpecialRoomCreator> result = new ArrayList<SpecialRoomCreator>();
-		result.add(new TreasureChoiceRoomCreator());
+		if (depth == Level.STARTING_DEPTH || stable.nextBoolean())
+			result.add(new TreasureChoiceRoomCreator());
 		if (!specialRoomHistory.contains(SpecialRoomKind.CLOSING_ROOM_TRAP) && stable.nextInt(8) == 0)
 			result.add(new ClosingRoomTrapCreator());
 		return result;

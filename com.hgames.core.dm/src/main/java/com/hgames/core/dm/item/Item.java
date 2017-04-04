@@ -49,6 +49,14 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 
 	public boolean isMetallic();
 
+	/**
+	 * If this method returns {@code true}, {@link #isMetallic()} should hold
+	 */
+	public boolean isMeltable();
+
+	/**
+	 * If this method returns {@code true}, {@link #isMetallic()} should hold
+	 */
 	public boolean canRust();
 
 	public boolean shouldAutoPick();
@@ -110,6 +118,23 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 		@Override
 		public final boolean isTrap() {
 			return false;
+		}
+
+		@Override
+		public final boolean isMeltable() {
+			switch (getItemKind()) {
+			case BOMB:
+			case POTION:
+			case SPELL:
+			case RUNIC:
+				return false;
+			case ARMOR:
+			case RING:
+			case SHIELD:
+			case WEAPON:
+				return !isMetallic();
+			}
+			throw Utils.newUnmatchedISE(getItemKind());
 		}
 
 		@Override
@@ -244,12 +269,12 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 	/**
 	 * @author smelC
 	 */
-	public static abstract class SkeletonWithBoostRunics implements ItemWithRunics {
+	public static abstract class SkeletonWithBoostRunics extends Item.Skeleton implements ItemWithRunics {
 
 		protected final int boost;
 		protected final boolean cursed;
 
-		protected transient /*@Nullable*/ List<IRunic> runics;
+		protected transient /* @Nullable */ List<IRunic> runics;
 		protected transient IRunics runics_;
 
 		private static final long serialVersionUID = 3037802070608207866L;
@@ -262,21 +287,6 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 		@Override
 		public final int getLevel(RunicKind rk) {
 			return rk == RunicKind.VANILLA ? boost : 0;
-		}
-
-		@Override
-		public final boolean isItem() {
-			return true;
-		}
-
-		@Override
-		public final boolean isTrap() {
-			return false;
-		}
-
-		@Override
-		public final AITKind getAITKind() {
-			return AITKind.ITEM;
 		}
 
 		@Override

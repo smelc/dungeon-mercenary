@@ -107,7 +107,7 @@ public class ShieldImpl extends Item.SkeletonWithRunics implements Shield {
 	public String toString() {
 		final StringBuilder result = new StringBuilder();
 		result.append(shieldKind);
-		if (runics != null) {
+		if (runics != null && !runics.isEmpty()) {
 			result.append(" ");
 			result.append(runics.toString());
 		}

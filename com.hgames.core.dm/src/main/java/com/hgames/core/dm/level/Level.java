@@ -319,7 +319,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		placement.placeForges(lg);
 
-		final List<SpecialRoomCreator> srcreators = lg.getSpecialRoomCreators();
+		final List<SpecialRoomCreator> srcreators = lg.getSpecialRoomCreators(depth);
 		if (!srcreators.isEmpty()) {
 			final ZOIComputer zoi = new ZOIComputer(this, gmap);
 			final List<Zone> availables = zoi.getSpecialRooms();
@@ -337,7 +337,7 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			final EnumMultiset<SpecialRoomKind> shistory = lg.getSpecialRoomHistory();
 			final SpecialRoomCreatorInput input = new SpecialRoomCreatorInput(pool, iig, stable, detail,
 					shistory, this, gmap.pathBetweenStairs, availables, items);
-			for (SpecialRoomCreator srcreator : lg.getSpecialRoomCreators()) {
+			for (SpecialRoomCreator srcreator : srcreators) {
 				final SpecialRoomCreatorResult created = srcreator.create(input);
 				if (created != null) {
 					if (Global.DEBUG)

@@ -127,6 +127,7 @@ public final class ArmorImpl extends Item.SkeletonWithRunics implements Armor {
 
 	@Override
 	public String toString() {
-		return ak + (runics == null ? "" : runics.toString()) + (isCursed ? " (cursed)" : "");
+		return ak + ((runics == null || runics.isEmpty()) ? "" : " " + runics.toString())
+				+ (isCursed ? " (cursed)" : "");
 	}
 }

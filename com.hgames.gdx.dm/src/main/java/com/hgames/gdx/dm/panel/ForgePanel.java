@@ -8,17 +8,16 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.wall.Forge;
 import com.hgames.core.dm.item.ForgeMeltSolver;
+import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunics;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.ItemPresenter;
 import com.hgames.core.dm.item.ItemWithRunics;
-import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
@@ -240,36 +239,17 @@ public final class ForgePanel extends StuffPanel {
 		final Iterator<ItemWithRunics> it = iwrs.listIterator();
 		while (it.hasNext()) {
 			final ItemWithRunics iwr = it.next();
-			if (iwr.isCursed()) {
-				/*
-				 * CH December 19th: it seems to me that not removing is
-				 * intended, because filtering is done later on. But I can't
-				 * find where. FIXME CH TEST ME.
-				 */
-				continue;
-			}
-			switch (iwr.getIWRKind()) {
-			case SPELL:
-				/* Cannot be melted */
+			if (iwr.isCursed() || !iwr.isMeltable()) {
 				it.remove();
 				continue;
-			case ARMOR:
-			case RING:
-			case SHIELD:
-			case WEAPON:
-				if (!iwr.isMetallic()) {
-					/* Cannot be melted */
-					it.remove();
-					continue;
-				}
-				final IRunics runics = iwr.getRunics();
-				if (!ForgeMeltSolver.meltable(runics)) {
-					it.remove();
-					continue;
-				}
+			}
+			/* Holds by isMeltable() */
+			assert !iwr.isMetallic();
+			final IRunics runics = iwr.getRunics();
+			if (!ForgeMeltSolver.meltable(runics)) {
+				it.remove();
 				continue;
 			}
-			throw Utils.newUnmatchedISE(iwr.getIWRKind());
 		}
 		return iwrs;
 	}

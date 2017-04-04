@@ -1,6 +1,6 @@
 #!/bin/bash
 
-VERSION=`grep VERSION ./com.hgames.shared/src/com/hgames/shared/Global.java | sed 's/.* = \"\(.*\)\";/\1/'`
+VERSION=`grep VERSION ./com.hgames.core.dm/src/main/java/com/hgames/core/dm/Global.java | sed 's/.* = \"\(.*\)\";/\1/'`
 if [[ $1 != "--silent" ]]
 then
 	echo "Found version: "$VERSION

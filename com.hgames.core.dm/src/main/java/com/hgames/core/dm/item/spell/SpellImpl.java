@@ -109,11 +109,6 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 	}
 
 	@Override
-	public Object toFGColorProvider() {
-		return this;
-	}
-
-	@Override
 	public RightPartKind getRightPartKind() {
 		return RightPartKind.ITEM;
 	}
@@ -160,8 +155,7 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 
 	@Override
 	public boolean isBlank() {
-		assert 0 <= boost;
-		return boost == 0;
+		return spellKind == null;
 	}
 
 	@Override
@@ -285,7 +279,8 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 	@Override
 	public String toString() {
 		final StringBuilder buf = new StringBuilder();
-		buf.append(spellKind);
+		buf.append(spellKind == null ? "blank" : spellKind);
+		buf.append(" spell");
 		if (isReady())
 			buf.append(" (ready)");
 		else {

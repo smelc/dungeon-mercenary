@@ -142,6 +142,6 @@ public interface LevelGenerator extends Serializable {
 
 	public EnumMultiset<SpecialRoomKind> getSpecialRoomHistory();
 
-	public List<SpecialRoomCreator> getSpecialRoomCreators();
+	public List<SpecialRoomCreator> getSpecialRoomCreators(int depth);
 
 }
