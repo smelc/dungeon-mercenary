@@ -135,7 +135,7 @@ public class LevelUtils {
 					}
 					throw Utils.newUnmatchedMapCellKind(mc);
 				}
-				return atMinDistance.toCoord();
+				return atMinDistance == null ? null : atMinDistance.toCoord();
 			} finally {
 				pool.freeALC(circle);
 			}

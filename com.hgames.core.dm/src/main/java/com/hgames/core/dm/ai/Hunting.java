@@ -218,6 +218,7 @@ public class Hunting {
 		}
 
 		if (path == null || path.isEmpty())
+			/* Frustration must be increased */
 			return true;
 
 		/* Give path's ownership to 'mas' */

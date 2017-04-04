@@ -24,7 +24,6 @@ import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.Union;
 
 import squidpony.squidgrid.iterator.SquidIterators;
-import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
 
 /**
@@ -48,6 +47,11 @@ public final class MonsterSpellTargetChooser {
 	protected IAnimate target;
 	protected Spell spell;
 
+	/** Some cell */
+	private static final PriorityCell<Coord> PCELL = PriorityCell.<Coord> createEmpty();
+	/** Some cell */
+	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.<Coord> createEmpty();
+
 	public MonsterSpellTargetChooser() {
 		/* Nothing to do */
 	}
@@ -67,11 +71,6 @@ public final class MonsterSpellTargetChooser {
 		target = null;
 		spell = null;
 	}
-
-	/** Some cell */
-	private static final PriorityCell<Coord> PCELL = PriorityCell.<Coord> createEmpty();
-	/** Some cell */
-	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.<Coord> createEmpty();
 
 			/**
 			 * @param tek
@@ -102,7 +101,8 @@ public final class MonsterSpellTargetChooser {
 		final Coord target_c = target.toCoord();
 		final Iterator<Coord> it = new SquidIterators.CenteredSquare(width, height, caster,
 				spell.getCastDistance(attacker));
-		final boolean needLos = spell.getSpellKind().needLOS();
+		final SpellKind sk = spell.getSpellKind();
+		final boolean needLos = sk.needLOS();
 		final Team mine = attacker.getTeam();
 		DPCELL.clear();
 		while (it.hasNext()) {
@@ -127,6 +127,8 @@ public final class MonsterSpellTargetChooser {
 					continue;
 				if (tek != null && 0 < walker.getAttributes().getLevel(tek))
 					/* Target has this effect already. Not doing it twice. */
+					continue;
+				if (sk.toBeamSpellKind() != null && !canFireBeam(next))
 					continue;
 				switch (spell.getSpellKind()) {
 				case DRAGON_BREATH:
@@ -172,14 +174,12 @@ public final class MonsterSpellTargetChooser {
 	}
 
 			/**
-			 * @param rk
-			 *            The runic corresponding to the spell if any.
 			 * @param radius
 			 *            The radius of {@code spell} or anything negative if
 			 *            irrelevant.
 			 */
-			/* @Nullable */ Coord chooseTargetForOffensiveSpell(/* @Nullable */ RunicKind rk, int radius,
-					boolean unstoppableBeam) {
+			/* @Nullable */ Coord chooseTargetForOffensiveSpell(int radius) {
+		final RunicKind rk = RunicKind.ofSpellKind(spell.getSpellKind());
 		if (!checkAttackerIsntPlayer())
 			/* Fallback */
 			return target == null ? null : target.toCoord();
@@ -205,6 +205,7 @@ public final class MonsterSpellTargetChooser {
 		while (it.hasNext()) {
 			final Coord next = it.next();
 			final IAnimate a = level.extras.getWalkerAt(next);
+			/* Checks LOS and beamibility if required */
 			final int locprio = priorityAsTargetForOffensiveSpell(a);
 			if (0 <= locprio && !ruledOutByRadiusOrImmunity(rk, radius, a))
 				PCELL.union(next, locprio);
@@ -248,62 +249,67 @@ public final class MonsterSpellTargetChooser {
 			return -1;
 		final Level<?> level = attacker.getLevel();
 		assert level == candidate.getLevel();
-		if (kind.needLOS()) {
-			final boolean hasLOS = level.grid.calculateLOS(!attacker.isPlayer(), ac.x, ac.y, cc.x, cc.y);
-			if (!hasLOS) {
-				/* Unacceptable */
-				return -1;
-			}
-			final LinkedList<Coord> lastLOS = level.grid.getLastLOS();
-			if (lastLOS == null) {
-				Global.errLog(Tags.GAME, "It seemed I had an LOS, but given path is null");
-				return -1;
-			}
-			final Iterator<Coord> it = lastLOS.iterator();
-			if (!it.hasNext()) {
-				Global.errLog(Tags.GAME, "It seemed I had an LOS, but given path is empty");
-				return -1;
-			}
-			final Coord first = it.next();
-			assert ac.equals(first);
-			/* Check if beam isn't blocked */
-			while (it.hasNext()) {
-				final Coord next = it.next();
-				if (!it.hasNext()) {
-					if (!cc.equals(next)) {
-						Global.errLog(Tags.GAME,
-								"It seemed I had an LOS, but given path doesn't end at target");
-						return -1;
-					} else
-						/* We're done checking */
-						break;
-				}
-				if (!DungeonUtility.inLevel(level.grid.map, next)) {
-					Global.errLog(Tags.GAME, "valid LOS returns an OOB coord");
-					return -1;
-				}
-				final IMapCell mc = level.grid.map[next.x][next.y];
-				switch (mc.getMapCellKind()) {
-				case CHASM:
-				case FLOOR:
-					final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
-					if (cof.getWalker() != null)
-						return -1;
-					if (blocksBeam(level, mc))
-						return -1;
-					continue;
-				case WALL:
-					Global.errLog(Tags.GAME, "valid LOS path includes a wall");
-					return -1;
-				}
-				throw Utils.newUnmatchedMapCellKind(mc);
-			}
-		}
+		if (kind.needLOS() && !canFireBeam(cc))
+			return -1;
 		return (int) Math.floor(ac.distance(cc));
 	}
 
+	private boolean canFireBeam(Coord target) {
+		final Level<?> level = attacker.getLevel();
+		if (level == null)
+			return false;
+		final boolean hasLOS = level.grid.calculateLOS(!attacker.isPlayer(), attacker.getX(), attacker.getY(),
+				target.x, target.y);
+		if (hasLOS) {
+			/* Unacceptable */
+			return false;
+		}
+		final LinkedList<Coord> lastLOS = level.grid.getLastLOS();
+		if (lastLOS == null) {
+			Global.errLog(Tags.GAME, "It seemed I had LOS, but given path is null");
+			return false;
+		}
+		final Iterator<Coord> it = lastLOS.iterator();
+		if (!it.hasNext()) {
+			Global.errLog(Tags.GAME, "It seemed I had LOS, but given path is empty");
+			return false;
+		}
+		final Coord first = it.next();
+		assert attacker.toCoord().equals(first);
+		/* Check if beam isn't blocked */
+		while (it.hasNext()) {
+			final Coord next = it.next();
+			if (!it.hasNext()) {
+				if (!target.equals(next)) {
+					Global.errLog(Tags.GAME, "It seemed I had an LOS, but given path doesn't end at target");
+					return false;
+				} else
+					/* We're done checking */
+					break;
+			}
+			final IMapCell mc = level.grid.map[next.x][next.y];
+			if (mc == null) {
+				Global.errLog(Tags.GAME, "valid LOS returns an OOB coord");
+				return false;
+			}
+			if (blocksBeam(level, mc))
+				return false;
+		}
+		return true;
+	}
+
 	private boolean blocksBeam(Level<?> level, IMapCell mc) {
-		return 0.5 < Grid.computeLightResistance(level.grid.config, mc, 0);
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case FLOOR:
+			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
+			if (cof.getWalker() != null)
+				return true;
+			return 0.5 < Grid.computeLightResistance(level.grid.config, mc, 0);
+		case WALL:
+			return true;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	private boolean checkAttackerIsntPlayer() {

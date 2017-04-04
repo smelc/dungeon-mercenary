@@ -303,7 +303,7 @@ public class EnglishSpellsDescription {
 		addSpellLevel(buf, spell);
 		buf.addText(" spell of ");
 		buf.addColoredText("lightning", sk.getIColor());
-		buf.addText("is an elementary spell. When cast, a ");
+		buf.addText(" is an elementary spell. When cast, a ");
 		buf.addColoredText("streak of lightning", POSITIVE);
 		buf.addText(" is fired at the opponent, without being stopped by obstacles.");
 		buf.addEmptyLine();

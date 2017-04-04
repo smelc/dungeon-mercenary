@@ -41,6 +41,7 @@ import com.hgames.core.dm.item.bomb.Bombs;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.potion.Potions;
+import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.ui.ToggableMenu;
@@ -266,7 +267,8 @@ public class PermanentInventoryPanel extends Actor {
 			addToColumn(y, ItemKind.BOMB);
 		} else if (cellsWidth == 2) {
 			/*
-			 * column #1: equipped stuff, then weapons, then armors, then shield, then rings
+			 * column #1: equipped stuff, then weapons, then armors, then
+			 * shield, then rings
 			 */
 			/* column #2: runics, potions, bombs */
 			addEquippedToColumn(y);
@@ -630,6 +632,14 @@ public class PermanentInventoryPanel extends Actor {
 			return false;
 		if (!addToColumn(idx, inventory.getWornArmor(), true))
 			return false;
+		final Ring[] wornRings = inventory.getWornRings();
+		if (wornRings != null) {
+			for (Ring wornRing : wornRings) {
+				if (wornRing != null)
+					if (!addToColumn(idx, wornRing, true))
+						return false;
+			}
+		}
 		return true;
 	}
 

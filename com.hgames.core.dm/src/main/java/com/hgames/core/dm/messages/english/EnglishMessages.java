@@ -1614,8 +1614,23 @@ public class EnglishMessages extends MessagesSkeleton {
 		if (caster.isPlayer()) {
 			if (hitIsPlayer)
 				result.append(" by the other player's beam");
-			else
-				result.append(" by the beam you fired");
+			else {
+				switch (bsk) {
+				case QUIETUS:
+					result.append(" by your quietus beam");
+					break;
+				case VAMPIRISM:
+					result.append(" by your vampirism beam");
+					break;
+				case FORCE:
+				case LIGHTNING:
+				case PARALYSIS:
+				case POISON:
+				case SLOWNESS:
+					result.append(" by the beam you fired");
+					break;
+				}
+			}
 		} else
 			result.append(" by the " + presentMonsterKind(caster.getMonsterKind()) + "'s beam");
 		result.append(".");
@@ -2460,7 +2475,7 @@ public class EnglishMessages extends MessagesSkeleton {
 			if (blownAway.isPlayer())
 				result.append("As you're hit by ");
 			else
-				result.append("As the " + presentMonsterKind(dealer.getMonsterKind()) + " is hit  by ");
+				result.append("As the " + presentMonsterKind(blownAway.getMonsterKind()) + " is hit by ");
 			if (dealer.isPlayer()) {
 				if (blownAway.isPlayer())
 					result.append("the other player's force beam");
@@ -2474,7 +2489,7 @@ public class EnglishMessages extends MessagesSkeleton {
 				result.append("you're suddenly pushed back");
 			else
 				result.append(
-						"the " + presentMonsterKind(blownAway.getMonsterKind()) + " is suddenly pushed back");
+						toSubjectPronoun(getGender(blownAway.getMonsterKind())) + " is suddenly pushed back");
 			if (blocker != null) {
 				if (dies)
 					result.append("; hereby ending as a bloody pulp against the ");
@@ -2596,21 +2611,21 @@ public class EnglishMessages extends MessagesSkeleton {
 			if (blownAway.isPlayer())
 				result.append("As you're hit by ");
 			else
-				result.append("As the " + presentMonsterKind(dealer.getMonsterKind()) + " is hit  by ");
+				result.append("As the " + presentMonsterKind(blownAway.getMonsterKind()) + " is hit by ");
 			if (dealer.isPlayer()) {
 				if (blownAway.isPlayer())
 					result.append("the other player's force beam");
 				else
 					result.append("your beam");
 			} else {
-				result.append(" the " + presentMonsterKind(dealer.getMonsterKind()) + "'s force beam");
+				result.append("the " + presentMonsterKind(dealer.getMonsterKind()) + "'s force beam");
 			}
 			result.append(", ");
 			if (blownAway.isPlayer())
 				result.append("you're suddenly pushed back");
 			else
 				result.append(
-						"the " + presentMonsterKind(blownAway.getMonsterKind()) + " is suddenly pushed back");
+						toSubjectPronoun(getGender(blownAway.getMonsterKind())) + " is suddenly pushed back");
 			result.append(", hereby crashing into ");
 			if (crashedInto.isPlayer())
 				result.append(blownAway.isPlayer() ? "the other player" : "you");

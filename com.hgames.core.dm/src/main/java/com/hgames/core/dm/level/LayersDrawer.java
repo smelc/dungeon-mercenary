@@ -146,7 +146,7 @@ class LayersDrawer<T> {
 						? Utils.isAdjacent(telepathyTriggers, mapx, mapy, true) : null;
 				final boolean telepathyVisible = adjacency != null;
 				final boolean corpseVisible = opts.showBurieds && hasBuried(mc);
-				final/* @Nullable */IFGColorProvider icp = mc.getFGColorProvider(cellDrawingConfiguration);
+				/* @Nullable */IFGColorProvider icp = mc.getFGColorProvider(cellDrawingConfiguration);
 				boolean awareVisible = aware && icp instanceof IAnimate;
 				final double awareDist;
 				if (awareVisible) {
@@ -157,6 +157,7 @@ class LayersDrawer<T> {
 					awareDist = -1;
 				if (visible || known || telepathyVisible || awareVisible || corpseVisible) {
 					cellDrawingConfiguration.ignoreWalker = !(visible || telepathyVisible);
+					icp = mc.getFGColorProvider(cellDrawingConfiguration);
 					layers.fow[x][y] = visible ? chooseFOW(x, y, level.playersFOV[mapx][mapy])
 							: ((telepathyVisible || corpseVisible || awareVisible) ? transparent
 									: knownUnseenFow);
