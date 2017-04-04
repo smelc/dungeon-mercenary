@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.hgames.core.dm.Utils;
+import com.hgames.core.dm.attack.ContactAttackSolver;
 import com.hgames.core.dm.item.ArmorOrShield;
 import com.hgames.core.dm.item.CurseAffectedAction;
 import com.hgames.core.dm.item.Item;
@@ -17,6 +18,12 @@ import squidpony.squidmath.RNG;
 public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 
 	public ArmorKind getArmorKind();
+
+	public int getMinDamageReduction(boolean includeVanilla);
+
+	public int getMaxDamageReduction(boolean includeVanilla);
+
+	public int getVanillaBoostDamagaReductionContrib();
 
 	/**
 	 * @author smelC
@@ -49,9 +56,37 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public float getDamageMultiplier() {
-			/* So that plate reduces damages by 75% */
-			return getDefense() * 0.069f;
+		public int getMinDamageReduction() {
+			switch (this) {
+			case CHAIN_MAIL:
+			case BANDED_MAIL:
+			case SPLINT_MAIL:
+				return 3;
+			case LEATHER:
+			case STUDDED_LEATHER:
+				return 1;
+			case PLATE:
+				return 5;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getMaxDamageReduction() {
+			switch (this) {
+			case LEATHER:
+				return 1;
+			case STUDDED_LEATHER:
+				return 2;
+			case CHAIN_MAIL:
+				return 4;
+			case BANDED_MAIL:
+				return 5;
+			case SPLINT_MAIL:
+				return 6;
+			case PLATE:
+				return 8;
+			}
+			throw Utils.newUnmatchedISE(this);
 		}
 
 		public ItemCategory getItemCategory() {
@@ -89,6 +124,27 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 				return false;
 			}
 			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getEvasionMalus() {
+			if (ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY) {
+				return 0;
+			} else {
+				switch (this) {
+				case LEATHER:
+				case STUDDED_LEATHER:
+					assert !isMetallic();
+					return 0;
+				case CHAIN_MAIL:
+					return 10;
+				case BANDED_MAIL:
+				case SPLINT_MAIL:
+					return 20;
+				case PLATE:
+					return 30;
+				}
+				throw Utils.newUnmatchedISE(this);
+			}
 		}
 
 		public static List<Armor.ArmorKind> getAll(ItemCategory category) {

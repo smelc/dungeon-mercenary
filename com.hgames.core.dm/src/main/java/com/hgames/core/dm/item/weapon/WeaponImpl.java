@@ -86,6 +86,11 @@ public class WeaponImpl extends Item.SkeletonWithRunics implements Weapon {
 	}
 
 	@Override
+	public boolean canRust() {
+		return isMetallic();
+	}
+
+	@Override
 	public boolean shouldAutoPick() {
 		return true;
 	}

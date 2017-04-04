@@ -49,6 +49,8 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 
 	public boolean isMetallic();
 
+	public boolean canRust();
+
 	public boolean shouldAutoPick();
 
 	public/* @Nullable */IRunics getRunics();

@@ -13,6 +13,7 @@ import com.hgames.core.dm.grid.IGridConfiguration.RawMapSymbol;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.gridelement.floor.FloorTerrain.Kind;
 import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.IRunics;
 import com.hgames.core.dm.item.Inventory;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.ItemWithRunics;
@@ -251,23 +252,24 @@ public final class StepEffect implements Serializable, IEventHandler {
 					final IMessages msgs = game.getGlobal().messages;
 					final Inventory inventory = ae.getInventory();
 					for (Item item : inventory.getAll(false)) {
-						final boolean m = item.isMetallic();
-						if (m) {
-							hasMetallic |= true;
-							/* 1/15 chance to get rusty */
-							if (item.eligibleToReceiveRunics() && stable.nextInt(15) == 0) {
-								/*
-								 * Correct cast, because of the call to
-								 * eligibleToReceiveRunics
-								 */
-								final ItemWithRunics iwr = (ItemWithRunics) item;
-								final ItemWithRunics novel = iwr.addToRunicKindLevel(RunicKind.VANILLA, -1);
-								inventory.replace(iwr, novel);
-								rust |= true;
-								if (player) {
-									game.getMessageService().write(msgs.yourItemRusts(item),
-											Colors.MESSAGES_REDISH);
-								}
+						if (!item.canRust())
+							continue;
+						assert item.isMetallic();
+						/* 1/15 chance to get rusty */
+						final IRunics runics = item.getRunics();
+						if (runics != null && 0 < runics.getLevel(RunicKind.VANILLA)
+								&& stable.nextInt(15) == 0) {
+							/*
+							 * Correct cast, because the item has a vanilla
+							 * runic.
+							 */
+							final ItemWithRunics iwr = (ItemWithRunics) item;
+							final ItemWithRunics novel = iwr.addToRunicKindLevel(RunicKind.VANILLA, -1);
+							inventory.replace(iwr, novel);
+							rust |= true;
+							if (player) {
+								game.getMessageService().write(msgs.yourItemRusts(item),
+										Colors.MESSAGES_REDISH);
 							}
 						}
 					}

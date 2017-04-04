@@ -70,6 +70,11 @@ public final class PotionImpl extends Item.Skeleton implements Potion {
 	}
 
 	@Override
+	public boolean canRust() {
+		return false;
+	}
+
+	@Override
 	public boolean shouldAutoPick() {
 		return true;
 	}

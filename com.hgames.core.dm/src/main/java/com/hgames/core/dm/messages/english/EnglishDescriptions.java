@@ -259,25 +259,29 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			describeProtection(buf, a, true);
 			buf.append(".", null);
 		}
-		final int nextTD = ((Armor) a.addToRunicKindLevel(RunicKind.VANILLA, 1)).getTotalDefense();
+		final Armor next = ((Armor) a.addToRunicKindLevel(RunicKind.VANILLA, 1));
 		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
 			buf.append(" ", null);
-			describeArmorOrShieldHitProbaFromDefenseBoost(buf, totalDefense, nextTD, a, true);
+			describeArmorOrShieldHitProbaFromDefenseBoost(buf, totalDefense, next.getTotalDefense(), a, true);
 		} else {
 			buf.append(" Boosting this armor ", null);
-			if (totalDefense < nextTD) {
-				buf.append("would reduce ", null);
-				buf.append("damage by ", null);
-				buf.appendInt(getDamagesReduction(ak, totalDefense + 1), PROTECTION);
-				buf.append('%', PROTECTION);
+			buf.append("would reduce the damage you suffer when hit ", null);
+			final int min = next.getMinDamageReduction(true);
+			final int max = next.getMaxDamageReduction(true);
+			if (min == max) {
+				buf.append("by ");
+				buf.appendInt(min, PROTECTION);
+				buf.append(" hit point" + (min == 1 ? "" : "s"));
 			} else {
-				buf.append("wouldn't reduce", NEGATIVE);
-				buf.append(" damage, because it is ", null);
-				buf.append("too much damaged", NEGATIVE);
+				buf.append("from ");
+				buf.appendInt(min, PROTECTION);
+				buf.append(" to ");
+				buf.appendInt(max, PROTECTION);
+				buf.append(" hit point" + (max == 1 ? "" : "s"));
 			}
 		}
 		buf.append(".", null);
-		describeDashMalus(buf, a, true);
+		describeDashAndEvasionMalus(buf, a, true);
 		if (a.isCursed()) {
 			buf.append(" ", null);
 			buf.append(describeCursed());
@@ -390,11 +394,10 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	@Override
 	protected List<IColoredString<IColor>> describePotion(IAnimate ae, Potion p) {
-		final List<IColoredString<IColor>> result = new ArrayList<IColoredString<IColor>>(4);
+		final ColoredStringList<IColor> buf = ColoredStringList.create();
 		final PotionKind pk = p.getPotionKind();
 		switch (pk) {
 		case FURY: {
-			final ColoredStringList<IColor> buf = ColoredStringList.create();
 			final int furyLevel = ae.getAttributes().getFuryLevel();
 			buf.addText("This potion of ");
 			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.FURY.getIColor());
@@ -435,11 +438,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.addText(" turns.");
 			buf.addEmptyLine();
 			buf.addText("Throwing it would have the same effect on creatures spilt on.");
-			result.addAll(buf);
 			break;
 		}
 		case HEALTH: {
-			final ColoredStringList<IColor> buf = ColoredStringList.create();
 			buf.addText("Potions of ");
 			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.HEALTH.getIColor());
 			buf.addText(
@@ -453,7 +454,6 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			break;
 		}
 		case LIFE: {
-			final ColoredStringList<IColor> buf = ColoredStringList.create();
 			buf.addText("This potion of ");
 			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.LIFE.getIColor());
 			buf.addText(
@@ -470,11 +470,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.addText(".");
 			buf.addEmptyLine();
 			buf.addText("Throwing it would have the same effect on creatures spilt on.");
-			result.addAll(buf);
 			break;
 		}
 		case NEGATION: {
-			final ColoredStringList<IColor> buf = ColoredStringList.create();
 			buf.addText("This potion of ");
 			final IColor c = PotionKind.NEGATION.getIColor();
 			buf.addColoredText(messages.en_presentPotionKind(pk), c);
@@ -496,11 +494,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.addText(" (such monsters are: ");
 			addMKindList(buf, MKind.getAnimatedPurelyByMagic(), RunicKind.LIGHTNING.getColor(), false, true);
 			buf.addText(").");
-			result.addAll(buf);
 			break;
 		}
 		case TELEPATHY: {
-			final ColoredStringList<IColor> buf = ColoredStringList.create();
 			buf.addText("This potion of ");
 			buf.addColoredText(messages.en_presentPotionKind(pk), PotionKind.TELEPATHY.getIColor());
 			buf.addText(
@@ -512,13 +508,12 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.addColoredText(String.valueOf(EffectKind.TELEPATHY.getDuration()), DURATION);
 			buf.addText(" turns.");
 			buf.addEmptyLine();
-			result.addAll(buf);
 			buf.addText(
 					"Throwing it would make all creatures spilt on aware of creatures beyond their usual field of view.");
 			break;
 		}
 		}
-		return result;
+		return buf;
 	}
 
 	@Override
@@ -567,12 +562,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			describeProtection(buf, shield, true);
 			buf.append(". ", null);
 		}
-		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY)
-			describeArmorOrShieldVanillaBoost("Boosting this shield", buf, shield, "would");
-		else
-			throw Utils.newImplementMeISE();
+		describeArmorOrShieldVanillaBoost("Boosting this shield", buf, shield, "would");
 		buf.append(".", null);
-		describeDashMalus(buf, shield, true);
+		describeDashAndEvasionMalus(buf, shield, true);
 		if (shield.isCursed()) {
 			buf.append(" ", null);
 			buf.append(describeCursed());
@@ -596,13 +588,34 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		return result;
 	}
 
-	private void describeDashMalus(IColoredString<IColor> buf, ItemWithRunics iwr, boolean addLeadingSpace) {
-		if (0 < MoveOption.dashMalus(iwr)) {
-			buf.append((addLeadingSpace ? " " : "") + "This " + messages.en_present(iwr.getItemKind())
-					+ " is so heavy that it ", null);
-			buf.append("reduces your dash distance", NEGATIVE);
-			buf.append(" by " + MoveOption.dashMalus(iwr) + ".", null);
+	private void describeDashAndEvasionMalus(IColoredString<IColor> buf, ArmorOrShield aos,
+			boolean addLeadingSpace) {
+		final int dashMalusValue = MoveOption.dashMalus(aos);
+		final boolean dashMalus = 0 < dashMalusValue;
+		boolean some = false;
+		if (aos.getIWRKind() == ItemWithRunicKind.ARMOR
+				&& !ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY) {
+			final Armor a = (Armor) aos;
+			final int evasionMalus = a.getArmorKind().getEvasionMalus();
+			if (0 < evasionMalus) {
+				buf.append((addLeadingSpace ? " " : "") + "This " + messages.en_present(aos.getItemKind())
+						+ " is so heavy that it ", null);
+				buf.append("increases your chance to be hit by ", NEGATIVE);
+				buf.appendInt(evasionMalus, NEGATIVE);
+				buf.append('%', NEGATIVE);
+				some = true;
+			}
 		}
+		if (dashMalus) {
+			if (some)
+				buf.append(" and it");
+			else
+				buf.append((addLeadingSpace ? " " : "") + "This " + messages.en_present(aos.getItemKind())
+						+ " is so heavy that it", null);
+			buf.append(" reduces your dash distance", NEGATIVE);
+			buf.append(" by " + dashMalusValue + ".", null);
+		} else if (some)
+			buf.append(".");
 	}
 
 	@Override
@@ -833,7 +846,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.appendInt(boost, DAMAGE);
 			buf.append(")", null);
 		}
-		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY) {
+		if (IAttackSolver.Skeleton.ARMOR_DECREASES_HIT_PROBABILITY || aos.getItemKind() == ItemKind.SHIELD) {
 			final int hm = getHitProbaReduction(totalDefense);
 			if (0 < hm) {
 				buf.append(" i.e. it reduces hit probability by ", null);
@@ -841,11 +854,28 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				buf.append('%', PROTECTION);
 			}
 		} else {
-			buf.append(" i.e. ", null);
-			throw Utils.newImplementMeISE();
-			// buf.appendInt(getDamagesReduction(ak, totalDefense), PROTECTION);
-			// buf.append('%', PROTECTION);
-			// buf.append(" damages reduction", null);
+			buf.append(" i.e. it reduces the damage you suffer when hit ", null);
+			final Armor a = (Armor) aos;
+			final int min = a.getMinDamageReduction(true);
+			final int max = a.getMaxDamageReduction(true);
+			if (min == max) {
+				buf.append("by ");
+				buf.appendInt(min, PROTECTION);
+				buf.append(" hit point" + (min == 1 ? "" : "s"));
+			} else {
+				buf.append("by ");
+				buf.appendInt(min, PROTECTION);
+				buf.append(" to ");
+				buf.appendInt(max, PROTECTION);
+				buf.append(" hit point" + (max == 1 ? "" : "s"));
+			}
+			final int boostContrib = a.getVanillaBoostDamagaReductionContrib();
+			if (0 < boostContrib) {
+				buf.append(" (boost contributes ", null);
+				buf.appendInt(boostContrib, PROTECTION);
+				buf.append(" hit point" + (boostContrib == 1 ? "" : "s"), PROTECTION);
+				buf.append(")", null);
+			}
 		}
 	}
 
@@ -1343,10 +1373,6 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			return Math.abs(Math.round(hm));
 		} else
 			return 0;
-	}
-
-	private int getDamagesReduction(final ArmorKind ak, int totalDefense) {
-		return Math.round(totalDefense * ak.getDamageMultiplier() * 100);
 	}
 
 	/**

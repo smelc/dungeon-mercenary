@@ -205,7 +205,7 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 			autoHits = false;
 
 		if (!autoHits) {
-			final float accuracy = getAccuracy(attacker, dealer, first, attacked);
+			final float accuracy = getAccuracy(attacker, dealer, first, attacked) + getEvasionMalus(attacked);
 			final float fstParrydMod = getHitModifier(getParryBonus(attacked, true));
 			final float sndParrydMod = getHitModifier(getParryBonus(attacked, false));
 			final float shielddMod = getHitModifier(getShieldDefense(attacked));
@@ -581,6 +581,14 @@ public class ContactAttackSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> 
 				return sum <= 0 ? 0 : (sum * /* important */ SHIELD_ARMOR_PARRY_MULTIPLIER);
 			}
 		}
+	}
+
+	private int getEvasionMalus(IAnimate hit) {
+		final Inventory inventory = hit.getInventory();
+		if (inventory == null)
+			return 0;
+		final Armor armor = inventory.getWornArmor();
+		return armor == null ? 0 : armor.getArmorKind().getEvasionMalus();
 	}
 
 	private int getSlayingHitBonus(IAnimate hitter, /* @Nullable */Weapon w, IAnimate hit) {

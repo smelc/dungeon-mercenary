@@ -142,8 +142,9 @@ public interface IAttackSolver {
 
 		protected final Set<IAnimate> doNotTellKill = new HashSet<IAnimate>();
 
-		/* brogue-style, but I'd like to implement a Sil-style */
-		public final static Boolean ARMOR_DECREASES_HIT_PROBABILITY = Boolean.TRUE;
+		// False<->Sil styl, True<->brogue style. Both are fully
+		// implemented.
+		public final static Boolean ARMOR_DECREASES_HIT_PROBABILITY = Boolean.FALSE;
 
 		/* FIXME CH Make it 5 for shields ? */
 		public static final int SHIELD_ARMOR_PARRY_MULTIPLIER = 4;
@@ -203,22 +204,11 @@ public interface IAttackSolver {
 				return 0;
 			final int afterProtectionDamage = handleProtection(wounded, damage_, quietus);
 			final int afterToughnessDamage = handleToughness(wounded, afterProtectionDamage, quietus);
-			final int damage = afterToughnessDamage;
-			final int finalDamage;
+			final int afterArmorDamage = handleArmor(wounded, afterToughnessDamage, quietus);
+			final int damage;
 			{
 				final int woundedFury = IAnimate.Util.getFuryLevel(wounded);
-				final int correctedDamage = damage / (1 + woundedFury);
-				final Inventory inventory = wounded.getInventory();
-				final Armor armor = inventory == null ? null : inventory.getWornArmor();
-				if (armor == null || quietus)
-					finalDamage = correctedDamage;
-				else {
-					if (ARMOR_DECREASES_HIT_PROBABILITY)
-						finalDamage = correctedDamage;
-					else
-						finalDamage = Math
-								.round(correctedDamage * armor.getArmorKind().getDamageMultiplier());
-				}
+				damage = afterArmorDamage / (1 + woundedFury);
 			}
 			if (Global.DEBUG) {
 				final String dealer = attacker.getAttackerKind() == AttackerKind.ANIMATE_ELEMENT
@@ -229,18 +219,20 @@ public interface IAttackSolver {
 					desc.append(" (protection: -" + (damage_ - afterProtectionDamage) + ")");
 				if (afterToughnessDamage < afterProtectionDamage)
 					desc.append(" (toughness: -" + (afterProtectionDamage - afterToughnessDamage) + ")");
-				if (finalDamage < damage)
-					desc.append(" (fury/armor: -" + (damage - finalDamage) + ")");
-				if (finalDamage < damage_)
-					desc.append(", finally: " + finalDamage);
+				if (afterArmorDamage < afterToughnessDamage)
+					desc.append(" (armor: -" + (afterToughnessDamage - afterArmorDamage) + ")");
+				if (damage < afterArmorDamage)
+					desc.append(" (fury: -" + (afterArmorDamage - damage) + ")");
+				if (damage < damage_)
+					desc.append(", finally: " + damage);
 				Global.infoLog(Tags.COMBAT, desc.toString());
 			}
 			final int before = wounded.getHealth();
-			final int after = before - finalDamage;
+			final int after = before - damage;
 			wounded.setHealth(after);
 			final Coord c = wounded.toCoord();
 			if (!quietus && wounded.getMonsterKind().canBleed())
-				contributeSpatter(c, finalDamage, Direction.toGoTo(attacker.toCoord(), c));
+				contributeSpatter(c, damage, Direction.toGoTo(attacker.toCoord(), c));
 			if (wounded.isDead())
 				addKill(wounded);
 			else {
@@ -289,59 +281,7 @@ public interface IAttackSolver {
 					break;
 				}
 			}
-			return finalDamage;
-		}
-
-		/** @return The resulting damage */
-		private int handleProtection(IAnimate wounded, int damage, boolean quietus) {
-			if (damage == 0)
-				return damage;
-			if (quietus)
-				/* Protection doesn't protect from quietus */
-				return damage;
-			final Attributes attrs = wounded.getAttributes();
-			final ProtectionEffect pe = attrs.getProtectionEffect();
-			final int canAbsorb = pe == null ? 0 : pe.getAbsorb();
-			if (canAbsorb <= 0) {
-				/* Cleanup */
-				attrs.removeEffect(EffectKind.PROTECTION);
-				/* No change */
-				return damage;
-			} else {
-				final int absorb = Math.min(damage, canAbsorb);
-				assert 0 < absorb;
-				final boolean vanishes = absorb == canAbsorb;
-				if (vanishes) {
-					attrs.removeEffect(EffectKind.PROTECTION);
-				} else {
-					/* Consume some of the effect */
-					pe.addToAbsorb(-absorb);
-					assert 0 < pe.getAbsorb();
-				}
-				game.getMessageService()
-						.write(game.getMessages().protectionProtects(wounded, absorb, vanishes));
-				return damage - absorb;
-			}
-		}
-
-		/** @return The resulting damage */
-		private int handleToughness(IAnimate wounded, int damage, boolean quietus) {
-			if (damage == 0)
-				return damage;
-			if (quietus)
-				/* Toughness doesn't protect from quietus */
-				return damage;
-			final Inventory inventory = wounded.getInventory();
-			if (inventory == null)
-				return damage;
-			final int reduction = inventory.getToughness() * RingKind.TOUGHNESS_MULTIPLIER;
-			if (0 < reduction) {
-				final int howMany = inventory.countWorn(RingKind.TOUGHNESS);
-				game.getMessageService()
-						.write(game.getMessages().yourRingOfToughnessProtectsYou(reduction, howMany));
-				return Math.max(0, damage - reduction);
-			} else
-				return damage;
+			return damage;
 		}
 
 		@Override
@@ -491,6 +431,89 @@ public interface IAttackSolver {
 					return;
 				}
 				throw Utils.newUnmatchedMapCellKind(mc);
+			}
+		}
+
+		/** @return The resulting damage */
+		private int handleProtection(IAnimate wounded, int damage, boolean quietus) {
+			if (damage == 0)
+				return damage;
+			if (quietus)
+				/* Protection doesn't protect from quietus */
+				return damage;
+			final Attributes attrs = wounded.getAttributes();
+			final ProtectionEffect pe = attrs.getProtectionEffect();
+			final int canAbsorb = pe == null ? 0 : pe.getAbsorb();
+			if (canAbsorb <= 0) {
+				/* Cleanup */
+				attrs.removeEffect(EffectKind.PROTECTION);
+				/* No change */
+				return damage;
+			} else {
+				final int absorb = Math.min(damage, canAbsorb);
+				assert 0 < absorb;
+				final boolean vanishes = absorb == canAbsorb;
+				if (vanishes) {
+					attrs.removeEffect(EffectKind.PROTECTION);
+				} else {
+					/* Consume some of the effect */
+					pe.addToAbsorb(-absorb);
+					assert 0 < pe.getAbsorb();
+				}
+				game.getMessageService()
+						.write(game.getMessages().protectionProtects(wounded, absorb, vanishes));
+				return damage - absorb;
+			}
+		}
+
+		/** @return The resulting damage */
+		private int handleToughness(IAnimate wounded, int damage, boolean quietus) {
+			if (damage == 0)
+				return damage;
+			if (quietus)
+				/* Toughness doesn't protect from quietus */
+				return damage;
+			final Inventory inventory = wounded.getInventory();
+			if (inventory == null)
+				return damage;
+			int reduction = inventory.getToughness() * RingKind.TOUGHNESS_MULTIPLIER;
+			if (damage <= reduction)
+				/* One HP always goes through */
+				reduction = damage - 1;
+			if (0 < reduction) {
+				final int howMany = inventory.countWorn(RingKind.TOUGHNESS);
+				game.getMessageService()
+						.write(game.getMessages().yourRingOfToughnessProtectsYou(reduction, howMany));
+				final int result = damage - reduction;
+				assert 1 <= result;
+				return result;
+			} else
+				return damage;
+		}
+
+		/** @return The resulting damage */
+		private int handleArmor(IAnimate wounded, int damage, boolean quietus) {
+			if (quietus || damage == 0)
+				return damage;
+			final Inventory inventory = wounded.getInventory();
+			final Armor armor = inventory == null ? null : inventory.getWornArmor();
+			if (armor == null)
+				return damage;
+			else {
+				if (ARMOR_DECREASES_HIT_PROBABILITY)
+					return damage;
+				else {
+					final int min = armor.getMinDamageReduction(true);
+					final int max = armor.getMaxDamageReduction(true);
+					assert min <= max;
+					int reduction = min + game.getDetailRNG().nextInt(max - min);
+					if (damage <= reduction)
+						/* One HP always goes through */
+						reduction = damage - 1;
+					final int result = damage - reduction;
+					assert 0 <= result;
+					return result;
+				}
 			}
 		}
 

@@ -38,10 +38,6 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 	public static enum BombKind {
 		DYNAMITE, PARALYSIS, POISON;
 
-		public boolean isMetallic() {
-			return false;
-		}
-
 		public int getDelay() {
 			return 5;
 		}
@@ -73,8 +69,8 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 		public EffectKind getTemporaryEffectKind() {
 			switch (this) {
 			case DYNAMITE:
-				throw new IllegalStateException("The " + this + " bomb has no corresponding "
-						+ EffectKind.class.getSimpleName());
+				throw new IllegalStateException(
+						"The " + this + " bomb has no corresponding " + EffectKind.class.getSimpleName());
 			case PARALYSIS:
 				return EffectKind.PARALYSIS;
 			case POISON:
@@ -227,7 +223,12 @@ public interface Bomb extends Item, ThrowableOrSpellItem, BombOrBarrel, IAttacke
 
 		@Override
 		public final boolean isMetallic() {
-			return bk.isMetallic();
+			return false;
+		}
+
+		@Override
+		public boolean canRust() {
+			return false;
 		}
 
 		@Override

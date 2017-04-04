@@ -337,7 +337,7 @@ public interface IRunic extends Item {
 	/**
 	 * @author smelC
 	 */
-	public static class Impl extends Item.Skeleton implements IRunic {
+	public static final class Impl extends Item.Skeleton implements IRunic {
 
 		protected final int level;
 		protected final IRunic.RunicKind kind;
@@ -407,6 +407,11 @@ public interface IRunic extends Item {
 
 		@Override
 		public boolean isMetallic() {
+			return false;
+		}
+
+		@Override
+		public boolean canRust() {
 			return false;
 		}
 

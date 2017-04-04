@@ -1,11 +1,11 @@
 package com.hgames.core.dm.item.ring;
 
-import com.hgames.core.dm.item.IRunic.RunicKind;
-import com.hgames.core.dm.item.Item.SkeletonWithBoostRunics;
-import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.Tags;
+import com.hgames.core.dm.item.IRunic.RunicKind;
+import com.hgames.core.dm.item.Item.SkeletonWithBoostRunics;
 import com.hgames.core.dm.item.ItemWithRunics;
+import com.hgames.core.dm.item.weapon.Weapon.WeaponKind;
 
 /**
  * @author smelC
@@ -100,6 +100,11 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 	@Override
 	public boolean isMetallic() {
 		return true;
+	}
+
+	@Override
+	public boolean canRust() {
+		return false;
 	}
 
 	@Override

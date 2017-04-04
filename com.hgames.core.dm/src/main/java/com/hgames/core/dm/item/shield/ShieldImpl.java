@@ -67,6 +67,11 @@ public class ShieldImpl extends Item.SkeletonWithRunics implements Shield {
 	}
 
 	@Override
+	public boolean canRust() {
+		return isMetallic();
+	}
+
+	@Override
 	public boolean shouldAutoPick() {
 		return true;
 	}

@@ -229,7 +229,7 @@ public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOr
 				final int fh = ae.getFullHealth();
 				final int h = ae.getHealth();
 				if (h < fh)
-					ae.setHealth(Math.max(fh, h + regen));
+					ae.setHealth(Math.min(fh, h + regen));
 			}
 			return change;
 		}

@@ -1,5 +1,6 @@
 package com.hgames.core.dm.item.armor;
 
+import com.hgames.core.dm.attack.ContactAttackSolver;
 import com.hgames.core.dm.grid.Constants;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.IRunics;
@@ -39,6 +40,25 @@ public final class ArmorImpl extends Item.SkeletonWithRunics implements Armor {
 	}
 
 	@Override
+	public int getMinDamageReduction(boolean includeVanilla) {
+		assert !ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY;
+		return Math.max(1,
+				ak.getMinDamageReduction() + (includeVanilla ? getVanillaBoostDamagaReductionContrib() : 0));
+	}
+
+	@Override
+	public int getMaxDamageReduction(boolean includeVanilla) {
+		assert !ContactAttackSolver.ARMOR_DECREASES_HIT_PROBABILITY;
+		return Math.max(1,
+				ak.getMaxDamageReduction() + (includeVanilla ? getVanillaBoostDamagaReductionContrib() : 0));
+	}
+
+	@Override
+	public int getVanillaBoostDamagaReductionContrib() {
+		return getVanillaLevel();
+	}
+
+	@Override
 	public final Armor.ArmorKind getArmorKind() {
 		return ak;
 	}
@@ -56,6 +76,11 @@ public final class ArmorImpl extends Item.SkeletonWithRunics implements Armor {
 	@Override
 	public boolean isMetallic() {
 		return ak.isMetallic();
+	}
+
+	@Override
+	public boolean canRust() {
+		return isMetallic();
 	}
 
 	@Override
