@@ -389,23 +389,7 @@ public class GameInputProcessor implements InputProcessor {
 		final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
 		if (pip == null)
 			return false;
-		final Spell spell = pip.getSpellBoundBy(nb);
-		if (spell == null || spell.isBlank())
-			return false;
-		if (!spell.isReady()) {
-			final MessageService ms = game.getMessageService();
-			final IMessages msgs = game.getMessages();
-			ms.write(msgs.youCannotCastThisSpellYet(spell.getSpellKind(), spell.getActualCooldown()));
-			return true;
-		}
-
-		final IPlayerService<IAnimate> ps = game.getPlayerService();
-		/* By caller */
-		assert ps.isPlayerTurn();
-		final IAnimate player = ps.getPlayerWhoseTurnItIs();
-
-		game.toggleThrowMode(new SpellCastingSolver<>(game, player, spell, false));
-		return true;
+		return handleSpellSelection(game, pip.getSpellBoundBy(nb));
 	}
 
 	private void handleDirection(Direction d) {
@@ -510,6 +494,26 @@ public class GameInputProcessor implements InputProcessor {
 		Global.infoLog(Tags.INPUT,
 				"It isn't the player's turn when entering the input handler. This should only happen when starting the game and when some animation is running.");
 		game.getScheduler().playBeforePlayerTurn();
+	}
+
+	/** @return Whether it was handled */
+	public static boolean handleSpellSelection(GDXGame game, /* @Nullable */ Spell spell) {
+		if (spell == null || spell.isBlank())
+			return false;
+		if (!spell.isReady()) {
+			final MessageService ms = game.getMessageService();
+			final IMessages msgs = game.getMessages();
+			ms.write(msgs.youCannotCastThisSpellYet(spell.getSpellKind(), spell.getActualCooldown()));
+			return true;
+		}
+
+		final IPlayerService<IAnimate> ps = game.getPlayerService();
+		/* By caller */
+		assert ps.isPlayerTurn();
+		final IAnimate player = ps.getPlayerWhoseTurnItIs();
+
+		game.toggleThrowMode(new SpellCastingSolver<>(game, player, spell, false));
+		return true;
 	}
 
 	/** @return Whether it was handled */

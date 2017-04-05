@@ -47,6 +47,7 @@ import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.MenusManager;
+import com.hgames.gdx.dm.input.GameInputProcessor;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
 import squidpony.panel.IColoredString;
@@ -177,7 +178,14 @@ public class PermanentInventoryPanel extends Actor {
 				if (Global.DEBUG)
 					Global.log(Tags.INVENTORY, "Coordinate in inventory: " + column + "," + itemIndex, false);
 
-				PermanentInventoryPanel.this.clicked(column, itemIndex);
+				final int columnHeight = getColumnHeight(false);
+				if (itemIndex < columnHeight)
+					PermanentInventoryPanel.this.clicked(column, itemIndex);
+				else {
+					/* A lower index, i.e. on a spell */
+					final int excess = itemIndex - columnHeight;
+					PermanentInventoryPanel.this.clickedSpell(excess);
+				}
 			}
 		});
 	}
@@ -216,7 +224,7 @@ public class PermanentInventoryPanel extends Actor {
 	}
 
 	public /* @Nullable */ Spell getSpellBoundBy(int i) {
-		if (spellBindings == null || spellBindings.length <= i)
+		if (i < 0 || spellBindings == null || spellBindings.length <= i)
 			return null;
 		else
 			return spellBindings[i];
@@ -509,9 +517,7 @@ public class PermanentInventoryPanel extends Actor {
 		typesetTitle = null;
 	}
 
-	/**
-	 * Callback done when {@code columns[x][y]} has been selected.
-	 */
+	/** Callback done when {@code columns[x][y]} has been selected. */
 	protected void clicked(int x, int y) {
 		assert x < columns.size();
 		final List<ToDraw> column = columns.get(x);
@@ -532,6 +538,18 @@ public class PermanentInventoryPanel extends Actor {
 		mm.closeAnyMenu();
 
 		mm.openItemActionPanel(game.getPlayers(false).get(0), selected.item, true);
+	}
+
+	/**
+	 * Callback done when the y-th spell has been selected. 0 means that the
+	 * highest spell (display wise) has been selected.
+	 */
+	protected void clickedSpell(int y) {
+		if (y < 0) {
+			Global.errLog(Tags.INPUT, "Invalid spell index in " + getClass().getSimpleName() + ": " + y);
+			return;
+		}
+		GameInputProcessor.handleSpellSelection(game, getSpellBoundBy(y));
 	}
 
 	/**
