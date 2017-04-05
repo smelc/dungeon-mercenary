@@ -9,8 +9,10 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.LightningSolver;
@@ -43,7 +45,7 @@ public class Damages {
 	 * The time to consider when computing damages. Give 1 for damages at a
 	 * given point in time.
 	 */
-	private static final int DURATION = 1; // SpellKind.QUIETUS.getCooldown();
+	private static final int DURATION = 1024;
 
 	private static final Boolean DO_SPELLS = Boolean.TRUE;
 	private static final Boolean DO_WEAPONS = Boolean.FALSE;
@@ -52,13 +54,12 @@ public class Damages {
 		final List<DataFile> datas = new ArrayList<>();
 		final String folder = "damages";
 		if (DO_SPELLS) {
+			final Map<Integer, Collection<IAnimate>> monstersAtDepth = new HashMap<Integer, Collection<IAnimate>>();
 			boolean doneSlaying = false;
 			for (SpellKind sk : SpellKind.values()) {
 				switch (sk) {
 				case BLOOD_LUST:
 				case HEALTH:
-				case PARALYSIS:
-				case PROTECTION:
 				case RAISE_SKELETON:
 				case SLOWNESS:
 				case TELEPORTATION:
@@ -67,22 +68,24 @@ public class Damages {
 					/* Like firebolt */
 					continue;
 				case FIREBOLT:
-					doSpell(folder, sk, datas);
+					doSpell(folder, sk, datas, monstersAtDepth);
 					continue;
 				case DRAGON_SLAYING:
 				case ORC_N_GOBS_N_TROLLS_SLAYING:
 				case UNDEAD_SLAYING:
 					if (!doneSlaying) {
 						doneSlaying = true;
-						doSpell(folder, sk, datas);
+						doSpell(folder, sk, datas, monstersAtDepth);
 					}
 					continue;
+				case PROTECTION:
 				case FORCE:
 				case LIGHTNING:
+				case PARALYSIS:
 				case POISON:
 				case QUIETUS:
 				case VAMPIRISM:
-					doSpell(folder, sk, datas);
+					doSpell(folder, sk, datas, monstersAtDepth);
 					continue;
 				}
 				throw Utils.newUnmatchedISE(sk);
@@ -128,7 +131,7 @@ public class Damages {
 
 		final String EOL = System.getProperty("line.separator");
 
-		result.append("load '/home/churlin/gnuplot-colorbrewer/qualitative/Dark2.plt'" + EOL);
+		result.append("load '~/gnuplot-colorbrewer/qualitative/Dark2.plt'" + EOL);
 		result.append("set terminal pngcairo size 1920, 1080" + EOL);
 		result.append(format("set output \"%s.png\"%n", folder));
 		result.append(format("set title \"%s\"%n", title));
@@ -179,8 +182,9 @@ public class Damages {
 		return c == 0 ? "00" : Integer.toHexString(c);
 	}
 
-	private static void doSpell(String folder, SpellKind sk, List<DataFile> datas) {
-		final SpellDataProvider dprov = new SpellDataProvider(sk);
+	private static void doSpell(String folder, SpellKind sk, List<DataFile> datas,
+			Map<Integer, Collection<IAnimate>> monstersAtDepth) {
+		final SpellDataProvider dprov = new SpellDataProvider(sk, monstersAtDepth);
 		final DataFile d = generateData(folder, sk.name() + ".dat", dprov);
 		datas.add(d);
 	}
@@ -248,9 +252,11 @@ public class Damages {
 	private static class SpellDataProvider implements DataProvider {
 
 		private final SpellKind sk;
+		private final Map<Integer, Collection<IAnimate>> monstersAtDepth;
 
-		protected SpellDataProvider(SpellKind sk) {
+		protected SpellDataProvider(SpellKind sk, Map<Integer, Collection<IAnimate>> monstersAtDepth) {
 			this.sk = sk;
+			this.monstersAtDepth = monstersAtDepth;
 		}
 
 		@Override
@@ -267,20 +273,21 @@ public class Damages {
 			case FIREBOLT:
 			case HEALTH:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
-			case PARALYSIS:
 			case POISON:
-			case PROTECTION:
 			case RAISE_SKELETON:
 			case SLOWNESS:
 			case TELEPORTATION:
 			case UNDEAD_SLAYING:
 			case VAMPIRISM:
 				return SpellKind.getDamages(sk, level);
+			case PROTECTION:
+				return SpellKind.getProtectionAmount(level);
 			case FORCE:
 				return IRunic.Util.forceFlyingDamages(ForceSolver.getForceFlyingDistance(level));
 			case LIGHTNING:
 				final IWeaponDamage iwd = LightningSolver.getLightningDamages(level);
 				return (iwd.getMin() + iwd.getMax()) / 2;
+			case PARALYSIS:
 			case QUIETUS:
 				if (level == 0)
 					/*
@@ -289,20 +296,25 @@ public class Damages {
 					 */
 					return 5;
 				final RNG stable = new RNG();
-				final LevelGenerator lg = new DMLevelGenerator(null, stable);
+				final Collection<IAnimate> monsters;
 				final int depth = level + 1;
-				final DMMonsterGenerator dmm = new DMMonsterGenerator(new MonstersFactory(), depth);
-				final Collection<IAnimate> monsters = dmm.getMonsters(new RNG(),
-						lg.getNumberOfMonsters(depth));
-				int nb = monsters.size();
-				if (nb == 0) {
-					System.err.println("Seeing an empty list of monsters at depth " + depth + ". Weird.");
-					return 0;
+				if (monstersAtDepth.containsKey(depth))
+					monsters = monstersAtDepth.get(depth);
+				else {
+					final LevelGenerator lg = new DMLevelGenerator(null, stable);
+					final DMMonsterGenerator dmm = new DMMonsterGenerator(new MonstersFactory(), depth);
+					monsters = dmm.getMonsters(new RNG(), lg.getNumberOfMonsters(depth));
+					monstersAtDepth.put(depth, monsters);
+					int nb = monsters.size();
+					if (nb == 0) {
+						System.err.println("Seeing an empty list of monsters at depth " + depth + ". Weird.");
+						return 0;
+					}
 				}
 				int sum = 0;
 				for (IAnimate monster : monsters)
 					sum += monster.getFullHealth();
-				return sum / nb;
+				return sum / monsters.size();
 			}
 			throw Utils.newUnmatchedISE(sk);
 		}

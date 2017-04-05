@@ -134,15 +134,19 @@ public abstract class ItemPanel<T extends Item, U extends Enum<?>> extends Stuff
 				if (actionIndex < 0 || actions.length <= actionIndex) {
 					Global.errLog(Tags.MENUS,
 							"Unexpected action index in " + getClass().getSimpleName() + ": " + actionIndex);
-				} else
-					selectedButton(actions[actionIndex]);
+				} else {
+					final boolean consume = selectedButton(actions[actionIndex]);
+					if (consume)
+						game.rightAfterPlayerTurn(player);
+				}
 			}
 		} finally {
 			game.requestRendering();
 		}
 	}
 
-	protected abstract void selectedButton(U u);
+	/** Whether {@link #player}'s turn should be consumed */
+	protected abstract boolean selectedButton(U u);
 
 	protected abstract ItemPanel<T, U> recreate();
 

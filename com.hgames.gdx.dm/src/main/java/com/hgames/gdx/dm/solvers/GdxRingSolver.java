@@ -29,9 +29,10 @@ public class GdxRingSolver extends RingSolver<Color> {
 		final IMessages msgs = game.getMessages();
 		if (inventory.canEquipRing()) {
 			final InventoryEquipResult equip = inventory.equip(item);
-			if (equip.equipped)
+			if (equip.equipped) {
 				ms.write(msgs.youPutOnYourFinger(item, equip.rightHand));
-			else
+				setConsumeTurn();
+			} else
 				ms.write(msgs.youCannotEquip(item));
 			game.getMenusManager().closeAnyMenu();
 		} else {

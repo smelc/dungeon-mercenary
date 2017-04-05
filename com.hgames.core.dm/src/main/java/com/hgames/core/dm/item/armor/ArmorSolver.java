@@ -70,7 +70,9 @@ public class ArmorSolver<U> extends ItemSolver<U, Armor> {
 		}
 
 		final InventoryEquipResult res = inventory.equip(item);
-		if (res.equipped)
+		if (res.equipped) {
 			game.getMessageService().write(msgs.youPut(item));
+			setConsumeTurn();
+		}
 	}
 }

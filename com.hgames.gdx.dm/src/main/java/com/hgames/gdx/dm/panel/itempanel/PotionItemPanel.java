@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.potion.Potion.PotionActionKind;
+import com.hgames.core.dm.item.potion.PotionSolver;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.solvers.GdxPotionSolver;
@@ -25,8 +26,10 @@ public final class PotionItemPanel extends ItemPanel<Potion, PotionActionKind> {
 	}
 
 	@Override
-	protected void selectedButton(PotionActionKind u) {
-		new GdxPotionSolver<Color>(game, player, item, u, true).solve();
+	protected boolean selectedButton(PotionActionKind u) {
+		final PotionSolver<?> solver = new GdxPotionSolver<Color>(game, player, item, u, true);
+		solver.solve();
+		return solver.isTurnConsumed();
 	}
 
 	@Override

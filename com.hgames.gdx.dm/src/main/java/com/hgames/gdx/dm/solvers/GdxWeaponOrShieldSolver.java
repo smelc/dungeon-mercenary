@@ -46,6 +46,7 @@ public final class GdxWeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<
 			if (rightHand || leftHand) {
 				/* No need to unequip anything */
 				equip(inventory, rightHand);
+				setConsumeTurn();
 				/*
 				 * Close the wield/description/cancel menu that triggered {@code
 				 * this}.
@@ -65,6 +66,7 @@ public final class GdxWeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<
 			if (leftHand) {
 				/* No need to unequip anything */
 				equip(inventory, rightHand);
+				setConsumeTurn();
 			} else {
 				/*
 				 * The left hand MUST be the one unequipped. Unequipping it and
@@ -80,6 +82,7 @@ public final class GdxWeaponOrShieldSolver extends AbstractWeaponOrShieldSolver<
 				final boolean unequipped = inventory.unequip(secondHand);
 				if (unequipped) {
 					equip(inventory, false);
+					setConsumeTurn();
 				} else {
 					/* Weird */
 					Global.errLog(Tags.GAME,

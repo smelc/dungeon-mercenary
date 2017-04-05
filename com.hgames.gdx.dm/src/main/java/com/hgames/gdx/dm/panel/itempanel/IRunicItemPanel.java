@@ -24,7 +24,7 @@ public class IRunicItemPanel extends ItemPanel<IRunic, RunicActionKind> {
 	}
 
 	@Override
-	protected void selectedButton(RunicActionKind u) {
+	protected boolean selectedButton(RunicActionKind u) {
 		switch (u) {
 		case APPLY:
 			/* Because only one level of runic is applied at once */
@@ -34,10 +34,11 @@ public class IRunicItemPanel extends ItemPanel<IRunic, RunicActionKind> {
 			 */
 			final IRunic toPut = IRunic.Util.getReadOnlyLevel1(item.getRunicKind());
 			game.getMenusManager().openFirstRunicsMenu(player, toPut, reopenInventoryAtCancel);
-			return;
+			return false;
 		case DROP:
-			new DropSolver<Color>(game, player, item, true).solve();
-			return;
+			final DropSolver<?> solver = new DropSolver<Color>(game, player, item, true);
+			solver.solve();
+			return solver.didDrop();
 		}
 		throw Utils.newUnmatchedISE(u);
 	}

@@ -172,6 +172,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 				game.putStatusPanel(ae, true, true);
 				game.putMapsForPlayers(true);
 			}
+			setConsumeTurn();
 			/* otherwise it'll be done once globally */
 			return;
 		}

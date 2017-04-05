@@ -3,6 +3,7 @@ package com.hgames.gdx.dm.panel.itempanel;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.bomb.Bomb;
+import com.hgames.core.dm.item.bomb.BombSolver;
 import com.hgames.core.dm.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
@@ -25,8 +26,10 @@ public class BombItemPanel extends ItemPanel<Bomb, BombActionKind> {
 	}
 
 	@Override
-	protected void selectedButton(BombActionKind u) {
-		new GdxBombSolver<Color>(game, player, item, u, true).solve();
+	protected boolean selectedButton(BombActionKind u) {
+		final BombSolver<?> solver = new GdxBombSolver<Color>(game, player, item, u, true);
+		solver.solve();
+		return solver.isTurnConsumed();
 	}
 
 	@Override

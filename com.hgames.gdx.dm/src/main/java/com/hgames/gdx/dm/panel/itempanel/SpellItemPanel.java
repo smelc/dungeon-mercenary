@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.DropSolver;
+import com.hgames.core.dm.item.ItemSolver;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellActionKind;
 import com.hgames.core.dm.messages.IMessages;
@@ -19,7 +20,7 @@ public class SpellItemPanel extends ItemWithRunicsPanel<Spell, SpellActionKind> 
 	}
 
 	@Override
-	protected void selectedButton0(SpellActionKind u) {
+	protected boolean selectedButton0(SpellActionKind u) {
 		switch (u) {
 		case CAST:
 			if (!item.isBlank() && item.isReady())
@@ -30,10 +31,11 @@ public class SpellItemPanel extends ItemWithRunicsPanel<Spell, SpellActionKind> 
 						game.getGlobal().messages.youCannotCastThisSpellYet(item.getSpellKind(), cooldown));
 				game.extras.turnThrowModeOFF();
 			}
-			return;
+			return false;
 		case DROP:
-			new DropSolver<Color>(game, player, item, true).drop();
-			return;
+			final ItemSolver<?, ?> solver = new DropSolver<Color>(game, player, item, true);
+			solver.drop();
+			return solver.isTurnConsumed();
 		}
 		throw Utils.newUnmatchedISE(u);
 	}

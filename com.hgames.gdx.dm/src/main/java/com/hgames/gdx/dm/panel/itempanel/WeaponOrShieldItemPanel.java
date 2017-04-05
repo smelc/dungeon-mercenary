@@ -6,6 +6,7 @@ import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ItemWithRunics;
 import com.hgames.core.dm.item.Item.WeaponOrShieldActionKind;
+import com.hgames.core.dm.item.ItemSolver;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.solvers.GdxWeaponOrShieldSolver;
@@ -54,7 +55,7 @@ public abstract class WeaponOrShieldItemPanel<T extends ItemWithRunics>
 	}
 
 	@Override
-	protected final void selectedButton(WeaponOrShieldActionKind u) {
+	protected final boolean selectedButton(WeaponOrShieldActionKind u) {
 		boolean shouldSuggestShortcuts = false;
 		switch (u) {
 		case DROP:
@@ -64,12 +65,14 @@ public abstract class WeaponOrShieldItemPanel<T extends ItemWithRunics>
 			if (item.isCursed()) {
 				/* Haha you won't escape */
 				openUnequidCursedDialog();
-				return;
+				return false;
 			}
 			//$FALL-THROUGH$
 		case WIELD:
-			new GdxWeaponOrShieldSolver(game, item, u, shouldSuggestShortcuts).solve();
-			return;
+			final ItemSolver<?, ?> solver = new GdxWeaponOrShieldSolver(game, item, u,
+					shouldSuggestShortcuts);
+			solver.solve();
+			return solver.isTurnConsumed();
 		}
 		throw Utils.newUnmatchedISE(u);
 	}

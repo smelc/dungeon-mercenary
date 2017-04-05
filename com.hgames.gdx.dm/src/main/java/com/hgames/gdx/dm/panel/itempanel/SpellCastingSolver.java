@@ -56,6 +56,8 @@ public final class SpellCastingSolver<U> extends ThrowableItemSolver<U, Spell> {
 			game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.CAST, item);
 		final ISpellSolver<U> solver = new SpellSolver<U>(game, ae, where, item, beam);
 		solver.solve();
+		if (solver.wasCast())
+			setConsumeTurn();
 		game.resolve(solver, true);
 	}
 

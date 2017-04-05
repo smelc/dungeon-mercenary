@@ -47,6 +47,7 @@ public final class GdxBombSolver<U> extends BombSolver<U> {
 		final HColorCenter<U> hcc = game.getColorCenter();
 		subSolver.solve(planter, planter.toCoord(), Constants.BOMB, hcc.toIColor(hcc.getFGColor(clone)),
 				where);
+		setConsumeTurn();
 	}
 
 	@Override

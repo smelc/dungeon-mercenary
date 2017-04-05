@@ -30,7 +30,8 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 
 	/** Whether something was dropped */
 	protected boolean dropped = false;
-
+	/** Whether the actor's turn should be consumed */
+	private boolean consumeTurn = false;
 	protected boolean shouldSuggestPanelShortcut;
 
 	protected ItemSolver(Game<U> game, IAnimate ae, T item, boolean shouldSuggestPanelShortcut) {
@@ -45,11 +46,23 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 	public void drop() {
 		try {
 			drop0();
-			if (dropped && shouldSuggestPanelShortcut)
-				game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.DROP, item);
+			if (dropped) {
+				setConsumeTurn();
+				if (shouldSuggestPanelShortcut)
+					game.extras.maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.DROP, item);
+			}
 		} finally {
 			game.getMenusManager().closeAnyMenu();
 		}
+	}
+
+	/**
+	 * This method should only be called after {@link #solve()}.
+	 * 
+	 * @return Whether the actor's turn should be consumed.
+	 */
+	public boolean isTurnConsumed() {
+		return consumeTurn;
 	}
 
 	private void drop0() {
@@ -132,11 +145,16 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 			return;
 		}
 		final boolean unequipped = inventory.unequip(item);
-		if (unequipped)
+		if (unequipped) {
 			game.getMessageService().write(msgs.youUnequip(item));
-		else
+			setConsumeTurn();
+		} else
 			game.getMessageService().write(msgs.youCannotUnequip(item));
 		game.getMenusManager().closeAnyMenu();
+	}
+
+	protected void setConsumeTurn() {
+		consumeTurn |= true;
 	}
 
 	/**
@@ -200,5 +218,4 @@ public abstract class ItemSolver<U, T extends Item> extends StuffSolver<U, T> {
 		}
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());
 	}
-
 }

@@ -2,9 +2,10 @@ package com.hgames.gdx.dm.panel.itempanel;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.gridelement.IAnimate;
-import com.hgames.core.dm.item.armor.ArmorSolver;
+import com.hgames.core.dm.item.ItemSolver;
 import com.hgames.core.dm.item.armor.Armor;
 import com.hgames.core.dm.item.armor.Armor.ArmorActionKind;
+import com.hgames.core.dm.item.armor.ArmorSolver;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 
@@ -28,8 +29,10 @@ public final class ArmorItemPanel extends ItemWithRunicsPanel<Armor, ArmorAction
 	}
 
 	@Override
-	protected void selectedButton0(ArmorActionKind u) {
-		new ArmorSolver<Color>(game, player, item, u, true).solve();
+	protected boolean selectedButton0(ArmorActionKind u) {
+		final ItemSolver<?, ?> solver = new ArmorSolver<Color>(game, player, item, u, true);
+		solver.solve();
+		return solver.isTurnConsumed();
 	}
 
 	@Override

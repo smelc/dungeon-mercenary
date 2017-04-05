@@ -1,9 +1,9 @@
 package com.hgames.gdx.dm.panel.itempanel;
 
 import com.hgames.core.dm.gridelement.IAnimate;
+import com.hgames.core.dm.item.ItemSolver;
 import com.hgames.core.dm.item.ring.Ring;
 import com.hgames.core.dm.item.ring.RingActionKind;
-import com.hgames.core.dm.item.ring.RingSolver;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.gdx.dm.GDXGame;
 import com.hgames.gdx.dm.solvers.GdxRingSolver;
@@ -18,9 +18,10 @@ public class RingItemPanel extends ItemWithRunicsPanel<Ring, RingActionKind> {
 	}
 
 	@Override
-	protected void selectedButton0(RingActionKind u) {
-		final RingSolver<?> solver = new GdxRingSolver(game, player, item, u, false);
+	protected boolean selectedButton0(RingActionKind u) {
+		final ItemSolver<?, ?> solver = new GdxRingSolver(game, player, item, u, false);
 		solver.solve();
+		return solver.isTurnConsumed();
 	}
 
 	@Override

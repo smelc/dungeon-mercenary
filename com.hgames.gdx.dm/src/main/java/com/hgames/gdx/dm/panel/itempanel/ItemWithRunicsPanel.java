@@ -39,14 +39,16 @@ public abstract class ItemWithRunicsPanel<T extends ItemWithRunics, U extends En
 	}
 
 	@Override
-	protected final void selectedButton(U u) {
+	protected final boolean selectedButton(U u) {
 		if (item.isCursed() && u.forbiddenWhenCursed()) {
 			/* Haha you won't escape */
 			openUnequidCursedDialog();
+			return false;
 		} else
-			selectedButton0(u);
+			return selectedButton0(u);
 	}
 
-	protected abstract void selectedButton0(U u);
+	/** @return Whether the actor's turn must be consumed */
+	protected abstract boolean selectedButton0(U u);
 
 }
