@@ -416,6 +416,18 @@ public abstract class ForceSolver<T> extends IAttackSolver.Skeleton<T, IAnimate>
 						Global.infoLog(Tags.GAME, "Moved " + toAdd + " from " + src + " to " + finally_);
 					final boolean rmed = level.extras.removeMovable(src, toAdd, false);
 					assert rmed;
+					if (blocker != null) {
+						switch (flyer.getKind()) {
+						case ANIMATE:
+						case ITEM:
+							break;
+						case BARREL:
+							final BarrelKind bk = (BarrelKind) flyer.get();
+							if (bk.isExplosive())
+								explodeBarrelAt(level, finally_, bk);
+							break;
+						}
+					}
 					return;
 				}
 				assert false;
