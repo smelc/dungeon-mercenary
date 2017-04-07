@@ -159,20 +159,28 @@ public class LevelExtras<T> implements Serializable {
 	 * @return Whether the removal was done.
 	 */
 	public boolean removeMovable(Coord c, Movable rmed, boolean kill) {
+		switch (rmed.getMovableKind()) {
+		case ANIMATE:
+			final IAnimate animate = (IAnimate) rmed;
+			level.remove(animate, kill, c, false);
+			return true;
+		case BARREL:
+		case ITEM:
+			return removeNonAnimateMovable(c, rmed);
+		}
+		throw Utils.newUnmatchedISE(rmed.getMovableKind());
+	}
+
+	private boolean removeNonAnimateMovable(Coord c, Movable rmed) {
 		if (!level.grid.isInGrid(c))
 			return false;
 		final IMapCell mc = level.grid.getCellAt(c);
 		switch (mc.getMapCellKind()) {
 		case CHASM:
-			final IMapCell.Chasm chasm = (IMapCell.Chasm) mc;
 			switch (rmed.getMovableKind()) {
 			case ANIMATE:
-				final IAnimate a = (IAnimate) rmed;
-				if (chasm.getWalker() == a) {
-					chasm.remove(a, kill);
-					return true;
-				} else
-					return false;
+				assert false;
+				return false;
 			case BARREL:
 			case ITEM:
 				/* Barrel or item cannot be on a chasm */
@@ -183,12 +191,8 @@ public class LevelExtras<T> implements Serializable {
 			final Floor floor = (Floor) mc;
 			switch (rmed.getMovableKind()) {
 			case ANIMATE:
-				final IAnimate a = (IAnimate) rmed;
-				if (floor.getWalker() == a) {
-					floor.remove(a, kill);
-					return true;
-				} else
-					return false;
+				assert false;
+				return false;
 			case BARREL:
 				final BarrelKind bk = ((BarrelNCoord) rmed).bk;
 				if (floor.getBarrelKind() == bk) {

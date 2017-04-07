@@ -27,7 +27,7 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 	/**
 	 * @return The spell's kind or null for a blank spell.
 	 */
-	public /*@Nullable*/ SpellKind getSpellKind();
+	public /* @Nullable */ SpellKind getSpellKind();
 
 	/** @return The level showed to the user */
 	public int getDisplayedLevel();
@@ -97,7 +97,6 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 			case FIREBOLT:
 			case RAISE_SKELETON:
 			case SLOWNESS:
-			case TELEPORTATION:
 				return 5 + 4;
 			case VAMPIRISM:
 				return 5 + 4;
@@ -108,15 +107,46 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 			case POISON:
 			case UNDEAD_SLAYING:
 				return 5 + 4;
+			case TELEPORTATION:
+				/*
+				 * Because it's quite a powerful spell (it is very versatile).
+				 * Boosting it reduces cooldown by 2.
+				 */
+				return (PROTECTION.getCooldown() + PARALYSIS.getCooldown()) / 2;
 			case PARALYSIS:
-				return 10 + 4;
+				return (QUIETUS.getCooldown() / 3) * 2;
 			case HEALTH:
 				/* Because waiting would make health too strong */
 			case PROTECTION:
 				/* Because protection stacks, it's pretty powerful */
 				return 14 + 4;
 			case QUIETUS:
-				return 20 + 4;
+				return 40 + 4;
+			}
+			throw Utils.newUnmatchedISE(this);
+		}
+
+		public int getCooldownVariationPerBoostLevel() {
+			switch (this) {
+			case TELEPORTATION:
+			case QUIETUS:
+				return 2;
+			case BLOOD_LUST:
+			case DRAGON_BREATH:
+			case DRAGON_SLAYING:
+			case FIREBOLT:
+			case FORCE:
+			case HEALTH:
+			case LIGHTNING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case PARALYSIS:
+			case POISON:
+			case PROTECTION:
+			case RAISE_SKELETON:
+			case SLOWNESS:
+			case UNDEAD_SLAYING:
+			case VAMPIRISM:
+				return 1;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

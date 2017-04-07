@@ -126,12 +126,24 @@ public interface IItemGenerator {
 				break;
 			}
 			final List<Item> result = new ArrayList<Item>(nb);
-			for (int i = 0; i < nb; i++)
-				result.add(getTreasureRoom(stable, depth, authorizeds));
+			outer: for (int i = 0; i < nb; i++) {
+				int frustration = 0;
+				while (frustration < 16) {
+					final Item next = getTreasureRoom(stable, depth, authorizeds);
+					if (!Item.Util.anyFuzzyMatch(result, next)) {
+						result.add(next);
+						continue outer;
+					}
+					frustration++;
+				}
+				assert 16 <= frustration;
+				/* No choice. Generate an item of another kind. */
+				result.add(getTreasureRoom(stable, depth, null));
+			}
 			return result;
 		}
 
-		private Item getTreasureRoom(RNG stable, int depth, EnumSet<ItemKind> authorizeds) {
+		private Item getTreasureRoom(RNG stable, int depth, /* @Nullable */ EnumSet<ItemKind> authorizeds) {
 			final ItemKind ik;
 			if (authorizeds == null)
 				ik = stable.getRandomElement(ItemKind.values());

@@ -160,7 +160,6 @@ public final class MoveResolutioner<T> {
 	public void makeFallToNextLevel(Level<?> fallingFrom, Movable toAdd, Coord dest,
 			/* @Nullable */ Coord locationToRemoveFrom) throws PlayerChangeLevelException {
 		final boolean intoTheAbyss = fallingFrom.depth == Level.MAX_DEPTH;
-		Boolean kill_ = null;
 		switch (toAdd.getMovableKind()) {
 		case ANIMATE:
 			final IAnimate animate = (IAnimate) toAdd;
@@ -179,37 +178,26 @@ public final class MoveResolutioner<T> {
 				}
 				/* Because PlayerChangeLevelException should have been thrown */
 				assert false;
-				return;
-			}
-			/* else handled below */
-			kill_ = intoTheAbyss;
-			break;
+			} else
+				makeMonsterFallToNextLevel(animate);
+			return;
 		case BARREL:
 		case ITEM:
-			kill_ = false;
-			break;
-		}
-
-		if (kill_ == null)
-			throw Utils.newUnmatchedISE(toAdd.getMovableKind());
-		final boolean kill = kill_;
-
-		if (!intoTheAbyss) {
-			final int destinationDepth = fallingFrom.depth + 1;
-			final Level<?> toAddTo = addToNewDepth(destinationDepth, toAdd);
-			if (toAddTo != null) {
-				assert toAdd.getMovableKind() != MovableKind.ANIMATE || !((IAnimate) toAdd).isPlayer();
-				addToLevelApproximatelyAt(true, dest, toAddTo, toAdd);
+			if (!intoTheAbyss) {
+				final int destinationDepth = fallingFrom.depth + 1;
+				final Level<?> toAddTo = addToNewDepth(destinationDepth, toAdd);
+				if (toAddTo != null) {
+					assert toAdd.getMovableKind() != MovableKind.ANIMATE || !((IAnimate) toAdd).isPlayer();
+					addToLevelApproximatelyAt(true, dest, toAddTo, toAdd);
+				}
+				/*
+				 * else the next level doesn't exist yet, the call to
+				 * 'addToNewDepth' recorded 'toAdd' for later addition.
+				 */
 			}
-			/*
-			 * else the next level doesn't exist yet, the call to
-			 * 'addToNewDepth' recorded 'toAdd' for later addition.
-			 */
+			/* else falling from the last level, nothing to add */
+			return;
 		}
-		/* else falling from the last level, nothing to add */
-
-		if (locationToRemoveFrom != null)
-			fallingFrom.extras.removeMovable(locationToRemoveFrom, toAdd, kill);
 	}
 
 	/**
@@ -786,6 +774,7 @@ public final class MoveResolutioner<T> {
 	private void addAddables(Level<?> next, List<Movable> list) {
 		if (list == null)
 			return;
+		assert !list.isEmpty() : "Useless call";
 
 		final int bound = list.size();
 		final Global global = game.getGlobal();
@@ -828,7 +817,7 @@ public final class MoveResolutioner<T> {
 			throw Utils.newUnmatchedISE(addable.getMovableKind());
 		}
 
-		{
+		if (bbuf != null) {
 			/* Place barrels */
 			final int nbplaceds = next.addBarrels(global.pool, game.stable, detail, bbuf,
 					new PlacementFallbackStrategies.Radius(3), false);
@@ -841,7 +830,7 @@ public final class MoveResolutioner<T> {
 			}
 		}
 
-		{
+		if (ibuf != null) {
 			/* Place items */
 			final int nbplaceds = next.addItems(global.pool, game.stable, detail, ibuf,
 					new PlacementFallbackStrategies.Radius(3), false);

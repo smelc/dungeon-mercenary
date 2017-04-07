@@ -186,7 +186,8 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 
 	@Override
 	public int getActualCooldown() {
-		return cooldown;
+		assert 0 <= cooldown;
+		return Math.max(0, cooldown);
 	}
 
 	@Override
@@ -214,7 +215,7 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 	}
 
 	private int getCooldownModifier() {
-		return spellKind.cooldownVaries() ? -boost : 0;
+		return spellKind.cooldownVaries() ? (spellKind.getCooldownVariationPerBoostLevel() * -boost) : 0;
 	}
 
 	private int getCastDistanceModifier() {

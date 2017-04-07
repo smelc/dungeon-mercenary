@@ -630,7 +630,7 @@ public class PermanentInventoryPanel extends Actor {
 			return true;
 		}
 		case SPELL: {
-			// FIXME CH
+			assert false;
 			return true;
 		}
 		}
@@ -955,37 +955,7 @@ public class PermanentInventoryPanel extends Actor {
 		 * ToDraw::itemMatches'
 		 */
 		boolean itemMatches(Item other) {
-			if (item == null)
-				return other == null;
-			if (other == null)
-				return false;
-			final ItemKind ik = item.getItemKind();
-			if (ik != other.getItemKind())
-				return false;
-			switch (ik) {
-			case ARMOR:
-			case RING:
-			case SHIELD:
-			case SPELL:
-			case WEAPON:
-				return item.equals(other);
-			case BOMB: {
-				final Bomb here = (Bomb) item;
-				final Bomb other_ = (Bomb) other;
-				return here.getBombKind() == other_.getBombKind();
-			}
-			case POTION: {
-				final Potion here = (Potion) item;
-				final Potion other_ = (Potion) other;
-				return here.getPotionKind() == other_.getPotionKind();
-			}
-			case RUNIC: {
-				final IRunic here = (IRunic) item;
-				final IRunic other_ = (IRunic) other;
-				return here.getRunicKind() == other_.getRunicKind();
-			}
-			}
-			throw Utils.newUnmatchedISE(ik);
+			return Item.Util.fuzzyMatch(item, other);
 		}
 
 		private String toStr(Object o) {

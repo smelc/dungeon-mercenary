@@ -11,6 +11,8 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.color.IFGColorProvider;
 import com.hgames.core.dm.item.IRunic.RunicKind;
 import com.hgames.core.dm.item.armor.Armor;
+import com.hgames.core.dm.item.bomb.Bomb;
+import com.hgames.core.dm.item.potion.Potion;
 import com.hgames.core.dm.item.shield.Shield;
 import com.hgames.core.dm.item.weapon.Weapon;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -365,6 +367,53 @@ public interface Item extends IFGColorProvider, ItemOrTrap, InRightPartElement, 
 	 * @author smelC
 	 */
 	public static class Util {
+
+		public static boolean fuzzyMatch(/* @Nullable */ Item i1, /* @Nullable */ Item i2) {
+			if (i1 == null)
+				return i2 == null;
+			if (i2 == null)
+				return false;
+			final ItemKind ik = i1.getItemKind();
+			if (ik != i2.getItemKind())
+				return false;
+			switch (ik) {
+			case ARMOR:
+			case RING:
+			case SHIELD:
+			case SPELL:
+			case WEAPON:
+				return i1.equals(i2);
+			case BOMB: {
+				final Bomb here = (Bomb) i1;
+				final Bomb other_ = (Bomb) i2;
+				return here.getBombKind() == other_.getBombKind();
+			}
+			case POTION: {
+				final Potion here = (Potion) i1;
+				final Potion other_ = (Potion) i2;
+				return here.getPotionKind() == other_.getPotionKind();
+			}
+			case RUNIC: {
+				final IRunic here = (IRunic) i1;
+				final IRunic other_ = (IRunic) i2;
+				/* Level not checked, intended */
+				return here.getRunicKind() == other_.getRunicKind();
+			}
+			}
+			throw Utils.newUnmatchedISE(ik);
+		}
+
+		public static boolean anyFuzzyMatch(List<Item> items, Item searched) {
+			if (items == null)
+				return false;
+			final int sz = items.size();
+			for (int i = 0; i < sz; i++) {
+				final Item inThere = items.get(i);
+				if (fuzzyMatch(inThere, searched))
+					return true;
+			}
+			return false;
+		}
 
 		/**
 		 * @param i
