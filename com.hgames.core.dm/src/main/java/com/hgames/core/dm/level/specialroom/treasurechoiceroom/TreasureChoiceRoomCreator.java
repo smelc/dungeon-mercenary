@@ -65,6 +65,8 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 		final Level<?> level = input.getLevel();
 		final LightLevelPlacement placement = input.getPlacement();
 		final Set<Coord> ccenters;
+		// FIXME CH Remove existing items from this room
+		// FIXME CH Remove barrels from this room
 		{
 			ccenters = new HashSet<Coord>();
 			findItemsLocations(stable, placement, level, candidate, ccenters);

@@ -173,7 +173,7 @@ final class ClosingRoomTrapStepEffect implements IEventHandler {
 									return;
 								}
 								level.destroy(game.getDetailRNG(), DestroyKind.DOOR, x, y);
-								level.set(x, y, new VanillaWall(0), true, true);
+								level.set(x, y, new VanillaWall(0));
 								game.putMapsForPlayers(true);
 								game.setInputLocking(false); // (A)
 								return;

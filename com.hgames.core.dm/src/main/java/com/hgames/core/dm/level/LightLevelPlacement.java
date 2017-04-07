@@ -218,13 +218,34 @@ public class LightLevelPlacement {
 										"Placed an item on rack: " + first + " (at " + c.x + "," + c.y + ")");
 							final IMapCell rack = new ItemOnRack(c.x, c.y, first);
 							assert !level.floors.contains(c);
-							level.set(c.x, c.y, rack, false, false);
+							level.set(c.x, c.y, rack);
 							return true;
 						}
 					}
 				}
 			}
 			throw Utils.newUnmatchedISE(w.getWallKind());
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	/**
+	 * @param c
+	 * @param dry
+	 * @return null if there's a chasm already at {@code c}.
+	 */
+	public Boolean placeChasm(Coord c, boolean dry) {
+		final IMapCell mc = level.getMapCellAt(c.x, c.y);
+		if (mc == null)
+			return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+			return null;
+		case FLOOR:
+		case WALL:
+			if (!dry)
+				level.set(c.x, c.y, new IMapCell.Chasm(null));
+			return true;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
@@ -268,6 +289,18 @@ public class LightLevelPlacement {
 			return false;
 		}
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());
+	}
+
+	public int placeBarrels(/* @Nullable */ Collection<Coord> mandatoryPath, Coord center, BarrelKind bk,
+			int howMany, boolean dry) {
+		int placed = 0;
+		placed += placeBarrel(mandatoryPath, center, bk, dry) ? 1 : 0;
+		if (placed == 0)
+			/* Cannot place center, do not try to place the rest */
+			return placed;
+		for (int i = 1; i < howMany; i++)
+			placed += level.extras.addBarrelCloseTo(stable, detail, bk, center, dry) ? 1 : 0;
+		return placed;
 	}
 
 	protected boolean placeBarrelAt(IMapCell.Floor f, Coord c, BarrelKind bk, boolean dry) {
@@ -352,7 +385,8 @@ public class LightLevelPlacement {
 	}
 
 	/** @return Whether the items could be placed. */
-	public boolean placeItems(/* @Nullable */ HPool pool, Zone zone, List<Item> items, boolean dry) {
+	public boolean placeItems(/* @Nullable */ HPool pool, Zone zone, List<? extends Item> items,
+			boolean dry) {
 		/*
 		 * If 'dry' is false, no need to keep track of consumed spots, the Level
 		 * does it
@@ -476,7 +510,7 @@ public class LightLevelPlacement {
 		}
 		/* We're good to go */
 		if (!dry) {
-			level.set(center.x, center.y, altar, true, true);
+			level.set(center.x, center.y, altar);
 			Global.logIfDebug(SquidTags.GENERATION, "Placed altar: " + aapc, false);
 			level.altarAffectedPerlinCells.add(aapc);
 			level.perlinAffectedCells.addAll(aapc.getAffectedCells());
@@ -631,7 +665,7 @@ public class LightLevelPlacement {
 				Global.infoLog(SquidTags.GENERATION,
 						"Placing " + (upOrDown ? "up" : "down") + " stair at " + chosen);
 			assert !level.floors.contains(chosen);
-			level.set(chosen.x, chosen.y, new Stair(StairKind.of(upOrDown, level.depth)), false, false);
+			level.set(chosen.x, chosen.y, new Stair(StairKind.of(upOrDown, level.depth)));
 		}
 
 		return true;
@@ -698,7 +732,7 @@ public class LightLevelPlacement {
 								final IMapCell.Wall novel = new Forge(fk, nbCharges);
 								final Coord c = Coord.get(x, y);
 								assert !level.floors.contains(c);
-								level.set(x, y, novel, false, false);
+								level.set(x, y, novel);
 							}
 							return true;
 						} else
@@ -740,7 +774,7 @@ public class LightLevelPlacement {
 			if (Global.DEBUG)
 				Global.infoLog(SquidTags.GENERATION, "Placing a rack at " + x + "," + y);
 			assert !level.floors.contains(c);
-			level.set(x, y, itemOnRack, false, false);
+			level.set(x, y, itemOnRack);
 		}
 		return true;
 	}
@@ -847,7 +881,7 @@ public class LightLevelPlacement {
 					final List<?> walls = ilc.getWalls(Layer.FG);
 					color = walls == null ? 0 : detail.nextInt(walls.size());
 				}
-				level.set(x, y, new VanillaWall(color), true, true);
+				level.set(x, y, new VanillaWall(color));
 			}
 			return true;
 		}
@@ -856,7 +890,7 @@ public class LightLevelPlacement {
 
 	protected void placeTorch(int x, int y, boolean isLit) {
 		assert !level.floors.contains(Coord.get(x, y));
-		level.set(x, y, new Torch(isLit), false, false);
+		level.set(x, y, new Torch(isLit));
 	}
 
 	protected boolean isValidItemOnRack(Coord c) {
@@ -910,7 +944,7 @@ public class LightLevelPlacement {
 				final IMapCell.Wall bookshelf = new Bookshelf(x, y, item);
 				final Coord c = Coord.get(x, y);
 				assert !level.floors.contains(c);
-				level.set(x, y, bookshelf, false, false);
+				level.set(x, y, bookshelf);
 			}
 			return true;
 		}
@@ -939,7 +973,7 @@ public class LightLevelPlacement {
 		if (!dry) {
 			final IMapCell.Wall novel = new Chest(x, y, item);
 			/* Floor may not be removed when it's a custom map. It's OK. */
-			level.set(x, y, novel, true, true);
+			level.set(x, y, novel);
 			Global.logIfDebug(SquidTags.GENERATION,
 					"Placed a chest at " + x + "," + y + " containing " + (item == null ? "nothing" : item),
 					false);

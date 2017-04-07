@@ -262,7 +262,7 @@ public final class Grid extends SkeletalGrid {
 
 	/**
 	 * Avoid calling this method. Prefer
-	 * {@link Level#set(int, int, IMapCell, boolean, boolean)} that'll update
+	 * {@link Level#set(int, int, IMapCell)} that'll update
 	 * the raw map too.
 	 * 
 	 * Sets {@code mc} as the new cell at {@code (x, y)}.

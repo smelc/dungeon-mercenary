@@ -1285,7 +1285,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				case VANILLA:
 					final IMapCell.Wall bookshelf = new Bookshelf(c.x, c.y, null);
 					assert !level.floors.contains(c);
-					level.set(c.x, c.y, bookshelf, false, false);
+					level.set(c.x, c.y, bookshelf);
 					dones++;
 					continue;
 				}
@@ -1661,7 +1661,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				return false;
 			else {
 				if (!dry) {
-					level.set(c.x, c.y, new VanillaWall(0), false, true);
+					level.set(c.x, c.y, new VanillaWall(0));
 					level.chasms.remove(c);
 				}
 				return true;
@@ -1674,7 +1674,7 @@ public class LevelPlacement extends LightLevelPlacement {
 				return false;
 			else {
 				if (!dry)
-					level.set(c.x, c.y, new VanillaWall(0), true, true);
+					level.set(c.x, c.y, new VanillaWall(0));
 				return true;
 			}
 		case WALL:

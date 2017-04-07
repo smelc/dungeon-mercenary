@@ -811,51 +811,54 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 	}
 
 	/** <b>Doesn't update {@link #chasms}.</b> */
-	public void set(int x, int y, IMapCell mc, boolean updateRawMap, boolean shouldUpdateFloors) {
+	public void set(int x, int y, IMapCell mc) {
+		Boolean chasmBefore = null;
 		Boolean floorBefore = null;
 		switch (grid.map[x][y].getMapCellKind()) {
 		case CHASM:
-		case WALL:
+			chasmBefore = true;
 			floorBefore = false;
 			break;
 		case FLOOR:
+			chasmBefore = false;
 			floorBefore = true;
+			break;
+		case WALL:
+			chasmBefore = false;
+			floorBefore = false;
 			break;
 		}
 
 		final boolean done = grid.set(x, y, mc);
-		if (done) {
-			if (updateRawMap)
-				rawMap[x][y] = mc.toRawMapSymbol().getSym();
-			else
-				assert rawMap[x][y] == mc.toRawMapSymbol().getSym();
-		}
-		if (shouldUpdateFloors) {
-			Boolean floorAfter = null;
-			switch (mc.getMapCellKind()) {
-			case FLOOR:
-				floorAfter = true;
-				break;
-			case CHASM:
-			case WALL:
-				floorAfter = false;
-				break;
+		if (!done)
+			return;
+
+		rawMap[x][y] = mc.toRawMapSymbol().getSym();
+		assert floorBefore != null && chasmBefore != null;
+
+		final Coord c = Coord.get(x, y);
+		switch (mc.getMapCellKind()) {
+		case FLOOR:
+			if (!floorBefore) {
+				if (chasmBefore)
+					// May do nothing when it's a custom map, it's okay
+					chasms.remove(c);
+				backgroundColors[x][y] = colorCenter.getLevelColors().getFloorBG().get(0);
+				floors.add(c);
 			}
-			if (floorBefore == null || floorAfter == null)
-				throw new IllegalStateException();
-			if (floorBefore != floorAfter) {
-				/* There's a change */
-				final Coord c = Coord.get(x, y);
-				if (floorAfter) {
-					assert !floors.contains(c);
-					floors.add(c);
-				} else {
+			break;
+		case CHASM:
+			if (!chasmBefore) {
+				if (floorBefore)
 					// May do nothing when it's a custom map, it's okay
 					floors.remove(c);
-				}
+				backgroundColors[x][y] = colorCenter.getLevelColors().getChasm(Layer.BG);
+				chasms.add(c);
 			}
+			break;
+		case WALL:
+			break;
 		}
-		// else we could check stuff
 	}
 
 	public void setLayers(Level.Layers<T> layers) {
