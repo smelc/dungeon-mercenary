@@ -140,7 +140,7 @@ public class EnglishClassesDescriptions implements IClassesDescriptions {
 			result.append("master the art of healing themselves and others.", null);
 			break;
 		case NECROMANCER:
-			result.append("both good undead commanders and 1 one 1 fighters.", null);
+			result.append("are both good undead commanders and viable damage dealers.", null);
 			break;
 		case SLAYER:
 			result.append("excel at hunting down monsters.", null);

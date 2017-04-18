@@ -66,7 +66,6 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 		final LightLevelPlacement placement = input.getPlacement();
 		final Set<Coord> ccenters;
 		// FIXME CH Remove existing items from this room
-		// FIXME CH Remove barrels from this room
 		{
 			ccenters = new HashSet<Coord>();
 			findItemsLocations(stable, placement, level, candidate, ccenters);
@@ -74,6 +73,7 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 				/* Failure */
 				return null;
 		}
+		placement.removeBarrels(candidate, false);
 		final int nbc = ccenters.size();
 		final List<Item> items = new ArrayList<Item>(nbc);
 		// items.add(input.getItem(false, true));
@@ -93,7 +93,7 @@ public class TreasureChoiceRoomCreator extends AbstractSpecialRoomCreator {
 		}
 		final Zone redCarpet = buildRedCarpetZone(candidate, ccenters);
 		final IEventHandler handler = new TreasureChoiceRoomStepEffect(redCarpet, ccenters);
-		final SpecialRoomCreatorResult result = new SpecialRoomCreatorResult(candidate, handler);
+		final SpecialRoomCreatorResult result = new SpecialRoomCreatorResult(candidate, false, handler);
 		result.addRedCarpetZone(redCarpet);
 		return result;
 	}

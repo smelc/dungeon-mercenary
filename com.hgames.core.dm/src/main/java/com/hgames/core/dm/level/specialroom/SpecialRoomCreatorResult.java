@@ -16,6 +16,7 @@ public class SpecialRoomCreatorResult {
 	protected final Zone zone;
 	protected final /* @Nullable */ IEventHandler stepEffect;
 	private List<Zone> redCarpetZones;
+	private final boolean acceptsRandomItems;
 
 	/**
 	 * @param zone
@@ -23,13 +24,23 @@ public class SpecialRoomCreatorResult {
 	 * @param stepEffect
 	 *            The step effect to install in the Level, or null if none.
 	 */
-	public SpecialRoomCreatorResult(Zone zone, /* @Nullable */ IEventHandler stepEffect) {
+	public SpecialRoomCreatorResult(Zone zone, boolean acceptsRandomItems,
+			/* @Nullable */ IEventHandler stepEffect) {
 		this.zone = zone;
+		this.acceptsRandomItems = acceptsRandomItems;
 		this.stepEffect = stepEffect;
 	}
 
 	public Zone getZone() {
 		return zone;
+	}
+
+	/**
+	 * @return Whether the generic item placing mechanism can place items in
+	 *         this room afterwards.
+	 */
+	public boolean acceptsRandomItems() {
+		return acceptsRandomItems;
 	}
 
 	public void addRedCarpetZone(Zone redCarpet) {

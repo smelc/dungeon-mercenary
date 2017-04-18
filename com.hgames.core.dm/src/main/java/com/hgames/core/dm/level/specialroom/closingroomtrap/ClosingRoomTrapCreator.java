@@ -80,7 +80,7 @@ public class ClosingRoomTrapCreator extends AbstractSpecialRoomCreator {
 			/* Could not place escape items */
 			return null;
 		final IEventHandler stepEffect = new ClosingRoomTrapStepEffect(candidate);
-		return new SpecialRoomCreatorResult(candidate, stepEffect);
+		return new SpecialRoomCreatorResult(candidate, true, stepEffect);
 	}
 
 	private List<? extends Item> getEscapeItem(SpecialRoomCreatorInput input, Zone candidate,

@@ -298,18 +298,15 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 
 		final HPool pool = levelInput.global.getPool();
 
-		/* Monsters that cannot be moved after being placed */
-		final Set<IAnimate> inamovible = pool.obtainSAE();
-
 		// 'iig' is used to place rewards close to dangerous monsters
-		this.monsters = placement.placeMonsters(lg, iig, gmap, inamovible);
+		this.monsters = placement.placeMonsters(lg, iig, gmap, null);
 
 		if (levelKind.accepts(QuestKind.CEMETERY))
 			placement.placeCemetery(lg, gmap);
 		if (levelKind.accepts(QuestKind.GOBLIN_KING) && levelKind.accepts(QuestKind.GOBLIN_QUEEN)) {
 			final ArrayList<IAnimate> acc = pool.obtainALA();
 			placement.placeGoblinThroneRoom(pool, lg, iig, gmap, acc);
-			inamovible.addAll(acc);
+			// inamovible.addAll(acc);
 			monsters.addAll(acc);
 			pool.freeALA(acc);
 		}
@@ -318,6 +315,8 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			placement.placeStartingRack(lg, stable, iig);
 
 		placement.placeForges(lg);
+
+		List<Zone> forbiddenZonesForItems = null;
 
 		final List<SpecialRoomCreator> srcreators = lg.getSpecialRoomCreators(depth);
 		if (!srcreators.isEmpty()) {
@@ -340,13 +339,19 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			for (SpecialRoomCreator srcreator : srcreators) {
 				final SpecialRoomCreatorResult created = srcreator.create(input);
 				if (created != null) {
+					final Zone zone = created.getZone();
 					if (Global.DEBUG)
 						Global.infoLog(SquidTags.GENERATION, "Creating a special room: "
-								+ srcreator.getSpecialRoomKind() + " (at " + created.getZone() + ")");
+								+ srcreator.getSpecialRoomKind() + " (at " + zone + ")");
 					addRedCarpetZones(created.getRedCarpetZones(), detail);
 					final IEventHandler ise = created.getStepEffect();
 					if (ise != null)
 						stepEffects.add(ise);
+					if (!created.acceptsRandomItems()) {
+						if (forbiddenZonesForItems == null)
+							forbiddenZonesForItems = new ArrayList<Zone>();
+						forbiddenZonesForItems.add(zone);
+					}
 					if (availables.isEmpty())
 						/* Cannot add additional rooms */
 						break;
@@ -354,7 +359,9 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 			}
 		}
 
-		final List<Item> placedItems = placement.placeItems(items, false);
+		final List<Item> placedItems = placement.placeItems(items,
+				forbiddenZonesForItems == null ? Collections.<Zone> emptyList() : forbiddenZonesForItems,
+				false);
 
 		closeDoors(stable, detail, lg, gmap.pathBetweenStairs, placedItems);
 

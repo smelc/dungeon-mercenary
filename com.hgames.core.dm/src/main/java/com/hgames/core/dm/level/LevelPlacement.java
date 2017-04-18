@@ -41,6 +41,7 @@ import com.hgames.core.dm.monster.Monsters.MonstersFactory;
 import com.hgames.core.dm.pool.HPool;
 import com.hgames.lib.ByRef;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.rhogue.zone.Zones;
 
 import squidpony.SquidTags;
 import squidpony.squidgrid.Direction;
@@ -976,9 +977,10 @@ public class LevelPlacement extends LightLevelPlacement {
 
 	/**
 	 * @param items
+	 * @param forbiddenZonesForItems
 	 * @return The items that have been placed
 	 */
-	List<Item> placeItems(Collection<? extends Item> items, boolean dry) {
+	List<Item> placeItems(Collection<? extends Item> items, List<Zone> forbiddenZonesForItems, boolean dry) {
 		final List<Item> result = new ArrayList<>(items.size());
 
 		final Iterator<? extends Item> it = items.iterator();
@@ -987,8 +989,11 @@ public class LevelPlacement extends LightLevelPlacement {
 			if (item == null)
 				continue;
 			int frustration = 0;
-			while (frustration < 32) {
-				final boolean placed = placeItem(stable.getRandomElement(level.floors), item, dry);
+			final int bound = 32 * (forbiddenZonesForItems.isEmpty() ? 1 : 2);
+			while (frustration < bound) {
+				final Coord c = stable.getRandomElement(level.floors);
+				final boolean placed = Zones.anyContains(forbiddenZonesForItems, c) ? false
+						: placeItem(c, item, dry);
 				if (placed) {
 					result.add(item);
 					continue nextItem;
@@ -1036,11 +1041,12 @@ public class LevelPlacement extends LightLevelPlacement {
 	 * @param iig
 	 * @param gmap
 	 * @param inamovible
-	 *            Where to record monsters that should not be moved afterwards.
+	 *            Where to record monsters that should not be moved afterwards,
+	 *            or null.
 	 * @return Monsters that have been placed.
 	 */
 	HashSet<IAnimate> placeMonsters(LevelGenerator lg, IItemGenerator iig, RawMap gmap,
-			Collection<IAnimate> inamovible) {
+			/* @Nullable */ Collection<IAnimate> inamovible) {
 		if (instructions != null && instructions.getAnimates() != null) {
 			return placeMonstersAsInstructed();
 		}
@@ -1100,7 +1106,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			if (dangerous) {
 				/* Zones not yet supported for dangerous monsters */
 				final boolean dplaced = placeDangerousMonster(iig, gmap, zoi, monster, result);
-				if (dplaced)
+				if (dplaced && inamovible != null)
 					inamovible.add(monster);
 				continue nextMonster;
 			}

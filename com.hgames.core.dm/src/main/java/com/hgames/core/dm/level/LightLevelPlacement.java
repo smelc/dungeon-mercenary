@@ -908,6 +908,35 @@ public class LightLevelPlacement {
 		return false;
 	}
 
+	public int removeBarrels(Zone zone, boolean dry) {
+		int result = 0;
+		for (Coord c : zone) {
+			final boolean rmed = removeBarrel(c, dry);
+			if (rmed)
+				result++;
+		}
+		return result;
+	}
+
+	public boolean removeBarrel(Coord c, boolean dry) {
+		final IMapCell mc = level.getMapCellAt(c);
+		if (mc == null)
+			return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (!floor.hasAttribute(FloorAttribute.BARREL))
+				return false;
+			if (!dry)
+				floor.removeBarrel();
+			return true;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
 	protected void placeTorch(int x, int y, boolean isLit) {
 		assert !level.floors.contains(Coord.get(x, y));
 		level.set(x, y, new Torch(isLit));
