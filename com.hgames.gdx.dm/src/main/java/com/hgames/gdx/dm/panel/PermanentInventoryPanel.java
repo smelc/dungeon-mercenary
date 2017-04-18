@@ -270,6 +270,7 @@ public class PermanentInventoryPanel extends Actor {
 			addToColumn(y, ItemKind.RING);
 			addToColumn(y, ItemKind.ARMOR);
 			addToColumn(y, ItemKind.SHIELD);
+			addToColumn(y, ItemKind.SPELL);
 			addToColumn(y, ItemKind.RUNIC);
 			addToColumn(y, ItemKind.POTION);
 			addToColumn(y, ItemKind.BOMB);
@@ -278,20 +279,21 @@ public class PermanentInventoryPanel extends Actor {
 			 * column #1: equipped stuff, then weapons, then armors, then
 			 * shield, then rings
 			 */
-			/* column #2: runics, potions, bombs */
+			/* column #2: blank spells, runics, potions, bombs */
 			addEquippedToColumn(y);
 			addToColumn(y, ItemKind.WEAPON);
 			addToColumn(y, ItemKind.RING);
 			addToColumn(y, ItemKind.ARMOR);
 			addToColumn(y, ItemKind.SHIELD);
 			y++;
+			addToColumn(y, ItemKind.SPELL);
 			addToColumn(y, ItemKind.RUNIC);
 			addToColumn(y, ItemKind.POTION);
 			addToColumn(y, ItemKind.BOMB);
 		} else if (cellsWidth == 3) {
 			/* column #1: equipped stuff, then weapons, then rings */
 			/* column #2: armors, then shield */
-			/* column #3: runics, potions, bombs */
+			/* column #3: blank spells, runics, potions, bombs */
 			addEquippedToColumn(y);
 			addToColumn(y, ItemKind.WEAPON);
 			addToColumn(y, ItemKind.RING);
@@ -299,13 +301,14 @@ public class PermanentInventoryPanel extends Actor {
 			addToColumn(y, ItemKind.ARMOR);
 			addToColumn(y, ItemKind.SHIELD);
 			y++;
+			addToColumn(y, ItemKind.SPELL);
 			addToColumn(y, ItemKind.RUNIC);
 			addToColumn(y, ItemKind.POTION);
 			addToColumn(y, ItemKind.BOMB);
 		} else if (cellsWidth == 4) {
 			/* column #1: equipped stuff, then weapons, then rings */
 			/* column #2: armors, then shield */
-			/* column #3: runics, potions */
+			/* column #3: blank spells, runics, potions */
 			/* column #4: bombs */
 			addEquippedToColumn(y);
 			addToColumn(y, ItemKind.WEAPON);
@@ -314,6 +317,7 @@ public class PermanentInventoryPanel extends Actor {
 			addToColumn(y, ItemKind.ARMOR);
 			addToColumn(y, ItemKind.SHIELD);
 			y++;
+			addToColumn(y, ItemKind.SPELL);
 			addToColumn(y, ItemKind.RUNIC);
 			addToColumn(y, ItemKind.POTION);
 			y++;
@@ -321,7 +325,7 @@ public class PermanentInventoryPanel extends Actor {
 		} else {
 			/* column #1: equipped stuff, then weapons, then rings */
 			/* column #2: armors, then shield */
-			/* column #3: runics */
+			/* column #3: blank spells and runics */
 			/* column #4: potions */
 			/* column #5: bombs */
 			addEquippedToColumn(0);
@@ -331,6 +335,7 @@ public class PermanentInventoryPanel extends Actor {
 			addToColumn(y, ItemKind.ARMOR);
 			addToColumn(y, ItemKind.SHIELD);
 			y++;
+			addToColumn(y, ItemKind.SPELL);
 			addToColumn(y, ItemKind.RUNIC);
 			y++;
 			addToColumn(y, ItemKind.POTION);
@@ -563,6 +568,7 @@ public class PermanentInventoryPanel extends Actor {
 		case ARMOR:
 		case SHIELD:
 		case WEAPON:
+		case SPELL:
 		case RING: {
 			final List<? extends ItemWithRunics> items = inventory
 					.getItemOfKind(ItemWithRunicKind.ofItemKind(kind));
@@ -572,6 +578,11 @@ public class PermanentInventoryPanel extends Actor {
 				if (item == null) {
 					assert false;
 					continue;
+				}
+				if (kind == ItemKind.SPELL) {
+					final Spell spell = (Spell) item;
+					if (!spell.isBlank())
+						continue;
 				}
 				if (!inventory.isEquipped(item)) {
 					if (!addToColumn(idx, item, false))
@@ -627,10 +638,6 @@ public class PermanentInventoryPanel extends Actor {
 						return false;
 				}
 			}
-			return true;
-		}
-		case SPELL: {
-			assert false;
 			return true;
 		}
 		}
