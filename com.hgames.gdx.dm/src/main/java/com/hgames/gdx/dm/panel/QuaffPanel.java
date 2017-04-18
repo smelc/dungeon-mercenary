@@ -108,6 +108,8 @@ public final class QuaffPanel extends StuffPanel {
 		final PotionSolver<Color> solver = new GdxPotionSolver<Color>(game, player, Potions.getReadOnly(pk),
 				PotionActionKind.DRINK, false);
 		solver.solve();
+		if (solver.isTurnConsumed())
+			game.rightAfterPlayerTurn(player);
 
 		/* Close menu */
 		cancel();

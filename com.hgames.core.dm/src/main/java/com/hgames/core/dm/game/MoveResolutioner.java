@@ -520,7 +520,7 @@ public final class MoveResolutioner<T> {
 					}
 					return TryMoveResult.CONSUMED;
 				} else {
-					if (!dry)
+					if (!dry && element.isPlayer())
 						game.getMessageService().write(global.messages.cannotPickup(itemKind, 2));
 					return TryMoveResult.NOT_CONSUMED;
 				}

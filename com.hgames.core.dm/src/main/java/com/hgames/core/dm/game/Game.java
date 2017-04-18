@@ -351,8 +351,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				if (cgmr.iot.isItem()) {
 					final Item item = (Item) cgmr.iot;
 					if (item.shouldAutoPick()) {
-						final boolean done = pickup(element, item,
-								/* write pickup */ true);
+						final boolean done = pickup(element, item, element.isPlayer());
 						if (done) {
 							{
 								final List<IEventHandler> ehs = current.getEventHandlers();
