@@ -918,7 +918,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				assert newh <= afh;
 				attacker.setHealth(newh);
 				game.getAnimationsPerformer()
-						.enqueueStatusPanelAnimation(new HealthPotionAnimation(target, ah, newh));
+						.enqueueStatusPanelAnimation(new HealthPotionAnimation(attacker, ah, newh));
 			} else
 				returnAnim = null;
 			final IAnimation goAnim = buildTintOrBeamAnimation(start, color, end);

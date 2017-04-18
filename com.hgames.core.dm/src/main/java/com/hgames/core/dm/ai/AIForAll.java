@@ -18,15 +18,17 @@ import com.hgames.core.dm.game.Game.PlayerChangeLevelException;
 import com.hgames.core.dm.gridelement.Attributes;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
+import com.hgames.core.dm.gridelement.IMapCell.MapCellKind;
+import com.hgames.core.dm.gridelement.floor.FloorTerrain;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.item.spell.Spell.SpellKind;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.level.LevelUtils;
 import com.hgames.core.dm.monster.AI;
 import com.hgames.core.dm.monster.AI.AIState;
-import com.hgames.core.dm.move.IMoveResolution;
 import com.hgames.core.dm.pool.HPool;
 import com.hgames.core.dm.team.Team;
+import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.lib.collection.Unions;
 import com.hgames.rhogue.ai.SkeletalAI;
 import com.hgames.rhogue.level.ILevel;
@@ -50,6 +52,8 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 	protected final Game<T> game;
 
 	private boolean unschedule = false;
+
+	private static final DoublePriorityCell<Coord> DPCELL = DoublePriorityCell.createEmpty();
 
 	protected static boolean debug = false;
 
@@ -259,31 +263,21 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			 *            The level to which {@code c} belongs.
 			 * @param c
 			 *            Some coordinate, that may be unwalkable (stair).
-			 * @param deepWater
-			 *            Whether deep water is acceptable
 			 * @return A coordinate adjacent to {@code c}, that can be walked
 			 *         on, and from which it is possible to move to {@code c}.
 			 *         The closest to the monster is being returned.
 			 */
-			/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean deepWater) {
+			/* @Nullable */ Coord findClosestWalkableToMoveTo(Level<?> level, Coord c, boolean checkWalker) {
+		final Coord ac = animate.toCoord();
+		DPCELL.clear();
 		for (Direction d : Direction.OUTWARDS) {
-			final IMoveResolution imr = level.canGo(game, animate, d, null, true);
-			switch (imr.getKind()) {
-			case BUMP_ANIMATE:
-			case BUMP_BARREL:
-			case BUMP_CLOSED_DOOR:
-			case BUMP_INANIMATE:
-			case BUMP_INANIMATE_FILLED_RACK:
-			case CANNOT_GO:
-			case CANNOT_MOVE_BARREL:
-			case DIVE_INTO_DEPTHS_QUESTION:
+			final Coord neighbor = c.translate(d);
+			final IMapCell mc = level.getMapCellAt(neighbor);
+			if (mc == null || !canBeOn(neighbor.x, neighbor.y, checkWalker, true))
 				continue;
-			case CAN_GO:
-				return c.translate(d);
-			}
-			throw Utils.newUnmatchedISE(imr.getKind());
+			DPCELL.union(neighbor, neighbor.distance(ac));
 		}
-		return null;
+		return DPCELL.get();
 	}
 
 	List<Coord> findAttackPath(Level<?> level, Coord target, int preferredRange,
@@ -402,7 +396,32 @@ public abstract class AIForAll<T> extends SkeletalAI<IAnimate> {
 			//$FALL-THROUGH$
 		case FLOOR:
 			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
-			return !checkWalker || cof.getWalker() == null;
+			if (checkWalker && cof.getWalker() != null)
+				return false;
+			if (cof.getMapCellKind() == MapCellKind.FLOOR) {
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				final FloorTerrain terrain = floor.getLiquidOrPlant();
+				if (terrain != null) {
+					switch (terrain.kind) {
+					case LAVA:
+						return false;
+					case DEEP_WATER:
+						if (!animate.getMonsterKind().isWaterborn())
+							return false;
+						//$FALL-THROUGH$
+					case BENCH:
+					case CHASM_NEIGHBOR:
+					case GRASS:
+					case GRAVAS:
+					case HIGH_GRASS:
+					case MUD:
+					case SHALLOW_WATER:
+					case TOMB:
+						break;
+					}
+				}
+			}
+			return true;
 		case WALL:
 			if (allowLevelChange) {
 				final IMapCell.Wall wall = (IMapCell.Wall) mc;
