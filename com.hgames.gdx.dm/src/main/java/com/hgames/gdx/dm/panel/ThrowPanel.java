@@ -151,12 +151,12 @@ public final class ThrowPanel extends StuffPanel {
 	}
 
 	private void goIntoCastingMode(BombKind k) {
-		game.toggleThrowMode(
+		game.togglePathChoosingMode(
 				new GdxBombSolver<Color>(game, player, Bombs.getReadOnly(k), BombActionKind.THROW, false));
 	}
 
 	private void goIntoCastingMode(PotionKind k) {
-		game.toggleThrowMode(new GdxPotionSolver<Color>(game, player, Potions.getReadOnly(k),
+		game.togglePathChoosingMode(new GdxPotionSolver<Color>(game, player, Potions.getReadOnly(k),
 				PotionActionKind.THROW, false));
 	}
 

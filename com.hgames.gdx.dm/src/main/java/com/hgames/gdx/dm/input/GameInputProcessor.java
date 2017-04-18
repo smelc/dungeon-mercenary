@@ -15,7 +15,7 @@ import com.hgames.core.dm.IKeysInterpretation.Action;
 import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.SerifFontUser;
 import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.ThrowMode;
+import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.game.Game;
@@ -103,7 +103,7 @@ public class GameInputProcessor implements InputProcessor {
 			}
 
 			if (!someMenu) {
-				final ThrowMode tw = game.getThrowMode();
+				final PathChoosingMode tw = game.getThrowMode();
 				final Direction d = getArrowDirection(keycode);
 				if (d != null) {
 					handleDirection(d);
@@ -115,7 +115,7 @@ public class GameInputProcessor implements InputProcessor {
 							& tw.impactPoint.equals(ps.getPlayerWhoseTurnItIs().toCoord())) {
 						return resolveThrowModeOnCaster(game);
 					} else {
-						game.extras.resolveThrowMode();
+						game.extras.resolvePathChoosingMode();
 						return true;
 					}
 				}
@@ -180,7 +180,7 @@ public class GameInputProcessor implements InputProcessor {
 			return true;
 		}
 
-		final boolean throwMode = game.extras.isInThrowMode();
+		final boolean throwMode = game.extras.isInPathChoosingMode();
 
 		if (!throwMode) {
 			for (ToggableMenu tp : ToggableMenu.values()) {
@@ -204,7 +204,7 @@ public class GameInputProcessor implements InputProcessor {
 			}
 
 			if (ki.isExplore(character) && !someMenu) {
-				game.toggleThrowMode(new DescriptionSolver(game, game.getPlayers(false).get(0)));
+				game.togglePathChoosingMode(new DescriptionSolver(game, game.getPlayers(false).get(0)));
 				return true;
 			}
 		}
@@ -256,8 +256,8 @@ public class GameInputProcessor implements InputProcessor {
 			if (mm.isSomeMenuOpen()) {
 				mm.closeAnyMenu();
 				game.requestRendering();
-			} else if (game.extras.isInThrowMode()) {
-				game.extras.turnThrowModeOFF();
+			} else if (game.extras.isInPathChoosingMode()) {
+				game.extras.turnPathChoosingModeOFF();
 			} else {
 				mm.openResumeSaveQuitMenu(Direction.NONE);
 			}
@@ -384,7 +384,7 @@ public class GameInputProcessor implements InputProcessor {
 		if (!Character.isDigit(character))
 			return false;
 		final int nb = Character.getNumericValue(character);
-		if (game.extras.isInThrowMode())
+		if (game.extras.isInPathChoosingMode())
 			return false;
 		final PermanentInventoryPanel pip = game.getPermanentInventoryPanel();
 		if (pip == null)
@@ -396,8 +396,8 @@ public class GameInputProcessor implements InputProcessor {
 		if (d == Direction.NONE)
 			return;
 
-		if (game.extras.isInThrowMode()) {
-			final ThrowMode throwMode = game.getThrowMode();
+		if (game.extras.isInPathChoosingMode()) {
+			final PathChoosingMode throwMode = game.getThrowMode();
 			assert throwMode != null;
 			if (throwMode.userCursor == null) {
 				Global.errLog(Tags.INPUT,
@@ -512,13 +512,13 @@ public class GameInputProcessor implements InputProcessor {
 		assert ps.isPlayerTurn();
 		final IAnimate player = ps.getPlayerWhoseTurnItIs();
 
-		game.toggleThrowMode(new SpellCastingSolver<>(game, player, spell, false));
+		game.togglePathChoosingMode(new SpellCastingSolver<>(game, player, spell, false));
 		return true;
 	}
 
 	/** @return Whether it was handled */
 	public static boolean resolveThrowModeOnCaster(GDXGame game) {
-		final ThrowMode throwMode = game.getThrowMode();
+		final PathChoosingMode throwMode = game.getThrowMode();
 		final PathChoosingSolver solver = throwMode == null ? null : throwMode.getSolver();
 		if (throwMode == null || solver == null) {
 			Global.errLog(Tags.GAME, "Unexpected state in " + GameInputProcessor.class.getSimpleName()
@@ -534,7 +534,7 @@ public class GameInputProcessor implements InputProcessor {
 					/* Close this menu */
 					game.getMenusManager().closeAnyMenu();
 					/* End throw mode */
-					game.extras.resolveThrowMode();
+					game.extras.resolvePathChoosingMode();
 				}
 
 				@Override
@@ -551,7 +551,7 @@ public class GameInputProcessor implements InputProcessor {
 			if (Global.DEBUG)
 				Global.infoLog(Tags.GAME, "Solving throwing or casting of " + source
 						+ " on itself doesn't require a confirmation. Going on.");
-			game.extras.resolveThrowMode();
+			game.extras.resolvePathChoosingMode();
 		}
 		return true;
 	}

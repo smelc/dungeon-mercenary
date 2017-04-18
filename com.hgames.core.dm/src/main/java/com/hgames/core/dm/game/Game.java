@@ -18,7 +18,7 @@ import com.hgames.core.dm.ItemOrTrap;
 import com.hgames.core.dm.MustRunnable;
 import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.ThrowMode;
+import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.TryMoveResult;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.Achievement;
@@ -123,7 +123,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	public final PrePlayerTurn<T> ppt;
 
-	protected transient /* @Nullable */ ThrowMode throwMode;
+	protected transient /* @Nullable */ PathChoosingMode throwMode;
 	public final transient /* @Nullable */ MoveResolutioner<T> moveResolutioner;
 
 	/**
@@ -882,10 +882,10 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 
 	/**
 	 * @return A non-{@code null} reference if
-	 *         {@link GameExtras#isInThrowMode()} holds.
+	 *         {@link GameExtras#isInPathChoosingMode()} holds.
 	 */
 	@Override
-	public final ThrowMode getThrowMode() {
+	public final PathChoosingMode getThrowMode() {
 		return throwMode;
 	}
 

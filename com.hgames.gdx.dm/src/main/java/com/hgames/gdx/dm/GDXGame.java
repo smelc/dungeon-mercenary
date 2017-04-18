@@ -32,7 +32,7 @@ import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.SerifFontUser;
 import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.ThrowMode;
+import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.TryMoveResult;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
@@ -433,7 +433,7 @@ public final class GDXGame extends Game<Color> {
 	}
 
 	@Override
-	public void toggleThrowMode(/* @Nullable */ PathChoosingSolver solver) {
+	public void togglePathChoosingMode(/* @Nullable */ PathChoosingSolver solver) {
 		final boolean goOrReturn = solver != null;
 		if (goOrReturn) {
 			if (gdxThrowMode != null) {
@@ -461,7 +461,7 @@ public final class GDXGame extends Game<Color> {
 		if (goOrReturn) {
 			assert throwMode == null;
 			assert solver != null;
-			this.throwMode = new ThrowMode(solver);
+			this.throwMode = new PathChoosingMode(solver);
 
 			/* Show throwing path */
 			/* Checked above */
@@ -491,7 +491,7 @@ public final class GDXGame extends Game<Color> {
 			final HButton<Color> master = new ConcreteHButton(colorCenter, text, null, cellSize) {
 				@Override
 				protected void selected() {
-					GDXGame.this.extras.turnThrowModeOFF();
+					GDXGame.this.extras.turnPathChoosingModeOFF();
 				}
 			};
 			master.setFont(gameScreen.getAssetManager()
@@ -649,7 +649,7 @@ public final class GDXGame extends Game<Color> {
 		requestRendering();
 
 		/* Remove 'throw' mode if any */
-		extras.turnThrowModeOFF();
+		extras.turnPathChoosingModeOFF();
 		/* In case during a nasty animation */
 		locked = false;
 

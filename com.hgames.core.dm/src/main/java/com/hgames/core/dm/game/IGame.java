@@ -9,7 +9,7 @@ import com.hgames.core.dm.IGameMenusManager;
 import com.hgames.core.dm.KeysInterpretation;
 import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.SizeManager;
-import com.hgames.core.dm.ThrowMode;
+import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.TryMoveResult;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.achievements.AchievementsAndHighScoresCenter;
@@ -188,9 +188,9 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 	 *            The solver to call when the destination is chosen, if toggling
 	 *            the throw mode ON. Otherwise {@code null}.
 	 */
-	public void toggleThrowMode(/* @Nullable */ PathChoosingSolver solver);
+	public void togglePathChoosingMode(/* @Nullable */ PathChoosingSolver solver);
 
-	public /* @Nullable */ ThrowMode getThrowMode();
+	public /* @Nullable */ PathChoosingMode getThrowMode();
 
 	/* public boolean isInThrowMode(); is in GameExtras */
 
@@ -263,7 +263,7 @@ public interface IGame<T> extends com.hgames.rhogue.game.IGame<Level<T>, IAnimat
 
 		@Override
 		public final boolean shouldShowBurieds() {
-			final ThrowMode throwMode = getThrowMode();
+			final PathChoosingMode throwMode = getThrowMode();
 			final PathChoosingSolver solver = throwMode == null ? null : throwMode.getSolver();
 			if (solver == null)
 				return false;

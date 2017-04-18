@@ -18,8 +18,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-// FIXME CH Rename me into 'PathChoosingMode'
-public final class ThrowMode {
+public final class PathChoosingMode {
 
 	public /* @Nullable */ Coord[] completePath;
 	public /* @Nullable */ Coord[] orangePath;
@@ -38,7 +37,7 @@ public final class ThrowMode {
 	/** The solver to call when the throwing destination has been chosen */
 	private final PathChoosingSolver solver;
 
-	public ThrowMode(PathChoosingSolver solver) {
+	public PathChoosingMode(PathChoosingSolver solver) {
 		this.solver = solver;
 	}
 

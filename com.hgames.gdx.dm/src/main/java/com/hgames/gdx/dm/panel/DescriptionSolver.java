@@ -162,7 +162,7 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		@Override
 		protected void atClosing() {
 			if (turnThrowModeOffAtClosing)
-				game.extras.turnThrowModeOFF();
+				game.extras.turnPathChoosingModeOFF();
 		}
 
 	}

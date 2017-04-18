@@ -9,7 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.SizeManager;
 import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.ThrowMode;
+import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.gridelement.IMapCell;
 import com.hgames.core.dm.level.Level;
@@ -99,12 +99,12 @@ public class MapInputListener extends InputListener {
 			touchUpOnPlayer(player);
 			return;
 		} else {
-			if (game.extras.isInThrowMode()) {
+			if (game.extras.isInPathChoosingMode()) {
 				if (Buttons.RIGHT == button) {
 					/* Cancel throw */
-					game.extras.turnThrowModeOFF();
+					game.extras.turnPathChoosingModeOFF();
 				} else
-					game.extras.resolveThrowMode();
+					game.extras.resolvePathChoosingMode();
 			} else {
 				final Direction d = Direction.getDirection(x - px, y - py);
 				if (d != Direction.NONE)
@@ -141,8 +141,8 @@ public class MapInputListener extends InputListener {
 		if (!ps.isPlayerTurn())
 			return false;
 		final IAnimate doer = ps.getPlayerWhoseTurnItIs();
-		if (game.extras.isInThrowMode()) {
-			final ThrowMode throwMode = game.getThrowMode();
+		if (game.extras.isInPathChoosingMode()) {
+			final PathChoosingMode throwMode = game.getThrowMode();
 			assert throwMode != null;
 			if (throwMode == null)
 				return false;
@@ -209,7 +209,7 @@ public class MapInputListener extends InputListener {
 	}
 
 	private void touchUpOnPlayer(IAnimate player) {
-		if (game.extras.isInThrowMode()) {
+		if (game.extras.isInPathChoosingMode()) {
 			GameInputProcessor.resolveThrowModeOnCaster(game);
 		} else {
 			/* Nothing done for now */

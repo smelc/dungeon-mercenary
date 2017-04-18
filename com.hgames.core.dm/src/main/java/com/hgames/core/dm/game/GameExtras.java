@@ -11,7 +11,7 @@ import com.hgames.core.dm.InRightPartElement;
 import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.Platform;
 import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.ThrowMode;
+import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.color.HColorCenter;
@@ -106,17 +106,17 @@ public final class GameExtras<T> {
 		return true;
 	}
 
-	public boolean isInThrowMode() {
+	public boolean isInPathChoosingMode() {
 		return game.throwMode != null;
 	}
 
-	public void turnThrowModeOFF() {
-		game.toggleThrowMode(null);
+	public void turnPathChoosingModeOFF() {
+		game.togglePathChoosingMode(null);
 	}
 
 	/* The player can change level in this call */
-	public void resolveThrowMode() {
-		final ThrowMode throwMode = game.getThrowMode();
+	public void resolvePathChoosingMode() {
+		final PathChoosingMode throwMode = game.getThrowMode();
 		if (throwMode == null) {
 			Global.log(Tags.GAME, "Requesting to end the 'throw' mode, but it isn't ON", true);
 			return;
@@ -134,7 +134,7 @@ public final class GameExtras<T> {
 			solver.doThrow(throwMode.completePath, throwMode.impactPoint);
 		}
 
-		turnThrowModeOFF();
+		turnPathChoosingModeOFF();
 	}
 
 	public int getScore() {

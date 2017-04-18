@@ -62,7 +62,7 @@ public abstract class BombSolver<U> extends ThrowableItemSolver<U, Bomb> {
 			}
 			return;
 		case THROW:
-			game.toggleThrowMode(this);
+			game.togglePathChoosingMode(this);
 			return;
 		case DROP:
 			super.drop();

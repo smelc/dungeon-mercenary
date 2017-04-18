@@ -135,7 +135,7 @@ public final class CastPanel extends StuffPanel {
 	}
 
 	private void goIntoCastingMode(Spell spell) {
-		game.toggleThrowMode(new SpellCastingSolver<Color>(game, player, spell, false));
+		game.togglePathChoosingMode(new SpellCastingSolver<Color>(game, player, spell, false));
 	}
 
 }

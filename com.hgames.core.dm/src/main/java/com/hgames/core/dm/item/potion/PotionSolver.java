@@ -178,7 +178,7 @@ public class PotionSolver<U> extends ThrowableItemSolver<U, Potion> {
 		}
 		case THROW:
 			assert !solveSpill;
-			game.toggleThrowMode(this);
+			game.togglePathChoosingMode(this);
 			return;
 		case DROP: {
 			assert !solveSpill;

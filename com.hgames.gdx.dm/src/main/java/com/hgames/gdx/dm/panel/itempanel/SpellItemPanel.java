@@ -24,12 +24,12 @@ public class SpellItemPanel extends ItemWithRunicsPanel<Spell, SpellActionKind> 
 		switch (u) {
 		case CAST:
 			if (!item.isBlank() && item.isReady())
-				game.toggleThrowMode(new SpellCastingSolver<Color>(game, player, item, true));
+				game.togglePathChoosingMode(new SpellCastingSolver<Color>(game, player, item, true));
 			else {
 				final int cooldown = item.getActualCooldown();
 				game.getMessageService().write(
 						game.getGlobal().messages.youCannotCastThisSpellYet(item.getSpellKind(), cooldown));
-				game.extras.turnThrowModeOFF();
+				game.extras.turnPathChoosingModeOFF();
 			}
 			return false;
 		case DROP:
