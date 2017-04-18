@@ -11,6 +11,8 @@ import com.hgames.core.dm.item.potion.Potion.PotionKind;
 import com.hgames.core.dm.item.potion.PotionImpl;
 import com.hgames.core.dm.item.ring.RingImpl;
 import com.hgames.core.dm.item.ring.RingKind;
+import com.hgames.core.dm.item.spell.Spell.SpellKind;
+import com.hgames.core.dm.item.spell.SpellImpl;
 import com.hgames.core.dm.messages.english.EnglishMessages;
 import com.hgames.lib.sum.Sum;
 
@@ -47,10 +49,12 @@ public class CommandParser {
 			return parseRing(text.substring("ring of ".length()));
 		else if (text.startsWith("runic of "))
 			return parseRunic_(text.substring("runic of ".length()));
+		else if (text.startsWith("spell of "))
+			return parseSpell(text.substring("spell of ".length()));
 		else if (text.startsWith("potion of "))
 			return parsePotion(text.substring("potion of ".length()));
 
-		return explanation("expecting 'ring of' or 'potion of' after 'gimme '");
+		return explanation("expecting 'ring of' or 'runic of' or 'spell of' or 'potion of' after 'gimme '");
 	}
 
 	/**
@@ -90,6 +94,27 @@ public class CommandParser {
 			@Override
 			protected Item buildItem(RunicKind k, int boost) {
 				return new IRunic.Impl(boost, k);
+			}
+		};
+		return useParser(parser, tail);
+	}
+
+	/**
+	 * @param tail
+	 *            The text after 'gimme spell of '
+	 */
+	private Sum<Command, String> parseSpell(String tail) {
+		final EnglishMessages emsgs = new EnglishMessages();
+		final GenericBoostedItemParser<SpellKind> parser = new GenericBoostedItemParser<SpellKind>(
+				SpellKind.values()) {
+			@Override
+			protected String presentKind(SpellKind k) {
+				return emsgs.presentSpellKind(k);
+			}
+
+			@Override
+			protected Item buildItem(SpellKind k, int boost) {
+				return new SpellImpl(boost, k, false);
 			}
 		};
 		return useParser(parser, tail);
