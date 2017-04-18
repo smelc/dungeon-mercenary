@@ -18,6 +18,7 @@ import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
+import com.hgames.core.dm.command.Command;
 import com.hgames.core.dm.game.Game;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.ThrowableOrSpellItem;
@@ -102,6 +103,9 @@ public class GameInputProcessor implements InputProcessor {
 					return true;
 			}
 
+			if (tryExitCommandMode(keycode))
+				return true;
+
 			if (!someMenu) {
 				final PathChoosingMode tw = game.getThrowMode();
 				final Direction d = getArrowDirection(keycode);
@@ -156,6 +160,11 @@ public class GameInputProcessor implements InputProcessor {
 			if (handled)
 				return true;
 		}
+
+		if (tryEnterCommandMode(character))
+			return true;
+		if (tryContinueOrCancelCommand(character))
+			return true;
 
 		final MenusManager mm = game.getMenusManager();
 		final boolean someMenu = mm.isSomeMenuOpen();
@@ -266,6 +275,45 @@ public class GameInputProcessor implements InputProcessor {
 
 		// /* Unrecognized */
 
+		return false;
+	}
+
+	private boolean tryEnterCommandMode(char typed) {
+		if (!Global.DEBUG)
+			return false;
+		if (game.extras.isInCommandMode())
+			return false;
+		if (!ki.isCommand(typed))
+			return false;
+		game.extras.enterCommandMode();
+		return true;
+	}
+
+	private boolean tryContinueOrCancelCommand(char typed) {
+		if (!Global.DEBUG)
+			return false;
+		if (!game.extras.isInCommandMode())
+			return false;
+		if (ki.isBackSpace(typed)) {
+			game.extras.handleCommandBackspace();
+			final Command command = game.extras.getCommand();
+			if (command == null || command.getText().isEmpty())
+				game.extras.exitCommandMode(false);
+			return true;
+		} else if (Character.isLetterOrDigit(typed) || typed == '+' || typed == ' ') {
+			game.extras.handleCommandCharacter(typed);
+			return true;
+		} else
+			return false;
+	}
+
+	private boolean tryExitCommandMode(int keycode) {
+		if (!game.extras.isInCommandMode())
+			return false;
+		if (keycode == Keys.ENTER) {
+			game.extras.exitCommandMode(true);
+			return true;
+		}
 		return false;
 	}
 

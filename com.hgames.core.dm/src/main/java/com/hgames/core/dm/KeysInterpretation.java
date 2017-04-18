@@ -108,6 +108,16 @@ public class KeysInterpretation implements IKeysInterpretation {
 		return c == getExplore();
 	}
 
+	@Override
+	public boolean isCommand(char c) {
+		return c == getCommand();
+	}
+
+	@Override
+	public char getCommand() {
+		return ':'; // vim style
+	}
+
 	protected char getExplore() {
 		return 'x';
 	}

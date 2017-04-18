@@ -8,18 +8,26 @@ import java.util.Map;
 import com.hgames.core.dm.Global;
 import com.hgames.core.dm.IKeysInterpretation;
 import com.hgames.core.dm.InRightPartElement;
+import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.PathChoosingSolver;
 import com.hgames.core.dm.Platform;
 import com.hgames.core.dm.Tags;
-import com.hgames.core.dm.PathChoosingMode;
 import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.attack.IAttacker;
 import com.hgames.core.dm.color.HColorCenter;
+import com.hgames.core.dm.command.Command;
+import com.hgames.core.dm.command.CommandParser;
+import com.hgames.core.dm.command.UnreadyCommand;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.Item;
 import com.hgames.core.dm.item.spell.Spell;
 import com.hgames.core.dm.level.Level;
 import com.hgames.core.dm.persistent.IPlatformHandler;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
+import com.hgames.lib.sum.Sum;
+import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.game.IPlayerService;
 
 import squidpony.squidgrid.mapping.DungeonUtility;
 import squidpony.squidmath.Coord;
@@ -48,6 +56,8 @@ public final class GameExtras<T> {
 	 */
 	private final EnumMap<ShortcutSuggestionKind, Integer> shortcutToActionCount;
 	private final EnumMap<ShortcutSuggestionKind, Integer> shortcutToNextSuggestion;
+
+	private /* @Nullable */ Command command;
 
 	GameExtras(Game<T> game, int score, Map<IAnimate, IAttacker> killers) {
 		this.game = game;
@@ -135,6 +145,79 @@ public final class GameExtras<T> {
 		}
 
 		turnPathChoosingModeOFF();
+	}
+
+	public boolean isInCommandMode() {
+		return command != null;
+	}
+
+	public void enterCommandMode() {
+		if (command != null) {
+			Global.errLog(Tags.INPUT, "Trying to enter command mode, but it is ON already");
+			return;
+		}
+		command = new UnreadyCommand(null, "");
+		game.getMessageService().write(":");
+	}
+
+	public void handleCommandBackspace() {
+		if (command == null)
+			return;
+		final String text = command.getText();
+		if (text == null || text.isEmpty())
+			return;
+		final String newText = text.substring(0, text.length() - 1);
+		handleCommandText(newText);
+	}
+
+	public void handleCommandCharacter(char character) {
+		String text = null;
+		if (command == null)
+			text = "";
+		else
+			text = command.getText();
+		text += character;
+		handleCommandText(text);
+	}
+
+	public /* @Nullable */ Command getCommand() {
+		return command;
+	}
+
+	private void handleCommandText(String text) {
+		final CommandParser parser = new CommandParser(text);
+		final Sum<Command, String> parsed = parser.parse();
+		final IColor color;
+		if (parsed.isLeft()) {
+			command = parsed.getLeft();
+			color = Colors.WHITE;
+		} else {
+			color = Colors.RED;
+			command = new UnreadyCommand(null, text);
+			Global.infoLog(Tags.INPUT, parsed.getRight());
+		}
+		if (Global.DEBUG)
+			Global.infoLog(Tags.INPUT, "Storing command text: " + command.getText());
+		final IMessageService ms = game.getMessageService();
+		ms.write(game.getKeysInterpretation().getCommand() + text, color);
+	}
+
+	public void exitCommandMode(boolean execute) {
+		if (command == null) {
+			Global.errLog(Tags.INPUT, "Trying to exit command mode, but it wasn't ON");
+			return;
+		}
+		if (execute) {
+			if (command.isReady()) {
+				final IPlayerService<IAnimate> ps = game.getPlayerService();
+				final IAnimate player = ps.getPlayerWhoseTurnItIs();
+				if (player != null)
+					command.execute(game, player);
+			} else
+				game.getMessageService().write("Cannot execute unready command: " + command.getText());
+		}
+		command = null;
+		game.getMessageService().write("Leaving command mode");
 	}
 
 	public int getScore() {

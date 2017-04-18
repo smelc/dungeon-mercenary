@@ -351,7 +351,7 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 				if (cgmr.iot.isItem()) {
 					final Item item = (Item) cgmr.iot;
 					if (item.shouldAutoPick()) {
-						final boolean done = pickup(element, item, dest,
+						final boolean done = pickup(element, item,
 								/* write pickup */ true);
 						if (done) {
 							{
@@ -783,14 +783,12 @@ public abstract class Game<T> extends IGame.SkeletalGame<T> {
 	 *            The picker
 	 * @param item
 	 *            The item being picked
-	 * @param where
-	 *            Where {@code item} is
 	 * @param writePickup
 	 *            Whether to write something if there's some pickup. If there's
 	 *            no pickup, something is written anyway.
 	 * @return Whether the item was picked
 	 */
-	boolean pickup(IAnimate element, Item item, Coord where, boolean writePickup) {
+	public boolean pickup(IAnimate element, Item item, boolean writePickup) {
 		final boolean player = element.isPlayer();
 		if (!player)
 			return false;

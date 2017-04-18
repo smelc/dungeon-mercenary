@@ -38,6 +38,10 @@ public interface IKeysInterpretation {
 
 	public boolean isExplore(char c);
 
+	public boolean isCommand(char c);
+
+	public char getCommand();
+
 	/**
 	 * @author smelC
 	 */

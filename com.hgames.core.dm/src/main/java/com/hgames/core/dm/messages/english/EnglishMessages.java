@@ -3228,7 +3228,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(wkind);
 	}
 
-	String en_presentPotionKind(PotionKind pKind) {
+	public String en_presentPotionKind(PotionKind pKind) {
 		switch (pKind) {
 		case HEALTH:
 			return "health";
@@ -3346,7 +3346,7 @@ public class EnglishMessages extends MessagesSkeleton {
 		throw Utils.newUnmatchedISE(sk);
 	}
 
-	String en_presentRingKind(RingKind k) {
+	public String en_presentRingKind(RingKind k) {
 		switch (k) {
 		case AWARENESS:
 		case DEXTERITY:

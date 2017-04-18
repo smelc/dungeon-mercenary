@@ -1616,7 +1616,7 @@ public class LevelPlacement extends LightLevelPlacement {
 			/* Easy, mark as follows: "xoxox" */
 			for (int i = 0; i < len; i += 2) {
 				final Coord c = line.get(i);
-				if (makeWall(c, dry))
+				if (makePillarInGoblinThroneRoom(c, dry))
 					acc.add(c);
 			}
 		} else {
@@ -1649,23 +1649,13 @@ public class LevelPlacement extends LightLevelPlacement {
 		}
 	}
 
-	private boolean makeWall(Coord c, boolean dry) {
+	private boolean makePillarInGoblinThroneRoom(Coord c, boolean dry) {
 		if (!DungeonUtility.inLevel(level.grid.map, c))
 			return false;
 		final IMapCell mc = level.grid.map[c.x][c.y];
 		switch (mc.getMapCellKind()) {
 		case CHASM:
-			assert false;
-			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
-			if (cof.getWalker() != null)
-				return false;
-			else {
-				if (!dry) {
-					level.set(c.x, c.y, new VanillaWall(0));
-					level.chasms.remove(c);
-				}
-				return true;
-			}
+			return false;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
 			if (floor.getWalker() != null)

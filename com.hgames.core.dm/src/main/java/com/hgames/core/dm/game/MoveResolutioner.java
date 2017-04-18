@@ -445,7 +445,7 @@ public final class MoveResolutioner<T> {
 			if (!dry) {
 				if (item != null) {
 					final Coord chestc = Coord.get(chestState.x, chestState.y);
-					final boolean pickedUp = game.pickup(element, item, chestc,
+					final boolean pickedUp = game.pickup(element, item,
 							/* don't write pickup, done here */false);
 					if (!wasOpenedBefore) {
 						game.getMessageService().write(global.messages.slowlyOpenTheChestAndFind(item));
