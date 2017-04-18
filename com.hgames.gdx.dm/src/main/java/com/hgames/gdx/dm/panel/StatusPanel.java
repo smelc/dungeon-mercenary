@@ -28,6 +28,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.LifePotionAnimation;
 import com.hgames.core.dm.animations.statuspanel.StatusPanelAnimation;
+import com.hgames.core.dm.animations.statuspanel.VampirismAnimation;
 import com.hgames.core.dm.color.BarrelColorProvider;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.effect.EffectKind;
@@ -516,7 +517,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 							hpa.healthAfter, true);
 					return;
 				} else
-					Global.errLog(Tags.ANIMATIONS, "Unexpected state: " + hpa + " for " + ae);
+					Global.errLog(Tags.ANIMATIONS, "Unexpected state when handling "
+							+ hpa.getClass().getSimpleName() + ": " + hpa + " for " + ae);
 				/* Fallback to default */
 				break;
 			case LIFE_POTION:
@@ -527,7 +529,22 @@ public class StatusPanel extends Actor implements IStatusPanel {
 							lpa.fullHealthAfter, false);
 					return;
 				} else
-					Global.errLog(Tags.ANIMATIONS, "Unexpected state: " + lpa + " for " + ae);
+					Global.errLog(Tags.ANIMATIONS, "Unexpected state when handling "
+							+ lpa.getClass().getSimpleName() + lpa + " for " + ae);
+				/* Fallback to default */
+				break;
+			case VAMPIRISM:
+				final VampirismAnimation va = (VampirismAnimation) anim.animation;
+				final int fhp = va.getAnimate().getFullHealth();
+				final int lowHP = Math.min(va.healthAfter, va.healthBefore);
+				final int highHP = Math.max(va.healthAfter, va.healthBefore);
+				if (lowHP != highHP && highHP <= fhp) {
+					/* Sounds good */
+					animateVampirism(batch, ae, x, y, width, fg, bg, percent, lowHP, highHP, fhp);
+					return;
+				} else
+					Global.errLog(Tags.ANIMATIONS, "Unexpected state when handling "
+							+ va.getClass().getSimpleName() + va + " for " + ae);
 				/* Fallback to default */
 				break;
 			}
@@ -628,7 +645,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 	}
 
-	private void addEffect(String text, /*@Nullable*/ Color color) {
+	private void addEffect(String text, /* @Nullable */ Color color) {
 		if (!effects.isEmpty())
 			effects.append(" ", null);
 		effects.append(text, color);
@@ -657,6 +674,25 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			drawRectangle(batch, healthOrLife ? bg : game.getColorCenter().get(PotionKind.LIFE.getIColor()),
 					x + leftWidth, y, width - leftWidth, barRectangleHeight);
 		}
+		prepareDisplayOfAnimateText(ae);
+		drawText(batch, x, y, width, toDisplay, Align.center);
+	}
+
+	private void animateVampirism(Batch batch, IAnimate ae, float x, float y, float width_, Color fg,
+			Color bg, float percent, int lowHP, int highHP, int fullHP) {
+		final float protectionWidth = drawProtection(batch, ae, x, y, width_, highHP);
+		assert protectionWidth <= width_;
+		final float width = width_ - protectionWidth;
+		assert lowHP <= highHP;
+
+		final float perPoint = width / fullHP;
+		final float growing = percent * (highHP - lowHP);
+		final float leftWidth = (lowHP + growing) * perPoint;
+		final float rightWidth = width - leftWidth;
+		final float barRectangleHeight = getBarRectangleHeight();
+		drawRectangle(batch, fg, x, y, leftWidth, barRectangleHeight);
+		drawRectangle(batch, bg, x + leftWidth, y, rightWidth, barRectangleHeight);
+
 		prepareDisplayOfAnimateText(ae);
 		drawText(batch, x, y, width, toDisplay, Align.center);
 	}

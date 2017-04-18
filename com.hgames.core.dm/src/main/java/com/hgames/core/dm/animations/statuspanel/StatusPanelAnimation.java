@@ -19,6 +19,8 @@ public interface StatusPanelAnimation {
 		HEALTH_POTION,
 		/** The kind corresponding to {@link LifePotionAnimation}. */
 		LIFE_POTION,
+		/** The kind corresponding to {@link VampirismAnimation}. */
+		VAMPIRISM,
 	}
 
 	/**

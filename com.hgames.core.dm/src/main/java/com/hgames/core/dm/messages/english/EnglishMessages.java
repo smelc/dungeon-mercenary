@@ -1608,7 +1608,7 @@ public class EnglishMessages extends MessagesSkeleton {
 				result.append("it's");
 				break;
 			}
-			result.append(" hit ");
+			result.append(" hit");
 		}
 
 		if (caster.isPlayer()) {

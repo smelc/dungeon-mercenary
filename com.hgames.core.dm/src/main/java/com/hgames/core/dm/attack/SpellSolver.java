@@ -17,6 +17,7 @@ import com.hgames.core.dm.Utils;
 import com.hgames.core.dm.Utils.CoordAndDistance;
 import com.hgames.core.dm.animations.IAnimation;
 import com.hgames.core.dm.animations.statuspanel.HealthPotionAnimation;
+import com.hgames.core.dm.animations.statuspanel.VampirismAnimation;
 import com.hgames.core.dm.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.dm.attack.force.ForceSolver;
 import com.hgames.core.dm.attack.teleportation.BarrelTeleporter;
@@ -918,7 +919,7 @@ public class SpellSolver<T> extends IAttackSolver.Skeleton<T, IAnimate> implemen
 				assert newh <= afh;
 				attacker.setHealth(newh);
 				game.getAnimationsPerformer()
-						.enqueueStatusPanelAnimation(new HealthPotionAnimation(attacker, ah, newh));
+						.enqueueStatusPanelAnimation(new VampirismAnimation(attacker, ah, newh));
 			} else
 				returnAnim = null;
 			final IAnimation goAnim = buildTintOrBeamAnimation(start, color, end);
