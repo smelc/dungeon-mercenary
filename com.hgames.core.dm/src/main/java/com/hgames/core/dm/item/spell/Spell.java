@@ -95,9 +95,11 @@ public interface Spell extends Item, ItemWithRunics, ThrowableOrSpellItem, Seria
 			case BLOOD_LUST:
 			case DRAGON_BREATH:
 			case FIREBOLT:
-			case RAISE_SKELETON:
 			case SLOWNESS:
 				return 5 + 4;
+			case RAISE_SKELETON:
+				// 16
+				return FIREBOLT.getCooldown() + 7;
 			case VAMPIRISM:
 				return 5 + 4;
 			case DRAGON_SLAYING:

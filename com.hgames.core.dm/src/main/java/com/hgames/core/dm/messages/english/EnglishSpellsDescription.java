@@ -234,6 +234,7 @@ public class EnglishSpellsDescription {
 		buf.addText(" damage");
 		if (1 < damage)
 			buf.addText("s");
+		buf.addText(".");
 		buf.addEmptyLine();
 		final int nextDamage = SpellKind.getDamages(SpellKind.DRAGON_BREATH, effectiveLevel + 1);
 		describeDamageBoost(buf, spell, damage, nextDamage);

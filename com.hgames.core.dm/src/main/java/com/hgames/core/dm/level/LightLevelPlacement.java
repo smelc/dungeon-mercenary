@@ -888,6 +888,26 @@ public class LightLevelPlacement {
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
+	public boolean adjacentToDoor(Direction[] dirs, Coord c) {
+		for (Direction dir : dirs) {
+			final IMapCell mc = level.getMapCellAt(c.x + dir.deltaX, c.y + dir.deltaY);
+			if (mc == null)
+				continue;
+			switch (mc.getMapCellKind()) {
+			case CHASM:
+			case WALL:
+				continue;
+			case FLOOR:
+				final IMapCell.Floor floor = (IMapCell.Floor) mc;
+				if (floor.hasAttribute(FloorAttribute.DOOR))
+					return true;
+				continue;
+			}
+			throw Utils.newUnmatchedMapCellKind(mc);
+		}
+		return false;
+	}
+
 	protected void placeTorch(int x, int y, boolean isLit) {
 		assert !level.floors.contains(Coord.get(x, y));
 		level.set(x, y, new Torch(isLit));

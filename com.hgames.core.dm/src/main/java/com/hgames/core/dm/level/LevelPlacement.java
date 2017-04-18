@@ -1652,6 +1652,8 @@ public class LevelPlacement extends LightLevelPlacement {
 	private boolean makePillarInGoblinThroneRoom(Coord c, boolean dry) {
 		if (!DungeonUtility.inLevel(level.grid.map, c))
 			return false;
+		if (adjacentToDoor(Direction.CARDINALS, c))
+			return false;
 		final IMapCell mc = level.grid.map[c.x][c.y];
 		switch (mc.getMapCellKind()) {
 		case CHASM:

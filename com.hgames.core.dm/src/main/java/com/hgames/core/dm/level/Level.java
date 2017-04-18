@@ -1478,6 +1478,10 @@ public final class Level<T> implements ILevel<IMapCell>, Serializable {
 		return height;
 	}
 
+	public final IMapCell getMapCellAt(Coord c) {
+		return getMapCellAt(c.x, c.y);
+	}
+
 	@Override
 	public IMapCell getMapCellAt(int x, int y) {
 		return grid.isInGrid(x, y) ? grid.map[x][y] : null;
