@@ -5,13 +5,14 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.dm.Global;
-import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.IKeysInterpretation.Action;
+import com.hgames.core.dm.Tags;
 import com.hgames.core.dm.color.HColorCenter;
 import com.hgames.core.dm.gridelement.IAnimate;
 import com.hgames.core.dm.item.DropSolver;
 import com.hgames.core.dm.item.InventoryItemDisplay;
 import com.hgames.core.dm.item.Item;
+import com.hgames.core.dm.item.ItemSolver;
 import com.hgames.core.dm.messages.IMessages;
 import com.hgames.core.dm.ui.ToggableMenu;
 import com.hgames.gdx.dm.GDXGame;
@@ -110,7 +111,10 @@ public final class DropPanel extends StuffPanel {
 	 *            The index in {@link #toDrop}.
 	 */
 	private void drop(int jdx) {
-		new DropSolver<Color>(game, player, toDrop.get(jdx), false).solve();
+		final ItemSolver<?, ?> solver = new DropSolver<Color>(game, player, toDrop.get(jdx), false);
+		solver.solve();
+		if (solver.isTurnConsumed())
+			game.rightAfterPlayerTurn(player);
 	}
 
 }
